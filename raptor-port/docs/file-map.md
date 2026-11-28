@@ -2291,7 +2291,7 @@ read). **Changed:** `src/state/perms.ts` (`personMarkViolation` — no person's 
 a delete mark it writes is exactly `true` or absent; `untoldMoveLossViolation` — ONE rule in place of round 6's
 `untoldMoveEraseViolation`: the moves owed before a command against after it, refused where a mover's own line or an
 untold Plan ending is lost, a held move apart; `noticesAfter`; `madeHere` — a sign-in the command makes held nothing
-before; `forwardForLines` — an unvouched restore is judged as a forward command; "every line owed" skips only a man
+before; `forwardForLines` — a restore the timeline is not itself applying is judged as a forward command; "every line owed" skips only a man
 who was deleted or a placeholder before the command too), `src/state/acctlines.ts` (`movesRead` — every move the one
 body reads, each with `ends`, the Plan endings not yet told whoever would be told; `moveTellingsOwed` is those with a
 line to write). Two older tests' hand-made placeholder marks are now refused, each keeping its point:

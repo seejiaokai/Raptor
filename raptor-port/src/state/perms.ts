@@ -4286,23 +4286,29 @@ const noMan = (p: any): boolean => !p || !!p.deleted || !!p.special
    either side, so one hand-made `account.add` writing a new admin sign-in AND its Plan of 149 owed no line at all. An
    account with no row before the command is read as itself over the rows BEFORE — the same man, role and sign-in, none
    of the rights the command gives it — so a right given with it is a right given, and owes its lines. The doors that
-   make a sign-in (Add a sign-in, "+ Add a person", approving a request) give no right with it and still owe nothing. */
+   make a sign-in (Add a sign-in, "+ Add a person", approving a request) give no right with it and still owe nothing.
+   NOT a new row under an id a right standing before still names: that is a re-link by G4's own test (accountRelinked) —
+   another man's sign-in, whose rights the command must drop and may not give anew (unitRowViolation) — and a re-link
+   owes no line, as before: read as "made here", the dropped right of the man before would be owed as this man's
+   "Plan ended" (the host's full run, leavewar/multi-sqn-fixread11 fault E). */
 const madeHere = (w: Worlds, id: string, f: Account | undefined): Account | undefined =>
-  (f && !w.rawB.has(ACCOUNT_ROW + id) ? f : undefined)
+  (f && !w.rawB.has(ACCOUNT_ROW + id) && !w.rowsB.grants.some(g => g.account === id) ? f : undefined)
 /* A RESTORE IS EXCUSED "EVERY LINE OWED IS THERE" ONLY WHERE THE TIMELINE VOUCHES FOR IT (U2 fix round 7, R6-5 — Astra's
    proof 1). Round 6 asked completeness of origin `user` alone, and the origin is whatever the caller hands the commit
    (command/commit.ts commitAs): a hand-made `grant.set` labelled `restore`, no Undo or Redo behind it, gave Plan with
    no line. An Undo or Redo keeps its leave-out rules (a line he never read simply goes — acctlines.ts acctFollowUps)
-   only as the timeline's own restore of this person's own step (undo/timeline.ts verifiedReplay answers only then),
-   and only where every sign-in and right row it writes is, image for image, what that restore set out to write;
-   anything else calling itself a restore is judged as the forward command it is. */
+   only as the timeline's own restore of this person's own step: undo/timeline.ts verifiedReplay answers at all only
+   while the timeline is applying that very restore (its sequence number the envelope's cause, its actor the step's),
+   which no hand-made command can be. Anything else calling itself a restore is judged as the forward command it is.
+   Asked of the ENVELOPE, not row by row: an honest Undo or Redo re-dates a right or the master mark it turns on to
+   today (his D2218, D2223 — restoreRedated), so its row is rightly NOT image for image what the step recorded, and
+   round 7's first form, which wanted every sign-in and right row vouched for, refused those (the host's full run:
+   leavewar/multi-sqn-fixread8, 9, 10 and 12). What such a row may be is unitRowViolation's and the master mark's own
+   rules' to say, as before. */
 function forwardForLines(env: CommitEnvelope): boolean {
   if (env.origin === 'user') return true
   if (env.origin !== 'restore') return false
-  const replayed = REPLAY ? REPLAY(env) : null
-  if (!replayed) return true
-  return env.changes.some(c => c.collection === 'settings'
-    && (String(c.id).startsWith(ACCOUNT_ROW) || String(c.id).startsWith(GRANT_PFX)) && !replayed(c))
+  return !(REPLAY && REPLAY(env) != null)
 }
 /* the squadrons a command makes (`unit.add` — "+ New squadron"): a line about one is the door's own business, B3 above */
 const unitsMadeHere = (env: CommitEnvelope): Set<string> => new Set(env.changes

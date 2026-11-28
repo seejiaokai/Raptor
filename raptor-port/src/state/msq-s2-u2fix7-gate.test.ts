@@ -332,6 +332,22 @@ describe('R6-5 — a command that only calls itself a restore is judged as a for
     expect(levelIn(ACCT.mako, 'u149', todayIso())).toBe('admin')
     expect(NOTICES.length, 'and came back with the Redo').toBe(lines)
   })
+  it('control: the Undo and the Redo a DAY LATER still work, as the timeline\'s own restore', () => {
+    /* (a pin beside the proofs, which are leavewar/multi-sqn-fixread8, 9, 10 and 12: round 7's first form wanted every
+       right row of a restore image for image what its step recorded, and refused an honest Undo or Redo whose row the
+       restore re-dates — his D2218, D2223 — found by the host's full run) */
+    signInAs('kestrel')
+    expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } })).toBeNull()
+    on(16, 9); reload()
+    const u = globalUndo()
+    expect(u.ok, JSON.stringify(u)).toBe(true)
+    reload()
+    expect(levelIn(ACCT.mako, 'u149', todayIso())).not.toBe('admin')
+    const r = globalRedo()
+    expect(r.ok, JSON.stringify(r)).toBe(true)
+    reload()
+    expect(levelIn(ACCT.mako, 'u149', todayIso())).toBe('admin')
+  })
 })
 
 describe('every honest door, Undo and Redo still passes on the move day, the move not yet told', () => {
