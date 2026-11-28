@@ -169,7 +169,7 @@ import { HOOKS } from '../engine/hooks'
 import { deferEffect as cmdDeferEffect, commitProjection as cmdCommitProjection, commit as cmdCommit, CmdRefused, isInReducer, isCommitting as cmdIsCommitting, activeEnvelope, isQueued, isOk, type CommitResult, type Txn } from '../command'
 /* [POST-OUT-OUTCOMES] (27 Sep 26): the posting's outcomes cross the seam HERE, the one place the war meets Raptor */
 import { suspendForPosting, enableAfterPosting, lastAdminIfGone, lastAdminLock, masterDeleteProblem, masterChangeProblem, otherSquadronPersonProblem, accountOfPid, suspendForArchive, enableForRestore, ACCOUNTS_LIST, isAdminAccount, adminLineAudience, endRightsOfArchived } from '../state/accounts'
-import { accessWas, tellAccess, writeMoveLines, acctFollowUps, setTellMovesFirst, type MoveTelling } from '../state/acctlines'
+import { accessWas, tellAccess, writeMoveLines, moveTellingsOwed, acctFollowUps, setTellMovesFirst, type MoveTelling } from '../state/acctlines'
 import { markBack, clearBack, CURPAGE } from '../state/view'
 /* every page change by a press goes through the page door (step K6 — the guard rail's plan §4.5, R5 (b)) */
 import { setPage, ownPageRefused } from '../state/store'
@@ -3215,6 +3215,27 @@ function awayFrom(id: string, unit: string, today: string): boolean {
   const h = homeOn(id, today)
   return !!h && h !== unit
 }
+/* A MOVER'S POSTING NEVER RUNS AHEAD OF HIS MOVE'S TELLING INSIDE SOMEONE ELSE'S COMMAND (U2 fix round 6, part A — his
+   D2908; round 5's read, Fable's proof 1 and the fresh Opus reader's proof 1). Raised inside a person's command (the
+   war's listener fires in the reducer of ANY command that writes the loaded war — a Post out, an Undo post out, an
+   Archive, a Restore, a Delete, "+ Add a person" with a post-in date, each about another man) the pass joins that
+   command and runs every due posting, while the move pass can only wait for the command to land (runMoveLines): a
+   mover's Delete saved ahead ran there, and a deleted man is owed nothing — 149's admins were never told. So a posting
+   whose man still owes a move not given up today is SET ASIDE from a joined pass: it runs as the pass's own command
+   once the joined one has landed, behind the telling (runPoOutcomes: the moves first — the belt's order). One place,
+   whatever the joining door. Whatever the outcome: an Overseas posting ends rights too, and the telling's audience is
+   read as it runs. What it leaves as it was:
+   - the door's own man — Post out and the hand delete tell his moves before their command, so nothing is owed here and
+     his posting still runs inside the door's command;
+   - a move refused and held today (mvHeld) holds no posting back — the posting runs, the per-move rule round 5 kept. */
+/* the postings set aside → the command each waits behind: one deferred run a posting a command (the war's listener may
+   fire more than once in one reducer). Keyed to the command because a refused command's deferred work is discarded
+   with it — a posting set aside under one is simply set aside afresh under the next */
+const PO_AFTER_MOVE = new Map<string, object>()
+function moveStillToTell(pid: string): boolean {
+  const today = todayIso()
+  return moveTellingsOwed(today, NOTICES, unitRows()).some(g => g.pid === pid && !mvHeld(`${today}|${g.account}|${g.day}`))
+}
 function runLoadedPostings(only?: string): void {
   if (SYNCING) return
   /* THE POSTINGS AS SAVED (fix read 13, item B — SEC13-1): a posting made up or rewritten in memory outside every command
@@ -3225,12 +3246,25 @@ function runLoadedPostings(only?: string): void {
   if (!cmdIsCommitting()) revertUnsavedPostOuts()
   const today = effectiveToday()
   const due: PoDue[] = []
+  /* joined to a person's command (never the app's own — under a projection the whole pass waits, below) */
+  const joined = isInReducer() ? activeEnvelope() : null
+  const joining = !!joined && joined.origin !== 'projection'
   for (const id of Object.keys(getState().postOuts)) {
     const d = poDueNow(id, today)
     if (!d || PO_INFLIGHT.has(d.key) || PO_REFUSED.has(d.key) || (typeof only === 'string' && d.key !== only)) continue
     if (awayFrom(id, worldUnit(), today)) continue
     const held = poHeldReason(id, d.outcome, d.poDate)
     if (held) { tellOnce(d.key, held); if (!lastAdminLock(id)) tellPostingFailed(d, worldUnit()); continue }
+    /* his move is still to tell: not inside this command (PO_AFTER_MOVE, above). The posting alone is run again, not
+       the move pass: every road here came through runPoOutcomes, whose move pass deferred itself in this same reducer
+       AHEAD of this (runMoveLines), so as the command lands the telling is committed first and this posting's own
+       command is queued behind it — and a telling refused there is not sent a second time by this run (the per-move
+       rule, D2908) */
+    if (joined && joining && moveStillToTell(id)) {
+      if (PO_AFTER_MOVE.get(d.key) === joined) continue
+      const key = d.key
+      if (cmdDeferEffect(() => { PO_AFTER_MOVE.delete(key); runLoadedPostings(key) })) { PO_AFTER_MOVE.set(key, joined); continue }
+    }
     due.push(d)
   }
   if (!due.length) return
@@ -4389,6 +4423,7 @@ export function wireLeaveWarSync(): void {
   /* …and every move's telling refused (U2 fix round 4, part 2); the doors that change or remove an account ask the
      move pass to tell that account's own due moves first (state/acctlines.ts tellMovesFirst) */
   MV_REFUSED.clear()
+  PO_AFTER_MOVE.clear()
   setTellMovesFirst(account => runMoveLines(account))
   setSansAhead(sansAheadOf)
   /* the days each man's SANS-days line named when a command began — what its struck line must keep (sansunfiled.ts) */

@@ -19,7 +19,7 @@
    the Undo is told first, to the admins of that moment. Said in the build's report as a departure from §6's note. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { withThird, signInAs, signOut, moveMan, pastMidnight, on, at, PID, ACCT, SIGN, third, type Who } from '../test-support/msq-world'
-import { saveAccess, updateAccount, setMaster, accountById, accountsLoad, adminLineAudience, linkablePeople, signIn, sessionFor, ACCOUNT_PFX } from './accounts'
+import { saveAccess, updateAccount, setMaster, accountById, accountsLoad, adminLineAudience, linkablePeople, signIn, sessionFor, ACCOUNT_PFX, addPersonAndAccount, accountByName } from './accounts'
 import { unitsLoad, todayIso, homeOn, addUnit } from './units'
 import { NOTICES, noticesFor, noticeWords, type Notice } from './notices'
 import { globalUndo, globalRedo } from '../undo/timeline'
@@ -29,11 +29,11 @@ import { commitProjection, commandStream, setConflictChecker } from '../command'
 import { commitSettingsIntent } from './people-settings-commit'
 import { HOOKS, store } from '../engine/hooks'
 import { PEOPLE } from '../engine/people'
-import { moveTold, movesOwed, planMovesOwed, planMovedLineId, movedLineId } from './acctlines'
+import { moveTold, movesOwed, planMovesOwed, planMovedLineId, movedLineId, tellMovesFirst } from './acctlines'
 import { setBellSquadron } from './bellsqn'
 import { deletePerson } from './person-delete'
 import * as sync from '../leavewar/sync'
-import { archivePerson, restoreArchivedPerson, postOut, wireLeaveWarSync } from '../leavewar/sync'
+import { archivePerson, restoreArchivedPerson, postOut, undoPostOut, wireLeaveWarSync } from '../leavewar/sync'
 import { setCell } from '../leavewar/state/store'
 import { pickSquadron } from './pick'
 
@@ -912,5 +912,106 @@ describe('round 4 read: an immediate Delete posting', () => {
     reload()
     expect({ first: order(before)[0], ranger: !!(PEOPLE as any)[PID.ranger]?.deleted }, 'Hunter\'s move is not Ranger\'s: Ranger\'s posting is not held for it')
       .toEqual({ first: 'lw.postout', ranger: true })
+  })
+})
+
+/* ROUND 5's READ (Fable's proof 1, the fresh Opus reader's proof 1 — U2 fix round 6, part A): round 5 closed the mover's
+   own Post out and the plain Leave War press. The road left: a Delete posting saved AHEAD for the mover falls due with
+   his move, and the day's first press is a door about ANOTHER man whose own command writes the loaded Leave War. The
+   war's listener fires inside that command's reducer, the posting pass JOINS the command and ran EVERY due posting —
+   the mover's Delete among them — while the move pass could only wait for the command to land; a deleted man is owed
+   nothing, so 149's admins were never told. Now a joined pass sets such a posting aside (leavewar/sync.ts
+   runLoadedPostings): it runs as the pass's own command, behind the telling, whatever the joining door. */
+describe('round 5 read: the mover\'s Delete posting saved ahead, and the day\'s first press is a door about ANOTHER man', () => {
+  const gone = (): boolean => !!(PEOPLE as any)[PID.hunter]?.deleted
+  const NP = (c: string, ini: string): any => ({ cs: c, ini, seat: 'FCP', cat: 'C' })
+  /* the commands of the two kinds since `from`, in the order they landed */
+  const order = (from: number): string[] => commandStream().slice(from).map(e => e.type).filter(t => t === 'account.told' || t === 'lw.postoutRun')
+  let NEWB = ''
+  /* Wed 15: Saber moves Hunter to 150 from the 16th and, 150 in view, saves his Post out from the 16th, outcome Delete;
+     Newb is a second man of 150 for the doors to act on. The day turns with no wake (Fri 17, nothing pressed) */
+  async function deleteSavedAhead(pre?: () => void): Promise<void> {
+    saberMovesHunter()
+    await pickSquadron(third.u150)
+    expect(addPersonAndAccount('newb', NP('Newb', 'NB'), 'main', undefined, third.u150), 'setup: a second man of 150').toBeNull()
+    NEWB = String(accountByName('newb')!.pid)
+    reload()
+    expect(homeOn(NEWB, todayIso()), 'setup: Newb is 150\'s').toBe(third.u150)
+    pre?.()
+    reload()
+    expect(postOut(PID.hunter, DAY, 'delete'), 'Saber, 150 in view, posts Hunter out from the 16th, outcome Delete').toBe(true)
+    reload()
+    late(); reload()
+    expect(homeOn(PID.hunter, todayIso())).toBe(third.u150)
+    expect({ gone: gone(), audience: audience(), owed: planMovesOwed().filter(o => o.part.who === PID.hunter).map(o => String(o.to)).sort() }, 'premise: neither pass has run; the move is owed')
+      .toEqual({ gone: false, audience: [], owed: READERS() })
+  }
+  const roads: Array<{ name: string; pre?: () => void; press: () => void }> = [
+    /* Fable's six */
+    { name: 'a Post out of another man (the 25th, no outcome)', press: () => { expect(postOut(PID.mako, '2026-07-25', 'none')).toBe(true) } },
+    { name: 'Undo post out of another man', pre: () => { expect(postOut(PID.mako, '2026-07-25', 'none')).toBe(true) }, press: () => { expect(undoPostOut(PID.mako)).toBe(true) } },
+    { name: 'Archive of another man', press: () => { expect(archivePerson(NEWB).bad).toBeNull() } },
+    { name: 'Restore of another man', pre: () => { expect(archivePerson(NEWB).bad).toBeNull() }, press: () => { expect(restoreArchivedPerson(NEWB, todayIso())).toBe(true) } },
+    { name: 'Delete of another man', press: () => { expect(deletePerson(NEWB)).toBeNull() } },
+    { name: 'a person added to 150 with a post-in date, a sign-in with him', press: () => { expect(addPersonAndAccount('newc', NP('Newc', 'NC'), 'main', '2026-07-20', third.u150)).toBeNull() } },
+    /* the Opus reader's two */
+    { name: 'a person added to 150 with a post-in date of today, no sign-in', press: () => { expect(addPersonAndAccount('', NP('Viper', 'VP'), 'main', todayIso(), third.u150)).toBeNull() } },
+    { name: 'a Post out of another man (the 20th, no outcome)', press: () => { expect(postOut(PID.mako, '2026-07-20', 'none')).toBe(true) } },
+  ]
+  for (const r of roads) {
+    it(`the first press is ${r.name}: 149's admins are told of Hunter's move before his posting deletes him`, async () => {
+      await deleteSavedAhead(r.pre)
+      const before = commandStream().length
+      r.press()
+      reload()
+      expect({ audience: audience(), order: order(before), gone: gone(), acct: !!accountById(ACCT.hunter) })
+        .toEqual({ audience: READERS(), order: ['account.told', 'lw.postoutRun'], gone: true, acct: false })
+      for (const n of NOTICES.filter(x => isMoveOf(x))) expect(noticeWords(n).what).toBe(LINE)
+    })
+  }
+  it('control: the door\'s own man, his move told by the door first — his posting still runs INSIDE the door\'s command', async () => {
+    await deleteSavedAhead()
+    const before = commandStream().length
+    expect(postOut(PID.hunter, todayIso(), 'delete'), 'Saber re-dates Hunter\'s own Post out to today, outcome Delete').toBe(true)
+    reload()
+    const types = commandStream().slice(before).map(e => e.type).filter(t => t === 'account.told' || t === 'lw.postout' || t === 'lw.postoutRun')
+    expect({ audience: audience(), types, gone: gone(), acct: !!accountById(ACCT.hunter) }, 'no posting command of the pass\'s own: it ran inside the Post out')
+      .toEqual({ audience: READERS(), types: ['account.told', 'lw.postout'], gone: true, acct: false })
+  })
+  it('control: a move told already (a door told it) — another man\'s door runs the mover\'s posting inside its own command, as before', async () => {
+    await deleteSavedAhead()
+    tellMovesFirst(ACCT.hunter)
+    reload()
+    expect({ audience: audience(), gone: gone() }, 'premise: told, the posting not yet run').toEqual({ audience: READERS(), gone: false })
+    const before = commandStream().length
+    expect(postOut(PID.mako, '2026-07-25', 'none')).toBe(true)
+    reload()
+    expect({ order: order(before), gone: gone() }, 'nothing set aside: no telling, no posting command of the pass\'s own').toEqual({ order: [], gone: true })
+  })
+  it('a move refused and held today does not hold the posting back: it runs inside the other man\'s door, and the move is not sent again', async () => {
+    await deleteSavedAhead()
+    unwritable(ACCT.hunter)
+    try {
+      tellMovesFirst(ACCT.hunter)
+      reload()
+      expect({ lines: ofHunter().length, refused: refused().length, gone: gone() }, 'premise: today\'s telling refused and held; the posting not yet run').toEqual({ lines: 0, refused: 1, gone: false })
+      const before = commandStream().length, tries = REFUSALS
+      expect(postOut(PID.mako, '2026-07-25', 'none')).toBe(true)
+      reload()
+      expect({ order: order(before), gone: gone(), acct: !!accountById(ACCT.hunter), again: REFUSALS - tries }).toEqual({ order: [], gone: true, acct: false, again: 0 })
+    } finally { unwritable(null) }
+  })
+  it('a move refused only as the door lands (not yet held): the posting set aside still runs, behind the refused telling', async () => {
+    await deleteSavedAhead()
+    unwritable(ACCT.hunter)
+    try {
+      const before = commandStream().length
+      expect(postOut(PID.mako, '2026-07-25', 'none')).toBe(true)
+      reload()
+      /* (the telling was queued behind the door's command: its refusal is marked as the queue settles) */
+      await new Promise<void>(r => setTimeout(r, 0))
+      expect({ lines: ofHunter().length, tried: REFUSALS, refused: refused().length, gone: gone(), acct: !!accountById(ACCT.hunter), order: order(before) })
+        .toEqual({ lines: 0, tried: 1, refused: 1, gone: true, acct: false, order: ['lw.postoutRun'] })
+    } finally { unwritable(null) }
   })
 })
