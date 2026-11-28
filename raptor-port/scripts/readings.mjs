@@ -37,14 +37,14 @@ const ROWS_DIRS = ['.claude/decisions-full', '.claude/rules/decisions']   // a n
 const CODE = /\.(ts|tsx|js|jsx|mjs|cjs|css)$/
 /* The free words of a reading, any case, apostrophe straight or curly, words split by any white space (a comment's line
    break is folded to a space before this runs). Every phrase names a reading. Left out on purpose: "his call" (it
-   matches "his callsign") and "his to rule on" (an approval). "His to change" counts only as an aside — in brackets,
-   or before a colon or a closing bracket, the 22 Nov comment's "(his to change):", never after "not" or "no longer" —
-   for the app says it of its own people as a permission ("not his to change (D2317)", "on 149: his to change", "where
-   it is not his to change: no sign-in"), [READINGS-CHECK-NARROW]. */
+   matches "his callsign") and "his to rule on" (an approval), and "his to change" right after "not", "never" or "no
+   longer" — a bracket or a quote mark between allowed — for the app says that of its own people as a permission ("the
+   squadron in view is not his to change (D2317)"), and a reading always leaves him free to change; every other "his to
+   change" stays a reading, as punctuation cannot tell the two apart ([READINGS-CHECK-NARROW], Astra's read, chat 212). */
+const NOT_BEFORE = "(?<!\\b(?:not|never|no\\s+longer|isn['’]t|aren['’]t|wasn['’]t|weren['’]t)\\s+(?:\\(\\s*)?[\"'“‘]?)"
 const PHRASE_SRC = [
+  `${NOT_BEFORE}his\\s+to\\s+change`,
   'his\\s+to\\s+(?:decide|settle|rule(?!\\s+on\\b))',
-  '(?<=\\(\\s*)his\\s+to\\s+change',
-  '(?<!\\b(?:not|longer)\\s+)his\\s+to\\s+change(?=\\s*[):])',
   'for\\s+him\\s+to\\s+(?:change|decide|rule(?!\\s+on\\b))',
   'pending\\s+his\\s+ruling',
   "(?:agents['’]|(?:agent|builder|build|host|opus|fable|claude)['’]s)(?:\\s+[a-z-]+){0,2}?\\s+(?:readings?|interpretations?)",
