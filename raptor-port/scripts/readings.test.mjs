@@ -151,19 +151,54 @@ test('look-alike words are not a reading (false-fail guards)', () => {
   }
 })
 
+/* [READINGS-CHECK-NARROW] (28 Nov 26, chat 211; built chat 212): "his to change" said of a man in the app — what an
+   admin, a member or a filer may change — is a permission, not a reading. The lines are the multi-squadron batch's and
+   the Leave War's own, as written. The reading sense is the aside — "(his to change)", "…, his to change)" or
+   "his to change: …" — the 22 Nov comment's shape. */
+test('"his to change" as a permission passes', () => {
+  for (const p of ['/* `ro`: the squadron in view is not his to change (D2317) — every control greyed */',
+    '// picks 142 again: his to change, "· 142", no line. Kestrel (149\'s admin) on 149: his to change.',
+    '// pin: every other squadron\'s line his to change',
+    '/* a Plan holder\'s row opens as R3 does, only that squadron\'s line his to change; the rest greyed */',
+    '/* and it is his to change only as an admin of it — step A\'s "schedule" kind */',
+    '/* NOT HIS TO CHANGE (D2317): the set-up is the squadron in view */',
+    '// what he had filed for another man is no longer his to change',
+    '/* who IS IN what he filed is now his to change, through the input\'s one writer */',
+    '// he cannot retype it; who is in it is his to change — in his own name, never by the hand-over door (D763)',
+    '// a day not his to change is named',
+    '/* under them, where it is not his to change: no sign-in (D2320); not an admin of that squadron (D2336) */',
+    '// what he filed is no longer his to change: the filer\'s door is shut']) {
+    assert.deepEqual(fails(`${p}\nconst y = 2\n`), [], p)
+  }
+})
+
+test('"his to change" as an aside is still a reading', () => {
+  for (const p of ['// And the build\'s (his to change): the days are those from the posting\'s date on',
+    '/* the stated limit, shown to him as built, his to change). */',
+    '/* the others the agent\'s own short forms ( his to change ) */',
+    '// his to change: any row counts',
+    '// the days are his to\n// change: any row counts']) {
+    assert.equal(fails(`${p}\nconst y = 2\n`).length, 1, p)
+  }
+  /* the 22 Nov comment keeps both of its catches, "his to change" among them */
+  const f = unmarkedComments('raptor-port/src/leavewar/sansunfiled.ts', NOV22, allLines(NOV22))
+  assert.equal(f.length, 2)
+  assert.ok(f.some(x => /his to change/i.test(x.phrase)))
+})
+
 test('code before a comment no longer hides it', () => {
   /* JSX text with an apostrophe on the same line */
   assert.equal(fails(`const a = <p>Don't</p> // until he rules, any row\nconst b = 1\n`).length, 1, 'JSX apostrophe')
-  assert.equal(fails(`const a = <p>Don't</p> {/* his to change */}\n`).length, 1, 'JSX apostrophe, block comment')
+  assert.equal(fails(`const a = <p>Don't</p> {/* (his to change) */}\n`).length, 1, 'JSX apostrophe, block comment')
   /* a regex holding a quote, or a backtick, then a comment lines later */
   assert.equal(fails(`const r = /'/\nconst s = 2\n// his to change: any row\n`).length, 1, 'regex with a quote')
   assert.equal(fails(`const r = /\`/g\nconst s = 2\n// his to change: any row\n`).length, 1, 'regex with a backtick')
   assert.equal(fails(`const r = s.replace(/["']/g, '')\n// until he rules, any row\n`).length, 1, 'regex class with quotes')
   /* a comment inside a template literal's \${…} */
-  assert.equal(fails('const t = `a ${ b /* his to change */ } c`\n').length, 1, 'comment inside ${…}')
+  assert.equal(fails('const t = `a ${ b /* (his to change) */ } c`\n').length, 1, 'comment inside ${…}')
   assert.equal(fails('const t = `a ${ f({ x: 1 }) } c` // not put to him\n').length, 1, 'comment after a template with braces')
   /* division is not a regex */
-  assert.equal(fails(`const q = a / b / c // his to change\n`).length, 1, 'division')
+  assert.equal(fails(`const q = a / b / c // (his to change)\n`).length, 1, 'division')
 })
 
 test('ordinary quoted text is still ignored', () => {
@@ -207,8 +242,8 @@ test('the listing finds untagged reading comments, old lines included', () => {
   assert.ok(u.length >= 2, 'the 22 Nov comment holds unrecorded readings')
   assert.ok(u.some(x => /his to change/i.test(x.phrase)))
   assert.deepEqual(unrecordedIn('a.ts', '// his to change — READING D2338\n'), [])
-  assert.deepEqual(unrecordedIn('a.ts', '// his to change — ruled D2564\n', new Set(['D2564'])), [])
-  assert.equal(unrecordedIn('a.ts', '// his to change — ruled D2564\n').length, 1, 'not his answer to any recorded reading')
+  assert.deepEqual(unrecordedIn('a.ts', '// (his to change) — ruled D2564\n', new Set(['D2564'])), [])
+  assert.equal(unrecordedIn('a.ts', '// (his to change) — ruled D2564\n').length, 1, 'not his answer to any recorded reading')
 })
 
 /* ---------- round 2 of the reads (Astra, a fresh Opus, Fable — 25 Nov 26) ---------- */
@@ -281,7 +316,7 @@ test('round 3: an old reading he answered before this system is citable, whateve
   const answers = answersIn([['f.md', row]])
   assert.deepEqual(answers, new Set(['D2564']))
   assert.deepEqual(unmarkedComments('a.ts', '// "planned" is seats and sims, his to change no more — ruled D2564\n', new Set([1]), answers), [])
-  assert.equal(unmarkedComments('a.ts', '// "planned" is any row, his to change — ruled D2600\n', new Set([1]), answers).length, 1, 'an unrelated ruling never passes')
+  assert.equal(unmarkedComments('a.ts', '// "planned" is any row, (his to change) — ruled D2600\n', new Set([1]), answers).length, 1, 'an unrelated ruling never passes')
 })
 
 test('ruled D<n> passes only for the ruling that answered a recorded reading', () => {
@@ -296,7 +331,7 @@ test('ruled D<n> passes only for the ruling that answered a recorded reading', (
 
 test('code before a comment no longer hides it — round 2 cases', () => {
   assert.equal(failsA(`const a = <p>Don't</p> // the agent's reading: any row\n`).length, 1, 'apostrophe, then one in the comment')
-  assert.equal(failsA(`const a = <p>Don't</p>{/* his to change */}<p>won't</p>\n`).length, 1, 'comment between two apostrophes')
+  assert.equal(failsA(`const a = <p>Don't</p>{/* (his to change) */}<p>won't</p>\n`).length, 1, 'comment between two apostrophes')
   assert.equal(failsA(`const a = <p>Don't {/* the builder's reading */} won't</p>\n`).length, 1, 'inside one text run')
   assert.equal(failsA(`const a = <p>it's the men's</p>\n// his to change: any row\n`).length, 1, 'two apostrophes in one text run')
   assert.equal(failsA('if (x) /`/.test(s)\nconst y = 1\n// his to change: any row\n').length, 1, 'regex after an if condition')
