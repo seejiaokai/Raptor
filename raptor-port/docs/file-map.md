@@ -2198,7 +2198,7 @@ date of a 149 admin go through), `src/ui/msq-s2-u2fix2-postsheet.test.tsx` (the 
 - `src/state/msq-s2-u2fix3-role-off.test.ts` (fix 2: an admin's role written onto a switched-off or archived member by
   one who may not is refused where it is written; the Redo of "made an admin"; the honest roads).
 - `src/state/msq-s2-u2fix3-placeholder.test.ts` (the security reader's S1 ends refused at the role write; no mark is
-  watched, an Undo of a mark alone goes through).
+  watched by the role's rules; since U2 fix round 7 the mark's own write is refused, so no step of a mark alone is left to undo).
 - `src/state/msq-s2-u2fix3-posting.test.ts` (three readers' proofs: a posting's take-back is never refused as making an
   admin).
 - `src/state/msq-s2-u2fix3-moveday.test.ts` (fix 5: a move told once — the first telling, two wakes, a forged second
@@ -2285,3 +2285,22 @@ command), each keeping its point and verdict: `src/state/msq-s2-u2-gate.test.ts`
   telling; an ended Plan row neither removed nor rewritten, the delete door's control; a Plan given or a View ended
   without its lines refused; the controls — the one Save with its lines, its Undo, a rename at Quals; the narrow rule — a
   delete and a re-link with no tell first refused while the move is owed, the re-link door passing, a held move no jam).
+
+Chat A217, 29 Nov 26 — step U2's seventh fix round (what a hand-made command could change that the gate did not
+read). **Changed:** `src/state/perms.ts` (`personMarkViolation` — no person's command changes a placeholder mark, and
+a delete mark it writes is exactly `true` or absent; `untoldMoveLossViolation` — ONE rule in place of round 6's
+`untoldMoveEraseViolation`: the moves owed before a command against after it, refused where a mover's own line or an
+untold Plan ending is lost, a held move apart; `noticesAfter`; `madeHere` — a sign-in the command makes held nothing
+before; `forwardForLines` — an unvouched restore is judged as a forward command; "every line owed" skips only a man
+who was deleted or a placeholder before the command too), `src/state/acctlines.ts` (`movesRead` — every move the one
+body reads, each with `ends`, the Plan endings not yet told whoever would be told; `moveTellingsOwed` is those with a
+line to write). Two older tests' hand-made placeholder marks are now refused, each keeping its point:
+`src/state/quals-write.test.ts` (an admin's mark no longer stands), `src/state/msq-s2-u2fix3-placeholder.test.ts` (the
+role write still refused by its own rule, in front of a mark and behind one; its two cases of the Undo of a mark alone
+replaced by the mark's refusal — that step can no longer be made). **New (test):**
+- `src/state/msq-s2-u2fix7-gate.test.ts` (the four readers' proofs, each red first: a placeholder mark or `deleted: 1`
+  on a mover refused and the move told; the mark as a road round a missing line refused; a role change on the move day
+  by the door's command with no tell first, and by a raw account write, refused and the mover told; a sign-in made
+  and given Plan in one command refused; a command only labelled a restore refused; the controls — the doors on the
+  move day (role, suspend and enable, archive then delete, a rename at Quals, another man made an admin), a real Undo
+  and Redo of a give, a held move no jam).

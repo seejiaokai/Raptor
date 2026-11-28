@@ -12,18 +12,22 @@
    Kept from the reader's proof 5: its premise and its first case, which must still end refused. DROPPED: its "Enable
    twin" (Osprey, 149's admin switched off by Kestrel, marked a placeholder, switched on, the mark taken off) — by D2903
    Hunter may simply Enable him, so the twin proves nothing wrong any more (the Enable itself: state/msq-s2-u2fix3-d2903).
-   Added: the Undo of a mark alone, which goes through for a Plan holder — the man was an admin all along. */
+   Added: the Undo of a mark alone, which goes through for a Plan holder — the man was an admin all along.
+
+   U2 FIX ROUND 7 (29 Nov 26) changes the first and third write, not the verdict: no person's command writes or clears
+   the placeholder mark any more (perms.ts personMarkViolation — a mark on a mover silenced his move), so of the
+   reader's three writes the first two are refused and the third has no mark left to clear. The role write is still refused by its own rule, in its own words,
+   in front of the mark and behind one (put straight in memory below, as no command can now). And the step "a mark
+   alone" can no longer be made, so its Undo — the last two cases this file had — has nothing to take back: they are
+   replaced by the one case that the mark's own write is refused and the man stays the admin he was. */
 import { describe, expect, it } from 'vitest'
-import { withThird, signInAs, moveMan, on, PID, ACCT } from '../test-support/msq-world'
-import { saveAccess, updateAccount, addAccount, accountById, accountOfPid, accountsLoad, levelIn, mayGivePlanNow, adminNow, adminLineAudience, signIn, sessionFor, ACCOUNT_PFX } from './accounts'
+import { withThird, signInAs, on, PID, ACCT } from '../test-support/msq-world'
+import { saveAccess, updateAccount, accountById, accountsLoad, levelIn, mayGivePlanNow, adminNow, adminLineAudience, ACCOUNT_PFX } from './accounts'
 import { unitsLoad, todayIso } from './units'
 import { enterSquadron } from './store'
 import { commitSettingsIntent, commitPeopleIntent } from './people-settings-commit'
 import { store } from '../engine/hooks'
 import { PEOPLE } from '../engine/people'
-import { setSession, setMe, SESSION } from './auth'
-import { globalUndo } from '../undo/timeline'
-import { rosterOf } from '../engine/roster'
 
 withThird()
 const reload = (): void => { unitsLoad(); accountsLoad() }
@@ -66,63 +70,46 @@ describe('security 5 — a Plan holder of 149 makes a man 149\'s admin through t
       `the gate answered: 1 ${(r1 as any).message ?? 'ok'} · 2 ${r2.message ?? 'ok'} · 3 ${(r3 as any).message ?? 'ok'}`)
       .toMatchObject({ role: 'main', adminOf149: false, told: false })
   })
-  it('…and it is the ROLE write that is refused, behind the mark as in front of it: the two mark writes go through', () => {
+  it('…and it is the ROLE write that is refused by its own rule, behind a mark as in front of it; the two mark writes are refused too (round 7)', () => {
     asHunter()
     const r1 = mark(true)
     reload()
     const row: any = store.get(ACCOUNT_PFX + ACCT.osprey, null)
-    const r2: any = commitSettingsIntent('account.update', null, () => { store.set(ACCOUNT_PFX + ACCT.osprey, { ...row, role: 'admin', adminAt: Date.now() }) })
+    const role = (): any => commitSettingsIntent('account.update', null, () => { store.set(ACCOUNT_PFX + ACCT.osprey, { ...row, role: 'admin', adminAt: Date.now() }) })
+    const r2 = role()
     reload()
     const r3 = mark(false)
     reload()
-    expect([r1.ok !== false, r2.ok !== false, r3.ok !== false]).toEqual([true, false, true])
+    /* (the third write finds no mark to take off — the first was refused — so it changes nothing and has nothing to refuse) */
+    expect([r1.ok !== false, r2.ok !== false, r3.ok !== false]).toEqual([false, false, true])
+    expect(inForce().placeholder).toBe(false)
+    expect(String(r1.message ?? '')).toMatch(/a placeholder mark written by a person/)
     expect(String(r2.message ?? '')).toMatch(/a man made an admin of u149 by one who may not give its Plan/)
+    /* (behind a mark: one standing on him already — put straight in memory, as no command can now) */
+    ;(PEOPLE as any)[PID.osprey].special = true
+    const r4 = role()
+    delete (PEOPLE as any)[PID.osprey].special
+    reload()
+    expect(r4.ok !== false).toBe(false)
+    expect(String(r4.message ?? '')).toMatch(/a man made an admin of u149 by one who may not give its Plan/)
+    expect(inForce()).toMatchObject({ role: 'main', adminOf149: false })
   })
 })
 
-/* ---- NO MARK IS WATCHED (the addendum's 5 and 6): a step that changes a man's mark and no account row makes no role
-   newly an admin's, so its Undo is nobody's "making an admin" — whoever may manage the squadron's people may press it,
-   and the man returns with the role he had (D2903). ---- */
-describe('the Undo of a mark alone that puts an admin back in force', () => {
-  /* another device: sign in there and act, the Undo list of the one held left as it stands */
-  const elsewhere = (name: string, pass: string, pid: string, fn: () => void): void => {
-    const s = SESSION, me = s ? String(accountById(s.user)?.pid ?? '') : ''
-    setSession(sessionFor(signIn(name, pass))); setMe(pid)
-    try { fn() } finally { setSession(s); setMe(me); reload() }
-  }
-  /* Kestrel, 149's own admin: Osprey made an admin, then marked a placeholder (a people-only step, the top of his list) */
-  function kestrelMarksOsprey(): void {
+/* ---- NO MARK IS WATCHED BY THE ROLE'S RULES (the addendum's 5 and 6) — AND SINCE ROUND 7 NO PERSON WRITES ONE. This
+   part held two cases of the Undo of a step that changed a man's mark and no account row (pressed by a Plan holder,
+   and by 149's own admin: both went through, the man returning with the role he had — D2903). Such a step cannot be
+   made any more, so neither can its Undo; what is left to hold is that the mark's own write is refused, by 149's own
+   admin too, and the man stays 149's admin in force. ---- */
+describe('a mark alone on an admin: its write is refused, so there is no such step to undo', () => {
+  it('Kestrel, 149\'s own admin, makes Osprey an admin, then marks him a placeholder by hand: the mark refused, Osprey 149\'s admin in force', () => {
     signInAs('kestrel'); enterSquadron('u149'); reload()
     expect(saveAccess(ACCT.osprey, { role: 'admin' }), 'setup: Kestrel makes Osprey an admin of 149').toBeNull()
     reload()
-    expect(mark(true).ok !== false, 'setup: Kestrel marks Osprey a placeholder').toBe(true)
+    const r = mark(true)
     reload()
-    expect(inForce()).toMatchObject({ role: 'admin', placeholder: true, adminOf149: false })
-  }
-  it('pressed by Kestrel, moved to 142 and holding only Plan of 149: it goes through — Osprey was 149\'s admin all along', () => {
-    kestrelMarksOsprey()
-    elsewhere('ad', 'a', PID.saber, () => {
-      enterSquadron('u149'); reload()
-      const free = rosterOf('u149', todayIso()).find(p => !accountOfPid(p) && !(PEOPLE as any)[p]?.special && !(PEOPLE as any)[p]?.archived)
-      expect(free, 'setup: a 149 man with no sign-in').toBeTruthy()
-      expect(addAccount('extra@mail', free!, 'admin'), 'setup: Saber adds an extra 149 admin').toBeNull()
-      expect(moveMan(PID.kestrel, 'u142'), 'setup: Saber moves Kestrel to 142 from the 16th').toMatchObject({ ok: true })
-    })
-    on(16, 9); reload()
-    elsewhere('ad', 'a', PID.saber, () => {
-      enterSquadron('u142'); reload()
-      expect(saveAccess(ACCT.kestrel, { role: 'admin', grants: { u149: 'plan' } }), 'setup: Saber re-makes him 142\'s admin with Plan of 149').toBeNull()
-    })
-    enterSquadron('u149'); reload()
-    expect(mayGivePlanNow('u149'), 'a Plan holder of 149, not its own admin').toBe(false)
-    const u = globalUndo()
-    reload()
-    expect({ ok: u.ok, ...inForce() }, `the Undo answered: ${u.reason ?? 'ok'}`).toMatchObject({ ok: true, placeholder: false, adminOf149: true })
-  })
-  it('control: pressed by Kestrel while still 149\'s own admin, the same Undo goes through — Osprey 149\'s admin in force again', () => {
-    kestrelMarksOsprey()
-    const u = globalUndo()
-    reload()
-    expect({ ok: u.ok, ...inForce() }, `the Undo answered: ${u.reason ?? 'ok'}`).toMatchObject({ ok: true, placeholder: false, adminOf149: true })
+    expect(r.ok !== false, 'the mark refused').toBe(false)
+    expect(String(r.message ?? '')).toMatch(/a placeholder mark written by a person/)
+    expect(inForce()).toMatchObject({ role: 'admin', placeholder: false, adminOf149: true })
   })
 })

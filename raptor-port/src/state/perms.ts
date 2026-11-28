@@ -49,7 +49,7 @@ import type { Actor, Change, CommitEnvelope } from '../command/types'
 import { deepEqual } from '../command/util'
 /* (notices.ts reads this module too — mayEditSched; each side calls the other only at run time, never at load) */
 import { noticeAboutHim, noticeLeftBell, filerTold, filerVia, foldedInto, joinFilerImgs, dayOfAt, changeFiler, APP_ACTS, passMade, warMade, holMade, shareMade, AT_SLACK_MS, NOTICES, isAcctNotice, isPlanLine, poFailedLineId, lineName } from './notices'
-import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planMovedLineId, moveTold, moveTellingsOwed, moveHeld, type AcctPart } from './acctlines'
+import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planMovedLineId, moveTold, moveTellingsOwed, movesRead, moveHeld, type AcctPart } from './acctlines'
 import { addDays } from './flyplan-model'
 /* (the roster's callsign limit, D226 — read at call time only, so the import loop through roster-add.ts is harmless) */
 import { MAX_CS } from './roster-add'
@@ -2498,36 +2498,89 @@ function callsignShapeViolation(env: CommitEnvelope): string | null {
   }
   return null
 }
-/* A MOVE NOT YET TOLD IS NEVER LOST BY A DELETE OR A RE-LINK (U2 fix round 6 — the narrow rule beside B2, the host's call;
-   his D2908; docs/data-model.md §11, the UnitGrant row — together, D200). What a move owes is read from the mover's
-   account and the rows naming it (acctlines.ts moveTellingsOwed), so a command taking his account or his person away,
-   or re-linking his sign-in to another man, leaves the move owing nobody: 149's admins never told "Plan of 149 ended: he
-   moved to 150". B2 keeps these two roads open on purpose — the person delete and the re-link must drop his ended rows
-   — and their doors tell his due moves first (acctlines.ts tellMovesFirst, before their commands). So a person's
-   command that does either, while that account still owes a move today that is not told, is refused — read over the
-   accounts, people, rows and bell as they stood BEFORE it. A move the pass has given up today (its per-move mark,
-   leavewar/sync.ts mvHeld, read through acctlines.ts moveHeld) does not block: the door's tell-first found it held, and
-   a jam would stop every delete and re-link of him for the day ("the change then loses what it destroys"). Not asked:
-   the app itself (its posting pass — Part A tells first there), another device's change, a seed. */
-function untoldMoveEraseViolation(env: CommitEnvelope): string | null {
+/* THE PLACEHOLDER MARK AND THE DELETE MARK ARE NEVER A PERSON'S TO SHAPE (U2 fix round 7, R6-1 and R6-2 — Fable's, the
+   security reader's and the fresh Opus reader's proofs; docs/data-model.md §11, the Person row — together, D200). Every
+   reader that asks "is this a real, present man" reads the two marks TRUTHY — the move pass (acctlines.ts movesRead),
+   the bell's writer (notices.ts noticeAccount), the accounts' loader — while the gate's own delete rules ask
+   `deleted === true`. So a hand-made `people.edit` setting `special: true` on a mover, or `deleted: 1`, walked past
+   every rule of a delete and left him a man the app owes nothing: 149's admins never told "Plan of 149 ended: he moved
+   to 150" (his D2908), and a marked man's View ended with no line to him (his D2251). No door writes `special` — only
+   the two seeded pucks, ALL and ALL AVAIL, carry it, and they are code, never a stored row (persist.ts) — and the one
+   door that writes `deleted` writes exactly `true` (person-delete.ts). So a person's command never changes a person's
+   placeholder mark at all, a new person carries none, and a delete mark it writes or changes is exactly `true` or
+   absent; whether he MAY delete is the delete's own rules', asked after this. Asked only of a mark the command changes:
+   a row already stored is the loader's (D56). Not asked: the app itself (the system actor), another device's change or
+   a seed (each judged where it was made), and a restore's verified replay (undo/timeline.ts verifiedReplay) putting
+   back, image for image, what a step of his recorded. Of someone who is no admin it is asked only where the mark's
+   truth is unchanged (`deleted: 0` on a man not deleted): a mark he turns on or off is refused by section 7 in its
+   own words — whose row it is comes first (OWN_ROW_ADMIN_ONLY). */
+function personMarkViolation(env: CommitEnvelope): string | null {
   const a = env.actor
   if (!a || a.role === 'system' || env.origin === 'remote' || env.origin === 'seed') return null
-  const accounts = new Set<string>(), people = new Set<string>()
+  let replayed: ((c: Change) => boolean) | null | undefined
   for (const c of env.changes) {
-    if (c.collection === 'settings' && String(c.id).startsWith(ACCOUNT_ROW)) {
-      const id = String(c.id).slice(ACCOUNT_ROW.length)
-      if ((accountBefore(id, c.before) != null && accountAfter(id, c) == null) || accountRelinked(env, id)) accounts.add(id)
-    } else if (c.collection === 'people') {
-      const b: any = c.before, n: any = c.op === 'delete' ? null : c.after
-      if (b && b.deleted !== true && (!n || n.deleted === true)) people.add(String(c.id))
+    if (c.collection !== 'people' || c.op === 'delete' || c.after == null) continue
+    const b: any = c.before != null && typeof c.before === 'object' ? c.before : null, n: any = c.after
+    let bad: string | null = null
+    for (const k of ['special', 'deleted'] as const) {
+      if (n[k] === (b ? b[k] : undefined)) continue
+      if (a.role !== 'admin' && !!n[k] !== !!b?.[k]) continue
+      if (k === 'deleted' && (n[k] === true || n[k] === undefined)) continue
+      bad = bad ?? (k === 'special' ? 'a placeholder mark written by a person' : 'a delete mark that is not the delete\'s own')
     }
+    if (!bad) continue
+    if (replayed === undefined) replayed = env.origin === 'restore' && REPLAY ? REPLAY(env) : null
+    if (replayed && replayed(c)) continue
+    return `${bad} (people/${c.id})`
   }
-  if (!accounts.size && !people.size) return null
-  const w = buildWorlds(env)
-  for (const g of moveTellingsOwed(todayIso(), noticesBefore(env), w.rowsB, w.acctB, w.personB)) {
-    if (!accounts.has(g.account) && !people.has(g.pid)) continue
-    if (moveHeld(g)) continue
-    return `a move not yet told, which this change would lose (${ACCOUNT_ROW}${g.account} on ${g.day})`
+  return null
+}
+/* A MOVE NOT YET TOLD IS NEVER LOST — ONE RULE (U2 fix round 7, R6-1 and R6-3 — all four readers' common fix; it replaces
+   round 6's narrow rule, which listed the erasing changes: a delete, an account removed, a re-link; his D2908, D2251;
+   docs/data-model.md §11, the UnitGrant row — together, D200). What a move owes is READ, at the moment it is told, from
+   the mover's account, his person and the rows naming them (acctlines.ts movesRead), so any command that changes one of
+   those before the telling can lose the debt, and a list of such changes was always one road short: a placeholder mark
+   or `deleted: 1` on his person (R6-1), his stored role or admin record rewritten on the move day — his own "Made a
+   member: you moved to 150" gone (R6-3). So the gate no longer asks WHAT the command changed. For a person's command
+   that touches a person, an account or a squadron row, it works out the moves owed twice with the one body — BEFORE
+   (the bell, rows, accounts and people as they stood) and AFTER (as the command leaves them) — and refuses where
+   something owed before is gone after:
+   - each of the mover's own lines owed before is still owed after, to the same man, or stands on the bell the command
+     leaves (a verified Redo putting the app's line back; no person writes under these ids — reservedLineIdViolation);
+   - each Plan ending not yet told before is still read after, or told. WHO would be told is never compared: the
+     squadron's admins are those of the moment the line goes (D2908), and making one of them a member, or another man
+     an admin, on the move day is an honest change.
+   Every door that changes a mover's account or person tells his due moves first, outside its command (acctlines.ts
+   tellMovesFirst), so before it nothing is owed and it passes. A move the pass has given up today (its per-move mark,
+   leavewar/sync.ts mvHeld, read through acctlines.ts moveHeld) does not block: the door's tell-first found it held, and
+   a jam would stop every change of him for the day ("the change then loses what it destroys"). Asked of an Undo and a
+   Redo too, as round 6's rule was (the timeline tells first). Not asked: the app itself (its posting pass — round 6's
+   Part A tells first there), another device's change, a seed. */
+function noticesAfter(env: CommitEnvelope): any[] {
+  const touched = new Map<string, Change>()
+  for (const c of env.changes) if (c.collection === 'notices') touched.set(String(c.id), c)
+  const out: any[] = NOTICES.filter(n => !touched.has(String(n.id)))
+  for (const c of touched.values()) if (c.op !== 'delete' && c.after && typeof c.after === 'object') out.push(c.after)
+  return out
+}
+function untoldMoveLossViolation(env: CommitEnvelope): string | null {
+  const a = env.actor
+  if (!a || a.role === 'system' || env.origin === 'remote' || env.origin === 'seed') return null
+  if (!env.changes.some(c => c.collection === 'people'
+    || (c.collection === 'settings' && (String(c.id).startsWith(ACCOUNT_ROW) || isUnitRow(String(c.id)))))) return null
+  const today = todayIso(), w = buildWorlds(env)
+  const before = moveTellingsOwed(today, noticesBefore(env), w.rowsB, w.acctB, w.personB).filter(g => !moveHeld(g))
+  if (!before.length) return null
+  const bell = noticesAfter(env)
+  const stands = new Set(bell.map(n => String(n?.id ?? '')))
+  const after = new Map(movesRead(today, bell, w.rowsA, w.acctA, w.personA).map(g => [`${g.account}|${g.day}|${g.pid}`, g]))
+  for (const g of before) {
+    const f = after.get(`${g.account}|${g.day}|${g.pid}`)
+    const own = new Set((f?.own ?? []).map(o => o.id))
+    const lost = g.own.some(o => !own.has(o.id) && !stands.has(o.id))
+      // eslint-disable-next-line react-doctor/js-set-map-lookups -- one look in the few squadrons whose Plan this one move ended
+      || g.ends.some(u => !f?.ends.includes(u) && !moveTold(g.account, g.day, u, bell, g.pid))
+    if (lost) return `a move not yet told, which this change would lose (${ACCOUNT_ROW}${g.account} on ${g.day})`
   }
   return null
 }
@@ -4173,7 +4226,7 @@ function acctLineViolation(env: CommitEnvelope): string | null {
      rule), a member (no door lets one change an account; the member section refuses it), a man the writer writes none
      (deleted, or a placeholder — notices.ts noticeAccount), a re-link (no parts: neither man's access changed as he
      holds it), and "+ New squadron"'s first admin (a part about a squadron the command itself makes). */
-  const forward = env.origin === 'user' && !!a && a.role === 'admin'
+  const forward = forwardForLines(env) && !!a && a.role === 'admin'
     && env.changes.some(c => c.collection === 'settings' && (String(c.id).startsWith(ACCOUNT_ROW) || isUnitRow(String(c.id))))
   if (!ch.length && !forward) return null
   const self = a?.personId == null ? null : String(a.personId)
@@ -4188,7 +4241,7 @@ function acctLineViolation(env: CommitEnvelope): string | null {
   }
   const acctB = byId(w.acctB), acctA = byId(w.acctA)
   for (const id of new Set([...acctB.keys(), ...acctA.keys()])) {
-    const b = acctB.get(id), f = acctA.get(id)
+    const f = acctA.get(id), b = acctB.get(id) ?? madeHere(w, id, f)
     if (!b || !f) continue
     const pid = String(f.pid)
     const why = w.personB(pid)?.archived !== true && w.personA(pid)?.archived === true ? 'archived' as const : undefined
@@ -4216,8 +4269,10 @@ function acctLineViolation(env: CommitEnvelope): string | null {
   if (forward) {
     const made = unitsMadeHere(env)
     for (const [pid, list] of owed) {
-      const x: any = w.personA(pid)
-      if (!x || x.deleted || x.special) continue
+      /* (a man the writer writes no line — deleted, or a placeholder: skipped only where he was one BEFORE the command
+         too. Round 7, R6-2's belt: read after it alone, a mark put on in the very command that ended his right excused
+         its missing line) */
+      if (noMan(w.personA(pid)) && noMan(w.personB(pid))) continue
       const left = list.find(e => !!e && !(e.p.u && made.has(e.p.u)))
       if (left) { ACCT_MISSING.set(env, `a change of his access with no line to tell him (${pid}: ${left.p.c}${left.p.u ? ` of ${left.p.u}` : ''})`); break }
     }
@@ -4225,6 +4280,30 @@ function acctLineViolation(env: CommitEnvelope): string | null {
   return null
 }
 const ACCT_MISSING = new WeakMap<CommitEnvelope, string>()
+const noMan = (p: any): boolean => !p || !!p.deleted || !!p.special
+/* A SIGN-IN THE COMMAND ITSELF MAKES HELD NOTHING BEFORE IT (U2 fix round 7, R6-4 — the fresh Opus reader's proof 2): the
+   two loops of "every line owed is there" compared an account's access before and after and skipped one missing on
+   either side, so one hand-made `account.add` writing a new admin sign-in AND its Plan of 149 owed no line at all. An
+   account with no row before the command is read as itself over the rows BEFORE — the same man, role and sign-in, none
+   of the rights the command gives it — so a right given with it is a right given, and owes its lines. The doors that
+   make a sign-in (Add a sign-in, "+ Add a person", approving a request) give no right with it and still owe nothing. */
+const madeHere = (w: Worlds, id: string, f: Account | undefined): Account | undefined =>
+  (f && !w.rawB.has(ACCOUNT_ROW + id) ? f : undefined)
+/* A RESTORE IS EXCUSED "EVERY LINE OWED IS THERE" ONLY WHERE THE TIMELINE VOUCHES FOR IT (U2 fix round 7, R6-5 — Astra's
+   proof 1). Round 6 asked completeness of origin `user` alone, and the origin is whatever the caller hands the commit
+   (command/commit.ts commitAs): a hand-made `grant.set` labelled `restore`, no Undo or Redo behind it, gave Plan with
+   no line. An Undo or Redo keeps its leave-out rules (a line he never read simply goes — acctlines.ts acctFollowUps)
+   only as the timeline's own restore of this person's own step (undo/timeline.ts verifiedReplay answers only then),
+   and only where every sign-in and right row it writes is, image for image, what that restore set out to write;
+   anything else calling itself a restore is judged as the forward command it is. */
+function forwardForLines(env: CommitEnvelope): boolean {
+  if (env.origin === 'user') return true
+  if (env.origin !== 'restore') return false
+  const replayed = REPLAY ? REPLAY(env) : null
+  if (!replayed) return true
+  return env.changes.some(c => c.collection === 'settings'
+    && (String(c.id).startsWith(ACCOUNT_ROW) || String(c.id).startsWith(GRANT_PFX)) && !replayed(c))
+}
 /* the squadrons a command makes (`unit.add` — "+ New squadron"): a line about one is the door's own business, B3 above */
 const unitsMadeHere = (env: CommitEnvelope): Set<string> => new Set(env.changes
   .filter(c => c.collection === 'settings' && String(c.id).startsWith(UNIT_PFX) && !String(c.id).startsWith(UNITPLACE_PFX) && c.before == null && c.after != null)
@@ -4297,7 +4376,7 @@ function planLineViolation(env: CommitEnvelope): string | null {
      command of an admin's that changes an account or a squadron row carries every squadron line its change owes, or is
      refused whole, below; the same leave-outs (an Undo or Redo, another device, a seed, the app, a member, a re-link,
      a squadron the command makes), and none of U2L's endings, which owe no line today (acctlines.ts planLinesOf) */
-  const forward = env.origin === 'user' && !!a && a.role === 'admin'
+  const forward = forwardForLines(env) && !!a && a.role === 'admin'
     && env.changes.some(c => c.collection === 'settings' && (String(c.id).startsWith(ACCOUNT_ROW) || isUnitRow(String(c.id))))
   if (!ch.length && !forward) return null
   const today = todayIso(), now = Date.now()
@@ -4346,7 +4425,7 @@ function planLineViolation(env: CommitEnvelope): string | null {
   const acctB = byId(w.acctB), acctA = byId(w.acctA)
   const audience = new Map<string, string[]>()
   for (const id of new Set([...acctB.keys(), ...acctA.keys()])) {
-    const b = acctB.get(id), f = acctA.get(id)
+    const f = acctA.get(id), b = acctB.get(id) ?? madeHere(w, id, f)
     if (!b || !f) continue
     const pid = String(f.pid)
     const why = w.personB(pid)?.archived !== true && w.personA(pid)?.archived === true ? 'archived' as const : undefined
@@ -4469,6 +4548,9 @@ function ownershipChecks(env: CommitEnvelope): string | null {
   /* (a callsign only as the doors store one — U2 fix round 6, B1, above) */
   const csBad = callsignShapeViolation(env)
   if (csBad) return csBad
+  /* (…nor a placeholder mark, nor a delete mark that is not the delete's own — U2 fix round 7, above) */
+  const markBad = personMarkViolation(env)
+  if (markBad) return markBad
   /* (a delete is final — item D (1), above) */
   const revived = deletedPersonViolation(env)
   if (revived) return revived
@@ -4483,9 +4565,9 @@ function ownershipChecks(env: CommitEnvelope): string | null {
   /* (who makes an admin of a squadron — U2's Q8, beside the account-row check above) */
   const madeBad = madeAdminViolation(env)
   if (madeBad) return madeBad
-  /* (a mover's sign-in or person not taken away, nor his sign-in re-linked, while his move is not yet told — U2 fix
-     round 6, the narrow rule beside B2, below; after who may, so a change he may not make keeps its own words) */
-  const eraseBad = untoldMoveEraseViolation(env)
+  /* (nothing a move not yet told owes is lost by this command — U2 fix round 7's one rule, in place of round 6's narrow
+     one, above; after who may, so a change he may not make keeps its own words) */
+  const eraseBad = untoldMoveLossViolation(env)
   if (eraseBad) return eraseBad
   const reqBad = requestRowViolation(env)
   if (reqBad) return reqBad

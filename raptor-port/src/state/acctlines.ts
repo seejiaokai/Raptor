@@ -290,11 +290,22 @@ export interface MoveTelling {
   day: string
   own: Array<{ to: string; part: AcctPart; day: string; id: string }>
   sq: Array<{ to: string; u: string; part: PlanPart; day: string; id: string }>
+  /** the squadrons whose Plan this move ended and whose line is not yet told — whoever its admins are, none included
+   *  (U2 fix round 7: the gate asks whether a command would lose the ending itself, never who would be told of it) */
+  ends: string[]
 }
 /* (`accounts`, `person` — the accounts and people to read, the live ones unless a caller hands in others: the commit gate
-   asks what a command's BEFORE-image owed, its accounts and people as they stood before it — U2 fix round 6, the narrow
-   rule, perms.ts untoldMoveEraseViolation; Astra's fix, step 1) */
+   asks what a command's BEFORE-image owed, its accounts and people as they stood before it, and what its AFTER-image
+   still owes — U2 fix round 6's narrow rule, since round 7 the general one, perms.ts untoldMoveLossViolation) */
 export function moveTellingsOwed(today: string, notices: ReadonlyArray<{ id?: unknown }>, rows: UnitRows,
+  accounts: readonly Account[] = ACCOUNTS_LIST, person: (pid: string) => unknown = pid => (PEOPLE as any)[pid]): MoveTelling[] {
+  return movesRead(today, notices, rows, accounts, person).filter(g => g.own.length > 0 || g.sq.length > 0)
+}
+/** …AND EVERY MOVE THE BODY READS, a group with nothing to write among them (U2 fix round 7 — the general rule, perms.ts
+ *  untoldMoveLossViolation): a move whose ended Plan has no reader today owes no line yet (`sq` empty) and still has an
+ *  ending not told (`ends`), which the gate must see is still there after a command. The writer asks moveTellingsOwed
+ *  above — the same groups, less those with no line to write. */
+export function movesRead(today: string, notices: ReadonlyArray<{ id?: unknown }>, rows: UnitRows,
   accounts: readonly Account[] = ACCOUNTS_LIST, person: (pid: string) => unknown = pid => (PEOPLE as any)[pid]): MoveTelling[] {
   const out: MoveTelling[] = []
   const have = new Set(notices.map(n => String(n?.id ?? '')))
@@ -303,7 +314,7 @@ export function moveTellingsOwed(today: string, notices: ReadonlyArray<{ id?: un
     const x: any = person(pid)
     if (!x || x.deleted || x.special) continue
     for (const d of homeChangesBefore(pid, addDays(today, -MOVES_TOLD_DAYS), today, rows)) {
-      const g: MoveTelling = { account: a.id, pid, day: d, own: [], sq: [] }
+      const g: MoveTelling = { account: a.id, pid, day: d, own: [], sq: [], ends: [] }
       const parts = movedParts(accessIn(a, rows, addDays(d, -1)), accessIn(a, rows, d))
       for (const p of parts) {
         const id = movedLineId(a.id, d, p)
@@ -312,12 +323,13 @@ export function moveTellingsOwed(today: string, notices: ReadonlyArray<{ id?: un
       for (const l of planLinesOf(pid, parts)) {
         /* (told once — U2 fix round 3, fix 5: a line of this move stored already, and no further reader is owed it) */
         if (moveTold(a.id, d, l.u, notices, pid)) continue
+        g.ends.push(l.u)
         for (const to of adminLineAudience(l.u, today, rows)) {
           const id = planMovedLineId(a.id, d, l.u, to)
           if (to !== pid && !have.has(id)) g.sq.push({ to, u: l.u, part: l.part, day: d, id })
         }
       }
-      if (g.own.length || g.sq.length) out.push(g)
+      if (g.own.length || g.sq.length || g.ends.length) out.push(g)
     }
   }
   return out
