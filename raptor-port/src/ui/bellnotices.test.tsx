@@ -42,7 +42,7 @@ import { installGlobalUndo } from '../state/undo-wire'
 import { _resetDisclosure } from '../state/disclosure'
 import { setPage, setBoardDay } from '../state/view'
 import * as view from '../state/view'
-import { ownershipViolation } from '../state/perms'
+import { ownershipViolation, setStoredRowsWhole } from '../state/perms'
 import { commitInput, draftOf, removeInput } from './inputedit'
 import { rowPut, rowTake } from './reqdoor'
 import { boardMbtn, cxCommit, CXT } from './board'
@@ -494,8 +494,17 @@ describe('who may write a notice (the plan §4.10 — state/perms.ts ownershipVi
   })
   it('his own Undo takes away the notices his own change made — and no one else\'s', () => {
     const undo = (n: any) => env([{ op: 'put', collection: 'inputs', id: 'i1', before: inp, after: { ...inp, people: [inp.people[0]] } }, n], 'undo', 'restore')
-    expect(ownershipViolation(undo({ op: 'delete', collection: 'notices', id: 'n1', before: note() }))).toBeNull()
-    expect(ownershipViolation(undo({ op: 'delete', collection: 'notices', id: 'n1', before: note({ by: SABER }) }))).toMatch(/notice/)
+    /* (U2 fix round 8, R7-1: these envelopes are made by hand over records no saved row holds, with no timeline behind
+       them, and since that fix the saved-row pass judges such a "restore" as a person's command — "a record never
+       saved" — before the notice rules this test is about are reached. So they are judged as on a saved copy not yet
+       whole, where that pass asks nothing (perms.ts setStoredRowsWhole); the test's point — whose line an Undo may take
+       away — and both verdicts are as they were. A real Undo's own lines: bellnotices' Undo tests above, and
+       state/msq-s2-u2fix8-gate.test.ts) */
+    setStoredRowsWhole(false)
+    try {
+      expect(ownershipViolation(undo({ op: 'delete', collection: 'notices', id: 'n1', before: note() }))).toBeNull()
+      expect(ownershipViolation(undo({ op: 'delete', collection: 'notices', id: 'n1', before: note({ by: SABER }) }))).toMatch(/notice/)
+    } finally { setStoredRowsWhole(true) }
   })
   it('what he has read is his own record, written by "notices.seen" alone', () => {
     const seen = (id: string, type = 'notices.seen') => env([{ op: 'put', collection: 'settings', id, after: { upto: 1, ids: [] } }], type)

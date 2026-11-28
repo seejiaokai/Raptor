@@ -353,11 +353,22 @@ describe('fault D — a record made up in memory, then changed, is judged as new
     expect(String(ownershipViolation(env) ?? 'allowed')).not.toMatch(/never saved/)
   })
   it('(honest, a restore) an Undo puts back images its step recorded, of a record with no saved row: not judged as new', () => {
+    /* ON A REAL UNDO (U2 fix round 8, R7-1): this case handed the gate an envelope that only called itself a restore,
+       and passed on that label — the very road the security reader's S7-1 and Fable's 2 walked. Its point stands on
+       the timeline's own restore: a step is made, the saved row is lost under the app, and the Undo — vouched for by
+       the timeline — still puts back what its step recorded; the same change, as a person's own command or as one
+       merely labelled a restore, is judged as new and refused. */
     const rec = { person: 'bane', date: 'Jul 29', yr: 2026, allday: true, type: 'LL', remarks: 'before', by: 'kes9', at: Date.now(), iid: 'ipd-restore12', ord: 99963 }
     expect(stored('inputs', rec.iid), 'no row').toBeNull()
-    const env = (origin: string): any => ({ type: 'undo', origin, actor: { id: 'acus', role: 'member', personId: 'bane', session: null }, changes: [{ collection: 'inputs', id: rec.iid, op: 'put', before: rec, after: { ...rec, remarks: 'after' } }] })
-    expect(String(ownershipViolation(env('restore')) ?? 'allowed')).not.toMatch(/never saved/)
-    expect(String(ownershipViolation(env('user')) ?? 'allowed'), 'the same change as a person\'s own command').toMatch(/never saved/)
+    const env = (origin: string): any => ({ type: 'undo.restore', origin, actor: { id: 'acus', role: 'member', personId: 'bane', session: null }, changes: [{ collection: 'inputs', id: rec.iid, op: 'put', before: rec, after: { ...rec, remarks: 'after' } }] })
+    expect(String(ownershipViolation(env('user')) ?? 'allowed'), 'a made-up record changed by a person\'s own command').toMatch(/never saved/)
+    expect(String(ownershipViolation(env('restore')) ?? 'allowed'), 'the same change merely labelled a restore').toMatch(/never saved/)
+    signInAs('ad2', 'a2'); fileFor('bane', 'prowler'); rmk('edited')
+    WB.delete('inputs', IID)
+    expect(stored('inputs', IID), 'no row').toBeNull()
+    const r = globalUndo()
+    expect(r.ok, `the timeline's own Undo: ${JSON.stringify(r)}`).toBe(true)
+    expect((INPUTS.find((x: any) => x.iid === IID) as any)?.remarks).toBe('for him')
   })
   it('(honest) a tried save, an Undo and a Redo of an edit: allowed', () => {
     signInAs('ad2', 'a2'); fileFor('bane', 'prowler')

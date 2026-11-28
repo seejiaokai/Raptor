@@ -198,6 +198,18 @@ export const settingsStore: EnlistableStore = {
    registration; advanced inside each people command; snapshot on rollback. */
 let PEOPLE_BASELINE: string | null = null
 function baseline(): string { return PEOPLE_BASELINE ?? JSON.stringify(PEOPLE) }
+/* A PERSON AS THE ROSTER COMMANDS HOLD HIM — the saved roster, never the live object (U2 fix round 8, R7-4's belt): the
+   commit gate reads a person its command did not record from here (perms.ts buildWorlds), so a mark put on the live
+   roster outside every command — a browser's console — changes nothing the gate decides. Asked while a command is
+   judged, after its apply: a person the command changed is in its own changes, and for everyone else the saved roster
+   is the same before and after. Parsed once a roster, not once a question. */
+let SAVED_FROM: string | null = null
+let SAVED: Record<string, unknown> = {}
+export function savedPerson(pid: string): any {
+  const b = baseline()
+  if (b !== SAVED_FROM) { SAVED = JSON.parse(b) as Record<string, unknown>; SAVED_FROM = b }
+  return Object.prototype.hasOwnProperty.call(SAVED, pid) ? SAVED[pid] : undefined
+}
 function peopleRecords(): Map<string, RecordEntry> {
   const m = new Map<string, RecordEntry>()
   const roster = JSON.parse(baseline())
@@ -246,7 +258,17 @@ export const peopleStore: EnlistableStore = {
   capture: () => baseline(),
   restore: (snap) => restorePeople(snap as string),
   records: peopleRecords,
-  signature: () => baseline(),
+  /* THE LIVE ROSTER, NOT THE SAVED ONE (U2 fix round 8, R7-4 — the fresh Opus reader's 1; as SR-005 asks of the
+     scheduler store, sched-commit.ts `signature: () => histSnap()`). This answered `baseline()`, the saved roster, which
+     moves only when a roster command finishes — so the whole-world guard (command/commit.ts guardCheck) compared the
+     saved roster with itself and never saw a command change the roster WITHOUT enlisting it. A hand-made settings
+     command set a placeholder mark on a man in memory inside its apply: no people change was recorded, so the commit
+     gate's mark rule saw nothing, read him a placeholder on both sides, and owed him no line and his move no telling.
+     Read live, such a change is refused and the roster put back from the saved one (`capture` stays the saved roster —
+     the image a rollback restores). Every honest roster writer enlists this store in the command it writes in:
+     commitPeople / commitPeopleIntent / commitPeopleSettingsIntent / persistPeople here, and the commands that enlist
+     it beside other stores (person-delete.ts, leavewar/sync.ts's archive, restore, posting and SANS commands). */
+  signature: () => JSON.stringify(PEOPLE),
   /* [CMDL-FINISH] §3 — batch record write for the undo seam. Apply every
      people/<id> into PEOPLE (delete removes it), put the roster back in its order,
      rebuild the callsign index once and advance the baseline in the apply. Each

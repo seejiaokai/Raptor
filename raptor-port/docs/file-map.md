@@ -2304,3 +2304,12 @@ replaced by the mark's refusal — that step can no longer be made). **New (test
   and given Plan in one command refused; a command only labelled a restore refused; the controls — the doors on the
   move day (role, suspend and enable, archive then delete, a rename at Quals, another man made an admin), a real Undo
   and Redo of a give, a held move no jam).
+- `src/state/msq-s2-u2fix8-gate.test.ts` (the readers' proofs over round 7, each red first: a record or bell line made
+  up in memory and saved under a hand-made "restore" refused; a person's own command labelled `projection` giving Plan
+  or ending a View with no line refused; a sign-in row taken away or swapped for a new id refused; a placeholder mark
+  held only in memory, the roster never enlisted, refused and the roster put back, and the mark put there before the
+  command read as saved; a made-up posting marker on a manual suspension refused; the retired command type and the
+  master mark under a label refused; the controls — the Delete, a posting's Delete and Overseas Sqn run at once and by
+  the pass, Undo post out, Add a sign-in with its Undo and Redo, "+ Add a person", Give access with its Undo and
+  Redo, archive and restore, a rename at Quals, the master mark's door with its Undo and Redo, an input edit's Undo
+  and Redo on the saved copy, the change history's sweep).
