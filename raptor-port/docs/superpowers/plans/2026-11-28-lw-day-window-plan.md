@@ -912,7 +912,7 @@ Opus's drafts unless marked "ruled" or "taken". "Unchanged" words that only move
 | w5 | an OIL award's card | "OIL award, AM (reason) · given by Saber" in one line | heading "OIL award · a day" / "OIL award · AM"; under it "Weekend det · given by Saber" (drawn b6) |
 | w6 | the period list | last line "+ New period" | first line "+ New period" (words unchanged, place ruled D2890) |
 | w7 | the list's line for an Inputs-filed entry | "change it on the Inputs page" | removed where the card can now change it; kept, reworded, only where it cannot (w8, w9) |
-| w8 | a group entry's in-between card — **only if he picks it in step 9b** | — | draft: "For all 3 — open it with the pencil." |
+| w8 | a group entry's in-between card — **only if he picks it in step 9b** | — | **dropped by his D2937 (29 Nov 26): no line; the card shows pucks, placed line and pencil only** (draft was "For all 3 — open it with the pencil.") |
 | w9 | a member's approved leave on a day he may not bid on (closed, or before today) — drawn first (step 9b), its words follow Q5 | — | draft: "Bidding is closed on this day. You can delete this leave here, or change it on the Inputs page."; a past day: "This day has passed. …" |
 | w26 | Approvals, "Also since you last looked": a member deleted his approved leave | (a withdrawn bid's line today) | draft, in that line's own shape: "Ranger deleted his approved LL · Thu 3 Dec" |
 | w27 | the standing bar when a move's OIL question is closed unanswered | "Not swapped / Not added / Not filed — OIL not answered · Answer OIL · OK" | unchanged — the existing bar already has "Not moved — OIL not answered" (`WAIT_WORDS.move`); no new words for Fable |
