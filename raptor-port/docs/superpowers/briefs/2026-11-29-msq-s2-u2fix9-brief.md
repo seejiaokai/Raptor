@@ -94,5 +94,96 @@ Astra, a fresh Opus and a fresh Fable, each blind to the others, read this plan 
 its faults at the root, what honest press could it refuse, what road does it leave open, is anything here wrong about
 the code. One round; their findings folded in below before the builder starts.
 
-## The plan read's findings (folded in by the host)
-(none yet)
+## The plan read's findings (folded in by the host, 06:00) — THESE WIN over the rules above where they differ
+All three readers (Astra, a fresh Fable, a fresh Opus, blind) said "not sound as written", and agreed on the changes.
+Their reports, proofs and measurements: `…/a217/u2fix9plan/{astra,fable,opus}/` (Fable's replay probe in `fable/probe/`,
+Opus's audit in `opus/audit/` — reuse either to measure rule 2 before switching it on).
+
+**Rule 1, the saved world — corrected:**
+- "Saved" means **as it stood before the command**: the settings store writes during the reducer, so read an immutable
+  pre-command snapshot (as `accessWas` reads `storedAccounts()` / `WAS_ROWS`), never the store as the gate finds it.
+- People come from the stored `people/<id>` row only where the store is wired AND whole (`STORED_WHOLE`); the baseline
+  where no store is wired or it is not whole, for a remote-only man and for a placeholder (never a stored row) — the
+  same three exemptions as `storedRowViolation`. Re-set the R8-7 proof with saved rows wired (`wireRows` +
+  `writeSeedRows`, as `zz-fable-proof-4` does); say in the hand-back that with no store wired the baseline stands.
+- **A man the command records** reads his before from the stored row too: a recorded before-image that differs from
+  the stored row in a field the gate reads (`cs`, `archived`, `archivedBy`, `deleted`, `special`, `san`, the Scheduler
+  tick and its record) is refused — never carried (boot mints `ord` in memory). `personMarkViolation`,
+  `callsignShapeViolation`, `schedRecordViolation`, `personDeletedHere`, `personArchivedHere` and the `people` case of
+  `ownershipChecks` (`OWN_ROW_ADMIN_ONLY`) read that source.
+- **The actor's row** (pid, master mark, Plan, link) comes from the saved world; **which role each site reads stays as
+  today** — the role in force (`levelInForce`, `homeUnitViolation`: the bridge and browser tests raise a member's role
+  with no row change; an admin in the member view stays a member), the stored role in `unitRowViolation`, both in
+  `planActorOf`. GitHub's browser run is the check for this.
+- **Every live reading the gate makes**, each moved or named in the hand-back: lines ~1681, 2931, 2979, 3324
+  (`ACCOUNTS_LIST.find(x => x.id === a.id)`); `planActorOf`'s `PEOPLE[was.pid]` (~2935); `ACCOUNTS_LIST.find(… pid …)` in
+  `acctLineViolation` (~4304) and `planLineViolation` (~4522); the `reqseen:` reading (~3925); `pidOfAccount`,
+  `movedSinceStart` (~2308, 2312); the `w ? w.acctB : ACCOUNTS_LIST` fallbacks (~1544, 2037); the audiences at ~4534,
+  4559, 4626 and `ownsLine` (~3761, local to the bell check); `cmdAuthorize`'s `isMasterAccount(actor.id)` (~894,
+  authorize time — read the stored row directly, or show each `MASTER_ONLY_COMMANDS` type has a gate rule reading the
+  saved mark). `levelInForce`'s three envelope-less callers (`lineOk` ~1868, `inputWhoProblem` ~1777 — the screen's
+  too, `deleteStripsOnly` ~1645) keep the live default.
+- **Untouched notices** (Astra): `noticesBefore` / `noticesAfter` take untouched lines from `NOTICES` — read the saved
+  notices for the move checks (`moveTellingsOwed`, `movesRead`, `moveTold`), the recorded changes laid on; and
+  `acctlines.ts movesRead` passes its accounts and people on to its nested `adminLineAudience`.
+- **The writer reads the same world** (Opus): `acctlines.ts tellAccess` asks `adminLineAudience` over the stored
+  accounts and saved people before the command, so the writer and the gate never disagree (the loaded posting pass
+  joined into a Post out, two men holding Plan of 150, is the case).
+- **Cost:** build the actor's saved account once per envelope (a `WeakMap`), not both whole worlds on every schedule
+  edit (`unitRecordViolation` runs on every drag; `worldsOf` builds today only for a people, account or home change).
+
+**Rule 2, a restore per change — corrected:**
+- **First** fix `undo/timeline.ts verifiedReplay`: a recorded removal is vouched by a change that leaves nothing —
+  `gone(x) = x.op === 'delete' || x.after == null; if (gone(w)) return gone(c)` (a step that created a row inverts to a
+  delete; the settings store records it as a put of nothing — this, not re-dating, refused fixread 8, 9, 10 and 12 in
+  round 7: correct the comment by `forwardForLines`). Add **all five** unit-row prefixes to `settingsRow`
+  (`unit: place: unitplace: grant: home:`); correct the comment at ~3266.
+- **Measure before switching the refusal on:** zero unvouched people, account, grant and unit-row changes across the
+  nearby set's honest restores (the readers' probe or audit, or a test written to the same effect).
+- The refusal ("a change no Undo step recorded, inside an Undo") runs **first** in `ownershipChecks`, before
+  `unitRowViolation`; a vouched restore that passes it holds only replayed protected rows, so `forwardForLines` stays
+  one answer per envelope.
+- **Fresh follow-up notices** an Undo writes (`undo-wire.ts` → `leavewar/sync.ts acctNoticesReversed`,
+  `warNoticesReversed`: Give access → read → Undo writes a new line) are judged by their existing owed-follow-up checks,
+  never required to replay; an unread line an Undo removes is the replay's.
+- `takeBack` (the home check → `units-model.ts datedRowsBreach`, and `schedRecordViolation`): "vouched, and every home
+  or unit change in the envelope vouched" — no signature change; `units-model.ts` joins the files.
+- `storedRowViolation`: keep its re-check of differing existing saved rows; its missing-row treatment and its carry
+  excuse only the changes the replay vouches for (`if (restore) return null` becomes "carry only what the replay does
+  not vouch for"). `applyRestore` re-dates before `APPLYING` is set — keep checking those prepared images.
+
+**Rule 3, no joined command — widened:** the join is open from everything `runPipeline` runs in the reducer phase
+outside `cmd.apply` (Fable proved it through a guarded store's `signature()`: Plan of 149 given untold inside a real
+Undo; also the permission resolver, the transaction wrapper's savepoint, the conflict checker, the record-key hook,
+the invariants). So: `runPipeline` sets a flag only around `cmd.apply(txn.api)`; the shared `dispatch` refuses every
+entry (`commit`, `commitAs`, `commitProjection`) raised in the reducer phase outside it, with "no command may be raised
+while another is being opened or checked", before any join or queue; the flag cleared in `finally`. The begin hooks run
+before the savepoint and the refusal catch — make the rejection reach the normal failure result (test: no injected
+change, no released effect, the guard reset, the next ordinary command saves). Pin the hook proof and the signature
+proof. Rule 2 must hold R8-6 by itself; rule 3 is the belt.
+
+**Rule 4, labels — corrected:** 74 lines, about 92 tests, at `01ceec4e9` (33 already per change). The label hides behind
+local names (`replayed`, `takeBack`, `restore`) and arguments (`inputWhoProblem(…, replayed)`, `lineRewritten`) —
+follow them. Three families, each its own test:
+- `restore` — the replay per change. R8-4: keep only `if (replayed && replayed(c)) break` (no `toldBy`); a member's
+  real Undo of an input change, his filer since moved, still passes (the recorded line's replay, not today's audience).
+- `projection` and the app's own types — the system actor.
+- `remote` and `seed` — **brought in** (Fable proved Kestrel's hand-made `grant.set` labelled either gives Mako Plan of
+  149 untold): excused only where the actor is not the person signed in on this device
+  (`!(SESSION && a.id === SESSION.user)`, as `trkUnitViolation` does), `seed` only for the system actor; otherwise judged
+  as his own command. If an older test breaks because it raises `remote` or `seed` as the signed-in person, hand it
+  back instead of changing it. This closes [GATE-APP-ACTOR-DOORS] item (4) for the signed-in person.
+
+**Rule 5:** one test — `pb?.poDone !== pf.poDone || passOutcomeOf(pb) !== 'overseas'` (both readers' forms reduce to
+it). Keep a negative control: a finished, unchanged Overseas posting does not license a new `offBy: 'po'` on an account.
+"The Undo of a posting" means the sheet's Undo post out (`sync.ts undoPostOut`), an ordinary command (D350).
+
+**Rule 6 — REPLACED:** the re-link door stays (D2266 took it off the screen, not out of the doors; about 35 re-link
+presses in about 21 older test files expect it to save). This round: correct round 8's comment in
+`signInTakenViolation` only, and pin R8-5's two presses as they stand, named as the known case. The question goes to
+him (a man already on the roster given a new sign-in as an admin — is he told "Made an admin"? recommended yes, D2251);
+built with the writers and the gate together after his answer.
+
+**What must be true after — corrected:** exploit proofs refused; the honest-press proofs (R8-1, its None → Overseas
+twin) saved. Add `accounts units roster rows persist sched-dayrecords` to the nearby filters; run it under the checks
+lock if as one command.
