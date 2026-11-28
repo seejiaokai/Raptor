@@ -210,7 +210,10 @@ const grantId = (account: string, unit: string): string => {
 describe('the gate: forged Plan lines are refused', () => {
   it('(control) the honest line a hand-built give owes: saved', () => {
     signInAs('kestrel')
-    expect(forge([planRow('gk1', ACCT.mako)], [sqLine(PID.saber, PID.kestrel, PID.mako, 'given'), sqLine(PID.hunter, PID.kestrel, PID.mako, 'given')])).toBeNull()
+    /* (and Mako's own line, "Given Plan of 149" — his D2251; since U2 fix round 6, B3, the gate refuses a give that leaves
+       out a line it owes, so the honest command carries every one) */
+    const own = { id: 'sqf' + (++seq), to: PID.mako, by: PID.kestrel, at: Date.now(), iid: '', name: cs(PID.mako), day: todayIso(), what: [{ k: 'acct', c: 'plan', u: 'u149', num: '149' } as any] } as Notice
+    expect(forge([planRow('gk1', ACCT.mako)], [sqLine(PID.saber, PID.kestrel, PID.mako, 'given'), sqLine(PID.hunter, PID.kestrel, PID.mako, 'given'), own])).toBeNull()
   })
   it('no row changed', () => {
     signInAs('kestrel')

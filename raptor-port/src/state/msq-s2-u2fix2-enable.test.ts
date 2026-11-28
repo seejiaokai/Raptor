@@ -15,6 +15,7 @@ import { archivePerson, restoreArchivedPerson, restoreArchivedAs, restoreProblem
 import { PEOPLE } from '../engine/people'
 import { commitSettingsIntent } from './people-settings-commit'
 import { store } from '../engine/hooks'
+import { accessWas, tellAccess } from './acctlines'
 
 withThird()
 
@@ -84,7 +85,9 @@ describe('Fable 2 — a moved admin is a member: bringing him back makes no admi
     reload()
     signInAs('mako'); enterSquadron('u149'); reload()
     const row: any = store.get(ACCOUNT_PFX + ACCT.hunter, null)
-    const r: any = commitSettingsIntent('account.update', null, () => { store.set(ACCOUNT_PFX + ACCT.hunter, { ...row, on: true }) })
+    /* (with the "Enabled" line the door writes in the same command — acctlines.ts tellAccess; since U2 fix round 6, B3,
+       the gate refuses a change of his access that leaves out a line it owes him, D2251) */
+    const r: any = commitSettingsIntent('account.update', null, (txn: any) => { const was = accessWas(); store.set(ACCOUNT_PFX + ACCT.hunter, { ...row, on: true }); tellAccess(txn, was) })
     reload()
     expect({ ok: r.ok !== false, on: accountById(ACCT.hunter)!.on, level: levelIn(ACCT.hunter, 'u149', todayIso()) }).toEqual({ ok: true, on: true, level: 'member' })
   })
@@ -144,7 +147,8 @@ describe('Opus F2 — Ranger, made a 142 admin and moved to 149, comes back a me
     signInAs('hunter'); enterSquadron('u149'); reload()
     const row: any = store.get(ACCOUNT_PFX + ACCT.ranger, null)
     expect(row, 'setup: Ranger\'s stored account row').toBeTruthy()
-    const r: any = commitSettingsIntent('account.update', null, () => { store.set(ACCOUNT_PFX + ACCT.ranger, { ...row, on: true }) })
+    /* (with the "Enabled" line the door writes in the same command — as above, B3) */
+    const r: any = commitSettingsIntent('account.update', null, (txn: any) => { const was = accessWas(); store.set(ACCOUNT_PFX + ACCT.ranger, { ...row, on: true }); tellAccess(txn, was) })
     reload()
     expect({ ok: r.ok, on: accountById(ACCT.ranger)!.on, level: levelIn(ACCT.ranger, 'u149', todayIso()) }, `the gate answered: ${r?.message ?? 'ok'}`)
       .toEqual({ ok: true, on: true, level: 'member' })

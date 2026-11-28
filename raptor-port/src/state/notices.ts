@@ -1013,6 +1013,13 @@ export function noticeWar(to: readonly string[], by: string | null, part: Notice
   }
   return made
 }
+/** THE NAME A LINE CARRIES — his callsign, or his id where he has none (U2 fix round 6, B1 — the security reader's proof 1;
+ *  docs/data-model.md §11, the Notice row). ONE body for the writers below (noticeAccount, noticePlanLine,
+ *  noticePostingFailed) and the commit gate's checks of the same lines (perms.ts acctLineViolation, planLineViolation,
+ *  postingFailedViolation). The writers asked `cs ? cs : id` and the gate `cs ?? id`, which part for a callsign that is
+ *  blank but present: the writer wrote his id, the gate wanted '' — so for a man whose callsign a hand-made command had
+ *  blanked, every `account.told` of his move was refused each day and 149's admins were never told. */
+export const lineName = (pid: string): string => { const x: any = PEOPLE[pid]; return x && x.cs ? String(x.cs) : String(pid) }
 /* ---- a posting out that ran ([POSTOUT-RUN-NOTICE]) ---------------------------------------------------------- */
 /** THE POSTING'S LINES — one an admin, pushed INSIDE the posting pass's own command (leavewar/sync.ts runPoOutcomes, the
  *  scheduler store enlisted), so a refused pass tells nobody; once made it stays as the record that the posting ran (the top
@@ -1050,12 +1057,11 @@ export function noticePostingBack(to: string, by: string | null, who: string, o:
  *  writes nothing. Pushed INSIDE the app's own `posting.failed` command (leavewar/sync.ts tellPostingFailed). */
 export const poFailedLineId = (key: string, to: string): string => `pofail:${key}:${to}`
 export function noticePostingFailed(to: readonly string[], key: string, who: string, o: PoOutcome, day: string, u: string, at: number = Date.now()): number {
-  const p: any = PEOPLE[who]
   let made = 0
   for (const t of new Set(to.map(String))) {
     const id = poFailedLineId(key, t)
     if (!here(t) || NOTICES.some(n => n.id === id)) continue
-    NOTICES.push({ id, to: t, by: null, at, iid: '', name: p && p.cs ? String(p.cs) : who, day, what: [{ k: 'pofail', who, o }], u })
+    NOTICES.push({ id, to: t, by: null, at, iid: '', name: lineName(who), day, what: [{ k: 'pofail', who, o }], u })
     noteWarMade(id)
     made++
   }
@@ -1070,7 +1076,7 @@ export function noticeAccount(to: string, by: string | null, part: Extract<Notic
   if (!x || x.deleted || x.special) return null
   const nid = id ?? mint(at)
   if (NOTICES.some(n => n.id === nid)) return null
-  NOTICES.push({ id: nid, to, by, at, iid: '', name: x.cs ? String(x.cs) : to, day, what: [part], ...(ref ? { ref } : {}) })
+  NOTICES.push({ id: nid, to, by, at, iid: '', name: lineName(to), day, what: [part], ...(ref ? { ref } : {}) })
   return nid
 }
 /** is this one of his own account's lines (§7 item 6)? */
@@ -1083,13 +1089,12 @@ export const isAcctNotice = (n: any): boolean => !!n && Array.isArray(n.what) &&
  *  (`idOf` — a fixed id a reader, so a second load writes nothing). Answers how many were made. */
 export function noticePlanLine(to: readonly string[], by: string | null, part: Extract<NoticePart, { k: 'sqplan' }>, u: string, day: string,
   at: number = Date.now(), idOf?: (reader: string) => string): number {
-  const x: any = PEOPLE[part.who]
   let made = 0
   for (const t of new Set(to.map(String))) {
     if (!here(t) || (by != null && t === String(by)) || t === String(part.who)) continue
     const id = idOf ? idOf(t) : mint(at)
     if (NOTICES.some(n => n.id === id)) continue
-    NOTICES.push({ id, to: t, by, at, iid: '', name: x && x.cs ? String(x.cs) : part.who, day, what: [part], u })
+    NOTICES.push({ id, to: t, by, at, iid: '', name: lineName(part.who), day, what: [part], u })
     made++
   }
   return made

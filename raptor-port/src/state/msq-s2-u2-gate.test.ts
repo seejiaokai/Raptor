@@ -17,6 +17,7 @@ import { store } from '../engine/hooks'
 import { switchRoleView } from './store'
 import { setSession, SESSION } from './auth'
 import { globalUndo, globalRedo } from '../undo/timeline'
+import { accessWas, tellAccess } from './acctlines'
 
 withThird()
 
@@ -29,6 +30,19 @@ const forge = (type: string, rows: Array<[string, unknown]>): any => {
   reload()
   return r
 }
+/* …and the same, with the bell lines the app's own door writes for that change in the same command (acctlines.ts
+   accessWas / tellAccess, as units.ts save and accounts.ts commitIntent call them): since U2 fix round 6, B3, the gate
+   refuses an admin's change of access that leaves out a line it owes (D2251, D2211) — so a forged command that must be
+   SAVED for its authority carries its lines, and what it proves is still who may act */
+const forgeTold = (type: string, rows: Array<[string, unknown]>): any => {
+  const r: any = commitSettingsIntent(type, null, (txn: any) => {
+    unitsLoad(); const was = accessWas()
+    for (const [k, v] of rows) store.set(k, v)
+    unitsLoad(); tellAccess(txn, was)
+  })
+  reload()
+  return r
+}
 const give = (id: string, account: string, unit: string, extra: Record<string, unknown> = {}) =>
   forge('grant.set', [[GRANT_PFX + id, { id, account, unit, level: 'admin', from: todayIso(), fromAt: Date.now(), ...extra }]])
 const hunterPlan = () => unitRows().grants.find(g => g.account === ACCT.hunter && g.unit === 'u149')!
@@ -38,13 +52,13 @@ const said = (r: any) => String(r?.message ?? '')
 describe('V6 — who gives and ends Plan of 149, at the gate (D2626)', () => {
   it('Kestrel, 149\'s own admin, gives Mako Plan of 149 as one grant row and nothing else: saved', () => {
     signInAs('kestrel')
-    const r = give('gu1', ACCT.mako, 'u149')
+    const r = forgeTold('grant.set', [[GRANT_PFX + 'gu1', { id: 'gu1', account: ACCT.mako, unit: 'u149', level: 'admin', from: todayIso(), fromAt: Date.now() }]])
     expect(r.ok, said(r)).toBe(true)
     expect(levelIn(ACCT.mako, 'u149', todayIso())).toBe('admin')
   })
   it('Kestrel ends Hunter\'s Plan of 149 as one grant row: saved', () => {
     signInAs('kestrel')
-    const r = forge('grant.remove', [[GRANT_PFX + hunterPlan().id, null]])
+    const r = forgeTold('grant.remove', [[GRANT_PFX + hunterPlan().id, null]])
     expect(r.ok, said(r)).toBe(true)
   })
   /* the forged give and end, by each who may not */
@@ -201,7 +215,7 @@ describe('V6 — the re-link (D2730 Q12) and Q8 at the gate (D2806)', () => {
   it('pin: Q8 — Kestrel, 149\'s own admin, the same forged command: saved', () => {
     signInAs('kestrel')
     const prev = accRow(ACCT.osprey)
-    const r = forge('account.update', [[ACCOUNT_PFX + ACCT.osprey, stampMoments(prev, { ...prev, role: 'admin' })]])
+    const r = forgeTold('account.update', [[ACCOUNT_PFX + ACCT.osprey, stampMoments(prev, { ...prev, role: 'admin' })]])
     expect(r.ok, said(r)).toBe(true)
     expect(accountById(ACCT.osprey)!.role).toBe('admin')
   })

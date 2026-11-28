@@ -14,7 +14,8 @@
    Red first on 87e382bd0. The world: test-support/msq-world.ts — Wed 15 Jul 26. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { postOut, undoPostOut } from './sync'
-import { setGrant, removeGrant, todayIso } from '../state/units'
+import { setGrant, removeGrant, todayIso, unitsLoad } from '../state/units'
+import { accessWas, tellAccess } from '../state/acctlines'
 import { GRANT_PFX } from '../state/units-model'
 import { NOTICES, noticesFor } from '../state/notices'
 import { saveAccess, accountById, ACCOUNT_PFX } from '../state/accounts'
@@ -182,8 +183,15 @@ describe('the start moments — written by the doors, held at the gate', () => {
     expect(grant?.fromAt, 'the moment it became Plan').toBe(new Date(2026, 6, 15, 9, 0, 0).getTime())
     signInAs('saber')
     const { fromAt: _m, ...view } = grant
-    const r: any = commitSettingsIntent('grant.set', null, () => { store.set(GRANT_PFX + grant.id, { ...view, level: 'view' }) })
-    expect(r?.ok, 'lowered — no moment').not.toBe(false)
+    /* (with the lines the door writes for a lowering in the same command — "Plan of 149 ended", "Given View of 149", and
+       149's admins' "Plan of 149 ended" — acctlines.ts tellAccess: since U2 fix round 6, B3, the gate refuses a change of
+       access that leaves out a line it owes, D2251, D2211; the moment rule is what this case holds) */
+    const r: any = commitSettingsIntent('grant.set', null, (txn: any) => {
+      unitsLoad(); const was = accessWas()
+      store.set(GRANT_PFX + grant.id, { ...view, level: 'view' })
+      unitsLoad(); tellAccess(txn, was)
+    })
+    expect(r?.ok, `lowered — no moment: ${r?.message ?? 'ok'}`).not.toBe(false)
     const r2: any = commitSettingsIntent('grant.set', null, () => { store.set(GRANT_PFX + grant.id, { ...grant, level: 'admin', fromAt: 0 }) })
     expect(r2?.ok, 'raised again with an older moment').toBe(false)
   })

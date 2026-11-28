@@ -20,6 +20,7 @@ import { PEOPLE } from '../engine/people'
 import { globalUndo } from '../undo/timeline'
 import { commitSettingsIntent } from './people-settings-commit'
 import { store } from '../engine/hooks'
+import { accessWas, tellAccess } from './acctlines'
 
 withThird()
 
@@ -52,7 +53,13 @@ describe('D2903 — Enable of a suspended admin is not making an admin', () => {
     signInAs('hunter')
     const row: any = store.get(ACCOUNT_PFX + ACCT.osprey, null)
     expect(row, 'setup: Osprey\'s stored account row').toBeTruthy()
-    const r: any = commitSettingsIntent('account.update', null, () => { store.set(ACCOUNT_PFX + ACCT.osprey, { ...row, on: true }) })
+    /* (with the "Enabled" line the door writes in the same command — acctlines.ts tellAccess; since U2 fix round 6, B3,
+       the gate refuses a change of his access that leaves out a line it owes him, D2251) */
+    const r: any = commitSettingsIntent('account.update', null, (txn: any) => {
+      const was = accessWas()
+      store.set(ACCOUNT_PFX + ACCT.osprey, { ...row, on: true })
+      tellAccess(txn, was)
+    })
     reload()
     expect(r.ok, 'the gate let it through').toBe(true)
     expect(accountById(ACCT.osprey)!.on).toBe(true)

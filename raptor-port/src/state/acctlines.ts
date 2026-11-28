@@ -291,12 +291,16 @@ export interface MoveTelling {
   own: Array<{ to: string; part: AcctPart; day: string; id: string }>
   sq: Array<{ to: string; u: string; part: PlanPart; day: string; id: string }>
 }
-export function moveTellingsOwed(today: string, notices: ReadonlyArray<{ id?: unknown }>, rows: UnitRows): MoveTelling[] {
+/* (`accounts`, `person` — the accounts and people to read, the live ones unless a caller hands in others: the commit gate
+   asks what a command's BEFORE-image owed, its accounts and people as they stood before it — U2 fix round 6, the narrow
+   rule, perms.ts untoldMoveEraseViolation; Astra's fix, step 1) */
+export function moveTellingsOwed(today: string, notices: ReadonlyArray<{ id?: unknown }>, rows: UnitRows,
+  accounts: readonly Account[] = ACCOUNTS_LIST, person: (pid: string) => unknown = pid => (PEOPLE as any)[pid]): MoveTelling[] {
   const out: MoveTelling[] = []
   const have = new Set(notices.map(n => String(n?.id ?? '')))
-  for (const a of ACCOUNTS_LIST) {
+  for (const a of accounts) {
     const pid = String(a.pid)
-    const x: any = (PEOPLE as any)[pid]
+    const x: any = person(pid)
     if (!x || x.deleted || x.special) continue
     for (const d of homeChangesBefore(pid, addDays(today, -MOVES_TOLD_DAYS), today, rows)) {
       const g: MoveTelling = { account: a.id, pid, day: d, own: [], sq: [] }
@@ -340,6 +344,8 @@ export interface MoveLinesOpts {
   done?: (g: MoveTelling, res: unknown) => void
 }
 export function writeMoveLines(commit: (type: string, apply: (txn: any) => void) => unknown, opts: MoveLinesOpts = {}): number {
+  /* (the runner's own "held today" mark, kept for the gate — moveHeld below) */
+  if (opts.skip) HELD = opts.skip
   const mine = (g: MoveTelling): boolean => (opts.account === undefined || g.account === opts.account) && !opts.skip?.(g)
   const fresh = (account: string, day: string): MoveTelling | undefined =>
     moveTellingsOwed(todayIso(), NOTICES, unitRows()).find(g => g.account === account && g.day === day && mine(g))
@@ -371,6 +377,13 @@ export function writeMoveLines(commit: (type: string, apply: (txn: any) => void)
  *  every Undo and Redo (undo/timeline.ts, with no account named). Keyed on the account being CHANGED: making another
  *  man an admin tells nothing first. The pass is leavewar/sync.ts runMoveLines, installed by its wiring; a move the
  *  pass was refused today is not sent again (the limit the plan names: the change then loses what it destroys). */
+/** A MOVE HELD TODAY (U2 fix round 6 — the narrow rule beside B2): the move pass (leavewar/sync.ts runMoveLines) gives up a
+ *  move whose telling was refused, and does not send it again that day (its per-move mark, `mvHeld`). It hands that test
+ *  to the writer above as `skip`, read live, at every pass — every door's tell-first among them; the gate asks the same
+ *  test through here, so a door whose tell-first found the move held is never refused for it (no jam: "the change then
+ *  loses what it destroys", the limit tellMovesFirst names). No pass run yet: nothing is held. */
+let HELD: ((g: MoveTelling) => boolean) | null = null
+export const moveHeld = (g: MoveTelling): boolean => (HELD ? HELD(g) : false)
 let TELL_FIRST: ((account?: string) => void) | null = null
 export function setTellMovesFirst(fn: ((account?: string) => void) | null): void { TELL_FIRST = fn }
 export function tellMovesFirst(account?: string): void { if (TELL_FIRST) TELL_FIRST(account) }

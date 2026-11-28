@@ -2265,3 +2265,23 @@ of their forged rows). **New (test):**
 - `src/state/msq-s2-u2fix4-moveday.test.ts` (a late telling by every road in; the gate whole both ways; one move
   unwritable beside another; tell first at each door, a Delete posting and Undo / Redo; `liveAt` gone from rows and Undo
   images; the newcomer and D2310; the controls — wakes in a row, three moves, the 31 days, who may write `account.told`).
+
+Chat A217, 28 Nov 26 — step U2's sixth fix round, part B (three holes at the commit gate). **Changed:**
+`src/state/notices.ts` (`lineName` — the name a line carries, his callsign or else his id, one body for
+`noticeAccount`, `noticePlanLine`, `noticePostingFailed` and the gate), `src/state/perms.ts` (`callsignShapeViolation`
+— a person's command writing a callsign new or changed that is not a name the doors would store is refused; the three
+line checks name a man by `lineName`; `unitRowViolation` — no person's command removes or rewrites a grant row that has
+started and no longer holds today, a person delete, a re-link and a verified replay apart; `acctLineViolation` and
+`planLineViolation` — an admin's forward command that changes an account or a squadron row carries every line its
+change owes, or is refused whole; `unitsMadeHere`; `untoldMoveEraseViolation` — a delete or re-link of a mover's sign-in
+refused while his move is owed today, not told and not held), `src/state/acctlines.ts` (`moveTellingsOwed` takes the
+accounts and people to read; `moveHeld` — the move pass's own held-today test, kept from the `skip` it hands
+`writeMoveLines`). Eleven older tests' hand-made commands now carry the lines their doors write (`tellAccess` inside the
+command), each keeping its point and verdict: `src/state/msq-s2-u2-gate.test.ts` (`forgeTold`), `msq-s2-u2-lines.test.ts`,
+`msq-s2-u2fix-enable.test.ts`, `msq-s2-u2fix2-enable.test.ts`, `msq-s2-u2fix3-d2903.test.ts`,
+`msq-s2-u2fix3-role-off.test.ts` (`madeAdminTold`), `src/leavewar/msq-bell-rights.test.ts`. **New (test):**
+- `src/state/msq-s2-u2fix6-gate.test.ts` (the security reader's proof 1 and Astra's proofs 1 and 2, each red first: a
+  blank callsign refused and the move told, the belt's other shapes, a stored blank name no longer refusing the
+  telling; an ended Plan row neither removed nor rewritten, the delete door's control; a Plan given or a View ended
+  without its lines refused; the controls — the one Save with its lines, its Undo, a rename at Quals; the narrow rule — a
+  delete and a re-link with no tell first refused while the move is owed, the re-link door passing, a held move no jam).

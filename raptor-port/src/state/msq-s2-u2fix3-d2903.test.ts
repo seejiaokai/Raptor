@@ -25,6 +25,7 @@ import { NOTICES, noticeWords, type Notice } from './notices'
 import { setSession, setMe, SESSION } from './auth'
 import { globalUndo } from '../undo/timeline'
 import { store } from '../engine/hooks'
+import { accessWas, tellAccess } from './acctlines'
 import { PEOPLE } from '../engine/people'
 
 withThird()
@@ -92,7 +93,9 @@ describe('D2903 — his example: Kestrel suspends Osprey (149\'s admin), Hunter 
     asHunter()
     const row: any = store.get(ACCOUNT_PFX + ACCT.osprey, null)
     expect(row, 'setup: Osprey\'s stored account row').toBeTruthy()
-    const r: any = commitSettingsIntent('account.update', null, () => { store.set(ACCOUNT_PFX + ACCT.osprey, { ...row, on: true }) })
+    /* (with the "Enabled" line the door writes in the same command — acctlines.ts tellAccess; since U2 fix round 6, B3,
+       the gate refuses a change of his access that leaves out a line it owes him, D2251) */
+    const r: any = commitSettingsIntent('account.update', null, (txn: any) => { const was = accessWas(); store.set(ACCOUNT_PFX + ACCT.osprey, { ...row, on: true }); tellAccess(txn, was) })
     reload()
     expect({ ok: r.ok !== false, ...osprey() }, `the gate answered: ${r.message ?? 'ok'}`).toEqual({ ok: true, ...BACK })
   })

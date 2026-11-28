@@ -20,6 +20,7 @@ import { enterSquadron } from './store'
 import { commitSettingsIntent } from './people-settings-commit'
 import { archivePerson, restoreArchivedPerson } from '../leavewar/sync'
 import { store } from '../engine/hooks'
+import { accessWas, tellAccess } from './acctlines'
 import { setSession, setMe, SESSION } from './auth'
 import { globalUndo, globalRedo } from '../undo/timeline'
 import { rosterOf } from '../engine/roster'
@@ -29,6 +30,14 @@ withThird()
 const reload = (): void => { unitsLoad(); accountsLoad() }
 const asHunter = (): void => { on(15, 11); signInAs('hunter'); enterSquadron('u149'); reload() }
 const MAKE = "Only 149's own admins or a master admin can make an admin of 149."
+/* Osprey's account written an admin's past the door — with the "Made an admin of 149" line the door writes in the same
+   command (acctlines.ts accessWas / tellAccess): since U2 fix round 6, B3, the gate refuses a change of his access that
+   leaves out a line it owes him (D2251), so a write that must be SAVED for its authority carries it */
+const madeAdminTold = (row: any) => (txn: any): void => {
+  const was = accessWas()
+  store.set(ACCOUNT_PFX + ACCT.osprey, { ...row, role: 'admin', adminAt: Date.now() })
+  tellAccess(txn, was)
+}
 
 describe('security 6 — a Plan holder of 149 writes an admin\'s role onto a 149 sign-in that is not in force', () => {
   it('Osprey, 149\'s member, switched off by Kestrel: the door refuses Hunter the role; the gate must refuse the same write', () => {
@@ -143,7 +152,7 @@ describe('U2 fix 3, fix 2 — 149\'s own admin still makes a man who is out of f
     expect(updateAccount(ACCT.osprey, { on: false })).toBeNull()
     reload()
     const row: any = store.get(ACCOUNT_PFX + ACCT.osprey, null)
-    const r: any = commitSettingsIntent('account.update', null, () => { store.set(ACCOUNT_PFX + ACCT.osprey, { ...row, role: 'admin', adminAt: Date.now() }) })
+    const r: any = commitSettingsIntent('account.update', null, madeAdminTold(row))
     reload()
     expect({ ok: r.ok !== false, role: accountById(ACCT.osprey)!.role }, `the gate answered: ${r.message ?? 'ok'}`).toEqual({ ok: true, role: 'admin' })
     expect(updateAccount(ACCT.osprey, { on: true }), 'Kestrel\'s Enable').toBeNull()
@@ -155,7 +164,7 @@ describe('U2 fix 3, fix 2 — 149\'s own admin still makes a man who is out of f
     expect(archivePerson(PID.osprey).bad, 'setup: Kestrel archives Osprey, a member').toBeNull()
     reload()
     const row: any = store.get(ACCOUNT_PFX + ACCT.osprey, null)
-    const r: any = commitSettingsIntent('account.update', null, () => { store.set(ACCOUNT_PFX + ACCT.osprey, { ...row, role: 'admin', adminAt: Date.now() }) })
+    const r: any = commitSettingsIntent('account.update', null, madeAdminTold(row))
     reload()
     expect({ ok: r.ok !== false, role: accountById(ACCT.osprey)!.role }, `the gate answered: ${r.message ?? 'ok'}`).toEqual({ ok: true, role: 'admin' })
   })
