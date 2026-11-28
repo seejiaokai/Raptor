@@ -32,7 +32,7 @@ const forge = (type: string, rows: Array<[string, unknown]>): any => {
 }
 /* …and the same, with the bell lines the app's own door writes for that change in the same command (acctlines.ts
    accessWas / tellAccess, as units.ts save and accounts.ts commitIntent call them): since U2 fix round 6, B3, the gate
-   refuses an admin's change of access that leaves out a line it owes (D2251, D2211) — so a forged command that must be
+   refuses an admin's change of access that leaves out a line it owes (D2251, D2626) — so a forged command that must be
    SAVED for its authority carries its lines, and what it proves is still who may act */
 const forgeTold = (type: string, rows: Array<[string, unknown]>): any => {
   const r: any = commitSettingsIntent(type, null, (txn: any) => {

@@ -14,7 +14,7 @@
    removes or rewrites one (save the doors that must — a person delete, a re-link — and a verified Undo or Redo).
    B3 — A HAND-MADE PLAN GIVEN WITH NO BELL LINES (Astra's proof 2): the gate asked only that the lines a command carries
    are owed, never that the owed ones are there. Fixed: a forward person's command carries every line its change owes —
-   his own account's (D2251) and the squadron's Plan lines (D2211) — or is refused whole.
+   his own account's (D2251) and the squadron's Plan lines (D2626) — or is refused whole.
 
    The world: three squadrons (withThird — his D2630), Wed 15 Jul 26, 09:00. Hunter is 142's admin holding Plan of 149 and
    View of 150; Kestrel 149's own admin; Mako 150's own admin; Saber the master admin (home 142). */

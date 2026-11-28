@@ -2478,10 +2478,13 @@ const DELETE_MARKS = ['deletedFrom', 'archived', 'archivedBy'] as const
    row already stored is the loader's (D56). Not asked: the app itself (the system actor — its posting pass never
    renames anyone), another device's change or a seed (each judged where it was made), and a restore's verified replay
    (undo/timeline.ts verifiedReplay), which puts back a callsign a step of his recorded. Uniqueness stays the doors'
-   (an archived man's callsign is free — D286), not this check's. */
+   (an archived man's callsign is free — D286), not this check's. Asked of an ADMIN only: every other person's command
+   that changes a callsign at all — a member's own row (D218, OWN_ROW_ADMIN_ONLY), another's row, a pending man's — is
+   refused by section 7 at the end of ownershipChecks, in its own words, so who may is said first and the shape after
+   it; leaving them to it opens nothing. */
 function callsignShapeViolation(env: CommitEnvelope): string | null {
   const a = env.actor
-  if (!a || a.role === 'system' || env.origin === 'remote' || env.origin === 'seed') return null
+  if (!a || a.role !== 'admin' || env.origin === 'remote' || env.origin === 'seed') return null
   let replayed: ((c: Change) => boolean) | null | undefined
   for (const c of env.changes) {
     if (c.collection !== 'people' || c.op === 'delete' || c.after == null) continue
@@ -4289,7 +4292,7 @@ export const planLineChange = (c: Change): boolean =>
 function planLineViolation(env: CommitEnvelope): string | null {
   const ch = env.changes.filter(planLineChange)
   const a = env.actor
-  /* EVERY READER OWED IS TOLD (U2 fix round 6, B3 — Astra's proof 2; his D2211, D2626: a Plan given or taken by its
+  /* EVERY READER OWED IS TOLD (U2 fix round 6, B3 — Astra's proof 2; his D2626: a Plan given or taken by its
      squadron's own admins or a master admin, its admins told on the bell): as his own account's lines above — a forward
      command of an admin's that changes an account or a squadron row carries every squadron line its change owes, or is
      refused whole, below; the same leave-outs (an Undo or Redo, another device, a seed, the app, a member, a re-link,

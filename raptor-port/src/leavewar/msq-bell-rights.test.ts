@@ -185,7 +185,7 @@ describe('the start moments — written by the doors, held at the gate', () => {
     const { fromAt: _m, ...view } = grant
     /* (with the lines the door writes for a lowering in the same command — "Plan of 149 ended", "Given View of 149", and
        149's admins' "Plan of 149 ended" — acctlines.ts tellAccess: since U2 fix round 6, B3, the gate refuses a change of
-       access that leaves out a line it owes, D2251, D2211; the moment rule is what this case holds) */
+       access that leaves out a line it owes, D2251, D2626; the moment rule is what this case holds) */
     const r: any = commitSettingsIntent('grant.set', null, (txn: any) => {
       unitsLoad(); const was = accessWas()
       store.set(GRANT_PFX + grant.id, { ...view, level: 'view' })

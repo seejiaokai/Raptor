@@ -14,6 +14,7 @@ import { _resetTimeline } from '../undo/timeline'
 import { setUnitSeeds, setGrant, removeGrant, unitsLoad, grantsOf, homeOn } from '../state/units'
 import { GRANT_PFX } from '../state/units-model'
 import { commitSettingsIntent } from '../state/people-settings-commit'
+import { accessWas, tellAccess } from '../state/acctlines'
 import { rosterToday } from '../engine/roster'
 
 const mem: Record<string, string> = {}
@@ -36,6 +37,14 @@ afterAll(() => { storeBackend.impl = null })
 
 /* a grant written past the door, as a forged command would (the gate is the backstop) */
 const forgedGrant = (id: string, row: any) => commitSettingsIntent('grant.set', null, () => { store.set(GRANT_PFX + id, row) }) as any
+/* …and the same with the bell lines the door writes for that change in the same command (acctlines.ts accessWas /
+   tellAccess, as units.ts save calls them): since U2 fix round 6, B3, the gate refuses an admin's change of access that
+   leaves out a line it owes (D2251, D2626), so a forged grant that must be SAVED for its authority carries its lines */
+const forgedGrantTold = (id: string, row: any) => commitSettingsIntent('grant.set', null, (txn: any) => {
+  unitsLoad(); const was = accessWas()
+  store.set(GRANT_PFX + id, row)
+  unitsLoad(); tellAccess(txn, was)
+}) as any
 
 /* RE-POINTED AT U2 (the brief docs/superpowers/briefs/2026-11-27-msq-s2-u2-brief.md §8): his D2626 (25 Nov 26) replaces
    PA1's "a master admin only" — Plan of 149 is given, lowered and taken by 149's OWN admins or a master admin, never by a
@@ -50,7 +59,7 @@ describe('PA1 — Plan is given and taken by that squadron\'s own admins or a ma
   })
   it('(b) the same as a forged command, past the door: saved at the gate', () => {
     signInAs('ad9', 'a9')
-    const r = forgedGrant('gx1', { id: 'gx1', account: 'acad2', unit: 'u149', level: 'admin', from: '2026-07-15', fromAt: Date.now() })
+    const r = forgedGrantTold('gx1', { id: 'gx1', account: 'acad2', unit: 'u149', level: 'admin', from: '2026-07-15', fromAt: Date.now() })
     unitsLoad()
     expect(r.ok, JSON.stringify(r)).toBe(true)
   })

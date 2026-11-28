@@ -14,7 +14,9 @@ mid-edit is re-run, never "fixed" by you.
 - **D2908 (narrows D2808):** a move's "Plan of 149 ended: he moved to 150" line, and the mover's own lines, go ONCE,
   the first time the app sends it, to 149's admins as they are then — normally those of the move day; late only when
   sending failed. The telling is the app's own command (`account.told`), never part of a person's Undo step.
-- **D2211:** a Plan given or taken by its squadron's own admins or a master admin — its admins told on the bell.
+- **D2626:** Plan of a squadron is given and taken away by that squadron's own admins or a master admin — every admin
+  of that squadron told on his bell when Plan of it is given or ended, and by whom. (Corrected by the host: this line
+  first cited D2211, which is the wording of the Plan line on a person's row.)
   **D2251:** a person told on his own bell whenever his account's status changes (View or Plan given or ended among it).
 - **D2903, D2907, D2910, D2911** stand as built; do not touch their behaviour.
 - **What is not a fault:** the app acting as itself — nobody signed in, the projection door, a `remote` / `seed`
@@ -91,7 +93,7 @@ evidence. Say which you chose and why.
 
 **B3 — a hand-made Plan given with no bell lines (Astra's proof 2):** Kestrel sends `grant.set` giving Mako Plan of
 149 with no lines; the gate checks only that supplied lines are justified, never that the owed ones are there — the
-same for the person's own account lines (D2251) and the squadron's Plan lines (D2211). **Fix:** for a forward
+same for the person's own account lines (D2251) and the squadron's Plan lines (D2626). **Fix:** for a forward
 person's command, work out from its before- and after-images the account and Plan lines the app's own doors write
 for that change today, and refuse the whole command if any is missing — keeping re-links that owe no squadron line,
 the Undo/Redo leave-out rules, the move telling's own checks, "+ New squadron"'s first admin, and U2L's not-yet-built
