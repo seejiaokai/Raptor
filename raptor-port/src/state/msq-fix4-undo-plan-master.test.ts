@@ -129,11 +129,11 @@ describe('no Undo or Redo puts a right back on a master admin\'s account (A1, §
   it('names the later grant writer when Undo restores master admin (Astra 1)', () => {
     signInAs('saber')
     expect(setMaster(ACCT.kestrel, true).ok).toBe(true)
-    const SABER = { id: ACCT.saber, role: 'admin', personId: PID.saber, session: null } as any
-    remote(SABER, 'account.master', () => {
-      const key = 'account:' + ACCT.hunter
-      store.set(key, { ...store.get(key, null), master: true, masterFrom: todayIso(), masterAt: Date.now() })
-    })
+    /* Saber marks Hunter a master admin by the real door (U2 fix round 9: a "remote" change raised as the person signed
+       in here is judged as his own command, so a hand-made one with no line is refused — the door writes Hunter's
+       line, as a change from Saber's other device would carry it). The point is unchanged: the later GRANT writer,
+       Kestrel, is the one the Undo names. */
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
     expect(setMaster(ACCT.hunter, false).ok).toBe(true)
     remote(KESTREL, 'grant.set', () => {
       store.set('grant:ga4', { id: 'ga4', account: ACCT.hunter, unit: 'u149', level: 'view', from: todayIso() })

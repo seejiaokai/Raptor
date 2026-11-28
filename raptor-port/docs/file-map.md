@@ -2313,3 +2313,13 @@ replaced by the mark's refusal — that step can no longer be made). **New (test
   the pass, Undo post out, Add a sign-in with its Undo and Redo, "+ Add a person", Give access with its Undo and
   Redo, archive and restore, a rename at Quals, the master mark's door with its Undo and Redo, an input edit's Undo
   and Redo on the saved copy, the change history's sweep).
+- `src/state/msq-s2-u2fix9-gate.test.ts` (the readers' proofs over round 8 and the plan read's two, each red first: a
+  posting that ran as SANS changed to Overseas Sqn for the same date saved; a squadron line's readers marked archived
+  or switched off only in memory still told; a master mark put on the actor's own sign-in in memory refused; a
+  member's bell line taken away under the label `restore` refused; a command raised into a real Undo by two roads —
+  from a begin hook, refused at the door and the Undo honest; from inside the restore's own apply, the whole Undo
+  refused — giving Plan, making an admin, saving a made-up bell line, cancelling a master admin's move; a placeholder
+  mark made "saved" by one exported call, read from the stored row; a command raised from a guarded store's signature
+  and by each of the three entries from a begin hook refused; `remote` and `seed` on the signed-in person's own
+  command refused; the two re-link presses pinned as they stand, the known case; the control: the Undo of his own
+  move).

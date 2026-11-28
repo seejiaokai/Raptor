@@ -722,16 +722,27 @@ export function verifiedReplay(env: { origin: string; type: string; causedBy?: n
      today on a forward command, so an Undo or Redo putting back the day its step recorded must be vouched for here; the
      row prefixes are state/units-model.ts GRANT_PFX and state/accounts.ts ACCOUNT_PFX, spelled here as this module
      imports nothing of state/) */
-  const settingsRow = (coll: string, id: string) => coll === 'settings' && (id.startsWith('grant:') || id.startsWith('account:'))
+  /* (U2 fix round 9, rule 2: and every squadron row — a squadron, a place, a squadron's place, a person's home — the
+     prefixes of state/units-model.ts UNIT_ROW_PREFIXES, spelled here for the same reason. The gate now refuses, inside
+     an Undo or Redo, any change of a person, a sign-in, a right or a squadron row that this does not vouch for, so the
+     honest Undo of a move, of "+ New squadron" and of a squadron's new place must be vouched for here too) */
+  const UNIT_ROWS = ['unit:', 'place:', 'unitplace:', 'grant:', 'home:']
+  const settingsRow = (coll: string, id: string) => coll === 'settings' && (id.startsWith('account:') || UNIT_ROWS.some(p => id.startsWith(p)))
   /* (chat 155, Astra's fix re-read #1: and a person's row — the commit gate holds a member's own SANS days to what his
      Quals tick writes TODAY, so his Undo or Redo of yesterday's tick, putting back the days its step recorded, must be
      vouched for here, image for image; the gate still checks every field he may not write before it asks) */
   const replays = (coll: string, id: string) => coll === 'inputs' || coll === 'lw.cell' || coll === 'lw.balance' || coll === 'notices' || coll === 'people' || settingsRow(coll, id)
   for (const ch of a.changes) if (replays(ch.collection, String(ch.id))) want.set(`${ch.collection}/${ch.id}`, ch)
+  const gone = (x: Change): boolean => x.op === 'delete' || x.after == null
   return (c: Change): boolean => {
     const w = replays(c.collection, String(c.id)) ? want.get(`${c.collection}/${c.id}`) : undefined
     if (!w) return false
-    if (w.op === 'delete') return c.op === 'delete'
+    /* A RECORDED REMOVAL IS VOUCHED BY A CHANGE THAT LEAVES NOTHING (U2 fix round 9, rule 2 — measured by the plan
+       read's two probes): a step that CREATED a row inverts to a `delete`, but the settings store derives the same
+       removal as a `put` of nothing (and a recorded put of nothing may be derived as a delete). Compared by `op`
+       alone, the honest Undo of a step that made a sign-in or a right was never vouched for here, row for row
+       (leavewar/multi-sqn-fixread8, 9, 10 and 12) */
+    if (gone(w)) return gone(c)
     if (c.op !== 'put') return false
     return c.collection === 'inputs' ? deepEqual(landed(w.after), landed(c.after)) : deepEqual(w.after, c.after)
   }

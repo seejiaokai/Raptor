@@ -210,6 +210,13 @@ export function savedPerson(pid: string): any {
   if (b !== SAVED_FROM) { SAVED = JSON.parse(b) as Record<string, unknown>; SAVED_FROM = b }
   return Object.prototype.hasOwnProperty.call(SAVED, pid) ? SAVED[pid] : undefined
 }
+/* …and the whole saved roster as it stands at this moment, never changed afterwards (the next roster command parses a
+   new one): a door takes it before it writes, so the lines it owes are addressed over the people as they were then
+   (acctlines.ts accessWas — U2 fix round 9, rule 1). Read with an own-key test, as savedPerson reads it. */
+export function savedRoster(): Record<string, unknown> {
+  savedPerson('')
+  return SAVED
+}
 function peopleRecords(): Map<string, RecordEntry> {
   const m = new Map<string, RecordEntry>()
   const roster = JSON.parse(baseline())

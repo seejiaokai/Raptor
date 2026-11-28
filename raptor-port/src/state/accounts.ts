@@ -460,10 +460,18 @@ export function adminsOf(unit: string, iso: string = todayIso(), rows?: UnitRows
    admins (adminOfRequest) — widening one alone would refuse the command that writes the line, or write nothing.
    An account that can sign in (admin role, switched on, its man on the roster) whose level in that squadron that day is
    admin — at home there as its admin, a plain admin holding Plan of it, or the master mark (units-model.ts levelFrom). */
-export function adminLineAudience(unit: string, iso: string = todayIso(), rows?: UnitRows): string[] {
+/* (`accounts`, `person` — THE WORLD TO READ, U2 fix round 9, rule 1 (Fable's 2): the commit gate and the door that
+   writes a squadron's Plan line hand in the accounts and the people AS SAVED before the command (perms.ts buildWorlds,
+   acctlines.ts tellAccess), never the list and the roster in memory, which a page can change outside every command —
+   the readers marked archived on the live roster, or their sign-ins switched off in memory inside a hand-made command,
+   and the gate agreed with the writer that nobody was owed. Not handed in — the posting passes, the screens — it is
+   the live list and roster, as before.) */
+export function adminLineAudience(unit: string, iso: string = todayIso(), rows?: UnitRows,
+  accounts: readonly Account[] = ACCOUNTS_LIST, person: (pid: string) => any = pid => (PEOPLE as any)[pid]): string[] {
   const out: string[] = []
-  for (const a of ACCOUNTS_LIST) {
-    if (a.role !== 'admin' || !a.on || !a.pid || !personOk(a.pid) || (PEOPLE as any)[a.pid].archived) continue
+  for (const a of accounts) {
+    const p = a.pid ? person(a.pid) : null
+    if (a.role !== 'admin' || !a.on || !a.pid || !p || p.special || p.deleted || p.archived) continue
     if ((rows ? levelBefore(levelAcct(a), unit, iso, rows) : levelOfAccount(levelAcct(a), unit, iso)) === 'admin') out.push(String(a.pid))
   }
   return out

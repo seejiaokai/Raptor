@@ -40,6 +40,9 @@ let SEQ = 0
 type Phase = 'idle' | 'reducer' | 'post'
 let phase: Phase = 'idle'
 let active: TxnState | null = null
+/* is the running command's own reducer (its `apply`) on the stack — the only stretch of the reducer phase in which
+   another command may join it (dispatch, below) */
+let applying = false
 let deliveringSeq: number | undefined = undefined
 /* [CMDL-FINISH] §2.1(1) — the CAUSE a phase-8/9-raised commit chains to. Unlike
    deliveringSeq (live only during phase-9 subscriber delivery), causalSeq is live
@@ -147,6 +150,17 @@ export function commitProjection(cmd: Command): CommitResult {
 function dispatch(cmd: Command, actor: Actor, origin: Origin, causedBy?: number): CommitResult {
   /* a commit raised from INSIDE a running reducer JOINS the open transaction */
   if (phase === 'reducer' && active) {
+    /* …BUT ONLY FROM INSIDE THAT COMMAND'S OWN `apply` (U2 fix round 9, rule 3 — the security reader's S8-1, S8-2, S8-4;
+       the plan read's proof through a guarded store's `signature()`). The reducer phase also runs code that is not the
+       command: the begin hooks, the permission resolver, the whole-world guard's signatures, the transaction wrapper's
+       savepoint, the conflict checker, the record-key hook, the invariants, a rollback's restores. A commit raised
+       from any of those used to join the open command — its changes rode that command's envelope, under its origin and
+       its cause — so page code joined a hand-made change into the timeline's own Undo, or into one of the app's own
+       system commands. Raised there — by `commit`, `commitAs` or `commitProjection` alike — it is refused before any
+       join or queue, as an ordinary returned refusal: nothing of it is applied, enlisted or deferred, and the command
+       being opened or checked goes on untouched. Neither honest begin hook commits (engine/editlog.ts elogAdoptHeld
+       only defers; leavewar/sansunfiled.ts only reads). */
+    if (!applying) return { ok: false, reason: 'refused', message: 'no command may be raised while another is being opened or checked' }
     active.api.child(cmd)
     /* the child's changes are appended to the parent envelope at parent phase 4;
        nothing is sealed yet, so return a live reference to the parent env. */
@@ -176,7 +190,7 @@ function dispatch(cmd: Command, actor: Actor, origin: Origin, causedBy?: number)
     result = runPipeline(cmd, actor, origin, causedBy)
   } finally {
     try { drainQueue() } finally {
-      phase = 'idle'; active = null; openTxn = null
+      phase = 'idle'; active = null; openTxn = null; applying = false
       /* §21.1b — a RETURNED refusal of the outermost pipeline leaves nothing in
          storage (its savepoint already put the keys back; abort makes it
          explicit). A throw (result undefined) is a command that happened. */
@@ -269,7 +283,9 @@ function runPipeline(cmd: Command, actor: Actor, origin: Origin, causedBy?: numb
     // phase 2 — whole-world guard: signatures of every registered store, pre-apply
     const guardBefore = guardSnapshot()
     // phase 3 — apply the reducer (children join via txn.child)
-    cmd.apply(txn.api)
+    // (…the one stretch in which another command may join this one: `applying`, at the head of dispatch)
+    applying = true
+    try { cmd.apply(txn.api) } finally { applying = false }
     // phase 2 (check) — a change in an un-enlisted registered store is a bug
     guardCheck(guardBefore, txn)
     // phase 4 — derive Change[] by per-record deep-equal over enlisted records
@@ -604,7 +620,7 @@ export function setConflictChecker(fn: ((changes: Change[]) => string | null) | 
 
 /* ---- test-only reset ----------------------------------------------------- */
 export function _resetCommandEngine(): void {
-  SEQ = 0; phase = 'idle'; active = null; deliveringSeq = undefined
+  SEQ = 0; phase = 'idle'; active = null; applying = false; deliveringSeq = undefined
   stream.length = 0; subscribers.length = 0; guardedStores.length = 0
   revisions.clear(); queue.length = 0; conflictChecker = null
   txnWrapper = null; openTxn = null; keyHook = null

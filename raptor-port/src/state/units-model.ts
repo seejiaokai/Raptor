@@ -289,7 +289,10 @@ export function datedRowsBreach(before: UnitRows, after: UnitRows, today: string
          `takeBack`, a verified replay of his own step (D148) — as an admin of the squadron the man is in TODAY, the day
          keeping him where he is. 142's admin who moved his own man to 149 from tomorrow could not undo it: on that day the
          rows already read 149, whose admin he is not. Never a hand-made change: a move the master admin saved is not 142's
-         plain admin's to cancel — the full check's F2, state/units-sqn-fixread.test.ts) */
+         plain admin's to cancel — the full check's F2, state/units-sqn-fixread.test.ts.
+         ONE answer for every man in the command: the gate hands it true only where the restore is the timeline's own
+         AND every person, sign-in and squadron row in it is one the step recorded, image for image (perms.ts
+         restoreTakesBack — U2 fix round 9, rule 2: a hand-made cancel joined into a real Undo once rode this) */
       const here = opts.takeBack ? homeUnitOn(before, pid, today, opts.fallback) : null
       if (opts.adminOn && !opts.adminOn(was) && !(here != null && now === here && opts.adminOn(here))) return { code: 'leaves', who: pid, unit: was, date: d }
     }

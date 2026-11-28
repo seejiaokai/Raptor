@@ -873,8 +873,9 @@ for (const k of SETTINGS_KEYS_ALL) COMMAND_OPS[`settings.${k}`] = op(T.setting, 
    and a member never runs it (the security read's finding 4, 27 Oct 26) */
 const ADMIN_ONLY_COMMANDS = new Set(['lw.notice'])
 /* COMMANDS ONLY A MASTER RUNS (D2191 — 'only a master admin makes another'; he makes the squadrons): an admin whose
-   account carries the mark (state/accounts.ts isMasterAccount, read from the live list by the actor's account id — the
-   session carries nothing of it). §11 notes it in the cell's parentheses. */
+   account carries the mark — read from his STORED row by the actor's account id (savedAccountRow; the session carries
+   nothing of it, and the list in memory is no evidence: U2 fix round 9, rule 1). §11 notes it in the cell's
+   parentheses. */
 const MASTER_ONLY_COMMANDS = new Set(['unit.add', 'account.master'])
 
 function owners(meta: any): string[] | null {
@@ -891,7 +892,10 @@ export function cmdAuthorize(type: string, actor: Actor, meta?: any): boolean {
   if (who === null) return true                          // the system actor (authorize short-circuits it first anyway)
   if (who === 'off') return false
   if (ADMIN_ONLY_COMMANDS.has(type) && who !== 'admin') return false
-  if (MASTER_ONLY_COMMANDS.has(type) && (who !== 'admin' || !isMasterAccount(actor.id))) return false
+  /* (the mark AS STORED, never the list in memory — U2 fix round 9, rule 1, Fable's 3: asked before the command runs,
+     when its row stands as saved. The gate's own rules ask the saved mark again once the command has run —
+     unitRowViolation's `master`, over actorRowBefore) */
+  if (MASTER_ONLY_COMMANDS.has(type) && (who !== 'admin' || savedAccountRow(actor.id)?.master !== true)) return false
   /* the base op with its own-row rule, then every `more` op held outright — ALL must allow
      (no early success before the last is asked) */
   if (!opAllows(who, o.table, o.act, o.own, actor, meta)) return false
@@ -1024,6 +1028,31 @@ export function setInputReplayCheck(fn: ReplayCheck | null): void { REPLAY = fn 
    restore asks this, or the row-by-row form of it (`REPLAY(env)?.(c)`), never the label (U2 fix rounds 7 and 8). No
    timeline wired (a test without the one Undo): nothing is a restore. */
 const restoreVouched = (env: CommitEnvelope): boolean => env.origin === 'restore' && !!REPLAY && REPLAY(env) != null
+/* …AND A RESTORE IS EXCUSED CHANGE BY CHANGE, NEVER WHOLE (U2 fix round 9, rule 2 — the security reader's S8-1, S8-2,
+   S8-4). `restoreVouched` says only "the timeline is applying this envelope"; a change that reached that envelope by
+   another road (a command joined into the Undo) is no part of the step, so every excuse asks THIS of the change it
+   excuses: is it, image for image, what the step being applied recorded (undo/timeline.ts verifiedReplay). */
+const vouchedChange = (env: CommitEnvelope, c: Change): boolean => env.origin === 'restore' && !!REPLAY && !!REPLAY(env)?.(c)
+/* …and "this is the take-back of his own step" (who may cancel a move not yet begun — unitRowViolation's home check,
+   through units-model.ts datedRowsBreach, which takes one answer for every man in the command): the timeline's own
+   restore, AND every person, sign-in and squadron row in the envelope one the step recorded */
+const protectedRow = (c: Change): boolean => c.collection === 'people'
+  || (c.collection === 'settings' && (String(c.id).startsWith(ACCOUNT_ROW) || isUnitRow(String(c.id))))
+const restoreTakesBack = (env: CommitEnvelope): boolean => restoreVouched(env) && env.changes.every(c => !protectedRow(c) || vouchedChange(env, c))
+/* …AND `remote` AND `seed` ARE LABELS TOO (U2 fix round 9, rule 4 — the plan read's proof: Kestrel's hand-made
+   `grant.set` labelled either gave Mako Plan of 149 with nobody told). Many rules here are "not asked of another
+   device's change or a seed: each was judged where it was made". The origin is whatever the caller hands the commit
+   (command/commit.ts commitAs), so that excuse holds only for a command that cannot be the doing of the person at
+   this device: a `remote` change whose actor is NOT the person signed in here (the test trkUnitViolation uses), a
+   `seed` only as the app itself (the system actor — a store's first filling). Anything else under either label is
+   judged as the person's own command it is. No code outside tests raises either origin today; the server re-judging
+   every change is the real hold ([GATE-APP-ACTOR-DOORS] item 4, closed here for the signed-in person). */
+function judgedElsewhere(env: CommitEnvelope): boolean {
+  const a = env.actor
+  if (env.origin === 'seed') return !a || a.role === 'system'
+  if (env.origin === 'remote') return !(SESSION && a && a.id === SESSION.user)
+  return false
+}
 
 /* THE OPEN DAYS JOIN THE WAR'S PERMISSION (the red team's B8, 22 Oct 26; D1177, D1211, D1225). A member's war record —
    `lw.cell`, id `war:person:date` — may change on a day OPEN for him (the period holding it has the day open, and it is
@@ -1541,7 +1570,7 @@ export function postingPassViolation(env: CommitEnvelope): string | null {
   const overseasAcct = new Set<string>()
   for (const [pid, o] of posted) {
     if (o !== 'overseas') continue
-    for (const x of (wB ? wB.acctB : ACCOUNTS_LIST)) if (String(x.pid) === pid) overseasAcct.add(x.id)
+    for (const x of (wB ?? savedWorlds(env)).acctB) if (String(x.pid) === pid) overseasAcct.add(x.id)
   }
   for (const c of env.changes) {
     if (c.collection !== 'settings' || String(c.id).startsWith('account:')) continue
@@ -1593,7 +1622,7 @@ function unitRecordViolation(env: CommitEnvelope): string | null {
   const today = todayIso()
   const rows = unitRowsBefore(env.changes)
   for (const u of units) {
-    const lv = levelInForce(a, u, today, rows)
+    const lv = levelInForce(a, u, today, rows, actorRowBefore(env))
     const ok = a.role === 'admin' ? lv === 'admin' : lv === 'member' || lv === 'admin'
     if (!ok && !(a.role === 'admin' && deleteStripsOnly(env, a, u, today, rows))) return `a change to another unit's records (${u}) by one with ${lv ? `${lv} rights` : 'no rights'} there`
   }
@@ -1642,7 +1671,7 @@ function schedDayNamesViolation(env: CommitEnvelope): string | null {
    blanks trimmed — or the row removed where that leaves it neither words nor people (person-delete.ts step 3c's own
    rule). Nothing else of any row may change: its words, its day, its order, another man (fix read 12's fault B). */
 function deleteStripsOnly(env: CommitEnvelope, a: Actor, u: string, today: string, rows: UnitRows): boolean {
-  const adminOfHome = (h: string) => levelInForce(a, h, today, rows) === 'admin'
+  const adminOfHome = (h: string) => levelInForce(a, h, today, rows, actorRowBefore(env)) === 'admin'
   const men: [string, string][] = []
   for (const c of env.changes) {
     if (c.collection !== 'people') continue
@@ -1677,8 +1706,37 @@ function deleteStripsOnly(env: CommitEnvelope, a: Actor, u: string, today: strin
    write of a member raised to admin in his own squadron (found by GitHub's browser run on step 2: the changes window's
    and the Leave War's Required-row tests). Another unit's level still comes only from a grant or the master mark. An
    actor with no account is read as the role in force in the unit in view only. */
-function levelInForce(a: NonNullable<CommitEnvelope['actor']>, u: string, today: string, rows: UnitRows): string | null {
-  const row: any = ACCOUNTS_LIST.find(x => x.id === a.id)
+/* …HIS ACCOUNT, THOUGH, IS THE SAVED ONE WHEREVER A COMMAND IS JUDGED (U2 fix round 9, rule 1 — Fable's 3): `row` is the
+   actor's account as it stood before the command (actorRowBefore, below — the stored row, never the list in memory, which
+   is no guarded store: a master mark put on his own entry in memory inside a hand-made command made him a master admin
+   to every who-may rule). Not handed in — the three callers with no command to read (the history's write guard lineOk,
+   the screen's own question inputWhoProblemNow) — it is the live list, as before. WHICH ROLE is read stays as above. */
+/* an account's row as stored now — none stored under its id is the seeded account while no account row is stored at
+   all (the loader's reading), else no account */
+function savedAccountRow(id: string): any {
+  const raw = store.get(ACCOUNT_ROW + id, null)
+  if (raw != null) return raw
+  return store.keys(ACCOUNT_ROW).some(k => store.get(k, null) != null) ? null : seedAccounts().find(x => x.id === id) ?? null
+}
+const ACTOR_ROW = new WeakMap<CommitEnvelope, { row: any }>()
+function actorRowBefore(env: CommitEnvelope): any {
+  const got = ACTOR_ROW.get(env)
+  if (got) return got.row
+  const a = env.actor
+  let row: any = null
+  if (a && a.role !== 'system') {
+    /* (the row this command changed, put back; else the stored row — the settings store writes inside the reducer, so a
+       row the command did not record stands as it was before it; none stored at all is the seeded list, as the loader
+       reads it. Read once a command: this is asked on every schedule edit) */
+    const key = ACCOUNT_ROW + a.id
+    const mine = env.changes.find(c => c.collection === 'settings' && c.id === key)
+    row = mine ? accountBefore(a.id, mine.before) : savedAccountRow(a.id)
+  }
+  ACTOR_ROW.set(env, { row })
+  return row
+}
+function levelInForce(a: NonNullable<CommitEnvelope['actor']>, u: string, today: string, rows: UnitRows, saved?: any): string | null {
+  const row: any = saved !== undefined ? saved : ACCOUNTS_LIST.find(x => x.id === a.id)
   return row
     ? levelBefore(levelAcct(row, String(a.role)), u, today, rows)
     : (u === UNIT ? (a.role === 'admin' ? 'admin' : 'member') : null)
@@ -1718,7 +1776,7 @@ function levelInForce(a: NonNullable<CommitEnvelope['actor']>, u: string, today:
    a move is changed only by the man, or by an admin of every squadron it touches — at home there, by Plan of it, or a
    master admin. */
 export interface InputWho { pid: string | null; unit: string; level: string | null; own?: true }
-export function inputWhoProblem(a: Actor, rows: UnitRows, before: any, after: any, today: string = todayIso(), replayed = false): InputWho | null {
+export function inputWhoProblem(a: Actor, rows: UnitRows, before: any, after: any, today: string = todayIso(), replayed = false, saved?: any): InputWho | null {
   if (!a || a.role === 'system') return null
   const was = before ?? null, is = after ?? null
   if (JSON.stringify(was) === JSON.stringify(is)) return null
@@ -1774,7 +1832,8 @@ export function inputWhoProblem(a: Actor, rows: UnitRows, before: any, after: an
   }
   /* (his own part only — the gate's `ownPart`: nothing but his entry differs, and the filer's handover with him. Forward,
      only as a take-out; back in, only as his own verified replay, which the gate judges before asking this body) */
-  const lvOf = (u: string) => levelInForce(a, u, today, rows)
+  /* (`saved`: the actor's saved account, handed in by the gate; the screen's question reads the live list) */
+  const lvOf = (u: string) => levelInForce(a, u, today, rows, saved)
   const mayIn = (u: string): boolean => { const lv = lvOf(u); return a.role === 'admin' ? lv === 'admin' : lv === 'member' || lv === 'admin' }
   if (a.role !== 'admin' && was && is && me != null && ownPart(me, was, is) && holds(was, me) && !holds(is, me)) {
     /* …AND HIS TAKE-OUT LEAVES THE INPUT ON THE SQUADRON IT STOOD ON (fix read 2 — the security read's 1; his D2243 Q1): the
@@ -1826,7 +1885,7 @@ function inputUnitViolation(env: CommitEnvelope): string | null {
       const me = String(a.personId)
       if (!holds(was, me) && holds(is, me) && env.origin === 'restore' && REPLAY && REPLAY(env)?.(c)) continue
     }
-    const who = inputWhoProblem(a, before, was, is, today, env.origin === 'restore' && !!REPLAY && !!REPLAY(env)?.(c))
+    const who = inputWhoProblem(a, before, was, is, today, vouchedChange(env, c), actorRowBefore(env))
     if (!who) continue
     if (who.own) {
       /* HIS OWN INPUT, AS A MEMBER WHERE HE IS NOT ITS ADMIN (fix read 4, claim 1 — the Opus read's §1): the member's
@@ -2009,7 +2068,7 @@ function warUnitViolation(env: CommitEnvelope): string | null {
   if (!lw.length && !fx.length) return null
   if (u && lw.length) {
     const rows = unitRowsBefore(env.changes)
-    const lv = levelInForce(a, u, todayIso(), rows)
+    const lv = levelInForce(a, u, todayIso(), rows, actorRowBefore(env))
     const ok = a.role === 'admin' ? lv === 'admin' : lv === 'member' || lv === 'admin'
     if (!ok) return `a change to another squadron's Leave War (${u}) by one with ${lv ? `${lv} rights` : 'no rights'} there`
     /* K5 — A TYPED FIGURE IS A MAN OF THIS WAR'S (the sign-in kinds review — D1695, D2197: his own leave figures stay in
@@ -2033,8 +2092,9 @@ function warUnitViolation(env: CommitEnvelope): string | null {
       }
     }
   }
-  const w = worldsOf(env)
-  const before = w ? w.acctB : ACCOUNTS_LIST
+  /* (the accounts AS SAVED before the command, never the list in memory — rule 1: a master mark put on in memory read
+     the actor a master admin here) */
+  const before = savedWorlds(env).acctB
   const masters = new Set(before.filter(x => x.master === true).map(x => String(x.pid)))
   if (!masters.size) return null
   const actorMaster = a.role === 'admin' && before.some(x => x.id === a.id && x.master === true)
@@ -2069,7 +2129,7 @@ function trkUnitViolation(env: CommitEnvelope): string | null {
   if (!env.changes.some(c => String(c.collection).startsWith('trk.'))) return null
   const u = trkUnitNow()
   if (!u) return null
-  const lv = levelInForce(a, u, todayIso(), unitRowsBefore(env.changes))
+  const lv = levelInForce(a, u, todayIso(), unitRowsBefore(env.changes), actorRowBefore(env))
   const ok = a.role === 'admin' ? lv === 'admin' : lv === 'member' || lv === 'admin'
   if (!ok) return `a change to another squadron's Tracker (${u}) by one with ${lv ? `${lv} rights` : 'no rights'} there`
   /* A TRACKER THAT IS NOT THE PAGE'S OWN SQUADRON TAKES NOTHING (fix read 2 — Astra 3's F3; his D2243 Q7, "nothing typed
@@ -2080,8 +2140,9 @@ function trkUnitViolation(env: CommitEnvelope): string | null {
      today (pageUnit('own') — the very test the band is drawn by, store.ts publishBands), master admins included: nothing
      still running on the squadron being left can write once the pick is made. A Tracker on the page's own squadron (the
      pick of a master admin or a Plan holder — D2197) passes. Another session's change arriving here is not this page's and
-     is not asked. */
-  if (SESSION && a.id === SESSION.user && env.origin !== 'remote' && u !== pageUnit('own', todayIso()))
+     is not asked — by its actor, never by the label `remote` alone, which the person signed in here could hand his own
+     command (U2 fix round 9, rule 4): this line once also let pass anything labelled `remote`. */
+  if (SESSION && a.id === SESSION.user && u !== pageUnit('own', todayIso()))
     return `a change to a Tracker (${u}) that is not the page's own squadron today (${pageUnit('own', todayIso())})`
   return null
 }
@@ -2175,6 +2236,17 @@ function worldsOf(env: CommitEnvelope): Worlds | null {
 }
 /* the two worlds, built for any command — worldsOf above builds them only for a command that changes a person, an
    account or a home; the last-admin lock (G3) asks them for a command that changes a right or adds a squadron too */
+/* …and built once a command for whoever asks them of a command worldsOf does not build for (U2 fix round 9, rule 1: the
+   accounts and people a rule reads are the saved ones, so the readers that fell back to the list in memory — the
+   posting pass's sign-ins, who is a master admin for a posting, a read record's man, a bell line's audience — ask here) */
+const FULL_WORLDS = new WeakMap<CommitEnvelope, Worlds>()
+function savedWorlds(env: CommitEnvelope): Worlds {
+  const w = worldsOf(env)
+  if (w) return w
+  let full = FULL_WORLDS.get(env)
+  if (!full) { full = buildWorlds(env); FULL_WORLDS.set(env, full) }
+  return full
+}
 function buildWorlds(env: CommitEnvelope): Worlds {
   const people = env.changes.filter(c => c.collection === 'people')
   const was = new Map<string, any>(), is = new Map<string, any>()
@@ -2186,8 +2258,11 @@ function buildWorlds(env: CommitEnvelope): Worlds {
      placeholder mark held only in memory read him "no man" on both sides, and every rule below owed him nothing. The
      roster's own change check now refuses a command that changes the live roster without enlisting it
      (people-settings-commit.ts peopleStore.signature); this covers the mark put there before the command) */
-  const personB = (pid: string) => (was.has(pid) ? was.get(pid) : savedPerson(pid))
-  const personA = (pid: string) => (is.has(pid) ? is.get(pid) : savedPerson(pid))
+  /* (…AS SAVED IS HIS STORED ROW, where the saved copy holds one — U2 fix round 9, rule 1, the security reader's S8-3:
+     the baseline round 8 read is moved by one exported call; personAsSaved, above. A person the command records is read
+     from its own before-image, which personBeforeViolation has held to that same stored row) */
+  const personB = (pid: string) => (was.has(pid) ? was.get(pid) : personAsSaved(pid))
+  const personA = (pid: string) => (is.has(pid) ? is.get(pid) : personAsSaved(pid))
   /* the stored rows on each side, by store key — none stored is the seeded list, keyed as the loader would write it */
   const m = new Map<string, any>()
   for (const k of store.keys(ACCOUNT_ROW)) { const v = store.get(k, null); if (v) m.set(k, v) }
@@ -2496,7 +2571,7 @@ const DELETE_MARKS = ['deletedFrom', 'archived', 'archivedBy'] as const
    it; leaving them to it opens nothing. */
 function callsignShapeViolation(env: CommitEnvelope): string | null {
   const a = env.actor
-  if (!a || a.role !== 'admin' || env.origin === 'remote' || env.origin === 'seed') return null
+  if (!a || a.role !== 'admin' || judgedElsewhere(env)) return null
   let replayed: ((c: Change) => boolean) | null | undefined
   for (const c of env.changes) {
     if (c.collection !== 'people' || c.op === 'delete' || c.after == null) continue
@@ -2528,7 +2603,7 @@ function callsignShapeViolation(env: CommitEnvelope): string | null {
    own words — whose row it is comes first (OWN_ROW_ADMIN_ONLY). */
 function personMarkViolation(env: CommitEnvelope): string | null {
   const a = env.actor
-  if (!a || a.role === 'system' || env.origin === 'remote' || env.origin === 'seed') return null
+  if (!a || a.role === 'system' || judgedElsewhere(env)) return null
   let replayed: ((c: Change) => boolean) | null | undefined
   for (const c of env.changes) {
     if (c.collection !== 'people' || c.op === 'delete' || c.after == null) continue
@@ -2553,8 +2628,16 @@ function personMarkViolation(env: CommitEnvelope): string | null {
    one hand-made command took Osprey's row away and wrote him a new one under another id — an admin now, or suspended,
    or without the Plan and View the old one held — and owed no line: the old id was gone after (skipped), the new one
    "made here" (read as itself before). The two-step form did the same: the row taken away, then the honest Add a
-   sign-in as an admin. No door takes a sign-in from a man it keeps — the delete takes the man with it
-   (accounts.ts dropAccountOfPid), and Admin → Users has no "remove sign-in". So a person's command that leaves a
+   sign-in as an admin. No door REMOVES a sign-in from a man it keeps — the delete takes the man with it
+   (accounts.ts dropAccountOfPid), and Admin → Users has no "remove sign-in".
+   (CORRECTED, U2 fix round 9, R8-5 — Fable's 5: this once read "no door takes a sign-in from a man it keeps", which is
+   wrong. The RE-LINK door does — accounts.ts updateAccount with a new `pid` moves a sign-in to another person and
+   leaves the first man with none; no screen control calls it so, his D2266, but the door stands and its row is kept,
+   so this rule, which reads rows gone, does not see it. A new sign-in then added for the first man as an admin owes
+   him no "Made an admin" line. THE KNOWN CASE, not closed here: whether he is told is put to the owner — recommended
+   yes, D2251 — and built with the writers and this gate together after his answer; pinned as it stands in
+   msq-s2-u2fix9-gate.test.ts.)
+   So a person's command that leaves a
    sign-in gone, as the loader reads the two sides, is refused unless
    - the man is gone with it: deleted, or his person row removed, by this same command (the Delete, a posting's Delete
      run inside the posting's command; an Undo of a step that made the man and his sign-in together) — whether he MAY
@@ -2565,7 +2648,7 @@ function personMarkViolation(env: CommitEnvelope): string | null {
    refused the same. Not asked: the app itself (its posting pass has its own rule), another device's change, a seed. */
 function signInTakenViolation(env: CommitEnvelope): string | null {
   const a = env.actor
-  if (!a || a.role === 'system' || env.origin === 'remote' || env.origin === 'seed') return null
+  if (!a || a.role === 'system' || judgedElsewhere(env)) return null
   if (!env.changes.some(c => c.collection === 'people' || (c.collection === 'settings' && String(c.id).startsWith(ACCOUNT_ROW)))) return null
   const w = worldsOf(env)
   if (!w) return null
@@ -2598,7 +2681,7 @@ function signInTakenViolation(env: CommitEnvelope): string | null {
    app's own pass (postingPassViolation holds it harder), another device's change, a seed. */
 function postingMarkViolation(env: CommitEnvelope): string | null {
   const a = env.actor
-  if (!a || a.role === 'system' || env.origin === 'remote' || env.origin === 'seed') return null
+  if (!a || a.role === 'system' || judgedElsewhere(env)) return null
   if (!env.changes.some(c => c.collection === 'settings' && String(c.id).startsWith(ACCOUNT_ROW))) return null
   const w = worldsOf(env)
   if (!w) return null
@@ -2613,7 +2696,14 @@ function postingMarkViolation(env: CommitEnvelope): string | null {
       if (c.collection !== 'lw.postouts' && c.collection !== 'lwx.profile') return false
       if ((c.collection === 'lwx.profile' ? split(String(c.id)).local : String(c.id)) !== pid) return false
       const pb: any = c.before, pf: any = c.op === 'delete' ? null : c.after
-      return !!pf && typeof pf.to === 'string' && ISO_DAY.test(pf.to) && pf.poDone === isoAddDay(pf.to) && pb?.poDone !== pf.poDone
+      /* ("ran here": the done mark was not already standing FOR AN OVERSEAS POSTING — U2 fix round 9, R8-1 (Fable's 1,
+         the fresh Opus reader's 1). Round 8 wanted the done mark itself to differ, but a posting that already ran as
+         SANS, or with no outcome, changed on its sheet to Overseas Sqn for the same date, is cleared and set again to
+         the same date inside the one command (leavewar/sync.ts postOut), so the mark reads the same on both sides and
+         the honest press was refused. A finished Overseas posting left unchanged still licenses nothing: both its
+         done mark and its outcome stand as they were.) */
+      return !!pf && typeof pf.to === 'string' && ISO_DAY.test(pf.to) && pf.poDone === isoAddDay(pf.to)
+        && (pb?.poDone !== pf.poDone || passOutcomeOf(pb) !== 'overseas')
         && pf.poDone <= today && passOutcomeOf(pf) === 'overseas'
     })
     const man = w.personA(pid)
@@ -2646,19 +2736,37 @@ function postingMarkViolation(env: CommitEnvelope): string | null {
    a jam would stop every change of him for the day ("the change then loses what it destroys"). Asked of an Undo and a
    Redo too, as round 6's rule was (the timeline tells first). Not asked: the app itself (its posting pass — round 6's
    Part A tells first there), another device's change, a seed. */
+/* THE BELL'S LINES THE COMMAND DID NOT TOUCH, AS SAVED (U2 fix round 9, rule 1 — Astra's point in the plan read): the
+   bell before and after a command took its untouched lines from memory, and a line put there outside every command
+   — a move's fixed id, made up — read a move not yet told as told, so a command could then lose what the move owed.
+   Where the saved copy is wired and whole, an untouched line counts only if a saved row holds it, and as that row
+   holds it; a line that came by another device's change (never a row here) stands as memory has it. No saved copy:
+   memory is all there is. A saved line taken out of memory is not seen here (the probe answers one id): that way
+   round the move reads as untold, which only owes more. */
+function savedLines(list: readonly any[]): any[] {
+  if (!STORED || !STORED_WHOLE) return list.slice()
+  const out: any[] = []
+  for (const n of list) {
+    const raw = STORED('notices', String(n?.id ?? ''))
+    if (raw == null) { if (REMOTE_ONLY.has(`notices/${n?.id}`)) out.push(n); continue }
+    if (JSON.stringify(n) === raw) { out.push(n); continue }
+    try { out.push(JSON.parse(raw)) } catch { out.push(n) }
+  }
+  return out
+}
 function noticesAfter(env: CommitEnvelope): any[] {
   const touched = new Map<string, Change>()
   for (const c of env.changes) if (c.collection === 'notices') touched.set(String(c.id), c)
-  const out: any[] = NOTICES.filter(n => !touched.has(String(n.id)))
+  const out: any[] = savedLines(NOTICES.filter(n => !touched.has(String(n.id))))
   for (const c of touched.values()) if (c.op !== 'delete' && c.after && typeof c.after === 'object') out.push(c.after)
   return out
 }
 function untoldMoveLossViolation(env: CommitEnvelope): string | null {
   const a = env.actor
-  if (!a || a.role === 'system' || env.origin === 'remote' || env.origin === 'seed') return null
+  if (!a || a.role === 'system' || judgedElsewhere(env)) return null
   if (!env.changes.some(c => c.collection === 'people'
     || (c.collection === 'settings' && (String(c.id).startsWith(ACCOUNT_ROW) || isUnitRow(String(c.id)))))) return null
-  const today = todayIso(), w = buildWorlds(env)
+  const today = todayIso(), w = savedWorlds(env)
   const before = moveTellingsOwed(today, noticesBefore(env), w.rowsB, w.acctB, w.personB).filter(g => !moveHeld(g))
   if (!before.length) return null
   const bell = noticesAfter(env)
@@ -2699,7 +2807,9 @@ function schedRecordViolation(env: CommitEnvelope): string | null {
   const a = env.actor
   if (!a || a.role === 'system') return null
   const today = todayIso()
-  const takeBack = env.origin === 'restore' && !!REPLAY && REPLAY(env) != null
+  /* (U2 fix round 9, rule 2: of THIS person's row — the comment above says "only that a replay is under way"; a change
+     joined into a real Undo rode that, so the row itself must be the step's, image for image) */
+  const takeBack = (c: Change): boolean => vouchedChange(env, c)
   const rec = (x: any) => JSON.stringify([x?.schedOf ?? null, x?.schedFrom ?? null])
   for (const c of env.changes) {
     if (c.collection !== 'people' || c.op === 'delete' || c.after == null || typeof c.after !== 'object') continue
@@ -2709,7 +2819,7 @@ function schedRecordViolation(env: CommitEnvelope): string | null {
     if (!is.quals?.sched) return `where a Scheduler tick was given, on a person with no tick (people/${c.id})`
     if (is.schedOf == null) return `a Scheduler tick's day with no squadron (people/${c.id})`
     const from = is.schedFrom
-    const dayOk = typeof from === 'string' && ISO_DAY.test(from) && (takeBack ? from <= today : from === today)
+    const dayOk = typeof from === 'string' && ISO_DAY.test(from) && (takeBack(c) ? from <= today : from === today)
     /* (a man this command makes is read over the rows it leaves, as K3 reads him) */
     const rows = unitRowsBefore(was == null ? [] : env.changes)
     if (!dayOk || is.schedOf !== homeBefore(String(c.id), from, rows)) return `a Scheduler tick recorded as given in a squadron he is not in today, or on another day (people/${c.id})`
@@ -2833,7 +2943,7 @@ function accountShapeAndMasterViolation(env: CommitEnvelope): string | null {
       const holder = accountHolder(env, id, 'b')
       for (const g of w.rowsB.grants) {
         if (g.account !== id || !grantRowHolds(holder, g, today, w.rowsB)) continue
-        if (g.level === 'admin' ? !mayGivePlanOf(g.unit, planActorOf(env), w.rowsB, today) : levelInForce(a, g.unit, today, w.rowsB) !== 'admin') return `a sign-in holding a right in another squadron re-linked by one who may not end it (${c.id})`
+        if (g.level === 'admin' ? !mayGivePlanOf(g.unit, planActorOf(env), w.rowsB, today) : levelInForce(a, g.unit, today, w.rowsB, actorRowBefore(env)) !== 'admin') return `a sign-in holding a right in another squadron re-linked by one who may not end it (${c.id})`
       }
     }
   }
@@ -2842,7 +2952,10 @@ function accountShapeAndMasterViolation(env: CommitEnvelope): string | null {
      account stored after it, whoever makes it, a master admin included. The man now on the sign-in is given what he needs
      anew. A restore is held to it once the leave-out is wired (RESTORE_CTX — helper "undo & roles": an Undo or Redo of a
      re-link puts back the link only); until then a restore keeps the rules before Piece B. */
-  if (!(env.origin === 'restore' && !RESTORE_CTX)) {
+  /* (…a restore the TIMELINE is applying, never a command that only carries the label — U2 fix round 9, rule 4: with no
+     leave-out wired, the label alone skipped this line. The app always wires it, so this stood open only in a test
+     without the one Undo) */
+  if (!(restoreVouched(env) && !RESTORE_CTX)) {
     for (const c of env.changes) {
       if (c.collection !== 'settings' || !String(c.id).startsWith(ACCOUNT_ROW)) continue
       const id = String(c.id).slice(ACCOUNT_ROW.length)
@@ -2927,12 +3040,14 @@ function planActorOf(env: CommitEnvelope): PlanActor {
   const a = env.actor
   let out: PlanActor = { acct: null, person: null }
   if (a && a.role !== 'system') {
-    const mine = env.changes.find(c => c.collection === 'settings' && c.id === ACCOUNT_ROW + a.id)
-    const was: any = mine ? accountBefore(a.id, mine.before) : ACCOUNTS_LIST.find(x => x.id === a.id)
+    /* (U2 fix round 9, rule 1 — Fable's 3: "else the live list" was the hole. The account is the SAVED row, and his
+       person the saved man — the stored row, never the roster in memory: Hunter, holding Plan of 149, marked his own
+       sign-in a master admin in memory inside a hand-made command and gave Mako Plan of 149) */
+    const was: any = actorRowBefore(env)
     if (was && was.pid != null) {
       const role = a.role === 'admin' && String(was.role) === 'admin' ? 'admin' : 'main'
       const pc = env.changes.find(c => c.collection === 'people' && String(c.id) === String(was.pid))
-      out = { acct: { ...levelAcct(was, role), on: was.on !== false }, person: pc ? pc.before : (PEOPLE as any)[String(was.pid)] }
+      out = { acct: { ...levelAcct(was, role), on: was.on !== false }, person: pc ? pc.before : personAsSaved(String(was.pid)) }
     }
   }
   PLAN_ACTOR.set(env, out)
@@ -2972,11 +3087,11 @@ function unitRowViolation(env: CommitEnvelope): string | null {
   const after = unitRowsBefore([])
   /* each account as the reading rule takes it, before and after the command (accountHolder) */
   const holderB = (id: string) => accountHolder(env, id, 'b'), holderA = (id: string) => accountHolder(env, id, 'a')
-  /* the actor's account before the command — the row this command changed, put back; else the live list */
+  /* the actor's account before the command — the row this command changed, put back; else the STORED row, never the
+     list in memory (U2 fix round 9, rule 1: actorRowBefore) */
   let acct: LevelAccount | null = null
   if (!sys) {
-    const mine = env.changes.find(c => c.collection === 'settings' && c.id === ACCOUNT_ROW + a.id)
-    const was: any = mine ? accountBefore(a.id, mine.before) : ACCOUNTS_LIST.find(x => x.id === a.id)
+    const was: any = actorRowBefore(env)
     acct = was ? levelAcct(was, String(was.role))
       : { id: a.id, pid: String(a.personId ?? ''), pidFrom: undefined, role: a.role === 'admin' ? 'admin' : 'main' }
   }
@@ -3075,7 +3190,7 @@ function unitRowViolation(env: CommitEnvelope): string | null {
        inside the posting pass (`lw.postoutRun` — the Delete and Overseas outcomes take a man's rights with him, D2311).
        Every other path where the app writes a grant row is a removal there; the move-day pass writes none (a move ends a
        right by its date, Piece B), and `account.told` writes bell lines only. */
-    if (sys && id.startsWith(GRANT_PFX) && env.origin !== 'seed' && env.origin !== 'remote'
+    if (sys && id.startsWith(GRANT_PFX) && !judgedElsewhere(env)
       && !(b && n == null && env.type === 'lw.postoutRun')) {
       const planB = !!b && b.level === 'admin' && grantRowHolds(holderB(String(b.account)), b, today, before)
       const planA = !!n && n.level === 'admin' && grantRowHolds(holderA(String(n.account)), n, today, after)
@@ -3122,7 +3237,7 @@ function unitRowViolation(env: CommitEnvelope): string | null {
          drops) or writes a new one. Not asked: a restore's verified replay — an Undo of a give whose man has moved since
          takes its row away (the Undo tells his due moves first); another device's change or a seed. A row not yet started
          (a later `from`) is not history and stays the other checks'. */
-      if (id.startsWith(GRANT_PFX) && b && env.origin !== 'remote' && env.origin !== 'seed'
+      if (id.startsWith(GRANT_PFX) && b && !judgedElsewhere(env)
         && (n == null || !deepEqual(b, n))) {
         const hB = holderB(String(b.account))
         if (grantStart(b, hB.pidFrom) <= today && !grantRowHolds(hB, b, today, before)
@@ -3263,9 +3378,12 @@ function unitRowViolation(env: CommitEnvelope): string | null {
       }
     }
     /* (the Undo of his own move, K4: the timeline's own restore of a step of this actor's, which it is applying now —
-       undo/timeline.ts verifiedReplay answers only then; it vouches for no home row image by image, so this asks only
-       that the restore is the timeline's, of his own step) */
-    const takeBack = env.origin === 'restore' && !!REPLAY && REPLAY(env) != null
+       undo/timeline.ts verifiedReplay answers only then — AND every person, sign-in and squadron row in it one the step
+       recorded, image for image: `restoreTakesBack`. This comment once said the replay "vouches for no home row image
+       by image, so this asks only that the restore is the timeline's"; that let a hand-made cancel of a master
+       admin's move, joined into a real Undo, pass as the take-back — U2 fix round 9, rule 2, the security reader's
+       S8-4. The replay vouches for every squadron row now.) */
+    const takeBack = restoreTakesBack(env)
     const br = datedBreach(before, after, today, { pids, units: unitsTouched, made, self: a.personId != null ? String(a.personId) : null, adminOn: adminOf, takeBack })
     if (br) {
       if (br.code === 'begun') return br.kind === 'home' ? `a home changed for a day already begun (home of ${br.who} on ${br.date})` : `a squadron's place changed for a day already begun (${br.who} on ${br.date})`
@@ -3279,7 +3397,8 @@ function unitRowViolation(env: CommitEnvelope): string | null {
     /* (…or Admin → Users' one Save, which carries the role, the mark and the squadron lines together — batch 1's second
        half, plan §4 item 5, R-O3, R-A5; accounts.ts saveAccess) */
     /* (…or the timeline's own Undo or Redo of one of those — asked of the timeline, not of the label: U2 fix round 8) */
-    if (env.type !== 'account.master' && env.type !== 'account.access' && !(env.type === 'undo.restore' && restoreVouched(env))) return 'the master mark changes only by its own command'
+    /* (…and of each mark row it changes, never the envelope whole: U2 fix round 9, rule 2) */
+    if (env.type !== 'account.master' && env.type !== 'account.access' && !(env.type === 'undo.restore' && masterCh.every(c => vouchedChange(env, c)))) return 'the master mark changes only by its own command'
     if (!master) return 'only a master admin sets the master mark'
     for (const c of masterCh) {
       const img: any = c.after ?? c.before
@@ -3321,7 +3440,8 @@ function homeUnitViolation(env: CommitEnvelope): string | null {
   const today = todayIso()
   const before = unitRowsBefore(env.changes)
   const after = unitRowsBefore([])
-  const row: any = ACCOUNTS_LIST.find(x => x.id === a.id)
+  /* (his SAVED account — rule 1, actorRowBefore; the role stays the role in force, as levelInForce reads it) */
+  const row: any = actorRowBefore(env)
   const acct: LevelAccount = row
     ? levelAcct(row, String(a.role))
     : { id: a.id, pid: String(a.personId ?? ''), pidFrom: undefined, role: 'admin' }
@@ -3389,7 +3509,7 @@ function madeAdminViolation(env: CommitEnvelope): string | null {
   /* (U2 fix round 1, fix 5 — the security reader's S1 step 2: the app's own actor is judged too — nobody signed in, or
      the projection door, made Osprey 149's admin — exempt only for a command from the seed or another device; the app's
      actor may make no admin, planActorOf failing closed for it) */
-  if (env.origin === 'seed' || env.origin === 'remote') return null
+  if (judgedElsewhere(env)) return null
   const accts = env.changes.some(c => c.collection === 'settings' && String(c.id).startsWith(ACCOUNT_ROW))
   const madePerson = env.changes.some(c => c.collection === 'people' && c.before == null && c.op !== 'delete' && c.after != null)
   if (!accts && !madePerson) return null
@@ -3644,7 +3764,7 @@ function holidayMakerAdmin(env: CommitEnvelope): boolean {
   const a = env.actor
   if (!a || a.role !== 'admin') return false
   const u = lwUnitNow()
-  return !u || levelInForce(a, u, todayIso(), unitRowsBefore(env.changes)) === 'admin'
+  return !u || levelInForce(a, u, todayIso(), unitRowsBefore(env.changes), actorRowBefore(env)) === 'admin'
 }
 /* (signed as its writer signs it: a posting's own line by no one, every other war line by the actor's own person — none
    where the actor has no person, as me() then gives the writer — fix read 11, fault D) */
@@ -3701,7 +3821,8 @@ function restoreFollowUpOwed(env: CommitEnvelope, n: any, replayed: ((c: Change)
 function noticesBefore(env: CommitEnvelope): any[] {
   const touched = new Map<string, Change>()
   for (const c of env.changes) if (c.collection === 'notices') touched.set(String(c.id), c)
-  const out: any[] = NOTICES.filter(n => !touched.has(String(n.id)))
+  /* (the untouched lines AS SAVED — savedLines, above: U2 fix round 9, rule 1) */
+  const out: any[] = savedLines(NOTICES.filter(n => !touched.has(String(n.id))))
   for (const c of touched.values()) if (c.before && typeof c.before === 'object') out.push(c.before)
   return out
 }
@@ -3733,7 +3854,7 @@ function adminOwnerViolation(env: CommitEnvelope): string | null {
   const ownsHome = (pid: string): boolean => {
     if (today == null) { today = todayIso(); rows = unitRowsBefore(env.changes) }
     const u = homeBefore(pid, today, rows!) ?? BOOT_UNIT
-    return levelInForce(a, u, today, rows!) === 'admin'
+    return levelInForce(a, u, today, rows!, actorRowBefore(env)) === 'admin'
   }
   /* …OR, FOR A SQUADRON'S OWN ADMIN LINE, ONE OF ITS ADMINS (the Plan audit's PC1 — the reshape plan §19, §6.2 step 6;
      D2202): a squadron's admin lines go to its admins at home AND its non-master Plan holders (accounts.ts adminsOf), so
@@ -3758,7 +3879,7 @@ function adminOwnerViolation(env: CommitEnvelope): string | null {
     if (ownsHome(pid)) return true
     const x = lineSquadron(n)
     /* (the one audience — a master admin among them, §7 item 2) */
-    return !!x && levelInForce(a, x, today!, rows!) === 'admin' && adminLineAudience(x, today!, rows!).includes(pid)
+    return !!x && levelInForce(a, x, today!, rows!, actorRowBefore(env)) === 'admin' && adminLineAudience(x, today!, rows!, savedWorlds(env).acctB, savedWorlds(env).personB).includes(pid)
   }
   const changedInputs = new Set(env.changes.filter(c => c.collection === 'inputs').map(c => String(c.id)))
   let replayed: ((c: Change) => boolean) | null | undefined
@@ -3846,7 +3967,7 @@ function adminOwnerViolation(env: CommitEnvelope): string | null {
         if (to !== self && poRec && poRec.before != null && !deepEqual(poRec.before, poRec.op === 'delete' ? null : poRec.after)
           && (c.op === 'delete' || c.after == null) && typeof n.u === 'string' && n.u && !noticeLeftBell(n) && !!WAR_OWED?.(env.changes, n)) {
           if (today == null) { today = todayIso(); rows = unitRowsBefore(env.changes) }
-          if (levelInForce(a, n.u, today, rows!) === 'admin') continue
+          if (levelInForce(a, n.u, today, rows!, actorRowBefore(env)) === 'admin') continue
         }
         if (to !== self && !ownsLine(n, to)) return `a bell line of another squadron's man (${where})`
         /* (fault M: the own-man fallback no longer lets through an input line the pass would not write) */
@@ -3922,7 +4043,7 @@ function adminOwnerViolation(env: CommitEnvelope): string | null {
        of every actor before this check — ownershipChecks, round 4's SEC-R4-1 — so only an admin's own row reaches here) */
     const pfx = id.startsWith('seen:') ? 'seen:' : id.startsWith('apprseen:') ? 'apprseen:' : id.startsWith('reqseen:') ? 'reqseen:' : null
     if (!pfx) continue
-    const pid = pfx === 'reqseen:' ? String(ACCOUNTS_LIST.find(x => x.id === id.slice(pfx.length))?.pid ?? '') : id.slice(pfx.length)
+    const pid = pfx === 'reqseen:' ? String(savedWorlds(env).acctB.find(x => x.id === id.slice(pfx.length))?.pid ?? '') : id.slice(pfx.length)
     if (!pid) continue                                  // (an account with no person names no squadron to judge by)
     if (pid !== self && !ownsHome(pid)) return `another squadron's man's read record (${where})`
   }
@@ -3940,12 +4061,51 @@ function adminOwnerViolation(env: CommitEnvelope): string | null {
    no command since 1 Oct 26 — sched-commit.ts SCHED_TYPES.load, retired; it was passed over here by its label, and any
    command could carry that label — fix read 11, fault B, below: no longer.) */
 /* (the probe answers the stored row itself, as saved — or null where none is: fix read 11, fault A) */
-type StoredRowProbe = (collection: 'inputs' | 'notices', id: string) => string | null
+type StoredRowProbe = (collection: 'inputs' | 'notices' | 'people', id: string) => string | null
 let STORED: StoredRowProbe | null = null
 export function setStoredRowProbe(fn: StoredRowProbe | null): void { STORED = fn }
 const storedRow = (collection: 'inputs' | 'notices', id: string): string | null => (STORED ? STORED(collection, id) ?? null : null)
+/* A PERSON AS SAVED — HIS STORED ROW (U2 fix round 9, rule 1 — the security reader's S8-3). Round 8 read a person the
+   command did not record from the roster store's baseline (people-settings-commit.ts savedPerson), and one exported
+   call moves that baseline to whatever memory holds (resyncPeopleBaseline; finishPeopleWrite and the store's own
+   restore and write too): a placeholder mark put on in memory, then "saved" by that call, read the man as no man
+   again. His stored row is written only from a command's own changes as the command ends (state/rowmap.ts), so
+   while a command is judged it is the man as he stood before it, whatever memory or the baseline says.
+   `undefined` — no answer, read the baseline, the same three ways the saved-row pass leaves a record alone
+   (storedRowViolation): no saved copy wired (a test without one — there the baseline is all there is, and stands);
+   a saved copy not yet whole (wired, its seed not written); and no row under his id — a placeholder puck (code,
+   never a row: persist.ts rowOf), a man who came only by another device's change, a man this command makes. */
+export function storedPerson(pid: string): any {
+  if (!STORED || !STORED_WHOLE) return undefined
+  const raw = STORED('people', pid)
+  if (raw == null) return undefined
+  try { return JSON.parse(raw) } catch { return undefined }
+}
+const personAsSaved = (pid: string): any => { const s = storedPerson(pid); return s !== undefined ? s : savedPerson(pid) }
+/* …AND A PERSON THE COMMAND RECORDS IS READ FROM THAT ROW TOO (the plan read — Fable's 3, Astra's 1, Opus's (d)): his
+   before-image is taken from the same baseline, so the mark put on in memory and resynced rode in on any harmless
+   recorded change of him — "no man" on both sides — and every rule that reads a change's before-image
+   (personMarkViolation, callsignShapeViolation, schedRecordViolation, the delete's and the archive's own tests,
+   OWN_ROW_ADMIN_ONLY) compared the made-up image with itself. So a person's command whose recorded before-image of a
+   person differs from his stored row in a field this gate reads is refused; with that held, every reader of the
+   before-image reads the saved man. Refused, never carried onto the change as a request's saved row is: the boot
+   mints each person's place in the order in memory without rewriting his row, so the two images rightly differ
+   elsewhere. Not asked: the app itself, another device's change, a seed. */
+const PERSON_GATE_FIELDS = (p: any): string => JSON.stringify(p == null || typeof p !== 'object' ? null
+  : [p.cs ?? null, p.archived ?? null, p.archivedBy ?? null, p.deleted ?? null, p.special ?? null, p.san ?? null, !!p.quals?.sched, p.schedOf ?? null, p.schedFrom ?? null])
+function personBeforeViolation(env: CommitEnvelope): string | null {
+  const a = env.actor
+  if (!a || a.role === 'system' || judgedElsewhere(env)) return null
+  for (const c of env.changes) {
+    if (c.collection !== 'people') continue
+    const saved = storedPerson(String(c.id))
+    if (saved === undefined) continue
+    if (PERSON_GATE_FIELDS(saved) !== PERSON_GATE_FIELDS(c.before)) return `a person's saved row changed outside the app's doors (people/${c.id})`
+  }
+  return null
+}
 function writtenAsNewViolation(env: CommitEnvelope): string | null {
-  if (!STORED || env.origin === 'remote' || env.origin === 'seed') return null
+  if (!STORED || judgedElsewhere(env)) return null
   for (const c of env.changes) {
     if (c.op !== 'put' || c.before != null || (c.collection !== 'inputs' && c.collection !== 'notices')) continue
     if (c.collection === 'inputs' && c.id === INPUT_ORDER) continue
@@ -3997,13 +4157,20 @@ let SECOND_PASS = false
    before-image becomes the saved row, the image it was judged by, and the step records that. Handed back as the changes to carry once every check has passed (ownershipViolation, below); a restore keeps the
    images its step recorded. */
 function storedRowViolation(env: CommitEnvelope): string | Change[] | null {
-  if (env.origin === 'remote') {
+  /* (another device's change, never a command of the person signed in here that only calls itself one — rule 4,
+     judgedElsewhere) */
+  if (env.origin === 'remote' && judgedElsewhere(env)) {
     for (const c of env.changes) if (c.collection === 'inputs' || c.collection === 'notices') REMOTE_ONLY.add(`${c.collection}/${c.id}`)
     return null
   }
-  if (!STORED || SECOND_PASS || env.origin === 'seed') return null
-  /* (the timeline's own restore, never the label — R7-1, above) */
-  const restore = restoreVouched(env)
+  if (!STORED || SECOND_PASS || judgedElsewhere(env)) return null
+  /* (the timeline's own restore, never the label — R7-1, above; and CHANGE BY CHANGE, never the envelope whole — U2 fix
+     round 9, rule 2, the security reader's S8-2: a forging command joined into a real Undo rode its envelope, and the
+     whole pass was skipped for it — R7-1's made-up line saved, signed by another man. Only a change the replay vouches
+     for is excused the missing-row questions and keeps the images its step recorded; a differing saved row is still
+     re-checked for every change, as before) */
+  const replayed = restoreVouched(env) ? REPLAY!(env) : null
+  const restore = (c: Change): boolean => !!replayed && replayed(c)
   let moved: string | null = null
   let unsaved: string | null = null
   let gone: string | null = null
@@ -4011,7 +4178,7 @@ function storedRowViolation(env: CommitEnvelope): string | Change[] | null {
     if ((c.collection !== 'inputs' && c.collection !== 'notices') || (c.collection === 'inputs' && c.id === INPUT_ORDER)) return c
     const raw = storedRow(c.collection, String(c.id))
     if (raw == null) {
-      if (!STORED_WHOLE || restore || c.before == null || REMOTE_ONLY.has(`${c.collection}/${c.id}`)) return c
+      if (!STORED_WHOLE || restore(c) || c.before == null || REMOTE_ONLY.has(`${c.collection}/${c.id}`)) return c
       /* (fix read 13, item A (a): a removal of it — a delete, or a put that leaves nothing — has no record to remove) */
       if (c.op === 'delete' || c.after == null) { gone ??= `${c.collection}/${c.id}`; return c }
       unsaved ??= `${c.collection}/${c.id}`
@@ -4044,9 +4211,10 @@ function storedRowViolation(env: CommitEnvelope): string | Change[] | null {
      …AS A CREATE, ITS BEFORE-IMAGE ABSENT (fix read 15 — Astra 2): it was carried as `before: null`, but Undo reads a
      create only where the before-image is absent (undo/derive.ts invertChange: `before === undefined`), so it built a
      put of null and the Undo failed whole. The second pass above judges it with `null`, as every check reads either. */
-  if (restore) return null
   const carry = env.changes.map((c, i) => {
     const j = changes[i]!
+    /* (a restore keeps the images its step recorded — for the changes the replay vouches for, no others) */
+    if (restore(c)) return c
     if (j !== c && c.op !== 'delete' && c.after != null && j.before === null && c.before != null) { const { before: _gone, ...create } = j; return create }
     if (j === c || c.op === 'delete' || c.after == null || j.before == null || c.collection !== 'inputs') return j
     return { ...j, before: withLanding(j.before, c.before) }
@@ -4173,7 +4341,7 @@ function sansBackEraseViolation(env: CommitEnvelope): string | null {
    admin's command wrote it until then (the `noticeseen:` block in ownershipChecks, before every role's early return; a
    member's own command type, below). Nothing reads a `sansplan:` row any more. */
 export function ownershipViolation(env: CommitEnvelope): string | null {
-  if (RETIRED_TYPES.has(env.type) && env.origin !== 'remote' && env.origin !== 'seed') return `a retired command type (${env.type}) — no door raises it`
+  if (RETIRED_TYPES.has(env.type) && !judgedElsewhere(env)) return `a retired command type (${env.type}) — no door raises it`
   const stored = storedRowViolation(env)
   if (typeof stored === 'string') return stored
   const why = ownershipChecks(env)
@@ -4219,7 +4387,7 @@ function requestAnsweredByAccount(env: CommitEnvelope): string | null {
     const was: any = accountBefore(id, c.before), name = nm((c.after as any).name)
     if (!name || (was && nm(was.name) === name)) continue
     const u = unitOfName.get(name)
-    if (u && levelInForce(a, u, today, before) !== 'admin') return `a request to join ${u} answered by one who is not its admin (${c.collection}/${c.id})`
+    if (u && levelInForce(a, u, today, before, actorRowBefore(env)) !== 'admin') return `a request to join ${u} answered by one who is not its admin (${c.collection}/${c.id})`
   }
   return null
 }
@@ -4241,7 +4409,7 @@ function requestRowViolation(env: CommitEnvelope): string | null {
     const b: any = c.before ?? null, n: any = c.op === 'delete' ? null : c.after ?? null
     if (JSON.stringify(b) === JSON.stringify(n)) continue
     for (const u of new Set([b, n].filter(Boolean).map(reqUnit))) {
-      if (levelInForce(a, u, today, before) !== 'admin') return `a request to join ${u} answered by one who is not its admin (${c.collection}/${c.id})`
+      if (levelInForce(a, u, today, before, actorRowBefore(env)) !== 'admin') return `a request to join ${u} answered by one who is not its admin (${c.collection}/${c.id})`
     }
   }
   return null
@@ -4414,7 +4582,14 @@ function accountBeforeOf(w: Worlds, acctB: ReadonlyMap<string, Account>, acctA: 
    today (his D2218, D2223 — restoreRedated), so its row is rightly NOT image for image what the step recorded, and
    round 7's first form, which wanted every sign-in and right row vouched for, refused those (the host's full run:
    leavewar/multi-sqn-fixread8, 9, 10 and 12). What such a row may be is unitRowViolation's and the master mark's own
-   rules' to say, as before. */
+   rules' to say, as before.
+   (CORRECTED, U2 fix round 9, rule 2 — measured by the plan read: re-dating was NOT what refused those four. The
+   restore re-dates before the timeline names it for the replay, so a re-dated image IS the one vouched for. The cause
+   was a removal's shape — a step that created a row inverts to a `delete`, the settings store derives the same
+   removal as a `put` of nothing, and the replay compared the two by `op` — now read alike (undo/timeline.ts
+   verifiedReplay). With that mended, every sign-in, right and squadron row of a real restore is vouched for row for
+   row, and the gate asks exactly that before anything else: unrecordedInRestoreViolation. So this one answer for the
+   envelope is, for a restore that reaches it, true of every such row in it.) */
 /* …AND EVERY OTHER LABEL IS A FORWARD COMMAND TOO (U2 fix round 8, R7-2 — the security reader's S7-2, the fresh Opus
    reader's 2). Round 7 still answered "forward" for `user` and an unvouched `restore` alone, so a person's own command
    labelled `projection` — his own actor, every who-may rule still judging him — owed no line: Kestrel gave Mako Plan
@@ -4425,7 +4600,7 @@ function accountBeforeOf(w: Worlds, acctB: ReadonlyMap<string, Account>, acctA: 
    raises is the change history's sweep (`elog.sweep` — state/store.ts setElogDoor), which changes no sign-in, right
    or squadron row, so nothing is asked of it (pinned: msq-s2-u2fix8-gate.test.ts). */
 function forwardForLines(env: CommitEnvelope): boolean {
-  if (env.origin === 'remote' || env.origin === 'seed') return false
+  if (judgedElsewhere(env)) return false
   return !restoreVouched(env)
 }
 /* the squadrons a command makes (`unit.add` — "+ New squadron"): a line about one is the door's own business, B3 above */
@@ -4538,7 +4713,7 @@ function planLineViolation(env: CommitEnvelope): string | null {
   if (!a || a.role !== 'admin') return `a squadron's Plan line no change of its Plan owes (${ch[0]!.collection}/${ch[0]!.id})`
   const self = a.personId == null ? null : String(a.personId)
   /* what this command's own change owes, reader by reader — each once; and the men whose Plan of a squadron it changes */
-  const w = buildWorlds(env)
+  const w = savedWorlds(env)
   const owed = new Map<string, { part: any; used: boolean }>()
   const changed = new Set<string>()
   const byId = (rows: typeof w.acctB): Map<string, (typeof w.acctB)[number]> => {
@@ -4556,7 +4731,9 @@ function planLineViolation(env: CommitEnvelope): string | null {
     for (const l of planLinesOf(pid, accessParts(accessIn(b, w.rowsB, today), accessIn(f, w.rowsA, today), why))) {
       changed.add(`${pid}|${l.u}`)
       let aud = audience.get(l.u)
-      if (!aud) { aud = adminLineAudience(l.u, today, w.rowsB); audience.set(l.u, aud) }
+      /* (…over the accounts and the people AS SAVED before the command — U2 fix round 9, rule 1, Fable's 2: the door
+         that writes the line reads the same world, acctlines.ts tellAccess) */
+      if (!aud) { aud = adminLineAudience(l.u, today, w.rowsB, w.acctB, w.personB); audience.set(l.u, aud) }
       for (const to of aud) if (to !== pid && to !== self) owed.set(`${to}|${pid}|${l.u}`, { part: l.part, used: false })
     }
   }
@@ -4644,7 +4821,7 @@ function postingFailedViolation(env: CommitEnvelope): string | null {
 const APP_LINE_IDS = ['sqplan:mv:', 'acct:mv:', 'pofail:', 'lwend:', 'po:'] as const
 function reservedLineIdViolation(env: CommitEnvelope): string | null {
   const a = env.actor
-  if (!a || a.role === 'system' || env.origin === 'remote' || env.origin === 'seed') return null
+  if (!a || a.role === 'system' || judgedElsewhere(env)) return null
   let replayed: ((c: Change) => boolean) | null | undefined
   for (const c of env.changes) {
     if (c.collection !== 'notices' || c.op === 'delete') continue
@@ -4656,8 +4833,33 @@ function reservedLineIdViolation(env: CommitEnvelope): string | null {
   }
   return null
 }
+/* INSIDE AN UNDO OR REDO, NOTHING OF A PERSON, A SIGN-IN, A RIGHT OR A SQUADRON ROW CHANGES BUT WHAT THE STEP RECORDED
+   (U2 fix round 9, rule 2 — the security reader's S8-1 and S8-4; docs/data-model.md §11 — together, D200). The rules
+   below excuse the timeline's own restore many things a forward command owes — every line its change owes, who may
+   cancel a move not yet begun, the master mark's own command — and they asked only whether the ENVELOPE is that
+   restore. A command joined into a real Undo rides its envelope, so a hand-made Plan of 149, an admin made, or a
+   master admin's move of a man cancelled, went through excused with it. So before any of them runs: where the
+   timeline is applying this envelope, every change of a person, an account row or a squadron row (a squadron, a
+   place, a right, a home) must be, image for image, a change the step recorded (undo/timeline.ts verifiedReplay,
+   which reads the images as the restore prepared them — re-dated, guardrail 2's leave-outs already taken out), or
+   the whole command is refused. What passes holds only replayed protected rows, so the envelope-wide answers below
+   (forwardForLines, `takeBack`) are then true of every such change in it. Measured before this was switched on: 1,178
+   real restores across the 212 test files that press the one Undo, none with a change this refuses. Not a bell line
+   or a request: an Undo writes fresh follow-up lines of its own (leavewar/sync.ts acctNoticesReversed,
+   warNoticesReversed), judged by their own owed-follow-up checks, and the saved-row pass holds the rest. */
+function unrecordedInRestoreViolation(env: CommitEnvelope): string | null {
+  if (!restoreVouched(env)) return null
+  const replayed = REPLAY!(env)!
+  for (const c of env.changes) if (protectedRow(c) && !replayed(c)) return `a change no Undo step recorded, inside an Undo (${c.collection}/${c.id})`
+  return null
+}
 function ownershipChecks(env: CommitEnvelope): string | null {
   const a = env.actor
+  const joinedBad = unrecordedInRestoreViolation(env)
+  if (joinedBad) return joinedBad
+  /* (a recorded person's before-image is his saved row's, in every field the rules below read — rule 1, above) */
+  const personBad = personBeforeViolation(env)
+  if (personBad) return personBad
   const asNew = writtenAsNewViolation(env)
   if (asNew) return asNew
   const unitBad = unitRowViolation(env)
@@ -4720,7 +4922,7 @@ function ownershipChecks(env: CommitEnvelope): string | null {
      each carries what was judged where it was made. */
   for (const c of env.changes) {
     if (c.collection !== 'settings' || !String(c.id).startsWith('noticeseen:')) continue
-    if (env.origin === 'remote' || env.origin === 'seed') continue
+    if (judgedElsewhere(env)) continue
     const own = !!a && (a.role === 'admin' || a.role === 'member') && a.personId != null && String(c.id) === `noticeseen:${a.personId}`
     if (!own) return `another person's read record (${c.collection}/${c.id})`
   }
@@ -4842,12 +5044,13 @@ function ownershipChecks(env: CommitEnvelope): string | null {
            Hunter (the real filer) looked untold; and once Hunter has moved squadron he is no longer told at all — so the
            Undo was refused, his Redo with it. A line the timeline itself vouches for (the verified replay, the same check
            the input above passes on) is his own step's line coming back out, whoever is told today (D2225's "his own
-           Undo of that change takes away the notices it made"); a restore the timeline does not vouch for keeps the old
-           test, so a forged restore still cannot take a line away. */
-        if (c.op === 'delete' && env.origin === 'restore' && b && String(b.by) === pid && rides(b.iid)) {
-          if (replayed === undefined) replayed = REPLAY ? REPLAY(env) : null
-          if (toldBy(env, b.iid)?.has(String(b.to)) || (replayed && replayed(c))) break
-        }
+           Undo of that change takes away the notices it made").
+           …AND ONLY THAT (U2 fix round 9, R8-4 — Fable's 4, the fresh Opus reader's 2): this kept "the old test" beside
+           it — the label `restore` and today's audience (`toldBy`) — "so a forged restore still cannot take a line
+           away"; but the old test WAS the forgery's road: a member's hand-made command calling itself a restore, no Undo
+           behind it, took away a line he had made to the admin who filed his leave. The recorded line's replay is the
+           one excuse; a member's real Undo passes on it whoever is told today. */
+        if (c.op === 'delete' && b && String(b.by) === pid && rides(b.iid) && vouchedChange(env, c)) break
         return `a notice that is not his own change's (${where})`
       }
       case 'people': {

@@ -16,7 +16,8 @@ import { activeEnvelope } from '../command'
 import { PEOPLE } from '../engine/people'
 import { addDays } from './flyplan-model'
 import { ACCOUNTS_LIST, ACCOUNT_PFX, levelAcct, readAccounts, seedAccounts, adminLineAudience, type Account } from './accounts'
-import { me } from './perms'
+import { me, storedPerson } from './perms'
+import { savedRoster } from './people-settings-commit'
 import { NOTICES, noticeAccount, noticePlanLine, isAcctNotice, isPlanLine, type NoticePart, type AcctChange } from './notices'
 import { unitRows, unitRowsBefore, unitRowsAfter, todayIso, homeBefore, levelBefore, grantBefore, homeChangesBefore } from './units'
 import type { UnitRows, GrantLevel } from './units-model'
@@ -150,11 +151,19 @@ function storedAccounts(): Account[] {
 /* (the squadron rows as the door found them, kept with what it took: a squadron's Plan line goes to that squadron's admins
    as they stood BEFORE the change — the gate reads the same, perms.ts planLineViolation — so a change can never widen the
    audience it writes to) */
-const WAS_ROWS = new WeakMap<object, UnitRows>()
+/* …AND THE ACCOUNTS AND THE PEOPLE AS SAVED THEN (U2 fix round 9, rule 1 — Fable's 2, the plan read's Opus (a)): the
+   audience is worked out over the stored accounts and the saved roster as the door found them, the very world the gate
+   reads (perms.ts planLineViolation over buildWorlds' `acctB` and `personB`), never the accounts list and the roster in
+   memory — so the writer and the gate cannot disagree, and a reader marked archived in memory, or a sign-in switched
+   off in memory, is still told. A person is read from his stored row where the saved copy holds one (perms.ts
+   storedPerson — unchanged until the command ends, whatever it has done to him), else from the saved roster as it
+   stood when the door took this. */
+const WAS_ROWS = new WeakMap<object, { rows: UnitRows; accounts: Account[]; roster: Record<string, unknown> }>()
 export function accessWas(): AccessWas {
   const rows = unitRows(), today = todayIso()
-  const was = new Map(storedAccounts().map(a => [a.id, { now: accessIn(a, rows, today), archived: !!(PEOPLE as any)[String(a.pid)]?.archived }]))
-  WAS_ROWS.set(was, rows)
+  const accounts = storedAccounts()
+  const was = new Map(accounts.map(a => [a.id, { now: accessIn(a, rows, today), archived: !!(PEOPLE as any)[String(a.pid)]?.archived }]))
+  WAS_ROWS.set(was, { rows, accounts, roster: savedRoster() })
   return was
 }
 const TOLD = new WeakMap<object, Set<string>>()
@@ -187,7 +196,10 @@ export function tellAccess(txn: any, was: AccessWas): number {
     for (const l of planLinesOf(pid, parts)) {
       const key = `sq|${pid}|${l.u}|${l.part.c}`
       if (told?.has(key)) continue
-      const audience = adminLineAudience(l.u, today, WAS_ROWS.get(was) ?? rows)
+      const world = WAS_ROWS.get(was)
+      const audience = world
+        ? adminLineAudience(l.u, today, world.rows, world.accounts, id => { const s = storedPerson(id); return s !== undefined ? s : Object.prototype.hasOwnProperty.call(world.roster, id) ? world.roster[id] : undefined })
+        : adminLineAudience(l.u, today, rows)
       wrote += noticePlanLine(audience, by != null ? String(by) : null, l.part, l.u, today, at)
       told?.add(key)
     }
@@ -324,7 +336,9 @@ export function movesRead(today: string, notices: ReadonlyArray<{ id?: unknown }
         /* (told once — U2 fix round 3, fix 5: a line of this move stored already, and no further reader is owed it) */
         if (moveTold(a.id, d, l.u, notices, pid)) continue
         g.ends.push(l.u)
-        for (const to of adminLineAudience(l.u, today, rows)) {
+        /* (…over the same accounts and people this body was handed — the gate's saved world, or the live ones:
+           U2 fix round 9, rule 1, Astra's point: the nested audience once read the live list whatever was handed in) */
+        for (const to of adminLineAudience(l.u, today, rows, accounts, person as (pid: string) => any)) {
           const id = planMovedLineId(a.id, d, l.u, to)
           if (to !== pid && !have.has(id)) g.sq.push({ to, u: l.u, part: l.part, day: d, id })
         }
