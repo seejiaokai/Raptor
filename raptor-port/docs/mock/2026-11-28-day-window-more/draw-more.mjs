@@ -59,6 +59,17 @@ const W = {
   s11sub: 'Worked 08:00–16:30 · from the published schedule',   // DRAFT (today: "…, worked 08:00–16:30" + "From the published schedule.")
   s12text: 'Cutter’s LL bid was replaced by CSE (Saber)',       // app (today's day list, word for word)
   s12seen: 'OK, seen',                         // app
+  /* Q7 — his D2936 (29 Nov 26): a member's own set-hours leave keeps Move, Delete, Remarks · Document, the pencil and the
+     Duration row; and his question, whether the custom hours can hint at the pencil — three proposals (A, B, C) */
+  q7headA: 'Approved',                         // hintA: the hours stand in the chip, so the heading drops them — DRAFT (a reading)
+  q7chip: '10:00–15:00',                       // hintA: the lit fourth Duration chip, with the pencil inside
+  q7penLabel: 'Hours',                         // hintB: the small word beside the pencil (his coordinator's brief)
+  /* Q8i — the replaced-bid notice, step by step (real screens; Ranger, the member who has a sign-in) */
+  /* app's own, read from the real window (his own view says "Your"); only a leave or a medical replaces a bid — a CSE
+     filed over one leaves it standing (`leavewar/inputgate.ts replaceBids`), so s12's "replaced by CSE" never happens today */
+  q8iNotice: 'Your LL bid was replaced by OL (Saber)',
+  q10warn: 'If you save this as Training, it won’t show on the Leave War.',   // Q10 B: the coordinator's words (round 2), under the Type box
+  q8hlink: 'Show on the schedule ›',           // Q8h: the earned-OIL card's link (the coordinator's words)
   w16: 'To review',                            // w16, ruled D2883
   w17: 'none',                                 // w17 (drawn t1)
 }
@@ -73,6 +84,8 @@ const ACT = {
   approveOff: `<button class="dchip dk-b dk-a dk-off">${TICK}Approve</button>`, refused: `<button class="dchip dk-b dk-r on dk-ring">${CROSS}Refused</button>`,
   move: '<button class="dchip move"><span class="mvarr" aria-hidden="true">⇄</span>Move</button>', del: '<button class="dchip del">Delete</button>', edit: '<button class="dchip">Edit…</button>',
   seen: `<button class="dchip ack">${W.s12seen}</button>` }
+/* hintC: a simple line clock (a circle and two hands) in the button's colour, the app's line-icon style, in the pencil's place */
+const CLOCK = '<svg class="pen-ic solo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.2V12l3.4 2.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 const PLACED = (who, by = W.placedBy) => `<span class="bp-placedline">${by} <b>${who}</b> · ${W.stamp}</span>`
 
 /* the cards (each the drawing of record's shape; `line` a line of words inside the card, after its buttons; `chips` the
@@ -81,6 +94,7 @@ const LL_PEND = { box: 'c k-ll s-w whole', t: 'LL', main: W.headPending, pucks: 
 const B3 = { box: 'c k-ll s-a whole', t: 'LL', main: W.headApproved, pucks: ['psy'], sub: PLACED('Cutter'), acts: ['approved', 'refuseOff', 'move', 'del'], rmk: 'full', leave: 'LL', dur: 'Whole day' }
 const RAN_APPR = (acts, extra = {}) => ({ box: 'c k-ll s-a whole', t: 'LL', main: W.headApproved, pucks: ['bane'], sub: PLACED('Saber'), acts, rmk: 'full', ...extra })
 const CSE = { fromCell: true, t: 'CSE', main: W.headCourse, pucks: ['psy'], sub: PLACED('Cutter'), acts: ['move', 'del'], pen: true, rmk: 'full' }
+const Q7 = (extra = {}) => ({ fromCell: true, t: 'LL', main: W.headHours, pucks: ['bane'], sub: PLACED('Ranger'), acts: ['move', 'del'], pen: true, rmk: 'full', durOnly: 'none', ...extra })
 
 const FRAMES = [
   /* 1 — R4: a several-day leave; "All 5 days" · the day tapped where Pick a range stands (today's chips, cloned from the
@@ -130,6 +144,19 @@ const FRAMES = [
   { id: 's09-member-other-day', role: 'us', who: CUT, tapWho: RAN, name: 'Cutter', iso: '2026-12-18', date: 'Fri 18 Dec', noLast: true,
     cards: [{ box: 'c k-oil s-a whole', t: 'FO', main: W.w5head, pucks: ['psy'], sub: `<span class="bp-placedline">${W.w5sub}</span>`, acts: [], marks: [['CARD', '1']] },
       { ...LL_PEND, acts: [], rmk: null, leave: null, marks: [['CARD', '2']] }] },
+
+  /* ---- Q7 (his D2936, 29 Nov 26): his own approved LL with set hours, 10:00–15:00, Tue 8 Dec — Move (keeps its hours),
+     Delete, Remarks · Document, the pencil and the Duration row Whole day · AM · PM (nothing lit: the leave is neither);
+     "Pick a range" left out — the brief's row is the three. Then three proposals for hinting that the hours are the
+     pencil's: A a lit fourth chip with the pencil, B the hours in the heading and "Hours" beside the pencil, C a clock
+     in the pencil's place. The last row stays the member's, as s02b. */
+  { id: 'q7-card', role: 'us', who: RAN, iso: '2026-12-08', date: 'Tue 8 Dec', cards: [Q7({ marks: [['.dl-acts .move', '1'], ['.bp-dur', '2']] })] },
+  { id: 'q7-hintA', role: 'us', who: RAN, iso: '2026-12-08', date: 'Tue 8 Dec', cards: [Q7({ main: W.q7headA, durOnly: 'chip', marks: [['.rd-hourchip', '1']] })] },
+  { id: 'q7-hintB', role: 'us', who: RAN, iso: '2026-12-08', date: 'Tue 8 Dec', cards: [Q7({ penLabel: W.q7penLabel, marks: [['.dl-main', '1'], ['.rd-penwrap', '2']] })] },
+  { id: 'q7-hintC', role: 'us', who: RAN, iso: '2026-12-08', date: 'Tue 8 Dec', cards: [Q7({ penIcon: 'clock', marks: [['.ev-pen', '1']] })] },
+  /* …and C where he first saw it: the admin's card, as s02a (Cutter, Tue 22 Dec), with the same Duration row */
+  { id: 'q7-hintC-admin', role: 'ad', who: CUT, iso: '2026-12-22', date: 'Tue 22 Dec',
+    cards: [{ fromCell: true, t: 'LL', main: W.headHours, pucks: ['psy'], sub: PLACED('Cutter'), acts: ['move', 'del'], pen: true, penIcon: 'clock', rmk: 'full', durOnly: 'none', marks: [['.ev-pen', '1']] }] },
 ]
 
 const CSS = `
@@ -165,7 +192,14 @@ const CSS = `
 .rd .rd-card .rd-line .note{flex:1 1 auto}
 .rd-new{outline:2px dashed #FFD23F !important;outline-offset:2px}
 .rd-tag{position:fixed;z-index:2147483647;background:#FFD23F;color:#15171c;font:800 11px/17px system-ui,sans-serif;padding:0 6px;border-radius:9px;pointer-events:none;box-shadow:0 0 0 1px #15171c;white-space:nowrap}
-.rv-hide{display:none !important}`
+.rv-hide{display:none !important}
+.rd .rd-hourchip{display:inline-flex;align-items:center;gap:0;white-space:nowrap}
+.rd .rd-hourchip .pen-ic{width:13px;height:13px;margin-right:5px}
+.rd .dl-head .rd-penwrap{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:6px}
+.rd .dl-head .rd-penwrap .ev-pen{margin-left:0}
+.rd .rd-penlab{font-size:12px;font-weight:600;color:var(--muted)}
+.rd .rd-card .rd-linkrow{margin-top:8px}
+.rd .rd-link{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-align:left}`
 
 /* the transform, in the page (the drawing of record's, extended): the window today's app opens on an empty day of the
    same man becomes the frame's */
@@ -203,11 +237,15 @@ function transform(f) {
     const acts = c.acts.length ? `<div class="dl-acts bp-acts">${c.acts.map(a => f.ACT[a]).join('')}</div>` : ''
     const on = i => (c.changeOn || 0) === i ? ' on' : ''
     const change = c.change ? `<div class="rd-change"><span class="note">${f.W.w4[0]}</span><button class="pchip${on(0)}">${c.change[0]}</button><button class="pchip${on(1)}">${c.change[1]}</button></div>` : ''
-    const pen = c.pen ? `<button type="button" class="ev-ctl ev-pen" title="Edit" aria-label="Edit ${c.t}, ${f.date}">${f.PEN}</button>` : ''
+    const penBtn = `<button type="button" class="ev-ctl ev-pen" title="Edit" aria-label="Edit ${c.t}, ${f.date}">${c.penIcon === 'clock' ? f.CLOCK : f.PEN}</button>`
+    /* Q7 hintB: a small word beside the pencil */
+    const pen = !c.pen ? '' : c.penLabel ? `<span class="rd-penwrap"><span class="rd-penlab">${c.penLabel}</span>${penBtn}</span>` : penBtn
     const boxHtml = c.noBox ? '' : `<span class="leg-box dl-box" aria-hidden="true"><span class="${box}">${c.t}</span></span>`
     card.innerHTML = `<ul class="daylist flat"><li class="dl-line dl-card"><div class="dl-head">${boxHtml}<div class="dl-text"><span class="dl-main">${c.main}</span>${pucks}${c.sub ? `<span class="dl-sub bp-placed">${c.sub}</span>` : ''}</div>${pen}</div>${acts}${change}</li></ul>`
     /* a line of words inside the card, after its buttons (w8, w9) — the window's own note look, plain, not the warning's */
     if (c.line) { const lr = document.createElement('div'); lr.className = 'bidsheet-row rd-line'; lr.innerHTML = `<span class="note">${c.line}</span>`; card.appendChild(lr) }
+    /* Q8h: a link under the card, in the app's cyan link look (Approvals' date link, "3 Dec ›") */
+    if (c.link) { const lr = document.createElement('div'); lr.className = 'bidsheet-row rd-linkrow'; lr.innerHTML = `<button type="button" class="rd-link">${c.link}</button>`; card.appendChild(lr) }
     if (c.rmk && rmk) {
       const row = rmk.cloneNode(true); setTill(row)
       if (c.rmk === 'doc') { row.querySelectorAll('textarea, input, label, [data-testid="bid-tilldate"]').forEach(e => e.remove()); [...row.children].forEach(ch => { if (!ch.querySelector('button') && ch.tagName !== 'BUTTON') ch.remove() }); row.classList.add('rd-doconly') }
@@ -226,6 +264,19 @@ function transform(f) {
       /* D2897's line stands just above the leave buttons, where the below-zero line stands (D2031) */
       if (c.noteText) { const nr = document.createElement('div'); nr.className = 'bidsheet-row rd-noteline'; nr.innerHTML = `<span class="note warn">${c.noteText}</span>`; card.appendChild(nr) }
       card.appendChild(l2)
+    }
+    /* Q7: the Duration row alone (no leave buttons), Whole day · AM · PM with nothing lit; "Pick a range" left out, or
+       (hintA) a lit fourth chip in its place — the hours, with the pencil inside */
+    if (c.durOnly && dur) {
+      const d2 = dur.cloneNode(true); litDur(d2, '')
+      const pr = d2.querySelector('[data-testid="span-range"]')
+      if (c.durOnly === 'chip' && pr) {
+        const proto = [...d2.querySelectorAll('button')].find(b => b.textContent.trim() === 'PM')
+        const ch = proto.cloneNode(false); ch.removeAttribute('data-testid'); ch.classList.add('on', 'bp-range', 'rd-hourchip'); ch.setAttribute('aria-pressed', 'true')
+        ch.innerHTML = `${f.PEN}<span>${f.W.q7chip}</span>`
+        pr.replaceWith(ch)
+      } else pr?.remove()
+      card.appendChild(d2)
     }
     anchor.after(card); anchor = card
   }
@@ -294,9 +345,9 @@ async function clip(p, file, sels, maxH) {
 const winSels = f => ['[data-testid="bid-picker"]', '[data-testid="raptor-sheet"]', `[data-testid="cell-${f.who}-${f.iso}"]`]
 let CHIPS = null
 async function draw(p, f0) {
-  const f = { ...f0, ACT, PEN, W, CHIPS }
+  const f = { ...f0, ACT, PEN, CLOCK, W, CHIPS }
   try {
-    await tap(p, f.tapWho || f.who, BASE)
+    await tap(p, f.tapWho || f.who, f.base || BASE)
     /* Q4's example: Hex has turned Auto-approve off — pressed off for real in this window, turned back on after */
     if (f.switchOff) { const sw = p.locator('[data-testid="bid-approve-tick"]:visible').first(); if ((await sw.getAttribute('aria-checked')) === 'true') { await press(p, sw); await sleep(300) } console.log('  Auto-approve now', await sw.getAttribute('aria-checked')) }
     await reach(p, f.who, f.iso)
@@ -536,6 +587,305 @@ async function week(p) {
   } catch (e) { console.log('  FAILED s08', String(e.message || e).split('\n')[0]) }
 }
 
+/* ---- Q8i, step by step, ALL REAL: a fresh world (a new browser context: the demo installs afresh). Ranger (us / us, the
+   member with a sign-in — Cutter has none) places his own pending LL bids on Mon 14 and Tue 15 Dec; Saber files on the
+   Inputs page a CSE for him on 14 Dec (the brief's case) and an OL on 15 Dec (a leave: the kind the app's clash rule lets
+   replace a bid — a course never does, `leavewar/inputgate.ts replaceBids`). Then what each person's screens show. ---- */
+const STAMPS = {}
+const OLDAY = '2026-12-16'   // two days after the first bid, so the two bids stay two (next-door bids of one leave join)
+const SHEETS8 = ['[data-testid="bid-picker"]', '[data-testid="raptor-sheet"]', '[data-testid="daylist-sheet"]', '[data-testid="remarks-sheet"]', '[data-testid="closed-sheet"]', '[data-testid="award-sheet"]']
+const readWin = p => p.evaluate(ids => {
+  const el = ids.map(s => document.querySelector(s)).find(e => e && e.getBoundingClientRect().width > 0)
+  return el ? `${el.getAttribute('data-testid')}: ${el.textContent.replace(/\s+/g, ' ').trim().slice(0, 400)}` : 'NO WINDOW'
+}, SHEETS8)
+async function warShot(p, name, who, iso, marks = []) {
+  await tap(p, who, iso)
+  console.log(`  ${name}:`, await readWin(p))
+  console.log('    cell:', await p.evaluate(s => document.querySelector(s)?.textContent.trim(), `[data-testid="cell-${who}-${iso}"]`))
+  if (marks.length) { const miss = await markList(p, marks); if (miss.length) console.log('  MARK MISSING', miss); await clip(p, name, [...SHEETS8, `[data-testid="cell-${who}-${iso}"]`]); await markList(p, []) }
+  await clip(p, name + '-clean', [...SHEETS8, `[data-testid="cell-${who}-${iso}"]`])
+  await closeAll(p)
+}
+async function fileOnInputs(p, type, iso, shotName) {
+  await p.evaluate(() => window.go('inputs')); await sleep(1500)
+  if (await p.locator('#inListBtn:visible').count()) { await press(p, '#inListBtn'); await sleep(600) }
+  await press(p, '#inNew'); await p.waitForSelector('#inpEditPop', { timeout: 8000 }); await sleep(400)
+  await p.selectOption('#inpEditType', type); await sleep(300)
+  await p.selectOption('#inpEditPerson', RAN); await sleep(300)
+  const d = p.locator(`[data-testid="inpEdCal-day-${iso}"]`)
+  for (let i = 0; i < 12 && !(await d.count()); i++) { await press(p, p.locator('#inpEditPop button[aria-label*="ext"], #inpEditPop button:has-text("›")').last()); await sleep(250) }
+  if (await d.count()) { await press(p, d); await sleep(300) } else console.log(`  (${iso} not reached in the window's calendar)`)
+  const ticked = await p.evaluate(() => {
+    const pop = document.getElementById('inpEditPop')
+    const t = [...pop.querySelectorAll('*')].find(e => e.children.length <= 1 && /^\s*all day\s*$/i.test(e.textContent))
+    const box = t && (t.closest('label')?.querySelector('input[type=checkbox]') || t.parentElement?.querySelector('input[type=checkbox]'))
+    if (!box) return 'no box'
+    if (!box.checked) box.click()
+    return box.checked
+  })
+  await sleep(400)
+  /* the window's outer frame, for the crop */
+  await p.evaluate(() => {
+    document.querySelectorAll('[data-rdwin]').forEach(e => e.removeAttribute('data-rdwin'))
+    const inner = document.getElementById('inpEditPop'); let w = inner
+    for (let e = inner; e && e !== document.body; e = e.parentElement) { if (/airpop|dialog|modal/i.test(e.className || '') || e.getAttribute('role') === 'dialog') w = e }
+    w.setAttribute('data-rdwin', '1')
+  })
+  console.log(`  ${shotName} (before Save): all day ${ticked} ·`, await p.evaluate(() => document.getElementById('inpEditPop').textContent.replace(/\s+/g, ' ').trim().slice(0, 300)))
+  const miss = await markList(p, [['#inpEditType', '1'], ['#inpEditPerson', '2'], ['#inpEditSave', '3', 't']]); if (miss.length) console.log('  MARK MISSING', miss)
+  await clip(p, shotName, ['[data-rdwin]']); await markList(p, [])
+  await clip(p, shotName + '-clean', ['[data-rdwin]'])
+  /* Save, for real; whatever the app says after it, read off the screen */
+  const toasts = []
+  const grab = async () => toasts.push(...(await p.evaluate(() => [...document.querySelectorAll('#toastEl')].filter(e => e.getBoundingClientRect().width > 0 && e.textContent.trim()).map(e => { e.setAttribute('data-rdtoast', '1'); return e.textContent.replace(/\s+/g, ' ').trim() }))))
+  /* the filing's own time, in the app's placed-line form ("Sun 29 Nov, 00:50"), for the drawn card */
+  STAMPS[shotName] = await p.evaluate(() => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()]} ${d.getDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]}, ${z(d.getHours())}:${z(d.getMinutes())}` })
+  await press(p, '#inpEditSave'); await sleep(250); await grab(); await sleep(700); await grab()
+  if (await p.locator('#inpEditPop:visible').count()) {
+    console.log('  (the window is still open after Save:', await p.evaluate(() => document.getElementById('inpEditPop').textContent.replace(/\s+/g, ' ').trim().slice(0, 300)), ')')
+    await p.screenshot({ path: path.join(IMG, `${shotName}-asks-${PHONE ? 'phone' : 'desktop'}.png`) })
+    const ok = p.locator('#inpEditPop button:visible, [role="dialog"] button:visible, button:visible').filter({ hasText: /^(No document|Save anyway|Save|Yes|OK|Later|Skip|Not now)/ }).first()
+    if (await ok.count()) { console.log('  pressing', await ok.textContent()); await press(p, ok); await sleep(800); await grab() }
+  }
+  console.log('  the app said:', JSON.stringify([...new Set(toasts)]))
+  /* the passing note it leaves, pictured while it stands */
+  await clip(p, shotName + '-saved-note', ['[data-rdtoast]'])
+  await p.evaluate(() => document.querySelectorAll('[data-rdtoast]').forEach(e => e.removeAttribute('data-rdtoast')))
+}
+async function bellShot(p, name, re) {
+  await press(p, '#notifyBell'); await sleep(900)
+  const lines = await p.evaluate(() => [...document.querySelectorAll('[data-testid="bell-list"] .bl-line')].map(l => l.textContent.replace(/\s+/g, ' ').trim()))
+  console.log(`  ${name} bell (${lines.length}):`, JSON.stringify(lines.slice(0, 8)))
+  const hit = re ? await p.evaluate(src => { const re = new RegExp(src); const l = [...document.querySelectorAll('[data-testid="bell-list"] .bl-line')].find(x => re.test(x.textContent)); if (l) l.classList.add('rd-q8bl'); return !!l }, re.source) : false
+  if (hit) { await markList(p, [['.rd-q8bl', '1']]); await clip(p, name, ['[data-testid="bell-list"]', '#notifyBell']); await markList(p, []) }
+  if (re && !hit) console.log(`  (no bell line matches ${re})`)
+  await clip(p, name + '-clean', ['[data-testid="bell-list"]', '#notifyBell'])
+  await p.keyboard.press('Escape').catch(() => {}); await sleep(400)
+  return lines
+}
+async function q8iFlow(browser) {
+  const ctx = await browser.newContext(PHONE
+    ? { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
+    : { viewport: { width: 1536, height: 864 }, deviceScaleFactor: 2 })
+  try {
+    console.log('\n===== Q8i: a fresh world =====')
+    /* Saber opens December for bidding */
+    const a1 = await ctx.newPage(); watch(a1)
+    await signIn(a1, 'ad', 'a'); await toWar(a1)
+    await press(a1, '[data-testid="open-chip"]'); await a1.waitForSelector('[data-testid="open-dates"]')
+    if ((await a1.locator('[data-testid="od-month-2026-12"]').getAttribute('aria-pressed')) !== 'true') { await press(a1, '[data-testid="od-month-2026-12"]'); await sleep(500) }
+    await press(a1, '[data-testid="open-dates-close"]'); await sleep(600); await a1.close()
+    /* 1 — Ranger places his own LL bids, pending (a member's bid always is) */
+    const m1 = await ctx.newPage(); watch(m1)
+    await signIn(m1, 'us', 'us'); await toWar(m1); await m1.addStyleTag({ content: CSS })
+    for (const iso of ['2026-12-14', OLDAY]) {
+      await tap(m1, RAN, iso); await press(m1, `[data-testid="bid-picker"] [data-testid="bid-LL"]`); await sleep(900)
+      console.log(`  bid ${iso}:`, await readWin(m1)); await closeAll(m1)
+    }
+    await warShot(m1, 'q8i-1-cse-day-before', RAN, '2026-12-14', [[`[data-testid="cell-${RAN}-2026-12-14"]`, '1']])
+    await warShot(m1, 'q8i-1-ol-day-before', RAN, OLDAY, [[`[data-testid="cell-${RAN}-${OLDAY}"]`, '1']])
+    await m1.close()
+    /* 2 — Saber files them on the Inputs page, for real */
+    const a2 = await ctx.newPage(); watch(a2)
+    await signIn(a2, 'ad', 'a'); await a2.addStyleTag({ content: CSS })
+    const adminBellBefore = await a2.evaluate(() => document.querySelector('#notifyBell')?.textContent.trim())
+    await fileOnInputs(a2, 'CSE', '2026-12-14', 'q8i-2-cse-input')
+    await fileOnInputs(a2, 'OL', OLDAY, 'q8i-2-ol-input')
+    /* 5 — what Saber (the admin, the war's runner) is shown: his bell, then Approvals */
+    console.log('  admin bell badge before / after:', adminBellBefore, '/', await a2.evaluate(() => document.querySelector('#notifyBell')?.textContent.trim()))
+    await bellShot(a2, 'q8i-5-admin-bell', /Ranger|bid|replace/i)
+    await toWar(a2)
+    await press(a2, '[data-testid="lw-tab-approvals"]'); await sleep(1800)
+    for (const ch of [/^All/, /^New/]) {
+      const b = a2.locator('button:visible').filter({ hasText: ch }).first()
+      if (await b.count()) { await press(a2, b); await sleep(900) }
+      console.log(`  Approvals (${ch.source}):`, await a2.evaluate(() => (document.querySelector('#page-leavewar') || document.body).innerText.replace(/\s+/g, ' ').trim().slice(0, 900)))
+    }
+    /* Approvals under New: what is still pending, and the "also" list — cut from the tab row to the "also" list's foot */
+    const abox = await a2.evaluate(() => {
+      const also = document.querySelector('[data-testid="appr-also"]'), tab = document.querySelector('[data-testid="lw-tab-approvals"]')
+      if (!tab) return null
+      const top = Math.max(0, tab.getBoundingClientRect().top - 10), bottom = Math.min(innerHeight, (also || tab).getBoundingClientRect().bottom + 16)
+      return { x: 0, y: top, width: innerWidth, height: bottom - top }
+    })
+    if (abox) await a2.screenshot({ path: path.join(IMG, `q8i-5-admin-approvals-${PHONE ? 'phone' : 'desktop'}.png`), clip: abox })
+    await press(a2, a2.locator('[data-testid^="lw-tab-"]:visible').filter({ hasText: /Grid/ }).first()).catch(() => {}); await sleep(1500)
+    /* 4 (admin) — the war's days after it */
+    await warShot(a2, 'q8i-4-cse-day-admin', RAN, '2026-12-14')
+    await warShot(a2, 'q8i-4-ol-day-admin', RAN, OLDAY, [['[data-testid^="dl-n-"]', '1']])
+    await a2.close()
+    /* 3 — Ranger's bell; 4 — his days after it */
+    const m2 = await ctx.newPage(); watch(m2)
+    await signIn(m2, 'us', 'us'); await m2.addStyleTag({ content: CSS })
+    await bellShot(m2, 'q8i-3-ranger-bell', /replaces your/)
+    await toWar(m2)
+    await warShot(m2, 'q8i-4-cse-day', RAN, '2026-12-14')
+    await warShot(m2, 'q8i-4-ol-day', RAN, OLDAY, [['[data-testid^="dl-n-"]', '1']])
+    /* the notice's real words, for the drawn card */
+    await tap(m2, RAN, OLDAY)
+    const nt = await m2.evaluate(() => document.querySelector('[data-testid^="dl-n-"] .dl-main, [data-testid^="dl-n-"]')?.textContent.replace(/\s+/g, ' ').replace(/OK, seen.*$/, '').trim())
+    console.log('  the notice reads:', JSON.stringify(nt)); await closeAll(m2)
+    /* 4 drawn — the same day in the new day window (s12's shape): the OL card, then the notice card */
+    /* placed when Saber filed it for real (step 2), after the bid it replaced */
+    const olPlaced = `<span class="bp-placedline">${W.placedBy} <b>Saber</b> · ${STAMPS['q8i-2-ol-input'] || W.stamp}</span>`
+    console.log('  the OL was filed', STAMPS['q8i-2-ol-input'])
+    const ol = { fromCell: true, t: 'OL', main: W.headApproved, pucks: ['bane'], sub: olPlaced, acts: ['move', 'del'], rmk: 'full', leave: 'OL', dur: 'Whole day' }
+    await draw(m2, { id: 'q8i-4-ol-card', role: 'us', who: RAN, iso: OLDAY, date: 'Wed 16 Dec',
+      cards: [ol, { noBox: true, main: nt || W.q8iNotice, acts: ['seen'], marks: [['CARD', '1']] }] })
+    await m2.close()
+  } catch (e) { console.log('  FAILED q8i', String(e.message || e).split('\n')[0]) }
+  await ctx.close()
+}
+
+/* ---- Q10: the pencil on Cutter's course card opens the input's own window over the war (b9's way: the Inputs page's
+   real window, filled as the course reads, laid over the war's day window, which waits dimmed under it). A: its Type
+   locked — the app's disabled select (the board's frozen look, `select[disabled]{opacity:.55}`). B: Type changed to
+   Training for real in the real window, and one amber line under the Type box. ---- */
+async function q10(p, variant) {
+  const f = { id: `q10-${variant}`, role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', add: { dur: 'Whole day' }, cards: [CSE] }
+  try {
+    await p.evaluate(() => window.go('inputs')); await sleep(1500)
+    if (await p.locator('#inListBtn:visible').count()) { await press(p, '#inListBtn'); await sleep(600) }
+    await press(p, '#inNew'); await p.waitForSelector('#inpEditPop', { timeout: 8000 }); await sleep(400)
+    await p.selectOption('#inpEditType', 'CSE'); await sleep(300)
+    await p.selectOption('#inpEditPerson', CUT); await sleep(300)
+    const d = p.locator('[data-testid="inpEdCal-day-2026-12-14"]')
+    for (let i = 0; i < 12 && !(await d.count()); i++) { await press(p, p.locator('#inpEditPop button[aria-label*="ext"], #inpEditPop button:has-text("›")').last()); await sleep(250) }
+    if (await d.count()) { await press(p, d); await sleep(300) }
+    await p.evaluate(() => {
+      const pop = document.getElementById('inpEditPop')
+      const t = [...pop.querySelectorAll('*')].find(e => e.children.length <= 1 && /^\s*all day\s*$/i.test(e.textContent))
+      const box = t && (t.closest('label')?.querySelector('input[type=checkbox]') || t.parentElement?.querySelector('input[type=checkbox]'))
+      if (box && !box.checked) box.click()
+    })
+    await sleep(300)
+    /* B: Training picked for real — the window redraws itself as a Training */
+    if (variant === 'B-warning') {
+      await p.selectOption('#inpEditType', 'Training'); await sleep(500)
+      /* a brand-new add re-seeds All day for the new kind (Training opens timed); the course's own window, opened on a
+         saved all-day course, keeps its All day — so it is ticked again, as that window would show it */
+      await p.evaluate(() => {
+        const pop = document.getElementById('inpEditPop')
+        const t = [...pop.querySelectorAll('*')].find(e => e.children.length <= 1 && /^\s*all day\s*$/i.test(e.textContent))
+        const box = t && (t.closest('label')?.querySelector('input[type=checkbox]') || t.parentElement?.querySelector('input[type=checkbox]'))
+        if (box && !box.checked) box.click()
+      })
+      await sleep(400)
+    }
+    await p.evaluate(variant => {
+      const inner = document.getElementById('inpEditPop')
+      let w = inner; for (let e = inner; e && e !== document.body; e = e.parentElement) { if (/airpop|dialog|modal/i.test(e.className || '') || e.getAttribute('role') === 'dialog') w = e }
+      const r = w.getBoundingClientRect(), s = getComputedStyle(w), si = getComputedStyle(inner)
+      const look = s.backgroundColor !== 'rgba(0, 0, 0, 0)' ? s : si
+      const sel = {}; w.querySelectorAll('select').forEach(x => { if (x.id) sel[x.id] = x.value })
+      /* a box's ticked state and a field's value are properties, not in the copied markup — carried by position */
+      const ins = [...w.querySelectorAll('input')].map(i => ({ c: i.checked, v: i.value }))
+      window.__q10 = { html: w.outerHTML, ins, x: r.x, y: r.y, w: r.width, h: r.height, sel, look: { bg: look.backgroundColor, border: look.border, radius: look.borderRadius, shadow: look.boxShadow } }
+    }, variant)
+    await press(p, '#inpEditCancel').catch(() => p.keyboard.press('Escape')); await sleep(500)
+    for (let i = 0; i < 3 && (await p.locator('#inpEditPop:visible').count()); i++) {
+      const sure = p.locator('button:visible').filter({ hasText: /Close it|Lose|Discard|Yes/i }).first()
+      if (await sure.count()) await press(p, sure); else await p.keyboard.press('Escape')
+      await sleep(400)
+    }
+    await toWar(p)
+    await tap(p, CUT, BASE); await reach(p, CUT, f.iso)
+    const r0 = await p.evaluate(transform, { ...f, ACT, PEN, CLOCK, W, CHIPS })
+    if (!r0.ok) throw new Error(JSON.stringify(r0))
+    const got = await p.evaluate(([variant, note]) => {
+      const c = window.__q10; if (!c) return null
+      document.getElementById('dkEntry')?.remove()
+      const host = document.createElement('div'); host.innerHTML = c.html
+      const w = host.firstElementChild; w.id = 'dkEntry'
+      const top = Math.max(60, Math.min(c.y, innerHeight - 200)), hgt = Math.min(c.h, innerHeight - top - 8)
+      w.style.cssText += `;position:fixed;left:${c.x}px;top:${top}px;width:${c.w}px;height:${hgt}px;max-height:${hgt}px;z-index:9000;margin:0;display:flex;flex-direction:column;overflow:hidden`
+      Object.assign(w.style, { backgroundColor: c.look.bg, border: c.look.border, borderRadius: c.look.radius, boxShadow: c.look.shadow })
+      for (const [id, v] of Object.entries(c.sel)) { const s = w.querySelector('#' + id); if (s) s.value = v }
+      ;[...w.querySelectorAll('input')].forEach((i, k) => { const s = c.ins[k]; if (s) { i.checked = s.c; if (i.type !== 'checkbox' && i.type !== 'radio' && i.type !== 'file') i.value = s.v } })
+      w.querySelectorAll('*').forEach(e => { if (e.scrollTop) e.scrollTop = 0 })
+      const head = [...w.querySelectorAll('*')].find(e => e.children.length === 0 && /^New input/.test(e.textContent.trim())); if (head) head.textContent = 'CSE · Cutter · Mon 14 Dec'
+      const save = w.querySelector('#inpEditSave'); if (save) save.textContent = 'Save'
+      const cancel = w.querySelector('#inpEditCancel'); if (cancel) { cancel.textContent = 'Delete'; cancel.style.color = '#ff8a8a' }
+      const type = w.querySelector('#inpEditType')
+      /* A: the Type box greyed and not changeable — the app's disabled select */
+      /* dimmed to the app's dimmed-button strength (the locked form's tick boxes and buttons, .5) and a little past it, its
+         words in the quiet ink, so it reads at once as out of use beside the live Person box */
+      if (variant === 'A-type-locked' && type) { type.disabled = true; type.style.opacity = '.4'; type.style.color = 'var(--ink-3)'; type.style.cursor = 'not-allowed' }
+      /* B: one amber line just under the Type box, in the app's amber note colour */
+      if (variant === 'B-warning' && type) {
+        const ln = document.createElement('div'); ln.className = 'rd-q10warn'; ln.textContent = note
+        ln.style.cssText = 'color:var(--adv,#F2C879);font-size:12px;line-height:1.4;margin-top:6px'
+        type.after(ln)
+      }
+      document.body.appendChild(w)
+      const sh = document.querySelector('[data-testid="bid-picker"], [data-testid="raptor-sheet"]'); if (sh) sh.style.filter = 'brightness(.55)'
+      return { type: type?.value, rows: [...w.querySelectorAll('.inped-k')].map(k => k.textContent.trim()).slice(0, 12) }
+    }, [variant, W.q10warn])
+    console.log(`${f.id}: over the war`, JSON.stringify(got))
+    const marks = variant === 'A-type-locked' ? [['#dkEntry #inpEditType', '1']] : [['#dkEntry .rd-q10warn', '1']]
+    const miss = await markList(p, marks); if (miss.length) console.log('  MARK MISSING', miss)
+    await clip(p, f.id, ['#dkEntry']); await markList(p, [])
+    await clip(p, f.id + '-clean', ['#dkEntry'])
+  } catch (e) { console.log('  FAILED', f.id, String(e.message || e).split('\n')[0]) }
+  await p.evaluate(() => { document.getElementById('dkEntry')?.remove(); document.querySelectorAll('[data-testid="bid-picker"], [data-testid="raptor-sheet"]').forEach(s => { s.style.filter = '' }) })
+  await closeAll(p)
+}
+
+/* ---- Q8h: the earned-OIL card with "Show on the schedule ›", and where it would land. The demo has no published day,
+   so Saturday 18 Jul (the demo week's weekend, its duty crew on call) is published through the developer's bridge — its
+   four sign-offs written and the day approved, as the e2e suites do — and the war then credits its OIL by itself. ---- */
+async function q8h(p) {
+  const DAY = '2026-07-18', DI = 5
+  try {
+    await p.evaluate(() => window.go('viewsched')); await sleep(1500)
+    const pub = await p.evaluate(di => {
+      const W = window, g = W.signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+      const r = W.setDayApproved(di, true); W.afterSchedMutate(); return String(r)
+    }, DI)
+    await sleep(1500)
+    console.log('q8h publish:', pub, '·', await p.evaluate(di => [...document.querySelectorAll(`#vWeek .day[data-day="${di}"]`)].find(d => d.getBoundingClientRect().width > 0)?.textContent.replace(/\s+/g, ' ').trim().slice(0, 160), DI))
+    const who = await p.evaluate(di => [...new Set([...document.querySelectorAll(`#vWeek .day[data-day="${di}"] .puck[data-person]`)].map(e => e.dataset.person))], DI)
+    console.log('  on Saturday:', JSON.stringify(who))
+    /* the war: whose Saturday now holds an OIL the schedule earned */
+    await toWar(p)
+    let pid = null, cellTxt = ''
+    for (const w of who) { await reach(p, w, DAY); const t = await p.evaluate(s => document.querySelector(s)?.textContent.trim() || '', `[data-testid="cell-${w}-${DAY}"]`); if (/FO\*|HO\*/.test(t)) { pid = w; cellTxt = t; break } }
+    console.log('  earned on the war:', pid, JSON.stringify(cellTxt))
+    if (!pid) throw new Error('no FO* / HO* on 18 Jul')
+    await tap(p, pid, DAY)
+    const real = await readWin(p)
+    console.log('  its real window:', real)
+    await closeAll(p)
+    const hours = (real.match(/(\d\d:\d\d)\s*[–-]\s*(\d\d:\d\d)/) || []).slice(1)
+    const half = /HO\*/.test(cellTxt)
+    /* the card is drawn on the man's real day; his window opened on a free day of his in July first */
+    let base = null
+    for (const d of ['2026-07-31', '2026-07-30', '2026-07-29', '2026-07-28', '2026-07-27']) { await reach(p, pid, d); if (!(await p.evaluate(s => document.querySelector(s)?.textContent.trim() || '', `[data-testid="cell-${pid}-${d}"]`))) { base = d; break } }
+    const sub = `Worked ${hours.length ? hours.join('–') : '08:00–16:30'} · from the published schedule`
+    await draw(p, { id: 'q8h-card', role: 'ad', who: pid, iso: DAY, date: 'Sat 18 Jul', base,
+      cards: [{ fromCell: true, t: half ? 'HO*' : 'FO*', main: half ? 'OIL earned · half a day' : W.s11head, pucks: [pid], sub: `<span class="bp-placedline">${sub}</span>`, acts: [], link: W.q8hlink, marks: [['.rd-link', '1']] }] })
+    /* the landing: View-only Sched, the day picked by the app's own "Jump to a date", his puck tapped */
+    await p.evaluate(() => window.go('viewsched')); await sleep(1800)
+    await press(p, p.locator('[aria-label="Jump to a date"]:visible').first()); await sleep(700)
+    const day = p.locator(`[data-testid="wcal-day-${DAY}"]`)
+    for (let i = 0; i < 3 && !(await day.count()); i++) { await sleep(400) }
+    await press(p, day); await sleep(1500)
+    const pk = p.locator(`#vWeek .day[data-day="${DI}"] .puck[data-person="${pid}"]:visible`).first()
+    await press(p, pk); await sleep(900)
+    const lit = await p.evaluate(([pid, di]) => {
+      const all = [...document.querySelectorAll(`#vWeek .puck[data-person="${pid}"]`)].filter(e => e.getBoundingClientRect().width > 0)
+      const d = [...document.querySelectorAll(`#vWeek .day[data-day="${di}"]`)].find(x => x.getBoundingClientRect().width > 0)
+      d?.setAttribute('data-rdday', '1')
+      const one = all.find(e => e.closest(`.day[data-day="${di}"]`)); one?.classList.add('rd-q8hpk')
+      return { copies: all.length, cls: one ? one.className : '', dayLeft: d ? Math.round(d.getBoundingClientRect().left) : null }
+    }, [pid, DI])
+    console.log('  landing:', JSON.stringify(lit))
+    const miss = await markList(p, [['.rd-q8hpk', '1', 'r']]); if (miss.length) console.log('  MARK MISSING', miss)
+    await clip(p, 'q8h-landing', ['[data-rdday]'], PHONE ? 820 : 760); await markList(p, [])
+    await clip(p, 'q8h-landing-clean', ['[data-rdday]'], PHONE ? 820 : 760)
+  } catch (e) { console.log('  FAILED q8h', String(e.message || e).split('\n')[0]) }
+}
+
 const browser = await PW.chromium.launch()
 const ctx = await browser.newContext(PHONE
   ? { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
@@ -544,12 +894,16 @@ const errs = []
 const watch = p => { p.setDefaultTimeout(10000); p.on('pageerror', e => errs.push('PAGEERROR ' + e.message)); p.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text().slice(0, 160)) }) }
 const pick = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null
 const want = id => !pick || pick.some(k => id.startsWith(k))
+const mainWanted = !pick || pick.some(k => !k.startsWith('q8i'))
 try {
+  if (mainWanted) {
   /* admin: the world, the admin's frames, then his first look at Approvals (so a later withdrawal is "since") */
   const p1 = await ctx.newPage(); watch(p1)
   await R.setupWorld(p1); await moreWorld(p1); await p1.addStyleTag({ content: CSS })
   await assertWorld(p1)
   for (const f of FRAMES.filter(f => f.role === 'ad' && want(f.id))) await draw(p1, f)
+  if (want('q10')) { await q10(p1, 'A-type-locked'); await q10(p1, 'B-warning') }
+  if (want('q8h')) { await q8h(p1); await toWar(p1) }
   await press(p1, '[data-testid="lw-tab-approvals"]'); await sleep(1500)
   await sleep(800); await p1.close()
   /* Ranger: his frames, his bell, then he withdraws his pending bid on Wed 2 Dec */
@@ -564,6 +918,9 @@ try {
   await signIn(p3, 'ad', 'a'); await toWar(p3); await p3.addStyleTag({ content: CSS })
   if (want('s06')) await approvals(p3)
   if (want('s08')) await week(p3)
+  await p3.close()
+  }
+  if (want('q8i')) await q8iFlow(browser)
   console.log('DONE', VERSION)
 } catch (e) { console.log('FAILED', e.message.split('\n')[0]) }
 finally { console.log('errors:', errs.length, errs.slice(0, 8)); await browser.close() }
