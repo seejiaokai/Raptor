@@ -1394,7 +1394,8 @@ export function AwardSheet({
       </div>
       <div className="bidsheet-row">
         <span className="lab">Where it came from</span>
-        <span className="note" data-testid="award-note">Given by an admin — only an admin can change it.</span>
+        {/* D2941's line for a hand award, as on the admin's card (his D2948, 29 Nov 26 — the round-3 look, Q2) */}
+        <span className="note" data-testid="award-note">{oilSourceLine(false, undefined)}</span>
       </div>
       <OilDetailRows c={award} auto={false} />
     </Sheet>

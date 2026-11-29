@@ -215,8 +215,9 @@ describe('standby (proposal §3a)', () => {
   })
   /* HIS D2946 (29 Nov 26): the ✕'s hover on a warning kept by its man and two items is in his own words, a fresh Fable
      changing no form; every other warning keeps today's hover. Both hover places (the board's list, the week's list) read it. */
-  it('the ✕ hover of a warning kept by its two items is in his words; every other keeps today\'s (D2946)', () => {
-    const his = 'Hide this warning. No flag. It remains hidden when the same man is on 2 items or timing changed. Else it comes back.'
+  it('the ✕ hover of a warning kept by its two items is in his words; every other keeps today\'s (D2946, D2949)', () => {
+    /* his D2949 (29 Nov 26, the round-3 look, Q5): "the same 2 items", a fresh Fable's suggestion */
+    const his = 'Hide this warning. No flag. It remains hidden when the same man is on the same 2 items or timing changed. Else it comes back.'
     const today = 'Hide this warning — it flags no puck and is not counted; it comes back if the situation changes'
     expect(hideTitle({ code: 'DOUBLE_BOOK', items: ['a', 'b'] }), 'a conflict').toBe(his)
     expect(hideTitle({ code: 'SHIFT_SOFT', items: ['a', 'b'] }), 'an Overlaps standby line').toBe(his)

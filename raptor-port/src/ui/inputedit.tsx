@@ -2203,7 +2203,15 @@ export function sharedRefusal(rows: any[], what: string): string {
   /* an input whose list a scheduler has changed is no longer wholly its filer's (owner D755 (3); the one-rule plan §4.9) */
   { const r = rows.find(x => x && Array.isArray(x.people)); if (r && r.by != null && !filedWhole(r)) return 'A scheduler has changed who is in this — ask an admin to change it for everyone' }
   const by = rows.find(r => r && r.grpBy)?.grpBy ?? rows.find(r => r && r.by)?.by
+  /* a filer who can no longer sign in — his account suspended, or he archived — is left out (his D2947, 29 Nov 26) */
+  if (PEOPLE[by] && signedOut(String(by))) return `Only an admin can ${what}`
   return `Only ${PEOPLE[by] ? PEOPLE[by].cs : 'whoever filed it'} — who filed it — or an admin can ${what}`
+}
+/* CAN NO LONGER SIGN IN (his D2947, 29 Nov 26 — the round-3 look, Q1): his account suspended, or he archived or deleted.
+   A person with no account at all is not "signed out" here: the ruling names suspended and archived only. */
+const signedOut = (id: string): boolean => {
+  const p = PEOPLE[id], a = accountOfPid(id)
+  return !!p && (!!p.archived || !!p.deleted || (!!a && a.on === false))
 }
 /* WHO MAY CHANGE A ONE-MAN INPUT, SAID TO SOMEONE WHO MAY NOT (his D2856 and D2855, round 3's F3 — the window's foot;
    D2944, 29 Nov 26 — the change, delete and move refusals, which said "You can only edit your own inputs", "…delete your
@@ -2219,7 +2227,10 @@ export function oneManRefusal(r: any, what: 'change this' | 'delete this input')
   const signsIn = (id: string) => { const a = accountOfPid(id), p = PEOPLE[id]; return !!a && a.on !== false && !!p && !p.archived && !p.deleted && !isAdminAccount(a) }
   const by = r ? [r.by, r.grpBy].filter((x: any) => x != null).map(String)
     .find((x: string) => x !== String(lead) && signsIn(x) && filedForOther(x, r, r)) : undefined
-  return by ? `Only ${cs(lead)}, ${cs(by)} (who filed it) or an admin can ${what}.` : `Only ${cs(lead) || 'its owner'} or an admin can ${what}.`
+  /* …and the man himself is left out once he can no longer sign in (his D2947 — Astra's read of the FULL check) */
+  const man = lead != null && signedOut(String(lead)) ? '' : (cs(lead) || 'its owner')
+  return by ? `Only ${man ? man + ', ' : ''}${cs(by)} (who filed it) or an admin can ${what}.`
+    : man ? `Only ${man} or an admin can ${what}.` : `Only an admin can ${what}.`
 }
 /* THE one per-row removal body — removeInput above (one row, its own batch)
    and clearHistoryBefore below (bulk, one batch) both run exactly this, so

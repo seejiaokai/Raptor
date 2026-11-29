@@ -420,6 +420,52 @@ describe('whose input it is (§3.13 "Who the entry\'s filer is" — one filing, 
     expect(removeInput(the())).toBe(false)
     expect(said, 'back: named again').toEqual(['Only Hex, Ranger (who filed it) or an admin can delete this input.'])
   })
+  /* HIS D2947 (29 Nov 26, "All as recommended" — the round-3 look, Q1; Astra's read of the FULL check found it): a refusal
+     names only people who can still sign in — the MAN too, his account suspended or he archived; with nobody left,
+     "Only an admin can …". A man with no account at all is still named (the ruling names suspended and archived only). */
+  it('the man is left out once he cannot sign in; with nobody left, "Only an admin can …" (D2947)', () => {
+    ranger()
+    expect(commitInput(null, D(), ['rocky'])).toBe(true)           // Ranger files for Hex alone
+    const hx = accountOfPid('rocky')!, rg = accountOfPid('bane')!
+    outlaw()
+    try {
+      hx.on = false
+      said = []
+      expect(removeInput(the())).toBe(false)
+      expect(commitInputEdit(the(), { ...draftOf(the()), remarks: 'moved' })).toBe(false)
+      expect(said, 'Hex suspended').toEqual(['Only Ranger (who filed it) or an admin can delete this input.', 'Only Ranger (who filed it) or an admin can change this.'])
+      rg.on = false
+      said = []
+      expect(removeInput(the())).toBe(false)
+      expect(commitInputEdit(the(), { ...draftOf(the()), remarks: 'moved' })).toBe(false)
+      expect(said, 'both suspended').toEqual(['Only an admin can delete this input.', 'Only an admin can change this.'])
+      hx.on = true; rg.on = true
+      ;(PEOPLE as any).rocky.archived = true
+      said = []
+      expect(removeInput(the())).toBe(false)
+      expect(said, 'Hex archived').toEqual(['Only Ranger (who filed it) or an admin can delete this input.'])
+    } finally { hx.on = true; rg.on = true; delete (PEOPLE as any).rocky.archived }
+  })
+  it('an input of several: its filer left out once he cannot sign in — "Only an admin can … for everyone" (D2947)', () => {
+    ranger()
+    expect(commitInput(null, D(), THREE)).toBe(true)
+    const rg = accountOfPid('bane')!
+    hex()
+    try {
+      rg.on = false
+      said = []
+      expect(removeInput(the())).toBe(false)
+      expect(said, 'Ranger suspended').toEqual(['Only an admin can delete this for everyone'])
+      rg.on = true
+      ;(PEOPLE as any).bane.archived = true
+      said = []
+      expect(removeInput(the())).toBe(false)
+      expect(said, 'Ranger archived').toEqual(['Only an admin can delete this for everyone'])
+    } finally { rg.on = true; delete (PEOPLE as any).bane.archived }
+    said = []
+    expect(removeInput(the())).toBe(false)
+    expect(said, 'back: named again').toEqual(['Only Ranger — who filed it — or an admin can delete this for everyone'])
+  })
   it('an input of one made an input of several by an admin keeps the member who filed it as its filer', () => {
     ranger()
     const t1 = T(9)
