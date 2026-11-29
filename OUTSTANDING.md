@@ -89,6 +89,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 **Schedule and amendments**
 - [LW-UNAVAIL-COMMIT-NOT-SHOWN] — his D2950 keeps Training and Meeting movable under Unavailable (D2939 taken back). Open, his question: should the Leave War count every commitment under Unavailable away (today's rule, D1357), or only what is filed as an absence? Put to him with pictures; if the rule stays, his report that a Training there did not show is a fault to reproduce.
+- [ROW-MOVE-ONE-TAP] — his point, 29 Nov 26: moving a Ground Programme input under Unavailable takes Reject, then → Unavail in "To review" — not intuitive. Recommended: each input row carries its own move (Ground row: → Unavail · Reject; Unavailable row: → Ground · Reject). Draw it and put it to him before branch B; it changes the approved "To review" drawing (D2883, D2926).
 - [PERSONAL-INPUTS-BUTTONS-CUT] — on Edit Schedule's week on his PC, with the crew panel open, a rejected input's "→ Ground" / "→ Unavail" buttons run past the Personal Inputs card's right edge; his picture, 29 Nov 26. Fixed with branch B ("To review").
 - [SIM-OVERLAP-WARN] — two sessions overlapping on one sim raise no warning; D2181: warned. Drawn for him first, then built with the schedule's next batch.
 - [ENGINE-RULES-REVIEW] — the whole rules engine reviewed rules-first, ruling by ruling with a test each, a report for him (his D1983) — the night of 11 Nov 26, on Fable 5.2.
