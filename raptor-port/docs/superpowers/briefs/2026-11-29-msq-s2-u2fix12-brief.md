@@ -59,5 +59,6 @@ enlists (expected none) and how you know, red/green, counts, what is left.
   `store.get`, `store.group`, `settingsStore.write`.
 - **Fable 3, filed, not this round:** the guards' own setters (`setSettingsWriteHook(null)` and the rest, `invariants()`
   returning the live list) switch them off — [GATE-APP-ACTOR-DOORS], the class of S8-5.
-- Astra's read of round 11 was still running when the night ended: read `…/u2fix11read/astra/report.md` (or a service
-  stop in `run.log`), reproduce, add here before the build.
+- Astra's read of round 11 (checked 11:25, 29 Nov): stopped by its service as a "cybersecurity risk" with no report
+  saved (`…/u2fix11read/astra/run.log`); not run again (his D2953), listed in `[NO-ASTRA-LIST]`. Nothing to add.
+- **Built by:** a fresh Fable, from 29 Nov 26 about 11:30, on his "go".
