@@ -2209,12 +2209,17 @@ export function sharedRefusal(rows: any[], what: string): string {
    D2944, 29 Nov 26 — the change, delete and move refusals, which said "You can only edit your own inputs", "…delete your
    own inputs" and "Only a scheduler can move someone else's input"). Its man; whoever filed it for him, named only while
    he may change it (the members' switch on, a kind he may file for others — state/perms.ts filedForOther, the rule's
-   own test; an admin filer is already "an admin"); an admin. "Ace" stands for the man, "Ranger" for the filer. */
+   own test; an admin filer is already "an admin"); an admin. "Ace" stands for the man, "Ranger" for the filer.
+   Named only while he can sign in as a member to do it — his account on, he neither archived nor deleted (Fable's scenario
+   design for the FULL check, 29 Nov 26, M7) — and of the record's two filer marks (`by`, `grpBy` — the rule accepts
+   either, perms.ts filerOf), the one who may (M8). */
 export function oneManRefusal(r: any, what: 'change this' | 'delete this input'): string {
   const cs = (id: any) => (PEOPLE[id] ? PEOPLE[id].cs : String(id ?? ''))
-  const lead = leadOf(r), by = r ? (r.grpBy ?? r.by) : null
-  const named = by != null && String(by) !== String(lead) && !isAdminAccount(accountOfPid(String(by))) && filedForOther(String(by), r, r)
-  return named ? `Only ${cs(lead)}, ${cs(by)} (who filed it) or an admin can ${what}.` : `Only ${cs(lead) || 'its owner'} or an admin can ${what}.`
+  const lead = leadOf(r)
+  const signsIn = (id: string) => { const a = accountOfPid(id), p = PEOPLE[id]; return !!a && a.on !== false && !!p && !p.archived && !p.deleted && !isAdminAccount(a) }
+  const by = r ? [r.by, r.grpBy].filter((x: any) => x != null).map(String)
+    .find((x: string) => x !== String(lead) && signsIn(x) && filedForOther(x, r, r)) : undefined
+  return by ? `Only ${cs(lead)}, ${cs(by)} (who filed it) or an admin can ${what}.` : `Only ${cs(lead) || 'its owner'} or an admin can ${what}.`
 }
 /* THE one per-row removal body — removeInput above (one row, its own batch)
    and clearHistoryBefore below (bulk, one batch) both run exactly this, so

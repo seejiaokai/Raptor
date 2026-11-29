@@ -29,7 +29,7 @@ import { readCal, writeCal } from './owncal'
 import { setMedMove } from './pops'
 import { canEditSched } from '../state/auth'
 import { mayEditInput } from '../state/perms'
-import { INPUTS, idsOf, inpLabel } from '../engine/inputs'
+import { INPUTS, idsOf, inpLabel, isPlaceholderInput } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { landOn, liftOn, markLand } from './lift'
@@ -112,7 +112,9 @@ export function commitChipMove(entry: any, fromIso: string, toIso: string): bool
     /* a shared input's refusal is one body with every other door's (ui/inputedit.tsx sharedRefusal — to its FILER, with
        the members' switch off, it says the switch is off: D731 (8)) */
     /* one man's input: F3's line (his D2944 — "Only a scheduler can move someone else's input" was untrue, its filer may) */
-    HOOKS.toast(whole ? sharedRefusal([r], 'move this for everyone') : oneManRefusal(r, 'change this'), 'warn')
+    /* …and one filed for ALL AVAIL / ALL alone is nobody's own: the shared sentence, naming its filer (Astra's scenario
+       design for the FULL check, 29 Nov 26 — "several people" alone sent it to the one-man line, "Only ALL AVAIL …") */
+    HOOKS.toast(whole || isPlaceholderInput(r) ? sharedRefusal([r], 'move this for everyone') : oneManRefusal(r, 'change this'), 'warn')
     return false
   }
 

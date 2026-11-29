@@ -219,6 +219,19 @@ describe('commitChipMove — inputs', () => {
       expect(said_()).not.toContain('Only a scheduler can move')
     })
 
+    /* Astra's scenario design for the FULL check (29 Nov 26): an input filed for ALL AVAIL (or ALL) alone holds one id,
+       so "several people" alone sent it to the one-man line — "Only ALL AVAIL or an admin can change this.", a puck that
+       is nobody. It is nobody's own: the shared sentence names who filed it, as every other door says (D711 (1), D2944). */
+    for (const ph of ['allavail', 'all']) it(`refuses to move an input filed for ${ph} alone in the shared sentence, naming who filed it`, () => {
+      const row: any = { person: ph, by: 'stiff', date: 'Jul 20', allday: false, s: 600, e: 660, type: 'Meeting', remarks: '', mod: 'now' }
+      inpId(row)
+      INPUTS.unshift(row)
+      const ok = commitChipMove({ kind: 'input', iid: row.iid }, '2026-07-20', '2026-07-21')
+      expect(ok).toBe(false)
+      expect(said_()).toContain('Only Saber — who filed it — or an admin can move this for everyone')
+      expect(said_().join(' | ')).not.toMatch(/Only ALL( AVAIL)? or an admin/)
+    })
+
     it('moves their OWN input (person === ME) without a scheduler', () => {
       const row: any = { person: 'bane', date: 'Jul 20', allday: true, type: 'LL', remarks: '', mod: 'now' }
       inpId(row)

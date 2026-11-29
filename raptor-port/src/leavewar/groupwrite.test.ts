@@ -28,7 +28,7 @@ import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { INPUTS, entryOf, holds, idsOf, inputLines, isLateInput, nowStamp, onlyNamed, peopleOf } from '../engine/inputs'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession, writeInputs } from '../state/store'
-import { accountsLoad, signIn, sessionFor } from '../state/accounts'
+import { accountsLoad, signIn, sessionFor, accountOfPid } from '../state/accounts'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { mayDeleteInput, mayEditInput } from '../state/perms'
 import { installGlobalUndo } from '../state/undo-wire'
@@ -394,6 +394,31 @@ describe('whose input it is (§3.13 "Who the entry\'s filer is" — one filing, 
     flipElsewhere(true)
     hex()
     expect(removeInput(the()), 'his own').toBe(true)
+  })
+  /* THE FILER IS NAMED ONLY WHILE HE MAY CHANGE IT (his D2944 — "naming the filer only where he may change it"; Fable's
+     scenario design for the FULL check, 29 Nov 26, M7): a filer who can no longer sign in — his account suspended, or
+     he archived — may change nothing, so the line names the man and an admin only. */
+  it('the filer is not named once he cannot sign in — his account suspended, or he archived (D2944)', () => {
+    ranger()
+    expect(commitInput(null, D(), ['rocky'])).toBe(true)           // Ranger files for Hex alone
+    const acct = accountOfPid('bane')!
+    expect(acct, 'Ranger has an account').toBeTruthy()
+    outlaw()
+    try {
+      acct.on = false
+      said = []
+      expect(removeInput(the())).toBe(false)
+      expect(commitInputEdit(the(), { ...draftOf(the()), remarks: 'moved' })).toBe(false)
+      expect(said, 'his account suspended').toEqual(['Only Hex or an admin can delete this input.', 'Only Hex or an admin can change this.'])
+      acct.on = true
+      ;(PEOPLE as any).bane.archived = true
+      said = []
+      expect(removeInput(the())).toBe(false)
+      expect(said, 'he is archived').toEqual(['Only Hex or an admin can delete this input.'])
+    } finally { acct.on = true; delete (PEOPLE as any).bane.archived }
+    said = []
+    expect(removeInput(the())).toBe(false)
+    expect(said, 'back: named again').toEqual(['Only Hex, Ranger (who filed it) or an admin can delete this input.'])
   })
   it('an input of one made an input of several by an admin keeps the member who filed it as its filer', () => {
     ranger()
