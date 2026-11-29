@@ -13,8 +13,9 @@ import {
 } from './accounts'
 import { homeOn, todayIso, addUnit, units, unitsLoad } from './units'
 import { enterSquadron } from './store'
-import { commitPeopleSettingsIntent } from './people-settings-commit'
-import { store } from '../engine/hooks'
+import { commitPeopleSettingsIntent, settingsStore } from './people-settings-commit'
+import { commitAs } from '../command/commit'
+import { store, storeBackend } from '../engine/hooks'
 import { globalUndo } from '../undo/timeline'
 import { nameToId } from '../engine/people'
 
@@ -29,6 +30,15 @@ function ask(name: string, cs: string, unit?: string): string {
   accountsLoad()
   return requestByName(name)!.id
 }
+/* a request row from an older build, or one that arrives from another device: it reaches this store as that person's own
+   `access.request` from the shared store (a remote envelope, as msq-fix4-undo-plan-master.test.ts writes one — never a
+   step of the signed-in person's Undo) — not a bare store.set, which the settings write hook refuses for a request row
+   since U2 fix round 10 (R9-1: "A sign-in is written only by its own command") */
+function arrives(row: { id: string; name: string } & Record<string, unknown>): void {
+  const r: any = commitAs({ type: 'access.request', scope: { module: 'settings' }, meta: { owner: row.name }, apply: (txn: any) => { txn.enlist(settingsStore); store.set('accessreq:' + row.id, row) } } as any,
+    { actor: { id: row.name, role: 'pending', personId: null, principal: row.name, session: null } as any, origin: 'remote' })
+  expect(r.ok, JSON.stringify(r)).not.toBe(false)
+}
 
 describe('a request names its squadron', () => {
   it('stored with the squadron asked', () => {
@@ -41,7 +51,11 @@ describe('a request names its squadron', () => {
     expect(requestAccess({ cs: 'NEWB', ini: 'JB', seat: 'FCP', cat: 'C' }, 'u999')).toBe('That did not save')
   })
   it('a request stored before this build, with no squadron, reads as the boot squadron\'s (D56)', () => {
-    store.set('accessreq:rqold', { id: 'rqold', name: 'old@mail', cs: 'OLD', ini: 'OD', seat: 'FCP', cat: 'C', at: 1 })
+    /* a row no command of this build can write: the gate refuses a request naming no squadron, from this device or
+       another ("a request naming no squadron in the store"), and the settings write hook refuses a bare store.set of a
+       request row (U2 fix round 10, R9-1). It is laid in the storage itself, as the older build left it there — the
+       loader's reading of it is this test's whole point */
+    storeBackend.impl!.setItem('sqn142_accessreq:rqold', JSON.stringify({ id: 'rqold', name: 'old@mail', cs: 'OLD', ini: 'OD', seat: 'FCP', cat: 'C', at: 1 }))
     accountsLoad()
     expect(ACCESS_REQS.find(r => r.id === 'rqold')!.unit).toBe('u142')
   })
@@ -143,7 +157,7 @@ describe('a squadron named by a request is never removed under it (R-O11)', () =
     unitsLoad()
     const u150 = units().find(u => u.num === '150')!.id
     /* his request arrives from another device (signing in as him here would clear Saber's Undo list, D148) */
-    store.set('accessreq:rq150', { id: 'rq150', name: 'newb@mail', cs: 'NEWB', ini: 'JB', seat: 'FCP', cat: 'C', at: 1, unit: u150 })
+    arrives({ id: 'rq150', name: 'newb@mail', cs: 'NEWB', ini: 'JB', seat: 'FCP', cat: 'C', at: 1, unit: u150 })
     accountsLoad()
     expect(globalUndo().ok).toBe(false)
     unitsLoad()

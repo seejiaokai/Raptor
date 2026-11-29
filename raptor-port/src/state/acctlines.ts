@@ -8,16 +8,18 @@
    own command; the commit gate (state/perms.ts acctLineViolation) asks the same two of the command's own rows before
    and after, so a line reaches only the man whose access that command changed, in words that match the change exactly.
    An Undo and a Redo are judged the same way over the rows they restore (§16 D7′). A change that takes effect later — a
-   move saved today ends his rights from tomorrow — is told when it does, by the app's own writer, `tellMoves`, at the
-   first load on or after that day and at the midnight wake (D11, D11′). */
+   move saved today ends his rights from tomorrow — is told when it does, by the app's own writer, writeMoveLines, at the
+   first load on or after that day and at the midnight wake (D11, D11′): once, whole, to the squadron's admins as they
+   are at the moment it goes out (his D2908). */
 import { HOOKS, store } from '../engine/hooks'
 import { activeEnvelope } from '../command'
 import { PEOPLE } from '../engine/people'
 import { addDays } from './flyplan-model'
-import { ACCOUNTS_LIST, ACCOUNT_PFX, levelAcct, readAccounts, seedAccounts, type Account } from './accounts'
-import { me } from './perms'
-import { NOTICES, noticeAccount, type NoticePart, type AcctChange } from './notices'
-import { unitRows, unitRowsBefore, unitRowsAfter, todayIso, homeBefore, levelBefore, grantBefore, homeChangesOn } from './units'
+import { ACCOUNTS_LIST, ACCOUNT_PFX, levelAcct, readAccounts, seedAccounts, adminLineAudience, type Account } from './accounts'
+import { me, storedPerson } from './perms'
+import { savedRoster } from './people-settings-commit'
+import { NOTICES, noticeAccount, noticePlanLine, isAcctNotice, isPlanLine, type NoticePart, type AcctChange } from './notices'
+import { unitRows, unitRowsBefore, unitRowsAfter, todayIso, homeBefore, levelBefore, grantBefore, homeChangesBefore } from './units'
 import type { UnitRows, GrantLevel } from './units-model'
 
 export type AcctPart = Extract<NoticePart, { k: 'acct' }>
@@ -104,6 +106,30 @@ export function movedParts(b: AccessNow | null, a: AccessNow | null): AcctPart[]
   for (const u of ids) out.push({ k: 'acct', c: b.lv.get(u) === 'admin' ? 'planEnd' : 'viewEnd', u, num: num(u), why: 'moved', mv })
   return out
 }
+/* ---- the squadron's own line, beside his (U2 — his D2626: "its admins told on the bell"; D2654 E6, E9l) ---- */
+export type PlanPart = Extract<NoticePart, { k: 'sqplan' }>
+/** WHICH OF HIS CHANGES OWE HIS SQUADRONS' ADMINS A LINE, from the very parts his own lines are written from — so the
+ *  writer and the gate (state/perms.ts planLineViolation) cannot disagree: a Plan given (a View raised to Plan too — the
+ *  agent's reading) "given"; a Plan ended or lowered to View "ended"; ended while the same change made him a member of his
+ *  own squadron (D2250) "member"; ended by his move "moved", with the squadron he moved to. D2808's four endings — an
+ *  archive's or an overseas posting's (`why: 'archived'`), being made a master admin (`why: 'master'`), a delete (no
+ *  account after: no parts) — are the next step's (U2L) and owe none today. Each `{ u, part }`: the squadron and its line. */
+export function planLinesOf(pid: string, parts: readonly AcctPart[]): Array<{ u: string; part: PlanPart }> {
+  const member = parts.some(p => p.c === 'member' && !p.why)
+  const out: Array<{ u: string; part: PlanPart }> = []
+  for (const p of parts) {
+    if (!p.u || (p.c !== 'plan' && p.c !== 'planEnd')) continue
+    const num = p.num ?? ''
+    if (p.c === 'plan') { out.push({ u: p.u, part: { k: 'sqplan', who: pid, c: 'given', num } }); continue }
+    if (p.why === 'moved') { out.push({ u: p.u, part: { k: 'sqplan', who: pid, c: 'moved', num, mv: p.mv ?? '' } }); continue }
+    if (p.why) continue
+    out.push({ u: p.u, part: { k: 'sqplan', who: pid, c: member ? 'member' : 'ended', num } })
+  }
+  return out
+}
+/** the fixed id of a move's line to one reader (D11): a second load, or a second browser, finds it and writes nothing */
+export const planMovedLineId = (accountId: string, day: string, u: string, reader: string): string => `sqplan:mv:${accountId}:${day}:${u}:${reader}`
+
 /** WHO SIGNS IT: the person who made the change — but the app, with no name, where the app did it: a right an archive
  *  ended, a move's, and a suspension an Overseas posting made (D2319: "Suspended" with no name). A right the mark ended is
  *  the person's who made him a master admin (D2396 (n): "… · Saber"). */
@@ -122,9 +148,23 @@ function storedAccounts(): Account[] {
   const rows = store.keys(ACCOUNT_PFX).map(k => store.get(k, null)).filter(Boolean)
   return rows.length ? readAccounts(rows) : seedAccounts()
 }
+/* (the squadron rows as the door found them, kept with what it took: a squadron's Plan line goes to that squadron's admins
+   as they stood BEFORE the change — the gate reads the same, perms.ts planLineViolation — so a change can never widen the
+   audience it writes to) */
+/* …AND THE ACCOUNTS AND THE PEOPLE AS SAVED THEN (U2 fix round 9, rule 1 — Fable's 2, the plan read's Opus (a)): the
+   audience is worked out over the stored accounts and the saved roster as the door found them, the very world the gate
+   reads (perms.ts planLineViolation over buildWorlds' `acctB` and `personB`), never the accounts list and the roster in
+   memory — so the writer and the gate cannot disagree, and a reader marked archived in memory, or a sign-in switched
+   off in memory, is still told. A person is read from his stored row where the saved copy holds one (perms.ts
+   storedPerson — unchanged until the command ends, whatever it has done to him), else from the saved roster as it
+   stood when the door took this. */
+const WAS_ROWS = new WeakMap<object, { rows: UnitRows; accounts: Account[]; roster: Record<string, unknown> }>()
 export function accessWas(): AccessWas {
   const rows = unitRows(), today = todayIso()
-  return new Map(storedAccounts().map(a => [a.id, { now: accessIn(a, rows, today), archived: !!(PEOPLE as any)[String(a.pid)]?.archived }]))
+  const accounts = storedAccounts()
+  const was = new Map(accounts.map(a => [a.id, { now: accessIn(a, rows, today), archived: !!(PEOPLE as any)[String(a.pid)]?.archived }]))
+  WAS_ROWS.set(was, { rows, accounts, roster: savedRoster() })
+  return was
 }
 const TOLD = new WeakMap<object, Set<string>>()
 /** the lines the step owes, written INSIDE its command, after its writes: one a change, to the account's man, signed by
@@ -149,6 +189,19 @@ export function tellAccess(txn: any, was: AccessWas): number {
       const key = `${pid}|${JSON.stringify(p)}`
       if (told?.has(key)) continue
       if (noticeAccount(pid, acctByApp(p, a) ? null : by, p, today, at)) { wrote++; told?.add(key) }
+    }
+    /* …AND THE SQUADRON'S ADMINS, WHERE HIS PLAN OF IT WAS GIVEN OR ENDED (U2 — D2626, D2654 E6): one line each, to the
+       squadron's admin audience as it stood before the change, signed by whoever made it — never to him, nor to the one
+       who pressed (notices.ts noticePlanLine) */
+    for (const l of planLinesOf(pid, parts)) {
+      const key = `sq|${pid}|${l.u}|${l.part.c}`
+      if (told?.has(key)) continue
+      const world = WAS_ROWS.get(was)
+      const audience = world
+        ? adminLineAudience(l.u, today, world.rows, world.accounts, id => { const s = storedPerson(id); return s !== undefined ? s : Object.prototype.hasOwnProperty.call(world.roster, id) ? world.roster[id] : undefined })
+        : adminLineAudience(l.u, today, rows)
+      wrote += noticePlanLine(audience, by != null ? String(by) : null, l.part, l.u, today, at)
+      told?.add(key)
     }
   }
   if (enlisted) HOOKS.bellEnd()
@@ -190,36 +243,173 @@ export function acctFollowUps(forward: ReadonlyArray<{ collection: string; id: s
   }
   return out
 }
-/** THE MOVES THAT HAVE TAKEN EFFECT, not yet told (D11, D11′): every account whose squadron changed on a day up to today,
- *  within the last month (a move older than that is past telling — demo data, D56), each line its fixed id. */
+/** A MOVE'S SQUADRON LINE IS TOLD ONCE (U2 fix round 3, fix 5; round 4, part 2 — his D2908, 28 Nov 26: once, the first
+ *  time it is sent, to that squadron's admins as they are at that moment). The pass below rescans the moves of the last
+ *  weeks at every wake; rounds 1 to 3 worked out "who was a reader that day" from moments the records keep, and road
+ *  after road brought a man in after the day with an old moment. The past day is no longer rebuilt at all: the first
+ *  telling that succeeds goes to the squadron's admins of THAT moment (accounts.ts adminLineAudience over today), and
+ *  once a move has been told no further reader is ever owed its line. "Told" — a stored bell line of that move: any
+ *  squadron line with the move's fixed id less its reader (planMovedLineId), or the mover's own line of that Plan ending
+ *  on that day (movedLineId — owed from the very part the squadron's line is, and written by the same `account.told`
+ *  command, writeMoveLines; it alone marks a telling at which the squadron had no reader to tell).
+ *  ONE body: the writer and the gate (state/perms.ts moveTellingViolation, planLineViolation) both ask moveTellingsOwed
+ *  below, which asks this — `notices` is the bell as the caller reads it: live for the writer, as it stood before the
+ *  command for the gate. The fixed ids, and the old lines coming back on an Undo of a take-away (D2310), are untouched. */
+/* …AND A LINE COUNTS ONLY WHERE IT IS THAT MOVE'S LINE, AS THE WRITER WRITES IT (U2 fix round 4, part 1 — the security,
+   Opus and Fable readers' squat): judged on the bare id, an ordinary line a person may write — a member's to the admin
+   who filed his leave, an admin's "View of 150 ended" or "Suspended" — saved under a move's fixed id marked that move
+   told before it happened, and 149's admins were never told "Plan of 149 ended: he moved to 150". So the stored line
+   must be, part for part, what writeMoveLines writes: the squadron's line (notices.ts noticePlanLine) one `sqplan`
+   part "moved" about the mover, of that squadron and day, by the app, about no input; the mover's own (noticeAccount)
+   one `acct` part "Plan of that squadron ended" by his move, to him, by the app, on that day, its very fixed id. The
+   gate refuses a person's line under these ids as well (perms.ts reservedLineIdViolation). `pid` — the mover's person,
+   from his account where the caller does not hand it in. */
+export function moveTold(accountId: string, day: string, unit: string, notices: ReadonlyArray<{ id?: unknown }>,
+  pid: string | null = ACCOUNTS_LIST.find(a => a.id === accountId)?.pid ?? null): boolean {
+  if (pid == null) return false
+  const who = String(pid)
+  const squadron = planMovedLineId(accountId, day, unit, '')
+  const own = movedLineId(accountId, day, { k: 'acct', c: 'planEnd', u: unit })
+  return notices.some((n: any) => {
+    if (!n || typeof n !== 'object' || !Array.isArray(n.what) || n.what.length !== 1) return false
+    const id = String(n.id ?? ''), p: any = n.what[0]
+    if (!p || typeof p !== 'object' || n.by != null || n.iid !== '' || String(n.day) !== day) return false
+    if (id.startsWith(squadron)) return isPlanLine(n) && p.k === 'sqplan' && p.c === 'moved' && String(p.who) === who && n.u === unit
+    if (id === own) return isAcctNotice(n) && p.k === 'acct' && p.c === 'planEnd' && p.u === unit && p.why === 'moved' && String(n.to) === who
+    return false
+  })
+}
+/** THE MOVES THAT HAVE TAKEN EFFECT, not yet told (D11, D11′; U2 fix round 4, part 2 — his D2908): every account whose
+ *  squadron changed on a day up to today, within the last month (30 days old is told, 31 is not — a move older than that
+ *  is past telling), ONE GROUP an account and move day:
+ *  - `own` — the mover's own lines (movedParts: each View and Plan the move ended, an admin joining as a member), each
+ *    its fixed id, less any already on the bell;
+ *  - `sq` — for each Plan the move ended, "Plan of 149 ended: he moved to 150" to each of that squadron's admins AS THEY
+ *    ARE TODAY (accounts.ts adminLineAudience over `today` — the moment it goes out, never the move day), the man himself
+ *    out of it; nothing for a move already told (moveTold); and nothing to a reader whose fixed id already stands on
+ *    the bell — the writer skips an id already there (notices.ts noticePlanLine), so a line squatting one reader's id
+ *    (which moveTold rightly does not count as "told") would otherwise stay owed, never be written, and the gate's
+ *    "whole" would refuse the app's own command every day of the month.
+ *  A deleted man or a placeholder is owed nothing (notices.ts noticeAccount writes him none); an ARCHIVED mover is owed
+ *  his own lines. "No reader" is `sq` empty, never the audience empty.
+ *  ONE BODY, asked by the writer (writeMoveLines: the live bell and rows) and by the gate (state/perms.ts
+ *  moveTellingViolation: the bell as it stood before the command, the rows as it leaves them), so the two cannot
+ *  disagree about what a move owes or who is told. */
 export const MOVES_TOLD_DAYS = 31
-export function movesOwed(today: string = todayIso()): Array<{ to: string; part: AcctPart; day: string; id: string }> {
-  const rows = unitRows(), out: Array<{ to: string; part: AcctPart; day: string; id: string }> = []
-  const have = new Set(NOTICES.map(n => n.id))
-  for (const a of ACCOUNTS_LIST) {
+export interface MoveTelling {
+  account: string
+  pid: string
+  day: string
+  own: Array<{ to: string; part: AcctPart; day: string; id: string }>
+  sq: Array<{ to: string; u: string; part: PlanPart; day: string; id: string }>
+  /** the squadrons whose Plan this move ended and whose line is not yet told — whoever its admins are, none included
+   *  (U2 fix round 7: the gate asks whether a command would lose the ending itself, never who would be told of it) */
+  ends: string[]
+}
+/* (`accounts`, `person` — the accounts and people to read, the live ones unless a caller hands in others: the commit gate
+   asks what a command's BEFORE-image owed, its accounts and people as they stood before it, and what its AFTER-image
+   still owes — U2 fix round 6's narrow rule, since round 7 the general one, perms.ts untoldMoveLossViolation) */
+export function moveTellingsOwed(today: string, notices: ReadonlyArray<{ id?: unknown }>, rows: UnitRows,
+  accounts: readonly Account[] = ACCOUNTS_LIST, person: (pid: string) => unknown = pid => (PEOPLE as any)[pid]): MoveTelling[] {
+  return movesRead(today, notices, rows, accounts, person).filter(g => g.own.length > 0 || g.sq.length > 0)
+}
+/** …AND EVERY MOVE THE BODY READS, a group with nothing to write among them (U2 fix round 7 — the general rule, perms.ts
+ *  untoldMoveLossViolation): a move whose ended Plan has no reader today owes no line yet (`sq` empty) and still has an
+ *  ending not told (`ends`), which the gate must see is still there after a command. The writer asks moveTellingsOwed
+ *  above — the same groups, less those with no line to write. */
+export function movesRead(today: string, notices: ReadonlyArray<{ id?: unknown }>, rows: UnitRows,
+  accounts: readonly Account[] = ACCOUNTS_LIST, person: (pid: string) => unknown = pid => (PEOPLE as any)[pid]): MoveTelling[] {
+  const out: MoveTelling[] = []
+  const have = new Set(notices.map(n => String(n?.id ?? '')))
+  for (const a of accounts) {
     const pid = String(a.pid)
-    const x: any = (PEOPLE as any)[pid]
+    const x: any = person(pid)
     if (!x || x.deleted || x.special) continue
-    for (const d of homeChangesOn(pid, addDays(today, -MOVES_TOLD_DAYS), today)) {
-      for (const p of movedParts(accessIn(a, rows, addDays(d, -1)), accessIn(a, rows, d))) {
+    for (const d of homeChangesBefore(pid, addDays(today, -MOVES_TOLD_DAYS), today, rows)) {
+      const g: MoveTelling = { account: a.id, pid, day: d, own: [], sq: [], ends: [] }
+      const parts = movedParts(accessIn(a, rows, addDays(d, -1)), accessIn(a, rows, d))
+      for (const p of parts) {
         const id = movedLineId(a.id, d, p)
-        if (!have.has(id)) out.push({ to: pid, part: p, day: d, id })
+        if (!have.has(id)) g.own.push({ to: pid, part: p, day: d, id })
       }
+      for (const l of planLinesOf(pid, parts)) {
+        /* (told once — U2 fix round 3, fix 5: a line of this move stored already, and no further reader is owed it) */
+        if (moveTold(a.id, d, l.u, notices, pid)) continue
+        g.ends.push(l.u)
+        /* (…over the same accounts and people this body was handed — the gate's saved world, or the live ones:
+           U2 fix round 9, rule 1, Astra's point: the nested audience once read the live list whatever was handed in) */
+        for (const to of adminLineAudience(l.u, today, rows, accounts, person as (pid: string) => any)) {
+          const id = planMovedLineId(a.id, d, l.u, to)
+          if (to !== pid && !have.has(id)) g.sq.push({ to, u: l.u, part: l.part, day: d, id })
+        }
+      }
+      if (g.own.length || g.sq.length || g.ends.length) out.push(g)
     }
   }
   return out
 }
-/** the app's own writer: the owed moves told, in a command of its own out of band (`account.told` — never part of the
- *  step of whoever's load woke it, undo/timeline.ts); installed by leavewar/sync.ts, which runs it at sign-in and at the
- *  midnight wake beside the posting pass. Writes nothing where nothing is owed. */
-export function writeMoveLines(commit: (type: string, apply: (txn: any) => void) => unknown, now: number = Date.now()): number {
-  const owed = movesOwed()
-  if (!owed.length) return 0
+/** the movers' own lines owed, and the squadrons' admins' — thin readers of the one body over the live bell and rows */
+export function movesOwed(today: string = todayIso()): MoveTelling['own'] {
+  return moveTellingsOwed(today, NOTICES, unitRows()).flatMap(g => g.own)
+}
+export function planMovesOwed(today: string = todayIso()): MoveTelling['sq'] {
+  return moveTellingsOwed(today, NOTICES, unitRows()).flatMap(g => g.sq)
+}
+/** the app's own writer: the owed moves told, ONE COMMAND A MOVE, each out of band (`account.told` — never part of the
+ *  step of whoever's load woke it, undo/timeline.ts); run by leavewar/sync.ts runMoveLines — at boot, at the midnight
+ *  wake and on the page shown on a new day — which holds the mark of a move refused today (`skip`, `done`). A move is
+ *  told whole — every line the mover is owed and every reader's — or not at all (the gate holds it), so one move's
+ *  refusal rolls back exactly that move and never holds back another's. Each move's lines are worked out again just
+ *  before its own command, and again inside it (a queued command runs later): a pass woken by one of its own commands
+ *  never sends a move already written. `account` — that account's moves only (tellMovesFirst). Writes nothing where
+ *  nothing is owed. */
+export interface MoveLinesOpts {
+  now?: number
+  account?: string
+  skip?: (g: MoveTelling) => boolean
+  done?: (g: MoveTelling, res: unknown) => void
+}
+export function writeMoveLines(commit: (type: string, apply: (txn: any) => void) => unknown, opts: MoveLinesOpts = {}): number {
+  /* (the runner's own "held today" mark, kept for the gate — moveHeld below) */
+  if (opts.skip) HELD = opts.skip
+  const mine = (g: MoveTelling): boolean => (opts.account === undefined || g.account === opts.account) && !opts.skip?.(g)
+  const fresh = (account: string, day: string): MoveTelling | undefined =>
+    moveTellingsOwed(todayIso(), NOTICES, unitRows()).find(g => g.account === account && g.day === day && mine(g))
   let wrote = 0
-  commit('account.told', (txn: any) => {
-    HOOKS.bellEnlist(txn)
-    for (const o of owed) if (noticeAccount(o.to, null, o.part, o.day, now, o.id)) wrote++
-    HOOKS.bellEnd()
-  })
+  for (const first of moveTellingsOwed(todayIso(), NOTICES, unitRows()).filter(mine)) {
+    const due = fresh(first.account, first.day)
+    if (!due) continue
+    const res = commit('account.told', (txn: any) => {
+      const g = fresh(first.account, first.day)
+      if (!g) return
+      const now = opts.now ?? Date.now()
+      HOOKS.bellEnlist(txn)
+      for (const o of g.own) if (noticeAccount(o.to, null, o.part, o.day, now, o.id)) wrote++
+      /* (…and the squadrons' admins told of a Plan his move ended — U2, unsigned: the app ended it) */
+      for (const o of g.sq) wrote += noticePlanLine([o.to], null, o.part, o.u, o.day, now, () => o.id)
+      HOOKS.bellEnd()
+    })
+    opts.done?.(due, res)
+  }
   return wrote
 }
+/** AN ACCOUNT'S OWN DUE MOVES ARE TOLD BEFORE A DOOR CHANGES OR REMOVES IT (U2 fix round 4, part 2 — plan v3 §5). What a
+ *  move ended is read from the mover's account and right rows as they stand, so a change to them before the first
+ *  telling loses the debt: a role change loses his own "Made a member: you moved to 150"; a re-link of his sign-in, or
+ *  his account or person deleted, loses the whole telling. So each door that changes or removes an account calls this
+ *  first — at its top level, before its own snapshot (accessWas) and its commit, outside any command (inside one the
+ *  pass can only wait, which is too late): accounts.ts updateAccount and saveAccess, person-delete.ts deletePerson, leavewar/sync.ts postOut
+ *  (round 5: a Delete posting whose date has come deletes him inside the Post out command itself), and
+ *  every Undo and Redo (undo/timeline.ts, with no account named). Keyed on the account being CHANGED: making another
+ *  man an admin tells nothing first. The pass is leavewar/sync.ts runMoveLines, installed by its wiring; a move the
+ *  pass was refused today is not sent again (the limit the plan names: the change then loses what it destroys). */
+/** A MOVE HELD TODAY (U2 fix round 6 — the narrow rule beside B2): the move pass (leavewar/sync.ts runMoveLines) gives up a
+ *  move whose telling was refused, and does not send it again that day (its per-move mark, `mvHeld`). It hands that test
+ *  to the writer above as `skip`, read live, at every pass — every door's tell-first among them; the gate asks the same
+ *  test through here, so a door whose tell-first found the move held is never refused for it (no jam: "the change then
+ *  loses what it destroys", the limit tellMovesFirst names). No pass run yet: nothing is held. */
+let HELD: ((g: MoveTelling) => boolean) | null = null
+export const moveHeld = (g: MoveTelling): boolean => (HELD ? HELD(g) : false)
+let TELL_FIRST: ((account?: string) => void) | null = null
+export function setTellMovesFirst(fn: ((account?: string) => void) | null): void { TELL_FIRST = fn }
+export function tellMovesFirst(account?: string): void { if (TELL_FIRST) TELL_FIRST(account) }

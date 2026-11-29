@@ -4,7 +4,8 @@
    code the readers read (71fdfbfd5). Hunter (142's plain admin, `ad2`) files LL for Ranger (142, `us`) on 15 Jul; Saber
    is the master (`ad`); Kestrel and Osprey are 149's (`ad9`, `us9`). Harness as leavewar/multi-sqn-fixread7.test.ts. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { storeBackend, HOOKS, store } from '../engine/hooks'
+import { setBellSquadron } from '../state/bellsqn'
+import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession, writeInputsBatch } from '../state/store'
 import { accountsLoad, signIn, sessionFor, setMaster, updateAccount, ACCOUNTS_LIST } from '../state/accounts'
@@ -74,7 +75,10 @@ const shown = (pid: string, id: string) => noticesFor(pid).some(n => n.id === id
 /* (HIS BELL'S SWITCH — batch 1's second half §7 item 3, §16 D5′; D2198: once a master admin's home is 149, 142's lines not
    about him are off on his bell by default. These tests are about the move's rule, so the old squadron is switched on, as
    he would switch it, before the line is looked for) */
-const bellOn = (pid: string, u: string) => { const k = `bellsqn:${pid}`; const v: any = store.get(k, null) || {}; store.set(k, { ...v, [u]: true }) }
+/* (U2 fix round 11, R10-2: a bell switch is no longer written bare — the settings write hook refuses it outside its own
+   command. So the man presses his own switch, as the comment above always said he would: signed in as him, through
+   the bell's own door, state/bellsqn.ts setBellSquadron. Every caller signs in as someone else straight after.) */
+const bellOn = (pid: string, u: string) => { const [n, p] = (pid === 'stiff' ? ['ad', 'a'] : ['ad2', 'a2']); signInAs(n, p); expect(setBellSquadron(u, true)).toBe(true) }
 /* Outlaw (`casper`) as a plain 142 admin — as the gate reads an actor (fix read 7's harness) */
 const outlaw = { id: 'acoutlaw', role: 'admin', personId: 'casper', session: null }
 const asOutlaw = (changes: any[], type = 'inputs.batch'): any => ({ type, origin: 'user', actor: outlaw, changes })
@@ -173,10 +177,13 @@ describe('fault G — the gate checks a grant’s day and the master mark’s da
     const was = { id: 'gfr8h', account: 'acad2', unit: 'u142', level: 'view', from: '2026-07-17' }
     mem['sqn142_' + GRANT_PFX + 'gfr8h'] = JSON.stringify(was); unitsLoad()
     expect(ownershipViolation(grantPut({ ...was, from: '2026-01-01' }, was)) ?? 'allowed').toMatch(/not dated today/)
-    expect(ownershipViolation(grantPut({ ...was, level: 'admin' }, was)) ?? 'allowed').toMatch(/not dated today/)
-    /* (§9.3 of the reshape plan — rewritten to the ruling's outcome: raised to Plan, even dated today, a plain admin is now
-       refused — Plan is a master admin's to give, D2199, D2211, the Plan audit's PA1) */
-    expect(ownershipViolation(grantPut({ ...was, level: 'admin', from: '2026-07-18' }, was))).toMatch(/Plan given, changed or taken by one who is not a master admin/)
+    /* (RE-POINTED AT U2: raised to Plan, Hunter — moved to 149, a member there in force (K3, D2160) — is now refused first
+       as a Plan on a member's account, the gate's receiver check reading the role in force after the command; the "not
+       dated today" rule stays pinned by the re-dated View above and the new rows of the two tests before) */
+    expect(ownershipViolation(grantPut({ ...was, level: 'admin' }, was)) ?? 'allowed').toMatch(/Plan on an account that is not an admin's/)
+    /* (§9.3 of the reshape plan — rewritten to the ruling's outcome: raised to Plan, even dated today, refused — since U2
+       first as the same receiver's) */
+    expect(ownershipViolation(grantPut({ ...was, level: 'admin', from: '2026-07-18' }, was))).toMatch(/Plan on an account that is not an admin's/)
   })
   it('(Fable 1 step 2) a master’s master mark back-dated is refused', () => {
     hunterMovesOn16(); on(18)

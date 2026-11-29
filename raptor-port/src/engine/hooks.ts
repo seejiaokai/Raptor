@@ -263,15 +263,22 @@ type SettingsGroupHook = (name: string, fn: () => void) => void
 let SETTINGS_GROUP_HOOK: SettingsGroupHook | null = null
 export function setSettingsGroupHook(fn: SettingsGroupHook | null) { SETTINGS_GROUP_HOOK = fn }
 export const store = {
-  group(name: string, fn: () => void) { if (SETTINGS_GROUP_HOOK) SETTINGS_GROUP_HOOK(name, fn); else fn() },
-  get(k: any, d: any) {
+  group(name0: string, fn: () => void) { const name = String(name0); if (SETTINGS_GROUP_HOOK) SETTINGS_GROUP_HOOK(name, fn); else fn() },
+  get(k0: any, d: any) {
     try {
+      const k = String(k0)
       const v = storeBackend.impl ? storeBackend.impl.getItem('sqn142_' + storedKey(k)) : null
       return v == null ? d : JSON.parse(v)
     } catch (e) { return d }
   },
-  set(k: any, v: any) {
-    if (SETTINGS_WRITE_HOOK) SETTINGS_WRITE_HOOK(k, v, rawStoreSet)
+  /* THE KEY IS TURNED INTO A STRING ONCE, HERE (U2 fix round 12, R11-3 — Fable's 2). The hook read the key's name to
+     judge the write and the raw writer read it again to store it: a key OBJECT whose toString() answered a harmless
+     name first and `account:<id>` after was judged under one and stored under the other — a sign-in, or a right,
+     written bare with no command. The hook is handed the string, and a raw writer pinned to it: whatever key the hook
+     passes back, the row is stored under the name it was judged by. (`get` and `group` read theirs once too.) */
+  set(k0: any, v: any) {
+    const k = String(k0)
+    if (SETTINGS_WRITE_HOOK) SETTINGS_WRITE_HOOK(k, v, (_k: any, v2: any) => rawStoreSet(k, v2))
     else rawStoreSet(k, v)
   },
   /* every stored key that starts with `prefix`, without the store's own prefix — the rows of a record kept one row per

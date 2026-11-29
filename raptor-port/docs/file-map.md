@@ -2110,3 +2110,242 @@ Chat 204, 27 Nov 26 (the guard rail — GitHub's unit share 3 ran past its 20 mi
 Chat A211, 28 Nov 26 (the guard rail — step KR-1a, every closer with no door calling it, his D2825; the brief `docs/superpowers/briefs/2026-11-28-msq-s1-kr1a-brief.md`, the report beside it). **Changed:** `src/ui/guard.ts` (a `close` on every `window` and `row` row but Admin → Users' four — KR-1b's; `handed`; `useGuardOpen`), `src/state/guard.ts` (`closeWarAll`, the Leave War's sheets closed in a loop; `closingForDoor` / `whileClosingForDoor`), `src/leavewar/ui/Sheet.tsx` (each sheet's panel handed to the seam as its `key`), `src/tracker/role.js` + `src/tracker/app/core.js` (`trackerCloseOpen` / `onTrackerCloseOpen`: every window that refuses, a job's question ended first), the reports handing their closers (`ui/InputsCal.tsx`, `ui/InputsPage.tsx`, `ui/QualsPage.tsx`, `ui/DraftsModal.tsx`, `ui/SquadronsPanel.tsx`), the two boxes that read `closingForDoor` (`ui/DraftsModal.tsx`, `leavewar/ui/EventSheet.tsx`), `src/ui/msq-guard-rollcall.test.ts` (R8 widened, R10 naming KR-1b's four, R1 reading `useGuardOpen`). **New:** `src/ui/msq-guard-closers.test.tsx` (each row's close called alone, by family: it shuts its row and writes nothing its own way out does not), `src/test-support/msq-guard-closers-kit.ts` (its helpers: every store read, what a close changed).
 
 Chat A211, 28 Nov 26 (the guard rail — step KR-2, the closing step and its checks with no door converted, his D2825, D2838; the brief `docs/superpowers/briefs/2026-11-28-msq-s1-kr2-brief.md`, the report beside it). **Changed:** `src/ui/guard.ts` (`closeOpen` — the focused box left, every open row closed by its own close in the guard's order, the Leave War's loop, each committed at once; `NO_BLOCK_DOORS`, empty, and `guardAsk` refusing only "Not saved" for a door in it), `src/state/guard.ts` (the `closeOpen` seam; `setWarSheetsProbe` hands back the probe it replaced), `src/state/doorwait.ts` (`closeThenEnter` — the closing, then a save it started waited for with the doors' one wait, then the entry), `src/tracker/role.js` (`trackerSwitchAskAtDoor` — a job's box ended before the question, a question standing answered Stay and waited for; the question standing kept until it settles), `src/tracker/app/core.js` (`onTrackerStay`), `src/testing/entry-checker.ts` (for a door in `NO_BLOCK_DOORS` the old work must be closed before the entry). **New:** `src/ui/msq-guard-closeopen.test.tsx` (the closing step by family, the skip, the box left into its own squadron, the Leave War loop's false, nothing open or held after; the Tracker's box ended and its question standing; the save the closing started; the guard and the checker for a door in the set), `src/test-support/msq-guard-closeopen-kit.ts` (its helpers: a door made of KR-2's pieces in the plan's order, the template box typed and watched).
+Chat 205, 27 Nov 26 (multi-squadron section 2, Admin → Users — step U2, Passes A, B and C: who may give Plan of a
+squadron and make its admins, the squadron's Plan lines, and the screen; his D2626, D2730 Q8, D2806, D2807, D2816, D2817,
+D2654 E6, E9l; the brief `docs/superpowers/briefs/2026-11-27-msq-s2-u2-brief.md`, the report beside it).
+**Changed (Pass C):** `src/ui/useraccess-model.ts` (`lineState` asks `mayGivePlanNow` for that squadron, its note the
+Plan doors' sentence `planWords`, in today's order), `src/ui/UserAccess.tsx` (`RoleBox` gains `adminOff`; new
+`RoleNote` — the one grey line under a Role box whose "Admin" is greyed), `src/ui/UsersPanel.tsx` (`rowLocks(pid, role)`
+judged on the copy's role, returning `adminOff`; `RoleSelect` greys "Admin" with the line for "+ Add a person" and Give
+access, read afresh on every draw), `src/ui/postout.css` (the line's place under the box), `src/ui/rolestable.ts`
+(note 5, D2817's words). **New (test, Pass C):** `src/ui/msq-s2-u2-row.test.tsx` (the row's Plan line for one who may
+and may not give it, the greyed "Admin" in its four places, the guard closing a row whose Plan or role changed under
+it, D2821's pin, note 5). **Changed (Pass B):**
+`src/state/notices.ts` (a new line kind, `sqplan` — a man's Plan of a squadron given or ended, to that squadron's admins
+— with its words, its writer `noticePlanLine`, `isPlanLine`; an admin-kind line for the rights rule and the bell's
+switch, hidden in the member view as a posting's is), `src/state/acctlines.ts` (`planLinesOf` — which change owes which
+line, for the writer and the gate; `planMovesOwed`, `planMovedLineId`; `tellAccess` and `writeMoveLines` write them),
+`src/state/perms.ts` (`planLineViolation`, `planLineChange` — the line only as its change owes it; the own-man door and
+the `account.told` section pass it over to it), `src/state/undo-wire.ts` (`acctLineLeftOut` widened to the new kind),
+`src/ui/topstate.ts` (the kind keyed in `LINE_KINDS`; a tap opens that squadron's Admin → Users at the man's row).
+**New (tests):**
+- `src/state/msq-s2-u2-doors.test.ts` (Pass A: who gives and ends Plan, Q8 and the last-admin words, at every door).
+- `src/state/msq-s2-u2-gate.test.ts` (Pass A: the same, forged as commands, refused by name at the commit gate).
+- `src/state/msq-s2-u2-replay.test.ts` (Pass A: Undo and Redo of Plan by one who has lost the right, and D2807's refused
+  Undo).
+- `src/state/msq-s2-u2-lines.test.ts` (Pass B: the four lines to the right readers, an Undo and a Redo, D2808's endings
+  pinned silent, forged lines refused).
+- `src/ui/msq-s2-u2-tap.test.tsx` (Pass B: a tap on the line, through the bell, on the posting line's road).
+
+Chat 205, 27 Nov 26 — step U2's first fix round (the four blind readers' findings; the brief
+`docs/superpowers/briefs/2026-11-27-msq-s2-u2fix-brief.md`). **Changed:** `src/state/accounts.ts` (`mayGivePlanByAccount`
+— the account's own role, for the Undo's two stuck checks; Enable of an admin asks Q8; `makeAdminProblem` exported;
+`adminLineAudienceOn` — a squadron's admin audience on a day already begun, by the records; D2807's possessive curly),
+`src/state/units-model.ts` (`mayGivePlanAt` reads the home first, for a master admin too; `madeAdminsIn` counts an admin
+in force only — switched on, his man on the roster — over each side's people), `src/state/undo-wire.ts` (the stuck
+checks ask the account's own role; "made a member" read off the step's forward images; `makeAdminStuck` hands each
+side's switch and people), `src/state/perms.ts` (the Plan who-check and the first mark asked of the app's actor too;
+`madeAdminViolation` judges the app's actor and an archive change; a bare `account.told` judged before the early
+return; the move line's audience as it stood), `src/state/acctlines.ts` (`planMovesOwed` reads the dated audience),
+`src/leavewar/sync.ts` (Restore of an admin's man asks Q8 — `restoreMakesAdminProblem`), `src/ui/userslist-model.ts`
+(`hasUsersRow` — the panel's own list, asked by a Plan line's tap), `src/ui/topstate.ts` (`planLine` opens nothing for
+a man with no row there, asked before the line's squadron is entered), `src/ui/msq-guard-rollcall.test.ts` (the page
+door's census lets that one read stand before the ask), `src/ui/msq-s2-u2-tap.test.tsx` (the archived man's tap enters
+nothing). **New (tests):**
+- `src/state/msq-s2-u2fix-memberview.test.ts` (fix 1: the member view is "Switch back…", never blocked for good).
+- `src/state/msq-s2-u2fix-redo.test.ts` (fix 2: a Redo refused whole; the make-member pair kept).
+- `src/state/msq-s2-u2fix-home.test.ts` (fix 3: an unreadable home fails closed for a master admin).
+- `src/state/msq-s2-u2fix-enable.test.ts` (fix 4: Enable, Restore and the Undo of a Suspend were asked as making an
+  admin — replaced by his D2903: they go through for a Plan holder, the third fix round below).
+- `src/state/msq-s2-u2fix-appactor.test.ts` (fix 5: nobody signed in, or the projection door, gives no Plan, makes no
+  admin).
+- `src/state/msq-s2-u2fix-told.test.ts` (fix 6: a bare `account.told` carries only account and Plan lines).
+- `src/ui/msq-s2-u2fix-tap.test.tsx` (fix 7: a Plan line about a man with no row there opens nothing).
+- `src/state/msq-s2-u2fix-moveday.test.ts` (fix 8: a man made an admin after a move gets no line of it).
+
+Chat A212, 28 Nov 26 — step U2's second fix round (the four blind readers of round 1; the brief
+`docs/superpowers/briefs/2026-11-28-msq-s2-u2fix2-brief.md`). **Changed:** `src/state/accounts.ts` (Enable asks the role
+in force and the home of the man the row will name; `Account.liveAt` — the sign-in back in force — stamped by
+`stampMoments`, written and read with the row; `adminLineAudienceOn` counts a reader only where it is before the day),
+`src/state/perms.ts` (`restoreIntoForce`, `liveAtViolation` — the gate holds `liveAt`; `restoreRedated` dates it on an
+Undo or Redo that brings a row into force), `src/leavewar/sync.ts` (`restoreMakesAdminProblem` asks the role in force;
+`postingBringsAdminProblem`; `undoPostOutProblem` and `restoreArchivedPerson` ask it; `postOutChangeProblem` and
+`postingKeeps` — a posting's date or outcome changed so it lifts the archive or suspension it made asks it),
+`src/leavewar/ui/Matrix.tsx` (`postOutOr` says `postOutChangeProblem`'s sentence; the posting sheet's Undo stays open on
+a refusal), `src/state/undo-wire.ts` (a comment: the gate refuses the app's actor a Plan). **New (tests):**
+- `src/state/msq-s2-u2fix2-enable.test.ts` (fix 1: Enable and Restore of a moved member make no admin).
+- `src/state/msq-s2-u2fix2-posting.test.ts` (fix 2: "Undo post out" and a moved posting date of an admin by a Plan
+  holder — refused then; since his D2903 they go through, the third fix round below; the controls).
+- `src/ui/msq-s2-u2fix2-postsheet.test.tsx` (fix 2 on screen: the posting sheet stays open on a refused save — since
+  D2903 held by a master admin's posting, the third fix round below).
+- `src/state/msq-s2-u2fix2-moveday.test.ts` (fix 3: a move's line only to those in force on the move day; `liveAt`
+  held by the gate).
+
+Chat A212, 28 Nov 26 — step U2's third fix round (the four blind readers of round 2; the brief
+`docs/superpowers/briefs/2026-11-28-msq-s2-u2fix3-brief.md` and its addendum `…-u2fix3-addendum.md`, his D2903: bringing
+an admin back is not making one). **Taken out** (round 1's fix 4 and what round 2 grew on it): `src/state/accounts.ts`
+(`updateAccount` no longer asks Q8 of an Enable), `src/leavewar/sync.ts` (`restoreMakesAdminProblem`,
+`postingBringsAdminProblem`, `postOutChangeProblem` and every call of them — `restoreProblem`, `restoreArchivedAs`,
+`restoreArchivedPerson`, `undoPostOutProblem`, `postOut`; `postingKeeps` stays), `src/leavewar/ui/Matrix.tsx`
+(`postOutOr` asks no change question; the posting sheet's Undo still stays open on a refused save),
+`src/state/units-model.ts` (`inForceOn` gone; `madeAdminsIn` reads the role alone), `src/state/perms.ts`
+(`madeAdminViolation` no longer runs on a change of a man's archived mark), `src/state/undo-wire.ts` (`makeAdminStuck`
+hands no switch or people). **Changed** (fix 5 — a move told once): `src/state/acctlines.ts` (`moveTold`, asked by
+`planMovesOwed`), `src/state/perms.ts` (`planLineViolation`'s `account.told` section asks `moveTold` over the notices
+before the command; `restoreIntoForce` gains a re-link and a changed admin stamp). **Existing tests whose expectation
+the ruling changed:** `src/state/msq-s2-u2fix-enable.test.ts` (a Plan holder's Enable, Restore, "Restore as" and Undo of
+his own Suspend of a 149 admin go through), `src/state/msq-s2-u2fix2-posting.test.ts` (his "Undo post out" and later
+date of a 149 admin go through), `src/ui/msq-s2-u2fix2-postsheet.test.tsx` (the sheet closes for him; it stays open,
+"That did not save", on a master admin's posting taken back by one who is not a master admin). **New (tests):**
+- `src/state/msq-s2-u2fix3-d2903.test.ts` (his example at the door and the gate; every way back; what is still refused).
+- `src/state/msq-s2-u2fix3-role-off.test.ts` (fix 2: an admin's role written onto a switched-off or archived member by
+  one who may not is refused where it is written; the Redo of "made an admin"; the honest roads).
+- `src/state/msq-s2-u2fix3-placeholder.test.ts` (the security reader's S1 ends refused at the role write; no mark is
+  watched by the role's rules; since U2 fix round 7 the mark's own write is refused, so no step of a mark alone is left to undo).
+- `src/state/msq-s2-u2fix3-posting.test.ts` (three readers' proofs: a posting's take-back is never refused as making an
+  admin).
+- `src/state/msq-s2-u2fix3-moveday.test.ts` (fix 5: a move told once — the first telling, two wakes, a forged second
+  telling refused at the gate, what marks a move told; `restoreIntoForce`'s two more cases).
+- `src/state/msq-s2-u2fix3-moveday-opus2.test.ts`, `-astra2.test.ts`, `-fable1.test.ts`, `-security1.test.ts`,
+  `-security4.test.ts` (fix 5: the four readers' proofs, one file each, as they wrote them).
+
+Chat A216, 28 Nov 26 — step U2's fourth fix round, part 1 (a move's fixed id squatted by an ordinary line; the security,
+Opus and Fable readers of round 3). **Changed:** `src/state/acctlines.ts` (`moveTold` counts a stored line only where it
+is that move's line as `writeMoveLines` writes it — kind, part, mover, squadron, day, no signer, no input; the mover's
+person handed in by `planMovesOwed` and the gate), `src/state/perms.ts` (`reservedLineIdViolation`, asked before the
+account, Plan and every other bell door: a signed-in person's line under an id the app gives its own lines —
+`sqplan:mv:`, `acct:mv:`, `pofail:`, `lwend:`, `po:` — is refused, a verified replay apart; the person branches of
+`acctLineViolation` and `planLineViolation` ask the line's id to be the row it is saved under). **New (test):**
+- `src/state/msq-s2-u2fix4-squat.test.ts` (the three readers' proofs, every case kept, the squat now refused at the gate;
+  the squat already on the bell not marking the move told; each reserved family refused for a member and an admin; the
+  honest telling).
+
+Chat A216, 28 Nov 26 — step U2's fourth fix round, part 3 (a 149 admin's row handed to another sign-in; Fable's proof 1
+of the round 3 re-read). **Changed:** `src/state/units-model.ts` (`madeAdminsIn`: an admin of his home squadron whose
+sign-in name is not the one the same man's admin row had before — renamed, or deleted and made again under another
+name — is an admin made; a master admin's account left to its own rules), `src/state/accounts.ts` (`madeAdminAcct`, the
+account with its sign-in name as that helper reads it; `makeAdminOfStep`, Q8 over a whole step, asked by `saveAccess`
+and `updateAccount` where the sign-in name changes), `src/state/perms.ts` (`madeAdminViolation` hands the names),
+`src/state/undo-wire.ts` (`makeAdminStuck` the same), `src/state/msq-s2-u2-doors.test.ts` (the pin "Hunter renames
+Kestrel's sign-in: saved" now refused to Hunter, saved for a master admin). **New (test):**
+- `src/state/msq-s2-u2fix4-rename.test.ts` (Fable's proof, every case kept; both doors, the gate, the delete and re-make
+  in one command, Undo and Redo refused to Hunter; 149's own admin, a master admin and a member's rename still saved).
+
+Chat A216, 28 Nov 26 — step U2's fourth fix round, part 3b (his D2907: the sign-in box on a row of a squadron's admin,
+to a Plan holder who may not make its admins). **Changed:** `src/state/accounts.ts` (`signInWords`, the ruled sentence;
+`makeAdminProblem` takes the words; `makeAdminOfStep` refuses a seat handed on in them, a man made an admin by his role
+keeping Q8's), `src/ui/UserAccess.tsx` (`SignInNote`, RoleNote's markup with those words), `src/ui/UsersPanel.tsx`
+(`rowLocks`' `nameOff`; the opened row's sign-in box read only with the line under it),
+`src/ui/scheduler/15-admin-help.css` (the row's disabled fade worn by a read-only box too),
+`src/ui/msq-s2-rejudge4.test.tsx` (`SignInNote` on the whole row's list of parts), `src/state/msq-s2-u2fix4-rename.test.ts`
+and `src/state/msq-s2-u2-doors.test.ts` (the rename refusal's expected words). **New (test):**
+- `src/ui/msq-s2-u2fix4-signin-box.test.tsx` (Hunter on Kestrel's and on another 149 admin's row: read only, reached by
+  the keyboard, the line word for word in RoleNote's markup, Member picked still greyed; Osprey's member row, Saber and
+  Kestrel as today; a master admin's row keeps its own rules; the doors' refusal in the same words).
+
+Chat A216, 28 Nov 26 — step U2's fourth fix round, part 2 (his D2908: a move's bell lines go once, the first time they
+are sent, to that squadron's admins as they are at that moment; plan v3). **Changed:** `src/state/acctlines.ts`
+(`moveTellingsOwed` — the one body, a group an account and move day: the mover's own lines and each reader's, the
+audience `adminLineAudience` over today; `movesOwed` and `planMovesOwed` thin readers of it; `writeMoveLines` one
+`account.told` a move, each worked out again before and inside its own command; `tellMovesFirst` /
+`setTellMovesFirst` — an account's own due moves told before a door changes or removes it), `src/state/accounts.ts`
+(`adminLineAudienceOn` and `Account.liveAt` gone — the field, its stamp in `stampMoments`, its place in the row and the
+loader; `updateAccount` and `saveAccess` tell first), `src/state/perms.ts` (`moveTellingViolation` — an `account.told`
+judged whole against `moveTellingsOwed`, asked from `acctLineViolation`'s `account.told` branch after each line's own
+rule; `planLineViolation`'s one changed condition, the audience over today; `liveAtViolation` and `restoreIntoForce`
+gone, `restoreRedated` puts an old image back without `liveAt`), `src/leavewar/sync.ts` (`runMoveLines` — a refusal
+marked per move and day, `movesRefused` its reader, cleared at a fresh wiring; it runs FIRST in `runPoOutcomes`, before
+the postings; `wireLeaveWarSync` installs `tellMovesFirst`; round 5: `postOut` tells the man’s due moves first, and
+the pass woken as a command lands queues its telling ahead of the posting’s command instead of returning),
+`src/state/person-delete.ts` (`deletePerson` tells first),
+`src/undo/timeline.ts` (the `tellFirst` hook, called first by `globalUndo` and `globalRedo`), `src/state/undo-wire.ts`
+(installs it). **Existing tests changed:** `src/state/msq-s2-u2fix3-moveday.test.ts` ("a LATE first wake" reversed — the
+man made an admin since is told; the `restoreIntoForce` rule test retired, the two Undo / Redo scenarios kept without
+the moment; "nothing stored of the move" renamed), `src/state/msq-s2-u2fix2-moveday.test.ts` ("the gate holds the
+moment" and every `liveAt` assertion retired, each audience check kept), `src/state/msq-s2-u2fix-enable.test.ts`,
+`src/state/msq-s2-u2fix2-enable.test.ts`, `src/state/msq-s2-u2fix3-d2903.test.ts` (the hand-written `liveAt` taken out
+of their forged rows). **New (test):**
+- `src/state/msq-s2-u2fix4-moveday.test.ts` (a late telling by every road in; the gate whole both ways; one move
+  unwritable beside another; tell first at each door, a Delete posting and Undo / Redo; `liveAt` gone from rows and Undo
+  images; the newcomer and D2310; the controls — wakes in a row, three moves, the 31 days, who may write `account.told`).
+
+Chat A217, 28 Nov 26 — step U2's sixth fix round, part B (three holes at the commit gate). **Changed:**
+`src/state/notices.ts` (`lineName` — the name a line carries, his callsign or else his id, one body for
+`noticeAccount`, `noticePlanLine`, `noticePostingFailed` and the gate), `src/state/perms.ts` (`callsignShapeViolation`
+— a person's command writing a callsign new or changed that is not a name the doors would store is refused; the three
+line checks name a man by `lineName`; `unitRowViolation` — no person's command removes or rewrites a grant row that has
+started and no longer holds today, a person delete, a re-link and a verified replay apart; `acctLineViolation` and
+`planLineViolation` — an admin's forward command that changes an account or a squadron row carries every line its
+change owes, or is refused whole; `unitsMadeHere`; `untoldMoveEraseViolation` — a delete or re-link of a mover's sign-in
+refused while his move is owed today, not told and not held), `src/state/acctlines.ts` (`moveTellingsOwed` takes the
+accounts and people to read; `moveHeld` — the move pass's own held-today test, kept from the `skip` it hands
+`writeMoveLines`). Eleven older tests' hand-made commands now carry the lines their doors write (`tellAccess` inside the
+command), each keeping its point and verdict: `src/state/msq-s2-u2-gate.test.ts` (`forgeTold`), `msq-s2-u2-lines.test.ts`,
+`msq-s2-u2fix-enable.test.ts`, `msq-s2-u2fix2-enable.test.ts`, `msq-s2-u2fix3-d2903.test.ts`,
+`msq-s2-u2fix3-role-off.test.ts` (`madeAdminTold`), `src/leavewar/msq-bell-rights.test.ts`. **New (test):**
+- `src/state/msq-s2-u2fix6-gate.test.ts` (the security reader's proof 1 and Astra's proofs 1 and 2, each red first: a
+  blank callsign refused and the move told, the belt's other shapes, a stored blank name no longer refusing the
+  telling; an ended Plan row neither removed nor rewritten, the delete door's control; a Plan given or a View ended
+  without its lines refused; the controls — the one Save with its lines, its Undo, a rename at Quals; the narrow rule — a
+  delete and a re-link with no tell first refused while the move is owed, the re-link door passing, a held move no jam).
+
+Chat A217, 29 Nov 26 — step U2's seventh fix round (what a hand-made command could change that the gate did not
+read). **Changed:** `src/state/perms.ts` (`personMarkViolation` — no person's command changes a placeholder mark, and
+a delete mark it writes is exactly `true` or absent; `untoldMoveLossViolation` — ONE rule in place of round 6's
+`untoldMoveEraseViolation`: the moves owed before a command against after it, refused where a mover's own line or an
+untold Plan ending is lost, a held move apart; `noticesAfter`; `madeHere` — a sign-in the command makes held nothing
+before; `forwardForLines` — a restore the timeline is not itself applying is judged as a forward command; "every line owed" skips only a man
+who was deleted or a placeholder before the command too), `src/state/acctlines.ts` (`movesRead` — every move the one
+body reads, each with `ends`, the Plan endings not yet told whoever would be told; `moveTellingsOwed` is those with a
+line to write). Two older tests' hand-made placeholder marks are now refused, each keeping its point:
+`src/state/quals-write.test.ts` (an admin's mark no longer stands), `src/state/msq-s2-u2fix3-placeholder.test.ts` (the
+role write still refused by its own rule, in front of a mark and behind one; its two cases of the Undo of a mark alone
+replaced by the mark's refusal — that step can no longer be made). **New (test):**
+- `src/state/msq-s2-u2fix7-gate.test.ts` (the four readers' proofs, each red first: a placeholder mark or `deleted: 1`
+  on a mover refused and the move told; the mark as a road round a missing line refused; a role change on the move day
+  by the door's command with no tell first, and by a raw account write, refused and the mover told; a sign-in made
+  and given Plan in one command refused; a command only labelled a restore refused; the controls — the doors on the
+  move day (role, suspend and enable, archive then delete, a rename at Quals, another man made an admin), a real Undo
+  and Redo of a give, a held move no jam).
+- `src/state/msq-s2-u2fix8-gate.test.ts` (the readers' proofs over round 7, each red first: a record or bell line made
+  up in memory and saved under a hand-made "restore" refused; a person's own command labelled `projection` giving Plan
+  or ending a View with no line refused; a sign-in row taken away or swapped for a new id refused; a placeholder mark
+  held only in memory, the roster never enlisted, refused and the roster put back, and the mark put there before the
+  command read as saved; a made-up posting marker on a manual suspension refused; the retired command type and the
+  master mark under a label refused; the controls — the Delete, a posting's Delete and Overseas Sqn run at once and by
+  the pass, Undo post out, Add a sign-in with its Undo and Redo, "+ Add a person", Give access with its Undo and
+  Redo, archive and restore, a rename at Quals, the master mark's door with its Undo and Redo, an input edit's Undo
+  and Redo on the saved copy, the change history's sweep).
+- `src/state/msq-s2-u2fix9-gate.test.ts` (the readers' proofs over round 8 and the plan read's two, each red first: a
+  posting that ran as SANS changed to Overseas Sqn for the same date saved; a squadron line's readers marked archived
+  or switched off only in memory still told; a master mark put on the actor's own sign-in in memory refused; a
+  member's bell line taken away under the label `restore` refused; a command raised into a real Undo by two roads —
+  from a begin hook, refused at the door and the Undo honest; from inside the restore's own apply, the whole Undo
+  refused — giving Plan, making an admin, saving a made-up bell line, cancelling a master admin's move; a placeholder
+  mark made "saved" by one exported call, read from the stored row; a command raised from a guarded store's signature
+  and by each of the three entries from a begin hook refused; `remote` and `seed` on the signed-in person's own
+  command refused; the two re-link presses pinned as they stand, the known case; the control: the Undo of his own
+  move).
+- `src/state/msq-s2-u2fix10-gate.test.ts` (U2 fix round 10 — the readers' four proofs over round 9, each red first: a
+  sign-in row, a request to join and an admin's seen requests written or taken away bare, outside every command,
+  refused in the settings write hook's own words, the honest Role box still saving; a member's admin-only marks — the
+  Management tick, a SANS start or ended stretch, the archive's and the delete's record fields — put on in memory,
+  "saved" by the one exported baseline call, then an honest own-row press, refused, each field alone too; and the
+  drift test: every field any of the gate's readers reads, learnt by reading each with a recording stand-in, must
+  move the saved-row test of a recorded person — `state/perms.ts personGateSig`, `personGateReaders`).
+- `src/state/msq-s2-u2fix11-gate.test.ts` (U2 fix round 11 — the readers' proofs over round 10, each red first, Astra's
+  kept as written: a sign-in, a request, a right, a home, the flying plan, a read record, the members' filing switch
+  and the SANS calendar written from a begin hook, a deferred effect or a listener of an honest save, refused as a
+  bare write is — `command/commit.ts isWritingOwnChanges`; a known setting written from there saved only as a command
+  of its own, a member's refused, an admin's on the stream; every row kept one per thing — the bell's Show switch and
+  the "seen" rows — refused bare, their honest writers still saving; a refused command still put back whole, and
+  neither a hand-made store's restore nor the settings store's own, called by hand or swapped, writes a guarded row).
+- `src/state/msq-s2-u2fix12-gate.test.ts` (U2 fix round 12 — the readers' proofs over round 11, each red first: a
+  sign-in, a right and a bell's Show switch written in a hand-made command's own body BEFORE it enlists the settings
+  store, and behind a made-up store under that store's key, refused with nothing kept — `command/commit.ts enlist`
+  (one key, one store; a store joins as it stood when the command began; a refused enlist stands though the body
+  swallows it) and `isWritingOwnChanges(store)`; the engine's rule alone on a store of the test's making, the
+  scheduler's resync order and the posting pass's put-back-then-enlist order still honest; a person changed in memory
+  with the saved roster moved on before the people store is enlisted, `finishPeopleWrite` and the people store's own
+  `restore` and `write` outside a command that has enlisted it; a key object that answers two names stored under
+  the name it was judged by — `engine/hooks.ts store.set`; the honest presses still saving).

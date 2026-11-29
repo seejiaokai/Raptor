@@ -289,7 +289,10 @@ export function datedRowsBreach(before: UnitRows, after: UnitRows, today: string
          `takeBack`, a verified replay of his own step (D148) — as an admin of the squadron the man is in TODAY, the day
          keeping him where he is. 142's admin who moved his own man to 149 from tomorrow could not undo it: on that day the
          rows already read 149, whose admin he is not. Never a hand-made change: a move the master admin saved is not 142's
-         plain admin's to cancel — the full check's F2, state/units-sqn-fixread.test.ts) */
+         plain admin's to cancel — the full check's F2, state/units-sqn-fixread.test.ts.
+         ONE answer for every man in the command: the gate hands it true only where the restore is the timeline's own
+         AND every person, sign-in and squadron row in it is one the step recorded, image for image (perms.ts
+         restoreTakesBack — U2 fix round 9, rule 2: a hand-made cancel joined into a real Undo once rode this) */
       const here = opts.takeBack ? homeUnitOn(before, pid, today, opts.fallback) : null
       if (opts.adminOn && !opts.adminOn(was) && !(here != null && now === here && opts.adminOn(here))) return { code: 'leaves', who: pid, unit: was, date: d }
     }
@@ -368,6 +371,77 @@ export function levelFrom(acct: LevelAccount | null | undefined, unit: string, i
     if (acct.role !== 'admin' || (h != null && !adminRoleHolds(acct, h, iso, r, fallback))) return null
   }
   return g.level
+}
+
+/* WHO MAY GIVE OR END PLAN OF A SQUADRON — AND SO WHO MAY MAKE ITS ADMINS: THE ONE BODY (his D2626: "given and taken away
+   by that squadron's own admins or a master admin, never by a Plan holder"; D2730 Q8, D2806: whoever may give Plan of a
+   squadron is the only one who may make a man its admin; D2730 Q10: only admins who can still sign in; the plan
+   docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md §19.2's definition — the security reader's S1 fix, F3, F7,
+   note 1). True only for:
+   1. a master admin whose role (the role the caller reads — the role in force) is an admin's: a master admin in the member
+      view gives nothing (K1, D2253);
+   2. an account whose home that day is `unit` and whose level there is admin — read through levelFrom's home branch,
+      adminRoleHolds unchanged, its `first` path with it (a new squadron's named first admin, once moved in, is its own
+      admin and gives Plan of it — D2191, D2247). Never his level by a grant (a Plan holder of `unit` gives nothing of it),
+      and never a stored role read beside a home (Viper, 142's admin moved to 149, joins as a member though his account
+      still stores "admin" — K3, D2160).
+   FAILS CLOSED: false for no account, an account switched off, a man archived, deleted or a placeholder, a home that cannot
+   be read, rows not handed in. `acct.role` is the role the caller reads: the doors and the gate hand an admin's role only
+   where both the account and the role in force are an admin's. Pure: the doors' reader (accounts.ts mayGivePlanNow) and
+   the gate's (perms.ts mayGivePlanOf) are thin wrappers over this, so the screen, the doors and the gate give one answer. */
+export function mayGivePlanAt(acct: (LevelAccount & { on?: boolean }) | null | undefined, person: any, unit: string, iso: string, r: UnitRows | null | undefined, fallback: string | null): boolean {
+  if (!acct || !r || acct.on === false) return false
+  if (!person || person.special || person.deleted || person.archived) return false
+  /* his home read FIRST, for a master admin too (U2 fix round 1, fix 3 — Astra 1): R1's "an unreadable home answers no"
+     is every reader's, so a master admin whose home cannot be read gives nothing */
+  const home = homeUnitOn(r, acct.pid, iso, fallback)
+  if (home == null) return false
+  if (acct.master) return acct.role === 'admin'
+  if (home !== unit) return false
+  return levelFrom(acct, unit, iso, r, fallback) === 'admin'
+}
+
+/* WHO A COMMAND MADE AN ADMIN, AND OF WHICH SQUADRON (his D2730 Q8, D2806, D2807, D2903 — the brief
+   docs/superpowers/briefs/2026-11-27-msq-s2-u2-brief.md R2): every man whose ROLE, after the command, is an admin's of the
+   squadron he is at home in today (levelFrom — K3: a moved admin is a member where he is now) and was not before it —
+   keyed by the MAN (a re-link puts an admin's sign-in on a man who had none), judged today, over the accounts and rows
+   before and after. ONE pure helper: the commit gate (perms.ts madeAdminViolation) and the Undo's own check
+   (state/undo-wire.ts makeAdminStuck) ask it, so the two never disagree. A home row alone makes nobody an admin today (a
+   move counts from tomorrow, D2119): the first admin of a new squadron moving in is never caught here. A master admin
+   made one is a master admin's act, judged by its own rules.
+   THE ROLE, WHATEVER HIS SWITCH, HIS ARCHIVE OR ANY MARK (his D2903, 28 Nov 26: "switching a suspended, archived or
+   posted-out admin back on is not making an admin" — whoever may manage the squadron's people may Enable, Restore or
+   take a posting back, and the man returns with the role he had). Round 1's fix 4 read "an admin IN FORCE" here — his
+   sign-in on and his man on the roster — so Enable and Restore counted as making an admin, and a role written while he
+   was out of force did not: a Plan holder of 149 wrote an admin's role on a 149 sign-in that was switched off, or whose
+   man was archived or marked a placeholder, and the next Enable, Restore or lifted mark by one who may brought back an
+   admin nobody entitled had made (the security reader's S1 and S2 — U2 fix round 3, fix 2). Both went with that half:
+   "in force" no longer enters into it, and no mark is watched.
+   HIS ADMIN SEAT HANDED TO ANOTHER SIGN-IN IS MAKING AN ADMIN (U2 fix round 4, part 3 — Fable's proof 1 of the round 3
+   re-read; D2806): keyed by the man alone, a row whose sign-in name changed made nobody an admin here, so Hunter (Plan of
+   149, not its own admin) changed a switched-off 149 admin's sign-in name to a mail of his choosing, pressed Enable
+   (D2903) — and whoever signed in with that mail was 149's own admin. So an admin of his home squadron, after, whose
+   sign-in name is not the one the same man's admin row had before — the row renamed, or deleted and made again under
+   another name — is made one too. A master admin's account is left to its own rules (only a master admin changes it,
+   D2205), and a caller that hands no names asks only the man and the role, as before. */
+export interface MadeAdmin { account: string; pid: string; unit: string }
+type NamedLevelAccount = LevelAccount & { name?: string }
+/* the same man's admin row, now under another sign-in name (the half above) */
+const seatHanded = (x: NamedLevelAccount, y: NamedLevelAccount): boolean =>
+  !y.master && x.name != null && y.name != null && String(x.name) !== String(y.name)
+export function madeAdminsIn(w: {
+  acctB: readonly NamedLevelAccount[]; acctA: readonly NamedLevelAccount[]; rowsB: UnitRows; rowsA: UnitRows; today: string; fallback: string | null
+}): MadeAdmin[] {
+  const out: MadeAdmin[] = []
+  for (const y of w.acctA) {
+    if (y.role !== 'admin' || y.pid == null || y.pid === '') continue
+    const u = homeUnitOn(w.rowsA, String(y.pid), w.today, w.fallback)
+    if (u == null || levelFrom(y, u, w.today, w.rowsA, w.fallback) !== 'admin') continue
+    const x = w.acctB.find(z => String(z.pid) === String(y.pid))
+    if (x && levelFrom(x, u, w.today, w.rowsB, w.fallback) === 'admin' && !seatHanded(x, y)) continue
+    out.push({ account: y.id, pid: String(y.pid), unit: u })
+  }
+  return out
 }
 
 /* the date a move counts from: the next day's start (D2119) — a move typed today never rewrites today */

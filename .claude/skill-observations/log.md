@@ -60,6 +60,8 @@ resolved statuses always carry their resolution date
 
 **Principle:** A helper's report reaches the host as its final reply; a brief that asks for a report file may be refused, and the reply is then the only copy, so save it at once.
 
+met again 28 Nov 26 (chat A216, U2 round 3 and 4 reads): five of seven reader helpers were refused writing `report.md` to the shared notes; most fell back to the shell, two returned text only and the host saved them by hand. Guard proposed: the reader-brief template says "return the report as your final reply AND write it with the shell" — never the file tool for a `.md` report.
+
 ### Observation 917: The shared-folder trap of Observation 787 met again — an opening line written in chat, outside the handoff guide
 **Status:** ACTIONED (2026-11-20) — the skill review of 20 Nov 26 (filed): [CHECK-TOOLS-HARDEN] addition (s): a commit guard beside the push guard refusing a commit when the folder's branch differs from the session's (met 3 and 10 Nov 26); its guide half is in the SH draft with 916 (every opening line, in a reply too)
 **Date:** 10 Nov 26
@@ -1833,6 +1835,7 @@ sides.
 **Issue:** Observation 915 (ACTIONED 20 Nov 26) already said a helper's write of its own report file is refused. A later handoff note advised the opposite (have the helper write its report to a scratchpad file), and on 24 Nov 26 four helpers were refused in a row; each pasted a long report into its hand-back, and saving each reader's report into the repo meant retyping it (about 2,500 tokens each). The rule was written down but a brief template still asked for a file.
 **Suggested improvement:** Guard it in the brief template, not in prose: every helper brief ends with a fixed "Your hand-back" block — a final message of at most N words; every fact as a `FACT` line printed by a script the helper leaves in the repo (re-runnable by the host); the script's raw output saved by the script into the repo's scratch folder. Never "write your report to <file>". Astra alone writes its own report (`codex exec -o`).
 **Principle:** When a delegate cannot persist a document, have it persist a re-runnable script whose output carries the facts, and keep its prose hand-back short; a rule that a template contradicts needs the template fixed.
+- met again 28 Nov 26 (chat A217, the read of four on U2 rounds 4 + 5): all three Claude readers (a fresh Fable, a fresh Opus, the security reader) were refused `report.md` in the hand-back folder and in their own copy, though the brief named both; the host extracted each hand-back from its transcript by a small script (`subagents/agent-<id>.jsonl`, the SubagentHandback input), retyping nothing. Guard proposed again: the reader prompt template asks for the report as the final message only, never a report file.
 
 ### Observation 1049: The publishing tool reads only from the chat's own folder or scratchpad
 
@@ -2155,3 +2158,28 @@ recheck every standing resource (locks, loops, write rights) after a restart, be
 **Issue:** The drawing step ran before the wording step, so the picture showed placeholder words. The owner's answer covered the design but could not cover the words, and a second round was needed for one sentence.
 **Suggested improvement:** in the mock-up guide's steps, when the proposed screen holds new words a person reads, run the wording step (draft, then the fresh review) before the picture is drawn, so one card settles both; mark words "draft" only when the question itself is about the words.
 **Principle:** put a question to the decider once, with everything it will show already in its final form.
+### Observation 1107: An orchestrator's "reading" that narrows a ruling is caught only by the plan's red team
+
+**Status:** OPEN
+**Date:** 28 Nov 26
+**Session context:** chat A212 (S2), writing the decisions on a planner's open points at the head of three builder's briefs; numbered past 1105–1106 on other open branches.
+**Skill:** brainstorming (plan review) / New skill candidate: orchestrator-decisions
+**Type:** open-source
+**Phase/Area:** deciding a planner's open points before a build
+
+**Issue:** two of the orchestrator's own decisions (keep a form open in a case the ruling says closes; stay silent where the ruling says a note shows) were labelled "the agent's reading" and would have been built; both blind red-team readers flagged them independently as narrowing the owner's ruling. A third decision broke the save gate's own day check (a blocker) and was caught the same way.
+**Suggested improvement:** before writing any decision on an open point, read the ruling's full row and test each decision against its literal words: an exception the ruling does not name is either built as ruled or put to the owner — never decided and labelled a reading; and a decision that changes what a saved record carries is checked against the gate's own checks before it is written.
+**Principle:** a label ("reading") does not make a departure from a rule safe; decisions on open points get the same blind read as the plan itself, and a decision's cheapest check is the rule's literal text.
+
+### Observation 1111: A blind reader's copy cut from a lean working copy — export the index, not the commit; and a long test list by filters
+
+**Status:** OPEN
+**Date:** 28 Nov 26
+**Session context:** Chat A212 (S2, Admin → Users across squadrons): four blind reading copies of U2's second fix round, and the host's own test run of 230 files. (Numbered past 1108–1110, taken on other open branches.)
+**Skill:** New skill candidate: blind-read copies (the four-reader code read's set-up); also `raptor-port/docs/walk-scripts.md` / `gates-and-deploy.md` for the test-list trap
+**Type:** internal
+**Phase/Area:** Making the readers' copies; the host's re-run of a fix round
+
+**Issue:** (1) `git archive <sha> | tar -x` from a lean working copy exports the WHOLE commit — every walk picture the lean copy leaves out — 9 GB and more than ten minutes for the first of four copies, the pipe's two processes outliving the stopped command for a while (a removal of the half-made folder failed "Directory not empty" until they ended). An exclude for one picture folder was not enough: the pictures sit in several folders. (2) `npx vitest run $(git ls-files …)` with 230 files failed at once with "The command line is too long" (Windows), and the script went on to the build, so the log's tail looked green until the vitest exit line was read.
+**Suggested improvement:** For a reading copy from a lean worktree at a clean HEAD: `git checkout-index -a --prefix=<copy>/` (it skips what the lean copy leaves out; four copies in about two minutes), after checking HEAD is the commit to read and the tree is clean; then blank the builder's HANDOFF block, remove its report and briefs, add the patches and the brief, and link `node_modules` as a junction. For a long test list: give vitest path FILTERS (`npx vitest run msq- guard src/undo/ …`), never an expanded file list; and a check script tests each step's own exit before going on. Both belong in a short "reading copies" section the four-reader read points to.
+**Principle:** Export from the same view of the tree you work in, not from the full history; and a list that grows with the project is passed as a pattern, never as arguments.

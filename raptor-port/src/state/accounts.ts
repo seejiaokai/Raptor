@@ -76,11 +76,11 @@ import {
   postInProblem, newHomeProblem, type NewPerson,
 } from './roster-add'
 import { HOOKS } from '../engine/hooks'
-import { putNewHome, dropGrantsOfAccount, dropGrantRows, levelOfAccount, levelBefore, homeBefore, todayIso, homeOn, units, unitById, unitRows, grantOfOn, grantRowHolds, lockBreach, rowsDraft, putGrantLine, PLAN_MASTER_ONLY } from './units'
+import { putNewHome, dropGrantsOfAccount, dropGrantRows, levelOfAccount, levelBefore, homeBefore, todayIso, homeOn, units, unitById, unitRows, grantOfOn, grantRowHolds, lockBreach, rowsDraft, putGrantLine, mayGivePlanOn, madeAdminsNow } from './units'
 import { moveFrom, type UnitRows, type Grant, type GrantLevel } from './units-model'
 import type { LockBreach } from './lastadmin'
 import { noticeDay } from './notices'
-import { accessWas, tellAccess } from './acctlines'
+import { accessWas, tellAccess, tellMovesFirst } from './acctlines'
 import { isUnitId, type UnitLevel, type LevelAccount } from './units-model'
 import { validIso } from './flyplan-model'
 
@@ -117,6 +117,11 @@ export type AccountRole = 'admin' | 'main'
    right counts from the Plan's start, and his bell's default for them reads "on" (state/bellsqn.ts bellDefault); written
    by the door that sets the mark (saveAccess, setMaster), it goes with the mark. An Undo restores the row whole. Absent on
    a row from before they were kept (D56): from always. The gate holds every one (perms.ts accountShapeAndMasterViolation). */
+/* (`liveAt`, "the moment this sign-in last came back into force" — U2 fix rounds 2 and 3 — is GONE: his D2908, 28 Nov 26.
+   It existed to rebuild who read a squadron's lines on a move day already past; a move's line now goes once, to the
+   admins of the moment it is sent (acctlines.ts moveTellingsOwed), so no past day is rebuilt and nothing reads it. A
+   stored row or an Undo step's image that still carries one loads without it — readAccounts drops it, no check refuses
+   it — and the next save of that row writes it out. `adminAt` is unchanged: the bell's retirement reads it, D2310.) */
 export interface Account { id: string; name: string; role: AccountRole; pid: string; on: boolean; offBy?: 'po'; seenFrom?: LinePos; createdAt?: number; master?: true; masterFrom?: string; pidFrom?: string; adminOf?: string; adminFrom?: string; adminAt?: number; masterAt?: number; kept?: Record<string, number> }
 /* the master mark as a row keeps it — the mark, and its day where it has one; and the day of the link, where it has one;
    and where the admin role was given, where that is recorded; and the moments (§16 D1′) */
@@ -455,14 +460,26 @@ export function adminsOf(unit: string, iso: string = todayIso(), rows?: UnitRows
    admins (adminOfRequest) — widening one alone would refuse the command that writes the line, or write nothing.
    An account that can sign in (admin role, switched on, its man on the roster) whose level in that squadron that day is
    admin — at home there as its admin, a plain admin holding Plan of it, or the master mark (units-model.ts levelFrom). */
-export function adminLineAudience(unit: string, iso: string = todayIso(), rows?: UnitRows): string[] {
+/* (`accounts`, `person` — THE WORLD TO READ, U2 fix round 9, rule 1 (Fable's 2): the commit gate and the door that
+   writes a squadron's Plan line hand in the accounts and the people AS SAVED before the command (perms.ts buildWorlds,
+   acctlines.ts tellAccess), never the list and the roster in memory, which a page can change outside every command —
+   the readers marked archived on the live roster, or their sign-ins switched off in memory inside a hand-made command,
+   and the gate agreed with the writer that nobody was owed. Not handed in — the posting passes, the screens — it is
+   the live list and roster, as before.) */
+export function adminLineAudience(unit: string, iso: string = todayIso(), rows?: UnitRows,
+  accounts: readonly Account[] = ACCOUNTS_LIST, person: (pid: string) => any = pid => (PEOPLE as any)[pid]): string[] {
   const out: string[] = []
-  for (const a of ACCOUNTS_LIST) {
-    if (a.role !== 'admin' || !a.on || !a.pid || !personOk(a.pid) || (PEOPLE as any)[a.pid].archived) continue
+  for (const a of accounts) {
+    const p = a.pid ? person(a.pid) : null
+    if (a.role !== 'admin' || !a.on || !a.pid || !p || p.special || p.deleted || p.archived) continue
     if ((rows ? levelBefore(levelAcct(a), unit, iso, rows) : levelOfAccount(levelAcct(a), unit, iso)) === 'admin') out.push(String(a.pid))
   }
   return out
 }
+/* (A MOVE'S LINE reads this same audience, over the day it is SENT — his D2908, 28 Nov 26: "Plan of 149 ended: he moved
+   to 150" goes once, to the squadron's admins as they are at that moment, acctlines.ts moveTellingsOwed. The audience
+   "as the records held it on the move day" — adminLineAudienceOn, U2 fix rounds 1 to 3 — is gone with the moments it
+   read: no past day is rebuilt.) */
 /* THE MASTER MARK (multi-squadron batch 1, step 1 — D2191): a master is an admin of every unit and the only one who
    makes a unit or another master. The mark lives on the account row (the database's User.master) and changes only by
    its own command, setMaster below — the commit gate (perms.ts unitRowViolation) refuses a change of it in any other. */
@@ -475,6 +492,12 @@ export const signedInAccount = (): Account | undefined => (SESSION ? accountById
    its link day. */
 export const levelAcct = (a: { id: string; pid: unknown; pidFrom?: string; role: string; master?: boolean; adminOf?: string; adminFrom?: string }, role: string = a.role): LevelAccount =>
   ({ id: a.id, pid: String(a.pid), pidFrom: a.pidFrom, role, master: a.master === true, ...(a.role === 'admin' && a.adminOf ? { adminOf: a.adminOf, adminFrom: a.adminFrom } : {}) })
+/* AN ACCOUNT AS THE MADE-AN-ADMIN HELPER READS IT (units-model.ts madeAdminsIn — U2 fix round 4, part 3): levelAcct's
+   reading with its sign-in name, so a 149 admin's row put on another sign-in reads as an admin made. One body for the
+   doors (makeAdminOfStep below), the gate (perms.ts madeAdminViolation) and the Undo's check (undo-wire.ts
+   makeAdminStuck) */
+export const madeAdminAcct = (a: Parameters<typeof levelAcct>[0] & { name?: string }): LevelAccount & { name?: string } =>
+  ({ ...levelAcct(a), name: a.name })
 /* WHERE AN ADMIN ROLE IS RECORDED AS GIVEN (K3): nothing where the plain reading already makes him an admin of the
    squadron he is in today (a man who has not moved since his first home row — every seeded admin, every new account);
    else his squadron of today, from today — an admin made after his move. `a` — the row as it will be saved. */
@@ -494,6 +517,84 @@ export const levelIn = (accountId: any, unit: string, iso: string): UnitLevel | 
   return levelOfAccount(a ? levelAcct(a) : null, unit, iso)
 }
 const canSignInAsAdmin = (a: Account) => isAdminAccount(a) && a.on && personOk(a.pid)
+
+/* MAY THE SIGNED-IN PERSON GIVE OR END PLAN OF THIS SQUADRON — AND SO MAKE A MAN ITS ADMIN (his D2626; D2730 Q8, D2806;
+   D2730 Q10 — the brief docs/superpowers/briefs/2026-11-27-msq-s2-u2-brief.md R1): the doors' and the screen's reader of
+   the one body (units-model.ts mayGivePlanAt, through units.ts mayGivePlanOn). The signed-in account, the role in force
+   (roleOf — an admin's only where the account's role is an admin's too, so a master admin in the member view gives
+   nothing), the live rows, his person and today. FAILS CLOSED: nobody signed in, or a session with no account behind it
+   (a probe's, a hand-made test's), answers no — the door no longer leaves a Plan to the gate (the security check's F7).
+   It lives here, not in units.ts, because units.ts already imports from this file; an installed hook there would answer
+   "no" in every test that never loads perms.ts. */
+export function mayGivePlanNow(unit: string): boolean {
+  const mine = signedInAccount()
+  if (!mine) return false
+  const role = roleOf() === 'admin' && mine.role === 'admin' ? 'admin' : 'main'
+  return mayGivePlanOn({ ...levelAcct(mine, role), on: mine.on }, (PEOPLE as any)[mine.pid], unit, todayIso(), unitRows())
+}
+/* THE SAME QUESTION OF THE ACCOUNT ITSELF, WHATEVER VIEW HE IS IN (U2 fix round 1, fix 1 — opus1 F1): the account's own
+   role in place of the role in force; otherwise mayGivePlanNow's body, failing closed the same. Asked only by the Undo's
+   two stuck checks (undo-wire.ts planRestoreStuck, makeAdminStuck), which say "blocked for good": the member view is
+   not a lost right — it is the timeline's "Switch back to the admin view to undo that." (D292, mayReverse), and once he
+   is back the step goes through. mayGivePlanNow stays for the apply (grantCtx's mayPlan), the doors and the screen. */
+export function mayGivePlanByAccount(unit: string): boolean {
+  const mine = signedInAccount()
+  if (!mine) return false
+  return mayGivePlanOn({ ...levelAcct(mine), on: mine.on }, (PEOPLE as any)[mine.pid], unit, todayIso(), unitRows())
+}
+/* THE WORDS OF WHO MAY (each his, exactly — the brief's §4): a squadron's number, else its id */
+const numOfUnit = (unit: string | null | undefined): string => (unit ? String(unitById(unit)?.num ?? unit) : '')
+/* the line's sentence — the greyed Plan's, and every Plan door's refusal (D2626, final on the section page, D2730) */
+export const planWords = (unit: string): string => {
+  const n = numOfUnit(unit)
+  return `Only ${n}'s own admins or a master admin can give or end Plan of ${n}.`
+}
+/* the Role box's grey line, and every door's refusal of making a man an admin (D2806; the door's use is the agent's
+   reading B6, named in the U2 report) */
+export const makeAdminWords = (unit: string): string => {
+  const n = numOfUnit(unit)
+  return `Only ${n}'s own admins or a master admin can make an admin of ${n}.`
+}
+/* THE SIGN-IN BOX'S GREY LINE ON A ROW OF THAT SQUADRON'S ADMIN, AND EVERY DOOR'S REFUSAL OF CHANGING THAT SIGN-IN (his
+   D2907, 28 Nov 26 — these words exactly): changing the sign-in of an admin of his home squadron hands his admin seat to
+   another sign-in (makeAdminOfStep below), so it is refused to one who may not make an admin of it — said in the words
+   of what he is doing; a role changed to admin keeps Q8's own sentence (makeAdminWords above) */
+export const signInWords = (unit: string): string => {
+  const n = numOfUnit(unit)
+  return `Only ${n}'s own admins or a master admin can change a ${n} admin's sign-in.`
+}
+/* the refused Undo (his D2807 — the curly apostrophe, as the app's other Undo words: the planning read's B4; the
+   squadron's possessive curly too, so the one note — with the app's tail " Press Undo again for: Osprey’s role." —
+   carries one kind of apostrophe: Fable's word review, U2 fix round 1, fix 9) */
+export const makeAdminUndoWords = (unit: string): string => {
+  const n = numOfUnit(unit)
+  return `Only ${n}’s own admins or a master admin can make an admin of ${n}, so this can’t be undone.`
+}
+/* Q8 AT A DOOR (his D2730 Q8, D2806): a man whose role is made an admin's of `unit` is refused for one who may not give
+   Plan of it — `unit` his home that day (or, for a man the door makes, where his home will be); no home known (a shared
+   store before its rows) fails closed, as the reader does. Asked of the ROLE alone, whatever his sign-in's switch or his
+   archive: switching an admin back on, or restoring him, is not making one (his D2903) */
+export function makeAdminProblem(unit: string | null | undefined, words: (unit: string) => string = makeAdminWords): string | null {
+  if (!unit) return 'This change could not be saved.'
+  return mayGivePlanNow(unit) ? null : words(unit)
+}
+/* Q8 OVER A WHOLE STEP AT A DOOR (U2 fix round 4, part 3 — Fable's proof 1 of the round 3 re-read; D2806): every man the
+   step leaves an admin of his squadron who was not, by the one helper the gate and the Undo ask (units.ts
+   madeAdminsNow), so a door never lets through what the gate refuses as "That did not save". Its new half is the sign-in
+   name: Hunter (Plan of 149, not its own admin) changed a switched-off 149 admin's sign-in name to a mail of his
+   choosing and pressed Enable (D2903), and whoever signed in with that mail was 149's own admin. Handing a man's admin
+   seat to another sign-in is making an admin, refused — since his D2907 (28 Nov 26) in the sign-in's own sentence
+   (signInWords), the one the sign-in box's grey line says; a man the step makes an admin by his role or his man keeps
+   Q8's. Which is which, by the same helper again without the names (it then asks only the man and the role, as before):
+   a man it names only with them is a seat handed on. `list` — the accounts the step leaves; `rows` — the rows it leaves
+   (none: as they stand) */
+function makeAdminOfStep(list: readonly Account[], rows?: UnitRows): string | null {
+  const w = { rowsB: unitRows(), rowsA: rows ?? unitRows(), today: todayIso() }
+  const made = madeAdminsNow({ ...w, acctB: ACCOUNTS_LIST.map(madeAdminAcct), acctA: list.map(madeAdminAcct) })
+  const byRole = new Set(madeAdminsNow({ ...w, acctB: ACCOUNTS_LIST.map(a => levelAcct(a)), acctA: list.map(a => levelAcct(a)) }).map(m => m.account))
+  for (const m of made) { const q = makeAdminProblem(m.unit, byRole.has(m.account) ? makeAdminWords : signInWords); if (q) return q }
+  return null
+}
 
 /* NEVER A SQUADRON LEFT WITH NO ADMIN OF ITS OWN (D2184 Q10 — "and so is any later step that would cause it, such as
    removing another admin"; the full check's reads, 18 Nov 26: the lock counted every squadron's admins as one, so 142's
@@ -524,8 +625,9 @@ export function lockProblemFor(d: { list?: readonly any[]; person?: (pid: string
 /* THE LOCK'S ONE WORDS TABLE (the reshape plan §5.2): today — "Kestrel is 149's last admin. Make another admin of 149
    first." (D2184 Q10); a later date — the approved drawing's "Kestrel is 149's last admin from Fri 27 Nov, when Osprey
    moves to 142. Make another admin of 149 first." (D2217 Q15, picture 9b); and to one who cannot make an admin of that
-   squadron — neither a master admin nor its admin at home or by Plan — "… Only a master admin or an admin of 150 can make
-   another." (his D2246). The whole app's: ADMIN_LOCK. */
+   squadron — "… Only 149's own admins or a master admin can make another." (his D2806, which replaced D2246's words), or,
+   where the squadron has no admin of its own, "… Only a master admin can make another." (his D2816). The whole app's:
+   ADMIN_LOCK. */
 export function lockWords(b: LockBreach, rows?: UnitRows): string {
   if (b === 'app') return ADMIN_LOCK
   const numOf = (u: string | null) => (u ? String(unitById(u)?.num ?? (rows ? rows.units.find(x => x.id === u)?.num : undefined) ?? u) : '')
@@ -533,9 +635,14 @@ export function lockWords(b: LockBreach, rows?: UnitRows): string {
   const goneAcct = b.gone ? accountById(b.gone) : undefined
   const cs = goneAcct ? accountCallsign(goneAcct) : ''
   if (!cs) return `At least one admin of ${num} must keep access`
+  /* WHO CAN MAKE ANOTHER (his D2806, D2816 — U2's R5): the reader who may make an admin of the squadron (its own admin, a
+     master admin — mayGivePlanNow) reads the approved words (D2184 Q10); anyone else is told who can — its own admins or
+     a master admin where the squadron had an admin of its own on that date, a master admin alone where it had none. No
+     Plan holder of the squadron counts any longer as one who can make another. Nobody signed in (no account behind the
+     session): the approved words, as before. In the dated form too. */
   const mine = signedInAccount()
-  const can = !mine || mine.master === true || levelOfAccount(levelAcct(mine, 'admin'), b.unit, todayIso()) === 'admin'
-  const tail = can ? `Make another admin of ${num} first.` : `Only a master admin or an admin of ${num} can make another.`
+  const tail = !mine || mayGivePlanNow(b.unit) ? `Make another admin of ${num} first.`
+    : b.own ? `Only ${num}'s own admins or a master admin can make another.` : 'Only a master admin can make another.'
   const mover = b.cause && b.date > todayIso() ? (PEOPLE as any)[b.cause.pid]?.cs : ''
   if (mover && b.cause!.to) return `${cs} is ${num}'s last admin from ${noticeDay(b.date)}, when ${mover} moves to ${numOf(b.cause!.to)}. ${tail}`
   return `${cs} is ${num}'s last admin. ${tail}`
@@ -555,11 +662,12 @@ function otherSquadronProblem(pid: string): string | null {
 }
 /* WHO MAY LINK A SIGN-IN TO ANOTHER PERSON (fix read 10, fault D; the reshape plan §4.3 guardrail 1, refined by the Plan
    audit's PA3 — D2199, D2201, D2241). The re-link drops every right of the sign-in in its own command (updateAccount), so
-   the line guards the drop: a sign-in holding a Plan that HOLDS today is re-linked only by a master admin (taking Plan is
-   a master admin's alone — D2199); one holding a View that holds today, by an admin of that squadron — at home or by Plan
-   — or a master admin. Ended rows decide nothing: a right that holds nothing gives nothing, so dropping one is no act for
-   its squadron (§14 item 6). The gate holds the same (perms.ts G4). A master's own account is a master's alone already
-   (masterChangeProblem). The words: a View's, D2241's; a Plan's, the master admin's alone (PH1). */
+   the line guards the drop: a sign-in holding a Plan that HOLDS today is re-linked only by one who may end that Plan —
+   that squadron's own admins or a master admin (his D2626; the rule asked, mayGivePlanNow); one holding a View that holds
+   today, by an admin of that squadron — at home or by Plan — or a master admin. Ended rows decide nothing: a right that
+   holds nothing gives nothing, so dropping one is no act for its squadron (§14 item 6). The gate holds the same (perms.ts
+   G4). A master's own account is a master's alone already (masterChangeProblem). The words: a View's, D2241's, as built;
+   a Plan's, his D2730 Q12. */
 function relinkRightsProblem(a: Account): string | null {
   const mine = SESSION ? accountById(SESSION.user) : undefined
   if (mine?.master) return null
@@ -568,7 +676,10 @@ function relinkRightsProblem(a: Account): string | null {
     const g = grantOfOn(levelAcct(a), u, today)
     if (!g) continue
     const num = unitById(u)?.num ?? u
-    if (g.level === 'admin') return `This sign-in holds a right in ${num}. Only a master admin can link it to another person.`
+    if (g.level === 'admin') {
+      if (mayGivePlanNow(u)) continue
+      return `This sign-in holds a right in ${num}. Only ${num}'s own admins or a master admin can link it to another person.`
+    }
     if (mine && levelOfAccount(levelAcct(mine, 'admin'), u, todayIso()) === 'admin') continue
     return `This sign-in holds a right in ${num}. Only a master admin or an admin of ${num} can link it to another person.`
   }
@@ -698,6 +809,8 @@ export function addAccount(nameIn: any, pid: string, role: AccountRole): string 
   if (!mayManageAccounts()) return 'Only an admin can add an account'
   const name = normName(nameIn)
   const bad = requestNotHis(requestByName(name)) || nameProblem(name) || pidProblem(pid) || otherSquadronProblem(pid) || (isAccountRole(role) ? null : 'Pick member or admin')
+    /* (Q8 — D2730, D2806: an admin's account is given only by one who may make an admin of his squadron) */
+    || (role === 'admin' ? makeAdminProblem(homeOn(pid, todayIso())) : null)
   if (bad) return bad
   return commitIntent('account.add', null, () => {
     writeAccounts([...ACCOUNTS_LIST, adminRecFor({ id: newAccountId(), name, role, pid, on: true, ...newAccountStamp() })])
@@ -748,6 +861,18 @@ export function updateAccount(id: string, patch: { name?: any; role?: AccountRol
   }
   if (patch.on !== undefined) { next.on = !!patch.on; delete next.offBy }   // a hand Suspend / Enable is the admin's own
   const next0 = next.role !== 'admin' || patch.role === 'admin' || next.pid !== a.pid ? adminRecFor(next) : next
+  /* Q8 (his D2730 Q8, D2806): a role change to admin, or a re-link that leaves a man an admin of his squadron who was not
+     one, only by one who may make an admin of that squadron — its own admins or a master admin, never a Plan holder of it;
+     the re-link's refusal in the same sentence (the agent's reading, B6 — named in the U2 report) */
+  if (next0.role === 'admin' && (patch.role === 'admin' || next0.pid !== a.pid) && !(next0.pid === a.pid && adminNow(a)) && adminNow(next0)) {
+    const q = makeAdminProblem(homeOn(next0.pid, todayIso()))
+    if (q) return q
+  }
+  /* ENABLE IS NOT MAKING AN ADMIN (his D2903, 28 Nov 26 — "switching a suspended, archived or posted-out admin back on
+     is not making an admin": whoever may manage that squadron's people may do it, and the man returns with the role he
+     had). Round 1's fix 4 asked Q8 here of an admin's sign-in switched off → on (the agent's reading of R2 then); it is
+     gone, with its twins on Restore and the posting's take-backs (leavewar/sync.ts) and the "in force" half of the
+     gate's helper (units-model.ts madeAdminsIn). A role changed to admin in the same call is still asked, just above. */
   /* A RE-LINK CARRIES NO RIGHT (the reshape plan §4.3, guardrail 1): every right of the sign-in, holding or ended, goes in
      the re-link's own command, whoever re-links (who may, relinkRightsProblem above); the man now on the sign-in is given
      what he needs anew. MAKING A PLAN HOLDER A MEMBER (the Plan audit's PA2; his D2250, replacing R7's D2248): any admin
@@ -765,12 +890,20 @@ export function updateAccount(id: string, patch: { name?: any; role?: AccountRol
   const planIds = new Set(plans.map(g => g.id))
   const rowsA = relink ? rowsDraft(unitRows(), { dropGrants: g => g.account === a.id })
     : plans.length ? rowsDraft(unitRows(), { dropGrants: g => planIds.has(g.id) }) : undefined
+  /* (Q8 over the whole step where the sign-in name changes — an admin of his squadron's seat handed to another sign-in:
+     makeAdminOfStep above) */
+  if (next.name !== a.name) { const q = makeAdminOfStep(list, rowsA); if (q) return q }
   const locked = lockProblem(list, undefined, rowsA)
   if (locked) return locked
   /* a sign-in name taken by a rename answers a request waiting under it, as adding an
      account does (Fable's scenario read, 26 Sep 26: the request stayed listed, could never
      be approved — "already has an account" — and kept the Admin tab's count up) */
   const answered = next.name !== a.name && !!requestByName(next.name)
+  /* HIS OWN DUE MOVES ARE TOLD FIRST (U2 fix round 4, part 2 — acctlines.ts tellMovesFirst): what a move not yet told
+     ended is read from this account and its rights as they stand, so a role change here loses his own "Made a member"
+     line and a re-link the whole telling, 149's admins' lines with it. Told before this door's own snapshot and commit,
+     outside any command; nothing where no move of his is due. */
+  tellMovesFirst(a.id)
   return commitIntent('account.update', null, () => {
     writeAccounts(list)
     if (relink) dropGrantsOfAccount(a.id)
@@ -816,8 +949,8 @@ export function setMaster(id: string, on: boolean): { ok: boolean; message?: str
      master admin's account only by a master admin, the mark a master admin's alone to set or clear, the role an admin's
      of his own squadron (otherSquadronProblem); a row where only another squadron's line changed asks none of these
      (Kestrel giving Hunter View of 149 — R-O3b);
-   - each squadron's line → setGrant / removeGrant's for that squadron: Plan given, changed or taken only by a master admin
-     (PA1); View given or taken by an admin of that squadron (R5 — D2336's words); Plan only on an admin's account, judged
+   - each squadron's line → setGrant / removeGrant's for that squadron: Plan given, changed or taken only by that squadron's
+     own admins or a master admin (his D2626 — mayGivePlanNow); View given or taken by an admin of that squadron (R5 — D2336's words); Plan only on an admin's account, judged
      on the role AFTER the Save (Member → Admin with Plan in one Save passes — R-O3c); never his own squadron; never one
      given between a move saved and its day; never on a master admin's account (R4: "Full access", no buttons);
    - the last-admin and last-master locks once, over the whole state the Save leaves.
@@ -867,6 +1000,9 @@ export function saveAccess(id: string, want: AccessSave): string | null {
     if (masterOnly) return masterOnly
     if (masterCh && !actorMaster) return MASTER_ONLY_WORDS
     if (roleCh || nameCh) { const other = otherSquadronProblem(a.pid); if (other) return other }
+    /* Q8 (his D2730 Q8, D2806): Admin picked — a member made one, or a moved admin re-made (`remade`) — only by one who may
+       make an admin of his squadron that day; said before anything of the Save is written, the rename and the lines with it */
+    if (roleCh && roleAfter === 'admin') { const q = makeAdminProblem(homeOn(a.pid, today)); if (q) return q }
   }
   /* (a rename onto a waiting request's name answers it — only an admin of its squadron, §15 D12; as updateAccount) */
   if (nameCh) { const bad = requestNotHis(requestByName(nameAfter)) || nameProblem(nameAfter, a.id); if (bad) return bad }
@@ -882,7 +1018,8 @@ export function saveAccess(id: string, want: AccessSave): string | null {
     if (homeOn(a.pid, today) === ln.unit) return 'That is his own squadron — his role there is set on his account'
     if (masterAfter && ln.to) return 'This change could not be saved.'
     const plan = ln.to === 'admin' || ln.had?.level === 'admin'
-    if (plan && !actorMaster) return PLAN_MASTER_ONLY
+    /* (Plan of that squadron given, raised, lowered or ended only by its own admins or a master admin — his D2626) */
+    if (plan && !mayGivePlanNow(ln.unit)) return planWords(ln.unit)
     if (!plan && !(mine && levelOfAccount(levelAcct(mine, 'admin'), ln.unit, today) === 'admin')) return `Only an admin of ${u.num} can give access to ${u.num}.`
     if (ln.to === 'admin' && roleAfter !== 'admin') return 'Plan is for admins only.'
     if (ln.to === 'admin' && !adminNow(next0)) return 'This change could not be saved.'
@@ -898,10 +1035,16 @@ export function saveAccess(id: string, want: AccessSave): string | null {
   const list = ACCOUNTS_LIST.map(x => (x.id === a.id ? next0 : x))
   if (masterCh && !list.some(x => x.master && x.role === 'admin')) return 'At least one master admin must be left'
   const rowsA = rowsDraft(unitRows(), { dropGrants: g => gone.has(g.id), grants: laid })
+  /* (Q8 over the whole Save where the sign-in name changes — an admin of his squadron's seat handed to another sign-in:
+     makeAdminOfStep above) */
+  if (nameCh) { const q = makeAdminOfStep(list, rowsA); if (q) return q }
   const locked = lockProblem(list, undefined, rowsA)
   if (locked) return locked
   const accountCh = roleCh || masterCh || nameCh
   const answered = nameCh && !!requestByName(nameAfter)
+  /* (his own due moves told first — acctlines.ts tellMovesFirst: a role rewritten here loses "Made a member: you moved
+     to 150" from a move not yet told; before this door's own snapshot and commit, outside any command) */
+  tellMovesFirst(a.id)
   return commitIntent('account.access', null, () => {
     if (accountCh) writeAccounts(list)
     if (answered) writeReqs(ACCESS_REQS.filter(r => r.name !== nameAfter))
@@ -922,6 +1065,8 @@ export function approveRequest(reqId: string, pid: string, role: AccountRole): s
   const h = homeOn(pid, todayIso())
   if (h && h !== rq.unit) return 'That did not save'
   const bad = nameProblem(rq.name) || pidProblem(pid) || otherSquadronProblem(pid) || (isAccountRole(role) ? null : 'Pick member or admin')
+    /* (Q8 — D2730, D2806: approved as an admin only by one who may make an admin of the squadron he asked to join) */
+    || (role === 'admin' ? makeAdminProblem(rq.unit) : null)
   if (bad) return bad
   /* linked to a man already on the roster, he keeps the squadron he has — no home is written here: a new home row moved
      the man linked into the approving admin's squadron from today (the full check, 18 Nov 26). A NEW man's home is
@@ -1260,6 +1405,9 @@ export function addPersonAndAccount(nameIn: any, np: NewPerson, role: AccountRol
   if (!mayManageAccounts() || !mayManageRoster()) return 'Only an admin can add a person'
   const bad = newHomeProblem(unit, 'Only an admin can add a person') || requestNotHis(requestByName(name)) || nameProblem(name) || newPersonProblem(np) || (isAccountRole(role) ? null : 'Pick member or admin')
     || (postIn !== undefined ? postInProblem(postIn) : null)
+    /* (Q8 — D2730, D2806: added as an admin only by one who may make an admin of the squadron his home will be — the one
+       named, else the page's, as putNewHome writes it) */
+    || (role === 'admin' ? makeAdminProblem(unit ?? pageUnit('own')) : null)
   if (bad) return bad
   return saidOf(commitPeopleSettingsIntent('account.addNew', null, txn => {
     const pid = putNewPerson(np)
@@ -1283,6 +1431,8 @@ export function approveRequestNew(reqId: string, np: NewPerson, role: AccountRol
   const unit = rq.unit
   const bad = nameProblem(rq.name) || newPersonProblem(np) || (isAccountRole(role) ? null : 'Pick member or admin')
     || (postIn !== undefined ? postInProblem(postIn) : null)
+    /* (Q8 — D2730, D2806: as approveRequest — the squadron he asked to join) */
+    || (role === 'admin' ? makeAdminProblem(unit) : null)
   if (bad) return bad
   return saidOf(commitPeopleSettingsIntent('access.approveNew', null, txn => {
     const pid = putNewPerson(np)

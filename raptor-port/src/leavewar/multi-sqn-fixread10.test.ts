@@ -5,6 +5,7 @@
    is the master (`ad`); Kestrel and Osprey are 149's (`ad9`, `us9`); Outlaw (`casper`) a 142 man. Harness as
    leavewar/multi-sqn-fixread9.test.ts. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setBellSquadron } from '../state/bellsqn'
 import { storeBackend, HOOKS, store as settingsStore } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession, writeInputsBatch } from '../state/store'
@@ -80,7 +81,10 @@ const shown = (pid: string, id: string) => noticesFor(pid).some(n => n.id === id
 /* (HIS BELL'S SWITCH — batch 1's second half §7 item 3, §16 D5′; D2198: once a master admin's home is 149, 142's lines not
    about him are off on his bell by default. These tests are about the move's rule, so the old squadron is switched on, as
    he would switch it, before the line is looked for) */
-const bellOn = (pid: string, u: string) => { const k = `bellsqn:${pid}`; const v: any = settingsStore.get(k, null) || {}; settingsStore.set(k, { ...v, [u]: true }) }
+/* (U2 fix round 11, R10-2: a bell switch is no longer written bare — the settings write hook refuses it outside its own
+   command. So the man presses his own switch, as the comment above always said he would: signed in as him, through
+   the bell's own door, state/bellsqn.ts setBellSquadron. Every caller signs in as someone else straight after.) */
+const bellOn = (pid: string, u: string) => { const [n, p] = (pid === 'stiff' ? ['ad', 'a'] : ['ad2', 'a2']); signInAs(n, p); expect(setBellSquadron(u, true)).toBe(true) }
 /* Outlaw (`casper`) as a plain 142 admin — as the gate reads an actor (fix read 7's harness) */
 const outlaw = { id: 'acoutlaw', role: 'admin', personId: 'casper', session: null }
 const asOutlaw = (changes: any[], type = 'inputs.batch'): any => ({ type, origin: 'user', actor: outlaw, changes })
@@ -332,7 +336,8 @@ describe('fault D — a right that changes hands through the account row is a ri
     const r1 = updateAccount('acad2', { pid: spare! })
     const r2 = updateAccount('acus9', { pid: 'prowler' })
     accountsLoad(); unitsLoad()
-    expect({ r1, r2, back: shown('prowler', l.id) }).toEqual({ r1: null, r2: 'This sign-in holds a right in 142. Only a master admin can link it to another person.', back: false })
+    /* (RE-POINTED AT U2 — his D2730 Q12: the words name who can, 142's own admins or a master admin) */
+    expect({ r1, r2, back: shown('prowler', l.id) }).toEqual({ r1: null, r2: 'This sign-in holds a right in 142. Only 142\'s own admins or a master admin can link it to another person.', back: false })
     expect(hunterAcct().pidFrom, 'the re-link dated today').toBe('2026-07-18')
   })
   it('(F10-4) Saber re-links Kestrel\'s account (Plan of 142 from 15 Jul) to Hunter on 18 Jul: allowed, dated 18 Jul, the retired line stays off — and through its Undo and Redo', () => {
