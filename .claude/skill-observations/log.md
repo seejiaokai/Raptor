@@ -1975,3 +1975,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** Two chats put a product question to him (keep the rule or drop it) while his report that the rule "did not work" stood unreproduced, and one recommendation leaned on the rule being broken. A ten-minute run on the real app showed the rule works for an ordinary man; the demo's only Meeting and Appointment belong to men hidden from that screen by a separate setting, which most likely explains what he saw.
 **Suggested improvement:** In Phase 1, add: when a user's report of "X does not show" sits beside a decision about X, reproduce it first with at least two subjects of different kinds (one ordinary, one with any visibility setting the screen applies), and put the finding to him with the question.
 **Principle:** A reported fault and a design question about the same rule are untangled by reproduction first; a filter that hides a subject looks exactly like a rule that fails.
+
+### Observation 1121: Mark an older ruling's full row by its cells, never by counting separators
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 200, recording his D2958, which narrows two older rulings (D2883, D2926); numbered past 1120, held by another branch
+**Skill:** New skill candidate: record-a-ruling (the steps at the head of DECISIONS.md)
+**Type:** open-source
+**Phase/Area:** step 2, the mark written into an older row
+
+**Issue:** A one-off script put the "NARROWED BY" mark into each older row by counting table separators from the row's start; it counted one too many and wrote both marks into the last column instead of the meaning column. The document check caught it ("its full row carries no mark"), and the marks were moved by splitting each row into its cells.
+**Suggested improvement:** Give the ruling mover a mark command (an id, a kind and the words), or at least name in the steps that a row is split on " | " into its five cells and the mark goes first in cell four. A hand script should never count separators.
+**Principle:** When a tool edits one field of a table row, address the field by splitting the row into its fields, never by counting separators from the left: a leading separator makes the count off by one, and the wrong field still looks well formed.
