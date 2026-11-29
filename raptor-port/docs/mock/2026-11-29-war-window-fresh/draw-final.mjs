@@ -169,6 +169,23 @@ const FRAMES = [
     { id: `d40${o}-hours-both`, role: 'ad', who: CUT, iso: '2026-12-22', date: 'Tue 22 Dec', sizes: 'p', add: { dur: 'PM', label: 'Add', fold: 'closed' },
       cards: [{ box: LL, t: 'LL', main: 'Approved · 10:00–15:00', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: [k, 'pen'], rmk: true }],
       marks: [['[data-fr="' + k + '"]', '1'], ['[data-fr="pen"]', '2', 'r']] }]),
+  /* his "show me what the app will display while walking through a short scenario … from single input to adding an input to
+     clicking the 2 new input and edit icons" (30 Nov 26): one day, Cutter's Tue 1 Dec, step by step; "Tap" marks the next press */
+  ...(() => {
+    const D = { role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'p' }
+    const ll = (on, kind = 'LL') => ({ box: `c k-${kind.toLowerCase()} s-a whole`, t: kind, main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: [on ? 'penOn' : 'pen'], rmk: true, ...(on ? { edit: { dur: 'AM', leave: kind, tail: 'range' } } : {}) })
+    const cse = { box: 'c k-cse s-a whole', t: 'CSE', main: 'PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: ['win3'], rmk: true }
+    return [
+      { ...D, id: 's1-empty-day', add: { dur: 'AM', keepRmk: true, label: 'Add' }, cards: [], marks: [['.fr-addzone [data-testid="bid-LL"]', 'Tap', 't']] },
+      { ...D, id: 's2-one-leave', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(true)], marks: [['.rd-addbtn', 'Tap', 't']] },
+      { ...D, id: 's3-add-open', add: { dur: 'PM', label: 'Add', fold: 'open' }, cards: [ll(false)], marks: [['[data-testid="bid-extra-row"]', 'Tap CSE', 't'], ['.rd-addhead', 'or Tap to hide', 'r']] },
+      { ...D, id: 's4-two-entries', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(false), cse], marks: [['.rd-card[data-rd="2"] [data-fr="win3"]', 'Tap', 'l']] },
+      { ...D, id: 's6-pencil-open', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(true), cse], marks: [['.rd-card[data-rd="1"] [data-testid="bid-OL"]', 'Tap OL', 't']] },
+      { ...D, id: 's7-now-ol', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(true, 'OL'), cse], marks: [['.rd-card[data-rd="1"] [data-fr="pen"]', 'Tap to close', 'l']] },
+      { ...D, id: 's8-all-closed', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(false, 'OL'), cse], marks: [] },
+      { ...D, id: 's9-one-hidden', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(false)], marks: [] },
+    ]
+  })(),
   { id: 'd26-am-folded', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'pd', add: { dur: 'PM', label: 'Add', fold: 'closed' },
     cards: [{ box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }],
     marks: [['.rd-addbtn', '1', 't']] },
