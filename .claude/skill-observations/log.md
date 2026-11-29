@@ -2159,3 +2159,16 @@ recheck every standing resource (locks, loops, write rights) after a restart, be
 **Suggested improvement:** Name the subjects, not only the step, in the trigger of a read-first rule (security, access, who enforces), and before any claim about what a platform will enforce, quote the record that says so in the answer. Done here by his D2956.
 **Principle:** A read-first trigger keyed to a project phase misses questions that reach the same facts under another name; key it to the subjects, and make a claim about enforcement cite its source.
 
+
+### Observation 1123: A designer read a "not a finding" rule as a ban on setting up the walk
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 218, the FULL bug check of D2826 (Admin → Users' add form at a person's own midnight move); numbered past 1122, the highest on any open branch
+**Skill:** New skill candidate: scenario-design brief (the bug-check order §4, "before a brief leaves")
+**Type:** open-source
+**Phase/Area:** the scenario designer's brief, its "not findings" list
+
+**Issue:** The brief told both blind designers that a road needing code typed into the browser's developer tools is not a finding. One designer read it as forbidding the walk to plant a fixture the app has no control for (a person's move between squadrons), and marked 13 of its 36 scenarios unwalkable. The other designer planted the fixture, as earlier drawings had done. The host had to rule between them.
+**Suggested improvement:** Every designer's and walker's brief that lists what is not a finding adds one line: "this governs which roads count as findings, not how a walk sets up a state the app has no control for; such a fixture is planted, said so on the sheet, and any fault on it is re-checked against the real door".
+**Principle:** A rule scoped to judging results must say it is not a rule about test set-up, or a careful reader will apply it to both.
