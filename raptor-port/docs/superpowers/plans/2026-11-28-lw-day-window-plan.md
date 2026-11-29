@@ -133,7 +133,7 @@ Mark: **HAS** (already right) · **CHANGES** (this build) · **MUST NOT, because
 | Course, OD, Other, Attach — b5 | today: held-day line, read only | MISSING: Move, Delete, Remarks · till · Document, pencil (D2886, D2892); add part stays below (D1552, D2924) |
 | Two entries on a day — b6 | today: `DayListSheet`, no add part | CHANGES: cards, then the last row; the add part where a half is free |
 | OIL award on the day — b6 | today: Edit… · Delete in the list (admin) | HAS — moved into its card unchanged; **MUST NOT** change, because every OIL rule is the OIL page's (D1209) |
-| OIL the schedule earned (FO*/HO*) | read only | HAS as a card with no buttons; MUST NOT gain any, because the published schedule owns it |
+| OIL the schedule earned (FO*/HO*) | read only | HAS as a card with no buttons; MUST NOT gain any, because the published schedule owns it. HAS one link under it, "Show on the schedule ›", to View-only Sched on that day, all his pucks lit — his D2963 (29 Nov 26) |
 | A replaced-bid notice on the day | today: a list line with its acknowledge | MUST NOT, since his D2957 (29 Nov 26): the bell line alone tells him — no notice, "!" or "OK, seen" on the war (R9 dropped) |
 | Refused bid | today: lit Refused, Approve grey | HAS — card (D2881 look already live) |
 | Group leave — b7, b7b | today: a read-only line on each man's day | MISSING: pucks, Change · 3 pax · Cutter, pencil, Move · Delete (step 16; questions Q1, Q2) |
@@ -1149,7 +1149,7 @@ the time he changed it; leave filed on the Inputs page and moved by an admin on 
    section, one rejected input waiting (Q6).
 9. A member looking at another man's day: read-only cards.
 10. A refused bid's card.
-11. An OIL the schedule earned (FO* / HO*) as a card with no buttons.
+11. An OIL the schedule earned (FO* / HO*) as a card with no buttons. **His D2963 (29 Nov 26): plus the link "Show on the schedule ›" under it, opening View-only Sched on that day with all his pucks lit (drawn q8h-card, q8h-landing).**
 12. A replaced-bid notice as a card. **Dropped by his D2957 (29 Nov 26): the bell alone; the notice goes.**
 (Item 2 is drawn for an admin and for the leave's own member, who has no Move there.)
 

@@ -133,6 +133,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - The colleague's app's SC and its meaning of OD are not taken over: OIL earned is credited as FO (a whole day) and HO (half a day), and OD means overseas duty, as the app already has it [D1162, D1163].
 - The two ways of deleting a counter stay as they are: the cross in Rearrange deletes at once and asks nothing, Undo bringing the counter back, and "Delete counter" in the counter's own window still asks "Really delete?" [D677].
 - An FO or HO the published schedule credited keeps its star as a letter after its code — "FO*", "HO*" — as built, never a corner mark [D1306].
+- On the war's day window an earned FO* or HO* card has no buttons, only the link "Show on the schedule ›", which opens View-only Sched on that day with all his pucks lit; not built [D2963].
 - The window for an OIL the app credited keeps "· approved" after its code in its title — "FO* · approved", "HO* · approved" — as built [D1524].
 - The Leave War's events stay full Event rows on the grid, as built — not tags in the date heading, not an Events fold, not an events lane; the events study is parked and not put to him again until he raises it [D1259].
 - No keyboard key zooms the Leave War grid or its OIL tab on a desktop — Ctrl+scroll or a trackpad pinch only — and the browser's own Ctrl + / − zooms the whole page, as anywhere; leave it [D1286, D1228, D1285, D1276].
