@@ -21,7 +21,7 @@ import { PEOPLE } from '../engine/people'
 import { addDays } from './flyplan-model'
 import { ACCOUNTS_LIST, ACCOUNT_PFX, levelAcct, readAccounts, seedAccounts, adminLineAudience, type Account } from './accounts'
 import { me, storedPerson } from './perms'
-import { savedRoster } from './people-settings-commit'
+import { savedRoster, savedPerson } from './people-settings-commit'
 import { NOTICES, noticeAccount, noticePlanLine, isAcctNotice, isPlanLine, type NoticePart, type AcctChange } from './notices'
 import { unitRows, unitRowsBefore, unitRowsAfter, todayIso, homeBefore, levelBefore, grantBefore, homeChangesBefore } from './units'
 import type { UnitRows, GrantLevel } from './units-model'
@@ -325,12 +325,29 @@ export function planFollowUps(forward: ReadonlyArray<{ collection: string; id: s
   }
   const rows = unitRows(), today = todayIso(), out: Array<{ to: string; u: string; part: PlanPart; ref: string }> = []
   const done = new Set<string>()
+  /* ONLY A READER STILL IN THAT SQUADRON'S AUDIENCE IS ANSWERED (U2L fix round 1, fault 2 — the security read's 1, Opus's 1,
+     Fable's 2): a reader who has since left it — his Plan of it ended, his sign-in switched off, made a member, moved — by
+     someone else's change between the step and its Undo, is told nothing more; his old line simply goes, as an unread one
+     does. The audience is the one the gate owes answers to (perms.ts planLineViolation: adminLineAudience over the restore's
+     own world, `w.rowsB`, `w.acctB`, `w.personB`): the rows and the accounts as the restore finds them (rowsB, acctB above)
+     and each person as SAVED — his stored row, else the roster as saved (the gate's personAsSaved) — so the writer and the
+     gate cannot disagree, and the honest Undo is never refused for an answer the gate does not owe. Worked out once a
+     squadron. */
+  const found = [...acctB.values()].filter((x): x is Account => !!x)
+  const asSaved = (id: string): any => { const s = storedPerson(id); return s !== undefined ? s : savedPerson(id) }
+  const audience = new Map<string, Set<string>>()
+  const inAudience = (u: string, to: string): boolean => {
+    let s = audience.get(u)
+    if (!s) { s = new Set(adminLineAudience(u, today, rowsB, found, asSaved)); audience.set(u, s) }
+    return s.has(to)
+  }
   for (const n of owed) {
     const p: any = n.what[0], who = String(p.who), u = String(n.u), to = String(n.to)
     const k = `${to}|${who}|${u}`
     if (done.has(k)) continue
     const a = ACCOUNTS_LIST.find(x => String(x.pid) === who)
     if (!a) continue
+    if (!inAudience(u, to)) continue
     const l = planLinesOf(who, accessParts(accessIn(acctB.get(a.id), rowsB, today), accessIn(a, rows, today))).find(x => x.u === u)
     if (!l) continue
     done.add(k)

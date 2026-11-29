@@ -16,11 +16,12 @@
    admin; Saber — master admin, home 142; Mako — 150's own admin, given Plan of 149 by Kestrel in this file's set-up, so
    149 has a second reader; Ranger — 142's member, View of 149 and 150; Osprey — 149's member, never a reader. */
 import { beforeEach, describe, expect, it } from 'vitest'
-import { withThird, signInAs, signOut, PID, ACCT, third, on, pastMidnight, mem } from '../test-support/msq-world'
+import { withThird, signInAs, signOut, PID, ACCT, SIGN, third, on, pastMidnight, mem, type Who } from '../test-support/msq-world'
 import { NOTICESEEN_PFX, noticeSeenLoad } from './noticeseen'
 import { NOTICES, noticeWords, type Notice } from './notices'
-import { saveAccess, updateAccount, setMaster, accountsLoad, levelIn } from './accounts'
-import { unitsLoad, todayIso } from './units'
+import { saveAccess, updateAccount, setMaster, accountsLoad, levelIn, accountById, signIn, sessionFor } from './accounts'
+import { setSession, setMe, SESSION } from './auth'
+import { unitsLoad, unitRows, todayIso } from './units'
 import { commitSettingsIntent } from './people-settings-commit'
 import { commitProjection } from '../command'
 import { invariants } from '../command/harness'
@@ -451,5 +452,214 @@ describe('pins (seen passing)', () => {
     signInAs('saber')
     expect(postOut(PID.hunter, todayIso(), 'sans')).toBe(true)
     expect(sq()).toEqual([])
+  })
+})
+
+/* ---- FIX ROUND 1 (the read of four, 30 Nov 26 — docs/superpowers/briefs/2026-11-30-msq-s2-u2l-fix1-brief.md) ---- */
+
+/* FAULT 1 (Fable's 1, proof zz-fable-4): a posting that has already RUN with an outcome that keeps his Plan (SANS, or no
+   outcome), changed on the Post out sheet to Overseas Sqn or Delete on the same date. The store clears its done mark at
+   the save and the pass, inside the same Post out, sets it again to the same date: the command's net change shows the
+   same done mark before and after. The gate read that as "no posting ran here", owed no line, and refused the honest
+   one — the whole Post out refused ("That posting date was not taken."), for good while he holds the Plan. */
+describe('fix round 1, fault 1 — a posting that ran, changed to Overseas Sqn or Delete on the same date', () => {
+  it('(control) Overseas Sqn at once with no earlier posting: saved, the lines signed', () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, todayIso(), 'overseas')).toBe(true)
+    expect(sq()).toEqual(['Kestrel ← Hunter · Plan of 149 ended: posted out overseas · Saber', 'Mako ← Hunter · Plan of 149 ended: posted out overseas · Saber'])
+  })
+  it('(control) the same two presses for a man who holds no Plan of another squadron: SANS, then Overseas Sqn — saved, no line', () => {
+    signInAs('saber')
+    expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull()
+    NOTICES.length = 0
+    expect(postOut(PID.hunter, todayIso(), 'sans')).toBe(true)
+    on(15, 9, 30)
+    expect(postOut(PID.hunter, todayIso(), 'overseas')).toBe(true)
+    expect((PEOPLE as any)[PID.hunter].archived).toBe(true)
+    expect(sq()).toEqual([])
+  })
+  it('(control) …and changed to Delete, with no Plan to end — saved', () => {
+    signInAs('saber')
+    expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull()
+    NOTICES.length = 0
+    expect(postOut(PID.hunter, todayIso(), 'sans')).toBe(true)
+    on(15, 9, 30)
+    expect(postOut(PID.hunter, todayIso(), 'delete')).toBe(true)
+    expect((PEOPLE as any)[PID.hunter].deleted).toBe(true)
+  })
+  it('SANS today (it runs, his Plan stays), then the sheet changed to Overseas Sqn: saved, he is archived, 149 told "… posted out overseas · Saber"', () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, todayIso(), 'sans'), 'the SANS posting saved').toBe(true)
+    reload()
+    expect((PEOPLE as any)[PID.hunter].san, 'the premise: the SANS posting ran').toBeTruthy()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'the premise: his Plan of 149 stays').toBe('admin')
+    expect(sq(), 'a SANS posting: no line').toEqual([])
+    on(15, 9, 30)
+    expect(postOut(PID.hunter, todayIso(), 'overseas'), 'the change to Overseas Sqn is not refused').toBe(true)
+    reload()
+    expect((PEOPLE as any)[PID.hunter].archived, 'the posting ran').toBe(true)
+    expect(sq()).toEqual(['Kestrel ← Hunter · Plan of 149 ended: posted out overseas · Saber', 'Mako ← Hunter · Plan of 149 ended: posted out overseas · Saber'])
+  })
+  it('…and changed to Delete: saved, he is deleted, 149 told "… deleted · Saber"', () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, todayIso(), 'sans')).toBe(true)
+    on(15, 9, 30)
+    expect(postOut(PID.hunter, todayIso(), 'delete'), 'the change to Delete is not refused').toBe(true)
+    expect((PEOPLE as any)[PID.hunter].deleted, 'the posting ran').toBe(true)
+    expect(sq()).toEqual(['Kestrel ← Hunter · Plan of 149 ended: deleted · Saber', 'Mako ← Hunter · Plan of 149 ended: deleted · Saber'])
+  })
+  it('a posting with no outcome whose date has come, then changed to Overseas Sqn: saved, 149 told', () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, todayIso(), 'none')).toBe(true)
+    on(15, 9, 30)
+    expect(postOut(PID.hunter, todayIso(), 'overseas'), 'the change to Overseas Sqn is not refused').toBe(true)
+    expect((PEOPLE as any)[PID.hunter].archived, 'the posting ran').toBe(true)
+    expect(sq()).toEqual(['Kestrel ← Hunter · Plan of 149 ended: posted out overseas · Saber', 'Mako ← Hunter · Plan of 149 ended: posted out overseas · Saber'])
+  })
+  it('a SANS posting that ran on its date days ago, changed on the 17th to Overseas Sqn with the same date: saved, 149 told "… posted out overseas · Saber", dated the 17th', () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, D16, 'sans')).toBe(true)
+    expect(pastMidnight()).toBe(D16)
+    expect((PEOPLE as any)[PID.hunter].san, 'the premise: the SANS posting ran on the 16th').toBeTruthy()
+    expect(sq()).toEqual([])
+    on(17, 9)
+    expect(postOut(PID.hunter, D16, 'overseas'), 'the change to Overseas Sqn is not refused').toBe(true)
+    expect((PEOPLE as any)[PID.hunter].archived, 'the posting ran').toBe(true)
+    expect(sq()).toEqual(['Kestrel ← Hunter · Plan of 149 ended: posted out overseas · Saber', 'Mako ← Hunter · Plan of 149 ended: posted out overseas · Saber'])
+    expect(NOTICES.filter(isSq).every(n => n.day === '2026-07-17' && n.by === PID.saber)).toBe(true)
+  })
+  it('the gate: a Post out that changes only the outcome of a posting that ran (SANS → Overseas Sqn, its done mark standing), archiving nobody, owes no "posted out overseas" line — refused by name; archiving him by his posting, it is owed', () => {
+    signInAs('saber')
+    /* (the commit gate asked directly of a command built by hand — the rule's own unit: the Post out's posting record, its
+       outcome changed and its done mark the same before and after, and one squadron line) */
+    const to = '2026-07-14', done = todayIso()
+    const rec = (o: string) => ({ id: PID.hunter, from: null, to, poArchive: o === 'overseas', poOutcome: o, poDone: done })
+    const lines = [sqLine(PID.kestrel, PID.saber, PID.hunter, 'overseas'), sqLine(PID.mako, PID.saber, PID.hunter, 'overseas')]
+    const hunter = (PEOPLE as any)[PID.hunter]
+    const env = (people: any[]): any => ({
+      seq: 0, at: '', origin: 'local', scope: { module: 'people' }, type: 'lw.postout',
+      actor: { id: ACCT.saber, role: 'admin', personId: PID.saber, session: null },
+      changes: [
+        { collection: 'lw.postouts', id: PID.hunter, op: 'put', before: rec('sans'), after: rec('overseas') },
+        ...people,
+        ...lines.map(n => ({ collection: 'notices', id: n.id, op: 'put', before: null, after: n })),
+      ],
+    })
+    const inv: any = invariants().find(i => i.id === 'member-writes-own')
+    expect(String(inv.check(env([]))), 'no archive: no line owed').toMatch(/a squadron's Plan line no change of its Plan owes/)
+    /* (control: the same command archiving him by his posting, his Plan of 149 ending with it as the pass ends it —
+       accounts.ts endRightsOfArchived — owes Kestrel the line: the Plan-line rule lets it by) */
+    const archived = { ...hunter, archived: true, archivedBy: 'po', archivedOn: to }
+    const g = unitRows().grants.find(x => x.account === ACCT.hunter && x.unit === 'u149')
+    expect(g, 'the premise: Hunter holds Plan of 149').toBeTruthy()
+    const gk = 'grant:' + g!.id
+    expect(String(inv.check(env([
+      { collection: 'people', id: PID.hunter, op: 'put', before: hunter, after: archived },
+      { collection: 'settings', id: gk, op: 'delete', before: store.get(gk, null), after: null },
+    ]))), 'archived by his posting: owed').not.toMatch(PL)
+  })
+})
+
+/* FAULT 2 (security 1 = Opus 1 = Fable 2; proofs zz-security-1, zz-opus-1, zz-fable-1): an Undo's answer to a READ
+   squadron line went to a reader who has since left that squadron's readers; the gate, rightly owing answers only to
+   the squadron's audience on the restore's own world, refused the whole Undo, every retry. The writer now answers only
+   readers still in that audience; one who has left is told nothing more — his old line simply goes, as an unread one does. */
+/* (another person's change, on his own device: Saber's session — and his Undo list — kept; msq-s2-u2-replay's pattern) */
+function elsewhere(who: Who, fn: () => void): void {
+  const mine = SESSION
+  const [name, pw] = SIGN[who]
+  setSession(sessionFor(signIn(name, pw))); setMe((PID as any)[who])
+  try { fn() } finally { setSession(mine); setMe(PID.saber); reload() }
+}
+const kestrelEndsMakosPlan = (): void => elsewhere('kestrel', () => {
+  expect(saveAccess(ACCT.mako, { grants: { u149: 'none' } }), 'Kestrel ends Mako\'s Plan of 149').toBeNull()
+})
+const aboutHunter = (to: string): string[] => sq().filter(l => l.startsWith(`${cs(to)} ← Hunter`))
+describe('fix round 1, fault 2 — an Undo\'s answer only to a reader still in the squadron\'s audience', () => {
+  it('(control) made a master admin, Mako had NOT read; Kestrel ends Mako\'s Plan on his own device; Saber\'s Undo works', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    expect(sq().length, 'the premise: two lines').toBe(2)
+    on(15, 10, 10)
+    kestrelEndsMakosPlan()
+    expect(levelIn(ACCT.mako, 'u149', todayIso()), 'the premise: Mako no longer plans 149').toBeNull()
+    on(15, 10, 30)
+    expect(gateSays(() => expect(globalUndo().ok).toBe(true))).toEqual([])
+    reload()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso())).toBe('admin')
+    expect([...aboutHunter(PID.kestrel), ...aboutHunter(PID.mako)], 'both lines simply went').toEqual([])
+  })
+  it('made a master admin: Mako READ it; Kestrel then ends Mako\'s Plan of 149; Saber\'s Undo still works and Mako is told nothing more', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    on(15, 10); hasReadAll(PID.mako)
+    on(15, 10, 10)
+    kestrelEndsMakosPlan()
+    on(15, 10, 30)
+    let ok = false
+    expect(gateSays(() => { ok = globalUndo().ok }), 'the commit gate\'s refusals').toEqual([])
+    expect(ok, 'Saber\'s Undo of "made a master admin" is not refused').toBe(true)
+    reload()
+    expect(accountById(ACCT.hunter)!.master, 'the mark off').toBeFalsy()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'his Plan of 149 back').toBe('admin')
+    expect(aboutHunter(PID.mako), 'no answer to a man no longer 149\'s reader').toEqual([])
+    expect(aboutHunter(PID.kestrel), 'Kestrel had not read: his line simply went').toEqual([])
+  })
+  it('one of U2\'s lines: Saber ends Hunter\'s Plan; Mako READ it; Kestrel ends Mako\'s Plan; Saber\'s Undo still works, Mako told nothing more', () => {
+    signInAs('saber')
+    expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull()
+    expect(sq().length, 'the premise: two lines').toBe(2)
+    on(15, 10); hasReadAll(PID.mako)
+    on(15, 10, 10)
+    kestrelEndsMakosPlan()
+    on(15, 10, 30)
+    let ok = false
+    expect(gateSays(() => { ok = globalUndo().ok })).toEqual([])
+    expect(ok, 'Saber\'s Undo is not refused').toBe(true)
+    reload()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'Hunter\'s Plan of 149 back').toBe('admin')
+    expect(aboutHunter(PID.mako)).toEqual([])
+  })
+  it('a reader switched off in between: Kestrel READ "made a master admin"; Osprey (149\'s admin) switches Kestrel\'s sign-in off on his own device; Saber\'s Undo works, Kestrel told nothing more', () => {
+    signInAs('kestrel')
+    expect(updateAccount(ACCT.osprey, { role: 'admin' }), 'setup: Kestrel makes Osprey 149\'s admin').toBeNull()
+    signInAs('saber')
+    NOTICES.length = 0
+    on(15, 9, 5)
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    expect(sq(), 'the premise: three readers').toEqual([
+      'Kestrel ← Hunter · Plan of 149 ended: made a master admin · Saber',
+      'Mako ← Hunter · Plan of 149 ended: made a master admin · Saber',
+      'Osprey ← Hunter · Plan of 149 ended: made a master admin · Saber',
+    ])
+    on(15, 10); hasReadAll(PID.kestrel)
+    on(15, 10, 10)
+    elsewhere('osprey', () => { expect(updateAccount(ACCT.kestrel, { on: false }), 'Osprey switches Kestrel off').toBeNull() })
+    expect(accountById(ACCT.kestrel)!.on, 'the premise: Kestrel switched off').toBe(false)
+    on(15, 10, 30)
+    let ok = false
+    expect(gateSays(() => { ok = globalUndo().ok })).toEqual([])
+    expect(ok, 'Saber\'s Undo is not refused').toBe(true)
+    reload()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso())).toBe('admin')
+    expect(aboutHunter(PID.kestrel), 'no answer to a reader switched off').toEqual([])
+  })
+  it('(pin) the Redo direction: Mako read the Undo\'s answer, then Kestrel ends Mako\'s Plan; Saber\'s Redo is not refused, and Mako is sent no fresh copy', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    on(15, 10); hasReadAll(PID.mako)
+    on(15, 10, 20)
+    expect(globalUndo().ok).toBe(true)
+    expect(aboutHunter(PID.mako), 'the premise: Mako answered').toEqual(['Mako ← Hunter · Given Plan of 149 · Saber'])
+    on(15, 10, 40); hasReadAll(PID.mako)
+    on(15, 10, 50)
+    kestrelEndsMakosPlan()
+    on(15, 11)
+    let ok = false
+    expect(gateSays(() => { ok = globalRedo().ok })).toEqual([])
+    expect(ok, 'Saber\'s Redo is not refused').toBe(true)
+    reload()
+    expect(accountById(ACCT.hunter)!.master, 'a master admin again').toBe(true)
+    expect(aboutHunter(PID.mako).filter(l => l.endsWith('made a master admin · Saber')), 'no fresh copy to a man no longer 149\'s reader').toEqual([])
   })
 })

@@ -1396,14 +1396,23 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
    outcome in this command", read by the posting pass's rule below and by the squadrons' Plan lines' rule,
    planLineViolation): his posting record's change is its done mark — `poDone` set, from anything else, to the posting's
    own date (the day after his last day in, `to`) — or, for a Delete of a man who never arrived, his record removed; on a
-   date already come. The loaded war's record (`lw.postouts`) or another squadron's stored one (`lwx.profile`, `unit`). */
+   date already come. The loaded war's record (`lw.postouts`) or another squadron's stored one (`lwx.profile`, `unit`).
+   …OR A DONE MARK STANDING ON A POSTING WHOSE OUTCOME OR DATE THIS COMMAND CHANGED (U2L fix round 1, fault 1 — Fable's 1):
+   a posting that ran (SANS, or no outcome) and is changed on the Post out sheet to another outcome on the same date runs
+   again inside that same Post out — the store clears its mark at the save (leavewar/state/store.ts: `poDone` survives
+   only while the date and the outcome are unchanged) and the pass sets it again to the same date — so the command's net
+   change shows the same mark before and after. Read as "nothing ran", the Plan-line rule owed no line and refused the
+   honest "posted out overseas · Saber", the whole Post out with it. The posting pass's own rule is unchanged by this: it
+   refuses a changed outcome or date, and a record with no before-image, before it asks here. A line stays tied to a
+   real ending all the same (planLineViolation: planEndHow needs him newly archived by his posting, or newly deleted). */
 function postingRanIn(c: Change, today: string): { pid: string; unit: string | null; date: string; outcome: string } | null {
   if (c.collection !== 'lw.postouts' && c.collection !== 'lwx.profile') return null
   const at = c.collection === 'lwx.profile' ? split(String(c.id)) : null
   const pid = at ? at.local : String(c.id)
   const b: any = c.before, f: any = c.op === 'delete' ? null : c.after
   let date: string | null = null, outcome: string | undefined
-  if (f && typeof f.to === 'string' && ISO_DAY.test(f.to) && f.poDone === isoAddDay(f.to) && b?.poDone !== f.poDone) { date = f.poDone; outcome = passOutcomeOf(f) }
+  const changedHere = !b || typeof b !== 'object' || b.to !== f?.to || passOutcomeOf(b) !== passOutcomeOf(f)
+  if (f && typeof f.to === 'string' && ISO_DAY.test(f.to) && f.poDone === isoAddDay(f.to) && (b?.poDone !== f.poDone || changedHere)) { date = f.poDone; outcome = passOutcomeOf(f) }
   else if (!f && b && typeof b === 'object' && typeof b.to === 'string' && ISO_DAY.test(b.to) && passOutcomeOf(b) === 'delete') { date = isoAddDay(b.to); outcome = 'delete' }
   return date && date <= today && outcome && pid ? { pid, unit: at ? (at.unit ?? null) : null, date, outcome } : null
 }
@@ -4726,7 +4735,10 @@ function planLineViolation(env: CommitEnvelope): string | null {
      squadron's own admins or a master admin, its admins told on the bell): as his own account's lines above — a forward
      command of an admin's that changes an account or a squadron row carries every squadron line its change owes, or is
      refused whole, below; the same leave-outs (an Undo or Redo, another device, a seed, the app, a member, a re-link,
-     a squadron the command makes), and none of U2L's endings, which owe no line today (acctlines.ts planLinesOf) */
+     a squadron the command makes). U2L's four endings (archived, posted out overseas, deleted, made a master admin —
+     D2808) owe lines too (acctlines.ts planLinesOf, its `how`), held by this same check where the command is such a
+     forward admin command; the app's own posting pass is never refused for a line it did not write (its branch below
+     judges only the lines it writes — the fix round 1 brief, fault 3) */
   const forward = forwardForLines(env) && !!a && a.role === 'admin'
     && env.changes.some(c => c.collection === 'settings' && (String(c.id).startsWith(ACCOUNT_ROW) || isUnitRow(String(c.id))))
   if (!ch.length && !forward) return null
