@@ -169,7 +169,7 @@ import { HOOKS } from '../engine/hooks'
 import { deferEffect as cmdDeferEffect, commitProjection as cmdCommitProjection, commit as cmdCommit, CmdRefused, isInReducer, isCommitting as cmdIsCommitting, activeEnvelope, isQueued, isOk, type CommitResult, type Txn } from '../command'
 /* [POST-OUT-OUTCOMES] (27 Sep 26): the posting's outcomes cross the seam HERE, the one place the war meets Raptor */
 import { suspendForPosting, enableAfterPosting, lastAdminIfGone, lastAdminLock, masterDeleteProblem, masterChangeProblem, otherSquadronPersonProblem, accountOfPid, suspendForArchive, enableForRestore, ACCOUNTS_LIST, isAdminAccount, adminLineAudience, endRightsOfArchived } from '../state/accounts'
-import { accessWas, tellAccess, writeMoveLines, moveTellingsOwed, acctFollowUps, planFollowUps, setTellMovesFirst, type MoveTelling } from '../state/acctlines'
+import { accessWas, tellAccess, writeMoveLines, moveTellingsOwed, acctFollowUps, planFollowUps, setTellMovesFirst, type MoveTelling, type LinesMoved } from '../state/acctlines'
 import { markBack, clearBack, CURPAGE } from '../state/view'
 /* every page change by a press goes through the page door (step K6 — the guard rail's plan §4.5, R5 (b)) */
 import { setPage, ownPageRefused } from '../state/store'
@@ -2059,9 +2059,11 @@ export function warNoticesReversed(changes: ReadonlyArray<{ collection: string; 
    it; no separate step, so nothing new enters the Undo list (state/acctlines.ts acctFollowUps) */
 /* …and the squadrons' admins' lines the same way (U2L — the orchestrator's decision 2: a read `sqplan` line an Undo takes
    back is answered, never simply erased; acctlines.ts planFollowUps), in the same writing, by the same presser */
-export function acctNoticesReversed(changes: ReadonlyArray<{ collection: string; id: string; op: string; before?: unknown; after?: unknown }>, dir: 'undo' | 'redo'): number {
-  const made = acctFollowUps(changes, dir, hasRead)
-  const sq = planFollowUps(changes, dir, hasRead)
+/* …each only for a line this very restore took away or put back (U2L fix round 2 — `moved`, from the timeline's
+   `linesStood` hook by undo-wire's `reversed`; acctlines.ts linesMoved) */
+export function acctNoticesReversed(changes: ReadonlyArray<{ collection: string; id: string; op: string; before?: unknown; after?: unknown }>, dir: 'undo' | 'redo', moved?: LinesMoved): number {
+  const made = acctFollowUps(changes, dir, hasRead, moved)
+  const sq = planFollowUps(changes, dir, hasRead, moved)
   if (!made.length && !sq.length) return 0
   const by = me(), at = Date.now(), day = todayIso()
   const who = by != null ? String(by) : null

@@ -1,0 +1,94 @@
+// @vitest-environment jsdom
+/* SECURITY READER, U2L fix round 2 — probe 1. The master mark's road (not the patch's own make-member road): Ranger, a
+   master admin, makes Hunter a master admin (Hunter's Plan of 149 ends: "Plan of 149 ended: master admin covers every
+   squadron"); Undo and Redo, each read by Hunter and Kestrel; Saber takes Ranger's mark off; Ranger's second Undo (the
+   mark off Hunter, the Plan left out — Ranger may no longer give it); his second Redo. Asked: no honest press refused;
+   no answer to a line the restore did not move; and the read lines this restore DID move still answered. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, SIGN, on, mem } from '../test-support/msq-world'
+import { NOTICESEEN_PFX, noticeSeenLoad } from './noticeseen'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess, updateAccount, setMaster, accountsLoad, levelIn, accountById, signIn, sessionFor } from './accounts'
+import { setSession, setMe } from './auth'
+import { unitsLoad, todayIso } from './units'
+import { invariants } from '../command/harness'
+import { PEOPLE } from '../engine/people'
+import { globalUndo, globalRedo } from '../undo/timeline'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(bad)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const reload = () => { unitsLoad(); accountsLoad() }
+const isSq = (n: Notice): boolean => ((n.what || [])[0] as any)?.k === 'sqplan'
+const sq = (to: string): string[] => NOTICES.filter(n => isSq(n) && String(n.to) === to).map(n => { const w = noticeWords(n); return `${cs(n.to)} ← ${w.name} · ${w.what}${w.who ? ` · ${w.who}` : ''}` }).sort()
+const own = (pid: string): string[] => NOTICES.filter(n => String(n.to) === pid && !isSq(n) && ((n.what || [])[0] as any)?.k === 'acct').map(n => noticeWords(n).what).sort()
+const hasReadAll = (pid: string): void => { mem[`sqn142_${NOTICESEEN_PFX}${pid}`] = JSON.stringify({ upto: Date.now(), ids: [] }); noticeSeenLoad() }
+function gateSays(fn: () => void): string[] {
+  const inv: any = invariants().find(i => i.id === 'member-writes-own')
+  const orig = inv.check
+  const seen: string[] = []
+  inv.check = (env: any) => { const r = orig(env); if (r) seen.push(String(r)); return r }
+  try { fn() } finally { inv.check = orig }
+  return seen
+}
+function saberUnmastersRanger(): void {
+  const [n, p] = SIGN.saber
+  setSession(sessionFor(signIn(n, p))); setMe(PID.saber)
+  try { expect(setMaster(ACCT.ranger, false).ok).toBe(true) }
+  finally { const [n2, p2] = SIGN.ranger; setSession(sessionFor(signIn(n2, p2))); setMe(PID.ranger); reload() }
+}
+
+describe('security probe 1 — the master mark through Undo, Redo, the presser unmastered, Undo, Redo', () => {
+  it('no refusal; Hunter told the mark went and came back, never "Plan of 149 ended" by a restore that ended none; Kestrel no fresh copy of a line that stood', () => {
+    signInAs('saber')
+    expect(updateAccount(ACCT.ranger, { role: 'admin' })).toBeNull()
+    expect(setMaster(ACCT.ranger, true).ok).toBe(true)
+    signInAs('ranger')
+    NOTICES.length = 0
+    on(15, 9, 5)
+    expect(setMaster(ACCT.hunter, true).ok, 'Ranger makes Hunter a master admin').toBe(true)
+    reload()
+    console.log('after step — Hunter:', own(PID.hunter), 'Kestrel:', sq(PID.kestrel))
+    on(15, 10); hasReadAll(PID.hunter); hasReadAll(PID.kestrel)
+    on(15, 10, 10)
+    expect(gateSays(() => expect(globalUndo().ok, 'Undo 1').toBe(true))).toEqual([])
+    reload()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'Undo 1 gave the Plan back').toBe('admin')
+    console.log('after Undo 1 — Hunter:', own(PID.hunter), 'Kestrel:', sq(PID.kestrel))
+    on(15, 10, 20); hasReadAll(PID.hunter); hasReadAll(PID.kestrel)
+    on(15, 10, 30)
+    expect(gateSays(() => expect(globalRedo().ok, 'Redo 1').toBe(true))).toEqual([])
+    reload()
+    console.log('after Redo 1 — Hunter:', own(PID.hunter), 'Kestrel:', sq(PID.kestrel))
+    on(15, 10, 40)
+    const snap = (): Record<string, string> => Object.fromEntries(Object.keys(mem).filter(k => /acct|account|grant|master/i.test(k)).map(k => [k, String(mem[k])]))
+    const m0 = snap()
+    saberUnmastersRanger()
+    const m1 = snap()
+    console.log('rows Saber changed:', Object.keys({ ...m0, ...m1 }).filter(k => m0[k] !== m1[k]).map(k => `${k}: ${String(m0[k]).slice(0, 400)} -> ${String(m1[k]).slice(0, 400)}`))
+    on(15, 10, 45); hasReadAll(PID.hunter); hasReadAll(PID.kestrel)
+    on(15, 10, 50)
+    const ownBefore = own(PID.hunter), kesBefore = sq(PID.kestrel)
+    let r: any = null
+    const u2 = gateSays(() => { r = globalUndo(); console.log('Undo 2:', JSON.stringify(r)) })
+    reload()
+    console.log('Undo 2 gate:', u2, 'master:', accountById(ACCT.hunter)!.master, 'plan149:', levelIn(ACCT.hunter, 'u149', todayIso()))
+    /* FOUND: this road never reaches the fixed Redo — the master step's Undo, its presser no longer a master admin, is
+       refused whole before any write by U2's R3 (b) (undo-wire.ts planRestoreStuck: the Plan it would give back is one
+       he may not give; only "made a member"'s pair is left out instead). The commit gate is never asked, and nothing
+       on either bell changes. */
+    expect(r.ok, 'refused whole by the Plan rule, as designed').toBe(false)
+    expect(u2, 'the gate never asked').toEqual([])
+    expect(accountById(ACCT.hunter)!.master, 'nothing changed').toBe(true)
+    expect(own(PID.hunter)).toEqual(ownBefore)
+    expect(sq(PID.kestrel)).toEqual(kesBefore)
+  })
+})

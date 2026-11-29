@@ -30,6 +30,7 @@ import { PEOPLE } from '../engine/people'
 import { globalUndo, globalRedo } from '../undo/timeline'
 import { archivePerson, postOut, undoPostOut, restoreArchivedPerson } from '../leavewar/sync'
 import { deletePerson } from './person-delete'
+import { acctFollowUps, planFollowUps, linesMoved } from './acctlines'
 
 withThird()
 beforeEach(() => {
@@ -661,5 +662,184 @@ describe('fix round 1, fault 2 — an Undo\'s answer only to a reader still in t
     reload()
     expect(accountById(ACCT.hunter)!.master, 'a master admin again').toBe(true)
     expect(aboutHunter(PID.mako).filter(l => l.endsWith('made a master admin · Saber')), 'no fresh copy to a man no longer 149\'s reader').toEqual([])
+  })
+})
+
+/* FIX ROUND 2 (the blind read of round 1 — Fable 1, proof zz-fable-1): fault 2 come back by another road. The writer
+   asked only "is the step's line off the bell now, and had he read it", never whether THIS Undo took it away: a line
+   already gone since an earlier Undo (the Redo between left it out — its reader had left 149's readers) was answered
+   again once he was a reader again, and the gate, rightly owing no answer to a line the restore does not touch, refused
+   the whole Undo for good. An Undo answers only a line that very Undo took away; a Redo only one it put back. */
+const kestrelGivesMakoPlan = (): void => elsewhere('kestrel', () => {
+  expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } }), 'Kestrel gives Mako Plan of 149 again').toBeNull()
+})
+describe('fix round 2 — an Undo\'s answer only to a line that very Undo took away', () => {
+  it('Mako read; left 149\'s readers; Undo; Redo (his line left out); a reader again; the second Undo: not refused, and no answer to a line it did not take', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    expect(aboutHunter(PID.mako)).toEqual(['Mako ← Hunter · Plan of 149 ended: made a master admin · Saber'])
+    on(15, 10); hasReadAll(PID.mako)
+    on(15, 10, 10)
+    kestrelEndsMakosPlan()
+    on(15, 10, 20)
+    expect(globalUndo().ok, 'the first Undo').toBe(true)
+    reload()
+    expect(aboutHunter(PID.mako), 'the first Undo: Mako\'s line simply went').toEqual([])
+    on(15, 10, 30)
+    expect(globalRedo().ok, 'the Redo').toBe(true)
+    reload()
+    expect(accountById(ACCT.hunter)!.master).toBe(true)
+    expect(aboutHunter(PID.mako), 'the premise: the Redo put no line back on Mako\'s bell').toEqual([])
+    on(15, 10, 40)
+    kestrelGivesMakoPlan()
+    expect(levelIn(ACCT.mako, 'u149', todayIso()), 'the premise: Mako plans 149 again').toBe('admin')
+    on(15, 10, 50)
+    let ok = false
+    expect(gateSays(() => { ok = globalUndo().ok }), 'the commit gate\'s refusals').toEqual([])
+    expect(ok, 'the second Undo is not refused').toBe(true)
+    reload()
+    expect(accountById(ACCT.hunter)!.master, 'the mark off').toBeFalsy()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'his Plan of 149 back').toBe('admin')
+    expect(aboutHunter(PID.mako), 'no answer: this Undo took no line of Mako\'s').toEqual([])
+  })
+  it('…the same where the first Undo answered him (he was still a reader then): the second Undo is not refused, and he is not answered twice', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    on(15, 10); hasReadAll(PID.mako)
+    on(15, 10, 20)
+    expect(globalUndo().ok, 'the first Undo').toBe(true)
+    expect(aboutHunter(PID.mako), 'the first Undo answered Mako').toEqual(['Mako ← Hunter · Given Plan of 149 · Saber'])
+    on(15, 10, 25)
+    kestrelEndsMakosPlan()
+    on(15, 10, 30)
+    expect(globalRedo().ok, 'the Redo').toBe(true)
+    reload()
+    on(15, 10, 40)
+    kestrelGivesMakoPlan()
+    on(15, 10, 50)
+    let ok = false
+    expect(gateSays(() => { ok = globalUndo().ok }), 'the commit gate\'s refusals').toEqual([])
+    expect(ok, 'the second Undo is not refused').toBe(true)
+    reload()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'his Plan of 149 back').toBe('admin')
+    expect(aboutHunter(PID.mako), 'only the first Undo\'s answer: the second took no line of his').toEqual(['Mako ← Hunter · Given Plan of 149 · Saber'])
+  })
+})
+
+/* …AND THE REDO ARM, AND HIS OWN ACCOUNT'S LINES (fix round 2 — the two the reader reasoned to and did not prove; both
+   proved here, by the app's own controls). The road: a line that STOOD ALL ALONG through an Undo, because that Undo left
+   it out with the right it tells of. Ranger, a master admin then, makes Hunter a member (his Plan of 149 ends; 149's
+   readers and Hunter told); Undo, Redo — each answered where read. Saber then takes Ranger's master mark off. Ranger's
+   next Undo gives Hunter his role back but not the Plan (he may no longer give it — D2250, perms.ts restoreLeavesOut
+   rule 4), so "Plan of 149 ended" stays on both bells, rightly. His Redo after it makes Hunter a member again and
+   changes nothing of the Plan — yet the writers read the standing lines as put back by it: a fresh copy to Kestrel
+   (planFollowUps), and "Plan of 149 ended" again to Hunter (acctFollowUps, whose access diff is over the STEP's world).
+   The gate owed neither and refused the Redo for good. */
+function rangerMasterMakesHunterMember(): void {
+  signInAs('saber')
+  expect(updateAccount(ACCT.ranger, { role: 'admin' }), 'setup: Ranger an admin of 142').toBeNull()
+  expect(setMaster(ACCT.ranger, true).ok, 'setup: Ranger a master admin').toBe(true)
+  signInAs('ranger')
+  NOTICES.length = 0
+  on(15, 9, 5)
+  expect(updateAccount(ACCT.hunter, { role: 'main' }), 'Ranger makes Hunter a member').toBeNull()
+  reload()
+  expect(aboutHunter(PID.kestrel), 'the premise: Kestrel told').toEqual(['Kestrel ← Hunter · Plan of 149 ended: made a member · Ranger'])
+  expect(own(PID.hunter), 'the premise: Hunter told').toEqual(['Made a member', 'Plan of 149 ended'])
+}
+/* (Saber, on his own device, takes Ranger's master mark off; Ranger's session — and his Undo list — kept) */
+function saberUnmastersRanger(): void {
+  const [n, p] = SIGN.saber
+  setSession(sessionFor(signIn(n, p))); setMe(PID.saber)
+  try { expect(setMaster(ACCT.ranger, false).ok, 'Saber takes Ranger\'s master mark off').toBe(true) }
+  finally { const [n2, p2] = SIGN.ranger; setSession(sessionFor(signIn(n2, p2))); setMe(PID.ranger); reload() }
+}
+/* Undo and Redo while he may give Plan of 149, each read by `reader`; the mark off; the Undo that leaves the Plan out */
+function cycleThenUndoWithoutThePlan(reader: string): void {
+  on(15, 10); hasReadAll(reader)
+  on(15, 10, 10)
+  expect(globalUndo().ok, 'the first Undo (a master admin: the Plan comes back)').toBe(true)
+  reload()
+  expect(levelIn(ACCT.hunter, 'u149', todayIso())).toBe('admin')
+  on(15, 10, 20); hasReadAll(reader)
+  on(15, 10, 30)
+  expect(globalRedo().ok, 'the first Redo').toBe(true)
+  reload()
+  on(15, 10, 40)
+  saberUnmastersRanger()
+  on(15, 10, 50)
+  expect(gateSays(() => expect(globalUndo().ok, 'the second Undo (the role back, the Plan left out)').toBe(true))).toEqual([])
+  reload()
+  expect(accountById(ACCT.hunter)!.role, 'the premise: an admin of 142 again').toBe('admin')
+  expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'the premise: no Plan of 149 — this Undo could not give it').toBeNull()
+}
+describe('fix round 2 — a Redo\'s fresh copy only of a line that very Redo put back', () => {
+  it('the squadron\'s line (planFollowUps): Kestrel\'s "Plan of 149 ended: made a member" stood through the second Undo; the Redo after it is not refused, and sends him no fresh copy', () => {
+    rangerMasterMakesHunterMember()
+    cycleThenUndoWithoutThePlan(PID.kestrel)
+    const stood = aboutHunter(PID.kestrel)
+    expect(stood.filter(l => l.endsWith('Plan of 149 ended: made a member · Ranger')).length, 'the premise: the step\'s line and the first Redo\'s fresh copy stand').toBe(2)
+    on(15, 11)
+    let ok = false
+    expect(gateSays(() => { ok = globalRedo().ok }), 'the commit gate\'s refusals').toEqual([])
+    expect(ok, 'the second Redo is not refused').toBe(true)
+    reload()
+    expect(accountById(ACCT.hunter)!.role, 'a member again').toBe('main')
+    expect(aboutHunter(PID.kestrel), 'nothing new for Kestrel: this Redo put no line of his back').toEqual(stood)
+  })
+  it('his own account\'s lines (acctFollowUps): Hunter\'s "Plan of 149 ended" stood through the second Undo; the Redo after it is not refused, tells him "Made a member" again and nothing of the Plan', () => {
+    rangerMasterMakesHunterMember()
+    cycleThenUndoWithoutThePlan(PID.hunter)
+    const planEnded = (): number => own(PID.hunter).filter(w => w === 'Plan of 149 ended').length
+    const had = planEnded()
+    on(15, 11)
+    let ok = false
+    expect(gateSays(() => { ok = globalRedo().ok }), 'the commit gate\'s refusals').toEqual([])
+    expect(ok, 'the second Redo is not refused').toBe(true)
+    reload()
+    expect(accountById(ACCT.hunter)!.role, 'a member again').toBe('main')
+    expect(planEnded(), 'no "Plan of 149 ended" again: this Redo ended no Plan').toBe(had)
+    /* (the step's own line put back, and one fresh copy for the answer he had read — as built) */
+    expect(own(PID.hunter).filter(w => w === 'Made a member').length, '"Made a member": back, and told again').toBeGreaterThanOrEqual(2)
+  })
+})
+
+/* THE WRITERS ALONE (pins): which lines a restore took away or put back, and that each writer answers only those. The
+   Undo arm of his own account's lines has no road of its own by the app's controls that the builder found — his own
+   line never leaves his bell but by its step's Undo (D2218: a line about himself stays with him), and a Redo leaves it
+   out only with a right the next Undo then leaves out too — so it is held here, at the writer. */
+describe('fix round 2 — the writers, by the lines the restore itself moved (pins)', () => {
+  const line = (id: string, to: string, part: Record<string, unknown>, extra: Record<string, unknown> = {}) =>
+    ({ id, to, by: PID.saber, at: Date.now(), day: todayIso(), iid: '', name: 'x', what: [part], ...extra })
+  const put = (n: any) => ({ collection: 'notices', id: String(n.id), op: 'put', before: null, after: n })
+  const read = (): boolean => true
+  it('linesMoved: a delete of a line that stood is taken; of one already gone, not; a put of a line not there is put back; of one that stood, not; another collection never', () => {
+    const m = linesMoved([
+      { collection: 'notices', id: 'a', op: 'delete' }, { collection: 'notices', id: 'b', op: 'delete' },
+      { collection: 'notices', id: 'c', op: 'put', after: {} }, { collection: 'notices', id: 'd', op: 'put', after: {} },
+      { collection: 'notices', id: 'e', op: 'put', after: null }, { collection: 'settings', id: 'f', op: 'delete' },
+    ], new Set(['a', 'd', 'e', 'f']))
+    expect([...m.took].sort()).toEqual(['a', 'e'])
+    expect([...m.put].sort()).toEqual(['c'])
+  })
+  it('acctFollowUps, an Undo: a read line of his this Undo did not take is answered by nobody; taken, it is', () => {
+    signInAs('saber')
+    /* (the step as it was made: Hunter's View of 150 ended, and his line; the world now as an Undo leaves it — the View back) */
+    const g = unitRows().grants.find(x => x.account === ACCT.hunter && x.unit === third.u150)!
+    const L = line('zzL', PID.hunter, { k: 'acct', c: 'viewEnd', u: third.u150, num: '150' })
+    const forward = [{ collection: 'settings', id: `grant:${g.id}`, op: 'delete', before: g, after: undefined }, put(L)]
+    const none = { took: new Set<string>(), put: new Set<string>() }
+    expect(acctFollowUps(forward, 'undo', read).map(f => f.part.c), 'the control: not told which lines moved, every line counts').toEqual(['view'])
+    expect(acctFollowUps(forward, 'undo', read, none), 'this Undo took no line of his').toEqual([])
+    expect(acctFollowUps(forward, 'undo', read, { took: new Set(['zzL']), put: new Set() }).map(f => `${f.part.c}|${f.ref}`)).toEqual(['view|zzL'])
+  })
+  it('planFollowUps, an Undo: the same for a squadron\'s line', () => {
+    signInAs('saber')
+    const g = unitRows().grants.find(x => x.account === ACCT.hunter && x.unit === 'u149')!
+    const L = line('zzS', PID.kestrel, { k: 'sqplan', c: 'ended', who: PID.hunter, num: '149' }, { u: 'u149' })
+    const forward = [{ collection: 'settings', id: `grant:${g.id}`, op: 'delete', before: g, after: undefined }, put(L)]
+    expect(planFollowUps(forward, 'undo', read).length, 'the control').toBe(1)
+    expect(planFollowUps(forward, 'undo', read, { took: new Set<string>(), put: new Set<string>() })).toEqual([])
+    expect(planFollowUps(forward, 'undo', read, { took: new Set(['zzS']), put: new Set() }).map(f => f.ref)).toEqual(['zzS'])
   })
 })
