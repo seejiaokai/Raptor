@@ -97,6 +97,26 @@ const FRAMES = [
   { id: 'd23-am-closed', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'pd', add: { dur: 'PM', amHeld: true, label: 'Add for PM' },
     cards: [{ box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }],
     marks: [['[data-fr="pen"]', '1'], ['.rd-addlbl', '2', 'r']] },
+  /* his idea, drawn: the add part folded on a day that holds entries (closed), then opened by a tap */
+  { id: 'd24-add-folded', role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', sizes: 'pd', add: { dur: 'PM', label: 'Add', fold: 'closed' },
+    cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }, FO_AWARD,
+      { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }],
+    marks: [['.rd-addbtn', '1', 't']] },
+  { id: 'd25-add-opened', role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', sizes: 'p', add: { dur: 'PM', label: 'Add', fold: 'open' },
+    cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }, FO_AWARD,
+      { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }],
+    marks: [['.rd-addhead', '1', 't']] },
+  /* his "Is it actually add for PM or just + Add … a full day input that doesnt clashes" — Whole day picked: only the leave
+     buttons (they would clash with the morning's leave) are greyed; a course, OD, OIL award and the rest stay live */
+  { id: 'd28-whole-day-picked', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'p', add: { dur: 'Whole day', label: 'Add', fold: 'open', leaveOff: true },
+    cards: [{ box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }],
+    marks: [['.fr-addzone [aria-label="Which leave"]', '1', 't'], ['[data-testid="bid-extra-row"]', '2', 't']] },
+  { id: 'd26-am-folded', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'pd', add: { dur: 'PM', label: 'Add', fold: 'closed' },
+    cards: [{ box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }],
+    marks: [['.rd-addbtn', '1', 't']] },
+  { id: 'd27-pending-folded', role: 'ad', who: CUT, iso: '2026-12-02', date: 'Wed 2 Dec', sizes: 'p', add: { dur: 'PM', label: 'Add', fold: 'closed' },
+    cards: [{ ...LL_PEND, main: 'Pending · AM', rmkText: 'Sister’s wedding', edit: undefined, pen: true }],
+    marks: [['[data-fr="acts"]', '1', 't'], ['.rd-addbtn', '2', 't']] },
   { id: 'd21-add-whole-day', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'p', add: { dur: 'Whole day', keepRmk: true, label: 'Add' }, cards: [],
     marks: [['.rd-addlbl', '1', 'r']] },
 ]
@@ -148,6 +168,10 @@ const CSS = `
 .rd-durgrid .rd-span2{grid-column:3 / span 2}
 .rd .fr-addzone.rd-addset{border-top:1px solid var(--edge);padding-top:8px;margin-top:2px}
 .rd .rd-addlbl{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted, #9aa4b0);margin:0 2px 2px;width:fit-content}
+.rd .rd-addbtn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:0 12px 0 14px;border-radius:10px;border:1px solid var(--edge);background:#1b2027;color:var(--accent);font:inherit;font-size:15px;font-weight:700;cursor:pointer;margin-top:2px}
+.rd .rd-addbtn .rd-plus{margin-right:8px;font-weight:800}
+.rd .rd-addhead{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:0 2px 4px;color:var(--muted, #9aa4b0);font:inherit;font-size:12px;font-weight:700;letter-spacing:.02em;cursor:pointer}
+.rd .rd-chev{width:16px;height:16px;flex:none}
 .rd-new{outline:2px dashed #FFD23F !important;outline-offset:2px}
 .rd-tag{position:fixed;z-index:2147483647;background:#FFD23F;color:#15171c;font:800 11px/17px system-ui,sans-serif;padding:0 6px;border-radius:9px;pointer-events:none;box-shadow:0 0 0 1px #15171c;white-space:nowrap}`
 
@@ -221,6 +245,21 @@ function transform(f) {
     const zone = document.createElement('div'); zone.className = 'fr-addzone'
     if (f.add.label) { if (f.cards.length) zone.classList.add('rd-addset'); const h = document.createElement('div'); h.className = 'rd-addlbl'; h.textContent = f.add.label; zone.append(h) }
     extra.before(zone); if (f.add.keepRmk && rmk) zone.append(rmk); else rmk?.remove(); zone.append(dur, leave)
+    if (f.add.leaveOff) leave.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.remove('lit') })
+    /* his idea (30 Nov 26, chat 222): on a day that already holds entries the add part folds to one button; a tap opens it */
+    if (f.add.fold) {
+      const CHEV = up => `<svg class="rd-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="${up ? 'M4 10l4-4 4 4' : 'M4 6l4 4 4-4'}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      const h = Math.round(sheet.querySelector('.fr-acts .dchip')?.getBoundingClientRect().height || 36)
+      const lbl = zone.querySelector('.rd-addlbl')
+      if (f.add.fold === 'closed') {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'rd-addbtn'; b.setAttribute('aria-expanded', 'false'); b.style.height = h + 'px'
+        b.innerHTML = `<span><span class="rd-plus">＋</span>${f.add.label}</span>${CHEV(false)}`
+        zone.replaceChildren(b); extra.style.display = 'none'
+      } else if (lbl) {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'rd-addhead'; b.setAttribute('aria-expanded', 'true')
+        b.innerHTML = `<span>${f.add.label}</span>${CHEV(true)}`; lbl.replaceWith(b)
+      }
+    }
   } else { rmk?.remove(); dur?.remove(); leave?.remove() }
   /* Auto-approve (an admin's) only while leave buttons are on show */
   if (!f.add && !f.cards.some(c => c.edit && c.edit.leave)) sheet.querySelector('[data-testid="bid-approve-tick"]')?.remove()
