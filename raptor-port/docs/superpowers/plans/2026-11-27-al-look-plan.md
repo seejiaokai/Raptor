@@ -116,6 +116,13 @@ box is a button, not a typing box, so the try-out's word line already ran under 
 second, box-wide line over it, now dropped. Step 3's measured line is for the typing boxes (times, remarks), whose words
 the box's own underline cannot reach. Design lesson 171 records D2977. The desk question put with both drawn: A, the
 corner mark on the empty "+ ADD" box (`img/rm-desk-*-b*`, `stage-removal.mjs` with `DESK=corner`); B, the line inside it.
+**Round 3, 30 Nov 26 — "all as recommended", every question now answered:** the desk A (D2980: a man taken off a desk
+leaves the puck's corner mark on its empty "+ ADD" box — hollow number, number, then the dot — never a line; answers
+D2975's open point; READING, OPEN, not asked: a crowd and a sim seat the same — put to him with the red team's
+questions); Q6 A (D2981: a waiting request on the board wears the line under its words, never today's dotted box, its
+box keeping its colours); the four lines (D2982: an amendment with nothing to mark still listed on the "Changed in" line;
+the day's and Signed line's tags and "Publish ALn" keep their words in the new colours; AL7 on share pink, told apart by
+a puck's number and the key; View-only Sched's working copy marks waiting changes as Edit Schedule does).
 
 **Put to him 29 Nov 26 (chat 221, host Opus):** the questions page https://claude.ai/artifact/4esD1EFLDHEbsNeXvF8e8F,
 its source, pictures and scripts in `raptor-port/docs/mock/2026-11-29-al-look-questions/` (`stage.mjs` stages the new
@@ -245,7 +252,7 @@ colour, the line by D2618, no words.
 | 23 | ALL AVAIL / ALL window: a crowd changed on a published day | not built ([ALL-AVAIL-WINDOW-FLAGS], D2333, narrowed by D2429, D2430: every change tags the puck; a man who left stays crossed out with the tag) | nothing | MISSING, and stays so here: its own job; its drawing must use this puck mark |
 | 24 | A wave's changed Traffic lines | `Modals.tsx` 118 files the change under the wave's traffic key; the "Traffic" button (`html.ts` 1948, `board.ts` 192) reads no mark | nothing | MISSING: [AL-MARK-GAPS], per Q7 |
 | 25 | The outside squadron's typed sim crew name | the week: `html.ts` 2148 (a sim row with no pucks draws its typed name as plain text); the board: `board-html.ts` 568. Neither asks for a mark. The same plain-text shape draws a Ground Programme row's typed name (`html.ts` 2472, `board-html.ts` 608): builder to check whether that one is unmarked too | nothing | MISSING: [AL-MARK-GAPS]; fixed in step 7 with the ordinary mark for a name. The key the change is filed under was not found by reading; the builder reads it off the pending list |
-| 26 | A removed row; a man taken off a desk, crowd or sim seat | nothing left to mark | none (D91, reversed by D2975) | MISSING, since his D2975 (30 Nov 26): the emptied place keeps a mark — dotted waiting, solid newest, then the older dot; an emptied cockpit seat the puck's corner mark; a desk the corner mark or a line in its "+ ADD" box, his answer pending (chat 222's page). A crowd and a sim seat: the builder lists how each draws its emptied place and follows the desk's answer (chat 222's reading, for the red team) |
+| 26 | A removed row; a man taken off a desk, crowd or sim seat | nothing left to mark | none (D91, reversed by D2975) | MISSING, since his D2975 (30 Nov 26): the emptied place keeps a mark — dotted waiting, solid newest, then the older dot; an emptied cockpit seat the puck's corner mark; a desk the corner mark on its empty "+ ADD" box, never a line (D2980). A crowd and a sim seat: the builder lists how each draws its emptied place; the corner mark there too is a reading, open and not yet asked (D2980's row), to put to him with the red team's questions |
 | 27 | An empty time box the missing-time rule outlines ([END-TIME-GUARD], live) | `timegap-paint.ts` puts the classes on; `04-pucks-sections.css` 568 to 577 | grey or red outline; on the week a waiting change keeps its dotted line inside it; on the board the dotted amendment box sits with it | HAS IT: outline outermost and unchanged; the waiting line inside it in the amendment's colour; on the board the line inside the box's foot. MUST NOT touch the outline's own rules |
 
 ### 2.2 The key and the version labels
