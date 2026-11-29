@@ -71,6 +71,15 @@ export const changedWhileOpenWords = (callsign: string): string =>
 export const notAddedWords = (newNum: string, cs: string, oldNum: string): string =>
   cs ? `You are ${newNum}’s from today, so ${cs} was not added to ${oldNum}.`
     : `You are ${newNum}’s from today, so no one was added to ${oldNum}.`
+/* the passing note when "Add a person", half typed, closed because his own move TO the squadron the form is on made him
+   a member there (his D2961 — these words exactly; with no callsign typed "…so no one was added.", the agent's reading
+   of the twin, shown on his page beside it). `num` — that squadron's number; `cs` — the callsign as typed, trimmed. */
+export const memberNotAddedWords = (num: string, cs: string): string =>
+  cs ? `You are a member of ${num} from today, so ${cs} was not added.`
+    : `You are a member of ${num} from today, so no one was added.`
+/* the passing note when "Add person" was pressed just past an ordinary midnight, its Post in box never set and nothing
+   redrawn: the form is kept as typed and the box now shows today (his D2962 — these words exactly) */
+export const newDayWords = 'It is a new day, so Post in now shows today. Check it, then press Add person again.'
 
 /* why a line's buttons (or its Plan alone) are greyed — the words under it — or the line Plan picked carries */
 /* (`rolePick` — the role picked in his row's box, not yet saved: a form's value, never the signed-in person's authority) */

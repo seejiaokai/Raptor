@@ -7177,7 +7177,15 @@ the accounts — and carries every action on him** (D309, D310). Blocks, top to 
   half typed it closes and the passing note says "You are 150’s from today, so Bandit was not added to 142." ("…so no
   one was added to 142." with no callsign typed — D2902), for a master admin who keeps the page and an admin who loses
   it alike; with nothing typed, or for any other change under it, it closes without a word. A press of Add judges first:
-  after his move nothing is sent. Pinned by `ui/msq-s2-d2826.test.tsx`.
+  after his move nothing is sent. Three cases since 29 Nov 26 (D2826's fix round 2): his move TO the squadron the form
+  is on, where he may still add there (a master admin working 150 by a pick, moving to 150), keeps the form as typed,
+  says nothing, and Add adds the man to that squadron (D2960); his move TO it that makes him a member there (142's admin
+  holding Plan of 149, moving to 149) closes it with "You are a member of 149 from today, so Bandit was not added." ("…so
+  no one was added." with no callsign typed — D2961), on a draw, as the page goes and at a press, once; and Add pressed
+  just past an ordinary midnight, the Post in box never set and nothing redrawn, sends nothing, keeps the form as typed,
+  redraws the box on today and says "It is a new day, so Post in now shows today. Check it, then press Add person
+  again." once, with or without a callsign (D2962 — D2730 Q13's "…row changed while it was open…" stays for an open
+  row). Pinned by `ui/msq-s2-d2826.test.tsx`.
 - **Guest view** (`#admGuestView`) — removed with the guest view (D2239, 20 Nov 26): the pane ends at Add a person, and
   nothing moves up into its place (pinned by `ui/reshape-b2-no-guest-switch.test.tsx`).
 

@@ -37,7 +37,7 @@ import {
 import { RoleBox, RoleNote, SignInNote, SquadronLines, RolesFold } from './UserAccess'
 import {
   accessLinesOf, alsoPlansOf, rolePickOf, actorIsMaster, shortRoleOf, holdsHereOf, noSignInWords, changedWhileOpenWords,
-  notAddedWords, type RolePick,
+  notAddedWords, memberNotAddedWords, newDayWords, type RolePick,
 } from './useraccess-model'
 import {
   SEATS, catsFor, MAX_CS, MAX_INITIALS, CALLSIGN_LABEL, CS_TOO_LONG, callsignProblem, nextFreeCallsign, type NewPerson,
@@ -571,8 +571,9 @@ const rowChanged = (pid: string, on: OpenedOn, t?: Typed | null): boolean => jud
    3a. at a press that relies on what a Post in box showed (`day`): the box he never set showed a day that is no longer
       today (dayGone) — `changed`;
    4. `ok` otherwise.
-   "Add a person" is judged by the same rule with one step more, `moved` — his own home moved (judgeAdd, below). */
-type Why = 'ok' | 'gone' | 'pick' | 'changed' | 'moved'
+   "Add a person" is judged by the same rule with one step more, `moved` — his own home moved (judgeAdd, below) — or,
+   his home moved onto the very squadron the form is on and he only a member there, `joined` (his D2961). */
+type Why = 'ok' | 'gone' | 'pick' | 'changed' | 'moved' | 'joined'
 type At = 'draw' | 'press' | 'leaving'
 type Entry = ({ kind: 'row' } & RowWork) | ({ kind: 'give' } & GiveWork) | ({ kind: 'add' } & AddWork)
 const startedOnChanged = (on: StartedOn): boolean =>
@@ -594,12 +595,14 @@ const byHisPick = (on: StartedOn): boolean => pageUnit('schedule') !== on.view &
    below — suspended, archived, deleted; his session made again as a member by his own move is still his) — `changed`,
    silent (the note is said only to the person who typed: §9); HIS HOME TODAY IS NOT `mine` — `moved`: the form
    closes with his D2826 note, for a master admin who keeps the page and an admin who loses it alike, on whatever
-   squadron's page it was opened (a master admin working 149 by a pick: "…was not added to 149." — (e)); any other
-   started-on fact differs — `changed`, silent (a reading: no words are ruled for it — (d)); a press relying on a Post in
-   box he never set that showed a day gone by — `changed` (dayGone, (f)).
-   THE NOTE (noteOwed): `moved`, and something typed or picked (addFormDiffers) — with nothing in it the form goes without
-   a word ((c), D2826 "half typed"). Not asked whether the form was on his screen: the form put out of sight by another
-   Admin card also closes with the note ((g)). */
+   squadron's page it was opened (a master admin working 149 by a pick: "…was not added to 149." — (e)) — save a move
+   ONTO that very squadron: kept where he may still add there (his D2960), `joined` where it made him a member there,
+   closed with his D2961 note; any other started-on fact differs — `changed`, silent (a reading: no words are ruled for
+   it — (d)). (A press relying on a Post in box he never set that showed a day gone by is the press's own, pressAdd: his
+   D2962 keeps the form.)
+   THE NOTE (noteOwed): `moved` or `joined`, and something typed or picked (addFormDiffers) — with nothing in it the form
+   goes without a word ((c), D2826 "half typed"). Not asked whether the form was on his screen: the form put out of
+   sight by another Admin card also closes with the note ((g)). */
 type AddOn = StartedOn & { mine: string | null }
 type AddTyped = {
   name: string; np: NewPerson; role: AccountRole; postIn: string
@@ -620,11 +623,20 @@ const stillHim = (): boolean => {
   const n = sessionNow()
   return n === undefined || (!!n && !!SESSION && n.user === SESSION.user && n.pid === SESSION.pid)
 }
+/* HIS MOVE TO THE VERY SQUADRON THE FORM IS ON (his D2960, D2961 — 29 Nov 26, after D2826's FULL check: the readers' B1
+   = Fable F1). D2826's words are untrue of it ("You are 150’s from today, so Bandit was not added to 150."), so his home
+   now being the form's squadron is never `moved`: where he may still add there (a master admin working 150 by a pick,
+   moving to 150) it falls through to the started-on facts and the admin-there check, and the form stays as typed, Add
+   adding the man to that squadron (D2960); where the move made him a member there (an admin holding Plan of 149 moving to
+   149 — K3) it is `joined`, closing the form with his D2961 note (D2961). D2826 stays for a move away from it. */
 function judgeAdd(a: AddWork, day?: string): Why {
   if (byHisPick(a.on)) return 'pick'
   if (actorNow() !== a.on.actor || !stillHim()) return 'changed'
   const home = mineNow()
-  if (a.on.mine !== null && home !== null && home !== a.on.mine) return 'moved'
+  if (a.on.mine !== null && home !== null && home !== a.on.mine) {
+    if (home !== a.on.unit) return 'moved'
+    if (!adminThere(a.on.unit)) return 'joined'
+  }
   if (startedOnChanged(a.on)) return 'changed'
   return dayGone(a.typed, day) ? 'changed' : 'ok'
 }
@@ -632,11 +644,14 @@ function judgeAdd(a: AddWork, day?: string): Why {
 const numOf = (u: string | null): string => (u ? String(unitById(u)?.num ?? u) : '')
 /* THE SENTENCE AN ENTRY'S NOTE SAYS: a row's or Give access's his D2730 Q13 words, naming the man or the request; the add
    form's his D2826 words (his D2902's with no callsign typed) — "150" his home today, "142" the squadron the form was
-   opened on, the callsign as typed */
-const sentenceOf = (w: Entry): string =>
-  w.kind === 'row' ? changedWhileOpenWords(cs(w.pid))
-    : w.kind === 'give' ? changedWhileOpenWords(w.callsign)
-      : notAddedWords(numOf(mineNow()), w.typed.np.cs.trim(), numOf(w.on.unit))
+   opened on, the callsign as typed — or, where his home today IS the squadron the form is on (asked only when the form
+   closed `joined`: a `moved` home is never the form's), his D2961 words, "149" that squadron */
+const sentenceOf = (w: Entry): string => {
+  if (w.kind === 'row') return changedWhileOpenWords(cs(w.pid))
+  if (w.kind === 'give') return changedWhileOpenWords(w.callsign)
+  const home = mineNow(), who = w.typed.np.cs.trim()
+  return home === w.on.unit ? memberNotAddedWords(numOf(w.on.unit), who) : notAddedWords(numOf(home), who, numOf(w.on.unit))
+}
 /* (a row's stored facts are judged alike on a draw, at a press and as the page goes) */
 function judgeRow(pid: string, on: OpenedOn, t: Typed | null, day?: string): Why {
   if (P(pid)?.deleted) return 'gone'
@@ -665,7 +680,7 @@ function judge(w: Entry, at: At, day?: string): Why {
    it, and the other piece of open work by this same rule, all in one batch (closedAtPress — the ninth round).
    "Add a person" by its own rule (his D2826 — judgeAdd, above): closed by his own move with something in it. */
 const noteOwed = (w: Entry, why: Why, onScreen: boolean): boolean =>
-  w.kind === 'add' ? why === 'moved' && addFormDiffers(w)
+  w.kind === 'add' ? (why === 'moved' || why === 'joined') && addFormDiffers(w)
     : why === 'changed' && onScreen && (w.kind === 'row' || giveDiffers(w))
 /* the notes owed at one moment, said together — each sentence whole (sentenceOf), in order — the row, Give access, the
    add form — through the app's one note batch (ui/toast.ts toastBatch, installed at boot): the passing note is one
@@ -1547,14 +1562,12 @@ function otherAtPress(e: Entry, x: PressAt): { close: boolean; named: boolean } 
   if (x.rowOnScreen && !x.listed(e.pid)) return { close: true, named: true }
   return x.still(e.pid) ? KEEP : { close: true, named: false }
 }
-/* (`first` — the pressed entry's sentence where it is not its own kind's: the add form refused for a Post in box showing
-   a day gone by — UsersPanel's add) */
 type Closed = Record<Slot, boolean>
-function closedAtPress(w: OpenWork, pressed: Slot, x: PressAt, first?: string): Closed & { said: string[] } {
+function closedAtPress(w: OpenWork, pressed: Slot, x: PressAt): Closed & { said: string[] } {
   const said: string[] = []
   const c: Closed = { row: false, give: false, add: false }
   const p = entryOf(w, pressed)
-  if (p) { c[pressed] = true; said.push(first ?? sentenceOf(p)) }
+  if (p) { c[pressed] = true; said.push(sentenceOf(p)) }
   /* (the others in the one order — the row, Give access, the add form — the pressed one named first, above) */
   for (const k of SLOTS) {
     const e = k === pressed ? null : entryOf(w, k)
@@ -1622,10 +1635,10 @@ function pressPaths(work: OpenWork, setWork: SetOf<OpenWork>, setSeen: SetOf<See
      write (`done`) and a refused one never did — so the row read unchanged, stayed open, and the app's wake a moment
      later closed it and said its note alone, replacing this batch. So the press runs that same notify first, inside the
      one batch, and every piece is judged on the store as the next draw will find it.) */
-  const closeFound = (pressed: Slot, first?: string) => {
+  const closeFound = (pressed: Slot) => {
     HOOKS.toastBatch(() => {
       notify()
-      const c = closedAtPress(work, pressed, x, first)
+      const c = closedAtPress(work, pressed, x)
       dropWork(c)
       if (c.said.length) sayChanged(c.said)
     })
@@ -1657,7 +1670,7 @@ function pressPaths(work: OpenWork, setWork: SetOf<OpenWork>, setSeen: SetOf<See
       if (found === true) { closeFound('give'); return }
       setWork(w => (w.give ? { ...w, give: null } : w))
     },
-    addFound: (first?: string) => closeFound('add', first),
+    addFound: () => closeFound('add'),
     rowWrite: (write: () => void) => afterWrite('row', write),
     giveWrite: (write: () => void) => afterWrite('give', write),
     addWrite: (write: () => void) => afterWrite('add', write),
@@ -1699,18 +1712,22 @@ function useOpenRequest(openNew: number | undefined, wantFocus: React.MutableRef
 }
 /* "ADD PERSON" — THE PRESS JUDGES FIRST (his D2826; the brief's §3.4, §3.10): `a` is the record of the draw whose press
    this is, which is the one on his screen; `day` the day its Post in box showed in that draw (UsersPanel's addDay).
-   - HIS OWN MOVE LANDED (`moved` — with nothing redrawn too: the clock past midnight, the app's wake not yet fired):
-     nothing is sent, the form closes, his D2826 note — always at a press (the brief's §3.4), in one batch with the notes
-     of any other piece of open work no longer as it was (addFound, closedAtPress).
+   - HIS OWN MOVE LANDED (`moved` — with nothing redrawn too: the clock past midnight, the app's wake not yet fired), or
+     his move onto the form's own squadron made him a member there (`joined`, his D2961): nothing is sent, the form
+     closes, his D2826 note (his D2961's) — always at a press (the brief's §3.4), in one batch with the notes of any
+     other piece of open work no longer as it was (addFound, closedAtPress). A move onto the form's squadron where he may
+     still add there is neither (his D2960): the press goes on as below.
    - HIS SESSION NO LONGER HIS (stillHim — suspended, archived, deleted, his account gone or put on another person, with
      nothing redrawn; the D2826 read's A1, Fable F2 = Opus F1): stopped here, at the press — nothing is sent, nothing is
      said, and the app is asked to repaint, which ends his session (openWork's way; the fifth round's 1a for a row and
      Give access). The door does not refuse such a session, so it is never left to the door: Bandit was added, with his
      receipt, by a suspended admin.
-   - A POST IN BOX HE NEVER SET SHOWED A DAY GONE BY (a plain midnight, nothing redrawn — the orchestrator's (f)): refused
-     as Give access and the archived row refuse it, in their existing words (his D2730 Q13), naming the callsign typed.
-     With no callsign typed those words would name nobody, so it goes to the door, which refuses a person with no
-     callsign in its own words and writes nothing — no new words (the brief's (d)).
+   - A POST IN BOX HE NEVER SET SHOWED A DAY GONE BY (pressed just past an ordinary midnight, nothing redrawn — his
+     D2962, 29 Nov 26, replacing the builder's reading (f), which reused D2730 Q13's "…row changed while it was open…"
+     words and dropped the typing; those words stay for an open row): nothing is sent, the form is KEPT as typed, the
+     app is asked to repaint (notify) so the box shows today, and his D2962 note is said once — with a callsign typed or
+     none. Through the press's one batch (addWrite: the repaint and the note are this press's own, then any other piece
+     of open work judged beside it), so the draw after says nothing over it. A second press sends the new day.
    - OTHERWISE IT GOES TO THE DOOR, FOR THE SQUADRON THE FORM WAS OPENED ON (`on.unit` — never the page's squadron read
      again: the brief's §3.10). Judged unchanged, that is the page's squadron, the squadron in view (D2729 Q1), and the
      door does as before. Judged changed by anything but his move, his session still his — his right to add there lost
@@ -1719,12 +1736,13 @@ function useOpenRequest(openNew: number | undefined, wantFocus: React.MutableRef
      it can never add the man to another squadron. (His own pick with nothing redrawn — the reading: the same door, for
      the squadron the screen still shows.)
    The day sent is `day`. (A plain function, out of UsersPanel, for the same reason addFormDiffers is.) */
-function pressAdd(a: AddWork, day: string, p: { addFound: (first?: string) => void; addWrite: (write: () => void) => void; reset: () => void }): void {
-  if (judgeAdd(a) === 'moved') { p.addFound(); return }
+function pressAdd(a: AddWork, day: string, p: { addFound: () => void; addWrite: (write: () => void) => void; reset: () => void }): void {
+  const why = judgeAdd(a)
+  if (why === 'moved' || why === 'joined') { p.addFound(); return }
   if (!stillHim()) { notify(); return }
   const t = a.typed
   const who = t.np.cs.trim()
-  if (who && dayGone(t, day)) { p.addFound(changedWhileOpenWords(who)); return }
+  if (dayGone(t, day)) { p.addWrite(() => { notify(); sayChanged([newDayWords]) }); return }
   const nm = t.name.trim().toLowerCase()
   const ok = nm ? `${who} added — ${nm} can sign in now` : `${who} added to the roster — set flight and quals on the Quals page`
   p.addWrite(() => { if (done(addPersonAndAccount(t.name, t.np, t.role, day, a.on.unit), ok)) p.reset() })

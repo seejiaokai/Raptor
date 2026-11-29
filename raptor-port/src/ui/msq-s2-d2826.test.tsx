@@ -19,7 +19,7 @@ import { withThird, third, signInAs, PID, ACCT, SIGN, moveMan, on, pastMidnight 
 import { UsersPanel } from './UsersPanel'
 import { App } from './App'
 import { useVersion } from './useStore'
-import { changedWhileOpenWords, notAddedWords } from './useraccess-model'
+import { changedWhileOpenWords, notAddedWords, memberNotAddedWords } from './useraccess-model'
 import { accountsLoad, requestAccess, requestByName, saveAccess, sessionFor, signIn, updateAccount, ACCOUNTS_LIST } from '../state/accounts'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { unitsLoad, todayIso, homeOn } from '../state/units'
@@ -79,6 +79,10 @@ const said = () => vi.mocked(HOOKS.toast).mock.calls.map(c => String(c[0]))
 const reload = () => { unitsLoad(); accountsLoad() }
 const isOnAnyRoster = (cs: string) => Object.values(PEOPLE).some((p: any) => p && !p.deleted && String(p.cs).toLowerCase() === cs.toLowerCase())
 const NOT_ADDED_142 = 'You are 150’s from today, so Bandit was not added to 142.'
+/* his D2962 (29 Nov 26) and his D2961 (29 Nov 26) — the words exactly */
+const NEW_DAY = 'It is a new day, so Post in now shows today. Check it, then press Add person again.'
+const MEMBER_149 = 'You are a member of 149 from today, so Bandit was not added.'
+const MEMBER_149_NO_ONE = 'You are a member of 149 from today, so no one was added.'
 /* another admin's change, landing under the signed-in person (as msq-s2-rejudge8.test.tsx asOther) */
 function asOther<T>(who: keyof typeof SIGN, fn: () => T): T {
   const s0 = SESSION, me0 = ME
@@ -97,6 +101,11 @@ function saberMovesTomorrow(): void {
 function hunterMovesTomorrow(): void {
   signInAs('saber')
   expect(moveMan(PID.hunter, third.u150), 'setup: Hunter moved to 150').toMatchObject({ ok: true })
+}
+/* Hunter (142's admin, Plan of 149) moved TO 149 from tomorrow, by Saber — where his move makes him a member (K3) */
+function hunterMovesTo149Tomorrow(): void {
+  signInAs('saber')
+  expect(moveMan(PID.hunter, 'u149'), 'setup: Hunter moved to 149').toMatchObject({ ok: true })
 }
 
 /* ---- the list drawn alone (it redraws on the store's version, as the Admin page does around it) ---- */
@@ -342,7 +351,11 @@ describe('the date (the plan\'s §8, §1.3): a box he never set shows today, wor
     await p.press('#accAdd')
     expect(adds().map(c => c[4]), 'sent as picked').toEqual(['2026-07-15'])
   })
-  it('(f) a plain midnight, no move, the box never set, nothing redrawn; Add pressed: nothing sent, the form closes, the existing note naming the callsign typed, once', async () => {
+  /* RE-POINTED BY HIS D2962 (29 Nov 26): this test pinned the builder's reading (f) — the form closed with D2730 Q13's
+     "Bandit’s row changed while it was open, so nothing was saved. Open it again." His ruling keeps the form as typed,
+     redraws the box on today and says "It is a new day, so Post in now shows today. Check it, then press Add person
+     again." (Q13's words stay for an open row.) */
+  it('(f) re-pointed by his D2962: a plain midnight, no move, the box never set, nothing redrawn; Add pressed: nothing sent, the form KEPT as typed, the box on today, his D2962 note once', async () => {
     signInAs('saber')
     const p = panel()
     await typeBandit(p)
@@ -350,8 +363,11 @@ describe('the date (the plan\'s §8, §1.3): a box he never set shows today, wor
     on(16); reload()
     expect(boxDay('#accAddPostIn'), 'premise: nothing redrawn — the box still shows yesterday').toBe('2026-07-15')
     await p.press('#accAdd')
-    expect({ sent: adds().length, form: !!p.$('#accAddBlock'), said: timesSaid(changedWhileOpenWords('Bandit')), all: said().length })
-      .toEqual({ sent: 0, form: false, said: 1, all: 1 })
+    expect({
+      sent: adds().length, form: !!p.$('#accAddBlock'), cs: (p.$('#accAddCs') as HTMLInputElement | null)?.value ?? null,
+      day: boxDay('#accAddPostIn'), said: timesSaid(NEW_DAY), shown: timesShown(NEW_DAY), all: said().length,
+      rowWords: timesSaid(changedWhileOpenWords('Bandit')),
+    }).toEqual({ sent: 0, form: true, cs: 'Bandit', day: '2026-07-16', said: 1, shown: 1, all: 1, rowWords: 0 })
   })
 })
 
@@ -494,6 +510,114 @@ describe('(j) Quals\' "+ Add person" with the form already open and typed', () =
     await act(async () => { setOpenNew(1) })
     expect({ form: !!p.$('#accAddBlock'), cs: (p.$('#accAddCs') as HTMLInputElement).value, counted: workOn('addperson') })
       .toEqual({ form: true, cs: 'Bandit', counted: true })
+  })
+})
+
+describe('fix round 2 — his D2960, D2961, D2962 (29 Nov 26)', () => {
+  it('D2961 the words: a callsign typed, and none typed', () => {
+    expect(memberNotAddedWords('149', 'Bandit')).toBe(MEMBER_149)
+    expect(memberNotAddedWords('149', '')).toBe(MEMBER_149_NO_ONE)
+  })
+  /* his D2960: his own move TO the squadron the form is on, where he may still add there (the readers' B1 = Fable F1) */
+  it('D2960. Saber (master admin, home 142) working 150 by a pick, Bandit typed on 150\'s page; his move 142 → 150 lands: the form kept as typed, nothing said; Add makes Bandit 150\'s', async () => {
+    saberMovesTomorrow()
+    signInAs('saber')
+    await act(async () => { await pickSquadron(third.u150) })
+    const p = panel({ strict: true })
+    expect(pageUnit('own'), 'premise: 150\'s page by his pick').toBe(third.u150)
+    await typeBandit(p)
+    realNotes()
+    await act(async () => { pastMidnight() })
+    expect(pageUnit('own'), 'premise: the page is still 150\'s').toBe(third.u150)
+    expect(homeOn(PID.saber, todayIso()), 'premise: his home is 150 from today').toBe(third.u150)
+    expect({ form: !!p.$('#accAddBlock'), cs: (p.$('#accAddCs') as HTMLInputElement | null)?.value ?? null, counted: workOn('addperson'), said: said() })
+      .toEqual({ form: true, cs: 'Bandit', counted: true, said: [] })
+    await p.press('#accAdd')
+    expect(adds().map(c => c[5]), 'sent once, for 150').toEqual([third.u150])
+    expect(adds().map(c => c[4]), 'posted in on the day the box shows').toEqual([todayIso()])
+    expect(isOnAnyRoster('Bandit')).toBe(true)
+    expect(homeOn(nameToId('Bandit')!, todayIso()), 'Bandit is 150\'s').toBe(third.u150)
+  })
+  /* his D2961: his own move TO the form's squadron that makes him a MEMBER there */
+  it('D2961. Hunter (142\'s admin, Plan of 149) on 149\'s page, Bandit typed; his move to 149 lands: the form closes, "You are a member of 149 from today, so Bandit was not added." once, nothing added', async () => {
+    hunterMovesTo149Tomorrow()
+    signInAs('hunter')
+    await act(async () => { await pickSquadron('u149') })
+    const p = panel({ strict: true })
+    expect(pageUnit('own'), 'premise: 149\'s page by his Plan').toBe('u149')
+    await typeBandit(p)
+    realNotes()
+    await act(async () => { pastMidnight() })
+    expect(homeOn(PID.hunter, todayIso()), 'premise: his home is 149 from today').toBe('u149')
+    expect({ form: !!p.$('#accAddBlock'), said: timesSaid(MEMBER_149), shown: timesShown(MEMBER_149), all: said(), sent: adds().length, bandit: isOnAnyRoster('Bandit') })
+      .toEqual({ form: false, said: 1, shown: 1, all: [MEMBER_149], sent: 0, bandit: false })
+    await redraw()
+    expect(timesSaid(MEMBER_149), 'not again on a later draw').toBe(1)
+  })
+  it('D2961, no callsign typed (the seat and CAT only): "You are a member of 149 from today, so no one was added." once', async () => {
+    hunterMovesTo149Tomorrow()
+    signInAs('hunter')
+    await act(async () => { await pickSquadron('u149') })
+    const p = panel()
+    await typeBandit(p, { cs: false })
+    realNotes()
+    await act(async () => { pastMidnight() })
+    expect({ form: !!p.$('#accAddBlock'), said: timesSaid(MEMBER_149_NO_ONE), shown: timesShown(MEMBER_149_NO_ONE), all: said().length })
+      .toEqual({ form: false, said: 1, shown: 1, all: 1 })
+  })
+  it('D2961 at a press with nothing redrawn: his move to 149 landed, the app\'s wake not yet fired; Add pressed: nothing sent, the form closes, the note once', async () => {
+    hunterMovesTo149Tomorrow()
+    signInAs('hunter')
+    await act(async () => { await pickSquadron('u149') })
+    const p = panel()
+    await typeBandit(p)
+    realNotes()
+    on(16, 0, 1); reload()
+    expect(p.$('#accAddBlock'), 'premise: nothing redrawn — the form still up').not.toBeNull()
+    await p.press('#accAdd')
+    expect({ sent: adds().length, form: !!p.$('#accAddBlock'), said: timesSaid(MEMBER_149), shown: timesShown(MEMBER_149), bandit: isOnAnyRoster('Bandit') })
+      .toEqual({ sent: 0, form: false, said: 1, shown: 1, bandit: false })
+    await redraw()
+    expect(timesSaid(MEMBER_149), 'not again on the draw after').toBe(1)
+  })
+  it('D2961, the whole app, strict mode: Hunter lands on 149\'s View-only Sched, no Admin page, the note once, nothing added', async () => {
+    hunterMovesTo149Tomorrow()
+    await appOnAdmin('hunter', { strict: true, pick: 'u149' })
+    expect(pageUnit('own'), 'premise: 149\'s page by his Plan').toBe('u149')
+    await appTypeBandit()
+    realNotes()
+    await act(async () => { pastMidnight() })
+    await settle()
+    expect({
+      page: CURPAGE, view: pageUnit('schedule'), adminPage: !!$('#page-admin.on'), form: !!$('#accAddBlock'),
+      said: timesSaid(MEMBER_149), shown: timesShown(MEMBER_149), bandit: isOnAnyRoster('Bandit'), sent: adds().length,
+    }).toEqual({ page: 'viewsched', view: 'u149', adminPage: false, form: false, said: 1, shown: 1, bandit: false, sent: 0 })
+  })
+  /* his D2962: no move, a plain midnight just passed, the box never set, nothing redrawn */
+  it('D2962, no callsign typed: Add pressed just past midnight: nothing sent, the form kept as typed, the box on today, the note once', async () => {
+    signInAs('saber')
+    const p = panel()
+    await typeBandit(p, { cs: false })
+    realNotes()
+    on(16, 0, 1); reload()
+    expect(boxDay('#accAddPostIn'), 'premise: nothing redrawn').toBe('2026-07-15')
+    await p.press('#accAdd')
+    expect({
+      sent: adds().length, form: !!p.$('#accAddBlock'), seat: (p.$('#accAddSeat') as HTMLInputElement | null)?.value ?? null,
+      day: boxDay('#accAddPostIn'), said: timesSaid(NEW_DAY), shown: timesShown(NEW_DAY), all: said().length, counted: workOn('addperson'),
+    }).toEqual({ sent: 0, form: true, seat: 'FCP', day: '2026-07-16', said: 1, shown: 1, all: 1, counted: true })
+  })
+  it('D2962, a second Add press after it adds the man, posted in on the new day', async () => {
+    signInAs('saber')
+    const p = panel({ strict: true })
+    await typeBandit(p)
+    realNotes()
+    on(16, 0, 1); reload()
+    await p.press('#accAdd')
+    expect({ sent: adds().length, said: timesSaid(NEW_DAY) }, 'premise: the first press sent nothing, said the note').toEqual({ sent: 0, said: 1 })
+    await p.press('#accAdd')
+    expect(adds().map(c => c[4]), 'posted in on the new day').toEqual(['2026-07-16'])
+    expect({ bandit: isOnAnyRoster('Bandit'), newDayAgain: timesSaid(NEW_DAY) }).toEqual({ bandit: true, newDayAgain: 1 })
   })
 })
 
