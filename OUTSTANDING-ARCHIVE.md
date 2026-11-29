@@ -8951,3 +8951,11 @@ A walk script written partly in another letter coding (Latin-1) made the code ch
 **To do:** a failing test first; the Undo-post-out door asks the same check as `restoreProblem` (`restoreMakesAdminProblem`) and says D2806's sentence.
 **Where:** the Leave War (`leavewar/sync.ts`, its undo of a post out); People & accounts.
 
+
+*Moved here 2026-11-29 by backlog-archive.mjs ([ADD-FORM-MIDNIGHT-HOLD]). Forward facts: `.claude/rules/decisions/people-accounts.md`, `raptor-port/docs/handpass/2026-11-29-msq-s2-d2826.md`.*
+
+### [ADD-FORM-MIDNIGHT-HOLD] Add a person across his own midnight move (27 Nov 26, found by chat 205's blind reader, taken by chat 204) — OPEN
+**What:** Saber, a master admin, has "Add a person" open on 142 with a name typed; his own move to 150 lands at midnight; he presses Add and the man is added to 150 with no word — against the typing-hold rule (never saved into the new squadron, nor dropped without a word). Proof: `fixread6/opus1/zz-opus1-proof-2.test.tsx` in chat 205's shared notes.
+**To do:** the guard rail's step K5b (chat 204), after K5: the form keeps the squadron it opened on; at the midnight move it is held as the Input window is — the same band, Close, Add doing nothing. The band is new on this form, so it is drawn on the questions page for his look first (D1625); red first.
+**Where:** People & accounts, the guard rail; `raptor-port/src/ui/UsersPanel.tsx` (the add form), `state/typing-hold.ts`.
+
