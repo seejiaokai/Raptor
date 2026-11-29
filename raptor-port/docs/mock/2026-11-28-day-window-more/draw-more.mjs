@@ -219,6 +219,15 @@ const FRAMES = [
   { id: 'q7h-hours-several', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', gridAll: true,
     cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.q7headA, pucks: ['riddler'], sub: PLACED('Ghost'), acts: ['move', 'del'], rmk: 'full', durOnly: 'chip', chipsToo: true,
       marks: [['.rd-durgrid', '1']] }] },
+  /* Q7i (chat 221, 29 Nov 26 — his "is there a better way to design it such that you can select the date range right
+     beside the title"): a several-day leave's All N days · the day stand at the right of its card's heading line, so the
+     Duration row keeps one line — Whole day, AM and PM, then the hours (set hours) or nothing in columns 3–4 */
+  { id: 'q7i-hours-several', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', gridAll: true,
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.q7headA, pucks: ['riddler'], sub: PLACED('Ghost'), acts: ['move', 'del'], rmk: 'full', durOnly: 'chip', chipsInHead: true,
+      marks: [['.rd-headchips', '1'], ['.rd-durgrid', '2']] }] },
+  { id: 'q7i-several', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', gridAll: true,
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.q7headA, pucks: ['riddler'], sub: PLACED('Saber'), acts: ['approved', 'refuseOff', 'move', 'del'], rmk: 'full', leave: 'LL', dur: 'Whole day', chips: true, chipsInHead: true,
+      marks: [['.rd-headchips', '1'], ['.rd-durgrid', '2']] }] },
   { id: 'q7f-13-drag-people', role: 'ad', who: DASH, iso: '2026-12-01', drag: [DASH, '2026-12-01', GHOST, '2026-12-03'], gridAll: true, cards: [] },
 ]
 
@@ -270,6 +279,10 @@ const CSS = `
 .rd-durgrid .rd-ampm > button{margin:0 !important;min-width:0;width:100%;padding-left:0 !important;padding-right:0 !important;display:inline-flex;align-items:center;justify-content:center}
 .rd-durgrid .rd-span2{grid-column:3 / span 2}
 .rd-durgrid .rd-hourchip{gap:0}
+.rd .dl-head .dl-text{flex:1 1 auto;min-width:0}
+.rd .dl-head .dl-main:has(.rd-headchips){display:flex;align-items:center;gap:8px}
+.rd .dl-head .rd-headchips{margin-left:auto;display:inline-flex;gap:6px;flex:none}
+.rd .dl-head .rd-headchips button{margin:0 !important}
 .rd-guide{position:fixed;z-index:2147483646;width:0;border-left:1px dashed rgba(63,208,230,.7);pointer-events:none}`
 
 /* the transform, in the page (the drawing of record's, extended): the window today's app opens on an empty day of the
@@ -333,7 +346,8 @@ function transform(f) {
     /* Q7 hintB: a small word beside the pencil */
     const pen = !c.pen ? '' : c.penLabel ? `<span class="rd-penwrap"><span class="rd-penlab">${c.penLabel}</span>${penBtn}</span>` : penBtn
     const boxHtml = c.noBox ? '' : `<span class="leg-box dl-box" aria-hidden="true"><span class="${box}">${c.t}</span></span>`
-    card.innerHTML = `<ul class="daylist flat"><li class="dl-line dl-card"><div class="dl-head">${boxHtml}<div class="dl-text"><span class="dl-main">${c.main}</span>${pucks}${c.sub ? `<span class="dl-sub bp-placed">${c.sub}</span>` : ''}</div>${pen}</div>${acts}${change}</li></ul>`
+    const headChips = c.chipsInHead && f.CHIPS ? `<span class="rd-headchips">${f.CHIPS}</span>` : ''
+    card.innerHTML = `<ul class="daylist flat"><li class="dl-line dl-card"><div class="dl-head">${boxHtml}<div class="dl-text"><span class="dl-main">${c.main}${headChips}</span>${pucks}${c.sub ? `<span class="dl-sub bp-placed">${c.sub}</span>` : ''}</div>${pen}</div>${acts}${change}</li></ul>`
     /* a line of words inside the card, after its buttons (w8, w9) — the window's own note look, plain, not the warning's */
     if (c.line) { const lr = document.createElement('div'); lr.className = 'bidsheet-row rd-line'; lr.innerHTML = `<span class="note">${c.line}</span>`; card.appendChild(lr) }
     /* Q8h: a link under the card, in the app's cyan link look (Approvals' date link, "3 Dec ›") */
@@ -349,6 +363,7 @@ function transform(f) {
       litDur(d2, c.dur || 'Whole day'); l2.querySelector(`[data-testid="bid-${c.leave}"]`)?.classList.add('lit')
       /* R4 (s01): the several-day window's own two chips, cloned from the real window, where Pick a range stands */
       if (c.durGrid) gridDur(d2, c.durGrid)
+      else if (c.chips && c.chipsInHead) d2.querySelector('[data-testid="span-range"]')?.remove()
       else if (c.chips && f.CHIPS) {
         const pr = d2.querySelector('[data-testid="span-range"]')
         if (pr) { const w = document.createElement('span'); w.className = 'rd-chips'; w.style.cssText = 'display:inline-flex;gap:inherit;margin-left:auto'; w.innerHTML = f.CHIPS; pr.replaceWith(w) }
