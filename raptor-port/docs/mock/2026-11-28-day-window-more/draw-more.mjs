@@ -169,6 +169,22 @@ const FRAMES = [
   { id: 'q7b-group-5', role: 'ad', who: CUT, iso: '2026-12-21', date: 'Mon 21 Dec',
     cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.q7headA, pucks: ['psy', 'riddler', 'spaceman'], sub: PLACED('Saber'), acts: ['move', 'del'], change: W.w4.slice(1), rmk: 'full', rmkText: 'Family trip', durOnly: 'chip5',
       marks: [['.rd-change', '1'], ['.rd-hourchip', '2']] }] },
+  /* ---- Q7c (chat 201, 29 Nov 26 — his "If 7B A is selected can u find ways to design it standardise and fit the spaces
+     nicely?"): the Duration row put on the card's own four columns — the columns of the leave buttons and of CSE · OD ·
+     Grant OIL · ⋯ — Whole day in column 1, AM and PM side by side in column 2, columns 3–4 one place for what sets the
+     dates or hours: the hours (set hours), Pick a range (an ordinary leave), All 5 days · Wed 16 (several days, one a
+     column). `guides` draws the four columns as faint lines down the card, for the before / after pair. */
+  { id: 'q7c-before-guides', role: 'ad', who: CUT, iso: '2026-12-21', date: 'Mon 21 Dec', guides: true,
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.q7headA, pucks: ['psy', 'riddler', 'spaceman'], sub: PLACED('Saber'), acts: ['move', 'del'], change: W.w4.slice(1), rmk: 'full', rmkText: 'Family trip', durOnly: 'chip' }] },
+  { id: 'q7c-after-guides', role: 'ad', who: CUT, iso: '2026-12-21', date: 'Mon 21 Dec', guides: true,
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.q7headA, pucks: ['psy', 'riddler', 'spaceman'], sub: PLACED('Saber'), acts: ['move', 'del'], change: W.w4.slice(1), rmk: 'full', rmkText: 'Family trip', durOnly: 'grid' }] },
+  { id: 'q7c-after-group', role: 'ad', who: CUT, iso: '2026-12-21', date: 'Mon 21 Dec',
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.q7headA, pucks: ['psy', 'riddler', 'spaceman'], sub: PLACED('Saber'), acts: ['move', 'del'], change: W.w4.slice(1), rmk: 'full', rmkText: 'Family trip', durOnly: 'grid',
+      marks: [['.rd-durgrid', '1']] }] },
+  { id: 'q7c-after-member', role: 'us', who: RAN, iso: '2026-12-08', date: 'Tue 8 Dec', cards: [Q7({ main: W.q7headA, pen: false, durOnly: 'grid', marks: [['.rd-durgrid', '1']] })] },
+  { id: 'q7c-after-ordinary', role: 'ad', who: CUT, iso: '2026-12-09', date: 'Wed 9 Dec', guides: true, cards: [{ ...B3, durGrid: 'range' }] },
+  { id: 'q7c-after-several', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', guides: true,
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.headApproved, pucks: ['riddler'], sub: PLACED('Saber'), acts: ['approved', 'refuseOff', 'move', 'del'], rmk: 'full', leave: 'LL', dur: 'Whole day', chips: true, durGrid: 'chips' }] },
 ]
 
 const CSS = `
@@ -211,7 +227,15 @@ const CSS = `
 .rd .dl-head .rd-penwrap .ev-pen{margin-left:0}
 .rd .rd-penlab{font-size:12px;font-weight:600;color:var(--muted)}
 .rd .rd-card .rd-linkrow{margin-top:8px}
-.rd .rd-link{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-align:left}`
+.rd .rd-link{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.rd .rd-durgrid{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;flex-wrap:nowrap !important}
+.rd .rd-durgrid > *{margin:0 !important;min-width:0;width:auto !important}
+.rd .rd-durgrid > button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.rd .rd-durgrid .rd-ampm{display:grid;grid-template-columns:1fr 1fr;gap:var(--rd-pairgap,6px)}
+.rd .rd-durgrid .rd-ampm > button{margin:0 !important;min-width:0;width:100%;padding-left:0 !important;padding-right:0 !important;display:inline-flex;align-items:center;justify-content:center}
+.rd .rd-durgrid .rd-span2{grid-column:3 / span 2}
+.rd .rd-durgrid .rd-hourchip{gap:0}
+.rd-guide{position:fixed;z-index:2147483646;width:0;border-left:1px dashed rgba(63,208,230,.7);pointer-events:none}`
 
 /* the transform, in the page (the drawing of record's, extended): the window today's app opens on an empty day of the
    same man becomes the frame's */
@@ -239,6 +263,25 @@ function transform(f) {
     const copy = (a, b) => { const cs = getComputedStyle(a); for (const k of ['display', 'alignItems', 'gap', 'background', 'color', 'font', 'letterSpacing', 'padding', 'border', 'borderRadius', 'height', 'minWidth', 'lineHeight', 'boxShadow', 'overflow', 'whiteSpace', 'textShadow', 'margin', 'justifyContent', 'boxSizing', 'width']) b.style[k] = cs[k]; [...a.children].forEach((c, i) => copy(c, b.children[i])) }
     const c = src.cloneNode(true); copy(src, c); c.style.width = src.getBoundingClientRect().width + 'px'; c.style.flex = 'none'
     return c.outerHTML
+  }
+  /* Q7c: the Duration row on the card's four columns — the gap read off the last row (CSE · OD · Grant OIL · ⋯), so the
+     row's edges are that row's edges; AM and PM share column 2; columns 3–4 hold the hours, Pick a range, or the
+     several-day chips one a column */
+  const exBtns = [...(sheet.querySelector('[data-testid="bid-extra-row"]')?.children || [])].filter(vis)
+  const colGap = exBtns.length > 1 ? exBtns[1].getBoundingClientRect().left - exBtns[0].getBoundingClientRect().right : 8
+  const gridDur = (row, mode) => {
+    const all = [...row.querySelectorAll('button')], by = t => all.find(b => b.textContent.trim() === t)
+    const whole = by('Whole day'), am = by('AM'), pm = by('PM'), pr = row.querySelector('[data-testid="span-range"]')
+    if (!whole || !am || !pm) return
+    const pair = document.createElement('span'); pair.className = 'rd-ampm'; pair.append(am, pm)
+    let tail = []
+    if (mode === 'hours') {
+      const ch = pm.cloneNode(false); ch.removeAttribute('data-testid'); ch.classList.add('on', 'rd-hourchip', 'rd-span2'); ch.setAttribute('aria-pressed', 'true')
+      ch.innerHTML = `${f.PEN}<span>${f.W.q7chip}</span>`; tail = [ch]
+    } else if (mode === 'range' && pr) { pr.classList.add('rd-span2'); tail = [pr] }
+    else if (mode === 'chips' && f.CHIPS) { const t = document.createElement('div'); t.innerHTML = f.CHIPS; tail = [...t.children] }
+    row.replaceChildren(whole, pair, ...tail)
+    row.classList.add('rd-durgrid'); row.style.columnGap = colGap + 'px'
   }
   let anchor = dayline || hd, n = 0
   for (const c of f.cards) {
@@ -268,7 +311,8 @@ function transform(f) {
       const d2 = dur.cloneNode(true), l2 = leave.cloneNode(true)
       litDur(d2, c.dur || 'Whole day'); l2.querySelector(`[data-testid="bid-${c.leave}"]`)?.classList.add('lit')
       /* R4 (s01): the several-day window's own two chips, cloned from the real window, where Pick a range stands */
-      if (c.chips && f.CHIPS) {
+      if (c.durGrid) gridDur(d2, c.durGrid)
+      else if (c.chips && f.CHIPS) {
         const pr = d2.querySelector('[data-testid="span-range"]')
         if (pr) { const w = document.createElement('span'); w.className = 'rd-chips'; w.style.cssText = 'display:inline-flex;gap:inherit;margin-left:auto'; w.innerHTML = f.CHIPS; pr.replaceWith(w) }
       }
@@ -282,7 +326,8 @@ function transform(f) {
     if (c.durOnly && dur) {
       const d2 = dur.cloneNode(true); litDur(d2, '')
       const pr = d2.querySelector('[data-testid="span-range"]')
-      if ((c.durOnly === 'chip' || c.durOnly === 'chip5') && pr) {
+      if (c.durOnly === 'grid') gridDur(d2, 'hours')
+      else if ((c.durOnly === 'chip' || c.durOnly === 'chip5') && pr) {
         const proto = [...d2.querySelectorAll('button')].find(b => b.textContent.trim() === 'PM')
         const ch = proto.cloneNode(false); ch.removeAttribute('data-testid'); ch.classList.add('on', 'bp-range', 'rd-hourchip'); ch.setAttribute('aria-pressed', 'true')
         ch.innerHTML = `${f.PEN}<span>${f.W.q7chip}</span>`
@@ -387,12 +432,23 @@ async function draw(p, f0) {
     }, f)
     if (moved) console.log('  grid scrolled', moved)
     console.log(`${f.id}: window ${r.height}px tall, top ${r.top} · cell ${r.cell} · sideways ${r.sheetOver} · spills ${JSON.stringify(r.spill)}`)
+    /* Q7c: the card's four columns drawn as faint lines, from the first card's top to the last row's foot */
+    if (f.guides) console.log('  columns', await p.evaluate(() => {
+      const vis = e => e && e.getBoundingClientRect().width > 0
+      const ex = [...document.querySelectorAll('[data-testid="bid-extra-row"]')].find(vis), card = [...document.querySelectorAll('.rd-card')].find(vis)
+      if (!ex || !card) return 'none'
+      const top = card.getBoundingClientRect().top, bot = ex.getBoundingClientRect().bottom, xs = []
+      for (const b of [...ex.children].filter(vis)) { const r = b.getBoundingClientRect(); xs.push(r.left, r.right - 1) }
+      for (const x of xs) { const g = document.createElement('div'); g.className = 'rd-guide'; g.style.left = x + 'px'; g.style.top = top + 'px'; g.style.height = (bot - top) + 'px'; document.body.appendChild(g) }
+      const d = [...document.querySelectorAll('.rd-durgrid, .bp-dur')].filter(vis).map(r => [...r.querySelectorAll('button')].filter(vis).map(b => { const q = b.getBoundingClientRect(); return `${b.textContent.trim()}:${Math.round(q.left)}-${Math.round(q.right)}` }).join(' '))
+      return xs.map(Math.round).join(',') + ' | dur ' + d.join(' / ')
+    }))
     const ml = cardMarks(f)
     if (ml.length) { const miss = await markList(p, ml); if (miss.length) console.log('  MARK MISSING', miss); await clip(p, f.id, winSels(f)); await markList(p, []) }
     await clip(p, f.id + '-clean', winSels(f))
   } catch (e) { console.log('  FAILED', f.id, String(e.message || e).split('\n')[0]) }
   /* a box drawn into a grid cell (s11) leaves with its frame */
-  await p.evaluate(() => document.querySelectorAll('.rd-cellhost, .rd-cellbox').forEach(e => e.remove()))
+  await p.evaluate(() => document.querySelectorAll('.rd-cellhost, .rd-cellbox, .rd-guide').forEach(e => e.remove()))
   await closeAll(p)
   if (f0.switchOff) {
     await tap(p, CUT, '2026-12-01')
