@@ -33,7 +33,7 @@ const LL = 'c k-ll s-a whole'
 const ONE = { dur: 'Whole day', leave: 'LL', tail: 'range' }
 const LL_PEND = { box: 'c k-ll s-w whole', t: 'LL', main: 'Pending · Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['approve', 'refuse', 'move', 'del'], rmk: true, edit: ONE }
 const FO_AWARD = { box: 'c k-oil s-a whole', t: 'FO', main: 'OIL award · a day', pucks: ['psy'], sub: OILSUB, acts: ['', '', 'edit', 'del'] }
-const HOURS = { dur: '', tail: 'hours' }
+const HOURS = { dur: '', leave: 'LL', tail: 'hours' }
 const BUSY = [['Available P', '22.5', 'red'], ['IP', '2', 'amber'], ['WSO', '3', 'amber'], ['Flight lead', '4', 'amber']]
 const GHOST5 = { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['riddler'], sub: PLACED('Hex'), acts: ['approved', 'refuseOff', 'move', 'del'], rmk: true, scope: [['All 5 days', 1], ['Wed 16', 0]], edit: { dur: 'AM', leave: 'LL' } }
 

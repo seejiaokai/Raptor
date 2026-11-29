@@ -1988,3 +1988,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** A one-off script put the "NARROWED BY" mark into each older row by counting table separators from the row's start; it counted one too many and wrote both marks into the last column instead of the meaning column. The document check caught it ("its full row carries no mark"), and the marks were moved by splitting each row into its cells.
 **Suggested improvement:** Give the ruling mover a mark command (an id, a kind and the words), or at least name in the steps that a row is split on " | " into its five cells and the mark goes first in cell four. A hand script should never count separators.
 **Principle:** When a tool edits one field of a table row, address the field by splitting the row into its fields, never by counting separators from the left: a leading separator makes the count off by one, and the wrong field still looks well formed.
+
+### Observation 1130: A helper's reading put to him as a question his own ruling had already settled
+
+**Status:** OPEN
+**Date:** 30 Nov 26
+**Session context:** chat 221, the Leave War day-window redraw (numbered past 1129, held on another branch)
+**Skill:** New skill candidate: helper-drawing-handback-check
+**Type:** open-source
+**Phase/Area:** taking a drawing helper's "readings where the brief was silent" onto the questions page
+
+**Issue:** A design helper redrew 18 screens and listed five readings it made where the brief was silent. One (a set-hours leave's card without the 8 leave buttons) contradicted a ruling he had given an hour earlier (every placed leave always shows them). The host turned the reading into a question with a recommendation to keep it, instead of checking it against the rulings; he caught it ("didn't we say to have the 8 leave buttons on it too?").
+**Suggested improvement:** When a helper hands back readings, check each against the rulings recorded this session (and the full rows) before anything reaches him: a reading a ruling settles is a defect to redraw, never a question; only a reading no ruling covers becomes a question.
+**Principle:** A helper's assumption that conflicts with a stated decision is a bug in the output, not an open question; triage handed-back assumptions against the decision record before asking the decision-maker.
