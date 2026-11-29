@@ -29,12 +29,22 @@ import { warnMsgKey } from './publish'
 export function hideKey(w:any):string{
   const who=((w&&w.who)||[]) as any[], cs:any={};
   const its=w&&Array.isArray(w.items)?(w.items as any[]).filter(Boolean):[];
-  if(its.length===2)return `${w.di}|${w.code}|${who.join(',')}|@${its.map(String).sort().join('&')}`;
+  if(keptByItems(w))return `${w.di}|${w.code}|${who.join(',')}|@${its.map(String).sort().join('&')}`;
   who.forEach((id:any)=>{ const p=(PEOPLE as any)[id]; if(p&&p.cs)cs[id]=p.cs; });
   /* a SANS line keys its event too (validate.ts `sansDomain`): an OFT line hidden never hides an AMT line worded the
      same (D469; sans-hide-event.test.ts) — a line stored before this keeps the words alone */
   const sd=w&&w.sansDomain?`|#${w.sansDomain}`:'';
   return `${w.di}|${w.code}|${who.join(',')}|${warnMsgKey(w.msg,cs)}${sd}`;}
+
+/* WHAT THE NOTE AFTER THE ✕ SAYS FOLLOWS HOW THE HIDE IS KEPT (his D2856, round 3's F5; D2855 E10; D2943 — 26–29 Nov 26).
+   A warning keyed by its two items (hideKey's first branch — a conflict, an "Overlaps standby" line) stays hidden while
+   the same man is on the same two items, whatever their times; every other warning is keyed by its words and returns
+   when they change, in the words he approved on 14 Oct (D838, D839). One test of which, hideKey's own. */
+export const keptByItems=(w:any):boolean=>!!w&&Array.isArray(w.items)&&(w.items as any[]).filter(Boolean).length===2
+export function hideNote(w:any):string{
+  return keptByItems(w)
+    ?'Warning hidden: no flag, not counted. It stays hidden while the same man is on the same two items, even if their times change.'
+    :'Warning hidden: no flag, not counted. It returns if the warning changes.'}
 
 /* what one ✕ / ↺ did, as its command carries it — engine/hidedetail.ts (no imports, so the undo layer can read it) */
 export { hideDetail, parseHideDetail } from './hidedetail'

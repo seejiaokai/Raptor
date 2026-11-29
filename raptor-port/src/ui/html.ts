@@ -461,10 +461,10 @@ export function legendHTML(){
     <span><span class="qk" style="background:#E5A83B;color:#12100a">TT</span>tight turn</span>
     <span><span class="qk" style="background:#E5A83B;color:#12100a">A</span>advisory — shift, ground or SANS availability</span>
     <span><span class="qk" style="background:#E5A83B;color:#12100a">CP</span>crew pairing — needs approval</span>
-    <span><span class="qk" style="background:#E5A83B;color:#12100a">B</span>misses flight brief</span>
-    <span><span class="qk" style="background:#E5A83B;color:#12100a">B</span>misses sim brief</span>
-    <span><span class="qk" style="background:#E5A83B;color:#12100a">D</span>misses flight debrief</span>
-    <span><span class="qk" style="background:#E5A83B;color:#12100a">D</span>misses sim debrief</span>
+    <span><span class="qk" style="background:#E5A83B;color:#12100a">B</span>overlap flight brief</span>
+    <span><span class="qk" style="background:#E5A83B;color:#12100a">B</span>overlap sim brief</span>
+    <span><span class="qk" style="background:#E5A83B;color:#12100a">D</span>overlap flight debrief</span>
+    <span><span class="qk" style="background:#E5A83B;color:#12100a">D</span>overlap sim debrief</span>
     <span><span class="qk" style="background:#8A96A3;color:#0B0D10">L</span>long day</span>`;
     /* (the "Sections:" colour key used to sit here — removed on request; each section
        still carries its own coloured left bar, which is self-explanatory in place.) */

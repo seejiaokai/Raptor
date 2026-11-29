@@ -181,7 +181,9 @@ export function lgChecks(): LgGroup<LgChk>[] {
       { id: 'scarm', sev: 'note', name: 'Arming an SC seat', line: () => 'The crew list judges each man against that shift\'s hours only.' },
     ] },
     { g: 'Leave, downchits and inputs', items: [
-      { id: 'inputcloses', sev: 'note', name: 'An input closes its hours', line: () => 'Every input closes the man for the hours it covers, from the moment it is filed. One a scheduler has taken off the programme closes nothing.' },
+      /* his D2942 (29 Nov 26, round 4 — replacing round 3's F6, D2856): "Every input…" was untrue — SANS availability
+         and an upchit make nobody busy, nor does an input once rejected, cancelled or marked Info only */
+      { id: 'inputcloses', sev: 'note', name: 'An input closes its hours', line: () => 'On the working copy, an input makes the man it is for busy for the hours it covers, from the moment it is filed. It stops once a scheduler rejects it, cancels it (CX) or marks it Info only. SANS availability and upchits never make anyone busy.' },
       { id: 'leavefly', sev: 'hard', code: 'LEAVE_FLY', line: () => 'A man on leave is planned for a flight, sim, duty or ground slot.' },
       { id: 'dnif', sev: 'hard', code: 'DNIF_FLY', line: () => 'A medically down man is planned. On ATT B he may still stand a duty, sim or ground slot, but not fly.' },
       { id: 'inputfly', sev: 'hard', code: 'INPUT_FLY', line: () => 'Any other input conflicts with a planned slot: a course, a meeting, an appointment, overseas duty.' },

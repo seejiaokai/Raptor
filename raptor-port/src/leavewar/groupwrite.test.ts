@@ -35,7 +35,7 @@ import { installGlobalUndo } from '../state/undo-wire'
 import { commandStream } from '../command'
 import { globalUndo, globalRedo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
-import { commitInput, commitNewInput, draftOf, removeInput, setInpField } from '../ui/inputedit'
+import { commitInput, commitInputEdit, commitNewInput, draftOf, removeInput, setInpField } from '../ui/inputedit'
 import { initStore as lwInitStore, lwHistInit, setPeople } from './state/store'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
@@ -354,12 +354,14 @@ describe('whose input it is (§3.13 "Who the entry\'s filer is" — one filing, 
     expect(removeInput(the()), 'an admin').toBe(true)
     expect(feb()).toHaveLength(0)
   })
-  it('…and the sentence follows what the input IS: one man\'s own input says "your own inputs"; one filed for ALL AVAIL alone is nobody\'s own and says who filed it', () => {
+  it('…and the sentence follows what the input IS: one man\'s own input names him (D2944); one filed for ALL AVAIL alone is nobody\'s own and says who filed it', () => {
     expect(commitInput(null, D(), ['rocky'])).toBe(true)           // Saber files for Hex alone
     outlaw()
     said = []
     expect(removeInput(the()), 'another man\'s one-person input').toBe(false)
-    expect(said).toEqual(['You can only delete your own inputs'])
+    /* his D2944 (29 Nov 26): F3's line, never "You can only delete your own inputs" — Saber, who filed it, is an admin,
+       so "or an admin" already names him */
+    expect(said).toEqual(['Only Hex or an admin can delete this input.'])
     hex()
     expect(removeInput(the()), 'his own request, whoever filed it').toBe(true)
     saber()
@@ -370,6 +372,28 @@ describe('whose input it is (§3.13 "Who the entry\'s filer is" — one filing, 
     expect(removeInput(the()), 'an input for ALL AVAIL is not his').toBe(false)
     expect(said).toEqual(['Only Saber — who filed it — or an admin can delete this for everyone'])
     expect(idsOf(the()), 'still there').toEqual(['allavail'])
+  })
+  /* HIS D2944 (29 Nov 26 — "F3's words"): a one-man input a MEMBER filed for another man names its filer among those who
+     may change it, while he may (the members' switch on, a kind he may file for others) — "You can only edit your own
+     inputs" / "…delete your own inputs" were untrue: Ranger may. The window's foot (F3) is the same line. */
+  it('a one-man input Ranger filed for Hex: Outlaw is refused in F3\'s words, naming Ranger while the switch is on (D2944)', () => {
+    ranger()
+    expect(commitInput(null, D(), ['rocky'])).toBe(true)           // Ranger files for Hex alone
+    outlaw()
+    said = []
+    expect(removeInput(the()), 'the Delete door').toBe(false)
+    expect(commitInputEdit(the(), { ...draftOf(the()), remarks: 'moved' }), 'the change door').toBe(false)
+    expect(said).toEqual(['Only Hex, Ranger (who filed it) or an admin can delete this input.',
+      'Only Hex, Ranger (who filed it) or an admin can change this.'])
+    flipElsewhere(false)
+    said = []
+    expect(removeInput(the())).toBe(false)
+    expect(commitInputEdit(the(), { ...draftOf(the()), remarks: 'moved' })).toBe(false)
+    expect(said, 'switch off: Ranger may not either').toEqual(['Only Hex or an admin can delete this input.',
+      'Only Hex or an admin can change this.'])
+    flipElsewhere(true)
+    hex()
+    expect(removeInput(the()), 'his own').toBe(true)
   })
   it('an input of one made an input of several by an admin keeps the member who filed it as its filer', () => {
     ranger()

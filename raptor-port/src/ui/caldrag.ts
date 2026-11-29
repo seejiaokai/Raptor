@@ -20,7 +20,7 @@
    so it is unit-testable on its own and reusable by anything that ever wants
    to redate a chip without a drag (a keyboard move, say).
    --------------------------------------------------------------------------- */
-import { draftOf, commitInputEdit, commitInput, fmtDay, oilFirst, oilGate, medAskFor, sharedRefusal, inputWho, whoDoorRefusal, draftImage } from './inputedit'
+import { draftOf, commitInputEdit, commitInput, fmtDay, oilFirst, oilGate, medAskFor, sharedRefusal, oneManRefusal, inputWho, whoDoorRefusal, draftImage } from './inputedit'
 import { oilWaitThen } from './oilwait'
 import { OILWAIT } from '../state/view'
 import { movePlanPuck, planMoveBlock } from '../state/plan'
@@ -111,7 +111,8 @@ export function commitChipMove(entry: any, fromIso: string, toIso: string): bool
   if (!mayEditInput(r)) {
     /* a shared input's refusal is one body with every other door's (ui/inputedit.tsx sharedRefusal — to its FILER, with
        the members' switch off, it says the switch is off: D731 (8)) */
-    HOOKS.toast(whole ? sharedRefusal([r], 'move this for everyone') : "Only a scheduler can move someone else's input", 'warn')
+    /* one man's input: F3's line (his D2944 — "Only a scheduler can move someone else's input" was untrue, its filer may) */
+    HOOKS.toast(whole ? sharedRefusal([r], 'move this for everyone') : oneManRefusal(r, 'change this'), 'warn')
     return false
   }
 

@@ -41,7 +41,8 @@ import { rosterOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { keyToIso, mondayOf } from './weeknav'
 import { canEditSched } from '../state/auth'
-import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerSwitchedOff, filedWhole, byAfterLeaving, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
+import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerSwitchedOff, filedWhole, filedForOther, byAfterLeaving, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
+import { accountOfPid, isAdminAccount } from '../state/accounts'
 import { unitById, homeOn, homeChangesOn } from '../state/units'
 import { noticeDay, noticeRun, sansDaysWords } from '../state/notices'
 import { isUnitId } from '../storage/unitid'
@@ -1359,7 +1360,7 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
      a member and is not gated. */
   if (!mayEditInput(r)) {   // [ACCOUNTS]: the one rule, perms.ts (the man, whoever filed it for him, an admin — no one else)
     /* an input of several, or one a scheduler has since changed, says who CAN (sharedRefusal — one body with the window) */
-    HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'change this for everyone') : 'You can only edit your own inputs', 'warn')
+    HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'change this for everyone') : oneManRefusal(r, 'change this'), 'warn')   // D2944
     return false
   }
   /* WHO IS IN AN INPUT OF SEVERAL IS NEVER CHANGED HERE (the one-rule build, step 2): this body saves what an input
@@ -2146,7 +2147,7 @@ export function removeInput(r: any) {
   if (!mayDeleteInput(r)) {   // [ACCOUNTS]: the one rule, perms.ts
     /* an input of several, or one for ALL AVAIL, is deleted for everyone by whoever filed it or an admin — said in the
        shared sentence (the old removeEntry's, folded in here with the dead code, step 6 of the one-rule build) */
-    HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'delete this for everyone') : 'You can only delete your own inputs', 'warn')
+    HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'delete this for everyone') : oneManRefusal(r, 'delete this input'), 'warn')   // D2944
     return false
   }
   /* WHAT was deleted, and which day it logs against — captured before the
@@ -2203,6 +2204,17 @@ export function sharedRefusal(rows: any[], what: string): string {
   { const r = rows.find(x => x && Array.isArray(x.people)); if (r && r.by != null && !filedWhole(r)) return 'A scheduler has changed who is in this — ask an admin to change it for everyone' }
   const by = rows.find(r => r && r.grpBy)?.grpBy ?? rows.find(r => r && r.by)?.by
   return `Only ${PEOPLE[by] ? PEOPLE[by].cs : 'whoever filed it'} — who filed it — or an admin can ${what}`
+}
+/* WHO MAY CHANGE A ONE-MAN INPUT, SAID TO SOMEONE WHO MAY NOT (his D2856 and D2855, round 3's F3 — the window's foot;
+   D2944, 29 Nov 26 — the change, delete and move refusals, which said "You can only edit your own inputs", "…delete your
+   own inputs" and "Only a scheduler can move someone else's input"). Its man; whoever filed it for him, named only while
+   he may change it (the members' switch on, a kind he may file for others — state/perms.ts filedForOther, the rule's
+   own test; an admin filer is already "an admin"); an admin. "Ace" stands for the man, "Ranger" for the filer. */
+export function oneManRefusal(r: any, what: 'change this' | 'delete this input'): string {
+  const cs = (id: any) => (PEOPLE[id] ? PEOPLE[id].cs : String(id ?? ''))
+  const lead = leadOf(r), by = r ? (r.grpBy ?? r.by) : null
+  const named = by != null && String(by) !== String(lead) && !isAdminAccount(accountOfPid(String(by))) && filedForOther(String(by), r, r)
+  return named ? `Only ${cs(lead)}, ${cs(by)} (who filed it) or an admin can ${what}.` : `Only ${cs(lead) || 'its owner'} or an admin can ${what}.`
 }
 /* THE one per-row removal body — removeInput above (one row, its own batch)
    and clearHistoryBefore below (bulk, one batch) both run exactly this, so

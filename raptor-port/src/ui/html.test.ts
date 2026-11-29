@@ -479,7 +479,7 @@ describe('view-week markup parity with the reference', () => {
      noBrief for the brief-time CELL (line ~117), and shadowing it here made
      the day-parity tests fail on an unrelated `class=""` difference. */
   const noBriefKey = (s: string) => s.replace(
-    /\n\s*<span><span class="qk"[^>]*>B<\/span>misses (?:flight|sim) brief<\/span>/g, '')
+    /\n\s*<span><span class="qk"[^>]*>B<\/span>overlap (?:flight|sim) brief<\/span>/g, '')   // "overlap" since D2615
 
   /* Personnel (ground crew, owner Aug 26): a category the reference does not
      have, so its seat swatch is port-only — excised from both sides (a no-op on
@@ -510,7 +510,7 @@ describe('view-week markup parity with the reference', () => {
   it('the flags read by severity — red hard, then amber advisory, then grey', () => {
     const l = legendHTML()
     const reds = ['conflict', 'crew pairing — not authorised', 'crew rest', 'days in a row', 'qual / illegal seat']
-    const ambers = ['double turn', 'tight turn', 'advisory — shift, ground or SANS availability', 'crew pairing — needs approval', 'misses flight debrief', 'misses sim debrief']
+    const ambers = ['double turn', 'tight turn', 'advisory — shift, ground or SANS availability', 'crew pairing — needs approval', 'overlap flight debrief', 'overlap sim debrief']
     const lastRed = Math.max(...reds.map(x => l.indexOf(x)))
     const firstAmber = Math.min(...ambers.map(x => l.indexOf(x)))
     expect(reds.every(x => l.indexOf(x) > -1) && ambers.every(x => l.indexOf(x) > -1)).toBe(true)
@@ -556,12 +556,12 @@ describe('view-week markup parity with the reference', () => {
     expect(swatch('days in a row'), 'a break day is due — a Warning').toBe('hard')
     expect(swatch('crew rest'), 'crew rest is a Warning').toBe('hard')
     expect(swatch('conflict'), 'two places at once is a Warning').toBe('hard')
-    expect(swatch('misses flight brief'), 'an eaten brief is an Advisory').toBe('adv')
-    expect(swatch('misses sim brief'), 'and so is an eaten sim brief').toBe('adv')
-    expect(swatch('misses flight debrief')).toBe('adv')
+    expect(swatch('overlap flight brief'), 'an eaten brief is an Advisory').toBe('adv')
+    expect(swatch('overlap sim brief'), 'and so is an eaten sim brief').toBe('adv')
+    expect(swatch('overlap flight debrief')).toBe('adv')
     expect(swatch('tight turn')).toBe('adv')
     expect(l, 'and the amber ones carry the dark text that goes with amber')
-      .toContain(AMBER + ';color:#12100a">B</span>misses flight brief')
+      .toContain(AMBER + ';color:#12100a">B</span>overlap flight brief')
   })
 
   /* Every chip the engine can put on a puck should be findable in the legend.
@@ -582,10 +582,10 @@ describe('view-week markup parity with the reference', () => {
   it('D2078: the Legend reads the checks\' new names, and none of the old ones', () => {
     const l = legendHTML()
     for (const row of ['>7</span>days in a row', '>Q</span>qual / illegal seat',
-      '>B</span>misses flight brief', '>B</span>misses sim brief',
-      '>D</span>misses flight debrief', '>D</span>misses sim debrief', '>L</span>long day</span>'])
+      '>B</span>overlap flight brief', '>B</span>overlap sim brief',
+      '>D</span>overlap flight debrief', '>D</span>overlap sim debrief', '>L</span>long day</span>'])
       expect(l, 'the Legend has the row ' + row).toContain(row)
-    for (const old of ['no break day', 'no flight brief', 'no sim brief', 'no flight debrief', 'no sim debrief', 'long work day'])
+    for (const old of ['misses flight brief', 'misses sim brief', 'misses flight debrief', 'misses sim debrief', 'no break day', 'no flight brief', 'no sim brief', 'no flight debrief', 'no sim debrief', 'long work day'])
       expect(l, 'the Legend no longer says ' + old).not.toContain(old)
   })
 

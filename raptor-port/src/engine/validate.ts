@@ -24,10 +24,11 @@ import { rosterIds, withKeptRules, keptRulesDiffer, withDayRules, keepRulesOn, w
    $ from the hooks (null outside a browser) so the guarded lines stay verbatim */
 const $=(id:any)=>HOOKS.$(id);
 /* [WARN-WORDS-STANDALONE] (owner D2070, D2068, 16 Nov 26): the short names follow the lines' new labels — "Conflict"
-   kept for the clash, "Tight turning" kept (never "Tight crew rest"); the proposal's §3b table as §3g reads it */
+   kept for the clash, "Tight turning" kept (never "Tight crew rest"); the proposal's §3b table as §3g reads it; the four
+   brief checks "Overlap …", never "Misses …" (owner D2615, D2855 — here and in CHIP_LABEL, the Logic page's key) */
 export const WCODE:any={DOUBLE_BOOK:'Conflict',DNIF_FLY:'Downchit + planned',LEAVE_FLY:'On leave + planned',INPUT_FLY:'Conflict with a request',
   TURN:'Tight turn',ILLEGAL_CREW:'Crew not authorised',CREW_SOLO:'Crew solo — only allowed under syllabus',CO_APPROVAL:'CO approval needed',OCU_NO_IP:'OCU with no IP',CREW_REST:'Crew rest (<{crewRest})',QUAL:'Illegal seat',
-  NO_BRIEF:'Misses flight brief',DEBRIEF:'Misses flight debrief',SIM_BRIEF:'Misses sim brief',SIM_DEBRIEF:'Misses sim debrief',
+  NO_BRIEF:'Overlap flight brief',DEBRIEF:'Overlap flight debrief',SIM_BRIEF:'Overlap sim brief',SIM_DEBRIEF:'Overlap sim debrief',
   CREW_TIGHT:'Tight turning',LONGDAY:'Long day',DT_SUM:'Double turning',
   DAYS_RUN:'Days in a row',
   SC_QUAL:'SC currency — wrong shift',AAR_QUAL:'AAR currency — not qualified',AAR_INSTR:'AAR — back seat not cleared to instruct',NO_IR:'IRT with no IR examiner',
@@ -74,7 +75,7 @@ export const chipText=(c:any)=>CHIP_TEXT[c]||c;
 export const RANK:any={LD:0,DT:1,TT:2,A:3,SD:4,SB:5,DB:6,NB:7,CP:8,CR:9,RUN:10,CPH:11,C:12,Q:13};
 export const CHIP_LABEL:any={DT:'Double turn',TT:'Tight turn',C:'Conflict (two events at once)',
   A:'Advisory — on shift and also down for a ground event or programme item; or SANS availability not filed, or planned outside it',CR:'Crew rest breach (<{crewRest})',Q:'Qual / illegal seat',
-  NB:'Misses flight brief',DB:'Misses flight debrief',SB:'Misses sim brief',SD:'Misses sim debrief',LD:'Long day (>{longDay})',
+  NB:'Overlap flight brief',DB:'Overlap flight debrief',SB:'Overlap sim brief',SD:'Overlap sim debrief',LD:'Long day (>{longDay})',
   RUN:'Days in a row',
   CP:'Crew pairing — this pairing needs approval',CPH:'Crew pairing — not an authorised pairing'};
 export const SEVWORD:any={hard:'Warning',adv:'Advisory',note:'Note'};

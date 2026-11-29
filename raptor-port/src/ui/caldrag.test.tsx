@@ -213,7 +213,10 @@ describe('commitChipMove — inputs', () => {
       const ok = commitChipMove({ kind: 'input', iid: row.iid }, '2026-07-20', '2026-07-25')
       expect(ok).toBe(false)
       expect(row.date).toBe('Jul 20')
-      expect(said_()).toContain("Only a scheduler can move someone else's input")
+      /* his D2944 (29 Nov 26): F3's line — never "Only a scheduler can move someone else's input", untrue where the man
+         who filed it may (this one has no filer: Saber or an admin) */
+      expect(said_()).toContain('Only Saber or an admin can change this.')
+      expect(said_()).not.toContain('Only a scheduler can move')
     })
 
     it('moves their OWN input (person === ME) without a scheduler', () => {
