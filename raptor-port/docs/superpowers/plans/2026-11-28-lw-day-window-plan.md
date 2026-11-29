@@ -134,7 +134,7 @@ Mark: **HAS** (already right) · **CHANGES** (this build) · **MUST NOT, because
 | Two entries on a day — b6 | today: `DayListSheet`, no add part | CHANGES: cards, then the last row; the add part where a half is free |
 | OIL award on the day — b6 | today: Edit… · Delete in the list (admin) | HAS — moved into its card unchanged; **MUST NOT** change, because every OIL rule is the OIL page's (D1209) |
 | OIL the schedule earned (FO*/HO*) | read only | HAS as a card with no buttons; MUST NOT gain any, because the published schedule owns it |
-| A replaced-bid notice on the day | today: a list line with its acknowledge | HAS — its card keeps what the line has (my reading R9) |
+| A replaced-bid notice on the day | today: a list line with its acknowledge | MUST NOT, since his D2957 (29 Nov 26): the bell line alone tells him — no notice, "!" or "OK, seen" on the war (R9 dropped) |
 | Refused bid | today: lit Refused, Approve grey | HAS — card (D2881 look already live) |
 | Group leave — b7, b7b | today: a read-only line on each man's day | MISSING: pucks, Change · 3 pax · Cutter, pencil, Move · Delete (step 16; questions Q1, Q2) |
 | Half day beside a free half — b8 | today: free-half window naming the held half in a line | CHANGES: the held half's card, then the free half's Duration + buttons + Auto-approve |
@@ -1005,7 +1005,7 @@ Opus's drafts unless marked "ruled" or "taken". "Unchanged" words that only move
 - **R8 — a rejected course or OD** (a scheduler pressed Reject; it counts him in, D1357): if the war still draws its
   box today, its card keeps Move, Delete and the pencil like any other; the war gains no Accept. The builder checks
   what the grid draws today first.
-- **R9 — a replaced-bid notice's card** keeps exactly what its list line has today.
+- **R9 — a replaced-bid notice's card** keeps exactly what its list line has today. **Dropped by his D2957 (29 Nov 26): no notice at all — the bell line alone; the build removes today's notice, its "!" and "OK, seen".**
 - **R10 — the period list stays the browser's own choice list.** The drawing's own note says it was drawn as a plain
   list only because a picture cannot catch the browser's. *So on an iPhone it is still the wheel, "+ New period" its
   first line.*
@@ -1150,7 +1150,7 @@ the time he changed it; leave filed on the Inputs page and moved by an admin on 
 9. A member looking at another man's day: read-only cards.
 10. A refused bid's card.
 11. An OIL the schedule earned (FO* / HO*) as a card with no buttons.
-12. A replaced-bid notice as a card.
+12. A replaced-bid notice as a card. **Dropped by his D2957 (29 Nov 26): the bell alone; the notice goes.**
 (Item 2 is drawn for an admin and for the leave's own member, who has no Move there.)
 
 ---
