@@ -228,6 +228,13 @@ const FRAMES = [
   { id: 'q7i-several', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', gridAll: true,
     cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.q7headA, pucks: ['riddler'], sub: PLACED('Saber'), acts: ['approved', 'refuseOff', 'move', 'del'], rmk: 'full', leave: 'LL', dur: 'Whole day', chips: true, chipsInHead: true,
       marks: [['.rd-headchips', '1'], ['.rd-durgrid', '2']] }] },
+  /* Q7j (chat 221 — his "For the no manning row is amber or red. How does it look like if it's a few items amber/red?",
+     beside his circle round the empty space right of that line): the same card on a day where three rows are amber or
+     red, today's DayLine markup (Available P red first, then each turned row), Auto-approve kept as it shows there */
+  { id: 'q7j-busy-line', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', gridAll: true, keepSwitch: true,
+    dayPairs: [['Available P', '22.5', 'red'], ['IP', '2', 'amber'], ['WSO', '3', 'amber'], ['Flight lead', '4', 'amber']],
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.q7headA, pucks: ['riddler'], sub: PLACED('Saber'), acts: ['approved', 'refuseOff', 'move', 'del'], rmk: 'full', leave: 'LL', dur: 'Whole day', chips: true, chipsInHead: true,
+      marks: [['[data-testid="bid-dayline"]', '1'], ['.rd-headchips', '2']] }] },
   { id: 'q7f-13-drag-people', role: 'ad', who: DASH, iso: '2026-12-01', drag: [DASH, '2026-12-01', GHOST, '2026-12-03'], gridAll: true, cards: [] },
 ]
 
@@ -305,6 +312,8 @@ function transform(f) {
   /* Q7f: the add part kept only where today's window offers leave on this day */
   if (f.add === 'real') f.add = dur && vis(dur) ? { dur: 'Whole day' } : null
   if (held && dayline) dayline.querySelector('[data-testid="bid-dayline-calm"]').textContent = 'No manning row is amber or red'
+  /* Q7j: a busy day — the calm line replaced by today's pairs, each its name and figure in its level's colour */
+  if (f.dayPairs && dayline) { const pr = dayline.querySelector('.dl-pairs'); if (pr) pr.innerHTML = f.dayPairs.map(([n, v, l], i) => `<span class="dl-pairwrap">${i ? '<span class="dl-dot" aria-hidden="true">·</span>' : ''}<span class="dl-row dl-${l}"><span class="dl-name">${n}</span> <span class="dl-fig">${v}</span></span></span>`).join('') }
   sheet.querySelectorAll('[data-testid^="bid-"].lv.lit').forEach(b => b.classList.remove('lit'))
   const grant = sheet.querySelector('[data-testid="bid-oil"] .lv-code'); if (grant) grant.textContent = 'Grant OIL'
   const litDur = (row, word) => row.querySelectorAll('button').forEach(b => { const on = b.textContent.trim() === word; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false') })
