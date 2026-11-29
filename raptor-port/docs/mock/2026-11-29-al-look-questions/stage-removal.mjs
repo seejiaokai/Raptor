@@ -55,6 +55,8 @@ async function pictures(state, kind) {
     const ppl = document.querySelector(s.desk)
     if (!ppl.querySelector('.seat')) { const add = ppl.lastElementChild || ppl; if (getComputedStyle(add).position === 'static') add.style.position = 'relative'; const m = mk(); m.classList.add('q-abs'); add.appendChild(m) }
     const r = document.querySelector(s.rmk); if (!r.textContent.trim()) { r.classList.add('q-hide-after'); r.appendChild(mk()) }
+    /* the emptied back seat: no extra mark — it is still a seat, so his picked puck mark (corner number, then the dot)
+       already marks it, as the try-out's own rules draw it */
   }, [DI, kind, sel])
   await shot(sel.desk, `rm-desk-${state}-a`); if (rmkGone) await shot(sel.rmk, `rm-rmk-${state}-a`)
   await p.evaluate(() => { document.querySelectorAll('.q-gone').forEach(e => e.remove()); document.querySelectorAll('.q-hide-after').forEach(e => e.classList.remove('q-hide-after'))
@@ -74,6 +76,8 @@ const picked = await p.evaluate(di => {
   for (const k of [`d:${di}.0.1`, `d:${di}.0.0`, `d:${di}.1.1`, `d:${di}.1.0`]) { const v = window.slotVal(k); if (v) { out.desk = { k, was: v }; break } }
   for (const k of [`fr:${di}.0.0.0`, `fr:${di}.0.0.1`, `fr:${di}.0.1.0`, `fr:${di}.1.0.0`]) { const v = window.txtGet(k); if (v && String(v).trim()) { out.rmk = { k, was: v }; break } }
   if (out.desk) window.fillSlot(out.desk.k, '')
+  /* his question of 30 Nov 26: Basher taken off the back seat of the same jet (the remark's flying line) */
+  out.seat = { k: `${di}.0.0.0.w`, was: window.slotVal(`${di}.0.0.0.w`) }; window.fillSlot(out.seat.k, '')
   if (out.rmk) window.txtSet(out.rmk.k, '')
   window.afterSchedMutate()
   const cs = id => { const x = (window.PEOPLE || {})[id]; return x ? x.cs : id }
