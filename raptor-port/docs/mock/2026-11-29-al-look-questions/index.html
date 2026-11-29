@@ -1,7 +1,7 @@
-<title>Amendment look — 7 questions</title>
+<title>Amendment look — 3 things left</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Layout: one short column — the reply line, seven small cards (question, example, today, one picture, A/B), three "build unless wrong" lines. */
+/* Layout: one short column — what is open (one line each, linked), two small cards (example, the decision, pictures, A/B), the four "build unless wrong" lines. */
 :root{--bg:#f4f6f8;--card:#ffffff;--fg:#14181d;--mute:#56606b;--line:#d9dee4;--accent:#0f7fa6;--rec:#1d6b31;
   --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--f-head:"Space Grotesk","Inter",system-ui,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}}
@@ -11,6 +11,8 @@ body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15
 h1{font-family:var(--f-head);font-size:1.35rem;margin:0}
 .top{color:var(--mute)}
 .top b{color:var(--fg)}
+.top ul{margin:4px 0 6px}
+.top a{color:var(--accent)}
 .q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
 h2{font-family:var(--f-head);font-size:1.05rem;margin:0;text-wrap:balance}
 .n{color:var(--accent);margin-right:6px}
@@ -30,65 +32,92 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .key{background:#1b1f25;border-radius:6px;padding:7px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:700 14px/1.3 var(--f-body);letter-spacing:.02em}
 .key .kl{color:#8b95a1;font-size:12px;letter-spacing:.12em}
 .key b{text-decoration:none}
-.key .new{text-decoration-line:underline;text-decoration-style:solid;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.key .nw{text-decoration-line:underline;text-decoration-style:solid;text-decoration-thickness:1.5px;text-underline-offset:3px}
 .key .w{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-underline-offset:3px}
 .key .w::after{content:"waiting";display:inline-block;margin-left:5px;text-decoration:none;font-weight:600;font-size:12px;color:#8b95a1}
+.key .nw::after{content:"newest";display:inline-block;margin-left:5px;text-decoration:none;font-weight:600;font-size:12px;color:#8b95a1}
+/* tap a picture: it opens full size over the page, with a Close button; the page stays where it was */
+.q img{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:10;background:#08090b;display:none;flex-direction:column;overscroll-behavior:contain}
+.zoom.on{display:flex}
+.zoom button{align-self:flex-end;margin:max(10px,env(safe-area-inset-top,0px)) 12px 6px;font:600 15px/1 var(--f-body);color:#fff;background:#2a323b;border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+.zoom button:focus-visible{outline:2px solid #4cc3e6;outline-offset:2px}
+.zoom .sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:6px 12px 24px}
+.zoom img{width:auto;max-width:none;border:0;border-radius:0;cursor:default}
 </style>
 <div class="wrap">
-<h1>The new amendment look — 4 questions left</h1>
-<div class="top">Before it is built. Each picture is today's app with your picked look drawn over it: colour, a line under the newest changes, no "AL" words. A new "Changed in" line under the Signed line says which colour is which amendment; where a picture is cut below that line, I copied it under the picture. The bright pink rings and labels are mine, not the app's. Today's screen is one tap below each picture.<br>
-<b>Recorded: Q1 A, Q2 A.</b> Q3 is new, drawn from your idea. It replaces the old Q5, which asked about the deleted remark alone.<br>
-<b>Reply in one line, e.g. "all as recommended", or "Q3 A, Q4 B …".</b></div>
+<h1>The new amendment look — 3 things left</h1>
+<div class="top">Before it is built. Each picture is today's app with your picked look drawn over it: colour, a line under the newest changes, no "AL" words. The bright pink boxes and labels are mine, not the app's.<br>
+<b>Open now:</b>
+<ul>
+<li><a href="#desk">Someone taken off a duty desk</a>: which mark stays? I recommend <b>A</b>, the same corner number as an emptied jet seat.<span class="new">New</span></li>
+<li><a href="#q6">Q6, a request filed after publishing, on the Scheduler Board</a>: I recommend <b>A</b>, the line under "OL". Redrawn under the words, as you said.<span class="new">Redrawn</span></li>
+<li><a href="#four">The four I plan to build</a>: the same four as last time, not answered yet. I will not build them until you say they are fine, or name the wrong one.</li>
+</ul>
+<b>Recorded:</b> Q1 A, Q2 A, Q3 A, Q4 A, Q7 A, and on the board the line runs under the words only. (There is no Q5: Q3 replaced it.)<br>
+<b>Reply in one line, e.g. "all as recommended", or "desk B, Q6 A, the four are fine".</b></div>
 
-<section class="q"><h2><span class="n">Q3</span>Something taken off in an amendment: does the empty place keep a mark?<span class="new">New</span></h2>
-<div><span class="lab">Example:</span> Tuesday is published. Basher (WSO, scheduler) takes Cinch (instructor pilot) off the SXO desk and deletes the remark "1B: BFM-3". The two changes wait, then go out as AL1. Later AL2 changes a programme time. Everyone reading the schedule sees the same marks.</div>
-<div><span class="lab">Today:</span> nothing shows where Cinch was; the deleted remark shows a lone "AL1" tag.</div>
-<div class="st">
-<span>While waiting to go out:</span><img src="img/rm-desk-rm-wait-a.png" alt="Edit Schedule, desktop: Tuesday's SXO desk row, empty, with a short dotted lemon line inside the + ADD box">
-<span>Once AL1 is out, the newest:</span><img src="img/rm-desk-rm-new-a.png" alt="The same row with a short solid lemon line">
-<span>After AL2 is out, AL1 is older:</span><img src="img/rm-desk-rm-old-a.png" alt="The same row with a small lemon dot">
-<span>The deleted remark after AL2:</span><img src="img/rm-rmk-rm-old-a.png" alt="The remark cell with a small lemon dot above the stores chips">
-</div>
-<div class="cap">A, drawn on today's app. Lemon is AL1's colour; the day's "Changed in" line is cut off these pictures.</div>
-<div class="a">A (recommended): the empty place keeps a mark in the amendment's colour: a dotted line while waiting, a solid line while it is the newest, then the small mark an older puck gets (the dot in Q4). The same for a man taken off, a deleted remark or a cleared area. This changes your 24 Sep rule that a man taken off leaves no mark.</div>
-<div>B: nothing shows in the empty place. For a man taken off that is your 24 Sep rule; a deleted remark and a cleared area would show nothing too. The change is still counted and goes out like any other.</div>
-<details><summary>Today's screen</summary><img src="img/rm-desk-rm-old-today.png" alt="The SXO row today after AL2: empty, no mark"><img src="img/rm-rmk-rm-old-today.png" alt="The remark today after AL2: a lone AL1 tag"></details></section>
+<section class="q" id="desk"><h2>Someone taken off a duty desk: which mark stays where he was?<span class="new">New</span></h2>
+<div><span class="lab">Example:</span> Tuesday is published. Later that day Cinch (instructor pilot) goes sick, so Basher (WSO, scheduler) takes him off the SXO desk on Edit Schedule. The change waits, then goes out as AL1. By your Q3 answer, a mark stays where Cinch (instructor pilot) was.</div>
+<div><span class="lab">Today:</span> nothing shows where Cinch (instructor pilot) was.</div>
+<div><span class="lab">Already drawn for you (not built yet):</span> a man taken off a jet's seat leaves a small number on the corner of the empty seat, the mark a changed puck wears.</div>
+<div><span class="lab">To decide:</span> does a desk get that same corner number, or a short line inside its "+ ADD" box?</div>
+<img src="img/rm-desk-rm-new-b-crop.png" alt="Edit Schedule, desktop: Tuesday's empty SXO desk, a small lemon badge reading 1 on the top-right corner of its + ADD box">
+<div class="cap">Picture A, once AL1 is out: a lemon "1" on the corner of the SXO desk's empty "+ ADD" box.</div>
+<img src="img/rm-desk-rm-new-a-crop.png" alt="The same empty desk with a short solid lemon line inside the + ADD box, left of the words">
+<div class="cap">Picture B, once AL1 is out: a short lemon line inside the same box.</div>
+<div class="key" aria-label="Tuesday's Changed in line: AL1, the newest"><span class="kl">CHANGED IN</span><b class="nw" style="color:#F8F337">AL1</b></div>
+<div class="cap">The strip is Tuesday's "Changed in" line, copied here because the pictures show only the desk: lemon is AL1. Both pictures are Edit Schedule on a desktop. Tap a picture to see it larger.</div>
+<div class="a">A (recommended): the same corner number as the empty jet seat, so a person taken off anywhere leaves one mark.</div>
+<div>B: a short line inside the "+ ADD" box, as last round's picture showed and as a deleted remark keeps. A desk and a jet seat would then be marked differently.</div>
+<details><summary>A and B at each step, and the jet seat</summary>
+<img src="img/rm-desk-rm-wait-b-crop.png" alt="A, waiting: a hollow dotted lemon 1 on the corner of the + ADD box">
+<div class="cap">A, while waiting to go out: a hollow "1".</div>
+<img src="img/rm-desk-rm-old-b-crop.png" alt="A, after AL2 is out: a small lemon dot on the corner of the + ADD box">
+<div class="cap">A, after AL2 is out (AL1 is older): a small dot on the corner.</div>
+<img src="img/rm-desk-rm-wait-a-crop.png" alt="B, waiting: a short dotted lemon line inside the + ADD box">
+<div class="cap">B, while waiting to go out: a dotted line.</div>
+<img src="img/rm-desk-rm-old-a-crop.png" alt="B, after AL2 is out: a small lemon dot inside the + ADD box, at its left">
+<div class="cap">B, after AL2 is out: a small dot inside the box, at its left.</div>
+<img src="img/rm-seat-rm-new-a-crop.png" alt="The jet: Warden's puck and the empty + RCP box beside it, a lemon 1 on its corner">
+<div class="cap">The jet seat, once AL1 is out: Basher (WSO, scheduler) has been taken off the back seat beside Warden (instructor pilot).</div>
+</details></section>
 
-<section class="q"><h2><span class="n">Q4</span>A puck changed in an older amendment: is a small dot right?</h2>
-<div><span class="lab">Example:</span> Monday is at AL6. Jester (pilot) was put on a sim in AL3, Nomad (pilot) on another in AL6. Basher (WSO, scheduler) scans the sims on his phone for what is new.</div>
-<div><span class="lab">Today:</span> Jester's puck wears "AL3" and Nomad's "AL6", the same size.</div>
-<img src="img/q4-a.png" alt="Edit Schedule, phone: the sims. Nomad's puck wears a blue 6; Jester's a small mint dot; Ridge's a hollow 7.">
-<div class="key" aria-label="Monday's Changed in line: AL1 to AL6, AL6 the newest, AL7 waiting"><span class="kl">CHANGED IN</span><b style="color:#F8F337">AL1</b><b style="color:#FF9548">AL2</b><b style="color:#4FEBC8">AL3</b><b style="color:#D9B3FF">AL4</b><b style="color:#3DE86B">AL5</b><b class="new" style="color:#19AFFE">AL6</b><b class="w" style="color:#FF7FC4">AL7</b></div>
-<div class="cap">A, drawn: Nomad wears "6"; Jester a small dot in AL3's mint; Ridge, still waiting, a hollow "7". The strip under the picture is Monday's "Changed in" line, copied here because the picture is cut below it. AL7's pink is the paler, dotted one; the bright pink rings are mine.</div>
-<div class="a">A (recommended): the small dot. You asked for the older mark to be quieter than the number, and it is.</div>
-<div>B: a small plain tab in AL3's colour, still smaller than the number.</div>
-<details><summary>Today's screen</summary><img src="img/q4-today.png" alt="The same sims today with AL3, AL6 and AL7 tags"></details></section>
-
-<section class="q"><h2><span class="n">Q6</span>A request filed after publishing: how is it marked on the Scheduler Board?</h2>
-<div><span class="lab">Example:</span> Thursday is published. Kraken (pilot) then files overseas leave for that day. The request waits under Unavailable until the next amendment goes out. Basher (WSO, scheduler) has the Scheduler Board open.</div>
+<section class="q" id="q6"><h2><span class="n">Q6</span>A request filed after publishing: how is it marked on the Scheduler Board?<span class="new">Redrawn</span></h2>
+<div><span class="lab">Example:</span> Thursday is published. Kraken (pilot) then files overseas leave for that day, a late request. It waits under Unavailable until the next amendment goes out. Basher (WSO, scheduler) has the Scheduler Board open.</div>
 <div><span class="lab">Today:</span> a dotted box round the request's "OL" box.</div>
-<img src="img/q6-a.png" alt="Scheduler Board, desktop: Kraken's OL row; the OL box keeps its colours with a dotted yellow line inside it, along the bottom.">
+<img src="img/q6-a-crop.png" alt="Scheduler Board, desktop: Kraken's OL row; the OL box keeps its colours, with a short dotted lemon line under the letters OL only.">
 <div class="key" aria-label="Thursday's Changed in line: AL1 waiting"><span class="kl">CHANGED IN</span><b class="w" style="color:#F8F337">AL1</b></div>
-<div class="cap">A, drawn: the "OL" box keeps its colours, with a dotted line inside it, along the bottom. The strip under the picture is Thursday's "Changed in" line, copied here: lemon is AL1, dotted while it waits.</div>
-<div class="a">A (recommended): a dotted line inside the "OL" box, along the bottom, as every other changed box gets. No dotted box round it.</div>
-<div>B: keep the dotted box round it, on this one row.</div>
-<details><summary>Today's screen</summary><img src="img/q6-today.png" alt="The same row today with a dotted box round the OL box"></details></section>
+<div class="cap">A, drawn: the "OL" box keeps its colours; a short dotted lemon line runs under the letters "OL" only. The pink box and the "Request waiting" label are mine. The strip is Thursday's "Changed in" line, copied here: lemon is AL1, dotted while it waits. Tap the picture to see it larger.</div>
+<div class="a">A (recommended): a dotted line under "OL", as every other waiting change gets. No dotted box round it.</div>
+<div>B: keep today's dotted box round it. A waiting request then stands out more than other waiting changes.</div>
+<details><summary>Today's screen</summary><img src="img/q6-today-crop.png" alt="The same row today with a dotted box round the OL box"></details></section>
 
-<section class="q"><h2><span class="n">Q7</span>A wave's Traffic changed after publishing. Should the Traffic button show it?</h2>
-<div><span class="lab">Example:</span> Wednesday is published. The first wave's airspace booking changes, so Basher (WSO, scheduler) changes it in the wave's Traffic window. The change waits to go out as AL1.</div>
-<div><span class="lab">Today:</span> counted in the day's "pending", but nothing on the wave shows it.</div>
-<img src="img/q7-a.png" alt="Edit Schedule, desktop: WAVE 1's Traffic button word in yellow with a dotted underline.">
-<div class="key" aria-label="Wednesday's Changed in line: AL1 waiting"><span class="kl">CHANGED IN</span><b class="w" style="color:#F8F337">AL1</b></div>
-<div class="cap">A, drawn: the word "Traffic" in AL1's colour, underlined dotted while waiting. The strip under the picture is Wednesday's "Changed in" line, copied here.</div>
-<div class="a">A (recommended): the word "Traffic" takes the amendment's colour and line, as any changed word does.</div>
-<div>B: leave the button as it is; only the pending list shows the change.</div>
-<details><summary>Today's screen</summary><img src="img/q7-today.png" alt="The same wave today, Traffic button unmarked"></details></section>
-
-<section class="q"><h2>Also: I will build these four unless you say one is wrong</h2>
+<section class="q" id="four"><h2>Also: the four I plan to build — say they are fine, or name the wrong one</h2>
 <ul>
 <li>An amendment that leaves nothing to point at (it only changes OIL, say) is still listed on the "Changed in" line: dotted while waiting, underlined while it is the newest.</li>
 <li>The day's own tag ("AL6"), the Signed line's tag and the "Publish AL7" button keep their words and take the new colours. Only the marks on changed things lose "AL".</li>
-<li>AL7 and every later amendment share pink, so a changed word cannot tell AL8 from AL7. A puck's number and the "Changed in" line do.</li>
+<li>AL7 and every later amendment share pink, so by colour alone you cannot tell an AL8 change from an AL7 one. A puck's number and the "Changed in" line still say which.</li>
 <li>On View-only Sched, a scheduler looking at the working copy sees waiting changes coloured and dotted, as on Edit Schedule. Today the changed words show no mark there.</li>
 </ul></section>
 </div>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Picture, full size"><button type="button" id="zclose">Close</button><div class="sc"><img id="zimg" alt=""></div></div>
+<script>
+(() => {
+  const z = document.getElementById('zoom'), zi = document.getElementById('zimg'), zc = document.getElementById('zclose')
+  let back = null
+  const close = () => { z.classList.remove('on'); document.body.style.overflow = ''; if (back) back.focus() }
+  document.querySelectorAll('.q img').forEach(im => {
+    im.tabIndex = 0
+    /* a picture narrower than the screen fills its width; a wider one opens at its own size and scrolls */
+    const open = () => { back = im; zi.src = im.src; zi.alt = im.alt
+      zi.style.width = im.naturalWidth < innerWidth - 24 ? '100%' : im.naturalWidth + 'px'
+      z.classList.add('on'); document.body.style.overflow = 'hidden'; zc.focus() }
+    im.addEventListener('click', open)
+    im.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open() } })
+  })
+  zc.addEventListener('click', close)
+  z.addEventListener('click', e => { if (e.target === z || e.target.classList.contains('sc')) close() })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && z.classList.contains('on')) close() })
+})()
+</script>

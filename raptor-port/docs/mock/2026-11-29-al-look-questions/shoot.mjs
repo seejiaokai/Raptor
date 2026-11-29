@@ -187,8 +187,15 @@ if (want('q6') || want('q7')) {
     const ink = await p.evaluate(s => getComputedStyle([...document.querySelectorAll(s)].find(e => e.getBoundingClientRect().width)).color, tag)
     K.fact('q6', 'desktop', 'tag letter colour kept', ink)
     await proposal(p, 3, `html.alx-c #schedBoard [data-alp][data-aln].sbi-ty{color:${ink} !important;-webkit-text-fill-color:${ink} !important}
-#schedBoard [data-alp][data-aln]{outline:none !important;background-image:repeating-linear-gradient(90deg,var(--alc) 0 2px,transparent 2px 4px) !important;background-repeat:no-repeat !important;background-size:calc(100% - 12px) 1.5px !important;background-position:6px calc(100% - 3px) !important}`)
+#schedBoard [data-alp][data-aln]{outline:none !important}`)
     await K.markEl(p, '[data-q6="row"]', 'Request waiting')
+    /* his D2977 (30 Nov 26): on the board the line runs only under the words, never the box's whole width. The request's
+       box is a button, so the try-out's own word line (the week's: 1px, dotted while waiting) already runs under "OL";
+       the box-wide line chat 221 laid inside it is dropped, not shortened. Checked: the line is the words' own underline. */
+    K.fact('q6', 'desktop', 'line under the words', await p.evaluate(s => {
+      const e = [...document.querySelectorAll(s)].find(e => e.getBoundingClientRect().width), cs = getComputedStyle(e)
+      return { tag: e.tagName, words: e.textContent.trim(), line: cs.textDecorationLine + ' ' + cs.textDecorationStyle, boxLine: cs.backgroundImage }
+    }, tag))
     await snap(p, row, 'q6-a')
   }
   if (p.errs.length) K.log('ERRORS q6/q7', p.errs.join(' | '))

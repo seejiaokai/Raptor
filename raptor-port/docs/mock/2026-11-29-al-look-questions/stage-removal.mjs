@@ -36,7 +36,16 @@ const GONE_CSS = `.q-gone{display:inline-block;position:relative;width:34px;heig
 .q-gone.w::after{border-bottom-style:dotted}
 .q-gone.o{width:9px}
 .q-gone.o::after{content:'';position:absolute;left:2px;top:50%;width:5px;height:5px;margin-top:-2px;border-radius:50%;background:var(--qc);box-shadow:0 0 0 1px #0B0D10}
-.q-hide-after::after{content:none !important}`
+.q-hide-after::after{content:none !important}
+.q-corner{position:absolute;top:-5px;right:-3px;z-index:4;pointer-events:none;font:800 7.5px/1 'Barlow Condensed','Inter Tight',sans-serif;border-radius:4px}
+.q-corner.n{padding:1px 3px;background:var(--qc);color:#08131b}
+.q-corner.w{padding:0 2.5px;background:var(--panel);color:var(--qc);border:1px dotted var(--qc)}
+.q-corner.o{top:-1px;right:-1px;width:5px;height:5px;padding:0;border-radius:50%;background:var(--qc);box-shadow:0 0 0 1px #0B0D10}`
+/* DESK=corner (chat 222, 30 Nov 26): the other way to mark the emptied desk, put to him once - the corner mark the emptied
+   back seat wears (the try-out's puck rules, "mix": a hollow dotted number while waiting, the number while newest, a small
+   dot once older), set on the desk's empty "+ ADD" box (.q-corner above copies those rules). Only the desk's drawn frames
+   are taken, named rm-desk-<state>-b; nothing else is rewritten. */
+const DESKMODE = process.env.DESK || 'line'
 async function pictures(state, kind) {
   const sel = { desk: `#eWeek section.day[data-day="${DI}"] [data-fill="d:${DI}.0.1.+"]`, rmk: `#eWeek section.day[data-day="${DI}"] [data-txt="fr:${DI}.0.0.0"]` }
   const clipOf = async s => { await p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center' }), s); await K.wait(p, 400)
@@ -44,22 +53,30 @@ async function pictures(state, kind) {
       const day = document.querySelector(s).closest('section.day').getBoundingClientRect()
       return { x: Math.round(day.left), y: Math.max(0, Math.round(r.top) - 34), width: Math.round(Math.min(day.width, innerWidth - day.left)), height: Math.round(r.height + 56) } }, s) }
   const shot = async (s, name) => { const c = await clipOf(s); await p.evaluate(() => { const t = document.getElementById('toastEl'); if (t) t.style.visibility = 'hidden' }); await p.screenshot({ path: path.join(HERE, 'img', name + '.png'), clip: c }); K.log('picture', name) }
-  const rmkGone = await p.evaluate(s => !document.querySelector(s).textContent.trim(), sel.rmk)
-  await shot(sel.desk, `rm-desk-${state}-today`); if (rmkGone) await shot(sel.rmk, `rm-rmk-${state}-today`)
+  const rmkGone = DESKMODE !== 'corner' && await p.evaluate(s => !document.querySelector(s).textContent.trim(), sel.rmk)
+  if (DESKMODE !== 'corner') await shot(sel.desk, `rm-desk-${state}-today`)
+  if (rmkGone) await shot(sel.rmk, `rm-rmk-${state}-today`)
   const tags = [await p.addStyleTag({ content: LOOKS_CSS + GONE_CSS }), await p.addScriptTag({ content: LOOKS_JS })]
-  await p.evaluate(([di, kind, s]) => {
+  await p.evaluate(([di, kind, s, deskmode]) => {
     const day = document.querySelector(`#eWeek section.day[data-day="${di}"]`)
     window.ALX.palette(window.ALX.HIS); window.ALX.look(document.documentElement, { look: 'c', puck: 'mix' }); window.ALX.underline(day, '3')
     const col = getComputedStyle(document.documentElement).getPropertyValue('--alx1').trim()
     const mk = () => { const x = document.createElement('span'); x.className = 'q-gone ' + kind; x.style.setProperty('--qc', col); return x }
     const ppl = document.querySelector(s.desk)
-    if (!ppl.querySelector('.seat')) { const add = ppl.lastElementChild || ppl; if (getComputedStyle(add).position === 'static') add.style.position = 'relative'; const m = mk(); m.classList.add('q-abs'); add.appendChild(m) }
+    if (!ppl.querySelector('.seat')) {
+      const add = ppl.lastElementChild || ppl; if (getComputedStyle(add).position === 'static') add.style.position = 'relative'
+      if (deskmode === 'corner') {
+        const c = document.createElement('span'); c.className = 'q-gone-c q-corner ' + kind; c.style.setProperty('--qc', col)
+        if (kind !== 'o') c.textContent = '1'
+        add.style.overflow = 'visible'; add.appendChild(c)
+      } else { const m = mk(); m.classList.add('q-abs'); add.appendChild(m) }
+    }
     const r = document.querySelector(s.rmk); if (!r.textContent.trim()) { r.classList.add('q-hide-after'); r.appendChild(mk()) }
     /* the emptied back seat: no extra mark — it is still a seat, so his picked puck mark (corner number, then the dot)
        already marks it, as the try-out's own rules draw it */
-  }, [DI, kind, sel])
-  await shot(sel.desk, `rm-desk-${state}-a`); if (rmkGone) await shot(sel.rmk, `rm-rmk-${state}-a`)
-  await p.evaluate(() => { document.querySelectorAll('.q-gone').forEach(e => e.remove()); document.querySelectorAll('.q-hide-after').forEach(e => e.classList.remove('q-hide-after'))
+  }, [DI, kind, sel, DESKMODE])
+  await shot(sel.desk, `rm-desk-${state}-${DESKMODE === 'corner' ? 'b' : 'a'}`); if (rmkGone) await shot(sel.rmk, `rm-rmk-${state}-a`)
+  await p.evaluate(() => { document.querySelectorAll('.q-gone,.q-gone-c').forEach(e => e.remove()); document.querySelectorAll('.q-hide-after').forEach(e => e.classList.remove('q-hide-after'))
     document.documentElement.classList.remove('alx-b', 'alx-c', 'alx-pk-chip', 'alx-pk-tab', 'alx-pk-num', 'alx-pk-mix', 'alx-pk-new', 'alx-pk-name', 'alx-pk-none') })
   for (const t of tags) await t.evaluate(e => e.remove())
 }

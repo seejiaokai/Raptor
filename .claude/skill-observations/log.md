@@ -2002,3 +2002,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** The rule that a reader other than the drafter writes the words put to the owner was met for the first draft only. The host's corrections from the pictures — right on the facts — were new wording nobody else read, and the page went out. The owner asked "did Fable review the questions posed to me?"; it had not.
 **Suggested improvement:** In §Showing It: when a picture changes a card's facts after the writer drafted it, the final page (words and pictures together) goes back to a fresh writer-reader before it is published, and the closing report says who read the final words.
 **Principle:** A review covers the text it read. Any edit after the review, however well founded, is unreviewed text: send the final version, not the draft, to the reader.
+
+### Observation 1131: A mark drawn over a try-out doubled the try-out's own mark
+
+**Status:** OPEN
+**Date:** 30 Nov 26
+**Session context:** chat 222, redrawing Q6 of the amendment-look questions page after his D2977 (on the board the line runs under the words only). Numbered past 1129–1130, held by another branch.
+**Skill:** New skill candidate: drawing a proposal over the running app (the questions-page picture scripts)
+**Type:** open-source
+**Phase/Area:** the "A" picture: laying one extra rule over the try-out's rules
+
+**Issue:** The Q6 picture added a box-wide dotted line inside the request's box, assuming the box was a typing box the try-out's word line could not reach. It was a button, so the try-out's own word line already ran under "OL"; the picture showed two lines, and he questioned the long one. Found only when the redraw measured the element: its kind and its computed underline.
+**Suggested improvement:** Before a picture script adds its own mark to an element, it reads and logs what the try-out already draws there (element kind, computed text-decoration and background), and refuses to add a second mark of the same kind; the logged fact goes beside the picture.
+**Principle:** When layering a proposal over existing styling, inspect what the element already shows before adding to it; a mark added blind can double one that is already there, and the reviewer sees the duplicate as the design.
