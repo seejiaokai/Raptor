@@ -39,19 +39,20 @@ a{color:var(--acc)}
 @media (max-width:640px){#zoom img{width:200%}}
 </style>
 <main>
-  <h1>Two questions, 29 Nov</h1>
+  <h1>Questions, 29 Nov</h1>
 
   <section class="now" aria-label="What to look at now">
     <h3>Look at now</h3>
     <ul style="margin:0;padding-left:20px">
-      <li><b>Q1</b> Should a commitment a scheduler moves under Unavailable count a man away on the Leave War? Recommended: <b>B, keep today's rule</b>. <a href="#q1">Pictures</a></li>
-      <li><b>Q2</b> One tap to move an input between the Ground Programme and Unavailable. Recommended: <b>A, build as drawn</b>. <a href="#q2">Pictures</a></li>
+      <li><b>Q1 answered</b> by you: Training, Meeting, Personal, Appointment, Duty and Event go on the Ground Programme only. None can be put under Unavailable, so none counts a man away on the Leave War. An Other, a course, an Attach and an overseas duty still can, and still count him away.</li>
+      <li><b>Q2 on hold.</b> The drawing below shows a Meeting moved under Unavailable, which your Q1 answer removes. A one-tap move is now only for an Other, a course, an Attach and an overseas duty. I will redraw it with those if you still want it. <a href="#q2">The old drawing</a></li>
       <li>Still waiting: your round 2 answers on the day-window page, <a href="https://claude.ai/artifact/KyGb7ppeALi886fM2xtYY1">here</a>.</li>
     </ul>
   </section>
 
   <section class="q" id="q2">
     <h2><span class="num">Q2</span>One tap to move an input between the Ground Programme and Unavailable</h2>
+    <p class="find"><b>Changed by your Q1 answer.</b> The six kinds on the Ground Programme keep only Reject, with no → Unavail. The pictures below still show the old case, a Meeting, and are kept only so you can see where the buttons would sit.</p>
     <p class="when"><b>When it happens:</b> Saber is planning next week on the Scheduler Board. Zenith filed a Meeting, 09:00 to 17:00, and it sits on the Ground Programme. Saber learns Zenith will be out of the squadron all day, so he wants it under Unavailable. This happens a few times a week.</p>
     <p><b>Today</b> that takes two steps through "rejected": press Reject, the Meeting drops into the review list as rejected, then press "→ Unavail" there. You said this is not intuitive.</p>
     <p><b>Drawn below:</b> each row that came from an input carries its own move beside Reject. A Ground Programme row shows <b>→ Unavail · Reject</b>. An Unavailable row shows <b>→ Ground · Reject</b>. The review list then only holds inputs that were really rejected. Leave and medical rows get no buttons, because they can only stand under Unavailable. The button words are the ones the app already uses.</p>
@@ -72,33 +73,6 @@ a{color:var(--acc)}
     </div>
   </section>
 
-  <section class="q" id="q1">
-    <h2><span class="num">Q1</span>Should a commitment under Unavailable count a man away on the Leave War?</h2>
-    <p class="when"><b>When it happens:</b> Saber is planning next week. Gambit has a Duty on Mon 14 Dec, and Saber moves it under Unavailable because Gambit will be away all day. Hex, who runs the Leave War, is deciding a late leave request from Viper for the same day.</p>
-
-    <div class="find"><b>What I found on the real app first.</b> Today's rule works for an ordinary man. I moved Gambit's Attach on Mon 13 Jul from the Ground Programme to Unavailable, and the Leave War showed it at once as "ATCH" (pictures below). Then I moved Zenith's Meeting the same way and nothing showed. Zenith is a SANS man, and SANS men are hidden from the Leave War unless an admin adds the SANS group. The demo's only Meeting and Appointment belong to SANS men (Zenith and Bolt). So the Training or Meeting you saw not showing was most likely a SANS man's. If it was someone else's, tell me whose and which day, and I will chase it.</div>
-
-    <div class="pair" style="grid-template-columns:1fr">
-      <figure><img src="img/w-start-desktop.png" alt="Leave War grid, Gambit's row, 13 Jul empty while the Attach is on the Ground Programme"><figcaption>Gambit's Attach on the Ground Programme: his row on Mon 13 Jul is empty, and he counts as here.</figcaption></figure>
-      <figure><img src="img/w-after-desktop.png" alt="Leave War grid, Gambit's row, 13 Jul shows an outlined ATCH box, marked"><figcaption>One move under Unavailable later: an outlined <b>ATCH</b> box on Mon 13 Jul (marked), and he counts as away.</figcaption></figure>
-    </div>
-
-    <p>You asked Fable to help you think it through. Its points, in short:</p>
-    <ul style="margin:0;padding-left:20px">
-      <li>Nothing lands on the Leave War by itself. A Training, Meeting, Duty, Appointment or Personal only counts once a scheduler deliberately moves it under Unavailable. That is a firm statement that the man is away, not a guess.</li>
-      <li>Schedulers move these while working on the coming week or two. Three months out, where bidding happens, there are none of them, so the war stays simple there.</li>
-      <li>The Leave War's Available rows and the SANS calendar's "still needed" are the same count. If commitments are left out, pilot, WSO and SANS figures say a man is free while the schedule says he is away. That is the manning error you are worried about.</li>
-      <li>One cost: a short commitment counts as half a day. A one-hour appointment under Unavailable takes him out for half a day on the war. A scheduler avoids that by leaving short items on the Ground Programme.</li>
-    </ul>
-
-    <div class="opts">
-      <div class="opt rec"><b class="l">B</b> Keep today's rule: under Unavailable means away, on the Leave War too. <span class="badge">Recommended</span><br><span class="mut">Example: Available P for 14 Dec drops from 25 to 24 and Gambit's day shows an outlined box. Viper's late request is judged on the true figure. Nothing to build. Under Unavailable means away and on the Ground Programme means here, on every page.</span></div>
-      <div class="opt"><b class="l">A</b> Count only firm absences: leave, medical, course, overseas duty, Attach, and an Other its filer put under Unavailable.<br><span class="mut">Example: Available P stays 25 and the Leave War shows nothing for Gambit, while the schedule shows him away. Hex approves Viper and the squadron is one short. This changes your earlier rule that every commitment under Unavailable counts.</span></div>
-      <div class="opt"><b class="l">C</b> Count them, but draw nothing on the grid.<br><span class="mut">Example: Available P drops from 25 to 24 with nothing on Gambit's row to explain why. A figure that moves with no reason on screen will be reported as a fault.</span></div>
-      <div class="opt"><b class="l">D</b> Split by kind: Duty, Event, Attach and Other count; Training, Meeting, Appointment and Personal never do.<br><span class="mut">Example: Gambit's Duty under Unavailable counts, his Meeting under Unavailable does not. Hard to remember, and the schedule and the war disagree for four kinds.</span></div>
-    </div>
-    <p class="mut">In the last chat I recommended A. Fable's point about the pilot, WSO and SANS figures changed my mind: B keeps the Leave War simple where bidding happens and correct where it matters.</p>
-  </section>
 </main>
 <div id="zoom" hidden role="dialog" aria-modal="true" aria-label="Picture, enlarged"><div class="bar"><button id="zclose" type="button">Close</button></div><div class="sc"><img id="zimg" src="img/r1-before-desktop.png" alt="Picture, enlarged"></div></div>
 <script>
