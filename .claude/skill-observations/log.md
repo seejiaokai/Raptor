@@ -2172,3 +2172,16 @@ recheck every standing resource (locks, loops, write rights) after a restart, be
 **Issue:** The brief told both blind designers that a road needing code typed into the browser's developer tools is not a finding. One designer read it as forbidding the walk to plant a fixture the app has no control for (a person's move between squadrons), and marked 13 of its 36 scenarios unwalkable. The other designer planted the fixture, as earlier drawings had done. The host had to rule between them.
 **Suggested improvement:** Every designer's and walker's brief that lists what is not a finding adds one line: "this governs which roads count as findings, not how a walk sets up a state the app has no control for; such a fixture is planted, said so on the sheet, and any fault on it is re-checked against the real door".
 **Principle:** A rule scoped to judging results must say it is not a rule about test set-up, or a careful reader will apply it to both.
+
+### Observation 1126: A resumed helper's first hand-back can be its old report
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 218, D2826's fix rounds; numbered past 1125, the highest on any open branch
+**Skill:** subagent-driven-development
+**Type:** open-source
+**Phase/Area:** continuing a finished helper with a new job
+
+**Issue:** A builder that had finished round 1 was sent round 2 by message. Its next hand-back was the round-1 report word for word, and no file had changed, so the host read it as the new job not taken, stopped the helper and started a fresh one. The stopped helper's last line showed it had in fact begun round 2.
+**Suggested improvement:** After continuing a helper, judge its progress by the files and its own new lines, not by the first hand-back; or give a second job to a fresh helper with a written brief from the start, so there is no ambiguity.
+**Principle:** A repeated report from a resumed worker is not evidence that the new instruction was refused; check what it actually did before replacing it.
