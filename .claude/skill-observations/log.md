@@ -1963,3 +1963,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** Two walkers read the ✕'s and the pucks' hover words from the `title` attribute and pictured the control. The browser draws a native tooltip outside the page, so walker A's hover pictures show the control and no words — useless for the owner's look. Walker C drew a caption box on the page beside the control ("the hover (title) as read: …") before each picture; those were the only hover pictures that could go on his questions page. Walker C also met that the OIL tracker's new credit takes today's real date by default — outside the walk's pinned period, so its first "open day" checks ran on a closed day.
 **Suggested improvement:** walk-scripts §5: "A hover shown by the browser itself (a `title`) is never in a screenshot: draw the words the step read into a caption box beside the control, marked as the walker's, then picture it." §3: "A form that dates a new record from the real clock (the OIL tracker) lands outside a pinned period — set the date in the form, and assert where it landed."
 **Principle:** A picture proves only what the page drew; when the thing checked is drawn by the browser or the system, the script must draw its reading into the page, labelled as its own, or the picture shows nothing a reader can judge.
+
+### Observation 1124: A re-walk's scripts are found by searching for the changed words, not taken from the handoff's list
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 219 — the re-walk of three wording fixes on `claude/round3-words-212` (numbered past chat 218's unpushed 1123)
+**Skill:** session-handoff (and the bug-check order §5, "The re-walk")
+**Type:** open-source
+**Phase/Area:** the handoff's "Next" for a re-walk; choosing which walk scripts to re-run
+
+**Issue:** The handoff named one hover script to re-run (`r3w-a-w1.mjs`); a search for the old hover sentence found it held as the expected line in two more (`r3w-a-w2.mjs`, `r3w-a-w4.mjs`, the Board's list and the standby case), and the fix commit's reader found a fourth, older walk script (`mv/mv-10-awards.mjs`) still expecting the award card's old words. Re-running only the named script would have left two surfaces of the change unwalked and one stale check waiting to fail a later walk.
+**Suggested improvement:** session-handoff, the "Next" of a re-walk: list the scripts by a search for each changed sentence (old words) across the walk scripts, and say the search was run; bug-check order §5 "The re-walk": before re-running, search every walk script for the old words and either re-run it or update its expectation in the same change.
+**Principle:** When text changes, every place that asserts the old text is part of the change; find them by searching for the text, never from a list written before the search.

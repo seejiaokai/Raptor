@@ -3,7 +3,7 @@
    the words it read. People: man = Hex, filer = Ranger, outsider = Outlaw, admin = Saber, second man = Ace. */
 import { open, signIn, as, pic, freshOut, closeAll, check, record, nw, summary, waitToast, clearToast, toast, sleep, go } from './r3w-b-lib.mjs'
 import * as F from './r3w-b-fix.mjs'
-console.log('r3w-b-desk v1')
+console.log('r3w-b-desk v2 (chat 219: his D2947 - a filer or man who can no longer sign in is left out)')
 freshOut()
 const { browser, page, errors } = await open()
 const WIN = () => page.locator('[data-testid="win-inputedit"]')
@@ -11,6 +11,12 @@ const ONE = (who = 'Ranger') => who ? `Only Hex, ${who} (who filed it) or an adm
 const ONE_DEL = (who = 'Ranger') => who ? `Only Hex, ${who} (who filed it) or an admin can delete this input.` : 'Only Hex or an admin can delete this input.'
 const SH = 'Only Ranger — who filed it — or an admin can change this for everyone.'
 const SH_DEL = 'Only Ranger — who filed it — or an admin can delete this for everyone'
+/* his D2947 (29 Nov 26): a filer or a man who can no longer sign in (suspended, archived) is left out */
+const SH_ADMIN = 'Only an admin can change this for everyone.'
+const NOMAN = 'Only Ranger (who filed it) or an admin can change this.'
+const NOMAN_DEL = 'Only Ranger (who filed it) or an admin can delete this input.'
+const ADMIN_ONLY = 'Only an admin can change this.'
+const ADMIN_ONLY_DEL = 'Only an admin can delete this input.'
 const step = async (id, fn) => { try { await fn() } catch (e) { const p = await pic(page, id + '-broke').catch(() => ''); nw(id, 'script could not act: ' + String(e.message || e).slice(0, 240), [p]); await closeAll(page).catch(() => {}) } }
 const exists = iid => page.evaluate(i => (window.INPUTS || []).some(r => String(r.iid) === i), iid)
 const recOf = iid => page.evaluate(i => { const r = (window.INPUTS || []).find(x => String(x.iid) === i); return r ? JSON.parse(JSON.stringify(r)) : null }, iid)
@@ -271,12 +277,29 @@ await step('W12-suspend', async () => {
   check('W12 Saber suspends Ranger', /suspend/i.test(s.said), `toast "${s.said}"; Ranger's row "${s.row}"`, [s.p0, await pic(page, 'W12-suspended')])
   await as(page, 'outlaw', 'x'); await F.toInputsCal(page); await F.allPeople(page)
   await opener('W12-suspended-outlaw', 'day', I1, { foot: ONE(null), save: false, del: false })
-  await opener('W12-suspended-outlaw-allavail', 'day', I2, { foot: SH, save: false, del: false }).catch(() => {})
+  await opener('W12-suspended-outlaw-allavail', 'day', I2, { foot: SH_ADMIN, save: false, del: false })
   await as(page, 'ad')
   const e = await account('acus', '#accEdOnOff')
   check('W12 Saber enables Ranger again', /sign in again/i.test(e.said), `toast "${e.said}"`)
   await as(page, 'outlaw', 'x'); await F.toInputsCal(page); await F.allPeople(page)
   await opener('W12-enabled-outlaw', 'day', I1, { foot: ONE(), save: false, del: false })
+  await opener('W12-enabled-outlaw-allavail', 'day', I2, { foot: SH, save: false, del: false })
+})
+/* D2947, the man's half: Hex suspended, Ranger able - Ranger alone is named; Hex enabled again, both named */
+await step('W12-man-suspended', async () => {
+  await as(page, 'ad')
+  const s = await account('achex', '#accEdOnOff')
+  check('W12 Saber suspends Hex (the man)', /suspend/i.test(s.said), `toast "${s.said}"; Hex's row "${s.row}"`, [s.p0, await pic(page, 'W12-man-suspended')])
+  await as(page, 'outlaw', 'x'); await F.toInputsCal(page); await F.allPeople(page)
+  for (const how of ['bar', 'day', 'list']) await opener('W12-man-suspended-outlaw', how, I1, { foot: NOMAN, save: false, del: false })
+  await F.openDay(page); const k = await F.dayKey(page, I1, 'Delete')
+  check('W12 man suspended: the Delete key', k.said === NOMAN_DEL, `toast "${k.said}" (want "${NOMAN_DEL}")`, [await pic(page, 'W12-man-suspended-key')])
+  await closeAll(page)
+  await as(page, 'ad')
+  const e = await account('achex', '#accEdOnOff')
+  check('W12 Saber enables Hex again', /sign in again/i.test(e.said), `toast "${e.said}"`)
+  await as(page, 'outlaw', 'x'); await F.toInputsCal(page); await F.allPeople(page)
+  await opener('W12-man-enabled-outlaw', 'day', I1, { foot: ONE(), save: false, del: false })
 })
 await step('W12-retype', async () => {
   await as(page, 'ad'); await F.toInputsCal(page); await F.allPeople(page)
@@ -330,7 +353,29 @@ await step('W12-archive', async () => {
   await opener('W12-archived-outlaw', 'day', I1, { foot: ONE(null), save: false, del: false })
   await F.openDay(page); const k = await F.dayKey(page, I1, 'Delete')
   check('W12 archived: the Delete key', k.said === ONE_DEL(null), `toast "${k.said}"`, [await pic(page, 'W12-archived-key')])
-  { const w = await F.openFromDay(page, I2); record('W12 archived filer: Outlaw opens the ALL AVAIL input', `foot "${w.foot}"`, [await pic(page, 'W12-archived-allavail', WIN(), 30)]); await closeAll(page) }
+  await closeAll(page)
+  await opener('W12-archived-outlaw-allavail', 'day', I2, { foot: SH_ADMIN, save: false, del: false })
+})
+/* D2947, both gone: Ranger archived and Hex suspended - nobody but an admin is named; then Hex archived too */
+await step('W12-both-gone', async () => {
+  await as(page, 'ad')
+  const s = await account('achex', '#accEdOnOff')
+  check('W12 Saber suspends Hex, Ranger archived', /suspend/i.test(s.said), `toast "${s.said}"`, [s.p0])
+  await as(page, 'outlaw', 'x'); await F.toInputsCal(page); await F.allPeople(page)
+  for (const how of ['bar', 'day', 'list']) await opener('W12-both-gone-outlaw', how, I1, { foot: ADMIN_ONLY, save: false, del: false })
+  await F.openDay(page); const k = await F.dayKey(page, I1, 'Delete')
+  check('W12 both gone: the Delete key', k.said === ADMIN_ONLY_DEL, `toast "${k.said}" (want "${ADMIN_ONLY_DEL}")`, [await pic(page, 'W12-both-gone-key')])
+  await closeAll(page)
+  await as(page, 'ad')
+  const a = await account('achex', '#accEdArchive')
+  check('W12 Saber archives Hex too', a.said.length > 0, `toast "${a.said}"`, [a.p0])
+  await as(page, 'outlaw', 'x'); await F.toInputsCal(page); await F.allPeople(page)
+  if (await exists(I1)) {
+    const w = await F.openFromDay(page, I1).catch(() => null)
+    record('W12 Hex archived: Outlaw opens his input', w ? `foot "${w.foot}", Save ${w.save ? 'shown' : 'none'}` : 'not on the day', [await pic(page, 'W12-man-archived', w ? WIN() : null, 30)])
+    if (w) check('W12 Hex archived: only an admin named', w.foot === ADMIN_ONLY && !w.save, `foot "${w.foot}"`)
+    await closeAll(page)
+  } else record('W12 Hex archived', 'his input is no longer in the store', [await pic(page, 'W12-man-archived')])
 })
 
 await closeAll(page).catch(() => {})

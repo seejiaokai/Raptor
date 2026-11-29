@@ -6,7 +6,7 @@ import { open, go, pic, freshOut, check, record, summary, DESK } from './r3w-a-l
 import { openList, readList, findLine, hoverBtn, pressBtn, noteGone, typeBox, sleep } from './r3w-a-lib.mjs'
 console.log('r3w-a-w1 v1')
 freshOut()
-const HOV2 = 'Hide this warning. No flag. It remains hidden when the same man is on 2 items or timing changed. Else it comes back.'
+const HOV2 = 'Hide this warning. No flag. It remains hidden when the same man is on the same 2 items or timing changed. Else it comes back.'
 const HOVW = 'Hide this warning — it flags no puck and is not counted; it comes back if the situation changes'
 const NOTE2 = 'Warning hidden: no flag, not counted. It stays hidden while the same man is on the same two items, even if their times change.'
 const NOTEW = 'Warning hidden: no flag, not counted. It returns if the warning changes.'

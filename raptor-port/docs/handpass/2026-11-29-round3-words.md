@@ -222,6 +222,8 @@ and to the walk. Reports saved whole: `docs/handpass/parts/2026-11-29-round3-wor
 GitHub's run on c893bf8d3 (the walk's fix): 26 checks passed, none failed (2 skipped by design — the PC gates, the
 deploy); Docs guard, Secrets scan and GitHub Pages green. On his PC: `ui/placeholderdoors.test.tsx` 82 of 82; the
 desktop re-walk 59 PASS · 0 FAIL · 0 errors. The full unit suite and the browser tests: GitHub's run (D1086).
+GitHub's run on 46fd8feb6 (his three answers built): 27 passed, none failed (2 skipped by design). The re-walk of them
+(chat 219): 197 PASS · 0 FAIL · 0 errors across the five scripts.
 
 ## 16. What the check found, and each disposition
 
@@ -264,9 +266,29 @@ desktop re-walk 59 PASS · 0 FAIL · 0 errors. The full unit suite and the brows
 input of several both say "Only Ranger — who filed it — or an admin can delete this for everyone" (host opened
 `rewalk-1/18`).
 
-**Walk:** `docs/handpass/2026-11-29-round3-words.md` · 597 pictures cited (A 156, B 246 + re-walk 99, C 96) · 20
-surfaces (the roll-call §4's places) · 18 scenarios, every opener of the input window and every close of each window ·
-MISSING: 1 fixed red-first (find 4); 5 to him at his look (finds 5–8, S1); 1 filed (find 9).
+**The re-walk of his answers (chat 219, 29 Nov 26):** D2947–D2949 built red first by chat 214 (be008bf40); the walkers'
+scripts given his new words as their EXPECTED lines and re-run on ONE frozen build of 46fd8feb6 (`index-DqXSy5nh.js`,
+served inside the browser), each into its own `rewalk-2` folder:
+- **B, desktop** (`r3w-b-desk.mjs` v2, `B/rewalk-2`, 116 pictures): 75 PASS · 0 FAIL · 32 RECORD · 0 errors. New steps:
+  Hex (the man) suspended, Ranger able — "Only Ranger (who filed it) or an admin can change this." by the bar, the day and
+  the list, the Delete key "… delete this input." (`rewalk-2/88–91`); Hex enabled — both named again (93); Ranger suspended
+  or archived — the ALL AVAIL input "Only an admin can change this for everyone." (82, 108); Ranger archived and Hex
+  suspended — "Only an admin can change this." from all three openers, the key "Only an admin can delete this input."
+  (110–113); Hex archived too — the same (115).
+- **A** (`r3w-a-w1/w2/w4.mjs`, `A/rewalk-2-w{1,2,4}`): the ✕'s hover on a kept conflict reads "… on the same 2 items …" on
+  Edit Schedule's week list and the Scheduler Board's list, the other kinds unchanged — 55 + 9 + 5 PASS · 0 FAIL · 0 errors.
+- **C** (`r3w-c-lw.mjs` v3, `C/rewalk-2`): the member's own award card on a closed day — the grid's hand award and the
+  tracker's credit — "Where it came from: Awarded by hand by an admin." (`rewalk-2/13`, 14); 53 PASS · 0 FAIL · 0 errors.
+The host opened B 82, 89, 108, 111, 113 and C 13 (the hover is a browser tooltip, read by its words, never pictured).
+**A fix is new code:** a fresh Opus read the fix commit alone (`parts/2026-11-29-round3-words-read-narrow-219.md`): the
+three fixes right and complete for his words; two older twins and one reading, reproduced by the host in its scratch tests
+(N1–N3), none made worse by this branch, filed as one question for him ([R3W-CHECK-LEFT] (4)); one stale walk check
+(`mv/mv-10-awards.mjs` B1) given D2948's line. One round; nothing more to read.
+
+**Walk:** `docs/handpass/2026-11-29-round3-words.md` · 830 pictures cited (A 156 + re-walk 2, B 246 + re-walks 99 and
+116, C 96 + re-walk 2; re-walk 2 of A and C 117) · 20 surfaces (the roll-call §4's places) · 18 scenarios, every opener of
+the input window and every close of each window · MISSING: 1 fixed red-first (find 4); 5 to him at his look (finds 5–8,
+S1) — answered, 3 built and re-walked, 1 filed, 1 left; 1 filed (find 9); the narrow read's 3 filed as one question.
 
 **His look (chat 214):** the questions page https://claude.ai/artifact/QWEdgPJ63goSTV1CeSEcbZ (source
 `docs/mock/2026-11-29-round3-look/`) — Q1 finds 5, 6 and S1 (the three drafted lines read by a fresh Fable, kept); Q2

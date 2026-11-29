@@ -16,7 +16,7 @@ import { open, signIn, signOut, go, pic, freshOut, sleep, press, fileInput, open
   lwOpen, lwCell, lwSheet, shownToast, hoverPic, check, record, nw, log, summary, PHONE } from './r3w-c-lib.mjs'
 import { chromium } from '@playwright/test'
 import { serveFrozen } from './isr-serve.mjs'
-console.log('r3w-c-lw v2')
+console.log('r3w-c-lw v3 (chat 219: D2948)')
 freshOut()
 const SCHED = 'Worked out by the app from the published schedule.'
 const INPUT = 'Worked out by the app from an accepted duty input.'
@@ -224,9 +224,9 @@ await lwOpen(w, '2026-07-18')
 log('open chip (Ranger): ' + await page.locator('[data-testid="open-chip"]').innerText().catch(() => '?'))
 await readCard(w, 'W15-ranger-closed-sched', DAYS.sched, SCHED, 'x', 'Ranger')
 await readCard(w, 'W15-ranger-closed-input', DAYS.input, INPUT, 'esc', 'Ranger')
-const g = await readCard(w, 'W15-ranger-closed-grid', DAYS.grid, 'RECORD', 'outside', 'Ranger')
+const g = await readCard(w, 'W15-ranger-closed-grid', DAYS.grid, HAND, 'outside', 'Ranger') // his D2948: the member's card now says the admin's line
 record('W15-ranger-closed-award-line', `the member's closed-day award card, its own line: "${g.source}" (sheet ${g.which}) — the sibling for the owner`)
-if (tdate) await readCard(w, 'W15-ranger-closed-tracker', tdate, 'RECORD', 'x', 'Ranger')
+if (tdate) await readCard(w, 'W15-ranger-closed-tracker', tdate, HAND, 'x', 'Ranger') // D2948, the tracker's award too
 await readCard(w, 'W16-ranger-closed-tapped', DAYS.tapped, 'RECORD', 'esc', 'Ranger')
 await trackerRow(w, 'W18-ranger-tracker')
 await bell(w, 'W18-ranger-bell')

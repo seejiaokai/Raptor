@@ -7,7 +7,7 @@ import { open, go, pic, freshOut, check, record, summary, DESK } from './r3w-a-l
 import { boardOn, boardOff, readBoardList, toastNow, noteGone, typeBox, handPut, openList, readList, sleep } from './r3w-a-lib.mjs'
 console.log('r3w-a-w4 v1')
 freshOut()
-const HOV2 = 'Hide this warning. No flag. It remains hidden when the same man is on 2 items or timing changed. Else it comes back.'
+const HOV2 = 'Hide this warning. No flag. It remains hidden when the same man is on the same 2 items or timing changed. Else it comes back.'
 const NOTE2 = 'Warning hidden: no flag, not counted. It stays hidden while the same man is on the same two items, even if their times change.'
 const DI = 4, MAN = 'nact'
 const { browser, page, errors } = await open({ vp: DESK })
