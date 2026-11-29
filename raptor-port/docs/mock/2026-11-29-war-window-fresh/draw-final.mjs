@@ -116,6 +116,19 @@ const FRAMES = [
     cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }, FO_AWARD,
       { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, penOn: true, rmk: true, edit: { dur: 'AM', leave: 'LL', tail: 'range' } }],
     marks: [['.rd-card[data-rd="3"] [data-fr="pen"]', '1'], ['.rd-card[data-rd="3"] [data-fr="edit"]', '2', 't'], ['.rd-addbtn', '3', 't']] },
+  /* his "that edit pencil is used to open up the inputs window … Should we have an edit button instead" (30 Nov 26):
+     a plain leave's card carries an "Edit" word button (lit while open); the pencil stays for the entries whose own window it opens */
+  { id: 'd30-edit-closed', role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', sizes: 'pd', add: { dur: 'PM', label: 'Add', fold: 'closed' },
+    cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }, FO_AWARD,
+      { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], editBtn: 'off', rmk: true }],
+    marks: [['.rd-card[data-rd="1"] [data-fr="pen"]', '1'], ['.rd-card[data-rd="3"] [data-fr="editbtn"]', '2']] },
+  { id: 'd31-edit-open', role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', sizes: 'pd', add: { dur: 'PM', label: 'Add', fold: 'closed' },
+    cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }, FO_AWARD,
+      { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], editBtn: 'on', rmk: true, edit: { dur: 'AM', leave: 'LL', tail: 'range' } }],
+    marks: [['.rd-card[data-rd="3"] [data-fr="editbtn"]', '1'], ['.rd-card[data-rd="3"] [data-fr="edit"]', '2', 't'], ['.rd-addbtn', '3', 't']] },
+  { id: 'd32-pending-edit', role: 'ad', who: CUT, iso: '2026-12-02', date: 'Wed 2 Dec', sizes: 'p', add: { dur: 'PM', label: 'Add', fold: 'closed' },
+    cards: [{ ...LL_PEND, main: 'Pending · AM', rmkText: 'Sister’s wedding', edit: undefined, editBtn: 'off' }],
+    marks: [['[data-fr="editbtn"]', '1'], ['[data-fr="acts"]', '2', 't']] },
   { id: 'd26-am-folded', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'pd', add: { dur: 'PM', label: 'Add', fold: 'closed' },
     cards: [{ box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }],
     marks: [['.rd-addbtn', '1', 't']] },
@@ -177,6 +190,8 @@ const CSS = `
 .rd .rd-addbtn .rd-plus{margin-right:8px;font-weight:800}
 .rd .rd-addhead{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:0 2px 4px;color:var(--muted, #9aa4b0);font:inherit;font-size:12px;font-weight:700;letter-spacing:.02em;cursor:pointer}
 .rd .rd-chev{width:16px;height:16px;flex:none}
+.rd .dl-head .rd-editbtn{margin:0 0 0 auto !important;align-self:center;height:30px;min-height:0 !important;padding:0 14px !important;font-size:14px;flex:none;width:auto !important;display:inline-flex;align-items:center}
+.rd .dl-head .rd-editbtn.on{background:rgba(63,208,230,.14) !important;color:var(--accent) !important;border-color:var(--accent) !important}
 .rd-new{outline:2px dashed #FFD23F !important;outline-offset:2px}
 .rd-tag{position:fixed;z-index:2147483647;background:#FFD23F;color:#15171c;font:800 11px/17px system-ui,sans-serif;padding:0 6px;border-radius:9px;pointer-events:none;box-shadow:0 0 0 1px #15171c;white-space:nowrap}`
 
@@ -221,7 +236,7 @@ function transform(f) {
     if (c.fromCell) { const gs = [...document.querySelectorAll(`[data-testid="cell-${f.who}-${f.iso}"] .c`)], g = gs.find(x => x.textContent.trim() === c.t) || gs[0]; if (g) box = [...g.classList].filter(k => /^(c|k-|s-)/.test(k)).join(' ') + ' whole' }
     const card = document.createElement('div'); card.className = 'rd-card'; card.dataset.rd = ++n
     const pucks = c.pucks ? `<span class="rd-pucks">${c.pucks.map(puck).join('')}</span>` : ''
-    const pen = !c.pen ? '' : `<button type="button" data-fr="pen" class="ev-ctl ev-pen${c.penOn ? ' fr-on' : ''}" title="Change" aria-label="Change ${c.t}">${f.PEN}</button>`
+    const pen = c.editBtn ? `<button type="button" data-fr="editbtn" class="dchip rd-editbtn${c.editBtn === 'on' ? ' on' : ''}" aria-expanded="${c.editBtn === 'on'}">Edit</button>` : !c.pen ? '' : `<button type="button" data-fr="pen" class="ev-ctl ev-pen${c.penOn ? ' fr-on' : ''}" title="Change" aria-label="Change ${c.t}">${f.PEN}</button>`
     card.innerHTML = `<ul class="daylist flat"><li class="dl-line dl-card"><div class="dl-head" data-fr="head"><span class="leg-box dl-box" aria-hidden="true"><span class="${box}">${c.t}</span></span><div class="dl-text"><span class="dl-main">${c.main}</span>${pucks}${c.sub ? `<span class="dl-sub bp-placed">${c.sub}</span>` : ''}</div>${pen}</div></li></ul>`
     /* 1 — its note and paperwork, straight under what it is */
     if (c.rmk && rmk) { const row = rmk.cloneNode(true); row.dataset.fr = 'rmk'; setTill(row); if (c.rmkText) row.querySelector('textarea').value = c.rmkText; card.appendChild(row) }
