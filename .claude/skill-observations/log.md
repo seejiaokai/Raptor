@@ -1976,3 +1976,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** The handoff named one hover script to re-run (`r3w-a-w1.mjs`); a search for the old hover sentence found it held as the expected line in two more (`r3w-a-w2.mjs`, `r3w-a-w4.mjs`, the Board's list and the standby case), and the fix commit's reader found a fourth, older walk script (`mv/mv-10-awards.mjs`) still expecting the award card's old words. Re-running only the named script would have left two surfaces of the change unwalked and one stale check waiting to fail a later walk.
 **Suggested improvement:** session-handoff, the "Next" of a re-walk: list the scripts by a search for each changed sentence (old words) across the walk scripts, and say the search was run; bug-check order §5 "The re-walk": before re-running, search every walk script for the old words and either re-run it or update its expectation in the same change.
 **Principle:** When text changes, every place that asserts the old text is part of the change; find them by searching for the text, never from a list written before the search.
+
+### Observation 1125: A script that changes a setting reads the setting's whole opening state before it presses anything
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** Chat 220 — his D2617 look: a walk script changed the Inputs late cut-off in its settings window, read the published day after each change, then put the setting back.
+**Skill:** New skill candidate: walk-script writing (the project's `raptor-port/docs/walk-scripts.md`) — follows Observation 943 (closed), the same "put back" step
+**Type:** open-source
+**Phase/Area:** Writing a new walk script — the step that takes a setting back to how it was
+
+**Issue:** The window has two shapes (days before, or a weekday N weeks before). The script switched to the second shape and only then read "how it was", so its put-back restored the wrong shape and date; the last check failed and looked, for a moment, like an app fault. Its first close-up pictures also framed only the first marked row, so a mark that disappeared could not be seen gone.
+**Suggested improvement:** walk-scripts.md §3 or §4: a step that changes a setting reads every control of the setting window — including which shape or mode is selected — before its first press, records it in the run's output, and puts back exactly that; a picture meant to show something disappearing frames the rows by their own words, not by the mark that may vanish.
+**Principle:** Capture the whole state before you change any of it — a reading taken after the first change describes the script's world, not the one it must restore; and frame evidence by what stays, not by what you expect to go.
