@@ -88,6 +88,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - **His step:** the repo is public today for a short period (D106); making it private again, and restarting his PC's check runner, is his ([REPO-PRIVATE]).
 
 **Schedule and amendments**
+- [PERSONAL-INPUTS-BUTTONS-CUT] — on Edit Schedule's week on his PC, with the crew panel open, a rejected input's "→ Ground" / "→ Unavail" buttons run past the Personal Inputs card's right edge; his picture, 29 Nov 26. Fixed with branch B ("To review").
 - [SIM-OVERLAP-WARN] — two sessions overlapping on one sim raise no warning; D2181: warned. Drawn for him first, then built with the schedule's next batch.
 - [ENGINE-RULES-REVIEW] — the whole rules engine reviewed rules-first, ruling by ruling with a test each, a report for him (his D1983) — the night of 11 Nov 26, on Fable 5.2.
 - [DAMAGED-WEEK-LEFTOVERS] — a week whose saved copy cannot be read still prints and exports the demo days, shows them in the next-week preview, and refuses a person's delete in the amber note, not the grey "Blocked:" one (older; found 8 Nov 26, chat 13's walk).
@@ -332,6 +333,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [PERSONAL-INPUTS-BUTTONS-CUT] Edit Schedule's Personal Inputs: a rejected input's buttons run past the card's edge on a desktop (filed 29 Nov 26, chat 199) — OPEN
+- **What he saw (his picture, 29 Nov 26):** Edit Schedule's week on his PC (1536 wide at 125%), the crew panel open: under RMKS, each rejected input's remarks box takes the row's width and its "→ GROUND" · "→ UNAVAIL" buttons follow it, the second cut off at the card's right edge ("→ UN…"). A layout fault of today's app, not of a drawing.
+- **Where it is fixed:** with branch B of the day-window plan (`raptor-port/docs/superpowers/plans/2026-11-28-lw-day-window-plan.md` §4, "To review"), which rebuilds this section: the buttons stand under the name, as the approved drawing and `raptor-port/docs/mock/2026-11-28-day-window-more/img/s08-one-review-desktop.png` draw them, with a browser test that every button of the section stays inside its card at his PC's width with the panel open and closed, a test that fails before the fix. Reproduce on today's `main` first; check View-only Sched and the Scheduler Board for the same.
 
 ### [LW-PERIODS-MANAGE] Leave War periods: "+ New period" at the top of the list; delete or archive a period (his D2890, D2891; filed 28 Nov 26, chat 195) — OPEN
 **What it is:** "+ New period" moves from the period list's last line to its top (D2890, `raptor-port/src/leavewar/ui/Chrome.tsx`, an admin's only, both sizes). An admin can delete or archive a period (D2891): nothing exists for it today. First a drawing and his answers — what each does to the period's bids, approved leave (kept on the Inputs page) and OIL credits (owed, never lost silently), and where an archived period is seen; high risk (OIL), its check sized then.
