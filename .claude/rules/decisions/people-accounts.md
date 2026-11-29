@@ -95,6 +95,7 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 - Quals keeps quals, CAT, flight and initials; its ✕ archive, Archived list, Restore, Restore as and the rename moved to Admin → Users (an archived man renamed by an admin on his archived row, no longer on Quals); Quals' "+ Add person" is a button to Admin → Users; renaming a roster man stays on Quals [D310, D2634, D322, D224, D295, D286].
 
 ## Quals
+- A road needing code typed into the browser's developer tools is no finding that holds a step back: the app's own roles are the only lock, the app used within the unit; such roads are filed for the database step's design of access [D2955, D1751, D2212].
 - A member edits his own row only, never another's — every column (initials, flight, CAT, SXO, SANS, every qualification) but three, each an admin's: the callsign, the Management tick, the Scheduler tick; his own Management and Scheduler cells read only, a member's command changing one refused, the Scheduler's at the Quals write and the commit gate [D149, D218, D1510, D1651, D1589].
 - The rename stays on Quals, an admin's alone, and stays a label: every puck and his account follow it; the change history and every record of who did something keep the name as it was then, the person underneath (the scheduler's D1589) [D218, D1510, D1651, D1589, D166, D292].
 - The buttons are one row at 36, as drawn — the idle date box removed, "Export to Excel" reading "Export" on a phone — and the paragraph under it ("similar to a LoX…", with its links) deleted whole [D935].

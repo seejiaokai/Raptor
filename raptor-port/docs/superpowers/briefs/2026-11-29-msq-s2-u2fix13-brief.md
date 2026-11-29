@@ -1,5 +1,11 @@
 # Section 2, step U2 — fix round 13: the builder's brief (chat A217, 29 Nov 26 afternoon)
 
+**NOT BUILT — FILED (his D2955, 29 Nov 26, "Ok c"):** every road below needs code typed into the browser's developer
+tools, and at the database step the app's own roles are the only lock (the IT side's answers of 8 Nov 26; D1751), so a
+determined person could go round the app altogether. These five, and the sixth at the foot, are kept here with their
+written fixes for the database step's design of access (`OUTSTANDING.md` [DB-SECURITY-ROLES]) and the one full
+security review before that step (D1411). U2 merged into the batch without them.
+
 Round 12's read of four (`6af2aca1a`) — every proof re-run by the host on the untouched tip and failing as claimed.
 Reports, proofs and runs (outside the repo):
 `C:/Users/User/AppData/Roaming/Claude/side-session-notes/local_3335d4ab-0253-45be-9ca2-94908fec50e0/a217/u2fix12read/`
@@ -56,7 +62,8 @@ by new roads). The shared rules: rounds 6–12's briefs in this folder.
   puts the schedule's unsaved edits back the same way if it can be done without touching an honest flow.
 - **Filed, not this round (security's note, Fable 3 of round 11):** a bare write one level below `store.set` — the
   storage backend's `setItem`, or the exported `setSettingsWriteHook(null)` — needs no command and cannot be closed in
-  the browser: [GATE-APP-ACTOR-DOORS], for the database step's server checks.
+  the browser: [GATE-APP-ACTOR-DOORS], for the database step's design of access (no server check stands there either:
+  the app's own roles are the only lock — data-model §11's note of 8 Nov 26, D1751, his D2955).
 
 ## What must be true after
 Every round-6 to -12 proof still refused and every honest-press proof still saved; round 12's new proofs red first,
