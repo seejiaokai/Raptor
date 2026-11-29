@@ -79,6 +79,17 @@ const FRAMES = [
     cards: [GHOST5], marks: [['[data-testid="bid-dayline"]', '1', 't']] },
   { id: 'd17-drag-days', role: 'ad', who: GHOST, iso: '2026-12-14', drag: [GHOST, '2026-12-14', GHOST, '2026-12-16'], sizes: 'p', cards: [], marks: [['[data-testid="sel-actions"]', '1', 't']] },
   { id: 'd18-drag-people', role: 'ad', who: DASH, iso: '2026-12-14', drag: [DASH, '2026-12-14', GHOST, '2026-12-15'], sizes: 'pd', cards: [], marks: [['[data-testid="sel-actions"]', '1', 't']] },
+  /* 30 Nov 26, chat 222 — his "draw add for pm" and "there can be more inputs, like 3": no block numbers; the add part
+     alone gets a small heading naming its action, set apart from the cards (the recommendation put to him) */
+  { id: 'd19-add-for-pm', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'pd', add: { dur: 'PM', amHeld: true, label: 'Add for PM' },
+    cards: [{ box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], rmk: true, edit: { dur: 'AM', leave: 'LL', tail: 'range' } }],
+    marks: [['.rd-addlbl', '1', 'r']] },
+  { id: 'd20-three-entries', role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', sizes: 'pd', add: { dur: 'PM', amHeld: true, label: 'Add for PM' },
+    cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }, FO_AWARD,
+      { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], rmk: true, edit: { dur: 'AM', leave: 'LL', tail: 'range' } }],
+    marks: [['.rd-card[data-rd="1"] [data-fr="head"]', '1'], ['.rd-card[data-rd="2"] [data-fr="head"]', '2'], ['.rd-card[data-rd="3"] [data-fr="head"]', '3'], ['.rd-addlbl', '4', 'r']] },
+  { id: 'd21-add-whole-day', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'p', add: { dur: 'Whole day', keepRmk: true, label: 'Add' }, cards: [],
+    marks: [['.rd-addlbl', '1', 'r']] },
 ]
 
 const CSS = `
@@ -126,6 +137,8 @@ const CSS = `
 .rd-durgrid .rd-ampm{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .rd-durgrid .rd-ampm > button{margin:0 !important;min-width:0;width:100%;padding-left:0 !important;padding-right:0 !important;display:inline-flex;align-items:center;justify-content:center}
 .rd-durgrid .rd-span2{grid-column:3 / span 2}
+.rd .fr-addzone.rd-addset{border-top:1px solid var(--edge);padding-top:8px;margin-top:2px}
+.rd .rd-addlbl{font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted, #9aa4b0);margin:0 2px 2px;width:fit-content}
 .rd-new{outline:2px dashed #FFD23F !important;outline-offset:2px}
 .rd-tag{position:fixed;z-index:2147483647;background:#FFD23F;color:#15171c;font:800 11px/17px system-ui,sans-serif;padding:0 6px;border-radius:9px;pointer-events:none;box-shadow:0 0 0 1px #15171c;white-space:nowrap}`
 
@@ -197,6 +210,7 @@ function transform(f) {
     litDur(dur, f.add.dur); gridDur(dur, 'range')
     if (f.add.amHeld) { const am = [...dur.querySelectorAll('button')].find(b => b.textContent.trim() === 'AM'); if (am) am.disabled = true; const wh = [...dur.querySelectorAll('button')].find(b => b.textContent.trim() === 'Whole day'); if (wh) wh.disabled = true }
     const zone = document.createElement('div'); zone.className = 'fr-addzone'
+    if (f.add.label) { if (f.cards.length) zone.classList.add('rd-addset'); const h = document.createElement('div'); h.className = 'rd-addlbl'; h.textContent = f.add.label; zone.append(h) }
     extra.before(zone); if (f.add.keepRmk && rmk) zone.append(rmk); else rmk?.remove(); zone.append(dur, leave)
   } else { rmk?.remove(); dur?.remove(); leave?.remove() }
   /* Auto-approve (an admin's) only while leave buttons are on show */
