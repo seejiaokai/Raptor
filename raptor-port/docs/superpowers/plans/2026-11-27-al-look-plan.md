@@ -105,7 +105,11 @@ approved short shape, are in the revision's report; this section is the builder'
 **His answers, 29 Nov 26:** Q1 A (D2970: a look back lines that version's changes as the newest); Q2 A (D2971:
 "newest" from the day's version; a newest AL that left no mark lines nothing). Q3 not answered: he asked instead
 whether a removal can show a line where it was taken off, which would change his D91 (removals leave no mark) — put
-back to him. Q4–Q7 still open.
+back to him. Q4–Q7 still open. **Round 2, 30 Nov 26:** Q3 A (D2975: an emptied place — a man taken off, a deleted
+remark, a cleared area — keeps a mark, dotted waiting, solid newest, then the older dot; reverses D91's no-mark; an
+emptied cockpit seat wears the puck's own corner mark; OPEN: a man taken off a desk — line in its "+ ADD" box, or the
+corner mark, the agent's recommendation); Q4 A (D2974: older puck = small dot); Q7 A (D2976: the Traffic word marked,
+step 7). Q6 and the four "build unless wrong" lines still open.
 
 **Put to him 29 Nov 26 (chat 221, host Opus):** the questions page https://claude.ai/artifact/4esD1EFLDHEbsNeXvF8e8F,
 its source, pictures and scripts in `raptor-port/docs/mock/2026-11-29-al-look-questions/` (`stage.mjs` stages the new

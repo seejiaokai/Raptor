@@ -1030,6 +1030,12 @@ Existing reporting strings never change when either default changes.
 
 ## Amendment marks on screen
 
+**Changing with [AL-LOOK] (not built; his rulings of 29–30 Nov 26):** a look back lines that version's own changes
+(D2970); a newest AL that left no mark lines nothing (D2971); an older AL's puck mark is a small dot (D2974); a place
+an amendment empties — a man taken off a seat, a deleted remark, a cleared area — keeps a mark in its colour, dotted
+waiting, solid newest, then the older dot (D2975, narrowing D91 below); a changed Traffic marks the wave's Traffic
+word (D2976). Until the build, the rules below stand; the build rewrites this section (the plan's step 8).
+
 **D488 (2 Oct 26):** the Amendments box has no Discard marks button; there is no substitute on the phone.
 Draft marks stay until first publication. Published changes use the existing AL / load doors.
 Regression: `src/ui/amendretest.test.tsx`; runtime: `docs/handpass/2026-10-02-discard-marks-remove.md`.
