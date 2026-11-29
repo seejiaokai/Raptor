@@ -157,7 +157,7 @@ const FRAMES = [
   /* his "Why don't we have 2 icons instead? i for input then edit icon which is a pencil?" (30 Nov 26): two icons, each one
      job — the pencil opens a leave's buttons in place; the second icon opens the entry's own window. A: his ⓘ (already the
      schedule's "Info only" mark); B: a window icon. Set-hours leave carries both. */
-  ...[['A', 'info'], ['B', 'win']].flatMap(([o, k]) => [
+  ...[['A', 'info'], ['B', 'win'], ['C', 'win3']].flatMap(([o, k]) => [
     { id: `d38${o}-two-icons`, role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', sizes: 'pd', add: { dur: 'PM', label: 'Add', fold: 'closed' },
       cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: [k], rmk: true }, { ...FO_AWARD, icons: [k], acts: ['', '', '', 'del'] },
         { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: ['pen'], rmk: true }],
@@ -283,7 +283,8 @@ function transform(f) {
     const pucks = c.pucks ? `<span class="rd-pucks">${c.pucks.map(puck).join('')}</span>` : ''
     const ICON = {
       info: '<svg class="pen-ic solo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.45" fill="currentColor"/></svg>',
-      win: '<svg class="pen-ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
+      win: '<svg class="pen-ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+      win3: '<svg class="pen-ic solo" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3.5h7v7M20.5 3.5l-9 9M18.5 14v5.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1H10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
     const iconBtns = !c.icons ? '' : `<span class="rd-icons">${c.icons.map(k => k === 'pen' || k === 'penOn'
       ? `<button type="button" data-fr="pen" class="ev-ctl ev-pen${k === 'penOn' ? ' fr-on' : ''}" aria-label="Change ${c.t} here">${f.PEN}</button>`
       : `<button type="button" data-fr="${k}" class="ev-ctl ev-pen" aria-label="Open ${c.t}'s own window">${ICON[k]}</button>`).join('')}</span>`
