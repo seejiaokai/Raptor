@@ -1227,7 +1227,7 @@ export function BidPicker({
    question 1). Round 3 found both old lines untrue ("change the schedule and the OIL follows", "change that input, not
    the schedule": the OIL changes only once the day is published again); he chose the source alone over a longer
    sentence about what to do. One body for the admin's sheet and the read-only one. */
-export const oilSourceLine = (auto: boolean | undefined, via: 'schedule' | 'input' | undefined): string =>
+const oilSourceLine = (auto: boolean | undefined, via: 'schedule' | 'input' | undefined): string =>
   !auto ? 'Awarded by hand by an admin.'
     : via === 'input' ? 'Worked out by the app from an accepted duty input.'
       : 'Worked out by the app from the published schedule.'
