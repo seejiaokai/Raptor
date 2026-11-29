@@ -144,7 +144,7 @@ Mark: **HAS** (already right) · **CHANGES** (this build) · **MUST NOT, because
 | Member, his closed day (`ClosedNoteSheet`) | note, his bid, Delete, CSE · OD | **MUST NOT change** in this build, because D1354 keeps it and no drawing redraws it (reading R1) |
 | Member, another man's day | today: nothing opens on an empty day; a read-only list on some held days | **MUST NOT change**: what opens today opens, as read-only cards with no buttons (reading R2) |
 | Posted-out / not-yet-arrived day, a day now another squadron's, leave outside his time | their own routes in `Matrix.tsx` 3719–3740 | **MUST NOT change**, because D1722, D1541 and the multi-squadron fixes pin them and no drawing redraws them (R1) |
-| A several-day entry (whole-leave window, "All n days" · the day tapped) | `BidPicker.tsx` 920–940 | HAS the chips; CHANGES: they stand on the card where "Pick a range" is drawn (D1565, R4) |
+| A several-day entry (whole-leave window, "All n days" · the day tapped) | `BidPicker.tsx` 920–940 | HAS the chips; CHANGES: they stand on the card where "Pick a range" is drawn (D1565, R4) — **his D2965 (29 Nov 26): in the card's one scope row above its buttons instead, with a group's "3 pax" · name** |
 | Drag window (`SelectSheet`), picked-days sheet | Auto-approve, Approve · Refuse, Move, Delete over several days | **MUST NOT gain any power in this build**, because it was never drawn with one (D1625): what its Move and Delete take stays exactly what they take today — an admin: war-approved leave and bids; a member: his own pending bids. The new doors of steps 4–7 are asked **by the card and by the move mode a card's Move starts**, never by the drag window; a test per role pins it. CHANGES only the "Placed by" words |
 | Mini pucks on a card (D2929) | none today | MISSING — `ui/NamePuck.tsx` reused |
 | Manning line (`ui/DayLine.tsx`) | "is" on a held day, "turns" on an empty one | HAS the words; CHANGES place only. Fable's builder check: a pending bid lowers manning (rulings, Manning §: "a leave bid not refused"), so "is" on a pending card is right |
@@ -786,7 +786,7 @@ kinds, and one member frame. These states are new and undrawn:
   builder names the exact function before writing a line and says so in the step's notes. Date cutting is applied only
   to the man's **own** resulting input; a whole-group action keeps the whole people list), `state/perms.ts` if a new command
   type is needed, the bell (each man told once).
-- **Change, as drawn:** every man's puck; "Change" then "3 pax" (lit) and the tapped man's name; the pencil; Approved ·
+- **Change, as drawn** (his D2965, 29 Nov 26: no word "Change" — the two buttons share the card's scope row above its buttons; Remarks row above the buttons; one column per button)**:** every man's puck; "Change" then "3 pax" (lit) and the tapped man's name; the pencil; Approved ·
   Refuse · Move · Delete; Remarks; Duration; leave buttons. With "3 pax" lit a change is for everyone in the group
   (D2778: "a box moved moves the leave of everyone in it"); with the man's name lit only his puck shows (D2896) and the
   change is for him alone — he is taken off the group and given his own leave (D2778). **When** he leaves the group —
@@ -908,7 +908,7 @@ Opus's drafts unless marked "ruled" or "taken". "Unchanged" words that only move
 | w1 | the line above the leave buttons after the first tap on another kind | — | drawn (b3o1): "Only one kind of leave a day. Tap OL again to change this LL to OL." — the row says the words get a polish before the build |
 | w2 | a card's heading | list words "approved", "pending", "refused", "(AM)" | "Pending · Whole day", "Approved · AM", "Refused · PM" (Fable's "AM" **taken**); a non-leave card: "Whole day" / "AM" / "PM" / "09:00–14:00"; an Attach: "<To> · Whole day" |
 | w3 | the pencil | — | `title` "Edit"; `aria-label` "Edit CSE, Mon 14 Dec" (**taken**) |
-| w4 | the group card's line | — | "Change" · "3 pax" · "Cutter" (**ruled, D2784**) |
+| w4 | the group card's line | — | "Change" · "3 pax" · "Cutter" (**ruled, D2784; D2965: "3 pax" · "Cutter" only, in the scope row**) |
 | w5 | an OIL award's card | "OIL award, AM (reason) · given by Saber" in one line | heading "OIL award · a day" / "OIL award · AM"; under it "Weekend det · given by Saber" (drawn b6) |
 | w6 | the period list | last line "+ New period" | first line "+ New period" (words unchanged, place ruled D2890) |
 | w7 | the list's line for an Inputs-filed entry | "change it on the Inputs page" | removed where the card can now change it; kept, reworded, only where it cannot (w8, w9) |
@@ -989,7 +989,7 @@ Opus's drafts unless marked "ruled" or "taken". "Unchanged" words that only move
   offered, and the card says to change it on the Inputs page (where, by D1166, it stays approved).* Why: a change makes
   it a bid, and a member places no bid on a closed day (D1177) or a past one (D1211). That **Delete** is still offered
   there — a closed day and a past day alike — is also my reading, not his rule (round 1, L1). → Q5.
-- **R4 — several-day entries keep today's two chips** ("All 5 days" · "Wed 16 Dec") on the card, scoping every button.
+- **R4 — several-day entries keep today's two chips** ("All 5 days" · "Wed 16 Dec") on the card, scoping every button — **his D2965 (29 Nov 26): in the card's one scope row right above its buttons, each button widened to fill the row.**
   *Example: a five-day course, Wednesday tapped, "Wed 16 Dec" lit, Delete → the course becomes Mon–Tue and Thu–Fri.*
   The drawings show only one-day entries.
 - **R5 — leave with custom hours** (say 10:00–15:00, filed on the Inputs page): for an **admin** the pencil, Move
