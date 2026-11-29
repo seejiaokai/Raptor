@@ -1924,3 +1924,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** The handoff named a published page as the thing to read and republish. After the account move the page could not be opened at all; only because a working copy of the page was kept in the repo could the next chat go on, by publishing a fresh page from it.
 **Suggested improvement:** When a handoff is written ahead of an account or workspace move, its block names the repo copy of every published page as the source, and says the link may not open on the new account; the next chat publishes a new page from the copy and names the new link.
 **Principle:** A link to something hosted under one account is not durable state; the repo copy is. Hand off the copy, and treat the link as a convenience.
+
+### Observation 1118: A shortened questions page silently dropped readings named on its earlier version
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 212, building round 3's sentences after round 4's answers (numbered past 1117, the highest on any open branch)
+**Skill:** New skill candidate: questions-page rounds (the owner's question pages, design guide and DECISIONS.md "A reading")
+**Type:** open-source
+**Phase/Area:** shortening a questions page before the owner answers it
+
+**Issue:** The round-4 page's first version named two readings for the owner (three refusal pop-ups following an approved line; new hover words beside an approved note). At his request the page was shortened to his card shape, and both left it. He answered "all as recommended" on the short page, and the handoff treated the readings as told. The next chat found neither on the page he answered, so neither was settled; it asked both in the chat. One came back changed ("Can make it shorter").
+**Suggested improvement:** When a questions page is shortened or rebuilt, list every reading and every "settled without asking, for your information" line the old version held. Each one either stays on the new page, or is marked in its ruling row as still not asked. The page check (the fresh reader of the page) compares the two versions for dropped readings.
+**Principle:** An answer covers only what was on the page that was answered. Shortening a page is a change of what is being asked, so anything it drops must be carried forward on purpose, never by memory of the longer version.
