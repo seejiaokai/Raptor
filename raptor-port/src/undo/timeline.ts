@@ -55,7 +55,13 @@ export interface UndoHooks {
   /* an undo or a redo just SUCCEEDED ([DRAFT-PENDING], 28 Sep 26 — Astra DP-04): the change history writes its line
      here, on the days the step touched, outside the undo timeline so an undo can never undo its own record. Never
      called on a refusal. */
-  reversed?(entry: UndoEntry, dir: 'undo' | 'redo'): void
+  reversed?(entry: UndoEntry, dir: 'undo' | 'redo', restore?: { changes: Change[]; stood: ReadonlySet<string> | null }): void
+  /* WHICH OF THE RECORDS THIS RESTORE IS ABOUT TO WRITE STAND NOW (U2L fix round 2 — the blind read of round 1, Fable 1):
+     asked inside the restore, just before its write, of the changes it will write (what the leave-out left out is not
+     among them); the answer — whatever ids the consumer cares to name — is handed to `reversed` with those changes, so
+     it can tell a record this very restore took away or put back from one that was already gone, or already there
+     (state/undo-wire.ts: the bell lines an Undo's or Redo's answers are owed for). Not wired: `stood` is null. */
+  linesStood?(changes: Change[]): ReadonlySet<string>
   /* §3.4 — re-install HIST.lock + lw.hist for the restore's duration ONLY, to
      stop a legacy step being pushed; returns a restore(). Does NOT gate the
      reconcilers (they read the private SYNCING). */
@@ -1043,12 +1049,15 @@ function restoreCommit(entry: UndoEntry, changes: Change[], dir: 'undo' | 'redo'
           // rolls back every earlier store's snapshot (publish closures are multi-store).
           /* (a store chosen per record joins its own way — it loads what it will write, then enlists: A-ii) */
           for (const [store] of byStore) { const j = joins.get(store); if (j) j.join(txn, j.changes); else txn.enlist(store) }
+          /* (what stands just before the write — the linesStood hook above; read after the stores have joined, so a
+             record loaded for this restore is seen) */
+          const stood = hooks.linesStood ? hooks.linesStood(changes) : null
           for (const [store, list] of byStore) store.write!(list, { allowIssued: true, restore: true })
           if (hooks.postRestore) hooks.postRestore(entry, dir, pulledBack)
           /* the change history's Undo / Redo line, INSIDE the restore ([DB-READINESS] group A, phase 4.1 — F2-03): it is
              kept with the restore's own latched effects, so it travels in the restore's saved group and its change-log
              batch — and a restore refused after this point leaves no line */
-          if (hooks.reversed) hooks.reversed(entry, dir)
+          if (hooks.reversed) hooks.reversed(entry, dir, { changes, stood })
         } finally { if (relock) relock() }
       },
     },

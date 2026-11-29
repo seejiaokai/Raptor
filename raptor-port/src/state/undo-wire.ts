@@ -53,8 +53,8 @@ import { restoreAbsencesOf, warNoticesReversed, acctNoticesReversed, warDayRefus
 import { warCounts } from '../leavewar/absences'
 import { DATES, inputCoversDate, isSansAvail } from '../engine/inputs'
 import { UNIT_ROW_PREFIXES, GRANT_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
-import { noticeLeftBell, isAcctNotice, isPlanLine, type Notice } from './notices'
-import { tellMovesFirst } from './acctlines'
+import { noticeLeftBell, isAcctNotice, isPlanLine, NOTICES, type Notice } from './notices'
+import { tellMovesFirst, linesMoved } from './acctlines'
 import { UNIT } from '../engine/unitview'
 import { split, localOf, qualify } from '../storage/unitid'
 import { storedPlan } from './plan-foreign'
@@ -818,13 +818,22 @@ export function installGlobalUndo(): void {
     snapView,
     showBubble: (text: string) => toast(text, ''),
     /* the change history's line for an undo or a redo, on every day it touched ([DRAFT-PENDING], Astra DP-04) */
-    reversed: (entry, dir) => {
+    reversed: (entry, dir, restore) => {
       logReversed(entry as any, dir)
       /* M4 9.3 (D1216): a Leave War line the member had read leaves "taken back"; a Redo after it, a fresh line — the step's
          own notices, as it made them (its forward images) */
       warNoticesReversed(entry.forward as any, dir)
       /* …and a change of a man's own access he had read: the opposite line, or a Redo's fresh one (§16 D7′) */
-      acctNoticesReversed(entry.forward as any, dir)
+      /* …ONLY FOR A LINE THIS VERY RESTORE TOOK AWAY OR PUT BACK (U2L fix round 2 — the blind read of round 1, Fable 1;
+         the orchestrator's decision 2 on U2L: "never an answer to a line the restore did not take"): of the bell lines
+         the restore wrote, `took` — those it deleted that stood just before its write; `put` — those it put that did
+         not. A line already gone since an earlier Undo (the Redo between left it out), or one that stood all along (this
+         restore left it out), is in neither, and is answered by nobody. */
+      acctNoticesReversed(entry.forward as any, dir, restore && restore.stood ? linesMoved(restore.changes, restore.stood) : undefined)
+    },
+    linesStood: (changes) => {
+      const live = new Set(NOTICES.map(n => String(n.id)))
+      return new Set(changes.filter(c => c.collection === 'notices' && live.has(String(c.id))).map(c => String(c.id)))
     },
     reinstallLocks,
     resolvePublishDay,

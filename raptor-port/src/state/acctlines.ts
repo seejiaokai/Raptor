@@ -266,14 +266,44 @@ export function tellAccess(txn: any, was: AccessWas, opts: { byApp?: boolean } =
  *  line it answers; unread, it simply went. A Redo puts the step's line back as it was; where he had read the opposite
  *  line, he is told again with a fresh unread one. Run inside the restore, after its rows are back (undo-wire's
  *  `reversed`). `forward` — the step's own changes as it made them. */
+/* ONLY A LINE THIS VERY RESTORE TOOK AWAY OR PUT BACK IS ANSWERED (U2L fix round 2 — the blind read of round 1, Fable 1;
+   the orchestrator's decision 2 on U2L: "never an answer to a line the restore did not take"; D2437, D1693: a read line
+   TAKEN BACK is answered). The writers below asked only "is the step's line off the bell now, and had he read it" (an
+   Undo) or "is it on the bell now, and had he read its answer" (a Redo) — never whether THIS restore is what took it
+   away or put it back. A line already gone since an earlier Undo (the Redo between left it out: its reader had left
+   the squadron's readers, undo-wire.ts acctLineLeftOut) was answered again by the next Undo, and a line that stood all
+   along (the restore left it out with the right it tells of) by the next Redo; the gate, rightly owing no answer to a
+   line the restore does not touch, refused the whole Undo or Redo for good. `took` / `put` — the ids of the bell lines
+   the restore deleted that stood just before its write, and of those it put that did not (the timeline's `linesStood`
+   hook, taken inside the restore; undo-wire.ts). Not handed in (a caller outside a restore, a test of the writer
+   alone): every line counts, as before. */
+export interface LinesMoved { took: ReadonlySet<string>; put: ReadonlySet<string> }
+export function linesMoved(changes: ReadonlyArray<{ collection: string; id: string; op: string; after?: unknown }>, stood: ReadonlySet<string>): LinesMoved {
+  const took = new Set<string>(), put = new Set<string>()
+  for (const c of changes) {
+    if (c.collection !== 'notices') continue
+    const id = String(c.id), gone = c.op === 'delete' || c.after == null
+    if (gone ? stood.has(id) : !stood.has(id)) (gone ? took : put).add(id)
+  }
+  return { took, put }
+}
+const movedHere = (moved: LinesMoved | undefined, dir: 'undo' | 'redo', id: unknown): boolean => !moved || (dir === 'undo' ? moved.took : moved.put).has(String(id))
+/* the parts that tell of ANOTHER squadron's right — the lines that ride their right through a restore (undo-wire.ts
+   acctLineLeftOut: left out with every row of that right) */
+const RIGHT_PARTS = new Set(['plan', 'view', 'planEnd', 'viewEnd'])
 export function acctFollowUps(forward: ReadonlyArray<{ collection: string; id: string; op: string; before?: unknown; after?: unknown }>,
-  dir: 'undo' | 'redo', read: (pid: string, n: { id: string; at: number }) => boolean): Array<{ to: string; part: AcctPart; ref: string }> {
+  dir: 'undo' | 'redo', read: (pid: string, n: { id: string; at: number }) => boolean, moved?: LinesMoved): Array<{ to: string; part: AcctPart; ref: string }> {
   const lines = forward.filter(c => c.collection === 'notices' && c.op === 'put' && c.after && (c.after as any).what?.[0]?.k === 'acct').map(c => c.after as any)
   if (!lines.length) return []
   const live = new Set(NOTICES.map(n => n.id))
   const men = new Map<string, string>()   // his pid → the step's line answered
+  /* (his pid → the squadrons whose right a line this restore took away or put back tells of) */
+  const rights = new Map<string, Set<string>>()
   for (const n of lines) {
     const to = String(n.to)
+    if (!movedHere(moved, dir, n.id)) continue
+    const p: any = n.what[0]
+    if (p.u && RIGHT_PARTS.has(String(p.c))) { let s = rights.get(to); if (!s) rights.set(to, (s = new Set())); s.add(String(p.u)) }
     if (men.has(to)) continue
     if (dir === 'undo' ? !live.has(n.id) && read(to, n) : live.has(n.id) && NOTICES.some(x => x.ref === n.id && String(x.to) === to && read(to, x))) men.set(to, String(n.id))
   }
@@ -291,7 +321,16 @@ export function acctFollowUps(forward: ReadonlyArray<{ collection: string; id: s
   for (const a of ACCOUNTS_LIST) {
     const ref = men.get(String(a.pid))
     if (!ref) continue
-    for (const p of accessParts(accessIn(acctB.get(a.id), rowsB, today), accessIn(a, rows, today))) out.push({ to: String(a.pid), part: p, ref })
+    for (const p of accessParts(accessIn(acctB.get(a.id), rowsB, today), accessIn(a, rows, today))) {
+      /* …AND OF ANOTHER SQUADRON'S RIGHT ONLY WHERE THIS RESTORE MOVED THAT RIGHT'S LINE (fix round 2, the same rule part
+         by part): `rowsB` above is the world as the STEP left or found it, not as this restore found it, and the two
+         differ exactly where an earlier restore left a right out (a Plan its presser may no longer give: the role came
+         back, the Plan did not). The Redo after it then read "Plan of 149 ended" as its own doing and told him again;
+         the gate, owing only what the restore itself changes, refused the Redo for good. A right's line rides its
+         right (acctLineLeftOut), so the restore changed that right only where it took away or put back a line of it. */
+      if (moved && p.u && RIGHT_PARTS.has(String(p.c)) && !rights.get(String(a.pid))?.has(String(p.u))) continue
+      out.push({ to: String(a.pid), part: p, ref })
+    }
   }
   return out
 }
@@ -305,13 +344,15 @@ export function acctFollowUps(forward: ReadonlyArray<{ collection: string; id: s
  *  with a fresh unread copy of the step's line. Words only the existing ruled ones. One answer a reader, man and squadron.
  *  Written by leavewar/sync.ts acctNoticesReversed, inside the restore, signed by whoever pressed it. */
 export function planFollowUps(forward: ReadonlyArray<{ collection: string; id: string; op: string; before?: unknown; after?: unknown }>,
-  dir: 'undo' | 'redo', read: (pid: string, n: { id: string; at: number }) => boolean): Array<{ to: string; u: string; part: PlanPart; ref: string }> {
+  dir: 'undo' | 'redo', read: (pid: string, n: { id: string; at: number }) => boolean, moved?: LinesMoved): Array<{ to: string; u: string; part: PlanPart; ref: string }> {
   const lines = forward.filter(c => c.collection === 'notices' && c.op === 'put' && c.after && isPlanLine(c.after)).map(c => c.after as any)
   if (!lines.length) return []
   const live = new Set(NOTICES.map(n => n.id))
-  /* (each line its reader read: undo — taken away and read; redo — put back, and its answer read) */
+  /* (each line its reader read: undo — taken away and read; redo — put back, and its answer read; and only a line this
+     very restore took away or put back — fix round 2, `movedHere` above) */
   const owed = lines.filter(n => {
     const to = String(n.to)
+    if (!movedHere(moved, dir, n.id)) return false
     return dir === 'undo' ? !live.has(n.id) && read(to, n) : live.has(n.id) && NOTICES.some(x => x.ref === n.id && String(x.to) === to && read(to, x))
   })
   if (!owed.length) return []
