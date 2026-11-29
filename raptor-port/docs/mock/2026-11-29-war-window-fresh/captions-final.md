@@ -119,4 +119,4 @@ Caption: The drag window over several people: the same order.
   and PM fill their columns on a desktop too; Pick a range and the hours button span columns 3 and 4. Heights unchanged.
 
 
-**Host note, 30 Nov 26 (his D2974):** d06, d07, d08 and d10 are redrawn with the 8 leave buttons under the hours row, LL lit, so Auto-approve now shows on d06, d08 and d10; the notes above saying set-hours cards have no leave buttons and no Auto-approve are out of date. A member's leave buttons (d07) are the app's hollow dashed member look.
+**Host note, 30 Nov 26 (his D2978):** d06, d07, d08 and d10 are redrawn with the 8 leave buttons under the hours row, LL lit, so Auto-approve now shows on d06, d08 and d10; the notes above saying set-hours cards have no leave buttons and no Auto-approve are out of date. A member's leave buttons (d07) are the app's hollow dashed member look.
