@@ -378,7 +378,10 @@ describe('after the filer answered NO — a tap GRANTS, a second tap takes the g
     landed({ oil: NO })
     await openWindow()
     const hint = $('.availwin').textContent || ''
-    expect(hint).toContain('answered No')
+    /* his D2856, round 3's F1 (26 Nov 26): the answer, naming nobody (D2802) — never "Whoever filed this … answered No",
+       untrue where an admin answered it on the day's OIL list */
+    expect(hint).toMatch(/The OIL answer for this .+ is No, so by default nobody behind it earns\./)
+    expect(hint).not.toContain('Whoever filed this')
     expect(hint).toContain('by default nobody behind it earns')
     expect(hint).toContain('Tap an unlit puck to credit a man; tap a lit one to stop his credit')
     expect(hint).not.toContain('Tap a puck to stop a man earning')

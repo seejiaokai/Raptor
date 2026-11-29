@@ -1183,16 +1183,11 @@ export function BidPicker({
               did except this line. The answer was to MOVE the line, not to
               charge a tap for it. A member still gets the read-only sheet:
               there is nothing here for him to do. */}
-          {creditShown.auto && (
-            <div className="bidsheet-row postout">
-              <span className="lab">Where it came from</span>
-              <span className="note" data-testid="raptor-note">
-                {creditShown.via === 'input'
-                  ? 'Earned off a duty input that was accepted — change that input, not the schedule.'
-                  : 'Earned off the published schedule — change the schedule and the OIL follows.'}
-              </span>
-            </div>
-          )}
+          {/* an award given by hand names its source too (D2941: "Awarded by hand by an admin.") */}
+          <div className="bidsheet-row postout">
+            <span className="lab">Where it came from</span>
+            <span className="note" data-testid="raptor-note">{oilSourceLine(creditShown.auto, creditShown.via)}</span>
+          </div>
           <div className="bidsheet-row postout">
             <span className="lab">Reason</span>
             <span className="note" data-testid="oil-detail-why">
@@ -1227,6 +1222,15 @@ export function BidPicker({
     </Sheet>
   )
 }
+
+/* WHERE A DAY'S OIL CAME FROM, IN ONE SHORT SENTENCE NAMING ITS SOURCE (his D2940, D2941 — 29 Nov 26, round 4's
+   question 1). Round 3 found both old lines untrue ("change the schedule and the OIL follows", "change that input, not
+   the schedule": the OIL changes only once the day is published again); he chose the source alone over a longer
+   sentence about what to do. One body for the admin's sheet and the read-only one. */
+const oilSourceLine = (auto: boolean | undefined, via: 'schedule' | 'input' | undefined): string =>
+  !auto ? 'Awarded by hand by an admin.'
+    : via === 'input' ? 'Worked out by the app from an accepted duty input.'
+      : 'Worked out by the app from the published schedule.'
 
 /**
  * A cell Raptor owns: read-only, and it says why.
@@ -1297,9 +1301,7 @@ export function RaptorSheet({
         <span className="lab">{creditShown ? 'Where it came from' : 'Inputs page'}</span>
         <span className="note" data-testid="raptor-note">
           {creditShown
-            ? fromInput
-              ? 'Earned off a duty input that was accepted — change that input, not the schedule.'
-              : 'Earned off the published schedule — change the schedule and the OIL follows.'
+            ? oilSourceLine(true, fromInput ? 'input' : 'schedule')      // this sheet shows only the app's own credit (D2941)
             : leave
               ? 'Filed on the Inputs page, so it is already approved — change it there, not here.'
               /* a course, an overseas duty or the unforeseen absence may now be filed HERE too (round 2, D1318) and still be
@@ -1392,7 +1394,8 @@ export function AwardSheet({
       </div>
       <div className="bidsheet-row">
         <span className="lab">Where it came from</span>
-        <span className="note" data-testid="award-note">Given by an admin — only an admin can change it.</span>
+        {/* D2941's line for a hand award, as on the admin's card (his D2948, 29 Nov 26 — the round-3 look, Q2) */}
+        <span className="note" data-testid="award-note">{oilSourceLine(false, undefined)}</span>
       </div>
       <OilDetailRows c={award} auto={false} />
     </Sheet>

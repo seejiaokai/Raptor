@@ -264,8 +264,28 @@ describe('read only — walker A\u2019s finds (9 Oct 26)', () => {
       const was = world(); said.length = 0
       await act(async () => { btn!.focus(); btn!.dispatchEvent(new KeyboardEvent('keydown', { key: keyName, bubbles: true })) })
       expect(world()).toBe(was)
-      expect(said.join(' | ')).toContain(`Only ${PEOPLE[admin].cs} — who filed it — or an admin can delete this input`)
-      expect(said.join(' | ')).not.toMatch(/Only ALL( AVAIL)? or an admin/)
+      /* …in the shared sentence every other door says for an ALL AVAIL / ALL input — "delete this FOR EVERYONE" (the
+         FULL check's walk, chat 214, 29 Nov 26, walker B's W13: this key alone said "… can delete this input") */
+      expect(said).toEqual([`Only ${PEOPLE[admin].cs} — who filed it — or an admin can delete this for everyone`])
+    })
+  }
+
+  /* HIS D2944 (29 Nov 26 \u2014 "F3's words"): the calendar's own Delete key on another man's ONE-MAN input says F3's delete
+     line, as every other door does \u2014 Fable's scenario design for the FULL check (29 Nov 26, M1) found this door still
+     said "Only Hex or an admin can delete this input", naming no filer, with no full stop. Ranger files for Hex; Outlaw
+     presses Delete. */
+  for (const keyName of ['Delete', 'Backspace']) {
+    it(`another member presses ${keyName} on a one-man input a member filed for someone else: F3's delete line, naming the filer (D2944)`, async () => {
+      const r = await filed({ person: 'rocky', by: member })
+      await act(async () => { setSession({ user: 'casper', role: 'main' }); setMe('casper'); notify() })
+      expect(mayDeleteInput(live(r.iid)), 'Outlaw may not').toBe(false)
+      await act(async () => { $('#inpCal [data-icday="2026-10-13"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })
+      const btn = $$('[data-testid="idy-open"]').find(b => (b.getAttribute('aria-label') || '').startsWith(PEOPLE.rocky.cs + ',')) as HTMLElement | undefined
+      expect(btn, 'the card\u2019s own button in the opened day').toBeTruthy()
+      const was = world(); said.length = 0
+      await act(async () => { btn!.focus(); btn!.dispatchEvent(new KeyboardEvent('keydown', { key: keyName, bubbles: true })) })
+      expect(world()).toBe(was)
+      expect(said).toEqual([`Only ${PEOPLE.rocky.cs}, ${PEOPLE[member].cs} (who filed it) or an admin can delete this input.`])
     })
   }
 

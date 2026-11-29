@@ -39,6 +39,24 @@ afterEach(() => {
   hydrateRoles([])
 })
 
+/* ROUND 3 OF THE RULINGS CHECK (his D2615, D2855, D2856; D2942 — 25–29 Nov 26): "overlap", never "misses", on the four
+   brief checks — the Logic page's names, its key, the warnings' headings and a flagged puck's hover read one name; and
+   the Logic page's input line in his round-4 words. */
+describe('round 3 — the brief checks say "overlap"; the input line says "busy"', () => {
+  it('the Logic page\'s four names, its key and the warnings\' headings', async () => {
+    const { WCODE, CHIP_LABEL } = await import('./validate')
+    expect(['nobrief', 'simbrief', 'debrief', 'simdebrief'].map(id => lgChkName(chk(id))))
+      .toEqual(['Overlap flight brief', 'Overlap sim brief', 'Overlap flight debrief', 'Overlap sim debrief'])
+    expect([WCODE.NO_BRIEF, WCODE.SIM_BRIEF, WCODE.DEBRIEF, WCODE.SIM_DEBRIEF])
+      .toEqual(['Overlap flight brief', 'Overlap sim brief', 'Overlap flight debrief', 'Overlap sim debrief'])
+    expect([CHIP_LABEL.NB, CHIP_LABEL.SB, CHIP_LABEL.DB, CHIP_LABEL.SD])
+      .toEqual(['Overlap flight brief', 'Overlap sim brief', 'Overlap flight debrief', 'Overlap sim debrief'])
+  })
+  it('"An input closes its hours" reads his D2942 words', () => {
+    expect(chk('inputcloses').line()).toBe('On the working copy, an input makes the man it is for busy for the hours it covers, from the moment it is filed. It stops once a scheduler rejects it, cancels it (CX) or marks it Info only. SANS availability and upchits never make anyone busy.')
+  })
+})
+
 describe('part 1 — D2009: the check is "On leave + planned" / "Downchit + planned", one name true on every row', () => {
   it('the Logic page names the two checks so', () => {
     expect(lgChkName(chk('leavefly'))).toBe('On leave + planned')

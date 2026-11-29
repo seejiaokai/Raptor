@@ -84,6 +84,19 @@ describe('the edit window, opened on an input its reader may not change', () => 
     expect(document.querySelector('#inpEditSave')).toBe(null)
     expect(document.querySelector('#inpEditPop')!.textContent).toMatch(/Only Saber or an admin can change this/)
   })
+  /* HIS D2856 / D2855 (26 Nov 26), round 3's F3: a one-man input a MEMBER filed for another man names its filer too,
+     while he may change it (the members' switch on, a kind he may file for others); an admin who filed it is "an admin" */
+  it('a meeting Hex filed for Saber names Hex as well (F3); one Saber filed for Hex names Hex alone', async () => {
+    const meeting = (person: string, by: string) => {
+      const row: any = { person, by, type: 'Meeting', date: 'Jul 24', yr: 2026, allday: false, s: 540, e: 600, remarks: 'F3', mod: '2026-07-01' }
+      inpId(row); INPUTS.unshift(row); return row
+    }
+    await open(meeting('stiff', 'rocky'))
+    expect(document.querySelector('[data-testid="inped-ro"]')!.textContent).toBe('Only Saber, Hex (who filed it) or an admin can change this.')
+    await act(async () => { setInpEdit(null); notify() })
+    await open(meeting('rocky', 'stiff'))
+    expect(document.querySelector('[data-testid="inped-ro"]')!.textContent).toBe('Only Hex or an admin can change this.')
+  })
   it('his own input keeps Delete and Save', async () => {
     await open(plant('bane'))
     expect(document.querySelector('#inpEditDel')).toBeTruthy()

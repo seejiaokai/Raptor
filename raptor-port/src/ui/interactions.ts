@@ -10,7 +10,7 @@ import { standsOn } from '../engine/overlay'
 import { isOD, INPUTS, DATES, inpId, inpLabel, defaultAllday, isLateInput, idsOf, leadOf, inputCoversDate, listedPersonal, facesOf } from '../engine/inputs'
 import { DAYS } from '../engine/data'
 import { PEOPLE, isSpecial, whoId, sansOn } from '../engine/people'
-import { hideDetail } from '../engine/warnhide'
+import { hideDetail, hideNote } from '../engine/warnhide'
 import { dayApproved, dayDelta, signClear, markEdit, dayCurVer, dayDiscardCount, verLabel, protectedWeek, alColor, nextSeq, daySnapOf, rowsLeftOut, unpublishBackTo } from '../engine/publish'
 import { verSeq } from '../engine/verid'
 import { posKey } from '../engine/rowids'
@@ -1921,9 +1921,10 @@ export function routeClick(e: MouseEvent) {
       const key = view.warnMuteKey(w), names = (w.who || []).map((id: any) => PEOPLE[id] ? PEOPLE[id].cs : id).join(', ')
       const words = `${names}${names ? ' — ' : ''}${w.msg || ''}`
       const shown = schedWriteValue(SCHED_TYPES.warnMute, () => view.toggleWarnOff(key), { key: hideDetail(!w.off, di, words) })
-      /* (owner D838 + D839, 14 Oct 26 — N15: "if the day changes" was read as "when tomorrow comes". The hide is keyed to
-         the warning's own words — engine/warnhide.ts — so it is the WARNING changing that brings it back.) */
-      HOOKS.toast(shown ? 'Warning flagged again' : 'Warning hidden: no flag, not counted. It returns if the warning changes.', 'ok')
+      /* (owner D838 + D839, 14 Oct 26 — N15: "if the day changes" was read as "when tomorrow comes".) The note says how
+         THIS hide is kept — by the warning's words, or, for a conflict or an "Overlaps standby" line, by its man and two
+         items (his D2856, D2943): engine/warnhide.ts hideNote, beside the key it describes. */
+      HOOKS.toast(shown ? 'Warning flagged again' : hideNote(w), 'ok')
       /* a mute is an undo step now (owner, Aug 26 — "when I click undo I should
          revert my hidden warning changes"): WARNOFF rides the history snapshot,
          so push one after toggling. toggleWarnOff no-ops for a non-scheduler and
