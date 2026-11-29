@@ -17,7 +17,7 @@ const { PW, PHONE, sleep, press, tap, reach, closeAll, signIn, toWar, CUT, RAN }
 const GHOST = 'riddler', DASH = 'spaceman'
 const IMG = path.join(HERE, 'img')
 mkdirSync(IMG, { recursive: true })
-const VERSION = 'draw-more v1.0 (28 Nov 26, chat 199)'
+const VERSION = 'draw-more v1.1 (29 Nov 26, chat 201: Q7b group set-hours frames)'
 console.log(VERSION, '| pictures to', IMG)
 
 /* ============================================================================================================
@@ -157,6 +157,18 @@ const FRAMES = [
   /* …and C where he first saw it: the admin's card, as s02a (Cutter, Tue 22 Dec), with the same Duration row */
   { id: 'q7-hintC-admin', role: 'ad', who: CUT, iso: '2026-12-22', date: 'Tue 22 Dec',
     cards: [{ fromCell: true, t: 'LL', main: W.headHours, pucks: ['psy'], sub: PLACED('Cutter'), acts: ['move', 'del'], pen: true, penIcon: 'clock', rmk: 'full', durOnly: 'none', marks: [['.ev-pen', '1']] }] },
+  /* ---- Q7b (chat 201, 29 Nov 26 — his question: "if I choose A, is there space for the buttons for multiple pax and
+     single pax?"): a group LL with set hours, 10:00–15:00, for Cutter, Ghost and Dash, Mon 21 Dec, on a phone — b7's
+     group card (the Change line 3 pax · Cutter on its own row, Move, Delete, Remarks "Family trip") under answer A: the
+     heading "Approved", the hours a lit button in the Duration row, no corner pencil (Q9j). Two rows drawn: q7b-group-4,
+     Whole day · AM · PM · the hours (Pick a range left out, as the member's Q7 card); q7b-group-5, all five, Pick a
+     range kept after the hours. No Approve or Refuse, as s02a's set-hours card. */
+  { id: 'q7b-group-4', role: 'ad', who: CUT, iso: '2026-12-21', date: 'Mon 21 Dec',
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.q7headA, pucks: ['psy', 'riddler', 'spaceman'], sub: PLACED('Saber'), acts: ['move', 'del'], change: W.w4.slice(1), rmk: 'full', rmkText: 'Family trip', durOnly: 'chip',
+      marks: [['.rd-change', '1'], ['.rd-hourchip', '2']] }] },
+  { id: 'q7b-group-5', role: 'ad', who: CUT, iso: '2026-12-21', date: 'Mon 21 Dec',
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.q7headA, pucks: ['psy', 'riddler', 'spaceman'], sub: PLACED('Saber'), acts: ['move', 'del'], change: W.w4.slice(1), rmk: 'full', rmkText: 'Family trip', durOnly: 'chip5',
+      marks: [['.rd-change', '1'], ['.rd-hourchip', '2']] }] },
 ]
 
 const CSS = `
@@ -270,11 +282,11 @@ function transform(f) {
     if (c.durOnly && dur) {
       const d2 = dur.cloneNode(true); litDur(d2, '')
       const pr = d2.querySelector('[data-testid="span-range"]')
-      if (c.durOnly === 'chip' && pr) {
+      if ((c.durOnly === 'chip' || c.durOnly === 'chip5') && pr) {
         const proto = [...d2.querySelectorAll('button')].find(b => b.textContent.trim() === 'PM')
         const ch = proto.cloneNode(false); ch.removeAttribute('data-testid'); ch.classList.add('on', 'bp-range', 'rd-hourchip'); ch.setAttribute('aria-pressed', 'true')
         ch.innerHTML = `${f.PEN}<span>${f.W.q7chip}</span>`
-        pr.replaceWith(ch)
+        if (c.durOnly === 'chip5') pr.before(ch); else pr.replaceWith(ch)
       } else pr?.remove()
       card.appendChild(d2)
     }
