@@ -1950,3 +1950,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** The build searched for the three sentences the ruling named and replaced each. A fourth door — the Inputs calendar's Delete key — already said a sentence of the NEW shape ("Only Hex or an admin can delete this input"), so no search for the old phrases found it, and it kept naming nobody who filed the input. Both blind scenario designers found it from the ruling's subject (who may change an input), not from its words.
 **Suggested improvement:** In §6's wording-ruling row: besides each old phrase, search the new sentence's own frame (here "or an admin can") and the subject's verbs across the app, and list every door that answers the same question (who may change this) — each must call the one shared body.
 **Principle:** A wording change is a change to an answer, not to a string: find every place that gives that answer, whatever words it uses today, or one door keeps the old meaning in words that look already fixed.
+
+### Observation 1122: A hover's words are not in a screenshot — picture them with a caption the script draws
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 214, the FULL check's walk of round 3's sentences (three Opus walkers); numbered past 1121, written on another open branch
+**Skill:** New skill candidate: none — `raptor-port/docs/walk-scripts.md` §5 (Pictures)
+**Type:** open-source
+**Phase/Area:** walk pictures of a hover (a `title` tooltip)
+
+**Issue:** Two walkers read the ✕'s and the pucks' hover words from the `title` attribute and pictured the control. The browser draws a native tooltip outside the page, so walker A's hover pictures show the control and no words — useless for the owner's look. Walker C drew a caption box on the page beside the control ("the hover (title) as read: …") before each picture; those were the only hover pictures that could go on his questions page. Walker C also met that the OIL tracker's new credit takes today's real date by default — outside the walk's pinned period, so its first "open day" checks ran on a closed day.
+**Suggested improvement:** walk-scripts §5: "A hover shown by the browser itself (a `title`) is never in a screenshot: draw the words the step read into a caption box beside the control, marked as the walker's, then picture it." §3: "A form that dates a new record from the real clock (the OIL tracker) lands outside a pinned period — set the date in the form, and assert where it landed."
+**Principle:** A picture proves only what the page drew; when the thing checked is drawn by the browser or the system, the script must draw its reading into the page, labelled as its own, or the picture shows nothing a reader can judge.

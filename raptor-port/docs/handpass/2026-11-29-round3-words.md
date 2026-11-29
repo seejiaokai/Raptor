@@ -268,6 +268,11 @@ input of several both say "Only Ranger — who filed it — or an admin can dele
 surfaces (the roll-call §4's places) · 18 scenarios, every opener of the input window and every close of each window ·
 MISSING: 1 fixed red-first (find 4); 5 to him at his look (finds 5–8, S1); 1 filed (find 9).
 
+**His look (chat 214):** the questions page https://claude.ai/artifact/QWEdgPJ63goSTV1CeSEcbZ (source
+`docs/mock/2026-11-29-round3-look/`) — Q1 finds 5, 6 and S1 (the three drafted lines read by a fresh Fable, kept); Q2
+find 7; Q3 find 8; Q4, Q5 D2946's reading and Fable's "the same"; Q6 W16's tapped credit; Q7 W5; the rest "for your eye".
+The preview: https://seejiaokai.github.io/Raptor/ (`gh-pages`, c893bf8d3 built with base /Raptor/).
+
 **To him, with pictures, not changed (lesson 33 — siblings; lesson 32 — readings):**
 - **From the walk:** W3 — the man moved to the other front seat of the same line, or the line's times moved: stays
   hidden; moved to a third overlapping line: a new, unhidden Conflict (A run-10). W5 — "Ranger — Conflict: in two seats
