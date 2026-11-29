@@ -1937,3 +1937,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** The round-4 page's first version named two readings for the owner (three refusal pop-ups following an approved line; new hover words beside an approved note). At his request the page was shortened to his card shape, and both left it. He answered "all as recommended" on the short page, and the handoff treated the readings as told. The next chat found neither on the page he answered, so neither was settled; it asked both in the chat. One came back changed ("Can make it shorter").
 **Suggested improvement:** When a questions page is shortened or rebuilt, list every reading and every "settled without asking, for your information" line the old version held. Each one either stays on the new page, or is marked in its ruling row as still not asked. The page check (the fresh reader of the page) compares the two versions for dropped readings.
 **Principle:** An answer covers only what was on the page that was answered. Shortening a page is a change of what is being asked, so anything it drops must be carried forward on purpose, never by memory of the longer version.
+
+### Observation 1120: A wording ruling's search for the OLD sentences missed a door that says the same thing in its own words
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 213, the FULL check of round 3's sentences (D2944 — three refusal pop-ups for a one-man input take one line). Numbered past 1119, held on another branch.
+**Skill:** New skill candidate: none — the bug-check order's §6 "a wording ruling gets its own small roll-call"
+**Type:** open-source
+**Phase/Area:** the wording roll-call (search each exact old phrase on its own)
+
+**Issue:** The build searched for the three sentences the ruling named and replaced each. A fourth door — the Inputs calendar's Delete key — already said a sentence of the NEW shape ("Only Hex or an admin can delete this input"), so no search for the old phrases found it, and it kept naming nobody who filed the input. Both blind scenario designers found it from the ruling's subject (who may change an input), not from its words.
+**Suggested improvement:** In §6's wording-ruling row: besides each old phrase, search the new sentence's own frame (here "or an admin can") and the subject's verbs across the app, and list every door that answers the same question (who may change this) — each must call the one shared body.
+**Principle:** A wording change is a change to an answer, not to a string: find every place that gives that answer, whatever words it uses today, or one door keeps the old meaning in words that look already fixed.
