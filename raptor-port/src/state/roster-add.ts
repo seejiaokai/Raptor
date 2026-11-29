@@ -155,11 +155,17 @@ export function newHomeProblem(unit: string | undefined, notHis: string): string
   return adminOfUnit(unit) ? null : notHis
 }
 
+/* THE ADD DOORS' OWN REFUSAL OF ONE WHO IS NOT AN ADMIN — with a sign-in typed (state/accounts.ts addPersonAndAccount) and
+   with none (addRosterPerson, below). One body, so the screen that must say it without calling a door — Admin → Users'
+   Add pressed by a man another admin has just made a member, nothing redrawn (ui/UsersPanel.tsx pressAdd; D2826's fix
+   round 4) — says the very words (no new words: D1625). */
+export const notAdminAddWords = (signIn: boolean): string => (signIn ? 'Only an admin can add a person' : 'Only an admin can add someone')
+
 /* the admin's roster-only add — a blank sign-in on Admin → Users (D217), with his post-in date (D308) and his home
    squadron (`unit`, §4 item 7 — his first stint written to that squadron's war, leavewar/sync.ts postInNewPerson) */
 export function addRosterPerson(np: NewPerson, postIn?: string, unit?: string): string | null {
-  if (!mayManageRoster()) return 'Only an admin can add someone'
-  const bad = newHomeProblem(unit, 'Only an admin can add someone') || newPersonProblem(np) || (postIn !== undefined ? postInProblem(postIn) : null)
+  if (!mayManageRoster()) return notAdminAddWords(false)
+  const bad = newHomeProblem(unit, notAdminAddWords(false)) || newPersonProblem(np) || (postIn !== undefined ? postInProblem(postIn) : null)
   if (bad) return bad
   /* the settings store enlisted too since multi-squadron batch 1, step 1: his home unit is written in the same command
      (the adder's own by default, D2094 — state/units.ts putNewHome), so a person is never made without one */

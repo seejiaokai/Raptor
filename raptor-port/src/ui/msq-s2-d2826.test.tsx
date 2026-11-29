@@ -20,7 +20,8 @@ import { UsersPanel } from './UsersPanel'
 import { App } from './App'
 import { useVersion } from './useStore'
 import { changedWhileOpenWords, notAddedWords, memberNotAddedWords } from './useraccess-model'
-import { accountsLoad, requestAccess, requestByName, saveAccess, sessionFor, signIn, updateAccount, ACCOUNTS_LIST } from '../state/accounts'
+import { accountsLoad, requestAccess, requestByName, saveAccess, sessionFor, signIn, updateAccount, addPersonAndAccount, ACCOUNTS_LIST } from '../state/accounts'
+import { updatePersonField } from '../state/quals-write'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { unitsLoad, todayIso, homeOn } from '../state/units'
 import { pickSquadron } from '../state/pick'
@@ -740,10 +741,13 @@ describe('fix round 3 — the read of rounds 1–2 (29 Nov 26)', () => {
     reload()
     await p.press('#accAdd')
     await redraw()
+    /* (`sent` was [150] until fix round 4: the master mark taken leaves his account a member's at his new home, so his
+       session is one the app makes again and his account no admin of 150 — the press itself now says the door's words
+       and the door is not called; the words, their count and nothing added are as round 3 pinned them) */
     expect({
       sent: adds().map(c => c[5]), refusals: said().filter(s => /^Only an admin can add/.test(s)).length, all: said().length,
       member: said().some(s => s.startsWith('You are a member of')), bandit: isOnAnyRoster('Bandit'),
-    }).toEqual({ sent: [third.u150], refusals: 1, all: 1, member: false, bandit: false })
+    }).toEqual({ sent: [], refusals: 1, all: 1, member: false, bandit: false })
   })
   it('F2 (b). Kept by D2960; Kestrel moves him back to 142 from tomorrow, the form still open; at the next midnight: his D2826 note "You are 142’s from today, so Bandit was not added to 150." once', async () => {
     saberMovesTomorrow()
@@ -766,5 +770,156 @@ describe('fix round 3 — the read of rounds 1–2 (29 Nov 26)', () => {
       .toEqual({ form: false, said: 1, shown: 1, all: 1, sent: 0 })
     await redraw()
     expect(timesSaid(words), 'not again on a later draw').toBe(1)
+  })
+})
+
+describe('fix round 4 — the read of fix round 3 (29 Nov 26)', () => {
+  /* R3-1 (Fable F1 = the fresh Opus's finding 2 = the security reader's observation): another admin makes him a member
+     under his typed form, nothing redrawn. The door's own check of his right passed (it reads the session's role, still
+     admin until the app makes the session again), so only the save gate refused and he read "That did not save" — or,
+     with Role on Admin, the make-an-admin sentence; past an ordinary midnight the door was handed yesterday's date. Now
+     the press itself asks his account: nothing is sent, and the door's own words are said once (decision (d)). */
+  const NO_ONE = 'Only an admin can add someone', NO_PERSON = 'Only an admin can add a person'
+  const madeMember = () => {
+    expect(asOther('saber', () => saveAccess(ACCT.hunter, { role: 'main' })), 'setup: Saber makes Hunter a member').toBeNull()
+  }
+  const state = (p: Panel) => ({ sent: adds().map(c => [c[4], c[5]]), said: said(), bandit: isOnAnyRoster('Bandit'), form: !!p.$('#accAddBlock') })
+  it('the words are the door\'s own: what a member is told by the door itself, with a sign-in and with none', () => {
+    signInAs('ranger')
+    const np = { cs: 'Bandit', ini: 'BD', seat: 'FCP', cat: 'B' }
+    expect([addPersonAndAccount('', np, 'main', '2026-07-15', 'u142'), addPersonAndAccount('bandit@mail', np, 'main', '2026-07-15', 'u142')]).toEqual([NO_ONE, NO_PERSON])
+  })
+  it('R3-1 (A). Hunter (142\'s admin) on 142, Bandit typed; Saber makes him a member, nothing redrawn; Add pressed: the door\'s own refusal once, nothing sent, nothing added', async () => {
+    signInAs('hunter')
+    const p = panel()
+    expect(pageUnit('own'), 'premise: 142\'s page, his own').toBe('u142')
+    await typeBandit(p)
+    realNotes()
+    madeMember()
+    reload()
+    expect(!!p.$('#accAddBlock'), 'premise: nothing redrawn, the form still up').toBe(true)
+    expect(homeOn(PID.hunter, todayIso()), 'premise: no move').toBe('u142')
+    await p.press('#accAdd')
+    await redraw()
+    expect(state(p)).toEqual({ sent: [], said: [NO_ONE], bandit: false, form: false })
+  })
+  it('R3-1 (B). The same AND an ordinary midnight passes, Post in never set, nothing redrawn; Add pressed: the door\'s own refusal once, never his D2962 note, yesterday\'s date handed to nothing', async () => {
+    signInAs('hunter')
+    const p = panel()
+    await typeBandit(p)
+    realNotes()
+    madeMember()
+    on(16, 0, 1); reload()
+    expect(boxDay('#accAddPostIn'), 'premise: nothing redrawn').toBe('2026-07-15')
+    expect(todayIso(), 'premise: it is the 16th').toBe('2026-07-16')
+    await p.press('#accAdd')
+    await redraw()
+    expect(state(p)).toEqual({ sent: [], said: [NO_ONE], bandit: false, form: false })
+  })
+  it.each([
+    ['Member', 'main', false], ['Admin', 'admin', false], ['Admin', 'admin', true],
+  ] as const)('R3-1, a sign-in typed and Role on %s (%s; past midnight: %s): "Only an admin can add a person" once — never "That did not save", never the make-an-admin sentence; nothing sent', async (_l, role, midnight) => {
+    signInAs('hunter')
+    const p = panel()
+    await typeBandit(p)
+    await p.type('#accAddName', 'bandit@mail')
+    await p.type('#accAddRole', role)
+    expect((p.$('#accAddRole') as HTMLSelectElement).value, 'premise: the Role box').toBe(role)
+    realNotes()
+    madeMember()
+    if (midnight) on(16, 0, 1)
+    reload()
+    await p.press('#accAdd')
+    await redraw()
+    expect(state(p)).toEqual({ sent: [], said: [NO_PERSON], bandit: false, form: false })
+  })
+  it('R3-1 in the whole app, strict mode: the refusal is said and shown once, and the repaint it asks for ends his admin session — the Admin page goes', async () => {
+    await appOnAdmin('hunter', { strict: true })
+    await appTypeBandit()
+    realNotes()
+    madeMember()
+    reload()
+    expect(!!$('#accAddBlock'), 'premise: nothing redrawn, the form still up').toBe(true)
+    await appPress('#accAdd')
+    await settle()
+    expect({ said: said(), shown: timesShown(NO_ONE), sent: adds().length, bandit: isOnAnyRoster('Bandit'), form: !!$('#accAddBlock'), admin: CURPAGE === 'admin' })
+      .toEqual({ said: [NO_ONE], shown: 1, sent: 0, bandit: false, form: false, admin: false })
+  })
+  /* AN HONEST ADD IS NEVER REFUSED: another admin's change that leaves him an admin of the form's squadron — whether or
+     not the app makes his session again for it (state/accounts.ts sessionNow) — adds as before */
+  it.each([
+    ['makes him a master admin', () => saveAccess(ACCT.hunter, { master: true })],
+    ['lowers his Plan of 149 to View (another squadron\'s grant)', () => saveAccess(ACCT.hunter, { grants: { u149: 'view' } })],
+    ['ends his View of 150 (another squadron\'s grant)', () => saveAccess(ACCT.hunter, { grants: { [third.u150]: null } } as any)],
+    ['changes his sign-in name', () => updateAccount(ACCT.hunter, { name: 'hunter2@mail' })],
+  ] as const)('an honest add. Hunter on 142, Bandit typed; Saber %s, nothing redrawn; Add pressed: Bandit is 142\'s, one door call, the receipt alone', async (_what, change) => {
+    signInAs('hunter')
+    const p = panel()
+    await typeBandit(p)
+    realNotes()
+    expect(asOther('saber', change as () => string | null), 'setup: Saber\'s change').toBeNull()
+    reload()
+    await p.press('#accAdd')
+    await redraw()
+    const id = nameToId('Bandit')
+    expect({ sent: adds().map(c => [c[4], c[5]]), said: said(), home: id ? homeOn(id, todayIso()) : null })
+      .toEqual({ sent: [['2026-07-15', 'u142']], said: ['Bandit added to the roster — set flight and quals on the Quals page'], home: 'u142' })
+  })
+  it('an honest add, his own callsign changed by Saber (a rename of his person), nothing redrawn: Bandit is 142\'s', async () => {
+    signInAs('hunter')
+    const p = panel()
+    await typeBandit(p)
+    realNotes()
+    expect(asOther('saber', () => updatePersonField(PID.hunter, { callsign: 'Huntsman' })), 'setup: Saber renames Hunter').toBeNull()
+    reload()
+    expect(String((PEOPLE as any)[PID.hunter].cs), 'premise: renamed').toBe('Huntsman')
+    await p.press('#accAdd')
+    await redraw()
+    const id = nameToId('Bandit')
+    expect({ sent: adds().length, home: id ? homeOn(id, todayIso()) : null }).toEqual({ sent: 1, home: 'u142' })
+  })
+  it('an honest add past midnight, made a master admin meanwhile, nothing redrawn: his D2962 note and the form kept; the second press adds on the new day', async () => {
+    signInAs('hunter')
+    const p = panel()
+    await typeBandit(p)
+    realNotes()
+    expect(asOther('saber', () => saveAccess(ACCT.hunter, { master: true })), 'setup: Saber makes Hunter a master admin').toBeNull()
+    on(16, 0, 1); reload()
+    await p.press('#accAdd')
+    await redraw()
+    expect({ sent: adds().length, said: said(), form: !!p.$('#accAddBlock') }).toEqual({ sent: 0, said: [NEW_DAY], form: true })
+    await p.press('#accAdd')
+    const id = nameToId('Bandit')
+    expect({ sent: adds().map(c => [c[4], c[5]]), home: id ? homeOn(id, todayIso()) : null }).toEqual({ sent: [['2026-07-16', 'u142']], home: 'u142' })
+  })
+  /* A MAN SUSPENDED, ARCHIVED OR DELETED STAYS STOPPED SILENTLY, PAST MIDNIGHT TOO (the (d) block's A1 pins it with no
+     midnight): never the door's words, never his D2962 note */
+  it.each([
+    ['suspends', () => updateAccount(ACCT.hunter, { on: false })],
+    ['archives', () => archivePerson(PID.hunter).bad],
+    ['deletes', () => deletePerson(PID.hunter)],
+  ] as const)('pin. Saber %s Hunter AND an ordinary midnight passes, nothing redrawn; Add pressed: nothing sent, nothing said', async (_what, act0) => {
+    signInAs('hunter')
+    const p = panel()
+    await typeBandit(p)
+    realNotes()
+    expect(asOther('saber', act0), 'setup: Saber acts on Hunter').toBeNull()
+    on(16, 0, 1); reload()
+    await p.press('#accAdd')
+    expect({ sent: adds().length, said: said(), bandit: isOnAnyRoster('Bandit') }).toEqual({ sent: 0, said: [], bandit: false })
+  })
+  /* A PLAN LOWERED GETS THE SAME WORDS AS BEFORE, BY THE SAME ROAD — the door, called once for the form's squadron (the
+     (d) block's test and fix round 3's F1 hold the rest) */
+  it('pin. Hunter on 149 by his Plan, a sign-in typed; Kestrel lowers his Plan of 149 to View, nothing redrawn; Add pressed: the door is called for 149 and says "Only an admin can add a person"', async () => {
+    signInAs('hunter')
+    await act(async () => { await pickSquadron('u149') })
+    const p = panel()
+    await typeBandit(p)
+    await p.type('#accAddName', 'bandit@mail')
+    realNotes()
+    expect(asOther('kestrel', () => saveAccess(ACCT.hunter, { grants: { u149: 'view' } })), 'setup: Kestrel lowers Hunter\'s Plan of 149').toBeNull()
+    reload()
+    await p.press('#accAdd')
+    expect({ sent: adds().map(c => c[5]), said: said(), bandit: isOnAnyRoster('Bandit') }).toEqual({ sent: ['u149'], said: [NO_PERSON], bandit: false })
   })
 })

@@ -40,7 +40,7 @@ import {
   notAddedWords, memberNotAddedWords, newDayWords, type RolePick,
 } from './useraccess-model'
 import {
-  SEATS, catsFor, MAX_CS, MAX_INITIALS, CALLSIGN_LABEL, CS_TOO_LONG, callsignProblem, nextFreeCallsign, type NewPerson,
+  SEATS, catsFor, MAX_CS, MAX_INITIALS, CALLSIGN_LABEL, CS_TOO_LONG, callsignProblem, nextFreeCallsign, notAdminAddWords, type NewPerson,
 } from '../state/roster-add'
 import { SESSION } from '../state/auth'
 import { me, pageUnit, adminOfUnit, isAdmin, pageOffered } from '../state/perms'
@@ -499,6 +499,13 @@ const adminThere = (unit: string): boolean => {
   if (sessionLapsed()) return false
   const a = signedInAccount()
   return !a || levelIn(a.id, unit, todayIso()) === 'admin'
+}
+/* …and the same asked of his ACCOUNT alone, whether or not his session still stands: is the signed-in account, as stored
+   today, an admin of that squadron (pressAdd's refusal of a man made a member — fix round 4). A session with no account
+   behind it never lapses, so it is never asked of one. */
+const adminByAccount = (unit: string): boolean => {
+  const a = signedInAccount()
+  return !!a && levelIn(a.id, unit, todayIso()) === 'admin'
 }
 const judgedNow = (pid: string): OpenedOn => {
   const unit = pageUnit('own'), short = foreignHere(pid), arch = !!P(pid)?.archived
@@ -1733,6 +1740,17 @@ function useOpenRequest(openNew: number | undefined, wantFocus: React.MutableRef
      said, and the app is asked to repaint, which ends his session (openWork's way; the fifth round's 1a for a row and
      Give access). The door does not refuse such a session, so it is never left to the door: Bandit was added, with his
      receipt, by a suspended admin.
+   - HIS SESSION STILL HIS, BUT NO LONGER WHAT HIS ACCOUNT GIVES, AND HIS ACCOUNT NO LONGER AN ADMIN OF THE FORM'S
+     SQUADRON — another admin made him a member, nothing redrawn (fix round 4, the read of fix round 3: Fable F1 = the
+     fresh Opus's finding 2 = the security reader's observation): refused here, at the press, in the door's own words
+     (state/roster-add.ts notAdminAddWords — "Only an admin can add a person" with a sign-in typed, "…someone" with
+     none; no new words), nothing sent, and the app repaints as after any refusal, which makes his session a member's.
+     It is never left to the door: the door reads the SESSION's role, still admin until the app makes it again
+     (perms.ts mayManageRoster, adminOfUnit — the account read "with the role in force, admin"), so its own check of
+     his right passed, only the save gate refused, and he read "That did not save" — or, Role on Admin, the
+     make-an-admin sentence — the door handed a day gone by past midnight. Asked of his ACCOUNT (adminByAccount), not
+     of the lapse alone: a session the app would make again that leaves him an admin of this squadron is an honest
+     add, and goes on as below.
    - A POST IN BOX HE NEVER SET SHOWED A DAY GONE BY (pressed just past an ordinary midnight, nothing redrawn — his
      D2962, 29 Nov 26, replacing the builder's reading (f), which reused D2730 Q13's "…row changed while it was open…"
      words and dropped the typing; those words stay for an open row): nothing is sent, the form is KEPT as typed, the
@@ -1742,18 +1760,20 @@ function useOpenRequest(openNew: number | undefined, wantFocus: React.MutableRef
      WHERE A SECOND PRESS COULD ADD — his right there still standing (adminThere; fix round 3 — all four readers of
      rounds 1–2: Astra F1, the fresh Opus's proof 2 A, the security reader's S1): his right there lost at the same
      midnight with nothing redrawn, D2962's note told him to press a button the next draw takes away, on a squadron he
-     can no longer add to. Such a press goes on to the door below, whose own refusal is said ((d)). The door asks his
-     right before the date (state/roster-add.ts newHomeProblem before postInProblem, in addRosterPerson and in
-     state/accounts.ts addPersonAndAccount alike), so the day gone by it is handed is never written. (A press judged
-     `changed` for another reason, his right standing — the page's squadron changed under the form, nothing redrawn —
-     still takes D2962's path: it must not reach the door with yesterday's date.)
+     can no longer add to. Such a press is refused in the door's own words ((d)), and the day gone by is never
+     written: a Plan lowered or a master mark taken goes on to the door below, which asks his right there before the
+     date (state/roster-add.ts newHomeProblem before postInProblem, in addRosterPerson and in state/accounts.ts
+     addPersonAndAccount alike); made a member, the press itself refuses, the bullet above — the day is handed to
+     nothing. (A press judged `changed` for another reason, his right standing — the page's squadron changed under the
+     form, nothing redrawn — still takes D2962's path, so it does not reach the door with yesterday's date; the next
+     draw then closes the form: no ruled words fit that case — open, filed for him, [MSQ-S2-D2826-LEADS] lead 6.)
    - OTHERWISE IT GOES TO THE DOOR, FOR THE SQUADRON THE FORM WAS OPENED ON (`on.unit` — never the page's squadron read
      again: the brief's §3.10). Judged unchanged, that is the page's squadron, the squadron in view (D2729 Q1), and the
-     door does as before. Judged changed by anything but his move, his session still his — his right to add there lost
-     (a Plan lowered, made a member) — the press is never a silent no-op ((d)): the door's own refusal is said ("Only an admin
-     can add a person", its backstop for a squadron not his — state/roster-add.ts newHomeProblem), the form left as typed;
-     it can never add the man to another squadron. (His own pick with nothing redrawn — the reading: the same door, for
-     the squadron the screen still shows.)
+     door does as before. Judged changed by anything but his move, his session still his and still giving him the admin
+     role — his right to add there lost by a Plan lowered or a master mark taken — the press is never a silent no-op
+     ((d)): the door's own refusal is said ("Only an admin can add a person", its backstop for a squadron not his —
+     state/roster-add.ts newHomeProblem), the form left as typed; it can never add the man to another squadron. (His
+     own pick with nothing redrawn — the reading: the same door, for the squadron the screen still shows.)
    The day sent is `day`. (A plain function, out of UsersPanel, for the same reason addFormDiffers is.) */
 function pressAdd(a: AddWork, day: string, p: { addFound: () => void; addWrite: (write: () => void) => void; reset: () => void }): void {
   const why = judgeAdd(a)
@@ -1761,6 +1781,7 @@ function pressAdd(a: AddWork, day: string, p: { addFound: () => void; addWrite: 
   if (!stillHim()) { notify(); return }
   const t = a.typed
   const who = t.np.cs.trim()
+  if (sessionLapsed() && !adminByAccount(a.on.unit)) { p.addWrite(() => { done(notAdminAddWords(!!t.name.trim()), '') }); return }
   if (dayGone(t, day) && adminThere(a.on.unit)) { p.addWrite(() => { notify(); sayChanged([newDayWords]) }); return }
   const nm = t.name.trim().toLowerCase()
   const ok = nm ? `${who} added — ${nm} can sign in now` : `${who} added to the roster — set flight and quals on the Quals page`

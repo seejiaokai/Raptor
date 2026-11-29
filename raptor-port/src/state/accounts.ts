@@ -73,7 +73,7 @@ import { isAdmin, mayManageAccounts, mayManageRoster, mayRequestAccess, me, role
 import { commitSettingsIntent, commitPeopleSettingsIntent, commitPeopleIntent } from './people-settings-commit'
 import {
   MAX_CS, MAX_INITIALS, SEATS, catsFor, seatLabel, tidyPerson, newPersonProblem, putNewPerson, addRosterPerson, saidOf,
-  postInProblem, newHomeProblem, type NewPerson,
+  postInProblem, newHomeProblem, notAdminAddWords, type NewPerson,
 } from './roster-add'
 import { HOOKS } from '../engine/hooks'
 import { putNewHome, dropGrantsOfAccount, dropGrantRows, levelOfAccount, levelBefore, homeBefore, todayIso, homeOn, units, unitById, unitRows, grantOfOn, grantRowHolds, lockBreach, rowsDraft, putGrantLine, mayGivePlanOn, madeAdminsNow } from './units'
@@ -1402,8 +1402,8 @@ export function storedAccountNamed(nameIn: any): boolean {
 export function addPersonAndAccount(nameIn: any, np: NewPerson, role: AccountRole, postIn?: string, unit?: string): string | null {
   const name = normName(nameIn)
   if (!name) return addRosterPerson(np, postIn, unit)
-  if (!mayManageAccounts() || !mayManageRoster()) return 'Only an admin can add a person'
-  const bad = newHomeProblem(unit, 'Only an admin can add a person') || requestNotHis(requestByName(name)) || nameProblem(name) || newPersonProblem(np) || (isAccountRole(role) ? null : 'Pick member or admin')
+  if (!mayManageAccounts() || !mayManageRoster()) return notAdminAddWords(true)
+  const bad = newHomeProblem(unit, notAdminAddWords(true)) || requestNotHis(requestByName(name)) || nameProblem(name) || newPersonProblem(np) || (isAccountRole(role) ? null : 'Pick member or admin')
     || (postIn !== undefined ? postInProblem(postIn) : null)
     /* (Q8 — D2730, D2806: added as an admin only by one who may make an admin of the squadron his home will be — the one
        named, else the page's, as putNewHome writes it) */
