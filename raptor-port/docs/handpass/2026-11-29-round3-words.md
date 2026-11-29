@@ -76,21 +76,115 @@ phrase across the app, the unit and browser tests and `scripts/`, uncapped (29 N
 
 ## 5. The door check
 
+Passed — question 5 is NO: no control, gesture or mode is added or removed; a hand award's sheet gains a read-only row,
+which the walk reads (W15). (Chat 214.)
+
 ## 6. The five sizing lines (§7.0)
+
+Written by the host (Opus, chat 214, 29 Nov 26) before any walker started.
+1. **Type:** F (words) leading in effect, walked as **D** (each sentence drawn in several places by its own code — the ✕
+   hover by two lists, the refusal by four doors, the OIL card by three sheets, "overlap" by six surfaces) and **H**
+   (the refusals now say who may change an input — the man, the filer while he may, an admin).
+2. **What only a walk could find:** a place that draws the old words (never wired up); the note cut or covered on a
+   phone; the Legend's longer word breaking at an iPhone's width; a role that sees a ✕ or a foot it should not; the
+   readings (W3–W6, W16, W17) shown as the person meets them. The unit tests carry the bodies (`hideTitle`, `hideNote`,
+   `oneManRefusal`, `oilSourceLine` through `creditdoor`, `WCODE`) — not that each surface reads them.
+3. **The ledger:** walks led by D found a real fault every time (10 of 10, 57 faults in the change); H 2 of 2; F was
+   never a leading type. Opus walkers measured at about 0.62 million tokens each.
+4. **The walk chosen:** three Opus walkers in parallel (D787, D2256 — Opus walks), each its own fresh browser world on
+   ONE frozen build of 9397906e4 (`index-DfDJt4ei.js`, served inside the browser — no port), the host opening every
+   deciding picture and reproducing every finding: **A** the warning lists W1–W9 and W18's warning part; **B** the
+   inputs W10–W13, W17 and W18's input part; **C** OIL W14–W16 and W18's Leave War part. All 18 scenarios; desktop
+   1440×900 and phone 390×844 (402 for W9's Legend; WebKit once for the phone note, W1/W21). No short screen: no
+   viewport-tall column changes. **Carried by a test:** the stale window meeting the switch (F4, A19) and the filer's
+   rank change (F6) — `leavewar/groupwrite.test.ts`, which calls the one refusal body directly (not through the
+   screen); its screen route is that same body, which W10–W12 walk through the real window and calendar. No surface
+   touched has an approved drawing (words only) — the drawing check does not apply.
+   **The lessons (§7.11), each against the walk:** 3 (what tells the person a press happened — the note after ✕ pictured,
+   W1/W2), 12 (every opener of the input window — W10), 16 (after a refusal: tap away, tap afresh — W11/W13), 19 (the
+   window closed each of its ways — W18), 22 (what is drawn, pixels in its box — every hover read off the drawn button,
+   every note pictured), 23b (side-by-side boxes on a phone — the Legend, W9), 30 (a phone tap pictured within about
+   100ms — W1, W2, W10), 32 (each open reading a case on each side — W3, W5, W6, W4, W16, W17), 33 (each line read as
+   its reader, siblings listed — W8, W14, W15), 2 (a drag at ordinary speed as well as slowly — the refused move, W13).
+   The rest cannot apply: no gesture, scroll, pinch, print, clock, keyboard path, top-bar placement or fit-to-screen
+   page is changed (1, 4–11, 13–15, 17, 18, 20, 21, 24–29, 31), and nothing a tap opens is newly ruled (23).
+5. **After the walk:** its row in `docs/walk-ledger.md` — §8 below says when.
 
 ## 7. The plain-user round (§7.0a)
 
+Split by area across the three walkers (W18). **Warnings (A, run-29 desktop, run-31 phone):** the day's list closes by its
+bar and a press on empty page, not by Escape; the Board by Done and Escape; the Legend by its own heading only — RECORD,
+none of it this branch's. After every hide and flag-again the day's count, the puck's ring and chip and the Board's list
+agree. **Inputs (B):** filed, opened, edited and closed as a member and as Saber; ✕ and Escape ask "Close it and lose
+them?" over typed changes, Cancel closes without asking, a press outside never closes it (RECORD — D1622 names the ✕ and
+Escape; not this branch's); the input then seen on the calendar, the List, the week and the bell. **OIL (C):** every OIL
+card, sheet and day's list closes by its ✕, Escape and a press outside, both widths; the OIL Earn window by its ✕ and
+Escape, not by a press outside (RECORD); an award or credit shows on the grid cell, the card, the day's list and the OIL
+tracker; no bell line reaches the member for an award (RECORD — not this branch's).
+
 ## 8. The walk — orders walked, what the screen said
+
+Three Opus walkers, 29 Nov 26, on the frozen build of 9397906e4 (`index-DfDJt4ei.js`, served inside the browser), each its
+own world; reports `docs/handpass/parts/2026-11-29-round3-words-{a,b,c}.md` (the scenario-by-scenario tables, verbatim
+words). **A** (warnings, W1–W9, W18): 140 PASS · 0 FAIL · 0 NOT WALKED, the rest RECORD; 156 pictures cited; 0.37 M
+tokens. **B** (inputs, W10–W13, W17, W18): 86 PASS · 1 FAIL · about 61 RECORD · 1 NOT WALKED; 246 pictures cited; 0.38 M.
+**C** (OIL, W14–W16, W18): 71 PASS · 0 FAIL (two FAIL lines its own script's — the tracker award fell on a closed day) ·
+38 RECORD; 96 pictures cited; 0.42 M.
+- **W1, W2** PASS: D2946's hover and F5's note on every Conflict, the old hover and note on 16 other kinds, "Flag this
+  again" / "Warning flagged again"; a Conflict stays hidden when a time moves (still overlapping), a brief line returns;
+  the note whole on a phone, clear of the ✕ (Chromium; in WebKit the picture 125ms after the tap catches it still fading
+  in, settled correct); the Board's list the same, desktop and phone, the week agreeing.
+- **W4** PASS: an "Overlaps standby" line from a LECTURE row and from a Meeting added by the Ground Programme's "+ Inputs"
+  both read D2946's hover and the two-items note; the hide holds when the lecture moves.
+- **W7** PASS: no ✕ and no arrow on View-only Sched (admin and member, both widths) or an old version; hidden lines struck,
+  the line's hover unchanged. Edit Schedule's working copy of a published day keeps its ✕ (D471, as before).
+- **W8** PASS: "overlap …" in both Legends, the week's headings, a puck's hover and its B / D chip (chips still B, D), the
+  Logic page's names and key, Insights by type.
+- **W9** PASS: "overlap sim debrief" whole on one line at 402 wide, clear of the AIRCREW tab, Chromium and WebKit; the
+  Legend measured 336px (Edit Schedule) and 275px (View-only) in Chromium — no build of `main` measured beside it.
+- **W10** PASS: "Only Hex, Ranger (who filed it) or an admin can change this." to Outlaw from the month bar, the opened
+  day and the List, desktop and phone (taps pictured 22–39ms after the lift); none to Hex, Ranger, Saber, who have Save
+  and Delete; switch off "Only Hex or an admin can change this.", on again Ranger named. A guest reaches only the
+  waiting screen (RECORD).
+- **W11** PASS: Delete and Backspace say "Only Hex, Ranger (who filed it) or an admin can delete this input."; tap away,
+  afresh, the same; switch off, Ranger not named.
+- **W12** PASS: Ranger suspended, or archived — not named; the kind retyped to OL — not named, back to Meeting — named;
+  Saber's time change — Ranger still named and still has Save (the foot agrees with who may).
+- **W13** FAIL → fixed: the window's foot from every opener says the "for everyone" sentence; a refused drag (slow and
+  ordinary speed) never lifts the chip, an admin's does (the calibration); **the calendar's Delete key on an ALL AVAIL
+  input said "Only Ranger — who filed it — or an admin can delete this input"** — §16, find 4.
+- **W14** PASS: the hint unanswered and answered No, both widths, as F1; Yes — no hint.
+- **W15** PASS: the three D2941 sentences as Saber and as Ranger, open and closed days, both widths; the hand award from
+  the grid and from the OIL tracker.
+- **W17** PASS: the Logic line word for word; a Meeting filed for Hex makes him busy at once, Reject, CX and Info only each
+  free him; a SANS filing and an upchit make nobody busy.
 
 ## 9. Cases carried by a test, each with its test and what it proves
 
+- The stale window meeting the switch (F4, A19) and the filer's rank change (F6): `leavewar/groupwrite.test.ts` — calls
+  the one refusal body directly, not through the screen; the screen's route is that body, walked in W10–W12.
+- The ALL AVAIL / ALL Delete key's words (find 4): `ui/placeholderdoors.test.tsx`, four tests through the opened day's
+  card and a real keydown — red before the fix (4 failed of 82), green after (82 of 82).
+
 ## 10. Pictures
+
+`docs/img/handpass/2026-11-29-round3-words/{A,B,C}/run-<n>` — the cited runs are named in each walker's report (§4 of
+A's, the head of B's and C's); every other run folder is an earlier attempt, named as such there. The host opened the
+deciding pictures, cropped: A run-2/01, run-3/03, run-26/01; B run-2/02, 15, 18; C run-5/12, run-3/05, 06, 07, 09, 13.
 
 ## 11. Break tests
 
 ## 12. Errors seen
 
+None — no console or page error in any cited run of the three walkers.
+
 ## 13. What was NOT walked, and why
+
+- W17's Meeting across a standby shift (B): no standby man on that day without building one; walked by A as W4.
+- F27's schedule-line version (a credit tapped on a spare or AVALON line): the demo weekend has no such line; the input
+  version was walked (W16).
+- A Meeting under Personal Inputs (W4's (b) by the Inputs page): the Ground Programme's "+ Inputs" puts it straight on
+  the Ground Programme; the hover and note were walked on that one.
 
 ## 14. The code reads (Astra and a fresh, blind Opus)
 
@@ -109,7 +203,34 @@ phrase across the app, the unit and browser tests and `scripts/`, uncapped (29 N
    (Astra 3) — confirmed-new (on `main` it said the untrue "Only a scheduler can move …") — **fixed**,
    `ui/caldrag.test.tsx` (two tests).
 
+**From the walk (chat 214) — each reproduced by the host on its picture:**
+4. The Inputs calendar's Delete / Backspace on an input for ALL AVAIL or ALL, pressed by someone who may not delete it,
+   said "Only Ranger — who filed it — or an admin can delete this input" — every other door says "… delete this for
+   everyone" (walker B, W13; B run-2/18) — older than this branch (the same line on `main`), on the door chat 213
+   changed — **fixed** red first: `ui/placeholderdoors.test.tsx` (four tests, 4 failed → 82 of 82).
+5. The shared sentence names a filer who can no longer change the input: Ranger archived (or suspended), Outlaw opens
+   the ALL AVAIL input Ranger filed — "Only Ranger — who filed it — or an admin can change this for everyone." (walker B,
+   W12, outside its EXPECTED line; B run-2/99) — older than this branch; the same cause chat 213 fixed for the one-man
+   line (find 2). Its fix needs words he has not seen — with the filer dropped, "Only an admin can change this for
+   everyone." — so by his D2611 the reading goes to him first: **a question at his look**, recommended; filed meanwhile.
+
 **To him, with pictures, not changed (lesson 33 — siblings; lesson 32 — readings):**
+- **From the walk:** W3 — the man moved to the other front seat of the same line, or the line's times moved: stays
+  hidden; moved to a third overlapping line: a new, unhidden Conflict (A run-10). W5 — "Ranger — Conflict: in two seats
+  on VL BFM (T/O 12:40) at once" gets "2 items" / "the same two items" though one line (A run-11). W6 — a ground row
+  retyped stays hidden under its new words; a line removed and made again brings the Conflict back unhidden (A run-9).
+  W4 — the standby line set to fly: the two hidden "Overlaps standby" lines become two new, unhidden Conflicts
+  (A run-14). W16 — a credit Saber gave by tapping an unlit puck in OIL Earn, then published, reads "Worked out by the
+  app from an accepted duty input." (C run-3/09); a Saturday of a desk and a Duty answered Yes reads only the schedule's
+  sentence, the input's hours folded in; with a hand award added the day's list shows "OIL earned (Duty) … · given by
+  Weekend/PH — From the published schedule." beside "OIL award" with no source line (C run-3/24–27). W14 — the puck
+  hovers "Reaper — whoever filed this Duty answered No to OIL; tap to credit him anyway", "Ranger answered No for this
+  Duty — tap to put him on it anyway", the row's "This request follows the answer of whoever filed it …" (C run-5);
+  and on a phone the note "tap a puck to stop that man earning…" above a hint that says to tap an unlit puck to credit
+  one (C). W15 — the member's closed-day card "Given by an admin — only an admin can change it." (C run-3/13). W10 —
+  Ranger, the switch off, told "Only Hex or an admin can change this." of his own filing, where his shared input says
+  "Filing for other people is switched off — an admin can change this." (B). The shared toasts end with no full stop
+  where the one-man lines have one (B run-2/18 beside 15).
 - Siblings: the OIL Earn puck hovers "Ace answered No for this … — tap to put him on it anyway", "Ace — whoever filed this
   … answered No to OIL; tap to credit him anyway", and the count's "This request follows the answer of whoever filed it"
   (D2802: the words name nobody); the member's closed-day award card "Given by an admin — only an admin can change it."

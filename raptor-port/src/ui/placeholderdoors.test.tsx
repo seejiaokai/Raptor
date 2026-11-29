@@ -264,8 +264,9 @@ describe('read only — walker A\u2019s finds (9 Oct 26)', () => {
       const was = world(); said.length = 0
       await act(async () => { btn!.focus(); btn!.dispatchEvent(new KeyboardEvent('keydown', { key: keyName, bubbles: true })) })
       expect(world()).toBe(was)
-      expect(said.join(' | ')).toContain(`Only ${PEOPLE[admin].cs} — who filed it — or an admin can delete this input`)
-      expect(said.join(' | ')).not.toMatch(/Only ALL( AVAIL)? or an admin/)
+      /* …in the shared sentence every other door says for an ALL AVAIL / ALL input — "delete this FOR EVERYONE" (the
+         FULL check's walk, chat 214, 29 Nov 26, walker B's W13: this key alone said "… can delete this input") */
+      expect(said).toEqual([`Only ${PEOPLE[admin].cs} — who filed it — or an admin can delete this for everyone`])
     })
   }
 

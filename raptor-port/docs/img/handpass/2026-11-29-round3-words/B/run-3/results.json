@@ -1,0 +1,399 @@
+{
+ "results": [
+  {
+   "id": "fixture (phone)",
+   "ok": true,
+   "note": "Ranger filed, on the phone: Meeting for Hex 09–12, Duty for ALL AVAIL 13–14, Meeting for Hex + Ace 15–16",
+   "pics": [
+    "01-fixture-filed.png"
+   ]
+  },
+  {
+   "id": "W10-outlaw-on bar (phone)",
+   "ok": true,
+   "note": "opened by bar (first picture 29ms after the lift); foot \"Only Hex, Ranger (who filed it) or an admin can change this.\" (want \"Only Hex, Ranger (who filed it) or an admin can change this.\"), Save none, Delete none",
+   "pics": [
+    "02-W10-outlaw-on-bar-tap.png",
+    "03-W10-outlaw-on-bar-settled.png",
+    "04-W10-outlaw-on-bar-win.png"
+   ]
+  },
+  {
+   "id": "W10-outlaw-on bar: the foot's box on the phone",
+   "ok": null,
+   "note": "28..287 of 390, 669..700 of 844",
+   "pics": []
+  },
+  {
+   "id": "W10-outlaw-on day (phone)",
+   "ok": true,
+   "note": "opened by day → line (first picture 39ms after the lift); foot \"Only Hex, Ranger (who filed it) or an admin can change this.\" (want \"Only Hex, Ranger (who filed it) or an admin can change this.\"), Save none, Delete none",
+   "pics": [
+    "05-W10-outlaw-on-day-tap.png",
+    "06-W10-outlaw-on-day-settled.png",
+    "07-W10-outlaw-on-day-win.png"
+   ]
+  },
+  {
+   "id": "W10-outlaw-on day: the foot's box on the phone",
+   "ok": null,
+   "note": "28..287 of 390, 669..700 of 844",
+   "pics": []
+  },
+  {
+   "id": "W10-outlaw-on list (phone)",
+   "ok": true,
+   "note": "opened by List card (first picture 25ms after the lift); foot \"Only Hex, Ranger (who filed it) or an admin can change this.\" (want \"Only Hex, Ranger (who filed it) or an admin can change this.\"), Save none, Delete none",
+   "pics": [
+    "08-W10-outlaw-on-list-tap.png",
+    "09-W10-outlaw-on-list-settled.png",
+    "10-W10-outlaw-on-list-win.png"
+   ]
+  },
+  {
+   "id": "W10-outlaw-on list: the foot's box on the phone",
+   "ok": null,
+   "note": "28..287 of 390, 669..700 of 844",
+   "pics": []
+  },
+  {
+   "id": "W13-allavail day (phone)",
+   "ok": true,
+   "note": "opened by day → line (first picture 31ms after the lift); foot \"Only Ranger — who filed it — or an admin can change this for everyone.\" (want \"Only Ranger — who filed it — or an admin can change this for everyone.\"), Save none, Delete none",
+   "pics": [
+    "11-W13-allavail-day-tap.png",
+    "12-W13-allavail-day-settled.png",
+    "13-W13-allavail-day-win.png"
+   ]
+  },
+  {
+   "id": "W13-allavail day: the foot's box on the phone",
+   "ok": null,
+   "note": "28..287 of 390, 669..700 of 844",
+   "pics": []
+  },
+  {
+   "id": "W13-several day (phone)",
+   "ok": true,
+   "note": "opened by day → line (first picture 30ms after the lift); foot \"Only Ranger — who filed it — or an admin can change this for everyone.\" (want \"Only Ranger — who filed it — or an admin can change this for everyone.\"), Save none, Delete none",
+   "pics": [
+    "14-W13-several-day-tap.png",
+    "15-W13-several-day-settled.png",
+    "16-W13-several-day-win.png"
+   ]
+  },
+  {
+   "id": "W13-several day: the foot's box on the phone",
+   "ok": null,
+   "note": "28..287 of 390, 790..821 of 844",
+   "pics": []
+  },
+  {
+   "id": "W13-allavail list (phone)",
+   "ok": true,
+   "note": "opened by List card (first picture 25ms after the lift); foot \"Only Ranger — who filed it — or an admin can change this for everyone.\" (want \"Only Ranger — who filed it — or an admin can change this for everyone.\"), Save none, Delete none",
+   "pics": [
+    "17-W13-allavail-list-tap.png",
+    "18-W13-allavail-list-settled.png",
+    "19-W13-allavail-list-win.png"
+   ]
+  },
+  {
+   "id": "W13-allavail list: the foot's box on the phone",
+   "ok": null,
+   "note": "28..287 of 390, 669..700 of 844",
+   "pics": []
+  },
+  {
+   "id": "W13-several list (phone)",
+   "ok": true,
+   "note": "opened by List card (first picture 23ms after the lift); foot \"Only Ranger — who filed it — or an admin can change this for everyone.\" (want \"Only Ranger — who filed it — or an admin can change this for everyone.\"), Save none, Delete none",
+   "pics": [
+    "20-W13-several-list-tap.png",
+    "21-W13-several-list-settled.png",
+    "22-W13-several-list-win.png"
+   ]
+  },
+  {
+   "id": "W13-several list: the foot's box on the phone",
+   "ok": null,
+   "note": "28..287 of 390, 790..821 of 844",
+   "pics": []
+  },
+  {
+   "id": "W10-hex-on bar (phone)",
+   "ok": true,
+   "note": "opened by bar (first picture 22ms after the lift); foot \"\" (want \"\"), Save shown, Delete shown",
+   "pics": [
+    "23-W10-hex-on-bar-tap.png",
+    "24-W10-hex-on-bar-settled.png",
+    "25-W10-hex-on-bar-win.png"
+   ]
+  },
+  {
+   "id": "W10-hex-on list (phone)",
+   "ok": true,
+   "note": "opened by List card (first picture 36ms after the lift); foot \"\" (want \"\"), Save shown, Delete shown",
+   "pics": [
+    "26-W10-hex-on-list-tap.png",
+    "27-W10-hex-on-list-settled.png",
+    "28-W10-hex-on-list-win.png"
+   ]
+  },
+  {
+   "id": "W10-ranger-on bar (phone)",
+   "ok": true,
+   "note": "opened by bar (first picture 24ms after the lift); foot \"\" (want \"\"), Save shown, Delete shown",
+   "pics": [
+    "29-W10-ranger-on-bar-tap.png",
+    "30-W10-ranger-on-bar-settled.png",
+    "31-W10-ranger-on-bar-win.png"
+   ]
+  },
+  {
+   "id": "W10-ranger-on list (phone)",
+   "ok": true,
+   "note": "opened by List card (first picture 23ms after the lift); foot \"\" (want \"\"), Save shown, Delete shown",
+   "pics": [
+    "32-W10-ranger-on-list-tap.png",
+    "33-W10-ranger-on-list-settled.png",
+    "34-W10-ranger-on-list-win.png"
+   ]
+  },
+  {
+   "id": "W10-saber-on bar (phone)",
+   "ok": true,
+   "note": "opened by bar (first picture 36ms after the lift); foot \"\" (want \"\"), Save shown, Delete shown",
+   "pics": [
+    "35-W10-saber-on-bar-tap.png",
+    "36-W10-saber-on-bar-settled.png",
+    "37-W10-saber-on-bar-win.png"
+   ]
+  },
+  {
+   "id": "W10-saber-on list (phone)",
+   "ok": true,
+   "note": "opened by List card (first picture 30ms after the lift); foot \"\" (want \"\"), Save shown, Delete shown",
+   "pics": [
+    "38-W10-saber-on-list-tap.png",
+    "39-W10-saber-on-list-settled.png",
+    "40-W10-saber-on-list-win.png"
+   ]
+  },
+  {
+   "id": "switch off (phone, by Saber's gear)",
+   "ok": true,
+   "note": "reopened: unticked",
+   "pics": [
+    "41-switch-off.png"
+   ]
+  },
+  {
+   "id": "W10-outlaw-off day (phone)",
+   "ok": true,
+   "note": "opened by day → line (first picture 33ms after the lift); foot \"Only Hex or an admin can change this.\" (want \"Only Hex or an admin can change this.\"), Save none, Delete none",
+   "pics": [
+    "42-W10-outlaw-off-day-tap.png",
+    "43-W10-outlaw-off-day-settled.png",
+    "44-W10-outlaw-off-day-win.png"
+   ]
+  },
+  {
+   "id": "W10-outlaw-off day: the foot's box on the phone",
+   "ok": null,
+   "note": "28..212 of 390, 666..681 of 844",
+   "pics": []
+  },
+  {
+   "id": "W10-outlaw-off list (phone)",
+   "ok": true,
+   "note": "opened by List card (first picture 23ms after the lift); foot \"Only Hex or an admin can change this.\" (want \"Only Hex or an admin can change this.\"), Save none, Delete none",
+   "pics": [
+    "45-W10-outlaw-off-list-tap.png",
+    "46-W10-outlaw-off-list-settled.png",
+    "47-W10-outlaw-off-list-win.png"
+   ]
+  },
+  {
+   "id": "W10-outlaw-off list: the foot's box on the phone",
+   "ok": null,
+   "note": "28..212 of 390, 666..681 of 844",
+   "pics": []
+  },
+  {
+   "id": "W10 Ranger's own view of Hex's input, switch off (phone)",
+   "ok": null,
+   "note": "foot \"Only Hex or an admin can change this.\", Save none, Delete none",
+   "pics": [
+    "48-W10-ranger-off-list-tap.png",
+    "49-W10-ranger-off-list-settled.png",
+    "50-W10-ranger-off-win.png"
+   ]
+  },
+  {
+   "id": "switch on again (phone)",
+   "ok": true,
+   "note": "reopened: ticked",
+   "pics": []
+  },
+  {
+   "id": "W10-outlaw-on2 list (phone)",
+   "ok": true,
+   "note": "opened by List card (first picture 22ms after the lift); foot \"Only Hex, Ranger (who filed it) or an admin can change this.\" (want \"Only Hex, Ranger (who filed it) or an admin can change this.\"), Save none, Delete none",
+   "pics": [
+    "51-W10-outlaw-on2-list-tap.png",
+    "52-W10-outlaw-on2-list-settled.png",
+    "53-W10-outlaw-on2-list-win.png"
+   ]
+  },
+  {
+   "id": "W10-outlaw-on2 list: the foot's box on the phone",
+   "ok": null,
+   "note": "28..287 of 390, 669..700 of 844",
+   "pics": []
+  },
+  {
+   "id": "W18 phone: Ranger edits the remark and saves",
+   "ok": true,
+   "note": "remark \"phone edit by Ranger\"",
+   "pics": [
+    "56-W18-ranger-save-tap.png",
+    "57-W18-ranger-save-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone ranger: untouched, closed by Cancel",
+   "ok": null,
+   "note": "question \"\"; window still open: false; remark unchanged: true; page now inputs, List still showing: yes",
+   "pics": [
+    "60-W18-ranger-p-cancel-tap.png",
+    "61-W18-ranger-p-cancel-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone ranger: untouched, closed by ✕",
+   "ok": null,
+   "note": "question \"\"; window still open: false; remark unchanged: true; page now inputs, List still showing: yes",
+   "pics": [
+    "64-W18-ranger-p-x-tap.png",
+    "65-W18-ranger-p-x-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone ranger: untouched, closed by outside",
+   "ok": null,
+   "note": "question \"\"; window still open: true; remark unchanged: true; page now inputs, List still showing: yes",
+   "pics": [
+    "68-W18-ranger-p-outside-tap.png",
+    "69-W18-ranger-p-outside-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone ranger: a remark typed, then closed by Cancel",
+   "ok": null,
+   "note": "question \"\"; window still open: false; remark unchanged: true; page now inputs, List still showing: yes",
+   "pics": [
+    "72-W18-ranger-t-cancel-tap.png",
+    "73-W18-ranger-t-cancel-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone ranger: a remark typed, then closed by ✕",
+   "ok": null,
+   "note": "question \"This input has unsaved changes. Close it and lose them?\"; window still open: false → Discard and close: window open false; remark unchanged: true; page now inputs, List still showing: yes",
+   "pics": [
+    "76-W18-ranger-t-x-tap.png",
+    "77-W18-ranger-t-x-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone ranger: a remark typed, then closed by outside",
+   "ok": null,
+   "note": "question \"\"; window still open: true; remark unchanged: true; page now inputs, List still showing: yes",
+   "pics": [
+    "80-W18-ranger-t-outside-tap.png",
+    "81-W18-ranger-t-outside-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone: Saber files a Duty for Ace, changes its end, saves",
+   "ok": true,
+   "note": "end 11.5h",
+   "pics": [
+    "84-W18-saber-save-tap.png",
+    "85-W18-saber-save-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone saber: untouched, closed by Cancel",
+   "ok": null,
+   "note": "question \"\"; window still open: false; remark unchanged: true; page now inputs, List still showing: yes",
+   "pics": [
+    "88-W18-saber-p-cancel-tap.png",
+    "89-W18-saber-p-cancel-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone saber: untouched, closed by ✕",
+   "ok": null,
+   "note": "question \"\"; window still open: false; remark unchanged: true; page now inputs, List still showing: yes",
+   "pics": [
+    "92-W18-saber-p-x-tap.png",
+    "93-W18-saber-p-x-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone saber: untouched, closed by outside",
+   "ok": null,
+   "note": "question \"\"; window still open: true; remark unchanged: true; page now inputs, List still showing: yes",
+   "pics": [
+    "96-W18-saber-p-outside-tap.png",
+    "97-W18-saber-p-outside-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone saber: a remark typed, then closed by Cancel",
+   "ok": null,
+   "note": "question \"\"; window still open: false; remark unchanged: true; page now inputs, List still showing: yes",
+   "pics": [
+    "100-W18-saber-t-cancel-tap.png",
+    "101-W18-saber-t-cancel-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone saber: a remark typed, then closed by ✕",
+   "ok": null,
+   "note": "question \"This input has unsaved changes. Close it and lose them?\"; window still open: false → Discard and close: window open false; remark unchanged: true; page now inputs, List still showing: yes",
+   "pics": [
+    "104-W18-saber-t-x-tap.png",
+    "105-W18-saber-t-x-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone saber: a remark typed, then closed by outside",
+   "ok": null,
+   "note": "question \"\"; window still open: true; remark unchanged: true; page now inputs, List still showing: yes",
+   "pics": [
+    "108-W18-saber-t-outside-tap.png",
+    "109-W18-saber-t-outside-settled.png"
+   ]
+  },
+  {
+   "id": "W18 phone: the month shows the day's inputs",
+   "ok": null,
+   "note": "Hex | Ace | ALL AVAIL",
+   "pics": [
+    "110-W18-phone-month.png"
+   ]
+  },
+  {
+   "id": "W18 phone: the List shows them",
+   "ok": null,
+   "note": "LATE 10:00–11:30 AceDUTY By Saber | LATE 09:00–12:00 HexMEETING phone edit by Ranger By Ranger | LATE 13:00–14:00 ALL AVAILDUTY By Ranger | LATE 15:00–16:00 Ace, HexMEETING By Ranger",
+   "pics": [
+    "111-W18-phone-list.png"
+   ]
+  }
+ ],
+ "errors": []
+}

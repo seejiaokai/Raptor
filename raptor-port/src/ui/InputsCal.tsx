@@ -978,8 +978,9 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
            find: a member files for ALL AVAIL only while it is on, D702) — `sharedRefusal`, the one body. An input of
            one named person says F3's delete line — the man, its filer while he may, an admin (his D2944; Fable's scenario
            design for the FULL check, 29 Nov 26, M1: this door still said "Only Hex or an admin …", no filer) — the one
-           body every other door says (ui/inputedit.tsx oneManRefusal). */
-        HOOKS.toast(isPlaceholderInput(r) ? sharedRefusal([r], 'delete this input')
+           body every other door says (ui/inputedit.tsx oneManRefusal). One filed for ALL AVAIL / ALL says "delete this for
+           everyone", as the input of several above and every other door do (the FULL check's walk, chat 214, W13). */
+        HOOKS.toast(isPlaceholderInput(r) ? sharedRefusal([r], 'delete this for everyone')
           : oneManRefusal(r, 'delete this input'), 'warn'); return
       }
       askedAll.current = false
