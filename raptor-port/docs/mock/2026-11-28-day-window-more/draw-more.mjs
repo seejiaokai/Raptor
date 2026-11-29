@@ -213,6 +213,12 @@ const FRAMES = [
       { box: 'c k-oil s-a whole', t: 'FO', main: W.w5head, pucks: ['psy'], sub: `<span class="bp-placedline">${W.w5sub}</span>`, acts: ['edit', 'del'] }] },
   /* the drag window, as today's app opens it (nothing drawn into it): one man over three days; three men over three days */
   { id: 'q7f-12-drag-days', role: 'ad', who: DASH, iso: '2026-12-01', drag: [DASH, '2026-12-01', DASH, '2026-12-03'], gridAll: true, cards: [] },
+  /* Q7h (chat 221, 29 Nov 26 — his "show pick a range as well as the hours … is this a either or"): an LL 10:00–15:00
+     over five days, filed on the Inputs page, Ghost's Wed 16 Dec tapped — the hours across columns 3–4 and, on a row of
+     their own under it, All 5 days in column 3 and Wed 16 in column 4 */
+  { id: 'q7h-hours-several', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', gridAll: true,
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.q7headA, pucks: ['riddler'], sub: PLACED('Ghost'), acts: ['move', 'del'], rmk: 'full', durOnly: 'chip', chipsToo: true,
+      marks: [['.rd-durgrid', '1']] }] },
   { id: 'q7f-13-drag-people', role: 'ad', who: DASH, iso: '2026-12-01', drag: [DASH, '2026-12-01', GHOST, '2026-12-03'], gridAll: true, cards: [] },
 ]
 
@@ -363,6 +369,7 @@ function transform(f) {
         const ch = proto.cloneNode(false); ch.removeAttribute('data-testid'); ch.classList.add('on', 'bp-range', 'rd-hourchip'); ch.setAttribute('aria-pressed', 'true')
         ch.innerHTML = `${f.PEN}<span>${f.W.q7chip}</span>`
         if (c.durOnly === 'chip5') pr.before(ch); else pr.replaceWith(ch)
+        if (c.chipsToo && f.CHIPS) { const t = document.createElement('div'); t.innerHTML = f.CHIPS; ch.after(...t.children) }
       } else pr?.remove()
       card.appendChild(d2)
     }
@@ -417,6 +424,7 @@ function gridAllPass() {
       row.append(pr)
     }
     if (rest.length === 1) { rest[0].style.gridColumn = '3 / span 2'; row.append(rest[0]) }
+    else if (rest.length === 3) { rest[0].style.gridColumn = '3 / span 2'; rest[1].style.gridColumn = '3'; rest[2].style.gridColumn = '4'; row.append(...rest); row.style.rowGap = row.style.columnGap }
     else rest.forEach((k, i) => { k.style.gridColumn = String(Math.min(3 + i, 4)); row.append(k) })
     out.push(kids.map(word).join('|'))
   }
