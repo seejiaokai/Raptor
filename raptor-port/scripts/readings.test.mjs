@@ -151,6 +151,57 @@ test('look-alike words are not a reading (false-fail guards)', () => {
   }
 })
 
+/* [READINGS-CHECK-NARROW] (28 Nov 26, chat 211; built chat 212): "NOT his to change", said of a man in the app — what
+   an admin, a member or a filer may not change — is a permission, never a reading: a reading always leaves him free to
+   change. The lines are the multi-squadron batch's and the Leave War's own, as written. Astra's read (chat 212): a
+   narrowing by punctuation let a reading through (", his to change.") and still stopped permissions, so only the
+   negation goes; an affirmative permission ("on 149: his to change") is reworded, e.g. "he may change it". */
+test('"not his to change", a permission, passes', () => {
+  for (const p of ['/* `ro`: the squadron in view is not his to change (D2317) — every control greyed */',
+    '/* NOT HIS TO CHANGE (D2317): the set-up is the squadron in view */',
+    '/* under them, where it is not his to change: no sign-in (D2320); not an admin of that squadron (D2336) */',
+    '// what he had filed for another man is no longer his to change',
+    '// a day not his to change is named',
+    '// the days were never his to change',
+    '// the squadron isn\'t his to change; the squadron isn’t his to change either',
+    '// The squadron is not (his to change): keep the controls disabled.',
+    '// The squadron is no longer ("his to change"): keep the controls disabled.',
+    '// a line not his\n// to change is greyed with its reason',
+    '// The squadron is not [his to change]: keep the controls disabled.',
+    '// The squadron is not `his to change`: keep the controls disabled.',
+    /* the fresh Opus read (chat 212): a helper word after the negation, the sister phrase, the three untested forms */
+    '// it can never be his to change', '// it must not be his to change', '// it would no longer be his to change',
+    '// it won\'t be his to change', '// it can\'t be his to change', '// it cannot be his to change',
+    '// it is not ever his to change', '// the days aren\'t his to change', '// the days weren\'t his to change',
+    '/* the squadron in view is not for him to change (D2317) */', '// it was never for him to change']) {
+    assert.deepEqual(fails(`${p}\nconst y = 2\n`), [], p)
+  }
+})
+
+test('every other "his to change" is still a reading', () => {
+  for (const p of ['// And the build\'s (his to change): the days are those from the posting\'s date on',
+    '// And the build\'s: "planned" includes every row of the day, his to change.',
+    '// And the build\'s ("his to change"): planned includes every row.',
+    '// And the build\'s (“his to change”): planned includes every row.',
+    '/* the stated limit, shown to him as built, his to change). */',
+    '// new words his to change',
+    '// Kestrel (149\'s admin) on 149: his to change.',
+    '// nothing here is not shown; his to change: any row counts',
+    '// And the build\'s: "planned" includes every row, filed or not (his to change).',
+    '// And the build\'s: "planned" includes every row, filed or not\n// (his to change).',
+    /* a blank comment line ends the sentence, so a "not" above it never reaches the line below (the fresh Opus read) */
+    '// "planned" leaves out the rows that are not\n//\n// his to change: drafts are left out',
+    '/* "planned" leaves out the rows that are not\n\n   his to change: drafts are left out */',
+    '// it is for him to change: any row counts',
+    '// the days are his to\n// change: any row counts']) {
+    assert.equal(fails(`${p}\nconst y = 2\n`).length, 1, p)
+  }
+  /* the 22 Nov comment keeps both of its catches, "his to change" among them */
+  const f = unmarkedComments('raptor-port/src/leavewar/sansunfiled.ts', NOV22, allLines(NOV22))
+  assert.equal(f.length, 2)
+  assert.ok(f.some(x => /his to change/i.test(x.phrase)))
+})
+
 test('code before a comment no longer hides it', () => {
   /* JSX text with an apostrophe on the same line */
   assert.equal(fails(`const a = <p>Don't</p> // until he rules, any row\nconst b = 1\n`).length, 1, 'JSX apostrophe')
