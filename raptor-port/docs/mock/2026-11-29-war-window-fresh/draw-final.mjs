@@ -1,0 +1,357 @@
+// 29 Nov 26 — a fresh helper's from-scratch layout of the Leave War's day window and drag window, drawn on the REAL app
+// (this folder's existing build served on 127.0.0.1:4188). Nothing under raptor-port/src changes: the real window is
+// opened and its own parts are moved, cloned and re-ordered with the app's own classes — the approach of
+// ../2026-11-28-day-window-more/draw-more.mjs (helpers copied from it, not imported: it draws on import).
+// Run from raptor-port/, one size a process:  node docs/mock/2026-11-29-war-window-fresh/draw-fresh.mjs --size p|d --url http://127.0.0.1:4188/
+process.env.RC_LIB = '1'
+import path from 'node:path'
+import { mkdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const R = await import('../2026-11-27-war-window-states/rollcall-today.mjs')
+const { PW, PHONE, sleep, press, tap, reach, closeAll, signIn, toWar, CUT, RAN } = R
+const GHOST = 'riddler', DASH = 'spaceman'
+const IMG = path.join(HERE, 'img-final')
+mkdirSync(IMG, { recursive: true })
+const BASE = '2026-12-31'
+const STAMP = 'Fri 27 Nov, 12:46'
+const PEN = '<svg class="pen-ic solo" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)" fill="currentColor"><rect x="8.5" y="1" width="7" height="4.6" rx="2.4"/><rect x="8.5" y="6.4" width="7" height="12.2" rx=".3"/><path d="M8.5 19.4h7l-2.6 3.1a1.2 1.2 0 0 1-1.8 0Z"/></g></svg>'
+const TICK = '<svg class="dk-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+const CROSS = '<svg class="dk-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'
+const ACT = {
+  '': '<span class="fr-gap" aria-hidden="true"></span>',
+  approve: `<button class="dchip dk-b dk-a">${TICK}Approve</button>`, refuse: `<button class="dchip dk-b dk-r">${CROSS}Refuse</button>`,
+  approved: `<button class="dchip dk-b dk-a on dk-ring">${TICK}Approved</button>`, refuseOff: `<button class="dchip dk-b dk-r dk-off">${CROSS}Refuse</button>`,
+  approveOff: `<button class="dchip dk-b dk-a dk-off">${TICK}Approve</button>`, refused: `<button class="dchip dk-b dk-r on dk-ring">${CROSS}Refused</button>`,
+  move: '<button class="dchip move"><span class="mvarr" aria-hidden="true">⇄</span>Move</button>', del: '<button class="dchip del">Delete</button>', edit: '<button class="dchip">Edit…</button>' }
+const PLACED = who => `<span class="bp-placedline">Placed by <b>${who}</b> · ${STAMP}</span>`
+const OILSUB = '<span class="bp-placedline">Weekend det · given by Saber</span>'
+
+const STAMP2 = 'Fri 27 Nov, 14:05'
+const DECIDED = (who, word, by) => `<span class="bp-placedline">Placed by <b>${who}</b> · ${STAMP} · ${word} by <b>${by}</b> · ${STAMP2}</span>`
+const LL = 'c k-ll s-a whole'
+const ONE = { dur: 'Whole day', leave: 'LL', tail: 'range' }
+const LL_PEND = { box: 'c k-ll s-w whole', t: 'LL', main: 'Pending · Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['approve', 'refuse', 'move', 'del'], rmk: true, edit: ONE }
+const FO_AWARD = { box: 'c k-oil s-a whole', t: 'FO', main: 'OIL award · a day', pucks: ['psy'], sub: OILSUB, acts: ['', '', 'edit', 'del'] }
+const HOURS = { dur: '', tail: 'hours' }
+const BUSY = [['Available P', '22.5', 'red'], ['IP', '2', 'amber'], ['WSO', '3', 'amber'], ['Flight lead', '4', 'amber']]
+const GHOST5 = { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['riddler'], sub: PLACED('Hex'), acts: ['approved', 'refuseOff', 'move', 'del'], rmk: true, scope: [['All 5 days', 1], ['Wed 16', 0]], edit: { dur: 'AM', leave: 'LL' } }
+
+const FRAMES = [
+  { id: 'd01-empty-day', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'p', add: { dur: 'Whole day', keepRmk: true }, cards: [], marks: [['.fr-addzone .rd-span2', '1', 't']] },
+  { id: 'd02-pending', role: 'ad', who: CUT, iso: '2026-12-02', date: 'Wed 2 Dec', sizes: 'pd',
+    cards: [{ ...LL_PEND, rmkText: 'Sister’s wedding' }], marks: [['[data-fr="rmk"]', '1', 't'], ['[data-fr="acts"]', '2', 't'], ['[data-fr="edit"]', '3', 't']] },
+  { id: 'd03-inputs-leave', role: 'ad', who: CUT, iso: '2026-12-09', date: 'Wed 9 Dec', sizes: 'p',
+    cards: [{ box: LL, t: 'LL', main: 'Approved · Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], rmk: true, edit: ONE }], marks: [['[data-fr="acts"]', '1', 't']] },
+  { id: 'd04-morning-afternoon-free', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'pd', add: { dur: 'PM', amHeld: true },
+    cards: [{ box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], rmk: true, edit: { dur: 'AM', leave: 'LL', tail: 'range' } }],
+    marks: [['[data-fr="edit"]', '1', 't'], ['.fr-addzone', '2', 't']] },
+  { id: 'd05-several-days', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', sizes: 'p',
+    cards: [GHOST5], marks: [['[data-fr="scope"]', '1', 't'], ['[data-fr="edit"] .rd-durgrid', '2', 't']] },
+  { id: 'd06-hours-several-days', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', sizes: 'p',
+    cards: [{ box: LL, t: 'LL', main: 'Approved', pucks: ['riddler'], sub: PLACED('Ghost'), acts: ['', '', 'move', 'del'], rmk: true, scope: [['All 5 days', 1], ['Wed 16', 0]], edit: HOURS }],
+    marks: [['[data-fr="scope"]', '1', 't'], ['.rd-hourchip', '2', 't']] },
+  { id: 'd07-member-hours', role: 'us', who: RAN, iso: '2026-12-08', date: 'Tue 8 Dec', sizes: 'p',
+    cards: [{ box: LL, t: 'LL', main: 'Approved', pucks: ['bane'], sub: PLACED('Ranger'), acts: ['', '', 'move', 'del'], rmk: true, edit: HOURS }], marks: [['.rd-hourchip', '1', 't']] },
+  { id: 'd08-admin-hours', role: 'ad', who: CUT, iso: '2026-12-22', date: 'Tue 22 Dec', sizes: 'p',
+    cards: [{ box: LL, t: 'LL', main: 'Approved', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], rmk: true, edit: HOURS }], marks: [['.rd-hourchip', '1', 't']] },
+  { id: 'd09-group', role: 'ad', who: CUT, iso: '2026-12-21', date: 'Mon 21 Dec', sizes: 'pd',
+    cards: [{ box: LL, t: 'LL', main: 'Approved · Whole day', pucks: ['psy', 'riddler', 'spaceman'], sub: PLACED('Saber'), acts: ['', '', 'move', 'del'], pen: true, rmk: true, rmkText: 'Family trip', scope: [['3 pax', 1], ['Cutter', 0]], edit: ONE }],
+    marks: [['[data-fr="scope"]', '1', 't'], ['[data-fr="pen"]', '2']] },
+  { id: 'd10-group-hours-days', role: 'ad', who: CUT, iso: '2026-12-21', date: 'Mon 21 Dec', till: '23 Dec', sizes: 'p',
+    cards: [{ box: LL, t: 'LL', main: 'Approved', pucks: ['psy', 'riddler', 'spaceman'], sub: PLACED('Saber'), acts: ['', '', 'move', 'del'], pen: true, rmk: true, rmkText: 'Family trip', scope: [['3 pax', 1], ['Cutter', 0], ['All 3 days', 1], ['Mon 21', 0]], edit: HOURS }],
+    marks: [['[data-fr="scope"]', '1', 't'], ['.rd-hourchip', '2', 't']] },
+  { id: 'd11-oil-and-bid', role: 'ad', who: CUT, iso: '2026-12-18', date: 'Fri 18 Dec', sizes: 'p',
+    cards: [FO_AWARD, LL_PEND], marks: [['.rd-card[data-rd="1"] [data-fr="acts"]', '1', 't'], ['.rd-card[data-rd="2"] [data-fr="acts"]', '2', 't']] },
+  { id: 'd12-od-and-oil', role: 'ad', who: CUT, iso: '2026-12-11', date: 'Fri 11 Dec', sizes: 'p', add: { dur: 'Whole day' },
+    cards: [{ fromCell: true, t: 'OD', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }, FO_AWARD],
+    marks: [['.rd-card[data-rd="1"] [data-fr="pen"]', '1']] },
+  { id: 'd13-course-add', role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', sizes: 'p', add: { dur: 'Whole day' },
+    cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }],
+    marks: [['[data-fr="pen"]', '1'], ['.fr-addzone', '2', 't']] },
+  { id: 'd14-oil-earned', role: 'ad', who: CUT, iso: '2026-12-12', date: 'Sat 12 Dec', sizes: 'p',
+    cards: [{ box: 'c k-oil s-a whole', t: 'FO*', main: 'OIL earned · a day', pucks: ['psy'], sub: '<span class="bp-placedline">Worked 08:00–16:30 · from the published schedule</span>', acts: [], link: 'Show on the schedule ›' }],
+    marks: [['[data-fr="link"]', '1', 'r']] },
+  { id: 'd15-refused', role: 'ad', who: CUT, iso: '2026-12-23', date: 'Wed 23 Dec', sizes: 'p',
+    cards: [{ fromCell: true, box: 'c k-ll s-r whole', t: 'LL', main: 'Refused · Whole day', pucks: ['psy'], sub: DECIDED('Cutter', 'Refused', 'Hex'), acts: ['approveOff', 'refused', 'move', 'del'], rmk: true, edit: ONE }],
+    marks: [['[data-fr="acts"]', '1', 't']] },
+  { id: 'd16-busy-day', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', sizes: 'p', dayPairs: BUSY,
+    cards: [GHOST5], marks: [['[data-testid="bid-dayline"]', '1', 't']] },
+  { id: 'd17-drag-days', role: 'ad', who: GHOST, iso: '2026-12-14', drag: [GHOST, '2026-12-14', GHOST, '2026-12-16'], sizes: 'p', cards: [], marks: [['[data-testid="sel-actions"]', '1', 't']] },
+  { id: 'd18-drag-people', role: 'ad', who: DASH, iso: '2026-12-14', drag: [DASH, '2026-12-14', GHOST, '2026-12-15'], sizes: 'pd', cards: [], marks: [['[data-testid="sel-actions"]', '1', 't']] },
+]
+
+const CSS = `
+.dk-ic{width:14px;height:14px;flex:none;margin-right:5px}
+@media (max-width:600px){.dk-ic{width:12px;height:12px;margin-right:4px} .fr-acts .dk-a,.fr-acts .dk-r{font-size:.9em !important}}
+.fr-acts .dk-a,.fr-acts .dk-r{padding-left:6px !important;padding-right:6px !important;white-space:nowrap}
+.fr-acts .dk-b{display:inline-flex;align-items:center;justify-content:center}
+.dk-a{color:#8FE0A8 !important} .dk-r{color:#FFA6AD !important}
+.fr-acts .dk-b.dk-a{border-color:color-mix(in srgb, #8FE0A8 45%, transparent) !important}
+.fr-acts .dk-b.dk-r{border-color:color-mix(in srgb, #FFA6AD 45%, transparent) !important}
+.fr-acts .dk-b.dk-a.on{background:#57C97A !important;border-color:#57C97A !important;color:#0b1116 !important}
+.fr-acts .dk-b.dk-r.on{background:#F0555F !important;border-color:#F0555F !important;color:#0b1116 !important}
+.rd .rd-hourchip{display:inline-flex !important;align-items:center;justify-content:center;gap:0;white-space:nowrap}
+.rd .rd-hourchip .pen-ic{width:13px;height:13px;margin-right:5px}
+.fr-acts .dchip.dk-ring{outline:2px solid var(--accent) !important;outline-offset:2px}
+.fr-acts .dchip.dk-off{color:#7d8794 !important}
+.fr-acts .dk-b.dk-off{border-color:var(--edge) !important}
+.rd .bidsheet-hd{border-bottom:0 !important;margin-bottom:0 !important;padding-bottom:2px !important}
+.rd .bidsheet-dayline{border-bottom:1px solid var(--edge) !important;padding:0 2px 8px !important;margin:0 0 8px !important}
+.rd .rd-card{background:#1b2027;border-radius:11px;padding:8px 8px 9px;margin:0 -8px 8px}
+.rd .rd-card + .rd-card{margin-top:-2px}
+.rd .rd-card .daylist{margin:0;padding:0}
+.rd .rd-card .dl-line.dl-card{padding:0 !important;gap:8px}
+.rd .rd-card > .bidsheet-row{margin-top:8px}
+.rd .rd-card > .bidsheet-row:last-child{margin-bottom:0}
+.rd .rd-card .dchip:not(.on):not(.lit){background:#151a20}
+.rd .rd-card .pchip:not(.on){background:#151a20}
+.rd .rd-pucks{display:flex;flex-wrap:nowrap;gap:4px;margin:3px 0 2px;width:fit-content}
+.rd .dl-head .ev-pen{margin-left:auto;align-self:center;width:30px;height:30px;border-radius:7px}
+.rd .dl-head .ev-pen .pen-ic{width:15px;height:15px}
+.rd .dl-head .ev-pen.fr-on{background:rgba(63,208,230,.14) !important;color:var(--accent) !important;border-color:var(--accent) !important}
+.rd .dl-head .dl-text{flex:1 1 auto;min-width:0}
+.rd .rd-link{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.rd .fr-acts,.rd .fr-scope{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.rd .fr-acts > *,.rd .fr-scope > *{margin:0 !important;min-width:0;width:auto !important}
+.rd .fr-scope > button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.rd .fr-scope.two > button{grid-column:span 2}
+.rd .fr-scope + .fr-acts{margin-top:6px !important}
+.rd .fr-edit{border-top:1px solid var(--edge);margin-top:9px;padding-top:1px}
+.rd .fr-edit > .bidsheet-row{margin-top:8px}
+.rd .fr-edit > .bidsheet-row:last-child{margin-bottom:0}
+.rd-durgrid{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;flex-wrap:nowrap !important}
+.rd-durgrid > *{margin:0 !important;min-width:0;width:auto !important}
+.rd-durgrid > button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.rd-durgrid .rd-ampm{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rd-durgrid .rd-ampm > button{margin:0 !important;min-width:0;width:100%;padding-left:0 !important;padding-right:0 !important;display:inline-flex;align-items:center;justify-content:center}
+.rd-durgrid .rd-span2{grid-column:3 / span 2}
+.rd-new{outline:2px dashed #FFD23F !important;outline-offset:2px}
+.rd-tag{position:fixed;z-index:2147483647;background:#FFD23F;color:#15171c;font:800 11px/17px system-ui,sans-serif;padding:0 6px;border-radius:9px;pointer-events:none;box-shadow:0 0 0 1px #15171c;white-space:nowrap}`
+
+function transform(f) {
+  const vis = e => e && e.getBoundingClientRect().width > 0
+  const sheet = ['bid-picker', 'raptor-sheet'].map(t => document.querySelector(`[data-testid="${t}"]`)).find(vis)
+  if (!sheet) return { err: 'no window' }
+  sheet.classList.add('rd')
+  const hd = sheet.querySelector('.bidsheet-hd')
+  hd.querySelector('.when, .dt').textContent = f.date
+  const tillOf = f.till || f.date.split(' ').slice(1).join(' ')
+  const setTill = root => { const t = root.querySelector('[data-testid="bid-tilldate"]'); if (t) t.textContent = 'till ' + tillOf }
+  setTill(sheet)
+  const dayline = sheet.querySelector('[data-testid="bid-dayline"]'), rmk = sheet.querySelector('[data-testid="bid-rmk-row"]')
+  const dur = sheet.querySelector('.bp-dur'), leave = sheet.querySelector('[aria-label="Which leave"]'), extra = sheet.querySelector('[data-testid="bid-extra-row"]')
+  const calm = dayline?.querySelector('[data-testid="bid-dayline-calm"]'); if (calm) calm.textContent = 'No manning row is amber or red'
+  if (f.dayPairs && dayline) { const pr = dayline.querySelector('.dl-pairs'); if (pr) pr.innerHTML = f.dayPairs.map(([n, v, l], i) => `<span class="dl-pairwrap">${i ? '<span class="dl-dot" aria-hidden="true">·</span>' : ''}<span class="dl-row dl-${l}"><span class="dl-name">${n}</span> <span class="dl-fig">${v}</span></span></span>`).join('') }
+  sheet.querySelectorAll('[data-testid^="bid-"].lv.lit').forEach(b => b.classList.remove('lit'))
+  const grant = sheet.querySelector('[data-testid="bid-oil"] .lv-code'); if (grant) grant.textContent = 'Grant OIL'
+  const exBtns = [...(extra?.children || [])].filter(vis)
+  const colGap = exBtns.length > 1 ? exBtns[1].getBoundingClientRect().left - exBtns[0].getBoundingClientRect().right : 8
+  const litDur = (row, word) => row.querySelectorAll('button').forEach(b => { const on = b.textContent.trim() === word; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false') })
+  const gridDur = (row, tail) => {
+    const all = [...row.querySelectorAll('button')], by = t => all.find(b => b.textContent.trim() === t)
+    const whole = by('Whole day'), am = by('AM'), pm = by('PM'), pr = row.querySelector('[data-testid="span-range"]')
+    if (!whole || !am || !pm) return
+    const pair = document.createElement('span'); pair.className = 'rd-ampm'; pair.append(am, pm)
+    if (tail === 'range' && pr) { pr.classList.add('rd-span2'); row.replaceChildren(whole, pair, pr) }
+    else if (tail === 'hours') { const ch = pm.cloneNode(false); ch.removeAttribute('data-testid'); ch.disabled = false; ch.classList.add('on', 'rd-hourchip', 'rd-span2'); ch.setAttribute('aria-pressed', 'true'); ch.innerHTML = f.PEN + '<span>10:00–15:00</span>'; row.replaceChildren(whole, pair, ch) }
+    else row.replaceChildren(whole, pair)
+    row.classList.add('rd-durgrid'); row.style.columnGap = colGap + 'px'
+  }
+  const puck = id => {
+    const src = document.querySelector(`[data-testid="person-${id}"] .puck`); if (!src) return ''
+    const copy = (a, b) => { const cs = getComputedStyle(a); for (const k of ['display', 'alignItems', 'gap', 'background', 'color', 'font', 'letterSpacing', 'padding', 'border', 'borderRadius', 'height', 'minWidth', 'lineHeight', 'boxShadow', 'overflow', 'whiteSpace', 'textShadow', 'margin', 'justifyContent', 'boxSizing', 'width']) b.style[k] = cs[k]; [...a.children].forEach((c, i) => copy(c, b.children[i])) }
+    const c = src.cloneNode(true); copy(src, c); c.style.width = src.getBoundingClientRect().width + 'px'; c.style.flex = 'none'
+    return c.outerHTML
+  }
+  let anchor = dayline || hd, n = 0
+  for (const c of f.cards) {
+    let box = c.box
+    if (c.fromCell) { const gs = [...document.querySelectorAll(`[data-testid="cell-${f.who}-${f.iso}"] .c`)], g = gs.find(x => x.textContent.trim() === c.t) || gs[0]; if (g) box = [...g.classList].filter(k => /^(c|k-|s-)/.test(k)).join(' ') + ' whole' }
+    const card = document.createElement('div'); card.className = 'rd-card'; card.dataset.rd = ++n
+    const pucks = c.pucks ? `<span class="rd-pucks">${c.pucks.map(puck).join('')}</span>` : ''
+    const pen = !c.pen ? '' : `<button type="button" data-fr="pen" class="ev-ctl ev-pen" title="Change" aria-label="Change ${c.t}">${f.PEN}</button>`
+    card.innerHTML = `<ul class="daylist flat"><li class="dl-line dl-card"><div class="dl-head" data-fr="head"><span class="leg-box dl-box" aria-hidden="true"><span class="${box}">${c.t}</span></span><div class="dl-text"><span class="dl-main">${c.main}</span>${pucks}${c.sub ? `<span class="dl-sub bp-placed">${c.sub}</span>` : ''}</div>${pen}</div></li></ul>`
+    /* 1 — its note and paperwork, straight under what it is */
+    if (c.rmk && rmk) { const row = rmk.cloneNode(true); row.dataset.fr = 'rmk'; setTill(row); if (c.rmkText) row.querySelector('textarea').value = c.rmkText; card.appendChild(row) }
+    if (c.link) { const lr = document.createElement('div'); lr.className = 'bidsheet-row'; lr.innerHTML = `<button type="button" class="rd-link" data-fr="link">${c.link}</button>`; card.appendChild(lr) }
+    /* 2 — what the buttons act on (days, people), right above the buttons */
+    if (c.scope && f.CHIPS) {
+      const row = document.createElement('div'); row.className = 'bidsheet-row fr-scope' + (c.scope.length === 2 ? ' two' : ''); row.dataset.fr = 'scope'; row.style.columnGap = colGap + 'px'
+      const t = document.createElement('div'); t.innerHTML = f.CHIPS; const proto = t.querySelector('button')
+      for (const [word, on] of c.scope) { const b = proto.cloneNode(false); b.removeAttribute('data-testid'); b.textContent = word; b.classList.toggle('on', !!on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); row.appendChild(b) }
+      card.appendChild(row)
+    }
+    /* 3 — the card's last row: decide · decide · move · delete, each always in its own column */
+    if (c.acts.length) { const row = document.createElement('div'); row.className = 'bidsheet-row dl-acts bp-acts fr-acts'; row.dataset.fr = 'acts'; row.style.columnGap = colGap + 'px'; row.innerHTML = c.acts.map(a => f.ACT[a]).join(''); card.appendChild(row) }
+    /* 4 — opened by the pencil: how much of the day, which kind */
+    if (c.edit && dur) {
+      const ed = document.createElement('div'); ed.className = 'fr-edit'; ed.dataset.fr = 'edit'
+      const d2 = dur.cloneNode(true); litDur(d2, c.edit.dur); gridDur(d2, c.edit.tail); ed.append(d2)
+      if (c.edit.leave && leave) { const l2 = leave.cloneNode(true); l2.querySelector(`[data-testid="bid-${c.edit.leave}"]`)?.classList.add('lit'); ed.append(l2) }
+      card.appendChild(ed)
+    }
+    anchor.after(card); anchor = card
+  }
+  if (f.add) {
+    litDur(dur, f.add.dur); gridDur(dur, 'range')
+    if (f.add.amHeld) { const am = [...dur.querySelectorAll('button')].find(b => b.textContent.trim() === 'AM'); if (am) am.disabled = true; const wh = [...dur.querySelectorAll('button')].find(b => b.textContent.trim() === 'Whole day'); if (wh) wh.disabled = true }
+    const zone = document.createElement('div'); zone.className = 'fr-addzone'
+    extra.before(zone); if (f.add.keepRmk && rmk) zone.append(rmk); else rmk?.remove(); zone.append(dur, leave)
+  } else { rmk?.remove(); dur?.remove(); leave?.remove() }
+  /* Auto-approve (an admin's) only while leave buttons are on show */
+  if (!f.add && !f.cards.some(c => c.edit && c.edit.leave)) sheet.querySelector('[data-testid="bid-approve-tick"]')?.remove()
+  document.querySelectorAll('td.selcell').forEach(td => td.classList.remove('selcell'))
+  const cell = document.querySelector(`[data-testid="cell-${f.who}-${f.iso}"]`); cell?.classList.add('selcell')
+  const sr = sheet.getBoundingClientRect()
+  return { ok: true, height: Math.round(sr.height), top: Math.round(sr.top), over: sheet.scrollWidth - sheet.clientWidth,
+    spill: [...sheet.querySelectorAll('button, .puck, .dl-main, .dl-sub, textarea, .note')].filter(e => vis(e) && (e.getBoundingClientRect().right > sr.right - 1 || e.scrollWidth > e.clientWidth + 1)).map(e => (e.textContent || e.className).trim().slice(0, 24)) }
+}
+/* the drag window: its own rows, re-ordered — what is already there is acted on from the row just above the last one */
+function reorderDrag() {
+  const sheet = document.querySelector('[data-testid="select-sheet"]'); if (!sheet) return 'no drag window'
+  sheet.classList.add('rd')
+  const acts = sheet.querySelector('[data-testid="sel-actions"]'), extra = sheet.querySelector('[data-testid="sel-extra-row"]')
+  const grant = sheet.querySelector('[data-testid="sel-oil"] .lv-code, [data-testid="bid-oil"] .lv-code'); if (grant) grant.textContent = 'Grant OIL'
+  if (!acts || !extra) return `acts ${!!acts} extra ${!!extra}`
+  extra.before(acts)
+  acts.classList.add('fr-acts'); acts.style.columnGap = '8px'
+  const dr = sheet.querySelector('.bp-dur')
+  if (dr) { const all = [...dr.querySelectorAll('button')], by = t => all.find(b => b.textContent.trim() === t), whole = by('Whole day'), am = by('AM'), pm = by('PM')
+    const ex = [...extra.children].filter(e => e.getBoundingClientRect().width > 0), gap = ex.length > 1 ? ex[1].getBoundingClientRect().left - ex[0].getBoundingClientRect().right : 8
+    if (whole && am && pm) { const pair = document.createElement('span'); pair.className = 'rd-ampm'; pair.append(am, pm); dr.replaceChildren(whole, pair); dr.classList.add('rd-durgrid'); dr.style.columnGap = gap + 'px'; acts.style.columnGap = gap + 'px' } }
+  return 'rows: ' + [...sheet.children].map(e => e.getAttribute('data-testid') || e.getAttribute('aria-label') || String(e.className).slice(0, 24)).join(' | ') + ' // acts: ' + [...acts.querySelectorAll('button')].map(b => b.textContent.trim()).join(',')
+}
+async function dragSel(p, [w1, d1, w2, d2]) {
+  await reach(p, w1, d1)
+  const box = async (w, d) => (await p.locator(`[data-testid="cell-${w}-${d}"]`).first().boundingBox())
+  const a = await box(w1, d1), b = await box(w2, d2)
+  const A = { x: a.x + a.width / 2, y: a.y + a.height / 2 }, B = { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+  if (!PHONE) { await p.mouse.move(A.x, A.y); await p.mouse.down(); await p.mouse.move(A.x + 8, A.y); await p.mouse.move(B.x, B.y, { steps: 8 }); await p.mouse.up() }
+  else {
+    const c = await p.context().newCDPSession(p)
+    const t = (type, pt) => c.send('Input.dispatchTouchEvent', { type, touchPoints: pt ? [{ x: pt.x, y: pt.y }] : [] })
+    await t('touchStart', A); await sleep(300)
+    for (let i = 1; i <= 10; i++) { await t('touchMove', { x: A.x + (B.x - A.x) * i / 10, y: A.y + (B.y - A.y) * i / 10 }); await sleep(30) }
+    await t('touchEnd'); await c.detach()
+  }
+  await p.locator('[data-testid="select-sheet"]').waitFor({ state: 'visible', timeout: 4000 }); await sleep(500)
+}
+async function markList(p, list) {
+  return p.evaluate(list => {
+    document.querySelectorAll('.rd-tag').forEach(t => t.remove()); document.querySelectorAll('.rd-new').forEach(e => e.classList.remove('rd-new'))
+    const missing = []
+    for (const [sel, text, side] of list) {
+      const e = [...document.querySelectorAll(sel)].find(x => x.getBoundingClientRect().width > 0); if (!e) { missing.push(sel); continue }
+      e.classList.add('rd-new')
+      const r = e.getBoundingClientRect(), t = document.createElement('span'); t.className = 'rd-tag'; t.textContent = text; document.body.appendChild(t)
+      const tw = t.getBoundingClientRect().width
+      if (side === 't') { t.style.left = Math.max(2, r.left - tw / 2) + 'px'; t.style.top = Math.max(2, r.top - 9) + 'px'; continue }
+      const right = side === 'r' || r.left - tw - 4 < 2
+      t.style.left = (right ? Math.min(innerWidth - tw - 2, r.right + 4) : r.left - tw - 4) + 'px'
+      t.style.top = Math.max(2, r.top + r.height / 2 - 9) + 'px'
+    }
+    return missing
+  }, list)
+}
+async function clip(p, file, sels) {
+  await sleep(300)
+  const box = await p.evaluate(sels => {
+    const els = sels.flatMap(s => [...document.querySelectorAll(s)]).concat([...document.querySelectorAll('.rd-tag')])
+      .filter(e => e && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().bottom > 0 && e.getBoundingClientRect().top < innerHeight)
+    if (!els.length) return null
+    const rs = els.map(e => e.getBoundingClientRect()), pad = 12
+    const x = Math.max(0, Math.min(...rs.map(r => r.left)) - pad), y = Math.max(0, Math.min(...rs.map(r => r.top)) - pad)
+    return { x, y, width: Math.min(innerWidth, Math.max(...rs.map(r => r.right)) + pad) - x, height: Math.min(innerHeight, Math.max(...rs.map(r => r.bottom)) + pad) - y }
+  }, sels)
+  const name = `${file}-${PHONE ? 'phone' : 'desktop'}.png`
+  if (!box) { console.log('  NO PICTURE', name); return }
+  await p.screenshot({ path: path.join(IMG, name), clip: box })
+  console.log('  picture', name, Math.round(box.width) + 'x' + Math.round(box.height))
+}
+let CHIPS = null
+async function draw(p, f0) {
+  const f = { ...f0, ACT, PEN, CHIPS }
+  try {
+    let r
+    if (f.drag) { await dragSel(p, f.drag); r = { height: '-', info: await p.evaluate(reorderDrag) } }
+    else if (f.real) { await tap(p, f.who, f.iso); r = await p.evaluate(() => { const g = document.querySelector('[data-testid="bid-oil"] .lv-code'); if (g) g.textContent = 'Grant OIL'; const c = document.querySelector('[data-testid="bid-dayline-calm"]'); if (c) c.textContent = 'No manning row is amber or red'; return { height: Math.round(document.querySelector('[data-testid="bid-picker"]').getBoundingClientRect().height) } }) }
+    else { await tap(p, f.who, BASE); await reach(p, f.who, f.iso); r = await p.evaluate(transform, f); if (!r.ok) throw new Error(JSON.stringify(r)) }
+    /* the tapped day kept in sight just above the window */
+    if (!f.drag) await p.evaluate(f => {
+      const cell = document.querySelector(`[data-testid="cell-${f.who}-${f.iso}"]`)
+      const sheet = ['bid-picker', 'raptor-sheet'].map(t => document.querySelector(`[data-testid="${t}"]`)).find(e => e && e.getBoundingClientRect().width > 0)
+      if (!cell || !sheet) return
+      let frame = sheet
+      for (let e = sheet.parentElement, i = 0; e && i < 5; e = e.parentElement, i++) { const q = e.getBoundingClientRect(); if (q.width > 0 && q.top < frame.getBoundingClientRect().top - 0.5 && q.height < innerHeight - 20) frame = e }
+      const fr = frame.getBoundingClientRect(), cr = cell.getBoundingClientRect()
+      if (cr.right < fr.left || cr.left > fr.right) return
+      const delta = Math.round(cr.bottom - (fr.top - 12)); if (delta <= 0) return
+      if (!document.getElementById('rdSpacer')) { const s = document.createElement('div'); s.id = 'rdSpacer'; s.style.height = '700px'; document.body.appendChild(s) }
+      scrollBy(0, delta)
+    }, f)
+    console.log(`${f.id}:`, JSON.stringify(r))
+    const sels = ['[data-testid="bid-picker"]', '[data-testid="raptor-sheet"]', '[data-testid="select-sheet"]', ...(f.drag ? [] : [`[data-testid="cell-${f.who}-${f.iso}"]`])]
+    const miss = await markList(p, f.marks || []); if (miss.length) console.log('  MARK MISSING', miss)
+    await clip(p, f.id, sels); await markList(p, [])
+    await clip(p, f.id + '-clean', sels)
+  } catch (e) { console.log('  FAILED', f.id, String(e.message || e).split('\n')[0]) }
+  await closeAll(p)
+}
+const fileIn = (p, o) => p.evaluate(o => window.fileInput(o), o)
+async function bidOn(p, who, iso, code, approve) {
+  await tap(p, who, iso)
+  const sw = p.locator('[data-testid="bid-approve-tick"]').first()
+  if (await sw.count()) { const on = (await sw.getAttribute('aria-checked')) === 'true' || (await sw.getAttribute('aria-pressed')) === 'true'; if (on !== approve) { await press(p, sw); await sleep(250) } }
+  await press(p, `[data-testid="bid-picker"] [data-testid="bid-${code}"]`); await sleep(800); await closeAll(p)
+}
+async function moreWorld(p) {
+  for (const iso of ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18']) await bidOn(p, GHOST, iso, 'LL', true)
+  await fileIn(p, { person: CUT, date: 'Dec 22', yr: 2026, type: 'LL', remarks: '', allday: false, s: 600, e: 900 })
+  await bidOn(p, CUT, '2026-12-23', 'LL', false)
+  await tap(p, CUT, '2026-12-23')
+  { const rf = p.locator('[data-testid="decide-refuse"]:visible, [data-testid^="dl-refuse-"]:visible').first(); if (await rf.count()) { await press(p, rf); await sleep(700) } await closeAll(p) }
+  await fileIn(p, { person: RAN, date: 'Dec 8', yr: 2026, type: 'LL', remarks: '', allday: false, s: 600, e: 900 })
+  await sleep(1200)
+  await tap(p, CUT, '2026-12-11')
+  if (await p.locator('[data-testid="bid-oil"]:visible').count()) {
+    await press(p, '[data-testid="bid-oil"]'); await sleep(300); await press(p, '[data-testid="oil-pick-fo"]'); await sleep(200)
+    if (await p.locator('[data-testid="oil-why"]:visible').count()) await p.fill('[data-testid="oil-why"]', 'Weekend det')
+    await press(p, '[data-testid="oil-give"]'); await sleep(600)
+  }
+  await closeAll(p)
+  await tap(p, GHOST, '2026-12-16')
+  CHIPS = await p.evaluate(() => {
+    const all = [...document.querySelectorAll('[data-testid="bid-picker"] button')].find(b => /^All \d+ days$/.test(b.textContent.trim()))
+    if (!all) return null
+    const nx = all.nextElementSibling
+    return all.outerHTML + (nx && nx.tagName === 'BUTTON' ? nx.outerHTML : '')
+  })
+  await closeAll(p); await tap(p, CUT, '2026-12-01')
+  const sw = p.locator('[data-testid="bid-approve-tick"]').first()
+  if (await sw.count() && (await sw.getAttribute('aria-checked')) !== 'true' && (await sw.getAttribute('aria-pressed')) !== 'true') { await press(p, sw); await sleep(250) }
+  console.log('  chips:', CHIPS ? CHIPS.slice(0, 300) : 'NOT FOUND')
+  await closeAll(p)
+}
+const browser = await PW.chromium.launch()
+const ctx = await browser.newContext(PHONE
+  ? { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }
+  : { viewport: { width: 1536, height: 864 }, deviceScaleFactor: 2 })
+const errs = []
+const watch = p => { p.setDefaultTimeout(10000); p.on('pageerror', e => errs.push('PAGEERROR ' + e.message)) }
+const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : null
+const want = f => f.sizes.includes(PHONE ? 'p' : 'd') && (!ONLY || ONLY.some(k => f.id.startsWith(k)))
+try {
+  const p1 = await ctx.newPage(); watch(p1)
+  await R.setupWorld(p1); await moreWorld(p1); await p1.addStyleTag({ content: CSS })
+  for (const f of FRAMES.filter(f => f.role === 'ad' && want(f))) await draw(p1, f)
+  await sleep(800); await p1.close()
+  if (FRAMES.some(f => f.role === 'us' && want(f))) {
+    const p2 = await ctx.newPage(); watch(p2)
+    await signIn(p2, 'us', 'us'); await toWar(p2); await p2.addStyleTag({ content: CSS })
+    for (const f of FRAMES.filter(f => f.role === 'us' && want(f))) await draw(p2, f)
+    await p2.close()
+  }
+  console.log('DONE')
+} catch (e) { console.log('FAILED', e.message.split('\n')[0]) }
+finally { console.log('errors:', errs.length, errs.slice(0, 6)); await browser.close() }
