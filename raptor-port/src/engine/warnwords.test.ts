@@ -6,6 +6,7 @@
    whole — a fragment would let a word drift. The "left as it is" halves were pinned first, before the words changed
    (the bug-check order §8 point 7). Harness: rulescheck-batch2.test.ts's (every day emptied, inputs cleared, the book
    reset, the roster restored). */
+import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DAYS } from './data'
 import { INPUTS } from './inputs'
@@ -14,7 +15,7 @@ import { VCONF } from './rules'
 import { PEOPLE } from './people'
 import { makeStandalone } from './waves'
 import { validate, WCODE, crowdClashes } from './validate'
-import { hideKey, hideNote } from './warnhide'
+import { hideKey, hideNote, hideTitle } from './warnhide'
 import { hydrateRoles } from '../state/mission-roles'
 
 const saved = { d: JSON.stringify(DAYS), i: JSON.stringify(INPUTS), book: JSON.stringify(SCHED), v: { ...VCONF }, p: JSON.stringify(PEOPLE) }
@@ -211,6 +212,23 @@ describe('standby (proposal §3a)', () => {
     expect(hideNote(w2)).toBe(kept)
     expect(hideNote({ code: 'DOUBLE_BOOK', items: ['a', 'b'] }), 'a conflict').toBe(kept)
     expect(hideNote({ code: 'LONGDAY', msg: 'Long day' }), 'kept by its words').toBe('Warning hidden: no flag, not counted. It returns if the warning changes.')
+  })
+  /* HIS D2946 (29 Nov 26): the ✕'s hover on a warning kept by its man and two items is in his own words, a fresh Fable
+     changing no form; every other warning keeps today's hover. Both hover places (the board's list, the week's list) read it. */
+  it('the ✕ hover of a warning kept by its two items is in his words; every other keeps today\'s (D2946)', () => {
+    const his = 'Hide this warning. No flag. It remains hidden when the same man is on 2 items or timing changed. Else it comes back.'
+    const today = 'Hide this warning — it flags no puck and is not counted; it comes back if the situation changes'
+    expect(hideTitle({ code: 'DOUBLE_BOOK', items: ['a', 'b'] }), 'a conflict').toBe(his)
+    expect(hideTitle({ code: 'SHIFT_SOFT', items: ['a', 'b'] }), 'an Overlaps standby line').toBe(his)
+    expect(hideTitle({ code: 'LONGDAY', msg: 'Long day' }), 'kept by its words').toBe(today)
+    expect(hideTitle({ code: 'DOUBLE_BOOK', items: ['a'] }), 'one item only: kept by its words').toBe(today)
+  })
+  it('both hover places use the one wording, never their own (D2946)', () => {
+    for (const f of ['src/ui/board.ts', 'src/ui/html.ts']) {
+      const src = readFileSync(f, 'utf8')
+      expect(src, f).not.toContain('comes back if the situation changes')
+      expect(src, f).toContain('hideTitle(w)')
+    }
   })
   it('busy before the shift: between his in-time and the start', () => {
     scAm(TUE, 'bane', { br: '06:00' })

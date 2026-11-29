@@ -10,7 +10,7 @@ import { PEOPLE, whoId, isSpecial } from '../engine/people'
 import { isStandalone, makeStandalone, DUTY_PICK, SAWAVE } from '../engine/waves'
 import { REPORTING_LABEL, reportingIssuesForWave } from '../engine/reporting'
 import { WARN, validate, WCODE, wlbl, fltNoLenMsg } from '../engine/validate'
-import { shownWarns } from '../engine/warnhide'
+import { shownWarns, hideTitle } from '../engine/warnhide'
 import { hhmm, hm24, fmtHM, minus, parseHM } from '../engine/time'
 import { VCONF } from '../engine/rules'
 import { slotVal, txtGet, txtSet, acRef, rollCx, whoArr, unacceptInput, TIME_TXT } from '../engine/slots'
@@ -544,7 +544,7 @@ export function boardWarnHTML(di: number, look = false) {
         + `<span class="wln-t">${wtext(w)}</span>`
         /* a hidden line's flag-again is the app's drawn Reset arrow, as on Edit Schedule's list (owner D1792 (d), 8 Nov 26);
            the ✕ stays typed */
-        + (canMute ? `<button class="wln-mute" data-woff="${di}.${ix}" title="${hid ? 'Flag this again' : 'Hide this warning — it flags no puck and is not counted; it comes back if the situation changes'}">${hid ? glyphSvg(RESET_INNER, 'wmuteico') : '✕'}</button>` : '')
+        + (canMute ? `<button class="wln-mute" data-woff="${di}.${ix}" title="${hid ? 'Flag this again' : esc(hideTitle(w))}">${hid ? glyphSvg(RESET_INNER, 'wmuteico') : '✕'}</button>` : '')
         /* THE WAY OUT, BESIDE THE REASON, HERE TOO (owner's ruling D19; walk
            find, 22 Sep 26). The week's list already carried this and the
            board's did not, so the surface that tells a scheduler the credit can

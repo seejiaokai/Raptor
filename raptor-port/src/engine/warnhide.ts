@@ -45,6 +45,14 @@ export function hideNote(w:any):string{
   return keptByItems(w)
     ?'Warning hidden: no flag, not counted. It stays hidden while the same man is on the same two items, even if their times change.'
     :'Warning hidden: no flag, not counted. It returns if the warning changes.'}
+/* THE ✕'S HOVER, BEFORE THE HIDE, FOLLOWS THE SAME TEST (his D2946, 29 Nov 26): a warning kept by its man and two items
+   reads his own words, a fresh Fable changing no form (D2441); every other warning keeps the hover it had. Both hover
+   places — the board's warning list (ui/board.ts) and the week's (ui/html.ts) — read it from here. Open reading, put to him
+   at his look: "on 2 items" read as the same two items, the rule hideKey keeps. */
+export function hideTitle(w:any):string{
+  return keptByItems(w)
+    ?'Hide this warning. No flag. It remains hidden when the same man is on 2 items or timing changed. Else it comes back.'
+    :'Hide this warning — it flags no puck and is not counted; it comes back if the situation changes'}
 
 /* what one ✕ / ↺ did, as its command carries it — engine/hidedetail.ts (no imports, so the undo layer can read it) */
 export { hideDetail, parseHideDetail } from './hidedetail'
