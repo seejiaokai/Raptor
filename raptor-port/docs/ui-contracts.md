@@ -7185,7 +7185,11 @@ the accounts — and carries every action on him** (D309, D310). Blocks, top to 
   just past an ordinary midnight, the Post in box never set and nothing redrawn, sends nothing, keeps the form as typed,
   redraws the box on today and says "It is a new day, so Post in now shows today. Check it, then press Add person
   again." once, with or without a callsign (D2962 — D2730 Q13's "…row changed while it was open…" stays for an open
-  row). Pinned by `ui/msq-s2-d2826.test.tsx`.
+  row). Fix round 3 (29 Nov 26, the read of rounds 1–2): D2962's note only where a second press could add — his right
+  to add there lost at the same midnight with nothing redrawn, the press goes to the door and its own refusal is said
+  (decision (d)); and a form his D2960 kept takes his new home as its own, so a later loss of right that is not his move
+  closes it silently (the door's refusal at a press) and a later move away says D2826's sentence. Pinned by
+  `ui/msq-s2-d2826.test.tsx`.
 - **Guest view** (`#admGuestView`) — removed with the guest view (D2239, 20 Nov 26): the pane ends at Add a person, and
   nothing moves up into its place (pinned by `ui/reshape-b2-no-guest-switch.test.tsx`).
 

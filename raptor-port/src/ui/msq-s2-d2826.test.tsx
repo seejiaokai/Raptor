@@ -684,3 +684,87 @@ describe('pins', () => {
     expect({ said: said(), stored: stored() === before, sent: adds().length }).toEqual({ said: [], stored: true, sent: 0 })
   })
 })
+
+describe('fix round 3 — the read of rounds 1–2 (29 Nov 26)', () => {
+  /* FAULT 1 (all four readers: Astra F1, Opus proof 2 A, the security reader's S1, Fable's W2 beside it): his D2962 keeps
+     the form because a second press could add — here his right there went at the same moment, so "press Add person
+     again" told him to press a button the next draw takes away, on a squadron where he can no longer add. Decision (d):
+     the add goes to the door, whose own refusal is said; D2962's note is never said. The door asks his right before the
+     date (state/roster-add.ts newHomeProblem before postInProblem), so yesterday's date is never written. */
+  it('F1. Hunter on 149 by his Plan, Bandit typed, Post in never set; Kestrel lowers his Plan of 149 to View AND an ordinary midnight passes, nothing redrawn; Add pressed: the door\'s refusal once, never his D2962 note, nothing on any roster, one door call for 149', async () => {
+    signInAs('hunter')
+    await act(async () => { await pickSquadron('u149') })
+    const p = panel()
+    expect(pageUnit('own'), 'premise: 149\'s page by his Plan').toBe('u149')
+    await typeBandit(p)
+    realNotes()
+    expect(asOther('kestrel', () => saveAccess(ACCT.hunter, { grants: { u149: 'view' } })), 'setup: Kestrel lowers Hunter\'s Plan of 149').toBeNull()
+    on(16, 0, 1); reload()
+    expect(boxDay('#accAddPostIn'), 'premise: nothing redrawn').toBe('2026-07-15')
+    await p.press('#accAdd')
+    await redraw()
+    expect({
+      sent: adds().map(c => c[5]), refusals: said().filter(s => /^Only an admin can add/.test(s)).length, all: said().length,
+      newDay: timesSaid(NEW_DAY), bandit: isOnAnyRoster('Bandit'),
+    }).toEqual({ sent: ['u149'], refusals: 1, all: 1, newDay: 0, bandit: false })
+  })
+  /* FAULT 2 (Astra F2, Fable F1, the security reader's S2/S3): the form his D2960 kept still held his OLD home, so every
+     later judging read "his home moved" again. Now the draw that keeps it takes his home afresh: a later change that is
+     not his move is judged as any other ((d)), and his next move is a move (D2826). */
+  it('F2 (a) on a draw. Kept by D2960 (Saber, master admin, working 150 by a pick, moved 142 → 150); then Kestrel takes his master mark: the form goes silently, never his D2961 words', async () => {
+    saberMovesTomorrow()
+    signInAs('saber')
+    await act(async () => { await pickSquadron(third.u150) })
+    const p = panel({ strict: true })
+    await typeBandit(p)
+    realNotes()
+    await act(async () => { pastMidnight() })
+    expect({ form: !!p.$('#accAddBlock'), said: said() }, 'premise: his D2960 — kept, nothing said').toEqual({ form: true, said: [] })
+    expect(asOther('kestrel', () => saveAccess(ACCT.saber, { master: false } as any)), 'setup: Kestrel takes the master mark').toBeNull()
+    reload()
+    await redraw()
+    expect(homeOn(PID.saber, todayIso()), 'premise: no further move').toBe(third.u150)
+    expect({ form: !!p.$('#accAddBlock'), said: said(), sent: adds().length, bandit: isOnAnyRoster('Bandit') })
+      .toEqual({ form: false, said: [], sent: 0, bandit: false })
+  })
+  it('F2 (a) at a press. Kept by D2960; Kestrel takes his master mark with nothing redrawn; Add pressed: the door\'s own refusal once, never his D2961 words, nothing added', async () => {
+    saberMovesTomorrow()
+    signInAs('saber')
+    await act(async () => { await pickSquadron(third.u150) })
+    const p = panel()
+    await typeBandit(p)
+    realNotes()
+    await act(async () => { pastMidnight() })
+    expect({ form: !!p.$('#accAddBlock'), said: said() }, 'premise: his D2960 — kept, nothing said').toEqual({ form: true, said: [] })
+    expect(asOther('kestrel', () => saveAccess(ACCT.saber, { master: false } as any)), 'setup: Kestrel takes the master mark').toBeNull()
+    reload()
+    await p.press('#accAdd')
+    await redraw()
+    expect({
+      sent: adds().map(c => c[5]), refusals: said().filter(s => /^Only an admin can add/.test(s)).length, all: said().length,
+      member: said().some(s => s.startsWith('You are a member of')), bandit: isOnAnyRoster('Bandit'),
+    }).toEqual({ sent: [third.u150], refusals: 1, all: 1, member: false, bandit: false })
+  })
+  it('F2 (b). Kept by D2960; Kestrel moves him back to 142 from tomorrow, the form still open; at the next midnight: his D2826 note "You are 142’s from today, so Bandit was not added to 150." once', async () => {
+    saberMovesTomorrow()
+    signInAs('saber')
+    await act(async () => { await pickSquadron(third.u150) })
+    const p = panel({ strict: true })
+    await typeBandit(p)
+    realNotes()
+    await act(async () => { pastMidnight() })
+    expect({ form: !!p.$('#accAddBlock'), said: said(), page: pageUnit('own') }, 'premise: his D2960 — kept, nothing said').toEqual({ form: true, said: [], page: third.u150 })
+    expect(asOther('kestrel', () => moveMan(PID.saber, 'u142')), 'setup: Kestrel moves Saber back to 142 from tomorrow').toMatchObject({ ok: true })
+    reload()
+    await redraw()
+    expect({ form: !!p.$('#accAddBlock'), cs: (p.$('#accAddCs') as HTMLInputElement | null)?.value ?? null, said: said() }, 'premise: still open and typed the day before the second move').toEqual({ form: true, cs: 'Bandit', said: [] })
+    await act(async () => { pastMidnight() })
+    expect(homeOn(PID.saber, todayIso()), 'premise: his home is 142 from today').toBe('u142')
+    const words = notAddedWords('142', 'Bandit', '150')
+    expect(words).toBe('You are 142’s from today, so Bandit was not added to 150.')
+    expect({ form: !!p.$('#accAddBlock'), said: timesSaid(words), shown: timesShown(words), all: said().length, sent: adds().length })
+      .toEqual({ form: false, said: 1, shown: 1, all: 1, sent: 0 })
+    await redraw()
+    expect(timesSaid(words), 'not again on a later draw').toBe(1)
+  })
+})

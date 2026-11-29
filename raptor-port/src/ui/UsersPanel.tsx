@@ -1426,7 +1426,7 @@ const entryOf = (w: OpenWork, k: Slot): Entry | null =>
    - GIVE ACCESS: judged — closed where not ok, the note by the one rule (noteOwed: changed, on his screen at the last
      draw, holding a change); kept, whether it is on his screen held again (`shown`).
    - "ADD A PERSON" (his D2826): judged — closed where not ok, the note by its own rule (noteOwed: his own move, something
-     in it). Where none is open and Quals' "+ Add person" asks for it on this draw (`openAdd` — useOpenRequest), it is
+     in it); kept after his move onto its own squadron (his D2960), his home taken afresh (fix round 3). Where none is open and Quals' "+ Add person" asks for it on this draw (`openAdd` — useOpenRequest), it is
      taken here, in this one write: a request written by its own writer in the same draw would be replaced by this
      write's value (the brief's §3.5). An entry closed on this draw is not opened again by it.
    The notes owed are said together (sayChanged), after the draw, by one effect keyed on one page state set in the
@@ -1480,6 +1480,17 @@ function useOpenWorkJudged(
     if (why !== 'ok') {
       next = { ...next, add: null }
       if (noteOwed(e, why, true)) owed.push(sentenceOf(e))
+    } else {
+      /* (HIS HOME TAKEN AFRESH where the form is kept though his home today is not the one it holds — his own move onto
+         the form's very squadron, kept by his D2960 (fix round 3 — Astra F2, Fable F1, the security reader's S2): the
+         entry held his OLD home, so every later judging read "his home moved" again — another admin taking his master
+         mark said his D2961 words ("…a member of 150 from today…"), where the same act with no earlier move is silent
+         ((d)); and his next move, back to that old home, was no move at all and closed the form without his D2826 note.
+         Only `mine` is taken afresh, in this one write — the squadron, who is looking, the typing and its marks kept
+         (never addFrom(), which empties the form). A move that itself makes him a member there is judged `joined` above,
+         before this, so his D2961 stands as built.) */
+      const home = mineNow()
+      if (a.on.mine !== null && home !== null && home !== a.on.mine) next = { ...next, add: { ...a, on: { ...a.on, mine: home } } }
     }
   } else if (j.openAdd && adminThere(pageUnit('own'))) next = { ...next, add: addFrom() }
   if (next !== work) setWork(next)
@@ -1727,7 +1738,15 @@ function useOpenRequest(openNew: number | undefined, wantFocus: React.MutableRef
      words and dropped the typing; those words stay for an open row): nothing is sent, the form is KEPT as typed, the
      app is asked to repaint (notify) so the box shows today, and his D2962 note is said once — with a callsign typed or
      none. Through the press's one batch (addWrite: the repaint and the note are this press's own, then any other piece
-     of open work judged beside it), so the draw after says nothing over it. A second press sends the new day.
+     of open work judged beside it), so the draw after says nothing over it. A second press sends the new day. ONLY
+     WHERE A SECOND PRESS COULD ADD — his right there still standing (adminThere; fix round 3 — all four readers of
+     rounds 1–2: Astra F1, the fresh Opus's proof 2 A, the security reader's S1): his right there lost at the same
+     midnight with nothing redrawn, D2962's note told him to press a button the next draw takes away, on a squadron he
+     can no longer add to. Such a press goes on to the door below, whose own refusal is said ((d)). The door asks his
+     right before the date (state/roster-add.ts newHomeProblem before postInProblem, in addRosterPerson and in
+     state/accounts.ts addPersonAndAccount alike), so the day gone by it is handed is never written. (A press judged
+     `changed` for another reason, his right standing — the page's squadron changed under the form, nothing redrawn —
+     still takes D2962's path: it must not reach the door with yesterday's date.)
    - OTHERWISE IT GOES TO THE DOOR, FOR THE SQUADRON THE FORM WAS OPENED ON (`on.unit` — never the page's squadron read
      again: the brief's §3.10). Judged unchanged, that is the page's squadron, the squadron in view (D2729 Q1), and the
      door does as before. Judged changed by anything but his move, his session still his — his right to add there lost
@@ -1742,7 +1761,7 @@ function pressAdd(a: AddWork, day: string, p: { addFound: () => void; addWrite: 
   if (!stillHim()) { notify(); return }
   const t = a.typed
   const who = t.np.cs.trim()
-  if (dayGone(t, day)) { p.addWrite(() => { notify(); sayChanged([newDayWords]) }); return }
+  if (dayGone(t, day) && adminThere(a.on.unit)) { p.addWrite(() => { notify(); sayChanged([newDayWords]) }); return }
   const nm = t.name.trim().toLowerCase()
   const ok = nm ? `${who} added — ${nm} can sign in now` : `${who} added to the roster — set flight and quals on the Quals page`
   p.addWrite(() => { if (done(addPersonAndAccount(t.name, t.np, t.role, day, a.on.unit), ok)) p.reset() })

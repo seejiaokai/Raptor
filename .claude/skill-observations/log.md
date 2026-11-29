@@ -2185,3 +2185,16 @@ recheck every standing resource (locks, loops, write rights) after a restart, be
 **Issue:** A builder that had finished round 1 was sent round 2 by message. Its next hand-back was the round-1 report word for word, and no file had changed, so the host read it as the new job not taken, stopped the helper and started a fresh one. The stopped helper's last line showed it had in fact begun round 2.
 **Suggested improvement:** After continuing a helper, judge its progress by the files and its own new lines, not by the first hand-back; or give a second job to a fresh helper with a written brief from the start, so there is no ambiguity.
 **Principle:** A repeated report from a resumed worker is not evidence that the new instruction was refused; check what it actually did before replacing it.
+
+### Observation 1127: A handoff that points at a session's side-notes folder loses it when that session closes
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 219 picking up D2826's FULL check from chat 218's handoff block
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** what the handoff block names as the next chat's inputs
+
+**Issue:** Chat 218's block named its readers' brief and proof tests by a path in its own session's side-notes folder (`side-session-notes/local_<id>/a218/…`). By the time chat 219 opened, that folder was gone — the app had cleared it with the session. The brief survived only because copies of it sat inside the readers' working folders on D:, and the Astra run script only in an old scratchpad. Nothing in the block warned that the path was perishable.
+**Suggested improvement:** in the session-handoff skill, at the step that writes the block: every input the next chat needs (a brief, a script, a proof) is committed into the repo first — a brief under `docs/superpowers/briefs/`, a script under `scripts/` — and the block names the repo path; a side-notes or scratchpad path may be named only as a second copy, marked "may be gone".
+**Principle:** a handoff may point only at what outlives the session that wrote it; per-session folders are scratch, however permanent their names look.
