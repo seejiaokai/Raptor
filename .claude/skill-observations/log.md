@@ -2015,3 +2015,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** The Q6 picture added a box-wide dotted line inside the request's box, assuming the box was a typing box the try-out's word line could not reach. It was a button, so the try-out's own word line already ran under "OL"; the picture showed two lines, and he questioned the long one. Found only when the redraw measured the element: its kind and its computed underline.
 **Suggested improvement:** Before a picture script adds its own mark to an element, it reads and logs what the try-out already draws there (element kind, computed text-decoration and background), and refuses to add a second mark of the same kind; the logged fact goes beside the picture.
 **Principle:** When layering a proposal over existing styling, inspect what the element already shows before adding to it; a mark added blind can double one that is already there, and the reviewer sees the duplicate as the design.
+
+### Observation 1132: A "build unless wrong" line he approved described today's app wrongly
+
+**Status:** OPEN
+**Date:** 30 Nov 26
+**Session context:** chat 222, the amendment-look questions page; the plan's round-2 revision by a fresh Fable
+**Skill:** New skill candidate: drawing a proposal over the running app (the questions-page cards)
+**Type:** open-source
+**Phase/Area:** the "say if wrong" lines of a questions page
+
+**Issue:** One of four "I will build these unless you say one is wrong" lines said a button "keeps its words and takes the new colours". He approved all four. The plan's next revision found the button wears no amendment colour today, so the line implied a change from something that does not exist, and his approval rested on it; the case had to go back to him as a new question. The line had no picture and its claim about today's app was never checked; the page's word check read the words, not the app.
+**Suggested improvement:** Every "say if wrong" line that states what the app does today is checked against the running app (or the code) before the page goes out, and carries a small picture like a card does; a line that changes how something looks is a card, not a line.
+**Principle:** A short "unless you object" item still needs its premise checked: an approval given to a sentence that misdescribes the present is not an approval of the real change.
