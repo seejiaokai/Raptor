@@ -142,12 +142,17 @@ export type NoticePart =
      told by the app with no one's name, `mv` the squadron he moved to). `num` — the squadron's number as it was written
      (a line outlives its squadron's undoing, as an `acct` line does). Its words carry no other number: his home's is the
      bell's to draw (the plan §21.3's contract). One body says which change owes which line, for the writer and the gate
-     alike (state/acctlines.ts planLinesOf). D2808's four endings (an archive, an overseas posting, a delete, made a master
-     admin) are the next step's (U2L) and write none today. */
+     alike (state/acctlines.ts planLinesOf).
+     D2808'S FOUR ENDINGS (step U2L — his "as recommended" on card 15, 26 Nov 26): his Plan ended without anyone at that
+     squadron pressing anything — `archived` (Archive on Admin → Users, signed by whoever archived him), `overseas` (his
+     Overseas Sqn posting ran: unsigned where the app ran it on its date, signed by the presser where Post out ran it at
+     once), `deleted` (the delete — by hand, signed; a Delete posting, as `overseas`), `master` (made a master admin, signed
+     by the master admin who made him one). `ref` — on an Undo's answer to a line its reader had read, the line it answers
+     (acctlines.ts planFollowUps — the orchestrator's decision 2 on the U2L brief, as his own account's lines are answered). */
   | { k: 'sqplan'; who: string; c: PlanLineChange; num: string; mv?: string }
 
 /** what a squadron's Plan line says happened (above) */
-export type PlanLineChange = 'given' | 'ended' | 'member' | 'moved'
+export type PlanLineChange = 'given' | 'ended' | 'member' | 'moved' | 'archived' | 'overseas' | 'deleted' | 'master'
 
 /** what changed on his account: made an admin of his squadron or a member, suspended or enabled, given or losing View or
  *  Plan of another squadron, made or unmade a master admin */
@@ -1086,15 +1091,16 @@ export const isAcctNotice = (n: any): boolean => !!n && Array.isArray(n.what) &&
  *  BEFORE the change, the gate's own reading) — never to the one who made the change (`by`), never to the man himself (he
  *  has his own account's line), never to a man no longer here. Pushed INSIDE the command that changed the right
  *  (state/acctlines.ts tellAccess), so its Undo takes it back as any line; or by the app's own writer on a move's day
- *  (`idOf` — a fixed id a reader, so a second load writes nothing). Answers how many were made. */
+ *  (`idOf` — a fixed id a reader, so a second load writes nothing). Answers how many were made.
+ *  `ref` — an Undo's or a Redo's answer to a line its reader had read: the line it answers (acctlines.ts planFollowUps). */
 export function noticePlanLine(to: readonly string[], by: string | null, part: Extract<NoticePart, { k: 'sqplan' }>, u: string, day: string,
-  at: number = Date.now(), idOf?: (reader: string) => string): number {
+  at: number = Date.now(), idOf?: (reader: string) => string, ref?: string): number {
   let made = 0
   for (const t of new Set(to.map(String))) {
     if (!here(t) || (by != null && t === String(by)) || t === String(part.who)) continue
     const id = idOf ? idOf(t) : mint(at)
     if (NOTICES.some(n => n.id === id)) continue
-    NOTICES.push({ id, to: t, by, at, iid: '', name: lineName(part.who), day, what: [part], u })
+    NOTICES.push({ id, to: t, by, at, iid: '', name: lineName(part.who), day, what: [part], u, ...(ref ? { ref } : {}) })
     made++
   }
   return made
@@ -1324,8 +1330,14 @@ function partWords(p: NoticePart): string {
     case 'poback': return 'taken back'
     case 'acct': return acctWords(p)
     /* (U2's four, his D2626, D2654 E6, E9l — the brief's §4, as drawn s2-33) */
+    /* (…and D2808's four, his approved words — card 15, Fable's word review rows C: "posted out overseas", "made a master
+       admin") */
     case 'sqplan': return p.c === 'given' ? `Given Plan of ${p.num}` : p.c === 'member' ? `Plan of ${p.num} ended: made a member`
-      : p.c === 'moved' ? `Plan of ${p.num} ended: he moved to ${p.mv ?? ''}` : `Plan of ${p.num} ended`
+      : p.c === 'moved' ? `Plan of ${p.num} ended: he moved to ${p.mv ?? ''}`
+        : p.c === 'archived' ? `Plan of ${p.num} ended: archived`
+          : p.c === 'overseas' ? `Plan of ${p.num} ended: posted out overseas`
+            : p.c === 'deleted' ? `Plan of ${p.num} ended: deleted`
+              : p.c === 'master' ? `Plan of ${p.num} ended: made a master admin` : `Plan of ${p.num} ended`
     /* (only an untick line's "taken back" reads so — D1693; every other SANS line has its own words: sansBackWords) */
     case 'sansback': return 'taken back'
     /* (his own words, D2340, D2390 — the old "Planned, no availability filed" was not clear, D2342) */

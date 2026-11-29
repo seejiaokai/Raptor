@@ -2198,3 +2198,16 @@ recheck every standing resource (locks, loops, write rights) after a restart, be
 **Issue:** Chat 218's block named its readers' brief and proof tests by a path in its own session's side-notes folder (`side-session-notes/local_<id>/a218/…`). By the time chat 219 opened, that folder was gone — the app had cleared it with the session. The brief survived only because copies of it sat inside the readers' working folders on D:, and the Astra run script only in an old scratchpad. Nothing in the block warned that the path was perishable.
 **Suggested improvement:** in the session-handoff skill, at the step that writes the block: every input the next chat needs (a brief, a script, a proof) is committed into the repo first — a brief under `docs/superpowers/briefs/`, a script under `scripts/` — and the block names the repo path; a side-notes or scratchpad path may be named only as a second copy, marked "may be gone".
 **Principle:** a handoff may point only at what outlives the session that wrote it; per-session folders are scratch, however permanent their names look.
+
+### Observation 1129: "Tell chat X" in a handoff, by its session id, cannot be done once X is closed
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 222 (S2) — D2826 merged into the batch; the handoff said "tell A215 (local_…)" (1128 is taken on another branch; numbered past it)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the "who to tell" lines of a handoff block
+
+**Issue:** the handoff told the next chat to message another chat by its session id, copied from an earlier block. When the time came, that chat was not live (`ListAgents` did not list it), and a session id read from a file may not be used as an address. The telling had to be written into the repo instead, in this branch's block (and the batch fast-forwarded to carry it), and the user told.
+**Suggested improvement:** in session-handoff's checklist, every "tell <chat>" line names the fallback beside the id: "if not live, write the telling into <the file the other chat reads first> and say so in the report"; and the next chat checks `ListAgents` before relying on the id.
+**Principle:** a message to another agent is only as durable as that agent; anything another chat must know also lives where that chat will read it, so the telling never depends on both being awake at once.

@@ -2363,3 +2363,20 @@ form typed — Saber on the list alone, Hunter through the whole app, on 149 by 
 nothing redrawn; three notes in one line; no callsign; nothing typed; out of sight; Quals' route; after an add; the
 date; a plain midnight at a press; every press beside a changed form; his right lost at a press; the three closers
 called bare).
+
+Chat A222's U2L builder, 29 Nov 26 — D2808's four bell lines (Brief 2 of
+`docs/superpowers/briefs/2026-11-28-msq-s2-d2826-u2l-brief.md`, the orchestrator's decisions 1–7): "Plan of 149 ended:
+archived · Saber", "… posted out overseas", "… deleted", "… made a master admin" to the squadron's admins.
+**Changed:** `src/state/notices.ts` (`PlanLineChange` gains the four, their words; `noticePlanLine`'s `ref`),
+`src/state/acctlines.ts` (`planLinesOf`'s `how`, `planEndHow`, `deletedParts`; `tellAccess`'s `byApp` and its walk of a
+deleted man's gone account; `accessWas` keeps each man's marks; `planFollowUps` — an Undo's answer to a read squadron
+line), `src/state/person-delete.ts` (`deletePerson` tells), `src/leavewar/sync.ts` (`byApp` at the two pass calls; a pass
+raised inside any command but the Post out that saved that posting waits — `POSTOUT_SAVING`, `takeBack`'s `saves`;
+`acctNoticesReversed` writes the squadron answers too), `src/state/perms.ts` (`COMMAND_OPS['person.delete']` creates
+notices; `postingRanIn`, the one body for which posting ran in a command; `postingPassViolation` leaves `sqplan` lines
+to `planLineViolation`, which gains the pass's branch, the deleted case, the command-type ties and the narrow path for
+an Undo's answer), `src/state/msq-s2-u2-lines.test.ts` (its four "write no line" pins re-pointed, each its line), and
+`docs/data-model.md` §11, `docs/data-schema.md`, `docs/notifications-register.md`. **New (tests):**
+`src/state/msq-s2-u2l-lines.test.ts` (each ending to its readers, the app's unsigned pass on both wars, the Undo and
+Redo, read and unread, two squadrons, the words, the gate by name — forged and riding the real commands — and the pins)
+and `src/ui/msq-s2-u2l-tap.test.tsx` (a tap on each of the four through the whole app: read, nothing opened or entered).

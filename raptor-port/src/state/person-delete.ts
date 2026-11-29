@@ -67,7 +67,7 @@ import { peopleStore, settingsStore, finishPeopleWrite } from './people-settings
 import { schedStore, schedApplyEnd, resyncBeforeEnlist } from './sched-commit'
 import { mayDeletePerson, byAfterLeaving } from './perms'
 import { deleteAccountProblem, dropAccountOfPid, accountsAfter, accountOfPid } from './accounts'
-import { tellMovesFirst } from './acctlines'
+import { tellMovesFirst, accessWas, tellAccess } from './acctlines'
 import { saidOf } from './roster-add'
 import { stampChanged, stampWho } from './inputstamp'
 import { deletePersonOnWar, postingOutIds, postingRefusedFrom, postingRestoreWhy, refusedFrom, warIdentityIfHidden } from '../leavewar/sync'
@@ -517,9 +517,13 @@ export function deletePerson(id: string, dateIso?: string | null): string | null
       /* a man the war does not show (a SANS man with Show SANS off) is caught as the war would draw him BEFORE the mark
          takes him off every projection — so the months he was here keep his row (D299; Astra 3, Fable 3) */
       const frozen = warIdentityIfHidden(id)
+      /* (every Plan he held of another squadron ends with him: its admins told "Plan of 149 ended: deleted · Saber" —
+         U2L, his D2808; acctlines.ts tellAccess walks the account the delete takes) */
+      const was = accessWas()
       applyDelete(id, cutoff)
       /* the war half — his records from the cutoff, his window closed, `gone` (through the sync, the one seam) */
       deletePersonOnWar(txn, id, cutoff, frozen)
+      tellAccess(txn, was)
       finishPeopleWrite()
       schedApplyEnd()
       /* …and the schedule's own save step, as every schedule command ends (sched-commit.ts): validate + persist the

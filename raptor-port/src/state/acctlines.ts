@@ -10,7 +10,11 @@
    An Undo and a Redo are judged the same way over the rows they restore (§16 D7′). A change that takes effect later — a
    move saved today ends his rights from tomorrow — is told when it does, by the app's own writer, writeMoveLines, at the
    first load on or after that day and at the midnight wake (D11, D11′): once, whole, to the squadron's admins as they
-   are at the moment it goes out (his D2908). */
+   are at the moment it goes out (his D2908).
+   THE SQUADRONS' OWN LINES (U2 — D2626; U2L — D2808) ride beside his, from the same parts (planLinesOf): a Plan given or
+   ended, and the four endings nobody at that squadron pressed — archived, posted out overseas, deleted (tellAccess walks
+   a deleted man's gone account too), made a master admin — to that squadron's admins; unsigned only by the app's own
+   posting pass (tellAccess `byApp`); an Undo's answer to one its reader had read, planFollowUps. */
 import { HOOKS, store } from '../engine/hooks'
 import { activeEnvelope } from '../command'
 import { PEOPLE } from '../engine/people'
@@ -111,10 +115,14 @@ export type PlanPart = Extract<NoticePart, { k: 'sqplan' }>
 /** WHICH OF HIS CHANGES OWE HIS SQUADRONS' ADMINS A LINE, from the very parts his own lines are written from — so the
  *  writer and the gate (state/perms.ts planLineViolation) cannot disagree: a Plan given (a View raised to Plan too — the
  *  agent's reading) "given"; a Plan ended or lowered to View "ended"; ended while the same change made him a member of his
- *  own squadron (D2250) "member"; ended by his move "moved", with the squadron he moved to. D2808's four endings — an
- *  archive's or an overseas posting's (`why: 'archived'`), being made a master admin (`why: 'master'`), a delete (no
- *  account after: no parts) — are the next step's (U2L) and owe none today. Each `{ u, part }`: the squadron and its line. */
-export function planLinesOf(pid: string, parts: readonly AcctPart[]): Array<{ u: string; part: PlanPart }> {
+ *  own squadron (D2250) "member"; ended by his move "moved", with the squadron he moved to.
+ *  D2808'S FOUR ENDINGS (step U2L), mapped before the member test: made a master admin (the parts' own `why: 'master'`)
+ *  "master"; and, by `how` — what became of the man himself, read once from his person before and after (planEndHow
+ *  below) — archived by hand "archived", archived by his Overseas Sqn posting "overseas" (both the parts' `why:
+ *  'archived'`), deleted "deleted" (his account gone with him: the parts are deletedParts', below). A part the app ended
+ *  with no `how` for it owes nothing, as before. His own account's lines are unchanged by any of this. Each
+ *  `{ u, part }`: the squadron and its line. */
+export function planLinesOf(pid: string, parts: readonly AcctPart[], how?: PlanEndHow): Array<{ u: string; part: PlanPart }> {
   const member = parts.some(p => p.c === 'member' && !p.why)
   const out: Array<{ u: string; part: PlanPart }> = []
   for (const p of parts) {
@@ -122,10 +130,30 @@ export function planLinesOf(pid: string, parts: readonly AcctPart[]): Array<{ u:
     const num = p.num ?? ''
     if (p.c === 'plan') { out.push({ u: p.u, part: { k: 'sqplan', who: pid, c: 'given', num } }); continue }
     if (p.why === 'moved') { out.push({ u: p.u, part: { k: 'sqplan', who: pid, c: 'moved', num, mv: p.mv ?? '' } }); continue }
+    if (p.why === 'master') { out.push({ u: p.u, part: { k: 'sqplan', who: pid, c: 'master', num } }); continue }
+    if (how === 'deleted' || (p.why === 'archived' && (how === 'archived' || how === 'overseas'))) { out.push({ u: p.u, part: { k: 'sqplan', who: pid, c: how, num } }); continue }
     if (p.why) continue
     out.push({ u: p.u, part: { k: 'sqplan', who: pid, c: member ? 'member' : 'ended', num } })
   }
   return out
+}
+/** WHAT BECAME OF THE MAN HIMSELF IN A CHANGE (U2L — D2808), from his person as it stood before and after: newly deleted
+ *  "deleted"; newly archived by his Overseas Sqn posting (`archivedBy: 'po'`) "overseas"; newly archived otherwise
+ *  "archived"; else nothing. One body for the writer (tellAccess) and the gate (perms.ts planLineViolation). */
+export type PlanEndHow = 'archived' | 'overseas' | 'deleted'
+export function planEndHow(before: any, after: any): PlanEndHow | undefined {
+  if (after?.deleted === true && before?.deleted !== true) return 'deleted'
+  if (after?.archived === true && before?.archived !== true) return after.archivedBy === 'po' ? 'overseas' : 'archived'
+  return undefined
+}
+/** …AND WHAT A DELETE ENDS (U2L): his account goes with him, so there is no "after" to compare — every Plan he held of
+ *  another squadron before it (his level admin there, never his home) ends. Read over his access before the command. */
+export function deletedParts(b: AccessNow | null): AcctPart[] {
+  if (!b) return []
+  const num = (u: string): string => b.nums.get(u) ?? ''
+  const ids = [...b.lv.keys()].filter(u => b.lv.get(u) === 'admin' && u !== b.home)
+  ids.sort((x, y) => num(x).localeCompare(num(y), undefined, { numeric: true }) || (x < y ? -1 : 1))
+  return ids.map(u => ({ k: 'acct', c: 'planEnd', u, num: num(u) }))
 }
 /** the fixed id of a move's line to one reader (D11): a second load, or a second browser, finds it and writes nothing */
 export const planMovedLineId = (accountId: string, day: string, u: string, reader: string): string => `sqplan:mv:${accountId}:${day}:${u}:${reader}`
@@ -139,8 +167,9 @@ export const acctByApp = (p: AcctPart, after: Pick<Account, 'offBy'> | null | un
 export const movedLineId = (accountId: string, day: string, p: AcctPart): string => `acct:mv:${accountId}:${day}:${p.c}:${p.u ?? ''}`
 
 /* ---- the writers ---- */
-/** every account's access today, with whether its man is archived — taken by a door BEFORE it writes */
-export type AccessWas = ReadonlyMap<string, { now: AccessNow | null; archived: boolean }>
+/** every account's access today, with whether its man is archived, and his person as it stood (U2L: what became of him —
+ *  planEndHow) — taken by a door BEFORE it writes */
+export type AccessWas = ReadonlyMap<string, { now: AccessNow | null; archived: boolean; person?: unknown }>
 /* (the accounts AS STORED, read the loader's way — the seeded list where none is stored — never the list in memory: the
    commit gate judges the rows the command wrote, so the writer reads the same, and the two cannot disagree; a change the
    command does not record owes nothing) */
@@ -162,47 +191,70 @@ const WAS_ROWS = new WeakMap<object, { rows: UnitRows; accounts: Account[]; rost
 export function accessWas(): AccessWas {
   const rows = unitRows(), today = todayIso()
   const accounts = storedAccounts()
-  const was = new Map(accounts.map(a => [a.id, { now: accessIn(a, rows, today), archived: !!(PEOPLE as any)[String(a.pid)]?.archived }]))
+  /* (his person's two marks as they stood — archived, how, deleted: a copy, since the door then changes him in place) */
+  const marks = (x: any): unknown => (x ? { archived: x.archived === true, archivedBy: x.archivedBy, deleted: x.deleted === true } : null)
+  const was = new Map(accounts.map(a => [a.id, { now: accessIn(a, rows, today), archived: !!(PEOPLE as any)[String(a.pid)]?.archived, person: marks((PEOPLE as any)[String(a.pid)]) }]))
   WAS_ROWS.set(was, { rows, accounts, roster: savedRoster() })
   return was
 }
 const TOLD = new WeakMap<object, Set<string>>()
 /** the lines the step owes, written INSIDE its command, after its writes: one a change, to the account's man, signed by
- *  whoever made it (acctByApp), dated today; the scheduler store (the bell) enlisted only where a line is owed. */
-export function tellAccess(txn: any, was: AccessWas): number {
+ *  whoever made it (acctByApp), dated today; the scheduler store (the bell) enlisted only where a line is owed.
+ *  `byApp` (U2L — D2808: "A line carries no name where the app did it by itself on a posting's date"): the squadrons'
+ *  lines are the app's own, with no one's name — the posting pass running as its own command (leavewar/sync.ts
+ *  runLoadedPostings, runForeignPosting). A pass joined into the Post out command that saved the posting is that
+ *  presser's (his "one run at once by 'Post out' carries that person's name"), so it is not passed there. */
+export function tellAccess(txn: any, was: AccessWas, opts: { byApp?: boolean } = {}): number {
   const rows = unitRows(), today = todayIso(), at = Date.now(), by = me()
+  const sqBy = opts.byApp ? null : by != null ? String(by) : null
   let wrote = 0, enlisted = false
-  for (const a of storedAccounts()) {
+  const enlist = (): void => { if (!enlisted) { HOOKS.bellEnlist(txn); enlisted = true } }
+  /* (once a command: a posting run at once inside the posting's own command tells from both — the inner pass and the
+     outer door — and the gate owes each line once) */
+  const env = activeEnvelope()
+  let told = env ? TOLD.get(env) : undefined
+  if (env && !told) TOLD.set(env, (told = new Set()))
+  /* …AND THE SQUADRON'S ADMINS, WHERE HIS PLAN OF IT WAS GIVEN OR ENDED (U2 — D2626, D2654 E6; U2L — D2808's four): one
+     line each, to the squadron's admin audience as it stood before the change, signed by whoever made it (or the app,
+     `byApp`) — never to him, nor to the one who pressed (notices.ts noticePlanLine) */
+  const tellSquadrons = (pid: string, parts: readonly AcctPart[], how: PlanEndHow | undefined): void => {
+    for (const l of planLinesOf(pid, parts, how)) {
+      const key = `sq|${pid}|${l.u}|${l.part.c}`
+      if (told?.has(key)) continue
+      enlist()
+      const world = WAS_ROWS.get(was)
+      const audience = world
+        ? adminLineAudience(l.u, today, world.rows, world.accounts, id => { const s = storedPerson(id); return s !== undefined ? s : Object.prototype.hasOwnProperty.call(world.roster, id) ? world.roster[id] : undefined })
+        : adminLineAudience(l.u, today, rows)
+      wrote += noticePlanLine(audience, sqBy, l.part, l.u, today, at)
+      told?.add(key)
+    }
+  }
+  const after = storedAccounts()
+  for (const a of after) {
     const w = was.get(a.id)
     if (!w) continue
     const pid = String(a.pid)
     const why = !w.archived && !!(PEOPLE as any)[pid]?.archived ? 'archived' as const : undefined
     const parts = accessParts(w.now, accessIn(a, rows, today), why)
     if (!parts.length) continue
-    if (!enlisted) { HOOKS.bellEnlist(txn); enlisted = true }
-    /* (once a command: a posting run at once inside the posting's own command tells from both — the inner pass and the
-       outer door — and the gate owes each line once) */
-    const env = activeEnvelope()
-    let told = env ? TOLD.get(env) : undefined
-    if (env && !told) TOLD.set(env, (told = new Set()))
+    enlist()
     for (const p of parts) {
       const key = `${pid}|${JSON.stringify(p)}`
       if (told?.has(key)) continue
       if (noticeAccount(pid, acctByApp(p, a) ? null : by, p, today, at)) { wrote++; told?.add(key) }
     }
-    /* …AND THE SQUADRON'S ADMINS, WHERE HIS PLAN OF IT WAS GIVEN OR ENDED (U2 — D2626, D2654 E6): one line each, to the
-       squadron's admin audience as it stood before the change, signed by whoever made it — never to him, nor to the one
-       who pressed (notices.ts noticePlanLine) */
-    for (const l of planLinesOf(pid, parts)) {
-      const key = `sq|${pid}|${l.u}|${l.part.c}`
-      if (told?.has(key)) continue
-      const world = WAS_ROWS.get(was)
-      const audience = world
-        ? adminLineAudience(l.u, today, world.rows, world.accounts, id => { const s = storedPerson(id); return s !== undefined ? s : Object.prototype.hasOwnProperty.call(world.roster, id) ? world.roster[id] : undefined })
-        : adminLineAudience(l.u, today, rows)
-      wrote += noticePlanLine(audience, by != null ? String(by) : null, l.part, l.u, today, at)
-      told?.add(key)
-    }
+    tellSquadrons(pid, parts, planEndHow(w.person, (PEOPLE as any)[pid]))
+  }
+  /* …AND A MAN DELETED IN THIS COMMAND (U2L — D2808 "… deleted · Hunter"): his account is gone after, so the loop above
+     never sees him; each Plan he held before ends, told to its squadron's admins (he himself is told nothing — a deleted
+     man reads no bell, notices.ts noticeAccount) */
+  const kept = new Set(after.map(a => a.id))
+  for (const [id, w] of was) {
+    if (kept.has(id) || !w.now) continue
+    const pid = String(w.now.pid)
+    if (planEndHow(w.person, (PEOPLE as any)[pid]) !== 'deleted') continue
+    tellSquadrons(pid, deletedParts(w.now), 'deleted')
   }
   if (enlisted) HOOKS.bellEnd()
   return wrote
@@ -240,6 +292,49 @@ export function acctFollowUps(forward: ReadonlyArray<{ collection: string; id: s
     const ref = men.get(String(a.pid))
     if (!ref) continue
     for (const p of accessParts(accessIn(acctB.get(a.id), rowsB, today), accessIn(a, rows, today))) out.push({ to: String(a.pid), part: p, ref })
+  }
+  return out
+}
+/** …AND THE SQUADRONS' ADMINS' LINES THE SAME WAY (U2L — the orchestrator's decision 2 on the brief, the red team's Astra
+ *  3: D2437, D1693 — a line its reader had read is answered, never simply erased; an unread one simply goes; as his own
+ *  account's lines are answered today, D1699 as built until [BELL-WORDS-CLEAR]). Every `sqplan` line of the step, U2's
+ *  four and D2808's four alike: an Undo that took away a line its reader had read tells that reader what the Undo changed
+ *  of that man's Plan of that squadron — worked out over the rows the restore left against those it found, by the one
+ *  body the gate reads (accessParts → planLinesOf: "Given Plan of 149" where the Undo gave it back, "Plan of 149 ended"
+ *  where it took it) — each naming (`ref`) the line it answers; a Redo, where he had read that answer, tells him again
+ *  with a fresh unread copy of the step's line. Words only the existing ruled ones. One answer a reader, man and squadron.
+ *  Written by leavewar/sync.ts acctNoticesReversed, inside the restore, signed by whoever pressed it. */
+export function planFollowUps(forward: ReadonlyArray<{ collection: string; id: string; op: string; before?: unknown; after?: unknown }>,
+  dir: 'undo' | 'redo', read: (pid: string, n: { id: string; at: number }) => boolean): Array<{ to: string; u: string; part: PlanPart; ref: string }> {
+  const lines = forward.filter(c => c.collection === 'notices' && c.op === 'put' && c.after && isPlanLine(c.after)).map(c => c.after as any)
+  if (!lines.length) return []
+  const live = new Set(NOTICES.map(n => n.id))
+  /* (each line its reader read: undo — taken away and read; redo — put back, and its answer read) */
+  const owed = lines.filter(n => {
+    const to = String(n.to)
+    return dir === 'undo' ? !live.has(n.id) && read(to, n) : live.has(n.id) && NOTICES.some(x => x.ref === n.id && String(x.to) === to && read(to, x))
+  })
+  if (!owed.length) return []
+  const side = dir === 'undo' ? 'after' : 'before'
+  const rowsB = dir === 'undo' ? unitRowsAfter(forward) : unitRowsBefore(forward)
+  const acctB = new Map(ACCOUNTS_LIST.map(a => [a.id, a as Account | null]))
+  for (const c of forward) {
+    if (c.collection !== 'settings' || !String(c.id).startsWith(ACCOUNT_PFX)) continue
+    const v: any = side === 'after' ? (c.op === 'delete' ? null : c.after) : c.before
+    acctB.set(String(c.id).slice(ACCOUNT_PFX.length), v ? (v as Account) : null)
+  }
+  const rows = unitRows(), today = todayIso(), out: Array<{ to: string; u: string; part: PlanPart; ref: string }> = []
+  const done = new Set<string>()
+  for (const n of owed) {
+    const p: any = n.what[0], who = String(p.who), u = String(n.u), to = String(n.to)
+    const k = `${to}|${who}|${u}`
+    if (done.has(k)) continue
+    const a = ACCOUNTS_LIST.find(x => String(x.pid) === who)
+    if (!a) continue
+    const l = planLinesOf(who, accessParts(accessIn(acctB.get(a.id), rowsB, today), accessIn(a, rows, today))).find(x => x.u === u)
+    if (!l) continue
+    done.add(k)
+    out.push({ to, u, part: l.part, ref: String(n.id) })
   }
   return out
 }
