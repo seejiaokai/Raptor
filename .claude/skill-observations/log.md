@@ -1989,3 +1989,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** The window has two shapes (days before, or a weekday N weeks before). The script switched to the second shape and only then read "how it was", so its put-back restored the wrong shape and date; the last check failed and looked, for a moment, like an app fault. Its first close-up pictures also framed only the first marked row, so a mark that disappeared could not be seen gone.
 **Suggested improvement:** walk-scripts.md §3 or §4: a step that changes a setting reads every control of the setting window — including which shape or mode is selected — before its first press, records it in the run's output, and puts back exactly that; a picture meant to show something disappearing frames the rows by their own words, not by the mark that may vanish.
 **Principle:** Capture the whole state before you change any of it — a reading taken after the first change describes the script's world, not the one it must restore; and frame evidence by what stays, not by what you expect to go.
+
+### Observation 1128: Question cards a Fable wrote, then edited by the host, went to him unread
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 221, [AL-LOOK] — a fresh Fable revised the plan and drafted seven question cards; the host staged each case in the app, found three facts the drafts had wrong, and rewrote parts of four cards and the captions itself before publishing the questions page. Numbered past 1126–1127, which open branches hold.
+**Skill:** brainstorming (mockups-on-the-real-app.md, §Showing It)
+**Type:** open-source
+**Phase/Area:** putting a questions page to the owner
+
+**Issue:** The rule that a reader other than the drafter writes the words put to the owner was met for the first draft only. The host's corrections from the pictures — right on the facts — were new wording nobody else read, and the page went out. The owner asked "did Fable review the questions posed to me?"; it had not.
+**Suggested improvement:** In §Showing It: when a picture changes a card's facts after the writer drafted it, the final page (words and pictures together) goes back to a fresh writer-reader before it is published, and the closing report says who read the final words.
+**Principle:** A review covers the text it read. Any edit after the review, however well founded, is unreviewed text: send the final version, not the draft, to the reader.

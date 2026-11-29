@@ -111,7 +111,12 @@ waiting shows a dotted line under the grey "Remarks" hint; once out, View-only S
 words — the card asks about that issued case; (3) Q7's case is staged at Original with the Traffic line waiting as
 AL1; (4) the "say if wrong" list on the page carries three lines (version tags keep their words; AL7 and later share
 pink; the working draft on View-only Sched shows waiting words dotted); the typed sim crew name and the colours are
-told with the build.
+told with the build. **Then, on his word, a second fresh Fable read the whole page and its pictures** (version 2 of
+the same link): Q1 unchanged; Q2–Q7 and the top and closing lines reworded to its final words (Q3 given its own
+example; Q7 "airspace booking" for the Traffic entry, "line" kept for the underline); Q2, Q4, Q6 pictures retaken
+(the page's marks moved clear of the app's own tags; Kraken's row shown whole); Q1's bar word drawn in AL3's new
+colour. Its cross-card notes: Q3's picture assumes Q2 = A (if Q2 B with Q3 A, which name the key underlines is a
+follow-up); Q1's and Q2's pictures use Q4's recommended dot.
 
 **Q1. Looking back at an older version** (was Q3). A scheduler on Edit Schedule or the Scheduler Board looks at
 Monday, now at AL6, as it went out at AL3. Members cannot do this: View-only Sched's picker offers only the newest

@@ -42,6 +42,21 @@ async function snap(p, clip, name) {
   await p.screenshot({ path: path.join(IMG, name + '.png'), clip })
   K.log('picture', name, JSON.stringify(clip))
 }
+/* the page's own mark where a ring ON the element would cover what the card is about (a puck's corner tag, the tag under a
+   time): a pink box laid over the still screen, round the element's TEXT (a range, not its box) or round its box, padded */
+async function ring(p, sel, { text = false, pad = 3 } = {}) {
+  await p.evaluate(([sel, text, pad]) => {
+    const e = [...document.querySelectorAll(sel)].find(e => e.getBoundingClientRect().width > 0)
+    if (!e) throw new Error('ring: nothing visible for ' + sel)
+    let r = e.getBoundingClientRect()
+    if (text) { const t = [...e.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); const rg = document.createRange(); rg.selectNodeContents(t || e); r = rg.getBoundingClientRect() }
+    const d = document.createElement('div'); d.className = 'q-ring'
+    Object.assign(d.style, { position: 'fixed', left: (r.left - pad) + 'px', top: (r.top - pad) + 'px', width: (r.width + 2 * pad) + 'px', height: (r.height + 2 * pad) + 'px',
+      border: '2px solid #ff2d95', borderRadius: '5px', boxSizing: 'border-box', zIndex: 2147483646, pointerEvents: 'none' })
+    document.body.appendChild(d)
+  }, [sel, text, pad])
+}
+const ringsClear = p => p.evaluate(() => document.querySelectorAll('.q-ring').forEach(e => e.remove()))
 async function proposal(p, di, extraCss = '') {
   await p.addStyleTag({ content: LOOKS_CSS + '\n' + extraCss })
   await p.addScriptTag({ content: LOOKS_JS })
@@ -87,6 +102,8 @@ if (want('q1')) {
   await proposal(p, 0)
   await K.markEl(p, `${day} .dprev-bar`, 'Looking at AL3')
   await relook(p, 0)
+  /* the bar's own AL3 word takes AL3's new colour too (the app sets it from the old list, inline) */
+  await p.evaluate(() => document.querySelectorAll('.dprev-bar[style*="--alc"]').forEach(b => b.style.setProperty('--alc', 'var(--alx3)')))
   await snap(p, clip, 'q1-a')
   if (p.errs.length) K.log('ERRORS q1', p.errs.join(' | '))
   await w.b.close()
@@ -109,12 +126,14 @@ if (want('q4')) {
   if (pair == null) throw new Error('no AL3 / AL6 puck pair on Monday')
   K.log('q4 pair distance', pair); await K.wait(p, 600)
   const clip = await box(p, ['[data-q4="old"]', '[data-q4="new"]'], { pad: 70, minW: 300 })
-  await K.markEl(p, '[data-q4="old"]', 'AL3'); await K.markEl(p, '[data-q4="new"]', 'AL6')
-  await snap(p, clip, 'q4-today')
-  await K.unmark(p)
+  /* Ridge's puck, waiting as AL7, named in the caption */
+  K.fact('q4', 'phone', 'waiting puck named', await p.evaluate(sel => { const d = [...document.querySelectorAll(sel)].find(e => e.getBoundingClientRect().width); const e = [...d.querySelectorAll('.seat[data-aln]')].find(e => /Ridge/.test(e.textContent) && e.getBoundingClientRect().width); if (e) e.setAttribute('data-q4', 'wait'); return e ? e.getAttribute('data-aln') : null }, DAYSEL(0)))
+  /* no label on a puck: the ring stands 7px out, clear of the corner mark, and the puck's own name says who it is */
+  const rings = async () => { await ringsClear(p); for (const k of ['old', 'new', 'wait']) if (await p.locator(`[data-q4="${k}"]`).count()) await ring(p, `[data-q4="${k}"]`, { pad: 7 }) }
+  await rings(); await snap(p, clip, 'q4-today')
+  await ringsClear(p)
   await proposal(p, 0)
-  await K.markEl(p, '[data-q4="old"]', 'AL3'); await K.markEl(p, '[data-q4="new"]', 'AL6')
-  await relook(p, 0)
+  await relook(p, 0); await rings()
   await snap(p, clip, 'q4-a')
   if (p.errs.length) K.log('ERRORS q4', p.errs.join(' | '))
   await w.b.close()
@@ -146,8 +165,17 @@ if (want('q6') || want('q7')) {
     await p.evaluate(s => [...document.querySelectorAll(s)].find(e => e.getBoundingClientRect().width).scrollIntoView({ block: 'center' }), tag); await K.wait(p, 500)
     /* the ring goes round the request's whole row, so the tag's own dotted edge stays in sight */
     await p.evaluate(s => { const e = [...document.querySelectorAll(s)].find(e => e.getBoundingClientRect().width); (e.closest('.sbi-row') || e.parentElement).setAttribute('data-q6', 'row') }, tag)
-    const row = await p.evaluate(() => { const r = document.querySelector('[data-q6="row"]').getBoundingClientRect(); return { x: Math.max(0, Math.round(r.left) - 14), y: Math.max(0, Math.round(r.top) - 34), width: Math.round(Math.min(r.width + 28, innerWidth - r.left + 14)), height: Math.round(r.height + 52) } })
-    K.fact('q6', 'desktop', 'the row', await p.evaluate(() => document.querySelector('[data-q6="row"]').textContent.replace(/\s+/g, ' ').trim()))
+    /* wide enough to show whose request it is, and the Unavailable heading above it */
+    const row = await p.evaluate(() => {
+      const rw = document.querySelector('[data-q6="row"]'), r = rw.getBoundingClientRect()
+      const heads = [...document.querySelectorAll('#schedBoard *')].filter(e => e.children.length === 0 && /^unavailable$/i.test(e.textContent.trim()) && e.getBoundingClientRect().width && e.getBoundingClientRect().bottom <= r.top + 1)
+      const h = heads.sort((a, b) => b.getBoundingClientRect().top - a.getBoundingClientRect().top)[0]
+      const panel = rw.parentElement.getBoundingClientRect()
+      const top = h ? h.getBoundingClientRect().top : r.top - 34
+      const x0 = Math.max(0, Math.min(panel.left, r.left) - 12), x1 = Math.min(innerWidth, Math.max(panel.right, r.right) + 12)
+      return { x: Math.round(x0), y: Math.max(0, Math.round(top) - 12), width: Math.round(Math.min(x1 - x0, 900)), height: Math.round(r.bottom - top + 30) }
+    })
+    K.fact('q6', 'desktop', 'the row', await p.evaluate(() => document.querySelector('[data-q6="row"]').parentElement.textContent.replace(/\s+/g, ' ').trim().slice(0, 200)))
     await K.markEl(p, '[data-q6="row"]', 'Request waiting')
     await snap(p, row, 'q6-today')
     await K.unmark(p)
@@ -221,10 +249,12 @@ html.alx-c :is(#vWeek,#eWeek) .q5-empty.q5-empty.q5-empty[data-alc]:not(.alx-nl)
       const bottom = Math.max(...marks.map(e => e.getBoundingClientRect().bottom), r.top + 300)
       return { x: Math.max(0, Math.round(r.left)), y: Math.max(0, Math.round(r.top)), width: Math.round(Math.min(r.width, innerWidth - Math.max(0, r.left))), height: Math.round(Math.min(bottom + 16 - r.top, innerHeight - r.top)) }
     }, day)
-    const mk = async () => { await K.markEl(p, `${day} .verchip`, 'Day at AL3'); await p.evaluate(sel => { const d = [...document.querySelectorAll(sel)].find(e => e.getBoundingClientRect().width); d.querySelectorAll('[data-alc="2"]:not(.verchip)').forEach(e => { if (e.getBoundingClientRect().width) e.classList.add('gwm') }) }, day) }
+    /* AL2's two changes ringed the same way in both pictures: Nomad's puck by its box, the 13:35 take-off by its TEXT only
+       (a ring on the time's box took in the tag under it and ran through the landing time below) */
+    const mk = async () => { await ringsClear(p); await K.markEl(p, `${day} .verchip`, 'Day at AL3'); await ring(p, `${day} .seat[data-alc="2"]`, { pad: 4 }); await ring(p, `${day} [data-alc="2"]:not(.verchip):not(.seat)`, { text: true, pad: 3 }) }
     await mk(); await snap(p, clip, 'q2-today')
-    await K.unmark(p)
-    if (want('q2')) { await proposal(p, 0); await mk(); await relook(p, 0, 'none-newest'); await snap(p, clip, 'q2-a') }
+    await K.unmark(p); await ringsClear(p)
+    if (want('q2')) { await proposal(p, 0); await relook(p, 0, 'none-newest'); await mk(); await snap(p, clip, 'q2-a') }
     if (want('q3')) {
       if (!want('q2')) await proposal(p, 0)
       await K.unmark(p); await relook(p, 0, 'none-newest'); await relook(p, 0, 'key-al3')
