@@ -1,0 +1,116 @@
+// @vitest-environment jsdom
+/* zz-fable-1 (the blind read of U2L fix round 1): an Undo's answer to a line THIS Undo did not take.
+   Saber makes Hunter a master admin (Kestrel and Mako told); Mako reads his line; Kestrel ends Mako's Plan of 149;
+   Saber's Undo (Mako's line simply goes — fix round 1); Saber's Redo (Mako's line is not put back: he is no reader);
+   Kestrel gives Mako Plan of 149 again; Saber's Undo a second time. Mako's line was not on his bell before this Undo,
+   so this Undo takes nothing of his away, and owes him no answer; and the Undo itself is honest and must go through. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, SIGN, on, mem, type Who } from '../test-support/msq-world'
+import { NOTICESEEN_PFX, noticeSeenLoad } from './noticeseen'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess, setMaster, accountsLoad, levelIn, accountById, signIn, sessionFor } from './accounts'
+import { setSession, setMe, SESSION } from './auth'
+import { unitsLoad, todayIso } from './units'
+import { invariants } from '../command/harness'
+import { PEOPLE } from '../engine/people'
+import { globalUndo, globalRedo } from '../undo/timeline'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(`set-up: ${bad}`)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const reload = () => { unitsLoad(); accountsLoad() }
+const isSq = (n: Notice): boolean => ((n.what || [])[0] as any)?.k === 'sqplan'
+const sq = (): string[] => NOTICES.filter(isSq).map(n => {
+  const w = noticeWords(n)
+  return `${cs(n.to)} ← ${w.name} · ${w.what}${w.who ? ` · ${w.who}` : ''}`
+}).sort()
+const hasReadAll = (pid: string): void => { mem[`sqn142_${NOTICESEEN_PFX}${pid}`] = JSON.stringify({ upto: Date.now(), ids: [] }); noticeSeenLoad() }
+function gateSays(fn: () => void): string[] {
+  const inv: any = invariants().find(i => i.id === 'member-writes-own')
+  const orig = inv.check
+  const seen: string[] = []
+  inv.check = (env: any) => {
+    const r = orig(env)
+    if (r) {
+      seen.push(String(r))
+      /* (the cause, shown: the refused restore's own bell changes — which line each takes away, puts back or adds) */
+      console.log('   the refused command:', env.type, env.origin, JSON.stringify(env.changes.filter((c: any) => c.collection === 'notices').map((c: any) => ({
+        id: c.id, op: c.op, before: c.before ? `${cs(c.before.to)}: ${noticeWords(c.before).what}` : null,
+        after: c.after ? `${cs(c.after.to)}: ${noticeWords(c.after).what}${c.after.ref ? ` (answers ${c.after.ref})` : ''}` : null }))))
+    }
+    return r
+  }
+  try { fn() } finally { inv.check = orig }
+  return seen
+}
+function elsewhere(who: Who, fn: () => void): void {
+  const mine = SESSION
+  const [name, pw] = SIGN[who]
+  setSession(sessionFor(signIn(name, pw))); setMe((PID as any)[who])
+  try { fn() } finally { setSession(mine); setMe(PID.saber); reload() }
+}
+const aboutHunter = (to: string): string[] => sq().filter(l => l.startsWith(`${cs(to)} ← Hunter`))
+
+describe('zz-fable-1 — a second Undo, after a Redo that left a reader\'s line out', () => {
+  it('Mako read; left 149\'s readers; Undo; Redo (his line left out); back among 149\'s readers; Undo again: not refused, and no answer to a line it did not take', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    expect(aboutHunter(PID.mako)).toEqual(['Mako ← Hunter · Plan of 149 ended: made a master admin · Saber'])
+    on(15, 10); hasReadAll(PID.mako)
+    on(15, 10, 10)
+    elsewhere('kestrel', () => { expect(saveAccess(ACCT.mako, { grants: { u149: 'none' } })).toBeNull() })
+    on(15, 10, 20)
+    expect(globalUndo().ok, 'the first Undo').toBe(true)
+    reload()
+    expect(aboutHunter(PID.mako), 'the first Undo: Mako\'s line simply went').toEqual([])
+    on(15, 10, 30)
+    expect(globalRedo().ok, 'the Redo').toBe(true)
+    reload()
+    expect(accountById(ACCT.hunter)!.master).toBe(true)
+    expect(aboutHunter(PID.mako), 'the premise: the Redo put no line back on Mako\'s bell').toEqual([])
+    on(15, 10, 40)
+    elsewhere('kestrel', () => { expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } })).toBeNull() })
+    expect(levelIn(ACCT.mako, 'u149', todayIso()), 'the premise: Mako plans 149 again').toBe('admin')
+    on(15, 10, 50)
+    let ok = false
+    const said = gateSays(() => { ok = globalUndo().ok })
+    reload()
+    console.log('SECOND UNDO ok =', ok, '| gate:', JSON.stringify(said), '| Mako about Hunter:', JSON.stringify(aboutHunter(PID.mako)), '| Hunter master:', accountById(ACCT.hunter)!.master)
+    expect(said, 'the commit gate\'s refusals').toEqual([])
+    expect(ok, 'the second Undo is not refused').toBe(true)
+    expect(aboutHunter(PID.mako), 'no answer: this Undo took no line of Mako\'s').toEqual([])
+  })
+  it('…the same where the first Undo answered him (he was still a reader then), and a retry is refused again', () => {
+    signInAs('saber')
+    expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+    on(15, 10); hasReadAll(PID.mako)
+    on(15, 10, 20)
+    expect(globalUndo().ok, 'the first Undo').toBe(true)
+    expect(aboutHunter(PID.mako), 'the first Undo answered Mako').toEqual(['Mako ← Hunter · Given Plan of 149 · Saber'])
+    on(15, 10, 25)
+    elsewhere('kestrel', () => { expect(saveAccess(ACCT.mako, { grants: { u149: 'none' } })).toBeNull() })
+    on(15, 10, 30)
+    expect(globalRedo().ok, 'the Redo').toBe(true)
+    reload()
+    on(15, 10, 40)
+    elsewhere('kestrel', () => { expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } })).toBeNull() })
+    on(15, 10, 50)
+    let ok = false
+    const said = gateSays(() => { ok = globalUndo().ok })
+    on(15, 11)
+    let ok2 = false
+    const said2 = gateSays(() => { ok2 = globalUndo().ok })
+    reload()
+    console.log('B: SECOND UNDO ok =', ok, '| gate:', JSON.stringify(said), '| RETRY ok =', ok2, '| gate:', JSON.stringify(said2), '| Hunter master:', accountById(ACCT.hunter)!.master, '| Mako:', JSON.stringify(aboutHunter(PID.mako)))
+    expect(said).toEqual([])
+    expect(ok, 'the second Undo is not refused').toBe(true)
+  })
+})
