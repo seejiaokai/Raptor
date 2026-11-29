@@ -366,7 +366,9 @@ describe('A6 (K2b) — "Add a person" (§18.3; D2598: counted once something is 
     expect(addFields().postIn, 'the premise: the date moved off today').toBe('2026-07-20')
     expect(named(), 'the post-in date moved off today').toBe('addperson')
     await postIn(effectiveToday())
-    expect(whatIsOpen(), 'the post-in date back on today').toBeNull()
+    /* (re-pointed by his D2826 and the plan's §8 / §1.2 — the mark rule, "a date he picked always is": a date put back on
+       today by his own pick is still his, so still counted) */
+    expect(named(), 'the post-in date picked back on today: still his').toBe('addperson')
   })
   it('the CAT (it needs a seat to be picked): the seat and CAT → the row; the CAT put back with the seat still picked → still the row; the seat put back → nothing', async () => {
     await app('hunter')
@@ -417,7 +419,8 @@ describe('A6 (K2b) — "Add a person" (§18.3; D2598: counted once something is 
     await act(async () => { pastMidnight() }); await settle()
     await doing(() => {})
     expect(effectiveToday(), 'the premise: the day has turned').not.toBe(opened)
-    expect(addFields().postIn, 'the form still shows the date it opened on, as today').toBe(opened)
+    /* (re-pointed by his D2826 and the plan's §8 / §1.3: a box he never set shows today, worked out in its own draw) */
+    expect(addFields().postIn, 'the box shows today').toBe(effectiveToday())
     expect(whatIsOpen(), 'still untouched: nothing').toBeNull()
     await postIn('2026-07-20')
     expect(named(), 'the post-in date moved by hand').toBe('addperson')

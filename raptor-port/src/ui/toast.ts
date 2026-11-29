@@ -10,6 +10,7 @@ export let toastT:any=null;
    command rolled back; nothing it said is true). Two places open one: the publish command (state/sched-commit.ts
    commitPublish, through HOOKS.toastBatch) and Admin → Users, for the notes it owes at one draw or as it goes — two
    pieces of open work closed at one moment, each note's words whole, side by side (ui/UsersPanel.tsx sayChanged) —
+   since his D2826 "Add a person"'s "…was not added to 142." among them, after the row's and Give access's —
    scoped, never a global "same breath" join: other code says a failure after
    a success on purpose (Astra 03). A batch opened inside a batch is the outer one's. */
 /* TWO NOTES ABOUT ONE DAY NAME IT ONCE (owner D837, 14 Oct 26 — the passing note N1; the words of record:

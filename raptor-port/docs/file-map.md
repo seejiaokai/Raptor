@@ -2346,3 +2346,20 @@ replaced by the mark's refusal — that step can no longer be made). **New (test
   with the saved roster moved on before the people store is enlisted, `finishPeopleWrite` and the people store's own
   `restore` and `write` outside a command that has enlisted it; a key object that answers two names stored under
   the name it was judged by — `engine/hooks.ts store.set`; the honest presses still saving).
+
+Chat A217, 29 Nov 26 — his D2826 and D2902: "Add a person" half typed when his own move to another squadron lands at
+midnight (Brief 1 of `docs/superpowers/briefs/2026-11-28-msq-s2-d2826-u2l-brief.md`, the orchestrator's (a)–(j)).
+**Changed:** `src/ui/UsersPanel.tsx` (the add form the third entry of the page's one record of open work — `AddOn`
+with his own home that day, `AddTyped` with its marks, `AddWork`; `judgeAdd` and its `moved` step, `stillHim`; the
+notes owed held as sentences, `sentenceOf`; the form judged on every draw, at every press as one of the others —
+`closedAtPress`, `otherAtPress`, `pressPaths`' `afterWrite` over three slots, Refuse a write outside them,
+`outsideWrite` — and as the page goes; Quals' "+ Add person" handed to the one judging, `useOpenRequest`; the Post in
+box showing today live, its pick marked by `onSelect`, Add sending the day drawn for the squadron the form was opened
+on; `addFormDiffers` by the marks; `adding` and `shutAdd` kept by name), `src/ui/useraccess-model.ts`
+(`notAddedWords`, his D2826 and D2902 words), `src/ui/toast.ts` (one comment), `src/ui/msq-guard-open.test.tsx` (A6's
+two lines re-pointed by the plan's §8: the box shows today; a date picked back on today still counted), `docs/ui-contracts.md`
+(Add a person's Post in box and its close at his own move). **New:** `src/ui/msq-s2-d2826.test.tsx` (his move with the
+form typed — Saber on the list alone, Hunter through the whole app, on 149 by a Plan and by a pick; the press with
+nothing redrawn; three notes in one line; no callsign; nothing typed; out of sight; Quals' route; after an add; the
+date; a plain midnight at a press; every press beside a changed form; his right lost at a press; the three closers
+called bare).

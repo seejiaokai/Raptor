@@ -7171,6 +7171,13 @@ the accounts — and carries every action on him** (D309, D310). Blocks, top to 
   app"), **Post in** `#accAddPostIn` (today — D308), Role `#accAddRole` once a sign-in is typed; **Add person** / **Add
   person and sign-in** `#accAdd`; the note "Makes his Quals row, and his sign-in if you give one. The Leave War counts him
   from the post-in date." Quals' "+ Add person" opens it with the Callsign/Name box ready (`ADMINOPEN`, as before).
+  Since his D2826 (29 Nov 26) the form is a piece of the page's open work: the Post in box he never picked shows today,
+  worked out in each draw (the plan's §8 — past midnight it reads the new day), and Add sends the day shown; a day he
+  picks, the one already shown included, is his and counts. When his own move to another squadron lands with the form
+  half typed it closes and the passing note says "You are 150’s from today, so Bandit was not added to 142." ("…so no
+  one was added to 142." with no callsign typed — D2902), for a master admin who keeps the page and an admin who loses
+  it alike; with nothing typed, or for any other change under it, it closes without a word. A press of Add judges first:
+  after his move nothing is sent. Pinned by `ui/msq-s2-d2826.test.tsx`.
 - **Guest view** (`#admGuestView`) — removed with the guest view (D2239, 20 Nov 26): the pane ends at Add a person, and
   nothing moves up into its place (pinned by `ui/reshape-b2-no-guest-switch.test.tsx`).
 
