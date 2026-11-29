@@ -174,6 +174,10 @@ deciding pictures, cropped: A run-2/01, run-3/03, run-26/01; B run-2/02, 15, 18;
 
 ## 11. Break tests
 
+Each fix's own test was run red before its fix — the break test of the surface it wires (chat 213's three, §16 finds 1–3;
+chat 214's, find 4: four tests red, 4 of 82, then 82 of 82). No other surface was changed after the walk, so no wider
+break run.
+
 ## 12. Errors seen
 
 None — no console or page error in any cited run of the three walkers.
@@ -188,7 +192,36 @@ None — no console or page error in any cited run of the three walkers.
 
 ## 14. The code reads (Astra and a fresh, blind Opus)
 
+After the walk and its fix, on an exported copy of c893bf8d3 (`D:/rc214a`: the evidence sheet, the walkers' reports, the
+scenario and walk briefs, this branch's handoff block, backlog line and skill notes taken out), the same brief
+(`docs/superpowers/briefs/2026-11-29-round3-words-read-brief.md`, the finder wording, D56, D785), each blind to the other
+and to the walk. Reports saved whole: `docs/handpass/parts/2026-11-29-round3-words-read-{astra,opus,security}.md`.
+- **Astra** (gpt-6-astra, high; about 6 minutes): 3 — (1) the OIL Earn puck hovers name who answered No (D2802) = the
+  sibling already for his look; (2) **a suspended MAN is still named**: "Only Hex, Ranger (who filed it) or an admin …"
+  with Hex's account off — **new, reproduced by the host** (a probe in `leavewar/groupwrite.test.ts`, run and removed);
+  (3) the member's closed-day award card keeps "Given by an admin — only an admin can change it." — the sibling already
+  for his look, Astra reading D2941 as covering it. Tidiness: the account check duplicates the account code's; the
+  warnhide header says every hide is keyed by words; OIL comments and test names still say the filer answered — filed.
+- **A fresh, blind Opus** (0.29 M tokens; about 12 minutes): 5 — (1), (2) the OIL Earn hovers (= Astra 1); (3) the
+  shared "for everyone" sentence names a filer who may not act — switch off, suspended, archived = §16 find 5, now also
+  reached by the chip move this branch sends there; (4) "Overlap …" heading over a "Misses …" sentence (the sibling,
+  D2427's, filed) — and **the scheduler page's short line "'overlap' replaces 'misses' everywhere" says more than
+  D2855's full row** (which names the Logic page's names, key and a puck's hover) — filed, a rules-page rewrite needing
+  its own two reads (D1738); (5) the member's award card (= Astra 3), read by this reader as a reading to put to him.
+- **The security read** (D1411 — the refusal now reads another person's account; a fresh Opus, 0.19 M): no hole — every
+  sentence sits behind the unchanged permission check. S1 (low): a member can tell from the line dropping a filer's name
+  that his account was suspended or made an admin, which only Admin → Users shows — **for his look**, beside Astra 2;
+  S2: at the database step a member may not read others' account rows — fails safe (the name dropped); S3: a man not on
+  the roster could print his raw id — **not reproduced** (the probe's man not on the roster still read "Hex"); S4: the
+  members' switch read is the viewer's squadron's — words only, the door decides right; filed with S2.
+- **What the host did with them:** no new code fix — every remaining finding needs words he has not seen (D2611) or is
+  his reading to settle; they go to him as the look page's questions (§16).
+
 ## 15. Gate counts
+
+GitHub's run on c893bf8d3 (the walk's fix): 26 checks passed, none failed (2 skipped by design — the PC gates, the
+deploy); Docs guard, Secrets scan and GitHub Pages green. On his PC: `ui/placeholderdoors.test.tsx` 82 of 82; the
+desktop re-walk 59 PASS · 0 FAIL · 0 errors. The full unit suite and the browser tests: GitHub's run (D1086).
 
 ## 16. What the check found, and each disposition
 
@@ -213,6 +246,27 @@ None — no console or page error in any cited run of the three walkers.
    W12, outside its EXPECTED line; B run-2/99) — older than this branch; the same cause chat 213 fixed for the one-man
    line (find 2). Its fix needs words he has not seen — with the filer dropped, "Only an admin can change this for
    everyone." — so by his D2611 the reading goes to him first: **a question at his look**, recommended; filed meanwhile.
+
+**From the code reads (chat 214, §14):**
+6. The one-man line names the MAN while he cannot sign in — Hex's account suspended: "Only Hex, Ranger (who filed it) or
+   an admin …" (Astra 2; reproduced by the host) — new in this branch's sentence. Its fix needs words he has not seen
+   ("Only Ranger (who filed it) or an admin …", "Only an admin …") and weighs against S1 (the line then tells another
+   member the account was suspended) — **one question at his look with find 5 and S1**; filed meanwhile.
+7. The member's closed-day award card (Astra 3, Opus 5) — the readers split on whether D2941 already covers it: **a
+   question at his look**, recommended yes ("Awarded by hand by an admin."); not built.
+8. The OIL Earn puck and row hovers naming who answered (Astra 1, Opus 1–2) — new words needed (D2802, D2611, D2441):
+   **a question at his look**, recommended a small job of its own (drafted, a fresh Fable adjusting, put to him).
+9. The scheduler page's "'overlap' replaces 'misses' everywhere" says more than D2855 (Opus 4) — **filed**, a rules-page
+   rewrite with its own two reads (D1738).
+
+**The re-walk (chat 214):** walker B's desktop script re-run whole on the frozen build of c893bf8d3 (`index-EkJg4JaX.js`,
+`B/rewalk-1`, 99 pictures): 59 PASS · 0 FAIL · 32 RECORD · 0 errors — the Delete key on the ALL AVAIL input and on the
+input of several both say "Only Ranger — who filed it — or an admin can delete this for everyone" (host opened
+`rewalk-1/18`).
+
+**Walk:** `docs/handpass/2026-11-29-round3-words.md` · 597 pictures cited (A 156, B 246 + re-walk 99, C 96) · 20
+surfaces (the roll-call §4's places) · 18 scenarios, every opener of the input window and every close of each window ·
+MISSING: 1 fixed red-first (find 4); 5 to him at his look (finds 5–8, S1); 1 filed (find 9).
 
 **To him, with pictures, not changed (lesson 33 — siblings; lesson 32 — readings):**
 - **From the walk:** W3 — the man moved to the other front seat of the same line, or the line's times moved: stays
