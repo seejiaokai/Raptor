@@ -166,7 +166,14 @@ test('"not his to change", a permission, passes', () => {
     '// the squadron isn\'t his to change; the squadron isn’t his to change either',
     '// The squadron is not (his to change): keep the controls disabled.',
     '// The squadron is no longer ("his to change"): keep the controls disabled.',
-    '// a line not his\n// to change is greyed with its reason']) {
+    '// a line not his\n// to change is greyed with its reason',
+    '// The squadron is not [his to change]: keep the controls disabled.',
+    '// The squadron is not `his to change`: keep the controls disabled.',
+    /* the fresh Opus read (chat 212): a helper word after the negation, the sister phrase, the three untested forms */
+    '// it can never be his to change', '// it must not be his to change', '// it would no longer be his to change',
+    '// it won\'t be his to change', '// it can\'t be his to change', '// it cannot be his to change',
+    '// it is not ever his to change', '// the days aren\'t his to change', '// the days weren\'t his to change',
+    '/* the squadron in view is not for him to change (D2317) */', '// it was never for him to change']) {
     assert.deepEqual(fails(`${p}\nconst y = 2\n`), [], p)
   }
 })
@@ -180,6 +187,12 @@ test('every other "his to change" is still a reading', () => {
     '// new words his to change',
     '// Kestrel (149\'s admin) on 149: his to change.',
     '// nothing here is not shown; his to change: any row counts',
+    '// And the build\'s: "planned" includes every row, filed or not (his to change).',
+    '// And the build\'s: "planned" includes every row, filed or not\n// (his to change).',
+    /* a blank comment line ends the sentence, so a "not" above it never reaches the line below (the fresh Opus read) */
+    '// "planned" leaves out the rows that are not\n//\n// his to change: drafts are left out',
+    '/* "planned" leaves out the rows that are not\n\n   his to change: drafts are left out */',
+    '// it is for him to change: any row counts',
     '// the days are his to\n// change: any row counts']) {
     assert.equal(fails(`${p}\nconst y = 2\n`).length, 1, p)
   }

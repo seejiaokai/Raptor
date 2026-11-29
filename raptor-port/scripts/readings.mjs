@@ -36,16 +36,20 @@ const SRC = 'raptor-port/src'
 const ROWS_DIRS = ['.claude/decisions-full', '.claude/rules/decisions']   // a new row sits in its area file until the mover runs
 const CODE = /\.(ts|tsx|js|jsx|mjs|cjs|css)$/
 /* The free words of a reading, any case, apostrophe straight or curly, words split by any white space (a comment's line
-   break is folded to a space before this runs). Every phrase names a reading. Left out on purpose: "his call" (it
-   matches "his callsign") and "his to rule on" (an approval), and "his to change" right after "not", "never" or "no
-   longer" — a bracket or a quote mark between allowed — for the app says that of its own people as a permission ("the
-   squadron in view is not his to change (D2317)"), and a reading always leaves him free to change; every other "his to
-   change" stays a reading, as punctuation cannot tell the two apart ([READINGS-CHECK-NARROW], Astra's read, chat 212). */
-const NOT_BEFORE = "(?<!\\b(?:not|never|no\\s+longer|isn['’]t|aren['’]t|wasn['’]t|weren['’]t)\\s+(?:\\(\\s*)?[\"'“‘]?)"
+   break is folded to a space before this runs, a blank comment line to a line break). Every phrase names a reading.
+   Left out on purpose: "his call" (it matches "his callsign") and "his to rule on" (an approval), and "his to change" or
+   "for him to change" right after "not", "never", "no longer", "cannot" or "isn't / can't / won't …" — "be", "been" or
+   "ever" after it, a bracket or a quote mark between allowed, never "or not" ("filed or not (his to change)"), never
+   across a blank comment line — for the app says that of its own people as a permission ("the squadron in view is not
+   his to change (D2317)"), and a reading always leaves him free to change; every other "his to change" stays a reading,
+   as punctuation cannot tell the two apart ([READINGS-CHECK-NARROW]; Astra's two reads and a fresh Opus read, chat 212). */
+const SP = '[^\\S\\n]'                                    // white space within a paragraph of the comment
+const NOT_BEFORE = `(?<!\\b(?:(?<!\\bor${SP}+)not|never|no${SP}+longer|cannot|(?:is|are|was|were|wo|ca|must|should|would|could)n['’]t)${SP}+(?:(?:be|been|ever)${SP}+)?(?:[(\\[]${SP}*)?["'“‘\`]?)`
 const PHRASE_SRC = [
   `${NOT_BEFORE}his\\s+to\\s+change`,
+  `${NOT_BEFORE}for\\s+him\\s+to\\s+change`,
   'his\\s+to\\s+(?:decide|settle|rule(?!\\s+on\\b))',
-  'for\\s+him\\s+to\\s+(?:change|decide|rule(?!\\s+on\\b))',
+  'for\\s+him\\s+to\\s+(?:decide|rule(?!\\s+on\\b))',
   'pending\\s+his\\s+ruling',
   "(?:agents['’]|(?:agent|builder|build|host|opus|fable|claude)['’]s)(?:\\s+[a-z-]+){0,2}?\\s+(?:readings?|interpretations?)",
   '(?:my|our)\\s+readings?',
@@ -167,7 +171,7 @@ function fold(comment) {
   let folded = ''
   const at = [], breaks = [0]
   for (const s of comment.segs) {
-    if (folded) folded += ' '
+    if (folded) folded += s.words.trim() ? ' ' : '\n'      // a blank line ends a paragraph: no negation reaches past it
     if (!s.words.trim()) breaks.push(folded.length)
     at.push([folded.length, s.line]); folded += s.words
   }
