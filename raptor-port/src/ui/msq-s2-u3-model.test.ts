@@ -25,6 +25,7 @@ import { saveAccess, updateAccount, accountsLoad } from '../state/accounts'
 import { unitsLoad, todayIso, unitById, addUnit, placeOfOn } from '../state/units'
 import { archivePerson } from '../leavewar/sync'
 import { deletePerson } from '../state/person-delete'
+import { updatePersonField } from '../state/quals-write'
 import { rosterOf } from '../engine/roster'
 import { PEOPLE } from '../engine/people'
 
@@ -187,6 +188,19 @@ describe('decision 14 — the CAT choices come from everyone the filter governs,
     const rows = v.folds.find(x => x.unit === 'u142')!.rows
     expect(rows.length).toBeGreaterThan(0)
     expect(rows.every(pid => catOf(pid) === only142[0])).toBe(true)
+  })
+  /* (fix round 1 — the read of four's Astra 2: the same ticks govern the Archived fold, so its men's CATs are offered —
+     the page's own archived men's, never another squadron's: R6) */
+  it('a CAT only an archived man holds: offered on his own squadron\'s page, whose Archived fold its tick keeps him in; pin: not on another squadron\'s page', () => {
+    signInAs('saber')
+    const man = liveOf('u142').find(pid => seatOf(pid) !== 'Personnel' && ![PID.saber, PID.hunter, PID.ranger].includes(pid))!
+    expect(view('u142').cats.concat(view('u149').cats), 'the premise: nobody holds FI').not.toContain('FI')
+    expect(updatePersonField(man, { cat: 'FI' } as any), 'setup: Saber makes him CAT FI').toBeNull()
+    expect(archivePerson(man).bad, 'setup: and archives him').toBeNull()
+    unitsLoad(); accountsLoad()
+    expect(view('u142').cats, 'offered on 142\'s page').toContain('FI')
+    expect(view('u142', '', { ...NO_FILTER, cat: ['FI'] }).archived, 'its tick keeps him in 142\'s Archived fold').toEqual([man])
+    expect(view('u149').cats, 'pin: not on 149\'s page').not.toContain('FI')
   })
 })
 

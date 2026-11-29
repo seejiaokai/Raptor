@@ -783,8 +783,10 @@ function ShortSub(p: { pid: string; a: Account | undefined; person: any; unit: s
   const role = shortRoleOf(p.a)
   const holds = holdsHereOf(p.a, p.unit)
   const plans = !!holds && holds.startsWith('also plans')
+  /* (`od-ssub` — the short row's own line: his role in words at every width, each piece one space from the last —
+     postout.css; fix round 1, walker D's F1 and L3) */
   return (
-    <span className="acc-sub">
+    <span className="acc-sub od-ssub">
       {seatText(p.person)}
       {role && <span className="od-rw"> · {role}</span>}
       {holds && <span className="od-plans" data-testid={`${plans ? 'plans' : 'views'}-${p.pid}`}> · {holds}</span>}
@@ -1454,8 +1456,17 @@ function useRingLanding(ring: Ring, open: string | null, w: LandWrites): { ringP
    his home's group — is not "still listed" where it was: it closes, silently, as before U3 (the fifth round's finding 2:
    never brought back open with a pick its Save would give). A row ON the page when it is carried follows him, drawn
    open (R5).) */
-type PageAt = { drawn: boolean; shown: boolean; q: string; filt: UsersFilter; arch: boolean | null; fold: Folds; place: string | null; wrote: number; still: boolean }
-type ListAt = { q: string; filt: UsersFilter; arch: boolean | null; place: string | null }
+/* (…AND WHETHER HE STOOD ON PEOPLE — `people` (U3's fix round 1 — the read of four's Fable F1 and Opus 1, one root): a
+   Plan holder stands on People AND under his home's heading (decision 1), and a row pressed open UNDER THE HEADING keeps
+   its place when his Plan goes — the heading holds him either way — so `place` alone let that copy past both guards. What
+   they guard is "his Plan is what the screen showed": held here as the one fact a Plan gives the page — he is on People —
+   whichever of his two rows was pressed. A row he put away whose man has since left People is not "still listed": it
+   closes, silently (stillListed); a press on a screen whose People no longer says of him what it showed, nothing
+   redrawn, is refused with the note (UsersPanel's listedNow). A row ON the page when he is regrouped is still carried, R5.) */
+type PageAt = { drawn: boolean; shown: boolean; q: string; filt: UsersFilter; arch: boolean | null; fold: Folds; place: string | null; people: boolean; wrote: number; still: boolean }
+type ListAt = { q: string; filt: UsersFilter; arch: boolean | null; place: string | null; people: boolean }
+/* is this man's row among People's on this list — a man of the page's own, or a Plan holder of its squadron */
+const onPeople = (v: UsersView, pid: string | null): boolean => !!pid && v.groups.some(g => g.rows.includes(pid))
 type SeenAt = PageAt & { pid: string; at: ListAt | null }
 const hisOwnAsBefore = (was: PageAt, now: PageAt): boolean =>
   was.shown === now.shown && was.q === now.q && was.filt === now.filt && was.arch === now.arch && was.fold === now.fold
@@ -1468,6 +1479,7 @@ function stillListed(pid: string | null, seen: SeenAt | null, unit: string, toda
   const v = usersView(unit, today, seen.at.q, seen.at.filt)
   return rowInView(v, pid, seen.at.arch ?? (!!seen.at.q && v.archived.length > 0))
     && (seen.at.place === null || openPlace(v, pid, openAt) === seen.at.place)
+    && !(seen.at.people && !onPeople(v, pid))
 }
 /* A SHORT ROW'S PICK THAT NOW EQUALS THE LINE HE HOLDS — by another admin's change, or the admin's own Undo — let go on
    the draw that finds it so (the sixth round — the fresh Opus 1's finding 2; ForeignEditor's comment): the row is then
@@ -1539,8 +1551,8 @@ function useOpenWorkJudged(
     } else {
       if (pickNowHeld(pid, on, t)) next = { ...next, row: { ...r, typed: { ...t, pick: null } } }
       /* (the list as it stood is taken afresh only on a draw the row is on the page; out of sight it is carried) */
-      if (!was || was.drawn !== j.now.drawn || was.place !== j.now.place || !hisOwnAsBefore(was, j.now))
-        see({ pid, ...j.now, at: j.now.drawn || !was ? { q: j.now.q, filt: j.now.filt, arch: j.now.arch, place: j.now.place } : was.at })
+      if (!was || was.drawn !== j.now.drawn || was.place !== j.now.place || was.people !== j.now.people || !hisOwnAsBefore(was, j.now))
+        see({ pid, ...j.now, at: j.now.drawn || !was ? { q: j.now.q, filt: j.now.filt, arch: j.now.arch, place: j.now.place, people: j.now.people } : was.at })
     }
   }
   /* THE ROW A LANDING OPENS ("Edit on 142 →" — S2's step U3, his D2652 N5; useRingLanding's `openFor`): taken here, in
@@ -1900,6 +1912,16 @@ function openPlace(v: UsersView, pid: string | null, at: string): string | null 
    a match opens its heading) or his tap; else his tap (R4: cleared, each heading is again as he left it) */
 const foldOpen = (f: UsersFold, fo: Folds, searching: boolean, rowPlace: string | null): boolean =>
   f.unit === rowPlace || (searching ? (fo.q[f.unit] ?? (f.matched || !!fo.tap[f.unit])) : !!fo.tap[f.unit])
+/* THE OPEN ROW ON THE PAGE, FOR ESCAPE (useEscRow's `row`): named `place|pid` — the list its place names (People's, a
+   group's, the Archived fold's), his row in it; else his row wherever the page draws it, the open one first */
+const ARCH_AT = '#'
+function escRowAt(key: string): HTMLElement | null {
+  const cut = key.indexOf('|'), at = key.slice(0, cut), who = `.acc-row[data-person="${CSS.escape(key.slice(cut + 1))}"]`
+  const list = at === ARCH_AT ? '#accArchList' : at === PEOPLE_AT ? '[data-testid="acc-groups"]'
+    : `[data-testid="acc-folds"] .acc-list[data-unit="${CSS.escape(at)}"]`
+  return document.querySelector<HTMLElement>(`${list} ${who}`)
+    ?? document.querySelector<HTMLElement>(`.od-row-on${who}`) ?? document.querySelector<HTMLElement>(who)
+}
 /* the words on a group's heading, the arrow as the Archived fold's: "▸ 142 · 38 people" (D2629; W6.folded) */
 const foldWords = (f: UsersFold, open: boolean): string => `${open ? '▾' : '▸'} ${f.head}`
 
@@ -2063,16 +2085,25 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   const archOpenNow = archOpen ?? (!!q && archShown.length > 0)
   /* where the open row is drawn (openPlace — one opened row a page), and which group is drawn open (foldOpen) */
   const rowPlace = openPlace(view, editing, openAt)
-  const isOpen = (f: UsersFold): boolean => foldOpen(f, folds, !!q, rowPlace)
+  /* …AND WHERE THE OPEN ROW IS HELD while his search or a tick hides it (fix round 1 — the read of four's Astra 1, the
+     walkers' F-L1): its place on the list with no search and no tick. The group holding the open row stays drawn open
+     WHATEVER THE SEARCH DOES (decision 3) — a search that hides the row's man included: the row is still held, with what
+     he picked, so its heading stays open (on whatever the search leaves in it — the man it hides is not drawn for it),
+     and a press folding that heading closes the row as its Cancel does (his D2654 E9h), seen or not. */
+  const heldPlace = rowPlace ?? (editing ? openPlace(usersView(unit, today, '', NO_FILTER), editing, openAt) : null)
+  const isOpen = (f: UsersFold): boolean => foldOpen(f, folds, !!q, heldPlace)
   /* is this man on the page's list at a press — PressAt's `listed`, above (the tenth round) — AND, FOR THE OPEN ROW, STILL
      WHERE THE SCREEN PRESSED SHOWED HIM (U3): a regrouping by no act of his (a Plan taken: People → his home's group) is
      drawn, and kept, on the next draw (openPlace, R5); but a press on a screen that still shows him where he no longer
      stands, nothing redrawn, is a press on a row that changed under it — refused with the note, as the tenth round's
      `listed` refused a man who had left the list (the security reader's F1 of the ninth read, kept for the Plan holder
-     who since U3 stays on the page under his home's group) */
+     who since U3 stays on the page under his home's group) — AND STILL ON PEOPLE, OR OFF IT, AS THAT SCREEN SHOWED HIM
+     (`rowOnPeople` — fix round 1, PageAt's `people`): opened under his home's heading the row's place never moves, so
+     the place alone let that copy's Save through; either way round — a Plan taken, or one given, unseen — is refused */
+  const rowOnPeople = onPeople(view, editing)
   const listedNow = (pid: string): boolean => {
     const v = usersView(pageUnit('own'), todayIso(), q, filt)
-    return rowInView(v, pid, archOpenNow) && (pid !== editing || openPlace(v, pid, openAt) === rowPlace)
+    return rowInView(v, pid, archOpenNow) && (pid !== editing || (openPlace(v, pid, openAt) === rowPlace && onPeople(v, pid) === rowOnPeople))
   }
   /* ALL OPEN WORK IS JUDGED AGAIN ON THIS DRAW (useOpenWorkJudged) — here, once the list is worked out, because the
      judging asks whether the row is on it: by what each entry was started on, and the row by the page around it as it
@@ -2084,7 +2115,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   /* (…and, while it is out of sight, whether its man would still be on the list as it stood when his row was last on the
      page — stillListed, above) */
   const still = stillListed(editing, seen, unit, today, openAt)
-  useOpenWorkJudged(work, setWork, setSeen, { closedNow, seen, now: { drawn, shown, q, filt, arch: archOpen, fold: folds, place: rowPlace, wrote, still }, shown, openAdd, openFor })
+  useOpenWorkJudged(work, setWork, setSeen, { closedNow, seen, now: { drawn, shown, q, filt, arch: archOpen, fold: folds, place: rowPlace, people: rowOnPeople, wrote, still }, shown, openAdd, openFor })
   useNoteAsPageGoes(work, drawn)
   /* closing a piece of open work, and running a press's write — pressPaths, above (the page at this press: PressAt) */
   const { closeRow, closeGive, addFound, rowWrite, giveWrite, addWrite, outsideWrite } = pressPaths(work, setWork, setSeen, {
@@ -2111,26 +2142,32 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
     setOpenAt(at)
     /* (where it stands: the place pressed — none for an archived man's row, in the Archived fold alone) */
     const place = P(pid)?.archived ? null : at
-    setSeen({ pid, drawn: shown, shown, q, filt, arch: archOpen, fold: folds, place, wrote, still: true, at: { q, filt, arch: archOpen, place } })
+    /* (…and whether the screen pressed shows him on People — PageAt's `people`) */
+    const people = onPeople(view, pid)
+    setSeen({ pid, drawn: shown, shown, q, filt, arch: archOpen, fold: folds, place, people, wrote, still: true, at: { q, filt, arch: archOpen, place, people } })
   }
   /* A HEADING PRESSED (U3): where the open row stands in that group and the press folds it, the row closes first as its
      Cancel does — nothing written, no note, what was picked dropped (his D2654 E9h, as recommended) — then the fold. A
      press while a search is typed holds until the search changes (Folds' `q`); otherwise it is his tap. */
   const pressFold = (f: UsersFold) => {
     const open = isOpen(f)
-    if (open && rowPlace === f.unit) closeRow()
-    setFolds(fo => (q ? { ...fo, q: { ...fo.q, [f.unit]: !open } } : { ...fo, tap: { ...fo.tap, [f.unit]: !open } }))
+    /* (the held place: the row closes whether or not the search shows it — fix round 1. And a fold pressed over his open
+       row is his fold of that heading, kept when the search changes — his tap as well as the press during the search —
+       so the group he folded over it is not drawn open again the moment he clears the search.) */
+    const over = open && heldPlace === f.unit
+    if (over) closeRow()
+    setFolds(fo => (q ? { tap: over ? { ...fo.tap, [f.unit]: false } : fo.tap, q: { ...fo.q, [f.unit]: !open } } : { ...fo, tap: { ...fo.tap, [f.unit]: !open } }))
   }
   /* Give access's button: a fresh form from the request, on his screen as it opens */
   const openGive = (r: AccessRequest) => { openWork('give', { id: r.id, ...giveFrom(r), drawn: { onScreen: shown } }) }
   /* ESCAPE CLOSES THE OPENED ROW AS ITS CANCEL DOES ((p), his D2396): nothing saved, no question, the keys back on the row;
      an open Filter panel answers first. Only while the row is on his screen: Users chosen, the row not hidden by a tick
      or the search. */
-  /* (the opened one where he stands in two places — decision 1 — else his one row) */
-  useEscRow(drawn ? editing : null,
-    pid => document.querySelector<HTMLElement>(`.acc-row.od-row-on[data-person="${CSS.escape(pid)}"]`)
-      ?? document.querySelector<HTMLElement>(`.acc-row[data-person="${CSS.escape(pid)}"]`),
-    closeRow, FILTER_ESC)
+  /* (WHERE HE STANDS IN TWO PLACES — decision 1 — THE COPY THAT WAS OPENED, open and closed alike: the row is named to
+     Escape by its place and its man (`place|pid` — People, a group's squadron, or none for the Archived fold's), so the
+     keys go back to the row just closed and never to his other copy higher up the page (fix round 1 — the read of four's
+     Astra 3); where a regrouping has since taken him from that place, his row wherever the page now draws it) */
+  useEscRow(drawn && editing ? `${rowPlace ?? ARCH_AT}|${editing}` : null, escRowAt, closeRow, FILTER_ESC)
   /* (the ring on his one row where he stands in two places: People's where he is there, else his group's — a landing
      opens his group for him only where he is not on People: landFold) */
   const ringAt = ringPid && !view.groups.some(g => g.rows.includes(ringPid)) ? view.folds.find(f => f.rows.includes(ringPid))?.unit ?? PEOPLE_AT : PEOPLE_AT

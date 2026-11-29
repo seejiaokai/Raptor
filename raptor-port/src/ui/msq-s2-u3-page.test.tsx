@@ -16,6 +16,8 @@
    The cast: Saber (master admin, home 142), Hunter (142's admin, Plan of 149, View of 150), Ranger (142's member, View
    of 149 and of 150), Kestrel (149's own admin), Osprey (149's member), Mako (150's own admin). Each test seen failing
    first on the page before Pass B, except where named "pin:". */
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { withThird, third, signInAs, PID, ACCT } from '../test-support/msq-world'
@@ -283,5 +285,129 @@ describe('decision 2 — the short row\'s markup carries no account id', () => {
     await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
     expect(p.$('.acc-edit')!.getAttribute('data-editing'), 'the opened short row names the man, never his account').toBe(PID.ranger)
     expect(p.ownRow(PID.osprey)!.getAttribute('data-acct'), 'pin: 149\'s own').toBe(ACCT.osprey)
+  })
+})
+
+/* U3'S FIX ROUND 1 (the brief docs/superpowers/briefs/2026-11-30-msq-s2-u3-fix1-brief.md, faults B–E; fault A's tests
+   stand beside msq-s2-rejudge10 §60). Each seen failing first on U3 as built, except where named "pin:". */
+describe('fix round 1, C — a search that hides the open row\'s man still keeps his group open, and its fold cancels the row (decision 3, D2654 E9h; Astra 1, the walkers\' F-L1)', () => {
+  it('Kestrel finds "Ranger", opens his row under 142 and picks None; he types "Osprey": the row is still held, "▾ 142" still open — on nobody, Ranger not drawn for it', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.find('Ranger')
+    await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
+    await p.pickLine('u149', 'none')
+    expect(workOn('userrow'), 'the premise: counted').toBe(true)
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.find('Osprey')
+    expect({ held: workOn('userrow'), open: p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), drawn: !!p.rowIn('u142', PID.ranger), notes: notes() })
+      .toEqual({ held: true, open: 'true', drawn: false, notes: 0 })
+    /* cleared, nothing dropped: the row back, open, his pick in it */
+    await p.find('')
+    expect({ row: !!p.rowIn('u142', PID.ranger)?.querySelector('.acc-edit'), pick: p.pressed('u149'), notes: notes() }).toEqual({ row: true, pick: 'none', notes: 0 })
+  })
+  it('Kestrel opens 142, opens Ranger\'s row, picks None, types "Osprey" and folds 142: the row is cancelled unseen — not counted, nothing saved, no note; cleared, 142 is folded and his row, opened again, shows his line as stored', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.fold('u142')
+    await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
+    await p.pickLine('u149', 'none')
+    await p.find('Osprey')
+    expect(p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), 'the premise: still open').toBe('true')
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.fold('u142')
+    expect({ held: workOn('userrow'), line: levelIn(ACCT.ranger, 'u149', todayIso()), notes: notes() }).toEqual({ held: false, line: 'view', notes: 0 })
+    await p.find('')
+    expect(p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), 'his fold over his row is kept when the search changes').toBe('false')
+    await p.fold('u142')
+    await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
+    expect(p.pressed('u149')).toBe('view')
+  })
+  it('pin: a row opened on People and hidden by the search holds no group open — Kestrel opens Hunter on People, types "Osprey": 142 stays folded', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(p.ownRow(PID.hunter)!.querySelector('.acc-tap'))
+    await p.pickLine('u149', 'view')
+    await p.find('Osprey')
+    expect({ held: workOn('userrow'), open: p.$('[data-fold="u142"]')!.getAttribute('aria-expanded') }).toEqual({ held: true, open: 'false' })
+  })
+})
+
+describe('fix round 1, D — the Filter offers a CAT only an archived man of the page holds (decision 14; Astra 2)', () => {
+  it('Kestrel adds Finch (CAT FI) to 149 and archives him: FI is still offered, and its tick keeps him in the Archived fold', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    const type = async (sel: string, value: string) => { await act(async () => { fireEvent.change(p.$(sel)!, { target: { value } }) }) }
+    await p.press(p.$('#accFilter'))
+    expect(p.$('[data-ftick="cat:FI"]'), 'the premise: nobody holds FI').toBeNull()
+    await p.press(p.$('#accFilter'))
+    await p.press(p.$('#accAddOpen'))
+    await type('#accAddCs', 'Finch'); await type('#accAddIni', 'FN'); await type('#accAddSeat', 'FCP'); await type('#accAddCat', 'FI')
+    await p.press(p.$('#accAdd'))
+    await p.press(p.$('#accAddCancel'))
+    const pid = Object.keys(PEOPLE).find(id => P(id)?.cs === 'Finch')!
+    expect(pid, 'Finch was added through the form').toBeTruthy()
+    await p.press(p.ownRow(pid)!.querySelector('.acc-tap'))
+    await p.press(p.$('#accEdArchive'))
+    await p.press(p.$('#accArchToggle'))
+    expect(p.$(`#accArchived .acc-row[data-person="${pid}"]`), 'the premise: Finch in 149\'s Archived fold').not.toBeNull()
+    await p.press(p.$('#accFilter'))
+    expect(p.$('[data-ftick="cat:FI"]'), 'FI still offered').not.toBeNull()
+    await p.press(p.$('[data-ftick="cat:FI"]'))
+    expect(p.$(`#accArchived .acc-row[data-person="${pid}"]`), 'kept by its tick').not.toBeNull()
+  })
+})
+
+describe('fix round 1, E — Escape gives the keys back to the copy that was opened (decision 1; Astra 3)', () => {
+  it('Kestrel opens Hunter\'s row under 142, the keys on Cancel, and presses Escape: closed, the keys on his row under 142 — not on his People row', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.fold('u142')
+    await p.press(p.rowIn('u142', PID.hunter)!.querySelector('.acc-tap'))
+    const cancel = p.rowIn('u142', PID.hunter)!.querySelector<HTMLElement>('#accEdCancel')!
+    cancel.focus()
+    expect(document.activeElement, 'the premise: the keys in the opened row').toBe(cancel)
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    expect(p.$('.acc-edit')).toBeNull()
+    expect(document.activeElement).toBe(p.rowIn('u142', PID.hunter)!.querySelector('.acc-tap'))
+    expect(document.activeElement).not.toBe(p.ownRow(PID.hunter)!.querySelector('.acc-tap'))
+  })
+  it('pin: opened on People with 142 open too, Escape gives the keys back to his People row', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.fold('u142')
+    await p.press(p.ownRow(PID.hunter)!.querySelector('.acc-tap'))
+    p.ownRow(PID.hunter)!.querySelector<HTMLElement>('#accEdCancel')!.focus()
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    expect(p.$('.acc-edit')).toBeNull()
+    expect(document.activeElement).toBe(p.ownRow(PID.hunter)!.querySelector('.acc-tap'))
+  })
+})
+
+/* B — the page's own style sheets put into the test's page (jsdom reads a sheet's plain rules in their order and none
+   inside a width rule, so this is the page wider than a phone). The gap itself is the walk's to see. */
+describe('fix round 1, B — a short row says his role in words on a desktop too (drawn u6-d-folded-crop, s2-16-d-admin-opened-crop; walker D\'s F1 and L3)', () => {
+  const sheet = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8')
+  it('Kestrel on 149\'s page, wider than a phone: Hunter\'s "· admin" and Saber\'s "· master admin, full access" show under 142 and on People; pin: a whole row still leaves its role to the badge beside it', async () => {
+    const style = document.createElement('style')
+    style.textContent = sheet('./scheduler/15-admin-help.css') + sheet('./postout.css')
+    document.head.appendChild(style)
+    try {
+      signInAs('kestrel')
+      const page = render(<div id="page-admin"><Live /></div>)
+      const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
+      await act(async () => { fireEvent.click($('[data-testid="acc-folds"] [data-fold="u142"]')!) })
+      const word = (row: HTMLElement | null) => row!.querySelector<HTMLElement>('.od-rw')!
+      const under = (pid: string) => $(`[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row[data-person="${pid}"]`)
+      const own = (pid: string) => $(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`)
+      expect([word(under(PID.hunter)).textContent, word(under(PID.saber)).textContent]).toEqual([' · admin', ' · master admin, full access'])
+      expect([under(PID.hunter), under(PID.saber), own(PID.hunter)].map(r => getComputedStyle(word(r)).display), 'the short rows\' role words').toEqual(['inline', 'inline', 'inline'])
+      expect(getComputedStyle(word(own(PID.osprey))).display, 'pin: Osprey\'s whole row').toBe('none')
+      /* one space each side of every dot: no gap between the pieces, each keeping its own leading space */
+      const sub = under(PID.hunter)!.querySelector<HTMLElement>('.acc-sub')!
+      expect([getComputedStyle(sub).columnGap, getComputedStyle(sub.querySelector<HTMLElement>('.od-plans')!).whiteSpace, getComputedStyle(word(under(PID.hunter))).whiteSpace])
+        .toEqual(['0px', 'pre-wrap', 'pre-wrap'])
+      expect(sub.textContent).toBe('Pilot · CAT IP · admin · also plans 149')
+    } finally { style.remove() }
   })
 })

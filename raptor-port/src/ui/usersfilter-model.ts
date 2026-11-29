@@ -112,7 +112,10 @@ export function usersView(unit: string, iso: string, query: string, f: UsersFilt
   })
   const n = filterCount(f)
   const held = new Set<string>()
-  const everyone = [...all.own, ...all.planners, ...(searching ? foldsOf(unit, iso, '') : fl).flatMap(x => x.rows)]
+  /* (…the page's own archived men too — the same ticks govern the Archived fold, so a CAT only an archived man of the
+     page holds stays offered (fix round 1 — the read of four's Astra 2); never another squadron's archived men: no list
+     of the page's holds them — R6) */
+  const everyone = [...all.own, ...all.planners, ...all.archived, ...(searching ? foldsOf(unit, iso, '') : fl).flatMap(x => x.rows)]
   for (const pid of everyone) { const c = catOf(pid); if (c) held.add(c) }
   for (const c of f.cat) held.add(c)
   return {

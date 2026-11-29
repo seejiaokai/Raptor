@@ -27,7 +27,7 @@
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { StrictMode, useState } from 'react'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { withThird, signInAs, PID, ACCT, SIGN, on, type Who } from '../test-support/msq-world'
+import { withThird, third, signInAs, PID, ACCT, SIGN, on, type Who } from '../test-support/msq-world'
 import { UsersPanel } from './UsersPanel'
 import { useVersion } from './useStore'
 import { changedWhileOpenWords } from './useraccess-model'
@@ -41,6 +41,7 @@ import { rosterOf } from '../engine/roster'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { todayIso, unitsLoad } from '../state/units'
 import { notify } from '../state/store'
+import { globalUndo } from '../undo/timeline'
 import { pickSquadron } from '../state/pick'
 import { pageUnit } from '../state/perms'
 import { HOOKS } from '../engine/hooks'
@@ -259,6 +260,97 @@ describe('§60 — a press after the man left the page\'s list by another admin\
       savedNotes: calls().filter(n => n === 'Saved').length,
       editorOpen: !!page.container.querySelector(editor),
     }).toEqual({ held: null, changedNotes: 1, savedNotes: 0, editorOpen: false })
+  })
+})
+
+/* U3'S FIX ROUND 1 (the brief docs/superpowers/briefs/2026-11-30-msq-s2-u3-fix1-brief.md, fault A — the read of four's
+   Fable F1 and Opus 1, one root; their proofs kept here): since U3 a Plan holder stands on People AND under his home's
+   heading (the U3 brief's decision 1), and the two guards above — the press's `listed`, the put-away row's `still` — knew
+   only the open row's PLACE. Opened under the heading, the place never moves when his Plan goes, so that copy's Save
+   wrote. Now the page also holds whether the screen showed him on People (PageAt's `people`), whichever row was pressed.
+   Each "under his home's heading" case seen failing first on U3 as built; each "control" held before and holds now. */
+describe('§60, at U3 — the same press on the Plan holder\'s OTHER row, under his home\'s heading, writes nothing either', () => {
+  const fold = (u: string) => `[data-testid="acc-folds"] [data-fold="${u}"]`
+  const under = (u: string, pid: string) => `[data-testid="acc-folds"] .acc-list[data-unit="${u}"] .acc-row[data-person="${pid}"]`
+  const onPeople = (pid: string) => `[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`
+  function saberOn149() {
+    const page = render(<Live />)
+    const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+    const click = async (s: string) => { await act(async () => { fireEvent.click($(s)!) }) }
+    const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
+    return { $, click, find }
+  }
+  /* (b) — Fable's proof 1, Opus's proof 2: Saber opens Hunter's short row, picks View to lower his Plan; Kestrel takes
+     the Plan; nothing redrawn; Save */
+  async function saveUnseen(where: 'people' | 'fold') {
+    signInAs('saber')
+    expect(saveAccess(ACCT.kestrel, { role: 'admin', master: true }), 'setup: Kestrel made a master admin').toBeNull(); reload()
+    await act(async () => { await pickSquadron('u149') })
+    const { $, click } = saberOn149()
+    if (where === 'fold') await click(fold('u142'))
+    await click(`${where === 'fold' ? under('u142', PID.hunter) : onPeople(PID.hunter)} .acc-tap`)
+    expect($(`${where === 'fold' ? '[data-testid="acc-folds"]' : '[data-testid="acc-groups"]'} .acc-edit[data-short="1"] [aria-pressed="true"]`)?.getAttribute('data-line'), 'premise: his short row open there, showing his Plan').toBe('plan')
+    await click('.acc-edit[data-short="1"] [data-line="view"]')
+    expect(as('kestrel', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } })), 'Kestrel takes Hunter\'s Plan of 149').toBeNull(); reload()
+    vi.mocked(HOOKS.toast).mockClear()
+    await click('#accEdSave')
+    reload()
+    return { open: !!$('.acc-edit[data-short="1"]'), saved: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }
+  }
+  it('control: Hunter\'s row opened on People, his Plan taken unseen, Save — refused, nothing written, the note', async () => {
+    expect(await saveUnseen('people')).toEqual({ open: false, saved: null, note: 1 })
+  })
+  it('the same row opened under "▾ 142" — refused, nothing written, the note', async () => {
+    expect(await saveUnseen('fold')).toEqual({ open: false, saved: null, note: 1 })
+  })
+  /* the safe side, named by both readers: Hunter (142's admin) holds nothing of 149; Kestrel has his row open under 142
+     with View picked; Saber gives Hunter Plan of 149 unseen — the Save on the screen that never showed the Plan is
+     refused too, so a stale View never takes a Plan nobody saw given */
+  it('a man GIVEN Plan unseen: Hunter, holding nothing of 149, his row open under "▾ 142", View picked; Saber gives him Plan of 149; Save — refused, the Plan stands, the note', async () => {
+    signInAs('kestrel')
+    expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } }), 'setup: Kestrel ends Hunter\'s Plan of 149').toBeNull(); reload()
+    const { $, click } = saberOn149()
+    expect($(onPeople(PID.hunter)), 'premise: Hunter is not on People').toBeNull()
+    await click(fold('u142'))
+    await click(`${under('u142', PID.hunter)} .acc-tap`)
+    await click('.acc-edit[data-short="1"] [data-line="view"]')
+    expect($('.acc-edit[data-short="1"]')?.getAttribute('data-unsaved'), 'premise: View picked, not saved').toBe('true')
+    expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'plan' } })), 'Saber gives Hunter Plan of 149').toBeNull(); reload()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'premise: Hunter holds Plan of 149 now').toBe('admin')
+    vi.mocked(HOOKS.toast).mockClear()
+    await click('#accEdSave')
+    reload()
+    expect({ open: !!$('.acc-edit[data-short="1"]'), held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') })
+      .toEqual({ open: false, held: 'admin', note: 1 })
+  })
+  /* (a) — Opus's proof 1 (rejudge5 §33's own set-up, on his other row): Saber gives Mako (150's own admin) Plan of 149,
+     opens his short row, picks View; puts the row away by his search; his own Undo takes the Plan; clears the search */
+  async function putAway(where: 'people' | 'fold') {
+    signInAs('saber')
+    await act(async () => { await pickSquadron('u149') })
+    expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } }), 'setup: Saber gives Mako Plan of 149').toBeNull(); reload()
+    const { $, click, find } = saberOn149()
+    if (where === 'fold') await click(fold(third.u150))
+    await click(`${where === 'fold' ? under(third.u150, PID.mako) : onPeople(PID.mako)} .acc-tap`)
+    await click('.acc-edit[data-short="1"] [data-line="view"]')
+    expect($('.acc-edit')?.getAttribute('data-unsaved'), 'premise: View picked, not saved').toBe('true')
+    await find('zzzz')
+    expect($('.acc-edit'), 'premise: put away').toBeNull()
+    await act(async () => { expect(globalUndo().ok).toBe(true); reload(); notify() })
+    expect(levelIn(ACCT.mako, 'u149', todayIso()), 'premise: Mako holds nothing of 149').toBeNull()
+    vi.mocked(HOOKS.toast).mockClear()
+    await find('')
+    if (!$(`[data-testid="acc-folds"] .acc-list[data-unit="${third.u150}"]`)) await click(fold(third.u150))
+    const reopened = !!$('.acc-edit')
+    if ($('#accEdSave')) await click('#accEdSave')
+    reload()
+    return { reopened, after: levelIn(ACCT.mako, 'u149', todayIso()), note: notes('Mako') }
+  }
+  it('control (rejudge5 §33): Mako\'s row pressed on People, put away, his Plan taken — brought back closed, nothing given, no note', async () => {
+    expect(await putAway('people')).toEqual({ reopened: false, after: null, note: 0 })
+  })
+  it('the same row pressed under "▾ 150" — brought back closed, nothing given, no note', async () => {
+    expect(await putAway('fold')).toEqual({ reopened: false, after: null, note: 0 })
   })
 })
 
