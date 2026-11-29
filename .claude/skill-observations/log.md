@@ -2145,3 +2145,17 @@ recheck every standing resource (locks, loops, write rights) after a restart, be
 **Issue:** (1) `git archive <sha> | tar -x` from a lean working copy exports the WHOLE commit — every walk picture the lean copy leaves out — 9 GB and more than ten minutes for the first of four copies, the pipe's two processes outliving the stopped command for a while (a removal of the half-made folder failed "Directory not empty" until they ended). An exclude for one picture folder was not enough: the pictures sit in several folders. (2) `npx vitest run $(git ls-files …)` with 230 files failed at once with "The command line is too long" (Windows), and the script went on to the build, so the log's tail looked green until the vitest exit line was read.
 **Suggested improvement:** For a reading copy from a lean worktree at a clean HEAD: `git checkout-index -a --prefix=<copy>/` (it skips what the lean copy leaves out; four copies in about two minutes), after checking HEAD is the commit to read and the tree is clean; then blank the builder's HANDOFF block, remove its report and briefs, add the patches and the brief, and link `node_modules` as a junction. For a long test list: give vitest path FILTERS (`npx vitest run msq- guard src/undo/ …`), never an expanded file list; and a check script tests each step's own exit before going on. Both belong in a short "reading copies" section the four-reader read points to.
 **Principle:** Export from the same view of the tree you work in, not from the full history; and a list that grows with the project is passed as a pattern, never as arguments.
+
+### Observation 1115: A security answer given from memory while the rule to read first named only "the database step"
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat A217, U2's twelfth round of reads; whether console-only roads should keep blocking a merge (numbered past 1114, the highest on other branches)
+**Skill:** New skill candidate: a pre-answer read for platform and security claims
+**Type:** open-source
+**Phase/Area:** answering a question that rests on how the target platform enforces rights
+
+**Issue:** Asked whether code typed into the browser could be stopped, the agent said the server would check every save at the database step. The project's records said the opposite (the database gives everyone one basic access; the app's own roles are the only lock). A rule did say to open that section before answering about the database step, but the question was framed as "security", so it never fired; the owner caught it.
+**Suggested improvement:** Name the subjects, not only the step, in the trigger of a read-first rule (security, access, who enforces), and before any claim about what a platform will enforce, quote the record that says so in the answer. Done here by his D2956.
+**Principle:** A read-first trigger keyed to a project phase misses questions that reach the same facts under another name; key it to the subjects, and make a claim about enforcement cite its source.
+
