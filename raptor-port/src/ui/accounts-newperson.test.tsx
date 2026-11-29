@@ -17,6 +17,8 @@ import {
   accountOfPid,
 } from '../state/accounts'
 import { fileReport, REPORTS } from '../state/reports'
+import { settingsStore } from '../state/people-settings-commit'
+import { commitAs } from '../command/commit'
 import { setPage, CURPAGE, ADMINOPEN, requestAdminUsers } from '../state/view'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -448,7 +450,13 @@ describe("NP6 — the admins' bell, each admin's own (D216, D227)", () => {
     /* a request arrives while he is there (at the database step, from another device) —
        the Users list is not on his screen, so his bell lights */
     await act(async () => {
-      store.set('accessreq:rqx', { id: 'rqx', name: 'kite@mail', cs: 'Kite', ini: '', seat: 'FCP', cat: 'C', at: Date.now() })
+      /* (as his own `access.request` from the shared store, a remote envelope — a bare store.set of a request row is
+         refused by the settings write hook since U2 fix round 10, R9-1) */
+      const r: any = commitAs({ type: 'access.request', scope: { module: 'settings' }, meta: { owner: 'kite@mail' }, apply: (txn: any) => {
+        txn.enlist(settingsStore)
+        store.set('accessreq:rqx', { id: 'rqx', name: 'kite@mail', cs: 'Kite', ini: '', seat: 'FCP', cat: 'C', at: Date.now(), unit: 'u142' })
+      } } as any, { actor: { id: 'kite@mail', role: 'pending', personId: null, principal: 'kite@mail', session: null } as any, origin: 'remote' })
+      expect(r.ok, JSON.stringify(r)).not.toBe(false)
       accountsLoad(); notify()
     })
     expect($('#notifyBell').classList.contains('on')).toBe(true)

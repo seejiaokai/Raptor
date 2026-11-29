@@ -631,6 +631,10 @@ const OWN_ROW_ADMIN_ONLY: [string, (p: any) => any][] = [
   ['his delete mark', p => JSON.stringify([!!p?.deleted, p?.deletedFrom ?? null])],
   ['his placeholder mark', p => !!p?.special],
 ]
+/* his SANS days as the member's own-row rule reads them (the commit gate's `people` case — D2313, D2340, D2341): whether
+   he is SANS, the day it counts from, and the stretches that ended. Here, beside the list above, because the saved-row
+   test of a recorded person (personBeforeViolation) is built from both — U2 fix round 10 */
+const SAN_SIG = (p: any): string => JSON.stringify([!!p?.san, p?.sanFrom ?? null, p?.sanWas ?? null])
 /* adding, archiving, restoring a person; the LoX column list. No session → true (the
    write-path backstops these replace passed a sessionless call). */
 export const mayManageRoster = (): boolean => may(T.person, 'C', null, true) && may(T.person, 'D', null, true)
@@ -4090,9 +4094,39 @@ const personAsSaved = (pid: string): any => { const s = storedPerson(pid); retur
    person differs from his stored row in a field this gate reads is refused; with that held, every reader of the
    before-image reads the saved man. Refused, never carried onto the change as a request's saved row is: the boot
    mints each person's place in the order in memory without rewriting his row, so the two images rightly differ
-   elsewhere. Not asked: the app itself, another device's change, a seed. */
-const PERSON_GATE_FIELDS = (p: any): string => JSON.stringify(p == null || typeof p !== 'object' ? null
-  : [p.cs ?? null, p.archived ?? null, p.archivedBy ?? null, p.deleted ?? null, p.special ?? null, p.san ?? null, !!p.quals?.sched, p.schedOf ?? null, p.schedFrom ?? null])
+   elsewhere. Not asked: the app itself, another device's change, a seed.
+   …IN EVERY FIELD A RULE READS, TAKEN FROM THE RULES THEMSELVES (U2 fix round 10, R9-2 — the security reader's S9-1, the
+   fresh Opus reader's 1; round 8's R8-7 come back by the same road). Round 9 compared nine fields named here by hand,
+   and the rules read more: the member's own-row rule (OWN_ROW_ADMIN_ONLY) also reads the Management tick, when and by
+   whom he was archived and the day his delete counts from; his SANS-days rule (SAN_SIG) his SANS start and ended
+   stretches; a posting's run (PASS_FIELDS) the SANS qualification mark and who ticked it. So Ranger (142's member) put
+   the Management tick (D1510) or a back-dated SANS start (D2313, D2340) on his own entry in memory, called the
+   exported resyncPeopleBaseline(), and an honest press of his own row saved it — before and after agreed in exactly
+   the fields the list left out. A list kept beside the rules drifts the day a rule gains a reader; so there is no
+   list: the comparison IS the rules' readers — every OWN_ROW_ADMIN_ONLY reader's value, SAN_SIG's, each field any
+   PASS_FIELDS outcome names, the DELETE_MARKS — with the fields of the rules that read a before-image by a field name
+   in their own body (PERSON_GATE_ALSO: round 9's nine, the Scheduler tick apart — its own reader above gives it). A reader added to one of those rules is compared from that
+   moment; msq-s2-u2fix10-gate.test.ts reads every reader with a recording stand-in and fails if a field one reads
+   does not move this. Still not the whole row: the boot mints `ord` in memory. Compared by value, keys in order, so a
+   row re-read from storage with its keys in another order is the same man. */
+const PERSON_GATE_ALSO = ['cs', 'archived', 'archivedBy', 'deleted', 'special', 'san', 'schedOf', 'schedFrom'] as const
+const canonJson = (v: any): string => JSON.stringify(v, (_k, x) =>
+  x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]])) : x) ?? 'null'
+const personGateNames = (): string[] => [...new Set<string>([...Object.values(PASS_FIELDS).flat(), ...DELETE_MARKS, ...PERSON_GATE_ALSO])].sort()
+const PERSON_GATE_FIELDS = (p: any): string => p == null || typeof p !== 'object' ? 'null' : canonJson([
+  OWN_ROW_ADMIN_ONLY.map(([, read]) => read(p)),
+  SAN_SIG(p),
+  personGateNames().map(k => p[k] ?? null),
+])
+/* (for the test that holds the two together — copies, so nothing outside this file can change a rule) */
+export const personGateSig = (p: any): string => PERSON_GATE_FIELDS(p)
+export const personGateReaders = () => ({
+  ownRow: OWN_ROW_ADMIN_ONLY.map(([what, read]) => [what, read] as [string, (p: any) => any]),
+  sanSig: SAN_SIG,
+  pass: Object.fromEntries(Object.entries(PASS_FIELDS).map(([k, v]) => [k, v.slice()])) as Record<string, string[]>,
+  deleteMarks: [...DELETE_MARKS] as string[],
+  also: [...PERSON_GATE_ALSO] as string[],
+})
 function personBeforeViolation(env: CommitEnvelope): string | null {
   const a = env.actor
   if (!a || a.role === 'system' || judgedElsewhere(env)) return null
@@ -5065,7 +5099,7 @@ function ownershipChecks(env: CommitEnvelope): string | null {
            1 Jan, or an ended stretch (`sanWas`) over last week, let him file days before his SANS date and bring hidden
            ones back. The one change allowed is the tick's own: put on from today, or taken off today — worked out from the
            before-image here; his Undo / Redo of a tick, the step the timeline vouches for, puts back what it took. */
-        const sanSig = (p: any) => JSON.stringify([!!p?.san, p?.sanFrom ?? null, p?.sanWas ?? null])
+        const sanSig = SAN_SIG   // (one body with the saved-row test of a recorded person — personBeforeViolation, round 10)
         if (sanSig(b) !== sanSig(n)) {
           const want: any = { san: b.san, sanFrom: b.sanFrom, sanWas: Array.isArray(b.sanWas) ? b.sanWas.map((s: any) => Array.isArray(s) ? s.slice() : s) : b.sanWas }
           if (want.sanFrom === undefined) delete want.sanFrom

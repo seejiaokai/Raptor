@@ -26,7 +26,8 @@ import { globalUndo, globalRedo } from '../undo/timeline'
 import { setSession, setMe } from './auth'
 import { notify as raptorNotify } from './store'
 import { commitProjection, commandStream, setConflictChecker } from '../command'
-import { commitSettingsIntent } from './people-settings-commit'
+import { commitSettingsIntent, settingsStore } from './people-settings-commit'
+import { commitAs } from '../command/commit'
 import { HOOKS, store } from '../engine/hooks'
 import { PEOPLE } from '../engine/people'
 import { moveTold, movesOwed, planMovesOwed, planMovedLineId, movedLineId, tellMovesFirst } from './acctlines'
@@ -344,6 +345,14 @@ describe('6 — an account\'s own due moves are told before a door changes or re
 
 describe('7 — the moment "back in force" is gone', () => {
   const key = (): string => ACCOUNT_PFX + ACCT.osprey
+  /* a row as an older build left it reaches this store as another person's change from the shared store (a remote
+     envelope, as msq-fix4-undo-plan-master.test.ts writes one) — never a bare store.set, which the settings write hook
+     refuses for a sign-in row since U2 fix round 10 (R9-1: "A sign-in is written only by its own command") */
+  const fromElsewhere = (k: string, row: unknown): void => {
+    const r: any = commitAs({ type: 'account.update', scope: { module: 'settings' }, meta: null, apply: (txn: any) => { txn.enlist(settingsStore); store.set(k, row) } } as any,
+      { actor: { id: ACCT.saber, role: 'admin', personId: PID.saber, session: null } as any, origin: 'remote' })
+    expect(r.ok, JSON.stringify(r)).not.toBe(false)
+  }
   it('an account switched on again carries none', () => {
     signInAs('kestrel')
     expect(updateAccount(ACCT.osprey, { on: false })).toBeNull()
@@ -354,7 +363,7 @@ describe('7 — the moment "back in force" is gone', () => {
   it('a stored row carrying one loads without it, and the next save writes it out', () => {
     signInAs('kestrel')
     expect(updateAccount(ACCT.osprey, { on: false })).toBeNull()
-    store.set(key(), { ...(store.get(key(), null) as any), liveAt: 123 })
+    fromElsewhere(key(), { ...(store.get(key(), null) as any), liveAt: 123 })
     reload()
     expect('liveAt' in (accountById(ACCT.osprey) as any), 'the loader drops it').toBe(false)
     expect(updateAccount(ACCT.osprey, { on: true }), 'a save over the old row is not refused').toBeNull()
@@ -363,7 +372,7 @@ describe('7 — the moment "back in force" is gone', () => {
   })
   it('an Undo image carrying one restores, loads and saves clean', () => {
     signInAs('kestrel')
-    store.set(key(), { ...(store.get(key(), null) ?? accountById(ACCT.osprey)) as any, liveAt: 123 })
+    fromElsewhere(key(), { ...(store.get(key(), null) ?? accountById(ACCT.osprey)) as any, liveAt: 123 })
     reload()
     expect(updateAccount(ACCT.osprey, { on: false }), 'a step whose before-image is the old row').toBeNull()
     reload()

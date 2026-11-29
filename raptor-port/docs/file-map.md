@@ -2323,3 +2323,10 @@ replaced by the mark's refusal — that step can no longer be made). **New (test
   and by each of the three entries from a begin hook refused; `remote` and `seed` on the signed-in person's own
   command refused; the two re-link presses pinned as they stand, the known case; the control: the Undo of his own
   move).
+- `src/state/msq-s2-u2fix10-gate.test.ts` (U2 fix round 10 — the readers' four proofs over round 9, each red first: a
+  sign-in row, a request to join and an admin's seen requests written or taken away bare, outside every command,
+  refused in the settings write hook's own words, the honest Role box still saving; a member's admin-only marks — the
+  Management tick, a SANS start or ended stretch, the archive's and the delete's record fields — put on in memory,
+  "saved" by the one exported baseline call, then an honest own-row press, refused, each field alone too; and the
+  drift test: every field any of the gate's readers reads, learnt by reading each with a recording stand-in, must
+  move the saved-row test of a recorded person — `state/perms.ts personGateSig`, `personGateReaders`).

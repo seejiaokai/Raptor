@@ -94,6 +94,9 @@ export const SETTINGS_KEYS = [
 /* - `noticeseen:<pid>` — what each person has read of his bell's notices, `NoticeSeen`; written ONLY by
      state/noticeseen.ts, through its one command `notices.seen` (own row only — the one-rule build's step 7). */
 /* (…'apprseen:' — each admin's own moment of opening the Leave War's Approvals, M4 8.4: state/apprseen.ts) */
+/* the sign-ins' three, by themselves: the settings write hook below refuses a bare write of any of them (U2 fix round
+   10, R9-1); msq-s2-u2fix10-gate.test.ts holds them equal to state/accounts.ts ACCOUNT_PFX, REQ_PFX, REQSEEN_PFX */
+export const SIGNIN_ROW_PREFIXES = ['account:', 'accessreq:', 'reqseen:'] as const
 export const SETTINGS_ROW_PREFIXES = ['account:', 'accessreq:', 'reqseen:', 'seen:', 'noticeseen:', 'apprseen:', 'lwseen:', 'bellsqn:', ...FLY_ROW_PREFIXES,
   /* the units, places, homes and rights (state/units.ts — multi-squadron batch 1, step 1), one row each */
   ...UNIT_ROW_PREFIXES] as const
@@ -425,6 +428,20 @@ export function registerPeopleSettingsCore(loaders: ModuleLoaders, moduleTypes: 
        saying he had read a line he never read, and a take-back then left a struck line where D1710 says an unread line
        simply goes (chat 147's security re-read, SEC2-2 (a)) */
     if (!isCommitting() && k.startsWith('noticeseen:')) throw new Error('A read record is written only by its own command')
+    /* …AND A SIGN-IN, A REQUEST TO JOIN AND AN ADMIN'S SEEN REQUESTS (U2 fix round 10, R9-1 — the security reader's S9-2,
+       the fresh Opus reader's 2; docs/data-model.md §11 User, AccessRequest, AccessRequestSeen). None is a SETTINGS_KEYS
+       key, so a bare write outside every command fell through to the raw write below and was SAVED as it stood: no
+       command, no gate, no bell line. And since round 9 the gate takes the stored sign-in row as the one thing a page
+       cannot change (perms.ts actorRowBefore, savedAccountRow, cmdAuthorize's master check): Kestrel (149's admin) wrote
+       Osprey's row as an admin's and nobody was told (D2251); Hunter (142's admin, Plan of 149) wrote his own as a
+       master admin's, then made a squadron and gave Plan of 149 (D2191, D2626); Ranger (142's member) wrote his own as
+       both. Every writer of the three runs inside a command (state/accounts.ts writeAccounts, writeReqs,
+       markRequestsSeen, dropAccountOfPid — each inside an account intent, a posting's, an archive's or a delete's
+       command; the Undo's restore, inside its own), where the gate judges the recorded change. A writer ever found
+       outside one goes through a command (commitProjection for the app's own), never an exempted prefix. The prefixes
+       are state/accounts.ts ACCOUNT_PFX, REQ_PFX, REQSEEN_PFX, spelled here as this file imports no module of the
+       accounts' (the import-cycle note above). */
+    if (!isCommitting() && SIGNIN_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('A sign-in is written only by its own command')
     if (isCommitting() || !(SETTINGS_KEYS as readonly string[]).includes(k)) { raw(key, v); return }
     commitSettings(settingsType(k), () => raw(key, v))
   })

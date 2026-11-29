@@ -111,7 +111,14 @@ describe("U2 fix round 9 — R8-1 (Fable 1)", () => {
       const row: any = store.get(key, null)
       expect({ on: row?.on, offBy: row?.offBy }, 'premise: suspended by the posting').toEqual({ on: false, offBy: 'po' })
       const { offBy: _gone, ...byHand } = row
-      store.set(key, byHand); reload()
+      /* (no longer a bare store.set — the settings write hook refuses one for a sign-in row since U2 fix round 10, R9-1;
+         no door leaves this state while he is archived, so it arrives as another admin's change from the shared store,
+         a remote envelope, as msq-fix4-undo-plan-master.test.ts writes one: still outside every command of Kestrel's) */
+      const came: any = commitAs({ type: 'account.update', scope: { module: 'settings' }, meta: null, apply: (txn: any) => { txn.enlist(settingsStore); store.set(key, byHand) } } as any,
+        { actor: { id: ACCT.saber, role: 'admin', personId: PID.saber, session: null } as any, origin: 'remote' })
+      expect(came.ok, JSON.stringify(came)).not.toBe(false)
+      reload()
+      expect((store.get(key, null) as any)?.offBy, 'premise: the mark is off his stored row').toBeUndefined()
       expect((getState().postOuts as any)[PID.osprey]?.poDone, 'premise: the posting stands finished').toBeTruthy()
       const r: any = commitSettingsIntent('account.update', null, () => { store.set(key, { ...byHand, offBy: 'po' }) })
       reload()
