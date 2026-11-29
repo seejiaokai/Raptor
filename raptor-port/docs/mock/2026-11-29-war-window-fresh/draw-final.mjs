@@ -111,6 +111,11 @@ const FRAMES = [
   { id: 'd28-whole-day-picked', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'p', add: { dur: 'Whole day', label: 'Add', fold: 'open', leaveOff: true },
     cards: [{ box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }],
     marks: [['.fr-addzone [aria-label="Which leave"]', '1', 't'], ['[data-testid="bid-extra-row"]', '2', 't']] },
+  /* his "What if i want to go back to LL to change the input?" (30 Nov 26) — its pencil opens its own buttons, lit; Add folds shut */
+  { id: 'd29-change-ll', role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', sizes: 'pd', add: { dur: 'PM', label: 'Add', fold: 'closed' },
+    cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }, FO_AWARD,
+      { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, penOn: true, rmk: true, edit: { dur: 'AM', leave: 'LL', tail: 'range' } }],
+    marks: [['.rd-card[data-rd="3"] [data-fr="pen"]', '1'], ['.rd-card[data-rd="3"] [data-fr="edit"]', '2', 't'], ['.rd-addbtn', '3', 't']] },
   { id: 'd26-am-folded', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'pd', add: { dur: 'PM', label: 'Add', fold: 'closed' },
     cards: [{ box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }],
     marks: [['.rd-addbtn', '1', 't']] },
@@ -216,7 +221,7 @@ function transform(f) {
     if (c.fromCell) { const gs = [...document.querySelectorAll(`[data-testid="cell-${f.who}-${f.iso}"] .c`)], g = gs.find(x => x.textContent.trim() === c.t) || gs[0]; if (g) box = [...g.classList].filter(k => /^(c|k-|s-)/.test(k)).join(' ') + ' whole' }
     const card = document.createElement('div'); card.className = 'rd-card'; card.dataset.rd = ++n
     const pucks = c.pucks ? `<span class="rd-pucks">${c.pucks.map(puck).join('')}</span>` : ''
-    const pen = !c.pen ? '' : `<button type="button" data-fr="pen" class="ev-ctl ev-pen" title="Change" aria-label="Change ${c.t}">${f.PEN}</button>`
+    const pen = !c.pen ? '' : `<button type="button" data-fr="pen" class="ev-ctl ev-pen${c.penOn ? ' fr-on' : ''}" title="Change" aria-label="Change ${c.t}">${f.PEN}</button>`
     card.innerHTML = `<ul class="daylist flat"><li class="dl-line dl-card"><div class="dl-head" data-fr="head"><span class="leg-box dl-box" aria-hidden="true"><span class="${box}">${c.t}</span></span><div class="dl-text"><span class="dl-main">${c.main}</span>${pucks}${c.sub ? `<span class="dl-sub bp-placed">${c.sub}</span>` : ''}</div>${pen}</div></li></ul>`
     /* 1 — its note and paperwork, straight under what it is */
     if (c.rmk && rmk) { const row = rmk.cloneNode(true); row.dataset.fr = 'rmk'; setTill(row); if (c.rmkText) row.querySelector('textarea').value = c.rmkText; card.appendChild(row) }
