@@ -185,6 +185,35 @@ const FRAMES = [
   { id: 'q7c-after-ordinary', role: 'ad', who: CUT, iso: '2026-12-09', date: 'Wed 9 Dec', guides: true, cards: [{ ...B3, durGrid: 'range' }] },
   { id: 'q7c-after-several', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', guides: true,
     cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.headApproved, pucks: ['riddler'], sub: PLACED('Saber'), acts: ['approved', 'refuseOff', 'move', 'del'], rmk: 'full', leave: 'LL', dur: 'Whole day', chips: true, durGrid: 'chips' }] },
+
+  /* ---- Q7f (chat 201, 29 Nov 26 — his "That would change all kinds of leave war windows correct? Can u show me the
+     mixture … 1 day vs multiple day inputs. 1 person vs multiple people. Input that comes from inputs. Pending vs
+     approved. Multiple input combinations like OIL with OD"): every window holding a Duration row, each with Q7c's
+     columns applied to every Duration row in it (`gridAll`) — the cards as the drawings of record draw them. Two
+     windows draw the row: the one-day window (a tap) and the drag window (a drag across days or people). */
+  { id: 'q7f-01-empty', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', gridAll: true, cards: [], add: { dur: 'Whole day' } },
+  { id: 'q7f-02-pending', role: 'ad', who: CUT, iso: '2026-12-02', date: 'Wed 2 Dec', gridAll: true, cards: [LL_PEND] },
+  { id: 'q7f-03-inputs', role: 'ad', who: CUT, iso: '2026-12-09', date: 'Wed 9 Dec', gridAll: true, cards: [B3] },
+  { id: 'q7f-04-half', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', gridAll: true, add: { dur: 'PM' },
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['approved', 'refuseOff', 'move', 'del'], rmk: 'full', leave: 'LL', dur: 'AM' }] },
+  { id: 'q7f-05-several', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', gridAll: true,
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.headApproved, pucks: ['riddler'], sub: PLACED('Saber'), acts: ['approved', 'refuseOff', 'move', 'del'], rmk: 'full', leave: 'LL', dur: 'Whole day', chips: true }] },
+  { id: 'q7f-06-group', role: 'ad', who: CUT, iso: '2026-12-21', date: 'Mon 21 Dec', gridAll: true,
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.headApproved, pucks: ['psy', 'riddler', 'spaceman'], sub: PLACED('Saber'), acts: ['approved', 'refuseOff', 'move', 'del'], change: W.w4.slice(1), rmk: 'full', rmkText: 'Family trip', leave: 'LL', dur: 'Whole day' }] },
+  { id: 'q7f-07-group-hours', role: 'ad', who: CUT, iso: '2026-12-21', date: 'Mon 21 Dec', gridAll: true,
+    cards: [{ box: 'c k-ll s-a whole', t: 'LL', main: W.q7headA, pucks: ['psy', 'riddler', 'spaceman'], sub: PLACED('Saber'), acts: ['move', 'del'], change: W.w4.slice(1), rmk: 'full', rmkText: 'Family trip', durOnly: 'chip' }] },
+  { id: 'q7f-08-member-hours', role: 'us', who: RAN, iso: '2026-12-08', date: 'Tue 8 Dec', gridAll: true, cards: [Q7({ main: W.q7headA, pen: false, durOnly: 'chip' })] },
+  { id: 'q7f-09-oil-bid', role: 'ad', who: CUT, iso: '2026-12-18', date: 'Fri 18 Dec', gridAll: true,
+    cards: [{ box: 'c k-oil s-a whole', t: 'FO', main: W.w5head, pucks: ['psy'], sub: `<span class="bp-placedline">${W.w5sub}</span>`, acts: ['edit', 'del'] }, LL_PEND] },
+  { id: 'q7f-10-course', role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', gridAll: true, add: { dur: 'Whole day' }, cards: [CSE] },
+  /* OD with an OIL award (his example): an OIL award given on Cutter's OD day (moreWorld); the add part kept only if
+     today's window offers leave over an OD (add: 'real') */
+  { id: 'q7f-11-od-oil', role: 'ad', who: CUT, iso: '2026-12-11', date: 'Fri 11 Dec', gridAll: true, add: 'real',
+    cards: [{ fromCell: true, t: 'OD', main: W.headCourse, pucks: ['psy'], sub: PLACED('Cutter'), acts: ['move', 'del'], pen: true, rmk: 'full' },
+      { box: 'c k-oil s-a whole', t: 'FO', main: W.w5head, pucks: ['psy'], sub: `<span class="bp-placedline">${W.w5sub}</span>`, acts: ['edit', 'del'] }] },
+  /* the drag window, as today's app opens it (nothing drawn into it): one man over three days; three men over three days */
+  { id: 'q7f-12-drag-days', role: 'ad', who: DASH, iso: '2026-12-01', drag: [DASH, '2026-12-01', DASH, '2026-12-03'], gridAll: true, cards: [] },
+  { id: 'q7f-13-drag-people', role: 'ad', who: DASH, iso: '2026-12-01', drag: [DASH, '2026-12-01', GHOST, '2026-12-03'], gridAll: true, cards: [] },
 ]
 
 const CSS = `
@@ -228,13 +257,13 @@ const CSS = `
 .rd .rd-penlab{font-size:12px;font-weight:600;color:var(--muted)}
 .rd .rd-card .rd-linkrow{margin-top:8px}
 .rd .rd-link{background:none;border:0;padding:0;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-align:left}
-.rd .rd-durgrid{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;flex-wrap:nowrap !important}
-.rd .rd-durgrid > *{margin:0 !important;min-width:0;width:auto !important}
-.rd .rd-durgrid > button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
-.rd .rd-durgrid .rd-ampm{display:grid;grid-template-columns:1fr 1fr;gap:var(--rd-pairgap,6px)}
-.rd .rd-durgrid .rd-ampm > button{margin:0 !important;min-width:0;width:100%;padding-left:0 !important;padding-right:0 !important;display:inline-flex;align-items:center;justify-content:center}
-.rd .rd-durgrid .rd-span2{grid-column:3 / span 2}
-.rd .rd-durgrid .rd-hourchip{gap:0}
+.rd-durgrid{display:grid !important;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;flex-wrap:nowrap !important}
+.rd-durgrid > *{margin:0 !important;min-width:0;width:auto !important}
+.rd-durgrid > button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.rd-durgrid .rd-ampm{display:grid;grid-template-columns:1fr 1fr;gap:var(--rd-pairgap,6px)}
+.rd-durgrid .rd-ampm > button{margin:0 !important;min-width:0;width:100%;padding-left:0 !important;padding-right:0 !important;display:inline-flex;align-items:center;justify-content:center}
+.rd-durgrid .rd-span2{grid-column:3 / span 2}
+.rd-durgrid .rd-hourchip{gap:0}
 .rd-guide{position:fixed;z-index:2147483646;width:0;border-left:1px dashed rgba(63,208,230,.7);pointer-events:none}`
 
 /* the transform, in the page (the drawing of record's, extended): the window today's app opens on an empty day of the
@@ -254,6 +283,8 @@ function transform(f) {
   setTill(sheet)
   const dayline = sheet.querySelector('[data-testid="bid-dayline"]'), rmk = sheet.querySelector('[data-testid="bid-rmk-row"]')
   const dur = sheet.querySelector('.bp-dur'), leave = sheet.querySelector('[aria-label="Which leave"]')
+  /* Q7f: the add part kept only where today's window offers leave on this day */
+  if (f.add === 'real') f.add = dur && vis(dur) ? { dur: 'Whole day' } : null
   if (held && dayline) dayline.querySelector('[data-testid="bid-dayline-calm"]').textContent = 'No manning row is amber or red'
   sheet.querySelectorAll('[data-testid^="bid-"].lv.lit').forEach(b => b.classList.remove('lit'))
   const grant = sheet.querySelector('[data-testid="bid-oil"] .lv-code'); if (grant) grant.textContent = 'Grant OIL'
@@ -359,6 +390,57 @@ function transform(f) {
   return { ok: true, cell: !!cell, sheetOver: over(sheet), height: Math.round(sheet.getBoundingClientRect().height), top: Math.round(sheet.getBoundingClientRect().top),
     spill: [...sheet.querySelectorAll('button, .puck, .dl-main, .dl-sub, textarea, .note')].filter(e => vis(e) && (e.getBoundingClientRect().right > sheet.getBoundingClientRect().right - 1 || e.scrollWidth > e.clientWidth + 1)).map(e => (e.textContent || e.className).trim().slice(0, 24)) }
 }
+/* Q7f: Q7c's columns put on EVERY Duration row of the open window — a card's, the add part's, the drag window's.
+   Whole day column 1; AM and PM column 2 (each in its own half, so a lone PM keeps the PM place); what is left — the
+   hours, Pick a range, the several-day buttons, a note — across columns 3–4, two buttons one a column. The gap is the
+   leave buttons' own. */
+function gridAllPass() {
+  const vis = e => e && e.getBoundingClientRect().width > 0
+  const sheet = ['bid-picker', 'raptor-sheet', 'select-sheet'].map(t => document.querySelector(`[data-testid="${t}"]`)).find(vis)
+  if (!sheet) return 'no window'
+  /* the gap of the window's last row (CSE · OD · Grant OIL · ⋯), as Q7c measured it */
+  const ex = [...(sheet.querySelector('[data-testid="bid-extra-row"], [data-testid="sel-extra-row"]')?.children || [])].filter(vis)
+  const xb = ex.length > 1 ? ex : [...sheet.querySelectorAll('button')].filter(b => vis(b) && /^(CSE|OD)$/.test(b.textContent.trim()))
+  const gap = xb.length > 1 ? xb[1].getBoundingClientRect().left - xb[0].getBoundingClientRect().right : 8
+  const out = []
+  for (const row of [...sheet.querySelectorAll('.bp-dur')].filter(vis)) {
+    const kids = [...row.children].flatMap(k => k.classList.contains('rd-chips') ? [...k.children] : [k]).filter(k => k.tagName !== 'SCRIPT')
+    const word = k => k.textContent.trim()
+    const whole = kids.find(k => word(k) === 'Whole day'), am = kids.find(k => word(k) === 'AM'), pm = kids.find(k => word(k) === 'PM')
+    const rest = kids.filter(k => k !== whole && k !== am && k !== pm && vis(k))
+    row.replaceChildren(); row.classList.add('rd-durgrid'); row.style.columnGap = gap + 'px'
+    if (whole) { whole.style.gridColumn = '1'; row.append(whole) }
+    if (am || pm) {
+      const pr = document.createElement('span'); pr.className = 'rd-ampm'; pr.style.gridColumn = '2'
+      if (am) { am.style.gridColumn = '1'; pr.append(am) }
+      if (pm) { pm.style.gridColumn = '2'; pr.append(pm) }
+      row.append(pr)
+    }
+    if (rest.length === 1) { rest[0].style.gridColumn = '3 / span 2'; row.append(rest[0]) }
+    else rest.forEach((k, i) => { k.style.gridColumn = String(Math.min(3 + i, 4)); row.append(k) })
+    out.push(kids.map(word).join('|'))
+  }
+  return `gap ${gap.toFixed(1)}: ` + out.join(' / ')
+}
+/* Q7f: a drag across the grid, as a person does it — the mouse (desktop), or a touch held 250ms then moved (phone) */
+async function dragSel(p, [w1, d1, w2, d2]) {
+  await reach(p, w1, d1)
+  const box = async (w, d) => (await p.locator(`[data-testid="cell-${w}-${d}"]`).first().boundingBox())
+  const a = await box(w1, d1), b = await box(w2, d2)
+  const A = { x: a.x + a.width / 2, y: a.y + a.height / 2 }, B = { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+  const sheet = p.locator('[data-testid="select-sheet"]')
+  if (!PHONE) {
+    await p.mouse.move(A.x, A.y); await p.mouse.down(); await p.mouse.move(A.x + 8, A.y); await p.mouse.move(B.x, B.y, { steps: 8 }); await p.mouse.up()
+  } else {
+    const c = await p.context().newCDPSession(p)
+    const t = (type, pt) => c.send('Input.dispatchTouchEvent', { type, touchPoints: pt ? [{ x: pt.x, y: pt.y }] : [] })
+    await t('touchStart', A); await sleep(300)
+    for (let i = 1; i <= 10; i++) { await t('touchMove', { x: A.x + (B.x - A.x) * i / 10, y: A.y + (B.y - A.y) * i / 10 }); await sleep(30) }
+    await t('touchEnd'); await c.detach()
+  }
+  await sheet.waitFor({ state: 'visible', timeout: 4000 })
+  await sleep(500)
+}
 /* the marks: a dashed outline on the element, a numbered tag beside it (the drawing of record's look) */
 async function markList(p, list) {
   return p.evaluate(list => {
@@ -399,17 +481,19 @@ async function clip(p, file, sels, maxH) {
   await p.screenshot({ path: path.join(IMG, name), clip: box })
   console.log('  picture', name, Math.round(box.width) + 'x' + Math.round(box.height))
 }
-const winSels = f => ['[data-testid="bid-picker"]', '[data-testid="raptor-sheet"]', `[data-testid="cell-${f.who}-${f.iso}"]`]
+const winSels = f => ['[data-testid="bid-picker"]', '[data-testid="raptor-sheet"]', '[data-testid="select-sheet"]', `[data-testid="cell-${f.who}-${f.iso}"]`]
 let CHIPS = null
 async function draw(p, f0) {
   const f = { ...f0, ACT, PEN, CLOCK, W, CHIPS }
   try {
-    await tap(p, f.tapWho || f.who, f.base || BASE)
+    if (f.drag) await dragSel(p, f.drag)
+    else await tap(p, f.tapWho || f.who, f.base || BASE)
     /* Q4's example: Hex has turned Auto-approve off — pressed off for real in this window, turned back on after */
     if (f.switchOff) { const sw = p.locator('[data-testid="bid-approve-tick"]:visible').first(); if ((await sw.getAttribute('aria-checked')) === 'true') { await press(p, sw); await sleep(300) } console.log('  Auto-approve now', await sw.getAttribute('aria-checked')) }
     await reach(p, f.who, f.iso)
-    const r = await p.evaluate(transform, f)
+    const r = f.drag ? { ok: true, height: '-', top: '-', cell: true, sheetOver: 0, spill: [] } : await p.evaluate(transform, f)
     if (!r.ok) throw new Error(JSON.stringify(r))
+    if (f.gridAll) console.log('  grid', await p.evaluate(gridAllPass))
     /* the tapped day kept in sight just above the window (a phone's sheet covers the middle of the grid) */
     const moved = await p.evaluate(f => {
       const cell = document.querySelector(`[data-testid="cell-${f.who}-${f.iso}"]`)
@@ -483,6 +567,14 @@ async function moreWorld(p) {
   await tap(p, CUT, '2026-12-23')
   const rf = p.locator('[data-testid="decide-refuse"]:visible, [data-testid^="dl-refuse-"]:visible').first()
   if (await rf.count()) { await press(p, rf); await sleep(700) } else console.log('  (no Refuse found for 23 Dec)')
+  await closeAll(p)
+  /* Q7f: an OIL award given on Cutter's OD day, Fri 11 Dec (his "OIL with OD") */
+  await tap(p, CUT, '2026-12-11')
+  if (await p.locator('[data-testid="bid-oil"]:visible').count()) {
+    await press(p, '[data-testid="bid-oil"]'); await sleep(300); await press(p, '[data-testid="oil-pick-fo"]'); await sleep(200)
+    if (await p.locator('[data-testid="oil-why"]:visible').count()) await p.fill('[data-testid="oil-why"]', 'Weekend det')
+    await press(p, '[data-testid="oil-give"]'); await sleep(600)
+  } else console.log('  (no Grant OIL on the OD day)')
   await closeAll(p)
   /* the several-day chips, from the real window on Ghost's Wed 16 Dec */
   await tap(p, GHOST, '2026-12-16')
