@@ -989,7 +989,7 @@ Opus's drafts unless marked "ruled" or "taken". "Unchanged" words that only move
   offered, and the card says to change it on the Inputs page (where, by D1166, it stays approved).* Why: a change makes
   it a bid, and a member places no bid on a closed day (D1177) or a past one (D1211). That **Delete** is still offered
   there — a closed day and a past day alike — is also my reading, not his rule (round 1, L1). → Q5.
-- **R4 — several-day entries keep today's two chips** ("All 5 days" · "Wed 16 Dec") on the card, scoping every button — **his D2965 (29 Nov 26): in the card's one scope row right above its buttons, each button widened to fill the row. His D2966 (29 Nov 26): a placed leave's Duration row and 8 leave buttons stay always shown, under the card's buttons.**
+- **R4 — several-day entries keep today's two chips** ("All 5 days" · "Wed 16 Dec") on the card, scoping every button — **his D2965 (29 Nov 26): in the card's one scope row right above its buttons, each button widened to fill the row. His D2966 (29 Nov 26): a placed leave's Duration row and 8 leave buttons stay always shown, under the card's buttons. His D2967: a set-hours leave's hours are a lit fourth button in that row, opening its window; no Pick a range on it. His D2969: the Duration row on the card's four columns (Whole day 1, AM · PM 2, hours 3–4).**
   *Example: a five-day course, Wednesday tapped, "Wed 16 Dec" lit, Delete → the course becomes Mon–Tue and Thu–Fri.*
   The drawings show only one-day entries.
 - **R5 — leave with custom hours** (say 10:00–15:00, filed on the Inputs page): for an **admin** the pencil, Move

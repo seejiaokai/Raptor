@@ -966,14 +966,17 @@ async function q8jFlow(browser) {
    locked — the app's disabled select (the board's frozen look, `select[disabled]{opacity:.55}`). B: Type changed to
    Training for real in the real window, and one amber line under the Type box. ---- */
 async function q10(p, variant) {
-  const f = { id: `q10-${variant}`, role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', add: { dur: 'Whole day' }, cards: [CSE] }
+  const HRS = variant === 'hours'
+  const f = HRS
+    ? { id: 'q7b-tap-hours', role: 'ad', who: RAN, iso: '2026-12-08', date: 'Tue 8 Dec', cards: [Q7({ main: W.q7headA, pen: false, durOnly: 'grid' })] }
+    : { id: `q10-${variant}`, role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', add: { dur: 'Whole day' }, cards: [CSE] }
   try {
     await p.evaluate(() => window.go('inputs')); await sleep(1500)
     if (await p.locator('#inListBtn:visible').count()) { await press(p, '#inListBtn'); await sleep(600) }
     await press(p, '#inNew'); await p.waitForSelector('#inpEditPop', { timeout: 8000 }); await sleep(400)
-    await p.selectOption('#inpEditType', 'CSE'); await sleep(300)
-    await p.selectOption('#inpEditPerson', CUT); await sleep(300)
-    const d = p.locator('[data-testid="inpEdCal-day-2026-12-14"]')
+    await p.selectOption('#inpEditType', HRS ? 'LL' : 'CSE'); await sleep(300)
+    await p.selectOption('#inpEditPerson', HRS ? RAN : CUT); await sleep(300)
+    const d = p.locator(`[data-testid="inpEdCal-day-${f.iso}"]`)
     for (let i = 0; i < 12 && !(await d.count()); i++) { await press(p, p.locator('#inpEditPop button[aria-label*="ext"], #inpEditPop button:has-text("›")').last()); await sleep(250) }
     if (await d.count()) { await press(p, d); await sleep(300) }
     await p.evaluate(() => {
@@ -983,6 +986,12 @@ async function q10(p, variant) {
       if (box && !box.checked) box.click()
     })
     await sleep(300)
+    /* the hours: All day unticked for real, the leave's own 10:00 and 15:00 typed in */
+    if (HRS) {
+      /* a leave's window asks its length with the span buttons (Whole day · AM · PM · Custom), not a tick box: Custom pressed */
+      await press(p, '#inpEditSpan [data-span="custom"]'); await sleep(400)
+      await p.fill('#inpEditStart', '10:00'); await p.fill('#inpEditEnd', '15:00'); await sleep(300)
+    }
     /* B: Training picked for real — the window redraws itself as a Training */
     if (variant === 'B-warning') {
       await p.selectOption('#inpEditType', 'Training'); await sleep(500)
@@ -1027,7 +1036,7 @@ async function q10(p, variant) {
       for (const [id, v] of Object.entries(c.sel)) { const s = w.querySelector('#' + id); if (s) s.value = v }
       ;[...w.querySelectorAll('input')].forEach((i, k) => { const s = c.ins[k]; if (s) { i.checked = s.c; if (i.type !== 'checkbox' && i.type !== 'radio' && i.type !== 'file') i.value = s.v } })
       w.querySelectorAll('*').forEach(e => { if (e.scrollTop) e.scrollTop = 0 })
-      const head = [...w.querySelectorAll('*')].find(e => e.children.length === 0 && /^New input/.test(e.textContent.trim())); if (head) head.textContent = 'CSE · Cutter · Mon 14 Dec'
+      const head = [...w.querySelectorAll('*')].find(e => e.children.length === 0 && /^New input/.test(e.textContent.trim())); if (head) head.textContent = variant === 'hours' ? 'LL · Ranger · Tue 8 Dec' : 'CSE · Cutter · Mon 14 Dec'
       const save = w.querySelector('#inpEditSave'); if (save) save.textContent = 'Save'
       const cancel = w.querySelector('#inpEditCancel'); if (cancel) { cancel.textContent = 'Delete'; cancel.style.color = '#ff8a8a' }
       const type = w.querySelector('#inpEditType')
@@ -1046,7 +1055,7 @@ async function q10(p, variant) {
       return { type: type?.value, rows: [...w.querySelectorAll('.inped-k')].map(k => k.textContent.trim()).slice(0, 12) }
     }, [variant, W.q10warn])
     console.log(`${f.id}: over the war`, JSON.stringify(got))
-    const marks = variant === 'A-type-locked' ? [['#dkEntry #inpEditType', '1']] : [['#dkEntry .rd-q10warn', '1']]
+    const marks = HRS ? [['#dkEntry #inpEditStart', '1'], ['#dkEntry #inpEditEnd', '2']] : variant === 'A-type-locked' ? [['#dkEntry #inpEditType', '1']] : [['#dkEntry .rd-q10warn', '1']]
     const miss = await markList(p, marks); if (miss.length) console.log('  MARK MISSING', miss)
     await clip(p, f.id, ['#dkEntry']); await markList(p, [])
     await clip(p, f.id + '-clean', ['#dkEntry'])
@@ -1127,6 +1136,7 @@ try {
   await assertWorld(p1)
   for (const f of FRAMES.filter(f => f.role === 'ad' && want(f.id))) await draw(p1, f)
   if (want('q10')) { await q10(p1, 'A-type-locked'); await q10(p1, 'B-warning') }
+  if (want('q7b-tap')) await q10(p1, 'hours')
   if (want('q8h')) { await q8h(p1); await toWar(p1) }
   await press(p1, '[data-testid="lw-tab-approvals"]'); await sleep(1500)
   await sleep(800); await p1.close()
