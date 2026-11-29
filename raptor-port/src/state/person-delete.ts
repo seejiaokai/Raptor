@@ -62,7 +62,7 @@ import { localToday } from '../leavewar/engine/period'
 import { PLANPUCKS, stripGoneFrom } from './plan'
 import { storedCalendar, storedPlan } from './plan-foreign'
 import { units } from './units'
-import { commit, CmdRefused, isCommitting, isInReducer } from '../command'
+import { commit, CmdRefused, isWritingOwnChanges, isInReducer } from '../command'
 import { peopleStore, settingsStore, finishPeopleWrite } from './people-settings-commit'
 import { schedStore, schedApplyEnd, resyncBeforeEnlist } from './sched-commit'
 import { mayDeletePerson, byAfterLeaving } from './perms'
@@ -189,7 +189,7 @@ export function stashPreflight(id: string, cutoff: string): string | null {
 /* ---- THE MUTATION — inside a command that enlisted the people, settings, scheduler and week-stash stores ---- */
 export function applyDelete(id: string, cutoff: string): void {
   /* only inside a command — its writes (the mark, the account, the inputs) have no other rollback (Fable's code read 5) */
-  if (!isCommitting()) throw new Error('applyDelete runs only inside a command')
+  if (!isWritingOwnChanges()) throw new Error('applyDelete runs only inside a command')
   const p = (PEOPLE as any)[id]
   if (!p || p.special || p.deleted) return
   /* the stored weeks, asked again INSIDE the command (every door asks before it; this catches a week that became

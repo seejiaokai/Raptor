@@ -12,7 +12,7 @@
    reads it yet — step 2 puts the unit into the schedule's identity. */
 import { store } from '../engine/hooks'
 import { newId } from '../engine/newid'
-import { isCommitting, type CommitResult } from '../command'
+import { isWritingOwnChanges, type CommitResult } from '../command'
 import { commitSettingsIntent } from './people-settings-commit'
 import { accessWas, tellAccess } from './acctlines'
 import { setHomeResolver, needDay } from '../engine/roster'
@@ -210,7 +210,7 @@ const no = (message: string): UnitSave => ({ ok: false, message })
 let NEW_HOME_UNIT: ((adderPid: string | null) => string | null) | null = null
 export function setNewHomeUnit(fn: ((adderPid: string | null) => string | null) | null): void { NEW_HOME_UNIT = fn }
 export function putNewHome(pid: string, adderPid: string | null, named?: string): void {
-  if (!isCommitting()) throw new Error('A home is written only inside the command that makes the person')
+  if (!isWritingOwnChanges()) throw new Error('A home is written only inside the command that makes the person')
   const unit = named || (NEW_HOME_UNIT && NEW_HOME_UNIT(adderPid)) || (adderPid ? homeOn(adderPid, todayIso()) : fallbackHome())
   if (!unit) return
   const id = newId('h')
@@ -411,7 +411,7 @@ export function removeGrant(account: string, unit: string): UnitSave {
    squadron, since the same command takes the account row away (perms.ts unitRowViolation); a bare removal by one who is
    no admin of that squadron stays refused. */
 export function dropGrantsOfAccount(accountId: string): void {
-  if (!isCommitting()) throw new Error('dropGrantsOfAccount runs only inside a command')
+  if (!isWritingOwnChanges()) throw new Error('dropGrantsOfAccount runs only inside a command')
   for (const g of unitRows().grants.filter(x => x.account === accountId)) put(GRANT_PFX + g.id, null)
 }
 /* ONE SQUADRON'S LINE OF A PERSON'S ACCESS, written INSIDE Admin → Users' one Save (accounts.ts saveAccess — batch 1's
@@ -419,7 +419,7 @@ export function dropGrantsOfAccount(accountId: string): void {
    the same row raised or lowered, dated today; where none holds, a new row (an ended row is never re-dated). The door
    has judged it; the commit gate judges every row again. */
 export function putGrantLine(account: string, unit: string, level: GrantLevel | null): void {
-  if (!isCommitting()) throw new Error('putGrantLine runs only inside a command')
+  if (!isWritingOwnChanges()) throw new Error('putGrantLine runs only inside a command')
   const had = grantOn(unitRows(), holderOf(account), unit, todayIso(), fallbackHome())
   if (level == null) { if (had) put(GRANT_PFX + had.id, null); return }
   if (had && had.level === level) return
@@ -428,7 +428,7 @@ export function putGrantLine(account: string, unit: string, level: GrantLevel | 
 }
 /* named rights, dropped INSIDE another command (a Plan holder made a member — accounts.ts updateAccount, PA2) */
 export function dropGrantRows(ids: readonly string[]): void {
-  if (!isCommitting()) throw new Error('dropGrantRows runs only inside a command')
+  if (!isWritingOwnChanges()) throw new Error('dropGrantRows runs only inside a command')
   for (const id of ids) put(GRANT_PFX + id, null)
 }
 

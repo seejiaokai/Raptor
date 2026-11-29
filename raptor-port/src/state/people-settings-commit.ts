@@ -38,7 +38,7 @@
    registered (the registry refuses an unregistered type). Real auth is Step 5. */
 import type { EnlistableStore, RecordEntry, Scope, CommitResult, Command } from '../command'
 import {
-  commit, commitProjection, isCommitting, definePermission, anyone, registerRecord, registerGuardedStore,
+  commit, commitProjection, isCommitting, isWritingOwnChanges, definePermission, anyone, registerRecord, registerGuardedStore,
   cmdDeferEffect,
 } from '../command'
 import { PEOPLE, indexCallsigns } from '../engine/people'
@@ -162,8 +162,9 @@ function rehydrateSettings(): void {
    records; nothing is written */
 export const reloadUnitSettings = (): void => rehydrateSettings()
 /* rollback: restore each key's persisted value, then the reset-then-overlay
-   re-derive. Writes go through the raw setter (the hook is inert while
-   committing) so nothing nests. */
+   re-derive. Writes go through the raw setter (the hook writes raw inside a
+   command's own body and while the engine restores — command/commit.ts
+   isWritingOwnChanges) so nothing nests. */
 function restoreSettings(snap: string): void {
   const o = JSON.parse(snap)
   /* every record the snapshot held, back as it was (each by its stored name, so another unit's is put back as that unit's);
@@ -172,7 +173,10 @@ function restoreSettings(snap: string): void {
   for (const k of Object.keys(o)) store.set(k, o[k])
   rehydrateSettings()
 }
-export const settingsStore: EnlistableStore = {
+/* FROZEN (U2 fix round 11): the write hook lets the engine's restore of THIS store write the guarded rows back, from
+   the snapshot this store's own `capture` took. A page that could swap `capture` or `restore` on the object would
+   hand the engine a made-up snapshot to "put back". */
+export const settingsStore: EnlistableStore = Object.freeze<EnlistableStore>({
   key: 'settings',
   capture: captureSettings,
   restore: (snap) => restoreSettings(snap as string),
@@ -194,7 +198,7 @@ export const settingsStore: EnlistableStore = {
     // (a restored `rules` record changed the thresholds the warnings ride on).
     cmdDeferEffect(HOOKS.reflow)
   },
-}
+})
 
 /* ---- the PEOPLE EnlistableStore ------------------------------------------ */
 /* the last-persisted roster, the record source (see the header). Initialised at
@@ -412,6 +416,15 @@ export function registerPeopleSettingsCore(loaders: ModuleLoaders, moduleTypes: 
      an admin OF that unit — perms.ts unitAdminViolation, from the record's name) */
   setSettingsWriteHook((key, v, raw) => {
     const k = localOf(String(key))
+    /* IS THIS WRITE ONE OF A RUNNING COMMAND'S OWN CHANGES — inside its own body, or the engine putting a refused
+       command's rows back (command/commit.ts isWritingOwnChanges)? Every refusal below, and the raw-or-command choice
+       at the foot, asks THIS, never "is a command running" (U2 fix round 11, R10-1): a command is "running" through
+       its begin hooks, its deferred effects and the stream's listeners too, none of which is in the changes the gate
+       judges — and a guarded row written from there was kept unjudged (Ranger, 142's member, made himself a master
+       admin from a deferred effect of a harmless save; Kestrel made Osprey 149's admin from a listener, nobody told).
+       The engine's restore counts only while it puts THIS store back: another store's `restore`, run by the same
+       rollback, is refused like any other code. */
+    const own = isWritingOwnChanges(settingsStore)
     if (k.startsWith('missionrole:')) throw new Error('Mission-role rows require the typed annotation command')
     /* a history line kept, rewritten or deleted inside a person's command is judged by its squadron (the second fix read,
        security H5 — state/perms.ts 7d, installed by state/store.ts; a line is a raw write, never seen by the gate) */
@@ -419,15 +432,15 @@ export function registerPeopleSettingsCore(loaders: ModuleLoaders, moduleTypes: 
       const p = ELOG_WRITE_GUARD(String(key), v)
       if (p) throw new Error(`Refused: ${p}`)
     }
-    if (!isCommitting() && k === 'sanscalendar') throw new Error('SANS calendar settings require the typed settings command')
-    if (!isCommitting() && FLY_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('The flying plan is written only by its typed commands')
-    if (!isCommitting() && UNIT_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('Units, places, homes and rights are written only by their typed commands')
-    if (!isCommitting() && k === 'memberfile') throw new Error('The switch for members filing for other people is written only by its typed command')
+    if (!own && k === 'sanscalendar') throw new Error('SANS calendar settings require the typed settings command')
+    if (!own && FLY_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('The flying plan is written only by its typed commands')
+    if (!own && UNIT_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('Units, places, homes and rights are written only by their typed commands')
+    if (!own && k === 'memberfile') throw new Error('The switch for members filing for other people is written only by its typed command')
     /* a person's read record (state/noticeseen.ts) is written only by his own `notices.seen` command (docs/data-model.md
        §11 NoticeSeen): a bare write outside every command was SAVED as it stood, unjudged — an admin wrote his man's record
        saying he had read a line he never read, and a take-back then left a struck line where D1710 says an unread line
        simply goes (chat 147's security re-read, SEC2-2 (a)) */
-    if (!isCommitting() && k.startsWith('noticeseen:')) throw new Error('A read record is written only by its own command')
+    if (!own && k.startsWith('noticeseen:')) throw new Error('A read record is written only by its own command')
     /* …AND A SIGN-IN, A REQUEST TO JOIN AND AN ADMIN'S SEEN REQUESTS (U2 fix round 10, R9-1 — the security reader's S9-2,
        the fresh Opus reader's 2; docs/data-model.md §11 User, AccessRequest, AccessRequestSeen). None is a SETTINGS_KEYS
        key, so a bare write outside every command fell through to the raw write below and was SAVED as it stood: no
@@ -441,14 +454,29 @@ export function registerPeopleSettingsCore(loaders: ModuleLoaders, moduleTypes: 
        outside one goes through a command (commitProjection for the app's own), never an exempted prefix. The prefixes
        are state/accounts.ts ACCOUNT_PFX, REQ_PFX, REQSEEN_PFX, spelled here as this file imports no module of the
        accounts' (the import-cycle note above). */
-    if (!isCommitting() && SIGNIN_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('A sign-in is written only by its own command')
-    if (isCommitting() || !(SETTINGS_KEYS as readonly string[]).includes(k)) { raw(key, v); return }
+    if (!own && SIGNIN_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('A sign-in is written only by its own command')
+    /* …AND EVERY OTHER ROW KEPT ONE PER THING (U2 fix round 11, R10-2 — the security reader's S10-2): a bell's Show
+       switch, and the "seen" rows of the change history, the Approvals and the Leave War. None is a SETTINGS_KEYS key,
+       so a bare write fell through to the raw write below: Hunter (142's admin, Plan of 149) switched 149 off on
+       Kestrel's (149's admin) bell, and the "Given Plan of 149" line owed to Kestrel never showed — with one squadron
+       he has no Show row to switch it back. Each has its own command, and its one writer runs inside it
+       (state/bellsqn.ts `bell.squadrons`, state/changes.ts `changes.seen`, state/apprseen.ts `lw.apprseen`,
+       state/lwseen.ts `lw.seen`), where the gate judges whose row it is. The whole list, so a prefix added to it is
+       guarded from its first day. */
+    if (!own && SETTINGS_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('This record is written only by its own command')
+    /* a write that is one of a running command's own changes, or of a key that is no settings record, goes straight
+       through; a known setting written from ANYWHERE ELSE becomes a command of its own, judged by the gate (R10-3 —
+       Fable's 3: this line asked "is a command running", so a member's deferred effect overwrote 142's Logic settings
+       raw). From a deferred effect or a listener that command queues behind the one running and runs in turn; from a
+       begin hook — or any other stretch in which no command may be raised — it is refused, and nothing is written. */
+    if (own || !(SETTINGS_KEYS as readonly string[]).includes(k)) { raw(key, v); return }
     commitSettings(settingsType(k), () => raw(key, v))
   })
-  // a save that writes several keys (store.group) is ONE command, named for its first key; inside a running command the
-  // body just runs (every store.set in it then writes raw)
+  // a save that writes several keys (store.group) is ONE command, named for its first key; inside a running command's
+  // own body the body just runs (every store.set in it then writes raw) — "its own body", as the write hook above asks:
+  // from a deferred effect or a listener the group is its own queued command, never several, one a key (round 11)
   setSettingsGroupHook((name, fn) => {
-    if (isCommitting()) { fn(); return }
+    if (isWritingOwnChanges(settingsStore)) { fn(); return }
     commitSettings(settingsType(name), fn)
   })
   // the derived registry entries (§3.1)

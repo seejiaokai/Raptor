@@ -2330,3 +2330,10 @@ replaced by the mark's refusal — that step can no longer be made). **New (test
   "saved" by the one exported baseline call, then an honest own-row press, refused, each field alone too; and the
   drift test: every field any of the gate's readers reads, learnt by reading each with a recording stand-in, must
   move the saved-row test of a recorded person — `state/perms.ts personGateSig`, `personGateReaders`).
+- `src/state/msq-s2-u2fix11-gate.test.ts` (U2 fix round 11 — the readers' proofs over round 10, each red first, Astra's
+  kept as written: a sign-in, a request, a right, a home, the flying plan, a read record, the members' filing switch
+  and the SANS calendar written from a begin hook, a deferred effect or a listener of an honest save, refused as a
+  bare write is — `command/commit.ts isWritingOwnChanges`; a known setting written from there saved only as a command
+  of its own, a member's refused, an admin's on the stream; every row kept one per thing — the bell's Show switch and
+  the "seen" rows — refused bare, their honest writers still saving; a refused command still put back whole, and
+  neither a hand-made store's restore nor the settings store's own, called by hand or swapped, writes a guarded row).

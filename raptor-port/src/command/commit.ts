@@ -43,6 +43,18 @@ let active: TxnState | null = null
 /* is the running command's own reducer (its `apply`) on the stack — the only stretch of the reducer phase in which
    another command may join it (dispatch, below) */
 let applying = false
+/* the store the engine itself is putting back as it was, this moment — a refused command's rollback, or the
+   whole-world guard's restore of a store changed without being enlisted. The reducer phase's one other stretch in which
+   a guarded row may be written (isWritingOwnChanges, below): a restore writes each row back through the same door the
+   command wrote it by (state/people-settings-commit.ts restoreSettings). WHICH store, never just "a restore is
+   running": any command may enlist a store of its own making, and that store's `restore` is code like any other — it
+   may not write another store's guarded rows because the engine happens to be calling it. */
+let restoring: EnlistableStore | null = null
+function putBack(store: EnlistableStore, snap: unknown): void {
+  const was = restoring
+  restoring = store
+  try { store.restore(snap) } finally { restoring = was }
+}
 let deliveringSeq: number | undefined = undefined
 /* [CMDL-FINISH] §2.1(1) — the CAUSE a phase-8/9-raised commit chains to. Unlike
    deliveringSeq (live only during phase-9 subscriber delivery), causalSeq is live
@@ -190,7 +202,7 @@ function dispatch(cmd: Command, actor: Actor, origin: Origin, causedBy?: number)
     result = runPipeline(cmd, actor, origin, causedBy)
   } finally {
     try { drainQueue() } finally {
-      phase = 'idle'; active = null; openTxn = null; applying = false
+      phase = 'idle'; active = null; openTxn = null; applying = false; restoring = null
       /* §21.1b — a RETURNED refusal of the outermost pipeline leaves nothing in
          storage (its savepoint already put the keys back; abort makes it
          explicit). A throw (result undefined) is a command that happened. */
@@ -476,7 +488,7 @@ function guardCheck(before: Map<string, GuardEntry>, txn: TxnState): void {
     if (txn.enlisted.has(s.key)) continue // enlisted stores are allowed to change
     const rec = before.get(s.key)
     if (rec && rec.sig !== storeSignature(s)) {
-      rec.store.restore(rec.snap)
+      putBack(rec.store, rec.snap)
       if (!bad) bad = s.key
     }
   }
@@ -520,7 +532,7 @@ function releaseLatch(txn: TxnState): unknown {
   return firstErr
 }
 function rollback(txn: TxnState): void {
-  for (const { store, snap } of txn.enlisted.values()) store.restore(snap)
+  for (const { store, snap } of txn.enlisted.values()) putBack(store, snap)
   txn.deferred.length = 0 // discarded, never run
 }
 
@@ -563,6 +575,23 @@ export function deferEffect(fn: () => void): boolean {
 }
 export function isCommitting(): boolean {
   return active != null && (phase === 'reducer' || phase === 'post')
+}
+/* IS THIS WRITE ONE OF THE RUNNING COMMAND'S OWN CHANGES (U2 fix round 11, R10-1 — Fable's 1, the security reader's
+   S10-1, the fresh Opus reader's 1, Astra's 1)? True only inside the command's own `apply` (a joined child's runs
+   inside it), and — for the store a caller names as its own — while the engine puts THAT store back (a rollback, the
+   whole-world guard's restore). `isCommitting()` is true for the
+   WHOLE pipeline, and most of that is not the command: the begin hooks run before the before-image is taken; the
+   deferred effects and the stream's listeners run after the changes are sealed and judged. A row written in any of
+   those is in no command's recorded changes — the gate never sees it — yet it was kept (the pipeline's savepoint is
+   released after the post phase). So "is a command running" was the wrong test for "may a guarded row be written":
+   Ranger (142's member) wrote his own sign-in a master admin's from a `deferEffect` of a harmless save, then made a
+   squadron and gave Plan of 149; Kestrel (149's admin) made Osprey an admin from an `onCommit` listener, nobody told;
+   a begin hook's write landed before the before-image, so the gate took it as saved. Every guard of "written only
+   inside a command" asks this instead (state/people-settings-commit.ts the settings write hook, state/units.ts,
+   state/person-delete.ts, state/roster-add.ts). `isCommitting()` stays for what it was made for: the latch — "is
+   there a command to defer to, or to queue behind". */
+export function isWritingOwnChanges(ownStore?: EnlistableStore): boolean {
+  return active != null && phase === 'reducer' && (applying || (ownStore != null && restoring === ownStore))
 }
 /* [CMDL-FINISH] §2.1(5) — a reconciler router needs to tell a NESTED causal child
    (raised while the reducer is still running → child-joins the parent) from a
@@ -620,7 +649,7 @@ export function setConflictChecker(fn: ((changes: Change[]) => string | null) | 
 
 /* ---- test-only reset ----------------------------------------------------- */
 export function _resetCommandEngine(): void {
-  SEQ = 0; phase = 'idle'; active = null; applying = false; deliveringSeq = undefined
+  SEQ = 0; phase = 'idle'; active = null; applying = false; restoring = null; deliveringSeq = undefined
   stream.length = 0; subscribers.length = 0; guardedStores.length = 0
   revisions.clear(); queue.length = 0; conflictChecker = null
   txnWrapper = null; openTxn = null; keyHook = null

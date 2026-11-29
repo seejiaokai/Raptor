@@ -27,7 +27,7 @@
    rolled-back add leaves no id anywhere. */
 import { PEOPLE, QCHIP, deriveQuals, indexCallsigns, callsignTakenBy } from '../engine/people'
 import { newId } from '../engine/newid'
-import { CmdRefused, isCommitting } from '../command'
+import { CmdRefused, isWritingOwnChanges } from '../command'
 import { mayManageRoster, me, adminOfUnit } from './perms'
 import { HOOKS } from '../engine/hooks'
 import { commitPeopleSettingsIntent } from './people-settings-commit'
@@ -123,7 +123,7 @@ export function personRecord(npIn: NewPerson): any {
 
 /* the mutation alone — INSIDE a command that enlisted the people store (see the header) */
 export function putNewPerson(npIn: NewPerson): string {
-  if (!isCommitting()) throw new Error('putNewPerson runs only inside a people command')
+  if (!isWritingOwnChanges()) throw new Error('putNewPerson runs only inside a people command')
   const bad = newPersonProblem(npIn)
   if (bad) throw new CmdRefused(bad)
   const id = newId('p')
