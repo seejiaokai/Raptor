@@ -22,6 +22,9 @@ summary{cursor:pointer;color:var(--accent)}
 summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 details img{margin-top:6px}
 .lab{font-weight:600;color:var(--fg)}
+.new{background:#ffd84d;color:#1b1f25;font:700 11px/1 var(--f-body);padding:2px 6px;border-radius:8px;margin-left:6px;vertical-align:middle}
+.st{display:flex;flex-direction:column;gap:6px}
+.st span{font-size:.85rem;color:var(--mute)}
 ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 /* the day's "Changed in" line, copied in the app's own look under a picture cut below it */
 .key{background:#1b1f25;border-radius:6px;padding:7px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:700 14px/1.3 var(--f-body);letter-spacing:.02em}
@@ -34,33 +37,22 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 <div class="wrap">
 <h1>The new amendment look — 7 questions</h1>
 <div class="top">Before it is built. Each picture is today's app with your picked look drawn over it: colour, a line under the newest changes, no "AL" words. A new "Changed in" line under the Signed line says which colour is which amendment; where a picture is cut below that line, I copied it under the picture. The bright pink rings and labels are mine, not the app's. Today's screen is one tap below each picture.<br>
+<b>Recorded: Q1 A, Q2 A.</b> Q3 is new, drawn from your idea; it takes in the old Q5.<br>
 <b>Reply in one line, e.g. "all as recommended", or "Q1 A, Q2 B …".</b></div>
 
-<section class="q"><h2><span class="n">Q1</span>Looking back at an older version: which changes get the line?</h2>
-<div><span class="lab">Example:</span> Monday is at AL6. That evening Basher (WSO, scheduler) uses the eye to see Monday as it went out at AL3, to check what the crews were told at lunch.</div>
-<div><span class="lab">Today:</span> AL1's, AL2's and AL3's changes each wear a small "AL" tag.</div>
-<img src="img/q1-a.png" alt="Edit Schedule, desktop: Monday looked at as AL3. AL3's changed end time is coloured and lined; AL1 and AL2 changes are coloured only.">
-<div class="cap">A, drawn: the 14:45 changed in AL3 is lined; AL1's and AL2's are colour only. The "Changed in" line under the Signed line names each colour.</div>
-<div class="a">A (recommended): AL3's changes get the line; AL1 and AL2 colour only. It reads as it did when AL3 was newest.</div>
-<div>B: no line anywhere when looking back.</div>
-<details><summary>Today's screen</summary><img src="img/q1-today.png" alt="The same look today, each change with its AL tag"></details></section>
-
-<section class="q"><h2><span class="n">Q2</span>The newest amendment only took someone off. Do the changes before it keep their line?</h2>
-<div><span class="lab">Example:</span> On Monday, AL2 put Nomad (pilot) on the first jet and moved the second jet's take-off to 13:35. AL3 then only takes Ridge (pilot) off a duty desk, which leaves no mark. Hex (WSO) opens Monday on his phone.</div>
-<div><span class="lab">Today:</span> the day says AL3; AL2's changes still wear "AL2" tags.</div>
-<img src="img/q2-a.png" alt="View-only Sched, phone, as a member: Monday at AL3. Nomad's puck has a small orange dot, the 13:35 take-off is orange, no change is lined. The Changed in line reads AL1 AL2 AL3, AL3 underlined.">
-<div class="cap">A, drawn: the 13:35 take-off and Nomad's puck keep AL2's orange, with no line. The "Changed in" line still lists AL3, lined as the newest, though no change wears its colour. Whether it should is Q3.</div>
-<div class="a">A (recommended): AL2's changes become colour only; no change on the day is lined. The line then always means "changed in the newest amendment".</div>
-<div>B: AL2's changes keep the line until a later amendment marks something.</div>
-<details><summary>Today's screen</summary><img src="img/q2-today.png" alt="The same Monday today, AL2 tags still on"></details></section>
-
-<section class="q"><h2><span class="n">Q3</span>AL3 left no mark on the day. Does the "Changed in" line still list AL3?</h2>
-<div><span class="lab">Example:</span> Monday is at AL3. AL3 only took Ridge (pilot) off a duty desk, which leaves no mark. Hex (WSO) opens Monday on his phone and reads the "Changed in" line under the Signed line.</div>
-<div><span class="lab">Today:</span> there is no "Changed in" line yet.</div>
-<img src="img/q3-a.png" alt="Monday's head on a phone with a new line: CHANGED IN AL1 AL2 AL3, AL3 underlined.">
-<div class="cap">A, drawn: "Changed in AL1 AL2 AL3", AL3 underlined as the newest.</div>
-<div class="a">A (recommended): yes, list AL3. Hex sees that AL3 changed the day though nothing wears its colour.</div>
-<div>B: no, "Changed in AL1 AL2": only the colours he can find on the day.</div></section>
+<section class="q"><h2><span class="n">Q3</span>Something taken off in an amendment: does the empty place keep a mark?<span class="new">New</span></h2>
+<div><span class="lab">Example:</span> Tuesday is published. Basher (WSO, scheduler) takes Cinch (pilot) off the SXO desk and deletes the remark "1B: BFM-3", and publishes them as AL1. Later AL2 changes a programme time.</div>
+<div><span class="lab">Today:</span> nothing shows where Cinch was; the deleted remark shows a lone "AL1" tag.</div>
+<div class="st">
+<span>While waiting to go out:</span><img src="img/rm-desk-rm-wait-a.png" alt="Edit Schedule, desktop: Tuesday's SXO desk row, empty, with a short dotted lemon line inside the + ADD box">
+<span>Once AL1 is out, the newest:</span><img src="img/rm-desk-rm-new-a.png" alt="The same row with a short solid lemon line">
+<span>After AL2 is out, AL1 is older:</span><img src="img/rm-desk-rm-old-a.png" alt="The same row with a small lemon dot">
+<span>The deleted remark after AL2:</span><img src="img/rm-rmk-rm-old-a.png" alt="The remark cell with a small lemon dot above the stores chips">
+</div>
+<div class="cap">A, drawn on today's app: lemon is AL1, as the day's "Changed in" line says.</div>
+<div class="a">A (recommended): the empty place keeps a mark in the amendment's colour: a dotted line while waiting, a solid line while it is the newest, then a small dot, like an older puck. The same for a man taken off, a deleted remark or a cleared area.</div>
+<div>B: nothing shows on the row, as you ruled on 24 Sep. The change is still counted and listed.</div>
+<details><summary>Today's screen</summary><img src="img/rm-desk-rm-old-today.png" alt="The SXO row today after AL2: empty, no mark"><img src="img/rm-rmk-rm-old-today.png" alt="The remark today after AL2: a lone AL1 tag"></details></section>
 
 <section class="q"><h2><span class="n">Q4</span>A puck changed in an older amendment: is a small dot right?</h2>
 <div><span class="lab">Example:</span> Monday is at AL6. Jester (pilot) was put on a sim in AL3, Nomad (pilot) on another in AL6. Basher (WSO, scheduler) scans the sims on his phone for what is new.</div>
@@ -71,16 +63,6 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 <div class="a">A (recommended): the small dot. You asked for the older mark to be quieter than the number, and it is.</div>
 <div>B: a small plain tab in AL3's colour, still smaller than the number.</div>
 <details><summary>Today's screen</summary><img src="img/q4-today.png" alt="The same sims today with AL3, AL6 and AL7 tags"></details></section>
-
-<section class="q"><h2><span class="n">Q5</span>A remark is deleted in an amendment. How does the empty place show it?</h2>
-<div><span class="lab">Example:</span> Tuesday is published. Basher (WSO, scheduler) deletes the remark "1B: BFM-3" from Warden's (pilot) flight and publishes AL1. Hex (WSO) opens Tuesday on his phone.</div>
-<div><span class="lab">Today:</span> a lone "AL1" tag where the remark was.</div>
-<img src="img/q5-a.png" alt="View-only Sched, phone: where the remark was, a short solid yellow line above the stores chips.">
-<div class="key" aria-label="Tuesday's Changed in line: AL1, the newest"><span class="kl">CHANGED IN</span><b class="new" style="color:#F8F337">AL1</b></div>
-<div class="cap">A, drawn: a short line in AL1's colour where the words were. The strip under the picture is Tuesday's "Changed in" line, copied here.</div>
-<div class="a">A (recommended): a short line there: dotted while waiting, solid once out, gone once a later amendment is out.</div>
-<div>B: nothing shows where the remark was.</div>
-<details><summary>Today's screen</summary><img src="img/q5-today.png" alt="The same row today with a lone AL1 tag"></details></section>
 
 <section class="q"><h2><span class="n">Q6</span>A request filed after publishing: how is it marked on the Scheduler Board?</h2>
 <div><span class="lab">Example:</span> Thursday is published. Kraken (pilot) then files overseas leave for that day. The request waits under Unavailable until the next amendment goes out. Basher (WSO, scheduler) has the Scheduler Board open.</div>
@@ -102,8 +84,9 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 <div>B: leave the button as it is; only the pending list shows the change.</div>
 <details><summary>Today's screen</summary><img src="img/q7-today.png" alt="The same wave today, Traffic button unmarked"></details></section>
 
-<section class="q"><h2>Also: I will build these three unless you say one is wrong</h2>
+<section class="q"><h2>Also: I will build these four unless you say one is wrong</h2>
 <ul>
+<li>An amendment that leaves nothing to point at (it only changes OIL, say) is still listed on the "Changed in" line, underlined while it is the newest.</li>
 <li>The day's own tag ("AL6"), the Signed line's tag and the "Publish AL7" button keep their words and take the new colours. Only the marks on changed things lose "AL".</li>
 <li>AL7 and every later amendment share pink, so a changed word cannot tell AL8 from AL7. A puck's number and the "Changed in" line do.</li>
 <li>On View-only Sched, a scheduler looking at the working copy sees waiting changes coloured and dotted, as on Edit Schedule. Today the changed words show no mark there.</li>
