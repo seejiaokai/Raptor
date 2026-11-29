@@ -68,9 +68,13 @@ const relook = (p, di, fix = null) => p.evaluate(([sel, fix]) => {
   window.ALX.palette(window.ALX.HIS)
   window.ALX.look(document.documentElement, { look: 'c', puck: 'mix' })
   window.ALX.underline(day, '3')
+  if (fix === 'key') {           // the "Changed in" line, from the marks the day shows; underline again so older entries lose their line
+    window.ALX.key(day); window.ALX.underline(day, '3')
+  }
   if (fix === 'none-newest') {   // Q2 A / Q3 A: the day's newest (AL3) left no mark, so every mark out is older
     day.querySelectorAll('[data-alc]:not(.verchip):not(.seat):not(.alx-k)').forEach(e => e.classList.add('alx-nl'))
     day.querySelectorAll('.seat[data-alc]').forEach(e => e.classList.add('alx-old'))
+    day.querySelectorAll('.alx-k[data-alc]').forEach(e => { if (+e.getAttribute('data-alc') < 3) e.classList.add('alx-nl') })   // the key: only AL3 lined
   }
   if (fix === 'key-al3') {       // Q3 A: the key names AL3 too, underlined as the newest; the others colour only
     const k = window.ALX.key(day)
@@ -101,7 +105,7 @@ if (want('q1')) {
   await K.unmark(p)
   await proposal(p, 0)
   await K.markEl(p, `${day} .dprev-bar`, 'Looking at AL3')
-  await relook(p, 0)
+  await relook(p, 0, 'key')
   /* the bar's own AL3 word takes AL3's new colour too (the app sets it from the old list, inline) */
   await p.evaluate(() => document.querySelectorAll('.dprev-bar[style*="--alc"]').forEach(b => b.style.setProperty('--alc', 'var(--alx3)')))
   await snap(p, clip, 'q1-a')
@@ -251,10 +255,21 @@ html.alx-c :is(#vWeek,#eWeek) .q5-empty.q5-empty.q5-empty[data-alc]:not(.alx-nl)
     }, day)
     /* AL2's two changes ringed the same way in both pictures: Nomad's puck by its box, the 13:35 take-off by its TEXT only
        (a ring on the time's box took in the tag under it and ran through the landing time below) */
-    const mk = async () => { await ringsClear(p); await K.markEl(p, `${day} .verchip`, 'Day at AL3'); await ring(p, `${day} .seat[data-alc="2"]`, { pad: 4 }); await ring(p, `${day} [data-alc="2"]:not(.verchip):not(.seat)`, { text: true, pad: 3 }) }
+    const mk = async () => { await ringsClear(p); await K.markEl(p, `${day} .verchip`, 'Day at AL3'); await ring(p, `${day} .seat[data-alc="2"]`, { pad: 4 }); await ring(p, `${day} [data-alc="2"]:not(.verchip):not(.seat):not(.alx-k)`, { text: true, pad: 3 }) }
     await mk(); await snap(p, clip, 'q2-today')
     await K.unmark(p); await ringsClear(p)
-    if (want('q2')) { await proposal(p, 0); await relook(p, 0, 'none-newest'); await mk(); await snap(p, clip, 'q2-a') }
+    if (want('q2')) {
+      /* with the "Changed in" line as Q3's A draws it; the line pushes the wave down, so the crop is measured again */
+      /* key first: its AL3 entry makes AL3 the newest the underline rule sees; then every mark out is older */
+      await proposal(p, 0); await relook(p, 0, 'key-al3'); await relook(p, 0, 'none-newest')
+      const clip2 = await p.evaluate(sel => {
+        const d = [...document.querySelectorAll(sel)].find(e => e.getBoundingClientRect().width); const r = d.getBoundingClientRect()
+        const marks = [...d.querySelectorAll('[data-alc]:not(.verchip):not(.alx-k)')].filter(e => e.getBoundingClientRect().width)
+        const bottom = Math.max(...marks.map(e => e.getBoundingClientRect().bottom), r.top + 300)
+        return { x: Math.max(0, Math.round(r.left)), y: Math.max(0, Math.round(r.top)), width: Math.round(Math.min(r.width, innerWidth - Math.max(0, r.left))), height: Math.round(Math.min(bottom + 16 - r.top, innerHeight - r.top)) }
+      }, day)
+      await mk(); await snap(p, clip2, 'q2-a')
+    }
     if (want('q3')) {
       if (!want('q2')) await proposal(p, 0)
       await K.unmark(p); await relook(p, 0, 'none-newest'); await relook(p, 0, 'key-al3')
