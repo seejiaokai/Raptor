@@ -245,7 +245,7 @@ const RING_MS = 6000
    timer. (A hook of its own, out of AdminPage, so the page's own control flow stays small — the code check.) */
 function useAdminIntent(
   setCat: (c: string) => void, setDrilled: (d: boolean) => void, setOpenNew: (n: number) => void,
-  setRing: (r: { seq: number; pid: string; on: boolean } | null) => void,
+  setRing: (r: { seq: number; pid: string; on: boolean; open?: true } | null) => void,
 ): void {
   const intentSeq = ADMINOPEN ? ADMINOPEN.seq : 0
   const [taken, setTaken] = useState(0)
@@ -255,7 +255,8 @@ function useAdminIntent(
     /* (Users, or the panel the intent names — Squadrons for an Undo of "+ New squadron", the fix read's A3) */
     setCat(it.cat ?? 'users'); setDrilled(true)
     setOpenNew(it.newPerson ? it.seq : 0)
-    setRing(it.person ? { seq: it.seq, pid: it.person, on: true } : null)
+    /* (`open` — "Edit on 142 →" (S2's step U3): his row opened as well as ringed — Users opens it, decisions 6 and 12) */
+    setRing(it.person ? { seq: it.seq, pid: it.person, on: true, ...(it.open ? { open: it.open } : {}) } : null)
   }
   useEffect(() => {
     if (ADMINOPEN && ADMINOPEN.seq === taken) clearAdminOpen()
@@ -272,7 +273,7 @@ export function AdminPage() {
   const [openNew, setOpenNew] = useState(0)
   /* a man to bring into view and ring on Users (a bell's posting line — [POSTOUT-RUN-NOTICE]): `seq` the tap, `on` while his
      row wears the just-added mark — its six seconds */
-  const [ring, setRing] = useState<{ seq: number; pid: string; on: boolean } | null>(null)
+  const [ring, setRing] = useState<{ seq: number; pid: string; on: boolean; open?: true } | null>(null)
   /* this category's page is on his screen: chosen, and on a phone drilled in */
   const onScreen = (c: string): boolean => cat === c && (drilled || !HOOKS.isPhone())
   const admin = isAdmin()

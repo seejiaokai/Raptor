@@ -4,7 +4,10 @@
    and stays as the record (D1691, the archived case's road). "Has a row there" is the panel's own listing rule
    (ui/userslist-model.ts hasUsersRow, over usersListOf). Not by a search (Astra's alternative — his proof-4 expects the
    other answer and is kept out). Copied from opus1's and opus2's proof-3, with "made a member" and "he moved" added, and
-   the line that still opens his row held. */
+   the line that still opens his row held.
+   CHANGED by U3 (R8, D2730 Q4's last branch): a live man of another squadron has a row on the page now, in his own
+   squadron's fold, so the three "opens nothing" cases open his fold, ringed; what still opens nothing is a man with no
+   row at all (msq-s2-u2-tap's archived man). */
 import { describe, it, expect, afterEach } from 'vitest'
 import { withThird, signInAs, PID, ACCT, third, moveMan } from '../test-support/msq-world'
 import { UNIT } from '../engine/unitview'
@@ -35,39 +38,43 @@ async function pressLine(n: Notice) {
   if (!BELLLIST) await press($('#notifyBell'), 'the bell')
   await press(tid(`bell-line-${n.id}`), 'the line')
 }
-/* opens nothing: lineOpens null, no Admin page, the line read */
-async function opensNothing(n: Notice, pid: string) {
-  await app('hunter')
-  await doing(() => {})
-  expect(hasUsersRow('u149', todayIso(), pid), 'the premise: no row on 149\'s Admin → Users today').toBe(false)
-  const opens = lineOpens(n, 'entered')
-  await pressLine(n)
-  expect({ opens, page: CURPAGE === 'admin' ? 'admin' : 'not admin', row: !!rowOf(pid), unread: isUnread(n, PID.hunter) })
-    .toEqual({ opens: null, page: 'not admin', row: false, unread: false })
+/* opens his fold (U3 — R8, D2730 Q4's last branch): a live man of another squadron has a row on 149's Admin → Users now,
+   in that squadron's fold at the page's foot, so the tap enters 149, opens "▾ <his squadron>" and rings his row there —
+   as the landing opens the Archived fold for an archived man. Before U3 these three opened nothing (U2 fix 7). */
+async function opensHisFold(n: Notice, pid: string, unit: string, reader: string) {
+  const fold = $(`#page-admin [data-testid="acc-folds"] [data-fold="${unit}"]`)
+  const row = $(`#page-admin [data-testid="acc-folds"] .od-list[data-unit="${unit}"] .acc-row[data-person="${pid}"]`)
+  expect({ unit: UNIT, page: CURPAGE, fold: fold?.getAttribute('aria-expanded') ?? null, ringed: !!row?.classList.contains('acc-ring'), onPeople: !!$(`#page-admin [data-testid="acc-groups"] .acc-row[data-person="${pid}"]`), unread: isUnread(n, reader) })
+    .toEqual({ unit: 'u149', page: 'admin', fold: 'true', ringed: true, onPeople: false, unread: false })
 }
 
-describe('U2 fix 7 — a tap on a Plan line about a man with no row there opens nothing', () => {
-  it('"Plan of 149 ended": Kestrel gives Mako (150) Plan of 149, then ends it', async () => {
+describe('U2 fix 7, re-pointed by U3 (R8, D2730 Q4) — a tap on a Plan line about a man of another squadron opens his fold on 149', () => {
+  it('"Plan of 149 ended": Kestrel (149\'s own admin) gives Mako (150\'s own admin) Plan of 149, then ends it; Hunter taps the line — 149 entered, "▾ 150" opened, Mako ringed', async () => {
     signInAs('kestrel')
     expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } }), 'setup: given').toBeNull()
     expect(saveAccess(ACCT.mako, { grants: { u149: 'none' } }), 'setup: ended').toBeNull()
-    await opensNothing(lineFor(PID.mako, 'ended'), PID.mako)
+    const n = lineFor(PID.mako, 'ended')
+    await app('hunter')
+    await doing(() => {})
+    expect(hasUsersRow('u149', todayIso(), PID.mako), 'the premise: Mako has a row on 149\'s Admin → Users — in 150\'s fold').toBe(true)
+    expect(lineOpens(n, 'entered')).toBe('admin')
+    await pressLine(n)
+    await opensHisFold(n, PID.mako, third.u150, PID.hunter)
   })
-  it('"Plan of 149 ended: made a member": Saber makes Hunter (142\'s admin, Plan of 149) a member; Kestrel taps the line', async () => {
+  it('"Plan of 149 ended: made a member": Saber (master admin) makes Hunter (142\'s admin, Plan of 149) a member; Kestrel taps the line — "▾ 142" opened, Hunter ringed', async () => {
     signInAs('saber')
     expect(updateAccount(ACCT.hunter, { role: 'main' }), 'setup: Saber makes Hunter a member — his Plan of 149 ends').toBeNull()
     const n = NOTICES.find(x => String(x.to) === PID.kestrel && (x.what?.[0] as any)?.k === 'sqplan' && (x.what?.[0] as any)?.who === PID.hunter && (x.what?.[0] as any)?.c === 'member')
     expect(n, 'the premise: 149\'s "made a member" line on Kestrel\'s bell').toBeTruthy()
     await kestrelApp()
     await doing(() => {})
-    expect(hasUsersRow('u149', todayIso(), PID.hunter), 'the premise: Hunter has no row on 149\'s Admin → Users').toBe(false)
-    expect(lineOpens(n!, 'here')).toBeNull()
+    expect(hasUsersRow('u149', todayIso(), PID.hunter), 'the premise: Hunter has a row on 149\'s Admin → Users — in 142\'s fold').toBe(true)
+    expect(lineOpens(n!, 'here')).toBe('admin')
     if (!BELLLIST) await press($('#notifyBell'), 'the bell')
     await press(tid(`bell-line-${n!.id}`), 'the line')
-    expect({ page: CURPAGE === 'admin' ? 'admin' : 'not admin', row: !!rowOf(PID.hunter), unread: isUnread(n!, PID.kestrel) })
-      .toEqual({ page: 'not admin', row: false, unread: false })
+    await opensHisFold(n!, PID.hunter, 'u142', PID.kestrel)
   })
-  it('"Plan of 149 ended: he moved to 150": Hunter (Plan of 149) moved to 150, past midnight', async () => {
+  it('"Plan of 149 ended: he moved to 150": Saber (master admin) moves Hunter (Plan of 149) to 150, past midnight; Kestrel taps the line — "▾ 150" opened, Hunter ringed', async () => {
     signInAs('saber')
     expect(moveMan(PID.hunter, third.u150), 'setup: Saber moves Hunter to 150 from tomorrow').toMatchObject({ ok: true })
     const { pastMidnight } = await import('../test-support/msq-world')
@@ -76,14 +83,13 @@ describe('U2 fix 7 — a tap on a Plan line about a man with no row there opens 
     expect(n, 'the premise: 149\'s move line on Kestrel\'s bell').toBeTruthy()
     await kestrelApp()
     await doing(() => {})
-    expect(hasUsersRow('u149', todayIso(), PID.hunter)).toBe(false)
-    expect(lineOpens(n!, 'here')).toBeNull()
+    expect(hasUsersRow('u149', todayIso(), PID.hunter), 'the premise: Hunter has a row on 149\'s Admin → Users — in 150\'s fold').toBe(true)
+    expect(lineOpens(n!, 'here')).toBe('admin')
     if (!BELLLIST) await press($('#notifyBell'), 'the bell')
     await press(tid(`bell-line-${n!.id}`), 'the line')
-    expect({ page: CURPAGE === 'admin' ? 'admin' : 'not admin', row: !!rowOf(PID.hunter), unread: isUnread(n!, PID.kestrel) })
-      .toEqual({ page: 'not admin', row: false, unread: false })
+    await opensHisFold(n!, PID.hunter, third.u150, PID.kestrel)
   })
-  it('asked before 149 is entered (the host\'s addition): Hunter on 142\'s Admin → Users, a row open with typing, taps "Plan of 149 ended" about Mako — he stays on 142, his row and typing stay, the line read', async () => {
+  it('asked before 149 is entered (the host\'s addition): Hunter on 142\'s Admin → Users, a row open with typing, taps "Plan of 149 ended" about Mako — he stays on 142, his row and typing stay; the line stays unread under the Blocked note (U3)', async () => {
     signInAs('kestrel')
     expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } }), 'setup: given').toBeNull()
     expect(saveAccess(ACCT.mako, { grants: { u149: 'none' } }), 'setup: ended').toBeNull()
@@ -97,8 +103,12 @@ describe('U2 fix 7 — a tap on a Plan line about a man with no row there opens 
     expect($('#accEdName'), 'the premise: the row is open').not.toBeNull()
     await typeIn('#accEdName', 'typed@mail')
     await pressLine(n)
-    expect({ unit: UNIT, page: CURPAGE, open: !!$('#accEdName'), typed: ($('#accEdName') as HTMLInputElement | null)?.value, unread: isUnread(n, PID.hunter) })
-      .toEqual({ unit: 'u142', page: 'admin', open: true, typed: 'typed@mail', unread: false })
+    /* U3 (R8, D2730 Q4): Mako has a row on 149's Admin → Users now, in 150's fold, so this line opens something — it is no
+       longer a line that opens nothing. What the case was added for still holds and is kept: asked before 149 is
+       entered, Hunter stays on 142 with his row and his typing. The one change: the tap is refused rather than spent on
+       nothing, so the line stays unread, as a refused tap leaves it (D2627 A11, msq-s2-u2-tap's open-window case). */
+    expect({ unit: UNIT, page: CURPAGE, open: !!$('#accEdName'), typed: ($('#accEdName') as HTMLInputElement | null)?.value, unread: isUnread(n, PID.hunter), blocked: /Blocked/.test(document.body.textContent ?? '') })
+      .toEqual({ unit: 'u142', page: 'admin', open: true, typed: 'typed@mail', unread: true, blocked: true })
   })
   it('held: "Given Plan of 149" still opens 149\'s Admin → Users at his row, ringed — he holds Plan, so he has a row', async () => {
     signInAs('kestrel')

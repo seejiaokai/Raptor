@@ -7289,20 +7289,44 @@ beside the search (a line funnel, the app's .abtn), the two one row after "Peopl
 A tap opens a panel under it, over the list (380px on a desktop, its right edge on the button's; the row's width on a
 phone): tick chips in Edit Schedule's chip look (`.fchip`, "✓ " on a ticked one) — Seat (Pilots, WSOs, Personnel), CAT
 (the CATs held on the list), Role (Member — a sign-in that is not an admin's; Admin — an admin not a master admin;
-"Plans 149" — the page's squadron's number: a man of another squadron holding Plan of it; Master admin) and, for a master
-admin alone, Squadron (a chip per squadron, D2321) — and "Clear all". Several ticks in a group mean any of them; the
+"Plans 149" — the page's squadron's number: a man of another squadron holding Plan of it; Master admin) — and "Clear
+all". (A master admin's Squadron group, a chip per squadron (D2270, D2321), is retired — his D2654 E8, S2's step U3: see
+"The other squadrons, folded" below.) The CAT chips are the CATs of everyone the filter governs, the folded groups' men
+included, open or not (U3's decision 14). Several ticks in a group mean any of them; the
 groups combine; a man with no sign-in holds no role. The button lit (pale blue with blue words, the app's switched-on look, as tall as the search box — D2401) with its
-count, "Filter · 2" — every squadron ticked counts one; the line over the list "Showing 1 of 61 · Clear" (the rows shown
+count, "Filter · 2"; the line over the list "Showing 1 of 61 · Clear" (the rows shown
 of those the list shows with no Seat, CAT or Role tick), Clear taking every tick off. Rows are only hidden, A to Z kept
 (D322); the Archived fold's rows and count follow the ticks too. The panel closes on a press outside it and on Escape,
-the keys back on the button; a tick keeps it open. What each tick keeps: `ui/usersfilter-model.ts`. **A master admin's
-Squadron ticks** (D2270): the ticked squadrons' people, each squadron under its heading ("142 · 61", "149 · 10" — its
-own people), each group A to Z, a man of a squadron other than the page's wearing its grey number; the heading "People ·
-71" counts the squadrons in view; every squadron of two ticked and nothing else, "Showing both squadrons, grouped ·
-Clear" (picture nfc). A search still finds a man of a squadron not in view, under his own squadron's heading. Pinned by
-`ui/msq-users-filter.test.tsx`.
+the keys back on the button; a tick keeps it open. What each tick keeps: `ui/usersfilter-model.ts`. The ticks and the
+search stay across a pick of another squadron. Pinned by `ui/msq-users-filter.test.tsx`. (The master admin's Squadron
+ticks and grouped list that stood here — D2270, "Showing both squadrons, grouped · Clear", picture nfc — are retired by
+his D2654 E8, S2's step U3.)
 
-**Add a person's "Home squadron" (since 23 Nov 26 — §4 item 7; picture b1-7):** first in the form, the squadrons the
+**The other squadrons, folded (since S2's step U3 — his D2629, D2652 N13 c, N4, N5, D2635, D2654 E8, E9h, D2730 Q1, Q4,
+Q9; drawn `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/s2-21-*`, `u6-*-folded`, `u6-*-edit`):** on every squadron's
+Admin → Users, for everyone who reaches it, a master admin too, each other squadron is one heading at the page's foot,
+after the Archived fold, in the Archived fold's pill look — "▸ 142 · 38 people" ("1 person" for one), its whole live
+count; in the one order, his home first, then by number (Q1); a squadron with nobody live has none. A tap opens its
+live men as short rows, A to Z, with no grey number and no column heads (N4); the Filter's ticks hide rows inside it as
+on the list. The search finds another squadron's man by his callsign only, never his sign-in (Q9), and opens the heading
+holding a match; a press on a heading during a search holds until the search changes; cleared, each heading is again as
+he left it. A Plan holder of the page's squadron stands on People and under his home's heading too; one opened row a
+page — opening him in one place closes the other. The heading holding his open row stays drawn open while the row is
+open, whatever the search does; a heading he folds over a row open in it closes that row as its Cancel does — nothing
+written, no note (E9h). A Plan line's tap about another squadron's live man opens his heading, his row ringed (Q4). The
+Archived fold holds the page's own squadron's men alone. No short row's markup carries an account id.
+**"Edit on 142 →"** (N5): on another squadron's man's opened short row, right of Save · Cancel in the roles fold's link
+look, wrapping under them on a phone only where it does not fit — for whoever may act as an admin of his home squadron
+that day (its own admins, a Plan holder of it, a master admin), a row with no sign-in included. Its press is judged
+first (a row that changed: nothing picked, the row closes, D2730 Q13's note); then judged again whether he is still an
+admin of that squadron and the man still its own (if not, nothing picked, nothing said); then the pick's own door
+(`state/pick.ts pickSquadron` — its refusals and their notes as built; today an unsaved pick in the row is refused,
+which changes with KR, D2825); once it lands, judged once more, then Admin → Users on 142 with his whole row open and
+ringed, the Filter's ticks and the search let go. Pinned by `ui/msq-s2-u3-page.test.tsx`, `ui/msq-s2-u3-edit.test.tsx`,
+`ui/msq-s2-u3-model.test.ts`.
+
+**Add a person's "Home squadron" (since 23 Nov 26 — §4 item 7; picture b1-7) — GONE: no box for anyone, a new man joins
+the squadron in view (his D2729 Q1, the guard rail's K2a); its choices' helper went with S2's step U3. As it stood:** first in the form, the squadrons the
 signed-in admin is an admin of (`perms.ts adminOfUnit` — his own, one he holds Plan of, every one for a master admin),
 the page's own first and picked; with one to offer there is nothing to choose, so no box. The squadron picked carries
 through the whole add — his home row and his first stint that squadron's (`state/accounts.ts addPersonAndAccount` →

@@ -59,6 +59,10 @@ const spy = vi.hoisted(() => ({
 }))
 vi.mock('../state/accounts', async importOriginal => spy.on(await importOriginal<Record<string, unknown>>(), 'saveAccess', spy.calls))
 
+/* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
+   folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
+   stands in both, People first in the page's order (the U3 brief's decision 1) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
 withThird()
 let appPage: ReturnType<typeof render> | null = null
 afterEach(() => {
@@ -103,7 +107,7 @@ function panel(o: { strict?: boolean; ring?: RingIn } = {}) {
   const page = render(tree(o.ring))
   const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
   const $$ = (sel: string) => [...page.container.querySelectorAll<HTMLElement>(sel)]
-  const rowOf = (pid: string) => $(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`)
+  const rowOf = (pid: string) => $(`${LISTS} .acc-row[data-person="${pid}"]`)
   const archRowOf = (pid: string) => $(`#accArchList .acc-row[data-person="${pid}"]`)
   const press = async (sel: string) => { await act(async () => { fireEvent.click($(sel)!) }) }
   const type = async (sel: string, v: string) => { await act(async () => { fireEvent.change($(sel)!, { target: { value: v } }) }) }
@@ -157,7 +161,7 @@ async function appOn(who: 'hunter' | 'saber' | 'kestrel', o: { picked?: string; 
 }
 const appFind = async (pid: string) => {
   await act(async () => { fireEvent.change($('#accFind')!, { target: { value: csOf(pid) } }) })
-  const row = $(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`)
+  const row = $(`${LISTS} .acc-row[data-person="${pid}"]`)
   expect(row, 'premise: he is on the list').not.toBeNull()
   await act(async () => { fireEvent.click(row!.querySelector('.acc-tap')!) })
 }
@@ -696,7 +700,11 @@ describe('§20 — a field left out of the copy is caught', () => {
    short row's pick and the whole row's typing lived inside the editor and went with it, without a word. The page now
    holds them with the open row: null at a fresh opening, cleared at close. */
 describe('§21 — a regrouping of the list never drops what the admin picked or typed', () => {
-  it.each([false, true])('Astra 1: Saber on 149\'s page, Squadron ticks 149 and 150, Hunter\'s short row open with View picked; his own Undo takes Hunter\'s Plan of 149 away — Hunter is listed under 150 now, the row still open, View still picked and marked, and Save sends it (every draw twice: %s)', async strict => {
+  /* (re-pointed by name — U3, his D2654 E8 and the brief's decision 1 and R5: the Squadron ticks are retired; Hunter, a Plan
+     holder of 149, stands on 149's People, and with his Plan gone he stands under his home's group, 142 — the group
+     holding his open row drawn open, so the regrouping drops nothing. What Save then gives is [MSQ-S2-U1-READS-LEFT] (f),
+     as built.) */
+  it.each([false, true])('Astra 1: Saber on 149\'s page, Hunter\'s short row open on People with View picked; his own Undo takes Hunter\'s Plan of 149 away — Hunter is under 142 now, drawn open, the row still open, View still picked and marked, and Save sends it (every draw twice: %s)', async strict => {
     signInAs('saber')
     await pick('u149')
     /* Hunter plans both; giving 149 again is the latest command, so Undo removes only that */
@@ -704,10 +712,7 @@ describe('§21 — a regrouping of the list never drops what the admin picked or
     expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull(); reload()
     expect(saveAccess(ACCT.hunter, { grants: { u149: 'plan' } })).toBeNull(); reload()
     const p = panel({ strict })
-    await p.tick('sqn:u149')
-    await p.tick(`sqn:${third.u150}`)
-    await p.press('#accFilter')
-    expect(p.groupOf(PID.hunter), 'premise: listed under 149').toBe('u149')
+    expect(p.groupOf(PID.hunter), 'premise: listed on 149\'s People').toBe('u149')
     await p.open(PID.hunter)
     expect(p.$('.acc-edit')?.getAttribute('data-short'), 'premise: his short row').toBe('1')
     expect(p.pressed('u149')).toBe('plan')
@@ -717,7 +722,8 @@ describe('§21 — a regrouping of the list never drops what the admin picked or
     await act(async () => { expect(globalUndo().ok).toBe(true); reload(); notify() })
     expect(pageUnit('own')).toBe('u149')
     expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'premise: his Plan of 149 is gone').toBeNull()
-    expect(p.groupOf(PID.hunter), 'still listed, now under 150').toBe(third.u150)
+    expect(p.groupOf(PID.hunter), 'still on the page, now under 142, his home').toBe('u142')
+    expect(p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), 'his group drawn open over his open row').toBe('true')
     expect(p.rowOf(PID.hunter)?.querySelector('.acc-edit'), 'the row is still open').not.toBeNull()
     expect(p.pressed('u149'), 'his View pick is still there').toBe('view')
     expect(p.$('.acc-edit')?.getAttribute('data-unsaved'), 'and still marked').toBe('true')
@@ -728,15 +734,15 @@ describe('§21 — a regrouping of the list never drops what the admin picked or
     expect(spy.calls, 'one call, 149\'s line alone').toEqual([[ACCT.hunter, { grants: { u149: 'view' } }]])
     expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'Save applies the choice made before the Undo').toBe('view')
   })
-  /* a whole row can change group too: a man of the page's squadron listed under another squadron's heading for his Plan of
-     it (a master admin's Squadron tick), whose own squadron is then ticked as well */
+  /* (re-pointed by name — U3, his D2654 E8: the Squadron tick that listed a page's own man under another squadron's
+     heading for his Plan of it is retired, and a group holds its own squadron's men only — so a whole row never changes
+     group any more: Kestrel, 149's own, holding Plan of 150, stands on 149's People alone, never under 150) */
   const kestrelUnder150 = async () => {
     signInAs('saber')
     await pick('u149')
     expect(saveAccess(ACCT.kestrel, { grants: { [third.u150]: 'plan' } }), 'setup: Kestrel is given Plan of 150').toBeNull(); reload()
     const p = panel()
-    await p.tick(`sqn:${third.u150}`)
-    expect(p.groupOf(PID.kestrel), 'premise: 149\'s Kestrel is listed under 150, for his Plan of it').toBe(third.u150)
+    expect(p.groupOf(PID.kestrel), 'premise: 149\'s Kestrel stands on People, for all his Plan of 150').toBe('u149')
     await p.open(PID.kestrel)
     expect(p.$('#accEdName'), 'premise: on 149\'s page his row is whole').not.toBeNull()
     await p.type('#accEdName', 'typed@mail')
@@ -744,21 +750,20 @@ describe('§21 — a regrouping of the list never drops what the admin picked or
     spy.calls.length = 0
     return p
   }
-  it('the whole row, regrouped by the admin\'s own tick: Kestrel moves under 149\'s heading — the row is still open and what was typed is still in its box; no note', async () => {
+  it('the whole row never changes group: Kestrel, open on People, is under no other squadron\'s heading — the admin opening 150\'s group leaves the row open, his typing there; no note', async () => {
     const p = await kestrelUnder150()
-    await p.tick('sqn:u149')
-    expect(p.groupOf(PID.kestrel), 'premise: now under his own squadron\'s heading').toBe('u149')
+    await p.press(`[data-fold="${third.u150}"]`)
+    expect(p.$(`[data-testid="acc-folds"] [data-person="${PID.kestrel}"]`), 'not under 150').toBeNull()
     expect(p.rowOf(PID.kestrel)?.querySelector('.acc-edit'), 'the row is still open').not.toBeNull()
     expect((p.$('#accEdName') as HTMLInputElement | null)?.value, 'his typing is still there').toBe('typed@mail')
     expect(anyRowNote(), 'no note').toBe(0)
   })
-  it('the whole row, regrouped by no act of his (his own Undo of the Plan, a search keeping the man listed): a line of his changed under the row — it closes with the note, once; never left open with the typing gone', async () => {
+  it('the whole row, a line of his changed under it by no act of his (his own Undo of the Plan of 150): it closes with the note, once; never left open with the typing gone', async () => {
     const p = await kestrelUnder150()
     await p.find('Kestrel')
-    expect(p.groupOf(PID.kestrel), 'premise: still under 150').toBe(third.u150)
     expect((p.$('#accEdName') as HTMLInputElement | null)?.value, 'premise: still open, his typing there').toBe('typed@mail')
     await act(async () => { expect(globalUndo().ok).toBe(true); reload(); notify() })
-    expect(p.groupOf(PID.kestrel), 'premise: found by the search, under his own squadron now').toBe('u149')
+    expect(p.groupOf(PID.kestrel), 'premise: on People').toBe('u149')
     closedWithNote(p, PID.kestrel)
     expect(accountById(ACCT.kestrel)!.name, 'nothing typed was saved').not.toBe('typed@mail')
   })
@@ -1181,7 +1186,9 @@ describe('§26 — pins: the note as the page goes — a short row, strict mode,
   })
 })
 describe('§26 — pins: a row that leaves the list, in the whole app, by the top bar\'s own Undo button', () => {
-  it.each([false, true])('pin: Saber on 149 gives Mako Plan, opens his row from the list, presses the top bar\'s Undo: Mako leaves the list — the row closes, the note once, the Admin page stays on Users; found again he is closed (every draw twice: %s)', async strict => {
+  /* (re-pointed by name — U3, the brief's decision 1 and R5: Mako no longer leaves the page when his Plan goes; he stands
+     under his home's group, 150, drawn open over his open row — carried, still open, no note) */
+  it.each([false, true])('pin: Saber on 149 gives Mako Plan, opens his row from the list, presses the top bar\'s Undo: Mako is carried under 150 — the row still open, no note, the Admin page stays on Users (every draw twice: %s)', async strict => {
     await appOn('saber', { picked: 'u149', strict })
     await appFind(PID.mako)
     const line = () => ($(`[data-testid="acc-sq"] .acc-sq-n[data-unit="u149"]`)!.nextElementSibling as HTMLElement)
@@ -1189,7 +1196,7 @@ describe('§26 — pins: a row that leaves the list, in the whole app, by the to
     await act(async () => { fireEvent.click($('#accEdSave')!) })
     expect(level(ACCT.mako, 'u149'), 'setup: Mako plans 149').toBe('admin')
     await act(async () => { fireEvent.change($('#accFind')!, { target: { value: '' } }) })
-    const row = $(`[data-testid="acc-groups"] .acc-row[data-person="${PID.mako}"]`)
+    const row = $(`${LISTS} .acc-row[data-person="${PID.mako}"]`)
     expect(row, 'premise: listed as a Plan holder, no search').not.toBeNull()
     await act(async () => { fireEvent.click(row!.querySelector('.acc-tap')!) })
     expect($('.acc-edit[data-short="1"]'), 'premise: his short row is open').not.toBeNull()
@@ -1200,14 +1207,11 @@ describe('§26 — pins: a row that leaves the list, in the whole app, by the to
     expect(level(ACCT.mako, 'u149'), 'the Undo went through').toBeNull()
     expect(CURPAGE).toBe('admin')
     expect($('#accFind'), 'Users is still the panel drawn').not.toBeNull()
-    expect($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.mako}"]`), 'he left the list').toBeNull()
-    expect($('.acc-edit'), 'no editor').toBeNull()
-    expect(notesFor('Mako'), 'the note, once').toBe(1)
+    expect($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.mako}"]`), 'he left People').toBeNull()
+    expect($(`[data-testid="acc-folds"] .acc-list[data-unit="${third.u150}"] [data-person="${PID.mako}"] .acc-edit`), 'carried under 150, open').not.toBeNull()
+    expect(notesFor('Mako'), 'no note').toBe(0)
     await act(async () => { notify() }); await settle()
-    expect(notesFor('Mako'), 'and not again').toBe(1)
-    await act(async () => { fireEvent.change($('#accFind')!, { target: { value: 'Mako' } }) })
-    expect($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.mako}"]`), 'found again').not.toBeNull()
-    expect($('.acc-edit'), 'closed — never back open with no press').toBeNull()
+    expect(notesFor('Mako'), 'nor later').toBe(0)
   })
 })
 describe('§26 — pins: a pick put back by hand is let go, against the line as it stands at the press', () => {

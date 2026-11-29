@@ -29,6 +29,10 @@ import { archivePerson } from '../leavewar/sync'
 import { globalUndo, globalRedo } from '../undo/timeline'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
+/* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
+   folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
+   stands in both, People first in the page's order (the U3 brief's decision 1) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
 withThird()
 afterEach(() => cleanup())
 
@@ -42,7 +46,7 @@ function panel() {
   const page = render(<Live />)
   const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
   const $$ = (sel: string) => [...page.container.querySelectorAll<HTMLElement>(sel)]
-  const rowOf = (pid: string) => $(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`)
+  const rowOf = (pid: string) => $(`${LISTS} .acc-row[data-person="${pid}"]`)
   const open = async (pid: string) => { await act(async () => { fireEvent.click(rowOf(pid)!.querySelector('.acc-tap')!) }) }
   const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
   /* each squadron line of the opened row: its number, its buttons (* pressed, (off) greyed) or its words, its note */

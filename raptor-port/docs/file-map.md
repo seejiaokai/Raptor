@@ -2380,3 +2380,20 @@ an Undo's answer), `src/state/msq-s2-u2-lines.test.ts` (its four "write no line"
 `src/state/msq-s2-u2l-lines.test.ts` (each ending to its readers, the app's unsigned pass on both wars, the Undo and
 Redo, read and unread, two squadrons, the words, the gate by name — forged and riding the real commands — and the pins)
 and `src/ui/msq-s2-u2l-tap.test.tsx` (a tap on each of the four through the whole app: read, nothing opened or entered).
+
+Chat 223, 30 Nov 26 (multi-squadron section 2 — step U3, Admin → Users across squadrons: the other squadrons folded at
+the page's foot, the Squadron tick retired, "Edit on 142 →", the Archived fold kept to the page's own men; the brief
+`docs/superpowers/briefs/2026-11-28-msq-s2-u3-brief.md`, his D2629, D2652 N4, N5, N13 c, D2654 E8, E9h, D2730 Q1, Q4,
+Q9). **Changed:** `src/ui/userslist-model.ts` (`foldsOf` — every other squadron's live men; the search matches another
+squadron's man by callsign only; `hasUsersRow` answers a man in a fold; `found` gone), `src/ui/usersfilter-model.ts`
+(`usersView`'s `folds`; the Squadron ticks and `addHomeChoices` gone), `src/ui/UsersFilter.tsx` (the Squadron chips
+gone), `src/ui/UsersPanel.tsx` (the folded groups, one opened row a page, a fold pressed over the open row closing it,
+the landing opening a man's fold, no account id on a short row, the Archived belt, "Edit on 142 →" and the landing that
+opens his whole row), `src/ui/AdminPage.tsx` and `src/state/view.ts` and `src/ui/adminopen.ts` (the landing's `open`),
+`src/ui/scheduler/15-admin-help.css` (`.acc-jump`), `src/state/edit-rights-readers.test.ts`, and the tests it re-points
+by name (`msq-users-filter`, `userslist-model`, `msq-users-row`, `msq-s2-lists`, `-asis`, `-row`, `-u2-row`,
+`-rejudge` to `-rejudge10`, `-u2fix-tap`, `-u2l-tap`); `docs/data-schema.md`, `docs/ui-contracts.md`,
+`docs/feature-impact.md`, `docs/notifications-register.md`. **New (tests):** `src/ui/msq-s2-u3-model.test.ts` (the
+folds' rows, counts and order, the search's callsign-only rule, the ticks inside a fold), `src/ui/msq-s2-u3-page.test.tsx`
+(the folded headings on the page, the search and the taps, E9h, decisions 1–3) and `src/ui/msq-s2-u3-edit.test.tsx`
+("Edit on 142 →": who sees it, its press, the door's refusals, the destination judged again, the landing).

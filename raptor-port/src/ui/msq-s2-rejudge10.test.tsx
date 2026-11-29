@@ -49,6 +49,10 @@ import { usersView, NO_FILTER } from './usersfilter-model'
 import { toast as realToast, toastBatch, clearToast } from './toast'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
+/* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
+   folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
+   stands in both, People first in the page's order (the U3 brief's decision 1) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
 withThird()
 
 afterEach(() => {
@@ -97,7 +101,7 @@ describe('§60 — a press after the man left the page\'s list by another admin\
     const page = render(<Live />)
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
     expect(levelIn(ACCT.hunter, 'u149', todayIso())).toBe('admin')
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.hunter}"] .acc-tap`)!) })
     expect($('.acc-edit[data-short="1"]'), 'premise: Hunter\'s short row is open').not.toBeNull()
     await act(async () => { fireEvent.click($('.acc-edit[data-short="1"] [data-line="view"]')!) })
     expect($('.acc-edit[data-short="1"]')!.getAttribute('data-unsaved')).toBe('true')
@@ -114,27 +118,34 @@ describe('§60 — a press after the man left the page\'s list by another admin\
     expect({ open: !!$('.acc-edit[data-short="1"]'), saved: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') })
       .toEqual({ open: false, saved: null, note: 1 })
   })
-  it('control: a draw comes before the press — the row closes with the note and nothing is written', async () => {
+  /* RE-POINTED BY NAME AT U3 (the brief's decision 1 and R5 — D2652 N4, D2654 E8): Hunter no longer leaves the page when
+     his Plan goes — he stands under his home's group, 142, and a draw carries his open row there, drawn open, the pick
+     in it (a regrouping drops nothing). Seen so — his line now None beside the View picked, marked not saved — a Save
+     then sends the pick: [MSQ-S2-U1-READS-LEFT] (f), named for the security reader, as built. (The press on the screen
+     still showing him on People, nothing redrawn, stays refused — security proof 2 above and Astra 1 below, unchanged:
+     UsersPanel's listedNow asks the open row's place too.) */
+  it('control, re-pointed at U3: a draw comes before the press — the row is carried under 142, open, the pick in it, no note; its Save then gives View — [MSQ-S2-U1-READS-LEFT] (f)', async () => {
     const { $ } = await saberOnHuntersShortRow()
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { notify() })
-    const save = $('#accEdSave')
-    if (save) await act(async () => { fireEvent.click(save) })
+    expect($('[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-edit[data-short="1"]')?.getAttribute('data-unsaved'), 'carried under 142, his pick marked').toBe('true')
+    await act(async () => { fireEvent.click($('#accEdSave')!) })
     reload()
     expect({ open: !!$('.acc-edit[data-short="1"]'), saved: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') })
-      .toEqual({ open: false, saved: null, note: 1 })
+      .toEqual({ open: false, saved: 'view', note: 0 })
   })
-  /* (a pin, green before and after: before, the press let the pick go as a put-back and the draw it caused closed the row
-     by its `left`; now the press itself asks to be judged again — the same close, the same note) */
-  it('pin: a line pressed on the screen still standing writes nothing, the row closes, the note', async () => {
+  /* (re-pointed at U3, as the control above: the line press on the screen still standing asks the page to draw again
+     (`listed` — his place changed), so nothing is picked by it; that draw carries the row under 142 with the pick it held,
+     and its Save gives it — (f)) */
+  it('pin, re-pointed at U3: a line pressed on the screen still standing picks nothing — the draw it asks carries the row under 142 with its earlier pick, no note; its Save gives View — [MSQ-S2-U1-READS-LEFT] (f)', async () => {
     const { $ } = await saberOnHuntersShortRow()
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { fireEvent.click($('.acc-edit[data-short="1"] [data-line="none"]')!) })
-    const save = $('#accEdSave')
-    if (save) await act(async () => { fireEvent.click(save) })
+    expect($('[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-edit [aria-pressed="true"]')?.getAttribute('data-line'), 'the earlier pick, not the press').toBe('view')
+    await act(async () => { fireEvent.click($('#accEdSave')!) })
     reload()
     expect({ open: !!$('.acc-edit[data-short="1"]'), saved: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') })
-      .toEqual({ open: false, saved: null, note: 1 })
+      .toEqual({ open: false, saved: 'view', note: 0 })
   })
   /* proof 2b (no master needed): Kestrel, Role "Member" ticked, finds Ranger and picks None; Saber makes Ranger an admin
      (the tick no longer keeps him) */
@@ -145,7 +156,7 @@ describe('§60 — a press after the man left the page\'s list by another admin\
     const press = async (s: string) => { await act(async () => { fireEvent.click($(s)!) }) }
     await press('#accFilter'); await press('[data-ftick="role:member"]')
     await act(async () => { fireEvent.change($('#accFind')!, { target: { value: 'Ranger' } }) })
-    await press(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)
+    await press(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)
     await press('.acc-edit[data-short="1"] [data-line="none"]')
     expect(as('saber', () => saveAccess(ACCT.ranger, { role: 'admin' })), 'premise: Saber makes Ranger an admin').toBeNull()
     reload()
@@ -176,7 +187,7 @@ describe('§60 — a press after the man left the page\'s list by another admin\
     const press = async (s: string) => { await act(async () => { fireEvent.click($(s)!) }) }
     const cat0 = String((PEOPLE as any)[PID.osprey].q)
     await press('#accFilter'); await press(`[data-ftick="cat:${cat0}"]`)
-    await press(`[data-testid="acc-groups"] .acc-row[data-person="${PID.osprey}"] .acc-tap`)
+    await press(`${LISTS} .acc-row[data-person="${PID.osprey}"] .acc-tap`)
     expect($('#accEdRole'), 'premise: the whole row').not.toBeNull()
     await act(async () => { fireEvent.change($('#accEdRole')!, { target: { value: 'admin' } }) })
     expect(as('hunter', () => updatePersonField(PID.osprey, { cat: cat0 === 'OCU' ? 'C' : 'OCU' } as any)), 'premise: Hunter changes his CAT').toBeNull()
@@ -199,19 +210,23 @@ describe('§60 — a press after the man left the page\'s list by another admin\
     expect({ open: !!$('.acc-edit[data-editing]'), role: accountById(ACCT.osprey)!.role, note: notes('Osprey') })
       .toEqual({ open: false, role: 'main', note: 1 })
   })
-  it('as built, by the short row\'s design (NOT the list): Saber FINDS Hunter by search, picks View to lower his Plan; Kestrel takes the Plan, nothing redrawn; Save GIVES View to a man holding nothing (filed for the database step)', async () => {
+  /* (re-pointed by name — U3: found by the search, Hunter's row opens where the page draws him first, on People; his Plan
+     taken unseen, he stands under 142 alone, so the press on the screen still showing him on People is refused with the
+     note, nothing written — the as-built case closed for the unseen press, by listedNow's place) */
+  it('as built until U3, now refused: Saber FINDS Hunter by search, picks View to lower his Plan; Kestrel takes the Plan, nothing redrawn; Save writes nothing, the note', async () => {
     signInAs('saber')
     expect(saveAccess(ACCT.kestrel, { role: 'admin', master: true })).toBeNull(); reload()
     await act(async () => { await pickSquadron('u149') })
     const page = render(<Live />)
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
     await act(async () => { fireEvent.change($('#accFind')!, { target: { value: 'Hunter' } }) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.hunter}"] .acc-tap`)!) })
     await act(async () => { fireEvent.click($('.acc-edit[data-short="1"] [data-line="view"]')!) })
     expect(as('kestrel', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } }))).toBeNull(); reload()
+    vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { fireEvent.click($('#accEdSave')!) })
     reload()
-    expect(levelIn(ACCT.hunter, 'u149', todayIso())).toBe('view')
+    expect({ saved: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }).toEqual({ saved: null, note: 1 })
   })
   /* Astra's proof 1, in both modes */
   it.each([false, true])('Astra 1: Save after an unseen loss of the Plan that listed Hunter is refused; strict=%s', async strict => {
@@ -227,12 +242,13 @@ describe('§60 — a press after the man left the page\'s list by another admin\
     }
     const click = async (selector: string) => { await act(async () => { fireEvent.click(get(selector)) }) }
     expect((get('#accFind') as HTMLInputElement).value).toBe('')
-    await click(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)
+    await click(`${LISTS} .acc-row[data-person="${PID.hunter}"] .acc-tap`)
     const editor = '.acc-edit[data-short="1"]'
     await click(`${editor} [data-line="view"]`)
     expect(as('kestrel', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } }))).toBeNull()
     reload()
-    expect(usersView('u149', todayIso(), '', NO_FILTER, true).groups.some(g => g.rows.includes(PID.hunter))).toBe(false)
+    /* (U3 — D2654 E8: usersView no longer asks whether he is a master admin; the Squadron tick it served is retired) */
+    expect(usersView('u149', todayIso(), '', NO_FILTER).groups.some(g => g.rows.includes(PID.hunter))).toBe(false)
     expect(get(editor).getAttribute('data-unsaved')).toBe('true')
     vi.mocked(HOOKS.toast).mockClear()
     await click('#accEdSave')
@@ -258,7 +274,7 @@ describe('§61 — a refused press beside a row that left the list closes both a
     await act(async () => { fireEvent.click($('[data-approve]')!) })
     expect($('#apvPostIn'), 'premise: New person mode, the Post in box untouched').not.toBeNull()
     await act(async () => { fireEvent.change($('#apvRole')!, { target: { value: 'admin' } }) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.hunter}"] .acc-tap`)!) })
     expect($('.acc-edit[data-short="1"]'), 'premise: his short row is open').not.toBeNull()
     const shown = await withRealNote(async () => {
       on(16)
@@ -290,7 +306,7 @@ describe('§61 — a refused press beside a row that left the list closes both a
     const click = async (selector: string) => { await act(async () => { fireEvent.click(get(selector)) }) }
     await click('[data-approve]')
     await act(async () => { fireEvent.change(get('#apvRole'), { target: { value: 'admin' } }) })
-    await click(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)
+    await click(`${LISTS} .acc-row[data-person="${PID.hunter}"] .acc-tap`)
     const editor = '.acc-edit[data-short="1"]'
     await click(`${editor} [data-line="view"]`)
     expect({ row: workOn('userrow'), give: workOn('giveaccess') }).toEqual({ row: true, give: true })
@@ -330,7 +346,7 @@ describe('§62 — a first press on a short row whose man was made a master admi
     const page = render(<Live />)
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
     await act(async () => { fireEvent.change($('#accFind')!, { target: { value: 'Ranger' } }) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
     const ed = '.acc-edit[data-short="1"]'
     expect($(`${ed} [data-line][aria-pressed="true"]`)?.getAttribute('data-line'), 'premise: Ranger holds View of 149').toBe('view')
     expect(as('saber', () => saveAccess(ACCT.ranger, { role: 'admin', master: true }))).toBeNull()
@@ -356,7 +372,7 @@ describe('§63 — a writing press keeps its own receipt: the other piece\'s not
     signInAs('hunter')
     const page = render(<Live />)
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${other}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${other}"] .acc-tap`)!) })
     expect($('#accGiveName'), 'premise: his whole row, no sign-in').not.toBeNull()
     await act(async () => { fireEvent.click($('[data-approve]')!) })
     if (!$('#apvPid')) await act(async () => { fireEvent.click($('#apvModeRoster')!) })
@@ -377,7 +393,7 @@ describe('§63 — a writing press keeps its own receipt: the other piece\'s not
     const bareCs = String((PEOPLE as any)[bare].cs)
     const page = render(<Live />)
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${bare}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${bare}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change($('#accGiveName')!, { target: { value: 'typed.for.him@mail' } }) })
     await act(async () => { fireEvent.click($('[data-approve]')!) })
     await act(async () => { fireEvent.click($('#apvModeRoster')!) })
@@ -397,7 +413,7 @@ describe('§63 — a writing press keeps its own receipt: the other piece\'s not
     signInAs('hunter')
     const page = render(<Live />)
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change($('#accEdName')!, { target: { value: 'typed@mail' } }) })
     await act(async () => { fireEvent.click($('[data-approve]')!) })
     await act(async () => { fireEvent.click($('#apvModeRoster')!) })
@@ -424,7 +440,7 @@ describe('§63 — a writing press keeps its own receipt: the other piece\'s not
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
     await act(async () => { fireEvent.click($('[data-approve]')!) })
     await act(async () => { fireEvent.change($('#apvRole')!, { target: { value: 'admin' } }) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${bare}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${bare}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change($('#accGiveName')!, { target: { value: 'newface@mail' } }) })
     const shown = await withRealNote(async () => { await act(async () => { fireEvent.click($('#accGive')!) }) })
     expect(requestByName('newface@mail'), 'premise: the request answered by his own Give sign-in').toBeUndefined()
@@ -439,7 +455,7 @@ describe('§63 — a writing press keeps its own receipt: the other piece\'s not
     const bareCs = String((PEOPLE as any)[bare].cs)
     const page = render(<Live />)
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${bare}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${bare}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change($('#accGiveName')!, { target: { value: 'bare.man@mail' } }) })
     vi.mocked(HOOKS.toast).mockClear()
     const shown = await withRealNote(async () => { await act(async () => { fireEvent.click($('#accGive')!) }) })
@@ -452,7 +468,7 @@ describe('§63 — a writing press keeps its own receipt: the other piece\'s not
     signInAs('hunter')
     const page = render(<Live />)
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change($('#accEdName')!, { target: { value: 'ranger.new@mail' } }) })
     vi.mocked(HOOKS.toast).mockClear()
     const shown = await withRealNote(async () => { await act(async () => { fireEvent.click($('#accEdSave')!) }) })

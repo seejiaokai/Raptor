@@ -37,6 +37,10 @@ vi.mock('../state/accounts', async importOriginal => {
   return { ...real, saveAccess: (...a: Parameters<typeof real.saveAccess>) => { spy.calls.push(a); return real.saveAccess(...a) } }
 })
 
+/* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
+   folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
+   stands in both, People first in the page's order (the U3 brief's decision 1) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
 withThird()
 afterEach(() => cleanup())
 
@@ -62,7 +66,7 @@ function panel() {
   const page = render(<Live />)
   const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
   const $$ = (sel: string) => [...page.container.querySelectorAll<HTMLElement>(sel)]
-  const rowOf = (pid: string) => $(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`)
+  const rowOf = (pid: string) => $(`${LISTS} .acc-row[data-person="${pid}"]`)
   const open = async (pid: string) => { await act(async () => { fireEvent.click(rowOf(pid)!.querySelector('.acc-tap')!) }) }
   const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
   /* each squadron line of the opened row: its number, its buttons (* pressed, (off) greyed) or its words, its note */
@@ -99,7 +103,13 @@ const pick = async (u: string) => { await act(async () => { await pickSquadron(u
 function expectShortClosed(p: ReturnType<typeof panel>, pid: string, num: string, words: string) {
   const row = p.rowOf(pid)!
   expect(row, `${P(pid).cs}'s row is on the page`).not.toBeNull()
-  expect(p.$(`[data-testid="sqn-${pid}"]`)?.textContent, 'his squadron\'s grey number').toBe(num)
+  /* (re-pointed — U3, his D2652 N4: a man found by the search stands under his squadron's folded group, which names his
+     squadron, and no row there wears the grey number; on People — a Plan holder — he still does) */
+  const group = row.closest('[data-testid="acc-folds"] .acc-list') as HTMLElement | null
+  if (group) {
+    expect(row.querySelector('[data-testid^="sqn-"]'), 'no grey number inside his squadron\'s group').toBeNull()
+    expect(group.parentElement!.querySelector('[data-fold]')!.textContent!.split(' · ')[0], 'his squadron\'s heading').toBe(`▾ ${num}`)
+  } else expect(p.$(`[data-testid="sqn-${pid}"]`)?.textContent, 'his squadron\'s grey number').toBe(num)
   expect(p.$(`[data-testid="dot-signin-${pid}"]`), 'no Sign-in dot').toBeNull()
   expect(p.$(`[data-testid="dot-roster-${pid}"]`), 'no Roster dot').toBeNull()
   expect(row.querySelector('.ub'), 'no role badge').toBeNull()
@@ -107,13 +117,14 @@ function expectShortClosed(p: ReturnType<typeof panel>, pid: string, num: string
   expect(row.querySelector('.acc-main b'), 'no sign-in name').toBeNull()
   expect(p.sub(pid)).toBe(words)
 }
-/* THE SHORT ROW, OPENED: the one line, Save and Cancel, and nothing else */
-function expectOneLine(p: ReturnType<typeof panel>, unit: string) {
+/* THE SHORT ROW, OPENED: the one line, Save and Cancel, and nothing else — CHANGED by U3 (his D2652 N5, the brief's R7):
+   for an admin of the man's home squadron, "Edit on 142 →" after them (`editOn`; msq-s2-u3-edit.test.tsx has its rule) */
+function expectOneLine(p: ReturnType<typeof panel>, unit: string, editOn?: string) {
   for (const id of ['#accEdName', '#accGiveName', '#accEdRole', '#accGiveRole', '#accEdOnOff', '#accEdArchive', '#accEdDel', '#accGive'])
     expect(p.$(id), `${id} is not drawn`).toBeNull()
   expect(p.$('[data-testid="acc-roles"]'), 'no roles table').toBeNull()
   expect(p.lines().map(l => l.n), 'one line, the page\'s squadron\'s').toEqual([unit])
-  expect(p.editButtons()).toEqual(['Save', 'Cancel'])
+  expect(p.editButtons()).toEqual(['Save', 'Cancel', ...(editOn ? [editOn] : [])])
 }
 
 describe('V1 — Hunter (142\'s admin, Plan of 149) on 149\'s page', () => {
@@ -124,10 +135,11 @@ describe('V1 — Hunter (142\'s admin, Plan of 149) on 149\'s page', () => {
     await p.find(String(P(PID.ranger).cs))
     expectShortClosed(p, PID.ranger, '142', `${seatOf(PID.ranger)} · also views 149`)
     await p.open(PID.ranger)
-    expectOneLine(p, '149')
+    /* (Hunter is 142's admin: "Edit on 142 →" after Save · Cancel — U3, his D2652 N5) */
+    expectOneLine(p, '149', 'Edit on 142 →')
     expect(p.lines()).toEqual([{ n: '149', what: 'None View* Plan(off)', note: 'Plan is for admins only.' }])
   })
-  it('a 142 man with no sign-in: nothing after seat and CAT; opened, the words and Cancel alone — no sign-in box, no Role, no Give sign-in', async () => {
+  it('a 142 man with no sign-in: nothing after seat and CAT; opened, the words and Cancel alone — no sign-in box, no Role, no Give sign-in (and, since U3, "Edit on 142 →" for Hunter, 142\'s admin)', async () => {
     signInAs('hunter')
     await pick('u149')
     const p = panel()
@@ -139,7 +151,8 @@ describe('V1 — Hunter (142\'s admin, Plan of 149) on 149\'s page', () => {
       expect(p.$(id), `${id} is not drawn`).toBeNull()
     expect(p.$('[data-testid="acc-sq"]'), 'no access line').toBeNull()
     expect(p.rowOf(pid)!.querySelector('.acc-edit')!.textContent).toContain('No sign-in. Ask 142\'s admin to give him one first.')
-    expect(p.editButtons()).toEqual(['Cancel'])
+    /* (U3, the brief's decision 5: shown on a row with no sign-in too, beside Cancel) */
+    expect(p.editButtons()).toEqual(['Cancel', 'Edit on 142 →'])
     await p.press('#accEdCancel')
     expect(p.$('.acc-edit'), 'Cancel closes it').toBeNull()
   })
@@ -159,7 +172,8 @@ describe('V1 — Hunter (142\'s admin, Plan of 149) on 149\'s page', () => {
     await p.find(String(P(PID.saber).cs))
     expectShortClosed(p, PID.saber, '142', `${seatOf(PID.saber)} · master admin, full access`)
     await p.open(PID.saber)
-    expectOneLine(p, '149')
+    /* (Hunter is 142's admin, Saber 142's man: "Edit on 142 →" — U3) */
+    expectOneLine(p, '149', 'Edit on 142 →')
     expect(p.lines()).toEqual([{ n: '149', what: 'Full access', note: null }])
   })
 })
@@ -185,7 +199,8 @@ describe('V2 — the same short row and one line for Kestrel, for Saber with 149
     await p.find(String(P(PID.ranger).cs))
     expectShortClosed(p, PID.ranger, '142', `${seatOf(PID.ranger)} · also views 149`)
     await p.open(PID.ranger)
-    expectOneLine(p, '149')
+    /* (a master admin acts as every squadron's admin: "Edit on 142 →" — U3) */
+    expectOneLine(p, '149', 'Edit on 142 →')
     expect(p.lines()).toEqual([{ n: '149', what: 'None View* Plan(off)', note: 'Plan is for admins only.' }])
   })
   it('Mako (150\'s admin) on 150\'s page: Ranger short, "· also views 150", one line, for 150', async () => {
@@ -340,7 +355,9 @@ describe('V4b — the save sends the line alone, and judges the row again', () =
     on(16)
     const p = panel()
     await p.find(String(P(PID.osprey).cs))
-    expect(p.$(`[data-testid="sqn-${PID.osprey}"]`)?.textContent, 'premise: he shows as 142\'s here').toBe('142')
+    /* (re-pointed — U3, his D2652 N4: found by the search he stands under 142's group, which names his squadron, with no
+       grey number) */
+    expect(p.$(`[data-testid="acc-folds"] .acc-list[data-unit="u142"] [data-person="${PID.osprey}"]`), 'premise: he shows as 142\'s here').not.toBeNull()
     await p.open(PID.osprey)
     expect(p.$('#accEdName'), 'the short row').toBeNull()
     await p.pickLine('u149', 'view')

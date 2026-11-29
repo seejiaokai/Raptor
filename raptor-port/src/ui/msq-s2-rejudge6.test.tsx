@@ -58,6 +58,10 @@ const spy = vi.hoisted(() => ({
 }))
 vi.mock('../state/accounts', async importOriginal => spy.on(await importOriginal<Record<string, unknown>>(), ['saveAccess', 'updateAccount', 'addAccount'], spy.calls))
 
+/* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
+   folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
+   stands in both, People first in the page's order (the U3 brief's decision 1) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
 withThird()
 let appPage: ReturnType<typeof render> | null = null
 afterEach(() => {
@@ -93,7 +97,7 @@ function Live() { useVersion(); return <UsersPanel shown /> }
 function panel(o: { strict?: boolean } = {}) {
   const page = render(o.strict ? <StrictMode><Live /></StrictMode> : <Live />)
   const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
-  const rowOf = (pid: string) => $(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`)
+  const rowOf = (pid: string) => $(`${LISTS} .acc-row[data-person="${pid}"]`)
   const archRowOf = (pid: string) => $(`#accArchList .acc-row[data-person="${pid}"]`)
   const press = async (sel: string) => { await act(async () => { fireEvent.click($(sel)!) }) }
   const type = async (sel: string, v: string) => { await act(async () => { fireEvent.change($(sel)!, { target: { value: v } }) }) }
@@ -326,7 +330,7 @@ describe('§37 — the real bell landing, through the Admin page', () => {
     await settle()
     expect(CURPAGE, 'premise: the Admin page').toBe('admin')
     await act(async () => { fireEvent.change($('#accFind')!, { target: { value: csOf(PID.osprey) } }) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.osprey}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.osprey}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change($('#accEdName')!, { target: { value: 'unsaved.osprey@mail' } }) })
     vi.mocked(HOOKS.toast).mockClear(); spy.calls.length = 0
     on(16); reload()
@@ -367,7 +371,7 @@ describe('§37 — the real bell landing, through the Admin page', () => {
     await act(async () => { setPage('admin'); notify() })
     await settle()
     await act(async () => { fireEvent.change($('#accFind')!, { target: { value: csOf(PID.osprey) } }) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.osprey}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.osprey}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change($('#accEdName')!, { target: { value: 'unsaved.osprey@mail' } }) })
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { openAdminUsers({ person: PID.osprey }) })
