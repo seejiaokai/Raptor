@@ -1962,3 +1962,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** To save time the host wrote the page's picture paths from the brief's state names before the drawing helper had finished; the helper chose its own file names, so nine of nineteen pictures on the page pointed at files that did not exist, and three examples named a person or date the pictures did not show. A fresh word reviewer caught both; the page would otherwise have shown broken pictures and examples that disagree with their pictures.
 **Suggested improvement:** In the mock-up guide's "put it to him" step: a page is written from the drawing helper's report (its file list and what each picture actually shows), never from the brief; and before publishing, a one-line check that every picture the page names exists (`grep -o 'img/[^"]*' index.html | while read f; do [ -f "$f" ] || echo MISSING $f; done`), plus a read of each example against its picture's person and date.
 **Principle:** Describe what was produced, not what was asked for: a page about pictures is written from the pictures that exist, and every reference is checked to resolve before it is shown.
+
+### Observation 1119: Reproduce a "does not show" report before putting the rule behind it to him
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** Chat 200 — his report that a Training under Unavailable did not show on the Leave War, and his open question whether the war should count such commitments at all (number taken past 1118 on another branch)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** Phase 1 (root cause) — before a product question rests on a reported fault
+
+**Issue:** Two chats put a product question to him (keep the rule or drop it) while his report that the rule "did not work" stood unreproduced, and one recommendation leaned on the rule being broken. A ten-minute run on the real app showed the rule works for an ordinary man; the demo's only Meeting and Appointment belong to men hidden from that screen by a separate setting, which most likely explains what he saw.
+**Suggested improvement:** In Phase 1, add: when a user's report of "X does not show" sits beside a decision about X, reproduce it first with at least two subjects of different kinds (one ordinary, one with any visibility setting the screen applies), and put the finding to him with the question.
+**Principle:** A reported fault and a design question about the same rule are untangled by reproduction first; a filter that hides a subject looks exactly like a rule that fails.
