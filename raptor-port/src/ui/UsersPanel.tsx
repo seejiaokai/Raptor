@@ -1615,10 +1615,20 @@ function pressPaths(work: OpenWork, setWork: SetOf<OpenWork>, setSeen: SetOf<See
     }))
     if (c.row) setSeen(null)
   }
+  /* (A PRESS REFUSED AT ITS OWN CHECK WRITES NOTHING, SO NOTHING HAS YET BROUGHT THE STORE UP TO THE PRESS — the walk's
+     F-S19, 29 Nov 26: Saber's move landed past midnight with nothing redrawn; Give access, refused for its Post in box,
+     closed and said its note with the add form's, but Ranger's open row was judged on a page still 142's — his move's
+     entry of 150 is made by the next notify (state/store.ts maybeReenter), which a writing press runs inside its own
+     write (`done`) and a refused one never did — so the row read unchanged, stayed open, and the app's wake a moment
+     later closed it and said its note alone, replacing this batch. So the press runs that same notify first, inside the
+     one batch, and every piece is judged on the store as the next draw will find it.) */
   const closeFound = (pressed: Slot, first?: string) => {
-    const c = closedAtPress(work, pressed, x, first)
-    dropWork(c)
-    if (c.said.length) sayChanged(c.said)
+    HOOKS.toastBatch(() => {
+      notify()
+      const c = closedAtPress(work, pressed, x, first)
+      dropWork(c)
+      if (c.said.length) sayChanged(c.said)
+    })
   }
   const afterWrite = (pressed: Slot | 'none', write: () => void): void => {
     HOOKS.toastBatch(() => {
@@ -1692,20 +1702,26 @@ function useOpenRequest(openNew: number | undefined, wantFocus: React.MutableRef
    - HIS OWN MOVE LANDED (`moved` — with nothing redrawn too: the clock past midnight, the app's wake not yet fired):
      nothing is sent, the form closes, his D2826 note — always at a press (the brief's §3.4), in one batch with the notes
      of any other piece of open work no longer as it was (addFound, closedAtPress).
+   - HIS SESSION NO LONGER HIS (stillHim — suspended, archived, deleted, his account gone or put on another person, with
+     nothing redrawn; the D2826 read's A1, Fable F2 = Opus F1): stopped here, at the press — nothing is sent, nothing is
+     said, and the app is asked to repaint, which ends his session (openWork's way; the fifth round's 1a for a row and
+     Give access). The door does not refuse such a session, so it is never left to the door: Bandit was added, with his
+     receipt, by a suspended admin.
    - A POST IN BOX HE NEVER SET SHOWED A DAY GONE BY (a plain midnight, nothing redrawn — the orchestrator's (f)): refused
      as Give access and the archived row refuse it, in their existing words (his D2730 Q13), naming the callsign typed.
      With no callsign typed those words would name nobody, so it goes to the door, which refuses a person with no
      callsign in its own words and writes nothing — no new words (the brief's (d)).
    - OTHERWISE IT GOES TO THE DOOR, FOR THE SQUADRON THE FORM WAS OPENED ON (`on.unit` — never the page's squadron read
      again: the brief's §3.10). Judged unchanged, that is the page's squadron, the squadron in view (D2729 Q1), and the
-     door does as before. Judged changed by anything but his move — his right to add there lost (a Plan lowered, made a
-     member, a session lapsed) — the press is never a silent no-op ((d)): the door's own refusal is said ("Only an admin
+     door does as before. Judged changed by anything but his move, his session still his — his right to add there lost
+     (a Plan lowered, made a member) — the press is never a silent no-op ((d)): the door's own refusal is said ("Only an admin
      can add a person", its backstop for a squadron not his — state/roster-add.ts newHomeProblem), the form left as typed;
      it can never add the man to another squadron. (His own pick with nothing redrawn — the reading: the same door, for
      the squadron the screen still shows.)
    The day sent is `day`. (A plain function, out of UsersPanel, for the same reason addFormDiffers is.) */
 function pressAdd(a: AddWork, day: string, p: { addFound: (first?: string) => void; addWrite: (write: () => void) => void; reset: () => void }): void {
   if (judgeAdd(a) === 'moved') { p.addFound(); return }
+  if (!stillHim()) { notify(); return }
   const t = a.typed
   const who = t.np.cs.trim()
   if (who && dayGone(t, day)) { p.addFound(changedWhileOpenWords(who)); return }

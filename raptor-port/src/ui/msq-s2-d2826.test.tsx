@@ -20,7 +20,7 @@ import { UsersPanel } from './UsersPanel'
 import { App } from './App'
 import { useVersion } from './useStore'
 import { changedWhileOpenWords, notAddedWords } from './useraccess-model'
-import { accountsLoad, requestAccess, requestByName, saveAccess, sessionFor, signIn, ACCOUNTS_LIST } from '../state/accounts'
+import { accountsLoad, requestAccess, requestByName, saveAccess, sessionFor, signIn, updateAccount, ACCOUNTS_LIST } from '../state/accounts'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { unitsLoad, todayIso, homeOn } from '../state/units'
 import { pickSquadron } from '../state/pick'
@@ -29,7 +29,8 @@ import { PEOPLE, nameToId } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { notify } from '../state/store'
 import { CURPAGE, setPage } from '../state/view'
-import { effectiveToday } from '../state/person-delete'
+import { effectiveToday, deletePerson } from '../state/person-delete'
+import { archivePerson } from '../leavewar/sync'
 import { toast as realToast, toastBatch } from './toast'
 import { workOn } from './guard'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -390,6 +391,37 @@ describe('(i) every press judges a changed add form beside it, its note said wit
     expect(shownNote().indexOf(s[0]!) < shownNote().indexOf(s[1]!), 'the pressed one first').toBe(true)
     expect({ form: !!p.$('#accAddBlock'), request: !!requestByName('newface@mail'), sent: adds().length }).toEqual({ form: false, request: true, sent: 0 })
   })
+  it('three at once (the walk\'s F-S19): Ranger\'s row (Role changed), Give access (CAT changed) and Bandit typed; his move lands with nothing redrawn; Give access pressed: ONE batch — Give access, the row, the add — each once; nothing said at the app\'s wake', async () => {
+    saberMovesTomorrow()
+    signInAs('newface@mail', 'x')
+    expect(requestAccess({ cs: 'Newface', ini: 'NF', seat: 'FCP', cat: 'C' }, 'u142')).toBeNull()
+    signInAs('saber')
+    const p = panel()
+    await p.open(PID.ranger)
+    const role = p.$('#accEdRole') as HTMLSelectElement
+    await p.type('#accEdRole', role.value === 'admin' ? 'main' : 'admin')
+    await p.press('[data-approve]')
+    await p.type('#apvCat', 'D')
+    await typeBandit(p)
+    expect({ row: workOn('userrow'), give: workOn('giveaccess'), add: workOn('addperson') }, 'premise: all three counted').toEqual({ row: true, give: true, add: true })
+    realNotes()
+    moveLandsUnseen()
+    expect(homeOn(PID.saber, todayIso()), 'premise: his home is 150 from today').toBe(third.u150)
+    await p.press('#apvGo')
+    const s = [changedWhileOpenWords('Newface'), changedWhileOpenWords('Ranger'), NOT_ADDED_142]
+    expect(s.map(timesSaid), `each said once, at the press: ${JSON.stringify(said())}`).toEqual([1, 1, 1])
+    expect(s.map(timesShown), `each once, on screen: ${shownNote()}`).toEqual([1, 1, 1])
+    const at = s.map(x => shownNote().indexOf(x))
+    expect(at[0]! < at[1]! && at[1]! < at[2]!, `in order — the pressed one, the row, the add: ${shownNote()}`).toBe(true)
+    const atPress = said().length
+    /* the app's wake: the posting clock sees the new day and redraws (pastMidnight's second half) */
+    await act(async () => { window.dispatchEvent(new Event('focus')) })
+    await redraw()
+    expect(said().slice(atPress), 'nothing said at the wake or the draw after').toEqual([])
+    expect(s.map(timesShown), `still the one batch on screen: ${shownNote()}`).toEqual([1, 1, 1])
+    expect({ row: workOn('userrow'), give: workOn('giveaccess'), add: workOn('addperson'), sent: adds().length })
+      .toEqual({ row: false, give: false, add: false, sent: 0 })
+  })
   it('Waiting\'s Refuse (a write outside the three forms): its receipt, then the add form\'s note, in one line', async () => {
     saberMovesTomorrow()
     signInAs('newface@mail', 'x')
@@ -422,6 +454,24 @@ describe('(d) other changes under the form, not his move', () => {
     expect(adds().map(c => c[5]), 'sent once, for the squadron the form was opened on').toEqual(['u149'])
     expect({ bandit: isOnAnyRoster('Bandit'), notes: said().length }).toEqual({ bandit: false, notes: 1 })
     expect(said()[0], 'the door\'s own refusal').toMatch(/^Only an admin can add/)
+  })
+  /* his session no longer his, with nothing redrawn (the readers' A1 — Fable F2, Opus F1 of the D2826 read): an open row
+     and Give access already refuse such a press (the fifth round's 1a); Add did not — the door does not refuse a
+     suspended session, and Bandit was added with his receipt. Now the press sends nothing and says nothing; the app
+     repaints, which ends his session (openWork's way) */
+  it.each([
+    ['suspends', () => updateAccount(ACCT.hunter, { on: false })],
+    ['archives', () => archivePerson(PID.hunter).bad],
+    ['deletes', () => deletePerson(PID.hunter)],
+  ] as const)('A1. Hunter (142\'s admin), Bandit typed; Saber %s Hunter with nothing redrawn; Add pressed: nothing sent, nothing said, Bandit added nowhere', async (_what, act0) => {
+    signInAs('hunter')
+    const p = panel()
+    await typeBandit(p)
+    realNotes()
+    expect(asOther('saber', act0), 'setup: Saber acts on Hunter').toBeNull()
+    reload()
+    await p.press('#accAdd')
+    expect({ sent: adds().length, said: said(), bandit: isOnAnyRoster('Bandit') }).toEqual({ sent: 0, said: [], bandit: false })
   })
   it('pin: another admin makes Hunter a member with the form typed, no move: the form is gone, nothing said', async () => {
     await appOnAdmin('hunter')
