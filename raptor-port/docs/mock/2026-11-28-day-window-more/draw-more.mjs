@@ -734,6 +734,38 @@ async function q8iFlow(browser) {
       cards: [ol, { noBox: true, main: nt || W.q8iNotice, acts: ['seen'], marks: [['CARD', '1']] }] })
     await m2.close()
   } catch (e) { console.log('  FAILED q8i', String(e.message || e).split('\n')[0]) }
+  finally { await ctx.close() }
+}
+/* Q8j (chat 200, 29 Nov 26 — his "what else was showing for the replaced bid? Currently in the app"): today's app, not a
+   drawing — Ranger's LL bid carries a remark; Saber files OL over it on the Inputs page; what Ranger then meets on the war:
+   the "!" on his day, the notice with the bid's remark kept and "Add to the OL", and "OK, seen" */
+async function q8jFlow(browser) {
+  const ctx = await browser.newContext(PHONE
+    ? { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
+    : { viewport: { width: 1536, height: 864 }, deviceScaleFactor: 2 })
+  try {
+    console.log('\n===== Q8j: today\'s replaced-bid notice, with the bid\'s remark =====')
+    const a1 = await ctx.newPage(); watch(a1)
+    await signIn(a1, 'ad', 'a'); await toWar(a1)
+    await press(a1, '[data-testid="open-chip"]'); await a1.waitForSelector('[data-testid="open-dates"]')
+    if ((await a1.locator('[data-testid="od-month-2026-12"]').getAttribute('aria-pressed')) !== 'true') { await press(a1, '[data-testid="od-month-2026-12"]'); await sleep(500) }
+    await press(a1, '[data-testid="open-dates-close"]'); await sleep(600); await a1.close()
+    const m1 = await ctx.newPage(); watch(m1)
+    await signIn(m1, 'us', 'us'); await toWar(m1); await m1.addStyleTag({ content: CSS })
+    await tap(m1, RAN, OLDAY); await press(m1, '[data-testid="bid-picker"] [data-testid="bid-LL"]'); await sleep(900)
+    /* the bid's own words box is on its line in the day's list (DayList's pending-bid row) — the day opened again */
+    await closeAll(m1); await tap(m1, RAN, OLDAY); await sleep(700)
+    const rm = m1.locator('textarea[data-testid="bid-remarks"]:visible').first()
+    await rm.click(); await rm.fill('Family wedding in KL'); await rm.press('Enter'); await sleep(900)
+    console.log('  bid:', await readWin(m1)); await closeAll(m1); await m1.close()
+    const a2 = await ctx.newPage(); watch(a2)
+    await signIn(a2, 'ad', 'a'); await a2.addStyleTag({ content: CSS })
+    await fileOnInputs(a2, 'OL', OLDAY, 'q8j-2-ol-input'); await a2.close()
+    const m2 = await ctx.newPage(); watch(m2)
+    await signIn(m2, 'us', 'us'); await toWar(m2); await m2.addStyleTag({ content: CSS })
+    await warShot(m2, 'q8j-ol-day-today', RAN, OLDAY, [[`[data-testid="cell-${RAN}-${OLDAY}"]`, '1'], ['[data-testid^="dl-n-"]', '2']])
+    await m2.close()
+  } catch (e) { console.log('  FAILED q8j', String(e.message || e).split('\n')[0]) }
   await ctx.close()
 }
 
@@ -921,6 +953,7 @@ try {
   await p3.close()
   }
   if (want('q8i')) await q8iFlow(browser)
+  if (want('q8j')) await q8jFlow(browser)
   console.log('DONE', VERSION)
 } catch (e) { console.log('FAILED', e.message.split('\n')[0]) }
 finally { console.log('errors:', errs.length, errs.slice(0, 8)); await browser.close() }
