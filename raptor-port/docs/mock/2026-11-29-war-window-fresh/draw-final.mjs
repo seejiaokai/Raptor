@@ -139,6 +139,11 @@ const FRAMES = [
     cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], editBtn: 'win', rmk: true }, { ...FO_AWARD, editBtn: 'win', acts: ['', '', '', 'del'] },
       { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], editBtn: 'on', rmk: true, edit: { dur: 'AM', leave: 'LL', tail: 'range' } }],
     marks: [['.rd-card[data-rd="3"] [data-fr="editbtn"]', '1'], ['.rd-card[data-rd="3"] [data-fr="edit"]', '2', 't']] },
+  /* his "So how would the app behave … The edit icon becomes edit?" (30 Nov 26): "＋ Add" opened — every card's Edit unchanged */
+  { id: 'd35-edit-same-add-open', role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', sizes: 'p', add: { dur: 'PM', label: 'Add', fold: 'open' },
+    cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], editBtn: 'win', rmk: true }, { ...FO_AWARD, editBtn: 'win', acts: ['', '', '', 'del'] },
+      { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], editBtn: 'off', rmk: true }],
+    marks: [['.rd-addhead', '1', 't']] },
   { id: 'd26-am-folded', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'pd', add: { dur: 'PM', label: 'Add', fold: 'closed' },
     cards: [{ box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }],
     marks: [['.rd-addbtn', '1', 't']] },
