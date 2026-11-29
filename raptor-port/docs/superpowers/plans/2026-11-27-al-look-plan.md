@@ -109,7 +109,9 @@ back to him. Q4–Q7 still open. **Round 2, 30 Nov 26:** Q3 A (D2975: an emptied
 remark, a cleared area — keeps a mark, dotted waiting, solid newest, then the older dot; reverses D91's no-mark; an
 emptied cockpit seat wears the puck's own corner mark; OPEN: a man taken off a desk — line in its "+ ADD" box, or the
 corner mark, the agent's recommendation); Q4 A (D2974: older puck = small dot); Q7 A (D2976: the Traffic word marked,
-step 7). Q6 and the four "build unless wrong" lines still open.
+step 7). Q6 and the four "build unless wrong" lines still open. Then D2977 (his question on Q6's drawing): on the board the
+line runs only under the changed words, never a box's whole width — the try-out's board rule (width less 12px) is
+replaced; step 3 measures each box's words; Q6 to be redrawn so.
 
 **Put to him 29 Nov 26 (chat 221, host Opus):** the questions page https://claude.ai/artifact/4esD1EFLDHEbsNeXvF8e8F,
 its source, pictures and scripts in `raptor-port/docs/mock/2026-11-29-al-look-questions/` (`stage.mjs` stages the new
