@@ -193,7 +193,7 @@ describe('decision 14 — the CAT choices come from everyone the filter governs,
      the page's own archived men's, never another squadron's: R6) */
   it('a CAT only an archived man holds: offered on his own squadron\'s page, whose Archived fold its tick keeps him in; pin: not on another squadron\'s page', () => {
     signInAs('saber')
-    const man = liveOf('u142').find(pid => seatOf(pid) !== 'Personnel' && ![PID.saber, PID.hunter, PID.ranger].includes(pid))!
+    const man = liveOf('u142').find(pid => seatOf(pid) !== 'Personnel' && !([PID.saber, PID.hunter, PID.ranger] as string[]).includes(pid))!
     expect(view('u142').cats.concat(view('u149').cats), 'the premise: nobody holds FI').not.toContain('FI')
     expect(updatePersonField(man, { cat: 'FI' } as any), 'setup: Saber makes him CAT FI').toBeNull()
     expect(archivePerson(man).bad, 'setup: and archives him').toBeNull()
