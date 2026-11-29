@@ -396,6 +396,27 @@ until he says.
 **Shown with the round, nothing to decide:** an emptied area in its three states (not yet drawn; the emptied remark
 and seat are, `img/rm-rmk-*`, `img/rm-seat-*`).
 
+**Put to him 30 Nov 26 (chat 223, host Opus): the same questions page, version 6, numbered 4.1 to 4.11** (cards 1 to 8
+→ 4.1 to 4.8; the three "say if wrong" lines → 4.9 to 4.11; the round-3 cards, all answered, left the page). Staged by
+`stage-r4.mjs` (a fresh week through the app's own controls: the stores chips, the board's row delete, sign-off and
+publish) and pictured by `shoot-r4.mjs`, both in the questions folder. What the staging changed in the cards:
+(1) **card 6's "today" was wrong:** taking a jet's last stores off marks today — the whole remark box is outlined with
+its "ALn" tag (board and View-only); the card says so, and that in the new look (no boxes, no chip left) nothing would
+show; (2) Kraken has no sign-in in the demo, so Hex (ops wingman) reads View-only Sched, and Cutter (ops wingman) files
+card 4's request (Kraken's dental appointment that Thursday drew the red clash box on his name); (3) card 2 uses
+Wednesday's EP-4 simulator crew (Ryder off, Havoc and Scribe stay) and IAT-3's back seat (Quill off) — the demo week
+has no Common Programme row with several people; on the Scheduler Board each emptied place is already a dashed "+" box,
+so A puts the corner mark on it, as on a desk's "+ ADD" box (D2980); (4) card 3's row is Wednesday's NAV-SYS TRIAL PREP,
+cards 3 to 6 are AL1 cases, and card 7 is Friday at AL6 (SDO start changed in AL2, SXO start in AL6); (5) the app's
+hover is a faint cyan shading plus a 1px cyan line at the box's foot (`12-schedule-editing.css`), so card 7's B keeps
+the shading and drops the line; (6) 4.10 pictured: the board's OIL view today still draws a changed time's mark (its
+outline), so the line says that time stays marked there in the new look. Every role word is the app's own (puck titles).
+**A fresh Fable read the page's words and every picture before it went out (D2441):** 30 findings, all applied
+(`raptor-port/docs/superpowers/briefs/2026-11-30-al-look-r4-words-fable.md`) — among them 4.2's "today" was untrue for the
+board (it leaves an unmarked dashed "+" box), 4.10 now says plainly that names and badges get no mark in the OIL view,
+4.4's reason for changing D1784 reworded, 4.6's View-only pictures recropped to Trident's jet alone, 4.2's waiting
+picture on Edit Schedule dropped (the drawn box sat over the row's own dash). Published as version 6, 30 Nov 26.
+
 **Dropped from the readers' question lists, and why:** which amendment the key underlines in a look back (D2970);
 whether the key lists an amendment with no mark (D2982); the older state of an emptied place (D2975: the dot); a
 waiting request's box on the board (D2981); the people behind an ALL AVAIL puck (D2429, D2430, card 2's note).

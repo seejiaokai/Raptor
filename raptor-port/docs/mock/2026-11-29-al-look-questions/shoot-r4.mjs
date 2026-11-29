@@ -333,7 +333,10 @@ if (want('c6')) {
     K.fact('c6', 'phone', 'the remark cell', ok)
     if (ok) {
       await K.wait(p, 400)
-      const clip = await box(p, ['[data-r4="rmk"]'], { pad: 40, left: await dayLeft(p, 2), minW: 370 })
+      /* Trident's jet alone: the next jet's own stores label ("2 TKS") under the line read as the tanks still on (Fable) */
+      const cr = await p.evaluate(() => { const c = document.querySelector('[data-r4="rmk"]').closest('.rmkcell').getBoundingClientRect(); return { top: c.top, bottom: c.bottom } })
+      const dl = await dayLeft(p, 2)
+      const clip = { x: Math.round(dl), y: Math.round(cr.top - 46), width: 370, height: Math.round(cr.bottom - cr.top + 52) }
       await snap(p, clip, 'r4-c6-view-new-today')
       await proposal(p, DAYSEL(2)); await gone(p, '[data-r4="rmk"]', 'n', await col(p, 1))
       await snap(p, clip, 'r4-c6-view-new-a'); await clean(p)
@@ -439,7 +442,7 @@ if (want('c5')) {
       await scrollTo(p, '[data-r4="whead"]')
       const hl = await p.evaluate(() => document.querySelector('[data-r4="whead"]').getBoundingClientRect().left)
       const clip = await box(p, ['[data-r4="whead"] select'], { pad: 24, left: hl, right: hl + 620 })
-      await K.markEl(p, '[data-r4="whead"]', 'Looking back at AL1'); await snap(p, clip, 'r4-c5-board-back-today')
+      await snap(p, clip, 'r4-c5-board-back-today')
       await proposal(p, '#schedBoard', WORD_CSS + `.r4-trw{font:inherit;font-size:12px;font-weight:600;margin-left:10px;padding:2px 6px}`)
       await p.evaluate(c => { const h = document.querySelector('[data-r4="whead"]'); const s = document.createElement('span'); s.className = 'r4-trw r4-w r4-gone-x'; s.style.setProperty('--qc', c); s.textContent = 'Traffic'; h.appendChild(s) }, await col(p, 1))
       await snap(p, clip, 'r4-c5-board-back-a'); await K.unmark(p)
