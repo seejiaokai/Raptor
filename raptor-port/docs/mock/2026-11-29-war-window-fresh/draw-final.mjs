@@ -88,6 +88,15 @@ const FRAMES = [
     cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }, FO_AWARD,
       { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], rmk: true, edit: { dur: 'AM', leave: 'LL', tail: 'range' } }],
     marks: [['.rd-card[data-rd="1"] [data-fr="head"]', '1'], ['.rd-card[data-rd="2"] [data-fr="head"]', '2'], ['.rd-card[data-rd="3"] [data-fr="head"]', '3'], ['.rd-addlbl', '4', 'r']] },
+  /* his "Then the other inputs buttons will be closed. until we click edit again." (30 Nov 26) — the reading put to him:
+     a placed card's Duration row and leave buttons closed behind its pencil, only the add part's open */
+  { id: 'd22-three-closed', role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', sizes: 'pd', add: { dur: 'PM', amHeld: true, label: 'Add for PM' },
+    cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }, FO_AWARD,
+      { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }],
+    marks: [['.rd-card[data-rd="3"] [data-fr="pen"]', '1'], ['.rd-addlbl', '2', 'r']] },
+  { id: 'd23-am-closed', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'pd', add: { dur: 'PM', amHeld: true, label: 'Add for PM' },
+    cards: [{ box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], pen: true, rmk: true }],
+    marks: [['[data-fr="pen"]', '1'], ['.rd-addlbl', '2', 'r']] },
   { id: 'd21-add-whole-day', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'p', add: { dur: 'Whole day', keepRmk: true, label: 'Add' }, cards: [],
     marks: [['.rd-addlbl', '1', 'r']] },
 ]
