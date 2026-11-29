@@ -102,6 +102,11 @@ Seven cards, in the order to put them (most blocking first). Each goes on one qu
 real app beside it, its number on the card (D853, D2439, D2920). None is decided here. The cards' final words, in his
 approved short shape, are in the revision's report; this section is the builder's and the readers' version.
 
+**His answers, 29 Nov 26:** Q1 A (D2970: a look back lines that version's changes as the newest); Q2 A (D2971:
+"newest" from the day's version; a newest AL that left no mark lines nothing). Q3 not answered: he asked instead
+whether a removal can show a line where it was taken off, which would change his D91 (removals leave no mark) — put
+back to him. Q4–Q7 still open.
+
 **Put to him 29 Nov 26 (chat 221, host Opus):** the questions page https://claude.ai/artifact/4esD1EFLDHEbsNeXvF8e8F,
 its source, pictures and scripts in `raptor-port/docs/mock/2026-11-29-al-look-questions/` (`stage.mjs` stages the new
 week through the app's own controls; `shoot.mjs` pictures today and draws "A" with the try-out's own rules). What the
