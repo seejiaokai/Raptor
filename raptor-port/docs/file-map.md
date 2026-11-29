@@ -2337,3 +2337,12 @@ replaced by the mark's refusal — that step can no longer be made). **New (test
   of its own, a member's refused, an admin's on the stream; every row kept one per thing — the bell's Show switch and
   the "seen" rows — refused bare, their honest writers still saving; a refused command still put back whole, and
   neither a hand-made store's restore nor the settings store's own, called by hand or swapped, writes a guarded row).
+- `src/state/msq-s2-u2fix12-gate.test.ts` (U2 fix round 12 — the readers' proofs over round 11, each red first: a
+  sign-in, a right and a bell's Show switch written in a hand-made command's own body BEFORE it enlists the settings
+  store, and behind a made-up store under that store's key, refused with nothing kept — `command/commit.ts enlist`
+  (one key, one store; a store joins as it stood when the command began; a refused enlist stands though the body
+  swallows it) and `isWritingOwnChanges(store)`; the engine's rule alone on a store of the test's making, the
+  scheduler's resync order and the posting pass's put-back-then-enlist order still honest; a person changed in memory
+  with the saved roster moved on before the people store is enlisted, `finishPeopleWrite` and the people store's own
+  `restore` and `write` outside a command that has enlisted it; a key object that answers two names stored under
+  the name it was judged by — `engine/hooks.ts store.set`; the honest presses still saving).

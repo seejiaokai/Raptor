@@ -189,9 +189,11 @@ export const settingsStore: EnlistableStore = Object.freeze<EnlistableStore>({
      entries, then a boundary-deferred re-validate + repaint (a restored `rules`
      record changed the thresholds the warnings ride on). */
   write(entries: RecordEntry[]): void {
+    /* each record's name read ONCE (round 12, R11-3 — with engine/hooks.ts store.set) */
     for (const e of entries) {
-      if (e.op === 'delete') store.set(e.id, null)
-      else store.set(e.id, e.value)
+      const id = String(e.id)
+      if (e.op === 'delete') store.set(id, null)
+      else store.set(id, e.value)
     }
     rehydrateSettings()
     // HOOKS.reflow = validate() + notify(), released at the transaction boundary
@@ -267,10 +269,16 @@ function reorderPeople(): void {
    the same work restorePeople does). The ONE index body — the roster and the
    placeholders only ([POST-OUT-OUTCOMES], D286: an archived man's callsign is free). */
 const rebuildIdByCs = indexCallsigns
+const PEOPLE_JOINED = 'The saved roster moves only inside a command that has joined the people store'
 export const peopleStore: EnlistableStore = {
   key: 'people',
   capture: () => baseline(),
-  restore: (snap) => restorePeople(snap as string),
+  /* the engine's alone — a rollback, the whole-world check's put-back — or a command's that has enlisted this store
+     (U2 fix round 12): called by hand it set the saved roster AND memory to any roster handed in, nothing recorded */
+  restore: (snap) => {
+    if (!isWritingOwnChanges(peopleStore)) throw new Error('The roster is put back only by the command engine')
+    restorePeople(snap as string)
+  },
   records: peopleRecords,
   /* THE LIVE ROSTER, NOT THE SAVED ONE (U2 fix round 8, R7-4 — the fresh Opus reader's 1; as SR-005 asks of the
      scheduler store, sched-commit.ts `signature: () => histSnap()`). This answered `baseline()`, the saved roster, which
@@ -289,6 +297,9 @@ export const peopleStore: EnlistableStore = {
      restored person's row is written from this command's own change (the stream
      consumer, state/rowmap.ts — [DB-READINESS] group A, phase 2). */
   write(entries: RecordEntry[]): void {
+    /* "called only from a reducer that already enlisted this store" (command/types.ts) — held, since U2 fix round 12:
+       it moves the saved roster as finishPeopleWrite does */
+    if (!isWritingOwnChanges(peopleStore)) throw new Error(PEOPLE_JOINED)
     for (const e of entries) {
       // [GLOBAL-UNDO] GU2-009 — clone-on-write: never alias the undo entry's recorded
       // image with the live roster record, or a later in-place edit would corrupt it.
@@ -360,7 +371,17 @@ function commitPeopleProjectionCmd(type: string, fn: () => void): CommitResult {
 const advancePeople = () => { mintPeopleOrd(); indexCallsigns(); PEOPLE_BASELINE = JSON.stringify(PEOPLE) }
 /* the same finish for a command that enlists the people store beside others (state/person-delete.ts — a delete writes
    people, accounts, the schedule and the stash in ONE command) */
-export const finishPeopleWrite = () => advancePeople()
+/* …ONLY INSIDE A COMMAND THAT HAS ENLISTED THE PEOPLE STORE (U2 fix round 12, R11-2 — the fresh Opus reader's 2). It
+   moves the saved roster to whatever memory holds, and the saved roster is what the people store's before-image and
+   the gate's "saved person" (savedPerson) are read from: Ranger (142's member) changed Kestrel's person in memory,
+   called this, THEN enlisted the people store — no change to Kestrel was recorded, and Kestrel's next own save wrote
+   the forged field into his row. Called from a deferred effect or a listener it did the same after the changes were
+   sealed. Every honest caller has enlisted the store first (person-delete.ts; leavewar/sync.ts's posting pass, Post
+   out, restore, archive and SANS commands). */
+export const finishPeopleWrite = () => {
+  if (!isWritingOwnChanges(peopleStore)) throw new Error(PEOPLE_JOINED)
+  advancePeople()
+}
 
 /* [CMDL-FINISH] C10 — a durable roster write, ALWAYS through a command (never the
    old raw branch). A raw persist while a command is in flight changes PEOPLE
