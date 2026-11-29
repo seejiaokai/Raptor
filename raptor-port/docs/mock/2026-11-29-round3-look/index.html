@@ -1,130 +1,63 @@
 <title>Round 3 words — your look</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
-/* Layout: one column of question cards, newest decision first; each card = when it happens, what you see (picture), the choice, my recommendation. */
-:root{--bg:#f4f6f8;--card:#ffffff;--fg:#14181d;--mute:#56606b;--line:#d9dee4;--accent:#0f7fa6;--rec:#e7f4ea;--recfg:#1d5e2c;--hl:#fff4d6;
+/* Layout: one short column — the answers line, then seven small cards (question, example, one picture, A/B). */
+:root{--bg:#f4f6f8;--card:#ffffff;--fg:#14181d;--mute:#56606b;--line:#d9dee4;--accent:#0f7fa6;--rec:#1d6b31;
   --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--f-head:"Space Grotesk","Inter",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#16301e;--recfg:#9fe0b0;--hl:#3a3218;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#16301e;--recfg:#9fe0b0;--hl:#3a3218;color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
-.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-h1{font-family:var(--f-head);font-size:1.5rem;margin:0;text-wrap:balance}
-h2{font-family:var(--f-head);font-size:1.12rem;margin:0;text-wrap:balance}
-.top{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.top ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px}
-.top a{color:var(--accent)}
-.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.num{display:inline-block;font-family:var(--f-head);font-weight:700;color:var(--accent);margin-right:6px}
-.when{color:var(--mute);font-size:.93rem}
-.ex{background:var(--hl);border-radius:6px;padding:8px 10px}
-.pics{display:flex;flex-wrap:wrap;gap:12px}
-figure{margin:0;flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:4px}
-figure img{border:1px solid var(--line);border-radius:6px;width:100%;height:auto}
-figcaption{font-size:.85rem;color:var(--mute)}
-.ch{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
-.rec{background:var(--rec);color:var(--recfg);border-radius:6px;padding:8px 10px;font-weight:600}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-head);font-size:1.35rem;margin:0}
+.top{color:var(--mute)}
+.top b{color:var(--fg)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+h2{font-family:var(--f-head);font-size:1.05rem;margin:0;text-wrap:balance}
+.n{color:var(--accent);margin-right:6px}
+img{border:1px solid var(--line);border-radius:6px;width:100%;height:auto}
+.a{color:var(--rec);font-weight:600}
 q{font-style:italic}
-.small{font-size:.9rem;color:var(--mute)}
-ul.eye{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
 </style>
 <div class="wrap">
-<h1>Round 3's sentences — your look</h1>
+<h1>Round 3 words — 7 questions</h1>
+<div class="top">Everything else showed as you ruled. One fault was found and fixed.<br>
+<b>Reply in one line, e.g. "all as recommended", or "Q1 A, Q2 B …".</b></div>
 
-<div class="top">
-<b>Look at now (newest first)</b>
-<ol>
-<li><a href="#q1">Q1</a> When a man can no longer sign in, should the "who can change this" line still name him? <b>Recommend: drop his name.</b></li>
-<li><a href="#q2">Q2</a> The member's own award card on a closed day: say "Awarded by hand by an admin." like the admin's card? <b>Recommend: yes.</b></li>
-<li><a href="#q3">Q3</a> OIL Earn's hover on a puck still says who answered No. Reword it to name nobody, as a small job of its own? <b>Recommend: yes.</b></li>
-<li><a href="#q4">Q4</a> Your ✕ hover's "on 2 items": the same two items as when you hid it? <b>Recommend: yes, as built.</b></li>
-<li><a href="#q5">Q5</a> Add "the same" to your hover words? <b>Recommend: yes.</b></li>
-<li><a href="#q6">Q6</a> An OIL credit an admin gave by tapping a puck in OIL Earn reads "Worked out by the app …". Leave it? <b>Recommend: leave it.</b></li>
-<li><a href="#q7">Q7</a> One man in two seats of one line: the hover says "2 items". Leave it? <b>Recommend: leave it.</b></li>
-</ol>
-<span class="small">Everything else in round 3 shows as you ruled it — checked on the app in 18 situations, phone and desktop. The preview: <a href="https://seejiaokai.github.io/Raptor/">seejiaokai.github.io/Raptor</a> (sign in ad / a as Saber, or us / us as Ranger).</span>
-</div>
+<section class="q"><h2><span class="n">Q1</span>Stop naming a man who can no longer sign in?</h2>
+<div>Example: Saber (admin) archives Ranger (member). Outlaw (member) opens a Duty Ranger filed and still reads <q>Only Ranger — who filed it — or an admin can change this.</q></div>
+<img src="img/q1-archived-filer.png" alt="The Duty's window still names Ranger after he was archived">
+<div class="a">A (recommended): drop his name — "Only an admin can change this." It tells the member who to ask.</div>
+<div>B: keep naming him, as today.</div></section>
 
-<section class="q" id="q1">
-<h2><span class="num">Q1</span>Name a man who can no longer sign in?</h2>
-<div class="when">When it happens: an admin has suspended or archived a member, and later another member opens an input the first one filed, or one filed for him. Rare.</div>
-<div class="ex">Example: Ranger (member) files an ALL AVAIL Duty. Saber (admin) archives Ranger. Outlaw (member) opens the Duty and reads <q>Only Ranger — who filed it — or an admin can change this for everyone.</q> Ranger can no longer sign in, so the line sends Outlaw to someone who cannot help. The same happens when Hex, the man an input is for, is suspended: <q>Only Hex, Ranger (who filed it) or an admin can change this.</q></div>
-<div class="pics">
-<figure><img src="img/q1-archived-filer.png" alt="An ALL AVAIL Duty's window, Ranger archived: the foot still names Ranger"><figcaption>Today, Ranger archived: the foot still names him.</figcaption></figure>
-<figure><img src="img/q1-normal-foot.png" alt="A one-man input's window, read by Outlaw: Only Hex, Ranger (who filed it) or an admin can change this."><figcaption>The usual case, everyone active (as you ruled, D2944).</figcaption></figure>
-</div>
-<ol class="ch" type="A">
-<li>Drop anyone who cannot sign in now: <q>Only Ranger (who filed it) or an admin can change this.</q> when Hex is suspended; with nobody left, <q>Only an admin can change this.</q> / <q>Only an admin can change this for everyone.</q> (A fresh Fable read these and kept them as drafted.) Side effect: another member can work out that the man was suspended, which today only Admin → Users shows.</li>
-<li>Keep naming them, as today.</li>
-</ol>
-<div class="rec">Recommend A: the line is there to tell a person who to ask, and a suspension is rarely a secret in a squadron.</div>
-</section>
+<section class="q"><h2><span class="n">Q2</span>Same words on the member's award card?</h2>
+<div>Example: Ranger (member) taps a hand award on a closed day and reads <q>Given by an admin — only an admin can change it.</q> Saber's card says <q>Awarded by hand by an admin.</q></div>
+<img src="img/q2-member-closed.png" alt="Ranger's closed-day award card with the old line">
+<div class="a">A (recommended): use "Awarded by hand by an admin." — one award, one sentence.</div>
+<div>B: leave it.</div></section>
 
-<section class="q" id="q2">
-<h2><span class="num">Q2</span>The member's award card on a closed day</h2>
-<div class="when">When it happens: a member taps an OIL award an admin gave him by hand, on a day not open for his bidding. Whenever he opens a hand award on such a day.</div>
-<div class="ex">Example: Saber (admin) awards Ranger a day by hand. On a day open for bidding Ranger's card says <q>Awarded by hand by an admin.</q> (your D2941). On a closed day his read-only card says <q>Given by an admin — only an admin can change it.</q></div>
-<div class="pics">
-<figure><img src="img/q2-member-closed.png" alt="The member's closed-day award card: Given by an admin — only an admin can change it."><figcaption>Ranger, closed day: the old line.</figcaption></figure>
-<figure><img src="img/q2-admin-card.png" alt="The admin's card for the same award: Awarded by hand by an admin."><figcaption>The same award on Saber's card: your D2941 line.</figcaption></figure>
-</div>
-<ol class="ch" type="A"><li>Use <q>Awarded by hand by an admin.</q> on this card too.</li><li>Keep the card as it is.</li></ol>
-<div class="rec">Recommend A: one award, one sentence. The card already has no buttons, so "only an admin can change it" adds nothing.</div>
-</section>
+<section class="q"><h2><span class="n">Q3</span>Fix the OIL Earn puck hover that names who answered?</h2>
+<div>Example: Saber (admin) answers No for a Duty. A puck still says <q>whoever filed this Duty answered No</q> — untrue; your rule says name nobody.</div>
+<img src="img/q3-puck-hover.png" alt="The puck's hover: whoever filed this Duty answered No to OIL">
+<div class="a">A (recommended): new words, a small job; shown to you first.</div>
+<div>B: leave it for now.</div></section>
 
-<section class="q" id="q3">
-<h2><span class="num">Q3</span>OIL Earn's puck hover names who answered</h2>
-<div class="when">When it happens: a scheduler opens OIL Earn on a weekend or holiday input whose OIL question was answered No, and rests the mouse on a puck. On any weekend or holiday Duty answered No.</div>
-<div class="ex">Example: Ranger files a Saturday Duty for ALL AVAIL. Saber answers No on the day's OIL list. The window's hint now reads <q>The OIL answer for this Duty is No …</q> (round 3, F1). But the puck under it says <q>Reaper — whoever filed this Duty answered No to OIL; tap to credit him anyway</q>, and on a one-man input <q>Ranger answered No for this Duty …</q> — untrue, Saber answered. Your D2802: these words name nobody.</div>
-<div class="pics">
-<figure><img src="img/q3-puck-hover.png" alt="The puck's hover read on screen: whoever filed this Duty answered No"><figcaption>The puck's hover (shown in the box; the app shows it on the mouse).</figcaption></figure>
-<figure><img src="img/q3-hint.png" alt="The OIL Earn window's hint: The OIL answer for this Duty is No"><figcaption>The hint above it, already fixed.</figcaption></figure>
-</div>
-<ol class="ch" type="A"><li>A small job of its own: new words drafted, a fresh Fable adjusts them, shown to you before they are built.</li><li>Leave them for now.</li></ol>
-<div class="rec">Recommend A — your rule (D2802) says it already; only the words are missing.</div>
-</section>
+<section class="q"><h2><span class="n">Q4</span>"On 2 items" means the same two items?</h2>
+<div>Example: Saber hides Ranger's clash between a VL BFM and a Sim. Ranger is then moved to a third line that also clashes — a new warning shows.</div>
+<div class="a">A (recommended): yes, the same two — a clash with a new line is news.</div>
+<div>B: any two items — the new clash stays hidden too.</div></section>
 
-<section class="q" id="q4">
-<h2><span class="num">Q4</span>"On 2 items" — the same two?</h2>
-<div class="when">When it happens: a scheduler hides a Conflict warning, then moves things around on the same day. Whenever a hidden Conflict's man or lines are moved.</div>
-<div class="ex">Example: Ranger is on a VL BFM and a Sim at the same time. Saber hides the Conflict. Then: (a) Ranger moves to the other front seat of the same VL BFM, or the sim's time moves — the warning stays hidden. (b) Ranger is taken off the Sim and put on a third line that also clashes — a <b>new</b> Conflict shows, not hidden. Your hover says <q>It remains hidden when the same man is on 2 items or timing changed.</q></div>
-<div class="pics"><figure><img src="img/look-note-phone.png" alt="On a phone, after pressing the X on a Conflict: the note says it stays hidden while the same man is on the same two items"><figcaption>After the ✕ on a phone: the note says "the same two items".</figcaption></figure></div>
-<ol class="ch" type="A"><li>Yes — the same two items as when it was hidden (how it works now, (a) and (b) above).</li><li>Any two items — (b) would stay hidden too.</li></ol>
-<div class="rec">Recommend A: a new clash with a different line is new information the scheduler should see.</div>
-</section>
+<section class="q"><h2><span class="n">Q5</span>Add "the same" to your ✕ hover?</h2>
+<div>Your words: <q>…when the same man is on 2 items…</q> → <q>…when the same man is on the same 2 items…</q> (a fresh Fable's suggestion).</div>
+<div class="a">A (recommended): add it, if Q4 is A.</div>
+<div>B: keep your words.</div></section>
 
-<section class="q" id="q5">
-<h2><span class="num">Q5</span>Add "the same" to your hover?</h2>
-<div class="when">When it happens: every time a scheduler rests the mouse on the ✕ of a Conflict, before hiding it.</div>
-<div class="ex">Your words: <q>Hide this warning. No flag. It remains hidden when the same man is on 2 items or timing changed. Else it comes back.</q> A fresh Fable read them and suggested one change: <q>on 2 items</q> → <q>on the same 2 items</q>, so nobody reads it as "any two".</div>
-<ol class="ch" type="A"><li>Add "the same": <q>… when the same man is on the same 2 items or timing changed …</q></li><li>Keep your words as they are.</li></ol>
-<div class="rec">Recommend A, if your answer to Q4 is A.</div>
-</section>
+<section class="q"><h2><span class="n">Q6</span>A credit given by a tap in OIL Earn</h2>
+<div>Example: Saber taps Ranger's puck to credit him, then publishes. Ranger's card reads <q>Worked out by the app from an accepted duty input.</q></div>
+<div class="a">A (recommended): leave it — the OIL still comes from the published day.</div>
+<div>B: give it its own sentence, shown to you first.</div></section>
 
-<section class="q" id="q6">
-<h2><span class="num">Q6</span>A credit given by a tap in OIL Earn</h2>
-<div class="when">When it happens: on a weekend, an admin taps an unlit puck in OIL Earn to credit a man the app had left out, then publishes. Now and then.</div>
-<div class="ex">Example: Ranger's Friday Duty was answered No. Saber taps Ranger's puck in OIL Earn to credit him, and publishes. Ranger's Leave War card says <q>Worked out by the app from an accepted duty input.</q> — but a person chose it, and nobody pressed Accept.</div>
-<div class="pics"><figure><img src="img/q6-tapped.png" alt="Ranger's card for the tapped credit: Worked out by the app from an accepted duty input."><figcaption>The card for the tapped credit.</figcaption></figure></div>
-<ol class="ch" type="A"><li>Leave it: the OIL still comes from the published day; the tap only chose who counts.</li><li>Give it its own sentence — new words, put to you first.</li></ol>
-<div class="rec">Recommend A — but you asked "not manually given?" when you ruled D2940, so this is yours to say.</div>
-</section>
-
-<section class="q" id="q7">
-<h2><span class="num">Q7</span>One man in two seats of one line</h2>
-<div class="when">When it happens: a scheduler puts the same man in two seats of one flight by mistake. Rare, and fixed at once.</div>
-<div class="ex">Example: Ranger is put in two seats of the same VL BFM. The warning reads <q>Ranger — Conflict: in two seats on VL BFM (T/O 12:40) at once</q>, and its ✕ hover and the note speak of "2 items" / "the same two items", though there is one line.</div>
-<ol class="ch" type="A"><li>Leave it — a slip seen and fixed in seconds.</li><li>Give it its own words — put to you first.</li></ol>
-<div class="rec">Recommend A.</div>
-</section>
-
-<section class="q">
-<h2>For your eye — no decision needed now</h2>
-<ul class="eye">
-<li>Under each "Overlap flight brief" heading the warning's own sentence still starts "Misses …". You ruled that sentence's new words separately (D2427); it is already on the list to build.<figure style="margin-top:6px"><img src="img/e1-misses.png" alt="A warning list: Overlap flight brief heading, the line below starting Misses"><figcaption>Heading "Overlap …", sentence "Misses …".</figcaption></figure></li>
-<li>A hidden "Overlaps standby" warning ends when the standby line is set to fly: the man is then really flying, and a new Conflict shows.</li>
-<li>A line deleted and made again with the same name and times brings its hidden Conflict back; a ground row retyped keeps it hidden.</li>
-<li>With the members' switch off, Ranger is told <q>Only Hex or an admin can change this.</q> about an input he filed himself; on a shared one he is told the switch is off.</li>
-<li>One fault the check found is fixed: pressing Delete on someone else's ALL AVAIL input now says <q>… can delete this for everyone</q>, as every other button does.</li>
-</ul>
-</section>
+<section class="q"><h2><span class="n">Q7</span>One man in two seats of one flight</h2>
+<div>Example: Ranger is put in two seats of one VL BFM by mistake. The hover says "2 items", though it is one flight.</div>
+<div class="a">A (recommended): leave it — a slip fixed in seconds.</div>
+<div>B: give it its own words.</div></section>
 </div>

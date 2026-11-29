@@ -166,6 +166,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ALL-AVAIL-REMOVE-BY-HAND] — take a person out of an ALL AVAIL crowd by hand (his D2330, 22 Nov 26): not built; a mock-up and five points for him first.
 - [BELL-WORDS-CLEAR] — every bell line saying an earlier line no longer stands, reworded in the SANS lines' plain style (his D2392, D2393), Fable rewording, drawn first; after the SANS job.
 - [READINGS-LAPSE-FIX] — Fable fixes the lapse that let a builder's reading pass as his rule through every layer (lesson 32), and plans and reviews an audit of the designs and the app's words against his rulings, Opus doing the work (his D2567); a session of its own, now.
+- [OIL-EARN-HOVER-WORDS] — OIL Earn's puck and row hovers still say who answered an OIL question (untrue where an admin answered); new words naming nobody, drafted, a fresh Fable adjusting, shown to him first (his D2948, D2802).
 - [R3W-CHECK-LEFT] — round 3's sentences, its FULL check's leftovers (chat 214): the questions at his look, a rules-page line that says more than D2855, the walkers' older leads; with [READINGS-LAPSE-FIX].
 - [READINGS-CHECK-NARROW] — the readings check (live 28 Nov 26, pull request 863) flags "his to change" in its permission sense too ("not his to change (D2317)", test names); the multi-squadron batch has about 20 such lines; first in the readings job's next chat.
 - [ALL-AVAIL-STANDBY] — a man only standing by is counted in an ALL AVAIL / ALL crowd in his standby hours and earns its OIL (his D2614, 25 Nov 26); today he is left out (avail personBusy); a scheduling and OIL change — its bug check FULL.
@@ -3092,7 +3093,11 @@ Marlin's SANS line stays after availability 13:00–17:00 covering his 14:40 tak
 Monday's list with no ✕ (A); the OIL Earn window does not close on a press outside (C); no bell line when a member is given
 OIL (C); an ALL AVAIL count reading "All 42 earn — some a full day, some half a day" (C); the OIL tracker's new credit
 defaulting to today's real date (C); the shared toasts end with no full stop where the one-man lines have one (B).
-**Place:** with [READINGS-LAPSE-FIX]; (1) at his look of pull request 867.
+**Place:** with [READINGS-LAPSE-FIX]; (1) at his look of pull request 867. **Answered 29 Nov 26 ("All as recommended" — D2947, D2948, D2949):** Q1, Q2, Q5 built by chat 214; Q3 filed as [OIL-EARN-HOVER-WORDS]; Q4, Q6, Q7 left as built.
+
+### [OIL-EARN-HOVER-WORDS] OIL Earn's hovers name nobody as the one who answered (his D2948, 29 Nov 26)
+
+**What:** in OIL Earn, an unlit puck's hover says "Reaper — whoever filed this Duty answered No to OIL; tap to credit him anyway", a one-man input's "Ranger answered No for this Duty — tap to put him on it anyway", and the request row's "This request follows the answer of whoever filed it — tap the count to switch one person" (`raptor-port/src/ui/oilmode.ts` oilSeatHTML and the row's title) — untrue where an admin answered on the day's OIL list; the app keeps no record of who answered (D2802). **Steps:** Opus drafts words naming nobody, a fresh Fable adjusts them (D2441), put to him on a short question card first (D2611), then built red first and walked (the pictures of round 3's walk: `raptor-port/docs/img/handpass/2026-11-29-round3-words/C/run-5`). **Place:** with [READINGS-LAPSE-FIX], after pull request 867.
 
 ### [SANS-INFO-LINE] A SANS man told when a scheduler puts him on anything but a flight or sim (his D2566, 24 Nov 26; SC MAIN, SC SPARE, BB and AVALON too — his D2576, 25 Nov 26)
 
