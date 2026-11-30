@@ -444,6 +444,69 @@ describe('fix round 2, R2-2 — Escape where the group stood open only for the o
   })
 })
 
+/* FIX ROUND 3 (the brief docs/superpowers/briefs/2026-11-30-msq-s2-u3-fix3-brief.md, R3-1 — the read of four on round 2:
+   Fable 1; its proof kept). Round 2 gave the keys to a heading only for a row opened under that heading. A row opened
+   on People whose man has left People as it closes — his Plan gone with nothing redrawn (a Plan that ends as the day
+   rolls, another admin's change not yet drawn) — left the keys on the page body. Now: his row under his home's heading
+   where it is drawn, otherwise that heading; and where no row of his and no heading is drawn at all, the Archived
+   fold's button for the page's own man now archived, else the search box. Each seen failing first on round 2 as built,
+   except the one named "pin:". */
+describe('fix round 3, R3-1 — Escape on a row whose man has left the place it was opened in, nothing redrawn: the keys never on nothing', () => {
+  const heading = (p: ReturnType<typeof panel>, u: string) => p.$(`[data-testid="acc-folds"] [data-fold="${u}"]`)
+  const esc = async () => { await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) }) }
+  it('Kestrel opens Hunter on People, the keys on Cancel; Hunter\'s Plan of 149 goes with nothing redrawn; Escape: closed, Hunter off People, 142 folded, the keys on the 142 heading', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(p.ownRow(PID.hunter)!.querySelector('.acc-tap'))
+    p.ownRow(PID.hunter)!.querySelector<HTMLElement>('#accEdCancel')!.focus()
+    /* (no notify: nothing redrawn) */
+    expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull(); reload()
+    expect(p.ownRow(PID.hunter), 'the premise: the screen still shows him on People').not.toBeNull()
+    await esc()
+    expect(p.$('.acc-edit')).toBeNull()
+    expect(p.ownRow(PID.hunter), 'off People on the draw that follows').toBeNull()
+    expect(heading(p, 'u142')!.getAttribute('aria-expanded'), 'no press made up to keep the keys (R4)').toBe('false')
+    expect(document.activeElement).toBe(heading(p, 'u142'))
+  })
+  it('pin: the same with 142 open by his tap — the keys on Hunter\'s row under 142, not on the heading', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.fold('u142')
+    await p.press(p.ownRow(PID.hunter)!.querySelector('.acc-tap'))
+    p.ownRow(PID.hunter)!.querySelector<HTMLElement>('#accEdCancel')!.focus()
+    expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull(); reload()
+    await esc()
+    expect(p.$('.acc-edit')).toBeNull()
+    expect(document.activeElement).toBe(p.rowIn('u142', PID.hunter)!.querySelector('.acc-tap'))
+  })
+  it('the last resort, no row of his and no heading left: Kestrel opens Osprey on People; Osprey is deleted with nothing redrawn; Escape: closed, the keys in the search box', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(p.ownRow(PID.osprey)!.querySelector('.acc-tap'))
+    p.ownRow(PID.osprey)!.querySelector<HTMLElement>('#accEdCancel')!.focus()
+    expect(archivePerson(PID.osprey).bad, 'Osprey archived').toBeNull(); reload()
+    expect(deletePerson(PID.osprey), '…and deleted').toBeNull(); reload()
+    expect(p.ownRow(PID.osprey), 'the premise: the screen still shows him on People').not.toBeNull()
+    await esc()
+    expect(p.$('.acc-edit')).toBeNull()
+    expect(p.$(`.acc-row[data-person="${PID.osprey}"]`), 'no row of his anywhere on the page').toBeNull()
+    expect(document.activeElement).toBe(p.$('#accFind'))
+  })
+  it('the last resort, the page\'s own man: Kestrel opens Osprey on People; Osprey is archived with nothing redrawn; Escape: closed, the keys on the Archived fold\'s button, which now holds his row', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(p.ownRow(PID.osprey)!.querySelector('.acc-tap'))
+    p.ownRow(PID.osprey)!.querySelector<HTMLElement>('#accEdCancel')!.focus()
+    expect(archivePerson(PID.osprey).bad, 'Osprey archived').toBeNull(); reload()
+    expect(p.ownRow(PID.osprey), 'the premise: the screen still shows him on People').not.toBeNull()
+    await esc()
+    expect(p.$('.acc-edit')).toBeNull()
+    expect(p.ownRow(PID.osprey), 'off People on the draw that follows').toBeNull()
+    expect(p.$('#accArchToggle')!.getAttribute('aria-expanded'), 'the fold is not opened for him').toBe('false')
+    expect(document.activeElement).toBe(p.$('#accArchToggle'))
+  })
+})
+
 /* B — the page's own style sheets put into the test's page (jsdom reads a sheet's plain rules in their order and none
    inside a width rule, so this is the page wider than a phone). The gap itself is the walk's to see. */
 describe('fix round 1, B — a short row says his role in words on a desktop too (drawn u6-d-folded-crop, s2-16-d-admin-opened-crop; walker D\'s F1 and L3)', () => {

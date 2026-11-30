@@ -1929,13 +1929,27 @@ function escRowAt(key: string): HTMLElement | null {
    by a regrouping: R5), and folded back as he left it the moment the row closed (R4 — no heading press is made up to
    keep the keys) — that group's heading, the nearest thing still on the page where he was working (the design guide §2:
    the opener, or the nearest sensible place when it is gone). Never his other copy on People: he did not open that one.
-   A row on People or in the Archived fold stays drawn when it closes: its own button, found as before. */
+   A row in the Archived fold stays drawn when it closes: its own button, found as before.
+   A ROW ON PEOPLE WHOSE MAN HAS LEFT PEOPLE AS IT CLOSES, AND A GROUP'S ROW WHOSE MAN HAS LEFT THAT GROUP (fix round 3 —
+   the read of four on round 2, Fable 1: a Plan holder opened on People, his Plan gone with nothing redrawn, Escape — the
+   keys were left on the page body): `under(u)` — his row in that squadron's group where it is drawn, else that group's
+   heading. A People row: his People button; gone, `under` his home today. A group's row: `under` its squadron, else
+   `under` his home today. Still nothing (no group holds him and no heading is drawn — his squadron's only man gone
+   unseen, so its heading went; or the page's own man archived unseen): his row wherever the page still draws it; else,
+   for the page's own man now archived, the Archived fold's button — the heading over his row, as a group's is; else the
+   search box, which the page always draws. Never the page body. */
 function escBackAt(key: string): HTMLElement | null {
-  const cut = key.indexOf('|'), at = key.slice(0, cut)
-  if (at === ARCH_AT || at === PEOPLE_AT) return escRowAt(key)?.querySelector<HTMLElement>('.acc-tap') ?? null
-  const folds = '[data-testid="acc-folds"]'
-  return document.querySelector<HTMLElement>(`${folds} .acc-list[data-unit="${CSS.escape(at)}"] .acc-row[data-person="${CSS.escape(key.slice(cut + 1))}"] .acc-tap`)
-    ?? document.querySelector<HTMLElement>(`${folds} [data-fold="${CSS.escape(at)}"]`)
+  const cut = key.indexOf('|'), at = key.slice(0, cut), pid = key.slice(cut + 1)
+  if (at === ARCH_AT) return escRowAt(key)?.querySelector<HTMLElement>('.acc-tap') ?? null
+  const folds = '[data-testid="acc-folds"]', who = `.acc-row[data-person="${CSS.escape(pid)}"] .acc-tap`
+  const under = (u: string | null): HTMLElement | null => (!u ? null
+    : document.querySelector<HTMLElement>(`${folds} .acc-list[data-unit="${CSS.escape(u)}"] ${who}`)
+      ?? document.querySelector<HTMLElement>(`${folds} [data-fold="${CSS.escape(u)}"]`))
+  const home = (): HTMLElement | null => under(homeOn(pid, todayIso()))
+  return (at === PEOPLE_AT ? document.querySelector<HTMLElement>(`[data-testid="acc-groups"] ${who}`) ?? home() : under(at) ?? home())
+    ?? document.querySelector<HTMLElement>(who)
+    ?? (P(pid)?.archived && !foreignHere(pid) ? document.getElementById('accArchToggle') : null)
+    ?? document.getElementById('accFind')
 }
 /* the words on a group's heading, the arrow as the Archived fold's: "▸ 142 · 38 people" (D2629; W6.folded) */
 const foldWords = (f: UsersFold, open: boolean): string => `${open ? '▾' : '▸'} ${f.head}`
