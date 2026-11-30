@@ -20,6 +20,17 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/slow-sharedrow-test-229 -->
+### CHAT 229 — THE NIGHT OF 1 DEC 26 (12 hours, from 03:26) — [SLOW-SHAREDROW-TEST], then the [AL-LOOK] build's first steps — written 1 Dec 26 03:30 — verify before use
+- **After a compaction:** re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
+- **Chat number:** 229 — 226 (the S2 U4 chat), 227 and 228 were already taken when it started; the al-look-221 block's "next chat number 226" was stale.
+- **His word for the night:** "/overnight 12 u see what u can build currently that is deconflicted from the rest of the chats" — he went to sleep; the selection is the agent's, from this chat's opening line (fix [SLOW-SHAREDROW-TEST], then plan and start [AL-LOOK] per D2964). Low (one helper at a time), the recommended one, taken. No questions put. Nothing merges.
+- **Deconflicted (checked 03:20):** no open or recent branch, and neither live chat's checkout (S2 U4 on `claude/msq-s2-users-685735`, the Leave War day window on `claude/lw-day-window-198-5e5ff4`), changes `engine/publish.ts`, `ui/html.ts`, `ui/board.ts`, `ui/board-html.ts`, `ui/scheduler/04-pucks-sections.css` or the slow test's file. The batch (pull request 826) changes `Modals.tsx`, which the plan's step 7 only reads.
+- **Job 1 — [SLOW-SHAREDROW-TEST]**, branch `claude/slow-sharedrow-test-229` (this one, cut level with `main` at 37a6ea3be), its own pull request so it can go live alone: make the Board test of three cuts cheaper, or give it a longer limit with its reason; the Leave War double-tap test too if cheap. Check: the test file alone, timed, then GitHub's run; tier NONE/LOOK (a test only, nothing in the app). Reads: one fresh Opus read of the change (a test change; Astra not called — on `[NO-ASTRA-LIST]` if it ships without). About 1 hour.
+- **Job 2 — the [AL-LOOK] build**, branch `claude/al-look-build-229`, cut from `main` (the plan and D3010–D3020 are on `main` since pull request 872). The plan `raptor-port/docs/superpowers/plans/2026-11-27-al-look-plan.md` §3, in order: step 0b (the board's baseline test), 1 (the seven colours), 2 (which marks are older — a fresh Fable writes the rule table first and a different fresh Fable checks the finished change, D2964), 3, 3a, 4, 5 — as far as the night allows; each step red first, its tests green, `npm run build`, committed and pushed. Opus builds (D2964). The FULL bug check (plan §4: scenarios by Astra and a fresh Fable, the walk, Astra + a fresh Opus + Fable reading the code) runs once the build is finished — not tonight. Rough time: the whole build 41–48 hours by the plan; tonight steps 0b–3 or so.
+- **Questions waiting for him:** none yet.
+- **Running:** the keep-awake hold; the compaction guard off for the night (`--away`).
+<!-- /now -->
 <!-- now:claude/al-look-221 -->
 ### CHAT 223 (continuing chats 221–222) — [AL-LOOK]: every question answered (rounds 1–4); the plan ready to build — written 30 Nov 26 12:54 — verify before use
 - **Where it started:** stage the plan's round-4 questions (§1.8), a fresh Fable checking the words, put them to him; then he answered "all as recommended" and asked to hand off to another account.
