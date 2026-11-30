@@ -1,0 +1,37 @@
+/* walker B — probe 3: make the three inputs as Ranger, then as Outlaw read each opener (no assertions) */
+import { open, signIn, as, pic, freshOut, closeAll } from './r3w-b-lib.mjs'
+import * as F from './r3w-b-fix.mjs'
+console.log('r3w-b-probe3 v1')
+freshOut()
+const { browser, page, errors } = await open()
+console.log(JSON.stringify(await signIn(page, 'us')))
+await F.toInputsCal(page)
+console.log('filter', await F.allPeople(page))
+console.log('month', await F.toMonth(page, F.DAY))
+const one = await F.file(page, { type: 'Meeting', who: F.MAN, start: '09:00', end: '12:00' })
+console.log('one-man', one, JSON.stringify(await F.rec(page, r => String(r.iid) === '__'.replace('__', '')) ))
+const r1 = await page.evaluate(i => JSON.stringify((window.INPUTS || []).find(r => String(r.iid) === i)), one)
+console.log('rec1', r1)
+const all = await F.file(page, { type: 'Duty', who: 'allavail', start: '13:00', end: '14:00' })
+console.log('allavail', all, await page.evaluate(i => JSON.stringify((window.INPUTS || []).find(r => String(r.iid) === i)), all))
+const sev = await F.file(page, { type: 'Meeting', who: [F.MAN, F.ACE], start: '15:00', end: '16:00' })
+console.log('several', sev, await page.evaluate(i => JSON.stringify((window.INPUTS || []).find(r => String(r.iid) === i)), sev))
+await F.openDay(page); await pic(page, 'ranger-day')
+await as(page, 'outlaw', 'x')
+await F.toInputsCal(page); console.log('filter', await F.allPeople(page))
+await F.toMonth(page, F.DAY); await pic(page, 'outlaw-month')
+console.log('bar count', await F.bar(page, one).count(), await page.evaluate(() => [...document.querySelectorAll('#inpCal [data-iid]')].slice(0, 8).map(e => e.tagName + '.' + e.className + ':' + e.dataset.iid).join(' ')))
+try { console.log('bar', JSON.stringify(await F.openFromBar(page, one))); await pic(page, 'outlaw-bar') } catch (e) { console.log('bar fail', e.message); await pic(page, 'outlaw-bar-fail') }
+try { console.log('day', JSON.stringify(await F.openFromDay(page, one))); await pic(page, 'outlaw-day') } catch (e) { console.log('day fail', e.message); await pic(page, 'outlaw-day-fail') }
+try { console.log('list', JSON.stringify(await F.openFromList(page, one))); await pic(page, 'outlaw-list') } catch (e) { console.log('list fail', e.message); await pic(page, 'outlaw-list-fail') }
+await closeAll(page)
+await F.toInputsCal(page)
+await F.openDay(page)
+console.log('key', JSON.stringify(await F.dayKey(page, one)))
+await pic(page, 'outlaw-key')
+console.log('key all', JSON.stringify(await F.dayKey(page, all)))
+console.log('key sev', JSON.stringify(await F.dayKey(page, sev)))
+await as(page, 'ad')
+console.log('gear visible', await (async () => { await F.toInputsCal(page); return page.locator('#inGear').isVisible() })())
+console.log('errors', errors.length, errors.slice(0, 5))
+await browser.close()

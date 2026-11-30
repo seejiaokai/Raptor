@@ -32,7 +32,7 @@
    has only ever been part of the Inputs page. Its overlay half went with this re-make — the page's scroll lock, its
    own close cross, its failed-save band, and an Escape that left the calendar "back to the list". */
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react'
-import { INPUTS, inputsListed, inputCoversDate, sansShownOn, isSansAvail, sansLetters, idsOf, leadOf, isPlaceholderInput, typeMatches } from '../engine/inputs'
+import { INPUTS, inputsListed, inputCoversDate, sansShownOn, isSansAvail, sansLetters, idsOf, isPlaceholderInput, typeMatches } from '../engine/inputs'
 import { flyAnswer, flyMonth, unitDayFacts, useWarFacts } from '../leavewar/sync'
 import { PEOPLE, QCOLOR, byCrew } from '../engine/people'
 import { hhmm } from '../engine/time'
@@ -49,7 +49,7 @@ import { rosterOf } from '../engine/roster'
 import { addDays } from '../state/flyplan-model'
 import { HOOKS } from '../engine/hooks'
 import { inputsInMode } from './sans-calendar-model'
-import { fmt, fmtDay, inputTone, newInputSeed, removeInput, upchitDeleteAsk, sharedRefusal, commitInput, draftOf, oilSignDay, oilSignNote } from './inputedit'
+import { fmt, fmtDay, inputTone, newInputSeed, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, commitInput, draftOf, oilSignDay, oilSignNote } from './inputedit'
 import { INPEDIT, setDocView, setInpEdit, setMedMove } from './pops'
 import { initCalDrag } from './caldrag'
 import { initCalPick, SWIPE_MIN } from './calpick'
@@ -977,10 +977,12 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
       if (!mayDeleteInput(r)) {
         /* …and to that filer himself, with the members' switch off, that the switch is off (D731 (8) — the roll-call's
            find: a member files for ALL AVAIL only while it is on, D702) — `sharedRefusal`, the one body. An input of
-           one named person names him: its one person, the first of its people (engine/inputs.ts leadOf). */
-        const one = leadOf(r)
-        HOOKS.toast(isPlaceholderInput(r) ? sharedRefusal([r], 'delete this input')
-          : `Only ${PEOPLE[one] ? PEOPLE[one].cs : 'its owner'} or an admin can delete this input`, 'warn'); return
+           one named person says F3's delete line — the man, its filer while he may, an admin (his D2944; Fable's scenario
+           design for the FULL check, 29 Nov 26, M1: this door still said "Only Hex or an admin …", no filer) — the one
+           body every other door says (ui/inputedit.tsx oneManRefusal). One filed for ALL AVAIL / ALL says "delete this for
+           everyone", as the input of several above and every other door do (the FULL check's walk, chat 214, W13). */
+        HOOKS.toast(isPlaceholderInput(r) ? sharedRefusal([r], 'delete this for everyone')
+          : oneManRefusal(r, 'delete this input'), 'warn'); return
       }
       askedAll.current = false
       /* AN UPCHIT WHOSE DELETE GIVES A DOWNCHIT ITS DAYS BACK (owner D1022) is asked on the upchit sheet instead — the one
