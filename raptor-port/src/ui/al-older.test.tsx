@@ -22,7 +22,11 @@ import { initStore, writeSlot, writeText, writeDelete } from '../state/store'
 import { commitPublishALDay, commitUnpublish } from '../state/sched-commit'
 import { setSession } from '../state/auth'
 import { setPage, DPREV, VWORK, setUnpubArm, setRestArm } from '../state/view'
-import { dayHTML, viewDayHTML, dayPreviewHTML, withDaySnap } from './html'
+import { dayHTML, viewDayHTML, dayPreviewHTML, withDaySnap, withChipWorld } from './html'
+import { globalUndo } from '../undo'
+import { _resetTimeline } from '../undo/timeline'
+import { installGlobalUndo } from '../state/undo-wire'
+import { _resetDisclosure } from '../state/disclosure'
 import { boardHTML } from './board'
 
 const MON = 0, TUE = 1
@@ -77,11 +81,11 @@ function stageMonday(waiting = true) {
 beforeAll(() => {
   initStore()
   setSession({ user: 'ad', role: 'admin' } as any)
-  pristine = JSON.parse(JSON.stringify(DAYS))
+  pristine = structuredClone(DAYS)
   inputs0 = JSON.stringify(INPUTS)
 })
 beforeEach(() => {
-  DAYS.length = 0; JSON.parse(JSON.stringify(pristine)).forEach((d: any) => DAYS.push(d))
+  DAYS.length = 0; structuredClone(pristine).forEach((d: any) => DAYS.push(d))
   INPUTS.length = 0; JSON.parse(inputs0).forEach((i: any) => INPUTS.push(i))
   SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}; SCHED.als = []
   SCHED.al = 0; SCHED.dayOK = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.orig = {}; SCHED.cur = {}
@@ -293,6 +297,91 @@ describe('[AL-LOOK] step 2 — the newest published amendment comes from the ver
     writeText(NOTE, 'ANOTHER'); publishAL(MON)
     writeSlot(NAME, 'glass'); publishAL(MON)         // the note's AL1 is now older
     expect(/data-alp=/.test(alAttr(k)), 'an older published note reads as not waiting').toBe(false)
+  })
+})
+
+/* the step-2 check's "untested, worth adding" cases (docs/superpowers/briefs/2026-12-01-al-look-step2-check-fable.md):
+   each passed on the code as the check read it — guards, kept so a later step cannot break them unseen */
+describe('[AL-LOOK] step 2 — the check\'s further faces (guards)', () => {
+  const alId = (di: number, n: number) => SCHED.als.find((a: any) => +a.di === di && +a.seq === n).id
+
+  it('an error thrown mid-draw inside a look leaves nothing behind: live, AL1 is older again', () => {
+    stageMonday(); publishAL(MON)                    // AL3
+    expect(() => withDaySnap(MON, alId(MON, 1), () => {
+      expect(isOlder(alAttr(TIME)), 'inside the look AL1 is the newest').toBe(false)
+      throw new Error('mid-draw')
+    })).toThrow('mid-draw')
+    expect(isOlder(alAttr(TIME)), 'the look\'s version was restored with the rest of the swap').toBe(true)
+    expect(alAttr(NOTE), 'and the live waiting book is back').toBe(' data-alc="3" title="Changed at AL3"')
+  })
+
+  it('a look at the CURRENT version with changes waiting: that version newest, nothing waiting (table 4a)', () => {
+    stageMonday()                                    // AL2, a remark waiting
+    const look = el(dayPreviewHTML(MON, dayCurVer(MON), false))
+    expect(marks(look).some(m => m.alc === '2' && m.alo == null), 'AL2 newest').toBe(true)
+    expect(marks(look).some(m => m.alc === '1' && m.alo === '1'), 'AL1 older').toBe(true)
+    expect(marks(look).some(m => m.alp != null || m.aln != null), 'no waiting mark in a look').toBe(false)
+    holdsRule(look, 2, 'a look at the current version')
+  })
+
+  it('a look at the Original on an amended day: no published mark at all (table 4b)', () => {
+    stageMonday(); publishAL(MON)
+    const look = el(dayPreviewHTML(MON, SCHED.orig[MON].id, false))
+    expect(marks(look), 'the Original carries no amendment mark').toEqual([])
+    const lookB = el(withDaySnap(MON, SCHED.orig[MON].id, () => boardHTML(MON, true)))
+    expect(marks(lookB), 'nor on the board').toEqual([])
+  })
+
+  it('a look at a version withdrawn while looked at falls to the live rule', () => {
+    stageMonday(); publishAL(MON)                    // AL3
+    const al3 = alId(MON, 3)
+    expect(done(commitUnpublish(MON))).toBe(true)
+    const got = withDaySnap(MON, al3, (ok: any) => { expect(ok, 'the version no longer resolves').toBe(false); return alAttr(NAME) })
+    expect(got, 'live: AL2 is the newest').toBe(' data-alc="2" title="Changed at AL2"')
+  })
+
+  it('the ALL AVAIL window\'s world (withChipWorld): an issued face, a look, and the working copy', () => {
+    stageMonday(); publishAL(MON)                    // AL3
+    expect(isOlder(withChipWorld(MON, dayCurVer(MON), true, () => alAttr(NAME))), 'the issued face: AL2 older under AL3').toBe(true)
+    expect(withChipWorld(MON, dayCurVer(MON), true, () => alAttr(NOTE)), 'the issued face: AL3 newest').toBe(' data-alc="3" title="Changed at AL3"')
+    expect(withChipWorld(MON, alId(MON, 1), false, () => alAttr(TIME)), 'a look at AL1: AL1 newest').toBe(' data-alc="1" title="Changed at AL1"')
+    expect(isOlder(withChipWorld(MON, null, false, () => alAttr(TIME))), 'the working copy: AL1 older').toBe(true)
+    expect(isOlder(withChipWorld(MON, null, true, () => alAttr(TIME))), 'the view page\'s draft-day world: the live rule').toBe(true)
+  })
+
+  it('a saved plan of a DRAFT day on the board: no mark of either kind', () => {
+    writeSlot(`d:${TUE}.0.1`, 'glass')
+    expect(draftDup(TUE)).toBeTruthy()
+    const tv = 'd:' + dayDrafts(TUE)[0].id
+    expect(marks(el(withDaySnap(TUE, tv, () => boardHTML(TUE, true))))).toEqual([])
+  })
+
+  it('inside a swap — the issued face or a look — the marks do no version lookup at all', () => {
+    stageMonday(); publishAL(MON)
+    const real = SCHED.cur
+    for (const ver of [dayCurVer(MON), alId(MON, 1)]) {
+      withDaySnap(MON, ver, () => {
+        let n = 0
+        SCHED.cur = new Proxy(real, { get(t, p, r) { if (p === String(MON)) n++; return Reflect.get(t, p, r) } })
+        try { for (let i = 0; i < 50; i++) for (const k of [TIME, NAME, NOTE]) alAttr(k) } finally { SCHED.cur = real }
+        expect(n, `no lookup inside the swap at ${ver}`).toBe(0)
+      })
+    }
+  })
+
+  it('Undo of an amendment (the history step, not Unpublish): the one before is newest again', () => {
+    _resetDisclosure(); _resetTimeline(); installGlobalUndo()
+    try {
+      stageMonday(false)
+      writeText(NOTE, 'OUT AS AL3'); publishAL(MON)
+      expect(isOlder(alAttr(NAME)), 'AL2 older under AL3').toBe(true)
+      expect(globalUndo().ok, 'undo the AL').toBe(true)
+      expect(seq(MON), 'back at AL2').toBe(2)
+      expect(alAttr(NAME), 'AL2 newest again').toBe(' data-alc="2" title="Changed at AL2"')
+      expect(isOlder(alAttr(TIME)), 'AL1 still older').toBe(true)
+      holdsRule(weekEdit(MON), 2, 'the edit week after Undo')
+      holdsRule(board(MON), 2, 'the board after Undo')
+    } finally { _resetTimeline() }
   })
 })
 
