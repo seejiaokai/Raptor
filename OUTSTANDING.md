@@ -206,6 +206,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 **Publishing and checks**
 - [GH-PAGES-PREVIEW-DOCS] — his D2832: a preview for his look may go on GitHub Pages; the documents still saying "no GitHub Pages site" (deploy.yml's head, gates-and-deploy.md) are corrected, and how a preview is published there is written down.
+- [MSQ-BATCH-BRING-MAIN] — the multi-squadron batch is 347 changes behind the live app and clashes with it, so GitHub runs no checks on its pull request; bring the live app in at a calm point — a job to order with him (30 Nov 26).
 - [SAVEFAIL-SWITCH-SIGNIN] — with the ?savefail test switch on, sign-in now waits for a save that never lands, so the switch no longer gets him past sign-in to see the "Not saved" band (D1666); likely D2205's wait for the last person's save. A possible fault, unchecked.
 - [KR-Q1-HELD] — the plan to drop the blocks asked what a stopped press says at Redo, an OIL card or a press naming no door while a save has failed; no button reaches any of them today, so it was not put to him (the coordinator's call). Put it if one becomes reachable.
 - [LAPSED-SESSION-DOORS] — the account doors and the commit gate accept a write from a signed-in person whose own sign-in was just switched off, archived, deleted or made a member, until his screen next redraws; cannot happen in one browser today — closed before the database step.
@@ -349,6 +350,11 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [MSQ-BATCH-BRING-MAIN] Bring the live app into the multi-squadron batch — its pull request runs no checks while it clashes (30 Nov 26, chat 224, on his word: "put it on the list of jobs to order with me") — OPEN
+**What:** the batch `claude/msq-b1-screens-135` (pull request 826) is 347 commits behind `main` and CONFLICTING (read 30 Nov 26, ~14:00 MPST), so GitHub has run no checks on it since 28 Nov. Its last six runs (27–28 Nov; the workflow is named "Deploy to GitHub Pages" but is the full check, its deploy job switched off) were red on one thing only: the code check's three "high control-flow complexity" findings in Admin → Users, which the batch has since kept with their reasons ([USERS-PANEL-SPLIT]); every test and the build were green in those runs. Re-run on his PC on 30 Nov 26 (chat 224) on the S2 branch, whose app code is the batch's: the code check reads "no new finding" — the red is fixed; only a GitHub run after the bring-in can show it.
+**To do:** at a calm point (no section merge in flight), in the order he sets: `git merge --no-commit --no-ff origin/main` into the batch, then `node raptor-port/scripts/backlog-archive.mjs --rulings --merge`; the record files settled by their shape (the add-only ones keep both sides, D1930); the batch's own rulings that clash with main's renumbered; each size limit takes both sides' raises with both reasons; docsize green; push, then read both runs to green. Tell every section chat, which brings the batch in after.
+**Where:** the multi-squadron batch; shipping (`.claude/rules/shipping.md` §The checks).
 
 ### [ROW-NOTE-OPEN-AGAIN] The "row changed" note tells him to open a row he can no longer open — a question for him, not yet put (27 Nov 26, chat 205; the coordinator's call: kept until he asks or the step that makes it reachable, D994) — OPEN
 **When it would happen:** an admin has a man's row open on Admin → Users of a squadron he works by a Plan (Hunter, 142's admin, on 149's page with Osprey's row open, typing). At that moment 149's own admin lowers Hunter's Plan to View or takes it, or makes Hunter a member — or Hunter's own move into 149 lands and makes him a member there. The row closes and the note his D2730 approved says "Osprey’s row changed while it was open, so nothing was saved. Open it again." — but he is no longer an admin of 149, so he cannot open it again.
