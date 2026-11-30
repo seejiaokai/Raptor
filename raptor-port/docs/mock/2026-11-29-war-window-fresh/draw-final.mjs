@@ -183,6 +183,12 @@ const FRAMES = [
       { ...D, id: 's6-pencil-open', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(true), cse], marks: [['.rd-card[data-rd="1"] [data-testid="bid-OL"]', 'Tap OL', 't']] },
       { ...D, id: 's7-now-ol', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(true, 'OL'), cse], marks: [['.rd-card[data-rd="1"] [data-fr="pen"]', 'Tap to close', 'l']] },
       { ...D, id: 's8-all-closed', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(false, 'OL'), cse], marks: [] },
+      /* his "would it make sense that we still have the CSE OD Grant OIL and ... buttons still there for the 1st input? Just
+         incase we just want to replace that input?" (30 Nov 26): his version, then the add part opened beneath it */
+      { ...D, id: 's12-card-extra', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [{ ...ll(true), edit: { dur: 'AM', leave: 'LL', tail: 'range', extra: true } }],
+        marks: [['[data-fr="cardextra"]', '1', 't']] },
+      { ...D, id: 's13-card-extra-add', add: { dur: 'PM', label: 'Add', fold: 'open' }, cards: [{ ...ll(true), edit: { dur: 'AM', leave: 'LL', tail: 'range', extra: true } }],
+        marks: [['[data-fr="cardextra"]', '1', 't'], ['[data-testid="bid-extra-row"]', '2', 't']] },
       { ...D, id: 's9-one-hidden', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(false)], marks: [] },
       /* his "why would the 2 icons be different" (30 Nov 26): the same two icons on both cards — the window icon, everything
          in its own window; the pencil, the quick change in the card (a leave: Duration and leave buttons; a course: Duration only) */
@@ -330,6 +336,7 @@ function transform(f) {
       const ed = document.createElement('div'); ed.className = 'fr-edit'; ed.dataset.fr = 'edit'
       const d2 = dur.cloneNode(true); litDur(d2, c.edit.dur); gridDur(d2, c.edit.tail); ed.append(d2)
       if (c.edit.leave && leave) { const l2 = leave.cloneNode(true); l2.querySelector(`[data-testid="bid-${c.edit.leave}"]`)?.classList.add('lit'); ed.append(l2) }
+      if (c.edit.extra && extra) { const x2 = extra.cloneNode(true); x2.removeAttribute('data-testid'); x2.dataset.fr = 'cardextra'; ed.append(x2) }
       card.appendChild(ed)
     }
     anchor.after(card); anchor = card
