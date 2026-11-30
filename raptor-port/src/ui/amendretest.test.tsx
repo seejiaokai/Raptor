@@ -606,7 +606,10 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
   it('a waiting request\'s pill on the board: a dotted line under its words, never a box, its own colours kept (D2981)', () => {
     const r = rules()
     expect(r.some((x) => parts(x.sel).some((p) => /\.sbi-ty\[data-aln\]/.test(p)) && /underline\s+dotted\s+var\(--alc\)/.test(x.body)), 'the dotted line').toBe(true)
-    expect(r.some((x) => parts(x.sel).some((p) => /\.sbi-ty/.test(p) && marks(p)) && /(^|;)\s*(color|background|-webkit-text-fill-color)\s*:/.test(x.body)), 'no colour of its own changed').toBe(false)
+    /* a selector that names the pill only to leave it out (`:not(.sbi-ty)` — the generic colour rule since D3013) does not
+       select it */
+    const names = (p: string) => /\.sbi-ty/.test(p.replace(/:not\([^()]*\)/g, ''))
+    expect(r.some((x) => parts(x.sel).some((p) => names(p) && marks(p)) && /(^|;)\s*(color|background|-webkit-text-fill-color)\s*:/.test(x.body)), 'no colour of its own changed').toBe(false)
   })
 
   /* step 3a's check (a fresh Fable, F1): an OLDER emptied box on a read-only page drew the short line's 34px box with the
@@ -645,6 +648,18 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
     expect(sel(/\[data-alo\]/, /background-image\s*:\s*radial-gradient\([^;]*var\(--alc\)/), 'the older dot').toBe(true)
     expect(boxRules.some((x) => /(^|;)\s*(color|-webkit-text-fill-color)\s*:/.test(x.body)), 'the hint keeps its own grey').toBe(false)
     for (const x of boxRules) for (const p of parts(x.sel)) if (/linear-gradient\(var\(--alc\)/.test(x.body) && !/repeating/.test(x.body)) expect(p).toContain(':not([data-alo])')
+  })
+
+  /* HIS D3013: a request once out — the week's name in the colour with the solid line while newest; the board's pill its
+     own colours with the line; neither pill nor button coloured by the generic rule */
+  it('D3013: a request once out — the week\'s name coloured and lined while newest, the board\'s pill only lined', () => {
+    const r = rules()
+    const has = (re: RegExp, body: RegExp) => r.some((x) => parts(x.sel).some((p) => re.test(p)) && body.test(x.body))
+    expect(has(/button\.ntx\.inpedit\[data-alc\]/, /(^|;)\s*color\s*:\s*var\(--alc\)/), 'the week\'s name in the colour').toBe(true)
+    expect(has(/button\.inpedit\[data-alc\]:not\(\[data-alo\]\)/, /underline\s+solid\s+var\(--alc\)/), 'its solid line while newest').toBe(true)
+    expect(has(/\.sbi-ty\[data-alc\]:not\(\[data-alo\]\)/, /underline\s+solid\s+var\(--alc\)/), 'the pill\'s solid line while newest').toBe(true)
+    const generic = r.find((x) => /-webkit-text-fill-color\s*:\s*var\(--alc\)/.test(x.body))!
+    expect(generic.sel, 'the read-only pill (a span) keeps its own colours').toContain(':not(.sbi-ty)')
   })
 
   /* the board's sim "+" boxes now wear the emptied mark (D3011): the small place's box rule must leave them their own size */

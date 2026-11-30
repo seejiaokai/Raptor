@@ -2,7 +2,8 @@
 /* THE WAITING MARK ON AN UNAVAILABLE ROW (owner D1784, 8 Nov 26 — "All as recommended", the pictures round's question 5,
    "A waiting mark on Unavailable"): an input filed, changed or moved after its day was published wears, on its
    Unavailable row, the same waiting mark a Ground Programme row wears — on the week its name underlined dotted in the
-   amendment's colour, on the board its name box outlined dotted — until the day's next amendment goes out. No new words,
+   amendment's colour, on the board its name box outlined dotted — until the day's next amendment goes out (narrowed
+   by his D3013, 30 Nov 26: once out it is marked as any change of that amendment — tested below). No new words,
    no new look: the mark is the attribute pair every other waiting change carries (` data-alp="1" data-aln="<n>"`, n the
    amendment it will go out as — engine/publish.ts nextSeq), and the stylesheet draws it.
 
@@ -93,8 +94,9 @@ describe('D1784 — an input changed after its day was published wears the waiti
     expect(marksIn(weekUnav(MON)), 'only that row of the list').toHaveLength(1)
     publishAL(MON)
     expect(dayShownPendCount(MON), 'gone out').toBe(0)
-    expect(aln(weekName(MON, id)), 'the mark goes with it (week)').toBe(null)
-    expect(aln(boardName(MON, id)), 'the mark goes with it (board)').toBe(null)
+    /* the WAITING mark goes with it; since his D3013 the published one takes its place (the D3013 tests below) */
+    expect(aln(weekName(MON, id)), 'the waiting mark goes with it (week)').toBe(null)
+    expect(aln(boardName(MON, id)), 'the waiting mark goes with it (board)').toBe(null)
   })
 
   it('the next amendment after AL1 is AL2, and the mark says so', () => {
@@ -196,6 +198,48 @@ describe('D1784 — an input changed after its day was published wears the waiti
     expect(dayShownPendCount(WED), 'one edit (inputs.ts frozenInputMatch, step 4)').toBe(1)
     expect(aln(weekName(WED, id))).toBe('1')
     expect(aln(boardName(WED, id))).toBe('1')
+  })
+})
+
+/* HIS D3013 (30 Nov 26, "all as recommended" — narrows D1784): under the new amendment look a request filed after its day
+   was published, once its amendment has gone out, is marked as any change of that amendment — its words in the colour,
+   the solid line while that amendment is the newest, colour only after; on the board its box keeps its own colours and
+   gets the line. Read the same way every published mark is (engine/publish.ts inpAlAttr, the older rule of alAttr):
+   the amendment that carried the input is the newest of the version on screen, or older. Failed before: nothing once out. */
+describe('D3013 — a request once its amendment is out: marked as any change of that amendment', () => {
+  const alc = (e: Element | null | undefined) => (e ? `${e.getAttribute('data-alc') || '-'}${e.getAttribute('data-alo') ? 'o' : ''}` : 'NO ELEMENT')
+  it('out as AL1: the week and the board carry AL1, the newest; after AL2 it is older; the issued face and a look back too', () => {
+    publishDay(MON)
+    expect(commitNewInput(leaveDraft('bane', '2026-07-13', 'LATE LEAVE D3013'))).toBe(true)
+    validate()
+    const id = String(inpId(byRemark('LATE LEAVE D3013')))
+    publishAL(MON)
+    expect(alc(weekName(MON, id)), 'the week, AL1 out: the newest').toBe('1')
+    expect(alc(boardName(MON, id)), 'the board').toBe('1')
+    setPage('viewsched')
+    try {
+      const issued = el(dayIssuedHTML(MON)).querySelector('.sec-unav')
+      expect(issued?.querySelector('[data-alc="1"]'), 'the issued face a member reads').toBeTruthy()
+    } finally { setPage('editsched') }
+    const al1 = dayCurVer(MON)
+    txtSet(`gr:${MON}.0.str`, '0915'); publishAL(MON)                     // AL2 changes something else
+    expect(alc(weekName(MON, id)), 'AL2 out: AL1\'s request is older').toBe('1o')
+    expect(alc(boardName(MON, id))).toBe('1o')
+    const look = el(dayPreviewHTML(MON, al1, true)).querySelector('.sec-unav')
+    expect(look?.querySelector('[data-alc="1"]:not([data-alo])'), 'a look back at AL1: its own newest').toBeTruthy()
+    expect(commitInputEdit(byRemark('LATE LEAVE D3013'), { ...draftOf(byRemark('LATE LEAVE D3013')), remarks: 'CHANGED AGAIN' })).toBeTruthy()
+    validate()
+    expect(aln(weekName(MON, id)), 'changed again: the waiting mark, AL3').toBe('3')
+  })
+  it('an input untouched since the day went out, and a draft day, carry nothing', () => {
+    publishDay(WED)
+    expect(commitNewInput(leaveDraft('split', '2026-07-15', 'NEW ON WED'))).toBe(true)
+    publishAL(WED)
+    expect(alc(weekName(WED, String(inpId(taipanOL())))), 'untouched').toBe('-')
+    expect(alc(weekName(WED, String(inpId(byRemark('NEW ON WED')))))).toBe('1')
+    expect(commitNewInput(leaveDraft('bane', '2026-07-13', 'DRAFT DAY'))).toBe(true)
+    validate()
+    expect(alc(weekName(MON, String(inpId(byRemark('DRAFT DAY'))))), 'a draft day').toBe('-')
   })
 })
 

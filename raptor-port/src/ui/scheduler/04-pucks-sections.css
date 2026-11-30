@@ -656,7 +656,7 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
    the words inside a cell or a strip wear it though their own rules give them a colour; a control inside keeps its own
    (the rule after). The :not() chain also gives the rule the weight to win over the cells' own colours, as the old one
    did. */
-:is(span,b,i,div,input,textarea):is([data-alc],[data-aln]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk){
+:is(span,b,i,div,input,textarea):is([data-alc],[data-aln]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk):not(.sbi-ty){
   color:var(--alc);-webkit-text-fill-color:var(--alc)}
 :is(span,b,i,div,input,textarea):is([data-alc],[data-aln]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk) :is(button,.sb-grip,.reporting-feedback),
 :is(span,b,i,div):is([data-alc],[data-aln]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::before,
@@ -670,7 +670,13 @@ button.inpedit[data-aln],
 /* AN UNAVAILABLE ROW WAITING TO GO OUT (D1784, D2981): its name — on the week the input's button, on the board the type
    pill — wears the dotted line under its words in the amendment's colour (the rule above), the pill and the button
    keeping their own text and background colours (D2981: never today's dotted box round the pill; the generic colour
-   rule names neither). Once out, as today until his D3013 is built. */
+   rule names neither — the read-only board's pill, a span, is left out of it by name). ONCE OUT (his D3013, 30 Nov 26):
+   marked as any change of its amendment — on the week its words in the colour, the solid line while that amendment is
+   the newest, colour only after; on the board the pill keeps its own colours and gets the line (html.ts unavMarkAtt). */
+button.ntx.inpedit[data-alc]{color:var(--alc)}   /* the week's name (.ntx), never the board's pill */
+button.inpedit[data-alc]:not([data-alo]),
+.sbi-ty[data-alc]:not([data-alo]){
+  text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
 /* A JET WHOSE STORES CHANGED (the remark cell carries the stores' mark): the remark's own words did not change and keep
    their look; the stores chips take the amendment's colour — their own 1px edge solid once out, dotted while waiting —
    and the red "CX", the "!" flag and the "standalone" tag beside them keep theirs (the try-out he picked, D2619). */

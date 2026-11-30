@@ -18,7 +18,7 @@ import { rowElsewhere, isoDayWords } from '../engine/weekstash'
    click that follows it read one test */
 import { WARN, sevOf, chipOf, dashOf, traceOf, traceLeads, traceChip, traceIx, tracesOn, restTraceEntries, chipText, wlbl, WCODE, SEVWORD, CHIP_LABEL, ordinal, withOfficialWarn, officialWarn, fltNoLen, fltNoLenMsg, versionFaceWarn, withVersionWarn } from '../engine/validate'
 import { availByWave, personBusy, dayOff, dayEngaged, personWarns, dayTasked } from '../engine/avail'
-import { SCHED, alAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds, dayHasChanges } from '../engine/publish'
+import { SCHED, alAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds, dayHasChanges, inpAlAttr } from '../engine/publish'
 import { timeGapsOf } from '../engine/timegaps'
 import { verSeq, dayIso, isValidVerId } from '../engine/verid'
 import { rosterOf } from '../engine/roster'
@@ -2375,7 +2375,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
              every member reads them, his 27 Aug 26 rule); a reader the rule left out would read
              it only as "Unavailable" and its times (perms.ts mayReadMedicalOf) — nobody shown the
              schedule today, the guest gone with the guest view (D2239) */
-          +`<span class="nm">${hideMed(inp)?'<span class="ntx">Unavailable</span>':inpCxHTML(inp)+inpEditLabel(inp,ed,inpLabel(inp),'ntx'+inpCxCls(inp),acc?'':unavPendAtt(di,inp))+inpKindTagHTML(inp)}</span>${inpTimeCells(inp,ed)}`
+          +`<span class="nm">${hideMed(inp)?'<span class="ntx">Unavailable</span>':inpCxHTML(inp)+inpEditLabel(inp,ed,inpLabel(inp),'ntx'+inpCxCls(inp),acc?'':unavMarkAtt(di,inp))+inpKindTagHTML(inp)}</span>${inpTimeCells(inp,ed)}`
           +`<div class="ppl${line.length>1?'':' one'}">${pk}</div>${hideMed(inp)?'<span class="rmk rk-e"><span class="ntx"></span></span>':inpRmkCell(inp,ed,d.dt)}`
           +(acc||unfile?accCtl(di,inp):'')+`</div>`; });
       return s+`</div>`; };
@@ -2510,6 +2510,10 @@ export function unavPendAtt(di:any,inp:any){
   if(PV||!dayApproved(di))return '';
   return pendingInputIds(di).has(String((inp&&inp.iid)||''))?` data-alp="1" data-aln="${nextSeq(di)}"`:'';
 }
+/* …and ONCE OUT (his D3013, 30 Nov 26 — narrows D1784's "until the day's next amendment goes out"): marked as any change
+   of the amendment that carried it, newest or older by the version on screen (engine/publish.ts inpAlAttr), on every
+   face that draws the row — the waiting mark first, while a later change of it waits */
+export const unavMarkAtt=(di:any,inp:any)=>unavPendAtt(di,inp)||inpAlAttr(di,inp&&inp.iid);
 /* HOW TO TAKE AN INPUT OFF THE GROUND PROGRAMME (owner D943, worded by D947 — wording B — 16 Oct 26, the words pass,
    round 1b): taking a member's input off is done somewhere other than where it shows, and nothing on the Ground Programme
    said so. One line under the heading, in the removed-input note's own small style, ONLY on a day where an input stands

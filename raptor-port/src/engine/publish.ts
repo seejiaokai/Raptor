@@ -1407,6 +1407,26 @@ export function alAttr(key:any){
   }
   return '';
 }
+/* [AL-LOOK] HIS D3013 (30 Nov 26, narrows D1784): A REQUEST ONCE ITS AMENDMENT HAS GONE OUT is marked as any change of
+   that amendment. An input's change files no cell key, so the book of marks holds none for it; the amendment that
+   carried it is read from the day's issued amendments up to the version on screen — the last whose frozen record
+   (`diff`, dayDelta's entries) names the input (`inp:` its filing, `inv:` its details) — and drawn by alAttr's own older
+   rule (faceSeq: the version on screen, D2970, D2971). Nothing stored. Remembered once per day and face per read pass,
+   never walked per row (performance.md Part 1). A draft day, a plan, the Original: nothing. No title, as the waiting
+   mark has none (the name is a button whose title says what a press does). Known limit: a record a cascade replaced by
+   another of his (frozenInputMatch's `nowId`) or a man split out of a shared input (`pieces`) is named in the record by
+   the record it came from, so his new row is not marked once out. */
+export function inpAlAttr(di:any,iid:any){
+  if(iid==null||iid===''||!(SCHED.als||[]).length)return '';
+  di=+di;const f=faceSeq(di);if(f==null||f<1)return '';
+  const m:any=passMemo('ia'+f+':',di,()=>{const o:any={};
+    (SCHED.als||[]).filter((a:any)=>a&&+a.di===di&&+a.seq>=1&&+a.seq<=f).sort((a:any,b:any)=>a.seq-b.seq)
+      .forEach((a:any)=>(a.diff||[]).forEach((e:any)=>{const s=String((e&&e.addr)||'');if(!/^in[pv]:/.test(s))return;
+        const id=decodeURIComponent(s.split('.').slice(1).join('.'));if(id)o[id]=+a.seq;}));
+    return o;});
+  const n=m[String(iid)];if(!n)return '';
+  return +n<f?` data-alc="${n}" data-alo="1"`:` data-alc="${n}"`;
+}
 /* which published days have changes to go out, and which of those are not
    signed right now — the ALPanel's per-day publish affordance reads these. */
 export function pendingPublishDays(){return approvedDays().filter((di:any)=>dayHasChanges(di));}
