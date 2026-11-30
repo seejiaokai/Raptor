@@ -26,6 +26,7 @@ import { PEOPLE } from '../engine/people'
 import { validate } from '../engine/validate'
 import { initStore } from '../state/store'
 import { setSession } from '../state/auth'
+import { commitUnpublish } from '../state/sched-commit'
 import { setPage, DPREV, VWORK, PIOPEN, setUnpubArm, setRestArm } from '../state/view'
 import { dayHTML, dayIssuedHTML, dayPreviewHTML, withDaySnap, accCtl } from './html'
 import { routeClick, jumpToChange } from './interactions'
@@ -230,6 +231,59 @@ describe('D3013 — a request once its amendment is out: marked as any change of
     expect(commitInputEdit(byRemark('LATE LEAVE D3013'), { ...draftOf(byRemark('LATE LEAVE D3013')), remarks: 'CHANGED AGAIN' })).toBeTruthy()
     validate()
     expect(aln(weekName(MON, id)), 'changed again: the waiting mark, AL3').toBe('3')
+  })
+  /* The three cases the fresh Fable check of D3013 traced as correct but found untested (briefs/2026-12-01-al-look-d3013-
+     check-fable.md, "Gaps"): an Unpublish of the amendment that carried the request, a look back at a version before it,
+     and the request edited and published again. */
+  it('Unpublish of the amendment that carried it: back to waiting (dotted), no published mark, on the week and the board', () => {
+    publishDay(MON)
+    expect(commitNewInput(leaveDraft('bane', '2026-07-13', 'LATE LEAVE UNPUB'))).toBe(true)
+    validate()
+    const id = String(inpId(byRemark('LATE LEAVE UNPUB')))
+    publishAL(MON)
+    expect(alc(weekName(MON, id)), 'out as AL1').toBe('1')
+    expect((commitUnpublish(MON) as any).ok, 'AL1 withdrawn').toBe(true)
+    validate()
+    for (const [face, e] of [['week', weekName(MON, id)], ['board', boardName(MON, id)]] as const) {
+      expect(aln(e), `${face}: waiting again, as AL1`).toBe('1')
+      expect(e?.getAttribute('data-alc'), `${face}: no published mark`).toBe(null)
+    }
+  })
+  it('a look back at a version before the carrying amendment: no row for the request, and no mark', () => {
+    publishDay(MON)
+    const orig = dayCurVer(MON)
+    txtSet(`gr:${MON}.0.str`, '0915'); publishAL(MON)                     // AL1 changes something else
+    const al1 = dayCurVer(MON)
+    expect(commitNewInput(leaveDraft('bane', '2026-07-13', 'LATE LEAVE AFTER AL1'))).toBe(true)
+    validate()
+    const id = String(inpId(byRemark('LATE LEAVE AFTER AL1')))
+    publishAL(MON)                                                          // the request goes out as AL2
+    expect(alc(weekName(MON, id)), 'out as AL2, the newest').toBe('2')
+    /* a look back draws the request's row as `data-inprow` with its mark on the name: the look at AL2 has it */
+    const at2 = el(dayPreviewHTML(MON, dayCurVer(MON), true)).querySelector(`.sec-unav [data-inprow="${id}"] [data-alc]`)
+    expect(alc(at2), 'a look at AL2: its row, AL2 the newest').toBe('2')
+    for (const [name, ver] of [['AL1', al1], ['the Original', orig]] as const) {
+      const look = el(dayPreviewHTML(MON, ver, true))
+      expect(look.querySelector(`[data-inprow="${id}"]`), `a look at ${name}: no row for it`).toBeNull()
+      expect(look.querySelector('.sec-unav [data-alc="2"]'), `a look at ${name}: no AL2 mark`).toBeNull()
+    }
+  })
+  it('edited and published again: AL1 then AL3 — the request carries AL3; a look at AL2 shows AL1\'s mark, older', () => {
+    publishDay(MON)
+    expect(commitNewInput(leaveDraft('bane', '2026-07-13', 'LATE LEAVE TWICE'))).toBe(true)
+    validate()
+    const id = String(inpId(byRemark('LATE LEAVE TWICE')))
+    publishAL(MON)                                                          // AL1 carries the request
+    txtSet(`gr:${MON}.0.str`, '0915'); publishAL(MON)                     // AL2 changes something else
+    const al2 = dayCurVer(MON)
+    expect(commitInputEdit(byRemark('LATE LEAVE TWICE'), { ...draftOf(byRemark('LATE LEAVE TWICE')), remarks: 'EDITED, OUT AS AL3' })).toBeTruthy()
+    validate()
+    expect(aln(weekName(MON, id)), 'edited: waiting as AL3').toBe('3')
+    publishAL(MON)                                                          // AL3 carries the edit
+    expect(alc(weekName(MON, id)), 'the week: AL3, the newest').toBe('3')
+    expect(alc(boardName(MON, id)), 'the board: AL3, the newest').toBe('3')
+    const look = el(dayPreviewHTML(MON, al2, true)).querySelector(`.sec-unav [data-inprow="${id}"] [data-alc]`)
+    expect(alc(look), 'a look at AL2: AL1\'s mark, older').toBe('1o')
   })
   it('an input untouched since the day went out, and a draft day, carry nothing', () => {
     publishDay(WED)
