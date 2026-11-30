@@ -2211,3 +2211,16 @@ recheck every standing resource (locks, loops, write rights) after a restart, be
 **Issue:** the handoff told the next chat to message another chat by its session id, copied from an earlier block. When the time came, that chat was not live (`ListAgents` did not list it), and a session id read from a file may not be used as an address. The telling had to be written into the repo instead, in this branch's block (and the batch fast-forwarded to carry it), and the user told.
 **Suggested improvement:** in session-handoff's checklist, every "tell <chat>" line names the fallback beside the id: "if not live, write the telling into <the file the other chat reads first> and say so in the report"; and the next chat checks `ListAgents` before relying on the id.
 **Principle:** a message to another agent is only as durable as that agent; anything another chat must know also lives where that chat will read it, so the telling never depends on both being awake at once.
+
+### Observation 1133: A builder told "do not build" skipped the type check, and the host's build broke on its test (Observation 941 met again)
+
+**Status:** OPEN
+**Date:** 30 Nov 26
+**Session context:** chat 223, the night of 30 Nov 26 — S2 step U3's fix round 1, built by a fresh Fable helper whose brief forbade `npm run build` (the host builds under the checks lock); numbered past 1132, held on another open branch
+**Skill:** test-driven-development (Verify GREEN, the Confirm list — where 941 was actioned)
+**Type:** open-source
+**Phase/Area:** the builder brief's "how" section, when the host keeps the build for itself
+
+**Issue:** The brief said "do not build" so the host could run the build under the checks lock. The helper read that as no type check at all (it knew the no-output check is hollow here) and handed back green tests; the host's build then failed on one new test's list typed too narrowly, a fifteen-minute gate run spent. 941's lesson is in the skill, but a brief's ban on the build silently overrode it.
+**Suggested improvement:** Every builder brief that withholds the build says, in the same line, "type-check your changed files with `npx tsc -b` before you hand back" (or the project's real type check) — an unconditional line in the brief template, not a judgement the helper makes.
+**Principle:** A ban on a heavy step must name the light step that still runs in its place, or the helper drops both.
