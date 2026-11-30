@@ -20,10 +20,11 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { withThird, third, signInAs, PID, ACCT } from '../test-support/msq-world'
+import { withThird, third, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
 import { UsersPanel } from './UsersPanel'
 import { useVersion } from './useStore'
-import { accountsLoad, saveAccess, accountOfPid, levelIn, requestAccess } from '../state/accounts'
+import { accountsLoad, saveAccess, accountOfPid, levelIn, requestAccess, sessionFor, signIn } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { unitsLoad, todayIso } from '../state/units'
 import { pickSquadron } from '../state/pick'
 import { notify } from '../state/store'
@@ -566,6 +567,41 @@ describe('fix round 4 — Escape\'s one exit: the Archived fold\'s rows too, and
     expect(p.$('#accArchToggle')!.getAttribute('aria-expanded'), 'Merlin keeps the fold on the page, folded').toBe('false')
     expect(document.activeElement).toBe(p.$('#accFind'))
   })
+})
+
+/* FIX ROUND 5 (the brief docs/superpowers/briefs/2026-11-30-msq-s2-u3-fix5-brief.md — the read of four on round 4: Fable 3
+   = Opus 2, their proofs kept). Step 2, "where he stands today", named his home's heading for a man no group holds —
+   archived, or archived and deleted, with nothing redrawn — the twin of R4-2 on the other squadrons' side. Each seen
+   failing first on round 4 as built. */
+describe('fix round 5 — Escape\'s step 2: his home\'s heading only for a man live today', () => {
+  const esc = async () => { await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) }) }
+  /* as another person, through the real door, the signed-in session put back — nothing redrawn (msq-s2-rejudge10's own) */
+  function as<T>(who: Who, write: () => T): T {
+    const ps = SESSION, pm = ME
+    const s = sessionFor(signIn(SIGN[who][0], SIGN[who][1]))
+    if (!s) throw new Error(`no ${who}`)
+    setSession(s); setMe(s.pid)
+    try { return write() } finally { setSession(ps); setMe(pm) }
+  }
+  for (const gone of ['archived', 'archived and deleted'] as const) {
+    it(`Kestrel opens Hunter (142's admin, Plan of 149) on People, the keys in the row; Saber (master admin) has him ${gone} with nothing redrawn; Escape: closed, no row of his, the keys in the search box — never on the folded 142 heading, whose group does not hold him`, async () => {
+      signInAs('kestrel')
+      const p = panel()
+      await p.press(p.ownRow(PID.hunter)!.querySelector('.acc-tap'))
+      const cancel = p.ownRow(PID.hunter)!.querySelector<HTMLElement>('#accEdCancel')!
+      cancel.focus()
+      expect(document.activeElement, 'the premise: the keys in the opened row').toBe(cancel)
+      expect(as('saber', () => archivePerson(PID.hunter)).bad, 'Hunter archived').toBeNull(); reload()
+      if (gone !== 'archived') { expect(as('saber', () => deletePerson(PID.hunter)), '…and deleted').toBeNull(); reload() }
+      expect(p.ownRow(PID.hunter), 'the premise: the screen still shows him on People').not.toBeNull()
+      await esc()
+      expect(p.$('.acc-edit')).toBeNull()
+      expect(p.$(`.acc-row[data-person="${PID.hunter}"]`), 'no row of his anywhere on the page').toBeNull()
+      expect(usersListOf('u142', todayIso(), '').own, 'the 142 group does not hold him').not.toContain(PID.hunter)
+      expect(p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), 'the 142 heading stands, folded').toBe('false')
+      expect(document.activeElement).toBe(p.$('#accFind'))
+    })
+  }
 })
 
 /* B — the page's own style sheets put into the test's page (jsdom reads a sheet's plain rules in their order and none

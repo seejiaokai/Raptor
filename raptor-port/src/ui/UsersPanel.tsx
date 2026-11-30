@@ -1937,7 +1937,8 @@ function escRowAt(key: string): HTMLElement | null {
       opener, or the nearest sensible place when it is gone); never another copy of the man while a row or heading of
       his place stands (round 2: never his other copy on People — he did not open that one).
    2. WHERE HE STANDS TODAY (fix round 3's R3-1 — a Plan gone, a move, with nothing redrawn): his row under his home's
-      heading where it is drawn, else that heading.
+      heading where it is drawn, else that heading — only for a man live today — an archived or deleted man stands under
+      no heading (fix round 5: a group lists live men only, so Enter on it would open a list that does not hold him).
    3. His row wherever the page still draws it.
    4. The Archived fold's button — ONLY for a man that fold holds: archived, NOT deleted, of the page's own squadron
       (R4-2: for any other man, Enter there would open other men's archived records).
@@ -1951,10 +1952,11 @@ function escBackAt(key: string): HTMLElement | null {
   const under = (u: string | null): string[] => (!u ? []
     : [`${folds} .acc-list[data-unit="${CSS.escape(u)}"] ${who}`, `${folds} [data-fold="${CSS.escape(u)}"]`])
   const ARCH_HEAD = '#accArchToggle', man = P(pid)
+  const live = !!man && !man.archived && !man.deleted
   const place = at === ARCH_AT ? [`#accArchList ${who}`, ARCH_HEAD]
     : at === PEOPLE_AT ? [`[data-testid="acc-groups"] ${who}`] : under(at)
   const archHoldsHim = !!man?.archived && !man.deleted && !foreignHere(pid)
-  const order = [...place, ...under(homeOn(pid, todayIso())), who, ...(archHoldsHim ? [ARCH_HEAD] : []), '#accFind']
+  const order = [...place, ...(live ? under(homeOn(pid, todayIso())) : []), who, ...(archHoldsHim ? [ARCH_HEAD] : []), '#accFind']
   for (const sel of order) { const el = document.querySelector<HTMLElement>(sel); if (el) return el }
   return null
 }
