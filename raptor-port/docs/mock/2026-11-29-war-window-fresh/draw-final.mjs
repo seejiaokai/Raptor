@@ -193,6 +193,11 @@ const FRAMES = [
          not greyed — the first tap arms it and says what it replaces, the second replaces (the app's tap-again pattern) */
       { ...D, id: 's14-tap-to-replace', add: { dur: 'Whole day', label: 'Add', fold: 'open', arm: 'LL', note: 'Replaces Cutter’s morning LL with a whole day. Tap LL again to go ahead.' }, cards: [ll(false)],
         marks: [['.fr-addzone [data-testid="bid-LL"]', '1', 't'], ['[data-fr="armnote"]', '2', 't']] },
+      /* his "replacing a leave with another leave but this person leave goes negative … click the new leave twice?" (30 Nov 26):
+         one line names both — what it replaces and the balance it takes below zero — so it stays two taps */
+      { ...D, id: 's15-replace-below-zero', add: { dur: 'PM', label: 'Add', fold: 'closed' },
+        cards: [{ ...ll(true), edit: { dur: 'AM', leave: 'LL', tail: 'range', arm: 'OL', armFig: '0', note: 'Changes this LL to OL, and takes Cutter to −0.5 OL. Tap OL again to go ahead.' } }],
+        marks: [['.rd-card [data-testid="bid-OL"]', '1', 't'], ['[data-fr="armnote"]', '2', 't']] },
       { ...D, id: 's9-one-hidden', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(false)], marks: [] },
       /* his "why would the 2 icons be different" (30 Nov 26): the same two icons on both cards — the window icon, everything
          in its own window; the pencil, the quick change in the card (a leave: Duration and leave buttons; a course: Duration only) */
@@ -265,8 +270,8 @@ const CSS = `
 .rd .rd-chev{width:16px;height:16px;flex:none}
 .rd .dl-head .rd-icons{margin-left:auto;align-self:center;display:flex;gap:8px;flex:none}
 .rd .dl-head .rd-icons .ev-pen{margin:0 !important}
-.rd .fr-addzone .armed{background:var(--adv) !important;border-color:var(--adv) !important;color:#1d1405 !important}
-.rd .fr-addzone .armed *{color:#1d1405 !important}
+.rd .fr-addzone .armed,.rd .fr-edit .armed{background:var(--adv) !important;border-color:var(--adv) !important;color:#1d1405 !important}
+.rd .fr-addzone .armed *,.rd .fr-edit .armed *{color:#1d1405 !important}
 .rd .rd-chev-in{width:14px;height:14px;margin-left:6px}
 .rd .dl-head .rd-editbtn{margin:0 0 0 auto !important;align-self:center;height:30px;min-height:0 !important;padding:0 14px !important;font-size:14px;flex:none;width:auto !important;display:inline-flex;align-items:center}
 .rd .dl-head .rd-editbtn:not(.on){border:1px solid var(--edge) !important;box-shadow:none !important;background:#151a20 !important}
@@ -342,6 +347,9 @@ function transform(f) {
       const ed = document.createElement('div'); ed.className = 'fr-edit'; ed.dataset.fr = 'edit'
       const d2 = dur.cloneNode(true); litDur(d2, c.edit.dur); gridDur(d2, c.edit.tail); ed.append(d2)
       if (c.edit.leave && leave) { const l2 = leave.cloneNode(true); l2.querySelector(`[data-testid="bid-${c.edit.leave}"]`)?.classList.add('lit'); ed.append(l2) }
+      if (c.edit.arm) { const l2 = ed.querySelector('[aria-label="Which leave"]'), b = l2?.querySelector(`[data-testid="bid-${c.edit.arm}"]`)
+        if (b) { b.classList.add('armed'); if (c.edit.armFig) { const kids = [...b.children].filter(k => !k.classList.contains('lv-code')); if (kids.length) kids[kids.length - 1].textContent = c.edit.armFig } }
+        const n = document.createElement('span'); n.className = 'note warn'; n.dataset.fr = 'armnote'; n.textContent = c.edit.note; n.style.display = 'block'; n.style.marginTop = '8px'; l2?.after(n) }
       if (c.edit.extra && extra) { const x2 = extra.cloneNode(true); x2.removeAttribute('data-testid'); x2.dataset.fr = 'cardextra'; ed.append(x2) }
       card.appendChild(ed)
     }
