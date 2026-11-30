@@ -57,7 +57,7 @@ I read the exported copy of commit 9c0d03e93 (C:\rc175, branch claude/msq-b1-scr
 - **`noteAtFoot()` cannot know "the door was pressed inside ☰".** Both lists share the door id `pick`, and both view-switch controls share theirs. The ☰ menu closes itself (`setDrawer(false)`) before `switchRoleView` runs. Fix: each door passes where it was pressed (`'bar' | 'drawer'`).
 - **The Tracker's `dlg` row.** Its `close` in `TRK_WINDOWS` must be `dlgCancelAll()`, which answers the waiting promises, not `dlg = null`. `endSession` uses the first, and a plain clear would leave an import waiting for ever.
 - **`toastAt` and `AT`.** "Any other `toast()` clears `AT`", but `toastAt` itself calls `toast()`. Say that `AT` is cleared only by a toast that did not come through `toastAt`.
-- **The fall-back to the foot is never checked against a window's ✕.** A desktop window dragged to the bottom centre would have its ✕ covered, against D2590. Add that to the e2e test.
+- **The fall-back to the foot is never checked against a window's ✕.** A desktop window dragged to the bottom centre would have its ✕ covered, against D2996. Add that to the e2e test.
 - **The plan contradicts itself on what gets built.** §3.2 says "`counts` is what the plan builds unless he answers otherwise", while §8 says "none is built on the recommendation". §8.1 has no "blocks" column, so a builder cannot tell which rows wait.
 - **B8's set-up rests on H2 being answered "ALL AVAIL counts".** If H2 goes the other way, use the "Not saved" reason there instead.
 

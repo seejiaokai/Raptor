@@ -1,4 +1,4 @@
-Model check: I run on Opus 5.5 (claude-opus-5-5). I read both lists, both briefs and decisions 1–14 at the U3 brief's head, and checked three facts in the repo: the test world's sign-in names, the drawing files, and the full rows of D2907, D2626, D2825 and D2955. I changed no file.
+Model check: I run on Opus 5.5 (claude-opus-5-5). I read both lists, both briefs and decisions 1–14 at the U3 brief's head, and checked three facts in the repo: the test world's sign-in names, the drawing files, and the full rows of D2998, D2626, D2825 and D2955. I changed no file.
 
 # U3 walk — one combined list (Astra = A, Fable = F)
 
@@ -351,11 +351,11 @@ Signed in: Hunter (142's admin, Plan of 149). Set-up: 149's page; Mako holds no 
 4. On Ranger's row (a member), check Plan.
    - Greyed, with "Plan is for admins only."
 5. ● Open Kestrel's whole row (149's own admin).
-   - The sign-in box is greyed, with "Only 149's own admins or a master admin can change a 149 admin's sign-in." (D2907; the full row checked.)
+   - The sign-in box is greyed, with "Only 149's own admins or a master admin can change a 149 admin's sign-in." (D2998; the full row checked.)
 6. Press Cancel.
    - No account changes.
 
-Rulings: D2626, D2907, D2303. Lessons 1, 3, 23, 30.
+Rulings: D2626, D2998, D2303. Lessons 1, 3, 23, 30.
 
 **U14 — one Plan holder in two places, one open row** (D and P) [A13, F S17]
 

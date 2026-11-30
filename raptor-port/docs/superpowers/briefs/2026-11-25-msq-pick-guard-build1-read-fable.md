@@ -40,7 +40,7 @@ I read the exported copy of commit 9c0d03e93 (C:\rc175), blind: no handoff block
 **8. LOW — H8's wait.** `enterForLine` is synchronous; the plan gives no answer for "waiting". On a slow store the press lands seconds later with no sign, perhaps while he types in a box that is no window (H13). Fix: tell him this cost in H8; drop the press if anything was pressed since.
 
 **9. LOW — built on a reading, not marked (D2611).**
-- §4.4's "…Save them before switching to the member view?" has no `[WNS]`; `p5` is not a drawing of record in D2590.
+- §4.4's "…Save them before switching to the member view?" has no `[WNS]`; `p5` is not a drawing of record in D2996.
 - Row 7 (a line of his OWN squadron refused) and "two lines that open nothing are refused: accepted" are readings; N6 is called "the letter".
 - A clean chart editor closing at the switch to the member view (today it waits under the cover).
 

@@ -56,7 +56,7 @@ its own**.
   - the checker: `src/testing/entry-checker.ts`, `src/test-support/raw-entry.ts`;
   - each row's report: `useGuardWork` and its callers. Several live in the Admin → Users section's files
     (`ui/UsersPanel.tsx`, chat 205).
-- The rulings, read whole (the shell's `grep -h '^| D2594 |' .claude/decisions-full/*.md`): D2594, D2590, D2627, D2403,
+- The rulings, read whole (the shell's `grep -h '^| D2594 |' .claude/decisions-full/*.md`): D2594, D2996, D2627, D2403,
   D2596, D2597, D2654, D2740, D2323, D2389, D2243.
 
 ## What the plan must settle

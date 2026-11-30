@@ -2,7 +2,7 @@
 
 # Blind read of D2826 ("Add a person" half typed at his own midnight move) — reader `fable`
 
-Worked only in `D:/rr/s2-218read-fable` and the hand-back folder. Read: READ-BRIEF.md whole, the diff, BRIEF 1 of the plan (decisions (a)–(j), §3, §4, §9), the full rows of D2826, D2902, D2825, D2821, D2730, D2903, D2907, D2626, D2251, D2806, D2955, D2956, and — before the access claim in F2 — `how-we-work-when-needed.md` §The platform and the database, `data-model.md`'s 8 Nov 26 note and `handover-dataverse.md`'s head (who may do what is the app's own roles, inside the app; the database refuses nobody). I did not read the People & accounts page whole — only the rows above.
+Worked only in `D:/rr/s2-218read-fable` and the hand-back folder. Read: READ-BRIEF.md whole, the diff, BRIEF 1 of the plan (decisions (a)–(j), §3, §4, §9), the full rows of D2826, D2902, D2825, D2821, D2730, D2903, D2998, D2626, D2251, D2806, D2955, D2956, and — before the access claim in F2 — `how-we-work-when-needed.md` §The platform and the database, `data-model.md`'s 8 Nov 26 note and `handover-dataverse.md`'s head (who may do what is the app's own roles, inside the app; the database refuses nobody). I did not read the People & accounts page whole — only the rows above.
 
 Proofs (one file, three tests, all three FAIL on this copy — run once, then re-run for the saved output):
 - `C:/Users/User/AppData/Roaming/Claude/side-session-notes/local_5c1974eb-2398-4d3c-90ed-b7568f74a62b/a218/d2826read/fable/zz-fable-d2826-proof.test.tsx`

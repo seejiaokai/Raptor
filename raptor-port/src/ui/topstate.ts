@@ -158,7 +158,7 @@ export function lineOpens(n: Notice, where: LineEntry): string | null {
   const f = LINE_KINDS[kindOf(n)]
   return f ? f(n, where) : null
 }
-/* A TAP ON A LINE THROUGH THE DOORS (step K6 — the plan §4.1 rows 6, 7, 9b, 11, §4.2, §4.5; his D2403, D2590, D2627 A11,
+/* A TAP ON A LINE THROUGH THE DOORS (step K6 — the plan §4.1 rows 6, 7, 9b, 11, §4.2, §4.5; his D2403, D2996, D2627 A11,
    A19, D2621, D2729 Q7): the line's squadron is entered first where his own pages may be its (state/belltap.ts
    enterForLine, door 'line' — refused, or waiting for the Tracker's question or a save, it stops here); then, before
    anything is marked read or closed, the page the tap will open is asked of the page door — refused, the line stays

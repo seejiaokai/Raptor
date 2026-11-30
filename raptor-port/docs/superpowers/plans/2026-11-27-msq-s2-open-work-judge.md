@@ -136,7 +136,7 @@ function judge(w: Entry, at: 'draw' | 'press' | 'leaving'): Why
    outlives one, and the flag is read only on the draw where the started-on `view` first differs — the draw after the
    very change that set it (state/store.ts `enterSquadron` sets it at each change of the squadron in view; opus1 checked
    every caller: pick, bell tap, a landing on his own page, the member-view switch, sign-in, the midnight re-entry). The
-   leftover flag of opus2-7 #2 can no longer meet an entry. K4 / K5 (D2403, D2590) refuse a pick or the member-view
+   leftover flag of opus2-7 #2 can no longer meet an entry. K4 / K5 (D2403, D2996) refuse a pick or the member-view
    switch while any entry differs, so a pick only ever closes unchanged work. **A bell tap that enters another squadron
    is NOT refused today** (state/belltap.ts `enterForLine` → `enterSquadron(…, true)` never asks the guard): it closes
    changed work too, silently — not closed by this build (§3; opus2 F4).

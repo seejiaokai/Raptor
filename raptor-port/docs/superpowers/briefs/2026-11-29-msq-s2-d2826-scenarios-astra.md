@@ -165,7 +165,7 @@ Therefore S01–S13 below are **reserved midnight-move cases, currently NOT WALK
 
 30. **S30 — The three kinds of admin; both; core plain-user check.**  
     No move. Compare Saber (master admin), Kestrel (149’s own admin), and Hunter (142’s admin with Plan of 149) on 149’s Users. Open Add, a member’s row, and an admin’s row; expand **“What each role allows”**.  
-    **EXPECTED:** Hunter can add a member, but cannot make a 149 admin or pass on Plan. The protected sign-in says **“Only 149’s own admins or a master admin can change a 149 admin’s sign-in.”** Saber and Kestrel have their ruled rights. D2730 Q8, D2626, D2907.  
+    **EXPECTED:** Hunter can add a member, but cannot make a 149 admin or pass on Plan. The protected sign-in says **“Only 149’s own admins or a master admin can change a 149 admin’s sign-in.”** Saber and Kestrel have their ruled rights. D2730 Q8, D2626, D2998.  
     **Pictures:** P, choices, explanatory lines and roles fold. **Lessons:** 1, 3, 12, 17, 22.
 
 31. **S31 — Waiting for access, end to end; both; core plain-user check.**  

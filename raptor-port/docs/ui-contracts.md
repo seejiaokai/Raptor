@@ -7245,7 +7245,7 @@ a person" (`#accAddRole`, the page's squadron) and in Give access (`#apvRole`, b
 holding it lined up at its head so the Sign-in box beside it does not move (`ui/postout.css`; the drawings
 `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/q13-d-rec`, `q13-p-rec` — the other three places undrawn, the agent's
 reading of D2806). Pinned by `ui/msq-s2-u2-row.test.tsx`. **The sign-in box greyed on a row of that squadron's admin**
-(his D2907, 28 Nov 26 — the drawing `a216/cards/signin-box`, phone-after and desktop-after): for one who may not make an
+(his D2998, 28 Nov 26 — the drawing `a216/cards/signin-box`, phone-after and desktop-after): for one who may not make an
 admin of the man's home squadron, on every row of its admin (judged on the row's copy of his role, as the Role box is, so
 Member picked keeps it greyed; a master admin's row keeps its own rules; none where the whole row is greyed),
 `#accEdName` is read only — never disabled, so the keyboard reaches and reads it — wearing the row's disabled fade

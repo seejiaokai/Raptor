@@ -4,7 +4,7 @@
    brief docs/superpowers/briefs/2026-11-27-msq-s1-k6-brief.md). Beside ui/msq-guard-doors.test.tsx (the pick's, K4) and
    ui/msq-guard-doors-switch.test.tsx (the view switch's, K5), in their shape, their world and their kit.
 
-   His rulings: D2403 (a bell line that would take him to another squadron follows the pick's rule), D2590 (the grey
+   His rulings: D2403 (a bell line that would take him to another squadron follows the pick's rule), D2996 (the grey
    "Blocked:" note; "…then press this line again."), D2596, D2597 (a window that only shows things closes by itself), D2621
    (a squadron's inputs are seen and changed on that squadron), D2627 A8 ("…then press the bell again."), A9 (a save still
    going is waited for), A10 (one reason at a time), A11 (a refused line stays unread, its list open), A13 (the Retry note),
@@ -207,7 +207,7 @@ const askedFor = async (num: string) => {
 }
 
 /* ================= B6, B6b, B6c — a bell line ================= */
-describe('B6 — a bell line to another squadron is refused (D2403, D2590, D2627 A11)', () => {
+describe('B6 — a bell line to another squadron is refused (D2403, D2996, D2627 A11)', () => {
   it('Hunter on 149, a window open, a 142 line clicked: refused, the line unread, the list open, 149 in view, "…then press this line again." under the pressed line', async () => {
     await hunterOn149WithWindow()
     await refusedLine(inputLine(PID.hunter, 'u142', of('u142')), row('inputedit'))

@@ -961,7 +961,7 @@ function accessWant(role: RolePick, pickNow: RolePick, lines: Record<string, Acc
    back to Admin before Save. Not asked where the whole box is greyed (roleLocked) — one reason at a time — nor for a man
    with no home known: there is no squadron to name, and the door refuses that press in its own words. His home is one
    of the four judged facts of the open row (OpenedOn's `home`), so while the row stands this is that very squadron.
-   `nameOff` (his D2907, 28 Nov 26): his home that day where his SIGN-IN box is greyed, with its one grey line — the
+   `nameOff` (his D2998, 28 Nov 26): his home that day where his SIGN-IN box is greyed, with its one grey line — the
    man an admin of it by the copy's role (as the row opened, like the Role box: Member picked keeps it greyed), and the
    signed-in person one who may not make an admin of it (mayGivePlanNow, the very reader the doors ask: changing that
    sign-in hands his admin seat to another, state/accounts.ts makeAdminOfStep); else null. A master admin's row keeps
@@ -1143,7 +1143,7 @@ function PersonEditor(p: {
       <div className="adm-2col">
         <div className="mfield"><label htmlFor={has ? 'accEdName' : 'accGiveName'}>Sign-in (defence mail)</label>
           {/* (greyed, with its one grey line under it, on a row of his squadron's admin for one who may not make an admin
-              of it — his D2907, the drawing signin-box: read only, not disabled, so the keyboard still reaches and reads
+              of it — his D2998, the drawing signin-box: read only, not disabled, so the keyboard still reaches and reads
               it as the app's other read-only boxes are; the row's own disabled fade is worn by [readonly] too) */}
           <input id={has ? 'accEdName' : 'accGiveName'} value={name} maxLength={MAX_SIGNIN} placeholder="name@mail" disabled={!rest}
             readOnly={!!nameOff} aria-describedby={nameOff ? 'accEdNameNote' : undefined}

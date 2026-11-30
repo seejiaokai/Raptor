@@ -68,7 +68,7 @@ This looks like the fix builder's deliberate choice, not a slip. The host should
 - **U13 (as Hunter):**
   - Mako's row: Plan is greyed with "Only 149's own admins or a master admin can give or end Plan of 149."; pressing it picks nothing; View saves.
   - Ranger's row: Plan greyed with "Plan is for admins only."
-  - Kestrel's whole row: the sign-in box is read-only, with the D2907 words. Cancel changes nothing.
+  - Kestrel's whole row: the sign-in box is read-only, with the D2998 words. Cancel changes nothing.
 - **U17:**
   - "▸ 150" pressed over Ranger's changed row: 150 opens and the row stays changed.
   - "▾ 142" pressed: it folds and the row closes as Cancel, with no note. Reopened, Ranger reads View.

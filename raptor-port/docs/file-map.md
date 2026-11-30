@@ -2228,7 +2228,7 @@ Kestrel's sign-in: saved" now refused to Hunter, saved for a master admin). **Ne
 - `src/state/msq-s2-u2fix4-rename.test.ts` (Fable's proof, every case kept; both doors, the gate, the delete and re-make
   in one command, Undo and Redo refused to Hunter; 149's own admin, a master admin and a member's rename still saved).
 
-Chat A216, 28 Nov 26 — step U2's fourth fix round, part 3b (his D2907: the sign-in box on a row of a squadron's admin,
+Chat A216, 28 Nov 26 — step U2's fourth fix round, part 3b (his D2998: the sign-in box on a row of a squadron's admin,
 to a Plan holder who may not make its admins). **Changed:** `src/state/accounts.ts` (`signInWords`, the ruled sentence;
 `makeAdminProblem` takes the words; `makeAdminOfStep` refuses a seat handed on in them, a man made an admin by his role
 keeping Q8's), `src/ui/UserAccess.tsx` (`SignInNote`, RoleNote's markup with those words), `src/ui/UsersPanel.tsx`

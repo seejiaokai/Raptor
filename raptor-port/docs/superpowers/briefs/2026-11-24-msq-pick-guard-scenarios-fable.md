@@ -13,7 +13,7 @@ below).
 Folder read: `C:\Users\User\projects\Raptor-msq`, branch `claude/msq-b1-screens-135`. Read-only; nothing built, run or changed.
 No other scenario list, reader's report or hand-pass sheet was opened; no compaction happened in this run.
 
-**What I read:** the brief; the full rows of D2403, D2405, D2590–D2595, D2318, D2323, D2389, D2395, D2637, D2381, D148,
+**What I read:** the brief; the full rows of D2403, D2405, D2591–D2595, D2996, D2318, D2323, D2389, D2395, D2637, D2381, D148,
 D1622, D1667, D1668; the People & accounts page §Many squadrons; the press report; the questions page (`page.html`); the
 drawings p1b, p2b, p3-p, p4b, p5, p6, p8; `OUTSTANDING.md` [MSQ-PICK-GUARD] and [MSQ-NIGHT-153-OPEN]; the checklist's
 lessons; and today's doors in the code (`state/pick.ts`, `state/belltap.ts`, `state/store.ts` enterSquadron /
@@ -49,7 +49,7 @@ Osprey a 149 member.
 
 ## 1. Doors × states
 
-**Cell words.** REFUSED-W = the grey note "Blocked: close the open window, then …" (D2590). REFUSED-R = "Blocked: close the
+**Cell words.** REFUSED-W = the grey note "Blocked: close the open window, then …" (D2996). REFUSED-R = "Blocked: close the
 open row, then …" (D2595, a draft). REFUSED-S = the grey note asking for Retry first, never the words "Not saved" (D2594,
 words not yet given). ASKED-T = the Tracker's question. ASKED-W = the open window's own question. GOES = goes through.
 N/R = cannot be reached (why). NOT SAID = the rulings do not say (the question's number in §4). Every REFUSED is drawn
@@ -64,7 +64,7 @@ view." / "…then switch back to the admin view."; a bell line "…then press th
 | State when the door is pressed | Pick — the picker's row, the ☰ picker's row | View switch — the badge, the ☰ role line | A bell line (or the bell itself) that would bring another squadron in | Logout — the bar's, the ☰ menu's |
 |---|---|---|---|---|
 | S0 Nothing open, nothing unsaved | GOES (as today; a View-only squadron lands on its View-only Sched, D2381) | GOES | GOES — the line's squadron entered, its window or page opened (D2325) | GOES — signs out, page reloads (as today) |
-| S1 Input window open, nothing typed (an existing input; a new one) | REFUSED-W (D2403, D2590; drawing p1b) | REFUSED-W (p2b) | REFUSED-W "…then press this line again." (p4b); the bell's own tap: NOT SAID which words (Q7) | GOES, nothing asked (D1622: the question is only for typed words) |
+| S1 Input window open, nothing typed (an existing input; a new one) | REFUSED-W (D2403, D2996; drawing p1b) | REFUSED-W (p2b) | REFUSED-W "…then press this line again." (p4b); the bell's own tap: NOT SAID which words (Q7) | GOES, nothing asked (D1622: the question is only for typed words) |
 | S2 Input window with typed words | REFUSED-W | REFUSED-W | REFUSED-W; never today's "Open Hunter's input and lose them?" card over a moved page | ASKED-W first, then ASKED-T if chart edits, one at a time (D2592) |
 | S3 Input window with one of its own questions already up (the ✕'s "Close it and lose them?", "Open …'s input and lose them?", the OIL answer, a medical or document question) | D: REFUSED-W if the bar is free under the question; else N/R — NOT SAID which (Q4) | the same | the same | NOT SAID: a second question over the first? (Q14) |
 | S4 Leave War "My leave" (a person's window — it leaves the page working) | REFUSED-W (D: under the picker; P: foot, drawing p3-p) | REFUSED-W | REFUSED-W | NOT SAID: it has no question of its own (Q16) |
@@ -147,7 +147,7 @@ lifted before Retry) — name it in the evidence.
 - **Steps:** with the list open, (a) press the picker → the row "149". (b) Press the badge. (c) Close the list, pick 149,
   press the bell → the 142 holiday line.
 - **EXPECTED:** (a) REFUSED: "Blocked: close the open window, then pick 149." under the picker; the list still open and
-  working; the bar still 142 (D2403 row: "the OIL list counts as a window"; D2590). (b) "Blocked: close the open window,
+  working; the bar still 142 (D2403 row: "the OIL list counts as a window"; D2996). (b) "Blocked: close the open window,
   then switch to the member view." under the badge. (c) the bar goes to 142, then the list opens (D2325) — never 142's
   list over a bar reading 149.
 - **Disproved by:** the pick goes through with the list still up; or a row of 142's list pressed on 149 opens a live
@@ -170,7 +170,7 @@ lifted before Retry) — name it in the evidence.
 - **Steps:** open an input on 149 and type in Remarks. Press the bell, then the 142 line.
 - **EXPECTED:** "Blocked: close the open window, then press this line again." just under the bell's list (the note is
   wider than the list — drawing p4b); the list stays open; the bar still 149; the window live with the typed words; none
-  of today's "This input has unsaved changes. Open Hunter's input and lose them?" card (D2590, D2403 row). The line is
+  of today's "This input has unsaved changes. Open Hunter's input and lose them?" card (D2996, D2403 row). The line is
   still in the list and still unread, so "this line" can be pressed again (my reading of the note's own words — Q8).
   Then: close the window, press the line → 142 entered, "Hunter · 8 Dec" opens (D2325).
 - **Disproved by:** the line is marked read or gone after the refusal; the list closes so there is no line to press; the
@@ -201,7 +201,7 @@ lifted before Retry) — name it in the evidence.
 - **Steps:** Input window open → picker → "149" (note appears) → at once press the window's Cancel → at once picker →
   "149".
 - **EXPECTED:** the second pick goes through; the bar reads 149; no "Blocked:" note is left on screen over 149's page
-  (D2590: "it passes in a few seconds"; a note about a refusal that no longer holds is my reading of "nothing else
+  (D2996: "it passes in a few seconds"; a note about a refusal that no longer holds is my reading of "nothing else
   changes").
 - **Disproved by:** the note from the first press still hangs under the picker on 149; or the second pick is refused
   though nothing is open.
@@ -385,7 +385,7 @@ lifted before Retry) — name it in the evidence.
 - **Steps:** badge → member view. Inputs → "+ Input" (a new input for himself), type Remarks. Press the badge ("SABER · MEMBER").
   Then with Leave War → My leave open instead.
 - **EXPECTED:** "Blocked: close the open window, then switch back to the admin view." under the badge (P: at the foot);
-  still the member view; the window live (D2590).
+  still the member view; the window live (D2996).
 - **Disproved by:** the view flips to admin with the window open; the note says "…switch to the member view."
 
 ### 25. The view switch with unsaved chart edits — asked both ways, and on his own squadron
@@ -486,7 +486,7 @@ lifted before Retry) — name it in the evidence.
   again at about 1366 wide, where the bar is two lines tall; again at 1100 wide, where the page names fold into ☰.
 - **Steps:** open an input; drag the window by its handle up and left until its ✕ sits just under the picker; picker →
   "149". Drag it under the badge; press the badge. At 1100 wide: ☰ → "142 ▾" → "149".
-- **EXPECTED:** the note hangs just under the control pressed (D2590; drawings p1b, p2b); it may cover the Inputs tabs
+- **EXPECTED:** the note hangs just under the control pressed (D2996; drawings p1b, p2b); it may cover the Inputs tabs
   or the window's top edge but never the window's ✕ ("covering what lies under it meanwhile, never the window's ✕"); it
   is wholly on screen; it goes by itself in a few seconds. At 1100 with the pick made in the ☰ menu — RECORD where the
   note is drawn (Q25).
@@ -498,7 +498,7 @@ lifted before Retry) — name it in the evidence.
 - **Steps:** picture each note within a second of the press, beside p1b, p2b, p4b and p3-p.
 - **EXPECTED:** the app's plain grey note, a red "no entry" sign, "Blocked:" in bold white, the rest quieter (D1668,
   D1667); the words exactly "Blocked: close the open window, then pick 149." / "…then switch to the member view." /
-  "…then press this line again." (D2590); the number is the squadron picked, not the one in view; not a red box; no
+  "…then press this line again." (D2996); the number is the squadron picked, not the one in view; not a red box; no
   glow.
 - **Disproved by:** "Refused", "Not saved" or the window's name in the note; a red box; the wrong squadron's number (a
   third squadron picked reads "149").
@@ -508,7 +508,7 @@ lifted before Retry) — name it in the evidence.
 - **Steps:** Input window open. Picker → "149"; at once picker → "149" again; at once the badge; at once the bell → a
   149 line. Then one more refused pick, and at once hide the page (another browser tab) for ten seconds and come back.
 - **EXPECTED:** one note at a time: each press replaces the last note with its own words under its own control (my
-  reading of D2590 — one passing note); nothing queues to replay later; the window never loses focus of what was typed;
+  reading of D2996 — one passing note); nothing queues to replay later; the window never loses focus of what was typed;
   after the page was hidden and shown again the note is gone, not shown afresh (lesson 10).
 - **Disproved by:** two or three notes stacked; the first door's note replayed seconds later; the typed words or the
   caret's place in the window changed by the presses.
@@ -597,7 +597,7 @@ lifted before Retry) — name it in the evidence.
 - **Steps:** open Drifter's input; type Remarks; change the date; picker → "149" (refused); badge (refused). Then press
   Save in the window. Then open the input again and look.
 - **EXPECTED:** every control in the window still works; nothing greyed; the typed words and the date are saved into
-  142's input (D2590: "the window stays live with his typing, the squadron as it was"); Undo offers that save.
+  142's input (D2996: "the window stays live with his typing, the squadron as it was"); Undo offers that save.
 - **Disproved by:** any control dead or greyed after the refusals; Save refused with "This change could not be saved.";
   the keys no longer inside the window.
 

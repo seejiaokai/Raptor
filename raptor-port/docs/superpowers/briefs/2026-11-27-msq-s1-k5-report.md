@@ -151,7 +151,7 @@ K4's ten files are all in the runs above (`msq-guard-doors`, `msq-guard-g` in th
 | `npm run build` under the checks lock (`gatelock.mjs exec`) | **passed**, exit 0 (type check and bundle) — the lock was held by `claude/lw-postin-build-5d49de` at the first look, free at the next (about 5 minutes later). After it, two things changed: a reorder in `store.ts` (the two new helpers moved above the check's own comment — no line of code changed) and the two `msq-guard-open` test re-points. A second build to cover them was started under the lock and stopped while still waiting (chat 202's FULL walk holds it); the vitest runs above type nothing, so **the final code's build is NOT RUN** — expected green, the change since being comments, function order and test files |
 
 No full unit suite. `npm run rulecheck` not run (no ruling id is newly required to be named; the test titles cite D2403,
-D2590, D2596, D2597, D2627 A4/A9/A10/A13/A16/A20, D2654 E3, D2742 as the other guard files do).
+D2996, D2596, D2597, D2627 A4/A9/A10/A13/A16/A20, D2654 E3, D2742 as the other guard files do).
 
 ## What only a browser can show (for K12)
 

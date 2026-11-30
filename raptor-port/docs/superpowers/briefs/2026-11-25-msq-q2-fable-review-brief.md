@@ -21,7 +21,7 @@ propose for him follows them: plain words, the app's own names, a worked example
   never lists his own inputs; a bell line switches first), D2622 (separate squadrons, separate views, unless a man is
   deliberately planned onto another), D2623 (bug reports one list, split by squadron for an admin), D2624 (C1: every bell
   line wears its squadron number when more than one squadron is shown). And the guard rail's own: D2403, D2405,
-  D2590–D2595.
+  D2591–D2595, D2996.
 - The People & accounts page `.claude/rules/decisions/people-accounts.md` (§Many squadrons and the guard-rail lines),
   the screen-design rulings `.claude/rules/decisions/design.md`, `.claude/rules/ui-design.md`,
   `raptor-port/docs/design-practices.md` (search it by heading; do not read it whole).

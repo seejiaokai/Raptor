@@ -1,14 +1,14 @@
 # The drawings ledger for the four section mock-up pages (D2656, D2657) — a fresh Opus helper's report, 26 Nov 26
 
 Brief: `2026-11-26-msq-sections-drawings-ledger-brief.md`. Read-only on `claude/msq-b1-screens-135` in
-`C:/Users/User/projects/Raptor-msq`; nothing else written, nothing committed. Rulings read whole: D2590–D2603,
+`C:/Users/User/projects/Raptor-msq`; nothing else written, nothing committed. Rulings read whole: D2591–D2603, D2996,
 D2620–D2657 (and D2318, D2403, D2580–D2595 for the guard's first drawings). The plan read by section (§10, §17's
 pointers, §18, §19, §20's owed list) while another helper was editing it — line numbers may have moved.
 
 ## How to read the tables
 
 - **Rounds** (where he saw a picture): **R2** = the guard rail page `docs/mock/2026-11-24-msq-pick-guard/page.html`
-  (version 3, 24 Nov; answered D2590–D2595). **R4** = `…-25-msq-pick-guard-q2/page.html` (version 4, 25 Nov; group A
+  (version 3, 24 Nov; answered D2591–D2595, D2996). **R4** = `…-25-msq-pick-guard-q2/page.html` (version 4, 25 Nov; group A
   answered D2627, group C D2628 — group C had only "Today" pictures). **R5** = `…-25-msq-pick-guard-q3/page.html`
   (round 5, group D drawings), answered on round 6's page as group D → **D2655**. **R6** = `…-q3/page-r6.html`
   (version 11, sources `scripts/handpass/n188/page/`): N1–N11, N13 → **D2652**; N12 → **D2653**; group E → **D2654**;
@@ -32,12 +32,12 @@ pointers, §18, §19, §20's owed list) while another helper was editing it — 
 
 | # | State | Approved drawing (path · round · ruling) | OWED (why) | New? | D / P |
 |---|---|---|---|---|---|
-| 1.1 | A pick refused: grey "Blocked: close the open window, then pick 149." under the squadron picker; the list closed | `PG/p1b-d-after` · R2 · D2590; the list-press version `Q2p/approved-p1b` · R4 · D2627 A12 | — | yes | D ✓ · P ✓ `PG/p3-p-after` (picked from ☰, note at the foot, menu closed) · R2 · D2590, and `Q2/d3a-p-note` · R4 · D2627 A16 |
-| 1.2 | The member-view switch refused: the note under the badge | `PG/p2b-d-after` · R2 · D2590 | — | yes | D ✓ · P: the same foot note as 1.1's phone, only the ending's words differ (D2590's place rule; D2627 A14) — no second picture needed |
-| 1.3 | A bell line refused: the note under the list, the list open, the line unread | `PG/p4b-d-after` · R2 · D2590; `Q2p/approved-p4b` · R4 · D2627 A11 | **Phone never drawn** — on a phone the bell list covers most of the screen and stays open (A11), so where the foot note stands against it is not shown. Start `PG/p4b-d-after` + `PG/p3-p-after`, script `H/n166/draw-beside.mjs` | yes | D ✓ · P OWED |
+| 1.1 | A pick refused: grey "Blocked: close the open window, then pick 149." under the squadron picker; the list closed | `PG/p1b-d-after` · R2 · D2996; the list-press version `Q2p/approved-p1b` · R4 · D2627 A12 | — | yes | D ✓ · P ✓ `PG/p3-p-after` (picked from ☰, note at the foot, menu closed) · R2 · D2996, and `Q2/d3a-p-note` · R4 · D2627 A16 |
+| 1.2 | The member-view switch refused: the note under the badge | `PG/p2b-d-after` · R2 · D2996 | — | yes | D ✓ · P: the same foot note as 1.1's phone, only the ending's words differ (D2996's place rule; D2627 A14) — no second picture needed |
+| 1.3 | A bell line refused: the note under the list, the list open, the line unread | `PG/p4b-d-after` · R2 · D2996; `Q2p/approved-p4b` · R4 · D2627 A11 | **Phone never drawn** — on a phone the bell list covers most of the screen and stays open (A11), so where the foot note stands against it is not shown. Start `PG/p4b-d-after` + `PG/p3-p-after`, script `H/n166/draw-beside.mjs` | yes | D ✓ · P OWED |
 | 1.4 | A tap on a lit bell refused: "…then press the bell again.", the bell stays lit | `Q2/d3c-d-note` · R4 · D2627 A8 | **Phone never drawn** (the lit bell's tap on a phone, the note at the foot). Start `Q2/d3c-d-note`, `H/n175/draw-notes.mjs` | yes | D ✓ · P OWED |
 | 1.5 | An opened row with a change refuses: "Blocked: save or cancel the open row, then pick 149." | `Q2/d3a-d-note`, `Q2/d3a-p-note` · R4 · D2627 A6 | — | yes | D ✓ · P ✓ |
-| 1.6 | A window open on a page out of sight: "…close the open window on the Leave War, then pick 149." | `Q2/d3e-d-note` · R4 · D2627 A7 | — | yes | D ✓ · P: the 1.1 foot note, words only (D2590, A14) |
+| 1.6 | A window open on a page out of sight: "…close the open window on the Leave War, then pick 149." | `Q2/d3e-d-note` · R4 · D2627 A7 | — | yes | D ✓ · P: the 1.1 foot note, words only (D2996, A14) |
 | 1.7 | Two reasons at once: the window named first | `Q2p/d3d-d.png` · R4 · D2627 A10 | — | yes | D ✓ · P as 1.6 |
 | 1.8 | A change not saved: "Blocked: press Retry to save your changes, then pick 149." under the band | `Q2p/d3b-d.png`, `Q2/d3b-p-note` · R4 · D2627 A13 | — | yes | D ✓ · P ✓ (two lines at the foot) |
 | 1.9 | Tablet upright / phone on its side: the note under the control | `Q2/d5a-t-note`, `Q2/d5a-ps-note` · R4 · D2627 A14 | — | yes | the in-between sizes ✓ |

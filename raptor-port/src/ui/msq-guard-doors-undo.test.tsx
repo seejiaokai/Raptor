@@ -6,7 +6,7 @@
    K6), in their shape, their world and their kit.
 
    His rulings: D2654 E7 (the Undo of "+ New squadron" while that squadron is in view is refused in Build 1 while a window
-   that counts is open, a row holds a change or a save has failed — and only then), D2590 (the grey "Blocked:" note), D2627
+   that counts is open, a row holds a change or a save has failed — and only then), D2996 (the grey "Blocked:" note), D2627
    A13 (the Retry note), D2729 (the section page's group 5: under Undo on a desktop, at the foot on a phone; a lead that would
    add a step to Undo offers only its Cancel half), D2630 (three squadrons in the picker).
 

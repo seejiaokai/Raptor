@@ -10,7 +10,7 @@ from `C:\Users\User\projects\Raptor`.
 ## Read first
 
 - His rulings' full rows (the shell's grep; each row is one long line):
-  `grep -h '^| D2590 |' .claude/decisions-full/*.md .claude/rules/decisions/*.md` — and D2403, D2405, D2591, D2592,
+  `grep -h '^| D2996 |' .claude/decisions-full/*.md .claude/rules/decisions/*.md` — and D2403, D2405, D2591, D2592,
   D2593, D2594, D2595, D1622, D1667, D1668, D1669, D2389, D148, D350, D2402, D970.
 - The first words review of this job, whose choices stand and set the style ("the open window", never naming it; no
   "first" where "then" gives the order): `raptor-port/docs/superpowers/briefs/2026-11-24-msq-pick-guard-words-fable.md`.

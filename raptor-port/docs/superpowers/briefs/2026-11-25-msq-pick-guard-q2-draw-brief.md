@@ -10,7 +10,7 @@ time under `raptor-port/scripts/handpass/n175/p*-*.mjs` and `raptor-port/docs/mo
 
 ## Read first
 
-- The backlog item `[MSQ-PICK-GUARD]` in `OUTSTANDING.md`; the full rows `grep -h '^| D2590 |'
+- The backlog item `[MSQ-PICK-GUARD]` in `OUTSTANDING.md`; the full rows `grep -h '^| D2996 |'
   .claude/decisions-full/*.md` (the shell) — likewise D2591, D2592, D2593, D2594, D2595, D731, D1622, D1625, D1496,
   D1222, D1667, D1668, D487.
 - The first drawing brief and its scripts — `raptor-port/docs/superpowers/briefs/2026-11-24-msq-pick-guard-draw-brief.md`,
@@ -86,7 +86,7 @@ phone):
 squadron control cannot be reached over it at that size, the first window where it can), 149 picked: `d5a` the note
 just under the control pressed (as on a desktop), `d5b` the note at the foot (as on a phone). And at `p`: a window
 whose own buttons stand at the foot of the phone (find one where the squadron control is still reachable — Inputs
-settings, the Calendar window or My leave), 149 picked from ☰: `d5c` the note at the foot (D2590) and `d5d` the note
+settings, the Calendar window or My leave), 149 picked from ☰: `d5c` the note at the foot (D2996) and `d5d` the note
 at the top (today's rule for a passing note while such a window is open, D731 (1)) — so he can see which covers the
 window's buttons.
 

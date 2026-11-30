@@ -370,7 +370,7 @@ export function useGuardCloses(id: GuardRowId, on: boolean, close: () => void): 
    never drafted here: a state with no words of its own takes the plain lead, and is listed in the step's report under
    "Words owed". The tests read every lead and ending from these two tables, so a change of words moves no test. */
 export const GUARD_LEADS = {
-  window: 'close the open window',                                           // D2590
+  window: 'close the open window',                                           // D2996
   windowOnLeaveWar: 'close the open window on the Leave War',                // D2627 A7
   windowOnTracker: 'close the open window on the Tracker',                   // D2627 A7
   windowOnTrackerInfo: 'close the open window on the Tracker’s Info tab',    // D2813
@@ -400,10 +400,10 @@ export type GuardLeadKey = keyof typeof GUARD_LEADS
 /* the ending — what he pressed. Still left open: D2627 A18's "try again." (a card of the OIL list, the page door) and a
    Redo's — neither stands on the section page nor in the sections' words review, so neither is built (the K8 report) */
 export const GUARD_ENDINGS = {
-  pick: (num: string): string => `pick ${num}.`,                            // D2590
-  toMember: 'switch to the member view.',                                    // D2590
-  toAdmin: 'switch back to the admin view.',                                 // D2590
-  line: 'press this line again.',                                            // D2590
+  pick: (num: string): string => `pick ${num}.`,                            // D2996
+  toMember: 'switch to the member view.',                                    // D2996
+  toAdmin: 'switch back to the admin view.',                                 // D2996
+  line: 'press this line again.',                                            // D2996
   bell: 'press the bell again.',                                             // D2627 A8
   undo: 'press Undo again.',                                                 // D2729 (the section page, group 5)
 } as const

@@ -2,7 +2,7 @@
 
 A fresh reader who wrote none of it (D2441, D2393). Read: the draft `2026-11-26-msq-s1-q19-20-cards.md`, the ten
 pictures in `raptor-port/docs/mock/2026-11-26-msq-questions/q19-20/`, then `.claude/rules/plain-language.md` whole, the
-design guide's §1, §1a and §1b, the drawer's report, and the rows D2590, D2595, D2598, D2627 (the note's ruled words).
+design guide's §1, §1a and §1b, the drawer's report, and the rows D2996, D2595, D2598, D2627 (the note's ruled words).
 No file changed but this one. Nothing built, run, committed or pushed.
 
 **ANSWERED, 26 Nov 26 — his words, through the coordinator: "19 20 16 11 10 as recommended". 19 → A (D2813), 20 → A
@@ -267,7 +267,7 @@ Contents-list line: "Unfinished work out of sight on Admin: what the note says" 
 
 **Two points for the orchestrator. Neither is a wording of mine to settle.**
 
-A. **"As you ruled for any open Tracker window" was more than I could find ruled.** D2590 rules the refusal for an
+A. **"As you ruled for any open Tracker window" was more than I could find ruled.** D2996 rules the refusal for an
 open window. D2627's A7 says which Tracker windows refuse "is stated in the build", and notes that the marking window
 and Edit chart layout close by themselves. So "any" looked untrue, and the card now says "as you ruled for an open
 window". If a later ruling does cover this calendar by name, put its words back.

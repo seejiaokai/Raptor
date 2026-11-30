@@ -46,7 +46,7 @@ export function RoleBox(p: {
 export function RoleNote(p: { id: string; unit: string }) {
   return <p className="adm-note acc-sq-note acc-role-note" id={p.id}>{makeAdminWords(p.unit)}</p>
 }
-/* THE SAME GREY LINE UNDER A SIGN-IN BOX GREYED ON A ROW OF THAT SQUADRON'S ADMIN (his D2907, 28 Nov 26 — these words
+/* THE SAME GREY LINE UNDER A SIGN-IN BOX GREYED ON A ROW OF THAT SQUADRON'S ADMIN (his D2998, 28 Nov 26 — these words
    exactly; the drawing a216/cards/signin-box/phone-after, desktop-after): RoleNote's markup and classes, so it wears the
    same grey, size, gap and left edge under its own box; its words are the ones the doors refuse the rename in
    (state/accounts.ts signInWords). The box names it for a screen reader (aria-describedby). */

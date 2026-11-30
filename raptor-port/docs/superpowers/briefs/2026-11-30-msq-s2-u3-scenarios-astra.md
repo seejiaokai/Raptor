@@ -169,7 +169,7 @@ The brief’s head decisions take precedence over its older body. Expectations a
     - Pick View; Save; reopen → View is saved.
     - Open Kestrel’s (149’s own admin) whole row → its sign-in box is greyed, with **“Only 149’s own admins or a master admin can change a 149 admin’s sign-in.”**
     - Cancel → no account change.  
-    **Checks:** D2626, D2907. **Lessons:** 1, 3, 23, 30.
+    **Checks:** D2626, D2998. **Lessons:** 1, 3, 23, 30.
 
 17. **A17 — “Edit on 142 →” completes the journey to a whole row.**  
     **Signed in:** Hunter (142’s admin, holding Plan of 149), both sizes.  

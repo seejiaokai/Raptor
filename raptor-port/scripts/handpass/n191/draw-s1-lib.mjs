@@ -6,8 +6,8 @@
 //              of the part, fixed to the screen, drawn just before the picture. No violet, no pink.
 //  sshot       a picture pair: the whole screen s1-<name>.png and s1-<name>-crop.png, cut to the boxes given.
 //  underCtl    the guard's note just under a top-bar control (left or right edge on the control's, 8px under the bar),
-//              the approved place of p1b / p2b (D2590) - on a desktop, a tablet, a phone on its side (D2627 A14).
-//  atFoot      the note at the app's own foot place (a phone, D2590, D2627 A14 / A15): the note's data-at set to the foot.
+//              the approved place of p1b / p2b (D2996) - on a desktop, a tablet, a phone on its side (D2627 A14).
+//  atFoot      the note at the app's own foot place (a phone, D2996, D2627 A14 / A15): the note's data-at set to the foot.
 // Every new on-screen word comes from ./words-s1.mjs (S1).
 import { mkdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
@@ -48,7 +48,7 @@ export async function underCtl(s, k, ctlSel, edge = null) {
   await place(s, p)
 }
 /* THE COORDINATOR'S RULE (chat 191, after s1-cal-noleave-p): a refusal note never covers the controls it names. On a
-   phone the note stands at the foot (D2590); where that place would meet a control the note names - the buttons its
+   phone the note stands at the foot (D2996); where that place would meet a control the note names - the buttons its
    words point to (Save, Cancel, Add, Create…, Close, Retry, the window's ✕), in front on the screen, plus `extra` (a
    page control the note names, as Quals' box and Add) - it stands instead just above the highest such control it
    meets: its foot 8px above that control's top, 12px from each side, as the foot place; asked again at each new place
