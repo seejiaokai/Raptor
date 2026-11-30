@@ -6,7 +6,7 @@
      reader is in that squadron's one audience by his account's own role, and the right he holds there now began no later
      than the line's moment — so Plan lowered or taken, made a member, the master mark off, an Undo of the give: gone at
      once; given back later: none back; an Undo of the take-away: all back. The worked-out "off the manpower" line by its
-     posting's day (a posting of the very day the right is given back shows again — the agent's reading, told to him).
+     posting's day (a posting of the very day the right is given back shows again — the agent's reading, told to him, READING D2310).
    - D1′a: made a master admin, his Plan squadrons' lines stay, their bell default on (`kept` on his account).
    - D1′b: a master admin's move keeps the lines of the squadrons he is still admin of.
    - D1′c: "Undo post out" removes the posting's lines from the stored rows, shown or hidden, so a right given back by a

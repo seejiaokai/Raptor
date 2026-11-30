@@ -352,7 +352,7 @@ describe('the date (the plan\'s §8, §1.3): a box he never set shows today, wor
     await p.press('#accAdd')
     expect(adds().map(c => c[4]), 'sent as picked').toEqual(['2026-07-15'])
   })
-  /* RE-POINTED BY HIS D2962 (29 Nov 26): this test pinned the builder's reading (f) — the form closed with D2730 Q13's
+  /* RE-POINTED BY HIS D2962 (29 Nov 26): this test pinned the builder's own choice (f) — the form closed with D2730 Q13's
      "Bandit’s row changed while it was open, so nothing was saved. Open it again." His ruling keeps the form as typed,
      redraws the box on today and says "It is a new day, so Post in now shows today. Check it, then press Add person
      again." (Q13's words stay for an open row.) */

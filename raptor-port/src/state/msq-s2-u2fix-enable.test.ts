@@ -5,7 +5,7 @@
 
    This file was U2 fix round 1's fix 4 (opus2 F1, security S3 — the brief
    docs/superpowers/briefs/2026-11-27-msq-s2-u2fix-brief.md), which read R2's "an admin in force" as covering both doors
-   and refused them to a Plan holder in D2806's sentence: the agent's reading, never his ruling. His ruling replaced it
+   and refused them to a Plan holder in D2806's sentence: that fix's own assumption, never his ruling. His ruling replaced it
    (U2 fix round 3's addendum, docs/superpowers/briefs/2026-11-28-msq-s2-u2fix3-addendum.md), so every "refused to a Plan
    holder" case below now expects the Enable, the Restore and the Undo of his own Suspend to GO THROUGH, Osprey 149's
    admin again; the controls stand as they were. Making a MEMBER an admin is still refused to him (D2806, D2807) — its

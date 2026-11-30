@@ -550,7 +550,7 @@ export const planWords = (unit: string): string => {
   return `Only ${n}'s own admins or a master admin can give or end Plan of ${n}.`
 }
 /* the Role box's grey line, and every door's refusal of making a man an admin (D2806; the door's use is the agent's
-   reading B6, named in the U2 report) */
+   reading B6, named in the U2 report, READING D2806) */
 export const makeAdminWords = (unit: string): string => {
   const n = numOfUnit(unit)
   return `Only ${n}'s own admins or a master admin can make an admin of ${n}.`
@@ -863,14 +863,14 @@ export function updateAccount(id: string, patch: { name?: any; role?: AccountRol
   const next0 = next.role !== 'admin' || patch.role === 'admin' || next.pid !== a.pid ? adminRecFor(next) : next
   /* Q8 (his D2730 Q8, D2806): a role change to admin, or a re-link that leaves a man an admin of his squadron who was not
      one, only by one who may make an admin of that squadron — its own admins or a master admin, never a Plan holder of it;
-     the re-link's refusal in the same sentence (the agent's reading, B6 — named in the U2 report) */
+     the re-link's refusal in the same sentence (the agent's reading, B6, READING D2806 — named in the U2 report) */
   if (next0.role === 'admin' && (patch.role === 'admin' || next0.pid !== a.pid) && !(next0.pid === a.pid && adminNow(a)) && adminNow(next0)) {
     const q = makeAdminProblem(homeOn(next0.pid, todayIso()))
     if (q) return q
   }
   /* ENABLE IS NOT MAKING AN ADMIN (his D2903, 28 Nov 26 — "switching a suspended, archived or posted-out admin back on
      is not making an admin": whoever may manage that squadron's people may do it, and the man returns with the role he
-     had). Round 1's fix 4 asked Q8 here of an admin's sign-in switched off → on (the agent's reading of R2 then); it is
+     had). Round 1's fix 4 asked Q8 here of an admin's sign-in switched off → on (that fix's own assumption about R2, since replaced by his D2903); it is
      gone, with its twins on Restore and the posting's take-backs (leavewar/sync.ts) and the "in force" half of the
      gate's helper (units-model.ts madeAdminsIn). A role changed to admin in the same call is still asked, just above. */
   /* A RE-LINK CARRIES NO RIGHT (the reshape plan §4.3, guardrail 1): every right of the sign-in, holding or ended, goes in

@@ -7,7 +7,7 @@
    each role allows"; D2821 — within one squadron nothing on Admin → Users is refused over typing not saved.
    The drawings: docs/mock/2026-11-25-msq-pick-guard-q3/drawn/q13-d-rec*, q13-p-rec* (the grey line in the Role column,
    under the box). The three other places the line is drawn (Give sign-in, "+ Add a person", Give access) were never
-   drawn — the agent's reading of D2806, named in the U2 report.
+   drawn — the agent's reading of D2806, named in the U2 report, READING D2806.
    Written red first on the code before Pass C, each test seen failing there, except where named "pin:".
    The world: three squadrons (withThird — his D2630; R9), Wed 15 Jul 26, 09:00. Hunter — 142's admin, Plan of 149, View
    of 150; Saber — master admin, home 142; Ranger — 142's member, View of 149 and of 150; Kestrel — 149's admin; Osprey —

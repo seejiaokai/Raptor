@@ -866,7 +866,7 @@ describe('B30 — when the show-only windows close at a bell line, and when they
 })
 
 /* ================= K7c (pin) — a window on another squadron, his Plan of it lowered, then a line of his own ================= */
-/* K7's report, finding 2 (my reading of the code, not run, there): Hunter, 142's admin with Plan of 149, 149 picked, a window
+/* K7's report, finding 2 (my read of the code, not run, there): Hunter, 142's admin with Plan of 149, 149 picked, a window
    open on 149's pages; Saber lowers that Plan to View — a change he did not make; then a 142 line that brings his own
    squadron back through the page door. The reading was that the window would no longer count where it stood (D2627 A7),
    the door would pass and the landing would make the window live on 142's page. The typing-hold rule (state/typing-hold.ts,

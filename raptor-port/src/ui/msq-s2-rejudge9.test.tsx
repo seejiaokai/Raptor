@@ -252,7 +252,7 @@ describe('§50 — a press that finds work changed says every note owed at that 
     expect({ rowOpen: !!$('.acc-edit[data-editing]'), formOpen: !!$('[data-approving]') }).toEqual({ rowOpen: false, formOpen: false })
     expect(shown).toBe(changedWhileOpenWords('Ranger'))
   })
-  /* THE OTHER PIECE OF WORK IS JUDGED AS THE NEXT DRAW WILL JUDGE IT (the builder's reading of the brief's "every piece of
+  /* THE OTHER PIECE OF WORK IS JUDGED AS THE NEXT DRAW WILL JUDGE IT (READING D2730, the builder's reading of the brief's "every piece of
      open work no longer ok at that one moment"): a request answered by another admin is the door's to say only when ITS
      form is pressed; beside a press of the row, the form is closed now with its note, so the draw that follows has nothing
      left to say over the row's */

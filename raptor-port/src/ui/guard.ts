@@ -366,7 +366,7 @@ export function useGuardCloses(id: GuardRowId, on: boolean, close: () => void): 
 
 /* WHAT THE NOTE SAYS (K3 — the plan §4.6; the words table of docs/superpowers/briefs/2026-11-26-msq-s1-k3-brief.md, which
    replaces §4.6's "Status" column). "Blocked: " + a lead + ", then " + an ending. EVERY WORD BELOW IS HIS RULING'S OR WAS
-   SHOWN TO HIM ON A DRAWING (lesson 32: a builder's reading never passes as his rule) — a lead or ending he has not seen is
+   SHOWN TO HIM ON A DRAWING (lesson 32: nothing a builder supposes passes as his rule) — a lead or ending he has not seen is
    never drafted here: a state with no words of its own takes the plain lead, and is listed in the step's report under
    "Words owed". The tests read every lead and ending from these two tables, so a change of words moves no test. */
 export const GUARD_LEADS = {
@@ -534,7 +534,7 @@ export function guardLead(row: GuardRow, at: GuardWordsAt = {}): { key: GuardLea
  *  - the window's and the Retry lead: as they are;
  *  - a row or a form with its Cancel half shown to him: that half — "…on Users" / "…on Squadrons" (D2814) dropped, since
  *    no Cancel half naming the section was shown (listed);
- *  - "cancel the new holiday, or create its leave period": its Cancel half, the new holiday's shown words (the agent's
+ *  - "cancel the new holiday, or create its leave period": its Cancel half, the new holiday's shown words (READING D2814, the agent's
  *    reading — creating the leave period would add a step);
  *  - any other: the plain lead for its kind, a window's "close the open window" (closing it adds no step) — listed; the
  *    new qualification, the one row lead with neither a Cancel half nor a window, keeps its own words (listed) */

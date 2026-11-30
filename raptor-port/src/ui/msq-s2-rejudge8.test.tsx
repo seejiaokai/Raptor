@@ -15,7 +15,7 @@
    §45 GIVE ACCESS PUT AWAY — no note for a form not on his screen;
    §46 THE LANDING BRINGS THE OPEN MAN INTO VIEW, AND CLOSES ONLY WHAT IT SHOULD;
    §47 NO WORK OUTLIVES A CHANGE OF THE SQUADRON IN VIEW;
-   §48 PINS — his question C as built until he answers;
+   §48 PINS — his question C (open in the backlog, [ROLE-BOX-CUT-IPHONE]) as built;
    §49 THE ONE JUDGE — two notes said together, Give access's copy (never what an unrelated reload rebuilds), the mode it
        opened on, a request already gone at the press, a lapsed session.
    The world: three squadrons (withThird — his D2630), Wed 15 Jul 26, 09:00. Hunter — 142's admin, Plan of 149, View of

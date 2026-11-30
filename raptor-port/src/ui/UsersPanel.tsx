@@ -1649,7 +1649,7 @@ function useNoteAsPageGoes(work: OpenWork, rowOnScreen: boolean): void {
    and only one sentence was ever on his screen. Now the press decides for every piece at that one moment:
    - the pressed one closes and is named first — always, as a press that finds its work changed always says so (a deleted
      man's row too: the judge's `gone` is silent only on a draw and as the page goes);
-   - the other piece is judged as the draw that follows would judge it ('draw' — the builder's reading: a request already
+   - the other piece is judged as the draw that follows would judge it ('draw' — the builder's reading, READING D2730: a request already
      gone is the door's to say only when ITS OWN form is pressed, so beside a press of the row the form is judged by its
      request too, and the draw after has nothing left to say over the row's note): where it is not ok it closes too, and
      it is named where the one rule says so (noteOwed — changed, on his screen at the last draw: a piece he had put out of
@@ -1846,7 +1846,7 @@ function useOpenRequest(openNew: number | undefined, wantFocus: React.MutableRef
      of the lapse alone: a session the app would make again that leaves him an admin of this squadron is an honest
      add, and goes on as below.
    - A POST IN BOX HE NEVER SET SHOWED A DAY GONE BY (pressed just past an ordinary midnight, nothing redrawn — his
-     D2962, 29 Nov 26, replacing the builder's reading (f), which reused D2730 Q13's "…row changed while it was open…"
+     D2962, 29 Nov 26, replacing the builder's own choice (f), which reused D2730 Q13's "…row changed while it was open…"
      words and dropped the typing; those words stay for an open row): nothing is sent, the form is KEPT as typed, the
      app is asked to repaint (notify) so the box shows today, and his D2962 note is said once — with a callsign typed or
      none. Through the press's one batch (addWrite: the repaint and the note are this press's own, then any other piece

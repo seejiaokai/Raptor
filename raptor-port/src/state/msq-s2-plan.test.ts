@@ -49,7 +49,7 @@ describe('the three ways a Plan holder made a 149 admin — refused since U2 (D2
   })
 
   /* was "as built: saved" (U0); U2: a re-link that leaves a man an admin of 149 who was not one is refused for one who
-     may not give Plan of 149 (Q8), in D2806's sentence (the agent's reading — the brief's B6) */
+     may not give Plan of 149 (Q8), in D2806's sentence (the agent's reading — the brief's B6, READING D2806) */
   it('(ii) a re-link — Hunter links Kestrel\'s sign-in (149\'s admin) to a 149 member with no sign-in: refused, nothing moved', () => {
     const today = todayIso()
     const target = rosterOf('u149', today).find(pid => !accountOfPid(pid) && pid !== PID.kestrel)
