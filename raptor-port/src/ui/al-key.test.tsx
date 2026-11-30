@@ -74,7 +74,12 @@ describe('[AL-LOOK] step 5 — the "Changed in" line', () => {
     const w = weekEdit()
     expect(key(w), 'Edit Schedule').toEqual(want)
     expect(afterSigned(w), 'right under the Signed line').toBe(true)
-    expect(w.querySelector('.alkey')?.getAttribute('aria-label'), 'a screen reader hears the list').toBe('Changes on this day: AL1, AL2, AL3 waiting')
+    /* every reader hears exactly what is on screen (the fresh Fable's words review, its preferred form): the visible
+       "Changed in" heading is not hidden from a screen reader and the line carries no separate spoken label */
+    const k = w.querySelector('.alkey')!
+    expect(k.hasAttribute('aria-label'), 'no separate spoken label').toBe(false)
+    expect(k.querySelector('[aria-hidden]'), 'nothing in the line hidden from a screen reader').toBeNull()
+    expect([...k.children].map(e => (e.textContent || '').trim()).join(' '), 'what a screen reader hears').toBe('Changed in AL1 AL2 AL3 waiting')
     const b = board()
     expect(key(b), 'the board\'s sign strip').toEqual(want)
     expect(afterSigned(b)).toBe(true)

@@ -387,7 +387,7 @@ export function signedLineHTML(di:any,ver:any){
    beside the Signed line, so a version with no signers recorded still gets its key. Nothing on a draft day, a saved plan
    ('d:<id>' is no issued version) or a day at the Original with nothing waiting. A version LABEL, not a mark (D2982's
    second line): its entries (.alk) are left out of the word rules by name. The words "Changed in" and "waiting" are
-   the plan's (§1.3), for the words read (D2441); the screen reader's sentence likewise. */
+   the plan's (§1.3), read by a fresh Fable (D2441); a screen reader hears the same words. */
 export function changedInHTML(di:any,ver:any,work:boolean){
   di=+di
   const cur=(typeof ver==='string'&&isValidVerId(ver))?verSeq(ver):0
@@ -397,8 +397,10 @@ export function changedInHTML(di:any,ver:any,work:boolean){
   if(!seqs.length&&!wait)return ''
   const out=seqs.map((n:number)=>`<span class="alk${n===cur?' nw':''}" data-alc="${n}">AL${n}</span>`)
   if(wait)out.push(`<span class="alk w" data-aln="${wait}">AL${wait} waiting</span>`)
-  const said=seqs.map((n:number)=>`AL${n}`).concat(wait?[`AL${wait} waiting`]:[]).join(', ')
-  return `<div class="alkey" role="note" aria-label="Changes on this day: ${said}"><span class="alk-h" aria-hidden="true">Changed in</span>${out.join('')}</div>`
+  /* no separate spoken label: a screen reader hears exactly what is on screen, "Changed in AL1 AL2 AL3 waiting" (the
+     fresh Fable's words review, 1 Dec 26, its preferred form — one set of words, nothing to drift; some readers skip a
+     label on a plain note and read its contents, which then lacked the hidden heading) */
+  return `<div class="alkey" role="note"><span class="alk-h">Changed in</span>${out.join('')}</div>`
 }
 /* "NOT YET SIGNED" (owner, 16 Sep 26 — register AM24): on the WORKING copy of a published
    day whose content differs from its signed, issued version — derived from the canonical
