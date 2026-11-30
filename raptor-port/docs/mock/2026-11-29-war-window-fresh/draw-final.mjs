@@ -189,6 +189,10 @@ const FRAMES = [
         marks: [['[data-fr="cardextra"]', '1', 't']] },
       { ...D, id: 's13-card-extra-add', add: { dur: 'PM', label: 'Add', fold: 'open' }, cards: [{ ...ll(true), edit: { dur: 'AM', leave: 'LL', tail: 'range', extra: true } }],
         marks: [['[data-fr="cardextra"]', '1', 't'], ['[data-testid="bid-extra-row"]', '2', 't']] },
+      /* his "Do u think its better if we have a tap to replace function?" (30 Nov 26): in the add part a leave that clashes is
+         not greyed — the first tap arms it and says what it replaces, the second replaces (the app's tap-again pattern) */
+      { ...D, id: 's14-tap-to-replace', add: { dur: 'Whole day', label: 'Add', fold: 'open', arm: 'LL', note: 'Replaces Cutter’s morning LL with a whole day. Tap LL again to go ahead.' }, cards: [ll(false)],
+        marks: [['.fr-addzone [data-testid="bid-LL"]', '1', 't'], ['[data-fr="armnote"]', '2', 't']] },
       { ...D, id: 's9-one-hidden', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(false)], marks: [] },
       /* his "why would the 2 icons be different" (30 Nov 26): the same two icons on both cards — the window icon, everything
          in its own window; the pencil, the quick change in the card (a leave: Duration and leave buttons; a course: Duration only) */
@@ -261,6 +265,8 @@ const CSS = `
 .rd .rd-chev{width:16px;height:16px;flex:none}
 .rd .dl-head .rd-icons{margin-left:auto;align-self:center;display:flex;gap:8px;flex:none}
 .rd .dl-head .rd-icons .ev-pen{margin:0 !important}
+.rd .fr-addzone .armed{background:var(--adv) !important;border-color:var(--adv) !important;color:#1d1405 !important}
+.rd .fr-addzone .armed *{color:#1d1405 !important}
 .rd .rd-chev-in{width:14px;height:14px;margin-left:6px}
 .rd .dl-head .rd-editbtn{margin:0 0 0 auto !important;align-self:center;height:30px;min-height:0 !important;padding:0 14px !important;font-size:14px;flex:none;width:auto !important;display:inline-flex;align-items:center}
 .rd .dl-head .rd-editbtn:not(.on){border:1px solid var(--edge) !important;box-shadow:none !important;background:#151a20 !important}
@@ -349,6 +355,7 @@ function transform(f) {
     const zone = document.createElement('div'); zone.className = 'fr-addzone'
     if (f.add.label) { if (f.cards.length) zone.classList.add('rd-addset'); const h = document.createElement('div'); h.className = 'rd-addlbl'; h.textContent = f.add.label; zone.append(h) }
     extra.before(zone); if (f.add.keepRmk && rmk) zone.append(rmk); else rmk?.remove(); zone.append(dur, leave)
+    if (f.add.arm) { const b = leave.querySelector(`[data-testid="bid-${f.add.arm}"]`); if (b) b.classList.add('armed'); const n = document.createElement('span'); n.className = 'note warn'; n.dataset.fr = 'armnote'; n.textContent = f.add.note; n.style.display = 'block'; n.style.marginTop = '8px'; leave.after(n) }
     if (f.add.leaveOff) leave.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.remove('lit') })
     /* his idea (30 Nov 26, chat 222): on a day that already holds entries the add part folds to one button; a tap opens it */
     if (f.add.fold) {
