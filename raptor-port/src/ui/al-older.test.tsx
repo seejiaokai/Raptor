@@ -389,7 +389,7 @@ describe('[AL-LOOK] step 2 — the check\'s further faces (guards)', () => {
      Monday's marks read the LIVE version. No path nests a swap today (withDaySnap's finally cannot nest); this holds
      the engine's door so a later one cannot bring the fault in — failed before the fix, for exactly that reason */
   it('a face for another day inside a look keeps the looked-at day\'s version (the check\'s note 1)', () => {
-    stageMonday(false); publishAL(MON)               // Monday at AL3
+    stageMonday(false); publishAL(MON)               // Monday stays at AL2: nothing waits, so this press issues no AL3
     publishDay(TUE); writeSlot(`d:${TUE}.0.1`, 'glass'); publishAL(TUE)
     const inner = withFaceVer(MON, alId(MON, 1), () => withFaceVer(TUE, alId(TUE, 1), () => [alAttr(TIME), alAttr(`d:${TUE}.0.1`)]))
     expect(inner[0], 'Monday\'s AL1 is the Monday look\'s newest').toBe(' data-alc="1" title="Changed at AL1"')
