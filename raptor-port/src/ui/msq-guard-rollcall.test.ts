@@ -855,6 +855,7 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
   { file: 'ui/InputWindow.tsx', fn: 'switchRoleView', line: 'onClick={() => { void switchRoleView(CHIP_SWITCH) }}>{chipAt.text}</button>', why: 'the Input window\'s own chip (row 5)' },
   { file: 'ui/SquadronMenu.tsx', fn: 'pickSquadron', line: "const pick = (u: string) => { setOpen(null); btn.current?.focus(); void pickSquadron(u, { from: 'bar' }) }", why: 'the bar\'s Schedules list (row 1)' },
   { file: 'ui/Drawer.tsx', fn: 'pickSquadron', line: "void pickSquadron(u, { from: 'drawer' })", why: 'the ☰ menu\'s list (row 2)' },
+  { file: 'ui/UsersPanel.tsx', fn: 'pickSquadron', line: 'const r = pickSquadron(home)', why: '"Edit on 142 →" (D2652 N5, S2 step U3) — a pick, through its own door' },
   { file: 'state/belltap.ts', fn: 'enterForLine', line: "const w = enterForLine(rq.unit, again, 'bell')", why: 'openBellRequest — the bell itself (row 8)' },
   { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o)", why: 'openNotice — a bell line (rows 6, 7, 9b, 11, 15)' },
   /* step K9 (§10 step 7, §5.3 — his D2403, D2621): the two doors into an input's window that bring the input's own

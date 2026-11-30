@@ -1,0 +1,44 @@
+// @vitest-environment jsdom
+/* opus read of U3 fix round 3, proof 1: a row opened in the Archived fold whose man is deleted with nothing redrawn —
+   Escape closes it and the keys land on the page body (round 3's "never to nothing" not reached for the ARCH branch). */
+import { describe, it, expect, afterEach } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad } from '../state/accounts'
+import { unitsLoad } from '../state/units'
+import { notify } from '../state/store'
+import { archivePerson } from '../leavewar/sync'
+import { deletePerson } from '../state/person-delete'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+function Live() { useVersion(); return <UsersPanel shown /> }
+
+describe('opus 1 — Escape on an Archived fold row whose man was deleted unseen', () => {
+  it('Kestrel opens archived Osprey in the Archived fold; Osprey is deleted with nothing redrawn; Escape: the keys are never on nothing', async () => {
+    signInAs('kestrel')
+    expect(archivePerson(PID.osprey).bad, 'setup: Osprey archived').toBeNull(); reload()
+    await act(async () => { notify() })
+    const page = render(<Live />)
+    const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+    await act(async () => { fireEvent.click($('#accArchToggle')!) })
+    const tap = $(`#accArchList .acc-row[data-person="${PID.osprey}"] .acc-tap`)
+    expect(tap, 'the premise: Osprey in the Archived fold').not.toBeNull()
+    await act(async () => { fireEvent.click(tap!) })
+    $('#accArCancel')!.focus()
+    expect(document.activeElement?.id).toBe('accArCancel')
+    /* another admin deletes him; nothing redrawn */
+    expect(deletePerson(PID.osprey), 'deleted').toBeNull(); reload()
+    expect($(`#accArchList .acc-row[data-person="${PID.osprey}"]`), 'the premise: the screen still shows him').not.toBeNull()
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    expect($('#accArCancel'), 'closed').toBeNull()
+    expect($(`.acc-row[data-person="${PID.osprey}"]`), 'no row of his anywhere').toBeNull()
+    console.log('focus after Escape:', document.activeElement === document.body ? 'BODY' : (document.activeElement as HTMLElement).id || (document.activeElement as HTMLElement).outerHTML.slice(0, 80))
+    console.log('archived toggle drawn:', !!$('#accArchToggle'))
+    expect(document.activeElement, 'never the page body').not.toBe(document.body)
+  })
+})

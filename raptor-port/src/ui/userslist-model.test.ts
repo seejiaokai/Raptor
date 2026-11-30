@@ -5,7 +5,7 @@
    give him View). Linking a sign-in offers the page's squadron's men only. Red first on the code before the model. */
 import { describe, it, expect } from 'vitest'
 import { useMsqWorld, signInAs, PID, ACCT } from '../test-support/msq-world'
-import { usersListOf } from './userslist-model'
+import { usersListOf, foldsOf } from './userslist-model'
 import { linkablePeople, saveAccess } from '../state/accounts'
 import { homeOn, todayIso } from '../state/units'
 import { PEOPLE } from '../engine/people'
@@ -25,7 +25,9 @@ describe('the list is the page\'s squadron\'s', () => {
     expect(l.own.every(pid => homeOn(pid, today()) === 'u142')).toBe(true)
     expect(l.count).toBe(l.own.length)
     expect(l.planners).toEqual([])
-    expect(l.found).toEqual([])
+    /* (U3 — D2654 E8: the search's flat list of other squadrons' men, `found`, is retired; they stand in their
+       squadron's folded group, foldsOf — the case below) */
+    expect('found' in l, 'no flat list of finds').toBe(false)
   })
   it('149\'s list holds 149\'s people, A to Z', () => {
     signInAs('kestrel')
@@ -49,23 +51,30 @@ describe('the list is the page\'s squadron\'s', () => {
     expect(saveAccess(ACCT.hunter, { grants: { u149: 'view' } })).toBeNull()
     expect(usersListOf('u149', today(), '').planners).toEqual([])
   })
-  it('a search finds a man of another squadron, apart from the squadron\'s own (5b — to give him View)', () => {
+  /* re-pointed by name — U3, D2654 E8 / D2629: a man of another squadron is no longer a search's flat find (`found`,
+     retired) but a row of his squadron's folded group, there with no search and narrowed by one, by his callsign only
+     (D2730 Q9) */
+  it('a search finds a man of another squadron under his squadron\'s group, apart from the squadron\'s own (5b — to give him View)', () => {
     signInAs('hunter')
     const cs = String((PEOPLE as any)[PID.osprey].cs).toLowerCase()
     const l = usersListOf('u142', today(), cs)
-    expect(l.found).toContain(PID.osprey)
+    const under149 = foldsOf('u142', today(), cs).find(f => f.unit === 'u149')!
+    expect(under149.rows).toEqual([PID.osprey])
     expect(l.own).not.toContain(PID.osprey)
     /* the search narrows the squadron's own too */
     expect(l.own.every(pid => String((PEOPLE as any)[pid].cs).toLowerCase().includes(cs))).toBe(true)
-    /* no search: nobody of another squadron */
-    expect(usersListOf('u142', today(), '').found).toEqual([])
+    /* no search: 149's group holds all its live men, Osprey among them */
+    expect(foldsOf('u142', today(), '').find(f => f.unit === 'u149')!.rows).toContain(PID.osprey)
   })
   it('an archived man is in his own squadron\'s Archived group only', () => {
     ;(PEOPLE as any)[PID.osprey].archived = true
     expect(usersListOf('u149', today(), '').archived).toContain(PID.osprey)
     expect(usersListOf('u149', today(), '').own).not.toContain(PID.osprey)
     expect(usersListOf('u142', today(), '').archived).not.toContain(PID.osprey)
-    expect(usersListOf('u142', today(), 'osp').found).not.toContain(PID.osprey)
+    /* (re-pointed — U3, D2654 E8: the archived are in no folded group, searched or not — the security read of U1,
+       finding B) */
+    expect(foldsOf('u142', today(), 'osp').flatMap(f => f.rows)).not.toContain(PID.osprey)
+    expect(foldsOf('u142', today(), '').flatMap(f => f.rows)).not.toContain(PID.osprey)
   })
 })
 

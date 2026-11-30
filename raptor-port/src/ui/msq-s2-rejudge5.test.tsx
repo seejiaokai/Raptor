@@ -63,6 +63,10 @@ const spy = vi.hoisted(() => ({
 }))
 vi.mock('../state/accounts', async importOriginal => spy.on(await importOriginal<Record<string, unknown>>(), ['saveAccess', 'updateAccount', 'addAccount'], spy.calls))
 
+/* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
+   folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
+   stands in both, People first in the page's order (the U3 brief's decision 1) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
 withThird()
 let appPage: ReturnType<typeof render> | null = null
 afterEach(() => {
@@ -105,7 +109,7 @@ function panel(o: { strict?: boolean } = {}) {
   const tree = (x: { ring?: RingIn; away?: boolean } = {}) => (o.strict ? <StrictMode><Live {...x} /></StrictMode> : <Live {...x} />)
   const page = render(tree())
   const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
-  const rowOf = (pid: string) => $(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`)
+  const rowOf = (pid: string) => $(`${LISTS} .acc-row[data-person="${pid}"]`)
   const archRowOf = (pid: string) => $(`#accArchList .acc-row[data-person="${pid}"]`)
   const press = async (sel: string) => { await act(async () => { fireEvent.click($(sel)!) }) }
   const type = async (sel: string, v: string) => { await act(async () => { fireEvent.change($(sel)!, { target: { value: v } }) }) }
@@ -168,10 +172,10 @@ async function appOn(who: 'hunter' | 'saber' | 'kestrel', o: { strict?: boolean 
 }
 const appFind = async (pid: string) => {
   await act(async () => { fireEvent.change($('#accFind')!, { target: { value: csOf(pid) } }) })
-  expect($(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`), 'premise: he is on the list').not.toBeNull()
+  expect($(`${LISTS} .acc-row[data-person="${pid}"]`), 'premise: he is on the list').not.toBeNull()
 }
 const appPress = async (pid: string) => {
-  await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"] .acc-tap`)!) })
+  await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${pid}"] .acc-tap`)!) })
   await settle()
 }
 
@@ -911,13 +915,17 @@ describe('§33 — a short row he put away himself, whose man then leaves the li
     await act(async () => { expect(globalUndo().ok, 'his own Undo of the Plan').toBe(true); reload(); notify() })
     expect(level(ACCT.mako, 'u149'), 'premise: Mako holds nothing of 149 now').toBeNull()
   }
-  it('pin: on the page when his own Undo takes the Plan away — the row closes with the note, once', async () => {
+  /* (re-pointed by name — U3, the brief's decision 1 and R5: on the page when his Plan goes, Mako is carried under his
+     home's group, 150, drawn open over his open row — the regrouping drops nothing, no note; what its Save would then give
+     is [MSQ-S2-U1-READS-LEFT] (f), named for the security reader. Put away first, the row still closes silently — the
+     cases below, unchanged: UsersPanel's stillListed asks where he stood.) */
+  it('pin, re-pointed at U3: on the page when his own Undo takes the Plan away — carried under 150, still open, his pick there, no note', async () => {
     const p = await saberOpensMako()
     await undoThePlan()
-    expect(p.rowOf(PID.mako), 'he left the list').toBeNull()
-    expect(anyRowNote()).toBe(1)
-    await p.find('Mako')
-    expect(p.noEditor(), 'found again, closed').toBe(true)
+    expect(p.$(`[data-testid="acc-groups"] [data-person="${PID.mako}"]`), 'he left People').toBeNull()
+    expect(p.$(`[data-testid="acc-folds"] .acc-list[data-unit="${third.u150}"] [data-person="${PID.mako}"] .acc-edit`), 'carried under 150, open').not.toBeNull()
+    expect(p.pressed('u149'), 'his pick there').toBe('view')
+    expect(anyRowNote()).toBe(0)
   })
   it('hidden by his own search first; his own Undo takes the Plan away; the search cleared, then Mako found again — brought back, the row is closed, and nothing was said about a row that was not on the page', async () => {
     const p = await saberOpensMako()

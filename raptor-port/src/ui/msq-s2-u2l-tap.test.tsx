@@ -4,8 +4,8 @@
    The four ride U2's existing `sqplan` key (ui/topstate.ts — unchanged, chat 204's file): a man archived, posted out
    overseas or deleted has no row on 149's page (planRow false), and a man made a master admin holds no Plan of 149 any
    more (userslist-model.ts hasUsersRow false) — so each tap opens nothing, marks the line read, enters nothing, and the
-   line stays as the record (D1691, D2730 Q4). The master's is named "— changes at U3": there his home's fold gives him a
-   row and the tap opens it (U3's decisions).
+   line stays as the record (D1691, D2730 Q4). The master's was named "— changes at U3", and U3 has changed it: his
+   home's fold gives him a row and the tap opens it (U3's decision 11, R8).
    EVERY PRESS IS THE WHOLE SEQUENCE ON THE REAL CONTROLS: the bell, then its line. Each line is written by the real door
    (Saber's Archive, Post out, Delete, master admin mark), not by hand.
    The world: three squadrons (withThird — his D2630), Wed 15 Jul 26. Kestrel is 149's own admin, so 149's lines reach
@@ -73,10 +73,21 @@ describe('a tap on one of D2808\'s four lines (§3.7): opens nothing, enters not
     expect(deletePerson(PID.hunter)).toBeNull()
     await tapsToNothing(lineOn('deleted'))
   })
-  it('"Plan of 149 ended: made a master admin · Saber" — changes at U3 (his home\'s fold gives him a row, and the tap opens it)', async () => {
+  /* U3 (decision 11, R8 — D2730 Q4's last branch): the pin "changes at U3" turned into the rule's test. Hunter, made a
+     master admin, holds no Plan of 149, but he is a live man of 142, so 149's page carries his row in 142's fold: the
+     tap enters 149's Admin → Users, opens "▾ 142" and rings him there, and the line is read. */
+  it('"Plan of 149 ended: made a master admin · Saber" (master admin) — Kestrel (149\'s own admin) taps it: 149\'s Admin → Users, "▾ 142" opened, Hunter (142\'s admin, now a master admin) ringed', async () => {
     signInAs('saber')
     expect(setMaster(ACCT.hunter, true).ok).toBe(true)
     expect(ACCOUNTS_LIST.find(a => a.id === ACCT.hunter)?.master, 'the premise: made one').toBe(true)
-    await tapsToNothing(lineOn('master'))
+    const n = lineOn('master')
+    await app('kestrel' as Parameters<typeof app>[0])
+    await doing(() => {})
+    expect(UNIT, 'the premise: Kestrel on his own 149').toBe('u149')
+    expect(lineOpens(n, 'entered'), 'lineOpens: his row, in 142\'s fold').toBe('admin')
+    await pressLine(n)
+    const row = $(`#page-admin [data-testid="acc-folds"] .od-list[data-unit="u142"] .acc-row[data-person="${PID.hunter}"]`)
+    expect({ unit: UNIT, page: CURPAGE, fold: $('#page-admin [data-fold="u142"]')?.getAttribute('aria-expanded') ?? null, ringed: !!row?.classList.contains('acc-ring'), unread: isUnread(n, PID.kestrel) })
+      .toEqual({ unit: 'u149', page: 'admin', fold: 'true', ringed: true, unread: false })
   })
 })

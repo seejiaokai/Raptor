@@ -1,0 +1,112 @@
+// @vitest-environment jsdom
+/* SECURITY READER'S PROBES OF U3 — what one squadron's admin can see or reach of another's men and sign-ins. Negatives
+   expected to pass; any failure is a hole. */
+import { describe, it, expect, afterEach } from 'vitest'
+import { act, fireEvent } from '@testing-library/react'
+import { withThird, signInAs, PID, ACCT } from '../test-support/msq-world'
+import { UNIT } from '../engine/unitview'
+import { CURPAGE } from '../state/view'
+import { PEOPLE } from '../engine/people'
+import { ACCOUNTS_LIST, accountOfPid } from '../state/accounts'
+import { homeOn, todayIso } from '../state/units'
+import { openAdminUsers } from './adminopen'
+import { deletePerson } from '../state/person-delete'
+import { restoreArchivedPerson, restoreProblem } from '../leavewar/sync'
+import { $, app, doing, press, topPick, guardTeardown } from '../test-support/msq-guard-testkit'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(async () => { await guardTeardown(); document.getElementById('toastEl')?.remove() })
+const P = (pid: string): any => (PEOPLE as any)[pid]
+type Who = 'hunter' | 'saber' | 'kestrel'
+async function on149(who: Who) {
+  await app(who as any)
+  if (UNIT !== 'u149') await topPick('u149')
+  await doing(() => { openAdminUsers({}) })
+  expect([UNIT, CURPAGE]).toEqual(['u149', 'admin'])
+}
+const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
+const openAllFolds = async () => {
+  for (const h of [...document.querySelectorAll<HTMLElement>('#page-admin [data-testid="acc-folds"] [data-fold]')])
+    if (h.getAttribute('aria-expanded') !== 'true') await press(h, 'fold')
+}
+const signIns142 = () => ACCOUNTS_LIST.filter(a => homeOn(a.pid, todayIso()) === 'u142').map(a => a.name)
+
+describe('S1 — Kestrel (149\'s own admin) on 149\'s page: nothing of 142\'s sign-ins', () => {
+  it('folds opened: no 142 sign-in name in the page text, no account id in any fold row', async () => {
+    await on149('kestrel')
+    await openAllFolds()
+    const folds = $('#page-admin [data-testid="acc-folds"]')!
+    const text = folds.textContent ?? ''
+    const html = folds.innerHTML
+    /* (a sign-in name as a whole word of the fold's text — the seeded names are short, "ad" sits inside "admin") */
+    const words = new Set(text.split(/[\s·,()]+/).filter(Boolean))
+    const leaked = signIns142().filter(n => words.has(n))
+    const ids = ACCOUNTS_LIST.filter(a => homeOn(a.pid, todayIso()) !== 'u149').map(a => a.id).filter(id => html.includes(`"${id}"`))
+    expect(folds.querySelectorAll('.acc-row').length, 'the premise: fold rows drawn').toBeGreaterThan(3)
+    expect({ leaked, ids, acct: folds.querySelectorAll('[data-acct]').length, bold: folds.querySelectorAll('.acc-sub b').length })
+      .toEqual({ leaked: [], ids: [], acct: 0, bold: 0 })
+  })
+  it('Ranger\'s sign-in name typed: no fold row and no row of his anywhere on the page', async () => {
+    await on149('kestrel')
+    const name = accountOfPid(PID.ranger)!.name
+    await find(name)
+    expect(document.querySelectorAll(`#page-admin [data-person="${PID.ranger}"]`).length).toBe(0)
+    await find(name.slice(0, 5))
+    const hits = [...document.querySelectorAll<HTMLElement>('#page-admin [data-testid="acc-folds"] [data-person]')].map(e => e.dataset.person)
+      .filter(pid => !String(P(pid!).cs).toLowerCase().includes(name.slice(0, 5)))
+    expect(hits, 'a fold row matched only by sign-in').toEqual([])
+  })
+  it('Ranger\'s short row opened: no "Edit on 142 →", Save gives only 149\'s line', async () => {
+    await on149('kestrel')
+    await openAllFolds()
+    await press($(`#page-admin [data-testid="acc-folds"] .acc-row[data-person="${PID.ranger}"] .acc-tap`), 'Ranger')
+    expect($('#accEdEditOn')).toBeNull()
+    expect($('#accEdRole')).toBeNull()
+    expect($('#accEdArchive')).toBeNull()
+  })
+})
+
+describe('S2 — the Archived fold: another squadron\'s archived man never reachable', () => {
+  it('Ranger archived: Saber (master) on 149\'s page sees no Ranger row anywhere, searched or not', async () => {
+    P(PID.ranger).archived = true
+    /* (a 149 man archived too, so 149's Archived fold is drawn) */
+    P(PID.osprey).archived = true
+    await on149('saber')
+    await openAllFolds()
+    const arch = $('#page-admin #accArchToggle')
+    expect(arch, 'the premise: 149\'s Archived fold drawn').not.toBeNull()
+    if (arch!.getAttribute('aria-expanded') !== 'true') await press(arch, 'Archived')
+    expect($('#page-admin #accArchList'), 'the premise: the Archived fold open').not.toBeNull()
+    expect(document.querySelectorAll(`#page-admin [data-person="${PID.ranger}"]`).length).toBe(0)
+    await find(String(P(PID.ranger).cs).toLowerCase())
+    expect(document.querySelectorAll(`#page-admin [data-person="${PID.ranger}"]`).length).toBe(0)
+  })
+})
+
+describe('S3 — decision 9: the delete and restore doors refuse another squadron\'s man (the gate\'s own check)', () => {
+  it('Kestrel deletes Ranger (142\'s): refused, Ranger untouched', () => {
+    signInAs('kestrel')
+    const r = deletePerson(PID.ranger)
+    expect({ refused: r !== null, deleted: !!P(PID.ranger).deleted, msg: r }).toMatchObject({ refused: true, deleted: false })
+  })
+  it('Kestrel restores Ranger archived (142\'s): refused, Ranger still archived', () => {
+    P(PID.ranger).archived = true
+    signInAs('kestrel')
+    const prob = restoreProblem(PID.ranger, todayIso())
+    const ok = restoreArchivedPerson(PID.ranger, todayIso())
+    expect({ prob: prob !== null, ok, archived: !!P(PID.ranger).archived }).toEqual({ prob: true, ok: false, archived: true })
+  })
+  it('…and the bare door with no post-in date (the posting\'s own undo road, no squadron check at the door): the commit gate refuses it', () => {
+    P(PID.ranger).archived = true
+    signInAs('kestrel')
+    const ok = restoreArchivedPerson(PID.ranger)
+    expect({ ok, archived: !!P(PID.ranger).archived }).toEqual({ ok: false, archived: true })
+  })
+  it('control: Saber (master admin) restores Ranger by the same bare door — it goes through, so Kestrel\'s refusal is the squadron check', () => {
+    P(PID.ranger).archived = true
+    signInAs('saber')
+    const ok = restoreArchivedPerson(PID.ranger)
+    expect({ ok, archived: !!P(PID.ranger).archived }).toEqual({ ok: true, archived: false })
+  })
+})

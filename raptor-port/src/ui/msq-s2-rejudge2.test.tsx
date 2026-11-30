@@ -70,6 +70,18 @@ const spy = vi.hoisted(() => ({
 vi.mock('../state/accounts', async importOriginal => spy.on(await importOriginal<Record<string, unknown>>(), 'saveAccess', spy.calls))
 vi.mock('../state/person-delete', async importOriginal => spy.on(await importOriginal<Record<string, unknown>>(), 'deletePerson', spy.deletes))
 
+/* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
+   folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
+   stands in both, People first in the page's order (the U3 brief's decision 1) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
+/* THE SQUADRON A MAN OF ANOTHER SQUADRON SHOWS AS HERE (re-pointed — U3, his D2652 N4): the grey number by his name on
+   People, or, inside his squadron's folded group — where no row wears one — the group's heading, which names it */
+const shownAs = ($: (sel: string) => HTMLElement | null, pid: string): string | null => {
+  const grey = $(`[data-testid="sqn-${pid}"]`)
+  if (grey) return grey.textContent
+  const head = $(`[data-testid="acc-folds"] [data-person="${pid}"]`)?.closest('.od-arch')?.querySelector('[data-fold]')
+  return head ? String(head.textContent).slice(2).split(' · ')[0]! : null
+}
 withThird()
 afterEach(() => cleanup())
 
@@ -105,7 +117,7 @@ function panel(strict = false) {
   const page = render(strict ? <StrictMode><Live /></StrictMode> : <Live />)
   const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
   const $$ = (sel: string) => [...page.container.querySelectorAll<HTMLElement>(sel)]
-  const rowOf = (pid: string) => $(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`)
+  const rowOf = (pid: string) => $(`${LISTS} .acc-row[data-person="${pid}"]`)
   const archRowOf = (pid: string) => $(`#accArchList .acc-row[data-person="${pid}"]`)
   const press = async (sel: string) => { await act(async () => { fireEvent.click($(sel)!) }) }
   const type = async (sel: string, v: string) => { await act(async () => { fireEvent.change($(sel)!, { target: { value: v } }) }) }
@@ -274,7 +286,7 @@ describe('§7 — his home changes, or he is archived or restored, under his ope
     await redraw()
     expect(homeOn(PID.ranger, todayIso()), 'the move day: he is 150\'s').toBe(third.u150)
     expect(pageUnit('own'), 'premise: the page is still 149\'s').toBe('u149')
-    expect(p.$(`[data-testid="sqn-${PID.ranger}"]`)?.textContent, 'premise: his row wears 150 now').toBe('150')
+    expect(shownAs(p.$, PID.ranger), 'premise: his row wears 150 now').toBe('150')
     expect(level(ACCT.ranger, 'u149'), 'premise: his View of 149 ended with his move').toBeNull()
     expect(p.sub(PID.ranger), 'premise: the row\'s own second line no longer says he views 149').not.toContain('also views')
     const shown = p.$('.acc-edit[data-short="1"]') ? p.pressed('u149') : lineHeld(ACCT.ranger, 'u149')
@@ -320,7 +332,7 @@ describe('§7 — his home changes, or he is archived or restored, under his ope
     on(16); reload()
     await redraw()
     expect(homeOn(pid, todayIso()), 'the move day: he is 150\'s').toBe(third.u150)
-    expect(p.$(`[data-testid="sqn-${pid}"]`)?.textContent, 'premise: his row wears 150 now').toBe('150')
+    expect(shownAs(p.$, pid), 'premise: his row wears 150 now').toBe('150')
     expect(p.$('#accEdNoSignIn')?.textContent ?? 'No sign-in. Ask 150\'s admin to give him one first.', 'the words name his squadron today (or the row has closed)')
       .toBe('No sign-in. Ask 150\'s admin to give him one first.')
     closedWithNote(p, pid)
@@ -344,7 +356,7 @@ describe('§7 — his home changes, or he is archived or restored, under his ope
     await act(async () => { pastMidnight() })
     expect(pageUnit('own')).toBe('u149')
     expect(homeOn(pid, todayIso())).toBe(third.u150)
-    expect(p.$(`[data-testid="sqn-${pid}"]`)?.textContent).toBe('150')
+    expect(shownAs(p.$, pid)).toBe('150')
     closedWithNote(p, pid)
     await p.open(pid)
     expect(p.$('.acc-edit[data-short="1"]'), 'opened again: the short row').not.toBeNull()
@@ -354,11 +366,13 @@ describe('§7 — his home changes, or he is archived or restored, under his ope
 
   /* (the security read pinned this "as built": the fold drew his whole archived row open with no press. The widened rule
      ends it, so the pin is re-pointed here, merged with the Fable read's proof 4 of the same case.) */
-  it('Saber on 142\'s page, Squadron tick 149, Osprey\'s short row open; Kestrel archives Osprey (the Fable read 2; the security read\'s "one more face", re-pointed): the row closes with the note; in the Archived fold nobody pressed his row, so none of its editor is drawn', async () => {
+  /* (re-pointed by name — U3, his D2654 E8, D2654 E9h: the Squadron tick is retired; Osprey's short row is opened under
+     "▾ 149" at 142's foot. Archived, he leaves 149's group and — the security read's finding B, now the rule — is not in
+     142's Archived fold either: the row closes with the note, nothing of him left on the page) */
+  it('Saber on 142\'s page, Osprey\'s short row open under "▾ 149"; Kestrel archives Osprey (the Fable read 2; the security read\'s "one more face", re-pointed): the row closes with the note; he is in no group and not in 142\'s Archived fold, so none of its editor is drawn', async () => {
     signInAs('saber')
     const p = panel()
-    await p.press('#accFilter')
-    await p.press('[data-ftick="sqn:u149"]')
+    await p.press('[data-fold="u149"]')
     await p.open(PID.osprey)
     expect(p.$('.acc-edit[data-short="1"]'), 'premise: Osprey\'s short row is open on 142\'s page').not.toBeNull()
     expect(p.$('#accEdName'), 'premise: no sign-in box — the short row').toBeNull()
@@ -369,8 +383,9 @@ describe('§7 — his home changes, or he is archived or restored, under his ope
     expect(homeOn(PID.osprey, todayIso()), 'premise: he is 149\'s man').toBe('u149')
     expect(pageUnit('own'), 'premise: the page is 142\'s').toBe('u142')
     /* the Archived fold opened by the master admin, to look — no press on any row in it */
-    if (!p.$('#accArchList')) await p.press('#accArchToggle')
-    expect(p.archRowOf(PID.osprey), 'premise: his archived row is in the fold (finding B, as built)').not.toBeNull()
+    if (p.$('#accArchToggle') && !p.$('#accArchList')) await p.press('#accArchToggle')
+    expect(p.archRowOf(PID.osprey), 'his archived row is not in 142\'s fold (finding B, the rule since U3)').toBeNull()
+    expect(p.rowOf(PID.osprey), 'nor in 149\'s group').toBeNull()
     expect(ARCH.filter(id => p.$(id)), 'nobody pressed his archived row: none of its editor is drawn').toEqual([])
     closedWithNote(p, PID.osprey)
   })
@@ -978,11 +993,11 @@ describe('§11 — pins: the note once, and nothing of his sign-in readable from
     expect(p.rowOf(PID.ranger)!.outerHTML, 'the opened row the same, suspended or not').toBe(openBefore)
     expect(p.html().includes('zebra.quagga')).toBe(false)
   })
-  it('pin: Saber on 142 with the Squadron tick 149 (the grouped list): Osprey is a short row, opened to one line — 142\'s; a pick closes it, no note', async () => {
+  /* (re-pointed by name — U3, his D2654 E8: the Squadron tick is retired; Osprey is reached under "▾ 149" at 142's foot) */
+  it('pin: Saber on 142 with "▾ 149" opened: Osprey is a short row, opened to one line — 142\'s; a pick closes it, no note', async () => {
     signInAs('saber')
     const p = panel()
-    await p.press('#accFilter')
-    await p.press('[data-ftick="sqn:u149"]')
+    await p.press('[data-fold="u149"]')
     const row = p.rowOf(PID.osprey)
     expect(row, 'listed under 149\'s heading').not.toBeNull()
     expect(row!.querySelector('.acc-main b'), 'no sign-in name').toBeNull()
