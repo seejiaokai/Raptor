@@ -1923,33 +1923,40 @@ function escRowAt(key: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`${list} ${who}`)
     ?? document.querySelector<HTMLElement>(`.od-row-on${who}`) ?? document.querySelector<HTMLElement>(who)
 }
-/* …AND WHERE THE KEYS GO ONCE ESCAPE HAS CLOSED IT (useEscRow's `back` — fix round 2, the read of four on round 1: Fable 2
-   = Astra 2). A row under a squadron's heading: that exact row's button where it is still drawn; where it is not — the
-   group stood open only because it held the open row (the search that opened it since cleared, or the man carried there
-   by a regrouping: R5), and folded back as he left it the moment the row closed (R4 — no heading press is made up to
-   keep the keys) — that group's heading, the nearest thing still on the page where he was working (the design guide §2:
-   the opener, or the nearest sensible place when it is gone). Never his other copy on People: he did not open that one.
-   A row in the Archived fold stays drawn when it closes: its own button, found as before.
-   A ROW ON PEOPLE WHOSE MAN HAS LEFT PEOPLE AS IT CLOSES, AND A GROUP'S ROW WHOSE MAN HAS LEFT THAT GROUP (fix round 3 —
-   the read of four on round 2, Fable 1: a Plan holder opened on People, his Plan gone with nothing redrawn, Escape — the
-   keys were left on the page body): `under(u)` — his row in that squadron's group where it is drawn, else that group's
-   heading. A People row: his People button; gone, `under` his home today. A group's row: `under` its squadron, else
-   `under` his home today. Still nothing (no group holds him and no heading is drawn — his squadron's only man gone
-   unseen, so its heading went; or the page's own man archived unseen): his row wherever the page still draws it; else,
-   for the page's own man now archived, the Archived fold's button — the heading over his row, as a group's is; else the
-   search box, which the page always draws. Never the page body. */
+/* …AND WHERE THE KEYS GO ONCE ESCAPE HAS CLOSED IT (useEscRow's `back`). ONE EXIT (fix round 4 — the read of four on
+   round 3, R4-1 and R4-2; his D2404, D2238: the same promise had broken three times here, each time on a road that
+   returned before the last resorts): the function only LISTS candidates, in order, and its one tail returns the first
+   the page draws. Every key — People's, a group's, the Archived fold's — goes through that tail, and the search box,
+   which the page always draws, is always last: so the answer is never nothing, never the page body.
+   THE ORDER, FOR EVERY KEY:
+   1. HIS PLACE, where the row was open — that exact row's button where it is still drawn; else the heading over that
+      list: a group's heading (the group stood open only because it held the open row, and folded back as he left it
+      the moment the row closed — R4, fix round 2's R2-2: no heading press is made up to keep the keys), or the Archived
+      fold's button for a row opened in that fold (R4-1: the man deleted unseen, the fold still standing over other
+      men). People has no heading. The nearest thing still on the page where he was working (the design guide §2: the
+      opener, or the nearest sensible place when it is gone); never another copy of the man while a row or heading of
+      his place stands (round 2: never his other copy on People — he did not open that one).
+   2. WHERE HE STANDS TODAY (fix round 3's R3-1 — a Plan gone, a move, with nothing redrawn): his row under his home's
+      heading where it is drawn, else that heading.
+   3. His row wherever the page still draws it.
+   4. The Archived fold's button — ONLY for a man that fold holds: archived, NOT deleted, of the page's own squadron
+      (R4-2: for any other man, Enter there would open other men's archived records).
+   5. The search box.
+   (A man moved between two other squadrons unseen: the old squadron's heading, step 1, comes before his row where he
+   now stands, step 2 — round 3's order, kept: the keys stay where he was working.) */
 function escBackAt(key: string): HTMLElement | null {
   const cut = key.indexOf('|'), at = key.slice(0, cut), pid = key.slice(cut + 1)
-  if (at === ARCH_AT) return escRowAt(key)?.querySelector<HTMLElement>('.acc-tap') ?? null
   const folds = '[data-testid="acc-folds"]', who = `.acc-row[data-person="${CSS.escape(pid)}"] .acc-tap`
-  const under = (u: string | null): HTMLElement | null => (!u ? null
-    : document.querySelector<HTMLElement>(`${folds} .acc-list[data-unit="${CSS.escape(u)}"] ${who}`)
-      ?? document.querySelector<HTMLElement>(`${folds} [data-fold="${CSS.escape(u)}"]`))
-  const home = (): HTMLElement | null => under(homeOn(pid, todayIso()))
-  return (at === PEOPLE_AT ? document.querySelector<HTMLElement>(`[data-testid="acc-groups"] ${who}`) ?? home() : under(at) ?? home())
-    ?? document.querySelector<HTMLElement>(who)
-    ?? (P(pid)?.archived && !foreignHere(pid) ? document.getElementById('accArchToggle') : null)
-    ?? document.getElementById('accFind')
+  /* a squadron's group: his row in it, then its heading */
+  const under = (u: string | null): string[] => (!u ? []
+    : [`${folds} .acc-list[data-unit="${CSS.escape(u)}"] ${who}`, `${folds} [data-fold="${CSS.escape(u)}"]`])
+  const ARCH_HEAD = '#accArchToggle', man = P(pid)
+  const place = at === ARCH_AT ? [`#accArchList ${who}`, ARCH_HEAD]
+    : at === PEOPLE_AT ? [`[data-testid="acc-groups"] ${who}`] : under(at)
+  const archHoldsHim = !!man?.archived && !man.deleted && !foreignHere(pid)
+  const order = [...place, ...under(homeOn(pid, todayIso())), who, ...(archHoldsHim ? [ARCH_HEAD] : []), '#accFind']
+  for (const sel of order) { const el = document.querySelector<HTMLElement>(sel); if (el) return el }
+  return null
 }
 /* the words on a group's heading, the arrow as the Archived fold's: "▸ 142 · 38 people" (D2629; W6.folded) */
 const foldWords = (f: UsersFold, open: boolean): string => `${open ? '▾' : '▸'} ${f.head}`

@@ -507,6 +507,67 @@ describe('fix round 3, R3-1 — Escape on a row whose man has left the place it 
   })
 })
 
+/* FIX ROUND 4 (the brief docs/superpowers/briefs/2026-11-30-msq-s2-u3-fix4-brief.md — the read of four on round 3: Fable 1
+   = Opus 1 = Astra 1, and Astra 2; their proofs kept). Round 3's last resorts were not reached by a row opened in the
+   Archived fold (R4-1), and its Archived-fold step took a deleted man (R4-2). The function now has one exit: a list of
+   candidates in order, the first one drawn, the search box always last. Each seen failing first on round 3 as built. */
+describe('fix round 4 — Escape\'s one exit: the Archived fold\'s rows too, and its button only for a man it holds', () => {
+  const esc = async () => { await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) }) }
+  const archRow = (p: ReturnType<typeof panel>, pid: string) => p.$(`#accArchList .acc-row[data-person="${pid}"]`)
+  /* Kestrel opens an archived man's row in the Archived fold, the keys inside it… */
+  const openInFold = async (p: ReturnType<typeof panel>, pid: string) => {
+    await p.press(p.$('#accArchToggle'))
+    await p.press(archRow(p, pid)!.querySelector('.acc-tap'))
+    const cancel = archRow(p, pid)!.querySelector<HTMLElement>('#accArCancel')!
+    cancel.focus()
+    expect(document.activeElement, 'the premise: the keys in the opened row').toBe(cancel)
+  }
+  /* …and he is deleted with nothing redrawn (not awaited: a wait here would let the page draw before the Escape) */
+  const deletedUnseen = (p: ReturnType<typeof panel>, pid: string) => {
+    expect(deletePerson(pid), 'deleted, nothing redrawn').toBeNull(); reload()
+    expect(archRow(p, pid), 'the premise: the screen still shows him').not.toBeNull()
+  }
+  it('R4-1, the fold still standing: Merlin and Osprey archived; Kestrel opens Merlin in the Archived fold; Merlin is deleted with nothing redrawn; Escape: closed, his row gone, the keys on the Archived fold\'s button', async () => {
+    signInAs('kestrel')
+    expect(archivePerson('mer9').bad).toBeNull(); reload()
+    expect(archivePerson(PID.osprey).bad).toBeNull(); reload()
+    const p = panel()
+    await openInFold(p, 'mer9')
+    deletedUnseen(p, 'mer9')
+    await esc()
+    expect(p.$('.acc-edit')).toBeNull()
+    expect(p.$('.acc-row[data-person="mer9"]'), 'no row of his anywhere on the page').toBeNull()
+    expect(archRow(p, PID.osprey), 'the fold still stands over Osprey, as he left it').not.toBeNull()
+    expect(document.activeElement).toBe(p.$('#accArchToggle'))
+  })
+  it('R4-1, the fold gone with him: Merlin the only archived man, opened there and deleted with nothing redrawn; Escape: closed, no Archived fold left, the keys in the search box', async () => {
+    signInAs('kestrel')
+    expect(archivePerson('mer9').bad).toBeNull(); reload()
+    const p = panel()
+    await openInFold(p, 'mer9')
+    deletedUnseen(p, 'mer9')
+    await esc()
+    expect(p.$('.acc-edit')).toBeNull()
+    expect(p.$('#accArchToggle'), 'no Archived fold left').toBeNull()
+    expect(document.activeElement).toBe(p.$('#accFind'))
+  })
+  it('R4-2: Merlin archived, so the Archived fold stands; Kestrel opens Osprey on People; Osprey is archived and deleted with nothing redrawn; Escape: closed, the keys in the search box — never on the Archived fold, which does not hold him', async () => {
+    signInAs('kestrel')
+    expect(archivePerson('mer9').bad).toBeNull(); reload()
+    const p = panel()
+    await p.press(p.ownRow(PID.osprey)!.querySelector('.acc-tap'))
+    p.ownRow(PID.osprey)!.querySelector<HTMLElement>('#accEdCancel')!.focus()
+    expect(archivePerson(PID.osprey).bad, 'Osprey archived').toBeNull(); reload()
+    expect(deletePerson(PID.osprey), '…and deleted').toBeNull(); reload()
+    expect(p.ownRow(PID.osprey), 'the premise: the screen still shows him on People').not.toBeNull()
+    await esc()
+    expect(p.$('.acc-edit')).toBeNull()
+    expect(p.$(`.acc-row[data-person="${PID.osprey}"]`), 'no row of his anywhere on the page').toBeNull()
+    expect(p.$('#accArchToggle')!.getAttribute('aria-expanded'), 'Merlin keeps the fold on the page, folded').toBe('false')
+    expect(document.activeElement).toBe(p.$('#accFind'))
+  })
+})
+
 /* B — the page's own style sheets put into the test's page (jsdom reads a sheet's plain rules in their order and none
    inside a width rule, so this is the page wider than a phone). The gap itself is the walk's to see. */
 describe('fix round 1, B — a short row says his role in words on a desktop too (drawn u6-d-folded-crop, s2-16-d-admin-opened-crop; walker D\'s F1 and L3)', () => {
