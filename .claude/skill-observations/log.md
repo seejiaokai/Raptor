@@ -2072,6 +2072,7 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** Both code-reader helpers were told to write their whole report to a scratch file; the file tool refused each, saying subagents should return findings as text. Each returned the report in its final message, which the host saved by hand. The drawing-check helper wrote its report file without trouble, so the refusal is not constant.
 **Suggested improvement:** A reader brief asks for the report both ways — written to the named file where the tool allows it, and returned whole in the final message — and the host saves the returned copy when the file is missing. The working note that says helper reports are written to a file gets the same line.
 **Principle:** When a delegated worker's output must survive, ask for it on two channels and check which one arrived, since a tool can refuse one of them without warning.
+met again 30 Nov 26 (chat 224, U4's drawing helper): its `REPORT.md` was refused by the file tool though its pictures and scripts were written; it returned the whole report as text, the host saved it. Guard, again: a brief that names a report file says "write it with the shell, and return it whole as your final reply" — the host's brief template, not each brief's memory.
 
 ### Observation 1100: A walker resumed after the app restarts loses its file writes — the host saves its report
 
