@@ -30,7 +30,8 @@ const MV = ['', '', 'move', 'del']
 
 /* the lines: Q22 and Q28 in the words the second fresh Fable gave (2026-12-01-day-window-combinations-words.md), drawn in the
    refusal look (Q33's recommendation); Q27, Q30, Q31 its "keep" lines, amber; Q29 the app's own line, read off the real window */
-const L_OML = 'OML holds 11 Nov, so leave can’t go on it'
+/* (Q22's verb is the app's own "go over" — a fresh Fable's review, 1 Dec 26; the morning-only form: "OML (AM) holds 11 Nov, so leave can’t go over it") */
+const L_OML = 'OML holds 11 Nov, so leave can’t go over it'
 const L_SAME = 'Cutter already has a whole-day LL'
 const L_TWO = 'Replaces Cutter’s AM LL and PM OL with a whole-day CCL. Tap CCL again to go ahead.'
 const L_DAYS = 'Changes this course to LL on all 4 days and replaces Cutter’s AM CCL on Wed 9 Dec. Tap LL again to go ahead.'
