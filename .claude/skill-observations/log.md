@@ -2001,3 +2001,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** A design helper redrew 18 screens and listed five readings it made where the brief was silent. One (a set-hours leave's card without the 8 leave buttons) contradicted a ruling he had given an hour earlier (every placed leave always shows them). The host turned the reading into a question with a recommendation to keep it, instead of checking it against the rulings; he caught it ("didn't we say to have the 8 leave buttons on it too?").
 **Suggested improvement:** When a helper hands back readings, check each against the rulings recorded this session (and the full rows) before anything reaches him: a reading a ruling settles is a defect to redraw, never a question; only a reading no ruling covers becomes a question.
 **Principle:** A helper's assumption that conflicts with a stated decision is a bug in the output, not an open question; triage handed-back assumptions against the decision record before asking the decision-maker.
+
+### Observation 1134: An icon or a label convention proposed for a control must be checked against what the app and its people already read it as
+
+**Status:** OPEN
+**Date:** 30 Nov 26
+**Session context:** chat 222, the Leave War day window's per-card controls (numbered past 1133, held by another branch)
+**Skill:** impeccable
+**Type:** open-source
+**Phase/Area:** shaping a control's affordance (icons, button words)
+
+**Issue:** Three rounds were spent on one control. "Edit" versus "Edit…" (the ellipsis meaning "opens a window") was read by the non-technical owner the opposite way round; then his proposed "i" icon turned out to be already used elsewhere in the app for "info only", found only by a search after he proposed it; then two cards wearing different icons for the same idea of "edit" read as inconsistent until every card carried the same pair.
+**Suggested improvement:** In the shape step, before proposing an icon or a label convention: search the codebase for every existing use of that glyph or word; prefer conventions an ordinary user reads without training (a distinct icon per action) over typographic ones (a trailing ellipsis); and give every card of a list the same set of controls, varying what each does by kind, not which controls appear.
+**Principle:** A sign means what its readers already take it to mean — check the product's own uses and its least technical user's reading before choosing it, and keep the set of controls identical across sibling items.
