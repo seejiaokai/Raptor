@@ -601,14 +601,14 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
    data-aln (a pending edit previewing the AL it will go out as) resolves
    through the SAME rules, so published marks and their preview can never
    disagree about what colour an AL is. */
-[data-alc],[data-aln]{--alc:#E5872B}       /* any AL past the palette — a visible mark beats an unset var */
-[data-alc="1"],[data-aln="1"]{--alc:#3BC6E8}   /* AL1 · cyan blue */
-[data-alc="2"],[data-aln="2"]{--alc:#E5C24A}   /* AL2 · amber */
-[data-alc="3"],[data-aln="3"]{--alc:#3DE86B}   /* AL3 · bright green */
-[data-alc="4"],[data-aln="4"]{--alc:#FFFFFF}   /* AL4 · white */
-[data-alc="5"],[data-aln="5"]{--alc:#B388FF}   /* AL5 · purple */
-[data-alc="6"],[data-aln="6"]{--alc:#FF7FC4}   /* AL6 · pink */
-[data-alc="7"],[data-aln="7"]{--alc:#E5872B}   /* AL7 · orange — off green so it can't be read as AL3 */
+[data-alc],[data-aln]{--alc:#FF7FC4}       /* AL8 and every later AL share AL7's pink (D2619, D2982) */
+[data-alc="1"],[data-aln="1"]{--alc:#F8F337}   /* AL1 · lemon */
+[data-alc="2"],[data-aln="2"]{--alc:#FF9548}   /* AL2 · orange — stays though Personal Inputs shares it (D2738) */
+[data-alc="3"],[data-aln="3"]{--alc:#4FEBC8}   /* AL3 · mint */
+[data-alc="4"],[data-aln="4"]{--alc:#D9B3FF}   /* AL4 · lilac */
+[data-alc="5"],[data-aln="5"]{--alc:#3DE86B}   /* AL5 · green — stays (D2736) */
+[data-alc="6"],[data-aln="6"]{--alc:#19AFFE}   /* AL6 · azure */
+[data-alc="7"],[data-aln="7"]{--alc:#FF7FC4}   /* AL7 · pink (his seven: [AL-LOOK], D2619) */
 /* A CHANGED PUCK GETS A TAG, NEVER A RING (owner, D92 + D93, 24 Sep 26 — "why dont u just a do solid AL3 chip and
    not box up the whole puck? people might think that behind the AL3 green ring there is a hidden warning"). A
    puck's EDGE carries only its warnings (the amber, grey and red rings, the dashed late show, the dotted crew-rest

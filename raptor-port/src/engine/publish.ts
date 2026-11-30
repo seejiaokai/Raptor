@@ -1173,14 +1173,13 @@ export function dayVersions(di:any){di=+di;
    sequence's per-day label ('Original', 'AL1' …). Draft ('d:<id>') vers are
    relabelled by drafts.ts:draftVerLabel BEFORE they reach here. */
 export function verLabel(ver:any){return ver==='live'?'Live':verSeqLabel(verSeq(ver));}
-/* AL1 cyan · AL2 amber · AL3 bright green · AL4 white · AL5 purple · AL6 pink ·
-   AL7 orange. Every entry has to read as an ALn tag in dark ink (#08131b) on top
-   of itself, so the ramp stays light and saturated — the old AL5 magenta (#C21E93)
-   was too dark for its own tag. Orange moved 6→7 to make room for the pink; it
-   stays off green so it can never be misread as AL3, and it is the last entry,
-   which alColor() also hands to any AL past the palette.
-   Must stay in step with the [data-alc="n"]{--alc:…} rules in the stylesheet. */
-export const AL_COLORS:any[]=['','#3BC6E8','#E5C24A','#3DE86B','#FFFFFF','#B388FF','#FF7FC4','#E5872B'];
+/* HIS SEVEN ([AL-LOOK], D2619, 26 Nov 26 — the try-out's swatches he tapped in): AL1 lemon · AL2 orange · AL3 mint ·
+   AL4 lilac · AL5 green · AL6 azure · AL7 pink. AL2 stays orange though Personal Inputs shares it (D2738); AL5 stays
+   green (D2736); no colour-blind switch (D2735). Pink is the last entry, which alColor() also hands to any AL past the
+   palette: AL8 and every later one share AL7's pink (D2619, D2982 — set aside D362's "AL7's orange"). Every entry
+   still reads under dark ink (#08131b), the version tag's letters (publish.test.ts holds 4.5:1).
+   Must stay in step with the [data-alc="n"]{--alc:…} rules in the stylesheet (ui/al-colours-css.test.ts holds it). */
+export const AL_COLORS:any[]=['','#F8F337','#FF9548','#4FEBC8','#D9B3FF','#3DE86B','#19AFFE','#FF7FC4'];
 export function alColor(n:any){return AL_COLORS[n]||AL_COLORS[AL_COLORS.length-1];}
 export function pendCount(){return Object.keys(SCHED.pending).length;}
 /* alAttr runs per cell on every repaint — thousands of calls — so its
