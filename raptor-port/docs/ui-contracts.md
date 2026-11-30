@@ -7319,8 +7319,14 @@ live men as short rows, A to Z, with no grey number and no column heads (N4); th
 on the list. The search finds another squadron's man by his callsign only, never his sign-in (Q9), and opens the heading
 holding a match; a press on a heading during a search holds until the search changes; cleared, each heading is again as
 he left it. A Plan holder of the page's squadron stands on People and under his home's heading too; one opened row a
-page — opening him in one place closes the other. The heading holding his open row stays drawn open while the row is
-open, whatever the search does; a heading he folds over a row open in it closes that row as its Cancel does — nothing
+page — opening him in one place closes the other. **While a search is typed (U4, his D2992–D2995):** every group with
+no match hides — Waiting stays while anyone waits — and where nothing matches one "Nobody matches." stands alone, never
+two; counts stay whole; one matcher decides every group (R5). The heading holding his open row stays open while the row
+is open, but hides with its group when nothing in it matches — the row held, its typing kept, still counted by the
+guard, back on clearing. The Archived fold keeps his choice across a search (a bell landing on a man not archived still
+shuts it, as before). The page's order: Waiting, People, Archived, then the squadron headings; a rule under Waiting, and
+a rule above the headings only where People or Archived stands above them (never two rules in a row); "People" never
+folds. Pinned by `ui/msq-s2-u4-model.test.ts`, `ui/msq-s2-page.test.tsx`. A heading he folds over a row open in it closes that row as its Cancel does — nothing
 written, no note (E9h). A Plan line's tap about another squadron's live man opens his heading, his row ringed (Q4). The
 Archived fold holds the page's own squadron's men alone. No short row's markup carries an account id.
 **"Edit on 142 →"** (N5): on another squadron's man's opened short row, right of Save · Cancel in the roles fold's link
