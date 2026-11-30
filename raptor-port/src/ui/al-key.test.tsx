@@ -133,6 +133,27 @@ describe('[AL-LOOK] step 5 — the "Changed in" line', () => {
     expect(el(dayPreviewHTML(MON, dv, false)).querySelector('.alkey')).toBeNull()
   })
 
+  /* [AL-LOOK] STEP 6 (plan §3 step 6, roll-call 39a; his D3017: "Publish ALn" wears no amendment colour, its words kept) —
+     a guard: at AL1, AL6 and AL8 (past the palette) the week's and the board's "Publish ALn" keep their words and their
+     locked state, and carry no mark attribute for the word rules to catch */
+  it('step 6: "Publish ALn" keeps its words and its locked state, and wears no amendment mark, at AL1, AL6 and AL8', () => {
+    publishDay(MON)
+    for (let n = 1; n <= 8; n++) {
+      writeText(NOTE, `CHANGE ${n}`)
+      if ([1, 6, 8].includes(n)) {
+        for (const [face, root] of [['week', weekEdit()], ['board', board()]] as const) {
+          const b = root.querySelector('.dalpub')
+          expect(b?.textContent, `${face} at AL${n}`).toBe(`Publish AL${n}`)
+          expect(b?.classList.contains('locked'), `${face}: locked while unsigned`).toBe(true)
+          expect(b?.hasAttribute('data-alc') || b?.hasAttribute('data-aln'), `${face}: no amendment mark`).toBe(false)
+        }
+        sign(MON)
+        expect(weekEdit().querySelector('.dalpub')?.classList.contains('locked'), 'signed: pressable').toBe(false)
+      }
+      publishAL(MON)
+    }
+  })
+
   it('a version with no signers recorded still gets its key (its own call, not inside the Signed line)', () => {
     stageMonday(false)
     const a = SCHED.als.find((x: any) => +x.di === MON && +x.seq === 2)
