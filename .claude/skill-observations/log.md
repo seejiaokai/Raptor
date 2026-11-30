@@ -2661,3 +2661,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Suggested improvement:** A short skill or checklist for a long branch's bring-in, in order: (1) a dry run of the rulings tool against main for number clashes, and renumber on the branch first; (2) every settle step as a re-runnable script; (3) each limit at one side's value in the merge, the raise in the next docs-only commit; (4) commit the merge locally and run the document check against the new base before pushing, for checks main gained meanwhile.
 **Principle:** In a merge across a long gap, settle what changes identities (numbers, ids) on the branch before merging, keep each settle step re-runnable, and judge the result against the new base, not the old one.
 - Met again 1 Dec 26 (chat 228, the next bring-in, 24 commits): main moved by 2 commits during the ~40 minutes of settling and checking, so the pushed tip clashed with main and GitHub ran no checks — seen only because the pull request read CONFLICTING. A second, small bring-in and a second limit raise followed, and the tip already sent to the waiting chat had to be corrected. Guard: (5) just before the push, `git fetch origin main` and require `git rev-list --count HEAD..origin/main` to be 0; if not, bring the new commits in first; only then send the tip to the chats waiting on it.
+
+### Observation 1139: A wait loop that greps a helper's transcript for its hand-back tool's name fires on the reminder that names it
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** Chat 226's unattended night (S2 U4's FULL check): the host waited inside its turn on background helpers by grepping each helper's transcript file for the hand-back tool's name.
+**Skill:** overnight
+**Type:** open-source
+**Phase/Area:** Part 2 — waiting on a background helper inside the turn
+
+**Issue:** The first wait loop matched the bare tool name, which also appears in the system reminder every helper receives ("Your final report is delivered through …"), so it reported a helper finished while it was still working; the host then tried to extract a report that did not exist yet. (Numbered past 1138, seen on another branch.)
+**Suggested improvement:** In Part 2's waiting line, say: wait on the helper's actual call — the tool-use record with that name (`"type":"tool_use",…,"name":"<tool>"`), never the bare name — and check the extracted reply carries a token from the brief's last section before saving it.
+**Principle:** A completion signal searched for as text must be matched in the shape only the completing event writes, never by a word the instructions to the worker also contain.
