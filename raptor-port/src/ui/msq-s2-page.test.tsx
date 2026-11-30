@@ -294,6 +294,57 @@ describe('R3a — the Archived fold keeps his choice across a search (A5)', () =
     await p.press(p.$('#accArchToggle'))
     expect((p.$('#accArCs') as HTMLInputElement | null)?.value).toBe('Wizard')
   })
+  /* FIX ROUND 1 OF U4 (the fresh Opus reader's finding 1, the fresh Fable reader's finding 2 — their proofs, made tests):
+     "a group holding his open row is never folded by the search" (the orchestrator's decision 3) holds for the Archived
+     fold as for the squadron folds — clearing the search that opened it on his open row leaves it open on that row */
+  it('his open archived row in the fold the search "merlin" opened, a callsign typed; the search cleared — the fold still open on his row, his typing in it, counted, no note', async () => {
+    merlinArchived()
+    const p = panel()
+    await p.find('merlin')
+    await p.press(p.$('#accArchList .acc-row[data-person="mer9"] .acc-tap'))
+    await p.typeIn('#accArCs', 'Wizard')
+    expect(workOn('archrow'), 'the premise: counted').toBe(true)
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.find('')
+    expect({
+      open: p.$('#accArchToggle')!.getAttribute('aria-expanded'), typed: (p.$('#accArCs') as HTMLInputElement | null)?.value ?? null,
+      counted: workOn('archrow'), notes: notes(),
+    }).toEqual({ open: 'true', typed: 'Wizard', counted: true, notes: 0 })
+  })
+  it('control: a squadron fold the search opened on his open row (Ranger under 142 on 149\'s page) — cleared, still open on his row', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.find('ranger')
+    await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
+    expect(p.$('.acc-edit'), 'the premise: his row open').not.toBeNull()
+    await p.find('')
+    expect({ open: p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), row: !!p.rowIn('u142', PID.ranger)?.querySelector('.acc-edit') })
+      .toEqual({ open: 'true', row: true })
+  })
+  it('pin: no lasting change — his archived row opened in the fold the search opened, then closed; the search cleared — the fold shut again, as he left it before the search', async () => {
+    merlinArchived()
+    const p = panel()
+    await p.find('merlin')
+    await p.press(p.$('#accArchList .acc-row[data-person="mer9"] .acc-tap'))
+    expect(p.$('#accArCs'), 'the premise: his row open').not.toBeNull()
+    await p.press(p.$('#accArchList .acc-row[data-person="mer9"] .acc-tap'))
+    expect(p.$('#accArCs'), 'the premise: his row closed').toBeNull()
+    await p.find('')
+    expect([p.$('#accArchToggle')!.getAttribute('aria-expanded'), p.$('#accArchList')]).toEqual(['false', null])
+  })
+  it('pin: his own press on "▾ Archived" during the search folds it over his open row; the search cleared — still folded, held, counted, no note; opened again, his typing there', async () => {
+    merlinArchived()
+    const p = panel()
+    await p.find('merlin')
+    await p.press(p.$('#accArchList .acc-row[data-person="mer9"] .acc-tap'))
+    await p.typeIn('#accArCs', 'Wizard')
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press(p.$('#accArchToggle'))
+    await p.find('')
+    expect({ list: p.$('#accArchList'), counted: workOn('archrow'), notes: notes() }).toEqual({ list: null, counted: true, notes: 0 })
+    await p.press(p.$('#accArchToggle'))
+    expect((p.$('#accArCs') as HTMLInputElement | null)?.value).toBe('Wizard')
+  })
 })
 
 describe('R7 — the open row when his own search hides its group (the orchestrator\'s decision 3)', () => {

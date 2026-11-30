@@ -1346,9 +1346,13 @@ const Cols = () => (
    page's one judging of the draw (useOpenWorkJudged), which closes the row there, silently, so no second writer can bring
    it back open; Give access is left as it is. And a landing on the man whose row is open brings him into view by the
    search: listed with the search empty → the search cleared (as before); else, where the search as it stands finds him
-   (`foundNow`) → kept (the seventh round); else → the search reads his callsign, so it finds him (Astra-7 #2, opus2-7 #3).
-   The Filter's ticks are never touched: where a tick hides him, his row stays held out of sight, as before (the plan's
-   §3).
+   (`foundNow`) → kept (the seventh round); else → the search cleared too (U4's fix round 1 — the fresh Fable reader's
+   finding 1, the build brief's R9). It read his callsign once (Astra-7 #2, opus2-7 #3), from before U3's folds; since
+   them every live man stands on some list with no search, so he is unlisted only where a Filter tick hides him — and the
+   search only narrows what the ticks leave, so his callsign could never bring him into view, and since U4 a typed search
+   hides every group with no match: the page under the top row went to "Nobody matches." alone, behind a search he never
+   typed. The Filter's ticks are never touched: where a tick hides him, his row stays held out of sight, as before (the
+   plan's §3; whether a bell tap should let go of a hiding tick is his question, not built).
    A LANDING ON A MAN IN ONE OF THE OTHER SQUADRONS' GROUPS OPENS HIS GROUP FOR HIM (U3 — his D2730 Q4's last branch, the
    brief's R8), as it opens the Archived fold for an archived man: a Plan line about a man of another squadron who stands
    on no list of the page's own (his Plan ended — "Plan of 149 ended", made a member, made a master admin, moved to 150)
@@ -1359,9 +1363,10 @@ const Cols = () => (
    the page's ONE write of open work the man to open (`openFor`, for this draw only — useOpenWorkJudged takes it under
    openWork's own check, never a second writer: the plan's §2.3). Ringed as every landing is (decision 6). */
 type Ring = { seq: number; pid: string; on: boolean; open?: true } | null | undefined
-/* what a landing does to the search: '' clears it, null keeps it, else it reads his callsign (the comment above) */
+/* what a landing does to the search: '' clears it, null keeps it — kept only where the open man is off the list with no
+   search yet found by the search as it stands; cleared wherever else (the comment above) */
 const landingSearch = (open: string | null, pid: string, listed: (pid: string) => boolean, found: (pid: string) => boolean): string | null =>
-  open !== pid || listed(pid) ? '' : found(pid) ? null : cs(pid)
+  open !== pid || listed(pid) || !found(pid) ? '' : null
 /* a new tap's writes to the page around the list — the search, the ticks (only where it opens his row), the Archived
    fold, his group (the comment above); a function of its own, so the hook's own control flow stays small (the code
    check) */
@@ -1372,7 +1377,10 @@ type LandWrites = {
 /* (THE ARCHIVED FOLD — U4's R3a: its two layers are the folds' own, under ARCHIVED. A landing sets his choice with no
    search as the landing always set the fold: open for an archived man (R9 — so clearing a later search keeps it open),
    shut for any other — kept as before U4, pinned by msq-s2-rejudge4 §22 — and lets go of his press on it during the
-   search as it stood, as a change of the search does. Only his own searches keep his choice across them: A5) */
+   search as it stood, as a change of the search does. Only his own searches keep his choice across them: A5. And
+   wherever the landing changes the search, his presses on every group during the search as it stood are let go too, as
+   his own change of the search lets them go — none carried into a search he did not type: U4's fix round 1, the fresh
+   Fable reader's finding 1) */
 function landWrites(r: { pid: string; open?: true }, open: string | null, w: LandWrites): void {
   const to = r.open ? '' : landingSearch(open, r.pid, w.listed, w.found)
   if (to !== null) w.setFind(to)
@@ -1383,7 +1391,7 @@ function landWrites(r: { pid: string; open?: true }, open: string | null, w: Lan
     const q = { ...f.q }
     delete q[ARCHIVED]
     const tap = { ...f.tap, [ARCHIVED]: arch, ...(u ? { [u]: true } : {}) }
-    return { tap, q: u ? {} : q }
+    return { tap, q: u || to !== null ? {} : q }
   })
 }
 function useRingLanding(ring: Ring, open: string | null, w: LandWrites): { ringPid: string | null; closedNow: boolean; openFor: string | null } {
@@ -2266,7 +2274,18 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
               setFind(e.target.value)
               /* (his presses on the groups during the search as it stood let go — Folds' `q`, the Archived fold's with
                  them; his taps with no search kept, so clearing puts every fold back as he left it — U4's R3a, A5) */
-              setFolds(fo => (Object.keys(fo.q).length ? { ...fo, q: {} } : fo))
+              /* …EXCEPT THAT THE ARCHIVED FOLD SHOWING HIS OPEN ROW STAYS OPEN ON IT (U4's fix round 1 — the fresh Opus
+                 reader's finding 1, the fresh Fable reader's 2): the group holding his open row is never folded by the
+                 search (the orchestrator's decision 3), and an archived man's row has no place the model can hold
+                 (openPlace: none), so a fold the search opened on him would fold shut the moment the search changes.
+                 Made his choice with no search here, at the change, only while the fold is open with his row drawn in
+                 it: a row he closed first leaves nothing behind (the fold back as he left it), and his own press on
+                 "▾ Archived" during the search still folds it over the row, held and counted (R3a's pin) */
+              const keepArch = drawn && !!editing && !!P(editing)?.archived && archOpenNow
+              setFolds(fo => {
+                const n = Object.keys(fo.q).length ? { ...fo, q: {} } : fo
+                return keepArch && !n.tap[ARCHIVED] ? { ...n, tap: { ...n.tap, [ARCHIVED]: true } } : n
+              })
             }} /></div>
           <UsersFilterBox f={filt} onChange={setFilt} unit={unit} cats={view.cats} />
         </div>
