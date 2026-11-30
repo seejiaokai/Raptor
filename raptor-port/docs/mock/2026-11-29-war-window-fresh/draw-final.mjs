@@ -173,8 +173,8 @@ const FRAMES = [
      clicking the 2 new input and edit icons" (30 Nov 26): one day, Cutter's Tue 1 Dec, step by step; "Tap" marks the next press */
   ...(() => {
     const D = { role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'p' }
-    const ll = (on, kind = 'LL') => ({ box: `c k-${kind.toLowerCase()} s-a whole`, t: kind, main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: [on ? 'penOn' : 'pen'], rmk: true, ...(on ? { edit: { dur: 'AM', leave: kind, tail: 'range' } } : {}) })
-    const cse = { box: 'c k-cse s-a whole', t: 'CSE', main: 'PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: ['win3'], rmk: true }
+    const ll = (on, kind = 'LL') => ({ box: `c k-${kind.toLowerCase()} s-a whole`, t: kind, main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: ['win3', on ? 'penOn' : 'pen'], rmk: true, ...(on ? { edit: { dur: 'AM', leave: kind, tail: 'range' } } : {}) })
+    const cse = { box: 'c k-cse s-a whole', t: 'CSE', main: 'PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: ['win3', 'pen'], rmk: true } /* both icons on every card, his D2986 */
     return [
       { ...D, id: 's1-empty-day', add: { dur: 'AM', keepRmk: true, label: 'Add' }, cards: [], marks: [['.fr-addzone [data-testid="bid-LL"]', 'Tap', 't']] },
       { ...D, id: 's2-one-leave', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(true)], marks: [['.rd-addbtn', 'Tap', 't']] },
