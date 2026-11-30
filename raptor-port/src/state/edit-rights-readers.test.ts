@@ -62,6 +62,7 @@ const INVENTORY: Record<string, { n: Partial<Record<keyof typeof Q, number>>; ki
   /* ---- own: his own squadron's page ---- */
   'ui/inputedit.tsx': { n: { canEditSched: 2, canEditOwn: 11 }, kind: ['own', 'schedule'], why: 'the Inputs window\'s scheduler powers are his own squadron\'s page\'s (the save door then judges each man\'s squadron); Admin → Data\'s two clears act on the schedule in view\'s planning notes and change history (R-O5) — schedule' },
   'ui/InputWindow.tsx': { n: { canEditOwn: 6, adminOfUnit: 1 }, kind: ['own', 'named'], why: 'the Inputs window, his own squadron\'s page; an input of a squadron he is not an admin of opens read only (adminOfUnit of its squadron)' },
+  'state/inputsqn.ts': { n: { canEditOwn: 1, adminOfUnit: 1 }, kind: ['own', 'named'], why: 'foreignInput — the Input window\'s own read-only test above, copied by name for the moved man\'s open record (the guard rail\'s K10-a; K10-d makes the window import it, and its own copy then leaves): an admin signed in, and an admin of none of the input\'s squadrons' },
   'ui/InputsCal.tsx': { n: { canEditOwn: 1 }, kind: ['own'], why: 'the Inputs calendar, his own squadron\'s page' },
   'ui/InputsPage.tsx': { n: { isAdmin: 3, canEditOwn: 1 }, kind: ['own', 'role'], why: 'the Inputs page\'s person filter; isAdmin — its gear (the window it opens asks adminOfUnit of its squadron)' },
   'ui/caldrag.ts': { n: { canEditOwn: 3 }, kind: ['own'], why: 'the Inputs calendar\'s drag, his own squadron\'s page' },
