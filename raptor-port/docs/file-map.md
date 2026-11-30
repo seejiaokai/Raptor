@@ -3,7 +3,9 @@
 1 Dec 26 on `claude/msq-s2-u4-225` (chat 226 — S2 step U4's FULL check; no source file changed by the walk). **New:** the
 drawing check's part list `scripts/drawcheck/specs/msq-s2-u4.mjs` (Admin → Users' search states against his four
 answered drawings, desktop and phone) and its records `docs/mock/2026-11-30-msq-s2-u4-questions/drawcheck/`; the four
-walkers' scripts `scripts/handpass/n226/{d,e,p,q}/` (desktop and phone, worlds made by presses from chat 224's kit).
+walkers' scripts `scripts/handpass/n226/{d,e,p,q}/` (desktop and phone, worlds made by presses from chat 224's kit); fix
+round 1's browser test `e2e/cslong-users-fit.spec.ts` (with "at most 14 letters" showing, the Callsign/Name and Initials
+boxes stand on one line in "+ Add a person" and Give access, desktop at 125% and phone — run by the "users-fit" entry).
 
 29 Nov 26 on `claude/view-only-look-220` (chat 220 — his D2617 look at View-only Sched, no app code changed). **New:** `scripts/handpass/vol220-look.mjs` (Tuesday published through the board, the Inputs late cut-off changed by its gear and put back, View-only Sched and Edit Schedule read after each, admin and member, desktop and phone; on `r3w-lib.mjs` and `r3w-a-lib.mjs`) and `vol220-explore.mjs` (the demo week's inputs and LATE marks, read only); the sheet `docs/handpass/2026-11-29-view-only-late-cutoff.md`; its pictures `docs/img/handpass/2026-11-29-view-only-late-cutoff/`.
 
