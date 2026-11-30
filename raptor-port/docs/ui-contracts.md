@@ -1052,19 +1052,30 @@ below, this wins; they are kept for their history and marked.**
   be filled (D2980), else a small empty place (`.algone`) after the people still on the row (D3010, D3011); on the
   board a sim's dashed "+" box (D3011). A deleted remark, a cleared area, a jet's stores all taken off (D3015) — a short
   line (dotted, solid) then the dot; on the board an emptied remark box keeps its grey hint with the short mark under
-  where the words began (D3020, the box's own background line). A deleted row: no mark (D3012). None in the board's
+  where the words began (D3020, the box's own background line). Any other board box an amendment empties with no hint
+  — a callsign, a mission, a time on a row with nobody on it, the working board's area and area time — keeps the same
+  short mark (D3018): its builder marks it `.alemp` (`board-html.ts alEmp`, asked in `boxHTML` and by the hand-built time
+  boxes; an R or B showing a suggestion or the standby dash counts as hinted), the stylesheet drawing the line or dot
+  from it — not while typed in, not over the missing-time outline (`.tg-miss`). A typed-name sim row's emptied seat:
+  the week's small place after the name on the board too (D3011). A deleted row: no mark (D3012). None in the board's
   OIL view (D3019). `html.ts goneAttr`, `goneTail`, `rowGone`, `goneSpots`, `storesGone`.
 - **A request filed after publishing:** while waiting, the dotted line under its name (the pill keeping its colours,
   D2981); once out, marked as any change of the amendment that carried it (D3013, narrowing D1784 —
-  `publish.ts inpAlAttr`, `html.ts unavMarkAtt`).
+  `publish.ts inpAlAttr`, `html.ts unavMarkAtt`). A record replaced since by an identical one (a Leave War re-file,
+  `inputs.ts frozenInputMatch`'s `same`) keeps the mark on the working face through the pair; a re-file a later
+  amendment then froze is not marked on either face (named limit, as a cascade's replacement and a man split out).
 - **A wave's changed Traffic:** the word "Traffic" on its button in the colour and line, on every page; in a look back
-  on the board the word itself, marked (D2976, D3014).
+  on the board the word itself, marked (D2976, D3014). Not in the board's OIL view, which drew no Traffic before (D3019).
+- **The outside squadron's typed sim crew name** (a sim row's free-text `who`): the day's record files it inside the
+  row's label key with its CX, flag and CX reason (`restore.ts dayKeys`), so a change of it through the text funnel is
+  marked under that label key (`slots.ts txtSet`; the history line keeps `.who`), and the crew name's words on the week
+  and the board read that key's mark. One entry, so a crew-name change also colours the row's label words, and a label,
+  CX or flag change also colours the crew name.
 - **The "Changed in" line** under the Signed line (week, View-only Sched, the board's strip): the day's amendments up to
   the version on screen, that one underlined, "ALn waiting" dotted on a working-copy face when the day has any change to
   go out; a screen reader hears the same words (`html.ts changedInHTML`).
-- **Not built, named:** the outside squadron's typed sim crew name (no screen types it; its text key's waiting mark is
-  dropped by the day's mark check, the record filing it in the row's label key); a typed box other than a remark
-  emptied on the board (D3018's board half: a box with no hint cannot tell it is empty in a stylesheet).
+- **Not built, named:** none of D3018's board boxes is left (built 1 Dec 26, above); an older request pill on the
+  board shows nothing (the builder's reading); a hidden medical row carries no mark, as before.
 
 **D488 (2 Oct 26):** the Amendments box has no Discard marks button; there is no substitute on the phone.
 Draft marks stay until first publication. Published changes use the existing AL / load doors.
