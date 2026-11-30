@@ -184,6 +184,12 @@ const FRAMES = [
       { ...D, id: 's7-now-ol', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(true, 'OL'), cse], marks: [['.rd-card[data-rd="1"] [data-fr="pen"]', 'Tap to close', 'l']] },
       { ...D, id: 's8-all-closed', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(false, 'OL'), cse], marks: [] },
       { ...D, id: 's9-one-hidden', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(false)], marks: [] },
+      /* his "why would the 2 icons be different" (30 Nov 26): the same two icons on both cards — the window icon, everything
+         in its own window; the pencil, the quick change in the card (a leave: Duration and leave buttons; a course: Duration only) */
+      { ...D, id: 's10-both-icons', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [{ ...ll(false), icons: ['win3', 'pen'] }, { ...cse, icons: ['win3', 'pen'] }],
+        marks: [['.rd-card[data-rd="1"] .rd-icons', '1', 'l'], ['.rd-card[data-rd="2"] .rd-icons', '2', 'l']] },
+      { ...D, id: 's11-course-pencil', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [{ ...ll(false), icons: ['win3', 'pen'] }, { ...cse, icons: ['win3', 'penOn'], edit: { dur: 'PM' } }],
+        marks: [['.rd-card[data-rd="2"] [data-fr="pen"]', '1', 'l'], ['.rd-card[data-rd="2"] [data-fr="edit"]', '2', 't']] },
     ]
   })(),
   { id: 'd26-am-folded', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'pd', add: { dur: 'PM', label: 'Add', fold: 'closed' },
