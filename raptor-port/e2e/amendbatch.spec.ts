@@ -8,7 +8,7 @@
    with the same puck's ring once the seat's amendment attributes are taken off — they must be identical — on the
    edit week and the board, a published change and a waiting one alike. jsdom paints nothing, so it lives here. */
 import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { test, expect, type Page } from '@playwright/test'
 import { login, go } from './app'
 
@@ -113,8 +113,9 @@ for (const vp of [{ label: 'desktop', width: 1440, height: 900 }, { label: 'phon
 const PHONE = { width: 402, height: 874 }, DESK = { width: 1536, height: 864 }
 const LEMON = 'rgb(248, 243, 55)', ORANGE = 'rgb(255, 149, 72)', MINT = 'rgb(79, 235, 200)'
 const OLDER = 'gr:0.0.str', NEWEST = 'gr:0.0.prog', WAITING = 'gr:0.0.end'
-/* the try-out's own clearance measure (the approved drawing's, D1494), read into the page as it is */
-const MEASURE = readFileSync(fileURLToPath(new URL('../docs/mock/2026-11-26-al-colours/src/measure.js', import.meta.url)), 'utf8')
+/* the try-out's own clearance measure (the approved drawing's, D1494), read into the page as it is; by __dirname, not
+   import.meta: Playwright loads the specs here as CommonJS, and one import.meta stops every browser test from loading */
+const MEASURE = readFileSync(join(__dirname, '../docs/mock/2026-11-26-al-colours/src/measure.js'), 'utf8')
 
 async function stageMonday(page: Page) {
   await page.evaluate(({ OLDER, NEWEST, WAITING }) => {
