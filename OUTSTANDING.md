@@ -244,6 +244,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [CHAT66-OPEN-ROUND] — his answer to the night of 11 Nov 26's question 1 (the bell) and that night's small round of questions, put to him only when he says (D994).
 
 **Checks and tooling**
+- [RULES-PAGES-TIGHTEN] — his D3000: once the batch has brought `main` in, Fable on his next account rewords the scheduler's, the Leave War's and People & accounts' rulings pages concisely, no rule dropped.
 - [VERCEL-NOT-CHASED] — the shipping rule and the deploy notes still say a change is done only when live on Vercel; his D2906 leaves a refused live build, previews from GitHub.
 - [DATECAL-GLIDE-TEST-FLAKE] — the date calendar's "a glide caught, held still, then dragged" test failed on GitHub in six runs on 17 Nov 26, each passing on re-run, in its setup's 28 quick arrow presses; first find out whether the app itself loses quick presses on a slow machine, then fix (pull request 802 waits, test-only).
 - [LW-ZOOM-TEST-SLOW] — the Leave War desktop browser test "a pinch (phone) or Ctrl+scroll (desktop) zooms the whole grid down and back" timed out twice in one GitHub run (3 Nov 26, at 31.8s and 32.0s) and passed on the next commit's run; watch it (D84).
@@ -333,6 +334,12 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [RULES-PAGES-TIGHTEN] The rulings pages reworded concisely by Fable — the scheduler's first (his D3000, 30 Nov 26, chat 225) — OPEN
+**What:** the rulings pages have grown by raised size limits rather than tighter wording — the scheduler's from 123,700 to about 135,000 bytes between 27 and 30 Nov 26 (the batch's bring-in of `main` included); the Leave War's is about 96,000. Every scheduler or Leave War job reads them at its start.
+**To do:** after the multi-squadron batch has brought `main` in (`[MSQ-BATCH-BRING-MAIN]`, so the same lines do not clash again mid-merge), on his next account, Fable rewords the scheduler's page, then the Leave War's, then People & accounts' — the same rules in fewer words, none dropped or changed in meaning, every ruling still cited (D1932, D1987); a job of its own, on its own branch from `main`; open `raptor-port/docs/how-we-work-when-needed.md` §The rules diet first. Each rewrite read by Astra and a fresh Opus, each blind to the other, for whether any meaning changed (D1738); live only on his "merge live" (D1737). Each page's size limit then lowered to its new size.
+**Cost to know:** the batch also writes onto these pages, so its next bring-in of `main` after this lands clashes on those lines.
+**Where:** Checks and tooling — the rulings pages under `.claude/rules/decisions/`.
 
 ### [LW-PERIODS-MANAGE] Leave War periods: "+ New period" at the top of the list; delete or archive a period (his D2890, D2891; filed 28 Nov 26, chat 195) — OPEN
 **What it is:** "+ New period" moves from the period list's last line to its top (D2890, `raptor-port/src/leavewar/ui/Chrome.tsx`, an admin's only, both sizes). An admin can delete or archive a period (D2891): nothing exists for it today. First a drawing and his answers — what each does to the period's bids, approved leave (kept on the Inputs page) and OIL credits (owed, never lost silently), and where an archived period is seen; high risk (OIL), its check sized then.
