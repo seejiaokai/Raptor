@@ -57,7 +57,6 @@ In every report, OIL is earned leave — time off banked, never pay or money [D2
 - Every fault he found that a check missed becomes a case in the code reader's test set; a changed reader is scored on it and kept only if it catches as many [D1410].
 - A reviewer's open findings outrank the planned job list [D23]; a reviewer's claim is a finding only with a concrete failure, its cause and its fix; the final code read carries a tidiness note — three questions of the changed lines, no size number, never the rules engine, filed not fixed [D489].
 - Correctness beats context economy: never skip or shrink a read to save context — the bug-check order, the design guide and the ripple map are read by section from the checklists that name when, every section that applies a required read [D68, D1735].
-- The batch's bring-in of `main` on 30 Nov: the full tests, GitHub's run and one fresh, blind Opus reader of the eight screen files both sides changed and the renumbered rulings; no Fable [D2999].
 - A review of a day's merged work starts with a handful of checks; Fable reads wider only on his word [D1934].
 
 ## Checking the running app (detail: `raptor-port/docs/bug-check-order.md`)
