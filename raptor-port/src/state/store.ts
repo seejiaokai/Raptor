@@ -112,7 +112,7 @@ function landOnOfferedPage(): void {
 }
 /* HIS OWN SQUADRON COMES BACK FOR THE PAGE HE OPENED — but where the Tracker is held on the squadron in view for his
    unsaved chart edits (the member view), entering would drop them, so it asks first, the pick's own question over the page
-   he is on (his D2318, D2637; the night of 24 Nov 26, Opus F1, Fable F1). He stays where he was until he answers: Save or
+   he is on (his D2318, D2637; the night of 24 Nov 26, Opus F1, Fable F1). He stays where he was until he picks one: Save or
    Discard opens the page he tapped; Stay, or a Save the gate refuses, leaves him there with the draft. */
 /* THROUGH THE PAGE DOOR (step K6 — the guard rail's plan §4.2 steps 5 and 6, §4.5 steps 3 and 5): a landing a door's press
    made (`kept` — the door and its opts, handed over by setPage below) ends the windows that only show things and the two
@@ -153,7 +153,7 @@ function landAfterAsk(want: string | null, kept: KeptDoor | null, home: string):
 let LANDASK: Promise<boolean> | null = null
 export const landingAsk = (): Promise<boolean> | null => LANDASK
 
-/* ---- THE PAGE DOOR (step K6 — the guard rail's plan §4.1 rows 7–13 and 22, §4.2, §4.5; his D2403, D2590, D2627 A8, A9,
+/* ---- THE PAGE DOOR (step K6 — the guard rail's plan §4.1 rows 7–13 and 22, §4.2, §4.5; his D2403, D2996, D2627 A8, A9,
    A11, A19, D2621, D2729 Q7) ----
    A press that opens one of his own pages while a squadron he only views is picked brings his own squadron back (the
    landing above, landOnOwnPage). Before this step nothing was asked: the bar went to 142 with a window open, a row
@@ -801,7 +801,7 @@ function enterRoleView(): void {
   notify()
 }
 /* THE VIEW SWITCH'S DOOR — the name badge, the ☰ menu's "Switch to the member view" / "Back to the admin view", and the
-   Input window's own "Back to the admin view" chip (the guard rail's plan §4.1 rows 3–5, §4.2, §4.4; his D2403, D2590,
+   Input window's own "Back to the admin view" chip (the guard rail's plan §4.1 rows 3–5, §4.2, §4.4; his D2403, D2996,
    D2627 A9, A10, A20). In this order, each check made again after anything that waited — the pick's door's order
    (state/pick.ts):
    1. a person who may not switch → nothing, as today;

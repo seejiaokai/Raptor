@@ -22,7 +22,7 @@ the Read tool's offset and limit):
   with other open work — what of `ui/SchedBoard.tsx` and `ui/toast.ts` you may touch).
 - `.claude/rules/raptor-executor.md`; `raptor-port/CLAUDE.md` §Architecture rules and §Coding conventions;
   `.claude/rules/decisions/people-accounts.md` §Many squadrons (with the Read tool) — the guard's rulings (D2403,
-  D2590, D2595–D2598, D2627, D2654).
+  D2996, D2595–D2598, D2627, D2654).
 - The reports this builds on: `raptor-port/docs/superpowers/briefs/2026-11-26-msq-s1-k0-c-report.md` (the census and
   the reads) — search it for the windows you touch; `…-msq-s1-k0-b-report.md` for `withThird()`.
 

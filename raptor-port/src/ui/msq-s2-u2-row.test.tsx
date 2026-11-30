@@ -7,7 +7,7 @@
    each role allows"; D2821 — within one squadron nothing on Admin → Users is refused over typing not saved.
    The drawings: docs/mock/2026-11-25-msq-pick-guard-q3/drawn/q13-d-rec*, q13-p-rec* (the grey line in the Role column,
    under the box). The three other places the line is drawn (Give sign-in, "+ Add a person", Give access) were never
-   drawn — the agent's reading of D2806, named in the U2 report.
+   drawn — the agent's reading of D2806, named in the U2 report, READING D2806.
    Written red first on the code before Pass C, each test seen failing there, except where named "pin:".
    The world: three squadrons (withThird — his D2630; R9), Wed 15 Jul 26, 09:00. Hunter — 142's admin, Plan of 149, View
    of 150; Saber — master admin, home 142; Ranger — 142's member, View of 149 and of 150; Kestrel — 149's admin; Osprey —
@@ -34,6 +34,10 @@ import { notify } from '../state/store'
 import { globalUndo } from '../undo/timeline'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
+/* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
+   folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
+   stands in both, People first in the page's order (the U3 brief's decision 1) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
 withThird()
 afterEach(() => cleanup())
 
@@ -64,7 +68,7 @@ function panel() {
   const page = render(<Live />)
   const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
   const $$ = (sel: string) => [...page.container.querySelectorAll<HTMLElement>(sel)]
-  const rowOf = (pid: string) => $(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`)
+  const rowOf = (pid: string) => $(`${LISTS} .acc-row[data-person="${pid}"]`)
   const open = async (pid: string) => { await act(async () => { fireEvent.click(rowOf(pid)!.querySelector('.acc-tap')!) }) }
   const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
   const lines = () => $$('[data-testid="acc-sq"] .acc-sq-n').map(n => {

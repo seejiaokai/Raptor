@@ -24,7 +24,11 @@ function panel() {
   const page = render(<UsersPanel shown />)
   const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
   const $$ = (sel: string) => [...page.container.querySelectorAll<HTMLElement>(sel)]
-  const open = async (pid: string) => { await act(async () => { fireEvent.click($(`#accList [data-person="${pid}"] .acc-tap`)!) }) }
+  /* (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8: a man of another squadron stands under his squadron's folded group
+     at the page's foot, which the search opens on a match — no longer on the one list of finds) */
+  const open = async (pid: string) => {
+    await act(async () => { fireEvent.click($(`:is(#accList, [data-testid="acc-folds"]) [data-person="${pid}"] .acc-tap`)!) })
+  }
   const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
   const lines = () => $$('[data-testid="acc-sq"] .acc-sq-n').map(n => {
     const u = n.dataset.unit!
@@ -82,7 +86,9 @@ describe('R2, R3 — another squadron\'s admin opens a 142 member found by searc
     signInAs('kestrel')
     const p = panel()
     await p.find('ranger')
-    expect(p.$(`[data-testid="sqn-${PID.ranger}"]`)?.textContent).toBe('142')
+    /* (re-pointed — U3, his D2652 N4: under 142's group, which names his squadron, with no grey number by his name) */
+    expect(p.$(`[data-testid="acc-folds"] .acc-list[data-unit="u142"] [data-person="${PID.ranger}"]`)).not.toBeNull()
+    expect(p.$(`[data-testid="sqn-${PID.ranger}"]`)).toBeNull()
     await p.open(PID.ranger)
     for (const id of ['#accEdName', '#accEdRole', '#accEdOnOff', '#accEdArchive', '#accEdDel']) expect(p.$(id), id).toBeNull()
     expect((p.$('#accEdSave') as HTMLButtonElement).disabled).toBe(false)

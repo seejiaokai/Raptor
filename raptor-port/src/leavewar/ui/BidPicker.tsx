@@ -23,11 +23,11 @@ import { awardsIn, cellProblem, clearCells, clearRecords, decideRequests, deleta
 import { LeaveWords, ReqWordsRows } from './ReqWords'
 import { draftOf, emptyDraft, heldRequest, patchOf, wordsOf, type ReqDraft } from './reqdraft'
 import { ApproveSwitch, EntryBox, MoreButton, useApproveMemory, type MoreItem } from './BidBits'
-import { compactSpan } from './bidhelpers'
+import { compactSpan, decideLook } from './bidhelpers'
 import { skipWhy } from './bidskip'
 import { OilAmount } from './OilAmount'
 import { oilAmountText, oilNumber, oilStart, type OilPick } from './oilamountwords'
-import { DeleteChip, MoveChip } from './SheetActions'
+import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
 import { RangePicker, type Range } from './RangePicker'
 import { Sheet } from './Sheet'
 import { DateBox } from '../../ui/DateBox'
@@ -825,25 +825,27 @@ export function BidPicker({
               {/* Approve · Refuse — Ack is gone (D1158, 21 Oct 26): a bid simply waits until it is decided. THE DECIDED ONE
                   SAYS SO (his D1361, D1355): both rest grey, their words in their colours; the entry's state is solid green
                   or red with dark words and reads "Approved" or "Refused" — a change in kind, never a stronger shade (design
-                  lesson 54) — and a second tap on it sends the bid back to waiting. */}
+                  lesson 54) — and a second tap on it sends the bid back to waiting. …AND READS PLAINLY AS PICKED (his
+                  D2881): the decided one also wears the cyan ring the lit leave button wears, the other turns grey and
+                  stays pressable; each carries its drawn tick or cross (bidhelpers.ts decideLook, SheetActions.tsx DecideMark). */}
               <button
-                className={`dchip dec approve${!span && decide?.state === 'approved' ? ' lit' : ''}`}
+                className={`dchip dec approve${decideLook(span ? null : decide?.state, 'approved')}`}
                 disabled={!!approveHeld}
                 data-testid="decide-approve"
                 aria-pressed={!span && decide?.state === 'approved'}
                 title={approveHeld ?? (!span && decide?.state === 'approved' ? 'Approved — tap again to send it back to waiting' : undefined)}
                 onClick={() => answer('approved')}
               >
-                {!span && decide?.state === 'approved' ? 'Approved' : 'Approve'}
+                <DecideMark kind="approve" />{!span && decide?.state === 'approved' ? 'Approved' : 'Approve'}
               </button>
               <button
-                className={`dchip dec refuse${!span && decide?.state === 'refused' ? ' lit' : ''}`}
+                className={`dchip dec refuse${decideLook(span ? null : decide?.state, 'refused')}`}
                 data-testid="decide-refuse"
                 aria-pressed={!span && decide?.state === 'refused'}
                 title={!span && decide?.state === 'refused' ? 'Refused — tap again to send it back to waiting' : undefined}
                 onClick={() => answer('refused')}
               >
-                {!span && decide?.state === 'refused' ? 'Refused' : 'Refuse'}
+                <DecideMark kind="refuse" />{!span && decide?.state === 'refused' ? 'Refused' : 'Refuse'}
               </button>
             </>
           )}
@@ -1181,16 +1183,11 @@ export function BidPicker({
               did except this line. The answer was to MOVE the line, not to
               charge a tap for it. A member still gets the read-only sheet:
               there is nothing here for him to do. */}
-          {creditShown.auto && (
-            <div className="bidsheet-row postout">
-              <span className="lab">Where it came from</span>
-              <span className="note" data-testid="raptor-note">
-                {creditShown.via === 'input'
-                  ? 'Earned off a duty input that was accepted — change that input, not the schedule.'
-                  : 'Earned off the published schedule — change the schedule and the OIL follows.'}
-              </span>
-            </div>
-          )}
+          {/* an award given by hand names its source too (D2941: "Awarded by hand by an admin.") */}
+          <div className="bidsheet-row postout">
+            <span className="lab">Where it came from</span>
+            <span className="note" data-testid="raptor-note">{oilSourceLine(creditShown.auto, creditShown.via)}</span>
+          </div>
           <div className="bidsheet-row postout">
             <span className="lab">Reason</span>
             <span className="note" data-testid="oil-detail-why">
@@ -1225,6 +1222,15 @@ export function BidPicker({
     </Sheet>
   )
 }
+
+/* WHERE A DAY'S OIL CAME FROM, IN ONE SHORT SENTENCE NAMING ITS SOURCE (his D2940, D2941 — 29 Nov 26, round 4's
+   question 1). Round 3 found both old lines untrue ("change the schedule and the OIL follows", "change that input, not
+   the schedule": the OIL changes only once the day is published again); he chose the source alone over a longer
+   sentence about what to do. One body for the admin's sheet and the read-only one. */
+const oilSourceLine = (auto: boolean | undefined, via: 'schedule' | 'input' | undefined): string =>
+  !auto ? 'Awarded by hand by an admin.'
+    : via === 'input' ? 'Worked out by the app from an accepted duty input.'
+      : 'Worked out by the app from the published schedule.'
 
 /**
  * A cell Raptor owns: read-only, and it says why.
@@ -1295,9 +1301,7 @@ export function RaptorSheet({
         <span className="lab">{creditShown ? 'Where it came from' : 'Inputs page'}</span>
         <span className="note" data-testid="raptor-note">
           {creditShown
-            ? fromInput
-              ? 'Earned off a duty input that was accepted — change that input, not the schedule.'
-              : 'Earned off the published schedule — change the schedule and the OIL follows.'
+            ? oilSourceLine(true, fromInput ? 'input' : 'schedule')      // this sheet shows only the app's own credit (D2941)
             : leave
               ? 'Filed on the Inputs page, so it is already approved — change it there, not here.'
               /* a course, an overseas duty or the unforeseen absence may now be filed HERE too (round 2, D1318) and still be
@@ -1390,7 +1394,8 @@ export function AwardSheet({
       </div>
       <div className="bidsheet-row">
         <span className="lab">Where it came from</span>
-        <span className="note" data-testid="award-note">Given by an admin — only an admin can change it.</span>
+        {/* D2941's line for a hand award, as on the admin's card (his D2948, 29 Nov 26 — the round-3 look, Q2) */}
+        <span className="note" data-testid="award-note">{oilSourceLine(false, undefined)}</span>
       </div>
       <OilDetailRows c={award} auto={false} />
     </Sheet>

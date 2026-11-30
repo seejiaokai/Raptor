@@ -18,7 +18,7 @@ mid-edit is re-run, never "fixed" by you.
   of that squadron told on his bell when Plan of it is given or ended, and by whom. (Corrected by the host: this line
   first cited D2211, which is the wording of the Plan line on a person's row.)
   **D2251:** a person told on his own bell whenever his account's status changes (View or Plan given or ended among it).
-- **D2903, D2907, D2910, D2911** stand as built; do not touch their behaviour.
+- **D2903, D2998, D2910, D2911** stand as built; do not touch their behaviour.
 - **What is not a fault:** the app acting as itself — nobody signed in, the projection door, a `remote` / `seed`
   command ([GATE-APP-ACTOR-DOORS]); a harm only in data already stored (D56). A hole counts where a SIGNED-IN person
   gets it, at a screen or by a hand-made command the commit gate passes.

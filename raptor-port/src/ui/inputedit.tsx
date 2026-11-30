@@ -41,7 +41,8 @@ import { rosterOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { keyToIso, mondayOf } from './weeknav'
 import { canEditOwn, canEditSched } from '../state/auth'
-import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerSwitchedOff, filedWhole, byAfterLeaving, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
+import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerSwitchedOff, filedWhole, filedForOther, byAfterLeaving, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
+import { accountOfPid, isAdminAccount } from '../state/accounts'
 import { unitById, homeOn, homeChangesOn } from '../state/units'
 import { pageIsHome } from '../state/inputsqn'
 import { noticeDay, noticeRun, sansDaysWords } from '../state/notices'
@@ -271,9 +272,10 @@ export const SPANS: Array<[Span, string, string]> = [
 /* THE SANS SUB-FORM (owner, 14 Aug 26; reworked the same day) — the only
    place a record's Fly/AMT/OFT flags are typed, shared by the add form, the
    in-table row editor and this file's own modal (the same three surfaces
-   SpanPicker already serves). Fly / AMT / OFT, in that display order —
-   SANS_KEY in avail.ts maps them to f/o/a, which is a lookup order, not a
-   reading order.
+   SpanPicker already serves). Fly / OFT / AMT, in that display order — the
+   one order every place reads them in, his card's and the crew list's F, O, A
+   letters and the lines' "offered OFT and AMT only" (owner D2755, 27 Nov 26;
+   it was Fly / AMT / OFT before).
    It is FLAGS ONLY now, three checkboxes and nothing else — the owner's own
    phone bug (14 Aug 26): a per-event `<input type=time>` pair could not be
    cleared with one tap, only typed over one digit at a time, and there was
@@ -282,7 +284,7 @@ export const SPANS: Array<[Span, string, string]> = [
    own standard allday/half/s/e fields now, exactly like a leave input, so
    clearing a timing is the same one tap "All day" already gives every other
    type — SpanPicker draws it, not this picker. */
-export const SANS_ROWS: Array<[string, string]> = [['f', 'Fly'], ['a', 'AMT'], ['o', 'OFT']]
+export const SANS_ROWS: Array<[string, string]> = [['f', 'Fly'], ['o', 'OFT'], ['a', 'AMT']]
 /* Flags only — every ticked key becomes `true`; anything falsy, including a
    legacy `{s,e}` value shape from before the 14 Aug rework, is dropped.
    Shared so the add form and commitInputEdit can never normalise a payload
@@ -348,7 +350,7 @@ export function sansRefusal(person: any, sans: any, from?: string, to?: string, 
           : `${p.cs} is SANS from ${isoDayWords(next)}: file SANS availability for days from then`
     }
   }
-  if (!sans || !Object.keys(sans).some(k => sans[k])) return 'Tick at least one of Fly / AMT / OFT'
+  if (!sans || !Object.keys(sans).some(k => sans[k])) return 'Tick at least one of Fly / OFT / AMT'
   return ''
 }
 const isoPlus = (iso: string, n: number): string => {
@@ -1363,7 +1365,7 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
      a member and is not gated. */
   if (!mayEditInput(r)) {   // [ACCOUNTS]: the one rule, perms.ts (the man, whoever filed it for him, an admin — no one else)
     /* an input of several, or one a scheduler has since changed, says who CAN (sharedRefusal — one body with the window) */
-    HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'change this for everyone') : 'You can only edit your own inputs', 'warn')
+    HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'change this for everyone') : oneManRefusal(r, 'change this'), 'warn')   // D2944
     return false
   }
   /* WHO IS IN AN INPUT OF SEVERAL IS NEVER CHANGED HERE (the one-rule build, step 2): this body saves what an input
@@ -2150,7 +2152,7 @@ export function removeInput(r: any) {
   if (!mayDeleteInput(r)) {   // [ACCOUNTS]: the one rule, perms.ts
     /* an input of several, or one for ALL AVAIL, is deleted for everyone by whoever filed it or an admin — said in the
        shared sentence (the old removeEntry's, folded in here with the dead code, step 6 of the one-rule build) */
-    HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'delete this for everyone') : 'You can only delete your own inputs', 'warn')
+    HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'delete this for everyone') : oneManRefusal(r, 'delete this input'), 'warn')   // D2944
     return false
   }
   /* WHAT was deleted, and which day it logs against — captured before the
@@ -2206,7 +2208,34 @@ export function sharedRefusal(rows: any[], what: string): string {
   /* an input whose list a scheduler has changed is no longer wholly its filer's (owner D755 (3); the one-rule plan §4.9) */
   { const r = rows.find(x => x && Array.isArray(x.people)); if (r && r.by != null && !filedWhole(r)) return 'A scheduler has changed who is in this — ask an admin to change it for everyone' }
   const by = rows.find(r => r && r.grpBy)?.grpBy ?? rows.find(r => r && r.by)?.by
+  /* a filer who can no longer sign in — his account suspended, or he archived — is left out (his D2947, 29 Nov 26) */
+  if (PEOPLE[by] && signedOut(String(by))) return `Only an admin can ${what}`
   return `Only ${PEOPLE[by] ? PEOPLE[by].cs : 'whoever filed it'} — who filed it — or an admin can ${what}`
+}
+/* CAN NO LONGER SIGN IN (his D2947, 29 Nov 26 — the round-3 look, Q1): his account suspended, or he archived or deleted.
+   A person with no account at all is not "signed out" here: the ruling names suspended and archived only. */
+const signedOut = (id: string): boolean => {
+  const p = PEOPLE[id], a = accountOfPid(id)
+  return !!p && (!!p.archived || !!p.deleted || (!!a && a.on === false))
+}
+/* WHO MAY CHANGE A ONE-MAN INPUT, SAID TO SOMEONE WHO MAY NOT (his D2856 and D2855, round 3's F3 — the window's foot;
+   D2944, 29 Nov 26 — the change, delete and move refusals, which said "You can only edit your own inputs", "…delete your
+   own inputs" and "Only a scheduler can move someone else's input"). Its man; whoever filed it for him, named only while
+   he may change it (the members' switch on, a kind he may file for others — state/perms.ts filedForOther, the rule's
+   own test; an admin filer is already "an admin"); an admin. "Ace" stands for the man, "Ranger" for the filer.
+   Named only while he can sign in as a member to do it — his account on, he neither archived nor deleted (Fable's scenario
+   design for the FULL check, 29 Nov 26, M7) — and of the record's two filer marks (`by`, `grpBy` — the rule accepts
+   either, perms.ts filerOf), the one who may (M8). */
+export function oneManRefusal(r: any, what: 'change this' | 'delete this input'): string {
+  const cs = (id: any) => (PEOPLE[id] ? PEOPLE[id].cs : String(id ?? ''))
+  const lead = leadOf(r)
+  const signsIn = (id: string) => { const a = accountOfPid(id), p = PEOPLE[id]; return !!a && a.on !== false && !!p && !p.archived && !p.deleted && !isAdminAccount(a) }
+  const by = r ? [r.by, r.grpBy].filter((x: any) => x != null).map(String)
+    .find((x: string) => x !== String(lead) && signsIn(x) && filedForOther(x, r, r)) : undefined
+  /* …and the man himself is left out once he can no longer sign in (his D2947 — Astra's read of the FULL check) */
+  const man = lead != null && signedOut(String(lead)) ? '' : (cs(lead) || 'its owner')
+  return by ? `Only ${man ? man + ', ' : ''}${cs(by)} (who filed it) or an admin can ${what}.`
+    : man ? `Only ${man} or an admin can ${what}.` : `Only an admin can ${what}.`
 }
 /* THE one per-row removal body — removeInput above (one row, its own batch)
    and clearHistoryBefore below (bulk, one batch) both run exactly this, so

@@ -9,7 +9,7 @@ repo; commit nothing. Work in `C:\Users\User\projects\Raptor-msq` (branch `claud
 
 - The writing guide: `raptor-port/docs/design-practices.md` §1, §1a, §1b (whole); `raptor-port/docs/word-list.md`;
   `.claude/rules/decisions/design.md` (§Menus, the keyboard and questions; §Saving; the passing note).
-- The rulings' full rows (the shell): `grep -h '^| D2590 |' .claude/decisions-full/*.md` — likewise D2591–D2595,
+- The rulings' full rows (the shell): `grep -h '^| D2996 |' .claude/decisions-full/*.md` — likewise D2591–D2595,
   D2403, D2405, D1622, D1667, D1668, D1669, D2322, D148, D350.
 - The second words review, whose words stand and are the family yours must match:
   `raptor-port/docs/superpowers/briefs/2026-11-24-msq-pick-guard-words2-fable.md` (R1, R3, N3a, N3b, N4, N5, N6).

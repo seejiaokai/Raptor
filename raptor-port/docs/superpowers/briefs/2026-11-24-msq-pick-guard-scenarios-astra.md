@@ -24,7 +24,7 @@ I opened no other designer’s scenario list or reader’s report. I used the na
 - Create fresh records through the app. Mark clock changes, delayed saves and forced failures as stand-ins; they do not prove that an ordinary user can reach the same state.
 - For each deciding press, inspect the immediate picture and the settled picture, the squadron and role shown, the work retained, and the original and destination records after reopening.
 
-D2403, D2405 and D2590–D2595 govern this walk. The old held windows and their bands are not expected after an intentional switch. The newer whole-app refresh instruction replaces them for the unexpected changes named in D2405.
+D2403, D2405 and D2591–D2595, D2996 govern this walk. The old held windows and their bands are not expected after an intentional switch. The newer whole-app refresh instruction replaces them for the unexpected changes named in D2405.
 
 **Doors × states**
 
@@ -33,7 +33,7 @@ The following tables use these complete outcomes:
 | Mark | Outcome |
 |---|---|
 | **G** | **GOES THROUGH**, subject to the person’s existing rights. |
-| **Rw** | **REFUSED:** close the open window first. The correct D2590 note appears beneath the pressed desktop control or at the phone’s foot. |
+| **Rw** | **REFUSED:** close the open window first. The correct D2996 note appears beneath the pressed desktop control or at the phone’s foot. |
 | **Rr** | **REFUSED:** close the typed Users row first. Same placement; the row wording remains a draft, D2595. |
 | **Rf** | **REFUSED:** Retry first. Same placement; the refusal must not reuse “Not saved”, D2594. |
 | **At** | **ASKED:** the Tracker’s Save / Discard / Stay question. |
@@ -151,7 +151,7 @@ The number is the priority order. Each named family means separate runs, not one
 
 **Who/device:** Hunter with Plan on 149; D/P.  
 **Steps:** Open 142’s OIL list; try picking 149 and switching view. Close it legitimately, then exercise the list’s Input opener and return path.  
-**EXPECTED/source:** The open OIL list blocks reachable switches, preserves its contents and shows the correct note. Input ownership remains correct through its separate opener. D2403, D2590 and the paired OIL fix.  
+**EXPECTED/source:** The open OIL list blocks reachable switches, preserves its contents and shows the correct note. Input ownership remains correct through its separate opener. D2403, D2996 and the paired OIL fix.  
 **Disproof:** The list is omitted from the guard, or its Input still uses the page’s squadron rather than its own.
 
 **3. A bell destination loses permission during the Tracker question**
@@ -165,7 +165,7 @@ The number is the priority order. Each named family means separate runs, not one
 
 **Who/device:** Saber; D/P.  
 **Steps:** Keep a typed Input open on 142. Press a 149 access-request alert where reachable. Repeat without the window.  
-**EXPECTED/source:** With the window, refusal at the bell/footer and no move or answered request. Clean, the alert opens the correct squadron’s Users request. D2403, D2590, D2325.  
+**EXPECTED/source:** With the window, refusal at the bell/footer and no move or answered request. Clean, the alert opens the correct squadron’s Users request. D2403, D2996, D2325.  
 **Disproof:** The special alert bypasses the guard or acts on the wrong request.
 
 **5. Logout with dirty Input and dirty Tracker**
@@ -200,7 +200,7 @@ The number is the priority order. Each named family means separate runs, not one
 
 **Who/device:** Saber; D/P.  
 **Steps:** Prepare all three; press each reachable picker, role route and cross-squadron bell route.  
-**EXPECTED/source:** Departure is refused and typing survives. An open window must not be bypassed by a Tracker question. **RECORD whether the refusal names the window or Retry**; that priority is the host’s reading, not a ruling. D2403, D2590, D2594.  
+**EXPECTED/source:** Departure is refused and typing survives. An open window must not be bypassed by a Tracker question. **RECORD whether the refusal names the window or Retry**; that priority is the host’s reading, not a ruling. D2403, D2996, D2594.  
 **Disproof:** Any route switches or loses work while all blockers remain.
 
 **10. Failed save blocks every named switch**
@@ -242,7 +242,7 @@ The number is the priority order. Each named family means separate runs, not one
 
 **Who/device:** Saber; D/P.  
 **Steps:** Hold the Tracker switch question open and try a bell beneath it. Separately test any genuine save/continuation route that opens an OIL or other window before departure finishes.  
-**EXPECTED/source:** Covered bell controls cannot be pressed. If a qualifying window genuinely opens before departure, the switch cannot silently carry it across. D2403, D2590; press report F.  
+**EXPECTED/source:** Covered bell controls cannot be pressed. If a qualifying window genuinely opens before departure, the switch cannot silently carry it across. D2403, D2996; press report F.  
 **Disproof:** A later window survives under a new squadron. If no real route creates the order, record it unreachable rather than forcing a hidden action.
 
 **16. A second switch during the first**
@@ -263,42 +263,42 @@ The number is the priority order. Each named family means separate runs, not one
 
 **Who/device:** Saber in member view; D/L/T.  
 **Steps:** Open an Input; use any separately drawn return-to-admin control, not only the main badge or menu line.  
-**EXPECTED/source:** The same open-window refusal, saying “switch back to the admin view”. D2403, D2590.  
+**EXPECTED/source:** The same open-window refusal, saying “switch back to the admin view”. D2403, D2996.  
 **Disproof:** This less-shared control bypasses the guard. If the build removes that copy, picture its absence; do not require a new control.
 
 **19. Every Input opener and edit state**
 
 **Who/device:** Saber and Ranger as permitted; D/P/L.  
 **Steps:** Open new, existing and read-only Inputs from calendar, list, schedule and bell. Repeat clean and dirty; try reachable switches.  
-**EXPECTED/source:** Being clean or read-only does not stop an open Input counting as a window. Refusal leaves it live and unchanged. D2403, D2590; press A supplies coverage differences.  
+**EXPECTED/source:** Being clean or read-only does not stop an open Input counting as a window. Refusal leaves it live and unchanged. D2403, D2996; press A supplies coverage differences.  
 **Disproof:** One opener or clean state slips through.
 
 **20. SANS day cannot quietly change figures**
 
 **Who/device:** Saber; D/P/L.  
 **Steps:** Open a 142 SANS day with distinctive figures; attempt pick and view change.  
-**EXPECTED/source:** Reachable actions refuse; figures and squadron remain 142. Covered phone controls are recorded C. D2403, D2590.  
+**EXPECTED/source:** Reachable actions refuse; figures and squadron remain 142. Covered phone controls are recorded C. D2403, D2996.  
 **Disproof:** The window stays open but silently redraws 149’s figures, the old behaviour described in press A.
 
 **21. Settings opened from two different pages**
 
 **Who/device:** Saber; D/P.  
 **Steps:** Open Inputs settings and SANS settings from each offered calendar and Logic route; change an unsaved value; try switching.  
-**EXPECTED/source:** Same guard and retained value regardless of opener. D2403, D2590.  
+**EXPECTED/source:** Same guard and retained value regardless of opener. D2403, D2996.  
 **Disproof:** Only the main opener registers the window.
 
 **22. Calendar and its nested holiday editor**
 
 **Who/device:** Saber; D/P.  
 **Steps:** Open Calendar, then Add/Change holiday or Every weekday; type. Attempt switching; close only the upper window; try again.  
-**EXPECTED/source:** Refusal while either qualifying window remains; closing the upper one preserves the lower one. D2403, D2590 and existing window-close rules.  
+**EXPECTED/source:** Refusal while either qualifying window remains; closing the upper one preserves the lower one. D2403, D2996 and existing window-close rules.  
 **Disproof:** Typing disappears or closing the child releases the guard while its parent stays open.
 
 **23. Leave War’s reachable windows**
 
 **Who/device:** Hunter and Ranger as permitted; D/P.  
 **Steps:** Separately open My Leave/person, Grades, Required figures, Selected days and the day panel from all offered pages; try switching.  
-**EXPECTED/source:** Each reachable door refuses without changing the displayed person, period or figures. D2403, D2590.  
+**EXPECTED/source:** Each reachable door refuses without changing the displayed person, period or figures. D2403, D2996.  
 **Disproof:** A less-shared sheet is omitted or changes its readings under the same title.
 
 **24. A shade that really prevents the press**
@@ -312,28 +312,28 @@ The number is the priority order. Each named family means separate runs, not one
 
 **Who/device:** Hunter; D/P.  
 **Steps:** Separately open marking, Flex settings, details/events, reorder, Export and Add/Rename/Delete questions; try each offered switch.  
-**EXPECTED/source:** Qualifying windows refuse reachable switches; shades prevent covered ones. D2403, D2590. Record menu-versus-window boundaries rather than treating every popup alike.  
+**EXPECTED/source:** Qualifying windows refuse reachable switches; shades prevent covered ones. D2403, D2996. Record menu-versus-window boundaries rather than treating every popup alike.  
 **Disproof:** A specialised Tracker window bypasses the guard.
 
 **26. ALL AVAIL and both Changes states**
 
 **Who/device:** Saber; D/P.  
 **Steps:** Create a fresh day that offers ALL AVAIL. Open it and expanded Changes; try switching. Repeat with Changes collapsed.  
-**EXPECTED/source:** Expanded qualifying windows follow D2403/D2590. **RECORD collapsed Changes:** classification is unresolved.  
+**EXPECTED/source:** Expanded qualifying windows follow D2403/D2996. **RECORD collapsed Changes:** classification is unresolved.  
 **Disproof:** ALL AVAIL is missed because the demo did not offer it, or expanded Changes allows departure.
 
 **27. Windows that used to close on a bar press**
 
 **Who/device:** Saber; D/P.  
 **Steps:** Open Traffic, day details, Jump date and the document viewer; try pick and view change. Separately try ordinary same-squadron navigation and eligible Undo.  
-**EXPECTED/source:** Qualifying windows now refuse these switches; they must not auto-close first to evade the guard. Existing unrelated navigation/Undo behaviour stays. D2403/D2590 narrow the earlier D1645 behaviour.  
+**EXPECTED/source:** Qualifying windows now refuse these switches; they must not auto-close first to evade the guard. Existing unrelated navigation/Undo behaviour stays. D2403/D2996 narrow the earlier D1645 behaviour.  
 **Disproof:** A switch silently closes one of these windows and proceeds.
 
 **28. Board’s own bell**
 
 **Who/device:** Hunter with Plan; D/P.  
 **Steps:** Use Board’s bell for ordinary, OIL and access-alert routes; repeat with a child window open.  
-**EXPECTED/source:** Its cross-squadron entries obey the same guard and destination rights as the main bell. D2403, D2590, D2325. **RECORD whether Board itself counts as a blocking window.**  
+**EXPECTED/source:** Its cross-squadron entries obey the same guard and destination rights as the main bell. D2403, D2996, D2325. **RECORD whether Board itself counts as a blocking window.**  
 **Disproof:** The duplicate bell behaves differently.
 
 **29. Nested questions and their lower windows**
@@ -403,7 +403,7 @@ The number is the priority order. Each named family means separate runs, not one
 
 **Who/device:** Saber; D/P.  
 **Steps:** Type in a window, trigger refusal, tap away and back, enter the displayed value again, then save or cancel normally. Close the window and press the switch afresh.  
-**EXPECTED/source:** The refusal never freezes the window; its existing editing still works. The fresh switch works once the blocker is gone. D2590, D2403.  
+**EXPECTED/source:** The refusal never freezes the window; its existing editing still works. The fresh switch works once the blocker is gone. D2996, D2403.  
 **Disproof:** A hidden hold survives, a value stops accepting input or the blocker remains after close.
 
 **39. Successful switches across every offered page**
@@ -424,7 +424,7 @@ The number is the priority order. Each named family means separate runs, not one
 
 **Who/device:** Hunter with Plan, Ranger where permitted; D/P.  
 **Steps:** Create fresh leave-decision, bidding and posting notices; press each from another squadron, clean and with a window open. Include a deleted-person posting notice.  
-**EXPECTED/source:** Correct clean destination; open-window cross-squadron refusal; deleted-person notice opens nothing. D1142, D1214, D1691, D2403, D2590.  
+**EXPECTED/source:** Correct clean destination; open-window cross-squadron refusal; deleted-person notice opens nothing. D1142, D1214, D1691, D2403, D2996.  
 **Disproof:** One notice family bypasses the guard or opens the wrong record. Record read/unread treatment separately.
 
 **42. Informational account notice**
@@ -487,7 +487,7 @@ The number is the priority order. Each named family means separate runs, not one
 
 **Who/device:** Saber and Hunter; D/P/L/T.  
 **Steps:** Refuse picker, role and bell routes while scrolled, zoomed and using the keyboard; compare each approved drawing.  
-**EXPECTED/source:** Correct grey note, bold white “Blocked:” prefix and red no-entry sign; desktop anchor or phone foot; correct next action; fades after a few seconds; never covers × or changes work. D2590, D1667, D1668 and approved drawings.  
+**EXPECTED/source:** Correct grey note, bold white “Blocked:” prefix and red no-entry sign; desktop anchor or phone foot; correct next action; fades after a few seconds; never covers × or changes work. D2996, D1667, D1668 and approved drawings.  
 **Disproof:** Hidden exit, wrong anchor/action, shifted neighbouring controls or changed typing.
 
 **51. Late reply after sign-out**
@@ -529,7 +529,7 @@ The number is the priority order. Each named family means separate runs, not one
 
 **Who/device:** Saber and Hunter; P/L/T, plus real desktop browser at 125%.  
 **Steps:** Repeat obstructed Input, bid and settings cases with keyboard, scroll-to-foot, return and rotation. Try close, Logout, Retry and Refresh where offered. Test neighbouring desktop window heights and wheel ends.  
-**EXPECTED/source:** Phone Logout remains reachable; required questions and Refresh remain visible and usable; refusal never covers ×. D2592, D2590, D2591; press A/E4.  
+**EXPECTED/source:** Phone Logout remains reachable; required questions and Refresh remain visible and usable; refusal never covers ×. D2592, D2996, D2591; press A/E4.  
 **Disproof:** A required exit is outside the usable screen or behind another layer. Real keyboard, bounce, folding toolbar and real-wheel behaviour need actual-device evidence.
 
 **Lessons covered**

@@ -137,17 +137,22 @@ export type NoticePart =
      why; drawn s2-33, s2-34). Not the man's own `acct` line: that kind is judged as his own (perms.ts acctLineViolation)
      and goes only to him. About no input (`iid` is ''): `name` the man's callsign, `day` the day it took effect; stamped
      with the squadron (`u` on the notice — the bell's switch, its number and its tap read it). `who` — the man; `c` — what
-     happened: `given` (a Plan given, or a View raised to Plan — the agent's reading), `ended` (taken, or lowered to View),
+     happened: `given` (a Plan given, or a View raised to Plan — the agent's reading, READING D2626), `ended` (taken, or lowered to View),
      `member` (made a member by his own squadron's admin, his Plan dropping with it — D2250), `moved` (his move ended it,
      told by the app with no one's name, `mv` the squadron he moved to). `num` — the squadron's number as it was written
      (a line outlives its squadron's undoing, as an `acct` line does). Its words carry no other number: his home's is the
      bell's to draw (the plan §21.3's contract). One body says which change owes which line, for the writer and the gate
-     alike (state/acctlines.ts planLinesOf). D2808's four endings (an archive, an overseas posting, a delete, made a master
-     admin) are the next step's (U2L) and write none today. */
+     alike (state/acctlines.ts planLinesOf).
+     D2808'S FOUR ENDINGS (step U2L — his "as recommended" on card 15, 26 Nov 26): his Plan ended without anyone at that
+     squadron pressing anything — `archived` (Archive on Admin → Users, signed by whoever archived him), `overseas` (his
+     Overseas Sqn posting ran: unsigned where the app ran it on its date, signed by the presser where Post out ran it at
+     once), `deleted` (the delete — by hand, signed; a Delete posting, as `overseas`), `master` (made a master admin, signed
+     by the master admin who made him one). `ref` — on an Undo's answer to a line its reader had read, the line it answers
+     (acctlines.ts planFollowUps — the orchestrator's decision 2 on the U2L brief, as his own account's lines are answered). */
   | { k: 'sqplan'; who: string; c: PlanLineChange; num: string; mv?: string }
 
 /** what a squadron's Plan line says happened (above) */
-export type PlanLineChange = 'given' | 'ended' | 'member' | 'moved'
+export type PlanLineChange = 'given' | 'ended' | 'member' | 'moved' | 'archived' | 'overseas' | 'deleted' | 'master'
 
 /** what changed on his account: made an admin of his squadron or a member, suspended or enabled, given or losing View or
  *  Plan of another squadron, made or unmade a master admin */
@@ -882,7 +887,7 @@ export function rightStart(pid: string, u: string, iso: string = todayIso(), roa
  *  and (2) that right began no later than the line, so a right given back later brings none of the old lines back; an
  *  Undo of the take-away restores the row whole, its moment with it, and the lines come back. A worked-out "off the
  *  manpower" line (leavewar/sync.ts postedLinesOf) is judged by its posting's day: a posting dated before the day the
- *  right began is not shown — one of that very day shows (a posting keeps a day, not a moment: the agent's reading,
+ *  right began is not shown — one of that very day shows (a posting keeps a day, not a moment: the agent's reading, READING D2310,
  *  told to him). A line about the reader himself (his own posting) stays. A line he was told only as an input's filer
  *  (`fu`) stays while one of its squadrons is his home, or a right of his in one — Plan or the mark — began no later than
  *  it (R3-O2). Nothing is deleted: the lines are kept, and the change history keeps everything. */
@@ -946,7 +951,7 @@ export function noticeLive(n: Notice): boolean {
      Users, so with his member view on (D292) it is neither listed nor counted, and is there again, read or unread as he
      left it, when he switches back */
   /* …AND SO IS A SQUADRON'S PLAN LINE (U2 — D2626): its tap opens Admin → Users too (ui/topstate.ts), so the member view
-     hides it the same way (the agent's reading, named in U2's report) */
+     hides it the same way (the agent's reading, named in U2's report, READING D2626) */
   if (w && (w.k === 'po' || w.k === 'poback' || w.k === 'pofail' || w.k === 'sqplan')) return mayEditSched()
   const h = holOf(n)
   if (!h) return true
@@ -1086,15 +1091,16 @@ export const isAcctNotice = (n: any): boolean => !!n && Array.isArray(n.what) &&
  *  BEFORE the change, the gate's own reading) — never to the one who made the change (`by`), never to the man himself (he
  *  has his own account's line), never to a man no longer here. Pushed INSIDE the command that changed the right
  *  (state/acctlines.ts tellAccess), so its Undo takes it back as any line; or by the app's own writer on a move's day
- *  (`idOf` — a fixed id a reader, so a second load writes nothing). Answers how many were made. */
+ *  (`idOf` — a fixed id a reader, so a second load writes nothing). Answers how many were made.
+ *  `ref` — an Undo's or a Redo's answer to a line its reader had read: the line it answers (acctlines.ts planFollowUps). */
 export function noticePlanLine(to: readonly string[], by: string | null, part: Extract<NoticePart, { k: 'sqplan' }>, u: string, day: string,
-  at: number = Date.now(), idOf?: (reader: string) => string): number {
+  at: number = Date.now(), idOf?: (reader: string) => string, ref?: string): number {
   let made = 0
   for (const t of new Set(to.map(String))) {
     if (!here(t) || (by != null && t === String(by)) || t === String(part.who)) continue
     const id = idOf ? idOf(t) : mint(at)
     if (NOTICES.some(n => n.id === id)) continue
-    NOTICES.push({ id, to: t, by, at, iid: '', name: lineName(part.who), day, what: [part], u })
+    NOTICES.push({ id, to: t, by, at, iid: '', name: lineName(part.who), day, what: [part], u, ...(ref ? { ref } : {}) })
     made++
   }
   return made
@@ -1324,8 +1330,14 @@ function partWords(p: NoticePart): string {
     case 'poback': return 'taken back'
     case 'acct': return acctWords(p)
     /* (U2's four, his D2626, D2654 E6, E9l — the brief's §4, as drawn s2-33) */
+    /* (…and D2808's four, his approved words — card 15, Fable's word review rows C: "posted out overseas", "made a master
+       admin") */
     case 'sqplan': return p.c === 'given' ? `Given Plan of ${p.num}` : p.c === 'member' ? `Plan of ${p.num} ended: made a member`
-      : p.c === 'moved' ? `Plan of ${p.num} ended: he moved to ${p.mv ?? ''}` : `Plan of ${p.num} ended`
+      : p.c === 'moved' ? `Plan of ${p.num} ended: he moved to ${p.mv ?? ''}`
+        : p.c === 'archived' ? `Plan of ${p.num} ended: archived`
+          : p.c === 'overseas' ? `Plan of ${p.num} ended: posted out overseas`
+            : p.c === 'deleted' ? `Plan of ${p.num} ended: deleted`
+              : p.c === 'master' ? `Plan of ${p.num} ended: made a master admin` : `Plan of ${p.num} ended`
     /* (only an untick line's "taken back" reads so — D1693; every other SANS line has its own words: sansBackWords) */
     case 'sansback': return 'taken back'
     /* (his own words, D2340, D2390 — the old "Planned, no availability filed" was not clear, D2342) */

@@ -7,18 +7,16 @@
      page's filter): pale blue, blue words and funnel, blue border, with its count ("Filter · 2") (his D2401, narrowing
      D2335's primary look, which read as a button to press; the drawing docs/mock/2026-11-24-msq-new-words/filter-look/).
    - The panel, under the button over the list: a group a row of tick chips in Edit Schedule's chip look (.fchip / .on,
-     "✓ " on a ticked one) — Seat, CAT, Role, and Squadron for a master admin; "Clear all" at its foot.
+     "✓ " on a ticked one) — Seat, CAT, Role; "Clear all" at its foot. (A master admin's Squadron group is retired —
+     his D2654 E8: every page shows the other squadrons folded, for everyone — drawn without it, s2-21-*-master-top.)
    - A click-open popup closes on a press outside it (the standing rule, 4 Sep 26) and on Escape, the keys back on the
      button (the design guide §2); a tick keeps it open, so several can be set at once.
    - The line over the list: "Showing 1 of 61 · Clear" — Clear takes every tick off. */
 import { useEffect, useRef, useState } from 'react'
-import { units } from '../state/units'
 import { escCloses } from './sheetfocus'
 import {
   SEAT_TICKS, ROLE_TICKS, roleWord, filterCount, toggleTick, NO_FILTER, type UsersFilter, type FilterGroup,
 } from './usersfilter-model'
-import { numOf } from './useraccess-model'
-import { inSquadronOrder } from '../state/perms'
 
 /* the panel's name in the Escape list: an opened row on the page asks it to answer first ((p), his D2396) */
 export const FILTER_ESC = 'accFilterPanel'
@@ -46,9 +44,8 @@ function Chips(p: { g: FilterGroup; label: string; opts: { v: string; l: string 
   )
 }
 
-/* `unit` — the page's squadron ("Plans 149"); `master` — a master admin, the Squadron group his alone; `cats` — the CAT
-   chips (the CATs held on the list) */
-export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) => void; unit: string; master: boolean; cats: string[] }) {
+/* `unit` — the page's squadron ("Plans 149"); `cats` — the CAT chips (the CATs held by everyone the filter governs) */
+export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) => void; unit: string; cats: string[] }) {
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -58,9 +55,7 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
     document.addEventListener('pointerdown', outside)
     return () => { document.removeEventListener('pointerdown', outside); off() }
   }, [open])
-  const n = filterCount(p.f, p.master)
-  /* (his home first, then by number — the one order, his D2730 Q1) */
-  const sqns = inSquadronOrder(units().map(u => u.id))
+  const n = filterCount(p.f)
   return (
     <div className="od-fwrap" ref={wrap}>
       <button type="button" className={'abtn od-fbtn' + (n ? ' on' : '')} id="accFilter" ref={btn}
@@ -72,7 +67,6 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
           <Chips g="seat" label="Seat" f={p.f} onChange={p.onChange} opts={SEAT_TICKS.map(v => ({ v, l: v }))} />
           <Chips g="cat" label="CAT" f={p.f} onChange={p.onChange} opts={p.cats.map(v => ({ v, l: v }))} />
           <Chips g="role" label="Role" f={p.f} onChange={p.onChange} opts={ROLE_TICKS.map(v => ({ v, l: roleWord(v, p.unit) }))} />
-          {p.master && <Chips g="sqn" label="Squadron" f={p.f} onChange={p.onChange} opts={sqns.map(v => ({ v, l: numOf(v) }))} />}
           <div className="od-ffoot">
             <button type="button" className="abtn" id="accFilterClear" onClick={() => p.onChange(NO_FILTER)}>Clear all</button>
           </div>

@@ -1138,6 +1138,12 @@ Existing reporting strings never change when either default changes.
 
 ## Amendment marks on screen
 
+**Changing with [AL-LOOK] (not built; his rulings of 29–30 Nov 26):** a look back lines that version's own changes
+(D2970); a newest AL that left no mark lines nothing (D2971); an older AL's puck mark is a small dot (D2974); a place
+an amendment empties — a man taken off a seat, a deleted remark, a cleared area — keeps a mark in its colour, dotted
+waiting, solid newest, then the older dot (D2975, narrowing D91 below); a changed Traffic marks the wave's Traffic
+word (D2976). Until the build, the rules below stand; the build rewrites this section (the plan's step 8).
+
 **D488 (2 Oct 26):** the Amendments box has no Discard marks button; there is no substitute on the phone.
 Draft marks stay until first publication. Published changes use the existing AL / load doors.
 Regression: `src/ui/amendretest.test.tsx`; runtime: `docs/handpass/2026-10-02-discard-marks-remove.md`.
@@ -2710,7 +2716,7 @@ input of one person too. The pictures still stand; what changed underneath, bull
   removed: an input has ONE filing, so its line is never split by where each man's request is filed.
 - **The Unavailable list is still one row a man (D737)** — drawn from the record's people; one man's row of an input
   that holds several is addressed `iu:<iid>~<person>` ("The Unavailable row's person cell is a plant/drop target
-  too", below).
+  too", below). *(To change, not built: D737 is replaced by D2777 (26 Nov 26) — a shared input one row under Unavailable too, medical excepted; the combined-row job, [COMBINED-INPUT-ROWS].)*
 - **A jump** needs no `leadKeyOf` (`ui/grouprow.ts` is removed): the row is the row.
 - **What a hand does** is the door `ui/reqdoor.ts`, for every input's row: a person dropped on the puck of an input's
   ONLY entry REPLACES him ("Tally is on Training instead of Ranger"; dragged from a seat elsewhere, "Tally and Ranger
@@ -2754,7 +2760,7 @@ is the rule.)*
   "accepted" for a man who is not (`state/inputgroup.ts entryLines`). Folded, it counts the input once ("1 input · 1 on
   programme"). On a desktop the panel takes the Ground Programme's two-puck People column (`04-pucks-sections.css` —
   picture 5); a phone keeps one puck a line.
-- **The Unavailable list is left as it is: a row a man (D737).**
+- **The Unavailable list is left as it is: a row a man (D737).** *(To change, not built: D737 is replaced by D2777 (26 Nov 26) — a shared input one row under Unavailable too, medical excepted; the combined-row job, [COMBINED-INPUT-ROWS].)*
 - **A jump to a place that is not drawn** — a member row's boxes or "+ add", a non-first record's line under Personal
   Inputs — lands on the one row: `ui/grouprow.ts leadKeyOf`, asked by `ui/interactions.ts jumpToChange`.
 - Pins: `ui/grouprow-draw.test.tsx`; the geometry, in a real browser, `e2e/grouprow.spec.ts` (two across on a desktop,
@@ -3493,6 +3499,14 @@ beside every badge.
   `!isSansAvail(...)` guards so a SANS row never draws in their blocks;
   `sbInputsHTML`'s bands view keeps its `ty-sn` chip colour (a probe-bridge
   builder only since 22 Aug 26 — the board no longer renders the band).
+- **The crew list's SANS section is one grid (owner D2581 / D2582, D2750 / D2751 — `ui/palette-html.ts sansAvailHTML`,
+  `12-schedule-editing.css` `.rall.rsans`; pins `src/ui/sans-column.test.ts`, `e2e/sans-unfiled-wrap.spec.ts`):** every
+  row takes the section's three columns (subgrid) — the puck with its reason, the F / O / A letters, the remarks — so the
+  letters start at one place, straight after the widest puck-and-reason, never at the row's right edge. Each puck stays
+  as wide as its own name and reason (`justify-self:start`): stretched to the column, the blank beside a short reason
+  became his, and a phone's tap there planted the man above him (walker C, chat 207). With a place picked the badge's
+  hours (or AM / PM) stand on a line under the letters, never cut; with none picked the badge reads whole ("O ·
+  08:00–10:00"). The first column still shrinks to the puck in a narrow list, the reason wrapping inside it (D2338).
 
 ## The Available-crew panel folds (owner, Aug 26 — OPEN by default)
 
@@ -7171,6 +7185,25 @@ the accounts — and carries every action on him** (D309, D310). Blocks, top to 
   app"), **Post in** `#accAddPostIn` (today — D308), Role `#accAddRole` once a sign-in is typed; **Add person** / **Add
   person and sign-in** `#accAdd`; the note "Makes his Quals row, and his sign-in if you give one. The Leave War counts him
   from the post-in date." Quals' "+ Add person" opens it with the Callsign/Name box ready (`ADMINOPEN`, as before).
+  Since his D2826 (29 Nov 26) the form is a piece of the page's open work: the Post in box he never picked shows today,
+  worked out in each draw (the plan's §8 — past midnight it reads the new day), and Add sends the day shown; a day he
+  picks, the one already shown included, is his and counts. When his own move to another squadron lands with the form
+  half typed it closes and the passing note says "You are 150’s from today, so Bandit was not added to 142." ("…so no
+  one was added to 142." with no callsign typed — D2902), for a master admin who keeps the page and an admin who loses
+  it alike; with nothing typed, or for any other change under it, it closes without a word. A press of Add judges first:
+  after his move nothing is sent. Three cases since 29 Nov 26 (D2826's fix round 2): his move TO the squadron the form
+  is on, where he may still add there (a master admin working 150 by a pick, moving to 150), keeps the form as typed,
+  says nothing, and Add adds the man to that squadron (D2960); his move TO it that makes him a member there (142's admin
+  holding Plan of 149, moving to 149) closes it with "You are a member of 149 from today, so Bandit was not added." ("…so
+  no one was added." with no callsign typed — D2961), on a draw, as the page goes and at a press, once; and Add pressed
+  just past an ordinary midnight, the Post in box never set and nothing redrawn, sends nothing, keeps the form as typed,
+  redraws the box on today and says "It is a new day, so Post in now shows today. Check it, then press Add person
+  again." once, with or without a callsign (D2962 — D2730 Q13's "…row changed while it was open…" stays for an open
+  row). Fix round 3 (29 Nov 26, the read of rounds 1–2): D2962's note only where a second press could add — his right
+  to add there lost at the same midnight with nothing redrawn, the press goes to the door and its own refusal is said
+  (decision (d)); and a form his D2960 kept takes his new home as its own, so a later loss of right that is not his move
+  closes it silently (the door's refusal at a press) and a later move away says D2826's sentence. Pinned by
+  `ui/msq-s2-d2826.test.tsx`.
 - **Guest view** (`#admGuestView`) — removed with the guest view (D2239, 20 Nov 26): the pane ends at Add a person, and
   nothing moves up into its place (pinned by `ui/reshape-b2-no-guest-switch.test.tsx`).
 
@@ -7226,7 +7259,7 @@ a person" (`#accAddRole`, the page's squadron) and in Give access (`#apvRole`, b
 holding it lined up at its head so the Sign-in box beside it does not move (`ui/postout.css`; the drawings
 `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/q13-d-rec`, `q13-p-rec` — the other three places undrawn, the agent's
 reading of D2806). Pinned by `ui/msq-s2-u2-row.test.tsx`. **The sign-in box greyed on a row of that squadron's admin**
-(his D2907, 28 Nov 26 — the drawing `a216/cards/signin-box`, phone-after and desktop-after): for one who may not make an
+(his D2998, 28 Nov 26 — the drawing `a216/cards/signin-box`, phone-after and desktop-after): for one who may not make an
 admin of the man's home squadron, on every row of its admin (judged on the row's copy of his role, as the Role box is, so
 Member picked keeps it greyed; a master admin's row keeps its own rules; none where the whole row is greyed),
 `#accEdName` is read only — never disabled, so the keyboard reaches and reads it — wearing the row's disabled fade
@@ -7270,20 +7303,44 @@ beside the search (a line funnel, the app's .abtn), the two one row after "Peopl
 A tap opens a panel under it, over the list (380px on a desktop, its right edge on the button's; the row's width on a
 phone): tick chips in Edit Schedule's chip look (`.fchip`, "✓ " on a ticked one) — Seat (Pilots, WSOs, Personnel), CAT
 (the CATs held on the list), Role (Member — a sign-in that is not an admin's; Admin — an admin not a master admin;
-"Plans 149" — the page's squadron's number: a man of another squadron holding Plan of it; Master admin) and, for a master
-admin alone, Squadron (a chip per squadron, D2321) — and "Clear all". Several ticks in a group mean any of them; the
+"Plans 149" — the page's squadron's number: a man of another squadron holding Plan of it; Master admin) — and "Clear
+all". (A master admin's Squadron group, a chip per squadron (D2270, D2321), is retired — his D2654 E8, S2's step U3: see
+"The other squadrons, folded" below.) The CAT chips are the CATs of everyone the filter governs, the folded groups' men
+included, open or not (U3's decision 14). Several ticks in a group mean any of them; the
 groups combine; a man with no sign-in holds no role. The button lit (pale blue with blue words, the app's switched-on look, as tall as the search box — D2401) with its
-count, "Filter · 2" — every squadron ticked counts one; the line over the list "Showing 1 of 61 · Clear" (the rows shown
+count, "Filter · 2"; the line over the list "Showing 1 of 61 · Clear" (the rows shown
 of those the list shows with no Seat, CAT or Role tick), Clear taking every tick off. Rows are only hidden, A to Z kept
 (D322); the Archived fold's rows and count follow the ticks too. The panel closes on a press outside it and on Escape,
-the keys back on the button; a tick keeps it open. What each tick keeps: `ui/usersfilter-model.ts`. **A master admin's
-Squadron ticks** (D2270): the ticked squadrons' people, each squadron under its heading ("142 · 61", "149 · 10" — its
-own people), each group A to Z, a man of a squadron other than the page's wearing its grey number; the heading "People ·
-71" counts the squadrons in view; every squadron of two ticked and nothing else, "Showing both squadrons, grouped ·
-Clear" (picture nfc). A search still finds a man of a squadron not in view, under his own squadron's heading. Pinned by
-`ui/msq-users-filter.test.tsx`.
+the keys back on the button; a tick keeps it open. What each tick keeps: `ui/usersfilter-model.ts`. The ticks and the
+search stay across a pick of another squadron. Pinned by `ui/msq-users-filter.test.tsx`. (The master admin's Squadron
+ticks and grouped list that stood here — D2270, "Showing both squadrons, grouped · Clear", picture nfc — are retired by
+his D2654 E8, S2's step U3.)
 
-**Add a person's "Home squadron" (since 23 Nov 26 — §4 item 7; picture b1-7):** first in the form, the squadrons the
+**The other squadrons, folded (since S2's step U3 — his D2629, D2652 N13 c, N4, N5, D2635, D2654 E8, E9h, D2730 Q1, Q4,
+Q9; drawn `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/s2-21-*`, `u6-*-folded`, `u6-*-edit`):** on every squadron's
+Admin → Users, for everyone who reaches it, a master admin too, each other squadron is one heading at the page's foot,
+after the Archived fold, in the Archived fold's pill look — "▸ 142 · 38 people" ("1 person" for one), its whole live
+count; in the one order, his home first, then by number (Q1); a squadron with nobody live has none. A tap opens its
+live men as short rows, A to Z, with no grey number and no column heads (N4); the Filter's ticks hide rows inside it as
+on the list. The search finds another squadron's man by his callsign only, never his sign-in (Q9), and opens the heading
+holding a match; a press on a heading during a search holds until the search changes; cleared, each heading is again as
+he left it. A Plan holder of the page's squadron stands on People and under his home's heading too; one opened row a
+page — opening him in one place closes the other. The heading holding his open row stays drawn open while the row is
+open, whatever the search does; a heading he folds over a row open in it closes that row as its Cancel does — nothing
+written, no note (E9h). A Plan line's tap about another squadron's live man opens his heading, his row ringed (Q4). The
+Archived fold holds the page's own squadron's men alone. No short row's markup carries an account id.
+**"Edit on 142 →"** (N5): on another squadron's man's opened short row, right of Save · Cancel in the roles fold's link
+look, wrapping under them on a phone only where it does not fit — for whoever may act as an admin of his home squadron
+that day (its own admins, a Plan holder of it, a master admin), a row with no sign-in included. Its press is judged
+first (a row that changed: nothing picked, the row closes, D2730 Q13's note); then judged again whether he is still an
+admin of that squadron and the man still its own (if not, nothing picked, nothing said); then the pick's own door
+(`state/pick.ts pickSquadron` — its refusals and their notes as built; today an unsaved pick in the row is refused,
+which changes with KR, D2825); once it lands, judged once more, then Admin → Users on 142 with his whole row open and
+ringed, the Filter's ticks and the search let go. Pinned by `ui/msq-s2-u3-page.test.tsx`, `ui/msq-s2-u3-edit.test.tsx`,
+`ui/msq-s2-u3-model.test.ts`.
+
+**Add a person's "Home squadron" (since 23 Nov 26 — §4 item 7; picture b1-7) — GONE: no box for anyone, a new man joins
+the squadron in view (his D2729 Q1, the guard rail's K2a); its choices' helper went with S2's step U3. As it stood:** first in the form, the squadrons the
 signed-in admin is an admin of (`perms.ts adminOfUnit` — his own, one he holds Plan of, every one for a master admin),
 the page's own first and picked; with one to offer there is nothing to choose, so no box. The squadron picked carries
 through the whole add — his home row and his first stint that squadron's (`state/accounts.ts addPersonAndAccount` →
@@ -12511,7 +12568,20 @@ Its open day is its own listener set — opening, stepping, or a bid placed with
   grey (`.dchip.dec`), their words green and red; the entry's state is solid — #57C97A / #F0555F, words #0b1116 — and reads
   "Approved" or "Refused"; a second tap on either sends the bid back to waiting. A refused bid's leave button wears the
   window's ring beside the lit Refuse (an admin's window; a member's own refused bid lights nothing). Over a picked range or
-  a drag nothing is lit. Pinned by `leavewar/ui/litdecide.test.tsx`.
+  a drag nothing is lit. Pinned by `leavewar/ui/litdecide.test.tsx`. **Read plainly as picked (D2881, 28 Nov 26 — built,
+  [LW-DECIDE-LOOK]; drawing of record `docs/mock/2026-11-27-decide-buttons/img/trio-E3-*.png`):** the decided one also
+  wears the window's picked-leave cyan ring (`dec-ring` — 2px accent outline, 2px offset, never a glow) and the other turns
+  grey (`dec-off` — words #7d8794, the plain edge, its fill and size as at rest), still pressable; at rest each wears a
+  faint edge of its own colour (its words' colour at 45%); every state carries a drawn tick or cross before the word
+  (`DecideMark`, an SVG in the words' colour — 14px; under 600 wide 12px, the window's decide words 11.5px as drawn, no
+  letter spacing and 2px side padding, the four columns kept even, the row still 32 tall — so "Approved" or "Refused" and
+  its mark stand inside the edge down to 360 wide). With the keys on it the decided one's ring is 3px, one ring (his D842);
+  any other decide button takes the app's cyan focus ring on its own edge (offset −1px), never the browser's nor the
+  decided one's ring. Place and words unchanged. One recipe for
+  the bid windows, the day's list, the picked-days sheet (only ever waiting) and Approvals: `bidhelpers.ts` `decideLook`,
+  `SheetActions.tsx` `DecideMark` and bidpicker.css "THE DECIDED LOOK". Pinned by `litdecide.test.tsx` (D2881 block),
+  `selectsheet.test.tsx` and `m4page.test.tsx`; the drawn look — ring, 3px under the keys, grey, inside the edge at 360
+  and 402, Approvals' desktop 100 — by `e2e/decidelook-leavewar.spec.ts`.
 - **The manning bubble (D1358, D1360, D1364):** one note, always at the foot of the screen (`.mn-foot`, testid
   `manning-bubble`), in the colour of the worst level it names; its words "This bid: Available P 27 → 26 · IP 16 → 15",
   each pair in its colour, a filing named ("This overseas duty", "This course", "This Other", "This Attach"); "Show ›"
@@ -12587,6 +12657,12 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
 - **Deciding (D1361, D1330, D1421):** Approve and Refuse rest grey, their words green and red; a tap decides that line at
   once (one command, one Undo — `store.ts decideRequests`) and its button lights ("Approved" / "Refused"); the line stays
   where it is until he leaves Approvals or changes the dates, and a second tap on the lit button sends it back to pending.
+  The lit one wears the cyan ring and the other turns grey, each with its drawn tick or cross, as in the bid windows
+  (D2881 — built; his drawings' colours kept, D1427, the rest edge his green or red at 45%); the buttons keep the longer
+  word's width, the mark inside it (D1435) — on a desktop both stay 100 wide, the side padding 6px and the mark 12px with
+  a 4px gap; the phone's line draws no tick or cross (his D2921, 28 Nov 26), so a half-day date ("23 Jan AM ›", "28 May PM
+  ›") keeps one line at 402 and 390 and two at 360, the line 78 tall as before — the ring and the grey stay. Pinned by
+  `m4page.test.tsx` (D2921) and `e2e/decidelook-leavewar.spec.ts` (390 wide).
   A line the rules refuse says why, in red, under its dates; one drawn from a state since changed says what happened
   ("Already refused by Hex", "Moved to Thu 29 Jan", "No longer there" — B8). Approve all approves exactly what the list
   shows: one tap arms it ("Approve 13 — tap again"), anything that changes what the list shows disarms it.
@@ -12611,7 +12687,8 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   (`sync.ts openRequestDocs`, `openInputDocs`). A replaced bid's grid notice shows the bid's remarks and documents and
   offers "Add to the LL" onto the leave that replaced it (`sync.ts replacedCarry`).
 - **"Placed · Decided" (r7-13):** the bid window's one compact line an entry under its day line — "Placed Ranger · Mon 5
-  Jan, 09:12 · Approved Saber · Thu 8 Jan, 08:40" (`ui/PlacedLine.tsx`); nothing where nothing is known.
+  Jan, 09:12 · Approved Saber · Thu 8 Jan, 08:40" (`ui/PlacedLine.tsx`); nothing where nothing is known. **To read "Placed by
+  Ranger · … · Approved by Saber · …" (his D2927, 28 Nov 26), built with the day window ([COMBINED-INPUT-ROWS]).**
 
 ## A leave of several days opens whole (his D1448, D1461 — [LW-WHOLE-LEAVE-WINDOW], 28 Oct 26)
 
@@ -12882,7 +12959,7 @@ it (D1424, D1495); the groups, branches and readers: `raptor-port/docs/superpowe
 - **D1782** — OIL Earn's day button is the slider switch "No OIL earned", cyan when on; the refusal words of D845 stay.
 - **D1783** — in OIL Earn a tap on a puck that cannot earn picks nothing; the plain passing note says "Nothing changed for
   <callsign>." and the reason.
-- **D1784** — an input filed after publishing wears the waiting mark on its Unavailable row too, as on Ground Programme.
+- **D1784** — an input filed after publishing wears the waiting mark on its Unavailable row too, as on Ground Programme. Narrowed 30 Nov 26 by D3013: once [AL-LOOK] is built, after its amendment goes out the row is marked as any change of that amendment (no longer bare).
   Built (chat 13): `engine/publish.ts pendingInputIds` (the list the count reads), `ui/html.ts unavPendAtt` on the week's and the board's (`board-html.ts sbInpRow`) Unavailable name, drawn by `scheduler/04-pucks-sections.css`; pins `ui/unavmark.test.tsx`.
 - **D1785** — an unreadable week's notice and refusal words, the refusal in the grey "Blocked:" note.
   Built (chat 13): `engine/quarantine.ts weekLockReason`; the notice `ui/html.ts quarantineNote` (the week and the board); the refusal `engine/publish.ts lockedWeekNote` / `lockedDayNote`, at every door that refused a locked week; pins `engine/lockednote.test.ts`, `state/quarantine-funnel.test.ts`, `ui/html.test.ts`.

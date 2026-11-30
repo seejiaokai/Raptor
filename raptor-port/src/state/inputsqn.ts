@@ -251,7 +251,7 @@ function aheadAt(pid: string, u: string, r: any, today: string): boolean {
  *  149 saved for 1 Dec, files leave for 5 Dec on 142's page; it belongs to 149 on its day, but he filed it from here and it
  *  stays here. The plan wrote this as "the reach test handed in only where the page's squadron is not his home"; that
  *  would also keep a moved master admin's old inputs on his new home page in the admin view, which his D2729 Q8 rules
- *  against — so on the home page the test is handed in too, and leaves out only the squadrons he has left (the builder's
+ *  against — so on the home page the test is handed in too, and leaves out only the squadrons he has left (READING D2729, the builder's
  *  reading, named in K9's report). Undefined where nobody is signed in: the list as it always was. */
 export function listReach(): ((u: string, r: any) => boolean) | undefined {
   const m = me()

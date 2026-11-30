@@ -5,7 +5,7 @@
    Q4, as far as today's page allows, on the posting line's road (agreed with chat 204, ui/topstate.ts's owner): the line's
    squadron entered through the guard, then that squadron's Admin → Users at the man's row, ringed; a man with no row there
    (archived, deleted) opens nothing and the line stays as the record (D1691); `lineOpens` answers 'admin'. With a window
-   open the tap is refused as any line is (D2403, D2590, D2627 A11). Q4's folds wait on U3 and U5.
+   open the tap is refused as any line is (D2403, D2996, D2627 A11). Q4's folds wait on U3 and U5.
    EVERY PRESS IS THE WHOLE SEQUENCE ON THE REAL CONTROLS: the bell, then its line. The line itself is written by the real
    door (Kestrel's Save on Admin → Users), not by hand.
    The world: three squadrons (withThird — his D2630), Wed 15 Jul 26. Hunter is 142's admin holding Plan of 149, so 149's

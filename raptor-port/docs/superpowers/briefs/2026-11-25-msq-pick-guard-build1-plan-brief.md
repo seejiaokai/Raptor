@@ -18,7 +18,7 @@ word.
 1. `HANDOFF.md` — the `claude/msq-b1-screens-135` block: "THE NIGHT OF 24–25 Nov 26" and "CHAT 171".
 2. `OUTSTANDING.md` — `[MSQ-PICK-GUARD]` and `[MSQ-NIGHT-153-OPEN]` (item (1): security F1, F2 and the reader's two
    leads — part F).
-3. The full rows: `grep -h '^| D2403 |' .claude/decisions-full/*.md` — likewise D2405, D2590, D2591, D2592, D2593,
+3. The full rows: `grep -h '^| D2403 |' .claude/decisions-full/*.md` — likewise D2405, D2996, D2591, D2592, D2593,
    D2594, D2595, D2402, D148, D350, D731, D1622, D1645, D1667, D1668, D2322, D2323, D2389, D2318.
 4. The sizing file `raptor-port/docs/superpowers/plans/2026-11-24-msq-pick-guard-build.md` (parts A–H; yours are A, B,
    F); the pressing report `…/briefs/2026-11-24-msq-pick-guard-press-report.md`; the combined scenarios
@@ -57,7 +57,7 @@ word.
    refused by the guard / must not be, because… / MISSING. No blank cells. The order of the checks at each door (a
    refusal always before the Tracker's question); the Tracker's question at the view switch, both ways (words N7 of the
    words read); the note handed to the control pressed — how `ui/toast.ts placeToast` learns the control, on a desktop
-   and on a phone (D2590), and what it does at the sizes between.
+   and on a phone (D2996), and what it does at the sizes between.
 4. **Part F — the Input window records the input's own squadron** (security F1, F2): what is recorded, where, what
    every read of "the page's squadron" inside the window becomes, the two doors closed, the two leads.
 5. **For each part: the failing tests, named first** — the test file (new or existing), each test's name and its one
@@ -72,7 +72,7 @@ word.
 8. **The open questions as switch points.** The owner has NOT answered H1–H13 or the host's calls of the scenarios
    file §3 that word a note or read what a ruling covers (his D2611: none is built on the agent's own reading). Build 1
    waits on H2 (what counts as a window), H3 (how far the Users row reaches), H7 (a refused tap on the bell itself),
-   H8 (a save still going), H11 (where the note stands; the ☰ menu after a refused pick; D731 (1) against D2590), and
+   H8 (a save still going), H11 (where the note stands; the ☰ menu after a refused pick; D731 (1) against D2996), and
    on: which reason the note names first when two apply; a refused bell line left unread with its list open; the
    row's press refused rather than the list's opening; the adjusted words (R3, N3a, N3b, N4 of the words read). For
    each: the recommended answer, exactly what in the plan changes if he answers the other way (which tests, which

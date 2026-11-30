@@ -57,7 +57,7 @@ function words(door = 'pick', to = 'u149', at: GuardWordsAt = {}): string | null
   expect(w, 'the premise: something refuses').not.toBeNull()
   return guardWords(w!.reason, w!.row, door, to, at)
 }
-/* EVERY ENDING (D2590, D2627 A8): a pick of 149, a pick of 150, the switch both ways, a bell line, a tap on the lit bell */
+/* EVERY ENDING (D2996, D2627 A8): a pick of 149, a pick of 150, the switch both ways, a bell line, a tap on the lit bell */
 const ENDS = (): Array<[string, string, string]> => [
   ['pick', 'u149', GUARD_ENDINGS.pick('149')],
   ['pick', third.u150, GUARD_ENDINGS.pick('150')],

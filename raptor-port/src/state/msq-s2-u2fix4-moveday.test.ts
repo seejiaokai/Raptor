@@ -987,7 +987,12 @@ describe('round 5 read: the mover\'s Delete posting saved ahead, and the day\'s 
     expect({ audience: audience(), types, gone: gone(), acct: !!accountById(ACCT.hunter) }, 'no posting command of the pass\'s own: it ran inside the Post out')
       .toEqual({ audience: READERS(), types: ['account.told', 'lw.postout'], gone: true, acct: false })
   })
-  it('control: a move told already (a door told it) — another man\'s door runs the mover\'s posting inside its own command, as before', async () => {
+  /* (RE-POINTED by U2L — the orchestrator's decision 7 on docs/superpowers/briefs/2026-11-28-msq-s2-d2826-u2l-brief.md,
+     the red team's Opus 2.3: a pass raised inside any command but the Post out that saved that very posting now waits and
+     runs as the pass's own command, straight after — so a squadron's "Plan of 149 ended: …" line is never signed with
+     another presser's name. Until U2L these two read "it runs inside the other man's door"; the posting still runs at
+     that press, and no telling is sent again — only its command is now the pass's own) */
+  it('control: a move told already (a door told it) — another man\'s door wakes the mover\'s posting, which runs straight after as the pass\'s own command (U2L, decision 7)', async () => {
     await deleteSavedAhead()
     tellMovesFirst(ACCT.hunter)
     reload()
@@ -995,9 +1000,9 @@ describe('round 5 read: the mover\'s Delete posting saved ahead, and the day\'s 
     const before = commandStream().length
     expect(postOut(PID.mako, '2026-07-25', 'none')).toBe(true)
     reload()
-    expect({ order: order(before), gone: gone() }, 'nothing set aside: no telling, no posting command of the pass\'s own').toEqual({ order: [], gone: true })
+    expect({ order: order(before), gone: gone() }, 'no telling again; the posting its own command').toEqual({ order: ['lw.postoutRun'], gone: true })
   })
-  it('a move refused and held today does not hold the posting back: it runs inside the other man\'s door, and the move is not sent again', async () => {
+  it('a move refused and held today does not hold the posting back: it runs at that press, as the pass\'s own command (U2L, decision 7), and the move is not sent again', async () => {
     await deleteSavedAhead()
     unwritable(ACCT.hunter)
     try {
@@ -1007,7 +1012,7 @@ describe('round 5 read: the mover\'s Delete posting saved ahead, and the day\'s 
       const before = commandStream().length, tries = REFUSALS
       expect(postOut(PID.mako, '2026-07-25', 'none')).toBe(true)
       reload()
-      expect({ order: order(before), gone: gone(), acct: !!accountById(ACCT.hunter), again: REFUSALS - tries }).toEqual({ order: [], gone: true, acct: false, again: 0 })
+      expect({ order: order(before), gone: gone(), acct: !!accountById(ACCT.hunter), again: REFUSALS - tries }).toEqual({ order: ['lw.postoutRun'], gone: true, acct: false, again: 0 })
     } finally { unwritable(null) }
   })
   it('a move refused only as the door lands (not yet held): the posting set aside still runs, behind the refused telling', async () => {

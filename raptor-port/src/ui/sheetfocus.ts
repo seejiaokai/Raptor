@@ -275,8 +275,12 @@ export function useEscWindow(box: RefObject<HTMLElement | null>, open: boolean |
 /* AN OPENED ROW ON AN ADMIN LIST ((p), his D2396 — Admin → Users and Admin → Squadrons): Escape closes it as its Cancel does,
    and the keys go to the row's own button, which is drawn afresh as the row closes. `key` — the open row, null when none
    or when it is not on his screen; `row` finds it on the page; `over` — a panel's name in this list (escToTop) that answers
-   first even when it was opened before the row. */
-export function useEscRow(key: string | null, row: (key: string) => HTMLElement | null, close: () => void, over?: string): void {
+   first even when it was opened before the row.
+   `back` — for a page that knows better where the keys belong once the row is closed (Admin → Users, where closing a row
+   can fold the group that held it, so the row is no longer drawn: that group's heading — U3's fix round 2); left out,
+   the row's own button as `row` finds it, as before. */
+export function useEscRow(key: string | null, row: (key: string) => HTMLElement | null, close: () => void, over?: string,
+  back?: (key: string) => HTMLElement | null): void {
   const closing = useRef<string | null>(null)
   useEffect(() => {
     if (!key) return
@@ -289,7 +293,7 @@ export function useEscRow(key: string | null, row: (key: string) => HTMLElement 
     const k = closing.current
     if (key || !k) return
     closing.current = null
-    keysBack(() => row(k)?.querySelector<HTMLElement>('.acc-tap') ?? null)
+    keysBack(() => (back ? back(k) : row(k)?.querySelector<HTMLElement>('.acc-tap') ?? null))
   // eslint-disable-next-line react-hooks/exhaustive-deps -- after the row's closing only, as above
   }, [key])
 }

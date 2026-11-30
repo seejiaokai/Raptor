@@ -41,6 +41,10 @@ import { workOn } from './guard'
 import { toast as realToast, toastBatch, clearToast } from './toast'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
+/* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
+   folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
+   stands in both, People first in the page's order (the U3 brief's decision 1) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
 withThird()
 
 afterEach(() => {
@@ -101,7 +105,7 @@ describe('§50 — a press that finds work changed says every note owed at that 
         }
         await click('[data-approve]')
         await change('#apvRole', 'admin')
-        await click(`[data-testid="acc-groups"] .acc-row[data-person="${PID.osprey}"] .acc-tap`)
+        await click(`${LISTS} .acc-row[data-person="${PID.osprey}"] .acc-tap`)
         const originalName = accountById(ACCT.osprey)!.name
         await change('#accEdName', 'typed@mail')
         expect({ row: workOn('userrow'), give: workOn('giveaccess') }).toEqual({ row: true, give: true })
@@ -137,7 +141,7 @@ describe('§50 — a press that finds work changed says every note owed at that 
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
     await act(async () => { fireEvent.click($('[data-approve]')!) })
     await act(async () => { fireEvent.change($('#apvRole')!, { target: { value: 'admin' } }) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change($('#accEdName')!, { target: { value: 'typed@mail' } }) })
     expect({ row: workOn('userrow'), give: workOn('giveaccess') }, 'premise: both counted').toEqual({ row: true, give: true })
     const shown = await withRealNote(async () => {
@@ -161,7 +165,7 @@ describe('§50 — a press that finds work changed says every note owed at that 
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
     await act(async () => { fireEvent.click($('[data-approve]')!) })
     await act(async () => { fireEvent.change($('#apvRole')!, { target: { value: 'admin' } }) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change(($('#accEdName') ?? $('#accGiveName'))!, { target: { value: 'typed@mail' } }) })
     expect({ row: workOn('userrow'), give: workOn('giveaccess') }, 'premise: both counted').toEqual({ row: true, give: true })
     const shown = await withRealNote(async () => {
@@ -185,7 +189,7 @@ describe('§50 — a press that finds work changed says every note owed at that 
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
     await act(async () => { fireEvent.click($('[data-approve]')!) })
     await act(async () => { fireEvent.change($('#apvRole')!, { target: { value: 'admin' } }) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change(($('#accEdName') ?? $('#accGiveName'))!, { target: { value: 'typed@mail' } }) })
     const shown = await withRealNote(async () => {
       on(16); reload()
@@ -202,7 +206,7 @@ describe('§50 — a press that finds work changed says every note owed at that 
     signInAs('hunter')
     const page = render(<Live />)
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change($('#accEdName')!, { target: { value: 'typed@mail' } }) })
     const shown = await withRealNote(async () => {
       on(16); reload()
@@ -238,7 +242,7 @@ describe('§50 — a press that finds work changed says every note owed at that 
     const page = render(<Live />)
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
     await act(async () => { fireEvent.click($('[data-approve]')!) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change($('#accEdName')!, { target: { value: 'typed@mail' } }) })
     expect({ row: workOn('userrow'), give: workOn('giveaccess') }, 'premise: the form holds no change').toEqual({ row: true, give: false })
     const shown = await withRealNote(async () => {
@@ -248,7 +252,7 @@ describe('§50 — a press that finds work changed says every note owed at that 
     expect({ rowOpen: !!$('.acc-edit[data-editing]'), formOpen: !!$('[data-approving]') }).toEqual({ rowOpen: false, formOpen: false })
     expect(shown).toBe(changedWhileOpenWords('Ranger'))
   })
-  /* THE OTHER PIECE OF WORK IS JUDGED AS THE NEXT DRAW WILL JUDGE IT (the builder's reading of the brief's "every piece of
+  /* THE OTHER PIECE OF WORK IS JUDGED AS THE NEXT DRAW WILL JUDGE IT (READING D2730, the builder's reading of the brief's "every piece of
      open work no longer ok at that one moment"): a request answered by another admin is the door's to say only when ITS
      form is pressed; beside a press of the row, the form is closed now with its note, so the draw that follows has nothing
      left to say over the row's */
@@ -263,7 +267,7 @@ describe('§50 — a press that finds work changed says every note owed at that 
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
     await act(async () => { fireEvent.click($('[data-approve]')!) })
     await act(async () => { fireEvent.change($('#apvRole')!, { target: { value: 'admin' } }) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change($('#accEdName')!, { target: { value: 'typed@mail' } }) })
     const shown = await withRealNote(async () => {
       expect(asSaber(() => declineRequest(req.id)), 'premise: Saber refuses the request').toBeNull()
@@ -288,7 +292,7 @@ describe('§51 — the short row\'s line press compares with the line he holds a
     }
     const click = async (selector: string) => { await act(async () => { fireEvent.click(get(selector)) }) }
     await act(async () => { fireEvent.change(get('#accFind'), { target: { value: 'Ranger' } }) })
-    await click(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)
+    await click(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)
     const editor = '.acc-edit[data-short="1"]'
     const selected = () => get(`${editor} [data-line][aria-pressed="true"]`).getAttribute('data-line')
     expect(levelIn(ACCT.ranger, 'u149', todayIso())).toBe('view')
@@ -318,7 +322,7 @@ describe('§51 — the short row\'s line press compares with the line he holds a
     const page = render(<Live />)
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
     await act(async () => { fireEvent.change($('#accFind')!, { target: { value: 'Ranger' } }) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
     const other = rosterOf('u142', todayIso()).find(id => {
       const x = (PEOPLE as any)[id]; return x && !x.special && !x.archived && !x.deleted && !accountOfPid(id)
     })!

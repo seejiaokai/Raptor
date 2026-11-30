@@ -5,10 +5,10 @@
    His rulings: D2626 — Plan of a squadron given or ended, its admins told on the bell; D2654 E6 — who is told: everyone who
    already gets that squadron's admin lines, never the one who pressed, the man himself only his own account's line; D2654
    E9l — an ending the app makes is told, the line saying why; D2808 — the four endings (archive, overseas posting, delete,
-   made a master admin) are U2L's step, so today they write no squadron line (pinned here).
+   made a master admin), built by U2L (state/msq-s2-u2l-lines.test.ts; the four kept here re-pointed, each its line).
    The words (§4, drawn s2-33, s2-34): "Given Plan of 149" · "Plan of 149 ended" · "Plan of 149 ended: made a member" ·
    "Plan of 149 ended: he moved to 150" — under the man's name, signed "· Kestrel", the move's unsigned (the app's).
-   The agent's reading, named in the report: View raised to Plan reads "Given Plan of 149"; Plan lowered to View reads
+   The agent's reading, named in the report (READING D2626): View raised to Plan reads "Given Plan of 149"; Plan lowered to View reads
    "Plan of 149 ended".
    The world: three squadrons (withThird — his D2630), Wed 15 Jul 26, 09:00. Hunter is 142's admin holding Plan of 149 and
    View of 150; Kestrel 149's own admin; Mako 150's own admin; Saber the master admin (home 142); Ranger 142's member, View
@@ -152,32 +152,35 @@ describe('V10 — an Undo takes them back, a Redo puts them back (D1693)', () =>
   })
 })
 
-describe('pin: D2808\'s four endings write no line to the squadron\'s admins today (U2L, the next step)', () => {
+/* (RE-POINTED by U2L — the brief docs/superpowers/briefs/2026-11-28-msq-s2-d2826-u2l-brief.md, BRIEF 2 §6: until U2L these
+   four pinned D2808's endings silent; each now writes its line, as his D2808 rules. Kept here, each as its line; the
+   whole of U2L's own proof — every reader, the app's unsigned pass, the Undo, the gate — is state/msq-s2-u2l-lines.test.ts) */
+describe('D2808\'s four endings, each its line to the squadron\'s admins (U2L — re-pointed from "write no line")', () => {
   it('archived', () => {
     signInAs('saber')
     expect(archivePerson(PID.hunter).bad).toBeNull()
     reload()
     expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'the premise: his Plan ended').toBeNull()
-    expect(sq()).toEqual([])
+    expect(sq()).toEqual(['Kestrel ← Hunter · Plan of 149 ended: archived · Saber'])
   })
-  it('posted overseas', () => {
+  it('posted overseas (at once, by Post out: signed by the presser)', () => {
     signInAs('saber')
     expect(postOut(PID.hunter, todayIso(), 'overseas')).toBe(true)
     runPoArchive()
     reload()
     expect((PEOPLE as any)[PID.hunter].archived, 'the premise: the posting ran').toBe(true)
-    expect(sq()).toEqual([])
+    expect(sq()).toEqual(['Kestrel ← Hunter · Plan of 149 ended: posted out overseas · Saber'])
   })
   it('deleted', () => {
     signInAs('saber')
     expect(deletePerson(PID.hunter)).toBeNull()
-    expect(sq()).toEqual([])
+    expect(sq()).toEqual(['Kestrel ← Hunter · Plan of 149 ended: deleted · Saber'])
   })
   it('made a master admin', () => {
     signInAs('saber')
     expect(setMaster(ACCT.hunter, true).ok).toBe(true)
     expect(own(PID.hunter)).toContain('Plan of 149 ended: master admin covers every squadron')
-    expect(sq()).toEqual([])
+    expect(sq()).toEqual(['Kestrel ← Hunter · Plan of 149 ended: made a master admin · Saber'])
   })
 })
 

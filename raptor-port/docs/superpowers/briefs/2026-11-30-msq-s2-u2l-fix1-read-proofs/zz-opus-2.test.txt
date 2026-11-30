@@ -1,0 +1,129 @@
+// @vitest-environment jsdom
+/* opus reader — proof 2: fault 1's neighbours (a posting that ran, changed on the Post out sheet) */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, on, pastMidnight, third } from '../test-support/msq-world'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess, updateAccount, accountsLoad, levelIn } from './accounts'
+import { unitsLoad, todayIso } from './units'
+import { invariants } from '../command/harness'
+import { PEOPLE } from '../engine/people'
+import { globalUndo } from '../undo/timeline'
+import { postOut, undoPostOut } from '../leavewar/sync'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(`set-up: ${bad}`)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const reload = () => { unitsLoad(); accountsLoad() }
+const isSq = (n: Notice): boolean => ((n.what || [])[0] as any)?.k === 'sqplan'
+const sq = (): string[] => NOTICES.filter(isSq).map(n => {
+  const w = noticeWords(n)
+  return `${cs(n.to)} <- ${w.name} : ${w.what}${w.who ? ` : ${w.who}` : ''}`
+}).sort()
+const all = (): string[] => NOTICES.map(n => { const w = noticeWords(n); return `${cs(n.to)} <- ${w.name} : ${w.what}${w.who ? ` : ${w.who}` : ''}` }).sort()
+function gateSays(fn: () => void): string[] {
+  const inv: any = invariants().find(i => i.id === 'member-writes-own')
+  const orig = inv.check
+  const seen: string[] = []
+  inv.check = (env: any) => { const r = orig(env); if (r) seen.push(String(r)); return r }
+  try { fn() } finally { inv.check = orig }
+  return seen
+}
+
+describe('opus 2 — a posting that ran, changed', () => {
+  it('V1 Ranger (142 admin) presses SANS today then Overseas Sqn: lines signed Ranger, Saber told both', () => {
+    signInAs('saber')
+    expect(updateAccount(ACCT.ranger, { role: 'admin' })).toBeNull()
+    signInAs('ranger')
+    NOTICES.length = 0
+    on(15, 9, 10)
+    expect(postOut(PID.hunter, todayIso(), 'sans')).toBe(true)
+    on(15, 9, 30)
+    let ok = false
+    const said = gateSays(() => { ok = postOut(PID.hunter, todayIso(), 'overseas') })
+    console.log('V1', said, ok, all())
+    expect(said).toEqual([])
+    expect(ok).toBe(true)
+  })
+  it('V2 SANS, Overseas Sqn, Undo post out, then Overseas Sqn again the same date', () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, todayIso(), 'sans')).toBe(true)
+    on(15, 9, 30)
+    expect(postOut(PID.hunter, todayIso(), 'overseas')).toBe(true)
+    on(15, 9, 40)
+    let ok = false
+    let said = gateSays(() => { ok = undoPostOut(PID.hunter) })
+    console.log('V2 undo', said, ok, (PEOPLE as any)[PID.hunter].archived, sq())
+    on(15, 9, 50)
+    said = gateSays(() => { ok = postOut(PID.hunter, todayIso(), 'overseas') })
+    console.log('V2 again', said, ok, (PEOPLE as any)[PID.hunter].archived, sq())
+    expect(said).toEqual([])
+    expect(ok).toBe(true)
+  })
+  it('V3 SANS today, changed to Overseas Sqn from tomorrow; the midnight pass runs it unsigned', () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, todayIso(), 'sans')).toBe(true)
+    on(15, 9, 30)
+    expect(postOut(PID.hunter, '2026-07-16', 'overseas')).toBe(true)
+    console.log('V3 before midnight', sq())
+    const said = gateSays(() => { pastMidnight() })
+    console.log('V3 after', said, (PEOPLE as any)[PID.hunter].archived, sq())
+    expect(said).toEqual([])
+    expect((PEOPLE as any)[PID.hunter].archived).toBe(true)
+  })
+  it('V4 SANS today then Overseas Sqn; the top-bar Undo', () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, todayIso(), 'sans')).toBe(true)
+    on(15, 9, 30)
+    expect(postOut(PID.hunter, todayIso(), 'overseas')).toBe(true)
+    on(15, 9, 40)
+    let r: any
+    const said = gateSays(() => { r = globalUndo() })
+    reload()
+    console.log('V4', said, r && r.ok, r && r.reason, (PEOPLE as any)[PID.hunter].archived, levelIn(ACCT.hunter, 'u149', todayIso()), sq())
+    expect(said).toEqual([])
+  })
+  it('V5 SANS, then no outcome, then Overseas Sqn, same date', () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, todayIso(), 'sans')).toBe(true)
+    on(15, 9, 20)
+    expect(postOut(PID.hunter, todayIso(), 'none')).toBe(true)
+    on(15, 9, 40)
+    let ok = false
+    const said = gateSays(() => { ok = postOut(PID.hunter, todayIso(), 'overseas') })
+    console.log('V5', said, ok, sq())
+    expect(said).toEqual([])
+    expect(ok).toBe(true)
+  })
+  it('V6 Hunter given Plan of 150 by Mako too; SANS ran, changed to Delete', () => {
+    signInAs('mako')
+    expect(saveAccess(ACCT.hunter, { grants: { [third.u150]: 'plan' } })).toBeNull()
+    signInAs('saber')
+    NOTICES.length = 0
+    on(15, 9, 10)
+    expect(postOut(PID.hunter, todayIso(), 'sans')).toBe(true)
+    on(15, 9, 30)
+    let ok = false
+    const said = gateSays(() => { ok = postOut(PID.hunter, todayIso(), 'delete') })
+    console.log('V6', said, ok, sq())
+    expect(said).toEqual([])
+    expect(ok).toBe(true)
+  })
+  it('V7 Overseas Sqn posted for the 14th (date already past) after SANS ran on 16th date', () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, '2026-07-16', 'sans')).toBe(true)
+    expect(pastMidnight()).toBe('2026-07-16')
+    on(16, 9)
+    let ok = false
+    const said = gateSays(() => { ok = postOut(PID.hunter, '2026-07-14', 'overseas') })
+    console.log('V7', said, ok, (PEOPLE as any)[PID.hunter].archived, sq())
+    expect(said).toEqual([])
+  })
+})

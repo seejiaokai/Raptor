@@ -1,0 +1,61 @@
+// @vitest-environment jsdom
+/* zz-opus-2 — the fresh Opus reader's proof: rejudge10's "as built until U3, now refused" case (Saber lowers Hunter's
+   Plan of 149 to View; Kestrel takes the Plan, nothing redrawn; Save) is refused only on Hunter's People row. Pressed
+   on his OTHER row, under 142's folded group, the same Save GIVES View to a man who now holds nothing of 149. */
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { changedWhileOpenWords } from './useraccess-model'
+import { accountsLoad, levelIn, saveAccess, sessionFor, signIn } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { todayIso, unitsLoad } from '../state/units'
+import { pickSquadron } from '../state/pick'
+import { HOOKS } from '../engine/hooks'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+function as<T>(who: Who, write: () => T): T {
+  const ps = SESSION, pm = ME
+  const s = sessionFor(signIn(SIGN[who][0], SIGN[who][1]))
+  if (!s) throw new Error(`no ${who}`)
+  setSession(s); setMe(s.pid)
+  try { return write() } finally { setSession(ps); setMe(pm) }
+}
+function Live() { useVersion(); return <UsersPanel shown /> }
+const notes = (cs: string) => vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === changedWhileOpenWords(cs)).length
+
+async function run(where: 'people' | 'fold') {
+  signInAs('saber')
+  expect(saveAccess(ACCT.kestrel, { role: 'admin', master: true })).toBeNull(); reload()
+  await act(async () => { await pickSquadron('u149') })
+  const page = render(<Live />)
+  const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+  const click = async (s: string) => { await act(async () => { fireEvent.click($(s)!) }) }
+  if (where === 'fold') {
+    await click('[data-testid="acc-folds"] [data-fold="u142"]')
+    await click(`[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)
+  } else {
+    await click(`[data-testid="acc-groups"] .acc-row[data-person="${PID.hunter}"] .acc-tap`)
+  }
+  expect($('.acc-edit[data-short="1"] [aria-pressed="true"]')?.getAttribute('data-line'), 'premise: the screen shows his Plan').toBe('plan')
+  await click('.acc-edit[data-short="1"] [data-line="view"]')
+  /* Kestrel (a master admin here) takes Hunter's Plan of 149 — nothing redrawn */
+  expect(as('kestrel', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } }))).toBeNull(); reload()
+  vi.mocked(HOOKS.toast).mockClear()
+  await click('#accEdSave')
+  reload()
+  return { saved: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }
+}
+
+describe('zz-opus-2 — Save on a screen still showing Hunter\'s Plan, after it was taken unseen', () => {
+  it('control (rejudge10, re-pointed at U3): pressed on People — refused, nothing written, the note', async () => {
+    expect(await run('people')).toEqual({ saved: null, note: 1 })
+  })
+  it('pressed on his row under 142\'s group — must be the same: refused, nothing written, the note', async () => {
+    expect(await run('fold')).toEqual({ saved: null, note: 1 })
+  })
+})

@@ -49,7 +49,7 @@ import type { Actor, Change, CommitEnvelope } from '../command/types'
 import { deepEqual } from '../command/util'
 /* (notices.ts reads this module too — mayEditSched; each side calls the other only at run time, never at load) */
 import { noticeAboutHim, noticeLeftBell, filerTold, filerVia, foldedInto, joinFilerImgs, dayOfAt, changeFiler, APP_ACTS, passMade, warMade, holMade, shareMade, AT_SLACK_MS, NOTICES, isAcctNotice, isPlanLine, poFailedLineId, lineName } from './notices'
-import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planMovedLineId, moveTold, moveTellingsOwed, movesRead, moveHeld, type AcctPart } from './acctlines'
+import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planEndHow, deletedParts, planMovedLineId, moveTold, moveTellingsOwed, movesRead, moveHeld, type AcctPart } from './acctlines'
 import { addDays } from './flyplan-model'
 /* (the roster as saved — people-settings-commit.ts imports nothing of this file) */
 import { savedPerson } from './people-settings-commit'
@@ -822,7 +822,9 @@ export const COMMAND_OPS: Record<string, CommandOp> = {
      parked plans, the planning calendar (the schedule family), his sign-off boxes cleared (as the sign-clear command),
      and his inputs from that day deleted or ended the day before. Every table it writes is named (D200). The Leave War
      half (his records, his posting) joins in Part B with LeavePersonProfile. */
-  'person.delete': op(T.person, 'D', 'never', [[T.user, 'D'], [T.accessreq, 'D'], [T.sched, 'U'], [T.amendment, 'C'], [T.input, 'D'], [T.input, 'U'], [T.profile, 'U'], [T.bid, 'D'], [T.award, 'D']]),
+  /* (…and a notice: the lines a delete owes — the inputs' others told, and, U2L, each squadron whose Plan he held told
+     "Plan of 149 ended: deleted · Saber", his D2808; docs/data-model.md §11, together — D200) */
+  'person.delete': op(T.person, 'D', 'never', [[T.user, 'D'], [T.accessreq, 'D'], [T.sched, 'U'], [T.amendment, 'C'], [T.input, 'D'], [T.input, 'U'], [T.profile, 'U'], [T.bid, 'D'], [T.award, 'D'], [T.notice, 'C']]),
   /* he's back — Restore (Admin → Users, D310), Restore under another callsign (D284, D286, D295): the person restored (and
      renamed), his sign-in enabled, a new stint opened; never a member's own-row write. (Undo post out on the posting's own
      archive runs the same body as the POSTING command, `lw.postout` below — [DRAFT-PENDING], Astra's read of the fixes, 02) */
@@ -1390,6 +1392,30 @@ const isoAddDay = (iso: string): string => {
 }
 const localIsoToday = (): string => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
+/* WHICH MAN'S POSTING RAN IN THIS CHANGE, WITH WHICH OUTCOME (U2L — one body for "which man's posting ran with which
+   outcome in this command", read by the posting pass's rule below and by the squadrons' Plan lines' rule,
+   planLineViolation): his posting record's change is its done mark — `poDone` set, from anything else, to the posting's
+   own date (the day after his last day in, `to`) — or, for a Delete of a man who never arrived, his record removed; on a
+   date already come. The loaded war's record (`lw.postouts`) or another squadron's stored one (`lwx.profile`, `unit`).
+   …OR A DONE MARK STANDING ON A POSTING WHOSE OUTCOME OR DATE THIS COMMAND CHANGED (U2L fix round 1, fault 1 — Fable's 1):
+   a posting that ran (SANS, or no outcome) and is changed on the Post out sheet to another outcome on the same date runs
+   again inside that same Post out — the store clears its mark at the save (leavewar/state/store.ts: `poDone` survives
+   only while the date and the outcome are unchanged) and the pass sets it again to the same date — so the command's net
+   change shows the same mark before and after. Read as "nothing ran", the Plan-line rule owed no line and refused the
+   honest "posted out overseas · Saber", the whole Post out with it. The posting pass's own rule is unchanged by this: it
+   refuses a changed outcome or date, and a record with no before-image, before it asks here. A line stays tied to a
+   real ending all the same (planLineViolation: planEndHow needs him newly archived by his posting, or newly deleted). */
+function postingRanIn(c: Change, today: string): { pid: string; unit: string | null; date: string; outcome: string } | null {
+  if (c.collection !== 'lw.postouts' && c.collection !== 'lwx.profile') return null
+  const at = c.collection === 'lwx.profile' ? split(String(c.id)) : null
+  const pid = at ? at.local : String(c.id)
+  const b: any = c.before, f: any = c.op === 'delete' ? null : c.after
+  let date: string | null = null, outcome: string | undefined
+  const changedHere = !b || typeof b !== 'object' || b.to !== f?.to || passOutcomeOf(b) !== passOutcomeOf(f)
+  if (f && typeof f.to === 'string' && ISO_DAY.test(f.to) && f.poDone === isoAddDay(f.to) && (b?.poDone !== f.poDone || changedHere)) { date = f.poDone; outcome = passOutcomeOf(f) }
+  else if (!f && b && typeof b === 'object' && typeof b.to === 'string' && ISO_DAY.test(b.to) && passOutcomeOf(b) === 'delete') { date = isoAddDay(b.to); outcome = 'delete' }
+  return date && date <= today && outcome && pid ? { pid, unit: at ? (at.unit ?? null) : null, date, outcome } : null
+}
 export function postingPassViolation(env: CommitEnvelope): string | null {
   const today = localIsoToday()
   /* each man whose posting this pass carries out, with its outcome: his posting record's change is its done mark — `poDone`
@@ -1419,12 +1445,11 @@ export function postingPassViolation(env: CommitEnvelope): string | null {
       if (STORED && !(LWX_POSTING && LWX_POSTING(at.unit, pid, b))) return refuse(c)
     } else if (LW_POSTING && STORED && !LW_POSTING(pid, b)) return refuse(c)
     if (f ? f.to !== b.to || passOutcomeOf(f) !== passOutcomeOf(b) : passOutcomeOf(b) !== 'delete') return refuse(c)
-    let date: string | null = null, outcome: string | undefined
-    if (f && typeof f.to === 'string' && ISO_DAY.test(f.to) && f.poDone === isoAddDay(f.to) && b.poDone !== f.poDone) { date = f.poDone; outcome = passOutcomeOf(f) }
-    else if (!f && typeof b.to === 'string' && ISO_DAY.test(b.to)) { date = isoAddDay(b.to); outcome = 'delete' }
-    if (date && date <= today && outcome) {
+    /* (its done mark, the one body — postingRanIn, above) */
+    const ran = postingRanIn(c, today)
+    if (ran) {
       if (posted.has(pid)) return refuse(c)
-      posted.set(pid, outcome); postedOn.set(pid, date)
+      posted.set(pid, ran.outcome); postedOn.set(pid, ran.date)
       if (at) postedIn.set(pid, at.unit!)
     } else if (at) return refuse(c)   // (a second store's posting row changes in a pass only as its done mark)
   }
@@ -1536,8 +1561,10 @@ export function postingPassViolation(env: CommitEnvelope): string | null {
   const deletes = [...posted.values()].includes('delete')
   const inputsChanged = new Set(env.changes.filter(c => c.collection === 'inputs').map(c => String(c.id)))
   for (const c of env.changes) {
-    /* (his own account's line — judged whole by acctLineViolation, asked right after this) */
-    if (c.collection !== 'notices' || acctChange(c)) continue
+    /* (his own account's line — judged whole by acctLineViolation, asked right after this; and a squadron's Plan line —
+       U2L: the pass's "posted out overseas" and "deleted", D2808 — judged whole by planLineViolation, bound there to the
+       postings this very pass ran (postingRanIn). Only those two kinds skip here: every other line stays this rule's) */
+    if (c.collection !== 'notices' || acctChange(c) || planLineChange(c)) continue
     const n: any = c.op === 'delete' ? null : c.after
     if (c.before != null || !n || n.by != null || !Array.isArray(n.what) || !n.what.length) return refuse(c)
     const parts: any[] = n.what
@@ -3285,7 +3312,7 @@ function unitRowViolation(env: CommitEnvelope): string | null {
         const byAdd = master && madeHere && env.type === 'unit.add'
         /* (an Undo or Redo the timeline vouches for, record by record, puts back the very row a step recorded — the Undo of
            the first admin's Plan taken away, the Redo of "+ New squadron": "the row carried `first` before". Who may put
-           that Plan back at all is the who-check's above, asked of the presser as he stands today — the agent's reading of
+           that Plan back at all is the who-check's above, asked of the presser as he stands today — the agent's reading (READING D148) of
            the plan §19.2, named in the U2 report) */
         const byReplay = env.origin === 'restore' && !!REPLAY && !!REPLAY(env)?.(c)
         const firsts = env.changes.filter(x => x.collection === 'settings' && String(x.id).startsWith(GRANT_PFX) && (x.after as any)?.first === true && String((x.after as any)?.unit) === String(n.unit))
@@ -4708,7 +4735,10 @@ function planLineViolation(env: CommitEnvelope): string | null {
      squadron's own admins or a master admin, its admins told on the bell): as his own account's lines above — a forward
      command of an admin's that changes an account or a squadron row carries every squadron line its change owes, or is
      refused whole, below; the same leave-outs (an Undo or Redo, another device, a seed, the app, a member, a re-link,
-     a squadron the command makes), and none of U2L's endings, which owe no line today (acctlines.ts planLinesOf) */
+     a squadron the command makes). U2L's four endings (archived, posted out overseas, deleted, made a master admin —
+     D2808) owe lines too (acctlines.ts planLinesOf, its `how`), held by this same check where the command is such a
+     forward admin command; the app's own posting pass is never refused for a line it did not write (its branch below
+     judges only the lines it writes — the fix round 1 brief, fault 3) */
   const forward = forwardForLines(env) && !!a && a.role === 'admin'
     && env.changes.some(c => c.collection === 'settings' && (String(c.id).startsWith(ACCOUNT_ROW) || isUnitRow(String(c.id))))
   if (!ch.length && !forward) return null
@@ -4744,34 +4774,88 @@ function planLineViolation(env: CommitEnvelope): string | null {
     }
     return null
   }
-  if (!a || a.role !== 'admin') return `a squadron's Plan line no change of its Plan owes (${ch[0]!.collection}/${ch[0]!.id})`
-  const self = a.personId == null ? null : String(a.personId)
-  /* what this command's own change owes, reader by reader — each once; and the men whose Plan of a squadron it changes */
+  /* (what this command's own change owes, over the two worlds — each account before and after; and, U2L, a man the
+     command deletes, whose account is gone after (deletedParts over his access before). `tied` — whether this command
+     may owe a line of that kind (below)) */
   const w = savedWorlds(env)
-  const owed = new Map<string, { part: any; used: boolean }>()
-  const changed = new Set<string>()
   const byId = (rows: typeof w.acctB): Map<string, (typeof w.acctB)[number]> => {
     const m = new Map<string, (typeof w.acctB)[number]>()
     for (const x of rows) if (!m.has(x.id)) m.set(x.id, x)
     return m
   }
   const acctB = byId(w.acctB), acctA = byId(w.acctA)
-  const audience = new Map<string, string[]>()
-  for (const id of new Set([...acctB.keys(), ...acctA.keys()])) {
-    const f = acctA.get(id), b = accountBeforeOf(w, acctB, acctA, id, f)
-    if (!b || !f) continue
-    const pid = String(f.pid)
-    const why = w.personB(pid)?.archived !== true && w.personA(pid)?.archived === true ? 'archived' as const : undefined
-    for (const l of planLinesOf(pid, accessParts(accessIn(b, w.rowsB, today), accessIn(f, w.rowsA, today), why))) {
-      changed.add(`${pid}|${l.u}`)
-      let aud = audience.get(l.u)
-      /* (…over the accounts and the people AS SAVED before the command — U2 fix round 9, rule 1, Fable's 2: the door
-         that writes the line reads the same world, acctlines.ts tellAccess) */
-      if (!aud) { aud = adminLineAudience(l.u, today, w.rowsB, w.acctB, w.personB); audience.set(l.u, aud) }
-      for (const to of aud) if (to !== pid && to !== self) owed.set(`${to}|${pid}|${l.u}`, { part: l.part, used: false })
+  const owedLines = (tied: (c: string, pid: string) => boolean): Array<{ pid: string; u: string; part: any }> => {
+    const out: Array<{ pid: string; u: string; part: any }> = []
+    for (const id of new Set([...acctB.keys(), ...acctA.keys()])) {
+      const f = acctA.get(id), b = accountBeforeOf(w, acctB, acctA, id, f)
+      if (!b) continue
+      const pid = String((f ?? b).pid)
+      const how = planEndHow(w.personB(pid), w.personA(pid))
+      let parts: AcctPart[]
+      if (f) {
+        const why = w.personB(pid)?.archived !== true && w.personA(pid)?.archived === true ? 'archived' as const : undefined
+        parts = accessParts(accessIn(b, w.rowsB, today), accessIn(f, w.rowsA, today), why)
+      } else if (how === 'deleted') parts = deletedParts(accessIn(b, w.rowsB, today))
+      else continue
+      for (const l of planLinesOf(pid, parts, how)) if (tied(l.part.c, pid)) out.push({ pid, u: l.u, part: l.part })
     }
+    return out
+  }
+  /* WHICH POSTINGS RAN IN THIS VERY COMMAND, WITH WHICH OUTCOME (U2L — the one body the posting pass's rule reads,
+     postingRanIn): "posted out overseas" and "deleted" are owed only by a posting that ran here */
+  const ran = new Map<string, string>()
+  for (const c of env.changes) { const r = postingRanIn(c, today); if (r) ran.set(r.pid, r.outcome) }
+  const ranHere = (pid: string, outcome: string): boolean => ran.get(pid) === outcome
+  /* THE APP'S OWN POSTING PASS (`lw.postoutRun`, the system actor — U2L, his D2808: "A line carries no name where the app
+     did it by itself on a posting's date"): only "posted out overseas" for a man whose Overseas Sqn posting ran in this
+     very pass, and "deleted" for one whose Delete posting did — each unsigned, new, dated today, to a reader of that
+     squadron's admin audience on the rows BEFORE the pass (the world its writer reads, acctlines.ts tellAccess), never the
+     man himself, one line a reader. The pass's own rule (postingPassViolation) has held its rows first; a pass forged
+     through the app's projection door, with no posting run, owes none. No other line, no rewrite, no removal. */
+  if (env.type === 'lw.postoutRun' && a && a.role === 'system') {
+    const owed = new Map<string, { part: any; used: boolean }>()
+    const tied = (c: string, pid: string): boolean => (c === 'overseas' && ranHere(pid, 'overseas')) || (c === 'deleted' && ranHere(pid, 'delete'))
+    for (const l of owedLines(tied)) {
+      for (const to of adminLineAudience(l.u, today, w.rowsB, w.acctB, w.personB)) if (to !== l.pid) owed.set(`${to}|${l.pid}|${l.u}`, { part: l.part, used: false })
+    }
+    for (const c of ch) {
+      const where = `${c.collection}/${c.id}`
+      const n: any = c.op === 'delete' ? null : c.after
+      if (c.before != null || !n || n.by != null || n.ref !== undefined || String(n.id) !== String(c.id) || !shape(n, today)) return `a squadron's Plan line not as the posting pass writes it (${where})`
+      const p: any = n.what[0]
+      const o = owed.get(`${String(n.to)}|${String(p.who)}|${String(n.u)}`)
+      if (!o || o.used || !deepEqual(o.part, p)) return `a squadron's Plan line no posting of this pass owes (${where})`
+      o.used = true
+    }
+    return null
+  }
+  if (!a || a.role !== 'admin') return `a squadron's Plan line no change of its Plan owes (${ch[0]!.collection}/${ch[0]!.id})`
+  const self = a.personId == null ? null : String(a.personId)
+  /* EACH ENDING ONLY FROM THE COMMANDS THAT REALLY END THE PLAN SO (U2L — the brief's §3.5; his D2808): "archived" by
+     Archive (`person.archive`); "posted out overseas" by a Post out that ran his Overseas Sqn posting at once in this
+     very command (`lw.postout`); "deleted" by the hand delete (`person.delete`) or a Post out that ran his Delete posting
+     at once; "made a master admin" by the commands that set the mark (`account.master`, Admin → Users' one Save
+     `account.access`) and their verified Undo or Redo — each signed by the actor, below. U2's own four as before. */
+  const tied = (c: string, pid: string): boolean =>
+    c === 'archived' ? env.type === 'person.archive'
+      : c === 'overseas' ? env.type === 'lw.postout' && ranHere(pid, 'overseas')
+        : c === 'deleted' ? env.type === 'person.delete' || (env.type === 'lw.postout' && ranHere(pid, 'delete'))
+          : c === 'master' ? env.type === 'account.master' || env.type === 'account.access' || restoreVouched(env)
+            : true
+  /* what this command's own change owes, reader by reader — each once; and the men whose Plan of a squadron it changes */
+  const owed = new Map<string, { part: any; used: boolean }>()
+  const changed = new Set<string>()
+  const audience = new Map<string, string[]>()
+  for (const l of owedLines(tied)) {
+    changed.add(`${l.pid}|${l.u}`)
+    let aud = audience.get(l.u)
+    /* (…over the accounts and the people AS SAVED before the command — U2 fix round 9, rule 1, Fable's 2: the door
+       that writes the line reads the same world, acctlines.ts tellAccess) */
+    if (!aud) { aud = adminLineAudience(l.u, today, w.rowsB, w.acctB, w.personB); audience.set(l.u, aud) }
+    for (const to of aud) if (to !== l.pid && to !== self) owed.set(`${to}|${l.pid}|${l.u}`, { part: l.part, used: false })
   }
   let replayed: ((c: Change) => boolean) | null | undefined
+  const answered = new Set<string>()
   for (const c of ch) {
     const where = `${c.collection}/${c.id}`
     if (replayed === undefined) replayed = env.origin === 'restore' && REPLAY ? REPLAY(env) : null
@@ -4789,7 +4873,22 @@ function planLineViolation(env: CommitEnvelope): string | null {
     if (!isReplay && (!shape(n, today) || self == null || String(n.by ?? '') !== self || String(n.id) !== String(c.id))) return `a squadron's Plan line not as its writer writes it (${where})`
     if (isReplay && (lineMalformed(n) || n.what.length !== 1 || n.what[0].k !== 'sqplan')) return `a squadron's Plan line not as its writer writes it (${where})`
     const p: any = n.what[0]
-    const o = owed.get(`${String(n.to)}|${String(p.who)}|${String(n.u)}`)
+    const key = `${String(n.to)}|${String(p.who)}|${String(n.u)}`
+    const o = owed.get(key)
+    /* AN UNDO'S OR A REDO'S ANSWER TO A LINE ITS READER HAD READ (U2L — the orchestrator's decision 2; acctlines.ts
+       planFollowUps): a new line naming (`ref`) a squadron line this very restore takes away (an Undo) or puts back (a
+       Redo), by the timeline's own verified replay, to the same reader, about the same man and squadron; in words this
+       restore owes that reader (the owed part, as above, whatever else the restore puts back to him); one a reader, man
+       and squadron. A line carrying `ref` anywhere else — a forward command, or an answer to nothing here — is refused. */
+    if (!isReplay && n.ref !== undefined) {
+      const target = restoreVouched(env) ? env.changes.find(x => x.collection === 'notices' && String(x.id) === String(n.ref) && x !== c && !!replayed && replayed(x)) : undefined
+      const t: any = target ? (target.before ?? target.after) : null
+      const tp: any = t && Array.isArray(t.what) ? t.what[0] : null
+      if (!t || !tp || tp.k !== 'sqplan' || String(t.to) !== String(n.to) || String(tp.who) !== String(p.who) || String(t.u) !== String(n.u)
+        || !o || !deepEqual(o.part, p) || answered.has(key)) return `a squadron's Plan line answering no line this Undo or Redo takes back or puts back (${where})`
+      answered.add(key)
+      continue
+    }
     if (!o || o.used || !deepEqual(o.part, p)) return `a squadron's Plan line no change of its Plan owes (${where})`
     o.used = true
   }

@@ -1,0 +1,101 @@
+// @vitest-environment jsdom
+import { expect, it } from 'vitest'
+import {
+  withThird,
+  signInAs,
+  PID,
+  ACCT,
+  on,
+  pastMidnight,
+} from '../test-support/msq-world'
+import { PEOPLE } from '../engine/people'
+import { adminLineAudience, saveAccess } from './accounts'
+import {
+  NOTICES,
+  noticesFor,
+  noticeWords,
+  type Notice,
+} from './notices'
+import { setBellSquadron } from './bellsqn'
+import { todayIso } from './units'
+import {
+  postOut,
+  restoreArchivedPerson,
+} from '../leavewar/sync'
+
+withThird()
+
+function hunterOverseasLine(n: Notice): boolean {
+  const p = n.what[0]
+  return n.u === 'u149'
+    && p?.k === 'sqplan'
+    && p.who === PID.hunter
+    && p.c === 'overseas'
+}
+
+const lines = (): Notice[] => NOTICES.filter(hunterOverseasLine)
+
+it('keeps the before-command reader when two overseas postings run together', () => {
+  // Admin > Users: Saber makes Ranger a master admin.
+  // Ranger stays active, avoiding every last-admin restriction.
+  signInAs('saber')
+  expect(saveAccess(ACCT.ranger, {
+    role: 'admin',
+    master: true,
+  })).toBeNull()
+
+  signInAs('ranger')
+
+  expect(adminLineAudience('u149').sort()).toEqual([
+    PID.hunter,
+    PID.kestrel,
+    PID.ranger,
+    PID.saber,
+  ].sort())
+
+  // Leave War > Post out: both future postings are saved normally.
+  expect(postOut(PID.hunter, '2026-07-16', 'overseas')).toBe(true)
+  expect(postOut(PID.saber, '2026-07-16', 'overseas')).toBe(true)
+  expect(lines()).toHaveLength(0)
+
+  // The installed app clock wakes through the window focus event.
+  expect(pastMidnight()).toBe('2026-07-16')
+  expect((PEOPLE as any)[PID.hunter].archived).toBe(true)
+  expect((PEOPLE as any)[PID.saber].archived).toBe(true)
+
+  // D2808 / Brief 2 §3.4: readers are those BEFORE the command.
+  // The automatic run has no human presser to exclude.
+  expect.soft(
+    lines().map(n => n.to).sort(),
+    'Saber must retain his copy despite being archived in this batch',
+  ).toEqual([
+    PID.kestrel,
+    PID.ranger,
+    PID.saber,
+  ].sort())
+
+  expect(lines().every(n =>
+    n.by == null && n.day === '2026-07-16'
+  )).toBe(true)
+
+  const firstIds = lines().map(n => n.id).sort()
+  window.dispatchEvent(new Event('focus'))
+  expect(lines().map(n => n.id).sort()).toEqual(firstIds)
+
+  // Admin > Users > Archived > Restore, with the new post-in date.
+  on(17, 9)
+  expect(restoreArchivedPerson(PID.saber, todayIso())).toBe(true)
+  expect((PEOPLE as any)[PID.saber].archived).toBeFalsy()
+
+  // Saber returns with his master mark, then switches 149's bell on.
+  signInAs('saber')
+  expect(setBellSquadron('u149', true)).toBe(true)
+
+  expect(
+    noticesFor(PID.saber)
+      .filter(hunterOverseasLine)
+      .map(n => noticeWords(n).what),
+  ).toEqual([
+    'Plan of 149 ended: posted out overseas',
+  ])
+})

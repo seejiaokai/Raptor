@@ -2,7 +2,7 @@
 
 **The two lists, each blind to the other, same brief (`2026-11-24-msq-pick-guard-scenario-brief.md`):** a fresh Fable's,
 58 scenarios and 41 questions (`…-scenarios-fable.md`, cited F1–F58, FQ1–FQ41); Astra's, 56 scenarios and 15 questions
-(`…-scenarios-astra.md`, A1–A56, AQ1–AQ15). Designed before the build, from the rulings (D2403, D2405, D2590–D2595) and
+(`…-scenarios-astra.md`, A1–A56, AQ1–AQ15). Designed before the build, from the rulings (D2403, D2405, D2591–D2595, D2996) and
 the press report. This file is the index the walk is sized and briefed from: each row names the scenarios it joins, and
 **the walker's text for a row is the fuller of the named scenarios, read whole in its own file** — steps, EXPECTED, its
 source and what would disprove it. One walk covers this job and [MSQ-NIGHT-153-OPEN] (D485).
@@ -120,7 +120,7 @@ None is decided here. The recommendation is the host's unless a designer's is na
   today" when the app is opened days after the move; a posting out or an archive landing at midnight; Refresh trying a
   waiting save once before it reloads; 149's Tracker failing at every pick.
 - **H11 — Where the note stands** on a small tablet and a phone on its side; whether the ☰ menu closes after a refused
-  pick (drawn closed; recommended closed); and his D731 (1) against D2590 where an input-type window stands at the foot
+  pick (drawn closed; recommended closed); and his D731 (1) against D2996 where an input-type window stands at the foot
   of a phone (the sizing file §5).
 - **H12 — A drag in progress when a second finger or the keys press a door.** Recommended: the drag is put back, then
   the door answers.

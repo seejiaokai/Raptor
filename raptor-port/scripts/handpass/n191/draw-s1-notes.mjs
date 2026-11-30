@@ -1,6 +1,6 @@
 // draw-s1-notes - section 1 (Core, the guard rail): the grey "Blocked:" notes still owed (chat 191, 26 Nov 26).
 // The note is the app's own (window.toast(text, 'blocked')), its fade stopped; ONLY its place is changed (n175's raise /
-// place): on a desktop just under the control pressed (D2590), on a phone at the foot (D2590, D2627 A14, A15). The press
+// place): on a desktop just under the control pressed (D2996), on a phone at the foot (D2996, D2627 A14, A15). The press
 // itself is not made: the picker's list is opened and closed again (or the ☰ menu's list), as the built guard leaves it.
 // What is new in the app - the note - is ringed teal (2px dashed #0D9488, 4px clear). Words from ./words-s1.mjs.
 // Three squadrons (142, 149, 150) in every picture: n176's world, or, for the Undo of "+ New squadron", 150 made by the

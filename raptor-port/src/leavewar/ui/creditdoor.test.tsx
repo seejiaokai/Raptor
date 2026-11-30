@@ -291,6 +291,9 @@ describe('the OIL read-back, hardened', () => {
     fireEvent.click(screen.getByTestId(`cell-${P}-${SAT}`))
     expect(screen.getByTestId('raptor-note').textContent).toContain('duty input')
     expect(screen.getByTestId('raptor-note').textContent).not.toContain('published schedule')
+    /* his D2940, D2941 (29 Nov 26): one short sentence naming where it came from — never "change that input, not the
+       schedule", which left out that the day must be published again (round 3's F7) */
+    expect(screen.getByTestId('raptor-note').textContent).toBe('Worked out by the app from an accepted duty input.')
   })
 
   it('…and one the SCHEDULE earned still points at the schedule', () => {
@@ -298,6 +301,8 @@ describe('the OIL read-back, hardened', () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId(`cell-${P}-${SAT}`))
     expect(screen.getByTestId('raptor-note').textContent).toContain('published schedule')
+    /* D2940, D2941: never "change the schedule and the OIL follows" — it follows only once the day is published again */
+    expect(screen.getByTestId('raptor-note').textContent).toBe('Worked out by the app from the published schedule.')
   })
 })
 
@@ -393,7 +398,7 @@ describe('a day the schedule has already earned on', () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId(`cell-${P}-${SAT}`))
     expect(screen.getByTestId('raptor-sheet')).toBeTruthy()
-    expect(screen.getByTestId('raptor-note').textContent).toContain('published schedule')
+    expect(screen.getByTestId('raptor-note').textContent).toBe('Worked out by the app from the published schedule.')   // D2941
     expect(screen.queryByTestId('bid-oil')).toBeNull()
   })
 
@@ -403,5 +408,13 @@ describe('a day the schedule has already earned on', () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId(`cell-${P}-${SAT}`))
     expect(screen.getByTestId('daylist-sheet')).toBeTruthy()
+  })
+
+  it('an award given by hand says so where the app\'s own credit names its source (D2940, D2941)', () => {
+    setDayAward(P, SAT, 3)
+    render(<Matrix />)
+    fireEvent.click(screen.getByTestId(`cell-${P}-${SAT}`))
+    expect(screen.getByTestId('bid-picker')).toBeTruthy()
+    expect(screen.getByTestId('raptor-note').textContent).toBe('Awarded by hand by an admin.')
   })
 })

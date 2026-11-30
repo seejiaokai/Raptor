@@ -155,7 +155,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ### The SANS calendar
 - A run of SANS availability days that starts before his SANS date saves from that date on, the earlier days left out with a short note saying why — drawn for him first; a run with no SANS day of his is still refused; not built [D2388, D2340].
-- The SANS calendar's words, settled: "Thu 16 Jul was left out because Ranger is SANS from Fri 17 Jul."; on his own days before his SANS date the greyed "+ Commitment" says "You're SANS from Fri 17 Jul." (no admin version: an admin's is never grey); a shared offer's refusal says "Take him out of this offer to add earlier days."; not built [D2394, D2420, D2421, D2560, D2564, D2576, D2577, D2578].
+- The SANS calendar's words, settled: "Thu 16 Jul was left out because Ranger is SANS from Fri 17 Jul."; on his own days before his SANS date the greyed "+ Commitment" says "You're SANS from Fri 17 Jul." (no admin version: an admin's is never grey); a shared offer's refusal says "Take him out of this offer to add earlier days."; not built [D2394, D2420, D2421, D2560, D2564, D2576, D2577, D2578, D2584].
 - On the SANS calendar a man posted out as SANS from a date ahead sees his own days before that date faded — the colour wash off, the figures dimmed, never the posting-out stripes — beside the guardrail that refuses them; his view only, gone from that date; built as drawn (look A), the drawing check green [D2343, D2346, D2340].
 - The SANS flying calendar he asked for: demand from the Leave War, three colours, each man counted once with his hours, the counts for flying only; members see the day's commitments and add their own with custom times; a commitment's remarks box shows no faded placeholder words [D569, D570, D572, D617, D618].
 - Each date shows, as pilots / WSOs, how many more are still needed to fly — the Leave War's PAX required, less those it shows available, less the SANS committed to fly — and how many SANS have committed to F, O and A; the requirement and shortage colours are for flying only [D617, D581, D570].
@@ -193,10 +193,10 @@ His words, the agent's readings (never stated here as his rule) and the history 
 ## From other areas (each stated on its own area's file)
 - People and accounts' — a pick goes through with an Input window open, closing it, and is stopped only while a change is "Not saved"; where the squadron changes without his press the app asks for a refresh, the greyed window gone: D2403, D2596, D2597, D2594, D2405, D2323, D2825.
 - The Leave War's Other — on the Ground Programme or under Unavailable as its filer picks on the Inputs page, straight under Unavailable when filed from the war, where it stands a scheduler's alone once he has moved it, counting him out only under Unavailable: D1356, D1365, D1388, D1357, D1398, D1390, D1381, D1372, D1374, D1393, D1389.
-- The scheduler's one rule of a row that came from an input, and its people: D755, D756, D757, D776.
-- The schedule's one row for a shared input — its pucks, time, remark and window: D734, D735, D736, D737, D739, D740, D742, D743, D748, D776.
+- The scheduler's one rule of a row that came from an input, and its people: D755, D756, D757, D776, D2772, D2773.
+- The schedule's one row for a shared input — its pucks, time, remark and window: D734, D735, D736, D2777, D739, D740, D742, D743, D748, D776.
 - A cancelled row's CX cancels the input: D760.
-- One row on the schedule, the changes window, the Unavailable list: D661, D662, D663, D736.
+- One row on the schedule, the changes window, the Unavailable list: D661, D2777, D662, D663, D736.
 - What an input is filed for — ALL, ALL AVAIL, Event, Personal, its title: D702, D711, D713, D714, D716, D717, D778.
 - A cancelled input's look on its card, the list and the month's bar: D767.
 - The small choices of these pages, answered "yes to all": D731, D762, D2627.

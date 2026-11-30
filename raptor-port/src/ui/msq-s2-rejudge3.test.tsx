@@ -68,6 +68,10 @@ const spy = vi.hoisted(() => ({
 }))
 vi.mock('../state/accounts', async importOriginal => spy.on(await importOriginal<Record<string, unknown>>(), 'saveAccess', spy.calls))
 
+/* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
+   folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
+   stands in both, People first in the page's order (the U3 brief's decision 1) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
 withThird()
 let appPage: ReturnType<typeof render> | null = null
 let reloadWas: (() => void) | null = null
@@ -107,7 +111,7 @@ function panel(o: { strict?: boolean; ring?: RingIn } = {}) {
   const page = render(o.strict ? <StrictMode><Live ring={o.ring} /></StrictMode> : <Live ring={o.ring} />)
   const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
   const $$ = (sel: string) => [...page.container.querySelectorAll<HTMLElement>(sel)]
-  const rowOf = (pid: string) => $(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`)
+  const rowOf = (pid: string) => $(`${LISTS} .acc-row[data-person="${pid}"]`)
   const archRowOf = (pid: string) => $(`#accArchList .acc-row[data-person="${pid}"]`)
   const press = async (sel: string) => { await act(async () => { fireEvent.click($(sel)!) }) }
   const type = async (sel: string, v: string) => { await act(async () => { fireEvent.change($(sel)!, { target: { value: v } }) }) }
@@ -157,7 +161,7 @@ async function appOnUsers(who: 'hunter' | 'saber' | 'kestrel', pid: string, o: {
   await settle()
   expect(CURPAGE, 'premise: the app is on the Admin page').toBe('admin')
   await act(async () => { fireEvent.change($('#accFind')!, { target: { value: csOf(pid) } }) })
-  const row = $(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`)
+  const row = $(`${LISTS} .acc-row[data-person="${pid}"]`)
   expect(row, 'premise: he is on the list').not.toBeNull()
   await act(async () => { fireEvent.click(row!.querySelector('.acc-tap')!) })
   expect($('#accEdName'), 'premise: his whole row is open').not.toBeNull()
@@ -293,7 +297,7 @@ describe('§12 — the whole app: the Admin page taken away under an open row sa
   })
   /* (re-pointed since the core's K5, by name — was "silent: the switch to the member view (his name badge) with the row
      open on a squadron he works by his Plan: his own pages go home and the Admin page goes — no note"; with his rename
-     typed the switch is now refused (D2403, D2590), so the open row is first put back as it opened) */
+     typed the switch is now refused (D2403, D2996), so the open row is first put back as it opened) */
   it('the switch to the member view (his name badge) from 149\'s Admin → Users: refused while the row holds his typing (K5); with the row open and his typing put back, his own pages go home and the Admin page goes — no note', async () => {
     await hunterOn149()
     await pressApp('#roleBadge', 'his name badge')
@@ -365,7 +369,7 @@ describe('§12 — the whole app: the Admin page taken away under an open row sa
     expect(pageUnit('own')).toBe('u149')
     expect($('.acc-edit'), 'closed').toBeNull()
     expect(anyRowNote(), 'no note').toBe(0)
-    const row = $(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"]`)
+    const row = $(`${LISTS} .acc-row[data-person="${PID.ranger}"]`)
     expect(row, 'the search still finds him').not.toBeNull()
     expect(row!.querySelector('.acc-main b'), 'short: no sign-in name').toBeNull()
     nothingSaved(ACCT.ranger)
@@ -441,15 +445,18 @@ describe('§13 — a row the admin put out of sight himself still closes when it
     signInAs('saber')
     expect(moveMan(PID.ranger, 'u149'), 'setup: Ranger moves to 149 from tomorrow').toMatchObject({ ok: true })
   }
-  it('Kestrel finds Ranger, opens his short row, then clears the search (Ranger leaves 149\'s list); Ranger\'s move lands at midnight (the Fable read 2): no note about a row that is not on the page — and on the list he joined his row is closed', async () => {
+  /* (re-pointed by name — U3, the brief's decision 3: clearing the search no longer puts the row away — Ranger stands
+     under 142's group with no search, and the group holding his open row stays drawn open; his own search puts it away
+     by matching nobody) */
+  it('Kestrel finds Ranger, opens his short row, then types a search that matches nobody (Ranger put away); Ranger\'s move lands at midnight (the Fable read 2): no note about a row that is not on the page — and on the list he joined his row is closed', async () => {
     rangersMoveTo149()
     signInAs('kestrel')
     const p = panel()
     await p.find(csOf(PID.ranger))
     await p.open(PID.ranger)
     expect(p.$('.acc-edit[data-short="1"]'), 'premise: his short row is open').not.toBeNull()
-    await p.find('')
-    expect(p.rowOf(PID.ranger), 'premise: with the search cleared he is not on 149\'s list at all').toBeNull()
+    await p.find('nobody-matches')
+    expect(p.rowOf(PID.ranger), 'premise: his own search put him out of sight').toBeNull()
     expect(p.noEditor(), 'premise: no editor is drawn anywhere').toBe(true)
     vi.mocked(HOOKS.toast).mockClear()
     on(16); reload()
@@ -457,6 +464,7 @@ describe('§13 — a row the admin put out of sight himself still closes when it
     expect(homeOn(PID.ranger, todayIso()), 'the move day: he is 149\'s own man').toBe('u149')
     expect(pageUnit('own')).toBe('u149')
     expect(anyRowNote(), 'no row of his was on the page: nothing to say').toBe(0)
+    await p.find('')
     expect(p.rowOf(PID.ranger), 'he is on 149\'s list now, its own man').not.toBeNull()
     expect(p.noEditor(), 'and the row closed all the same — never drawn open with no press').toBe(true)
   })
@@ -507,13 +515,15 @@ describe('§13 — a row the admin put out of sight himself still closes when it
     expect(p.noEditor(), 'closed').toBe(true)
     expect(notesFor(csOf(PID.ranger)), 'the note, once').toBe(1)
   })
+  /* (re-pointed — U3, decision 3: the search cleared no longer hides his row, which stands under 142's group; a search
+     matching nobody does) */
   it('pin: a row hidden by his search and brought back by it, nothing changed meanwhile, is still open — held as before this step, no note', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.find(csOf(PID.ranger))
     await p.open(PID.ranger)
-    await p.find('')
-    expect(p.noEditor(), 'premise: hidden with the search cleared').toBe(true)
+    await p.find('nobody-matches')
+    expect(p.noEditor(), 'premise: hidden by his search').toBe(true)
     await redraw()
     await p.find(csOf(PID.ranger))
     expect(p.rowOf(PID.ranger)!.querySelector('.acc-edit[data-short="1"]'), 'held: his short row is open again').not.toBeNull()
@@ -529,7 +539,14 @@ describe('§13 — a row the admin put out of sight himself still closes when it
    draw and is not now, and the page's own search, ticks and folds are what they were (so it was not the admin who put it
    away), the row closes with the note. Where the admin himself put it away, it is held and nothing is said (§13). */
 describe('§14 — an open row that leaves the list with no act of the admin\'s closes with the note, and never comes back open', () => {
-  it('Saber gives Mako Plan of 149, opens his row from the list, then presses Undo (the Fable read 3, re-pointed): Mako leaves the list — the row closes, the note once, and a later search shows his row closed', async () => {
+  /* RE-POINTED BY NAME AT U3 (the brief's decision 1 and R5 — D2652 N4, D2654 E8): a Plan holder no longer LEAVES the page
+     when his Plan goes — every live man of another squadron stands under his own squadron's group at the page's foot,
+     and the group holding the open row is drawn open while it is open. So his open row is carried there, by no act of
+     the admin's, as a regrouping: still open, what was picked still in it, no note. What follows is named for the
+     security reader — [MSQ-S2-U1-READS-LEFT] (f), now reached with no search: a pick made before the Plan went still
+     stands, and its Save gives it — the second case below shows the row then reading his line as it is now (None) beside
+     the pick. A tick or the search that no longer keeps a man still closes his row with the note (the last case). */
+  it('Saber gives Mako Plan of 149, opens his row from the list, then presses Undo (the Fable read 3, re-pointed at U3): Mako is carried under 150 — the row still open, no note', async () => {
     signInAs('saber')
     await pick('u149')
     expect(pageUnit('own')).toBe('u149')
@@ -548,17 +565,14 @@ describe('§14 — an open row that leaves the list with no act of the admin\'s 
     expect(u.ok, 'the Undo went through').toBe(true)
     expect(level(ACCT.mako, 'u149'), 'premise: his Plan is undone').toBeNull()
     expect(pageUnit('own'), 'premise: the page is still 149\'s').toBe('u149')
-    expect(p.rowOf(PID.mako), 'he is no longer on 149\'s list').toBeNull()
-    expect(p.noEditor(), 'no editor is drawn').toBe(true)
-    expect(notesFor('Mako'), 'the note, once').toBe(1)
+    expect(p.$(`[data-testid="acc-groups"] [data-person="${PID.mako}"]`), 'he is no longer on People').toBeNull()
+    expect(p.$(`[data-testid="acc-folds"] .acc-list[data-unit="${third.u150}"] [data-person="${PID.mako}"] .acc-edit`), 'his row, open, under 150').not.toBeNull()
+    expect(p.pressed('u149'), 'his line as it is now').toBe('none')
+    expect(notesFor('Mako'), 'no note').toBe(0)
     await redraw()
-    expect(notesFor('Mako'), 'still once after a later draw').toBe(1)
-    await p.find('Mako')
-    expect(p.rowOf(PID.mako), 'the search finds him').not.toBeNull()
-    expect(p.noEditor(), 'his row is closed — never back open with no press').toBe(true)
-    expect(notesFor('Mako'), 'and nothing more is said').toBe(1)
+    expect(notesFor('Mako'), 'nor after a later draw').toBe(0)
   })
-  it('the same by another master admin, a pick of the signed-in admin\'s in the row (the Fable read 3, re-pointed): Hunter leaves 149\'s list — the row closes, the note once (his pick was not saved), and a later search shows his row closed', async () => {
+  it('the same by another master admin, a pick of the signed-in admin\'s in the row (the Fable read 3, re-pointed at U3): Hunter is carried under 142 — the row still open, his pick there and marked, nothing sent, no note — [MSQ-S2-U1-READS-LEFT] (f)', async () => {
     signInAs('saber')
     expect(saveAccess(ACCT.kestrel, { master: true }), 'setup: a second master admin').toBeNull()
     await pick('u149')
@@ -575,17 +589,14 @@ describe('§14 — an open row that leaves the list with no act of the admin\'s 
     await redraw()
     expect(level(ACCT.hunter, 'u149'), 'premise: he holds nothing of 149').toBeNull()
     expect(pageUnit('own'), 'premise: the page is still 149\'s').toBe('u149')
-    expect(p.rowOf(PID.hunter), 'he is no longer on 149\'s list').toBeNull()
-    expect(p.noEditor(), 'no editor is drawn').toBe(true)
-    expect(notesFor(csOf(PID.hunter)), 'the note, once').toBe(1)
-    await p.find(csOf(PID.hunter))
-    expect(p.rowOf(PID.hunter), 'the search finds him').not.toBeNull()
-    expect(p.noEditor(), 'his row is closed — never back open with no press').toBe(true)
-    expect(notesFor(csOf(PID.hunter)), 'and nothing more is said').toBe(1)
+    expect(p.$(`[data-testid="acc-groups"] [data-person="${PID.hunter}"]`), 'he is no longer on People').toBeNull()
+    expect(p.$('[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-edit'), 'his row, open, under 142').not.toBeNull()
+    expect([p.pressed('u149'), p.$('.acc-edit')!.getAttribute('data-unsaved')], 'his pick there, marked — his line None now').toEqual(['view', 'true'])
+    expect(notesFor(csOf(PID.hunter)), 'no note').toBe(0)
     expect(spy.calls, 'nothing was sent for him').toEqual([])
     expect(level(ACCT.hunter, 'u149'), 'the pick that was never saved stays unsaved').toBeNull()
   })
-  it('every draw run twice (React\'s strict mode): the first case says the note once', async () => {
+  it('every draw run twice (React\'s strict mode): the first case, re-pointed at U3 — carried under 150, still open, no note', async () => {
     signInAs('saber')
     await pick('u149')
     expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } }), 'setup: Saber gives Mako Plan of 149').toBeNull()
@@ -596,10 +607,10 @@ describe('§14 — an open row that leaves the list with no act of the admin\'s 
     vi.mocked(HOOKS.toast).mockClear()
     const u = await act(async () => globalUndo())
     expect(u.ok, 'the Undo went through').toBe(true)
-    expect(p.noEditor(), 'closed').toBe(true)
-    expect(notesFor('Mako'), 'once').toBe(1)
+    expect(p.$(`[data-testid="acc-folds"] .acc-list[data-unit="${third.u150}"] [data-person="${PID.mako}"] .acc-edit`), 'still open, under 150').not.toBeNull()
+    expect(notesFor('Mako'), 'no note').toBe(0)
     await redraw()
-    expect(notesFor('Mako'), 'and not again').toBe(1)
+    expect(notesFor('Mako'), 'nor later').toBe(0)
   })
   it('the same rule for a whole row: Kestrel ticks the Filter\'s Role "Member" and opens Osprey\'s row, a rename typed; another admin makes Osprey an admin, so the tick no longer keeps him: the row closes with the note, once, nothing saved — and with the tick off his row is closed', async () => {
     signInAs('kestrel')
@@ -619,20 +630,25 @@ describe('§14 — an open row that leaves the list with no act of the admin\'s 
     expect(p.noEditor(), 'his row is closed').toBe(true)
     nothingSaved(ACCT.osprey)
   })
-  /* WHERE THE ADMIN HIMSELF PUT IT AWAY, TODAY'S BEHAVIOUR STAYS: held, no note. */
-  it('pin: the admin\'s own tick puts the open row away (a master admin unticks the Squadron tick that listed Osprey): held, no note — and the tick put back shows it open as he left it', async () => {
+  /* (re-pointed by name — U3, his D2654 E8 and E9h: the Squadron tick is retired; the admin's own fold of the group holding
+     the open row closes it as its Cancel does — nothing written, no note, his pick dropped — so it is never held out of
+     sight, and opened again it is fresh) */
+  it('pin: the admin\'s own fold puts the open row away (a master admin folds "▾ 149" over Osprey\'s open short row): closed as Cancel, no note — and opened again it is fresh', async () => {
     signInAs('saber')
     const p = panel()
-    await p.tick('sqn:u149')
+    await p.press('[data-fold="u149"]')
     await p.open(PID.osprey)
-    expect(p.$('.acc-edit[data-short="1"]'), 'premise: Osprey\'s short row is open on 142\'s grouped list').not.toBeNull()
+    expect(p.$('.acc-edit[data-short="1"]'), 'premise: Osprey\'s short row is open under 149 on 142\'s page').not.toBeNull()
+    await p.pickLine('u142', 'view')
     vi.mocked(HOOKS.toast).mockClear()
-    await p.tick('sqn:u149')
-    expect(p.rowOf(PID.osprey), 'premise: with the tick off he is not listed').toBeNull()
+    await p.press('[data-fold="u149"]')
+    expect(p.rowOf(PID.osprey), 'premise: folded, he is not drawn').toBeNull()
     await redraw()
     expect(anyRowNote(), 'his own act: no note').toBe(0)
-    await p.tick('sqn:u149')
-    expect(p.rowOf(PID.osprey)!.querySelector('.acc-edit[data-short="1"]'), 'held, as before this step').not.toBeNull()
+    await p.press('[data-fold="u149"]')
+    expect(p.rowOf(PID.osprey)!.querySelector('.acc-edit'), 'closed, as Cancel').toBeNull()
+    await p.open(PID.osprey)
+    expect(p.pressed('u142'), 'opened again: his line as stored').toBe('none')
     expect(anyRowNote(), 'no note').toBe(0)
   })
   it('pin: a row\'s own write raises no note — Kestrel finds an archived man by his callsign, renames him with Save name so the search no longer matches: "Renamed", and no "row changed" note', async () => {

@@ -5,11 +5,11 @@
    squadrons, a chip each; D322 — rows only hidden, never reordered; the drawings docs/mock/2026-11-22-msq-b1-screens/img/
    nfa–nfd, n1c0, f5c-p, b1-7).
    - One "Filter" button by the search opens a panel of tick chips: Seat (Pilots, WSOs, Personnel), CAT, Role (Member,
-     Admin, "Plans <the page's squadron>", Master admin) and, for a master admin only, Squadron.
+     Admin, "Plans <the page's squadron>", Master admin). The Squadron group a master admin had is retired (U3 — D2654
+     E8), and with it D2270's grouped list and D2321's eight chips: every other squadron is a fold of its own now
+     (msq-s2-u3-page.test.tsx).
    - Ticks in one group: any of them; groups: all of them. The button lit with its count, "Showing N of M · Clear" over
      the list; Clear (and the panel's "Clear all") take every tick off.
-   - A master admin ticking more than the page's squadron: each squadron's people under its own heading, A to Z, the
-     other squadrons' people wearing their grey number.
    - Add a person's "Home squadron": the squadrons he is an admin of, the page's own first; one squadron, no box — CHANGED
      by the guard rail's K2a (his D2729 Q1): no box for anyone; a new man joins the squadron in view (the last describe).
    Red first: before the change Admin → Users had no Filter button, no grouped list and no Home squadron box. */
@@ -18,14 +18,13 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { useMsqWorld, signInAs, worlds, PID, ACCT } from '../test-support/msq-world'
 import { UsersPanel } from './UsersPanel'
 import { saveAccess, accountOfPid, isAdminAccount } from '../state/accounts'
-import { addUnit, placeOfOn, homeOn, todayIso } from '../state/units'
+import { homeOn, todayIso } from '../state/units'
 import { usersListOf } from './userslist-model'
 import { PEOPLE, nameToId } from '../engine/people'
 import { getState } from '../leavewar/state/store'
 import { readForeign } from '../leavewar/state/foreign'
 import { effectiveToday } from '../state/person-delete'
 import { pickSquadron } from '../state/pick'
-import { notify } from '../state/store'
 import { UNIT } from '../engine/unitview'
 import { useVersion } from './useStore'
 
@@ -47,9 +46,8 @@ function panel(shown = true) {
   const groups = () => $$('#accFilterPanel [data-fgroup]').map(g => g.dataset.fgroup)
   /* the roster rows shown, in order, across every group (the Archived fold is apart) */
   const rows = () => $$('[data-testid="acc-groups"] .acc-row').map(r => r.dataset.person!)
-  const heads = () => $$('[data-testid="acc-groups"] h4.adm-sub').map(h => h.textContent)
   const line = () => $('#accShowing')?.textContent ?? null
-  return { $, $$, btn, openPanel, tick, chips, groups, rows, heads, line }
+  return { $, $$, btn, openPanel, tick, chips, groups, rows, line }
 }
 
 describe('the Filter button and its panel (D2335, D2307 — pictures nfa, nfb, nfd)', () => {
@@ -150,37 +148,11 @@ describe('the Filter button and its panel (D2335, D2307 — pictures nfa, nfb, n
   })
 })
 
-describe('a master admin\'s Squadron group and the grouped list (D2270, D2335 — pictures nfc, n1c0, f5c-p)', () => {
-  it('Saber ticks 142 and 149: each squadron under its heading, A to Z, 149\'s people wearing "149"; "Filter · 1"', async () => {
-    signInAs('saber')
-    const p = panel()
-    await p.openPanel()
-    expect(p.groups()).toEqual(['seat', 'cat', 'role', 'sqn'])
-    expect(p.chips('sqn')).toEqual(['142', '149'])
-    await p.tick('sqn:u142'); await p.tick('sqn:u149')
-    expect(p.btn().textContent, 'both of two squadrons is everyone — one filter (picture nfc)').toBe('Filter · 1')
-    expect(p.heads()).toEqual([`142 · ${count('u142')}`, `149 · ${count('u149')}`])
-    expect(p.$('.od-head h4.adm-sub')!.textContent).toBe(`People · ${count('u142') + count('u149')}`)
-    expect(p.line()).toBe('Showing both squadrons, grouped · Clear')
-    const g149 = p.$$('[data-testid="acc-groups"] .od-list[data-unit="u149"] .acc-row').map(r => r.dataset.person!)
-    expect(g149).toContain(PID.kestrel)
-    expect(g149.every(pid => homeOn(pid, todayIso()) === 'u149')).toBe(true)
-    expect(g149.map(pid => P(pid).cs)).toEqual([...g149.map(pid => P(pid).cs)].sort((a, b) => a.localeCompare(b)))
-    expect(p.$(`[data-testid="sqn-${PID.kestrel}"]`)?.textContent).toBe('149')
-    const g142 = p.$$('#accList .acc-row').map(r => r.dataset.person!)
-    expect(g142).toContain(PID.hunter)
-    expect(p.$(`[data-testid="sqn-${PID.hunter}"]`), '142 is the page\'s own: no badge').toBeNull()
-  })
-  it('149 alone ticked from 142\'s page: 149\'s people only, under its heading; Seat still filters inside the group', async () => {
-    signInAs('saber')
-    const p = panel()
-    await p.tick('sqn:u149')
-    expect(p.heads()).toEqual([`149 · ${count('u149')}`])
-    expect(p.rows().every(pid => homeOn(pid, todayIso()) === 'u149')).toBe(true)
-    await p.tick('seat:Pilots')
-    expect(p.rows().every(pid => P(pid).seat === 'FCP')).toBe(true)
-    expect(p.btn().textContent).toBe('Filter · 2')
-  })
+/* U3 — D2654 E8: the Squadron ticks are retired, and with them a master admin's grouped list (D2270's grouping, D2321's
+   eight chips). The describe "a master admin's Squadron group and the grouped list" is removed: every other squadron is
+   now a fold of its own, tested in msq-s2-u3-page.test.tsx (V11–V15); its Seat-inside-a-group clause is V14 there. What
+   stays here is that nobody — Hunter holding Plan of 149 as much as Saber — has a Squadron group. */
+describe('no Squadron group in the Filter, for anyone (U3 — D2654 E8)', () => {
   it('Hunter, holding Plan of 149, is not a master admin: no Squadron group', async () => {
     signInAs('saber')
     expect(saveAccess(ACCT.hunter, { grants: { u149: 'plan' } })).toBeNull()
@@ -189,70 +161,35 @@ describe('a master admin\'s Squadron group and the grouped list (D2270, D2335 �
     await p.openPanel()
     expect(p.groups()).toEqual(['seat', 'cat', 'role'])
   })
-  it('eight squadrons: eight chips; 142 and 149 ticked is a filter of two (picture f5c-p)', async () => {
+  it('Saber, a master admin: no Squadron group either', async () => {
     signInAs('saber')
-    const place = placeOfOn('u142', todayIso())!.id
-    for (let n = 150; n <= 155; n++) expect(addUnit(String(n), place, ACCT.hunter), `${n} made`).toMatchObject({ ok: true })
     const p = panel()
     await p.openPanel()
-    expect(p.chips('sqn')).toEqual(['142', '149', '150', '151', '152', '153', '154', '155'])
-    await p.tick('sqn:u142'); await p.tick('sqn:u149')
-    expect(p.btn().textContent).toBe('Filter · 2')
-    expect(p.heads()).toEqual([`142 · ${count('u142')}`, `149 · ${count('u149')}`])
-    expect(p.line()).toBe(`Showing ${p.rows().length} of ${p.rows().length} · Clear`)
+    expect(p.groups()).toEqual(['seat', 'cat', 'role'])
   })
 })
 
-/* (j), his D2396: a pick means "show me this squadron", so it takes the Squadron ticks off and Admin → Users shows the
-   squadron just picked; the Seat, CAT and Role ticks and the search stay, the count beside "People" as built. Red first:
-   Saber on 142 with 142 ticked picked 149, and the list stayed 142's under a top bar reading 149. */
-describe('a pick and the Squadron ticks (j)', () => {
+/* (j), his D2396, re-pointed by U3 — D2654 E8: a pick used to take the Squadron ticks off; with those ticks retired, what
+   is left of (j) is that the Seat, CAT and Role ticks and the search survive a pick, and the list is the squadron just
+   picked. The three cases that tested the Squadron tick's going (142 ticked, both ticked, a tick kept on a redraw) are
+   gone with the tick. */
+describe('a pick keeps the ticks and the search (j)', () => {
   const pick = async (u: string) => { await act(async () => { await pickSquadron(u) }) }
-  it('Saber ticks 142, picks 149: the tick is off and the list is 149\'s', async () => {
-    signInAs('saber')
-    const p = panel()
-    await p.tick('sqn:u142')
-    await pick('u149')
-    expect(UNIT).toBe('u149')
-    expect(p.btn().textContent, 'nothing left ticked').toBe('Filter')
-    expect(p.line()).toBeNull()
-    expect(p.heads(), 'one squadron again: no group heading').toEqual([])
-    expect(p.rows()).toContain(PID.kestrel)
-    expect(p.rows()).not.toContain(PID.hunter)
-    expect(p.$('.od-head h4.adm-sub')!.textContent).toBe(`People · ${count('u149')}`)
-    await p.openPanel()
-    expect(p.chips('sqn'), 'no chip left ticked').toEqual(['142', '149'])
-  })
-  it('both squadrons ticked, then a pick: grouped no more', async () => {
-    signInAs('saber')
-    const p = panel()
-    await p.tick('sqn:u142'); await p.tick('sqn:u149')
-    await pick('u149')
-    expect(p.heads()).toEqual([])
-    expect(p.btn().textContent).toBe('Filter')
-  })
-  it('the Seat, CAT and Role ticks and the search survive a pick; only the Squadron tick goes', async () => {
+  it('the Seat, CAT and Role ticks and the search survive a pick; the list is the squadron picked', async () => {
     signInAs('saber')
     const p = panel()
     await p.openPanel()
     const firstCat = p.$('#accFilterPanel [data-fgroup="cat"] .fchip')!.dataset.ftick!
-    await p.tick('seat:Pilots'); await p.tick(firstCat); await p.tick('role:member'); await p.tick('sqn:u142')
+    await p.tick('seat:Pilots'); await p.tick(firstCat); await p.tick('role:member')
     await act(async () => { fireEvent.change(p.$('#accFind')!, { target: { value: 'a' } }) })
-    expect(p.btn().textContent).toBe('Filter · 4')
+    expect(p.btn().textContent).toBe('Filter · 3')
     await pick('u149')
+    expect(UNIT).toBe('u149')
     expect(p.btn().textContent, 'Seat, CAT and Role stay').toBe('Filter · 3')
     const on = (k: string) => p.$(`#accFilterPanel [data-ftick="${k}"]`)!.getAttribute('aria-pressed')
     expect(on('seat:Pilots')).toBe('true'); expect(on(firstCat)).toBe('true'); expect(on('role:member')).toBe('true')
-    expect(on('sqn:u142')).toBe('false')
     expect((p.$('#accFind') as HTMLInputElement).value, 'the search stays').toBe('a')
-  })
-  it('no pick, no change: a tick stays while the page is redrawn', async () => {
-    signInAs('saber')
-    const p = panel()
-    await p.tick('sqn:u149')
-    await act(async () => { notify() })
-    expect(p.btn().textContent).toBe('Filter · 1')
-    expect(p.heads()).toEqual([`149 · ${count('u149')}`])
+    expect(p.rows().every(pid => homeOn(pid, todayIso()) === 'u149'), 'the page\'s own list is 149\'s').toBe(true)
   })
 })
 

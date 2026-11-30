@@ -27,7 +27,7 @@ useMsqWorld()
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null
 const dead = (el: Element | null) => !!el && !!el.closest('[inert]')
 
-/* STEP K5 (his D2403, D2590): the switch to the member view now asks the guard first, so an Input window open at it refuses
+/* STEP K5 (his D2403, D2996): the switch to the member view now asks the guard first, so an Input window open at it refuses
    it and the window the member view holds is reached by no press. It is made by the raw switch (state/store.ts
    switchRoleViewRaw — the switch as it was, asking nothing), named so; the chip is still pressed for real: it is the held
    window's own way back, and its press leaves the Input window out of the guard's count (the plan §4.1 row 5) */

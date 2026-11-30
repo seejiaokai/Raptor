@@ -15,7 +15,7 @@
    §45 GIVE ACCESS PUT AWAY — no note for a form not on his screen;
    §46 THE LANDING BRINGS THE OPEN MAN INTO VIEW, AND CLOSES ONLY WHAT IT SHOULD;
    §47 NO WORK OUTLIVES A CHANGE OF THE SQUADRON IN VIEW;
-   §48 PINS — his question C as built until he answers;
+   §48 PINS — his question C (open in the backlog, [ROLE-BOX-CUT-IPHONE]) as built;
    §49 THE ONE JUDGE — two notes said together, Give access's copy (never what an unrelated reload rebuilds), the mode it
        opened on, a request already gone at the press, a lapsed session.
    The world: three squadrons (withThird — his D2630), Wed 15 Jul 26, 09:00. Hunter — 142's admin, Plan of 149, View of
@@ -65,6 +65,10 @@ vi.mock('../state/accounts', async importOriginal => spy.on(await importOriginal
 vi.mock('../leavewar/sync', async importOriginal => spy.on(await importOriginal<Record<string, unknown>>(), ['restoreArchivedPerson', 'restoreArchivedAs'], spy.calls))
 const sent = (door: string) => spy.calls.filter(c => c[0] === door)
 
+/* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
+   folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
+   stands in both, People first in the page's order (the U3 brief's decision 1) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
 withThird()
 let appPage: ReturnType<typeof render> | null = null
 afterEach(() => {
@@ -114,7 +118,7 @@ function panel(o: { strict?: boolean } = {}) {
   const page = render(o.strict ? <StrictMode><Live /></StrictMode> : <Live />)
   const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
   const $$ = (sel: string) => Array.from(page.container.querySelectorAll(sel)) as HTMLElement[]
-  const rowOf = (pid: string) => $(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`)
+  const rowOf = (pid: string) => $(`${LISTS} .acc-row[data-person="${pid}"]`)
   const archRowOf = (pid: string) => $(`#accArchList .acc-row[data-person="${pid}"]`)
   const press = async (sel: string) => { await act(async () => { fireEvent.click($(sel)!) }) }
   const type = async (sel: string, v: string) => { await act(async () => { fireEvent.change($(sel)!, { target: { value: v } }) }) }
@@ -372,7 +376,10 @@ describe('§46 — the landing on the open man, and on another', () => {
     const n = row()!.querySelector('[data-testid="acc-sq"] .acc-sq-n[data-unit="u149"]')!
     await act(async () => { fireEvent.click(n.nextElementSibling!.querySelector<HTMLElement>('[data-line="view"]')!) })
     expect(picked(), 'premise: View picked').toBe('view')
-    await act(async () => { fireEvent.change($('#accFind')!, { target: { value: '' } }) })
+    /* (re-pointed — U3, the brief's decision 3: clearing the search no longer puts his row away — he stands under 142's
+       group with no search, and the group holding his open row stays drawn open; so his own search puts it away by
+       matching nobody) */
+    await act(async () => { fireEvent.change($('#accFind')!, { target: { value: 'nobody-matches' } }) })
     expect(row(), 'premise: his own search put the row away').toBeNull()
     expect(workOn('userrow'), 'premise: still held and counted').toBe(true)
     vi.mocked(HOOKS.toast).mockClear()
@@ -386,7 +393,7 @@ describe('§46 — the landing on the open man, and on another', () => {
   it('Kestrel finds Ranger, picks None, then searches "Osprey" (Ranger put away); a bell landing for Ranger brings his row into view, open, no note (opus2-7 proof 2)', async () => {
     await appOnAdmin('kestrel')
     await act(async () => { fireEvent.change($('#accFind')!, { target: { value: csOf(PID.ranger) } }) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
     const n = $('[data-testid="acc-sq"] .acc-sq-n[data-unit="u149"]')!
     await act(async () => { fireEvent.click((n.nextElementSibling as HTMLElement).querySelector('[data-line="none"]')!) })
     expect($('.acc-edit')?.getAttribute('data-unsaved'), 'premise: his pick, not saved').toBe('true')
@@ -466,7 +473,7 @@ describe('§47 — no work outlives a change of the squadron in view', () => {
     await act(async () => { fireEvent.click($('[data-approve]')!) })
     await act(async () => { fireEvent.change($('#apvRole')!, { target: { value: 'admin' } }) })
     vi.mocked(HOOKS.toast).mockClear()
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
     await act(async () => { fireEvent.change($('#accEdName')!, { target: { value: 'newface@mail' } }) })
     await act(async () => { fireEvent.click($('#accEdSave')!) })
     await settle()

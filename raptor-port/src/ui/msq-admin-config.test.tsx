@@ -6,7 +6,7 @@
    ("Squadron config · 149"); only an admin of that squadron changes it (the "schedule" kind of step A — perms.ts
    maySchedEditPage, read through auth.ts canEditSched); anyone else sees every control greyed under the line "This is
    149's set-up. Only an admin of 149 can change it." Hunter (142's admin, View of 149 given by Saber) picks 149: greyed,
-   the line; picks 142 again: his to change, "· 142", no line. Kestrel (149's admin) on 149: his to change.
+   the line; picks 142 again: open to his changes, "· 142", no line. Kestrel (149's admin) on 149: open to his changes.
    Red first: before the fix the heading read "Squadron config" and only the list's end arrows were greyed. */
 import { describe, it, expect, afterEach } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'

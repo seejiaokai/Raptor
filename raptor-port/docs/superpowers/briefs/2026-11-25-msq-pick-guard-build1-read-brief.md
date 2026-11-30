@@ -20,7 +20,7 @@ saved, with the grey "Blocked:" note; (F) the Input window records the input's o
 questions, the refresh card and the removal of the greyed windows, Undo by squadron) are NOT in this plan.
 
 His rulings are settled and NOT under review: `grep -h '^| D2403 |' .claude/decisions-full/*.md` (the shell —
-likewise D2405, D2590, D2591, D2592, D2593, D2594, D2595). The questions he has not yet answered (the plan's "switch
+likewise D2405, D2996, D2591, D2592, D2593, D2594, D2595). The questions he has not yet answered (the plan's "switch
 points" — H2, H3, H7, H8, H11 of `raptor-port/docs/superpowers/briefs/2026-11-24-msq-pick-guard-scenarios.md` §2 and
 the calls of its §3) are his, not yours: do not answer them; DO say where the plan builds on one as if answered.
 

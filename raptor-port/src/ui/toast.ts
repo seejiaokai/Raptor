@@ -10,6 +10,7 @@ export let toastT:any=null;
    command rolled back; nothing it said is true). Two places open one: the publish command (state/sched-commit.ts
    commitPublish, through HOOKS.toastBatch) and Admin → Users, for the notes it owes at one draw or as it goes — two
    pieces of open work closed at one moment, each note's words whole, side by side (ui/UsersPanel.tsx sayChanged) —
+   since his D2826 "Add a person"'s "…was not added to 142." among them, after the row's and Give access's —
    scoped, never a global "same breath" join: other code says a failure after
    a success on purpose (Astra 03). A batch opened inside a batch is the outer one's. */
 /* TWO NOTES ABOUT ONE DAY NAME IT ONCE (owner D837, 14 Oct 26 — the passing note N1; the words of record:
@@ -112,7 +113,7 @@ export function placeToast(){
 }
 
 /* THE GUARD'S NOTE STANDS BY THE CONTROL PRESSED (the guard rail's plan §4.6 "How placeToast learns the control"; his
-   D2590, D2627 A13–A15; step K3). A refused pick, view switch or bell line raises "Blocked: …" — and the note must stand
+   D2996, D2627 A13–A15; step K3). A refused pick, view switch or bell line raises "Blocked: …" — and the note must stand
    where his eye already is: under the squadron picker for a pick (the drawing p1b), under the role badge for the switch
    (p2b), under the pressed line inside the bell's list (p4b), at the foot on an upright phone (p3-p). It cannot ask "what
    was pressed last" (the pressed row is gone with its list by the time the note is raised), so the door says, through
@@ -148,7 +149,7 @@ export function toastAt(msg:string,at:NoteAt):void{
   AT={at,n:SHOWN+1};
   toast(msg,'blocked');
 }
-/* EVERY WINDOW'S ✕ — the note never stands over one (D2590: "never the window's ✕"): the windows' shell, the Traffic window,
+/* EVERY WINDOW'S ✕ — the note never stands over one (D2996: "never the window's ✕"): the windows' shell, the Traffic window,
    the schedule's dialogs, and the ✕ each Leave War sheet draws in its title strip. One constant; a place whose box meets
    one is passed over for the next */
 export const NOTE_X='.floatwin .win-x, .airpop-head .x, .modal-head .x, .bidsheet-hd .x';

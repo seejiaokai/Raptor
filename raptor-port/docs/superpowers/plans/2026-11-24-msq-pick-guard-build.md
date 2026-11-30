@@ -2,7 +2,7 @@
 
 Written before the first change, as chat 166's handoff asks ("a batch of three or more is presumed to split across
 chats — write the reading of the code to a plan file before the first fix"). The promise: his D2403, D2405,
-D2590–D2595 (full rows in `.claude/decisions-full/`), the People & accounts page §Many squadrons. What today's app
+D2591–D2595, D2996 (full rows in `.claude/decisions-full/`), the People & accounts page §Many squadrons. What today's app
 does: `../briefs/2026-11-24-msq-pick-guard-press-report.md`. The words: `../briefs/2026-11-24-msq-pick-guard-words-fable.md`
 and the second read, `…-words2-fable.md`. The walk's scenarios: `…-msq-pick-guard-scenarios.md` (Astra and a fresh
 Fable, combined). This is a reading, not yet a build plan read by a red team — see §6.
@@ -50,7 +50,7 @@ Fable, combined). This is a reading, not yet a build plan read by a red team —
 | Part | What is built | Where | Rulings |
 |---|---|---|---|
 | A | **One answer to "what is open"**: each window registers as it opens and leaves as it closes; an opened Admin → Users row with typing; a change not saved. One function the three doors ask. | new `state/guard.ts`; the frames — `ui/FloatWindow.tsx`, `leavewar/ui/Sheet.tsx`, `ui/InputWindow.tsx`, `ui/OilDayList.tsx`, the schedule's dialogs, the Tracker's windows, Insights, `ui/UsersPanel.tsx` | D2403, D2594, D2595 |
-| B | **The three doors refuse**, each handing the grey note to the control pressed; the Tracker's question at the view switch, both ways; the note placed under the control on a desktop, at the foot on a phone. | `state/pick.ts`, `state/store.ts` `switchRoleView`, `state/belltap.ts`, `ui/topstate.ts`, `ui/SquadronMenu.tsx`, `ui/Drawer.tsx`, `ui/Shell.tsx`, `ui/toast.ts`, `tracker/app/core.js` (the question's second wording) | D2403, D2590, D2594, D2595 |
+| B | **The three doors refuse**, each handing the grey note to the control pressed; the Tracker's question at the view switch, both ways; the note placed under the control on a desktop, at the foot on a phone. | `state/pick.ts`, `state/store.ts` `switchRoleView`, `state/belltap.ts`, `ui/topstate.ts`, `ui/SquadronMenu.tsx`, `ui/Drawer.tsx`, `ui/Shell.tsx`, `ui/toast.ts`, `tracker/app/core.js` (the question's second wording) | D2403, D2996, D2594, D2595 |
 | C | **Logout asks, one question at a time**: the open window's own, then an opened row's or an unsaved change's, then the Tracker's; a way to reach Logout on a phone with a window open. | `ui/logout.ts`, each window's close question, `ui/Drawer.tsx`; a new question card | D2592, D2594 |
 | D | **The refresh card**: a shade and one card, three wordings, Refresh reloading the app; raised by his own move at midnight, a right changed under him, the Tracker failing part-way. **And the removal** of the greyed windows, their bands, the war's hold and the Tracker's hold and cover. | new card in `ui/`; `state/store.ts` `maybeReenter`, `refreshAccess`, `publishBands`; `state/typing-hold.ts`, `ui/heldro.ts` and the twenty files that read them; `tracker/TrackerPage.tsx`, `tracker/storage.js` | D2405, D2591 |
 | E | **Undo and Redo reach only the squadron in view**; the greyed button says why. | `undo/timeline.ts`, `state/undo-wire.ts`, `ui/topstate.ts`, `undo/describe.ts`; the Tracker's own Undo looked at | D2593 (narrows D148) |
@@ -96,7 +96,7 @@ The full list, after the words read and the two scenario designers: `../briefs/2
   a phone with a window open (a new control — none exists today); the notes with new words in the approved look
   ("close the open row", "press Retry").
 - **A clash to name:** his D731 (1), 10 Oct 26 — on a phone, while a shell window is open, the passing note stands at
-  the TOP, off the window's buttons — against D2590, 24 Nov 26 — on a phone the refusal note stands at the foot (drawn
+  the TOP, off the window's buttons — against D2996, 24 Nov 26 — on a phone the refusal note stands at the foot (drawn
   over a Leave War window, which D731 never moved). The later ruling wins where it covers the case; where a shell
   window stands at the foot of a phone it does not clearly say, so that case goes to him if the walk shows it can be
   reached.

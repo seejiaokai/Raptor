@@ -172,7 +172,7 @@ describe('an open Leave War window (the drawing f7a)', () => {
      admin switches to the member view read "This change could not be saved." though nothing was tried, its controls live.
      It reads "Member view." and "Switch back to the admin view to change this, or close it.", greyed as D2323's is, Close
      and ✕ live. Red first. */
-  /* THE RAW SWITCH (step K5 of the guard rail; his D2403, D2590): since K5 the switch to the member view and back asks the
+  /* THE RAW SWITCH (step K5 of the guard rail; his D2403, D2996): since K5 the switch to the member view and back asks the
      guard first, so a window open at it is refused and the member view's band below is reached by no press. These tests
      drive the switch as it was (state/store.ts switchRoleViewRaw — asking nothing, closing nothing), each named so; the band
      and they are removed together in Build 2. The last test of this describe is the real press. */

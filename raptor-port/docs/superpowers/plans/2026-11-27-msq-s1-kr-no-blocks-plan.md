@@ -24,7 +24,7 @@ changes the squadron go through; what is open closes and anything half-typed is 
 squadron (D2821). **Still standing:** "Not saved" stops them until Retry (D2594); the Tracker still asks about unsaved
 chart edits; show-only windows close as before (D2596, D2597); Logic's and Quals' edit modes end (D2627 A4).
 
-**Set aside by it (D90; what they leave behind is fixed in KR-8, D201):** the refusal half of D2403, D2590, D2595, D2598,
+**Set aside by it (D90; what they leave behind is fixed in KR-8, D201):** the refusal half of D2403, D2996, D2595, D2598,
 D2627 A6, A7, A8, A10, A11, A16, A18; D2654 E1 (the Calendar refusing while a form of it is half done) and E7 (the Undo of
 "+ New squadron" refused); D2729 Q2 (words in "Add qualification" refuse); the words of D2729 Q3, Q4, D2741, D2813,
 D2814; the refusal half of D2740. **D2654 E5** (a window held since midnight, then his pick: "the pick goes through and

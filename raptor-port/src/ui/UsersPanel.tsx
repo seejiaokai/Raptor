@@ -31,24 +31,28 @@ import { elogWhen } from '../engine/editlog'
 import {
   accountOfPid, linkablePeople, addAccount, updateAccount, waitingHere, unseenRequests,
   approveRequest, approveRequestNew, addPersonAndAccount, declineRequest, saveAccess,
-  requestSummary, accessAlert, markRequestsSeen, MAX_SIGNIN, isAdminAccount, signedInAccount, levelIn, sessionLapsed, mayGivePlanNow,
+  requestSummary, accessAlert, markRequestsSeen, MAX_SIGNIN, isAdminAccount, signedInAccount, levelIn, sessionLapsed, sessionNow, mayGivePlanNow,
   type Account, type AccountRole, type AccessRequest, type AccessSave, type AccessLine,
 } from '../state/accounts'
 import { RoleBox, RoleNote, SignInNote, SquadronLines, RolesFold } from './UserAccess'
 import {
   accessLinesOf, alsoPlansOf, rolePickOf, actorIsMaster, shortRoleOf, holdsHereOf, noSignInWords, changedWhileOpenWords,
-  type RolePick,
+  notAddedWords, memberNotAddedWords, newDayWords, type RolePick,
 } from './useraccess-model'
 import {
-  SEATS, catsFor, MAX_CS, MAX_INITIALS, CALLSIGN_LABEL, CS_TOO_LONG, callsignProblem, nextFreeCallsign, type NewPerson,
+  SEATS, catsFor, MAX_CS, MAX_INITIALS, CALLSIGN_LABEL, CS_TOO_LONG, callsignProblem, nextFreeCallsign, notAdminAddWords, type NewPerson,
 } from '../state/roster-add'
 import { SESSION } from '../state/auth'
 import { me, pageUnit, adminOfUnit, isAdmin, pageOffered } from '../state/perms'
 import { todayIso, homeOn, unitById } from '../state/units'
-import { usersView, NO_FILTER, type UsersFilter, type UsersView } from './usersfilter-model'
+import { usersView, NO_FILTER, type UsersFilter, type UsersView, type UsersFold } from './usersfilter-model'
 import { UsersFilterBox, ShowingLine, FILTER_ESC } from './UsersFilter'
 import { useEscRow, escCloses, escToTop, keysBack } from './sheetfocus'
 import { notify } from '../state/store'
+/* ("Edit on 142 →" — the pick's own door and the app's one landing road: editOnPress) */
+import { UNIT } from '../engine/unitview'
+import { pickSquadron } from '../state/pick'
+import { openAdminUsers } from './adminopen'
 import { enteredByPick } from '../state/typing-hold'
 import { deletePerson, effectiveToday } from '../state/person-delete'
 import { updatePersonField } from '../state/quals-write'
@@ -257,8 +261,9 @@ function giveAsked(g: GiveWork, day: string | undefined, onClose: (found?: true)
 function Waiting(p: {
   give: GiveWork | null; onTyped: (t: GiveTyped) => void; onOpen: (r: AccessRequest) => void; onClose: (found?: true) => void
   afterWrite: (write: () => void) => void
-  /* (Refuse's write, with both pieces of open work judged in its batch — the page's addWrite, the eleventh round) */
-  addWrite: (write: () => void) => void
+  /* (Refuse's write — a write outside the three forms, every piece of open work judged in its batch: the page's
+     outsideWrite, the eleventh round; "Add a person" with them since his D2826) */
+  outsideWrite: (write: () => void) => void
 }) {
   /* the page's squadron's requests only, those he is an admin of (§5 — accounts.ts waitingHere) */
   const reqs = waitingHere()
@@ -278,7 +283,7 @@ function Waiting(p: {
               ? <div className="acc-acts">
                   {/* D309 / D310: "Give access · Refuse" (were Approve · Decline) */}
                   <button className="abtn primary" data-approve={r.id} onClick={() => p.onOpen(r)}>Give access</button>
-                  <button className="abtn" data-decline={r.id} onClick={() => p.addWrite(() => { done(declineRequest(r.id), `Refused ${r.name}`) })}>Refuse</button>
+                  <button className="abtn" data-decline={r.id} onClick={() => p.outsideWrite(() => { done(declineRequest(r.id), `Refused ${r.name}`) })}>Refuse</button>
                 </div>
               : <GiveForm r={r} g={g} onTyped={p.onTyped} onClose={p.onClose} afterWrite={p.afterWrite} />}
           </div>
@@ -450,8 +455,11 @@ type Shown = {
   taken: boolean; box: string
 }
 type RowKind = 'whole' | 'short' | 'arch'
-/* (an archived man's row is the archived row whoever's man he is — a master admin's Squadron tick lists another
-   squadron's archived men, the as-built pins B1 and B2) */
+/* (an archived man's row is the archived row. THE ARCHIVED FOLD HOLDS THE PAGE'S OWN SQUADRON'S MEN ONLY, BY EVERY ROAD (U3 —
+   the security read of U1, finding B; his D2654 E8): the master admin's Squadron tick that once listed another
+   squadron's archived men in it, Restore and Delete live, is retired; no folded group lists the archived; the search
+   finds none of another squadron's. And the belt: ArchivedRow draws nothing for a man who is not the page's own — its
+   editor, his callsign box, Restore and Delete never stand on another squadron's page, whatever reaches the fold) */
 const kindOf = (on: { short: boolean; arch: boolean }): RowKind => (on.arch ? 'arch' : on.short ? 'short' : 'whole')
 function shownOf(pid: string, kind: RowKind): Shown | null {
   if (kind === 'short') return null
@@ -498,6 +506,13 @@ const adminThere = (unit: string): boolean => {
   if (sessionLapsed()) return false
   const a = signedInAccount()
   return !a || levelIn(a.id, unit, todayIso()) === 'admin'
+}
+/* …and the same asked of his ACCOUNT alone, whether or not his session still stands: is the signed-in account, as stored
+   today, an admin of that squadron (pressAdd's refusal of a man made a member — fix round 4). A session with no account
+   behind it never lapses, so it is never asked of one. */
+const adminByAccount = (unit: string): boolean => {
+  const a = signedInAccount()
+  return !!a && levelIn(a.id, unit, todayIso()) === 'admin'
 }
 const judgedNow = (pid: string): OpenedOn => {
   const unit = pageUnit('own'), short = foreignHere(pid), arch = !!P(pid)?.archived
@@ -569,13 +584,88 @@ const rowChanged = (pid: string, on: OpenedOn, t?: Typed | null): boolean => jud
       as the page goes only: at a press a request already gone is the door's to say (giveAsked);
    3a. at a press that relies on what a Post in box showed (`day`): the box he never set showed a day that is no longer
       today (dayGone) — `changed`;
-   4. `ok` otherwise. */
-type Why = 'ok' | 'gone' | 'pick' | 'changed'
+   4. `ok` otherwise.
+   "Add a person" is judged by the same rule with one step more, `moved` — his own home moved (judgeAdd, below) — or,
+   his home moved onto the very squadron the form is on and he only a member there, `joined` (his D2961). */
+type Why = 'ok' | 'gone' | 'pick' | 'changed' | 'moved' | 'joined'
 type At = 'draw' | 'press' | 'leaving'
-type Entry = ({ kind: 'row' } & RowWork) | ({ kind: 'give' } & GiveWork)
+type Entry = ({ kind: 'row' } & RowWork) | ({ kind: 'give' } & GiveWork) | ({ kind: 'add' } & AddWork)
 const startedOnChanged = (on: StartedOn): boolean =>
   pageUnit('own') !== on.unit || pageUnit('schedule') !== on.view || actorNow() !== on.actor || !adminThere(on.unit)
 const byHisPick = (on: StartedOn): boolean => pageUnit('schedule') !== on.view && enteredByPick()
+
+/* "ADD A PERSON" IS THE THIRD PIECE OF OPEN WORK (his D2826, 27 Nov 26; the plan's §8; Brief 1 of
+   docs/superpowers/briefs/2026-11-28-msq-s2-d2826-u2l-brief.md, the orchestrator's decisions (a)–(j) at its head). Before
+   it the form kept its typing in five values of the page's own, judged by nothing: Saber's typing was carried onto 150's
+   page without a word when his own move to 150 landed at midnight, and Add made the man 150's; Hunter's vanished with the
+   Admin page, and nothing was said (chat 205's fixread7, opus1 F2 and F3). Now the page holds it in its one record with
+   the row and Give access.
+   WHAT IT WAS STARTED ON (AddOn): the three facts every entry holds, and HIS OWN HOME THAT DAY (`mine` — his D2826's words
+   are true only of his own move, so only his move says them). WHAT HE TYPED (AddTyped), each field with its own "he set
+   this" mark, cleared only when the entry goes (the plan's §1.2). The entry is taken at "+ Add a person"'s press, at
+   Quals' "+ Add person" (useOpenRequest) — only while the form is closed: an open, typed form is kept as it is ((j)) —
+   and again after an add that succeeds, the form staying open and empty for the next man.
+   THE JUDGE (judgeAdd): his own pick — silent (D2825); WHO IS LOOKING changed, or his session is no longer his (stillHim,
+   below — suspended, archived, deleted; his session made again as a member by his own move is still his) — `changed`,
+   silent (the note is said only to the person who typed: §9); HIS HOME TODAY IS NOT `mine` — `moved`: the form
+   closes with his D2826 note, for a master admin who keeps the page and an admin who loses it alike, on whatever
+   squadron's page it was opened (a master admin working 149 by a pick: "…was not added to 149." — (e)) — save a move
+   ONTO that very squadron: kept where he may still add there (his D2960), `joined` where it made him a member there,
+   closed with his D2961 note; any other started-on fact differs — `changed`, silent (a reading: no words are ruled for
+   it — (d)). (A press relying on a Post in box he never set that showed a day gone by is the press's own, pressAdd: his
+   D2962 keeps the form.)
+   THE NOTE (noteOwed): `moved` or `joined`, and something typed or picked (addFormDiffers) — with nothing in it the form
+   goes without a word ((c), D2826 "half typed"). Not asked whether the form was on his screen: the form put out of
+   sight by another Admin card also closes with the note ((g)). */
+type AddOn = StartedOn & { mine: string | null }
+type AddTyped = {
+  name: string; np: NewPerson; role: AccountRole; postIn: string
+  set: { name?: true; np?: true; role?: true; postIn?: true }
+}
+type AddWork = { on: AddOn; typed: AddTyped }
+/* his own home today, as `mine` holds it (nobody signed in, or a person with no home: null — no move to judge) */
+const mineNow = (): string | null => { const m = me(); return m ? homeOn(m, todayIso()) : null }
+/* a fresh entry: the form as it opens, empty, its Post in box showing today live (never held — the plan's §1.3) */
+const addFrom = (): AddWork => ({
+  on: { unit: pageUnit('own'), view: pageUnit('schedule'), actor: actorNow(), mine: mineNow() },
+  typed: { name: '', np: BLANK, role: 'main', postIn: '', set: {} },
+})
+/* HIS SESSION IS STILL HIS: it stands, or the app will make it again from the same account for the same person — his own
+   move day come, an admin who moved now a member where he joined (K3, D2160; state/accounts.ts sessionNow). Suspended,
+   archived, deleted, his account gone or put on another person: not his any more — no note is said then. */
+const stillHim = (): boolean => {
+  const n = sessionNow()
+  return n === undefined || (!!n && !!SESSION && n.user === SESSION.user && n.pid === SESSION.pid)
+}
+/* HIS MOVE TO THE VERY SQUADRON THE FORM IS ON (his D2960, D2961 — 29 Nov 26, after D2826's FULL check: the readers' B1
+   = Fable F1). D2826's words are untrue of it ("You are 150’s from today, so Bandit was not added to 150."), so his home
+   now being the form's squadron is never `moved`: where he may still add there (a master admin working 150 by a pick,
+   moving to 150) it falls through to the started-on facts and the admin-there check, and the form stays as typed, Add
+   adding the man to that squadron (D2960); where the move made him a member there (an admin holding Plan of 149 moving to
+   149 — K3) it is `joined`, closing the form with his D2961 note (D2961). D2826 stays for a move away from it. */
+function judgeAdd(a: AddWork, day?: string): Why {
+  if (byHisPick(a.on)) return 'pick'
+  if (actorNow() !== a.on.actor || !stillHim()) return 'changed'
+  const home = mineNow()
+  if (a.on.mine !== null && home !== null && home !== a.on.mine) {
+    if (home !== a.on.unit) return 'moved'
+    if (!adminThere(a.on.unit)) return 'joined'
+  }
+  if (startedOnChanged(a.on)) return 'changed'
+  return dayGone(a.typed, day) ? 'changed' : 'ok'
+}
+/* a squadron's number, for the note */
+const numOf = (u: string | null): string => (u ? String(unitById(u)?.num ?? u) : '')
+/* THE SENTENCE AN ENTRY'S NOTE SAYS: a row's or Give access's his D2730 Q13 words, naming the man or the request; the add
+   form's his D2826 words (his D2902's with no callsign typed) — "150" his home today, "142" the squadron the form was
+   opened on, the callsign as typed — or, where his home today IS the squadron the form is on (asked only when the form
+   closed `joined`: a `moved` home is never the form's), his D2961 words, "149" that squadron */
+const sentenceOf = (w: Entry): string => {
+  if (w.kind === 'row') return changedWhileOpenWords(cs(w.pid))
+  if (w.kind === 'give') return changedWhileOpenWords(w.callsign)
+  const home = mineNow(), who = w.typed.np.cs.trim()
+  return home === w.on.unit ? memberNotAddedWords(numOf(w.on.unit), who) : notAddedWords(numOf(home), who, numOf(w.on.unit))
+}
 /* (a row's stored facts are judged alike on a draw, at a press and as the page goes) */
 function judgeRow(pid: string, on: OpenedOn, t: Typed | null, day?: string): Why {
   if (P(pid)?.deleted) return 'gone'
@@ -595,20 +685,23 @@ function judgeGive(g: GiveWork, at: At, day?: string): Why {
   return dayGone(g.typed, day) ? 'changed' : 'ok'
 }
 function judge(w: Entry, at: At, day?: string): Why {
-  return w.kind === 'row' ? judgeRow(w.pid, w.on, w.typed, day) : judgeGive(w, at, day)
+  return w.kind === 'row' ? judgeRow(w.pid, w.on, w.typed, day) : w.kind === 'give' ? judgeGive(w, at, day) : judgeAdd(w, day)
 }
 /* IS THE NOTE OWED for an entry closed on a draw or as the page goes — one rule, said once: it closed `changed`, it was
    on his screen at the last draw (`onScreen` — for a row the page's own record of its last draw, SeenAt), and it is a
    row or a Give access that holds a change. A row says it whether or not anything was typed (his D2730 Q13 as built since
    round 1); Give access only where it holds a change (the seventh round's pin). At a press the pressed entry always says
-   it, and the other piece of open work by this same rule, all in one batch (closedAtPress — the ninth round). */
+   it, and the other piece of open work by this same rule, all in one batch (closedAtPress — the ninth round).
+   "Add a person" by its own rule (his D2826 — judgeAdd, above): closed by his own move with something in it. */
 const noteOwed = (w: Entry, why: Why, onScreen: boolean): boolean =>
-  why === 'changed' && onScreen && (w.kind === 'row' || giveDiffers(w))
-/* the notes owed at one moment, said together — each sentence whole, in order, through the app's one note batch
-   (ui/toast.ts toastBatch, installed at boot): the passing note is one element whose text each call replaces, so two
-   calls would show only the second (Astra 3 of the plan's red team). One note: the same call, the same words as ever. */
-function sayChanged(callsigns: string[]): void {
-  HOOKS.toastBatch(() => { for (const c of callsigns) HOOKS.toast(changedWhileOpenWords(c), 'warn') })
+  w.kind === 'add' ? (why === 'moved' || why === 'joined') && addFormDiffers(w)
+    : why === 'changed' && onScreen && (w.kind === 'row' || giveDiffers(w))
+/* the notes owed at one moment, said together — each sentence whole (sentenceOf), in order — the row, Give access, the
+   add form — through the app's one note batch (ui/toast.ts toastBatch, installed at boot): the passing note is one
+   element whose text each call replaces, so two calls would show only the second (Astra 3 of the plan's red team). One
+   note: the same call, the same words as ever. */
+function sayChanged(sentences: string[]): void {
+  HOOKS.toastBatch(() => { for (const s of sentences) HOOKS.toast(s, 'warn') })
 }
 /* WHAT THE ADMIN HAS TYPED OR PICKED IN THE OPEN ROW — HIS, NEVER THE COPY — HELD BY THE PAGE WITH THE OPEN ROW (the fourth
    round — Astra's finding 1 of the third read). Each group of the list draws under its own parent, so a man who moves
@@ -690,8 +783,10 @@ function ShortSub(p: { pid: string; a: Account | undefined; person: any; unit: s
   const role = shortRoleOf(p.a)
   const holds = holdsHereOf(p.a, p.unit)
   const plans = !!holds && holds.startsWith('also plans')
+  /* (`od-ssub` — the short row's own line: his role in words at every width, each piece one space from the last —
+     postout.css; fix round 1, walker D's F1 and L3) */
   return (
-    <span className="acc-sub">
+    <span className="acc-sub od-ssub">
       {seatText(p.person)}
       {role && <span className="od-rw"> · {role}</span>}
       {holds && <span className="od-plans" data-testid={`${plans ? 'plans' : 'views'}-${p.pid}`}> · {holds}</span>}
@@ -751,6 +846,9 @@ function ForeignEditor(p: {
 }) {
   const stale = useJudgedOnDraw(p.pid, p.on, p.onStale, p.typed)
   const unit = p.on.unit
+  /* "EDIT ON 142 →" — his squadron to pick, where it is the signed-in person's to act on, read afresh on every draw
+     (editOnHome, below), never kept in the copy */
+  const jumpTo = editOnHome(p.pid, p.on)
   /* what he holds, read from the store as it stands — on every draw, and once more at Save — and the admin's pick, where
      it was made on the sign-in he holds now (shortHeld, above) */
   const { a, rolePick, picked, line: lineNow } = shortHeld(p.pid, unit, p.typed)
@@ -768,7 +866,8 @@ function ForeignEditor(p: {
   }
   if (stale) return null
   return (
-    <div className="acc-edit" data-editing={a ? a.id : p.pid} data-short="1" {...(unsaved ? { 'data-unsaved': 'true' } : {})}>
+    /* (the man, never his account — U3, decision 2: no account id in another squadron's man's markup, PersonRow) */
+    <div className="acc-edit" data-editing={p.pid} data-short="1" {...(unsaved ? { 'data-unsaved': 'true' } : {})}>
       {a
         ? <SquadronLines pid={p.pid} hasSignIn rolePick={rolePick} only={unit} now={{ [unit]: lineNow }} pick={{ [unit]: line }}
             onPick={(u, v) => {
@@ -801,9 +900,41 @@ function ForeignEditor(p: {
       <div className="acc-acts">
         {a && <button className="abtn primary" id="accEdSave" onClick={save}>Save</button>}
         <button className="abtn" id="accEdCancel" onClick={() => p.onClose()}>Cancel</button>
+        {/* right of Save · Cancel in the one row, the roles fold's link look (drawn u6-*-edit); on a phone it wraps to a
+            line of its own only where it does not fit (the row's own wrap) */}
+        {jumpTo && <button type="button" className="acc-jump" id="accEdEditOn" onClick={() => editOnPress(p)}>{`Edit on ${numOf(jumpTo)} →`}</button>}
       </div>
     </div>
   )
+}
+/* "EDIT ON 142 →" (S2's step U3 — his D2652 N5, D2654 E8; the brief's R7 and the orchestrator's decisions 5, 6, 12, 13):
+   on another squadron's man's opened short row, a way to change the rest of his row — on his own squadron's page.
+   WHO SEES IT: whoever may act as an admin of his home squadron that day — its own admins, a Plan holder of it, a master
+   admin (adminOfUnit, read afresh on every draw) — while the man is still that squadron's own; never Kestrel (149's own
+   admin) on Ranger's (142's member) row. Shown on a row with no sign-in too, beside Cancel (decision 5). */
+const mayEditOn = (pid: string, home: string): boolean => adminOfUnit(home) && homeOn(pid, todayIso()) === home
+const editOnHome = (pid: string, on: OpenedOn): string | null =>
+  on.home && on.home !== on.unit && mayEditOn(pid, on.home) ? on.home : null
+/* THE PRESS, in this order:
+   1. the row judged first, as its Save is (askAgain): a row that changed while it was open — his move landed with
+      nothing redrawn — picks nothing, closes, and says his D2730 Q13 note;
+   2. the destination judged again at the press (decision 13 — Astra 6): no longer an admin of his home squadron, or the
+      man no longer its own, and nothing is picked — the page drawn again, so the link goes; nothing said, no new words
+      being written for it (decision 13; D1625);
+   3. the pick's own door (state/pick.ts pickSquadron — K4), with no `from`: what it refuses changes nothing, its
+      "Blocked:" note where the door puts it (decision 6); it may wait for a save or ask the Tracker's question first;
+   4. once it has landed — the squadron picked in view — the destination judged once more (decision 13: a right lowered
+      while the door waited opens no whole row); then the app's one landing road, Admin → Users at his row, opened whole
+      and ringed, the Filter's ticks and the search let go (`open` — decisions 6 and 12). A pick refused, or a Stay to
+      the Tracker's question, leaves the squadron as it was, so nothing opens. */
+function editOnPress(p: { pid: string; on: OpenedOn; typed: Typed; onClose: (found?: true) => void; listed: (pid: string) => boolean }): void {
+  if (!askAgain(p.pid, p.on, p.onClose, p.listed, p.typed)) return
+  const home = p.on.home
+  if (!home || !mayEditOn(p.pid, home)) { notify(); return }
+  const landed = () => { if (UNIT === home && mayEditOn(p.pid, home)) openAdminUsers({ person: p.pid, open: true }) }
+  const r = pickSquadron(home)
+  if (r) void r.then(landed)
+  else landed()
 }
 /* THE ROW'S ONE SAVE (D2303): the role, the master mark and every squadron's line changed, as saveAccess takes them —
    Master admin picked, the lines are not sent (the door drops his rights with the mark, R-O10); null, nothing changed */
@@ -830,7 +961,7 @@ function accessWant(role: RolePick, pickNow: RolePick, lines: Record<string, Acc
    back to Admin before Save. Not asked where the whole box is greyed (roleLocked) — one reason at a time — nor for a man
    with no home known: there is no squadron to name, and the door refuses that press in its own words. His home is one
    of the four judged facts of the open row (OpenedOn's `home`), so while the row stands this is that very squadron.
-   `nameOff` (his D2907, 28 Nov 26): his home that day where his SIGN-IN box is greyed, with its one grey line — the
+   `nameOff` (his D2998, 28 Nov 26): his home that day where his SIGN-IN box is greyed, with its one grey line — the
    man an admin of it by the copy's role (as the row opened, like the Role box: Member picked keeps it greyed), and the
    signed-in person one who may not make an admin of it (mayGivePlanNow, the very reader the doors ask: changing that
    sign-in hands his admin seat to another, state/accounts.ts makeAdminOfStep); else null. A master admin's row keeps
@@ -845,14 +976,19 @@ function rowLocks(pid: string, role: RolePick): { rest: boolean; roleLocked: boo
 }
 
 /* ONE ROW PER PERSON ON THE ROSTER (D309, D310). Tap it for his sign-in, his role and his state's buttons — never your
-   own row (another admin changes it). A row with an account keeps `data-acct` (the account's id) beside `data-person`. */
+   own row (another admin changes it). A whole row with an account keeps `data-acct` (the account's id) beside
+   `data-person`; ANOTHER SQUADRON'S MAN'S SHORT ROW DOES NOT (U3, the brief's decision 2 — the security read's
+   [MSQ-S2-U1-READS-LEFT] (c): with every squadron's live men one tap away in their groups, every sign-in's account id —
+   the seeded ones spell sign-in names — stood in 149's page, which his row there hides, D2625).
+   `bare` — drawn inside another squadron's folded group: no grey number by his name (his D2652 N4 — the group's heading
+   names his squadron). */
 /* (`listed`, `afterWrite` — the page's own two functions, handed on to the editor: is he still on the page's list at a
    press (askAgain), and run a write with the other piece of open work judged in its batch (UsersPanel's afterWrite)) */
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one man's row, whole or short, drawn from one copy of open work and its locks; split, a part could read a field the copy does not hold and an open row stay open on stale facts (msq-s2-rejudge4 §20 pins what it may read); the per-squadron edit-rights branching; the split filed for the tidiness audit before the database step ([USERS-PANEL-SPLIT], D486)
 function PersonRow(p: {
   pid: string; open: boolean; openOn?: OpenedOn | null; typed?: Typed | null; onTyped: (t: Typed) => void
   ringed?: boolean; onToggle: () => void; onClose: (found?: true) => void; onStale: () => void
-  listed: (pid: string) => boolean; afterWrite: (write: () => void) => void
+  listed: (pid: string) => boolean; afterWrite: (write: () => void) => void; bare?: boolean
 }) {
   const person = P(p.pid)
   const a = accountOfPid(p.pid)
@@ -872,10 +1008,10 @@ function PersonRow(p: {
   const openOn = p.open ? p.openOn ?? null : null
   const short = p.open ? !!openOn?.short : foreignHere(p.pid)
   return (
-    <div className={'acc-row od-row' + (p.open ? ' od-row-on' : '') + (p.ringed ? ' acc-ring' : '')} data-person={p.pid} {...(a ? { 'data-acct': a.id } : {})}>
+    <div className={'acc-row od-row' + (p.open ? ' od-row-on' : '') + (p.ringed ? ' acc-ring' : '')} data-person={p.pid} {...(a && !short ? { 'data-acct': a.id } : {})}>
       <button className="acc-main acc-tap" disabled={!!own} onClick={p.onToggle}
         title={own ? 'Your own account — another admin can change it' : `Change ${callsign}`}>
-        <span className="acc-name">{callsign}{other && <span className="acc-sqn" data-testid={`sqn-${p.pid}`}>{other}</span>}</span>
+        <span className="acc-name">{callsign}{other && !p.bare && <span className="acc-sqn" data-testid={`sqn-${p.pid}`}>{other}</span>}</span>
         {short
           ? <ShortSub pid={p.pid} a={a} person={person} unit={openOn?.unit ?? pageUnit('own')} own={!!own} />
           : <PersonSub pid={p.pid} a={a} person={person} roleWord={roleWord} own={!!own} />}
@@ -1007,7 +1143,7 @@ function PersonEditor(p: {
       <div className="adm-2col">
         <div className="mfield"><label htmlFor={has ? 'accEdName' : 'accGiveName'}>Sign-in (defence mail)</label>
           {/* (greyed, with its one grey line under it, on a row of his squadron's admin for one who may not make an admin
-              of it — his D2907, the drawing signin-box: read only, not disabled, so the keyboard still reaches and reads
+              of it — his D2998, the drawing signin-box: read only, not disabled, so the keyboard still reaches and reads
               it as the app's other read-only boxes are; the row's own disabled fade is worn by [readonly] too) */}
           <input id={has ? 'accEdName' : 'accGiveName'} value={name} maxLength={MAX_SIGNIN} placeholder="name@mail" disabled={!rest}
             readOnly={!!nameOff} aria-describedby={nameOff ? 'accEdNameNote' : undefined}
@@ -1064,6 +1200,8 @@ function ArchivedRow(p: {
   const person = P(p.pid)
   const a = accountOfPid(p.pid)
   const callsign = cs(p.pid)
+  /* (the belt — kindOf's comment, above: never another squadron's archived man on this page) */
+  if (foreignHere(p.pid)) return null
   return (
     <div className={'acc-row od-row' + (p.open ? ' od-row-on' : '') + (p.ringed ? ' acc-ring' : '')} data-person={p.pid} data-archived="1" {...(a ? { 'data-acct': a.id } : {})}>
       <button className="acc-main acc-tap" onClick={p.onToggle} title={`Restore or delete ${callsign}`}>
@@ -1098,9 +1236,9 @@ function ArchivedRow(p: {
    exactly the day on screen. A press on a box he never set that shows a day no longer today (his move or the clock past
    midnight, nothing redrawn) is refused, the note said (askAgain's `day`). The clock alone never closes the row.
    Judged again on every draw of its own (useJudgedOnDraw), and at the head of Restore, "Restore as", Save name and both
-   of Delete's taps (askAgain, the one belt) — by the judgement held at the press, whole, so another squadron's archived
-   man opened under a master admin's Squadron tick (the as-built pins B1 and B2, until the step that retires the tick) is
-   judged by what he was when pressed, not taken for the page's own.
+   of Delete's taps (askAgain, the one belt) — by the judgement held at the press, whole. (Another squadron's archived
+   man never reaches it since U3: the Squadron tick that listed him is retired and ArchivedRow draws nothing for him —
+   kindOf's comment.)
    `onWrote` — Save name is the one action of any opened row that leaves it open, and it changes the very callsign the
    copy holds: the page is told the write was this row's own and takes a FRESH COPY after it (a row's own actions never
    trip the guard), and never reads his leaving the list — the search no longer matching — as a change made under the
@@ -1208,23 +1346,43 @@ const Cols = () => (
    search: listed with the search empty → the search cleared (as before); else, where the search as it stands finds him
    (`foundNow`) → kept (the seventh round); else → the search reads his callsign, so it finds him (Astra-7 #2, opus2-7 #3).
    The Filter's ticks are never touched: where a tick hides him, his row stays held out of sight, as before (the plan's
-   §3). */
-type Ring = { seq: number; pid: string; on: boolean } | null | undefined
+   §3).
+   A LANDING ON A MAN IN ONE OF THE OTHER SQUADRONS' GROUPS OPENS HIS GROUP FOR HIM (U3 — his D2730 Q4's last branch, the
+   brief's R8), as it opens the Archived fold for an archived man: a Plan line about a man of another squadron who stands
+   on no list of the page's own (his Plan ended — "Plan of 149 ended", made a member, made a master admin, moved to 150)
+   lands under his own squadron's heading, opened, his row ringed. (`landFold` — the group to open for him, null where he
+   stands on People or in none; his search let go with it, as typing does.)
+   A LANDING THAT OPENS HIS ROW ("Edit on 142 →" — S2's step U3, his D2652 N5; `open`): the Filter's ticks and the search
+   are let go, so neither can hide the row (the brief's decision 12 — the ordinary pick keeps them), and the landing hands
+   the page's ONE write of open work the man to open (`openFor`, for this draw only — useOpenWorkJudged takes it under
+   openWork's own check, never a second writer: the plan's §2.3). Ringed as every landing is (decision 6). */
+type Ring = { seq: number; pid: string; on: boolean; open?: true } | null | undefined
 /* what a landing does to the search: '' clears it, null keeps it, else it reads his callsign (the comment above) */
 const landingSearch = (open: string | null, pid: string, listed: (pid: string) => boolean, found: (pid: string) => boolean): string | null =>
   open !== pid || listed(pid) ? '' : found(pid) ? null : cs(pid)
-function useRingLanding(
-  ring: Ring, setFind: (v: string) => void, setArchOpen: (v: boolean | null) => void, open: string | null,
-  listedWithoutSearch: (pid: string) => boolean, foundNow: (pid: string) => boolean,
-): { ringPid: string | null; closedNow: boolean } {
+/* a new tap's writes to the page around the list — the search, the ticks (only where it opens his row), the Archived
+   fold, his group (the comment above); a function of its own, so the hook's own control flow stays small (the code
+   check) */
+type LandWrites = {
+  setFind: (v: string) => void; setArchOpen: (v: boolean | null) => void; setFilt: (f: UsersFilter) => void; setFolds: SetOf<Folds>
+  listed: (pid: string) => boolean; found: (pid: string) => boolean; landFold: (pid: string) => string | null
+}
+function landWrites(r: { pid: string; open?: true }, open: string | null, w: LandWrites): void {
+  const to = r.open ? '' : landingSearch(open, r.pid, w.listed, w.found)
+  if (to !== null) w.setFind(to)
+  if (r.open) w.setFilt(NO_FILTER)
+  w.setArchOpen(P(r.pid) && P(r.pid).archived ? true : null)
+  const u = w.landFold(r.pid)
+  if (u) w.setFolds(f => ({ tap: { ...f.tap, [u]: true }, q: {} }))
+}
+function useRingLanding(ring: Ring, open: string | null, w: LandWrites): { ringPid: string | null; closedNow: boolean; openFor: string | null } {
   const [ringSeen, setRingSeen] = useState(0)
-  let closedNow = false
+  let closedNow = false, openFor: string | null = null
   if (ring && ring.seq !== ringSeen) {
     setRingSeen(ring.seq)
     closedNow = !!open && open !== ring.pid
-    const to = landingSearch(open, ring.pid, listedWithoutSearch, foundNow)
-    if (to !== null) setFind(to)
-    setArchOpen(P(ring.pid) && P(ring.pid).archived ? true : null)
+    openFor = ring.open ? ring.pid : null
+    landWrites(ring, open, w)
   }
   const ringPid = ring && ring.on ? ring.pid : null
   const ringAt = ring && ring.on ? ring.seq : 0
@@ -1233,28 +1391,18 @@ function useRingLanding(
     const row = Array.from(document.querySelectorAll<HTMLElement>(`#page-admin .acc-row[data-person="${CSS.escape(ringPid)}"]`)).find(x => x.getBoundingClientRect().height > 0)
     row?.scrollIntoView?.({ block: 'center' })
   }, [ringPid, ringAt])
-  return { ringPid, closedNow }
+  return { ringPid, closedNow, openFor }
 }
 
 /* `shown` — this list is on the admin's screen (the Admin page decides: Users chosen, and on a phone drilled in);
    `openNew` — a non-zero, changing value opens the add form with its callsign box ready (Quals'
    "+ Add person", through the Admin page — state/view.ts ADMINOPEN);
    `ring` — a man to bring into view, ringed while `on` (a bell's posting line — [POSTOUT-RUN-NOTICE]) */
-/* THE FILTER'S TICKS. A PICK CLEARS THE SQUADRON TICKS ((j), his D2396): a pick means "show me this squadron", so the page
-   must not need a second step to obey. Seat, CAT, Role and the search stay. Set while drawing, so no frame shows the old
-   squadron's list. */
-function useUsersFilter(unit: string): [UsersFilter, (f: UsersFilter) => void] {
-  const [filt, setFilt] = useState<UsersFilter>(NO_FILTER)
-  const [ticksOn, setTicksOn] = useState(unit)
-  if (unit !== ticksOn) {
-    setTicksOn(unit)
-    if (filt.sqn.length) setFilt({ ...filt, sqn: [] })
-  }
-  return [filt, setFilt]
-}
+/* (THE FILTER'S TICKS — the hook that cleared a master admin's Squadron ticks at a pick ((j), his D2396) went with the
+   ticks, U3 — his D2654 E8: Seat, CAT, Role and the search stay across a pick, as they did) */
 /* ALL OPEN WORK IS JUDGED AGAIN ON EVERY DRAW (U1's fix — the two reads of chat 199: a row opened whole stayed the whole
    editor across a pick or his move landing; a short row held across a pick showed the old squadron's line). Set while
-   drawing, as useUsersFilter clears its ticks, so no frame draws the work as it was: where an entry's judgement now
+   drawing, as the squadron in view is held, so no frame draws the work as it was: where an entry's judgement now
    differs from the one it was started on (the one judge, above) the entry closes and nothing typed is carried over.
    Closed by his own pick or bell tap: no note, his own act. Closed any other way (a move landed, an Undo, another's
    change, his own move at midnight, a right of his ended): the passing note (his D2730 Q13), once, by the one rule
@@ -1299,18 +1447,40 @@ function useUsersFilter(unit: string): [UsersFilter, (f: UsersFilter) => void] {
    no note: it was not on the page. A row its OWN write took off the list (the archived row's Save name, the search no
    longer matching his new callsign) is not asked: the list as it stood no longer says anything of him, so nothing is
    held of it until the row is on the page again (`at` null — UsersPanel's ownWrite), and the row stays held, as it was. */
-type PageAt = { drawn: boolean; shown: boolean; q: string; filt: UsersFilter; arch: boolean | null; wrote: number; still: boolean }
-type ListAt = { q: string; filt: UsersFilter; arch: boolean | null }
+/* (U3 WIDENS IT WITH HIS FOLDS — `fold`, the other squadrons' groups as he folded and opened them (Folds, below), his own
+   act like the search, the ticks and the Archived fold — so a change of a fold is never read as the row leaving the list
+   by no act of his. The open-work plan §2.5 kept PageAt as the admin's own controls; the folds are one more of them. The
+   list as it stood (ListAt) needs no fold: a group's fold never hides the open row — rowInView, below.) */
+/* (…AND WHERE THE ROW STOOD — `place`, People or a group (openPlace): never his own act, so not compared as one, but held
+   with the list as it stood, so a row he put away whose man has since been carried elsewhere — his Plan taken: People →
+   his home's group — is not "still listed" where it was: it closes, silently, as before U3 (the fifth round's finding 2:
+   never brought back open with a pick its Save would give). A row ON the page when it is carried follows him, drawn
+   open (R5).) */
+/* (…AND WHETHER HE STOOD ON PEOPLE — `people` (U3's fix round 1 — the read of four's Fable F1 and Opus 1, one root): a
+   Plan holder stands on People AND under his home's heading (decision 1), and a row pressed open UNDER THE HEADING keeps
+   its place when his Plan goes — the heading holds him either way — so `place` alone let that copy past both guards. What
+   they guard is "his Plan is what the screen showed": held here as the one fact a Plan gives the page — he is on People —
+   whichever of his two rows was pressed. A row he put away whose People standing has since changed, either way — he has
+   left People, or come onto it (a Plan given unseen: fix round 2, the read of four on round 1) — is not "still listed":
+   it closes, silently (stillListed); a press on a screen whose People no longer says of him what it showed, nothing
+   redrawn, is refused with the note (UsersPanel's listedNow). A row ON the page when he is regrouped is still carried, R5.) */
+type PageAt = { drawn: boolean; shown: boolean; q: string; filt: UsersFilter; arch: boolean | null; fold: Folds; place: string | null; people: boolean; wrote: number; still: boolean }
+type ListAt = { q: string; filt: UsersFilter; arch: boolean | null; place: string | null; people: boolean }
+/* is this man's row among People's on this list — a man of the page's own, or a Plan holder of its squadron */
+const onPeople = (v: UsersView, pid: string | null): boolean => !!pid && v.groups.some(g => g.rows.includes(pid))
 type SeenAt = PageAt & { pid: string; at: ListAt | null }
 const hisOwnAsBefore = (was: PageAt, now: PageAt): boolean =>
-  was.shown === now.shown && was.q === now.q && was.filt === now.filt && was.arch === now.arch && was.wrote === now.wrote
+  was.shown === now.shown && was.q === now.q && was.filt === now.filt && was.arch === now.arch && was.fold === now.fold
+  && was.wrote === now.wrote
 /* would the open row's man still be on the list, with his search, ticks and fold as they stood when his row was last on
    the page — asked only of a row that was out of sight at the last draw (true otherwise: a row that was on the page was
    on the list, and one that left it then is "left the list by no act of his", above) */
-function stillListed(pid: string | null, seen: SeenAt | null, unit: string, today: string, master: boolean): boolean {
+function stillListed(pid: string | null, seen: SeenAt | null, unit: string, today: string, openAt: string): boolean {
   if (!pid || !seen || seen.pid !== pid || seen.drawn || !seen.at) return true
-  const v = usersView(unit, today, seen.at.q, seen.at.filt, master)
+  const v = usersView(unit, today, seen.at.q, seen.at.filt)
   return rowInView(v, pid, seen.at.arch ?? (!!seen.at.q && v.archived.length > 0))
+    && (seen.at.place === null || openPlace(v, pid, openAt) === seen.at.place)
+    && seen.at.people === onPeople(v, pid)
 }
 /* A SHORT ROW'S PICK THAT NOW EQUALS THE LINE HE HOLDS — by another admin's change, or the admin's own Undo — let go on
    the draw that finds it so (the sixth round — the fresh Opus 1's finding 2; ForeignEditor's comment): the row is then
@@ -1324,8 +1494,15 @@ const pickNowHeld = (pid: string, on: OpenedOn, t: Typed | null): boolean => {
 /* THE OPEN ROW AS THE PAGE HOLDS IT — whose row, what it was started on and the copy (`on`), what he typed (`typed`) —
    and ALL OPEN WORK (the one record — the plan's §1.1): the row and Give access, each slot one entry or none. */
 type RowWork = { pid: string; on: OpenedOn; typed: Typed }
-type OpenWork = { row: RowWork | null; give: GiveWork | null }
-const NO_WORK: OpenWork = { row: null, give: null }
+/* (`add` — "Add a person", the third entry since his D2826: AddWork, above) */
+type OpenWork = { row: RowWork | null; give: GiveWork | null; add: AddWork | null }
+const NO_WORK: OpenWork = { row: null, give: null, add: null }
+type Slot = 'row' | 'give' | 'add'
+const SLOTS: readonly Slot[] = ['row', 'give', 'add']
+const entryOf = (w: OpenWork, k: Slot): Entry | null =>
+  k === 'row' ? (w.row ? { kind: 'row', ...w.row } : null)
+    : k === 'give' ? (w.give ? { kind: 'give', ...w.give } : null)
+      : (w.add ? { kind: 'add', ...w.add } : null)
 /* ONE WRITE OF THE OPEN WORK PER DRAW (the plan's §2.3 — the red team's opus1 F3): several things change it in one draw —
    a landing's close, the judge's closes, the short row's settle step, Give access's `drawn` re-held — and a second
    writer of `{ ...work, … }` would overwrite the first (a row closed by a landing brought back open, with his typing).
@@ -1339,14 +1516,18 @@ const NO_WORK: OpenWork = { row: null, give: null }
      (pickNowHeld) and the page around it held again (`see`).
    - GIVE ACCESS: judged — closed where not ok, the note by the one rule (noteOwed: changed, on his screen at the last
      draw, holding a change); kept, whether it is on his screen held again (`shown`).
+   - "ADD A PERSON" (his D2826): judged — closed where not ok, the note by its own rule (noteOwed: his own move, something
+     in it); kept after his move onto its own squadron (his D2960), his home taken afresh (fix round 3). Where none is open and Quals' "+ Add person" asks for it on this draw (`openAdd` — useOpenRequest), it is
+     taken here, in this one write: a request written by its own writer in the same draw would be replaced by this
+     write's value (the brief's §3.5). An entry closed on this draw is not opened again by it.
    The notes owed are said together (sayChanged), after the draw, by one effect keyed on one page state set in the
    idempotent shape (never an updater), so React's strict mode says them once. */
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- the one judge: every piece of open work judged in one pass on one draw, its notes said once; split, two judges could disagree on one draw (plans/2026-11-27-msq-s2-open-work-judge.md); the per-squadron edit-rights branching; the split filed for the tidiness audit before the database step ([USERS-PANEL-SPLIT], D486)
 function useOpenWorkJudged(
   work: OpenWork, setWork: (w: OpenWork) => void, see: (s: SeenAt) => void,
-  j: { closedNow: boolean; seen: SeenAt | null; now: PageAt; shown: boolean },
+  j: { closedNow: boolean; seen: SeenAt | null; now: PageAt; shown: boolean; openAdd: boolean; openFor: string | null },
 ): void {
-  const [note, setNote] = useState<{ seq: number; callsigns: string[] } | null>(null)
+  const [note, setNote] = useState<{ seq: number; sentences: string[] } | null>(null)
   let next = work
   const owed: string[] = []
   const r = work.row
@@ -1367,26 +1548,56 @@ function useOpenWorkJudged(
     const lost = why === 'ok' && !j.now.still
     if (why !== 'ok' || left || lost) {
       next = { ...next, row: null }
-      if (wasDrawn && (left || noteOwed({ kind: 'row', ...r }, why, true))) owed.push(cs(pid))
+      if (wasDrawn && (left || noteOwed({ kind: 'row', ...r }, why, true))) owed.push(changedWhileOpenWords(cs(pid)))
     } else {
       if (pickNowHeld(pid, on, t)) next = { ...next, row: { ...r, typed: { ...t, pick: null } } }
       /* (the list as it stood is taken afresh only on a draw the row is on the page; out of sight it is carried) */
-      if (!was || was.drawn !== j.now.drawn || !hisOwnAsBefore(was, j.now))
-        see({ pid, ...j.now, at: j.now.drawn || !was ? { q: j.now.q, filt: j.now.filt, arch: j.now.arch } : was.at })
+      if (!was || was.drawn !== j.now.drawn || was.place !== j.now.place || was.people !== j.now.people || !hisOwnAsBefore(was, j.now))
+        see({ pid, ...j.now, at: j.now.drawn || !was ? { q: j.now.q, filt: j.now.filt, arch: j.now.arch, place: j.now.place, people: j.now.people } : was.at })
     }
+  }
+  /* THE ROW A LANDING OPENS ("Edit on 142 →" — S2's step U3, his D2652 N5; useRingLanding's `openFor`): taken here, in
+     this one write, after the row above was judged — the short row on the squadron left closes by his own pick, silently,
+     and his row on the squadron picked opens in the same write, its copy taken now (judgedNow — whole where his home is
+     the page's, U3's security item 4) — under openWork's own check: nothing opens for one who is not, by his account
+     today, an admin of the page's squadron. (Where his session no longer stands, openWork's repaint is not asked from
+     inside a draw: the row simply does not open, and the app's own check of his session runs on its next draw.) */
+  if (j.openFor && !next.row && adminThere(pageUnit('own'))) {
+    const on = judgedNow(j.openFor)
+    next = { ...next, row: { pid: j.openFor, on, typed: typedFrom(on.shown) } }
   }
   const g = work.give
   if (g) {
     const why = judge({ kind: 'give', ...g }, 'draw')
     if (why !== 'ok') {
       next = { ...next, give: null }
-      if (noteOwed({ kind: 'give', ...g }, why, g.drawn.onScreen)) owed.push(g.callsign)
+      if (noteOwed({ kind: 'give', ...g }, why, g.drawn.onScreen)) owed.push(changedWhileOpenWords(g.callsign))
     } else if (g.drawn.onScreen !== j.shown) next = { ...next, give: { ...g, drawn: { onScreen: j.shown } } }
   }
+  const a = work.add
+  if (a) {
+    const e: Entry = { kind: 'add', ...a }
+    const why = judge(e, 'draw')
+    if (why !== 'ok') {
+      next = { ...next, add: null }
+      if (noteOwed(e, why, true)) owed.push(sentenceOf(e))
+    } else {
+      /* (HIS HOME TAKEN AFRESH where the form is kept though his home today is not the one it holds — his own move onto
+         the form's very squadron, kept by his D2960 (fix round 3 — Astra F2, Fable F1, the security reader's S2): the
+         entry held his OLD home, so every later judging read "his home moved" again — another admin taking his master
+         mark said his D2961 words ("…a member of 150 from today…"), where the same act with no earlier move is silent
+         ((d)); and his next move, back to that old home, was no move at all and closed the form without his D2826 note.
+         Only `mine` is taken afresh, in this one write — the squadron, who is looking, the typing and its marks kept
+         (never addFrom(), which empties the form). A move that itself makes him a member there is judged `joined` above,
+         before this, so his D2961 stands as built.) */
+      const home = mineNow()
+      if (a.on.mine !== null && home !== null && home !== a.on.mine) next = { ...next, add: { ...a, on: { ...a.on, mine: home } } }
+    }
+  } else if (j.openAdd && adminThere(pageUnit('own'))) next = { ...next, add: addFrom() }
   if (next !== work) setWork(next)
-  if (owed.length) setNote({ seq: (note?.seq ?? 0) + 1, callsigns: owed })
+  if (owed.length) setNote({ seq: (note?.seq ?? 0) + 1, sentences: owed })
   useEffect(() => {
-    if (note) sayChanged(note.callsigns)
+    if (note) sayChanged(note.sentences)
   }, [note])
 }
 /* THE NOTE WHEN THE APP ITSELF TAKES THE ADMIN PAGE AWAY (the third round — the Opus read 1, the Fable read 1). The list
@@ -1421,10 +1632,12 @@ function useNoteAsPageGoes(work: OpenWork, rowOnScreen: boolean): void {
     last.current = [
       ...(work.row ? [{ w: { kind: 'row' as const, ...work.row }, onScreen: rowOnScreen }] : []),
       ...(work.give ? [{ w: { kind: 'give' as const, ...work.give }, onScreen: work.give.drawn.onScreen }] : []),
+      /* ("Add a person" by its own rule — his D2826: its note is not asked whether it was on his screen) */
+      ...(work.add ? [{ w: { kind: 'add' as const, ...work.add }, onScreen: true }] : []),
     ]
   }, [work, rowOnScreen])
   useEffect(() => () => {
-    const owed = last.current.filter(takenAwayUnder).map(o => (o.w.kind === 'row' ? cs(o.w.pid) : o.w.callsign))
+    const owed = last.current.filter(takenAwayUnder).map(o => sentenceOf(o.w))
     if (owed.length) sayChanged(owed)
   }, [])
 }
@@ -1436,7 +1649,7 @@ function useNoteAsPageGoes(work: OpenWork, rowOnScreen: boolean): void {
    and only one sentence was ever on his screen. Now the press decides for every piece at that one moment:
    - the pressed one closes and is named first — always, as a press that finds its work changed always says so (a deleted
      man's row too: the judge's `gone` is silent only on a draw and as the page goes);
-   - the other piece is judged as the draw that follows would judge it ('draw' — the builder's reading: a request already
+   - the other piece is judged as the draw that follows would judge it ('draw' — the builder's reading, READING D2730: a request already
      gone is the door's to say only when ITS OWN form is pressed, so beside a press of the row the form is judged by its
      request too, and the draw after has nothing left to say over the row's note): where it is not ok it closes too, and
      it is named where the one rule says so (noteOwed — changed, on his screen at the last draw: a piece he had put out of
@@ -1455,25 +1668,27 @@ const KEEP = { close: false, named: false }
 function otherAtPress(e: Entry, x: PressAt): { close: boolean; named: boolean } {
   const why = judge(e, 'draw')
   if (e.kind === 'give') return why === 'ok' ? KEEP : { close: true, named: noteOwed(e, why, e.drawn.onScreen) }
+  /* ("Add a person", his D2826: as the draw judges it — closed where not ok, named by its own rule) */
+  if (e.kind === 'add') return why === 'ok' ? KEEP : { close: true, named: noteOwed(e, why, true) }
   if (why !== 'ok') return { close: true, named: noteOwed(e, why, x.rowOnScreen) }
   if (x.rowOnScreen && !x.listed(e.pid)) return { close: true, named: true }
   return x.still(e.pid) ? KEEP : { close: true, named: false }
 }
-function closedAtPress(w: OpenWork, pressed: 'row' | 'give', x: PressAt): { row: boolean; give: boolean; said: string[] } {
+type Closed = Record<Slot, boolean>
+function closedAtPress(w: OpenWork, pressed: Slot, x: PressAt): Closed & { said: string[] } {
   const said: string[] = []
-  let row = false, give = false
-  if (w.row) {
-    const o = pressed === 'row' ? { close: true, named: true } : otherAtPress({ kind: 'row', ...w.row }, x)
-    row = o.close
-    if (o.named) said.push(cs(w.row.pid))
+  const c: Closed = { row: false, give: false, add: false }
+  const p = entryOf(w, pressed)
+  if (p) { c[pressed] = true; said.push(sentenceOf(p)) }
+  /* (the others in the one order — the row, Give access, the add form — the pressed one named first, above) */
+  for (const k of SLOTS) {
+    const e = k === pressed ? null : entryOf(w, k)
+    if (!e) continue
+    const o = otherAtPress(e, x)
+    c[k] = o.close
+    if (o.named) said.push(sentenceOf(e))
   }
-  if (w.give) {
-    const o = pressed === 'give' ? { close: true, named: true } : otherAtPress({ kind: 'give', ...w.give }, x)
-    give = o.close
-    if (o.named && pressed === 'give') said.unshift(w.give.callsign)
-    else if (o.named) said.push(w.give.callsign)
-  }
-  return { row, give, said }
+  return { ...c, said }
 }
 /* THE PAGE'S PRESS PATHS — a plain function of the page's record and setters, out of UsersPanel so the component stays
    within the code check's size (the tenth round; as addFormDiffers and useOpenRequest are).
@@ -1506,44 +1721,59 @@ function closedAtPress(w: OpenWork, pressed: 'row' | 'give', x: PressAt): { row:
    archived man's callsign did the same to his open row, and Refuse past midnight to a row whose man's move had landed
    unseen. The add form and the waiting list are in neither slot, so here BOTH pieces are the other: each present one
    judged at once after the write (otherAtPress), every one that closes let go in one write, the callsigns owed a note
-   said after the receipt — the row's first, then the form's — in the same one batch. */
+   said after the receipt — the row's first, then the form's — in the same one batch.
+   SINCE HIS D2826 "ADD A PERSON" IS THE THIRD PIECE OF OPEN WORK (the orchestrator's (i) — the ninth and eleventh rounds'
+   faults again, were it left out): its own press is a pressed slot (`addFound` — the form found changed at its press:
+   its note first; `addWrite` — its write, the row and Give access the others), and every other press judges it as one
+   of the others — a row's Save, Give access's press, each other's close at a press. Refuse on the waiting list is a write
+   outside the three forms (`outsideWrite`): after it all three are judged. Every note owed and the press's own receipt
+   in ONE batch, in order: the press's own, then the row, Give access, the add form. */
 type SetOf<T> = (v: T | ((cur: T) => T)) => void
 function pressPaths(work: OpenWork, setWork: SetOf<OpenWork>, setSeen: SetOf<SeenAt | null>, x: PressAt) {
-  const dropWork = (c: { row: boolean; give: boolean }) => {
-    const rowPid = work.row?.pid, giveId = work.give?.id
+  const dropWork = (c: Closed) => {
+    /* (the add entry is known by what it was started on — kept whole across his typing, made anew when taken again) */
+    const rowPid = work.row?.pid, giveId = work.give?.id, addOn = work.add?.on
     setWork(cur => ({
       row: c.row && cur.row && cur.row.pid === rowPid ? null : cur.row,
       give: c.give && cur.give && cur.give.id === giveId ? null : cur.give,
+      add: c.add && cur.add && cur.add.on === addOn ? null : cur.add,
     }))
     if (c.row) setSeen(null)
   }
-  const closeFound = (pressed: 'row' | 'give') => {
-    const c = closedAtPress(work, pressed, x)
-    dropWork(c)
-    if (c.said.length) sayChanged(c.said)
+  /* (A PRESS REFUSED AT ITS OWN CHECK WRITES NOTHING, SO NOTHING HAS YET BROUGHT THE STORE UP TO THE PRESS — the walk's
+     F-S19, 29 Nov 26: Saber's move landed past midnight with nothing redrawn; Give access, refused for its Post in box,
+     closed and said its note with the add form's, but Ranger's open row was judged on a page still 142's — his move's
+     entry of 150 is made by the next notify (state/store.ts maybeReenter), which a writing press runs inside its own
+     write (`done`) and a refused one never did — so the row read unchanged, stayed open, and the app's wake a moment
+     later closed it and said its note alone, replacing this batch. So the press runs that same notify first, inside the
+     one batch, and every piece is judged on the store as the next draw will find it.) */
+  const closeFound = (pressed: Slot) => {
+    HOOKS.toastBatch(() => {
+      notify()
+      const c = closedAtPress(work, pressed, x)
+      dropWork(c)
+      if (c.said.length) sayChanged(c.said)
+    })
   }
-  const afterWrite = (pressed: 'row' | 'give' | 'add', write: () => void): void => {
+  const afterWrite = (pressed: Slot | 'none', write: () => void): void => {
     HOOKS.toastBatch(() => {
       write()
-      if (pressed === 'add') {
-        const r = work.row ? otherAtPress({ kind: 'row', ...work.row }, x) : KEEP
-        const g = work.give ? otherAtPress({ kind: 'give', ...work.give }, x) : KEEP
-        if (r.close || g.close) dropWork({ row: r.close, give: g.close })
-        const said = [...(work.row && r.named ? [cs(work.row.pid)] : []), ...(work.give && g.named ? [work.give.callsign] : [])]
-        if (said.length) sayChanged(said)
-        return
+      const c: Closed = { row: false, give: false, add: false }
+      const said: string[] = []
+      for (const k of SLOTS) {
+        const e = k === pressed ? null : entryOf(work, k)
+        if (!e) continue
+        const o = otherAtPress(e, x)
+        c[k] = o.close
+        if (o.named) said.push(sentenceOf(e))
       }
-      const other: Entry | null = pressed === 'row'
-        ? (work.give ? { kind: 'give', ...work.give } : null)
-        : (work.row ? { kind: 'row', ...work.row } : null)
-      if (!other) return
-      const o = otherAtPress(other, x)
-      if (!o.close) return
-      dropWork({ row: other.kind === 'row', give: other.kind === 'give' })
-      if (o.named) sayChanged([other.kind === 'row' ? cs(other.pid) : other.callsign])
+      if (c.row || c.give || c.add) dropWork(c)
+      if (said.length) sayChanged(said)
     })
   }
   return {
+    /* (closeRow and closeGive called with no argument — Cancel, his own finishing press, Escape — let go their own slot
+       and nothing else: silent, nothing written. KR's closer calls them so: the section chat S1's ask) */
     closeRow: (found?: true) => {
       if (found === true) { closeFound('row'); return }
       setWork(w => (w.row ? { ...w, row: null } : w)); setSeen(null)
@@ -1552,39 +1782,188 @@ function pressPaths(work: OpenWork, setWork: SetOf<OpenWork>, setSeen: SetOf<See
       if (found === true) { closeFound('give'); return }
       setWork(w => (w.give ? { ...w, give: null } : w))
     },
+    addFound: () => closeFound('add'),
     rowWrite: (write: () => void) => afterWrite('row', write),
     giveWrite: (write: () => void) => afterWrite('give', write),
     addWrite: (write: () => void) => afterWrite('add', write),
+    outsideWrite: (write: () => void) => afterWrite('none', write),
   }
 }
 
-/* THE FORM'S REPORT TO THE GUARD (D2598, §18.3; ui/guard.ts's `addperson` row): counted while the form is open and
-   anything in it differs from how a fresh form opens — each value the one resetAddForm and the first draw set, the
-   post-in date the one it last opened fresh on (never today's, which moves at midnight under an untouched form).
-   Folded counts nothing: only Cancel and Escape fold it, and both empty it first. (A plain function, out of
-   UsersPanel, so the component's own control flow stays small — the code check, 26 Nov 26.) */
-function addFormDiffers(name: string, np: NewPerson, role: AccountRole, postIn: string, postIn0: string): boolean {
-  return name !== '' || JSON.stringify(np) !== JSON.stringify(BLANK) || role !== 'main' || postIn !== postIn0
+/* DOES THE FORM HOLD A CHANGE — the guard's count (D2598, §18.3; ui/guard.ts's `addperson` row) and his D2826 note's: a
+   field he SET whose value is not the one a fresh form opens on; a date he picked always, the day already shown included
+   (the plan's §1.2 — since his D2826 the mark, never a held "date it opened on", which made an untouched date a guess
+   from equal values). A callsign typed back to empty, a Role put back to Member, is not counted. Folded counts nothing:
+   the form's entry goes with it. (A plain function, out of UsersPanel, so the component's own control flow stays small —
+   the code check, 26 Nov 26.) */
+function addFormDiffers(a: AddWork | null): boolean {
+  if (!a) return false
+  const t = a.typed, s = t.set
+  // the Role box against the value a fresh form opens on (Member) — a form's own default, not who may do what
+  const role = t.role
+  return (!!s.name && t.name !== '') || (!!s.np && JSON.stringify(t.np) !== JSON.stringify(BLANK))
+    || (!!s.role && role !== 'main') || !!s.postIn
 }
-/* A NEW REQUEST OPENS THE ADD FORM WHILE DRAWING (React's own pattern for state that follows a prop — the code check,
-   26 Nov 26): a non-zero `openNew` not yet seen opens it, so the very render that draws the form is the one the page's
-   focus effect runs after; a form Cancel folded stays folded until `openNew` changes again. The focus request is a
-   ref, never written during a render, so it is set in an effect keyed on the request. (A hook of its own, out of
-   UsersPanel, for the same reason addFormDiffers is.) */
-function useOpenRequest(openNew: number | undefined, setAdding: (v: boolean) => void, wantFocus: React.MutableRefObject<number>): void {
+/* A NEW REQUEST OPENS THE ADD FORM (Quals' "+ Add person" — React's own pattern for state that follows a prop, the code
+   check, 26 Nov 26): a non-zero `openNew` not yet seen asks for it on this very draw, so the render that draws the form
+   is the one the page's focus effect runs after; a form Cancel folded stays folded until `openNew` changes again. SINCE
+   HIS D2826 IT WRITES NO OPEN WORK ITSELF: the ask is handed to the page's one judging of the draw (useOpenWorkJudged),
+   which takes the entry in its one write — and only while the form is closed ((j)). The focus request is a ref, never
+   written during a render, so it is set in an effect keyed on the request. (A hook of its own, out of UsersPanel, for
+   the same reason addFormDiffers is.) */
+function useOpenRequest(openNew: number | undefined, wantFocus: React.MutableRefObject<number>): boolean {
   const [seen, setSeen] = useState(0)
   const req = openNew ?? 0
+  let ask = false
   if (req !== seen) {
     setSeen(req)
-    if (req) setAdding(true)
+    ask = req !== 0
   }
   useEffect(() => { if (openNew) wantFocus.current = openNew }, [openNew, wantFocus])
+  return ask
 }
-/* is this man's row on the list as it is drawn: not hidden by a tick or the search, his Archived fold open */
+/* "ADD PERSON" — THE PRESS JUDGES FIRST (his D2826; the brief's §3.4, §3.10): `a` is the record of the draw whose press
+   this is, which is the one on his screen; `day` the day its Post in box showed in that draw (UsersPanel's addDay).
+   - HIS OWN MOVE LANDED (`moved` — with nothing redrawn too: the clock past midnight, the app's wake not yet fired), or
+     his move onto the form's own squadron made him a member there (`joined`, his D2961): nothing is sent, the form
+     closes, his D2826 note (his D2961's) — always at a press (the brief's §3.4), in one batch with the notes of any
+     other piece of open work no longer as it was (addFound, closedAtPress). A move onto the form's squadron where he may
+     still add there is neither (his D2960): the press goes on as below.
+   - HIS SESSION NO LONGER HIS (stillHim — suspended, archived, deleted, his account gone or put on another person, with
+     nothing redrawn; the D2826 read's A1, Fable F2 = Opus F1): stopped here, at the press — nothing is sent, nothing is
+     said, and the app is asked to repaint, which ends his session (openWork's way; the fifth round's 1a for a row and
+     Give access). The door does not refuse such a session, so it is never left to the door: Bandit was added, with his
+     receipt, by a suspended admin.
+   - HIS SESSION STILL HIS, BUT NO LONGER WHAT HIS ACCOUNT GIVES, AND HIS ACCOUNT NO LONGER AN ADMIN OF THE FORM'S
+     SQUADRON — another admin made him a member, nothing redrawn (fix round 4, the read of fix round 3: Fable F1 = the
+     fresh Opus's finding 2 = the security reader's observation): refused here, at the press, in the door's own words
+     (state/roster-add.ts notAdminAddWords — "Only an admin can add a person" with a sign-in typed, "…someone" with
+     none; no new words), nothing sent, and the app repaints as after any refusal, which makes his session a member's.
+     It is never left to the door: the door reads the SESSION's role, still admin until the app makes it again
+     (perms.ts mayManageRoster, adminOfUnit — the account read "with the role in force, admin"), so its own check of
+     his right passed, only the save gate refused, and he read "That did not save" — or, Role on Admin, the
+     make-an-admin sentence — the door handed a day gone by past midnight. Asked of his ACCOUNT (adminByAccount), not
+     of the lapse alone: a session the app would make again that leaves him an admin of this squadron is an honest
+     add, and goes on as below.
+   - A POST IN BOX HE NEVER SET SHOWED A DAY GONE BY (pressed just past an ordinary midnight, nothing redrawn — his
+     D2962, 29 Nov 26, replacing the builder's own choice (f), which reused D2730 Q13's "…row changed while it was open…"
+     words and dropped the typing; those words stay for an open row): nothing is sent, the form is KEPT as typed, the
+     app is asked to repaint (notify) so the box shows today, and his D2962 note is said once — with a callsign typed or
+     none. Through the press's one batch (addWrite: the repaint and the note are this press's own, then any other piece
+     of open work judged beside it), so the draw after says nothing over it. A second press sends the new day. ONLY
+     WHERE A SECOND PRESS COULD ADD — his right there still standing (adminThere; fix round 3 — all four readers of
+     rounds 1–2: Astra F1, the fresh Opus's proof 2 A, the security reader's S1): his right there lost at the same
+     midnight with nothing redrawn, D2962's note told him to press a button the next draw takes away, on a squadron he
+     can no longer add to. Such a press is refused in the door's own words ((d)), and the day gone by is never
+     written: a Plan lowered or a master mark taken goes on to the door below, which asks his right there before the
+     date (state/roster-add.ts newHomeProblem before postInProblem, in addRosterPerson and in state/accounts.ts
+     addPersonAndAccount alike); made a member, the press itself refuses, the bullet above — the day is handed to
+     nothing. (A press judged `changed` for another reason, his right standing — the page's squadron changed under the
+     form, nothing redrawn — still takes D2962's path, so it does not reach the door with yesterday's date; the next
+     draw then closes the form: no ruled words fit that case — open, filed for him, [MSQ-S2-D2826-LEADS] lead 6.)
+   - OTHERWISE IT GOES TO THE DOOR, FOR THE SQUADRON THE FORM WAS OPENED ON (`on.unit` — never the page's squadron read
+     again: the brief's §3.10). Judged unchanged, that is the page's squadron, the squadron in view (D2729 Q1), and the
+     door does as before. Judged changed by anything but his move, his session still his and still giving him the admin
+     role — his right to add there lost by a Plan lowered or a master mark taken — the press is never a silent no-op
+     ((d)): the door's own refusal is said ("Only an admin can add a person", its backstop for a squadron not his —
+     state/roster-add.ts newHomeProblem), the form left as typed; it can never add the man to another squadron. (His
+     own pick with nothing redrawn — the reading: the same door, for the squadron the screen still shows.)
+   The day sent is `day`. (A plain function, out of UsersPanel, for the same reason addFormDiffers is.) */
+function pressAdd(a: AddWork, day: string, p: { addFound: () => void; addWrite: (write: () => void) => void; reset: () => void }): void {
+  const why = judgeAdd(a)
+  if (why === 'moved' || why === 'joined') { p.addFound(); return }
+  if (!stillHim()) { notify(); return }
+  const t = a.typed
+  const who = t.np.cs.trim()
+  if (sessionLapsed() && !adminByAccount(a.on.unit)) { p.addWrite(() => { done(notAdminAddWords(!!t.name.trim()), '') }); return }
+  if (dayGone(t, day) && adminThere(a.on.unit)) { p.addWrite(() => { notify(); sayChanged([newDayWords]) }); return }
+  const nm = t.name.trim().toLowerCase()
+  const ok = nm ? `${who} added — ${nm} can sign in now` : `${who} added to the roster — set flight and quals on the Quals page`
+  p.addWrite(() => { if (done(addPersonAndAccount(t.name, t.np, t.role, day, a.on.unit), ok)) p.reset() })
+}
+/* IS THIS MAN'S ROW ON THE LIST AS IT IS DRAWN: not hidden by a tick or the search, his Archived fold open — or in one of
+   the other squadrons' groups (U3 — his D2629, D2652 N13 c). A group's fold never hides an open row: the group holding
+   the open row is drawn open while the row is open (the U3 brief's R5 and decision 3 — the red team's Opus 3.2), and his
+   own press folding it closes the row first (his D2654 E9h — UsersPanel's pressFold); so the only man asked of a group
+   is one the page draws, or one a landing opens his group for (useRingLanding). */
 const rowInView = (v: UsersView, pid: string | null, archOpen: boolean): boolean =>
-  !!pid && (v.groups.some(g => g.rows.includes(pid)) || (archOpen && v.archived.includes(pid)))
+  !!pid && (v.groups.some(g => g.rows.includes(pid)) || (archOpen && v.archived.includes(pid))
+    || v.folds.some(f => f.rows.includes(pid)))
+/* THE OTHER SQUADRONS' FOLDS, HIS OWN (U3 — his D2629, D2652 N13 c; the brief's R1, R4): `tap` — his taps, each heading
+   folded until he opens it, kept while the page is mounted, as the Archived fold's is; `q` — his presses while the
+   search as it stands is typed, let go the moment it changes (the Archived fold's pattern, `archOpen`), so a heading the
+   search opened that he folds stays folded until the search changes. */
+type Folds = { tap: Record<string, boolean>; q: Record<string, boolean> }
+const NO_FOLDS: Folds = { tap: {}, q: {} }
+/* where the page draws a man's row: People (`PEOPLE_AT`), or the squadron of a folded group */
+const PEOPLE_AT = ''
+/* WHERE THE OPEN ROW IS DRAWN — ONE OPENED ROW A PAGE (the U3 brief's decision 1 — the red team's Opus 3.1, his D2730 Q6's
+   rule): a Plan holder of the page's squadron stands on People and under his home's heading, and his row opens in the
+   one place he pressed it (`at`); while that place holds him it is drawn there and nowhere else. A regrouping by no act
+   of his (a Plan taken, his Undo) takes the row to where he now stands — People first, then his group — so it is never
+   dropped (R5: "a regrouping never drops what he picked"); null where no list holds him (his search or a tick hides him). */
+function openPlace(v: UsersView, pid: string | null, at: string): string | null {
+  if (!pid) return null
+  const onPeople = v.groups.some(g => g.rows.includes(pid))
+  if (at === PEOPLE_AT ? onPeople : v.folds.some(f => f.unit === at && f.rows.includes(pid))) return at
+  return onPeople ? PEOPLE_AT : v.folds.find(f => f.rows.includes(pid))?.unit ?? null
+}
+/* IS A GROUP DRAWN OPEN: the group holding the open row, whatever the search does (R5, decision 3 — so clearing the
+   search drops nothing); else, while a search is typed, his press during it, or — none — a match in it (D2647's reading:
+   a match opens its heading) or his tap; else his tap (R4: cleared, each heading is again as he left it) */
+const foldOpen = (f: UsersFold, fo: Folds, searching: boolean, rowPlace: string | null): boolean =>
+  f.unit === rowPlace || (searching ? (fo.q[f.unit] ?? (f.matched || !!fo.tap[f.unit])) : !!fo.tap[f.unit])
+/* THE OPEN ROW ON THE PAGE, FOR ESCAPE (useEscRow's `row`): named `place|pid` — the list its place names (People's, a
+   group's, the Archived fold's), his row in it; else his row wherever the page draws it, the open one first */
+const ARCH_AT = '#'
+function escRowAt(key: string): HTMLElement | null {
+  const cut = key.indexOf('|'), at = key.slice(0, cut), who = `.acc-row[data-person="${CSS.escape(key.slice(cut + 1))}"]`
+  const list = at === ARCH_AT ? '#accArchList' : at === PEOPLE_AT ? '[data-testid="acc-groups"]'
+    : `[data-testid="acc-folds"] .acc-list[data-unit="${CSS.escape(at)}"]`
+  return document.querySelector<HTMLElement>(`${list} ${who}`)
+    ?? document.querySelector<HTMLElement>(`.od-row-on${who}`) ?? document.querySelector<HTMLElement>(who)
+}
+/* …AND WHERE THE KEYS GO ONCE ESCAPE HAS CLOSED IT (useEscRow's `back`). ONE EXIT (fix round 4 — the read of four on
+   round 3, R4-1 and R4-2; his D2404, D2238: the same promise had broken three times here, each time on a road that
+   returned before the last resorts): the function only LISTS candidates, in order, and its one tail returns the first
+   the page draws. Every key — People's, a group's, the Archived fold's — goes through that tail, and the search box,
+   which the page always draws, is always last: so the answer is never nothing, never the page body.
+   THE ORDER, FOR EVERY KEY:
+   1. HIS PLACE, where the row was open — that exact row's button where it is still drawn; else the heading over that
+      list: a group's heading (the group stood open only because it held the open row, and folded back as he left it
+      the moment the row closed — R4, fix round 2's R2-2: no heading press is made up to keep the keys), or the Archived
+      fold's button for a row opened in that fold (R4-1: the man deleted unseen, the fold still standing over other
+      men). People has no heading. The nearest thing still on the page where he was working (the design guide §2: the
+      opener, or the nearest sensible place when it is gone); never another copy of the man while a row or heading of
+      his place stands (round 2: never his other copy on People — he did not open that one).
+   2. WHERE HE STANDS TODAY (fix round 3's R3-1 — a Plan gone, a move, with nothing redrawn): his row under his home's
+      heading where it is drawn, else that heading — only for a man live today — an archived or deleted man stands under
+      no heading (fix round 5: a group lists live men only, so Enter on it would open a list that does not hold him).
+   3. His row wherever the page still draws it.
+   4. The Archived fold's button — ONLY for a man that fold holds: archived, NOT deleted, of the page's own squadron
+      (R4-2: for any other man, Enter there would open other men's archived records).
+   5. The search box.
+   (A man moved between two other squadrons unseen: the old squadron's heading, step 1, comes before his row where he
+   now stands, step 2 — round 3's order, kept: the keys stay where he was working.) */
+function escBackAt(key: string): HTMLElement | null {
+  const cut = key.indexOf('|'), at = key.slice(0, cut), pid = key.slice(cut + 1)
+  const folds = '[data-testid="acc-folds"]', who = `.acc-row[data-person="${CSS.escape(pid)}"] .acc-tap`
+  /* a squadron's group: his row in it, then its heading */
+  const under = (u: string | null): string[] => (!u ? []
+    : [`${folds} .acc-list[data-unit="${CSS.escape(u)}"] ${who}`, `${folds} [data-fold="${CSS.escape(u)}"]`])
+  const ARCH_HEAD = '#accArchToggle', man = P(pid)
+  const live = !!man && !man.archived && !man.deleted
+  const place = at === ARCH_AT ? [`#accArchList ${who}`, ARCH_HEAD]
+    : at === PEOPLE_AT ? [`[data-testid="acc-groups"] ${who}`] : under(at)
+  const archHoldsHim = !!man?.archived && !man.deleted && !foreignHere(pid)
+  const order = [...place, ...(live ? under(homeOn(pid, todayIso())) : []), who, ...(archHoldsHim ? [ARCH_HEAD] : []), '#accFind']
+  for (const sel of order) { const el = document.querySelector<HTMLElement>(sel); if (el) return el }
+  return null
+}
+/* the words on a group's heading, the arrow as the Archived fold's: "▸ 142 · 38 people" (D2629; W6.folded) */
+const foldWords = (f: UsersFold, open: boolean): string => `${open ? '▾' : '▸'} ${f.head}`
 
-// eslint-disable-next-line react-doctor/no-high-complexity-react-function -- the page holds the one record of open work, its press paths and the bell's landing in one set of state; split, the order its hooks and effects run in would move under the security-read guard; the per-squadron edit-rights branching; the split filed for the tidiness audit before the database step ([USERS-PANEL-SPLIT], D486)
+// eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the page holds the one record of open work, its press paths and the bell's landing in one set of state; split, the order its hooks and effects run in would move under the security-read guard; the per-squadron edit-rights branching; U3's folds and the open row's place (one opened row a page) took it past 300 lines, and they read the same state; the split filed for the tidiness audit before the database step ([USERS-PANEL-SPLIT], D486)
 export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring } = {}) {
   /* ALL OPEN WORK — the open row and Give access, each with what it was started on, its copy and what he typed (OpenWork,
      the plan's §1.1): the one record, judged on every draw by useOpenWorkJudged, which alone writes it in a draw */
@@ -1616,10 +1995,12 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
      team): the page may still be standing after another admin made him a member, or suspended him, with nothing redrawn.
      Where his session no longer stands the app is asked to repaint, so it ends his session or makes it again at once
      (ui/App.tsx) — the press itself opens nothing and says nothing. Today it replaces what the slot holds without a word
-     — refusing a second Give access, or another man's row, while one holds a change is his question, not built (C). */
-  const openWork = (slot: 'row' | 'give', entry: RowWork | GiveWork): boolean => {
+     — refusing a second Give access, or another man's row, while one holds a change is his question, not built (C).
+     "+ Add a person" (his D2826): its entry is taken only while the form is closed — an open form is kept as it is ((j)). */
+  const openWork = (slot: Slot, entry: RowWork | GiveWork | AddWork): boolean => {
     if (!adminThere(pageUnit('own'))) { if (sessionLapsed()) notify(); return false }
-    setWork(w => (slot === 'row' ? { ...w, row: entry as RowWork } : { ...w, give: entry as GiveWork }))
+    setWork(w => (slot === 'row' ? { ...w, row: entry as RowWork } : slot === 'give' ? { ...w, give: entry as GiveWork }
+      : w.add ? w : { ...w, add: entry as AddWork }))
     return true
   }
 
@@ -1632,23 +2013,27 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   /* the Archived group's fold: his own tap, or — while he has not tapped since the search changed — open exactly when
      the search matches someone archived (the walk's design, Fable R7: the tap used to do nothing while a search matched) */
   const [archOpen, setArchOpen] = useState<boolean | null>(false)
-  const [name, setName] = useState('')
-  const [np, setNp] = useState<NewPerson>(BLANK)
-  const [role, setRole] = useState<AccountRole>('main')
-  /* the date the form last opened fresh on (its first draw, then each resetAddForm) — what its report compares with, so
-     an untouched form left open past midnight never reads as changed (K2b) */
-  const [postIn0, setPostIn0] = useState(effectiveToday)
-  const [postIn, setPostIn] = useState(postIn0)
+  /* the other squadrons' folds, his own (Folds, above — U3), and where the open row was pressed open: People or a group
+     (`openAt` — openPlace, above: one opened row a page) */
+  const [folds, setFolds] = useState<Folds>(NO_FOLDS)
+  const [openAt, setOpenAt] = useState(PEOPLE_AT)
+  /* "ADD A PERSON"'S TYPING IS THE PAGE'S RECORD'S (his D2826 — AddWork, above): what he typed, each field with its mark,
+     written by functional writes, as the row's and Give access's are. The Post in box he never set shows today, worked
+     out in this very draw (`addDay`) — that day is the box's value AND the date Add sends (the plan's §8 / §1.3): an
+     untouched form left open past midnight shows the new day, and is still not counted (K2b — its marks are empty). */
+  const addT = work.add?.typed ?? null
+  const setAddTyped = (f: (t: AddTyped) => AddTyped) => setWork(w => (w.add ? { ...w, add: { ...w.add, typed: f(w.add.typed) } } : w))
+  const addDay = addT && addT.set.postIn ? addT.postIn : effectiveToday()
   /* (Add a person's Home squadron box is gone — his D2729 Q1, 26 Nov 26: a new man always joins the squadron in view, for
-     every admin on every page; ui/usersfilter-model.ts addHomeChoices stays there, the Admin → Users section's to keep
-     or remove) */
+     every admin on every page; the helper that offered its choices went with U3) */
   /* ADD A PERSON OPENS IN PLACE, UNDER THE PAGE'S TOP ROW (his D2599, D2628, D2655, D2652 N13 i): folded until "+ Add a
      person" is pressed. While it is open the opener is NOT on the page — never two add buttons on screen at once (his
-     D2726, D2729 Q10). Only Cancel or Escape folds it, and both empty it first (resetAddForm), so a fold never keeps
-     typing a later step would have to count (the plan's Opus F-h); an add empties it and leaves it open for the next man. */
-  const [adding, setAdding] = useState(false)
+     D2726, D2729 Q10). Only Cancel or Escape folds it — its entry let go, so a fold never keeps typing a later step would
+     have to count (the plan's Opus F-h) — and the one judge closes it (his D2826); an add empties it and leaves it open
+     for the next man, its entry taken again. Open exactly while the record holds its entry. */
+  const adding = !!work.add
   /* the filter's ticks (D2335 — ui/usersfilter-model.ts); kept while the page is open, as the search is */
-  const [filt, setFilt] = useUsersFilter(pageUnit('own'))
+  const [filt, setFilt] = useState<UsersFilter>(NO_FILTER)
   const addRef = useRef<HTMLDivElement>(null)
   const csRef = useRef<HTMLInputElement>(null)
   const openRef = useRef<HTMLButtonElement>(null)
@@ -1667,7 +2052,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
      to a foot. The opener's own press asks the same focus (-1: any value but 0). */
   const wantFocus = useRef(0)
   /* (useOpenRequest, above: declared before the focus effect, so its own effect runs first in the same commit) */
-  useOpenRequest(p.openNew, setAdding, wantFocus)
+  const openAdd = useOpenRequest(p.openNew, wantFocus)
   useEffect(() => {
     if (!wantFocus.current || !csRef.current) return
     wantFocus.current = 0
@@ -1679,33 +2064,37 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
      the open row, and says so for this draw (`closedNow`), in which the row is no longer the page's to judge — the page's
      one judging closes it (useOpenWorkJudged) */
   const listedWithoutSearch = (pid: string): boolean =>
-    rowInView(usersView(pageUnit('own'), todayIso(), '', filt, actorIsMaster()), pid, !!P(pid)?.archived)
+    rowInView(usersView(pageUnit('own'), todayIso(), '', filt), pid, !!P(pid)?.archived)
   /* (…and whether the search as it stands finds him — his fold opened for him by the landing where he is archived) */
   const foundNow = (pid: string): boolean =>
-    rowInView(usersView(pageUnit('own'), todayIso(), find.trim().toLowerCase(), filt, actorIsMaster()), pid, !!P(pid)?.archived)
-  const { ringPid, closedNow } = useRingLanding(p.ring, setFind, setArchOpen, editing, listedWithoutSearch, foundNow)
+    rowInView(usersView(pageUnit('own'), todayIso(), find.trim().toLowerCase(), filt), pid, !!P(pid)?.archived)
+  /* (…and the other squadron's group to open for him: where he stands on no list of the page's own, with the search let
+     go — R8, his D2730 Q4) */
+  const landFold = (pid: string): string | null => {
+    const v = usersView(pageUnit('own'), todayIso(), '', filt)
+    return v.groups.some(g => g.rows.includes(pid)) ? null : v.folds.find(f => f.rows.includes(pid))?.unit ?? null
+  }
+  const { ringPid, closedNow, openFor } = useRingLanding(p.ring, editing, { setFind, setArchOpen, setFilt, setFolds, listed: listedWithoutSearch, found: foundNow, landFold })
+  /* (the row a landing opens is pressed open on People: one opened row a page, openPlace) */
+  if (openFor && openAt !== PEOPLE_AT) setOpenAt(PEOPLE_AT)
   const openPid = closedNow ? null : editing, openOn = closedNow ? null : editOn
 
-  const hasName = !!name.trim()
-  const resetAddForm = () => { const t = effectiveToday(); setName(''); setNp(BLANK); setRole('main'); setPostIn0(t); setPostIn(t) }
+  const hasName = !!addT?.name.trim()
+  /* (after an add that succeeds: the entry emptied and taken again, the form staying open for the next man) */
+  const resetAddForm = () => setWork(w => (w.add ? { ...w, add: addFrom() } : w))
   /* the form's report to the guard — addFormDiffers, above */
-  useGuardWork('addperson', adding && addFormDiffers(name, np, role, postIn, postIn0))
+  useGuardWork('addperson', adding && addFormDiffers(work.add))
   /* …AND WHETHER THIS SECTION IS IN SIGHT (the guard's note — his "save or cancel the open row on Users", D2627 A6, said
      while work of this section is held and another Admin section shows — the open row on Users, "Add a person" and
      "Give access", each of which the core's leave-guard counts): the Admin page's own `shown`, handed on as it is */
   useGuardSection('users', !!p.shown)
-  const add = () => {
-    const nm = name.trim().toLowerCase()
-    const who = np.cs.trim()
-    const ok = hasName ? `${who} added — ${nm} can sign in now` : `${who} added to the roster — set flight and quals on the Quals page`
-    /* no home named: the door makes him the page's own squadron's — his home row and his first stint (accounts.ts
-       addPersonAndAccount, PD1) — the squadron in view, always (D2729 Q1). Today's call otherwise, argument for argument. */
-    addWrite(() => { if (done(addPersonAndAccount(name, np, role, postIn), ok)) resetAddForm() })
-  }
-  /* Cancel, and Escape as it leaves an opened row ((p), his D2396): the form emptied and folded, the opener back with the
-     keys on it (the design guide §2 — the keys go back to the button that opened it) */
+  /* Add — the press judges first (pressAdd, above): the record and the day of the draw whose press this is */
+  const add = () => { if (work.add) pressAdd(work.add, addDay, { addFound, addWrite, reset: resetAddForm }) }
+  /* Cancel, and Escape as it leaves an opened row ((p), his D2396): the form's entry let go — emptied and folded — the
+     opener back with the keys on it (the design guide §2 — the keys go back to the button that opened it). Callable with
+     no argument, silent, writing nothing: KR's closer will call it so (the section chat S1's ask). */
   const addShutting = useRef(false)
-  const shutAdd = () => { resetAddForm(); setAdding(false); addShutting.current = true }
+  const shutAdd = () => { setWork(w => (w.add ? { ...w, add: null } : w)); addShutting.current = true }
   useEffect(() => {
     /* only while it is on his screen (Users chosen), as the opened row's Escape; an open Filter panel answers first */
     if (!adding || !p.shown) return
@@ -1723,19 +2112,37 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
      group opens while it holds a match */
   const q = find.trim().toLowerCase()
   /* BY SQUADRON (batch 1's second half §4 item 1 — 7a, R-O4, 5b; O3): the page's squadron's people, its Plan holders and
-     its archived men; a search also finds a man of another squadron (ui/userslist-model.ts). The heading counts the
-     squadron's own people only. (How a Plan holder's or another squadron's row reads — "· also plans 149", his
-     squadron, read only — is the screens' step, phase 3, drawn first.) */
-  /* THE FILTER (D2335, D2307) AND A MASTER ADMIN'S SQUADRONS (D2270): the rows a tick keeps, A to Z, never reordered
-     (D322); a master admin's Squadron ticks group the list under each squadron's heading (ui/usersfilter-model.ts) */
+     its archived men; each other squadron's live men in a folded group of its own at the page's foot (U3 — his D2629,
+     D2652 N13 c; ui/userslist-model.ts foldsOf), which the search opens where it finds one by his callsign (D2730 Q9).
+     The heading counts the squadron's own people only. */
+  /* THE FILTER (D2335, D2307): the rows a tick keeps, A to Z, never reordered (D322), inside the folded groups too; a
+     master admin's Squadron ticks are retired (his D2654 E8 — ui/usersfilter-model.ts) */
   const unit = pageUnit('own'), today = todayIso()
-  const master = actorIsMaster()
-  const view = usersView(unit, today, q, filt, master)
+  const view = usersView(unit, today, q, filt)
   const archShown = view.archived
   const archOpenNow = archOpen ?? (!!q && archShown.length > 0)
-  /* is this man on the page's list at a press — PressAt's `listed`, above (the tenth round) */
-  const listedNow = (pid: string): boolean =>
-    rowInView(usersView(pageUnit('own'), todayIso(), q, filt, actorIsMaster()), pid, archOpenNow)
+  /* where the open row is drawn (openPlace — one opened row a page), and which group is drawn open (foldOpen) */
+  const rowPlace = openPlace(view, editing, openAt)
+  /* …AND WHERE THE OPEN ROW IS HELD while his search or a tick hides it (fix round 1 — the read of four's Astra 1, the
+     walkers' F-L1): its place on the list with no search and no tick. The group holding the open row stays drawn open
+     WHATEVER THE SEARCH DOES (decision 3) — a search that hides the row's man included: the row is still held, with what
+     he picked, so its heading stays open (on whatever the search leaves in it — the man it hides is not drawn for it),
+     and a press folding that heading closes the row as its Cancel does (his D2654 E9h), seen or not. */
+  const heldPlace = rowPlace ?? (editing ? openPlace(usersView(unit, today, '', NO_FILTER), editing, openAt) : null)
+  const isOpen = (f: UsersFold): boolean => foldOpen(f, folds, !!q, heldPlace)
+  /* is this man on the page's list at a press — PressAt's `listed`, above (the tenth round) — AND, FOR THE OPEN ROW, STILL
+     WHERE THE SCREEN PRESSED SHOWED HIM (U3): a regrouping by no act of his (a Plan taken: People → his home's group) is
+     drawn, and kept, on the next draw (openPlace, R5); but a press on a screen that still shows him where he no longer
+     stands, nothing redrawn, is a press on a row that changed under it — refused with the note, as the tenth round's
+     `listed` refused a man who had left the list (the security reader's F1 of the ninth read, kept for the Plan holder
+     who since U3 stays on the page under his home's group) — AND STILL ON PEOPLE, OR OFF IT, AS THAT SCREEN SHOWED HIM
+     (`rowOnPeople` — fix round 1, PageAt's `people`): opened under his home's heading the row's place never moves, so
+     the place alone let that copy's Save through; either way round — a Plan taken, or one given, unseen — is refused */
+  const rowOnPeople = onPeople(view, editing)
+  const listedNow = (pid: string): boolean => {
+    const v = usersView(pageUnit('own'), todayIso(), q, filt)
+    return rowInView(v, pid, archOpenNow) && (pid !== editing || (openPlace(v, pid, openAt) === rowPlace && onPeople(v, pid) === rowOnPeople))
+  }
   /* ALL OPEN WORK IS JUDGED AGAIN ON THIS DRAW (useOpenWorkJudged) — here, once the list is worked out, because the
      judging asks whether the row is on it: by what each entry was started on, and the row by the page around it as it
      stood at the last draw. And once more as the page goes (useNoteAsPageGoes). */
@@ -1745,12 +2152,12 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   const drawn = shown && rowInView(view, editing, archOpenNow)
   /* (…and, while it is out of sight, whether its man would still be on the list as it stood when his row was last on the
      page — stillListed, above) */
-  const still = stillListed(editing, seen, unit, today, master)
-  useOpenWorkJudged(work, setWork, setSeen, { closedNow, seen, now: { drawn, shown, q, filt, arch: archOpen, wrote, still }, shown })
+  const still = stillListed(editing, seen, unit, today, openAt)
+  useOpenWorkJudged(work, setWork, setSeen, { closedNow, seen, now: { drawn, shown, q, filt, arch: archOpen, fold: folds, place: rowPlace, people: rowOnPeople, wrote, still }, shown, openAdd, openFor })
   useNoteAsPageGoes(work, drawn)
   /* closing a piece of open work, and running a press's write — pressPaths, above (the page at this press: PressAt) */
-  const { closeRow, closeGive, rowWrite, giveWrite, addWrite } = pressPaths(work, setWork, setSeen, {
-    rowOnScreen: drawn, listed: listedNow, still: pid => stillListed(pid, seen, pageUnit('own'), todayIso(), actorIsMaster()),
+  const { closeRow, closeGive, addFound, rowWrite, giveWrite, addWrite, outsideWrite } = pressPaths(work, setWork, setSeen, {
+    rowOnScreen: drawn, listed: listedNow, still: pid => stillListed(pid, seen, pageUnit('own'), todayIso(), openAt),
   })
   /* THE OPEN ROW'S REPORT TO THE LEAVE-GUARD (D2595, D2598; ui/guard.ts's `userrow` and `archrow` rows) — from what the
      page holds, so a row out of sight still counts (useRowReports and rowWork, above) */
@@ -1761,24 +2168,56 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   /* (opening a row also holds how it is judged at this press — the page's squadron, short or whole, his home, archived or
      not, the squadron in view and the copy of all it shows: OpenedOn — the page around it: a row pressed is on the page,
      wherever Users is on his screen — and what will be typed in it, started from the copy) */
-  const toggle = (pid: string) => {
-    if (editing === pid) { closeRow(); return }
+  /* (`at` — where it was pressed: People or a group. ONE OPENED ROW A PAGE (decision 1, his D2730 Q6's rule): his row
+     pressed where it is open closes it; pressed in the other place he stands, it opens there afresh and the first closes,
+     as opening another man's row replaces an open one — D2821) */
+  const toggle = (pid: string, at: string) => {
+    /* (an archived man's row stands in the Archived fold alone: no place to choose — rowPlace null) */
+    if (editing === pid && (rowPlace === null || rowPlace === at)) { closeRow(); return }
     /* (no row opens on a session that no longer stands — openWork, above) */
     const on = judgedNow(pid)
     if (!openWork('row', { pid, on, typed: typedFrom(on.shown) })) return
-    setSeen({ pid, drawn: shown, shown, q, filt, arch: archOpen, wrote, still: true, at: { q, filt, arch: archOpen } })
+    setOpenAt(at)
+    /* (where it stands: the place pressed — none for an archived man's row, in the Archived fold alone) */
+    const place = P(pid)?.archived ? null : at
+    /* (…and whether the screen pressed shows him on People — PageAt's `people`) */
+    const people = onPeople(view, pid)
+    setSeen({ pid, drawn: shown, shown, q, filt, arch: archOpen, fold: folds, place, people, wrote, still: true, at: { q, filt, arch: archOpen, place, people } })
+  }
+  /* A HEADING PRESSED (U3): where the open row stands in that group and the press folds it, the row closes first as its
+     Cancel does — nothing written, no note, what was picked dropped (his D2654 E9h, as recommended) — then the fold. A
+     press while a search is typed holds until the search changes (Folds' `q`); otherwise it is his tap. */
+  const pressFold = (f: UsersFold) => {
+    const open = isOpen(f)
+    /* (the held place: the row closes whether or not the search shows it — fix round 1. And a fold pressed over his open
+       row is his fold of that heading, kept when the search changes — his tap as well as the press during the search —
+       so the group he folded over it is not drawn open again the moment he clears the search.) */
+    const over = open && heldPlace === f.unit
+    if (over) closeRow()
+    setFolds(fo => (q ? { tap: over ? { ...fo.tap, [f.unit]: false } : fo.tap, q: { ...fo.q, [f.unit]: !open } } : { ...fo, tap: { ...fo.tap, [f.unit]: !open } }))
   }
   /* Give access's button: a fresh form from the request, on his screen as it opens */
   const openGive = (r: AccessRequest) => { openWork('give', { id: r.id, ...giveFrom(r), drawn: { onScreen: shown } }) }
   /* ESCAPE CLOSES THE OPENED ROW AS ITS CANCEL DOES ((p), his D2396): nothing saved, no question, the keys back on the row;
      an open Filter panel answers first. Only while the row is on his screen: Users chosen, the row not hidden by a tick
      or the search. */
-  useEscRow(drawn ? editing : null,
-    pid => document.querySelector<HTMLElement>(`.acc-row[data-person="${CSS.escape(pid)}"]`),
-    closeRow, FILTER_ESC)
-  const row = (pid: string) => <PersonRow key={pid + (editing === pid ? ':e' : '')} pid={pid} open={editing === pid}
-    openOn={editing === pid ? editOn : null} typed={editing === pid ? typed : null} onTyped={setRowTyped} ringed={ringPid === pid}
-    onToggle={() => toggle(pid)} onClose={closeRow} onStale={judgeAgain} listed={listedNow} afterWrite={rowWrite} />
+  /* (WHERE HE STANDS IN TWO PLACES — decision 1 — THE COPY THAT WAS OPENED, open and closed alike: the row is named to
+     Escape by its place and its man (`place|pid` — People, a group's squadron, or none for the Archived fold's), so the
+     keys go back to the row just closed and never to his other copy higher up the page (fix round 1 — the read of four's
+     Astra 3); where a regrouping has since taken him from that place, his row wherever the page now draws it; and
+     where the row closed under a heading that folds back with it, that heading — escBackAt, fix round 2) */
+  useEscRow(drawn && editing ? `${rowPlace ?? ARCH_AT}|${editing}` : null, escRowAt, closeRow, FILTER_ESC, escBackAt)
+  /* (the ring on his one row where he stands in two places: People's where he is there, else his group's — a landing
+     opens his group for him only where he is not on People: landFold) */
+  const ringAt = ringPid && !view.groups.some(g => g.rows.includes(ringPid)) ? view.folds.find(f => f.rows.includes(ringPid))?.unit ?? PEOPLE_AT : PEOPLE_AT
+  /* a man's row where the page draws it (`at` — People or a group); inside a group no row wears the grey number (`bare` —
+     his D2652 N4) */
+  const row = (pid: string, at: string = PEOPLE_AT) => {
+    const mine = editing === pid && rowPlace === at
+    return <PersonRow key={pid + (mine ? ':e' : '')} pid={pid} open={mine} bare={at !== PEOPLE_AT}
+      openOn={mine ? editOn : null} typed={mine ? typed : null} onTyped={setRowTyped} ringed={ringPid === pid && ringAt === at}
+      onToggle={() => toggle(pid, at)} onClose={closeRow} onStale={judgeAgain} listed={listedNow} afterWrite={rowWrite} />
+  }
   const nobody = !view.groups.some(g => g.rows.length)
   return (
     <>
@@ -1791,42 +2230,51 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
         <div className="od-findrow">
           {/* the app's line magnifier, as in every search box (owner D1127, 21 Oct 26 — never the coloured emoji) */}
           <div className="searchbox od-find"><SrchIcon /><input id="accFind" type="search" value={find} placeholder="Find a callsign or sign-in"
-            aria-label="Find a callsign or sign-in" onChange={e => { setFind(e.target.value); setArchOpen(null) }} /></div>
-          <UsersFilterBox f={filt} onChange={setFilt} unit={unit} master={master} cats={view.cats} />
+            aria-label="Find a callsign or sign-in" onChange={e => {
+              setFind(e.target.value); setArchOpen(null)
+              /* (his presses on the groups during the search as it stood let go — Folds' `q`) */
+              setFolds(fo => (Object.keys(fo.q).length ? { ...fo, q: {} } : fo))
+            }} /></div>
+          <UsersFilterBox f={filt} onChange={setFilt} unit={unit} cats={view.cats} />
         </div>
         {/* not on the page while the form is open — the search widens into its place (D2726, D2729 Q10) */}
         {!adding && <button type="button" className="abtn od-addbtn" id="accAddOpen" ref={openRef}
-          onClick={() => { wantFocus.current = -1; setAdding(true) }}>+ Add a person</button>}
+          onClick={() => { wantFocus.current = -1; openWork('add', addFrom()) }}>+ Add a person</button>}
       </div>
-      {adding && (
+      {addT && (
         <>
           <div id="accAddBlock" className="od-add" ref={addRef}>
             {/* "ADD A PERSON" — the page's own section heading (.adm-sub draws it in capitals), as "Waiting for access" */}
             <h4 className="adm-sub">Add a person</h4>
-            <PersonFields idp="accAdd" np={np} onChange={setNp} csRef={csRef} />
+            {/* every change sets its field's mark, inline (the plan's §1.2 — AddTyped) */}
+            <PersonFields idp="accAdd" np={addT.np} onChange={np => setAddTyped(t => ({ ...t, np, set: { ...t.set, np: true } }))} csRef={csRef} />
             <div className="adm-2col">
               <div className="mfield"><label htmlFor="accAddName">Sign-in (defence mail)</label>
-                <input id="accAddName" maxLength={MAX_SIGNIN} value={name} onChange={e => setName(e.target.value)}
+                <input id="accAddName" maxLength={MAX_SIGNIN} value={addT.name}
+                  onChange={e => { const v = e.target.value; setAddTyped(t => ({ ...t, name: v, set: { ...t.set, name: true } })) }}
                   placeholder="blank if he won't use the app" /></div>
-              <PostInField id="accAddPostIn" value={postIn} onChange={setPostIn} />
+              {/* every pick in the calendar marks the date his, the day already shown included (onSelect); onChange, called
+                  after it for a day that differs, has nothing more to write — as Give access's box (the plan's §8) */}
+              <PostInField id="accAddPostIn" value={addDay} onChange={() => {}}
+                onSelect={v => setAddTyped(t => ({ ...t, postIn: v, set: { ...t.set, postIn: true } }))} />
             </div>
             {/* no account without a sign-in, so no role */}
             {hasName && <div className="mfield"><label htmlFor="accAddRole">Role</label>
-              <RoleSelect id="accAddRole" value={role} unit={unit} onChange={setRole} /></div>}
+              <RoleSelect id="accAddRole" value={addT.role} unit={unit} onChange={v => setAddTyped(t => ({ ...t, role: v, set: { ...t.set, role: true } }))} /></div>}
             {/* the note above the pair, as drawn (s1-add2-a); its words his (D2655 D1) */}
             <p className="adm-note acc-note" id="accAddNote">Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date.</p>
             {/* ONE PAIR (D2644, lesson 103): the same row of buttons and the same two buttons as an opened row's Save and
                 Cancel — so the same size and aligned by the app's own rules, never a width of its own */}
             <div className="acc-acts">
               <button className="abtn primary" id="accAdd" onClick={add}>{hasName ? 'Add person and sign-in' : 'Add person'}</button>
-              <button className="abtn" id="accAddCancel" onClick={shutAdd}>Cancel</button>
+              <button className="abtn" id="accAddCancel" onClick={() => shutAdd()}>Cancel</button>
             </div>
           </div>
           <hr className="adm-sep" />
         </>
       )}
       <h4 className="adm-sub">Waiting for access</h4>
-      <Waiting give={work.give} onTyped={setGiveTyped} onOpen={openGive} onClose={closeGive} afterWrite={giveWrite} addWrite={addWrite} />
+      <Waiting give={work.give} onTyped={setGiveTyped} onOpen={openGive} onClose={closeGive} afterWrite={giveWrite} outsideWrite={outsideWrite} />
       <hr className="adm-sep" />
       <div className="od-head">
         <h4 className="adm-sub">People · {view.people}</h4>
@@ -1837,10 +2285,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
           ? <div className="acc-list od-list" id="accList"><Cols /><p className="adm-note" id="accNoMatch">Nobody matches.</p></div>
           : view.groups.map((g, i) => (
             <div key={g.unit}>
-              {g.head && <h4 className={'adm-sub od-grphead' + (i ? ' next' : '')} data-unit-head={g.unit}>{g.head}</h4>}
               <div className="acc-list od-list" id={i === 0 ? 'accList' : undefined} data-unit={g.unit}>
                 {i === 0 && <Cols />}
-                {g.rows.map(row)}
+                {g.rows.map(pid => row(pid))}
               </div>
             </div>
           ))}
@@ -1855,10 +2302,28 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
               <Cols />
               {archShown.map(pid => <ArchivedRow key={pid + (editing === pid ? ':e' : '')} pid={pid} open={editing === pid}
                 openOn={editing === pid ? editOn : null} typed={editing === pid ? typed : null} onTyped={setRowTyped} ringed={ringPid === pid}
-                onToggle={() => toggle(pid)} onClose={closeRow} onStale={judgeAgain} onWrote={() => ownWrite(pid)}
+                onToggle={() => toggle(pid, PEOPLE_AT)} onClose={closeRow} onStale={judgeAgain} onWrote={() => ownWrite(pid)}
                 listed={listedNow} afterWrite={rowWrite} />)}
             </div>
           )}
+        </div>
+      )}
+      {/* THE OTHER SQUADRONS, FOLDED, AT THE PAGE'S FOOT (U3 — his D2629, D2652 N13 c, D2635, D2654 E8; drawn s2-21-*-master-
+          foot, u6-*-folded): after the Archived fold until U5's groups come between, each a pill in the Archived fold's
+          look — "▸ 142 · 38 people" — in the one order (D2730 Q1), its live men under it as short rows with no grey number
+          and no column heads (they wear no dots). A squadron with nobody live has none (decision 4). Seen only on this
+          page, which only whoever may give access to its squadron reaches (D2635, D2381). */}
+      {view.folds.length > 0 && (
+        <div data-testid="acc-folds">
+          {view.folds.map(f => {
+            const open = isOpen(f)
+            return (
+              <div className="od-arch" key={f.unit}>
+                <button className="abtn" data-fold={f.unit} aria-expanded={open} onClick={() => pressFold(f)}>{foldWords(f, open)}</button>
+                {open && <div className="acc-list od-list" data-unit={f.unit}>{f.rows.map(pid => row(pid, f.unit))}</div>}
+              </div>
+            )
+          })}
         </div>
       )}
       {/* (the "Add a person" block that stood here, at the page's foot, now opens under the top row — D2652 N13 i) */}

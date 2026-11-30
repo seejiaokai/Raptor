@@ -1,0 +1,23 @@
+[
+ {
+  "id": "A-S32 (the archived row opened while a new man holds his callsign)",
+  "dev": "d",
+  "verdict": "RECORD",
+  "saw": "callsign box \"Disposo 2\"; the row reads \"▾ Archived · 1 SIGN-IN ROSTER Disposo no sign-in · Pilot · CAT C Archived 15 Jul 26 by Saber CALLSIGN/NAME POST IN Wed 15 Jul 26 ▾ Disposo is taken on the roster — give him another callsign. The Leave War counts him from the post-in date. Restore as Disposo 2 Save name Delete Cancel\"",
+  "pics": [
+   "A-S32-archived-row-opened-d.png"
+  ]
+ },
+ {
+  "id": "A-S32",
+  "dev": "d",
+  "verdict": "NOT EXERCISED",
+  "saw": "script stopped: TimeoutError: locator.fill: Timeout 30000ms exceeded.",
+  "pics": []
+ },
+ {
+  "id": "A-S32",
+  "dev": "d",
+  "errs": []
+ }
+]

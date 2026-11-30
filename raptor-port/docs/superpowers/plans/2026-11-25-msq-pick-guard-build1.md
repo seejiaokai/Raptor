@@ -21,7 +21,7 @@ fresh Fable's read (D2441), and (3) each question still open against one of its 
 step's piece is left out, as its "waits on" cell says. Before this fold the status read: "not approved — not to be
 built from until the questions on the round-5 page and NQ1–NQ3 have his answers, the new looks and words are drawn and
 seen by him, and he has given his go". **His go for all four sections, 26 Nov 26 (D2729–D2732), answers NQ1–NQ3,
-N14, V-Q2 and §17's readings 17–24 — see "Still open" below (the coordinator, chat 193).** It builds nothing. The rulings: D2403, D2405, D2590–D2599, D2620–D2657 (full rows in
+N14, V-Q2 and §17's readings 17–24 — see "Still open" below (the coordinator, chat 193).** It builds nothing. The rulings: D2403, D2405, D2591–D2599, D2996, D2620–D2657 (full rows in
 `.claude/decisions-full/`); the sizing file `2026-11-24-msq-pick-guard-build.md` (parts A–H; this plan is A, B, F, with
 G and V his answers added); today's app as pressed, `../briefs/2026-11-24-msq-pick-guard-press-report.md`, the five
 pressers of 25 Nov (`../briefs/2026-11-25-msq-pick-guard-q2-press-p1.md` to `-p5.md` — "pressed (P2 4)" cites a report
@@ -75,7 +75,7 @@ second Plan holder of 149 gives it to him, as the page's E6 does; the earlier re
   (D2403) — a pick of another squadron, the switch to or from the member view, and a bell line or a tap on a lit bell
   that would take him to another squadron do nothing but raise the app's grey "Blocked:" note: under the control
   pressed wherever the top bar shows the squadron picker, at the screen's foot on an upright phone and for any press
-  inside the ☰ menu (D2590, D2627 A14–A16). The window stays live with his typing; the squadron and the view stay as they were.
+  inside the ☰ menu (D2996, D2627 A14–A16). The window stays live with his typing; the squadron and the view stay as they were.
 - **A window that only shows things closes by itself at those same presses, and the press goes through, no note:**
   "Who's available", Changes (opened out or folded to its bar), Insights, a day opened on the SANS calendar, the Leave
   War's day panel, a Tracker event's details (D2596, D2597). **The Calendar window, the Tracker's marking window, its Down days and Failures, and a settings window
@@ -841,7 +841,7 @@ stopped by** R5 (c), by the checker's second check under every test (§3.4), and
 ### 4.6 The note, and how `ui/toast.ts placeToast` learns the control
 
 **The note never covers a control it names (chat 191's call, 26 Nov 26; found drawing the phone Calendar notes).** On a
-phone the note stands at the foot (D2590). Where that place would cover a control its words name — a button they point
+phone the note stands at the foot (D2996). Where that place would cover a control its words name — a button they point
 to (Save, Cancel, Add, Create…, Close, Retry, a window's ✕) or a page control they name — it stands just above the
 highest such control: its foot 8px above that control's top, 12px from each side as at the foot, checked again at each
 new place until it covers none. Controls it does not name (a calendar's days, a list's rows) and plain text it may
@@ -854,7 +854,7 @@ own constants, so a change of words moves no test.
 
 | The lead — what stands in his way | Words | Status |
 |---|---|---|
-| a window open | "close the open window" | `[ruled]` D2590 |
+| a window open | "close the open window" | `[ruled]` D2996 |
 | a window on a page out of sight | "close the open window on the Leave War" · "…on the Tracker" | `[ruled]` D2627 A7 |
 | a Tracker window behind its Flow chart tab (N12) | "close the open window on the Tracker’s Info tab" | `[WNS]` — the reviser's draft, read by no one; built only on N12's answer |
 | an opened row with a change | "save or cancel the open row" | `[ruled]` D2627 A6 (it replaces D2595's draft "close the open row": the row has Save and Cancel, no Close) |
@@ -869,9 +869,9 @@ own constants, so a change of words moves no test.
 
 | The ending — what he pressed | Words | Status |
 |---|---|---|
-| a pick | "pick 149." | `[ruled]` D2590 |
-| to the member view · back | "switch to the member view." · "switch back to the admin view." | `[ruled]` D2590 |
-| a bell line | "press this line again." | `[ruled]` D2590 |
+| a pick | "pick 149." | `[ruled]` D2996 |
+| to the member view · back | "switch to the member view." · "switch back to the admin view." | `[ruled]` D2996 |
+| a bell line | "press this line again." | `[ruled]` D2996 |
 | a tap on a lit bell | "press the bell again." | `[ruled]` D2627 A8 — true only because the refused tap leaves the bell lit and the request unseen (B9) |
 | Undo of "+ New squadron" (E7, default — step 6b) | "press Undo again." | `[WNS]` — kept by the second words review (r5b 2): the bell's ruled sentence with the press named. **It joins only to leads that add no Undo step (that review's gap 2a — a real fault in the joining):** "save or cancel the open row, then press Undo again" is untrue if he saves — the save becomes the newest step, and "Undo again" undoes that, not "+ New squadron". So with this ending the row and form leads offer the one way that adds no step: "cancel the open row" · "cancel the new person" · "cancel giving access" · "cancel the new squadron" (drafts, `[WNS]`); "close the open window" joins as it is. **Not settled:** what a Retry that lands leaves on top of the Undo list — the builder reads it before the Retry lead is joined to this ending; Ctrl+Z gets the same words (gap 2b, said by no one yet); a window on a page out of sight, "…on the Leave War, then press Undo again." (gap 2c, not drawn) |
 | a press that is none of these — a card of the OIL list; any later button that would bring his own squadron back | "try again." | `[WNS]` (words3 W4). A button with words on it names itself, as the page's A18 showed ("…then press Check my quals again."); the card has none. No press of his reaches this ending after Build 1 (§4.1 rows 10, 12, 13) |
@@ -916,7 +916,7 @@ gone with its list by the time the note is raised. So the door says, and one tab
   `data-at="ctl"`. Then, in the same call, the note is clamped 8px inside the screen's sides. Otherwise today's code
   runs untouched. The rise-in in `toast()` reads `data-at`: an anchored note drops into place, with no sideways shift.
 - **The ✕ check runs at every place the note can stand** (P3's table shows today's top and foot each lying over a
-  window's own control). D2590's "never the window's ✕" is the rule: a place whose box meets a window's ✕ (`.floatwin
+  window's own control). D2996's "never the window's ✕" is the rule: a place whose box meets a window's ✕ (`.floatwin
   .win-x`, `.airpop-head .x`, `.modal-head .x`, the ✕ each Leave War sheet draws in its `.bidsheet-hd` — one constant;
   the last selector is the builder's to read off the sheets, §14) is passed over for the next — under the control, the
   foot, and only then the top. **The top is a last resort no known case reaches** (D2627 A15 puts the note at the foot
@@ -925,7 +925,7 @@ gone with its list by the time the note is raised. So the door says, and one tab
   the Input window's Delete.
 - `noteAtFoot(from)` — **the one predicate for "a phone" for this note** (D2627 A14): the note goes to the foot **only
   where the press was inside the ☰ menu** — `from === 'drawer'` — **or the top bar does not show the squadron picker**
-  (an upright phone: `ui/floatwin.ts phoneLayout`, 620 wide or less — its bell and its lines are a phone's, D2590).
+  (an upright phone: `ui/floatwin.ts phoneLayout`, 620 wide or less — its bell and its lines are a phone's, D2996).
   Wherever the top bar shows the picker — a desktop, a tablet upright, a phone on its side — the note drops under the
   control pressed. The door hands `from` down (`'bar' | 'drawer' | 'board'`): both lists share the door `pick` and both
   switch controls theirs, and the ☰ menu has closed itself before the door runs, so the note could not otherwise know
@@ -1375,7 +1375,7 @@ D2628):
 | **H3** how far Admin → Users reaches | **D2598, D2627 A6.** Any change not saved in an opened row — a Role or a name as well as typed words; the Give access form, "+ New squadron" and "Add a person" once something is typed or changed in them; counted while another Admin section shows, the note saying "…on Users…". "Add a person" gets a Cancel that clears it, and moves to the top (D2599, D2628 C11) | §3.1, §3.2 (h), §4.6, §18.3; A6, B11 |
 | **H7** a refused tap on the bell itself | **D2627 A8.** Refused like a line: "Blocked: close the open window, then press the bell again.", under the bell, the bell staying lit and the request unseen | §4.1 rows 8, 9; §4.6; B9, F2 |
 | **H8** a save still going | **D2627 A9.** The press waits only until the save lands or "Not saved" shows, then goes through or is refused with the Retry note — never waiting without end. The plan's own addition, a **(reading)**: a waiting press is dropped if he presses anything else | §4.2 step 3, §4.5; B20 |
-| **H11** where the note stands; the ☰ menu after a refused pick; D731 (1) against D2590 | **D2627 A14, A15, A16.** Under the control wherever the top bar shows the squadron picker — a tablet, a phone on its side; at the foot only for a press inside the ☰ menu (and on an upright phone, D2590); at the foot too with Inputs settings or the Calendar open on a phone, not at the top as D731's passing note (D731 narrowed); after a refused pick the ☰ menu closes | §4.3, §4.6; B2, the e2e |
+| **H11** where the note stands; the ☰ menu after a refused pick; D731 (1) against D2996 | **D2627 A14, A15, A16.** Under the control wherever the top bar shows the squadron picker — a tablet, a phone on its side; at the foot only for a press inside the ☰ menu (and on an upright phone, D2996); at the foot too with Inputs settings or the Calendar open on a phone, not at the top as D731's passing note (D731 narrowed); after a refused pick the ☰ menu closes | §4.3, §4.6; B2, the e2e |
 | **§3** which reason first | **D2627 A10.** One reason at a time — the window, then the open row, then Retry — every refusal before the Tracker's question | `GUARD_ORDER`; B12, B13 |
 | **§3** a refused line left unread, its list open | **D2627 A11.** Yes; the note under it; never going through later by itself | §4.5 `openNotice`; B6, B10 |
 | **§3** the row's press refused, not the list's opening | **D2627 A12.** The list opens; the squadron pressed is refused, the list closes, the note names it | §4.3; B1 |
@@ -1669,7 +1669,7 @@ Undo waits with group B (D2636).
 | 13 | **Over-refusal.** A window he would call harmless refusing makes the app feel stuck; a bell line that moves nothing refused for nothing. | His own answer took the six windows that only show things out of the refusal (D2596, D2597); the windows he was never shown singly are listed for him (§3.2's "(reading)" cells, §17). A line that changes neither the squadron nor the page is never asked (P16). The page door asks only for a page the squadron in view does not offer — never for a tab, never on his own squadron. The note always names what to do |
 | 14 | **A press on the way to the door closes the window it would have counted.** The Tracker's marking window at the Schedules button; a bar-free window at any bar control. | Every door test presses the whole sequence on the real controls and asserts the window is still drawn after a refusal (§4.7). Which windows close this way on purpose is H2's and N7's; none is left half-way — counted, yet closed by the press that was refused |
 | 15 | **The root greys a window he has just opened, under untrue words.** | The doors and the root are built apart (§5): the doors and the list close F1 and F2 (D2621); the root is built only when §5.5 shows no press opens a window born held, and each "yes" there with no ruling behind it is his question first — after the third read one row is left unsettled, his own input of a squadron he moves to, on his home page (§5.5's first row; N9 is closed) |
-| 16 | **The note lies over a control.** | Each place it can stand is tried against every window's ✕ (D2590); under the control wherever the bar shows the picker, which takes it off the Input window's Delete on a phone on its side (D2627 A14); at the foot over Inputs settings and the Calendar, where it covers none of their buttons (A15); under the "Not saved" band, never over Retry (A13). The e2e measures each |
+| 16 | **The note lies over a control.** | Each place it can stand is tried against every window's ✕ (D2996); under the control wherever the bar shows the picker, which takes it off the Input window's Delete on a phone on its side (D2627 A14); at the foot over Inputs settings and the Calendar, where it covers none of their buttons (A15); under the "Not saved" band, never over Retry (A13). The e2e measures each |
 | 17 | **Build 1 merged with a road left open.** | §1's three conditions: row 21 named to him (it waits with group B, D2636); no open question built on its recommendation; every new look and word seen by him. F2 is closed on every road (D2621) |
 | 18 | **Something opens behind a refusal** — round 2's first HIGH: the door says no and its caller opens the Input window all the same, live under the wrong number, beside the note. | The page door runs what follows the page (`then`), in one state only — the page asked for is the page shown; the landing's second ask answers false; callers that set a mark ask first (§4.5). Held by R5 (c)'s census of every call site, by the checker's second check under every test, and by B26–B28 |
 | 19 | **A door and the window's note sharing one answer** — round 2's second HIGH: a clause meant to keep his own input live told the bell's door he was already where the input belongs. | Two functions: `inputSqn`, which every door asks and which has no clause for who is named; `letOpenOn`, the root's alone (§5.2). F0 pins the first; F1 stays green through step 8. He answered the one question with D2621, which leaves `letOpenOn` a single case |
@@ -1962,7 +1962,7 @@ One row a ruling: what it decided, where this plan now builds it, what it narrow
 | **D2624** (C1) | Whenever the bell shows more than one squadron, every line of a squadron wears its number, whichever is picked; his own account's lines wear none | §19.5; V21, V22 | amends D2202's reading as built |
 | **D2625** (C9) | On a squadron's Admin → Users a man of another squadron shows only what identifies him and that squadron's access line; today's fault for a Plan holder is fixed | §19.1; V1–V4 | adds to D2191 and D2303; not settled: the "All squadrons" tick |
 | **D2626** | Plan of a squadron is given and taken away by its own admins or a master admin, never by a Plan holder of it; every admin of it is told on his bell | §19.2; V5–V10 — a permission change, read by the security reader | D2199, D2201's reading; D2211's line |
-| **D2627** (group A) | A1, A3, A4, A6–A16, A18–A20 as recommended, Fable's change where it made one | §8.1 and §8.3 give each its place | D731 (1) for the guard's note; D2590's "on a phone" for a phone on its side |
+| **D2627** (group A) | A1, A3, A4, A6–A16, A18–A20 as recommended, Fable's change where it made one | §8.1 and §8.3 give each its place | D731 (1) for the guard's note; D2996's "on a phone" for a phone on its side |
 | **D2628** (group C, C6 apart) | C1 the number first, no colour; C10 the fades; C11 the Add a person button; C2, C3, C4, C5, C7, C8 | C1 §19.5 · C10 §18.4 · C11 §18.3 · C2 §18.6 · C3 §18.7 · C4 §18.5 · C5 §19.6 · C7 §19.7 · C8 §19.8 | answers D2620's and D2623's open points |
 | **D2629** | Under a squadron's own people each other squadron is one closed heading, "▸ 142 · 38 people", opening its people; the search still finds them | §19.3; V11–V15 | D2191 ("found by search") |
 | **D2630** | Every example, table, drawing, scenario and walk considers more than two squadrons and a person holding rights in several | the head of this plan; §10 step 0 (b) (`withThird()`, R9); every test of §18 and §19; the FULL check's list | a correction to how the agent works |
@@ -2087,7 +2087,7 @@ team's Astra 2). It stays a reading, open, with its recommendation in §19.6.** 
 - **D2627 A18 (25 Nov) with D2628 C4 (25 Nov).** A18 rules how "Check my quals" is refused; C4 takes the card off every
   squadron but his own, so the button can no longer change squadron. No clash in what is built: nothing for the
   button, the rule kept at the page door (§4.1 row 12).
-- **D2627 A14 (25 Nov) against D2590 (24 Nov).** "At the foot on a phone" now means an upright phone: on its side the
+- **D2627 A14 (25 Nov) against D2996 (24 Nov).** "At the foot on a phone" now means an upright phone: on its side the
   note stands under the control. And A15 against D731 (10 Oct) — narrowed by the ruling's own row.
 - **D2632 (25 Nov), narrowed the same day by D2633,** and against D286 (26 Sep): kept — an archived man's callsign may
   still go to a new person; the page's C6 recommendation ("stays taken") was the clash, and he did not take it.

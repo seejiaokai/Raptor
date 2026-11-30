@@ -37,6 +37,10 @@ import { archivePerson } from '../leavewar/sync'
 import { workOn } from './guard'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
+/* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
+   folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
+   stands in both, People first in the page's order (the U3 brief's decision 1) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
 withThird()
 let appPage: ReturnType<typeof render> | null = null
 afterEach(() => {
@@ -93,7 +97,7 @@ async function appOnAdmin(who: 'kestrel') {
 /* a man found by the search, his row opened, a line picked for 149 */
 async function findOpenPick(pid: string, line: 'none' | 'view') {
   await act(async () => { fireEvent.change($('#accFind')!, { target: { value: csOf(pid) } }) })
-  await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"] .acc-tap`)!) })
+  await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${pid}"] .acc-tap`)!) })
   const n = $('[data-testid="acc-sq"] .acc-sq-n[data-unit="u149"]')!
   await act(async () => { fireEvent.click((n.nextElementSibling as HTMLElement).querySelector(`[data-line="${line}"]`)!) })
   expect($('.acc-edit')?.getAttribute('data-unsaved'), 'premise: his pick, not saved').toBe('true')
@@ -202,7 +206,10 @@ describe('§40 — the archived row\'s post-in date across midnight and Save nam
    be listed without the search, the search is kept; otherwise it is cleared as before. Through the whole app and the
    Admin page's own landing (openAdminUsers). */
 describe('§41 — a bell landing on the very man whose row is open, found by the search', () => {
-  it('Kestrel on 149 finds Ranger (142) by the search, opens his short row, picks None; a bell landing for Ranger: his row stays on the page, open, the search kept — nothing held out of sight, no note', async () => {
+  /* (re-pointed by name — U3, his D2629, D2654 E8 and the brief's decision 3: Ranger stands under 142's group with no
+     search, so the landing clears the search as it does for any man listed without it, and his group, holding his open
+     row, stays drawn open — the row on the page, open, as before; only the search's words change) */
+  it('Kestrel on 149 finds Ranger (142) by the search, opens his short row, picks None; a bell landing for Ranger: his row stays on the page, open, under 142, the search cleared — nothing held out of sight, no note', async () => {
     await appOnAdmin('kestrel')
     await findOpenPick(PID.ranger, 'none')
     vi.mocked(HOOKS.toast).mockClear()
@@ -212,7 +219,7 @@ describe('§41 — a bell landing on the very man whose row is open, found by th
     expect({
       rowOnPage, editorOnPage: !!$('#page-admin .acc-edit'), heldUnseen: !rowOnPage && workOn('userrow'), notes: anyRowNote(),
       search: ($('#accFind') as HTMLInputElement).value,
-    }, 'the very man landed on: his open row in view').toEqual({ rowOnPage: true, editorOnPage: true, heldUnseen: false, notes: 0, search: 'Ranger' })
+    }, 'the very man landed on: his open row in view').toEqual({ rowOnPage: true, editorOnPage: true, heldUnseen: false, notes: 0, search: '' })
     expect($('#page-admin .acc-edit')?.getAttribute('data-unsaved'), 'his pick still there, not saved').toBe('true')
   })
   it('the realistic shape: Osprey (149) moved to 142 yesterday; Kestrel on 149 finds him by the search, opens his short row, picks View, taps the landing for Osprey — his row stays on the page, no note', async () => {
@@ -232,7 +239,7 @@ describe('§41 — a bell landing on the very man whose row is open, found by th
   it('pin: a landing on the open man who is on the list without the search clears the search as before — his row stays open, in view', async () => {
     await appOnAdmin('kestrel')
     await act(async () => { fireEvent.change($('#accFind')!, { target: { value: 'Osprey' } }) })
-    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.osprey}"] .acc-tap`)!) })
+    await act(async () => { fireEvent.click($(`${LISTS} .acc-row[data-person="${PID.osprey}"] .acc-tap`)!) })
     expect($('.acc-edit'), 'premise: his row is open').not.toBeNull()
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { openAdminUsers({ person: PID.osprey }) })

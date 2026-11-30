@@ -169,7 +169,7 @@ import { HOOKS } from '../engine/hooks'
 import { deferEffect as cmdDeferEffect, commitProjection as cmdCommitProjection, commit as cmdCommit, CmdRefused, isInReducer, isCommitting as cmdIsCommitting, activeEnvelope, isQueued, isOk, type CommitResult, type Txn } from '../command'
 /* [POST-OUT-OUTCOMES] (27 Sep 26): the posting's outcomes cross the seam HERE, the one place the war meets Raptor */
 import { suspendForPosting, enableAfterPosting, lastAdminIfGone, lastAdminLock, masterDeleteProblem, masterChangeProblem, otherSquadronPersonProblem, accountOfPid, suspendForArchive, enableForRestore, ACCOUNTS_LIST, isAdminAccount, adminLineAudience, endRightsOfArchived } from '../state/accounts'
-import { accessWas, tellAccess, writeMoveLines, moveTellingsOwed, acctFollowUps, setTellMovesFirst, type MoveTelling } from '../state/acctlines'
+import { accessWas, tellAccess, writeMoveLines, moveTellingsOwed, acctFollowUps, planFollowUps, setTellMovesFirst, type MoveTelling, type LinesMoved } from '../state/acctlines'
 import { markBack, clearBack, CURPAGE } from '../state/view'
 /* every page change by a press goes through the page door (step K6 — the guard rail's plan §4.5, R5 (b)) */
 import { setPage, ownPageRefused } from '../state/store'
@@ -178,7 +178,7 @@ import { applyDelete, deleteCutoff, effectiveToday, stashPreflight } from '../st
 import { peopleStore, settingsStore, finishPeopleWrite, revertUnsavedPeople } from '../state/people-settings-commit'
 import { schedStore, schedApplyEnd, resyncBeforeEnlist, commitInputs, SCHED_TYPES } from '../state/sched-commit'
 import { sansUnfiledLines, sansLineBack, sansTakeBack, sansPostedFrom, sansBackCovered, sansBackOwed, sansUntickOwed, wireSansBackBefore, sansUndoToldNow, sansRetractUndoTold, type SansBackOwed } from './sansunfiled'
-import { noticeHoliday, noticeWar, noticePosting, noticePostingBack, noticeSansBack, setHolidayLeft, setHolidaySpan, setDerivedNotices, isWarNotice, noticeAboutHim, noticeLeftBell, warLineName, NOTICES, noticeAccount, noticePostingFailed, poFailedLineId, type Notice, type NoticePart, type PoOutcome } from '../state/notices'
+import { noticeHoliday, noticeWar, noticePosting, noticePostingBack, noticeSansBack, setHolidayLeft, setHolidaySpan, setDerivedNotices, isWarNotice, noticeAboutHim, noticeLeftBell, warLineName, NOTICES, noticeAccount, noticePlanLine, noticePostingFailed, poFailedLineId, type Notice, type NoticePart, type PoOutcome } from '../state/notices'
 import { askLw, askRing, setApprMode, setBalancesUp } from './ui/lwnav'
 import { ringCell } from './ui/cellring'
 import { hasRead, hasReadSaved, forgetRead } from '../state/noticeseen'
@@ -2057,12 +2057,21 @@ export function warNoticesReversed(changes: ReadonlyArray<{ collection: string; 
    took away, a fresh one where a Redo follows an opposite line he read — written inside the restore, as the war's are
    (its envelope; the gate proves each over the restore's own rows, state/perms.ts acctLineViolation), by whoever pressed
    it; no separate step, so nothing new enters the Undo list (state/acctlines.ts acctFollowUps) */
-export function acctNoticesReversed(changes: ReadonlyArray<{ collection: string; id: string; op: string; before?: unknown; after?: unknown }>, dir: 'undo' | 'redo'): number {
-  const made = acctFollowUps(changes, dir, hasRead)
-  if (!made.length) return 0
+/* …and the squadrons' admins' lines the same way (U2L — the orchestrator's decision 2: a read `sqplan` line an Undo takes
+   back is answered, never simply erased; acctlines.ts planFollowUps), in the same writing, by the same presser */
+/* …each only for a line this very restore took away or put back (U2L fix round 2 — `moved`, from the timeline's
+   `linesStood` hook by undo-wire's `reversed`; acctlines.ts linesMoved) */
+export function acctNoticesReversed(changes: ReadonlyArray<{ collection: string; id: string; op: string; before?: unknown; after?: unknown }>, dir: 'undo' | 'redo', moved?: LinesMoved): number {
+  const made = acctFollowUps(changes, dir, hasRead, moved)
+  const sq = planFollowUps(changes, dir, hasRead, moved)
+  if (!made.length && !sq.length) return 0
   const by = me(), at = Date.now(), day = todayIso()
+  const who = by != null ? String(by) : null
   let wrote = 0
-  commitInputs('lw.notice', () => { for (const f of made) if (noticeAccount(f.to, by != null ? String(by) : null, f.part, day, at, undefined, f.ref)) wrote++ })
+  commitInputs('lw.notice', () => {
+    for (const f of made) if (noticeAccount(f.to, who, f.part, day, at, undefined, f.ref)) wrote++
+    for (const f of sq) wrote += noticePlanLine([f.to], who, f.part, f.u, day, at, undefined, f.ref)
+  })
   return wrote
 }
 
@@ -3232,6 +3241,8 @@ function awayFrom(id: string, unit: string, today: string): boolean {
    fire more than once in one reducer). Keyed to the command because a refused command's deferred work is discarded
    with it — a posting set aside under one is simply set aside afresh under the next */
 const PO_AFTER_MOVE = new Map<string, object>()
+/* the man whose posting the Post out command now running saves (takeBack's `saves`, from postOut) — U2L, decision 7 */
+let POSTOUT_SAVING: string | null = null
 function moveStillToTell(pid: string): boolean {
   const today = todayIso()
   return moveTellingsOwed(today, NOTICES, unitRows()).some(g => g.pid === pid && !mvHeld(`${today}|${g.account}|${g.day}`))
@@ -3260,7 +3271,15 @@ function runLoadedPostings(only?: string): void {
        AHEAD of this (runMoveLines), so as the command lands the telling is committed first and this posting's own
        command is queued behind it — and a telling refused there is not sent a second time by this run (the per-move
        rule, D2908) */
-    if (joined && joining && moveStillToTell(id)) {
+    /* …AND A PASS RAISED INSIDE ANY COMMAND BUT THE POST OUT THAT SAVED THIS VERY POSTING WAITS TOO (U2L — the
+       orchestrator's decision 7 on the brief, the red team's Opus 2.3; his D2808: "A line carries no name where the app did
+       it by itself on a posting's date; one run at once by 'Post out' carries that person's name"). Joined into someone
+       else's command — an Archive, a Restore, a Delete, an Undo, another man's Post out — its lines would carry that
+       presser's name for a posting he never ran, or the command would be refused for the app's unsigned line. So it is set
+       aside in the same way and runs as the pass's own command once the joined one has landed: unsigned, the presser's
+       command untouched. The Post out that saved it runs it inside, signed (postOut, POSTOUT_SAVING). */
+    const savedHere = !!joined && joined.type === 'lw.postout' && POSTOUT_SAVING === id
+    if (joined && joining && (moveStillToTell(id) || !savedHere)) {
       if (PO_AFTER_MOVE.get(d.key) === joined) continue
       const key = d.key
       if (cmdDeferEffect(() => { PO_AFTER_MOVE.delete(key); runLoadedPostings(key) })) { PO_AFTER_MOVE.set(key, joined); continue }
@@ -3359,8 +3378,10 @@ function runLoadedPostings(only?: string): void {
               .forEach((r, i) => noticePosting(to.filter(t => t !== r.id), r.id, r.outcome, r.poDate, r.acct, now - i, worldUnit()))
           }
           /* (an Overseas posting tells the man himself: "Suspended", and each right it ended "…: archived" — no one's name,
-             read once he is restored; §7 item 6, state/acctlines.ts) */
-          tellAccess(txn, accessBefore)
+             read once he is restored; §7 item 6, state/acctlines.ts. …And each squadron whose Plan it ended, U2L —
+             D2808: the app's own, unsigned, where the pass runs as its own command; the presser's inside the Post out
+             that saved it, the one road a joined pass now runs on) */
+          tellAccess(txn, accessBefore, { byApp: own })
           validate()
           finishPeopleWrite()
           /* the schedule's own save step — the bell's lines; for a delete the loaded week filed too (person-delete.ts deletePerson) */
@@ -3530,8 +3551,9 @@ function runForeignPosting(d: FxDue): void {
           if (after) fw.setPost(d.id, { ...after, poDone: now.poDate })
           noticePosting(postingAdmins(d.unit).filter(t => t !== d.id), d.id, now.outcome as PoOutcome, now.poDate, acct, Date.now(), d.unit)
           if (now.outcome === 'delete') cmdDeferEffect(() => { HOOKS.reflow(); HOOKS.histPush() })
-          /* (the man himself told, as the loaded pass tells him — §7 item 6) */
-          tellAccess(txn, accessBefore)
+          /* (the man himself told, as the loaded pass tells him — §7 item 6; the squadrons by the app, unsigned — U2L,
+             D2808: this pass is never inside another command) */
+          tellAccess(txn, accessBefore, { byApp: true })
         }
         validate()
         finishPeopleWrite()
@@ -4207,13 +4229,23 @@ function retractPostingLines(lines: readonly Notice[]): string[] {
    "he's back": no prompt (the plan's Round 2, Fable 5). `retract` — the posting sheet's "Undo post out", or a change that
    leaves a posting no longer as it ran (D1710): its bell lines are taken back too (above), the scheduler store joining the
    command only then. */
-function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; suspend?: boolean; sans?: boolean } = {}, retract = false): boolean {
+/* (`saves` — this command saves his posting (postOut): while it runs, a pass it raises runs his posting inside it, signed
+   by the presser, and every other due posting waits for its own command — runLoadedPostings, POSTOUT_SAVING; U2L, the
+   orchestrator's decision 7. Held for the command's whole body, so a command queued behind another and run later still
+   names him) */
+function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; suspend?: boolean; sans?: boolean } = {}, retract = false, saves = false): boolean {
   const body = rosterBody(id)
   let ok = false
   let forget: string[] = []
   const r = cmdCommit({
     type: 'lw.postout', scope: { module: 'people' }, meta: null,
     apply: (txn: Txn) => {
+      const prevSaving = POSTOUT_SAVING
+      if (saves) POSTOUT_SAVING = id
+      try { takeBackBody(txn) } finally { POSTOUT_SAVING = prevSaving }
+    },
+  })
+  function takeBackBody(txn: Txn): void {
       const lines = retract ? postingLinesOf(id) : []
       /* (his SANS posting as it stood before the change — its take-back may owe him one line, D2338, D2341) */
       const sans = retract ? sansPostedFrom(id) : null
@@ -4237,8 +4269,7 @@ function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; s
       validate()
       finishPeopleWrite()
       if (tells) schedApplyEnd()
-    },
-  })
+  }
   /* the command LANDED — never only its body run: a commit refused after the body put every store back, his read record
      included (the fixes' read 2, as restoreBody already asks) */
   const landed = ok && !(r && 'ok' in r && r.ok === false)
@@ -4319,7 +4350,7 @@ export function postOut(id: string, from: string, archive: boolean | PostOutcome
      `postingLinesOf`'s. Saved unchanged, nothing is taken back. */
   const w = getState().postOuts[id]
   const changed = !!w && !!w.to && !(addDays(w.to, 1) === from && outcomeOf(w) === outcome)
-  return takeBack(id, () => setPostOut(id, from, outcome), keep, changed)
+  return takeBack(id, () => setPostOut(id, from, outcome), keep, changed, true)
 }
 
 /* ---- wiring -------------------------------------------------------------- */

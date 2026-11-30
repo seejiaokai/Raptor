@@ -5,7 +5,7 @@ const P = n => `then pick ${n}.`
 export const S1 = {
   /* the note's two halves (plan §4.6) - RULED unless marked */
   lead: {
-    window: 'close the open window',                                   // RULED D2590
+    window: 'close the open window',                                   // RULED D2996
     row: 'save or cancel the open row',                                // RULED D2627 A6
     // DRAFT - owed a fresh Fable review (D2441): the reviser's draft for a Tracker window behind its Flow chart tab (1.28)
     infoTab: 'close the open window on the Tracker’s Info tab',
@@ -31,8 +31,8 @@ export const S1 = {
     holNewUndo: 'cancel the new holiday',
   },
   end: {
-    pick: P,                                                           // RULED D2590
-    line: 'then press this line again.',                               // RULED D2590
+    pick: P,                                                           // RULED D2996
+    line: 'then press this line again.',                               // RULED D2996
     bell: 'then press the bell again.',                                // RULED D2627 A8
     // REVIEWED (r5b words review 2, kept): the Undo ending; DRAFT as a whole note with its lead (D2654 E7: "a draft")
     undo: 'then press Undo again.',
