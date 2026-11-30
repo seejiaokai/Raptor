@@ -1459,8 +1459,9 @@ function useRingLanding(ring: Ring, open: string | null, w: LandWrites): { ringP
    asked again, and a short row holds no copy, so nothing else closed it. Saber gave Mako Plan of 149, opened Mako's short
    row, picked View (to LOWER the Plan), typed something else in the search — or went to another Admin card — and pressed
    Undo: Mako was off 149's list. Found again by the search, the row was drawn OPEN with no press, View picked, "not
-   saved" — and its Save GAVE View to a man who held nothing. So the page also remembers his search, his ticks and his
-   fold AS THEY STOOD WHEN THE ROW WAS LAST ON THE PAGE (`at`, held with the picture and carried while the row is out of
+   saved" — and its Save GAVE View to a man who held nothing. So the page also remembers his search and his ticks (his
+   fold no longer since U4's fix round 3 — ListAt, below) AS THEY STOOD WHEN THE ROW WAS LAST ON THE PAGE (`at`, held
+   with the picture and carried while the row is out of
    sight), and of a row that was out of sight at the last draw it asks, on every draw — the one that brings it back
    too: would he still be on the list as it stood then (`still` — stillListed, below)? Where not, the row closes, with
    no note: it was not on the page. A row its OWN write took off the list (the archived row's Save name, the search no
@@ -1485,25 +1486,29 @@ function useRingLanding(ring: Ring, open: string | null, w: LandWrites): { ringP
    redrawn, is refused with the note (UsersPanel's listedNow). A row ON the page when he is regrouped is still carried, R5.) */
 /* (U4 — R3a: THE ARCHIVED FOLD'S TWO LAYERS ARE THE FOLDS' OWN, under ARCHIVED — his choice with no search, and his press
    during the search as it stands. So PageAt's `fold` carries them, and his press on "▾ Archived" is his own act like any
-   fold's: a row it puts away is held, with no note. ListAt's `arch` is his folds as they stood when the row was last on
-   the page, of which only the Archived fold's layers are read — a squadron's fold never hides the open row) */
+   fold's: a row it puts away is held, with no note. The list as it stood (ListAt) holds no fold, the Archived fold's
+   neither: the list as it stood is taken only where the row is on the page — pressed open, drawn, or opened by a landing,
+   which opens an archived man's fold for him (landWrites) — so an archived man's fold was open then, by his tap, a match,
+   a landing, or held open on his row (UsersPanel's archHeld); and whether he is still on that list is whether
+   the search and ticks as they stood still keep him in it (stillListed; U4's fix round 3 — round 2's narrow read,
+   finding 1: read without the hold, the fold open on his row by the hold alone was read as shut, and the row closed
+   silently, his typing lost, the moment anything put it out of sight)) */
 type PageAt = { drawn: boolean; shown: boolean; q: string; filt: UsersFilter; fold: Folds; place: string | null; people: boolean; wrote: number; still: boolean }
-type ListAt = { q: string; filt: UsersFilter; arch: Folds; place: string | null; people: boolean }
+type ListAt = { q: string; filt: UsersFilter; place: string | null; people: boolean }
 /* is this man's row among People's on this list — a man of the page's own, or a Plan holder of its squadron */
 const onPeople = (v: UsersView, pid: string | null): boolean => !!pid && v.groups.some(g => g.rows.includes(pid))
 type SeenAt = PageAt & { pid: string; at: ListAt | null }
 const hisOwnAsBefore = (was: PageAt, now: PageAt): boolean =>
   was.shown === now.shown && was.q === now.q && was.filt === now.filt && was.fold === now.fold
   && was.wrote === now.wrote
-/* is the Archived fold open on this view — the model's one rule (usersfilter-model.ts foldIsOpen), read in one place */
-const archOpenIn = (v: UsersView): boolean => !!v.order.find(g => g.key === 'archived')?.open
-/* would the open row's man still be on the list, with his search, ticks and fold as they stood when his row was last on
-   the page — asked only of a row that was out of sight at the last draw (true otherwise: a row that was on the page was
-   on the list, and one that left it then is "left the list by no act of his", above) */
+/* would the open row's man still be on the list, with his search and ticks as they stood when his row was last on the
+   page — asked only of a row that was out of sight at the last draw (true otherwise: a row that was on the page was on
+   the list, and one that left it then is "left the list by no act of his", above). The Archived fold read as open: it
+   was open on his row when the list as it stood was taken (ListAt, above) */
 function stillListed(pid: string | null, seen: SeenAt | null, unit: string, today: string, openAt: string): boolean {
   if (!pid || !seen || seen.pid !== pid || seen.drawn || !seen.at) return true
-  const v = usersView(unit, today, seen.at.q, seen.at.filt, { folds: seen.at.arch })
-  return rowInView(v, pid, archOpenIn(v))
+  const v = usersView(unit, today, seen.at.q, seen.at.filt)
+  return rowInView(v, pid, true)
     && (seen.at.place === null || openPlace(v, pid, openAt) === seen.at.place)
     && seen.at.people === onPeople(v, pid)
 }
@@ -1578,7 +1583,7 @@ function useOpenWorkJudged(
       if (pickNowHeld(pid, on, t)) next = { ...next, row: { ...r, typed: { ...t, pick: null } } }
       /* (the list as it stood is taken afresh only on a draw the row is on the page; out of sight it is carried) */
       if (!was || was.drawn !== j.now.drawn || was.place !== j.now.place || was.people !== j.now.people || !hisOwnAsBefore(was, j.now))
-        see({ pid, ...j.now, at: j.now.drawn || !was ? { q: j.now.q, filt: j.now.filt, arch: j.now.fold, place: j.now.place, people: j.now.people } : was.at })
+        see({ pid, ...j.now, at: j.now.drawn || !was ? { q: j.now.q, filt: j.now.filt, place: j.now.place, people: j.now.people } : was.at })
     }
   }
   /* THE ROW A LANDING OPENS ("Edit on 142 →" — S2's step U3, his D2652 N5; useRingLanding's `openFor`): taken here, in
@@ -2041,7 +2046,8 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   const [folds, setFolds] = useState<Folds>(NO_FOLDS)
   const [openAt, setOpenAt] = useState(PEOPLE_AT)
   /* THE ARCHIVED FOLD HELD OPEN ON HIS OPEN ARCHIVED ROW (U4's fix round 2 — `archOver`, the archived man whose open row
-     the fold has been drawn on; read where the list is worked out, below: `archHeld`) */
+     the fold has been drawn on, or whose row he pressed open in it — fix round 3; read where the list is worked out,
+     below: `archHeld`) */
   const [archOver, setArchOver] = useState<string | null>(null)
   /* "ADD A PERSON"'S TYPING IS THE PAGE'S RECORD'S (his D2826 — AddWork, above): what he typed, each field with its mark,
      written by functional writes, as the row's and Give access's are. The Post in box he never set shows today, worked
@@ -2160,8 +2166,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
      the Waiting list's own (waitingHere), never filtered by the search (D2992). */
   /* …AND THE ARCHIVED FOLD IS HELD OPEN ON HIS OPEN ARCHIVED ROW THE SAME WAY (U4's fix round 2 — the narrow read of
      round 1, findings A and B): an archived man's row has no place on the lists (openPlace: none), so the fold itself is
-     the held group (the model's `held`: ARCHIVED) from the draw his open row is first drawn in it (`archOver`, set below
-     once `drawn` is known) until the row is closed, another's, or its man restored — or until his own press on
+     the held group (the model's `held`: ARCHIVED) from his press opening the row in it (toggle — fix round 3), or the
+     draw his open row is first drawn in it (a landing: `archOver`, set below once `drawn` is known), until the row is
+     closed, another's, or its man restored — or until his own press on
      "▾ Archived" folds it over the row (pressArch: held and counted, R3a's pin; drawn on his row again, it is held
      again). Nothing is written to his own choices (`folds`), so once the row is closed the fold is back as he left it,
      whatever the search did meanwhile (R3, R7: "its fold state underneath kept"); and the hold is the row's, not one
@@ -2196,7 +2203,8 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   const shown = !!p.shown
   const drawn = shown && rowInView(view, editing, archOpenNow)
   /* (the Archived fold's hold, above: let go the moment the open row is no longer that archived man's — closed, another
-     man's, restored — so nothing of it outlives the row; taken where his open archived row is drawn in the fold. Written
+     man's, restored — so nothing of it outlives the row; taken where his open archived row is drawn in the fold (his
+     press on the row takes it itself, in the same write that opens the row — toggle, fix round 3). Written
      during the draw, as `openAt` is for a landing: the page draws again at once with it.) */
   if (archOver !== null && archOver !== archMan) setArchOver(null)
   else if (drawn && archMan !== null && archOver !== archMan) setArchOver(archMan)
@@ -2228,11 +2236,16 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
     const on = judgedNow(pid)
     if (!openWork('row', { pid, on, typed: typedFrom(on.shown) })) return
     setOpenAt(at)
+    /* (the Archived fold's hold passes to the man pressed, in this same write: his row is pressed in the fold as it is
+       drawn open, so the fold is open on it — taken on the next draw instead, the hold on the row closed would be let go
+       first, the fold drawn shut over the row just pressed, and the row closed with the note. U4's fix round 3 — round
+       2's narrow read, finding 2. Any other man's row: no hold.) */
+    setArchOver(P(pid)?.archived ? pid : null)
     /* (where it stands: the place pressed — none for an archived man's row, in the Archived fold alone) */
     const place = P(pid)?.archived ? null : at
     /* (…and whether the screen pressed shows him on People — PageAt's `people`) */
     const people = onPeople(view, pid)
-    setSeen({ pid, drawn: shown, shown, q, filt, fold: folds, place, people, wrote, still: true, at: { q, filt, arch: folds, place, people } })
+    setSeen({ pid, drawn: shown, shown, q, filt, fold: folds, place, people, wrote, still: true, at: { q, filt, place, people } })
   }
   /* THE ARCHIVED FOLD'S BUTTON (U4 — R3a): a press while a search is typed holds until the search changes (the walk's
      design, Fable R7); otherwise it is his tap, kept across every later search (A5). Pressed while it is held open on

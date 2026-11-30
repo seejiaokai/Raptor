@@ -43,9 +43,11 @@ const pick = async (u: string) => { await act(async () => { await pickSquadron(u
 /* (his D2730 Q13 note — any man's — and every passing note at all) */
 const notes = () => vi.mocked(HOOKS.toast).mock.calls.filter(c => String(c[0]).includes('changed while it was open')).length
 
-function Live() { useVersion(); return <UsersPanel shown /> }
+/* (`away` — another Admin card shown: Users not on his screen, the list kept mounted — the Admin page's `shown`) */
+function Live(p: { away?: boolean }) { useVersion(); return <UsersPanel shown={!p.away} /> }
 function panel() {
   const page = render(<Live />)
+  const away = async (b: boolean) => { await act(async () => { page.rerender(<Live away={b} />) }) }
   const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
   const $$ = (sel: string) => [...page.container.querySelectorAll<HTMLElement>(sel)]
   const fold = async (u: string) => { await act(async () => { fireEvent.click($(`[data-testid="acc-folds"] [data-fold="${u}"]`)!) }) }
@@ -73,7 +75,7 @@ function panel() {
     .map(e => e.id === 'accTop' ? 'top' : e.id === 'accAddBlock' ? 'add' : e.id === 'accWaitHead' ? 'waiting'
       : e.matches('hr') ? 'rule' : e.id === 'accArchived' ? 'archived' : e.id === 'accNoMatch' ? 'nobody'
         : e.matches('[data-fold]') ? `fold:${e.dataset.fold}` : e.textContent!.startsWith('People') ? 'people' : `h4:${e.textContent}`)
-  return { $, $$, fold, under, rowIn, ownRow, press, find, typeIn, pickLine, pressed, under0, parts }
+  return { $, $$, fold, under, rowIn, ownRow, press, find, typeIn, pickLine, pressed, under0, parts, away }
 }
 const merlinArchived = () => {
   signInAs('kestrel')
@@ -473,6 +475,88 @@ describe('R3a — the Archived fold keeps his choice across a search (A5)', () =
     expect(archFold(p)).toEqual(['false', false])
     await p.press(p.$('#accArchToggle'))
     expect(p.$$('#accArchList .acc-row').map(r => r.dataset.person).sort()).toEqual(['mer9', PID.osprey].sort())
+  })
+  /* FIX ROUND 3 OF U4 (the narrow read of round 2 — the fresh Opus reader's findings 1 and 2, its proofs P2–P4 made
+     tests): a row the fold is open on only by the hold is still on the list as it stood — so whatever then puts it out
+     of sight (a search, his own press on "▾ Archived", another Admin card, a tick) holds it, his typing kept, counted;
+     and a press on another archived man's row in the held fold passes the hold to him. The shared opening: Kestrel types
+     "merlin", opens Merlin's row, types "Wizard", clears the search — the fold open on his row by the hold alone. */
+  const heldOnMerlin = async (p: ReturnType<typeof panel>) => {
+    await openMerlin(p)
+    await p.typeIn('#accArCs', 'Wizard')
+    await p.find('')
+    expect({ fold: archFold(p), box: (p.$('#accArCs') as HTMLInputElement | null)?.value ?? null }, 'the premise: the fold held open on his row')
+      .toEqual({ fold: ['true', true], box: 'Wizard' })
+    vi.mocked(HOOKS.toast).mockClear()
+  }
+  const box = (p: ReturnType<typeof panel>) => (p.$('#accArCs') as HTMLInputElement | null)?.value ?? null
+  it('P2: the fold held open on his row; "zzqq" — held, counted, no note; cleared — open on his row, "Wizard" there', async () => {
+    merlinArchived()
+    const p = panel()
+    await heldOnMerlin(p)
+    await p.find('zzqq')
+    expect({ counted: workOn('archrow'), notes: notes() }, 'hidden by his search').toEqual({ counted: true, notes: 0 })
+    await p.find('')
+    expect({ fold: archFold(p), box: box(p), counted: workOn('archrow'), notes: notes() })
+      .toEqual({ fold: ['true', true], box: 'Wizard', counted: true, notes: 0 })
+  })
+  it('P2 (a tick): the fold held open on his row; Personnel ticked hides him — held, counted, no note; unticked — open on his row, "Wizard" there', async () => {
+    merlinArchived()
+    const p = panel()
+    await heldOnMerlin(p)
+    await tick(p, 'seat:Personnel')
+    expect({ row: !!p.$('#accArchList .acc-row[data-person="mer9"]'), counted: workOn('archrow'), notes: notes() }, 'hidden by his tick')
+      .toEqual({ row: false, counted: true, notes: 0 })
+    await tick(p, 'seat:Personnel')
+    expect({ fold: archFold(p), box: box(p), counted: workOn('archrow'), notes: notes() })
+      .toEqual({ fold: ['true', true], box: 'Wizard', counted: true, notes: 0 })
+  })
+  it('P3 (R3a\'s pin): the fold held open on his row; his press on "▾ Archived" folds it over the row — held, counted, no note; opened again, "Wizard" there', async () => {
+    merlinArchived()
+    const p = panel()
+    await heldOnMerlin(p)
+    await p.press(p.$('#accArchToggle'))
+    expect({ fold: archFold(p), counted: workOn('archrow'), notes: notes() }).toEqual({ fold: ['false', false], counted: true, notes: 0 })
+    await p.press(p.$('#accArchToggle'))
+    expect({ fold: archFold(p), box: box(p) }).toEqual({ fold: ['true', true], box: 'Wizard' })
+  })
+  it('P4: the fold held open on his row; another Admin card and back — open on his row, "Wizard" there, counted, no note', async () => {
+    merlinArchived()
+    const p = panel()
+    await heldOnMerlin(p)
+    await p.away(true)
+    expect({ counted: workOn('archrow'), notes: notes() }, 'away: still counted').toEqual({ counted: true, notes: 0 })
+    await p.away(false)
+    expect({ fold: archFold(p), box: box(p), counted: workOn('archrow'), notes: notes() })
+      .toEqual({ fold: ['true', true], box: 'Wizard', counted: true, notes: 0 })
+  })
+  it('control for P2: the fold opened by his own tap, his row open, "Wizard" typed; "zzqq", cleared — open on his row, "Wizard" there', async () => {
+    merlinArchived()
+    const p = panel()
+    await p.press(p.$('#accArchToggle'))
+    await p.press(p.$('#accArchList .acc-row[data-person="mer9"] .acc-tap'))
+    await p.typeIn('#accArCs', 'Wizard')
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.find('zzqq')
+    await p.find('')
+    expect({ fold: archFold(p), box: box(p), counted: workOn('archrow'), notes: notes() })
+      .toEqual({ fold: ['true', true], box: 'Wizard', counted: true, notes: 0 })
+  })
+  it('finding 2: Merlin and Osprey archived; the fold held open on Merlin\'s row; Osprey\'s row pressed — open, the fold still open, no note; Cancel — the fold shut, as he left it', async () => {
+    merlinArchived()
+    expect(archivePerson(PID.osprey).bad, 'setup: Kestrel archives Osprey too').toBeNull()
+    reload()
+    signInAs('kestrel')
+    const p = panel()
+    await openMerlin(p)
+    await p.find('')
+    expect(p.$('.acc-edit[data-restoring="mer9"]'), 'the premise: the fold held open on Merlin\'s row').not.toBeNull()
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press(p.$(`#accArchList .acc-row[data-person="${PID.osprey}"] .acc-tap`))
+    expect({ fold: archFold(p), notes: notes(), ospreyOpen: !!p.$(`.acc-edit[data-restoring="${PID.osprey}"]`) })
+      .toEqual({ fold: ['true', true], notes: 0, ospreyOpen: true })
+    await p.press(p.$('#accArCancel'))
+    expect(archFold(p), 'nothing left behind once the row is closed').toEqual(['false', false])
   })
 })
 
