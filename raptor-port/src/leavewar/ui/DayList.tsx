@@ -13,7 +13,7 @@ import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { INPUTS, remarksShown, remarksTyped } from '../../engine/inputs'
 import { warInputs, type WarInput } from '../absences'
 import { canDecide, canEditRow, codeInWords, codeOf, displayCell, type Period, type Role } from '../engine'
-import { AM, FULL, offWar, PM, type Contrib, type DayView, type Win } from '../engine/dayview'
+import { AM, FULL, isLeaveCode, offWar, PM, type Contrib, type DayView, type Win } from '../engine/dayview'
 import { creditWorthText } from '../engine/credit'
 import { creditGiver, type Half, type NoticeRec, type RequestRec } from '../engine/warrecs'
 import { ackReplacement, canBidOn, ownPendingOnClosedDay, changeAbsenceById, clearRecordById, decideRequestById, defaultAwardHalf, editAward, movableRecords, oilOnDay, recordsAt, setRequestWords, type OilShown } from '../state/store'
@@ -194,7 +194,10 @@ export function DayListSheet({
     /* PRINTED AS FILED (the absence-record re-test, W1-F4, 26 Sep 26): N1 starts a window filed at exactly 12:00 at
        12:01, so it cannot touch the morning — the minute decides the HALF, it is not what the man filed, and this list
        read "12:01–14:00" where the Inputs page says 12:00. The input's own stored start puts the minute back. */
-    const shownWin: Win = row0 && row0.allday === false && row0.s === 720 && c.win[0] === 721 ? [720, c.win[1]] : c.win
+    /* A LEAVE WITH SET HOURS STILL SAYS ITS HOURS (his D2968): across noon its box is the half its length makes it
+       (`c.win`), and the words beside it stay the hours he typed (`wins`), as they read before — never only "AM" */
+    const typed: Win = c.kind === 'absence' && isLeaveCode(c.code) && c.wins?.length === 1 ? c.wins[0]! : c.win
+    const shownWin: Win = row0 && row0.allday === false && row0.s === 720 && typed[0] === 721 ? [720, typed[1]] : typed
     const part = partOf(shownWin)
     if (c.kind === 'absence') {
       const row = row0

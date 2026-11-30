@@ -115,7 +115,8 @@ function sickCutsLeave(changed: WarInput[], changedIds: Set<string>): string[] {
          tail counts on the next date, so a next-morning medical cuts it) */
       const tailOf = new Map<string, Win>()
       for (const [d, c] of contribsOfInput(leave)) {
-        if (!c.spill) own.set(d, c.win)
+        /* its typed hours (`wins`), never the half it counts as (his D2968): the cut is worked out on the hours it takes */
+        if (!c.spill) own.set(d, winsOf(c)[0]!)
         else tailOf.set(addDays(d, -1), c.win)
       }
       /* a shape per date: what survives, and for a trimmed half the exact
@@ -240,7 +241,8 @@ function vet(persons: ReadonlySet<string>, changedIds: ReadonlySet<string>, with
         if (!changedIds.has(c.id) || !isLeaveCode(c.code)) continue
         for (const cr of credits) {
           for (const w of creditWins(cr)) {
-            if (!overlaps(w, c.win)) continue
+            /* (the leave's typed hours — `wins` — as every clash reads them; its `win` is the half it counts as, D2968) */
+            if (!winsOf(c).some(x => overlaps(w, x))) continue
             /* LEAVE OVER RECORDED WORK IS FLAGGED, NOT REFUSED (owner, 20 Sep
                26): "does making a hard refusal be a bit contradicting to what
                I'm allowing for the schedule? Currently on the schedule if

@@ -10,9 +10,13 @@
 //     window also leaves a SPILL tail on the next date, which counts for
 //     clashes there but is shown and charged on its own date (H6);
 //   - a medical Input reads by the owner's six-hour half rule (the war and the
-//     balances only know halves — clash check H2); leave, course and OD keep
-//     their real times (owner, 20 Sep 26: two leaves in one morning at times
-//     that do not overlap are allowed).
+//     balances only know halves — clash check H2), and since his D2968
+//     (answered Q12 A — D3031 on the day-window branch) a LEAVE whose set
+//     hours run ACROSS NOON counts by the same rule: each carries the half it
+//     counts as AND its real hours, which every clash is still judged on
+//     (owner, 20 Sep 26: two leaves in one morning at times that do not
+//     overlap are allowed); any other leave, a course, an overseas duty and a
+//     commitment keep their real times alone.
 // Everything that decides what the combination MEANS is `engine/dayview.ts`.
 
 import { dateOrd, inpType, inpWin, inputSilent, isDownchit, isLeave, isPersonal } from '../engine/inputs'
@@ -55,35 +59,13 @@ function realWin(row: InputRead): [number, number] | null {
   return w[0] === 720 && w[1] > 720 ? [721, w[1]] : [w[0], w[1]]
 }
 
-/* Which portion of the day an input row covers. allday and the two half
-   presets are exact; a CUSTOM window rounds OUT to the halves it touches
-   (a 10:00–14:00 leave covers both, so it reads as the full day) — rounding
-   out never under-reports an absence, and the schedule keeps the exact
-   window. The half minutes are HALF_AM/HALF_PM's own: [0,720] / [721,1439].
-   A thin row with neither flag nor times fails closed to the whole day,
-   the same call inpWin itself makes. */
-export function rowPortion(row: InputRead): Portion {
-  if (row.allday) return 'full'
-  if (row.half === 'am') return 'am'
-  if (row.half === 'pm') return 'pm'
-  if (row.s != null && row.e != null) {
-    const w = realWin(row)
-    if (w) {
-      if (w[1] <= 720) return 'am'
-      if (w[0] >= 721) return 'pm'
-    }
-  }
-  return 'full'
-}
-
-/* A MEDICAL row's portion runs on the owner's own rule instead (17 Aug 26):
-   AM/PM are the halves, and a CUSTOM window — "which they should not" file,
-   but the form allows — counts as a half day at six hours or less ("6 hours
-   or less as half day"; exactly six is a half) and a full day past that.
-   Which half: the side of noon the window sits on, its midpoint deciding a
-   straddler. Leave keeps its round-OUT rule above untouched — the owner
-   stated this one for the medical types. */
-export function medRowPortion(row: InputRead): Portion {
+/* THE PART OF THE DAY A ROW WITH SET HOURS COUNTS AS, BY ITS LENGTH — the one body a medical and a leave share.
+   allday and the two half presets are exact. A CUSTOM window counts as a half day at six hours or less (exactly six is a
+   half) and a whole day past that. Which half: the side of noon the window sits on, its midpoint deciding a straddler — a
+   middle at exactly 12:00 the morning. The window is measured as `realWin` reads it, so one starting at exactly 12:00 is
+   measured from 12:01. A thin row with neither flag nor times fails closed to the whole day, the same call inpWin itself
+   makes. The half minutes are HALF_AM/HALF_PM's own: [0,720] / [721,1439]. */
+function portionByLength(row: InputRead): Portion {
   if (row.allday) return 'full'
   if (row.half === 'am') return 'am'
   if (row.half === 'pm') return 'pm'
@@ -96,6 +78,44 @@ export function medRowPortion(row: InputRead): Portion {
     }
   }
   return 'full'
+}
+
+/* A LEAVE WITH SET HOURS COUNTS BY ITS LENGTH (his D2968, answered Q12 A — D3031 on the day-window branch — 29 Nov 26:
+   "based on duration"; six hours or less a half day, more a whole day, the half by the side of noon its middle falls on).
+   Until then a custom window rounded OUT to the halves it touched, so a 10:00–14:00 leave read as the whole day — on the
+   box, off the balance and out of the manning — a code choice with no ruling behind it. Across noon it is now the medical's
+   own rule and the medical's own body: 10:00–14:00 half a day, the morning (a middle at exactly 12:00 is the morning — the
+   agent's reading, READING D2968, put to him); 08:00–14:01 the whole day.
+   A LEAVE WHOLLY INSIDE ONE HALF IS LEFT AS IT WAS — that half, whatever its length (12:30–19:00 the afternoon, half a
+   day), where a medical of those hours is a whole day. Not a rule of his: an open question, put to him (chat 226). By the
+   length alone it would be a whole day, and so would the piece the app itself leaves when a medical cuts a whole-day leave
+   — "keep leave from 2pm" (owner, 20 Sep 26; inputgate.ts): 14:00–23:59 would take a whole day off his balance beside the
+   medical's morning, where his rule is that the leave pays its own afternoon (scenarios-bughunt.test.ts, "straddling
+   noon"). Until he answers (READING D2968 — what "a leave with set hours" covers), only a leave ACROSS noon changes.
+   Its REAL hours still decide every clash (`inputWindow`). */
+export function rowPortion(row: InputRead): Portion {
+  if (row.allday) return 'full'
+  if (row.half === 'am') return 'am'
+  if (row.half === 'pm') return 'pm'
+  if (row.s != null && row.e != null) {
+    const w = realWin(row)
+    if (w) {
+      if (w[1] <= 720) return 'am'
+      if (w[0] >= 721) return 'pm'
+    }
+  }
+  return portionByLength(row)
+}
+
+/* A MEDICAL row's portion runs on the owner's own rule (17 Aug 26):
+   AM/PM are the halves, and a CUSTOM window — "which they should not" file,
+   but the form allows — counts as a half day at six hours or less ("6 hours
+   or less as half day"; exactly six is a half) and a full day past that.
+   Which half: the side of noon the window sits on, its midpoint deciding a
+   straddler. The owner stated this one for the medical types; since his D2968
+   a leave across noon counts the same way (`rowPortion`, the same body). */
+export function medRowPortion(row: InputRead): Portion {
+  return portionByLength(row)
 }
 
 /* Raptor spells two medical types with a space; the war stores them
@@ -159,6 +179,18 @@ const halfWin = (p: Portion): Win => (p === 'am' ? AM : p === 'pm' ? PM : FULL)
 /** The part of EACH covered date an Input takes, plus the overnight tail it
  *  leaves on the following date (null when it ends by midnight).
  *
+ *  A LEAVE WHOSE SET HOURS RUN ACROSS NOON FOR SIX HOURS OR LESS gets the two
+ *  windows a medical gets, for the same two reasons (his D2968, answered
+ *  Q12 A — D3031 on the day-window branch): `win` is the HALF its length
+ *  makes it — the box, the balance's charge and the manning count; `real` is
+ *  its typed hours — every clash, every bid it replaces and what a medical
+ *  cuts out of it. So a leave of 10:00–14:00 is drawn and charged as a
+ *  morning, and still refuses an afternoon bid over its last two hours,
+ *  exactly as a medical of those hours does. Every other leave (longer across
+ *  noon: the whole day; wholly inside one half: that half — `rowPortion`), a
+ *  course, an overseas duty and a commitment keep one window, their typed
+ *  hours, read by the halves they touch — as they always were.
+ *
  *  A MEDICAL gets two windows, because the owner's rules want two different
  *  things from it (20 Sep 26, confirmed at the [S4-BUGHUNT] planning step —
  *  "allow both, judge on real times"):
@@ -194,8 +226,24 @@ export function inputWindow(row: InputRead): { win: Win; real?: Win; tail: Win |
   if (row.half === 'pm') return { win: PM, tail: null }
   const w = realWin(row)
   if (!w || row.s == null || row.e == null) return { win: FULL, tail: null }
+  /* a leave across noon that its length makes a HALF day (D2968): the half it counts as, its typed hours beside it. Six
+     hours from before noon end by 18:00, so it leaves no tail. */
+  if (isLeave(row.type) && w[0] <= 720 && w[1] >= 721) {
+    const p = rowPortion(row)
+    if (p !== 'full') return { win: halfWin(p), real: [w[0], w[1]], tail: null }
+  }
   if (w[1] <= 1439) return { win: [w[0], w[1]], tail: null }
   return { win: [w[0], 1439], tail: [0, w[1] - 1440] }
+}
+
+/** THE HOURS OF EACH DATE A LEAVE REALLY TAKES — its typed hours where it has them, else the whole day or its half
+ *  (`inputWindow`'s `real`, kept to the date: an overnight tail is the next date's). What the two gates that ask "does
+ *  this change add time to leave the war approved?" read (sync.ts warLeaveAdds, state/person-delete.ts): they compared a
+ *  leave's typed hours before and after a change, and still do — the half a leave across noon COUNTS as since his D2968
+ *  is for the box, the charge and the manning, never for them. Any other kind: the one window it has. */
+export function takenWindow(row: InputRead): Win {
+  const w = inputWindow(row)
+  return isLeave(row.type) ? w.real ?? w.win : w.win
 }
 
 /** The ISO dates an Input covers, start to end (a capped walk, so a malformed
@@ -225,7 +273,9 @@ export function contribsOfInput(row: InputRead | null | undefined): Array<[strin
     const c: Contrib = { id: String(row.iid), kind: 'absence', code, win }
     /* a medical's real hours ride as `wins` — the field every overlap test
        already reads (`winsOf`), built for a credit worked in stretches. The
-       half in `win` still drives the box, manning and the medical total. */
+       half in `win` still drives the box, manning and the medical total.
+       A leave across noon that counts as a half the same (his D2968): `win`
+       the half — box, charge, manning — `wins` its typed hours. */
     if (real) c.wins = [real]
     if (row.lw) c.lw = true
     /* whose war approved it (W2-F2): the merge keeps it in that squadron's war alone */

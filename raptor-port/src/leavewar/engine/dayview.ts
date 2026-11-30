@@ -132,8 +132,12 @@ export const touchesPM = (w: Win) => w[1] >= PM[0]
 const minutesIn = (w: Win, half: Win) => Math.max(0, Math.min(w[1], half[1]) - Math.max(w[0], half[0]) + 1)
 
 /** The notation portion a window reads as: a window touching both halves is a
- *  full day (today's round-OUT rule, `sync.ts rowPortion` — never
- *  under-report an absence). */
+ *  full day (round OUT — never under-report an absence). A medical's `win`
+ *  is already the half or whole day its length makes it, and so is that of a
+ *  leave across noon for six hours or less (`absences.ts inputWindow` — his
+ *  17 Aug 26 rule and his D2968): a 10:00–14:00 leave arrives here as a
+ *  morning. A longer leave across noon, a course, an overseas duty and a
+ *  commitment carry their typed hours here and round out. */
 export function portionOf(w: Win): Portion {
   const a = touchesAM(w), p = touchesPM(w)
   return a && p ? 'full' : a ? 'am' : 'pm'
@@ -168,14 +172,20 @@ export function levelOf(c: Contrib): number {
 const creditRank = (a: Contrib, b: Contrib): number =>
   a.kind === 'credit' && b.kind === 'credit' ? (b.auto ? 1 : 0) - (a.auto ? 1 : 0) : 0
 
+/* the minute a LEAVE really starts — its typed hours where it carries them beside the half it counts as (`wins`, his
+   D2968). Asked only between two leaves, so no other pair's order moves. */
+const leaveStart = (c: Contrib): number => (LEAVE.has(c.code) ? winsOf(c)[0]![0] : c.win[0])
+
 /** Order for the box and the tap list: the ladder, the app's own credit over
  *  an award, then a full day over a half, then the earlier start (morning
- *  before afternoon), then the id. */
+ *  before afternoon), then the id. Two leaves in the same half keep the order
+ *  their typed hours gave them — the earlier first — as before his D2968. */
 export function compareContrib(a: Contrib, b: Contrib): number {
   return levelOf(a) - levelOf(b)
     || creditRank(a, b)
     || (portionOf(b.win) === 'full' ? 1 : 0) - (portionOf(a.win) === 'full' ? 1 : 0)
     || a.win[0] - b.win[0]
+    || (LEAVE.has(a.code) && LEAVE.has(b.code) ? leaveStart(a) - leaveStart(b) : 0)
     || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
 }
 
@@ -291,11 +301,16 @@ function notation(code: string, w: Win): string {
 
 /* which record pays for one half: the leave covering more of that half, a tie
    to the earlier start (owner answer D), then the filed absence over a
-   request, then the id */
+   request, then the id.
+   WHO MAY PAY is the half each leave COUNTS in (`win` — since his D2968 a leave across noon counts by its length, so
+   10:00–14:00 pays for the morning alone). WHICH of several pays is still judged on the hours each really takes of that
+   half (`wins`), as it was while every leave's `win` was its typed hours: two short leaves in one half are charged one
+   half day together, to the longer, a tie to the earlier — how they are charged together is open and put to him, kept. */
+const realIn = (c: Contrib, half: Win) => winsOf(c).reduce((n, w) => n + minutesIn(w, half), 0)
 function payerFor(half: Win, cs: Contrib[]): Contrib | null {
   const ranked = cs.filter(c => minutesIn(c.win, half) > 0).sort((x, y) =>
-    minutesIn(y.win, half) - minutesIn(x.win, half)
-    || x.win[0] - y.win[0]
+    realIn(y, half) - realIn(x, half)
+    || leaveStart(x) - leaveStart(y)
     || (x.kind === 'absence' ? 0 : 1) - (y.kind === 'absence' ? 0 : 1)
     || (x.id < y.id ? -1 : x.id > y.id ? 1 : 0))
   return ranked[0] ?? null

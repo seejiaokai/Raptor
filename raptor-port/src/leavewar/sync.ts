@@ -195,7 +195,7 @@ import { codeWorth } from './engine/credit'
 import { cs, dm, installInputGate } from './inputgate'
 import { projectPeople, qualCatalogue, homeStintsFor, laidHome } from './state/raptorRoster'
 import {
-  labelToISO, warVisible, warCounts, absenceSignature, buildAbsenceIndex, inputDates, inputWindow, inputRowFor, isoToInputDate, warInputs, warLines, rosterBody,
+  labelToISO, warVisible, warCounts, absenceSignature, buildAbsenceIndex, inputDates, takenWindow, inputRowFor, isoToInputDate, warInputs, warLines, rosterBody,
   type AbsenceIndex, type WarInput, type InputRead,
 } from './absences'
 
@@ -3713,7 +3713,7 @@ export function warDayRefusal(changes: readonly Change[]): string | null {
  *  (perms.ts setLwLeaveAddsProbe) and the Undo's sentence (`warDayRefusal`) both ask this one body.
  *  THE PART OF THE DAY COUNTS TOO (Astra's read of round 2, F2): whole-day leave cut to its morning, then put back whole by
  *  Undo, covered the same (man, day, squadron) before and after — and the afternoon went back into the old war. So each
- *  day is read with the part of it the leave takes (absences.ts inputWindow — the whole day, a half, or its typed hours):
+ *  day is read with the part of it the leave takes (absences.ts takenWindow — the whole day, a half, or its typed hours):
  *  a day is added where the leave covers, after, any part of it that the command's before-images together did not. A
  *  shorter leave, and a day split into its two halves (the morning ends at 12:00, the afternoon starts at 12:01), add none. */
 export function warLeaveAdds(changes: readonly Change[]): Array<{ pid: string; iso: string; unit: string | null; id: string }> {
@@ -3721,7 +3721,7 @@ export function warLeaveAdds(changes: readonly Change[]): Array<{ pid: string; i
   const days = (x: unknown): Array<{ pid: string; iso: string; unit: string | null; win: readonly [number, number] }> => {
     if (!x || typeof x !== 'object' || Array.isArray(x) || !(x as WarInput).lw) return []
     const row = x as WarInput, unit = typeof row.lwU === 'string' && row.lwU ? row.lwU : null
-    const win = inputWindow(row).win
+    const win = takenWindow(row)
     return idsOf(row).flatMap(p => inputDates(row).map(iso => ({ pid: String(p), iso, unit, win })))
   }
   const keyOf = (d: { pid: string; iso: string; unit: string | null }) => `${d.pid}|${d.iso}|${d.unit ?? ''}`
