@@ -70,6 +70,7 @@ import {
   liveRequestsOn,
   portionOfCode,
   portionOf,
+  isLeaveCode,
   codeInWords,
   overlaps,
   newRecId,
@@ -590,10 +591,24 @@ function approveWhy(it: { personId: string; date: string; recId: string }, prot:
    approved" (the agent's draft, the app's own codes). The same sentence greys the windows' Approve and is its title
    (`bidHeldWhy`), so the button and every door that asks the war's approve rule — Approvals, Approve all, the day's list, the
    bid windows, Auto-approve — say one thing. */
+/* A LEAVE ACROSS NOON IS NAMED BY ITS HOURS (the fix round of pull request 875 — Fable F2, Opus 4): since his D2968 it
+   counts as one half, and by that half the sentence read "LL (AM) holds 8 Dec, so the bid can’t be approved" against an
+   AFTERNOON bid — the bid is held by its typed hours, which run past noon. So such a leave is named with them, "LL
+   10:00–14:00", as the bid door names a medical's (state/store.ts — "ATT C runs 09:00–14:00 that day"); every other holder
+   as the grid's box writes it, as before. No new words: the code, then the hours. */
+function typedHours(c: Contrib): string | null {
+  if (c.kind !== 'absence' || !isLeaveCode(c.code) || c.wins?.length !== 1) return null
+  const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+  return `${hm(c.wins[0]![0])}–${hm(c.wins[0]![1])}`
+}
+function heldCodeShown(c: Contrib): string {
+  const at = typedHours(c)
+  return at ? `${codeInWords(c.code)} ${at}` : codeInWords(notationOf(c.code, c.win))
+}
 function heldWhy(personId: string, date: string, rec: RequestRec): string | null {
   const c: Contrib = { id: 'new', kind: 'absence', code: parseCell(rec.code)!.type, win: requestWin(rec.code) }
   const o = absencesAt(personId, date).find(x => barsWrite(c, x))
-  return o ? `${codeInWords(notationOf(o.code, o.win))} holds ${dayMon(date)}, so the bid can’t be approved` : null
+  return o ? `${heldCodeShown(o)} holds ${dayMon(date)}, so the bid can’t be approved` : null
 }
 /** Why this bid cannot be approved because a medical or leave already holds its time — null where nothing holds it (his D1544:
  *  the windows grey its Approve while this answers). Only that one reason: a locked week or a posting is said on the press. */
@@ -1117,7 +1132,8 @@ function doorMoveApproved(items: Array<{ personId: string; date: string; iid: st
    MatrixRows placeOf). The stored notation stays on the clash too (`inputCode`, `bidCode`): it is what keys it. */
 function clashCodeShown(c: Contrib): string {
   if (c.kind === 'credit') return codeInWords(c.code, !!c.auto, c.code === 'HO' ? (portionOf(c.win) === 'pm' ? 'pm' : 'am') : null)
-  return codeInWords(notationOf(c.code, c.win))
+  /* …and a leave across noon by its typed hours — the pair clashes on them, never on the half it counts as (`heldCodeShown`) */
+  return heldCodeShown(c)
 }
 function notationOf(code: string, win: readonly [number, number]): string {
   const p = portionOf(win)

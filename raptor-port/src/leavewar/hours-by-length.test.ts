@@ -22,6 +22,7 @@ import { setMe, setSession } from '../state/auth'
 import { projectPeople } from './state/raptorRoster'
 import { getState, initStore as lwInitStore, lwHistInit, setPeople } from './state/store'
 import { memoryBackend } from './state/storage'
+import { dayPanelData } from './state/daypanel'
 import { wireLeaveWarSync } from './sync'
 import { _resetTimeline } from '../undo/timeline'
 import { installGlobalUndo } from '../state/undo-wire'
@@ -209,6 +210,81 @@ describe('left as it is — written and run before the change', () => {
   })
 })
 
+/* FIX ROUND 1 (the four code reads of pull request 875 — Fable F1, Opus 2): the build let two set-hours leaves whose typed
+   hours TOGETHER cross noon and run past six hours cost half a day, where `main` charged a whole one — a leave across noon
+   now counts in one half, so nobody was left to pay for the other. READING D3031, put to him by the host: the day's leaves
+   counted together by their length. Each line below failed (0.5, away 0.5) before the fix. */
+describe('two set-hours leaves that together cross noon and run past six hours are a whole day (READING D3031)', () => {
+  const whole = (v: DayView) => ({ charged: charged(v), away: v.away })
+  it('LL 06:00–10:00 beside LL 10:00–14:00 — eight hours back to back: a whole day, away the whole day, in the run', () => {
+    const a = hours('LL', hm(6), hm(10)), b = hours('LL', hm(10), hm(14))
+    for (const v of [view(a, b), view(b, a)]) {
+      expect(whole(v)).toEqual({ charged: 1, away: 1 })
+      expect(v.annualFull).toBe(true)
+      expect(v.amber).toBe(false)
+      /* the morning to the one with more of it, the afternoon to the one whose hours run into it */
+      expect(v.charges).toEqual(expect.arrayContaining([
+        { counter: 'annual', amount: 0.5, code: 'LL', id: a.iid, half: 'am' },
+        { counter: 'annual', amount: 0.5, code: 'LL', id: b.iid, half: 'pm' },
+      ]))
+    }
+  })
+  it('OL 07:00–09:00 beside LL 09:00–14:00 — seven hours: a whole day, both halves the LL\'s, as on main', () => {
+    const ol = hours('OL', hm(7), hm(9)), ll = hours('LL', hm(9), hm(14))
+    const v = view(ol, ll)
+    expect(whole(v)).toEqual({ charged: 1, away: 1 })
+    expect(v.charges).toEqual([{ counter: 'annual', amount: 1, code: 'LL', id: ll.iid }])
+  })
+  it('LL 00:00–08:59 beside LL 09:00–15:00: a whole day', () => {
+    expect(whole(view(hours('LL', 0, hm(8, 59)), hours('LL', hm(9), hm(15))))).toEqual({ charged: 1, away: 1 })
+  })
+  it('LL 11:00–15:00 beside LL 15:00–18:00 — seven hours: a whole day, the morning to the one whose hours start in it', () => {
+    const a = hours('LL', hm(11), hm(15)), b = hours('LL', hm(15), hm(18))
+    const v = view(a, b)
+    expect(whole(v)).toEqual({ charged: 1, away: 1 })
+    expect(v.charges).toEqual(expect.arrayContaining([
+      { counter: 'annual', amount: 0.5, code: 'LL', id: a.iid, half: 'am' },
+      { counter: 'annual', amount: 0.5, code: 'LL', id: b.iid, half: 'pm' },
+    ]))
+  })
+  it('a CCL beside an LL the same way: the whole day, and not a run of whole LL / OL days', () => {
+    const v = view(hours('CCL', hm(6), hm(10)), hours('LL', hm(10), hm(14)))
+    expect(whole(v)).toEqual({ charged: 1, away: 1 })
+    expect(v.annualFull).toBe(false)
+  })
+  it('unchanged: one leave of 10:00–14:00 half a day; six hours together across noon (08:00–10:00 + 10:00–14:00) half a day; a short one beside it (08:00–09:00 + 10:00–14:00) half a day', () => {
+    expect(whole(view(hours('LL', hm(10), hm(14))))).toEqual({ charged: 0.5, away: 0.5 })
+    expect(whole(view(hours('LL', hm(8), hm(10)), hours('LL', hm(10), hm(14))))).toEqual({ charged: 0.5, away: 0.5 })
+    expect(whole(view(hours('LL', hm(8), hm(9)), hours('LL', hm(10), hm(14))))).toEqual({ charged: 0.5, away: 0.5 })
+  })
+  it('unchanged: two leaves both inside one half, however long together (05:00–08:00 + 08:00–12:00; 13:00–17:00 + 17:00–21:00): half a day', () => {
+    expect(whole(view(hours('LL', hm(5), hm(8)), hours('LL', hm(8), hm(12))))).toEqual({ charged: 0.5, away: 0.5 })
+    expect(whole(view(hours('LL', hm(13), hm(17)), hours('LL', hm(17), hm(21))))).toEqual({ charged: 0.5, away: 0.5 })
+  })
+})
+
+/* FIX ROUND 1 (Fable F3, Opus 5, Astra 2): of two leaves counted in one half the EARLIER by its typed hours is the day's
+   top record — the grid's box — whichever was filed first; before the fix the later one, across noon, stood on top
+   because the half it counts in starts at midnight. */
+describe('two leaves counted in one half: the earlier by its typed hours is the day\'s box', () => {
+  it('LL 08:00–09:00 beside OL 09:00–13:00: the box is the LL, both filing orders (WAS the OL)', () => {
+    const ll = hours('LL', hm(8), hm(9)), ol = hours('OL', hm(9), hm(13))
+    for (const v of [view(ll, ol), view(ol, ll)]) {
+      expect(v.main!.id).toBe(ll.iid)
+      expect(v.code).toBe('*LL')
+      expect(v.all.map(c => c.id)).toEqual([ll.iid, ol.iid])
+      /* the charge is unchanged: the longer of the two pays the half they share */
+      expect(v.charges).toEqual([{ counter: 'annual', amount: 0.5, code: 'OL', id: ol.iid, half: 'am' }])
+    }
+  })
+  it('LL 06:00–10:00 beside LL 10:00–14:00: the earlier first; a whole day still stands over a half', () => {
+    const a = hours('LL', hm(6), hm(10)), b = hours('LL', hm(10), hm(14))
+    expect(view(b, a).all.map(c => c.id)).toEqual([a.iid, b.iid])
+    const long = hours('LL', hm(8), hm(17)), bid: Contrib = { id: 'bid', kind: 'request', code: 'OL', win: AM, state: 'refused' }
+    expect(dayView([bid, ...on(DAY, long)]).main!.id).toBe(long.iid)
+  })
+})
+
 describe('through the inputs door', () => {
   const ISNAP = JSON.stringify(INPUTS)
   const toast = HOOKS.toast
@@ -284,5 +360,57 @@ describe('through the inputs door', () => {
     expect(file('rocky', 'LL', 'Dec 9')).toBe(true)
     expect(file('rocky', 'ATT C', 'Dec 9', { allday: false, half: 'am', s: 0, e: 720 })).toBe(true)
     expect(charged(viewAt('rocky', '2026-12-09')!)).toBe(0.5)
+  })
+
+  /* FIX ROUND 1 (Opus 3): the medical's cut said "that leave goes back to the balance" even where the leave cost half a
+     day before the cut and half a day after it. The clause stays only where his leave charge on those days fell. */
+  it('a medical that cuts a leave without lowering its charge says only that it is cut (LL 10:00–14:00, ATT C 08:00–11:00 → LL 12:01–14:00, half a day both times)', () => {
+    expect(file('bane', 'LL', 'Dec 8', { allday: false, s: hm(10), e: hm(14) })).toBe(true)
+    expect(charged(viewAt('bane', DAY)!)).toBe(0.5)
+    expect(file('bane', 'ATT C', 'Dec 8', { allday: false, s: hm(8), e: hm(11) })).toBe(true)
+    expect(charged(viewAt('bane', DAY)!)).toBe(0.5)
+    const cut = said.filter(m => m.includes('is cut for the ATT C'))
+    expect(cut).toHaveLength(1)
+    expect(cut[0]).toMatch(/LL on 8 Dec is cut for the ATT C$/)
+    expect(said.join(' ')).not.toContain('goes back to the balance')
+  })
+  it('…the other way too (ATT C 13:00–15:00 leaves LL 10:00–12:00)', () => {
+    expect(file('bane', 'LL', 'Dec 8', { allday: false, s: hm(10), e: hm(14) })).toBe(true)
+    expect(file('bane', 'ATT C', 'Dec 8', { allday: false, s: hm(13), e: hm(15) })).toBe(true)
+    expect(said.some(m => /LL on 8 Dec is cut for the ATT C$/.test(m))).toBe(true)
+    expect(said.join(' ')).not.toContain('goes back to the balance')
+  })
+  it('left as it is: where the charge falls the sentence keeps its end (a whole-day LL cut to its afternoon; an LL of three days losing its middle day)', () => {
+    expect(file('bane', 'LL', 'Dec 8')).toBe(true)
+    expect(file('bane', 'ATT C', 'Dec 8', { allday: false, half: 'am', s: 0, e: 720 })).toBe(true)
+    expect(said.some(m => /LL on 8 Dec is cut for the ATT C — that leave goes back to the balance$/.test(m))).toBe(true)
+    said = []
+    expect(file('rocky', 'LL', 'Dec 14', { endDate: 'Dec 16' })).toBe(true)
+    expect(file('rocky', 'ATT C', 'Dec 15')).toBe(true)
+    expect(said.some(m => /LL on 15 Dec is cut for the ATT C — that leave goes back to the balance$/.test(m))).toBe(true)
+  })
+
+  /* FIX ROUND 1, AN OLD FAULT THAT RIDES WITH IT (Opus 6, Fable F4, Astra 3): the day panel's Away line knew a half only by
+     the two exact preset windows, so a leave with set hours inside one half read "LL … 1" there while the grid drew a
+     morning and the balance took half a day. It reads the engine's own half now. */
+  it('the day panel\'s Away line: LL 08:00–11:00 is a morning, half a day; 14:00–16:00 an afternoon; two such days one day in all (WAS "LL", 1 a day)', () => {
+    expect(file('bane', 'LL', 'Dec 8', { allday: false, s: hm(8), e: hm(11) })).toBe(true)
+    expect(file('rocky', 'LL', 'Dec 8', { allday: false, s: hm(14), e: hm(16) })).toBe(true)
+    expect(file('ammo', 'OL', 'Dec 8', { endDate: 'Dec 9', allday: false, s: hm(8), e: hm(11) })).toBe(true)
+    const line = (p: string) => dayPanelData(DAY).away.find(a => a.personId === p)
+    expect(line('bane')).toMatchObject({ code: '*LL', days: 0.5, from: DAY, to: DAY, state: 'approved' })
+    expect(line('rocky')).toMatchObject({ code: 'LL*', days: 0.5 })
+    expect(line('ammo')).toMatchObject({ code: '*OL', days: 1, from: DAY, to: '2026-12-09' })
+  })
+  it('the day panel\'s Away line, left as it is: the presets, a whole day, a leave across noon, and a course or an overseas duty with hours bare', () => {
+    expect(file('bane', 'LL', 'Dec 8', { allday: false, half: 'pm', s: 721, e: 1439 })).toBe(true)
+    expect(file('rocky', 'LL', 'Dec 8')).toBe(true)
+    expect(file('ammo', 'LL', 'Dec 8', { allday: false, s: hm(10), e: hm(14) })).toBe(true)
+    expect(file('dj', 'OD', 'Dec 8', { allday: false, s: hm(8), e: hm(11) })).toBe(true)
+    const line = (p: string) => dayPanelData(DAY).away.find(a => a.personId === p)
+    expect(line('bane')).toMatchObject({ code: 'LL*', days: 0.5 })
+    expect(line('rocky')).toMatchObject({ code: 'LL', days: 1 })
+    expect(line('ammo')).toMatchObject({ code: '*LL', days: 0.5 })
+    expect(line('dj')).toMatchObject({ code: 'OD', days: 1 })
   })
 })
