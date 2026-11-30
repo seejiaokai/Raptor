@@ -220,6 +220,82 @@ const FRAMES = [
     marks: [['[data-fr="acts"]', '1', 't'], ['.rd-addbtn', '2', 't']] },
   { id: 'd21-add-whole-day', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'p', add: { dur: 'Whole day', keepRmk: true, label: 'Add' }, cards: [],
     marks: [['.rd-addlbl', '1', 'r']] },
+  /* 30 Nov 26, chat 223 — the drawings of record (d01–d16) redrawn to today's rulings: both icons on every card, the window
+     icon then the pencil (D2984, D2986), an OIL award the window icon only and its Edit… gone from its buttons (D2995), earned
+     OIL none; the pencil opens EVERY button, CSE · OD · Grant OIL · ⋯ too (D2991); a day of one leave opens with its pencil
+     lit, more entries all closed, an empty day the add buttons at once, else "＋ Add" folded, one part open at a time (D2988).
+     The drag window (d17, d18) is unchanged by them and keeps its pictures. */
+  ...(() => {
+    const W = ['win3', 'pen'], WON = ['win3', 'penOn'], A = { dur: 'PM', label: 'Add', fold: 'closed' }
+    const AWARD = { ...FO_AWARD, icons: ['win3'], acts: ['', '', '', 'del'] }
+    const open = (c, edit) => ({ ...c, icons: WON, edit: { ...edit, extra: true } })
+    const shut = c => { const { edit, ...rest } = c; return { ...rest, icons: W } }
+    const AM_LL = { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], rmk: true }
+    const NEWMK = [['.rd-icons', '1', 'l'], ['[data-fr="cardextra"]', '2', 't'], ['.rd-addbtn', '3', 't']]
+    return [
+      { id: 'r01-empty-day', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'pd', add: { dur: 'Whole day', keepRmk: true, label: 'Add' }, cards: [],
+        marks: [['.rd-addlbl', '1', 'r']] },
+      { id: 'r02-pending', role: 'ad', who: CUT, iso: '2026-12-02', date: 'Wed 2 Dec', sizes: 'pd', add: A,
+        cards: [open({ ...LL_PEND, rmkText: 'Sister’s wedding' }, ONE)], marks: NEWMK },
+      { id: 'r03-inputs-leave', role: 'ad', who: CUT, iso: '2026-12-09', date: 'Wed 9 Dec', sizes: 'p', add: A,
+        cards: [open({ box: LL, t: 'LL', main: 'Approved · Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], rmk: true }, ONE)], marks: [['[data-fr="acts"]', '1', 't']] },
+      { id: 'r04-morning-taken', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'pd', add: A,
+        cards: [open(AM_LL, { dur: 'AM', leave: 'LL', tail: 'range' })], marks: [['.rd-addbtn', '1', 't']] },
+      { id: 'r04b-afternoon-add-open', role: 'ad', who: CUT, iso: '2026-12-16', date: 'Wed 16 Dec', sizes: 'pd', add: { dur: 'PM', label: 'Add', fold: 'open' },
+        cards: [{ ...AM_LL, icons: W }], marks: [['.rd-card [data-fr="pen"]', '1', 'l'], ['.fr-addzone .rd-durgrid', '2', 't']] },
+      { id: 'r05-several-days', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', sizes: 'p', add: A,
+        cards: [open(GHOST5, GHOST5.edit)], marks: [['[data-fr="scope"]', '1', 't']] },
+      { id: 'r06-hours-several-days', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', sizes: 'p', add: A,
+        cards: [open({ box: LL, t: 'LL', main: 'Approved', pucks: ['riddler'], sub: PLACED('Ghost'), acts: ['', '', 'move', 'del'], rmk: true, scope: [['All 5 days', 1], ['Wed 16', 0]] }, HOURS)],
+        marks: [['.rd-hourchip', '1', 't']] },
+      { id: 'r07-member-hours', role: 'us', who: RAN, iso: '2026-12-08', date: 'Tue 8 Dec', sizes: 'p', add: A,
+        cards: [open({ box: LL, t: 'LL', main: 'Approved', pucks: ['bane'], sub: PLACED('Ranger'), acts: ['', '', 'move', 'del'], rmk: true }, HOURS)], marks: [['.rd-hourchip', '1', 't']] },
+      { id: 'r08-admin-hours', role: 'ad', who: CUT, iso: '2026-12-22', date: 'Tue 22 Dec', sizes: 'p', add: A,
+        cards: [open({ box: LL, t: 'LL', main: 'Approved', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], rmk: true }, HOURS)], marks: [['.rd-hourchip', '1', 't']] },
+      { id: 'r09-group', role: 'ad', who: CUT, iso: '2026-12-21', date: 'Mon 21 Dec', sizes: 'pd', add: A,
+        cards: [open({ box: LL, t: 'LL', main: 'Approved · Whole day', pucks: ['psy', 'riddler', 'spaceman'], sub: PLACED('Saber'), acts: ['', '', 'move', 'del'], rmk: true, rmkText: 'Family trip', scope: [['3 pax', 1], ['Cutter', 0]] }, ONE)],
+        marks: [['[data-fr="scope"]', '1', 't']] },
+      { id: 'r10-group-hours-days', role: 'ad', who: CUT, iso: '2026-12-21', date: 'Mon 21 Dec', till: '23 Dec', sizes: 'p', add: A,
+        cards: [open({ box: LL, t: 'LL', main: 'Approved', pucks: ['psy', 'riddler', 'spaceman'], sub: PLACED('Saber'), acts: ['', '', 'move', 'del'], rmk: true, rmkText: 'Family trip', scope: [['3 pax', 1], ['Cutter', 0], ['All 3 days', 1], ['Mon 21', 0]] }, HOURS)],
+        marks: [['[data-fr="scope"]', '1', 't']] },
+      { id: 'r11-oil-and-bid', role: 'ad', who: CUT, iso: '2026-12-18', date: 'Fri 18 Dec', sizes: 'pd', add: A,
+        cards: [AWARD, shut(LL_PEND)], marks: [['.rd-card[data-rd="1"] .rd-icons', '1', 'l'], ['.rd-card[data-rd="1"] [data-fr="acts"]', '2', 't']] },
+      { id: 'r12-od-and-oil', role: 'ad', who: CUT, iso: '2026-12-11', date: 'Fri 11 Dec', sizes: 'p', add: A,
+        cards: [{ fromCell: true, t: 'OD', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: W, rmk: true }, AWARD], marks: [['.rd-addbtn', '1', 't']] },
+      { id: 'r13-course', role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', sizes: 'p', add: A,
+        cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: W, rmk: true }], marks: [['.rd-icons', '1', 'l']] },
+      { id: 'r13b-course-pencil', role: 'ad', who: CUT, iso: '2026-12-14', date: 'Mon 14 Dec', sizes: 'p', add: A,
+        cards: [{ fromCell: true, t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: WON, rmk: true, edit: { dur: 'Whole day', leave: 'none', tail: 'range', extra: true } }],
+        marks: [['.rd-card [data-fr="pen"]', '1', 'l'], ['.rd-card [aria-label="Which leave"]', '2', 't']] },
+      { id: 'r14-oil-earned', role: 'ad', who: CUT, iso: '2026-12-12', date: 'Sat 12 Dec', sizes: 'p', add: A,
+        cards: [{ box: 'c k-oil s-a whole', t: 'FO*', main: 'OIL earned · a day', pucks: ['psy'], sub: '<span class="bp-placedline">Worked 08:00–16:30 · from the published schedule</span>', acts: [], link: 'Show on the schedule ›' }],
+        marks: [['[data-fr="link"]', '1', 'r']] },
+      { id: 'r15-refused', role: 'ad', who: CUT, iso: '2026-12-23', date: 'Wed 23 Dec', sizes: 'p', add: A,
+        cards: [open({ fromCell: true, box: 'c k-ll s-r whole', t: 'LL', main: 'Refused · Whole day', pucks: ['psy'], sub: DECIDED('Cutter', 'Refused', 'Hex'), acts: ['approveOff', 'refused', 'move', 'del'], rmk: true }, ONE)],
+        marks: [['[data-fr="acts"]', '1', 't']] },
+      { id: 'r16-busy-day', role: 'ad', who: GHOST, iso: '2026-12-16', date: 'Wed 16 Dec', till: '18 Dec', sizes: 'p', dayPairs: BUSY, add: A,
+        cards: [open(GHOST5, GHOST5.edit)], marks: [['[data-testid="bid-dayline"]', '1', 't']] },
+      { id: 'r19-two-closed', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'pd', add: A,
+        cards: [{ ...AM_LL, icons: W }, { box: 'c k-cse s-a whole', t: 'CSE', main: 'PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: W, rmk: true }],
+        marks: [['.rd-card[data-rd="1"] .rd-icons', '1', 'l'], ['.rd-card[data-rd="2"] .rd-icons', '2', 'l'], ['.rd-addbtn', '3', 't']] },
+      /* the amber lines, in the words a fresh Fable adjusted (D2441, 30 Nov 26): "AM", never "morning"; "replaces" another
+         card, "removes" remarks and Document, "takes … to" a balance; then the tap */
+      { id: 'r20-add-replaces', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'pd',
+        add: { dur: 'Whole day', label: 'Add', fold: 'open', arm: 'LL', note: 'Replaces Cutter’s AM LL with a whole-day LL. Tap LL again to go ahead.' },
+        cards: [{ ...AM_LL, rmkText: 'Dentist', icons: W }], marks: [['.fr-addzone [data-testid="bid-LL"]', '1', 't'], ['[data-fr="armnote"]', '2', 't']] },
+      { id: 'r21-change-below-zero', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'p', add: A,
+        cards: [{ ...AM_LL, icons: WON, edit: { dur: 'AM', leave: 'LL', tail: 'range', extra: true, arm: 'OL', armFig: '0', note: 'Changes this LL to OL and takes Cutter to −0.5 OL. Tap OL again to go ahead.' } }],
+        marks: [['.rd-card [data-testid="bid-OL"]', '1', 't'], ['[data-fr="armnote"]', '2', 't']] },
+      { id: 'r22-course-to-leave', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'pd', add: A,
+        cards: [{ ...AM_LL, icons: W }, { box: 'c k-cse s-a whole', t: 'CSE', main: 'PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: WON, rmk: true, rmkText: 'Sim refresher',
+          edit: { dur: 'PM', leave: 'none', tail: 'range', extra: true, arm: 'LL', note: 'Changes this course to LL and removes its remarks. Tap LL again to go ahead.' } }],
+        marks: [['.rd-card[data-rd="2"] [data-testid="bid-LL"]', '1', 't'], ['[data-fr="armnote"]', '2', 't']] },
+      { id: 'r23-clash-other-card', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'p', add: A,
+        cards: [{ ...AM_LL, icons: W }, { box: 'c k-cse s-a whole', t: 'CSE', main: 'PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: WON, rmk: true,
+          edit: { dur: 'Whole day', leave: 'none', tail: 'range', extra: true, arm: 'OL', note: 'Whole-day OL replaces this course and Cutter’s AM LL. Tap OL again to go ahead.' } }],
+        marks: [['.rd-card[data-rd="2"] [data-testid="bid-OL"]', '1', 't'], ['[data-fr="armnote"]', '2', 't']] },
+    ]
+  })(),
 ]
 
 const CSS = `
@@ -386,7 +462,7 @@ function transform(f) {
     }
   } else { rmk?.remove(); dur?.remove(); leave?.remove() }
   /* Auto-approve (an admin's) only while leave buttons are on show */
-  if (!f.add && !f.cards.some(c => c.edit && c.edit.leave)) sheet.querySelector('[data-testid="bid-approve-tick"]')?.remove()
+  if ((!f.add || f.add.fold === 'closed') && !f.cards.some(c => c.edit && c.edit.leave)) sheet.querySelector('[data-testid="bid-approve-tick"]')?.remove()
   document.querySelectorAll('td.selcell').forEach(td => td.classList.remove('selcell'))
   const cell = document.querySelector(`[data-testid="cell-${f.who}-${f.iso}"]`); cell?.classList.add('selcell')
   const sr = sheet.getBoundingClientRect()

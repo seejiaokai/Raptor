@@ -2014,3 +2014,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** Three rounds were spent on one control. "Edit" versus "Edit…" (the ellipsis meaning "opens a window") was read by the non-technical owner the opposite way round; then his proposed "i" icon turned out to be already used elsewhere in the app for "info only", found only by a search after he proposed it; then two cards wearing different icons for the same idea of "edit" read as inconsistent until every card carried the same pair.
 **Suggested improvement:** In the shape step, before proposing an icon or a label convention: search the codebase for every existing use of that glyph or word; prefer conventions an ordinary user reads without training (a distinct icon per action) over typographic ones (a trailing ellipsis); and give every card of a list the same set of controls, varying what each does by kind, not which controls appear.
 **Principle:** A sign means what its readers already take it to mean — check the product's own uses and its least technical user's reading before choosing it, and keep the set of controls identical across sibling items.
+
+### Observation 1138: An opening line can name answers that were never given
+
+**Status:** OPEN
+**Date:** 2026-11-30
+**Session context:** chat 223, the Leave War day-window drawings; numbered past another branch's 1137
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the ready-to-paste opening line and the block's "still open on the page" list
+
+**Issue:** The opening line told the next chat to "take my answers to Q8, Q9 and the build order from the day-window page". The page held no answers and no comments, and the build-order question was not on the page at all, though the block listed it as open there. The next chat had to stop and ask.
+**Suggested improvement:** At handoff, check each item the block calls "open on the page" against the published page itself, and write the opening line so it says where the answers will come from ("he gives them in the chat") rather than implying they already exist.
+**Principle:** A handoff states only what the next session can verify; an instruction that presumes data exists is checked against the data before it is written.
