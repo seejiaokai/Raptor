@@ -198,6 +198,11 @@ const FRAMES = [
       { ...D, id: 's15-replace-below-zero', add: { dur: 'PM', label: 'Add', fold: 'closed' },
         cards: [{ ...ll(true), edit: { dur: 'AM', leave: 'LL', tail: 'range', arm: 'OL', armFig: '0', note: 'Changes this LL to OL, and takes Cutter to −0.5 OL. Tap OL again to go ahead.' } }],
         marks: [['.rd-card [data-testid="bid-OL"]', '1', 't'], ['[data-fr="armnote"]', '2', 't']] },
+      /* his red team (30 Nov 26): each card's pencil opens every button, and a tap there CHANGES that entry (two taps across
+         kinds), "＋ Add" alone makes a new one; a clash with another card is flagged with its reason */
+      { ...D, id: 's16-card-changes-kind', add: { dur: 'PM', label: 'Add', fold: 'closed' },
+        cards: [ll(false), { ...cse, icons: ['win3', 'penOn'], edit: { dur: 'PM', leave: 'none', extra: true, arm: 'LL', note: 'Changes this course to LL (PM). Tap LL again to go ahead.' } }],
+        marks: [['.rd-card[data-rd="2"] [data-testid="bid-LL"]', '1', 't'], ['[data-fr="armnote"]', '2', 't']] },
       { ...D, id: 's9-one-hidden', add: { dur: 'PM', label: 'Add', fold: 'closed' }, cards: [ll(false)], marks: [] },
       /* his "why would the 2 icons be different" (30 Nov 26): the same two icons on both cards — the window icon, everything
          in its own window; the pencil, the quick change in the card (a leave: Duration and leave buttons; a course: Duration only) */
