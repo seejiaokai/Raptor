@@ -1994,6 +1994,47 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Suggested improvement:** walk-scripts.md §3 or §4: a step that changes a setting reads every control of the setting window — including which shape or mode is selected — before its first press, records it in the run's output, and puts back exactly that; a picture meant to show something disappearing frames the rows by their own words, not by the mark that may vanish.
 **Principle:** Capture the whole state before you change any of it — a reading taken after the first change describes the script's world, not the one it must restore; and frame evidence by what stays, not by what you expect to go.
 
+### Observation 1128: Question cards a Fable wrote, then edited by the host, went to him unread
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 221, [AL-LOOK] — a fresh Fable revised the plan and drafted seven question cards; the host staged each case in the app, found three facts the drafts had wrong, and rewrote parts of four cards and the captions itself before publishing the questions page. Numbered past 1126–1127, which open branches hold.
+**Skill:** brainstorming (mockups-on-the-real-app.md, §Showing It)
+**Type:** open-source
+**Phase/Area:** putting a questions page to the owner
+
+**Issue:** The rule that a reader other than the drafter writes the words put to the owner was met for the first draft only. The host's corrections from the pictures — right on the facts — were new wording nobody else read, and the page went out. The owner asked "did Fable review the questions posed to me?"; it had not.
+**Suggested improvement:** In §Showing It: when a picture changes a card's facts after the writer drafted it, the final page (words and pictures together) goes back to a fresh writer-reader before it is published, and the closing report says who read the final words.
+**Principle:** A review covers the text it read. Any edit after the review, however well founded, is unreviewed text: send the final version, not the draft, to the reader.
+
+### Observation 1131: A mark drawn over a try-out doubled the try-out's own mark
+
+**Status:** OPEN
+**Date:** 30 Nov 26
+**Session context:** chat 222, redrawing Q6 of the amendment-look questions page after his D2977 (on the board the line runs under the words only). Numbered past 1129–1130, held by another branch.
+**Skill:** New skill candidate: drawing a proposal over the running app (the questions-page picture scripts)
+**Type:** open-source
+**Phase/Area:** the "A" picture: laying one extra rule over the try-out's rules
+
+**Issue:** The Q6 picture added a box-wide dotted line inside the request's box, assuming the box was a typing box the try-out's word line could not reach. It was a button, so the try-out's own word line already ran under "OL"; the picture showed two lines, and he questioned the long one. Found only when the redraw measured the element: its kind and its computed underline.
+**Suggested improvement:** Before a picture script adds its own mark to an element, it reads and logs what the try-out already draws there (element kind, computed text-decoration and background), and refuses to add a second mark of the same kind; the logged fact goes beside the picture.
+**Principle:** When layering a proposal over existing styling, inspect what the element already shows before adding to it; a mark added blind can double one that is already there, and the reviewer sees the duplicate as the design.
+
+### Observation 1132: A "build unless wrong" line he approved described today's app wrongly
+
+**Status:** OPEN
+**Date:** 30 Nov 26
+**Session context:** chat 222, the amendment-look questions page; the plan's round-2 revision by a fresh Fable
+**Skill:** New skill candidate: drawing a proposal over the running app (the questions-page cards)
+**Type:** open-source
+**Phase/Area:** the "say if wrong" lines of a questions page
+
+**Issue:** One of four "I will build these unless you say one is wrong" lines said a button "keeps its words and takes the new colours". He approved all four. The plan's next revision found the button wears no amendment colour today, so the line implied a change from something that does not exist, and his approval rested on it; the case had to go back to him as a new question. The line had no picture and its claim about today's app was never checked; the page's word check read the words, not the app.
+**Suggested improvement:** Every "say if wrong" line that states what the app does today is checked against the running app (or the code) before the page goes out, and carries a small picture like a card does; a line that changes how something looks is a card, not a line.
+**Principle:** A short "unless you object" item still needs its premise checked: an approval given to a sentence that misdescribes the present is not an approval of the real change.
+
+Met again 30 Nov 26 (chat 223, staging round 4): the plan's card 6 said a jet with all its stores taken off shows nothing today; staging it in the running app showed the whole remark box outlined with its "AL1" tag. Caught only because every card's "today" was pictured from the real app before the page went out. Proposed guard: a card's "Today:" line is written from its own "today" picture, never from the plan's wording.
+
 ### Observation 1004: A drawing helper's script checked button rows but not text cut off inside a select
 
 **Status:** OPEN
@@ -2619,3 +2660,4 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** The merge stopped on 19 files and the rulings tool then refused on three rulings numbered on both sides. It reads git's own copies, so renumbering in the half-made merge could not work: the merge was aborted, the branch's own three renumbered in a commit of their own, and the merge made again (the settling, written as scripts, re-ran in seconds). Then the document check refused a size limit changed inside the merge (a merge that touches code may only take one side's value for each limit), so the raise moved to a docs-only commit after it. Last, a check main had gained since the branch last took it in (reading phrases in code comments) failed 34 of the branch's old comments, found only once the merge was committed and the base moved.
 **Suggested improvement:** A short skill or checklist for a long branch's bring-in, in order: (1) a dry run of the rulings tool against main for number clashes, and renumber on the branch first; (2) every settle step as a re-runnable script; (3) each limit at one side's value in the merge, the raise in the next docs-only commit; (4) commit the merge locally and run the document check against the new base before pushing, for checks main gained meanwhile.
 **Principle:** In a merge across a long gap, settle what changes identities (numbers, ids) on the branch before merging, keep each settle step re-runnable, and judge the result against the new base, not the old one.
+- Met again 1 Dec 26 (chat 228, the next bring-in, 24 commits): main moved by 2 commits during the ~40 minutes of settling and checking, so the pushed tip clashed with main and GitHub ran no checks — seen only because the pull request read CONFLICTING. A second, small bring-in and a second limit raise followed, and the tip already sent to the waiting chat had to be corrected. Guard: (5) just before the push, `git fetch origin main` and require `git rev-list --count HEAD..origin/main` to be 0; if not, bring the new commits in first; only then send the tip to the chats waiting on it.
