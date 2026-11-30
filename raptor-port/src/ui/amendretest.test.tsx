@@ -617,6 +617,22 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
     for (const r of shortLine) for (const p of parts(r.sel).filter((x) => /\[data-alc\]/.test(x))) expect(p, 'it leaves an older mark out').toContain('[data-alc]:not([data-alo])')
   })
 
+  /* [AL-LOOK] STEP 4 — a changed puck: the number, or the small dot when older (D2619, D2974, D2737). Failed before for
+     the old "ALn" words and the missing dot rule. The number stays in the ONE `.seat[data-alc]::after` rule lift-css.test.ts
+     pins (the drag veil relies on it); the dot has its own selector, after it. */
+  it('step 4: a changed puck says its number — solid newest, hollow dotted waiting — and an older one is a 5px dot', () => {
+    const r = rules()
+    const one = (sel: string) => r.filter((x) => parts(x.sel).includes(sel))
+    expect(one('.seat[data-alc]::after').map((x) => x.body).join(';'), 'the newest: the number alone').toMatch(/content\s*:\s*attr\(data-alc\)/)
+    expect(one('.seat[data-aln]::after').map((x) => x.body).join(';'), 'the waiting: the number alone').toMatch(/content\s*:\s*attr\(data-aln\)/)
+    expect(one('.seat[data-aln]::after').map((x) => x.body).join(';'), 'hollow and dotted').toMatch(/border\s*:\s*1px dotted var\(--alc\)/)
+    const dot = one('.seat[data-alo]::after').map((x) => x.body).join(';')
+    expect(dot, 'the older dot has a rule of its own').toMatch(/content\s*:\s*''/)
+    for (const d of [/width\s*:\s*5px/, /height\s*:\s*5px/, /border-radius\s*:\s*50%/]) expect(dot).toMatch(d)
+    const css = readSchedulerCss().replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(css.indexOf('.seat[data-alo]::after'), 'the dot after the number, so it wins').toBeGreaterThan(css.indexOf('.seat[data-alc]::after{'))
+  })
+
   it('a jet whose stores changed: the chips take the colour, the cell is not boxed or coloured', () => {
     const r = rules()
     expect(r.some((x) => parts(x.sel).some((p) => /\.rmkcell/.test(p) && marks(p) && /\.stchip/.test(p)) && /border-color\s*:\s*var\(--alc\)/.test(x.body)), 'the chips\' edge in the colour').toBe(true)

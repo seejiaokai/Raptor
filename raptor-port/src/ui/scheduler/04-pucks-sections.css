@@ -616,18 +616,27 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
    while it waits (the data-aln rule below). The AL-coloured ring that used to sit here out-ranked the thin amber,
    grey and red rings and hid them (measured: Tally at AL3, 24 Sep 26). Every surface: the edit week, the board and
    View-only Sched. A changed word, cell or board box takes its colour and line instead ([AL-LOOK] step 3, below). */
+/* [AL-LOOK] step 4 (his D2619, D2974, D2737; the try-out he picked, "mix"): the tag says its NUMBER alone — "6", never
+   "AL6" — on the day's newest published amendment, and an OLDER amendment's puck wears a small plain dot in its colour
+   inside the corner, smaller in width and height than the number (the quieter mark: D2737), its own rule below. The
+   number stays in this ONE rule, which the drag veil's comment and lift-css.test.ts pin (11-drag.css). An emptied seat
+   wears the same marks (D2975): the week's "+ FCP" and its read-only empty seat are .seat too. */
 .seat[data-alc]{position:relative}
-.seat[data-alc]::after{content:'AL' attr(data-alc);position:absolute;top:-5px;right:-3px;z-index:4;
+.seat[data-alc]::after{content:attr(data-alc);position:absolute;top:-5px;right:-3px;z-index:4;
   font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:7.5px;font-weight:800;letter-spacing:.02em;line-height:1;
   padding:1px 3px;border-radius:4px;background:var(--alc);color:#08131b;pointer-events:none}
 .seat[data-alp]{position:relative}
-/* A PUCK WAITING TO GO OUT: a HOLLOW, dotted ALn tag in the seat's corner — no line round the puck (owner, D92 +
-   D93: the approved mock-up docs/mock/amend-seat-marks.html, its C_CSS). Solid = out, hollow = waiting. Unscoped:
-   data-aln is emitted only on a published day's working copy, which is the edit week, the board and View-only
-   Sched's working-draft face — never the issued face (its pending marks are zeroed by the snapshot swap). */
-.seat[data-aln]::after{content:'AL' attr(data-aln);position:absolute;top:-5px;right:-3px;z-index:4;
+/* A PUCK WAITING TO GO OUT: a HOLLOW, dotted number in the seat's corner — no line round the puck (owner, D92 + D93:
+   the approved mock-up docs/mock/amend-seat-marks.html, its C_CSS; the number alone since [AL-LOOK], D2619). Solid =
+   out, hollow = waiting. Unscoped: data-aln is emitted only on a published day's working copy, which is the edit week,
+   the board and View-only Sched's working-draft face — never the issued face (its pending marks are zeroed by the
+   snapshot swap). */
+.seat[data-aln]::after{content:attr(data-aln);position:absolute;top:-5px;right:-3px;z-index:4;
   font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:7.5px;font-weight:800;letter-spacing:.02em;line-height:1;
-  padding:0 2px;border-radius:4px;background:var(--panel);color:var(--alc);border:1px dotted var(--alc);pointer-events:none}
+  padding:0 2.5px;border-radius:4px;background:var(--panel);color:var(--alc);border:1px dotted var(--alc);pointer-events:none}
+/* AN OLDER AMENDMENT'S PUCK: the 5px dot in its colour, set inside the corner (D2974; the try-out's .alx-old mark), a
+   dark hairline keeping a pale dot apart from a pale role chip (a line, not a glow); its fill is the number rule's */
+.seat[data-alo]::after{content:'';top:-1px;right:-1px;width:5px;height:5px;padding:0;border-radius:50%;box-shadow:0 0 0 1px #0B0D10}
 /* ---- A CHANGED WORD: ITS AMENDMENT'S COLOUR, AND A THIN LINE ONLY WHERE THE CHANGE IS NEW ([AL-LOOK] step 3 — his
    D2618, D2619, D2977, D2981, D2982; the approved try-out docs/mock/2026-11-26-al-colours/src/looks.css, look C, ported
    without its !important and its alx- classes). Every changed text, cell and board box — a time, a name, a label, a

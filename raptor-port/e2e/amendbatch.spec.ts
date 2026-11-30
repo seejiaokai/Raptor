@@ -47,7 +47,7 @@ async function rings(page: Page, root: string) {
 }
 
 for (const vp of [{ label: 'desktop', width: 1440, height: 900 }, { label: 'phone', width: 390, height: 844 }]) {
-  test(`${vp.label}: a changed puck wears its ALn tag and its edge is untouched — week and board (D92, D93, AM19)`, async ({ page }) => {
+  test(`${vp.label}: a changed puck wears its corner mark and its edge is untouched — week and board (D92, D93, AM19)`, async ({ page }) => {
     await page.setViewportSize({ width: vp.width, height: vp.height })
     await login(page)
     await go(page, 'editsched')
@@ -59,8 +59,46 @@ for (const vp of [{ label: 'desktop', width: 1440, height: 900 }, { label: 'phon
       expect(r.filter(x => x.kind === 'waiting').length, `${where}: waiting changes are marked`).toBeGreaterThan(0)
       for (const x of r) {
         expect(x.on, `${where} ${x.slot} (${x.kind}): the mark adds nothing to the puck's edge`).toBe(x.off)
-        expect(x.tag, `${where} ${x.slot} (${x.kind}): the ALn tag in the seat's corner`).toMatch(/AL/)
+        /* [AL-LOOK] step 4 (D2619): the newest and the waiting say their number alone — "1", "2", never "AL1" */
+        expect(x.tag, `${where} ${x.slot} (${x.kind}): the number in the seat's corner`).toMatch(/^"\d+"$/)
       }
+    }
+  })
+
+  /* [AL-LOOK] STEP 4 — AN OLDER AMENDMENT'S PUCK WEARS A SMALL DOT (his D2974, D2737): once a later amendment has gone out,
+     the earlier one's pucks wear a small plain dot in its colour, inside the corner, smaller in width AND height than the
+     newest's number (the quieter mark, never wider or bolder); the newest wears its number */
+  test(`${vp.label}: older pucks wear the small dot, smaller than the newest's number — week, View-only, board (D2974)`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height })
+    await login(page)
+    await go(page, 'editsched')
+    await amendMonday(page)
+    /* the two waiting changes go out as AL2: AL1's pucks are now older */
+    await page.evaluate(() => { const w = window as any; const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; w.publishALDay(0) })
+    await page.waitForTimeout(500)
+    for (const [where, root] of [['the edit week', '#eWeek'], ['View-only Sched', '#vWeek'], ['the board', '#schedBoard']] as const) {
+      if (root === '#vWeek') await go(page, 'viewsched')
+      if (root === '#schedBoard') { await go(page, 'editsched'); await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(700) }
+      const got = await page.evaluate(root => [...document.querySelectorAll(`${root} .seat[data-alc]`)].filter(s => (s as HTMLElement).offsetWidth && s.querySelector('.puck')).map(s => {
+        const a = getComputedStyle(s, '::after'), r = s.getBoundingClientRect()
+        /* the painted box of the ::after, read by laying a copy of its look on a probe beside the seat */
+        const p = document.createElement('span'); p.style.cssText = 'position:absolute;visibility:hidden'
+        for (const k of ['width', 'height', 'padding', 'border', 'font', 'lineHeight', 'boxSizing'] as const) (p.style as any)[k] = (a as any)[k]
+        p.textContent = a.content === '""' || a.content === 'none' ? '' : a.content.replace(/^"|"$/g, '')
+        document.body.appendChild(p); const b = p.getBoundingClientRect(); p.remove()
+        return { older: s.getAttribute('data-alo') === '1', content: a.content, bg: a.backgroundColor, radius: a.borderTopLeftRadius, w: b.width, h: b.height, seatW: r.width }
+      }), root)
+      const older = got.filter(x => x.older), newest = got.filter(x => !x.older)
+      expect(older.length, `${where}: AL1's pucks are drawn, older`).toBeGreaterThan(0)
+      expect(newest.length, `${where}: AL2's pucks are drawn, the newest`).toBeGreaterThan(0)
+      for (const x of older) {
+        expect(x.content, `${where}: an older puck says no number`).toBe('""')
+        expect(x.bg, `${where}: the dot in AL1's lemon`).toBe('rgb(248, 243, 55)')
+        expect(x.radius, `${where}: a dot`).toBe('50%')
+      }
+      for (const x of newest) expect(x.content, `${where}: the newest says its number`).toBe('"2"')
+      expect(older[0].w, `${where}: the dot is narrower than the number`).toBeLessThan(newest[0].w)
+      expect(older[0].h, `${where}: and lower`).toBeLessThan(newest[0].h)
     }
   })
 }
