@@ -2605,3 +2605,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** The brief said "do not build" so the host could run the build under the checks lock. The helper read that as no type check at all (it knew the no-output check is hollow here) and handed back green tests; the host's build then failed on one new test's list typed too narrowly, a fifteen-minute gate run spent. 941's lesson is in the skill, but a brief's ban on the build silently overrode it.
 **Suggested improvement:** Every builder brief that withholds the build says, in the same line, "type-check your changed files with `npx tsc -b` before you hand back" (or the project's real type check) — an unconditional line in the brief template, not a judgement the helper makes.
 **Principle:** A ban on a heavy step must name the light step that still runs in its place, or the helper drops both.
+
+### Observation 1137: Bringing main into a long branch — renumber first, and a merge may not move a size limit
+
+**Status:** OPEN
+**Date:** 2026-11-30
+**Session context:** chat 225 bringing main (347 commits) into the multi-squadron batch ([MSQ-BATCH-BRING-MAIN]); numbered past every branch's highest (1136)
+**Skill:** New skill candidate: bring-main-into-a-long-branch
+**Type:** open-source
+**Phase/Area:** the order of a big merge's settle steps
+
+**Issue:** The merge stopped on 19 files and the rulings tool then refused on three rulings numbered on both sides. It reads git's own copies, so renumbering in the half-made merge could not work: the merge was aborted, the branch's own three renumbered in a commit of their own, and the merge made again (the settling, written as scripts, re-ran in seconds). Then the document check refused a size limit changed inside the merge (a merge that touches code may only take one side's value for each limit), so the raise moved to a docs-only commit after it. Last, a check main had gained since the branch last took it in (reading phrases in code comments) failed 34 of the branch's old comments, found only once the merge was committed and the base moved.
+**Suggested improvement:** A short skill or checklist for a long branch's bring-in, in order: (1) a dry run of the rulings tool against main for number clashes, and renumber on the branch first; (2) every settle step as a re-runnable script; (3) each limit at one side's value in the merge, the raise in the next docs-only commit; (4) commit the merge locally and run the document check against the new base before pushing, for checks main gained meanwhile.
+**Principle:** In a merge across a long gap, settle what changes identities (numbers, ids) on the branch before merging, keep each settle step re-runnable, and judge the result against the new base, not the old one.
