@@ -396,6 +396,34 @@ describe('[AL-LOOK] step 2 — the check\'s further faces (guards)', () => {
     expect(inner[1], 'Tuesday\'s AL1 is Tuesday\'s face\'s newest').toBe(' data-alc="1" title="Changed at AL1"')
     expect(isOlder(alAttr(TIME)), 'both closed: live again, AL1 older').toBe(true)
   })
+
+  /* the step-2 fix check's two cheap guards (docs/superpowers/briefs/2026-12-01-al-look-step2-fix-check-fable.md, note 3) */
+  it('the same day nested twice: the inner version inside, the outer one back on the way out, live after both', () => {
+    stageMonday(); publishAL(MON)                    // the waiting remark goes out: Monday at AL3
+    expect(seq(MON), 'Monday stands at AL3').toBe(3)
+    const got = withFaceVer(MON, alId(MON, 2), () => {
+      const outerBefore = alAttr(TIME)
+      const inner = withFaceVer(MON, alId(MON, 1), () => alAttr(TIME))
+      return [outerBefore, inner, alAttr(TIME)]
+    })
+    expect(isOlder(got[0]), 'the outer look at AL2: AL1 older').toBe(true)
+    expect(got[1], 'the inner look at AL1: AL1 the newest').toBe(' data-alc="1" title="Changed at AL1"')
+    expect(isOlder(got[2]), 'the inner one closed: the outer AL2 look again, AL1 older').toBe(true)
+    expect(withFaceVer(MON, alId(MON, 2), () => alAttr(NAME)), 'and in the outer look AL2 is the newest').toBe(' data-alc="2" title="Changed at AL2"')
+    expect(isOlder(alAttr(NAME)), 'both closed: live at AL3, AL2 older').toBe(true)
+  })
+
+  it('a throw inside an inner day\'s face, caught inside the outer: the outer day\'s version holds, live after both', () => {
+    stageMonday(); publishAL(MON)                    // Monday at AL3
+    expect(seq(MON), 'Monday stands at AL3').toBe(3)
+    publishDay(TUE); writeSlot(`d:${TUE}.0.1`, 'glass'); publishAL(TUE)
+    const outer =withFaceVer(MON, alId(MON, 1), () => {
+      expect(() => withFaceVer(TUE, alId(TUE, 1), () => { throw new Error('inner draw') })).toThrow('inner draw')
+      return alAttr(TIME)
+    })
+    expect(outer, 'after the inner throw, Monday\'s AL1 is still the look\'s newest').toBe(' data-alc="1" title="Changed at AL1"')
+    expect(isOlder(alAttr(TIME)), 'both closed: live again, AL1 older').toBe(true)
+  })
 })
 
 describe('[AL-LOOK] step 2 — the hot paint path', () => {
