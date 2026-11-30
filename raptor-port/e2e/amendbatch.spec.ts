@@ -115,9 +115,10 @@ const LEMON = 'rgb(248, 243, 55)', ORANGE = 'rgb(255, 149, 72)', MINT = 'rgb(79,
 const OLDER = 'gr:0.0.str', NEWEST = 'gr:0.0.prog', WAITING = 'gr:0.0.end'
 /* the try-out's own clearance measure (the approved drawing's, D1494), read into the page as it is; by __dirname, not
    import.meta: Playwright loads the specs here as CommonJS, and one import.meta stops every browser test from loading.
-   Its copy beside the specs (e2e/al-measure.js), never the one under docs/mock: GitHub's checkout leaves docs/mock out,
-   and a read of it at load stopped every browser test there (ENOENT) */
-const MEASURE = readFileSync(join(__dirname, 'al-measure.js'), 'utf8')
+   Its copy beside the specs (e2e/al-measure.txt), never the one under docs/mock: GitHub's checkout leaves docs/mock out,
+   and a read of it at load stopped every browser test there (ENOENT). A text file, not .js: the document check counts
+   every script in this folder as a browser test owed a rulings page, and this one is only read in as text */
+const MEASURE = readFileSync(join(__dirname, 'al-measure.txt'), 'utf8')
 
 async function stageMonday(page: Page) {
   await page.evaluate(({ OLDER, NEWEST, WAITING }) => {
