@@ -1415,14 +1415,21 @@ export function alAttr(key:any){
    never walked per row (performance.md Part 1). A draft day, a plan, the Original: nothing. No title, as the waiting
    mark has none (the name is a button whose title says what a press does). Known limit: a record a cascade replaced by
    another of his (frozenInputMatch's `nowId`) or a man split out of a shared input (`pieces`) is named in the record by
-   the record it came from, so his new row is not marked once out. */
+   the record it came from, so his new row is not marked once out.
+   A RECORD REPLACED BY AN IDENTICAL ONE since the version on screen (a Leave War move's re-file — frozenInputMatch's
+   `same`): no change, nothing waits, and the issued face draws the frozen record with its mark; the working face draws
+   the new record, so the pair carries the mark across to it. Outside a look only (a look draws the frozen records). Still
+   lost: such a re-file that a LATER amendment then froze — its record names neither id, on either face. */
 export function inpAlAttr(di:any,iid:any){
   if(iid==null||iid===''||!(SCHED.als||[]).length)return '';
   di=+di;const f=faceSeq(di);if(f==null||f<1)return '';
-  const m:any=passMemo('ia'+f+':',di,()=>{const o:any={};
+  const look=!!(FACE&&(di in FACE));
+  const m:any=passMemo('ia'+f+(look?'l':'')+':',di,()=>{const o:any={};
     (SCHED.als||[]).filter((a:any)=>a&&+a.di===di&&+a.seq>=1&&+a.seq<=f).sort((a:any,b:any)=>a.seq-b.seq)
       .forEach((a:any)=>(a.diff||[]).forEach((e:any)=>{const s=String((e&&e.addr)||'');if(!/^in[pv]:/.test(s))return;
         const id=decodeURIComponent(s.split('.').slice(1).join('.'));if(id)o[id]=+a.seq;}));
+    if(!look&&Object.keys(o).length){const v=dayCurVer(di),sn:any=v!=null?daySnapOf(di,v):null;
+      if(sn&&sn.inp)(frozenInputMatch(sn.inp,(DAYS[di]||{}).dt).same||[]).forEach(([a,b]:any)=>{if(o[a]&&!o[b])o[b]=o[a];});}
     return o;});
   const n=m[String(iid)];if(!n)return '';
   return +n<f?` data-alc="${n}" data-alo="1"`:` data-alc="${n}"`;

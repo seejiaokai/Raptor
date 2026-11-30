@@ -285,6 +285,29 @@ describe('D3013 — a request once its amendment is out: marked as any change of
     const look = el(dayPreviewHTML(MON, al2, true)).querySelector(`.sec-unav [data-inprow="${id}"] [data-alc]`)
     expect(alc(look), 'a look at AL2: AL1\'s mark, older').toBe('1o')
   })
+  /* The Fable check's gap: a record replaced by an IDENTICAL one (a Leave War move re-files a leave under a new id —
+     inputs.ts frozenInputMatch, `same`) is no change and nothing waits; the issued face draws the frozen record and kept
+     its mark, the working face drew the new record and lost it. The working face now reads the carrying amendment
+     through the pair. */
+  it('a record replaced by an identical one after it went out: the working face keeps the carrying amendment\'s mark', () => {
+    publishDay(MON)
+    expect(commitNewInput(leaveDraft('bane', '2026-07-13', 'LATE LEAVE REFILED'))).toBe(true)
+    validate()
+    const old = byRemark('LATE LEAVE REFILED'), oldId = String(inpId(old))
+    publishAL(MON)
+    expect(alc(weekName(MON, oldId)), 'out as AL1').toBe('1')
+    /* the re-file: the same record under a new id, as a Leave War move does */
+    const copy = { ...structuredClone(old), iid: oldId + 'x' }
+    INPUTS.splice(INPUTS.indexOf(old), 1, copy)
+    validate()
+    const newId = String(inpId(copy))
+    expect(newId).not.toBe(oldId)
+    expect(dayShownPendCount(MON), 'nothing waits').toBe(0)
+    expect(alc(weekName(MON, newId)), 'the week, the new record').toBe('1')
+    expect(alc(boardName(MON, newId)), 'the board').toBe('1')
+    setPage('viewsched')
+    try { expect(el(dayIssuedHTML(MON)).querySelector('.sec-unav [data-alc="1"]'), 'the issued face, as before').toBeTruthy() } finally { setPage('editsched') }
+  })
   it('an input untouched since the day went out, and a draft day, carry nothing', () => {
     publishDay(WED)
     expect(commitNewInput(leaveDraft('split', '2026-07-15', 'NEW ON WED'))).toBe(true)
