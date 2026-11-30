@@ -242,6 +242,28 @@ describe('[AL-LOOK] D3011, D3010 — a man taken off a sim seat, or off a row th
     expect(weekEdit().querySelector('.addz.algone'), 'the "+ add" box wears nothing').toBeNull()
     expect(board().querySelector('.addz.algone')).toBeNull()
   })
+
+  /* A sim row that keeps an outside squadron's typed crew name ("SIMS (EXT SQN)") draws no seat boxes once nobody sits in
+     it — only the typed name. A man taken off its FCP leaves the week its small empty place after the name; the board drew
+     nothing (the Fable check of D3013's gap) and now draws the same small place, read-only or not; OIL mode none (D3019). */
+  it('a typed-name sim row\'s emptied seat: the same small place on the board as on the week — W, N, O; a look back; OIL mode none', () => {
+    const ri = (DAYS[MON] as any).sims.oft.findIndex((r: any) => typeof r.who === 'string' && r.who && !r.p && !r.w)
+    expect(ri, 'the seed has a typed-name sim row').toBeGreaterThanOrEqual(0)
+    const KEY = `s:${MON}.oft.${ri}.p`
+    const inRow = (root: Element) => { const t = [...root.querySelectorAll('.itxt')].find(e => /EXT SQN/.test(e.textContent || ''))
+      return t ? t.closest('.ppl')!.querySelector('span.algone:not(.addz):not(.sb-slot)') : null }
+    const r = walk(() => writeSlot(KEY, ''), () => {
+      VWORK.add(MON); const draft = inRow(viewFace()); VWORK.clear()
+      return [inRow(weekEdit()), draft, inRow(viewFace()), inRow(board())]
+    }, () => writeSlot(KEY, 'haowen'))
+    expect(r.w, 'waiting: Edit Schedule, the working draft, the issued face (the man still on it), the board').toEqual(['W1', 'W1', 'none', 'W1'])
+    expect(r.n).toEqual(['N1', 'N1', 'N1', 'N1'])
+    expect(r.o).toEqual(['O1', 'O1', 'O1', 'O1'])
+    expect(state(inRow(el(withDaySnap(MON, alId(1), () => boardHTML(MON, true))))), 'a look back on the board: AL1 newest').toBe('N1')
+    toggleOilMode(MON)
+    expect(board().querySelectorAll('.algone').length, 'none in the mode').toBe(0)
+    toggleOilMode(MON)
+  })
 })
 
 /* HIS D3015 (30 Nov 26): a jet whose stores are ALL taken off keeps the short mark an emptied remark keeps, where the
