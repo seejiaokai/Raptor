@@ -1352,6 +1352,22 @@ export function markEdit(key?:any,was?:any,now?:any){
   renderStatus();
   histPush();
 }
+/* THE VERSION ON SCREEN, for "which published marks are older" ([AL-LOOK] step 2 — his D2618, D2970, D2971; the rule
+   table: docs/superpowers/briefs/2026-12-01-al-look-step2-table-fable.md). A day's newest amendment is the sequence of
+   the version DRAWN for it, never worked out from the marks present (D2971 — an AL that marks nothing leaves every
+   earlier mark older): inside a snapshot swap (ui/html.ts withDaySnap — the issued face, a look back on the week or the
+   board) the swap's own version, which a look back draws as its newest (D2970); outside one, the day's current
+   version. The swap hands its version here, set and restored in its own try/finally: dayCurVer reads the LIVE book,
+   which the swap does not replace, so inside a look at AL1 it would answer AL3 and draw AL1's changes as older. A plan
+   ('d:<id>') or no version (a draft day) gives null, and null flags nothing. Outside a swap the lookup is remembered
+   once per day per read pass (passMemo, keyed by the day AND its day object), never once per cell — alAttr runs
+   thousands of times a paint (performance.md Part 1) — and never inside a swap, whose version is already in hand. */
+let FACE:any=null;
+export function withFaceVer<T>(di:any,ver:any,fn:()=>T):T{const o=FACE;
+  FACE={di:+di,seq:(typeof ver==='string'&&isValidVerId(ver))?verSeq(ver):null};
+  try{return fn();}finally{FACE=o;}}
+function faceSeq(di:any){di=+di;if(FACE&&FACE.di===di)return FACE.seq;
+  return passMemo('fs',di,()=>{const v=dayCurVer(di);return v==null?null:verSeq(v);});}
 /* the per-item amendment mark, emitted straight into the renderer's HTML.
    A pending edit on a PUBLISHED day is different from draft work: publishing a
    day clears its pending marks (the day goes out as it stands), so anything
@@ -1372,7 +1388,9 @@ export function alAttr(key:any){
   if(bookEmpty())return '';
   key=ridKey(key,DAYS);
   const n=SCHED.changes[key];
-  if(n)return ` data-alc="${n}" title="Changed at AL${n}"`;
+  /* [AL-LOOK] (D2618): a mark of an amendment OLDER than the version on screen for its day gains data-alo — the line
+     is the newest's alone; a newest mark's string stays exactly as it was */
+  if(n){const f=faceSeq(keyDay(key));return (f!=null&&+n<f)?` data-alc="${n}" data-alo="1" title="Changed at AL${n}"`:` data-alc="${n}" title="Changed at AL${n}"`;}
   if(SCHED.pending[key]){
     /* an amendment mark only means something once the day is PUBLISHED — it says
        "this differs from the issued document". On a still-draft day nothing has

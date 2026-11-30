@@ -18,7 +18,7 @@ import { rowElsewhere, isoDayWords } from '../engine/weekstash'
    click that follows it read one test */
 import { WARN, sevOf, chipOf, dashOf, traceOf, traceLeads, traceChip, traceIx, tracesOn, restTraceEntries, chipText, wlbl, WCODE, SEVWORD, CHIP_LABEL, ordinal, withOfficialWarn, officialWarn, fltNoLen, fltNoLenMsg, versionFaceWarn, withVersionWarn } from '../engine/validate'
 import { availByWave, personBusy, dayOff, dayEngaged, personWarns, dayTasked } from '../engine/avail'
-import { SCHED, alAttr, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds } from '../engine/publish'
+import { SCHED, alAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds } from '../engine/publish'
 import { timeGapsOf } from '../engine/timegaps'
 import { verSeq, dayIso } from '../engine/verid'
 import { rosterOf } from '../engine/roster'
@@ -145,7 +145,9 @@ export function withDaySnap(di:any,ver:any,fn:any){
      AVAIL window through withChipWorld — reads the inputs the version was issued with (engine/inputs.ts inputsOn). A
      parked plan carries none (it is a working alternative, not a document) and reads the live inputs, as before. */
   const inp = snap.inp && snap.d && snap.d.dt != null ? { [snap.d.dt]: snap.inp } : null
-  try { return withFrozenInputs(inp, () => withFaceAttrs({ pa: snap.pa, rv: snap.rv, ros: snap.ros }, () => fn(true))) }
+  /* …and the version itself, for which of its marks are older ([AL-LOOK] step 2, D2970: the version on screen is that
+     face's newest — engine/publish.ts withFaceVer, restored with the rest of the swap) */
+  try { return withFaceVer(di, ver, () => withFrozenInputs(inp, () => withFaceAttrs({ pa: snap.pa, rv: snap.rv, ros: snap.ros }, () => fn(true)))) }
   finally { DAYS[di]=d0; SCHED.changes=c0; SCHED.pending=p0; PV=false; PVV=null; PVND=nd; PVPC=pc }
 }
 /* [ALL-AVAIL-WINDOW] — THE WORLD A COUNT CHIP WAS DRAWN IN, replayed for the
