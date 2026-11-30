@@ -1924,6 +1924,113 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Issue:** The handoff named a published page as the thing to read and republish. After the account move the page could not be opened at all; only because a working copy of the page was kept in the repo could the next chat go on, by publishing a fresh page from it.
 **Suggested improvement:** When a handoff is written ahead of an account or workspace move, its block names the repo copy of every published page as the source, and says the link may not open on the new account; the next chat publishes a new page from the copy and names the new link.
 **Principle:** A link to something hosted under one account is not durable state; the repo copy is. Hand off the copy, and treat the link as a convenience.
+
+### Observation 1118: A shortened questions page silently dropped readings named on its earlier version
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 212, building round 3's sentences after round 4's answers (numbered past 1117, the highest on any open branch)
+**Skill:** New skill candidate: questions-page rounds (the owner's question pages, design guide and DECISIONS.md "A reading")
+**Type:** open-source
+**Phase/Area:** shortening a questions page before the owner answers it
+
+**Issue:** The round-4 page's first version named two readings for the owner (three refusal pop-ups following an approved line; new hover words beside an approved note). At his request the page was shortened to his card shape, and both left it. He answered "all as recommended" on the short page, and the handoff treated the readings as told. The next chat found neither on the page he answered, so neither was settled; it asked both in the chat. One came back changed ("Can make it shorter").
+**Suggested improvement:** When a questions page is shortened or rebuilt, list every reading and every "settled without asking, for your information" line the old version held. Each one either stays on the new page, or is marked in its ruling row as still not asked. The page check (the fresh reader of the page) compares the two versions for dropped readings.
+**Principle:** An answer covers only what was on the page that was answered. Shortening a page is a change of what is being asked, so anything it drops must be carried forward on purpose, never by memory of the longer version.
+
+### Observation 1120: A wording ruling's search for the OLD sentences missed a door that says the same thing in its own words
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 213, the FULL check of round 3's sentences (D2944 — three refusal pop-ups for a one-man input take one line). Numbered past 1119, held on another branch.
+**Skill:** New skill candidate: none — the bug-check order's §6 "a wording ruling gets its own small roll-call"
+**Type:** open-source
+**Phase/Area:** the wording roll-call (search each exact old phrase on its own)
+
+**Issue:** The build searched for the three sentences the ruling named and replaced each. A fourth door — the Inputs calendar's Delete key — already said a sentence of the NEW shape ("Only Hex or an admin can delete this input"), so no search for the old phrases found it, and it kept naming nobody who filed the input. Both blind scenario designers found it from the ruling's subject (who may change an input), not from its words.
+**Suggested improvement:** In §6's wording-ruling row: besides each old phrase, search the new sentence's own frame (here "or an admin can") and the subject's verbs across the app, and list every door that answers the same question (who may change this) — each must call the one shared body.
+**Principle:** A wording change is a change to an answer, not to a string: find every place that gives that answer, whatever words it uses today, or one door keeps the old meaning in words that look already fixed.
+
+### Observation 1122: A hover's words are not in a screenshot — picture them with a caption the script draws
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 214, the FULL check's walk of round 3's sentences (three Opus walkers); numbered past 1121, written on another open branch
+**Skill:** New skill candidate: none — `raptor-port/docs/walk-scripts.md` §5 (Pictures)
+**Type:** open-source
+**Phase/Area:** walk pictures of a hover (a `title` tooltip)
+
+**Issue:** Two walkers read the ✕'s and the pucks' hover words from the `title` attribute and pictured the control. The browser draws a native tooltip outside the page, so walker A's hover pictures show the control and no words — useless for the owner's look. Walker C drew a caption box on the page beside the control ("the hover (title) as read: …") before each picture; those were the only hover pictures that could go on his questions page. Walker C also met that the OIL tracker's new credit takes today's real date by default — outside the walk's pinned period, so its first "open day" checks ran on a closed day.
+**Suggested improvement:** walk-scripts §5: "A hover shown by the browser itself (a `title`) is never in a screenshot: draw the words the step read into a caption box beside the control, marked as the walker's, then picture it." §3: "A form that dates a new record from the real clock (the OIL tracker) lands outside a pinned period — set the date in the form, and assert where it landed."
+**Principle:** A picture proves only what the page drew; when the thing checked is drawn by the browser or the system, the script must draw its reading into the page, labelled as its own, or the picture shows nothing a reader can judge.
+
+### Observation 1124: A re-walk's scripts are found by searching for the changed words, not taken from the handoff's list
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 219 — the re-walk of three wording fixes on `claude/round3-words-212` (numbered past chat 218's unpushed 1123)
+**Skill:** session-handoff (and the bug-check order §5, "The re-walk")
+**Type:** open-source
+**Phase/Area:** the handoff's "Next" for a re-walk; choosing which walk scripts to re-run
+
+**Issue:** The handoff named one hover script to re-run (`r3w-a-w1.mjs`); a search for the old hover sentence found it held as the expected line in two more (`r3w-a-w2.mjs`, `r3w-a-w4.mjs`, the Board's list and the standby case), and the fix commit's reader found a fourth, older walk script (`mv/mv-10-awards.mjs`) still expecting the award card's old words. Re-running only the named script would have left two surfaces of the change unwalked and one stale check waiting to fail a later walk.
+**Suggested improvement:** session-handoff, the "Next" of a re-walk: list the scripts by a search for each changed sentence (old words) across the walk scripts, and say the search was run; bug-check order §5 "The re-walk": before re-running, search every walk script for the old words and either re-run it or update its expectation in the same change.
+**Principle:** When text changes, every place that asserts the old text is part of the change; find them by searching for the text, never from a list written before the search.
+
+### Observation 1125: A script that changes a setting reads the setting's whole opening state before it presses anything
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** Chat 220 — his D2617 look: a walk script changed the Inputs late cut-off in its settings window, read the published day after each change, then put the setting back.
+**Skill:** New skill candidate: walk-script writing (the project's `raptor-port/docs/walk-scripts.md`) — follows Observation 943 (closed), the same "put back" step
+**Type:** open-source
+**Phase/Area:** Writing a new walk script — the step that takes a setting back to how it was
+
+**Issue:** The window has two shapes (days before, or a weekday N weeks before). The script switched to the second shape and only then read "how it was", so its put-back restored the wrong shape and date; the last check failed and looked, for a moment, like an app fault. Its first close-up pictures also framed only the first marked row, so a mark that disappeared could not be seen gone.
+**Suggested improvement:** walk-scripts.md §3 or §4: a step that changes a setting reads every control of the setting window — including which shape or mode is selected — before its first press, records it in the run's output, and puts back exactly that; a picture meant to show something disappearing frames the rows by their own words, not by the mark that may vanish.
+**Principle:** Capture the whole state before you change any of it — a reading taken after the first change describes the script's world, not the one it must restore; and frame evidence by what stays, not by what you expect to go.
+
+### Observation 1128: Question cards a Fable wrote, then edited by the host, went to him unread
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 221, [AL-LOOK] — a fresh Fable revised the plan and drafted seven question cards; the host staged each case in the app, found three facts the drafts had wrong, and rewrote parts of four cards and the captions itself before publishing the questions page. Numbered past 1126–1127, which open branches hold.
+**Skill:** brainstorming (mockups-on-the-real-app.md, §Showing It)
+**Type:** open-source
+**Phase/Area:** putting a questions page to the owner
+
+**Issue:** The rule that a reader other than the drafter writes the words put to the owner was met for the first draft only. The host's corrections from the pictures — right on the facts — were new wording nobody else read, and the page went out. The owner asked "did Fable review the questions posed to me?"; it had not.
+**Suggested improvement:** In §Showing It: when a picture changes a card's facts after the writer drafted it, the final page (words and pictures together) goes back to a fresh writer-reader before it is published, and the closing report says who read the final words.
+**Principle:** A review covers the text it read. Any edit after the review, however well founded, is unreviewed text: send the final version, not the draft, to the reader.
+
+### Observation 1131: A mark drawn over a try-out doubled the try-out's own mark
+
+**Status:** OPEN
+**Date:** 30 Nov 26
+**Session context:** chat 222, redrawing Q6 of the amendment-look questions page after his D2977 (on the board the line runs under the words only). Numbered past 1129–1130, held by another branch.
+**Skill:** New skill candidate: drawing a proposal over the running app (the questions-page picture scripts)
+**Type:** open-source
+**Phase/Area:** the "A" picture: laying one extra rule over the try-out's rules
+
+**Issue:** The Q6 picture added a box-wide dotted line inside the request's box, assuming the box was a typing box the try-out's word line could not reach. It was a button, so the try-out's own word line already ran under "OL"; the picture showed two lines, and he questioned the long one. Found only when the redraw measured the element: its kind and its computed underline.
+**Suggested improvement:** Before a picture script adds its own mark to an element, it reads and logs what the try-out already draws there (element kind, computed text-decoration and background), and refuses to add a second mark of the same kind; the logged fact goes beside the picture.
+**Principle:** When layering a proposal over existing styling, inspect what the element already shows before adding to it; a mark added blind can double one that is already there, and the reviewer sees the duplicate as the design.
+
+### Observation 1132: A "build unless wrong" line he approved described today's app wrongly
+
+**Status:** OPEN
+**Date:** 30 Nov 26
+**Session context:** chat 222, the amendment-look questions page; the plan's round-2 revision by a fresh Fable
+**Skill:** New skill candidate: drawing a proposal over the running app (the questions-page cards)
+**Type:** open-source
+**Phase/Area:** the "say if wrong" lines of a questions page
+
+**Issue:** One of four "I will build these unless you say one is wrong" lines said a button "keeps its words and takes the new colours". He approved all four. The plan's next revision found the button wears no amendment colour today, so the line implied a change from something that does not exist, and his approval rested on it; the case had to go back to him as a new question. The line had no picture and its claim about today's app was never checked; the page's word check read the words, not the app.
+**Suggested improvement:** Every "say if wrong" line that states what the app does today is checked against the running app (or the code) before the page goes out, and carries a small picture like a card does; a line that changes how something looks is a card, not a line.
+**Principle:** A short "unless you object" item still needs its premise checked: an approval given to a sentence that misdescribes the present is not an approval of the real change.
+
+Met again 30 Nov 26 (chat 223, staging round 4): the plan's card 6 said a jet with all its stores taken off shows nothing today; staging it in the running app showed the whole remark box outlined with its "AL1" tag. Caught only because every card's "today" was pictured from the real app before the page went out. Proposed guard: a card's "Today:" line is written from its own "today" picture, never from the plan's wording.
+
 ### Observation 1115: A pull request's file list from gh stops at 100 files, so a "notes only" judgement made from it can miss a script
 
 **Status:** OPEN

@@ -27,7 +27,7 @@ import { dayDrafts, curDraftId, isDraftVer, draftVerLabel } from '../engine/draf
 import { keyDay } from '../engine/keys'
 import { VCONF } from '../engine/rules'
 import { esc, escMsg, SBDAY, WFOCUS, PFOCUS, DWOPEN, DPREV, AVSHUT, PIOPEN, VWORK, CURPAGE, lateShown, restArmed, unpubArmed, notePub, stSavedOn, displayedBundle } from '../state/view'
-import { shownWarns } from '../engine/warnhide'
+import { shownWarns, hideTitle } from '../engine/warnhide'
 import { canEditSched } from '../state/auth'
 import { mayReadMedicalOf, isMember } from '../state/perms'
 /* who else the scheduler's sign-off boxes offer — a Plan holder and a master admin (R8, D2245): handed to the engine as it loads */
@@ -461,10 +461,10 @@ export function legendHTML(){
     <span><span class="qk" style="background:#E5A83B;color:#12100a">TT</span>tight turn</span>
     <span><span class="qk" style="background:#E5A83B;color:#12100a">A</span>advisory — shift, ground or SANS availability</span>
     <span><span class="qk" style="background:#E5A83B;color:#12100a">CP</span>crew pairing — needs approval</span>
-    <span><span class="qk" style="background:#E5A83B;color:#12100a">B</span>misses flight brief</span>
-    <span><span class="qk" style="background:#E5A83B;color:#12100a">B</span>misses sim brief</span>
-    <span><span class="qk" style="background:#E5A83B;color:#12100a">D</span>misses flight debrief</span>
-    <span><span class="qk" style="background:#E5A83B;color:#12100a">D</span>misses sim debrief</span>
+    <span><span class="qk" style="background:#E5A83B;color:#12100a">B</span>overlap flight brief</span>
+    <span><span class="qk" style="background:#E5A83B;color:#12100a">B</span>overlap sim brief</span>
+    <span><span class="qk" style="background:#E5A83B;color:#12100a">D</span>overlap flight debrief</span>
+    <span><span class="qk" style="background:#E5A83B;color:#12100a">D</span>overlap sim debrief</span>
     <span><span class="qk" style="background:#8A96A3;color:#0B0D10">L</span>long day</span>`;
     /* (the "Sections:" colour key used to sit here — removed on request; each section
        still carries its own coloured left bar, which is self-explanatory in place.) */
@@ -1222,7 +1222,7 @@ export function dayWarnHTML(di:any){
         +`<b>${esc(names)}</b>${names?' — ':''}${escMsg(w.msg||'')}${hid?'':sigNew(w)}</span>`
         /* a hidden line's flag-again is the app's drawn Reset arrow, "put back" as on the Leave War's Reset order (owner D1792 (d),
            8 Nov 26); the ✕ that hides a line stays typed, the app's close-and-remove mark */
-        +(ed?`<button class="witem-mute" data-woff="${di}.${ix}" title="${hid?'Flag this again':'Hide this warning — it flags no puck and is not counted; it comes back if the situation changes'}">${hid?glyphSvg(RESET_INNER,'wmuteico'):'✕'}</button>`:'')
+        +(ed?`<button class="witem-mute" data-woff="${di}.${ix}" title="${hid?'Flag this again':esc(hideTitle(w))}">${hid?glyphSvg(RESET_INNER,'wmuteico'):'✕'}</button>`:'')
         /* THE WAY OUT, BESIDE THE REASON (owner's ruling D19, 22 Sep 26 —
            "indicate that the leave war period doesn't exist, create it"). Only
            this one check carries an action, and only for a scheduler: saying

@@ -337,7 +337,8 @@ describe('a member edits and deletes only their own inputs', () => {
     setSession({ user: 'us', role: 'main' }); setMe(mine.person)
     const d: any = draftOf(other); d.remarks = 'not mine to touch'
     expect(commitInputEdit(other, d)).toBe(false)
-    expect(said.join(' ')).toMatch(/your own/i)
+    /* his D2944 (29 Nov 26): F3's line names who may, never "You can only edit your own inputs" */
+    expect(said.join(' ')).toMatch(/^Only .+ or an admin can change this\.$/)
   })
 
   it("refuses a member deleting someone else's input", () => {
@@ -346,7 +347,7 @@ describe('a member edits and deletes only their own inputs', () => {
     const n = INPUTS.length
     expect(removeInput(other)).toBe(false)
     expect(INPUTS.length, 'nothing was removed').toBe(n)
-    expect(said.join(' ')).toMatch(/your own/i)
+    expect(said.join(' ')).toMatch(/^Only .+ or an admin can delete this input\.$/)   // D2944
   })
 
   it('lets a member edit their OWN input', () => {
