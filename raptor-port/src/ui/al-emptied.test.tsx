@@ -266,6 +266,57 @@ describe('[AL-LOOK] D3011, D3010 — a man taken off a sim seat, or off a row th
   })
 })
 
+/* HIS D3018 (30 Nov 26) ON THE BOARD: any other typed box an amendment empties — a callsign, a mission, a time on a row
+   with nobody on it — keeps the short mark a deleted remark keeps. The board's boxes are <input>s and <textarea>s, which
+   the stylesheet cannot tell are empty where they carry no hint, so the box's builder says so: a marked, empty box with
+   no hint wears `.alemp` (board-html.ts alEmp), and the stylesheet draws the short mark from it (amendretest). */
+describe('[AL-LOOK] D3018 — the board\'s emptied box with no hint', () => {
+  const box = (root: Element, k: string) => root.querySelector(`[data-bfld="${k}"]`)
+  const emp = (e: Element | null) => (e ? (e.classList.contains('alemp') ? 'alemp' : 'plain') : 'none')
+  it('a callsign and a mission emptied: their boxes carry W, N, O and say they are empty; the box beside them does not', () => {
+    const CS = `ff:${MON}.0.0.cs`, MSN = `ff:${MON}.0.0.msn`
+    const r = walk(() => { expect(writeText(CS, '')).toBe(true); expect(writeText(MSN, '')).toBe(true) },
+      () => { const b = board(); return [box(b, CS), box(b, MSN), emp(box(b, CS)), emp(box(b, MSN))] })
+    expect(r.w).toEqual(['W1', 'W1', 'alemp', 'alemp'])
+    expect(r.n).toEqual(['N1', 'N1', 'alemp', 'alemp'])
+    expect(r.o).toEqual(['O1', 'O1', 'alemp', 'alemp'])
+    expect(emp(box(board(), `ff:${MON}.0.0.to`)), 'an untouched box').toBe('plain')
+    const look = el(withDaySnap(MON, alId(1), () => boardHTML(MON, true)))
+    expect([state(box(look, CS)), emp(box(look, CS))], 'a look back at AL1').toEqual(['N1', 'alemp'])
+  })
+  it('a row with nobody on it, both its times emptied: the same; typed again, the box is no longer said empty', () => {
+    const ri = (DAYS[MON] as any).sims.oft.findIndex((r: any) => typeof r.who === 'string' && r.who && !r.p && !r.w)
+    const S = `sr:${MON}.oft.${ri}.str`, E = `sr:${MON}.oft.${ri}.end`
+    const r = walk(() => { expect(writeText(S, '')).toBe(true); expect(writeText(E, '')).toBe(true) },
+      () => { const b = board(); return [box(b, S), box(b, E), emp(box(b, S)), emp(box(b, E))] })
+    expect(r.w).toEqual(['W1', 'W1', 'alemp', 'alemp'])
+    expect(r.o).toEqual(['O1', 'O1', 'alemp', 'alemp'])
+    expect(writeText(S, '1400')).toBe(true)
+    expect(emp(box(board(), S)), 'a time typed again').toBe('plain')
+  })
+  it('a cleared area on the working board (a typed span with no hint) says it is empty; read-only, the plain empty span', () => {
+    expect(AREA, 'the seed has a formation with an area').toBeTruthy()
+    const cell = (root: Element) => root.querySelector(`.areacell[data-area="${AREA.slice(3)}"]`)
+    /* the area box's own write (ui/textedit.ts), as table 11 above */
+    const clear = () => { const [gi, li] = AREA.slice(3).split('.').slice(1).map(Number); const f = (DAYS[MON] as any).waves[gi].formations[li]
+      const was = areaText(f); f.area = ''; schedWrite(SCHED_TYPES.text, () => markEdit(AREA, was, ''), { key: AREA }) }
+    const r = walk(clear, () => { const c = cell(board()); return [c, emp(c), c?.textContent === '' ? 'empty' : 'words'] })
+    expect(r.w).toEqual(['W1', 'alemp', 'empty'])
+    expect(r.n).toEqual(['N1', 'alemp', 'empty'])
+    expect(r.o).toEqual(['O1', 'alemp', 'empty'])
+    const look = el(withDaySnap(MON, alId(1), () => boardHTML(MON, true))).querySelector('.areacell[data-alc]')
+    expect([look?.textContent, emp(look!)], 'a look back: the plain empty span, no class').toEqual(['', 'plain'])
+  })
+  it('a box with a hint keeps the hint\'s way (D3020 for a remark): never .alemp; a draft day: never', () => {
+    const LBL = `sr:${MON}.oft.0.label`
+    walk(() => expect(writeText(LBL, '')).toBe(true), () => [])
+    expect(emp(box(board(), LBL)), 'the sim label, hinted "EP SIM"').toBe('plain')
+    SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.pending = {}; SCHED.changes = {}; SCHED.als = []
+    expect(writeText(`ff:${MON}.0.0.cs`, '')).toBe(true)
+    expect(emp(box(board(), `ff:${MON}.0.0.cs`)), 'a draft day').toBe('plain')
+  })
+})
+
 /* HIS D3015 (30 Nov 26): a jet whose stores are ALL taken off keeps the short mark an emptied remark keeps, where the
    stores were — dotted waiting, solid newest, then the older dot; the remark's own words stay plain. */
 describe('[AL-LOOK] D3015 — a jet\'s stores all taken off', () => {

@@ -650,6 +650,27 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
     for (const x of boxRules) for (const p of parts(x.sel)) if (/linear-gradient\(var\(--alc\)/.test(x.body) && !/repeating/.test(x.body)) expect(p).toContain(':not([data-alo])')
   })
 
+  /* HIS D3018 on the board: any other box an amendment emptied that has NO hint — its builder marks it `.alemp`
+     (board-html.ts alEmp) — keeps the same short mark: the box's own background line where the words were, solid while
+     the newest, dotted while waiting, the small dot once older; not while it is being typed in (:focus), not on a box the
+     missing-time outline already marks (.tg-miss, as the week leaves it). Failed before: no such rule. */
+  it('D3018: the board\'s emptied box with no hint — the short mark, from the builder\'s .alemp', () => {
+    const r = rules()
+    const boxRules = r.filter((x) => parts(x.sel).some((p) => /\.alemp/.test(p)))
+    expect(boxRules.length, 'rules for .alemp').toBeGreaterThan(0)
+    for (const x of boxRules) for (const p of parts(x.sel)) {
+      expect(p, 'never while typed in').toContain(':not(:focus)')
+      if (/input|textarea/.test(p)) expect(p, 'never over the missing-time outline').toContain(':not(.tg-miss)')
+    }
+    /* the working board's cleared area (a typed span): the short line after it, its older mark the dot */
+    expect(boxRules.some((x) => parts(x.sel).some((p) => /^span\.alemp:empty/.test(p) && /::after$/.test(p)) && /border-bottom\s*:[^;]*var\(--alc\)/.test(x.body)), 'the span\'s short line').toBe(true)
+    const sel = (re: RegExp, body: RegExp) => boxRules.some((x) => parts(x.sel).some((p) => re.test(p)) && body.test(x.body))
+    expect(sel(/\[data-alc\]:not\(\[data-alo\]\)/, /background-image\s*:\s*linear-gradient\(var\(--alc\)/), 'solid while the newest').toBe(true)
+    expect(sel(/\[data-aln\]/, /background-image\s*:\s*repeating-linear-gradient\([^;]*var\(--alc\)/), 'dotted while waiting').toBe(true)
+    expect(sel(/\[data-alo\]/, /background-image\s*:\s*radial-gradient\([^;]*var\(--alc\)/), 'the older dot').toBe(true)
+    for (const x of boxRules) for (const p of parts(x.sel)) if (/linear-gradient\(var\(--alc\)/.test(x.body) && !/repeating/.test(x.body)) expect(p).toContain(':not([data-alo])')
+  })
+
   /* HIS D3013: a request once out — the week's name in the colour with the solid line while newest; the board's pill its
      own colours with the line; neither pill nor button coloured by the generic rule */
   it('D3013: a request once out — the week\'s name coloured and lined while newest, the board\'s pill only lined', () => {

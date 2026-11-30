@@ -54,7 +54,7 @@ import { shiftWeek } from './weeknav'
 import { oilModeOn, dayBarHTML, toggleOilMode, toggleOilItem, toggleOilPerson, setOilBlanket, oilBlanketOn, oilItemMasked, oilItemCellHTML, oilItemHistName, oilPersonSays, DAY_EARNS_NOTHING, inertSays, placeholderWhy } from './oilmode'
 import { rowItemKey } from '../engine/oil'
 import { oilReadPass } from '../engine/oilev'
-import { sbNotesPanel, sbProgPanel, sbSlot, sbDutyPanel, sbSimRowsPanel, sbGroundPanel, sbInputsGroupPanel, sbSansPanel, sbUnavailPanel, labelToTitle, titleToLabel, titleToKind, sbGrip, sbNudge, rowMove, sbSortBtn, boxHTML } from './board-html'
+import { sbNotesPanel, sbProgPanel, sbSlot, sbDutyPanel, sbSimRowsPanel, sbGroundPanel, sbInputsGroupPanel, sbSansPanel, sbUnavailPanel, labelToTitle, titleToLabel, titleToKind, sbGrip, sbNudge, rowMove, sbSortBtn, boxHTML, alEmp } from './board-html'
 import { followVisible } from './vvfollow'
 import { screenBox } from './kbscroll'
 
@@ -341,8 +341,10 @@ function boardHTMLBody(di: number, pv?: boolean) {
         <div class="sb-bcell sb-rb">${
           /* every line has its rally box — a standby line too, above its B (owner D1036, D1040, 19 Oct 26), with no
              suggestion (rlSug, D1039) and no fault of its own (boxFaults is empty on a standby wave) */
-          `<input class="tm${rlSug ? ' sugbox' : ''}${dashCls}" data-bfld="${fp}.rl"${alAttr(`${fp}.rl`)}${dis}${sugAttr(rlSug)}${dashAttr}${rlFaultAtt(boxFaults, li, fp)} aria-label="Rally" value="${esc(fmtHM(f.rl))}">`}<input class="tm${brSug ? ' sugbox' : ''}${dashCls}" data-bfld="${fp}.br"${alAttr(`${fp}.br`)}${dis}${sugAttr(brSug)}${dashAttr} value="${esc(fmtHM(f.br))}"></div>
-        <div class="sb-bcell sb-tl"><input class="tm${badCls}"${badAtt} data-bfld="${fp}.to"${alAttr(`${fp}.to`)}${dis} value="${esc(fmtHM(f.to))}"><input class="tm${badCls}"${badAtt} data-bfld="${fp}.ld"${alAttr(`${fp}.ld`)}${dis} value="${esc(fmtHM(f.ld))}"></div>
+          /* …and an emptied box with no hint (no suggestion, no standby dash) says it is empty, as boxHTML's do (D3018 —
+             board-html.ts alEmp) */
+          `<input class="tm${rlSug ? ' sugbox' : ''}${dashCls}${alEmp(alAttr(`${fp}.rl`), f.rl, rlSug || sa)}" data-bfld="${fp}.rl"${alAttr(`${fp}.rl`)}${dis}${sugAttr(rlSug)}${dashAttr}${rlFaultAtt(boxFaults, li, fp)} aria-label="Rally" value="${esc(fmtHM(f.rl))}">`}<input class="tm${brSug ? ' sugbox' : ''}${dashCls}${alEmp(alAttr(`${fp}.br`), f.br, brSug || sa)}" data-bfld="${fp}.br"${alAttr(`${fp}.br`)}${dis}${sugAttr(brSug)}${dashAttr} value="${esc(fmtHM(f.br))}"></div>
+        <div class="sb-bcell sb-tl"><input class="tm${badCls}${alEmp(alAttr(`${fp}.to`), f.to)}"${badAtt} data-bfld="${fp}.to"${alAttr(`${fp}.to`)}${dis} value="${esc(fmtHM(f.to))}"><input class="tm${badCls}${alEmp(alAttr(`${fp}.ld`), f.ld)}"${badAtt} data-bfld="${fp}.ld"${alAttr(`${fp}.ld`)}${dis} value="${esc(fmtHM(f.ld))}"></div>
         <div class="sb-seatpair">${sbSlot(di, key + '.p', 'p', a.p, stoRO)}${sbSlot(di, key + '.w', 'w', a.w, stoRO)}</div>
         <div class="sb-rcell"${alAttr(`st:${key}`)}>
           ${sa ? saBadgesHTML(key, a, !stoRO, true) : ''}
@@ -382,8 +384,11 @@ function boardHTMLBody(di: number, pv?: boolean) {
       const areaTxt = areaText(f), timeTxt = atimeText(f)
       if (roleAccess || !(mvRO && !areaTxt && !timeTxt))
         fly += `<div class="sb-area"${missionTracking()?` data-role-formation="${esc(f.rid||'')}" data-role-day="${di}"`:''}><span class="fa-lb">AREA</span>`
-          + `<span class="areacell"${alAttr(`ar:${di}.${gi}.${li}`)} ${mvRO ? '' : `contenteditable="true" spellcheck="false" data-area="${di}.${gi}.${li}"`}>${esc(areaTxt)}</span>`
-          + `<span class="timecell"${alAttr(`at:${di}.${gi}.${li}`)} ${mvRO ? '' : `contenteditable="true" spellcheck="false" data-atime="${di}.${gi}.${li}"`}>${esc(timeTxt)}</span></div>`
+          /* a cleared area on the working board is a typed box with no hint (the week's grey "—" is the edit page's
+             alone): its builder says it is empty, as the board's other boxes do (D2975, D3018 — board-html.ts alEmp);
+             read-only it is a plain empty span the stylesheet already marks */
+          + `<span class="areacell${mvRO ? '' : alEmp(alAttr(`ar:${di}.${gi}.${li}`), areaTxt)}"${alAttr(`ar:${di}.${gi}.${li}`)} ${mvRO ? '' : `contenteditable="true" spellcheck="false" data-area="${di}.${gi}.${li}"`}>${esc(areaTxt)}</span>`
+          + `<span class="timecell${mvRO ? '' : alEmp(alAttr(`at:${di}.${gi}.${li}`), timeTxt)}"${alAttr(`at:${di}.${gi}.${li}`)} ${mvRO ? '' : `contenteditable="true" spellcheck="false" data-atime="${di}.${gi}.${li}"`}>${esc(timeTxt)}</span></div>`
     } })
     fly += `</div>`
   })

@@ -258,8 +258,9 @@ export function sbProgPanel(d:any,di:any,pv?:any,ro?:any){
            the duty/sim/ground rows already use; the .sb-arow textarea CSS grows
            it. Same funnel key, so nothing downstream changes. */
         +sbName(di,'ain',`ap:${di}.${ri}.prog`,x.prog,'',ro)
-        +`<input class="atm" data-bfld="ap:${di}.${ri}.str"${alAttr(`ap:${di}.${ri}.str`)}${ro?' disabled':''} value="${esc(fmtHM(x.str))}">`
-        +`<input class="atm" data-bfld="ap:${di}.${ri}.end"${alAttr(`ap:${di}.${ri}.end`)}${ro?' disabled':''} value="${esc(fmtHM(x.end))}">`
+        /* (hand-built time boxes, so the emptied-box word, alEmp, is asked here as boxHTML asks it — D3018) */
+        +((m:string)=>`<input class="atm${alEmp(m,x.str)}" data-bfld="ap:${di}.${ri}.str"${m}${ro?' disabled':''} value="${esc(fmtHM(x.str))}">`)(alAttr(`ap:${di}.${ri}.str`))
+        +((m:string)=>`<input class="atm${alEmp(m,x.end)}" data-bfld="ap:${di}.${ri}.end"${m}${ro?' disabled':''} value="${esc(fmtHM(x.end))}">`)(alAttr(`ap:${di}.${ri}.end`))
         /* no "all" ghost on an empty people cell (owner, 26 Aug 26 — "if no
            puck is there, just assume that no one is planned for that line").
            The engine already reads it that way (whoArr matches named people
@@ -395,7 +396,14 @@ function oilWin(r:any):[number,number]|null{
   const e=en<st?en+1440:en;
   return e>st?[st,e]:null;
 }
+/* [AL-LOOK] HIS D3018 (30 Nov 26): a typed box an amendment EMPTIED — a callsign, a mission, a time on a row with nobody
+   on it — keeps the short mark a deleted remark keeps. A box with a hint shows the hint where the words were and the
+   stylesheet reads it (`:placeholder-shown`, his D3020 for a remark); a box with NO hint is an <input> or <textarea> the
+   stylesheet cannot tell is empty, so its builder says so here: marked (`alAttr`'s data-alc / data-aln in its attributes),
+   empty and hintless → `alemp`, from which scheduler/04-pucks-sections.css draws the short mark. */
+export const alEmp=(attrs:any,v:any,hint?:any)=>(!hint&&/ data-al[cn]=/.test(String(attrs||''))&&!String(v==null?'':v).trim())?' alemp':''
 export function boxHTML(cls:any,attrs:any,v:any,ph:any){
+  cls=String(cls)+alEmp(attrs,v,ph)
   const p=ph?` placeholder="${ph}"`:'';
   if(/(^|\s)(atm|tm)(\s|$)/.test(cls))return `<input class="${cls}" ${attrs} value="${esc(fmtHM(v))}"${p}>`;
   return `<textarea rows="1" class="${cls}" ${attrs}${p}>\n${esc(v||'')}</textarea>`;
