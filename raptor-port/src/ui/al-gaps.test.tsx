@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+/* [AL-LOOK] STEP 7 — [AL-MARK-GAPS] (plan 2026-11-27-al-look-plan.md §3 step 7; roll-call 24, 24a, 24b). A change counted
+   and listed as pending on a published day that wore no amendment mark in any look:
+   - a wave's Traffic (its airspace bookings, filed under `tr:<day>.<wave>` by the Traffic window, Modals.tsx airEdit):
+     the word "Traffic" on the wave's button takes the colour and line (his D2976) on EVERY page that shows the day —
+     Edit Schedule, View-only Sched, the working board — and where the board draws no button (a look back, a read-only
+     board) the word "Traffic" itself, marked, a word not a button (his D3014, narrowing D2976).
+   Each in its three states: waiting (data-aln), newest (data-alc), older (data-alc + data-alo); nothing on a draft day. */
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { DAYS } from '../engine/data'
+import { INPUTS } from '../engine/inputs'
+import { SCHED, signOf, setDayApproved, markEdit } from '../engine/publish'
+import { validate } from '../engine/validate'
+import { initStore, writeText } from '../state/store'
+import { commitPublishALDay, schedWrite, SCHED_TYPES } from '../state/sched-commit'
+import { setSession } from '../state/auth'
+import { setPage, DPREV, VWORK, setUnpubArm, setRestArm } from '../state/view'
+import { dayHTML, viewDayHTML, withDaySnap } from './html'
+import { boardHTML } from './board'
+
+const MON = 0
+const TRAFFIC = `tr:${MON}.0`, TIME = `gr:${MON}.0.str`
+let pristine: any[], inputs0: string
+
+const sign = (di: number) => { const g = signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump' }
+const publishDay = (di: number) => { sign(di); setDayApproved(di, true) }
+const publishAL = (di: number) => { sign(di); expect((commitPublishALDay(di) as any).ok, 'AL published').toBe(true) }
+const el = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return d }
+const weekEdit = () => { setPage('editsched'); return el(dayHTML(MON, true, true)) }
+const board = () => { setPage('editsched'); return el(boardHTML(MON)) }
+const viewFace = () => { setPage('viewsched'); try { return el(viewDayHTML(MON)) } finally { setPage('editsched') } }
+const alId = (n: number) => SCHED.als.find((a: any) => +a.di === MON && +a.seq === n).id
+const state = (e: Element | null | undefined) => !e ? 'none'
+  : e.getAttribute('data-aln') ? `W${e.getAttribute('data-aln')}` : e.getAttribute('data-alc') ? `${e.getAttribute('data-alo') ? 'O' : 'N'}${e.getAttribute('data-alc')}` : 'unmarked'
+/* the published day, the change waiting (W1), out as AL1 (N1), then AL2 changes something else (O1) */
+function walk(change: () => void, read: () => (Element | null | undefined)[]) {
+  publishDay(MON)
+  change()
+  const w = read().map(state)
+  publishAL(MON)
+  const n = read().map(state)
+  writeText(TIME, '0915'); publishAL(MON)
+  const o = read().map(state)
+  return { w, n, o }
+}
+
+beforeAll(() => {
+  initStore()
+  setSession({ user: 'ad', role: 'admin' } as any)
+  pristine = structuredClone(DAYS)
+  inputs0 = JSON.stringify(INPUTS)
+})
+beforeEach(() => {
+  DAYS.length = 0; structuredClone(pristine).forEach((d: any) => DAYS.push(d))
+  INPUTS.length = 0; JSON.parse(inputs0).forEach((i: any) => INPUTS.push(i))
+  SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}; SCHED.als = []
+  SCHED.al = 0; SCHED.dayOK = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.orig = {}; SCHED.cur = {}
+  SCHED.drafts = {}; SCHED.curDraft = {}; SCHED.retired = {}; SCHED.correcting = {}
+  DPREV.clear(); VWORK.clear()
+  setUnpubArm(null); setRestArm(null, null)
+  setPage('editsched')
+  validate()
+})
+
+/* The outside squadron's typed sim crew name (a sim row's free-text `who`) is NOT built here: no screen types it, and a
+   change of it that arrives through the text funnel (`sr:<day>.<kind>.<row>.who`) leaves no mark to read — the day's
+   check of its waiting marks (engine/drafts.ts) drops that key, because the day's record files the crew name inside the
+   row's label key (engine/restore.ts). Which key it should be marked under is an engine question, left for the host. */
+
+describe('[AL-LOOK] step 7 — a wave\'s changed Traffic (D2976, D3014)', () => {
+  /* the Traffic window's own write (Modals.tsx airEdit): the list changed in place, its key marked, one command */
+  const setTraffic = (lines: string[]) => {
+    const w = (DAYS[MON] as any).waves[0], was = ((w.traffic || []) as string[]).join(' · ')
+    schedWrite(SCHED_TYPES.text, () => { w.traffic = lines; markEdit(TRAFFIC, was, lines.join(' · ')) }, { key: TRAFFIC })
+  }
+  const btn = (root: Element) => root.querySelector(`.airbtn[data-air="${MON}|0"]`)
+  it('the "Traffic" button on Edit Schedule, View-only Sched and the working board carries W, N, O', () => {
+    const r = walk(() => setTraffic(['R2501 0900-1100 FL100-250']), () => {
+      VWORK.add(MON); const draft = btn(viewFace()); VWORK.clear()
+      return [btn(weekEdit()), draft, btn(viewFace()), btn(board())]
+    })
+    expect(r.w, 'waiting: Edit Schedule, the working draft, the issued face (unmarked), the board').toEqual(['W1', 'W1', 'unmarked', 'W1'])
+    expect(r.n).toEqual(['N1', 'N1', 'N1', 'N1'])
+    expect(r.o).toEqual(['O1', 'O1', 'O1', 'O1'])
+    expect(btn(weekEdit())?.textContent, 'its words unchanged').toBe('Traffic')
+  })
+  it('a look back on the board: the word "Traffic", marked, not a button; an untouched wave shows none, as today', () => {
+    walk(() => setTraffic(['R2501 0900-1100 FL100-250']), () => [])
+    const look = el(withDaySnap(MON, alId(1), () => boardHTML(MON, true)))
+    expect(look.querySelector('.airbtn'), 'no button in a look').toBeNull()
+    const word = look.querySelector('.airw')
+    expect(word?.textContent).toBe('Traffic')
+    expect(word?.tagName, 'a word, not a button').toBe('SPAN')
+    expect(state(word), 'AL1, that look\'s newest').toBe('N1')
+    expect(look.querySelectorAll('.airw').length, 'only the changed wave').toBe(1)
+  })
+  it('a draft day: no mark on the button', () => {
+    setTraffic(['R2501 0900-1100 FL100-250'])
+    expect(state(btn(weekEdit()))).toBe('unmarked')
+    expect(state(btn(board()))).toBe('unmarked')
+  })
+})

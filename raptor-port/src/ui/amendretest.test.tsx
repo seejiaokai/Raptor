@@ -662,6 +662,16 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
     expect(generic.sel, 'the read-only pill (a span) keeps its own colours').toContain(':not(.sbi-ty)')
   })
 
+  /* [AL-LOOK] STEP 7 (his D2976, D3014): the Traffic button is a <button>, which the word rules do not name — its own rules
+     give it the colour and the line, solid while newest, dotted while waiting, none once older. Failed before: none. */
+  it('step 7: a changed Traffic — the button\'s word in the colour, solid newest, dotted waiting', () => {
+    const r = rules()
+    const has = (re: RegExp, body: RegExp) => r.some((x) => parts(x.sel).some((p) => re.test(p)) && body.test(x.body))
+    expect(has(/\.airbtn:is\(\[data-alc\],\[data-aln\]\)/, /(^|;)\s*color\s*:\s*var\(--alc\)/), 'the colour').toBe(true)
+    expect(has(/\.airbtn\[data-alc\]:not\(\[data-alo\]\)/, /underline\s+solid\s+var\(--alc\)/), 'solid while newest').toBe(true)
+    expect(has(/\.airbtn\[data-aln\]/, /underline\s+dotted\s+var\(--alc\)/), 'dotted while waiting').toBe(true)
+  })
+
   /* the board's sim "+" boxes now wear the emptied mark (D3011): the small place's box rule must leave them their own size */
   it('D3011: the small empty place\'s box rule leaves the board\'s dashed "+" boxes alone', () => {
     const box = rules().filter((x) => /width\s*:\s*min\(var\(--puck-w\)/.test(x.body) && /algone/.test(x.sel))

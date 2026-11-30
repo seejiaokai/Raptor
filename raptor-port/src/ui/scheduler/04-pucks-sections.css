@@ -677,6 +677,17 @@ button.ntx.inpedit[data-alc]{color:var(--alc)}   /* the week's name (.ntx), neve
 button.inpedit[data-alc]:not([data-alo]),
 .sbi-ty[data-alc]:not([data-alo]){
   text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+/* A WAVE'S CHANGED TRAFFIC (his D2976, D3014; [AL-LOOK] step 7): the word "Traffic" on the wave's button takes the
+   amendment's colour and line, as any changed word, on every page that draws the button — a <button>, which the word
+   rules above do not name. Colour and line only: the button keeps its size, edge and ground. Where the board draws no
+   button (a look back, a read-only board) the word itself stands, marked (.airw, a span the word rules colour and line),
+   at the button's own letter size. */
+.airbtn:is([data-alc],[data-aln]){color:var(--alc)}
+.airbtn[data-alc]:not([data-alo]){
+  text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+.airbtn[data-aln]{
+  text-decoration:underline dotted var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+.airw{font-size:10px;font-weight:600;letter-spacing:.03em;padding:3px 0;white-space:nowrap}
 /* A JET WHOSE STORES CHANGED (the remark cell carries the stores' mark): the remark's own words did not change and keep
    their look; the stores chips take the amendment's colour — their own 1px edge solid once out, dotted while waiting —
    and the red "CX", the "!" flag and the "standalone" tag beside them keep theirs (the try-out he picked, D2619). */
