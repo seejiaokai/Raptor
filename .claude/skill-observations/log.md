@@ -2057,6 +2057,8 @@ Met again 30 Nov 26 (chat 223, staging round 4): the plan's card 6 said a jet wi
 **Suggested improvement:** in the shipping steps' "bring main in": before `git merge`, compare both sides' new ruling numbers (each side's full rows); renumber clashes in a commit of their own with `Docs-guard-allow: D<old>` trailers; only then merge.
 **Principle:** A merge helper that reads one side from its last commit cannot see fixes staged in the merge itself; settle what it compares before the merge starts.
 
+Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both sides; the merge reset, the renumber committed first, then the merge redone. Also met: the `Docs-guard-allow:` lines must sit in the SAME last paragraph as `Co-Authored-By:` (a blank line between them hides them from git's trailer reader), and a limit raised inside a merge commit that brings `main`'s app code is refused — raise it in a docs-only commit after. Proposed guard: the rulings tool's `--merge` prints the clash list before any merge is started (a `--precheck` against `origin/main`).
+
 ### Observation 1117: A questions page drafted while its pictures were still being drawn named nine files that never existed
 
 **Status:** OPEN

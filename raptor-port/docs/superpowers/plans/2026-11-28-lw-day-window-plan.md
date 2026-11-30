@@ -1071,6 +1071,8 @@ the area files (`leave-war.md`, `inputs.md`, `scheduler.md`, `people-accounts.md
 
 ## 8. Questions the build hits
 
+**D2993's list (chat 226, 1 Dec 26):** every combination of entries on one day, by a fresh Fable — `raptor-port/docs/superpowers/specs/2026-12-01-day-window-combinations.md`: 53 settled cases the build follows and the walk takes as scenarios, 12 OPEN cells (O1–O12) put to him before build A, findings F1–F6.
+
 ### Folded questions (from the build sheet's "Still open, for later rounds") — asked only as the build reaches each
 
 | Folded | Where the plan hits it | What the build does meanwhile |
