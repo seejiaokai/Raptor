@@ -7310,7 +7310,8 @@ first bullet.)*
   none); the wording is `ui/awardwords.ts`, shared with the bid sheet's Clear; an
   award beneath leave goes too, whatever the leave; one Undo brings every award
   back. A block holding ONLY awards now offers Delete (it is not an empty box) and
-  never Move (an award is dated the day he earned it and never moves). On a
+  never Move (an award is dated the day he earned it and never moves — D260, narrowed 1 Dec 26 by D3021: an award's own
+  card in the day window gets Move, not yet built). On a
   published war the approved leave in the block stays (finished paperwork) and the
   note SAYS it was skipped even when the award beside it went. The bid sheet's
   one-day **Clear**, and its range Clear, follow the same rule: on a day or span
@@ -10146,7 +10147,9 @@ a flex sibling and squeezed in beside the number it explains.
   defaultAwardHalf`) — and the admin may pick either. Unpicked, the store writes that default per person. Every
   read-back names it: "half a day, afternoon" on the day's detail and the member's own award window, "HO — OIL award,
   morning" on the day's list, the date's "AM" / "PM" on the tracker's line.
-- **Its date is fixed (D260's reading):** an award never moves; one on the wrong day is deleted and given again. The
+- **Its date is fixed (D260's reading):** an award never moves; one on the wrong day is deleted and given again. (Narrowed 1
+  Dec 26 by D3021: an award's own card in the Leave War's day window gets Move — not yet built; the tracker's editor keeps
+  the date read only.) The
   tracker's editor shows the date read only on an award (a correction keeps its date editor), and the store refuses a
   changed date — and a change of sign (an award never becomes a correction).
 - **The reason:** the tracker's form and the figures bar still require one for OIL; the grid's +OIL panel never has
@@ -12326,7 +12329,8 @@ Its open day is its own listener set — opening, stepping, or a bid placed with
   his ⋯ holding Attach alone — in the bid window, the drag window and the closed day's note (there a whole day, as it has
   no Duration row). The ⋯'s hover names what it holds.
 - **A commitment under Unavailable on the grid (D1357, D1370, D1375):** any input the schedule draws under Unavailable
-  (`acc:'u'`) is shown by its kind's letters — OTH, ATCH, TRG, MTG, PERS, APPT, DTY, EVT — outlined (`.k-unav`: fill
+  (`acc:'u'`) is shown by its kind's letters — OTH, ATCH, TRG, MTG, PERS, APPT, DTY, EVT; since his D2954 (not built)
+  only OTH and ATCH can still stand there — outlined (`.k-unav`: fill
   rgba(232,237,242,.05), edge 1.5px rgba(200,212,228,.78), words #E8EDF2), four letters a step smaller (`.w4`), and counts
   him out 1 or 0.5. A whole-day one opens the day's list for everyone, its remarks read only; a half-day one opens the
   bid window on the free half with one line — its box, "Morning" / "Afternoon", its words, "change it on the Inputs page"
@@ -12347,7 +12351,9 @@ Its open day is its own listener set — opening, stepping, or a bid placed with
 - **The Inputs window (D1368, D1369, D1373):** an Other asks "Goes to" — Ground Programme (amber) or Unavailable (red),
   the picked one solid with dark words, ordinary letters, 36 tall, a grey line under it; an Attach asks "To". A course and
   an Attach are filed under Unavailable by themselves (D1372, D1374). On the schedule every commitment offers "→ Ground ·
-  → Unavail" after a Reject (D1357). A rejected Other's window picks neither and reads "Rejected by a scheduler"; only a
+  → Unavail" after a Reject (D1357) — **to change (his D2954, 29 Nov 26, not built — [LW-UNAVAIL-COMMIT-NOT-SHOWN]):
+  a Training, Meeting, Personal, Appointment, Duty or Event goes on the Ground Programme only, its rejected row offering
+  one "Accept"; an Other, a course, an Attach and an overseas duty keep the pair.** A rejected Other's window picks neither and reads "Rejected by a scheduler"; only a
   scheduler moves it (the designer's G5). Goes to is not offered once ALL AVAIL / ALL is among the people picked (G3), and
   such an Other lands on the programme. `ui/inputtitle.test.tsx`, `leavewar/otherunavail.test.tsx`.
 

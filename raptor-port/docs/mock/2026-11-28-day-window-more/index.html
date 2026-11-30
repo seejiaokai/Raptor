@@ -1,0 +1,653 @@
+<title>Day Window Questions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #eef2f6;
+    --line: #d5dce5;
+    --text: #17202b;
+    --muted: #55637a;
+    --accent: #0b7f96;
+    --accent-soft: #e2f3f6;
+    --rec: #0f6b4f;
+    --rec-soft: #e4f4ec;
+    --rec-line: #9fd3bd;
+    --accent-line: #8fcbd6;
+    --warn: #8a5a00;
+    --warn-soft: #fbf1dc;
+    --shot-bg: #0c1118;
+    --shadow: 0 1px 2px rgba(20, 30, 45, .08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1220;
+      --surface: #111a2b;
+      --surface-2: #162236;
+      --line: #25344d;
+      --text: #e8edf2;
+      --muted: #9aa9bd;
+      --accent: #3fd0e6;
+      --accent-soft: #10303c;
+      --rec: #6fdcae;
+      --rec-soft: #103227;
+      --rec-line: #1f5a45;
+      --accent-line: #1f5c6b;
+      --warn: #f0c065;
+      --warn-soft: #33280f;
+      --shot-bg: #070b12;
+      --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b1220;
+    --surface: #111a2b;
+    --surface-2: #162236;
+    --line: #25344d;
+    --text: #e8edf2;
+    --muted: #9aa9bd;
+    --accent: #3fd0e6;
+    --accent-soft: #10303c;
+    --rec: #6fdcae;
+    --rec-soft: #103227;
+    --warn: #f0c065;
+    --warn-soft: #33280f;
+    --shot-bg: #070b12;
+    --shadow: none;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, -apple-system, "SF Pro Text", "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding-block: 24px 56px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.01em; }
+  h2 { font-size: 20px; line-height: 1.25; margin: 44px 0 12px; letter-spacing: -.005em; }
+  h3 { font-size: 18px; line-height: 1.3; margin: 0 0 4px; }
+  h4 {
+    font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--muted); margin: 20px 0 4px; font-weight: 600;
+  }
+  p { margin: 0 0 10px; }
+  .lede { color: var(--muted); margin-bottom: 18px; }
+  .kicker {
+    font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600; margin-bottom: 6px;
+  }
+  .quote { font-style: normal; color: var(--text); background: var(--surface-2); border-radius: 4px; padding: 0 4px; }
+
+  /* What to look at now */
+  .now {
+    background: var(--surface);
+    border: 1px solid var(--accent-line);
+    border-radius: 10px;
+    padding: 16px 16px 6px;
+    box-shadow: var(--shadow);
+  }
+  .now h2 { margin: 0 0 4px; font-size: 18px; }
+  .now ol { list-style: none; margin: 10px 0 0; padding: 0; }
+  .now li { border-top: 1px solid var(--line); }
+  .now a {
+    display: grid; grid-template-columns: 28px 1fr; gap: 8px;
+    padding: 12px 0; color: inherit; text-decoration: none;
+  }
+  .now .n {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent);
+    font-weight: 700; font-size: 14px; display: grid; place-items: center; margin-top: 1px;
+  }
+  .now .q { font-weight: 600; }
+  .now .r { color: var(--rec); display: block; font-weight: 500; }
+  .how { font-size: 14px; color: var(--muted); margin: 12px 0 10px; }
+
+  /* A question */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 16px 8px;
+    margin: 0 0 18px;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 12px;
+  }
+  .card .num {
+    display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
+  }
+  .rec {
+    background: var(--rec-soft);
+    border: 1px solid var(--rec-line);
+    border-radius: 8px;
+    padding: 12px 14px 4px;
+    margin: 16px 0 14px;
+  }
+  .rec h4 { color: var(--rec); margin-top: 0; }
+  .choice { margin: 0 0 10px; padding: 0; list-style: none; }
+  .choice li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; }
+  .choice b { display: block; }
+  .cost { color: var(--warn); }
+
+  /* Pictures */
+  figure { margin: 14px 0 16px; }
+  .shot {
+    display: block; width: 100%; padding: 10px; margin: 0;
+    background: var(--shot-bg); border: 1px solid var(--line); border-radius: 8px;
+    cursor: zoom-in; text-align: center; font: inherit; color: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .shot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .shot img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 4px; }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  figcaption b { color: var(--text); font-weight: 600; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .pair figure { margin: 0; }
+  .pair + figcaption, .pairnote { font-size: 14px; color: var(--muted); margin: 6px 0 16px; }
+  .zoomhint { font-size: 13px; color: var(--muted); margin: -4px 0 14px; }
+
+  /* Fixes */
+  .fix { border-top: 1px solid var(--line); padding: 16px 0 4px; }
+  .fix:first-of-type { border-top: 0; padding-top: 4px; }
+  .fix p { margin-bottom: 8px; }
+  .says, .true { display: block; }
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: 1px 7px; border-radius: 4px; margin-right: 6px; vertical-align: 1px;
+  }
+  .tag.s { background: var(--warn-soft); color: var(--warn); }
+  .tag.t { background: var(--rec-soft); color: var(--rec); }
+
+  /* Small points */
+  details {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 0 16px; box-shadow: var(--shadow);
+  }
+  summary {
+    cursor: pointer; padding: 14px 0; font-weight: 600; list-style: none;
+    display: flex; justify-content: space-between; gap: 12px; align-items: center;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "Show"; color: var(--accent); font-weight: 600; font-size: 14px; }
+  details[open] summary::after { content: "Hide"; }
+  .small { list-style: none; margin: 0; padding: 0 0 8px; counter-reset: sp; }
+  .small li {
+    counter-increment: sp; border-top: 1px solid var(--line);
+    padding: 12px 0 12px 34px; position: relative;
+  }
+  .small li::before {
+    content: counter(sp); position: absolute; left: 0; top: 12px;
+    width: 24px; text-align: right; color: var(--muted); font-weight: 600; font-size: 14px;
+  }
+  .small .r { display: block; color: var(--rec); font-weight: 500; margin-top: 2px; }
+  .small .r.change { color: var(--warn); }
+
+  .next { list-style: none; margin: 0; padding: 0; }
+  .next li { border-top: 1px solid var(--line); padding: 10px 0; }
+  .next li:first-child { border-top: 0; }
+  .foot { font-size: 14px; color: var(--muted); margin-top: 28px; }
+
+  /* Lightbox */
+  .lb {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    background: rgba(4, 8, 14, .94); overflow: auto; -webkit-overflow-scrolling: touch;
+    padding: 56px 12px 24px; cursor: zoom-out;
+  }
+  .lb.on { display: block; }
+  .lb img { display: block; margin: 0 auto; max-width: none; border-radius: 4px; }
+  .lb-close {
+    position: fixed; top: 10px; right: max(12px, env(safe-area-inset-right, 0px)); z-index: 51;
+    height: 36px; padding: 0 14px; border-radius: 18px;
+    border: 1px solid #3a4a63; background: #162236; color: #e8edf2;
+    font: 600 14px Inter, -apple-system, "Segoe UI", sans-serif; cursor: pointer;
+  }
+  .lb-close:focus-visible { outline: 2px solid #3fd0e6; outline-offset: 2px; }
+
+  @media (max-width: 380px) {
+    .pair { grid-template-columns: 1fr; }
+  }
+
+  /* Round 2 */
+  :root { --new: #fff1bf; --new-text: #5c4300; --new-line: #e2c25a; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --new: #4a3a0c; --new-text: #ffe08a; --new-line: #7a611a; }
+  }
+  :root[data-theme="dark"] { --new: #4a3a0c; --new-text: #ffe08a; --new-line: #7a611a; --rec-line: #1f5a45; --accent-line: #1f5c6b; }
+  .tagnew {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    padding: 1px 7px; border-radius: 4px; background: var(--new); color: var(--new-text); vertical-align: 1px;
+  }
+  mark { background: var(--new); color: var(--new-text); border-radius: 3px; padding: 0 2px; }
+  .card.isnew { border-color: var(--new-line); }
+  .done {
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 16px 6px; margin-top: 14px;
+  }
+  .done h2 { margin: 0 0 6px; font-size: 16px; }
+  .done ul { margin: 0 0 8px; padding-left: 20px; font-size: 15px; }
+  .done li { margin-bottom: 6px; }
+  .card.pts { padding-top: 4px; }
+  .card.pts .small li:first-child { border-top: 0; }
+  h2[id] { scroll-margin-top: 12px; }
+  .small.e li { padding-left: 42px; }
+  .small.e li::before { content: "E" counter(sp); width: 32px; text-align: left; }
+  .fix figure { margin-bottom: 10px; }
+  @media (max-width: 560px) { .pair.stack { grid-template-columns: 1fr; } }
+  .second { border: 1px solid var(--new-line); border-radius: 8px; padding: 12px 14px 4px; margin: 14px 0; }
+  .second h4 { margin-top: 0; color: var(--new-text); }
+  .second p:last-child { margin-bottom: 4px; }
+  .shot.tall img { max-height: 520px; width: auto; }
+  .shot.crop img { width: 100%; aspect-ratio: 1143 / 560; object-fit: cover; object-position: 0 84%; }
+  details.answered { margin-top: 28px; }
+  details.answered ul { margin: 0 0 12px; padding-left: 20px; font-size: 15px; }
+  details.answered li { margin-bottom: 6px; }
+</style>
+
+<div class="wrap">
+
+  <div class="kicker">TALON · Leave War · round 6 · 1 Dec 26</div>
+  <h1>The new day window: what is settled, and fourteen new questions</h1>
+  <p class="lede">Your answers of today settle everything the last round asked (the list below). A fresh check then went through every mix of entries one day can hold: each tap, what it does and the words it shows. Most follow from your rulings. Twelve do not, and they are the new questions, Q21 to Q32. Two more are about the drawing and the words, Q33 and Q34. None of the new day window is built yet. Only what is new since the last round is highlighted in yellow.</p>
+
+  <section class="now" aria-labelledby="now-h">
+    <h2 id="now-h">What to look at now</h2>
+    <ol>
+      <li><a href="#q21"><span class="n">Q21</span><span><span class="q">A medical's card: can its pencil change it into something else?</span> <span class="tagnew">New</span> <span class="r">Recommended: A, no pencil, the window icon only.</span></span></a></li>
+      <li><a href="#q22"><span class="n">Q22</span><span><span class="q">Leave placed on hours a medical already holds.</span> <span class="tagnew">New</span> <span class="r">Recommended: A, refused, with one line saying why.</span></span></a></li>
+      <li><a href="#q23"><span class="n">Q23</span><span><span class="q">Can a course or an overseas duty be half a day on the Leave War?</span> <span class="tagnew">New</span> <span class="r">Recommended: A, yes, on its card.</span></span></a></li>
+      <li><a href="#q24"><span class="n">Q24</span><span><span class="q">An admin changes the kind of a bid still waiting: does it get approved?</span> <span class="tagnew">New</span> <span class="r">Recommended: A, it stays pending.</span></span></a></li>
+      <li><a href="#q25"><span class="n">Q25</span><span><span class="q">A refused bid changed to another kind or half.</span> <span class="tagnew">New</span> <span class="r">Recommended: A, it goes back to pending.</span></span></a></li>
+      <li><a href="#q26"><span class="n">Q26</span><span><span class="q">Post out and Post in inside a card's ⋯.</span> <span class="tagnew">New</span> <span class="r">Recommended: A, only under "＋ Add".</span></span></a></li>
+      <li><a href="#q27"><span class="n">Q27</span><span><span class="q">One leave replacing two leaves: whose remarks and Documents stay?</span> <span class="tagnew">New</span> <span class="r">Recommended: A, all of them.</span></span></a></li>
+      <li><a href="#q28"><span class="n">Q28</span><span><span class="q">The very same leave added again.</span> <span class="tagnew">New</span> <span class="r">Recommended: A, nothing changes, one line says why.</span></span></a></li>
+      <li><a href="#q29"><span class="n">Q29</span><span><span class="q">A range of days picked across a day that already holds leave.</span> <span class="tagnew">New</span> <span class="r">Recommended: A, that day is skipped, as today.</span></span></a></li>
+      <li><a href="#q30"><span class="n">Q30</span><span><span class="q">A several-day entry changed for all its days lands on leave on another day.</span> <span class="tagnew">New</span> <span class="r">Recommended: A, one amber line naming that day.</span></span></a></li>
+      <li><a href="#q31"><span class="n">Q31</span><span><span class="q">A group's entry changed for everyone lands on one man's own leave.</span> <span class="tagnew">New</span> <span class="r">Recommended: A, one amber line naming the man.</span></span></a></li>
+      <li><a href="#q32"><span class="n">Q32</span><span><span class="q">Two short leaves in the same morning: what do they cost?</span> <span class="tagnew">New</span> <span class="r">Recommended: A, half a day in all, as today.</span></span></a></li>
+      <li><a href="#q33"><span class="n">Q33</span><span><span class="q">About the drawing: a refusal shown as an amber line.</span> <span class="tagnew">New</span> <span class="r">Recommended: A, the app's refusal look instead.</span></span></a></li>
+      <li><a href="#q34"><span class="n">Q34</span><span><span class="q">About the words: a member's approved leave goes back to pending and nothing says so.</span> <span class="tagnew">New</span> <span class="r">Recommended: A, add a few words to the line.</span></span></a></li>
+    </ol>
+    <p class="how">Answer in the chat, for example "all as recommended", or "Q24 B, rest as recommended". Tap a picture to see it full size. Yellow outlines and numbers on a picture point at what the caption talks about. Words marked <span class="tagnew">New wording</span> have not been shown to you before.</p>
+  </section>
+
+  <!-- ============ Settled ============ -->
+  <section class="card isnew" id="settled" aria-labelledby="settled-h">
+    <span class="num">Settled · <span class="tagnew">New</span></span>
+    <h3 id="settled-h">Settled: what will be built</h3>
+    <ul class="choice">
+      <li>A change in one card that clashes with another card: one amber line names both; the second tap replaces both, any other tap cancels.</li>
+      <li>A leave added with "＋ Add" over a leave on the same hours keeps the old leave's remarks and Document.</li>
+      <li>An admin moves an OIL award only from its own card's Move. It goes alone; whatever else is on its day stays.</li>
+      <li>When a dragged block is moved, any OIL award in it stays where it is.</li>
+      <li>Only an admin sees Move on an award; a member's own award stays read only. The move goes into the change history, and Undo takes it back.</li>
+      <li>The Leave War grid marks where each month starts with a thin cyan line down the grid, through the date row, on a phone and a desktop. No tint, no box.</li>
+      <li>The order of building: "+ New period" first; then this day window; then the schedule's "To review" list. The last two wait until the multi-squadron work is live.</li>
+      <li>On a set-hours leave, Whole day, AM or PM drop the hours with no question first. An admin's card shows those three buttons and both icons too.</li>
+      <li>Tapping a leave's lit hours button opens the leave's own window, the one the Inputs page uses, to change the times.</li>
+      <li>An admin's change of half follows his Auto-approve switch, as a change of kind does: switch off, the approved leave goes back to pending.</li>
+      <li>When a member deletes his approved leave, the admins' Approvals list shows "Approved leave deleted by Ranger".</li>
+      <li>The bell tells a member when an admin changes the kind or the half of his leave, and whether that left it pending.</li>
+      <li>A member looking at another man's day sees the cards read only, with no icons.</li>
+      <li>A refused bid's card, as drawn.</li>
+      <li>The card of OIL the schedule earned no longer says "given by Weekend/PH".</li>
+      <li>A past day counts as closed: a member's approved leave there shows only its remarks and Document, no pencil.</li>
+      <li>When a bid is replaced it just leaves the admins' Approvals list; nobody running the Leave War is told.</li>
+    </ul>
+  </section>
+
+  <!-- ============ Q21 (O1) ============ -->
+  <article class="card isnew" id="q21">
+    <span class="num">Q21 · <span class="tagnew">New</span></span>
+    <h3>A medical's card: can its pencil change it into something else?</h3>
+    <p><b>When it happens:</b> rarely. An admin goes through a man's day on the Leave War and finds a medical there, perhaps entered as the wrong kind.</p>
+    <p><b>Example:</b> Cutter (member) has OML on Wed 11 Nov. Hex (admin) opens that day. A leave's or a course's card has the window icon and the pencil, and a tap under the pencil replaces the entry. A medical is never deleted on the Leave War today.</p>
+    <ul class="choice">
+      <li><b>A · recommended: the window icon only, like an OIL award.</b> Nothing in the day window replaces a medical; its kind is changed in its own window.</li>
+      <li><b>B · the pencil too.</b> <span class="cost">Tapping LL there twice would replace the medical with leave, a way round "never deleted here".</span></li>
+    </ul>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q21-medical-card-phone.png" alt="On a phone. Cutter's day, Wed 11 Nov: his OML card, Whole day, with only the window icon at its right (1), no pencil; its Remarks and Document; no Move or Delete; + Add folded below."></button><figcaption>As recommended: Cutter's OML with the window icon only (1). No pencil, no Move, no Delete.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q21-medical-card-desktop.png" alt="On a desktop. The same OML card: the window icon only (1), + Add folded."></button><figcaption>The same on a desktop.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- ============ Q22 (O2) ============ -->
+  <article class="card isnew" id="q22">
+    <span class="num">Q22 · <span class="tagnew">New</span></span>
+    <h3>Leave placed on hours a medical already holds</h3>
+    <p><b>When it happens:</b> now and then. An admin placing leave for a man whose medical was entered first, for example a leave request that came in late.</p>
+    <p><b>Example:</b> Cutter (member) has OML on Wed 11 Nov. Hex (admin) opens "＋ Add" and taps LL. Your rule says a clashing tap turns amber and the second tap replaces what is there, but also that a medical is never deleted on the Leave War.</p>
+    <ul class="choice">
+      <li><b>A · recommended: refused, one line, no second tap.</b> "OML holds 11 Nov, so leave can’t go on it" <span class="tagnew">New wording</span>. Where the medical holds only the morning: "OML (AM) holds 11 Nov, so leave can’t go on those hours" <span class="tagnew">New wording</span>. The same when a card's change would land on a medical.</li>
+      <li><b>B · amber: the second tap replaces the medical with the leave.</b> <span class="cost">A medical would then be removed on the Leave War.</span></li>
+    </ul>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q22-leave-on-medical-phone.png" alt="On a phone. Cutter's OML card on Wed 11 Nov; below it the Add part open, Whole day picked, LL tapped (1); under the leave buttons a grey line with a red no-entry sign: OML holds 11 Nov, so leave can't go on it (2)."></button><figcaption>LL tapped (1): the refusal line (2), in the app's refusal look (Q33). Nothing changes, no second tap.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q22-leave-on-medical-desktop.png" alt="On a desktop. The same: LL tapped (1), the refusal line (2)."></button><figcaption>The same on a desktop.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- ============ Q23 (O3) ============ -->
+  <article class="card isnew" id="q23">
+    <span class="num">Q23 · <span class="tagnew">New</span></span>
+    <h3>Can a course or an overseas duty be half a day on the Leave War?</h3>
+    <p><b>When it happens:</b> now and then. A man's course turns out to be only a morning, or an admin changes a half-day leave into a course.</p>
+    <p><b>Example:</b> Hex (admin) opens Cutter's (member) whole-day course on Mon 14 Dec, presses its pencil and taps AM. Today a course filed from the Leave War is always whole days, and the Inputs page has no half for one either; but every card's pencil shows Whole day · AM · PM, and the amber lines you approved speak of a "PM course".</p>
+    <figure><button class="shot tall" type="button"><img src="img/r13b-course-pencil-phone.png" alt="On a phone. The course's pencil lit (1): Whole day, AM, PM, Pick a range, the 8 leave buttons with none lit (2), CSE, OD, Grant OIL."></button><figcaption>A course's pencil (1): Whole day · AM · PM at the top.</figcaption></figure>
+    <ul class="choice">
+      <li><b>A · recommended: yes, on its card.</b> AM or PM makes it a half day, counted half a day away; a half-day leave changed into a course keeps its half. A new course added with "＋ Add" stays whole days.</li>
+      <li><b>B · no: always whole days.</b> <span class="cost">AM and PM do nothing on a course's card, and a morning's leave changed into a course becomes a whole day.</span></li>
+    </ul>
+  </article>
+
+  <!-- ============ Q24 (O4) ============ -->
+  <article class="card isnew" id="q24">
+    <span class="num">Q24 · <span class="tagnew">New</span></span>
+    <h3>An admin changes the kind of a bid still waiting: does it get approved?</h3>
+    <p><b>When it happens:</b> often while bidding is open. An admin tidies the bids, changing a kind for a man who asked for it.</p>
+    <p><b>Example:</b> Cutter's (member) LL bid on Wed 2 Dec is pending. Hex (admin), his Auto-approve on, taps OL twice on its card. Your rulings say what Auto-approve does to approved leave, not to a bid still waiting.</p>
+    <figure><button class="shot tall" type="button"><img src="img/r02-pending-phone.png" alt="On a phone. Cutter's pending LL, Sister's wedding: the window icon and the lit pencil (1); Approve, Refuse, Move, Delete; Whole day, AM, PM, Pick a range; the 8 leave buttons; CSE, OD, Grant OIL and more (2); then + Add folded (3)."></button><figcaption>A pending bid's card: Approve stands beside the leave buttons.</figcaption></figure>
+    <ul class="choice">
+      <li><b>A · recommended: it stays pending.</b> Changing a kind is not deciding it; Approve is one tap away on the same card.</li>
+      <li><b>B · it follows Auto-approve: switch on, it becomes approved.</b> <span class="cost">An admin tidying a bid would approve it without meaning to.</span></li>
+    </ul>
+  </article>
+
+  <!-- ============ Q25 (O5) ============ -->
+  <article class="card isnew" id="q25">
+    <span class="num">Q25 · <span class="tagnew">New</span></span>
+    <h3>A refused bid changed to another kind or half</h3>
+    <p><b>When it happens:</b> now and then, after a refusal. The man asks for a different kind of leave on the same day instead.</p>
+    <p><b>Example:</b> Cutter's (member) LL bid on Wed 23 Dec was refused. He opens its card and changes it to OL. Its card shows the leave buttons, but nothing says what state the changed bid is in.</p>
+    <figure><button class="shot tall" type="button"><img src="img/r15-refused-phone.png" alt="On a phone. A refused LL: Approve, Refused lit, Move, Delete (1); its buttons open below."></button><figcaption>A refused bid's card (1), its buttons open below.</figcaption></figure>
+    <ul class="choice">
+      <li><b>A · recommended: it goes back to pending, whoever changes it.</b> It is a new ask.</li>
+      <li><b>B · it stays refused, now as OL.</b> <span class="cost">He would have to delete it and bid again to be asked about.</span></li>
+    </ul>
+  </article>
+
+  <!-- ============ Q26 (O6) ============ -->
+  <article class="card isnew" id="q26">
+    <span class="num">Q26 · <span class="tagnew">New</span></span>
+    <h3>Post out and Post in inside a card's ⋯</h3>
+    <p><b>When it happens:</b> rarely. An admin posting a man out or in, from his day on the Leave War.</p>
+    <p><b>Example:</b> Hex (admin) presses the pencil on Cutter's (member) LL card and opens its ⋯. Every other button there replaces that LL. Post out and Post in replace nothing: they open the posting's own sheet.</p>
+    <figure><button class="shot tall" type="button"><img src="img/r02-pending-phone.png" alt="On a phone. Cutter's pending LL with its pencil lit; the last row CSE, OD, Grant OIL and the ⋯ button (2)."></button><figcaption>The card's last row: CSE, OD, Grant OIL and the ⋯ (2).</figcaption></figure>
+    <ul class="choice">
+      <li><b>A · recommended: a card's ⋯ holds Attach and Other only.</b> Post out and Post in stay in the ⋯ under "＋ Add".</li>
+      <li><b>B · keep them in every ⋯.</b> <span class="cost">The only two buttons in a card that do not replace it.</span></li>
+    </ul>
+  </article>
+
+  <!-- ============ Q27 (O7) ============ -->
+  <article class="card isnew" id="q27">
+    <span class="num">Q27 · <span class="tagnew">New</span></span>
+    <h3>One leave replacing two leaves: whose remarks and Documents stay?</h3>
+    <p><b>When it happens:</b> now and then. A man with leave in the morning and the afternoon decides on one kind for the whole day.</p>
+    <p><b>Example:</b> Cutter (member) has an AM LL, remark "Dentist", and a PM OL, remark "Flight 6pm" with a ticket attached. Hex (admin) adds a whole-day CCL over both. You ruled that a leave replacing one leave keeps its remarks; two at once, or a change that reaches another card, is not ruled.</p>
+    <ul class="choice">
+      <li><b>A · recommended: nothing is lost.</b> The remarks are joined and every Document kept, as when an input replaces a bid. The line: "Replaces Cutter’s AM LL and PM OL with a whole-day CCL. Tap CCL again to go ahead." <span class="tagnew">New wording</span></li>
+      <li><b>B · the replaced leaves' remarks and Documents go.</b> <span class="cost">The line would add "and removes their remarks and Documents".</span></li>
+    </ul>
+    <p class="pairnote">The same answer holds when Hex makes the AM LL a whole day and it replaces the PM OL.</p>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q27-one-replaces-two-phone.png" alt="On a phone. Cutter's Tue 1 Dec: his AM LL card, remark Dentist (1); his PM OL card, remark Flight 6pm, with Ticket.pdf attached (2); the Add part open, Whole day picked, CCL amber (3); the amber line: Replaces Cutter's AM LL and PM OL with a whole-day CCL. Tap CCL again to go ahead. (4)"></button><figcaption>His AM LL, "Dentist" (1), and PM OL, "Flight 6pm" with its ticket (2). CCL tapped once (3): the amber line names both (4).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q27-one-replaces-two-desktop.png" alt="On a desktop. The same day: the two cards (1, 2), CCL amber (3), the amber line (4)."></button><figcaption>The same on a desktop.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- ============ Q28 (O8) ============ -->
+  <article class="card isnew" id="q28">
+    <span class="num">Q28 · <span class="tagnew">New</span></span>
+    <h3>The very same leave added again</h3>
+    <p><b>When it happens:</b> rarely: a mis-tap, or an admin not noticing the leave is already there.</p>
+    <p><b>Example:</b> Cutter (member) has a whole-day LL on Tue 8 Dec. Hex (admin) opens "＋ Add", Whole day picked, and taps LL. By the clash rule it would turn amber, but replacing a leave with the same leave changes nothing.</p>
+    <ul class="choice">
+      <li><b>A · recommended: nothing changes; one line says why, no second tap.</b> "Cutter already has a whole-day LL" <span class="tagnew">New wording</span></li>
+      <li><b>B · amber like any clash.</b> <span class="cost">Two taps that change nothing.</span></li>
+    </ul>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q28-same-leave-again-phone.png" alt="On a phone. Cutter's whole-day LL card on Tue 8 Dec; the Add part open, Whole day picked, LL tapped (1); under the leave buttons a grey line with a red no-entry sign: Cutter already has a whole-day LL (2)."></button><figcaption>The same LL tapped again (1): one line (2), in the refusal look (Q33). Nothing changes.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q28-same-leave-again-desktop.png" alt="On a desktop. The same: LL tapped (1), the line (2)."></button><figcaption>The same on a desktop.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- ============ Q29 (O9) ============ -->
+  <article class="card isnew" id="q29">
+    <span class="num">Q29 · <span class="tagnew">New</span></span>
+    <h3>A range of days picked across a day that already holds leave</h3>
+    <p><b>When it happens:</b> now and then. An admin places a few days of leave in one go, and one of those days is already taken.</p>
+    <p><b>Example:</b> Hex (admin) picks Wed 9 to Sat 12 Dec with Pick a range and taps LL for Cutter (member), who has an OL on Thu 10 Dec. Today the range skips that day and says so.</p>
+    <ul class="choice">
+      <li><b>A · recommended: it skips the held day and says so, as today.</b> To replace that OL, he does it on that day itself.</li>
+      <li><b>B · amber: the second tap replaces the OL too.</b> <span class="cost">One tap could replace leave on a day he is not looking at.</span></li>
+    </ul>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q29-range-skips-day-phone.png" alt="On a phone. Cutter's window, part of it: Pick a range reads 9 Dec 26 to 12 Dec 26; the calendar with 9 to 12 Dec picked and Thu 10 marked (2); LL tapped; the amber line: 1 day not written: already holding leave or a medical. (1)"></button><figcaption>The real window today, after the tap: Wed 9 to Sat 12 Dec picked, LL tapped. Thu 10 (2), his OL, is skipped and keeps its OL; the other three days got LL. The line (1) is the app's own words today. It does not name the day.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q29-range-skips-day-desktop.png" alt="On a desktop. The same: the range 9 to 12 Dec, Thu 10 marked (2), the line (1)."></button><figcaption>The same on a desktop.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- ============ Q30 (O10) ============ -->
+  <article class="card isnew" id="q30">
+    <span class="num">Q30 · <span class="tagnew">New</span></span>
+    <h3>A several-day entry changed for all its days lands on leave on another day</h3>
+    <p><b>When it happens:</b> rarely. A course over several days is cancelled and an admin turns it into leave.</p>
+    <p><b>Example:</b> Cutter (member) has a course Mon 7 to Thu 10 Dec, and an AM CCL on Wed 9 Dec. Hex (admin) opens Mon 7 Dec, keeps "All 4 days" picked and changes the course to LL. On Wed 9 Dec that lands on the CCL, which is not in the window he is looking at.</p>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q30-all-days-lands-phone.png" alt="On a phone. Cutter's course, Mon 7 to Thu 10 Dec, opened on Mon 7: its pencil lit; All 4 days picked (1); Whole day lit; LL amber (2); the amber line: Changes this course to LL on all 4 days and replaces Cutter's AM CCL on Wed 9 Dec. Tap LL again to go ahead. (3)"></button><figcaption>"All 4 days" picked (1), LL tapped once (2): the amber line names Wed 9 Dec (3), a day not in this window.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q30-all-days-lands-desktop.png" alt="On a desktop. The same: All 4 days (1), LL amber (2), the line (3)."></button><figcaption>The same on a desktop.</figcaption></figure>
+    </div>
+    <ul class="choice">
+      <li><b>A · recommended: one amber line naming the day.</b> "Changes this course to LL on all 4 days and replaces Cutter’s AM CCL on Wed 9 Dec. Tap LL again to go ahead." <span class="tagnew">New wording</span></li>
+      <li><b>B · that day is left out.</b> <span class="cost">The course stays on Wed 9 Dec beside the CCL, and he must change that day by hand.</span></li>
+    </ul>
+  </article>
+
+  <!-- ============ Q31 (O11) ============ -->
+  <article class="card isnew" id="q31">
+    <span class="num">Q31 · <span class="tagnew">New</span></span>
+    <h3>A group's entry changed for everyone lands on one man's own leave</h3>
+    <p><b>When it happens:</b> rarely. A course shared by several men is cancelled and an admin turns it into leave for all of them.</p>
+    <p><b>Example:</b> Cutter, Ghost and Dash (members) share a course on Mon 21 Dec; Ghost also has his own AM LL that day. Hex (admin) changes the course to OL for "3 pax".</p>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q31-group-lands-phone.png" alt="On a phone. Cutter's Mon 21 Dec: the course for Cutter, Ghost and Dash, its pencil lit; 3 pax picked (1); OL amber (2); the amber line: Changes this course to OL for 3 pax and replaces Ghost's AM LL. Tap OL again to go ahead. (3)"></button><figcaption>"3 pax" picked (1), OL tapped once (2): the amber line names Ghost (3), whose own AM LL it would replace.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q31-group-lands-desktop.png" alt="On a desktop. The same: 3 pax (1), OL amber (2), the line (3)."></button><figcaption>The same on a desktop.</figcaption></figure>
+    </div>
+    <ul class="choice">
+      <li><b>A · recommended: one amber line naming the man.</b> "Changes this course to OL for 3 pax and replaces Ghost’s AM LL. Tap OL again to go ahead." <span class="tagnew">New wording</span></li>
+      <li><b>B · Ghost is left out.</b> <span class="cost">His course stays beside his LL, and he must be changed by hand.</span></li>
+    </ul>
+  </article>
+
+  <!-- ============ Q32 (O12) ============ -->
+  <article class="card isnew" id="q32">
+    <span class="num">Q32 · <span class="tagnew">New</span></span>
+    <h3>Two short leaves in the same morning: what do they cost?</h3>
+    <p><b>When it happens:</b> rarely. A man takes two short spells of leave in one morning, say an appointment and then an errand.</p>
+    <p><b>Example:</b> Ranger (member) has LL 08:00–10:00 and OL 10:00–11:00 on Tue 8 Dec. They do not overlap, so both stand. Today the morning is charged once, to the longer leave; your newer rule says each set-hours leave counts half a day.</p>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q32-two-short-leaves-phone.png" alt="On a phone. Ranger (member) on his own Tue 8 Dec: two cards, Approved LL 08:00 to 10:00 (1) and Approved OL 10:00 to 11:00 (2), each with the window icon and the pencil, Move and Delete; + Add folded."></button><figcaption>Ranger (member) on his own day: two cards, LL 08:00–10:00 (1) and OL 10:00–11:00 (2).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q32-two-short-leaves-desktop.png" alt="On a desktop. The same two cards (1, 2)."></button><figcaption>The same on a desktop.</figcaption></figure>
+    </div>
+    <ul class="choice">
+      <li><b>A · recommended: as today.</b> Half a day comes off his LVE in all, and the day counts half a day away.</li>
+      <li><b>B · each counts half a day.</b> <span class="cost">A whole day off his LVE for three hours away.</span></li>
+    </ul>
+  </article>
+
+  <!-- ============ Q33: refusals drawn amber ============ -->
+  <article class="card isnew" id="q33">
+    <span class="num">Q33 · <span class="tagnew">New</span> · about the drawing</span>
+    <h3>A refusal shown as an amber line</h3>
+    <p><b>When it happens:</b> each time the window says no to a tap, as Q22 and Q28 recommend: leave tapped on a medical's hours, or the same leave tapped again.</p>
+    <p><b>Example:</b> Hex (admin) taps LL on Cutter's (member) OML day. The line "OML holds 11 Nov, so leave can’t go on it" would be drawn in amber. But on this window an amber line means "tap again to go ahead", and a second tap here does nothing.</p>
+    <figure><button class="shot tall" type="button"><img src="img/r20-add-replaces-phone.png" alt="On a phone. Cutter's AM LL card closed; the Add part open with Whole day picked, LL amber, and the amber line: Replaces Cutter's AM LL with a whole-day LL. Tap LL again to go ahead."></button><figcaption>What amber means on this window: tap again (1, 2).</figcaption></figure>
+    <ul class="choice">
+      <li><b>A · recommended: the app's refusal look, not amber.</b> The look the app already gives a refusal elsewhere, so nobody taps again.</li>
+      <li><b>B · amber like the others.</b> <span class="cost">It invites a second tap that does nothing.</span></li>
+    </ul>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q33-refusal-beside-amber-phone.png" alt="On a phone, two parts of the window side by side. Left, marked 1, Refused, no second tap: the leave buttons, then a grey line with a red no-entry sign: OML holds 11 Nov, so leave can't go on it. Right, marked 2, Amber, tap again: the leave buttons with CCL amber, then the amber line: Replaces Cutter's AM LL and PM OL with a whole-day CCL. Tap CCL again to go ahead."></button><figcaption>Left (1): a refusal in the look the app already gives a refused change, a grey line with a red no-entry sign. Right (2): amber, which asks for a second tap.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="../2026-12-01-day-window-qs/img/q33-refusal-beside-amber-desktop.png" alt="On a desktop, the same two side by side: the refusal (1) and the amber line (2)."></button><figcaption>The same on a desktop.</figcaption></figure>
+    </div>
+  </article>
+
+  <!-- ============ Q34: back to pending, unsaid ============ -->
+  <article class="card isnew" id="q34">
+    <span class="num">Q34 · <span class="tagnew">New</span> · about the words</span>
+    <h3>A member's approved leave goes back to pending, and nothing says so</h3>
+    <p><b>When it happens:</b> often while bidding is open. A member changes or replaces his own approved leave on the Leave War.</p>
+    <p><b>Example:</b> Ranger (member) has an approved AM LL on Wed 16 Dec. He opens "＋ Add", picks Whole day and taps LL. The line reads "Replaces Ranger’s AM LL with a whole-day LL. Tap LL again to go ahead." He taps again, and his leave is pending, waiting for an admin again. The line never told him.</p>
+    <figure><button class="shot tall" type="button"><img src="img/r20-add-replaces-phone.png" alt="On a phone. The Add part open with Whole day picked, LL amber, and the amber line: Replaces Cutter's AM LL with a whole-day LL. Tap LL again to go ahead."></button><figcaption>The kind of line the words would go into (2), drawn here for an admin.</figcaption></figure>
+    <ul class="choice">
+      <li><b>A · recommended: add a few words to the line, whenever approved leave would go back to pending.</b> Draft, to be checked by a fresh reviewer: "Replaces Ranger’s AM LL with a whole-day LL and sends it back to pending. Tap LL again to go ahead." <span class="tagnew">New wording · draft</span> And for a change of kind: "Changes this LL to OL and sends it back to pending. Tap OL again to go ahead." <span class="tagnew">New wording · draft</span></li>
+      <li><b>B · leave the line as it is.</b> <span class="cost">He learns only from the card afterwards.</span></li>
+    </ul>
+    <p class="pairnote">A change of half alone is one tap with no line, so these words would not reach it.</p>
+  </article>
+
+  <!-- ============ The drawings of what will be built ============ -->
+  <article class="card" id="drawings">
+    <span class="num">Drawings</span>
+    <h3>The day window as it will be built</h3>
+    <p>How it opens: a day with one leave opens with that leave's pencil lit and its buttons showing; a day with more entries, or one entry that is not leave, opens with every card closed; an empty day shows the add buttons at once. "＋ Add" stays folded until tapped, and opening it closes any open pencil. Every card has the window icon (its own full window) and the pencil (change it right here; it opens every button, CSE, OD and Grant OIL too, and a tap there replaces that entry). An OIL award has the window icon only; OIL the schedule earned has neither. Hex (admin) is looking unless the caption says otherwise.</p>
+    <h4>A day with one leave: opens with its buttons showing</h4>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="img/r02-pending-phone.png" alt="On a phone. Cutter's pending LL, Sister's wedding: the window icon and the lit pencil (1); Approve, Refuse, Move, Delete; Whole day, AM, PM, Pick a range; the 8 leave buttons; CSE, OD, Grant OIL and more (2); then + Add folded (3)."></button><figcaption>A pending bid: the two icons (1), every button under the pencil (2), "＋ Add" folded (3).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r03-inputs-leave-phone.png" alt="On a phone. Cutter's approved LL from the Inputs page: Move and Delete only in the buttons row (1), the pencil's buttons open below."></button><figcaption>From the Inputs page: Move and Delete only (1).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r04-morning-taken-phone.png" alt="On a phone. Cutter's approved AM LL with its buttons open, AM lit; + Add folded below (1)."></button><figcaption>A morning taken; the afternoon is added from "＋ Add" (1).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r04b-afternoon-add-open-phone.png" alt="On a phone. The AM LL card closed, its pencil unlit (1); the Add part open below with Whole day, AM, PM lit, Pick a range (2), the leave buttons and CSE, OD, Grant OIL."></button><figcaption>"＋ Add" tapped: the card's pencil closes (1); Whole day and AM stay pressable (2).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r15-refused-phone.png" alt="On a phone. A refused LL: Approve, Refused lit, Move, Delete (1); its buttons open below."></button><figcaption>A refused bid (1).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r07-member-hours-phone.png" alt="On a phone. Ranger (member) on his own LL, 10:00 to 15:00: the hours button lit (1); no Approve or Refuse; no Grant OIL in his buttons."></button><figcaption>Ranger (member) on his own set-hours leave (1). No Grant OIL for a member.</figcaption></figure>
+    </div>
+    <h4>Several days, set hours, several people</h4>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="img/r05-several-days-phone.png" alt="On a phone. Ghost's mornings, 14 to 18 Dec: All 5 days and Wed 16 (1) above Approved, Refuse, Move, Delete; AM lit; the leave buttons."></button><figcaption>Several days (Ghost, WSO): the day buttons (1).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r06-hours-several-days-phone.png" alt="On a phone. Ghost's 10:00 to 15:00 over five days, the hours button lit (1)."></button><figcaption>Set hours over several days (1).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r08-admin-hours-phone.png" alt="On a phone. Cutter's 10:00 to 15:00 LL seen by Hex: Whole day, AM, PM and the lit hours button (1)."></button><figcaption>An admin on a set-hours leave (1).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r16-busy-day-phone.png" alt="On a phone. A busy day: the manning line names four amber and red rows (1); Ghost's several-day leave below, open."></button><figcaption>A busy manning line (1).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r09-group-phone.png" alt="On a phone. The group LL for Cutter, Ghost and Dash, Family trip: 3 pax and Cutter (1); the buttons open."></button><figcaption>A group, whole day: 3 pax or Cutter alone (1).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r10-group-hours-days-phone.png" alt="On a phone. The group, 10:00 to 15:00, three days: 3 pax, Cutter, All 3 days, Mon 21 in one row (1)."></button><figcaption>A group over several days with set hours: the fullest card (1).</figcaption></figure>
+    </div>
+    <h4>Set hours: the hours button opens the leave's own window</h4>
+    <p>Hex opens Ranger's LL on Tue 8 Dec, 10:00 to 15:00, and taps the lit hours button (left). The leave's own window, the same one the Inputs page uses, opens over the Leave War (right), its times ready to change (1, 2). He presses Save; the card's hours button reads the new hours. On your iPhone the two time boxes open the iPhone's own time wheel.</p>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="img/r07-member-hours-clean-phone.png" alt="On a phone. Ranger's LL card: Whole day, AM and PM, and the lit hours button 10:00 to 15:00 across columns 3 and 4."></button><figcaption>The card: the hours button across columns 3 and 4.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/q7b-tap-hours-phone.png" alt="On a phone. The window LL, Ranger, Tue 8 Dec: Person Ranger, Type LL, Duration with Custom lit, start 10:00 and end 15:00 marked 1 and 2, Document, Remarks, the dates calendar with 8 lit, Delete and Save."></button><figcaption>After the tap: the times to change (1, 2), then Save.</figcaption></figure>
+    </div>
+    <h4>More than one entry, or one that is not leave: every card closed</h4>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="img/r19-two-closed-phone.png" alt="On a phone. Cutter's AM LL and PM course, both closed, each with the window icon and the pencil (1, 2); + Add folded (3)."></button><figcaption>A leave and a course: the same two icons on each (1, 2).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r11-oil-and-bid-phone.png" alt="On a phone. Cutter's OIL award with the window icon only (1) and Move and Delete in its buttons row (2); his pending LL below, closed."></button><figcaption>An OIL award: window icon only (1), Move and Delete (2).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r12-od-and-oil-phone.png" alt="On a phone. Cutter's overseas duty with both icons, his OIL award with the window icon, + Add folded (1)."></button><figcaption>An overseas duty with an OIL award (1: add more).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r13-course-phone.png" alt="On a phone. Cutter's whole-day course, closed, with both icons (1); + Add folded."></button><figcaption>A course alone opens closed (1).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r13b-course-pencil-phone.png" alt="On a phone. The course's pencil lit (1): Whole day, AM, PM, Pick a range, the 8 leave buttons with none lit (2), CSE, OD, Grant OIL."></button><figcaption>The course's pencil (1): every button, a tap replaces the course (2).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r14-oil-earned-phone.png" alt="On a phone. Cutter's earned OIL: no icons, no buttons, only Show on the schedule (1)."></button><figcaption>OIL the schedule earned: no icons (1).</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r01-empty-day-phone.png" alt="On a phone. Cutter's free Tue 1 Dec: the Add heading (1), Remarks, Whole day, AM, PM, Pick a range, the leave buttons."></button><figcaption>An empty day: the add buttons at once (1).</figcaption></figure>
+    </div>
+    <h4>The amber lines: first tap shows the line, second tap goes ahead</h4>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="img/r20-add-replaces-phone.png" alt="On a phone. Cutter's AM LL card closed; the Add part open with Whole day picked, LL amber, and the amber line: Replaces Cutter's AM LL with a whole-day LL. Tap LL again to go ahead."></button><figcaption>A leave added over a leave (1, 2): the new one keeps the old one's remarks.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r23-clash-other-card-phone.png" alt="On a phone. Cutter's Tue 1 Dec: the AM LL card closed; the course card's pencil open, Whole day picked, OL amber, and the amber line: Whole-day OL replaces this course and Cutter's AM LL. Tap OL again to go ahead."></button><figcaption>A change that lands on another card (1, 2): the second tap replaces both.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r21-change-below-zero-phone.png" alt="On a phone. Cutter's AM LL pencil open, OL amber reading 0 (1), the line: Changes this LL to OL and takes Cutter to −0.5 OL. Tap OL again to go ahead. (2)"></button><figcaption>A change that also takes him below zero: one line, two taps. Its example is corrected just below.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r22-course-to-leave-phone.png" alt="On a phone. The course card's pencil open, PM lit, LL amber (1), the line: Changes this course to LL and removes its remarks. Tap LL again to go ahead. (2)"></button><figcaption>A course changed to leave: its remarks go, and the line says so.</figcaption></figure>
+    </div>
+    <div class="second" id="correction">
+      <h4>A correction to approved example lines <span class="tagnew">New</span></h4>
+      <p><mark>Two example lines you approved named the balance "−0.5 OL" and "−0.5 LL". The app has no OL or LL balance: both come off LVE, and the app's own line already says "−3 LVE". So the lines will say LVE, for example "Changes this course to LL, removes its remarks and takes Cutter to −0.5 LVE. Tap LL again to go ahead."</mark></p>
+      <p><mark>Changing an LL to an OL takes nothing more off his LVE, so that change can never show the below-zero part. The drawing above will be redrawn with a kind that has its own balance: "Changes this LL to CCL and takes Cutter to −0.5 CCL. Tap CCL again to go ahead."</mark></p>
+    </div>
+    <h4>Also built as drawn</h4>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="img/s06-also-since-phone.png" alt="On a phone. Approvals' Also since you last looked: Approved leave deleted by Ranger."></button><figcaption>Approvals: a member deleted his approved leave.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/s07-bell-lines-phone.png" alt="On a phone. The bell's list with three new lines at the top."></button><figcaption>The bell: an admin changed the kind or the half of his leave, and whether that left it pending.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/s09-member-other-day-phone.png" alt="On a phone. A member looking at another man's day: cards with no buttons."></button><figcaption>A member on another man's day: read only, no icons.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r15-refused-clean-phone.png" alt="On a phone. A refused bid's card."></button><figcaption>A refused bid.</figcaption></figure>
+    </div>
+    <h4>Month marks on the Leave War grid</h4>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="img/m-E-phone.png" alt="On a phone. A thin cyan line down the grid at Sun 1 Nov, through the date row."></button><figcaption>On a phone: the cyan line where November starts.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/m-E-desktop.png" alt="On a desktop. Cyan lines at 1 Nov and 1 Dec, no tint."></button><figcaption>On a desktop: a line at each month's start.</figcaption></figure>
+    </div>
+    <h4>The other two builds</h4>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="img/p1-periods-clean-phone.png" alt="On a phone. The period list open: + New period on the first line, then JAN - DEC 26 ticked and JAN - DEC 27."></button><figcaption>"+ New period", built first.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/t2-one-clean-desktop.png" alt="On a desktop. The schedule's Ground Programme with Reject on two rows, and To review below with one rejected meeting."></button><figcaption>The schedule's "To review", built after this window.</figcaption></figure>
+    </div>
+    <h4>On a desktop</h4>
+    <div class="pair">
+      <figure><button class="shot" type="button"><img src="img/r02-pending-clean-desktop.png" alt="On a desktop. Cutter's pending bid, its buttons open, + Add folded."></button><figcaption>A pending bid.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r19-two-closed-clean-desktop.png" alt="On a desktop. The AM LL and PM course, both closed."></button><figcaption>Two entries, closed.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r04b-afternoon-add-open-clean-desktop.png" alt="On a desktop. The AM LL closed, + Add open with PM lit."></button><figcaption>"＋ Add" open.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r09-group-clean-desktop.png" alt="On a desktop. The group leave, open."></button><figcaption>A group leave.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r11-oil-and-bid-clean-desktop.png" alt="On a desktop. The OIL award and the pending bid, closed."></button><figcaption>An OIL award and a bid.</figcaption></figure>
+      <figure><button class="shot" type="button"><img src="img/r22-course-to-leave-clean-desktop.png" alt="On a desktop. The course changed to LL, its amber line."></button><figcaption>The course to LL, armed.</figcaption></figure>
+    </div>
+    <p class="pairnote">The drag windows (over several days, over several people) are unchanged by these rulings and keep their earlier drawings.</p>
+  </article>
+
+</div>
+
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Picture, full size" hidden>
+  <button class="lb-close" id="lbClose" type="button">Close</button>
+</div>
+
+<script>
+(function () {
+  var lb = document.getElementById('lb');
+  var img = null;
+  var closeBtn = document.getElementById('lbClose');
+  var opener = null;
+
+  function open(btn) {
+    var src = btn.querySelector('img');
+    if (!src) return;
+    opener = btn;
+    img = document.createElement('img');
+    lb.appendChild(img);
+    img.src = src.getAttribute('src');
+    img.alt = src.getAttribute('alt') || '';
+    var nat = src.naturalWidth || parseInt(src.getAttribute('width'), 10) || 600;
+    var room = Math.max(200, window.innerWidth - 24);
+    // Full size at least; a small picture is enlarged to fill the screen's width, up to twice its size.
+    var w = Math.max(nat, Math.min(room, nat * 2));
+    img.style.width = w + 'px';
+    lb.hidden = false;
+    lb.classList.add('on');
+    lb.scrollTop = 0;
+    lb.scrollLeft = 0;
+    closeBtn.focus();
+  }
+  function close() {
+    lb.classList.remove('on');
+    lb.hidden = true;
+    if (img) { lb.removeChild(img); img = null; }
+    if (opener) { opener.focus(); opener = null; }
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.shot') : null;
+    if (btn) { open(btn); return; }
+    if (lb.classList.contains('on') && (e.target === lb || e.target === closeBtn || e.target === img)) close();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && lb.classList.contains('on')) close();
+  });
+})();
+</script>

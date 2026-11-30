@@ -2030,3 +2030,109 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Principle:** A short "unless you object" item still needs its premise checked: an approval given to a sentence that misdescribes the present is not an approval of the real change.
 
 Met again 30 Nov 26 (chat 223, staging round 4): the plan's card 6 said a jet with all its stores taken off shows nothing today; staging it in the running app showed the whole remark box outlined with its "AL1" tag. Caught only because every card's "today" was pictured from the real app before the page went out. Proposed guard: a card's "Today:" line is written from its own "today" picture, never from the plan's wording.
+
+### Observation 1115: A pull request's file list from gh stops at 100 files, so a "notes only" judgement made from it can miss a script
+
+**Status:** OPEN
+**Date:** 28 Nov 26
+**Session context:** chat 198 — deciding whether the notes branch's pull request could merge by itself as notes only
+**Skill:** New skill candidate: ship-notes-only (the shipping steps' "only notes" check)
+**Type:** open-source
+**Phase/Area:** the file-list check before a notes-only merge
+
+**Issue:** `gh pr view <n> --json files` returned the first 100 files of a pull request holding more; filtering that list showed only rulings and documents, while the branch also changed `raptor-port/scripts/docsize.mjs` (found only when bringing `main` in clashed on it). The pull request would have been judged notes-only on a partial list.
+**Suggested improvement:** in the shipping steps' "only notes" check, list the files with `git diff --name-only origin/main...origin/<branch>` (no cap), never from `gh pr view --json files`.
+**Principle:** A tool's list that may be paginated or capped is not the whole list; a rule that turns on "every file is one of…" must read an uncapped source.
+
+### Observation 1116: The rulings merge reads ruling numbers from the branch's last commit, so a D78 renumber must be committed before bringing main in
+
+**Status:** OPEN
+**Date:** 28 Nov 26
+**Session context:** chat 198 — bringing `main` into the notes branch, two ruling numbers taken on both sides
+**Skill:** New skill candidate: merge-main-records (the shipping steps' "bring main in")
+**Type:** internal
+**Phase/Area:** `backlog-archive.mjs --rulings --merge` during a merge with a number clash
+
+**Issue:** renumbering this branch's two clashing rulings in the merge's working tree did not help: `--merge` still saw the old numbers on "this branch" and stopped. The merge had to be aborted, the renumber committed on the branch first (with `Docs-guard-allow: D<old>` trailers, or the rulings check calls the old numbers lost), and the merge redone.
+**Suggested improvement:** in the shipping steps' "bring main in": before `git merge`, compare both sides' new ruling numbers (each side's full rows); renumber clashes in a commit of their own with `Docs-guard-allow: D<old>` trailers; only then merge.
+**Principle:** A merge helper that reads one side from its last commit cannot see fixes staged in the merge itself; settle what it compares before the merge starts.
+
+Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both sides; the merge reset, the renumber committed first, then the merge redone. Also met: the `Docs-guard-allow:` lines must sit in the SAME last paragraph as `Co-Authored-By:` (a blank line between them hides them from git's trailer reader), and a limit raised inside a merge commit that brings `main`'s app code is refused — raise it in a docs-only commit after. Proposed guard: the rulings tool's `--merge` prints the clash list before any merge is started (a `--precheck` against `origin/main`).
+
+### Observation 1117: A questions page drafted while its pictures were still being drawn named nine files that never existed
+
+**Status:** OPEN
+**Date:** 28 Nov 26
+**Session context:** chat 199, the day-window plan's twelve drawings and his questions page (a helper drew the pictures in the background while the host drafted the page)
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** putting drawings to the owner on a page
+
+**Issue:** To save time the host wrote the page's picture paths from the brief's state names before the drawing helper had finished; the helper chose its own file names, so nine of nineteen pictures on the page pointed at files that did not exist, and three examples named a person or date the pictures did not show. A fresh word reviewer caught both; the page would otherwise have shown broken pictures and examples that disagree with their pictures.
+**Suggested improvement:** In the mock-up guide's "put it to him" step: a page is written from the drawing helper's report (its file list and what each picture actually shows), never from the brief; and before publishing, a one-line check that every picture the page names exists (`grep -o 'img/[^"]*' index.html | while read f; do [ -f "$f" ] || echo MISSING $f; done`), plus a read of each example against its picture's person and date.
+**Principle:** Describe what was produced, not what was asked for: a page about pictures is written from the pictures that exist, and every reference is checked to resolve before it is shown.
+
+### Observation 1119: Reproduce a "does not show" report before putting the rule behind it to him
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** Chat 200 — his report that a Training under Unavailable did not show on the Leave War, and his open question whether the war should count such commitments at all (number taken past 1118 on another branch)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** Phase 1 (root cause) — before a product question rests on a reported fault
+
+**Issue:** Two chats put a product question to him (keep the rule or drop it) while his report that the rule "did not work" stood unreproduced, and one recommendation leaned on the rule being broken. A ten-minute run on the real app showed the rule works for an ordinary man; the demo's only Meeting and Appointment belong to men hidden from that screen by a separate setting, which most likely explains what he saw.
+**Suggested improvement:** In Phase 1, add: when a user's report of "X does not show" sits beside a decision about X, reproduce it first with at least two subjects of different kinds (one ordinary, one with any visibility setting the screen applies), and put the finding to him with the question.
+**Principle:** A reported fault and a design question about the same rule are untangled by reproduction first; a filter that hides a subject looks exactly like a rule that fails.
+
+### Observation 1121: Mark an older ruling's full row by its cells, never by counting separators
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 200, recording his D2958, which narrows two older rulings (D2883, D2926); numbered past 1120, held by another branch
+**Skill:** New skill candidate: record-a-ruling (the steps at the head of DECISIONS.md)
+**Type:** open-source
+**Phase/Area:** step 2, the mark written into an older row
+
+**Issue:** A one-off script put the "NARROWED BY" mark into each older row by counting table separators from the row's start; it counted one too many and wrote both marks into the last column instead of the meaning column. The document check caught it ("its full row carries no mark"), and the marks were moved by splitting each row into its cells.
+**Suggested improvement:** Give the ruling mover a mark command (an id, a kind and the words), or at least name in the steps that a row is split on " | " into its five cells and the mark goes first in cell four. A hand script should never count separators.
+**Principle:** When a tool edits one field of a table row, address the field by splitting the row into its fields, never by counting separators from the left: a leading separator makes the count off by one, and the wrong field still looks well formed.
+
+### Observation 1130: A helper's reading put to him as a question his own ruling had already settled
+
+**Status:** OPEN
+**Date:** 30 Nov 26
+**Session context:** chat 221, the Leave War day-window redraw (numbered past 1129, held on another branch)
+**Skill:** New skill candidate: helper-drawing-handback-check
+**Type:** open-source
+**Phase/Area:** taking a drawing helper's "readings where the brief was silent" onto the questions page
+
+**Issue:** A design helper redrew 18 screens and listed five readings it made where the brief was silent. One (a set-hours leave's card without the 8 leave buttons) contradicted a ruling he had given an hour earlier (every placed leave always shows them). The host turned the reading into a question with a recommendation to keep it, instead of checking it against the rulings; he caught it ("didn't we say to have the 8 leave buttons on it too?").
+**Suggested improvement:** When a helper hands back readings, check each against the rulings recorded this session (and the full rows) before anything reaches him: a reading a ruling settles is a defect to redraw, never a question; only a reading no ruling covers becomes a question.
+**Principle:** A helper's assumption that conflicts with a stated decision is a bug in the output, not an open question; triage handed-back assumptions against the decision record before asking the decision-maker.
+
+### Observation 1134: An icon or a label convention proposed for a control must be checked against what the app and its people already read it as
+
+**Status:** OPEN
+**Date:** 30 Nov 26
+**Session context:** chat 222, the Leave War day window's per-card controls (numbered past 1133, held by another branch)
+**Skill:** impeccable
+**Type:** open-source
+**Phase/Area:** shaping a control's affordance (icons, button words)
+
+**Issue:** Three rounds were spent on one control. "Edit" versus "Edit…" (the ellipsis meaning "opens a window") was read by the non-technical owner the opposite way round; then his proposed "i" icon turned out to be already used elsewhere in the app for "info only", found only by a search after he proposed it; then two cards wearing different icons for the same idea of "edit" read as inconsistent until every card carried the same pair.
+**Suggested improvement:** In the shape step, before proposing an icon or a label convention: search the codebase for every existing use of that glyph or word; prefer conventions an ordinary user reads without training (a distinct icon per action) over typographic ones (a trailing ellipsis); and give every card of a list the same set of controls, varying what each does by kind, not which controls appear.
+**Principle:** A sign means what its readers already take it to mean — check the product's own uses and its least technical user's reading before choosing it, and keep the set of controls identical across sibling items.
+
+### Observation 1138: An opening line can name answers that were never given
+
+**Status:** OPEN
+**Date:** 2026-11-30
+**Session context:** chat 223, the Leave War day-window drawings; numbered past another branch's 1137
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the ready-to-paste opening line and the block's "still open on the page" list
+
+**Issue:** The opening line told the next chat to "take my answers to Q8, Q9 and the build order from the day-window page". The page held no answers and no comments, and the build-order question was not on the page at all, though the block listed it as open there. The next chat had to stop and ask.
+**Suggested improvement:** At handoff, check each item the block calls "open on the page" against the published page itself, and write the opening line so it says where the answers will come from ("he gives them in the chat") rather than implying they already exist.
+**Principle:** A handoff states only what the next session can verify; an instruction that presumes data exists is checked against the data before it is written.
