@@ -117,7 +117,9 @@ export interface FoldChoices { tap: Record<string, boolean>; q: Record<string, b
 export const ARCHIVED = 'archived'
 export const NO_CHOICES: FoldChoices = { tap: {}, q: {} }
 /* what the page hands the model of its own state: the requests waiting on its squadron (accounts.ts waitingHere — the
-   model stays pure), his folds, and the open row's place (a squadron's id; People's or none: no fold held) */
+   model stays pure), his folds, and the fold held open on his open row (a squadron's id; ARCHIVED for an archived man's
+   open row the Archived fold has been drawn on — UsersPanel's archHeld, U4's fix round 2; People's or none: no fold
+   held) */
 export interface UsersPage { waiting?: number; folds?: FoldChoices; held?: string | null }
 export const foldIsOpen = (at: string, matched: boolean, fo: FoldChoices, searching: boolean, held: string | null): boolean =>
   at === held || (searching ? (fo.q[at] ?? (matched || !!fo.tap[at])) : !!fo.tap[at])
