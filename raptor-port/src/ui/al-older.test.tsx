@@ -11,7 +11,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { DAYS } from '../engine/data'
 import { INPUTS } from '../engine/inputs'
-import { SCHED, signOf, setDayApproved, dayApproved, dayCurVer, alAttr, publishReadPass } from '../engine/publish'
+import { SCHED, signOf, setDayApproved, dayApproved, dayCurVer, alAttr, publishReadPass, withFaceVer } from '../engine/publish'
 import { verSeq } from '../engine/verid'
 import { ridKey } from '../engine/rowids'
 import { keyDay } from '../engine/keys'
@@ -382,6 +382,18 @@ describe('[AL-LOOK] step 2 — the check\'s further faces (guards)', () => {
       holdsRule(weekEdit(MON), 2, 'the edit week after Undo')
       holdsRule(board(MON), 2, 'the board after Undo')
     } finally { _resetTimeline() }
+  })
+
+  /* the check's note 1: the face's version was ONE slot, so a face for Tuesday opened inside a look at Monday made
+     Monday's marks read the LIVE version. No path nests a swap today (withDaySnap's finally cannot nest); this holds
+     the engine's door so a later one cannot bring the fault in — failed before the fix, for exactly that reason */
+  it('a face for another day inside a look keeps the looked-at day\'s version (the check\'s note 1)', () => {
+    stageMonday(false); publishAL(MON)               // Monday at AL3
+    publishDay(TUE); writeSlot(`d:${TUE}.0.1`, 'glass'); publishAL(TUE)
+    const inner = withFaceVer(MON, alId(MON, 1), () => withFaceVer(TUE, alId(TUE, 1), () => [alAttr(TIME), alAttr(`d:${TUE}.0.1`)]))
+    expect(inner[0], 'Monday\'s AL1 is the Monday look\'s newest').toBe(' data-alc="1" title="Changed at AL1"')
+    expect(inner[1], 'Tuesday\'s AL1 is Tuesday\'s face\'s newest').toBe(' data-alc="1" title="Changed at AL1"')
+    expect(isOlder(alAttr(TIME)), 'both closed: live again, AL1 older').toBe(true)
   })
 })
 

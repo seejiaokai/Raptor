@@ -1362,11 +1362,13 @@ export function markEdit(key?:any,was?:any,now?:any){
    ('d:<id>') or no version (a draft day) gives null, and null flags nothing. Outside a swap the lookup is remembered
    once per day per read pass (passMemo, keyed by the day AND its day object), never once per cell — alAttr runs
    thousands of times a paint (performance.md Part 1) — and never inside a swap, whose version is already in hand. */
+/* one version per DAY, never one slot: a face for Tuesday opened inside a look at Monday keeps Monday's look (the
+   step-2 check's note 1 — one slot made Monday's marks read the live version there) */
 let FACE:any=null;
 export function withFaceVer<T>(di:any,ver:any,fn:()=>T):T{const o=FACE;
-  FACE={di:+di,seq:(typeof ver==='string'&&isValidVerId(ver))?verSeq(ver):null};
+  FACE=Object.assign({},o,{[+di]:(typeof ver==='string'&&isValidVerId(ver))?verSeq(ver):null});
   try{return fn();}finally{FACE=o;}}
-function faceSeq(di:any){di=+di;if(FACE&&FACE.di===di)return FACE.seq;
+function faceSeq(di:any){di=+di;if(FACE&&(di in FACE))return FACE[di];
   return passMemo('fs',di,()=>{const v=dayCurVer(di);return v==null?null:verSeq(v);});}
 /* the per-item amendment mark, emitted straight into the renderer's HTML.
    A pending edit on a PUBLISHED day is different from draft work: publishing a
