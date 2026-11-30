@@ -2227,7 +2227,9 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
             : lSeat(di,r.p,base+'.p',ed)+lSeat(di,r.w,base+'.w',ed);
           /* no headcount above the pucks anywhere — the pucks ARE the count, and
              the remarks already say things like "ALL 8 PAX @ AMT BLDG" */
-          const txt=(!seats&&r.who)?`<span class="itxt">${esc(r.who)}</span>`:'';
+          /* the typed crew name (an outside squadron's) is filed inside the row's label key (engine/slots.ts txtSet), so
+             its words read that key's mark ([AL-LOOK] step 7, roll-call 25) */
+          const txt=(!seats&&r.who)?`<span class="itxt"${alAttr(`sr:${di}.${kind}.${ri}.label`)}>${esc(r.who)}</span>`:'';
           const n=rowCrew('s',[di,kind,ri]).filter(Boolean).length;
           /* a man taken off a sim seat or its extras: a small place after the people left (D3011) */
           const lists:Array<[string,any]>=pax?[[base+'.pax.',pax],[base+'.x',r.more]]:[[base+'.x',r.more]];

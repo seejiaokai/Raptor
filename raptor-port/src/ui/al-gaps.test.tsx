@@ -64,10 +64,42 @@ beforeEach(() => {
   validate()
 })
 
-/* The outside squadron's typed sim crew name (a sim row's free-text `who`) is NOT built here: no screen types it, and a
-   change of it that arrives through the text funnel (`sr:<day>.<kind>.<row>.who`) leaves no mark to read — the day's
-   check of its waiting marks (engine/drafts.ts) drops that key, because the day's record files the crew name inside the
-   row's label key (engine/restore.ts). Which key it should be marked under is an engine question, left for the host. */
+/* The outside squadron's typed sim crew name (a sim row's free-text `who`, roll-call 25): no screen types it, but a change
+   that arrives through the text funnel (`sr:<day>.<kind>.<row>.who`) left no mark to read — the day's check of its
+   waiting marks (engine/drafts.ts reconcileIssuedMarks) dropped that key as in neither document, because the day's record
+   (engine/restore.ts dayKeys) files the crew name inside the row's label key, with its CX, flag and CX reason. So it is
+   marked under that label key — the key the record, the pending list and a plan switch's re-marking already file it
+   under (engine/slots.ts txtSet) — and the crew name's words read their mark from it, on the week and the board. */
+describe('[AL-LOOK] step 7 — the typed sim crew name (roll-call 25)', () => {
+  const ri = () => (DAYS[MON] as any).sims.oft.findIndex((r: any) => typeof r.who === 'string' && r.who)
+  const WHO = () => `sr:${MON}.oft.${ri()}.who`
+  const crew = (root: Element) => [...root.querySelectorAll('.itxt')].find(e => /SQN/.test(e.textContent || ''))
+  it('the seed has a sim row with a typed crew name', () => expect(ri()).toBeGreaterThanOrEqual(0))
+  it('changed on a published day: the crew name on Edit Schedule, the working draft and the board carries W, N, O', () => {
+    const r = walk(() => expect(writeText(WHO(), 'OTHER SQN')).toBe(true), () => {
+      VWORK.add(MON); const draft = crew(viewFace()); VWORK.clear()
+      return [crew(weekEdit()), draft, crew(viewFace()), crew(board())]
+    })
+    expect(r.w, 'waiting: Edit Schedule, the working draft, the issued face (unmarked, still the old name), the board').toEqual(['W1', 'W1', 'unmarked', 'W1'])
+    expect(r.n).toEqual(['N1', 'N1', 'N1', 'N1'])
+    expect(r.o).toEqual(['O1', 'O1', 'O1', 'O1'])
+    expect(crew(weekEdit())?.textContent).toBe('OTHER SQN')
+    const look = el(withDaySnap(MON, alId(1), () => boardHTML(MON, true)))
+    expect(state(crew(look)), 'a look back at AL1 on the board: its newest').toBe('N1')
+  })
+  it('typed back to what was published: the waiting mark goes; a draft day: no mark', () => {
+    publishDay(MON)
+    expect(writeText(WHO(), 'OTHER SQN')).toBe(true)
+    expect(state(crew(weekEdit()))).toBe('W1')
+    expect(writeText(WHO(), 'EXT SQN')).toBe(true)
+    expect(state(crew(weekEdit())), 'back as published: nothing waits').toBe('unmarked')
+    expect(state(crew(board()))).toBe('unmarked')
+    SCHED.dayOK = {}; SCHED.orig = {}; SCHED.cur = {}; SCHED.pending = {}; SCHED.changes = {}; SCHED.als = []
+    expect(writeText(WHO(), 'DRAFT SQN')).toBe(true)
+    expect(state(crew(weekEdit())), 'a draft day').toBe('unmarked')
+    expect(state(crew(board()))).toBe('unmarked')
+  })
+})
 
 describe('[AL-LOOK] step 7 — a wave\'s changed Traffic (D2976, D3014)', () => {
   /* the Traffic window's own write (Modals.tsx airEdit): the list changed in place, its key marked, one command */

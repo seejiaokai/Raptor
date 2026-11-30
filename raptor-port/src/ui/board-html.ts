@@ -584,7 +584,8 @@ export function sbSimRowsPanel(d:any,di:any,pv?:any,ro?:any){
         for(let i=0;i<n;i++)cells+=xSlot(i);
         pplCell=`<div class="ppl fcprcp"${ro?'':` data-fill="${base}.+"`}>${simSpare(cells,xSlot,n,ro)}${ro?'':ADDZ}</div>`;
       }else{
-        pplCell=`<div class="ppl"${ro?'':` data-fill="${base}.+"`}><span class="itxt">${esc(r.who)}</span>${sbMore(di,base,r,ro)}${moreGone()}${ro?'':ADDZ}</div>`;
+        /* the typed crew name reads its row's label key's mark, the key it is filed under ([AL-LOOK] step 7) */
+        pplCell=`<div class="ppl"${ro?'':` data-fill="${base}.+"`}><span class="itxt"${alAttr(`${t}.label`)}>${esc(r.who)}</span>${sbMore(di,base,r,ro)}${moreGone()}${ro?'':ADDZ}</div>`;
       }
       /* INSIDE THE MODE THE SIM SHOWS THE PEOPLE IT CREDITS ([OIL-SEATS-CAN-EARN]
          step 7, register OIL8). The seat grid, the pairing and the empty drop
