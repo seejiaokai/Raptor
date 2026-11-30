@@ -17,6 +17,7 @@ import { setSession } from '../state/auth'
 import { setPage, DPREV, VWORK, setUnpubArm, setRestArm } from '../state/view'
 import { dayHTML, viewDayHTML, withDaySnap } from './html'
 import { boardHTML } from './board'
+import { toggleOilMode, oilModeOn } from './oilmode'
 
 const MON = 0
 const TRAFFIC = `tr:${MON}.0`, TIME = `gr:${MON}.0.str`
@@ -58,6 +59,7 @@ beforeEach(() => {
   SCHED.drafts = {}; SCHED.curDraft = {}; SCHED.retired = {}; SCHED.correcting = {}
   DPREV.clear(); VWORK.clear()
   setUnpubArm(null); setRestArm(null, null)
+  if (oilModeOn(MON)) toggleOilMode(MON)
   setPage('editsched')
   validate()
 })
@@ -93,6 +95,18 @@ describe('[AL-LOOK] step 7 — a wave\'s changed Traffic (D2976, D3014)', () => 
     expect(word?.tagName, 'a word, not a button').toBe('SPAN')
     expect(state(word), 'AL1, that look\'s newest').toBe('N1')
     expect(look.querySelectorAll('.airw').length, 'only the changed wave').toBe(1)
+  })
+  it('the board in OIL mode draws no Traffic word, as before; leaving the mode brings the marked button back (D3019)', () => {
+    walk(() => setTraffic(['R2501 0900-1100 FL100-250']), () => [])
+    expect(state(btn(board())), 'out of the mode: the marked button').toBe('O1')
+    toggleOilMode(MON)
+    expect(oilModeOn(MON)).toBe(true)
+    const b = board()
+    expect(b.querySelector('.airw'), 'no Traffic word in the mode').toBeNull()
+    expect(btn(b), 'no Traffic button in the mode').toBeNull()
+    expect([...b.querySelectorAll('[data-alc],[data-aln]')].some(e => /Traffic/.test(e.textContent || '')), 'no marked Traffic').toBe(false)
+    toggleOilMode(MON)
+    expect(state(btn(board())), 'back after it').toBe('O1')
   })
   it('a draft day: no mark on the button', () => {
     setTraffic(['R2501 0900-1100 FL100-250'])

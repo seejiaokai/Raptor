@@ -191,8 +191,10 @@ function boardHTMLBody(di: number, pv?: boolean) {
          which already reaches the board, so no board-side wiring is needed. */
       /* …wearing its wave's mark (`tr:<day>.<wave>`, his D2976); where the board draws no button — a look back, a
          read-only board — the word "Traffic" itself where the Traffic changed, marked, a word not a button (his D3014,
-         [AL-LOOK] step 7); an untouched wave there shows nothing, as before */
-      + (sa ? '' : ((m: string) => mvRO ? (m ? `<span class="airw"${m}>Traffic</span>` : '') : `<button class="airbtn" data-air="${di}|${gi}"${m}>Traffic</button>`)(alAttr(`tr:${di}.${gi}`)))
+         [AL-LOOK] step 7); an untouched wave there shows nothing, as before. Not in the board's OIL view, which is
+         read-only too: it drew no Traffic before, and it marks only what it marked before (his D3019 — the fresh
+         Fable check of D3013, finding 1) */
+      + (sa ? '' : ((m: string) => mvRO ? (m && !oilm ? `<span class="airw"${m}>Traffic</span>` : '') : `<button class="airbtn" data-air="${di}|${gi}"${m}>Traffic</button>`)(alAttr(`tr:${di}.${gi}`)))
       /* no "In-time / Rally 09:40 · 4 ac" note here any more (owner D947, 16 Oct 26 — the words pass, round 1b): the
          report times are in the yellow lines right under the header, and on a phone the note took a line in every wave */
       + (mvRO ? '' : `<span class="gctl">${sbSortBtn(`w.${di}.${gi}`, mvRO)}${sa ? '' : `<button class="mbtn add" data-itadd="${di}|${gi}" title="Add an ${REPORTING_LABEL} line to this wave">+ ${REPORTING_LABEL}</button>`}<button class="mbtn add" data-gline="${di}.${gi}" title="Add a line to this wave">+ Line</button>`
