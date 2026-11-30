@@ -417,6 +417,19 @@ board (it leaves an unmarked dashed "+" box), 4.10 now says plainly that names a
 4.4's reason for changing D1784 reworded, 4.6's View-only pictures recropped to Trident's jet alone, 4.2's waiting
 picture on Edit Schedule dropped (the drawn box sat over the row's own dash). Published as version 6, 30 Nov 26.
 
+**His answers, 30 Nov 26: "all as recommended"** — every card's A and all three lines, recorded on the scheduler page:
+4.1 → D3010 (a man off a desk: the corner mark on every page, a small empty place where there is no "+ ADD" box);
+4.2 → D3011 (off a sim seat or a row that keeps others: the same corner mark, on the board on its dashed "+" box;
+answers D2980's reading); 4.3 → D3012 (a deleted row: no mark); 4.4 → D3013 (a late request, once out: marked as any
+change of its amendment; narrows D1784 — the build updates the code comments naming D1784 in the week's and the board's
+drawing code, and the tests that pin a bare row once out); 4.5 → D3014 (Traffic marked on every page; a look back shows
+the word, not a button); 4.6 → D3015 (stores all off: the short mark where they were); 4.7 → D3016 (the mouse's
+shading and line stay); 4.8 → D3017 ("Publish ALn" no amendment colour; narrows D2982 and answers its reading);
+4.9 → D3018 (any other emptied typed box: a deleted remark's short mark); 4.10 → D3019 (the OIL view marks what it marks
+today, names and badges unmarked there); 4.11 → D3020 (an emptied remark's board box keeps its grey hint). **Every
+question of this plan is now answered; the plan is ready for the build (D2964).** Sections 2 to 7 still carry the
+cards' "to decide" wording where they name a step that waited on round 4: the builder reads each against these answers.
+
 **Dropped from the readers' question lists, and why:** which amendment the key underlines in a look back (D2970);
 whether the key lists an amendment with no mark (D2982); the older state of an emptied place (D2975: the dot); a
 waiting request's box on the board (D2981); the people behind an ALL AVAIL puck (D2429, D2430, card 2's note).
