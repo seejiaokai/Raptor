@@ -310,3 +310,41 @@ test('an emptied time on a published day keeps its missing-time outline, the sam
   expect(got!.on.shadow, 'the outline is the missing-time rule\'s, outermost').toMatch(/inset/)
   expect([got!.on.w, got!.on.h], 'the box keeps its size with the waiting mark').toEqual([got!.off.w, got!.off.h])
 })
+
+/* [AL-LOOK] STEP 5 — THE "CHANGED IN" LINE ON A PHONE (his D2619, D2982): under the Signed line, inside the day; on a
+   402-wide phone it wraps inside the day card, an entry never broken mid-word, the page never scrolling sideways; each
+   entry in its amendment's colour, the newest solid, "waiting" dotted, the earlier ones colour only */
+test('phone: the "Changed in" line wraps inside the day, its entries whole, no sideways scroll (step 5)', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await login(page)
+  await go(page, 'editsched')
+  await page.evaluate(() => {
+    const w = window as any
+    const sign = () => { const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump' }
+    sign(); w.setDayApproved(0, true)
+    /* seven amendments out and an eighth waiting: the longest the line gets in a busy week */
+    for (let i = 0; i < 7; i++) { w.txtSet('gr:0.0.str', `0${(i % 9) + 1}00`); w.afterSchedMutate(); sign(); w.publishALDay(0) }
+    w.txtSet('gr:0.0.str', '1130'); w.afterSchedMutate()
+  })
+  await page.waitForTimeout(600)
+  const got = await page.evaluate(() => {
+    const day = document.querySelector('#eWeek .day[data-day="0"]') as HTMLElement, k = day.querySelector('.alkey') as HTMLElement | null
+    if (!k) return null
+    const d = day.getBoundingClientRect()
+    const es = [...k.querySelectorAll('.alk')].map(e => { const r = (e as HTMLElement).getClientRects(), s = getComputedStyle(e)
+      return { t: (e.textContent || '').trim(), lines: r.length, l: e.getBoundingClientRect().left, r: e.getBoundingClientRect().right, fill: s.color, line: s.textDecorationLine, style: s.textDecorationStyle } })
+    return { inside: es.every(e => e.l >= d.left - 0.5 && e.r <= d.right + 0.5), whole: es.every(e => e.lines === 1), es,
+      after: k.previousElementSibling?.classList.contains('signedln'), sideways: document.scrollingElement!.scrollWidth > document.scrollingElement!.clientWidth }
+  })
+  expect(got, 'the line is drawn').toBeTruthy()
+  expect(got!.after, 'right under the Signed line').toBe(true)
+  expect(got!.es.map(e => e.t)).toEqual(['AL1', 'AL2', 'AL3', 'AL4', 'AL5', 'AL6', 'AL7', 'AL8 waiting'])
+  expect(got!.inside, 'every entry inside the day card').toBe(true)
+  expect(got!.whole, 'no entry broken across two lines').toBe(true)
+  expect(got!.sideways, 'the page does not scroll sideways').toBe(false)
+  const by = (t: string) => got!.es.find(e => e.t === t)!
+  expect([by('AL7').line, by('AL7').style], 'the newest: solid').toEqual(['underline', 'solid'])
+  expect([by('AL8 waiting').line, by('AL8 waiting').style], 'waiting: dotted').toEqual(['underline', 'dotted'])
+  expect(by('AL1').line, 'an earlier one: colour only').toBe('none')
+  expect(by('AL1').fill, 'AL1 lemon').toBe(LEMON)
+})

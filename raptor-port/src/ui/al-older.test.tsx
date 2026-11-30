@@ -49,8 +49,9 @@ const board = (di: number) => { setPage('editsched'); return el(boardHTML(di)) }
 const viewFace = (di: number) => { setPage('viewsched'); try { return el(viewDayHTML(di)) } finally { setPage('editsched') } }
 /* the marks on changed things only: a version's LABEL — the day's and the Signed line's tag (`.verchip`), the ⓘ panel's
    list (`.dip-al`), the Amendments box (`.al-tag`) — carries `data-alc` for its colour and names a version, not a change
-   (plan roll-call 31–38, D2982's second line), so it is no mark of this rule */
-const LABEL = '.verchip,.dip-al,.al-tag'
+   (plan roll-call 31–38, D2982's second line), so it is no mark of this rule — nor is the "Changed in" line's entry
+   (`.alk`, step 5), which names a version too */
+const LABEL = '.verchip,.dip-al,.al-tag,.alk'
 const marks = (root: HTMLElement) => [...root.querySelectorAll('[data-alc],[data-aln],[data-alo]')].filter(e => !e.matches(LABEL)).map(e => ({
   alc: e.getAttribute('data-alc'), alo: e.getAttribute('data-alo'), alp: e.getAttribute('data-alp'), aln: e.getAttribute('data-aln'),
 }))

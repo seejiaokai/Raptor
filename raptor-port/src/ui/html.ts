@@ -18,9 +18,9 @@ import { rowElsewhere, isoDayWords } from '../engine/weekstash'
    click that follows it read one test */
 import { WARN, sevOf, chipOf, dashOf, traceOf, traceLeads, traceChip, traceIx, tracesOn, restTraceEntries, chipText, wlbl, WCODE, SEVWORD, CHIP_LABEL, ordinal, withOfficialWarn, officialWarn, fltNoLen, fltNoLenMsg, versionFaceWarn, withVersionWarn } from '../engine/validate'
 import { availByWave, personBusy, dayOff, dayEngaged, personWarns, dayTasked } from '../engine/avail'
-import { SCHED, alAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds } from '../engine/publish'
+import { SCHED, alAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds, dayHasChanges } from '../engine/publish'
 import { timeGapsOf } from '../engine/timegaps'
-import { verSeq, dayIso } from '../engine/verid'
+import { verSeq, dayIso, isValidVerId } from '../engine/verid'
 import { rosterOf } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { dayDrafts, curDraftId, isDraftVer, draftVerLabel } from '../engine/drafts'
@@ -373,6 +373,32 @@ export function signedLineHTML(di:any,ver:any){
   return `<div class="signedln">`
     +`<span class="sl-h">Signed</span>${verChipHTML(ver,`Signed as ${verSeq(ver)===0?'the Original':verLabel(ver)}`)}`
     +SIGN_ROLES.map((r:any)=>name(r[0],r[1])).join('')+`</div>`
+}
+/* THE "CHANGED IN" LINE ([AL-LOOK] step 5 — his D2619, D2982, D2970, D2971; the try-out's key, docs/mock/2026-11-26-
+   al-colours/src/looks.css .alx-key, built from the day's VERSIONS, never from the marks on screen as its script did).
+   The key to the amendment colours, one slim line under the Signed line: every amendment of the day from AL1 up to the
+   version on screen, each in its colour and drawn as its marks are — the version on screen underlined solid (the
+   newest), the earlier ones colour only — whether or not anything still wears its colour (an amendment that only
+   changed OIL or took a row away is listed too: D2982's first line); then, on a working-copy face only (`work`), the
+   next amendment "waiting", dotted, whenever the day has any change to go out — asked of the app's one answer
+   (dayHasChanges, the comparison the pending count reads), never of the waiting marks, which miss an OIL-only change and
+   a request filed after publishing. Handed the version on screen as signedLineHTML is (the board's strip is built
+   outside the snapshot swap): a look back lists up to the version looked at, with no "waiting" (D2970). Its own call
+   beside the Signed line, so a version with no signers recorded still gets its key. Nothing on a draft day, a saved plan
+   ('d:<id>' is no issued version) or a day at the Original with nothing waiting. A version LABEL, not a mark (D2982's
+   second line): its entries (.alk) are left out of the word rules by name. The words "Changed in" and "waiting" are
+   the plan's (§1.3), for the words read (D2441); the screen reader's sentence likewise. */
+export function changedInHTML(di:any,ver:any,work:boolean){
+  di=+di
+  const cur=(typeof ver==='string'&&isValidVerId(ver))?verSeq(ver):0
+  const seqs=cur>0?(SCHED.als||[]).filter((a:any)=>a&&+a.di===di&&+a.seq>=1&&+a.seq<=cur).map((a:any)=>+a.seq).sort((a:number,b:number)=>a-b):[]
+  /* read on the LIVE day only — inside a snapshot swap the day diffs against itself; `work` is false there */
+  const wait=(work&&dayApproved(di)&&dayHasChanges(di))?nextSeq(di):0
+  if(!seqs.length&&!wait)return ''
+  const out=seqs.map((n:number)=>`<span class="alk${n===cur?' nw':''}" data-alc="${n}">AL${n}</span>`)
+  if(wait)out.push(`<span class="alk w" data-aln="${wait}">AL${wait} waiting</span>`)
+  const said=seqs.map((n:number)=>`AL${n}`).concat(wait?[`AL${wait} waiting`]:[]).join(', ')
+  return `<div class="alkey" role="note" aria-label="Changes on this day: ${said}"><span class="alk-h" aria-hidden="true">Changed in</span>${out.join('')}</div>`
 }
 /* "NOT YET SIGNED" (owner, 16 Sep 26 — register AM24): on the WORKING copy of a published
    day whose content differs from its signed, issued version — derived from the canonical
@@ -1873,6 +1899,8 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
       /* who signed the version on screen (D95, D102) — the previewed / issued one inside the swap, else the
          published version the working copy sits on; nothing on a day not yet published */
       +(ok?signedLineHTML(di,PV?PVV:dayCurVer(di)):'')
+      /* …and the key to its amendment colours under it ([AL-LOOK] step 5): "waiting" only on the working copy (!PV) */
+      +(ok?changedInHTML(di,PV?PVV:dayCurVer(di),!PV):'')
       +pvBar
       /* THE .dhtpl SPAN carries the day's edit chrome, between the date (.dt) and
          the turn-pattern badge: the Templates button and the plans selector
