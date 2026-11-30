@@ -1460,8 +1460,9 @@ function useRingLanding(ring: Ring, open: string | null, w: LandWrites): { ringP
    Plan holder stands on People AND under his home's heading (decision 1), and a row pressed open UNDER THE HEADING keeps
    its place when his Plan goes — the heading holds him either way — so `place` alone let that copy past both guards. What
    they guard is "his Plan is what the screen showed": held here as the one fact a Plan gives the page — he is on People —
-   whichever of his two rows was pressed. A row he put away whose man has since left People is not "still listed": it
-   closes, silently (stillListed); a press on a screen whose People no longer says of him what it showed, nothing
+   whichever of his two rows was pressed. A row he put away whose People standing has since changed, either way — he has
+   left People, or come onto it (a Plan given unseen: fix round 2, the read of four on round 1) — is not "still listed":
+   it closes, silently (stillListed); a press on a screen whose People no longer says of him what it showed, nothing
    redrawn, is refused with the note (UsersPanel's listedNow). A row ON the page when he is regrouped is still carried, R5.) */
 type PageAt = { drawn: boolean; shown: boolean; q: string; filt: UsersFilter; arch: boolean | null; fold: Folds; place: string | null; people: boolean; wrote: number; still: boolean }
 type ListAt = { q: string; filt: UsersFilter; arch: boolean | null; place: string | null; people: boolean }
@@ -1479,7 +1480,7 @@ function stillListed(pid: string | null, seen: SeenAt | null, unit: string, toda
   const v = usersView(unit, today, seen.at.q, seen.at.filt)
   return rowInView(v, pid, seen.at.arch ?? (!!seen.at.q && v.archived.length > 0))
     && (seen.at.place === null || openPlace(v, pid, openAt) === seen.at.place)
-    && !(seen.at.people && !onPeople(v, pid))
+    && seen.at.people === onPeople(v, pid)
 }
 /* A SHORT ROW'S PICK THAT NOW EQUALS THE LINE HE HOLDS — by another admin's change, or the admin's own Undo — let go on
    the draw that finds it so (the sixth round — the fresh Opus 1's finding 2; ForeignEditor's comment): the row is then
@@ -1922,6 +1923,20 @@ function escRowAt(key: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`${list} ${who}`)
     ?? document.querySelector<HTMLElement>(`.od-row-on${who}`) ?? document.querySelector<HTMLElement>(who)
 }
+/* …AND WHERE THE KEYS GO ONCE ESCAPE HAS CLOSED IT (useEscRow's `back` — fix round 2, the read of four on round 1: Fable 2
+   = Astra 2). A row under a squadron's heading: that exact row's button where it is still drawn; where it is not — the
+   group stood open only because it held the open row (the search that opened it since cleared, or the man carried there
+   by a regrouping: R5), and folded back as he left it the moment the row closed (R4 — no heading press is made up to
+   keep the keys) — that group's heading, the nearest thing still on the page where he was working (the design guide §2:
+   the opener, or the nearest sensible place when it is gone). Never his other copy on People: he did not open that one.
+   A row on People or in the Archived fold stays drawn when it closes: its own button, found as before. */
+function escBackAt(key: string): HTMLElement | null {
+  const cut = key.indexOf('|'), at = key.slice(0, cut)
+  if (at === ARCH_AT || at === PEOPLE_AT) return escRowAt(key)?.querySelector<HTMLElement>('.acc-tap') ?? null
+  const folds = '[data-testid="acc-folds"]'
+  return document.querySelector<HTMLElement>(`${folds} .acc-list[data-unit="${CSS.escape(at)}"] .acc-row[data-person="${CSS.escape(key.slice(cut + 1))}"] .acc-tap`)
+    ?? document.querySelector<HTMLElement>(`${folds} [data-fold="${CSS.escape(at)}"]`)
+}
 /* the words on a group's heading, the arrow as the Archived fold's: "▸ 142 · 38 people" (D2629; W6.folded) */
 const foldWords = (f: UsersFold, open: boolean): string => `${open ? '▾' : '▸'} ${f.head}`
 
@@ -2166,8 +2181,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   /* (WHERE HE STANDS IN TWO PLACES — decision 1 — THE COPY THAT WAS OPENED, open and closed alike: the row is named to
      Escape by its place and its man (`place|pid` — People, a group's squadron, or none for the Archived fold's), so the
      keys go back to the row just closed and never to his other copy higher up the page (fix round 1 — the read of four's
-     Astra 3); where a regrouping has since taken him from that place, his row wherever the page now draws it) */
-  useEscRow(drawn && editing ? `${rowPlace ?? ARCH_AT}|${editing}` : null, escRowAt, closeRow, FILTER_ESC)
+     Astra 3); where a regrouping has since taken him from that place, his row wherever the page now draws it; and
+     where the row closed under a heading that folds back with it, that heading — escBackAt, fix round 2) */
+  useEscRow(drawn && editing ? `${rowPlace ?? ARCH_AT}|${editing}` : null, escRowAt, closeRow, FILTER_ESC, escBackAt)
   /* (the ring on his one row where he stands in two places: People's where he is there, else his group's — a landing
      opens his group for him only where he is not on People: landFold) */
   const ringAt = ringPid && !view.groups.some(g => g.rows.includes(ringPid)) ? view.folds.find(f => f.rows.includes(ringPid))?.unit ?? PEOPLE_AT : PEOPLE_AT

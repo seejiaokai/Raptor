@@ -26,6 +26,7 @@ import { useVersion } from './useStore'
 import { accountsLoad, saveAccess, accountOfPid, levelIn, requestAccess } from '../state/accounts'
 import { unitsLoad, todayIso } from '../state/units'
 import { pickSquadron } from '../state/pick'
+import { notify } from '../state/store'
 import { isAdmin, adminOfUnit } from '../state/perms'
 import { archivePerson } from '../leavewar/sync'
 import { deletePerson } from '../state/person-delete'
@@ -381,6 +382,65 @@ describe('fix round 1, E — Escape gives the keys back to the copy that was ope
     await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
     expect(p.$('.acc-edit')).toBeNull()
     expect(document.activeElement).toBe(p.ownRow(PID.hunter)!.querySelector('.acc-tap'))
+  })
+})
+
+/* FIX ROUND 2 (the brief docs/superpowers/briefs/2026-11-30-msq-s2-u3-fix2-brief.md, R2-2 — the read of four on round 1:
+   Fable 2 = Astra 2; their proofs kept). A group that stands open ONLY because it holds the open row (decision 3) folds
+   back as he left it the moment the row closes (R4), so the row Escape should give the keys to is no longer drawn. As
+   round 1 built it the keys went to the man's People copy (Hunter), or nowhere — the page body (Ranger, who has none).
+   Now: that exact row where it is still drawn (round 1's E, above), otherwise that group's heading; never his other
+   copy; and no heading press is made up to keep the keys — the group stays folded as he left it. Each seen failing
+   first on round 1 as built, except the one named "pin:". */
+describe('fix round 2, R2-2 — Escape where the group stood open only for the open row: the keys on that group\'s heading', () => {
+  const heading = (p: ReturnType<typeof panel>, u: string) => p.$(`[data-testid="acc-folds"] [data-fold="${u}"]`)!
+  it.each(['hunter', 'ranger'] as const)('Kestrel finds %s (the search opens "▾ 142"), opens his row under 142, clears the search, the keys on Cancel, presses Escape: closed, 142 folded as he left it, the keys on the 142 heading', async who => {
+    signInAs('kestrel')
+    const p = panel()
+    expect(heading(p, 'u142').getAttribute('aria-expanded'), 'the premise: 142 folded').toBe('false')
+    await p.find(who)
+    expect(heading(p, 'u142').getAttribute('aria-expanded'), 'the premise: the search opens it').toBe('true')
+    await p.press(p.rowIn('u142', PID[who])!.querySelector('.acc-tap'))
+    await p.find('')
+    expect(p.rowIn('u142', PID[who])!.querySelector('.acc-edit'), 'the premise: still open under 142, the search cleared (decision 3)').not.toBeNull()
+    const cancel = p.rowIn('u142', PID[who])!.querySelector<HTMLElement>('#accEdCancel')!
+    cancel.focus()
+    expect(document.activeElement, 'the premise: the keys in the opened row').toBe(cancel)
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    expect(p.$('.acc-edit')).toBeNull()
+    expect(heading(p, 'u142').getAttribute('aria-expanded'), 'folded back as he left it — no press made up to keep the keys').toBe('false')
+    expect(p.rowIn('u142', PID[who]), 'his row under 142 is no longer drawn').toBeNull()
+    expect(document.activeElement).toBe(heading(p, 'u142'))
+    /* (…and R4 stands after it: a search typed and cleared again leaves 142 folded) */
+    await p.find('osprey')
+    await p.find('')
+    expect(heading(p, 'u142').getAttribute('aria-expanded')).toBe('false')
+  })
+  it('Kestrel opens Hunter on People; Hunter\'s Plan of 149 is taken, the open row carried under "▾ 142" (R5); Escape: closed, 142 folded, the keys on the 142 heading', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(p.ownRow(PID.hunter)!.querySelector('.acc-tap'))
+    await act(async () => { expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } }), 'Hunter\'s Plan of 149 taken').toBeNull(); reload(); notify() })
+    expect(p.ownRow(PID.hunter), 'the premise: off People').toBeNull()
+    const cancel = p.rowIn('u142', PID.hunter)!.querySelector<HTMLElement>('#accEdCancel')!
+    cancel.focus()
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    expect(p.$('.acc-edit')).toBeNull()
+    expect(heading(p, 'u142').getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(heading(p, 'u142'))
+  })
+  it('pin: 142 opened by his own tap as well — the search cleared, Escape leaves 142 open and the keys on that row, not on the heading', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.fold('u142')
+    await p.find('ranger')
+    await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
+    await p.find('')
+    p.rowIn('u142', PID.ranger)!.querySelector<HTMLElement>('#accEdCancel')!.focus()
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    expect(p.$('.acc-edit')).toBeNull()
+    expect(heading(p, 'u142').getAttribute('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
   })
 })
 

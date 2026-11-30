@@ -323,6 +323,32 @@ describe('§60, at U3 — the same press on the Plan holder\'s OTHER row, under 
     expect({ open: !!$('.acc-edit[data-short="1"]'), held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') })
       .toEqual({ open: false, held: 'admin', note: 1 })
   })
+  /* FIX ROUND 2 (the brief docs/superpowers/briefs/2026-11-30-msq-s2-u3-fix2-brief.md, R2-1 — all four readers of round
+     1; Fable's proof 1 kept): the same man GIVEN Plan while the row is PUT AWAY. Round 1's `still` asked his People
+     standing one way only — "was on People, is not now" — so a row put away off People came back open, View picked, and
+     its Save lowered the Plan nobody on this screen saw given. Asked both ways, it comes back closed, silently, as the
+     mirror case below does (Plan taken while put away). Seen failing first on round 1 as built. */
+  it('a man GIVEN Plan while his row is put away: Hunter, holding nothing of 149, his row open under "▾ 142", View picked, put away by the search; Saber gives him Plan of 149; search cleared — brought back closed, the Plan stands, no note', async () => {
+    signInAs('kestrel')
+    expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } }), 'setup: Kestrel ends Hunter\'s Plan of 149').toBeNull(); reload()
+    const { $, click, find } = saberOn149()
+    expect($(onPeople(PID.hunter)), 'premise: Hunter is not on People').toBeNull()
+    await click(fold('u142'))
+    await click(`${under('u142', PID.hunter)} .acc-tap`)
+    await click('.acc-edit[data-short="1"] [data-line="view"]')
+    expect($('.acc-edit[data-short="1"]')?.getAttribute('data-unsaved'), 'premise: View picked, not saved').toBe('true')
+    await find('zzzz')
+    expect($('.acc-edit'), 'premise: put away').toBeNull()
+    await act(async () => { expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'plan' } })), 'Saber gives Hunter Plan of 149').toBeNull(); reload(); notify() })
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'premise: Hunter holds Plan of 149 now').toBe('admin')
+    vi.mocked(HOOKS.toast).mockClear()
+    await find('')
+    const reopened = !!$('.acc-edit')
+    if ($('#accEdSave')) await click('#accEdSave')
+    reload()
+    expect({ reopened, held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter'), onPeople: !!$(onPeople(PID.hunter)), under142: !!$(under('u142', PID.hunter)) })
+      .toEqual({ reopened: false, held: 'admin', note: 0, onPeople: true, under142: true })
+  })
   /* (a) — Opus's proof 1 (rejudge5 §33's own set-up, on his other row): Saber gives Mako (150's own admin) Plan of 149,
      opens his short row, picks View; puts the row away by his search; his own Undo takes the Plan; clears the search */
   async function putAway(where: 'people' | 'fold') {
