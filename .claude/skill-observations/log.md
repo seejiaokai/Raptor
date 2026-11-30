@@ -2030,3 +2030,16 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Principle:** A short "unless you object" item still needs its premise checked: an approval given to a sentence that misdescribes the present is not an approval of the real change.
 
 Met again 30 Nov 26 (chat 223, staging round 4): the plan's card 6 said a jet with all its stores taken off shows nothing today; staging it in the running app showed the whole remark box outlined with its "AL1" tag. Caught only because every card's "today" was pictured from the real app before the page went out. Proposed guard: a card's "Today:" line is written from its own "today" picture, never from the plan's wording.
+
+### Observation 1140: An overnight builder's brief must carry the two browser-test load traps
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** chat 229's overnight [AL-LOOK] build — a builder helper rewrote a browser test (`e2e/amendbatch.spec.ts`) to read the approved try-out's measure script; GitHub's four raptor browser groups then failed at load twice: first on `import.meta` (Playwright loads the specs here as CommonJS), then on ENOENT (GitHub's sparse checkout has no `docs/mock/`). Both traps are already written in `raptor-port/docs/gates-and-deploy.md`; the builder never opened it, and the checks lock (held by other chats all night) stopped every local browser run that would have caught it. Numbered past 1139, the highest seen on the other branches.
+**Skill:** overnight
+**Type:** internal
+**Phase/Area:** Part 2 — each job's helper brief
+
+**Issue:** The brief named the touched tests and the source-scanning gates but not the two load traps of a browser test, so a spec that cannot load on GitHub was committed as "type-checked by hand"; two GitHub runs were spent finding it.
+**Suggested improvement:** In Part 2's helper brief list, add: any browser test written or changed is checked with `npx playwright test --list <file>` (needs no lock), never uses `import.meta`, and reads no file under `docs/img`, `docs/handpass`, `docs/mock` or `scripts/handpass` (GitHub's sparse checkout).
+**Principle:** When a lock or a shared machine stops the real check, the brief must name the cheapest check that still catches the known failure classes — a load-only listing costs seconds and needs no lock.
