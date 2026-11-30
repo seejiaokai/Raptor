@@ -1,5 +1,10 @@
 # The file map — where each source file lives and what it does
 
+1 Dec 26 on `claude/msq-s2-u4-225` (chat 226 — S2 step U4's FULL check; no source file changed by the walk). **New:** the
+drawing check's part list `scripts/drawcheck/specs/msq-s2-u4.mjs` (Admin → Users' search states against his four
+answered drawings, desktop and phone) and its records `docs/mock/2026-11-30-msq-s2-u4-questions/drawcheck/`; the four
+walkers' scripts `scripts/handpass/n226/{d,e,p,q}/` (desktop and phone, worlds made by presses from chat 224's kit).
+
 29 Nov 26 on `claude/view-only-look-220` (chat 220 — his D2617 look at View-only Sched, no app code changed). **New:** `scripts/handpass/vol220-look.mjs` (Tuesday published through the board, the Inputs late cut-off changed by its gear and put back, View-only Sched and Edit Schedule read after each, admin and member, desktop and phone; on `r3w-lib.mjs` and `r3w-a-lib.mjs`) and `vol220-explore.mjs` (the demo week's inputs and LATE marks, read only); the sheet `docs/handpass/2026-11-29-view-only-late-cutoff.md`; its pictures `docs/img/handpass/2026-11-29-view-only-late-cutoff/`.
 
 29 Nov 26 on `claude/round3-words-212` (chat 214 — the FULL check's walk). **New:** the three walkers' scripts `scripts/handpass/r3w-a-*.mjs` (the warning lists), `r3w-b-*.mjs` (who may change an input, the Logic page's input line) and `r3w-c-*.mjs` (the OIL words), each on its own `r3w-<x>-lib.mjs` copied from `r3w-lib.mjs`; their reports `docs/handpass/parts/2026-11-29-round3-words-{a,b,c}.md`; the briefs `docs/superpowers/briefs/2026-11-29-round3-words-{walk,read}-brief.md`; the readers' reports `docs/handpass/parts/2026-11-29-round3-words-read-{astra,opus,security}.md`; his look page `docs/mock/2026-11-29-round3-look/` (`index.html` and its pictures). **Changed:** `src/ui/InputsCal.tsx` (the Delete key on an input for ALL AVAIL / ALL says "delete this for everyone", as every other door).
