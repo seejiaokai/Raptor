@@ -1030,11 +1030,41 @@ Existing reporting strings never change when either default changes.
 
 ## Amendment marks on screen
 
-**Changing with [AL-LOOK] (not built; his rulings of 29–30 Nov 26):** a look back lines that version's own changes
-(D2970); a newest AL that left no mark lines nothing (D2971); an older AL's puck mark is a small dot (D2974); a place
-an amendment empties — a man taken off a seat, a deleted remark, a cleared area — keeps a mark in its colour, dotted
-waiting, solid newest, then the older dot (D2975, narrowing D91 below); a changed Traffic marks the wave's Traffic
-word (D2976). Until the build, the rules below stand; the build rewrites this section (the plan's step 8).
+**As built by [AL-LOOK] (branch `claude/al-look-build-229`, 1 Dec 26; his rulings D2618, D2619, D2970–D2982,
+D3010–D3020; the plan `docs/superpowers/plans/2026-11-27-al-look-plan.md`). Where it differs from the older paragraphs
+below, this wins; they are kept for their history and marked.**
+- **Colours:** AL1 lemon, AL2 orange, AL3 mint, AL4 lilac, AL5 green, AL6 azure, AL7 and every later one pink
+  (`publish.ts AL_COLORS`, the `--alc` rules in `04-pucks-sections.css`; `al-colours-css.test.ts` keeps them in step).
+- **Newest, older, waiting:** `alAttr` adds `data-alo="1"` to a published mark older than the version on screen for its
+  day (`publish.ts faceSeq` — the snapshot swap's own version inside a look or the issued face, `withFaceVer`, held per
+  day; else the day's current version). A look back draws the version looked at as the newest (D2970); an amendment
+  that left no mark lines nothing (D2971). A week with no amendment draws byte for byte as before (`al-baseline.test.tsx`).
+- **A changed word, cell or board box:** its words take the amendment's colour; a 1px line at offset 0 under them, solid
+  for the newest, dotted while waiting, none once older; no "ALn" words, no outline. On the board the line is the box's
+  own underline, under the words only (D2977). Unscoped by page: View-only Sched's working draft marks waiting changes
+  too (D2982). Version labels — the day's and the Signed line's tag, the pending list's head chip, the day details list,
+  the Amendments box, the key's entries — are left out by name (D2982's second line); "Publish ALn" wears no amendment
+  colour (D3017).
+- **A changed puck:** the bare number in its corner (solid newest, hollow dotted waiting); an older one a 5px dot in its
+  colour (D2619, D2974, D2737). The number stays in the one `.seat[data-alc]::after` rule the drag veil depends on.
+- **An emptied place keeps a mark** (D2975, overruling D91 below): a cockpit seat, a desk, a sim seat, a man off a row
+  that keeps others — the puck's corner mark (hollow number, number, dot): on an emptied desk's "+ add" box where it can
+  be filled (D2980), else a small empty place (`.algone`) after the people still on the row (D3010, D3011); on the
+  board a sim's dashed "+" box (D3011). A deleted remark, a cleared area, a jet's stores all taken off (D3015) — a short
+  line (dotted, solid) then the dot; on the board an emptied remark box keeps its grey hint with the short mark under
+  where the words began (D3020, the box's own background line). A deleted row: no mark (D3012). None in the board's
+  OIL view (D3019). `html.ts goneAttr`, `goneTail`, `rowGone`, `goneSpots`, `storesGone`.
+- **A request filed after publishing:** while waiting, the dotted line under its name (the pill keeping its colours,
+  D2981); once out, marked as any change of the amendment that carried it (D3013, narrowing D1784 —
+  `publish.ts inpAlAttr`, `html.ts unavMarkAtt`).
+- **A wave's changed Traffic:** the word "Traffic" on its button in the colour and line, on every page; in a look back
+  on the board the word itself, marked (D2976, D3014).
+- **The "Changed in" line** under the Signed line (week, View-only Sched, the board's strip): the day's amendments up to
+  the version on screen, that one underlined, "ALn waiting" dotted on a working-copy face when the day has any change to
+  go out; a screen reader hears the same words (`html.ts changedInHTML`).
+- **Not built, named:** the outside squadron's typed sim crew name (no screen types it; its text key's waiting mark is
+  dropped by the day's mark check, the record filing it in the row's label key); a typed box other than a remark
+  emptied on the board (D3018's board half: a box with no hint cannot tell it is empty in a stylesheet).
 
 **D488 (2 Oct 26):** the Amendments box has no Discard marks button; there is no substitute on the phone.
 Draft marks stay until first publication. Published changes use the existing AL / load doors.
@@ -1054,13 +1084,14 @@ History are unchanged — History finds a cell by its own key + the edit log, no
 by this attribute), it just carries no visual mark until the day is published.
 Pucks and the area/time/rmk/in-times cells get outlines and an ALn tag; every
 other inline-edited string gets an AL-coloured underline + tag once published.
-**A changed TIME's tag sits UNDER the time, not after it (`[AMEND-SMALL-SEEN]` 4, 28 Sep 26).** In a flying line's B/TO
+**A changed TIME's tag sits UNDER the time, not after it (`[AMEND-SMALL-SEEN]` 4, 28 Sep 26 — set aside by [AL-LOOK]
+above: there is no tag any more).** In a flying line's B/TO
 and LD boxes and a list row's start / end (`.t`) the trailing "AL1" was cut to "AL" on a phone, cut on a desktop's
 landing time too, and ran over the people column beside a duty's start (measured, `scripts/handpass/sf/sf-d4-altag.mjs`).
 In those narrow time boxes the tag is its own line under the digits (`scheduler.css`, the rule after the generic
 `[data-alc]::after`), whole at every width; the time keeps its underline. The board's times are inputs and wear the
 AL-coloured outline instead, unchanged. Pinned by `e2e/geometry.spec.ts` ("a changed time's AL tag sits under the time").
-**AL8 and every later AL wear AL7's orange (D362, 29 Sep 26 — left as it is):** the tag's number tells them apart; no new colours.
+**AL8 and every later AL wear AL7's orange (D362, 29 Sep 26 — left as it is):** the tag's number tells them apart; no new colours. (Set aside by [AL-LOOK] above: they share AL7's pink — D2619, D2982.)
 Pending marks split by surface (owner request, Aug 26): on `#eWeek` and
 `#schedBoard`, `data-aln` items are painted DOTTED in the upcoming AL's colour
 (solid means issued, dotted means coming); the view-only page keeps the neutral
@@ -1073,7 +1104,7 @@ many pending or issued items are removals. It never paints the row that moved
 up into the deleted address. Schedule CSV export contains the resulting live
 schedule, so the removed row is absent rather than exported as a phantom line.
 
-**A man taken off a seat leaves no mark either — by ruling** (owner, 24 Sep 26 — D91:
+**A man taken off a seat leaves no mark either — by ruling — OVERRULED by D2975 and built with [AL-LOOK] above** (owner, 24 Sep 26 — D91:
 "Dont do the man taken off seat"). Emptying a duty desk, a Common Programme row or a
 sim seat on a published day is a pending change like any other — counted, listed in
 the Amendments panel and History, carried by the AL's comparison — but the seat simply
@@ -1082,7 +1113,8 @@ keeps only the "ALn" badge the week already shows once it is issued. A mark for 
 faded, crossed-out name, or an empty marked box) was drawn in a mock-up and declined —
 it is not a defect, and is not to be re-filed as one.
 
-**A changed puck gets a tag, never a ring — SUPERSEDES the puck half of the paragraph above** (owner, D92 + D93,
+**A changed puck gets a tag, never a ring — SUPERSEDES the puck half of the paragraph above; its tag is the bare number
+or the older dot since [AL-LOOK] (D2619, D2974), "never a ring" standing** (owner, D92 + D93,
 24 Sep 26; built 25 Sep 26). "Pucks … get outlines", "painted DOTTED" and "the view-only page keeps the neutral dashed
 hint" no longer hold for a PUCK: a published change is its SOLID ALn tag in the seat's corner and nothing on the puck's
 edge; a change waiting to go out is a HOLLOW, dotted ALn tag (`.seat[data-aln]::after`), no line round the puck — on
