@@ -553,3 +553,65 @@ describe('the view page\'s pending hint never takes a warning ring\'s place (Fab
     expect(rules.some((r) => /(^|,)\s*\.seat\[data-aln\]::after\s*\{[^]*content\s*:/.test(r)), 'the hollow ALn tag, on every surface (D93)').toBe(true)
   })
 })
+
+/* [AL-LOOK] STEP 3 — CHANGED WORDS TAKE THE COLOUR AND THE LINE (plan 2026-11-27-al-look-plan.md §3 step 3; his D2618,
+   D2619, D2977, D2981, D2982). Read off the stylesheet, since the test browser paints nothing; e2e/al-look.spec.ts
+   measures the same in a real browser. Each failed before the step for the old look: an "ALn" word after a changed
+   text or cell, an outline in the amendment's colour round a cell or a board box, a line on every published mark
+   whatever its age, and the waiting rules scoped to Edit Schedule and the board alone. */
+describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () => {
+  const rules = () => readSchedulerCss().replace(/\/\*[\s\S]*?\*\//g, '').split('}').map((r) => {
+    const i = r.indexOf('{'); return { sel: r.slice(0, i).trim(), body: r.slice(i + 1) }
+  }).filter((r) => r.sel && !r.sel.startsWith('@'))
+  /* the selector's comma parts, a comma inside :is()/:not() kept whole */
+  const parts = (sel: string) => { const out: string[] = []; let d = 0, cur = ''
+    for (const ch of sel) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(cur.trim()); cur = '' } else cur += ch }
+    return [...out, cur.trim()].filter(Boolean) }
+  const marks = (p: string) => /\[data-al[cn]\]|\[data-al[cn]="/.test(p)
+
+  it('no "ALn" word is drawn after a changed thing — only a puck\'s corner is left to step 4', () => {
+    const words = rules().filter((r) => /content\s*:\s*'AL'\s*attr\(data-al[cn]\)/.test(r.body))
+    for (const r of words) for (const p of parts(r.sel)) expect(p, 'only a seat\'s corner may still say ALn').toMatch(/^\.seat\[data-al[cn]\]::after$/)
+  })
+
+  it('no outline in the amendment\'s colour round a cell, a remark, an in-time strip or a board box (D2619, D2977)', () => {
+    const boxed = rules().filter((r) => /outline\s*:[^;]*var\(--alc\)/.test(r.body) && parts(r.sel).some(marks))
+    expect(boxed.map((r) => r.sel)).toEqual([])
+  })
+
+  it('changed words take the amendment\'s colour on every surface, published and waiting', () => {
+    const coloured = rules().filter((r) => /(^|;)\s*color\s*:\s*var\(--alc\)/.test(r.body) && /-webkit-text-fill-color\s*:\s*var\(--alc\)/.test(r.body))
+    const ps = coloured.flatMap((r) => parts(r.sel))
+    for (const a of ['data-alc', 'data-aln']) {
+      const p = ps.find((x) => x.includes(`[${a}]`) && /span/.test(x) && /input/.test(x) && /textarea/.test(x))
+      expect(p, `a rule colours a ${a} word, a board time and a board remark`).toBeTruthy()
+      expect(p!, 'not scoped to one page by id (View-only Sched\'s working draft too, D2982)').not.toMatch(/#(eWeek|schedBoard|vWeek)/)
+      for (const not of ['.seat', '.verchip', '.dip-al', '.al-tag']) expect(p!, `a version label or a puck (${not}) is not a word`).toContain(`:not(${not})`)
+    }
+  })
+
+  it('the line: solid under the newest published, dotted under the waiting, none under an older one (D2618)', () => {
+    const lined = rules().filter((r) => /text-decoration\s*:[^;]*underline[^;]*var\(--alc\)/.test(r.body))
+    const solid = lined.filter((r) => /underline\s+solid/.test(r.body)).flatMap((r) => parts(r.sel).filter(marks))
+    const dotted = lined.filter((r) => /underline\s+dotted/.test(r.body)).flatMap((r) => parts(r.sel).filter(marks))
+    expect(solid.length, 'a solid line rule').toBeGreaterThan(0)
+    for (const p of solid) expect(p, 'every solid line leaves an older mark out').toContain(':not([data-alo])')
+    expect(dotted.some((p) => p.includes('[data-aln]') && !/#(eWeek|schedBoard)/.test(p) && /span/.test(p)), 'the waiting line on every surface').toBe(true)
+    for (const r of lined) {
+      expect(r.body, 'a 1px line').toMatch(/text-decoration-thickness\s*:\s*1px/)
+      expect(r.body, 'at offset 0, in the letters\' own room (the try-out\'s measure)').toMatch(/text-underline-offset\s*:\s*0(;|$|\s)/)
+    }
+  })
+
+  it('a waiting request\'s pill on the board: a dotted line under its words, never a box, its own colours kept (D2981)', () => {
+    const r = rules()
+    expect(r.some((x) => parts(x.sel).some((p) => /\.sbi-ty\[data-aln\]/.test(p)) && /underline\s+dotted\s+var\(--alc\)/.test(x.body)), 'the dotted line').toBe(true)
+    expect(r.some((x) => parts(x.sel).some((p) => /\.sbi-ty/.test(p) && marks(p)) && /(^|;)\s*(color|background|-webkit-text-fill-color)\s*:/.test(x.body)), 'no colour of its own changed').toBe(false)
+  })
+
+  it('a jet whose stores changed: the chips take the colour, the cell is not boxed or coloured', () => {
+    const r = rules()
+    expect(r.some((x) => parts(x.sel).some((p) => /\.rmkcell/.test(p) && marks(p) && /\.stchip/.test(p)) && /border-color\s*:\s*var\(--alc\)/.test(x.body)), 'the chips\' edge in the colour').toBe(true)
+    expect(r.some((x) => parts(x.sel).some((p) => /\.rmkcell/.test(p) && /\[data-aln\]/.test(p) && /\.stchip/.test(p)) && /border-style\s*:\s*dotted/.test(x.body)), 'dotted while waiting').toBe(true)
+  })
+})

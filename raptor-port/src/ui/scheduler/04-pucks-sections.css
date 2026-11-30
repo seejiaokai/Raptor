@@ -615,48 +615,12 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
    cause); the amendment is the tag in the seat's corner — SOLID once it has gone out (this rule), HOLLOW and dotted
    while it waits (the data-aln rule below). The AL-coloured ring that used to sit here out-ranked the thin amber,
    grey and red rings and hid them (measured: Tally at AL3, 24 Sep 26). Every surface: the edit week, the board and
-   View-only Sched. Times, areas and remarks keep their own marks (the cell rules below). */
+   View-only Sched. A changed word, cell or board box takes its colour and line instead ([AL-LOOK] step 3, below). */
 .seat[data-alc]{position:relative}
 .seat[data-alc]::after{content:'AL' attr(data-alc);position:absolute;top:-5px;right:-3px;z-index:4;
   font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:7.5px;font-weight:800;letter-spacing:.02em;line-height:1;
   padding:1px 3px;border-radius:4px;background:var(--alc);color:#08131b;pointer-events:none}
-.areacell[data-alc],.timecell[data-alc],.rmkcell[data-alc],.intimes[data-alc],.sb-rcell[data-alc]{position:relative;
-  outline:1px solid var(--alc);outline-offset:-1px;border-radius:4px}
-.areacell[data-alc]::after,.timecell[data-alc]::after,.rmkcell[data-alc]::after,.intimes[data-alc]::after,.sb-rcell[data-alc]::after{
-  content:'AL' attr(data-alc);position:absolute;top:0;right:1px;font-family:'Barlow Condensed','Inter Tight',sans-serif;
-  font-size:7px;font-weight:800;letter-spacing:.02em;color:var(--alc);pointer-events:none;opacity:.95}
-/* inside the horizontal AREA strip the halves are only one line tall, so the AL tag
-   trails the text inline instead of floating over it */
-.form-area .areacell[data-alc]::after,.form-area .timecell[data-alc]::after{position:static;margin-left:4px}
-/* edited but not published yet — neutral dashed hint, no AL colour. .sb-rcell
-   joins this set (regression, final review 8 Aug 26): the week put
-   alAttr('st:'+key) on .rmkcell for a stores edit, and the board's .sb-rcell
-   carried neither the attribute nor a matching rule, so the SAME edit made
-   from the board showed the "edited, not published" hint on the week only —
-   a scheduler working the board never saw it where they were actually
-   working. board.ts now emits the attribute on .sb-rcell too; this is its
-   other half. */
 .seat[data-alp]{position:relative}
-/* the view page's neutral pending hint sits on the SEAT, around the puck ([HUMAN-RETEST] the
-   amendment re-test, 24 Sep 26; register AM19 "the view-only page keeps the neutral DASHED hint").
-   Drawn on the puck it always lost to a warning ring: as a box-shadow it vanished under the red
-   ring's !important shadow (walk W2-F6), and as an outline it then out-ranked the sanctioned-late
-   (dashed) and crew-rest (dotted) rings, which are outlines too, and hid THEM (the final read,
-   Fable #3). On the seat, no ring competes. The view page only: the edit surfaces draw their own
-   AL-coloured mark on the puck (below). */
-/* …SUPERSEDED 25 Sep 26 by D93 (View-only Sched included): the dashed outline on the seat is gone with the rings; a
-   waiting change on the view page's working-draft face wears the same hollow ALn tag as the edit surfaces (below).
-   Astra's scenario read (25 Sep 26) named the outline this batch had meant to keep as the one ring left. */
-.areacell[data-alp],.timecell[data-alp],.rmkcell[data-alp],.intimes[data-alp],.sb-rcell[data-alp]{
-  outline:1px dashed rgba(242,214,153,.6);outline-offset:-1px;border-radius:4px}
-/* ---- the AL preview (data-aln): pending edits on a PUBLISHED day, painted in
-   the colour of the AL they will go out as — dotted, where the issued mark is
-   solid, so "coming in ALn" and "went out in ALn" never read the same.
-   Owner request (Aug 26). Scoped to the edit surfaces (#eWeek + #schedBoard)
-   by id on purpose: the same builders feed #vWeek, and the view-only page must
-   NOT see these — read-only users see issued amendments only. The id prefix is
-   also what outranks the neutral [data-alp] hints above, which stay as-is for
-   draft-day edits everywhere and for all pending marks on the view page. */
 /* A PUCK WAITING TO GO OUT: a HOLLOW, dotted ALn tag in the seat's corner — no line round the puck (owner, D92 +
    D93: the approved mock-up docs/mock/amend-seat-marks.html, its C_CSS). Solid = out, hollow = waiting. Unscoped:
    data-aln is emitted only on a published day's working copy, which is the edit week, the board and View-only
@@ -664,52 +628,45 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
 .seat[data-aln]::after{content:'AL' attr(data-aln);position:absolute;top:-5px;right:-3px;z-index:4;
   font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:7.5px;font-weight:800;letter-spacing:.02em;line-height:1;
   padding:0 2px;border-radius:4px;background:var(--panel);color:var(--alc);border:1px dotted var(--alc);pointer-events:none}
-#eWeek :is(.areacell,.timecell,.rmkcell,.intimes)[data-aln],
-#schedBoard :is(.areacell,.timecell,.rmkcell,.intimes,.sb-rcell)[data-aln],
-#schedBoard :is(input,textarea)[data-aln]{
-  outline:1px dotted var(--alc);outline-offset:-1px}
-/* the board's fields are <input>/<textarea> — no ::after on replaced elements,
-   so the outline and the title are the whole mark: solid = issued, dotted =
-   coming in the next AL. (The board gained amendment marks with the preview;
-   its seats reuse the generic .seat[data-alc]/[data-aln] rules.) */
-#schedBoard :is(input,textarea)[data-alc]{outline:1px solid var(--alc);outline-offset:-1px}
-#eWeek :is(span,b,i,div)[data-aln]:not(.seat):not(.areacell):not(.timecell):not(.rmkcell):not(.intimes),
-#eWeek button.inpedit[data-aln],
-#schedBoard :is(span,b,i,div)[data-aln]:not(.seat):not(.areacell):not(.timecell):not(.rmkcell):not(.intimes):not(.sb-rcell):not(.sbi-ty){
-  text-decoration:underline dotted var(--alc);text-decoration-thickness:1px;text-underline-offset:2px}
-/* AN UNAVAILABLE ROW WAITING TO GO OUT (owner D1784, 8 Nov 26 — "the same waiting mark on its Unavailable row as on a
-   Ground Programme row"): on the week its name — the input's button — is underlined dotted as any waiting text is (the
-   rule above); on the board its name box, the type pill, is outlined dotted as a Ground Programme box is, the pill
-   keeping its own tint and border (10-board-history.css .sbi-ty.ty-*), read-only or not — so `.sbi-ty` is out of the
-   underline rule above. Never over the keyboard's ring (14-input-editors.css .inpedit:focus-visible). */
-#schedBoard .sbi-ty[data-aln]:not(:focus-visible){outline:1px dotted var(--alc);outline-offset:-1px}
-/* every OTHER inline-edited string (timings, labels, remarks, notes, list-row
-   fields): once PUBLISHED, the mark rides on the text itself — underlined in
-   the AL colour with a trailing ALn tag. Pending edits show no text-level
-   mark on the VIEW page (the Amendments panel count and the puck/cell hints
-   cover pending there); on the edit surfaces the data-aln preview above now
-   carries it — the owner asked for it (Aug 26), superseding the earlier call
-   that any pending underline was noise while editing.
-   Post-port enhancement: the reference marked only pucks and the cells above. */
-/* .verchip is excluded: the version tag (item 3) uses --alc for its BACKGROUND and
-   already reads "ALn" as its own text, so the generic underline + "ALn" ::after
-   badge would double it up. */
-:is(span,b,i,div)[data-alc]:not(.seat):not(.areacell):not(.timecell):not(.rmkcell):not(.intimes):not(.sb-rcell):not(.verchip){
-  text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:2px}
-:is(span,b,i,div)[data-alc]:not(.seat):not(.areacell):not(.timecell):not(.rmkcell):not(.intimes):not(.sb-rcell):not(.verchip)::after{
-  content:'AL' attr(data-alc);font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:7px;font-weight:800;
-  letter-spacing:.02em;color:var(--alc);margin-left:3px;vertical-align:top;pointer-events:none}
-/* A CHANGED TIME'S TAG SITS UNDER THE TIME, NOT AFTER IT ([AMEND-SMALL-SEEN] 4, 28 Sep 26 — the re-test's W1: at 390px
-   "AL1" beside a time was cut to "AL"). A time lives in a narrow box: a flying line's B/TO and LD (38 / 32px on a phone,
-   48 on a desktop, `overflow:hidden`) and a list row's start / end (`.t`). Trailing the digits, the tag needs 13–15px
-   more than the box has — measured (scripts/handpass/sf/sf-d4-altag.mjs): cut by the flying line's box at 390 AND on a
-   desktop (LD: 10:45 + AL1 ends 4px past it), and on a duty's start run over the people column beside it. On its own
-   line under the time it is whole in every box at every width, and it never covers a digit; the time keeps its
-   underline in the AL's colour. Only where a time was changed and issued does the row gain the tag's line. The chain
-   of :not()s is the generic rule's own, so this one outweighs it. */
-.form :is(.bto,.ld) :is(span,b,i,div)[data-alc]:not(.seat):not(.areacell):not(.timecell):not(.rmkcell):not(.intimes):not(.sb-rcell):not(.verchip)::after,
-:is(.ah-row,.pl-row) .t[data-alc]:not(.seat):not(.areacell):not(.timecell):not(.rmkcell):not(.intimes):not(.sb-rcell):not(.verchip)::after{
-  display:block;margin-left:0;line-height:1;margin-top:1px}
+/* ---- A CHANGED WORD: ITS AMENDMENT'S COLOUR, AND A THIN LINE ONLY WHERE THE CHANGE IS NEW ([AL-LOOK] step 3 — his
+   D2618, D2619, D2977, D2981, D2982; the approved try-out docs/mock/2026-11-26-al-colours/src/looks.css, look C, ported
+   without its !important and its alx- classes). Every changed text, cell and board box — a time, a name, a label, a
+   remark, an area, an in-time strip, a board <input> or <textarea> — takes the colour; no "ALn" words after it, no box
+   round it. The line is the words' own underline: solid under the day's NEWEST published amendment, dotted under a
+   change WAITING to go out, none under an OLDER amendment (engine/publish.ts alAttr's data-alo, from the version on
+   screen: D2970, D2971). 1px at offset 0 — in the letters' own room, so nothing gains height and the line stays 2px
+   clear of the stores chips and the row's edge below (the try-out's measured rule; e2e/al-look.spec.ts holds it).
+   On the board the line is the box's OWN underline, which follows the typed words, a narrow time box, short words in a
+   wide box and a remark wrapped onto two lines alike (measured in Chromium and WebKit, 1 Dec 26), never a line across
+   the box (D2977, his lesson 171, replacing the try-out's box-wide rule).
+   Unscoped on purpose: View-only Sched's working-draft face marks a waiting change as Edit Schedule does (D2982); its
+   issued face never carries a waiting mark (the snapshot swap empties them). Left out, by name: a puck (.seat — its
+   corner mark), a version LABEL that wears an amendment's colour (.verchip, .dip-al, .al-tag, the key's own entries
+   .alk — they name a version, not a change: D2982's second line) and a jet's remark cell (.rmkcell, .sb-rcell — its
+   stores chips take the colour, below). The text colour is also set as the text FILL, which every child inherits, so
+   the words inside a cell or a strip wear it though their own rules give them a colour; a control inside keeps its own
+   (the rule after). The :not() chain also gives the rule the weight to win over the cells' own colours, as the old one
+   did. */
+:is(span,b,i,div,input,textarea):is([data-alc],[data-aln]):not(.seat):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk){
+  color:var(--alc);-webkit-text-fill-color:var(--alc)}
+:is(span,b,i,div,input,textarea):is([data-alc],[data-aln]):not(.seat):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk) :is(button,.sb-grip,.reporting-feedback),
+:is(span,b,i,div):is([data-alc],[data-aln]):not(.seat):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::before,
+:is(input,textarea):is([data-alc],[data-aln])::placeholder{-webkit-text-fill-color:currentcolor}
+:is(span,b,i,div,input,textarea)[data-alc]:not([data-alo]):not(.seat):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk){
+  text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+:is(span,b,i,div,input,textarea)[data-aln]:not(.seat):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk),
+button.inpedit[data-aln],
+.sbi-ty[data-aln]{
+  text-decoration:underline dotted var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+/* AN UNAVAILABLE ROW WAITING TO GO OUT (D1784, D2981): its name — on the week the input's button, on the board the type
+   pill — wears the dotted line under its words in the amendment's colour (the rule above), the pill and the button
+   keeping their own text and background colours (D2981: never today's dotted box round the pill; the generic colour
+   rule names neither). Once out, as today until his D3013 is built. */
+/* A JET WHOSE STORES CHANGED (the remark cell carries the stores' mark): the remark's own words did not change and keep
+   their look; the stores chips take the amendment's colour — their own 1px edge solid once out, dotted while waiting —
+   and the red "CX", the "!" flag and the "standalone" tag beside them keep theirs (the try-out he picked, D2619). */
+:is(.rmkcell,.sb-rcell):is([data-alc],[data-aln]) :is(.stchip,.stcfg){color:var(--alc);border-color:var(--alc)}
+:is(.rmkcell,.sb-rcell)[data-aln] :is(.stchip,.stcfg){border-style:dotted}
 /* amendment-level panel (edit page) */
 .alpanel{margin:0 20px 8px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);padding:7px 11px}
 .alpanel .al-h{font-family:'Barlow Condensed','Inter Tight',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:9.5px;font-weight:700;color:var(--ink-3);margin-bottom:5px}
