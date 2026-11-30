@@ -7304,7 +7304,8 @@ first bullet.)*
   none); the wording is `ui/awardwords.ts`, shared with the bid sheet's Clear; an
   award beneath leave goes too, whatever the leave; one Undo brings every award
   back. A block holding ONLY awards now offers Delete (it is not an empty box) and
-  never Move (an award is dated the day he earned it and never moves). On a
+  never Move (an award is dated the day he earned it and never moves — D260, narrowed 1 Dec 26 by D3021: an award's own
+  card in the day window gets Move, not yet built). On a
   published war the approved leave in the block stays (finished paperwork) and the
   note SAYS it was skipped even when the award beside it went. The bid sheet's
   one-day **Clear**, and its range Clear, follow the same rule: on a day or span
@@ -10140,7 +10141,9 @@ a flex sibling and squeezed in beside the number it explains.
   defaultAwardHalf`) — and the admin may pick either. Unpicked, the store writes that default per person. Every
   read-back names it: "half a day, afternoon" on the day's detail and the member's own award window, "HO — OIL award,
   morning" on the day's list, the date's "AM" / "PM" on the tracker's line.
-- **Its date is fixed (D260's reading):** an award never moves; one on the wrong day is deleted and given again. The
+- **Its date is fixed (D260's reading):** an award never moves; one on the wrong day is deleted and given again. (Narrowed 1
+  Dec 26 by D3021: an award's own card in the Leave War's day window gets Move — not yet built; the tracker's editor keeps
+  the date read only.) The
   tracker's editor shows the date read only on an award (a correction keeps its date editor), and the store refuses a
   changed date — and a change of sign (an award never becomes a correction).
 - **The reason:** the tracker's form and the figures bar still require one for OIL; the grid's +OIL panel never has

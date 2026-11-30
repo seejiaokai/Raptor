@@ -227,7 +227,7 @@ const FRAMES = [
      The drag window (d17, d18) is unchanged by them and keeps its pictures. */
   ...(() => {
     const W = ['win3', 'pen'], WON = ['win3', 'penOn'], A = { dur: 'PM', label: 'Add', fold: 'closed' }
-    const AWARD = { ...FO_AWARD, icons: ['win3'], acts: ['', '', '', 'del'] }
+    const AWARD = { ...FO_AWARD, icons: ['win3'], acts: ['', '', 'move', 'del'] } /* Move beside Delete, his D3021 (1 Dec 26) */
     const open = (c, edit) => ({ ...c, icons: WON, edit: { ...edit, extra: true } })
     const shut = c => { const { edit, ...rest } = c; return { ...rest, icons: W } }
     const AM_LL = { box: LL, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], rmk: true }
