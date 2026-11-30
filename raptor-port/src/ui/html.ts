@@ -779,10 +779,22 @@ export function moreSeats(di:any,base:any,ed:any){
    seated puck instead of taking a new one, exactly because the board never drew
    this drop-below target the week always has). */
 export const ADDZ=`<span class="addz" aria-hidden="true">+ add</span>`;
-export function lCell(inner:any,fillKey:any,ed:any,cls:any){
+/* [AL-LOOK] step 3a — A PLACE AN AMENDMENT EMPTIED KEEPS ITS MARK (his D2975, D2980, D3010; the fresh Fable's table,
+   docs/superpowers/briefs/2026-12-01-al-look-step3a-table-fable.md). The mark of the emptied place's own key — published
+   (data-alc, older data-alo) or waiting (data-aln) — or '' when the place carries none: never the "OG" tag (a draft
+   day's, not an amendment's) and nothing on a draft day or a saved plan (alAttr's own rules), so a place never emptied
+   on a published day draws byte-for-byte what it drew before. */
+export function goneAttr(key:any){const a=alAttr(key);return / data-al[cn]=/.test(a)?a:'';}
+/* what the emptied place draws: on a page that can be filled (Edit Schedule, the working board) the cell's own
+   "+ add" box wears the puck's corner mark, never a line (D2980); where there is no "+ add" box (View-only Sched, a
+   look back, a read-only board) a small empty place where the man was, wearing the same mark (D3010) */
+export const goneTail=(gone:string,live:boolean)=>live
+  ? (gone?`<span class="addz algone" aria-hidden="true"${gone}>+ add</span>`:ADDZ)
+  : (gone?`<span class="algone" aria-hidden="true"${gone}></span>`:'');
+export function lCell(inner:any,fillKey:any,ed:any,cls:any,gone?:string){
   const live=!!(ed&&fillKey);
   return `<div class="ppl ${cls||''}"${live?` data-fill="${fillKey}"`:''}>${inner||''}`
-    +(live?ADDZ:'')+`</div>`;}
+    +goneTail(gone||'',live)+`</div>`;}
 /* base+nf give the row its text paths (base='dr:0.1.2', nf='role'); o is the model
    row itself, which supplies the CX / red-flag decoration. Both are optional, so
    any caller that hasn't been converted still renders exactly as before. */
@@ -834,7 +846,9 @@ export function plRmk(base:any,ed:any,o:any,rmkTxt:any,late?:any){
     const rq=live&&/^gr:\d+\.\d+$/.test(String(base))?reqRmkParts(DAYS[+String(base).slice(3).split('.')[0]!],o):null;
     if(rq)return `<span class="rmk${lc}">${lt}${ted(base+'.rmks',rq.typed,ed,'ntx')}${rq.till?`<span class="rk-till">${esc(rq.till)}</span>`:''}</span>`;
     const v=(o&&o.rmks)||'';
-    if(!v&&!live)return `<span class="rmk rk-e${lc}">${lt}</span>`;
+    /* a remark an amendment DELETED keeps a marked place where its words were (D2975): read-only, an empty marked
+       element the short mark is drawn on; never deleted on a published day, nothing new is drawn */
+    if(!v&&!live){const g=goneAttr(base+'.rmks');return `<span class="rmk rk-e${lc}">${lt}${g?`<span class="ntx"${g}></span>`:''}</span>`;}
     return `<span class="rmk${lc}">${lt}${ted(base+'.rmks',v,ed,'ntx')}</span>`;
   }
   const v=rmkTxt||'';
@@ -2091,7 +2105,8 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
         });
         /* AREA strip: full-width row under this formation's aircraft. Rendered whenever
            there is something to show, or always in edit mode so it can be filled in. */
-        if(!sa&&(ed||areaTxt||timeTxt))
+        /* …and, read-only, while an amendment's emptying of either keeps its mark (D2975, D3018): the strip it stood in */
+        if(!sa&&(ed||areaTxt||timeTxt||goneAttr(`ar:${di}.${gi}.${li}`)||goneAttr(`at:${di}.${gi}.${li}`)))
           h+=`<div class="form-area" style="--ga:${rows+1}"><span class="fa-lb">AREA</span>`
             +`<span class="areacell"${alAttr(`ar:${di}.${gi}.${li}`)} ${ed?`contenteditable="true" spellcheck="false" data-area="${di}.${gi}.${li}"`:''}>${esc(areaTxt)}</span>`
             +`<span class="timecell"${alAttr(`at:${di}.${gi}.${li}`)} ${ed?`contenteditable="true" spellcheck="false" data-atime="${di}.${gi}.${li}"`:''}>${esc(timeTxt)}</span></div>`;
@@ -2125,7 +2140,8 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
           const key=`d:${di}.${wi}.${ri}`;
           const inner=(PEOPLE[r.id]?lSeat(di,r.id,key,ed):(r.id?`<span class="itxt">${esc(r.id)}</span>`:''))+moreSeats(di,key,ed);
           const n=rowCrew('d',[di,wi,ri]).filter(Boolean).length;
-          h+=plRow(r.role,r.str,r.end,lCell(inner,key+'.+',ed,n<=1?'one':''),`dr:${di}.${wi}.${ri}`,'role',ed,r);});
+          /* a desk an amendment left EMPTY keeps the mark of the man taken off it (D2980, D3010) */
+          h+=plRow(r.role,r.str,r.end,lCell(inner,key+'.+',ed,n<=1?'one':'',(!r.id&&!n)?goneAttr(key):''),`dr:${di}.${wi}.${ri}`,'role',ed,r);});
       });
       h+=blkNoteHTML(di,d,ed,'dtn','dutynotes');
       h+=`</div>`;

@@ -1,0 +1,191 @@
+// @vitest-environment jsdom
+/* [AL-LOOK] STEP 3a — A PLACE AN AMENDMENT EMPTIED KEEPS ITS MARK (plan 2026-11-27-al-look-plan.md §3 step 3a; his D2975,
+   D2980, D3010, D3019; written from the fresh Fable's table, docs/superpowers/briefs/2026-12-01-al-look-step3a-table-
+   fable.md, its tests named here by number). Each emptied place carries the mark of its own key in its three states —
+   waiting (data-aln), newest (data-alc), older (data-alc + data-alo) — on an element that is drawn where the man or the
+   words were: the week's empty cockpit seat (already), the board's empty seat, a desk's "+ add" box where it can be
+   filled, a small empty place (.algone) where it cannot, the read-only week's empty remark and area. The step's settled
+   part only; the cases its table names that this step leaves for later are listed in its commit. */
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { DAYS } from '../engine/data'
+import { INPUTS } from '../engine/inputs'
+import { SCHED, signOf, setDayApproved, dayCurVer, alAttr, markEdit } from '../engine/publish'
+import { PEOPLE } from '../engine/people'
+import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
+import { areaText } from './html'
+import { slotVal } from '../engine/slots'
+import { dayDrafts, draftDup } from '../engine/drafts'
+import { validate } from '../engine/validate'
+import { initStore, writeSlot, writeText } from '../state/store'
+import { commitPublishALDay } from '../state/sched-commit'
+import { setSession } from '../state/auth'
+import { setPage, DPREV, VWORK, setUnpubArm, setRestArm } from '../state/view'
+import { dayHTML, viewDayHTML, dayPreviewHTML, withDaySnap } from './html'
+import { boardHTML } from './board'
+import { toggleOilMode, oilModeOn } from './oilmode'
+
+const MON = 0
+const SEAT = `${MON}.0.0.0.p`, TIME = `gr:${MON}.0.str`
+let pristine: any[], inputs0: string, DESK = '', AREA = ''
+
+const sign = (di: number) => { const g = signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump' }
+const publishDay = (di: number) => { sign(di); setDayApproved(di, true) }
+const publishAL = (di: number) => { sign(di); expect((commitPublishALDay(di) as any).ok, 'AL published').toBe(true) }
+const el = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return d }
+const weekEdit = () => { setPage('editsched'); return el(dayHTML(MON, true, true)) }
+const board = () => { setPage('editsched'); return el(boardHTML(MON)) }
+const viewFace = () => { setPage('viewsched'); try { return el(viewDayHTML(MON)) } finally { setPage('editsched') } }
+const alId = (n: number) => SCHED.als.find((a: any) => +a.di === MON && +a.seq === n).id
+const state = (e: Element | null | undefined) => !e ? 'none'
+  : e.getAttribute('data-aln') ? `W${e.getAttribute('data-aln')}` : e.getAttribute('data-alc') ? `${e.getAttribute('data-alo') ? 'O' : 'N'}${e.getAttribute('data-alc')}` : 'unmarked'
+
+/* the story every test walks: the day published; an emptying waits (W1), goes out as AL1 (N1), then AL2 changes
+   something else so AL1's emptying is older (O1) */
+function walk(empty: () => void, read: () => (string | Element | null | undefined)[], before?: () => void) {
+  if (before) before()
+  publishDay(MON)
+  empty()
+  const w = read().map(x => typeof x === 'string' ? x : state(x))
+  publishAL(MON)
+  const n = read().map(x => typeof x === 'string' ? x : state(x))
+  writeText(TIME, '0915'); publishAL(MON)
+  const o = read().map(x => typeof x === 'string' ? x : state(x))
+  return { w, n, o }
+}
+
+beforeAll(() => {
+  initStore()
+  setSession({ user: 'ad', role: 'admin' } as any)
+  pristine = structuredClone(DAYS)
+  inputs0 = JSON.stringify(INPUTS)
+  /* the seed's own places: a desk with one man and nobody else, a formation with an area */
+  const d: any = DAYS[MON]
+  d.dutywaves.forEach((dw: any, wi: number) => (dw.rows || []).forEach((r: any, ri: number) => {
+    if (!DESK && r.id && PEOPLE[r.id] && !PEOPLE[r.id].special && !(r.more || []).some(Boolean)) DESK = `d:${MON}.${wi}.${ri}` }))
+  d.waves.forEach((w: any, gi: number) => (w.formations || []).forEach((f: any, li: number) => { if (!AREA && areaText(f)) AREA = `ar:${MON}.${gi}.${li}` }))
+})
+beforeEach(() => {
+  DAYS.length = 0; structuredClone(pristine).forEach((d: any) => DAYS.push(d))
+  INPUTS.length = 0; JSON.parse(inputs0).forEach((i: any) => INPUTS.push(i))
+  SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}; SCHED.als = []
+  SCHED.al = 0; SCHED.dayOK = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.orig = {}; SCHED.cur = {}
+  SCHED.drafts = {}; SCHED.curDraft = {}; SCHED.retired = {}; SCHED.correcting = {}
+  DPREV.clear(); VWORK.clear()
+  setUnpubArm(null); setRestArm(null, null)
+  if (oilModeOn(MON)) toggleOilMode(MON)
+  setPage('editsched')
+  validate()
+})
+
+describe('[AL-LOOK] step 3a — an emptied cockpit seat', () => {
+  it('table 1–3: Edit Schedule\'s "+ FCP", View-only Sched\'s empty seat and the board\'s "+ FCP" carry W, N, O', () => {
+    expect(slotVal(SEAT), 'the seed seats someone here').toBeTruthy()
+    const r = walk(() => writeSlot(SEAT, ''), () => {
+      VWORK.add(MON); const draft = viewFace().querySelector('.seat:not([data-slot]):not(:has(.puck))'); VWORK.clear()
+      return [
+        weekEdit().querySelector(`.seat.empty-slot[data-slot="${SEAT}"]`),
+        draft,
+        viewFace().querySelector('.seat:not([data-slot]):not(:has(.puck))[data-alc]'),
+        board().querySelector(`.sb-slot.empty[data-slot="${SEAT}"]`),
+      ]
+    })
+    expect(r.w, 'waiting: Edit Schedule, the view page\'s working draft, the issued face (none), the board').toEqual(['W1', 'W1', 'none', 'W1'])
+    expect(r.n, 'AL1 out').toEqual(['N1', 'N1', 'N1', 'N1'])
+    expect(r.o, 'AL2 out: AL1 older').toEqual(['O1', 'O1', 'O1', 'O1'])
+    expect(board().querySelector(`.sb-slot.empty[data-slot="${SEAT}"]`)?.classList.contains('algone'), 'the board\'s empty seat wears the corner mark').toBe(true)
+  })
+
+  it('table 4: a look back at AL1 on the board — "— FCP empty —" carries AL1 as that look\'s newest, nothing of AL2', () => {
+    walk(() => writeSlot(SEAT, ''), () => [])
+    const look = el(withDaySnap(MON, alId(1), () => boardHTML(MON, true)))
+    const place = look.querySelector('.sb-slot.algone')
+    expect(place?.textContent).toContain('FCP empty')
+    expect(state(place)).toBe('N1')
+    expect(look.querySelector('[data-alc="2"].algone'), 'nothing of AL2 in a look at AL1').toBeNull()
+  })
+
+  it('table 16: the board in OIL mode marks no emptied seat or desk; leaving the mode brings them back (D3019)', () => {
+    walk(() => { writeSlot(SEAT, ''); writeSlot(DESK, '') }, () => [])
+    expect(board().querySelectorAll('.algone').length, 'the marks, out of the mode').toBeGreaterThan(0)
+    toggleOilMode(MON)
+    expect(oilModeOn(MON)).toBe(true)
+    expect(board().querySelectorAll('.algone').length, 'none in the mode').toBe(0)
+    toggleOilMode(MON)
+    expect(board().querySelectorAll('.algone').length, 'back after it').toBeGreaterThan(0)
+  })
+})
+
+describe('[AL-LOOK] step 3a — a man taken off a desk, the desk left empty (D2980, D3010)', () => {
+  it('table 5–6: the "+ add" box where it can be filled, a small empty place where it cannot — W, N, O', () => {
+    expect(DESK, 'the seed has a desk with one man').toBeTruthy()
+    const cell = (root: Element) => root.querySelector(`[data-fill="${DESK}.+"]`) || [...root.querySelectorAll('.ppl')].find(p => p.querySelector('.algone'))
+    const r = walk(() => writeSlot(DESK, ''), () => {
+      VWORK.add(MON); const draft = viewFace().querySelector('span.algone'); VWORK.clear()
+      return [weekEdit().querySelector(`[data-fill="${DESK}.+"] .addz.algone`), draft, viewFace().querySelector('span.algone'), board().querySelector(`[data-fill="${DESK}.+"] .addz.algone`)]
+    })
+    expect(r.w, 'waiting: Edit Schedule\'s + add, the working draft\'s place, the issued face (none), the board\'s + add').toEqual(['W1', 'W1', 'none', 'W1'])
+    expect(r.n).toEqual(['N1', 'N1', 'N1', 'N1'])
+    expect(r.o).toEqual(['O1', 'O1', 'O1', 'O1'])
+    const look = el(withDaySnap(MON, alId(1), () => boardHTML(MON, true)))
+    expect(state(look.querySelector('span.algone')), 'a look back on the board: a small place, AL1 newest').toBe('N1')
+    const weekLook = el(dayPreviewHTML(MON, alId(1), false))
+    expect(state(weekLook.querySelector('span.algone')), 'a look back on the week').toBe('N1')
+    expect(cell(weekEdit())?.querySelectorAll('.addz').length, 'one "+ add" box, the marked one').toBe(1)
+  })
+
+  it('table 17: filled again, the desk loses its emptied mark and the man wears the ordinary one', () => {
+    walk(() => writeSlot(DESK, ''), () => [])
+    writeSlot(DESK, 'glass')
+    expect(weekEdit().querySelector(`[data-fill="${DESK}.+"] .algone`)).toBeNull()
+    expect(state(weekEdit().querySelector(`.seat[data-slot="${DESK}"]`)), 'the new man waits').toMatch(/^W/)
+  })
+
+  it('table 18 (D98): the same man put back while waiting — nothing pending, no mark', () => {
+    publishDay(MON)
+    const was = slotVal(DESK)
+    writeSlot(DESK, ''); writeSlot(DESK, was)
+    expect(alAttr(DESK)).toBe('')
+    expect(weekEdit().querySelector('.algone')).toBeNull()
+  })
+})
+
+describe('[AL-LOOK] step 3a — a deleted remark and a cleared area on the read-only week (D2975)', () => {
+  it('table 9: the view page\'s empty remark draws a marked element, N then O', () => {
+    /* the Original goes out with a remark on the first Ground Programme row, AL1 deletes it */
+    const RMK = `gr:${MON}.0.rmks`
+    const r = walk(() => writeText(RMK, ''), () => [viewFace().querySelector('.rmk.rk-e [data-alc]')], () => writeText(RMK, 'BRING KIT'))
+    expect(r.n).toEqual(['N1']); expect(r.o).toEqual(['O1'])
+    const look = el(dayPreviewHTML(MON, alId(1), false))
+    expect(look.querySelector('.rmk.rk-e .ntx[data-alc="1"]:not([data-alo])'), 'a look back at AL1').toBeTruthy()
+  })
+
+  it('table 11: a cleared area keeps its strip and its marked cell on the read-only week', () => {
+    expect(AREA, 'the seed has a formation with an area').toBeTruthy()
+    /* the area box's own write (ui/textedit.ts): the formation's area set, its key marked, one command */
+    const clear = () => { const [gi, li] = AREA.slice(3).split('.').slice(1).map(Number); const f = (DAYS[MON] as any).waves[gi].formations[li]
+      const was = areaText(f); f.area = ''; schedWrite(SCHED_TYPES.text, () => markEdit(AREA, was, ''), { key: AREA }) }
+    const r = walk(clear, () => [viewFace().querySelector(`.areacell[data-alc]`)])
+    expect(r.n).toEqual(['N1']); expect(r.o).toEqual(['O1'])
+  })
+})
+
+describe('[AL-LOOK] step 3a — what draws nothing new', () => {
+  it('table 15: a saved plan, a draft day — no emptied mark of either kind', () => {
+    writeSlot(SEAT, ''); writeSlot(DESK, '')                 // a draft day
+    expect(weekEdit().querySelectorAll('.algone,[data-alc],[data-aln]').length, 'draft day').toBe(0)
+    expect(board().querySelectorAll('.algone,[data-alc],[data-aln]').length, 'draft day, board').toBe(0)
+    publishDay(MON); writeSlot(SEAT, 'glass'); publishAL(MON); writeSlot(DESK, ''); publishAL(MON)
+    expect(draftDup(MON)).toBeTruthy()
+    const dv = 'd:' + dayDrafts(MON)[0].id
+    /* the day's own version tag (.verchip) names a version, it is no mark (D2982) */
+    expect(el(dayPreviewHTML(MON, dv, false)).querySelectorAll('.algone,[data-alc]:not(.verchip),[data-aln]').length, 'a plan').toBe(0)
+  })
+
+  it('table 19: on a marked day, only the place emptied gets a place — untouched empty seats and desks draw as before', () => {
+    walk(() => writeSlot(DESK, ''), () => [])
+    expect(weekEdit().querySelectorAll('.algone').length, 'one emptied place on Edit Schedule').toBe(1)
+    expect(board().querySelectorAll('.algone').length, 'one on the board').toBe(1)
+    expect(viewFace().querySelectorAll('.algone').length, 'one on the view page').toBe(1)
+    expect(dayCurVer(MON)).toBeTruthy()
+  })
+})

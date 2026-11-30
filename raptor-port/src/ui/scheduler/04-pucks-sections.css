@@ -647,14 +647,14 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
    the words inside a cell or a strip wear it though their own rules give them a colour; a control inside keeps its own
    (the rule after). The :not() chain also gives the rule the weight to win over the cells' own colours, as the old one
    did. */
-:is(span,b,i,div,input,textarea):is([data-alc],[data-aln]):not(.seat):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk){
+:is(span,b,i,div,input,textarea):is([data-alc],[data-aln]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk){
   color:var(--alc);-webkit-text-fill-color:var(--alc)}
-:is(span,b,i,div,input,textarea):is([data-alc],[data-aln]):not(.seat):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk) :is(button,.sb-grip,.reporting-feedback),
-:is(span,b,i,div):is([data-alc],[data-aln]):not(.seat):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::before,
+:is(span,b,i,div,input,textarea):is([data-alc],[data-aln]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk) :is(button,.sb-grip,.reporting-feedback),
+:is(span,b,i,div):is([data-alc],[data-aln]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::before,
 :is(input,textarea):is([data-alc],[data-aln])::placeholder{-webkit-text-fill-color:currentcolor}
-:is(span,b,i,div,input,textarea)[data-alc]:not([data-alo]):not(.seat):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk){
+:is(span,b,i,div,input,textarea)[data-alc]:not([data-alo]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk){
   text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
-:is(span,b,i,div,input,textarea)[data-aln]:not(.seat):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk),
+:is(span,b,i,div,input,textarea)[data-aln]:not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk),
 button.inpedit[data-aln],
 .sbi-ty[data-aln]{
   text-decoration:underline dotted var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
@@ -667,6 +667,34 @@ button.inpedit[data-aln],
    and the red "CX", the "!" flag and the "standalone" tag beside them keep theirs (the try-out he picked, D2619). */
 :is(.rmkcell,.sb-rcell):is([data-alc],[data-aln]) :is(.stchip,.stcfg){color:var(--alc);border-color:var(--alc)}
 :is(.rmkcell,.sb-rcell)[data-aln] :is(.stchip,.stcfg){border-style:dotted}
+/* ---- A PLACE AN AMENDMENT EMPTIED KEEPS ITS MARK ([AL-LOOK] step 3a — his D2975, D2980, D3010; drawn on the questions
+   page, docs/mock/2026-11-29-al-look-questions/shoot-r4.mjs, its .r4-place, .r4-c and .r4-gone, which he approved).
+   A man taken off — a desk's empty "+ add" box, the board's empty seat, or where no such box is drawn a small empty
+   place the size of a small puck with a faint edge (html.ts goneTail) — wears the puck's corner mark: the number while
+   it is the newest, hollow and dotted while waiting, a small dot once older. Nothing gains room: the place is laid in
+   a people cell that held him. */
+.algone{position:relative}
+.addz.algone{overflow:visible}
+span.algone:not(.addz){display:inline-block;vertical-align:middle;box-sizing:border-box;width:min(var(--puck-w),34px);
+  height:var(--puck-h);border:1px solid rgba(255,255,255,.22);border-radius:5px;pointer-events:none}
+.algone[data-alc]::after{content:attr(data-alc);position:absolute;top:-5px;right:-3px;z-index:4;
+  font:800 7.5px/1 'Barlow Condensed','Inter Tight',sans-serif;padding:1px 3px;border-radius:4px;background:var(--alc);color:#08131b;pointer-events:none}
+.algone[data-aln]::after{content:attr(data-aln);position:absolute;top:-5px;right:-3px;z-index:4;
+  font:800 7.5px/1 'Barlow Condensed','Inter Tight',sans-serif;padding:0 2.5px;border-radius:4px;background:var(--panel);color:var(--alc);
+  border:1px dotted var(--alc);pointer-events:none}
+.algone[data-alo]::after{content:'';top:-1px;right:-1px;width:5px;height:5px;padding:0;border-radius:50%;box-shadow:0 0 0 1px #0B0D10}
+/* a remark, an area or any other typed box an amendment emptied keeps a SHORT mark where its words were (D2975,
+   D3018): read-only, a short line — solid while it is the newest, dotted while waiting — drawn on the empty marked
+   element the week now keeps there; on a page that can be typed in, the box's own grey "—" or hint stands where the
+   words were and the line runs under it (the word rules above, the hint keeping its grey). Once older: the small dot,
+   on both. The empty time a missing-time outline already marks keeps that rule's own look (.tg-miss, above). */
+:is(span,b,i,div):is([data-alc],[data-aln]):empty:not([contenteditable]):not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{
+  content:'';display:inline-block;width:34px;max-width:100%;height:1em;vertical-align:middle;box-sizing:border-box;
+  border-bottom:1.5px solid var(--alc);pointer-events:none}
+:is(span,b,i,div)[data-aln]:empty:not([contenteditable]):not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{border-bottom-style:dotted}
+:is(span,b,i,div)[data-alo]:empty:not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{
+  content:'';display:inline-block;width:5px;height:5px;max-width:none;margin-left:2px;vertical-align:middle;border:0;border-radius:50%;
+  background:var(--alc);box-shadow:0 0 0 1px #0B0D10;pointer-events:none}
 /* amendment-level panel (edit page) */
 .alpanel{margin:0 20px 8px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);padding:7px 11px}
 .alpanel .al-h{font-family:'Barlow Condensed','Inter Tight',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:9.5px;font-weight:700;color:var(--ink-3);margin-bottom:5px}

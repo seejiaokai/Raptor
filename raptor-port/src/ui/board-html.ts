@@ -19,7 +19,7 @@ import { isMember } from '../state/perms'
 import { oilModeOn, oilSeatHTML, oilItemCellHTML, oilItemOfKey, oilRowPeople, oilClaimWin, inputItemKey, oilInertWrap, inputEarnsNoOilWhy } from './oilmode'
 import { rowItemKey, groundItemKey } from '../engine/oil'
 import { rowKindTag, inpKindTagHTML, inpCxHTML, inpCxCls, oilSeatDeco, reqRmkParts, onCommon, commonOrder } from './html'
-import { ORD, puck, puckMarks, rowCls, accCtl, GP_TAKEOFF_NOTE, inpEditLabel, lateTag, lateChip, lateRowCls, lateRowTitle, dormRowCls, dormRowTitle, sansCardsHTML, notePubTog, ADDZ, exemptDeskOwn, exemptLineOwn, unavPendAtt } from './html'
+import { ORD, puck, puckMarks, rowCls, accCtl, GP_TAKEOFF_NOTE, inpEditLabel, lateTag, lateChip, lateRowCls, lateRowTitle, dormRowCls, dormRowTitle, sansCardsHTML, notePubTog, ADDZ, exemptDeskOwn, exemptLineOwn, unavPendAtt, goneAttr, goneTail } from './html'
 
 /* ONE CLOCK ON THE BOARD — hh:mm (owner, 30 Aug 26, reversing the 29 Aug
    4-digit pass: "most of the timing format is 08:00 … make sure everything
@@ -458,7 +458,9 @@ export function sbDutyPanel(d:any,di:any,pv?:any,ro?:any){
       s+=`<div class="sb-arow c6r${rowCls(r)}"${rowMove(`mv:d.${di}.${wi}.${ri}`,ro)}>`+sbGrip(ro)
         +sbName(di,'ain',`${t}.role`,r.role,'',ro,ro?'':` data-rolepick="${di}.${wi}.${ri}"`)
         +sbTxt('atm',`${t}.str`,r.str,'',ro)+sbTxt('atm',`${t}.end`,r.end,'',ro)
-        +`<div class="ppl"${ro?'':` data-fill="${base}.+"`}>${inner}${ro?'':ADDZ}</div>`
+        /* a desk an amendment left EMPTY keeps the mark of the man taken off it (D2980, D3010 — html.ts goneTail, the
+           week's one body): its "+ add" box ready to fill, a small empty place read-only; not in OIL mode (D3019) */
+        +`<div class="ppl"${ro?'':` data-fill="${base}.+"`}>${inner}${goneTail((!r.id&&!(r.more||[]).some(Boolean)&&!oilModeOn(di))?goneAttr(base):'',!ro)}</div>`
         +sbRmk(`${t}.rmks`,r.rmks,ro)
         +sbRowCtl(ro,r,`${di}.${wi}.${ri}`,'dr','this duty',sbNudge(`mv:d.${di}.${wi}.${ri}`,ro))+`</div>`;
     });
@@ -922,8 +924,12 @@ export function sbSlot(di:any,key:any,seat:any,id:any,pv?:any){
   const ex=exemptLineOwn(di,key,id,pv);
   const m=puckMarks(di,id,pv)   // the week's four marks, dashed and dotted rings included (D94)
   if(id&&PEOPLE[id])return `<div class="sb-slot"><span class="seat"${pv?'':` data-slot="${key}"`}${alAttr(key)}${pv?'':' data-drag="1"'}>${ex===undefined?puck(id,m.sev,true,m.flag,m.dash,m.trace,oilSeatDeco(di,id,key).oil):puck(id,ex?'hard':null,true,ex,false,null,oilSeatDeco(di,id,key).oil)}</span></div>`;
-  if(pv)return `<div class="sb-slot"><span class="itxt">— ${seat==='p'?'FCP':'RCP'} empty —</span></div>`;
-  return `<div class="sb-slot empty" data-slot="${key}">+ ${seat==='p'?'FCP':'RCP'}</div>`;
+  /* [AL-LOOK] step 3a — A SEAT AN AMENDMENT EMPTIED KEEPS ITS MARK (his D2975, D3010): the puck's corner mark on the
+     empty place, read-only ("— FCP empty —") or ready to fill ("+ FCP"); never in OIL mode, which marks only what it
+     marked before (his D3019), and an emptied seat wore nothing there. An untouched seat draws as before. */
+  const g=oilModeOn(di)?'':goneAttr(key), gc=g?' algone':''
+  if(pv)return `<div class="sb-slot${gc}"${g}><span class="itxt">— ${seat==='p'?'FCP':'RCP'} empty —</span></div>`;
+  return `<div class="sb-slot empty${gc}" data-slot="${key}"${g}>+ ${seat==='p'?'FCP':'RCP'}</div>`;
 }
 /* wave title <-> label. night is set explicitly by choosing "Night wave". */
 /* A STANDALONE WAVE ANSWERS WITH ITS OWN KIND, before `night` is consulted
