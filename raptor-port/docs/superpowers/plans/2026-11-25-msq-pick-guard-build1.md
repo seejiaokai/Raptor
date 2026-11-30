@@ -3074,7 +3074,8 @@ the moving itself is the Transfer step's (§19.9).
   lights its jump and marks the heading for its second; a folded group opens; a hidden group's jump is greyed and
   does nothing; an empty group has none; on a phone's width four buttons, the fourth "Others"; every one a button
   with a name. **V37 — pins:** the list A to Z, never reordered (D322); the Archived fold and the Waiting list as
-  today; Filter's ticks hiding rows inside a group. The e2e (`e2e/msq-s2-users.spec.ts`): the left column and the
+  today — except while a search is typed: Waiting is never filtered by it (his D2992), and the Archived fold shows only
+  when an archived man matches (his D2993, 30 Nov 26, narrowing this pin); Filter's ticks hiding rows inside a group. The e2e (`e2e/msq-s2-users.spec.ts`): the left column and the
   phone's pinned rows stay put through a scroll at every zoom and nothing leaks under them (D1518); each jump's box
   unmoved by a search (lesson 27); each look against its drawing on a desktop and his phone's size (D1494).
 - **Twins:** a desktop · a phone; Kestrel · Hunter · Saber · Mako; 149's page · 150's · his own 142; a group with
