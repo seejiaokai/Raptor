@@ -218,6 +218,16 @@ describe('one matcher (R5; D2730 Q9, NQ3) — with a positive control', () => {
   })
 })
 
+describe('Pass B — the page lays its own state over a view it already holds (withPage), the same answer as asking with it', () => {
+  it('for a search, a tick, his folds, the open row\'s place and requests waiting, withPage gives exactly what usersView gives', async () => {
+    const { withPage } = await import('./usersfilter-model') as any
+    merlinArchived()
+    const pages: UsersPage[] = [{}, { waiting: 2 }, { held: 'u142', folds: { tap: { archived: true }, q: { u142: false } } }]
+    for (const q of ['', 'ranger', 'merlin', 'zzqq']) for (const f of [NO_FILTER, PILOTS]) for (const pg of pages)
+      expect(withPage(usersView('u149', today(), q, f), q, pg), `${q} ${JSON.stringify(pg)}`).toEqual(usersView('u149', today(), q, f, pg))
+  })
+})
+
 describe('the two rules (R1, F9; the orchestrator\'s answer 3)', () => {
   it('no search: A and B; Hunter\'s callsign (People and 142): B only; Ranger\'s (a fold only): none; Osprey\'s (People only): none; "zzqq": none', () => {
     signInAs('kestrel')

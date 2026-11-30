@@ -146,6 +146,13 @@ function pageOrder(
   const b = order.some(g => isSqn(g) && g.shows) && order.some(g => !isSqn(g) && g.key !== 'waiting' && g.shows)
   return { order, nobody, rules: { a: order[0]!.shows, b } }
 }
+/* THE SAME LIST, WITH THE PAGE'S OWN STATE (U4's Pass B): the page works out where the open row stands from the rows
+   (UsersPanel's openPlace) before it knows which fold that holds open, so it asks for the view once and lays its state
+   over it here — the one rule above, no second walk of the people and no second match (R5) */
+export function withPage(v: UsersView, query: string, page: UsersPage): UsersView {
+  const searching = !!String(query ?? '').trim()
+  return { ...v, ...pageOrder({ searching, rows: v.groups[0]?.rows ?? [], people: v.people, archived: v.archived, archivedAll: v.archivedAll, folds: v.folds }, page) }
+}
 export interface UsersView {
   /* (U4 — above) the page's groups in their one order; "Nobody matches." alone (`nobody` — a search typed and no
      searched group with a matching row; Waiting never counts — A2, F3); the page's two rules (`rules` — R1, F9: A under
