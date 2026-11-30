@@ -14,6 +14,7 @@ import { PEOPLE } from '../engine/people'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
 import { areaText } from './html'
 import { slotVal } from '../engine/slots'
+import { STORE_CFG, storesText } from '../engine/stores'
 import { dayDrafts, draftDup } from '../engine/drafts'
 import { validate } from '../engine/validate'
 import { initStore, writeSlot, writeText } from '../state/store'
@@ -169,6 +170,111 @@ describe('[AL-LOOK] step 3a — a deleted remark and a cleared area on the read-
       const was = areaText(f); f.area = ''; schedWrite(SCHED_TYPES.text, () => markEdit(AREA, was, ''), { key: AREA }) }
     const r = walk(clear, () => [viewFace().querySelector(`.areacell[data-alc]`)])
     expect(r.n).toEqual(['N1']); expect(r.o).toEqual(['O1'])
+  })
+})
+
+/* HIS ROUND-4 ANSWERS, built (D3011, D3010 — 30 Nov 26, "all as recommended"): a man taken off a simulator seat, or off
+   a row that keeps other people, leaves the same corner mark as a desk or a jet seat — on the week a small empty place
+   after the people still on the row; on the Scheduler Board on the dashed "+" box he leaves, and where the board draws
+   no such box for that row, a small empty place after the others (the step-3a table's reading); read-only, a small
+   empty place (D3010). A place at the END of a row's list is trimmed away when emptied (engine/slots.ts), so its mark
+   is read past the list's length. Seeds: Monday's OFT EP-6N (three on its pax list), EP-4 (FCP haowen, RCP stiff), the
+   second Ground Programme row and the second Common Programme row. */
+describe('[AL-LOOK] D3011, D3010 — a man taken off a sim seat, or off a row that keeps others', () => {
+  const EP6N = `s:${MON}.oft.4`, EP4 = `s:${MON}.oft.0`, GROW = `g:${MON}.1`, CROW = `a:${MON}.1`
+  /* the one small empty place on a face, and whether it sits after the people still on the row */
+  const spot = (root: Element) => root.querySelector('.ppl span.algone:not(.addz):not(.sb-slot)')
+  const afterPeople = (e: Element | null) => !!e && !!e.previousElementSibling && e.previousElementSibling.matches('.seat')
+  const faces = () => {
+    VWORK.add(MON); const draft = spot(viewFace()); VWORK.clear()
+    return [spot(weekEdit()), draft, spot(viewFace())]
+  }
+
+  it('a sim\'s passenger seat (the middle of three): the week\'s small place after the two left; the board\'s dashed "+" — W, N, O', () => {
+    const KEY = `${EP6N}.pax.1`
+    expect(slotVal(KEY), 'the seed seats someone there').toBeTruthy()
+    const r = walk(() => writeSlot(KEY, ''), () => [...faces(), board().querySelector(`.sb-slot.empty[data-slot="${KEY}"]`)])
+    expect(r.w, 'waiting: Edit Schedule, the working draft, the issued face (none), the board').toEqual(['W1', 'W1', 'none', 'W1'])
+    expect(r.n).toEqual(['N1', 'N1', 'N1', 'N1'])
+    expect(r.o).toEqual(['O1', 'O1', 'O1', 'O1'])
+    const w = weekEdit()
+    expect(afterPeople(spot(w)), 'after the people still on the row').toBe(true)
+    expect(spot(w)!.closest(`[data-fill="${EP6N}.+"]`), 'in that row\'s own cell').toBeTruthy()
+    expect(board().querySelector(`.sb-slot.empty[data-slot="${KEY}"]`)!.classList.contains('algone'), 'the board\'s "+" wears the corner mark').toBe(true)
+    expect(state(el(withDaySnap(MON, alId(1), () => boardHTML(MON, true))).querySelector('.ppl span.algone')), 'a look back on the board: a small place, AL1 newest').toBe('N1')
+  })
+
+  it('a sim\'s RCP seat: the same, and in OIL mode the board marks none (D3019)', () => {
+    const KEY = `${EP4}.w`
+    const r = walk(() => writeSlot(KEY, ''), () => [...faces(), board().querySelector(`.sb-slot.empty[data-slot="${KEY}"]`)])
+    expect(r.w).toEqual(['W1', 'W1', 'none', 'W1'])
+    expect(r.n).toEqual(['N1', 'N1', 'N1', 'N1'])
+    expect(r.o).toEqual(['O1', 'O1', 'O1', 'O1'])
+    toggleOilMode(MON)
+    expect(board().querySelectorAll('.algone').length, 'none in the mode').toBe(0)
+    toggleOilMode(MON)
+  })
+
+  it('the last of a Ground Programme row\'s extras (trimmed away when emptied): a small place after the man left, every page', () => {
+    const KEY = `${GROW}.x0`
+    const r = walk(() => writeSlot(KEY, ''), () => [...faces(), spot(board())], () => writeSlot(KEY, 'glass'))
+    expect(r.w).toEqual(['W1', 'W1', 'none', 'W1'])
+    expect(r.n).toEqual(['N1', 'N1', 'N1', 'N1'])
+    expect(r.o).toEqual(['O1', 'O1', 'O1', 'O1'])
+    expect(spot(weekEdit())!.closest(`[data-fill="${GROW}.+"]`), 'in that row\'s cell on the week').toBeTruthy()
+    expect(spot(board())!.closest(`[data-fill="${GROW}.+"]`), 'and on the board').toBeTruthy()
+    expect(afterPeople(spot(weekEdit()))).toBe(true)
+  })
+
+  it('a Common Programme row\'s second man (trimmed away when emptied): the same', () => {
+    const KEY = `${CROW}.1`
+    const r = walk(() => writeSlot(KEY, ''), () => [...faces(), spot(board())], () => writeSlot(KEY, 'glass'))
+    expect(r.w).toEqual(['W1', 'W1', 'none', 'W1'])
+    expect(r.n).toEqual(['N1', 'N1', 'N1', 'N1'])
+    expect(r.o).toEqual(['O1', 'O1', 'O1', 'O1'])
+    expect(spot(weekEdit())!.closest(`[data-fill="${CROW}.+"]`)).toBeTruthy()
+  })
+
+  it('a desk\'s first man taken off while a second stays: a small place after him, never the "+ add" box (D3011 over D2980)', () => {
+    const r = walk(() => writeSlot(DESK, ''), () => [...faces(), spot(board())], () => writeSlot(`${DESK}.x0`, 'glass'))
+    expect(r.w).toEqual(['W1', 'W1', 'none', 'W1'])
+    expect(r.n).toEqual(['N1', 'N1', 'N1', 'N1'])
+    expect(weekEdit().querySelector('.addz.algone'), 'the "+ add" box wears nothing').toBeNull()
+    expect(board().querySelector('.addz.algone')).toBeNull()
+  })
+})
+
+/* HIS D3015 (30 Nov 26): a jet whose stores are ALL taken off keeps the short mark an emptied remark keeps, where the
+   stores were — dotted waiting, solid newest, then the older dot; the remark's own words stay plain. */
+describe('[AL-LOOK] D3015 — a jet\'s stores all taken off', () => {
+  const JET = `${MON}.0.0.0`
+  /* the seed's first jet carries two stores (its tanks and a pod); `keep` leaves one on */
+  const setStores = (keep: boolean) => {
+    const a = (DAYS[MON] as any).waves[0].formations[0].aircraft[0]
+    schedWrite(SCHED_TYPES.stores, () => {
+      a.opts = a.opts || {}; const was = storesText(a.opts)
+      const on = STORE_CFG.filter(([k]) => a.opts[k]).map(([k]) => k)
+      on.forEach((k, i) => { if (!keep || i > 0) a.opts[k] = false })
+      markEdit(`st:${JET}`, was, storesText(a.opts))
+    })
+  }
+  it('the short mark where the stores were, on every face — never on the remark\'s words', () => {
+    expect(storesText((DAYS[MON] as any).waves[0].formations[0].aircraft[0].opts), 'the seed jet carries stores').toBeTruthy()
+    const at = (root: Element, cell: string) => root.querySelector(`${cell} .stgone`)
+    const r = walk(() => setStores(false), () => {
+      VWORK.add(MON); const draft = at(viewFace(), '.rmkcell'); VWORK.clear()
+      return [at(weekEdit(), '.rmkcell'), draft, at(viewFace(), '.rmkcell'), at(board(), '.sb-rcell')]
+    })
+    expect(r.w, 'waiting: Edit Schedule, the working draft, the issued face (none), the board').toEqual(['W1', 'W1', 'none', 'W1'])
+    expect(r.n).toEqual(['N1', 'N1', 'N1', 'N1'])
+    expect(r.o).toEqual(['O1', 'O1', 'O1', 'O1'])
+    expect(viewFace().querySelector(`.rmkcell .ntx[data-alc]`), 'the remark\'s words stay plain').toBeNull()
+  })
+  it('a jet that still carries a store draws no such mark — its chip wears the colour', () => {
+    walk(() => setStores(true), () => [])
+    expect(weekEdit().querySelector('.rmkcell[data-alc] .stchip'), 'the store left on').toBeTruthy()
+    expect(weekEdit().querySelector('.stgone')).toBeNull()
+    expect(board().querySelector('.stgone')).toBeNull()
   })
 })
 

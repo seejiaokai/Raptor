@@ -684,7 +684,8 @@ button.inpedit[data-aln],
    a people cell that held him. */
 .algone{position:relative}
 .addz.algone{overflow:visible}
-span.algone:not(.addz){display:inline-block;vertical-align:middle;box-sizing:border-box;width:min(var(--puck-w),34px);
+/* (not a board sim's dashed "+" box, which wears the mark at its own size since D3011 — board-html.ts gap) */
+span.algone:not(.addz):not(.sb-slot){display:inline-block;vertical-align:middle;box-sizing:border-box;width:min(var(--puck-w),34px);
   height:var(--puck-h);border:1px solid rgba(255,255,255,.22);border-radius:5px;pointer-events:none}
 .algone[data-alc]::after{content:attr(data-alc);position:absolute;top:-5px;right:-3px;z-index:4;
   font:800 7.5px/1 'Barlow Condensed','Inter Tight',sans-serif;padding:1px 3px;border-radius:4px;background:var(--alc);color:#08131b;pointer-events:none}
@@ -704,6 +705,19 @@ span.algone:not(.addz){display:inline-block;vertical-align:middle;box-sizing:bor
 :is(span,b,i,div)[data-alo]:empty:not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{
   content:'';display:inline-block;width:5px;height:5px;max-width:none;margin-left:2px;vertical-align:middle;border:0;border-radius:50%;
   background:var(--alc);box-shadow:0 0 0 1px #0B0D10;pointer-events:none}
+/* AN EMPTIED REMARK'S BOX ON THE BOARD (his D3020, 30 Nov 26): it keeps its grey "Remarks" hint, with the short mark under
+   where the words began — solid while the newest, dotted while waiting, the small dot once older. The box is a
+   <textarea>, which draws no ::after, so the mark is the box's own background line, 34px from its left padding, in the
+   first line's own room (5px padding + its 12px line: no height added); shown only while the hint is, so typed words
+   take the words' own line again at once. The words' underline is off while the hint shows; the hint keeps its grey
+   (the placeholder rule above sets its fill to its own colour). Not measured in a browser yet: the walk's to picture. */
+:is(textarea.rmkin,textarea.nts):placeholder-shown:is([data-alc],[data-aln]){text-decoration:none;
+  background-repeat:no-repeat;background-position:var(--rk-x,6px) 15px;background-size:34px 1.5px}
+textarea.nts:placeholder-shown{--rk-x:7px}
+:is(textarea.rmkin,textarea.nts):placeholder-shown[data-alc]:not([data-alo]){background-image:linear-gradient(var(--alc),var(--alc))}
+:is(textarea.rmkin,textarea.nts):placeholder-shown[data-aln]{background-image:repeating-linear-gradient(90deg,var(--alc) 0 1.5px,transparent 1.5px 3px)}
+:is(textarea.rmkin,textarea.nts):placeholder-shown[data-alo]{
+  background-image:radial-gradient(circle,var(--alc) 0 2.5px,#0B0D10 2.5px 3.5px,transparent 3.5px);background-size:7px 7px;background-position:var(--rk-x,6px) 11px}
 /* amendment-level panel (edit page) */
 .alpanel{margin:0 20px 8px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);padding:7px 11px}
 .alpanel .al-h{font-family:'Barlow Condensed','Inter Tight',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:9.5px;font-weight:700;color:var(--ink-3);margin-bottom:5px}

@@ -819,6 +819,26 @@ export function goneAttr(key:any){const a=alAttr(key);return / data-al[cn]=/.tes
 export const goneTail=(gone:string,live:boolean)=>live
   ? (gone?`<span class="addz algone" aria-hidden="true"${gone}>+ add</span>`:ADDZ)
   : (gone?`<span class="algone" aria-hidden="true"${gone}></span>`:'');
+/* [AL-LOOK] HIS ROUND-4 ANSWERS D3011, D3010 (30 Nov 26) — THE EMPTIED PLACES OF ONE ROW: a man taken off a sim seat, or
+   off a row that keeps other people (a desk with two, a Ground or Common Programme row, a sim's extras), leaves the
+   puck's corner mark on a small empty place after the people still on the row, on every page (on the board, a sim's
+   dashed "+" box carries it instead: board-html.ts). The marks of every place of the row that is EMPTY now — `one`, the
+   row's own single places with their values; `lists`, each list of places as its key's prefix and the list. A place at
+   the END of a list is trimmed away when it is emptied (engine/slots.ts keeps the tail tidy), so its mark sits past the
+   list's length: read on until the first place with none (one look more a row, and nothing at all while the book is
+   empty — alAttr's first test, so a week with no amendment draws byte for byte what it drew). A free-text holder is not
+   an empty place. */
+const blankPlace=(v:any)=>!String(v==null?'':v).trim()
+export function rowGone(one:Array<[string,any]>,lists:Array<[string,any]>):string[]{
+  const out:string[]=[]
+  for(const [k,v] of one)if(blankPlace(v)){const g=goneAttr(k);if(g)out.push(g)}
+  for(const [pre,arr] of lists){const a:any[]=Array.isArray(arr)?arr:[]
+    a.forEach((v:any,i:number)=>{if(blankPlace(v)){const g=goneAttr(pre+i);if(g)out.push(g)}})
+    for(let i=a.length;i<a.length+16;i++){const g=goneAttr(pre+i);if(!g)break;out.push(g)}}
+  return out
+}
+/* …each drawn as the small empty place where the man was, the same element a desk with no "+ add" box keeps (goneTail) */
+export const goneSpots=(attrs:string[])=>attrs.map(a=>`<span class="algone" aria-hidden="true"${a}></span>`).join('')
 export function lCell(inner:any,fillKey:any,ed:any,cls:any,gone?:string){
   const live=!!(ed&&fillKey);
   return `<div class="ppl ${cls||''}"${live?` data-fill="${fillKey}"`:''}>${inner||''}`
@@ -1075,6 +1095,13 @@ export function sansSectionHTML(d:any,di:any,ed:any){
   return `<div class="sub plist one sec sec-sans"><div class="sub-h">SANS Avail</div>`
     +sansCardsHTML(rows,di,false)+`</div>`;
 }
+/* [AL-LOOK] HIS D3015 (30 Nov 26): a jet whose stores were ALL taken off keeps the short mark an emptied remark keeps,
+   where the stores were — dotted while waiting, solid while newest, then the older dot (the stylesheet's emptied-box
+   rules draw it on this empty marked element); the remark's own words stay plain. Nothing while a store is still on (its
+   chips wear the colour) or when the stores never changed. `key` is the jet's `di.gi.li.ai`. */
+export function storesGone(key:any,o:any){
+  if(storesView(o))return '';
+  const g=goneAttr(`st:${key}`);return g?`<span class="stgone" aria-hidden="true"${g}></span>`:'';}
 export function storesView(o:any){
   o=o||{};
   const on=STORE_CFG.filter(([k]:any)=>o[k]);
@@ -1961,7 +1988,8 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
              a puck 16px out of line with the rest of its row. */
           const inner=arr.map((nm:any,k:any)=>{const id=whoId(nm);
             if(id&&PEOPLE[id])return lSeat(di,id,`a:${di}.${ri}.${k}`,ed);
-            return String(nm||'').trim()?`<span class="itxt">${esc(nm)}</span>`:'';}).join('');
+            return String(nm||'').trim()?`<span class="itxt">${esc(nm)}</span>`:'';}).join('')
+            +goneSpots(rowGone([],[[`a:${di}.${ri}.`,arr]]));   // a man taken off it: a small place after the rest (D3011)
           const ppl=lCell(inner,`a:${di}.${ri}.+`,ed,arr.length===1?'one':'');
           const sub=(x.sub||ed)?ted(`ap:${di}.${ri}.sub`,x.sub,ed,'sub'):'';
           h+=`<div class="ah-row${rowCls(x)}"><span class="nm">${cxTag(x)}${flagTag(x)}${ted(`ap:${di}.${ri}.prog`,x.prog,ed,'ntx')}${sub}</span>`
@@ -2089,9 +2117,10 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
              rest of the story. View mode shows the on-chips only. */
           const stores=ed
             ? `<span class="stores">`+STORE_CFG.filter(([k]:any)=>o[k]).map(([k,lab]:any)=>`<span class="stchip on" data-store="${key}.${k}" title="Remove ${esc(lab)}">${esc(lab)}</span>`).join('')
+              +storesGone(key,o)   // all taken off: the short mark where they were (D3015)
               +`<button class="stcfg" data-stcfg="${key}" title="Stores configuration">C</button>`
               +`<span class="bombs${stSavedOn(key)?' stsaved':''}" contenteditable="true" data-bombs="${key}">${esc(o.bombs||'')}</span></span>`
-            : storesView(o);
+            : (storesView(o)||((g:string)=>g?`<span class="stores">${g}</span>`:'')(storesGone(key,o)));
           /* a SPARE that flies is no longer faded as standing by ([STANDBY-FLIES]) */
           const acx=(f.cx?'':rowCls(a))+((sa&&a.spare&&!saFlies(w,f,a))?' spare':'');   // a cancelled formation already fades the whole block
           /* marks "nothing at all to say about this jet". RMKS is a real column again so
@@ -2170,8 +2199,10 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
           const key=`d:${di}.${wi}.${ri}`;
           const inner=(PEOPLE[r.id]?lSeat(di,r.id,key,ed):(r.id?`<span class="itxt">${esc(r.id)}</span>`:''))+moreSeats(di,key,ed);
           const n=rowCrew('d',[di,wi,ri]).filter(Boolean).length;
-          /* a desk an amendment left EMPTY keeps the mark of the man taken off it (D2980, D3010) */
-          h+=plRow(r.role,r.str,r.end,lCell(inner,key+'.+',ed,n<=1?'one':'',(!r.id&&!n)?goneAttr(key):''),`dr:${di}.${wi}.${ri}`,'role',ed,r);});
+          /* a desk an amendment left EMPTY keeps the mark of the man taken off it on its "+ add" box (D2980), a small
+             place where there is none (D3010); a man taken off a desk that keeps another: a small place after him (D3011) */
+          const g=rowGone([[key,r.id]],[[key+'.x',r.more]]);
+          h+=plRow(r.role,r.str,r.end,lCell(inner+goneSpots(!n?g.slice(1):g),key+'.+',ed,n<=1?'one':'',!n?(g[0]||''):''),`dr:${di}.${wi}.${ri}`,'role',ed,r);});
       });
       h+=blkNoteHTML(di,d,ed,'dtn','dutynotes');
       h+=`</div>`;
@@ -2195,7 +2226,10 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
              the remarks already say things like "ALL 8 PAX @ AMT BLDG" */
           const txt=(!seats&&r.who)?`<span class="itxt">${esc(r.who)}</span>`:'';
           const n=rowCrew('s',[di,kind,ri]).filter(Boolean).length;
-          s+=plRow(r.label,r.str,r.end,lCell(txt+seats+moreSeats(di,base,ed),base+'.+',ed,n<=1?'one':''),`sr:${di}.${kind}.${ri}`,'label',ed,r);});
+          /* a man taken off a sim seat or its extras: a small place after the people left (D3011) */
+          const lists:Array<[string,any]>=pax?[[base+'.pax.',pax],[base+'.x',r.more]]:[[base+'.x',r.more]];
+          const gone=goneSpots(rowGone(pax?[]:[[base+'.p',r.p],[base+'.w',r.w]],lists));
+          s+=plRow(r.label,r.str,r.end,lCell(txt+seats+moreSeats(di,base,ed)+gone,base+'.+',ed,n<=1?'one':''),`sr:${di}.${kind}.${ri}`,'label',ed,r);});
         return s; };
       h+=blk('AMT','amt',sims.amt)+blk('OFT','oft',sims.oft);
       /* free-text planning notes, at the BOTTOM of the sims block, so whoever plans
@@ -2517,7 +2551,9 @@ function grRowHTML(d:any,di:any,x:any,ri:any,ed:any):string{
     const ppl=rowPeopleDrawn(d,di,ri);
     return plRow(x.prog,x.str,x.end,lCell(ppl.map((p:any)=>lSeat(di,p.id,p.key,ed)).join(''),key+'.+',ed,ppl.length<=1?'one':''),`gr:${di}.${ri}`,'prog',ed,x).replace('class="pl-row','class="pl-row gshared');
   }
-  const inner=((id&&PEOPLE[id])?lSeat(di,id,key,ed):(x.who?`<span class="itxt">${esc(x.who)}</span>`:''))+moreSeats(di,key,ed);
+  /* …and a small place after the people left where a man was taken off the row (D3011) */
+  const inner=((id&&PEOPLE[id])?lSeat(di,id,key,ed):(x.who?`<span class="itxt">${esc(x.who)}</span>`:''))+moreSeats(di,key,ed)
+    +goneSpots(rowGone([[key,x.who]],[[key+'.x',x.more]]));
   const n=rowCrew('g',[di,ri]).filter(Boolean).length;
   return plRow(x.prog,x.str,x.end,lCell(inner,key+'.+',ed,n<=1?'one':''),`gr:${di}.${ri}`,'prog',ed,x);
 }

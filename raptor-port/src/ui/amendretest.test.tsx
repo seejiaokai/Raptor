@@ -633,6 +633,27 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
     expect(css.indexOf('.seat[data-alo]::after'), 'the dot after the number, so it wins').toBeGreaterThan(css.indexOf('.seat[data-alc]::after{'))
   })
 
+  /* HIS D3020 (30 Nov 26): an emptied remark's box on the board keeps its grey "Remarks" hint, with the short mark under
+     where the words began — a box is a <textarea>, which draws no ::after, so the mark is the box's own background line,
+     shown only while the hint is (:placeholder-shown), the words' underline off there. Failed before: no such rule. */
+  it('D3020: the board\'s emptied remark box — the short mark under where the words began, its grey hint kept', () => {
+    const r = rules()
+    const boxRules = r.filter((x) => parts(x.sel).some((p) => /textarea/.test(p) && /:placeholder-shown/.test(p) && /rmkin|nts/.test(p)))
+    const sel = (re: RegExp, body: RegExp) => boxRules.some((x) => parts(x.sel).some((p) => re.test(p)) && body.test(x.body))
+    expect(sel(/\[data-alc\]:not\(\[data-alo\]\)/, /background-image\s*:\s*linear-gradient\(var\(--alc\)/), 'solid while the newest').toBe(true)
+    expect(sel(/\[data-aln\]/, /background-image\s*:\s*repeating-linear-gradient\([^;]*var\(--alc\)/), 'dotted while waiting').toBe(true)
+    expect(sel(/\[data-alo\]/, /background-image\s*:\s*radial-gradient\([^;]*var\(--alc\)/), 'the older dot').toBe(true)
+    expect(boxRules.some((x) => /(^|;)\s*(color|-webkit-text-fill-color)\s*:/.test(x.body)), 'the hint keeps its own grey').toBe(false)
+    for (const x of boxRules) for (const p of parts(x.sel)) if (/linear-gradient\(var\(--alc\)/.test(x.body) && !/repeating/.test(x.body)) expect(p).toContain(':not([data-alo])')
+  })
+
+  /* the board's sim "+" boxes now wear the emptied mark (D3011): the small place's box rule must leave them their own size */
+  it('D3011: the small empty place\'s box rule leaves the board\'s dashed "+" boxes alone', () => {
+    const box = rules().filter((x) => /width\s*:\s*min\(var\(--puck-w\)/.test(x.body) && /algone/.test(x.sel))
+    expect(box.length, 'the small place\'s box rule').toBeGreaterThan(0)
+    for (const x of box) for (const p of parts(x.sel)) expect(p, 'never a board "+" box').toContain(':not(.sb-slot)')
+  })
+
   it('a jet whose stores changed: the chips take the colour, the cell is not boxed or coloured', () => {
     const r = rules()
     expect(r.some((x) => parts(x.sel).some((p) => /\.rmkcell/.test(p) && marks(p) && /\.stchip/.test(p)) && /border-color\s*:\s*var\(--alc\)/.test(x.body)), 'the chips\' edge in the colour').toBe(true)
