@@ -135,7 +135,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [OIL-EARN-BOARD-TIDY] — the three code reads' tidiness notes on the OIL Earn board change (D489), filed not fixed.
 
 **Leave War**
-- [LW-HOURS-BY-LENGTH] — his D2968 (29 Nov 26): a leave with set hours counts 0.5 or 1 by its length, not by which side of noon; his D2970: six hours or less a half day, more a whole day, the half by the side of noon its middle falls on; not built.
+- [LW-HOURS-BY-LENGTH] — his D2968 (29 Nov 26): a leave with set hours counts 0.5 or 1 by its length, not by which side of noon; his D3031: six hours or less a half day, more a whole day, the half by the side of noon its middle falls on; not built.
 - [LW-PERIODS-MANAGE] — his D2890, D2891 (28 Nov 26): "+ New period" at the top of the period list; delete or archive a period, its effects drawn and put to him first; not built.
 - [LW-MONTH-EDGES] — his D3022, D3024 (1 Dec 26): a thin cyan line down the grid where each month starts; chosen, not built.
 - [LW-POSTIN-BALANCE] — a posted-in man's leave balance (chat 200, 26 Nov 26): leave before his post-in date never deducted (D2747), one line "Only leave after post-in is deducted." where a balance is typed (D2749), no line naming where the figure came from (D2812), "App bal" relabelled "Official bal" (D2810); "Not typed" until a figure is typed (D2746); today's order kept (D2745); every question answered; built on his word.
@@ -354,7 +354,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 ### [LW-HOURS-BY-LENGTH] A leave with set hours counts as a half or a whole day by its length (his D2968; filed 29 Nov 26, chat 221) — OPEN
 - **His ruling, D2968:** "based on duration", answering his own "how does the app recognise if that input is 0.5 or 1?" about a set-hours leave. Today `leavewar/absences.ts` rowPortion counts it by the halves it touches (10:00–14:00 across noon = 1); medRowPortion already counts a medical by length (six hours or less = a half, its half the side of noon its middle falls on).
-- **His D2970 (29 Nov 26, Q12 A):** six hours or less a half day, more a whole day, the half by the side of noon its middle falls on (as medRowPortion). **First:** a failing test, then the change in rowPortion for leave, and check every reader of a leave's portion: the balance, the manning count, the 14-day run, the grid's AM/PM mark, Approvals' day count.
+- **His D3031 (29 Nov 26, Q12 A):** six hours or less a half day, more a whole day, the half by the side of noon its middle falls on (as medRowPortion). **First:** a failing test, then the change in rowPortion for leave, and check every reader of a leave's portion: the balance, the manning count, the 14-day run, the grid's AM/PM mark, Approvals' day count.
 
 ### [LW-PERIODS-MANAGE] Leave War periods: "+ New period" at the top of the list; delete or archive a period (his D2890, D2891; filed 28 Nov 26, chat 195) — OPEN
 **What it is:** "+ New period" moves from the period list's last line to its top (D2890, `raptor-port/src/leavewar/ui/Chrome.tsx`, an admin's only, both sizes). An admin can delete or archive a period (D2891): nothing exists for it today. First a drawing and his answers — what each does to the period's bids, approved leave (kept on the Inputs page) and OIL credits (owed, never lost silently), and where an archived period is seen; high risk (OIL), its check sized then.
