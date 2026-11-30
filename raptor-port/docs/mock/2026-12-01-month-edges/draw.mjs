@@ -41,6 +41,9 @@ function lay(opt) {
     let css = `position:absolute;top:0;bottom:0;left:${mo.l - clipL}px;width:${mo.r - mo.l}px;`
     if (opt === 'A') css += 'border-left:2px solid rgba(225,232,240,.6);'
     if (opt === 'B') css += ((+mo.m.slice(5)) % 2 ? '' : 'background:rgba(255,255,255,.065);') + 'border-left:2px solid rgba(225,232,240,.45);'
+    /* his "what if we do Q20 cyan light" (1 Dec 26): B in the Leave War's cyan (#3BC6E8) — D the tint and line, E the line alone */
+    if (opt === 'D') css += ((+mo.m.slice(5)) % 2 ? '' : 'background:rgba(59,198,232,.07);') + 'border-left:2px solid rgba(59,198,232,.55);'
+    if (opt === 'E') css += 'border-left:2px solid rgba(59,198,232,.6);'
     if (opt === 'C') css += `box-sizing:border-box;border:1.5px solid rgba(225,232,240,.55);border-radius:10px;left:${mo.l - clipL + 2}px;width:${mo.r - mo.l - 4}px;top:1px;bottom:1px;`
     d.style.cssText = css; layer.appendChild(d)
   })
@@ -67,6 +70,7 @@ try {
     window.scrollBy(0, row.getBoundingClientRect().top - innerHeight * (phone ? 0.5 : 0.45))
   }, [PHONE, AT])
   await sleep(600)
-  for (const o of ['today', 'A', 'B', 'C']) { console.log(o, await p.evaluate(lay, o)); await sleep(250); await shot(p, 'm-' + o) }
+  const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].split(',') : ['today', 'A', 'B', 'C', 'D', 'E']
+  for (const o of ONLY) { console.log(o, await p.evaluate(lay, o)); await sleep(250); await shot(p, 'm-' + o) }
 } catch (e) { console.log('FAILED', String(e.message || e).split('\n')[0]) }
 await browser.close()
