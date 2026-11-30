@@ -1,0 +1,14 @@
+PASS bundle [C13d] — port 4226: served bundle assets/index-q6Qfxm3C.js (expected assets/index-q6Qfxm3C.js)
+note [C13d] Balances before: {"balancesShown":true,"official":"19.5","war":"17"}
+note [C13d] d 08:00–14:01: first frame {"balancesShown":false,"official":null,"war":null} settled {"balancesShown":false,"official":null,"war":null} (want Official 19) docs/img/handpass/2026-12-01-lw-small-226/c/c13-run1/C13d-02-d-back-0800-first-frame.png
+FAIL C13-d-08:00 [C13d] — Saber: back on Balances after 08:00–14:01: first frame {"balancesShown":false,"official":null,"war":null}; settled {"balancesShown":false,"official":null,"war":null}
+note [C13d] d 09:00–13:00: first frame {"balancesShown":false,"official":null,"war":null} settled {"balancesShown":false,"official":null,"war":null} (want Official 19.5) docs/img/handpass/2026-12-01-lw-small-226/c/c13-run1/C13d-04-d-back-0900-first-frame.png
+FAIL C13-d-09:00 [C13d] — Saber: back on Balances after 09:00–13:00: first frame {"balancesShown":false,"official":null,"war":null}; settled {"balancesShown":false,"official":null,"war":null}
+note [C13d] d My leave first frame: Saber ✕ BALANCES LVE 0 taken Official bal Pending War bal – 17.5 incl. carried fwd · till 31 Dec Only leave after post-in is deducted. OIL 0 › MED 0 days CCL FCL PL EL CL LEAVE 2026 and ahead No leave in 2026 and ahead.
+note [C13d] d period list options: ["+ New period","JAN - DEC 26","JAN - DEC 27"]
+PASS C13d-err [C13d] — page errors: none
+
+2/4 PASS
+FAILS:
+ C13-d-08:00 — Saber: back on Balances after 08:00–14:01: first frame {"balancesShown":false,"official":null,"war":null}; settled {"balancesShown":false,"official":null,"war":null}
+ C13-d-09:00 — Saber: back on Balances after 09:00–13:00: first frame {"balancesShown":false,"official":null,"war":null}; settled {"balancesShown":false,"official":null,"war":null}

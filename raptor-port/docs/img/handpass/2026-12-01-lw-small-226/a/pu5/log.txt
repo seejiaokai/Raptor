@@ -1,0 +1,58 @@
+note [PU-phone] phone: opening the menu (Menu) for Logout
+PASS PU.period-y2027 [PU-phone] — View → JAN - DEC 27
+PASS PU.period-y2026 [PU-phone] — View → JAN - DEC 26
+note [PU-phone] start: {"cell":{"text":"","boxes":[]},"lve":"12.57.5","manning":"sets=18 ip=16 iwso=7 opsp=12 opsw=11 sxo=12","day":{"figs":"Required P – Available P 28 Required W – Available W 18 Crew sets 18 IP 16 IWSO 7 OPSP 12 OPSW 11 SXO 12","away":""},"my":"My leaveLVE 12.5 · OIL 0 · 5 pending›","person":"Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 12.5 incl. carried fwd till 31 Dec Only leave after post-in is deducted. OIL 0 › MED 0 days CCL Pending −1 War bal 2 FCL PL Pending −0.5 War bal 1.5 EL CL Pending −1 War bal 0 LEAVE LL Mon 19 – Wed 21 Jan 3 Approved LL Mon 26 – Tue 27 Jan 2 Approved LL Thu 29 Jan, AM 0.5 Pending LL Mon 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending ","bal":"Ranger | IP | Senior pilot · +36 | bal-LVE=15 | bal-cf=2 | 2.5 | bal-war=12.5 | 0 | › | bal-CCL=3 | bal-opd-CCL=1 | bal-FCL=5 | bal-PL=2 | bal-opd-PL=0.5 | bal-EL=4 | bal-CL=1 | bal-opd-CL=1","taken":"Ranger | IP | Senior pilot · +36 | bal-taken-LL=5 | – | – | – | – | – | – | – | – | – | –"}
+note [PU-phone] phone: opening the menu (Menu) for Logout
+PASS PU.created [PU-phone] — created: + New period | JAN - DEC 26 | JAN - DEC 27 | JAN - MAR 28; face "JAN - MAR 28"
+note [PU-phone] Open for bidding months: ["od-month-2028-01:JAN","od-month-2028-02:FEB","od-month-2028-03:MAR"]
+PASS PU.open [PU-phone] — the bar after opening January: "Open 3 Jan – 31 Jan"
+note [PU-phone] phone: opening the menu (Menu) for Logout
+note [PU-phone] bid window on 2028-01-05: {"open":true,"durs":["Whole day*","AM","PM","Pick a range"]}
+note [PU-phone] the LL button reads "LL11.5"
+PASS PU.bid-2028-01-05 [PU-phone] — Ranger's Whole day LL bid on 2028-01-05: cell reads "LL"; window closed
+note [PU-phone] bid window on 2028-01-06: {"open":true,"durs":["Whole day*","AM","PM","Pick a range"]}
+note [PU-phone] the LL button reads "<LL11"
+PASS PU.bid-2028-01-06 [PU-phone] — Ranger's AM LL bid on 2028-01-06: cell reads "LL"; window closed
+note [PU-phone] Ranger's My leave after bidding: "My leave · next 5 Jan 28LVE 11 · OIL 0 · 6.5 pending›"
+note [PU-phone] phone: opening the menu (Menu) for Logout
+note [PU-phone] Approvals lines: ["LL","LL"]
+note [PU-phone] after Approve 0: the button reads "Approved"; 1 pending · 1 new
+note [PU-phone] after Approve 1: the button reads "Approved"; 0 pending
+PASS PU.approved [PU-phone] — Saber pressed Approve on 2 of Ranger's lines; cells 2028-01-05:LL:no-pending-mark 2028-01-06:LL:no-pending-mark
+note [PU-phone] phone: opening the menu (Menu) for Logout
+note [PU-phone] pre-file: {"cell":{"text":"","boxes":[]},"lve":"117.5","manning":"sets=18 ip=16 iwso=7 opsp=12 opsw=11 sxo=12","day":{"figs":"Required P – Available P 28 Required W – Available W 18 Crew sets 18 IP 16 IWSO 7 OPSP 12 OPSW 11 SXO 12","away":""},"my":"My leave · next 5 Jan 28LVE 11 · OIL 0 · 5 pending›","person":"Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 11 incl. carried fwd till 31 Dec Only leave after post-in is deducted. OIL 0 › MED 0 days CCL Pending −1 War bal 2 FCL PL Pending −0.5 War bal 1.5 EL CL Pending −1 War bal 0 LEAVE LL Mon 19 – Wed 21 Jan 3 Approved LL Mon 26 – Tue 27 Jan 2 Approved LL Thu 29 Jan, AM 0.5 Pending LL Mon 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending CC","bal":"Ranger | IP | Senior pilot · +36 | bal-LVE=13.5 | bal-cf=2 | 2.5 | bal-war=11 | 0 | › | bal-CCL=3 | bal-opd-CCL=1 | bal-FCL=5 | bal-PL=2 | bal-opd-PL=0.5 | bal-EL=4 | bal-CL=1 | bal-opd-CL=1","taken":"Ranger | IP | Senior pilot · +36 | bal-taken-LL=5 | – | – | – | – | – | – | – | – | – | –"}
+PASS PU.filed [PU-phone] — filed: [{"iid":"imx3zt4ate6hyq3","type":"LL","allday":false}]; the Inputs list row reads "LATE No document 09:00–13:00 RangerLL"
+FAIL PU.inwin(✕) [PU-phone] — the input window did not open from its row
+FAIL PU.inwin(Cancel) [PU-phone] — the input window did not open from its row
+FAIL PU.inwin(Escape) [PU-phone] — the input window did not open from its row
+FAIL PU.inwin(outside) [PU-phone] — the input window did not open from its row
+note [PU-phone] filed: {"cell":{"text":"LL","boxes":["LL@top2h7/18"]},"lve":"10.58","manning":"sets=18 ip=15.5 iwso=7 opsp=12 opsw=11 sxo=11.5","day":{"figs":"Required P – Available P 27.5 Required W – Available W 18 Crew sets 18 IP 15.5 IWSO 7 OPSP 12 OPSW 11 SXO 11.5","away":"Ranger / LL"},"my":"My leave · next 3 DecLVE 10.5 · OIL 0 · 5 pending›","person":"Ranger ✕ BALANCES LVE 5 taken Official bal Pending War bal −2.5 10.5 incl. carried fwd till 31 Dec Only leave after post-in is deducted. OIL 0 › MED 0 days CCL Pending −1 War bal 2 FCL PL Pending −0.5 War bal 1.5 EL CL Pending −1 War bal 0 LEAVE LL Mon 19 – Wed 21 Jan 3 Approved LL Mon 26 – Tue 27 Jan 2 Approved LL Thu 29 Jan, AM 0.5 Pending LL Mon 2 Feb 1 Refused LL Thu 12 – Fri 13 Feb 2 Pending ","bal":"Ranger | IP | Senior pilot · +36 | bal-LVE=13 | bal-cf=1.5 | 2.5 | bal-war=10.5 | 0 | › | bal-CCL=3 | bal-opd-CCL=1 | bal-FCL=5 | bal-PL=2 | bal-opd-PL=0.5 | bal-EL=4 | bal-CL=1 | bal-opd-CL=1","taken":"Ranger | IP | Senior pilot · +36 | bal-taken-LL=5 | – | – | – | – | – | – | – | – | – | –"}
+FAIL PU-phone-crash [] — TimeoutError: locator.tap: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#inpEditDel')[22m
+[2m    - locator resolved to <button id="inpEditDel" class="abtn danger">Delete</button>[22m
+[2m  - attempting tap action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying tap action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - el
+
+8/13 PASS
+FAILS:
+ PU.inwin(✕) — the input window did not open from its row
+ PU.inwin(Cancel) — the input window did not open from its row
+ PU.inwin(Escape) — the input window did not open from its row
+ PU.inwin(outside) — the input window did not open from its row
+ PU-phone-crash — TimeoutError: locator.tap: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#inpEditDel')[22m
+[2m    - locator resolved to <button id="inpEditDel" class="abtn danger">Delete</button>[22m
+[2m  - attempting tap action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying tap action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - el
