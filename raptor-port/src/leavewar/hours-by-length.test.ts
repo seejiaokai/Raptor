@@ -67,7 +67,7 @@ describe('a leave with set hours counts by its length (his D2968, answered Q12 A
     expect(view(hours('LL', hm(8), hm(14, 1))).annualFull).toBe(true)
   })
 
-  /* A READING PUT TO HIM (chat 226's scenario design — the agent's reading, READING D2968, not his ruling): a middle at exactly 12:00
+  /* A READING PUT TO HIM (chat 226's scenario design — the agent's reading, READING D3031, not his ruling): a middle at exactly 12:00
      counts as the MORNING, as a medical's does (the same body), though his noon rule gives 12:00 itself to the afternoon. */
   it('a middle at exactly 12:00 counts as the morning, as a medical\'s does; a minute later, the afternoon', () => {
     expect(rowPortion(hours('LL', hm(10), hm(14)) as never)).toBe('am')
@@ -123,7 +123,7 @@ describe('left as it is — written and run before the change', () => {
      (six and a half hours) would be a whole day, as a medical of those hours is — and so would the piece the app itself
      keeps when a medical cuts a whole-day leave ("keep leave from 2pm", owner, 20 Sep 26): 14:00–23:59 would take a whole
      day off his balance beside the medical's morning, against scenarios-bughunt.test.ts "straddling noon" ("the leave
-     pays its own afternoon"). Until he answers (READING D2968), only a leave ACROSS noon changes. */
+     pays its own afternoon"). Until he answers (READING D3031), only a leave ACROSS noon changes. */
   it('a leave wholly inside one half stays that half, however long: 12:30–19:00 the afternoon, 05:00–12:00 the morning — half a day each', () => {
     expect(reads(view(hours('LL', hm(12, 30), hm(19))))).toEqual({ code: 'LL*', charged: 0.5, half: 'pm', away: 0.5 })
     expect(reads(view(hours('LL', hm(5), hm(12))))).toEqual({ code: '*LL', charged: 0.5, half: 'am', away: 0.5 })

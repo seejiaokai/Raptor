@@ -85,13 +85,13 @@ function portionByLength(row: InputRead): Portion {
    Until then a custom window rounded OUT to the halves it touched, so a 10:00–14:00 leave read as the whole day — on the
    box, off the balance and out of the manning — a code choice with no ruling behind it. Across noon it is now the medical's
    own rule and the medical's own body: 10:00–14:00 half a day, the morning (a middle at exactly 12:00 is the morning — the
-   agent's reading, READING D2968, put to him); 08:00–14:01 the whole day.
+   agent's reading, READING D3031, put to him); 08:00–14:01 the whole day.
    A LEAVE WHOLLY INSIDE ONE HALF IS LEFT AS IT WAS — that half, whatever its length (12:30–19:00 the afternoon, half a
    day), where a medical of those hours is a whole day. Not a rule of his: an open question, put to him (chat 226). By the
    length alone it would be a whole day, and so would the piece the app itself leaves when a medical cuts a whole-day leave
    — "keep leave from 2pm" (owner, 20 Sep 26; inputgate.ts): 14:00–23:59 would take a whole day off his balance beside the
    medical's morning, where his rule is that the leave pays its own afternoon (scenarios-bughunt.test.ts, "straddling
-   noon"). Until he answers (READING D2968 — what "a leave with set hours" covers), only a leave ACROSS noon changes.
+   noon"). Until he answers (READING D3031 — what "a leave with set hours" covers), only a leave ACROSS noon changes.
    Its REAL hours still decide every clash (`inputWindow`). */
 export function rowPortion(row: InputRead): Portion {
   if (row.allday) return 'full'
