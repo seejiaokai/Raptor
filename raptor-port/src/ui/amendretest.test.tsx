@@ -609,6 +609,14 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
     expect(r.some((x) => parts(x.sel).some((p) => /\.sbi-ty/.test(p) && marks(p)) && /(^|;)\s*(color|background|-webkit-text-fill-color)\s*:/.test(x.body)), 'no colour of its own changed').toBe(false)
   })
 
+  /* step 3a's check (a fresh Fable, F1): an OLDER emptied box on a read-only page drew the short line's 34px box with the
+     dot's fill — the line rule outweighed the later dot rule, and an older mark carries data-alc too */
+  it('an emptied box\'s short line is the newest\'s and the waiting\'s alone; an older one is the dot (D2975)', () => {
+    const shortLine = rules().filter((r) => /border-bottom\s*:[^;]*var\(--alc\)/.test(r.body) && /:empty/.test(r.sel))
+    expect(shortLine.length, 'the short line rule').toBeGreaterThan(0)
+    for (const r of shortLine) for (const p of parts(r.sel).filter((x) => /\[data-alc\]/.test(x))) expect(p, 'it leaves an older mark out').toContain('[data-alc]:not([data-alo])')
+  })
+
   it('a jet whose stores changed: the chips take the colour, the cell is not boxed or coloured', () => {
     const r = rules()
     expect(r.some((x) => parts(x.sel).some((p) => /\.rmkcell/.test(p) && marks(p) && /\.stchip/.test(p)) && /border-color\s*:\s*var\(--alc\)/.test(x.body)), 'the chips\' edge in the colour').toBe(true)

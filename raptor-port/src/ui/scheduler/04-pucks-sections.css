@@ -688,7 +688,7 @@ span.algone:not(.addz){display:inline-block;vertical-align:middle;box-sizing:bor
    element the week now keeps there; on a page that can be typed in, the box's own grey "—" or hint stands where the
    words were and the line runs under it (the word rules above, the hint keeping its grey). Once older: the small dot,
    on both. The empty time a missing-time outline already marks keeps that rule's own look (.tg-miss, above). */
-:is(span,b,i,div):is([data-alc],[data-aln]):empty:not([contenteditable]):not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{
+:is(span,b,i,div):is([data-alc]:not([data-alo]),[data-aln]):empty:not([contenteditable]):not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{
   content:'';display:inline-block;width:34px;max-width:100%;height:1em;vertical-align:middle;box-sizing:border-box;
   border-bottom:1.5px solid var(--alc);pointer-events:none}
 :is(span,b,i,div)[data-aln]:empty:not([contenteditable]):not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{border-bottom-style:dotted}

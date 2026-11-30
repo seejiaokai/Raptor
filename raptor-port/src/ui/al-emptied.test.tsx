@@ -101,7 +101,10 @@ describe('[AL-LOOK] step 3a — an emptied cockpit seat', () => {
     const place = look.querySelector('.sb-slot.algone')
     expect(place?.textContent).toContain('FCP empty')
     expect(state(place)).toBe('N1')
-    expect(look.querySelector('[data-alc="2"].algone'), 'nothing of AL2 in a look at AL1').toBeNull()
+    expect(look.querySelector('[data-alc="2"]:not(.verchip)'), 'nothing of AL2 anywhere in a look at AL1').toBeNull()
+    /* table 20: while an emptying waits, the issued face shows no waiting mark anywhere */
+    writeSlot(DESK, '')
+    expect(viewFace().querySelector('[data-alp],[data-aln]'), 'nothing waiting on the issued face').toBeNull()
   })
 
   it('table 16: the board in OIL mode marks no emptied seat or desk; leaving the mode brings them back (D3019)', () => {
