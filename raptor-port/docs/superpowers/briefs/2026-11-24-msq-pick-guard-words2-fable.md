@@ -7,7 +7,7 @@ Status: COMPLETE. No file in the repo was changed; nothing was built or run but 
 
 ## What I read
 
-- The full rows of D2590, D2403, D2405, D2591, D2592, D2593, D2594, D2595, D1622, D1667, D1668, D1669, D2389, D148,
+- The full rows of D2996, D2403, D2405, D2591, D2592, D2593, D2594, D2595, D1622, D1667, D1668, D1669, D2389, D148,
   D350, D2402, D970; and, for two facts below, D2322, D2205, D129, D587.
 - The first words review (`…/briefs/2026-11-24-msq-pick-guard-words-fable.md`), the page he answered (questions 1–6),
   the three drawings named in the brief, the pressing report and the recheck (`…-press-report.md`,
@@ -170,7 +170,7 @@ the builder finds a path, the words are "Blocked: save or cancel the open row, t
 
 **Ship:** "Blocked: save or cancel the open row, then press this line again."
 
-- "This line" is the first review's choice (D2590) and stands. "Row" and "line" are different enough words that the
+- "This line" is the first review's choice (D2996) and stands. "Row" and "line" are different enough words that the
   bell list is not mistaken for the row.
 
 ### N4 — a pick, the view switch or a bell line while a change is not saved (D2594)
@@ -234,7 +234,7 @@ Logout form is its third member:
 **Stands:** "You have unsaved chart edits on “2026”. Save them before switching back to the admin view?" — Stay ·
 Discard them · Save them.
 
-- It is T1 turned round, and its last words match the guard's ("switch back to the admin view", D2389, D2590). The
+- It is T1 turned round, and its last words match the guard's ("switch back to the admin view", D2389, D2996). The
   three now read as one family: "…before switching to 149?", "…to the member view?", "…back to the admin view?".
 
 ---

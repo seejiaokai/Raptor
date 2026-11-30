@@ -297,7 +297,7 @@ describe('§12 — the whole app: the Admin page taken away under an open row sa
   })
   /* (re-pointed since the core's K5, by name — was "silent: the switch to the member view (his name badge) with the row
      open on a squadron he works by his Plan: his own pages go home and the Admin page goes — no note"; with his rename
-     typed the switch is now refused (D2403, D2590), so the open row is first put back as it opened) */
+     typed the switch is now refused (D2403, D2996), so the open row is first put back as it opened) */
   it('the switch to the member view (his name badge) from 149\'s Admin → Users: refused while the row holds his typing (K5); with the row open and his typing put back, his own pages go home and the Admin page goes — no note', async () => {
     await hunterOn149()
     await pressApp('#roleBadge', 'his name badge')

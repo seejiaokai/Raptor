@@ -10,7 +10,7 @@ FACTS for a page of questions the owner (not technical) will answer before anyth
   push nothing; do not start, stop or rebuild the app — the host serves the built app at `http://localhost:4700/` (the
   branch with `main` brought in tonight). Do not run `npm run build`, the unit suite or any `npx playwright test`.
 - **What is settled** (not under review — read the full rows with the shell, `grep -h '^| D2403 |'
-  .claude/decisions-full/*.md`, likewise D2405, D2590–D2595): a pick of another squadron, the switch to or from the
+  .claude/decisions-full/*.md`, likewise D2405, D2591–D2595, D2996): a pick of another squadron, the switch to or from the
   member view, and a bell line to another squadron are REFUSED while a window is open or a change is "Not saved", with
   the grey "Blocked:" note; Logout is never refused, it asks; where the squadron or his rights change without his
   press the app stops under a Refresh card; Undo reaches only the squadron in view. NONE of this is built yet — you

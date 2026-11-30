@@ -7,7 +7,7 @@
    archived · Hunter", "… posted out overseas", "… deleted · Hunter", "… made a master admin · Saber". A line carries no
    name where the app did it by itself on a posting's date; one run at once by "Post out" carries that person's name.
    Each stands under the man's name.
-   The orchestrator's decisions (each the agent's reading): 1 — "Undo post out" leaves the overseas line (his Plan stays
+   The orchestrator's decisions (each the agent's reading, READING D2808): 1 — "Undo post out" leaves the overseas line (his Plan stays
    ended, D2311); 2 — a READ squadron line an Undo takes back is answered as his own account's lines are (the opposite
    line, acctlines.ts acctFollowUps' shape), an unread one simply goes; 4, 7 — a Post out made today signs with the
    presser's name, a pass raised inside any other command waits and runs as the app's own, unsigned; 5 — Saber gets both

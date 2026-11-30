@@ -3,7 +3,7 @@
 //       side (ps, 874x402): a window open (the Input window, or - where the squadron control cannot be reached over it at
 //       that size - Leave War's My leave), 149 picked: d5a the note just under the control pressed (a desktop's way), d5b
 //       the note at the foot (a phone's way). At a phone (p): Inputs settings open (its own buttons at its foot), 149
-//       picked from ☰: d5c the note at the foot (D2590), d5d the note at the top (D731 (1)).
+//       picked from ☰: d5c the note at the foot (D2996), d5d the note at the top (D731 (1)).
 //       The note is the app's own (window.toast(text, 'blocked')); only its place is changed, each place named in a FACT.
 //  D6 - the greyed Undo's reason: a step made on 142, 149 picked FOR REAL, nothing done on 149. Today the Undo stays lit
 //       there; the drawing greys it by the button's own greyed state (its `disabled`) and sets its hover text.

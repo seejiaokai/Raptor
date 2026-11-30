@@ -208,7 +208,7 @@ function ArrangeDefaults({ ro }: { ro: boolean }) {
 
 /* SQUADRON CONFIG FOLLOWS THE SQUADRON IN VIEW (his D2317 — the drawings f1a, f1b, draw-f.mjs f1): its templates and
    default arrangement load with the schedule in view's settings, so its heading names that squadron ("Squadron config ·
-   149", for his own as well — f1b), and it is his to change only as an admin of it — step A's "schedule" kind (auth.ts
+   149", for his own as well — f1b), and he may change it only as an admin of it — step A's "schedule" kind (auth.ts
    canEditSched → perms.ts maySchedEditPage), the same question Logic and the template editors ask */
 const paneTitle = (c: { id: string; label: string }): string => (c.id === 'config' ? `${c.label} · ${sqnNum('schedule')}` : c.label)
 /* the panel's controls — the front doors to the template editors (the modals are App-level siblings, App.tsx; these

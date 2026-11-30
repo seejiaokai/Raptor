@@ -30,7 +30,7 @@ scope.
 ## The promise — the owner's rulings, each quoted from its full row
 
 Open each full row before you rely on it (the shell; the row is one long line):
-`grep -h '^| D2403 |' .claude/decisions-full/*.md .claude/rules/decisions/*.md` — and the same for D2405, D2590, D2591,
+`grep -h '^| D2403 |' .claude/decisions-full/*.md .claude/rules/decisions/*.md` — and the same for D2405, D2996, D2591,
 D2592, D2593, D2594, D2595, D2318, D2323, D2389, D2395, D2637, D2381, D148, D1622, D1667, D1668. The area's page:
 `.claude/rules/decisions/people-accounts.md` §Many squadrons (its last lines).
 
@@ -43,7 +43,7 @@ D2592, D2593, D2594, D2595, D2318, D2323, D2389, D2395, D2637, D2381, D148, D162
   its own Refresh button reloading the app; unsaved work is lost and the note says so." Its row also says: with D2403
   refusing a switch he makes himself, no case is left for the greyed windows or their bands, which the build removes;
   the Tracker's hold at his own move goes the same way; things he does on purpose never ask for a refresh.
-- **D2590** — "The guard rail's refusal is the app's grey "Blocked:" note: on a desktop just under the control pressed
+- **D2996** — "The guard rail's refusal is the app's grey "Blocked:" note: on a desktop just under the control pressed
   (the squadron picker, the role badge, the bell list), on a phone at the screen's foot; its words "Blocked: close the
   open window, then pick 149." / "…then switch to the member view." (back: "…then switch back to the admin view.") /
   "…then press this line again."" Its row also says: nothing else changes — the window stays live with his typing, the

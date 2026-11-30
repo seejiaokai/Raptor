@@ -32,7 +32,7 @@ text; an action never written as if it were a person.
   reminder line), Opus F-a, F-b and security S3 (three new questions for him — these go on the page later, after the
   plan's fold; do not add them now, but say if any changes a recommendation already on the page).
 - **His rulings, full rows** (`grep -h '^| D2596 |' .claude/decisions-full/*.md`, one number at a time or a range
-  pattern): D2402, D2403, D2405, D2590–D2599, D2620–D2637 — today's answers to rounds 3 and 4 are D2620–D2636. And
+  pattern): D2402, D2403, D2405, D2591–D2599, D2996, D2620–D2637 — today's answers to rounds 3 and 4 are D2620–D2636. And
   the area pages: `.claude/rules/decisions/people-accounts.md` (§Many squadrons and the guard-rail lines),
   `.claude/rules/decisions/design.md`, `.claude/rules/ui-design.md`, `raptor-port/docs/design-practices.md` (by heading).
 - **One rule from another branch that binds this page (his D2611, not yet on this branch):** until the checking fix of

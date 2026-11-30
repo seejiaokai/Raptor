@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 /* U2 FIX ROUND 4, PART 3b — THE SIGN-IN BOX ON A ROW OF A SQUADRON'S ADMIN, TO A PLAN HOLDER WHO MAY NOT MAKE ITS ADMINS
-   (his D2907, 28 Nov 26, built as drawn: a216/cards/signin-box/phone-after.png, desktop-after.png).
+   (his D2998, 28 Nov 26, built as drawn: a216/cards/signin-box/phone-after.png, desktop-after.png).
 
    Part 3 (msq-s2-u2fix4-rename.test.ts) made the doors refuse Hunter — 142's admin, Plan of 149, not 149's own admin nor
-   a master admin — a change of a 149 admin's sign-in, since it hands that admin seat to another sign-in. His D2907: to
+   a master admin — a change of a 149 admin's sign-in, since it hands that admin seat to another sign-in. His D2998: to
    such a Plan holder the sign-in box on EVERY row of that squadron's admin is greyed (read only), with ONE grey line under
    it, "Only 149's own admins or a master admin can change a 149 admin's sign-in.", and the refusal at Save uses the same
    words. A member's row, and every row for 149's own admins or a master admin, stay as today; a master admin's account

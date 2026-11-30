@@ -10,7 +10,7 @@ repo): `C:/Users/User/AppData/Roaming/Claude/side-session-notes/local_3335d4ab-0
 nothing, switch no branch, stash nothing, no build, no full suite** — the host commits by path and runs the checks.
 
 Read first: round 6's brief, `raptor-port/docs/superpowers/briefs/2026-11-28-msq-s2-u2fix6-brief.md` — its shared rules
-(the rulings D2908, D2626, D2251, D2903, D2907, D2910, D2911; what is not a fault; U2L's lines not built yet;
+(the rulings D2908, D2626, D2251, D2903, D2998, D2910, D2911; what is not a fault; U2L's lines not built yet;
 red first; comments say why; the readings check; the docs to keep true; the checks by path filters; hand back as
 TEXT) all stand for this round. Then the five reports.
 

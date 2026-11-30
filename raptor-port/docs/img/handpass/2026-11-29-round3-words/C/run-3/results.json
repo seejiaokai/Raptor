@@ -1,0 +1,370 @@
+{
+ "results": [
+  {
+   "id": "fix-a",
+   "ok": true,
+   "note": "Ranger stands on Saturday's SDO desk"
+  },
+  {
+   "id": "fix-e",
+   "ok": true,
+   "note": "Saber tapped Ranger's unlit puck on his No Duty in OIL Earn: before \"Ranger answered No for this Duty — tap to put him on it anyway\" · after \"Ranger earns half a day — tap to take him off this event\" (01-fix-e-puck-before-tap.png, 02-fix-e-puck-after-tap.png)"
+  },
+  {
+   "id": "W15-saber-sched",
+   "ok": true,
+   "note": "Where it came from \"Worked out by the app from the published schedule.\" (expected \"Worked out by the app from the published schedule.\") — Saber, 2026-07-18 (cell \"FO*\") opened bid-picker: \"Ranger Sat 18 Jul Auto-approve ✕\" · rows [\": till 18 Jul\",\": \",\": LL\",\": CSE\",\"WHERE IT CAME FROM: Worked out by the app from the published schedule.\",\"REASON: Duty\",\"GIVEN BY: Weekend/PH\",\"DAYS: a day — worked 08:00–18:00\"] · list [] · 05-W15-saber-sched-card.png"
+  },
+  {
+   "id": "W15-saber-sched-close-x",
+   "ok": true,
+   "note": "the bid-picker closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W15-saber-input",
+   "ok": true,
+   "note": "Where it came from \"Worked out by the app from an accepted duty input.\" (expected \"Worked out by the app from an accepted duty input.\") — Saber, 2026-07-19 (cell \"HO*\") opened bid-picker: \"Ranger Sun 19 Jul Auto-approve ✕\" · rows [\": till 19 Jul\",\": \",\": LL\",\": CSE\",\"WHERE IT CAME FROM: Worked out by the app from an accepted duty input.\",\"REASON: Duty\",\"GIVEN BY: Duty input\",\"DAYS: half a day, AM — worked 09:00–12:00\"] · list [] · 06-W15-saber-input-card.png"
+  },
+  {
+   "id": "W15-saber-input-close-esc",
+   "ok": true,
+   "note": "the bid-picker closed by Escape — now open: nothing"
+  },
+  {
+   "id": "W15-saber-grid",
+   "ok": true,
+   "note": "Where it came from \"Awarded by hand by an admin.\" (expected \"Awarded by hand by an admin.\") — Saber, 2026-07-21 (cell \"FO\") opened bid-picker: \"Ranger Tue 21 Jul Auto-approve ✕\" · rows [\": \",\": till 21 Jul\",\": \",\": LL\",\": CSE\",\"WHERE IT CAME FROM: Awarded by hand by an admin.\",\"REASON: Walk award on the grid\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber\",\"DAYS: a day\"] · list [] · 07-W15-saber-grid-card.png"
+  },
+  {
+   "id": "W15-saber-grid-close-outside",
+   "ok": true,
+   "note": "the bid-picker closed by a tap outside it — now open: nothing"
+  },
+  {
+   "id": "W15-saber-tracker",
+   "ok": true,
+   "note": "Where it came from \"Awarded by hand by an admin.\" (expected \"Awarded by hand by an admin.\") — Saber, 2026-11-29 (cell \"FO\") opened bid-picker: \"Ranger Sun 29 Nov Auto-approve ✕\" · rows [\": \",\": till 29 Nov\",\": \",\": LL\",\": CSE\",\"WHERE IT CAME FROM: Awarded by hand by an admin.\",\"REASON: Walk award from the tracker\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber\",\"DAYS: a day\"] · list [] · 08-W15-saber-tracker-card.png"
+  },
+  {
+   "id": "W15-saber-tracker-close-x",
+   "ok": true,
+   "note": "the bid-picker closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W16-saber-tapped",
+   "ok": null,
+   "note": "Saber, 2026-07-17 (cell \"HO*\") opened bid-picker: \"Ranger Fri 17 Jul Auto-approve ✕\" · rows [\": till 17 Jul\",\": \",\": LL\",\": CSE\",\"WHERE IT CAME FROM: Worked out by the app from an accepted duty input.\",\"REASON: Duty\",\"GIVEN BY: Duty input\",\"DAYS: half a day, PM — worked 13:00–16:00\"] · list [] · 09-W16-saber-tapped-card.png"
+  },
+  {
+   "id": "W16-saber-tapped-close-esc",
+   "ok": true,
+   "note": "the bid-picker closed by Escape — now open: nothing"
+  },
+  {
+   "id": "W18-saber-tracker",
+   "ok": null,
+   "note": "the OIL tracker, Ranger's row: {\"found\":true,\"bal\":\"4\",\"text\":\"Ranger IP 4 + 4 +0.5 17 Jul PM AUTO Duty input Duty · 13:00–16:00 0.5 left +1 18 Jul AUTO Weekend/PH Duty · 08:00–18:00 1 left +0.5 19 Jul AM AUTO Duty input Duty · 09:00–12:00 0.5 left +1 21 Jul Walk award on the grid 1 left +1 29 Nov Walk award from the tracker 1 left\"} · 10-W18-saber-tracker-oil-tracker.png"
+  },
+  {
+   "id": "W15-ranger-closed-sched",
+   "ok": true,
+   "note": "Where it came from \"Worked out by the app from the published schedule.\" (expected \"Worked out by the app from the published schedule.\") — Ranger, 2026-07-18 (cell \"FO*\") opened raptor-sheet: \"Ranger Sat 18 Jul FO* · APPROVED ✕\" · rows [\"WHERE IT CAME FROM: Worked out by the app from the published schedule.\",\"REASON: Duty\",\"GIVEN BY: Weekend/PH\",\"DAYS: a day — worked 08:00–18:00\"] · list [] · 11-W15-ranger-closed-sched-card.png"
+  },
+  {
+   "id": "W15-ranger-closed-sched-close-x",
+   "ok": true,
+   "note": "the raptor-sheet closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W15-ranger-closed-input",
+   "ok": true,
+   "note": "Where it came from \"Worked out by the app from an accepted duty input.\" (expected \"Worked out by the app from an accepted duty input.\") — Ranger, 2026-07-19 (cell \"HO*\") opened raptor-sheet: \"Ranger Sun 19 Jul HO* · APPROVED ✕\" · rows [\"WHERE IT CAME FROM: Worked out by the app from an accepted duty input.\",\"REASON: Duty\",\"GIVEN BY: Duty input\",\"DAYS: half a day, AM — worked 09:00–12:00\"] · list [] · 12-W15-ranger-closed-input-card.png"
+  },
+  {
+   "id": "W15-ranger-closed-input-close-esc",
+   "ok": true,
+   "note": "the raptor-sheet closed by Escape — now open: nothing"
+  },
+  {
+   "id": "W15-ranger-closed-grid",
+   "ok": null,
+   "note": "Ranger, 2026-07-21 (cell \"FO\") opened award-sheet: \"Ranger Tue 21 Jul FO · OIL AWARD ✕\" · rows [\"WHERE IT CAME FROM: Given by an admin — only an admin can change it.\",\"REASON: Walk award on the grid\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber\",\"DAYS: a day\"] · list [] · 13-W15-ranger-closed-grid-card.png"
+  },
+  {
+   "id": "W15-ranger-closed-grid-close-outside",
+   "ok": true,
+   "note": "the award-sheet closed by a tap outside it — now open: nothing"
+  },
+  {
+   "id": "W15-ranger-closed-award-line",
+   "ok": null,
+   "note": "the member's closed-day award card, its own line: \"Given by an admin — only an admin can change it.\" (sheet award-sheet) — the sibling for the owner"
+  },
+  {
+   "id": "W15-ranger-closed-tracker",
+   "ok": null,
+   "note": "Ranger, 2026-11-29 (cell \"FO\") opened award-sheet: \"Ranger Sun 29 Nov FO · OIL AWARD ✕\" · rows [\"WHERE IT CAME FROM: Given by an admin — only an admin can change it.\",\"REASON: Walk award from the tracker\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber\",\"DAYS: a day\"] · list [] · 14-W15-ranger-closed-tracker-card.png"
+  },
+  {
+   "id": "W15-ranger-closed-tracker-close-x",
+   "ok": true,
+   "note": "the award-sheet closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W16-ranger-closed-tapped",
+   "ok": null,
+   "note": "Ranger, 2026-07-17 (cell \"HO*\") opened raptor-sheet: \"Ranger Fri 17 Jul HO* · APPROVED ✕\" · rows [\"WHERE IT CAME FROM: Worked out by the app from an accepted duty input.\",\"REASON: Duty\",\"GIVEN BY: Duty input\",\"DAYS: half a day, PM — worked 13:00–16:00\"] · list [] · 15-W16-ranger-closed-tapped-card.png"
+  },
+  {
+   "id": "W16-ranger-closed-tapped-close-esc",
+   "ok": true,
+   "note": "the raptor-sheet closed by Escape — now open: nothing"
+  },
+  {
+   "id": "W18-ranger-tracker",
+   "ok": null,
+   "note": "the OIL tracker, Ranger's row: {\"found\":true,\"bal\":\"4\",\"text\":\"Ranger IP 4 + 4 +0.5 17 Jul PM AUTO Duty input Duty · 13:00–16:00 0.5 left +1 18 Jul AUTO Weekend/PH Duty · 08:00–18:00 1 left +0.5 19 Jul AM AUTO Duty input Duty · 09:00–12:00 0.5 left +1 21 Jul Walk award on the grid 1 left +1 29 Nov Walk award from the tracker 1 left\"} · 16-W18-ranger-tracker-oil-tracker.png"
+  },
+  {
+   "id": "W18-ranger-bell",
+   "ok": null,
+   "note": "the bell's list: [\"DutyFri 17 Jul You were added · Saber 1 min\",\"DutySun 19 Jul You were added · Saber 1 min\"] · 17-W18-ranger-bell-bell.png"
+  },
+  {
+   "id": "W15-ranger-open-sched",
+   "ok": true,
+   "note": "Where it came from \"Worked out by the app from the published schedule.\" (expected \"Worked out by the app from the published schedule.\") — Ranger, 2026-07-18 (cell \"FO*\") opened raptor-sheet: \"Ranger Sat 18 Jul FO* · APPROVED ✕\" · rows [\"WHERE IT CAME FROM: Worked out by the app from the published schedule.\",\"REASON: Duty\",\"GIVEN BY: Weekend/PH\",\"DAYS: a day — worked 08:00–18:00\"] · list [] · 19-W15-ranger-open-sched-card.png"
+  },
+  {
+   "id": "W15-ranger-open-sched-close-esc",
+   "ok": true,
+   "note": "the raptor-sheet closed by Escape — now open: nothing"
+  },
+  {
+   "id": "W15-ranger-open-input",
+   "ok": true,
+   "note": "Where it came from \"Worked out by the app from an accepted duty input.\" (expected \"Worked out by the app from an accepted duty input.\") — Ranger, 2026-07-19 (cell \"HO*\") opened raptor-sheet: \"Ranger Sun 19 Jul HO* · APPROVED ✕\" · rows [\"WHERE IT CAME FROM: Worked out by the app from an accepted duty input.\",\"REASON: Duty\",\"GIVEN BY: Duty input\",\"DAYS: half a day, AM — worked 09:00–12:00\"] · list [] · 20-W15-ranger-open-input-card.png"
+  },
+  {
+   "id": "W15-ranger-open-input-close-outside",
+   "ok": true,
+   "note": "the raptor-sheet closed by a tap outside it — now open: nothing"
+  },
+  {
+   "id": "W15-ranger-open-grid",
+   "ok": true,
+   "note": "Where it came from \"Awarded by hand by an admin.\" (expected \"Awarded by hand by an admin.\") — Ranger, 2026-07-21 (cell \"FO\") opened bid-picker: \"Ranger Tue 21 Jul ✕\" · rows [\": till 21 Jul\",\": \",\": LL\",\": CSE\",\"WHERE IT CAME FROM: Awarded by hand by an admin.\",\"REASON: Walk award on the grid\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber\",\"DAYS: a day\"] · list [] · 21-W15-ranger-open-grid-card.png"
+  },
+  {
+   "id": "W15-ranger-open-grid-close-x",
+   "ok": true,
+   "note": "the bid-picker closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W15-ranger-open-tracker",
+   "ok": false,
+   "note": "Where it came from \"Given by an admin — only an admin can change it.\" (expected \"Awarded by hand by an admin.\") — Ranger, 2026-11-29 (cell \"FO\") opened award-sheet: \"Ranger Sun 29 Nov FO · OIL AWARD ✕\" · rows [\"WHERE IT CAME FROM: Given by an admin — only an admin can change it.\",\"REASON: Walk award from the tracker\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber\",\"DAYS: a day\"] · list [] · 22-W15-ranger-open-tracker-card.png"
+  },
+  {
+   "id": "W15-ranger-open-tracker-close-esc",
+   "ok": true,
+   "note": "the award-sheet closed by Escape — now open: nothing"
+  },
+  {
+   "id": "W16-ranger-open-tapped",
+   "ok": null,
+   "note": "Ranger, 2026-07-17 (cell \"HO*\") opened raptor-sheet: \"Ranger Fri 17 Jul HO* · APPROVED ✕\" · rows [\"WHERE IT CAME FROM: Worked out by the app from an accepted duty input.\",\"REASON: Duty\",\"GIVEN BY: Duty input\",\"DAYS: half a day, PM — worked 13:00–16:00\"] · list [] · 23-W16-ranger-open-tapped-card.png"
+  },
+  {
+   "id": "W16-ranger-open-tapped-close-x",
+   "ok": true,
+   "note": "the raptor-sheet closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W16-saber-two-credits",
+   "ok": null,
+   "note": "Saber, 2026-07-18 (cell \"FO*\") opened bid-picker: \"Ranger Sat 18 Jul Auto-approve ✕\" · rows [\": till 18 Jul\",\": \",\": LL\",\": CSE\",\"WHERE IT CAME FROM: Worked out by the app from the published schedule.\",\"REASON: Duty\",\"GIVEN BY: Weekend/PH\",\"DAYS: a day — worked 08:00–21:00\"] · list [] · 24-W16-saber-two-credits-card.png"
+  },
+  {
+   "id": "W16-saber-two-credits-close-x",
+   "ok": true,
+   "note": "the bid-picker closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W16-saber-two-credits-and-award",
+   "ok": null,
+   "note": "Saber, 2026-07-18 (cell \"FO*\") opened daylist-sheet: \"Ranger Sat 18 Jul ✕\" · rows [\"OIL EARNED: a day — worked 08:00–21:00\",\"REASON: Duty\",\"GIVEN BY: Weekend/PH\",\"OIL AWARD: a day\",\"REASON: Walk award on a worked day\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber · 29 Nov 26\"] · list [\"FO OIL award (Walk award on a worked day) Edit… Delete\",\"FO* OIL earned (Duty), worked 08:00–21:00 · given by Weekend/PH From the published schedule.\"] · 25-W16-saber-two-credits-and-award-card.png"
+  },
+  {
+   "id": "W16-saber-two-credits-and-award-close-esc",
+   "ok": true,
+   "note": "the daylist-sheet closed by Escape — now open: nothing"
+  },
+  {
+   "id": "W16-saber-tracker",
+   "ok": null,
+   "note": "the OIL tracker, Ranger's row: {\"found\":true,\"bal\":\"5\",\"text\":\"Ranger IP 5 + 5 +0.5 17 Jul PM AUTO Duty input Duty · 13:00–16:00 0.5 left +1 18 Jul AUTO Weekend/PH Duty · 08:00–21:00 1 left +1 18 Jul Walk award on a worked day 1 left +0.5 19 Jul AM AUTO Duty input Duty · 09:00–12:00 0.5 left +1 21 Jul Walk award on the grid 1 left +1 29 Nov Walk award from the tracker 1 left\"} · 26-W16-saber-tracker-oil-tracker.png"
+  },
+  {
+   "id": "W16-ranger-open-two-credits-and-award",
+   "ok": null,
+   "note": "Ranger, 2026-07-18 (cell \"FO*\") opened daylist-sheet: \"Ranger Sat 18 Jul ✕\" · rows [\"OIL EARNED: a day — worked 08:00–21:00\",\"REASON: Duty\",\"GIVEN BY: Weekend/PH\",\"OIL AWARD: a day\",\"REASON: Walk award on a worked day\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber · 29 Nov 26\"] · list [\"FO OIL award (Walk award on a worked day)\",\"FO* OIL earned (Duty), worked 08:00–21:00 · given by Weekend/PH From the published schedule.\"] · 27-W16-ranger-open-two-credits-and-award-card.png"
+  },
+  {
+   "id": "W16-ranger-open-two-credits-and-award-close-outside",
+   "ok": true,
+   "note": "the daylist-sheet closed by a tap outside it — now open: nothing"
+  },
+  {
+   "id": "W18-ranger-bell-2",
+   "ok": null,
+   "note": "the bell's list: [\"DutySat 18 Jul You were added · Saber now\",\"Leave War1 Jul – 31 Jul Bidding open · Saber now\",\"DutyFri 17 Jul You were added · Saber 2 min\",\"DutySun 19 Jul You were added · Saber 2 min\"] · 28-W18-ranger-bell-2-bell.png"
+  },
+  {
+   "id": "W15-phone-ranger-open-sched",
+   "ok": null,
+   "note": "Ranger, 2026-07-18 (cell \"FO*\") opened daylist-sheet: \"Ranger Sat 18 Jul ✕\" · rows [\"OIL EARNED: a day — worked 08:00–21:00\",\"REASON: Duty\",\"GIVEN BY: Weekend/PH\",\"OIL AWARD: a day\",\"REASON: Walk award on a worked day\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber · 29 Nov 26\"] · list [\"FO OIL award (Walk award on a worked day)\",\"FO* OIL earned (Duty), worked 08:00–21:00 · given by Weekend/PH From the published schedule.\"] · 30-W15-phone-ranger-open-sched-card.png"
+  },
+  {
+   "id": "W15-phone-ranger-open-sched-close-x",
+   "ok": true,
+   "note": "the daylist-sheet closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W15-phone-ranger-open-input",
+   "ok": true,
+   "note": "Where it came from \"Worked out by the app from an accepted duty input.\" (expected \"Worked out by the app from an accepted duty input.\") — Ranger, 2026-07-19 (cell \"HO*\") opened raptor-sheet: \"Ranger Sun 19 Jul HO* · APPROVED ✕\" · rows [\"WHERE IT CAME FROM: Worked out by the app from an accepted duty input.\",\"REASON: Duty\",\"GIVEN BY: Duty input\",\"DAYS: half a day, AM — worked 09:00–12:00\"] · list [] · 32-W15-phone-ranger-open-input-card.png"
+  },
+  {
+   "id": "W15-phone-ranger-open-input-close-outside",
+   "ok": true,
+   "note": "the raptor-sheet closed by a tap outside it — now open: nothing"
+  },
+  {
+   "id": "W15-phone-ranger-open-grid",
+   "ok": true,
+   "note": "Where it came from \"Awarded by hand by an admin.\" (expected \"Awarded by hand by an admin.\") — Ranger, 2026-07-21 (cell \"FO\") opened bid-picker: \"Ranger Tue 21 Jul ✕\" · rows [\": till 21 Jul\",\": \",\": LL\",\": CSE\",\"WHERE IT CAME FROM: Awarded by hand by an admin.\",\"REASON: Walk award on the grid\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber\",\"DAYS: a day\"] · list [] · 34-W15-phone-ranger-open-grid-card.png"
+  },
+  {
+   "id": "W15-phone-ranger-open-grid-close-x",
+   "ok": true,
+   "note": "the bid-picker closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W15-phone-ranger-open-tracker",
+   "ok": false,
+   "note": "Where it came from \"Given by an admin — only an admin can change it.\" (expected \"Awarded by hand by an admin.\") — Ranger, 2026-11-29 (cell \"FO\") opened award-sheet: \"Ranger Sun 29 Nov FO · OIL AWARD ✕\" · rows [\"WHERE IT CAME FROM: Given by an admin — only an admin can change it.\",\"REASON: Walk award from the tracker\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber\",\"DAYS: a day\"] · list [] · 36-W15-phone-ranger-open-tracker-card.png"
+  },
+  {
+   "id": "W15-phone-ranger-open-tracker-close-x",
+   "ok": true,
+   "note": "the award-sheet closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W16-phone-ranger-open-tapped",
+   "ok": null,
+   "note": "Ranger, 2026-07-17 (cell \"HO*\") opened raptor-sheet: \"Ranger Fri 17 Jul HO* · APPROVED ✕\" · rows [\"WHERE IT CAME FROM: Worked out by the app from an accepted duty input.\",\"REASON: Duty\",\"GIVEN BY: Duty input\",\"DAYS: half a day, PM — worked 13:00–16:00\"] · list [] · 38-W16-phone-ranger-open-tapped-card.png"
+  },
+  {
+   "id": "W16-phone-ranger-open-tapped-close-x",
+   "ok": true,
+   "note": "the raptor-sheet closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W16-phone-saber-two-credits-and-award",
+   "ok": null,
+   "note": "Saber, 2026-07-18 (cell \"FO*\") opened daylist-sheet: \"Ranger Sat 18 Jul ✕\" · rows [\"OIL EARNED: a day — worked 08:00–21:00\",\"REASON: Duty\",\"GIVEN BY: Weekend/PH\",\"OIL AWARD: a day\",\"REASON: Walk award on a worked day\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber · 29 Nov 26\"] · list [\"FO OIL award (Walk award on a worked day) Edit… Delete\",\"FO* OIL earned (Duty), worked 08:00–21:00 · given by Weekend/PH From the published schedule.\"] · 40-W16-phone-saber-two-credits-and-award-card.png"
+  },
+  {
+   "id": "W16-phone-saber-two-credits-and-award-close-x",
+   "ok": true,
+   "note": "the daylist-sheet closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W15-phone-saber-input",
+   "ok": true,
+   "note": "Where it came from \"Worked out by the app from an accepted duty input.\" (expected \"Worked out by the app from an accepted duty input.\") — Saber, 2026-07-19 (cell \"HO*\") opened bid-picker: \"Ranger Sun 19 Jul Auto-approve ✕\" · rows [\": till 19 Jul\",\": \",\": LL\",\": CSE\",\"WHERE IT CAME FROM: Worked out by the app from an accepted duty input.\",\"REASON: Duty\",\"GIVEN BY: Duty input\",\"DAYS: half a day, AM — worked 09:00–12:00\"] · list [] · 42-W15-phone-saber-input-card.png"
+  },
+  {
+   "id": "W15-phone-saber-input-close-outside",
+   "ok": true,
+   "note": "the bid-picker closed by a tap outside it — now open: nothing"
+  },
+  {
+   "id": "W15-phone-saber-grid",
+   "ok": true,
+   "note": "Where it came from \"Awarded by hand by an admin.\" (expected \"Awarded by hand by an admin.\") — Saber, 2026-07-21 (cell \"FO\") opened bid-picker: \"Ranger Tue 21 Jul Auto-approve ✕\" · rows [\": \",\": till 21 Jul\",\": \",\": LL\",\": CSE\",\"WHERE IT CAME FROM: Awarded by hand by an admin.\",\"REASON: Walk award on the grid\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber\",\"DAYS: a day\"] · list [] · 44-W15-phone-saber-grid-card.png"
+  },
+  {
+   "id": "W15-phone-saber-grid-close-x",
+   "ok": true,
+   "note": "the bid-picker closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W15-phone-saber-tracker",
+   "ok": true,
+   "note": "Where it came from \"Awarded by hand by an admin.\" (expected \"Awarded by hand by an admin.\") — Saber, 2026-11-29 (cell \"FO\") opened bid-picker: \"Ranger Sun 29 Nov Auto-approve ✕\" · rows [\": \",\": till 29 Nov\",\": \",\": LL\",\": CSE\",\"WHERE IT CAME FROM: Awarded by hand by an admin.\",\"REASON: Walk award from the tracker\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber\",\"DAYS: a day\"] · list [] · 46-W15-phone-saber-tracker-card.png"
+  },
+  {
+   "id": "W15-phone-saber-tracker-close-x",
+   "ok": true,
+   "note": "the bid-picker closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W16-phone-saber-tapped",
+   "ok": null,
+   "note": "Saber, 2026-07-17 (cell \"HO*\") opened bid-picker: \"Ranger Fri 17 Jul Auto-approve ✕\" · rows [\": till 17 Jul\",\": \",\": LL\",\": CSE\",\"WHERE IT CAME FROM: Worked out by the app from an accepted duty input.\",\"REASON: Duty\",\"GIVEN BY: Duty input\",\"DAYS: half a day, PM — worked 13:00–16:00\"] · list [] · 48-W16-phone-saber-tapped-card.png"
+  },
+  {
+   "id": "W16-phone-saber-tapped-close-x",
+   "ok": true,
+   "note": "the bid-picker closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W15-phone-ranger-closed-input",
+   "ok": true,
+   "note": "Where it came from \"Worked out by the app from an accepted duty input.\" (expected \"Worked out by the app from an accepted duty input.\") — Ranger, 2026-07-19 (cell \"HO*\") opened raptor-sheet: \"Ranger Sun 19 Jul HO* · APPROVED ✕\" · rows [\"WHERE IT CAME FROM: Worked out by the app from an accepted duty input.\",\"REASON: Duty\",\"GIVEN BY: Duty input\",\"DAYS: half a day, AM — worked 09:00–12:00\"] · list [] · 51-W15-phone-ranger-closed-input-card.png"
+  },
+  {
+   "id": "W15-phone-ranger-closed-input-close-outside",
+   "ok": true,
+   "note": "the raptor-sheet closed by a tap outside it — now open: nothing"
+  },
+  {
+   "id": "W15-phone-ranger-closed-grid",
+   "ok": null,
+   "note": "Ranger, 2026-07-21 (cell \"FO\") opened award-sheet: \"Ranger Tue 21 Jul FO · OIL AWARD ✕\" · rows [\"WHERE IT CAME FROM: Given by an admin — only an admin can change it.\",\"REASON: Walk award on the grid\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber\",\"DAYS: a day\"] · list [] · 53-W15-phone-ranger-closed-grid-card.png"
+  },
+  {
+   "id": "W15-phone-ranger-closed-grid-close-x",
+   "ok": true,
+   "note": "the award-sheet closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W15-phone-ranger-closed-award-line",
+   "ok": null,
+   "note": "phone: the member's closed-day award card, its own line: \"Given by an admin — only an admin can change it.\" (sheet award-sheet)"
+  },
+  {
+   "id": "W15-phone-ranger-closed-tracker",
+   "ok": null,
+   "note": "Ranger, 2026-11-29 (cell \"FO\") opened award-sheet: \"Ranger Sun 29 Nov FO · OIL AWARD ✕\" · rows [\"WHERE IT CAME FROM: Given by an admin — only an admin can change it.\",\"REASON: Walk award from the tracker\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber\",\"DAYS: a day\"] · list [] · 55-W15-phone-ranger-closed-tracker-card.png"
+  },
+  {
+   "id": "W15-phone-ranger-closed-tracker-close-x",
+   "ok": true,
+   "note": "the award-sheet closed by its ✕ — now open: nothing"
+  },
+  {
+   "id": "W16-phone-ranger-closed-two",
+   "ok": null,
+   "note": "Ranger, 2026-07-18 (cell \"FO*\") opened daylist-sheet: \"Ranger Sat 18 Jul ✕\" · rows [\"OIL EARNED: a day — worked 08:00–21:00\",\"REASON: Duty\",\"GIVEN BY: Weekend/PH\",\"OIL AWARD: a day\",\"REASON: Walk award on a worked day\",\"GIVEN BY: Not given\",\"ENTERED BY: Saber · 29 Nov 26\"] · list [\"FO OIL award (Walk award on a worked day)\",\"FO* OIL earned (Duty), worked 08:00–21:00 · given by Weekend/PH From the published schedule.\"] · 57-W16-phone-ranger-closed-two-card.png"
+  },
+  {
+   "id": "W16-phone-ranger-closed-two-close-x",
+   "ok": true,
+   "note": "the daylist-sheet closed by its ✕ — now open: nothing"
+  }
+ ],
+ "errors": []
+}

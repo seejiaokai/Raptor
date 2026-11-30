@@ -2710,7 +2710,7 @@ input of one person too. The pictures still stand; what changed underneath, bull
   removed: an input has ONE filing, so its line is never split by where each man's request is filed.
 - **The Unavailable list is still one row a man (D737)** — drawn from the record's people; one man's row of an input
   that holds several is addressed `iu:<iid>~<person>` ("The Unavailable row's person cell is a plant/drop target
-  too", below).
+  too", below). *(To change, not built: D737 is replaced by D2777 (26 Nov 26) — a shared input one row under Unavailable too, medical excepted; the combined-row job, [COMBINED-INPUT-ROWS].)*
 - **A jump** needs no `leadKeyOf` (`ui/grouprow.ts` is removed): the row is the row.
 - **What a hand does** is the door `ui/reqdoor.ts`, for every input's row: a person dropped on the puck of an input's
   ONLY entry REPLACES him ("Tally is on Training instead of Ranger"; dragged from a seat elsewhere, "Tally and Ranger
@@ -2754,7 +2754,7 @@ is the rule.)*
   "accepted" for a man who is not (`state/inputgroup.ts entryLines`). Folded, it counts the input once ("1 input · 1 on
   programme"). On a desktop the panel takes the Ground Programme's two-puck People column (`04-pucks-sections.css` —
   picture 5); a phone keeps one puck a line.
-- **The Unavailable list is left as it is: a row a man (D737).**
+- **The Unavailable list is left as it is: a row a man (D737).** *(To change, not built: D737 is replaced by D2777 (26 Nov 26) — a shared input one row under Unavailable too, medical excepted; the combined-row job, [COMBINED-INPUT-ROWS].)*
 - **A jump to a place that is not drawn** — a member row's boxes or "+ add", a non-first record's line under Personal
   Inputs — lands on the one row: `ui/grouprow.ts leadKeyOf`, asked by `ui/interactions.ts jumpToChange`.
 - Pins: `ui/grouprow-draw.test.tsx`; the geometry, in a real browser, `e2e/grouprow.spec.ts` (two across on a desktop,
@@ -3493,6 +3493,14 @@ beside every badge.
   `!isSansAvail(...)` guards so a SANS row never draws in their blocks;
   `sbInputsHTML`'s bands view keeps its `ty-sn` chip colour (a probe-bridge
   builder only since 22 Aug 26 — the board no longer renders the band).
+- **The crew list's SANS section is one grid (owner D2581 / D2582, D2750 / D2751 — `ui/palette-html.ts sansAvailHTML`,
+  `12-schedule-editing.css` `.rall.rsans`; pins `src/ui/sans-column.test.ts`, `e2e/sans-unfiled-wrap.spec.ts`):** every
+  row takes the section's three columns (subgrid) — the puck with its reason, the F / O / A letters, the remarks — so the
+  letters start at one place, straight after the widest puck-and-reason, never at the row's right edge. Each puck stays
+  as wide as its own name and reason (`justify-self:start`): stretched to the column, the blank beside a short reason
+  became his, and a phone's tap there planted the man above him (walker C, chat 207). With a place picked the badge's
+  hours (or AM / PM) stand on a line under the letters, never cut; with none picked the badge reads whole ("O ·
+  08:00–10:00"). The first column still shrinks to the puck in a narrow list, the reason wrapping inside it (D2338).
 
 ## The Available-crew panel folds (owner, Aug 26 — OPEN by default)
 
@@ -7245,7 +7253,7 @@ a person" (`#accAddRole`, the page's squadron) and in Give access (`#apvRole`, b
 holding it lined up at its head so the Sign-in box beside it does not move (`ui/postout.css`; the drawings
 `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/q13-d-rec`, `q13-p-rec` — the other three places undrawn, the agent's
 reading of D2806). Pinned by `ui/msq-s2-u2-row.test.tsx`. **The sign-in box greyed on a row of that squadron's admin**
-(his D2907, 28 Nov 26 — the drawing `a216/cards/signin-box`, phone-after and desktop-after): for one who may not make an
+(his D2998, 28 Nov 26 — the drawing `a216/cards/signin-box`, phone-after and desktop-after): for one who may not make an
 admin of the man's home squadron, on every row of its admin (judged on the row's copy of his role, as the Role box is, so
 Member picked keeps it greyed; a master admin's row keeps its own rules; none where the whole row is greyed),
 `#accEdName` is read only — never disabled, so the keyboard reaches and reads it — wearing the row's disabled fade
@@ -12553,7 +12561,20 @@ Its open day is its own listener set — opening, stepping, or a bid placed with
   grey (`.dchip.dec`), their words green and red; the entry's state is solid — #57C97A / #F0555F, words #0b1116 — and reads
   "Approved" or "Refused"; a second tap on either sends the bid back to waiting. A refused bid's leave button wears the
   window's ring beside the lit Refuse (an admin's window; a member's own refused bid lights nothing). Over a picked range or
-  a drag nothing is lit. Pinned by `leavewar/ui/litdecide.test.tsx`.
+  a drag nothing is lit. Pinned by `leavewar/ui/litdecide.test.tsx`. **Read plainly as picked (D2881, 28 Nov 26 — built,
+  [LW-DECIDE-LOOK]; drawing of record `docs/mock/2026-11-27-decide-buttons/img/trio-E3-*.png`):** the decided one also
+  wears the window's picked-leave cyan ring (`dec-ring` — 2px accent outline, 2px offset, never a glow) and the other turns
+  grey (`dec-off` — words #7d8794, the plain edge, its fill and size as at rest), still pressable; at rest each wears a
+  faint edge of its own colour (its words' colour at 45%); every state carries a drawn tick or cross before the word
+  (`DecideMark`, an SVG in the words' colour — 14px; under 600 wide 12px, the window's decide words 11.5px as drawn, no
+  letter spacing and 2px side padding, the four columns kept even, the row still 32 tall — so "Approved" or "Refused" and
+  its mark stand inside the edge down to 360 wide). With the keys on it the decided one's ring is 3px, one ring (his D842);
+  any other decide button takes the app's cyan focus ring on its own edge (offset −1px), never the browser's nor the
+  decided one's ring. Place and words unchanged. One recipe for
+  the bid windows, the day's list, the picked-days sheet (only ever waiting) and Approvals: `bidhelpers.ts` `decideLook`,
+  `SheetActions.tsx` `DecideMark` and bidpicker.css "THE DECIDED LOOK". Pinned by `litdecide.test.tsx` (D2881 block),
+  `selectsheet.test.tsx` and `m4page.test.tsx`; the drawn look — ring, 3px under the keys, grey, inside the edge at 360
+  and 402, Approvals' desktop 100 — by `e2e/decidelook-leavewar.spec.ts`.
 - **The manning bubble (D1358, D1360, D1364):** one note, always at the foot of the screen (`.mn-foot`, testid
   `manning-bubble`), in the colour of the worst level it names; its words "This bid: Available P 27 → 26 · IP 16 → 15",
   each pair in its colour, a filing named ("This overseas duty", "This course", "This Other", "This Attach"); "Show ›"
@@ -12629,6 +12650,12 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
 - **Deciding (D1361, D1330, D1421):** Approve and Refuse rest grey, their words green and red; a tap decides that line at
   once (one command, one Undo — `store.ts decideRequests`) and its button lights ("Approved" / "Refused"); the line stays
   where it is until he leaves Approvals or changes the dates, and a second tap on the lit button sends it back to pending.
+  The lit one wears the cyan ring and the other turns grey, each with its drawn tick or cross, as in the bid windows
+  (D2881 — built; his drawings' colours kept, D1427, the rest edge his green or red at 45%); the buttons keep the longer
+  word's width, the mark inside it (D1435) — on a desktop both stay 100 wide, the side padding 6px and the mark 12px with
+  a 4px gap; the phone's line draws no tick or cross (his D2921, 28 Nov 26), so a half-day date ("23 Jan AM ›", "28 May PM
+  ›") keeps one line at 402 and 390 and two at 360, the line 78 tall as before — the ring and the grey stay. Pinned by
+  `m4page.test.tsx` (D2921) and `e2e/decidelook-leavewar.spec.ts` (390 wide).
   A line the rules refuse says why, in red, under its dates; one drawn from a state since changed says what happened
   ("Already refused by Hex", "Moved to Thu 29 Jan", "No longer there" — B8). Approve all approves exactly what the list
   shows: one tap arms it ("Approve 13 — tap again"), anything that changes what the list shows disarms it.
@@ -12653,7 +12680,8 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   (`sync.ts openRequestDocs`, `openInputDocs`). A replaced bid's grid notice shows the bid's remarks and documents and
   offers "Add to the LL" onto the leave that replaced it (`sync.ts replacedCarry`).
 - **"Placed · Decided" (r7-13):** the bid window's one compact line an entry under its day line — "Placed Ranger · Mon 5
-  Jan, 09:12 · Approved Saber · Thu 8 Jan, 08:40" (`ui/PlacedLine.tsx`); nothing where nothing is known.
+  Jan, 09:12 · Approved Saber · Thu 8 Jan, 08:40" (`ui/PlacedLine.tsx`); nothing where nothing is known. **To read "Placed by
+  Ranger · … · Approved by Saber · …" (his D2927, 28 Nov 26), built with the day window ([COMBINED-INPUT-ROWS]).**
 
 ## A leave of several days opens whole (his D1448, D1461 — [LW-WHOLE-LEAVE-WINDOW], 28 Oct 26)
 

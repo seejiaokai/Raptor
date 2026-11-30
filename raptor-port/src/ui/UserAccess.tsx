@@ -42,11 +42,11 @@ export function RoleBox(p: {
    docs/mock/2026-11-25-msq-pick-guard-q3/drawn/q13-d-rec, q13-p-rec: in the Role column, under the box, in the app's grey
    note the Plan line's reason wears). The same line under every Role box that can make an admin — an opened row's, "Give
    sign-in"'s, "+ Add a person"'s and Give access's (the last three undrawn: the agent's reading of D2806, named in the
-   U2 report). The box names it for a screen reader (aria-describedby). */
+   U2 report, READING D2806). The box names it for a screen reader (aria-describedby). */
 export function RoleNote(p: { id: string; unit: string }) {
   return <p className="adm-note acc-sq-note acc-role-note" id={p.id}>{makeAdminWords(p.unit)}</p>
 }
-/* THE SAME GREY LINE UNDER A SIGN-IN BOX GREYED ON A ROW OF THAT SQUADRON'S ADMIN (his D2907, 28 Nov 26 — these words
+/* THE SAME GREY LINE UNDER A SIGN-IN BOX GREYED ON A ROW OF THAT SQUADRON'S ADMIN (his D2998, 28 Nov 26 — these words
    exactly; the drawing a216/cards/signin-box/phone-after, desktop-after): RoleNote's markup and classes, so it wears the
    same grey, size, gap and left edge under its own box; its words are the ones the doors refuse the rename in
    (state/accounts.ts signInWords). The box names it for a screen reader (aria-describedby). */

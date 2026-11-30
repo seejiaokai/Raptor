@@ -1,0 +1,109 @@
+{
+ "results": [
+  {
+   "id": "W17 the Logic page's line",
+   "ok": true,
+   "note": "name \"An input closes its hours\"; line \"On the working copy, an input makes the man it is for busy for the hours it covers, from the moment it is filed. It stops once a scheduler rejects it, cancels it (CX) or marks it Info only. SANS availability and upchits never make anyone busy.\"",
+   "pics": [
+    "01-W17-logic-line.png"
+   ]
+  },
+  {
+   "id": "W17 busy from the moment it is filed",
+   "ok": true,
+   "note": "Ranger filed a Meeting for Hex 09:00–12:00 on Tue 14 Jul (stored: acc \"g\", nobody pressed Accept). Hex's lines before: []; after: [\"Conflict Hex — Conflict: VL BFM (T/O 08:40, landing 10:05) & MEETING 09:00–12:00\",\"Overlap flight debrief Hex — Misses VL BFM debrief 10:05–12:05: MEETING 09:00–12:00\"]",
+   "pics": [
+    "03-file-Meeting.png",
+    "02-W17-busy-0-before.png",
+    "04-W17-busy-1-filed.png"
+   ]
+  },
+  {
+   "id": "W17 Reject: where is it?",
+   "ok": null,
+   "note": "Reject buttons for this input in the page: 0, visible: 0 — looking in Tuesday's folds",
+   "pics": [
+    "05-W17-reject-where.png"
+   ]
+  },
+  {
+   "id": "W17 busy / Reject",
+   "ok": "NW",
+   "note": "locator.click: Timeout 5000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[data-acc=\"x\"][data-acck=\"imx1ke36v0t9ond\"]').first()\u001b[22m\n",
+   "pics": [
+    "07-W17-reject-broke.png"
+   ]
+  },
+  {
+   "id": "W17 the CX question",
+   "ok": null,
+   "note": "reason typed \"walk B\", \"Cancel line\" pressed",
+   "pics": [
+    "12-W17-cx-cx-question.png"
+   ]
+  },
+  {
+   "id": "W17 after CX he is free",
+   "ok": true,
+   "note": "on the Scheduler Board, Tuesday, the Meeting's row: \"Cancel this item (CX)\" pressed; toast \"CX DUE walk B\"; stored cx true info undefined; Hex's lines filed: [\"Conflict Hex — Conflict: VL BFM (T/O 08:40, landing 10:05) & MEETING 09:00–12:00\",\"Overlap flight debrief Hex — Misses VL BFM debrief 10:05–12:05: MEETING 09:00–12:00\"]; after: []",
+   "pics": [
+    "10-W17-cx-1-filed.png",
+    "11-W17-cx-board-button.png",
+    "13-W17-cx-board-after.png",
+    "14-W17-cx-2-marked.png"
+   ]
+  },
+  {
+   "id": "W17 after Info only he is free",
+   "ok": true,
+   "note": "on the Scheduler Board, Tuesday, the Meeting's row: \"Info only — show this item on the programme, never check it against the rules, and never earn OIL from it\" pressed; toast \"This item is info only: no longer checked against the rules, and earns nobody any OIL\"; stored cx undefined info true; Hex's lines filed: [\"Conflict Hex — Conflict: VL BFM (T/O 08:40, landing 10:05) & MEETING 09:00–12:00\",\"Overlap flight debrief Hex — Misses VL BFM debrief 10:05–12:05: MEETING 09:00–12:00\"]; after: []",
+   "pics": [
+    "17-W17-info-1-filed.png",
+    "18-W17-info-board-button.png",
+    "19-W17-info-board-after.png",
+    "20-W17-info-2-marked.png"
+   ]
+  },
+  {
+   "id": "W17 upchit",
+   "ok": "NW",
+   "note": "Upchit for casper: 0 records made; window open true: ⠿ New input · Jul 14 ✕ PERSON Ace Anvil Basher Blade Bolt Cinch Cinder Cobra Comet Cotter Cutter Dash Diesel Drifter Echo Fable Forge Gambit Ghost Grit Havoc Hex Hunter Jester Kraken Ledger Marlin Nomad Otter Outlaw Piston Pixel Quill Ranger Ratch",
+   "pics": [
+    "23-W17-upchit-broke.png"
+   ]
+  },
+  {
+   "id": "W17 SANS availability",
+   "ok": "NW",
+   "note": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#icPrev')\u001b[22m\n",
+   "pics": [
+    "25-W17-sans-broke.png"
+   ]
+  },
+  {
+   "id": "W17 a man on ATT B (Hex, who flies VL BFM 08:40 that day)",
+   "ok": null,
+   "note": "filed ATT B for Hex (stored ATT B, all day true); Hex's lines: [\"Downchit + planned Hex — Downchit + planned: VL BFM (T/O 08:40)\"]",
+   "pics": [
+    "26-file-ATTB.png",
+    "27-W17-attb-filed.png"
+   ]
+  },
+  {
+   "id": "W17 an input of several people (a Meeting for Hex and Outlaw 09:00–12:00, filed by Ranger)",
+   "ok": null,
+   "note": "lines naming either: [\"Conflict Outlaw — Conflict: VL BFM (T/O 08:40, landing 10:05) & MEETING 09:00–12:00\",\"Conflict Hex — Conflict: VL BFM (T/O 08:40, landing 10:05) & MEETING 09:00–12:00\",\"Crew rest (<12h) Outlaw — Crew rest: Monday landed 20:45 + 2h debrief (assumed) → ended 22:45 → clear 10:45. Report 06:00: 7h15 rest, needs 12h.\",\"Overlap flight debrief Outlaw — Misses VL BFM debrief 10:05–12:05: MEETING 09:00–12:00\",\"Overlap flight debrief Hex — Misses VL BFM debrief 10:05–12:05: MEETING 09:00–12:00\"]",
+   "pics": [
+    "28-file-Meeting.png",
+    "29-W17-several-filed.png"
+   ]
+  },
+  {
+   "id": "W17 a Meeting across a standby shift (RECORD)",
+   "ok": "NW",
+   "note": "not walked by B: walker A walks a Meeting input inside an SC shift (W4, \"Overlaps standby\"); B found no standby man on Tuesday's working copy without building one",
+   "pics": []
+  }
+ ],
+ "errors": []
+}

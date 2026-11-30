@@ -323,7 +323,7 @@ function signedInAdminOf(unit: string): boolean {
 /* WHO MAY CHANGE A PLACE (§6 item 3 — D2196, D2336, PG1; §15 D13, §16 D13′): an admin of EVERY squadron at it, today or
    from a later day (units-model.ts unitsAtPlace), a master admin always; a place no squadron is at, and a new place on
    its own, a master admin's. The drawn words for two (D2336); for three or more they name every one, by the same rule
-   (§9 — the agent's reading); for one, the drawn "Only an admin of 149 can change it." */
+   (§9 — the agent's reading, READING D2336); for one, the drawn "Only an admin of 149 can change it." */
 const COUNT = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
 export function placeChangeProblem(placeId: string | undefined): string | null {
   const me = signedInAccount()

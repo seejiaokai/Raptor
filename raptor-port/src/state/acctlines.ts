@@ -59,7 +59,7 @@ export function accessIn(a: Account | null | undefined, rows: UnitRows, iso: str
  *  home, while his home stays (a move is told on its day — tellMoves); his sign-in; each other squadron's level, in the
  *  squadrons' order. Plan lowered to View says both: Plan ended, then View given. `why` — the app's own reason for a
  *  right that ended (an archive), said in place of a name. A sign-in re-linked to another man owes nothing: neither man's
- *  access changed as he holds it (the agent's reading, told to him).
+ *  access changed as he holds it (the agent's reading, told to him, READING D2626).
  *  MADE A MASTER ADMIN (his D2396 (n), D2400 — the drawing docs/mock/2026-11-24-msq-new-words/img/n1-*.png): each View and
  *  Plan his Save ends is said on a line of its own, "Plan of 149 ended: master admin covers every squadron · Saber",
  *  signed by whoever did it (acctByApp) — until now it told nothing, and his bell's last word on 149 stayed "Given Plan of
@@ -114,7 +114,7 @@ export function movedParts(b: AccessNow | null, a: AccessNow | null): AcctPart[]
 export type PlanPart = Extract<NoticePart, { k: 'sqplan' }>
 /** WHICH OF HIS CHANGES OWE HIS SQUADRONS' ADMINS A LINE, from the very parts his own lines are written from — so the
  *  writer and the gate (state/perms.ts planLineViolation) cannot disagree: a Plan given (a View raised to Plan too — the
- *  agent's reading) "given"; a Plan ended or lowered to View "ended"; ended while the same change made him a member of his
+ *  agent's reading, READING D2626) "given"; a Plan ended or lowered to View "ended"; ended while the same change made him a member of his
  *  own squadron (D2250) "member"; ended by his move "moved", with the squadron he moved to.
  *  D2808'S FOUR ENDINGS (step U2L), mapped before the member test: made a master admin (the parts' own `why: 'master'`)
  *  "master"; and, by `how` — what became of the man himself, read once from his person before and after (planEndHow

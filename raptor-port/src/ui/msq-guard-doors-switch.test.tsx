@@ -4,7 +4,7 @@
    docs/superpowers/briefs/2026-11-27-msq-s1-k5-brief.md). Beside ui/msq-guard-doors.test.tsx (the pick's, K4), in its shape,
    its world and its kit: that file would pass about 900 lines with these.
 
-   His rulings: D2403 (the switch to the member view or back is refused while a window is open), D2590 (the grey "Blocked:"
+   His rulings: D2403 (the switch to the member view or back is refused while a window is open), D2996 (the grey "Blocked:"
    note, its two endings), D2596, D2597 (a window that only shows things closes by itself and the switch goes through),
    D2627 A9 (a save still going is waited for), A10 (one reason at a time), A13 (a failed save: the Retry note), A16 (a
    refusal from the ☰ menu closes the menu, the note at the foot), A20 (unsaved chart edits are asked about at the switch,
@@ -139,7 +139,7 @@ const REASONS: Record<string, { id: string; lead: () => string; open: () => Prom
   'a window open': { id: 'inputdlg', lead: () => GUARD_LEADS.window, open: async () => { await doing(() => { setPage('viewsched'); setInpEdit(ownInput()) }) } },
   'a change not saved': { id: 'unsaved', lead: () => GUARD_LEADS.retry, open: () => OPEN.unsaved!.open() },
 }
-describe('B5 — the view switch, both ways, both controls, refused (D2403, D2590)', () => {
+describe('B5 — the view switch, both ways, both controls, refused (D2403, D2996)', () => {
   for (const [whoName, w] of Object.entries(WHO)) {
     for (const [reasonName, reason] of Object.entries(REASONS)) {
       for (const control of Object.keys(CONTROLS) as ControlName[]) {

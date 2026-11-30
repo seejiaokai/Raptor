@@ -12,7 +12,7 @@ hand-back); do not open, merge or touch any pull request; do not edit `.claude/h
   then the rest by hand (D1930). Then `raptor-port/docs/gates-and-deploy.md` for the traps.
 - `HANDOFF.md` — this branch's block (chat 176, then chat 175's night: last night's two merges of `main`, how they were
   settled — the notifications register's row B10 by hand, both sides kept).
-- `.claude/rules/record-decisions.md` and `DECISIONS.md`'s head: this branch holds rulings D2590–D2599 and D2620–D2636;
+- `.claude/rules/record-decisions.md` and `DECISIONS.md`'s head: this branch holds rulings D2591–D2599, D2996 and D2620–D2636;
   if `main` holds any of those numbers for a different ruling, this branch's are renumbered past every number on `main`
   and on every open branch (`git grep` on `refs/remotes`), every citation of them changed with them, and the change told
   in your hand-back old → new. Check before assuming.

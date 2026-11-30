@@ -8,7 +8,7 @@
    made a master admin), built by U2L (state/msq-s2-u2l-lines.test.ts; the four kept here re-pointed, each its line).
    The words (§4, drawn s2-33, s2-34): "Given Plan of 149" · "Plan of 149 ended" · "Plan of 149 ended: made a member" ·
    "Plan of 149 ended: he moved to 150" — under the man's name, signed "· Kestrel", the move's unsigned (the app's).
-   The agent's reading, named in the report: View raised to Plan reads "Given Plan of 149"; Plan lowered to View reads
+   The agent's reading, named in the report (READING D2626): View raised to Plan reads "Given Plan of 149"; Plan lowered to View reads
    "Plan of 149 ended".
    The world: three squadrons (withThird — his D2630), Wed 15 Jul 26, 09:00. Hunter is 142's admin holding Plan of 149 and
    View of 150; Kestrel 149's own admin; Mako 150's own admin; Saber the master admin (home 142); Ranger 142's member, View

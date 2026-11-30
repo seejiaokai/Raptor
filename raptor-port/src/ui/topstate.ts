@@ -158,7 +158,7 @@ export function lineOpens(n: Notice, where: LineEntry): string | null {
   const f = LINE_KINDS[kindOf(n)]
   return f ? f(n, where) : null
 }
-/* A TAP ON A LINE THROUGH THE DOORS (step K6 — the plan §4.1 rows 6, 7, 9b, 11, §4.2, §4.5; his D2403, D2590, D2627 A11,
+/* A TAP ON A LINE THROUGH THE DOORS (step K6 — the plan §4.1 rows 6, 7, 9b, 11, §4.2, §4.5; his D2403, D2996, D2627 A11,
    A19, D2621, D2729 Q7): the line's squadron is entered first where his own pages may be its (state/belltap.ts
    enterForLine, door 'line' — refused, or waiting for the Tracker's question or a save, it stops here); then, before
    anything is marked read or closed, the page the tap will open is asked of the page door — refused, the line stays
@@ -259,7 +259,7 @@ export function openNotice(n: Notice): void {
 /* AN INPUT'S WINDOW OPENS ONCE ITS PAGE IS THERE (the night of 24 Nov 26, the re-walk's B1 —
    tracker/msq-bell-input-ask.test.tsx). The Inputs page is asked for first. Where the Tracker holds unsaved chart edits on
    the squadron in view (the member view), that tap asks "Save them before switching to 142?" and he stays where he was
-   until he answers (state/store.ts landOnOwnPage) — and the window, opened before the page, stood under the question,
+   until he picks one (state/store.ts landOnOwnPage) — and the window, opened before the page, stood under the question,
    noted as opened on the squadron he was leaving: live over its View-only Sched after Stay, held with an untrue band
    after Discard. Nothing opens until he has answered: after Save or Discard the window opens on his own page, the input
    found afresh; after Stay, or a Save the gate refuses, none. `first` — what goes with the window (the bell's own OIL

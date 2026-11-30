@@ -6,7 +6,7 @@
    - `own` — the squadron's people on the roster that day (engine/roster.ts rosterOf — the one walk), A to Z; the
      heading counts these only;
    - `planners` — men of other squadrons holding Plan of it that day (6b's "· also plans 149"; the filter's "Plans 149"
-     tick finds them — R-O4): a Plan holder's row opens as R3 does, only that squadron's line his to change;
+     tick finds them — R-O4): a Plan holder's row opens as R3 does, only that squadron's line open to his changes;
    - `archived` — its archived men (the Archived group).
    - `foldsOf` — every other squadron's live men, one group a squadron (his D2629, D2652 N13 c, D2654 E8 — "▸ 142 · 38
      people" at the page's foot), read through the same body as that squadron's own page: on its roster that day, never

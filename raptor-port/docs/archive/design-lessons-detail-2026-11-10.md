@@ -203,3 +203,16 @@ Lessons 160 and 161 (numbers 151–159 left clear of the open readings branch, w
 Read by one fresh reader (a fresh Opus, 27 Nov 26): both OK with small changes, taken — lesson 160 "his window" → "a person's window" and his own reason added ("which he found excessive there"); lesson 161 "the phone's small gap" → "a gap like the phone's" (he asked for "similar", not the same to the pixel).
 
 Lesson 162 (D2823) read by one fresh reader (a fresh Opus, 27 Nov 26): the outline and the "–" elsewhere were written as his rule; they are the agent's reading — moved into the reading, as the reader proposed. Other places: none beyond lesson 160's list.
+
+## Lesson 102, added 25 Nov 26 (chat 181)
+
+**Lesson 102 (25 Nov 26, D2581, D2582).** *His case:* the SANS leftovers page's pictures 12 and 13 — Edit Schedule's
+crew list with an AMT seat pressed; under the SANS section each man's reason ("SANS — not offering AMT") is followed by
+his small offered letter "O", which sat wherever his reason ended, so a longer reason pushed the next man's letters
+further right. He asked for one column; asked where it stands, he chose "right after the longest reason in the list"
+over "at the far right edge of each row" ("With the note"). *Other places the same improvement may apply (the agent's
+reading, suggested, never changed unasked, D852):* (1) the Scheduler Board's crew list, whose SANS section draws the
+same letters (the same build covers it); (2) the SANS calendar's opened day, where each man's offered letters follow his
+puck and remark; (3) the crew list's struck reasons for other kinds of man (leave, rest, a clash) when a short mark
+follows them. *Its reader's notes (one fresh Opus reader, 25 Nov 26):* the first line stated the general case as his
+and dropped "the SANS section"; rewritten in his rulings' words, the general case kept as the agent's reading.

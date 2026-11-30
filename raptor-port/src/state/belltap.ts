@@ -51,7 +51,7 @@ export type LineEntry = 'here' | 'entered' | 'no' | 'asked' | 'refused'
  *  Tracker's question for unsaved chart edits is up first (state/pick.ts askBeforeEntering, §16 D2′ — the menu's own
  *  question), or a save still going is waited for: the caller stops, and `again` runs the tap once more after Save or
  *  Discard, or once the save has landed (nothing after Stay); 'refused' — the guard refused it (below): the caller stops.
- *  THE BELL'S DOOR (step K6 — the guard rail's plan §4.1 rows 6, 8, 15, §4.2, §4.5; his D2403, D2590, D2627 A8, A9, A10,
+ *  THE BELL'S DOOR (step K6 — the guard rail's plan §4.1 rows 6, 8, 15, §4.2, §4.5; his D2403, D2996, D2627 A8, A9, A10,
  *  A11, A13): where it would enter, a window that counts open, a row or form holding a change or a failed save refuses
  *  it before the Tracker's question, the "Blocked:" note under the pressed line ("…then press this line again.") or the
  *  bell ("…then press the bell again."); a save still going is waited for, the doors' one wait (state/doorwait.ts).

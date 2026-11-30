@@ -3312,7 +3312,7 @@ function unitRowViolation(env: CommitEnvelope): string | null {
         const byAdd = master && madeHere && env.type === 'unit.add'
         /* (an Undo or Redo the timeline vouches for, record by record, puts back the very row a step recorded — the Undo of
            the first admin's Plan taken away, the Redo of "+ New squadron": "the row carried `first` before". Who may put
-           that Plan back at all is the who-check's above, asked of the presser as he stands today — the agent's reading of
+           that Plan back at all is the who-check's above, asked of the presser as he stands today — the agent's reading (READING D148) of
            the plan §19.2, named in the U2 report) */
         const byReplay = env.origin === 'restore' && !!REPLAY && !!REPLAY(env)?.(c)
         const firsts = env.changes.filter(x => x.collection === 'settings' && String(x.id).startsWith(GRANT_PFX) && (x.after as any)?.first === true && String((x.after as any)?.unit) === String(n.unit))

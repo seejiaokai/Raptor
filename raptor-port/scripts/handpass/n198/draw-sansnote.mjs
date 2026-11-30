@@ -1,8 +1,8 @@
 // draw-sansnote - section 1 (the guard rail), chat 198, 26 Nov 26: the refusal note for SANS calendar settings under the
 // Calendar, drawn on the BUILT app (port 4741) in the very recipe n191/draw-s1-notes.mjs used for the approved Inputs
 // note (its case `settings` and the "words gap 1a" block): the app's own grey "Blocked:" note raised by
-// window.toast(text, 'blocked'), its fade stopped, only its place changed - on a phone at the foot (D2590), lifted
-// above any control its words name; on a desktop just under the squadron picker (D2590) - ringed teal dashed. The pick
+// window.toast(text, 'blocked'), its fade stopped, only its place changed - on a phone at the foot (D2996), lifted
+// above any control its words name; on a desktop just under the squadron picker (D2996) - ringed teal dashed. The pick
 // itself is not made: the squadron list is opened and closed again, as the built guard would leave it.
 // His words, D2741 (26 Nov 26): phone "Blocked: close the Calendar, save or cancel SANS calendar settings, then pick
 // 149."; desktop "Blocked: save or cancel SANS calendar settings, then pick 149."

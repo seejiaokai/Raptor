@@ -73,7 +73,7 @@ export const notAddedWords = (newNum: string, cs: string, oldNum: string): strin
     : `You are ${newNum}’s from today, so no one was added to ${oldNum}.`
 /* the passing note when "Add a person", half typed, closed because his own move TO the squadron the form is on made him
    a member there (his D2961 — these words exactly; with no callsign typed "…so no one was added.", the agent's reading
-   of the twin, shown on his page beside it). `num` — that squadron's number; `cs` — the callsign as typed, trimmed. */
+   of the twin, shown on his page beside it, READING D2961). `num` — that squadron's number; `cs` — the callsign as typed, trimmed. */
 export const memberNotAddedWords = (num: string, cs: string): string =>
   cs ? `You are a member of ${num} from today, so ${cs} was not added.`
     : `You are a member of ${num} from today, so no one was added.`

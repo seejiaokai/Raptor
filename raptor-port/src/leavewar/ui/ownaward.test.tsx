@@ -36,6 +36,8 @@ const closeAll = () => act(() => { closeDates('2026-01-01', '2026-12-31') })
 /** The read-only award sheet is up, reads the award back, and offers nothing to change it. */
 function expectReadOnlyAward(why: string, given: string, days: string) {
   expect(screen.getByTestId('award-sheet')).toBeTruthy()
+  /* his D2948 (29 Nov 26 — the round-3 look, Q2): D2941's line for a hand award, as on the admin's card */
+  expect(screen.getByTestId('award-note').textContent).toBe('Awarded by hand by an admin.')
   expect(screen.getByTestId('oil-detail-why').textContent).toBe(why)
   expect(screen.getByTestId('oil-detail-given').textContent).toBe(given)
   expect(screen.getByTestId('oil-detail-days').textContent).toBe(days)

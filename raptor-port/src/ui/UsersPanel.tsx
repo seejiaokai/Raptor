@@ -961,7 +961,7 @@ function accessWant(role: RolePick, pickNow: RolePick, lines: Record<string, Acc
    back to Admin before Save. Not asked where the whole box is greyed (roleLocked) — one reason at a time — nor for a man
    with no home known: there is no squadron to name, and the door refuses that press in its own words. His home is one
    of the four judged facts of the open row (OpenedOn's `home`), so while the row stands this is that very squadron.
-   `nameOff` (his D2907, 28 Nov 26): his home that day where his SIGN-IN box is greyed, with its one grey line — the
+   `nameOff` (his D2998, 28 Nov 26): his home that day where his SIGN-IN box is greyed, with its one grey line — the
    man an admin of it by the copy's role (as the row opened, like the Role box: Member picked keeps it greyed), and the
    signed-in person one who may not make an admin of it (mayGivePlanNow, the very reader the doors ask: changing that
    sign-in hands his admin seat to another, state/accounts.ts makeAdminOfStep); else null. A master admin's row keeps
@@ -1143,7 +1143,7 @@ function PersonEditor(p: {
       <div className="adm-2col">
         <div className="mfield"><label htmlFor={has ? 'accEdName' : 'accGiveName'}>Sign-in (defence mail)</label>
           {/* (greyed, with its one grey line under it, on a row of his squadron's admin for one who may not make an admin
-              of it — his D2907, the drawing signin-box: read only, not disabled, so the keyboard still reaches and reads
+              of it — his D2998, the drawing signin-box: read only, not disabled, so the keyboard still reaches and reads
               it as the app's other read-only boxes are; the row's own disabled fade is worn by [readonly] too) */}
           <input id={has ? 'accEdName' : 'accGiveName'} value={name} maxLength={MAX_SIGNIN} placeholder="name@mail" disabled={!rest}
             readOnly={!!nameOff} aria-describedby={nameOff ? 'accEdNameNote' : undefined}
@@ -1649,7 +1649,7 @@ function useNoteAsPageGoes(work: OpenWork, rowOnScreen: boolean): void {
    and only one sentence was ever on his screen. Now the press decides for every piece at that one moment:
    - the pressed one closes and is named first — always, as a press that finds its work changed always says so (a deleted
      man's row too: the judge's `gone` is silent only on a draw and as the page goes);
-   - the other piece is judged as the draw that follows would judge it ('draw' — the builder's reading: a request already
+   - the other piece is judged as the draw that follows would judge it ('draw' — the builder's reading, READING D2730: a request already
      gone is the door's to say only when ITS OWN form is pressed, so beside a press of the row the form is judged by its
      request too, and the draw after has nothing left to say over the row's note): where it is not ok it closes too, and
      it is named where the one rule says so (noteOwed — changed, on his screen at the last draw: a piece he had put out of
@@ -1846,7 +1846,7 @@ function useOpenRequest(openNew: number | undefined, wantFocus: React.MutableRef
      of the lapse alone: a session the app would make again that leaves him an admin of this squadron is an honest
      add, and goes on as below.
    - A POST IN BOX HE NEVER SET SHOWED A DAY GONE BY (pressed just past an ordinary midnight, nothing redrawn — his
-     D2962, 29 Nov 26, replacing the builder's reading (f), which reused D2730 Q13's "…row changed while it was open…"
+     D2962, 29 Nov 26, replacing the builder's own choice (f), which reused D2730 Q13's "…row changed while it was open…"
      words and dropped the typing; those words stay for an open row): nothing is sent, the form is KEPT as typed, the
      app is asked to repaint (notify) so the box shows today, and his D2962 note is said once — with a callsign typed or
      none. Through the press's one batch (addWrite: the repaint and the note are this press's own, then any other piece

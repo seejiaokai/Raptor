@@ -137,7 +137,7 @@ export type NoticePart =
      why; drawn s2-33, s2-34). Not the man's own `acct` line: that kind is judged as his own (perms.ts acctLineViolation)
      and goes only to him. About no input (`iid` is ''): `name` the man's callsign, `day` the day it took effect; stamped
      with the squadron (`u` on the notice — the bell's switch, its number and its tap read it). `who` — the man; `c` — what
-     happened: `given` (a Plan given, or a View raised to Plan — the agent's reading), `ended` (taken, or lowered to View),
+     happened: `given` (a Plan given, or a View raised to Plan — the agent's reading, READING D2626), `ended` (taken, or lowered to View),
      `member` (made a member by his own squadron's admin, his Plan dropping with it — D2250), `moved` (his move ended it,
      told by the app with no one's name, `mv` the squadron he moved to). `num` — the squadron's number as it was written
      (a line outlives its squadron's undoing, as an `acct` line does). Its words carry no other number: his home's is the
@@ -887,7 +887,7 @@ export function rightStart(pid: string, u: string, iso: string = todayIso(), roa
  *  and (2) that right began no later than the line, so a right given back later brings none of the old lines back; an
  *  Undo of the take-away restores the row whole, its moment with it, and the lines come back. A worked-out "off the
  *  manpower" line (leavewar/sync.ts postedLinesOf) is judged by its posting's day: a posting dated before the day the
- *  right began is not shown — one of that very day shows (a posting keeps a day, not a moment: the agent's reading,
+ *  right began is not shown — one of that very day shows (a posting keeps a day, not a moment: the agent's reading, READING D2310,
  *  told to him). A line about the reader himself (his own posting) stays. A line he was told only as an input's filer
  *  (`fu`) stays while one of its squadrons is his home, or a right of his in one — Plan or the mark — began no later than
  *  it (R3-O2). Nothing is deleted: the lines are kept, and the change history keeps everything. */
@@ -951,7 +951,7 @@ export function noticeLive(n: Notice): boolean {
      Users, so with his member view on (D292) it is neither listed nor counted, and is there again, read or unread as he
      left it, when he switches back */
   /* …AND SO IS A SQUADRON'S PLAN LINE (U2 — D2626): its tap opens Admin → Users too (ui/topstate.ts), so the member view
-     hides it the same way (the agent's reading, named in U2's report) */
+     hides it the same way (the agent's reading, named in U2's report, READING D2626) */
   if (w && (w.k === 'po' || w.k === 'poback' || w.k === 'pofail' || w.k === 'sqplan')) return mayEditSched()
   const h = holOf(n)
   if (!h) return true

@@ -85,7 +85,7 @@ Script: `scripts/handpass/n223/d/d-world.mjs`; picture `W-0-world-add-mako.png`.
 - **U13 — PASS.**
   - Hunter on Mako's row: Plan is greyed with "Only 149's own admins or a master admin can give or end Plan of 149."; pressing it does nothing; View saves.
   - Ranger's row: "Plan is for admins only."
-  - Kestrel's whole row: the sign-in box is read-only with the exact D2907 words. Cancel changes nothing.
+  - Kestrel's whole row: the sign-in box is read-only with the exact D2998 words. Cancel changes nothing.
 - **U14 — PASS.** Hunter is open in only one place at a time; the unsaved pick drops silently; saving View from the fold leaves him on 142 only; Plan given back.
 - **U15 — PASS.** Opening another man's row drops the pick silently; Osprey gets a whole row; Ranger still reads View.
 - **U16 — PASS.**

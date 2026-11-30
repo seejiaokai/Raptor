@@ -46,7 +46,7 @@ the questions page).
 - **The security reader's S1 fix** gets one more read by the security reader alone, as a check of that fix only (the
   host's reading of D1411 — tell the host which lines it should read).
 - His rulings, full rows: `grep -h '^| D2626 |' .claude/decisions-full/*.md` (the shell; the Grep tool hides long rows).
-  The ones this touches most: D2403, D2405, D2590–D2599, D2620–D2637, D2191, D2306, D2270. Nothing is built on a
+  The ones this touches most: D2403, D2405, D2591–D2599, D2996, D2620–D2637, D2191, D2306, D2270. Nothing is built on a
   reading of his words: name each **(reading)** so the host puts it to him (his D2611 — on another branch, binding now:
   a reading goes to him as its own question with a worked example).
 - Re-estimate §13's size if the fold moves it, and say by how much.

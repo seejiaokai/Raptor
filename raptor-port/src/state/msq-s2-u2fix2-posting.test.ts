@@ -5,7 +5,7 @@
 
    This file was U2 fix round 2's fix 2 (Fable 1, Opus F3, security S5 — the brief
    docs/superpowers/briefs/2026-11-28-msq-s2-u2fix2-brief.md), which had the posting sheet's two take-backs ask the
-   make-an-admin door and refuse a Plan holder in D2806's sentence. That grew on round 1's fix 4, the agent's reading; his
+   make-an-admin door and refuse a Plan holder in D2806's sentence. That grew on round 1's fix 4, that fix's own assumption; his
    ruling replaced it (U2 fix round 3's addendum, docs/superpowers/briefs/2026-11-28-msq-s2-u2fix3-addendum.md), and the
    door it asked (leavewar/sync.ts postOutChangeProblem) is gone. So: Kestrel (149's admin) posts Osprey, made an admin of
    149, overseas from today; the posting runs (archived, sign-in suspended). Hunter (142's admin, Plan of 149) presses

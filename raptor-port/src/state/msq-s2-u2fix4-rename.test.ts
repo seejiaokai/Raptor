@@ -105,7 +105,7 @@ describe('fable 1 — a 149 admin\'s row moved onto another sign-in by one who m
   })
 })
 
-/* (his D2907, 28 Nov 26: a rename is refused in the sign-in's own sentence, the one the greyed sign-in box's grey line
+/* (his D2998, 28 Nov 26: a rename is refused in the sign-in's own sentence, the one the greyed sign-in box's grey line
    says — no longer Q8's, which a role change and a re-link keep, above) */
 describe('a 149 admin\'s sign-in name: refused to Hunter in the sign-in\'s sentence at both doors, kept for 149\'s own admins and a master admin', () => {
   it('Hunter\'s rename by the Save (saveAccess): the sign-in\'s own sentence, nothing written', () => {

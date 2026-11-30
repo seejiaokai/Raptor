@@ -39,7 +39,7 @@ Build 1: about 38 → **about 54 hours**. Build 1V: **about 31**, all new.
 - **D2628 C10 (25 Nov) v D2591 (24 Nov):** the fade's third trigger, the refresh card, signs him in again — and there is no fade at sign-in. Build 2's.
 - **D2636 (25 Nov) v D2403, D2594 (24 Nov):** reading 2.
 - **D2626 (25 Nov) v words approved for D2217 (19 Nov), D2302/D2305 (22 Nov):** "Only a master admin gives Plan…" is untrue in two places.
-- D2627 A14 narrows D2590's "on a phone"; A18 is emptied by C4.
+- D2627 A14 narrows D2996's "on a phone"; A18 is emptied by C4.
 
 ## For the host
 `words.mjs` changed while I worked; the plan quotes it as at 18:45 and says the file wins. Words it still lacks: §17's foot. New design nobody has read: §14.
