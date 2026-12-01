@@ -135,7 +135,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [OIL-EARN-BOARD-TIDY] — the three code reads' tidiness notes on the OIL Earn board change (D489), filed not fixed.
 
 **Leave War**
-- [CAL-DAY-DOTS] — his D3039 (1 Dec 26): a tiny coloured dot under each held day on the small calendar (Pick a range, an input's window), half a dot for a half day — drawn and approved; not built; a day with three inputs open with him.
+- [CAL-DAY-DOTS] — his D3039 (1 Dec 26): a tiny coloured dot under each held day on the small calendar (Pick a range, an input's window), half a dot for a half day — drawn and approved; a day with overlapping inputs shows a dot for each (D3041); not built.
 - [LEAVE-CHANGE-STARTS-CLEAN] — his D3037 (1 Dec 26): any change to a leave removes its remarks and Document, warned first; the grid's Move and the Inputs window's date change keep them today — drawn first; not built.
 - [LW-OLD-FINDS-226] — five older Leave War faults chat 226's walk and reads found (Away line's run sum, lit silent Undo after a Delete, the midnight ring, a press outside an Inputs window, a member keeping the war-approved mark); not built.
 - [LW-HOURS-BY-LENGTH] — his D2968 (29 Nov 26): a leave with set hours counts 0.5 or 1 by its length, not by which side of noon; his D3031: six hours or less a half day, more a whole day, the half by the side of noon its middle falls on; not built.
@@ -357,7 +357,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ### [CAL-DAY-DOTS] The small calendar shows what each day already holds — a tiny coloured dot (his D3039; filed 1 Dec 26, chat 227) — OPEN
 - His idea, so a person sees which days are taken before picking dates over them. Approved as drawn on the real app: `raptor-port/docs/mock/2026-12-01-calendar-dots/` (`draw-dots.mjs`, pictures `img/`).
 - Where: the shared small calendar (`ui/DateCal.tsx`) as the Leave War's "Pick a range" and an input's window on the Inputs page draw it, for the person the window is about. Each dot read from what the grid shows that day: the kind's colour, the half (top morning, bottom afternoon), fainter while pending; only what stops leave (leave, OIL taken, medical, course, overseas duty).
-- Open: a day with three or more inputs (his question, 1 Dec 26; two ways drawn). A screen reader needs the day's holdings in words on the day's button.
+- A day holding inputs that overlap shows a small dot for each, side by side, up to three, whole day first, then morning, then afternoon (his D3041, "C", 2 Dec 26; drawn as `draw-three.mjs` C). Asked him 2 Dec: does a day split cleanly into morning and afternoon keep one dot by halves (the reading) or get two dots? A screen reader needs the day's holdings in words on the day's button.
 - **When:** with the day window's build (D3027) — the agent's reading, told to him.
 
 ### [LEAVE-CHANGE-STARTS-CLEAN] A changed leave starts clean — its remarks and Document removed, across the app (his D3037; filed 1 Dec 26, chat 227) — OPEN
