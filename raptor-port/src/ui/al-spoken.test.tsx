@@ -156,7 +156,8 @@ describe('D3019 — the board\'s OIL view marks no name, so says no amendment', 
     const AA = `a:${MON}.1.0`
     expect(slotVal(AA), 'the seed seats a man on the Common Programme row').toBeTruthy()
     publishDay(MON)
-    writeSlot(AA, 'allavail'); publishAL(MON)
+    writeSlot(AA, 'allavail'); writeSlot(DESK, 'allavail'); publishAL(MON)   // the Common Programme and a desk (sbSeat — the fix read's gap)
+    expect(board().querySelector(`.seat[data-slot="${DESK}"]`)?.getAttribute('data-alc'), 'the desk, out of the mode: marked').toBe('1')
     const aa = (root: Element) => [...root.querySelectorAll('.seat')].find(s => s.querySelector('.puck.allavail'))
     expect(aa(board())?.getAttribute('data-alc'), 'out of the mode: marked').toBe('1')
     toggleOilMode(MON)
