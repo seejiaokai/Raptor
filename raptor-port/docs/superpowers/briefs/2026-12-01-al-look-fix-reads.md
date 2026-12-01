@@ -59,3 +59,31 @@ Findings
 3. (low, reading) Item 3's new hinted-box rule and the remark rule it copies set `text-decoration:none` at a weight far below the word-underline rule (two parts against ten), so it does not win. Harmless only if the browser draws no underline under a hint. The re-walk pictured Chromium; his iPhone's Safari is unchecked — one phone picture of an emptied sim label (waiting) would settle it. Fix if doubled: add `:not(:placeholder-shown)` for `input,textarea` to the two word-underline rules.
 
 Tidiness (not fixed): `itMarks` calls `dayCurVer` per marked waiting wave rather than once per day; `txtSet` parses the day by hand where `keyDay` serves.
+## Cases A and B (954f229cb, 350f421ae) — a fresh Fable
+
+FIX-READ-AB-FABLE
+
+FAIL — one face of case B; case A and the engine change pass.
+
+Read from commits 954f229cb and 350f421ae. The seven named test files pass (189 tests). Nothing was run in a browser.
+
+**Finding 1 — case B is not closed on Edit Schedule's week (typed boxes).**
+- State: a sim row whose label was always blank; its typed crew name (or CX) changed, waiting or just published as the newest.
+- Face: Edit Schedule week, the box editable.
+- Drawn wrong: the box's grey "—" still carries the amendment's line under it (dotted waiting, solid newest), which is the emptied-place look on a typed page.
+- Cause: `html.ts ted` adds `alnemp`, but `04-pucks-sections.css` only skips it in the three `:empty…::after` rules, two of which already exclude `[contenteditable]`. The typed page's emptied look comes from the word-line rules (`…[data-alc]:not([data-alo])…{text-decoration:underline solid}` and `…[data-aln]…{underline dotted}`) decorating `.txed:empty::before` (`12-schedule-editing.css`), and those never mention `alnemp`.
+- Fix: add `:where(:not(.alnemp:empty))` to those two word-line selectors (no weight change).
+- Failing test first: jsdom cannot see this, so in `e2e/amendbatch.spec.ts` — blank sim label, crew name changed on a published day, Edit Schedule: the label box's computed `text-decoration-line` is `none`; a label that had words and was emptied keeps `underline`.
+
+**Checked and right**
+- `alcAttr` is `alAttr`'s old expression verbatim, so the string is unchanged; one-line engine style matches the file.
+- Pristine week: `alAttr` returns '' and `emptyBoxMark` returns at once; no walk, HTML unchanged.
+- Walk-backs are reached only for a marked key (and, for B, an empty box); `lim` falls strictly, so they are bounded by the day's versions.
+- Looks and issued face: the mark comes from the swapped book and `alcAttr` from the swap's version; the walk only reads lower-numbered versions; `dayCurVer` is reached only for a waiting mark, which a swap never has.
+- `emptiedMark`'s day swap is restored in `finally` and calls nothing that reads the face.
+- `AL_ATTR` matches both `alAttr` strings; every `data-bfld` box's path equals its mark's key; the read-only Remarks box keeps its own rule.
+
+**Not findings, for the host's call**
+- Rule question: AL1 changes line 1, AL2 only deletes line 2 (or the deletion is waiting) — line 1 is drawn as AL2 newest (or waiting), not AL1 older. The commit keeps this on purpose ("old rule", tested); the step-2 table would read it as AL1 older.
+- Cost, small: `alHemp` calls `alAttr` a third time per hinted R/B box; `emptiedMark` and `itMarks` rebuild `dayVersions` (and `dayCurVer` for a waiting mark) per marked empty box, not once per day per paint. Both are bounded and never run on an unmarked day.
+- `emptiedMark` with a missing earlier version answers "never emptied", where `itMarks` marks every line; this only arises with a malformed book.
