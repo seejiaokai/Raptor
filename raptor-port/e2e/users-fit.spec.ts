@@ -197,3 +197,37 @@ for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as 
     expect(Math.abs(gap.gap - 18), `gap ${gap.gap}`).toBeLessThanOrEqual(0.5)
   })
 }
+
+/* [MSQ-S2-FILTER-CLIPPED] (found by D3004's walk, F1, 1 Dec 26): with "Nobody matches." alone the Users card is short, and
+   the card's frame — which hides what sticks out so its corners stay round — cut the open Filter panel off after "Seat",
+   its other ticks out of reach. Every tick and "Clear all" must be the thing under its own centre, on a desktop and his
+   iPhone's width alike. */
+for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as const) {
+  test(`[MSQ-S2-FILTER-CLIPPED] at ${name}: on a short page every Filter tick and "Clear all" can be pressed`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.fill('#accFind', 'zzqq')
+    await page.waitForSelector('#admUsers > #accNoMatch')
+    await page.locator('#accFilter').click()
+    await page.waitForSelector('#accFilterPanel')
+    const hidden = await page.evaluate(() => {
+      const out: string[] = []
+      for (const b of document.querySelectorAll<HTMLElement>('#accFilterPanel [data-ftick], #accFilterClear')) {
+        /* no scrollIntoView: inside the card's hiding frame it would scroll the card itself, which no person can do,
+           and so hide the fault (the first draft of this test passed on the cut-off panel) */
+        const r = b.getBoundingClientRect()
+        const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        if (!at || !b.contains(at)) out.push(b.getAttribute('data-ftick') || b.id)
+      }
+      return out
+    })
+    expect(hidden).toEqual([])
+    /* and a press where the last tick is drawn lands on it: it lights (a mouse at its place, never Playwright's own
+       click, which would scroll the card to reach it) */
+    const last = page.locator('#accFilterPanel [data-ftick]').last()
+    const r = (await last.boundingBox())!
+    await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2)
+    await expect(last).toHaveAttribute('aria-pressed', 'true')
+  })
+}

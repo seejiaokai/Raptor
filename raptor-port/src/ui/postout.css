@@ -85,6 +85,11 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
 #page-admin .od-fpanel{position:absolute;top:calc(100% + 6px);right:0;z-index:50;width:380px;box-sizing:border-box;
   background:var(--card,#1b2129);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px;display:grid;gap:10px;
   box-shadow:0 12px 32px rgba(0,0,0,.45)}
+/* [MSQ-S2-FILTER-CLIPPED] (D3004's walk, F1, 1 Dec 26): the Admin card hides what sticks out past it, for its round
+   corners (15-admin-help.css) — so on a short page ("Nobody matches." alone) it cut the open panel off after "Seat", its
+   ticks out of reach. While the panel is open the card lets it hang out below, as a menu does; closed, the card is as
+   before. The only thing that drops out of an Admin card (Squadrons and Data have none). */
+#page-admin .adm-pane:has(.od-fpanel){overflow:visible}
 #page-admin .od-fgrp{display:grid;gap:6px}
 #page-admin .od-fchips{display:flex;flex-wrap:wrap;gap:6px}
 #page-admin .od-ffoot{display:flex;justify-content:flex-end}
