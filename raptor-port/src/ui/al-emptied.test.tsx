@@ -12,7 +12,7 @@ import { INPUTS } from '../engine/inputs'
 import { SCHED, signOf, setDayApproved, dayCurVer, alAttr, markEdit } from '../engine/publish'
 import { PEOPLE } from '../engine/people'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
-import { areaText } from './html'
+import { areaText, atimeText } from './html'
 import { slotVal } from '../engine/slots'
 import { STORE_CFG, storesText } from '../engine/stores'
 import { dayDrafts, draftDup } from '../engine/drafts'
@@ -306,6 +306,22 @@ describe('[AL-LOOK] D3018 — the board\'s emptied box with no hint', () => {
     expect(r.o).toEqual(['O1', 'alemp', 'empty'])
     const look = el(withDaySnap(MON, alId(1), () => boardHTML(MON, true))).querySelector('.areacell[data-alc]')
     expect([look?.textContent, emp(look!)], 'a look back: the plain empty span, no class').toEqual(['', 'plain'])
+  })
+  /* THE FIX LIST'S ITEM 4 (Opus F2): with BOTH the area and its time cleared, a read-only board — a look back, or the
+     board in OIL mode — drew no AREA strip at all, so the emptied places had nothing to wear their mark on (the week
+     draws the strip while goneAttr answers). It is drawn read-only while either keeps a mark; never in OIL mode (D3019) */
+  it('fix 4: area and area time both cleared — a look back on the board keeps the strip and its mark; OIL mode none', () => {
+    const [gi, li] = AREA.slice(3).split('.').slice(1).map(Number)
+    const AT = `at:${MON}.${gi}.${li}`
+    const clear = () => { const f = (DAYS[MON] as any).waves[gi].formations[li], wa = areaText(f), wt = atimeText(f)
+      f.area = ''; f.atime = ''
+      schedWrite(SCHED_TYPES.text, () => { markEdit(AREA, wa, ''); markEdit(AT, wt, '') }, { key: AREA }) }
+    walk(clear, () => [])
+    const look = el(withDaySnap(MON, alId(1), () => boardHTML(MON, true)))
+    expect(state(look.querySelector(`.sb-area .areacell[data-alc]`)), 'a look back at AL1: the cleared area, its newest').toBe('N1')
+    expect(state(look.querySelector(`.sb-area .timecell[data-alc]`)), 'and its time').toBe('N1')
+    toggleOilMode(MON)
+    expect(board().querySelectorAll('.sb-area [data-alc]').length, 'OIL mode: no mark (D3019)').toBe(0)
   })
   it('a box with a hint keeps the hint\'s way (D3020 for a remark): never .alemp; a draft day: never', () => {
     const LBL = `sr:${MON}.oft.0.label`

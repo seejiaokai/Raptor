@@ -22,7 +22,7 @@ import { touchDragBusy } from './drag'
 import { shiftAircraft, shiftFormation, shiftWave, shiftKeys, keyDay, iuParts } from '../engine/keys'
 import { applyMove, sortWave, sortInTimes, sortDutyBlock, sortSims, sortGround, sortProg, sortDay } from '../engine/reorder'
 import { HIST } from '../state/history'
-import { rlFaultAtt, signoffHTML, cxText, storesView, storesGone, intimesInner, itMarks, areaText, atimeText, dayStatHTML, planSelectorHTML, verTagHTML, nysMarkHTML, signedLineHTML, changedInHTML, srcInput, saRoleHTML, saBadgesHTML, availHTML, quarantineNote , mkPeriod, withDaySnap, fltNoLenShown, sbPrevDay, SB_PREVDAY, boxText } from './html'
+import { rlFaultAtt, signoffHTML, cxText, storesView, storesGone, intimesInner, itMarks, goneAttr, areaText, atimeText, dayStatHTML, planSelectorHTML, verTagHTML, nysMarkHTML, signedLineHTML, changedInHTML, srcInput, saRoleHTML, saBadgesHTML, availHTML, quarantineNote , mkPeriod, withDaySnap, fltNoLenShown, sbPrevDay, SB_PREVDAY, boxText } from './html'
 import { onInputRow, rowMark, UNMARKED } from './reqdoor'
 import { setInpField, howMany, markMoved, rowInputOf } from './inputedit'
 import { reqRowText } from './reqrow'
@@ -385,7 +385,9 @@ function boardHTMLBody(di: number, pv?: boolean) {
        row-drag machine steps right over it. */
     if (!sa) {
       const areaTxt = areaText(f), timeTxt = atimeText(f)
-      if (roleAccess || !(mvRO && !areaTxt && !timeTxt))
+      /* …and read-only while an amendment's emptying of either keeps its mark (the fix list's item 4; D2975, D3018 — the
+         week's own test), never in OIL mode, which marks no emptied place (D3019) */
+      if (roleAccess || !(mvRO && !areaTxt && !timeTxt) || (!oilm && (goneAttr(`ar:${di}.${gi}.${li}`) || goneAttr(`at:${di}.${gi}.${li}`))))
         fly += `<div class="sb-area"${missionTracking()?` data-role-formation="${esc(f.rid||'')}" data-role-day="${di}"`:''}><span class="fa-lb">AREA</span>`
           /* a cleared area on the working board is a typed box with no hint (the week's grey "—" is the edit page's
              alone): its builder says it is empty, as the board's other boxes do (D2975, D3018 — board-html.ts alEmp);
