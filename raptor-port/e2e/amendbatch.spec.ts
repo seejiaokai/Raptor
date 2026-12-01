@@ -718,6 +718,11 @@ test('Edit Schedule: an erased remark\'s line is 1.5px, waiting and once out (D3
     expect([out[n].line, out[n].style], `${n} once out, the newest: a solid line`).toEqual(['underline', 'solid'])
     expect(out[n].thick, `${n} once out: 1.5px`).toBe('1.5px')
   }
+  /* …and the working board draws the same cleared area 1.5px too (the round's code read, a fresh Opus: its area box is
+     a typing box with the word line, and stayed 1px) */
+  await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(700)
+  const board = await page.evaluate(a => { const e = document.querySelector(`#schedBoard [data-area="${a}"]`) as HTMLElement; const s = getComputedStyle(e); return [e.matches(':empty'), s.textDecorationLine, s.textDecorationThickness] }, area)
+  expect(board, 'the board: the cleared area, its line 1.5px').toEqual([true, 'underline', '1.5px'])
 })
 
 /* A CANCELLED ITEM KEEPS ITS RED STRIKE WHILE ITS AMENDMENT IS MARKED (round 3's walk, walker A's C9, 2 Dec 26): the
@@ -737,14 +742,13 @@ test('a cancelled item keeps its red strike beside its amendment line, waiting a
   const read = () => page.evaluate(() => {
     const e = document.querySelector('#eWeek .day[data-day="0"] [data-txt="ap:0.0.prog"]') as HTMLElement
     const s = getComputedStyle(e)
-    return { cx: !!e.closest('.cx'), aln: e.hasAttribute('data-aln'), alc: e.hasAttribute('data-alc'), line: s.textDecorationLine, style: s.textDecorationStyle, strike: s.backgroundImage }
+    return { cx: !!e.closest('.cx'), aln: e.hasAttribute('data-aln'), alc: e.hasAttribute('data-alc'), line: s.textDecorationLine, style: s.textDecorationStyle, bg: s.backgroundImage }
   })
   const waiting = await read()
   expect([waiting.cx, waiting.aln], 'the item is cancelled and its change waits').toEqual([true, true])
-  expect([waiting.line, waiting.style], 'waiting: the amendment line, dotted').toEqual(['underline', 'dotted'])
-  expect(waiting.strike, 'waiting: the red strike still drawn through the words').toContain('rgba(240, 85, 95, 0.85)')
+  expect([waiting.line, waiting.style], 'waiting: the line under AND the strike through, dotted').toEqual(['underline line-through', 'dotted'])
+  expect(waiting.bg, 'nothing laid over the box').toBe('none')
   await publishAL(page)
   const out = await read()
-  expect([out.alc, out.line, out.style], 'once out, the newest: the amendment line, solid').toEqual([true, 'underline', 'solid'])
-  expect(out.strike, 'once out: the red strike still drawn through the words').toContain('rgba(240, 85, 95, 0.85)')
+  expect([out.alc, out.line, out.style], 'once out, the newest: under and through, solid').toEqual([true, 'underline line-through', 'solid'])
 })
