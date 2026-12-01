@@ -20,6 +20,17 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/overnight-autostart-231 -->
+### CHAT 231 — [OVERNIGHT-AUTOSTART]: `/overnight` starts on its recommendations after 30 minutes with no reply (his D3008); read, waiting on his look — written 1 Dec 26 — verify before use
+- **What changed:** the overnight guide (`.claude/skills/overnight/SKILL.md`) only. Step 6's message names the time the night starts by itself; a new step 6a asks for the keep-awake hold, arms a timer that ticks every 4 minutes (so the PC never idles into sleep) and ends the turn; at the deadline, read from the clock, with no reply it re-looks (step 1, the allowance), checks once more for a reply, then starts on the recommended jobs, each question at its recommended answer and the recommended Low or Medium — a design question's piece excepted, which waits (the agent's reading, put to him). An answer taken that way is never his ruling; the night's block marks it and the morning report puts it back to him. A reply in time stops the timer; a reply after the start rules from the next clean point, keeping the night's finish time. The head, step 7, step 8, the morning report and the checklists follow.
+- **D3008 itself** and its home lines (the general rulings page, `raptor-port/docs/how-we-work-when-needed.md` §Overnight runs) and the item [OVERNIGHT-AUTOSTART] are on `claude/msq-s2-users-685735`, not here — cited, not recorded again. Once both have merged, archive the item (`backlog-archive.mjs OVERNIGHT-AUTOSTART --homes .claude/skills/overnight/SKILL.md`) and mark D867's and D2023's rows narrowed by D3008 if that branch has not.
+- **Reads (a working-guide change — D1761, D1770):** Astra (gpt-6-astra, high) and a fresh, blind Opus, one round each, same brief; 12 findings, 11 applied, 1 left to the S2 branch — `raptor-port/docs/superpowers/briefs/2026-12-01-overnight-autostart-guide-read-findings.md` (reports beside it).
+- **Branch:** `claude/overnight-autostart-231`, cut from `main` 1 Dec 26; its pull request to be opened after this push. A working guide: live only on his "merge live" (not notes-only).
+- **Gates:** `npm run docsize` green on his PC; GitHub's run on the pull request — read it before acting. No app code changed.
+- **Open questions for him:** Q1 — a design question he never answered: does its piece wait (recommended), or is it built to the recommended drawing as D3008's words read? Then his look and "merge live".
+- **Rulings:** none recorded (D3008 cited) · **Walk:** none (no app change) · **Reads owed:** none · **Next chat number:** 232 (231 was this one; check).
+<!-- /now -->
+
 <!-- now:claude/al-look-221 -->
 ### CHAT 223 (continuing chats 221–222) — [AL-LOOK]: every question answered (rounds 1–4); the plan ready to build — written 30 Nov 26 12:54 — verify before use
 - **Where it started:** stage the plan's round-4 questions (§1.8), a fresh Fable checking the words, put them to him; then he answered "all as recommended" and asked to hand off to another account.
