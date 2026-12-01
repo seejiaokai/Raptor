@@ -1,5 +1,15 @@
 # The file map — where each source file lives and what it does
 
+1 Dec 26 on `claude/msq-s2-u5-232` (chat 232 — S2 step U5, Admin → Users' Outgoing, Incoming and "From other squadrons",
+his D3081–D3086). **New (tests):** `src/ui/msq-s2-u5-model.test.ts` (the page's groups in the model: the block and "View
+only", Outgoing and Incoming, People without them, "shown once while searching", the one fold rule, the midnight pin) and
+`src/ui/msq-s2-u5-page.test.tsx` (the four headings drawn, pressed and folded, the full People row and its press, the
+guard's block fact, the landing, the day a posting lands, the first line's gap); **the pass reports**
+`docs/superpowers/briefs/2026-12-01-msq-s2-u5-{pass0,passA,passB1,passB2,passC,passD}-report.md`. **Changed:**
+`src/ui/usersfilter-model.ts`, `src/ui/UsersPanel.tsx`, `src/ui/postout.css`, the tests it re-points by name,
+`e2e/onedoor.spec.ts`, `e2e/users-fit.spec.ts`; `docs/ui-contracts.md`, `docs/feature-impact.md`,
+`docs/notifications-register.md`; `OUTSTANDING.md`.
+
 1 Dec 26 on `claude/msq-s2-u4-225` (chat 226 — S2 step U4's FULL check; no source file changed by the walk). **New:** the
 drawing check's part list `scripts/drawcheck/specs/msq-s2-u4.mjs` (Admin → Users' search states against his four
 answered drawings, desktop and phone) and its records `docs/mock/2026-11-30-msq-s2-u4-questions/drawcheck/`; the four
