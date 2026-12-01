@@ -2035,6 +2035,19 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 
 Met again 30 Nov 26 (chat 223, staging round 4): the plan's card 6 said a jet with all its stores taken off shows nothing today; staging it in the running app showed the whole remark box outlined with its "AL1" tag. Caught only because every card's "today" was pictured from the real app before the page went out. Proposed guard: a card's "Today:" line is written from its own "today" picture, never from the plan's wording.
 
+### Observation 1142: An "end the turn and wait on a silent timer" step may let the PC sleep
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** chat 231, [OVERNIGHT-AUTOSTART] — the 30-minute no-reply start (D3008); numbered past 1141, the highest on any open branch
+**Skill:** overnight
+**Type:** open-source
+**Phase/Area:** Part 2, the coordinator's wait on a background helper ("a silent background timer of under an hour armed")
+
+**Issue:** Both blind readers of the 30-minute change found that the keep-awake hold lets go after about five idle minutes, and nothing in the tool's contract says a silent background timer counts as activity. Step 6a was fixed with a timer that ticks every 4 minutes; Part 2's coordinator still ends its turn on a silent timer of up to an hour, the same unproven assumption, on every night.
+**Suggested improvement:** prove it once in the day (arm the hold and a silent 30-minute timer, end the turn, and after 10 minutes check `powercfg /requests`), and record the answer in `raptor-port/docs/gates-and-deploy.md`; if the hold lapses, Part 2's wait ticks under 5 minutes as step 6a does.
+**Principle:** When an unattended run depends on the machine staying awake while the agent is idle, test the keep-awake behaviour itself, not the tool's description; a wake-up that never comes fails silently.
+
 ### Observation 1004: A drawing helper's script checked button rows but not text cut off inside a select
 
 **Status:** OPEN
@@ -2675,7 +2688,7 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Suggested improvement:** In Part 2's waiting line, say: wait on the helper's actual call — the tool-use record with that name (`"type":"tool_use",…,"name":"<tool>"`), never the bare name — and check the extracted reply carries a token from the brief's last section before saving it.
 **Principle:** A completion signal searched for as text must be matched in the shape only the completing event writes, never by a word the instructions to the worker also contain.
 
-### Observation 1142: A reach test that brings a control into view can hide a clipping fault
+### Observation 1145: A reach test that brings a control into view can hide a clipping fault
 
 **Status:** OPEN
 **Date:** 1 Dec 26
