@@ -2136,3 +2136,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The opening line told the next chat to "take my answers to Q8, Q9 and the build order from the day-window page". The page held no answers and no comments, and the build-order question was not on the page at all, though the block listed it as open there. The next chat had to stop and ask.
 **Suggested improvement:** At handoff, check each item the block calls "open on the page" against the published page itself, and write the opening line so it says where the answers will come from ("he gives them in the chat") rather than implying they already exist.
 **Principle:** A handoff states only what the next session can verify; an instruction that presumes data exists is checked against the data before it is written.
+
+### Observation 1141: A builder's brief named two source-scan tests; a third one failed on GitHub
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** chat 226's overnight build of PR 875 (numbered past 1140, held by another branch)
+**Skill:** overnight
+**Type:** internal
+**Phase/Area:** Part 2 — the helper's brief ("the two that scan source text")
+
+**Issue:** the overnight guide and `gates-and-deploy.md` name two tests that scan source text (`inputs-readers`, `perms-scan`); the brief copied them. A fix added one more read of the whole inputs list, and a third scan, `src/engine/inputsfor-readers.test.ts` (an exact count per file), failed only on GitHub — one more round trip.
+**Suggested improvement:** in the overnight guide's helper brief and in `gates-and-deploy.md` §the tests that scan source text, replace the fixed pair with a command that finds every scan test (e.g. `grep -l "readFileSync" src --include=*.test.ts` limited to the scan folders), or list all three and say the list is not closed.
+**Principle:** a brief that names "the N checks to run" goes stale when a new check is added; name the way to find them, not a fixed list.
