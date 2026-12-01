@@ -71,6 +71,7 @@ import {
   liveRequestsOn,
   portionOfCode,
   portionOf,
+  isLeaveCode,
   codeInWords,
   overlaps,
   newRecId,
@@ -199,7 +200,7 @@ import { codeWorth } from './engine/credit'
 import { cs, dm, installInputGate } from './inputgate'
 import { projectPeople, qualCatalogue, homeStintsFor, laidHome } from './state/raptorRoster'
 import {
-  labelToISO, warVisible, warCounts, absenceSignature, buildAbsenceIndex, inputDates, inputWindow, inputRowFor, isoToInputDate, warInputs, warLines, rosterBody,
+  labelToISO, warVisible, warCounts, absenceSignature, buildAbsenceIndex, inputDates, takenWindow, inputRowFor, isoToInputDate, warInputs, warLines, rosterBody,
   type AbsenceIndex, type WarInput, type InputRead,
 } from './absences'
 
@@ -596,10 +597,24 @@ function approveWhy(it: { personId: string; date: string; recId: string }, prot:
    approved" (the agent's draft, the app's own codes). The same sentence greys the windows' Approve and is its title
    (`bidHeldWhy`), so the button and every door that asks the war's approve rule — Approvals, Approve all, the day's list, the
    bid windows, Auto-approve — say one thing. */
+/* A LEAVE ACROSS NOON IS NAMED BY ITS HOURS (the fix round of pull request 875 — Fable F2, Opus 4): since his D2968 it
+   counts as one half, and by that half the sentence read "LL (AM) holds 8 Dec, so the bid can’t be approved" against an
+   AFTERNOON bid — the bid is held by its typed hours, which run past noon. So such a leave is named with them, "LL
+   10:00–14:00", as the bid door names a medical's (state/store.ts — "ATT C runs 09:00–14:00 that day"); every other holder
+   as the grid's box writes it, as before. No new words: the code, then the hours. */
+function typedHours(c: Contrib): string | null {
+  if (c.kind !== 'absence' || !isLeaveCode(c.code) || c.wins?.length !== 1) return null
+  const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+  return `${hm(c.wins[0]![0])}–${hm(c.wins[0]![1])}`
+}
+function heldCodeShown(c: Contrib): string {
+  const at = typedHours(c)
+  return at ? `${codeInWords(c.code)} ${at}` : codeInWords(notationOf(c.code, c.win))
+}
 function heldWhy(personId: string, date: string, rec: RequestRec): string | null {
   const c: Contrib = { id: 'new', kind: 'absence', code: parseCell(rec.code)!.type, win: requestWin(rec.code) }
   const o = absencesAt(personId, date).find(x => barsWrite(c, x))
-  return o ? `${codeInWords(notationOf(o.code, o.win))} holds ${dayMon(date)}, so the bid can’t be approved` : null
+  return o ? `${heldCodeShown(o)} holds ${dayMon(date)}, so the bid can’t be approved` : null
 }
 /** Why this bid cannot be approved because a medical or leave already holds its time — null where nothing holds it (his D1544:
  *  the windows grey its Approve while this answers). Only that one reason: a locked week or a posting is said on the press. */
@@ -1123,7 +1138,8 @@ function doorMoveApproved(items: Array<{ personId: string; date: string; iid: st
    MatrixRows placeOf). The stored notation stays on the clash too (`inputCode`, `bidCode`): it is what keys it. */
 function clashCodeShown(c: Contrib): string {
   if (c.kind === 'credit') return codeInWords(c.code, !!c.auto, c.code === 'HO' ? (portionOf(c.win) === 'pm' ? 'pm' : 'am') : null)
-  return codeInWords(notationOf(c.code, c.win))
+  /* …and a leave across noon by its typed hours — the pair clashes on them, never on the half it counts as (`heldCodeShown`) */
+  return heldCodeShown(c)
 }
 function notationOf(code: string, win: readonly [number, number]): string {
   const p = portionOf(win)
@@ -3949,7 +3965,7 @@ export function warDayRefusal(changes: readonly Change[]): string | null {
  *  (perms.ts setLwLeaveAddsProbe) and the Undo's sentence (`warDayRefusal`) both ask this one body.
  *  THE PART OF THE DAY COUNTS TOO (Astra's read of round 2, F2): whole-day leave cut to its morning, then put back whole by
  *  Undo, covered the same (man, day, squadron) before and after — and the afternoon went back into the old war. So each
- *  day is read with the part of it the leave takes (absences.ts inputWindow — the whole day, a half, or its typed hours):
+ *  day is read with the part of it the leave takes (absences.ts takenWindow — the whole day, a half, or its typed hours):
  *  a day is added where the leave covers, after, any part of it that the command's before-images together did not. A
  *  shorter leave, and a day split into its two halves (the morning ends at 12:00, the afternoon starts at 12:01), add none. */
 export function warLeaveAdds(changes: readonly Change[]): Array<{ pid: string; iso: string; unit: string | null; id: string }> {
@@ -3957,7 +3973,7 @@ export function warLeaveAdds(changes: readonly Change[]): Array<{ pid: string; i
   const days = (x: unknown): Array<{ pid: string; iso: string; unit: string | null; win: readonly [number, number] }> => {
     if (!x || typeof x !== 'object' || Array.isArray(x) || !(x as WarInput).lw) return []
     const row = x as WarInput, unit = typeof row.lwU === 'string' && row.lwU ? row.lwU : null
-    const win = inputWindow(row).win
+    const win = takenWindow(row)
     return idsOf(row).flatMap(p => inputDates(row).map(iso => ({ pid: String(p), iso, unit, win })))
   }
   const keyOf = (d: { pid: string; iso: string; unit: string | null }) => `${d.pid}|${d.iso}|${d.unit ?? ''}`

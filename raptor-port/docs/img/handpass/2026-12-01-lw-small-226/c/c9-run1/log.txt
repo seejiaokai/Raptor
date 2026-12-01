@@ -1,0 +1,19 @@
+PASS bundle [C9] — port 4226: served bundle assets/index-q6Qfxm3C.js (expected assets/index-q6Qfxm3C.js)
+note [C9] Official typed 20 → 20
+note [C9] bidding bar before anything: "Bidding closed"
+note [C9] phone: opening the menu (Menu) for Logout
+note [C9] c9a: filed [{"iid":"imx3zpwuutvoix5","type":"LL","allday":false,"date":"Dec 2"}] ; cell TOP "LL" boxes ["LL@2/7 rgba(242, 200, 110, 0.22)"]; LVE 17.5 → 17; his lines ["LL · Wed 2 Dec, AM · 0.5 · Approved"]
+note [C9] phone: opening the menu (Menu) for Logout
+PASS C9a [C9] — closed dates ("Bidding closed"): Ranger's own 09:00–13:00 on 2 Dec → [{"iid":"imx3zpwuutvoix5","type":"LL","allday":false,"date":"Dec 2"}]; cell TOP; LVE 17.5 → 17; Approvals lines for Ranger ["Ranger IP LL 29 Jan AM › Approve Refuse 0.5 day 17 P 27.5 —","Ranger IP LL 12–13 Feb › Approve Refuse 2 days 17 P 27 —","Ranger IP CCL 2 Mar › Approve Refuse 1 day CCL 2 P 26 —","Ranger IP PL 16 Mar AM › Approve Refuse 0.5 day PL 1.5 P 27.5 —","Ranger IP CL 17 Mar › Approve Refuse 1 day CL 0 P 27 —"]
+note [C9] Ranger now Official 19.5 War 17; Official typed 3 so War is 0.5 → 3
+note [C9] bidding: Open 1 Dec – 31 Dec
+note [C9] phone: opening the menu (Menu) for Logout
+note [C9] c9b 09:00–13:00 with 0.5 left: filed [{"iid":"imx3zr3lmoeh1cw","type":"LL","allday":false,"date":"Dec 3"}] refusal null ; LVE 0.5 → 0
+PASS C9b-fits [C9] — 0.5 left, 09:00–13:00: [{"iid":"imx3zr3lmoeh1cw","type":"LL","allday":false,"date":"Dec 3"}]; LVE 0.5 → 0
+note [C9] c9b 07:00–13:01 (a whole day) with 0 left: filed [{"iid":"imx3zra8sgy5ugj","type":"LL","allday":false,"date":"Dec 4"}] refusal null ; LVE 0 → −1; cell WHOLE
+note [C9] the ask: {"ask":[{"t":"That takes Ranger to −1.5 LVE. Tap the same leave again to go ahead.","bottom":742,"gridTop":748},{"t":"−1.5","bottom":770,"gridTop":748},{"t":"−1.5","bottom":770,"gridTop":748},{"t":"−0.5","bottom":770,"gridTop":748},{"t":"−0.5","bottom":805,"gridTop":748}],"text":"Ranger Mon 7 Dec ✕ No manning row turns amber or red till 7 Dec Document Whole day AM PM Pick a range That takes Ranger to −1.5 LVE. Tap the same leave again to go ahead. <LL −1.5 <OL −1.5 <OIL −0.5 <CCL 1.5 <FCL 4.5 <PL 1 <EL 3.5 <CL −0.5 CSE OD ⋯"}
+note [C9] the ask again: {"ask":[{"t":"That takes Ranger to −1.5 LVE. Tap the same leave again to go ahead.","bottom":742,"gridTop":748},{"t":"−1.5","bottom":770,"gridTop":748},{"t":"−1.5","bottom":770,"gridTop":748},{"t":"−0.5","bottom":770,"gridTop":748},{"t":"−0.5","bottom":805,"gridTop":748}],"text":"Ranger Mon 7 Dec ✕ No manning row turns amber or red till 7 Dec Document Whole day AM PM Pick a range That takes Ranger to −1.5 LVE. Tap the same leave again to go ahead. <LL −1.5 <OL −1.5 <OIL −0.5 <CCL 1.5 <FCL 4.5 <PL 1 <EL 3.5 <CL −0.5 CSE OD ⋯"}
+PASS C9c [C9] — AM bid past zero: ask [{"t":"That takes Ranger to −1.5 LVE. Tap the same leave again to go ahead.","bottom":742,"gridTop":748},{"t":"−1.5","bottom":770,"gridTop":748},{"t":"−1.5","bottom":770,"gridTop":748},{"t":"−0.5","bottom":770,"gridTop":748},{"t":"−0.5","bottom":805,"gridTop":748}] (then again [{"t":"That takes Ranger to −1.5 LVE. Tap the same leave again to go ahead.","bottom":742,"gridTop":748},{"t":"−1.5","bottom":770,"gridTop":748},{"t":"−1.5","bottom":770,"gridTop":748},{"t":"−0.5","bottom":770,"gridTop":748},{"t":"−0.5","bottom":805,"gridTop":748}]); cell EMPTY → after tap away EMPTY → after cancel EMPTY; LVE −1 → −1
+PASS C9-err [C9] — page errors: none
+
+5/5 PASS

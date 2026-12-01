@@ -786,7 +786,8 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   reserved** (10 Aug 26 — do NOT infer it) drops in without re-cutting.
 - `isAway` = `isUnavail` + an actioned `Attach` + **any commitment filed under Unavailable** (`acc:'u'` — the M3
   code read's Q2, 25 Oct 26: his D1372 sends a course there by itself "so the schedule and the Leave War agree", and
-  D1357 has the war count every commitment there out; on the Ground Programme a course's row faded him as tasked, under
+  D1357 has the war count every commitment there out — since his D2954, not built, only an Other, a course, an Attach
+  or an overseas duty can stand there; on the Ground Programme a course's row faded him as tasked, under
   Unavailable he had no row and the crew list drew him free). A cancelled or information-only commitment, an `Attach`
   included, is not away (`inputSilent` — the warning list ignores it already); one on the Ground Programme or taken back
   out ('r') stays busy, not away. The ALL AVAIL crowd is unmoved (it keeps out every commitment, wherever filed). Pins:

@@ -1,0 +1,38 @@
+note [A10-desktop] Ranger before: {"bal":"Ranger | IP | +36 | bal-LVE=15 | bal-cf=2 | 2.5 | bal-war=12.5 | 0 | › | bal-CCL=3 | bal-opd-CCL=1 | bal-FCL=5 | bal-PL=2 | bal-opd-PL=0.5 | bal-EL=4 | bal-CL=1 | bal-opd-CL=1","taken":"Ranger | IP | +36 | bal-taken-LL=5 | – | – | – | – | – | – | – | – | – | –","head":"DAYS TAKEN IN JAN - DEC 26","my":"My leaveLVE 17.5 · OIL 0 · 0 pending›"}
+PASS A10.filed [A10-desktop] — filed on the Inputs page: [{"iid":"imx3zppzfiyvp6t","type":"LL","allday":false}]
+note [A10-desktop] Ranger after filing: {"bal":"Ranger | IP | +36 | bal-LVE=14.5 | bal-cf=1.5 | 2.5 | bal-war=12 | 0 | › | bal-CCL=3 | bal-opd-CCL=1 | bal-FCL=5 | bal-PL=2 | bal-opd-PL=0.5 | bal-EL=4 | bal-CL=1 | bal-opd-CL=1","taken":"Ranger | IP | +36 | bal-taken-LL=5.5 | – | – | – | – | – | – | – | – | – | –","head":"DAYS TAKEN IN JAN - DEC 26","my":"My leaveLVE 17.5 · OIL 0 · 0 pending›"}
+PASS A10.half [A10-desktop] — Days taken LL for Ranger: 5 → 5.5 (heading "DAYS TAKEN IN JAN - DEC 26")
+note [A10-desktop] before midnight: face "JAN - DEC 26"; today marks ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"]; clock Tue Dec 01 2026 09:00:22 GMT+0800 (Singapore Standard Time)
+PASS A10.face [A10-desktop] — after midnight (Wed Dec 02 2026 00:01:25 GMT+0800 (Singapore Standard Time)), no reload: face "JAN - DEC 26", sheet not open
+note [A10-desktop] today marks after midnight: ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"]
+FAIL A10.ring [A10-desktop] — the ringed date heading moved 65 s after midnight: before ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"] after ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"]
+note [A10-desktop] ringed heading ten minutes after midnight, Grid pressed again: ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"] (Wed Dec 02 2026 00:11:30 GMT+0800 (Singapore Standard Time))
+note [A10-desktop] Ranger after midnight: {"bal":"Ranger | IP | +36 | bal-LVE=14.5 | bal-cf=1.5 | 2.5 | bal-war=12 | 0 | › | bal-CCL=3 | bal-opd-CCL=1 | bal-FCL=5 | bal-PL=2 | bal-opd-PL=0.5 | bal-EL=4 | bal-CL=1 | bal-opd-CL=1","taken":"Ranger | IP | +36 | bal-taken-LL=5.5 | – | – | – | – | – | – | – | – | – | –","head":"DAYS TAKEN IN JAN - DEC 26","my":"My leaveLVE 17.5 · OIL 0 · 0 pending›"}
+PASS A10.still [A10-desktop] — the 1 Dec leave after the turn: Days taken LL 5.5 → 5.5
+PASS A10.list [A10-desktop] — the list after the turn: + New period | JAN - DEC 26 | JAN - DEC 27; choosing 27 then 26: face "JAN - DEC 26", sheet not open
+note [A10-desktop] after a reload on Wed 2 Dec the ringed heading is ["2026-12-02:WED02","2026-12-02:WED02","2026-12-02:WED02"]
+PASS A10-err [A10-desktop] — page errors: none
+note [A10-phone] phone: opening the menu (Menu) for Logout
+note [A10-phone] Ranger before: {"bal":"Ranger | IP | Senior pilot · +36 | bal-LVE=15 | bal-cf=2 | 2.5 | bal-war=12.5 | 0 | › | bal-CCL=3 | bal-opd-CCL=1 | bal-FCL=5 | bal-PL=2 | bal-opd-PL=0.5 | bal-EL=4 | bal-CL=1 | bal-opd-CL=1","taken":"Ranger | IP | Senior pilot · +36 | bal-taken-LL=5 | – | – | – | – | – | – | – | – | – | –","head":null,"my":"My leaveLVE 12.5 · OIL 0 · 5 pending›"}
+note [A10-phone] phone: opening the menu (Menu) for Logout
+PASS A10.filed [A10-phone] — filed on the Inputs page: [{"iid":"imx3zq0jrabvdvs","type":"LL","allday":false}]
+note [A10-phone] phone: opening the menu (Menu) for Logout
+note [A10-phone] Ranger after filing: {"bal":"Ranger | IP | Senior pilot · +36 | bal-LVE=14.5 | bal-cf=1.5 | 2.5 | bal-war=12 | 0 | › | bal-CCL=3 | bal-opd-CCL=1 | bal-FCL=5 | bal-PL=2 | bal-opd-PL=0.5 | bal-EL=4 | bal-CL=1 | bal-opd-CL=1","taken":"Ranger | IP | Senior pilot · +36 | bal-taken-LL=5.5 | – | – | – | – | – | – | – | – | – | –","head":null,"my":"My leave · next 1 DecLVE 12 · OIL 0 · 5 pending›"}
+PASS A10.half [A10-phone] — Days taken LL for Ranger: 5 → 5.5 (heading "null")
+note [A10-phone] before midnight: face "JAN - DEC 26"; today marks ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"]; clock Tue Dec 01 2026 09:00:39 GMT+0800 (Singapore Standard Time)
+PASS A10.face [A10-phone] — after midnight (Wed Dec 02 2026 00:01:25 GMT+0800 (Singapore Standard Time)), no reload: face "JAN - DEC 26", sheet not open
+note [A10-phone] today marks after midnight: ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"]
+FAIL A10.ring [A10-phone] — the ringed date heading moved 65 s after midnight: before ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"] after ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"]
+note [A10-phone] ringed heading ten minutes after midnight, Grid pressed again: ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"] (Wed Dec 02 2026 00:11:31 GMT+0800 (Singapore Standard Time))
+note [A10-phone] Ranger after midnight: {"bal":"Ranger | IP | Senior pilot · +36 | bal-LVE=14.5 | bal-cf=1.5 | 2.5 | bal-war=12 | 0 | › | bal-CCL=3 | bal-opd-CCL=1 | bal-FCL=5 | bal-PL=2 | bal-opd-PL=0.5 | bal-EL=4 | bal-CL=1 | bal-opd-CL=1","taken":"Ranger | IP | Senior pilot · +36 | bal-taken-LL=5.5 | – | – | – | – | – | – | – | – | – | –","head":null,"my":"My leaveLVE 12 · OIL 0 · 5 pending›"}
+PASS A10.still [A10-phone] — the 1 Dec leave after the turn: Days taken LL 5.5 → 5.5
+FAIL A10.my [A10-phone] — My leave before / after the turn: "My leave · next 1 DecLVE 12 · OIL 0 · 5 pending›" / "My leaveLVE 12 · OIL 0 · 5 pending›"
+PASS A10.list [A10-phone] — the list after the turn: JAN - DEC 26 | JAN - DEC 27; choosing 27 then 26: face "JAN - DEC 26", sheet not open
+note [A10-phone] after a reload on Wed 2 Dec the ringed heading is ["2026-12-02:WED02","2026-12-02:WED02","2026-12-02:WED02"]
+PASS A10-err [A10-phone] — page errors: none
+
+12/15 PASS
+FAILS:
+ A10.ring — the ringed date heading moved 65 s after midnight: before ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"] after ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"]
+ A10.ring — the ringed date heading moved 65 s after midnight: before ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"] after ["2026-12-01:DECTUE01","2026-12-01:DECTUE01","2026-12-01:DECTUE01"]
+ A10.my — My leave before / after the turn: "My leave · next 1 DecLVE 12 · OIL 0 · 5 pending›" / "My leaveLVE 12 · OIL 0 · 5 pending›"
