@@ -5,7 +5,7 @@
    Measured in a real browser — jsdom has no layout. Eight squadrons (D2321 — a line per squadron; picture f5b-p), made
    through the real door by the bridge's raptorAddUnit, as Saber; the roles fold opened, its grid within the row too. */
 import { expect, test, type Page } from '@playwright/test'
-import { login } from './app'
+import { login, openLeaveWar, pickDate, pressMore } from './app'
 
 async function users(page: Page) {
   await page.evaluate(() => (window as any).go('admin'))
@@ -254,6 +254,51 @@ for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as 
     await page.waitForSelector('#accArchList [data-person="rocky"]')
     const g = await firstUnderTop(page, '#admUsers > #accArchived')
     expect(g.first, 'the Archived fold the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  /* …and Outgoing and Incoming (S2's step U5, Pass C — his D3081: a man coming or going stands there alone, so a search
+     for him alone puts his group first). The clock fixed at 27 Sep 26, as [ONE-DOOR] fixes it, so a date in October is
+     still to come. Incoming: Saber (master admin) archives Hex (142's member, the seed's `rocky`) and restores him with a
+     post-in of 19 Oct, as [ONE-DOOR] does; "hex" is his alone (above). Outgoing: Saber posts Cinch (142's pilot, the seed's
+     `snap`) out from 19 Oct through the Leave War's own posting sheet, as the posting sheet's own test does (overseas, the
+     sheet's first choice); "cinch" is his callsign alone — no other callsign, sign-in or request on 142 holds it. Each 18px
+     from the top row's foot, as the three above. */
+  const SEP27 = new Date(2026, 8, 27, 9, 0, 0)
+  test(`D3004 at ${name}: "Incoming" first under the top row stands 18px under it (U5 C)`, async ({ page }) => {
+    await page.clock.setFixedTime(SEP27)
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.locator('#accList [data-person="rocky"] .acc-tap').click()
+    await page.click('#accEdArchive')
+    await expect(page.locator('#accList [data-person="rocky"]')).toHaveCount(0)
+    await page.click('#accArchToggle')
+    await page.locator('#accArchList [data-person="rocky"] .acc-tap').click()
+    await pickDate(page, '#accArPostIn', '2026-10-19')
+    await page.click('#accArRestore')
+    await page.fill('#accFind', 'hex')
+    await page.waitForSelector('[data-testid="acc-incoming"] [data-person="rocky"]')
+    const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-incoming"]')
+    expect(g.first, '"Incoming" the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  test(`D3004 at ${name}: "Outgoing" first under the top row stands 18px under it (U5 C)`, async ({ page }) => {
+    await page.clock.setFixedTime(SEP27)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openLeaveWar(page, 'a')
+    await page.locator('[data-testid="month-OCT"]').click()
+    const cell = page.locator('[data-testid="cell-snap-2026-10-19"]')
+    await cell.scrollIntoViewIfNeeded()
+    await cell.click()
+    await pressMore(page, 'bid-postout')
+    await page.getByTestId('po-confirm').click()
+    await expect(cell).toHaveClass(/gone/)
+    await page.setViewportSize({ width: w, height: h })
+    await users(page)
+    await page.fill('#accFind', 'cinch')
+    await page.waitForSelector('[data-testid="acc-outgoing"] [data-person="snap"]')
+    const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-outgoing"]')
+    expect(g.first, '"Outgoing" the first line under the top row').toBe(true)
     expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
   })
 }

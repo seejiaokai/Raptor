@@ -25,10 +25,10 @@
    except where named "pin:". */
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { withThird, third, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
+import { withThird, third, signInAs, pastMidnight, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
 import { UsersPanel } from './UsersPanel'
 import { useVersion } from './useStore'
-import { accountsLoad, levelIn, saveAccess, sessionFor, signIn } from '../state/accounts'
+import { accountsLoad, accountOfPid, levelIn, saveAccess, sessionFor, signIn } from '../state/accounts'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { unitsLoad, todayIso } from '../state/units'
 import { pickSquadron } from '../state/pick'
@@ -41,7 +41,9 @@ import { UNIT } from '../engine/unitview'
 import * as K from '../test-support/msq-guard-testkit'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { archivePerson } from '../leavewar/sync'
+import { archivePerson, postOut, restoreArchivedPerson } from '../leavewar/sync'
+import { PEOPLE } from '../engine/people'
+import { addRosterPerson } from '../state/roster-add'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -635,6 +637,29 @@ describe('the first line under the top row — 18, whichever it is (D3004, D3006
       expect(f.margin(f.$('#accArchived'))).toBe('18px')
     } finally { f.done() }
   })
+  /* (U5's Pass C — the two groups: Raven (149's WSO) posted out overseas from 4 Jan, "rav" his alone; Heron (149's WSO)
+     archived and restored with a post-in of 14 Dec, "heron" his alone — seen failing first on the page as Pass B2 left it,
+     neither group drawn) */
+  it('Raven posted out; Kestrel types "rav": "▾ Outgoing · 1" first — People\'s list empty, drawn as nothing — 18 above it (U5 C)', async () => {
+    const f = await first(() => { expect(postOut('rav9', '2027-01-04', 'overseas'), 'setup: Raven out from 4 Jan').toBe(true); reload() }, 'rav')
+    try {
+      expect(f.rows, 'the premise: Raven alone, under Outgoing').toEqual(['rav9'])
+      expect([f.under.getAttribute('data-testid'), f.under.childElementCount]).toEqual(['acc-groups', 0])
+      expect(f.under.nextElementSibling!.getAttribute('data-testid')).toBe('acc-outgoing')
+      expect(f.margin(f.$('[data-testid="acc-outgoing"]'))).toBe('18px')
+    } finally { f.done() }
+  })
+  it('Heron restored with a post-in ahead; Kestrel types "heron": "▾ Incoming · 1" first — 18 above it (U5 C)', async () => {
+    const f = await first(() => {
+      expect(archivePerson('her9').bad, 'setup: Heron archived').toBeNull()
+      expect(restoreArchivedPerson('her9', '2026-12-14'), 'setup: Heron restored, post-in 14 Dec').toBe(true); reload()
+    }, 'heron')
+    try {
+      expect(f.rows, 'the premise: Heron alone, under Incoming').toEqual(['her9'])
+      expect(f.under.nextElementSibling!.getAttribute('data-testid')).toBe('acc-incoming')
+      expect(f.margin(f.$('[data-testid="acc-incoming"]'))).toBe('18px')
+    } finally { f.done() }
+  })
   it('pin: Osprey archived, no search — "Waiting for access" and People above it, the Archived fold under People\'s list keeps its own 12', async () => {
     const f = await first(() => { expect(archivePerson(PID.osprey).bad, 'Osprey archived').toBeNull(); reload() }, '')
     try {
@@ -642,5 +667,347 @@ describe('the first line under the top row — 18, whichever it is (D3004, D3006
       expect(f.$('[data-testid="acc-groups"]')!.childElementCount).toBeGreaterThan(0)
       expect(f.margin(f.$('#accArchived'))).toBe('12px')
     } finally { f.done() }
+  })
+})
+
+/* S2'S STEP U5, PASS C — OUTGOING AND INCOMING ON THE PAGE, AND HIS D3081 (one place — 1 Dec 26, on card 58): a man of the
+   squadron's own with a posting out still to come stands ONLY under "Outgoing" until his date, a man with a post-in still
+   to come ONLY under "Incoming" — never on People as well, never in neither; his row there is his full People row (sign-in
+   or "no sign-in", both dots, the role badge, the amber tag, "you") and opens as People's opens, every control kept (the
+   orchestrator's C2; D2730 Q6 for Outgoing, his D3082 for Incoming); his own row opens nowhere. People's count leaves him
+   out, the groups count him; "Showing n of m" counts People alone (D8; drawn q60-rec1). By date, soonest first, A to Z
+   within a date (D3083; Pass A's model). Each group a container of its own (`acc-outgoing`, `acc-incoming` — Pass 0's
+   D3), its heading the block's own piece (`data-group`, never `data-fold` — D4), open at first (D2650); a tick that
+   empties one, no search: its heading, its whole count and "Nobody matches." in a class of its own (D3085, q60-rec1); a
+   heading he folded opens on a match while searching and folds again on clearing (D3086, q61-rec1). The day a posting
+   lands (R4, R8): past midnight the posting pass runs on the store's next notify, and at the page's next draw the man
+   leaves his group — back to People (none, SANS, a post-in come), to Archived (overseas), gone (Delete); the heading goes
+   with its last man; his open row follows him to People, or closes with the note where his judgement changed (archived);
+   a press on a screen still showing the old place, nothing redrawn, is refused with the note — the one rule.
+   Postings through the app's own doors (leavewar/sync.ts postOut; Archive, then Restore with a later post-in), as Kestrel
+   (149's admin). The far dates are the drawings' (q57-rec1: Raven overseas 4 Jan, Shrike SANS 11 Jan, Merlin Delete 18
+   Jan, Heron restored 14 Dec); a test that passes a day posts from tomorrow, 16 Jul 26 (pastMidnight moves one day only).
+   Search strings checked against every callsign, sign-in and request on 142, 149 and 150 (no request is made): "rav" is
+   Raven alone, "heron" Heron alone, "us9" Osprey's sign-in alone, "zzqq" nobody. Each seen failing first on the page as
+   Pass B2 left it, except where named "pin:". */
+const OUT = '[data-testid="acc-outgoing"]', INC = '[data-testid="acc-incoming"]'
+const csOf = (pid: string) => String((PEOPLE as any)[pid]?.cs)
+/* the drawing q57-rec1's three going and one coming, through the doors, as Kestrel */
+function q57() {
+  signInAs('kestrel')
+  expect(postOut('rav9', '2027-01-04', 'overseas'), 'setup: Raven (149\'s WSO) out overseas from 4 Jan').toBe(true)
+  expect(postOut('shr9', '2027-01-11', 'sans'), 'setup: Shrike out to SANS from 11 Jan').toBe(true)
+  expect(postOut('mer9', '2027-01-18', 'delete'), 'setup: Merlin out, Delete, from 18 Jan').toBe(true)
+  expect(archivePerson('her9').bad, 'setup: Heron archived').toBeNull()
+  expect(restoreArchivedPerson('her9', '2026-12-14'), 'setup: Heron restored with a post-in of 14 Dec').toBe(true)
+  reload(); signInAs('kestrel'); notify()
+}
+/* Osprey (149's member, sign-in us9) posted out — a man with a sign-in under Outgoing */
+function ospreyOut(from: string, outcome: 'none' | 'overseas' | 'sans' | 'delete' = 'none') {
+  signInAs('kestrel')
+  expect(postOut(PID.osprey, from, outcome), `setup: Kestrel posts Osprey (149's member) out from ${from}`).toBe(true)
+  reload(); signInAs('kestrel'); notify()
+}
+function groups(p: ReturnType<typeof panel>) {
+  const head = (g: string) => p.$(`[data-group="${g}"]`)
+  const rows = (sel: string) => p.$$(`${sel} .acc-row`).map(r => r.dataset.person!)
+  const rowIn = (sel: string, pid: string) => p.$(`${sel} .acc-row[data-person="${pid}"]`)
+  const tap = async (sel: string, pid: string) => p.press(rowIn(sel, pid)!.querySelector('.acc-tap'))
+  const peopleHead = () => p.$('.od-head .adm-sub')?.textContent ?? null
+  return { head, rows, rowIn, tap, peopleHead }
+}
+
+describe('Pass C — his D3081: one place (q57-rec1; C1, C2; D3083)', () => {
+  it('Kestrel (149\'s admin) on 149: "People · 6" — Condor, Falcon, Gannet, Harrier, Kestrel, Osprey; "▾ Outgoing · 3" — Raven, Shrike, Merlin, by date; "▾ Incoming · 1" — Heron; none of the four on People', async () => {
+    q57()
+    const p = panel(), g = groups(p)
+    expect([g.peopleHead(), p.people().map(csOf)]).toEqual(['People · 6', ['Condor', 'Falcon', 'Gannet', 'Harrier', 'Kestrel', 'Osprey']])
+    expect([g.head('outgoing')!.textContent, g.rows(OUT).map(csOf)]).toEqual(['▾ Outgoing · 3', ['Raven', 'Shrike', 'Merlin']])
+    expect([g.head('incoming')!.textContent, g.rows(INC).map(csOf)]).toEqual(['▾ Incoming · 1', ['Heron']])
+  })
+  it('each group a container of its own, outside People\'s, the block\'s and the folds\'; its heading a button in the page\'s heading look, open, `data-group`, never `data-fold`; no column heads inside (D3, D4; s2-23)', async () => {
+    q57()
+    const p = panel(), g = groups(p)
+    for (const [sel, key] of [[OUT, 'outgoing'], [INC, 'incoming']] as const) {
+      const box = p.$(sel)!
+      expect([!!box, !!box.closest('[data-testid="acc-groups"]'), !!box.closest('[data-testid="acc-folds"]'), !!box.closest(BLOCK)]).toEqual([true, false, false, false])
+      const h = g.head(key)!
+      expect([h.tagName, h.closest('h4')?.classList.contains('adm-sub'), h.getAttribute('aria-expanded'), h.hasAttribute('data-fold'), !!h.closest(sel)]).toEqual(['BUTTON', true, 'true', false, true])
+      expect([box.querySelectorAll('[data-fold]').length, box.querySelectorAll('.od-cols').length]).toEqual([0, 0])
+    }
+  })
+  it('his row there is his full People row (C2): Raven — "no sign-in", both dots, his amber tag "posting out 4 Jan · Overseas Sqn", no grey squadron number; Heron — "posting in 14 Dec"', async () => {
+    q57()
+    const p = panel(), g = groups(p)
+    const raven = g.rowIn(OUT, 'rav9')!
+    expect([raven.querySelector('.acc-sub b'), raven.querySelector('.acc-sub')!.textContent!.startsWith('no sign-in'), raven.querySelectorAll('.od-c').length, raven.querySelector('.od-po')?.textContent, raven.querySelector('.acc-sqn')])
+      .toEqual([null, true, 2, 'posting out 4 Jan · Overseas Sqn', null])
+    expect(g.rowIn(INC, 'her9')!.querySelector('.od-po')?.textContent).toBe('posting in 14 Dec')
+  })
+  it('a man with a sign-in: Osprey (149\'s member) posted out — his sign-in "us9", both dots, his "Member" badge and his tag, under Outgoing alone (C2)', async () => {
+    ospreyOut('2027-01-11', 'sans')
+    const p = panel(), g = groups(p)
+    const o = g.rowIn(OUT, PID.osprey)!
+    expect([o.querySelector('.acc-sub b')?.textContent, o.querySelectorAll('.od-c').length, o.querySelector('.od-rc .ub')?.textContent, o.querySelector('.od-po')?.textContent, p.people().includes(PID.osprey)])
+      .toEqual(['us9', 2, 'Member', 'posting out 11 Jan · SANS', false])
+  })
+  it('a man added through "+ Add a person" with a post-in ahead (Nova, 1 Aug) stands under "▾ Incoming · 1" alone, wearing "posting in 1 Aug" (V34; O9)', async () => {
+    signInAs('kestrel')
+    expect(addRosterPerson({ cs: 'Nova', ini: 'NV', seat: 'RCP', cat: 'C' }, '2026-08-01'), 'setup: Kestrel adds Nova, post-in 1 Aug').toBeNull()
+    reload(); signInAs('kestrel'); notify()
+    const nova = Object.keys(PEOPLE).find(k => (PEOPLE as any)[k].cs === 'Nova')!
+    const p = panel(), g = groups(p)
+    expect([g.head('incoming')!.textContent, g.rows(INC), g.rowIn(INC, nova)!.querySelector('.od-po')?.textContent, p.people().includes(nova)])
+      .toEqual(['▾ Incoming · 1', [nova], 'posting in 1 Aug', false])
+  })
+  it('Kestrel posting himself out: his own row under Outgoing wears "you", its button disabled, and a press opens nothing (the People & accounts line — D322, D310, D2634)', async () => {
+    signInAs('kestrel')
+    expect(postOut(PID.kestrel, '2027-01-18', 'overseas'), 'setup: Kestrel posts himself out from 18 Jan').toBe(true)
+    reload(); signInAs('kestrel'); notify()
+    const p = panel(), g = groups(p)
+    const k = g.rowIn(OUT, PID.kestrel)!
+    expect([!!k.querySelector('.acc-tag.you'), k.querySelector<HTMLButtonElement>('.acc-tap')!.disabled, p.people().includes(PID.kestrel)]).toEqual([true, true, false])
+    await g.tap(OUT, PID.kestrel)
+    expect(p.$('.acc-edit')).toBeNull()
+  })
+})
+
+describe('Pass C — V31: the order with the two groups (R1; D2650)', () => {
+  it('Kestrel on 149, Gannet archived: the top row, Waiting, rule A, People, Archived, Outgoing, Incoming, the block and its "View only", rule B, 142, 150', async () => {
+    q57()
+    expect(archivePerson('gan9').bad, 'setup: Gannet archived').toBeNull(); reload(); notify()
+    const p = panel()
+    const parts = p.$$('#accTop, #accWaitHead, hr.adm-sep, .od-head, #accArchived, [data-group], [data-fold], #accNoMatch')
+      .map(e => e.id === 'accTop' ? 'top' : e.id === 'accWaitHead' ? 'waiting' : e.matches('hr') ? 'rule' : e.matches('.od-head') ? 'people'
+        : e.id === 'accArchived' ? 'archived' : e.id === 'accNoMatch' ? 'nobody' : e.dataset.group ? `group:${e.dataset.group}` : `fold:${e.dataset.fold}`)
+    expect(parts).toEqual(['top', 'waiting', 'rule', 'people', 'archived', 'group:outgoing', 'group:incoming', 'group:others', 'group:viewonly', 'rule', 'fold:u142', `fold:${third.u150}`])
+  })
+  it('pin: an empty group is not on the page, heading and all (D2652 N13 e; s2-09): nobody posting — no Outgoing, no Incoming', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    expect([p.$(OUT), p.$(INC), p.$('[data-group="outgoing"]'), p.$('[data-group="incoming"]')]).toEqual([null, null, null, null])
+  })
+})
+
+describe('Pass C — the folds (R7, V32; D2650; his D3086; D2654 E9h)', () => {
+  for (const [sel, key, words, who] of [[OUT, 'outgoing', 'Outgoing · 3', 'rav9'], [INC, 'incoming', 'Incoming · 1', 'her9']] as const) {
+    it(`"${words}" open at first; pressed — "▸ ${words}", its count kept, nothing under it; pressed again — back`, async () => {
+      q57()
+      const p = panel(), g = groups(p)
+      await p.press(g.head(key))
+      expect([g.head(key)!.textContent, g.head(key)!.getAttribute('aria-expanded'), g.rows(sel)]).toEqual([`▸ ${words}`, 'false', []])
+      await p.press(g.head(key))
+      expect([g.head(key)!.getAttribute('aria-expanded'), g.rows(sel).includes(who)]).toEqual(['true', true])
+    })
+  }
+  it('his D3086 (q61-rec1): "▾ Outgoing" folded by his press, then "rav" — open on Raven, the first and only thing under the top row; cleared — folded again, as he left it', async () => {
+    q57()
+    const p = panel(), g = groups(p)
+    await p.press(g.head('outgoing'))
+    await p.find('rav')
+    const shown = p.$$('#accTop ~ *').filter(e => e.childElementCount > 0 || e.textContent).map(e => e.getAttribute('data-testid') ?? e.id ?? e.className)
+    expect([g.head('outgoing')!.textContent, g.rows(OUT), shown]).toEqual(['▾ Outgoing · 3', ['rav9'], ['acc-outgoing']])
+    await p.find('')
+    expect([g.head('outgoing')!.getAttribute('aria-expanded'), g.rows(OUT)]).toEqual(['false', []])
+  })
+  it('his D3085 (q60-rec1): Raven and Shrike (WSOs) posted out, Pilots ticked — "People · 8", "Showing 5 of 8"; "▾ Outgoing · 2" with "Nobody matches." under it in a class of its own, never a second #accNoMatch', async () => {
+    signInAs('kestrel')
+    expect(postOut('rav9', '2027-01-04', 'overseas'), 'setup: Raven out from 4 Jan').toBe(true)
+    expect(postOut('shr9', '2027-01-11', 'sans'), 'setup: Shrike out from 11 Jan').toBe(true)
+    reload(); signInAs('kestrel'); notify()
+    const p = panel(), g = groups(p)
+    await p.tick('seat:Pilots')
+    expect([p.$('#accFilter')!.textContent!.trim(), g.peopleHead(), p.$('#accShowing')?.textContent?.includes('Showing 5 of 8'), p.people().map(csOf)])
+      .toEqual(['Filter · 1', 'People · 8', true, ['Condor', 'Harrier', 'Kestrel', 'Merlin', 'Osprey']])
+    expect([g.head('outgoing')!.textContent, p.$(`${OUT} .od-gnomatch`)?.textContent, p.$$(`${OUT} #accNoMatch`).length, g.rows(OUT), p.$(INC)])
+      .toEqual(['▾ Outgoing · 2', 'Nobody matches.', 0, [], null])
+  })
+  it('E9h: Osprey\'s row opened under Outgoing, his sign-in changed, the heading pressed — the row closes as its Cancel does: nothing saved, no note, not counted', async () => {
+    ospreyOut('2027-01-11', 'sans')
+    const p = panel(), g = groups(p)
+    await g.tap(OUT, PID.osprey)
+    await act(async () => { fireEvent.change(p.$(`${OUT} #accEdName`)!, { target: { value: 'osp9x' } }) })
+    expect(workOn('userrow'), 'the premise: counted').toBe(true)
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press(g.head('outgoing'))
+    reload()
+    expect({ open: !!p.$('.acc-edit'), name: accountOfPid(PID.osprey)?.name, note: notes('Osprey'), counted: workOn('userrow'), folded: g.head('outgoing')!.getAttribute('aria-expanded') })
+      .toEqual({ open: false, name: 'us9', note: 0, counted: false, folded: 'false' })
+  })
+  it('E9h under Incoming: Osprey archived and restored with a post-in ahead, his row opened there, his sign-in changed, the heading pressed — closed as its Cancel does', async () => {
+    signInAs('kestrel')
+    expect(archivePerson(PID.osprey).bad, 'setup: Osprey archived').toBeNull()
+    expect(restoreArchivedPerson(PID.osprey, '2026-12-14'), 'setup: Osprey restored, post-in 14 Dec').toBe(true)
+    reload(); signInAs('kestrel'); notify()
+    const p = panel(), g = groups(p)
+    await g.tap(INC, PID.osprey)
+    await act(async () => { fireEvent.change(p.$(`${INC} #accEdName`)!, { target: { value: 'osp9x' } }) })
+    expect(workOn('userrow'), 'the premise: counted').toBe(true)
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press(g.head('incoming'))
+    reload()
+    expect({ open: !!p.$('.acc-edit'), name: accountOfPid(PID.osprey)?.name, note: notes('Osprey'), counted: workOn('userrow') })
+      .toEqual({ open: false, name: 'us9', note: 0, counted: false })
+  })
+})
+
+describe('Pass C — a press opens his full row there (D2730 Q6; his D3082; C2; R8)', () => {
+  /* the buttons and boxes of an opened whole row, by what a person reads on them */
+  const controls = (ed: HTMLElement | null) => ed ? [...ed.querySelectorAll<HTMLElement>('button, input, select')].map(e => e.id || e.textContent?.trim() || e.tagName) : null
+  it('Raven\'s row under Outgoing pressed: his whole row opens there — the controls a People row\'s opening shows for a man with no sign-in (Gannet\'s, opened on People)', async () => {
+    q57()
+    const p = panel(), g = groups(p)
+    await g.tap('[data-testid="acc-groups"]', 'gan9')
+    const onPeople = controls(p.$('.acc-edit'))
+    await g.tap(OUT, 'rav9')
+    const ed = g.rowIn(OUT, 'rav9')!.querySelector<HTMLElement>('.acc-edit')
+    expect([!!ed, ed?.getAttribute('data-short'), p.$$('.acc-edit').length]).toEqual([true, null, 1])
+    expect(controls(ed)).toEqual(onPeople)
+  })
+  it('Heron\'s row under Incoming pressed: his whole row opens there (his D3082)', async () => {
+    q57()
+    const p = panel(), g = groups(p)
+    await g.tap(INC, 'her9')
+    const ed = g.rowIn(INC, 'her9')!.querySelector<HTMLElement>('.acc-edit')
+    expect([!!ed, ed?.getAttribute('data-short'), p.$$('.acc-edit').length]).toEqual([true, null, 1])
+  })
+  it('one opened row a page: Gannet open on People, then Raven pressed under Outgoing — People\'s closes; Heron pressed under Incoming — Outgoing\'s closes; pressed again — closed', async () => {
+    q57()
+    const p = panel(), g = groups(p)
+    await g.tap('[data-testid="acc-groups"]', 'gan9')
+    await g.tap(OUT, 'rav9')
+    expect([p.$$('.acc-edit').length, !!g.rowIn(OUT, 'rav9')!.querySelector('.acc-edit')]).toEqual([1, true])
+    await g.tap(INC, 'her9')
+    expect([p.$$('.acc-edit').length, !!g.rowIn(INC, 'her9')!.querySelector('.acc-edit')]).toEqual([1, true])
+    await g.tap(INC, 'her9')
+    expect(p.$('.acc-edit')).toBeNull()
+  })
+  it('a regrouping by no act on this page: Gannet\'s row open on People, a posting out set for him (the Leave War\'s door), the page redrawn — his row open under Outgoing, People without him, no note (R8)', async () => {
+    signInAs('kestrel')
+    const p = panel(), g = groups(p)
+    await g.tap('[data-testid="acc-groups"]', 'gan9')
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { expect(postOut('gan9', '2027-01-04', 'sans'), 'Gannet posted out from 4 Jan').toBe(true); reload(); notify() })
+    expect({ out: !!g.rowIn(OUT, 'gan9')?.querySelector('.acc-edit'), people: p.people().includes('gan9'), edits: p.$$('.acc-edit').length, note: notes('Gannet') })
+      .toEqual({ out: true, people: false, edits: 1, note: 0 })
+  })
+  it('Escape: Raven\'s row under Outgoing closed by Escape — the keys back on his row there', async () => {
+    q57()
+    const p = panel(), g = groups(p)
+    await g.tap(OUT, 'rav9')
+    p.$('#accEdCancel')!.focus()
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    expect([p.$('.acc-edit'), document.activeElement]).toEqual([null, g.rowIn(OUT, 'rav9')!.querySelector('.acc-tap')])
+  })
+})
+
+describe('Pass C — searching: a search finds him once, under his group (D3081 — D2730 Q7 set aside; R5)', () => {
+  it('"rav": Raven under Outgoing alone — no People heading, no row of his on People; "heron": Heron under Incoming alone', async () => {
+    q57()
+    const p = panel(), g = groups(p)
+    await p.find('rav')
+    expect([g.rows(OUT), g.peopleHead(), p.people(), p.$(INC)]).toEqual([['rav9'], null, [], null])
+    await p.find('heron')
+    expect([g.rows(INC), g.peopleHead(), p.$(OUT)]).toEqual([['her9'], null, null])
+  })
+  it('his sign-in finds a leaving man of the page\'s own: Osprey posted out, "us9" — under Outgoing alone (R5)', async () => {
+    ospreyOut('2027-01-11', 'sans')
+    const p = panel(), g = groups(p)
+    await p.find('us9')
+    expect([g.rows(OUT), p.people()]).toEqual([[PID.osprey], []])
+  })
+  it('pin: "zzqq" — neither group, "Nobody matches." alone (the groups join `nobody`)', async () => {
+    q57()
+    const p = panel()
+    await p.find('zzqq')
+    expect([p.$(OUT), p.$(INC), p.$('#accNoMatch')?.textContent]).toEqual([null, null, 'Nobody matches.'])
+  })
+})
+
+describe('Pass C — the ring and the landing find him there (R9; D2730 Q4)', () => {
+  it('a landing on Raven rings him under Outgoing; with Outgoing folded by his tap first — opened for him, ringed in sight, and left open', async () => {
+    q57()
+    const p = panel(), g = groups(p)
+    await p.press(g.head('outgoing'))
+    await p.ring('rav9')
+    expect([p.$$('.acc-row.acc-ring').map(r => `${r.closest(OUT) ? 'out' : 'elsewhere'}:${r.dataset.person}`), g.head('outgoing')!.getAttribute('aria-expanded')]).toEqual([['out:rav9'], 'true'])
+  })
+})
+
+/* THE DAY A POSTING LANDS (R4, R8; V34; O9, O10, A5): each man posted from tomorrow, 16 Jul 26 — pastMidnight moves one
+   day; the page left open (useVersion redraws it on the store's notify, as the app's own does) */
+describe('Pass C — the day a posting lands, on a page already open (R4, R8; V34)', () => {
+  const tomorrow = '2026-07-16'
+  it('Harrier (none), Raven (overseas), Merlin (Delete), Shrike (SANS) out from tomorrow, Heron coming tomorrow — past midnight: no Outgoing, no Incoming, heading and all; Harrier, Shrike and Heron on People, Heron\'s "posting in" gone; Raven archived; Merlin gone', async () => {
+    signInAs('kestrel')
+    expect(postOut('har9', tomorrow, 'none'), 'setup: Harrier out from tomorrow, no outcome').toBe(true)
+    expect(postOut('rav9', tomorrow, 'overseas'), 'setup: Raven out overseas from tomorrow').toBe(true)
+    expect(postOut('mer9', tomorrow, 'delete'), 'setup: Merlin out, Delete, from tomorrow').toBe(true)
+    expect(postOut('shr9', tomorrow, 'sans'), 'setup: Shrike out to SANS from tomorrow').toBe(true)
+    expect(archivePerson('her9').bad, 'setup: Heron archived').toBeNull()
+    expect(restoreArchivedPerson('her9', tomorrow), 'setup: Heron restored, post-in tomorrow').toBe(true)
+    reload(); signInAs('kestrel'); notify()
+    const p = panel(), g = groups(p)
+    expect([g.rows(OUT).map(csOf), g.rows(INC).map(csOf)], 'the premise: today').toEqual([['Harrier', 'Merlin', 'Raven', 'Shrike'], ['Heron']])
+    await act(async () => { pastMidnight() })
+    expect([p.$(OUT), p.$(INC), g.head('outgoing'), g.head('incoming')]).toEqual([null, null, null, null])
+    const people = p.people().map(csOf)
+    expect([['Harrier', 'Shrike', 'Heron'].every(c => people.includes(c)), people.includes('Raven'), people.includes('Merlin')]).toEqual([true, false, false])
+    expect([g.rowIn('[data-testid="acc-groups"]', 'her9')!.querySelector('.od-po'), p.$('#accArchToggle')?.textContent]).toEqual([null, '▸ Archived · 1'])
+  })
+  it('Osprey (149\'s member) out from tomorrow, no outcome; his row open under Outgoing, his sign-in changed — past midnight his row is open on People, what was typed kept, counted, no note (R8)', async () => {
+    ospreyOut(tomorrow)
+    const p = panel(), g = groups(p)
+    await g.tap(OUT, PID.osprey)
+    await act(async () => { fireEvent.change(p.$(`${OUT} #accEdName`)!, { target: { value: 'osp9x' } }) })
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { pastMidnight() })
+    const row = g.rowIn('[data-testid="acc-groups"]', PID.osprey)
+    expect({ onPeople: !!row?.querySelector('.acc-edit'), typed: (p.$('#accEdName') as HTMLInputElement | null)?.value, out: p.$(OUT), counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ onPeople: true, typed: 'osp9x', out: null, counted: true, note: 0 })
+  })
+  it('Raven out overseas from tomorrow, his row open under Outgoing — past midnight he is archived: the row closes with the note (s2-36), nothing written', async () => {
+    signInAs('kestrel')
+    expect(postOut('rav9', tomorrow, 'overseas'), 'setup: Raven out overseas from tomorrow').toBe(true)
+    reload(); signInAs('kestrel'); notify()
+    const p = panel(), g = groups(p)
+    await g.tap(OUT, 'rav9')
+    expect(g.rowIn(OUT, 'rav9')!.querySelector('.acc-edit'), 'the premise: open under Outgoing').not.toBeNull()
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { pastMidnight() })
+    expect({ open: !!p.$('.acc-edit'), archived: !!(PEOPLE as any).rav9?.archived, note: notes('Raven') }).toEqual({ open: false, archived: true, note: 1 })
+  })
+  it('Merlin out from tomorrow, Delete, his row open under Outgoing — past midnight he is deleted: the row closes without a word (the judge\'s "gone" — the note\'s "Open it again." is untrue of a man who is gone)', async () => {
+    signInAs('kestrel')
+    expect(postOut('mer9', tomorrow, 'delete'), 'setup: Merlin out, Delete, from tomorrow').toBe(true)
+    reload(); signInAs('kestrel'); notify()
+    const p = panel(), g = groups(p)
+    await g.tap(OUT, 'mer9')
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { pastMidnight() })
+    expect({ open: !!p.$('.acc-edit'), deleted: !!(PEOPLE as any).mer9?.deleted, note: notes('Merlin'), counted: workOn('userrow') }).toEqual({ open: false, deleted: true, note: 0, counted: false })
+  })
+  it('Heron coming tomorrow, his row open under Incoming — past midnight his row is open on People, the heading gone with him, no note', async () => {
+    signInAs('kestrel')
+    expect(archivePerson('her9').bad, 'setup: Heron archived').toBeNull()
+    expect(restoreArchivedPerson('her9', tomorrow), 'setup: Heron restored, post-in tomorrow').toBe(true)
+    reload(); signInAs('kestrel'); notify()
+    const p = panel(), g = groups(p)
+    await g.tap(INC, 'her9')
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { pastMidnight() })
+    expect({ onPeople: !!g.rowIn('[data-testid="acc-groups"]', 'her9')?.querySelector('.acc-edit'), inc: p.$(INC), note: notes('Heron') }).toEqual({ onPeople: true, inc: null, note: 0 })
+  })
+  it('a press on the screen still showing him under Outgoing, the day passed and nothing redrawn: Osprey\'s Save refused — nothing written, the note (R8; the one rule of a refused press)', async () => {
+    ospreyOut(tomorrow)
+    const p = panel(), g = groups(p)
+    await g.tap(OUT, PID.osprey)
+    await act(async () => { fireEvent.change(p.$(`${OUT} #accEdName`)!, { target: { value: 'osp9x' } }) })
+    vi.mocked(HOOKS.toast).mockClear()
+    /* (the day passes with no draw: the clock alone moved — the page has not heard the store, as before its next notify) */
+    const d = new Date(); vi.setSystemTime(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 1))
+    await p.press(p.$('#accEdSave'))
+    reload()
+    expect({ open: !!p.$('.acc-edit'), name: accountOfPid(PID.osprey)?.name, note: notes('Osprey') }).toEqual({ open: false, name: 'us9', note: 1 })
   })
 })
