@@ -2687,3 +2687,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** The first draft of the red test called `scrollIntoView()` on each tick before checking it was the element under its own centre, and used the test runner's own click. Both scroll the nearest scrollable ancestor — including a box set to hide what overflows, which a person cannot scroll — so the cut-off ticks were scrolled into sight and the test passed on the broken screen. A picture taken in the same test showed the panel cut off.
 **Suggested improvement:** In any test of "can this be pressed / is this in reach", never bring the target into view by script or by the runner's auto-scrolling click: check hit-testing at its drawn place (`elementFromPoint` at its centre) and press with a mouse at its coordinates; and take one picture before trusting a test that passes before the fix.
 **Principle:** A reach test must not do what the user cannot: anything that scrolls, focuses or resizes on the test's behalf can repair the very fault it is looking for. A "red-first" test that comes up green is a reason to look at the screen, not to move on.
+
+### Observation 1143: A questions page does not follow him to his other account
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** Chat 230 (S2), putting U5's cards 56–61 on "the one questions page" named in the handoff. After his switch to his next account (D3002), the page (made on the other account) could not be read or updated; a new page was started.
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** the handoff block's links to Artifact pages
+
+**Issue:** The handoff named the questions page by its link alone. On the new account the link opens nothing for the agent (not found), so the next chat cannot carry the page on; its source was not in the repo either.
+**Suggested improvement:** When a handoff names an Artifact page that later chats must update, it also says which account published it and keeps the page's source file in the repo (`docs/mock/<date>-…/page/`), so a chat on the other account republishes from the source as a new page and says so.
+**Principle:** A link is only a pointer for the account that owns it; anything a later session must edit needs its source in the repository.
