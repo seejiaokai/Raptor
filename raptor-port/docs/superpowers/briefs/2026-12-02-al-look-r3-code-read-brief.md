@@ -4,7 +4,7 @@ separately, and you must not look for their report or the walk's. READ ONLY — 
 named in your instructions. This reading copy has this round's builder notes, scenario lists, walk reports and evidence
 sheet removed on purpose; do not look for them.
 
-THE CHANGE — two commits on top of the [AL-LOOK] build (the new amendment look: amendments AL1, AL2 … marked by colour
+THE CHANGE — three changes on top of the [AL-LOOK] build (the new amendment look: amendments AL1, AL2 … marked by colour
 and a line under the changed words — dotted while a change waits to go out, solid once it is the day's newest amendment,
 no line once an older one; an emptied box keeps a mark where its words were, a small dot once older). Read the files
 named (the copy has no history):
@@ -24,8 +24,13 @@ named (the copy has no history):
    emptied time's is (D3065) and as the Scheduler Board and View-only Sched already draw it." Every typing box: the
    `.txed` boxes drawn by `ted()` in `src/ui/html.ts`, and the ones drawn by builders of their own — `.areacell`,
    `.timecell`, `.blknote.ed`, `.itline`, `.bombs`.
-3. Tests: the last two tests of `e2e/amendbatch.spec.ts` ("the mouse over a changed request…" and "Edit Schedule: an
-   erased remark's line is 1.5px…").
+3. A fix of the same round — `src/ui/scheduler/12-schedule-editing.css`, the rule after the cancelled item's strike
+   (`.cx :is(.ntx,.t,…):is([data-aln],[data-alc]:not([data-alo]))`): a cancelled (CX) item's red strike through its
+   words is a text-decoration, and so is the amendment's line under them, so while a cancel waited to go out (and while
+   it was the newest amendment) the line took the strike's place. The strike is now drawn as a 1px red background band
+   through the words in those two states; once the amendment is older the line goes and the decoration strike returns.
+4. Tests: the last three tests of `e2e/amendbatch.spec.ts` ("the mouse over a changed request…", "Edit Schedule: an
+   erased remark's line is 1.5px…", "a cancelled item keeps its red strike…").
 
 READ: the owner's rulings — `.claude/rules/decisions/scheduler.md` (search "AL-LOOK", "late request", "emptied",
 "mouse") and full rows by shell (`grep -h '^| D3069 |' .claude/decisions-full/*.md`; D3068, D3069, D3065, D3063, D3060,
@@ -43,7 +48,10 @@ cancelled one with its strike); the board's brightening and the line's colour; a
 1.5px rule misses or one it should not take (a box that only looks empty — a hint, a `<br>` left by the browser, a
 whitespace text node, a child element; a box whose key changed for another reason and was never filled; changed words
 that keep 1px); the order of the rules and anything else in the stylesheets of equal or higher weight that sets the
-same line on those boxes; whether `:empty`, `:is()` and the thickness draw alike in Chromium and WebKit; the tests —
+same line on those boxes; whether `:empty`, `:is()` and the thickness draw alike in Chromium and WebKit; the strike band
+— every cancelled element the decoration strike reaches that the band misses (or the reverse), an element whose own
+background image the band would replace, the band's place on a name broken over two lines or a box of another height,
+a page or the board where a cancelled item is drawn by other classes; the tests —
 do they prove what the rulings say through the real route, or only by setting attributes.
 
 Each finding: where (file and the rule or function), the concrete failure a person meets (state, steps, what is wrong
