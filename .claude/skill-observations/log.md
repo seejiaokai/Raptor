@@ -2149,3 +2149,15 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** the overnight guide and `gates-and-deploy.md` name two tests that scan source text (`inputs-readers`, `perms-scan`); the brief copied them. A fix added one more read of the whole inputs list, and a third scan, `src/engine/inputsfor-readers.test.ts` (an exact count per file), failed only on GitHub — one more round trip.
 **Suggested improvement:** in the overnight guide's helper brief and in `gates-and-deploy.md` §the tests that scan source text, replace the fixed pair with a command that finds every scan test (e.g. `grep -l "readFileSync" src --include=*.test.ts` limited to the scan folders), or list all three and say the list is not closed.
 **Principle:** a brief that names "the N checks to run" goes stale when a new check is added; name the way to find them, not a fixed list.
+### Observation 1142: An "end the turn and wait on a silent timer" step may let the PC sleep
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** chat 231, [OVERNIGHT-AUTOSTART] — the 30-minute no-reply start (D3008); numbered past 1141, the highest on any open branch
+**Skill:** overnight
+**Type:** open-source
+**Phase/Area:** Part 2, the coordinator's wait on a background helper ("a silent background timer of under an hour armed")
+
+**Issue:** Both blind readers of the 30-minute change found that the keep-awake hold lets go after about five idle minutes, and nothing in the tool's contract says a silent background timer counts as activity. Step 6a was fixed with a timer that ticks every 4 minutes; Part 2's coordinator still ends its turn on a silent timer of up to an hour, the same unproven assumption, on every night.
+**Suggested improvement:** prove it once in the day (arm the hold and a silent 30-minute timer, end the turn, and after 10 minutes check `powercfg /requests`), and record the answer in `raptor-port/docs/gates-and-deploy.md`; if the hold lapses, Part 2's wait ticks under 5 minutes as step 6a does.
+**Principle:** When an unattended run depends on the machine staying awake while the agent is idle, test the keep-awake behaviour itself, not the tool's description; a wake-up that never comes fails silently.

@@ -41,6 +41,7 @@ a converted area). His words and the readings he was told are in the full rows,
 - When his overnight message names the work, the agent still lists the night's jobs before it starts — numbered, in order, each with what he will have in the morning, its check and its rough time, how many fit in his hours, and what waits for him — then starts without waiting for a reply [D1443].
 - An overnight run asks "Low or Medium?" first: Low, with plenty of time, runs the fewest helpers the checks need, one after another, caches kept warm; Medium, with less time, uses helpers as needed, several at once; efficiency is judged by the weekly usage figure, not a token count [D1104].
 - Each overnight job goes to one fresh helper inside the night's chat, with its own walker and reader; the night's chat only coordinates, checks each result and keeps the records; a separate session per job is used only when he types the night's message in the desktop app, all started together [D1416]. It goes on past 90% of the weekly allowance, saving at every step [D1415].
+- When a night starts by itself because he did not reply within 30 minutes, a design question he never answered is not taken at its recommendation: the piece it governs waits, as a skipped question does, named in the morning report; the rest goes on [D3080].
 
 ## Compaction
 - Every chat compacts at about 600,000 tokens, a trial — the project's compaction window 600,000: the first note at about 450,000, held until saved from about 540,000, the app's own compaction at about 576,000 [D2229, D1671, D878].
