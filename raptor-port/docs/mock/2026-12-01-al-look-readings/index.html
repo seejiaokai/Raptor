@@ -42,16 +42,15 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 </style>
 <div class="wrap">
 <h1>The new amendment look: round 2's questions</h1>
-<div class="top">Your answers to round 1 are built, and the build was checked again on the real app. These four came out of that check. Every picture is the real app, not yet live. The white rings and labels are mine, not the app's. Tap a picture to see it larger.<br>
+<div class="top">Your answers to round 1 are built, and the build was checked again on the real app. These came out of that check. Every picture is the real app, not yet live. The white rings and labels are mine, not the app's. Tap a picture to see it larger.<br>
 <b>Open now:</b>
 <ol class="new">
 <li><a href="#q14">14. The mouse over a changed request alters its line</a>: I recommend <b>A</b>, keep the line steady.</li>
-<li><a href="#q15">15. A screen reader on an erased remark, a late request and the rest</a>: I recommend <b>A</b>, say "changed" there too.</li>
-<li><a href="#q16">16. "FCP empty, Empty" in a look back at the board</a>: I recommend <b>A</b>, drop the second "Empty".</li>
-<li><a href="#q17">17. An erased remark's line is thinner than an emptied time's</a>: I recommend <b>A</b>, make them match.</li>
-<li><a href="#iphone">On your iPhone: five things to look at</a>.</li>
+<li><a href="#q17">17. An erased remark's line is thinner than an emptied time's</a>: I recommend <b>A</b>, make them match. <b>New picture.</b></li>
+<li><a href="#iphone">On your iPhone: three things to look at</a>.</li>
 </ol>
-<b>Reply in one line, e.g. "all as recommended", or "15 B, the rest as recommended".</b><br>
+<b>Reply in one line, e.g. "both as recommended", or "14 A, 17 B".</b><br>
+Answered on 2 Dec: 15 and 16 were about the words a screen reader speaks aloud, and you are not building that for this app, so both stay as they are.<br>
 Round 1's questions, all answered, have left this page; a copy is kept in the project.</div>
 
 <section class="q" id="q14"><h2><span class="n">14</span>The mouse over a changed request alters its line: keep the line steady?</h2>
@@ -64,41 +63,19 @@ Round 1's questions, all answered, have left this page; a copy is kept in the pr
 <div>B: leave it. It lasts only while the mouse is there.</div>
 </section>
 
-<section class="q" id="q15"><h2><span class="n">15</span>A screen reader on an erased remark, a late request and the rest: say "changed" there too?</h2>
-<div><span class="lab">Example:</span> Wednesday is out as AL1, with changes waiting for AL2. Saber (scheduler) goes through the day on Edit Schedule with the iPhone's screen reader, which reads the screen aloud. This matters only if someone in the squadron uses one.</div>
-<div><span class="lab">As built:</span> a seat a man was taken off says "Empty, changed in AL1", as you ruled. An erased remark says only "Remarks". A cleared area, emptied stores, an emptied time, a late request and changed words or times do not mention the amendment at all.</div>
-<img src="img/r2-15-reader.png" alt="Edit Schedule: RU's empty front seat with a lemon 1, heard as Empty, changed in AL1; RU's erased remark with an orange dotted line, heard only as Remarks">
-<div class="key" aria-label="Wednesday's Changed in line: AL1, AL2 waiting"><span class="kl">CHANGED IN</span><b class="nw" style="color:#F8F337">AL1</b><b class="w" style="color:#FF9548">AL2</b><span class="tg">waiting</span></div>
-<div class="cap">The day's "Changed in" line: lemon AL1 is out; orange AL2, dotted, is waiting.</div>
-<div class="a">A (recommended): everything an amendment marks says it, in the puck's words and on every page, so a listener misses no change. An erased remark: "Remarks empty, changed, waiting to go out as AL2", never the words erased. A late request: "OL, changed in AL1". You see the full list of words before it is built. More work to build than the pucks were.</div>
-<div>B: leave it. Only pucks and the places men were taken off say it.</div>
-</section>
-
-<section class="q" id="q16"><h2><span class="n">16</span>"FCP empty, Empty" in a look back at the board: drop the second "Empty"?</h2>
-<div><span class="lab">Example:</span> RU's front seat on Wednesday was emptied in AL1. Saber (scheduler), using a screen reader, opens the Scheduler Board and looks back at AL1. This is rare.</div>
-<div><span class="lab">As built:</span> the board says "FCP empty, Empty, changed in AL1": the seat's own words, then the words every emptied place says.</div>
-<img src="img/r2-16-fcp-empty.png" alt="Scheduler Board looking back at AL1: the words FCP empty where RU's front seat was, heard as FCP empty, Empty, changed in AL1">
-<div class="key" aria-label="Wednesday's Changed in line at AL1: AL1 the newest"><span class="kl">CHANGED IN</span><b class="nw" style="color:#F8F337">AL1</b></div>
-<div class="cap">The lemon 1 is AL1, the newest in this look back.</div>
-<div class="a">A (recommended): "FCP empty, changed in AL1". It still says which seat it was.</div>
-<div>B: leave it. "Empty" is heard twice; nothing else is wrong.</div>
-</section>
-
 <section class="q" id="q17"><h2><span class="n">17</span>An erased remark's line is thinner than an emptied time's: make them match?</h2>
 <div><span class="lab">Example:</span> Wednesday is out as AL1. On Edit Schedule Saber (scheduler) erases RU's remark and empties the SDO desk's end time, both waiting for AL2. This happens every time a box is emptied on a published day.</div>
-<div><span class="lab">As built:</span> on Edit Schedule the dotted line under an erased remark, a cleared area or any other emptied box is 1 pixel thick. Under an emptied time, inside its red "time missing" outline, it is 1.5, as you ruled in round 1. The Scheduler Board and View-only Sched already draw 1.5 for every emptied box.</div>
-<img src="img/r2-17-lines.png" alt="Enlarged the same amount: the orange dotted line under the grey Remarks hint, and the short orange dotted line in an emptied end-time box">
+<div><span class="lab">As built:</span> on Edit Schedule the dotted line under an erased remark, a cleared area or any other emptied box is 1 pixel thick (picture 1). Under an emptied time, inside its "time missing" outline, it is 1.5 pixels, as you ruled in round 1 (picture 2). The Scheduler Board and View-only Sched already draw 1.5 for every emptied box.</div>
+<img src="img/r2-17-lines.png" alt="1: RU's row on Edit Schedule, the grey Remarks hint ringed, a thin orange dotted line under it. 2: the SDO desk, its empty end-time box ringed, a short orange dotted mark in its bottom corner. Below: both lines blown up the same amount, the squares of 2 larger">
 <div class="key" aria-label="Wednesday's Changed in line: AL1, AL2 waiting"><span class="kl">CHANGED IN</span><b class="nw" style="color:#F8F337">AL1</b><b class="w" style="color:#FF9548">AL2</b><span class="tg">waiting</span></div>
-<div class="cap">Both enlarged the same amount. Orange is AL2, waiting. The remark's line is as long as its grey hint word and the time's is short, as built; this question is only about how thick they are.</div>
+<div class="cap">Pictures 1 and 2 are the real day at about normal size: both lines are short and thin, so look inside the white rings. The two at the bottom are the same lines blown up the same amount: the squares in 2 are a little bigger, and that is the whole difference. Orange is AL2, waiting.</div>
 <div class="a">A (recommended): 1.5 for every emptied box on Edit Schedule, as on the other two pages.</div>
 <div>B: leave it. The difference is half a pixel.</div>
 </section>
 
-<section class="q" id="iphone"><h2>On your iPhone: five things to look at</h2>
-<div>The checks ran on a computer. Your iPhone draws and reads some things its own way, so these five need your eye on the preview when it is ready. Tell me any that looks or sounds different. The screen reader is VoiceOver: Settings, Accessibility, VoiceOver. Turn it off the same way afterwards.</div>
+<section class="q" id="iphone"><h2>On your iPhone: three things to look at</h2>
+<div>The checks ran on a computer. Your iPhone draws some things its own way, so these three need your eye on the preview. Tell me any that looks different.</div>
 <ul>
-<li><b>A changed puck, with VoiceOver on:</b> it says the name, then "changed in AL…". If it then says the same again in other words ("Changed at AL2"), tell me.</li>
-<li><b>A place a man was taken off, with VoiceOver on:</b> it says "Empty, changed in AL…".</li>
 <li><b>The dotted line:</b> on a day with a change waiting, "AL… waiting" and the changed words show a clear dotted line, not solid and not missing.</li>
 <li><b>The line under a hint, on the Scheduler Board:</b> empty a sim row's name on a published day. You should see only the short dotted mark, and no line under the grey hint words. (Edit Schedule draws its line under the hint, as question 17's picture shows.)</li>
 <li><b>Your iPhone's own letters:</b> they are wider than a computer's. The corner numbers and the lines should sit clear of the words, nothing cut off or overlapping.</li>

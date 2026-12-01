@@ -36,9 +36,17 @@ const PICS = [
     { src: join(Q, 'shot-03-board-look-fcp.png'), crop: [280, 40, 640, 150], scale: 0.62, label: 'Scheduler Board, a look back at AL1',
       marks: [{ ring: [312, 82, 208, 46], tag: 'heard: "FCP empty, Empty, changed in AL1"', tagAt: 'below' }] },
   ] },
-  { name: 'r2-17-lines', dir: 'row', parts: [
-    { src: join(Q, 'shot-05-wait-remark.png'), crop: [650, 58, 96, 34], scale: 2.2, label: 'An erased remark: 1px', marks: [] },
-    { src: join(Q, 'shot-06-wait-end.png'), crop: [372, 40, 60, 44], scale: 2.2, label: 'An emptied time: 1.5px', marks: [] },
+  // Redrawn 2 Dec 26 (he: "the picture doesnt make sense"): each line first where it sits on the day, ringed, then
+  // the two lines alone, blown up the same amount, so the thickness is what differs.
+  { name: 'r2-17-lines', dir: 'col', parts: [
+    { src: join(Q, 'shot-05-wait-remark.png'), crop: [0, 52, 900, 92], scale: 0.62, label: '1. RU\'s remark, erased',
+      marks: [{ ring: [644, 54, 108, 44], tag: 'dotted line, 1 pixel', tagAt: 'left' }] },
+    { src: join(Q, 'shot-06-wait-end.png'), crop: [0, 34, 900, 56], scale: 0.62, label: '2. The SDO desk\'s end time, emptied',
+      marks: [{ ring: [372, 38, 100, 46], tag: 'dotted line, 1.5 pixels', tagAt: 'right' }] },
+    { row: [
+      { src: join(Q, 'shot-05-wait-remark.png'), crop: [656, 72, 64, 14], scale: 4, label: '1, blown up' },
+      { src: join(Q, 'shot-06-wait-end.png'), crop: [376, 64, 32, 14], scale: 4, label: '2, blown up the same' },
+    ] },
   ] },
 ]
 
@@ -57,6 +65,7 @@ body{background:#0b0e12;font:600 13px/1.25 -apple-system,"Segoe UI",Arial,sans-s
 `
 
 function partHTML(p) {
+  if (p.row) return `<div style="display:flex;gap:14px;align-items:flex-end">${p.row.map(partHTML).join('')}</div>`
   const im = png(p.src)
   const [cx, cy, cw, ch] = p.crop, s = p.scale
   const X = (x) => (x - cx) * s, Y = (y) => (y - cy) * s
