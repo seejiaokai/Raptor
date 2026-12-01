@@ -323,6 +323,20 @@ describe('[AL-LOOK] D3018 — the board\'s emptied box with no hint', () => {
     toggleOilMode(MON)
     expect(board().querySelectorAll('.sb-area [data-alc]').length, 'OIL mode: no mark (D3019)').toBe(0)
   })
+  /* THE FIX LIST'S ITEM 7 (Astra 1): the marks of a list's emptied places were looked for past the list's end only up to
+     the first place with none, and never past 16. A desk's extras [empty, Bane] out, then Bane taken off: the list is
+     trimmed to nothing, the place before his carries no mark, so his place was never found. Every marked place is found */
+  it('fix 7: a man taken off the last of a desk\'s extras, an unmarked place before him — his place keeps its mark', () => {
+    const [w, r] = DESK.slice(2).split('.').slice(1).map(Number)
+    const row = () => (DAYS[MON] as any).dutywaves[w].rows[r]
+    const res = walk(() => writeSlot(`${DESK}.x1`, ''), () => [weekEdit(), viewFace(), board()].map(f => {
+      const m = [...f.querySelectorAll('.algone')]; return m.length === 1 ? state(m[0]) : `${m.length} places` }),
+    () => { row().more = ['', 'bane'] })
+    expect(row().more || [], 'the list trimmed to nothing').toEqual([])
+    expect(res.w, 'waiting: Edit Schedule, the issued face (none), the board').toEqual(['W1', '0 places', 'W1'])
+    expect(res.n).toEqual(['N1', 'N1', 'N1'])
+    expect(res.o).toEqual(['O1', 'O1', 'O1'])
+  })
   /* THE FIX LIST'S ITEM 5 (Opus F6, Fable F3; his D3018): read-only, two typed boxes an amendment emptied drew nothing —
      a Common Programme row's sub-line, and a public block note — so View-only Sched and a look back showed no mark where
      Edit Schedule showed one. Each keeps its empty marked element, as a deleted remark does */

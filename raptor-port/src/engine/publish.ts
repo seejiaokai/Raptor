@@ -1377,6 +1377,22 @@ function faceSeq(di:any){di=+di;if(FACE&&(di in FACE))return FACE[di];
    also get data-aln — the per-day sequence they will go out as (nextSeq(di)) —
    so the edit surfaces can paint them in that AL's colour before it exists
    (owner request, Aug 26; the view page ignores the attribute). */
+/* [AL-LOOK] THE FIX LIST'S ITEM 7 (1 Dec 26; his D2975, D3011) — EVERY MARKED PLACE OF A LIST. A list of places (a row's
+   extras `….x<n>`, a sim's passengers `….pax.<n>`) is trimmed at its end when a place is emptied (slots.ts), so an
+   emptied place's mark can sit past the list's length — and not only right after it: a place before it may carry none.
+   The indices the book (the issued marks and the waiting ones) holds under the list's prefix, read off ONE index of the
+   day's book built once per day per paint (passMemo, keyed by the day on screen, so a look back reads its own book);
+   ascending. The caller asks alAttr of each, as before. Nothing at all while the book is empty. */
+export function bookTail(prefix:any):number[]{
+  if(bookEmpty())return [];
+  const di=keyDay(String(prefix)+'0');
+  const ix=passMemo('bt',di,()=>{const m=new Map<string,Set<number>>();
+    for(const src of [SCHED.changes,SCHED.pending])for(const k of Object.keys(src||{})){
+      if(keyDay(k)!==di)continue;const mm=/^(.*\D)(\d+)$/.exec(k);if(!mm)continue;
+      const s=m.get(mm[1])||new Set<number>();s.add(+mm[2]);m.set(mm[1],s);}
+    return m;});
+  const bp=ridKey(String(prefix)+'0',DAYS).replace(/0$/,'');
+  return [...(ix.get(bp)||[])].sort((a,b)=>a-b);}
 export function alAttr(key:any){
   if(!key)return '';
   /* THE OG TAG ([DRAFT-PENDING] — D172): a change new to the viewer, on a day not yet published (the hook answers

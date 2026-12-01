@@ -18,7 +18,7 @@ import { rowElsewhere, isoDayWords } from '../engine/weekstash'
    click that follows it read one test */
 import { WARN, sevOf, chipOf, dashOf, traceOf, traceLeads, traceChip, traceIx, tracesOn, restTraceEntries, chipText, wlbl, WCODE, SEVWORD, CHIP_LABEL, ordinal, withOfficialWarn, officialWarn, fltNoLen, fltNoLenMsg, versionFaceWarn, withVersionWarn } from '../engine/validate'
 import { availByWave, personBusy, dayOff, dayEngaged, personWarns, dayTasked } from '../engine/avail'
-import { SCHED, alAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, dayVersions, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds, dayHasChanges, inpAlAttr } from '../engine/publish'
+import { SCHED, alAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, dayVersions, bookTail, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds, dayHasChanges, inpAlAttr } from '../engine/publish'
 import { timeGapsOf } from '../engine/timegaps'
 import { verSeq, dayIso, isValidVerId } from '../engine/verid'
 import { rosterOf } from '../engine/roster'
@@ -830,8 +830,8 @@ export const goneTail=(gone:string,live:boolean)=>live
    dashed "+" box carries it instead: board-html.ts). The marks of every place of the row that is EMPTY now — `one`, the
    row's own single places with their values; `lists`, each list of places as its key's prefix and the list. A place at
    the END of a list is trimmed away when it is emptied (engine/slots.ts keeps the tail tidy), so its mark sits past the
-   list's length: read on until the first place with none (one look more a row, and nothing at all while the book is
-   empty — alAttr's first test, so a week with no amendment draws byte for byte what it drew). A free-text holder is not
+   list's length: every place past it that the book marks (bookTail, one index of the day's book a paint; nothing at all
+   while the book is empty, so a week with no amendment draws byte for byte what it drew). A free-text holder is not
    an empty place. */
 const blankPlace=(v:any)=>!String(v==null?'':v).trim()
 export function rowGone(one:Array<[string,any]>,lists:Array<[string,any]>):string[]{
@@ -839,7 +839,9 @@ export function rowGone(one:Array<[string,any]>,lists:Array<[string,any]>):strin
   for(const [k,v] of one)if(blankPlace(v)){const g=goneAttr(k);if(g)out.push(g)}
   for(const [pre,arr] of lists){const a:any[]=Array.isArray(arr)?arr:[]
     a.forEach((v:any,i:number)=>{if(blankPlace(v)){const g=goneAttr(pre+i);if(g)out.push(g)}})
-    for(let i=a.length;i<a.length+16;i++){const g=goneAttr(pre+i);if(!g)break;out.push(g)}}
+    /* past its end: every place the book marks (engine/publish.ts bookTail — not only up to the first unmarked one, and
+       no limit: the fix list's item 7) */
+    for(const i of bookTail(pre))if(i>=a.length){const g=goneAttr(pre+i);if(g)out.push(g)}}
   return out
 }
 /* …each drawn as the small empty place where the man was, the same element a desk with no "+ add" box keeps (goneTail) */

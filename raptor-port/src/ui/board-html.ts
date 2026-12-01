@@ -11,7 +11,7 @@ import { noteText } from '../engine/note'
 import { hhmm, fmtHM, parseHM } from '../engine/time'
 import { sevOf, chipOf } from '../engine/validate'
 import { whoArr, acceptedDay } from '../engine/slots'
-import { alAttr } from '../engine/publish'
+import { alAttr, bookTail } from '../engine/publish'
 import { groundOrder } from '../engine/order'
 import { esc, PIOPEN, notePub } from '../state/view'
 import { canEditSched } from '../state/auth'
@@ -547,7 +547,9 @@ export function sbSimRowsPanel(d:any,di:any,pv?:any,ro?:any){
       const gapG=(k:string)=>oilOn?'':goneAttr(k)
       const gap=(k:string,cls:string,title:string)=>{const g=gapG(k)
         return ro?(g?`<span class="algone" aria-hidden="true"${g}></span>`:''):`<span class="sb-slot empty${cls}${g?' algone':''}" data-slot="${k}"${g} title="${title}">+</span>`}
-      const upto=(pre:string,len:number)=>{let i=len;while(i<len+16&&gapG(pre+i))i++;return i}
+      /* how many places to draw: the list, and on to the last place past it the book marks (bookTail — every one, not
+         only up to the first unmarked, no limit: the fix list's item 7) */
+      const upto=(pre:string,len:number)=>{let n=len;for(const i of bookTail(pre))if(i>=len&&gapG(pre+i))n=Math.max(n,i+1);return n}
       /* the extras of a row whose places are not drawn as boxes (sbMore skips an empty one): a small place each */
       const moreGone=()=>oilOn?'':goneSpots(rowGone([],[[base+'.x',r.more]]))
       if(isAmt&&(isBriefR||isDebR)){
