@@ -9,7 +9,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { DAYS } from '../engine/data'
 import { INPUTS } from '../engine/inputs'
-import { SCHED, signOf, setDayApproved, markEdit } from '../engine/publish'
+import { SCHED, signOf, setDayApproved, markEdit, dayShownPendCount } from '../engine/publish'
 import { validate } from '../engine/validate'
 import { initStore, writeText } from '../state/store'
 import { commitPublishALDay, schedWrite, SCHED_TYPES } from '../state/sched-commit'
@@ -98,6 +98,14 @@ describe('[AL-LOOK] step 7 — the typed sim crew name (roll-call 25)', () => {
     expect(writeText(WHO(), 'DRAFT SQN')).toBe(true)
     expect(state(crew(weekEdit())), 'a draft day').toBe('unmarked')
     expect(state(crew(board()))).toBe('unmarked')
+  })
+  /* THE FIX LIST'S ITEM 2 (Astra 7): the crew name's mark is raised under the row's label key so a published day can
+     mark it, but on a day never published that folded two edits into one: a sim's label typed over and its crew name
+     typed over counted ONE change. A draft day counts each edit, as before the look */
+  it('a day never published: the label and the crew name typed over count two changes, as before', () => {
+    expect(writeText(`sr:${MON}.oft.${ri()}.label`, 'EP-9')).toBe(true)
+    expect(writeText(WHO(), 'OTHER SQN')).toBe(true)
+    expect(dayShownPendCount(MON), 'two edits, two changes').toBe(2)
   })
 })
 
