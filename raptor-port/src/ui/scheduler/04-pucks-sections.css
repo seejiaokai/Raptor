@@ -718,7 +718,10 @@ span.algone:not(.addz):not(.sb-slot){display:inline-block;vertical-align:middle;
 :is(span,b,i,div):is([data-alc]:not([data-alo]),[data-aln]):empty:not([contenteditable]):not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{
   content:'';display:inline-block;width:34px;max-width:100%;height:1em;vertical-align:middle;box-sizing:border-box;
   border-bottom:1.5px solid var(--alc);pointer-events:none}
-:is(span,b,i,div)[data-aln]:empty:not([contenteditable]):not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{border-bottom-style:dotted}
+/* …dotted while waiting. The attribute is named twice ON PURPOSE (the walk's fault 2, 1 Dec 26): the
+   rule above weighs its :is() by its heaviest branch, two attributes, so with one this rule lost and a waiting emptied
+   place drew the SOLID line; with two it weighs the same and, coming later, wins */
+:is(span,b,i,div)[data-aln][data-aln]:empty:not([contenteditable]):not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{border-bottom-style:dotted}
 :is(span,b,i,div)[data-alo]:empty:not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{
   content:'';display:inline-block;width:5px;height:5px;max-width:none;margin-left:2px;vertical-align:middle;border:0;border-radius:50%;
   background:var(--alc);box-shadow:0 0 0 1px #0B0D10;pointer-events:none}
@@ -756,7 +759,7 @@ input.alemp:not(.tg-miss):not(:focus)[data-alo]{background-position:6px calc(50%
 span.alemp:empty:not(:focus):is([data-alc]:not([data-alo]),[data-aln])::after{
   content:'';display:inline-block;width:34px;max-width:100%;height:1em;vertical-align:middle;box-sizing:border-box;
   border-bottom:1.5px solid var(--alc);pointer-events:none}
-span.alemp:empty:not(:focus)[data-aln]::after{border-bottom-style:dotted}
+span.alemp:empty:not(:focus)[data-aln][data-aln]::after{border-bottom-style:dotted}   /* named twice: the weight note above */
 span.alemp:empty:not(:focus)[data-alo]::after{
   content:'';display:inline-block;width:5px;height:5px;margin-left:2px;vertical-align:middle;border-radius:50%;
   background:var(--alc);box-shadow:0 0 0 1px #0B0D10;pointer-events:none}

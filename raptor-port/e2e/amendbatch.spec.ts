@@ -392,4 +392,46 @@ for (const [label, vp] of [['phone', PHONE], ['desktop', DESK]] as const) {
     expect(got[0].mark, 'it wears the number').toBe('"1"')
     expect(got[0].manLeft, 'the man beside it starts after it, so the mark is not on him').toBeGreaterThanOrEqual(got[0].right)
   })
+
+  /* FAULT 2 (his D3015, D3018, D2975): a place an amendment emptied — stores all taken off, a cleared area — drew a SOLID
+     short line while the change still waited; it is dotted while waiting, solid once that amendment is the newest */
+  test(`${label}: an emptied store place and a cleared area are dotted while waiting, solid once out (walk fault 2)`, async ({ page }) => {
+    await page.setViewportSize(vp)
+    await login(page)
+    await go(page, 'editsched')
+    await publishMonday(page)
+    /* every store on one jet taken off by its own chip, as a scheduler does; one formation's area cleared */
+    const jet = await page.evaluate(() => {
+      const c = document.querySelector('#eWeek .day[data-day="0"] .stchip.on[data-store]') as HTMLElement | null
+      return c ? c.dataset.store!.split('.').slice(0, 4).join('.') : null
+    })
+    expect(jet, 'a jet with stores').toBeTruthy()
+    for (let i = 0; i < 6; i++) {
+      const chip = page.locator(`#eWeek .stchip.on[data-store^="${jet}."]`).first()
+      if (!(await chip.count())) break
+      await chip.click(); await page.waitForTimeout(250)
+    }
+    /* the area typed out, as a scheduler clears it (no text door takes an area) */
+    const area = await page.evaluate(() => ([...document.querySelectorAll('#eWeek .day[data-day="0"] .areacell[data-area]')].find(x => (x.textContent || '').trim()) as HTMLElement).dataset.area)
+    await page.locator(`#eWeek .areacell[data-area="${area}"]`).click()
+    await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.press('Delete')
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+    await page.waitForTimeout(600)
+    const line = (sel: string) => page.evaluate(sel => [...document.querySelectorAll(sel)].map(e => ({
+      aln: e.getAttribute('data-aln'), alc: e.getAttribute('data-alc'), style: getComputedStyle(e, '::after').borderBottomStyle })), sel)
+    const week = await line(`#eWeek .day[data-day="0"] .stgone`)
+    expect(week.map(x => [x.aln, x.style]), 'Edit Schedule: the stores\' place, waiting').toEqual([['1', 'dotted']])
+    await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(700)
+    const board = await line(`#schedBoard span.alemp:empty[data-aln]`)
+    expect(board.length, 'the board draws the cleared area').toBeGreaterThan(0)
+    expect(board.every(x => x.style === 'dotted'), 'the board\'s cleared area, waiting: dotted').toBe(true)
+    await page.evaluate(() => (window as any).closeScheduler?.()); await go(page, 'viewsched')
+    await page.locator('#vWeek select.dver[data-vwork="0"]').selectOption('working'); await page.waitForTimeout(400)
+    const draft = await line(`#vWeek .day[data-day="0"] :is(.stgone,.areacell:empty)[data-aln]`)
+    expect(draft.length, 'View-only Sched\'s working draft: the stores\' place and the area').toBe(2)
+    expect(draft.every(x => x.style === 'dotted'), 'dotted there too').toBe(true)
+    await go(page, 'editsched'); await publishAL(page)
+    expect((await line(`#eWeek .day[data-day="0"] .stgone`)).map(x => [x.alc, x.style]), 'once out, the newest: solid').toEqual([['1', 'solid']])
+    expect(area).toBeTruthy()
+  })
 }
