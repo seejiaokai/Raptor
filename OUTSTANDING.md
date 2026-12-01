@@ -363,7 +363,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ### [LEAVE-CHANGE-STARTS-CLEAN] A changed leave starts clean — its remarks and Document removed, across the app (his D3037; filed 1 Dec 26, chat 227) — OPEN
 - His rule: any change to a leave — another leave placed over it, its kind, its days, its half or its hours — removes its remarks and Document, because the Document is the official leave app's approval for that kind and those days and must be uploaded again; an amber line warns before the second tap wherever there is a remark or Document to lose, else one tap. Leave only, never a medical's certificate.
 - The new day window carries it in its build (the case list `raptor-port/docs/superpowers/specs/2026-12-01-day-window-combinations.md`, its D3037 note). What is built today and keeps them: a leave moved on the Leave War grid (Move, a drag), a leave's kind changed in the bid windows, a leave's dates, half or hours changed in its own window on the Inputs page or the Leave War. Each of those is changed to this rule, drawn for him first (D1625), the warning words a fresh Fable's (D2441).
-- Open with it: D3037's reading — whether a bid replaced by leave filed on the Inputs page still passes its remark and document on (D2959), put to him 1 Dec 26.
+- A bid replaced by leave filed on the Inputs page: its remark and document go with it, the leave starts clean, the bell line as built (his D3044, 2 Dec 26, replacing D2959) — nothing built to undo; the build of D2957 adds no moving.
 - **Where:** with the day window's build (D3027), or sooner as a job of its own if he says.
 
 ### [LW-OLD-FINDS-226] Five older Leave War faults found by chat 226's walk and reads (filed 1 Dec 26) — OPEN

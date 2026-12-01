@@ -1005,7 +1005,7 @@ Opus's drafts unless marked "ruled" or "taken". "Unchanged" words that only move
 - **R8 — a rejected course or OD** (a scheduler pressed Reject; it counts him in, D1357): if the war still draws its
   box today, its card keeps Move, Delete and the pencil like any other; the war gains no Accept. The builder checks
   what the grid draws today first.
-- **R9 — a replaced-bid notice's card** keeps exactly what its list line has today. **Dropped by his D2957 (29 Nov 26): no notice at all — the bell line alone; the build removes today's notice, its "!" and "OK, seen". His D2959 (29 Nov 26): the bid's remark and document move onto the leave that replaced it by themselves (joined, never overwriting), the bell line reading "You were added · replaces your LL bid and keeps its remark and document · Saber" — drawn at his iPhone's size and read cold before it is built.**
+- **R9 — a replaced-bid notice's card** keeps exactly what its list line has today. **Dropped by his D2957 (29 Nov 26): no notice at all — the bell line alone; the build removes today's notice, its "!" and "OK, seen". His D2959 (29 Nov 26) moved the bid's remark and document onto the leave — REPLACED by his D3044 (2 Dec 26): they go with the bid, the leave starts clean, the bell line stays as built ("You were added · replaces your LL bid · Saber").**
 - **R10 — the period list stays the browser's own choice list.** The drawing's own note says it was drawn as a plain
   list only because a picture cannot catch the browser's. *So on an iPhone it is still the wheel, "+ New period" its
   first line.*
