@@ -149,12 +149,16 @@ input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:.55}
 .inpedit{font:inherit;color:inherit;background:none;border:none;padding:0;margin:0;
   text-align:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer}
 .pl-row .ntx.inpedit{display:block;width:100%;overflow-wrap:anywhere}
-.inpedit:hover{text-decoration:underline;text-underline-offset:2px}
+/* …never on a name an amendment marks (his D3068, 2 Dec 26): its line — solid while the newest, dotted while waiting,
+   none once older — is the amendment's and stays exactly as it is under the mouse, so a mark never changes its meaning
+   (this hint drew a solid line under an older amendment's name, which reads as the newest) */
+.inpedit:not(.sbi-ty):not([data-alc]):not([data-aln]):hover{text-decoration:underline;text-underline-offset:2px}
 .inpedit:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 /* the board's type chip keeps its own frame and colours — `.sbi-row .sbi-ty`
    and `.sbi-ty.ty-*` both out-specify .inpedit, so only the affordance is new,
-   and a chip lights rather than underlines */
-button.sbi-ty.inpedit:hover{text-decoration:none;filter:brightness(1.3)}
+   and a chip lights rather than underlines. It sets no line of its own: it once turned every line off, a waiting
+   request's dotted amendment line with it (his D3068) */
+button.sbi-ty.inpedit:hover{filter:brightness(1.3)}
 .inpeb:hover{color:var(--ink);border-color:var(--accent)}
 .inpeb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 /* the dialog. Narrower than the airspace popup it borrows its frame from —

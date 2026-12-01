@@ -642,3 +642,69 @@ test('the working board: a cleared area wears one mark, the underlined dash (fix
   expect([got.line, got.style], 'underlined, dotted while waiting').toEqual(['underline', 'dotted'])
   expect(['none', 'normal'].includes(got.after), `no second mark beside it (${got.after})`).toBe(true)
 })
+
+/* HIS D3068 (2 Dec 26, question 14): the mouse over a changed request's name leaves its amendment line exactly as it is.
+   The name is a button, and since 10 Aug 26 the mouse underlines it as a click hint (14-input-editors.css .inpedit) —
+   on Edit Schedule that hint drew a solid line under an OLDER amendment's request, which reads as the newest; on the
+   board the pill's own hover rule turned every line off, a waiting request's dotted one with it. Now: newest solid,
+   waiting dotted, older none, with the mouse on it or not; a request no amendment marks keeps its click hint. */
+test('the mouse over a changed request leaves its amendment line as it is — Edit Schedule and the board (D3068)', async ({ page }) => {
+  await page.setViewportSize(DESK)
+  await login(page)
+  await go(page, 'editsched')
+  const MARKS = [['unmarked', {}], ['newest', { 'data-alc': '1' }], ['waiting', { 'data-aln': '1' }], ['older', { 'data-alc': '1', 'data-alo': '1' }]] as const
+  for (const [root, sel] of [['#eWeek', 'button.ntx.inpedit'], ['#schedBoard', 'button.sbi-ty.inpedit']] as const) {
+    if (root === '#schedBoard') { await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(700) }
+    const found = await page.evaluate(({ root, sel }) => {
+      const e = document.querySelector(`${root} ${sel}`) as HTMLElement | null
+      if (!e) return false
+      ;['data-alc', 'data-aln', 'data-alo', 'data-alp'].forEach(a => e.removeAttribute(a))
+      e.setAttribute('data-hovt', '1'); e.scrollIntoView({ block: 'center' }); return true
+    }, { root, sel })
+    expect(found, `${root}: a request's name`).toBe(true)
+    const el = page.locator('[data-hovt="1"]')
+    for (const [name, attrs] of MARKS) {
+      await page.mouse.move(2, 2)
+      await el.evaluate((e, attrs) => { ['data-alc', 'data-aln', 'data-alo'].forEach(a => e.removeAttribute(a)); for (const [a, v] of Object.entries(attrs)) e.setAttribute(a, v as string) }, attrs)
+      const look = () => el.evaluate(e => { const s = getComputedStyle(e); return `${s.textDecorationLine} ${s.textDecorationLine === 'none' ? '' : s.textDecorationStyle}`.trim() })
+      const away = await look()
+      await el.hover()
+      const over = await look()
+      if (name === 'unmarked') {
+        expect(over, `${root}: an unmarked request keeps its click hint under the mouse`).toBe(root === '#eWeek' ? 'underline solid' : 'none')
+        continue
+      }
+      expect(away, `${root} ${name}: its line`).toBe({ newest: 'underline solid', waiting: 'underline dotted', older: 'none' }[name])
+      expect(over, `${root} ${name}: the same line under the mouse`).toBe(away)
+    }
+    await el.evaluate(e => { e.removeAttribute('data-hovt'); ['data-alc', 'data-aln', 'data-alo'].forEach(a => e.removeAttribute(a)) })
+  }
+})
+
+/* HIS D3069 (2 Dec 26, question 17): on Edit Schedule the line under every emptied box is 1.5px, as an emptied time's
+   (D3065) and as the board and View-only Sched draw it; an erased remark's was the word rule's 1px. */
+test('Edit Schedule: an erased remark\'s line is 1.5px, waiting and once out (D3069)', async ({ page }) => {
+  await page.setViewportSize(DESK)
+  await login(page)
+  await go(page, 'editsched')
+  const key = await page.evaluate(() => {
+    const e = [...document.querySelectorAll('#eWeek .day[data-day="0"] [data-txt^="fr:0."]')].find(x => (x.textContent || '').trim()) as HTMLElement | undefined
+    return e ? e.dataset.txt! : ''
+  })
+  expect(key, 'a remark with words on Monday').toBeTruthy()
+  await publishMonday(page)
+  await page.evaluate(k => { const w = window as any; w.txtSet(k, ''); w.afterSchedMutate() }, key)
+  await page.waitForTimeout(500)
+  const read = () => page.evaluate(k => {
+    const e = document.querySelector(`#eWeek .day[data-day="0"] [data-txt="${k}"]`) as HTMLElement
+    const s = getComputedStyle(e)
+    return { empty: e.matches(':empty'), line: s.textDecorationLine, style: s.textDecorationStyle, thick: s.textDecorationThickness }
+  }, key)
+  const waiting = await read()
+  expect([waiting.empty, waiting.line, waiting.style], 'waiting: empty, a dotted line').toEqual([true, 'underline', 'dotted'])
+  expect(waiting.thick, 'waiting: 1.5px').toBe('1.5px')
+  await publishAL(page)
+  const out = await read()
+  expect([out.line, out.style], 'once out, the newest: a solid line').toEqual(['underline', 'solid'])
+  expect(out.thick, 'once out: 1.5px').toBe('1.5px')
+})
