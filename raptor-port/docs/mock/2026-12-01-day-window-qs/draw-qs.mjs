@@ -48,6 +48,12 @@ const FRAMES = [
     cards: [{ fromCell: true, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true, rmkText: 'Dentist' },
       { fromCell: true, t: 'OL', main: 'Approved · PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true, rmkText: 'Flight 6pm', doc: 'Ticket.pdf' }],
     marks: [['.rd-card[data-rd="1"] [data-fr="head"]', '1', 'l'], ['.rd-card[data-rd="2"] [data-fr="head"]', '2', 'l'], ['.fr-addzone [data-testid="bid-CCL"]', '3', 't'], ['[data-fr="armnote"]', '4', 't']], part: 'amber' },
+  /* his question of 1 Dec 26 (chat 227): how a long Document name shows on a card — the app's own chip, its name cut to
+     its width with "…" (ui/scheduler/16-medical.css .docchip .docname) */
+  { w: 1, id: 'q27c-long-doc-name', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', add: A,
+    cards: [{ fromCell: true, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true, rmkText: 'Dentist', doc: 'Leave approval Cutter 1 Dec 2026 dental appointment.pdf' },
+      { fromCell: true, t: 'OL', main: 'Approved · PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true, rmkText: 'Flight 6pm', doc: 'Ticket.pdf' }],
+    marks: [['.rd-card[data-rd="1"] .docchip', '1', 't'], ['.rd-card[data-rd="2"] .docchip', '2', 't']] },
   { w: 1, id: 'q28-same-leave-again', role: 'ad', who: CUT, iso: '2026-12-08', date: 'Tue 8 Dec', add: { dur: 'Whole day', label: 'Add', fold: 'open', refuse: { at: 'LL', note: L_SAME } },
     cards: [{ fromCell: true, t: 'LL', main: 'Approved · Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true }],
     marks: [['.fr-addzone [data-testid="bid-LL"]', '1', 't'], ['[data-fr="refnote"]', '2', 't']] },

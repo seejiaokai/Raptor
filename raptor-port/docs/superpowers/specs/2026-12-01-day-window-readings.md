@@ -38,8 +38,8 @@ Ordered by how much each matters to a person. The case id follows in brackets fo
 **Remarks and Documents**
 
 11. Hex (admin) changes Cutter's (member) course to an OD, or either to an Other or an Attach, or a leave to an Other or an Attach. It takes two taps and removes the remarks and Document, as leave to a course does. [A15, A10; his own example was only a leave changed to a course]
-12. Cutter (member) changes only the half of his leave, such as AM to Whole day. Its remarks and Document are kept. [A05]
-13. Ranger (member) changes his 10:00–14:00 LL to OL. It keeps its hours, remarks and Document, and if it was approved it goes back to pending. [A26]
+12. Cutter (member) changes only the half of his leave, such as AM to Whole day. Its remarks and Document are kept. [A05] **— Overruled by his D3037 (1 Dec 26): they are removed, an amber line warning first.**
+13. Ranger (member) changes his 10:00–14:00 LL to OL. It keeps its hours, remarks and Document, and if it was approved it goes back to pending. [A26] **— Overruled by his D3037 (1 Dec 26): its remarks and Document are removed, an amber line warning first.**
 
 **One tap or two**
 
