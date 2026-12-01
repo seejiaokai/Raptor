@@ -526,3 +526,23 @@ test('the board: an emptied box with a hint wears the older dot once a later ame
   expect(got.bg, 'the older dot').toMatch(/radial-gradient/)
   expect(got.hint, 'the hint keeps its own colour').not.toBe(LEMON)
 })
+
+/* FIX ITEM 6 (D2618): a jet's stores chips took the amendment's colour AND its edge however old the change; an older
+   change is colour only, the chip keeping its own edge */
+test('a jet whose stores changed in an older amendment: the chips in its colour, their own edge (fix 6)', async ({ page }) => {
+  await page.setViewportSize(DESK)
+  await login(page)
+  await go(page, 'editsched')
+  for (const root of ['#eWeek', '#schedBoard']) {
+    if (root === '#schedBoard') { await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(700) }
+    const got = await page.evaluate(root => {
+      const cell = [...document.querySelectorAll(`${root} :is(.rmkcell,.sb-rcell)`)].find(c => c.querySelector('.stchip')) as HTMLElement
+      const chip = cell.querySelector('.stchip')!, read = () => { const s = getComputedStyle(chip); return { color: s.color, edge: s.borderTopColor, style: s.borderTopStyle } }
+      const plain = read()
+      cell.setAttribute('data-alc', '1'); cell.setAttribute('data-alo', '1'); const older = read(); cell.removeAttribute('data-alc'); cell.removeAttribute('data-alo')
+      return { plain, older }
+    }, root)
+    expect(got.older.color, `${root}: the chip's words in AL1's colour`).toBe(LEMON)
+    expect([got.older.edge, got.older.style], `${root}: its own edge, unchanged`).toEqual([got.plain.edge, got.plain.style])
+  }
+})

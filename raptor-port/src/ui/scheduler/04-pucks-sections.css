@@ -691,7 +691,10 @@ button.inpedit[data-alc]:not([data-alo]),
 /* A JET WHOSE STORES CHANGED (the remark cell carries the stores' mark): the remark's own words did not change and keep
    their look; the stores chips take the amendment's colour — their own 1px edge solid once out, dotted while waiting —
    and the red "CX", the "!" flag and the "standalone" tag beside them keep theirs (the try-out he picked, D2619). */
-:is(.rmkcell,.sb-rcell):is([data-alc],[data-aln]) :is(.stchip,.stcfg){color:var(--alc);border-color:var(--alc)}
+/* …the edge only where the change is new (D2618): an OLDER amendment's chips are colour only, their own edge kept (the
+   fix list's item 6, 1 Dec 26) */
+:is(.rmkcell,.sb-rcell):is([data-alc],[data-aln]) :is(.stchip,.stcfg){color:var(--alc)}
+:is(.rmkcell,.sb-rcell):is([data-alc]:not([data-alo]),[data-aln]) :is(.stchip,.stcfg){border-color:var(--alc)}
 :is(.rmkcell,.sb-rcell)[data-aln] :is(.stchip,.stcfg){border-style:dotted}
 /* ---- A PLACE AN AMENDMENT EMPTIED KEEPS ITS MARK ([AL-LOOK] step 3a — his D2975, D2980, D3010; drawn on the questions
    page, docs/mock/2026-11-29-al-look-questions/shoot-r4.mjs, its .r4-place, .r4-c and .r4-gone, which he approved).
