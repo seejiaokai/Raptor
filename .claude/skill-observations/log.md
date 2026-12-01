@@ -2043,3 +2043,16 @@ Met again 30 Nov 26 (chat 223, staging round 4): the plan's card 6 said a jet wi
 **Issue:** The brief named the touched tests and the source-scanning gates but not the two load traps of a browser test, so a spec that cannot load on GitHub was committed as "type-checked by hand"; two GitHub runs were spent finding it.
 **Suggested improvement:** In Part 2's helper brief list, add: any browser test written or changed is checked with `npx playwright test --list <file>` (needs no lock), never uses `import.meta`, and reads no file under `docs/img`, `docs/handpass`, `docs/mock` or `scripts/handpass` (GitHub's sparse checkout).
 **Principle:** When a lock or a shared machine stops the real check, the brief must name the cheapest check that still catches the known failure classes — a load-only listing costs seconds and needs no lock.
+
+### Observation 1144: a ruling number checked at the session start was taken by a parallel chat before it was used
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** chat 229, recording his answers to the amendment-look questions page (numbered past 1143, the highest on every branch)
+**Skill:** New skill candidate: record-a-ruling (the steps at the head of DECISIONS.md)
+**Type:** open-source
+**Phase/Area:** choosing the next free ruling number
+
+**Issue:** The highest ruling number on every branch was read once (D3032), and two rulings were recorded later as D3033 and D3034. Meanwhile a parallel chat had pushed D3033-D3038 on its own branch. The clash was found only when the next ruling was being numbered, and the two had to be renumbered with a guard declaration in the commit trailer block (a trailer separated from Co-Authored-By by a blank line is not read).
+**Suggested improvement:** Read the highest number on every remote branch immediately before writing each new row (after a fetch), not once per session; when two live chats record rulings the same day, agree number ranges by message at the first ruling. The renumber steps: commit with `Docs-guard-allow: D<old>` lines in the same trailer block as Co-Authored-By, then run the rulings command.
+**Principle:** A shared counter read once goes stale while other writers run; read it at the moment of use, or reserve a range up front.
