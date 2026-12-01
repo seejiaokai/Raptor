@@ -2674,3 +2674,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** The first wait loop matched the bare tool name, which also appears in the system reminder every helper receives ("Your final report is delivered through …"), so it reported a helper finished while it was still working; the host then tried to extract a report that did not exist yet. (Numbered past 1138, seen on another branch.)
 **Suggested improvement:** In Part 2's waiting line, say: wait on the helper's actual call — the tool-use record with that name (`"type":"tool_use",…,"name":"<tool>"`), never the bare name — and check the extracted reply carries a token from the brief's last section before saving it.
 **Principle:** A completion signal searched for as text must be matched in the shape only the completing event writes, never by a word the instructions to the worker also contain.
+
+### Observation 1142: A reach test that brings a control into view can hide a clipping fault
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** Chat 230 (S2) fixing [MSQ-S2-FILTER-CLIPPED] red first — Admin → Users' Filter panel cut off by its card's hiding frame on a short page. (Numbered past 1140–1141, held on other open branches.)
+**Skill:** New skill candidate: browser tests that a control can be reached
+**Type:** open-source
+**Phase/Area:** writing the failing test before a layout fix
+
+**Issue:** The first draft of the red test called `scrollIntoView()` on each tick before checking it was the element under its own centre, and used the test runner's own click. Both scroll the nearest scrollable ancestor — including a box set to hide what overflows, which a person cannot scroll — so the cut-off ticks were scrolled into sight and the test passed on the broken screen. A picture taken in the same test showed the panel cut off.
+**Suggested improvement:** In any test of "can this be pressed / is this in reach", never bring the target into view by script or by the runner's auto-scrolling click: check hit-testing at its drawn place (`elementFromPoint` at its centre) and press with a mouse at its coordinates; and take one picture before trusting a test that passes before the fix.
+**Principle:** A reach test must not do what the user cannot: anything that scrolls, focuses or resizes on the test's behalf can repair the very fault it is looking for. A "red-first" test that comes up green is a reason to look at the screen, not to move on.
