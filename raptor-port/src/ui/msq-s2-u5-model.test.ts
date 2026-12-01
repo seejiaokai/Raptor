@@ -1,0 +1,365 @@
+// @vitest-environment jsdom
+/* S2 STEP U5, PASS A — THE MODEL, ADDITIVE (the brief docs/superpowers/briefs/2026-12-01-msq-s2-u5-brief.md §3 R1–R7,
+   §5 "Pass A", §7 "Pass A", with the orchestrator's changes C1–C8 and his answers to Pass 0, D1–D9, which win). Pure
+   reads, no screen: what Admin → Users will draw in Passes B1 and C, held on fields of their own on the page's view
+   (Pass 0's D1) — the page's output (`order`, `nobody`, `rules`, People's rows) unchanged by this pass.
+   - "From other squadrons" (D2641; D2652 N3 b–e, N4; R2): its named rows — every live man of another squadron holding
+     Plan of the page's squadron, and every master admin whose home is another squadron (read from his account's mark: a
+     master admin holds no grant row — Pass 0 item 9) — A to Z; "View only" — every such man holding View — A to Z, a
+     fold of its own inside the block, closed at first; the block's count all of them. A suspended holder stays (D2311);
+     a Plan holder whose home the app cannot read is not in it (Pass 0's D6). Matched by callsign only (D2730 Q9, R5).
+   - Outgoing and Incoming (D2643; D2730 Q5; his D3081, D3083): the squadron's own men only (C5) — a posting out whose
+     date is ahead, a post-in ahead — read through the one posting reader the tag is worded from (decision 2); by date,
+     soonest first, A to Z within a date (D3083).
+   - Counts whole — no search, no tick (D2652 N13 j); rows — the search and the ticks applied.
+   - The folds (decision 5; his D3086): one rule, with a default per fold — Outgoing, Incoming and "From other
+     squadrons" open (D2650), "View only" closed; a folded one opens on a match while a search is typed and folds back
+     on clearing; a row held in "View only" holds the block too.
+   - People's own pieces, not yet read by the page (C1, Pass 0's D7, D8): the squadron's own with the Plan holders out
+     (Pass B1's People), and with the men in Outgoing and Incoming out too (Pass C's — his D3081), each with its count
+     and "Showing n of m" over People alone.
+   The cast (withThird): Saber (master admin, home 142), Hunter (142's admin, Plan of 149, View of 150), Ranger (142's
+   member, View of 149 and of 150), Kestrel (149's own admin), Osprey (149's member), Mako (150's own admin); 149's
+   Merlin, Harrier, Condor (pilots), Falcon, Heron, Raven, Shrike, Gannet (WSOs) — none with a sign-in. The clock: Wed 15
+   Jul 26, 09:00. Every search string was checked against every callsign and sign-in on 142, 149 and 150 first (no
+   requests are made here): "hun" is Hunter alone, "rang" Ranger alone, "rav" Raven alone, "mer" Merlin alone, "sab"
+   Saber alone, "ad2" Hunter's sign-in alone, "us9" Osprey's sign-in alone, "zzqq" nobody; "us" is Ranger's and Osprey's
+   sign-ins. Each test seen failing first on the model before U5's Pass A. */
+import { afterEach, describe, it, expect } from 'vitest'
+import { withThird, third, signInAs, pastMidnight, moveMan, ACCT, PID } from '../test-support/msq-world'
+import {
+  usersView, withPage, NO_FILTER, OUTGOING, INCOMING, OTHERS, VIEW_ONLY,
+  type UsersFilter, type UsersPage, type UsersView,
+} from './usersfilter-model'
+import { saveAccess, updateAccount, accountsLoad, accountById } from '../state/accounts'
+import { unitsLoad, todayIso, homeOn, setUnitSeeds } from '../state/units'
+import { archivePerson, restoreArchivedPerson, postOut, postingPendingTag, postingAheadOf } from '../leavewar/sync'
+import { addRosterPerson } from '../state/roster-add'
+import { deletePerson } from '../state/person-delete'
+import { PEOPLE } from '../engine/people'
+import { notify as raptorNotify } from '../state/store'
+
+withThird()
+
+const reload = () => { unitsLoad(); accountsLoad() }
+const today = () => todayIso()
+const view = (unit: string, q = '', f: UsersFilter = NO_FILTER, pg: UsersPage = {}): UsersView => usersView(unit, today(), q, f, pg)
+const cs = (pids: string[]) => pids.map(p => String((PEOPLE as any)[p]?.cs))
+const PILOTS: UsersFilter = { seat: ['Pilots'], cat: [], role: [] }
+const WSOS: UsersFilter = { seat: ['WSOs'], cat: [], role: [] }
+const PERSONNEL: UsersFilter = { seat: ['Personnel'], cat: [], role: [] }
+const shut = (tap: Record<string, boolean>): UsersPage => ({ folds: { tap, q: {} } })
+
+/* (the far dates of the drawing s2-23 and his question 57's card: Raven overseas 4 Jan, Shrike SANS 11 Jan, Merlin
+   Delete 18 Jan; Harrier with no outcome 20 Jul; Heron restored with a post-in of 14 Dec — Kestrel, through the doors) */
+const fivePostings = () => {
+  signInAs('kestrel')
+  expect(postOut('rav9', '2027-01-04', 'overseas'), 'setup: Kestrel posts Raven out overseas from 4 Jan').toBe(true)
+  expect(postOut('shr9', '2027-01-11', 'sans'), 'setup: Shrike out to SANS from 11 Jan').toBe(true)
+  expect(postOut('mer9', '2027-01-18', 'delete'), 'setup: Merlin out, Delete, from 18 Jan').toBe(true)
+  expect(postOut('har9', '2026-07-20', 'none'), 'setup: Harrier out from 20 Jul, no outcome chosen').toBe(true)
+  expect(archivePerson('her9').bad, 'setup: Kestrel archives Heron').toBeNull()
+  expect(restoreArchivedPerson('her9', '2026-12-14'), 'setup: Heron restored with a post-in of 14 Dec').toBe(true)
+  reload(); signInAs('kestrel'); raptorNotify()
+}
+
+describe('"From other squadrons" — who stands in it (D2641; D2652 N3 b–e; R2)', () => {
+  it('Kestrel (149\'s admin) on 149: named Hunter (Plan) and Saber (master admin), A to Z; "View only" Ranger; the count all three — D2641, D2652 N3 b, c', () => {
+    signInAs('kestrel')
+    const v = view('u149')
+    expect({ named: cs(v.others.rows), view: cs(v.viewOnly.rows), count: v.others.count, viewCount: v.viewOnly.count })
+      .toEqual({ named: ['Hunter', 'Saber'], view: ['Ranger'], count: 3, viewCount: 1 })
+    expect([v.others.key, v.others.onPage, v.others.shows, v.viewOnly.key, v.viewOnly.onPage, v.viewOnly.shows, v.viewOnly.parent])
+      .toEqual(['others', true, true, 'viewonly', true, true, 'others'])
+  })
+  it('Mako (150\'s own admin) on 150: named Saber; "View only" Hunter and Ranger, A to Z; the count three — D2641, D2652 N3 b, c', () => {
+    signInAs('mako')
+    const v = view(third.u150)
+    expect({ named: cs(v.others.rows), view: cs(v.viewOnly.rows), count: v.others.count, viewCount: v.viewOnly.count })
+      .toEqual({ named: ['Saber'], view: ['Hunter', 'Ranger'], count: 3, viewCount: 2 })
+  })
+  it('Saber (master admin) on his own 142: nobody — the block still on the page, its count 0; no "View only" — D2652 N13 e', () => {
+    signInAs('saber')
+    const v = view('u142')
+    expect({ named: v.others.rows, view: v.viewOnly.rows, count: v.others.count, onPage: v.others.onPage, shows: v.others.shows })
+      .toEqual({ named: [], view: [], count: 0, onPage: true, shows: true })
+    expect([v.viewOnly.onPage, v.viewOnly.shows, v.viewOnly.count]).toEqual([false, false, 0])
+  })
+  it('Kestrel gives Mako Plan of 149: named Hunter, Mako, Saber, A to Z — D2641, D2652 N3 b (F12)', () => {
+    signInAs('kestrel')
+    expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } }), 'setup: Kestrel gives Mako Plan of 149').toBeNull()
+    reload(); signInAs('kestrel')
+    expect(cs(view('u149').others.rows)).toEqual(['Hunter', 'Mako', 'Saber'])
+  })
+  it('Ranger\'s View of 149 ended: "View only" gone from the page, the block\'s count 2 — D2641', () => {
+    signInAs('kestrel')
+    expect(saveAccess(ACCT.ranger, { grants: { u149: 'none' } }), 'setup: Kestrel ends Ranger\'s View of 149').toBeNull()
+    reload(); signInAs('kestrel')
+    const v = view('u149')
+    expect({ view: v.viewOnly.rows, onPage: v.viewOnly.onPage, count: v.others.count }).toEqual({ view: [], onPage: false, count: 2 })
+  })
+  it('a View holder archived is not in the block — his rights end (D2311, R2 "Not here")', () => {
+    signInAs('saber')
+    expect(archivePerson(PID.ranger).bad, 'setup: Saber archives Ranger').toBeNull()
+    reload(); signInAs('kestrel')
+    expect(cs(view('u149').viewOnly.rows)).toEqual([])
+  })
+  it('a View holder deleted is not in the block (R2 "Not here")', () => {
+    signInAs('saber')
+    expect(deletePerson(PID.ranger), 'setup: Saber deletes Ranger').toBeNull()
+    reload(); signInAs('kestrel')
+    expect(cs(view('u149').viewOnly.rows)).toEqual([])
+  })
+  it('a View holder moved to 149 (from tomorrow) is 149\'s own that day — in its own men, not in the block (R2 "Not here")', () => {
+    const tomorrow = '2026-07-16'
+    signInAs('saber')
+    /* (his move through the door, counting from tomorrow — test-support/msq-world.ts moveMan) */
+    const mv = moveMan(PID.ranger, 'u149')
+    expect(mv, 'setup: Ranger moved to 149 from tomorrow').toMatchObject({ ok: true })
+    reload(); signInAs('kestrel')
+    const v = usersView('u149', tomorrow, '', NO_FILTER)
+    expect({ view: cs(v.viewOnly.rows), named: cs(v.others.rows), own: cs(v.own.rows).includes('Ranger') })
+      .toEqual({ view: [], named: ['Hunter', 'Saber'], own: true })
+  })
+  it('a View holder whose sign-in is suspended stays in "View only" — D2641 "holds", D2311', () => {
+    signInAs('saber')
+    expect(updateAccount(ACCT.ranger, { on: false }), 'setup: Saber suspends Ranger\'s sign-in').toBeNull()
+    reload(); signInAs('kestrel')
+    expect(accountById(ACCT.ranger)!.on, 'premise: suspended').toBe(false)
+    expect(cs(view('u149').viewOnly.rows)).toEqual(['Ranger'])
+  })
+  describe('a Plan holder whose home the app cannot read (Pass 0\'s D6, [MSQ-S2-NO-HOME-ROW])', () => {
+    afterEach(() => { setUnitSeeds(true); unitsLoad() })
+    it('is not in 150\'s block; he stays on its People as built (D6)', () => {
+      signInAs('saber')
+      expect(saveAccess(ACCT.hunter, { grants: { [third.u150]: 'plan' } }), 'setup: Saber gives Hunter Plan of 150').toBeNull()
+      setUnitSeeds(false); unitsLoad(); accountsLoad()
+      signInAs('mako')
+      expect(homeOn(PID.hunter, today()), 'premise: the app cannot read Hunter\'s home').toBeNull()
+      const v = view(third.u150)
+      expect([...v.others.rows, ...v.viewOnly.rows], 'not in the block').not.toContain(PID.hunter)
+      expect(v.groups[0]!.rows, 'on People as built').toContain(PID.hunter)
+      expect(v.own.rows, 'on People\'s own pieces too').toContain(PID.hunter)
+      expect(v.alone.rows).toContain(PID.hunter)
+    })
+  })
+})
+
+describe('"From other squadrons" — the one matcher (D2730 Q9, R5)', () => {
+  it('"hun" finds Hunter in the block; "ad2", his sign-in, finds nobody there; "rang" finds Ranger in "View only" — callsign only', () => {
+    signInAs('kestrel')
+    expect([cs(view('u149', 'hun').others.rows), cs(view('u149', 'hun').viewOnly.rows)]).toEqual([['Hunter'], []])
+    expect([view('u149', 'ad2').others.rows, view('u149', 'ad2').viewOnly.rows, view('u149', 'ad2').others.shows]).toEqual([[], [], false])
+    const r = view('u149', 'rang')
+    expect([r.others.rows, cs(r.viewOnly.rows), r.others.shows, r.viewOnly.shows]).toEqual([[], ['Ranger'], true, true])
+  })
+  it('"us" (Ranger\'s and Osprey\'s sign-ins) finds nobody in the block — a sign-in his short row hides is never searched', () => {
+    signInAs('kestrel')
+    const v = view('u149', 'us')
+    expect([v.others.rows, v.viewOnly.rows, v.others.shows, v.viewOnly.shows]).toEqual([[], [], false, false])
+  })
+  it('"zzqq": the block and "View only" not shown, their counts whole', () => {
+    signInAs('kestrel')
+    const v = view('u149', 'zzqq')
+    expect([v.others.shows, v.viewOnly.shows, v.others.count, v.viewOnly.count]).toEqual([false, false, 3, 1])
+  })
+})
+
+describe('the one posting reader (decision 2) — the tag worded from it, its words unchanged', () => {
+  it('each posting still to come: its direction, date and outcome; the tag the same words as before (D2730 Q5)', () => {
+    fivePostings()
+    expect(['rav9', 'shr9', 'mer9', 'har9', 'her9', 'con9'].map(postingAheadOf)).toEqual([
+      { dir: 'out', date: '2027-01-04', outcome: 'overseas' },
+      { dir: 'out', date: '2027-01-11', outcome: 'sans' },
+      { dir: 'out', date: '2027-01-18', outcome: 'delete' },
+      { dir: 'out', date: '2026-07-20', outcome: null },
+      { dir: 'in', date: '2026-12-14', outcome: null },
+      null,
+    ])
+    expect(['rav9', 'shr9', 'mer9', 'har9', 'her9', 'con9'].map(postingPendingTag)).toEqual([
+      'posting out 4 Jan · Overseas Sqn', 'posting out 11 Jan · SANS', 'posting out 18 Jan · auto delete',
+      'posting out 20 Jul', 'posting in 14 Dec', null,
+    ])
+  })
+})
+
+describe('Outgoing and Incoming (D2643; D2730 Q5; his D3081, D3083; C5)', () => {
+  it('Outgoing by date, soonest first: Harrier, Raven, Shrike, Merlin; Incoming Heron; counts 4 and 1 — D3083', () => {
+    fivePostings()
+    const v = view('u149')
+    expect({ out: cs(v.outgoing.rows), in: cs(v.incoming.rows), counts: [v.outgoing.count, v.incoming.count] })
+      .toEqual({ out: ['Harrier', 'Raven', 'Shrike', 'Merlin'], in: ['Heron'], counts: [4, 1] })
+    expect([v.outgoing.key, v.outgoing.onPage, v.outgoing.shows, v.incoming.key, v.incoming.onPage, v.incoming.shows])
+      .toEqual(['outgoing', true, true, 'incoming', true, true])
+  })
+  it('two on one date: A to Z within it — Falcon before Raven on 4 Jan (D3083)', () => {
+    signInAs('kestrel')
+    expect(postOut('rav9', '2027-01-04', 'overseas'), 'setup: Raven out 4 Jan').toBe(true)
+    expect(postOut('fal9', '2027-01-04', 'sans'), 'setup: Falcon out 4 Jan').toBe(true)
+    expect(postOut('con9', '2026-07-20', 'none'), 'setup: Condor out 20 Jul').toBe(true)
+    reload(); signInAs('kestrel')
+    expect(cs(view('u149').outgoing.rows)).toEqual(['Condor', 'Falcon', 'Raven'])
+  })
+  it('a man added through "+ Add a person" with a post-in ahead stands in Incoming (O9; D3081)', () => {
+    signInAs('kestrel')
+    expect(addRosterPerson({ cs: 'Nova', ini: 'NV', seat: 'RCP', cat: 'C' }, '2026-08-01'), 'setup: Kestrel adds Nova, post-in 1 Aug').toBeNull()
+    reload(); signInAs('kestrel'); raptorNotify()
+    const nova = Object.keys(PEOPLE).find(k => (PEOPLE as any)[k].cs === 'Nova')!
+    expect(postingPendingTag(nova), 'premise: his tag').toBe('posting in 1 Aug')
+    const v = view('u149')
+    expect([cs(v.incoming.rows), v.incoming.count, v.incoming.onPage]).toEqual([['Nova'], 1, true])
+  })
+  it('nobody posting: neither group on the page, counts 0 (D2652 N13 e)', () => {
+    signInAs('kestrel')
+    const v = view('u149')
+    expect([v.outgoing.onPage, v.outgoing.shows, v.outgoing.count, v.incoming.onPage, v.incoming.shows, v.incoming.count])
+      .toEqual([false, false, 0, false, false, 0])
+  })
+  it('only the squadron\'s own men (C5): Hunter (Plan of 149) posting out of 142 is in 142\'s Outgoing, never 149\'s', () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, '2026-07-20', 'none'), 'setup: Saber posts Hunter out of 142 from 20 Jul').toBe(true)
+    reload(); signInAs('kestrel')
+    expect(view('u149').outgoing.rows, '149\'s Outgoing').toEqual([])
+    signInAs('saber')
+    expect(cs(view('u142').outgoing.rows), '142\'s Outgoing').toEqual(['Hunter'])
+  })
+  it('the last admin posted out from tomorrow, held on his date past midnight (D306): no longer in Outgoing, still 149\'s own', () => {
+    signInAs('kestrel')
+    expect(postOut(PID.kestrel, '2026-07-16', 'overseas'), 'setup: Kestrel posts himself out overseas from tomorrow').toBe(true)
+    reload(); signInAs('kestrel'); raptorNotify()
+    expect(cs(view('u149').outgoing.rows), 'today: in Outgoing').toEqual(['Kestrel'])
+    pastMidnight(); reload(); signInAs('kestrel'); raptorNotify()
+    const v = view('u149')
+    expect({ out: v.outgoing.rows, onPage: v.outgoing.onPage, own: v.own.rows.includes(PID.kestrel) }).toEqual({ out: [], onPage: false, own: true })
+  })
+  it('a search: the page\'s own men matched by callsign or sign-in — "rav" Raven alone; Osprey posted out, "us9" (his sign-in) finds him there (R5)', () => {
+    signInAs('kestrel')
+    expect(postOut(PID.osprey, '2027-01-11', 'sans'), 'setup: Osprey out to SANS 11 Jan').toBe(true)
+    reload(); fivePostings()
+    expect([cs(view('u149', 'rav').outgoing.rows), view('u149', 'rav').incoming.rows, view('u149', 'rav').incoming.shows]).toEqual([['Raven'], [], false])
+    expect(cs(view('u149', 'us9').outgoing.rows)).toEqual(['Osprey'])
+  })
+  it('a tick: rows narrowed, counts whole, the group still on the page with no search even when the tick empties it (D3085)', () => {
+    fivePostings()
+    const p = view('u149', '', PILOTS)
+    expect([cs(p.outgoing.rows), p.outgoing.count, cs(p.incoming.rows), p.incoming.count, p.incoming.shows]).toEqual([['Harrier', 'Merlin'], 4, [], 1, true])
+    const n = view('u149', '', PERSONNEL)
+    expect([n.outgoing.rows, n.outgoing.shows, n.outgoing.count]).toEqual([[], true, 4])
+  })
+})
+
+describe('the day passing (O10 — from tomorrow, 16 Jul 26; A5, O9)', () => {
+  it('a man posted out from tomorrow with each outcome is in Outgoing today, and out of it past midnight; Heron coming tomorrow leaves Incoming, its last man, so it leaves the page', () => {
+    signInAs('kestrel')
+    expect(postOut('har9', '2026-07-16', 'none'), 'setup: Harrier out from tomorrow, no outcome').toBe(true)
+    expect(postOut('rav9', '2026-07-16', 'overseas'), 'setup: Raven out overseas from tomorrow').toBe(true)
+    expect(postOut('mer9', '2026-07-16', 'delete'), 'setup: Merlin out, Delete, from tomorrow').toBe(true)
+    expect(postOut('shr9', '2026-07-16', 'sans'), 'setup: Shrike out to SANS from tomorrow').toBe(true)
+    expect(archivePerson('her9').bad, 'setup: Kestrel archives Heron').toBeNull()
+    expect(restoreArchivedPerson('her9', '2026-07-16'), 'setup: Heron restored, post-in tomorrow').toBe(true)
+    reload(); signInAs('kestrel'); raptorNotify()
+    const before = view('u149')
+    expect([cs(before.outgoing.rows), cs(before.incoming.rows)]).toEqual([['Harrier', 'Merlin', 'Raven', 'Shrike'], ['Heron']])
+    pastMidnight(); reload(); signInAs('kestrel'); raptorNotify()
+    const after = view('u149')
+    expect({ out: after.outgoing.rows, outOn: after.outgoing.onPage, in: after.incoming.rows, inOn: after.incoming.onPage, inShows: after.incoming.shows })
+      .toEqual({ out: [], outOn: false, in: [], inOn: false, inShows: false })
+    expect(['Harrier', 'Shrike', 'Heron'].every(c => cs(after.alone.rows).includes(c)), 'the no-outcome and SANS men and Heron are People\'s').toBe(true)
+  })
+})
+
+describe('the folds (decision 5; D2650; his D3086)', () => {
+  it('no choice: Outgoing, Incoming and "From other squadrons" open; "View only" closed (D2650, D2652 N3 c)', () => {
+    fivePostings()
+    const v = view('u149')
+    expect([v.outgoing.open, v.incoming.open, v.others.open, v.viewOnly.open]).toEqual([true, true, true, false])
+  })
+  it('folded by his tap: closed, its count kept; kept folded across a search that does not match it', () => {
+    fivePostings()
+    const pg = shut({ [OUTGOING]: false, [INCOMING]: false, [OTHERS]: false })
+    const v = view('u149', '', NO_FILTER, pg)
+    expect([v.outgoing.open, v.incoming.open, v.others.open, v.outgoing.count, v.others.count]).toEqual([false, false, false, 4, 3])
+    const s = view('u149', 'hun', NO_FILTER, pg)
+    expect([s.outgoing.open, s.outgoing.shows, s.incoming.open]).toEqual([false, false, false])
+  })
+  it('a heading he folded opens on a match while a search is typed, and folds back on clearing — D3086', () => {
+    fivePostings()
+    const pg = shut({ [OUTGOING]: false, [OTHERS]: false })
+    expect([view('u149', 'rav', NO_FILTER, pg).outgoing.open, view('u149', 'hun', NO_FILTER, pg).others.open]).toEqual([true, true])
+    expect([view('u149', '', NO_FILTER, pg).outgoing.open, view('u149', '', NO_FILTER, pg).others.open]).toEqual([false, false])
+  })
+  it('a match inside "View only" opens it — and the block, folded by his tap, with it; cleared, both as he left them (D2647\'s reading, D3086)', () => {
+    signInAs('kestrel')
+    const pg = shut({ [OTHERS]: false })
+    const s = view('u149', 'rang', NO_FILTER, pg)
+    expect([s.others.open, s.viewOnly.open]).toEqual([true, true])
+    const c = view('u149', '', NO_FILTER, pg)
+    expect([c.others.open, c.viewOnly.open]).toEqual([false, false])
+  })
+  it('his press during a search wins over the match, let go when the search changes (U3\'s two layers)', () => {
+    fivePostings()
+    const pg: UsersPage = { folds: { tap: {}, q: { [OUTGOING]: false } } }
+    expect(view('u149', 'rav', NO_FILTER, pg).outgoing.open).toBe(false)
+  })
+  it('the fold holding his open row is never folded — by his tap or by the search (decision 3 of U4, R7)', () => {
+    fivePostings()
+    const pg: UsersPage = { folds: { tap: { [OUTGOING]: false }, q: { [OUTGOING]: false } }, held: OUTGOING }
+    expect([view('u149', '', NO_FILTER, pg).outgoing.open, view('u149', 'rav', NO_FILTER, pg).outgoing.open]).toEqual([true, true])
+  })
+  it('a row held in "View only" holds the block too: both folded by his taps, both open (A4, O4; decision 5)', () => {
+    signInAs('kestrel')
+    const pg: UsersPage = { folds: { tap: { [OTHERS]: false, [VIEW_ONLY]: false }, q: {} }, held: VIEW_ONLY }
+    const v = view('u149', '', NO_FILTER, pg)
+    expect([v.others.open, v.viewOnly.open]).toEqual([true, true])
+  })
+  it('withPage lays the page\'s own state over a view read once — the new groups\' folds included (U4\'s Pass B road)', () => {
+    fivePostings()
+    const v = withPage(view('u149'), '', shut({ [OUTGOING]: false, [VIEW_ONLY]: true }))
+    expect([v.outgoing.open, v.incoming.open, v.others.open, v.viewOnly.open]).toEqual([false, true, true, true])
+    expect([cs(v.outgoing.rows), v.outgoing.count, v.others.count, cs(v.viewOnly.rows)]).toEqual([['Harrier', 'Raven', 'Shrike', 'Merlin'], 4, 3, ['Ranger']])
+  })
+})
+
+describe('counts whole (D2652 N13 j)', () => {
+  it('with and without a search, with and without a tick, for every new group', () => {
+    fivePostings()
+    const counts = (v: UsersView) => [v.outgoing.count, v.incoming.count, v.others.count, v.viewOnly.count]
+    for (const [q, f] of [['', NO_FILTER], ['rav', NO_FILTER], ['', WSOS], ['rang', PILOTS], ['zzqq', PERSONNEL]] as const)
+      expect(counts(view('u149', q, f)), `"${q}" with ${JSON.stringify(f.seat)}`).toEqual([4, 1, 3, 1])
+  })
+})
+
+describe('People\'s own pieces, not yet drawn (C1; Pass 0\'s D7, D8)', () => {
+  it('Pass B1\'s People: the squadron\'s own with the Plan holders out — count and "Showing n of m" over People alone', () => {
+    fivePostings()
+    const v = view('u149')
+    expect({ hunter: v.own.rows.includes(PID.hunter), n: v.own.rows.length, count: v.own.count, line: v.own.line }).toEqual({ hunter: false, n: 10, count: 10, line: null })
+    const p = view('u149', '', PILOTS)
+    expect([cs(p.own.rows), p.own.line]).toEqual([['Condor', 'Harrier', 'Kestrel', 'Merlin', 'Osprey'], 'Showing 5 of 10'])
+  })
+  it('Pass C\'s People (his D3081): the men in Outgoing and Incoming out too — People · 5; "Showing 3 of 5" under Pilots', () => {
+    fivePostings()
+    const v = view('u149')
+    expect({ rows: cs(v.alone.rows), count: v.alone.count }).toEqual({ rows: ['Condor', 'Falcon', 'Gannet', 'Kestrel', 'Osprey'], count: 5 })
+    const p = view('u149', '', PILOTS)
+    expect([cs(p.alone.rows), p.alone.shown, p.alone.of, p.alone.line]).toEqual([['Condor', 'Kestrel', 'Osprey'], 3, 5, 'Showing 3 of 5'])
+    const s = view('u149', 'rav', PILOTS)
+    expect([s.alone.rows, s.alone.of, s.alone.line], '"of" search-narrowed (D8)').toEqual([[], 0, 'Showing 0 of 0'])
+  })
+})
+
+describe('pin: the page\'s output unchanged by Pass A (decision 3; Pass 0\'s D1)', () => {
+  it('Kestrel on 149, five postings set, with and without "hun": People\'s rows own ∪ Plan holders, the folds not deduplicated, U5\'s places empty in `order`, `nobody` and `rules` as U4\'s', () => {
+    fivePostings()
+    const v = view('u149')
+    expect(cs(v.groups[0]!.rows)).toEqual(['Condor', 'Falcon', 'Gannet', 'Harrier', 'Heron', 'Hunter', 'Kestrel', 'Merlin', 'Osprey', 'Raven', 'Shrike'])
+    expect([v.people, v.shown, v.of, v.line]).toEqual([10, 11, 11, null])
+    expect(v.order.filter(g => ['outgoing', 'incoming', 'others'].includes(g.key)).map(g => [g.key, g.onPage, g.rows, g.shows, g.open, g.count]))
+      .toEqual([['outgoing', false, [], false, false, 0], ['incoming', false, [], false, false, 0], ['others', false, [], false, false, 0]])
+    expect(v.order.map(g => g.key)).toEqual(['waiting', 'people', 'archived', 'outgoing', 'incoming', 'others', 'sqn:u142', `sqn:${third.u150}`])
+    expect([v.nobody, v.rules]).toEqual([false, { a: true, b: true }])
+    const h = view('u149', 'hun')
+    expect([cs(h.groups[0]!.rows), cs(h.folds.find(f => f.unit === 'u142')!.rows)], 'Hunter on People and under 142').toEqual([['Hunter'], ['Hunter']])
+    expect([h.nobody, h.rules, h.order.filter(g => g.shows).map(g => g.key)]).toEqual([false, { a: false, b: true }, ['people', 'sqn:u142']])
+  })
+})
