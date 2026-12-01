@@ -89,7 +89,7 @@ try {
     `${C(me)}; NM ${J(ge.nm)}; first ${ge.first?.k} at ${ge.first?.boxGap}`, pe)
   /* f: that tick on, "zzqq" */
   await find(s, 'zzqq'); const gf = await gaps(s); const fbf = await FB(s); const tbf = await tb(s); const pf = await pic(s, 'S13-f-personnel-zzqq')
-  row('S13.f Personnel ticked and "zzqq": the page\'s own line at 18 / 22, "Filter · 1" lit (D2994)', at1822(gf) && fbf === 'Filter · 1*' && gf.nm.count === 1 ? 'PASS' : 'FAIL', `${T(gf)}; ${fbf}; top row ${tbf}`, pf)
+  row('S13.f Personnel ticked and "zzqq": the page\'s own line at 18 / 22, "Filter · 1" lit (D3094)', at1822(gf) && fbf === 'Filter · 1*' && gf.nm.count === 1 ? 'PASS' : 'FAIL', `${T(gf)}; ${fbf}; top row ${tbf}`, pf)
   /* g: (f), then the Filter panel opened and left open; then shut */
   await filterOpen(s); const gg = await gaps(s); const pg = await shot(s, 'S13-g-panel-open', { x: 760, y: 60, w: 760, h: 420 })
   await filterClose(s); const gg2 = await gaps(s)

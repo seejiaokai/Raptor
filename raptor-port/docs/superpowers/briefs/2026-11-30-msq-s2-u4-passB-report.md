@@ -4,7 +4,7 @@
 
 ## Status
 Done. Admin → Users is now drawn from the model's ordered list of groups.
-- While a search is typed, a group with no match is not drawn, and when nothing matches "Nobody matches." stands alone. This holds with requests waiting, with an archived man, with a Filter tick and with the Add form open (D2992–D2995).
+- While a search is typed, a group with no match is not drawn, and when nothing matches "Nobody matches." stands alone. This holds with requests waiting, with an archived man, with a Filter tick and with the Add form open (D3092–D3095).
 - The page has its two rules, and Waiting has its own heading id.
 - The Archived fold keeps his choice across his searches.
 - Folding the Archived fold over an open archived row during a search says nothing and keeps the row's work.
@@ -55,18 +55,18 @@ I put Pass A's page (the page and its stylesheet at 09547812c) back in place, ra
   - V31: Kestrel; Hunter; Saber on 142.
   - The two rules: Hunter / Ranger / Osprey / "zzqq"; requests waiting with Ranger.
   - V35: Ranger; "▾ 142" pressed during the search, then cleared; "zzqq" alone; the one-matcher check with Ranger's sign-in renamed; "ad2" with and without Pilots; Saber on 150.
-  - D2992; nobody waiting while searching; D2993; D2994 (a); D2995.
+  - D3092; nobody waiting while searching; D3093; D3094 (a); D3095.
   - R3a: the Archived fold opened by hand survives a search.
   - R7: Hunter's short row hidden with 142 by "zzqq"; Osprey's whole row hidden with People.
 - **Pins (passed on Pass A's page as well, named "pin:"):**
   - "People" does not fold.
-  - D2994 (b): Personnel ticked with no search, as today.
+  - D3094 (b): Personnel ticked with no search, as today.
   - R3a: closed, a matching search opens it, cleared closes it again.
   - The coordinator's test: his open archived row folded away by his press on "▾ Archived" during a matching search is held, still counted, with no note, and its typing is still there when reopened.
     - This passed on Pass A's page too: the old Archived state was already compared as his own act.
     - It now guards the new two-layer state.
 - **Skipped, with its reason:** "after KR has landed only…" (KR has not landed).
-- **Re-points (each with a comment citing U4 / D2647 / D2652 N13 and his D2992–D2995), all failed first:**
+- **Re-points (each with a comment citing U4 / D2647 / D2652 N13 and his D3092–D3095), all failed first:**
   - u3-page l.177 (V13): 150 hidden while searching; cleared, still open.
   - u3-page l.198: "ad2" hides 142; "Nobody matches.".
   - The "decision 3" describe renamed: "decision 3, as narrowed at U4 — the group holding his open row is never folded by the search; hidden by a search with no match in it, it comes back open".

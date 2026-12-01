@@ -41,7 +41,7 @@ if (want('s7')) {
     /* 3: WSOs (hides) and "Merli" -> "Nobody matches." alone; tap */
     await ticksSet(s, [['seat', 'WSOs']]); await find(s, 'Merli'); const b3 = await six(s); const pb3 = await pShot(s, 'S7-3a-wsos-merli', { maxH: 300 })
     const l3 = await land(s, M, 'S7-3b-landed')
-    row('S7.3 WSOs + "Merli" ("Nobody matches." - D2993): search empty, ticks gone, Archived open on him, ringed', b3.nomatch.length === 1 && l3.x.find === '' && l3.x.fb === 'Filter' && l3.x.ticks.length === 0 && /▾ Archived/.test(arch(l3.x)) && ringA(l3.x) ? 'PASS' : 'FAIL',
+    row('S7.3 WSOs + "Merli" ("Nobody matches." - D3093): search empty, ticks gone, Archived open on him, ringed', b3.nomatch.length === 1 && l3.x.find === '' && l3.x.fb === 'Filter' && l3.x.ticks.length === 0 && /▾ Archived/.test(arch(l3.x)) && ringA(l3.x) ? 'PASS' : 'FAIL',
       `before: ${sixStr(b3)}; after: ${sixStr(l3.x)}`, [pb3, l3.p])
     await sleep(6500)
     /* 4: a search of his own typed and cleared: Archived stays open */

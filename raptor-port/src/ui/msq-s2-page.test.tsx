@@ -5,9 +5,9 @@
    - THE ONE SEARCH (his D2647, D2652 N13 j; drawn s2-06, s2-07): while a search is typed a group with no matching row is
      not drawn — heading, rows, column heads and rule — and when nothing matches the page under the top row says
      "Nobody matches." alone. By his answers of 30 Nov 26 that holds whatever else stands on the page: requests waiting
-     (D2992 — Waiting never filtered, "Nobody matches." under its rule; drawn q1-rec-*), an archived man (D2993 — the
-     Archived fold shows only when an archived man matches, open on him; q2-recA-*), a Filter tick (D2994 — People's
-     heading, line and "Nobody matches." go with People, "Filter · 1" lit; q3-rec-*), the Add form open (D2995 — the form
+     (D3092 — Waiting never filtered, "Nobody matches." under its rule; drawn q1-rec-*), an archived man (D3093 — the
+     Archived fold shows only when an archived man matches, open on him; q2-recA-*), a Filter tick (D3094 — People's
+     heading, line and "Nobody matches." go with People, "Filter · 1" lit; q3-rec-*), the Add form open (D3095 — the form
      untouched, the page under it as with the form shut; q4-rec-*).
    - THE ORDER AND ITS TWO RULES (R1, F9; j6-*): the top row, Waiting, rule A, "People · n", the Archived fold, rule B,
      the other squadrons' folds; rule B only where a fold shows and People or the Archived fold shows above it.
@@ -234,8 +234,8 @@ describe('V35 — a search typed (D2647, D2652 N13 j; s2-06, s2-07)', () => {
   })
 })
 
-describe('his answers of 30 Nov 26 (D2992–D2995) — built, no longer held', () => {
-  it('D2992: two requests and "zzqq" — Waiting and both requests whole, rule A, "Nobody matches."; Osprey\'s callsign — the requests, rule A, People with Osprey', async () => {
+describe('his answers of 30 Nov 26 (D3092–D3095) — built, no longer held', () => {
+  it('D3092: two requests and "zzqq" — Waiting and both requests whole, rule A, "Nobody matches."; Osprey\'s callsign — the requests, rule A, People with Osprey', async () => {
     twoAsk()
     const p = panel()
     await p.find('zzqq')
@@ -249,7 +249,7 @@ describe('his answers of 30 Nov 26 (D2992–D2995) — built, no longer held', (
     await p.find('osprey')
     expect([p.$('#accWaitHead'), p.$('#admNoWaiting')]).toEqual([null, null])
   })
-  it('D2993: Merlin archived — "zzqq": "Nobody matches." alone, no Archived; Osprey\'s callsign: People, no Archived; Merlin\'s: the Archived fold alone, open on him', async () => {
+  it('D3093: Merlin archived — "zzqq": "Nobody matches." alone, no Archived; Osprey\'s callsign: People, no Archived; Merlin\'s: the Archived fold alone, open on him', async () => {
     merlinArchived()
     const p = panel()
     await p.find('zzqq')
@@ -262,7 +262,7 @@ describe('his answers of 30 Nov 26 (D2992–D2995) — built, no longer held', (
   /* (re-pointed by name at U5's Pass B1 — the U5 brief's R2: Ranger, a pilot holding View of 149, also stands in "From
      other squadrons"' "View only", which his match opens, the block with it; rule B then stands over 142. Re-pointed again
      at U5's Pass B2 — D2652 N13 d, R6: while the search is typed he stands in "View only" alone, so no 142 and no rule) */
-  it('D2994 (a): Pilots ticked and Ranger\'s callsign — no People heading, no Showing line, no "Nobody matches.", "Filter · 1" lit, the block\'s "View only" open on Ranger, no 142 (re-pointed at U5 B2 — R6), no Waiting, no 150', async () => {
+  it('D3094 (a): Pilots ticked and Ranger\'s callsign — no People heading, no Showing line, no "Nobody matches.", "Filter · 1" lit, the block\'s "View only" open on Ranger, no 142 (re-pointed at U5 B2 — R6), no Waiting, no 150', async () => {
     signInAs('kestrel')
     const p = panel()
     await tick(p, 'seat:Pilots')
@@ -270,14 +270,14 @@ describe('his answers of 30 Nov 26 (D2992–D2995) — built, no longer held', (
     expect({ parts: p.parts(), line: p.$('#accShowing'), nobody: p.$('#accNoMatch'), filter: p.$('#accFilter')!.textContent, f142: p.under('u142') })
       .toEqual({ parts: ['top', 'group:others', 'group:viewonly'], line: null, nobody: null, filter: 'Filter · 1', f142: [] })
   })
-  it('pin: D2994 (b): Personnel ticked, no search — "People · n", its Showing line and its own "Nobody matches." under its column heads, as today', async () => {
+  it('pin: D3094 (b): Personnel ticked, no search — "People · n", its Showing line and its own "Nobody matches." under its column heads, as today', async () => {
     signInAs('kestrel')
     const p = panel()
     await tick(p, 'seat:Personnel')
     expect({ head: !!p.$('.od-head'), line: !!p.$('#accShowing'), inList: p.$('#accList #accNoMatch')?.textContent ?? null, cols: !!p.$('#accList .od-cols'), all: p.$$('#accNoMatch').length })
       .toEqual({ head: true, line: true, inList: 'Nobody matches.', cols: true, all: 1 })
   })
-  it('D2995: "+ Add a person" open, its callsign typed, "zzqq": the form untouched, "Nobody matches." alone under it; cleared, the page back, the typing kept', async () => {
+  it('D3095: "+ Add a person" open, its callsign typed, "zzqq": the form untouched, "Nobody matches." alone under it; cleared, the page back, the typing kept', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.press(p.$('#accAddOpen'))

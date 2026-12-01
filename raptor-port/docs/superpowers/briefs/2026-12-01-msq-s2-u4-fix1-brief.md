@@ -9,7 +9,7 @@ first**: the test written and seen failing on the code as it is, then the fix, t
 ## Fault 1 — the Archived fold folds shut over his open archived row when he clears the search
 Found by two blind readers (`…/briefs/2026-12-01-msq-s2-u4-read-opus.md` finding 1, `…-read-fable.md` finding 2); the
 host reproduced both proofs on this branch. Kestrel on 149's page, Merlin archived, the fold shut: he types "merlin"
-(the fold opens on him, D2993), opens Merlin's row, types "Wizard" in its callsign box, clears the search → today the
+(the fold opens on him, D3093), opens Merlin's row, types "Wizard" in its callsign box, clears the search → today the
 fold shuts and his typing is out of sight (held, counted). The rule (the build brief's decision 3 and R3/R3a): a group
 holding his open row is never folded by the search, and the squadron folds already keep it. Expected: the fold stays
 open on his row, "Wizard" in the box. Both readers' proofs are in `…/briefs/2026-12-01-msq-s2-u4-read-proofs/{opus,fable}/`

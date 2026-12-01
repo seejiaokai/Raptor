@@ -18,7 +18,7 @@ Done. The model now gives the page one ordered list of groups, the "Nobody match
     - `rules: { a, b }` — A while Waiting shows; B only where a squadron fold shows and People, Archived or one of U5's places shows too.
   - `shows`, as you decided:
     - with no search, every group on the page shows;
-    - while searching, a group shows only with a matching row, except Waiting, which shows while anyone is waiting (D2992).
+    - while searching, a group shows only with a matching row, except Waiting, which shows while anyone is waiting (D3092).
   - `drawnCase` is not built. The search alone decides.
   - **Archived**, as today (your answer 2): `onPage = archivedAll > 0`, ticks applied; `count = archivedAll`.
   - **Matching** (R5): `rows` are the existing search-and-tick rows, read whatever the fold state. No second match anywhere.
@@ -61,15 +61,15 @@ Done. The model now gives the page one ordered list of groups, the "Nobody match
   9. Decision 3 as narrowed: held 142 with "osprey" is hidden (`shows` false) but `open` true; cleared, it shows and is open.
 - **Nobody and Waiting:**
   10. "zzqq": nobody, nothing shown.
-  11. Two requests (through the app's own "Request access") and "zzqq": nobody, only Waiting shown, count 2, rules A only (D2992).
+  11. Two requests (through the app's own "Request access") and "zzqq": nobody, only Waiting shown, count 2, rules A only (D3092).
   12. Two requests and "osprey": Waiting and People, People holding Osprey.
-  13. Personnel ticked, no search: not nobody; People shown with no rows (D2994, second half).
-- **Archived (D2993):**
+  13. Personnel ticked, no search: not nobody; People shown with no rows (D3094, second half).
+- **Archived (D3093):**
   14. Merlin archived: "zzqq" no Archived, nobody; "osprey" People only; "merlin" Archived alone, open, not nobody.
   15. R3a: his choice with no search survives a non-matching search; a matching search opens it; clearing goes back to his choice.
   16. His press during a matching search folds it, and it still shows.
   17. WSOs ticked: Archived not on the page (today's rule); its count is 1 with no tick.
-- **Tick plus search (D2994):**
+- **Tick plus search (D3094):**
   18. Pilots ticked and "ranger": only 142 shows.
 - **One matcher (R5):**
   19. Positive control: Saber sets Ranger's sign-in to zebra.quagga@mail. "zebra" finds him on 142's page. On 149's page as Kestrel nothing shows, and the whole `order` equals "zzqq"'s.
@@ -95,9 +95,9 @@ Done. The model now gives the page one ordered list of groups, the "Nobody match
 5. **Page tests that will turn red, already approved:**
    - u3-page l.177, l.198, l.296, l.311 (new scenario: a search matching another 142 man) and l.328;
    - the u3-page describe "decision 3 … whatever the search does", to be renamed;
-   - `onedoor-users` "outlaw": no "Nobody matches."; Casper in the Archived fold. Its comment cites D2992–D2995 and says his answers reversed the brief's "unchanged (F2)".
+   - `onedoor-users` "outlaw": no "Nobody matches."; Casper in the Archived fold. Its comment cites D3092–D3095 and says his answers reversed the brief's "unchanged (F2)".
    - None turned red in Pass A, because the page does not read `order` yet.
-6. **The `line` field is unchanged.** u3-model l.160 ("0 of 0") stays green. The page hides the line by `people.shows` (D2994).
+6. **The `line` field is unchanged.** u3-model l.160 ("0 of 0") stays green. The page hides the line by `people.shows` (D3094).
 
 ## Doubts
 - **Archived press during a search with no match.** While searching, `open` for the Archived fold also follows his no-search tap when there is no match. That can only matter while it is hidden, so nothing visible changes. I kept U3's one rule for every fold rather than add a second rule for the Archived fold.

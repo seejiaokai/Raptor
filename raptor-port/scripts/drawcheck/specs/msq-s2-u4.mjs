@@ -1,6 +1,6 @@
 // The drawing check's part list for S2's step U4 (D1494, D1495; U4's brief decision 5): Admin → Users across squadrons
 // while a search is typed — a group with no match hides, "Nobody matches." stands alone, the page in its one order —
-// measured against the four questions he answered (D2992–D2995), each drawn on the running app by chat 224, desktop and
+// measured against the four questions he answered (D3092–D3095), each drawn on the running app by chat 224, desktop and
 // phone: docs/mock/2026-11-30-msq-s2-u4-questions/u4-draw.mjs (REPORT.md there: the build of claude/msq-s2-users-685735
 // at 68c6fa7a6, bundle index-CuHhWgci.js, worlds staged by presses — world.json, wait.json, arch.json). Those drawings hid
 // parts of the old page (display:none) and cloned the page's own "Nobody matches." where the page-level line stands, so
@@ -9,7 +9,7 @@
 // Decision 5's earlier drawings (s2-06, s2-07, s2-10, j6-*) have no replayable script any more (their world,
 // n176's r6-users-state.json, and the 4700 build they were drawn on are gone; the page there was a built mock-up, way A):
 // they are checked by eye, side by side (the host's report), not here.
-// The states here also carry D2994's "as today" picture (q3-today-*-b-personnel): with no search typed, a tick that
+// The states here also carry D3094's "as today" picture (q3-today-*-b-personnel): with no search typed, a tick that
 // empties People keeps People's lines and its in-list "Nobody matches." — he ruled that case stays as drawn there.
 //
 // Record the drawings (from raptor-port/; the drawing's build and worlds as REPORT.md says; its pictures to a scratch
@@ -325,28 +325,28 @@ const both = (id, title, shot, reach, parts) => ['d', 'p'].map(d => ({
 }))
 
 export default {
-  name: "S2 U4 — Admin → Users while a search is typed (his D2992–D2995)",
+  name: "S2 U4 — Admin → Users while a search is typed (his D3092–D3095)",
   slug: 'msq-s2-u4',
   origin: 'http://localhost:4311',
   records: fileURLToPath(new URL('../../../docs/mock/2026-11-30-msq-s2-u4-questions/drawcheck/', import.meta.url)),
   states: [
-    // Q1 (D2992): Waiting never filtered — two requests whole, its rule, then "Nobody matches." alone
+    // Q1 (D3092): Waiting never filtered — two requests whole, its rule, then "Nobody matches." alone
     ...both('q1-nobody', 'Q1: "Viper" matches nobody, two requests waiting', 'q1-rec-{d}-nobody', reachWith('wait', find('Viper')),
       [...top, ...addBtn, ...waiting, ...nobody('rule-a')]),
     ...both('q1-osprey', 'Q1: "Osprey" matches one 149 man, two requests waiting', 'q1-rec-{d}-osprey', reachWith('wait', find('Osprey')),
       [...top, ...addBtn, ...waiting, ...people, ...osprey]),
-    // Q2 (D2993): the Archived fold only when an archived man matches, open on him
+    // Q2 (D3093): the Archived fold only when an archived man matches, open on him
     ...both('q2-osprey', 'Q2: "Osprey", Merlin archived', 'q2-recA-{d}-osprey', reachWith('arch', find('Osprey')),
       [...top, ...addBtn, ...people, ...osprey]),
     ...both('q2-merlin', 'Q2: "Merlin" (archived) matches', 'q2-recA-{d}-merlin', reachWith('arch', find('Merlin')),
       [...top, ...addBtn, ...arch]),
     ...both('q2-nobody', 'Q2: "Viper" matches nobody, Merlin archived', 'q2-recA-{d}-nobody', reachWith('arch', find('Viper')),
       [...top, ...addBtn, ...nobody('top-row')]),
-    // Q3 (D2994): a tick on and a search that leaves People empty — People's lines go; "Filter · 1" stays lit
+    // Q3 (D3094): a tick on and a search that leaves People empty — People's lines go; "Filter · 1" stays lit
     ...both('q3-tick', 'Q3: Filter "Pilots" ticked, "Ranger" typed', 'q3-rec-{d}-a',
       reachWith('world', async w => { await tick('seat:Pilots')(w); await setVal(w.page, '#accFind', 'Ranger') }),
       [...top, ...addBtn, ...folds(1, true, false)]),
-    // …and with no search typed, a tick that empties People keeps its lines, as today (D2994; drawn as today)
+    // …and with no search typed, a tick that empties People keeps its lines, as today (D3094; drawn as today)
     ...both('q3-keep', 'Q3: Filter "Personnel" ticked, no search, 142 opened by his tap', 'q3-today-{d}-b-personnel',
       reachWith('world', async w => {
         await tick('seat:Personnel')(w)
@@ -355,7 +355,7 @@ export default {
         await tap(w, `#page-admin [data-fold="${u}"]`, 700)
       }),
       [...top, ...addBtn, ...noWait, ...people, ...showing, ...listNobody, ...folds(2, true)]),
-    // Q4 (D2995): the open Add form kept as typed; the page under it hides its empty groups
+    // Q4 (D3095): the open Add form kept as typed; the page under it hides its empty groups
     ...both('q4-nobody', 'Q4: Add a person open ("Viper" typed in it), "Viper" searched', 'q4-rec-{d}-nobody', reachWith('world', addOpen('Viper'), { day30: true }),
       [...top, ...addForm, ...nobody('add-rule')]),
     ...both('q4-osprey', 'Q4: Add a person open ("Viper" typed in it), "Osprey" searched', 'q4-rec-{d}-osprey', reachWith('world', addOpen('Osprey'), { day30: true }),

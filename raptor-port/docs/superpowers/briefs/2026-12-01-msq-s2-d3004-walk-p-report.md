@@ -205,7 +205,7 @@ Seen in S14(g)'s picture, reproduced on its own (`p-x1.mjs`).
   first still works).
 - Measured: the Admin pane clips its contents (its overflow hidden) at 267 px; the panel runs 177–476. With no search the
   pane runs to 1056 and the whole panel shows (control).
-- Expected: the whole panel shows and every tick can be pressed, whatever the page holds (D2994's state — "Nobody matches."
+- Expected: the whole panel shows and every tick can be pressed, whatever the page holds (D3094's state — "Nobody matches."
   under a lit "Filter · 1" — is exactly when a person reaches for a tick).
 - Pictures: `S14-g-1-panel-opened-tap`, `S14-g-1-panel-opened`, `S14-g-2-panel-open-top`, `X1-1-panel-zzqq-tap`,
   `X1-1-panel-zzqq`, `X1-2-member-tick-pressed-where-drawn`, `X1-3-panel-zzqq-member-ticked*`; control `X1-0-panel-no-search*`.

@@ -7,7 +7,7 @@ Branch `claude/msq-s2-u5-232`, worktree `D:/wt/a232-u5` (work only here; never t
 `C:/Users/User/projects/Raptor`, never `D:/cx/*`, never `D:/wt/u5-dist-8aa2f12be`). U5's code: `7d7abfa08..HEAD` in
 `raptor-port/src`. Read first: the contract `raptor-port/docs/ui-contracts.md` "The groups above the squadron headings";
 the U5 brief's head sections (`raptor-port/docs/superpowers/briefs/2026-12-01-msq-s2-u5-brief.md`); the full rows of
-D3081, D2730 (Q6, Q13), D2994 (`grep -h '^| D3081 |' .claude/decisions-full/*.md` in the shell); the readers' reports
+D3081, D2730 (Q6, Q13), D3094 (`grep -h '^| D3081 |' .claude/decisions-full/*.md` in the shell); the readers' reports
 `…/briefs/2026-12-02-msq-s2-u5-read-{fable,opus}.md` and their proofs `…-read-proofs/*.txt` (each a whole test file,
 renamed `.txt`). The host re-ran every proof on the branch: each fails as its report says.
 

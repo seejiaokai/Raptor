@@ -16,7 +16,7 @@ The same cause produces **three separators instead of two** when the form is ope
 
 Cause: [UsersPanel.tsx:2306](D:/cx/u4r-astra/raptor-port/src/ui/UsersPanel.tsx:2306) renders an unconditional `<hr className="adm-sep" />` after the Add form. It sits outside the model’s two separator decisions.
 
-The existing [D2995 test:259](D:/cx/u4r-astra/raptor-port/src/ui/msq-s2-page.test.tsx:259) explicitly expects `['top', 'add', 'rule', 'nobody']`. That expectation preserves the fault instead of detecting it.
+The existing [D3095 test:259](D:/cx/u4r-astra/raptor-port/src/ui/msq-s2-page.test.tsx:259) explicitly expects `['top', 'add', 'rule', 'nobody']`. That expectation preserves the fault instead of detecting it.
 
 This is an existing rendering site missed by U4’s page-wide rule, rather than a newly added separator. I have applied the current reading brief’s explicit “no rule” requirement.
 
@@ -24,7 +24,7 @@ Exact fix:
 
 1. Remove the unconditional separator after the Add form.
 2. Retain the separators controlled by `view.rules.a` and `view.rules.b`.
-3. Change the existing D2995 expectation to `['top', 'add', 'nobody']`.
+3. Change the existing D3095 expectation to `['top', 'add', 'nobody']`.
 4. Retain its typing-preservation assertions and add both cases below.
 
 Complete proof file, ready to save as `raptor-port/src/ui/zz-astra-proof-1.test.tsx`:
@@ -80,7 +80,7 @@ async function openTypedAddForm() {
   return { page, el, search, callsign }
 }
 
-it('D2995: nobody matches stands beneath the typed Add form without a separator', async () => {
+it('D3095: nobody matches stands beneath the typed Add form without a separator', async () => {
   const p = await openTypedAddForm()
 
   await p.search('zzqq')

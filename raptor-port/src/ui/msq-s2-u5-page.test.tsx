@@ -103,7 +103,7 @@ describe('People is the squadron\'s own (R3; D2652 N3 e; V31)', () => {
     await p.tick('seat:Pilots')
     expect(p.$('#accShowing')!.textContent).toContain('Showing 5 of 10')
   })
-  it('"Plans 149" alone: People\'s heading, "Showing 0 of 10 · Clear" and its own "Nobody matches."; the block keeps Hunter (R3; D2306, D2400; D2994 (b))', async () => {
+  it('"Plans 149" alone: People\'s heading, "Showing 0 of 10 · Clear" and its own "Nobody matches."; the block keeps Hunter (R3; D2306, D2400; D3094 (b))', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.tick('role:plans')

@@ -31,19 +31,19 @@ or most specialised surface.
   open — never a second test, count or flag computed apart from those rows: a heading that appears or vanishes on a
   sign-in would give away what Q9 hides.
 - **"Waiting for access" is never filtered by the search**: every request stays in full with Give access and Refuse,
-  whatever is typed; a search that matches nobody shows "Nobody matches." under the requests (D2992).
+  whatever is typed; a search that matches nobody shows "Nobody matches." under the requests (D3092).
 - **The Archived fold, while a search is typed, shows only when an archived man matches, open on him; with no search it
-  stays as today** (D2993). His choice of the fold is kept across a search: open or shut as he left it before the
+  stays as today** (D3093). His choice of the fold is kept across a search: open or shut as he left it before the
   search when it is cleared (the brief's R3a — the orchestrator's reading).
 - **With a Filter tick on and a search typed that leaves People with nobody, People's heading, its "Showing n of m ·
   Clear" line and its "Nobody matches." go with it; "Filter · 1" stays lit; with no search typed, a tick that empties
-  People keeps those lines, as today** (D2994).
+  People keeps those lines, as today** (D3094).
 - **An open "+ Add a person" form is never closed or emptied by a search**: it stays as typed, and the page under it
   hides its empty groups as it does with the form shut ("Nobody matches." alone when nothing matches); clearing brings
-  the page back, the form untouched (D2995).
+  the page back, the form untouched (D3095).
 - **"Nobody matches."** stands alone under the top row (and under the Add form and the requests where those show) when no
   group has a match — one line, no heading, no column heads, no rule; with no search typed, People keeps its own in-list
-  "Nobody matches." under its column heads (the brief's R4, D2994).
+  "Nobody matches." under its column heads (the brief's R4, D3094).
 - **Folds and the search**: a fold that holds a match opens on its matches; his press on a heading during a search folds
   it until the search changes; a group that matches but that he folded stays drawn and never makes "Nobody matches."
   appear; cleared, every group comes back, each as he left it before the search (U3's folds; the brief's R3).
@@ -74,7 +74,7 @@ landing; the page-level `#accNoMatch`; the Waiting heading's id), `src/ui/usersl
 `src/ui/msq-s2-u3-page.test.tsx`, `src/ui/onedoor-users.test.tsx`. The build brief, for what was meant:
 `raptor-port/docs/superpowers/briefs/2026-11-30-msq-s2-u4-brief.md` (its head sections win over its body; §3, §4). The
 rulings page: `.claude/rules/decisions/people-accounts.md`; a ruling's full row:
-`grep -h '^| D2992 |' .claude/decisions-full/*.md`.
+`grep -h '^| D3092 |' .claude/decisions-full/*.md`.
 
 ## What is NOT a finding
 

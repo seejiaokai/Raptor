@@ -7329,7 +7329,7 @@ live men as short rows, A to Z, with no grey number and no column heads (N4); th
 on the list. The search finds another squadron's man by his callsign only, never his sign-in (Q9), and opens the heading
 holding a match; a press on a heading during a search holds until the search changes; cleared, each heading is again as
 he left it. A man who holds Plan or View of the page's squadron, or is another squadron's master admin, does not stand
-under his home's heading but in "From other squadrons" (below); one opened row a page. **While a search is typed (U4, his D2992–D2995):** every group with
+under his home's heading but in "From other squadrons" (below); one opened row a page. **While a search is typed (U4, his D3092–D3095):** every group with
 no match hides — Waiting stays while anyone waits — and where nothing matches one "Nobody matches." stands alone, never
 two; counts stay whole; one matcher decides every group (R5). The heading holding his open row stays open while the row
 is open, but hides with its group when nothing in it matches — the row held, its typing kept, still counted by the

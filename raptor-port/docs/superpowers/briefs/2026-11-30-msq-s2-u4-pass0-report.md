@@ -2,7 +2,7 @@
 
 **Model check:** Opus 5.5 (claude-opus-5-5), as required.
 **Worktree:** D:/wt/a225-u4, branch `claude/msq-s2-u4-225`, HEAD `3428ea02c`, clean. Nothing changed, nothing built, no lock taken, nothing committed.
-**Files read:** the brief in full; the full rows D2992–D2998 and D2907; the "While a search is typed" line on the People & accounts page (line 94); `ui/usersfilter-model.ts` and `ui/userslist-model.ts` in full; `ui/UsersPanel.tsx` from the open-row machinery to the page's return (l.255–300, 1316–1625, 1884–2334); `test-support/msq-world.ts` in full; `ui/msq-s2-u3-page.test.tsx` l.1–340; the U3 model test's R4; the rejudge4 and rejudge5 pins; `onedoor-users`' search tests; the drawings' REPORT.md; drawing `j6-d-A-149-crop`.
+**Files read:** the brief in full; the full rows D3092–D2998 and D2907; the "While a search is typed" line on the People & accounts page (line 94); `ui/usersfilter-model.ts` and `ui/userslist-model.ts` in full; `ui/UsersPanel.tsx` from the open-row machinery to the page's return (l.255–300, 1316–1625, 1884–2334); `test-support/msq-world.ts` in full; `ui/msq-s2-u3-page.test.tsx` l.1–340; the U3 model test's R4; the rejudge4 and rejudge5 pins; `onedoor-users`' search tests; the drawings' REPORT.md; drawing `j6-d-A-149-crop`.
 
 ---
 
@@ -12,13 +12,13 @@
 - The brief never cites D2590 or D2906.
 - **Also out of date:** brief l.18 and l.290 say "D2611 has no full row on this branch". Since main came in, it does: `grep -h '^| D2611 |'` returns it. Read the full row now, not only §21's head.
 
-## B. His answers D2992–D2995 (all four "A"): what they change in the brief
+## B. His answers D3092–D3095 (all four "A"): what they change in the brief
 
 **In one line: the drawn case is now just "a search is typed".**
-- D2992 removes "nobody waiting" from the condition.
-- D2993 removes "no archived man".
-- D2994 removes "no tick".
-- D2995 removes "Add form closed".
+- D3092 removes "nobody waiting" from the condition.
+- D3093 removes "no archived man".
+- D3094 removes "no tick".
+- D3095 removes "Add form closed".
 
 So every "outside the drawn case, while a search is typed" branch is empty. The only state outside the drawn case is "no search typed".
 
@@ -29,15 +29,15 @@ Places in the brief that no longer hold:
    - It does need the **number of waiting requests** passed in. `usersView(unit, iso, query, f)` is pure and knows nothing of requests: they come from `state/accounts.ts waitingHere()`, which reads the session and the page's squadron.
    - Either keep `drawnCase` as "searching", or drop it. The orchestrator decides.
 3. **Pass A's `shows` (l.463–464)** becomes:
-   - `waiting`: shown when no search is typed, or when anyone is waiting (D2992: never filtered, requests in full).
+   - `waiting`: shown when no search is typed, or when anyone is waiting (D3092: never filtered, requests in full).
    - `people`: shown when no search is typed, or it has a matching row.
-   - `archived`: on the page, and (no search, or an archived man matches) (D2993).
+   - `archived`: on the page, and (no search, or an archived man matches) (D3093).
    - `sqn:*`: on the page, and (no search, or a match).
 4. **`nobody`** is "a search is typed, and no searched group has a matching row". Waiting still never counts.
-   - With requests waiting, the page-level "Nobody matches." stands **under Waiting's rule** (D2992; drawing `q1-rec-*-nobody` keeps the rule between the requests and the line).
-   - With the Add form open, it stands under the form (D2995; the drawing keeps the form's own rule).
-5. **R3a's last sentence (l.375–376)**: "Whether the fold is drawn at all while searching is Q2's — held as today" is replaced by D2993. While searching, the Archived fold is drawn only when an archived man matches, open on him. By R3/F4, a press during that search folds it and it stays drawn, folded; this matches the Fable R7 pin.
-6. **R4 (l.378–382)**: the in-list "Nobody matches." under People's column heads survives **only with no search typed** (ticks emptying People; D2994's second half, Q3 (b)).
+   - With requests waiting, the page-level "Nobody matches." stands **under Waiting's rule** (D3092; drawing `q1-rec-*-nobody` keeps the rule between the requests and the line).
+   - With the Add form open, it stands under the form (D3095; the drawing keeps the form's own rule).
+5. **R3a's last sentence (l.375–376)**: "Whether the fold is drawn at all while searching is Q2's — held as today" is replaced by D3093. While searching, the Archived fold is drawn only when an archived man matches, open on him. By R3/F4, a press during that search folds it and it stays drawn, folded; this matches the Fable R7 pin.
+6. **R4 (l.378–382)**: the in-list "Nobody matches." under People's column heads survives **only with no search typed** (ticks emptying People; D3094's second half, Q3 (b)).
    - While searching, People's heading, its "Showing n of m · Clear" line and the in-list line all go when People has no match, ticks or not.
    - "Filter · n" stays lit; it is in the top row, which never changes.
 7. **§1 "Not ruled — held" (l.252–253)**, **§1 V37 "held as written" (l.250–251)**, **§6's first bullet (l.518)**, **§9's "held" pins** and the **head's "Waits for him" preamble (l.103–105)**: all superseded.
@@ -46,16 +46,16 @@ Places in the brief that no longer hold:
 8. **§7, Pass B's "Held cases" block (l.587–598)** becomes tests of the answered behaviour:
    - **Q1**: two requests and "zzqq": Waiting and both requests whole, rule A, then the page-level "Nobody matches." alone. No People heading, no column heads, no folds. With Osprey's callsign: the requests, rule A, "People · n", his row.
    - **Q2**: an archived 149 man and "zzqq": "Nobody matches." alone, no Archived line. Osprey's callsign: People with his row, no Archived line. The archived man's callsign: no People heading, "▾ Archived · 1" alone, open on him.
-     **`onedoor-users`' "outlaw" test changes:** today it expects `#accNoMatch` *and* Casper in the Archived fold. After D2993 People hides, the Archived fold holds a match, so `nobody` is false and no "Nobody matches." appears anywhere. The brief's "unchanged (F2)" (l.592–593) is reversed; the head's Q2 line already says the test "changes with it". Re-point it by name.
+     **`onedoor-users`' "outlaw" test changes:** today it expects `#accNoMatch` *and* Casper in the Archived fold. After D3093 People hides, the Archived fold holds a match, so `nobody` is false and no "Nobody matches." appears anywhere. The brief's "unchanged (F2)" (l.592–593) is reversed; the head's Q2 line already says the test "changes with it". Re-point it by name.
    - **Q3 (a)**: Pilots ticked and Ranger's callsign: no People heading, no Showing line, no in-list line, Waiting's empty line hidden, "▸ 150" hidden, "▾ 142" open on Ranger, "Filter · 1" lit. **(b)**: Personnel ticked, no search, as today. 149 has pilots, so Pilots cannot empty People (REPORT.md).
    - **Q4**: the form open and typed, "zzqq": the form untouched, then "Nobody matches." alone. Cleared, the typing is still there.
 9. **§7 Pass A, "Nobody:" (l.551–553)**: "two requests waiting + zzqq: drawnCase false, waiting shown, People held as today" becomes "nobody true, waiting shown, People not shown".
    **"R5 on People" (l.561–563)**: "the same with a Seat tick on (held case: People drawn as today…)" becomes "People hidden there too, equal to zzqq with that tick".
 10. **Decision 5's drawing check (l.191–194)**: "Each held piece's drawing joins it once he answers" now applies. Add `q1-rec-{d,p}-{nobody,osprey}`, `q2-recA-{d,p}-{osprey,merlin,nobody}`, `q3-rec-{d,p}-a` and `q4-rec-{d,p}-{nobody,osprey}` (in `docs/mock/2026-11-30-msq-s2-u4-questions/`) to the drawing check.
-11. **Pass C (l.504–507)**: the contract lines record D2992–D2995, not "four held cases named as held", and the Archived line records D2993.
-    - The home is already written: People & accounts page line 94 cites D2992–D2995.
+11. **Pass C (l.504–507)**: the contract lines record D3092–D3095, not "four held cases named as held", and the Archived line records D3093.
+    - The home is already written: People & accounts page line 94 cites D3092–D3095.
     - Build 1's plan V37 was narrowed in the same change (commit `176bbed18`).
-12. **New consequence for R1's rules (F9 again):** D2992 puts Waiting with requests above a page that otherwise collapses.
+12. **New consequence for R1's rules (F9 again):** D3092 puts Waiting with requests above a page that otherwise collapses.
     - With requests waiting and only a fold matching, rule B's condition (l.348, "something other than the top row (and the Add form) stands above it") draws a rule directly under rule A. That is two rules in a row, which R1 itself forbids.
     - The F9 note the brief dropped as "held as today" (l.65–66) is now needed. **Suggested:** rule B is drawn when at least one fold is drawn **and People or the Archived fold is drawn**.
     - This holds for every case: no search (People is always there); Waiting plus folds (rule A already separates them); form plus folds (the form's own rule separates them).
@@ -87,7 +87,7 @@ Places in the brief that no longer hold:
 - The search box's `onChange` (l.2233–2237) does `setFind`, **`setArchOpen(null)`**, and clears `folds.q`.
   - So A5 is still present: clearing a search closes an Archived fold he had opened. R3a's fix is still needed.
 - **The Archived fold:** state `archOpen: boolean | null` (l.2015), shown open as `archOpenNow = archOpen ?? (!!q && archShown.length > 0)` (l.2123). The press is `setArchOpen(!archOpenNow)` (l.2297).
-  - It is drawn when `view.archivedAll > 0` (l.2295), whether or not a search is typed. D2993 changes this.
+  - It is drawn when `view.archivedAll > 0` (l.2295), whether or not a search is typed. D3093 changes this.
 
 ### 3. How U3's decision 3 was built: on screen, not only fold state
 - It is built as **both**: fold state forced open, and drawn on screen.
@@ -205,7 +205,7 @@ Places in the brief that no longer hold:
    - The gap fix needs a new id or class on the heading. Pass B already plans this, and it is not a rename.
 3. **`#accList` is the in-list "Nobody matches." container today** (l.2285: `#accList` wrapping `<Cols />` and `#accNoMatch`).
    - The page-level `#accNoMatch` must not sit inside `#accList` with its column heads (F7), and there must not be two elements with id `accNoMatch`.
-   - With no search and ticks emptying People, today's in-list version stays (D2994).
+   - With no search and ticks emptying People, today's in-list version stays (D3094).
 4. **`view.groups` is a one-element array** (`[{ unit, rows }]`, l.122), and the page draws `#accList` only on index 0.
    - Pass A's ordered group list is a new field beside it. `groups` is read by `onPeople`, `rowInView`, `openPlace`, `landFold`, `ringAt` and the U3 tests. **Do not reshape `groups`; add the new list beside it.**
 5. **The Archived press opens the row with `toggle(pid, PEOPLE_AT)`** (l.2305), and an archived row's `place` is null (l.2182). R3a's state must not disturb `rowPlace === null` for archived rows.
@@ -217,12 +217,12 @@ Places in the brief that no longer hold:
 8. **The top row and the Add form** (l.2228–2275) are the core's and stay untouched. The form's own rule (l.2273) is the third rule noted in B.13.
 
 ## D. Summary for the orchestrator (decisions wanted before Pass A)
-1. **Drawn case = "a search is typed"** (D2992–D2995). Drop or keep `drawnCase`. The model takes a waiting-request count in place of the form flag.
+1. **Drawn case = "a search is typed"** (D3092–D3095). Drop or keep `drawnCase`. The model takes a waiting-request count in place of the form flag.
 2. **Archived `onPage` and count:** today's tick-filtered `archivedAll > 0`, or the brief's whole definition? Recommended: today's.
 3. **Rule B's condition:** a fold is drawn and People or the Archived fold is drawn. This avoids rule A followed by rule B when Waiting has requests.
 4. **Re-points:**
    - u3-page l.177, l.198 and l.296 / l.311 / l.328. **l.311's scenario changes:** a search that matches another 142 man.
-   - `onedoor-users` "outlaw" (D2993).
+   - `onedoor-users` "outlaw" (D3093).
    - Rename the u3-page "decision 3" describe.
 5. **The Archived fold's two layers** go through PageAt/ListAt `arch`, `hisOwnAsBefore`, `stillListed`'s copied formula and `landWrites`.
 6. **KR has not landed**; every rejudge pin is as before.

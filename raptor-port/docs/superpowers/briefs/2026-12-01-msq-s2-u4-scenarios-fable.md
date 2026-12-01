@@ -1,6 +1,6 @@
 Model: Fable 5.2 (claude-fable-5-2).
 
-Read, in D:/wt/a225-u4, changing nothing: the scenario brief; U4's build brief whole (head sections first); the Pass 0, Pass A and Pass B reports; the full rows of D2992, D2993, D2994, D2995 and D2956; the People & accounts page's Admin → Users lines (the "across squadrons" and "While a search is typed" lines among them); the code diff 3428ea02c..912195acf for the page, the model and the stylesheet; the test world (`withThird()`), the 149 seed list and the 142 callsigns and seeded sign-ins; the questions' REPORT.md; the pictures s2-06-d, j6-d-A-149, q1-rec-d-nobody, q2-recA-d-merlin, q3-rec-d-a, q4-rec-p-nobody; `how-we-work-when-needed.md` §The platform and the database and `data-model.md` §11 with its 8 Nov 26 note; the head and section titles of U3's combined list (form only); the checklist's §7.11 lessons. Not opened: HANDOFF.md, any `*u4-scenarios*` file, the two red-team reports, `handover-dataverse.md`.
+Read, in D:/wt/a225-u4, changing nothing: the scenario brief; U4's build brief whole (head sections first); the Pass 0, Pass A and Pass B reports; the full rows of D3092, D3093, D3094, D3095 and D2956; the People & accounts page's Admin → Users lines (the "across squadrons" and "While a search is typed" lines among them); the code diff 3428ea02c..912195acf for the page, the model and the stylesheet; the test world (`withThird()`), the 149 seed list and the 142 callsigns and seeded sign-ins; the questions' REPORT.md; the pictures s2-06-d, j6-d-A-149, q1-rec-d-nobody, q2-recA-d-merlin, q3-rec-d-a, q4-rec-p-nobody; `how-we-work-when-needed.md` §The platform and the database and `data-model.md` §11 with its 8 Nov 26 note; the head and section titles of U3's combined list (form only); the checklist's §7.11 lessons. Not opened: HANDOFF.md, any `*u4-scenarios*` file, the two red-team reports, `handover-dataverse.md`.
 
 Not checked by me in the running app (nothing was run): every count below. Walkers read each heading's count with no search first and use that figure; the drawings' example numbers are never the expected ones.
 
@@ -138,7 +138,7 @@ Checks: R3 "as he left it", V35, U3 folds. Lessons: 17.
 4. Type "Ranger": both requests, one rule, then "▾ 142" open on Ranger — one rule only between them, never two.
 5. Clear: whole page.
 
-Checks: D2992, R1 (one rule), Pass 0 B.12. Lessons: 1, 8.
+Checks: D3092, R1 (one rule), Pass 0 B.12. Lessons: 1, 8.
 
 **F11 — "Give access" open while he searches; acting on a request during a search** · Kestrel · D and P · Set-up: two requests.
 1. Press "Give access" on Nova, change a box in it, then type "zzqq". EXPECTED: Nova's opened request and what he typed stay exactly; "Nobody matches." under the rule.
@@ -146,7 +146,7 @@ Checks: D2992, R1 (one rule), Pass 0 B.12. Lessons: 1, 8.
 3. Refuse Blaze while "Nova" is still typed. EXPECTED: the Waiting heading and its rule go (nobody waiting while a search is typed); People with Nova stands straight under the top row; no "Nobody is waiting for access.".
 4. Clear: "Waiting for access · Nobody is waiting for access." back.
 
-Checks: D2992, D2821. Lessons: 3, 25, 27.
+Checks: D3092, D2821. Lessons: 3, 25, 27.
 
 **F12 — The Archived fold while he searches** · Kestrel · D and P · Set-up: Merlin archived.
 1. No search: "People · n−1", "▸ Archived · 1" closed.
@@ -156,7 +156,7 @@ Checks: D2992, D2821. Lessons: 3, 25, 27.
 5. "rl": Merlin under Archived, and Marlin under "▾ 142" — one rule between Archived and the fold.
 6. Clear: Archived closed as he left it.
 
-Checks: D2993, R1. Lessons: 1, 8.
+Checks: D3093, R1. Lessons: 1, 8.
 
 **F13 — The Archived fold keeps his choice across a search** · Kestrel · D and P · Set-up: Merlin archived.
 1. Open Archived by hand. Type "Osprey" (Archived hides). Clear. EXPECTED: "▾ Archived · 1" still open.
@@ -181,7 +181,7 @@ Checks: R3a "as he left it", lesson 25. Lessons: 12, 25, 32.
 5. Tick Personnel, no search: "People · n", "Showing 0 of m · Clear", column heads, "Nobody matches." under them; Waiting, rules and folds all still there. Open "▸ 142": its Personnel listed.
 6. Still Personnel, type "zzqq": collapses to "Nobody matches." alone (one line, not two). Clear the search: step 5's page back.
 
-Checks: D2994 both halves, D2654. Lessons: 1, 8, 16.
+Checks: D3094 both halves, D2654. Lessons: 1, 8, 16.
 
 **F16 — A tick that hides the archived man** · Kestrel · D · Set-up: Merlin (a pilot) archived.
 1. Tick WSOs, no search. RECORD: the Archived line goes (as before U4).
@@ -199,7 +199,7 @@ Checks: Pass 0 C.5 (the orchestrator's answer 2) (reading). Lessons: 1, 32.
 5. Search "Viper" again and finish the form (fill the rest, "Add person"). EXPECTED: the form closes as it does with no search; "People · n+1" with Viper's row; "Nobody matches." gone; the search still reads "Viper".
 6. Repeat step 1, then Cancel with "zzqq" typed: the form closes; "Nobody matches." alone under the top row; the Add button back in place.
 
-Checks: D2995, D2726, D2826. Lessons: 1, 3, 8, 25, 27.
+Checks: D3095, D2726, D2826. Lessons: 1, 3, 8, 25, 27.
 
 **F18 — Form open, requests waiting, archived man, tick on — all at once** · Kestrel · D and P · Set-up: two requests; Merlin archived.
 - Open the form, type a callsign. Tick Pilots.
@@ -208,7 +208,7 @@ Checks: D2995, D2726, D2826. Lessons: 1, 3, 8, 25, 27.
 - Type "rl": form; rule; requests; rule; Archived on Merlin; one rule; "▾ 142" on Marlin.
 - Clear search, untick: everything back; form's typing kept; Archived closed.
 
-Checks: D2992–D2995 together, R1. Lessons: 1.
+Checks: D3092–D3095 together, R1. Lessons: 1.
 
 **F19 — Archive, restore and delete while a search is typed** · Kestrel · D and P.
 1. Type "Merlin" (People with Merlin). Open his row, Archive. EXPECTED: People goes; "▾ Archived · 1" open on Merlin stands under the top row. Nothing says "Nobody matches.".
@@ -216,7 +216,7 @@ Checks: D2992–D2995 together, R1. Lessons: 1.
 3. Archive again, then Delete from his archived row: "Nobody matches." alone.
 4. Clear: "People · n−1", no Archived line.
 
-Checks: D2993, D322, lesson 25. Lessons: 3, 25.
+Checks: D3093, D322, lesson 25. Lessons: 3, 25.
 
 ---
 
@@ -360,14 +360,14 @@ Checks: D1557, lesson 6. Lessons: 6, 14, 28, 30.
 - Type "Merlin", archive him (Archived opens on him). Press Undo in the top bar. EXPECTED: Archived line gone, "People · n" with Merlin, search still typed. Redo: Archived on Merlin again.
 - "zzqq" typed, Undo of the archive: page stays "Nobody matches." alone; clear → Merlin on People.
 
-Checks: D148, D2993. Lessons: 3.
+Checks: D148, D3093. Lessons: 3.
 
 **F37 — The words, read as their reader** · Kestrel · D and P.
 - In every state of F06–F18 the only words the search adds are "Nobody matches.". Read it under two waiting requests (F10 step 2, typing the waiting man's own name): does it read as if the requests were not people? RECORD his likely reading and show him that one picture.
 - "Nobody is waiting for access." never shows while a search is typed.
 - Headings keep their whole counts in every picture ("People · n", "Archived · 1", "142 · N people").
 
-Checks: D2992, N13 j, brief §4. Lessons: 33.
+Checks: D3092, N13 j, brief §4. Lessons: 33.
 
 **F38 — The drawing check's pictures (host)** · Kestrel on 149, Saber on 142 · D and P.
 Each built screen measured against its drawing, differences over about 2px listed with marked pictures side by side:
