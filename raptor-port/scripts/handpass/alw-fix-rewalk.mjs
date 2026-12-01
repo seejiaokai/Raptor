@@ -137,8 +137,63 @@ async function fix3and6() {
   await b.close()
 }
 
+/* THE FIX READS' CASE A: line 1 typed over and out as AL1, then line 2 typed over and out as AL2 — line 1 keeps AL1's
+   lemon words with no line (older), line 2 AL2's orange words with the solid line; Edit Schedule and the board */
+async function caseA() {
+  const { b, p } = await fresh()
+  await L.publishDay(p, MON)
+  const over = async (i, text) => { const line = p.locator(`#eWeek ${dayRoot('e').slice(7)} .itline`).nth(i)
+    await line.scrollIntoViewIfNeeded(); await line.click(); await p.keyboard.press('Control+A')
+    await p.keyboard.type(text, { delay: 5 }); await p.keyboard.press('Tab'); await blur(p) }
+  await over(0, '0945H: FIRST WAVE VL IN TIME + WX/NOTAMS'); await L.publishAL(p, MON)
+  await over(1, '1015H: SECOND LINE CHANGED'); await L.publishAL(p, MON)
+  const read = root => p.evaluate(root => { const blk = document.querySelector(root); if (!blk) return null; blk.setAttribute('data-rw', 'ca')
+    return [...blk.querySelectorAll(':scope > span:not(.reporting-feedback), .itline')].map(e => { const s = getComputedStyle(e)
+      return { alc: e.getAttribute('data-alc'), alo: e.getAttribute('data-alo'), line: s.textDecorationLine, fill: s.webkitTextFillColor } }) }, root)
+  const ok = r => r && r.length === 2 && r[0].alc === '1' && r[0].alo === '1' && r[0].line === 'none' && r[0].fill === LEMON
+    && r[1].alc === '2' && !r[1].alo && r[1].line.startsWith('underline') && r[1].fill !== LEMON
+  let r = await read(`${dayRoot('e')} .intimes`); let pic = await L.pic(p, 'caseA-edit-intimes', '[data-rw="ca"]', 16)
+  check('case A Edit Schedule', ok(r), 'line 1 AL1\'s lemon, older, no line; line 2 AL2, newest, lined', r, pic)
+  await p.evaluate(() => document.querySelector('[data-rw="ca"]').removeAttribute('data-rw'))
+  await L.openBoard(p, MON)
+  r = await read('#schedBoard .intimes'); pic = await L.pic(p, 'caseA-board-intimes', '[data-rw="ca"]', 16)
+  check('case A the board', ok(r), 'the same on the board', r, pic)
+  await b.close()
+}
+
+/* THE FIX READS' CASE B: a sim row with a typed crew name, its label typed out while the day is a draft, the day
+   published, then only its red flag set — the blank label wears no emptied mark (board, View-only's working draft);
+   another hinted label typed out beside it still does */
+async function caseB() {
+  const { b, p } = await fresh()
+  await L.openBoard(p, MON)
+  const key = await p.evaluate(() => ([...document.querySelectorAll('#schedBoard textarea[data-bfld$=".label"]')].find(e => /EXT SQN/.test(e.value)) || {}).dataset?.bfld)
+  await typeOut(p, `#schedBoard [data-bfld="${key}"]`)
+  await L.closeBoard(p)
+  await L.publishDay(p, MON)
+  await L.openBoard(p, MON)
+  const addr = key.replace(/^sr:/, '').replace(/\.label$/, '')
+  await p.locator(`#schedBoard button[data-srflag="${addr}"]`).first().click(); await L.wait(p, 500)
+  const other = await p.evaluate(() => ([...document.querySelectorAll('#schedBoard textarea.ain[placeholder][data-bfld]')].find(e => e.value.trim()) || {}).dataset?.bfld)
+  await typeOut(p, `#schedBoard [data-bfld="${other}"]`)
+  const m = await p.evaluate(([k, o]) => { const e = document.querySelector(`#schedBoard [data-bfld="${k}"]`), f = document.querySelector(`#schedBoard [data-bfld="${o}"]`)
+    if (!e || !f) return null; e.closest('.sb-row,.sbrow,div').setAttribute('data-rw', 'cb')
+    return { aln: e.getAttribute('data-aln'), shown: e.matches(':placeholder-shown'), bg: getComputedStyle(e).backgroundImage.slice(0, 30), cls: e.className,
+      otherAln: f.getAttribute('data-aln'), otherBg: getComputedStyle(f).backgroundImage.slice(0, 30) } }, [key, other])
+  let pic = await L.pic(p, 'caseB-board-blank-label-flagged', '[data-rw="cb"]', 30)
+  check('case B the board', m && m.aln && m.shown && m.bg === 'none' && m.otherAln && /repeating-linear/.test(m.otherBg),
+    'the blank label, only its flag changed: its hint, no emptied mark; the label typed out beside it: the dotted mark', m, pic)
+  await L.closeBoard(p); await viewWorking(p)
+  const v = await p.evaluate(r => { const t = [...document.querySelectorAll(`${r} .itxt`)].find(e => /SQN/.test(e.textContent || '')); if (!t) return null
+    const row = t.closest('.pl-row'); row.setAttribute('data-rw', 'cbv'); const n = row.querySelector('.nm .ntx')
+    return { aln: n.getAttribute('data-aln'), cls: n.className, after: getComputedStyle(n, '::after').content } }, dayRoot('v'))
+  pic = await L.pic(p, 'caseB-view-working-blank-label', '[data-rw="cbv"]', 30)
+  check('case B View-only working', v && v.aln && /alnemp/.test(v.cls) && ['none', 'normal'].includes(v.after), 'the blank label on the working draft: no emptied mark', v, pic)
+  await b.close()
+}
+
 const only = process.argv[3] || ''   // a scenario's name to run alone, e.g. "fault 1"
-for (const [name, fn] of [['fault 1', fault1], ['fault 2', fault2], ['fault 3', fault3], ['fix 1', fix1], ['fix 3 and 6', fix3and6]]) {
+for (const [name, fn] of [['fault 1', fault1], ['fault 2', fault2], ['fault 3', fault3], ['fix 1', fix1], ['fix 3 and 6', fix3and6], ['case A', caseA], ['case B', caseB]]) {
   if (only && name !== only) continue
   try { await fn() } catch (e) { check(name, false, 'the scenario ran to its end', String(e && e.message || e).slice(0, 300)) }
 }
