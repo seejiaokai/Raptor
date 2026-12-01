@@ -51,3 +51,8 @@ b31a10e54f43ae2c5972e3cd93b68a96b27c1b7d:raptor-port/docs/handpass/parts/lw-nigh
 # listed on his yes, 5 Nov 26 (D1661). By file and line, so the run's merge commit, new each push, is covered too.
 raptor-port/docs/img/handpass/2026-11-05-member-guest/rewalk/results-rewalk.txt:generic-api-key:2
 raptor-port/docs/img/handpass/2026-11-05-member-guest/walk/results-cd-Cd.txt:generic-api-key:4
+
+# Chat 227's D3004 desktop walk script (S2, 1 Dec 26): a result line's label, "Give access open on Nova's request, WSOs
+# ticked ...", read as a key from the word "access". Opened on his PC and judged NOT a secret by chat 230 (Opus), 1 Dec 26.
+# By file and line, so the run's merge commit, new each push, is covered too.
+raptor-port/scripts/handpass/n227/d/d-s8.mjs:generic-api-key:89
