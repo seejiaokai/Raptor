@@ -41,44 +41,39 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .zoom img{width:auto;max-width:none;border:0;border-radius:0;cursor:default}
 </style>
 <div class="wrap">
-<h1>The new amendment look: round 2's questions</h1>
-<div class="top">Your answers to round 1 are built, and the build was checked again on the real app. These came out of that check. Every picture is the real app, not yet live. The white rings and labels are mine, not the app's. Tap a picture to see it larger.<br>
+<h1>The new amendment look: round 3's question</h1>
+<div class="top">Your answers to 14 and 17 are built, and the build was checked again on the real app. One question came out of that check. Every picture is the real app, not yet live. Tap a picture to see it larger.<br>
 <b>Open now:</b>
 <ol class="new">
-<li><a href="#q14">14. The mouse over a changed request alters its line</a>: I recommend <b>A</b>, keep the line steady.</li>
-<li><a href="#q17">17. An erased remark's line is thinner than an emptied time's</a>: I recommend <b>A</b>, make them match. <b>New picture.</b></li>
-<li><a href="#iphone">On your iPhone: three things to look at</a>.</li>
+<li><a href="#q18">18. On the Scheduler Board, the mouse lightens a request's amendment line</a>: I recommend <b>A</b>, lighten only the box.</li>
+<li><a href="#iphone">On your iPhone and your PC: four things to look at</a>.</li>
 </ol>
-<b>Reply in one line, e.g. "both as recommended", or "14 A, 17 B".</b><br>
-Answered on 2 Dec: 15 and 16 were about the words a screen reader speaks aloud, and you are not building that for this app, so both stay as they are.<br>
-Round 1's questions, all answered, have left this page; a copy is kept in the project.</div>
+<b>Reply in one line, e.g. "18 A", or "18 B".</b><br>
+Answered on 2 Dec: 14 A (a changed request's line stays steady under the mouse) and 17 A (every emptied box's line 1.5 pixels on Edit Schedule), both built; 15 and 16 stay as they are (no screen reader work).<br>
+Rounds 1 and 2's questions, all answered, have left this page; a copy is kept in the project.</div>
 
-<section class="q" id="q14"><h2><span class="n">14</span>The mouse over a changed request alters its line: keep the line steady?</h2>
-<div><span class="lab">Example:</span> Wednesday is out as AL2. Ranger's (instructor pilot) OL went out in AL1, so it is lemon with no line. Saber (scheduler), at a desktop, moves the mouse over it. This happens every time the mouse passes a changed request.</div>
-<div><span class="lab">As built:</span> on Edit Schedule the mouse adds a solid lemon line, which is how the newest amendment looks. On the Scheduler Board it takes a waiting request's dotted line away.</div>
-<img src="img/r2-14-mouse.png" alt="Top: Edit Schedule, OL in lemon with no line, then with the mouse over it a solid lemon line. Bottom: Scheduler Board, OL in the request's own purple with a dotted lemon line under it, then with the mouse over it no line">
-<div class="key" aria-label="Wednesday's Changed in line: AL1, and AL2 the newest"><span class="kl">CHANGED IN</span><b style="color:#F8F337">AL1</b><b class="nw" style="color:#FF9548">AL2</b></div>
-<div class="cap">The top pictures' "Changed in" line: lemon is AL1, older; orange AL2, underlined, is the newest. In the bottom pictures AL1 was still waiting: on the board the letters keep the request's own purple, and only the dotted line under them is lemon.</div>
-<div class="a">A (recommended): the amendment's line stays exactly as it is under the mouse, so a mark never changes its meaning.</div>
+<section class="q" id="q18"><h2><span class="n">18</span>On the Scheduler Board, the mouse lightens a request's amendment line: lighten only the box?</h2>
+<div><span class="lab">Example:</span> Monday is out as AL2. Saber (scheduler) filed his OL after Monday went out, so it went out in AL2: on the board its box keeps its purple, with a solid orange line under "OL". At a desktop he moves the mouse over the box to open it. This happens every time the mouse passes a changed request on the board.</div>
+<div><span class="lab">As built:</span> the whole box lightens under the mouse, its line with it. Orange turns a pale yellow, close to AL1's lemon, so for that moment the request reads as changed in the wrong amendment. You ruled in 14 that the line stays exactly as it is under the mouse.</div>
+<div class="lab">1. Mouse away</div>
+<img src="img/q18-away.png" alt="The board's request box: OL in light purple letters on a dark purple box, a solid orange line under OL">
+<div class="lab">2. Mouse on it, as built</div>
+<img src="img/q18-on-today.png" alt="The same box lighter, the letters near white and the line under OL a pale yellow">
+<div class="lab">3. Mouse on it, as proposed</div>
+<img src="img/q18-on-proposed.png" alt="The same box with its background a little lighter, the letters still light purple and the line under OL still orange">
+<div class="key" aria-label="Monday's Changed in line: AL1, and AL2 the newest"><span class="kl">CHANGED IN</span><b style="color:#F8F337">AL1</b><b class="nw" style="color:#FF9548">AL2</b></div>
+<div class="cap">Monday's "Changed in" line: lemon is AL1, older; orange AL2, underlined, is the newest. Only a desktop has a mouse; a phone tap opens the request straight away.</div>
+<div class="a">A (recommended): only the box lightens under the mouse; its letters and its line keep their colours.</div>
 <div>B: leave it. It lasts only while the mouse is there.</div>
 </section>
 
-<section class="q" id="q17"><h2><span class="n">17</span>An erased remark's line is thinner than an emptied time's: make them match?</h2>
-<div><span class="lab">Example:</span> Wednesday is out as AL1. On Edit Schedule Saber (scheduler) erases RU's remark and empties the SDO desk's end time, both waiting for AL2. This happens every time a box is emptied on a published day.</div>
-<div><span class="lab">As built:</span> on Edit Schedule the dotted line under an erased remark, a cleared area or any other emptied box is 1 pixel thick (picture 1). Under an emptied time, inside its "time missing" outline, it is 1.5 pixels, as you ruled in round 1 (picture 2). The Scheduler Board and View-only Sched already draw 1.5 for every emptied box.</div>
-<img src="img/r2-17-lines.png" alt="1: RU's row on Edit Schedule, the grey Remarks hint ringed, a thin orange dotted line under it. 2: the SDO desk, its empty end-time box ringed, a short orange dotted mark in its bottom corner. Below: both lines blown up the same amount, the squares of 2 larger">
-<div class="key" aria-label="Wednesday's Changed in line: AL1, AL2 waiting"><span class="kl">CHANGED IN</span><b class="nw" style="color:#F8F337">AL1</b><b class="w" style="color:#FF9548">AL2</b><span class="tg">waiting</span></div>
-<div class="cap">Pictures 1 and 2 are the real day at about normal size: both lines are short and thin, so look inside the white rings. The two at the bottom are the same lines blown up the same amount: the squares in 2 are a little bigger, and that is the whole difference. Orange is AL2, waiting.</div>
-<div class="a">A (recommended): 1.5 for every emptied box on Edit Schedule, as on the other two pages.</div>
-<div>B: leave it. The difference is half a pixel.</div>
-</section>
-
-<section class="q" id="iphone"><h2>On your iPhone: three things to look at</h2>
-<div>The checks ran on a computer. Your iPhone draws some things its own way, so these three need your eye on the preview. Tell me any that looks different.</div>
+<section class="q" id="iphone"><h2>On your iPhone and your PC: four things to look at</h2>
+<div>The checks ran in test browsers. Your iPhone and your PC's 125% screen draw some things their own way, so these need your eye on the preview. Tell me any that looks different.</div>
 <ul>
 <li><b>The dotted line:</b> on a day with a change waiting, "AL… waiting" and the changed words show a clear dotted line, not solid and not missing.</li>
 <li><b>The line under a hint, on the Scheduler Board:</b> empty a sim row's name on a published day. You should see only the short dotted mark, and no line under the grey hint words. (Edit Schedule draws its line under the hint, as question 17's picture shows.)</li>
 <li><b>Your iPhone's own letters:</b> they are wider than a computer's. The corner numbers and the lines should sit clear of the words, nothing cut off or overlapping.</li>
+<li><b>On your PC, Edit Schedule:</b> on a published day, erase a remark. Its dotted line should look a little thicker than the line under a remark whose words you changed. A test browser could not run at your screen's 125%, so only your PC shows it.</li>
 </ul>
 </section>
 </div>
