@@ -98,7 +98,7 @@ function BalGlyph() {
   )
 }
 
-/* the period list's last line, "+ New period" (D1244) — a value no period id can be */
+/* the period list's "+ New period" line (D1244 — its FIRST line since his D2890, 28 Nov 26) — a value no period id can be */
 const NEW_PERIOD = '\u0000new'
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one row of small, separate branches (the tabs, View, My leave, ⚙, the new-period ask), each drawn once; split, the same few values would only be passed down
@@ -118,7 +118,8 @@ export function Topbar() {
        narrowed); on a phone a second line under the tabs (D678 as narrowed — an admin's third line is gone, D1227's line now
        everyone's).
      · "View", never "Period" (D1174); no "Viewing as" chip (D1173 — the person signed in knows who he is; My leave carries
-       his figures); "+ New period" is the period list's last line, an admin's only (D1244), not a button on the row.
+       his figures); "+ New period" is a line of the period list, an admin's only (D1244), not a button on the row — the
+       list's FIRST line, a phone and a desktop alike (his D2890, 28 Nov 26, narrowing D1244's "last line").
      Undo / Redo left this row long ago for the app's top bar (D347). */
   const phone = usePhone()
   const [making, setMaking] = useState(false)
@@ -213,8 +214,10 @@ export function Topbar() {
     <span className="lw-view">
       <span className="lab" data-testid="period-label">View</span>
       {/* A native select rather than a popover: it is the one control that works the same on a phone, a desktop and a
-          keyboard. Each option is the war's NAME; an admin's list ends with "+ New period" (D1244), which opens the same
-          new-period window "+ New" did and leaves the period on screen as it was. */}
+          keyboard. Each option is the war's NAME; an admin's list STARTS with "+ New period" (D1244, at the top since his
+          D2890 — drawn docs/mock/2026-11-28-what-we-build/img/p1-periods-*), which opens the same new-period window
+          "+ New" did and leaves the period on screen as it was: the list's value stays the period's id, so the period in
+          view stays the one shown picked, wherever "+ New period" stands. */}
       <select
         className="wk on warpick"
         data-testid="war-picker"
@@ -222,12 +225,12 @@ export function Topbar() {
         value={period.id}
         onChange={e => { if (e.target.value === NEW_PERIOD) setMaking(true); else selectWar(e.target.value) }}
       >
+        {role === 'admin' && <option value={NEW_PERIOD} data-testid="war-new">+ New period</option>}
         {wars.map(w => (
           <option key={w.period.id} value={w.period.id}>
             {w.period.name}
           </option>
         ))}
-        {role === 'admin' && <option value={NEW_PERIOD} data-testid="war-new">+ New period</option>}
       </select>
     </span>
   )

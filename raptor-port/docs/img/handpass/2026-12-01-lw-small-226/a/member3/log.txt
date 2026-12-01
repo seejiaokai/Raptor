@@ -1,0 +1,27 @@
+PASS A5.member [A5-phone] — Ranger (member) signed in: JAN - DEC 26 | JAN - DEC 27; face "JAN - DEC 26"
+PASS A5.member-choose [A5-phone] — the member chooses JAN - DEC 27: period y2027, face "JAN - DEC 27"
+note [A5-phone] phone: opening the menu (Menu) for Logout
+PASS A5.saber-in [A5-phone] — Ranger out, Saber in (same tab): + New period | JAN - DEC 26 | JAN - DEC 27
+note [A5-phone] phone: opening the menu (Menu) for Logout
+PASS A5.ranger-in [A5-phone] — Saber out, Ranger in (same tab): JAN - DEC 26 | JAN - DEC 27
+note [A5-phone] navigations in the tab: 0 → 0 (no reload between the switches)
+note [A5-phone] the reload asked for a sign-in again
+PASS A5.reload [A5-phone] — after a reload, signed in as "Ranger · Member": JAN - DEC 26 | JAN - DEC 27
+note [A5-phone] phone: opening the menu (Menu) for Logout
+FAIL A5-phone-crash [] — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#roleBadge')[22m
+[2m    - locator resolved to <button type="button" id="roleBadge" class="abtn rolechip tgl admin" title="Switch to the member view">Saber · Admin</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element
+
+5/6 PASS
+FAILS:
+ A5-phone-crash — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#roleBadge')[22m
+[2m    - locator resolved to <button type="button" id="roleBadge" class="abtn rolechip tgl admin" title="Switch to the member view">Saber · Admin</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element

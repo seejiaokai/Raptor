@@ -1,0 +1,59 @@
+PASS bundle [Bf] — served bundle assets/index-q6Qfxm3C.js
+note [Bf] b9u-Other-1000-1400: filed [Other - half=undefined allday=false] → cell WHOLE "OTH" (first frame WHOLE) boxes ["OTH@2/18 8.5px rgba(232, 237, 242, 0.05)"]; away "Cobra · IP · OTH · 2 Dec · 1  ⟨drawn as: Cobra IP OTH 2 Dec 1⟩"; deltas {"lve":0,"availp":-1,"ip":-1}; pics docs/img/handpass/2026-12-01-lw-small-226/b/fix-run1/Bf-02-b9u-Other-1000-1400-cell.png docs/img/handpass/2026-12-01-lw-small-226/b/fix-run1/Bf-03-b9u-Other-1000-1400-day.png
+PASS b9u-Other-1000-1400 [Bf] — Other under Unavailable 10:00–14:00: cell WHOLE "OTH", Available Δ -1, Away "Cobra · IP · OTH · 2 Dec · 1  " — EXPECTED a whole box, out the whole day
+FAIL b9u-Training-1000-1400-crash [Bf] — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="inpEdit-goes-u"]')[22m
+
+FAIL b9u-Other-1300-1930-crash [Bf] — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="head-2026-12-03"]')[22m
+[2m    - locator resolved to <th title="" class="day" data-d="2026-12-03" data-testid="head-2026-12-03">…</th>[22m
+[2m  - attempting click action[22m
+[2m    - wai
+FAIL b7k-1-crash [Bf] — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="head-2026-12-11"]')[22m
+[2m    - locator resolved to <th title="" class="day" data-d="2026-12-11" data-testid="head-2026-12-11">…</th>[22m
+[2m  - attempting click action[22m
+[2m    2 × w
+FAIL b7k-2-crash [Bf] — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="head-2026-12-14"]')[22m
+[2m    - locator resolved to <th title="" class="day" data-d="2026-12-14" data-testid="head-2026-12-14">…</th>[22m
+[2m  - attempting click action[22m
+[2m    2 × w
+FAIL b5c-crash [Bf] — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="lw-tab-balances"]')[22m
+[2m    - locator resolved to <button role="tab" type="button" class="intab" tabindex="-1" aria-selected="false" data-testid="lw-tab-balances" title="Everyone’s balanc
+PASS Bf-err [Bf] — page errors: none
+
+3/8 PASS
+FAILS:
+ b9u-Training-1000-1400-crash — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="inpEdit-goes-u"]')[22m
+
+ b9u-Other-1300-1930-crash — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="head-2026-12-03"]')[22m
+[2m    - locator resolved to <th title="" class="day" data-d="2026-12-03" data-testid="head-2026-12-03">…</th>[22m
+[2m  - attempting click action[22m
+[2m    - wai
+ b7k-1-crash — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="head-2026-12-11"]')[22m
+[2m    - locator resolved to <th title="" class="day" data-d="2026-12-11" data-testid="head-2026-12-11">…</th>[22m
+[2m  - attempting click action[22m
+[2m    2 × w
+ b7k-2-crash — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="head-2026-12-14"]')[22m
+[2m    - locator resolved to <th title="" class="day" data-d="2026-12-14" data-testid="head-2026-12-14">…</th>[22m
+[2m  - attempting click action[22m
+[2m    2 × w
+ b5c-crash — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="lw-tab-balances"]')[22m
+[2m    - locator resolved to <button role="tab" type="button" class="intab" tabindex="-1" aria-selected="false" data-testid="lw-tab-balances" title="Everyone’s balanc

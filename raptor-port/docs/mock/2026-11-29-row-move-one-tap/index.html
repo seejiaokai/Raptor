@@ -1,0 +1,62 @@
+<title>Two questions, 29 Nov</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* one column of questions, each a card: when it happens, the pictures, the choices with one recommended */
+:root{--bg:#f4f6f8;--card:#ffffff;--fg:#17202b;--mut:#5b6675;--line:#d9dee5;--acc:#0e7490;--rec:#e6f4f1;--recl:#0f766e;--tag:#FFD23F;
+--fb:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--fh:"Space Grotesk","Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1418;--card:#171e24;--fg:#e8edf2;--mut:#9aa6b4;--line:#2a333c;--acc:#4fc3dc;--rec:#12302c;--recl:#5eead4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1418;--card:#171e24;--fg:#e8edf2;--mut:#9aa6b4;--line:#2a333c;--acc:#4fc3dc;--rec:#12302c;--recl:#5eead4;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--fb);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+main{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font:700 24px/1.2 var(--fh);margin:0;text-wrap:balance}
+h2{font:700 19px/1.3 var(--fh);margin:0;text-wrap:balance}
+h3{font:600 14px/1.3 var(--fb);margin:0;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+p{margin:0}
+.now{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.now li{margin:2px 0}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.num{display:inline-block;background:var(--acc);color:var(--bg);font:700 14px/1 var(--fh);padding:5px 8px;border-radius:6px;margin-right:8px;vertical-align:2px}
+.when{background:var(--bg);border-radius:8px;padding:10px 12px;color:var(--fg)}
+.mut{color:var(--mut);font-size:14px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;cursor:zoom-in;background:#0b0e12}
+figcaption{font-size:13.5px;color:var(--mut)}
+.pair{display:grid;grid-template-columns:2fr 1fr;gap:14px;align-items:start}
+@media (max-width:640px){.pair{grid-template-columns:1fr}}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.opt.rec{background:var(--rec);border-color:var(--recl)}
+.opt b.l{font-family:var(--fh)}
+.badge{font-size:12px;font-weight:700;color:var(--recl);margin-left:6px;text-transform:uppercase;letter-spacing:.05em}
+.find{background:var(--rec);border-radius:8px;padding:10px 12px}
+.mark{background:var(--tag);color:#15171c;font-weight:800;border-radius:9px;padding:0 6px;font-size:12px}
+a{color:var(--acc)}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;flex-direction:column;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 10px) max(10px,env(safe-area-inset-right,0px)) 10px max(10px,env(safe-area-inset-left,0px))}
+#zoom .bar{display:flex;justify-content:flex-end}
+#zoom button{font:600 15px var(--fb);background:#fff;color:#111;border:0;border-radius:8px;padding:8px 16px;cursor:pointer}
+#zoom .sc{flex:1;overflow:auto;margin-top:8px}
+#zoom img{max-width:none;width:auto;min-width:100%}
+@media (max-width:640px){#zoom img{width:200%}}
+</style>
+<main>
+  <h1>Questions, 29 Nov</h1>
+
+  <section class="now" aria-label="What to look at now">
+    <h3>Look at now</h3>
+    <ul style="margin:0;padding-left:20px">
+      <li><b>Q1 answered</b> by you: Training, Meeting, Personal, Appointment, Duty and Event go on the Ground Programme only. None can be put under Unavailable, so none counts a man away on the Leave War. An Other, a course, an Attach and an overseas duty still can, and still count him away.</li>
+      <li><b>Q2 answered</b> by you: A. An Other, an Attach, a course and an overseas duty get the one-tap move beside Reject, built with "To review". The drawing stays in the project.</li>
+      <li><b>Still open, Q8i's bell line:</b> when Saber's OL replaces Ranger's LL bid, the bell says "You were added · replaces your LL bid and keeps its remark and document · Saber" (B, recommended); or the shortest, "· remark and document kept ·" (A); or today's line with "The bid's remark and document are on the OL." under it (C). Each takes two rows on your iPhone. It also rests on your yes to moving the remark and document onto the leave.</li>
+      <li>Still waiting: your round 2 answers on the day-window page, <a href="https://claude.ai/artifact/KyGb7ppeALi886fM2xtYY1">here</a>.</li>
+    </ul>
+  </section>
+
+
+</main>
+<div id="zoom" hidden role="dialog" aria-modal="true" aria-label="Picture, enlarged"><div class="bar"><button id="zclose" type="button">Close</button></div><div class="sc"><img id="zimg" src="img/r1-before-desktop.png" alt="Picture, enlarged"></div></div>
+<script>
+const z=document.getElementById('zoom'),zi=document.getElementById('zimg'),zc=document.getElementById('zclose');let opener=null
+document.querySelectorAll('figure img').forEach(i=>{i.tabIndex=0;const open=()=>{opener=i;zi.src=i.src;zi.alt=i.alt;z.hidden=false;zc.focus()};i.addEventListener('click',open);i.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})})
+const close=()=>{z.hidden=true;opener&&opener.focus()}
+zc.addEventListener('click',close);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!z.hidden)close()})
+</script>

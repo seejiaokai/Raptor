@@ -45,7 +45,7 @@ import { gateCuts, setInputGate } from '../state/inputgate-hook'
 import type { InputPerson } from '../engine/schema'
 import { buildAbsenceIndex, contribsOfInput, inputDates, rosterBody, warCodeOf, warInputs, warLines, warVisible, type WarInput } from './absences'
 import { addDays, warHolding } from './engine'
-import { AM, FULL, PM, forbiddenPair, isLeaveCode, isSickCode, overlaps, winsOf, type Contrib, type Win } from './engine/dayview'
+import { AM, FULL, PM, dayView, forbiddenPair, isLeaveCode, isSickCode, overlaps, winsOf, type Contrib, type Win } from './engine/dayview'
 import { creditWins, newRecId, portionOfCode, recsAt, requestWin, type CreditRec, type NoticeRec, type RequestRec, type WarRec } from './engine/warrecs'
 import { lwEditLists, rawState } from './state/store'
 import { inDoor, refreshAbsencesAndRepaint, sliceInput } from './sync'
@@ -115,7 +115,8 @@ function sickCutsLeave(changed: WarInput[], changedIds: Set<string>): string[] {
          tail counts on the next date, so a next-morning medical cuts it) */
       const tailOf = new Map<string, Win>()
       for (const [d, c] of contribsOfInput(leave)) {
-        if (!c.spill) own.set(d, c.win)
+        /* its typed hours (`wins`), never the half it counts as (his D2968): the cut is worked out on the hours it takes */
+        if (!c.spill) own.set(d, winsOf(c)[0]!)
         else tailOf.set(addDays(d, -1), c.win)
       }
       /* a shape per date: what survives, and for a trimmed half the exact
@@ -151,6 +152,24 @@ function sickCutsLeave(changed: WarInput[], changedIds: Set<string>): string[] {
         } else shapes.push([d, { sh: 'drop' }])
       }
       if (!cutDays.length) continue
+      /* WHAT HIS LEAVE COSTS ON THOSE DAYS, BEFORE THE CUT (the fix round of pull request 875 — Opus 3): the sentence below
+         ended "— that leave goes back to the balance" every time, and since his D2968 a cut may leave the charge where it
+         was — LL 10:00–14:00 is half a day, and what an ATT C of 08:00–11:00 leaves of it, 12:01–14:00, is half a day too.
+         The clause is kept only where the charge fell. */
+      const costDays = new Set([...inputDates(leave), ...cutDays])
+      const leaveCost = (): number => {
+        const byDay = new Map<string, Contrib[]>()
+        for (const r of warInputs()) {
+          if (!r || !isLeave(r.type) || !holds(r, man)) continue
+          const line = lineOf(r)
+          if (!line) continue
+          for (const [d, c] of contribsOfInput(line)) if (costDays.has(d)) byDay.set(d, [...(byDay.get(d) ?? []), c])
+        }
+        let n = 0
+        for (const list of byDay.values()) for (const ch of dayView(list).charges) n += ch.amount
+        return n
+      }
+      const costBefore = leaveCost()
       leave = ownInputOf(leave0, man)
       if (!leave) continue
       const runs: Array<{ sh: Shape; from: string; to: string }> = []
@@ -183,7 +202,7 @@ function sickCutsLeave(changed: WarInput[], changedIds: Set<string>): string[] {
       }
       warInputs().splice(warInputs().indexOf(leave), 1, ...pieces)
       const span = cutDays.length > 1 ? `${dm(cutDays[0]!)}–${dm(cutDays[cutDays.length - 1]!)}` : dm(cutDays[0]!)
-      said.push(`${cs(man)}'s ${typeLabel(warCodeOf(leave.type))} on ${span} is cut for the ${med.type} — that leave goes back to the balance`)
+      said.push(`${cs(man)}'s ${typeLabel(warCodeOf(leave.type))} on ${span} is cut for the ${med.type}${leaveCost() < costBefore ? ' — that leave goes back to the balance' : ''}`)
     }
   }
   return said
@@ -240,7 +259,8 @@ function vet(persons: ReadonlySet<string>, changedIds: ReadonlySet<string>, with
         if (!changedIds.has(c.id) || !isLeaveCode(c.code)) continue
         for (const cr of credits) {
           for (const w of creditWins(cr)) {
-            if (!overlaps(w, c.win)) continue
+            /* (the leave's typed hours — `wins` — as every clash reads them; its `win` is the half it counts as, D2968) */
+            if (!winsOf(c).some(x => overlaps(w, x))) continue
             /* LEAVE OVER RECORDED WORK IS FLAGGED, NOT REFUSED (owner, 20 Sep
                26): "does making a hard refusal be a bit contradicting to what
                I'm allowing for the schedule? Currently on the schedule if

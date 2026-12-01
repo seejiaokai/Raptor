@@ -124,6 +124,7 @@ export function BidPicker({
   heldEntry,
   noLeave = false,
   heldLeave,
+  approvedWhole = false,
   approvedRow,
   dayState,
   onClose,
@@ -228,6 +229,10 @@ export function BidPicker({
   /** ONE HALF HELD BY LEAVE OR A MEDICAL filed on the Inputs page, the other by what the war takes leave over (an OD, a
    *  course, an Other): Whole day greyed and the other half offered, as beside approved leave (his D1543) */
   heldLeave?: { half: 'am' | 'pm'; code: string } | null
+  /** THE DAY'S WAR-APPROVED LEAVE TAKES HOURS OF BOTH HALVES though it counts, and is drawn, as one (a leave of 10:00–14:00 —
+   *  his D2968): the window treats the day as held whole — Whole day lit, no free half offered — since the door judges
+   *  by its typed hours and would refuse the other half (the fix round of pull request 875 — Opus 1, Astra 1) */
+  approvedWhole?: boolean
   /** THE APPROVED LEAVE ON THIS DAY — the Raptor input it is (`sync.ts leaveInputAt`), for its Remarks and Document row,
    *  shown at once in place of the "Note" that opened them in a window of their own (his D1307; M1's code read, L6 had
    *  first given the window that Note). */
@@ -243,7 +248,9 @@ export function BidPicker({
      opens with that half lit, AM for a morning, PM for an afternoon, so the window says it is a morning — and a leave
      changed from it keeps its half. A whole day, and every other day, still opens on "Whole day". */
   /* (never on a day filled from the Inputs page: its leave is the Inputs page's, named in its line, not the war's to light — D1548) */
-  const dayLeave = !onlyPortion && !heldDays?.length ? leaveOn(current, decide?.state ?? dayState) : null
+  const dayLeave0 = !onlyPortion && !heldDays?.length ? leaveOn(current, decide?.state ?? dayState) : null
+  /* (…and whole where its typed hours take both halves — `approvedWhole`) */
+  const dayLeave = approvedWhole && dayLeave0 ? { ...dayLeave0, portion: 'full' as Portion } : dayLeave0
   /* (beside a half of Inputs leave the other half opens lit — Whole day is greyed there, D1543) */
   const [portion, setPortion] = useState<Portion>(onlyPortion ?? (heldLeave ? (heldLeave.half === 'am' ? 'pm' : 'am') : dayLeave?.portion ?? 'full'))
   /* "APPROVE WHAT I ENTER" (D1147, D1186; D1302): an admin's switch in the title bar, remembered on this device until he

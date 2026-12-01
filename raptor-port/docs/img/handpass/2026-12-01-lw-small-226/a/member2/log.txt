@@ -1,0 +1,24 @@
+PASS A5.member [A5-phone] — Ranger (member) signed in: JAN - DEC 26 | JAN - DEC 27; face "JAN - DEC 26"
+PASS A5.member-choose [A5-phone] — the member chooses JAN - DEC 27: period y2027, face "JAN - DEC 27"
+note [A5-phone] phone: opening the menu (Menu) for Logout
+FAIL A5-phone-crash [] — TimeoutError: locator.tap: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#logout')[22m
+[2m    - locator resolved to <button id="logout" class="abtn ghost">Logout</button>[22m
+[2m  - attempting tap action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying tap action[22m
+[2m    - waiting 20ms
+
+2/3 PASS
+FAILS:
+ A5-phone-crash — TimeoutError: locator.tap: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#logout')[22m
+[2m    - locator resolved to <button id="logout" class="abtn ghost">Logout</button>[22m
+[2m  - attempting tap action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying tap action[22m
+[2m    - waiting 20ms

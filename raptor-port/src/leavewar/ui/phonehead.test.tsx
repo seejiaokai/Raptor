@@ -40,7 +40,8 @@ function standUpMatchMedia(phone: boolean) {
   return { flip(next: boolean) { on = next; listeners.forEach(fn => fn()) } }
 }
 
-/* "+ New period" is the period list's last line since D1244: choosing it is a change of the native list's value */
+/* "+ New period" is a line of the period list since D1244 — its first since D2890: choosing it is a change of the native
+   list's value */
 const chooseNewPeriod = () => fireEvent.change(screen.getByTestId('war-picker'), { target: { value: '\u0000new' } })
 
 beforeEach(() => {
@@ -69,15 +70,20 @@ describe('on a phone — the View line (D678 as narrowed by D1174, D1173, D1244,
     expect(screen.getByTestId('war-picker').closest('.lw-viewline')).toBeTruthy()
   })
 
-  /* WAS '"+ New" reads "+"'. D1244: the "+" left the row for the period list's last line, "+ New period", and choosing
-     it opens the same new-period window; the period on screen stays as it was. */
-  it('"+ New period" is the period list\'s last line, and choosing it opens the new-period window with the period kept', () => {
+  /* WAS '"+ New" reads "+"'. D1244: the "+" left the row for the period list, "+ New period", and choosing it opens the
+     same new-period window; the period on screen stays as it was. WAS 'is the period list's last line': his D2890
+     (28 Nov 26) — it stands at the TOP of the list, a phone and a desktop alike; every period follows it, in its order. */
+  it('"+ New period" is the period list\'s FIRST line (D2890), and choosing it opens the new-period window with the period kept', () => {
     act(() => setRole('admin'))
     render(<Topbar />)
     const picker = screen.getByTestId('war-picker') as HTMLSelectElement
     const opts = [...picker.options]
-    expect(opts[opts.length - 1]!.textContent).toBe('+ New period')
-    expect(opts[opts.length - 1]!.getAttribute('data-testid')).toBe('war-new')
+    expect(opts[0]!.textContent).toBe('+ New period')
+    expect(opts[0]!.getAttribute('data-testid')).toBe('war-new')
+    expect(opts.filter(o => o.textContent === '+ New period')).toHaveLength(1)
+    /* the periods follow it, none lost and in the store's own order; the one on screen stays the one picked */
+    expect(opts.slice(1).map(o => o.value)).toEqual(getState().wars.map(w => w.period.id))
+    expect(picker.value).toBe(getState().period.id)
     expect(document.querySelectorAll('button[data-testid="war-new"]')).toHaveLength(0)   // no button on the row
     const before = getState().period.id
     chooseNewPeriod()
@@ -277,6 +283,10 @@ describe.each([
     expect(plus.tagName).toBe('OPTION')
     expect(plus.textContent).toBe('+ New period')
     expect(document.querySelectorAll('button[data-testid="war-new"]')).toHaveLength(0)
+    /* his D2890: the list's first line on a desktop too, the period on screen still the one picked */
+    const picker = screen.getByTestId('war-picker') as HTMLSelectElement
+    expect(picker.options[0]).toBe(plus)
+    expect(picker.value).toBe(getState().period.id)
   })
 
   /* WAS 'the strip keeps the word "Under-manned"'. D1243: the count is the Manning button's right half — the bar carries
