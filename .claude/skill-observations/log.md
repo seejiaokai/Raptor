@@ -2713,3 +2713,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** The handoff named the questions page by its link alone. On the new account the link opens nothing for the agent (not found), so the next chat cannot carry the page on; its source was not in the repo either.
 **Suggested improvement:** When a handoff names an Artifact page that later chats must update, it also says which account published it and keeps the page's source file in the repo (`docs/mock/<date>-…/page/`), so a chat on the other account republishes from the source as a new page and says so.
 **Principle:** A link is only a pointer for the account that owns it; anything a later session must edit needs its source in the repository.
+
+### Observation 1148: A commit sent beside the edit it depends on went ahead when the edit failed
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** S2 chat 232, U5's Pass D — the host corrected one backlog line and committed the pass (numbered past 1147, the highest on any branch)
+**Skill:** New skill candidate: host-commit-discipline
+**Type:** open-source
+**Phase/Area:** committing a helper's work after the host's own correction
+
+**Issue:** The host sent an Edit (correcting a wrong line in the backlog) and the commit-and-push command in the same batch of parallel tool calls. The Edit was refused (the file had not been read in that session), the commit ran anyway and pushed the uncorrected line, with a commit message saying it had been corrected. A second commit fixed it.
+**Suggested improvement:** Never send a commit in the same parallel batch as an edit it depends on: edit, see it succeed, then commit; or have the commit step check for the corrected text first (`grep -q` the new line, else stop). A commit message never claims a correction the diff has not been checked to hold.
+**Principle:** Parallel tool calls do not stop on one another's failure; any step whose correctness depends on another step's success must run after it, not beside it.
