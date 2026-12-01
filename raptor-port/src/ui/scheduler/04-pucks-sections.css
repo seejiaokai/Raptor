@@ -577,9 +577,11 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
 #eWeek .tg-miss[data-aln]:empty{text-indent:2px;text-decoration-thickness:1.5px !important;text-underline-offset:0 !important}
 /* …and every other box an amendment emptied on Edit Schedule — a remark, an area, a label — draws its line 1.5px too, as
    the board and View-only Sched draw every emptied place's (his D3069, 2 Dec 26; the word rules below give 1px, which
-   stays on changed words). The id out-weighs the word rules' long :not() chains; only an empty box, so typed words
-   take the words' own line again at once */
-#eWeek .txed:empty:is([data-alc],[data-aln]){text-decoration-thickness:1.5px}
+   stays on changed words). Every typing box, not only the common one (`.txed`): the area and area-time boxes, the
+   scheduler notes, the in-time lines and the stores box are drawn by builders of their own (the fresh Opus scenario
+   designer's S1, 2 Dec 26 — the first form of this rule missed them). The id out-weighs the word rules' long :not()
+   chains; only an empty box, so typed words take the words' own line again at once */
+#eWeek [contenteditable]:empty:is([data-alc],[data-aln]){text-decoration-thickness:1.5px}
 #schedBoard input.tg-miss{box-shadow:inset 0 0 0 1px var(--ink-3) !important}
 #schedBoard input.tg-miss.tg-red{box-shadow:inset 0 0 0 1px var(--hard) !important}
 /* the count before "N to sign" */

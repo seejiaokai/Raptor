@@ -695,16 +695,27 @@ test('Edit Schedule: an erased remark\'s line is 1.5px, waiting and once out (D3
   await publishMonday(page)
   await page.evaluate(k => { const w = window as any; w.txtSet(k, ''); w.afterSchedMutate() }, key)
   await page.waitForTimeout(500)
-  const read = () => page.evaluate(k => {
-    const e = document.querySelector(`#eWeek .day[data-day="0"] [data-txt="${k}"]`) as HTMLElement
+  /* …and a formation's area cleared by its own keys, as a scheduler does: the area box is drawn by its own builder, not
+     the common typing box (the fresh Opus scenario designer's S1, 2 Dec 26 — the first rule missed it) */
+  const area = await page.evaluate(() => ([...document.querySelectorAll('#eWeek .day[data-day="0"] .areacell[data-area]')].find(x => (x.textContent || '').trim()) as HTMLElement).dataset.area)
+  await page.locator(`#eWeek .areacell[data-area="${area}"]`).click()
+  await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.press('Delete')
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.waitForTimeout(600)
+  const read = () => page.evaluate(({ k, area }) => Object.fromEntries(([['remark', `[data-txt="${k}"]`], ['area', `.areacell[data-area="${area}"]`]] as const).map(([n, sel]) => {
+    const e = document.querySelector(`#eWeek .day[data-day="0"] ${sel}`) as HTMLElement
     const s = getComputedStyle(e)
-    return { empty: e.matches(':empty'), line: s.textDecorationLine, style: s.textDecorationStyle, thick: s.textDecorationThickness }
-  }, key)
+    return [n, { empty: e.matches(':empty'), line: s.textDecorationLine, style: s.textDecorationStyle, thick: s.textDecorationThickness }]
+  })), { k: key, area })
   const waiting = await read()
-  expect([waiting.empty, waiting.line, waiting.style], 'waiting: empty, a dotted line').toEqual([true, 'underline', 'dotted'])
-  expect(waiting.thick, 'waiting: 1.5px').toBe('1.5px')
+  for (const n of ['remark', 'area'] as const) {
+    expect([waiting[n].empty, waiting[n].line, waiting[n].style], `${n} waiting: empty, a dotted line`).toEqual([true, 'underline', 'dotted'])
+    expect(waiting[n].thick, `${n} waiting: 1.5px`).toBe('1.5px')
+  }
   await publishAL(page)
   const out = await read()
-  expect([out.line, out.style], 'once out, the newest: a solid line').toEqual(['underline', 'solid'])
-  expect(out.thick, 'once out: 1.5px').toBe('1.5px')
+  for (const n of ['remark', 'area'] as const) {
+    expect([out[n].line, out[n].style], `${n} once out, the newest: a solid line`).toEqual(['underline', 'solid'])
+    expect(out[n].thick, `${n} once out: 1.5px`).toBe('1.5px')
+  }
 })
