@@ -54,6 +54,23 @@ const FRAMES = [
     cards: [{ fromCell: true, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true, rmkText: 'Dentist', doc: 'Leave approval Cutter 1 Dec 2026 dental appointment.pdf' },
       { fromCell: true, t: 'OL', main: 'Approved · PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true, rmkText: 'Flight 6pm', doc: 'Ticket.pdf' }],
     marks: [['.rd-card[data-rd="1"] .docchip', '1', 't'], ['.rd-card[data-rd="2"] .docchip', '2', 't']] },
+  /* his ask of 2 Dec 26 (chat 227), "Yes, draw them": a long Document name and several Documents on a leave card. The built
+     window already moves a card's files to their own line under the Remarks box once it has any (leavewar/ui/bidpicker.css
+     `.bp-words.has-docs`, round 3's FULL check) — q27c had left that class off. `ownLine` puts it on, as the app does. */
+  { w: 1, id: 'q27d-long-doc-own-line', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', add: A, ownLine: true, midCut: true,
+    cards: [{ fromCell: true, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true, rmkText: 'Dentist', doc: 'Leave approval Cutter 1 Dec 2026 dental appointment.pdf' },
+      { fromCell: true, t: 'OL', main: 'Approved · PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true, rmkText: 'Flight 6pm', doc: 'Ticket.pdf' }],
+    marks: [['.rd-card[data-rd="1"] textarea', '1', 'l'], ['.rd-card[data-rd="1"] .docchip', '2', 't']] },
+  { w: 1, id: 'q27e-three-docs-chips', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', add: A, ownLine: true, midCut: true,
+    cards: [{ fromCell: true, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true, rmkText: 'Dentist',
+      docs: ['Leave approval Cutter 1 Dec 2026 dental appointment.pdf', 'Dental clinic appointment slip.jpg', 'MC.pdf'] },
+      { fromCell: true, t: 'OL', main: 'Approved · PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true, rmkText: 'Flight 6pm', doc: 'Ticket.pdf' }],
+    marks: [['.rd-card[data-rd="1"] .docfield', '1', 't']] },
+  { w: 1, id: 'q27f-three-docs-count', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', add: A, ownLine: true, midCut: true,
+    cards: [{ fromCell: true, t: 'LL', main: 'Approved · AM', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true, rmkText: 'Dentist',
+      docs: ['Leave approval Cutter 1 Dec 2026 dental appointment.pdf', 'Dental clinic appointment slip.jpg', 'MC.pdf'], docCount: true },
+      { fromCell: true, t: 'OL', main: 'Approved · PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true, rmkText: 'Flight 6pm', doc: 'Ticket.pdf' }],
+    marks: [['.rd-card[data-rd="1"] .docchip', '1', 't']] },
   { w: 1, id: 'q28-same-leave-again', role: 'ad', who: CUT, iso: '2026-12-08', date: 'Tue 8 Dec', add: { dur: 'Whole day', label: 'Add', fold: 'open', refuse: { at: 'LL', note: L_SAME } },
     cards: [{ fromCell: true, t: 'LL', main: 'Approved · Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: MV, icons: W, rmk: true }],
     marks: [['.fr-addzone [data-testid="bid-LL"]', '1', 't'], ['[data-fr="refnote"]', '2', 't']] },
@@ -304,11 +321,29 @@ function extras(f) {
     n.append(s, t); leave?.after(n)
   }
   f.cards.forEach((c, i) => {
-    if (!c.doc) return
-    const fld = sheet.querySelector(`.rd-card[data-rd="${i + 1}"] [data-fr="rmk"] .docfield`); if (!fld) return
-    const chip = document.createElement('span'); chip.className = 'docchip'; chip.title = c.doc
-    chip.innerHTML = `<button type="button" class="docname docopen">${c.doc}</button><button type="button" class="docdel" aria-label="Remove ${c.doc}">✕</button>`
-    const btn = fld.querySelector('.docbtn'); fld.insertBefore(chip, btn)
+    const list = c.docs || (c.doc ? [c.doc] : [])
+    if (!list.length) return
+    const row = sheet.querySelector(`.rd-card[data-rd="${i + 1}"] [data-fr="rmk"]`)
+    const fld = row && row.querySelector('.docfield'); if (!fld) return
+    /* the built window's own rule: with a file attached, the files take a line under the box (bidpicker.css .has-docs) */
+    if (f.ownLine) { const w = row.matches('.bp-words') ? row : row.querySelector('.bp-words'); (w || row).classList.add('has-docs') }
+    const btn = fld.querySelector('.docbtn')
+    if (c.docCount) {
+      /* one chip: the medical card's page drawing (MedicalView.tsx DocMark) and the number; a tap opens all of them */
+      const chip = document.createElement('span'); chip.className = 'docchip'; chip.title = list.join(', ')
+      chip.innerHTML = `<button type="button" class="docname docopen" style="display:inline-flex;align-items:center;gap:5px;max-width:none"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>${list.length} documents</button>`
+      fld.insertBefore(chip, btn)
+    } else {
+      for (const d of list) {
+        /* f.midCut: the name cut in its middle so its ending (".pdf", ".jpg") stays — the recommendation drawn */
+        const dot = d.lastIndexOf('.'), ext = dot > 0 ? d.slice(dot) : ''
+        const shown = f.midCut && d.length > 22 ? d.slice(0, 16).trimEnd() + '…' + d.slice(dot > 0 ? Math.max(dot - 4, 17) : -4) : d
+        const chip = document.createElement('span'); chip.className = 'docchip'; chip.title = d
+        chip.innerHTML = `<button type="button" class="docname docopen"${f.midCut ? ' style="max-width:none"' : ''}>${shown}</button><button type="button" class="docdel" aria-label="Remove ${d}">✕</button>`
+        void ext
+        fld.insertBefore(chip, btn)
+      }
+    }
     if (btn) { btn.classList.add('has'); const w = btn.querySelector('span'); if (w) w.textContent = 'Add' }
   })
   const sr = sheet.getBoundingClientRect(), vis = e => e && e.getBoundingClientRect().width > 0
