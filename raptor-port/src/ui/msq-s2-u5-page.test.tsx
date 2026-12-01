@@ -660,6 +660,27 @@ describe('the first line under the top row — 18, whichever it is (D3004, D3006
       expect(f.margin(f.$('[data-testid="acc-incoming"]'))).toBe('18px')
     } finally { f.done() }
   })
+  /* (U5 fix round 1 — walkers E and P: a search matching only another squadron's man who holds nothing of 149 puts his
+     squadron's heading first; it stood at the fold's own 12. Seen failing first: 12px) */
+  it('Kestrel types "outlaw": "▾ 142" first — People\'s list empty, drawn as nothing, no block, no rule — 18 above it (U5 fix round 1)', async () => {
+    const f = await first(() => {}, 'outlaw')
+    try {
+      expect(f.rows.length, 'the premise: a match').toBeGreaterThan(0)
+      expect(f.rows.every(pid => !!f.$(`[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row[data-person="${pid}"]`)), 'the premise: every match under "▾ 142" alone').toBe(true)
+      expect([f.under.getAttribute('data-testid'), f.under.childElementCount]).toEqual(['acc-groups', 0])
+      expect(f.under.nextElementSibling!.getAttribute('data-testid')).toBe('acc-folds')
+      const fold = f.$('[data-testid="acc-folds"] > .od-arch')
+      expect(fold!.querySelector('[data-fold]')!.getAttribute('data-fold')).toBe('u142')
+      expect(f.margin(fold)).toBe('18px')
+    } finally { f.done() }
+  })
+  it('pin: no search — the squadron headings under rule B keep their own 12', async () => {
+    const f = await first(() => {}, '')
+    try {
+      expect(f.$('[data-testid="acc-folds"]')!.previousElementSibling!.tagName).toBe('HR')
+      expect(f.margin(f.$('[data-testid="acc-folds"] > .od-arch'))).toBe('12px')
+    } finally { f.done() }
+  })
   it('pin: Osprey archived, no search — "Waiting for access" and People above it, the Archived fold under People\'s list keeps its own 12', async () => {
     const f = await first(() => { expect(archivePerson(PID.osprey).bad, 'Osprey archived').toBeNull(); reload() }, '')
     try {
@@ -1009,5 +1030,76 @@ describe('Pass C — the day a posting lands, on a page already open (R4, R8; V3
     await p.press(p.$('#accEdSave'))
     reload()
     expect({ open: !!p.$('.acc-edit'), name: accountOfPid(PID.osprey)?.name, note: notes('Osprey') }).toEqual({ open: false, name: 'us9', note: 1 })
+  })
+})
+
+/* U5 FIX ROUND 1 — FAULT 2 (walker E's U31-7, reproduced by the host on both roads): a posting landing at midnight on a man
+   of ANOTHER squadron whose row is open in "From other squadrons". Saber (master admin) posts Hunter (142's admin, Plan of
+   149) out of 142 from tomorrow, Overseas Sqn; Kestrel (149's admin), on 149's page, opens Hunter's row in the block and
+   picks View, unsaved; past midnight Hunter is archived (his Plan of 149 ended with him): the row closes with his D2730
+   Q13 note — "Hunter’s row changed while it was open, so nothing was saved. Open it again." — as it does for the page's
+   own man archived the same way (Raven, above). The page's `gone` is a delete only. Seen failing first: closed with no
+   note. */
+describe('U5 fix round 1 — a posting landing at midnight on another squadron\'s man with his row open (the contract\'s "The day a posting lands")', () => {
+  const tomorrow = '2026-07-16'
+  it('Hunter (142\'s admin, Plan of 149) out overseas from tomorrow, his row open in the block, View picked — past midnight he is archived: the row closes with the note, nothing written', async () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, tomorrow, 'overseas'), 'setup: Saber posts Hunter out overseas from tomorrow').toBe(true)
+    reload(); signInAs('kestrel'); notify()
+    const p = panel()
+    await p.press(p.inBlock(PID.hunter)!.querySelector('.acc-tap'))
+    await p.press(p.$('.acc-edit[data-short="1"] [data-line="view"]'))
+    expect(p.picked(), 'the premise: View picked in the block').toBe('view')
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { pastMidnight() })
+    expect({ open: !!p.$('.acc-edit'), archived: !!(PEOPLE as any)[PID.hunter]?.archived, viewGiven: levelIn(ACCT.hunter, 'u149', todayIso()) === 'view', note: notes('Hunter'), counted: workOn('userrow') })
+      .toEqual({ open: false, archived: true, viewGiven: false, note: 1, counted: false })
+  })
+  /* the twin roads (pins: each judged by the same one rule — `changed` and on his screen says the note, `gone` is silent) */
+  it('pin: Ranger (142\'s member, View of 149) out overseas from tomorrow, his row open in "View only", None picked — past midnight: closed with the note, nothing written', async () => {
+    signInAs('saber')
+    expect(postOut(PID.ranger, tomorrow, 'overseas'), 'setup: Saber posts Ranger out overseas from tomorrow').toBe(true)
+    reload(); signInAs('kestrel'); notify()
+    const p = panel()
+    await p.press(p.viewBtn())
+    await p.press(p.inView(PID.ranger)!.querySelector('.acc-tap'))
+    await p.press(p.$('.acc-edit[data-short="1"] [data-line="none"]'))
+    expect(p.picked(), 'the premise: None picked in "View only"').toBe('none')
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { pastMidnight() })
+    expect({ open: !!p.$('.acc-edit'), archived: !!(PEOPLE as any)[PID.ranger]?.archived, note: notes('Ranger'), counted: workOn('userrow') })
+      .toEqual({ open: false, archived: true, note: 1, counted: false })
+  })
+  it('pin: Hunter out from tomorrow, Delete, his row open in the block, View picked — past midnight he is deleted: closed without a word (the judge\'s "gone")', async () => {
+    signInAs('saber')
+    expect(postOut(PID.hunter, tomorrow, 'delete'), 'setup: Saber posts Hunter out, Delete, from tomorrow').toBe(true)
+    reload(); signInAs('kestrel'); notify()
+    const p = panel()
+    await p.press(p.inBlock(PID.hunter)!.querySelector('.acc-tap'))
+    await p.press(p.$('.acc-edit[data-short="1"] [data-line="view"]'))
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { pastMidnight() })
+    expect({ open: !!p.$('.acc-edit'), deleted: !!(PEOPLE as any)[PID.hunter]?.deleted, note: notes('Hunter'), counted: workOn('userrow') })
+      .toEqual({ open: false, deleted: true, note: 0, counted: false })
+  })
+  it('pin: Hunter\'s row open in the block, View picked; Saber archives him from 142\'s page; the page redrawn — closed with the note, nothing written', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(p.inBlock(PID.hunter)!.querySelector('.acc-tap'))
+    await p.press(p.$('.acc-edit[data-short="1"] [data-line="view"]'))
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { expect(as('saber', () => archivePerson(PID.hunter).bad), 'Saber archives Hunter').toBeNull(); reload(); notify() })
+    expect({ open: !!p.$('.acc-edit'), viewGiven: levelIn(ACCT.hunter, 'u149', todayIso()) === 'view', note: notes('Hunter'), counted: workOn('userrow') })
+      .toEqual({ open: false, viewGiven: false, note: 1, counted: false })
+  })
+  it('pin: Hunter\'s row open in the block, View picked; Saber makes him a master admin; the page redrawn — closed with the note, nothing written', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(p.inBlock(PID.hunter)!.querySelector('.acc-tap'))
+    await p.press(p.$('.acc-edit[data-short="1"] [data-line="view"]'))
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { expect(as('saber', () => saveAccess(ACCT.hunter, { master: true })), 'Saber makes Hunter a master admin').toBeNull(); reload(); notify() })
+    expect({ open: !!p.$('.acc-edit'), note: notes('Hunter'), counted: workOn('userrow') })
+      .toEqual({ open: false, note: 1, counted: false })
   })
 })

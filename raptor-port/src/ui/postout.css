@@ -79,6 +79,12 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
 #page-admin .od-top + .od-head,
 #page-admin .od-top + [data-testid="acc-groups"]:empty + .od-grp,
 #page-admin .od-top + [data-testid="acc-groups"]:empty + #accArchived{margin-top:18px}
+/* …and a squadron's heading (U5 fix round 1 — walkers E and P: a search matching only another squadron's man who holds
+   nothing of the page's squadron, "▾ 149 · 10 people" first, at the fold's own 12): the first fold of the folds' piece,
+   where nothing else stands between it and the top row — nothing of the page's own, so no rule B above it. The piece has
+   no padding or border, so the fold's margin is the piece's. Older than U5 (U4's search, which hides what does not
+   match). */
+#page-admin .od-top + [data-testid="acc-groups"]:empty + [data-testid="acc-folds"] > .od-arch:first-child{margin-top:18px}
 /* (the form under the top row takes only the page's own looks — .adm-sub's heading, .adm-2col's fields, .acc-note's
    note, and .acc-acts for Add person · Cancel, the opened row's pair, so the same size by the same rule: lesson 103) */
 /* …spaced as the drawing s1-add2-a draws it (D1494, D1495 — the presser's measures, 26 Nov 26): the heading and fields

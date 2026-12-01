@@ -301,6 +301,29 @@ for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as 
     expect(g.first, '"Outgoing" the first line under the top row').toBe(true)
     expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
   })
+  /* …and a squadron heading (U5 fix round 1 — walkers E and P: "▾ 142 · 61 people" on 149's page for "outlaw", "▾ 149 · 10
+     people" on 142's for "rav", each 12px under the top row, the fold's own margin). A search matching only another
+     squadron's man who holds nothing of the page's squadron puts his squadron's heading first: nobody waiting, People's
+     list empty and drawn as nothing, no Archived, Outgoing, Incoming or block, no rule. Saber (master admin, home 142) on
+     142's page: "rav" is Raven (149's WSO) alone — no callsign, sign-in or request on 142 holds it, and Raven holds
+     nothing of 142. The heading's button stands 18px under the top row, as every first line does. Seen failing first
+     (12) on U5's code. */
+  test(`D3004 at ${name}: a squadron's heading first under the top row stands 18px under it (U5 fix round 1)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.fill('#accFind', 'rav')
+    await page.waitForSelector('[data-testid="acc-folds"] .acc-row[data-person="rav9"]')
+    const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-folds"]')
+    const btn = await page.evaluate(() => {
+      const top = document.querySelector<HTMLElement>('#admUsers > .od-top')!
+      const b = document.querySelector<HTMLElement>('[data-testid="acc-folds"] [data-fold]')!
+      return { words: (b.textContent ?? '').trim(), gap: b.getBoundingClientRect().top - top.getBoundingClientRect().bottom }
+    })
+    expect(g.first, 'the squadron heading the first line under the top row').toBe(true)
+    expect(btn.words).toMatch(/^▾ 149 · /)
+    expect(Math.abs(btn.gap - 18), `gap ${btn.gap}`).toBeLessThanOrEqual(0.5)
+  })
 }
 
 /* [MSQ-S2-FILTER-CLIPPED] (found by D3004's walk, F1, 1 Dec 26): with "Nobody matches." alone the Users card is short, and

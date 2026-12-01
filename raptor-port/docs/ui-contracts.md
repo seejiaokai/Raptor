@@ -7392,9 +7392,11 @@ N3 b–e, N4, N13 d–e, D2730 Q4, Q6, D3081–D3086; drawn `docs/mock/2026-12-0
   other squadrons" keeps its heading, its whole count and "Nobody matches." (a class of its own, never a second
   `#accNoMatch`); "▸ View only" stays and opens to nothing. While a search is typed a group with no match hides, as every
   group does.
-- **The first line's gap.** Whichever of People, the Archived fold, Outgoing, Incoming or the block stands first under
-  the top row is 18px under it, the gap "Waiting for access" and the page's "Nobody matches." have (D3004, D3006;
-  `ui/postout.css`, drawing check against the approved drawings).
+- **The first line's gap.** Whichever of People, the Archived fold, Outgoing, Incoming, the block or a squadron's
+  heading stands first under the top row is 18px under it, the gap "Waiting for access" and the page's "Nobody matches."
+  have (D3004, D3006; `ui/postout.css`, drawing check against the approved drawings). A squadron's heading stands first
+  when a search matches only men of other squadrons who hold nothing of the page's ("rav" on 142's page: "▾ 149"); until
+  U5's fix round 1 it stood at its own 12, since U4.
 - **The day a posting lands.** At the page's next draw past midnight the man leaves his group, and the heading goes with
   its last man: a posting with no outcome or SANS leaves him on People, an overseas one archives him (the Archived
   fold), a Delete takes him off, a post-in puts him on People. A row open on him follows him to People, or closes with
