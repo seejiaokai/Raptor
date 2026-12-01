@@ -725,6 +725,20 @@ span.algone:not(.addz):not(.sb-slot){display:inline-block;vertical-align:middle;
 :is(span,b,i,div)[data-alo]:empty:not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{
   content:'';display:inline-block;width:5px;height:5px;max-width:none;margin-left:2px;vertical-align:middle;border:0;border-radius:50%;
   background:var(--alc);box-shadow:0 0 0 1px #0B0D10;pointer-events:none}
+/* ANY BOX WITH A HINT THAT AN AMENDMENT EMPTIED, ON THE BOARD (his D3018 with D3020; the fix list's item 3, 1 Dec 26):
+   a sim's label ("EP SIM"), a Ground item's name, a duty block's label, the day-note box, an R or B showing its
+   suggestion or the standby dash. It keeps its hint in the hint's own colour and wears the remark box's short mark (the
+   rules after this, which still win for the remark and note boxes): its own background line where the words began —
+   solid while the newest, dotted while waiting — then the small dot once older, which it lacked. In the first line's
+   room of a <textarea>, just under the middle of an <input>, as the hintless boxes below; no height added. */
+:is(input,textarea):placeholder-shown:is([data-alc],[data-aln]){text-decoration:none;
+  background-repeat:no-repeat;background-position:6px 15px;background-size:34px 1.5px}
+input:placeholder-shown:is([data-alc],[data-aln]){background-position:6px calc(50% + 6px);background-size:min(34px,calc(100% - 12px)) 1.5px}
+:is(input,textarea):placeholder-shown[data-alc]:not([data-alo]){background-image:linear-gradient(var(--alc),var(--alc))}
+:is(input,textarea):placeholder-shown[data-aln]{background-image:repeating-linear-gradient(90deg,var(--alc) 0 1.5px,transparent 1.5px 3px)}
+:is(input,textarea):placeholder-shown[data-alo]{
+  background-image:radial-gradient(circle,var(--alc) 0 2.5px,#0B0D10 2.5px 3.5px,transparent 3.5px);background-size:7px 7px;background-position:6px 11px}
+input:placeholder-shown[data-alo]{background-position:6px calc(50% + 2px)}
 /* AN EMPTIED REMARK'S BOX ON THE BOARD (his D3020, 30 Nov 26): it keeps its grey "Remarks" hint, with the short mark under
    where the words began — solid while the newest, dotted while waiting, the small dot once older. The box is a
    <textarea>, which draws no ::after, so the mark is the box's own background line, 34px from its left padding, in the

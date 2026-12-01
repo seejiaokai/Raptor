@@ -503,3 +503,26 @@ test('the board: an emptied time keeps its missing-time outline and the waiting 
   expect(got!.on.shadow, 'the outline is the missing-time rule\'s, unchanged').toBe(got!.off.shadow)
   expect([got!.on.w, got!.on.h], 'the box keeps its size').toEqual([got!.off.w, got!.off.h])
 })
+
+/* FIX ITEM 3: on the board a box with a hint that an amendment emptied (a sim's label "EP SIM") showed its line while
+   waiting and newest, then nothing once older; it wears the older dot, the hint keeping its own colour (D3018, D3020) */
+test('the board: an emptied box with a hint wears the older dot once a later amendment is out (fix 3)', async ({ page }) => {
+  await page.setViewportSize(DESK)
+  await login(page)
+  await go(page, 'editsched')
+  await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(800)
+  const key = await page.evaluate(() => ([...document.querySelectorAll('#schedBoard textarea.ain[placeholder][data-bfld]')].find(e => (e as HTMLTextAreaElement).value.trim()) as HTMLElement).dataset.bfld!)
+  await page.evaluate(() => (window as any).closeScheduler?.())
+  await publishMonday(page)
+  await page.evaluate(k => { const w = window as any; w.txtSet(k, ''); w.afterSchedMutate() }, key); await publishAL(page)
+  await page.evaluate(k => { const w = window as any; w.txtSet(k, '09:15'); w.afterSchedMutate() }, OLDER); await publishAL(page)
+  await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(800)
+  const got = await page.evaluate(k => {
+    const e = document.querySelector(`#schedBoard [data-bfld="${k}"]`) as HTMLTextAreaElement
+    const s = getComputedStyle(e), p = getComputedStyle(e, '::placeholder')
+    return { alc: e.getAttribute('data-alc'), alo: e.getAttribute('data-alo'), shown: e.matches(':placeholder-shown'), bg: s.backgroundImage, hint: p.webkitTextFillColor || p.color }
+  }, key)
+  expect([got.alc, got.alo, got.shown], 'AL1 older, the hint showing').toEqual(['1', '1', true])
+  expect(got.bg, 'the older dot').toMatch(/radial-gradient/)
+  expect(got.hint, 'the hint keeps its own colour').not.toBe(LEMON)
+})
