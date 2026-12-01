@@ -83,6 +83,30 @@
         ],
         "createdAt": "2026-11-15T18:53:37.448Z",
         "reason": "agent: a test fixture pins Arial only to measure line fit; nothing a person sees"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "raptor-port/src/ui/scheduler/04-pucks-sections.css"
+        ],
+        "createdAt": "2026-12-01T17:03:38.347Z"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "raptor-port/src/ui/scheduler/03-week.css"
+        ],
+        "createdAt": "2026-12-01T17:03:38.528Z"
+      },
+      {
+        "rule": "layout-transition",
+        "value": "*",
+        "files": [
+          "raptor-port/src/ui/scheduler/03-week.css"
+        ],
+        "createdAt": "2026-12-01T17:03:38.651Z"
       }
     ]
   },
