@@ -139,6 +139,16 @@ input.tm.sadash::placeholder{color:var(--ink-3);opacity:.55}
 .form.cx .fcell i,.form.cx .fcell b{
   text-decoration:line-through;text-decoration-color:rgba(240,85,95,.85);
   text-decoration-thickness:1px;text-decoration-skip-ink:none}
+/* …AND WHILE ITS CANCEL IS AN AMENDMENT'S MARKED CHANGE (round 3's walk, walker A's C9, 2 Dec 26): the amendment's line
+   under the words is a text-decoration too (04-pucks-sections.css), and one element draws one decoration in one colour,
+   so while the CX waited to go out, and while it was the newest amendment, the line took the strike's place and the
+   item read only as "changed". The strike is drawn here as a 1px red band through the middle of the words instead,
+   so both show — the line in the amendment's colour, the strike in its own red; once the amendment is older the line
+   goes (colour only) and the strike above is the decoration again. `clone` carries it across a name broken over lines. */
+.cx :is(.ntx,.t,.itxt,.sub,.rmk,.areacell,.timecell,.ah-note,.nts):is([data-aln],[data-alc]:not([data-alo])),
+.form.cx .fcell :is(i,b):is([data-aln],[data-alc]:not([data-alo])){
+  background-image:linear-gradient(rgba(240,85,95,.85),rgba(240,85,95,.85));background-repeat:no-repeat;
+  background-size:100% 1px;background-position:0 55%;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 /* boxes keep their shape — they read as cancelled by being greyed back. The
    fade above is now opacity ONLY (no row-level grayscale), so the CREW PUCKS
    keep their pilot/RCP hue on a cancelled line (owner, 1 Sep 26 — "can I still

@@ -2213,3 +2213,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The first composed pictures ringed the word "OL" tightly; the ring's white border sat exactly where the underline under the word is, so the picture meant to show "a solid line appears" showed no line at all, and in the line-thickness picture the rings covered both lines. Caught only by opening each composed picture before publishing.
 **Suggested improvement:** In the mock-up guide's marking step: when the question is about a line, edge, underline or outline, ring the thing with a clear margin (at least the line's own offset plus a few pixels) or mark it with a label beside it and no ring; open every composed picture cropped to the marked spot before it goes on the page.
 **Principle:** A highlight must never sit on the detail it highlights; when the detail is a thin line, mark it from outside, and look at the composed picture itself, not the source.
+
+### Observation 1150: A ruling range shared by two branches of one chat line clashes at the merge
+
+**Status:** OPEN
+**Date:** 2 Dec 26
+**Session context:** [AL-LOOK] round 3, chat 233 bringing `main` into `claude/al-look-build-229` (numbered past 1148–1149 on other branches)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the handoff's "ruling range" line, when one chat opens a second branch
+
+**Issue:** Chat 229 held the range D3060–D3079 for this branch, then opened a small side branch (the design checker's ignores) and took D3067 there from the same range. This branch later gave D3067 to another ruling. Both were recorded correctly on their own branches; the clash only showed when `main` came in, and this branch's ruling had to be renumbered (D3072) in every file that named it.
+**Suggested improvement:** In the handoff block's chat-number / range line, when a chat opens a second branch, give that branch a sub-range of its own (or the next free numbers past the range) and write it into both blocks at once; the session-handoff skill's block template names "ranges per branch, not per chat".
+**Principle:** A numbering range belongs to a branch, not to the person or session holding it — two branches drawing from one range collide only at the merge, where renumbering costs the most.
