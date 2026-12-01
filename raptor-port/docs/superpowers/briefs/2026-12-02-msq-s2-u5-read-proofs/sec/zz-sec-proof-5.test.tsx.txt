@@ -1,0 +1,78 @@
+// @vitest-environment jsdom
+/* SECURITY READER (D1411), U5 — probe 5:
+   (a) Outgoing and Incoming hold the page's own men only: postings set on 142's, 149's and 150's men (the doors), each
+       page's two groups read as every viewer (Kestrel, Hunter by his Plan, Saber the master with 142's war loaded, Mako);
+   (b) characterisation (not a claim): his home-fold copy under "▾ 142", View picked, Plan taken by Saber unseen, then
+       ANY redraw (here: Kestrel opens "▸ 150") — what does Save do? (R8: a visible row follows; the ruled behaviour). */
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, third, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad, levelIn, saveAccess, sessionFor, signIn } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { unitsLoad, todayIso, homeOn } from '../state/units'
+import { usersView, NO_FILTER } from './usersfilter-model'
+import { pickSquadron } from '../state/pick'
+import { postOut } from '../leavewar/sync'
+import { notify } from '../state/store'
+import { HOOKS } from '../engine/hooks'
+import { changedWhileOpenWords } from './useraccess-model'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+const notes = (cs: string) => vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === changedWhileOpenWords(cs)).length
+function as<T>(who: Who, write: () => T): T {
+  const ps = SESSION, pm = ME
+  const s = sessionFor(signIn(SIGN[who][0], SIGN[who][1]))
+  if (!s) throw new Error(`no ${who}`)
+  setSession(s); setMe(s.pid)
+  try { return write() } finally { setSession(ps); setMe(pm) }
+}
+function Live() { useVersion(); return <UsersPanel shown /> }
+
+describe('(a) Outgoing and Incoming: the page\'s own men only', () => {
+  it('postings out on Ranger (142), Osprey (149) and Mako (150); each page\'s groups hold only its own', async () => {
+    signInAs('saber'); expect(postOut(PID.ranger, '2026-07-20', 'overseas'), 'Ranger out').toBe(true); reload()
+    signInAs('kestrel'); expect(postOut(PID.osprey, '2026-07-21', 'overseas'), 'Osprey out').toBe(true); reload()
+    signInAs('kestrel'); expect(postOut('rav9', '2026-07-22', 'overseas'), 'Raven out').toBe(true); reload()
+    reload()
+    for (const [who, unit] of [['kestrel', 'u149'], ['hunter', 'u149'], ['saber', 'u149'], ['saber', 'u142'], ['mako', 'u150']] as const) {
+      signInAs(who)
+      const u = unit === 'u150' ? third.u150 : unit
+      if (u !== 'u142' && who !== 'kestrel' && who !== 'mako') await act(async () => { await pickSquadron(u) })
+      const v = usersView(u, todayIso(), '', NO_FILTER)
+      const strays = [...v.outgoing.rows, ...v.incoming.rows].filter(pid => homeOn(pid, todayIso()) !== u)
+      expect({ who, unit: u, strays }).toEqual({ who, unit: u, strays: [] })
+      const page = render(<Live />)
+      const drawn = [...page.container.querySelectorAll<HTMLElement>('#accOutList .acc-row, #accInList .acc-row')].map(r => r.dataset.person!)
+      expect({ who, drawnStrays: drawn.filter(pid => homeOn(pid, todayIso()) !== u) }).toEqual({ who, drawnStrays: [] })
+      cleanup()
+    }
+    /* control: each page's own man is in its Outgoing */
+    expect([usersView('u149', todayIso(), '', NO_FILTER).outgoing.rows, usersView('u142', todayIso(), '', NO_FILTER).outgoing.rows])
+      .toEqual([[PID.osprey, 'rav9'], [PID.ranger]])
+  })
+})
+
+describe('(b) characterisation — the fold copy after an unseen change and any redraw', () => {
+  it('Hunter under "▾ 142", View picked; Saber takes his Plan unseen; Kestrel opens "▸ 150"; Save', async () => {
+    signInAs('kestrel')
+    const page = render(<Live />)
+    const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
+    const press = async (el: Element | null) => { await act(async () => { fireEvent.click(el!) }) }
+    await press($('[data-testid="acc-folds"] [data-fold="u142"]'))
+    await press($(`[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row[data-person="${PID.hunter}"]`)!.querySelector('.acc-tap'))
+    await press($('.acc-edit[data-short="1"] [data-line="view"]'))
+    expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } }))).toBeNull(); reload()
+    await press($(`[data-testid="acc-folds"] [data-fold="${third.u150}"]`))
+    const where = $('.acc-edit')?.closest('.acc-list')?.getAttribute('data-unit') ?? null
+    vi.mocked(HOOKS.toast).mockClear()
+    await press($('#accEdSave'))
+    reload()
+    expect({ where, held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }).toEqual({ where: 'u142', held: 'view', note: 0 })
+    void notify
+  })
+})
