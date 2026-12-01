@@ -652,15 +652,17 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
 
   /* HIS D3018 on the board: any other box an amendment emptied that has NO hint — its builder marks it `.alemp`
      (board-html.ts alEmp) — keeps the same short mark: the box's own background line where the words were, solid while
-     the newest, dotted while waiting, the small dot once older; not while it is being typed in (:focus), not on a box the
-     missing-time outline already marks (.tg-miss, as the week leaves it). Failed before: no such rule. */
+     the newest, dotted while waiting, the small dot once older; not while it is being typed in (:focus). A box the
+     missing-time outline marks (.tg-miss) keeps the mark INSIDE the outline, as the week does — the fix list's item 1
+     (1 Dec 26) replaced the earlier "never over the outline", which left that box with no mark at all; the browser
+     reads it back (e2e/amendbatch.spec.ts). Failed before: no such rule. */
   it('D3018: the board\'s emptied box with no hint — the short mark, from the builder\'s .alemp', () => {
     const r = rules()
     const boxRules = r.filter((x) => parts(x.sel).some((p) => /\.alemp/.test(p)))
     expect(boxRules.length, 'rules for .alemp').toBeGreaterThan(0)
     for (const x of boxRules) for (const p of parts(x.sel)) {
       expect(p, 'never while typed in').toContain(':not(:focus)')
-      if (/input|textarea/.test(p)) expect(p, 'never over the missing-time outline').toContain(':not(.tg-miss)')
+      if (/input|textarea/.test(p)) expect(p, 'the outlined empty time keeps its mark too (fix list item 1)').not.toContain(':not(.tg-miss)')
     }
     /* the working board's cleared area (a typed span): the short line after it, its older mark the dot */
     expect(boxRules.some((x) => parts(x.sel).some((p) => /^span\.alemp:empty/.test(p) && /::after$/.test(p)) && /border-bottom\s*:[^;]*var\(--alc\)/.test(x.body)), 'the span\'s short line').toBe(true)
