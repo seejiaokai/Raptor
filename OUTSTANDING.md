@@ -135,6 +135,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [OIL-EARN-BOARD-TIDY] — the three code reads' tidiness notes on the OIL Earn board change (D489), filed not fixed.
 
 **Leave War**
+- [DOC-ONE-BUTTON] — his D3048 (2 Dec 26): one fixed-width Document button beside Remarks everywhere ("1 file", "3 files", no names); the viewer gains Add and Remove; drawings for his look first; not built.
 - [CAL-DAY-DOTS] — his D3039 (1 Dec 26): a tiny coloured dot under each held day on the small calendar (Pick a range, an input's window), half a dot for a half day — drawn and approved; a day with overlapping inputs shows a dot for each (D3041); not built.
 - [LEAVE-CHANGE-STARTS-CLEAN] — his D3037 (1 Dec 26): any change to a leave removes its remarks and Document, warned first; the grid's Move and the Inputs window's date change keep them today — drawn first; not built.
 - [LW-OLD-FINDS-226] — five older Leave War faults chat 226's walk and reads found (Away line's run sum, lit silent Undo after a Delete, the midnight ring, a press outside an Inputs window, a member keeping the war-approved mark); not built.
@@ -353,6 +354,12 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ### [PERSONAL-INPUTS-BUTTONS-CUT] Edit Schedule's Personal Inputs: a rejected input's buttons run past the card's edge on a desktop (filed 29 Nov 26, chat 199) — OPEN
 - **What he saw (his picture, 29 Nov 26):** Edit Schedule's week on his PC (1536 wide at 125%), the crew panel open: under RMKS, each rejected input's remarks box takes the row's width and its "→ GROUND" · "→ UNAVAIL" buttons follow it, the second cut off at the card's right edge ("→ UN…"). A layout fault of today's app, not of a drawing.
 - **Where it is fixed:** with branch B of the day-window plan (`raptor-port/docs/superpowers/plans/2026-11-28-lw-day-window-plan.md` §4, "To review"), which rebuilds this section: the buttons stand under the name, as the approved drawing and `raptor-port/docs/mock/2026-11-28-day-window-more/img/s08-one-review-desktop.png` draw them, with a browser test that every button of the section stays inside its card at his PC's width with the panel open and closed, a test that fails before the fix. Reproduce on today's `main` first; check View-only Sched and the Scheduler Board for the same.
+
+### [DOC-ONE-BUTTON] One fixed-width Document button everywhere; the viewer adds and removes files (his D3048; filed 2 Dec 26, chat 227) — OPEN
+- His design, approved in words: every place a person attaches Documents shows one button of one fixed width beside Remarks on the same row — "Document" with nothing, lit "1 file" / "3 files" with any, never a name; a tap opens the document viewer (`ui/DocViewer.tsx`) on the first file, "1 of 3" with arrows (the file picker when none); "＋ Add" and "Remove" (the file shown) live in the viewer for whoever may change the entry. Remarks takes the rest of the row and wraps, growing taller (D1333, built).
+- Where: the shared `DocField` (`ui/InputWindow.tsx`, used by the Inputs window, the Leave War's bid windows and day cards through `leavewar/ui/ReqWords.tsx`), the read-only chips (`leavewar/ui/BidPicker.tsx`, `DayList.tsx`), and the viewer. The Medical cards keep their page drawing and number (D966, D967). Every place a Document shows today pictured by chat 227's helper, `raptor-port/docs/mock/2026-12-02-documents-everywhere/`.
+- **First:** the new button and the viewer drawn on the real app at both sizes, beside today's look, for his look (D1625); then a failing test, the build, and a check of every place in that roll-call. Words ("1 file", "Remove") by a fresh Fable (D2441).
+- Narrows D1150 and D1292.
 
 ### [CAL-DAY-DOTS] The small calendar shows what each day already holds — a tiny coloured dot (his D3039; filed 1 Dec 26, chat 227) — OPEN
 - His idea, so a person sees which days are taken before picking dates over them. Approved as drawn on the real app: `raptor-port/docs/mock/2026-12-01-calendar-dots/` (`draw-dots.mjs`, pictures `img/`).
