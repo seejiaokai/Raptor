@@ -2069,3 +2069,16 @@ Met again 30 Nov 26 (chat 223, staging round 4): the plan's card 6 said a jet wi
 **Issue:** The highest ruling number on every branch was read once (D3032), and two rulings were recorded later as D3033 and D3034. Meanwhile a parallel chat had pushed D3033-D3038 on its own branch. The clash was found only when the next ruling was being numbered, and the two had to be renumbered with a guard declaration in the commit trailer block (a trailer separated from Co-Authored-By by a blank line is not read).
 **Suggested improvement:** Read the highest number on every remote branch immediately before writing each new row (after a fetch), not once per session; when two live chats record rulings the same day, agree number ranges by message at the first ruling. The renumber steps: commit with `Docs-guard-allow: D<old>` lines in the same trailer block as Co-Authored-By, then run the rulings command.
 **Principle:** A shared counter read once goes stale while other writers run; read it at the moment of use, or reserve a range up front.
+
+### Observation 1146: A screen-reader check counts by the browser's own accessibility tree, and reads the FOCUSED element
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** chat 232, the WALK bug check of [AL-LOOK]'s screen-reader words (D3066); 1145 is held on another open branch, so this is numbered past it
+**Skill:** New skill candidate: accessibility walk (or a section of the bug-check order's §7 walk)
+**Type:** open-source
+**Phase/Area:** walking what a screen reader is told
+
+**Issue:** The build's unit tests read the hidden words off the seat that holds them and passed; the walk's read-through also passed. Only a scenario that pressed Tab and read the focused element found that the words sat beside the focusable element, so a keyboard or swipe user heard the name alone. Separately, counting the words by searching Playwright's aria-snapshot text gave counts lower than the marks drawn (the snapshot merges lines, and a button's own wording matched), which looked like a regression until the browser's own accessibility tree (CDP) showed one word set per mark on every face.
+**Suggested improvement:** In a walker's brief for any spoken-words change: (1) read what is announced for the element that takes focus, by Tab and by the platform's "next item", not only the page read top to bottom; (2) count by the browser's own accessibility tree (Chromium's CDP Accessibility domain), using snapshot text only for wording.
+**Principle:** Hidden words for assistive technology belong to the element a person lands on; test them there, and measure with the platform's own accessibility tree rather than a text search over a rendering of it.
