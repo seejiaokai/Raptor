@@ -718,6 +718,28 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
     expect(generic.sel, 'the read-only pill (a span) keeps its own colours').toContain(':not(.sbi-ty)')
   })
 
+  /* the rules that draw a colour, tried against a real element: every comma part (not a pseudo-element's) that selects it */
+  const colours = (e: Element, prop: RegExp) => rules().filter((x) => prop.test(x.body))
+    .flatMap((x) => parts(x.sel)).filter((p) => !/::/.test(p)).filter((p) => { try { return e.matches(p) } catch { return false } })
+  const COLOUR = /(^|;)\s*(color|-webkit-text-fill-color)\s*:\s*var\(--alc\)/
+  const make = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; document.body.appendChild(d); return d.firstElementChild as Element }
+
+  /* HIS D3063 (1 Dec 26): a late request WAITING to go out shows its words in its amendment's colour with the dotted line
+     on Edit Schedule as View-only Sched's working copy already drew it — on the Unavailable row and on a Ground Programme
+     row alike. Failed before: Edit Schedule's name is a <button>, which the word rules do not name, and its colour rule
+     named only a request once out (data-alc), so its "OL" stayed grey over the coloured dotted line. */
+  it('D3063: a waiting late request\'s words in the colour with the dotted line, on Edit Schedule as on View-only Sched', () => {
+    const edit = make('<button class="ntx inpedit" data-inpedit="i1" data-alp="1" data-aln="1">OL</button>')
+    const view = make('<span class="ntx" data-alp="1" data-aln="1">OL</span>')
+    const ground = make('<span class="ntx txed" contenteditable="true" data-txt="gr:2.2.prog" data-alp="1" data-aln="1">MEETING</span>')
+    try {
+      for (const [face, e] of [['Edit Schedule\'s Unavailable name', edit], ['View-only Sched\'s working copy', view], ['a Ground Programme row', ground]] as const) {
+        expect(colours(e, COLOUR).length, `${face}: in the amendment's colour`).toBeGreaterThan(0)
+        expect(rules().some((x) => /underline\s+dotted\s+var\(--alc\)/.test(x.body) && parts(x.sel).some((p) => !/::/.test(p) && e.matches(p))), `${face}: the dotted line`).toBe(true)
+      }
+    } finally { for (const e of [edit, view, ground]) e.parentElement!.remove() }
+  })
+
   /* [AL-LOOK] STEP 7 (his D2976, D3014): the Traffic button is a <button>, which the word rules do not name — its own rules
      give it the colour and the line, solid while newest, dotted while waiting, none once older. Failed before: none. */
   it('step 7: a changed Traffic — the button\'s word in the colour, solid newest, dotted waiting', () => {

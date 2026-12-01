@@ -1059,8 +1059,10 @@ below, this wins; they are kept for their history and marked.**
   from it — not while typed in, not over the missing-time outline (`.tg-miss`). A typed-name sim row's emptied seat:
   the week's small place after the name on the board too (D3011). A deleted row: no mark (D3012). None in the board's
   OIL view (D3019). `html.ts goneAttr`, `goneTail`, `rowGone`, `goneSpots`, `storesGone`.
-- **A request filed after publishing:** while waiting, the dotted line under its name (the pill keeping its colours,
-  D2981); once out, marked as any change of the amendment that carried it (D3013, narrowing D1784 —
+- **A request filed after publishing:** while waiting, its name's words in the amendment's colour with the dotted line
+  on Edit Schedule and View-only Sched's working copy alike, on its Unavailable row as on a Ground Programme row (D3063 —
+  Edit Schedule's name is a button, coloured by `button.ntx.inpedit[data-aln]`); on the board the dotted line under its
+  words, the pill keeping its colours (D2981); once out, marked as any change of the amendment that carried it (D3013, narrowing D1784 —
   `publish.ts inpAlAttr`, `html.ts unavMarkAtt`). A record replaced since by an identical one (a Leave War re-file,
   `inputs.ts frozenInputMatch`'s `same`) keeps the mark on the working face through the pair; a re-file a later
   amendment then froze is not marked on either face (named limit, as a cascade's replacement and a man split out).

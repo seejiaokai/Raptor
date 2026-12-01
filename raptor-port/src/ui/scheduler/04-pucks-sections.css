@@ -681,8 +681,12 @@ button.inpedit[data-aln],
    keeping their own text and background colours (D2981: never today's dotted box round the pill; the generic colour
    rule names neither — the read-only board's pill, a span, is left out of it by name). ONCE OUT (his D3013, 30 Nov 26):
    marked as any change of its amendment — on the week its words in the colour, the solid line while that amendment is
-   the newest, colour only after; on the board the pill keeps its own colours and gets the line (html.ts unavMarkAtt). */
-button.ntx.inpedit[data-alc]{color:var(--alc)}   /* the week's name (.ntx), never the board's pill */
+   the newest, colour only after; on the board the pill keeps its own colours and gets the line (html.ts unavMarkAtt).
+   WAITING, on Edit Schedule too (his D3063, 1 Dec 26): its words in the amendment's colour with the dotted line, as
+   View-only Sched's working copy draws its name (a span, which the word rules colour) and as every other waiting
+   change looks — Edit Schedule's name is a button, so this rule names it; the board's pill keeps its own colours
+   (D2981). */
+button.ntx.inpedit[data-alc],button.ntx.inpedit[data-aln]{color:var(--alc)}   /* the week's name (.ntx), never the board's pill */
 button.inpedit[data-alc]:not([data-alo]),
 .sbi-ty[data-alc]:not([data-alo]){
   text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
