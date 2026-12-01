@@ -108,7 +108,7 @@ minutes without one (D3008).
      a reply of his — if one came, follow step 7. Otherwise take the recommended jobs, each question at its
      recommended answer, and the recommended Low or Medium — except a design question: its picture was sent but
      never seen, so the piece it governs waits, as a skipped question does (step 7), and is named in the morning
-     (the agent's reading of D3008 beside D541, D853, D1625 — put to him). His hours count from his `/overnight`
+     (his D3080, beside D541, D853, D1625). His hours count from his `/overnight`
      message (the agent's reading: he gave them as the time he is away). Then steps 8 and 9, without ending the turn.
    - **An answer taken this way is not his ruling:** it is never recorded as one. The night's block lists each,
      "taken at its recommendation, no reply (D3008)", and the morning report puts each back to him as a question
