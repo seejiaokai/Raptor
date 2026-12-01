@@ -68,7 +68,10 @@ const sent = (door: string) => spy.calls.filter(c => c[0] === door)
 /* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
    folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
    stands in both, People first in the page's order (the U3 brief's decision 1) */
-const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
+/* (U5's Pass B1 — the orchestrator's answer D3: "From other squadrons" is a container of its own, between People and the
+   folds; a Plan or View holder of the page's squadron stands there and under his home's heading, the block first in the
+   page's order — so "wherever he stands" reads it too) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-others"], [data-testid="acc-folds"])'
 withThird()
 let appPage: ReturnType<typeof render> | null = null
 afterEach(() => {

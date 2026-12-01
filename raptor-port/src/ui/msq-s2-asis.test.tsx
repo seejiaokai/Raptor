@@ -31,8 +31,10 @@ import { globalUndo, globalRedo } from '../undo/timeline'
 
 /* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
    folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
-   stands in both, People first in the page's order (the U3 brief's decision 1) */
-const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
+   stands in both, People first in the page's order (the U3 brief's decision 1). (U5's Pass B1 — the orchestrator's answer
+   D3: "From other squadrons" is a container of its own, between them; a Plan or View holder of the page's squadron
+   stands there and under his home's heading, the block first in the page's order) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-others"], [data-testid="acc-folds"])'
 withThird()
 afterEach(() => cleanup())
 
@@ -274,14 +276,16 @@ describe('5. the page as it must stay (V37; §19.3 and §19.12 "Stays"; D322, D2
     for (const pid of shown) expect(P(pid).seat, P(pid).cs).toBe('FCP')
     expect(shown, 'the kept rows in the list\'s own order').toEqual(all.filter(pid => shown.includes(pid)))
   })
-  it('pin: "Plans 149" in the filter on 149\'s page finds its Plan holder, Hunter (D2400)', async () => {
+  /* (re-pointed by name at U5's Pass B1 — the U5 brief's R3, D2652 N3 e: the Plan holder stands in "From other
+     squadrons", People none; the tick finds him there, D2400 "stays as built") */
+  it('pin: "Plans 149" in the filter on 149\'s page finds its Plan holder, Hunter (D2400) — in "From other squadrons", People emptied (re-pointed at U5 B1)', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.press('#accFilter')
     const chips = p.$$('#accFilterPanel [data-fgroup="role"] .fchip').map(c => c.textContent)
     expect(chips).toContain('Plans 149')
     await p.press('#accFilterPanel [data-ftick="role:plans"]')
-    expect(p.rows()).toEqual([PID.hunter])
+    expect([p.rows(), p.$$('#accOtherList .acc-row').map(r => r.dataset.person)]).toEqual([[], [PID.hunter]])
   })
   it('pin: the signed-in admin\'s own row does not open', async () => {
     signInAs('hunter')

@@ -69,6 +69,14 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
    gap "Waiting for access" has, as the drawing s2-07 has it, not q2-recA's 12): the same 18, so either first line under
    the top row stands at one gap; never the in-list line under People's column heads, never under the Add form's rule */
 #page-admin .od-top + #accNoMatch{margin-top:18px}
+/* …and whatever else stands first under it (his D3004, D3006 — "one gap for the page's first line, whichever line it
+   is"; S2's step U5, Pass B1 — the brief's R7, O6, Pass 0's item 28): "People · n" (a search typed, nobody waiting — it
+   stood at the top row's own 12) and "From other squadrons" (a search matching only a man of another squadron — People's
+   list, empty, drawn as nothing, stands between them) at the same 18; and the Archived fold where a search matches only
+   an archived man (the orchestrator's read of B1 — it stood at its own 12). Never under the Add form's rule. */
+#page-admin .od-top + .od-head,
+#page-admin .od-top + [data-testid="acc-groups"]:empty + .od-grp,
+#page-admin .od-top + [data-testid="acc-groups"]:empty + #accArchived{margin-top:18px}
 /* (the form under the top row takes only the page's own looks — .adm-sub's heading, .adm-2col's fields, .acc-note's
    note, and .acc-acts for Add person · Cancel, the opened row's pair, so the same size by the same rule: lesson 103) */
 /* …spaced as the drawing s1-add2-a draws it (D1494, D1495 — the presser's measures, 26 Nov 26): the heading and fields
@@ -96,9 +104,8 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
 #page-admin .adm-note.od-showing{margin:2px 0 8px}
 #page-admin .od-clear{background:none;border:none;padding:0;font:inherit;color:var(--accent,#3cc0e6);text-decoration:underline;cursor:pointer}
 #page-admin .od-clear:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
-/* a master admin's squadrons, each under its own heading ("142 · 61", "149 · 10" — D2270, picture nfc) */
-#page-admin .adm-sub.od-grphead{margin:6px 0 4px}
-#page-admin .adm-sub.od-grphead.next{margin:14px 0 4px}
+/* (a master admin's per-squadron headings, `.adm-sub.od-grphead`, went with the Squadron tick at U3 — his D2654 E8; their
+   rules, read by nothing since, removed at U5's Pass B1) */
 #page-admin .od-list{border-top:none}
 #page-admin .od-cols{display:flex;gap:6px 10px;align-items:center;padding:0 0 6px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600;border-bottom:1px solid var(--edge)}
 #page-admin .od-cols .od-grow{flex:1 1 0}
@@ -126,6 +133,21 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
 #page-admin .od-arch{margin-top:12px}
 #page-admin .od-arch>.abtn{font-size:12px}
 #page-admin .od-arch .od-list{margin-top:8px}
+/* "FROM OTHER SQUADRONS" — A GROUP WITH A HEADING THAT FOLDS (S2's step U5, Pass B1 — the brief's R2, R7; built as chat
+   230's drawings built it, its REPORT §"The one drawing" and n191's draw-s2-lib.mjs build(), checked against s2-23 within
+   about 1px): the group 24px under what is above it; its heading the page's own (.adm-sub, as "People · 10") holding a
+   plain button at least 28 tall, the fold mark 12 wide with 6 after it, the heading 2px above its list (none when
+   folded); the empty line (and his D3085's "Nobody matches.") 6px under the heading; "View only" the squadron folds' pill,
+   12px under the named rows, 8px where no rows stand above it. Outgoing and Incoming take the same in Pass C. */
+#page-admin .od-grp{margin-top:24px}
+#page-admin .od-grp>.adm-sub.od-ghead{margin:0 0 2px}
+#page-admin .od-grp>.adm-sub.od-ghead.od-shut{margin:0}
+#page-admin .od-fold{display:flex;align-items:center;width:100%;min-height:28px;padding:0;margin:0;background:none;border:0;cursor:pointer;
+  font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;text-align:left}
+#page-admin .od-fold:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+#page-admin .od-mk{font-size:12px;letter-spacing:0;width:12px;margin-right:6px;flex:0 0 auto;line-height:1}
+#page-admin .od-grp>.adm-note.od-gline{margin:6px 0 0}
+#page-admin .od-grp>:not(.od-list)+.od-arch{margin-top:8px}
 /* `.acc-row.od-row-on`: scheduler.css's `.acc-row` padding (8px 0) loads later at the same weight — without the second
    class the opened row widened by its margin while its boxes followed it past the pane's edge (the phone e2e, 27 Sep 26) */
 #page-admin .acc-row.od-row-on{background:var(--panel-2);margin:0 -10px;padding:8px 10px;border-radius:10px;border-bottom-color:transparent}

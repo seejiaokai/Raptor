@@ -69,12 +69,15 @@ function panel() {
      the top row itself holds what he typed in the search, so two searches are compared on what lies under it */
   const under0 = () => [...page.container.children].filter(c => c.id !== 'accTop' && c.id !== 'accAddBlock').map(c => c.outerHTML).join('')
   /* what the page draws, top to bottom, by the parts named in R1: the top row, Waiting, a rule, People, Archived, a fold,
-     "Nobody matches." — read from the markup in document order */
-  const parts = () => [...page.container.querySelectorAll<HTMLElement>('#accTop, #accWaitHead, h4.adm-sub, hr.adm-sep, #accArchived, [data-fold], #accNoMatch, #accAddBlock')]
-    .filter(e => !(e.matches('h4.adm-sub') && e.closest('#accAddBlock')))
+     "Nobody matches." — read from the markup in document order. (U5's Pass B1 adds the new folds by their `data-group`
+     — "group:others" for "From other squadrons", "group:viewonly" for its "View only" — whose heading is an h4 holding
+     that button, so the h4 itself is not read twice: a helper widened, no expectation changed by it) */
+  const parts = () => [...page.container.querySelectorAll<HTMLElement>('#accTop, #accWaitHead, h4.adm-sub, hr.adm-sep, #accArchived, [data-fold], [data-group], #accNoMatch, #accAddBlock')]
+    .filter(e => !(e.matches('h4.adm-sub') && (e.closest('#accAddBlock') || e.querySelector('[data-group]'))))
     .map(e => e.id === 'accTop' ? 'top' : e.id === 'accAddBlock' ? 'add' : e.id === 'accWaitHead' ? 'waiting'
       : e.matches('hr') ? 'rule' : e.id === 'accArchived' ? 'archived' : e.id === 'accNoMatch' ? 'nobody'
-        : e.matches('[data-fold]') ? `fold:${e.dataset.fold}` : e.textContent!.startsWith('People') ? 'people' : `h4:${e.textContent}`)
+        : e.matches('[data-fold]') ? `fold:${e.dataset.fold}` : e.matches('[data-group]') ? `group:${e.dataset.group}`
+          : e.textContent!.startsWith('People') ? 'people' : `h4:${e.textContent}`)
   return { $, $$, fold, under, rowIn, ownRow, press, find, typeIn, pickLine, pressed, under0, parts, away }
 }
 const merlinArchived = () => {
@@ -97,41 +100,52 @@ const tick = async (p: ReturnType<typeof panel>, k: string) => {
   await p.press(p.$('#accFilter'))
 }
 
+/* (RE-POINTED BY NAME AT U5'S PASS B1 — the U5 brief's R1, V31 and its §7 "Re-point U4's V31": "From other squadrons" and
+   its "View only" stand after the Archived fold, so rule B follows the block; on 142 the block stands empty, "Nobody from
+   another squadron plans or views 142.", N13 e. Outgoing and Incoming come between in Pass C) */
 describe('V31 — the order, top to bottom, and its two rules (R1; D2650, D2652 N13; j6-*)', () => {
   for (const who of ['kestrel', 'hunter'] as const) {
-    it(`${who} on 149's page, an archived man there: the top row, Waiting, rule A, People, Archived, rule B, 142, 150`, async () => {
+    it(`${who} on 149's page, an archived man there: the top row, Waiting, rule A, People, Archived, "From other squadrons" and its "View only", rule B, 142, 150 (re-pointed at U5 B1)`, async () => {
       merlinArchived()
       signInAs(who)
       if (who !== 'kestrel') await pick('u149')
       const p = panel()
-      expect(p.parts()).toEqual(['top', 'waiting', 'rule', 'people', 'archived', 'rule', 'fold:u142', `fold:${third.u150}`])
+      expect(p.parts()).toEqual(['top', 'waiting', 'rule', 'people', 'archived', 'group:others', 'group:viewonly', 'rule', 'fold:u142', `fold:${third.u150}`])
     })
   }
-  it('Saber (master admin) on his own 142: the top row, Waiting, rule A, People, rule B, 149, 150 — never a rule between People and the folds\' rule', async () => {
+  it('Saber (master admin) on his own 142: the top row, Waiting, rule A, People, the empty "From other squadrons", rule B, 149, 150 — never a rule between People and the folds\' rule (re-pointed at U5 B1)', async () => {
     signInAs('saber')
     const p = panel()
-    expect(p.parts()).toEqual(['top', 'waiting', 'rule', 'people', 'rule', 'fold:u149', `fold:${third.u150}`])
+    expect(p.parts()).toEqual(['top', 'waiting', 'rule', 'people', 'group:others', 'rule', 'fold:u149', `fold:${third.u150}`])
   })
 })
 
 describe('the two rules, each combination (F9; the orchestrator\'s answer 3)', () => {
-  it('Kestrel: Hunter\'s callsign (People and 142) — B only; Ranger\'s (a fold only) — none, the fold first under the top row; Osprey\'s (People only) — none; "zzqq" — none', async () => {
+  /* (re-pointed by name at U5's Pass B1 — the U5 brief's R1–R3: Hunter's callsign finds him in "From other squadrons" (no
+     longer on People) and under 142, B between them; Ranger's in "View only" (the block open on it) and under 142, B
+     between them; a fold alone matching is Mako's callsign, under 150 — 150's own admin, holding nothing of 149; R6,
+     a block man leaving his home fold's rows while a search is typed, is Pass B2's) */
+  it('Kestrel: Hunter\'s callsign (the block and 142) — B only; Ranger\'s ("View only" and 142) — B only; Mako\'s (a fold only) — none, the fold first under the top row; Osprey\'s (People only) — none; "zzqq" — none (re-pointed at U5 B1)', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.find('hunter')
-    expect(p.parts()).toEqual(['top', 'people', 'rule', 'fold:u142'])
+    expect(p.parts()).toEqual(['top', 'group:others', 'rule', 'fold:u142'])
     await p.find('ranger')
-    expect(p.parts()).toEqual(['top', 'fold:u142'])
+    expect(p.parts()).toEqual(['top', 'group:others', 'group:viewonly', 'rule', 'fold:u142'])
+    await p.find('mako')
+    expect(p.parts()).toEqual(['top', `fold:${third.u150}`])
     await p.find('osprey')
     expect(p.parts()).toEqual(['top', 'people'])
     await p.find('zzqq')
     expect(p.parts()).toEqual(['top', 'nobody'])
   })
-  it('two requests waiting and Ranger\'s callsign: Waiting, rule A, then 142 — never two rules in a row', async () => {
+  /* (re-pointed by name at U5's Pass B1 — as above: a fold alone matching is Mako's callsign now that Ranger matches in the
+     block too) */
+  it('two requests waiting and Mako\'s callsign (a fold only): Waiting, rule A, then 150 — never two rules in a row (re-pointed at U5 B1)', async () => {
     twoAsk()
     const p = panel()
-    await p.find('ranger')
-    expect(p.parts()).toEqual(['top', 'waiting', 'rule', 'fold:u142'])
+    await p.find('mako')
+    expect(p.parts()).toEqual(['top', 'waiting', 'rule', `fold:${third.u150}`])
   })
 })
 
@@ -237,13 +251,15 @@ describe('his answers of 30 Nov 26 (D2992–D2995) — built, no longer held', (
     await p.find('merlin')
     expect([p.parts(), p.$$('#accArchList .acc-row').map(r => r.dataset.person), p.$('#accArchToggle')!.getAttribute('aria-expanded')]).toEqual([['top', 'archived'], ['mer9'], 'true'])
   })
-  it('D2994 (a): Pilots ticked and Ranger\'s callsign — no People heading, no Showing line, no "Nobody matches.", "Filter · 1" lit, 142 open on Ranger, no Waiting, no 150', async () => {
+  /* (re-pointed by name at U5's Pass B1 — the U5 brief's R2: Ranger, a pilot holding View of 149, also stands in "From
+     other squadrons"' "View only", which his match opens, the block with it; rule B then stands over 142. R6 is B2's) */
+  it('D2994 (a): Pilots ticked and Ranger\'s callsign — no People heading, no Showing line, no "Nobody matches.", "Filter · 1" lit, the block\'s "View only" and 142 open on Ranger, no Waiting, no 150 (re-pointed at U5 B1)', async () => {
     signInAs('kestrel')
     const p = panel()
     await tick(p, 'seat:Pilots')
     await p.find('ranger')
     expect({ parts: p.parts(), line: p.$('#accShowing'), nobody: p.$('#accNoMatch'), filter: p.$('#accFilter')!.textContent, f142: p.under('u142') })
-      .toEqual({ parts: ['top', 'fold:u142'], line: null, nobody: null, filter: 'Filter · 1', f142: [PID.ranger] })
+      .toEqual({ parts: ['top', 'group:others', 'group:viewonly', 'rule', 'fold:u142'], line: null, nobody: null, filter: 'Filter · 1', f142: [PID.ranger] })
   })
   it('pin: D2994 (b): Personnel ticked, no search — "People · n", its Showing line and its own "Nobody matches." under its column heads, as today', async () => {
     signInAs('kestrel')

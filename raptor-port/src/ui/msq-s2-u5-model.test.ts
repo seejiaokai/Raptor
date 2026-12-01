@@ -348,18 +348,78 @@ describe('People\'s own pieces, not yet drawn (C1; Pass 0\'s D7, D8)', () => {
   })
 })
 
-describe('pin: the page\'s output unchanged by Pass A (decision 3; Pass 0\'s D1)', () => {
-  it('Kestrel on 149, five postings set, with and without "hun": People\'s rows own ∪ Plan holders, the folds not deduplicated, U5\'s places empty in `order`, `nobody` and `rules` as U4\'s', () => {
+/* RE-POINTED BY NAME IN PASS B1 (the orchestrator's answers D1, D2, D8 to Pass 0; the brief's R3 — D2652 N3 e, V31): Pass
+   A pinned the page's output unchanged; Pass B1 switches it — People is the squadron's own (Hunter out of 149's People,
+   so "Showing n of m" counts the page's own men alone), and the block and "View only" enter `order` (so `nobody` and
+   `rules` read them). Outgoing and Incoming stay out of `order` until Pass C, the movers still on People (C1), and the
+   home folds are not yet deduplicated while a search is typed (R6 — Pass B2's). */
+describe('pin, re-pointed in Pass B1: the page\'s output with the block on it (decision 3; Pass 0\'s D1, D2, D8; R3)', () => {
+  it('Kestrel on 149, five postings set, with and without "hun": People\'s rows the squadron\'s own (movers still on it until Pass C), the folds not deduplicated (R6 is B2\'s), the block and "View only" in `order`, Outgoing and Incoming not yet', () => {
     fivePostings()
     const v = view('u149')
-    expect(cs(v.groups[0]!.rows)).toEqual(['Condor', 'Falcon', 'Gannet', 'Harrier', 'Heron', 'Hunter', 'Kestrel', 'Merlin', 'Osprey', 'Raven', 'Shrike'])
-    expect([v.people, v.shown, v.of, v.line]).toEqual([10, 11, 11, null])
-    expect(v.order.filter(g => ['outgoing', 'incoming', 'others'].includes(g.key)).map(g => [g.key, g.onPage, g.rows, g.shows, g.open, g.count]))
-      .toEqual([['outgoing', false, [], false, false, 0], ['incoming', false, [], false, false, 0], ['others', false, [], false, false, 0]])
-    expect(v.order.map(g => g.key)).toEqual(['waiting', 'people', 'archived', 'outgoing', 'incoming', 'others', 'sqn:u142', `sqn:${third.u150}`])
+    expect(cs(v.groups[0]!.rows)).toEqual(['Condor', 'Falcon', 'Gannet', 'Harrier', 'Heron', 'Kestrel', 'Merlin', 'Osprey', 'Raven', 'Shrike'])
+    expect([v.people, v.shown, v.of, v.line]).toEqual([10, 10, 10, null])
+    expect(v.order.filter(g => ['outgoing', 'incoming'].includes(g.key)).map(g => [g.key, g.onPage, g.rows, g.shows, g.open, g.count]))
+      .toEqual([['outgoing', false, [], false, false, 0], ['incoming', false, [], false, false, 0]])
+    expect(v.order.map(g => g.key)).toEqual(['waiting', 'people', 'archived', 'outgoing', 'incoming', 'others', 'viewonly', 'sqn:u142', `sqn:${third.u150}`])
     expect([v.nobody, v.rules]).toEqual([false, { a: true, b: true }])
     const h = view('u149', 'hun')
-    expect([cs(h.groups[0]!.rows), cs(h.folds.find(f => f.unit === 'u142')!.rows)], 'Hunter on People and under 142').toEqual([['Hunter'], ['Hunter']])
-    expect([h.nobody, h.rules, h.order.filter(g => g.shows).map(g => g.key)]).toEqual([false, { a: false, b: true }, ['people', 'sqn:u142']])
+    expect([cs(h.groups[0]!.rows), cs(h.others.rows), cs(h.folds.find(f => f.unit === 'u142')!.rows)], 'Hunter in the block and under 142, not on People')
+      .toEqual([[], ['Hunter'], ['Hunter']])
+    expect([h.nobody, h.rules, h.order.filter(g => g.shows).map(g => g.key)]).toEqual([false, { a: false, b: true }, ['others', 'sqn:u142']])
+  })
+})
+
+/* S2'S STEP U5, PASS B1 — THE MODEL'S SWITCH (the brief's §3 R1–R3, R7; §7 "Pass B"; Pass 0's D1, D2, D8): "From other
+   squadrons" and its "View only" join the page's one ordered list after Incoming (R1), so "Nobody matches." and the two
+   rules read them; People is the squadron's own (R3). Each seen failing first on the model as Pass A left it. */
+describe('Pass B1 — the block in the page\'s order; People the squadron\'s own (R1, R3; D2652 N3 e, N13; V31)', () => {
+  it('Kestrel on 149, no search: the order holds "others" then "viewonly" after Incoming; shown — Waiting, People, the block, "View only", 142, 150; "View only" closed, the block open (D2650, D2652 N3 c)', () => {
+    signInAs('kestrel')
+    const v = view('u149')
+    expect(v.order.map(g => g.key)).toEqual(['waiting', 'people', 'archived', 'outgoing', 'incoming', 'others', 'viewonly', 'sqn:u142', `sqn:${third.u150}`])
+    expect(v.order.filter(g => g.shows).map(g => g.key)).toEqual(['waiting', 'people', 'others', 'viewonly', 'sqn:u142', `sqn:${third.u150}`])
+    const o = v.order.find(g => g.key === 'others')!, vo = v.order.find(g => g.key === 'viewonly')!
+    expect([o.open, o.count, cs(o.rows), vo.open, vo.count, cs(vo.rows), vo.parent]).toEqual([true, 3, ['Hunter', 'Saber'], false, 1, ['Ranger'], 'others'])
+  })
+  it('People\'s rows: no man of another squadron — Hunter (142\'s admin, Plan of 149) not on them; "People · 10" unchanged (R3, V31)', () => {
+    signInAs('kestrel')
+    const v = view('u149')
+    expect([v.groups[0]!.rows.includes(PID.hunter), v.groups[0]!.rows.includes(PID.saber), v.people]).toEqual([false, false, 10])
+  })
+  it('"Showing n of m" counts the page\'s own men alone — Pilots: "Showing 5 of 10", not U3\'s "6 of 11" (D8; [MSQ-S2-U3-LEADS] lead 3 changed)', () => {
+    signInAs('kestrel')
+    const v = view('u149', '', PILOTS)
+    expect([v.shown, v.of, v.line]).toEqual([5, 10, 'Showing 5 of 10'])
+  })
+  it('"Plans 149" alone: People empty — "Showing 0 of 10"; the block keeps its Plan holder, Hunter (R3; D2306, D2400)', () => {
+    signInAs('kestrel')
+    const v = view('u149', '', { seat: [], cat: [], role: ['plans'] })
+    expect([v.groups[0]!.rows, v.line, cs(v.others.rows), v.order.find(g => g.key === 'people')!.shows]).toEqual([[], 'Showing 0 of 10', ['Hunter'], true])
+  })
+  it('"Nobody matches." reads the block: "zzqq" — nobody; "rang" (Ranger only in "View only") — not nobody, the block, "View only" and 142 shown, rule B over 142', () => {
+    signInAs('kestrel')
+    expect(view('u149', 'zzqq').nobody).toBe(true)
+    const r = view('u149', 'rang')
+    expect([r.nobody, r.order.filter(g => g.shows).map(g => g.key), r.rules]).toEqual([false, ['others', 'viewonly', 'sqn:u142'], { a: false, b: true }])
+  })
+  it('rule B: the block hidden and nothing else but a fold shown — none ("mako" on 149: Mako, 150\'s own admin, holds nothing of 149)', () => {
+    signInAs('kestrel')
+    const m = view('u149', 'mako')
+    expect([m.order.filter(g => g.shows).map(g => g.key), m.rules]).toEqual([[`sqn:${third.u150}`], { a: false, b: false }])
+  })
+  it('Saber on his own 142: the empty block on the page with no search, shown, count 0; "View only" not on the page (D2652 N13 e)', () => {
+    signInAs('saber')
+    const v = view('u142')
+    const o = v.order.find(g => g.key === 'others')!, vo = v.order.find(g => g.key === 'viewonly')!
+    expect([o.onPage, o.shows, o.count, vo.onPage, vo.shows]).toEqual([true, true, 0, false, false])
+  })
+  it('withPage carries the block into `order` with the page\'s own state — folded by his tap, and held open on a row in "View only" (decision 5)', () => {
+    signInAs('kestrel')
+    const v0 = view('u149')
+    const shutBlock = withPage(v0, '', shut({ [OTHERS]: false }))
+    expect([shutBlock.order.find(g => g.key === 'others')!.open, shutBlock.order.find(g => g.key === 'viewonly')!.open]).toEqual([false, false])
+    const held = withPage(v0, '', { folds: { tap: { [OTHERS]: false }, q: {} }, held: VIEW_ONLY })
+    expect([held.order.find(g => g.key === 'others')!.open, held.order.find(g => g.key === 'viewonly')!.open]).toEqual([true, true])
   })
 })

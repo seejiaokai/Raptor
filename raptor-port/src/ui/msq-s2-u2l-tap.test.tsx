@@ -75,8 +75,11 @@ describe('a tap on one of D2808\'s four lines (§3.7): opens nothing, enters not
   })
   /* U3 (decision 11, R8 — D2730 Q4's last branch): the pin "changes at U3" turned into the rule's test. Hunter, made a
      master admin, holds no Plan of 149, but he is a live man of 142, so 149's page carries his row in 142's fold: the
-     tap enters 149's Admin → Users, opens "▾ 142" and rings him there, and the line is read. */
-  it('"Plan of 149 ended: made a master admin · Saber" (master admin) — Kestrel (149\'s own admin) taps it: 149\'s Admin → Users, "▾ 142" opened, Hunter (142\'s admin, now a master admin) ringed', async () => {
+     tap enters 149's Admin → Users, opens "▾ 142" and rings him there, and the line is read.
+     (RE-POINTED BY NAME AT U5'S PASS B1 — the U5 brief's R2, R9; his D2652 N3 d, D2730 Q4: made a master admin, Hunter is
+     a master admin of another squadron, so he stands in 149's "From other squadrons" as well as under 142 — and a line
+     that lands on a man standing in the block rings him in the block; "▸ 142" stays folded as he left it.) */
+  it('"Plan of 149 ended: made a master admin · Saber" (master admin) — Kestrel (149\'s own admin) taps it: 149\'s Admin → Users, Hunter (142\'s admin, now a master admin) ringed in "From other squadrons", "▸ 142" left folded (re-pointed at U5 B1)', async () => {
     signInAs('saber')
     expect(setMaster(ACCT.hunter, true).ok).toBe(true)
     expect(ACCOUNTS_LIST.find(a => a.id === ACCT.hunter)?.master, 'the premise: made one').toBe(true)
@@ -86,8 +89,8 @@ describe('a tap on one of D2808\'s four lines (§3.7): opens nothing, enters not
     expect(UNIT, 'the premise: Kestrel on his own 149').toBe('u149')
     expect(lineOpens(n, 'entered'), 'lineOpens: his row, in 142\'s fold').toBe('admin')
     await pressLine(n)
-    const row = $(`#page-admin [data-testid="acc-folds"] .od-list[data-unit="u142"] .acc-row[data-person="${PID.hunter}"]`)
+    const row = $(`#page-admin [data-testid="acc-others"] #accOtherList .acc-row[data-person="${PID.hunter}"]`)
     expect({ unit: UNIT, page: CURPAGE, fold: $('#page-admin [data-fold="u142"]')?.getAttribute('aria-expanded') ?? null, ringed: !!row?.classList.contains('acc-ring'), unread: isUnread(n, PID.kestrel) })
-      .toEqual({ unit: 'u149', page: 'admin', fold: 'true', ringed: true, unread: false })
+      .toEqual({ unit: 'u149', page: 'admin', fold: 'false', ringed: true, unread: false })
   })
 })

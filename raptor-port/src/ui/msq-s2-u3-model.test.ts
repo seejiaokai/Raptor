@@ -60,9 +60,12 @@ describe('R1 — one folded group for each other squadron, live men only', () =>
     expect(foldOf('u149', third.u150)!.head).toBe('150 · 1 person')
     expect(foldOf('u149', third.u150)!.rows).toEqual([PID.mako])
   })
-  it('decision 1: Hunter (142\'s admin, Plan of 149) stays on 149\'s People and stands under 142 too', () => {
+  /* (RE-POINTED BY NAME AT U5'S PASS B1 — the U5 brief's R3, his D2652 N3 e and N4, V31: a Plan holder leaves 149's People
+     for "From other squadrons"; he still stands under 142 too) */
+  it('decision 1, as U5 moves it: Hunter (142\'s admin, Plan of 149) stands in 149\'s "From other squadrons", not on People, and under 142 too (re-pointed at U5 B1)', () => {
     signInAs('kestrel')
-    expect(inGroups('u149', PID.hunter), 'on People').toBe(true)
+    expect(inGroups('u149', PID.hunter), 'not on People').toBe(false)
+    expect(view('u149').others.rows, 'in the block').toContain(PID.hunter)
     expect(foldOf('u149', 'u142')!.rows, 'under 142').toContain(PID.hunter)
   })
   it('Osprey (149\'s member) archived: in no group seen from 142\'s or 150\'s page, 149\'s count leaves him out, and 142\'s Archived fold never holds him (R6)', () => {
@@ -138,11 +141,13 @@ describe('R4 — a man of another squadron is found by his callsign only (D2730 
     expect(inGroups('u149', PID.osprey, 'osp')).toBe(true)
     expect(inGroups('u149', PID.osprey, 'us9')).toBe(true)
   })
-  it('Hunter\'s (142\'s admin, Plan of 149) sign-in "ad2" on 149\'s page finds him neither on People nor under 142; "hunt", his callsign, finds him in both', () => {
+  /* (re-pointed by name at U5's Pass B1 — the U5 brief's R3, R5: his People copy is now his row in "From other squadrons",
+     matched by his callsign only, as every man of another squadron is) */
+  it('Hunter\'s (142\'s admin, Plan of 149) sign-in "ad2" on 149\'s page finds him neither in the block nor under 142; "hunt", his callsign, finds him in both (re-pointed at U5 B1)', () => {
     signInAs('kestrel')
-    expect(inGroups('u149', PID.hunter, 'ad2'), 'not on People by his sign-in').toBe(false)
+    expect(view('u149', 'ad2').others.rows.includes(PID.hunter), 'not in the block by his sign-in').toBe(false)
     expect(inFolds('u149', PID.hunter, 'ad2'), 'nor under 142').toBe(false)
-    expect(inGroups('u149', PID.hunter, 'hunt'), 'on People by his callsign').toBe(true)
+    expect(view('u149', 'hunt').others.rows.includes(PID.hunter), 'in the block by his callsign').toBe(true)
     expect(foldOf('u149', 'u142', 'hunt')!.rows, 'under 142 by his callsign').toContain(PID.hunter)
   })
   it('pin: on his own squadron\'s page a man is still found by his sign-in (Hunter, "ad2", on 142\'s page)', () => {

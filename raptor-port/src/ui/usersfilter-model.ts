@@ -9,8 +9,9 @@
      filter governs, the folded groups' men included, whether a group is open or not (the U3 brief's decision 14 — Astra
      7). Role — by his account, as his row's badge reads it (accounts.ts isAdminAccount): "Member" a sign-in that is not
      an admin's; "Admin" an admin who is not a master admin (the drawing's one role each — Saber shows under "Master
-     admin"); "Plans 149" a man of another squadron holding Plan of the page's squadron that day (R-O4 — the Plan holders
-     the list carries); "Master admin". A man with no sign-in holds no role, so a Role tick hides him.
+     admin"); "Plans 149" a man of another squadron holding Plan of the page's squadron that day (R-O4 — since U5's Pass
+     B1 the Plan holders "From other squadrons" carries, People holding none: the brief's R3); "Master admin". A man with
+     no sign-in holds no role, so a Role tick hides him.
    - THE SQUADRON TICK IS RETIRED (his D2654 E8, narrowing D2270 and D2631): every page shows the squadron in view open
      and each other squadron as one folded group of its live men at the page's foot, for everyone, a master admin too —
      "▸ 142 · 38 people" (D2629, D2652 N13 c), in the one order, his home first, then by number (D2730 Q1). To change
@@ -89,9 +90,10 @@ export interface UsersGroup { unit: string; rows: string[] }
 export interface UsersFold { unit: string; head: string; count: number; rows: string[]; matched: boolean }
 /* THE PAGE'S ONE ORDERED LIST OF GROUPS (S2's step U4 — his D2647, D2650, D2652 N13; his answers D2992–D2995 of 30 Nov
    26; the brief docs/superpowers/briefs/2026-11-30-msq-s2-u4-brief.md §3 R1–R5, §5 Pass A): the one answer the page
-   draws, U5 fills and U6's jumps read. Top to bottom: Waiting, People, the Archived fold, U5's three places (Outgoing,
-   Incoming, "From other squadrons" — always empty in U4, never on the page), then each other squadron's fold in the one
-   order (D2730 Q1). For each:
+   draws, U5 fills and U6's jumps read. Top to bottom: Waiting, People, the Archived fold, U5's places (Outgoing and
+   Incoming — empty, never on the page, until U5's Pass C draws them; "From other squadrons" and its "View only",
+   `parent` 'others' — entered by U5's Pass B1, placesOf below), then each other squadron's fold in the one order (D2730
+   Q1). For each:
    - `onPage` — would it be drawn with no search: Waiting and People always; the Archived fold while an archived man of
      the page passes the ticks (`archivedAll` — today's rule, the orchestrator's answer 2 of U4's Pass 0); a squadron's
      fold while it has anyone live (U3's decision 4); U5's three never, in U4;
@@ -139,9 +141,12 @@ export interface UsersPage { waiting?: number; folds?: FoldChoices; held?: strin
 export const foldIsOpen = (at: string, matched: boolean, fo: FoldChoices, searching: boolean, held: string | null, open0 = false): boolean =>
   at === held || (held !== null && FOLD_PARENT.get(held) === at)
     || (searching ? (fo.q[at] ?? (matched || (fo.tap[at] ?? open0))) : (fo.tap[at] ?? open0))
-/* the list worked out from what usersView has already read — no second walk, no second match (R5) */
+/* the list worked out from what usersView has already read — no second walk, no second match (R5); "From other squadrons"
+   and its "View only" (`block` — placesOf's answers, U5's Pass B1) entered in it where the page draws them, so "Nobody
+   matches." and the two rules read them (Pass 0's D1: a group joins them in the pass that draws it) */
 function pageOrder(
   v: { searching: boolean; rows: string[]; people: number; archived: string[]; archivedAll: number; folds: UsersFold[] }, page: UsersPage,
+  block: { others: PageGroup; viewOnly: PageGroup },
 ): { order: PageGroup[]; nobody: boolean; rules: { a: boolean; b: boolean } } {
   const { searching } = v
   const fo = page.folds ?? NO_CHOICES, held = page.held ?? null, waiting = page.waiting ?? 0
@@ -154,7 +159,7 @@ function pageOrder(
     { key: 'waiting', onPage: true, rows: [], shows: !searching || waiting > 0, open: true, count: waiting },
     { key: 'people', onPage: true, rows: v.rows, shows: shows(true, v.rows), open: true, count: v.people },
     fold('archived', ARCHIVED, v.archivedAll > 0, v.archived, v.archivedAll),
-    none('outgoing'), none('incoming'), none('others'),
+    none('outgoing'), none('incoming'), block.others, block.viewOnly,
     ...v.folds.map(x => fold(`sqn:${x.unit}`, x.unit, true, x.rows, x.count)),
   ]
   /* (the searched groups — every group but Waiting) */
@@ -170,21 +175,22 @@ function pageOrder(
 export function withPage(v: UsersView, query: string, page: UsersPage): UsersView {
   const searching = !!String(query ?? '').trim()
   const listed = (g: PageGroup, count = g.count): Listed => ({ rows: g.rows, count })
+  const places = placesOf({
+    outgoing: listed(v.outgoing), incoming: listed(v.incoming),
+    named: listed(v.others, v.others.count - v.viewOnly.count), viewOnly: listed(v.viewOnly),
+  }, searching, page)
   return {
     ...v,
-    ...pageOrder({ searching, rows: v.groups[0]?.rows ?? [], people: v.people, archived: v.archived, archivedAll: v.archivedAll, folds: v.folds }, page),
-    ...placesOf({
-      outgoing: listed(v.outgoing), incoming: listed(v.incoming),
-      named: listed(v.others, v.others.count - v.viewOnly.count), viewOnly: listed(v.viewOnly),
-    }, searching, page),
+    ...pageOrder({ searching, rows: v.groups[0]?.rows ?? [], people: v.people, archived: v.archived, archivedAll: v.archivedAll, folds: v.folds }, page, places),
+    ...places,
   }
 }
 /* U5'S PLACES (S2's step U5, Pass A — its brief's §3 R2, R4, R7; Pass 0's D1): Outgoing, Incoming, "From other
    squadrons" and its "View only", each answered as `order`'s groups are — `onPage`, `rows` (the search and the ticks
    applied, whatever the fold state), `shows`, `open` (the one fold rule, its default open but for "View only"), `count`
-   (whole — no search, no tick: D2652 N13 j, and his D3085's "its whole count"). Held on fields of their own on the view
-   — `order`, `nobody` and `rules` stay as U4 built them until the pass that draws each enters it there (B1 the block,
-   C Outgoing and Incoming).
+   (whole — no search, no tick: D2652 N13 j, and his D3085's "its whole count"). Held on fields of their own on the view,
+   and entered in `order` (so in `nobody` and `rules`) by the pass that draws each: the block and "View only" by B1
+   (pageOrder's `block`), Outgoing and Incoming by C.
    - Outgoing, Incoming: on the page while anyone is in them (D2652 N13 e — an empty one hidden, heading and all); with
      no search shown even when a tick empties it (his D3085: its heading, its whole count and "Nobody matches.").
    - "From other squadrons": always on the page (N13 e — the heading with no count and its one grey line when nobody);
@@ -206,9 +212,10 @@ function placesOf(l: { outgoing: Listed; incoming: Listed; named: Listed; viewOn
     viewOnly: { ...group('viewonly', VIEW_ONLY, l.viewOnly, l.viewOnly.count > 0, false), parent: 'others' },
   }
 }
-/* PEOPLE OF THE SQUADRON'S OWN (S2's step U5, Pass A — the orchestrator's C1, Pass 0's D7 and D8; not yet read by the
-   page): `rows` — the search and the ticks applied, A to Z; `count` — "People · n"; "Showing n of m" over People alone,
-   `of` the rows the search keeps with no tick (D8 — search-narrowed, as today) */
+/* PEOPLE OF THE SQUADRON'S OWN (S2's step U5, Pass A — the orchestrator's C1, Pass 0's D7 and D8; `own` is what the
+   page's `groups` holds since Pass B1, `alone` read from Pass C): `rows` — the search and the ticks applied, A to Z;
+   `count` — "People · n"; "Showing n of m" over People alone, `of` the rows the search keeps with no tick (D8 —
+   search-narrowed, as today) */
 export interface PeopleList { rows: string[]; count: number; shown: number; of: number; line: string | null }
 export interface UsersView {
   /* (U4 — above) the page's groups in their one order; "Nobody matches." alone (`nobody` — a search typed and no
@@ -218,7 +225,7 @@ export interface UsersView {
   order: PageGroup[]
   nobody: boolean
   rules: { a: boolean; b: boolean }
-  groups: UsersGroup[]          // the page's own list: its squadron's men and its Plan holders, one group
+  groups: UsersGroup[]          // the page's own list: its squadron's men, one group (U5's Pass B1 — R3: the Plan holders are the block's)
   folds: UsersFold[]            // each other squadron with anyone live, in the one order (D2730 Q1)
   archived: string[]            // the Archived fold's rows — the page's own squadron's men only — search and ticks applied
   archivedAll: number           // its count on the fold's button: ticks applied, no search
@@ -226,21 +233,19 @@ export interface UsersView {
   shown: number; of: number     // the rows shown, of those the list would show with no Seat, CAT or Role tick
   line: string | null           // "Showing 1 of 61" (· Clear drawn beside it), or null with nothing ticked
   cats: string[]                // the CAT chips: the CATs held by everyone the filter governs, a ticked one kept
-  /* (U5, Pass A — above: placesOf, PeopleList; not yet read by the page) */
+  /* (U5 — above: placesOf, PeopleList. The block and "View only" drawn since Pass B1, also in `order`; Outgoing,
+     Incoming and `alone` read by the page from Pass C) */
   outgoing: PageGroup           // "▾ Outgoing · 4": the squadron's own men with a posting out still to come, by date (D3083)
   incoming: PageGroup           // "▾ Incoming · 1": the squadron's own men with a post-in still to come, by date (D3083)
   others: PageGroup             // "▾ From other squadrons · 3": its named rows (Plan holders, master admins); count all
   viewOnly: PageGroup           // "▸ View only · 1 person", inside the block (`parent` 'others')
-  own: PeopleList               // People with the Plan holders out (Pass B1 — N3 e, V31)
+  own: PeopleList               // People with the Plan holders out (Pass B1 — N3 e, V31): what `groups` now holds
   alone: PeopleList             // …and the men in Outgoing and Incoming out too (Pass C — his D3081)
 }
 export function usersView(unit: string, iso: string, query: string, f: UsersFilter, page: UsersPage = {}): UsersView {
   const l = usersListOf(unit, iso, query), all = usersListOf(unit, iso, '')
   const searching = !!String(query ?? '').trim()
   const kept = (ls: string[]) => [...new Set(ls)].sort(byCs).filter(pid => keeps(f, pid, unit, iso))
-  /* the page's own list: its squadron's men and the Plan holders of it, A to Z (D322) */
-  const before = [...new Set([...l.own, ...l.planners])]
-  const rows = kept(before)
   /* each other squadron with anyone live (decision 4: none, no group), in the one order */
   const fl = foldsOf(unit, iso, query), live = fl.filter(x => x.count > 0)
   const folds: UsersFold[] = inSquadronOrder(live.map(x => x.unit), iso).map(u => {
@@ -265,9 +270,13 @@ export function usersView(unit: string, iso: string, query: string, f: UsersFilt
   const ahead = new Map(all.own.map(pid => [pid, postingAheadOf(pid)] as const))
   const moving = (ls: string[], dir: 'in' | 'out') => ls.filter(pid => ahead.get(pid)?.dir === dir)
   const byDate = (ls: string[]) => [...ls].sort((x, y) => ahead.get(x)!.date.localeCompare(ahead.get(y)!.date))
-  /* (U5 — People's own pieces: a Plan holder whose home cannot be read stays on People, as built — Pass 0's D6) */
+  /* THE PAGE'S OWN LIST — PEOPLE IS THE SQUADRON'S OWN (U5's Pass B1 — his D2652 N3 e, the brief's R3, V31): its
+     squadron's men, A to Z (D322); the Plan holders of it stand in "From other squadrons" instead. A Plan holder whose
+     home cannot be read stays on People, as built (Pass 0's D6) — he stands in no block and no fold. "Showing n of m"
+     counts these alone (Pass 0's D8 — U3's lead 3, "Showing 6 of 11" under "People · 10", gone) */
   const inBlock = new Set(blkAll.named)
   const ownBefore = [...new Set([...l.own, ...l.planners.filter(pid => !inBlock.has(pid))])]
+  const rows = kept(ownBefore)
   const movers = new Set([...moving(all.own, 'out'), ...moving(all.own, 'in')])
   const peopleOf = (searched: string[], count: number): PeopleList => {
     const r = kept(searched)
@@ -280,7 +289,7 @@ export function usersView(unit: string, iso: string, query: string, f: UsersFilt
     viewOnly: { rows: kept(blk.viewOnly), count: blkAll.viewOnly.length },
   }, searching, page)
   return {
-    ...pageOrder({ searching, rows, people: l.count, archived, archivedAll, folds }, page),
+    ...pageOrder({ searching, rows, people: l.count, archived, archivedAll, folds }, page, places),
     ...places,
     own: peopleOf(ownBefore, l.count),
     alone: peopleOf(ownBefore.filter(pid => !movers.has(pid)), l.count - movers.size),
@@ -289,8 +298,8 @@ export function usersView(unit: string, iso: string, query: string, f: UsersFilt
     archived,
     archivedAll,
     people: l.count,
-    shown: rows.length, of: before.length,
-    line: n ? `Showing ${rows.length} of ${before.length}` : null,
+    shown: rows.length, of: ownBefore.length,
+    line: n ? `Showing ${rows.length} of ${ownBefore.length}` : null,
     cats: CAT_ORDER.filter(c => held.has(c)).concat([...held].filter(c => !CAT_ORDER.includes(c)).sort()),
   }
 }

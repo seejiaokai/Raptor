@@ -198,6 +198,66 @@ for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as 
   })
 }
 
+/* S2'S STEP U5, PASS B1 — HIS D3004 AND D3006, "one gap for the page's first line, whichever line it is" (the U5 brief's
+   R7 and O6; Pass 0's item 28 — "People · n" first under the top row stood about 12px from its foot, the top row's own
+   margin; the orchestrator's answer to it): with a search typed and nobody waiting, "People · n" stands first under the
+   top row, and with a search that matches only a man of another squadron "From other squadrons" does — each 18px from
+   the top row's foot to its box, as "Waiting for access" and "Nobody matches." stand. Desktop and his iPhone's width.
+   Saber (master admin, home 142) signed in. "hunter" on 142's page is Hunter (142's admin) alone — no other callsign or
+   sign-in on 142 holds it, and no request waits. On 149's page (picked in the Schedules menu at a desktop's width, then
+   the width set) "saber" is Saber alone: in "From other squadrons" (a master admin of another squadron, D2652 N3 d) and
+   under "▸ 142", never on 149's People (149's sign-ins are ad9 and us9). Seen failing first on the page before B1. */
+const firstUnderTop = (page: Page, sel: string) => page.evaluate(s => {
+  const top = document.querySelector<HTMLElement>('#admUsers > .od-top')!
+  const el = document.querySelector<HTMLElement>(s)
+  /* the first thing drawn under the top row (an empty list drawn as nothing is passed over, as the eye passes it) */
+  const after = [...document.querySelectorAll<HTMLElement>('#admUsers > *')]
+  const next = after.slice(after.indexOf(top) + 1).find(e => e.getBoundingClientRect().height > 0)
+  return { there: !!el, first: !!el && next === el, gap: el ? el.getBoundingClientRect().top - top.getBoundingClientRect().bottom : null }
+}, sel)
+for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as const) {
+  test(`D3004 at ${name}: "People · n" first under the top row stands 18px under it (U5 B1)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.fill('#accFind', 'hunter')
+    await page.waitForSelector('#accList [data-person="prowler"]')
+    const g = await firstUnderTop(page, '#admUsers > .od-head')
+    expect(g.first, '"People · n" the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  test(`D3004 at ${name}: "From other squadrons" first under the top row stands 18px under it (U5 B1)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 864 })
+    await login(page)
+    await page.locator('#sqnMenuBtn:visible').first().click()
+    await page.locator('#sqnMenu .sqm-row', { hasText: '149' }).first().click()
+    await page.setViewportSize({ width: w, height: h })
+    await users(page)
+    await page.fill('#accFind', 'saber')
+    await page.waitForSelector('[data-testid="acc-others"] [data-person="stiff"]')
+    const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-others"]')
+    expect(g.first, '"From other squadrons" the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  /* …and the Archived fold (the orchestrator's read of B1, 1 Dec 26: one gap whatever line stands first — it stood at the
+     top row's own 12). Saber archives Hex (142's member — the seed's `rocky`, sign-in "hex"), as [ONE-DOOR] does; then
+     "hex", which no other callsign, sign-in or request holds (only Hex's callsign and his own sign-in), matches him alone:
+     nobody waiting, People's list empty and drawn as nothing, no block, no squadron fold — "▾ Archived · 1" stands first. */
+  test(`D3004 at ${name}: the Archived fold first under the top row stands 18px under it (U5 B1)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.locator('#accList [data-person="rocky"] .acc-tap').click()
+    await page.click('#accEdArchive')
+    await expect(page.locator('#accList [data-person="rocky"]')).toHaveCount(0)
+    await page.fill('#accFind', 'hex')
+    await page.waitForSelector('#accArchList [data-person="rocky"]')
+    const g = await firstUnderTop(page, '#admUsers > #accArchived')
+    expect(g.first, 'the Archived fold the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+}
+
 /* [MSQ-S2-FILTER-CLIPPED] (found by D3004's walk, F1, 1 Dec 26): with "Nobody matches." alone the Users card is short, and
    the card's frame — which hides what sticks out so its corners stay round — cut the open Filter panel off after "Seat",
    its other ticks out of reach. Every tick and "Clear all" must be the thing under its own centre, on a desktop and his
