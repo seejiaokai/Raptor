@@ -129,3 +129,25 @@ and adjusted by a fresh Fable 5.2 (D2441). Saved by the host from the same helpe
 - **Odd 2:** 142's fold now counts 62 people (Viper added). Hunter stays hidden from People (R3). On the phone, the
   opened card is a few pixels wider than the group — the app's own look.
 - Scripts: `u5-stage-tr.mjs`, `u5-draw-tr.mjs`; `u5-build.mjs` changed to clone the tag. Page v2 publishes these.
+
+
+## Redraw under D3081 — his "one place", 1 Dec 26 (page v3; card 58 withdrawn)
+
+Saved by the host from the same helper's hand-back (script `u5-draw-d3081.mjs`; `u5-build.mjs` gained a People-count
+clone — the app's heading hidden, a copy with its number changed):
+- **The rule drawn:** a man with a posting out set stands only under Outgoing, a man arriving only under Incoming, never
+  in People as well; his row there is his full People row, cloned whole (sign-in or "no sign-in", both dots, badge,
+  amber tag, "you"); People's count leaves him out; a search finds him once.
+- **q57-rec1 / q57-alt1 (out3):** "People · 6" — Condor, Falcon, Gannet, Harrier, Kestrel, Osprey. Raven, Shrike, Merlin
+  only under "▾ Outgoing · 3", by date (rec1) and A to Z (alt1); Heron, whose post-in date of 14 Dec is ahead, only under
+  "▾ Incoming · 1" (Incoming too, his "One place" to "One place (Incoming too)"). The count is 6, not the 7 the ruling's
+  example gave: that example counted only the three going out. Outgoing ringed.
+- **q60-rec1 / q60-alt1 (out2, Pilots ticked):** "Filter · 1"; "People · 8"; "Showing 5 of 8" (the app's own line, its
+  numbers changed from "6 of 11" to People alone: Hunter out by R3, the two leavers out). Pilots shown: Condor, Harrier,
+  Kestrel, Merlin, Osprey. rec1 "▾ Outgoing · 2" with "Nobody matches." (People's own line, cloned); alt1 nothing under it.
+- **q61-rec1 / q61-alt1 (out3, Outgoing folded by hand, then "Rav"):** People has no match, so it is not drawn at all —
+  U4's search rule as built ("Nobody matches." only when nothing on the page matches; Raven matches under Outgoing).
+  Outgoing stands first under the top row (R7's 18px). rec1 open on Raven's full row; alt1 "▸ Outgoing · 3" folded, the
+  only thing under the top row.
+- **Odd:** in alt1 the search shows no name until Outgoing is opened; the heading keeps its full count (3) while
+  searching, as in the first drawing; on the phone a full row's amber tag takes a third line, as People's row does.

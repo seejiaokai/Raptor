@@ -111,6 +111,16 @@ export function build(spec) {
     while ((n = tw.nextNode())) n.textContent = n.textContent.replace(spec.showing[0], spec.showing[1])
     s0.insertAdjacentElement('afterend', c); hideEl(s0)
   }
+  /* D3081 (one place): People's own heading counts the men left in it - a clone with its number changed, the app's
+     heading hidden; the clone wears data-u5-people so a frame can start at it */
+  if (spec.peopleCount) {
+    const h0 = q('#admUsers .od-head h4.adm-sub'); const c = h0.cloneNode(true); c.removeAttribute('id'); c.dataset.u5Drawn = '1'; c.dataset.u5People = '1'
+    const [from, to] = spec.peopleCount; let hit = false
+    const tw = document.createTreeWalker(c, NodeFilter.SHOW_TEXT); let n
+    while ((n = tw.nextNode())) if (!hit && n.textContent.includes(from)) { n.textContent = n.textContent.replace(from, to); hit = true }
+    out.peopleHead = hit ? c.textContent.trim() : 'NOT FOUND in ' + h0.textContent.trim()
+    h0.insertAdjacentElement('afterend', c); hideEl(h0)
+  }
   document.activeElement?.blur?.()
   return out
 }
