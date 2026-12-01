@@ -18,7 +18,7 @@ import { rowElsewhere, isoDayWords } from '../engine/weekstash'
    click that follows it read one test */
 import { WARN, sevOf, chipOf, dashOf, traceOf, traceLeads, traceChip, traceIx, tracesOn, restTraceEntries, chipText, wlbl, WCODE, SEVWORD, CHIP_LABEL, ordinal, withOfficialWarn, officialWarn, fltNoLen, fltNoLenMsg, versionFaceWarn, withVersionWarn } from '../engine/validate'
 import { availByWave, personBusy, dayOff, dayEngaged, personWarns, dayTasked } from '../engine/avail'
-import { SCHED, alAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds, dayHasChanges, inpAlAttr } from '../engine/publish'
+import { SCHED, alAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, dayVersions, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds, dayHasChanges, inpAlAttr } from '../engine/publish'
 import { timeGapsOf } from '../engine/timegaps'
 import { verSeq, dayIso, isValidVerId } from '../engine/verid'
 import { rosterOf } from '../engine/roster'
@@ -1421,10 +1421,32 @@ export function intimeLineHTML(t:any){
    each line and its ✕ sit in a row of their own carrying the line's move address and the board's six-dot grip, so
    ui/rowdrag.ts carries it as it carries any dense row. The line and its ✕ stay next-door siblings inside the row,
    which is all textedit.ts and the ✕ handler ask of them. */
-export function intimesInner(w:any,ek?:any,grip?:boolean){
+/* [AL-LOOK] THE WALK'S FAULT 3 (1 Dec 26; his D2977, D2618, D2619) — A CHANGED IN-TIME LINE IS MARKED ALONE. A wave's
+   lines are filed under ONE key, `it:<day>.<wave>` (ui/textedit.ts), so its mark used to sit on the whole block: the
+   unchanged line beside the changed one, the ✕ buttons and the warning under them were all underlined. The mark goes on
+   the words that changed: each line not found among the lines of the version before the amendment — the version before
+   ALn for a published mark (that face's own book, inside a look back too), the issued version on screen for a waiting
+   one — carries the key's mark; a line found there (once each, by its shown form, so a legacy "1200H" matches "12:00H")
+   carries none. Where no line's words differ — a line deleted, or the lines only put in another order — every line left
+   carries it, so the change still shows (a choice put to him with the fix). The block keeps only a mark that is no amendment's (a
+   draft day's "OG" tag, as before). `block` is the block's attributes, `lines` each line's. */
+export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
+  const lines:any[]=(w&&w.intimes)||[], a=alAttr(`it:${di}.${gi}`)
+  if(!/ data-al[cn]=/.test(a))return {block:a,lines:lines.map(()=>'')}
+  const n=+((a.match(/ data-alc="(\d+)"/)||[])[1]||0)
+  const ver=n?dayVersions(di).find((v:any)=>v!=='live'&&verSeq(v)===n-1):dayCurVer(di)
+  const snap:any=ver!=null?daySnapOf(di,ver):null
+  const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
+  const bw=(w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi]
+  const base=((bw&&bw.intimes)||[]).map((t:any)=>intimeLineHTML(t))
+  const out=lines.map((t:any)=>{const i=base.indexOf(intimeLineHTML(t));if(i<0)return a;base.splice(i,1);return ''})
+  return {block:'',lines:out.some(Boolean)?out:lines.map(()=>a)}
+}
+export function intimesInner(w:any,ek?:any,grip?:boolean,marks?:string[]){
   return ((w&&w.intimes)||[]).map((t:any,i:number)=>{
-    if(!ek)return `<span>${intimeLineHTML(t)}</span>`;
-    const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}">${intimeLineHTML(t)}</span>`
+    const m=(marks&&marks[i])||''
+    if(!ek)return `<span${m}>${intimeLineHTML(t)}</span>`;
+    const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t)}</span>`
       +`<button class="itx" data-itdel="${ek}|${i}" title="Remove this ${REPORTING_LABEL} line" aria-label="Remove this ${REPORTING_LABEL} line">✕</button>`;
     return grip?`<div class="itrow" data-move="mv:it.${ek.replace('|','.')}.${i}"><span class="sb-grip" title="Drag to move this line">⠿</span>${pair}</div>`:pair;
   }).join('')
@@ -2033,8 +2055,9 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
          dropped the whole block with no way back (owner, 21 Aug 26). Standalone
          waves are excluded: a shift briefs nothing, and a typed in-time there
          would silently move waveWindows. interactions.ts owns the click. */
-      if(w.intimes&&w.intimes.length)
-        h+=`<div class="intimes${ed?' iedit':''}" data-warnkey="it:${di}.${gi}"${alAttr(`it:${di}.${gi}`)} ${ed?`data-intimes="${di}|${gi}"`:''}>${intimesInner(w,ed?`${di}|${gi}`:null)}</div>`;
+      /* the mark on the changed line's words alone, never the block (the walk's fault 3: itMarks) */
+      if(w.intimes&&w.intimes.length){const im=itMarks(di,gi,w);
+        h+=`<div class="intimes${ed?' iedit':''}" data-warnkey="it:${di}.${gi}"${im.block} ${ed?`data-intimes="${di}|${gi}"`:''}>${intimesInner(w,ed?`${di}|${gi}`:null,false,im.lines)}</div>`;}
       h+=sa
         ? `<div class="cols formcols"><span>${esc(w.label||'')}<br>SHIFT</span><span class="c-c">${SA_TIME_HEAD[0]}</span><span class="c-c sa-se">${SA_TIME_HEAD[1]}</span><span>FCP / RCP</span><span>RMKS</span></div>`
         : `<div class="cols formcols"><span>CS<br>MSN</span><span class="c-c">${WEEK_TIME_HEAD[0]}</span><span class="c-c">${WEEK_TIME_HEAD[1]}</span><span>FCP / RCP</span><span>RMKS</span></div>`;

@@ -434,4 +434,44 @@ for (const [label, vp] of [['phone', PHONE], ['desktop', DESK]] as const) {
     expect((await line(`#eWeek .day[data-day="0"] .stgone`)).map(x => [x.alc, x.style]), 'once out, the newest: solid').toEqual([['1', 'solid']])
     expect(area).toBeTruthy()
   })
+
+  /* FAULT 3 (his D2977, D2618, D2619): one in-time line typed over on a published day marked the whole block — the line
+     left as it was, the ✕ buttons and the warning under them underlined, the changed words keeping their cream. Only the
+     changed line's words take the colour and the line now, its bold time too */
+  test(`${label}: one changed in-time line — only its words take the colour and the line (walk fault 3)`, async ({ page }) => {
+    await page.setViewportSize(vp)
+    await login(page)
+    await go(page, 'editsched')
+    await publishMonday(page)
+    await page.waitForTimeout(300)
+    const first = page.locator('#eWeek .day[data-day="0"] .itline').first()
+    await first.click()
+    await page.keyboard.press('ControlOrMeta+a')
+    await page.keyboard.type('0945H: FIRST WAVE VL IN TIME + WX/NOTAMS')
+    await page.keyboard.press('Tab')
+    /* the caret leaves the block (as every cell, the block the caret is in is not redrawn under it) */
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+    await page.waitForTimeout(600)
+    const read = (root: string) => page.evaluate(root => {
+      const b = document.querySelector(`${root} .day[data-day="0"] .intimes, ${root} .intimes`) as HTMLElement
+      const lines = [...b.querySelectorAll(':scope > span:not(.reporting-feedback), .itline')] as HTMLElement[]
+      const look = (e: Element) => { const s = getComputedStyle(e); return { line: s.textDecorationLine, style: s.textDecorationStyle, fill: s.webkitTextFillColor } }
+      return { block: look(b).line, lines: lines.map(l => ({ ...look(l), bold: l.querySelector('b') ? getComputedStyle(l.querySelector('b')!).webkitTextFillColor : null })),
+        others: [...b.querySelectorAll('.itx,.reporting-feedback,.sb-grip')].map(e => look(e).line) }
+    }, root)
+    for (const [where, root] of [['Edit Schedule', '#eWeek'], ['the board', '#schedBoard'], ['View-only Sched, working draft', '#vWeek']] as const) {
+      if (root === '#schedBoard') { await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(700) }
+      if (root === '#vWeek') { await page.evaluate(() => (window as any).closeScheduler?.()); await go(page, 'viewsched')
+        await page.locator('#vWeek select.dver[data-vwork="0"]').selectOption('working'); await page.waitForTimeout(400) }
+      const r = await read(root)
+      expect(r.block, `${where}: the block is not underlined`).toBe('none')
+      expect(r.lines.length, `${where}: two lines`).toBe(2)
+      expect([r.lines[0].line, r.lines[0].style], `${where}: the changed line, dotted while waiting`).toEqual(['underline', 'dotted'])
+      expect(r.lines[0].fill, `${where}: its words in AL1's lemon`).toBe(LEMON)
+      expect(r.lines[0].bold, `${where}: its bold time too, never its own cream`).toBe(LEMON)
+      expect(r.lines[1].line, `${where}: the line left as it was, no line`).toBe('none')
+      expect(r.lines[1].fill, `${where}: and not coloured`).not.toBe(LEMON)
+      expect(r.others.every(x => x === 'none'), `${where}: the ✕, the grip and the warning carry no line`).toBe(true)
+    }
+  })
 }

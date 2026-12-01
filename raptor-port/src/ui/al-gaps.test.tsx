@@ -146,3 +146,47 @@ describe('[AL-LOOK] step 7 — a wave\'s changed Traffic (D2976, D3014)', () => 
     expect(state(btn(board()))).toBe('unmarked')
   })
 })
+
+/* THE WALK'S FAULT 3 (1 Dec 26, docs/handpass/2026-12-01-al-look.md; his D2977, D2618, D2619): one changed in-time line
+   marked the whole in-time block — the unchanged line beside it, the ✕ buttons and the warning under them all underlined,
+   while the changed words kept their own cream colour. A wave's in-time lines are filed under ONE key (`it:<day>.<wave>`,
+   ui/textedit.ts), so the block carries no mark now: each line that differs from the version before the amendment (the
+   issued version, for a change still waiting) carries the key's mark on its own words, the others none. Where no line's
+   words differ — a line deleted, or the lines only put in another order — every line left carries it, as the one change
+   it is (a choice put to him with the fix). Each face in its three states, and a look back. */
+describe('[AL-LOOK] walk fault 3 — a changed in-time line is marked alone (D2977, D2618, D2619)', () => {
+  const IT = `it:${MON}.0`
+  const setLines = (lines: string[]) => {
+    const w = (DAYS[MON] as any).waves[0], was = ((w.intimes || []) as string[]).join(', ')
+    schedWrite(SCHED_TYPES.text, () => { w.intimes = lines; markEdit(IT, was, lines.join(', ')) }, { key: IT })
+  }
+  const block = (root: Element) => root.querySelector(`.intimes[data-warnkey="${IT}"]`)
+  /* the block, then each line's own element: a read-only <span>, Edit Schedule's .itline, the board's .itline in its row */
+  const parts = (root: Element) => { const b = block(root)
+    return b ? [b, ...b.querySelectorAll(':scope > span:not(.reporting-feedback), .itline')] : [] }
+  const read = (root: Element) => parts(root).map(state)
+  const U = 'unmarked'
+  it('the seed\'s first wave has two in-time lines', () => expect(((DAYS[MON] as any).waves[0].intimes || []).length).toBe(2))
+  it('Edit Schedule, View-only Sched\'s two faces and the board: the changed line carries W, N, O; the block and the other line nothing', () => {
+    const two = (DAYS[MON] as any).waves[0].intimes[1]
+    const r = walk(() => setLines(['0945H: FIRST WAVE VL IN TIME + WX/NOTAMS', two]), () => {
+      VWORK.add(MON); const draft = viewFace(); VWORK.clear()
+      return [weekEdit(), draft, viewFace(), board()].flatMap(f => { const p = parts(f); return [p[0], p[1], p[2]] })
+    })
+    expect(r.w, 'waiting: Edit Schedule, the working draft, the issued face, the board — block, line 1, line 2').toEqual([U, 'W1', U, U, 'W1', U, U, U, U, U, 'W1', U])
+    expect(r.n, 'AL1 out').toEqual([U, 'N1', U, U, 'N1', U, U, 'N1', U, U, 'N1', U])
+    expect(r.o, 'AL2 out: AL1 older').toEqual([U, 'O1', U, U, 'O1', U, U, 'O1', U, U, 'O1', U])
+    const wk = weekEdit()
+    expect([...block(wk)!.querySelectorAll('.itx,.reporting-feedback')].some(e => e.hasAttribute('data-alc') || e.hasAttribute('data-aln')), 'the ✕ and the warning carry no mark').toBe(false)
+    expect(read(el(withDaySnap(MON, alId(1), () => boardHTML(MON, true)))), 'a look back on the board at AL1').toEqual([U, 'N1', U])
+  })
+  it('a line deleted, none changed: the line left carries the mark, the block none', () => {
+    publishDay(MON)
+    setLines([(DAYS[MON] as any).waves[0].intimes[0]])
+    expect(read(weekEdit())).toEqual([U, 'W1'])
+  })
+  it('a draft day: no mark on the block or a line', () => {
+    setLines(['0945H: FIRST WAVE VL IN TIME + WX/NOTAMS', (DAYS[MON] as any).waves[0].intimes[1]])
+    expect(read(weekEdit()).every(s => s === U)).toBe(true)
+  })
+})
