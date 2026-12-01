@@ -763,6 +763,18 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
     } finally { for (const e of [...older, ...newest, ...waiting]) e.parentElement!.remove() }
   })
 
+  /* HIS D3065 (1 Dec 26): a time emptied on a published day, inside the missing-time outline, draws its dotted waiting
+     line 1.5px thick at offset 0, as the approved drawing and every other mark's line (the drawing check's difference
+     5). Failed before: 1px (the word rule's) at offset −1. */
+  it('D3065: an emptied time inside the missing-time outline — its waiting line 1.5px at offset 0', () => {
+    const miss = rules().filter((x) => parts(x.sel).some((p) => /\.tg-miss\[data-aln\]:empty$/.test(p)))
+    expect(miss.length, 'the outlined emptied time\'s rule').toBeGreaterThan(0)
+    const body = miss.map((x) => x.body).join(';')
+    expect(body, '1.5px thick').toMatch(/text-decoration-thickness\s*:\s*1\.5px/)
+    expect(body, 'at offset 0').toMatch(/text-underline-offset\s*:\s*0(\s|;|!|$)/)
+    for (const x of rules()) if (/\.tg-miss/.test(x.sel)) expect(x.body, `${x.sel}: no line pulled up into the box`).not.toMatch(/text-underline-offset\s*:\s*-/)
+  })
+
   /* [AL-LOOK] STEP 7 (his D2976, D3014): the Traffic button is a <button>, which the word rules do not name — its own rules
      give it the colour and the line, solid while newest, dotted while waiting, none once older. Failed before: none. */
   it('step 7: a changed Traffic — the button\'s word in the colour, solid newest, dotted waiting', () => {

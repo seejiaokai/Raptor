@@ -1056,7 +1056,9 @@ below, this wins; they are kept for their history and marked.**
   — a callsign, a mission, a time on a row with nobody on it, the working board's area and area time — keeps the same
   short mark (D3018): its builder marks it `.alemp` (`board-html.ts alEmp`, asked in `boxHTML` and by the hand-built time
   boxes; an R or B showing a suggestion or the standby dash counts as hinted), the stylesheet drawing the line or dot
-  from it — not while typed in, not over the missing-time outline (`.tg-miss`). A typed-name sim row's emptied seat:
+  from it — not while typed in; inside the missing-time outline (`.tg-miss`) too, the outline outermost (the fix
+  list's item 1). On the week an emptied time inside that outline keeps the dotted line under its dash, 1.5px at offset
+  0 as every other short line (D3065; it was 1px at −1). A typed-name sim row's emptied seat:
   the week's small place after the name on the board too (D3011). A deleted row: no mark (D3012). None in the board's
   OIL view (D3019). `html.ts goneAttr`, `goneTail`, `rowGone`, `goneSpots`, `storesGone`.
 - **A request filed after publishing:** while waiting, its name's words in the amendment's colour with the dotted line
