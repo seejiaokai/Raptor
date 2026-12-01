@@ -268,6 +268,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [READER-COMPACT-HANDOFF] — a blind reader that compacts is pasted the host's handoff — a hook change, his word.
 - [READERS-RECHECK-APP] — once 30 more app-code jobs have both reads, compare again whether one reader is enough there (D2042).
 - [AGENT-BROWSER-TRIAL] — read Vercel's agent-browser at its source and time one short walk with it against the usual way; report the difference (D2043).
+- [TEST-WEAKEN-GUARD] — a guard that flags an edit taking a check out of an existing test, or switching one off, and asks its reason; low priority (D3090).
 - [WALK-COST] — make a walk cost fewer tokens — a proposal; his word starts it.
 - [CODE-TIDY-AUDIT] — tests that no longer apply and the skipped browser tests — his to confirm; one leftover for the database step, one put to him only if a later feature needs it.
 - [RULING-HOME-HOOK] — only if a chat is seen acting on a ruling's short line alone.
@@ -334,6 +335,12 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [TEST-WEAKEN-GUARD] A guard against quietly weakening a test (his D3090, 2 Dec 26) — OPEN
+**What it is:** the written rule "never weaken a test to pass" (`AGENTS.md`, Hard limits) has no automatic check. Raised when he sent a hooks cheat sheet (2 Dec 26): the project already has its end-of-turn checks, guards that refuse with a reason, and a retry cap; the one gap was the sheet's "guard the tests". A blanket block on the tests is not wanted — every fix writes a failing test first.
+**To do:** a check before an edit to an existing test file (`*.test.ts`, `*.test.tsx`, `*.test.mjs`, `e2e/*.spec.ts`) that refuses, its reason shown to the agent, an edit that removes an `expect` or `assert`, adds `.skip` or `.todo`, or raises a time limit — unless the edit states its reason (a comment naming the ruling or finding). New test files and added checks pass freely. Its own tests, as the push guard has. `.only` is already refused on GitHub (the browser tests' setting, the unit tests in CI) — not repeated.
+**Cost:** a change to the agent's hooks: a fresh reader checks it before it is switched on; live only on his "merge live" (D1407, D1737). Small.
+**Where:** Checks and tooling — `.claude/hooks/`, `.claude/settings.json`; after the jobs in hand.
 
 ### [RULES-PAGES-TIGHTEN] The rulings pages reworded concisely by Fable — the scheduler's first (his D3000, 30 Nov 26, chat 225) — OPEN
 **What:** the rulings pages have grown by raised size limits rather than tighter wording — the scheduler's from 123,700 to about 135,000 bytes between 27 and 30 Nov 26 (the batch's bring-in of `main` included); the Leave War's is about 96,000. Every scheduler or Leave War job reads them at its start.
