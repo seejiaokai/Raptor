@@ -155,6 +155,27 @@ describe('[AL-LOOK] step 7 — a wave\'s changed Traffic (D2976, D3014)', () => 
   })
 })
 
+/* THE FIX LIST'S ITEM 9 (Astra 8; performance.md Part 1): every waiting mark asked for the next amendment's number, and
+   that number walks the whole amendment list — once per waiting cell, each paint. It is worked out once per day per
+   paint: the walks of the list during one paint of the day do not grow with the number of waiting changes */
+describe('[AL-LOOK] fix 9 — the next amendment\'s number once per day per paint', () => {
+  const walks = (n: number) => {
+    publishDay(MON); publishAL(MON)                                   // AL1 out: the list holds an amendment
+    for (let i = 0; i < n; i++) expect(writeText(`gr:${MON}.${i}.str`, `0${i + 1}15`)).toBe(true)
+    const a = SCHED.als as any, f = a.forEach; let c = 0
+    a.forEach = function (...x: any[]) { c++; return f.apply(this, x) }
+    try { setPage('editsched'); dayHTML(MON, true, true) } finally { a.forEach = f }
+    return c
+  }
+  it('one waiting change and six: the same number of walks', () => {
+    const one = walks(1)
+    DAYS.length = 0; structuredClone(pristine).forEach((d: any) => DAYS.push(d))
+    SCHED.pending = {}; SCHED.changes = {}; SCHED.als = []; SCHED.dayOK = {}; SCHED.sign = {}; SCHED.orig = {}; SCHED.cur = {}
+    const six = walks(6)
+    expect(six, `walks of the amendment list in one paint (one waiting: ${one})`).toBe(one)
+  })
+})
+
 /* THE WALK'S FAULT 3 (1 Dec 26, docs/handpass/2026-12-01-al-look.md; his D2977, D2618, D2619): one changed in-time line
    marked the whole in-time block — the unchanged line beside it, the ✕ buttons and the warning under them all underlined,
    while the changed words kept their own cream colour. A wave's in-time lines are filed under ONE key (`it:<day>.<wave>`,

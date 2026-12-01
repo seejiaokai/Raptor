@@ -1418,7 +1418,9 @@ export function alAttr(key:any){
        (data-aln, painted in that AL's colour on the edit surfaces); draft day →
        NO mark. History still finds the cell by its own key + the edit log, not by
        this attribute, so the changes list and hover are unaffected. */
-    if(dayApproved(keyDay(key))){const x=nextSeq(keyDay(key));return ` data-alp="1" data-aln="${x}" title="Edited — goes out as AL${x}"`;}
+    /* the next amendment's number walks the whole amendment list: worked out once per day per paint, never per waiting
+       cell (the fix list's item 9, 1 Dec 26; outside a paint, fresh as before) */
+    if(dayApproved(keyDay(key))){const di=keyDay(key),x=passMemo('ns',di,()=>nextSeq(di));return ` data-alp="1" data-aln="${x}" title="Edited — goes out as AL${x}"`;}
     return '';
   }
   return '';
