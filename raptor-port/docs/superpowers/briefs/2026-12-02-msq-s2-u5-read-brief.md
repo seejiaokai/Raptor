@@ -60,7 +60,7 @@ Mako 150's admin.
 
 ## What to read
 
-The change: `git diff 7d7abfa08..8aa2f12be -- raptor-port/src` on branch `claude/msq-s2-u5-232`. **In an exported copy
+The change: `git diff 7d7abfa08..dcb20838b -- raptor-port/src` on branch `claude/msq-s2-u5-232`. **In an exported copy
 with no history the same diff is `READ-U5.patch` at the copy's root.** The files whole where the diff touches them, and
 their callers: `src/ui/usersfilter-model.ts` (`usersView`, `blockOf`, `placesOf`, `others`, `viewOnly`, `outgoing`,
 `incoming`, `FOLD_PARENT`, `nobody`, `rules`), `src/ui/userslist-model.ts`, `src/ui/UsersPanel.tsx` (`FoldGroup`,
