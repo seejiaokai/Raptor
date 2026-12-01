@@ -250,6 +250,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - A dragged block's Move leaves awards where they are; only an admin sees an award's Move; the move goes into the change history and Undo [D3028].
 - A change in one card that clashes with another card shows one amber line naming both; the second tap replaces both, any other tap cancels [D3025].
 - Any change to a leave — another leave placed over it, its kind, days, half or hours — removes its remarks and Document, so it starts clean: an amber line says so before the second tap where there is something to lose, else one tap; the same on the grid's Move and the Inputs window, leave only [D3037].
+- That amber line names only what is really there — its remarks, its Document, or both — and with nothing to lose there is no line [D3040].
 - When one leave replaces two leaves, or a change on one card replaces a leave on another card, the replaced leaves' remarks and Documents are removed, the amber line saying so before the second tap [D3035, D3037].
 - A leave placed over a picked range never replaces leave on a day of it: that day is skipped and the line says so, as today; that leave is changed on its own day [D3038].
 - The small calendar — Pick a range, and an input's window on the Inputs page — puts a tiny dot under each day already holding leave, OIL taken, a medical, a course or an overseas duty, in the grid's colour for it: half a dot for a half day, fainter while pending; an OIL award or a commitment gets none [D3039].
