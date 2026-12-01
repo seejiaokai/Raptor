@@ -323,6 +323,19 @@ describe('[AL-LOOK] D3018 — the board\'s emptied box with no hint', () => {
     toggleOilMode(MON)
     expect(board().querySelectorAll('.sb-area [data-alc]').length, 'OIL mode: no mark (D3019)').toBe(0)
   })
+  /* THE FIX LIST'S ITEM 5 (Opus F6, Fable F3; his D3018): read-only, two typed boxes an amendment emptied drew nothing —
+     a Common Programme row's sub-line, and a public block note — so View-only Sched and a look back showed no mark where
+     Edit Schedule showed one. Each keeps its empty marked element, as a deleted remark does */
+  it('fix 5: an emptied Common Programme sub-line and an emptied public note keep their mark read-only', () => {
+    const SUB = `ap:${MON}.0.sub`, NOTE = `pn:${MON}`
+    const r = walk(() => { expect(writeText(SUB, '')).toBe(true); expect(writeText(NOTE, '')).toBe(true) }, () => {
+      const v = viewFace(); return [v.querySelector('.ah-row .sub[data-alc]'), v.querySelector('.blknote[data-alc]')] },
+    () => { const d: any = DAYS[MON]; d.allhands[0].sub = 'ROOM 2'; d.prognotes = 'BRING ID'; d.npub = [...(d.npub || []), 'pn'] })
+    expect(r.n, 'AL1 out: the issued face').toEqual(['N1', 'N1'])
+    expect(r.o, 'AL2 out: AL1 older').toEqual(['O1', 'O1'])
+    const look = el(dayPreviewHTML(MON, alId(1), false))
+    expect([state(look.querySelector('.ah-row .sub[data-alc]')), state(look.querySelector('.blknote[data-alc]'))], 'a look back at AL1').toEqual(['N1', 'N1'])
+  })
   it('a box with a hint keeps the hint\'s way (D3020 for a remark): never .alemp; a draft day: never', () => {
     const LBL = `sr:${MON}.oft.0.label`
     walk(() => expect(writeText(LBL, '')).toBe(true), () => [])

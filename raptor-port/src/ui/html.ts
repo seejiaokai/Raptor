@@ -924,7 +924,9 @@ export function plRmk(base:any,ed:any,o:any,rmkTxt:any,late?:any){
 export function blkNoteHTML(di:any,d:any,ed:any,key:any,field:any){
   const k=`${key}:${di}`, v=d[field]||'', a=alAttr(k), pub=notePub(k,d);
   if(!ed){
-    if(!pub||!v)return '';
+    /* a public note an amendment emptied keeps its heading and its empty marked box while the emptying keeps a mark (the
+       fix list's item 5; D3018), as a deleted remark does; otherwise nothing, as before */
+    if(!pub||(!v&&!goneAttr(k)))return '';
     return `<div class="blknote-h">Notes</div><div class="blknote"${a}>${esc(v)}</div>`;
   }
   const ce=canEditSched();
@@ -2018,7 +2020,9 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
             return String(nm||'').trim()?`<span class="itxt">${esc(nm)}</span>`:'';}).join('')
             +goneSpots(rowGone([],[[`a:${di}.${ri}.`,arr]]));   // a man taken off it: a small place after the rest (D3011)
           const ppl=lCell(inner,`a:${di}.${ri}.+`,ed,arr.length===1?'one':'');
-          const sub=(x.sub||ed)?ted(`ap:${di}.${ri}.sub`,x.sub,ed,'sub'):'';
+          /* …read-only, an emptied sub-line keeps its empty marked element while the emptying keeps a mark (the fix
+             list's item 5; D3018), as a deleted remark does (plRmk) */
+          const sub=(x.sub||ed||goneAttr(`ap:${di}.${ri}.sub`))?ted(`ap:${di}.${ri}.sub`,x.sub,ed,'sub'):'';
           h+=`<div class="ah-row${rowCls(x)}"><span class="nm">${cxTag(x)}${flagTag(x)}${ted(`ap:${di}.${ri}.prog`,x.prog,ed,'ntx')}${sub}</span>`
             +`${ted(`ap:${di}.${ri}.str`,x.str,ed,'t')}${ted(`ap:${di}.${ri}.end`,x.end,ed,'t')}${ppl}${plRmk(`ap:${di}.${ri}`,ed,x,undefined)}</div>`;
         });
