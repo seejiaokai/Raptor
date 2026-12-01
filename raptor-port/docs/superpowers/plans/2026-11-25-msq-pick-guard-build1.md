@@ -1006,7 +1006,7 @@ bar shows the picker — 768×1024 and 874×402 among them — and at the foot a
 the badge, at the foot with a desktop window dragged to the bottom centre, at the foot on a phone with Inputs settings
 and with the Calendar open (D2627 A15; P3's cases) — and the top is never taken**; it is the front layer at every point
 of its box; with the "Not saved" band up the note stands under the band and never over Retry, the pick form on two
-lines at 402 (D2627 A13); a refusal moves neither the picker nor the badge (lesson 27); the three doors reached by Tab
+lines at 402 (D2627 A13); a refusal moves neither the picker nor the badge (the design guide §3, D687; was cited "lesson 27" in error); the three doors reached by Tab
 and Enter over each shaded window answer as by mouse, and over Insights the pick goes through and Insights is gone; on
 a phone, My leave, a panel window that leaves the bar free; **the squadron number's two fades (§18.4)**; **E4 (N12) —
 Down days opened on the Tracker at 1536 wide, the window narrowed to 1000: the panel's box has no size (measured, not
@@ -2297,7 +2297,7 @@ Escape; what each does at a change he did not make.
   opening, not at a refused pick, not at a pick of the squadron in view, not at the view switch. **G8** — after the
   redraw the number carries the fade's class; a second pick at once: one class, restarted. **G9** — less motion (the
   media query stubbed): the steady class and no animation. The e2e: measured through the second, the number's
-  opacity never under 0.3 and back at 1, its box unmoved and unresized (lesson 27), at a desktop's and his phone's
+  opacity never under 0.3 and back at 1, its box unmoved and unresized (the design guide §3, D687; was cited "lesson 27" in error), at a desktop's and his phone's
   size; the film for his look comes from this test.
 - **Twins:** a pick · a bell line · the landing · midnight; motion on · less motion; a desktop · a phone. **Stays:**
   the mark at rest, the Schedules button, every size (D487).
@@ -3077,7 +3077,7 @@ the moving itself is the Transfer step's (§19.9).
   today — except while a search is typed: Waiting is never filtered by it (his D3092), and the Archived fold shows only
   when an archived man matches (his D3093, 30 Nov 26, narrowing this pin); Filter's ticks hiding rows inside a group. The e2e (`e2e/msq-s2-users.spec.ts`): the left column and the
   phone's pinned rows stay put through a scroll at every zoom and nothing leaks under them (D1518); each jump's box
-  unmoved by a search (lesson 27); each look against its drawing on a desktop and his phone's size (D1494).
+  unmoved by a search (the design guide §3, D687 — "lesson 27" here before 2 Dec 26 was a wrong citation); each look against its drawing on a desktop and his phone's size (D1494).
 - **Twins:** a desktop · a phone; Kestrel · Hunter · Saber · Mako; 149's page · 150's · his own 142; a group with
   people · empty · folded · hidden by a search; a jump pressed · scrolled past; motion on · less motion. **Stays:**
   the squadron's own people's rows, whole; Filter; the Archived fold; §19.1's face and save for every man of another
