@@ -274,7 +274,10 @@ D2336; the drawings `docs/mock/2026-11-22-msq-b1-screens/img/b1-3`, `b1-4`, `b1-
 rail for every admin, after Users — "Squadrons", grey line "Places", the line map pin (`ui/icons.tsx MapPinIcon`, never
 Users' people). Built from Users' own parts (`.acc-list`, `.acc-row.od-row`, `.acc-edit`, `.adm-2col`, `.mfield`, `.abtn`):
 "Squadrons · N", a row per squadron, his home first then by number (D2730 Q1), its grey line its place today and its people ("Home base · 61 people" —
-the count Users' "People · N" reads, `ui/userslist-model.ts`); then, for a master admin only, "+ New squadron"; then
+the squadron's whole live count, `ui/userslist-model.ts`: the count the other squadrons' headings on Admin → Users read
+("149 · 10 people") and ALL AVAIL's, a man posting out or in counted until his date; since U5 (D3081) Users' own "People
+· N" leaves out the men under Outgoing and Incoming, so the two differ while anyone stands there — "10 people" here,
+"People · 9" there; the host's reading of D3081, U5's fix round 2, to be shown to him); then, for a master admin only, "+ New squadron"; then
 "Places · N", a row per place A to Z, its grey line the squadrons at it — today or from a later day, a move saved for
 tomorrow counting (`state/units-model.ts unitsAtPlace`) — and its time zone for today ("142 · 149 · Perth · GMT+8",
 `gmtLabel`). One row's form open at a time, as on Users.
@@ -7401,7 +7404,10 @@ N3 b–e, N4, N13 d–e, D2730 Q4, Q6, D3081–D3086; drawn `docs/mock/2026-12-0
   its last man: a posting with no outcome or SANS leaves him on People, an overseas one archives him (the Archived
   fold), a Delete takes him off, a post-in puts him on People. A row open on him follows him to People, or closes with
   D2730 Q13's note where the day changed it, or with no note where he is gone; a press on a screen still showing him
-  where he no longer stands is refused with the note, nothing written.
+  where he no longer stands is refused with the note, nothing written. People, Outgoing and Incoming are one standing
+  for the page's own man (U5's fix round 2): a row he put away by his search follows the man among them, his typing
+  kept, no note, and so does the open row beside another control's press (Refuse past midnight, nothing redrawn); his
+  standing in the block stays exact (R8a).
 - **The guard's block fact (R8a).** What the open row's judge compares includes the man's standing in the block (named,
   "View only" or none), beside his place on People: a Save pressed after his Plan was taken, lowered to View or given
   unseen is refused with the note and writes nothing; and every refused press says the note — a Save, a line press in

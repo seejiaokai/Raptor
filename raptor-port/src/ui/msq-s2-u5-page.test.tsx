@@ -28,7 +28,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { withThird, third, signInAs, pastMidnight, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
 import { UsersPanel } from './UsersPanel'
 import { useVersion } from './useStore'
-import { accountsLoad, accountOfPid, levelIn, saveAccess, sessionFor, signIn } from '../state/accounts'
+import { accountsLoad, accountOfPid, levelIn, requestAccess, saveAccess, sessionFor, signIn } from '../state/accounts'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { unitsLoad, todayIso } from '../state/units'
 import { pickSquadron } from '../state/pick'
@@ -41,7 +41,8 @@ import { UNIT } from '../engine/unitview'
 import * as K from '../test-support/msq-guard-testkit'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { archivePerson, postOut, restoreArchivedPerson } from '../leavewar/sync'
+import { archivePerson, postOut, restoreArchivedPerson, undoPostOut } from '../leavewar/sync'
+import { setPostIn } from '../leavewar/state/store'
 import { PEOPLE } from '../engine/people'
 import { addRosterPerson } from '../state/roster-add'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -1102,5 +1103,216 @@ describe('U5 fix round 1 — pin: a posting landing at midnight on another squad
     await act(async () => { expect(as('saber', () => saveAccess(ACCT.hunter, { master: true })), 'Saber makes Hunter a master admin').toBeNull(); reload(); notify() })
     expect({ open: !!p.$('.acc-edit'), note: notes('Hunter'), counted: workOn('userrow') })
       .toEqual({ open: false, note: 1, counted: false })
+  })
+})
+
+/* U5 FIX ROUND 2 — FIX A (the read of four's Fable 1, MEDIUM-LOW; its proof zz-fable-proof-1 taken whole, the second
+   title corrected — it uses Osprey): a row he put out of sight with his own search, whose man — the page's OWN — then
+   moves among People, Outgoing and Incoming by no act of his, was dropped silently (stillListed asked the place and the
+   People standing to be unchanged; since Pass C both flip for an own man moving). The same row ON the page follows him,
+   typing kept, no note (R8: "past midnight his row is open on People", above). Now People, Outgoing and Incoming are one
+   standing for the page's own man; the block fact stays exact. The first two seen failing on the code before the fix
+   (2 failed), then passing. The twins: Incoming → People (the post-in landing), People → Incoming (a post-in set through
+   the Leave War's door), Outgoing → People by the posting sheet's own Undo, and — closed as before, silently, nothing
+   written — an archive on the day and a delete on the day. A Plan holder in the block put away and his Plan taken stays
+   closed: R8a's "put away by his search, his Plan taken, the search cleared", above (both copies). */
+describe('U5 fix round 2 — Fix A: a row he put away by his search, its man (the page\'s own) then changing place by no act of his', () => {
+  const tomorrow = '2026-07-16'
+  const PEOPLE_BOX = '[data-testid="acc-groups"]'
+  const typed = (p: ReturnType<typeof panel>) => (p.$('#accEdName') as HTMLInputElement | null)?.value
+  async function openTyped(p: ReturnType<typeof panel>, sel: string, pid: string) {
+    const g = groups(p)
+    await g.tap(sel, pid)
+    await act(async () => { fireEvent.change(p.$(`${sel} #accEdName`)!, { target: { value: 'osp9x' } }) })
+    await p.find('zzqq')
+    expect([p.$('.acc-edit'), workOn('userrow')], 'the premise: put away, still counted').toEqual([null, true])
+    vi.mocked(HOOKS.toast).mockClear()
+  }
+  it('Osprey out from tomorrow, his row open under Outgoing, sign-in typed; "zzqq" typed; past midnight; cleared — open on People, typing kept', async () => {
+    ospreyOut(tomorrow)
+    const p = panel(), g = groups(p)
+    await openTyped(p, OUT, PID.osprey)
+    await act(async () => { pastMidnight() })
+    expect(workOn('userrow'), 'still held while out of sight').toBe(true)
+    await p.find('')
+    expect({ open: !!g.rowIn(PEOPLE_BOX, PID.osprey)?.querySelector('.acc-edit'), typed: typed(p), counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: true, typed: 'osp9x', counted: true, note: 0 })
+  })
+  it('Osprey\'s row open on People, his sign-in typed; "zzqq" typed; a posting out set for him (the Leave War\'s door); cleared — open under Outgoing, typing kept', async () => {
+    signInAs('kestrel')
+    const p = panel(), g = groups(p)
+    await openTyped(p, PEOPLE_BOX, PID.osprey)
+    await act(async () => { expect(postOut(PID.osprey, '2027-01-04', 'sans')).toBe(true); reload(); notify() })
+    await p.find('')
+    expect({ open: !!g.rowIn(OUT, PID.osprey)?.querySelector('.acc-edit'), typed: typed(p), counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: true, typed: 'osp9x', counted: true, note: 0 })
+  })
+  it('twin, Incoming → People: Osprey restored with a post-in tomorrow, his row open under Incoming, typed; "zzqq"; past midnight; cleared — open on People, typing kept', async () => {
+    signInAs('kestrel')
+    expect(archivePerson(PID.osprey).bad, 'setup: Osprey archived').toBeNull()
+    expect(restoreArchivedPerson(PID.osprey, tomorrow), 'setup: Osprey restored, post-in tomorrow').toBe(true)
+    reload(); signInAs('kestrel'); notify()
+    const p = panel(), g = groups(p)
+    await openTyped(p, INC, PID.osprey)
+    await act(async () => { pastMidnight() })
+    expect(workOn('userrow'), 'still held while out of sight').toBe(true)
+    await p.find('')
+    expect({ open: !!g.rowIn(PEOPLE_BOX, PID.osprey)?.querySelector('.acc-edit'), typed: typed(p), counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: true, typed: 'osp9x', counted: true, note: 0 })
+  })
+  it('twin, People → Incoming: Osprey\'s row open on People, typed; "zzqq"; a post-in of 1 Aug set for him (the Leave War\'s door); cleared — open under Incoming, typing kept', async () => {
+    signInAs('kestrel')
+    const p = panel(), g = groups(p)
+    await openTyped(p, PEOPLE_BOX, PID.osprey)
+    await act(async () => { expect(setPostIn(PID.osprey, '2026-08-01'), 'a post-in of 1 Aug set').toBe(true); reload(); notify() })
+    await p.find('')
+    expect({ open: !!g.rowIn(INC, PID.osprey)?.querySelector('.acc-edit'), typed: typed(p), counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: true, typed: 'osp9x', counted: true, note: 0 })
+  })
+  it('twin, Outgoing → People by the posting sheet\'s own Undo: Osprey out from 4 Jan, his row open under Outgoing, typed; "zzqq"; his posting undone; cleared — open on People, typing kept', async () => {
+    ospreyOut('2027-01-04')
+    const p = panel(), g = groups(p)
+    await openTyped(p, OUT, PID.osprey)
+    await act(async () => { expect(undoPostOut(PID.osprey), 'his posting undone').toBe(true); reload(); notify() })
+    await p.find('')
+    expect({ open: !!g.rowIn(PEOPLE_BOX, PID.osprey)?.querySelector('.acc-edit'), typed: typed(p), counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: true, typed: 'osp9x', counted: true, note: 0 })
+  })
+  it('twin, an archive on the day: Osprey out overseas from tomorrow, his row open under Outgoing, typed; "zzqq"; past midnight he is archived; cleared — closed, silently, nothing written (as since U3)', async () => {
+    ospreyOut(tomorrow, 'overseas')
+    const p = panel()
+    await openTyped(p, OUT, PID.osprey)
+    await act(async () => { pastMidnight() })
+    await p.find('')
+    reload()
+    expect({ open: !!p.$('.acc-edit'), archived: !!(PEOPLE as any)[PID.osprey]?.archived, name: accountOfPid(PID.osprey)?.name, counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: false, archived: true, name: 'us9', counted: false, note: 0 })
+  })
+  it('twin, a delete on the day: Osprey out from tomorrow, Delete, his row open under Outgoing, typed; "zzqq"; past midnight he is deleted; cleared — closed, silently', async () => {
+    ospreyOut(tomorrow, 'delete')
+    const p = panel()
+    await openTyped(p, OUT, PID.osprey)
+    await act(async () => { pastMidnight() })
+    await p.find('')
+    expect({ open: !!p.$('.acc-edit'), deleted: !!(PEOPLE as any)[PID.osprey]?.deleted, counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: false, deleted: true, counted: false, note: 0 })
+  })
+})
+
+/* U5 FIX ROUND 2 — FIX B (the read of four's Fable 2, LOW; its proof zz-fable-proof-2 taken whole): past midnight with
+   nothing redrawn, a press on ANOTHER control — Refuse on a waiting request — closed the carried row of an own man the
+   day moved, with the note, his typing lost, where a plain draw carries it to People, typing kept, no note. The file's own
+   rule for the other piece of open work at a press: "judged as the draw judges it, all of it" (otherAtPress, now asking
+   `carried` — People, Outgoing and Incoming one standing for the page's own man; the block fact exact). The control
+   passed before the fix and the case failed (1 failed, 1 passed); both pass now. The twins: Incoming → People, People →
+   Outgoing and Outgoing → People by the posting sheet's own Undo, each unseen, carried; and, as before, an archive on the
+   day (closed, the note), a delete on the day (closed, silently), a Plan holder in the block whose Plan was taken unseen
+   (closed, the note — R8a unchanged). The pressed row's OWN press on a screen still showing him under Outgoing stays
+   refused with the note: "a press on the screen still showing him under Outgoing", above. */
+describe('U5 fix round 2 — Fix B: Refuse on the waiting list beside an open row whose man (the page\'s own) the day moved, nothing redrawn', () => {
+  const tomorrow = '2026-07-16'
+  const PEOPLE_BOX = '[data-testid="acc-groups"]'
+  const typed = (p: ReturnType<typeof panel>) => (p.$('#accEdName') as HTMLInputElement | null)?.value
+  const nextDay = () => { const d = new Date(); vi.setSystemTime(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 1)) }
+  /* Newface asks to join 149; then `before` as Kestrel (the postings); then Kestrel's page, `pid`'s row opened where `sel`
+     draws it and his sign-in typed */
+  async function setup(before: () => void, sel: string, pid = PID.osprey) {
+    signInAs('newface@mail', 'x')
+    expect(requestAccess({ cs: 'Newface', ini: 'NF', seat: 'FCP', cat: 'C' }, 'u149'), 'setup: Newface asks to join 149').toBeNull()
+    signInAs('kestrel')
+    before()
+    reload(); signInAs('kestrel'); notify()
+    const p = panel(), g = groups(p)
+    await g.tap(sel, pid)
+    await act(async () => { fireEvent.change(p.$(`${sel} #accEdName`)!, { target: { value: 'osp9x' } }) })
+    expect([!!p.$('[data-decline]'), workOn('userrow')], 'the premise: a request waiting, the row counted').toEqual([true, true])
+    vi.mocked(HOOKS.toast).mockClear()
+    return { p, g }
+  }
+  const out = () => expect(postOut(PID.osprey, tomorrow, 'none'), 'setup: Osprey out from tomorrow, no outcome').toBe(true)
+  it('control — the same day: the row stays open under Outgoing, typing kept, no note', async () => {
+    const { p, g } = await setup(out, OUT)
+    await p.press(p.$('[data-decline]'))
+    expect({ open: !!g.rowIn(OUT, PID.osprey)?.querySelector('.acc-edit'), typed: typed(p), note: notes('Osprey') })
+      .toEqual({ open: true, typed: 'osp9x', note: 0 })
+  })
+  it('the day passed with nothing redrawn: the row is open on People as the draw carries it, typing kept, no note', async () => {
+    const { p, g } = await setup(out, OUT)
+    nextDay()
+    await p.press(p.$('[data-decline]'))
+    expect({ open: !!g.rowIn(PEOPLE_BOX, PID.osprey)?.querySelector('.acc-edit'), typed: typed(p), counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: true, typed: 'osp9x', counted: true, note: 0 })
+  })
+  it('twin, Incoming → People: Osprey restored with a post-in tomorrow, his row open under Incoming; the day passed unseen; Refuse — open on People, typing kept, no note', async () => {
+    const { p, g } = await setup(() => {
+      expect(archivePerson(PID.osprey).bad, 'setup: Osprey archived').toBeNull()
+      expect(restoreArchivedPerson(PID.osprey, tomorrow), 'setup: Osprey restored, post-in tomorrow').toBe(true)
+    }, INC)
+    nextDay()
+    await p.press(p.$('[data-decline]'))
+    expect({ open: !!g.rowIn(PEOPLE_BOX, PID.osprey)?.querySelector('.acc-edit'), typed: typed(p), counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: true, typed: 'osp9x', counted: true, note: 0 })
+  })
+  it('twin, People → Outgoing: Osprey\'s row open on People; a posting out set for him unseen (the Leave War\'s door); Refuse — open under Outgoing, typing kept, no note', async () => {
+    const { p, g } = await setup(() => {}, PEOPLE_BOX)
+    expect(postOut(PID.osprey, '2027-01-04', 'sans'), 'Osprey posted out from 4 Jan, unseen').toBe(true); reload()
+    await p.press(p.$('[data-decline]'))
+    expect({ open: !!g.rowIn(OUT, PID.osprey)?.querySelector('.acc-edit'), typed: typed(p), counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: true, typed: 'osp9x', counted: true, note: 0 })
+  })
+  it('twin, Outgoing → People by the posting sheet\'s own Undo: Osprey out from 4 Jan, his row open under Outgoing; his posting undone unseen; Refuse — open on People, typing kept, no note', async () => {
+    const { p, g } = await setup(() => expect(postOut(PID.osprey, '2027-01-04', 'none')).toBe(true), OUT)
+    expect(undoPostOut(PID.osprey), 'his posting undone, unseen').toBe(true); reload()
+    await p.press(p.$('[data-decline]'))
+    expect({ open: !!g.rowIn(PEOPLE_BOX, PID.osprey)?.querySelector('.acc-edit'), typed: typed(p), counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: true, typed: 'osp9x', counted: true, note: 0 })
+  })
+  it('pin, an archive on the day: Osprey out overseas from tomorrow, his row open under Outgoing; the day passed unseen; Refuse — the row closes with the note, nothing written', async () => {
+    const { p } = await setup(() => expect(postOut(PID.osprey, tomorrow, 'overseas')).toBe(true), OUT)
+    nextDay()
+    await p.press(p.$('[data-decline]'))
+    reload()
+    expect({ open: !!p.$('.acc-edit'), archived: !!(PEOPLE as any)[PID.osprey]?.archived, name: accountOfPid(PID.osprey)?.name, counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: false, archived: true, name: 'us9', counted: false, note: 1 })
+  })
+  it('pin, a delete on the day: Osprey out from tomorrow, Delete, his row open under Outgoing; the day passed unseen; Refuse — the row closes without a word', async () => {
+    const { p } = await setup(() => expect(postOut(PID.osprey, tomorrow, 'delete')).toBe(true), OUT)
+    nextDay()
+    await p.press(p.$('[data-decline]'))
+    expect({ open: !!p.$('.acc-edit'), deleted: !!(PEOPLE as any)[PID.osprey]?.deleted, counted: workOn('userrow'), note: notes('Osprey') })
+      .toEqual({ open: false, deleted: true, counted: false, note: 0 })
+  })
+  it('pin, a Plan holder in the block (R8a unchanged): Hunter\'s row open in the block, View picked; his Plan taken unseen by Saber; Refuse — the row closes with the note, nothing given', async () => {
+    signInAs('newface@mail', 'x')
+    expect(requestAccess({ cs: 'Newface', ini: 'NF', seat: 'FCP', cat: 'C' }, 'u149'), 'setup: Newface asks to join 149').toBeNull()
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(p.inBlock(PID.hunter)!.querySelector('.acc-tap'))
+    await p.press(p.$('.acc-edit[data-short="1"] [data-line="view"]'))
+    expect(p.picked(), 'the premise: View picked in the block').toBe('view')
+    expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } })), 'Saber takes Hunter\'s Plan, unseen').toBeNull(); reload()
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press(p.$('[data-decline]'))
+    reload()
+    expect({ open: !!p.$('.acc-edit'), held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') })
+      .toEqual({ open: false, held: null, note: 1 })
+  })
+})
+
+/* U5 FULL CHECK — THE READ OF FOUR'S OPUS 2, HIS QUESTION, PINNED AS BUILT (its proof zz-opus-proof-2 turned around): a
+   squadron whose every man is coming or going (Mako, 150's only man, posting himself out) draws "People · 0", its column
+   heads and "Nobody matches." with no search and no tick. No ruling covers what People says then; new words are his
+   (D1625). Green as built; it changes only on his answer. */
+describe('as built — his question (U5 FULL check): People empty with no search and no tick', () => {
+  it('as built — his question (U5 FULL check): Mako (150\'s only man, its admin) posts himself out from 4 Jan: "People · 0", "▾ Outgoing · 1", no search, no tick — People reads "Nobody matches."', async () => {
+    signInAs('mako')
+    expect(postOut(PID.mako, '2027-01-04', 'none'), 'setup: Mako out from 4 Jan, no outcome').toBe(true)
+    reload(); signInAs('mako'); notify()
+    let page!: ReturnType<typeof render>
+    await act(async () => { page = render(<Live />) })
+    const $ = (s: string) => page.container.querySelector(s)
+    expect([$('.od-head .adm-sub')?.textContent, $('[data-group="outgoing"]')?.textContent, ($('#accFind') as HTMLInputElement).value, $('#accFilter')?.textContent])
+      .toEqual(['People · 0', '▾ Outgoing · 1', '', 'Filter'])
+    expect($('#accList #accNoMatch')?.textContent ?? null).toBe('Nobody matches.')
   })
 })

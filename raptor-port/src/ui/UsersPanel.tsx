@@ -1539,9 +1539,11 @@ const hisOwnAsBefore = (was: PageAt, now: PageAt): boolean =>
 function stillListed(pid: string | null, seen: SeenAt | null, unit: string, today: string, openAt: string): boolean {
   if (!pid || !seen || seen.pid !== pid || seen.drawn || !seen.at) return true
   const v = usersView(unit, today, seen.at.q, seen.at.filt)
+  /* (a man of the page's own moving among People, Outgoing and Incoming stands as he stood — OWN_AT, below: U5's fix
+     round 2, the read of four's Fable 1; a change in the block, or onto or off the page's own, still closes it) */
   return rowInView(v, pid, true)
-    && (seen.at.place === null || openPlace(v, pid, openAt) === seen.at.place)
-    && seen.at.people === onPeople(v, pid) && seen.at.block === blockAt(v, pid)
+    && (seen.at.place === null || samePlace(openPlace(v, pid, openAt), seen.at.place))
+    && ownAsHeld(seen.at.people, seen.at.place) === ownStanding(v, pid) && seen.at.block === blockAt(v, pid)
 }
 /* A SHORT ROW'S PICK THAT NOW EQUALS THE LINE HE HOLDS — by another admin's change, or the admin's own Undo — let go on
    the draw that finds it so (the sixth round — the fresh Opus 1's finding 2; ForeignEditor's comment): the row is then
@@ -1725,7 +1727,14 @@ function useNoteAsPageGoes(work: OpenWork, rowOnScreen: boolean): void {
    a short row whose man had lost his Plan unseen said the form's note, and the draw after said the row's in a batch of
    its own, replacing it. (`x` — the page at this press: the row on his screen at the last draw, is he listed now, would
    he be on the list as it stood when last on the page — UsersPanel's pressAt.) */
-type PressAt = { rowOnScreen: boolean; listed: (pid: string) => boolean; still: (pid: string) => boolean }
+/* (…AND THE OTHER PIECE'S OWN MAN CARRIED AS THE DRAW CARRIES HIM — `carried`, U5's fix round 2, the read of four's
+   Fable 2: Refuse pressed past midnight with nothing redrawn, beside a row whose man the day moved from Outgoing to
+   People, closed the row with the note, his typing lost, where the draw a moment later would have carried it to People,
+   typing kept, no note. `listed` asks the pressed row's own press whether the screen still shows him where he stands —
+   refused where not, as ruled; the OTHER piece is judged as the draw judges it, so it asks `carried`: a man of the page's
+   own moving among People, Outgoing and Incoming still stands as he stood (UsersPanel's carriedNow, OWN_AT); his block
+   standing stays exact, R8a.) */
+type PressAt = { rowOnScreen: boolean; listed: (pid: string) => boolean; carried: (pid: string) => boolean; still: (pid: string) => boolean }
 const KEEP = { close: false, named: false }
 function otherAtPress(e: Entry, x: PressAt): { close: boolean; named: boolean } {
   const why = judge(e, 'draw')
@@ -1733,7 +1742,7 @@ function otherAtPress(e: Entry, x: PressAt): { close: boolean; named: boolean } 
   /* ("Add a person", his D2826: as the draw judges it — closed where not ok, named by its own rule) */
   if (e.kind === 'add') return why === 'ok' ? KEEP : { close: true, named: noteOwed(e, why, true) }
   if (why !== 'ok') return { close: true, named: noteOwed(e, why, x.rowOnScreen) }
-  if (x.rowOnScreen && !x.listed(e.pid)) return { close: true, named: true }
+  if (x.rowOnScreen && !x.carried(e.pid)) return { close: true, named: true }
   return x.still(e.pid) ? KEEP : { close: true, named: false }
 }
 type Closed = Record<Slot, boolean>
@@ -1981,6 +1990,22 @@ const placeHolds = (v: UsersView, pid: string, at: string): boolean =>
   at === PEOPLE_AT ? v.groups.some(g => g.rows.includes(pid))
     : GROUP_AT.includes(at) ? groupRows(v, at).includes(pid)
       : v.folds.some(f => f.unit === at && f.rows.includes(pid))
+/* THE PAGE'S OWN MAN'S ONE STANDING (U5's fix round 2 — the read of four's Fable 1 and 2): People, Outgoing and Incoming
+   are one standing for a man of the page's own — he is in exactly one of them (his D3081), and he moves between them by
+   no act of anyone on this page (a posting landing at midnight; a posting set, moved or undone through the Leave War's
+   door) with nothing about his rights changed. So where a row he put away — or the other piece of open work at a press —
+   is asked whether its man still stands as he stood, a move among the three is the same standing: the row follows him,
+   his typing kept, no note, as a row on the page does (R8). The block's fact (`blockAt`, R8a) stays exact, and so does
+   the pressed row's own press (UsersPanel's listedNow): a press on a screen still showing him where he no longer stands
+   is refused, as ruled. */
+const OWN_AT: readonly string[] = [PEOPLE_AT, OUTGOING, INCOMING]
+/* does he stand among the page's own on this list (People, Outgoing or Incoming) */
+const ownStanding = (v: UsersView, pid: string): boolean => OWN_AT.some(at => placeHolds(v, pid, at))
+/* …and did the screen that held the row show him so — on People, or his row's place Outgoing or Incoming */
+const ownAsHeld = (people: boolean, place: string | null): boolean => people || place === OUTGOING || place === INCOMING
+/* the same place, People, Outgoing and Incoming read as one */
+const samePlace = (a: string | null, b: string | null): boolean =>
+  a === b || (a !== null && b !== null && OWN_AT.includes(a) && OWN_AT.includes(b))
 /* WHERE THE OPEN ROW IS DRAWN — ONE OPENED ROW A PAGE (the U3 brief's decision 1 — the red team's Opus 3.1, his D2730 Q6's
    rule): a man of another squadron holding a right in the page's squadron stands in "From other squadrons" and under his
    home's heading (D2652 N4; on People until U5 moved the Plan holders off it — the U5 brief's R3), and his row opens in
@@ -2358,6 +2383,15 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
     return rowInView(v, pid, archOpenNow)
       && (pid !== editing || (openPlace(v, pid, openAt) === rowPlace && onPeople(v, pid) === rowOnPeople && blockAt(v, pid) === rowBlock))
   }
+  /* …and, for the OTHER piece of open work at a press, is the open row's man where the draw would carry him (PressAt's
+     `carried` — U5's fix round 2, Fable 2): as listedNow, but People, Outgoing and Incoming one standing for the page's
+     own man (OWN_AT); the block fact exact */
+  const carriedNow = (pid: string): boolean => {
+    const v = usersView(pageUnit('own'), todayIso(), q, filt)
+    return rowInView(v, pid, archOpenNow)
+      && (pid !== editing || (samePlace(openPlace(v, pid, openAt), rowPlace)
+        && ownAsHeld(rowOnPeople, rowPlace) === ownStanding(v, pid) && blockAt(v, pid) === rowBlock))
+  }
   /* ALL OPEN WORK IS JUDGED AGAIN ON THIS DRAW (useOpenWorkJudged) — here, once the list is worked out, because the
      judging asks whether the row is on it: by what each entry was started on, and the row by the page around it as it
      stood at the last draw. And once more as the page goes (useNoteAsPageGoes). */
@@ -2380,7 +2414,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   useNoteAsPageGoes(work, drawn)
   /* closing a piece of open work, and running a press's write — pressPaths, above (the page at this press: PressAt) */
   const { closeRow, closeGive, addFound, rowWrite, giveWrite, addWrite, outsideWrite } = pressPaths(work, setWork, setSeen, {
-    rowOnScreen: drawn, listed: listedNow, still: pid => stillListed(pid, seen, pageUnit('own'), todayIso(), openAt),
+    rowOnScreen: drawn, listed: listedNow, carried: carriedNow, still: pid => stillListed(pid, seen, pageUnit('own'), todayIso(), openAt),
   })
   /* THE OPEN ROW'S REPORT TO THE LEAVE-GUARD (D2595, D2598; ui/guard.ts's `userrow` and `archrow` rows) — from what the
      page holds, so a row out of sight still counts (useRowReports and rowWork, above) */

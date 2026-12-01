@@ -38,6 +38,7 @@ import { addRosterPerson } from '../state/roster-add'
 import { deletePerson } from '../state/person-delete'
 import { PEOPLE } from '../engine/people'
 import { notify as raptorNotify } from '../state/store'
+import { squadronRows } from './squadrons-model'
 
 withThird()
 
@@ -596,5 +597,23 @@ describe('Pass C — Outgoing and Incoming in the page\'s order; People without 
     fivePostings()
     signInAs('saber')
     expect(view('u142').folds.find(f => f.unit === 'u149')!.head).toBe('149 · 10 people')
+  })
+})
+
+/* U5 FULL CHECK — THE READ OF FOUR'S OPUS 1, PINNED (its proof zz-opus-proof-1 turned around; a pin, green as built):
+   Admin → Squadrons keeps the squadron's whole live count — the same as the other squadrons' headings ("149 · 10 people")
+   and ALL AVAIL, which count a man until his date (D3081) — while Admin → Users' "People · N" leaves out the men under
+   Outgoing and Incoming. The host's reading, to be shown to him; the contract's Admin → Squadrons line and the head of
+   squadrons-model.ts say so. */
+describe('pin: Admin → Squadrons counts the squadron whole, People leaves the men coming or going out (D3081; U5 fix round 2)', () => {
+  it('pin: Kestrel posts Raven out from 4 Jan — Admin → Squadrons reads "Home base · 10 people" for 149, Admin → Users "People · 9", 142\'s heading "149 · 10 people"', () => {
+    signInAs('kestrel')
+    expect(postOut('rav9', '2027-01-04', 'overseas'), 'setup: Raven out overseas from 4 Jan').toBe(true)
+    unitsLoad(); accountsLoad(); signInAs('kestrel'); raptorNotify()
+    const people = view('u149').people
+    const sq = squadronRows(today()).find(r => r.id === 'u149')!.sub
+    signInAs('saber')
+    const head = view('u142').folds.find(f => f.unit === 'u149')!.head
+    expect({ people, sq, head }).toEqual({ people: 9, sq: 'Home base · 10 people', head: '149 · 10 people' })
   })
 })
