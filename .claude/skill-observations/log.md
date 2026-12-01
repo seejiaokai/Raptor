@@ -2161,3 +2161,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Both blind readers of the 30-minute change found that the keep-awake hold lets go after about five idle minutes, and nothing in the tool's contract says a silent background timer counts as activity. Step 6a was fixed with a timer that ticks every 4 minutes; Part 2's coordinator still ends its turn on a silent timer of up to an hour, the same unproven assumption, on every night.
 **Suggested improvement:** prove it once in the day (arm the hold and a silent 30-minute timer, end the turn, and after 10 minutes check `powercfg /requests`), and record the answer in `raptor-port/docs/gates-and-deploy.md`; if the hold lapses, Part 2's wait ticks under 5 minutes as step 6a does.
 **Principle:** When an unattended run depends on the machine staying awake while the agent is idle, test the keep-awake behaviour itself, not the tool's description; a wake-up that never comes fails silently.
+
+### Observation 1149: Drawing a proposed design into the real app reuses the "today" picture script whole
+
+**Status:** OPEN
+**Date:** 2 Dec 26
+**Session context:** chat 234's night — his one Document button (D3048) drawn beside every place a Document shows today; numbered past 1148, the highest on any open branch
+**Skill:** New skill candidate: draw-proposal-on-real-app
+**Type:** open-source
+**Phase/Area:** mock-ups drawn "on the real app, beside today's look" (D1625, D1496)
+
+**Issue:** The night needed the same 59 places at two sizes twice: as built, and with the proposed button. Copying the "today" script and adding one page-changing step before each mark and picture (hide the old parts with a class, add the new parts beside them, point the old marks' selectors at the new parts) gave matching pairs with no second set of set-up steps. Three traps cost one redraw each: a copy of a hidden element measures zero width; a part added inside a region the app redraws ends up in the wrong place unless re-placed before each picture; a field that loses its own button needs the read-only path, not the editable one. Also: the inherited "today" script had two lines run together and drew nothing until checked with `node --check`.
+**Suggested improvement:** a short guide for "draw a proposal on the real app": copy the as-built script, add one idempotent page-changing step called from the mark and picture helpers, remap the marks' selectors, re-place added parts on every call, un-hide any copied pattern element before measuring it, and run `node --check` on any inherited script before its first run.
+**Principle:** To show a design change beside today's screen, change the live page just before each picture in the same run that draws today's; one set-up, matching pairs, nothing built.
