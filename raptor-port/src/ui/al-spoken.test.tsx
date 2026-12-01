@@ -40,7 +40,9 @@ const alId = (n: number) => SCHED.als.find((a: any) => +a.di === MON && +a.seq =
    (the "+ add" box) — the hidden words right after it */
 const said = (e: Element | null | undefined) => {
   if (!e) return 'NO ELEMENT'
-  const own = e.querySelector(':scope > .alsr'), next = e.nextElementSibling
+  /* a man's seat: the words are inside his puck, the element a reader lands on (chat 232's walk and both code reads);
+     an emptied place: its own words */
+  const own = e.querySelector(':scope > .puck > .alsr, :scope > .alsr'), next = e.nextElementSibling
   return (own || (next && next.matches('.alsr') ? next : null))?.textContent ?? 'SILENT'
 }
 const markedSeat = (root: Element) => root.querySelector('.seat:has(.puck):is([data-alc],[data-aln])')
@@ -124,6 +126,46 @@ describe('D3066 — a changed puck says which amendment changed it', () => {
     expect(board().querySelector('.alsr')).toBeNull()
     writeSlot(SEAT, NEWMAN)   // a draft day: no amendment mark, so nothing spoken
     expect(weekEdit().querySelector('.alsr')).toBeNull()
+  })
+})
+
+describe('D3066 — the words belong to the puck a reader lands on (Tab, or a swipe on his iPhone)', () => {
+  /* chat 232's walk (S2) and both code reads: the words sat beside the puck, in the seat, while the puck is the element
+     that takes the keys (tabindex 0) — so Tab named it "Blade IP" alone, and VoiceOver's swipe would stop on the puck
+     and then on ", changed in AL2" by itself. D3066 asks for the words after the name, in one breath. */
+  it('Edit Schedule, View-only Sched, the board, a desk: the focusable puck holds the words, once', () => {
+    publishDay(MON)
+    writeSlot(SEAT, NEWMAN); writeSlot(DESK, NEWMAN)
+    const W = ', changed, waiting to go out as AL1'
+    for (const [face, e] of [['Edit Schedule', weekEdit().querySelector(`.seat[data-slot="${SEAT}"]`)],
+      ['View-only Sched\'s working copy', markedSeat(viewWork())], ['the board', board().querySelector(`.seat[data-slot="${SEAT}"]`)],
+      ['a desk on Edit Schedule', weekEdit().querySelector(`.seat[data-slot="${DESK}"]`)],
+      ['a desk on the board', board().querySelector(`.seat[data-slot="${DESK}"]`)]] as const) {
+      const pk = e?.querySelector(':scope > .puck[tabindex="0"]')
+      expect(pk?.querySelector(':scope > .alsr')?.textContent, `${face}: inside the puck that takes the keys`).toBe(W)
+      expect(e!.querySelectorAll('.alsr').length, `${face}: said once`).toBe(1)
+    }
+  })
+})
+
+describe('D3019 — the board\'s OIL view marks no name, so says no amendment', () => {
+  /* both code reads: an ALL / ALL AVAIL placeholder is "special", so it skipped the OIL view's own seat and fell through
+     to the ordinary marked seat — its corner number, and now its words — though D3019 leaves names unmarked there; on the
+     Common Programme the OIL list's places drop blanks and repeats, so the mark could even be another place's */
+  it('an ALL AVAIL placeholder changed in AL1 wears no mark and no words in the OIL view; leaving it brings both back', () => {
+    const AA = `a:${MON}.1.0`
+    expect(slotVal(AA), 'the seed seats a man on the Common Programme row').toBeTruthy()
+    publishDay(MON)
+    writeSlot(AA, 'allavail'); publishAL(MON)
+    const aa = (root: Element) => [...root.querySelectorAll('.seat')].find(s => s.querySelector('.puck.allavail'))
+    expect(aa(board())?.getAttribute('data-alc'), 'out of the mode: marked').toBe('1')
+    toggleOilMode(MON)
+    const b = board()
+    expect(aa(b), 'the placeholder is drawn in the mode').toBeTruthy()
+    expect(b.querySelector('.seat[data-alc],.seat[data-aln]'), 'no seat marked in the OIL view').toBeNull()
+    expect(b.querySelector('.alsr'), 'and nothing spoken of an amendment').toBeNull()
+    toggleOilMode(MON)
+    expect(said(aa(board())), 'back after it').toBe(', changed in AL1')
   })
 })
 

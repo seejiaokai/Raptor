@@ -19,7 +19,7 @@ import { isMember } from '../state/perms'
 import { oilModeOn, oilSeatHTML, oilItemCellHTML, oilItemOfKey, oilRowPeople, oilClaimWin, inputItemKey, oilInertWrap, inputEarnsNoOilWhy } from './oilmode'
 import { rowItemKey, groundItemKey } from '../engine/oil'
 import { rowKindTag, inpKindTagHTML, inpCxHTML, inpCxCls, oilSeatDeco, reqRmkParts, onCommon, commonOrder, emptyBoxMark } from './html'
-import { ORD, puck, puckMarks, rowCls, accCtl, GP_TAKEOFF_NOTE, inpEditLabel, lateTag, lateChip, lateRowCls, lateRowTitle, dormRowCls, dormRowTitle, sansCardsHTML, notePubTog, ADDZ, exemptDeskOwn, exemptLineOwn, unavMarkAtt, goneAttr, goneTail, rowGone, goneSpots, alSaid } from './html'
+import { ORD, puck, puckMarks, rowCls, accCtl, GP_TAKEOFF_NOTE, inpEditLabel, lateTag, lateChip, lateRowCls, lateRowTitle, dormRowCls, dormRowTitle, sansCardsHTML, notePubTog, ADDZ, exemptDeskOwn, exemptLineOwn, unavMarkAtt, goneAttr, goneTail, rowGone, goneSpots, alSaid, saidIn } from './html'
 
 /* ONE CLOCK ON THE BOARD — hh:mm (owner, 30 Aug 26, reversing the 29 Aug
    4-digit pass: "most of the timing format is 08:00 … make sure everything
@@ -245,8 +245,10 @@ export function sbProgPanel(d:any,di:any,pv?:any,ro?:any){
         if(id&&PEOPLE[id]){
           const deco=oilSeatDeco(di,id,`a:${di}.${ri}.${k}`);
           const m=puckMarks(di,id,ro);   // the week's four marks, dashed and dotted rings included (D94)
-          const al=alAttr(`a:${di}.${ri}.${k}`)   // and what a screen reader hears of it (html.ts alSaid, D3066)
-          return `<span class="seat"${ro?'':` data-slot="a:${di}.${ri}.${k}"`}${al}${ro?'':' data-drag="1"'}>${puck(id,m.sev,true,m.flag,m.dash,m.trace,deco.oil)}${deco.chip}${alSaid(al)}</span>`;
+          /* its mark, and what a screen reader hears of it inside the puck (html.ts saidIn, D3066) — none in the OIL view
+             (D3019): a placeholder reaches here there too, and k is then its place in the OIL list, not the stored one */
+          const al=oilModeOn(di)?'':alAttr(`a:${di}.${ri}.${k}`)
+          return `<span class="seat"${ro?'':` data-slot="a:${di}.${ri}.${k}"`}${al}${ro?'':' data-drag="1"'}>${saidIn(puck(id,m.sev,true,m.flag,m.dash,m.trace,deco.oil),al)}${deco.chip}</span>`;
         }
         return String(nm||'').trim()?`<span class="itxt">${esc(nm)}</span>`:'';}).join('')
         /* a man taken off it: a small place after the rest (D3011, html.ts rowGone); not in OIL mode (D3019) */
@@ -356,8 +358,9 @@ function sbSeat(di:any,key:any,id:any,pv?:any){
   /* the week's four marks, dashed and dotted rings included (D94); an exempt seat keeps its own rule */
   const m=puckMarks(di,id,pv)
   const inner=ex===undefined?puck(id,m.sev,true,m.flag,m.dash,m.trace,oilDeco.oil):puck(id,ex?'hard':null,true,ex,false,null,oilDeco.oil);
-  const al=alAttr(key)
-  return `<span class="seat"${pv?'':` data-slot="${key}"`}${al}${pv?'':' data-drag="1"'}>${inner}${oilDeco.chip}${alSaid(al)}</span>`;
+  /* no amendment mark in the OIL view (D3019) — only a placeholder reaches here in it; its words inside the puck (saidIn) */
+  const al=oilModeOn(di)?'':alAttr(key)
+  return `<span class="seat"${pv?'':` data-slot="${key}"`}${al}${pv?'':' data-drag="1"'}>${saidIn(inner,al)}${oilDeco.chip}</span>`;
 }
 function sbMore(di:any,base:any,r:any,pv?:any){
   return ((r&&r.more)||[]).map((id:any,i:any)=>sbSeat(di,`${base}.x${i}`,id,pv)).join('');
@@ -974,7 +977,7 @@ export function sbSlot(di:any,key:any,seat:any,id:any,pv?:any){
   const ex=exemptLineOwn(di,key,id,pv);
   const m=puckMarks(di,id,pv)   // the week's four marks, dashed and dotted rings included (D94)
   if(id&&PEOPLE[id]){const al=alAttr(key)   // what a screen reader hears of its mark (html.ts alSaid, D3066)
-    return `<div class="sb-slot"><span class="seat"${pv?'':` data-slot="${key}"`}${al}${pv?'':' data-drag="1"'}>${ex===undefined?puck(id,m.sev,true,m.flag,m.dash,m.trace,oilSeatDeco(di,id,key).oil):puck(id,ex?'hard':null,true,ex,false,null,oilSeatDeco(di,id,key).oil)}${alSaid(al)}</span></div>`;}
+    return `<div class="sb-slot"><span class="seat"${pv?'':` data-slot="${key}"`}${al}${pv?'':' data-drag="1"'}>${saidIn(ex===undefined?puck(id,m.sev,true,m.flag,m.dash,m.trace,oilSeatDeco(di,id,key).oil):puck(id,ex?'hard':null,true,ex,false,null,oilSeatDeco(di,id,key).oil),al)}</span></div>`;}
   /* [AL-LOOK] step 3a — A SEAT AN AMENDMENT EMPTIED KEEPS ITS MARK (his D2975, D3010): the puck's corner mark on the
      empty place, read-only ("— FCP empty —") or ready to fill ("+ FCP"); never in OIL mode, which marks only what it
      marked before (his D3019), and an emptied seat wore nothing there. An untouched seat draws as before. */

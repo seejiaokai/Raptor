@@ -637,7 +637,7 @@ export function slotCell(id:any,sev:any,key:any,kind:any,editable:any,flag:any,d
      it, and without it the seat simply draws as it always did. */
   const oil=(id&&di!=null)?oilSeatDeco(di,id,key).oil:null;
   /* preview: no data-slot, no data-drag — the key addresses the LIVE model */
-  if(id) return `<span class="seat"${PV?'':` data-slot="${key}"`}${al}${editable?' data-drag="1"':''}>${puck(id,sev,false,flag,dash,trace,oil)}${alSaid(al)}</span>`;
+  if(id) return `<span class="seat"${PV?'':` data-slot="${key}"`}${al}${editable?' data-drag="1"':''}>${saidIn(puck(id,sev,false,flag,dash,trace,oil),al)}</span>`;
   if(editable) return `<span class="seat empty-slot" data-slot="${key}"${al}>+ ${kind}${alSaid(al,true)}</span>`;
   /* [AL-LOOK] THE WALK'S FAULT 1 (1 Dec 26; his D2975, D3010): read-only — View-only Sched's two faces, a look back —
      a seat an amendment emptied is a place of its own (.algone, a puck's width in the cockpit: 03-week.css), so its
@@ -723,7 +723,7 @@ export function lSeat(di:any,id:any,key:any,ed:any){
   const ex=exemptDeskOwn(di,key,id);
   const inner=ex===undefined?puck(id,sev(di,id),true,chip(di,id),dsh(di,id),traceHit(di,id),oilDeco.oil):puck(id,ex?'hard':null,true,ex,false,null,oilDeco.oil);
   const al=alAttr(key)
-  return `<span class="seat"${PV?'':` data-slot="${key}"`}${al}${ed?' data-drag="1"':''}>${inner}${oilDeco.chip}${alSaid(al)}</span>`;}
+  return `<span class="seat"${PV?'':` data-slot="${key}"`}${al}${ed?' data-drag="1"':''}>${saidIn(inner,al)}${oilDeco.chip}</span>`;}
 /* THE OIL DECORATION FOR ONE SEAT, in one body shared by the week (lSeat) and
    the board (sbSeat), so the two surfaces can never show a man a different
    figure. For a person it is his own day figure; for a resolved ALL / ALL AVAIL
@@ -832,6 +832,17 @@ export function alSaid(al:string,empty?:boolean):string{
   const w=/ data-aln="(\d+)"/.exec(al||''), c=/ data-alc="(\d+)"/.exec(al||'')
   if(!w&&!c)return ''
   return `<span class="alsr">, ${empty?'Empty, ':''}${w?`changed, waiting to go out as AL${w[1]}`:`changed in AL${c![1]}`}</span>`
+}
+/* A MAN'S PUCK CARRIES ITS WORDS INSIDE IT, as its last child (chat 232's walk and both code reads, 1 Dec 26): the puck
+   is the element a reader lands on — it takes the keys (tabindex 0), and VoiceOver's swipe stops on it — so words beside
+   it, in the seat, left Tab naming "Blade IP" alone and the swipe stopping a second time on ", changed in AL2" by
+   itself. Inside, they are part of the name it is called by: "Blade IP, changed in AL2", in one breath (D3066). Every
+   puck() ends with its own closing tag; no mark, no words, the puck byte for byte. An emptied place has no puck and
+   keeps alSaid in itself. */
+export function saidIn(pk:string,al:string):string{
+  const w=alSaid(al)
+  if(!w)return pk
+  return pk.endsWith('</span>')?pk.slice(0,-7)+w+'</span>':pk+w
 }
 /* what the emptied place draws: on a page that can be filled (Edit Schedule, the working board) the cell's own
    "+ add" box wears the puck's corner mark, never a line (D2980); where there is no "+ add" box (View-only Sched, a
