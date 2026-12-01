@@ -1393,6 +1393,10 @@ export function bookTail(prefix:any):number[]{
     return m;});
   const bp=ridKey(String(prefix)+'0',DAYS).replace(/0$/,'');
   return [...(ix.get(bp)||[])].sort((a,b)=>a-b);}
+/* a published mark of ALn on a day, older or newest by the version on screen (faceSeq) — alAttr's own string, and the
+   one ui/html.ts itMarks gives an in-time line changed at an earlier amendment than its key's latest (the fix reads'
+   case A, 1 Dec 26) */
+export function alcAttr(di:any,n:any){const f=faceSeq(di);return (f!=null&&+n<f)?` data-alc="${n}" data-alo="1" title="Changed at AL${n}"`:` data-alc="${n}" title="Changed at AL${n}"`;}
 export function alAttr(key:any){
   if(!key)return '';
   /* THE OG TAG ([DRAFT-PENDING] — D172): a change new to the viewer, on a day not yet published (the hook answers
@@ -1408,7 +1412,7 @@ export function alAttr(key:any){
   const n=SCHED.changes[key];
   /* [AL-LOOK] (D2618): a mark of an amendment OLDER than the version on screen for its day gains data-alo — the line
      is the newest's alone; a newest mark's string stays exactly as it was */
-  if(n){const f=faceSeq(keyDay(key));return (f!=null&&+n<f)?` data-alc="${n}" data-alo="1" title="Changed at AL${n}"`:` data-alc="${n}" title="Changed at AL${n}"`;}
+  if(n)return alcAttr(keyDay(key),n);
   if(SCHED.pending[key]){
     /* an amendment mark only means something once the day is PUBLISHED — it says
        "this differs from the issued document". On a still-draft day nothing has

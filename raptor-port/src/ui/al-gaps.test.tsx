@@ -218,4 +218,41 @@ describe('[AL-LOOK] walk fault 3 — a changed in-time line is marked alone (D29
     setLines(['0945H: FIRST WAVE VL IN TIME + WX/NOTAMS', (DAYS[MON] as any).waves[0].intimes[1]])
     expect(read(weekEdit()).every(s => s === U)).toBe(true)
   })
+  /* THE FIX READS' CASE A (1 Dec 26, docs/superpowers/briefs/2026-12-01-al-look-fix-reads.md — Fable's finding 1, Opus's
+     finding 2): the book keeps one number per key, so once AL2 changes line 2 the key reads AL2 and line 1 — changed at
+     AL1, found unchanged in AL1's own version — lost every mark, where the step-2 table keeps it an older mark (AL1's
+     colour, no line). Each line found in the version before the key's mark walks back through the day's versions by that
+     version's own mark for the key, and carries the amendment it first differs at, older or newest by the version on
+     screen. */
+  it('AL1 changes line 1, AL2 changes line 2: line 1 keeps AL1\'s mark, older; line 2 AL2\'s, newest — every face, and a look back at AL1 and at AL2', () => {
+    const [one, two] = (DAYS[MON] as any).waves[0].intimes as string[]
+    publishDay(MON)
+    setLines(['0945H: FIRST WAVE VL IN TIME + WX/NOTAMS', two!]); publishAL(MON)
+    setLines(['0945H: FIRST WAVE VL IN TIME + WX/NOTAMS', '1015H: SECOND LINE CHANGED']); publishAL(MON)
+    expect(one).not.toBe('0945H: FIRST WAVE VL IN TIME + WX/NOTAMS')
+    VWORK.add(MON); const draft = viewFace(); VWORK.clear()
+    for (const [face, f] of [['Edit Schedule', weekEdit()], ['the working draft', draft], ['the issued face', viewFace()], ['the board', board()]] as const)
+      expect(read(f), face).toEqual([U, 'O1', 'N2'])
+    expect(read(el(withDaySnap(MON, alId(2), () => boardHTML(MON, true)))), 'a look back at AL2, the board').toEqual([U, 'O1', 'N2'])
+    expect(read(el(withDaySnap(MON, alId(2), () => dayHTML(MON, false, true)))), 'a look back at AL2, the week').toEqual([U, 'O1', 'N2'])
+    expect(read(el(withDaySnap(MON, alId(1), () => boardHTML(MON, true)))), 'a look back at AL1, the board').toEqual([U, 'N1', U])
+    expect(read(el(withDaySnap(MON, alId(1), () => dayHTML(MON, false, true)))), 'a look back at AL1, the week').toEqual([U, 'N1', U])
+  })
+  it('AL1 changes line 1, then line 2 is edited and waits: line 1 AL1\'s mark (the newest out), line 2 the waiting AL2', () => {
+    const two = (DAYS[MON] as any).waves[0].intimes[1]
+    publishDay(MON)
+    setLines(['0945H: FIRST WAVE VL IN TIME + WX/NOTAMS', two]); publishAL(MON)
+    setLines(['0945H: FIRST WAVE VL IN TIME + WX/NOTAMS', '1015H: SECOND LINE CHANGED'])
+    VWORK.add(MON); const draft = viewFace(); VWORK.clear()
+    for (const [face, f] of [['Edit Schedule', weekEdit()], ['the working draft', draft], ['the board', board()]] as const)
+      expect(read(f), face).toEqual([U, 'N1', 'W2'])
+    expect(read(viewFace()), 'the issued face: AL1 as issued, nothing waiting').toEqual([U, 'N1', U])
+  })
+  it('AL1 changes line 1, AL2 deletes line 2: the line left carries AL2\'s mark, as the one change (unchanged rule)', () => {
+    const two = (DAYS[MON] as any).waves[0].intimes[1]
+    publishDay(MON)
+    setLines(['0945H: FIRST WAVE VL IN TIME + WX/NOTAMS', two]); publishAL(MON)
+    setLines(['0945H: FIRST WAVE VL IN TIME + WX/NOTAMS']); publishAL(MON)
+    expect(read(weekEdit())).toEqual([U, 'N2'])
+  })
 })

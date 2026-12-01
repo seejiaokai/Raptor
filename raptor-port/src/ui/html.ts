@@ -1,6 +1,7 @@
 import { requestOfBox } from '../engine/overlay'
 import { rowPeopleDrawn, inputRowSeveral, onCommon } from '../engine/grouprows'
 import { DAYS } from '../engine/data'
+import { ridKey } from '../engine/rowids'
 import { noteText } from '../engine/note'
 import { PEOPLE, isSpecial, whoId, QCHIP, QCLASS, LEVELNAME, byCrew, sansOn } from '../engine/people'
 import { personShown, briefLeadShown, withFaceAttrs, withDrawDay } from '../engine/faceattrs'
@@ -18,7 +19,7 @@ import { rowElsewhere, isoDayWords } from '../engine/weekstash'
    click that follows it read one test */
 import { WARN, sevOf, chipOf, dashOf, traceOf, traceLeads, traceChip, traceIx, tracesOn, restTraceEntries, chipText, wlbl, WCODE, SEVWORD, CHIP_LABEL, ordinal, withOfficialWarn, officialWarn, fltNoLen, fltNoLenMsg, versionFaceWarn, withVersionWarn } from '../engine/validate'
 import { availByWave, personBusy, dayOff, dayEngaged, personWarns, dayTasked } from '../engine/avail'
-import { SCHED, alAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, dayVersions, bookTail, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds, dayHasChanges, inpAlAttr } from '../engine/publish'
+import { SCHED, alAttr, alcAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, dayVersions, bookTail, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds, dayHasChanges, inpAlAttr } from '../engine/publish'
 import { timeGapsOf } from '../engine/timegaps'
 import { verSeq, dayIso, isValidVerId } from '../engine/verid'
 import { rosterOf } from '../engine/roster'
@@ -1438,13 +1439,34 @@ export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
   const lines:any[]=(w&&w.intimes)||[], a=alAttr(`it:${di}.${gi}`)
   if(!/ data-al[cn]=/.test(a))return {block:a,lines:lines.map(()=>'')}
   const n=+((a.match(/ data-alc="(\d+)"/)||[])[1]||0)
-  const ver=n?dayVersions(di).find((v:any)=>v!=='live'&&verSeq(v)===n-1):dayCurVer(di)
-  const snap:any=ver!=null?daySnapOf(di,ver):null
-  const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
-  const bw=(w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi]
-  const base=((bw&&bw.intimes)||[]).map((t:any)=>intimeLineHTML(t))
-  const out=lines.map((t:any)=>{const i=base.indexOf(intimeLineHTML(t));if(i<0)return a;base.splice(i,1);return ''})
-  return {block:'',lines:out.some(Boolean)?out:lines.map(()=>a)}
+  /* the version whose sequence is s, and the lines this wave held in it (by the wave's row id, else its place) */
+  const vers=dayVersions(di)
+  const snapAt=(s:number):any=>{const v=vers.find((x:any)=>x!=='live'&&verSeq(x)===s);return v!=null?daySnapOf(di,v):null}
+  const linesIn=(snap:any)=>{const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
+    const bw=(w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi]
+    return ((bw&&bw.intimes)||[]).map((t:any)=>intimeLineHTML(t))}
+  const cv=n?null:dayCurVer(di)
+  let snap:any=n?snapAt(n-1):(cv!=null?daySnapOf(di,cv):null)
+  const shown=lines.map((t:any)=>intimeLineHTML(t))
+  let base=linesIn(snap), rest:number[]=[]
+  const out=shown.map((t:string,i:number)=>{const j=base.indexOf(t);if(j<0)return a;base.splice(j,1);rest.push(i);return ''})
+  if(!out.some(Boolean))return {block:'',lines:lines.map(()=>a)}
+  /* [AL-LOOK] THE FIX READS' CASE A (1 Dec 26; docs/superpowers/briefs/2026-12-01-al-look-fix-reads.md, Fable's finding
+     1 and Opus's 2; the step-2 table's older mark, D2618): the book keeps ONE number per key, so once a later amendment
+     (or a waiting change) touches another line of the wave, a line changed at an earlier one is found unchanged in the
+     version before the key's mark and lost every mark. Each such line walks back: the version it was found in carries,
+     frozen at its issue, the key's mark as it stood then (k); the line is compared with the version before ALk, and the
+     first amendment it is not found before is its own — older or newest by the version on screen (publish.ts alcAttr).
+     Bounded by the day's versions (k falls at each step), and only reached when the wave's key is marked. */
+  const rk=ridKey(`it:${di}.${gi}`,DAYS)
+  let lim=n||Infinity   // each step's k must fall, so a malformed frozen book can never loop
+  while(rest.length&&snap){
+    const k=+((snap.c||{})[rk]||0);if(!(k>=1)||k>=lim)break;lim=k
+    const prev=snapAt(k-1);base=linesIn(prev)
+    rest=rest.filter((i:number)=>{const j=base.indexOf(shown[i]!);if(j<0){out[i]=alcAttr(di,k);return false}base.splice(j,1);return true})
+    snap=prev
+  }
+  return {block:'',lines:out}
 }
 export function intimesInner(w:any,ek?:any,grip?:boolean,marks?:string[]){
   return ((w&&w.intimes)||[]).map((t:any,i:number)=>{
