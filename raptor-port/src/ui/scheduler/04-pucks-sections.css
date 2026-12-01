@@ -665,10 +665,14 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
    its grey hint ("EP SIM", "Remarks") has no words of its own, so the word line stays off it; the browser drew the line
    under the hint itself (Chromium and WebKit), the hint rules' `text-decoration:none` weighing far less. The test sits in
    a :where(), which weighs nothing, so no rule's weight changes for anything else (amendretest.test.tsx and
-   e2e/amendbatch.spec.ts hold it). */
-:is(span,b,i,div,input,textarea)[data-alc]:not([data-alo]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk):where(:not(:placeholder-shown)){
+   e2e/amendbatch.spec.ts hold it).
+   …NOR THE DASH OF A BOX NEVER EMPTIED (fix-read case B on the typed week, a fresh Fable's read, 1 Dec 26): on Edit
+   Schedule an empty typed box shows its grey "—" as its own ::before, which these rules underline — the emptied place's
+   look on a page typed in. A box whose key changed for another reason (a sim's crew name, CX or flag, its label always
+   blank) wears `alnemp` (html.ts ted), and its dash stays plain; also weightless, in a :where(). */
+:is(span,b,i,div,input,textarea)[data-alc]:not([data-alo]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk):where(:not(:placeholder-shown)):where(:not(.alnemp:empty)){
   text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
-:is(span,b,i,div,input,textarea)[data-aln]:not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk):where(:not(:placeholder-shown)),
+:is(span,b,i,div,input,textarea)[data-aln]:not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk):where(:not(:placeholder-shown)):where(:not(.alnemp:empty)),
 button.inpedit[data-aln],
 .sbi-ty[data-aln]{
   text-decoration:underline dotted var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}

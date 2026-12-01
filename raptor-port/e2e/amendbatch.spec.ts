@@ -558,6 +558,45 @@ test('the board: the hint of a blank marked sim label is never underlined, waiti
   expect(out.bg, 'the short solid mark stays').toMatch(/linear-gradient/)
 })
 
+/* A FRESH FABLE'S READ OF CASE B (1 Dec 26): on Edit Schedule's week a sim row whose label was always blank, its typed
+   crew name changed, still showed the label box's grey "—" underlined in the amendment's colour — the box wears `alnemp`
+   (never emptied), but the typed page's dash is the box's own ::before, decorated by the word rules, which never asked.
+   A label that had words and was emptied keeps its underlined dash: that is its emptied mark on a page typed in. */
+test('Edit Schedule: a blank sim label whose crew name changed shows its dash plain; an emptied label keeps the underline (case B, the week)', async ({ page }) => {
+  await page.setViewportSize(DESK)
+  await login(page)
+  await go(page, 'editsched')
+  const keys = await page.evaluate(() => {
+    const w = window as any, sims = w.DAYS[0].sims
+    const ri = sims.oft.findIndex((r: any) => typeof r.who === 'string' && r.who && !r.p && !r.w)
+    sims.oft[ri].label = ''
+    let other = ''
+    for (const kind of Object.keys(sims)) sims[kind].forEach((r: any, i: number) => {
+      if (!other && !(kind === 'oft' && i === ri) && typeof r.label === 'string' && r.label.trim()) other = `sr:0.${kind}.${i}.label`
+    })
+    w.afterSchedMutate()
+    return { blank: `sr:0.oft.${ri}.label`, who: `sr:0.oft.${ri}.who`, other }
+  })
+  expect(keys.other, 'another sim label with words').toBeTruthy()
+  await publishMonday(page)
+  await page.evaluate(k => { const w = window as any; w.txtSet(k.who, 'OTHER SQN'); w.txtSet(k.other, ''); w.afterSchedMutate() }, keys)
+  await page.waitForTimeout(500)
+  const read = () => page.evaluate(k => Object.fromEntries(([['blank', k.blank], ['emptied', k.other]] as const).map(([n, key]) => {
+    const e = document.querySelector(`#eWeek .day[data-day="0"] [data-txt="${key}"]`) as HTMLElement
+    return [n, e && { mark: e.getAttribute('data-aln') || e.getAttribute('data-alc'), alo: e.getAttribute('data-alo'), never: e.classList.contains('alnemp'),
+      empty: e.matches(':empty'), dash: getComputedStyle(e, '::before').content, line: getComputedStyle(e).textDecorationLine }]
+  })), keys)
+  for (const [when, act] of [['waiting', null], ['AL1 out, newest', () => publishAL(page)]] as const) {
+    if (act) await act()
+    const r = await read()
+    expect(r.blank, `${when}: the blank label is drawn`).toBeTruthy()
+    expect([r.blank.mark, r.blank.alo, r.blank.never, r.blank.empty], `${when}: the blank label, marked, never emptied`).toEqual(['1', null, true, true])
+    expect(r.blank.line, `${when}: its grey dash is not underlined`).toBe('none')
+    expect([r.emptied.mark, r.emptied.never, r.emptied.empty], `${when}: the emptied label`).toEqual(['1', false, true])
+    expect(r.emptied.line, `${when}: the emptied label keeps its underlined dash`).toBe('underline')
+  }
+})
+
 /* FIX ITEM 6 (D2618): a jet's stores chips took the amendment's colour AND its edge however old the change; an older
    change is colour only, the chip keeping its own edge */
 test('a jet whose stores changed in an older amendment: the chips in its colour, their own edge (fix 6)', async ({ page }) => {
