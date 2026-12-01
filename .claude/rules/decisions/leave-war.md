@@ -248,6 +248,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - A dragged block's Move leaves awards where they are; only an admin sees an award's Move; the move goes into the change history and Undo [D3028].
 - A change in one card that clashes with another card shows one amber line naming both; the second tap replaces both, any other tap cancels [D3025].
 - When "＋ Add" replaces a leave with a leave, the new one keeps the old one's remarks and Document [D3026].
+- When one leave replaces two leaves, or a change on one card replaces a leave on another card, the replaced leaves' remarks and Documents are removed, the amber line saying so before the second tap [D3035].
 - Built as drawn: an admin's set-hours card; Approvals' "Approved leave deleted by" line; the bell's lines for a changed kind or half; a member on another man's day sees the cards read only, no icons; a refused bid's card [D3029].
 - Kept as drawn: a change of half follows Auto-approve; admins see a member delete approved leave; earned OIL drops "given by"; a past day is closed, no pencil; an admin's set-hours card has Whole day · AM · PM, dropping the hours unasked; a replaced bid tells nobody [D3030].
 - Every change an admin makes to a pending bid — its kind, its half, or a leave placed over it through "＋ Add" — follows his Auto-approve switch: on, the result is approved; off, it stays pending [D3033, D3034].
