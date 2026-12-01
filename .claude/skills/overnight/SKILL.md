@@ -8,7 +8,8 @@ description: Use when the owner types /overnight, or says he is going to sleep o
 He types `/overnight` (or `/overnight 6` — the hours he will be away; 8 when he gives none). The agent lays out the jobs
 that fit in that time, he selects them and answers its questions, and then it runs the night unattended in this one
 chat (D867). With no reply from him within 30 minutes, it starts on the recommended jobs, each question taken at its
-recommended answer (D3008 — step 6a). Its rulings: D596, D667, D766, D869, D3008.
+recommended answer — save a design question, whose piece waits (D3008, D3080 — step 6a). Its rulings: D596,
+D667, D766, D869, D3008, D3080.
 
 **What the command is, and is not.** The command and his selection are his go for the night — or, when he has not
 replied within 30 minutes, the command and the recommended jobs (D3008): the agent builds those jobs, on branches, in
@@ -108,7 +109,7 @@ minutes without one (D3008).
      a reply of his — if one came, follow step 7. Otherwise take the recommended jobs, each question at its
      recommended answer, and the recommended Low or Medium — except a design question: its picture was sent but
      never seen, so the piece it governs waits, as a skipped question does (step 7), and is named in the morning
-     (the agent's reading of D3008 beside D541, D853, D1625 — put to him). His hours count from his `/overnight`
+     (his D3080, beside D541, D853, D1625). His hours count from his `/overnight`
      message (the agent's reading: he gave them as the time he is away). Then steps 8 and 9, without ending the turn.
    - **An answer taken this way is not his ruling:** it is never recorded as one. The night's block lists each,
      "taken at its recommendation, no reply (D3008)", and the morning report puts each back to him as a question
@@ -262,7 +263,8 @@ and checked, so a short night leaves that pull request as its checked jobs.
 
 ## Before the first job — check
 
-- [ ] Only the jobs he selected are planned — or, with no reply in 30 minutes, the recommended ones; his answers are
+- [ ] Only the jobs he selected are planned — or, with no reply in 30 minutes, the recommended ones, a piece held on an
+      unanswered design question waiting (D3080); his answers are
       recorded where they are new rulings, and a recommendation taken for want of a reply never is (D3008).
 - [ ] The night is written into the repo and pushed; the keep-awake hold is asked for.
 
