@@ -294,11 +294,32 @@ const FRAMES = [
         cards: [{ ...AM_LL, icons: W }, { box: 'c k-cse s-a whole', t: 'CSE', main: 'PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: WON, rmk: true,
           edit: { dur: 'Whole day', leave: 'none', tail: 'range', extra: true, arm: 'OL', note: 'Whole-day OL replaces this course and Cutter’s AM LL. Tap OL again to go ahead.' } }],
         marks: [['.rd-card[data-rd="2"] [data-testid="bid-OL"]', '1', 't'], ['[data-fr="armnote"]', '2', 't']] },
+      /* Q26 B, drawn for his look (1 Dec 26, chat 227, his "Q26 draw B for me first"): a card's ⋯ keeps Post out and Post in,
+         a thin line setting them apart from Attach and Other — the two that replace the card's entry */
+      { id: 'r24-card-more-line', role: 'ad', who: CUT, iso: '2026-12-02', date: 'Wed 2 Dec', sizes: 'pd', add: A,
+        cards: [open({ ...LL_PEND, rmkText: 'Sister’s wedding' }, ONE)],
+        more: ['Attach', 'Other', '|', 'Post out', 'Post in'],
+        marks: [['[data-fr="cardextra"] .bp-more', '1', 't'], ['.rd-menuline', '2', 'l']] },
     ]
   })(),
 ]
+/* a card's ⋯ menu opened, drawn with the app's own menu parts (BidBits' MoreButton: .bp-menu, .dchip.bp-menu-item); '|' is
+   the new thin line */
+function openCardMore(items) {
+  const wrap = document.querySelector('[data-fr="cardextra"] .bp-more-wrap')
+  if (!wrap) return 'no card ⋯'
+  wrap.querySelector('.bp-more')?.setAttribute('aria-expanded', 'true')
+  const m = document.createElement('div'); m.className = 'bp-menu'; m.setAttribute('role', 'menu')
+  for (const it of items) {
+    if (it === '|') { const l = document.createElement('div'); l.className = 'rd-menuline'; l.setAttribute('role', 'separator'); m.append(l); continue }
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'dchip bp-menu-item'; b.setAttribute('role', 'menuitem'); b.textContent = it; m.append(b)
+  }
+  wrap.append(m)
+  return 'menu ' + items.join(' ')
+}
 
 const CSS = `
+.bidsheet .bp-menu .rd-menuline{height:1px;margin:4px 8px;background:var(--edge-2);flex:none}
 .dk-ic{width:14px;height:14px;flex:none;margin-right:5px}
 @media (max-width:600px){.dk-ic{width:12px;height:12px;margin-right:4px} .fr-acts .dk-a,.fr-acts .dk-r{font-size:.9em !important}}
 .fr-acts .dk-a,.fr-acts .dk-r{padding-left:6px !important;padding-right:6px !important;white-space:nowrap}
@@ -538,7 +559,7 @@ async function draw(p, f0) {
     let r
     if (f.drag) { await dragSel(p, f.drag); r = { height: '-', info: await p.evaluate(reorderDrag) } }
     else if (f.real) { await tap(p, f.who, f.iso); r = await p.evaluate(() => { const g = document.querySelector('[data-testid="bid-oil"] .lv-code'); if (g) g.textContent = 'Grant OIL'; const c = document.querySelector('[data-testid="bid-dayline-calm"]'); if (c) c.textContent = 'No manning row is amber or red'; return { height: Math.round(document.querySelector('[data-testid="bid-picker"]').getBoundingClientRect().height) } }) }
-    else { await tap(p, f.who, BASE); await reach(p, f.who, f.iso); r = await p.evaluate(transform, f); if (!r.ok) throw new Error(JSON.stringify(r)) }
+    else { await tap(p, f.who, BASE); await reach(p, f.who, f.iso); r = await p.evaluate(transform, f); if (!r.ok) throw new Error(JSON.stringify(r)); if (f.more) r.more = await p.evaluate(openCardMore, f.more) }
     /* the tapped day kept in sight just above the window */
     if (!f.drag) await p.evaluate(f => {
       const cell = document.querySelector(`[data-testid="cell-${f.who}-${f.iso}"]`)
