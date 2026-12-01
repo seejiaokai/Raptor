@@ -54,7 +54,7 @@ import { shiftWeek } from './weeknav'
 import { oilModeOn, dayBarHTML, toggleOilMode, toggleOilItem, toggleOilPerson, setOilBlanket, oilBlanketOn, oilItemMasked, oilItemCellHTML, oilItemHistName, oilPersonSays, DAY_EARNS_NOTHING, inertSays, placeholderWhy } from './oilmode'
 import { rowItemKey } from '../engine/oil'
 import { oilReadPass } from '../engine/oilev'
-import { sbNotesPanel, sbProgPanel, sbSlot, sbDutyPanel, sbSimRowsPanel, sbGroundPanel, sbInputsGroupPanel, sbSansPanel, sbUnavailPanel, labelToTitle, titleToLabel, titleToKind, sbGrip, sbNudge, rowMove, sbSortBtn, boxHTML, alEmp } from './board-html'
+import { sbNotesPanel, sbProgPanel, sbSlot, sbDutyPanel, sbSimRowsPanel, sbGroundPanel, sbInputsGroupPanel, sbSansPanel, sbUnavailPanel, labelToTitle, titleToLabel, titleToKind, sbGrip, sbNudge, rowMove, sbSortBtn, boxHTML, alEmp, alHemp } from './board-html'
 import { followVisible } from './vvfollow'
 import { screenBox } from './kbscroll'
 
@@ -346,7 +346,7 @@ function boardHTMLBody(di: number, pv?: boolean) {
              suggestion (rlSug, D1039) and no fault of its own (boxFaults is empty on a standby wave) */
           /* …and an emptied box with no hint (no suggestion, no standby dash) says it is empty, as boxHTML's do (D3018 —
              board-html.ts alEmp) */
-          `<input class="tm${rlSug ? ' sugbox' : ''}${dashCls}${alEmp(alAttr(`${fp}.rl`), f.rl, rlSug || sa)}" data-bfld="${fp}.rl"${alAttr(`${fp}.rl`)}${dis}${sugAttr(rlSug)}${dashAttr}${rlFaultAtt(boxFaults, li, fp)} aria-label="Rally" value="${esc(fmtHM(f.rl))}">`}<input class="tm${brSug ? ' sugbox' : ''}${dashCls}${alEmp(alAttr(`${fp}.br`), f.br, brSug || sa)}" data-bfld="${fp}.br"${alAttr(`${fp}.br`)}${dis}${sugAttr(brSug)}${dashAttr} value="${esc(fmtHM(f.br))}"></div>
+          `<input class="tm${rlSug ? ' sugbox' : ''}${dashCls}${alEmp(alAttr(`${fp}.rl`), f.rl, rlSug || sa)}${alHemp(`${fp}.rl`, f.rl, rlSug || sa)}" data-bfld="${fp}.rl"${alAttr(`${fp}.rl`)}${dis}${sugAttr(rlSug)}${dashAttr}${rlFaultAtt(boxFaults, li, fp)} aria-label="Rally" value="${esc(fmtHM(f.rl))}">`}<input class="tm${brSug ? ' sugbox' : ''}${dashCls}${alEmp(alAttr(`${fp}.br`), f.br, brSug || sa)}${alHemp(`${fp}.br`, f.br, brSug || sa)}" data-bfld="${fp}.br"${alAttr(`${fp}.br`)}${dis}${sugAttr(brSug)}${dashAttr} value="${esc(fmtHM(f.br))}"></div>
         <div class="sb-bcell sb-tl"><input class="tm${badCls}${alEmp(alAttr(`${fp}.to`), f.to)}"${badAtt} data-bfld="${fp}.to"${alAttr(`${fp}.to`)}${dis} value="${esc(fmtHM(f.to))}"><input class="tm${badCls}${alEmp(alAttr(`${fp}.ld`), f.ld)}"${badAtt} data-bfld="${fp}.ld"${alAttr(`${fp}.ld`)}${dis} value="${esc(fmtHM(f.ld))}"></div>
         <div class="sb-seatpair">${sbSlot(di, key + '.p', 'p', a.p, stoRO)}${sbSlot(di, key + '.w', 'w', a.w, stoRO)}</div>
         <div class="sb-rcell"${alAttr(`st:${key}`)}>

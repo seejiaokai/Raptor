@@ -18,7 +18,7 @@ import { canEditSched } from '../state/auth'
 import { isMember } from '../state/perms'
 import { oilModeOn, oilSeatHTML, oilItemCellHTML, oilItemOfKey, oilRowPeople, oilClaimWin, inputItemKey, oilInertWrap, inputEarnsNoOilWhy } from './oilmode'
 import { rowItemKey, groundItemKey } from '../engine/oil'
-import { rowKindTag, inpKindTagHTML, inpCxHTML, inpCxCls, oilSeatDeco, reqRmkParts, onCommon, commonOrder } from './html'
+import { rowKindTag, inpKindTagHTML, inpCxHTML, inpCxCls, oilSeatDeco, reqRmkParts, onCommon, commonOrder, emptyBoxMark } from './html'
 import { ORD, puck, puckMarks, rowCls, accCtl, GP_TAKEOFF_NOTE, inpEditLabel, lateTag, lateChip, lateRowCls, lateRowTitle, dormRowCls, dormRowTitle, sansCardsHTML, notePubTog, ADDZ, exemptDeskOwn, exemptLineOwn, unavMarkAtt, goneAttr, goneTail, rowGone, goneSpots } from './html'
 
 /* ONE CLOCK ON THE BOARD — hh:mm (owner, 30 Aug 26, reversing the 29 Aug
@@ -402,8 +402,20 @@ function oilWin(r:any):[number,number]|null{
    stylesheet cannot tell is empty, so its builder says so here: marked (`alAttr`'s data-alc / data-aln in its attributes),
    empty and hintless → `alemp`, from which scheduler/04-pucks-sections.css draws the short mark. */
 export const alEmp=(attrs:any,v:any,hint?:any)=>(!hint&&/ data-al[cn]=/.test(String(attrs||''))&&!String(v==null?'':v).trim())?' alemp':''
+/* …AND ONLY A BOX THAT WAS EMPTIED (the fix reads' case B, 1 Dec 26 — html.ts emptiedMark): a box's key can carry more
+   than its words (a sim's label key its typed crew name, CX, flag and reason; a Ground item's name its CX, flag, ⓘ and
+   reason; a duty block's label its wave), so a box always blank wore the emptied mark when one of those changed. A typed
+   box of the board (its `data-bfld`) wears the short mark only where its own words were there before the change: a box
+   with a hint by `alhemp` (the hinted-box rule is scoped to it), one with none by `alemp`; where it was emptied at an
+   earlier amendment than its key's latest, that amendment's mark replaces the key's. Never emptied: neither class. */
+const AL_ATTR=/ data-alc="\d+"(?: data-alo="1")? title="[^"]*"| data-alp="1" data-aln="\d+" title="[^"]*"/
+export const alHemp=(path:any,v:any,hint:any)=>(hint&&emptyBoxMark(path,v,alAttr(path)).emp)?' alhemp':''
 export function boxHTML(cls:any,attrs:any,v:any,ph:any){
-  cls=String(cls)+alEmp(attrs,v,ph)
+  const fp=/data-bfld="([^"]+)"/.exec(String(attrs||'')), m=AL_ATTR.exec(String(attrs||''))
+  if(fp&&m){const em=emptyBoxMark(fp[1],v,m[0])
+    if(em.emp&&em.at!==m[0])attrs=String(attrs).replace(m[0],()=>em.at)
+    cls=String(cls)+(em.emp?(ph?' alhemp':' alemp'):'')}
+  else cls=String(cls)+alEmp(attrs,v,ph)
   const p=ph?` placeholder="${ph}"`:'';
   if(/(^|\s)(atm|tm)(\s|$)/.test(cls))return `<input class="${cls}" ${attrs} value="${esc(fmtHM(v))}"${p}>`;
   return `<textarea rows="1" class="${cls}" ${attrs}${p}>\n${esc(v||'')}</textarea>`;

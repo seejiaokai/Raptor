@@ -1,7 +1,7 @@
 import { requestOfBox } from '../engine/overlay'
 import { rowPeopleDrawn, inputRowSeveral, onCommon } from '../engine/grouprows'
 import { DAYS } from '../engine/data'
-import { ridKey } from '../engine/rowids'
+import { ridKey, posKey } from '../engine/rowids'
 import { noteText } from '../engine/note'
 import { PEOPLE, isSpecial, whoId, QCHIP, QCLASS, LEVELNAME, byCrew, sansOn } from '../engine/people'
 import { personShown, briefLeadShown, withFaceAttrs, withDrawDay } from '../engine/faceattrs'
@@ -1519,11 +1519,47 @@ export const WEEK_TIME_HEAD=['R<br>B','TO<br>LD'] as const;
    suggestion in it (D1039); empty, the week's faint dash (D1065). `sa-se` lets a phone draw START / END in smaller letters
    so the word fits its narrow column (09-week-responsive.css). One constant for the week and the peek. */
 export const SA_TIME_HEAD=['R<br>B','START<br>END'] as const;
+/* [AL-LOOK] THE FIX READS' CASE B (1 Dec 26; docs/superpowers/briefs/2026-12-01-al-look-fix-reads.md, Opus's finding 1)
+   — WAS THIS EMPTY, MARKED BOX EVER EMPTIED? A box's key can carry more than its own words: a sim row's label key files
+   its typed crew name, CX, flag and reason too, a Ground item's name its CX, flag, ⓘ, reason and source, a duty block's
+   label its wave and no-conflict flag (engine/restore.ts dayKeys). So a box that was always blank wore the emptied
+   place's short mark (D2975, D3018, D3020) the moment one of those changed. The mark is the emptied place's only where
+   the box's own words were there before the change: in the issued version for a waiting mark, in the version before
+   ALn for a published one. Found blank there too, it walks back by that version's own frozen mark for the key, as an
+   in-time line does (itMarks): the first amendment before which the box held words emptied it, and the box wears that
+   amendment's mark, older or newest by the version on screen. Never emptied: '' — the caller draws no emptied mark.
+   Asked only of a box that is empty and marked (`at`, alAttr's string for it), so a pristine week reads nothing. */
+export function emptiedMark(path:any,at:string):string{
+  const di=keyDay(String(path)), rk=ridKey(path,DAYS), vers=dayVersions(di)
+  const snapAt=(s:number):any=>{const v=vers.find((x:any)=>x!=='live'&&verSeq(x)===s);return v!=null?daySnapOf(di,v):null}
+  /* the box's words in a version: its row found by id in that version's day, read through the one text reader */
+  const had=(snap:any)=>{if(!snap||!snap.d)return false;const d0=DAYS[di];DAYS[di]=snap.d
+    try{const p=posKey(rk,DAYS);return !!(p&&txtGet(p).trim())}finally{DAYS[di]=d0}}
+  const n=+((at.match(/ data-alc="(\d+)"/)||[])[1]||0)
+  let snap:any
+  if(n)snap=snapAt(n-1);else{const cv=dayCurVer(di);snap=cv!=null?daySnapOf(di,cv):null}
+  if(had(snap))return at
+  let lim=n||Infinity   // each step's k must fall, so a malformed frozen book can never loop
+  while(snap){const k=+((snap.c||{})[rk]||0);if(!(k>=1)||k>=lim)return '';lim=k
+    const prev=snapAt(k-1);if(had(prev))return alcAttr(di,k);snap=prev}
+  return ''
+}
+/* an empty marked box's mark, read through emptiedMark: `at` as given while the box holds words or wears no amendment
+   mark; else the emptied place's own mark (`emp`), or `nemp` where the box was never emptied (the caller's class) */
+export function emptyBoxMark(path:any,v:any,at:string):{at:string,emp:boolean,nemp:boolean}{
+  if(!/ data-al[cn]=/.test(at)||String(v==null?'':v).trim())return {at,emp:false,nemp:false}
+  const e=emptiedMark(path,at)
+  return e?{at:e,emp:true,nemp:false}:{at,emp:false,nemp:true}
+}
 /* `extra` — attributes a caller adds as they are (already escaped): the R box's fault address and words (D1026) */
 export function ted(path:any,val:any,ed:any,cls:any,tag?:any,ph?:any,extra?:string){
   tag=tag||'span';
   const t=TIME_TXT.test(String(path))?fmtT(val):esc(val==null?'':val);
-  const a=alAttr(path)+(ph?` data-ph="${esc(ph)}"`:'')+(extra||'');
+  /* an empty box never emptied by an amendment (its key changed for another reason) wears `alnemp`, which the week's
+     emptied-place rules skip (scheduler/04-pucks-sections.css; the fix reads' case B) */
+  const em=emptyBoxMark(path,val,alAttr(path))
+  if(em.nemp)cls=`${cls||''} alnemp`
+  const a=em.at+(ph?` data-ph="${esc(ph)}"`:'')+(extra||'');
   if(!ed||!canEditSched())return `<${tag} class="${cls||''}"${a}>${t}</${tag}>`;
   return `<${tag} class="${cls||''} txed" contenteditable="true" spellcheck="false" data-txt="${path}"${a}>${t}</${tag}>`;
 }

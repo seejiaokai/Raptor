@@ -360,6 +360,72 @@ describe('[AL-LOOK] D3018 — the board\'s emptied box with no hint', () => {
   })
 })
 
+/* THE FIX READS' CASE B (1 Dec 26, docs/superpowers/briefs/2026-12-01-al-look-fix-reads.md — Opus's finding 1): a box's
+   key can carry more than its own words — a sim row's label key files its typed crew name, CX, flag and reason too, a
+   Ground item's name its CX, flag, ⓘ and reason (engine/restore.ts dayKeys) — so a box that was ALWAYS blank wore the
+   emptied place's short mark the moment one of those changed. The mark is the emptied place's only where the box's own
+   words were there before: the board's hinted box wears `alhemp` then (the hinted-box rule is scoped to it), the week's
+   empty box `alnemp` where it was never emptied (the week's emptied-place rules skip it); emptied at an earlier
+   amendment than its key's latest, it wears that amendment's mark. */
+describe('[AL-LOOK] fix-read case B — a blank box never emptied wears no emptied mark', () => {
+  const box = (root: Element, k: string) => root.querySelector(`[data-bfld="${k}"]`)
+  const ri = () => (DAYS[MON] as any).sims.oft.findIndex((r: any) => typeof r.who === 'string' && r.who && !r.p && !r.w)
+  const LBL = () => `sr:${MON}.oft.${ri()}.label`
+  const hemp = (e: Element | null) => (e ? (e.classList.contains('alhemp') ? 'emptied' : 'plain') : 'none')
+  const nemp = (e: Element | null) => (e ? (e.classList.contains('alnemp') ? 'never' : 'emptied') : 'none')
+  /* the read-only week's label: the name span of the typed-name row */
+  const roLbl = (root: Element) => { const t = [...root.querySelectorAll('.itxt')].find(e => /SQN/.test(e.textContent || ''))
+    return t ? t.closest('.pl-row')!.querySelector('.nm .ntx') : null }
+  const cx = (on: boolean) => { const r = (DAYS[MON] as any).sims.oft[ri()], k = LBL()
+    schedWrite(SCHED_TYPES.text, () => { r.cx = on; markEdit(k, on ? '' : 'CX', on ? 'CX' : '') }, { key: k }) }
+  it('a blank sim label, its typed crew name changed: the label box wears the key\'s mark but no emptied place — board and week, W, N, O', () => {
+    const r = walk(() => expect(writeText(`sr:${MON}.oft.${ri()}.who`, 'OTHER SQN')).toBe(true), () => {
+      const b = box(board(), LBL()), w = weekEdit().querySelector(`[data-txt="${LBL()}"]`)
+      VWORK.add(MON); const draft = roLbl(viewFace()); VWORK.clear()
+      return [b, hemp(b), w, nemp(w), draft, nemp(draft)]
+    }, () => { (DAYS[MON] as any).sims.oft[ri()].label = '' })
+    expect(r.w, 'waiting').toEqual(['W1', 'plain', 'W1', 'never', 'W1', 'never'])
+    expect(r.n, 'AL1 out').toEqual(['N1', 'plain', 'N1', 'never', 'N1', 'never'])
+    expect(r.o, 'AL2 out').toEqual(['O1', 'plain', 'O1', 'never', 'O1', 'never'])
+    expect(nemp(roLbl(viewFace())), 'the issued face').toBe('never')
+  })
+  it('a blank sim label, only its CX toggled: no emptied place on the board or the week', () => {
+    const r = walk(() => cx(true), () => [hemp(box(board(), LBL())), nemp(weekEdit().querySelector(`[data-txt="${LBL()}"]`))],
+      () => { (DAYS[MON] as any).sims.oft[ri()].label = '' })
+    expect([r.w, r.n, r.o]).toEqual([['plain', 'never'], ['plain', 'never'], ['plain', 'never']])
+  })
+  it('a label that had words, emptied: the emptied place on the board and the week, W, N, O', () => {
+    const r = walk(() => expect(writeText(LBL(), '')).toBe(true), () => {
+      const b = box(board(), LBL()), w = weekEdit().querySelector(`[data-txt="${LBL()}"]`)
+      return [b, hemp(b), w, nemp(w), nemp(roLbl(viewFace()))]
+    })
+    expect(r.w, 'waiting (the issued face still has the words)').toEqual(['W1', 'emptied', 'W1', 'emptied', 'emptied'])
+    expect(r.n).toEqual(['N1', 'emptied', 'N1', 'emptied', 'emptied'])
+    expect(r.o).toEqual(['O1', 'emptied', 'O1', 'emptied', 'emptied'])
+  })
+  it('a label emptied at AL1, the same row\'s CX at AL2: the box keeps AL1\'s emptied mark, older — and AL2\'s while that CX waits', () => {
+    publishDay(MON)
+    expect(writeText(LBL(), '')).toBe(true); publishAL(MON)
+    cx(true)
+    const wb = box(board(), LBL())
+    expect([state(wb), hemp(wb)], 'the CX waiting: the label still AL1\'s, newest').toEqual(['N1', 'emptied'])
+    publishAL(MON)
+    const b = box(board(), LBL()), w = weekEdit().querySelector(`[data-txt="${LBL()}"]`)
+    expect([state(b), hemp(b), state(w), nemp(w)], 'AL2 out').toEqual(['O1', 'emptied', 'O1', 'emptied'])
+    const look = (n: number) => box(el(withDaySnap(MON, alId(n), () => boardHTML(MON, true))), LBL())
+    expect([state(look(1)), hemp(look(1))], 'a look back at AL1').toEqual(['N1', 'emptied'])
+    expect([state(look(2)), hemp(look(2))], 'a look back at AL2').toEqual(['O1', 'emptied'])
+  })
+  it('a blank Ground item name, its CX toggled: no emptied place on the board or the week', () => {
+    const GR = `gr:${MON}.0.prog`
+    const r = walk(() => { const g = (DAYS[MON] as any).ground[0]; schedWrite(SCHED_TYPES.text, () => { g.cx = true; markEdit(GR, '', 'CX') }, { key: GR }) },
+      () => [state(box(board(), GR)), hemp(box(board(), GR)), nemp(weekEdit().querySelector(`[data-txt="${GR}"]`))],
+      () => { (DAYS[MON] as any).ground[0].prog = '' })
+    expect(r.w).toEqual(['W1', 'plain', 'never'])
+    expect(r.o).toEqual(['O1', 'plain', 'never'])
+  })
+})
+
 /* HIS D3015 (30 Nov 26): a jet whose stores are ALL taken off keeps the short mark an emptied remark keeps, where the
    stores were — dotted waiting, solid newest, then the older dot; the remark's own words stay plain. */
 describe('[AL-LOOK] D3015 — a jet\'s stores all taken off', () => {
