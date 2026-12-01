@@ -107,3 +107,25 @@ of 142.
 - On the phone, People rows give the role in words ("ad9 · Admin · Pilot · CAT IP") and put the tag on its own line. The
   group's shorter rows keep the tag on the seat line, as s2-23-p shows.
 - 149's People list shows Hunter (142's admin, Plan of 149) as a short row today. Every picture hides him (R3).
+
+## Redraw of 56 (transfer) — his ask, 1 Dec 26 ("Like the other sqn" → "Ok redraw")
+
+His question on the first 56: does an admin need to give a sign-in to a man from another squadron? No — a transferred
+man brings his sign-in (D2163), a man back from overseas has his account switched back on (Enable); Heron showed
+"Give sign-in" only because the demo's Heron never had one. The card's words: an Opus draft from those facts, reviewed
+and adjusted by a fresh Fable 5.2 (D2441). Saved by the host from the same helper's hand-back:
+- **The man:** Viper, a 142 Pilot, CAT B, sign-in "viper", Member, with no access to 149. No 142 man with a sign-in lacked
+  access to 149 (Saber is master admin, Hunter holds Plan 149, Ranger holds View 149), so he was added by presses as
+  Saber on 142's Admin → Users, "+ Add a person" (`u5-stage-tr.mjs`).
+- **The world:** base2 plus Viper. Heron is never restored, so nothing in 149 is outgoing and Heron is not in the scene.
+  Kestrel is signed in on 149's Admin → Users.
+- **His row:** the block's short row ("Viper", the grey "142", "Pilot · CAT B") plus the app's own amber tag "POSTING IN
+  14 DEC", Heron's tag cloned from the out3 world. No new words.
+- **q56t-rec-{d,p} (A):** his opened row, opened by a real press inside "▸ 142" and closed again after cloning: "149 None
+  View Plan", None picked, Plan greyed, "Plan is for admins only." and Save / Cancel, under "▾ INCOMING · 1", ringed.
+- **q56t-alt-{d,p} (B):** the same page with his Incoming row closed and plain, ringed. The old q56 files are kept.
+- **Odd 1, the tag gap:** a block's short row has no gap and no rule for a tag, so the tag would touch "CAT B"; the
+  clone's line takes the People line's spacing back. U5 will need a rule for this.
+- **Odd 2:** 142's fold now counts 62 people (Viper added). Hunter stays hidden from People (R3). On the phone, the
+  opened card is a few pixels wider than the group — the app's own look.
+- Scripts: `u5-stage-tr.mjs`, `u5-draw-tr.mjs`; `u5-build.mjs` changed to clone the tag. Page v2 publishes these.

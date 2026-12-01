@@ -46,7 +46,20 @@ export function build(spec) {
     if (!nm.querySelector('.acc-sqn')) { const ch = chipSrc.cloneNode(true); ch.removeAttribute('data-testid'); ch.textContent = chip; nm.appendChild(ch) }
     return c
   }
-  const rowOf = x => {
+  /* question 56's redraw: the app's own amber tag, Heron's as the app drew it (its markup read from another context's
+     page), set after his short row's words - the only words added, and they are today's tag's */
+  const withTag = (c, x) => {
+    if (!x.tagHtml) return c
+    const t = document.createElement('template'); t.innerHTML = x.tagHtml.trim()
+    const tag = t.content.firstElementChild; tag.removeAttribute('data-testid'); tag.dataset.u5Drawn = '1'
+    /* a short row's second line joins its pieces with no gap (postout.css: .od-ssub column-gap:0) and the app has no
+       rule yet for a tag on it, so the tag would sit hard against "CAT B": the clone's line takes People's line class
+       back (its gap the one People's tags stand at, as j6 / s2-23 draw an incoming tag) - a class taken off, no style */
+    const sub = c.querySelector('.acc-sub'); sub.classList.remove('od-ssub'); sub.appendChild(tag)
+    return c
+  }
+  const rowOf = x => withTag(rowOf0(x), x)
+  const rowOf0 = x => {
     if (x.open) {
       const c = tidy(window.__u5open.cloneNode(true), x.pid)
       /* opened in the block, he wears the block's grey number as his closed row there does (N4) */
