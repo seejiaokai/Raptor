@@ -467,6 +467,126 @@ describe('the landing (R9; D2730 Q4; s2-34; D3005, D3007)', () => {
   })
 })
 
+/* S2'S STEP U5, PASS B2 — SHOWN ONCE WHILE SEARCHING (his D2652 N13 d; the brief's R6) AND HIS D3084 (his question 59,
+   answer A): while a search is typed, a man of another squadron holding a right in the page's squadron stands in "From
+   other squadrons" alone — his home fold's matching rows leave him out, so that fold hides where he was its only match;
+   and a row of his opened under his squadron's fold follows him into the block while the search is typed, what he picked
+   and has not saved still there, and is open again under his squadron's fold once it is cleared. The search is his own
+   act: no note, nothing closed, the pick kept, the row counted by the guard throughout. Search strings checked against
+   every callsign, sign-in and request on 142, 149 and 150 (no request is made): "hun" is Hunter (142's admin) alone; "nt"
+   Hunter, Trident and Saint (142's own) alone; "rang" Ranger (142's member) alone. Drawn: q59-rec-*, q59-rec2-* (the
+   opened row in "From other squadrons", wearing the grey squadron number). Each seen failing first on the page as Pass
+   B1 left it, except where named "pin:". */
+describe('Pass B2 — shown once while searching (D2652 N13 d; R6)', () => {
+  it('Kestrel (149\'s admin) types "hun": Hunter (142\'s admin, Plan of 149) in the block alone — no "▸ 142" on the page, no row of his under any fold', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.find('hun')
+    expect([p.named(), p.$('[data-testid="acc-folds"] [data-fold="u142"]'), p.$$('[data-testid="acc-folds"] .acc-row').map(r => r.dataset.person)])
+      .toEqual([[PID.hunter], null, []])
+  })
+  it('"nt": "▾ 142" drawn open on Saint and Trident (142\'s own) alone; Hunter in the block alone', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.find('nt')
+    const under = p.$$('[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row').map(r => r.dataset.person)
+    expect([p.named(), under.includes(PID.hunter), under.length]).toEqual([[PID.hunter], false, 2])
+  })
+  it('"rang": "View only" open on Ranger (142\'s member) alone, no "▸ 142"; cleared — "View only" closed again and "▸ 142" folded, as he left them', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.find('rang')
+    expect([p.viewRows(), p.viewBtn()!.getAttribute('aria-expanded'), p.$('[data-testid="acc-folds"] [data-fold="u142"]')]).toEqual([[PID.ranger], 'true', null])
+    await p.find('')
+    expect([p.viewBtn()!.getAttribute('aria-expanded'), p.$('[data-testid="acc-folds"] [data-fold="u142"]')!.getAttribute('aria-expanded')]).toEqual(['false', 'false'])
+  })
+})
+
+describe('Pass B2 — his D3084: a row opened under his squadron\'s fold follows him into "From other squadrons" while searching', () => {
+  /* Kestrel opens "▸ 142", presses Hunter's row there and picks a line he does not save (the premise checked) */
+  async function openUnder142(who: 'hunter' | 'ranger', line: 'none' | 'view' | 'plan') {
+    signInAs('kestrel')
+    const p = panel()
+    await p.fold('u142')
+    await p.press(p.rowIn('u142', PID[who])!.querySelector('.acc-tap'))
+    await p.press(p.$(`.acc-edit[data-short="1"] [data-line="${line}"]`))
+    expect([p.$('.acc-edit[data-short="1"]')?.getAttribute('data-unsaved'), !!p.rowIn('u142', PID[who])?.querySelector('.acc-edit')], 'the premise: open under 142, picked, not saved').toEqual(['true', true])
+    vi.mocked(HOOKS.toast).mockClear()
+    return p
+  }
+  it('Hunter (142\'s admin, Plan of 149) opened under "▾ 142", View picked; "hun" typed — his row open in the block with his grey "142", View still picked, counted, no note; cleared — open again under "▾ 142", View still picked, his block row closed', async () => {
+    const p = await openUnder142('hunter', 'view')
+    await p.find('hun')
+    expect({ inBlock: !!p.inBlock(PID.hunter)?.querySelector('.acc-edit'), num: p.num(p.inBlock(PID.hunter)), edits: p.$$('.acc-edit').length, fold142: p.$('[data-testid="acc-folds"] [data-fold="u142"]'), picked: p.picked(), counted: workOn('userrow'), note: notes('Hunter') })
+      .toEqual({ inBlock: true, num: '142', edits: 1, fold142: null, picked: 'view', counted: true, note: 0 })
+    await p.find('')
+    expect({ under142: !!p.rowIn('u142', PID.hunter)?.querySelector('.acc-edit'), inBlock: !!p.inBlock(PID.hunter)?.querySelector('.acc-edit'), edits: p.$$('.acc-edit').length, picked: p.picked(), counted: workOn('userrow'), note: notes('Hunter'), held: levelIn(ACCT.hunter, 'u149', todayIso()) })
+      .toEqual({ under142: true, inBlock: false, edits: 1, picked: 'view', counted: true, note: 0, held: 'admin' })
+  })
+  it('the same with "nt" — "▾ 142" still drawn on Saint and Trident: his open row in the block, not under 142', async () => {
+    const p = await openUnder142('hunter', 'view')
+    await p.find('nt')
+    expect([!!p.inBlock(PID.hunter)?.querySelector('.acc-edit'), !!p.rowIn('u142', PID.hunter), p.$$('[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-row').length, p.picked()])
+      .toEqual([true, false, 2, 'view'])
+  })
+  it('Ranger (142\'s member, View of 149) opened under "▾ 142", None picked; "rang" typed — his row open in "View only", the block and "View only" open on it, None kept; cleared — open again under "▾ 142", "View only" closed as he left it', async () => {
+    const p = await openUnder142('ranger', 'none')
+    await p.find('rang')
+    expect({ inView: !!p.inView(PID.ranger)?.querySelector('.acc-edit'), num: p.num(p.inView(PID.ranger)), view: p.viewBtn()!.getAttribute('aria-expanded'), block: p.head()!.getAttribute('aria-expanded'), picked: p.picked(), counted: workOn('userrow'), note: notes('Ranger') })
+      .toEqual({ inView: true, num: '142', view: 'true', block: 'true', picked: 'none', counted: true, note: 0 })
+    await p.find('')
+    expect({ under142: !!p.rowIn('u142', PID.ranger)?.querySelector('.acc-edit'), view: p.viewBtn()!.getAttribute('aria-expanded'), picked: p.picked(), note: notes('Ranger') })
+      .toEqual({ under142: true, view: 'false', picked: 'none', note: 0 })
+  })
+  it('followed into the block, his Save there gives what he picked — the search was his own act, not a change under him: View written, no note', async () => {
+    const p = await openUnder142('hunter', 'view')
+    await p.find('hun')
+    expect(p.inBlock(PID.hunter)?.querySelector('#accEdSave'), 'the premise: his Save is in the block').toBeTruthy()
+    await p.press(p.$('#accEdSave'))
+    reload()
+    expect({ held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }).toEqual({ held: 'view', note: 0 })
+  })
+  it('followed into the block, his Plan taken unseen by Saber (master admin): Save — refused, nothing written, the note (R8a holds on the followed row)', async () => {
+    const p = await openUnder142('hunter', 'view')
+    await p.find('hun')
+    expect(p.inBlock(PID.hunter)?.querySelector('#accEdSave'), 'the premise: his Save is in the block').toBeTruthy()
+    expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } }))).toBeNull(); reload()
+    await p.press(p.$('#accEdSave'))
+    reload()
+    expect({ open: !!p.$('.acc-edit'), held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }).toEqual({ open: false, held: null, note: 1 })
+  })
+  it('followed into the block, the block\'s heading pressed over it — closed as its Cancel does (E9h): nothing saved, no note, not counted; cleared — not back under 142', async () => {
+    const p = await openUnder142('hunter', 'view')
+    await p.find('hun')
+    await p.press(p.head())
+    reload()
+    expect({ open: !!p.$('.acc-edit'), held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter'), counted: workOn('userrow') }).toEqual({ open: false, held: 'admin', note: 0, counted: false })
+    await p.find('')
+    expect(p.$('.acc-edit')).toBeNull()
+  })
+  it('followed into the block, the keys on Cancel, Escape: closed as its Cancel does, the keys on his row in the block where he was working, nothing saved, no note; cleared — no row open, "▾ 142" open as his tap left it', async () => {
+    const p = await openUnder142('hunter', 'view')
+    await p.find('hun')
+    p.inBlock(PID.hunter)!.querySelector<HTMLElement>('#accEdCancel')!.focus()
+    await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
+    reload()
+    expect({ open: !!p.$('.acc-edit'), keys: document.activeElement === p.inBlock(PID.hunter)!.querySelector('.acc-tap'), held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter'), counted: workOn('userrow') })
+      .toEqual({ open: false, keys: true, held: 'admin', note: 0, counted: false })
+    await p.find('')
+    expect([p.$('.acc-edit'), p.$('[data-testid="acc-folds"] [data-fold="u142"]')!.getAttribute('aria-expanded')]).toEqual([null, 'true'])
+  })
+  it('pin: opened in the block itself, "hun" typed — the row stays open in the block, the pick kept; cleared — still in the block', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.press(p.inBlock(PID.hunter)!.querySelector('.acc-tap'))
+    await p.press(p.$('.acc-edit[data-short="1"] [data-line="view"]'))
+    await p.find('hun')
+    expect([!!p.inBlock(PID.hunter)?.querySelector('.acc-edit'), p.picked()]).toEqual([true, 'view'])
+    await p.find('')
+    expect([!!p.inBlock(PID.hunter)?.querySelector('.acc-edit'), p.picked()]).toEqual([true, 'view'])
+  })
+})
+
 /* ONE GAP FOR THE PAGE'S FIRST LINE, WHICHEVER LINE IT IS (his D3004, D3006; the brief's R7, O6; Pass 0's item 28; the
    orchestrator's read of B1, 1 Dec 26, for the Archived fold): the page's own style sheets put into the test's page, as
    msq-s2-u3-page's round 1 B does — jsdom reads each rule's margin, never the drawn gap (the margins meet: 18 takes the
@@ -499,7 +619,7 @@ describe('the first line under the top row — 18, whichever it is (D3004, D3006
   it('Kestrel types "hun": "From other squadrons" first — People\'s list empty, drawn as nothing — 18 above it', async () => {
     const f = await first(() => {}, 'hun')
     try {
-      expect([...new Set(f.rows)], 'the premise: Hunter (142\'s admin, Plan of 149) alone, in the block and under 142').toEqual([PID.hunter])
+      expect([...new Set(f.rows)], 'the premise: Hunter (142\'s admin, Plan of 149) alone, in the block (shown once while searching since U5 B2 — R6)').toEqual([PID.hunter])
       expect([f.under.getAttribute('data-testid'), f.under.childElementCount]).toEqual(['acc-groups', 0])
       expect(f.under.nextElementSibling!.id).toBe('accOthers')
       expect(f.margin(f.$('#accOthers'))).toBe('18px')

@@ -123,7 +123,10 @@ describe('R2 — the groups in the one order: his home first, then by number (D2
 })
 
 describe('R4 — a man of another squadron is found by his callsign only (D2730 Q9)', () => {
-  it('Ranger (142\'s member) given the sign-in zebra.quagga@mail: "zebra" on 149\'s page finds him nowhere; "ranger" opens 142\'s group on him', () => {
+  /* (re-pointed by name at U5's Pass B2 — D2652 N13 d, the U5 brief's R6: Ranger holds View of 149, so his callsign
+     finds him in "From other squadrons"' "View only" alone while the search is typed — 142's group no longer matched on
+     him, its count still whole; the sign-in half unchanged) */
+  it('Ranger (142\'s member) given the sign-in zebra.quagga@mail: "zebra" on 149\'s page finds him nowhere; "ranger" finds him in "View only" alone (re-pointed at U5 B2 — R6)', () => {
     signInAs('saber')
     expect(updateAccount(ACCT.ranger, { name: 'zebra.quagga@mail' }), 'setup: Saber renames Ranger\'s sign-in').toBeNull()
     accountsLoad()
@@ -131,8 +134,9 @@ describe('R4 — a man of another squadron is found by his callsign only (D2730 
     expect(inGroups('u149', PID.ranger, 'zebra'), 'not on People').toBe(false)
     expect(inFolds('u149', PID.ranger, 'zebra'), 'in no group').toBe(false)
     expect(view('u149', 'zebra').folds.some(x => x.matched), 'no group matched').toBe(false)
-    expect(foldOf('u149', 'u142', 'ranger')!.rows, 'his callsign finds him under 142').toEqual([PID.ranger])
-    expect(foldOf('u149', 'u142', 'ranger')!.matched, '142 matched').toBe(true)
+    expect(view('u149', 'ranger').viewOnly.rows, 'his callsign finds him in "View only"').toEqual([PID.ranger])
+    expect(foldOf('u149', 'u142', 'ranger')!.rows, 'shown once: not under 142 (R6)').toEqual([])
+    expect(foldOf('u149', 'u142', 'ranger')!.matched, '142 not matched (R6)').toBe(false)
     expect(foldOf('u149', third.u150, 'ranger')!.matched, '150 not matched').toBe(false)
     expect(foldOf('u149', 'u142', 'ranger')!.count, 'the count stays whole while searching (D2652 N13)').toBe(usersListOf('u142', today(), '').count)
   })
@@ -142,13 +146,14 @@ describe('R4 — a man of another squadron is found by his callsign only (D2730 
     expect(inGroups('u149', PID.osprey, 'us9')).toBe(true)
   })
   /* (re-pointed by name at U5's Pass B1 — the U5 brief's R3, R5: his People copy is now his row in "From other squadrons",
-     matched by his callsign only, as every man of another squadron is) */
-  it('Hunter\'s (142\'s admin, Plan of 149) sign-in "ad2" on 149\'s page finds him neither in the block nor under 142; "hunt", his callsign, finds him in both (re-pointed at U5 B1)', () => {
+     matched by his callsign only, as every man of another squadron is. Re-pointed again at U5's Pass B2 — D2652 N13 d,
+     R6: his callsign finds him in the block alone while the search is typed) */
+  it('Hunter\'s (142\'s admin, Plan of 149) sign-in "ad2" on 149\'s page finds him neither in the block nor under 142; "hunt", his callsign, finds him in the block alone (re-pointed at U5 B2 — R6)', () => {
     signInAs('kestrel')
     expect(view('u149', 'ad2').others.rows.includes(PID.hunter), 'not in the block by his sign-in').toBe(false)
     expect(inFolds('u149', PID.hunter, 'ad2'), 'nor under 142').toBe(false)
     expect(view('u149', 'hunt').others.rows.includes(PID.hunter), 'in the block by his callsign').toBe(true)
-    expect(foldOf('u149', 'u142', 'hunt')!.rows, 'under 142 by his callsign').toContain(PID.hunter)
+    expect(foldOf('u149', 'u142', 'hunt')!.rows, 'shown once: not under 142 (R6)').not.toContain(PID.hunter)
   })
   it('pin: on his own squadron\'s page a man is still found by his sign-in (Hunter, "ad2", on 142\'s page)', () => {
     signInAs('saber')
@@ -162,11 +167,13 @@ describe('R3 — the Squadron tick is retired (D2654 E8)', () => {
     expect(filterCount({ seat: ['Pilots'], cat: ['IP'], role: ['member'] })).toBe(3)
     expect(filterCount(NO_FILTER)).toBe(0)
   })
-  it('"Showing n of m" counts the page\'s own list: Kestrel on 149\'s page, "ranger" typed, Pilots ticked — 0 of 0, Ranger under 142', () => {
+  /* (re-pointed by name at U5's Pass B2 — D2652 N13 d, R6: Ranger, holding View of 149, found by the search stands in
+     "View only" alone; the "Showing" half unchanged) */
+  it('"Showing n of m" counts the page\'s own list: Kestrel on 149\'s page, "ranger" typed, Pilots ticked — 0 of 0, Ranger in "View only" (re-pointed at U5 B2 — R6)', () => {
     signInAs('kestrel')
     const v = view('u149', 'ranger', { ...NO_FILTER, seat: ['Pilots'] })
     expect([v.shown, v.of, v.line], 'the page\'s own list').toEqual([0, 0, 'Showing 0 of 0'])
-    expect(v.folds.find(x => x.unit === 'u142')!.rows).toEqual([PID.ranger])
+    expect([v.viewOnly.rows, v.folds.find(x => x.unit === 'u142')!.rows]).toEqual([[PID.ranger], []])
     expect(v.people, '"People · N" — 149\'s own').toBe(usersListOf('u149', today(), '').count)
   })
   it('the ticks hide rows inside a group as on the list: WSOs ticked, 142\'s group holds its WSOs alone', () => {

@@ -116,7 +116,11 @@ describe('V11b — the press (R7; decisions 6 and 12)', () => {
     expect(landedWhole(PID.hunter)).toEqual(LANDED)
     expect($('#accFilter')!.textContent, 'no tick left').toBe('Filter')
   })
-  it('decision 12 — Hunter, a CAT ticked and "rang" typed, opens Ranger\'s short row and presses it: on 142 the tick and the search are both let go', async () => {
+  /* (re-pointed by name at U5's Pass B2 — D2652 N13 d, the U5 brief's R6: Ranger (142's member) holds View of 149, so
+     "rang" shows him in "From other squadrons"' "View only" alone, open on him — no longer under 142; his short row is
+     opened there, where the search shows him. "Edit on 142 →" is on it as on every short row of a 142 man for 142's
+     admin (R2), and the landing lets go of the tick and the search as before) */
+  it('decision 12 — Hunter, a CAT ticked and "rang" typed, opens Ranger\'s short row in "View only" (re-pointed at U5 B2 — R6) and presses it: on 142 the tick and the search are both let go', async () => {
     await on149('hunter')
     await press($('#accFilter'), 'Filter')
     const cat = `cat:${P(PID.ranger).q}`
@@ -124,7 +128,9 @@ describe('V11b — the press (R7; decisions 6 and 12)', () => {
     await press($(`#accFilterPanel [data-ftick="${cat}"]`), 'his CAT')
     await act(async () => { fireEvent.change($('#accFind')!, { target: { value: 'rang' } }) })
     await settle()
-    await openIn('u142', PID.ranger)
+    expect($(`#page-admin [data-testid="acc-folds"] .acc-row[data-person="${PID.ranger}"]`), 'the premise: not under 142 while searching (R6)').toBeNull()
+    await press($(`#page-admin #accViewList .acc-row[data-person="${PID.ranger}"] .acc-tap`), 'his row in "View only"')
+    expect($(`#page-admin [data-editing="${PID.ranger}"][data-short="1"]`), 'the premise: his short row opened').not.toBeNull()
     await press(link(), '"Edit on 142 →"')
     expect(landedWhole(PID.ranger)).toEqual(LANDED)
     expect({ filter: $('#accFilter')!.textContent, search: ($('#accFind') as HTMLInputElement).value }).toEqual({ filter: 'Filter', search: '' })

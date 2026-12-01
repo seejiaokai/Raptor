@@ -23,7 +23,8 @@
    of 149 and of 150), Kestrel (149's own admin), Osprey (149's member), Mako (150's own admin); Merlin, a 149 pilot with
    no sign-in. Every search string was checked against every callsign, sign-in and request on 142, 149 and 150 first
    (F11): "ranger", "hunter", "osprey", "merlin", "zzqq", "zebra" each match one man or none; "ad2" is Hunter's sign-in
-   alone. Each test seen failing first on the model before U4. */
+   alone; "outlaw" (U5 B2) is Outlaw's callsign alone on 149's page (142's member, no right in 149 — his sign-in "outlaw"
+   matched only on 142's page). Each test seen failing first on the model before U4. */
 import { describe, it, expect } from 'vitest'
 import { withThird, third, signInAs, ACCT, PID } from '../test-support/msq-world'
 import { usersView, NO_FILTER, type UsersFilter, type UsersPage, type UsersView } from './usersfilter-model'
@@ -94,12 +95,16 @@ describe('the order (R1; D2650, D2652 N13, D2730 Q1)', () => {
 })
 
 describe('on the page, shown, counts (A6, F6; D2647, D2652 N13 j)', () => {
-  it('Ranger\'s callsign on 149\'s page as Kestrel: People on the page but not shown, its count whole; 142 shows Ranger, count whole; 150 on the page, not shown; Waiting not shown', () => {
+  /* (re-pointed by name at U5's Pass B2 — D2652 N13 d, the U5 brief's R6: Ranger (142's member) holds View of 149, so a
+     search finding him shows him in "View only" alone, never under 142; the man found under "▸ 142" is now Outlaw (142's
+     member, no right in 149 — "outlaw" is his callsign alone on 149's page, his sign-in never searched there); the
+     fold's own rule unchanged) */
+  it('Outlaw\'s callsign on 149\'s page as Kestrel (re-pointed at U5 B2 — R6): People on the page but not shown, its count whole; 142 shows Outlaw, count whole; 150 on the page, not shown; Waiting not shown', () => {
     signInAs('kestrel')
-    const v = view('u149', 'ranger')
+    const v = view('u149', 'outlaw')
     const whole149 = usersListOf('u149', today(), '').count
     expect([grp(v, 'people').onPage, grp(v, 'people').shows, grp(v, 'people').count, grp(v, 'people').rows]).toEqual([true, false, whole149, []])
-    expect([grp(v, 'sqn:u142').shows, grp(v, 'sqn:u142').rows, grp(v, 'sqn:u142').count]).toEqual([true, [PID.ranger], usersListOf('u142', today(), '').count])
+    expect([grp(v, 'sqn:u142').shows, grp(v, 'sqn:u142').rows, grp(v, 'sqn:u142').count]).toEqual([true, ['casper'], usersListOf('u142', today(), '').count])
     expect([grp(v, `sqn:${third.u150}`).onPage, grp(v, `sqn:${third.u150}`).shows]).toEqual([true, false])
     expect([grp(v, 'waiting').onPage, grp(v, 'waiting').shows]).toEqual([true, false])
     expect(v.nobody).toBe(false)
@@ -118,15 +123,16 @@ describe('on the page, shown, counts (A6, F6; D2647, D2652 N13 j)', () => {
 })
 
 describe('a folded match still shows (F4) — and the open row\'s group (the orchestrator\'s decision 3)', () => {
-  it('Ranger\'s callsign, 142 folded by his press during this search: shown, not open, and "Nobody matches." not said', () => {
+  /* (this test and the next re-pointed by name at U5's Pass B2 — R6, as above: the match under "▸ 142" is Outlaw's) */
+  it('Outlaw\'s callsign (re-pointed at U5 B2 — R6), 142 folded by his press during this search: shown, not open, and "Nobody matches." not said', () => {
     signInAs('kestrel')
-    const v = view('u149', 'ranger', NO_FILTER, { folds: { tap: {}, q: { u142: false } } })
+    const v = view('u149', 'outlaw', NO_FILTER, { folds: { tap: {}, q: { u142: false } } })
     expect([grp(v, 'sqn:u142').shows, grp(v, 'sqn:u142').open, v.nobody]).toEqual([true, false, false])
   })
-  it('a search opens the fold that holds a match, leaves his no-search taps as they were; cleared, his taps decide', () => {
+  it('a search opens the fold that holds a match ("outlaw" — re-pointed at U5 B2, R6), leaves his no-search taps as they were; cleared, his taps decide', () => {
     signInAs('kestrel')
     const folds = { tap: { [third.u150]: true }, q: {} }
-    const s = view('u149', 'ranger', NO_FILTER, { folds })
+    const s = view('u149', 'outlaw', NO_FILTER, { folds })
     expect([grp(s, 'sqn:u142').open, grp(s, `sqn:${third.u150}`).shows]).toEqual([true, false])
     const c = view('u149', '', NO_FILTER, { folds })
     expect([grp(c, 'sqn:u142').open, grp(c, `sqn:${third.u150}`).open]).toEqual([false, true])
@@ -195,12 +201,12 @@ describe('the Archived fold while a search is typed (his D2993) — and its plac
 
 describe('a Filter tick with a search (his D2994)', () => {
   /* (re-pointed by name at U5's Pass B1 — the U5 brief's R2: Ranger, a pilot holding View of 149, stands in "View only"
-     as well as under 142, so the block and "View only" show on his match too; R6, his leaving 142's rows while a search is
-     typed, is Pass B2's) */
-  it('Pilots ticked and Ranger\'s callsign: People not shown, the block\'s "View only" and 142 show Ranger, Waiting and 150 not shown (re-pointed at U5 B1)', () => {
+     as well as under 142, so the block and "View only" show on his match too. Re-pointed again at U5's Pass B2 — D2652
+     N13 d, R6: while a search is typed he leaves 142's rows, so 142 is not shown) */
+  it('Pilots ticked and Ranger\'s callsign: People not shown, the block\'s "View only" shows Ranger, 142 not (re-pointed at U5 B2 — R6), Waiting and 150 not shown', () => {
     signInAs('kestrel')
     const v = view('u149', 'ranger', PILOTS)
-    expect([shown(v), grp(v, 'viewonly').rows, grp(v, 'sqn:u142').rows, v.nobody]).toEqual([['others', 'viewonly', 'sqn:u142'], [PID.ranger], [PID.ranger], false])
+    expect([shown(v), grp(v, 'viewonly').rows, grp(v, 'sqn:u142').rows, v.nobody]).toEqual([['others', 'viewonly'], [PID.ranger], [], false])
   })
 })
 
@@ -216,8 +222,8 @@ describe('one matcher (R5; D2730 Q9, NQ3) — with a positive control', () => {
     expect(z.order).toEqual(q.order)
   })
   /* (re-pointed by name at U5's Pass B1 — the U5 brief's R3, D2652 N3 e: his callsign finds him in "From other squadrons"
-     and under 142, never on People) */
-  it('Hunter\'s sign-in "ad2" on 149\'s page as Kestrel: People and 142 not shown, the page as for "zzqq" — with no tick and with Pilots ticked; his callsign finds him in the block and under 142 (re-pointed at U5 B1)', () => {
+     and under 142, never on People. Re-pointed again at U5's Pass B2 — D2652 N13 d, R6: in the block alone) */
+  it('Hunter\'s sign-in "ad2" on 149\'s page as Kestrel: People and 142 not shown, the page as for "zzqq" — with no tick and with Pilots ticked; his callsign finds him in the block alone (re-pointed at U5 B2 — R6)', () => {
     signInAs('kestrel')
     for (const f of [NO_FILTER, PILOTS]) {
       const a = view('u149', 'ad2', f), z = view('u149', 'zzqq', f)
@@ -225,7 +231,7 @@ describe('one matcher (R5; D2730 Q9, NQ3) — with a positive control', () => {
       expect([a.order, a.line, a.shown, a.of]).toEqual([z.order, z.line, z.shown, z.of])
     }
     const h = view('u149', 'hunter')
-    expect([grp(h, 'people').rows, grp(h, 'others').rows, grp(h, 'sqn:u142').rows]).toEqual([[], [PID.hunter], [PID.hunter]])
+    expect([grp(h, 'people').rows, grp(h, 'others').rows, grp(h, 'sqn:u142').rows]).toEqual([[], [PID.hunter], []])
   })
 })
 
@@ -242,12 +248,14 @@ describe('Pass B — the page lays its own state over a view it already holds (w
 describe('the two rules (R1, F9; the orchestrator\'s answer 3)', () => {
   /* (re-pointed by name at U5's Pass B1 — the U5 brief's R1, R2: Hunter's and Ranger's callsigns now match in "From other
      squadrons" as well as under 142, so B stands between the block and 142; a fold matching alone is Mako's callsign —
-     150's own admin, holding nothing of 149, under 150 alone. "mako" is his callsign and his sign-in, no one else's) */
-  it('no search: A and B; Hunter\'s callsign (the block and 142): B only; Ranger\'s ("View only" and 142): B only; Mako\'s (a fold only): none; Osprey\'s (People only): none; "zzqq": none (re-pointed at U5 B1)', () => {
+     150's own admin, holding nothing of 149, under 150 alone. "mako" is his callsign and his sign-in, no one else's.
+     Re-pointed again at U5's Pass B2 — D2652 N13 d, R6: Hunter's and Ranger's callsigns find them in the block alone, so
+     no fold shows and no B stands) */
+  it('no search: A and B; Hunter\'s callsign (the block alone — U5 B2, R6): none; Ranger\'s ("View only" alone): none; Mako\'s (a fold only): none; Osprey\'s (People only): none; "zzqq": none (re-pointed at U5 B2)', () => {
     signInAs('kestrel')
     expect(view('u149').rules).toEqual({ a: true, b: true })
-    expect(view('u149', 'hunter').rules).toEqual({ a: false, b: true })
-    expect(view('u149', 'ranger').rules).toEqual({ a: false, b: true })
+    expect(view('u149', 'hunter').rules).toEqual({ a: false, b: false })
+    expect(view('u149', 'ranger').rules).toEqual({ a: false, b: false })
     expect(view('u149', 'mako').rules).toEqual({ a: false, b: false })
     expect(view('u149', 'osprey').rules).toEqual({ a: false, b: false })
     expect(view('u149', 'zzqq').rules).toEqual({ a: false, b: false })

@@ -351,10 +351,11 @@ describe('People\'s own pieces, not yet drawn (C1; Pass 0\'s D7, D8)', () => {
 /* RE-POINTED BY NAME IN PASS B1 (the orchestrator's answers D1, D2, D8 to Pass 0; the brief's R3 — D2652 N3 e, V31): Pass
    A pinned the page's output unchanged; Pass B1 switches it — People is the squadron's own (Hunter out of 149's People,
    so "Showing n of m" counts the page's own men alone), and the block and "View only" enter `order` (so `nobody` and
-   `rules` read them). Outgoing and Incoming stay out of `order` until Pass C, the movers still on People (C1), and the
-   home folds are not yet deduplicated while a search is typed (R6 — Pass B2's). */
+   `rules` read them). Outgoing and Incoming stay out of `order` until Pass C, the movers still on People (C1). Re-pointed
+   again in Pass B2 (U5 — D2652 N13 d, the brief's R6): while a search is typed the home folds leave out the block's men,
+   so "hun" finds Hunter in the block alone — 142 no longer shown, and with only the block shown no rule B. */
 describe('pin, re-pointed in Pass B1: the page\'s output with the block on it (decision 3; Pass 0\'s D1, D2, D8; R3)', () => {
-  it('Kestrel on 149, five postings set, with and without "hun": People\'s rows the squadron\'s own (movers still on it until Pass C), the folds not deduplicated (R6 is B2\'s), the block and "View only" in `order`, Outgoing and Incoming not yet', () => {
+  it('Kestrel on 149, five postings set, with and without "hun": People\'s rows the squadron\'s own (movers still on it until Pass C), the folds deduplicated while searching (re-pointed at U5 B2 — R6), the block and "View only" in `order`, Outgoing and Incoming not yet', () => {
     fivePostings()
     const v = view('u149')
     expect(cs(v.groups[0]!.rows)).toEqual(['Condor', 'Falcon', 'Gannet', 'Harrier', 'Heron', 'Kestrel', 'Merlin', 'Osprey', 'Raven', 'Shrike'])
@@ -364,9 +365,9 @@ describe('pin, re-pointed in Pass B1: the page\'s output with the block on it (d
     expect(v.order.map(g => g.key)).toEqual(['waiting', 'people', 'archived', 'outgoing', 'incoming', 'others', 'viewonly', 'sqn:u142', `sqn:${third.u150}`])
     expect([v.nobody, v.rules]).toEqual([false, { a: true, b: true }])
     const h = view('u149', 'hun')
-    expect([cs(h.groups[0]!.rows), cs(h.others.rows), cs(h.folds.find(f => f.unit === 'u142')!.rows)], 'Hunter in the block and under 142, not on People')
-      .toEqual([[], ['Hunter'], ['Hunter']])
-    expect([h.nobody, h.rules, h.order.filter(g => g.shows).map(g => g.key)]).toEqual([false, { a: false, b: true }, ['others', 'sqn:u142']])
+    expect([cs(h.groups[0]!.rows), cs(h.others.rows), cs(h.folds.find(f => f.unit === 'u142')!.rows)], 'Hunter in the block alone (R6, re-pointed at U5 B2), not on People')
+      .toEqual([[], ['Hunter'], []])
+    expect([h.nobody, h.rules, h.order.filter(g => g.shows).map(g => g.key)]).toEqual([false, { a: false, b: false }, ['others']])
   })
 })
 
@@ -397,11 +398,13 @@ describe('Pass B1 — the block in the page\'s order; People the squadron\'s own
     const v = view('u149', '', { seat: [], cat: [], role: ['plans'] })
     expect([v.groups[0]!.rows, v.line, cs(v.others.rows), v.order.find(g => g.key === 'people')!.shows]).toEqual([[], 'Showing 0 of 10', ['Hunter'], true])
   })
-  it('"Nobody matches." reads the block: "zzqq" — nobody; "rang" (Ranger only in "View only") — not nobody, the block, "View only" and 142 shown, rule B over 142', () => {
+  /* (re-pointed at U5 B2 — D2652 N13 d, R6: Ranger found by "rang" stands in "View only" alone, so 142 is not shown and
+     no rule B stands; the "nobody" half unchanged) */
+  it('"Nobody matches." reads the block: "zzqq" — nobody; "rang" (Ranger only in "View only") — not nobody, the block and "View only" shown, 142 not (R6, re-pointed at U5 B2), so no rule B', () => {
     signInAs('kestrel')
     expect(view('u149', 'zzqq').nobody).toBe(true)
     const r = view('u149', 'rang')
-    expect([r.nobody, r.order.filter(g => g.shows).map(g => g.key), r.rules]).toEqual([false, ['others', 'viewonly', 'sqn:u142'], { a: false, b: true }])
+    expect([r.nobody, r.order.filter(g => g.shows).map(g => g.key), r.rules]).toEqual([false, ['others', 'viewonly'], { a: false, b: false }])
   })
   it('rule B: the block hidden and nothing else but a fold shown — none ("mako" on 149: Mako, 150\'s own admin, holds nothing of 149)', () => {
     signInAs('kestrel')
@@ -421,5 +424,90 @@ describe('Pass B1 — the block in the page\'s order; People the squadron\'s own
     expect([shutBlock.order.find(g => g.key === 'others')!.open, shutBlock.order.find(g => g.key === 'viewonly')!.open]).toEqual([false, false])
     const held = withPage(v0, '', { folds: { tap: { [OTHERS]: false }, q: {} }, held: VIEW_ONLY })
     expect([held.order.find(g => g.key === 'others')!.open, held.order.find(g => g.key === 'viewonly')!.open]).toEqual([true, true])
+  })
+})
+
+/* S2'S STEP U5, PASS B2 — SHOWN ONCE WHILE SEARCHING (his D2652 N13 d; the brief's R6, R5; the orchestrator's answer D2 to
+   Pass 0): with no search a man of another squadron holding a right in the page's squadron stands in "From other
+   squadrons" AND in his home's fold (N4); while a search is typed, one the search finds stands in the block alone — his
+   home fold's matching rows leave him out, so that fold hides when he was its only match (D2647: a group with no match
+   hides), its count whole (N13 j). The one matcher (R5): the block's rows are the very rows taken out. Search strings
+   checked against every callsign, sign-in and request on 142, 149 and 150 (no request is made): "nt" is Hunter (142's
+   admin), Trident and Saint (142's own) alone; "ger" is Ranger (142's member) and Ledger (142's own) alone; "sab" is
+   Saber (master admin) alone; "mako" is Mako (150's own admin) alone. Each seen failing first on the model as Pass B1 left
+   it, except where named "pin:". */
+describe('Pass B2 — shown once while searching (D2652 N13 d; R6)', () => {
+  const sqn = (v: UsersView, u: string) => v.order.find(g => g.key === `sqn:${u}`)!
+  it('"hun" on 149 as Kestrel (149\'s admin): Hunter (142\'s admin, Plan of 149) in the block alone — not in 142\'s rows; 142 not shown, its count whole; not "Nobody matches."', () => {
+    signInAs('kestrel')
+    const whole = sqn(view('u149'), 'u142').count
+    const v = view('u149', 'hun')
+    expect([cs(v.others.rows), v.folds.find(f => f.unit === 'u142')!.rows, v.folds.find(f => f.unit === 'u142')!.matched]).toEqual([['Hunter'], [], false])
+    const g = sqn(v, 'u142')
+    expect([g.rows, g.shows, g.count, v.nobody]).toEqual([[], false, whole, false])
+  })
+  it('"nt": Hunter in the block; 142 shown on its own men alone, Saint and Trident, A to Z — he is not among them', () => {
+    signInAs('kestrel')
+    const v = view('u149', 'nt')
+    expect([cs(v.others.rows), cs(sqn(v, 'u142').rows), sqn(v, 'u142').shows, sqn(v, 'u142').open]).toEqual([['Hunter'], ['Saint', 'Trident'], true, true])
+  })
+  it('"rang": Ranger (142\'s member, View of 149) in "View only" alone, shown and open, the block with it; 142 and 150 not shown', () => {
+    signInAs('kestrel')
+    const v = view('u149', 'rang')
+    expect([cs(v.viewOnly.rows), v.viewOnly.shows, v.viewOnly.open, v.others.shows, v.others.open]).toEqual([['Ranger'], true, true, true, true])
+    expect([sqn(v, 'u142').shows, sqn(v, third.u150).shows, sqn(v, 'u142').rows]).toEqual([false, false, []])
+  })
+  it('"ger": Ranger in "View only"; 142 shown on Ledger alone', () => {
+    signInAs('kestrel')
+    const v = view('u149', 'ger')
+    expect([cs(v.viewOnly.rows), cs(sqn(v, 'u142').rows)]).toEqual([['Ranger'], ['Ledger']])
+  })
+  it('"sab": Saber (master admin, home 142) in the block alone; 142 not shown', () => {
+    signInAs('kestrel')
+    const v = view('u149', 'sab')
+    expect([cs(v.others.rows), sqn(v, 'u142').shows]).toEqual([['Saber'], false])
+  })
+  it('Mako\'s case (F12): Kestrel gives Mako (150\'s own admin) Plan of 149; "mako" — in the block, 150 hidden', () => {
+    signInAs('kestrel')
+    expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } }), 'setup: Kestrel gives Mako Plan of 149').toBeNull()
+    reload(); signInAs('kestrel')
+    const v = view('u149', 'mako')
+    expect([cs(v.others.rows), sqn(v, third.u150).shows, sqn(v, third.u150).rows]).toEqual([['Mako'], false, []])
+  })
+  it('Mako (150\'s own admin) on 150: "hun" — Hunter (View of 150) in "View only" alone, 142 not shown', () => {
+    signInAs('mako')
+    const v = view(third.u150, 'hun')
+    expect([cs(v.viewOnly.rows), sqn(v, 'u142').shows]).toEqual([['Hunter'], false])
+  })
+  it('the rules and "Nobody matches." follow: "hun" — only the block shows, so no rule B; "nt" — the block over 142, rule B', () => {
+    signInAs('kestrel')
+    const h = view('u149', 'hun'), n = view('u149', 'nt')
+    expect([h.order.filter(g => g.shows).map(g => g.key), h.rules, h.nobody]).toEqual([['others'], { a: false, b: false }, false])
+    expect([n.order.filter(g => g.shows).map(g => g.key), n.rules]).toEqual([['others', 'sqn:u142'], { a: false, b: true }])
+  })
+  it('pin: a man the search finds is taken out only where he stands in the block: "hun" on Saber\'s own 142 — Hunter is 142\'s own, on People (his page)', () => {
+    signInAs('saber')
+    const v = view('u142', 'hun')
+    expect([cs(v.groups[0]!.rows), v.others.rows]).toEqual([['Hunter'], []])
+  })
+  it('pin: no search — Hunter in the block AND under 142 (D2652 N4)', () => {
+    signInAs('kestrel')
+    const v = view('u149')
+    expect([v.others.rows.includes(PID.hunter), sqn(v, 'u142').rows.includes(PID.hunter), v.viewOnly.rows.includes(PID.ranger), sqn(v, 'u142').rows.includes(PID.ranger)]).toEqual([true, true, true, true])
+  })
+  it('pin: a tick with no search is not a search — Pilots ticked, Hunter in the block and under 142 (R6: "while a search is typed")', () => {
+    signInAs('kestrel')
+    const v = view('u149', '', PILOTS)
+    expect([v.others.rows.includes(PID.hunter), sqn(v, 'u142').rows.includes(PID.hunter)]).toEqual([true, true])
+  })
+  it('pin: the block\'s own rows are the same with the folds deduplicated — what R8a\'s block fact reads ("hun", "rang", "nt")', () => {
+    signInAs('kestrel')
+    expect(['hun', 'rang', 'nt'].map(q => [cs(view('u149', q).others.rows), cs(view('u149', q).viewOnly.rows)]))
+      .toEqual([[['Hunter'], []], [[], ['Ranger']], [['Hunter'], []]])
+  })
+  it('withPage over the searched view keeps the fold\'s rows as the view gave them — the block man out of 142 (U4\'s Pass B road)', () => {
+    signInAs('kestrel')
+    const v = withPage(view('u149', 'hun'), 'hun', { held: 'u142' })
+    expect([sqn(v, 'u142').rows, sqn(v, 'u142').shows]).toEqual([[], false])
   })
 })

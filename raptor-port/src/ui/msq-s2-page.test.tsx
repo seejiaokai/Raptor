@@ -124,14 +124,19 @@ describe('the two rules, each combination (F9; the orchestrator\'s answer 3)', (
   /* (re-pointed by name at U5's Pass B1 — the U5 brief's R1–R3: Hunter's callsign finds him in "From other squadrons" (no
      longer on People) and under 142, B between them; Ranger's in "View only" (the block open on it) and under 142, B
      between them; a fold alone matching is Mako's callsign, under 150 — 150's own admin, holding nothing of 149; R6,
-     a block man leaving his home fold's rows while a search is typed, is Pass B2's) */
-  it('Kestrel: Hunter\'s callsign (the block and 142) — B only; Ranger\'s ("View only" and 142) — B only; Mako\'s (a fold only) — none, the fold first under the top row; Osprey\'s (People only) — none; "zzqq" — none (re-pointed at U5 B1)', async () => {
+     a block man leaving his home fold's rows while a search is typed, is Pass B2's. Re-pointed again at U5's Pass B2 —
+     D2652 N13 d, R6: Hunter's and Ranger's callsigns find them in the block alone, so no fold and no B; the block over a
+     fold, B between them, is now "nt" — Hunter in the block, Trident and Saint (142's own) under 142 — "nt" checked
+     against every callsign, sign-in and request on 142, 149 and 150: those three alone) */
+  it('Kestrel: Hunter\'s callsign (the block alone — U5 B2, R6) — none; Ranger\'s ("View only" alone) — none; "nt" (the block and 142) — B only; Mako\'s (a fold only) — none, the fold first under the top row; Osprey\'s (People only) — none; "zzqq" — none (re-pointed at U5 B2)', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.find('hunter')
-    expect(p.parts()).toEqual(['top', 'group:others', 'rule', 'fold:u142'])
+    expect(p.parts()).toEqual(['top', 'group:others'])
     await p.find('ranger')
-    expect(p.parts()).toEqual(['top', 'group:others', 'group:viewonly', 'rule', 'fold:u142'])
+    expect(p.parts()).toEqual(['top', 'group:others', 'group:viewonly'])
+    await p.find('nt')
+    expect(p.parts()).toEqual(['top', 'group:others', 'rule', 'fold:u142'])
     await p.find('mako')
     expect(p.parts()).toEqual(['top', `fold:${third.u150}`])
     await p.find('osprey')
@@ -162,19 +167,22 @@ describe('"People" does not fold (N13 k)', () => {
 })
 
 describe('V35 — a search typed (D2647, D2652 N13 j; s2-06, s2-07)', () => {
-  it('Ranger\'s callsign on 149\'s page as Kestrel: no People heading, no column heads, no Waiting; "▾ 142" open on Ranger alone with its whole count; no 150', async () => {
+  /* (this test and the next re-pointed by name at U5's Pass B2 — D2652 N13 d, the U5 brief's R6: Ranger (142's member)
+     holds View of 149, so the search shows him in "View only" alone, never under 142; the man found under "▾ 142" is now
+     Outlaw (142's member, no right in 149 — "outlaw" his callsign alone on 149's page, his sign-in never searched there)) */
+  it('Outlaw\'s callsign on 149\'s page as Kestrel (re-pointed at U5 B2 — R6): no People heading, no column heads, no Waiting; "▾ 142" open on Outlaw alone with its whole count; no 150', async () => {
     signInAs('kestrel')
     const p = panel()
-    await p.find('ranger')
+    await p.find('outlaw')
     expect({ people: p.$('.od-head'), cols: p.$$('.od-cols').length, waiting: p.$('#accWaitHead'), none: p.$('#admNoWaiting'), f150: p.$(`[data-fold="${third.u150}"]`) })
       .toEqual({ people: null, cols: 0, waiting: null, none: null, f150: null })
-    expect([p.$('[data-fold="u142"]')!.textContent, p.under('u142')]).toEqual([`▾ 142 · ${people(live('u142'))}`, [PID.ranger]])
+    expect([p.$('[data-fold="u142"]')!.textContent, p.under('u142')]).toEqual([`▾ 142 · ${people(live('u142'))}`, ['casper']])
   })
-  it('he presses "▾ 142" during the search: folded and still drawn; cleared — People back, 150 he opened before still open, 142 as he left it', async () => {
+  it('he presses "▾ 142" during the search ("outlaw" — re-pointed at U5 B2, R6): folded and still drawn; cleared — People back, 150 he opened before still open, 142 as he left it', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.fold(third.u150)
-    await p.find('ranger')
+    await p.find('outlaw')
     await p.fold('u142')
     expect([p.$('[data-fold="u142"]')?.textContent ?? null, p.under('u142'), p.$('#accNoMatch')]).toEqual([`▸ 142 · ${people(live('u142'))}`, [], null])
     await p.find('')
@@ -252,14 +260,15 @@ describe('his answers of 30 Nov 26 (D2992–D2995) — built, no longer held', (
     expect([p.parts(), p.$$('#accArchList .acc-row').map(r => r.dataset.person), p.$('#accArchToggle')!.getAttribute('aria-expanded')]).toEqual([['top', 'archived'], ['mer9'], 'true'])
   })
   /* (re-pointed by name at U5's Pass B1 — the U5 brief's R2: Ranger, a pilot holding View of 149, also stands in "From
-     other squadrons"' "View only", which his match opens, the block with it; rule B then stands over 142. R6 is B2's) */
-  it('D2994 (a): Pilots ticked and Ranger\'s callsign — no People heading, no Showing line, no "Nobody matches.", "Filter · 1" lit, the block\'s "View only" and 142 open on Ranger, no Waiting, no 150 (re-pointed at U5 B1)', async () => {
+     other squadrons"' "View only", which his match opens, the block with it; rule B then stands over 142. Re-pointed again
+     at U5's Pass B2 — D2652 N13 d, R6: while the search is typed he stands in "View only" alone, so no 142 and no rule) */
+  it('D2994 (a): Pilots ticked and Ranger\'s callsign — no People heading, no Showing line, no "Nobody matches.", "Filter · 1" lit, the block\'s "View only" open on Ranger, no 142 (re-pointed at U5 B2 — R6), no Waiting, no 150', async () => {
     signInAs('kestrel')
     const p = panel()
     await tick(p, 'seat:Pilots')
     await p.find('ranger')
     expect({ parts: p.parts(), line: p.$('#accShowing'), nobody: p.$('#accNoMatch'), filter: p.$('#accFilter')!.textContent, f142: p.under('u142') })
-      .toEqual({ parts: ['top', 'group:others', 'group:viewonly', 'rule', 'fold:u142'], line: null, nobody: null, filter: 'Filter · 1', f142: [PID.ranger] })
+      .toEqual({ parts: ['top', 'group:others', 'group:viewonly'], line: null, nobody: null, filter: 'Filter · 1', f142: [] })
   })
   it('pin: D2994 (b): Personnel ticked, no search — "People · n", its Showing line and its own "Nobody matches." under its column heads, as today', async () => {
     signInAs('kestrel')
@@ -329,14 +338,17 @@ describe('R3a — the Archived fold keeps his choice across a search (A5)', () =
       counted: workOn('archrow'), notes: notes(),
     }).toEqual({ open: 'true', typed: 'Wizard', counted: true, notes: 0 })
   })
-  it('control: a squadron fold the search opened on his open row (Ranger under 142 on 149\'s page) — cleared, still open on his row', async () => {
+  /* (re-pointed by name at U5's Pass B2 — D2652 N13 d, R6: Ranger, holding View of 149, is found in "View only" alone, so
+     the man the search finds under 142 is Outlaw — 142's member, no right in 149, "outlaw" his callsign alone on 149's
+     page; the same for the control for A and A2 below) */
+  it('control: a squadron fold the search opened on his open row (Outlaw under 142 on 149\'s page — re-pointed at U5 B2, R6) — cleared, still open on his row', async () => {
     signInAs('kestrel')
     const p = panel()
-    await p.find('ranger')
-    await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
+    await p.find('outlaw')
+    await p.press(p.rowIn('u142', 'casper')!.querySelector('.acc-tap'))
     expect(p.$('.acc-edit'), 'the premise: his row open').not.toBeNull()
     await p.find('')
-    expect({ open: p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), row: !!p.rowIn('u142', PID.ranger)?.querySelector('.acc-edit') })
+    expect({ open: p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), row: !!p.rowIn('u142', 'casper')?.querySelector('.acc-edit') })
       .toEqual({ open: 'true', row: true })
   })
   it('pin: no lasting change — his archived row opened in the fold the search opened, then closed; the search cleared — the fold shut again, as he left it before the search', async () => {
@@ -374,10 +386,11 @@ describe('R3a — the Archived fold keeps his choice across a search (A5)', () =
     expect(p.$('#accArCs'), 'the premise: his row open in the fold the search opened').not.toBeNull()
   }
   const archFold = (p: ReturnType<typeof panel>) => [p.$('#accArchToggle')?.getAttribute('aria-expanded') ?? null, !!p.$('#accArchList')]
-  const openRanger = async (p: ReturnType<typeof panel>) => {
-    await p.find('ranger')
-    await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
-    expect(p.rowIn('u142', PID.ranger)?.querySelector('.acc-edit'), 'the premise: his row open under 142').not.toBeNull()
+  /* (Outlaw since U5's Pass B2 — R6, above: a man the search finds under 142 alone) */
+  const openOutlaw = async (p: ReturnType<typeof panel>) => {
+    await p.find('outlaw')
+    await p.press(p.rowIn('u142', 'casper')!.querySelector('.acc-tap'))
+    expect(p.rowIn('u142', 'casper')?.querySelector('.acc-edit'), 'the premise: his row open under 142').not.toBeNull()
   }
   const pickArDate = async (p: ReturnType<typeof panel>, iso: string) => {
     await p.press(p.$('#accArPostIn'))
@@ -404,18 +417,18 @@ describe('R3a — the Archived fold keeps his choice across a search (A5)', () =
     await p.press(p.$('#accArCancel'))
     expect(archFold(p)).toEqual(['false', false])
   })
-  it('control for A and A2: the same under a squadron\'s fold (Ranger under 142 on 149\'s page) — his row closed, 142 folds back', async () => {
+  it('control for A and A2: the same under a squadron\'s fold (Outlaw under 142 on 149\'s page — re-pointed at U5 B2, R6; "outla" his alone too) — his row closed, 142 folds back', async () => {
     signInAs('kestrel')
     const p = panel()
-    await openRanger(p)
-    await p.find('range')
-    await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
+    await openOutlaw(p)
+    await p.find('outla')
+    await p.press(p.rowIn('u142', 'casper')!.querySelector('.acc-tap'))
     await p.find('')
     expect(p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), 'A: narrowed, closed, cleared').toBe('false')
-    await openRanger(p)
+    await openOutlaw(p)
     await p.find('')
-    expect(p.rowIn('u142', PID.ranger)?.querySelector('.acc-edit'), 'the premise: kept open on his row').not.toBeNull()
-    await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
+    expect(p.rowIn('u142', 'casper')?.querySelector('.acc-edit'), 'the premise: kept open on his row').not.toBeNull()
+    await p.press(p.rowIn('u142', 'casper')!.querySelector('.acc-tap'))
     expect(p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), 'A2: cleared, closed').toBe('false')
   })
   it('B: his archived row in the fold "merlin" opened, "Wizard" typed, Save name — the search no longer finds him, the fold hidden; cleared — the fold open on his row; Cancel — shut again', async () => {

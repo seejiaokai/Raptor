@@ -85,7 +85,7 @@ export const toggleTick = (f: UsersFilter, g: FilterGroup, v: string): UsersFilt
 export interface UsersGroup { unit: string; rows: string[] }
 /* one other squadron's folded group: `head` its words after the arrow the page draws ("142 · 38 people", "150 · 1
    person" — W6.folded, the words review §2); `count` its live count; `rows` its live men the search and ticks keep, A to
-   Z; `matched` — a search is typed and the group holds a row it found (the page draws such a group open on its
+   Z — while a search is typed, less the men "From other squadrons" shows (shown once — U5's Pass B2, R6); `matched` — a search is typed and the group holds a row it found (the page draws such a group open on its
    matches, D2647's reading; one whose matches the ticks all hide has nothing to show, so is not matched) */
 export interface UsersFold { unit: string; head: string; count: number; rows: string[]; matched: boolean }
 /* THE PAGE'S ONE ORDERED LIST OF GROUPS (S2's step U4 — his D2647, D2650, D2652 N13; his answers D2992–D2995 of 30 Nov
@@ -243,14 +243,39 @@ export interface UsersView {
   alone: PeopleList             // …and the men in Outgoing and Incoming out too (Pass C — his D3081)
 }
 export function usersView(unit: string, iso: string, query: string, f: UsersFilter, page: UsersPage = {}): UsersView {
-  const l = usersListOf(unit, iso, query), all = usersListOf(unit, iso, '')
+  const l = usersListOf(unit, iso, query)
   const searching = !!String(query ?? '').trim()
   const kept = (ls: string[]) => [...new Set(ls)].sort(byCs).filter(pid => keeps(f, pid, unit, iso))
+  /* (U5 — the block, read once, the search's and the whole) */
+  const blk = blockOf(unit, iso, query), blkAll = blockOf(unit, iso, '')
+  /* (U5 — Outgoing and Incoming: the squadron's own men on its roster (C5), through the one posting reader the tag is
+     worded from (leavewar/sync.ts postingAheadOf — decision 2), read once a man; by date, soonest first, A to Z within a
+     date (his D3083 — the A to Z sort first, the date's sort stable over it)) */
+  const all = usersListOf(unit, iso, '')
+  const ahead = new Map(all.own.map(pid => [pid, postingAheadOf(pid)] as const))
+  const moving = (ls: string[], dir: 'in' | 'out') => ls.filter(pid => ahead.get(pid)?.dir === dir)
+  const byDate = (ls: string[]) => [...ls].sort((x, y) => ahead.get(x)!.date.localeCompare(ahead.get(y)!.date))
+  const places = placesOf({
+    outgoing: { rows: byDate(kept(moving(l.own, 'out'))), count: moving(all.own, 'out').length },
+    incoming: { rows: byDate(kept(moving(l.own, 'in'))), count: moving(all.own, 'in').length },
+    named: { rows: kept(blk.named), count: blkAll.named.length },
+    viewOnly: { rows: kept(blk.viewOnly), count: blkAll.viewOnly.length },
+  }, searching, page)
+  /* SHOWN ONCE WHILE SEARCHING (U5's Pass B2 — his D2652 N13 d; the brief's R6; the orchestrator's answer D2): with no
+     search a man of another squadron holding a right in the page's squadron stands in "From other squadrons" AND in his
+     home's fold (N4); while a search is typed, one it finds stands in the block alone — left out of his home fold's
+     matching rows (so that fold hides where he was its only match, D2647; its count stays whole, N13 j). The men taken
+     out are the block's own rows as drawn — its named rows and its "View only" (`others.rows ∪ viewOnly.rows`), through
+     the one matcher and the same ticks (R5): never a second match. The block's rows themselves are untouched, so the
+     guard's block fact (UsersPanel's blockAt — R8a) compares exactly what it compared before. His open row pressed in
+     that fold follows him into the block meanwhile (his D3084 — UsersPanel's openPlace: People, then the block, before
+     the folds) and is back in the fold once the search is cleared. */
+  const shownOnce = new Set(searching ? [...places.others.rows, ...places.viewOnly.rows] : [])
   /* each other squadron with anyone live (decision 4: none, no group), in the one order */
   const fl = foldsOf(unit, iso, query), live = fl.filter(x => x.count > 0)
   const folds: UsersFold[] = inSquadronOrder(live.map(x => x.unit), iso).map(u => {
     const x = live.find(y => y.unit === u)!
-    const r = kept(x.rows)
+    const r = kept(x.rows).filter(pid => !shownOnce.has(pid))
     return { unit: u, head: `${num(u)} · ${x.count} ${x.count === 1 ? 'person' : 'people'}`, count: x.count, rows: r, matched: searching && r.length > 0 }
   })
   const n = filterCount(f)
@@ -262,14 +287,6 @@ export function usersView(unit: string, iso: string, query: string, f: UsersFilt
   for (const pid of everyone) { const c = catOf(pid); if (c) held.add(c) }
   for (const c of f.cat) held.add(c)
   const archived = kept(l.archived), archivedAll = kept(all.archived).length
-  /* (U5 — the block, read once, the search's and the whole) */
-  const blk = blockOf(unit, iso, query), blkAll = blockOf(unit, iso, '')
-  /* (U5 — Outgoing and Incoming: the squadron's own men on its roster (C5), through the one posting reader the tag is
-     worded from (leavewar/sync.ts postingAheadOf — decision 2), read once a man; by date, soonest first, A to Z within a
-     date (his D3083 — the A to Z sort first, the date's sort stable over it)) */
-  const ahead = new Map(all.own.map(pid => [pid, postingAheadOf(pid)] as const))
-  const moving = (ls: string[], dir: 'in' | 'out') => ls.filter(pid => ahead.get(pid)?.dir === dir)
-  const byDate = (ls: string[]) => [...ls].sort((x, y) => ahead.get(x)!.date.localeCompare(ahead.get(y)!.date))
   /* THE PAGE'S OWN LIST — PEOPLE IS THE SQUADRON'S OWN (U5's Pass B1 — his D2652 N3 e, the brief's R3, V31): its
      squadron's men, A to Z (D322); the Plan holders of it stand in "From other squadrons" instead. A Plan holder whose
      home cannot be read stays on People, as built (Pass 0's D6) — he stands in no block and no fold. "Showing n of m"
@@ -282,12 +299,6 @@ export function usersView(unit: string, iso: string, query: string, f: UsersFilt
     const r = kept(searched)
     return { rows: r, count, shown: r.length, of: searched.length, line: n ? `Showing ${r.length} of ${searched.length}` : null }
   }
-  const places = placesOf({
-    outgoing: { rows: byDate(kept(moving(l.own, 'out'))), count: moving(all.own, 'out').length },
-    incoming: { rows: byDate(kept(moving(l.own, 'in'))), count: moving(all.own, 'in').length },
-    named: { rows: kept(blk.named), count: blkAll.named.length },
-    viewOnly: { rows: kept(blk.viewOnly), count: blkAll.viewOnly.length },
-  }, searching, page)
   return {
     ...pageOrder({ searching, rows, people: l.count, archived, archivedAll, folds }, page, places),
     ...places,

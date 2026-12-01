@@ -1979,7 +1979,11 @@ const placeHolds = (v: UsersView, pid: string, at: string): boolean =>
    act of his (a Plan taken or lowered, his Undo) takes the row to where he now stands — People first, then the block's
    named rows, then its "View only", then his group (U5's R8: a Plan lowered to View carries it into "View only"; a Plan
    ended, under his home's heading) — so it is never dropped (R5: "a regrouping never drops what he picked"); null where no
-   list holds him (his search or a tick hides him). */
+   list holds him (his search or a tick hides him). HIS SEARCH TAKES IT THE SAME ROAD (U5's Pass B2 — his D3084, his
+   question 59): while a search is typed his home's fold leaves out a man the block shows (shown once — the model's R6),
+   so a row pressed open in that fold no longer finds him there and is drawn in the block (or its "View only"), what he
+   picked kept; cleared, the fold holds him again and the row is back where he pressed it (`at` is never rewritten). The
+   search is his own act (PageAt's `q`), so the judge never reads the move as his row leaving the list. */
 function openPlace(v: UsersView, pid: string | null, at: string): string | null {
   if (!pid) return null
   if (placeHolds(v, pid, at)) return at

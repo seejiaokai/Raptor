@@ -180,25 +180,29 @@ describe('V13 — the search opens a heading whose group holds a match; cleared,
   /* (re-pointed at U4 — D2647 / D2652 N13, his D2992–D2995: while the search is typed 150, with no match, is not drawn
      at all — "a group with no match hides"; U3 drew it open on nothing. His fold of it is kept underneath, so clearing
      still brings it back open, as he left it) */
-  it('Kestrel opens 150, then types "Ranger": 142 opens on Ranger, 150 — no match — hidden, his opening of it kept; cleared, 142 closed and 150 still open', async () => {
+  /* (this test and the next re-pointed by name at U5's Pass B2 — D2652 N13 d, the U5 brief's R6: Ranger (142's member)
+     holds View of 149, so while the search is typed he stands in "From other squadrons"' "View only" alone, never under
+     142; the man a search finds under 142 is now Outlaw — 142's member, no right in 149; "Outlaw" and "Outla" are his
+     callsign alone on 149's page, his sign-in never searched there) */
+  it('Kestrel opens 150, then types "Outlaw" (re-pointed at U5 B2 — R6): 142 opens on Outlaw, 150 — no match — hidden, his opening of it kept; cleared, 142 closed and 150 still open', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.fold(third.u150)
-    await p.find('Ranger')
-    expect(p.under('u142'), '142 open on its match').toEqual([PID.ranger])
+    await p.find('Outlaw')
+    expect(p.under('u142'), '142 open on its match').toEqual(['casper'])
     expect(p.$(`[data-fold="${third.u150}"]`), '150 has no match: hidden while the search is typed (U4)').toBeNull()
     await p.find('')
     expect(p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), '142 as he left it').toBe('false')
     expect(p.under(third.u150), '150 as he left it').toEqual([PID.mako])
   })
-  it('a press on a heading the search opened folds it until the search changes (the Archived fold\'s pattern)', async () => {
+  it('a press on a heading the search opened folds it until the search changes (the Archived fold\'s pattern; "Outlaw" — re-pointed at U5 B2, R6)', async () => {
     signInAs('kestrel')
     const p = panel()
-    await p.find('Ranger')
+    await p.find('Outlaw')
     await p.fold('u142')
     expect(p.under('u142'), 'folded by his press').toEqual([])
-    await p.find('Range')
-    expect(p.under('u142'), 'the search changed: open on its match again').toEqual([PID.ranger])
+    await p.find('Outla')
+    expect(p.under('u142'), 'the search changed: open on its match again').toEqual(['casper'])
   })
   /* (re-pointed at U4 — D2647 / D2652 N13: 142, with no match, is not drawn at all while the search is typed; the page
      says "Nobody matches." alone — still nothing of Hunter's sign-in given back, D2730 Q9) */
@@ -247,16 +251,20 @@ describe('V15 — a master admin\'s page: his squadron open, the rest folded; no
    row is never FOLDED by the search, and comes back open when it is cleared; while a search with no match in it is
    typed it is hidden, as a row his own search hides — the row held, its pick kept) */
 describe('decision 3, as narrowed at U4 — the group holding his open row is never folded by the search; hidden by a search with no match in it, it comes back open', () => {
-  it('Kestrel finds Ranger, opens his row under the opened 142 and picks None; he clears the search: 142 stays open on the row, his pick kept, no note', async () => {
+  /* (re-pointed by name at U5's Pass B2 — D2652 N13 d, R6: a search finding Ranger, who holds View of 149, finds him in
+     "View only" alone, so the man found and opened under the 142 the search opened is Outlaw — 142's member, no right in
+     149 — and the change picked is View, Outlaw holding nothing of 149. His D3084's own case — a row opened under 142,
+     then searched for — is msq-s2-u5-page.test.tsx's "Pass B2 — his D3084") */
+  it('Kestrel finds Outlaw (re-pointed at U5 B2 — R6), opens his row under the opened 142 and picks View; he clears the search: 142 stays open on the row, his pick kept, no note', async () => {
     signInAs('kestrel')
     const p = panel()
-    await p.find('Ranger')
-    await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
-    await p.pickLine('u149', 'none')
+    await p.find('Outlaw')
+    await p.press(p.rowIn('u142', 'casper')!.querySelector('.acc-tap'))
+    await p.pickLine('u149', 'view')
     vi.mocked(HOOKS.toast).mockClear()
     await p.find('')
-    expect({ open: p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), row: !!p.rowIn('u142', PID.ranger)?.querySelector('.acc-edit'), pick: p.pressed('u149'), notes: notes() })
-      .toEqual({ open: 'true', row: true, pick: 'none', notes: 0 })
+    expect({ open: p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), row: !!p.rowIn('u142', 'casper')?.querySelector('.acc-edit'), pick: p.pressed('u149'), notes: notes() })
+      .toEqual({ open: 'true', row: true, pick: 'view', notes: 0 })
   })
   /* (re-pointed by name at U5's Pass B1 — the U5 brief's R3, R8: Mako's Plan holder's row opens in "From other squadrons",
      no longer on People; the regrouping carries it under 150 as before) */
@@ -314,34 +322,39 @@ describe('decision 2 — the short row\'s markup carries no account id', () => {
 describe('fix round 1, C — a search that hides the open row\'s man still keeps his group open, and its fold cancels the row (decision 3, D2654 E9h; Astra 1, the walkers\' F-L1)', () => {
   /* (re-pointed at U4 — the orchestrator's decision 3, D2647 / D2652 N13: "Osprey" matches nobody under 142, so 142 is
      hidden while it is typed — U3 drew it open on nobody; the row is held all the same, its pick kept, no note) */
-  it('Kestrel finds "Ranger", opens his row under 142 and picks None; he types "Osprey": the row is still held, 142 — no match — hidden; cleared, the row back open, his pick in it', async () => {
+  /* (re-pointed by name at U5's Pass B2 — D2652 N13 d, R6: a search finding Ranger, who holds View of 149, finds him in
+     "View only" alone, never under 142; the man found under 142 is Outlaw — 142's member, no right in 149, "Outlaw" his
+     callsign alone on 149's page — and the change picked View, as Outlaw holds nothing of 149) */
+  it('Kestrel finds "Outlaw" (re-pointed at U5 B2 — R6), opens his row under 142 and picks View; he types "Osprey": the row is still held, 142 — no match — hidden; cleared, the row back open, his pick in it', async () => {
     signInAs('kestrel')
     const p = panel()
-    await p.find('Ranger')
-    await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
-    await p.pickLine('u149', 'none')
+    await p.find('Outlaw')
+    await p.press(p.rowIn('u142', 'casper')!.querySelector('.acc-tap'))
+    await p.pickLine('u149', 'view')
     expect(workOn('userrow'), 'the premise: counted').toBe(true)
     vi.mocked(HOOKS.toast).mockClear()
     await p.find('Osprey')
-    expect({ held: workOn('userrow'), fold: !!p.$('[data-fold="u142"]'), drawn: !!p.rowIn('u142', PID.ranger), notes: notes() })
+    expect({ held: workOn('userrow'), fold: !!p.$('[data-fold="u142"]'), drawn: !!p.rowIn('u142', 'casper'), notes: notes() })
       .toEqual({ held: true, fold: false, drawn: false, notes: 0 })
     /* cleared, nothing dropped: the row back, open, his pick in it */
     await p.find('')
-    expect({ row: !!p.rowIn('u142', PID.ranger)?.querySelector('.acc-edit'), pick: p.pressed('u149'), notes: notes() }).toEqual({ row: true, pick: 'none', notes: 0 })
+    expect({ row: !!p.rowIn('u142', 'casper')?.querySelector('.acc-edit'), pick: p.pressed('u149'), notes: notes() }).toEqual({ row: true, pick: 'view', notes: 0 })
   })
   /* (re-pointed at U4 — the orchestrator's decision 3: a search matching no one under 142 now hides it, so its heading
      cannot be pressed; the case — his fold over a row his search has hidden — is reached with a search that matches
      ANOTHER 142 man, "Saber" (142's master admin, on no 149 list), so 142 stays drawn, open on Saber alone, Ranger's row
-     held unseen. People and 150, with no match, hidden) */
-  it('Kestrel opens 142, opens Ranger\'s row, picks None, types "Saber" — another 142 man — and folds 142: the row is cancelled unseen — not counted, nothing saved, no note; cleared, 142 is folded and his row, opened again, shows his line as stored', async () => {
+     held unseen. People and 150, with no match, hidden. Re-pointed by name at U5's Pass B2 — D2652 N13 d, R6: Saber, a
+     master admin of another squadron, stands in "From other squadrons" and a search finding him shows him there alone,
+     so the other 142 man is now Outlaw — 142's member, no right in 149, "Outlaw" his callsign alone on 149's page) */
+  it('Kestrel opens 142, opens Ranger\'s row, picks None, types "Outlaw" — another 142 man (re-pointed at U5 B2 — R6) — and folds 142: the row is cancelled unseen — not counted, nothing saved, no note; cleared, 142 is folded and his row, opened again, shows his line as stored', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.fold('u142')
     await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
     await p.pickLine('u149', 'none')
-    await p.find('Saber')
-    expect({ open: p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), rows: p.under('u142'), people: !!p.$('.od-head'), f150: !!p.$(`[data-fold="${third.u150}"]`) }, 'the premise: 142 drawn open on Saber alone; People and 150 hidden (U4)')
-      .toEqual({ open: 'true', rows: [PID.saber], people: false, f150: false })
+    await p.find('Outlaw')
+    expect({ open: p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), rows: p.under('u142'), people: !!p.$('.od-head'), f150: !!p.$(`[data-fold="${third.u150}"]`) }, 'the premise: 142 drawn open on Outlaw alone; People and 150 hidden (U4)')
+      .toEqual({ open: 'true', rows: ['casper'], people: false, f150: false })
     vi.mocked(HOOKS.toast).mockClear()
     await p.fold('u142')
     expect({ held: workOn('userrow'), line: levelIn(ACCT.ranger, 'u149', todayIso()), notes: notes() }).toEqual({ held: false, line: 'view', notes: 0 })
@@ -429,22 +442,28 @@ describe('fix round 1, E — Escape gives the keys back to the copy that was ope
    first on round 1 as built, except the one named "pin:". */
 describe('fix round 2, R2-2 — Escape where the group stood open only for the open row: the keys on that group\'s heading', () => {
   const heading = (p: ReturnType<typeof panel>, u: string) => p.$(`[data-testid="acc-folds"] [data-fold="${u}"]`)!
-  it.each(['hunter', 'ranger'] as const)('Kestrel finds %s (the search opens "▾ 142"), opens his row under 142, clears the search, the keys on Cancel, presses Escape: closed, 142 folded as he left it, the keys on the 142 heading', async who => {
+  /* (re-pointed by name at U5's Pass B2 — D2652 N13 d, the U5 brief's R6: a search finding Hunter (Plan of 149) or Ranger
+     (View of 149) shows each in "From other squadrons" alone, so it no longer opens "▾ 142" on him and his row cannot be
+     pressed there while the search is typed — that road is gone for every man with a right in 149 (what a row of his
+     opened under 142 does when he is then searched for is his D3084's, msq-s2-u5-page.test.tsx "Pass B2 — his D3084").
+     The man found under 142 is Outlaw — 142's member, no right in 149, "outlaw" his callsign alone on 149's page — for
+     both cases this test held; the promise held, the keys on the heading that folded back, is unchanged) */
+  it.each([['outlaw', 'casper']] as const)('Kestrel finds %s (the search opens "▾ 142" — re-pointed at U5 B2, R6), opens his row under 142, clears the search, the keys on Cancel, presses Escape: closed, 142 folded as he left it, the keys on the 142 heading', async (who, pid) => {
     signInAs('kestrel')
     const p = panel()
     expect(heading(p, 'u142').getAttribute('aria-expanded'), 'the premise: 142 folded').toBe('false')
     await p.find(who)
     expect(heading(p, 'u142').getAttribute('aria-expanded'), 'the premise: the search opens it').toBe('true')
-    await p.press(p.rowIn('u142', PID[who])!.querySelector('.acc-tap'))
+    await p.press(p.rowIn('u142', pid)!.querySelector('.acc-tap'))
     await p.find('')
-    expect(p.rowIn('u142', PID[who])!.querySelector('.acc-edit'), 'the premise: still open under 142, the search cleared (decision 3)').not.toBeNull()
-    const cancel = p.rowIn('u142', PID[who])!.querySelector<HTMLElement>('#accEdCancel')!
+    expect(p.rowIn('u142', pid)!.querySelector('.acc-edit'), 'the premise: still open under 142, the search cleared (decision 3)').not.toBeNull()
+    const cancel = p.rowIn('u142', pid)!.querySelector<HTMLElement>('#accEdCancel')!
     cancel.focus()
     expect(document.activeElement, 'the premise: the keys in the opened row').toBe(cancel)
     await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
     expect(p.$('.acc-edit')).toBeNull()
     expect(heading(p, 'u142').getAttribute('aria-expanded'), 'folded back as he left it — no press made up to keep the keys').toBe('false')
-    expect(p.rowIn('u142', PID[who]), 'his row under 142 is no longer drawn').toBeNull()
+    expect(p.rowIn('u142', pid), 'his row under 142 is no longer drawn').toBeNull()
     expect(document.activeElement).toBe(heading(p, 'u142'))
     /* (…and R4 stands after it: a search typed and cleared again leaves 142 folded) */
     await p.find('osprey')
@@ -466,18 +485,19 @@ describe('fix round 2, R2-2 — Escape where the group stood open only for the o
     expect(heading(p, 'u142').getAttribute('aria-expanded')).toBe('false')
     expect(document.activeElement).toBe(heading(p, 'u142'))
   })
-  it('pin: 142 opened by his own tap as well — the search cleared, Escape leaves 142 open and the keys on that row, not on the heading', async () => {
+  /* (re-pointed by name at U5's Pass B2 — R6, as above: the man found under 142 is Outlaw) */
+  it('pin: 142 opened by his own tap as well — the search ("outlaw" — re-pointed at U5 B2, R6) cleared, Escape leaves 142 open and the keys on that row, not on the heading', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.fold('u142')
-    await p.find('ranger')
-    await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
+    await p.find('outlaw')
+    await p.press(p.rowIn('u142', 'casper')!.querySelector('.acc-tap'))
     await p.find('')
-    p.rowIn('u142', PID.ranger)!.querySelector<HTMLElement>('#accEdCancel')!.focus()
+    p.rowIn('u142', 'casper')!.querySelector<HTMLElement>('#accEdCancel')!.focus()
     await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) })
     expect(p.$('.acc-edit')).toBeNull()
     expect(heading(p, 'u142').getAttribute('aria-expanded')).toBe('true')
-    expect(document.activeElement).toBe(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
+    expect(document.activeElement).toBe(p.rowIn('u142', 'casper')!.querySelector('.acc-tap'))
   })
 })
 
