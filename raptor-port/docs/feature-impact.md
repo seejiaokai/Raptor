@@ -787,7 +787,12 @@ ON these, don't route around them):
 - **Admin → Users' one search (U4, his D2992–D2995, 30 Nov 26):** every group's "shows" reads its own matching rows
   through the one matcher, whatever its fold state (R5, `ui/usersfilter-model.ts usersView` / `withPage`); every
   on-page check reads the same placement (R7 — `ui/UsersPanel.tsx rowInView`, `listedNow`, `stillListed` via
-  `archOpenIn`); a new group (U5's three) joins the model's one `order`, never a hide of its own.
+  `archOpenIn`); a new group joins the model's one `order`, never a hide of its own (Outgoing, Incoming, "From other
+  squadrons" and "View only" are in it). **The block's members** ("From other squadrons" and "View only") are read
+  through one grant reader and one matcher (R5, `placesOf`); the guard's Plan fact (R8a) is the man's standing in the
+  block (`UsersPanel.tsx blockAt`, in `listedNow`, `stillListed` and `useOpenWorkJudged`), not his place on People; the
+  two posting groups and the amber tag read one posting reader (`leavewar/sync.ts postingAheadOf`); People's rows,
+  count and "Showing n of m" are the page's own men less those in Outgoing and Incoming (D3081).
 
 **Where the wiring is a drift-seam** (two copies of one truth that a change can
 split — these are where this app's recurring bugs come from; touch one side and

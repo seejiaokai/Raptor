@@ -44,7 +44,10 @@ import { toast as realToast, toastBatch, clearToast } from './toast'
 /* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
    folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
    stands in both, People first in the page's order (the U3 brief's decision 1) */
-const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
+/* (U5's Pass B1 — the orchestrator's answer D3: "From other squadrons" is a container of its own, between People and the
+   folds; a Plan or View holder of the page's squadron stands there and under his home's heading, the block first in the
+   page's order — so "wherever he stands" reads it too) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-others"], [data-testid="acc-folds"])'
 withThird()
 
 afterEach(() => {
@@ -281,8 +284,14 @@ describe('§50 — a press that finds work changed says every note owed at that 
 })
 
 describe('§51 — the short row\'s line press compares with the line he holds at the press', () => {
-  /* Astra's proof 2 (fixread8) */
-  it.each([false, true])('Astra 2 — a View pressed after an unseen removal is kept and saved; strict=%s', async strict => {
+  /* Astra's proof 2 (fixread8)
+     (RE-POINTED BY NAME AT U5'S PASS B1 — the orchestrator's answer D5 to U5's Pass 0, the U5 brief's R8a and R8: found
+     by "Ranger", Ranger's row now opens in "From other squadrons"' "View only", which the search opens. His View removed
+     unseen, the screen pressed still shows him there: the View press on it is refused (his standing in the block changed
+     — R8a, as the Plan's always was) by the one path of a refused press, as the Save's (the orchestrator's read of B1,
+     1 Dec 26, his answer D5's one rule): the row closes, nothing written, the note. Was: kept and saved; B1's first
+     build: picked nothing and carried the row under 142 in silence — not accepted.) */
+  it.each([false, true])('Astra 2 — a View pressed after an unseen removal is refused: the row closes, nothing written, the note (re-pointed at U5 B1, R8a: the refused press\'s one path); strict=%s', async strict => {
     signInAs('kestrel')
     const page = render(strict ? <StrictMode><Live /></StrictMode> : <Live />)
     const get = (selector: string): HTMLElement => {
@@ -309,11 +318,9 @@ describe('§51 — the short row\'s line press compares with the line he holds a
     vi.mocked(HOOKS.toast).mockClear()
     /* View is now a new choice, not a put-back to the line he holds */
     await click(`${editor} [data-line="view"]`)
-    const afterPick = { selected: selected(), unsaved: get(editor).getAttribute('data-unsaved') === 'true', counted: workOn('userrow') }
-    await click('#accEdSave')
     reload()
-    expect({ ...afterPick, saved: levelIn(ACCT.ranger, 'u149', todayIso()) })
-      .toEqual({ selected: 'view', unsaved: true, counted: true, saved: 'view' })
+    expect({ open: !!page.container.querySelector(editor), counted: workOn('userrow'), saved: levelIn(ACCT.ranger, 'u149', todayIso()), note: vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === changedWhileOpenWords('Ranger')).length })
+      .toEqual({ open: false, counted: false, saved: null, note: 1 })
   })
   /* the line read afresh is compared only on the very sign-in the screen showed: the pick is never made on one read
      afresh (the sixth read's security pin S1 — the builder's first draft of this round broke it, the pin caught it) */

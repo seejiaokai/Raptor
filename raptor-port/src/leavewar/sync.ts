@@ -3078,28 +3078,52 @@ export function poHeldReason(id: string, outcome: PostOutcome, poDate: string = 
   if (outcome === 'delete') return deleteBlocked(id) || stashPreflight(id, deleteCutoff(poDate))
   return null
 }
+/* HIS POSTING RECORD (read by the tag and the reader below): the RECORD's dates first — Show SANS lays no window on the
+   displayed row of a man whose SANS posting has run. HIS OWN SQUADRON'S POSTING (the fix read of the reshape — fable-3
+   F6; A6's neighbour, as `postingHeldNote` below): the war loaded's where he is its squadron's today, else his home's
+   stored war — the master with 142 loaded read a 149 man's row in 142's war, found no posting and showed no tag */
+function postingRecordOf(id: string) {
+  const fu = foreignHome(id)
+  return fu ? storedPostings(fu)[id] : getState().postOuts[id] || getState().people.find(p => p.id === id)
+}
+/* THE ONE POSTING READER (S2's step U5 — its brief's decision 2; his D2730 Q5, D3081, D3083): a posting still to come on
+   his row — `dir` 'in', a post-in ahead (a Restore or a new person added with a later date; read first, as the tag reads
+   it), or 'out', a posting out whose day is ahead; `date` the post-in day, or the posting-out day (his first day away —
+   the tag's date); `outcome` the one chosen, null where none is (D303). null when nothing is still to come — a posting
+   whose day has come (run, or held on it — D306) is not "to come". Admin → Users' Outgoing and Incoming are read from
+   it (ui/usersfilter-model.ts usersView), and postingPendingTag words its "posting in" / "posting out" from it. Read
+   only. */
+export interface PostingAhead { dir: 'in' | 'out'; date: string; outcome: Exclude<PostOutcome, 'none'> | null }
+export function postingAheadOf(id: string): PostingAhead | null {
+  const w = postingRecordOf(id)
+  if (w && !w.gone && w.from && w.from > effectiveToday()) return { dir: 'in', date: w.from, outcome: null }
+  if (!w || !w.to || w.gone) return null
+  const poDate = addDays(w.to, 1)
+  if (poDate <= effectiveToday()) return null
+  const o = outcomeOf(w)
+  return { dir: 'out', date: poDate, outcome: o && o !== 'none' ? o : null }
+}
 /* for Admin → Users' row ([ONE-DOOR], D310 — "a posting waiting for its date shown on the row"): a posting out set on
    the Leave War whose date is still to come — "posting out 14 Oct · Overseas Sqn" — or a post-in still to come, the
    posting that brings him (a Restore with a later date, a new person added ahead of it — the walk's design, Fable 4.1:
    his sign-in works at once, D308, while the war does not count him yet, and nothing on his row said so) —
-   "posting in 19 Oct"; or null */
+   "posting in 19 Oct"; or null. Its two "still to come" words are worded from the one posting reader below, so Admin →
+   Users' Outgoing and Incoming and this tag never disagree (S2's step U5, its brief's decision 2). */
 export function postingPendingTag(id: string): string | null {
-  /* the RECORD's dates first — Show SANS lays no window on the displayed row of a man whose SANS posting has run */
-  /* HIS OWN SQUADRON'S POSTING (the fix read of the reshape — fable-3 F6; A6's neighbour, as `postingHeldNote` below): the
-     war loaded's where he is its squadron's today, else his home's stored war — the master with 142 loaded read a 149
-     man's row in 142's war, found no posting and showed no tag */
-  const fu = foreignHome(id)
-  const w = fu ? storedPostings(fu)[id] : getState().postOuts[id] || getState().people.find(p => p.id === id)
-  if (w && !w.gone && w.from && w.from > effectiveToday()) return `posting in ${dayMon(w.from)}`
+  const ahead = postingAheadOf(id)
+  if (ahead && ahead.dir === 'in') return `posting in ${dayMon(ahead.date)}`
+  if (ahead) {
+    /* a Delete still to come reads "auto delete" on his row (his D1105) — Admin → Users and the Leave War alike; the
+       other outcomes keep their word, and a delete that has run shows nothing (he is gone) */
+    const o = ahead.outcome
+    const word = o === 'delete' ? ' · auto delete' : o ? ` · ${OUTCOME_WORD[o] || o}` : ''
+    return `posting out ${dayMon(ahead.date)}${word}`
+  }
+  /* (nothing still to come — a posting whose date has come, or none) */
+  const w = postingRecordOf(id)
   if (!w || !w.to || w.gone) return null
   const poDate = addDays(w.to, 1)
   const o = outcomeOf(w)
-  if (poDate > effectiveToday()) {
-    /* a Delete still to come reads "auto delete" on his row (his D1105) — Admin → Users and the Leave War alike; the
-       other outcomes keep their word, and a delete that has run shows nothing (he is gone) */
-    const word = o === 'delete' ? ' · auto delete' : o && o !== 'none' ? ` · ${OUTCOME_WORD[o] || o}` : ''
-    return `posting out ${dayMon(poDate)}${word}`
-  }
   /* D326 (28 Sep 26 — "6 yes"): a posting that has RUN and left him on the roster — no outcome (D303), or SANS (D283) —
      says so on his row, where he otherwise looked like everyone else while the Leave War shows him posted out */
   if (!o || o === 'none') return `posted out ${dayMon(poDate)}`           // nothing to run: its date is the whole of it

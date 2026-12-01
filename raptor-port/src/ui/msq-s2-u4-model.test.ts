@@ -23,7 +23,8 @@
    of 149 and of 150), Kestrel (149's own admin), Osprey (149's member), Mako (150's own admin); Merlin, a 149 pilot with
    no sign-in. Every search string was checked against every callsign, sign-in and request on 142, 149 and 150 first
    (F11): "ranger", "hunter", "osprey", "merlin", "zzqq", "zebra" each match one man or none; "ad2" is Hunter's sign-in
-   alone. Each test seen failing first on the model before U4. */
+   alone; "outlaw" (U5 B2) is Outlaw's callsign alone on 149's page (142's member, no right in 149 — his sign-in "outlaw"
+   matched only on 142's page). Each test seen failing first on the model before U4. */
 import { describe, it, expect } from 'vitest'
 import { withThird, third, signInAs, ACCT, PID } from '../test-support/msq-world'
 import { usersView, NO_FILTER, type UsersFilter, type UsersPage, type UsersView } from './usersfilter-model'
@@ -63,16 +64,21 @@ const merlinArchived = () => {
 }
 
 describe('the order (R1; D2650, D2652 N13, D2730 Q1)', () => {
-  it('Kestrel (149\'s own admin), no search: Waiting, People, Archived, U5\'s three places, then 142 and 150; U5\'s places and an empty Archived not on the page', () => {
+  /* (RE-POINTED BY NAME AT U5'S PASS B1 — the orchestrator's answer D1 to U5's Pass 0: "From other squadrons" and its
+     "View only" enter the order in the pass that draws them, after Incoming (the U5 brief's R1); Outgoing and Incoming
+     stay empty, never on the page, until Pass C) */
+  it('Kestrel (149\'s own admin), no search: Waiting, People, Archived, U5\'s places — Outgoing, Incoming, "From other squadrons", "View only" — then 142 and 150; Outgoing, Incoming and an empty Archived not on the page (re-pointed at U5 B1)', () => {
     signInAs('kestrel')
     const v = view('u149')
-    expect(keys(v)).toEqual(['waiting', 'people', 'archived', 'outgoing', 'incoming', 'others', 'sqn:u142', `sqn:${third.u150}`])
+    expect(keys(v)).toEqual(['waiting', 'people', 'archived', 'outgoing', 'incoming', 'others', 'viewonly', 'sqn:u142', `sqn:${third.u150}`])
     expect(v.order.map(x => [x.key, x.onPage])).toEqual([
-      ['waiting', true], ['people', true], ['archived', false], ['outgoing', false], ['incoming', false], ['others', false],
+      ['waiting', true], ['people', true], ['archived', false], ['outgoing', false], ['incoming', false], ['others', true], ['viewonly', true],
       ['sqn:u142', true], [`sqn:${third.u150}`, true],
     ])
-    expect(['outgoing', 'incoming', 'others'].map(k => [grp(v, k).shows, grp(v, k).rows, grp(v, k).count]), 'U5\'s places: always empty in U4')
-      .toEqual([[false, [], 0], [false, [], 0], [false, [], 0]])
+    expect(['outgoing', 'incoming'].map(k => [grp(v, k).shows, grp(v, k).rows, grp(v, k).count]), 'Outgoing and Incoming: empty until U5\'s Pass C')
+      .toEqual([[false, [], 0], [false, [], 0]])
+    expect(['others', 'viewonly'].map(k => [grp(v, k).shows, grp(v, k).rows, grp(v, k).count]), 'the block and its "View only" (U5 B1)')
+      .toEqual([[true, [PID.hunter, PID.saber], 3], [true, [PID.ranger], 1]])
   })
   it('Mako (150\'s own admin), given Plan of 149 by Kestrel: 150 before 142 on 149\'s page', () => {
     signInAs('kestrel')
@@ -89,19 +95,24 @@ describe('the order (R1; D2650, D2652 N13, D2730 Q1)', () => {
 })
 
 describe('on the page, shown, counts (A6, F6; D2647, D2652 N13 j)', () => {
-  it('Ranger\'s callsign on 149\'s page as Kestrel: People on the page but not shown, its count whole; 142 shows Ranger, count whole; 150 on the page, not shown; Waiting not shown', () => {
+  /* (re-pointed by name at U5's Pass B2 — D2652 N13 d, the U5 brief's R6: Ranger (142's member) holds View of 149, so a
+     search finding him shows him in "View only" alone, never under 142; the man found under "▸ 142" is now Outlaw (142's
+     member, no right in 149 — "outlaw" is his callsign alone on 149's page, his sign-in never searched there); the
+     fold's own rule unchanged) */
+  it('Outlaw\'s callsign on 149\'s page as Kestrel (re-pointed at U5 B2 — R6): People on the page but not shown, its count whole; 142 shows Outlaw, count whole; 150 on the page, not shown; Waiting not shown', () => {
     signInAs('kestrel')
-    const v = view('u149', 'ranger')
+    const v = view('u149', 'outlaw')
     const whole149 = usersListOf('u149', today(), '').count
     expect([grp(v, 'people').onPage, grp(v, 'people').shows, grp(v, 'people').count, grp(v, 'people').rows]).toEqual([true, false, whole149, []])
-    expect([grp(v, 'sqn:u142').shows, grp(v, 'sqn:u142').rows, grp(v, 'sqn:u142').count]).toEqual([true, [PID.ranger], usersListOf('u142', today(), '').count])
+    expect([grp(v, 'sqn:u142').shows, grp(v, 'sqn:u142').rows, grp(v, 'sqn:u142').count]).toEqual([true, ['casper'], usersListOf('u142', today(), '').count])
     expect([grp(v, `sqn:${third.u150}`).onPage, grp(v, `sqn:${third.u150}`).shows]).toEqual([true, false])
     expect([grp(v, 'waiting').onPage, grp(v, 'waiting').shows]).toEqual([true, false])
     expect(v.nobody).toBe(false)
   })
-  it('no search: every group on the page shows, Waiting with nobody waiting included', () => {
+  /* (re-pointed by name at U5's Pass B1 — Pass 0's D1: the block and "View only" on the page, so shown) */
+  it('no search: every group on the page shows, Waiting with nobody waiting included — the block and its "View only" too (re-pointed at U5 B1)', () => {
     signInAs('kestrel')
-    expect(shown(view('u149'))).toEqual(['waiting', 'people', 'sqn:u142', `sqn:${third.u150}`])
+    expect(shown(view('u149'))).toEqual(['waiting', 'people', 'others', 'viewonly', 'sqn:u142', `sqn:${third.u150}`])
   })
   it('every group\'s count is the same with and without a search, shown or hidden', () => {
     merlinArchived()
@@ -112,15 +123,16 @@ describe('on the page, shown, counts (A6, F6; D2647, D2652 N13 j)', () => {
 })
 
 describe('a folded match still shows (F4) — and the open row\'s group (the orchestrator\'s decision 3)', () => {
-  it('Ranger\'s callsign, 142 folded by his press during this search: shown, not open, and "Nobody matches." not said', () => {
+  /* (this test and the next re-pointed by name at U5's Pass B2 — R6, as above: the match under "▸ 142" is Outlaw's) */
+  it('Outlaw\'s callsign (re-pointed at U5 B2 — R6), 142 folded by his press during this search: shown, not open, and "Nobody matches." not said', () => {
     signInAs('kestrel')
-    const v = view('u149', 'ranger', NO_FILTER, { folds: { tap: {}, q: { u142: false } } })
+    const v = view('u149', 'outlaw', NO_FILTER, { folds: { tap: {}, q: { u142: false } } })
     expect([grp(v, 'sqn:u142').shows, grp(v, 'sqn:u142').open, v.nobody]).toEqual([true, false, false])
   })
-  it('a search opens the fold that holds a match, leaves his no-search taps as they were; cleared, his taps decide', () => {
+  it('a search opens the fold that holds a match ("outlaw" — re-pointed at U5 B2, R6), leaves his no-search taps as they were; cleared, his taps decide', () => {
     signInAs('kestrel')
     const folds = { tap: { [third.u150]: true }, q: {} }
-    const s = view('u149', 'ranger', NO_FILTER, { folds })
+    const s = view('u149', 'outlaw', NO_FILTER, { folds })
     expect([grp(s, 'sqn:u142').open, grp(s, `sqn:${third.u150}`).shows]).toEqual([true, false])
     const c = view('u149', '', NO_FILTER, { folds })
     expect([grp(c, 'sqn:u142').open, grp(c, `sqn:${third.u150}`).open]).toEqual([false, true])
@@ -188,10 +200,13 @@ describe('the Archived fold while a search is typed (his D2993) — and its plac
 })
 
 describe('a Filter tick with a search (his D2994)', () => {
-  it('Pilots ticked and Ranger\'s callsign: People not shown, 142 shows Ranger, Waiting and 150 not shown', () => {
+  /* (re-pointed by name at U5's Pass B1 — the U5 brief's R2: Ranger, a pilot holding View of 149, stands in "View only"
+     as well as under 142, so the block and "View only" show on his match too. Re-pointed again at U5's Pass B2 — D2652
+     N13 d, R6: while a search is typed he leaves 142's rows, so 142 is not shown) */
+  it('Pilots ticked and Ranger\'s callsign: People not shown, the block\'s "View only" shows Ranger, 142 not (re-pointed at U5 B2 — R6), Waiting and 150 not shown', () => {
     signInAs('kestrel')
     const v = view('u149', 'ranger', PILOTS)
-    expect([shown(v), grp(v, 'sqn:u142').rows, v.nobody]).toEqual([['sqn:u142'], [PID.ranger], false])
+    expect([shown(v), grp(v, 'viewonly').rows, grp(v, 'sqn:u142').rows, v.nobody]).toEqual([['others', 'viewonly'], [PID.ranger], [], false])
   })
 })
 
@@ -206,7 +221,9 @@ describe('one matcher (R5; D2730 Q9, NQ3) — with a positive control', () => {
     expect([grp(z, 'sqn:u142').shows, z.nobody]).toEqual([false, true])
     expect(z.order).toEqual(q.order)
   })
-  it('Hunter\'s sign-in "ad2" on 149\'s page as Kestrel: People and 142 not shown, the page as for "zzqq" — with no tick and with Pilots ticked; his callsign finds him on People and under 142', () => {
+  /* (re-pointed by name at U5's Pass B1 — the U5 brief's R3, D2652 N3 e: his callsign finds him in "From other squadrons"
+     and under 142, never on People. Re-pointed again at U5's Pass B2 — D2652 N13 d, R6: in the block alone) */
+  it('Hunter\'s sign-in "ad2" on 149\'s page as Kestrel: People and 142 not shown, the page as for "zzqq" — with no tick and with Pilots ticked; his callsign finds him in the block alone (re-pointed at U5 B2 — R6)', () => {
     signInAs('kestrel')
     for (const f of [NO_FILTER, PILOTS]) {
       const a = view('u149', 'ad2', f), z = view('u149', 'zzqq', f)
@@ -214,7 +231,7 @@ describe('one matcher (R5; D2730 Q9, NQ3) — with a positive control', () => {
       expect([a.order, a.line, a.shown, a.of]).toEqual([z.order, z.line, z.shown, z.of])
     }
     const h = view('u149', 'hunter')
-    expect([grp(h, 'people').rows, grp(h, 'sqn:u142').rows]).toEqual([[PID.hunter], [PID.hunter]])
+    expect([grp(h, 'people').rows, grp(h, 'others').rows, grp(h, 'sqn:u142').rows]).toEqual([[], [PID.hunter], []])
   })
 })
 
@@ -229,17 +246,24 @@ describe('Pass B — the page lays its own state over a view it already holds (w
 })
 
 describe('the two rules (R1, F9; the orchestrator\'s answer 3)', () => {
-  it('no search: A and B; Hunter\'s callsign (People and 142): B only; Ranger\'s (a fold only): none; Osprey\'s (People only): none; "zzqq": none', () => {
+  /* (re-pointed by name at U5's Pass B1 — the U5 brief's R1, R2: Hunter's and Ranger's callsigns now match in "From other
+     squadrons" as well as under 142, so B stands between the block and 142; a fold matching alone is Mako's callsign —
+     150's own admin, holding nothing of 149, under 150 alone. "mako" is his callsign and his sign-in, no one else's.
+     Re-pointed again at U5's Pass B2 — D2652 N13 d, R6: Hunter's and Ranger's callsigns find them in the block alone, so
+     no fold shows and no B stands) */
+  it('no search: A and B; Hunter\'s callsign (the block alone — U5 B2, R6): none; Ranger\'s ("View only" alone): none; Mako\'s (a fold only): none; Osprey\'s (People only): none; "zzqq": none (re-pointed at U5 B2)', () => {
     signInAs('kestrel')
     expect(view('u149').rules).toEqual({ a: true, b: true })
-    expect(view('u149', 'hunter').rules).toEqual({ a: false, b: true })
+    expect(view('u149', 'hunter').rules).toEqual({ a: false, b: false })
     expect(view('u149', 'ranger').rules).toEqual({ a: false, b: false })
+    expect(view('u149', 'mako').rules).toEqual({ a: false, b: false })
     expect(view('u149', 'osprey').rules).toEqual({ a: false, b: false })
     expect(view('u149', 'zzqq').rules).toEqual({ a: false, b: false })
   })
-  it('requests waiting and a fold alone matching: rule A only — never A and B in a row', () => {
+  /* (re-pointed by name at U5's Pass B1 — as above: Ranger now matches in the block too, so a fold matching alone is Mako's) */
+  it('requests waiting and a fold alone matching (Mako\'s callsign): rule A only — never A and B in a row (re-pointed at U5 B1)', () => {
     const n = twoAsk()
-    expect(view('u149', 'ranger', NO_FILTER, { waiting: n }).rules).toEqual({ a: true, b: false })
+    expect(view('u149', 'mako', NO_FILTER, { waiting: n }).rules).toEqual({ a: true, b: false })
   })
   it('Merlin archived, his callsign typed: the Archived fold alone shows and no fold does — no B; no search: B', () => {
     merlinArchived()

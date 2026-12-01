@@ -1,8 +1,11 @@
 /* ADMIN → SQUADRONS — WHAT THE PAGE READS (batch 1's second half, plan §6 — P2, PG1, D2196, D2298, D2306, D2308, D2336;
    pictures b1-3, b1-4, b1-9, b1-10, p7). Pure reads, no screen: ui/SquadronsPanel.tsx draws what this answers.
 
-   - `squadronRows` — each squadron, his home first then by number (D2730 Q1), its place today and its people (the count Admin → Users' "People · N"
-     reads for that squadron — ui/userslist-model.ts, so the two never disagree): "Home base · 61 people";
+   - `squadronRows` — each squadron, his home first then by number (D2730 Q1), its place today and its people: the
+     squadron's whole live count (ui/userslist-model.ts), the count Admin → Users' other squadrons' headings read ("149 ·
+     10 people") and ALL AVAIL's, a man posting out or in counted until his date — "Home base · 61 people". Since U5
+     (D3081) Users' own "People · N" leaves out the men under Outgoing and Incoming, so the two differ while anyone stands
+     there ("10 people" here, "People · 9" there — the host's reading, U5's fix round 2, READING D3081; pinned in msq-s2-u5-model.test.ts);
    - `placeRows` — each place, A to Z, its grey line the squadrons at it (today or from a later day — a move saved for
      tomorrow counts, as the time zone's door reads it: units-model.ts unitsAtPlace) then its time zone for today:
      "142 · 149 · Perth · GMT+8";

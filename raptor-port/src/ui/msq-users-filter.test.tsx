@@ -135,7 +135,10 @@ describe('the Filter button and its panel (D2335, D2307 — pictures nfa, nfb, n
     expect(p.$('#accFilterPanel')).toBeNull()
     expect(p.btn().textContent).toBe('Filter · 1')
   })
-  it('"Plans 149" on 149\'s list finds its Plan holders (R-O4): Kestrel\'s list, Hunter holding Plan of 149', async () => {
+  /* (RE-POINTED BY NAME AT U5'S PASS B1 — the U5 brief's R3, his D2652 N3 e; Pass 0's D8: the Plan holders stand in "From
+     other squadrons", People holding none, so the tick empties People and finds Hunter in the block; "Showing n of m"
+     counts People alone — 149's own, no longer "+ 1" for its Plan holder: U3's lead 3, changed) */
+  it('"Plans 149" on 149\'s list finds its Plan holders (R-O4): Kestrel\'s list, Hunter holding Plan of 149 — in "From other squadrons"; People "Showing 0 of <149\'s own>" (re-pointed at U5 B1)', async () => {
     signInAs('saber')
     expect(saveAccess(ACCT.hunter, { grants: { u149: 'plan' } })).toBeNull()
     signInAs('kestrel')
@@ -143,8 +146,8 @@ describe('the Filter button and its panel (D2335, D2307 — pictures nfa, nfb, n
     await p.openPanel()
     expect(p.chips('role')).toEqual(['Member', 'Admin', 'Plans 149', 'Master admin'])
     await p.tick('role:plans')
-    expect(p.rows()).toEqual([PID.hunter])
-    expect(p.line(), 'of the rows the list shows unfiltered: 149\'s own and its Plan holder').toBe(`Showing 1 of ${count('u149') + 1} · Clear`)
+    expect([p.rows(), p.$$('#accOtherList .acc-row').map(r => r.dataset.person)]).toEqual([[], [PID.hunter]])
+    expect(p.line(), 'of People\'s rows unfiltered: 149\'s own alone').toBe(`Showing 0 of ${count('u149')} · Clear`)
   })
 })
 

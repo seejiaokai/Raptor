@@ -73,7 +73,10 @@ vi.mock('../state/person-delete', async importOriginal => spy.on(await importOri
 /* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
    folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
    stands in both, People first in the page's order (the U3 brief's decision 1) */
-const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
+/* (U5's Pass B1 — the orchestrator's answer D3: "From other squadrons" is a container of its own, between People and the
+   folds; a Plan or View holder of the page's squadron stands there and under his home's heading, the block first in the
+   page's order — so "wherever he stands" reads it too) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-others"], [data-testid="acc-folds"])'
 /* THE SQUADRON A MAN OF ANOTHER SQUADRON SHOWS AS HERE (re-pointed — U3, his D2652 N4): the grey number by his name on
    People, or, inside his squadron's folded group — where no row wears one — the group's heading, which names it */
 const shownAs = ($: (sel: string) => HTMLElement | null, pid: string): string | null => {
@@ -736,7 +739,11 @@ describe('§9 — the open short row reads his line on every draw and holds only
     expect(spy.calls, 'nothing sent').toEqual([])
     expect(p.noEditor()).toBe(true)
   })
-  it('Save reads the line he holds once more, for a press with no redraw: Kestrel picks View for Mako; Saber gives Mako View with nothing redrawn; Save sends nothing', async () => {
+  /* (RE-POINTED BY NAME AT U5'S PASS B1 — the orchestrator's answer D5 to U5's Pass 0, the U5 brief's R8a: Mako given View
+     unseen now stands in "From other squadrons"' "View only", and the screen pressed never showed him there; a Save on
+     that screen, nothing redrawn, is refused with the app's own note (s2-36) — nothing sent, as before, the safe side, one
+     rule for Plan and View. Only the note is new.) */
+  it('Save reads the line he holds once more, for a press with no redraw: Kestrel picks View for Mako; Saber gives Mako View with nothing redrawn; Save sends nothing — refused with the note, his standing in the block changed unseen (re-pointed at U5 B1, R8a)', async () => {
     const p = await kestrelOpens(PID.mako, 'Mako')
     await p.pickLine('u149', 'view')
     expect(p.$('.acc-edit')!.getAttribute('data-unsaved'), 'premise: marked as not saved').toBe('true')
@@ -749,7 +756,7 @@ describe('§9 — the open short row reads his line on every draw and holds only
     expect(spy.calls, 'he holds View already: nothing sent').toEqual([])
     expect(level(ACCT.mako, 'u149')).toBe('view')
     expect(p.noEditor(), 'the row closed').toBe(true)
-    expect(anyRowNote(), 'no note').toBe(0)
+    expect(anyRowNote(), 'the note, once (R8a)').toBe(1)
   })
   /* A PICK PUT BACK BY HAND IS LET GO (the third fix round — the security read 1 of chat 205's second read). The row "holds
      only what the admin picked", but a pick was never let go again: View pressed and then the line he holds pressed again

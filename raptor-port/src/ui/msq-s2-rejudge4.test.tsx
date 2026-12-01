@@ -62,7 +62,10 @@ vi.mock('../state/accounts', async importOriginal => spy.on(await importOriginal
 /* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
    folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
    stands in both, People first in the page's order (the U3 brief's decision 1) */
-const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
+/* (U5's Pass B1 — the orchestrator's answer D3: "From other squadrons" is a container of its own, between People and the
+   folds; a Plan or View holder of the page's squadron stands there and under his home's heading, the block first in the
+   page's order — so "wherever he stands" reads it too) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-others"], [data-testid="acc-folds"])'
 withThird()
 let appPage: ReturnType<typeof render> | null = null
 afterEach(() => {
@@ -704,7 +707,9 @@ describe('§21 — a regrouping of the list never drops what the admin picked or
      holder of 149, stands on 149's People, and with his Plan gone he stands under his home's group, 142 — the group
      holding his open row drawn open, so the regrouping drops nothing. What Save then gives is [MSQ-S2-U1-READS-LEFT] (f),
      as built.) */
-  it.each([false, true])('Astra 1: Saber on 149\'s page, Hunter\'s short row open on People with View picked; his own Undo takes Hunter\'s Plan of 149 away — Hunter is under 142 now, drawn open, the row still open, View still picked and marked, and Save sends it (every draw twice: %s)', async strict => {
+  /* (re-pointed by name at U5's Pass B1 — the U5 brief's R3, R8: Hunter's first copy is his row in "From other squadrons",
+     no longer on People; with his Plan gone the regrouping carries the open row under 142 as before) */
+  it.each([false, true])('Astra 1: Saber on 149\'s page, Hunter\'s short row open in "From other squadrons" (on People until U5 B1) with View picked; his own Undo takes Hunter\'s Plan of 149 away — Hunter is under 142 now, drawn open, the row still open, View still picked and marked, and Save sends it (every draw twice: %s)', async strict => {
     signInAs('saber')
     await pick('u149')
     /* Hunter plans both; giving 149 again is the latest command, so Undo removes only that */
@@ -712,7 +717,7 @@ describe('§21 — a regrouping of the list never drops what the admin picked or
     expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull(); reload()
     expect(saveAccess(ACCT.hunter, { grants: { u149: 'plan' } })).toBeNull(); reload()
     const p = panel({ strict })
-    expect(p.groupOf(PID.hunter), 'premise: listed on 149\'s People').toBe('u149')
+    expect(!!p.rowOf(PID.hunter)?.closest('#accOtherList'), 'premise: listed in 149\'s "From other squadrons" (U5 B1)').toBe(true)
     await p.open(PID.hunter)
     expect(p.$('.acc-edit')?.getAttribute('data-short'), 'premise: his short row').toBe('1')
     expect(p.pressed('u149')).toBe('plan')

@@ -274,7 +274,10 @@ D2336; the drawings `docs/mock/2026-11-22-msq-b1-screens/img/b1-3`, `b1-4`, `b1-
 rail for every admin, after Users — "Squadrons", grey line "Places", the line map pin (`ui/icons.tsx MapPinIcon`, never
 Users' people). Built from Users' own parts (`.acc-list`, `.acc-row.od-row`, `.acc-edit`, `.adm-2col`, `.mfield`, `.abtn`):
 "Squadrons · N", a row per squadron, his home first then by number (D2730 Q1), its grey line its place today and its people ("Home base · 61 people" —
-the count Users' "People · N" reads, `ui/userslist-model.ts`); then, for a master admin only, "+ New squadron"; then
+the squadron's whole live count, `ui/userslist-model.ts`: the count the other squadrons' headings on Admin → Users read
+("149 · 10 people") and ALL AVAIL's, a man posting out or in counted until his date; since U5 (D3081) Users' own "People
+· N" leaves out the men under Outgoing and Incoming, so the two differ while anyone stands there — "10 people" here,
+"People · 9" there; the host's reading of D3081, U5's fix round 2, to be shown to him); then, for a master admin only, "+ New squadron"; then
 "Places · N", a row per place A to Z, its grey line the squadrons at it — today or from a later day, a move saved for
 tomorrow counting (`state/units-model.ts unitsAtPlace`) — and its time zone for today ("142 · 149 · Perth · GMT+8",
 `gmtLabel`). One row's form open at a time, as on Users.
@@ -7309,7 +7312,8 @@ all". (A master admin's Squadron group, a chip per squadron (D2270, D2321), is r
 included, open or not (U3's decision 14). Several ticks in a group mean any of them; the
 groups combine; a man with no sign-in holds no role. The button lit (pale blue with blue words, the app's switched-on look, as tall as the search box — D2401) with its
 count, "Filter · 2"; the line over the list "Showing 1 of 61 · Clear" (the rows shown
-of those the list shows with no Seat, CAT or Role tick), Clear taking every tick off. Rows are only hidden, A to Z kept
+of those the list shows with no Seat, CAT or Role tick — People's own men alone, never the men standing in Outgoing,
+Incoming or "From other squadrons"; the search narrows its "of", D3081, D3085), Clear taking every tick off. Rows are only hidden, A to Z kept
 (D322); the Archived fold's rows and count follow the ticks too. The panel closes on a press outside it and on Escape,
 the keys back on the button; a tick keeps it open. What each tick keeps: `ui/usersfilter-model.ts`. The ticks and the
 search stay across a pick of another squadron. Pinned by `ui/msq-users-filter.test.tsx`. (The master admin's Squadron
@@ -7324,16 +7328,18 @@ count; in the one order, his home first, then by number (Q1); a squadron with no
 live men as short rows, A to Z, with no grey number and no column heads (N4); the Filter's ticks hide rows inside it as
 on the list. The search finds another squadron's man by his callsign only, never his sign-in (Q9), and opens the heading
 holding a match; a press on a heading during a search holds until the search changes; cleared, each heading is again as
-he left it. A Plan holder of the page's squadron stands on People and under his home's heading too; one opened row a
-page — opening him in one place closes the other. **While a search is typed (U4, his D2992–D2995):** every group with
+he left it. A man who holds Plan or View of the page's squadron, or is another squadron's master admin, does not stand
+under his home's heading but in "From other squadrons" (below); one opened row a page. **While a search is typed (U4, his D2992–D2995):** every group with
 no match hides — Waiting stays while anyone waits — and where nothing matches one "Nobody matches." stands alone, never
 two; counts stay whole; one matcher decides every group (R5). The heading holding his open row stays open while the row
 is open, but hides with its group when nothing in it matches — the row held, its typing kept, still counted by the
 guard, back on clearing. The Archived fold keeps his choice across a search (a bell landing on a man not archived still
-shuts it, as before). The page's order: Waiting, People, Archived, then the squadron headings; a rule under Waiting, and
-a rule above the headings only where People or Archived stands above them (never two rules in a row); "People" never
-folds. Pinned by `ui/msq-s2-u4-model.test.ts`, `ui/msq-s2-page.test.tsx`. A heading he folds over a row open in it closes that row as its Cancel does — nothing
-written, no note (E9h). A Plan line's tap about another squadron's live man opens his heading, his row ringed (Q4). The
+shuts it, as before). The page's order: Waiting, People, Archived, Outgoing, Incoming, "From other squadrons"
+(with "View only" inside it), then the squadron headings; a rule under Waiting, and a rule above the squadron headings
+only where any group above them shows (never two rules in a row); "People" never folds, the four headings above the
+squadron headings do (below). Pinned by `ui/msq-s2-u4-model.test.ts`, `ui/msq-s2-page.test.tsx`. A heading he folds over a row open in it closes that row as its Cancel does — nothing
+written, no note (E9h). A Plan line's tap about another squadron's live man opens the group he stands in — "From other squadrons" for a Plan
+holder, else his home's heading — his row ringed (Q4, R9, below). The
 Archived fold holds the page's own squadron's men alone. No short row's markup carries an account id.
 **"Edit on 142 →"** (N5): on another squadron's man's opened short row, right of Save · Cancel in the roles fold's link
 look, wrapping under them on a phone only where it does not fit — for whoever may act as an admin of his home squadron
@@ -7344,6 +7350,75 @@ admin of that squadron and the man still its own (if not, nothing picked, nothin
 which changes with KR, D2825); once it lands, judged once more, then Admin → Users on 142 with his whole row open and
 ringed, the Filter's ticks and the search let go. Pinned by `ui/msq-s2-u3-page.test.tsx`, `ui/msq-s2-u3-edit.test.tsx`,
 `ui/msq-s2-u3-model.test.ts`.
+
+**The groups above the squadron headings — Outgoing, Incoming, "From other squadrons" (his D2641, D2643, D2650, D2652
+N3 b–e, N4, N13 d–e, D2730 Q4, Q6, D3081–D3086; drawn `docs/mock/2026-12-01-msq-s2-u5-questions/`, chat 230's `q57-rec1`,
+`q59-rec`, `q60-rec1`, `q61-rec1`, `s2-08`, `s2-13`, `s2-14`, `s2-23`, `s2-37`; `ui/usersfilter-model.ts`, `ui/UsersPanel.tsx`
+`FoldGroup`, `OthersBlock`, `MovingGroups`):**
+- **The order and the headings.** Top row, Waiting, rule, People, Archived, Outgoing, Incoming, "From other squadrons"
+  and, inside it, "View only", a rule, then the squadron headings. Each of the four headings is the page's heading look
+  holding a plain button — "▾ Outgoing · 3", "▾ Incoming · 1", "▾ From other squadrons · 3", "▸ View only · 1 person"
+  ("people" otherwise) — `aria-expanded`, `data-group="<key>"`, never `data-fold` (`[data-fold]` stays a squadron's fold);
+  its count whole, whatever the Filter hides. Outgoing and Incoming are on the page only while a man stands in them; the
+  block always (its count and "View only" left off when nobody: the grey line "Nobody from another squadron plans or
+  views 149."); each group a container of its own (`acc-outgoing`, `acc-incoming`, `acc-others`), outside People's and the
+  squadron folds'.
+- **Who stands in "From other squadrons".** A live man of another squadron (home known, not archived, not deleted) who
+  holds Plan of the page's squadron, and another squadron's master admin: named rows, A to Z, each his short row wearing
+  his squadron's grey number (he stands outside his heading, N4). A man who holds View of it stands in "View only" —
+  callsign only, A to Z, closed at first, with its own count. A suspended holder stays (D2641, D2311); a holder whose
+  home cannot be read stays on People; a man ended in his Plan or View, archived, deleted or moved to the page's
+  squadron is no longer in it. The heading's count is the named and the "View only" men together. His own row, where he
+  is one of them, wears "you" and opens nowhere. Read through one grant reader and one matcher with every other group (R5).
+- **Outgoing and Incoming.** The squadron's own men only, found by the one posting reader the amber tag reads
+  (`leavewar/sync.ts postingAheadOf`), so a row's tag and its group never disagree: Outgoing holds a man whose posting out
+  is still to come — whatever its outcome, none chosen included — Incoming a man whose post-in is still to come. Each row
+  is his full People row — sign-in or "no sign-in", both dots, the role badge, the amber tag, "you" — and a press opens
+  it there as People's opens, every control kept; an Incoming row opens too; his own row opens nowhere (D3081, D3082,
+  D2730 Q6). By date, soonest first, A to Z within a date (D3083). **One place (D3081):** a man in Outgoing or Incoming is
+  not on People as well — People's rows, its count and "Showing n of m" leave him out, the two groups count him; the
+  other squadrons' headings keep their whole counts ("149 · 10 people" on 142's page), and ALL AVAIL, the Leave War and the
+  schedule count him until his date. A man of another squadron arriving in or leaving by a move between squadrons is
+  not here yet.
+- **Shown once while searching.** A search finds a man once, in the one place he stands: a man in the block leaves his
+  home heading's matching rows (that heading hides if he was its only match; its count stays whole); a man in Outgoing
+  or Incoming is not on People. A Plan or View holder's row opened under his squadron's heading follows him into the
+  block while the search is typed — his unsaved pick kept, still counted by the guard, no note, nothing closed — and is
+  open under his heading again once the search is cleared (D3084). Where a row opens: People, Outgoing, Incoming, the
+  block, "View only", then the squadron headings — one opened row a page across all of them.
+- **The folds.** Outgoing, Incoming and "From other squadrons" open at first, "View only" closed; opening "View only"
+  holds the block open, and an open row in it likewise. One fold rule, as the squadron headings: his press is kept; a
+  heading he folded opens on a match while a search is typed and folds again on clearing (D3086); his press during a
+  search wins over the match; the heading holding his open row stays open. A heading folded over a changed open row
+  closes the row as Cancel does, nothing written, no note (E9h).
+- **A Filter tick that empties one (D3085).** With no search, a tick that leaves nobody in Outgoing, Incoming or "From
+  other squadrons" keeps its heading, its whole count and "Nobody matches." (a class of its own, never a second
+  `#accNoMatch`); "▸ View only" stays and opens to nothing. While a search is typed a group with no match hides, as every
+  group does.
+- **The first line's gap.** Whichever of People, the Archived fold, Outgoing, Incoming, the block or a squadron's
+  heading stands first under the top row is 18px under it, the gap "Waiting for access" and the page's "Nobody matches."
+  have (D3004, D3006; `ui/postout.css`, drawing check against the approved drawings). A squadron's heading stands first
+  when a search matches only men of other squadrons who hold nothing of the page's ("rav" on 142's page: "▾ 149"); until
+  U5's fix round 1 it stood at its own 12, since U4.
+- **The day a posting lands.** At the page's next draw past midnight the man leaves his group, and the heading goes with
+  its last man: a posting with no outcome or SANS leaves him on People, an overseas one archives him (the Archived
+  fold), a Delete takes him off, a post-in puts him on People. A row open on him follows him to People, or closes with
+  D2730 Q13's note where the day changed it, or with no note where he is gone; a press on a screen still showing him
+  where he no longer stands is refused with the note, nothing written. People, Outgoing and Incoming are one standing
+  for the page's own man (U5's fix round 2): a row he put away by his search follows the man among them, his typing
+  kept, no note, and so does the open row beside another control's press (Refuse past midnight, nothing redrawn); his
+  standing in the block stays exact (R8a).
+- **The guard's block fact (R8a).** What the open row's judge compares includes the man's standing in the block (named,
+  "View only" or none), beside his place on People: a Save pressed after his Plan was taken, lowered to View or given
+  unseen is refused with the note and writes nothing; and every refused press says the note — a Save, a line press in
+  another squadron's short row, Give access — and closes the row by the one path. A row put away by his own search and
+  found changed on clearing comes back closed, silently, as since U3.
+- **The landing (R9).** A bell tap on a man opens and rings him where he stands now: the block for a Plan holder or
+  master admin, the block and "View only" for a View holder, Outgoing or Incoming, else People, else his home's heading
+  — a tick that hides him let go as D3005 has it. The Plan line's tap lands in the block.
+Pinned by `ui/msq-s2-u5-model.test.ts` and `ui/msq-s2-u5-page.test.tsx`, with the first-line gaps in
+`e2e/users-fit.spec.ts` and the one-door browser test `e2e/onedoor.spec.ts` (Rocky under Incoming after a Restore with a
+later post-in).
 
 **Add a person's "Home squadron" (since 23 Nov 26 — §4 item 7; picture b1-7) — GONE: no box for anyone, a new man joins
 the squadron in view (his D2729 Q1, the guard rail's K2a); its choices' helper went with S2's step U3. As it stood:** first in the form, the squadrons the

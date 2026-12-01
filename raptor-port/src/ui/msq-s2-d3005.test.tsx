@@ -5,7 +5,8 @@
    Every tick is let go, not only the one hiding him, as the search is let go whole (his D3007, 1 Dec 26 — question B) —
    never a tick that does not hide him (the pin below).
    The cast: Kestrel (149's own admin) on 149's page; Osprey (149's member, a WSO), Merlin (a 149 pilot, archived),
-   Ranger (142's member, under "▾ 142" on 149's page). Each test seen failing first, except where named "pin:". */
+   Ranger (142's member, View of 149 — in "View only" on 149's page since U5, and under "▾ 142"). Each test seen failing
+   first, except where named "pin:". */
 import { describe, it, expect, afterEach } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { withThird, signInAs, PID } from '../test-support/msq-world'
@@ -57,7 +58,10 @@ describe('his D3005 — a bell tap on a man a Filter tick hides clears the tick'
     await p.ring('mer9')
     expect({ ringed: p.ringed(), filter: p.filter() }).toEqual({ ringed: ['mer9'], filter: 'Filter' })
   })
-  it('Ranger under "▾ 142" on 149\'s page, the other seat ticked: the tap clears the tick — 142 open on him, ringed', async () => {
+  /* (renamed at U5's Pass B2, its assertion kept — the orchestrator's answers to U5's Pass 0, item 23; D2730 Q4, the U5
+     brief's R9: Ranger (142's member) holds View of 149, so a landing on him rings his row in "From other squadrons"' "View
+     only", opened for him with the block — no longer under "▾ 142") */
+  it('Ranger (142\'s member, View of 149) on 149\'s page, the other seat ticked: the tap clears the tick — "View only" open on him, ringed (renamed at U5 B2 — R9)', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.tick(other(PID.ranger))

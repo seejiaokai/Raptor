@@ -46,7 +46,8 @@ import { SESSION } from '../state/auth'
 import { me, pageUnit, adminOfUnit, isAdmin, pageOffered } from '../state/perms'
 import { todayIso, homeOn, unitById } from '../state/units'
 import {
-  usersView, withPage, NO_FILTER, NO_CHOICES, ARCHIVED, type UsersFilter, type UsersView, type UsersFold, type FoldChoices, type PageGroup,
+  usersView, withPage, NO_FILTER, NO_CHOICES, ARCHIVED, OTHERS, VIEW_ONLY, OUTGOING, INCOMING,
+  type UsersFilter, type UsersView, type UsersFold, type FoldChoices, type PageGroup,
 } from './usersfilter-model'
 import { UsersFilterBox, ShowingLine, FILTER_ESC } from './UsersFilter'
 import { useEscRow, escCloses, escToTop, keysBack } from './sheetfocus'
@@ -892,8 +893,15 @@ function ForeignEditor(p: {
                  its judging closes the row with the note (`left` — the security reader's F1); and a man made a master
                  admin unseen holds no line, yet the store reads 'none' for him, so a press of None was taken for a
                  put-back and let go without a word (opus2 F2 of the ninth read): his pick is held, and the draw it
-                 causes closes the row with the note (pickCannotGo). */
-              if (rowChanged(p.pid, p.on, p.typed) || !p.listed(p.pid)) { p.onStale(); return }
+                 causes closes the row with the note (pickCannotGo).
+                 REFUSED BY THE LIST AT THE PRESS, THE ONE PATH OF A REFUSED PRESS (U5's Pass B1 — the orchestrator's read
+                 of 1 Dec 26, his answer D5's one rule): a man no longer where the screen shows him — off the list, or his
+                 standing in "From other squadrons" changed unseen (R8a) — is refused as askAgain refuses a Save: the row
+                 closes, nothing written, the note, the other open work judged in the same batch (closeFound). Before, it
+                 asked the page to draw again; where the draw still showed his row — carried to where he now stands (R8) —
+                 the judge kept it open and the press was dropped without a word (§62's proof 2 under R8a). */
+              if (rowChanged(p.pid, p.on, p.typed)) { p.onStale(); return }
+              if (!p.listed(p.pid)) { p.onClose(true); return }
               const fresh = shortHeld(p.pid, unit, p.typed)
               const putBack = !!fresh.a && fresh.a.id === a.id && fresh.rolePick !== 'master' && v === fresh.line
               p.onTyped({ ...p.typed, pick: putBack ? null : { acct: a.id, line: v } })
@@ -1374,7 +1382,7 @@ const landingSearch = (open: string | null, pid: string, listed: (pid: string) =
    D3005, below) */
 type LandWrites = {
   setFind: (v: string) => void; setFilt: (f: UsersFilter) => void; setFolds: SetOf<Folds>; filt: UsersFilter
-  listed: (pid: string, f: UsersFilter) => boolean; found: (pid: string) => boolean; landFold: (pid: string, f: UsersFilter) => string | null
+  listed: (pid: string, f: UsersFilter) => boolean; found: (pid: string) => boolean; landFold: (pid: string, f: UsersFilter) => string[]
 }
 /* (THE ARCHIVED FOLD — U4's R3a: its two layers are the folds' own, under ARCHIVED. A landing sets his choice with no
    search as the landing always set the fold: open for an archived man (R9 — so clearing a later search keeps it open),
@@ -1394,12 +1402,13 @@ function landWrites(r: { pid: string; open?: true }, open: string | null, w: Lan
   if (to !== null) w.setFind(to)
   if (f !== w.filt) w.setFilt(NO_FILTER)
   const arch = !!P(r.pid)?.archived
-  const u = w.landFold(r.pid, f)
+  /* (the folds to open for him — his group, or since U5's Pass B1 the block, and "View only" with it: R9) */
+  const us = w.landFold(r.pid, f)
   w.setFolds(f => {
     const q = { ...f.q }
     delete q[ARCHIVED]
-    const tap = { ...f.tap, [ARCHIVED]: arch, ...(u ? { [u]: true } : {}) }
-    return { tap, q: u || to !== null ? {} : q }
+    const tap = { ...f.tap, [ARCHIVED]: arch, ...Object.fromEntries(us.map(u => [u, true])) }
+    return { tap, q: us.length || to !== null ? {} : q }
   })
 }
 function useRingLanding(ring: Ring, open: string | null, w: LandWrites): { ringPid: string | null; closedNow: boolean; openFor: string | null } {
@@ -1501,10 +1510,24 @@ function useRingLanding(ring: Ring, open: string | null, w: LandWrites): { ringP
    the search and ticks as they stood still keep him in it (stillListed; U4's fix round 3 — round 2's narrow read,
    finding 1: read without the hold, the fold open on his row by the hold alone was read as shut, and the row closed
    silently, his typing lost, the moment anything put it out of sight)) */
-type PageAt = { drawn: boolean; shown: boolean; q: string; filt: UsersFilter; fold: Folds; place: string | null; people: boolean; wrote: number; still: boolean }
-type ListAt = { q: string; filt: UsersFilter; place: string | null; people: boolean }
-/* is this man's row among People's on this list — a man of the page's own, or a Plan holder of its squadron */
+/* (…AND HIS STANDING IN "FROM OTHER SQUADRONS" — `block` (S2's step U5, Pass B1 — the brief's R8a; the red team's Astra
+   A1 and fresh Opus O2): once the Plan holders left People (R3) `people` is false for every man of another squadron on
+   every draw, and his home-fold copy's place never moves when his right does — so both guards went dead, and a Save from
+   "▾ 142" after his Plan was taken unseen gave the View picked. The one fact a right in the page's squadron now gives the
+   page is where he stands in the block — named (Plan, or a master admin), "View only", or none — read from the model's
+   block lists, taken at the press, held beside `people` and compared exactly as it is, whichever of his two rows was
+   pressed (the block's, or his home fold's): a press on a screen that no longer shows his standing, nothing redrawn, is
+   refused with the note (listedNow); a row he put away whose standing changed comes back closed, silently (stillListed);
+   a row on the page when he is regrouped is carried, R8. `people` stays for the page's own men.) */
+type BlockAt = 'named' | 'view' | null
+type PageAt = { drawn: boolean; shown: boolean; q: string; filt: UsersFilter; fold: Folds; place: string | null; people: boolean; block: BlockAt; wrote: number; still: boolean }
+type ListAt = { q: string; filt: UsersFilter; place: string | null; people: boolean; block: BlockAt }
+/* is this man's row among People's on this list — a man of the page's own (a Plan holder whose home cannot be read too,
+   Pass 0's D6) */
 const onPeople = (v: UsersView, pid: string | null): boolean => !!pid && v.groups.some(g => g.rows.includes(pid))
+/* where he stands in "From other squadrons" on this list (R8a, above) */
+const blockAt = (v: UsersView, pid: string | null): BlockAt =>
+  !pid ? null : v.others.rows.includes(pid) ? 'named' : v.viewOnly.rows.includes(pid) ? 'view' : null
 type SeenAt = PageAt & { pid: string; at: ListAt | null }
 const hisOwnAsBefore = (was: PageAt, now: PageAt): boolean =>
   was.shown === now.shown && was.q === now.q && was.filt === now.filt && was.fold === now.fold
@@ -1516,9 +1539,11 @@ const hisOwnAsBefore = (was: PageAt, now: PageAt): boolean =>
 function stillListed(pid: string | null, seen: SeenAt | null, unit: string, today: string, openAt: string): boolean {
   if (!pid || !seen || seen.pid !== pid || seen.drawn || !seen.at) return true
   const v = usersView(unit, today, seen.at.q, seen.at.filt)
+  /* (a man of the page's own moving among People, Outgoing and Incoming stands as he stood — OWN_AT, below: U5's fix
+     round 2, the read of four's Fable 1; a change in the block, or onto or off the page's own, still closes it) */
   return rowInView(v, pid, true)
-    && (seen.at.place === null || openPlace(v, pid, openAt) === seen.at.place)
-    && seen.at.people === onPeople(v, pid)
+    && (seen.at.place === null || samePlace(openPlace(v, pid, openAt), seen.at.place))
+    && ownAsHeld(seen.at.people, seen.at.place) === ownStanding(v, pid) && seen.at.block === blockAt(v, pid)
 }
 /* A SHORT ROW'S PICK THAT NOW EQUALS THE LINE HE HOLDS — by another admin's change, or the admin's own Undo — let go on
    the draw that finds it so (the sixth round — the fresh Opus 1's finding 2; ForeignEditor's comment): the row is then
@@ -1590,8 +1615,9 @@ function useOpenWorkJudged(
     } else {
       if (pickNowHeld(pid, on, t)) next = { ...next, row: { ...r, typed: { ...t, pick: null } } }
       /* (the list as it stood is taken afresh only on a draw the row is on the page; out of sight it is carried) */
-      if (!was || was.drawn !== j.now.drawn || was.place !== j.now.place || was.people !== j.now.people || !hisOwnAsBefore(was, j.now))
-        see({ pid, ...j.now, at: j.now.drawn || !was ? { q: j.now.q, filt: j.now.filt, place: j.now.place, people: j.now.people } : was.at })
+      if (!was || was.drawn !== j.now.drawn || was.place !== j.now.place || was.people !== j.now.people || was.block !== j.now.block
+        || !hisOwnAsBefore(was, j.now))
+        see({ pid, ...j.now, at: j.now.drawn || !was ? { q: j.now.q, filt: j.now.filt, place: j.now.place, people: j.now.people, block: j.now.block } : was.at })
     }
   }
   /* THE ROW A LANDING OPENS ("Edit on 142 →" — S2's step U3, his D2652 N5; useRingLanding's `openFor`): taken here, in
@@ -1701,7 +1727,14 @@ function useNoteAsPageGoes(work: OpenWork, rowOnScreen: boolean): void {
    a short row whose man had lost his Plan unseen said the form's note, and the draw after said the row's in a batch of
    its own, replacing it. (`x` — the page at this press: the row on his screen at the last draw, is he listed now, would
    he be on the list as it stood when last on the page — UsersPanel's pressAt.) */
-type PressAt = { rowOnScreen: boolean; listed: (pid: string) => boolean; still: (pid: string) => boolean }
+/* (…AND THE OTHER PIECE'S OWN MAN CARRIED AS THE DRAW CARRIES HIM — `carried`, U5's fix round 2, the read of four's
+   Fable 2: Refuse pressed past midnight with nothing redrawn, beside a row whose man the day moved from Outgoing to
+   People, closed the row with the note, his typing lost, where the draw a moment later would have carried it to People,
+   typing kept, no note. `listed` asks the pressed row's own press whether the screen still shows him where he stands —
+   refused where not, as ruled; the OTHER piece is judged as the draw judges it, so it asks `carried`: a man of the page's
+   own moving among People, Outgoing and Incoming still stands as he stood (UsersPanel's carriedNow, OWN_AT); his block
+   standing stays exact, R8a.) */
+type PressAt = { rowOnScreen: boolean; listed: (pid: string) => boolean; carried: (pid: string) => boolean; still: (pid: string) => boolean }
 const KEEP = { close: false, named: false }
 function otherAtPress(e: Entry, x: PressAt): { close: boolean; named: boolean } {
   const why = judge(e, 'draw')
@@ -1709,7 +1742,7 @@ function otherAtPress(e: Entry, x: PressAt): { close: boolean; named: boolean } 
   /* ("Add a person", his D2826: as the draw judges it — closed where not ok, named by its own rule) */
   if (e.kind === 'add') return why === 'ok' ? KEEP : { close: true, named: noteOwed(e, why, true) }
   if (why !== 'ok') return { close: true, named: noteOwed(e, why, x.rowOnScreen) }
-  if (x.rowOnScreen && !x.listed(e.pid)) return { close: true, named: true }
+  if (x.rowOnScreen && !x.carried(e.pid)) return { close: true, named: true }
   return x.still(e.pid) ? KEEP : { close: true, named: false }
 }
 type Closed = Record<Slot, boolean>
@@ -1923,10 +1956,12 @@ function pressAdd(a: AddWork, day: string, p: { addFound: () => void; addWrite: 
    the other squadrons' groups (U3 — his D2629, D2652 N13 c). A group's fold never hides an open row: the group holding
    the open row is drawn open while the row is open (the U3 brief's R5 and decision 3 — the red team's Opus 3.2), and his
    own press folding it closes the row first (his D2654 E9h — UsersPanel's pressFold); so the only man asked of a group
-   is one the page draws, or one a landing opens his group for (useRingLanding). */
+   is one the page draws, or one a landing opens his group for (useRingLanding). "From other squadrons" and its "View
+   only" are groups the same way (U5's Pass B1 — the brief's R7: the fold holding the open row is held open, the block
+   with "View only"), and Outgoing and Incoming (U5's Pass C — his D3081: a man coming or going stands there alone). */
 const rowInView = (v: UsersView, pid: string | null, archOpen: boolean): boolean =>
   !!pid && (v.groups.some(g => g.rows.includes(pid)) || (archOpen && v.archived.includes(pid))
-    || v.folds.some(f => f.rows.includes(pid)))
+    || GROUP_AT.some(at => placeHolds(v, pid, at)) || v.folds.some(f => f.rows.includes(pid)))
 /* THE FOLDS, HIS OWN (U3 — his D2629, D2652 N13 c; the brief's R1, R4; the Archived fold's with them since U4 — R3a, A5,
    under ARCHIVED): `tap` — his taps, each heading folded until he opens it, kept while the page is mounted; `q` — his
    presses while the search as it stands is typed, let go the moment it changes, so a heading the search opened that he
@@ -1935,18 +1970,63 @@ const rowInView = (v: UsersView, pid: string | null, archOpen: boolean): boolean
    tap), so clearing a search puts every fold back as he left it, the Archived fold included. */
 type Folds = FoldChoices
 const NO_FOLDS: Folds = NO_CHOICES
-/* where the page draws a man's row: People (`PEOPLE_AT`), or the squadron of a folded group */
+/* where the page draws a man's row: People (`PEOPLE_AT`), Outgoing (OUTGOING), Incoming (INCOMING), "From other
+   squadrons" (OTHERS) or its "View only" (VIEW_ONLY), or the squadron of a folded group. (U5's Pass B1 and C — the
+   brief's decision 4, Pass 0's item 18: U5's four keys are the model's own fold keys, 'outgoing', 'incoming', 'others'
+   and 'viewonly' — never a squadron's id ('u…'), never '' or ARCH_AT's '#', holding no '|' (Escape's `place|pid`) — so
+   the place a row is held in is the very fold the model holds open on it, and a group's key is its place's.) */
 const PEOPLE_AT = ''
+/* U5's places, in the order openPlace asks them: the squadron's own men coming or going first (Outgoing, Incoming — never
+   a man of the block or of a fold, so they sit with People), then the block's named rows and its "View only", which stay
+   ahead of the squadrons' folds (his D3084) */
+const GROUP_AT: readonly string[] = [OUTGOING, INCOMING, OTHERS, VIEW_ONLY]
+/* …and the list each draws its rows in (Escape's readers, below) */
+const GROUP_LIST: Readonly<Record<string, string>> = { [OUTGOING]: '#accOutList', [INCOMING]: '#accInList', [OTHERS]: '#accOtherList', [VIEW_ONLY]: '#accViewList' }
+/* the rows a place draws on this list: one of U5's groups, by its key */
+const groupRows = (v: UsersView, at: string): string[] =>
+  at === OUTGOING ? v.outgoing.rows : at === INCOMING ? v.incoming.rows : at === OTHERS ? v.others.rows : v.viewOnly.rows
+/* does this place hold him on this list */
+const placeHolds = (v: UsersView, pid: string, at: string): boolean =>
+  at === PEOPLE_AT ? v.groups.some(g => g.rows.includes(pid))
+    : GROUP_AT.includes(at) ? groupRows(v, at).includes(pid)
+      : v.folds.some(f => f.unit === at && f.rows.includes(pid))
+/* THE PAGE'S OWN MAN'S ONE STANDING (U5's fix round 2 — the read of four's Fable 1 and 2): People, Outgoing and Incoming
+   are one standing for a man of the page's own — he is in exactly one of them (his D3081), and he moves between them by
+   no act of anyone on this page (a posting landing at midnight; a posting set, moved or undone through the Leave War's
+   door) with nothing about his rights changed. So where a row he put away — or the other piece of open work at a press —
+   is asked whether its man still stands as he stood, a move among the three is the same standing: the row follows him,
+   his typing kept, no note, as a row on the page does (R8). The block's fact (`blockAt`, R8a) stays exact, and so does
+   the pressed row's own press (UsersPanel's listedNow): a press on a screen still showing him where he no longer stands
+   is refused, as ruled. */
+const OWN_AT: readonly string[] = [PEOPLE_AT, OUTGOING, INCOMING]
+/* does he stand among the page's own on this list (People, Outgoing or Incoming) */
+const ownStanding = (v: UsersView, pid: string): boolean => OWN_AT.some(at => placeHolds(v, pid, at))
+/* …and did the screen that held the row show him so — on People, or his row's place Outgoing or Incoming */
+const ownAsHeld = (people: boolean, place: string | null): boolean => people || place === OUTGOING || place === INCOMING
+/* the same place, People, Outgoing and Incoming read as one */
+const samePlace = (a: string | null, b: string | null): boolean =>
+  a === b || (a !== null && b !== null && OWN_AT.includes(a) && OWN_AT.includes(b))
 /* WHERE THE OPEN ROW IS DRAWN — ONE OPENED ROW A PAGE (the U3 brief's decision 1 — the red team's Opus 3.1, his D2730 Q6's
-   rule): a Plan holder of the page's squadron stands on People and under his home's heading, and his row opens in the
-   one place he pressed it (`at`); while that place holds him it is drawn there and nowhere else. A regrouping by no act
-   of his (a Plan taken, his Undo) takes the row to where he now stands — People first, then his group — so it is never
-   dropped (R5: "a regrouping never drops what he picked"); null where no list holds him (his search or a tick hides him). */
+   rule): a man of another squadron holding a right in the page's squadron stands in "From other squadrons" and under his
+   home's heading (D2652 N4; on People until U5 moved the Plan holders off it — the U5 brief's R3), and his row opens in
+   the one place he pressed it (`at`); while that place holds him it is drawn there and nowhere else. A regrouping by no
+   act of his (a Plan taken or lowered, his Undo) takes the row to where he now stands — People first, then the block's
+   named rows, then its "View only", then his group (U5's R8: a Plan lowered to View carries it into "View only"; a Plan
+   ended, under his home's heading) — so it is never dropped (R5: "a regrouping never drops what he picked"); null where no
+   list holds him (his search or a tick hides him). HIS SEARCH TAKES IT THE SAME ROAD (U5's Pass B2 — his D3084, his
+   question 59): while a search is typed his home's fold leaves out a man the block shows (shown once — the model's R6),
+   so a row pressed open in that fold no longer finds him there and is drawn in the block (or its "View only"), what he
+   picked kept; cleared, the fold holds him again and the row is back where he pressed it (`at` is never rewritten). The
+   search is his own act (PageAt's `q`), so the judge never reads the move as his row leaving the list.
+   A MAN OF THE SQUADRON'S OWN COMING OR GOING (U5's Pass C — his D3081) stands in one place only — People, Outgoing or
+   Incoming, never two — so his row needs no choosing; the same road carries it where the day takes him (the brief's R8: a
+   posting's day passing — past midnight Outgoing → People, a post-in come Incoming → People; a posting set or undone by
+   another admin the other way). People, Outgoing and Incoming are asked first, the page's own men, then the block, which
+   stays ahead of the folds (D3084). */
 function openPlace(v: UsersView, pid: string | null, at: string): string | null {
   if (!pid) return null
-  const onPeople = v.groups.some(g => g.rows.includes(pid))
-  if (at === PEOPLE_AT ? onPeople : v.folds.some(f => f.unit === at && f.rows.includes(pid))) return at
-  return onPeople ? PEOPLE_AT : v.folds.find(f => f.rows.includes(pid))?.unit ?? null
+  if (placeHolds(v, pid, at)) return at
+  return [PEOPLE_AT, ...GROUP_AT].find(x => placeHolds(v, pid, x)) ?? v.folds.find(f => f.rows.includes(pid))?.unit ?? null
 }
 /* (IS A GROUP DRAWN OPEN — the page's own rule moved to the model at U4, one place: usersfilter-model.ts foldIsOpen;
    read from the view's `order`) */
@@ -1956,7 +2036,8 @@ const ARCH_AT = '#'
 function escRowAt(key: string): HTMLElement | null {
   const cut = key.indexOf('|'), at = key.slice(0, cut), who = `.acc-row[data-person="${CSS.escape(key.slice(cut + 1))}"]`
   const list = at === ARCH_AT ? '#accArchList' : at === PEOPLE_AT ? '[data-testid="acc-groups"]'
-    : `[data-testid="acc-folds"] .acc-list[data-unit="${CSS.escape(at)}"]`
+    : GROUP_AT.includes(at) ? GROUP_LIST[at]
+      : `[data-testid="acc-folds"] .acc-list[data-unit="${CSS.escape(at)}"]`
   return document.querySelector<HTMLElement>(`${list} ${who}`)
     ?? document.querySelector<HTMLElement>(`.od-row-on${who}`) ?? document.querySelector<HTMLElement>(who)
 }
@@ -1990,8 +2071,14 @@ function escBackAt(key: string): HTMLElement | null {
     : [`${folds} .acc-list[data-unit="${CSS.escape(u)}"] ${who}`, `${folds} [data-fold="${CSS.escape(u)}"]`])
   const ARCH_HEAD = '#accArchToggle', man = P(pid)
   const live = !!man && !man.archived && !man.deleted
+  /* (one of U5's groups — Outgoing, Incoming (Pass C), "From other squadrons" (Pass B1): his row in it, then its heading;
+     "View only" — his row in it, its pill, then the block's heading, which folds back over it where the block stood open
+     only on his row) */
+  const head = (g: string) => `[data-group="${g}"]`
   const place = at === ARCH_AT ? [`#accArchList ${who}`, ARCH_HEAD]
-    : at === PEOPLE_AT ? [`[data-testid="acc-groups"] ${who}`] : under(at)
+    : at === PEOPLE_AT ? [`[data-testid="acc-groups"] ${who}`]
+      : at === VIEW_ONLY ? [`${GROUP_LIST[VIEW_ONLY]} ${who}`, head(VIEW_ONLY), head(OTHERS)]
+        : GROUP_AT.includes(at) ? [`${GROUP_LIST[at]} ${who}`, head(at)] : under(at)
   const archHoldsHim = !!man?.archived && !man.deleted && !foreignHere(pid)
   const order = [...place, ...(live ? under(homeOn(pid, todayIso())) : []), who, ...(archHoldsHim ? [ARCH_HEAD] : []), '#accFind']
   for (const sel of order) { const el = document.querySelector<HTMLElement>(sel); if (el) return el }
@@ -1999,6 +2086,94 @@ function escBackAt(key: string): HTMLElement | null {
 }
 /* the words on a group's heading, the arrow as the Archived fold's: "▸ 142 · 38 people" (D2629; W6.folded) */
 const foldWords = (f: UsersFold, open: boolean): string => `${open ? '▾' : '▸'} ${f.head}`
+/* A GROUP'S HEADING THAT FOLDS (S2's step U5 — the brief's R7; his D2650; built as the approved drawings built it, chat
+   230's REPORT §"The one drawing"): the page's own heading look (.adm-sub, as "People · 10") holding a plain button, the
+   fold mark before the words (▾ open, ▸ folded — WN.open / WN.closed), `aria-expanded`, in the keys' reach; `data-group`,
+   never `data-fold` (Pass 0's D4 — `[data-fold]` stays a squadron's fold). One piece for "From other squadrons" now and
+   for Outgoing and Incoming in Pass C — never a copy each (the brief's §5 Pass B). */
+function GroupHead(p: { id: string; group: string; open: boolean; words: string; onPress: () => void }) {
+  return (
+    <h4 className={'adm-sub od-ghead' + (p.open ? '' : ' od-shut')} id={p.id}>
+      <button type="button" className="od-fold" data-group={p.group} aria-expanded={p.open} onClick={p.onPress}>
+        <span className="od-mk">{p.open ? '▾ ' : '▸ '}</span>{p.words}
+      </button>
+    </h4>
+  )
+}
+/* "FROM OTHER SQUADRONS" (S2's step U5, Pass B1 — his D2641, D2652 N3 b–e, N4, N13 e; the brief's R2, R7; drawn s2-08,
+   s2-13, s2-14, s2-37, chat 230's q59-rec-* and q00-empty-fold): who from outside holds Plan or View of the page's
+   squadron, and the other squadrons' master admins — the model's `others` and `viewOnly` (usersfilter-model.ts placesOf),
+   drawn exactly as the model answers them. Its heading with its whole count, none when nobody (W6.fromOther); open, its
+   named rows — each man's short row, wearing his squadron's grey number (he stands outside his heading, N4) — then "▸ View
+   only · n" in the squadron folds' look (W6.viewOnly), closed at first; nobody — one grey line (W6.nobodyOutside). A
+   Filter tick that hides everyone in it, with no search: "Nobody matches." under the heading in a class of its own, never
+   a second #accNoMatch, and "View only" staying, opening to nothing (his D3085). A container of its own, outside People's
+   and the folds' (Pass 0's D3). */
+type DrawRow = (pid: string, at: string) => React.ReactNode
+/* ONE GROUP WITH A HEADING THAT FOLDS (S2's step U5 — the brief's §5 Pass B: "one small piece used three times, not three
+   copies"): its container (a test id of its own — Pass 0's D3), its heading (GroupHead), and, open, what leads it (the
+   block's empty line), "Nobody matches." where a Filter tick with no search hides everyone in it (his D3085 — in a class
+   of its own, never a second #accNoMatch), its rows in a list of its own, then what follows them (the block's "View
+   only"). Each row through the page's own `row`, at the group's place key. */
+function FoldGroup(p: {
+  box: string; testid: string; head: string; list: string; at: string; g: PageGroup; words: string; emptied: boolean
+  row: DrawRow; press: (at: string) => void; lead?: React.ReactNode; children?: React.ReactNode
+}) {
+  return (
+    <div className="od-grp" id={p.box} data-testid={p.testid}>
+      <GroupHead id={p.head} group={p.at} open={p.g.open} words={p.words} onPress={() => p.press(p.at)} />
+      {p.g.open && (
+        <>
+          {p.lead}
+          {p.emptied && <p className="adm-note od-gline od-gnomatch">Nobody matches.</p>}
+          {p.g.rows.length > 0 && <div className="acc-list od-list" id={p.list}>{p.g.rows.map(pid => p.row(pid, p.at))}</div>}
+          {p.children}
+        </>
+      )}
+    </div>
+  )
+}
+function OthersBlock(p: {
+  others: PageGroup; viewOnly: PageGroup; unit: string; searching: boolean; row: DrawRow; press: (at: string) => void
+}) {
+  const { others: o, viewOnly: vo } = p
+  return (
+    <FoldGroup box="accOthers" testid="acc-others" head="accOtherHead" list="accOtherList" at={OTHERS} g={o}
+      words={o.count ? `From other squadrons · ${o.count}` : 'From other squadrons'} row={p.row} press={p.press}
+      emptied={!p.searching && o.count > 0 && o.rows.length === 0 && vo.rows.length === 0}
+      lead={!o.count && <p className="adm-note od-gline" id="accOtherNone">{`Nobody from another squadron plans or views ${numOf(p.unit)}.`}</p>}>
+      {vo.shows && (
+        <div className="od-arch" id="accViewOnly">
+          <button className="abtn" id="accViewToggle" data-group={VIEW_ONLY} aria-expanded={vo.open} onClick={() => p.press(VIEW_ONLY)}>
+            {`${vo.open ? '▾' : '▸'} View only · ${vo.count} ${vo.count === 1 ? 'person' : 'people'}`}
+          </button>
+          {vo.open && <div className="acc-list od-list" id="accViewList">{vo.rows.map(pid => p.row(pid, VIEW_ONLY))}</div>}
+        </div>
+      )}
+    </FoldGroup>
+  )
+}
+/* OUTGOING AND INCOMING (S2's step U5, Pass C — his D2643, D2650, D3081, D3082, D3083, D3085, D3086; the brief's R4, R7;
+   drawn s2-23 for the groups' look, q57-rec1, q60-rec1, q61-rec1): the squadron's own men with a posting out, or a
+   post-in, still to come — the model's `outgoing` and `incoming` (usersfilter-model.ts placesOf), by date, soonest first,
+   A to Z within a date. Each where it shows (on the page while anyone is in it, N13 e; while a search is typed only on a
+   match — D2647), Outgoing first; its heading "Outgoing · 3" (W6.outgoing / W6.incoming) with its whole count; open at
+   first (D2650); his rows his full People row (PersonRow at the group's place — sign-in, dots, badge, the amber tag,
+   "you"), opening as People's opens (D2730 Q6, D3082); no column heads (s2-23). A Filter tick that hides everyone in one,
+   with no search: its heading and "Nobody matches." (D3085). */
+const MOVING = [[OUTGOING, 'Outgoing', 'accOutgoing', 'acc-outgoing', 'accOutHead', 'accOutList'],
+  [INCOMING, 'Incoming', 'accIncoming', 'acc-incoming', 'accInHead', 'accInList']] as const
+function MovingGroups(p: { grp: (k: string) => PageGroup; searching: boolean; row: DrawRow; press: (at: string) => void }) {
+  return (
+    <>
+      {MOVING.map(([at, word, box, testid, head, list]) => {
+        const g = p.grp(at)
+        return g.shows && <FoldGroup key={at} box={box} testid={testid} head={head} list={list} at={at} g={g} words={`${word} · ${g.count}`}
+          emptied={!p.searching && g.rows.length === 0} row={p.row} press={p.press} />
+      })}
+    </>
+  )
+}
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the page holds the one record of open work, its press paths and the bell's landing in one set of state; split, the order its hooks and effects run in would move under the security-read guard; the per-squadron edit-rights branching; U3's folds and the open row's place (one opened row a page) took it past 300 lines, and they read the same state; the split filed for the tidiness audit before the database step ([USERS-PANEL-SPLIT], D486)
 export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring } = {}) {
@@ -2108,11 +2283,13 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   /* (…and whether the search as it stands finds him — his fold opened for him by the landing where he is archived) */
   const foundNow = (pid: string): boolean =>
     rowInView(usersView(pageUnit('own'), todayIso(), find.trim().toLowerCase(), filt), pid, !!P(pid)?.archived)
-  /* (…and the other squadron's group to open for him: where he stands on no list of the page's own, with the search let
-     go — R8, his D2730 Q4) */
-  const landFold = (pid: string, ff: UsersFilter): string | null => {
-    const v = usersView(pageUnit('own'), todayIso(), '', ff)
-    return v.groups.some(g => g.rows.includes(pid)) ? null : v.folds.find(f => f.rows.includes(pid))?.unit ?? null
+  /* (…and the folds to open for him where he is not on People, with the search let go — R8, his D2730 Q4: since U5's
+     Pass B1 a man who stands in "From other squadrons" first (the brief's R9; drawn s2-34), "View only" opened for him
+     with the block it sits in (A4, O4), each written to his no-search choices; since Pass C a man coming or going, Outgoing
+     or Incoming — where he alone stands (his D3081); else his squadron's group, as before) */
+  const landFold = (pid: string, ff: UsersFilter): string[] => {
+    const at = openPlace(usersView(pageUnit('own'), todayIso(), '', ff), pid, PEOPLE_AT)
+    return at === null || at === PEOPLE_AT ? [] : at === VIEW_ONLY ? [OTHERS, VIEW_ONLY] : [at]
   }
   const { ringPid, closedNow, openFor } = useRingLanding(p.ring, editing, { setFind, setFilt, setFolds, filt, listed: listedWithoutSearch, found: foundNow, landFold })
   /* (the row a landing opens is pressed open on People: one opened row a page, openPlace) */
@@ -2198,10 +2375,22 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
      who since U3 stays on the page under his home's group) — AND STILL ON PEOPLE, OR OFF IT, AS THAT SCREEN SHOWED HIM
      (`rowOnPeople` — fix round 1, PageAt's `people`): opened under his home's heading the row's place never moves, so
      the place alone let that copy's Save through; either way round — a Plan taken, or one given, unseen — is refused */
-  const rowOnPeople = onPeople(view, editing)
+  /* (…AND STILL WHERE THAT SCREEN SHOWED HIM IN "FROM OTHER SQUADRONS" — `rowBlock`, U5's R8a, PageAt above: named, "View
+     only" or none — so the copy under his home's heading, whose place never moves, is refused too) */
+  const rowOnPeople = onPeople(view, editing), rowBlock = blockAt(view, editing)
   const listedNow = (pid: string): boolean => {
     const v = usersView(pageUnit('own'), todayIso(), q, filt)
-    return rowInView(v, pid, archOpenNow) && (pid !== editing || (openPlace(v, pid, openAt) === rowPlace && onPeople(v, pid) === rowOnPeople))
+    return rowInView(v, pid, archOpenNow)
+      && (pid !== editing || (openPlace(v, pid, openAt) === rowPlace && onPeople(v, pid) === rowOnPeople && blockAt(v, pid) === rowBlock))
+  }
+  /* …and, for the OTHER piece of open work at a press, is the open row's man where the draw would carry him (PressAt's
+     `carried` — U5's fix round 2, Fable 2): as listedNow, but People, Outgoing and Incoming one standing for the page's
+     own man (OWN_AT); the block fact exact */
+  const carriedNow = (pid: string): boolean => {
+    const v = usersView(pageUnit('own'), todayIso(), q, filt)
+    return rowInView(v, pid, archOpenNow)
+      && (pid !== editing || (samePlace(openPlace(v, pid, openAt), rowPlace)
+        && ownAsHeld(rowOnPeople, rowPlace) === ownStanding(v, pid) && blockAt(v, pid) === rowBlock))
   }
   /* ALL OPEN WORK IS JUDGED AGAIN ON THIS DRAW (useOpenWorkJudged) — here, once the list is worked out, because the
      judging asks whether the row is on it: by what each entry was started on, and the row by the page around it as it
@@ -2219,11 +2408,13 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   /* (…and, while it is out of sight, whether its man would still be on the list as it stood when his row was last on the
      page — stillListed, above) */
   const still = stillListed(editing, seen, unit, today, openAt)
-  useOpenWorkJudged(work, setWork, setSeen, { closedNow, seen, now: { drawn, shown, q, filt, fold: folds, place: rowPlace, people: rowOnPeople, wrote, still }, shown, openAdd, openFor })
+  useOpenWorkJudged(work, setWork, setSeen, {
+    closedNow, seen, now: { drawn, shown, q, filt, fold: folds, place: rowPlace, people: rowOnPeople, block: rowBlock, wrote, still }, shown, openAdd, openFor,
+  })
   useNoteAsPageGoes(work, drawn)
   /* closing a piece of open work, and running a press's write — pressPaths, above (the page at this press: PressAt) */
   const { closeRow, closeGive, addFound, rowWrite, giveWrite, addWrite, outsideWrite } = pressPaths(work, setWork, setSeen, {
-    rowOnScreen: drawn, listed: listedNow, still: pid => stillListed(pid, seen, pageUnit('own'), todayIso(), openAt),
+    rowOnScreen: drawn, listed: listedNow, carried: carriedNow, still: pid => stillListed(pid, seen, pageUnit('own'), todayIso(), openAt),
   })
   /* THE OPEN ROW'S REPORT TO THE LEAVE-GUARD (D2595, D2598; ui/guard.ts's `userrow` and `archrow` rows) — from what the
      page holds, so a row out of sight still counts (useRowReports and rowWork, above) */
@@ -2251,9 +2442,10 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
     setArchOver(P(pid)?.archived ? pid : null)
     /* (where it stands: the place pressed — none for an archived man's row, in the Archived fold alone) */
     const place = P(pid)?.archived ? null : at
-    /* (…and whether the screen pressed shows him on People — PageAt's `people`) */
-    const people = onPeople(view, pid)
-    setSeen({ pid, drawn: shown, shown, q, filt, fold: folds, place, people, wrote, still: true, at: { q, filt, place, people } })
+    /* (…and whether the screen pressed shows him on People, and where in "From other squadrons" — PageAt's `people` and
+       `block`, R8a) */
+    const people = onPeople(view, pid), block = blockAt(view, pid)
+    setSeen({ pid, drawn: shown, shown, q, filt, fold: folds, place, people, block, wrote, still: true, at: { q, filt, place, people, block } })
   }
   /* THE ARCHIVED FOLD'S BUTTON (U4 — R3a): a press while a search is typed holds until the search changes (the walk's
      design, Fable R7); otherwise it is his tap, kept across every later search (A5). Pressed while it is held open on
@@ -2266,15 +2458,18 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   }
   /* A HEADING PRESSED (U3): where the open row stands in that group and the press folds it, the row closes first as its
      Cancel does — nothing written, no note, what was picked dropped (his D2654 E9h, as recommended) — then the fold. A
-     press while a search is typed holds until the search changes (Folds' `q`); otherwise it is his tap. */
-  const pressFold = (f: UsersFold) => {
-    const open = isOpen(f)
+     press while a search is typed holds until the search changes (Folds' `q`); otherwise it is his tap. `at` — a
+     squadron's id, or one of U5's groups' keys — the block's or "View only"'s since Pass B1, Outgoing's or Incoming's
+     since Pass C (E9h names them, the brief's R7; the Archived fold keeps pressArch — A2). */
+  const pressFold = (at: string) => {
+    const open = grp(GROUP_AT.includes(at) ? at : `sqn:${at}`).open
     /* (the held place: the row closes whether or not the search shows it — fix round 1. And a fold pressed over his open
        row is his fold of that heading, kept when the search changes — his tap as well as the press during the search —
-       so the group he folded over it is not drawn open again the moment he clears the search.) */
-    const over = open && heldPlace === f.unit
+       so the group he folded over it is not drawn open again the moment he clears the search. The block folded over a
+       row held in "View only", which sits inside it, closes that row too, once — A4, O4.) */
+    const over = open && (heldPlace === at || (at === OTHERS && heldPlace === VIEW_ONLY))
     if (over) closeRow()
-    setFolds(fo => (q ? { tap: over ? { ...fo.tap, [f.unit]: false } : fo.tap, q: { ...fo.q, [f.unit]: !open } } : { ...fo, tap: { ...fo.tap, [f.unit]: !open } }))
+    setFolds(fo => (q ? { tap: over ? { ...fo.tap, [at]: false } : fo.tap, q: { ...fo.q, [at]: !open } } : { ...fo, tap: { ...fo.tap, [at]: !open } }))
   }
   /* Give access's button: a fresh form from the request, on his screen as it opens */
   const openGive = (r: AccessRequest) => { openWork('give', { id: r.id, ...giveFrom(r), drawn: { onScreen: shown } }) }
@@ -2287,14 +2482,17 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
      Astra 3); where a regrouping has since taken him from that place, his row wherever the page now draws it; and
      where the row closed under a heading that folds back with it, that heading — escBackAt, fix round 2) */
   useEscRow(drawn && editing ? `${rowPlace ?? ARCH_AT}|${editing}` : null, escRowAt, closeRow, FILTER_ESC, escBackAt)
-  /* (the ring on his one row where he stands in two places: People's where he is there, else his group's — a landing
-     opens his group for him only where he is not on People: landFold) */
-  const ringAt = ringPid && !view.groups.some(g => g.rows.includes(ringPid)) ? view.folds.find(f => f.rows.includes(ringPid))?.unit ?? PEOPLE_AT : PEOPLE_AT
-  /* a man's row where the page draws it (`at` — People or a group); inside a group no row wears the grey number (`bare` —
-     his D2652 N4) */
+  /* (the ring on his one row where he stands in two places: People's where he is there, else the block's (its named rows,
+     then "View only" — U5's R9), else his group's — a landing opens the block or his group for him only where he is not
+     on People: landFold) */
+  const ringAt = (ringPid && openPlace(view, ringPid, PEOPLE_AT)) ?? PEOPLE_AT
+  /* a man's row where the page draws it (`at` — People, one of U5's groups or a squadron's group); inside a squadron's
+     group no row wears the grey number (`bare` — his D2652 N4: its heading names his squadron); in the block he stands
+     outside his heading, so his row wears it (the U5 brief's R2, N4; Pass 0's item 18); under Outgoing or Incoming he is
+     the page's own man, his full People row (his D3081 — none to wear) */
   const row = (pid: string, at: string = PEOPLE_AT) => {
     const mine = editing === pid && rowPlace === at
-    return <PersonRow key={pid + (mine ? ':e' : '')} pid={pid} open={mine} bare={at !== PEOPLE_AT}
+    return <PersonRow key={pid + (mine ? ':e' : '')} pid={pid} open={mine} bare={at !== PEOPLE_AT && !GROUP_AT.includes(at)}
       openOn={mine ? editOn : null} typed={mine ? typed : null} onTyped={setRowTyped} ringed={ringPid === pid && ringAt === at}
       onToggle={() => toggle(pid, at)} onClose={closeRow} onStale={judgeAgain} listed={listedNow} afterWrite={rowWrite} />
   }
@@ -2416,8 +2614,14 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
           )}
         </div>
       )}
+      {/* OUTGOING, THEN INCOMING, after the Archived fold (U5's Pass C — the brief's R1, R4, R7; his D2650, D3081;
+          MovingGroups, above): each where it shows */}
+      <MovingGroups grp={grp} searching={!!q} row={row} press={pressFold} />
+      {/* "FROM OTHER SQUADRONS", after Incoming (U5's Pass B1 — the brief's R1, R2, R7; OthersBlock, above): drawn
+          where it shows — always with no search (N13 e), while a search is typed only on a match in it or its "View only" */}
+      {grp(OTHERS).shows && <OthersBlock others={grp(OTHERS)} viewOnly={grp(VIEW_ONLY)} unit={unit} searching={!!q} row={row} press={pressFold} />}
       {/* THE OTHER SQUADRONS, FOLDED, AT THE PAGE'S FOOT (U3 — his D2629, D2652 N13 c, D2635, D2654 E8; drawn s2-21-*-master-
-          foot, u6-*-folded): after the Archived fold until U5's groups come between, each a pill in the Archived fold's
+          foot, u6-*-folded): after the Archived fold, Outgoing, Incoming and "From other squadrons", each a pill in the Archived fold's
           look — "▸ 142 · 38 people" — in the one order (D2730 Q1), its live men under it as short rows with no grey number
           and no column heads (they wear no dots). A squadron with nobody live has none (decision 4). Seen only on this
           page, which only whoever may give access to its squadron reaches (D2635, D2381). */}
@@ -2430,7 +2634,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
             const open = isOpen(f)
             return (
               <div className="od-arch" key={f.unit}>
-                <button className="abtn" data-fold={f.unit} aria-expanded={open} onClick={() => pressFold(f)}>{foldWords(f, open)}</button>
+                <button className="abtn" data-fold={f.unit} aria-expanded={open} onClick={() => pressFold(f.unit)}>{foldWords(f, open)}</button>
                 {open && <div className="acc-list od-list" data-unit={f.unit}>{f.rows.map(pid => row(pid, f.unit))}</div>}
               </div>
             )
