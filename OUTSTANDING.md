@@ -485,6 +485,30 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 **Not leads, named:** lead 1 of `[MSQ-S2-U3-LEADS]` (the pressed heading jumping near the foot) gains four more folds; lead 3 changed; lead 7 left (see those items).
 **To do:** each to its area's next batch, or to him where marked.
 
+**Added by U5's FULL check (2 Dec 26, chat 232's night — sheet `raptor-port/docs/handpass/2026-12-02-msq-s2-u5.md` §15):**
+5. **His question — the open row out of sight after clearing a search:** a Plan or View holder's row open under his
+   home fold, followed into the block while searching (D3084), comes back under "▾ 142" on clearing about 1,240px (desktop)
+   / 1,075px (phone) below the screen, nothing in sight showing a row is open (walkers D, P U14 step 2; `p/U14-2-*`).
+   Recommended: bring his open row into view on clearing.
+6. **His question — "Nobody matches." with nothing searched:** a squadron whose every man is coming or going (Mako
+   posting himself out of 150) draws "People · 0", its column heads and "Nobody matches." with no search and no tick
+   (Opus read 2; pinned as built). New words are his (D1625).
+7. **For his look:** s2-14 — Hunter's opened row in the block is taller than drawn (the app's own Plan words under the
+   buttons, two lines on a phone); recommended keep. Admin → Squadrons keeps the whole live count ("149 · 10 people")
+   while People leaves out Outgoing and Incoming (the host's reading of D3081, words corrected). The security reader's
+   N1: by R8 a Save from the home-fold copy after an unseen change and any redraw writes (the row never moves).
+8. Lead: with a changed row open, Give access or "+ Add a person" opens beside it with no note (D, P U11 5–6).
+9. Lead: Escape with "What each role allows" open closes the whole row, typing dropped (E, Q U47).
+10. Lead: leaving Admin → Users for another page closes an open row and drops its typing with no note, and folds are
+    not kept across a top page (E PU-13, U48-3; the re-walk's 2(b)) — check against D2825, which names a squadron pick.
+11. Lead: a squadron admin is offered Suspend, Archive and Delete on his squadron's master admin's row (D, P U37 step 3);
+    no ruling found — for the database step's access design.
+12. Lead (the Leave War's): its grid ends with 2026, so a posting dated in 2027 has no sheet to undo or change it from.
+13. Tidiness (fix round 2's narrow read, filed not fixed — D489): `PressAt.listed` is now dead; `pressPaths`' head
+    comment still names `listed` for the other piece (now `carried`); fix B's Give access road is untested (same code).
+14. Lead (the walk's own tool): a note watcher must poll `#toastEl` by id — one attached only to an existing box saw
+    nothing (fault 2's false positive); `docs/walk-scripts.md` to say so.
+
 ### [MSQ-S2-U4-LEADS] What U4's walk and reads saw and left, outside its fixes (1 Dec 26, chat 226 — four Opus walkers and four blind readers of U4, the one search over every group on Admin → Users) — OPEN
 **What it is:** leads, none a fault of U4's own change; evidence sheet `raptor-port/docs/handpass/2026-12-01-msq-s2-u4.md` §15, walk reports `raptor-port/docs/superpowers/briefs/2026-12-01-msq-s2-u4-walk-{d,e,p,q}-report.md`, read reports `…-u4-read-{astra,opus,fable,security}.md`, pictures `raptor-port/docs/img/handpass/2026-12-01-msq-s2-u4/`. Each older than U4 unless said.
 1. **A bell tap while a Filter tick hides the man rings nothing (walkers D, P — U34/U35 step 4; picture `p/U34-alt-4b-wsos-hides.png`):** Kestrel with Personnel ticked taps a bell line about Hunter: the search clears, the tick stays, nobody is ringed or in sight. Put to him as a question (should the tap also clear the tick — recommended yes, as it clears the search). U4's fix round 1 stopped the worse case (his open row: the search filled with his callsign, the page collapsed). **Answered (1 Dec 26): his D3005 and D3007 — the tap clears every tick that hides him; built by chat 227 on `claude/msq-s2-d3004-227`, into `claude/msq-s2-users-685735` and the batch.**

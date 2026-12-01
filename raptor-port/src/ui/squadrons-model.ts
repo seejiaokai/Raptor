@@ -5,7 +5,7 @@
      squadron's whole live count (ui/userslist-model.ts), the count Admin → Users' other squadrons' headings read ("149 ·
      10 people") and ALL AVAIL's, a man posting out or in counted until his date — "Home base · 61 people". Since U5
      (D3081) Users' own "People · N" leaves out the men under Outgoing and Incoming, so the two differ while anyone stands
-     there ("10 people" here, "People · 9" there — the host's reading, U5's fix round 2; pinned in msq-s2-u5-model.test.ts);
+     there ("10 people" here, "People · 9" there — the host's reading, U5's fix round 2, READING D3081; pinned in msq-s2-u5-model.test.ts);
    - `placeRows` — each place, A to Z, its grey line the squadrons at it (today or from a later day — a move saved for
      tomorrow counts, as the time zone's door reads it: units-model.ts unitsAtPlace) then its time zone for today:
      "142 · 149 · Perth · GMT+8";
