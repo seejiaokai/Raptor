@@ -743,17 +743,18 @@ textarea.nts:placeholder-shown{--rk-x:7px}
    (board-html.ts alEmp). The same short mark as the remark box above: its own background line where the words began,
    34px (less where the box is narrower), solid while the newest, dotted while waiting, the small dot once older; in the
    first line's room of a <textarea> (5px padding + its 12px line), just under the middle of an <input>, whose words sit
-   in its middle — no height added. Not while it is typed in (the class is the drawn value's; typing replaces it), and
-   not on a time the missing-time outline already marks, which keeps that rule's own look as on the week (.tg-miss). Not
-   measured in a browser yet: the walk's to picture. */
-:is(input,textarea).alemp:not(.tg-miss):not(:focus):is([data-alc],[data-aln]){text-decoration:none;
+   in its middle — no height added. Not while it is typed in (the class is the drawn value's; typing replaces it). A
+   time the missing-time outline marks keeps the mark too, inside it: the outline is an inset shadow, drawn over the
+   box's ground and outermost, grey or red as its own rule says, as on the week (the fix list's item 1, 1 Dec 26;
+   e2e/amendbatch.spec.ts holds it). */
+:is(input,textarea).alemp:not(:focus):is([data-alc],[data-aln]){text-decoration:none;
   background-repeat:no-repeat;background-position:6px 15px;background-size:min(34px,calc(100% - 12px)) 1.5px}
-input.alemp:not(.tg-miss):not(:focus):is([data-alc],[data-aln]){background-position:6px calc(50% + 6px)}
-:is(input,textarea).alemp:not(.tg-miss):not(:focus)[data-alc]:not([data-alo]){background-image:linear-gradient(var(--alc),var(--alc))}
-:is(input,textarea).alemp:not(.tg-miss):not(:focus)[data-aln]{background-image:repeating-linear-gradient(90deg,var(--alc) 0 1.5px,transparent 1.5px 3px)}
-:is(input,textarea).alemp:not(.tg-miss):not(:focus)[data-alo]{
+input.alemp:not(:focus):is([data-alc],[data-aln]){background-position:6px calc(50% + 6px)}
+:is(input,textarea).alemp:not(:focus)[data-alc]:not([data-alo]){background-image:linear-gradient(var(--alc),var(--alc))}
+:is(input,textarea).alemp:not(:focus)[data-aln]{background-image:repeating-linear-gradient(90deg,var(--alc) 0 1.5px,transparent 1.5px 3px)}
+:is(input,textarea).alemp:not(:focus)[data-alo]{
   background-image:radial-gradient(circle,var(--alc) 0 2.5px,#0B0D10 2.5px 3.5px,transparent 3.5px);background-size:7px 7px;background-position:6px 11px}
-input.alemp:not(.tg-miss):not(:focus)[data-alo]{background-position:6px calc(50% + 2px)}
+input.alemp:not(:focus)[data-alo]{background-position:6px calc(50% + 2px)}
 /* …and the working board's cleared area or area time: a typed <span>, empty, drawing the short mark after itself as the
    read-only page's empty span does (the :empty rules above leave a typed one out) */
 span.alemp:empty:not(:focus):is([data-alc]:not([data-alo]),[data-aln])::after{

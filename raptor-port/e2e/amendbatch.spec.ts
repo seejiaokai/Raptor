@@ -475,3 +475,31 @@ for (const [label, vp] of [['phone', PHONE], ['desktop', DESK]] as const) {
     }
   })
 }
+
+/* FIX ITEM 1 — the merged fix list after the walk and the code reads (docs/superpowers/briefs/2026-12-01-al-look-fix-list.md):
+   on the board an emptied time the missing-time outline marks lost its amendment mark (the rules stood aside for
+   .tg-miss). The outline stays outermost, grey or red, the waiting line inside it, as the week draws it (roll-call 27) */
+test('the board: an emptied time keeps its missing-time outline and the waiting line inside it (fix 1)', async ({ page }) => {
+  await page.setViewportSize(DESK)
+  await login(page)
+  await go(page, 'editsched')
+  await publishMonday(page)
+  await page.evaluate(k => { const w = window as any; w.txtSet(k, ''); w.afterSchedMutate() }, WAITING)
+  await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(800)
+  const got = await page.evaluate(k => {
+    const e = document.querySelector(`#schedBoard input[data-bfld="${k}"]`) as HTMLElement | null
+    if (!e) return null
+    const s = getComputedStyle(e), r = e.getBoundingClientRect()
+    const on = { aln: e.getAttribute('data-aln'), miss: e.classList.contains('tg-miss'), shadow: s.boxShadow, bg: s.backgroundImage, w: r.width, h: r.height }
+    const kept = ['data-alp', 'data-aln'].map(a => [a, e.getAttribute(a)] as const); kept.forEach(([a]) => e.removeAttribute(a))
+    const r2 = e.getBoundingClientRect(), off = { shadow: getComputedStyle(e).boxShadow, w: r2.width, h: r2.height }
+    kept.forEach(([a, v]) => { if (v != null) e.setAttribute(a, v) })
+    return { on, off }
+  }, WAITING)
+  expect(got, 'the board draws the emptied end time').toBeTruthy()
+  expect(got!.on.miss, 'the missing-time rule outlines it').toBe(true)
+  expect(got!.on.aln, 'it waits as AL1').toBe('1')
+  expect(got!.on.bg, 'the waiting line inside it').toMatch(/repeating-linear-gradient/)
+  expect(got!.on.shadow, 'the outline is the missing-time rule\'s, unchanged').toBe(got!.off.shadow)
+  expect([got!.on.w, got!.on.h], 'the box keeps its size').toEqual([got!.off.w, got!.off.h])
+})
