@@ -517,6 +517,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
     comment still names `listed` for the other piece (now `carried`); fix B's Give access road is untested (same code).
 14. Lead (the walk's own tool): a note watcher must poll `#toastEl` by id — one attached only to an existing box saw
     nothing (fault 2's false positive); `docs/walk-scripts.md` to say so.
+**PUT TO HIM (2 Dec 26, ~06:10, chat 232's night):** 5–7 as cards 62–66 on https://claude.ai/artifact/Rc3snmPCfUQocLJz6ienU5
+(62 the open row, 63 People empty, 64 s2-14, 65 the Squadrons count — READING D3081, 66 the security reader's N1, now
+recommended "stop that Save with the same note"); U6's three questions beside them as 67–69. Sources
+`raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/`. His answers → People & accounts' rulings; each becomes a fix here or in U6.
 
 ### [MSQ-S2-U4-LEADS] What U4's walk and reads saw and left, outside its fixes (1 Dec 26, chat 226 — four Opus walkers and four blind readers of U4, the one search over every group on Admin → Users) — OPEN
 **What it is:** leads, none a fault of U4's own change; evidence sheet `raptor-port/docs/handpass/2026-12-01-msq-s2-u4.md` §15, walk reports `raptor-port/docs/superpowers/briefs/2026-12-01-msq-s2-u4-walk-{d,e,p,q}-report.md`, read reports `…-u4-read-{astra,opus,fable,security}.md`, pictures `raptor-port/docs/img/handpass/2026-12-01-msq-s2-u4/`. Each older than U4 unless said.
