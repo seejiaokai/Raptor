@@ -664,8 +664,10 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
       expect(p, 'never while typed in').toContain(':not(:focus)')
       if (/input|textarea/.test(p)) expect(p, 'the outlined empty time keeps its mark too (fix list item 1)').not.toContain(':not(.tg-miss)')
     }
-    /* the working board's cleared area (a typed span): the short line after it, its older mark the dot */
-    expect(boxRules.some((x) => parts(x.sel).some((p) => /^span\.alemp:empty/.test(p) && /::after$/.test(p)) && /border-bottom\s*:[^;]*var\(--alc\)/.test(x.body)), 'the span\'s short line').toBe(true)
+    /* the working board's cleared area (a typed span): ONE mark, the week's — its grey "—" underlined by the word rules
+       while newest or waiting, the dot once older; no short line beside the dash (the fix list's item 8, 1 Dec 26, which
+       replaced "the short line after it": the two were drawn together) */
+    expect(boxRules.some((x) => parts(x.sel).some((p) => /^span\.alemp:empty/.test(p) && /::after$/.test(p)) && /border-bottom\s*:[^;]*var\(--alc\)/.test(x.body)), 'no short line beside the dash').toBe(false)
     const sel = (re: RegExp, body: RegExp) => boxRules.some((x) => parts(x.sel).some((p) => re.test(p)) && body.test(x.body))
     expect(sel(/\[data-alc\]:not\(\[data-alo\]\)/, /background-image\s*:\s*linear-gradient\(var\(--alc\)/), 'solid while the newest').toBe(true)
     expect(sel(/\[data-aln\]/, /background-image\s*:\s*repeating-linear-gradient\([^;]*var\(--alc\)/), 'dotted while waiting').toBe(true)

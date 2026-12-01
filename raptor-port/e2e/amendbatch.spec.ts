@@ -422,9 +422,10 @@ for (const [label, vp] of [['phone', PHONE], ['desktop', DESK]] as const) {
     const week = await line(`#eWeek .day[data-day="0"] .stgone`)
     expect(week.map(x => [x.aln, x.style]), 'Edit Schedule: the stores\' place, waiting').toEqual([['1', 'dotted']])
     await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(700)
-    const board = await line(`#schedBoard span.alemp:empty[data-aln]`)
+    /* the working board's cleared area: its grey dash underlined, dotted while waiting (one mark: the fix list's item 8) */
+    const board = await page.evaluate(() => [...document.querySelectorAll('#schedBoard span.alemp:empty[data-aln]')].map(e => getComputedStyle(e).textDecorationStyle))
     expect(board.length, 'the board draws the cleared area').toBeGreaterThan(0)
-    expect(board.every(x => x.style === 'dotted'), 'the board\'s cleared area, waiting: dotted').toBe(true)
+    expect(board.every(x => x === 'dotted'), 'the board\'s cleared area, waiting: dotted').toBe(true)
     await page.evaluate(() => (window as any).closeScheduler?.()); await go(page, 'viewsched')
     await page.locator('#vWeek select.dver[data-vwork="0"]').selectOption('working'); await page.waitForTimeout(400)
     const draft = await line(`#vWeek .day[data-day="0"] :is(.stgone,.areacell:empty)[data-aln]`)
@@ -545,4 +546,28 @@ test('a jet whose stores changed in an older amendment: the chips in its colour,
     expect(got.older.color, `${root}: the chip's words in AL1's colour`).toBe(LEMON)
     expect([got.older.edge, got.older.style], `${root}: its own edge, unchanged`).toEqual([got.plain.edge, got.plain.style])
   }
+})
+
+/* FIX ITEM 8: the working board's cleared area drew two marks — its grey "—" underlined, and a 34px line beside it; it
+   keeps the week's one: the underlined dash (dotted while waiting) */
+test('the working board: a cleared area wears one mark, the underlined dash (fix 8)', async ({ page }) => {
+  await page.setViewportSize(DESK)
+  await login(page)
+  await go(page, 'editsched')
+  await publishMonday(page)
+  const area = await page.evaluate(() => ([...document.querySelectorAll('#eWeek .day[data-day="0"] .areacell[data-area]')].find(x => (x.textContent || '').trim()) as HTMLElement).dataset.area)
+  await page.locator(`#eWeek .areacell[data-area="${area}"]`).click()
+  await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.press('Delete')
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await page.waitForTimeout(600)
+  await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(800)
+  const got = await page.evaluate(a => {
+    const e = document.querySelector(`#schedBoard .areacell[data-area="${a}"]`) as HTMLElement
+    const s = getComputedStyle(e)
+    return { aln: e.getAttribute('data-aln'), dash: getComputedStyle(e, '::before').content, line: s.textDecorationLine, style: s.textDecorationStyle, after: getComputedStyle(e, '::after').content }
+  }, area)
+  expect(got.aln, 'waiting as AL1').toBe('1')
+  expect(got.dash, 'the grey dash').toBe('"—"')
+  expect([got.line, got.style], 'underlined, dotted while waiting').toEqual(['underline', 'dotted'])
+  expect(['none', 'normal'].includes(got.after), `no second mark beside it (${got.after})`).toBe(true)
 })

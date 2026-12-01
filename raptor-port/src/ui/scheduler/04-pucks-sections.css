@@ -772,12 +772,10 @@ input.alemp:not(:focus):is([data-alc],[data-aln]){background-position:6px calc(5
 :is(input,textarea).alemp:not(:focus)[data-alo]{
   background-image:radial-gradient(circle,var(--alc) 0 2.5px,#0B0D10 2.5px 3.5px,transparent 3.5px);background-size:7px 7px;background-position:6px 11px}
 input.alemp:not(:focus)[data-alo]{background-position:6px calc(50% + 2px)}
-/* …and the working board's cleared area or area time: a typed <span>, empty, drawing the short mark after itself as the
-   read-only page's empty span does (the :empty rules above leave a typed one out) */
-span.alemp:empty:not(:focus):is([data-alc]:not([data-alo]),[data-aln])::after{
-  content:'';display:inline-block;width:34px;max-width:100%;height:1em;vertical-align:middle;box-sizing:border-box;
-  border-bottom:1.5px solid var(--alc);pointer-events:none}
-span.alemp:empty:not(:focus)[data-aln][data-aln]::after{border-bottom-style:dotted}   /* named twice: the weight note above */
+/* …and the working board's cleared area or area time: a typed <span>, empty, showing the board's grey "—"
+   (10-board-history.css). It wears ONE mark, the week's: that dash underlined by the word rules above, solid while the
+   newest, dotted while waiting; the small dot once older. The short line it also drew beside the dash is gone (the fix
+   list's item 8, 1 Dec 26: two marks for one emptied box) */
 span.alemp:empty:not(:focus)[data-alo]::after{
   content:'';display:inline-block;width:5px;height:5px;margin-left:2px;vertical-align:middle;border-radius:50%;
   background:var(--alc);box-shadow:0 0 0 1px #0B0D10;pointer-events:none}
