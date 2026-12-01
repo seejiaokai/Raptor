@@ -300,6 +300,21 @@ const FRAMES = [
         cards: [open({ ...LL_PEND, rmkText: 'Sister’s wedding' }, ONE)],
         more: ['Attach', 'Other', '|', 'Post out', 'Post in'],
         marks: [['[data-fr="cardextra"] .bp-more', '1', 't'], ['.rd-menuline', '2', 'l']] },
+      /* his "Give me a mock up of these on how it looks" (1 Dec 26, chat 227): the three longest amber lines his D3037 can
+         make — a change, what else it replaces, the remarks and Document removed, a balance below zero — at full length.
+         The lines are the agent's, built from the shapes a fresh Fable approved (`2026-12-01-day-window-words-227.md`) */
+      { id: 'r25-long-two-replaced', role: 'ad', who: CUT, iso: '2026-12-01', date: 'Tue 1 Dec', sizes: 'pd',
+        add: { dur: 'Whole day', label: 'Add', fold: 'open', arm: 'CCL', armFig: '0', note: 'Replaces Cutter’s AM LL and PM OL with a whole-day CCL, removes their remarks and Documents, and takes Cutter to −1 CCL. Tap CCL again to go ahead.' },
+        cards: [{ ...AM_LL, rmkText: 'Dentist', icons: W }, { box: 'c k-ol s-a whole', t: 'OL', main: 'Approved · PM', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: W, rmk: true, rmkText: 'Flight 6pm' }],
+        marks: [['[data-fr="armnote"]', '1', 't']] },
+      { id: 'r26-long-member-swap', role: 'us', who: RAN, iso: '2026-12-08', date: 'Tue 8 Dec', sizes: 'pd', add: A,
+        cards: [open({ box: LL, t: 'LL', main: 'Approved · Whole day', pucks: ['bane'], sub: DECIDED('Ranger', 'Approved', 'Hex'), acts: ['', '', 'move', 'del'], rmk: true, rmkText: 'Wedding in KL' },
+          { ...ONE, arm: 'CCL', armFig: '0', note: 'Changes this LL to CCL, sends it back to pending, removes its remarks and Document, and takes Ranger to −0.5 CCL. Tap CCL again to go ahead.' })],
+        marks: [['[data-fr="armnote"]', '1', 't']] },
+      { id: 'r27-long-course-days', role: 'ad', who: CUT, iso: '2026-12-07', date: 'Mon 7 Dec', till: '10 Dec', sizes: 'pd', add: A,
+        cards: [{ box: 'c k-cse s-a whole', t: 'CSE', main: 'Whole day', pucks: ['psy'], sub: PLACED('Cutter'), acts: ['', '', 'move', 'del'], icons: WON, rmk: true, rmkText: 'Sim refresher', scope: [['All 4 days', 1], ['Mon 7', 0]],
+          edit: { dur: 'Whole day', leave: 'none', tail: 'range', extra: true, arm: 'LL', armFig: '2', note: 'Changes this course to LL on all 4 days, replaces Cutter’s AM CCL on Wed 9 Dec, removes their remarks and Documents, and takes Cutter to −2 LVE. Tap LL again to go ahead.' } }],
+        marks: [['[data-fr="armnote"]', '1', 't']] },
     ]
   })(),
 ]
@@ -465,7 +480,7 @@ function transform(f) {
     const zone = document.createElement('div'); zone.className = 'fr-addzone'
     if (f.add.label) { if (f.cards.length) zone.classList.add('rd-addset'); const h = document.createElement('div'); h.className = 'rd-addlbl'; h.textContent = f.add.label; zone.append(h) }
     extra.before(zone); if (f.add.keepRmk && rmk) zone.append(rmk); else rmk?.remove(); zone.append(dur, leave)
-    if (f.add.arm) { const b = leave.querySelector(`[data-testid="bid-${f.add.arm}"]`); if (b) b.classList.add('armed'); const n = document.createElement('span'); n.className = 'note warn'; n.dataset.fr = 'armnote'; n.textContent = f.add.note; n.style.display = 'block'; n.style.marginTop = '8px'; leave.after(n) }
+    if (f.add.arm) { const b = leave.querySelector(`[data-testid="bid-${f.add.arm}"]`); if (b) { b.classList.add('armed'); if (f.add.armFig) { const kids = [...b.children].filter(k => !k.classList.contains('lv-code')); if (kids.length) kids[kids.length - 1].textContent = f.add.armFig } } const n = document.createElement('span'); n.className = 'note warn'; n.dataset.fr = 'armnote'; n.textContent = f.add.note; n.style.display = 'block'; n.style.marginTop = '8px'; leave.after(n) }
     if (f.add.leaveOff) leave.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.remove('lit') })
     /* his idea (30 Nov 26, chat 222): on a day that already holds entries the add part folds to one button; a tap opens it */
     if (f.add.fold) {
