@@ -1,0 +1,60 @@
+{
+ "scene": {
+  "name": "q0-top",
+  "dev": "d",
+  "at": "top",
+  "opt": {
+   "lit": "people",
+   "ring": null
+  }
+ },
+ "scroll": {
+  "to": 0,
+  "max": 3014,
+  "vh": 864
+ },
+ "fact": {
+  "groups": [
+   {
+    "key": "people",
+    "word": "People",
+    "short": "People",
+    "n": "59"
+   },
+   {
+    "key": "outgoing",
+    "word": "Outgoing",
+    "short": "Outgoing",
+    "n": "1"
+   },
+   {
+    "key": "incoming",
+    "word": "Incoming",
+    "short": "Incoming",
+    "n": "1"
+   },
+   {
+    "key": "others",
+    "word": "From other squadrons",
+    "short": "Others",
+    "n": "1"
+   }
+  ],
+  "barH": 57
+ },
+ "read": {
+  "seen": [
+   "u6Jumps@177",
+   "accTop@136",
+   "accWaitHead@190",
+   "People · 59@264"
+  ],
+  "jumps": [
+   "People59",
+   "Outgoing1",
+   "Incoming1",
+   "From other squadrons1"
+  ]
+ },
+ "errs": []
+}
