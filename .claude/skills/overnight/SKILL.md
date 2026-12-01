@@ -1,26 +1,31 @@
 ---
 name: overnight
-description: Use when the owner types /overnight, or says he is going to sleep or away and wants work run unattended ("I have 8 hours", "run this overnight", "what can we build while I sleep"). Before he sleeps it recommends the jobs that fit the hours he gives, he selects them and answers its questions, and it writes the night's plan into the repo; then it runs unattended in this one chat, building, checking and saving as it goes; in the morning it leaves one report.
+description: Use when the owner types /overnight, or says he is going to sleep or away and wants work run unattended ("I have 8 hours", "run this overnight", "what can we build while I sleep"). Before he sleeps it recommends the jobs that fit the hours he gives, he selects them and answers its questions — or, with no reply within 30 minutes, it takes its recommendations — and it writes the night's plan into the repo; then it runs unattended in this one chat, building, checking and saving as it goes; in the morning it leaves one report.
 ---
 
 # Overnight — the unattended run as one command (RAPTOR, internal)
 
 He types `/overnight` (or `/overnight 6` — the hours he will be away; 8 when he gives none). The agent lays out the jobs
 that fit in that time, he selects them and answers its questions, and then it runs the night unattended in this one
-chat (D867). Its rulings: D596, D667, D766, D869.
+chat (D867). With no reply from him within 30 minutes, it starts on the recommended jobs, each question taken at its
+recommended answer — save a design question, whose piece waits (D3008, D3080 — step 6a). Its rulings: D596,
+D667, D766, D869, D3008, D3080.
 
-**What the command is, and is not.** The command and his selection are his go for the night: the agent builds the
-jobs he selected, on branches, in this chat. It is NOT permission to build a job he did not select, to push to `main`, to
+**What the command is, and is not.** The command and his selection are his go for the night — or, when he has not
+replied within 30 minutes, the command and the recommended jobs (D3008): the agent builds those jobs, on branches, in
+this chat. It is NOT permission to build outside his selection — or, on a start with no reply (step 6a), outside the
+recommended jobs shown to him — to push to `main`, to
 merge (unless he gave "auto merge live" for the night — D1093; then by the four merge steps of `raptor-port/docs/shipping-steps.md`;
 otherwise nothing merges by itself, the night's notes included — they are merged in the morning, D1980), to change his
-Claude settings, the hooks or a working guide, or to answer a product question for him. Those
-stay his, every night.
+Claude settings, the hooks or a working guide, or to answer a product question for him: a recommendation taken for
+want of a reply (step 6a) settles that night only and is never his answer. Those stay his, every night.
 
 **If his message names the work** ("continue this till step 8"), that is the night's work: Part 1 shrinks to the
-questions his words leave open — asked, and answered, before it starts — then steps 8 and 9. Even then the first
+questions his words leave open — put to him before it starts and handled under steps 6a and 7 — then steps 8 and 9. Even then the first
 message lists the night's jobs as step 6 does, beside "Low or Medium?" (his D1443, D1104); the list does not hold the
 start: with no question open it goes straight to steps 8 and 9 without ending the turn, the recommended Low or Medium
-taken (the agent's reading).
+taken (the agent's reading); with a question open it waits for his reply as step 6a sets out, starting after 30
+minutes without one (D3008).
 
 ## Part 1 — before he sleeps: recommend, he selects, then start
 
@@ -59,12 +64,12 @@ taken (the agent's reading).
    or marked a guess. Add the times in the recommended order and mark where his hours run out — keeping the last hour
    for the report — so the list shows how many jobs fit (D867). The allowance can shorten it too. Order them so the
    most valuable finished job does not depend on the last one finishing.
-6. **Send him ONE message and wait for his selection** — the night does not start before he has answered (D867). In his
-   words (`.claude/rules/plain-language.md`), a one-minute read:
+6. **Send him ONE message and wait for his selection** — up to 30 minutes; with no reply by then, the night starts on
+   the recommendations, as step 6a sets out (D867, D3008). In his words (`.claude/rules/plain-language.md`), a one-minute read:
    - **the recommended jobs, numbered, in order**, a line each: what he will have in the morning, its check, its rough
      time; then a line: "In <N> hours: 1 to <k> fit. Recommended: 1 to <k>.";
    - "not tonight": only the ones he would expect to see, a line each with the reason; the rest as a count;
-   - **the questions that must be answered before it starts** — at most four, numbered, each with a recommended answer
+   - **the questions to put to him before it starts** — at most four, numbered, each with a recommended answer
      and a worked example where it helps; a design question carries a picture with the area marked (D853) — if
      drawing it would take more than a few minutes, the job is held and the drawing can be a job;
    - **"Low or Medium?" (his D1104)**, beside the hours, with the one recommended: **Low** when there is time to
@@ -78,22 +83,56 @@ taken (the agent's reading).
    - "Nothing merges and nothing touches the live app. One notification in the morning. Leave the PC on and plugged
      in, the lid open." — or, where he has given "auto merge live" for the night, what will merge in place of its
      first sentence (D1093);
-   - "Nothing starts until you reply. If you are about to sleep, reply "go" first.";
+   - "If you do not reply by <the time 30 minutes from now, read from the clock>, I start on the recommended jobs,
+     with my recommended answer to each question and the recommended Low or Medium — but a job held on a drawing
+     you have not answered waits. Each answer I take that way is listed in the morning for you to change.";
    - last line: "Reply with the job numbers you want and your answers, or "go" for the recommended jobs AND the
      recommended answers."
+6a. **Arm the 30 minutes, then end the turn** (D3008). Once step 6's message is complete, read the clock and note the
+   deadline, 30 minutes on — the time the message names. Then, in the same response: call `request_keep_awake` with
+   `until: "session_idle"`, and start a `Monitor` that ticks every 4 minutes, so the session is never idle long enough
+   for the hold to lapse (about 5 minutes) — `for i in 1 2 3 4 5 6 7; do sleep 240; echo "overnight wait: tick $i";
+   done; sleep 110; echo "overnight wait: 30 minutes up"`, `timeout_ms` 1800000. Keep its task id; end the turn. If
+   the keep-awake result says nothing is held, the message says so: "Your PC may sleep before then — reply before you
+   sleep, or set it not to sleep."
+   - **Each tick wakes the chat** and is never a reply from him: check for a message of his after step 6's, read the
+     clock, and before the deadline end the turn with nothing said. A monitor that ends early is armed again for the
+     time left. Only the deadline, read from the clock, starts the night — never a tick count; any later event of a
+     spent timer is ignored.
+   - **His reply, whenever it comes, comes first:** mark the wait finished and stop the timer (`TaskStop`), then
+     follow step 7. A reply that neither selects nor says stop (a question back, "give me a minute") is answered,
+     and the 30 minutes armed again from that answer, the new time named in it (the agent's reading). While
+     questions are still being added to the page (step 6, waiting up for drawings), the 30 minutes count from the
+     last one put to him: the timer is armed again at each republish, the new time in that one line.
+   - **At the deadline, with no reply:** mark the wait finished and stop the timer; re-run step 1 (a job another
+     chat has taken since is dropped, named in the morning report) and read the allowance (step 3); check again for
+     a reply of his — if one came, follow step 7. Otherwise take the recommended jobs, each question at its
+     recommended answer, and the recommended Low or Medium — except a design question: its picture was sent but
+     never seen, so the piece it governs waits, as a skipped question does (step 7), and is named in the morning
+     (his D3080, beside D541, D853, D1625). His hours count from his `/overnight`
+     message (the agent's reading: he gave them as the time he is away). Then steps 8 and 9, without ending the turn.
+   - **An answer taken this way is not his ruling:** it is never recorded as one. The night's block lists each,
+     "taken at its recommendation, no reply (D3008)", and the morning report puts each back to him as a question
+     settled for the night only, his to change (the agent's reading).
+   - **His reply after the night has started — the agent's reading, not a rule D3008 states:** step 7 applies to
+     his selection and answers, from the next clean point — a job he did not select is stopped there, committed and
+     pushed as unfinished, and named in the morning report; a piece built on an answer he gave differently is redone
+     to his answer if the night allows, or named in the report as built to the recommendation. A "stop" or "wait"
+     stops the night at the next clean point.
 7. **His reply is the night's plan.** The jobs he selected are the night's — no others. "Go" takes the recommended jobs
    and the recommended answers. A question he skips is never a yes: the piece it governs waits, the rest goes on. **A
    job marked "not tonight" that he selects** is built only if his reply settles what held it (it answers the question
    it waited on); otherwise say in one line what holds it, start the rest, and give it a place in the morning report —
    never wait on him again before starting. **A reply more than about an hour after the message:** look again (steps 1
-   and 3) and count his hours from the reply; if anything changed, say so in one line and go on. A
+   and 3); if the night has not started, count his hours from the reply; if it started with no reply (step 6a), keep
+   its finish time unless he changes it (the agent's reading); if anything changed, say so in one line and go on. A
    new decision in his reply (a "yes, build it", a "Opus alone reads it", a correction) is recorded as a ruling by the
    three steps at the head of `DECISIONS.md`; his selection itself is not — the command's ruling is its standing
    permission. A selected job that will go without Astra's read, or without Sol 6.1's where two are required, is
    written onto `OUTSTANDING.md` `[NO-ASTRA-LIST]` in the same change (D761, D1770).
 8. **Write the night into the repo BEFORE the first job, and push it:** this chat's block in `HANDOFF.md` opens with
    "THE NIGHT OF <date>", and its first line reads: "After a compaction: re-read this block, the overnight guide and the
-   files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`)." Then: his selection in order, each job's branch, check, reads and rough time, his answers, Low or Medium, and
+   files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`)." Then: his selection in order (or the recommended jobs, started with no reply — step 6a), each job's branch, check, reads and rough time, his answers (or each recommendation taken, marked as step 6a says), Low or Medium, and
    "Questions waiting for him: none yet". A compaction loses nothing that is already here (D667).
 9. **Then start**, without ending the turn: call `request_keep_awake` with `until: "session_idle"`; switch the
    compaction guard off for the night — `node "$(git rev-parse --show-toplevel)/.claude/hooks/compact-ready.mjs" --away`
@@ -202,7 +241,8 @@ and checked, so a short night leaves that pull request as its checked jobs.
      as one Artifact page, sharp, tap to zoom); a list written during the night — differences from a drawing, findings —
      is checked against a picture of the last build first, and an item a later fix closed is marked so;
   2. what of his selection was not done, and why — and any stale record found on the way;
-  3. the questions waiting for him — each with its recommended answer, its picture where it is a design;
+  3. the questions waiting for him — each with its recommended answer, its picture where it is a design; and, when the
+     night started with no reply, each answer taken at its recommendation, his to change (D3008);
   4. the allowance used (the weekly figure at the start and now), how full this chat is, and whether it compacted;
   5. the lines `Walk:` (per job, from its evidence sheet) and `Rulings:`;
   6. **"What you do now"**, numbered: his look on his iPhone at what needs it, his answers, "merge live" when he is
@@ -217,12 +257,15 @@ and checked, so a short night leaves that pull request as its checked jobs.
 - [ ] At most four questions, each with a recommended answer; no technical choice is put to him.
 - [ ] "Low or Medium?" is asked, with the recommended one (D1104).
 - [ ] The message says nothing merges and the live app is untouched — or, where he gave "auto merge live" for the
-      night, what will merge (D1093) — says nothing starts until he replies, and ends by asking for his selection
-      ("go" = the recommended jobs and answers).
+      night, what will merge (D1093) — says at what time the night starts on the recommendations if he has not
+      replied (D3008), and ends by asking for his selection ("go" = the recommended jobs and answers).
+- [ ] The keep-awake hold is asked for and the 30-minute timer armed in the same message (step 6a).
 
 ## Before the first job — check
 
-- [ ] Only the jobs he selected are planned; his answers are recorded where they are new rulings.
+- [ ] Only the jobs he selected are planned — or, with no reply in 30 minutes, the recommended ones, a piece held on an
+      unanswered design question waiting (D3080); his answers are
+      recorded where they are new rulings, and a recommendation taken for want of a reply never is (D3008).
 - [ ] The night is written into the repo and pushed; the keep-awake hold is asked for.
 
 ## Before sending the morning report — check

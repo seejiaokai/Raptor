@@ -31,6 +31,16 @@ the later merge keeps both (D78).
 - **Questions waiting for him:** none yet.
 - **Running:** the keep-awake hold; the compaction guard off for the night (`--away`).
 <!-- /now -->
+<!-- now:claude/overnight-q1-231 -->
+### CHAT 231 — [OVERNIGHT-AUTOSTART] LIVE (pull request 877, his "merge live", 1 Dec 26); his answer to its Q1 recorded, D3080, waiting on his "merge live" — written 1 Dec 26 — verify before use
+- **Live:** the overnight guide (`.claude/skills/overnight/SKILL.md`) starts the night on its recommendations after 30 minutes with no reply (his D3008): step 6a — keep-awake hold, a timer ticking every 4 minutes, the start at the deadline read from the clock, a second check for his reply first. Read by Astra and a fresh Opus: `raptor-port/docs/superpowers/briefs/2026-12-01-overnight-autostart-guide-read-findings.md`.
+- **This branch (`claude/overnight-q1-231`, from `main`):** his D3080 ("Wait", 1 Dec 26) — with no reply in 30 minutes, an unanswered design question's piece waits. Full row; a bullet in `raptor-port/docs/how-we-work-when-needed.md` §Overnight runs; D3080 cited on the general rulings page's overnight line; the guide's summary, step 6a and first-job check cite it. Read by Astra and a fresh, blind Opus, one round each, every finding applied (the same findings file, its last section). A working guide and an always-loaded page: merges only on his "merge live".
+- **When this meets `claude/msq-s2-users-685735` (D3008's branch) — agreed with chat 230, written in its block too:** D3008's full row marked "— NARROWED 1 Dec 26 BY D3080"; its §Overnight runs line gains "save a design question, whose piece waits (D3080)"; the page's overnight line keeps D3008's words and cites D3080; [OVERNIGHT-AUTOSTART] archived (homes `.claude/skills/overnight/SKILL.md`); D867's and D2023's rows marked narrowed by D3008 if that branch has not.
+- **Gates:** `npm run docsize` green on his PC; GitHub's run on the pull request — read it before acting. No app code changed.
+- **Open questions for him:** none — "merge live" for D3080.
+- **Rulings:** 1 recorded → how-we-work (D3080) · **Walk:** none (no app change) · **Reads owed:** none · **Next chat number:** 232 (231 was this one; check) · **Skill note:** 1142.
+<!-- /now -->
+
 <!-- now:claude/al-look-221 -->
 ### CHAT 223 (continuing chats 221–222) — [AL-LOOK]: every question answered (rounds 1–4); the plan ready to build — written 30 Nov 26 12:54 — verify before use
 - **Where it started:** stage the plan's round-4 questions (§1.8), a fresh Fable checking the words, put them to him; then he answered "all as recommended" and asked to hand off to another account.
