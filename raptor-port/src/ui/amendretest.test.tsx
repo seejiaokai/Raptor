@@ -607,9 +607,11 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
     const r = rules()
     expect(r.some((x) => parts(x.sel).some((p) => /\.sbi-ty\[data-aln\]/.test(p)) && /underline\s+dotted\s+var\(--alc\)/.test(x.body)), 'the dotted line').toBe(true)
     /* a selector that names the pill only to leave it out (`:not(.sbi-ty)` — the generic colour rule since D3013) does not
-       select it */
+       select it; one that needs an OLDER mark (`[data-alo]`, his D3060: an older pill's words take the colour) never
+       selects a waiting pill */
     const names = (p: string) => /\.sbi-ty/.test(p.replace(/:not\([^()]*\)/g, ''))
-    expect(r.some((x) => parts(x.sel).some((p) => names(p) && marks(p)) && /(^|;)\s*(color|background|-webkit-text-fill-color)\s*:/.test(x.body)), 'no colour of its own changed').toBe(false)
+    const olderOnly = (p: string) => /\[data-alo\]/.test(p.replace(/:not\([^()]*\)/g, ''))
+    expect(r.some((x) => parts(x.sel).some((p) => names(p) && marks(p) && !olderOnly(p)) && /(^|;)\s*(color|background|-webkit-text-fill-color)\s*:/.test(x.body)), 'no colour of its own changed').toBe(false)
   })
 
   /* step 3a's check (a fresh Fable, F1): an OLDER emptied box on a read-only page drew the short line's 34px box with the
@@ -722,6 +724,7 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
   const colours = (e: Element, prop: RegExp) => rules().filter((x) => prop.test(x.body))
     .flatMap((x) => parts(x.sel)).filter((p) => !/::/.test(p)).filter((p) => { try { return e.matches(p) } catch { return false } })
   const COLOUR = /(^|;)\s*(color|-webkit-text-fill-color)\s*:\s*var\(--alc\)/
+  const LINE = /text-decoration\s*:\s*underline[^;]*var\(--alc\)/
   const make = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; document.body.appendChild(d); return d.firstElementChild as Element }
 
   /* HIS D3063 (1 Dec 26): a late request WAITING to go out shows its words in its amendment's colour with the dotted line
@@ -738,6 +741,26 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
         expect(rules().some((x) => /underline\s+dotted\s+var\(--alc\)/.test(x.body) && parts(x.sel).some((p) => !/::/.test(p) && e.matches(p))), `${face}: the dotted line`).toBe(true)
       }
     } finally { for (const e of [edit, view, ground]) e.parentElement!.remove() }
+  })
+
+  /* HIS D3060 (1 Dec 26, narrows D3013): on the Scheduler Board a late request whose amendment is now OLDER shows its
+     words in that amendment's colour, as on the week pages — the box keeping its own ground and edge, no line. While it
+     waits (D2981) and while its amendment is the newest (D3013) the box keeps its own colours with the line, as before.
+     Failed before: no rule coloured an older pill, so it showed nothing. */
+  it('D3060: the board\'s pill once its amendment is older — its words in the colour, the box its own, no line', () => {
+    const pills = (att: string) => [
+      make(`<button class="sbi-ty inpty ty-lv inpedit" data-inpedit="i1"${att}>OL</button>`),
+      make(`<span class="sbi-ty ty-lv"${att}>OL</span>`),   // the read-only board's pill
+    ]
+    const older = pills(' data-alc="1" data-alo="1"'), newest = pills(' data-alc="1"'), waiting = pills(' data-alp="1" data-aln="1"')
+    try {
+      for (const e of older) {
+        expect(colours(e, COLOUR).length, `${e.tagName} older: its words in the colour`).toBeGreaterThan(0)
+        expect(colours(e, LINE), `${e.tagName} older: no line`).toEqual([])
+        expect(colours(e, /(^|;)\s*(background|border)[\w-]*\s*:[^;]*var\(--alc\)/), `${e.tagName} older: the box keeps its own ground and edge`).toEqual([])
+      }
+      for (const e of [...newest, ...waiting]) expect(colours(e, COLOUR), `${e.tagName} ${e.getAttribute('data-aln') ? 'waiting' : 'newest'}: its own colours (D2981, D3013)`).toEqual([])
+    } finally { for (const e of [...older, ...newest, ...waiting]) e.parentElement!.remove() }
   })
 
   /* [AL-LOOK] STEP 7 (his D2976, D3014): the Traffic button is a <button>, which the word rules do not name — its own rules

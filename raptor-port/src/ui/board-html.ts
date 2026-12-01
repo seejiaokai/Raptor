@@ -787,7 +787,8 @@ function sbInpRow(di:any,inp:any,acc:any,pv:any,ro?:any,dt?:any,mates?:any[]){
      an OIL claim's switch or a plain name — because there the Ground name wears none either: it is the item's switch
      (sbName → oilModeOn), not the marked box (Astra's scenario design, 8 Nov 26: mirror the Ground name, measured
      first — ui/unavmark.test.tsx). Once out, narrowed by his D3013: marked as any change of the amendment that carried
-     it, the pill keeping its own colours with the line (html.ts unavMarkAtt). */
+     it, the pill keeping its own colours with the line (html.ts unavMarkAtt); once that amendment is older (his D3060)
+     its words take the colour, no line, the pill keeping its own ground and edge (04-pucks-sections.css). */
   const pend=!acc&&!oilModeOn(di)?unavMarkAtt(di,inp):'';
   if(RO&&!oilItem){
     const t=inp.allday?'all day':`${hhmm(inp.s)} – ${hhmm(inp.e)}`;

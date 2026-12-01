@@ -1063,7 +1063,9 @@ below, this wins; they are kept for their history and marked.**
   on Edit Schedule and View-only Sched's working copy alike, on its Unavailable row as on a Ground Programme row (D3063 —
   Edit Schedule's name is a button, coloured by `button.ntx.inpedit[data-aln]`); on the board the dotted line under its
   words, the pill keeping its colours (D2981); once out, marked as any change of the amendment that carried it (D3013, narrowing D1784 —
-  `publish.ts inpAlAttr`, `html.ts unavMarkAtt`). A record replaced since by an identical one (a Leave War re-file,
+  `publish.ts inpAlAttr`, `html.ts unavMarkAtt`): on the board the pill keeps its colours with the solid line while
+  newest, and once older its words take the colour, no line, the pill keeping its own ground and edge (D3060 —
+  `.sbi-ty[data-alc][data-alo]`). A record replaced since by an identical one (a Leave War re-file,
   `inputs.ts frozenInputMatch`'s `same`) keeps the mark on the working face through the pair; a re-file a later
   amendment then froze is not marked on either face (named limit, as a cascade's replacement and a man split out).
 - **A wave's changed Traffic:** the word "Traffic" on its button in the colour and line, on every page; in a look back
@@ -1076,8 +1078,9 @@ below, this wins; they are kept for their history and marked.**
 - **The "Changed in" line** under the Signed line (week, View-only Sched, the board's strip): the day's amendments up to
   the version on screen, that one underlined, "ALn waiting" dotted on a working-copy face when the day has any change to
   go out; a screen reader hears the same words (`html.ts changedInHTML`).
-- **Not built, named:** none of D3018's board boxes is left (built 1 Dec 26, above); an older request pill on the
-  board shows nothing (the builder's reading); a hidden medical row carries no mark, as before.
+- **Not built, named:** none of D3018's board boxes is left (built 1 Dec 26, above); the older request pill on the
+  board, once unmarked by the builder's reading, is coloured by his D3060 (above); a hidden medical row carries no mark,
+  as before.
 
 **D488 (2 Oct 26):** the Amendments box has no Discard marks button; there is no substitute on the phone.
 Draft marks stay until first publication. Published changes use the existing AL / load doors.

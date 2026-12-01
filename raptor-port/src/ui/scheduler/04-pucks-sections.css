@@ -690,6 +690,12 @@ button.ntx.inpedit[data-alc],button.ntx.inpedit[data-aln]{color:var(--alc)}   /*
 button.inpedit[data-alc]:not([data-alo]),
 .sbi-ty[data-alc]:not([data-alo]){
   text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+/* …AND ONCE ITS AMENDMENT IS OLDER, ON THE BOARD (his D3060, 1 Dec 26, narrowing D3013): the pill's words take that
+   amendment's colour, as the week's name does, the pill keeping its own ground and edge, no line — so the board and the
+   week show an older late request alike. Two attributes and the class out-weigh the pill's own type colour
+   (`.sbi-ty.ty-lv`, 10-board-history.css). The working board's button and the read-only board's span alike; never while
+   it waits or is the newest (the rules above: the line, its own colours — D2981, D3013). */
+.sbi-ty[data-alc][data-alo]{color:var(--alc)}
 /* A WAVE'S CHANGED TRAFFIC (his D2976, D3014; [AL-LOOK] step 7): the word "Traffic" on the wave's button takes the
    amendment's colour and line, as any changed word, on every page that draws the button — a <button>, which the word
    rules above do not name. Colour and line only: the button keeps its size, edge and ground. Where the board draws no
