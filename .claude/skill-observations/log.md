@@ -2082,3 +2082,16 @@ Met again 30 Nov 26 (chat 223, staging round 4): the plan's card 6 said a jet wi
 **Issue:** The build's unit tests read the hidden words off the seat that holds them and passed; the walk's read-through also passed. Only a scenario that pressed Tab and read the focused element found that the words sat beside the focusable element, so a keyboard or swipe user heard the name alone. Separately, counting the words by searching Playwright's aria-snapshot text gave counts lower than the marks drawn (the snapshot merges lines, and a button's own wording matched), which looked like a regression until the browser's own accessibility tree (CDP) showed one word set per mark on every face.
 **Suggested improvement:** In a walker's brief for any spoken-words change: (1) read what is announced for the element that takes focus, by Tab and by the platform's "next item", not only the page read top to bottom; (2) count by the browser's own accessibility tree (Chromium's CDP Accessibility domain), using snapshot text only for wording.
 **Principle:** Hidden words for assistive technology belong to the element a person lands on; test them there, and measure with the platform's own accessibility tree rather than a text search over a rendering of it.
+
+### Observation 1147: A ring drawn over a picture hid the very line it pointed at
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** chat 233, [AL-LOOK] round 2's questions page — pictures of an underline appearing or vanishing under the mouse, and of a 1px against a 1.5px dotted line
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** marking a picture for a question
+
+**Issue:** The first composed pictures ringed the word "OL" tightly; the ring's white border sat exactly where the underline under the word is, so the picture meant to show "a solid line appears" showed no line at all, and in the line-thickness picture the rings covered both lines. Caught only by opening each composed picture before publishing.
+**Suggested improvement:** In the mock-up guide's marking step: when the question is about a line, edge, underline or outline, ring the thing with a clear margin (at least the line's own offset plus a few pixels) or mark it with a label beside it and no ring; open every composed picture cropped to the marked spot before it goes on the page.
+**Principle:** A highlight must never sit on the detail it highlights; when the detail is a thin line, mark it from outside, and look at the composed picture itself, not the source.
