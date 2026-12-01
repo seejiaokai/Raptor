@@ -12,14 +12,15 @@ recommended answer (D3008 — step 6a). Its rulings: D596, D667, D766, D869, D30
 
 **What the command is, and is not.** The command and his selection are his go for the night — or, when he has not
 replied within 30 minutes, the command and the recommended jobs (D3008): the agent builds those jobs, on branches, in
-this chat. It is NOT permission to build a job he did not select, to push to `main`, to
+this chat. It is NOT permission to build outside his selection — or, on a start with no reply (step 6a), outside the
+recommended jobs shown to him — to push to `main`, to
 merge (unless he gave "auto merge live" for the night — D1093; then by the four merge steps of `raptor-port/docs/shipping-steps.md`;
 otherwise nothing merges by itself, the night's notes included — they are merged in the morning, D1980), to change his
-Claude settings, the hooks or a working guide, or to answer a product question for him. Those
-stay his, every night.
+Claude settings, the hooks or a working guide, or to answer a product question for him: a recommendation taken for
+want of a reply (step 6a) settles that night only and is never his answer. Those stay his, every night.
 
 **If his message names the work** ("continue this till step 8"), that is the night's work: Part 1 shrinks to the
-questions his words leave open — asked, and answered, before it starts — then steps 8 and 9. Even then the first
+questions his words leave open — put to him before it starts and handled under steps 6a and 7 — then steps 8 and 9. Even then the first
 message lists the night's jobs as step 6 does, beside "Low or Medium?" (his D1443, D1104); the list does not hold the
 start: with no question open it goes straight to steps 8 and 9 without ending the turn, the recommended Low or Medium
 taken (the agent's reading); with a question open it waits for his reply as step 6a sets out, starting after 30
@@ -67,7 +68,7 @@ minutes without one (D3008).
    - **the recommended jobs, numbered, in order**, a line each: what he will have in the morning, its check, its rough
      time; then a line: "In <N> hours: 1 to <k> fit. Recommended: 1 to <k>.";
    - "not tonight": only the ones he would expect to see, a line each with the reason; the rest as a count;
-   - **the questions that must be answered before it starts** — at most four, numbered, each with a recommended answer
+   - **the questions to put to him before it starts** — at most four, numbered, each with a recommended answer
      and a worked example where it helps; a design question carries a picture with the area marked (D853) — if
      drawing it would take more than a few minutes, the job is held and the drawing can be a job;
    - **"Low or Medium?" (his D1104)**, beside the hours, with the one recommended: **Low** when there is time to
@@ -82,35 +83,48 @@ minutes without one (D3008).
      in, the lid open." — or, where he has given "auto merge live" for the night, what will merge in place of its
      first sentence (D1093);
    - "If you do not reply by <the time 30 minutes from now, read from the clock>, I start on the recommended jobs,
-     with my recommended answer to each question and the recommended Low or Medium. Each one I take that way is
-     listed in the morning for you to change.";
+     with my recommended answer to each question and the recommended Low or Medium — but a job held on a drawing
+     you have not answered waits. Each answer I take that way is listed in the morning for you to change.";
    - last line: "Reply with the job numbers you want and your answers, or "go" for the recommended jobs AND the
      recommended answers."
-6a. **Arm the 30 minutes, then end the turn** (D3008). In the same message as step 6's: call `request_keep_awake` with
-   `until: "session_idle"`, and start a background timer — a `Monitor` whose command waits 30 minutes then prints one
-   line (`sleep 1800; echo "30 minutes up, no reply"`, `timeout_ms` 1800000 — the longest a monitor runs; if it expires
-   before printing, its expiry notice is the same wake-up). Then end the turn so he can reply.
-   - **His reply before it fires** is followed as before (step 7): stop the timer first (`TaskStop`), so it never
-     wakes the night a second time.
-   - **The timer's line, or its expiry notice, wakes the chat** — it is not a reply from him. Check that no message
-     of his came after step 6's; if one did, the timer is spent — ignore it. If none did, the night starts: re-run
-     step 1 (a job another chat has taken since is dropped, named in the morning report), read the allowance (step 3),
-     and take the recommended jobs, each question at its recommended answer, and the recommended Low or Medium. His
-     hours count from his `/overnight` message (the agent's reading: he gave them as the time he is away). Then steps
-     8 and 9, without ending the turn.
+6a. **Arm the 30 minutes, then end the turn** (D3008). Once step 6's message is complete, read the clock and note the
+   deadline, 30 minutes on — the time the message names. Then, in the same response: call `request_keep_awake` with
+   `until: "session_idle"`, and start a `Monitor` that ticks every 4 minutes, so the session is never idle long enough
+   for the hold to lapse (about 5 minutes) — `for i in 1 2 3 4 5 6 7; do sleep 240; echo "overnight wait: tick $i";
+   done; sleep 110; echo "overnight wait: 30 minutes up"`, `timeout_ms` 1800000. Keep its task id; end the turn. If
+   the keep-awake result says nothing is held, the message says so: "Your PC may sleep before then — reply before you
+   sleep, or set it not to sleep."
+   - **Each tick wakes the chat** and is never a reply from him: check for a message of his after step 6's, read the
+     clock, and before the deadline end the turn with nothing said. A monitor that ends early is armed again for the
+     time left. Only the deadline, read from the clock, starts the night — never a tick count; any later event of a
+     spent timer is ignored.
+   - **His reply, whenever it comes, comes first:** mark the wait finished and stop the timer (`TaskStop`), then
+     follow step 7. A reply that neither selects nor says stop (a question back, "give me a minute") is answered,
+     and the 30 minutes armed again from that answer, the new time named in it (the agent's reading). While
+     questions are still being added to the page (step 6, waiting up for drawings), the 30 minutes count from the
+     last one put to him: the timer is armed again at each republish, the new time in that one line.
+   - **At the deadline, with no reply:** mark the wait finished and stop the timer; re-run step 1 (a job another
+     chat has taken since is dropped, named in the morning report) and read the allowance (step 3); check again for
+     a reply of his — if one came, follow step 7. Otherwise take the recommended jobs, each question at its
+     recommended answer, and the recommended Low or Medium — except a design question: its picture was sent but
+     never seen, so the piece it governs waits, as a skipped question does (step 7), and is named in the morning
+     (the agent's reading of D3008 beside D541, D853, D1625 — put to him). His hours count from his `/overnight`
+     message (the agent's reading: he gave them as the time he is away). Then steps 8 and 9, without ending the turn.
    - **An answer taken this way is not his ruling:** it is never recorded as one. The night's block lists each,
      "taken at its recommendation, no reply (D3008)", and the morning report puts each back to him as a question
-     settled for the night only, his to change.
-   - **His reply after the night has started** (step 7 applies to it): his selection and answers rule from the next
-     clean point — a job he did not select is stopped there, committed and pushed as unfinished, and named in the
-     morning report; a piece built on an answer he gave differently is redone to his answer if the night allows, or
-     named in the report as built to the recommendation. A "stop" or "wait" stops the night at the next clean point.
+     settled for the night only, his to change (the agent's reading).
+   - **His reply after the night has started — the agent's reading, not a rule D3008 states:** step 7 applies to
+     his selection and answers, from the next clean point — a job he did not select is stopped there, committed and
+     pushed as unfinished, and named in the morning report; a piece built on an answer he gave differently is redone
+     to his answer if the night allows, or named in the report as built to the recommendation. A "stop" or "wait"
+     stops the night at the next clean point.
 7. **His reply is the night's plan.** The jobs he selected are the night's — no others. "Go" takes the recommended jobs
    and the recommended answers. A question he skips is never a yes: the piece it governs waits, the rest goes on. **A
    job marked "not tonight" that he selects** is built only if his reply settles what held it (it answers the question
    it waited on); otherwise say in one line what holds it, start the rest, and give it a place in the morning report —
    never wait on him again before starting. **A reply more than about an hour after the message:** look again (steps 1
-   and 3) and count his hours from the reply; if anything changed, say so in one line and go on. A
+   and 3); if the night has not started, count his hours from the reply; if it started with no reply (step 6a), keep
+   its finish time unless he changes it (the agent's reading); if anything changed, say so in one line and go on. A
    new decision in his reply (a "yes, build it", a "Opus alone reads it", a correction) is recorded as a ruling by the
    three steps at the head of `DECISIONS.md`; his selection itself is not — the command's ruling is its standing
    permission. A selected job that will go without Astra's read, or without Sol 6.1's where two are required, is
