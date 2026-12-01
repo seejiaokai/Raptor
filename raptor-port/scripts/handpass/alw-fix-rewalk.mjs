@@ -179,11 +179,23 @@ async function caseB() {
   const m = await p.evaluate(([k, o]) => { const e = document.querySelector(`#schedBoard [data-bfld="${k}"]`), f = document.querySelector(`#schedBoard [data-bfld="${o}"]`)
     if (!e || !f) return null; e.closest('.sb-row,.sbrow,div').setAttribute('data-rw', 'cb')
     return { aln: e.getAttribute('data-aln'), shown: e.matches(':placeholder-shown'), bg: getComputedStyle(e).backgroundImage.slice(0, 30), cls: e.className,
+      line: getComputedStyle(e).textDecorationLine, otherLine: getComputedStyle(f).textDecorationLine,
       otherAln: f.getAttribute('data-aln'), otherBg: getComputedStyle(f).backgroundImage.slice(0, 30) } }, [key, other])
   let pic = await L.pic(p, 'caseB-board-blank-label-flagged', '[data-rw="cb"]', 30)
-  check('case B the board', m && m.aln && m.shown && m.bg === 'none' && m.otherAln && /repeating-linear/.test(m.otherBg),
-    'the blank label, only its flag changed: its hint, no emptied mark; the label typed out beside it: the dotted mark', m, pic)
-  await L.closeBoard(p); await viewWorking(p)
+  /* the hint itself is never underlined, the blank label's or the emptied one's (the fix reads' Fable finding 3) */
+  check('case B the board', m && m.aln && m.shown && m.bg === 'none' && m.otherAln && /repeating-linear/.test(m.otherBg) && m.line === 'none' && m.otherLine === 'none',
+    'the blank label, only its flag changed: its hint, no emptied mark; the label typed out beside it: the dotted mark; neither hint underlined', m, pic)
+  await L.closeBoard(p)
+  /* Edit Schedule's week (a fresh Fable's read of case B): the blank label's grey dash is plain; the label typed out
+     beside it keeps its dotted underlined dash, the emptied place's look on a page typed in */
+  const wk = await p.evaluate(([r, k, o]) => { const e = document.querySelector(`${r} [data-txt="${k}"]`), f = document.querySelector(`${r} [data-txt="${o}"]`)
+    if (!e || !f) return null; (e.closest('.pl-row') || e.parentElement).setAttribute('data-rw', 'cbw')
+    return { aln: e.getAttribute('data-aln'), never: e.classList.contains('alnemp'), line: getComputedStyle(e).textDecorationLine,
+      otherAln: f.getAttribute('data-aln'), otherNever: f.classList.contains('alnemp'), otherLine: getComputedStyle(f).textDecorationLine } }, [dayRoot('e'), key, other])
+  pic = await L.pic(p, 'caseB-edit-week-blank-label', '[data-rw="cbw"]', 30)
+  check('case B Edit Schedule', wk && wk.aln && wk.never && wk.line === 'none' && wk.otherAln && !wk.otherNever && wk.otherLine === 'underline',
+    'the blank label on the typed week: its dash plain; the label typed out: its dash underlined', wk, pic)
+  await viewWorking(p)
   const v = await p.evaluate(r => { const t = [...document.querySelectorAll(`${r} .itxt`)].find(e => /SQN/.test(e.textContent || '')); if (!t) return null
     const row = t.closest('.pl-row'); row.setAttribute('data-rw', 'cbv'); const n = row.querySelector('.nm .ntx')
     return { aln: n.getAttribute('data-aln'), cls: n.className, after: getComputedStyle(n, '::after').content } }, dayRoot('v'))
