@@ -1038,9 +1038,10 @@ describe('Pass C — the day a posting lands, on a page already open (R4, R8; V3
    149) out of 142 from tomorrow, Overseas Sqn; Kestrel (149's admin), on 149's page, opens Hunter's row in the block and
    picks View, unsaved; past midnight Hunter is archived (his Plan of 149 ended with him): the row closes with his D2730
    Q13 note — "Hunter’s row changed while it was open, so nothing was saved. Open it again." — as it does for the page's
-   own man archived the same way (Raven, above). The page's `gone` is a delete only. Seen failing first: closed with no
-   note. */
-describe('U5 fix round 1 — a posting landing at midnight on another squadron\'s man with his row open (the contract\'s "The day a posting lands")', () => {
+   own man archived the same way (Raven, above). The page's `gone` is a delete only. A PIN, not a fix: it passed on the
+   code as built — the walk's "no note" was its note reader's own fault (it watched a note box not yet made); the host
+   re-ran the walk's scripts with a reader that polls, on the frozen build, and the note shows on both roads. */
+describe('U5 fix round 1 — pin: a posting landing at midnight on another squadron\'s man with his row open (the contract\'s "The day a posting lands")', () => {
   const tomorrow = '2026-07-16'
   it('Hunter (142\'s admin, Plan of 149) out overseas from tomorrow, his row open in the block, View picked — past midnight he is archived: the row closes with the note, nothing written', async () => {
     signInAs('saber')

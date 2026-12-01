@@ -7,7 +7,9 @@ import { world, signIn, signOut, users, tap, sleep, say, FACT, row, dump, close,
 import { st, groups, rowIn, panelPic, postOut, sgDay } from './e-more.mjs'
 say('e-u31-7 v1')
 const T1 = sgDay(1)
-const watch = w => w.page.evaluate(() => { const t = document.getElementById('toastEl'); window.__notes = []; const log = () => { if (t && t.style.opacity === '1') { const s = t.textContent.replace(/\s+/g, ' ').trim(); if (window.__notes[window.__notes.length - 1] !== s) window.__notes.push(s) } }; if (t) new MutationObserver(log).observe(t, { attributes: true, childList: true, characterData: true, subtree: true }) })
+// (host, fix round 1: the note box may not exist yet when the watch starts — the first watcher saw nothing then; poll it
+// by id every 50 ms instead, so a box made later is read too)
+const watch = w => w.page.evaluate(() => { window.__notes = []; setInterval(() => { const t = document.getElementById('toastEl'); if (t && t.style.opacity === '1') { const s = t.textContent.replace(/\s+/g, ' ').trim(); if (window.__notes[window.__notes.length - 1] !== s) window.__notes.push(s) } }, 50) })
 for (const road of ['timer', 'press']) {
   const w = await world({ phone: false, state: st('world'), clock: true })
   const p = w.page

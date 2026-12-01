@@ -20,7 +20,10 @@ async function midnight(w, { front = true } = {}) {
   /* the set-up's own notes first run out (their hold timers, on the page's clock), then every note shown from here is
      logged as it shows (a watcher that only reads) */
   await w.ctx.clock.runFor(13000).catch(() => {}); await sleep(400)
-  await w.page.evaluate(() => { const t = document.getElementById('toastEl'); window.__notes = []; if (!t) return; new MutationObserver(() => { if (t.style.opacity === '1') { const s = t.textContent.replace(/\s+/g, ' ').trim(); if (window.__notes[window.__notes.length - 1] !== s) window.__notes.push(s) } }).observe(t, { attributes: true, childList: true, characterData: true, subtree: true }) })
+  /* (host, fix round 1: the note box may not exist yet here — the observer below then never ran; a poll by id every 50 ms
+     reads a box made later too) */
+  await w.page.evaluate(() => { window.__notes = []; setInterval(() => { const t = document.getElementById('toastEl'); if (t && t.style.opacity === '1') { const s = t.textContent.replace(/\s+/g, ' ').trim(); if (window.__notes[window.__notes.length - 1] !== s) window.__notes.push(s) } }, 50) })
+  if (false) await w.page.evaluate(() => { const t = document.getElementById('toastEl'); window.__notes = []; if (!t) return; new MutationObserver(() => { if (t.style.opacity === '1') { const s = t.textContent.replace(/\s+/g, ' ').trim(); if (window.__notes[window.__notes.length - 1] !== s) window.__notes.push(s) } }).observe(t, { attributes: true, childList: true, characterData: true, subtree: true }) })
   const other = await w.ctx.newPage(); await other.goto('about:blank'); await other.bringToFront(); await sleep(300)
   const hid = await w.page.evaluate(() => document.visibilityState)
   let note = '', shown = hid, how
