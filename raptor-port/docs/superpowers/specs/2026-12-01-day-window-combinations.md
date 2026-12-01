@@ -9,6 +9,8 @@ A fresh Fable's list, 1 Dec 26. Read only: no file in the repo changed. For his 
 
 Read for it: the Leave War page (whole), the plan `2026-11-28-lw-day-window-plan.md` (§0–§8), `fable-words-r3.md` and `-r2.md`, the full rows D2954–D3032 and D79, D80, D81, D82, D260, D261, D265, D1211, D1318, D1350, D1391, D1399, D1543, D1544, D1552, D2031, D2882, D2886, D2887, D2888, D2892, D2897, D2898, D2922, D2923, D2924, D2925, D2928, D2932, D2933, D2934, D2936; and how the app counts today (`leavewar/engine/dayview.ts`, `leavewar/absences.ts`).
 
+> **Fable's words review, 1 Dec 26 (chat 227, `2026-12-01-day-window-words-227.md`):** every amber line that removes remarks or a Document names only what the entry really has — "its remarks", "its Document", "its remarks and Document", or nothing when there is nothing to lose; a change of kind (LL to CCL) and a course turned into leave need each form; measure the longest on a phone.
+
 ## How to read it
 
 - **Outcome** is one of: **REFUSED** (with the words shown) · **AMBER** (allowed, the first tap shows one amber line, the second tap does it, any other tap cancels — D2987, D2991, D2994, D3025) · **SILENT** (one tap, no line) · **NOT OFFERED** (no button there) · **OPEN — his to rule**.
