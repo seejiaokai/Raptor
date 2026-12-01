@@ -1,0 +1,173 @@
+// @vitest-environment jsdom
+/* [AL-LOOK] HIS D3066 (1 Dec 26, answering D3064's reading): A SCREEN READER IS TOLD WHICH AMENDMENT CHANGED A MARKED
+   PUCK, in words, after its name behind a comma — "changed in AL10" (the newest), "changed, waiting to go out as AL11"
+   (waiting), "changed in AL3" (older: the number spoken though the screen shows a dot) — and an emptied place
+   "Empty, changed in AL10" in the same three forms, never naming the man taken off; on Edit Schedule, View-only Sched
+   (its working copy, its issued face, a look back) and the Scheduler Board alike. The words are a visually hidden span
+   (.alsr) the seat or the place carries; the corner number itself is silenced by the alternative-text form of
+   `content`, so it is never read twice. Only the mark that is drawn is spoken. A seat with no mark draws exactly as before
+   (html.test.ts, parity.test.ts hold the unmarked week byte for byte). */
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { DAYS } from '../engine/data'
+import { INPUTS } from '../engine/inputs'
+import { SCHED, signOf, setDayApproved } from '../engine/publish'
+import { PEOPLE } from '../engine/people'
+import { slotVal } from '../engine/slots'
+import { validate } from '../engine/validate'
+import { initStore, writeSlot, writeText } from '../state/store'
+import { commitPublishALDay } from '../state/sched-commit'
+import { setSession } from '../state/auth'
+import { setPage, DPREV, VWORK, setUnpubArm, setRestArm } from '../state/view'
+import { dayHTML, viewDayHTML, dayPreviewHTML, withDaySnap } from './html'
+import { boardHTML } from './board'
+import { toggleOilMode, oilModeOn } from './oilmode'
+import { readSchedulerCss } from '../testing/scheduler-css'
+
+const MON = 0
+const SEAT = `${MON}.0.0.0.p`, TIME = `gr:${MON}.0.str`
+let pristine: any[], inputs0: string, DESK = '', NEWMAN = ''
+
+const sign = (di: number) => { const g = signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump' }
+const publishDay = (di: number) => { sign(di); setDayApproved(di, true) }
+const publishAL = (di: number) => { sign(di); expect((commitPublishALDay(di) as any).ok, 'AL published').toBe(true) }
+const el = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return d }
+const weekEdit = () => { setPage('editsched'); return el(dayHTML(MON, true, true)) }
+const board = () => { setPage('editsched'); return el(boardHTML(MON)) }
+const viewFace = () => { setPage('viewsched'); try { return el(viewDayHTML(MON)) } finally { setPage('editsched') } }
+const viewWork = () => { VWORK.add(MON); try { return viewFace() } finally { VWORK.clear() } }
+const alId = (n: number) => SCHED.als.find((a: any) => +a.di === MON && +a.seq === n).id
+/* what a screen reader hears for a seat or a place: its own hidden words, or — where the place itself is hidden from it
+   (the "+ add" box) — the hidden words right after it */
+const said = (e: Element | null | undefined) => {
+  if (!e) return 'NO ELEMENT'
+  const own = e.querySelector(':scope > .alsr'), next = e.nextElementSibling
+  return (own || (next && next.matches('.alsr') ? next : null))?.textContent ?? 'SILENT'
+}
+const markedSeat = (root: Element) => root.querySelector('.seat:has(.puck):is([data-alc],[data-aln])')
+
+beforeAll(() => {
+  initStore()
+  setSession({ user: 'ad', role: 'admin' } as any)
+  pristine = structuredClone(DAYS)
+  inputs0 = JSON.stringify(INPUTS)
+  const d: any = DAYS[MON]
+  d.dutywaves.forEach((dw: any, wi: number) => (dw.rows || []).forEach((r: any, ri: number) => {
+    if (!DESK && r.id && PEOPLE[r.id] && !PEOPLE[r.id].special && !(r.more || []).some(Boolean)) DESK = `d:${MON}.${wi}.${ri}` }))
+  NEWMAN = 'glass'
+})
+beforeEach(() => {
+  DAYS.length = 0; structuredClone(pristine).forEach((d: any) => DAYS.push(d))
+  INPUTS.length = 0; JSON.parse(inputs0).forEach((i: any) => INPUTS.push(i))
+  SCHED.pending = {}; SCHED.changes = {}; SCHED.added = {}; SCHED.als = []
+  SCHED.al = 0; SCHED.dayOK = {}; SCHED.sign = {}; SCHED.signBind = {}; SCHED.orig = {}; SCHED.cur = {}
+  SCHED.drafts = {}; SCHED.curDraft = {}; SCHED.retired = {}; SCHED.correcting = {}
+  DPREV.clear(); VWORK.clear()
+  setUnpubArm(null); setRestArm(null, null)
+  if (oilModeOn(MON)) toggleOilMode(MON)
+  setPage('editsched')
+  validate()
+})
+
+describe('D3066 — a changed puck says which amendment changed it', () => {
+  it('waiting, then newest, then older: Edit Schedule, View-only Sched\'s working copy and issued face, the board', () => {
+    expect(slotVal(SEAT), 'the seed seats someone here').toBeTruthy()
+    expect(slotVal(SEAT)).not.toBe(NEWMAN)
+    publishDay(MON)
+    writeSlot(SEAT, NEWMAN)
+    const W = ', changed, waiting to go out as AL1'
+    expect(said(weekEdit().querySelector(`.seat[data-slot="${SEAT}"]`)), 'waiting: Edit Schedule').toBe(W)
+    expect(said(markedSeat(viewWork())), 'waiting: View-only Sched\'s working copy').toBe(W)
+    expect(markedSeat(viewFace()), 'waiting: the issued face draws no waiting mark, so says none').toBeNull()
+    expect(said(board().querySelector(`.seat[data-slot="${SEAT}"]`)), 'waiting: the board').toBe(W)
+    publishAL(MON)
+    const N = ', changed in AL1'
+    expect(said(weekEdit().querySelector(`.seat[data-slot="${SEAT}"]`)), 'newest: Edit Schedule').toBe(N)
+    expect(said(markedSeat(viewFace())), 'newest: the issued face').toBe(N)
+    expect(said(board().querySelector(`.seat[data-slot="${SEAT}"]`)), 'newest: the board').toBe(N)
+    writeText(TIME, '0915'); publishAL(MON)
+    /* older: the screen shows a dot; the number is spoken */
+    for (const [face, e] of [['Edit Schedule', weekEdit().querySelector(`.seat[data-slot="${SEAT}"]`)], ['the issued face', markedSeat(viewFace())],
+      ['the board', board().querySelector(`.seat[data-slot="${SEAT}"]`)]] as const) {
+      expect(e?.getAttribute('data-alo'), `older: ${face} draws the dot`).toBe('1')
+      expect(said(e), `older: ${face}`).toBe(N)
+    }
+    /* a look back at AL1: that version's newest */
+    expect(said(markedSeat(el(dayPreviewHTML(MON, alId(1), false)))), 'a look back on the week').toBe(N)
+    expect(said(markedSeat(el(withDaySnap(MON, alId(1), () => boardHTML(MON, true))))), 'a look back on the board').toBe(N)
+  })
+
+  it('a desk\'s holder (the week\'s list seat and the board\'s): the same words', () => {
+    publishDay(MON)
+    writeSlot(DESK, NEWMAN)
+    expect(said(weekEdit().querySelector(`.seat[data-slot="${DESK}"]`))).toBe(', changed, waiting to go out as AL1')
+    expect(said(board().querySelector(`.seat[data-slot="${DESK}"]`))).toBe(', changed, waiting to go out as AL1')
+    publishAL(MON)
+    expect(said(weekEdit().querySelector(`.seat[data-slot="${DESK}"]`))).toBe(', changed in AL1')
+    expect(said(board().querySelector(`.seat[data-slot="${DESK}"]`))).toBe(', changed in AL1')
+  })
+
+  it('changed in an older amendment and changed again while waiting: only the mark that is drawn is spoken', () => {
+    publishDay(MON)
+    writeSlot(SEAT, NEWMAN); publishAL(MON)
+    writeText(TIME, '0915'); publishAL(MON)
+    writeSlot(SEAT, 'stiff')
+    for (const e of [weekEdit().querySelector(`.seat[data-slot="${SEAT}"]`), board().querySelector(`.seat[data-slot="${SEAT}"]`), markedSeat(viewWork())]) {
+      const n = e?.getAttribute('data-aln'), c = e?.getAttribute('data-alc')
+      expect(n || c, 'a mark is drawn').toBeTruthy()
+      expect(said(e)).toBe(n ? `, changed, waiting to go out as AL${n}` : `, changed in AL${c}`)
+      expect(e!.querySelectorAll('.alsr').length, 'one set of words').toBe(1)
+    }
+  })
+
+  it('a seat with no mark carries no words, and a draft day none', () => {
+    expect(weekEdit().querySelector('.alsr'), 'an untouched week').toBeNull()
+    expect(board().querySelector('.alsr')).toBeNull()
+    writeSlot(SEAT, NEWMAN)   // a draft day: no amendment mark, so nothing spoken
+    expect(weekEdit().querySelector('.alsr')).toBeNull()
+  })
+})
+
+describe('D3066 — an emptied place says "Empty, changed in …", never the man taken off', () => {
+  it('a cockpit seat: Edit Schedule\'s "+ FCP", the view page\'s place, the board\'s "+ FCP" and its look back', () => {
+    publishDay(MON)
+    const was = PEOPLE[slotVal(SEAT)].cs
+    writeSlot(SEAT, '')
+    const W = ', Empty, changed, waiting to go out as AL1', N = ', Empty, changed in AL1'
+    expect(said(weekEdit().querySelector(`.seat.empty-slot[data-slot="${SEAT}"]`)), 'waiting: Edit Schedule').toBe(W)
+    expect(said(viewWork().querySelector('.seat.algone')), 'waiting: the working copy').toBe(W)
+    expect(said(board().querySelector(`.sb-slot.empty[data-slot="${SEAT}"]`)), 'waiting: the board').toBe(W)
+    publishAL(MON)
+    expect(said(weekEdit().querySelector(`.seat.empty-slot[data-slot="${SEAT}"]`))).toBe(N)
+    expect(said(viewFace().querySelector('.seat.algone')), 'the issued face').toBe(N)
+    expect(said(board().querySelector(`.sb-slot.empty[data-slot="${SEAT}"]`))).toBe(N)
+    writeText(TIME, '0915'); publishAL(MON)
+    expect(said(viewFace().querySelector('.seat.algone')), 'older: the number spoken').toBe(N)
+    expect(said(el(withDaySnap(MON, alId(1), () => boardHTML(MON, true))).querySelector('.sb-slot.algone')), 'a look back on the board').toBe(N)
+    for (const root of [weekEdit(), viewFace(), board()]) expect(root.querySelector('.alsr')?.textContent || '', 'never the man taken off').not.toContain(was)
+  })
+
+  it('a desk left empty: the "+ add" box where it can be filled, a small place where it cannot', () => {
+    publishDay(MON)
+    writeSlot(DESK, '')
+    expect(said(weekEdit().querySelector(`[data-fill="${DESK}.+"] .addz.algone`)), 'Edit Schedule\'s "+ add"').toBe(', Empty, changed, waiting to go out as AL1')
+    expect(said(board().querySelector(`[data-fill="${DESK}.+"] .addz.algone`)), 'the board\'s "+ add"').toBe(', Empty, changed, waiting to go out as AL1')
+    publishAL(MON)
+    const place = viewFace().querySelector('span.algone')
+    expect(said(place), 'the issued face\'s small place').toBe(', Empty, changed in AL1')
+    expect(place?.getAttribute('aria-hidden'), 'the place itself is read, so it is not hidden').toBeNull()
+  })
+})
+
+describe('D3066 — the corner number is not read twice', () => {
+  it('every corner number\'s rule gives its generated text an empty alternative, after the plain form', () => {
+    const css = readSchedulerCss().replace(/\/\*[\s\S]*?\*\//g, '')
+    for (const sel of ['.seat[data-alc]::after', '.seat[data-aln]::after', '.algone[data-alc]::after', '.algone[data-aln]::after']) {
+      const i = css.indexOf(sel + '{'); expect(i, sel).toBeGreaterThan(-1)
+      const body = css.slice(i, css.indexOf('}', i))
+      const a = sel.includes('aln') ? 'data-aln' : 'data-alc'
+      expect(body, `${sel}: the plain number first, for a browser without the alternative form`).toMatch(new RegExp(`content:attr\\(${a}\\);`))
+      expect(body, `${sel}: then silenced for a screen reader`).toMatch(new RegExp(`content:attr\\(${a}\\) / ""`))
+    }
+    expect(css, 'the hidden words\' own style').toMatch(/\.alsr\b[^{]*\{[^}]*clip/)
+  })
+})

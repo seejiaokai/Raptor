@@ -624,7 +624,11 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
    number stays in this ONE rule, which the drag veil's comment and lift-css.test.ts pin (11-drag.css). An emptied seat
    wears the same marks (D2975): the week's "+ FCP" and its read-only empty seat are .seat too. */
 .seat[data-alc]{position:relative}
-.seat[data-alc]::after{content:attr(data-alc);position:absolute;top:-5px;right:-3px;z-index:4;
+/* THE NUMBER IS NOT READ ALOUD (his D3066, 1 Dec 26): a screen reader hears the seat's own words instead — "changed in
+   AL10" (html.ts alSaid) — so each number's `content` is given an empty alternative text (the `/ ""` after it), here and on the
+   waiting number and an emptied place's two below. The plain form stays first: a browser without the alternative form
+   drops that second declaration and keeps the number (it then reads both, never neither). */
+.seat[data-alc]::after{content:attr(data-alc);content:attr(data-alc) / "";position:absolute;top:-5px;right:-3px;z-index:4;
   font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:7.5px;font-weight:800;letter-spacing:.02em;line-height:1;
   padding:1px 3px;border-radius:4px;background:var(--alc);color:#08131b;pointer-events:none}
 .seat[data-alp]{position:relative}
@@ -633,7 +637,7 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
    out, hollow = waiting. Unscoped: data-aln is emitted only on a published day's working copy, which is the edit week,
    the board and View-only Sched's working-draft face — never the issued face (its pending marks are zeroed by the
    snapshot swap). */
-.seat[data-aln]::after{content:attr(data-aln);position:absolute;top:-5px;right:-3px;z-index:4;
+.seat[data-aln]::after{content:attr(data-aln);content:attr(data-aln) / "";position:absolute;top:-5px;right:-3px;z-index:4;
   font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:7.5px;font-weight:800;letter-spacing:.02em;line-height:1;
   padding:0 2.5px;border-radius:4px;background:var(--panel);color:var(--alc);border:1px dotted var(--alc);pointer-events:none}
 /* AN OLDER AMENDMENT'S PUCK: the 5px dot in its colour, set inside the corner (D2974; the try-out's .alx-old mark), a
@@ -728,9 +732,9 @@ button.inpedit[data-alc]:not([data-alo]),
 /* (not a board sim's dashed "+" box, which wears the mark at its own size since D3011 — board-html.ts gap) */
 span.algone:not(.addz):not(.sb-slot){display:inline-block;vertical-align:middle;box-sizing:border-box;width:min(var(--puck-w),34px);
   height:var(--puck-h);border:1px solid rgba(255,255,255,.22);border-radius:5px;pointer-events:none}
-.algone[data-alc]::after{content:attr(data-alc);position:absolute;top:-5px;right:-3px;z-index:4;
+.algone[data-alc]::after{content:attr(data-alc);content:attr(data-alc) / "";position:absolute;top:-5px;right:-3px;z-index:4;
   font:800 7.5px/1 'Barlow Condensed','Inter Tight',sans-serif;padding:1px 3px;border-radius:4px;background:var(--alc);color:#08131b;pointer-events:none}
-.algone[data-aln]::after{content:attr(data-aln);position:absolute;top:-5px;right:-3px;z-index:4;
+.algone[data-aln]::after{content:attr(data-aln);content:attr(data-aln) / "";position:absolute;top:-5px;right:-3px;z-index:4;
   font:800 7.5px/1 'Barlow Condensed','Inter Tight',sans-serif;padding:0 2.5px;border-radius:4px;background:var(--panel);color:var(--alc);
   border:1px dotted var(--alc);pointer-events:none}
 .algone[data-alo]::after{content:'';top:-1px;right:-1px;width:5px;height:5px;padding:0;border-radius:50%;box-shadow:0 0 0 1px #0B0D10}

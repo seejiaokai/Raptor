@@ -637,13 +637,13 @@ export function slotCell(id:any,sev:any,key:any,kind:any,editable:any,flag:any,d
      it, and without it the seat simply draws as it always did. */
   const oil=(id&&di!=null)?oilSeatDeco(di,id,key).oil:null;
   /* preview: no data-slot, no data-drag — the key addresses the LIVE model */
-  if(id) return `<span class="seat"${PV?'':` data-slot="${key}"`}${al}${editable?' data-drag="1"':''}>${puck(id,sev,false,flag,dash,trace,oil)}</span>`;
-  if(editable) return `<span class="seat empty-slot" data-slot="${key}"${al}>+ ${kind}</span>`;
+  if(id) return `<span class="seat"${PV?'':` data-slot="${key}"`}${al}${editable?' data-drag="1"':''}>${puck(id,sev,false,flag,dash,trace,oil)}${alSaid(al)}</span>`;
+  if(editable) return `<span class="seat empty-slot" data-slot="${key}"${al}>+ ${kind}${alSaid(al,true)}</span>`;
   /* [AL-LOOK] THE WALK'S FAULT 1 (1 Dec 26; his D2975, D3010): read-only — View-only Sched's two faces, a look back —
      a seat an amendment emptied is a place of its own (.algone, a puck's width in the cockpit: 03-week.css), so its
      corner mark sits where the man was. As a bare empty `.seat` it was drawn 0px wide and its mark landed on the corner
      of the man beside it, who had not changed. An empty seat with no amendment mark draws as before. */
-  if(/ data-al[cn]=/.test(al)) return `<span class="seat algone" aria-hidden="true"${al}></span>`;
+  if(/ data-al[cn]=/.test(al)) return `<span class="seat algone"${al}>${alSaid(al,true)}</span>`;   // its words read (D3066)
   return `<span class="seat"${al}></span>`;
 }
 export function fmtT(s:any){const m=parseHM(s);return m==null?esc(s||''):hhmm(m);}
@@ -722,7 +722,8 @@ export function lSeat(di:any,id:any,key:any,ed:any){
   const oilDeco=oilSeatDeco(di,id,key);
   const ex=exemptDeskOwn(di,key,id);
   const inner=ex===undefined?puck(id,sev(di,id),true,chip(di,id),dsh(di,id),traceHit(di,id),oilDeco.oil):puck(id,ex?'hard':null,true,ex,false,null,oilDeco.oil);
-  return `<span class="seat"${PV?'':` data-slot="${key}"`}${alAttr(key)}${ed?' data-drag="1"':''}>${inner}${oilDeco.chip}</span>`;}
+  const al=alAttr(key)
+  return `<span class="seat"${PV?'':` data-slot="${key}"`}${al}${ed?' data-drag="1"':''}>${inner}${oilDeco.chip}${alSaid(al)}</span>`;}
 /* THE OIL DECORATION FOR ONE SEAT, in one body shared by the week (lSeat) and
    the board (sbSeat), so the two surfaces can never show a man a different
    figure. For a person it is his own day figure; for a resolved ALL / ALL AVAIL
@@ -819,12 +820,26 @@ export const ADDZ=`<span class="addz" aria-hidden="true">+ add</span>`;
    day's, not an amendment's) and nothing on a draft day or a saved plan (alAttr's own rules), so a place never emptied
    on a published day draws byte-for-byte what it drew before. */
 export function goneAttr(key:any){const a=alAttr(key);return / data-al[cn]=/.test(a)?a:'';}
+/* [AL-LOOK] HIS D3066 (1 Dec 26, answering D3064's reading) — WHAT A SCREEN READER HEARS FOR A MARKED PUCK OR PLACE.
+   The corner number is generated text (04-pucks-sections.css, silenced there by content's alternative form, so it is
+   never read twice) and an older amendment's dot has no text at all, so the words are a visually hidden span the seat
+   or the place carries, read from the mark it DRAWS — the attribute string alAttr / goneAttr gave it — so only the mark
+   on screen is spoken: "changed in AL10" (newest or older alike: the number is spoken though the screen shows a dot),
+   "changed, waiting to go out as AL11"; an emptied place "Empty, …" before it, never naming the man taken off. After
+   the name behind a comma. No mark — an untouched seat, a draft day's "OG" tag, an OIL-mode seat — gives '', so an
+   unmarked week draws byte for byte what it drew. */
+export function alSaid(al:string,empty?:boolean):string{
+  const w=/ data-aln="(\d+)"/.exec(al||''), c=/ data-alc="(\d+)"/.exec(al||'')
+  if(!w&&!c)return ''
+  return `<span class="alsr">, ${empty?'Empty, ':''}${w?`changed, waiting to go out as AL${w[1]}`:`changed in AL${c![1]}`}</span>`
+}
 /* what the emptied place draws: on a page that can be filled (Edit Schedule, the working board) the cell's own
    "+ add" box wears the puck's corner mark, never a line (D2980); where there is no "+ add" box (View-only Sched, a
-   look back, a read-only board) a small empty place where the man was, wearing the same mark (D3010) */
+   look back, a read-only board) a small empty place where the man was, wearing the same mark (D3010). The "+ add" box
+   stays hidden from a screen reader (a drop strip), its words after it; the small place says its own (D3066). */
 export const goneTail=(gone:string,live:boolean)=>live
-  ? (gone?`<span class="addz algone" aria-hidden="true"${gone}>+ add</span>`:ADDZ)
-  : (gone?`<span class="algone" aria-hidden="true"${gone}></span>`:'');
+  ? (gone?`<span class="addz algone" aria-hidden="true"${gone}>+ add</span>${alSaid(gone,true)}`:ADDZ)
+  : (gone?`<span class="algone"${gone}>${alSaid(gone,true)}</span>`:'');
 /* [AL-LOOK] HIS ROUND-4 ANSWERS D3011, D3010 (30 Nov 26) — THE EMPTIED PLACES OF ONE ROW: a man taken off a sim seat, or
    off a row that keeps other people (a desk with two, a Ground or Common Programme row, a sim's extras), leaves the
    puck's corner mark on a small empty place after the people still on the row, on every page (on the board, a sim's
@@ -846,7 +861,7 @@ export function rowGone(one:Array<[string,any]>,lists:Array<[string,any]>):strin
   return out
 }
 /* …each drawn as the small empty place where the man was, the same element a desk with no "+ add" box keeps (goneTail) */
-export const goneSpots=(attrs:string[])=>attrs.map(a=>`<span class="algone" aria-hidden="true"${a}></span>`).join('')
+export const goneSpots=(attrs:string[])=>attrs.map(a=>`<span class="algone"${a}>${alSaid(a,true)}</span>`).join('')
 export function lCell(inner:any,fillKey:any,ed:any,cls:any,gone?:string){
   const live=!!(ed&&fillKey);
   return `<div class="ppl ${cls||''}"${live?` data-fill="${fillKey}"`:''}>${inner||''}`

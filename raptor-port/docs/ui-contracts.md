@@ -1047,6 +1047,15 @@ below, this wins; they are kept for their history and marked.**
   colour (D3017).
 - **A changed puck:** the bare number in its corner (solid newest, hollow dotted waiting); an older one a 5px dot in its
   colour (D2619, D2974, D2737). The number stays in the one `.seat[data-alc]::after` rule the drag veil depends on.
+- **What a screen reader hears** (D3066, answering D3064): after a marked puck's name, behind a comma, "changed in AL10"
+  (newest, and older though the screen shows a dot) or "changed, waiting to go out as AL11"; an emptied place "Empty,
+  changed in AL10" in the same forms, never naming the man taken off — Edit Schedule, View-only Sched (working copy,
+  issued face, a look back) and the board alike. A visually hidden `.alsr` span (`html.ts alSaid`, the Logic page's
+  hidden-text style) read from the attribute the seat or place draws, so only the drawn mark is spoken; no mark, no span
+  (an unmarked week draws as before). Each corner number's `content` is followed by its empty-alternative form
+  (`content:attr(data-alc) / ""`), so the number is not read twice; a browser without that form keeps the number and
+  reads both. The small emptied place is no longer hidden from a screen reader; the "+ add" box stays hidden, its words
+  after it. `al-spoken.test.tsx`.
 - **An emptied place keeps a mark** (D2975, overruling D91 below): a cockpit seat, a desk, a sim seat, a man off a row
   that keeps others — the puck's corner mark (hollow number, number, dot): on an emptied desk's "+ add" box where it can
   be filled (D2980), else a small empty place (`.algone`) after the people still on the row (D3010, D3011); on the
