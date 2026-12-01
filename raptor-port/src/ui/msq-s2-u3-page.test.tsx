@@ -174,14 +174,16 @@ describe('D2654 E9h — a heading folded over a row he opened in it closes that 
 })
 
 describe('V13 — the search opens a heading whose group holds a match; cleared, each is as he left it', () => {
-  it('Kestrel opens 150, then types "Ranger": 142 opens on Ranger, 150 stays as he left it; cleared, 142 closed and 150 still open', async () => {
+  /* (re-pointed at U4 — D2647 / D2652 N13, his D2992–D2995: while the search is typed 150, with no match, is not drawn
+     at all — "a group with no match hides"; U3 drew it open on nothing. His fold of it is kept underneath, so clearing
+     still brings it back open, as he left it) */
+  it('Kestrel opens 150, then types "Ranger": 142 opens on Ranger, 150 — no match — hidden, his opening of it kept; cleared, 142 closed and 150 still open', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.fold(third.u150)
     await p.find('Ranger')
     expect(p.under('u142'), '142 open on its match').toEqual([PID.ranger])
-    expect(p.under(third.u150), '150 as he left it: open, its match none').toEqual([])
-    expect(p.$(`[data-fold="${third.u150}"]`)!.getAttribute('aria-expanded'), '150 still open').toBe('true')
+    expect(p.$(`[data-fold="${third.u150}"]`), '150 has no match: hidden while the search is typed (U4)').toBeNull()
     await p.find('')
     expect(p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), '142 as he left it').toBe('false')
     expect(p.under(third.u150), '150 as he left it').toEqual([PID.mako])
@@ -195,12 +197,14 @@ describe('V13 — the search opens a heading whose group holds a match; cleared,
     await p.find('Range')
     expect(p.under('u142'), 'the search changed: open on its match again').toEqual([PID.ranger])
   })
-  it('a 142 man\'s sign-in typed on 149\'s page opens nothing: Hunter\'s "ad2" (D2730 Q9)', async () => {
+  /* (re-pointed at U4 — D2647 / D2652 N13: 142, with no match, is not drawn at all while the search is typed; the page
+     says "Nobody matches." alone — still nothing of Hunter's sign-in given back, D2730 Q9) */
+  it('a 142 man\'s sign-in typed on 149\'s page shows nothing: Hunter\'s "ad2" (D2730 Q9) — 142 hidden, "Nobody matches."', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.find('ad2')
-    expect({ open: p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), rows: p.under('u142'), people: !!p.ownRow(PID.hunter) })
-      .toEqual({ open: 'false', rows: [], people: false })
+    expect({ fold: !!p.$('[data-fold="u142"]'), rows: p.under('u142'), people: !!p.ownRow(PID.hunter), nobody: p.$('#accNoMatch')?.textContent ?? null })
+      .toEqual({ fold: false, rows: [], people: false, nobody: 'Nobody matches.' })
   })
 })
 
@@ -234,7 +238,10 @@ describe('V15 — a master admin\'s page: his squadron open, the rest folded; no
   })
 })
 
-describe('decision 3 — the group holding his open row stays drawn open, whatever the search does', () => {
+/* (renamed at U4 — the orchestrator's decision 3 narrows U3's decision 3, D2647 / D2652 N13: the group holding his open
+   row is never FOLDED by the search, and comes back open when it is cleared; while a search with no match in it is
+   typed it is hidden, as a row his own search hides — the row held, its pick kept) */
+describe('decision 3, as narrowed at U4 — the group holding his open row is never folded by the search; hidden by a search with no match in it, it comes back open', () => {
   it('Kestrel finds Ranger, opens his row under the opened 142 and picks None; he clears the search: 142 stays open on the row, his pick kept, no note', async () => {
     signInAs('kestrel')
     const p = panel()
@@ -293,7 +300,9 @@ describe('decision 2 — the short row\'s markup carries no account id', () => {
 /* U3'S FIX ROUND 1 (the brief docs/superpowers/briefs/2026-11-30-msq-s2-u3-fix1-brief.md, faults B–E; fault A's tests
    stand beside msq-s2-rejudge10 §60). Each seen failing first on U3 as built, except where named "pin:". */
 describe('fix round 1, C — a search that hides the open row\'s man still keeps his group open, and its fold cancels the row (decision 3, D2654 E9h; Astra 1, the walkers\' F-L1)', () => {
-  it('Kestrel finds "Ranger", opens his row under 142 and picks None; he types "Osprey": the row is still held, "▾ 142" still open — on nobody, Ranger not drawn for it', async () => {
+  /* (re-pointed at U4 — the orchestrator's decision 3, D2647 / D2652 N13: "Osprey" matches nobody under 142, so 142 is
+     hidden while it is typed — U3 drew it open on nobody; the row is held all the same, its pick kept, no note) */
+  it('Kestrel finds "Ranger", opens his row under 142 and picks None; he types "Osprey": the row is still held, 142 — no match — hidden; cleared, the row back open, his pick in it', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.find('Ranger')
@@ -302,20 +311,25 @@ describe('fix round 1, C — a search that hides the open row\'s man still keeps
     expect(workOn('userrow'), 'the premise: counted').toBe(true)
     vi.mocked(HOOKS.toast).mockClear()
     await p.find('Osprey')
-    expect({ held: workOn('userrow'), open: p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), drawn: !!p.rowIn('u142', PID.ranger), notes: notes() })
-      .toEqual({ held: true, open: 'true', drawn: false, notes: 0 })
+    expect({ held: workOn('userrow'), fold: !!p.$('[data-fold="u142"]'), drawn: !!p.rowIn('u142', PID.ranger), notes: notes() })
+      .toEqual({ held: true, fold: false, drawn: false, notes: 0 })
     /* cleared, nothing dropped: the row back, open, his pick in it */
     await p.find('')
     expect({ row: !!p.rowIn('u142', PID.ranger)?.querySelector('.acc-edit'), pick: p.pressed('u149'), notes: notes() }).toEqual({ row: true, pick: 'none', notes: 0 })
   })
-  it('Kestrel opens 142, opens Ranger\'s row, picks None, types "Osprey" and folds 142: the row is cancelled unseen — not counted, nothing saved, no note; cleared, 142 is folded and his row, opened again, shows his line as stored', async () => {
+  /* (re-pointed at U4 — the orchestrator's decision 3: a search matching no one under 142 now hides it, so its heading
+     cannot be pressed; the case — his fold over a row his search has hidden — is reached with a search that matches
+     ANOTHER 142 man, "Saber" (142's master admin, on no 149 list), so 142 stays drawn, open on Saber alone, Ranger's row
+     held unseen. People and 150, with no match, hidden) */
+  it('Kestrel opens 142, opens Ranger\'s row, picks None, types "Saber" — another 142 man — and folds 142: the row is cancelled unseen — not counted, nothing saved, no note; cleared, 142 is folded and his row, opened again, shows his line as stored', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.fold('u142')
     await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
     await p.pickLine('u149', 'none')
-    await p.find('Osprey')
-    expect(p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), 'the premise: still open').toBe('true')
+    await p.find('Saber')
+    expect({ open: p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), rows: p.under('u142'), people: !!p.$('.od-head'), f150: !!p.$(`[data-fold="${third.u150}"]`) }, 'the premise: 142 drawn open on Saber alone; People and 150 hidden (U4)')
+      .toEqual({ open: 'true', rows: [PID.saber], people: false, f150: false })
     vi.mocked(HOOKS.toast).mockClear()
     await p.fold('u142')
     expect({ held: workOn('userrow'), line: levelIn(ACCT.ranger, 'u149', todayIso()), notes: notes() }).toEqual({ held: false, line: 'view', notes: 0 })
@@ -325,13 +339,17 @@ describe('fix round 1, C — a search that hides the open row\'s man still keeps
     await p.press(p.rowIn('u142', PID.ranger)!.querySelector('.acc-tap'))
     expect(p.pressed('u149')).toBe('view')
   })
-  it('pin: a row opened on People and hidden by the search holds no group open — Kestrel opens Hunter on People, types "Osprey": 142 stays folded', async () => {
+  /* (re-pointed at U4 — D2647 / D2652 N13: 142, with no match for "Osprey", is not drawn at all while it is typed; what
+     the pin holds — a row opened on People holds no group open — is read once the search is cleared) */
+  it('a row opened on People and hidden by the search holds no group open — Kestrel opens Hunter on People, types "Osprey": 142 hidden; cleared, 142 folded', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.press(p.ownRow(PID.hunter)!.querySelector('.acc-tap'))
     await p.pickLine('u149', 'view')
     await p.find('Osprey')
-    expect({ held: workOn('userrow'), open: p.$('[data-fold="u142"]')!.getAttribute('aria-expanded') }).toEqual({ held: true, open: 'false' })
+    expect({ held: workOn('userrow'), fold: !!p.$('[data-fold="u142"]') }).toEqual({ held: true, fold: false })
+    await p.find('')
+    expect(p.$('[data-fold="u142"]')!.getAttribute('aria-expanded'), 'cleared: 142 as he left it, folded').toBe('false')
   })
 })
 

@@ -784,6 +784,11 @@ ON these, don't route around them):
 
 ### The drift-seams — where two copies of one truth can split
 
+- **Admin → Users' one search (U4, his D2992–D2995, 30 Nov 26):** every group's "shows" reads its own matching rows
+  through the one matcher, whatever its fold state (R5, `ui/usersfilter-model.ts usersView` / `withPage`); every
+  on-page check reads the same placement (R7 — `ui/UsersPanel.tsx rowInView`, `listedNow`, `stillListed` via
+  `archOpenIn`); a new group (U5's three) joins the model's one `order`, never a hide of its own.
+
 **Where the wiring is a drift-seam** (two copies of one truth that a change can
 split — these are where this app's recurring bugs come from; touch one side and
 check the other):

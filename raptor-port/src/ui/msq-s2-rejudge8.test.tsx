@@ -357,7 +357,9 @@ describe('§45 — Give access put away', () => {
 
 /* ---- §46 THE LANDING BRINGS THE OPEN MAN INTO VIEW, AND CLOSES ONLY WHAT IT SHOULD ----
    A bell landing on the man whose row is open: listed with the search empty → the search cleared; found by the search as
-   it stands → kept; otherwise the search reads his callsign, so it finds him. A landing for another man closes the open
+   it stands → kept; otherwise the search cleared too (U4's fix round 1 — it once read his callsign, but since U3's folds
+   he is off every list with no search only where a tick hides him, which his callsign cannot undo, and since U4 a typed
+   search that matches nobody hides every group: the build brief's R9). A landing for another man closes the open
    row as his own act, silently, and leaves Give access as it is. A Filter tick is never touched. */
 describe('§46 — the landing on the open man, and on another', () => {
   it.each([false, true])('the bell brings the same open foreign row back after his own search hid it — ringed, his pick there, counted, no note (strict mode: %s; Astra-7 proof 2)', async strict => {
@@ -438,6 +440,42 @@ describe('§46 — the landing on the open man, and on another', () => {
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { setRing({ seq: 1, pid: PID.osprey, on: true }) })
     expect({ row: !!p.rowOf(PID.osprey), counted: workOn('userrow'), notes: anyRowNote() }).toEqual({ row: false, counted: true, notes: 0 })
+  })
+  /* FIX ROUND 1 OF U4 (the fresh Fable reader's finding 1 — its proof, made a test; the build brief's R9: landings clear
+     the search, so no group is hidden over the ringed row): where a tick hides the open man, his callsign in the search
+     cannot bring him into view (the search only narrows what the ticks leave) — and since U4 a typed search hides every
+     group with no match, so the page under the top row went to "Nobody matches." alone, behind a search he never typed.
+     The landing clears the search instead; the tick stays (whether a bell tap should clear a hiding tick is his question,
+     not this fix's) */
+  it('a Filter tick (Personnel) hides Osprey, whose row Kestrel has open with a sign-in typed; a bell line about Osprey lands — the search stays empty and no group is hidden: People, its Showing line and both folds drawn; the row held, counted, no note', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.open(PID.osprey)
+    await p.type('#accEdName', 'typed@mail')
+    await p.tick('seat:Personnel')
+    await p.press('#accFilter')
+    const at = () => ({
+      search: (p.$('#accFind') as HTMLInputElement).value, people: !!p.$('.od-head'), showing: !!p.$('#accShowing'),
+      folds: p.$$('[data-fold]').length, alone: !!p.$('#accNoMatch') && !p.$('#accList'), row: !!p.rowOf(PID.osprey),
+      counted: workOn('userrow'), notes: anyRowNote(),
+    })
+    const want = { search: '', people: true, showing: true, folds: 2, alone: false, row: false, counted: true, notes: 0 }
+    expect(at(), 'premise: no search, People with its Showing line, both folds, the tick hiding him, the row held').toEqual(want)
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { setRing({ seq: 1, pid: PID.osprey, on: true }) })
+    expect(at()).toEqual(want)
+  })
+  it('control: the same with no tick — the bell brings Osprey\'s open row into view with the search empty, every group drawn', async () => {
+    signInAs('kestrel')
+    const p = panel()
+    await p.open(PID.osprey)
+    await p.type('#accEdName', 'typed@mail')
+    vi.mocked(HOOKS.toast).mockClear()
+    await act(async () => { setRing({ seq: 1, pid: PID.osprey, on: true }) })
+    expect({
+      search: (p.$('#accFind') as HTMLInputElement).value, people: !!p.$('.od-head'), folds: p.$$('[data-fold]').length,
+      editor: (p.$('#accEdName') as HTMLInputElement | null)?.value ?? null, counted: workOn('userrow'), notes: anyRowNote(),
+    }).toEqual({ search: '', people: true, folds: 2, editor: 'typed@mail', counted: true, notes: 0 })
   })
 })
 

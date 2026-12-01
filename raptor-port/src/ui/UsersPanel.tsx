@@ -45,7 +45,9 @@ import {
 import { SESSION } from '../state/auth'
 import { me, pageUnit, adminOfUnit, isAdmin, pageOffered } from '../state/perms'
 import { todayIso, homeOn, unitById } from '../state/units'
-import { usersView, NO_FILTER, type UsersFilter, type UsersView, type UsersFold } from './usersfilter-model'
+import {
+  usersView, withPage, NO_FILTER, NO_CHOICES, ARCHIVED, type UsersFilter, type UsersView, type UsersFold, type FoldChoices, type PageGroup,
+} from './usersfilter-model'
 import { UsersFilterBox, ShowingLine, FILTER_ESC } from './UsersFilter'
 import { useEscRow, escCloses, escToTop, keysBack } from './sheetfocus'
 import { notify } from '../state/store'
@@ -1344,9 +1346,13 @@ const Cols = () => (
    page's one judging of the draw (useOpenWorkJudged), which closes the row there, silently, so no second writer can bring
    it back open; Give access is left as it is. And a landing on the man whose row is open brings him into view by the
    search: listed with the search empty → the search cleared (as before); else, where the search as it stands finds him
-   (`foundNow`) → kept (the seventh round); else → the search reads his callsign, so it finds him (Astra-7 #2, opus2-7 #3).
-   The Filter's ticks are never touched: where a tick hides him, his row stays held out of sight, as before (the plan's
-   §3).
+   (`foundNow`) → kept (the seventh round); else → the search cleared too (U4's fix round 1 — the fresh Fable reader's
+   finding 1, the build brief's R9). It read his callsign once (Astra-7 #2, opus2-7 #3), from before U3's folds; since
+   them every live man stands on some list with no search, so he is unlisted only where a Filter tick hides him — and the
+   search only narrows what the ticks leave, so his callsign could never bring him into view, and since U4 a typed search
+   hides every group with no match: the page under the top row went to "Nobody matches." alone, behind a search he never
+   typed. The Filter's ticks are never touched: where a tick hides him, his row stays held out of sight, as before (the
+   plan's §3; whether a bell tap should let go of a hiding tick is his question, not built).
    A LANDING ON A MAN IN ONE OF THE OTHER SQUADRONS' GROUPS OPENS HIS GROUP FOR HIM (U3 — his D2730 Q4's last branch, the
    brief's R8), as it opens the Archived fold for an archived man: a Plan line about a man of another squadron who stands
    on no list of the page's own (his Plan ended — "Plan of 149 ended", made a member, made a master admin, moved to 150)
@@ -1357,23 +1363,36 @@ const Cols = () => (
    the page's ONE write of open work the man to open (`openFor`, for this draw only — useOpenWorkJudged takes it under
    openWork's own check, never a second writer: the plan's §2.3). Ringed as every landing is (decision 6). */
 type Ring = { seq: number; pid: string; on: boolean; open?: true } | null | undefined
-/* what a landing does to the search: '' clears it, null keeps it, else it reads his callsign (the comment above) */
+/* what a landing does to the search: '' clears it, null keeps it — kept only where the open man is off the list with no
+   search yet found by the search as it stands; cleared wherever else (the comment above) */
 const landingSearch = (open: string | null, pid: string, listed: (pid: string) => boolean, found: (pid: string) => boolean): string | null =>
-  open !== pid || listed(pid) ? '' : found(pid) ? null : cs(pid)
+  open !== pid || listed(pid) || !found(pid) ? '' : null
 /* a new tap's writes to the page around the list — the search, the ticks (only where it opens his row), the Archived
    fold, his group (the comment above); a function of its own, so the hook's own control flow stays small (the code
    check) */
 type LandWrites = {
-  setFind: (v: string) => void; setArchOpen: (v: boolean | null) => void; setFilt: (f: UsersFilter) => void; setFolds: SetOf<Folds>
+  setFind: (v: string) => void; setFilt: (f: UsersFilter) => void; setFolds: SetOf<Folds>
   listed: (pid: string) => boolean; found: (pid: string) => boolean; landFold: (pid: string) => string | null
 }
+/* (THE ARCHIVED FOLD — U4's R3a: its two layers are the folds' own, under ARCHIVED. A landing sets his choice with no
+   search as the landing always set the fold: open for an archived man (R9 — so clearing a later search keeps it open),
+   shut for any other — kept as before U4, pinned by msq-s2-rejudge4 §22 — and lets go of his press on it during the
+   search as it stood, as a change of the search does. Only his own searches keep his choice across them: A5. And
+   wherever the landing changes the search, his presses on every group during the search as it stood are let go too, as
+   his own change of the search lets them go — none carried into a search he did not type: U4's fix round 1, the fresh
+   Fable reader's finding 1) */
 function landWrites(r: { pid: string; open?: true }, open: string | null, w: LandWrites): void {
   const to = r.open ? '' : landingSearch(open, r.pid, w.listed, w.found)
   if (to !== null) w.setFind(to)
   if (r.open) w.setFilt(NO_FILTER)
-  w.setArchOpen(P(r.pid) && P(r.pid).archived ? true : null)
+  const arch = !!P(r.pid)?.archived
   const u = w.landFold(r.pid)
-  if (u) w.setFolds(f => ({ tap: { ...f.tap, [u]: true }, q: {} }))
+  w.setFolds(f => {
+    const q = { ...f.q }
+    delete q[ARCHIVED]
+    const tap = { ...f.tap, [ARCHIVED]: arch, ...(u ? { [u]: true } : {}) }
+    return { tap, q: u || to !== null ? {} : q }
+  })
 }
 function useRingLanding(ring: Ring, open: string | null, w: LandWrites): { ringPid: string | null; closedNow: boolean; openFor: string | null } {
   const [ringSeen, setRingSeen] = useState(0)
@@ -1416,7 +1435,7 @@ function useRingLanding(ring: Ring, open: string | null, w: LandWrites): { ringP
 
 /* THE PAGE AROUND THE OPEN ROW, AS IT STOOD AT A DRAW (the third round — the Fable read 2 and 3): whether the row was on
    the list as drawn (`drawn` — rowInView), and what of the page is the admin's own to change — his search (`q`), the
-   Filter's ticks (`filt`), his tap on the Archived fold (`arch`: his tap, or null while the search decides it) — with the
+   Filter's ticks (`filt`), his choices on the Archived fold (since U4 in `fold`, the folds' two layers — below) — with the
    count of the open row's own writes that left it open (`wrote` — the archived row's Save name). Held by the page for the
    open row from the press that opened it (`SeenAt`, with whose row), and held again on every draw the row survives — a
    state value compared while drawing, as the squadron in view is held, never a ref read in a draw.
@@ -1440,8 +1459,9 @@ function useRingLanding(ring: Ring, open: string | null, w: LandWrites): { ringP
    asked again, and a short row holds no copy, so nothing else closed it. Saber gave Mako Plan of 149, opened Mako's short
    row, picked View (to LOWER the Plan), typed something else in the search — or went to another Admin card — and pressed
    Undo: Mako was off 149's list. Found again by the search, the row was drawn OPEN with no press, View picked, "not
-   saved" — and its Save GAVE View to a man who held nothing. So the page also remembers his search, his ticks and his
-   fold AS THEY STOOD WHEN THE ROW WAS LAST ON THE PAGE (`at`, held with the picture and carried while the row is out of
+   saved" — and its Save GAVE View to a man who held nothing. So the page also remembers his search and his ticks (his
+   fold no longer since U4's fix round 3 — ListAt, below) AS THEY STOOD WHEN THE ROW WAS LAST ON THE PAGE (`at`, held
+   with the picture and carried while the row is out of
    sight), and of a row that was out of sight at the last draw it asks, on every draw — the one that brings it back
    too: would he still be on the list as it stood then (`still` — stillListed, below)? Where not, the row closes, with
    no note: it was not on the page. A row its OWN write took off the list (the archived row's Save name, the search no
@@ -1464,21 +1484,31 @@ function useRingLanding(ring: Ring, open: string | null, w: LandWrites): { ringP
    left People, or come onto it (a Plan given unseen: fix round 2, the read of four on round 1) — is not "still listed":
    it closes, silently (stillListed); a press on a screen whose People no longer says of him what it showed, nothing
    redrawn, is refused with the note (UsersPanel's listedNow). A row ON the page when he is regrouped is still carried, R5.) */
-type PageAt = { drawn: boolean; shown: boolean; q: string; filt: UsersFilter; arch: boolean | null; fold: Folds; place: string | null; people: boolean; wrote: number; still: boolean }
-type ListAt = { q: string; filt: UsersFilter; arch: boolean | null; place: string | null; people: boolean }
+/* (U4 — R3a: THE ARCHIVED FOLD'S TWO LAYERS ARE THE FOLDS' OWN, under ARCHIVED — his choice with no search, and his press
+   during the search as it stands. So PageAt's `fold` carries them, and his press on "▾ Archived" is his own act like any
+   fold's: a row it puts away is held, with no note. The list as it stood (ListAt) holds no fold, the Archived fold's
+   neither: the list as it stood is taken only where the row is on the page — pressed open, drawn, or opened by a landing,
+   which opens an archived man's fold for him (landWrites) — so an archived man's fold was open then, by his tap, a match,
+   a landing, or held open on his row (UsersPanel's archHeld); and whether he is still on that list is whether
+   the search and ticks as they stood still keep him in it (stillListed; U4's fix round 3 — round 2's narrow read,
+   finding 1: read without the hold, the fold open on his row by the hold alone was read as shut, and the row closed
+   silently, his typing lost, the moment anything put it out of sight)) */
+type PageAt = { drawn: boolean; shown: boolean; q: string; filt: UsersFilter; fold: Folds; place: string | null; people: boolean; wrote: number; still: boolean }
+type ListAt = { q: string; filt: UsersFilter; place: string | null; people: boolean }
 /* is this man's row among People's on this list — a man of the page's own, or a Plan holder of its squadron */
 const onPeople = (v: UsersView, pid: string | null): boolean => !!pid && v.groups.some(g => g.rows.includes(pid))
 type SeenAt = PageAt & { pid: string; at: ListAt | null }
 const hisOwnAsBefore = (was: PageAt, now: PageAt): boolean =>
-  was.shown === now.shown && was.q === now.q && was.filt === now.filt && was.arch === now.arch && was.fold === now.fold
+  was.shown === now.shown && was.q === now.q && was.filt === now.filt && was.fold === now.fold
   && was.wrote === now.wrote
-/* would the open row's man still be on the list, with his search, ticks and fold as they stood when his row was last on
-   the page — asked only of a row that was out of sight at the last draw (true otherwise: a row that was on the page was
-   on the list, and one that left it then is "left the list by no act of his", above) */
+/* would the open row's man still be on the list, with his search and ticks as they stood when his row was last on the
+   page — asked only of a row that was out of sight at the last draw (true otherwise: a row that was on the page was on
+   the list, and one that left it then is "left the list by no act of his", above). The Archived fold read as open: it
+   was open on his row when the list as it stood was taken (ListAt, above) */
 function stillListed(pid: string | null, seen: SeenAt | null, unit: string, today: string, openAt: string): boolean {
   if (!pid || !seen || seen.pid !== pid || seen.drawn || !seen.at) return true
   const v = usersView(unit, today, seen.at.q, seen.at.filt)
-  return rowInView(v, pid, seen.at.arch ?? (!!seen.at.q && v.archived.length > 0))
+  return rowInView(v, pid, true)
     && (seen.at.place === null || openPlace(v, pid, openAt) === seen.at.place)
     && seen.at.people === onPeople(v, pid)
 }
@@ -1553,7 +1583,7 @@ function useOpenWorkJudged(
       if (pickNowHeld(pid, on, t)) next = { ...next, row: { ...r, typed: { ...t, pick: null } } }
       /* (the list as it stood is taken afresh only on a draw the row is on the page; out of sight it is carried) */
       if (!was || was.drawn !== j.now.drawn || was.place !== j.now.place || was.people !== j.now.people || !hisOwnAsBefore(was, j.now))
-        see({ pid, ...j.now, at: j.now.drawn || !was ? { q: j.now.q, filt: j.now.filt, arch: j.now.arch, place: j.now.place, people: j.now.people } : was.at })
+        see({ pid, ...j.now, at: j.now.drawn || !was ? { q: j.now.q, filt: j.now.filt, place: j.now.place, people: j.now.people } : was.at })
     }
   }
   /* THE ROW A LANDING OPENS ("Edit on 142 →" — S2's step U3, his D2652 N5; useRingLanding's `openFor`): taken here, in
@@ -1889,12 +1919,14 @@ function pressAdd(a: AddWork, day: string, p: { addFound: () => void; addWrite: 
 const rowInView = (v: UsersView, pid: string | null, archOpen: boolean): boolean =>
   !!pid && (v.groups.some(g => g.rows.includes(pid)) || (archOpen && v.archived.includes(pid))
     || v.folds.some(f => f.rows.includes(pid)))
-/* THE OTHER SQUADRONS' FOLDS, HIS OWN (U3 — his D2629, D2652 N13 c; the brief's R1, R4): `tap` — his taps, each heading
-   folded until he opens it, kept while the page is mounted, as the Archived fold's is; `q` — his presses while the
-   search as it stands is typed, let go the moment it changes (the Archived fold's pattern, `archOpen`), so a heading the
-   search opened that he folds stays folded until the search changes. */
-type Folds = { tap: Record<string, boolean>; q: Record<string, boolean> }
-const NO_FOLDS: Folds = { tap: {}, q: {} }
+/* THE FOLDS, HIS OWN (U3 — his D2629, D2652 N13 c; the brief's R1, R4; the Archived fold's with them since U4 — R3a, A5,
+   under ARCHIVED): `tap` — his taps, each heading folded until he opens it, kept while the page is mounted; `q` — his
+   presses while the search as it stands is typed, let go the moment it changes, so a heading the search opened that he
+   folds stays folded until the search changes. Which is open is the model's one rule (usersfilter-model.ts foldIsOpen —
+   the group holding the open row; else, while a search is typed, his press during it, or a match or his tap; else his
+   tap), so clearing a search puts every fold back as he left it, the Archived fold included. */
+type Folds = FoldChoices
+const NO_FOLDS: Folds = NO_CHOICES
 /* where the page draws a man's row: People (`PEOPLE_AT`), or the squadron of a folded group */
 const PEOPLE_AT = ''
 /* WHERE THE OPEN ROW IS DRAWN — ONE OPENED ROW A PAGE (the U3 brief's decision 1 — the red team's Opus 3.1, his D2730 Q6's
@@ -1908,11 +1940,8 @@ function openPlace(v: UsersView, pid: string | null, at: string): string | null 
   if (at === PEOPLE_AT ? onPeople : v.folds.some(f => f.unit === at && f.rows.includes(pid))) return at
   return onPeople ? PEOPLE_AT : v.folds.find(f => f.rows.includes(pid))?.unit ?? null
 }
-/* IS A GROUP DRAWN OPEN: the group holding the open row, whatever the search does (R5, decision 3 — so clearing the
-   search drops nothing); else, while a search is typed, his press during it, or — none — a match in it (D2647's reading:
-   a match opens its heading) or his tap; else his tap (R4: cleared, each heading is again as he left it) */
-const foldOpen = (f: UsersFold, fo: Folds, searching: boolean, rowPlace: string | null): boolean =>
-  f.unit === rowPlace || (searching ? (fo.q[f.unit] ?? (f.matched || !!fo.tap[f.unit])) : !!fo.tap[f.unit])
+/* (IS A GROUP DRAWN OPEN — the page's own rule moved to the model at U4, one place: usersfilter-model.ts foldIsOpen;
+   read from the view's `order`) */
 /* THE OPEN ROW ON THE PAGE, FOR ESCAPE (useEscRow's `row`): named `place|pid` — the list its place names (People's, a
    group's, the Archived fold's), his row in it; else his row wherever the page draws it, the open one first */
 const ARCH_AT = '#'
@@ -2010,13 +2039,16 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   const [, setJudgedAgain] = useState(0)
   const judgeAgain = useCallback(() => setJudgedAgain(n => n + 1), [])
   const [find, setFind] = useState('')
-  /* the Archived group's fold: his own tap, or — while he has not tapped since the search changed — open exactly when
-     the search matches someone archived (the walk's design, Fable R7: the tap used to do nothing while a search matched) */
-  const [archOpen, setArchOpen] = useState<boolean | null>(false)
-  /* the other squadrons' folds, his own (Folds, above — U3), and where the open row was pressed open: People or a group
-     (`openAt` — openPlace, above: one opened row a page) */
+  /* the folds, his own (Folds, above — U3's, and since U4 the Archived fold's too, under ARCHIVED: his tap, and his press
+     during this search — the walk's design, Fable R7: a press folds it while a search matches; R3a: clearing the search
+     no longer wipes his tap), and where the open row was pressed open: People or a group (`openAt` — openPlace, above:
+     one opened row a page) */
   const [folds, setFolds] = useState<Folds>(NO_FOLDS)
   const [openAt, setOpenAt] = useState(PEOPLE_AT)
+  /* THE ARCHIVED FOLD HELD OPEN ON HIS OPEN ARCHIVED ROW (U4's fix round 2 — `archOver`, the archived man whose open row
+     the fold has been drawn on, or whose row he pressed open in it — fix round 3; read where the list is worked out,
+     below: `archHeld`) */
+  const [archOver, setArchOver] = useState<string | null>(null)
   /* "ADD A PERSON"'S TYPING IS THE PAGE'S RECORD'S (his D2826 — AddWork, above): what he typed, each field with its mark,
      written by functional writes, as the row's and Give access's are. The Post in box he never set shows today, worked
      out in this very draw (`addDay`) — that day is the box's value AND the date Add sends (the plan's §8 / §1.3): an
@@ -2074,7 +2106,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
     const v = usersView(pageUnit('own'), todayIso(), '', filt)
     return v.groups.some(g => g.rows.includes(pid)) ? null : v.folds.find(f => f.rows.includes(pid))?.unit ?? null
   }
-  const { ringPid, closedNow, openFor } = useRingLanding(p.ring, editing, { setFind, setArchOpen, setFilt, setFolds, listed: listedWithoutSearch, found: foundNow, landFold })
+  const { ringPid, closedNow, openFor } = useRingLanding(p.ring, editing, { setFind, setFilt, setFolds, listed: listedWithoutSearch, found: foundNow, landFold })
   /* (the row a landing opens is pressed open on People: one opened row a page, openPlace) */
   if (openFor && openAt !== PEOPLE_AT) setOpenAt(PEOPLE_AT)
   const openPid = closedNow ? null : editing, openOn = closedNow ? null : editOn
@@ -2118,18 +2150,38 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   /* THE FILTER (D2335, D2307): the rows a tick keeps, A to Z, never reordered (D322), inside the folded groups too; a
      master admin's Squadron ticks are retired (his D2654 E8 — ui/usersfilter-model.ts) */
   const unit = pageUnit('own'), today = todayIso()
-  const view = usersView(unit, today, q, filt)
-  const archShown = view.archived
-  const archOpenNow = archOpen ?? (!!q && archShown.length > 0)
-  /* where the open row is drawn (openPlace — one opened row a page), and which group is drawn open (foldOpen) */
-  const rowPlace = openPlace(view, editing, openAt)
+  const rows0 = usersView(unit, today, q, filt)
+  /* where the open row is drawn (openPlace — one opened row a page) */
+  const rowPlace = openPlace(rows0, editing, openAt)
   /* …AND WHERE THE OPEN ROW IS HELD while his search or a tick hides it (fix round 1 — the read of four's Astra 1, the
-     walkers' F-L1): its place on the list with no search and no tick. The group holding the open row stays drawn open
-     WHATEVER THE SEARCH DOES (decision 3) — a search that hides the row's man included: the row is still held, with what
-     he picked, so its heading stays open (on whatever the search leaves in it — the man it hides is not drawn for it),
-     and a press folding that heading closes the row as its Cancel does (his D2654 E9h), seen or not. */
+     walkers' F-L1): its place on the list with no search and no tick. The group holding the open row is never FOLDED by
+     the search (decision 3, as the orchestrator's decision 3 of U4 narrows it): a search that hides the row's man leaves
+     the row held, with what he picked, and its group open underneath — drawn, on whatever the search leaves in it, where
+     the search leaves anything in it; hidden, as the row is, where it leaves nothing (his D2647: a group with no match
+     hides), and back open on clearing. A press folding that heading closes the row as its Cancel does (his D2654 E9h),
+     seen or not. */
   const heldPlace = rowPlace ?? (editing ? openPlace(usersView(unit, today, '', NO_FILTER), editing, openAt) : null)
-  const isOpen = (f: UsersFold): boolean => foldOpen(f, folds, !!q, heldPlace)
+  /* THE PAGE'S ONE ORDERED LIST OF GROUPS (U4 — usersfilter-model.ts `order`; his D2647, D2652 N13, D2992–D2995): what
+     shows, what is open, "Nobody matches." and the two rules — the page draws exactly this. The requests waiting are
+     the Waiting list's own (waitingHere), never filtered by the search (D2992). */
+  /* …AND THE ARCHIVED FOLD IS HELD OPEN ON HIS OPEN ARCHIVED ROW THE SAME WAY (U4's fix round 2 — the narrow read of
+     round 1, findings A and B): an archived man's row has no place on the lists (openPlace: none), so the fold itself is
+     the held group (the model's `held`: ARCHIVED) from his press opening the row in it (toggle — fix round 3), or the
+     draw his open row is first drawn in it (a landing: `archOver`, set below once `drawn` is known), until the row is
+     closed, another's, or its man restored — or until his own press on
+     "▾ Archived" folds it over the row (pressArch: held and counted, R3a's pin; drawn on his row again, it is held
+     again). Nothing is written to his own choices (`folds`), so once the row is closed the fold is back as he left it,
+     whatever the search did meanwhile (R3, R7: "its fold state underneath kept"); and the hold is the row's, not one
+     path's: the search box, the row's own Save name out of the search, a landing — whatever hides the row or changes
+     the search, the fold is open on it when it is back. */
+  const archMan = editing && P(editing)?.archived ? editing : null
+  const archHeld = archMan !== null && archOver === archMan
+  const view = withPage(rows0, q, { waiting: waitingHere().length, folds, held: heldPlace ?? (archHeld ? ARCHIVED : null) })
+  const grp = (k: string): PageGroup => view.order.find(g => g.key === k)!
+  const people0 = grp('people'), arch0 = grp('archived')
+  const archShown = view.archived
+  const archOpenNow = arch0.open
+  const isOpen = (f: UsersFold): boolean => grp(`sqn:${f.unit}`).open
   /* is this man on the page's list at a press — PressAt's `listed`, above (the tenth round) — AND, FOR THE OPEN ROW, STILL
      WHERE THE SCREEN PRESSED SHOWED HIM (U3): a regrouping by no act of his (a Plan taken: People → his home's group) is
      drawn, and kept, on the next draw (openPlace, R5); but a press on a screen that still shows him where he no longer
@@ -2150,10 +2202,16 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
      the list of cards: PageAt, above) */
   const shown = !!p.shown
   const drawn = shown && rowInView(view, editing, archOpenNow)
+  /* (the Archived fold's hold, above: let go the moment the open row is no longer that archived man's — closed, another
+     man's, restored — so nothing of it outlives the row; taken where his open archived row is drawn in the fold (his
+     press on the row takes it itself, in the same write that opens the row — toggle, fix round 3). Written
+     during the draw, as `openAt` is for a landing: the page draws again at once with it.) */
+  if (archOver !== null && archOver !== archMan) setArchOver(null)
+  else if (drawn && archMan !== null && archOver !== archMan) setArchOver(archMan)
   /* (…and, while it is out of sight, whether its man would still be on the list as it stood when his row was last on the
      page — stillListed, above) */
   const still = stillListed(editing, seen, unit, today, openAt)
-  useOpenWorkJudged(work, setWork, setSeen, { closedNow, seen, now: { drawn, shown, q, filt, arch: archOpen, fold: folds, place: rowPlace, people: rowOnPeople, wrote, still }, shown, openAdd, openFor })
+  useOpenWorkJudged(work, setWork, setSeen, { closedNow, seen, now: { drawn, shown, q, filt, fold: folds, place: rowPlace, people: rowOnPeople, wrote, still }, shown, openAdd, openFor })
   useNoteAsPageGoes(work, drawn)
   /* closing a piece of open work, and running a press's write — pressPaths, above (the page at this press: PressAt) */
   const { closeRow, closeGive, addFound, rowWrite, giveWrite, addWrite, outsideWrite } = pressPaths(work, setWork, setSeen, {
@@ -2178,11 +2236,25 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
     const on = judgedNow(pid)
     if (!openWork('row', { pid, on, typed: typedFrom(on.shown) })) return
     setOpenAt(at)
+    /* (the Archived fold's hold passes to the man pressed, in this same write: his row is pressed in the fold as it is
+       drawn open, so the fold is open on it — taken on the next draw instead, the hold on the row closed would be let go
+       first, the fold drawn shut over the row just pressed, and the row closed with the note. U4's fix round 3 — round
+       2's narrow read, finding 2. Any other man's row: no hold.) */
+    setArchOver(P(pid)?.archived ? pid : null)
     /* (where it stands: the place pressed — none for an archived man's row, in the Archived fold alone) */
     const place = P(pid)?.archived ? null : at
     /* (…and whether the screen pressed shows him on People — PageAt's `people`) */
     const people = onPeople(view, pid)
-    setSeen({ pid, drawn: shown, shown, q, filt, arch: archOpen, fold: folds, place, people, wrote, still: true, at: { q, filt, arch: archOpen, place, people } })
+    setSeen({ pid, drawn: shown, shown, q, filt, fold: folds, place, people, wrote, still: true, at: { q, filt, place, people } })
+  }
+  /* THE ARCHIVED FOLD'S BUTTON (U4 — R3a): a press while a search is typed holds until the search changes (the walk's
+     design, Fable R7); otherwise it is his tap, kept across every later search (A5). Pressed while it is held open on
+     his open archived row (`archHeld`), the hold is let go first, so his press folds it over the row — the row held and
+     counted, as before (R3a's pin; fix round 2) */
+  const pressArch = () => {
+    const open = archOpenNow
+    if (open && archHeld) setArchOver(null)
+    setFolds(fo => (q ? { ...fo, q: { ...fo.q, [ARCHIVED]: !open } } : { ...fo, tap: { ...fo.tap, [ARCHIVED]: !open } }))
   }
   /* A HEADING PRESSED (U3): where the open row stands in that group and the press folds it, the row closes first as its
      Cancel does — nothing written, no note, what was picked dropped (his D2654 E9h, as recommended) — then the fold. A
@@ -2218,7 +2290,10 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
       openOn={mine ? editOn : null} typed={mine ? typed : null} onTyped={setRowTyped} ringed={ringPid === pid && ringAt === at}
       onToggle={() => toggle(pid, at)} onClose={closeRow} onStale={judgeAgain} listed={listedNow} afterWrite={rowWrite} />
   }
-  const nobody = !view.groups.some(g => g.rows.length)
+  /* PEOPLE'S OWN "Nobody matches." — under its column heads, only where People shows with no row: with no search typed,
+     a tick that empties it (his D2994: with no search a tick keeps People's lines). While a search is typed People with
+     no match is not drawn at all, and the page's own line stands alone (`view.nobody`) — so there is never a second. */
+  const peopleEmpty = people0.shows && people0.rows.length === 0
   return (
     <>
       {/* THE PAGE'S TOP ROW (his D2652 N13 i — the drawings s3-8-d-column, s2-10-p-waiting): the search, Filter and
@@ -2231,8 +2306,12 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
           {/* the app's line magnifier, as in every search box (owner D1127, 21 Oct 26 — never the coloured emoji) */}
           <div className="searchbox od-find"><SrchIcon /><input id="accFind" type="search" value={find} placeholder="Find a callsign or sign-in"
             aria-label="Find a callsign or sign-in" onChange={e => {
-              setFind(e.target.value); setArchOpen(null)
-              /* (his presses on the groups during the search as it stood let go — Folds' `q`) */
+              setFind(e.target.value)
+              /* (his presses on the groups during the search as it stood let go — Folds' `q`, the Archived fold's with
+                 them; his taps with no search kept, so clearing puts every fold back as he left it — U4's R3a, A5) */
+              /* (the Archived fold showing his open archived row stays open on it through the change — not by anything
+                 written here: it is held, as a squadron's fold is on its open row — `archHeld`, above; U4's fix round 2,
+                 in place of round 1's write of his choice with no search at this change) */
               setFolds(fo => (Object.keys(fo.q).length ? { ...fo, q: {} } : fo))
             }} /></div>
           <UsersFilterBox f={filt} onChange={setFilt} unit={unit} cats={view.cats} />
@@ -2273,15 +2352,34 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
           <hr className="adm-sep" />
         </>
       )}
-      <h4 className="adm-sub">Waiting for access</h4>
-      <Waiting give={work.give} onTyped={setGiveTyped} onOpen={openGive} onClose={closeGive} afterWrite={giveWrite} outsideWrite={outsideWrite} />
-      <hr className="adm-sep" />
-      <div className="od-head">
-        <h4 className="adm-sub">People · {view.people}</h4>
-      </div>
-      {view.line && <ShowingLine words={view.line} onClear={() => setFilt(NO_FILTER)} />}
+      {/* THE PAGE, DRAWN FROM THE MODEL'S ONE ORDERED LIST (U4 — usersfilter-model.ts `order`; his D2647, D2652 N13,
+          D2992–D2995; drawn s2-06, s2-07, j6-*, q1-rec-*, q2-recA-*, q3-rec-*, q4-rec-*): each group only where it shows,
+          its contents only where it is open; while a search is typed a group with no match is not drawn — heading, rows,
+          column heads and rule — and, nothing matching, "Nobody matches." stands alone. Waiting is never filtered: with
+          requests it stands whole, its rule under it (D2992). The order and its two rules: R1. */}
+      {grp('waiting').shows && (
+        <>
+          {/* (its own id: the gap under the top row is put right on it alone — postout.css, s2-10. No class of its own:
+              the Add form's heading is pinned to wear exactly this heading's look, msq-guard-g G3) */}
+          <h4 className="adm-sub" id="accWaitHead">Waiting for access</h4>
+          <Waiting give={work.give} onTyped={setGiveTyped} onOpen={openGive} onClose={closeGive} afterWrite={giveWrite} outsideWrite={outsideWrite} />
+        </>
+      )}
+      {/* RULE A, under Waiting while it shows */}
+      {view.rules.a && <hr className="adm-sep" />}
+      {view.nobody && <p className="adm-note" id="accNoMatch">Nobody matches.</p>}
+      {/* "PEOPLE · 10" — a plain heading, never a fold (N13 k); its count whole; its Showing line and column heads go
+          with it (his D2994) */}
+      {people0.shows && (
+        <>
+          <div className="od-head">
+            <h4 className="adm-sub">People · {view.people}</h4>
+          </div>
+          {view.line && <ShowingLine words={view.line} onClear={() => setFilt(NO_FILTER)} />}
+        </>
+      )}
       <div data-testid="acc-groups">
-        {nobody
+        {people0.shows && (peopleEmpty
           ? <div className="acc-list od-list" id="accList"><Cols /><p className="adm-note" id="accNoMatch">Nobody matches.</p></div>
           : view.groups.map((g, i) => (
             <div key={g.unit}>
@@ -2290,11 +2388,13 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
                 {g.rows.map(pid => row(pid))}
               </div>
             </div>
-          ))}
+          )))}
       </div>
-      {view.archivedAll > 0 && (
+      {/* THE ARCHIVED FOLD: on the page while an archived man passes the ticks, as before; while a search is typed only
+          where an archived man matches, open on him (his D2993); his choice kept across a search (R3a) */}
+      {arch0.shows && (
         <div className="od-arch" id="accArchived">
-          <button className="abtn" id="accArchToggle" aria-expanded={archOpenNow} onClick={() => setArchOpen(!archOpenNow)}>
+          <button className="abtn" id="accArchToggle" aria-expanded={archOpenNow} onClick={pressArch}>
             {archOpenNow ? '▾' : '▸'} Archived · {view.archivedAll}
           </button>
           {archOpenNow && (
@@ -2313,9 +2413,12 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
           look — "▸ 142 · 38 people" — in the one order (D2730 Q1), its live men under it as short rows with no grey number
           and no column heads (they wear no dots). A squadron with nobody live has none (decision 4). Seen only on this
           page, which only whoever may give access to its squadron reaches (D2635, D2381). */}
+      {/* RULE B, the page's rule above the folds: only where a fold shows and something of the page's own shows above it
+          (R1, F9 — the orchestrator's answer 3), so two rules never stand in a row; drawn j6-d-A-fold */}
+      {view.rules.b && <hr className="adm-sep" />}
       {view.folds.length > 0 && (
         <div data-testid="acc-folds">
-          {view.folds.map(f => {
+          {view.folds.filter(f => grp(`sqn:${f.unit}`).shows).map(f => {
             const open = isOpen(f)
             return (
               <div className="od-arch" key={f.unit}>
