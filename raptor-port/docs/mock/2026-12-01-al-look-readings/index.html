@@ -1,0 +1,208 @@
+<title>Amendment look questions</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/* One short column: the open questions one line each (linked), then a small card a question, most important first:
+   example, today, one picture with its colour key, A / B. Then the "on your iPhone" list. */
+:root{--bg:#f4f6f8;--card:#ffffff;--fg:#14181d;--mute:#56606b;--line:#d9dee4;--accent:#0f7fa6;--rec:#1d6b31;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--f-head:"Space Grotesk","Inter",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1216;--card:#161b21;--fg:#e8edf2;--mute:#9aa6b2;--line:#2a323b;--accent:#4cc3e6;--rec:#8fdca4;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px;overflow-x:hidden}
+.wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1{font-family:var(--f-head);font-size:1.35rem;margin:0}
+.top{color:var(--mute)}
+.top b{color:var(--fg)}
+.top ol{margin:6px 0 8px;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:5px}
+.top a{color:var(--accent)}
+.q{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+h2{font-family:var(--f-head);font-size:1.05rem;margin:0;text-wrap:balance}
+.n{color:var(--accent);margin-right:6px;font-weight:700}
+img{border:1px solid var(--line);border-radius:6px;width:100%;height:auto;display:block}
+.cap{color:var(--mute);font-size:.85rem;margin-top:-4px}
+.a{color:var(--rec);font-weight:600}
+.lab{font-weight:600;color:var(--fg)}
+.sub{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+/* the day's "Changed in" line, copied in the app's own look under a picture cut below it */
+.key{background:#1b1f25;border-radius:6px;padding:7px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:700 14px/1.3 var(--f-body);letter-spacing:.02em}
+.key .kl{color:#8b95a1;font-size:12px;letter-spacing:.12em}
+.key b{text-decoration:none}
+.key .nw{text-decoration-line:underline;text-decoration-style:solid;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.key .w{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.key .tg{color:#8b95a1;font-weight:600;font-size:12px}
+/* tap a picture: it opens full size over the page, with a Close button; the page stays where it was */
+.q img{cursor:zoom-in}
+.zoom{position:fixed;inset:0;z-index:10;background:#08090b;display:none;flex-direction:column;overscroll-behavior:contain}
+.zoom.on{display:flex}
+.zoom button{align-self:flex-end;margin:max(10px,env(safe-area-inset-top,0px)) 12px 6px;font:600 15px/1 var(--f-body);color:#fff;background:#2a323b;border:0;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+.zoom button:focus-visible{outline:2px solid #4cc3e6;outline-offset:2px}
+.zoom .sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:flex-start;justify-content:center;padding:6px 12px 24px}
+.zoom img{width:auto;max-width:none;border:0;border-radius:0;cursor:default}
+</style>
+<div class="wrap">
+<h1>The new amendment look: questions from last night's check</h1>
+<div class="top">Last night the new look was built and checked on the real app. These are the places where it had to read your words one way, or where it differs from the drawing you approved. Every picture is the new look on the real app, not yet live. The white rings and labels are mine, not the app's. Tap a picture to see it larger.<br>
+<b>Open now:</b>
+<ol>
+<li><a href="#q1">1. The first change moves the box being typed in down a line</a>: I recommend <b>A</b>, leave it.</li>
+<li><a href="#q2">2. A late request waiting to go out: colour its words?</a> I recommend <b>A</b>, coloured.</li>
+<li><a href="#q3">3. The other squadron's sim crew name has no box to type in</a>: I recommend <b>A</b>, leave it.</li>
+<li><a href="#q4">4. A sim row's name and its crew name share one mark</a>: I recommend <b>A</b>, keep one.</li>
+<li><a href="#q5">5. Stores all off and the remark deleted: two marks</a>: I recommend <b>A</b>, keep both.</li>
+<li><a href="#q6">6. An older late request on the Scheduler Board shows nothing</a>: I recommend <b>A</b>, leave it.</li>
+<li><a href="#q7">7. The last in-time line deleted</a>: I recommend <b>A</b>, no mark.</li>
+<li><a href="#q8">8. A man off a row that keeps others: a small empty place</a>: I recommend <b>A</b>, keep it.</li>
+<li><a href="#q9">9. The word "waiting" on the "Changed in" line</a>: I recommend <b>A</b>, keep it.</li>
+<li><a href="#q10">10. What a screen reader says for a changed puck</a>: I recommend <b>A</b>, add "changed in".</li>
+<li><a href="#q11">11a to 11c. Three small differences from your drawing</a>: I recommend <b>keep</b> 11a and 11b, <b>change back</b> 11c.</li>
+<li><a href="#iphone">On your iPhone: three things to look at</a>.</li>
+</ol>
+<b>Reply in one line, e.g. "all as recommended", or "2 B, 11c keep, the rest as recommended".</b></div>
+
+<section class="q" id="q1"><h2><span class="n">1</span>The first change makes the box you are typing in jump down a line: leave it?</h2>
+<div><span class="lab">Example:</span> Wednesday is published. Basher (instructor WSO, scheduler) changes VL's take-off from 10:35 to 10:30 on his phone. This happens once each amendment, at its first change.</div>
+<div><span class="lab">As built:</span> that first change adds the "Changed in AL1 waiting" line at the top of the day, so everything below, the box he is in too, moves down about one line. On a desktop it moves more, because the Amendments box appears too, as it always has. Typing it back moves it up again.</div>
+<img src="img/r1-moves.png" alt="Edit Schedule on a phone, before and after the first change: the new Changed in AL1 waiting line, and the take-off box lower down by one line">
+<div class="cap">Left before, right after. The dashed line is where the box was.</div>
+<div class="a">A (recommended): leave it. It happens once an amendment, the box moves with what he typed, and nothing is lost.</div>
+<div>B: keep room for the line on every published day, so nothing moves. Every published day then has a blank line's space until something changes.</div>
+</section>
+
+<section class="q" id="q2"><h2><span class="n">2</span>A late request waiting to go out: colour its words, or keep them grey?</h2>
+<div><span class="lab">Example:</span> Wednesday is published. Ranger (instructor pilot) files overseas leave for it. It waits under Unavailable until AL1 goes out. A few times a week.</div>
+<div><span class="lab">As built:</span> the two pages differ, and they must match. Edit Schedule shows "OL" grey with a lemon dotted line. View-only Sched's working copy shows "OL" itself in lemon.</div>
+<img src="img/r6-waiting-request.png" alt="Two rows of Unavailable: on Edit Schedule OL is grey with a lemon dotted line; on View-only Sched OL is lemon">
+<div class="key" aria-label="Wednesday's Changed in line: AL1 waiting"><span class="kl">CHANGED IN</span><b class="w" style="color:#F8F337">AL1</b><span class="tg">waiting</span></div>
+<div class="cap">Copied from that day's "Changed in" line: lemon is AL1, still waiting.</div>
+<div class="a">A (recommended): "OL" in lemon with the dotted line, on both pages, as every other waiting change looks.</div>
+<div>B: "OL" grey with the lemon dotted line, on both pages.</div>
+</section>
+
+<section class="q" id="q3"><h2><span class="n">3</span>The other squadron's crew name on a sim row has no box to type in: leave it?</h2>
+<div><span class="lab">Example:</span> Monday's sim row "SIMS (EXT SQN)" is flown by another squadron, so instead of pucks it shows their name, "EXT SQN". Rare.</div>
+<div><span class="lab">As built:</span> no page lets anyone type or change that name, on the week or the Scheduler Board. So its amendment mark, which is built, can never show.</div>
+<img src="img/r5-crew-name.png" alt="Scheduler Board: the SIMS (EXT SQN) row, its times, and EXT SQN as plain grey words with no box">
+<div class="key" aria-label="Monday's Changed in line: AL1 to AL5, AL6 the newest, AL7 waiting"><span class="kl">CHANGED IN</span><b style="color:#F8F337">AL1</b><b style="color:#FF9548">AL2</b><b style="color:#4FEBC8">AL3</b><b style="color:#D9B3FF">AL4</b><b style="color:#3DE86B">AL5</b><b class="nw" style="color:#19AFFE">AL6</b><b class="w" style="color:#FF7FC4">AL7</b><span class="tg">waiting</span></div>
+<div class="cap">The Scheduler Board on a desktop. Copied from Monday's "Changed in" line: the blue 13:45 was changed in AL6.</div>
+<div class="a">A (recommended): leave it. If a box to type it is ever added, the mark already works.</div>
+<div>B: build a way to type and change that name.</div>
+</section>
+
+<section class="q" id="q4"><h2><span class="n">4</span>A sim row's name and its typed crew name: one mark for both?</h2>
+<div><span class="lab">Example:</span> Monday is published. Basher (instructor WSO, scheduler) renames the sim row "SIMS (EXT SQN)". Rare.</div>
+<div><span class="lab">As built:</span> the row's name and the crew name "EXT SQN" share one mark. So "EXT SQN" turns the amendment's colour too, though it did not change.</div>
+<img src="img/q4-sim-row.png" alt="Scheduler Board: the SIMS (EXT SQN) row name and the EXT SQN crew name, both ringed">
+<div class="key" aria-label="Monday's Changed in line: AL1 to AL5, AL6 the newest, AL7 waiting"><span class="kl">CHANGED IN</span><b style="color:#F8F337">AL1</b><b style="color:#FF9548">AL2</b><b style="color:#4FEBC8">AL3</b><b style="color:#D9B3FF">AL4</b><b style="color:#3DE86B">AL5</b><b class="nw" style="color:#19AFFE">AL6</b><b class="w" style="color:#FF7FC4">AL7</b><span class="tg">waiting</span></div>
+<div class="cap">The two ringed words share one mark. Neither is changed in this picture.</div>
+<div class="a">A (recommended): keep one mark. Nothing changed is ever missed, and marking them apart means changing how the app records the day.</div>
+<div>B: mark each on its own.</div>
+</section>
+
+<section class="q" id="q5"><h2><span class="n">5</span>Stores all off and the remark deleted on one jet: two marks?</h2>
+<div><span class="lab">Example:</span> Wednesday is published. Basher (instructor WSO, scheduler) takes all the stores off a jet and deletes its remark. It goes out as AL1. Rare.</div>
+<div><span class="lab">As built:</span> two marks: a lemon line under the grey "Remarks" (1) and a short lemon line where the stores were (2).</div>
+<img src="img/r3-two-marks.png" alt="Edit Schedule on a phone: the grey Remarks hint with a lemon line under it, and below it a short lemon line where the stores were">
+<div class="key" aria-label="Wednesday's Changed in line: AL1 the newest"><span class="kl">CHANGED IN</span><b class="nw" style="color:#F8F337">AL1</b></div>
+<div class="cap">Copied from that day's "Changed in" line: lemon is AL1, the newest.</div>
+<div class="a">A (recommended): keep both. Two things went, so two marks, each the same as when it goes alone.</div>
+<div>B: one mark for the pair.</div>
+</section>
+
+<section class="q" id="q6"><h2><span class="n">6</span>An older late request on the Scheduler Board shows nothing: leave it?</h2>
+<div><span class="lab">Example:</span> Ranger's (instructor pilot) overseas leave went out in AL1. Later AL2 goes out with other changes. Basher (instructor WSO, scheduler) opens that day on the Scheduler Board. Most weeks.</div>
+<div><span class="lab">As built:</span> on the board "OL" shows no mark. On Edit Schedule and View-only Sched it stays lemon.</div>
+<img src="img/r4-older-request.png" alt="Scheduler Board: OL plain in its box; Edit Schedule: OL in lemon">
+<div class="key" aria-label="That day's Changed in line: AL1, AL2 the newest"><span class="kl">CHANGED IN</span><b style="color:#F8F337">AL1</b><b class="nw" style="color:#FF9548">AL2</b></div>
+<div class="cap">Copied from that day's "Changed in" line: lemon is AL1, orange AL2, the newest.</div>
+<div class="a">A (recommended): leave it. You chose that the board's request box keeps its own colours, and an older change has no line, so nothing is left to show there. The week pages still show it.</div>
+<div>B: colour "OL" lemon on the board too.</div>
+</section>
+
+<section class="q" id="q7"><h2><span class="n">7</span>The last in-time line deleted: no mark, or a short line?</h2>
+<div><span class="lab">Example:</span> Wednesday is published. Wave 1 has one in-time line left. Basher (instructor WSO, scheduler) deletes it, and it goes out as AL1. Now and then.</div>
+<div><span class="lab">As built:</span> the strip goes and nothing marks where it was. The "Changed in" line lists AL1.</div>
+<img src="img/intime-strip.png" alt="Edit Schedule on a phone: wave 1 with its strip of two in-time lines, ringed">
+<div class="cap">Wave 1's in-time lines, before any change. Delete the last one and the whole strip goes.</div>
+<div class="a">A (recommended): no mark, the same as a deleted row, which you chose to leave no mark.</div>
+<div>B: a short line where it was, as any emptied box gets.</div>
+</section>
+
+<section class="q" id="q8"><h2><span class="n">8</span>A man off a Common or Ground Programme row that keeps others: a small empty place. Right?</h2>
+<div><span class="lab">Example:</span> Wednesday is published. Basher (instructor WSO, scheduler) takes two men off a Common Programme row, leaving Blade and Comet (instructor pilots) on it. It goes out as AL1. Often.</div>
+<div><span class="lab">As built:</span> a small empty place for each man taken off, with the corner "1", as you chose for a simulator. A duty desk instead shows its "+ ADD" box with the "1".</div>
+<img src="img/q2-row-keeps-others.png" alt="Edit Schedule on a phone: Blade and Comet on a row, and two small empty places beside them each with a lemon 1">
+<div class="key" aria-label="Wednesday's Changed in line: AL1 the newest"><span class="kl">CHANGED IN</span><b class="nw" style="color:#F8F337">AL1</b></div>
+<div class="cap">Copied from that day's "Changed in" line: lemon is AL1, the newest.</div>
+<div class="a">A (recommended): keep it, the same as a simulator.</div>
+<div>B: a "+ ADD" box, as on a desk.</div>
+</section>
+
+<section class="q" id="q9"><h2><span class="n">9</span>"AL7 waiting" on the "Changed in" line: keep the word "waiting"?</h2>
+<div><span class="lab">Example:</span> Monday is at AL6, and Basher (instructor WSO, scheduler) has a change not yet published. Every time a change waits.</div>
+<div><span class="lab">As built:</span> the line ends "AL7 WAITING", dotted. On a phone that pushes it onto a second line; your drawing had "AL7" alone, on one line.</div>
+<img src="img/q1-waiting-word.png" alt="Edit Schedule on a phone: CHANGED IN AL1 to AL6 on the first line, AL7 WAITING on a second line">
+<div class="cap">The line is its own key: AL6 underlined is the newest, AL7 dotted is waiting.</div>
+<div class="a">A (recommended): keep "waiting", the app's own word for changes not yet out. A dotted line alone is easy to miss.</div>
+<div>B: just "AL7", dotted, as drawn; one line on a phone.</div>
+</section>
+
+<section class="q" id="q10"><h2><span class="n">10</span>What a screen reader says for a changed puck: add words?</h2>
+<div><span class="lab">Example:</span> Someone who cannot see the screen uses the iPhone's screen reader on View-only Sched. Only if anyone in the squadron uses one.</div>
+<div><span class="lab">As built:</span> it reads the ALL AVAIL puck as "ALL AVAIL 41 10". The "10" is said bare, with nothing saying it means AL10. An older amendment's small dot is not read at all.</div>
+<img src="img/r2-screen-reader.png" alt="View-only Sched on a phone, Friday: the ALL AVAIL puck with 41 and a pink 10 on its corner">
+<div class="cap">Friday's "Changed in" line is in the picture: pink AL10, underlined, is the newest.</div>
+<div class="a">A (recommended): it says "changed in AL10" after the name. The words are checked before they are built.</div>
+<div>B: leave it.</div>
+</section>
+
+<section class="q" id="q11"><h2><span class="n">11</span>Three small differences from the drawing you approved: keep, or change back?</h2>
+<div>Each shows on every published day with changes. The check measured them against your drawing.</div>
+<div class="sub"><div><span class="n">11a</span>A corner number on a puck in a row's second line reaches 1 pixel over the puck above it. Your drawing does the same. If that puck above had a warning ring, the number would cover a sliver of the ring's foot (not seen yet).</div>
+<img src="img/d1-corner-number.png" alt="View-only Sched on a phone: the pink 10 on the ALL AVAIL puck just touching the foot of Diesel's puck above">
+<div class="key" aria-label="Friday's Changed in line: AL1 to AL9, AL10 the newest"><span class="kl">CHANGED IN</span><b style="color:#F8F337">AL1</b><b style="color:#FF9548">AL2</b><b style="color:#4FEBC8">AL3</b><b style="color:#D9B3FF">AL4</b><b style="color:#3DE86B">AL5</b><b style="color:#19AFFE">AL6</b><b style="color:#FF7FC4">AL7</b><b style="color:#FF7FC4">AL8</b><b style="color:#FF7FC4">AL9</b><b class="nw" style="color:#FF7FC4">AL10</b></div>
+<div class="cap">Copied from Friday's "Changed in" line: the pink 10 is AL10, the newest; the yellow and blue dots are AL1 and AL6.</div>
+<div class="a">Keep (recommended): as drawn, and too small to see.</div>
+<div>Change: move the number clear of the puck above.</div></div>
+<div class="sub"><div><span class="n">11b</span>The Scheduler Board's "Changed in" line is 4 pixels shorter than in the drawing.</div>
+<img src="img/d3-board-key.png" alt="Scheduler Board on a phone: the Changed in line, AL1 to AL10 and AL11 waiting">
+<div class="cap">The line is its own key: AL10 underlined is the newest, AL11 dotted is waiting.</div>
+<div class="a">Keep (recommended): too small to see without measuring.</div>
+<div>Change back: as drawn.</div></div>
+<div class="sub"><div><span class="n">11c</span>A time someone emptied, inside the red "time missing" outline: its dotted waiting line is 1 pixel thick, the drawing's 1.5, like the lines round it. Too fine for a picture to show.</div>
+<div class="a">Change back (recommended): match the drawing and every other line.</div>
+<div>Keep: as built.</div></div>
+</section>
+
+<section class="q" id="iphone"><h2>On your iPhone: three things to look at</h2>
+<div>The check ran on a computer. Your iPhone draws lines and letters its own way, so these need your eye on the preview when it is ready.</div>
+<ul>
+<li><b>The dotted line:</b> on a day with a change waiting, "AL… waiting" and the changed words show a clear dotted line, not solid and not missing.</li>
+<li><b>The line under a hint:</b> on the Scheduler Board, empty a sim row's name on a published day. You should see only the short dotted mark, and no line under the grey hint words.</li>
+<li><b>Apple's letters:</b> the corner numbers and lines sit clear of the words, nothing cut off or overlapping.</li>
+</ul>
+</section>
+</div>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Picture, full size"><button type="button" id="zclose">Close</button><div class="sc" id="zsc"></div></div>
+<script>
+(() => {
+  /* the overlay's picture is made here, so the page never carries an image with nothing in it */
+  const z = document.getElementById('zoom'), zi = document.createElement('img'), zc = document.getElementById('zclose')
+  document.getElementById('zsc').appendChild(zi)
+  let back = null
+  const close = () => { z.classList.remove('on'); document.body.style.overflow = ''; if (back) back.focus() }
+  document.querySelectorAll('.q img').forEach(im => {
+    im.tabIndex = 0
+    /* the pictures are made at twice their size: shown at their own size, or the screen's width if that is wider */
+    const open = () => { back = im; zi.src = im.src; zi.alt = im.alt
+      const own = im.naturalWidth / 2
+      zi.style.width = own < innerWidth - 24 ? '100%' : own + 'px'
+      z.classList.add('on'); document.body.style.overflow = 'hidden'; zc.focus() }
+    im.addEventListener('click', open)
+    im.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open() } })
+  })
+  zc.addEventListener('click', close)
+  z.addEventListener('click', e => { if (e.target === z || e.target.classList.contains('sc')) close() })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && z.classList.contains('on')) close() })
+})()
+</script>
