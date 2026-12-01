@@ -176,3 +176,24 @@ for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const
     expect(g.above, 'the Role box\'s foot to the first squadron line, unchanged').toBe(12)
   })
 }
+
+/* HIS D3004 (1 Dec 26, U4's Q1 — "the older gap"): with nothing matching the search, the page's own "Nobody matches."
+   stands under the top row at the gap "Waiting for access" has there — 18px from the top row's foot to its box (the
+   Waiting heading's own rule, postout.css), not the 12 U4 built from q2-recA; on a desktop that puts its words 22px under
+   the top row, as the drawing s2-07 has them. Desktop and his iPhone's width alike. */
+for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as const) {
+  test(`D3004 at ${name}: "Nobody matches." 18px under the top row, the gap "Waiting for access" has`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.fill('#accFind', 'zzqq')
+    await page.waitForSelector('#admUsers > #accNoMatch')
+    const gap = await page.evaluate(() => {
+      const n = document.querySelector<HTMLElement>('#admUsers > #accNoMatch')!
+      const top = n.previousElementSibling as HTMLElement
+      return { after: top.className, gap: n.getBoundingClientRect().top - top.getBoundingClientRect().bottom }
+    })
+    expect(gap.after).toContain('od-top')
+    expect(Math.abs(gap.gap - 18), `gap ${gap.gap}`).toBeLessThanOrEqual(0.5)
+  })
+}

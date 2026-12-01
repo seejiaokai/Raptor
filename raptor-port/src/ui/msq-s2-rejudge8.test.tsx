@@ -428,7 +428,9 @@ describe('§46 — the landing on the open man, and on another', () => {
     await redraw()
     expect(state(), 'and on the next draw').toEqual({ rangerOpen: false, userrow: false, notes: 0, give: true, giveRole: 'main' })
   })
-  it('pin: a Filter tick hides the open man; a landing on him: his row stays held out of sight and counted, no note', async () => {
+  /* (re-pointed by his D3005, 1 Dec 26: the landing lets go of the tick that hides him, so his open row comes back into
+     view, still counted, no note — before it the row stayed held out of sight) */
+  it('a Filter tick hides the open man; a landing on him clears the tick (his D3005): his open row back in view, counted, no note', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.find(csOf(PID.osprey))
@@ -439,15 +441,15 @@ describe('§46 — the landing on the open man, and on another', () => {
     expect(p.rowOf(PID.osprey), 'premise: the tick hides him').toBeNull()
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { setRing({ seq: 1, pid: PID.osprey, on: true }) })
-    expect({ row: !!p.rowOf(PID.osprey), counted: workOn('userrow'), notes: anyRowNote() }).toEqual({ row: false, counted: true, notes: 0 })
+    expect({ row: !!p.rowOf(PID.osprey), counted: workOn('userrow'), notes: anyRowNote() }).toEqual({ row: true, counted: true, notes: 0 })
   })
   /* FIX ROUND 1 OF U4 (the fresh Fable reader's finding 1 — its proof, made a test; the build brief's R9: landings clear
      the search, so no group is hidden over the ringed row): where a tick hides the open man, his callsign in the search
      cannot bring him into view (the search only narrows what the ticks leave) — and since U4 a typed search hides every
      group with no match, so the page under the top row went to "Nobody matches." alone, behind a search he never typed.
-     The landing clears the search instead; the tick stays (whether a bell tap should clear a hiding tick is his question,
-     not this fix's) */
-  it('a Filter tick (Personnel) hides Osprey, whose row Kestrel has open with a sign-in typed; a bell line about Osprey lands — the search stays empty and no group is hidden: People, its Showing line and both folds drawn; the row held, counted, no note', async () => {
+     The landing clears the search instead; and since his D3005 (1 Dec 26) it lets go of the hiding tick too, so his open
+     row comes back into view, the Showing line going with the tick */
+  it('a Filter tick (Personnel) hides Osprey, whose row Kestrel has open with a sign-in typed; a bell line about Osprey lands — the search stays empty, the tick goes (his D3005): People and both folds drawn, his open row in view, counted, no note', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.open(PID.osprey)
@@ -463,7 +465,7 @@ describe('§46 — the landing on the open man, and on another', () => {
     expect(at(), 'premise: no search, People with its Showing line, both folds, the tick hiding him, the row held').toEqual(want)
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { setRing({ seq: 1, pid: PID.osprey, on: true }) })
-    expect(at()).toEqual(want)
+    expect(at()).toEqual({ ...want, showing: false, row: true })
   })
   it('control: the same with no tick — the bell brings Osprey\'s open row into view with the search empty, every group drawn', async () => {
     signInAs('kestrel')

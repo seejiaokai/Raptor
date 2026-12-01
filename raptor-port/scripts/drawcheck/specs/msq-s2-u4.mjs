@@ -362,5 +362,13 @@ export default {
       [...top, ...addForm, ...people, ...osprey]),
   ],
   // nothing kept yet: every difference goes to him first (D1426)
-  accepted: [],
+  accepted: [
+    /* his D3004 and D3006 (1 Dec 26, U4's Q1 and chat 227's question A): the page's own "Nobody matches." under the top row
+       takes the gap "Waiting for access" has (18 from the top row's foot, postout.css) — 6px lower than q2-recA draws it,
+       22px to its words on a desktop as s2-07, about 23 on a phone (not s2-07's 29, drawn with the unbuilt jumps row) */
+    { state: 'q2-nobody-d', part: 'nobody', check: 'place', build: 54, why: 'D3004 - the gap "Waiting for access" has, as s2-07 on a desktop' },
+    { state: 'q2-nobody-d', part: 'section', check: 'height', build: 70.5, why: 'D3004 - the section 6px taller with "Nobody matches." 6px lower' },
+    { state: 'q2-nobody-p', part: 'nobody', check: 'place', build: 98, why: 'D3006 - on a phone the gap "Waiting for access" has, not s2-07\'s 29' },
+    { state: 'q2-nobody-p', part: 'section', check: 'height', build: 114.5, why: 'D3006 - the section 6px taller with "Nobody matches." 6px lower' },
+  ],
 }

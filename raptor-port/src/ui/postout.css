@@ -65,6 +65,10 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
    on .od-top, which would also move the Add form and whatever else stands first (F8); with the form open the form's own
    rule stands above it, unchanged. The host's drawing check measures it, the Add form's place beside it. */
 #page-admin .od-top + #accWaitHead{margin-top:18px}
+/* …and the page's own "Nobody matches." where it stands straight under the top row (his D3004, 1 Dec 26 — U4's Q1: the
+   gap "Waiting for access" has, as the drawing s2-07 has it, not q2-recA's 12): the same 18, so either first line under
+   the top row stands at one gap; never the in-list line under People's column heads, never under the Add form's rule */
+#page-admin .od-top + #accNoMatch{margin-top:18px}
 /* (the form under the top row takes only the page's own looks — .adm-sub's heading, .adm-2col's fields, .acc-note's
    note, and .acc-acts for Add person · Cancel, the opened row's pair, so the same size by the same rule: lesson 103) */
 /* …spaced as the drawing s1-add2-a draws it (D1494, D1495 — the presser's measures, 26 Nov 26): the heading and fields

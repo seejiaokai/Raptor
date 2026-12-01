@@ -1370,9 +1370,11 @@ const landingSearch = (open: string | null, pid: string, listed: (pid: string) =
 /* a new tap's writes to the page around the list — the search, the ticks (only where it opens his row), the Archived
    fold, his group (the comment above); a function of its own, so the hook's own control flow stays small (the code
    check) */
+/* (`listed` and `landFold` read the page with no search under the ticks given: the ticks as they stand, or none — his
+   D3005, below) */
 type LandWrites = {
-  setFind: (v: string) => void; setFilt: (f: UsersFilter) => void; setFolds: SetOf<Folds>
-  listed: (pid: string) => boolean; found: (pid: string) => boolean; landFold: (pid: string) => string | null
+  setFind: (v: string) => void; setFilt: (f: UsersFilter) => void; setFolds: SetOf<Folds>; filt: UsersFilter
+  listed: (pid: string, f: UsersFilter) => boolean; found: (pid: string) => boolean; landFold: (pid: string, f: UsersFilter) => string | null
 }
 /* (THE ARCHIVED FOLD — U4's R3a: its two layers are the folds' own, under ARCHIVED. A landing sets his choice with no
    search as the landing always set the fold: open for an archived man (R9 — so clearing a later search keeps it open),
@@ -1380,13 +1382,19 @@ type LandWrites = {
    search as it stood, as a change of the search does. Only his own searches keep his choice across them: A5. And
    wherever the landing changes the search, his presses on every group during the search as it stood are let go too, as
    his own change of the search lets them go — none carried into a search he did not type: U4's fix round 1, the fresh
-   Fable reader's finding 1) */
+   Fable reader's finding 1)
+   (A TICK THAT HIDES HIM — his D3005, 1 Dec 26, U4's Q2: a tap on a man the Filter's ticks hide lets go of the ticks, as
+   it lets go of the search, so he shows, ringed; before it the tap rang nothing, U4's walk U34-alt-4b. Every tick goes,
+   not only the one hiding him, as the search goes whole (ruled D3007); ticks that leave him on the page stay, as the
+   ordinary landing keeps them. Read with no search, as `listed` is: a search alone never counts as a tick hiding him.) */
 function landWrites(r: { pid: string; open?: true }, open: string | null, w: LandWrites): void {
-  const to = r.open ? '' : landingSearch(open, r.pid, w.listed, w.found)
+  const ticksHide = !r.open && !w.listed(r.pid, w.filt) && w.listed(r.pid, NO_FILTER)
+  const f = r.open || ticksHide ? NO_FILTER : w.filt
+  const to = r.open ? '' : landingSearch(open, r.pid, pid => w.listed(pid, f), w.found)
   if (to !== null) w.setFind(to)
-  if (r.open) w.setFilt(NO_FILTER)
+  if (f !== w.filt) w.setFilt(NO_FILTER)
   const arch = !!P(r.pid)?.archived
-  const u = w.landFold(r.pid)
+  const u = w.landFold(r.pid, f)
   w.setFolds(f => {
     const q = { ...f.q }
     delete q[ARCHIVED]
@@ -2095,18 +2103,18 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   /* a bell's posting line landing here ([POSTOUT-RUN-NOTICE]) — useRingLanding, above: a landing for another man closes
      the open row, and says so for this draw (`closedNow`), in which the row is no longer the page's to judge — the page's
      one judging closes it (useOpenWorkJudged) */
-  const listedWithoutSearch = (pid: string): boolean =>
-    rowInView(usersView(pageUnit('own'), todayIso(), '', filt), pid, !!P(pid)?.archived)
+  const listedWithoutSearch = (pid: string, f: UsersFilter): boolean =>
+    rowInView(usersView(pageUnit('own'), todayIso(), '', f), pid, !!P(pid)?.archived)
   /* (…and whether the search as it stands finds him — his fold opened for him by the landing where he is archived) */
   const foundNow = (pid: string): boolean =>
     rowInView(usersView(pageUnit('own'), todayIso(), find.trim().toLowerCase(), filt), pid, !!P(pid)?.archived)
   /* (…and the other squadron's group to open for him: where he stands on no list of the page's own, with the search let
      go — R8, his D2730 Q4) */
-  const landFold = (pid: string): string | null => {
-    const v = usersView(pageUnit('own'), todayIso(), '', filt)
+  const landFold = (pid: string, ff: UsersFilter): string | null => {
+    const v = usersView(pageUnit('own'), todayIso(), '', ff)
     return v.groups.some(g => g.rows.includes(pid)) ? null : v.folds.find(f => f.rows.includes(pid))?.unit ?? null
   }
-  const { ringPid, closedNow, openFor } = useRingLanding(p.ring, editing, { setFind, setFilt, setFolds, listed: listedWithoutSearch, found: foundNow, landFold })
+  const { ringPid, closedNow, openFor } = useRingLanding(p.ring, editing, { setFind, setFilt, setFolds, filt, listed: listedWithoutSearch, found: foundNow, landFold })
   /* (the row a landing opens is pressed open on People: one opened row a page, openPlace) */
   if (openFor && openAt !== PEOPLE_AT) setOpenAt(PEOPLE_AT)
   const openPid = closedNow ? null : editing, openOn = closedNow ? null : editOn
