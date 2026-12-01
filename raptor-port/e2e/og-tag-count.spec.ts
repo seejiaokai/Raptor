@@ -112,8 +112,9 @@ const fmt = (b: { x: number; y: number; w: number; h: number }) => `x ${b.x.toFi
 
 function check(where: string, m: M, kind: 'OG' | 'ALn', dotted: boolean, phone: boolean) {
   expect(m.found, `${where}: a seat holding a count and wearing the tag exists`).toBe(true)
-  /* [AL-LOOK] (D2619): an amendment's corner mark says its number, "6", never "AL6" */
-  expect(m.look.content, `${where}: the tag is painted`).toMatch(kind === 'OG' ? /^"OG"$/ : /^"\d+"$/)
+  /* [AL-LOOK] (D2619): an amendment's corner mark says its number, "6", never "AL6"; D3066: silent to a screen reader
+     (`/ ""`), the seat's hidden words saying it; OG unchanged */
+  expect(m.look.content, `${where}: the tag is painted`).toMatch(kind === 'OG' ? /^"OG"$/ : /^"\d+" \/ ""$/)
   const t = m.tag, c = m.chip, p = m.puck, s = m.seat
   expect(c.w, `${where}: the count chip is there`).toBeGreaterThan(0)
   const apart = t.x + t.w <= c.x + 0.5 || t.y + t.h <= c.y + 0.5 || c.x + c.w <= t.x + 0.5 || c.y + c.h <= t.y + 0.5

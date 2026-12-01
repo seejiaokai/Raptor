@@ -59,8 +59,9 @@ for (const vp of [{ label: 'desktop', width: 1440, height: 900 }, { label: 'phon
       expect(r.filter(x => x.kind === 'waiting').length, `${where}: waiting changes are marked`).toBeGreaterThan(0)
       for (const x of r) {
         expect(x.on, `${where} ${x.slot} (${x.kind}): the mark adds nothing to the puck's edge`).toBe(x.off)
-        /* [AL-LOOK] step 4 (D2619): the newest and the waiting say their number alone — "1", "2", never "AL1" */
-        expect(x.tag, `${where} ${x.slot} (${x.kind}): the number in the seat's corner`).toMatch(/^"\d+"$/)
+        /* [AL-LOOK] step 4 (D2619): the newest and the waiting say their number alone — "1", "2", never "AL1"; D3066: its
+           spoken text is empty (the `/ ""`), the seat's hidden words saying "changed in AL1" in its place */
+        expect(x.tag, `${where} ${x.slot} (${x.kind}): the number in the seat's corner, silent to a screen reader`).toMatch(/^"\d+" \/ ""$/)
       }
     }
   })
@@ -84,7 +85,8 @@ for (const vp of [{ label: 'desktop', width: 1440, height: 900 }, { label: 'phon
         /* the painted box of the ::after, read by laying a copy of its look on a probe beside the seat */
         const p = document.createElement('span'); p.style.cssText = 'position:absolute;visibility:hidden'
         for (const k of ['width', 'height', 'padding', 'border', 'font', 'lineHeight', 'boxSizing'] as const) (p.style as any)[k] = (a as any)[k]
-        p.textContent = a.content === '""' || a.content === 'none' ? '' : a.content.replace(/^"|"$/g, '')
+        /* the drawn text only, never the empty spoken text after it (`/ ""`, D3066) */
+        p.textContent = /^"([^"]*)"/.exec(a.content)?.[1] ?? ''
         document.body.appendChild(p); const b = p.getBoundingClientRect(); p.remove()
         return { older: s.getAttribute('data-alo') === '1', content: a.content, bg: a.backgroundColor, radius: a.borderTopLeftRadius, w: b.width, h: b.height, seatW: r.width }
       }), root)
@@ -96,7 +98,7 @@ for (const vp of [{ label: 'desktop', width: 1440, height: 900 }, { label: 'phon
         expect(x.bg, `${where}: the dot in AL1's lemon`).toBe('rgb(248, 243, 55)')
         expect(x.radius, `${where}: a dot`).toBe('50%')
       }
-      for (const x of newest) expect(x.content, `${where}: the newest says its number`).toBe('"2"')
+      for (const x of newest) expect(x.content, `${where}: the newest says its number, silent to a screen reader (D3066)`).toBe('"2" / ""')
       expect(older[0].w, `${where}: the dot is narrower than the number`).toBeLessThan(newest[0].w)
       expect(older[0].h, `${where}: and lower`).toBeLessThan(newest[0].h)
     }
@@ -389,7 +391,7 @@ for (const [label, vp] of [['phone', PHONE], ['desktop', DESK]] as const) {
     expect(got.length, 'the issued face draws the emptied seat, marked').toBe(1)
     expect(got[0].w, 'a place of its own, never 0px').toBeGreaterThan(20)
     expect(got[0].h, 'as tall as a puck').toBeGreaterThan(10)
-    expect(got[0].mark, 'it wears the number').toBe('"1"')
+    expect(got[0].mark, 'it wears the number, silent to a screen reader (D3066)').toBe('"1" / ""')
     expect(got[0].manLeft, 'the man beside it starts after it, so the mark is not on him').toBeGreaterThanOrEqual(got[0].right)
   })
 
