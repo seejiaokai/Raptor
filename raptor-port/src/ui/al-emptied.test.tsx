@@ -352,6 +352,20 @@ describe('[AL-LOOK] D3015 — a jet\'s stores all taken off', () => {
 })
 
 describe('[AL-LOOK] step 3a — what draws nothing new', () => {
+  /* THE WALK'S FAULT 1 (1 Dec 26, docs/handpass/2026-12-01-al-look.md): read-only, the emptied seat was a bare `.seat`
+     with nothing in it — drawn 0px wide, so its corner mark landed on the corner of the man beside it, who had not
+     changed. It is the small empty place of its own (.algone, D3010) on every face that cannot be filled: View-only
+     Sched's issued face and working draft, and a look back on the week. The width itself is e2e/amendbatch.spec.ts's. */
+  it('walk fault 1: read-only, the emptied cockpit seat is a place of its own (.algone), never a 0px seat', () => {
+    walk(() => writeSlot(SEAT, ''), () => [])
+    const seat = (root: Element) => root.querySelector('.acrow .seat:not(:has(.puck))[data-alc]')
+    VWORK.add(MON); const draft = seat(viewFace()); VWORK.clear()
+    const look = seat(el(dayPreviewHTML(MON, alId(1), false)))
+    expect([seat(viewFace()), draft, look].map(e => state(e)), 'each face carries the seat\'s mark').toEqual(['O1', 'O1', 'N1'])
+    expect([seat(viewFace()), draft, look].map(e => e?.classList.contains('algone')), 'the issued face, the working draft, a look back on the week').toEqual([true, true, true])
+    expect(weekEdit().querySelector(`.seat.empty-slot[data-slot="${SEAT}"]`)?.classList.contains('algone'), 'Edit Schedule keeps its "+ FCP" box').toBe(false)
+  })
+
   it('table 15: a saved plan, a draft day — no emptied mark of either kind', () => {
     writeSlot(SEAT, ''); writeSlot(DESK, '')                 // a draft day
     expect(weekEdit().querySelectorAll('.algone,[data-alc],[data-aln]').length, 'draft day').toBe(0)

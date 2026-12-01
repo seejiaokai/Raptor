@@ -352,3 +352,44 @@ test('phone: the "Changed in" line wraps inside the day, its entries whole, no s
   expect(by('AL1').line, 'an earlier one: colour only').toBe('none')
   expect(by('AL1').fill, 'AL1 lemon').toBe(LEMON)
 })
+
+/* THE FULL CHECK'S WALK, 1 DEC 26 — ITS FAULTS 1 TO 3 (docs/handpass/2026-12-01-al-look.md), each read back where only a
+   real browser shows it. The signing used by every staging below. */
+async function publishMonday(page: Page) {
+  await page.evaluate(() => { const w = window as any; const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; w.setDayApproved(0, true) })
+}
+async function publishAL(page: Page) {
+  await page.evaluate(() => { const w = window as any; const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; w.publishALDay(0) })
+  await page.waitForTimeout(500)
+}
+
+for (const [label, vp] of [['phone', PHONE], ['desktop', DESK]] as const) {
+  /* FAULT 1 (his D2975, D3010): read-only, a man taken off a cockpit seat left a seat drawn 0px wide, so its corner mark
+     sat on the corner of the man beside him, who had not changed. The emptied seat is a place of its own now, the cockpit
+     seat's width: the mark is on it, and the man left keeps his column, clear of it */
+  test(`${label}: View-only Sched — an emptied cockpit seat is a place of its own, its mark never on the man beside it (walk fault 1)`, async ({ page }) => {
+    await page.setViewportSize(vp)
+    await login(page)
+    await go(page, 'editsched')
+    await publishMonday(page)
+    const key = await page.evaluate(() => {
+      const w = window as any
+      const k = [...document.querySelectorAll('#eWeek .day[data-day="0"] .seat[data-slot$=".p"]')].map(e => (e as HTMLElement).dataset.slot!)
+        .find(k => w.slotVal(k) && w.slotVal(k.replace(/\.p$/, '.w')))!
+      w.setSlotVal(k, ''); w.afterSchedMutate(); return k
+    })
+    expect(key, 'a jet with both seats filled').toBeTruthy()
+    await publishAL(page)
+    await go(page, 'viewsched')
+    const got = await page.evaluate(() => [...document.querySelectorAll('#vWeek .day[data-day="0"] .acrow .seat:not(:has(.puck))[data-alc]')].map(s => {
+      const r = s.getBoundingClientRect(), a = getComputedStyle(s, '::after')
+      const man = s.parentElement!.querySelector('.seat .puck')!.getBoundingClientRect()
+      return { w: r.width, h: r.height, right: r.right, manLeft: man.left, mark: a.content }
+    }))
+    expect(got.length, 'the issued face draws the emptied seat, marked').toBe(1)
+    expect(got[0].w, 'a place of its own, never 0px').toBeGreaterThan(20)
+    expect(got[0].h, 'as tall as a puck').toBeGreaterThan(10)
+    expect(got[0].mark, 'it wears the number').toBe('"1"')
+    expect(got[0].manLeft, 'the man beside it starts after it, so the mark is not on him').toBeGreaterThanOrEqual(got[0].right)
+  })
+}

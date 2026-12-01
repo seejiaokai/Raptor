@@ -638,6 +638,11 @@ export function slotCell(id:any,sev:any,key:any,kind:any,editable:any,flag:any,d
   /* preview: no data-slot, no data-drag — the key addresses the LIVE model */
   if(id) return `<span class="seat"${PV?'':` data-slot="${key}"`}${al}${editable?' data-drag="1"':''}>${puck(id,sev,false,flag,dash,trace,oil)}</span>`;
   if(editable) return `<span class="seat empty-slot" data-slot="${key}"${al}>+ ${kind}</span>`;
+  /* [AL-LOOK] THE WALK'S FAULT 1 (1 Dec 26; his D2975, D3010): read-only — View-only Sched's two faces, a look back —
+     a seat an amendment emptied is a place of its own (.algone, a puck's width in the cockpit: 03-week.css), so its
+     corner mark sits where the man was. As a bare empty `.seat` it was drawn 0px wide and its mark landed on the corner
+     of the man beside it, who had not changed. An empty seat with no amendment mark draws as before. */
+  if(/ data-al[cn]=/.test(al)) return `<span class="seat algone" aria-hidden="true"${al}></span>`;
   return `<span class="seat"${al}></span>`;
 }
 export function fmtT(s:any){const m=parseHM(s);return m==null?esc(s||''):hhmm(m);}

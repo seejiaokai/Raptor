@@ -677,6 +677,10 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
    the `.dragover` cell mark is the drag's own feedback. `body:not(.tdrag)` is
    a descendant-named rule, so toggling the marker restyles nothing itself
    (css-invalidation.test.ts). */
+/* a seat an amendment emptied, read-only ([AL-LOOK], his D2975, D3010; html.ts slotCell): the small empty place
+   (04-pucks-sections.css span.algone) takes the cockpit seat's own width here, as Edit Schedule's "+ FCP" box does, so
+   the man left in the other seat stays in his column and the corner mark sits on the emptied place, never on him */
+.acrow .seat.algone{width:var(--puck-w);flex:0 0 var(--puck-w)}
 body:not(.tdrag) .acrow .seat.empty-slot:hover{border-color:var(--accent);color:var(--accent)}
 .page.editing .acrow .seat[data-slot]{cursor:pointer}
 body:not(.tdrag) .page.editing .acrow .seat[data-slot]:hover .puck{outline:2px solid var(--accent);outline-offset:1px}
