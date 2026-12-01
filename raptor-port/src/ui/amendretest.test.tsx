@@ -650,6 +650,37 @@ describe('[AL-LOOK] step 3 — the words\' mark, read off the stylesheet', () =>
     for (const x of boxRules) for (const p of parts(x.sel)) if (/linear-gradient\(var\(--alc\)/.test(x.body) && !/repeating/.test(x.body)) expect(p).toContain(':not([data-alo])')
   })
 
+  /* HIS D3020 (the box keeps its grey hint; only the short mark shows): the HINT of a marked empty box — a sim's grey
+     "EP SIM", a remark box's "Remarks" — is never underlined itself. The word-underline rules outweighed the hint's
+     `text-decoration:none`, and the browser drew the line under the hint (the fix re-walk's case A/B pictures, Chromium
+     and WebKit, 1 Dec 26; the fix reads' Fable finding 3). Every rule that draws the amendment's line is tried against
+     a hinted empty <input> and <textarea>, newest, waiting and older; none may select it — and the same box with words
+     typed must still be selected, so the check is not empty. Failed before: the two word rules selected it. */
+  it('D3020: the hint of a marked empty box is never underlined — only typed words are', () => {
+    const lined = rules().filter((x) => /text-decoration\s*:\s*underline[^;]*var\(--alc\)/.test(x.body))
+    expect(lined.length, 'the line rules').toBeGreaterThan(0)
+    const box = (tag: 'input' | 'textarea', attrs: Partial<Record<string, string>>, typed: boolean) => {
+      const e = document.createElement(tag); e.className = 'ain alhemp'; e.setAttribute('placeholder', 'EP SIM')
+      for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v)
+      if (typed) e.value = 'NEW WORDS'
+      document.body.appendChild(e); return e
+    }
+    const selects = (e: Element) => lined.flatMap((x) => parts(x.sel)).filter((p) => !/::/.test(p)).filter((p) => e.matches(p))
+    for (const tag of ['input', 'textarea'] as const) {
+      for (const attrs of [{ 'data-alc': '1' }, { 'data-aln': '1' }, { 'data-alc': '1', 'data-alo': '1' }]) {
+        const hint = box(tag, attrs, false)
+        expect(hint.matches(':placeholder-shown'), `${tag} shows its hint`).toBe(true)
+        expect(selects(hint), `${tag} ${JSON.stringify(attrs)}: no line under the hint`).toEqual([])
+        hint.remove()
+      }
+      for (const attrs of [{ 'data-alc': '1' }, { 'data-aln': '1' }]) {
+        const words = box(tag, attrs, true)
+        expect(selects(words).length, `${tag} ${JSON.stringify(attrs)}: typed words keep their line`).toBeGreaterThan(0)
+        words.remove()
+      }
+    }
+  })
+
   /* HIS D3018 on the board: any other box an amendment emptied that has NO hint — its builder marks it `.alemp`
      (board-html.ts alEmp) — keeps the same short mark: the box's own background line where the words were, solid while
      the newest, dotted while waiting, the small dot once older; not while it is being typed in (:focus). A box the

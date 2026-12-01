@@ -528,6 +528,36 @@ test('the board: an emptied box with a hint wears the older dot once a later ame
   expect(got.hint, 'the hint keeps its own colour').not.toBe(LEMON)
 })
 
+/* THE FIX READS' FABLE FINDING 3 (D3020, 1 Dec 26): a blank marked box's grey hint ("EP SIM") was underlined itself — the
+   word rules outweighed the hint's own `text-decoration:none` — in Chromium and WebKit alike (the re-walk's case A/B
+   pictures). The hint stays plain, waiting and once out; only the short mark shows, as its background line. */
+test('the board: the hint of a blank marked sim label is never underlined, waiting or once out (fix-read finding 3)', async ({ page }) => {
+  await page.setViewportSize(DESK)
+  await login(page)
+  await go(page, 'editsched')
+  await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(800)
+  const key = await page.evaluate(() => ([...document.querySelectorAll('#schedBoard textarea.ain[placeholder][data-bfld]')].find(e => (e as HTMLTextAreaElement).value.trim()) as HTMLElement).dataset.bfld!)
+  await page.evaluate(() => (window as any).closeScheduler?.())
+  await publishMonday(page)
+  await page.evaluate(k => { const w = window as any; w.txtSet(k, ''); w.afterSchedMutate() }, key)
+  const read = (k: string) => page.evaluate(k => {
+    const e = document.querySelector(`#schedBoard [data-bfld="${k}"]`) as HTMLTextAreaElement
+    return { alc: e.getAttribute('data-alc'), aln: e.getAttribute('data-aln'), alo: e.getAttribute('data-alo'), shown: e.matches(':placeholder-shown'), line: getComputedStyle(e).textDecorationLine, bg: getComputedStyle(e).backgroundImage }
+  }, k)
+  await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(800)
+  const waiting = await read(key)
+  expect([waiting.aln, waiting.shown], 'waiting as AL1, the hint showing').toEqual(['1', true])
+  expect(waiting.line, 'no line under the hint while waiting').toBe('none')
+  expect(waiting.bg, 'the short dotted mark stays').toMatch(/repeating-linear-gradient/)
+  await page.evaluate(() => (window as any).closeScheduler?.())
+  await publishAL(page)
+  await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(800)
+  const out = await read(key)
+  expect([out.alc, out.alo, out.shown], 'AL1 out and newest, the hint showing').toEqual(['1', null, true])
+  expect(out.line, 'no line under the hint once out').toBe('none')
+  expect(out.bg, 'the short solid mark stays').toMatch(/linear-gradient/)
+})
+
 /* FIX ITEM 6 (D2618): a jet's stores chips took the amendment's colour AND its edge however old the change; an older
    change is colour only, the chip keeping its own edge */
 test('a jet whose stores changed in an older amendment: the chips in its colour, their own edge (fix 6)', async ({ page }) => {

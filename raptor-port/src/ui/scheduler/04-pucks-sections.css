@@ -661,9 +661,14 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
 :is(span,b,i,div,input,textarea):is([data-alc],[data-aln]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk) :is(button,.sb-grip,.reporting-feedback),
 :is(span,b,i,div):is([data-alc],[data-aln]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::before,
 :is(input,textarea):is([data-alc],[data-aln])::placeholder{-webkit-text-fill-color:currentcolor}
-:is(span,b,i,div,input,textarea)[data-alc]:not([data-alo]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk){
+/* THE HINT OF A MARKED EMPTY BOX IS NEVER UNDERLINED (his D3020; the fix reads' Fable finding 3, 1 Dec 26): a box showing
+   its grey hint ("EP SIM", "Remarks") has no words of its own, so the word line stays off it; the browser drew the line
+   under the hint itself (Chromium and WebKit), the hint rules' `text-decoration:none` weighing far less. The test sits in
+   a :where(), which weighs nothing, so no rule's weight changes for anything else (amendretest.test.tsx and
+   e2e/amendbatch.spec.ts hold it). */
+:is(span,b,i,div,input,textarea)[data-alc]:not([data-alo]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk):where(:not(:placeholder-shown)){
   text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
-:is(span,b,i,div,input,textarea)[data-aln]:not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk),
+:is(span,b,i,div,input,textarea)[data-aln]:not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk):where(:not(:placeholder-shown)),
 button.inpedit[data-aln],
 .sbi-ty[data-aln]{
   text-decoration:underline dotted var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
