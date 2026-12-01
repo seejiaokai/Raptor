@@ -4,7 +4,7 @@
   "dev": "p",
   "at": "end",
   "opt": {
-   "lit": "others",
+   "lit": "auto",
    "ring": "lit"
   }
  },
@@ -52,8 +52,23 @@
    true,
    true,
    true
+  ],
+  "band": 97
+ },
+ "rule": {
+  "lit": "others",
+  "line": 874,
+  "r": 0,
+  "T": 720,
+  "f": 1,
+  "heads": [
+   "people@-2504",
+   "outgoing@312",
+   "incoming@430",
+   "others@548"
   ]
  },
+ "extra": null,
  "read": {
   "seen": [
    "u6Jumps@109",

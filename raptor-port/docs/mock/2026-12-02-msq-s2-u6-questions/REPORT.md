@@ -47,6 +47,29 @@ The app has no jumps yet. The function draws them as the approved drawings do (`
 | `q2-rec-p` | B — recommended, phone | The page's end on the phone: "Others 1" lit (ringed) |
 | `q2-alt-p` | B — the other choice, phone | The same, "People 59" lit (ringed) |
 | `q0-top-d`, `q0-top-p` | none — for the builder | The built page from its top with the jumps drawn, nothing ringed |
+| `q2-mid-d`, `q2-mid-p` (v2) | B — recommended, part-way | 240px (desktop) and 252px (phone) short of the page's end: "Outgoing 1" lit (ringed), the rule itself deciding (`litNow`) — the lit jump stepping through the last groups before the end |
+| `q3-before-d` (v2) | C — before | Users open, the list under it (ringed); his pointer (the amber ring) on "Squadrons" |
+| `q3-gone-d` (v2) | C — the other choice (as the other Admin pages were drawn) | "Squadrons" pressed for real: the list has gone, every entry has moved up 138px, and his pointer, unmoved, now stands on "Data" |
+| `q3-stays-d` (v2) | C — recommended | "Squadrons" pressed for real: the list stays under "Users" (ringed), no jump lit; "Squadrons" is still under his pointer |
+
+## Version 2 (2 Dec 26, after the red team) — what was added and measured
+- **No new build:** the same bundle (`index-BgsJKOC5.js`) served again on 4756 and stopped; the same staged world.
+- **`q2-mid-*`:** card B's recommended rule is now written as one function in the kit (`u6-draw.mjs litNow`, the
+  brief's R7) and the pictures `q2-rec-*` and `q2-mid-*` are lit by it, not by hand. On 142's desktop page "Outgoing"
+  is lit from 216 to 264px short of the end; on the phone from 228 to 276px.
+- **Card C's three pictures:** the press on "Squadrons" is a real press; the pointer's ring is drawn at the place
+  "Squadrons" stood before it. Desktop only — a phone has no left column.
+- **Measured, for card A:** the pinned top row as drawn is a band **61px** high — 7.1% of the kit's 864-high screen,
+  8.4% of his real browser window (1536×730, the size the app's own pinned-part sweep uses for his PC). The phone's
+  two pinned rows as drawn are 97px (the approved drawing: 93).
+- **Measured, for the column:** with the list under "Users" the left column is **438px** high (four entries); a fifth
+  entry of today's size would make it about 504. The room under the top bar is about 790px on the kit's screen and
+  about 655px in his real window — so it fits with room to spare. Revision 1's "within a few pixels" was wrong.
+- **Card C's files were renamed after they were drawn** — `q3-rec-*` to `q3-gone-*`, `q3-alt-*` to `q3-stays-*`, so a
+  name says what the picture shows; the two listings still carry the old scene names inside. The script now writes
+  the new names.
+- **Pictures unchanged in what they show:** `q1-*`, `q2-rec-*`, `q2-alt-*`, `q0-*` were drawn again by the same script
+  and show the same thing.
 
 ## Seen while drawing — for the brief
 1. **A leaving and an arriving man are out of People** (his D3081): 142 has 61 on its roster, "People · 59". The jumps'

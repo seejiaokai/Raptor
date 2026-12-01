@@ -4,7 +4,7 @@
   "dev": "d",
   "at": "end",
   "opt": {
-   "lit": "others",
+   "lit": "auto",
    "ring": "lit"
   }
  },
@@ -40,8 +40,24 @@
     "n": "1"
    }
   ],
-  "barH": 57
+  "barH": 57,
+  "listH": 126,
+  "railH": 438
  },
+ "rule": {
+  "lit": "others",
+  "line": 864,
+  "r": 0,
+  "T": 799,
+  "f": 1,
+  "heads": [
+   "people@-2750",
+   "outgoing@329",
+   "incoming@435",
+   "others@541"
+  ]
+ },
+ "extra": null,
  "read": {
   "seen": [
    "u6Jumps@177",

@@ -52,8 +52,11 @@
    true,
    true,
    true
-  ]
+  ],
+  "band": 97
  },
+ "rule": null,
+ "extra": null,
  "read": {
   "seen": [
    "u6Jumps@109",

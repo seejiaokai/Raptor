@@ -40,8 +40,12 @@
     "n": "1"
    }
   ],
-  "barH": 57
+  "barH": 57,
+  "listH": 126,
+  "railH": 438
  },
+ "rule": null,
+ "extra": null,
  "read": {
   "seen": [
    "u6Jumps@177"
