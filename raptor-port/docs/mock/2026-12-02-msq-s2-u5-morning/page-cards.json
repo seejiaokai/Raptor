@@ -17,7 +17,7 @@
         },
         {
           "file": "D:/wt/s232-s2/raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/m1-a-search-cleared.png",
-          "cap": "Step 2. He clears the search (boxed): the page goes back to its top, and Hunter’s row is nowhere in sight."
+          "cap": "Step 2. He clears the search (boxed): the page goes back to its top, and Hunter’s row is nowhere in sight. (This was taken before the postings of card 65 were set up, so all 10 of 149’s men are still under People.)"
         },
         {
           "file": "D:/wt/s232-s2/raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/m1-b-open-row-further-down.png",
@@ -114,7 +114,11 @@
       "pics": [
         {
           "file": "D:/wt/a232-u6/raptor-port/docs/mock/2026-12-02-msq-s2-u6-questions/q1-rec-d-crop.png",
-          "cap": "A: halfway down the list, the search, Filter and \"+ Add a person\" (ringed) stay under the top bar."
+          "cap": "A (recommended): halfway down the list, the search, Filter and \"+ Add a person\" (ringed) stay under the top bar."
+        },
+        {
+          "file": "D:/wt/a232-u6/raptor-port/docs/mock/2026-12-02-msq-s2-u6-questions/q1-alt-d-crop.png",
+          "cap": "B (as approved): the same place in the list. The search, Filter and \"+ Add a person\" have scrolled away; only the jumps in the left column (ringed) stay."
         }
       ],
       "a": "The top row stays under the top bar, so he can search from anywhere. It costs a band 61px high, about 8% of his window.",
@@ -130,8 +134,16 @@
       "example": "Hunter (admin of 142) scrolls to the foot of his page, a few times a week, to see who is leaving and arriving. The last groups are short, so the end of the page shows the last five of People, then Outgoing, Incoming and From other squadrons, all at once. (The jumps are the short list under Users in the left column; each takes him to its group.)",
       "pics": [
         {
+          "file": "D:/wt/a232-u6/raptor-port/docs/mock/2026-12-02-msq-s2-u6-questions/q2-mid-d-crop.png",
+          "cap": "A (recommended), part-way: a little before the end, Outgoing comes onto the screen and \"Outgoing 1\" is lit (ringed)."
+        },
+        {
           "file": "D:/wt/a232-u6/raptor-port/docs/mock/2026-12-02-msq-s2-u6-questions/q2-rec-d-crop.png",
-          "cap": "A: at the end of 142's page, \"From other squadrons 1\" is lit (ringed), with the last five of People still at the top of the screen."
+          "cap": "A (recommended), at the very end: \"From other squadrons 1\" is lit (ringed), with the last five of People still at the top of the screen."
+        },
+        {
+          "file": "D:/wt/a232-u6/raptor-port/docs/mock/2026-12-02-msq-s2-u6-questions/q2-alt-d-crop.png",
+          "cap": "B: the same end of the page, but \"People 59\" is still lit (ringed), though most of the screen shows the other three groups."
         }
       ],
       "a": "Over the last screenful, the lit jump steps on to Outgoing, then Incoming, then From other squadrons at the very end, so it matches what he is looking at.",
