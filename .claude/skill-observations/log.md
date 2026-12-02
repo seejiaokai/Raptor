@@ -2847,3 +2847,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** The host sent an Edit (correcting a wrong line in the backlog) and the commit-and-push command in the same batch of parallel tool calls. The Edit was refused (the file had not been read in that session), the commit ran anyway and pushed the uncorrected line, with a commit message saying it had been corrected. A second commit fixed it.
 **Suggested improvement:** Never send a commit in the same parallel batch as an edit it depends on: edit, see it succeed, then commit; or have the commit step check for the corrected text first (`grep -q` the new line, else stop). A commit message never claims a correction the diff has not been checked to hold.
 **Principle:** Parallel tool calls do not stop on one another's failure; any step whose correctness depends on another step's success must run after it, not beside it.
+
+### Observation 1153: A drafted question card recommended against the owner's own newest ruling, with a straw other choice
+
+**Status:** OPEN
+**Date:** 2026-12-03
+**Session context:** chat 235, U6 on Admin → Users — four question cards (70–73) drawn by an Opus helper, reviewed by a fresh Fable (1152 is taken on another branch; numbered past it)
+**Skill:** New skill candidate: question-cards (drafting a card for the owner)
+**Type:** open-source
+**Phase/Area:** drafting the choices and the recommendation
+
+**Issue:** card 72's draft recommended keeping a count the owner had ruled the day before should change on a sibling page, and drew the other choice in a form nobody would pick (the new count with an unmarked list beneath). The fresh reviewer caught both; the coordinator turned the recommendation. A card also stated a page "says 9" when the app still showed 10.
+**Suggested improvement:** a card-drafting checklist with three checks before review: (1) the recommendation is checked against the owner's newest ruling on the same subject and says how it agrees or departs; (2) every other choice is the best version of that choice, one a person could reasonably pick; (3) every "today it shows" claim is read off the running app, and every "will show" is labelled as planned.
+**Principle:** A choice put to a decision-maker is only fair if each option is drawn at its strongest and the recommendation is tested against what they most recently decided.
