@@ -1,0 +1,148 @@
+<title>Document Button, Smaller</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one reading column; questions first, then each place as today | new pairs, phone above desktop */
+:root {
+  --bg: #f4f6f8; --panel: #ffffff; --ink: #121821; --muted: #5b6675; --line: #d9dee5;
+  --accent: #1d8fb8; --new: #2f9e5b; --q: #fff6d6; --qline: #e6c650;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --text: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --panel: #171d24; --ink: #e8edf2; --muted: #98a3b0; --line: #2a333d;
+  --accent: #4fc3e8; --new: #57c97a; --q: #2a2512; --qline: #8a7426; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --panel: #171d24; --ink: #e8edf2; --muted: #98a3b0; --line: #2a333d;
+  --accent: #4fc3e8; --new: #57c97a; --q: #2a2512; --qline: #8a7426; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--text); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 1.9rem; margin: 0 0 6px; }
+h2 { font-size: 1.35rem; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.12rem; margin: 0 0 6px; }
+h4 { font: 600 .74rem/1 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+p { max-width: 70ch; margin: 6px 0; }
+.lede { color: var(--muted); }
+.qs { display: grid; gap: 12px; margin-top: 16px; }
+.q { background: var(--q); border: 1px solid var(--qline); border-radius: 10px; padding: 12px 14px; }
+.q .num { font: 700 .95rem var(--display); margin-right: 6px; }
+.q .rec { font-weight: 600; }
+.q a, .toc a { color: var(--accent); }
+ul { margin: 6px 0; padding-left: 20px; max-width: 70ch; }
+li { margin: 3px 0; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0; font-size: .92rem; }
+.place { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 16px 0; }
+.when, .change { color: var(--ink); }
+.when b, .change b { color: var(--muted); font-weight: 600; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; align-items: start; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+figure { margin: 0; min-width: 0; }
+figure.today figcaption { color: var(--muted); }
+figure.new figcaption { color: var(--new); font-weight: 600; }
+figure.new .zoom { outline: 2px solid var(--new); outline-offset: 2px; }
+figcaption { font-size: .84rem; margin-top: 4px; }
+.zoom { display: block; width: 100%; padding: 0; border: 0; background: #0b0f13; border-radius: 6px; cursor: zoom-in; overflow: hidden; }
+.zoom img { display: block; width: 100%; height: auto; }
+.zoom:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.missing figcaption { color: var(--muted); font-style: italic; }
+#ov { position: fixed; inset: 0; z-index: 50; background: rgba(5,8,12,.92); display: flex; flex-direction: column; }
+#ov .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #e8edf2;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+#ov .cap { font-size: .9rem; min-width: 0; }
+#ov button.close { font: 600 1rem var(--text); padding: 8px 18px; border-radius: 8px; border: 1px solid #4a5563; background: #1b232c; color: #e8edf2; cursor: pointer; }
+#ov .img { flex: 1; overflow: auto; padding: 0 max(8px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)); }
+#ov img { display: block; margin: 0 auto; max-width: none; width: min(100%, 1100px); }
+@media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: no-preference) { .zoom img { transition: opacity .15s; } .zoom:hover img { opacity: .92; } }
+</style>
+<div class="wrap">
+<h1>The Document Button, Smaller</h1>
+<p class="lede">Your questions of 3 Dec on the one Document button: why so big, can it line up with “Pick a range”, is the paperclip a file, and do we need the word. Drawn on the real app, a few examples only, beside how each window looks today. Nothing is built yet. Tap any picture to zoom.</p>
+
+<h2>Look at now — 1 question</h2>
+<div class="qs">
+  <div class="q"><span class="num">Q5</span><b>The Document button as a page mark and the number of files, as wide as “Pick a range” and right under it, with Remarks taking the rest of the row?</b>
+    <p><b>When:</b> Ranger (a member) opens their own leave on the Leave War on his phone to add a doctor’s letter, or Saber (the scheduler) opens it at the desk to look at it. It happens on every leave that has a file, a few times a week.</p>
+    <p class="rec">Recommended: yes, as drawn. <a href="#a">See the pictures</a></p></div>
+</div>
+
+<h2>What changed from the 2 Dec drawing</h2>
+<ul>
+  <li>No word on the button. It shows a page mark, the same page drawing the Medical cards use, and the number of files in green: <b>3</b>. With no file yet it shows the page mark alone.</li>
+  <li>The button is exactly as wide as “Pick a range”, 90 points on a phone and on a desktop, and its right edge lines up with it. Before it was about 120.</li>
+  <li>It is 30 points tall, level with the first line of Remarks, the same height as the app’s Document button today. It no longer grows when Remarks grows.</li>
+  <li>The “till 23 Dec” tick sits on that same first line.</li>
+  <li>Remarks takes all the room that is left, wraps onto more lines and grows downwards.</li>
+</ul>
+
+<h2>One thing the pictures show</h2>
+<p>On a phone the “till 23 Dec” tick sits between Remarks and the button and takes about a quarter of the row (82 of 352 points). So the long sample remark wraps onto four lines on a phone, and onto two on a desktop. That is today’s tick taking its room, not the button. If you want Remarks wider on a phone, the tick could move. Say so and I will draw it.</p>
+<p class="lede">The remark “Dental appointment at the clinic, leave approved on the leave app” is a sample I typed in to show the room. The yellow dashed ring and the number 1 are my markers, not part of the app.</p>
+
+<h2>The examples</h2>
+<nav class="toc"><a href="#a">A. Leave waiting for approval, 3 files</a><a href="#b">B. The same window, no file yet</a><a href="#c">C. Approved leave, 1 file</a></nav>
+
+<section class="place" id="a">
+  <h3>A. Ranger’s own leave, waiting for approval, 3 files (Wed 23 Dec)</h3>
+  <p class="change"><b>Change:</b> today the three files sit on their own line under Remarks, each a chip with ✕, then “Add”. New: one button, page mark and “3”, right under “Pick a range”. A tap opens the viewer on the first file.</p>
+  <h4>Phone</h4>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/a-today-phone.png" alt="Today, phone: three file chips and Add on their own line under Remarks"></button><figcaption>Today</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/a-new-phone.png" alt="New, phone: one button, page mark and 3, under Pick a range"></button><figcaption>New</figcaption></figure>
+  </div>
+  <h4>Desktop</h4>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/a-today-desktop.png" alt="Today, desktop: three file chips and Add on their own line under Remarks"></button><figcaption>Today</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/a-new-desktop.png" alt="New, desktop: one button, page mark and 3, under Pick a range"></button><figcaption>New</figcaption></figure>
+  </div>
+</section>
+
+<section class="place" id="b">
+  <h3>B. The same kind of window before any file is added (Mon 21 Dec)</h3>
+  <p class="change"><b>Change:</b> today an empty leave shows the button with an up-arrow and the word “Document”. New: the page mark alone, not lit. A tap opens the phone’s or computer’s file picker.</p>
+  <h4>Phone</h4>
+  <div class="grid"><figure class="new"><button class="zoom" type="button"><img src="p/b-new-phone.png" alt="New, phone: the page mark alone, no number, under Pick a range"></button><figcaption>New</figcaption></figure></div>
+  <h4>Desktop</h4>
+  <div class="grid"><figure class="new"><button class="zoom" type="button"><img src="p/b-new-desktop.png" alt="New, desktop: the page mark alone, no number, under Pick a range"></button><figcaption>New</figcaption></figure></div>
+</section>
+
+<section class="place" id="c">
+  <h3>C. Ranger’s own approved leave, 1 file (14 Dec)</h3>
+  <p class="change"><b>Change:</b> this window has no “Pick a range”, so the button keeps the same 90 width it has in the other windows and stands at the row’s right end. Today the long file name is cut on a chip of its own under Remarks.</p>
+  <h4>Phone</h4>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/c-today-phone.png" alt="Today, phone: the file chip with its name cut, and Add, under Remarks"></button><figcaption>Today</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/c-new-phone.png" alt="New, phone: one button, page mark and 1, at the row's right end"></button><figcaption>New</figcaption></figure>
+  </div>
+  <h4>Desktop</h4>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/c-today-desktop.png" alt="Today, desktop: the file chip with its name cut, and Add, under Remarks"></button><figcaption>Today</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/c-new-desktop.png" alt="New, desktop: one button, page mark and 1, at the row's right end"></button><figcaption>New</figcaption></figure>
+  </div>
+</section>
+
+<h2>Still open from the 2 Dec page</h2>
+<p>Q1 to Q4 (the viewer’s Add file and Remove file, their row on a phone, whether Remove asks first, the paperclip beside Delete) are on the earlier page and unchanged by this.</p>
+</div>
+
+
+<div id="ov" hidden role="dialog" aria-modal="true" aria-label="Zoomed picture">
+  <div class="bar"><span class="cap" id="ovCap"></span><button class="close" type="button" id="ovClose">Close</button></div>
+  <div class="img"><img id="ovImg" alt=""></div>
+</div>
+<script>
+(function () {
+  var ov = document.getElementById('ov'), img = document.getElementById('ovImg'), cap = document.getElementById('ovCap'), last = null
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.zoom'); if (!b) return
+    var i = b.querySelector('img'); last = b
+    img.src = i.src; img.alt = i.alt; cap.textContent = i.alt; ov.hidden = false; document.getElementById('ovClose').focus()
+  })
+  function close() { ov.hidden = true; img.removeAttribute('src'); if (last) last.focus() }
+  document.getElementById('ovClose').addEventListener('click', close)
+  ov.addEventListener('click', function (e) { if (e.target === ov || e.target.classList.contains('img')) close() })
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) close() })
+})()
+</script>

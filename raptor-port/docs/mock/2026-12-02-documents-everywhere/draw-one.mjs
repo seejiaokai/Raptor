@@ -49,9 +49,9 @@ const CSS_V = `
 .bp-words{align-items:flex-start !important;flex-wrap:nowrap !important}
 .bp-words .bp-rmk{display:flex !important;flex:1 1 auto !important;min-width:0;align-items:flex-start;gap:8px}
 .bp-words .bp-rmk textarea{min-width:0 !important;max-width:none !important}
-.bp-words .bp-rmk .inped-tl{flex:0 0 auto;align-self:center}
+.bp-words .bp-rmk .inped-tl{flex:0 0 auto;align-self:flex-start;height:30px;display:inline-flex;align-items:center}
 .bp-words .bp-doc{flex:0 0 auto !important;margin-left:auto}
-.bp-words .d1-btn{height:44px;align-self:flex-start}
+.bp-words .d1-btn{height:30px;min-height:30px;padding-top:0;padding-bottom:0;align-self:flex-start;box-sizing:border-box}
 .bp-words .bp-doc{align-self:flex-start}
 `
 async function style(p) { await p.addStyleTag({ content: CSS + (process.env.VARIANT && process.env.VARIANT !== 'base' ? CSS_V : '') }) }
@@ -60,7 +60,7 @@ async function style(p) { await p.addStyleTag({ content: CSS + (process.env.VARI
 const CLIP_SVG = '<svg class="btnglyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>'
 const PAGE_SVG = '<svg class="btnglyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'
 async function propose(p) {
-  await p.evaluate(([CLIP_SVG0, PHONE, VARIANT, PAGE_SVG]) => {
+  await p.evaluate(([CLIP_SVG0, PHONE, VARIANT, PAGE_SVG, EMPTY]) => {
     const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 }
     const BASE = VARIANT === 'base'
     const CLIP_SVG = VARIANT === 'page' || VARIANT === 'compact' ? PAGE_SVG : CLIP_SVG0
@@ -76,7 +76,8 @@ async function propose(p) {
       const win = host.closest('[data-testid$="-sheet"], [data-testid="bid-picker"], .airpop, .bidsheet') || document
       const b = [...win.querySelectorAll('button')].find(x => /Pick a range/.test(x.textContent) && vis(x))
       if (b) window.__d1w = Math.round(b.getBoundingClientRect().width)
-      return window.__d1w || 120
+      /* a window with no "Pick a range" (an approved leave): its width as measured in the pending window, 90 at both sizes */
+      return window.__d1w || 90
     }
     /* one width for every state: the widest of "Document" and "12 files" as the button draws them (Fable: 8 characters) */
     const widthOf = (proto, host) => {
@@ -88,6 +89,7 @@ async function propose(p) {
       return Math.ceil(w)
     }
     const make = (proto, n, ro, host) => {
+      if (EMPTY) n = 0
       const b = proto.cloneNode(true)
       b.classList.remove('d1-hide', 'ro', 'rw')
       b.classList.add('d1-btn', ro ? 'ro' : 'rw'); b.classList.toggle('has', n > 0); b.removeAttribute('id')
@@ -147,6 +149,11 @@ async function propose(p) {
       t.style.width = Math.max(80, Math.floor(w)) + 'px'; t.style.flex = '0 0 auto'
       t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'
     }
+    if (!BASE) window.__d1dbg = [...document.querySelectorAll('.bp-words')].filter(vis).map(row => {
+      const q = s => row.querySelector(s), W = e => e ? Math.round(e.getBoundingClientRect().width) : null
+      const t = q('textarea'), cs = t && getComputedStyle(t), rs = getComputedStyle(row), ks = getComputedStyle(q('.bp-rmk'))
+      return { row: W(row), rowDisp: rs.display, rowWrap: rs.flexWrap, rmk: W(q('.bp-rmk')), rmkDisp: ks.display, rmkFlex: ks.flex, ta: W(t), taStyleW: t && t.style.width, taFlex: cs && cs.flex, taMax: cs && cs.maxWidth, taH: t && Math.round(t.getBoundingClientRect().height), doc: W(q('.bp-doc')), docH: Math.round(q('.bp-doc').getBoundingClientRect().height), btn: W(q('.d1-btn')), btnH: q('.d1-btn') && Math.round(q('.d1-btn').getBoundingClientRect().height), till: W(q('.inped-tl')), pick: window.__d1w }
+    })
     /* C — the viewer: "＋ Add file" and "Remove file", for whoever may change the entry (here: the admin) — the foot's left end on
        a desktop, a row of their own above the foot on a phone (Fable's recommendation) */
     const pop = document.querySelector('#docViewPop'); const box = pop && !pop.hidden && pop.querySelector('.docviewbox')
@@ -161,7 +168,7 @@ async function propose(p) {
       row.innerHTML = '<button type="button" class="abtn">＋ Add file</button><button type="button" class="abtn ghost">Remove file</button>'
       foot.prepend(row)
     }
-  }, [CLIP_SVG, PHONE, VARIANT, PAGE_SVG])
+  }, [CLIP_SVG, PHONE, VARIANT, PAGE_SVG, !!process.env.D1EMPTY])
 }
 /* the old marks' places, pointed at the new button */
 const remap = s => s
@@ -208,7 +215,9 @@ async function clip(p, name, sels, { pad = 12, vpad = 0, full = false } = {}) {
   await propose(p)
   sels = [].concat(sels).map(remap)
   await sleep(350)
-  const file = `${name}-${DEV}.png`
+  if (process.env.D1DBG) console.log('  dbg', name, JSON.stringify(await p.evaluate(() => window.__d1dbg || null)))
+  /* D1EMPTY (3 Dec 26): the same window drawn as it looks before any file is added */
+  const file = `${name}${process.env.D1EMPTY ? '-empty' : ''}-${DEV}.png`
   if (full) { await p.screenshot({ path: path.join(IMG, file) }); pics.push(file); console.log('  picture', file, 'whole screen'); return file }
   const box = await p.evaluate(([sels, pad, vpad]) => {
     const els = []
