@@ -349,7 +349,7 @@ export function AdminPage() {
             {/* THE MARK AT THE HEAD OF THE OPEN PAGE (S2's step U6 — his D3102; Pass 0 §8 answer 1): 1px, taking no room,
                 standing where Admin → Users' top row stands at rest; read by one watcher, only while Users is on his
                 screen, that says when the row is stuck under the top bar, so its hairline shows only then
-                (ui/UsersJumps.tsx useDeskTop). Here, not in Users' own section, whose first thing stays its top row
+                (ui/UsersJumps.tsx usePinnedTop). Here, not in Users' own section, whose first thing stays its top row
                 (msq-guard-g G3). */}
             <div className="od-stuckmark" id="accStuckMark" aria-hidden="true" />
             {/* ---- Users — the accounts ([ACCOUNTS], D166 (1), D204, 26 Sep 26): who can

@@ -26,7 +26,7 @@
 import { SrchIcon } from './icons'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { UsersJumps, useWide, useDeskTop } from './UsersJumps'
+import { UsersJumps, useWide, usePinnedTop } from './UsersJumps'
 import { PEOPLE, nameToId, archivedHolders } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { elogWhen } from '../engine/editlog'
@@ -2422,10 +2422,11 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   /* (drawn: on the list AND Users on his screen — a row is not on the page while another Admin card is, or, on a phone,
      the list of cards: PageAt, above) */
   const shown = !!p.shown
-  /* (a desktop's width — the list of jumps and the top row's band are a desktop's (S2's step U6, Pass B — R2; his D3102):
-     the root's pad and the hairline's watcher only while Users is on his screen at that width — ui/UsersJumps.tsx) */
+  /* (a desktop's width — the list of jumps and the top row's band are a desktop's (S2's step U6, Pass B — R2; his D3102);
+     on a phone the search and the row of jumps are pinned instead (Pass C2 — R8): the root's pad and the hairline's watcher
+     for whichever is pinned, only while Users is on his screen — ui/UsersJumps.tsx usePinnedTop) */
   const wide = useWide()
-  useDeskTop(shown && wide)
+  usePinnedTop(shown, wide)
   const drawn = shown && rowInView(view, editing, archOpenNow)
   /* (the Archived fold's hold, above: let go the moment the open row is no longer that archived man's — closed, another
      man's, restored — so nothing of it outlives the row; taken where his open archived row is drawn in the fold (his

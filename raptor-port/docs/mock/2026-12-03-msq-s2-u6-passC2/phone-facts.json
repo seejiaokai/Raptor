@@ -1,0 +1,137 @@
+{
+ "size": "phone",
+ "window": {
+  "w": 402,
+  "h": 874,
+  "dpr": 3,
+  "phone": true
+ },
+ "font": {
+  "family": "Inter Tight, sans-serif",
+  "set": 271.75,
+  "drawn": [
+   "Arial",
+   "Helvetica"
+  ]
+ },
+ "rest": {
+  "phone": true,
+  "y": 0,
+  "max": 2233,
+  "barFoot": 49,
+  "barVar": 49,
+  "part": {
+   "top": 135,
+   "bottom": 207,
+   "h": 72,
+   "left": 37,
+   "right": 365,
+   "position": "sticky"
+  },
+  "partBelowBar": 86,
+  "fill": {
+   "top": 119,
+   "bottom": 215
+  },
+  "stuck": false,
+  "hairline": null,
+  "head": {
+   "top": 68,
+   "bottom": 119
+  },
+  "pad": 142,
+  "padRule": "calc(var(--topbar-h, 0px) + 93px)"
+ },
+ "rest-head": {
+  "bad": [],
+  "back": true
+ },
+ "rest-fill-vs-head": {
+  "fillTop": 119,
+  "headFoot": 119,
+  "over": 0
+ },
+ "mid": {
+  "phone": true,
+  "y": 1117,
+  "max": 2233,
+  "barFoot": 49,
+  "barVar": 49,
+  "part": {
+   "top": 59,
+   "bottom": 131,
+   "h": 72,
+   "left": 37,
+   "right": 365,
+   "position": "sticky"
+  },
+  "partBelowBar": 10,
+  "fill": {
+   "top": 43,
+   "bottom": 141
+  },
+  "stuck": true,
+  "hairline": {
+   "top": 141,
+   "h": 1
+  },
+  "head": {
+   "top": -1049,
+   "bottom": -998
+  },
+  "pad": 142,
+  "padRule": "calc(var(--topbar-h, 0px) + 93px)"
+ },
+ "mid-band": {
+  "foot": 142,
+  "height": 93,
+  "padLessBar": 93
+ },
+ "mid-leak": {
+  "points": 651,
+  "bad": [],
+  "nBad": 0
+ },
+ "filter-mid": {
+  "top": 101,
+  "bottom": 400,
+  "h": 299,
+  "scrolls": false,
+  "inner": 297,
+  "foot": 874,
+  "clearOff": 474,
+  "clearReached": true,
+  "lastTickReached": true,
+  "clearBottom": 387
+ },
+ "filter-mid-leak": {
+  "points": 651,
+  "bad": [],
+  "nBad": 0
+ },
+ "filter-top": {
+  "top": 177,
+  "bottom": 476,
+  "h": 299,
+  "scrolls": false,
+  "inner": 297,
+  "foot": 874,
+  "clearOff": 398,
+  "clearReached": true,
+  "lastTickReached": true,
+  "clearBottom": 463
+ },
+ "filter-top-scrolled": {
+  "top": 101,
+  "bottom": 400,
+  "h": 299,
+  "scrolls": false,
+  "inner": 297,
+  "foot": 874,
+  "clearOff": 474,
+  "clearReached": true,
+  "lastTickReached": true,
+  "clearBottom": 387
+ },
+ "errors": []
+}

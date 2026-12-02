@@ -219,7 +219,32 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
   #page-admin .od-topwrap{display:block}
   #page-admin .od-addbtn{display:block;width:100%;margin:8px 0 12px}
   #page-admin .od-topwrap:last-child{margin-bottom:12px}
+  /* THE PINNED ROWS (U6 Pass C2 — the brief's R8; his D2652 way A, D1518; Pass 0 §3 S and §8 answer 1; the drawings
+     j6-p-149 at rest, j6-p-mid stuck): the search row and the row of jumps stay under the top bar while the list scrolls —
+     the wrapper itself sticks, its parent the Users section that spans the whole page (the Admin card clips, never hides:
+     15-admin-help.css). Its box sticks 10 under the bar; its fill, the card's own colour edge to edge, reaches 16 above it
+     — the card body's own padding, so at rest it stops at the "‹ USERS" head and never covers it, and stuck it reaches 6
+     up under the bar, where a rounding gap at some zoom shows the card and never a row (D1505, D1519) — and 10 under it;
+     the hairline under that, only while stuck (the one watcher — ui/UsersJumps.tsx usePinnedTop). At rest nothing moves:
+     the fill stops at "+ Add a person" 8 under the jumps (10 while the Add form is open, the form's own 10), on the card's
+     own colour, so nothing changes to the eye. Stuck, the band under the bar is the wrapper + 21 (93 at its 72, as drawn),
+     and the root's pad counts it once (R5). */
+  #page-admin #accTop>.od-topwrap{position:sticky;top:calc(var(--topbar-h,0px) + 10px);z-index:40;background:var(--panel)}
+  #page-admin #accTop>.od-topwrap::before{content:'';position:absolute;z-index:-1;left:-16px;right:-16px;top:-16px;bottom:-10px;background:var(--panel)}
+  #page-admin #accTop:not([data-stuck])>.od-topwrap:not(:last-child)::before{bottom:-8px}
+  #page-admin #accTop[data-stuck]>.od-topwrap::after{content:'';position:absolute;left:-16px;right:-16px;bottom:-11px;height:1px;background:var(--edge)}
+  /* THE FILTER PANEL UNDER THE PINNED ROWS (R8; [MSQ-S2-FILTER-CLIPPED]): pinned, it no longer scrolls with the page, so it
+     is no taller than the room from its top — the bar + 10 + the search row's 36 + its 6 — to the foot of what he can see
+     (--od-vis, the keys up included: usePinnedTop), 8 clear, and scrolls inside itself: every tick and "Clear" in reach at
+     zoom 200% on the shortest phone (Pass 0 §3 F: 187 and 324px out of reach before). At rest, before the rows stick, the
+     page scrolls it into place. */
+  #page-admin #accTop .od-fpanel{max-height:calc(var(--od-vis,100dvh) - var(--topbar-h,0px) - 60px);overflow-y:auto}
   #page-admin .od-rc{display:none}
   #page-admin .od-rw{display:inline}
   #page-admin .od-c{flex-basis:46px}
+}
+/* …AND ON A DESKTOP, WHERE THE TOP ROW IS PINNED TOO (his D3102 — 15-admin-help.css #accTop, Pass B): the same room, from
+   the panel's top when the row is stuck — the bar + 12 + 36 + 6 — to the foot of what he can see, 8 clear (U6 Pass C2) */
+@media (min-width:821px){
+  #page-admin #accTop .od-fpanel{max-height:calc(var(--od-vis,100dvh) - var(--topbar-h,0px) - 62px);overflow-y:auto}
 }

@@ -8,8 +8,9 @@
    through a portal, at a desktop's width only, on every Admin page (D3104).
    ON A PHONE (Pass C1 — the brief's §5 Pass C1, decision 6, R4; his D3126, card 70) the same part draws its other look:
    the row of jumps under the search, inside the top row's wrapper (UsersPanel), while Users is on his screen; its look
-   chosen from the widths it measures (usersfilter-model.ts phoneLook — never a screen width, decision 5). Not yet pinned
-   (Pass C2). */
+   chosen from the widths it measures (usersfilter-model.ts phoneLook — never a screen width, decision 5). PINNED (Pass
+   C2 — R8): the search row and the row of jumps stay under the top bar (postout.css), counted once in the root's pad
+   (usePinnedTop, below). */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HOOKS } from '../engine/hooks'
 import { litByPlace, litJump, holdStands, phoneLook, type Jump, type JumpKey, type PhoneLook } from './usersfilter-model'
@@ -25,6 +26,10 @@ const REST_MS = 120, LATEST_MS = 1500, WHITE_MS = 1000, FADE_MS = 300
    #accTop), its fill reaching 16 above it — so a few pixels up under the bar — and 12 under it, then the hairline: the band
    below the bar is the row + 25 (61 at the row's 36, as card A drew it). */
 const STUCK_AT = 12, BAND_EXTRA = 25
+/* THE PINNED ROWS ON A PHONE (Pass C2 — the brief's R8; Pass 0 §8 answer 1): the wrapper (the search row and the row of
+   jumps) sticks 10 under the bar (postout.css #accTop>.od-topwrap), its fill reaching 16 above it — so 6 up under the bar —
+   and 10 under it, then the hairline: the band below the bar is the wrapper + 21 (93 at its 72, as j6-p-mid draws it). */
+const STUCK_AT_PHONE = 10, BAND_EXTRA_PHONE = 21
 
 /* a desktop's width — from 821px, the page's own breakpoint (R2): drawn again as the window is drawn across it */
 export function useWide(): boolean {
@@ -39,10 +44,15 @@ export function useWide(): boolean {
 const calm = (): boolean => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const barOf = (): number => parseFloat(document.documentElement.style.getPropertyValue('--topbar-h')) || 0
 const rowOf = (): number => document.getElementById('accTop')?.getBoundingClientRect().height ?? 0
-/* THE FOOT OF WHAT IS PINNED (R5) — on a desktop the top bar and the stuck top row's band; one number, read where it is
-   needed, so R5's stopping line (the root's pad + a heading's G) and R7's line are the same line. On a phone (`row`) the
-   bar alone until Pass C2 pins the search and the jumps' rows (their height then joins it) */
-const pinFoot = (row: boolean): number => (row ? barOf() : barOf() + rowOf() + BAND_EXTRA)
+/* the phone's pinned part — the top row's wrapper (on a phone the top row itself is no box: postout.css) */
+const wrapEl = (): HTMLElement | null => document.querySelector<HTMLElement>('#accTop > .od-topwrap')
+const wrapOf = (): number => wrapEl()?.getBoundingClientRect().height ?? 0
+/* THE BAND UNDER THE BAR — what is pinned below the top bar: on a desktop the stuck top row's band, on a phone (`row`) the
+   pinned search and jumps' rows (Pass C2) */
+const bandOf = (row: boolean): number => (row ? wrapOf() + BAND_EXTRA_PHONE : rowOf() + BAND_EXTRA)
+/* THE FOOT OF WHAT IS PINNED (R5) — the top bar and the band under it; one number, read where it is needed, so R5's
+   stopping line (the root's pad + a heading's G) and R7's line are the same line, on both devices */
+const pinFoot = (row: boolean): number => barOf() + bandOf(row)
 
 /* THE PHONE'S LOOK, MEASURED (R4, decision 5; his D3126): each jump's width with its count and without, as the row draws
    the app's chip — read off a hidden measuring copy of the row, each jump at its own words' width — and the row's own
@@ -60,29 +70,59 @@ function measureRow(el: HTMLElement): { full: number[]; bare: number[]; row: num
   return { full, bare, row, gap: parseFloat(getComputedStyle(el).columnGap) || 6 }
 }
 
-/* THE PAGE'S OWN PLACES WHILE ADMIN → USERS IS ON A DESKTOP'S SCREEN (R5; his D3102; Pass 0 §8 answers 1 and 2):
-   - THE ROOT'S PAD — the bar plus the stuck band, on the root element, so the run, the bell's landing, the Add form's own
-     scroll and a row reached by Tab all stop under what is pinned, and a heading carries only G. The bar's part is the
-     bar's own variable, so a band appearing in the bar moves the pad with it; the band's part is measured on each draw.
-     Set only while Users is on his screen at a desktop's width; gone with it (the phone's is Pass C2's).
-   - THE HAIRLINE UNDER THE STUCK ROW, ONLY WHILE STUCK — one IntersectionObserver on a 1px mark above the row, its line
-     the bar + 12 where the row's box sticks: read once a crossing, never on scroll; built again when the bar's height
-     changes. Nothing at rest moves (D3006's 18px and the drawing checks' top-row box). */
-export function useDeskTop(on: boolean): void {
-  /* (measured after every draw, written only when it differs; taken off when Users leaves the screen or the page goes) */
-  useLayoutEffect(() => {
-    if (!on) return
-    const root = document.documentElement, pad = `calc(var(--topbar-h, 0px) + ${rowOf() + BAND_EXTRA}px)`
+/* THE PAGE'S OWN PLACES WHILE ADMIN → USERS IS ON HIS SCREEN (R5, R8; his D3102; Pass 0 §8 answers 1 and 2) — on a
+   desktop (`wide`) the stuck top row, on a phone the pinned search and jumps' rows (Pass C2):
+   - THE ROOT'S PAD — the bar plus the band under it, on the root element, so the run, the bell's landing, the Add form's
+     own scroll, a row reached by Tab and the keys' lift on a phone (kbscroll.ts) all stop under what is pinned, and a
+     heading carries only G. The bar's part is the bar's own variable, so a band appearing in the bar moves the pad with
+     it; the band's part is measured on each draw, and again whenever the pinned part's own height changes with no draw of
+     the page (on a phone the row of jumps turning two rows of two as the page is zoomed — its own watcher). Set only while
+     Users is on his screen; gone with it.
+   - THE HAIRLINE UNDER THE PINNED PART, ONLY WHILE STUCK — one IntersectionObserver on a 1px mark above it, its line the
+     bar + where its box sticks (12 on a desktop, 10 on a phone): read once a crossing, never on scroll; built again when
+     the bar's height changes. Nothing at rest moves (D3006's 18px and the drawing checks' top-row box).
+   - THE FOOT OF WHAT HE CAN SEE, for the Filter panel's room (R8; [MSQ-S2-FILTER-CLIPPED]): the visible screen's foot in
+     the layout's measure (the keys up shorten it), handed to the stylesheet on the top row as --od-vis. */
+export function usePinnedTop(on: boolean, wide: boolean): void {
+  const setPad = () => {
+    const root = document.documentElement, pad = `calc(var(--topbar-h, 0px) + ${bandOf(!wide)}px)`
     if (root.style.getPropertyValue('scroll-padding-top') !== pad) root.style.setProperty('scroll-padding-top', pad)
-  })
+  }
+  /* (measured after every draw, written only when it differs; taken off when Users leaves the screen or the page goes) */
+  useLayoutEffect(() => { if (on) setPad() })
   useLayoutEffect(() => {
     if (!on) return
     return () => { document.documentElement.style.removeProperty('scroll-padding-top') }
   }, [on])
-  useEffect(() => (on ? watchStuck() : undefined), [on])
+  useEffect(() => {
+    if (!on) return
+    const part = wide ? document.getElementById('accTop') : wrapEl()
+    const ro = part && typeof ResizeObserver === 'function' ? new ResizeObserver(() => setPad()) : null
+    if (part) ro?.observe(part)
+    const off = watchStuck(wide ? STUCK_AT : STUCK_AT_PHONE)
+    const unvis = watchVisible()
+    return () => { ro?.disconnect(); off?.(); unvis() }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- set up once a device and a page: setPad reads the page alone
+  }, [on, wide])
 }
-/* the hairline's one watcher (useDeskTop, above): on, it returns the function that takes it off */
-function watchStuck(): (() => void) | undefined {
+/* the visible screen's foot, kept on the top row while Users is on his screen (usePinnedTop, above) */
+function watchVisible(): () => void {
+  const top = document.getElementById('accTop')
+  if (!top) return () => {}
+  const vv = window.visualViewport
+  const put = () => {
+    const foot = vv ? vv.offsetTop + vv.height : window.innerHeight
+    top.style.setProperty('--od-vis', `${Math.round(foot)}px`)
+  }
+  put()
+  vv?.addEventListener('resize', put); vv?.addEventListener('scroll', put); window.addEventListener('resize', put)
+  return () => {
+    vv?.removeEventListener('resize', put); vv?.removeEventListener('scroll', put); window.removeEventListener('resize', put)
+    top.style.removeProperty('--od-vis')
+  }
+}
+/* the hairline's one watcher (usePinnedTop, above): on, it returns the function that takes it off */
+function watchStuck(stuckAt: number): (() => void) | undefined {
   const mark = document.getElementById('accStuckMark'), top = document.getElementById('accTop')
   if (typeof window.IntersectionObserver !== 'function' || !mark || !top) return undefined
   let io: IntersectionObserver | null = null, bar = -1
@@ -91,7 +131,7 @@ function watchStuck(): (() => void) | undefined {
     if (io && now === bar) return
     bar = now
     io?.disconnect()
-    const line = now + STUCK_AT
+    const line = now + stuckAt
     io = new window.IntersectionObserver(es => {
       for (const e of es) {
         const stuck = !e.isIntersecting && e.boundingClientRect.top < (e.rootBounds?.top ?? line)

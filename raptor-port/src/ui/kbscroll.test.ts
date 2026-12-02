@@ -550,3 +550,55 @@ describe('the Scheduler Board: the page first, then its list', () => {
     expect(b.getBoundingClientRect().bottom).toBe(H - KB - GAP)
   })
 })
+
+/* S2'S STEP U6, PASS C2 — THE PAGE'S OWN PINNED ROWS (Admin → Users on a phone: the search and the row of jumps stuck under
+   the top bar, counted once in the root's scroll-padding-top — ui/UsersJumps.tsx usePinnedTop; the brief's R5, Pass 0's
+   report §3 K and §8 answer 5, the coordinator's: "cure 1 is allowed, scoped exactly so — the page lift's ceiling becomes
+   the larger of the visible top and the root's own scroll-padding-top; where the root carries no pad nothing changes").
+   The stand-in keyboard as above; the root's pad given as the page gives it (the bar + the pinned rows: 146 here, his
+   iPhone at 100% in Pass 0's K). */
+describe('the root\'s own pad (a page with pinned rows under the bar) — the page lift\'s ceiling', () => {
+  const PAD = 146
+  afterEach(() => { document.documentElement.style.removeProperty('scroll-padding-top'); dropLifts() })
+  it('a box left under the pinned rows (the keys\' "next" arrow, or the phone\'s own pan), focused with the keys up: brought down to the rows\' foot and its clear strip', () => {
+    document.documentElement.style.setProperty('scroll-padding-top', PAD + 'px')
+    document.body.innerHTML = '<div id="pg"><input id="b"></div>'
+    const b = document.getElementById('b') as HTMLInputElement
+    place(b, 420, 40)
+    pageST = 300                                               // the box at 120–160: under the rows, whose foot is 146
+    keepAboveKeyboard(b, vvUp)
+    expect(b.getBoundingClientRect().top).toBe(PAD + GAP)
+    expect(pageST).toBe(300 - (PAD + GAP - 120))
+  })
+  it('a box taller than the room left keeps its top clear of the pinned rows, not of the bare visible top', () => {
+    document.documentElement.style.setProperty('scroll-padding-top', PAD + 'px')
+    document.body.innerHTML = '<div id="pg"><textarea id="b"></textarea></div>'
+    const b = document.getElementById('b')!
+    place(b, 400, 300)                                         // 400–700; the keys from 460
+    keepAboveKeyboard(b, vvUp)
+    expect(b.getBoundingClientRect().top).toBe(PAD + GAP)
+    expect(document.querySelector('[data-kbspacer]'), 'no room added below for a box that cannot rise further').toBeNull()
+  })
+  it('pin: a box low in the keys\' way rises to the keys\' edge as before, clear of the rows', () => {
+    document.documentElement.style.setProperty('scroll-padding-top', PAD + 'px')
+    document.body.innerHTML = '<div id="pg"><input id="b"></div>'
+    const b = document.getElementById('b') as HTMLInputElement
+    place(b, 666, 40)
+    keepAboveKeyboard(b, vvUp)
+    expect(b.getBoundingClientRect().bottom).toBe(H - KB - GAP)
+  })
+  it('pin: where the root carries no pad, nothing changes — a box above the visible top is left, a box in sight is left, a tall box keeps its top at the visible top and its strip', () => {
+    document.body.innerHTML = '<div id="pg"><input id="b"><textarea id="t"></textarea></div>'
+    const b = document.getElementById('b') as HTMLInputElement, t = document.getElementById('t')!
+    place(b, 250, 40); pageST = 300                            // the box at −50 to −10: above the visible top
+    expect(keepAboveKeyboard(b, vvUp)).toBe(0)
+    expect(pageST).toBe(300)
+    place(b, 303, 40)                                          // the box at 3–43: in sight, inside the clear strip
+    expect(keepAboveKeyboard(b, vvUp)).toBe(0)
+    expect(pageST).toBe(300)
+    pageST = 0
+    place(t, 400, 300)
+    keepAboveKeyboard(t, vvUp)
+    expect(t.getBoundingClientRect().top).toBe(400 - (700 - (H - KB - GAP)))
+  })
+})

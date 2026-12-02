@@ -187,7 +187,7 @@
 #page-admin #admUsers .mfield select,#page-admin #admUsers .mfield input{width:100%;box-sizing:border-box}
 /* THE FOUR HEADINGS A JUMP RUNS TO (S2's step U6, Pass B — R5): each carries only G, 8px, the gap under what is pinned;
    what is pinned is counted once, in the root's pad, which the page sets while Admin → Users is on screen
-   (ui/UsersJumps.tsx useDeskTop) — so a heading never stops a whole bar too low. "People · n" takes the keys after a
+   (ui/UsersJumps.tsx usePinnedTop) — so a heading never stops a whole bar too low. "People · n" takes the keys after a
    press by the keys (R10) and draws the app's own ring then, nothing at a press by the mouse; no heading's look changes. */
 #page-admin #accPeopleHead,#page-admin #accOutHead,#page-admin #accInHead,#page-admin #accOtherHead{scroll-margin-top:8px}
 #page-admin #accPeopleHead:focus{outline:none}
@@ -268,7 +268,7 @@
      the bar, a rounding gap there showing the card's own colour — and 12 under it: the band 61px under the bar at the row's
      36. The fill is drawn outside the row's box, so at rest nothing moves (D3006's 18px; the drawing checks' top-row box)
      and, the card's own colour on the card, nothing changes to the eye; while the Add form opens under the row at rest it
-     stops 10 under the row, where the form begins. The hairline only while stuck (ui/UsersJumps.tsx useDeskTop). */
+     stops 10 under the row, where the form begins. The hairline only while stuck (ui/UsersJumps.tsx usePinnedTop). */
   #page-admin #accTop{position:sticky;top:calc(var(--topbar-h,0px) + 12px);z-index:40}
   #page-admin #accTop::before{content:'';position:absolute;z-index:-1;left:-16px;right:-16px;top:-16px;bottom:-12px;background:var(--panel)}
   #page-admin #accTop:not([data-stuck]):has(+ #accAddBlock)::before{bottom:-10px}

@@ -1,0 +1,2844 @@
+[
+ {
+  "config": "phone",
+  "state": "users142-top",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 328,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 2848,
+  "errors": []
+ },
+ {
+  "config": "phone",
+  "state": "users142-top",
+  "place": "y0+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 328,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 2848,
+  "errors": []
+ },
+ {
+  "config": "phone",
+  "state": "users142-mid",
+  "place": "y1424",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 328,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1424,
+  "maxY": 2848,
+  "errors": []
+ },
+ {
+  "config": "phone",
+  "state": "users142-mid",
+  "place": "y1424+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 328,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1424,
+  "maxY": 2848,
+  "errors": []
+ },
+ {
+  "config": "phone",
+  "state": "users142-filter",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 328,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 2848,
+  "errors": []
+ },
+ {
+  "config": "phone",
+  "state": "users142-filter",
+  "place": "y1424",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 328,
+    "h": 72
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 328,
+    "h": 299
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1424,
+  "maxY": 2848,
+  "errors": []
+ },
+ {
+  "config": "phone",
+  "state": "users142-filter",
+  "place": "y1424+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 402,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 328,
+    "h": 72
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 328,
+    "h": 299
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1424,
+  "maxY": 2848,
+  "errors": []
+ },
+ {
+  "config": "phone150",
+  "state": "users142-top",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 268,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 194,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 4064,
+  "errors": []
+ },
+ {
+  "config": "phone150",
+  "state": "users142-top",
+  "place": "y0+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 268,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 194,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 4064,
+  "errors": []
+ },
+ {
+  "config": "phone150",
+  "state": "users142-mid",
+  "place": "y2032",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 268,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 194,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 2032,
+  "maxY": 4064,
+  "errors": []
+ },
+ {
+  "config": "phone150",
+  "state": "users142-mid",
+  "place": "y2032+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 268,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 194,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 2032,
+  "maxY": 4064,
+  "errors": []
+ },
+ {
+  "config": "phone150",
+  "state": "users142-filter",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 268,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 194,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 4064,
+  "errors": []
+ },
+ {
+  "config": "phone150",
+  "state": "users142-filter",
+  "place": "y2032",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 268,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 194,
+    "h": 106
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 194,
+    "h": 399
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 2032,
+  "maxY": 4064,
+  "errors": []
+ },
+ {
+  "config": "phone150",
+  "state": "users142-filter",
+  "place": "y2032+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 268,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 194,
+    "h": 106
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 194,
+    "h": 399
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 2032,
+  "maxY": 4064,
+  "errors": []
+ },
+ {
+  "config": "phone200",
+  "state": "users142-top",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 201,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 127,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 10449,
+  "errors": []
+ },
+ {
+  "config": "phone200",
+  "state": "users142-top",
+  "place": "y0+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 201,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 127,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 10449,
+  "errors": []
+ },
+ {
+  "config": "phone200",
+  "state": "users142-mid",
+  "place": "y5225",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 201,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 127,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 5225,
+  "maxY": 10449,
+  "errors": []
+ },
+ {
+  "config": "phone200",
+  "state": "users142-mid",
+  "place": "y5225+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 201,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 127,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 5225,
+  "maxY": 10449,
+  "errors": []
+ },
+ {
+  "config": "phone200",
+  "state": "users142-filter",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 201,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 127,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 10449,
+  "errors": []
+ },
+ {
+  "config": "phone200",
+  "state": "users142-filter",
+  "place": "y5225",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 201,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 127,
+    "h": 106
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 127,
+    "h": 328
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 5225,
+  "maxY": 10449,
+  "errors": []
+ },
+ {
+  "config": "phone200",
+  "state": "users142-filter",
+  "place": "y5225+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 201,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 127,
+    "h": 106
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 127,
+    "h": 328
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 5225,
+  "maxY": 10449,
+  "errors": []
+ },
+ {
+  "config": "se",
+  "state": "users142-top",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 375,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 301,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 3066,
+  "errors": []
+ },
+ {
+  "config": "se",
+  "state": "users142-top",
+  "place": "y0+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 375,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 301,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 3066,
+  "errors": []
+ },
+ {
+  "config": "se",
+  "state": "users142-mid",
+  "place": "y1533",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 375,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 301,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1533,
+  "maxY": 3066,
+  "errors": []
+ },
+ {
+  "config": "se",
+  "state": "users142-mid",
+  "place": "y1533+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 375,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 301,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1533,
+  "maxY": 3066,
+  "errors": []
+ },
+ {
+  "config": "se",
+  "state": "users142-filter",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 375,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 301,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 3066,
+  "errors": []
+ },
+ {
+  "config": "se",
+  "state": "users142-filter",
+  "place": "y1533",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 375,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 301,
+    "h": 72
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 301,
+    "h": 299
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1533,
+  "maxY": 3066,
+  "errors": []
+ },
+ {
+  "config": "se",
+  "state": "users142-filter",
+  "place": "y1533+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 375,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 301,
+    "h": 72
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 301,
+    "h": 299
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1533,
+  "maxY": 3066,
+  "errors": []
+ },
+ {
+  "config": "se150",
+  "state": "users142-top",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 250,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 176,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 4945,
+  "errors": []
+ },
+ {
+  "config": "se150",
+  "state": "users142-top",
+  "place": "y0+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 250,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 176,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 4945,
+  "errors": []
+ },
+ {
+  "config": "se150",
+  "state": "users142-mid",
+  "place": "y2473",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 250,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 176,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 2473,
+  "maxY": 4945,
+  "errors": []
+ },
+ {
+  "config": "se150",
+  "state": "users142-mid",
+  "place": "y2473+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 250,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 176,
+    "h": 106
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 2473,
+  "maxY": 4945,
+  "errors": []
+ },
+ {
+  "config": "se150",
+  "state": "users142-filter",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 250,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 176,
+    "h": 106
+   }
+  ],
+  "boxes": [
+   "div#accFilterPanel.od-fpanel"
+  ],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 4945,
+  "errors": []
+ },
+ {
+  "config": "se150",
+  "state": "users142-filter",
+  "place": "y2473",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 250,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 176,
+    "h": 106
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 176,
+    "h": 336
+   }
+  ],
+  "boxes": [
+   "div#accFilterPanel.od-fpanel"
+  ],
+  "spillBox": null,
+  "scrollY": 2473,
+  "maxY": 4945,
+  "errors": []
+ },
+ {
+  "config": "se150",
+  "state": "users142-filter",
+  "place": "y2473+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 250,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 176,
+    "h": 106
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 176,
+    "h": 336
+   }
+  ],
+  "boxes": [
+   "div#accFilterPanel.od-fpanel"
+  ],
+  "spillBox": null,
+  "scrollY": 2473,
+  "maxY": 4945,
+  "errors": []
+ },
+ {
+  "config": "se150",
+  "state": "users142-filter",
+  "place": "y2473+spill:div#accFilterPanel.od-fpanel",
+  "leaks": [],
+  "seen": [],
+  "boxes": [
+   "div#accFilterPanel.od-fpanel"
+  ],
+  "spillBox": {
+   "x": 37,
+   "y": 101,
+   "w": 176,
+   "h": 336
+  },
+  "scrollY": 2473,
+  "maxY": 4945,
+  "errors": []
+ },
+ {
+  "config": "se200",
+  "state": "users142-top",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 188,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 114,
+    "h": 174
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 12152,
+  "errors": []
+ },
+ {
+  "config": "se200",
+  "state": "users142-top",
+  "place": "y0+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 188,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 114,
+    "h": 174
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 12152,
+  "errors": []
+ },
+ {
+  "config": "se200",
+  "state": "users142-mid",
+  "place": "y6076",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 188,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 114,
+    "h": 174
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 6076,
+  "maxY": 12152,
+  "errors": []
+ },
+ {
+  "config": "se200",
+  "state": "users142-mid",
+  "place": "y6076+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 188,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 114,
+    "h": 174
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 6076,
+  "maxY": 12152,
+  "errors": []
+ },
+ {
+  "config": "se200",
+  "state": "users142-filter",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 188,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 135,
+    "w": 114,
+    "h": 174
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 12152,
+  "errors": []
+ },
+ {
+  "config": "se200",
+  "state": "users142-filter",
+  "place": "y6076",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 188,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 114,
+    "h": 174
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 114,
+    "h": 225
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 6076,
+  "maxY": 12152,
+  "errors": []
+ },
+ {
+  "config": "se200",
+  "state": "users142-filter",
+  "place": "y6076+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 188,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 114,
+    "h": 174
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 114,
+    "h": 225
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 6076,
+  "maxY": 12152,
+  "errors": []
+ },
+ {
+  "config": "pc",
+  "state": "users142-top",
+  "place": "y0",
+  "leaks": [
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 503
+   }
+  ],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1536,
+    "h": 57
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 324,
+    "y": 71,
+    "w": 252,
+    "h": 432
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 607,
+    "y": 136,
+    "w": 584,
+    "h": 36
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 3229,
+  "errors": []
+ },
+ {
+  "config": "pc",
+  "state": "users142-top",
+  "place": "y0+inner",
+  "leaks": [
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 503
+   }
+  ],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1536,
+    "h": 57
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 324,
+    "y": 71,
+    "w": 252,
+    "h": 432
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 607,
+    "y": 136,
+    "w": 584,
+    "h": 36
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 3229,
+  "errors": []
+ },
+ {
+  "config": "pc",
+  "state": "users142-mid",
+  "place": "y1615",
+  "leaks": [
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 503
+   }
+  ],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1536,
+    "h": 57
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 324,
+    "y": 71,
+    "w": 252,
+    "h": 432
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 607,
+    "y": 69,
+    "w": 584,
+    "h": 36
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1615,
+  "maxY": 3229,
+  "errors": []
+ },
+ {
+  "config": "pc",
+  "state": "users142-mid",
+  "place": "y1615+inner",
+  "leaks": [
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 503
+   }
+  ],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1536,
+    "h": 57
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 324,
+    "y": 71,
+    "w": 252,
+    "h": 432
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 607,
+    "y": 69,
+    "w": 584,
+    "h": 36
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1615,
+  "maxY": 3229,
+  "errors": []
+ },
+ {
+  "config": "pc",
+  "state": "users142-filter",
+  "place": "y0",
+  "leaks": [
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 503
+   }
+  ],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1536,
+    "h": 57
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 324,
+    "y": 71,
+    "w": 252,
+    "h": 432
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 607,
+    "y": 136,
+    "w": 584,
+    "h": 36
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 3229,
+  "errors": []
+ },
+ {
+  "config": "pc",
+  "state": "users142-filter",
+  "place": "y1615",
+  "leaks": [
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 503
+   }
+  ],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1536,
+    "h": 57
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 324,
+    "y": 71,
+    "w": 252,
+    "h": 432
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 607,
+    "y": 69,
+    "w": 584,
+    "h": 36
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 691,
+    "y": 111,
+    "w": 380,
+    "h": 235
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1615,
+  "maxY": 3229,
+  "errors": []
+ },
+ {
+  "config": "pc",
+  "state": "users142-filter",
+  "place": "y1615+inner",
+  "leaks": [
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 71.8
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 334,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 387,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 450,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 513,
+    "y": 503
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "324,71.2,576,503.6",
+    "hr": "324,71.2,576,503.6",
+    "x": 566,
+    "y": 503
+   }
+  ],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1536,
+    "h": 57
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 324,
+    "y": 71,
+    "w": 252,
+    "h": 432
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 607,
+    "y": 69,
+    "w": 584,
+    "h": 36
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 691,
+    "y": 111,
+    "w": 380,
+    "h": 235
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1615,
+  "maxY": 3229,
+  "errors": []
+ },
+ {
+  "config": "pc150",
+  "state": "users142-top",
+  "place": "y0",
+  "leaks": [
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 78,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 131,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 194,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 257,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 310,
+    "y": 117.1
+   }
+  ],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 103
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 68,
+    "y": 117,
+    "w": 252,
+    "h": 237
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 351,
+    "y": 181,
+    "w": 585,
+    "h": 36
+   }
+  ],
+  "boxes": [
+   "nav.adm-rail"
+  ],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 3398,
+  "errors": []
+ },
+ {
+  "config": "pc150",
+  "state": "users142-top",
+  "place": "y0+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 103
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 68,
+    "y": 117,
+    "w": 252,
+    "h": 237
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 351,
+    "y": 181,
+    "w": 585,
+    "h": 36
+   }
+  ],
+  "boxes": [
+   "nav.adm-rail"
+  ],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 3398,
+  "errors": []
+ },
+ {
+  "config": "pc150",
+  "state": "users142-top",
+  "place": "y0+spill:nav.adm-rail",
+  "leaks": [],
+  "seen": [],
+  "boxes": [
+   "nav.adm-rail"
+  ],
+  "spillBox": {
+   "x": 68,
+   "y": 116.53334045410156,
+   "w": 252.00001525878906,
+   "h": 236.933349609375
+  },
+  "scrollY": 0,
+  "maxY": 3398,
+  "errors": []
+ },
+ {
+  "config": "pc150",
+  "state": "users142-mid",
+  "place": "y1699",
+  "leaks": [
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 78,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 131,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 194,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 257,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 310,
+    "y": 117.1
+   }
+  ],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 103
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 68,
+    "y": 117,
+    "w": 252,
+    "h": 237
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 351,
+    "y": 115,
+    "w": 585,
+    "h": 36
+   }
+  ],
+  "boxes": [
+   "nav.adm-rail"
+  ],
+  "spillBox": null,
+  "scrollY": 1699,
+  "maxY": 3398,
+  "errors": []
+ },
+ {
+  "config": "pc150",
+  "state": "users142-mid",
+  "place": "y1699+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 103
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 68,
+    "y": 117,
+    "w": 252,
+    "h": 237
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 351,
+    "y": 115,
+    "w": 585,
+    "h": 36
+   }
+  ],
+  "boxes": [
+   "nav.adm-rail"
+  ],
+  "spillBox": null,
+  "scrollY": 1699,
+  "maxY": 3398,
+  "errors": []
+ },
+ {
+  "config": "pc150",
+  "state": "users142-mid",
+  "place": "y1699+spill:nav.adm-rail",
+  "leaks": [],
+  "seen": [],
+  "boxes": [
+   "nav.adm-rail"
+  ],
+  "spillBox": {
+   "x": 68,
+   "y": 116.53334045410156,
+   "w": 252.00001525878906,
+   "h": 236.933349609375
+  },
+  "scrollY": 1699,
+  "maxY": 3398,
+  "errors": []
+ },
+ {
+  "config": "pc150",
+  "state": "users142-filter",
+  "place": "y0",
+  "leaks": [
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 78,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 131,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 194,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 257,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 310,
+    "y": 117.1
+   }
+  ],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 103
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 68,
+    "y": 117,
+    "w": 252,
+    "h": 237
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 351,
+    "y": 181,
+    "w": 585,
+    "h": 36
+   }
+  ],
+  "boxes": [
+   "nav.adm-rail"
+  ],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 3398,
+  "errors": []
+ },
+ {
+  "config": "pc150",
+  "state": "users142-filter",
+  "place": "y1699",
+  "leaks": [
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 78,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 131,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 194,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 257,
+    "y": 117.1
+   },
+   {
+    "kind": "see-through",
+    "P": "nav.adm-rail",
+    "hit": "nav.adm-rail",
+    "pr": "68,116.5,320,353.5",
+    "hr": "68,116.5,320,353.5",
+    "x": 310,
+    "y": 117.1
+   }
+  ],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 103
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 68,
+    "y": 117,
+    "w": 252,
+    "h": 237
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 351,
+    "y": 115,
+    "w": 585,
+    "h": 36
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 436,
+    "y": 157,
+    "w": 380,
+    "h": 232
+   }
+  ],
+  "boxes": [
+   "nav.adm-rail"
+  ],
+  "spillBox": null,
+  "scrollY": 1699,
+  "maxY": 3398,
+  "errors": []
+ },
+ {
+  "config": "pc150",
+  "state": "users142-filter",
+  "place": "y1699+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 103
+   },
+   {
+    "P": "nav.adm-rail",
+    "x": 68,
+    "y": 117,
+    "w": 252,
+    "h": 237
+   },
+   {
+    "P": "div#accTop.od-top",
+    "x": 351,
+    "y": 115,
+    "w": 585,
+    "h": 36
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 436,
+    "y": 157,
+    "w": 380,
+    "h": 232
+   }
+  ],
+  "boxes": [
+   "nav.adm-rail"
+  ],
+  "spillBox": null,
+  "scrollY": 1699,
+  "maxY": 3398,
+  "errors": []
+ },
+ {
+  "config": "pc150",
+  "state": "users142-filter",
+  "place": "y1699+spill:nav.adm-rail",
+  "leaks": [],
+  "seen": [],
+  "boxes": [
+   "nav.adm-rail"
+  ],
+  "spillBox": {
+   "x": 68,
+   "y": 116.53334045410156,
+   "w": 252.00001525878906,
+   "h": 236.933349609375
+  },
+  "scrollY": 1699,
+  "maxY": 3398,
+  "errors": []
+ },
+ {
+  "config": "pc200",
+  "state": "users142-top",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 768,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 134,
+    "w": 694,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 3599,
+  "errors": []
+ },
+ {
+  "config": "pc200",
+  "state": "users142-top",
+  "place": "y0+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 768,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 134,
+    "w": 694,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 3599,
+  "errors": []
+ },
+ {
+  "config": "pc200",
+  "state": "users142-mid",
+  "place": "y1800",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 768,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 694,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1800,
+  "maxY": 3599,
+  "errors": []
+ },
+ {
+  "config": "pc200",
+  "state": "users142-mid",
+  "place": "y1800+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 768,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 694,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1800,
+  "maxY": 3599,
+  "errors": []
+ },
+ {
+  "config": "pc200",
+  "state": "users142-filter",
+  "place": "y0",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 768,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 134,
+    "w": 694,
+    "h": 72
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 0,
+  "maxY": 3599,
+  "errors": []
+ },
+ {
+  "config": "pc200",
+  "state": "users142-filter",
+  "place": "y1800",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 768,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 694,
+    "h": 72
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 694,
+    "h": 234
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1800,
+  "maxY": 3599,
+  "errors": []
+ },
+ {
+  "config": "pc200",
+  "state": "users142-filter",
+  "place": "y1800+inner",
+  "leaks": [],
+  "seen": [
+   {
+    "P": "div.topbar.has-undo",
+    "x": 0,
+    "y": 0,
+    "w": 768,
+    "h": 49
+   },
+   {
+    "P": "div.od-topwrap",
+    "x": 37,
+    "y": 59,
+    "w": 694,
+    "h": 72
+   },
+   {
+    "P": "div#accFilterPanel.od-fpanel",
+    "x": 37,
+    "y": 101,
+    "w": 694,
+    "h": 234
+   }
+  ],
+  "boxes": [],
+  "spillBox": null,
+  "scrollY": 1800,
+  "maxY": 3599,
+  "errors": []
+ }
+]

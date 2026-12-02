@@ -176,6 +176,21 @@ function lift(sc: Element, el: HTMLElement, bot: number, top: number): number {
   sc.scrollTop = was + Math.ceil(d / k)
   return (sc.scrollTop - was) * k
 }
+/* THE ROOT'S OWN PAD — the height a page's pinned rows take under the top bar, set on the root element only while such a
+   page is on screen (Admin → Users: ui/UsersJumps.tsx usePinnedTop); 0 where none is set, so nothing below changes */
+function pinnedPad(): number {
+  const cs = getComputedStyle(document.documentElement)
+  return parseFloat(cs.scrollPaddingTop || cs.getPropertyValue('scroll-padding-top')) || 0
+}
+/* the page scrolled back just enough that a box under its pinned rows (its top above `line`, their foot) stands its clear
+   strip below them — the page's own scroll, never a window's (U6 Pass C2) */
+function lower(sc: Element, el: HTMLElement, line: number): number {
+  const r = el.getBoundingClientRect()
+  if (r.top >= line - 0.5) return 0
+  const was = sc.scrollTop
+  sc.scrollTop = was - Math.ceil(line + GAP - r.top)
+  return was - sc.scrollTop
+}
 
 /* A WINDOW IS RAISED ONLY AS A LAST RESORT (the walk's KS3, 19 Oct 26: Admin → Duty templates on a phone — its rows
    all fit, so nothing in it scrolls, and its last time box sat under the keys; D1412, 27 Oct 26: on his iPhone the
@@ -331,7 +346,15 @@ export function keepAboveKeyboard(el: HTMLElement, vv: VV): number {
     }
   }
   const page = document.scrollingElement || document.documentElement
-  const pageLift = () => (page ? lift(page, el, visBot - GAP, visTop + GAP) : 0)
+  /* THE PAGE'S OWN PINNED ROWS (S2's step U6, Pass C2 — the brief's R5; Pass 0's report §3 K, §8 answer 5): a page whose
+     rows stay under the top bar counts them once, in the root's scroll-padding-top (Admin → Users — ui/UsersJumps.tsx
+     usePinnedTop). The page lift's ceiling is then the larger of the visible top and that pad, so a box never rises under
+     the rows, and a box the phone's pan or the keys' "next" arrow left under them is brought down to their foot and the
+     same clear strip as at the visible top. Where the root carries no pad (every other page) the ceiling is the visible
+     top, and nothing changes. */
+  const pad = pinnedPad()
+  const pageTop = pad > 0 ? Math.max(visTop, sb.layTop + pad) : visTop
+  const pageLift = () => (page ? lift(page, el, visBot - GAP, pageTop + GAP) + (pad > 0 ? lower(page, el, pageTop) : 0) : 0)
   if (layer && layer.hasAttribute('data-kblayer')) {
     /* the board: the page as far as it goes, then its list, then room at the list's foot — never raised */
     moved += pageLift()
@@ -351,7 +374,7 @@ export function keepAboveKeyboard(el: HTMLElement, vv: VV): number {
        the box can still rise with its top in sight (the narrow read round 2's L1: a box taller than the room had a block
        added at every refit, the page nowhere near its foot) */
     const r2 = el.getBoundingClientRect()
-    const want = Math.min(r2.bottom - (visBot - GAP), r2.top - (visTop + GAP))
+    const want = Math.min(r2.bottom - (visBot - GAP), r2.top - (pageTop + GAP))
     if (want > 0.5) { roomBelow(want); moved += pageLift() }
   }
   return moved

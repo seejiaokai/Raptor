@@ -1,0 +1,137 @@
+{
+ "size": "phone150",
+ "window": {
+  "w": 268,
+  "h": 583,
+  "dpr": 4.5,
+  "phone": true
+ },
+ "font": {
+  "family": "Inter Tight, sans-serif",
+  "set": 271.75,
+  "drawn": [
+   "Arial",
+   "Helvetica"
+  ]
+ },
+ "rest": {
+  "phone": true,
+  "y": 0,
+  "max": 2551,
+  "barFoot": 48.9,
+  "barVar": 48.875,
+  "part": {
+   "top": 134.6,
+   "bottom": 206.6,
+   "h": 72,
+   "left": 36.9,
+   "right": 231.1,
+   "position": "sticky"
+  },
+  "partBelowBar": 85.8,
+  "fill": {
+   "top": 118.6,
+   "bottom": 214.6
+  },
+  "stuck": false,
+  "hairline": null,
+  "head": {
+   "top": 67.8,
+   "bottom": 118.6
+  },
+  "pad": 141.9,
+  "padRule": "calc(var(--topbar-h, 0px) + 93px)"
+ },
+ "rest-head": {
+  "bad": [],
+  "back": true
+ },
+ "rest-fill-vs-head": {
+  "fillTop": 118.6,
+  "headFoot": 118.6,
+  "over": 0
+ },
+ "mid": {
+  "phone": true,
+  "y": 1276,
+  "max": 2551,
+  "barFoot": 48.9,
+  "barVar": 48.875,
+  "part": {
+   "top": 58.9,
+   "bottom": 130.9,
+   "h": 72,
+   "left": 36.9,
+   "right": 231.1,
+   "position": "sticky"
+  },
+  "partBelowBar": 10,
+  "fill": {
+   "top": 42.9,
+   "bottom": 140.9
+  },
+  "stuck": true,
+  "hairline": {
+   "top": 140.9,
+   "h": 1
+  },
+  "head": {
+   "top": -1208.2,
+   "bottom": -1157.4
+  },
+  "pad": 141.9,
+  "padRule": "calc(var(--topbar-h, 0px) + 93px)"
+ },
+ "mid-band": {
+  "foot": 141.9,
+  "height": 93,
+  "padLessBar": 93
+ },
+ "mid-leak": {
+  "points": 651,
+  "bad": [],
+  "nBad": 0
+ },
+ "filter-mid": {
+  "top": 100.9,
+  "bottom": 499.4,
+  "h": 398.5,
+  "scrolls": false,
+  "inner": 397,
+  "foot": 583,
+  "clearOff": 83.6,
+  "clearReached": true,
+  "lastTickReached": true,
+  "clearBottom": 486.5
+ },
+ "filter-mid-leak": {
+  "points": 651,
+  "bad": [],
+  "nBad": 0
+ },
+ "filter-top": {
+  "top": 176.6,
+  "bottom": 575.1,
+  "h": 398.5,
+  "scrolls": false,
+  "inner": 397,
+  "foot": 583,
+  "clearOff": 7.9,
+  "clearReached": true,
+  "lastTickReached": true,
+  "clearBottom": 562.3
+ },
+ "filter-top-scrolled": {
+  "top": 100.9,
+  "bottom": 499.4,
+  "h": 398.5,
+  "scrolls": false,
+  "inner": 397,
+  "foot": 583,
+  "clearOff": 83.6,
+  "clearReached": true,
+  "lastTickReached": true,
+  "clearBottom": 486.5
+ },
+ "errors": []
+}

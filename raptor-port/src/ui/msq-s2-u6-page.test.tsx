@@ -636,12 +636,17 @@ describe('Pass B — answer A on a desktop: the top row stays under the top bar 
     a.page.unmount()
     expect(pad()).toBe('')
   })
-  it('at a phone\'s width no pad is set by Pass B (the phone\'s is C2\'s)', async () => {
+  /* (re-pointed — "U6 — D2652 way A": written in Pass B as "at a phone's width no pad is set by Pass B (the phone's is
+     C2's)", before the phone's rows were pinned. Pass C2 sets the phone's own pad (Pass 0 §8 answer 2); what still holds
+     is that the desktop's band never stands in for it. Seen red on the C2 build — "+ 21px" against "" — before it was
+     changed.) */
+  it('at a phone\'s width the pad set is the phone\'s own — the bar + the pinned rows + 21 — never the desktop\'s band (#accTop + 25)', async () => {
     kestrel149()
     HOOKS.isPhone = () => true
     const a = admin()
     await a.press(a.cat('Users'))
-    expect(document.documentElement.style.getPropertyValue('scroll-padding-top')).toBe('')
+    /* (jsdom draws no box: the pinned rows and #accTop both measure 0, so the band's own part is all that shows) */
+    expect(document.documentElement.style.getPropertyValue('scroll-padding-top')).toBe('calc(var(--topbar-h, 0px) + 21px)')
   })
   it('the hairline only while stuck: one watcher on the 1px mark above the row, the bar\'s height + 12 its line', async () => {
     kestrel149()
@@ -893,5 +898,159 @@ describe('Pass C1 — the stylesheet, read as text (decision 6 b; R4)', () => {
     for (const sel of lookRules) expect(sel, sel).not.toMatch(/\]\)? \.od-jump/)
     expect(rule(css, '#page-admin .od-jumps>.od-jumps-probe>.od-jump')).toBe('flex:0 0 auto')
     expect(rule(css, '#page-admin .od-jumps>.od-jumps-probe')).toMatch(/position:absolute;.*width:0;height:0;overflow:hidden;visibility:hidden/)
+  })
+})
+
+/* ================================================================ PASS C2 — A PHONE: THE PINNED ROWS
+   The brief §5 Pass C2, §7 "Pass C2 — a phone", §3 R5 and R8; Pass 0's report §8, the coordinator's answers, governing —
+   answer 1 (the part sticks a few pixels up under the bar, 6 on a phone; the hairline only while stuck, by the one
+   watcher), answer 2 (the root's pad the bar plus the stuck part's measured height, only while Admin → Users is on his
+   screen — now the phone's too). On a phone the pinned part is the wrapper (the search row and the row of jumps): its box
+   sticks 10 under the bar, its fill reaching 16 above it (so 6 up under the bar) and 10 under it, then the hairline — the
+   band under the bar the wrapper + 21 (93 at its 72, as j6-p-mid draws it). jsdom draws no layout: the wrapper's height
+   is handed to it (`wrapH`). Whether it truly stays put and leaks nothing is the sweep's (§7's last paragraph). */
+const WRAP = '#accTop > .od-topwrap'
+function wrapH(h: number) {
+  const prior = Element.prototype.getBoundingClientRect
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    if (!(this as HTMLElement).matches(WRAP)) return prior.call(this)
+    return { top: 0, bottom: h, height: h, left: 0, right: 0, width: 0, x: 0, y: 0, toJSON() { return {} } } as DOMRect
+  }
+}
+const padNow = () => document.documentElement.style.getPropertyValue('scroll-padding-top')
+
+describe('Pass C2 — a phone: the pinned rows counted once, in the root\'s pad (R5; Pass 0 §8 answer 2)', () => {
+  it('the root\'s pad on a phone: the bar plus the pinned part\'s measured height — the wrapper + 21 (10 above it under the bar, 10 under it, the hairline) — set only while Users is on his screen', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE); wrapH(72)
+    HOOKS.isPhone = () => true
+    const a = admin()
+    expect(padNow(), 'Admin\'s first screen: Users not on his screen').toBe('')
+    await a.press(a.cat('Users'))
+    expect(padNow()).toBe('calc(var(--topbar-h, 0px) + 93px)')
+    await a.press(a.$('.adm-back'))
+    expect(padNow(), 'back on Admin\'s first screen').toBe('')
+    await a.press(a.cat('Users'))
+    expect(padNow()).toBe('calc(var(--topbar-h, 0px) + 93px)')
+    a.page.unmount()
+    expect(padNow()).toBe('')
+  })
+  it('measured again when the pinned part\'s height changes with no draw of the page — the row of jumps turned two rows of two: the pad follows (a watcher on the part itself)', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE); wrapH(72)
+    const seen: { cb: () => void; on: Element[] }[] = []
+    const RO0 = (window as any).ResizeObserver
+    ;(window as any).ResizeObserver = class {
+      on: Element[] = []
+      constructor(cb: () => void) { seen.push({ cb, on: this.on }) }
+      observe(el: Element) { this.on.push(el) }
+      disconnect() {}
+    }
+    try {
+      HOOKS.isPhone = () => true
+      const a = admin()
+      await a.press(a.cat('Users'))
+      expect(padNow()).toBe('calc(var(--topbar-h, 0px) + 93px)')
+      const part = a.$(WRAP)!
+      const watchers = seen.filter(s => s.on.includes(part))
+      expect(watchers.length, 'a watcher on the pinned part').toBe(1)
+      wrapH(106)
+      await act(async () => { watchers[0]!.cb() })
+      expect(padNow()).toBe('calc(var(--topbar-h, 0px) + 127px)')
+    } finally { (window as any).ResizeObserver = RO0 }
+  })
+})
+
+describe('Pass C2 — a phone: the hairline only while stuck (R8; Pass 0 §8 answer 1)', () => {
+  it('one watcher on the 1px mark above the part, its line the bar + 10 where the wrapper sticks; none on Admin\'s first screen', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE); wrapH(72)
+    const made: { margin: string; seen: Element[]; cb: (es: any[]) => void }[] = []
+    ;(window as any).IntersectionObserver = class {
+      seen: Element[] = []
+      constructor(cb: any, o: any) { made.push({ margin: o.rootMargin, seen: this.seen, cb }) }
+      observe(el: Element) { this.seen.push(el) }
+      disconnect() {}
+    }
+    HOOKS.isPhone = () => true
+    const a = admin()
+    expect(made.length, 'none while Users is not on his screen').toBe(0)
+    await a.press(a.cat('Users'))
+    expect(made.map(m => [m.margin, m.seen.map(e => e.id)])).toEqual([['-67px 0px 0px 0px', ['accStuckMark']]])
+    const top = a.$('#accTop')!
+    expect(top.hasAttribute('data-stuck')).toBe(false)
+    await act(async () => { made[0]!.cb([{ isIntersecting: false, boundingClientRect: { top: 40 }, rootBounds: { top: 67 } }]) })
+    expect(top.hasAttribute('data-stuck')).toBe(true)
+    await act(async () => { made[0]!.cb([{ isIntersecting: true, boundingClientRect: { top: 80 }, rootBounds: { top: 67 } }]) })
+    expect(top.hasAttribute('data-stuck')).toBe(false)
+  })
+})
+
+describe('Pass C2 — a phone: the lit jump\'s line counts the pinned rows (R5, R7 — one line, never two)', () => {
+  it('a heading just under the pinned rows — above the bar + the part + G, under the bar + G — lights its jump', async () => {
+    kestrel149()
+    /* the bar 57, the part 72 → the band's foot 150, the line 158: Outgoing at 140 is past it; under C1's bar-alone line
+       (65) it was not */
+    layout({ accPeopleHead: { top: -400 }, accOutHead: { top: 140 }, accInHead: { top: 500 }, accOtherHead: { top: 700 } })
+    wrapH(72)
+    const a = await phoneUsers()
+    expect(a.btns().filter(b => b.classList.contains('on')).map(b => b.dataset.jump)).toEqual(['outgoing'])
+  })
+})
+
+describe('Pass C2 — the Filter panel\'s room follows what he can see (R8; [MSQ-S2-FILTER-CLIPPED])', () => {
+  it('the visible screen\'s foot handed to the page while Users is on his screen — the keys up shorten it, and it follows', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE); wrapH(72)
+    const vv = Object.assign(new EventTarget(), { height: 874, offsetTop: 0, scale: 1 })
+    Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true })
+    try {
+      HOOKS.isPhone = () => true
+      const a = admin()
+      await a.press(a.cat('Users'))
+      const vis = () => a.$('#accTop')!.style.getPropertyValue('--od-vis')
+      expect(vis()).toBe('874px')
+      vv.height = 538; vv.offsetTop = 20
+      await act(async () => { vv.dispatchEvent(new Event('resize')) })
+      expect(vis(), 'the keys up: the visible foot, in the layout\'s measure').toBe('558px')
+      await a.press(a.$('.adm-back'))
+      expect(vis(), 'gone with Users').toBe('')
+    } finally { delete (window as any).visualViewport }
+  })
+})
+
+describe('Pass C2 — the stylesheet, read as text (R8; Pass 0 §8 answer 1)', () => {
+  const name = ['postout', 'css'].join('.')
+  const css = readFileSync(fileURLToPath(new URL('./' + name, import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const adm = readFileSync(fileURLToPath(new URL('./scheduler/' + ['15-admin-help', 'css'].join('.'), import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const phone = [...css.matchAll(/@media \(max-width:820px\)\{([\s\S]*?)\n\}/g)].map(m => m[1]).join('\n')
+  const desk = [...css.matchAll(/@media \(min-width:821px\)\{([\s\S]*?)\n\}/g)].map(m => m[1]).join('\n')
+  const outside = css.replace(/@media[^{]*\{[\s\S]*?\n\}/g, '')
+  const rule = (src: string, sel: string) => {
+    const i = src.indexOf(sel + '{')
+    expect(i, `a rule for ${sel}`).toBeGreaterThan(-1)
+    return src.slice(i + sel.length + 1, src.indexOf('}', i))
+  }
+  it('the pinned part sticks under --topbar-h on the card\'s own colour: its box 10 under the bar, over the list', () => {
+    expect(rule(phone, '#page-admin #accTop>.od-topwrap')).toBe('position:sticky;top:calc(var(--topbar-h,0px) + 10px);z-index:40;background:var(--panel)')
+  })
+  it('its fill reaches 16 above its box — 6 up under the bar while stuck — edge to edge, and 10 under it; at rest it stops at the card\'s head, never over it (the fill\'s 16 is the card body\'s own padding)', () => {
+    expect(rule(phone, '#page-admin #accTop>.od-topwrap::before')).toBe("content:'';position:absolute;z-index:-1;left:-16px;right:-16px;top:-16px;bottom:-10px;background:var(--panel)")
+    expect(rule(adm, '#page-admin .adm-pane-body')).toBe('padding:16px')
+  })
+  it('at rest, "+ Add a person" 8 under it: the fill stops at the button, covering none of it (10 while the Add form is open — the form\'s own 10)', () => {
+    expect(rule(phone, '#page-admin #accTop:not([data-stuck])>.od-topwrap:not(:last-child)::before')).toBe('bottom:-8px')
+  })
+  it('the hairline only while stuck, under the fill', () => {
+    expect(rule(phone, '#page-admin #accTop[data-stuck]>.od-topwrap::after')).toBe("content:'';position:absolute;left:-16px;right:-16px;bottom:-11px;height:1px;background:var(--edge)")
+    expect(css.replace('#page-admin #accTop[data-stuck]>.od-topwrap::after', '')).not.toMatch(/\.od-topwrap::after/)
+  })
+  it('the Filter panel, hanging from the pinned search row, no taller than the room from its top to the foot of what he can see, scrolling inside itself — on a phone (the bar + 10 + 36 + 6, and 8 clear) and on a desktop, where the row is pinned too (his D3102: the bar + 12 + 36 + 6, and 8)', () => {
+    expect(rule(phone, '#page-admin #accTop .od-fpanel')).toBe('max-height:calc(var(--od-vis,100dvh) - var(--topbar-h,0px) - 60px);overflow-y:auto')
+    expect(rule(desk, '#page-admin #accTop .od-fpanel')).toBe('max-height:calc(var(--od-vis,100dvh) - var(--topbar-h,0px) - 62px);overflow-y:auto')
+  })
+  it('pin — changes at his question A (U6), as he answered it (D3102): at a desktop\'s width the wrapper is no box and nothing here makes it stick — the desktop\'s top row sticks as one (Pass B, 15-admin-help.css)', () => {
+    expect(rule(outside, '#page-admin .od-topwrap')).toBe('display:contents')
+    expect(outside + desk).not.toMatch(/od-topwrap[^{]*\{[^}]*sticky/)
   })
 })

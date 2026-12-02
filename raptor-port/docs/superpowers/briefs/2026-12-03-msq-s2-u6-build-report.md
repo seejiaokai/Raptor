@@ -612,3 +612,175 @@ browser draws it as a smaller window at a higher density), a finger's tap on a j
 9. U4's and U5's drawing checks stay red for older, ruled changes those drawings predate (D3004/D3006's 18, U5's world,
    Pass B's stuck row) — listed for the walk.
 10. Not pinned yet (C2); a press on the phone runs its heading under the bar until C2's pad. Nothing pushed; the reads owed.
+
+---
+
+## 6. Pass C2 (to the leak check) — a phone: the pinned rows (3 Dec 26)
+
+**Builder: Opus 5.5** (checked — the model this helper runs on), a fresh helper, unattended (the night run). From `aecc0b9be`
+(D3101, Passes A, B, C1). Brief: §5 Pass C2, §7 "Pass C2", §3 R5, R8, R10; Pass 0 §3 S, F, P, K, R, §4 and **§8 the
+coordinator's answers 1, 2, 5, 9**; his D3125 (no spoken words — none written). Stopped at the brief's own stop point: built,
+tests first, the first leak check run — **the drawing check, the timed runs and the measured scroll are not done** (the
+coordinator answers first). Nothing pushed.
+
+### Status
+STOPPED AT THE FIRST LEAK CHECK, as the brief orders — green: no leak of the pinned rows found at any of the nine sizes, in any
+of the three states, by the sweep, the pinch or the band probe. Waiting on the coordinator before the drawing check.
+
+### Changes
+- **`src/ui/postout.css` (phone):** the wrapper (`#accTop>.od-topwrap` — the search row and the row of jumps) `position:sticky`
+  10 under the bar (`--topbar-h`), `z-index:40`, the card's colour; its `::before` fill 16 above its box (the card body's own
+  padding: at rest it stops exactly at the "‹ USERS" head's foot; stuck it reaches 6 up under the bar — Pass 0 §8 answer 1's
+  −6) and 10 under it, edge to edge (−16 each side); at rest, while "+ Add a person" follows, 8 under (never over the button);
+  the hairline (`::after`, 1px `--edge`, 10 under the box) only under `#accTop[data-stuck]`. **The Filter panel's room** — on a
+  phone `max-height: calc(var(--od-vis,100dvh) − var(--topbar-h) − 60px)` (the bar + 10 + 36 + 6, and 8 clear), and **on a
+  desktop too** (`− 62px`: the bar + 12 + 36 + 6, 8 clear — his D3102 pins the desktop's row as well), `overflow-y:auto`.
+- **`src/ui/UsersJumps.tsx`:** `useDeskTop` became **`usePinnedTop(on, wide)`** — one hook for both devices: the root's pad
+  `calc(var(--topbar-h, 0px) + <band>px)` (desktop: `#accTop` + 25; phone: the wrapper + 21 — 93 at its 72), set only while
+  Users is on his screen, measured every draw **and by a ResizeObserver on the pinned part** (the row of jumps turning two
+  rows of two with no draw of the page); the hairline's watcher, its line the bar + 12 (desktop) or + 10 (phone);
+  **`--od-vis`** on `#accTop` — the visible screen's foot (`visualViewport.offsetTop + height`, the keys up included), for the
+  Filter panel's room. `pinFoot` (R7's line) now counts the phone's band too — one line with R5's, as on the desktop.
+- **`src/ui/kbscroll.ts` — cure 1, scoped as answer 5 allows:** the page lift's ceiling is `max(visible top, the root's own
+  scroll-padding-top)` where the root carries a pad, else the visible top (nothing changes); and a box **already under the
+  pinned rows** (Pass 0 §3 K case B: the keys' "next" arrow or Safari's pan left it there) is brought down to their foot and
+  the same 8px strip — the page's own scroll, never a window's. Two small functions (`pinnedPad`, `lower`); the room-below
+  test reads the same ceiling. Read against D1412's row whole: a box under the pinned rows is not "already in sight", so it
+  is the only box that moves.
+- **`src/ui/UsersPanel.tsx`:** its one call, `usePinnedTop(shown, wide)`, and its comment.
+- **Comments only (outside §5, named):** `src/ui/AdminPage.tsx` and `src/ui/scheduler/15-admin-help.css` name the hook's new
+  name. **Outside §5, named:** `scripts/handpass/pinned-sweep.mjs` (three states, `users142-top`, `-mid`, `-filter`, with a
+  world of their own; configs `phone150`, `phone200`, `se`, `se150`, `se200`, and his PC **started** at its scale — `pc`,
+  `pc150`, `pc200` — run only when named), `pinned-pinch.mjs` (the same three states), **`pinned-probe.mjs` (a fault in the
+  probe, below)**; `src/ui/kbscroll.test.ts` (its harness, four cases).
+
+### Tests first — each seen failing for its stated reason before the code
+- **`src/ui/msq-s2-u6-page.test.tsx` — 11 new (now 84):** the phone's pad (+93, only while Users is on his screen, gone on the
+  first Admin screen and on unmount); the pad measured again by the part's own watcher (72 → 106: +127); the phone's hairline
+  watcher (`-67px` = the bar 57 + 10, on `accStuckMark`, none before Users is drilled into, `data-stuck` set and cleared); R7
+  on a phone (a heading at 140, under the line 158 = 57 + 93 + 8 → its jump lit; C1's bar-alone line lit People); `--od-vis`
+  (874 → 558 with the keys up, gone with Users); the stylesheet as text — sticky 10 under the bar on the card's colour, the
+  fill's −16/−10 and the card body's padding 16, the 8 at rest before the button, the hairline only under `[data-stuck]`, the
+  Filter panel's two caps. **10 red first for the one reason — nothing built** (`'' ≠ calc(…93px)`, `[] ≠ [-67px…]`, `people ≠
+  outgoing`, `'' ≠ 874px`, "a rule for … expected −1"; `.tmp` run kept). **The 11th is a pin, named so:** "pin — changes at his
+  question A (U6), as he answered it (D3102)": at a desktop's width the wrapper is no box and nothing makes it stick — the
+  desktop's top row sticks as one (Pass B). §7's "at a desktop's width the top row is not sticky" was written before D3102.
+- **`src/ui/kbscroll.test.ts` — 4 new (now 44):** with the root's pad 146 — a box at 120–160 under the rows, keys up → brought to
+  154 (**red: stayed at 120**); a tall box keeps its top at 154, no room added below (**red: 152, the bare visible top + 8**);
+  pin: a low box still rises to the keys' edge; **pin: no pad — a box above the visible top left, a box in the clear strip left,
+  a tall box at the visible top + 8, as today.**
+- **Re-point, "U6 — D2652 way A":** Pass B's "at a phone's width no pad is set by Pass B (the phone's is C2's)" — **seen red on
+  the C2 build** (`calc(…+ 21px)` against `''`), then re-pointed to "the pad set is the phone's own — the bar + the pinned rows
+  + 21 — never the desktop's band (#accTop + 25)". The desktop's pad test stands unchanged.
+
+### Checks (from `raptor-port/`, one file or one path-filtered set at a time — never the full suite)
+- `msq-s2-u6-page` **84 passed**; `kbscroll` **44 passed**; `msq-s2-u6-model` + `kbscroll` + `freshbox` **105 passed**.
+- Every `msq-s2-*` in `state/` and `ui/` (69 files): **1,697 passed, 1 skipped**.
+- §8's readers (19 names) with `kbscroll` and `freshbox` (24 files): **963 passed, 6 todo**.
+- `npx tsc -b`: clean. `npm run lint:changed -- --base HEAD --include-untracked`: "no new finding".
+- **Under the checks lock** ("claude/msq-s2-u6-232 — U6 Pass C2", taken before the build, kept fresh by its beat, released the
+  moment the last run ended): the build `index-CY8zdPS5.js`; the leak check (below); then, port 4756 checked free, the browser
+  tests `users-fit`, `cslong-users-fit`, `onedoor` — **26 passed** (D3006's 18px on both sizes held — the pin §7 names; its
+  drawing-check half waits with the drawing check) — and **`kbscroll.spec` (all 18, the stand-in keyboard on the app's other
+  pages) and the 22 Admin/Users `geometry` tests — 40 passed.**
+
+### A fault in the leak check's own probe, found and fixed (named)
+The first sweep run reported **no pinned part at all on Admin → Users** except the bar and Pass B's column — the probe took the
+nearest ancestor that **clips** (`.adm-pane`, `overflow: clip`) for the box a sticky part sticks in, found it does not scroll,
+and so counted the wrapper (and the desktop's top row) as pinning nothing: never probed. `overflow: clip` is no scroll box — a
+sticky part inside it sticks to the window (Pass 0 §3 S measured it). `pinned-probe.mjs` `stickyBox` and `scrollerOf` no longer
+count a box that only clips. Re-run: the wrapper, the desktop's `#accTop` and the open Filter panel are each found and probed at
+every size (`sweep-before-probe-fix/` keeps the first run). **What it means beyond U6:** any earlier sweep missed sticky parts
+inside a clipping box — Pass B's desktop row was never swept until now (clean now).
+
+### The first leak check — states and results (`docs/mock/2026-12-03-msq-s2-u6-passC2/`)
+The questions kit's staged world `jump142`, Hunter on his 142. **Nine sizes:** his iPhone WebKit 402×874 at 100%, 150%, 200%
+(`phone`, `phone150`, `phone200`); the shortest phone 375×667 at the same (`se`, `se150`, `se200`); **his PC, Chromium started
+at 1.25** 1536×730, at 150% (1.875, 1024×487) and 200% (2.5, 768×365 — the phone's layout). **The font every test browser drew:
+Arial** (the page names Inter Tight, not on this PC — WebKit and Chromium alike; Segoe UI was not drawn on the PC either).
+**Three states:** at rest at the page's top, the head whole; scrolled mid-list; the same with the Filter panel open (also opened
+at the top, then scrolled until the rows stick). Three instruments:
+
+| Instrument | What it reads | Result |
+|---|---|---|
+| `pinned-sweep.mjs` (after the probe fix) | covered / see-through / gap on every pinned part, the inner boxes half-scrolled, each spilled | **0 leak points on the pinned rows, the desktop's row or the Filter panel, at all 27 size × state runs.** The one report: Pass B's left column "see-through" at his PC 100% and 150% (its 4px ring room and the 8 between entries have no fill) — **not a leak:** `pc2-rail.mjs` read every element under those 1,080 / 595 points at the top, mid and end — only the page's own boxes (html, body, root, shell, the page, `.adm-inner`, `.adm-shell`), nothing of the list or a card: nothing scrolls behind the column |
+| `pinned-pinch.mjs` (Chrome's touch, 402×874) | the probe mid-pinch and after the lift, out and in | **0 leak points** — top, mid, filter (the fingers on the panel there: a press beside it closes it). The pictures look unzoomed: whether Chrome's emulated pinch zoomed this page is not proved by them |
+| `pc2-leak.mjs` (new) | the band from the bar's foot to the hairline's foot, every 1px at 7 x's — the strip the sweep's probe never reads (between the bar and the part's box, where the fill reaches up) | **0 of 427–1,365 points** at every size, mid-list and with the panel open |
+
+| Size | at rest: part under the bar · fill top vs head foot · head grid · ‹ pressed | stuck: part under the bar · band (= pad − bar) · hairline | Filter open, stuck: panel · clear of the foot · scrolls inside · last tick, Clear reached | opened at the top |
+|---|---|---|---|---|
+| phone | 86 · 119 = 119 · whole · yes | 10 · 93 (93) · shown | 299 · 474 · no · yes, yes | 398 clear |
+| phone150 | 85.8 · equal · whole · yes | 10 · 93 (93)¹ · shown | 398.5 · 83.6 · no · yes, yes | 7.9 clear |
+| phone200 | 86 · equal · whole · yes | 10 · 127 (127) · shown | 328 · **8** · **yes** · yes, yes | **68 past the foot** |
+| se | 86 · equal · whole · yes | 10 · 93 (93) · shown | 299 · 267 · no · yes, yes | 191 clear |
+| se150 | 86 · equal · whole · yes | 10 · 127 (127) · shown | 336 · **8** · **yes** · yes, yes | **68 past** |
+| se200 | 86 · equal · whole · yes | 10 · **195** (195) · shown | 225 · **8** · **yes** · yes, yes | **68 past** |
+| pc | 79.2 · equal · whole · (desktop) | **12 · 61** (61) · shown | 235 · 384 · no · yes, yes | 317 clear |
+| pc150 | 78.1 · equal · whole · (desktop) | 12 · 61 (61) · shown | 232 · 98.9 · no · yes, yes | 33 clear |
+| pc200 | 85.6 · equal · whole · yes | 10 · 93 (93) · shown | 234 · 30.4 · no · yes, yes | **45 past** |
+
+No hairline at rest at any size; every page error list empty. ¹ At `phone150` the staged world drew **three jumps** (no
+Outgoing) in two runs, so its row stayed one row (band 93) — the two-rows band (127) is covered by `phone200` and `se150`, one to
+a row (195) by `se200`. The world also drew "People 46" in one `phone` run and 59 elsewhere: **the staged world did not draw the
+same at every size — not explained here (no request leaves the page; named for the coordinator).** Pictures per size:
+`<size>-rest`, `-mid`, `-filter-mid`, `-filter-top`; facts `<size>-facts.json`; one line a size `pc2-table.txt`; the sweep's and
+the pinch's own in `sweep/`, `pinch/`.
+
+**How the clipping was lifted and what proves nothing leaks:** the card already clips (`overflow: clip`, Pass B); the phone's part
+sticks through it to the window (stuck 10 under the bar, 0 gap, at all nine sizes); its fill — the card's colour edge to edge —
+reaches 6 under the bar, so the 10px between the bar and the box shows the card and never a row (the band probe: 0 points), the
+hairline closing it; at rest the fill stops on the head's foot to the 0.1px at every size and the head's 12-point grid and its
+‹ answer as the head's own. The sweep (now probing the part), the pinch and the band probe agree: no leak.
+
+### Evidence kept apart
+A test browser's (WebKit and Chromium on Windows, Arial) — every figure above. **Only his iPhone can show:** the fit and the band
+in Apple's font; Safari's real page zoom (drawn here as a smaller window at a higher density); a real pinch (the emulated one's
+pictures look unzoomed); the real keys and Safari's own pan with the rows stuck (cure 1 is proved by the stand-in only); a
+fractional gap between the bar and the stuck part at his zoom; **the spring at the page's foot (D1873 — Pass 0's item for his
+look).**
+
+### Open items (for the coordinator, before the drawing check)
+1. **At 200% on either phone (and his PC at 200%) the Filter panel opened at the page's top reaches 45–68px past the screen's
+   foot until the page is scrolled and the rows stick;** stuck, it fits with 8 clear and scrolls inside itself. Built as R8 reads
+   ("while the rows are pinned"). A cap measured from the panel's own top at rest would need a script reading the place on
+   scroll — not built; his call if he wants it.
+2. **On the shortest phone at 200% the stuck band is 195px of a 334px screen (58%)** — D3126's one-to-a-row look pinned with the
+   search. Every tick reachable, nothing leaks; but most of the screen is pinned. A product question (e.g. pin only the search
+   row there), not decided here.
+3. **The open Filter panel covers the row of jumps** (it hangs from the search row, over what is under it, as it always hung
+   over the list). Not drawn either way; named.
+4. At 150%–200% the phone's search box is squeezed to its magnifier beside "Filter" (`se200-mid.png`) — C1's top row, not C2's;
+   named for the drawing check.
+5. The staged world's drift (¹ above).
+6. Not done (the brief's stop): U6's drawing-check spec and its first run (the stuck look against card A and `j6-p-mid`, each
+   difference over ~2px); the run timed on both engines; the measured scroll of 142's list by a flick and by a jump. The browser
+   K walk of cure 1 (Pass 0's `p0-phone.mjs … K`) was not re-run — the jsdom stand-in proves it; worth one run with the walk.
+7. The reads of the finished code (Astra, a fresh blind Opus, a fresh blind Fable, the security reader) — owed, with D3101's, B's
+   and C1's.
+
+### Readings (each mine, named — none put to him)
+1. **The phone's part sticks 10 under the bar, its fill 16 above** — Pass 0 §8's "−6" built as the desktop's own way (the box
+   below the bar, the fill reaching up), so the band is 10 + the part + 10 + the hairline = 93 at the drawn 72; the drawing check
+   will measure it against `j6-p-mid`'s 93.
+2. **The fill 10 under the part while stuck, 8 at rest before the button** (so it never covers the button's top 2px).
+3. **The Filter panel capped on a desktop too** — D3102 pins that row, so R8's reason holds there; on his PC at 100% and 150% it
+   fits and nothing changes.
+4. **`--od-vis` is the visual viewport's foot in the layout's measure** (`offsetTop + height`), so the keys up shorten the room.
+5. **Cure 1's downward move only where the root carries a pad**, and only for a box whose top is under the pinned rows' foot —
+   a box in the clear strip is left where it stands.
+6. **The sweep's probe changed** (a clipping box is no scroll box) — a correction to a check, not a weakened one: it now finds
+   more.
+7. **R7's pinned foot on a phone is the bar + the band** — one line with R5's pad.
+
+### Ten-line summary (Pass C2, to the leak check)
+1. On a phone the search and the row of jumps now stay under the top bar down the whole of Admin → Users.
+2. Their fill is the card's colour edge to edge, reaching just under the bar while stuck; at rest it stops at the "‹ USERS" head.
+3. A hairline shows under them only while stuck; nothing at rest moved (D3006's 18px held in the browser tests).
+4. The root's pad counts the pinned rows on both devices, measured, and follows them when they grow to two rows.
+5. The Filter panel is no taller than the room under the pinned rows and scrolls inside itself — Clear reached at every size.
+6. The keys' lift no longer leaves a box under the pinned rows (cure 1); every other page unchanged (its pins and all 18 browser
+   keyboard tests green).
+7. 15 new tests, 12 seen failing first, 3 pins; one Pass B test re-pointed after it went red; every set green; type and code clean.
+8. The leak check, nine sizes × three states, by the sweep, the pinch and a new band probe: no leak.
+9. The sweep's probe had missed every sticky part inside the clipping card — fixed; Pass B's row swept for the first time, clean.
+10. Stopped as the brief orders: the drawing check, the timed runs and the measured scroll wait for the coordinator. Nothing pushed.

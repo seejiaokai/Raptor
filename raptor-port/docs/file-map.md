@@ -1,5 +1,14 @@
 # The file map — where each source file lives and what it does
 
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass C2 — a phone's search and row of jumps pinned under the top bar, to
+the first leak check). **New:** the measures `docs/mock/2026-12-03-msq-s2-u6-passC2/` (`pc2-leak.mjs` and its pictures,
+facts and table; the sweep's and the pinch's runs). **Changed:** `src/ui/UsersJumps.tsx` (`useDeskTop` became
+`usePinnedTop` — the root's pad, the hairline's watcher and the visible foot for both devices), `src/ui/UsersPanel.tsx` (its
+call), `src/ui/postout.css` (the pinned part, its fill and hairline, the Filter panel's room), `src/ui/kbscroll.ts` (the page
+lift's ceiling is the root's pad where one is set), the tests `src/ui/msq-s2-u6-page.test.tsx` and `src/ui/kbscroll.test.ts`;
+`scripts/handpass/pinned-sweep.mjs` (the three Users states on 142, the zoomed phones, his PC started at its scale) and
+`pinned-pinch.mjs` (the same three states); comments only in `src/ui/AdminPage.tsx` and `src/ui/scheduler/15-admin-help.css`.
+
 3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass C1 — a phone's row of jumps under the search and its looks, two
 rows of two by his D3126). **New:** the measures `docs/mock/2026-12-03-msq-s2-u6-passC1/` (`pc1-measure.mjs`,
 `pc1-desk.mjs`, `pc1-table.mjs` and their pictures and facts). **Changed:** `src/ui/UsersJumps.tsx` (its phone look and
