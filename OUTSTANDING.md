@@ -303,7 +303,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [M365-MOVE-PLAN] — the M365 move plan, his strikes owed.
 - [CODE-APPS-RESEARCH] — the 19 Nov 26 research on Power Apps code apps set against the move plan: new commands, three things blocked inside Power Apps (tested: blocked; the phone zoom guard too), his documents choice awaited, the test account's environment type, and two saves at once (a change counter and a half-save repair, built into the one adapter); folded into the plan at the database step.
 - [AIRCRAFT-TYPE-SETTING] — each deployment set to its aircraft type by a setting, one code base (D1536); at the database step or hand-over.
-- [M365-HOSTING-TRIAL] — the app on his own M365 with no database (D1532) — **waits for his word: no test account yet (D1682, 5 Nov 26)**; not proposed again until he raises it.
+- [M365-HOSTING-TRIAL] — the app on his own M365 with no database (D1532) — **started on his word, 3 Dec 26 (D3076, replacing the hold of D1682)**: a job of its own, in its own chat, beside the feature building.
 - [DB-STEP] — the move into the shared database: the table format written on his side, then the one adapter.
 - [DB-SECURITY-ROLES] — the agent designs the database's security roles from data-model §11 (D1653); IT enters them; a member-only account tests them.
 - [DB-WAITING-CREATEDBY] — the database's own "created by" on a waiting person's change-log row would name him; write such rows through a service account.
