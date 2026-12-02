@@ -55,6 +55,9 @@ figcaption { font-size: .84rem; margin-top: 4px; }
 #ov .img { flex: 1; overflow: auto; padding: 0 max(8px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)); }
 #ov img { display: block; margin: 0 auto; max-width: none; width: min(100%, 1100px); }
 @media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+/* round 2 (3 Dec): only what is new since round 1 is highlighted (his D2159) */
+.fresh { background: var(--q); border-left: 4px solid var(--qline); border-radius: 6px; padding: 8px 12px; }
+.tag-new { display: inline-block; font: 700 .72rem/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--qline); border-radius: 4px; padding: 3px 6px; margin-right: 6px; vertical-align: 2px; }
 @media (prefers-reduced-motion: no-preference) { .zoom img { transition: opacity .15s; } .zoom:hover img { opacity: .92; } }
 </style>
 <div class="wrap">
@@ -63,14 +66,24 @@ figcaption { font-size: .84rem; margin-top: 4px; }
 
 <h2>Look at now — 1 question</h2>
 <div class="qs">
-  <div class="q"><span class="num">Q5</span><b>The Document button as a page mark and the number of files, as wide as “Pick a range” and right under it, with Remarks taking the rest of the row?</b>
-    <p><b>When:</b> Ranger (a member) opens their own leave on the Leave War on his phone to add a doctor’s letter, or Saber (the scheduler) opens it at the desk to look at it. It happens on every leave that has a file, a few times a week.</p>
+  <div class="q"><span class="num">Q5</span><b>One Document button, as wide as “Pick a range” and right under it, with Remarks taking the rest of the row: <span class="fresh">the up-arrow and “Add” while there is no file; a green page mark and the number of files once there is one?</span></b>
+    <p><b>When:</b> Ranger (a member) opens their own leave on the Leave War on a phone to add a doctor’s letter, or Saber (the scheduler) opens it at the desk to look at it. It happens on every leave that has a file, a few times a week.</p>
     <p class="rec">Recommended: yes, as drawn. <a href="#a">See the pictures</a></p></div>
 </div>
 
+<h2>How it works</h2>
+<div class="fresh"><span class="tag-new">New</span>Your question of 3 Dec: can the one button say “upload” before and “document” after?
+<ul>
+  <li><b>No file yet:</b> the button shows the app’s up-arrow and <b>Add</b>, not lit, the same look the Document button already has today once a leave has a file. A tap opens the phone’s or computer’s file picker. The button is 90 wide either way, so the word takes nothing from Remarks.</li>
+  <li><b>After a file is picked:</b> the button turns green straight away and shows a page mark and <b>1</b>. The viewer does not open by itself.</li>
+  <li><b>With files:</b> a tap opens the viewer on the first file, “1 of 3”. To add more or take one off, “＋ Add file” and “Remove file” sit at the bottom of the viewer (on a phone, a row of their own above “Edit input” and “Close”; Q1 and Q2 on the 2 Dec page).</li>
+  <li><b>Why a page mark, not a paperclip:</b> a paperclip says “attach something”, an action. A page says “a document is here”, a thing. The Medical cards already use the page mark.</li>
+  <li><b>Not changed:</b> the Inputs list and Approvals mark a leave with files by a small paperclip, kept as built by your ruling. So the button and those lists would use different marks for the same meaning. That is a question for later, with pictures.</li>
+</ul></div>
+
 <h2>What changed from the 2 Dec drawing</h2>
 <ul>
-  <li>No word on the button. It shows a page mark, the same page drawing the Medical cards use, and the number of files in green: <b>3</b>. With no file yet it shows the page mark alone.</li>
+  <li>No word on the button once it has files. It shows a page mark, the same page drawing the Medical cards use, and the number of files in green: <b>3</b>. <span class="fresh">With no file yet it shows the up-arrow and “Add”.</span></li>
   <li>The button is exactly as wide as “Pick a range”, 90 points on a phone and on a desktop, and its right edge lines up with it. Before it was about 120.</li>
   <li>It is 30 points tall, level with the first line of Remarks, the same height as the app’s Document button today. It no longer grows when Remarks grows.</li>
   <li>The “till 23 Dec” tick sits on that same first line.</li>
@@ -82,7 +95,7 @@ figcaption { font-size: .84rem; margin-top: 4px; }
 <p class="lede">The remark “Dental appointment at the clinic, leave approved on the leave app” is a sample I typed in to show the room. The yellow dashed ring and the number 1 are my markers, not part of the app.</p>
 
 <h2>The examples</h2>
-<nav class="toc"><a href="#a">A. Leave waiting for approval, 3 files</a><a href="#b">B. The same window, no file yet</a><a href="#c">C. Approved leave, 1 file</a></nav>
+<nav class="toc"><a href="#a">A. Leave waiting for approval, 3 files</a><a href="#b">B. No file yet: up-arrow and Add</a><a href="#c">C. Approved leave, 1 file</a></nav>
 
 <section class="place" id="a">
   <h3>A. Ranger’s own leave, waiting for approval, 3 files (Wed 23 Dec)</h3>
@@ -100,12 +113,17 @@ figcaption { font-size: .84rem; margin-top: 4px; }
 </section>
 
 <section class="place" id="b">
-  <h3>B. The same kind of window before any file is added (Mon 21 Dec)</h3>
-  <p class="change"><b>Change:</b> today an empty leave shows the button with an up-arrow and the word “Document”. New: the page mark alone, not lit. A tap opens the phone’s or computer’s file picker.</p>
+  <h3><span class="tag-new">Redrawn</span>B. The same kind of window before any file is added (Mon 21 Dec)</h3>
+  <p class="change fresh"><b>Change:</b> today an empty leave shows the button with an up-arrow and the word “Document”. New: the up-arrow and “Add”, not lit, as wide as “Pick a range” and under it. A tap opens the phone’s or computer’s file picker. Round 1 drew the page mark alone here.</p>
   <h4>Phone</h4>
-  <div class="grid"><figure class="new"><button class="zoom" type="button"><img src="p/b-new-phone.png" alt="New, phone: the page mark alone, no number, under Pick a range"></button><figcaption>New</figcaption></figure></div>
+  <div class="grid"><figure class="new"><button class="zoom" type="button"><img src="p/b2-new-phone.png" alt="New, phone: the up-arrow and Add, under Pick a range"></button><figcaption>New</figcaption></figure></div>
   <h4>Desktop</h4>
-  <div class="grid"><figure class="new"><button class="zoom" type="button"><img src="p/b-new-desktop.png" alt="New, desktop: the page mark alone, no number, under Pick a range"></button><figcaption>New</figcaption></figure></div>
+  <div class="grid"><figure class="new"><button class="zoom" type="button"><img src="p/b2-new-desktop.png" alt="New, desktop: the up-arrow and Add, under Pick a range"></button><figcaption>New</figcaption></figure></div>
+  <h4><span class="tag-new">New</span>An approved leave with no file yet (14 Dec)</h4>
+  <div class="grid">
+    <figure class="new"><button class="zoom" type="button"><img src="p/d-new-phone.png" alt="New, phone: approved leave, the up-arrow and Add at the row's right end"></button><figcaption>New, phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/d-new-desktop.png" alt="New, desktop: approved leave, the up-arrow and Add at the row's right end"></button><figcaption>New, desktop</figcaption></figure>
+  </div>
 </section>
 
 <section class="place" id="c">

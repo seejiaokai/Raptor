@@ -64,7 +64,9 @@ async function propose(p) {
     const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 }
     const BASE = VARIANT === 'base'
     const CLIP_SVG = VARIANT === 'page' || VARIANT === 'compact' ? PAGE_SVG : CLIP_SVG0
-    const label = n => BASE ? (n ? `${n} file${n === 1 ? '' : 's'}` : 'Document') : (n ? String(n) : '')
+    /* 3 Dec 26 (his "can this single button tell people it's an upload button … once uploaded it becomes a document"): with no
+       file the versions keep the app's own up-arrow and say "Add"; with files, the page mark and the count */
+    const label = n => BASE ? (n ? `${n} file${n === 1 ? '' : 's'}` : 'Document') : (n ? String(n) : 'Add')
     /* a long remark in the empty boxes, so the room the button leaves shows */
     if (!BASE) for (const t of document.querySelectorAll('.bp-rmk textarea')) {
       if (t.value || !vis(t)) continue
@@ -93,13 +95,12 @@ async function propose(p) {
       const b = proto.cloneNode(true)
       b.classList.remove('d1-hide', 'ro', 'rw')
       b.classList.add('d1-btn', ro ? 'ro' : 'rw'); b.classList.toggle('has', n > 0); b.removeAttribute('id')
-      if (n > 0 || !BASE) { b.querySelector('svg')?.remove(); b.insertAdjacentHTML('afterbegin', CLIP_SVG) }
+      if (n > 0) { b.querySelector('svg')?.remove(); b.insertAdjacentHTML('afterbegin', CLIP_SVG) }
       const sp = b.querySelector('span'); sp.textContent = label(n); sp.style.display = sp.textContent ? '' : 'none'
       b.title = n ? (ro ? 'View files' : 'View, add or remove files') : 'Attach a photo or PDF'
       if (BASE) b.style.width = widthOf(proto, host) + 'px'
       else if (VARIANT === 'compact') { b.style.width = ''; b.style.minWidth = '44px'; b.style.padding = '0 12px' }
       else b.style.width = pickW(host) + 'px'
-      if (!BASE && !n) b.style.opacity = '.85'
       return b
     }
     /* A — every editable Document field: one button, beside Remarks */
