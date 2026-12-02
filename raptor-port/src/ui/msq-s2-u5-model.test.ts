@@ -603,7 +603,8 @@ describe('Pass C — Outgoing and Incoming in the page\'s order; People without 
 /* U5 FULL CHECK — THE READ OF FOUR'S OPUS 1, PINNED (its proof zz-opus-proof-1 turned around; a pin, green as built):
    Admin → Squadrons keeps the squadron's whole live count — the same as the other squadrons' headings ("149 · 10 people")
    and ALL AVAIL, which count a man until his date (D3081) — while Admin → Users' "People · N" leaves out the men under
-   Outgoing and Incoming. The host's reading, to be shown to him (READING D3081); the contract's Admin → Squadrons line and the head of
+   Outgoing and Incoming. As built in U5, changed by his D3100 (2 Dec 26: counted as of today, a man arriving only
+   from his post-in date) — U6 turns this pin round with the count; the contract's Admin → Squadrons line and the head of
    squadrons-model.ts say so. */
 describe('pin: Admin → Squadrons counts the squadron whole, People leaves the men coming or going out (D3081; U5 fix round 2)', () => {
   it('pin: Kestrel posts Raven out from 4 Jan — Admin → Squadrons reads "Home base · 10 people" for 149, Admin → Users "People · 9", 142\'s heading "149 · 10 people"', () => {

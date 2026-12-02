@@ -277,7 +277,8 @@ Users' people). Built from Users' own parts (`.acc-list`, `.acc-row.od-row`, `.a
 the squadron's whole live count, `ui/userslist-model.ts`: the count the other squadrons' headings on Admin → Users read
 ("149 · 10 people") and ALL AVAIL's, a man posting out or in counted until his date; since U5 (D3081) Users' own "People
 · N" leaves out the men under Outgoing and Incoming, so the two differ while anyone stands there — "10 people" here,
-"People · 9" there; the host's reading of D3081, U5's fix round 2, to be shown to him); then, for a master admin only, "+ New squadron"; then
+"People · 9" there; the host's reading of D3081, U5's fix round 2 — answered the other way by his D3100, 2 Dec 26:
+Admin → Squadrons counts as of today, a man arriving only from his post-in date; U6 builds it); then, for a master admin only, "+ New squadron"; then
 "Places · N", a row per place A to Z, its grey line the squadrons at it — today or from a later day, a move saved for
 tomorrow counting (`state/units-model.ts unitsAtPlace`) — and its time zone for today ("142 · 149 · Perth · GMT+8",
 `gmtLabel`). One row's form open at a time, as on Users.
