@@ -17,7 +17,12 @@ import { fileURLToPath } from 'node:url'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const R = await import('../2026-11-27-war-window-states/rollcall-today.mjs')
 const { PW, PHONE, sleep, press, tap, reach, closeAll, signIn, toWar, CUT, RAN } = R
-const IMG = path.join(HERE, 'img-one')
+/* VARIANT (3 Dec 26, his "why is the file button so big … align with Pick a range … is this icon a file … do we need the
+   word"): base = the 2 Dec drawing; clip = paperclip + count, as wide as Pick a range; page = a page icon (the Medical
+   cards' own mark) + count, as wide as Pick a range; compact = page icon + count, only as wide as it needs. Empty
+   Remarks boxes get a long sample remark in every variant but base, to show what the room is for. */
+const VARIANT = process.env.VARIANT || 'base'
+const IMG = path.join(HERE, VARIANT === 'base' ? 'img-one' : `img-${VARIANT}`)
 mkdirSync(IMG, { recursive: true })
 const DEV = PHONE ? 'phone' : 'desktop'
 const DASH = 'spaceman'
@@ -39,14 +44,40 @@ const CSS = `
 .airpop-foot:has(.d1-vrow.own){flex-wrap:wrap;row-gap:10px}
 .d1-btn.ro{margin-left:6px;border:1px solid rgba(87,201,122,.55);border-radius:8px;padding:2px 10px;min-height:28px;background:transparent;color:var(--ok);display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:600}
 `
-async function style(p) { await p.addStyleTag({ content: CSS }) }
+/* the versions of 3 Dec: Remarks takes every pixel the button leaves, the button flush right under Pick a range */
+const CSS_V = `
+.bp-words{align-items:flex-start !important;flex-wrap:nowrap !important}
+.bp-words .bp-rmk{display:flex !important;flex:1 1 auto !important;min-width:0;align-items:flex-start;gap:8px}
+.bp-words .bp-rmk textarea{min-width:0 !important;max-width:none !important}
+.bp-words .bp-rmk .inped-tl{flex:0 0 auto;align-self:center}
+.bp-words .bp-doc{flex:0 0 auto !important;margin-left:auto}
+.bp-words .d1-btn{height:44px;align-self:flex-start}
+.bp-words .bp-doc{align-self:flex-start}
+`
+async function style(p) { await p.addStyleTag({ content: CSS + (process.env.VARIANT && process.env.VARIANT !== 'base' ? CSS_V : '') }) }
 
 /* ---- THE PROPOSAL, drawn into the page before each mark and picture (idempotent) ---- */
 const CLIP_SVG = '<svg class="btnglyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>'
+const PAGE_SVG = '<svg class="btnglyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'
 async function propose(p) {
-  await p.evaluate(([CLIP_SVG, PHONE]) => {
+  await p.evaluate(([CLIP_SVG0, PHONE, VARIANT, PAGE_SVG]) => {
     const vis = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 }
-    const label = n => n ? `${n} file${n === 1 ? '' : 's'}` : 'Document'
+    const BASE = VARIANT === 'base'
+    const CLIP_SVG = VARIANT === 'page' || VARIANT === 'compact' ? PAGE_SVG : CLIP_SVG0
+    const label = n => BASE ? (n ? `${n} file${n === 1 ? '' : 's'}` : 'Document') : (n ? String(n) : '')
+    /* a long remark in the empty boxes, so the room the button leaves shows */
+    if (!BASE) for (const t of document.querySelectorAll('.bp-rmk textarea')) {
+      if (t.value || !vis(t)) continue
+      t.value = 'Dental appointment at the clinic, leave approved on the leave app'
+      t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'
+    }
+    /* the width of "Pick a range" in the same window, so the button lines up under it */
+    const pickW = host => {
+      const win = host.closest('[data-testid$="-sheet"], [data-testid="bid-picker"], .airpop, .bidsheet') || document
+      const b = [...win.querySelectorAll('button')].find(x => /Pick a range/.test(x.textContent) && vis(x))
+      if (b) window.__d1w = Math.round(b.getBoundingClientRect().width)
+      return window.__d1w || 120
+    }
     /* one width for every state: the widest of "Document" and "12 files" as the button draws them (Fable: 8 characters) */
     const widthOf = (proto, host) => {
       let w = 0
@@ -60,10 +91,13 @@ async function propose(p) {
       const b = proto.cloneNode(true)
       b.classList.remove('d1-hide', 'ro', 'rw')
       b.classList.add('d1-btn', ro ? 'ro' : 'rw'); b.classList.toggle('has', n > 0); b.removeAttribute('id')
-      if (n > 0) { b.querySelector('svg')?.remove(); b.insertAdjacentHTML('afterbegin', CLIP_SVG) }
-      b.querySelector('span').textContent = label(n)
+      if (n > 0 || !BASE) { b.querySelector('svg')?.remove(); b.insertAdjacentHTML('afterbegin', CLIP_SVG) }
+      const sp = b.querySelector('span'); sp.textContent = label(n); sp.style.display = sp.textContent ? '' : 'none'
       b.title = n ? (ro ? 'View files' : 'View, add or remove files') : 'Attach a photo or PDF'
-      b.style.width = widthOf(proto, host) + 'px'
+      if (BASE) b.style.width = widthOf(proto, host) + 'px'
+      else if (VARIANT === 'compact') { b.style.width = ''; b.style.minWidth = '44px'; b.style.padding = '0 12px' }
+      else b.style.width = pickW(host) + 'px'
+      if (!BASE && !n) b.style.opacity = '.85'
       return b
     }
     /* A — every editable Document field: one button, beside Remarks */
@@ -105,6 +139,14 @@ async function propose(p) {
         chips[0].after(b)
       }
     }
+    /* the versions: Remarks takes every pixel left of "till …" and the button */
+    if (!BASE) for (const row of document.querySelectorAll('.bp-words')) {
+      const t = row.querySelector('textarea'), till = row.querySelector('.inped-tl'), doc = row.querySelector('.bp-doc')
+      if (!t || !doc || !vis(row)) continue
+      const w = row.clientWidth - doc.getBoundingClientRect().width - (till ? till.getBoundingClientRect().width : 0) - 20
+      t.style.width = Math.max(80, Math.floor(w)) + 'px'; t.style.flex = '0 0 auto'
+      t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'
+    }
     /* C — the viewer: "＋ Add file" and "Remove file", for whoever may change the entry (here: the admin) — the foot's left end on
        a desktop, a row of their own above the foot on a phone (Fable's recommendation) */
     const pop = document.querySelector('#docViewPop'); const box = pop && !pop.hidden && pop.querySelector('.docviewbox')
@@ -119,7 +161,7 @@ async function propose(p) {
       row.innerHTML = '<button type="button" class="abtn">＋ Add file</button><button type="button" class="abtn ghost">Remove file</button>'
       foot.prepend(row)
     }
-  }, [CLIP_SVG, PHONE])
+  }, [CLIP_SVG, PHONE, VARIANT, PAGE_SVG])
 }
 /* the old marks' places, pointed at the new button */
 const remap = s => s
