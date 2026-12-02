@@ -2226,3 +2226,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Chat 229 held the range D3060–D3079 for this branch, then opened a small side branch (the design checker's ignores) and took D3067 there from the same range. This branch later gave D3067 to another ruling. Both were recorded correctly on their own branches; the clash only showed when `main` came in, and this branch's ruling had to be renumbered (D3072) in every file that named it.
 **Suggested improvement:** In the handoff block's chat-number / range line, when a chat opens a second branch, give that branch a sub-range of its own (or the next free numbers past the range) and write it into both blocks at once; the session-handoff skill's block template names "ranges per branch, not per chat".
 **Principle:** A numbering range belongs to a branch, not to the person or session holding it — two branches drawing from one range collide only at the merge, where renumbering costs the most.
+
+### Observation 1152: A hover fill drawn with a paint property another feature already uses hides that feature
+
+**Status:** OPEN
+**Date:** 2 Dec 26
+**Session context:** [AL-LOOK], building his D3073 (the board's request box under the mouse lightens only its ground). Numbered past 1151, which another open branch holds.
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** writing the fix after the failing test
+
+**Issue:** The first version of the fix lightened the box with a background-image layer. The host grepped the property, found History mode draws its gold dot as a background-image, switched to an inset shadow and pinned the dot in the test by setting the dot's attribute on the box by hand. The fixes' narrow read then found the app never puts the dot on that box (it sits on the row), so the test checked a state the app never produces. The grep was worth doing; the test should have reached the state through the app (turn History on by its control, read where the dot really lands) instead of forging the attribute.
+**Suggested improvement:** In the "write the minimal fix" step, add: before setting a paint property (background-image, box-shadow, filter, outline, text-decoration) on a state such as hover, search the stylesheets for every other rule that paints with that property, find out (by turning the feature on through the app) whether it lands on the same element, and pin each mark that must survive in the test — reached the way the app reaches it, never by setting its attribute by hand.
+**Principle:** A visual fix owns a paint property only if nothing else paints with it on that element; check the property's other users, and test the real state, not a forged one.

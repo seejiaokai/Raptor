@@ -707,13 +707,7 @@ test('the board: the mouse over a request\'s box lightens only its ground, never
   expect([over.color, over.line], 'its words and its line keep their colours').toEqual([away.color, away.line])
   expect(over.line, 'the line still AL2\'s orange').toBe('rgb(255, 149, 72)')
   expect(over.ground, 'its ground a touch lighter').not.toBe(away.ground)
-  /* History on: the gold dot is the box's background image, and stays under the mouse */
-  await page.mouse.move(2, 2)
-  await el.evaluate(e => e.setAttribute('data-histdot', '1'))
-  const dotAway = (await look()).dot
-  expect(dotAway, 'History\'s gold dot drawn').toContain('radial-gradient')
-  await el.hover()
-  expect((await look()).dot, 'the gold dot kept under the mouse').toBe(dotAway)
+  expect(over.dot, 'the box\'s own background picture untouched').toBe(away.dot)
 })
 
 /* HIS D3069 (2 Dec 26, question 17): on Edit Schedule the line under every emptied box is 1.5px, as an emptied time's
@@ -777,7 +771,7 @@ test('a cancelled item keeps its red strike beside its amendment line, waiting a
   const read = () => page.evaluate(() => {
     const e = document.querySelector('#eWeek .day[data-day="0"] [data-txt="ap:0.0.prog"]') as HTMLElement
     const s = getComputedStyle(e)
-    return { cx: !!e.closest('.cx'), aln: e.hasAttribute('data-aln'), alc: e.hasAttribute('data-alc'), line: s.textDecorationLine, style: s.textDecorationStyle, bg: s.backgroundImage }
+    return { cx: !!e.closest('.cx'), aln: e.hasAttribute('data-aln'), alc: e.hasAttribute('data-alc'), alo: e.hasAttribute('data-alo'), line: s.textDecorationLine, style: s.textDecorationStyle, color: s.textDecorationColor, bg: s.backgroundImage }
   })
   const waiting = await read()
   expect([waiting.cx, waiting.aln], 'the item is cancelled and its change waits').toEqual([true, true])
@@ -786,4 +780,53 @@ test('a cancelled item keeps its red strike beside its amendment line, waiting a
   await publishAL(page)
   const out = await read()
   expect([out.alc, out.line, out.style], 'once out, the newest: under and through, solid').toEqual([true, 'underline line-through', 'solid'])
+  /* his D3074's last clause (the fixes' narrow read, 2 Dec 26: nothing held it): once that amendment is older — an
+     unrelated change goes out as AL2 — the strike is red again, with no amendment line */
+  const rk = await page.evaluate(() => ([...document.querySelectorAll('#eWeek .day[data-day="0"] [data-txt^="fr:0."]')].find(x => (x.textContent || '').trim()) as HTMLElement).dataset.txt!)
+  await page.evaluate(k => { const w = window as any; w.txtSet(k, 'CHANGED FOR AL2'); w.afterSchedMutate() }, rk)
+  await page.waitForTimeout(400)
+  await publishAL(page)
+  const older = await read()
+  expect([older.alc, older.alo, older.line, older.color], 'once older: the red strike alone').toEqual([true, true, 'line-through', 'rgba(240, 85, 95, 0.85)'])
+})
+
+/* HIS D3074 on a cancelled request's own name (`.inp-cx` — its row is not `.cx`): the earlier reads' first finding, and
+   the fixes' narrow read found no test held it. A real name on each page, its marks set in place (as the D3068 test
+   does): waiting, both lines dotted; newest, both solid; older, the red strike alone; unmarked, the red strike — and
+   under the mouse each stays, Edit Schedule's unmarked name adding its click underline beside the strike. */
+test('a cancelled request\'s own name keeps its strike in every state, under the mouse too (D3074, D3068)', async ({ page }) => {
+  await page.setViewportSize(DESK)
+  await login(page)
+  await go(page, 'editsched')
+  const RED = 'rgba(240, 85, 95, 0.85)'
+  const MARKS = [['unmarked', {}], ['waiting', { 'data-aln': '1' }], ['newest', { 'data-alc': '1' }], ['older', { 'data-alc': '1', 'data-alo': '1' }]] as const
+  for (const [root, sel] of [['#eWeek', 'button.ntx.inpedit'], ['#schedBoard', 'button.sbi-ty.inpedit']] as const) {
+    if (root === '#schedBoard') { await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(700) }
+    const found = await page.evaluate(({ root, sel }) => {
+      const e = document.querySelector(`${root} ${sel}`) as HTMLElement | null
+      if (!e) return false
+      ;['data-alc', 'data-aln', 'data-alo', 'data-alp'].forEach(a => e.removeAttribute(a))
+      e.classList.add('inp-cx'); e.style.setProperty('--alc', '#F8F337'); e.setAttribute('data-hovt', '1')
+      e.scrollIntoView({ block: 'center' }); return true
+    }, { root, sel })
+    expect(found, `${root}: a request's name`).toBe(true)
+    const el = page.locator('[data-hovt="1"]')
+    const look = () => el.evaluate(e => { const s = getComputedStyle(e); return { line: s.textDecorationLine, style: s.textDecorationStyle, color: s.textDecorationColor } })
+    for (const [name, attrs] of MARKS) {
+      await page.mouse.move(2, 2)
+      await el.evaluate((e, attrs) => { ['data-alc', 'data-aln', 'data-alo'].forEach(a => e.removeAttribute(a)); for (const [a, v] of Object.entries(attrs)) e.setAttribute(a, v as string) }, attrs)
+      const away = await look()
+      await el.hover()
+      const over = await look()
+      if (name === 'unmarked') {
+        expect([away.line, away.color], `${root}: unmarked, the red strike`).toEqual(['line-through', RED])
+        expect(over.line, `${root}: unmarked under the mouse, the strike kept`).toBe(root === '#eWeek' ? 'underline line-through' : 'line-through')
+        continue
+      }
+      const want = { waiting: ['underline line-through', 'dotted', 'rgb(248, 243, 55)'], newest: ['underline line-through', 'solid', 'rgb(248, 243, 55)'], older: ['line-through', 'solid', RED] }[name]
+      expect([away.line, away.style, away.color], `${root} ${name}`).toEqual(want)
+      expect(over, `${root} ${name}: the same under the mouse`).toEqual(away)
+    }
+    await el.evaluate(e => { e.removeAttribute('data-hovt'); e.classList.remove('inp-cx'); ['data-alc', 'data-aln', 'data-alo'].forEach(a => e.removeAttribute(a)) })
+  }
 })

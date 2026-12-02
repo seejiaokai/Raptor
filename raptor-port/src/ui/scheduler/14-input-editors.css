@@ -160,8 +160,9 @@ input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:.55}
    request's dotted amendment line with it (his D3068). It lightens only its ground (his D3073, 2 Dec 26): a brightness
    filter lightened the words and the amendment line too, AL2's orange reading near AL1's lemon; a faint white fill,
    drawn as an inset shadow over the box's own ground and under its words, lightens the box alone, its words and line
-   keeping their colours. Not a background image: History's gold dot is the box's background image (20-changes-quals.css
-   [data-histdot]) and would vanish under the mouse. No blur, no spread outside the box — a fill, never a glow (D887). */
+   keeping their colours. A shadow, not a background image, so it never competes with a mark drawn as one (an emptied
+   box's short mark, History's gold dot — that one sits on the request's row, `[data-inprow]`, not on this box). No blur,
+   no spread outside the box — a fill, never a glow (D887). */
 button.sbi-ty.inpedit:hover{box-shadow:inset 0 0 0 999px rgba(255,255,255,.07)}
 .inpeb:hover{color:var(--ink);border-color:var(--accent)}
 .inpeb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
