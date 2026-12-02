@@ -2767,7 +2767,9 @@
     "h": 72
    }
   ],
-  "boxes": [],
+  "boxes": [
+   "div#accFilterPanel.od-fpanel"
+  ],
   "spillBox": null,
   "scrollY": 0,
   "maxY": 3599,

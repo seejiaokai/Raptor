@@ -6,6 +6,17 @@
   "dpr": 1.875,
   "phone": false
  },
+ "world": {
+  "heads": [
+   "Waiting for access",
+   "People · 59",
+   "▾ Outgoing · 1",
+   "▾ Incoming · 1",
+   "▾ From other squadrons · 1"
+  ],
+  "row": [],
+  "look": null
+ },
  "font": {
   "family": "\"Inter Tight\", sans-serif",
   "set": 271.75,

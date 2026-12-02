@@ -35,10 +35,21 @@ export async function world({ phone = true, state = undefined } = {}) {
   const P = phone ? 'p' : 'd'
   if (!BR[P]) BR[P] = phone ? await webkit.launch() : await chromium.launch()
   const ctx = await BR[P].newContext({
-    timezoneId: 'Asia/Singapore', locale: 'en-GB', storageState: state,
+    timezoneId: 'Asia/Singapore', locale: 'en-GB',
     ...(phone ? { viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
       : { viewport: { width: 1536, height: 864 }, deviceScaleFactor: 2.5 }),
   })
+  /* THE SAVED WORLD LAID IN BEFORE THE APP'S FIRST SCRIPT, once a page — never `storageState` (fixed 3 Dec 26, S2's step U6,
+     Pass C2): in Playwright's WebKit the FIRST context of a freshly launched browser got only part of jump142 (283–294 of
+     its 422 keys) where the origin is served from inside the browser (the drawing check's recorder, the sweep), so the
+     phone's first page drew "People 40", or no Outgoing. scripts/drawcheck/lib.mjs layWorld is the same. */
+  const items = state?.origins?.find(o => o.origin === ORIGIN)?.localStorage
+  if (state && !items) throw new Error('the world was saved for another address than ' + ORIGIN)
+  if (items) await ctx.addInitScript(items => {
+    if (sessionStorage.getItem('laid-world')) return
+    localStorage.clear(); for (const { name, value } of items) localStorage.setItem(name, value)
+    sessionStorage.setItem('laid-world', '1')
+  }, items)
   const page = await ctx.newPage()
   const w = { ctx, page, phone, P, errs: [], user: null }
   page.on('console', m => { if (m.type() === 'error') { w.errs.push('CONSOLE ' + m.text().slice(0, 200)); say('  !console', m.text().slice(0, 160)) } })

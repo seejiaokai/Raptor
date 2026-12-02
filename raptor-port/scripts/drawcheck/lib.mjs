@@ -28,6 +28,23 @@ export async function serveDist(ctx, origin, dist) {
   })
 }
 
+// Lay a saved world (a storage file's localStorage, re-pointed to `origin`) into every page of a context before the app's
+// first script, once a page. NEVER `newContext({ storageState })` with an origin served by serveDist: in Playwright's
+// WebKit the FIRST context of a freshly launched browser got only the first 283–294 of 422 keys of U6's jump142 world — on a
+// blank page too, so before any app script — and later contexts all of them (S2's step U6, Pass C2, 3 Dec 26: the page
+// drew "People 40", or no Outgoing, at whichever size ran first). Chromium, and a real server, laid them whole. The
+// drawing check's own specs lay their worlds this way already (msq-s2-u4.mjs reachWith). Returns the keys' count.
+export async function layWorld(ctx, state, origin) {
+  const items = JSON.parse(JSON.stringify(state).replace(/http:\/\/localhost:\d+/g, origin)).origins.find(o => o.origin === origin)?.localStorage
+  if (!items) throw new Error('layWorld: no world for ' + origin)
+  await ctx.addInitScript(items => {
+    if (sessionStorage.getItem('laid-world')) return
+    localStorage.clear(); for (const { name, value } of items) localStorage.setItem(name, value)
+    sessionStorage.setItem('laid-world', '1')
+  }, items)
+  return items.length
+}
+
 // How far two pictures differ: the share of pixels whose colour differs by more than `tol` in any channel, and the box
 // that holds them. Read in a blank page's canvas, so no picture library is needed. Proves a replayed drawing is the
 // approved picture (a replay that drew something else would measure the wrong drawing with no error).

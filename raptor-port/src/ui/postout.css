@@ -237,7 +237,8 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
      is no taller than the room from its top — the bar + 10 + the search row's 36 + its 6 — to the foot of what he can see
      (--od-vis, the keys up included: usePinnedTop), 8 clear, and scrolls inside itself: every tick and "Clear" in reach at
      zoom 200% on the shortest phone (Pass 0 §3 F: 187 and 324px out of reach before). At rest, before the rows stick, the
-     page scrolls it into place. */
+     panel's own measure holds it to the room under its own top (ui/UsersFilter.tsx — the coordinator's answer of 3 Dec 26:
+     never a panel whose foot only the page's scroll could bring into sight); this rule is the same room once stuck. */
   #page-admin #accTop .od-fpanel{max-height:calc(var(--od-vis,100dvh) - var(--topbar-h,0px) - 60px);overflow-y:auto}
   #page-admin .od-rc{display:none}
   #page-admin .od-rw{display:inline}

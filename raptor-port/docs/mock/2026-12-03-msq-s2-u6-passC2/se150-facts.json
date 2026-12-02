@@ -6,6 +6,22 @@
   "dpr": 3,
   "phone": true
  },
+ "world": {
+  "heads": [
+   "Waiting for access",
+   "People · 59",
+   "▾ Outgoing · 1",
+   "▾ Incoming · 1",
+   "▾ From other squadrons · 1"
+  ],
+  "row": [
+   "People59",
+   "Outgoing1",
+   "Incoming1",
+   "Others1"
+  ],
+  "look": "two"
+ },
  "font": {
   "family": "Inter Tight, sans-serif",
   "set": 271.75,
@@ -111,15 +127,15 @@
  },
  "filter-top": {
   "top": 177,
-  "bottom": 513,
-  "h": 336,
+  "bottom": 437,
+  "h": 260,
   "scrolls": true,
   "inner": 399,
   "foot": 445,
-  "clearOff": -68,
-  "clearReached": false,
-  "lastTickReached": false,
-  "clearBottom": 500
+  "clearOff": 8,
+  "clearReached": true,
+  "lastTickReached": true,
+  "clearBottom": 424
  },
  "filter-top-scrolled": {
   "top": 101,

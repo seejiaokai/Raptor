@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 import { createRequire } from 'node:module'
-import { serveDist, LAUNCH } from '../../../scripts/drawcheck/lib.mjs'
+import { serveDist, layWorld, LAUNCH } from '../../../scripts/drawcheck/lib.mjs'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '../../..')
 const { chromium, webkit } = createRequire(resolve(ROOT, 'package.json'))('playwright')
@@ -40,9 +40,11 @@ for (const name of ONLY) {
   const W = Math.round(S.w / S.z), H = Math.round(S.h / S.z), touch = S.eng === 'webkit'
   const br = touch ? await webkit.launch() : await chromium.launch({ ...LAUNCH, args: [`--force-device-scale-factor=${S.d * S.z}`, `--window-size=${W},${H}`] })
   const ctx = await br.newContext({
-    timezoneId: 'Asia/Singapore', locale: 'en-GB', storageState: JSON.parse(world),
+    timezoneId: 'Asia/Singapore', locale: 'en-GB',
     ...(touch ? { viewport: { width: W, height: H }, deviceScaleFactor: S.d * S.z, isMobile: true, hasTouch: true } : { viewport: null }),
   })
+  /* the world laid in before the app's first script — never `storageState` (the first run's half-laid world: lib.mjs layWorld) */
+  const laid = await layWorld(ctx, JSON.parse(world), ORIGIN)
   await serveDist(ctx, ORIGIN, resolve(ROOT, 'dist'))
   const page = await ctx.newPage()
   const errs = []
@@ -57,6 +59,7 @@ for (const name of ONLY) {
 
   await page.goto(ORIGIN + '/')
   await page.waitForSelector('#luser')
+  { const n = await ev(() => localStorage.length); if (n !== laid) throw new Error(`the world laid ${n} of ${laid} keys`) }
   await page.fill('#luser', 'ad2'); await page.fill('#lpass', 'a2')
   /* signed in once the app's own page switch is wired (a press before the app is ready is sent again, never waited out) */
   const signedIn = () => page.waitForFunction(() => typeof window.go === 'function' && !!document.querySelector('#vWeek .day, #page-viewsched, #page-admin'), null, { timeout: 15000 }).then(() => true, () => false)
@@ -69,6 +72,11 @@ for (const name of ONLY) {
   await page.waitForFunction(() => (document.getElementById('accOtherHead')?.getBoundingClientRect().height || 0) > 0)
   await frames(6)
   F('window', await ev(() => ({ w: innerWidth, h: innerHeight, dpr: devicePixelRatio, phone: innerWidth < 821 })))
+  /* the world as the page drew it: its headings, and the phone's row and look (so a half-laid world shows at once) */
+  F('world', await ev(() => ({
+    heads: [...document.querySelectorAll('#admUsers h4.adm-sub')].filter(e => e.getBoundingClientRect().height > 1).map(e => e.textContent.replace(/\s+/g, ' ').trim()),
+    row: [...document.querySelectorAll('#accTop .od-jumps > [data-jump]')].map(b => b.textContent), look: document.querySelector('#accTop .od-jumps')?.dataset.look ?? null,
+  })))
   F('font', await ev(() => {
     const b = document.querySelector('#accFind'), s = getComputedStyle(b)
     const g = document.createElement('canvas').getContext('2d'), T = 'People Outgoing Incoming Others 0123456789'

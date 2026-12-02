@@ -11,7 +11,7 @@
 import { createRequire } from 'node:module'
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { serveDist, LAUNCH } from '../drawcheck/lib.mjs'
+import { serveDist, layWorld, LAUNCH } from '../drawcheck/lib.mjs'
 import { PROBE, MARK } from './pinned-probe.mjs'
 const require = createRequire(import.meta.url)
 const { chromium } = require('@playwright/test')
@@ -61,8 +61,9 @@ const b = await chromium.launch(LAUNCH)
 for (const [name, reach, box, own] of SURFACES) {
   if (ONLY ? !ONLY.split(',').includes(name) : own) continue
   if (own && !existsSync(U6.world)) { results.push({ surface: name, when: 'ERR', error: `no staged world ${U6.world} — stage it first (u6-stage.mjs)`, leaks: [] }); continue }
-  const storageState = own ? JSON.parse(readFileSync(U6.world, 'utf8').replace(/http:\/\/localhost:\d+/g, 'http://localhost:4195')) : undefined
-  const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true, timezoneId: 'Asia/Singapore', ...(storageState ? { storageState } : {}) })
+  const ctx = await b.newContext({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true, timezoneId: 'Asia/Singapore' })
+  /* (laid in before the app's first script — never `storageState`: lib.mjs layWorld says why) */
+  if (own) await layWorld(ctx, JSON.parse(readFileSync(U6.world, 'utf8')), 'http://localhost:4195')
   await serveDist(ctx, 'http://localhost:4195', DIST)
   const p = await ctx.newPage()
   const errs = []; p.on('pageerror', e => errs.push(String(e).slice(0, 160)))

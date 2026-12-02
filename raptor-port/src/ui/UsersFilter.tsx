@@ -12,7 +12,7 @@
    - A click-open popup closes on a press outside it (the standing rule, 4 Sep 26) and on Escape, the keys back on the
      button (the design guide §2); a tick keeps it open, so several can be set at once.
    - The line over the list: "Showing 1 of 61 · Clear" — Clear takes every tick off. */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { escCloses } from './sheetfocus'
 import {
   SEAT_TICKS, ROLE_TICKS, roleWord, filterCount, toggleTick, NO_FILTER, type UsersFilter, type FilterGroup,
@@ -54,6 +54,33 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
     const off = escCloses(() => panel.current, () => { setOpen(false); btn.current?.focus() }, btn.current, { id: FILTER_ESC })
     document.addEventListener('pointerdown', outside)
     return () => { document.removeEventListener('pointerdown', outside); off() }
+  }, [open])
+  /* THE PANEL NO TALLER THAN THE ROOM UNDER ITS OWN TOP (S2's step U6, Pass C2 — its brief's R8; [MSQ-S2-FILTER-CLIPPED];
+     the coordinator's answer of 3 Dec 26: "a panel's last tick and 'Clear all' must be reachable without scrolling the page
+     under it"): the search row it hangs from is pinned under the top bar (his D3102; the phone's rows, Pass C2), so the page
+     cannot carry the panel's foot up into sight. Its height is held to the room from its own top to the foot of what he
+     can see — the keys up included (the visual viewport) — 8 clear, and it scrolls inside itself; measured as it opens and
+     again, a frame at most, as the page scrolls (the row sliding up until it sticks), the window turns or the keys come and
+     go. The stylesheet's cap (postout.css) is the same room once the row is stuck. */
+  useLayoutEffect(() => {
+    const el = panel.current
+    if (!open || !el) return
+    let raf = 0
+    const fit = () => {
+      raf = 0
+      const vv = window.visualViewport, foot = vv ? vv.offsetTop + vv.height : window.innerHeight
+      el.style.maxHeight = `${Math.max(0, Math.floor(foot - el.getBoundingClientRect().top - 8))}px`
+    }
+    const soon = () => { if (!raf) raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fit) : window.setTimeout(fit, 16) }
+    fit()
+    const vv = window.visualViewport
+    window.addEventListener('scroll', soon, { passive: true }); window.addEventListener('resize', soon)
+    vv?.addEventListener('resize', soon); vv?.addEventListener('scroll', soon)
+    return () => {
+      if (raf) { if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf); clearTimeout(raf) }
+      window.removeEventListener('scroll', soon); window.removeEventListener('resize', soon)
+      vv?.removeEventListener('resize', soon); vv?.removeEventListener('scroll', soon)
+    }
   }, [open])
   const n = filterCount(p.f)
   return (

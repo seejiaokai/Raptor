@@ -6,6 +6,22 @@
   "dpr": 3,
   "phone": true
  },
+ "world": {
+  "heads": [
+   "Waiting for access",
+   "People · 59",
+   "▾ Outgoing · 1",
+   "▾ Incoming · 1",
+   "▾ From other squadrons · 1"
+  ],
+  "row": [
+   "People59",
+   "Outgoing1",
+   "Incoming1",
+   "Others1"
+  ],
+  "look": "equal"
+ },
  "font": {
   "family": "Inter Tight, sans-serif",
   "set": 271.75,
@@ -17,7 +33,7 @@
  "rest": {
   "phone": true,
   "y": 0,
-  "max": 2233,
+  "max": 2848,
   "barFoot": 49,
   "barVar": 49,
   "part": {
@@ -53,8 +69,8 @@
  },
  "mid": {
   "phone": true,
-  "y": 1117,
-  "max": 2233,
+  "y": 1424,
+  "max": 2848,
   "barFoot": 49,
   "barVar": 49,
   "part": {
@@ -76,8 +92,8 @@
    "h": 1
   },
   "head": {
-   "top": -1049,
-   "bottom": -998
+   "top": -1356,
+   "bottom": -1305
   },
   "pad": 142,
   "padRule": "calc(var(--topbar-h, 0px) + 93px)"

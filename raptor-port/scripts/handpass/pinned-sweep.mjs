@@ -25,7 +25,7 @@
 import { createRequire } from 'node:module'
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { serveDist, LAUNCH } from '../drawcheck/lib.mjs'
+import { serveDist, layWorld, LAUNCH } from '../drawcheck/lib.mjs'
 const require = createRequire(import.meta.url)
 const { webkit, chromium } = require('@playwright/test')
 const [, , DIST = 'dist', OUT = 'C:/pinned-sweep', ONLYC, ONLYS] = process.argv
@@ -112,8 +112,9 @@ for (const [cname, cfg] of Object.entries(CONFIGS)) {
     const ORIGIN = 'http://localhost:4199'
     /* a state's own world, re-pointed to this origin (U6 Pass C2) */
     if (own && !existsSync(own.world)) { results.push({ config: cname, state: sname, place: 'ERR', error: `no staged world ${own.world} — stage it first (u6-stage.mjs)`, leaks: [], seen: [] }); continue }
-    const storageState = own ? JSON.parse(readFileSync(own.world, 'utf8').replace(/http:\/\/localhost:\d+/g, ORIGIN)) : undefined
-    const ctx = await b.newContext({ ...cfg.ctx, timezoneId: 'Asia/Singapore', ...(storageState ? { storageState } : {}) })
+    const ctx = await b.newContext({ ...cfg.ctx, timezoneId: 'Asia/Singapore' })
+    /* (laid in before the app's first script — never `storageState`: WebKit's first context got only part of it, lib.mjs layWorld) */
+    const laid = own ? await layWorld(ctx, JSON.parse(readFileSync(own.world, 'utf8')), ORIGIN) : 0
     await serveDist(ctx, ORIGIN, DIST)
     const p = await ctx.newPage()
     p.__touch = !!cfg.ctx.hasTouch
@@ -121,6 +122,7 @@ for (const [cname, cfg] of Object.entries(CONFIGS)) {
     p.on('pageerror', e => errors.push(String(e).slice(0, 160)))
     try {
       await p.goto(ORIGIN + '/')
+      if (own) { const n = await p.evaluate(() => localStorage.length); if (n !== laid) throw new Error(`the world laid ${n} of ${laid} keys`) }
       const member = sname.endsWith('-m')
       await p.fill('#luser', own ? own.user : member ? 'us' : 'ad'); await p.fill('#lpass', own ? own.pass : member ? 'us' : 'a'); await p.click('#loginForm button[type=submit]')
       if (own) {

@@ -1,5 +1,15 @@
 # The file map — where each source file lives and what it does
 
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass C2 after the leak check). **New:** U6's drawing-check spec
+`scripts/drawcheck/specs/msq-s2-u6.mjs` (the questions kit's own drawing replayed on its build, four states) and its records
+`docs/mock/2026-12-03-msq-s2-u6-passC2/drawcheck/`, its first run `drawcheck-run/`; `pc2-run.mjs` (the run timed, the
+measured scroll by a flick and by a jump, the keys' lift with the stand-in keyboard) and `pc2-search.mjs` (the search box
+before and after U6), each with its records and pictures. **Changed:** `src/ui/UsersFilter.tsx` (the open panel measures
+the room under its own top to the visible foot, 8 clear, in every state), `scripts/drawcheck/lib.mjs` (`layWorld` — a
+staged world laid in before the app's first script; Playwright's WebKit dropped part of a stored world in a first context),
+used by `pinned-sweep.mjs`, `pinned-pinch.mjs`, `pc2-leak.mjs`, `pc2-rail.mjs` and the questions kit's
+`docs/mock/2026-12-02-msq-s2-u6-questions/u6-lib.mjs`.
+
 3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass C2 — a phone's search and row of jumps pinned under the top bar, to
 the first leak check). **New:** the measures `docs/mock/2026-12-03-msq-s2-u6-passC2/` (`pc2-leak.mjs` and its pictures,
 facts and table; the sweep's and the pinch's runs). **Changed:** `src/ui/UsersJumps.tsx` (`useDeskTop` became

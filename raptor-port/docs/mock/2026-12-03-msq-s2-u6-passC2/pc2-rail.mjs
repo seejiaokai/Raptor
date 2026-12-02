@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
 import { createRequire } from 'node:module'
-import { serveDist, LAUNCH } from '../../../scripts/drawcheck/lib.mjs'
+import { serveDist, layWorld, LAUNCH } from '../../../scripts/drawcheck/lib.mjs'
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(HERE, '../../..')
 const { chromium } = createRequire(resolve(ROOT, 'package.json'))('playwright')
 const ORIGIN = 'http://localhost:4197'
@@ -17,7 +17,9 @@ const out = {}
 for (const [name, z] of [['pc', 1], ['pc150', 1.5]].filter(([n]) => !process.argv[2] || process.argv[2].split(',').includes(n))) {
   const W = Math.round(1536 / z), H = Math.round(730 / z)
   const br = await chromium.launch({ ...LAUNCH, args: [`--force-device-scale-factor=${1.25 * z}`, `--window-size=${W},${H}`] })
-  const ctx = await br.newContext({ viewport: null, timezoneId: 'Asia/Singapore', storageState: JSON.parse(readFileSync(resolve(ROOT, '.tmp/u6-draw/jump142.json'), 'utf8').replace(/http:\/\/localhost:\d+/g, ORIGIN)) })
+  const ctx = await br.newContext({ viewport: null, timezoneId: 'Asia/Singapore' })
+  /* (laid in before the app's first script — never `storageState`: lib.mjs layWorld) */
+  await layWorld(ctx, JSON.parse(readFileSync(resolve(ROOT, '.tmp/u6-draw/jump142.json'), 'utf8')), ORIGIN)
   await serveDist(ctx, ORIGIN, resolve(ROOT, 'dist'))
   const page = await ctx.newPage()
   await page.goto(ORIGIN + '/')

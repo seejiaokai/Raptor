@@ -1019,6 +1019,46 @@ describe('Pass C2 — the Filter panel\'s room follows what he can see (R8; [MSQ
   })
 })
 
+/* (after the leak check — the coordinator's answer 1, 3 Dec 26: opened at the page's top at 200%, the panel ran 45–68px
+   past the screen's foot until the rows stuck; "a panel's last tick and 'Clear all' must be reachable without scrolling the
+   page under it": capped to the room under its own top to the visible foot, 8 clear, in every state, pinned or at rest,
+   phone and desktop) */
+describe('Pass C2 — the Filter panel no taller than the room under its own top, in every state (R8; the coordinator\'s answer 1)', () => {
+  /* the panel's top `top` */
+  function panelAt(top: number) {
+    const prior = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      if ((this as HTMLElement).id !== 'accFilterPanel') return prior.call(this)
+      return { top, bottom: top + 500, height: 500, left: 0, right: 300, width: 300, x: 0, y: top, toJSON() { return {} } } as DOMRect
+    }
+  }
+  for (const [where, phone] of [['a phone', true], ['a desktop', false]] as const) {
+    it(`on ${where}, at rest at the page's top: the panel's room is from its own top to the visible foot, 8 clear — and it follows the page and the keys`, async () => {
+      kestrel149()
+      layout(PEOPLE_PLACE); wrapH(72)
+      const vv = Object.assign(new EventTarget(), { height: 437, offsetTop: 0, scale: 1 })
+      Object.defineProperty(window, 'visualViewport', { value: vv, configurable: true })
+      try {
+        HOOKS.isPhone = () => phone
+        const a = admin()
+        if (phone) await a.press(a.cat('Users'))
+        panelAt(177)
+        await a.press(a.$('#accFilter'))
+        const room = () => a.$('#accFilterPanel')!.style.maxHeight
+        expect(room(), 'at rest: 437 − 177 − 8').toBe('252px')
+        panelAt(111)
+        await a.scroll()
+        await act(async () => { await new Promise(r => setTimeout(r, 40)) })
+        expect(room(), 'the page scrolled, the rows stuck: 437 − 111 − 8').toBe('318px')
+        vv.height = 300
+        await act(async () => { vv.dispatchEvent(new Event('resize')) })
+        await act(async () => { await new Promise(r => setTimeout(r, 40)) })
+        expect(room(), 'the keys up: 300 − 111 − 8').toBe('181px')
+      } finally { delete (window as any).visualViewport }
+    })
+  }
+})
+
 describe('Pass C2 — the stylesheet, read as text (R8; Pass 0 §8 answer 1)', () => {
   const name = ['postout', 'css'].join('.')
   const css = readFileSync(fileURLToPath(new URL('./' + name, import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')

@@ -6,6 +6,22 @@
   "dpr": 2,
   "phone": true
  },
+ "world": {
+  "heads": [
+   "Waiting for access",
+   "People · 59",
+   "▾ Outgoing · 1",
+   "▾ Incoming · 1",
+   "▾ From other squadrons · 1"
+  ],
+  "row": [
+   "People59",
+   "Outgoing1",
+   "Incoming1",
+   "Others1"
+  ],
+  "look": "equal"
+ },
  "font": {
   "family": "Inter Tight, sans-serif",
   "set": 271.75,

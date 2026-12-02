@@ -784,3 +784,183 @@ look).**
 8. The leak check, nine sizes × three states, by the sweep, the pinch and a new band probe: no leak.
 9. The sweep's probe had missed every sticky part inside the clipping card — fixed; Pass B's row swept for the first time, clean.
 10. Stopped as the brief orders: the drawing check, the timed runs and the measured scroll wait for the coordinator. Nothing pushed.
+
+## 7. Pass C2 (after the leak check) — the coordinator's answers 1–6 (3 Dec 26)
+
+**Builder: Opus 5.5** (the same helper, same worktree, same rules: tests first, the checks lock for every build and browser
+run, nothing pushed). From `92b1b6f0a` (§6). The coordinator's answers to §6's open items: 1 — the Filter panel capped to the
+room under its own top in every state, phone and desktop; 2 — the 375 phone at 200% (band 195 of 334) parked for him; 3 — the
+open panel over the row of jumps accepted, named below; 4 — find whether U6 squeezed the search box; 5 — find why the staged
+world drew differently; 6 — the rest of C2. Readings 1–7 of §6 stand (the desktop's Filter cap — yes).
+
+### Status
+C2 DONE to the brief's end, nothing pushed. Green: every test set, the type and code checks, the browser tests, the sweep, the
+pinch and the band probe (no leak at nine sizes), the timed runs, the measured scroll and the keys' walk. **The drawing check
+is red with 12 differences, each one a known, named departure** (below) — none kept: they go to the coordinator, then to him.
+
+### Changes
+- **`src/ui/UsersFilter.tsx` — answer 1:** the open panel measures its own room: `max-height` = the visible screen's foot
+  (`visualViewport.offsetTop + height`, else the window's) − the panel's own top − 8, set on the panel itself as it opens and
+  again on the window's scroll and resize and on the visible screen's resize and scroll (the keys up), at most once a frame.
+  So at the page's top, before the rows stick, it no longer runs 45–68px past the foot (§6 open item 1); stuck, it is the
+  same 8 clear. The stylesheet's caps (§6) stay as the floor for a browser that never runs the measure.
+- **`src/ui/postout.css`:** its comment only (the panel's own measure holds it at rest).
+- **Answer 5's fix, outside §5, named:** `scripts/drawcheck/lib.mjs` — a new `layWorld(ctx, state, origin)` lays a staged
+  world into the page's own storage **before the app's first script**, once a tab (the reload keeps what the app saved);
+  `pinned-sweep.mjs`, `pinned-pinch.mjs`, `pc2-leak.mjs`, `pc2-rail.mjs` and the questions kit's `u6-lib.mjs` (`world()`)
+  use it instead of a stored-state file.
+- **New, outside §5, named:** U6's drawing-check spec `scripts/drawcheck/specs/msq-s2-u6.mjs`; `pc2-run.mjs` (T the run
+  timed, S the measured scroll, K the keys' walk) and `pc2-search.mjs` (answer 4) in `docs/mock/2026-12-03-msq-s2-u6-passC2/`.
+
+### Tests first
+- **`src/ui/msq-s2-u6-page.test.tsx` — 2 new (now 86):** "Pass C2 — the Filter panel no taller than the room under its own
+  top, in every state": on a phone (the panel's top at 177, the visible foot 437 → 252px; scrolled so its top stands at 111 →
+  318px; the keys up, the visible foot at 300 → 181px) and on a desktop (the same three). **Both red first for the one reason — no
+  measure built** (`'' ≠ '252px'`), then green.
+
+### Checks (from `raptor-port/`, one file or one path-filtered set at a time — never the full suite)
+- `msq-s2-u6-page` + `kbscroll` + `freshbox`: **149 passed**. The brief's §8 readers (21 files, `kbscroll` and `freshbox`
+  with them): **758 passed, 5 todo**. Every `msq-s2-*` in `state/` and `ui/` (69 files):
+  **1,699 passed, 1 skipped**.
+- `npx tsc -b`: clean. `npm run lint:changed -- --base HEAD --include-untracked`: "no new finding".
+- **Under the checks lock** ("claude/msq-s2-u6-232 — U6 Pass C2 (after the stop)", released the moment the last run ended):
+  the build `index-DPD4bYFS.js`; the drawing check; T, S and K; the sweep (9 sizes × 3 states) and the pinch again with the
+  world laid in; then, port 4757 checked free (4756 held by another process, left alone), the browser tests `users-fit`,
+  `cslong-users-fit`, `onedoor` — **26 passed**, `[MSQ-S2-FILTER-CLIPPED]`'s two among them.
+
+### Answer 3 — the open Filter panel over the row of jumps
+Accepted as the coordinator answered (a reading of his answer, named): the panel hangs from the search row over what is under
+it, the row of jumps included, as it always hung over the list. Nothing built for it.
+
+### Answer 4 — the squeezed search box: not U6's
+The S2 tip before U6 (`fa930d86c`) built in a scratch copy (`D:/cx/u6-before`, never this worktree) and the same state —
+Admin → Users on 142 at rest, Hunter — drawn on both builds by `pc2-search.mjs` (WebKit, six phone sizes). **Identical before
+and after U6 at every size:** at 200% the search box is 41.7px wide on his iPhone and 28.7px on the 375 phone, its typing
+field 2px; at 150% on his iPhone 109.2px, its field 66.4px (`search-before.json`, `search-after.json`,
+`search-{before,after}-<size>.png`). **A lead outside U6** — the search row's own fit at a page zoom, older than this step.
+
+### Answer 5 — the staged world drawing differently: the test browser, not the app
+Found by steps: the same world file laid in on a blank page, no app, read back at once — **Playwright's WebKit, in the first
+tab of a fresh browser, kept 283–294 of the world's 422 stored items**; Chromium kept all 422, and the questions kit's real
+server (vite preview) kept all 422 in its sample. So the app was handed a part-world (People 46, or no Outgoing), never the
+whole. **Fixed in the kit and the scripts** (`layWorld`, above): the sweep and the band probe now check the page holds every
+item laid in, and every size draws People 59 and all four jumps. **What earlier measures are still worth:** C1's, Pass B's and Pass 0's
+were served by vite preview, a real server — sound. The first C2 leak check's **leak results stand** (0 leak points at every
+size, whatever the world), but its counts drifted and the two-rows band at `phone150` was covered there only by other sizes —
+**re-measured now** (below).
+
+### The leak check again, the world whole (`pc2-leak.mjs`, `pinned-sweep.mjs`, `pinned-pinch.mjs`)
+Every size draws People 59 and four jumps. **0 leak points in the band at every size** (651–1,365 points).
+
+| Size | look | band under the bar | Filter opened at the page's top | stuck, Filter open |
+|---|---|---|---|---|
+| phone | one row | 93 | 398 clear | 474 clear |
+| phone150 | **two rows** (now drawn) | **127** | **8.4 clear** | 83.6 clear |
+| phone200 | two rows | 127 | **8 clear** (was 68 past) | 8 clear, scrolls inside |
+| se | one row | 93 | 191 clear | 267 clear |
+| se150 | two rows | 127 | **8 clear** (was 68 past) | 8 clear, scrolls inside |
+| se200 | one to a row | 195 | **8 clear** (was 68 past) | 8 clear, scrolls inside |
+| pc | desktop | 61 | 316.8 clear | 384 clear |
+| pc150 | desktop | 61 | 32.8 clear | 98.9 clear |
+| pc200 | one row | 93 | **8.8 clear** (was 45 past) | 30.4 clear |
+
+The head whole at rest, the hairline only while stuck, Clear and the last tick reached at every size; no page error. **The
+sweep, 27 runs:** 0 leak points on the pinned rows, the desktop's row or the Filter panel; the one report again Pass B's left
+column at his PC 100% and 150% — not a leak (`pc2-rail.mjs`, §6). **The pinch:** 0 leak points, top, mid and Filter, out
+and in, mid-pinch and after the lift. The font every test browser drew: **Arial** (the page names Inter Tight, not on this
+PC). Table `pc2-table-phone_…_pc200.txt`, facts and pictures per size beside it.
+
+### U6's drawing check — the spec and its first run, both sizes (`drawcheck-run/report.md`)
+The approved drawings of the jumps cannot be replayed (their world and build are gone), so — the brief's decision 8 — the
+spec records **the questions kit's own drawing** (`u6-draw.mjs`) **replayed on the build it was drawn on** (`452a94158`,
+built in `D:/cx/u6-kit`) and measures this build against it. **Every replay is identical to the kit's own picture.** Four
+states: the page's top and 45% down, on a desktop and on his iPhone (WebKit). **RED — 12 differences over 2px, each named:**
+
+| State | Part | Drawing → built | Why (named, not kept) |
+|---|---|---|---|
+| top-d, mid-d | the Users entry with its list | 196 → **184** tall (12 less) | Pass B built the list to **s2-02's** spacing, the approved drawing; the kit's list was 12px taller (§4, reading 4) |
+| top-d, mid-d | the four lines of the list (×2 states = 8) | each **9px higher** in the entry | the same: s2-02's spacing above the first line |
+| top-p | "+ Add a person" | 45 → **36** under the row of jumps (9 higher) | at rest the wrapper has no hairline and no padding under the jumps (Pass 0 §1 item 3; C1) — the kit drew a gap there |
+| mid-p | the search and Filter row | 65 → **59** from the top (6 higher) | the coordinator's −6 (Pass 0 §8 answer 1 — `j6-p-mid`'s 93): the stuck part sits 6px higher than the kit's |
+
+Everything else matches: the search box, Filter and "+ Add a person" on the desktop; on the phone the row of jumps and each
+jump's place, size, fill, edge, corners, words and colour. Nothing is written into `accepted` — each difference goes to the
+coordinator, then to him (D1426).
+
+### T — the run timed (`pc2-run-T.json`; a press at the jump's own place, as a finger or the mouse would)
+
+| Engine and size | People from the top | Incoming / Others from the top | People from the end | where the heading stops |
+|---|---|---|---|---|
+| WebKit, his iPhone | 217ms, 13 scroll events | 216 / 218ms | 218ms | 149.5 against the line 150 |
+| Chromium, his PC 125% | 218ms, 12 | 1,068 / 1,066ms, 63 | 1,050ms | 126.5 against 126.2 |
+| Chromium, his PC 200% (phone layout) | 384ms, 22 | 1,516 / 1,516ms, 90 | 1,500ms | 149.7 against 149.8 |
+
+The pressed jump lit from the first frame after the press (8–19ms) and **held lit on every frame of every run**. Where the
+page cannot bring a short last group's heading up to the line, the run stops at the page's foot (Incoming at 301 and Others at
+408 on his PC) — by design. **A fault in the instrument, found and fixed (named):** the first run used the driver's own press,
+which in Chrome scrolled the pinned jump 137px "into view" before pressing it at the page's end — no person's click does that
+— and the browser's end-of-scroll for that move ended the run early, so the lit jump wandered; a press at the jump's place
+holds it on every frame (probe in the scratch folder).
+
+### S — the measured scroll of 142's list, top to foot (`pc2-run-S.json`)
+
+| Engine and size | by a flick | by a jump to the last group |
+|---|---|---|
+| WebKit, his iPhone | 399ms, 21 frames, 5 over 25ms; lit People → Others, never back | 218ms, 24 frames, 13 moving; held |
+| Chromium, his PC 125% | 1,832ms, 110 frames, 0 over 25ms; People → Outgoing → Others, never back | 1,066ms, 74 frames, 63 moving, 0 over 25ms; held |
+| Chromium, his PC 200% | 1,982ms, 119 frames, 0 over 25ms; People → Outgoing → Incoming → Others, never back | 1,517ms, 101 frames, 89 moving; held |
+
+**How the flick was made (named):** WebKit takes no outside gesture, so the browser's own smooth scroll stands in; on
+Chromium the synthesized touch gesture hung headless (over ten minutes, stopped), so the flick is the mouse wheel through the
+browser's own input, 100px a frame. At his PC 125% the lit jump went from Outgoing straight to Others: near the foot the
+stopping line moves down as the page moves up, together about 200px a notch, past both short headings (107px apart) in one
+notch — the wheel's step, not the rule; at 200% Incoming lit between them. WebKit's gaps over 25ms are the Windows test
+browser's frame pacing (none on the jump's run in the quiet re-run) — only his iPhone shows the real smoothness.
+
+### K — the keys' lift, real browser, stand-in keyboard (`pc2-run-K.json`, `k-<size>-*.png`)
+
+| Case | his iPhone (keys' top 538) | the 375 phone at 100% (keys' top 331) |
+|---|---|---|
+| B: the Callsign box left under the pinned rows (foot 142), focused | 112 → **150** (the foot + 8) | 112 → **150** |
+| A: the Sign-in box low, focused | 397, already clear of the keys — left | 397 → **283**, above the keys |
+| A2: an opened row's box low, focused | 666.5 → **489.5** | 459.5 → **282.5** |
+
+**No focused box left under the pinned rows** (`noneLeftUnder: true` on both sizes), none under the keys, no page error.
+
+### Evidence kept apart
+All of the above is a test browser's (WebKit and Chromium on Windows, Arial). **Only his iPhone can show:** the real keys and
+Safari's own pan with the rows stuck (cure 1 is proved by the stand-in only), a finger's flick and its smoothness, a real
+pinch, the fit in Apple's font, Safari's real page zoom, and the spring at the page's foot (D1873).
+
+### Open items
+1. **The drawing check's 12 differences** — for the coordinator, then him: s2-02's spacing on the desktop list (8 + the entry's
+   height ×2), the 9px under the jumps at rest, the stuck row's −6.
+2. **The squeezed search box at 150–200%** — not U6's (answer 4); a lead outside U6 for the backlog.
+3. **The 375 phone at 200%: band 195 of 334** — parked for him (answer 2).
+4. Not re-run on this build: `kbscroll.spec` and the Admin/Users `geometry` tests (green on §6's build; `kbscroll.ts` has not
+   changed since).
+5. The reads of the finished code (Astra, a fresh blind Opus, a fresh blind Fable, the security reader) — owed, with D3101's,
+   B's, C1's and C2's.
+
+### Readings (each mine, named — none put to him)
+8. **The Filter panel's room measured by the panel itself** (answer 1), every state, both devices; the stylesheet's caps kept
+   as the floor.
+9. **Answer 3 read as "accepted, nothing built"** — the panel over the row of jumps.
+10. **The drawing check's approved = the kit's own drawing replayed on its own build** (the brief's decision 8).
+11. **The flick on Chromium is the mouse wheel**, the synthesized gesture having hung; on WebKit the smooth scroll.
+12. **The timed runs press at the part's own place**, never the driver's scroll-into-view.
+13. **A world laid in before the app's first script stands for a stored-state file** in every Users script — the same items,
+    proved whole on each load.
+
+### Ten-line summary (Pass C2, after the leak check)
+1. The Filter panel now measures the room under its own top: 8px clear of the screen's foot in every state, phone and desktop.
+2. Two tests seen failing first, then green; every set run green; type and code clean; the 26 browser tests green.
+3. The squeezed search box at 150–200% is the same before U6 — not this step's; a lead for the backlog.
+4. The staged world drift was the test browser's WebKit dropping stored items in its first tab — the app was fine; fixed.
+5. The leak check re-run with the world whole, nine sizes: no leak; phone150's two-row band now measured (127).
+6. U6's drawing check built and run on both sizes: red, 12 differences, each a known departure (s2-02's spacing, the rest gap,
+   the −6), named for the coordinator.
+7. The run timed on both engines: about 0.2s on his iPhone, 0.2–1.5s on his PC; the pressed jump held lit every frame.
+8. The measured scroll by a flick and a jump: the lit jump only moved forward, never back.
+9. The keys' walk on his iPhone and the 375 phone: no focused box left under the pinned rows or the keys.
+10. Stopped at the end of C2. Nothing pushed; the code reads are owed.
