@@ -67,10 +67,10 @@
     {
       "n": 65,
       "kind": "Look · built today",
-      "short": "Admin → Squadrons says \"10 people\" where People says 5",
-      "rec": "Recommended: keep.",
-      "title": "Admin → Squadrons says \"10 people\" where People says 5. Keep it?",
-      "example": "Kestrel (admin of 149) has 4 men posting out and 1 posting in. He looks at Admin → Users, then at Admin → Squadrons. He sees this whenever any man has a posting date coming.",
+      "short": "Admin → Squadrons says \"10 people\" where People says 5: what should it count?",
+      "rec": "Recommended: A.",
+      "title": "Admin → Squadrons says \"10 people\" where People says 5. What should 149's count be?",
+      "example": "Kestrel (admin of 149) has 4 men posting out and Heron posting in on 14 Dec. On 2 Dec he looks at Admin → Users, then at Admin → Squadrons. He sees this whenever any man has a posting date coming. Your point (2 Dec): Heron is not 149's until 14 Dec, but 149 can already plan him from 14 Dec, because you plan 1–2 weeks ahead. The app already allows that, and counts him in ALL AVAIL and the Leave War only from 14 Dec.",
       "pics": [
         {
           "file": "D:/wt/s232-s2/raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/m4-a-users-149.png",
@@ -81,11 +81,13 @@
           "cap": "Admin → Squadrons: 149 reads \"Home base · 10 people\" (boxed). That is the three groups added together."
         }
       ],
-      "built": "Admin → Squadrons counts every one of 149's own men, including those going and coming (10). People counts only those not going or coming (5).",
-      "aLabel": "Keep — recommended",
-      "a": "The men going and coming are still 149's until their dates.",
-      "bLabel": "Change to",
-      "b": "Admin → Squadrons shows the same 5 as People."
+      "built": "Admin → Squadrons counts every one of 149's men, those going and coming included (10). People counts only those not going or coming (5).",
+      "aLabel": "A — recommended",
+      "a": "9 — the men who are 149's today: the 5 under People and the 4 still here until their posting out. Heron is added on 14 Dec. The same rule as ALL AVAIL and the Leave War: a man counts by what he is that day. Planning Heron ahead is not affected.",
+      "bLabel": "B",
+      "b": "10, as built — everyone on 149's list, Heron too, because he can already be planned ahead.",
+      "cLabel": "C",
+      "c": "5 — the same as People."
     },
     {
       "n": 66,
