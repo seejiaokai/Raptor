@@ -1,0 +1,63 @@
+
+ RUN  v4.1.10 D:/wt/a232-u6/raptor-port
+
+ ❯ |raptor| src/ui/zz-u6p0-d3101.test.tsx (3 tests | 2 failed) 984ms
+     × RED today — Hunter under "▾ 142", View picked; Saber ends his Plan unseen; Kestrel opens "▸ 150"; Save — nothing written, the note 462ms
+     × RED today? — the same with a search typed ("Hun") and cleared between (another redraw) 285ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |raptor| src/ui/zz-u6p0-d3101.test.tsx > D3101 (U6 Pass 0 proof): a Save after another admin changed the man stops with the note, whatever was pressed between > RED today — Hunter under "▾ 142", View picked; Saber ends his Plan unseen; Kestrel opens "▸ 150"; Save — nothing written, the note
+AssertionError: expected { held: 'view', note: +0, open: false } to deeply equal { held: 'none', note: 1, open: false }
+
+- Expected
++ Received
+
+  {
+-   "held": "none",
+-   "note": 1,
++   "held": "view",
++   "note": 0,
+    "open": false,
+  }
+
+ ❯ src/ui/zz-u6p0-d3101.test.tsx:50:49
+     48| describe('D3101 (U6 Pass 0 proof): a Save after another admin changed …
+     49|   it('RED today — Hunter under "▾ 142", View picked; Saber ends his Pl…
+     50|     expect(await openHunterUnder142('fold150')).toEqual({ held: 'none'…
+       |                                                 ^
+     51|   })
+     52|   it('RED today? — the same with a search typed ("Hun") and cleared be…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |raptor| src/ui/zz-u6p0-d3101.test.tsx > D3101 (U6 Pass 0 proof): a Save after another admin changed the man stops with the note, whatever was pressed between > RED today? — the same with a search typed ("Hun") and cleared between (another redraw)
+AssertionError: expected { held: 'view', note: +0, open: false } to deeply equal { held: 'none', note: 1, open: false }
+
+- Expected
++ Received
+
+  {
+-   "held": "none",
+-   "note": 1,
++   "held": "view",
++   "note": 0,
+    "open": false,
+  }
+
+ ❯ src/ui/zz-u6p0-d3101.test.tsx:53:48
+     51|   })
+     52|   it('RED today? — the same with a search typed ("Hun") and cleared be…
+     53|     expect(await openHunterUnder142('search')).toEqual({ held: 'none',…
+       |                                                ^
+     54|   })
+     55|   it('control — no redraw between: refused today (R8a)', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  00:18:18
+   Duration  6.06s (transform 3.72s, setup 112ms, import 4.11s, tests 984ms, environment 707ms)
+
