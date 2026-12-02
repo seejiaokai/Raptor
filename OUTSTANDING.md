@@ -521,6 +521,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 (62 the open row, 63 People empty, 64 s2-14, 65 the Squadrons count — READING D3081, 66 the security reader's N1, now
 recommended "stop that Save with the same note"); U6's three questions beside them as 67–69. Sources
 `raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/`. His answers → People & accounts' rulings; each becomes a fix here or in U6.
+**ANSWERED (2 Dec 26, "All as recommended"):** 64 D3097 (the Plan line's words), 62 D3098, 63 D3099, 65 D3100 (Admin → Squadrons counts as of today: 9, not 10 — the U5 model test's pin changes), 66 D3101 (a fault: fix in U6), 67–69 D3102–D3104 (the jumps). Each is built in U6, checked first against what is built today.
 
 ### [MSQ-S2-U4-LEADS] What U4's walk and reads saw and left, outside its fixes (1 Dec 26, chat 226 — four Opus walkers and four blind readers of U4, the one search over every group on Admin → Users) — OPEN
 **What it is:** leads, none a fault of U4's own change; evidence sheet `raptor-port/docs/handpass/2026-12-01-msq-s2-u4.md` §15, walk reports `raptor-port/docs/superpowers/briefs/2026-12-01-msq-s2-u4-walk-{d,e,p,q}-report.md`, read reports `…-u4-read-{astra,opus,fable,security}.md`, pictures `raptor-port/docs/img/handpass/2026-12-01-msq-s2-u4/`. Each older than U4 unless said.
