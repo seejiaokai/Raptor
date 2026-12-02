@@ -1135,3 +1135,92 @@ describe('Pass E — a man arriving counted from his post-in date, on both pages
     expect(outside.slice(i + sel.length + 1, outside.indexOf('}', i))).toBe('margin-left:8px')
   })
 })
+
+/* U6 PASS E — HIS D3098 (2 Dec 26, card 62 as recommended): a search on Admin → Users cleared while a row is open brings
+   that open row into view, so its unsaved pick stays in front of him — "nearest", after the draw that put it back, so it
+   stops under the pinned rows (the root's pad, Pass C2) and moves nothing where the row is already in sight. Both devices
+   (one page, one rule). The case Pass 0 measured: a row followed into "From other squadrons" while searching (his D3084)
+   came back in its fold about 1,240px below. Each seen failing first on the page as Pass C2 left it (no scroll asked). */
+describe('Pass E — a cleared search brings the open row into view (his D3098)', () => {
+  /* every scroll asked of a man's row: which man, where his row stands, and how */
+  function rowRuns() {
+    const runs: { pid: string | null; on: boolean; at: string; o: any }[] = []
+    ;(HTMLElement.prototype as any).scrollIntoView = function (this: HTMLElement, o: any) {
+      const r = this.closest('[data-person]')
+      if (!r) return
+      runs.push({ pid: r.getAttribute('data-person'), on: r.classList.contains('od-row-on'),
+        at: r.closest('[data-testid="acc-folds"]') ? 'fold' : r.closest('[data-testid="acc-others"]') ? 'block' : r.closest('[data-testid="acc-groups"]') ? 'people' : 'other', o })
+    }
+    return runs
+  }
+  /* the search changed, then a frame let pass — the row is asked into view on the frame after the draw (so it lands after
+     the browser's own moves for the box being typed in — the browser run, build report §8) */
+  const find = async (a: ReturnType<typeof admin>, v: string) => {
+    await act(async () => { fireEvent.change(a.$('#accFind')!, { target: { value: v } }) })
+    await act(async () => { await new Promise(r => requestAnimationFrame(() => r(null))) })
+  }
+  const pickView = async (a: ReturnType<typeof admin>) => { await a.press(a.$('.acc-edit [data-line="view"]')) }
+  it('Osprey\'s row open with a change, a search typed that keeps him ("osp"), then cleared: his open row asked into view, nearest', async () => {
+    kestrel149()
+    const runs = rowRuns()
+    const a = admin()
+    await a.press(a.$(`[data-person="${PID.osprey}"] .acc-tap`))
+    await act(async () => { fireEvent.change(a.$('#accEdName')!, { target: { value: 'typed@mail' } }) })
+    await find(a, 'osp')
+    expect(runs, 'typing a search asks no scroll of the row').toEqual([])
+    await find(a, '')
+    expect(runs).toEqual([{ pid: PID.osprey, on: true, at: 'people', o: { block: 'nearest' } }])
+    expect((a.$('#accEdName') as HTMLInputElement).value, 'his change kept').toBe('typed@mail')
+  })
+  it('a search that hid his open row ("zzqq"), then cleared: the row, back, asked into view', async () => {
+    kestrel149()
+    const runs = rowRuns()
+    const a = admin()
+    await a.press(a.$(`[data-person="${PID.osprey}"] .acc-tap`))
+    await find(a, 'zzqq')
+    expect(a.$(`[data-person="${PID.osprey}"]`), 'premise: the search hides his row').toBeNull()
+    await find(a, '')
+    expect(runs).toEqual([{ pid: PID.osprey, on: true, at: 'people', o: { block: 'nearest' } }])
+  })
+  it('the case Pass 0 measured: Hunter\'s short row opened under "▾ 142", View picked; "hun" typed — the row follows him into "From other squadrons" (D3084); cleared — back in 142\'s fold, and asked into view there', async () => {
+    kestrel149()
+    const runs = rowRuns()
+    const a = admin()
+    await a.press(a.$('[data-testid="acc-folds"] [data-fold="u142"]'))
+    await a.press(a.$(`[data-testid="acc-folds"] [data-person="${PID.hunter}"] .acc-tap`))
+    await pickView(a)
+    await find(a, 'hun')
+    expect(a.$(`[data-testid="acc-others"] [data-person="${PID.hunter}"] .acc-edit`), 'premise: his open row in the block').not.toBeNull()
+    await find(a, '')
+    expect(a.$(`[data-testid="acc-folds"] [data-person="${PID.hunter}"] .acc-edit`), 'premise: back in his fold').not.toBeNull()
+    expect(runs).toEqual([{ pid: PID.hunter, on: true, at: 'fold', o: { block: 'nearest' } }])
+  })
+  it('pin: no row open — a search cleared asks no scroll', async () => {
+    kestrel149()
+    const runs = rowRuns()
+    const a = admin()
+    await find(a, 'osp')
+    await find(a, '')
+    expect(runs).toEqual([])
+  })
+  it('pin: a search changed but not cleared ("osp" → "os"), or only spaces left of it, while a row is open — no scroll until it is cleared', async () => {
+    kestrel149()
+    const runs = rowRuns()
+    const a = admin()
+    await a.press(a.$(`[data-person="${PID.osprey}"] .acc-tap`))
+    await find(a, 'osp')
+    await find(a, 'os')
+    expect(runs).toEqual([])
+    await find(a, '   ')
+    expect(runs.map(r => r.pid), 'spaces alone search nothing: the search is cleared').toEqual([PID.osprey])
+  })
+  it('on a phone the same (one page, one rule)', async () => {
+    kestrel149()
+    const runs = rowRuns()
+    const a = await phoneUsers()
+    await a.press(a.$(`[data-person="${PID.osprey}"] .acc-tap`))
+    await find(a, 'osp')
+    await find(a, '')
+    expect(runs).toEqual([{ pid: PID.osprey, on: true, at: 'people', o: { block: 'nearest' } }])
+  })
+})

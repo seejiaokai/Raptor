@@ -2408,6 +2408,25 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   /* (…AND STILL WHERE THAT SCREEN SHOWED HIM IN "FROM OTHER SQUADRONS" — `rowBlock`, U5's R8a, PageAt above: named, "View
      only" or none — so the copy under his home's heading, whose place never moves, is refused too) */
   const rowOnPeople = onPeople(view, editing), rowBlock = blockAt(view, editing)
+  /* A SEARCH CLEARED WHILE A ROW IS OPEN BRINGS THAT ROW INTO VIEW (U6 Pass E — his D3098, 2 Dec 26, card 62): the
+     search put back to nothing (spaces alone search nothing) with a row open — his unsaved pick on it — and the page,
+     redrawn whole, may have carried the row far from where he was (a row followed into "From other squadrons" while
+     searching comes back in its squadron's fold — his D3084 — about 1,240px below, Pass 0 measured). So, after the draw
+     that put it back, the open row is asked into view "nearest": it stops under the pinned rows (the root's pad — Pass
+     C2, both devices), and nothing moves where it is already in sight. Asked on the frame after that draw, so it lands
+     after any move the browser makes for the box being typed in (measured on WebKit and Chromium: the whole row in sight
+     at the window's foot — U6's build report, Pass E). Typing, or a search changed but not cleared, asks nothing. */
+  const qBefore = useRef(q)
+  useEffect(() => {
+    const was = qBefore.current
+    qBefore.current = q
+    if (!was || q || !editing) return
+    const pid = editing
+    const f = requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>(`.acc-row.od-row-on[data-person="${CSS.escape(pid)}"]`)?.scrollIntoView?.({ block: 'nearest' })
+    })
+    return () => cancelAnimationFrame(f)
+  }, [q, editing])
   const listedNow = (pid: string): boolean => {
     const v = usersView(pageUnit('own'), todayIso(), q, filt)
     return rowInView(v, pid, archOpenNow)
