@@ -98,6 +98,8 @@ export function lineState(p: { hasSignIn: boolean; unit: string; now: AccessLine
   if (!may && p.now === 'plan') return { locked: true, planOff: true, note: planWords(p.unit) }
   if (p.rolePick === 'main') return { locked: false, planOff: true, note: 'Plan is for admins only.' }
   if (!may) return { locked: false, planOff: true, note: planWords(p.unit) }
-  if (p.pick === 'plan') return { locked: false, planOff: false, note: `Full access to ${n}, every page: its schedule and publishing, its settings, its people and their sign-ins.` }
+  /* The line under Plan is his words exactly (D3097, card 64's A, worded by a fresh Fable — D3096): it names what Plan
+     does not give, so it never claims more than the doors allow (D2626, D2806). It replaced D2211's words. */
+  if (p.pick === 'plan') return { locked: false, planOff: false, note: `Full access to ${n}, every page, except making its admins, changing their sign-ins or who has Plan.` }
   return { locked: false, planOff: false, note: null }
 }

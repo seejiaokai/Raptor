@@ -50,7 +50,10 @@ function panel() {
 const roleOptions = (box: HTMLSelectElement) => [...box.options].map(o => `${o.textContent}${o.disabled ? '(off)' : ''}`)
 
 describe('R1 — a master admin opens a 142 admin', () => {
-  it('Saber opens Hunter: Member · Admin · Master admin; 142 his home; Plan of 149 picked says what it gives; one Save, one Undo', async () => {
+  /* (changes at his D3097, 2 Dec 26 — U6 Pass E: the line under Plan is his words exactly, card 64's A; it read "Full access
+     to 149, every page: its schedule and publishing, its settings, its people and their sign-ins." (D2211), which
+     claimed more than Plan gives — D3096) */
+  it('Saber opens Hunter: Member · Admin · Master admin; 142 his home; Plan of 149 picked says what it gives — changes at his D3097; one Save, one Undo', async () => {
     signInAs('saber')
     const p = panel()
     await p.open(PID.hunter)
@@ -60,7 +63,7 @@ describe('R1 — a master admin opens a 142 admin', () => {
       { n: '149', what: 'None* View Plan', note: null },
     ])
     await p.pick('u149', 'plan')
-    expect(p.lines()[1]!.note).toBe('Full access to 149, every page: its schedule and publishing, its settings, its people and their sign-ins.')
+    expect(p.lines()[1]!.note).toBe('Full access to 149, every page, except making its admins, changing their sign-ins or who has Plan.')
     await p.save()
     expect(levelIn(ACCT.hunter, 'u149', todayIso())).toBe('admin')
     act(() => { globalUndo() })
