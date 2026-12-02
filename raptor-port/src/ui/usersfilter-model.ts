@@ -321,3 +321,106 @@ export function usersView(unit: string, iso: string, query: string, f: UsersFilt
     cats: CAT_ORDER.filter(c => held.has(c)).concat([...held].filter(c => !CAT_ORDER.includes(c)).sort()),
   }
 }
+
+/* ---- THE JUMPS (S2's step U6, Pass A — its brief docs/superpowers/briefs/2026-12-02-msq-s2-u6-brief.md, decisions 1
+   and 5, §3 R1, R4, R6, R7, R9; Pass 0's report §8, the coordinator's answers). Pure reads, no screen: the desktop's list
+   under "Users" and the phone's row of jumps are two looks of one part reading these (Passes B and C1). Additive — nothing
+   above changes. ---- */
+/* the four groups a jump stands for, in the page's order (D2652 way A, N13 h) — never "View only" (its `parent` is the
+   block), Waiting, the Archived fold or a squadron's fold */
+export type JumpKey = 'people' | 'outgoing' | 'incoming' | 'others'
+export const JUMP_KEYS: readonly JumpKey[] = ['people', 'outgoing', 'incoming', 'others']
+/* THE WORDS — the brief's §4, the nav designer's words table read by a fresh Fable (D2730); no other. `words` the
+   desktop's (the heading's own), `short` the phone's ("Others" — a screen reader still hears the full words, R4) */
+const JUMP_WORDS: Record<JumpKey, { words: string; short: string }> = {
+  people: { words: 'People', short: 'People' },
+  outgoing: { words: 'Outgoing', short: 'Outgoing' },
+  incoming: { words: 'Incoming', short: 'Incoming' },
+  others: { words: 'From other squadrons', short: 'Others' },
+}
+/* ONE JUMP (decision 1): `count` — its heading's own number, read from the same group the heading draws (`order`), never
+   a second count, whole whatever the search or the Filter hides (D2652 N13 j); `onPage` — its group is drawn, so the
+   jump is (R1: Outgoing or Incoming with nobody in it has none, the rest close up; People and the block always);
+   `shows` — live, or grey where the search hides its group (R9; a group a tick empties with no search still shows, his
+   D3085). A jump is live while both hold. */
+export interface Jump { key: JumpKey; words: string; short: string; count: number; onPage: boolean; shows: boolean }
+export function jumpsOf(v: UsersView): Jump[] {
+  return JUMP_KEYS.map(key => {
+    const g = v.order.find(x => x.key === key)!
+    return { key, ...JUMP_WORDS[key], count: g.count, onPage: g.onPage, shows: g.shows }
+  })
+}
+const isLive = (j: Jump): boolean => j.onPage && j.shows
+/* THE PHONE'S LOOK, FROM MEASURED WIDTHS — never a screen width (decision 5; D2730 Q2's Step 0; R4's three steps).
+   `full` each jump's width with its count, `bare` without it (as the row would draw them), `row` the row's width, `gap`
+   the space between two (6px). 1. every one fits an equal share → they share the row equally; 2. else, each as wide as
+   its own words with its count, if that fits the row → by words; 3. else the counts leave the buttons (the headings
+   keep them). Asked again whenever a count, the set of jumps, the row's width or the font changes (Pass C1). Whether
+   even the bare words overrun (Pass 0 §1 item 5 — the zoomed phones) is not answered here: a fourth look is his
+   question (Pass 0 §8 answer 8a), built in C1 if he rules one. */
+export type PhoneLook = 'equal' | 'words' | 'bare'
+export function phoneLook(m: { full: number[]; bare: number[]; row: number; gap: number }): { look: PhoneLook; widths: number[] } {
+  const n = m.full.length
+  if (!n) return { look: 'equal', widths: [] }
+  const gaps = m.gap * (n - 1)
+  const share = (m.row - gaps) / n
+  if (m.full.every(w => w <= share)) return { look: 'equal', widths: m.full.map(() => share) }
+  if (m.full.reduce((s, w) => s + w, 0) + gaps <= m.row) return { look: 'words', widths: [...m.full] }
+  return { look: 'bare', widths: [...m.bare] }
+}
+/* G — the small gap under what is pinned where a jump stops its heading (R5): the questions kit's 8px; it could not be
+   read off the film (Pass 0 §1 item 11), so it stays 8 (Pass 0 §8 answer 9). R5's stopping line and R7's line start at
+   the same place: the pinned foot plus G — one number, never two. */
+export const STOP_GAP = 8
+/* THE LIT JUMP BY PLACE — R7 POINT 3, THE INTERIM OF HIS QUESTION B, BUILT AS RECOMMENDED (his D3103); written so that
+   question changes this one function. The line starts at R5's stopping line (`pinFoot` — the measured foot of what is
+   pinned: the bar on a desktop, the bar and the pinned rows on a phone — plus G). Over the page's last stretch of travel
+   — one list-height (`screen` less that start), or the whole travel where the page has less — it slides evenly down,
+   reaching the screen's foot at the page's very end (`left` — the travel still below, 0 at the end; `travel` — the whole
+   travel). The lit jump is the last of `heads` — the LIVE jumps' headings (R5's one element each), in the page's order,
+   each its top on screen — at or above the line, within 1px; none is → the first live jump; none live → none. A page with
+   no travel: the line stays at its start and the first live jump is lit (the brief's §7). It reads only where the page
+   stands, so scrolling back up runs the same steps backwards. The questions kit's `litNow` (u6-draw.mjs) is this rule. */
+export function litByPlace(m: { heads: { key: JumpKey; top: number }[]; pinFoot: number; screen: number; left: number; travel: number }): JumpKey | null {
+  if (!m.heads.length) return null
+  const start = m.pinFoot + STOP_GAP
+  if (m.travel <= 0) return m.heads[0]!.key
+  const stretch = Math.min(m.screen - start, m.travel)
+  const f = stretch > 0 ? Math.min(1, Math.max(0, 1 - m.left / stretch)) : 0
+  const line = start + f * (m.screen - start)
+  let lit = m.heads[0]!.key
+  for (const h of m.heads) if (h.top <= line + 1) lit = h.key
+  return lit
+}
+/* THE LIT JUMP OVER ALL — R7's order: 0. Users is not the page on his screen (another Admin page, a phone's first Admin
+   screen, the member view) → none, nothing judged; 1. a jump that is not live is never lit — none live, none lit; 2. the
+   newest press or landing holds its jump lit (`hold`), while it is live; 3. otherwise the place (`place` — litByPlace's
+   answer, read from the live headings); a place not live — or none given — is the first live jump. */
+export function litJump(s: { onUsers: boolean; jumps: Jump[]; hold: JumpKey | null; place: JumpKey | null }): JumpKey | null {
+  if (!s.onUsers) return null
+  const live = s.jumps.filter(isLive).map(j => j.key)
+  if (!live.length) return null
+  if (s.hold && live.includes(s.hold)) return s.hold
+  return s.place && live.includes(s.place) ? s.place : live[0]!
+}
+/* A HOLD WHOSE JUMP STOPS BEING LIVE ENDS FOR GOOD (R7 point 2) — a search hides its group, and clearing the search does
+   not bring it back: the page keeps what this returns as its hold, so the place decides from then on */
+export const holdStands = (hold: JumpKey | null, jumps: Jump[]): JumpKey | null =>
+  hold && jumps.some(j => j.key === hold && isLive(j)) ? hold : null
+/* A LANDING'S JUMP (R7's mapping): a man landed in People, Outgoing or Incoming → that group's; in "From other squadrons"
+   or its "View only" → the block's; under a squadron's fold, in the Archived fold or in Waiting → no jump is held — an
+   earlier hold is dropped all the same, and the place decides (the host's reading) */
+export function landingJump(at: GroupKey | null): JumpKey | null {
+  if (at === 'viewonly') return 'others'
+  return at !== null && (JUMP_KEYS as readonly string[]).includes(at) ? (at as JumpKey) : null
+}
+/* WHAT A PRESS DOES TO HIS FOLDS (R6): a jump to a folded group opens it as his own press of that heading would — the
+   same choice kept: his press during the search (`q`) while one is typed, else his tap (UsersPanel's pressFold, the one
+   fold rule of U4's Folds). It opens only what is closed: an open group, and People (which never folds), are left as they
+   are — the same choices handed back — and nothing else is touched (it never folds anything, never closes a row). */
+export function jumpFolds(v: UsersView, key: JumpKey, fo: FoldChoices, query: string): FoldChoices {
+  if (key === 'people') return fo
+  const g = v.order.find(x => x.key === key)
+  if (!g || g.open) return fo
+  return String(query ?? '').trim() ? { ...fo, q: { ...fo.q, [key]: true } } : { ...fo, tap: { ...fo.tap, [key]: true } }
+}
