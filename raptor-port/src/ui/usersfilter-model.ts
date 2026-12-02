@@ -409,7 +409,7 @@ export const holdStands = (hold: JumpKey | null, jumps: Jump[]): JumpKey | null 
   hold && jumps.some(j => j.key === hold && isLive(j)) ? hold : null
 /* A LANDING'S JUMP (R7's mapping): a man landed in People, Outgoing or Incoming → that group's; in "From other squadrons"
    or its "View only" → the block's; under a squadron's fold, in the Archived fold or in Waiting → no jump is held — an
-   earlier hold is dropped all the same, and the place decides (the host's reading) */
+   earlier hold is dropped all the same, and the place decides (the brief's R7, as its planner wrote it) */
 export function landingJump(at: GroupKey | null): JumpKey | null {
   if (at === 'viewonly') return 'others'
   return at !== null && (JUMP_KEYS as readonly string[]).includes(at) ? (at as JumpKey) : null

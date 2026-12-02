@@ -492,8 +492,8 @@ function shownOf(pid: string, kind: RowKind): Shown | null {
 const sameShown = (x: Shown | null, y: Shown | null): boolean => JSON.stringify(x) === JSON.stringify(y)
 /* THE SHORT ROW'S HOLD OF HIS ACCESS (U6, his D3101 — above): his sign-in, his role as the Role box would read it (the
    master admin mark first), whether it is switched on, and every squadron's line he holds — not only the page's: "another
-   admin changed that man" is any of them (the builder's reading of "his access"; his name, callsign and seat are not
-   access and stay out). Taken at the press that opened the row (judgedNow) and read again only at its Save; null on the
+   admin changed that man" is any of them; his name, callsign and seat are not access and stay out (named for the
+   coordinator to confirm in docs/superpowers/briefs/2026-12-03-msq-s2-u6-build-report.md §1). Taken at the press that opened the row (judgedNow) and read again only at its Save; null on the
    whole and the archived row, whose copy (`shown`) already holds all of this and is compared on every draw. */
 function accessOf(pid: string): string {
   const a = accountOfPid(pid)

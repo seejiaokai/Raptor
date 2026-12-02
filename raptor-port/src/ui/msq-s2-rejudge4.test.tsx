@@ -712,9 +712,9 @@ describe('§21 — a regrouping of the list never drops what the admin picked or
      (RE-POINTED BY NAME — U6, HIS D3101 ([MSQ-S2-U1-READS-LEFT] (f) answered): the short row's Save now compares his access
      with what it was when the row opened, and refuses with the note where it changed. Saber's own Undo changed it: the
      regrouping still drops nothing — the row open, View picked and marked, no note (Astra 1's point, unchanged) — but its
-     Save is refused, nothing sent, the note. The builder's reading: his D3101 names another admin's change; the Save
-     cannot tell who made a change, and the whole row's copy has refused the admin's own Undo the same way since U1's
-     fourth round — one rule for both rows. Was: "Save sends it", View saved.) */
+     Save is refused, nothing sent, the note. His D3101 names another admin's change; the Save cannot tell who made a
+     change, and the whole row's copy has refused the admin's own Undo the same way since U1's fourth round — one rule
+     for both rows (named for the coordinator to confirm in the U6 build report, §1). Was: "Save sends it", View saved.) */
   it.each([false, true])('Astra 1, re-pointed at U6 (D3101): Saber on 149\'s page, Hunter\'s short row open in "From other squadrons" (on People until U5 B1) with View picked; his own Undo takes Hunter\'s Plan of 149 away — Hunter is under 142 now, drawn open, the row still open, View still picked and marked; Save refused, nothing sent, the note (every draw twice: %s)', async strict => {
     signInAs('saber')
     await pick('u149')
