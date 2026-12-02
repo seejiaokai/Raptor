@@ -14,7 +14,7 @@ Put to him as questions 21 and 22 on https://claude.ai/artifact/NMeVzw6aqxkbAwf5
 
 His D3078 turned the first drawing down as ugly; a fresh Fable drew question 23 (`fable/NOTE.md`). His D3079 (3 Dec):
 one standard for the day head's controls on View-only Sched and Edit Schedule, desktop and phone — the same Fable designs
-it (`fable/STANDARD.md`). Put to him as questions 24–28 (page version 16); his answer to 28, D3120: keep both AL chips; to 26, D3122: going back as built; D3123: each selector keeps its look; to 27, D3124: the AL tags on the "Changed in" line open their version too, PC and phone, finger-sized on a phone (Fable's final set draws it).
+it (`fable/STANDARD.md`). Put to him as questions 24–28 (page version 16); his answer to 28, D3120: keep both AL chips; to 26, D3122: going back as built; D3123: each selector keeps its look; to 27, D3124: the AL tags on the "Changed in" line open their version too, PC and phone, finger-sized on a phone (Fable's final set draws it). D3125: the drawings left while the design is settled are Opus's.
 
 Drawn on the real app by `draw-q21.mjs` (moves the page's own parts, saves nothing); pictures in `img/`: `*-1-issued`,
 `*-2-working-now`, `*-3-working-new`, `*-5-three-say-it`, for `desk` (1536 wide, at 2x) and `phone` (402 wide).
