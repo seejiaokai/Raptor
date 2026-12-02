@@ -790,6 +790,45 @@ test('a cancelled item keeps its red strike beside its amendment line, waiting a
   expect([older.alc, older.alo, older.line, older.color], 'once older: the red strike alone').toEqual([true, true, 'line-through', 'rgba(240, 85, 95, 0.85)'])
 })
 
+/* HIS D3075 (2 Dec 26, question 20): on the Scheduler Board a cancelled item's typed words and times are struck as on
+   Edit Schedule. The board had never struck them (main too — its word boxes are text areas and time inputs, outside the
+   week's strike list), so under the amendment look a cancelled item there read only as "changed" (round 4's re-walk,
+   F1). Cancelled through the board's own CX; read on the board while waiting, as the newest, and once older. */
+test('the board: a cancelled item\'s words and times are struck, waiting, newest and older (D3075)', async ({ page }) => {
+  await page.setViewportSize(DESK)
+  await login(page)
+  await go(page, 'editsched')
+  await publishMonday(page)
+  const RED = 'rgba(240, 85, 95, 0.85)'
+  const board = async () => { await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(700) }
+  const done = async () => { await page.getByRole('button', { name: /Done/ }).filter({ visible: true }).first().click(); await page.waitForTimeout(700) }
+  await board()
+  await page.locator('#schedBoard [data-pcx="0.0"]').first().click()
+  await page.locator('#cxSave').click(); await page.waitForTimeout(500)
+  const read = () => page.evaluate(() => {
+    const row = document.querySelector('#schedBoard [data-pcx="0.0"]')!.closest('.sb-arow') as HTMLElement
+    const d = (e: Element) => { const s = getComputedStyle(e); return [s.textDecorationLine, s.textDecorationStyle, s.textDecorationColor] }
+    const nm = row.querySelector('textarea.ain')!, tm = row.querySelector('input.atm')!
+    return { cx: row.classList.contains('cx'), name: d(nm), time: d(tm), timeMarked: tm.hasAttribute('data-alc') || tm.hasAttribute('data-aln') }
+  })
+  const waiting = await read()
+  expect(waiting.cx, 'the row is cancelled').toBe(true)
+  expect(waiting.name, 'waiting: the name under AND through, dotted, in AL1\'s lemon').toEqual(['underline line-through', 'dotted', 'rgb(248, 243, 55)'])
+  expect(waiting.timeMarked, 'the cancel left the time unchanged').toBe(false)
+  expect(waiting.time, 'the time struck red').toEqual(['line-through', 'solid', RED])
+  await done(); await publishAL(page); await board()
+  const newest = await read()
+  expect(newest.name, 'once out, the newest: under and through, solid').toEqual(['underline line-through', 'solid', 'rgb(248, 243, 55)'])
+  expect(newest.time, 'the time still struck red').toEqual(['line-through', 'solid', RED])
+  await done()
+  const rk = await page.evaluate(() => ([...document.querySelectorAll('#eWeek .day[data-day="0"] [data-txt^="fr:0."]')].find(x => (x.textContent || '').trim()) as HTMLElement).dataset.txt!)
+  await page.evaluate(k => { const w = window as any; w.txtSet(k, 'CHANGED FOR AL2'); w.afterSchedMutate() }, rk)
+  await page.waitForTimeout(400)
+  await publishAL(page); await board()
+  const older = await read()
+  expect(older.name, 'once older: the red strike alone').toEqual(['line-through', 'solid', RED])
+})
+
 /* HIS D3074 on a cancelled request's own name (`.inp-cx` — its row is not `.cx`): the earlier reads' first finding, and
    the fixes' narrow read found no test held it. A real name on each page, its marks set in place (as the D3068 test
    does): waiting, both lines dotted; newest, both solid; older, the red strike alone; unmarked, the red strike — and
