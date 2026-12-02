@@ -24,6 +24,13 @@ img{border:1px solid var(--line);border-radius:6px;width:100%;height:auto;displa
 .lab{font-weight:600;color:var(--fg)}
 .sub{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}
 ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+/* each choice a box of its own, its letter heading it, its pictures inside (his D3121) */
+.opt{border:2px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.opt.rec{border-color:var(--rec)}
+.opt h3{margin:0;font:700 1rem/1.35 var(--f-head)}
+.opt h3 .L{display:inline-block;min-width:30px;padding:1px 8px;text-align:center;border-radius:6px;background:var(--accent);color:#fff;margin-right:8px}
+.opt.rec h3 .L{background:var(--rec)}
+.fact{border-left:3px solid var(--mute);padding-left:10px;display:flex;flex-direction:column;gap:8px}
 /* the day's "Changed in" line, copied in the app's own look under a picture cut below it */
 .key{background:#1b1f25;border-radius:6px;padding:7px 12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font:700 14px/1.3 var(--f-body);letter-spacing:.02em}
 .key .kl{color:#8b95a1;font-size:12px;letter-spacing:.12em}
@@ -49,76 +56,87 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
 <li><span class="n">25</span><a href="#q25">Let everyone open older amendments.</a> <span class="a">Recommended: A</span>, yes, read only, from the same selector.</li>
 <li><span class="n">26</span><a href="#q26">Going back to an older version.</a> <span class="a">Recommended: A</span>, a new amendment, with clearer words.</li>
 <li><span class="n">27</span><a href="#q27">Tapping an AL to open it.</a> <span class="a">Recommended: A</span>, the selector only.</li>
-<li><span class="n">28</span><a href="#q28">Two AL chips.</a> <span class="a">Recommended: A</span>, keep both.</li>
 <li><a href="#iphone">Five things to look at on the preview</a>, then reply "merge live", or tell me what looks wrong.</li>
 </ol>
 <b>The preview:</b> <a href="https://seejiaokai.github.io/Raptor/">seejiaokai.github.io/Raptor</a>, signed in as ad / a. It is a copy for looking only: what you change there stays in that browser and never reaches the live app.<br>
 Answered on 2 Dec: 18 A, 19 A and 20 A (on the Scheduler Board a cancelled item's words and times are struck, as on Edit Schedule), all built.<br>
-Rounds 1 to 4's questions, all answered, have left this page; a copy is kept in the project. Questions 21 to 23 are replaced by 24, the standard.</div>
+Rounds 1 to 4's questions, all answered, have left this page; a copy is kept in the project. Questions 21 to 23 are replaced by 24, the standard. Answered on 3 Dec: 28, keep both AL chips.</div>
 
 <section class="q" id="q24"><h2><span class="n">24</span>One standard for the day's top line, on every page and device</h2>
 <div><span class="lab">When:</span> every time anyone opens a day on View-only Sched or Edit Schedule, on a PC or a phone, and every time a scheduler publishes, looks back or switches views.</div>
-<div><span class="lab">Fable's standard:</span> the top line is the day only: name and date at the left; the AL tag and the 4 X 4 at the right. The selector and the ⓘ always sit last, at the right (on a phone, the next line, under a right thumb). Edit Schedule's buttons get a line of their own: Templates and Unpublish at the left, the one "go" button (Publish day, Publish AL3, Load onto working copy) at the right, so Publish AL3 appears in an empty spot and pushes nothing. "Not yet signed" sits beside "AL3 waiting". Nothing moves when you switch views or when a change starts waiting.</div>
-<div class="lab">View-only Sched on your PC, working draft:</div>
-<img src="img/q24-view-desk.png" alt="PC View-only: Monday, AL2, 4 X 4, the selector and i on one line; Changed in AL1 AL2 AL3 waiting, Not yet signed, 1 pending">
-<div class="lab">Edit Schedule on your PC, a change waiting:</div>
-<img src="img/q24-edit-desk.png" alt="PC Edit Schedule: the same first line with Live working copy and i; Templates and Unpublish at the left of the second line, Publish AL3 at the right">
-<div class="lab">Your iPhone, A as recommended: "1 pending" left of the selector, your idea's second half; "Not yet signed" beside "AL3 waiting" (shown with a long two-squadron count):</div>
-<img src="img/q24-mix-phone.png" alt="iPhone: 1 pending at the left of the selector's line; Not yet signed after AL3 waiting">
-<div class="lab">Edit Schedule on your iPhone, a change waiting (drawn before your idea: there, "1 pending" would also move left of the selector):</div>
-<img src="img/q24-edit-phone.png" alt="iPhone Edit Schedule: day line, then Live working copy and i at the right, then Templates and Unpublish left, Publish AL3 right">
-<div class="lab">B, your whole idea: "Not yet signed" in the gap before the AL2 tag too:</div>
-<img src="img/q24-a2-phone.png" alt="iPhone: Not yet signed before the AL2 tag on the first line, 1 pending left of the selector">
-<div class="cap">B looks best when it fits, and it fits every day on your iPhone, Wednesday by 2 pixels. On a smaller phone it misses on some days, and "Not yet published" is wider. So it would sit in the top line one day and on the line below another. Beside the AL2 tag it also reads "Not yet signed AL2", but AL2 is signed; it is AL3 that isn't.</div>
-<div class="cap">Also goes (nothing lost): View-only's "Working draft" chip and its band; Edit Schedule's look-back sentence "Viewing the issued AL1 — read-only. This is what was sent out; it never changes." (the selector, with its eye, and "Replaced by AL2" say it; the plans list still says "read-only" under each version).</div>
-<div class="sub">
-<div><span class="a">A (recommended):</span> the standard; on a phone "1 pending" left of the selector. Changes your rulings of 15 Sep (where Templates and the plans selector sit) and 26 Aug (the phone head: Edit Schedule's is always three short lines).</div>
-<div><span class="lab">B:</span> A, plus "Not yet signed" before the AL2 tag on a phone, where it fits.</div>
-<div><span class="lab">C:</span> plain standard everywhere: "1 pending" beside "Not yet signed" on the line below, on a phone too (it then drops the schedule one short line).</div>
+<div class="fact"><div class="lab">Today, your iPhone, "Working draft" picked: the marks crowd in and the AL2 tag and ⓘ move.</div>
+<img src="img/q24-today-phone.png" alt="Today: Not yet signed beside AL2, 1 pending and i after the selector, a Working draft chip on a third line"></div>
+<div><span class="lab">In every choice:</span> the top line is the day only (name and date left, AL tag and count right); the selector and ⓘ always last, at the right; Edit Schedule's buttons on a line of their own (Templates and Unpublish left, Publish right); nothing moves when you switch or when a change starts waiting. The "Working draft" chip and the "Viewing…" bands go; the selector and the AL tag still say what they said.</div>
+
+<div class="opt rec"><h3><span class="L">A</span>Recommended: "1 pending" left of the selector on a phone</h3>
+<div class="lab">View-only Sched, your iPhone (drawn with a long two-squadron count; normally "4 X 4"):</div>
+<img src="img/q24-mix-phone.png" alt="A, iPhone: 1 pending at the left of the selector's line; Not yet signed after AL3 waiting">
+<div class="lab">View-only Sched, your PC:</div>
+<img src="img/q24-view-desk.png" alt="A, PC View-only: one top line; Changed in AL1 AL2 AL3 waiting, Not yet signed, 1 pending">
+<div class="lab">Edit Schedule, your PC:</div>
+<img src="img/q24-edit-desk.png" alt="A, PC Edit Schedule: the same top line; Templates and Unpublish left, Publish AL3 right">
+<div class="lab">Edit Schedule, your iPhone (drawn before your idea; in A, "1 pending" moves left of "Live working copy" here too):</div>
+<img src="img/q24-edit-phone.png" alt="A, iPhone Edit Schedule: day line; Live working copy and i at the right; Templates, Unpublish, Publish AL3">
+</div>
+
+<div class="opt"><h3><span class="L">B</span>Your whole idea: "Not yet signed" before the AL2 tag too</h3>
+<img src="img/q24-a2-phone.png" alt="B, iPhone: Not yet signed before AL2 on the top line, 1 pending left of the selector">
+<div class="cap">Fits every day on your iPhone (Wednesday by 2 pixels); on a smaller phone or with "Not yet published" it does not, so it would move to the line below on those days. Beside AL2 it reads "Not yet signed AL2", but AL2 is signed.</div>
+</div>
+
+<div class="opt"><h3><span class="L">C</span>Both marks on the line below, on a phone too</h3>
+<img src="img/q24-c-phone.png" alt="C, iPhone: selector and i at the right; Not yet signed and 1 pending under AL3 waiting">
+<div class="cap">One place on every device; on a phone the schedule drops one short line in the working draft.</div>
 </div>
 </section>
 
 <section class="q" id="q25"><h2><span class="n">25</span>Let everyone open older amendments</h2>
-<div><span class="lab">When:</span> Ranger, a member on his iPhone, is sure AL2 had him flying at 08:00 and AL6 doesn't. Today he can only read the list of changes, not the schedule AL2 sent out.</div>
-<div><span class="lab">Fable's answer:</span> yes, read only, from the same selector: under the current version and the working draft, "Earlier versions": "AL5 — replaced" … "Original — replaced". The day always opens on the latest, and a pick is never remembered. While an older one shows, "Replaced by AL6" and a "Back to AL6" button stand beside it.</div>
-<img src="img/q25-list-phone.png" alt="iPhone: the selector open, AL3 as issued and Working draft first, then Earlier versions: AL2, AL1, Original, each replaced">
-<img src="img/q25-lookback-phone.png" alt="iPhone: AL1 replaced picked; Replaced by AL3 and Back to AL3 on the Changed in line">
-<div class="sub">
-<div><span class="a">A (recommended):</span> yes, as drawn. Changes your ruling of 15 Aug (View-only's selector offers only the latest and the working draft).</div>
-<div><span class="lab">B:</span> no: members keep only the list of changes.</div>
+<div><span class="lab">When:</span> Ranger, a member on his iPhone, is sure AL2 had him flying at 08:00 and AL6 doesn't. Today the list holds only the latest and the working draft.</div>
+
+<div class="opt rec"><h3><span class="L">A</span>Recommended: yes, read only, from the same selector</h3>
+<div class="lab">The list opened:</div>
+<img src="img/q25-list-phone.png" alt="A: the list with Earlier versions: AL2, AL1, Original, each replaced">
+<div class="lab">An older one open, with the way back:</div>
+<img src="img/q25-lookback-phone.png" alt="A: AL1 replaced picked; Replaced by AL3 and Back to AL3">
+<div class="cap">The day always opens on the latest; a pick is never remembered.</div>
+</div>
+
+<div class="opt"><h3><span class="L">B</span>No: as today</h3>
+<div class="cap">Only the latest and the working draft; members read the list of changes.</div>
 </div>
 </section>
 
-<section class="q" id="q26"><h2><span class="n">26</span>Going back to an older version: a new amendment</h2>
+<section class="q" id="q26"><h2><span class="n">26</span>Going back to an older version</h2>
 <div><span class="lab">When:</span> Saber, a scheduler, published AL6 on Monday; on Tuesday the CO says "go back to the Original plan".</div>
-<div><span class="lab">Fable's answer:</span> as the app already does: load the Original onto the working copy, four people sign, publish it as AL7. The record stays one straight line (Original, AL1 … AL6, AL7), people who read AL6 see the changes marked, and it is checked against today's leave and quals. Not "re-issue the Original as it was": that would make two different documents both called "Original". Not both: two ways with different records. What went wrong for you is that the screen never said what loading does, so it gets clearer words:</div>
-<img src="img/q26-armed-phone.png" alt="iPhone Edit Schedule: the question under the button: Load AL1 onto your working copy? Your 1 pending edit will be discarded. Viewers still see AL2 until you sign and publish Monday as AL3.">
-<img src="img/q26-loaded-desk.png" alt="PC Edit Schedule after the load: Changed in AL1 AL2 AL3 waiting, then same as AL1 in grey">
-<div class="cap">Before: "Load the Original onto your working copy? Your 7 pending edits will be discarded. Viewers still see AL6 until you sign and publish Monday as AL7." After: "AL7 waiting" then "same as the Original" in grey, until you publish; once out, "same as the Original" stays after AL7 for everyone. ("Same as" only when it really is identical.)</div>
-<div class="sub">
-<div><span class="a">A (recommended):</span> a new amendment, with these words.</div>
-<div><span class="lab">B:</span> a button that re-issues the old version as it was.</div>
-<div><span class="lab">C:</span> both, chosen at the confirm.</div>
+
+<div class="opt rec"><h3><span class="L">A</span>Recommended: a new amendment (AL7), with clearer words</h3>
+<div class="lab">Before loading, the question under the button:</div>
+<img src="img/q26-armed-phone.png" alt="A: Load AL1 onto your working copy? Your 1 pending edit will be discarded. Viewers still see AL2 until you sign and publish Monday as AL3.">
+<div class="lab">After loading, until you publish:</div>
+<img src="img/q26-loaded-desk.png" alt="A: Changed in AL1 AL2 AL3 waiting, then same as AL1 in grey">
+<div class="cap">The record stays one line (Original, AL1 … AL6, AL7); people see the changes marked; four sign today; checked against today's leave and quals.</div>
+</div>
+
+<div class="opt"><h3><span class="L">B</span>A button that re-issues the old version as it was</h3>
+<div class="cap">Two different documents would both be called "Original", with no marks to show what changed.</div>
+</div>
+
+<div class="opt"><h3><span class="L">C</span>Both, chosen at the confirm</h3>
+<div class="cap">Two ways to do one thing, leaving different records.</div>
 </div>
 </section>
 
 <section class="q" id="q27"><h2><span class="n">27</span>Tapping an AL on the "Changed in" line to open it</h2>
 <div><span class="lab">When:</span> the same moment as 25, one tap instead of two.</div>
-<div><span class="lab">Fable's answer:</span> the selector only. As they stand, the AL tags are 20 by 12 pixels on your iPhone, seven in a row, so a thumb opens the wrong one. Made finger-sized they become two rows of boxes, taller than the band we just removed. The Original isn't on the line, the working draft only when something waits, and the line is already the colour key. Nothing tells a member they can be pressed.</div>
-<img src="img/q27-tags-phone.png" alt="iPhone: the Changed in line drawn as finger-sized buttons, two rows tall">
-<div class="sub">
-<div><span class="a">A (recommended):</span> the selector only.</div>
-<div><span class="lab">B:</span> on a PC only, a click on an AL opens it too (a mouse hits small words easily); the phone keeps the selector alone.</div>
-</div>
-</section>
+<div class="fact"><div class="lab">What finger-sized ALs would take on your iPhone:</div>
+<img src="img/q27-tags-phone.png" alt="The Changed in line drawn as finger-sized buttons, two rows tall"></div>
 
-<section class="q" id="q28"><h2><span class="n">28</span>Two AL chips</h2>
-<div><span class="lab">When:</span> any published day: the AL tag at the top, and the chip starting the "Signed" line.</div>
-<div><span class="lab">Today they always match.</span> With 25 they don't while you look back (25's second picture: top AL3, "Signed AL1"): the top one says what Monday is now, the Signed one whose names you are reading. The Signed chip also keeps "Signed AL2" above "AL3 waiting · Not yet signed" from reading like a contradiction.</div>
-<div class="sub">
-<div><span class="a">A (recommended):</span> keep both.</div>
-<div><span class="lab">B:</span> show the Signed line's chip only when it differs from the top one (only while looking back).</div>
-<div><span class="lab">C:</span> remove the top one on View-only Sched.</div>
+<div class="opt rec"><h3><span class="L">A</span>Recommended: the selector only</h3>
+<div class="cap">As they stand the ALs are 20 by 12 pixels, seven in a row, so a thumb opens the wrong one; the Original isn't on the line; nothing says they can be pressed.</div>
+</div>
+
+<div class="opt"><h3><span class="L">B</span>On a PC only, a click on an AL opens it too</h3>
+<div class="cap">A mouse hits small words easily; the phone keeps the selector alone.</div>
 </div>
 </section>
 
