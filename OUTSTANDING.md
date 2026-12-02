@@ -347,7 +347,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 
 ### [SEL-JUMP] View-only Sched's version selector jumps when the working draft is picked (his D3077, 3 Dec 26, chat 233) — OPEN
 **What:** on a published day with a change waiting, picking "Working draft — not issued" adds "Not yet signed", "1 pending" and a "Working draft" chip to the day head; measured on the real app 3 Dec 26: on a desktop the selector moves about 320px left and down a row, on a phone the "AL2" tag and the ⓘ move and the head grows a third row. On `main` too. Measuring script `raptor-port/scripts/handpass/selj-measure.mjs`, pictures `raptor-port/docs/img/handpass/2026-12-03-sel-jump/`.
-**To do:** the layout drawn and put to him (D1625) — `raptor-port/docs/mock/2026-12-03-sel-jump/`; then built red first, a browser test measuring the selector in both states at both sizes; its bug check.
+**To do:** the layout drawn and put to him (D1625) — `raptor-port/docs/mock/2026-12-03-sel-jump/`; his D3078 (3 Dec): Opus's drawing of 21 A turned down as ugly — a fresh Fable designs it (brief `raptor-port/docs/superpowers/briefs/2026-12-03-sel-jump-fable-design.md`), drawn on the real app and put to him; then built red first, a browser test measuring the selector in both states at both sizes; its bug check.
 **Where:** View-only Sched — the day head (`viewVerSelHTML`, `dayStatHTML` in `src/ui/html.ts`; `03-week.css`, `09-week-responsive.css`).
 
 ### [NO-SCREEN-READER-GUIDE] The design guide still says a screen reader is told in words — his D3071 says no screen-reader work (filed 2 Dec 26, chat 233) — OPEN
