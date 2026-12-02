@@ -6,7 +6,9 @@ on a desktop about 320px left and down a row; on a phone the "AL2" tag and the �
 
 Put to him as questions 21 and 22 on https://claude.ai/artifact/NMeVzw6aqxkbAwf5acLkYM (version 13):
 - **21** — A (recommended): the day head's first line is the same in both views; the working draft's "Not yet signed" and
-  "1 pending" take a line of their own under it. B: leave it.
+  "1 pending" take a line of their own under it; on the phone the selector at the right of its line, the ⓘ after it (his
+  idea, 3 Dec 26: members switch views most, and a right thumb reaches the right side — drawn as `phone-6-issued-right`,
+  `phone-7-working-right`; page version 14). B: leave it.
 - **22** — A (recommended): remove the "Working draft" chip from View-only Sched — the selector and the band under it say
   the same. B: keep it on the new line.
 

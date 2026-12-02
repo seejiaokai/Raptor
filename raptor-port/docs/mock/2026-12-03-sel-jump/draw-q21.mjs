@@ -51,6 +51,13 @@ for (const size of ['D', 'P']) {
   /* 21: the proposal */
   await sel().selectOption('issued'); await L.wait(p, 500); await sel().selectOption('working'); await L.wait(p, 700)
   await proposed(p); await L.wait(p, 200); await mark(p, ['select.dver']); await shot(p, `${tag}-3-working-new`, true)
+  /* his idea (3 Dec 26): on the phone the selector at the right of its line, under a right thumb, the ⓘ after it as on
+     the desktop — both views */
+  if (size === 'P') {
+    const right = () => p.evaluate(di => { const s = document.querySelector(`#vWeek section.day[data-day="${di}"] select.dver`); s.style.marginLeft = 'auto' }, DI)
+    await sel().selectOption('issued'); await L.wait(p, 600); await right(); await mark(p, ['select.dver']); await shot(p, `${tag}-6-issued-right`, false)
+    await sel().selectOption('working'); await L.wait(p, 700); await proposed(p); await right(); await L.wait(p, 200); await mark(p, ['select.dver']); await shot(p, `${tag}-7-working-right`, true)
+  }
   L.log('errors', p.errs)
   await b.close()
 }
