@@ -25,6 +25,8 @@
    state/accounts.ts, not on screen. */
 import { SrchIcon } from './icons'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { UsersJumps, useWide, useDeskTop } from './UsersJumps'
 import { PEOPLE, nameToId, archivedHolders } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { elogWhen } from '../engine/editlog'
@@ -47,7 +49,8 @@ import { me, pageUnit, adminOfUnit, isAdmin, pageOffered } from '../state/perms'
 import { todayIso, homeOn, unitById } from '../state/units'
 import {
   usersView, withPage, NO_FILTER, NO_CHOICES, ARCHIVED, OTHERS, VIEW_ONLY, OUTGOING, INCOMING,
-  type UsersFilter, type UsersView, type UsersFold, type FoldChoices, type PageGroup,
+  jumpsOf, jumpFolds, landingJump,
+  type UsersFilter, type UsersView, type UsersFold, type FoldChoices, type PageGroup, type GroupKey, type JumpKey,
 } from './usersfilter-model'
 import { UsersFilterBox, ShowingLine, FILTER_ESC } from './UsersFilter'
 import { useEscRow, escCloses, escToTop, keysBack } from './sheetfocus'
@@ -2197,7 +2200,7 @@ function MovingGroups(p: { grp: (k: string) => PageGroup; searching: boolean; ro
 }
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the page holds the one record of open work, its press paths and the bell's landing in one set of state; split, the order its hooks and effects run in would move under the security-read guard; the per-squadron edit-rights branching; U3's folds and the open row's place (one opened row a page) took it past 300 lines, and they read the same state; the split filed for the tidiness audit before the database step ([USERS-PANEL-SPLIT], D486)
-export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring } = {}) {
+export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; jumpsAt?: HTMLElement | null; openUsers?: () => void } = {}) {
   /* ALL OPEN WORK — the open row and Give access, each with what it was started on, its copy and what he typed (OpenWork,
      the plan's §1.1): the one record, judged on every draw by useOpenWorkJudged, which alone writes it in a draw */
   const [work, setWork] = useState<OpenWork>(NO_WORK)
@@ -2419,6 +2422,10 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   /* (drawn: on the list AND Users on his screen — a row is not on the page while another Admin card is, or, on a phone,
      the list of cards: PageAt, above) */
   const shown = !!p.shown
+  /* (a desktop's width — the list of jumps and the top row's band are a desktop's (S2's step U6, Pass B — R2; his D3102):
+     the root's pad and the hairline's watcher only while Users is on his screen at that width — ui/UsersJumps.tsx) */
+  const wide = useWide()
+  useDeskTop(shown && wide)
   const drawn = shown && rowInView(view, editing, archOpenNow)
   /* (the Archived fold's hold, above: let go the moment the open row is no longer that archived man's — closed, another
      man's, restored — so nothing of it outlives the row; taken where his open archived row is drawn in the fold (his
@@ -2521,12 +2528,26 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
      a tick that empties it (his D3094: with no search a tick keeps People's lines). While a search is typed People with
      no match is not drawn at all, and the page's own line stands alone (`view.nobody`) — so there is never a second. */
   const peopleEmpty = people0.shows && people0.rows.length === 0
+  /* THE JUMPS (S2's step U6, Pass B — its brief's decisions 1–3, §3 R2, R6, R7; his D2651, D2652 way A, D3104): the list
+     under "Users" in Admin's left column, drawn into the place the Admin page hands down (`jumpsAt`) through a portal, at a
+     desktop's width only, on every Admin page — read from this page's own view (jumpsOf: the headings' own counts, never a
+     second count) and from nothing else; lit, held and run by the small jumps part itself (ui/UsersJumps.tsx), so a
+     change of the lit jump never draws the rows. A press opens its folded group as his own press of the heading would
+     (jumpFolds — R6: it opens only what is closed, never folds, never closes a row); a bell's landing holds its group's
+     jump, or none under a squadron's fold, the Archived fold or Waiting (landingJump — R7's mapping) */
+  const jumps = jumpsOf(view)
+  const landAt = ringPid ? openPlace(view, ringPid, PEOPLE_AT) : null
+  const landing = ringPid && p.ring ? { seq: p.ring.seq, key: landingJump(landAt === PEOPLE_AT ? 'people' : (landAt as GroupKey | null)) } : null
+  const openFold = (k: JumpKey) => setFolds(fo => jumpFolds(view, k, fo, q))
   return (
     <>
+      {p.jumpsAt && wide && createPortal(
+        <UsersJumps jumps={jumps} onUsers={shown} openUsers={p.openUsers} openFold={openFold} landing={landing} />, p.jumpsAt)}
       {/* THE PAGE'S TOP ROW (his D2652 N13 i — the drawings s3-8-d-column, s2-10-p-waiting): the search, Filter and
           "+ Add a person" one row at the very top, above "Waiting for access", so an admin never scrolls down to add
           people (D2599); on a phone the search and Filter one row, the button full width under them (postout.css). The
-          search still filters what it filtered beside "People" (the Admin → Users section makes it filter every group). */}
+          search still filters what it filtered beside "People" (the Admin → Users section makes it filter every group).
+          On a desktop it stays under the top bar while the list scrolls (his D3102 — 15-admin-help.css #accTop). */}
       <div className="od-top" id="accTop">
         {/* the search and, beside it, the Filter button and its panel (D2335 — picture nfa) */}
         <div className="od-findrow">
@@ -2600,7 +2621,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
       {people0.shows && (
         <>
           <div className="od-head">
-            <h4 className="adm-sub">People · {view.people}</h4>
+            {/* (an id of its own — the "People" jump's heading, where its run stops and the keys land after a press by the
+                keys, so it takes them without joining the Tab order: S2's step U6, R5, R10; its look unchanged) */}
+            <h4 className="adm-sub" id="accPeopleHead" tabIndex={-1}>People · {view.people}</h4>
           </div>
           {view.line && <ShowingLine words={view.line} onClear={() => setFilt(NO_FILTER)} />}
         </>
