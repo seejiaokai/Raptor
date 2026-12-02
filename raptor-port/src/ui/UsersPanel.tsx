@@ -64,7 +64,7 @@ import { deletePerson, effectiveToday } from '../state/person-delete'
 import { updatePersonField } from '../state/quals-write'
 import { markBack } from '../state/view'
 import {
-  postingHeldNote, postingPendingTag, archivedLine, archivePerson, restoreArchivedPerson, restoreArchivedAs, restoreProblem,
+  postingHeldNote, postingPendingTag, postingAheadOf, archivedLine, archivePerson, restoreArchivedPerson, restoreArchivedAs, restoreProblem,
 } from '../leavewar/sync'
 import './postout.css'
 import { DateBox } from './DateBox'
@@ -801,11 +801,16 @@ function useJudgedOnDraw(pid: string, on: OpenedOn, onStale: () => void, t?: Typ
 
 /* THE SHORT ROW'S SECOND LINE — seat and CAT, his role in words, what he already holds of the page's squadron, "you" on
    the signed-in admin's own (ui/useraccess-model.ts shortRoleOf, holdsHereOf). No sign-in name, no posting tag, no held
-   note: those are his own squadron's (D2625 — only what identifies him and this squadron's line). */
-function ShortSub(p: { pid: string; a: Account | undefined; person: any; unit: string; own: boolean }) {
+   note: those are his own squadron's (D2625 — only what identifies him and this squadron's line) — save one: IN HIS
+   SQUADRON'S FOLD (`inFold`) A MAN ARRIVING CARRIES THE APP'S OWN INCOMING TAG, "posting in 14 Dec" (his D3128, 3 Dec 26
+   — card 72's A: the fold's heading counts as of today, leaving him out until his post-in date, and the fold still lists
+   him, so his row says why). The very tag his own squadron's page draws for him under Incoming (PersonSub, through the
+   one posting reader): its class, words and test id. A man leaving carries none here (D3128 names the arriving man). */
+function ShortSub(p: { pid: string; a: Account | undefined; person: any; unit: string; own: boolean; inFold: boolean }) {
   const role = shortRoleOf(p.a)
   const holds = holdsHereOf(p.a, p.unit)
   const plans = !!holds && holds.startsWith('also plans')
+  const arriving = p.inFold && postingAheadOf(p.pid)?.dir === 'in' ? postingPendingTag(p.pid) : null
   /* (`od-ssub` — the short row's own line: his role in words at every width, each piece one space from the last —
      postout.css; fix round 1, walker D's F1 and L3) */
   return (
@@ -813,6 +818,7 @@ function ShortSub(p: { pid: string; a: Account | undefined; person: any; unit: s
       {seatText(p.person)}
       {role && <span className="od-rw"> · {role}</span>}
       {holds && <span className="od-plans" data-testid={`${plans ? 'plans' : 'views'}-${p.pid}`}> · {holds}</span>}
+      {arriving && <span className="od-po" data-testid={`po-tag-${p.pid}`}>{arriving}</span>}
       {p.own && <span className="acc-tag you">you</span>}
     </span>
   )
@@ -1047,7 +1053,7 @@ function PersonRow(p: {
         title={own ? 'Your own account — another admin can change it' : `Change ${callsign}`}>
         <span className="acc-name">{callsign}{other && !p.bare && <span className="acc-sqn" data-testid={`sqn-${p.pid}`}>{other}</span>}</span>
         {short
-          ? <ShortSub pid={p.pid} a={a} person={person} unit={openOn?.unit ?? pageUnit('own')} own={!!own} />
+          ? <ShortSub pid={p.pid} a={a} person={person} unit={openOn?.unit ?? pageUnit('own')} own={!!own} inFold={!!p.bare} />
           : <PersonSub pid={p.pid} a={a} person={person} roleWord={roleWord} own={!!own} />}
       </button>
       {/* (no dots and no role badge on the short row — D2654 E9g, D2655 D5) */}

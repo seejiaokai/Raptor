@@ -593,19 +593,23 @@ describe('Pass C — Outgoing and Incoming in the page\'s order; People without 
       ...h.folds.flatMap(f => f.rows.map(() => `sqn:${f.unit}`))]
     expect([found.length, found.includes('people'), cs([...h.others.rows, ...h.viewOnly.rows, ...h.folds.flatMap(f => f.rows)])]).toEqual([1, false, ['Hunter']])
   })
-  it('pin: the other squadrons\' folds keep their whole counts (D7) — Saber (master admin) on 142: "149 · 10 people" with five of 149\'s men posting', () => {
+  /* (changes at his D3128, 3 Dec 26 — U6 Pass E: another squadron's folded heading counts as of today, as Admin →
+     Squadrons does (D3100), so Heron, whose post-in to 149 is 14 Dec, is not counted yet; the four men leaving count
+     until their dates. It read "149 · 10 people" — D7's whole count. The fold still lists every name: below.) */
+  it('the other squadrons\' folds count as of today — changes at his D3128: Saber (master admin) on 142: "149 · 9 people" with five of 149\'s men posting, Heron arriving 14 Dec; the fold still lists all ten', () => {
     fivePostings()
     signInAs('saber')
-    expect(view('u142').folds.find(f => f.unit === 'u149')!.head).toBe('149 · 10 people')
+    const f = view('u142').folds.find(f => f.unit === 'u149')!
+    expect([f.head, f.count, f.rows.length, cs(f.rows).includes('Heron')]).toEqual(['149 · 9 people', 9, 10, true])
   })
 })
 
 /* U5 FULL CHECK — THE READ OF FOUR'S OPUS 1, PINNED (its proof zz-opus-proof-1 turned around; a pin, green as built):
-   Admin → Squadrons keeps the squadron's whole live count — the same as the other squadrons' headings ("149 · 10 people")
-   and ALL AVAIL, which count a man until his date (D3081) — while Admin → Users' "People · N" leaves out the men under
-   Outgoing and Incoming. As built in U5, changed by his D3100 (2 Dec 26: counted as of today, a man arriving only
-   from his post-in date) — U6 turns this pin round with the count; the contract's Admin → Squadrons line and the head of
-   squadrons-model.ts say so. */
+   a man LEAVING counts on Admin → Squadrons and on the other squadrons' headings until his date, as ALL AVAIL does
+   (D3081) — "149 · 10 people" with Raven posting out — while Admin → Users' "People · N" leaves out the men under
+   Outgoing and Incoming. This pin STANDS under his D3100 (2 Dec 26: Admin → Squadrons counts as of today, a man leaving
+   until his posting-out date) and D3128 (the other squadrons' headings the same way): what D3100 and D3128 change is a man
+   ARRIVING — counted only from his post-in date — tested in the next block (U6 Pass E; Pass 0 §1 item 7). */
 describe('pin: Admin → Squadrons counts the squadron whole, People leaves the men coming or going out (D3081; U5 fix round 2)', () => {
   it('pin: Kestrel posts Raven out from 4 Jan — Admin → Squadrons reads "Home base · 10 people" for 149, Admin → Users "People · 9", 142\'s heading "149 · 10 people"', () => {
     signInAs('kestrel')
@@ -616,5 +620,38 @@ describe('pin: Admin → Squadrons counts the squadron whole, People leaves the 
     signInAs('saber')
     const head = view('u142').folds.find(f => f.unit === 'u149')!.head
     expect({ people, sq, head }).toEqual({ people: 9, sq: 'Home base · 10 people', head: '149 · 10 people' })
+  })
+})
+
+/* U6 PASS E — A MAN ARRIVING IS COUNTED FROM HIS POST-IN DATE (his D3100, 2 Dec 26, and D3128, 3 Dec 26; D2328's rule —
+   "only their actual status on the day itself"): Admin → Squadrons and another squadron's folded heading on Admin → Users
+   count a squadron's people as of today, through the app's one posting reader (leavewar/sync.ts postingAheadOf); the fold
+   still lists him. Seen failing first on the count as U5 built it (10 on both). */
+describe('Admin → Squadrons and the other squadrons\' headings count a man arriving only from his post-in date (D3100, D3128)', () => {
+  it('Heron restored to 149 with a post-in of 14 Dec: Squadrons reads "Home base · 9 people" for 149, 142\'s heading "149 · 9 people", its fold all ten names, Heron among them', () => {
+    signInAs('kestrel')
+    expect(archivePerson('her9').bad, 'setup: Kestrel archives Heron').toBeNull()
+    expect(restoreArchivedPerson('her9', '2026-12-14'), 'setup: Heron restored with a post-in of 14 Dec').toBe(true)
+    reload(); signInAs('kestrel'); raptorNotify()
+    const sq = squadronRows(today()).find(r => r.id === 'u149')!.sub
+    signInAs('saber')
+    const f = view('u142').folds.find(f => f.unit === 'u149')!
+    expect({ sq, head: f.head, rows: f.rows.length, heron: cs(f.rows).includes('Heron') })
+      .toEqual({ sq: 'Home base · 9 people', head: '149 · 9 people', rows: 10, heron: true })
+  })
+  it('his post-in tomorrow: 9 today on both; past midnight, his day come, 10 on both', () => {
+    signInAs('kestrel')
+    expect(archivePerson('her9').bad, 'setup: Kestrel archives Heron').toBeNull()
+    expect(restoreArchivedPerson('her9', '2026-07-16'), 'setup: Heron restored, post-in tomorrow').toBe(true)
+    reload(); signInAs('kestrel'); raptorNotify()
+    const counts = () => {
+      signInAs('kestrel')
+      const sq = squadronRows(today()).find(r => r.id === 'u149')!.sub
+      signInAs('saber')
+      return [sq, view('u142').folds.find(f => f.unit === 'u149')!.head]
+    }
+    expect(counts()).toEqual(['Home base · 9 people', '149 · 9 people'])
+    pastMidnight(); reload(); raptorNotify()
+    expect(counts()).toEqual(['Home base · 10 people', '149 · 10 people'])
   })
 })

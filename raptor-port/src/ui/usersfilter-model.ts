@@ -242,6 +242,13 @@ export interface UsersView {
   own: PeopleList               // People with the Plan holders out (Pass B1 — N3 e, V31), the movers still in
   alone: PeopleList             // …and the men in Outgoing and Incoming out too (Pass C — his D3081): what `groups` holds
 }
+/* A SQUADRON'S PEOPLE AS OF TODAY (U6 Pass E — his D3100, 2 Dec 26, and D3128, 3 Dec 26; D2328's rule, "only their
+   actual status on the day itself"): of its live men, those whose post-in is still to come are not counted yet — read
+   through the one posting reader (leavewar/sync.ts postingAheadOf), as Incoming is; a man leaving counts until his
+   posting-out date. One rule for Admin → Squadrons (squadrons-model.ts squadronRows, through `countToday`) and for another
+   squadron's folded heading on Admin → Users (usersView, from the fold's own rows). */
+export const todayCount = (live: readonly string[]): number => live.filter(pid => postingAheadOf(pid)?.dir !== 'in').length
+export const countToday = (unit: string, iso: string): number => todayCount(usersListOf(unit, iso, '').own)
 export function usersView(unit: string, iso: string, query: string, f: UsersFilter, page: UsersPage = {}): UsersView {
   const l = usersListOf(unit, iso, query)
   const searching = !!String(query ?? '').trim()
@@ -271,19 +278,25 @@ export function usersView(unit: string, iso: string, query: string, f: UsersFilt
      that fold follows him into the block meanwhile (his D3084 — UsersPanel's openPlace: People, then the block, before
      the folds) and is back in the fold once the search is cleared. */
   const shownOnce = new Set(searching ? [...places.others.rows, ...places.viewOnly.rows] : [])
-  /* each other squadron with anyone live (decision 4: none, no group), in the one order */
+  /* each other squadron with anyone live (decision 4: none, no group), in the one order. ITS HEADING COUNTS AS OF TODAY
+     (U6 Pass E — his D3128, 3 Dec 26, as Admin → Squadrons does, D3100): its live men less a man whose post-in is still
+     to come (todayCount, below); a man leaving counts until his date. Its rows still list every live man, the arriving
+     one tagged on his row (UsersPanel's ShortSub). Whole while searching or ticking (D2652 N13 j) — read from the fold
+     with no search. A squadron whose only live men are still to arrive keeps its fold (it lists them), its heading 0. */
   const fl = foldsOf(unit, iso, query), live = fl.filter(x => x.count > 0)
+  const whole = searching ? foldsOf(unit, iso, '') : fl
   const folds: UsersFold[] = inSquadronOrder(live.map(x => x.unit), iso).map(u => {
     const x = live.find(y => y.unit === u)!
     const r = kept(x.rows).filter(pid => !shownOnce.has(pid))
-    return { unit: u, head: `${num(u)} · ${x.count} ${x.count === 1 ? 'person' : 'people'}`, count: x.count, rows: r, matched: searching && r.length > 0 }
+    const c = todayCount(whole.find(y => y.unit === u)?.rows ?? [])
+    return { unit: u, head: `${num(u)} · ${c} ${c === 1 ? 'person' : 'people'}`, count: c, rows: r, matched: searching && r.length > 0 }
   })
   const n = filterCount(f)
   const held = new Set<string>()
   /* (…the page's own archived men too — the same ticks govern the Archived fold, so a CAT only an archived man of the
      page holds stays offered (fix round 1 — the read of four's Astra 2); never another squadron's archived men: no list
      of the page's holds them — R6) */
-  const everyone = [...all.own, ...all.planners, ...all.archived, ...(searching ? foldsOf(unit, iso, '') : fl).flatMap(x => x.rows)]
+  const everyone = [...all.own, ...all.planners, ...all.archived, ...whole.flatMap(x => x.rows)]
   for (const pid of everyone) { const c = catOf(pid); if (c) held.add(c) }
   for (const c of f.cat) held.add(c)
   const archived = kept(l.archived), archivedAll = kept(all.archived).length

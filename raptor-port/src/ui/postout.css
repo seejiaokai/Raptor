@@ -158,11 +158,13 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
    right-hand column wears the role badge (.od-rc); a short row has no such column, so the words are its only say of it.
    AND EVERY PIECE ONE SPACE FROM THE LAST, as the drawings: .acc-sub is a flex row with an 8px gap, and a piece's own
    leading space is dropped at the head of a flex item — "CAT IP", 8px, "· also plans 149", wider than the dot's other
-   side. Here the gap between pieces is none and each piece keeps its own space; the "you" tag keeps its 8px. */
+   side. Here the gap between pieces is none and each piece keeps its own space; the "you" tag keeps its 8px, and so does
+   the incoming tag an arriving man carries in his squadron's fold (U6 Pass E — his D3128), as on his own squadron's row. */
 #page-admin .acc-sub.od-ssub{column-gap:0}
 #page-admin .od-ssub .od-rw{display:inline;white-space:pre-wrap}
 #page-admin .od-ssub .od-plans{white-space:pre-wrap}
 #page-admin .od-ssub .acc-tag{margin-left:8px}
+#page-admin .od-ssub .od-po{margin-left:8px}
 #page-admin .od-po{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:1px 7px;border-radius:999px;background:rgba(229,168,59,.14);color:var(--adv)}
 #page-admin .od-arch{margin-top:12px}
 #page-admin .od-arch>.abtn{font-size:12px}

@@ -1094,3 +1094,44 @@ describe('Pass C2 — the stylesheet, read as text (R8; Pass 0 §8 answer 1)', (
     expect(outside + desk).not.toMatch(/od-topwrap[^{]*\{[^}]*sticky/)
   })
 })
+
+/* U6 PASS E — HIS D3100 AND D3128 ON THE TWO PAGES: Hunter (142's admin) with Pass A's world laid in by Kestrel — Raven
+   leaving 149 on 4 Jan, Heron arriving in 149 on 14 Dec (card 72's example). Admin → Squadrons and 142's folded heading for
+   149 count as of today — Raven until his date, Heron only from his — "9 people"; the fold opened still lists all ten, and
+   Heron's row carries the app's own incoming tag, the very one 149's own page draws for him under Incoming (card 72's A,
+   c72-a-open-d.png). Each seen failing first on the page as C2 left it (10, and no tag in the fold). */
+describe('Pass E — a man arriving counted from his post-in date, on both pages (his D3100, D3128)', () => {
+  it('Admin → Users, Hunter on 142: "▸ 149 · 9 people"; opened, all ten of 149\'s names, Heron\'s row tagged "posting in 14 Dec" — the incoming tag 149\'s own page draws for him, its look and words', async () => {
+    kestrel149()
+    const own = admin()
+    const source = own.$('#accInList [data-person="her9"] .od-po')
+    expect(source?.outerHTML, 'setup: 149\'s own page tags Heron under Incoming').toBe('<span class="od-po" data-testid="po-tag-her9">posting in 14 Dec</span>')
+    const want = source!.outerHTML
+    cleanup()
+    signInAs('hunter')
+    const a = admin()
+    const fold = a.$('[data-testid="acc-folds"] [data-fold="u149"]')
+    expect(fold?.textContent).toBe('▸ 149 · 9 people')
+    await a.press(fold)
+    expect(a.$('[data-testid="acc-folds"] [data-fold="u149"]')!.textContent).toBe('▾ 149 · 9 people')
+    const rows = a.$$('[data-testid="acc-folds"] .acc-list[data-unit="u149"] .acc-row')
+    expect(rows.length, 'the fold still lists every name').toBe(10)
+    const tags = a.$$('[data-testid="acc-folds"] .acc-list[data-unit="u149"] .od-po')
+    expect(tags.map(t => [t.closest('[data-person]')!.getAttribute('data-person'), t.outerHTML]), 'Heron alone tagged — a man leaving carries none in the fold, as built').toEqual([['her9', want]])
+  })
+  it('Admin → Squadrons, Hunter: 149\'s row reads "9 people" while Heron\'s post-in is still to come', async () => {
+    kestrel149()
+    signInAs('hunter')
+    const a = admin()
+    await a.press(a.cat('Squadrons'))
+    expect(a.$('#admSquadrons [data-unit="u149"] .acc-sub')?.textContent).toMatch(/· 9 people$/)
+  })
+  it('the tag stands 8px from the piece before it on the short row, as on his own squadron\'s row (the row\'s 8px gap — the short row\'s line has none, so it gives the tag its 8px back, as it does the "you" tag)', () => {
+    const css = readFileSync(fileURLToPath(new URL('./' + ['postout', 'css'].join('.'), import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const outside = css.replace(/@media[^{]*\{[\s\S]*?\n\}/g, '')
+    const sel = '#page-admin .od-ssub .od-po'
+    const i = outside.indexOf(sel + '{')
+    expect(i, `a rule for ${sel}`).toBeGreaterThan(-1)
+    expect(outside.slice(i + sel.length + 1, outside.indexOf('}', i))).toBe('margin-left:8px')
+  })
+})
