@@ -1,0 +1,18 @@
+{
+ "k": "keep",
+ "phone": false,
+ "r": {
+  "head": "People · 0",
+  "line": true,
+  "cols": true,
+  "out": "▾ Outgoing · 1",
+  "outTop": 332
+ },
+ "clip": {
+  "x": 308,
+  "y": 57,
+  "w": 920,
+  "h": 277
+ },
+ "errs": []
+}

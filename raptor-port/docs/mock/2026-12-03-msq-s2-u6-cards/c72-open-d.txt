@@ -1,0 +1,31 @@
+{
+ "k": "open",
+ "phone": false,
+ "r": {
+  "before": "▾ 149 · 10 people",
+  "after": "▾ 149 · 10 people",
+  "rows": [
+   "CondorPilot · CAT OCU",
+   "FalconWSO · CAT IW",
+   "GannetWSO · CAT OCU",
+   "HarrierPilot · CAT C",
+   "HeronWSO · CAT A",
+   "KestrelPilot · CAT IP · admin · also views 142",
+   "MerlinPilot · CAT B",
+   "OspreyPilot · CAT A",
+   "RavenWSO · CAT B",
+   "ShrikeWSO · CAT C"
+  ],
+  "folds": [
+   "▾ 149 · 10 people",
+   "▸ 150 · 1 person"
+  ]
+ },
+ "clip": {
+  "x": 590,
+  "y": 67,
+  "w": 618,
+  "h": 663
+ },
+ "errs": []
+}

@@ -1,0 +1,18 @@
+{
+ "k": "gone",
+ "phone": false,
+ "r": {
+  "head": "People · 0",
+  "line": true,
+  "cols": true,
+  "out": "▾ Outgoing · 1",
+  "outTop": 301
+ },
+ "clip": {
+  "x": 308,
+  "y": 86,
+  "w": 920,
+  "h": 246
+ },
+ "errs": []
+}

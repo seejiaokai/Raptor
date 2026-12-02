@@ -1,0 +1,20 @@
+{
+ "k": "today",
+ "phone": false,
+ "r": {
+  "before": "▸ 149 · 10 people",
+  "after": "▸ 149 · 9 people",
+  "rows": [],
+  "folds": [
+   "▸ 149 · 9 people",
+   "▸ 150 · 1 person"
+  ]
+ },
+ "clip": {
+  "x": 590,
+  "y": 397,
+  "w": 618,
+  "h": 240
+ },
+ "errs": []
+}
