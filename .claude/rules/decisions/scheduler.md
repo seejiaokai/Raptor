@@ -187,7 +187,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - Left as built: on an OIL-earning day published with take-off and landing at the same time, the warning list after a Logic change shows the old note beside a new "no usable times" line — rare, only words [D2016].
 
 ## View-only Sched, print and export
-- The version selector stays in one place whether it shows the issued schedule or the working draft, on a desktop and a phone: what the working draft adds to the day head never moves it; the first drawing turned down as ugly, a fresh Fable designs it, drawn first; the day head's controls placed by one standard on View-only Sched and Edit Schedule, desktop and phone — [SEL-JUMP] [D3077, D3078, D3079].
+- The version selector stays in one place whether it shows the issued schedule or the working draft, on a desktop and a phone: what the working draft adds to the day head never moves it; the first drawing turned down as ugly, a fresh Fable designs it, drawn first; the day head's controls placed by one standard on View-only Sched and Edit Schedule, desktop and phone; both AL chips kept, the head's tag and the Signed line's — [SEL-JUMP] [D3077, D3078, D3079, D3120].
 - The PDF export work is not started until he says so: [PDF-PRINT-TWICE] (his iPhone printing the working copy) and [FLAG-EXPORT] (the published day only, the nicer report) wait for his word [D1644].
 
 ## Insights
