@@ -71,7 +71,7 @@ import { tellMovesFirst, accessWas, tellAccess } from './acctlines'
 import { saidOf } from './roster-add'
 import { stampChanged, stampWho } from './inputstamp'
 import { deletePersonOnWar, postingOutIds, postingRefusedFrom, postingRestoreWhy, refusedFrom, warIdentityIfHidden } from '../leavewar/sync'
-import { inputDates, inputWindow } from '../leavewar/absences'
+import { inputDates, takenWindow } from '../leavewar/absences'
 import { HOOKS } from '../engine/hooks'
 import { deferEffect as cmdDeferEffect } from '../command'
 
@@ -356,7 +356,7 @@ function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, modul
        one war step that approves his refused 13 Jul AND sends back his approved 10 Jul nets nothing (+1 −1), so the sum let
        its Redo through. A war step's Redo is refused, too, when it takes a request of his off a day from `from` — the
        request gone from the step altogether, not carried to another day — and leaves his war-approved leave on that same
-       day at a time of it where there was none (by its half — inputWindow; the scenario designer's F1: keyed by the day
+       day at a time of it where there was none (by its half or its typed hours — takenWindow; the scenario designer's F1: keyed by the day
        alone, a morning approved beside an afternoon sent back left the day "held" both before and after): that is an
        approval of the day, whatever else the step did. Asked of every war writer before it
        was built (the item's caution, RR-A — it must never refuse what the live door allows): only the approval door
@@ -373,7 +373,7 @@ function replaysApproval(changes: any[], dir: 'undo' | 'redo' | undefined, modul
       for (const ch of changes || []) if (ch && ch.collection === 'inputs') {
         const row = side === 'after' ? (ch.op === 'delete' ? null : ch.after) : ch.before
         if (!row || !row.lw || !inInput(row, id)) continue
-        const win = inputWindow(row).win
+        const win = takenWindow(row)
         for (const d of inputDates(row)) out.set(d, [...(out.get(d) ?? []), [win[0], win[1]] as const])
       }
       return out

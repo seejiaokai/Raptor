@@ -78,7 +78,7 @@ Loads with any OIL, Leave War, placeholder-puck or publishing file (the `paths:`
 - Every award given by hand shows on the Leave War grid on its date, wherever given, as an FO or HO box; a tap says who gave it and why; a credit dated in no Leave War period shows on no cell; a correction (a negative entry) is never drawn [D402]. A member opens his own award, read only, at every stage — one tap shows its reason, who gave it and how many days, bidding open or not [D261].
 - Every member may see every man's OIL tracker entries, figures and grants, with their reasons, as the app shows today; the database's access table says so [D1008]. A member cannot type his own OIL figure in his person window — a tap on OIL opens the tracker (the Leave War's file) [D1209].
 - An award does not flag a leave day — it says he is owed a day, not where he was; whether it counts him on duty for manning is not ruled: ask him before changing it [D80].
-- A dragged block's delete removes everything in it, awards included — its confirm names each award first, one Undo brings them back; the bid sheet's Clear does the same, naming an award and asking once; a move or a drag leaves awards where they are [D260].
+- A dragged block's delete removes everything in it, awards included — its confirm names each award first, one Undo brings them back; the bid sheet's Clear does the same, naming an award and asking once; a move or a drag leaves awards where they are, save by their own Leave War card's Move [D260, D3021].
 - At the database step, not sooner, earned OIL is its own table, a row a person and date, not tied to a Leave War period, read by the Leave War, the OIL tracker and every other screen; until then the Inputs file's D1578 stands [D1579, D2066].
 
 ## How it shows, and OIL Earn
@@ -96,4 +96,4 @@ Loads with any OIL, Leave War, placeholder-puck or publishing file (the `paths:`
 ## From other areas
 - The scheduler's, on OIL (shared inputs, ALL AVAIL, OIL Earn on the board, placeholders, availability, the crowd at publication): D762, D660, D682, D753, D272, D277, D65, D1782, D27, D33, D47, D36, D37, D38, D39, D40, D41, D51, D44, D45.
 - Two parts stated here: a person added to a shared input follows its answer, the scheduler asked on the spot only where there is none yet, a No's note saying they are not counted [D755, D776, D2772, D2773]; an answer for a day the input no longer covers stays on the record, credited for nothing, and counts again if the input moves back [D731, D762, D2627].
-- The design file's D1793; the Leave War's D265 with D260; People & accounts' D327; How we work's D54 (leave it — the pending mark once `[OIL-SEATS-CAN-EARN]` ships) and D56.
+- The design file's D1793; the Leave War's D265 with D260, narrowed by D3021; People & accounts' D327; How we work's D54 (leave it — the pending mark once `[OIL-SEATS-CAN-EARN]` ships) and D56.

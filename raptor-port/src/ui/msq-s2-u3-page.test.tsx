@@ -177,7 +177,7 @@ describe('D2654 E9h — a heading folded over a row he opened in it closes that 
 })
 
 describe('V13 — the search opens a heading whose group holds a match; cleared, each is as he left it', () => {
-  /* (re-pointed at U4 — D2647 / D2652 N13, his D2992–D2995: while the search is typed 150, with no match, is not drawn
+  /* (re-pointed at U4 — D2647 / D2652 N13, his D3092–D3095: while the search is typed 150, with no match, is not drawn
      at all — "a group with no match hides"; U3 drew it open on nothing. His fold of it is kept underneath, so clearing
      still brings it back open, as he left it) */
   /* (this test and the next re-pointed by name at U5's Pass B2 — D2652 N13 d, the U5 brief's R6: Ranger (142's member)

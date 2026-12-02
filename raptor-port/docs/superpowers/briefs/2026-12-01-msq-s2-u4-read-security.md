@@ -2,7 +2,7 @@ Model: Opus 5.5 (claude-opus-5-5)
 
 SECURITY READER — U4 (Admin → Users: one search over every group, the page's order, "People" not folding, "Nobody matches." alone). Fresh and blind: I worked only in D:/cx/u4r-sec, never opened another folder under D:/cx or D:/wt or the main project folder, and saw no other reader's report and no walk. No handoff block was pasted into me.
 
-Before judging I read: the brief; READ-U4.patch whole; how-we-work-when-needed.md §The platform and the database; data-model.md §11 with its note of 8 Nov 26; and the full rows for D2647, D2730 (Q9), D2955, D2956, D2992 and D2993.
+Before judging I read: the brief; READ-U4.patch whole; how-we-work-when-needed.md §The platform and the database; data-model.md §11 with its note of 8 Nov 26; and the full rows for D2647, D2730 (Q9), D2955, D2956, D3092 and D3093.
 
 ## Findings
 
@@ -95,7 +95,7 @@ On another squadron's page, a Role tick ("Member", "Admin") applies to that squa
 ## What I could not check
 
 - I did not walk the running app in a browser; everything was checked at the model level and in rendered markup in jsdom.
-- I did not check combinations with the Add form open (D2995) or with a bell or "Edit on 142 →" landing in flight during a probe. Neither feeds the matcher or a group's `shows`.
+- I did not check combinations with the Add form open (D3095) or with a bell or "Edit on 142 →" landing in flight during a probe. Neither feeds the matcher or a group's `shows`.
 - I did not look at the Give access link picker or the Add form's own callsign messages: U4 did not change them.
 - U5's three groups and U6's jumps are unbuilt (always empty, not on the page).
 - I covered only the three-squadron test world's accounts; sign-ins in other seeded worlds were not swept.

@@ -261,7 +261,7 @@ R6 takes every block man — the Plan holders, the View holders and the other sq
 fold's matching rows while a search is typed. These tests type a callsign of Ranger, Hunter, Saber or (holding a right)
 Mako on 149's or 150's page and then read or press him under "▸ 142"/"▸ 150" or through `LISTS`:
 - `msq-s2-page.test.tsx` — l.118, l.130 ("two requests waiting and Ranger's callsign …"), l.151 (V35 "Ranger's callsign
-  on 149's page …"), l.159 ("he presses "▾ 142" during the search …"), l.240 (D2994 (a)), l.316 ("control: a squadron
+  on 149's page …"), l.159 ("he presses "▾ 142" during the search …"), l.240 (D3094 (a)), l.316 ("control: a squadron
   fold the search opened on his open row …"), l.391 ("control for A and A2 …").
 - `msq-s2-u4-model.test.ts` — l.92, l.115, l.120, l.191, l.209, l.232, l.240.
 - `msq-s2-u3-model.test.ts` — l.123 ("… "ranger" opens 142's group on him"), l.141, l.160 ("… Ranger under 142").

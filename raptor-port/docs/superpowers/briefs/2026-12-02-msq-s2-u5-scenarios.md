@@ -582,7 +582,7 @@ Signed in: Kestrel on 149. Set-up: four-out; first no request, then a request wa
 4. `zzqq` → Waiting, then one "Nobody matches."; no Outgoing, Incoming or block. `nova` → Waiting and "Nobody matches." (a request is never a search result).
 5. "+ Add a person", type a callsign, then `hun` in the search → the form keeps its typing; under it the block with Hunter.
 6. Cancel the form; Refuse Nova → her request goes, nobody added.
-- Source: F39, A19. Rests on D2647, D2992, D2995, the contract. Lessons 1, 3, 17, 23b.
+- Source: F39, A19. Rests on D2647, D3092, D3095, the contract. Lessons 1, 3, 17, 23b.
 
 **U44: add, give a sign-in, change, suspend and enable — on each page** (D and P) [A05]
 Signed in: Hunter on 142, Kestrel on 149, Mako on 150; again as Saber. Set-up: base world, each page alone.

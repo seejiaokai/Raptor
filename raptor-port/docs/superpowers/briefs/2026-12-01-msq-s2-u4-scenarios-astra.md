@@ -92,7 +92,7 @@ Read: the scenario brief; the complete build brief and Pass 0/A/B reports; the f
 - Repeat using mixed case, leading/trailing spaces and a callsign substring → the same matching rows.
 - Enter spaces only → the no-search page, not **Nobody matches.**
 
-**Checks:** D2647, D2992–D2995; brief R3–R5.
+**Checks:** D2647, D3092–D3095; brief R3–R5.
 
 **Lessons:** 1, 3, 17, 22, 27, 28.
 
@@ -142,7 +142,7 @@ Read: the scenario brief; the complete build brief and Pass 0/A/B reports; the f
 
 **SHOW HIM:** The inherited “10” heading versus “of 11” reading; search also changes the Showing line’s denominator. Do not silently redefine those counts.
 
-**Checks:** D2994; brief R4–R5; Pass 0 count findings and existing Filter behaviour.
+**Checks:** D3094; brief R4–R5; Pass 0 count findings and existing Filter behaviour.
 
 **Lessons:** 1, 4, 17, 19, 27, 32, 33.
 
@@ -163,7 +163,7 @@ Read: the scenario brief; the complete build brief and Pass 0/A/B reports; the f
 - Search only an applicant’s callsign or sign-in → both requests still show; **Nobody matches.** remains if no roster or archived person matches.
 - Add a Filter tick that excludes the applicants’ seats → neither request is filtered.
 
-**Checks:** D2992, D2994; brief R1/R3–R5 and Waiting never counting as a search match.
+**Checks:** D3092, D3094; brief R1/R3–R5 and Waiting never counting as a search match.
 
 **Lessons:** 1, 3, 22, 25, 33.
 
@@ -187,7 +187,7 @@ Read: the scenario brief; the complete build brief and Pass 0/A/B reports; the f
 - Refuse the remaining request during `zzqq` → it disappears. If it was the last request, Waiting and its separator disappear, leaving **Nobody matches.**
 - Sign in as each approved person → the correct person and squadron open. A refused applicant gains no access.
 
-**Checks:** D322, D2821, D2992; brief’s plain-user round and R3–R5.
+**Checks:** D322, D2821, D3092; brief’s plain-user round and R3–R5.
 
 **Lessons:** 3, 12, 16, 17, 19, 25, 28, 33.
 
@@ -213,7 +213,7 @@ Read: the scenario brief; the complete build brief and Pass 0/A/B reports; the f
 
 **SHOW HIM:** Applying ticks to Archived’s count and its no-search presence is the orchestrator’s retained behaviour.
 
-**Checks:** D2993; brief R3a; Pass 0 answer 2.
+**Checks:** D3093; brief R3a; Pass 0 answer 2.
 
 **Lessons:** 1, 17, 22, 25, 27, 32.
 
@@ -266,7 +266,7 @@ At every row of the table:
 - Clear Filter separately → search remains.
 - Repeat the transition that hides the edited row’s entire group, then clear → use the exact retained-draft expectations in A11–A13.
 
-**Checks:** D2992–D2995; brief R1–R7; orchestrator decisions 2–3 and Pass 0 answers 2–3.
+**Checks:** D3092–D3095; brief R1–R7; orchestrator decisions 2–3 and Pass 0 answers 2–3.
 
 **Lessons:** 1, 3, 17, 22, 27, 32.
 
@@ -291,7 +291,7 @@ At every row of the table:
 
 **SHOW HIM:** Hiding the whole group while retaining its editor is orchestrator decision 3.
 
-**Checks:** D2647, D2730 Q9/Q13, D2995; brief R7 and decision 3.
+**Checks:** D2647, D2730 Q9/Q13, D3095; brief R7 and decision 3.
 
 **Lessons:** 1, 3, 17, 25, 32.
 
@@ -335,7 +335,7 @@ At every row of the table:
 - When the saved new name no longer matches → Archived disappears without a changed-row warning. Clear → the saved name and selected Post in date remain available.
 - Cancel and reopen → the saved name remains; unsaved date choices are discarded.
 
-**Checks:** D322, D2993; brief R3a/R7; inherited archived-editor behaviour.
+**Checks:** D322, D3093; brief R3a/R7; inherited archived-editor behaviour.
 
 **Lessons:** 3, 16, 17, 25, 32.
 
@@ -450,7 +450,7 @@ At every row of the table:
 
 **SHOW HIM:** The application of that grey explanation across all add/approval doors remains an explicitly recorded reading.
 
-**Checks:** D2995, D2806; brief R3/R7 and Add drawing; Pass 0.
+**Checks:** D3095, D2806; brief R3/R7 and Add drawing; Pass 0.
 
 **Lessons:** 3, 14, 17, 23b, 27, 28, 32, 33.
 
@@ -473,7 +473,7 @@ At every row of the table:
 - For the person without a sign-in → Users says **no sign-in**, with the corresponding grey sign-in dot.
 - Cancel the reset form → opener returns; no second person is created.
 
-**Checks:** D1557, D322, D2995; brief’s plain-user round.
+**Checks:** D1557, D322, D3095; brief’s plain-user round.
 
 **Lessons:** 3, 12, 14, 23, 25, 28.
 
@@ -519,7 +519,7 @@ At every row of the table:
 - Archive again, then add a new live person using that now-free callsign → opening the archived person explains that the callsign is taken.
 - Give the archived person another valid name and press **Restore as [name]** → two distinct people, correct sign-in ownership, correct lists and dates.
 
-**Checks:** D322; D2993; brief’s everyday round and own-write/search behaviour.
+**Checks:** D322; D3093; brief’s everyday round and own-write/search behaviour.
 
 **Lessons:** 3, 12, 16, 17, 23, 25, 33.
 
@@ -611,7 +611,7 @@ At every row of the table:
 - Repeat with a tick excluding the target → **SHOW HIM** the retained-tick behaviour and whether the intended row is actually visible. Do not claim a successful visible landing merely because the search cleared.
 - With the same target’s unchanged editor open, repeat the bell press; then repeat with another editor open. Confirm which editor remains or closes.
 
-**Checks:** Brief R9; Pass 0 landing findings; D2993; ordinary bell landing rule.
+**Checks:** Brief R9; Pass 0 landing findings; D3093; ordinary bell landing rule.
 
 **Lessons:** 3, 5, 12, 22, 23, 28, 32.
 
@@ -677,7 +677,7 @@ At every row of the table:
 - After each refusal, tap away, return and re-enter the displayed value; then correct it and submit → the correction succeeds without stale warning or lost unrelated fields.
 - Photograph focus after Cancel and Save. Treat the already-filed focus-return gap as a recorded existing issue, not an invented new guarantee.
 
-**Checks:** D1557, D322, D2995; design guidance §§2–3; brief R7.
+**Checks:** D1557, D322, D3095; design guidance §§2–3; brief R7.
 
 **Lessons:** 3, 4, 5, 12, 14, 16, 17, 19, 23b, 28, 33.
 
@@ -740,7 +740,7 @@ Compare these pictures explicitly, while built and after every fix:
 
 **SHOW HIM:** Every drawing departure and every inherited reading, with both sides pictured. The existing fold-heading jump and Filter growth leads remain distinguishable from newly introduced faults.
 
-**Checks:** D1494–D1495, D1557; brief decision 5, R1–R4; D2992–D2995.
+**Checks:** D1494–D1495, D1557; brief decision 5, R1–R4; D3092–D3095.
 
 **Lessons:** 2–9, 15, 17, 19–24, 23b, 26–28, 30–33.
 

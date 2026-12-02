@@ -88,7 +88,7 @@ export interface UsersGroup { unit: string; rows: string[] }
    Z — while a search is typed, less the men "From other squadrons" shows (shown once — U5's Pass B2, R6); `matched` — a search is typed and the group holds a row it found (the page draws such a group open on its
    matches, D2647's reading; one whose matches the ticks all hide has nothing to show, so is not matched) */
 export interface UsersFold { unit: string; head: string; count: number; rows: string[]; matched: boolean }
-/* THE PAGE'S ONE ORDERED LIST OF GROUPS (S2's step U4 — his D2647, D2650, D2652 N13; his answers D2992–D2995 of 30 Nov
+/* THE PAGE'S ONE ORDERED LIST OF GROUPS (S2's step U4 — his D2647, D2650, D2652 N13; his answers D3092–D3095 of 30 Nov
    26; the brief docs/superpowers/briefs/2026-11-30-msq-s2-u4-brief.md §3 R1–R5, §5 Pass A): the one answer the page
    draws, U5 fills and U6's jumps read. Top to bottom: Waiting, People, the Archived fold, U5's places (Outgoing and
    Incoming — entered by U5's Pass C; "From other squadrons" and its "View only", `parent` 'others' — entered by U5's
@@ -100,9 +100,9 @@ export interface UsersFold { unit: string; head: string; count: number; rows: st
      when open, through usersListOf's one matcher (R5, D2730 Q9 — never a second match, so a heading can never give back
      a sign-in another squadron's short row hides). Waiting's requests are not the model's: none here;
    - `shows` — with no search, `onPage`; while a search is typed (his D2647: "a group with no match hides"), `onPage` and
-     a matching row — except Waiting, which the search never filters: shown while anyone is waiting (his D2992). By his
-     D2992–D2995 this holds whatever else stands on the page: requests waiting, an archived man (D2993), a Filter tick
-     (D2994), the Add form open (D2995) — the brief's "drawn case" is simply "a search is typed";
+     a matching row — except Waiting, which the search never filters: shown while anyone is waiting (his D3092). By his
+     D3092–D3095 this holds whatever else stands on the page: requests waiting, an archived man (D3093), a Filter tick
+     (D3094), the Add form open (D3095) — the brief's "drawn case" is simply "a search is typed";
    - `open` — whether its contents are drawn: Waiting and People always (never folds); a fold by FoldChoices below;
    - `count` — its whole count, the same with or without a search (D2652 N13 j): the requests waiting, "People · 10"
      (since U5's Pass C less the men under Outgoing and Incoming — his D3081),

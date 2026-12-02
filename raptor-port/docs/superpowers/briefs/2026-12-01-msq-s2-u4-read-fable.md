@@ -53,7 +53,7 @@ AssertionError: expected { search: 'Osprey', …(5) } to deeply equal { search: 
 
 This is unchanged from before U4, but it goes against the rule as the brief states it, and U4 is the step that put the Archived fold into the folds' two layers.
 
-**Scenario.** Merlin is archived on 149. Kestrel types "merlin"; the Archived fold shows, open on him (D2993). He opens Merlin's row, types a new callsign, then clears the search.
+**Scenario.** Merlin is archived on 149. Kestrel types "merlin"; the Archived fold shows, open on him (D3093). He opens Merlin's row, types a new callsign, then clears the search.
 - **Expected** ("a group holding his open row is never folded by the search… back on clearing"; a squadron's fold does this — my control passes): the fold stays open on his row, his typing in it.
 - **Actual:** "▸ Archived · 1" shut, no editor on the page, the row still held and counted. He has unsaved work he cannot see, and before KR the guard will refuse a leave over a row not on screen.
 

@@ -61,9 +61,9 @@ The alternative is to pass `held = ARCHIVED` for an open archived row. That make
   - request + Add form + "zzqq": add, its rule, Waiting, rule A, Nobody matches.
   - request + "merlin": Waiting, rule A, Archived; no rule B.
   - Saber on 150's page: one fold each for "ranger" and "osprey", never People.
-- **"Nobody matches."** Waiting never counts toward it. The page-level line and People's in-list line can never both be drawn: People with no rows shows only when no search is typed. The in-list line is kept with a tick and no search (D2994).
+- **"Nobody matches."** Waiting never counts toward it. The page-level line and People's in-list line can never both be drawn: People with no rows shows only when no search is typed. The in-list line is kept with a tick and no search (D3094).
 - **Waiting** is never filtered while it has requests. It is hidden only when a search is typed and nobody is waiting. Its count and the Waiting list both read `waitingHere()`.
-- **The Archived fold** shows while searching only when an archived man matches, and opens on him (D2993).
+- **The Archived fold** shows while searching only when an archived man matches, and opens on him (D3093).
   - Its no-search choice survives a search. Proof 2 case 3 passes: his open archived row in a fold he opened by hand is held through a search that hides it, with no note and still counted, and comes back with the typing on clearing.
   - A press during the search lasts until the search changes.
 - **The open row.**

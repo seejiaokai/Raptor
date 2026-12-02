@@ -285,7 +285,7 @@ Model: Fable 5.2 (claude-fable-5-2).
 5. Tick Role → Admin as well → Hunter back in the block.
 6. With Pilots ticked type "rav" → "Nobody matches." alone under the top row, "Filter · 1" still lit; no Outgoing heading. Clear the search → step 1's page.
 7. With Pilots ticked, press "Clear" on the Showing line → every "Nobody matches." gone, every group whole.
-- Checks: D3085; D2994; D8 ("Showing" counts People alone, search-narrowed); drawing q60-rec1.
+- Checks: D3085; D3094; D8 ("Showing" counts People alone, search-narrowed); drawing q60-rec1.
 - Lessons: 1, 8, 17, 23b, 27.
 
 **F24 — A heading he folded opens on a match and folds again** · Signed in: Kestrel on 149, D and P · Set-up: F17's world.
@@ -469,7 +469,7 @@ Model: Fable 5.2 (claude-fable-5-2).
 3. "zzqq" → Waiting, then "Nobody matches." under it; no Outgoing, Incoming or block.
 4. Open "+ Add a person", type a callsign, then type "hun" in the search → the form stays as typed; under it the block with Hunter.
 5. Cancel the form; refuse the request.
-- Checks: D2992, D2995; R1.
+- Checks: D3092, D3095; R1.
 - Lessons: 1, 17.
 
 **F40 — Open work in the block when he leaves the squadron or the page (RECORD — KR is not built)** · Signed in: Saber on 149, D · Set-up: base world.

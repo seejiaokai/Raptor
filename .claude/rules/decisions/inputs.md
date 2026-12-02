@@ -192,7 +192,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ## From other areas (each stated on its own area's file)
 - People and accounts' — a pick goes through with an Input window open, closing it, and is stopped only while a change is "Not saved"; where the squadron changes without his press the app asks for a refresh, the greyed window gone: D2403, D2596, D2597, D2594, D2405, D2323, D2825.
-- The Leave War's Other — on the Ground Programme or under Unavailable as its filer picks on the Inputs page, straight under Unavailable when filed from the war, where it stands a scheduler's alone once he has moved it, counting him out only under Unavailable: D1356, D1365, D1388, D1357, D1398, D1390, D1381, D1372, D1374, D1393, D1389.
+- The Leave War's Other — on the Ground Programme or under Unavailable as its filer picks on the Inputs page, straight under Unavailable when filed from the war, where it stands a scheduler's alone once he has moved it, counting him out only under Unavailable: D1356, D1365, D1388, D1357, D2954, D1398, D1390, D1381, D1372, D1374, D1393, D1389.
 - The scheduler's one rule of a row that came from an input, and its people: D755, D756, D757, D776, D2772, D2773.
 - The schedule's one row for a shared input — its pucks, time, remark and window: D734, D735, D736, D2777, D739, D740, D742, D743, D748, D776.
 - A cancelled row's CX cancels the input: D760.

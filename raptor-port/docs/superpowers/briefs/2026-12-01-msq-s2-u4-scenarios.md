@@ -1,4 +1,4 @@
-Model: Opus 5.5 (claude-opus-5-5). I read both lists whole, the designers' brief, the U4 build brief (head sections first), Pass 0, A and B reports, the full rows of D2992–D2995 and D350, U3's combined list (for its form), the questions' REPORT.md, u4-world.mjs and u4-stage.mjs. I checked every name, sign-in and search string against the test world, the 142 roster, the 149 seed and the seeded sign-ins. I checked the app's words and five behaviours in the page's code. I changed no file and started nothing.
+Model: Opus 5.5 (claude-opus-5-5). I read both lists whole, the designers' brief, the U4 build brief (head sections first), Pass 0, A and B reports, the full rows of D3092–D3095 and D350, U3's combined list (for its form), the questions' REPORT.md, u4-world.mjs and u4-stage.mjs. I checked every name, sign-in and search string against the test world, the 142 roster, the 149 seed and the seeded sign-ins. I checked the app's words and five behaviours in the page's code. I changed no file and started nothing.
 
 # U4 walk: one combined list (Astra = A, Fable = F)
 
@@ -285,7 +285,7 @@ Signed in: Kestrel on 149; "▸ 142" open.
 9. Tick several Seat choices, then Seat with CAT with Role → choices in one group add up; different groups each apply; the button counts ticks, not rows.
 
 (reading) Show him: "People · 10" over "of 11", and the "of" following the search.
-Rulings: D2994 (both halves), D2654, R4–R5. Lessons 1, 4, 8, 16, 17, 19, 27, 32, 33.
+Rulings: D3094 (both halves), D2654, R4–R5. Lessons 1, 4, 8, 16, 17, 19, 27, 32, 33.
 
 **U13: waiting requests stay whole through every search** (D and P) [A07 + F10]
 Set-up: two requests.
@@ -297,7 +297,7 @@ Set-up: two requests.
 6. Tick WSOs, then Personnel → neither request is filtered.
 7. Clear → the whole page.
 
-Rulings: D2992, D2994, R1 (one rule). Lessons 1, 3, 8, 22, 25, 33.
+Rulings: D3092, D3094, R1 (one rule). Lessons 1, 3, 8, 22, 25, 33.
 
 **U14: Give access and Refuse while searching** (D and P) [A08 + F11]
 Set-up: two requests.
@@ -318,7 +318,7 @@ Set-up: two requests.
 - Give access opens on "On the roster" with Merlin; Give access → "<sign-in> can sign in now".
 - "People · 10" unchanged. Sign in as that sign-in → Merlin.
 
-Rulings: D2992, D2821, D322, D166. Lessons 3, 12, 16, 17, 19, 25, 27, 28, 33.
+Rulings: D3092, D2821, D322, D166. Lessons 3, 12, 16, 17, 19, 25, 27, 28, 33.
 
 **U15: the Archived fold while searching, and his choice kept** (D and P) [A09 + F12 + F13]
 Set-up: Merlin archived ("People · 9", "▸ Archived · 1").
@@ -335,7 +335,7 @@ Set-up: Merlin archived ("People · 9", "▸ Archived · 1").
 9. "Merlin", then press "▾ Archived · 1" → it stays on screen as "▸ Archived · 1"; no "Nobody matches." "Merli" → it opens again.
 10. Archived open by hand; "Merlin"; fold it during the search; clear → open (his choice before the search).
 
-Rulings: D2993, R3a, brief A5, the Fable R7 pin. Lessons 1, 8, 17, 22, 27.
+Rulings: D3093, R3a, brief A5, the Fable R7 pin. Lessons 1, 8, 17, 22, 27.
 
 **U16: a tick that hides the archived man** (D and P) [F16 + A09]
 Set-up: Merlin archived (a pilot).
@@ -349,7 +349,7 @@ Set-up: Merlin archived (a pilot).
    - Clean up: delete Walkwso.
 
 (reading) The Archived count and presence follow the ticks: the orchestrator's answer 2 in Pass 0. Show him.
-Rulings: D2993, Pass 0 C.5. Lessons 1, 17, 25, 32.
+Rulings: D3093, Pass 0 C.5. Lessons 1, 17, 25, 32.
 
 **U17: one Archived choice across squadrons** (D) [F14] (reading)
 Signed in: Saber. Set-up: Merlin archived on 149; a disposable 142 man (Walk142) added and archived by Saber on 142.
@@ -385,7 +385,7 @@ Signed in: Kestrel on 149; Hunter on 149 for step 11.
 11. As Hunter on 149 → Admin cannot be chosen. RECORD the grey sentence explaining who may make a 149 admin (reading: show him).
 12. Clean up: delete Viper.
 
-Rulings: D2995, D2726, D2806, D2826, R3/R7. Lessons 1, 3, 8, 14, 17, 23b, 25, 27, 28, 32, 33.
+Rulings: D3095, D2726, D2806, D2826, R3/R7. Lessons 1, 3, 8, 14, 17, 23b, 25, 27, 28, 32, 33.
 
 **U19: everything at once** (D and P) [F18]
 Set-up: two requests; Merlin archived; the Add form open with a callsign typed; Pilots ticked.
@@ -395,7 +395,7 @@ Set-up: two requests; Merlin archived; the Add form open with a callsign typed; 
    - Untick Pilots → as step 2, then one rule and "▾ 142" on Marlin.
 4. Clear the search and untick → everything is back; the form's typing kept; Archived closed.
 
-Rulings: D2992–D2995 together, R1. Lessons 1, 27.
+Rulings: D3092–D3095 together, R1. Lessons 1, 27.
 
 **U20: the full combination round** (D and P; the largest) [A10]
 Signed in: Kestrel on 149; repeat the access-sensitive rows as Hunter and Saber.
@@ -434,7 +434,7 @@ Signed in: Kestrel on 149; repeat the access-sensitive rows as Hunter and Saber.
   - Clearing Filter keeps the search.
   - Hide the edited row's whole group, then clear → as U22–U24.
 
-Rulings: D2992–D2995, R1–R7, decisions 2–3, Pass 0 answers 2–3. Lessons 1, 3, 17, 22, 27, 32.
+Rulings: D3092–D3095, R1–R7, decisions 2–3, Pass 0 answers 2–3. Lessons 1, 3, 17, 22, 27, 32.
 
 **U21: archive, restore and delete while a search is typed** (D and P) [F19]
 1. "Merlin" (People with Merlin). Open his row and press Archive → People goes; "▾ Archived · 1", open on Merlin, stands under the top row. No "Nobody matches."
@@ -442,7 +442,7 @@ Rulings: D2992–D2995, R1–R7, decisions 2–3, Pass 0 answers 2–3. Lessons 
 3. Add a disposable 149 man, Walkdel, with no sign-in. Search "Walkdel"; archive him; then press Delete twice on his archived row → "Walkdel deleted"; "Nobody matches." alone.
 4. Clear → "People · 10"; no Archived line.
 
-Rulings: D2993, D322. Lessons 3, 25.
+Rulings: D3093, D322. Lessons 3, 25.
 
 ---
 
@@ -458,7 +458,7 @@ Signed in: Hunter on 149; repeat as Kestrel.
 6. Repeat with the Add form filled and a Give access open → their typing survives too.
 
 (reading) Decision 3 as narrowed: the whole group hides with the row held. Show him.
-Rulings: D2647, D2730 Q9/Q13, D2995, D2821, R7. Lessons 1, 3, 4, 17, 25, 32.
+Rulings: D2647, D2730 Q9/Q13, D3095, D2821, R7. Lessons 1, 3, 4, 17, 25, 32.
 
 **U23: a whole row on People hidden by the search** (D and P) [A12 + F21]
 Signed in: Kestrel on 149.
@@ -486,7 +486,7 @@ Set-up: Merlin archived. Open Archived, then Merlin's row; type "Walkmerlin" in 
 7. Cancel and reopen → the saved name stays; the unsaved date is dropped.
 8. Clean up: rename back to "Merlin" with "Save name".
 
-Rulings: D322, D2993, R3a, R7, the coordinator's pin. Lessons 3, 16, 17, 25, 32.
+Rulings: D322, D3093, R3a, R7, the coordinator's pin. Lessons 3, 16, 17, 25, 32.
 
 **U25: folding a squadron heading over an open row cancels it** (D and P) [A14 + F20 step 5]
 Signed in: Hunter on 149; repeat as Kestrel. Set-up: "▸ 142" open, Ranger's short row, None picked, not saved.
@@ -539,7 +539,7 @@ Signed in: Kestrel on 149; Saber on 150; then the new members.
 - The one without: RECORD the words his row shows for no sign-in, and its grey dot.
 - Clean up: delete all three.
 
-Rulings: D1557, D322, D2995. Lessons 3, 12, 14, 23, 25, 28.
+Rulings: D1557, D322, D3095. Lessons 3, 12, 14, 23, 25, 28.
 
 **U28: whole-row tasks: sign-in, role, Suspend, Enable** (D and P) [A20]
 Signed in: Kestrel and Hunter on 149; Saber for master-only controls. Keep the sole home admins intact.
@@ -566,7 +566,7 @@ Signed in: Kestrel on 149, then the disposable. Set-up: a disposable with a sign
 8. Give him another name; "Restore as <name>" → two distinct people, the sign-in with the right one, the right lists and dates.
 9. Clean up: delete the disposables.
 
-Rulings: D322, D305, D2993. Lessons 3, 12, 16, 17, 23, 25, 33.
+Rulings: D322, D305, D3093. Lessons 3, 12, 16, 17, 23, 25, 33.
 
 **U30: Delete: the first press, backing out, the result** (D and P) [A22]
 Set-up: fresh disposables, one live and one archived, made through Add.
@@ -603,7 +603,7 @@ Signed in: Kestrel; Hunter for greyed rights.
   - After each, tap away, come back and retype; then correct and submit → it succeeds, with no stale warning and no other field lost.
 - Picture the focus after Cancel and after Save. The focus-return gap already filed is RECORD, not a new finding.
 
-Rulings: D1557, D322, D2995, design guide §2–3. Lessons 3, 4, 5, 6, 12, 14, 16, 17, 19, 23b, 28, 33.
+Rulings: D1557, D322, D3095, design guide §2–3. Lessons 3, 4, 5, 6, 12, 14, 16, 17, 19, 23b, 28, 33.
 
 ---
 
@@ -643,7 +643,7 @@ Signed in: Kestrel and Saber, taking turns.
 5. With Osprey's row open and typed in, search "Osprey" and tap the line about him → RECORD whether the search stays and whether the typing stays. His row must be on screen, ringed.
 6. With another man's editor open → RECORD which editor stays or closes.
 
-Rulings: R9, D1691, D2993, Pass B's doubt. Lessons 3, 5, 12, 22, 23, 28, 32.
+Rulings: R9, D1691, D3093, Pass B's doubt. Lessons 3, 5, 12, 22, 23, 28, 32.
 
 **U35: the Plan lines' landings** (D and P) [A26 + F27]
 Set-up: Kestrel gives Mako Plan of 149 through his row under "▾ 150". Later, Kestrel ends it.
@@ -770,7 +770,7 @@ Rulings: D1557. Lessons 6, 14, 28, 30.
 2. "zzqq" typed → Undo is the same. Restore him from Archived → "People · 10" with Merlin.
 3. One undoable change made with a search typed (e.g. a short row's View → None, saved) → Undo takes it back. The search and the page under it agree.
 
-Rulings: D148, D350, D2993. Lesson 3.
+Rulings: D148, D350, D3093. Lesson 3.
 
 **U45: the words, as their reader reads them** (D and P) [F37]
 - In every state of U07–U19, the only words the search adds are "Nobody matches."
@@ -778,7 +778,7 @@ Rulings: D148, D350, D2993. Lesson 3.
 - "Nobody is waiting for access." never shows while a search is typed.
 - Every heading keeps its whole count in every picture.
 
-Rulings: D2992, D2652 N13 j, brief §4. Lesson 33.
+Rulings: D3092, D2652 N13 j, brief §4. Lesson 33.
 
 **U46: the drawing check, movement and real-device limits** (host, D and P) [A30 + F38]
 - **Compare each built screen with its drawing** as it is built and after every fix; list each difference over about 2 px with marked pictures side by side:
@@ -808,7 +808,7 @@ Rulings: D2992, D2652 N13 j, brief §4. Lesson 33.
 - **On D:** real windows at 125% and at nearby heights.
 - The phone keyboard, the bounce, the folding toolbar and the native date picker need his real iPhone. Emulated touch is not a pass.
 
-Rulings: D1494, D1495, D1424, D1557, decision 5, D2992–D2995. Lessons 2–9, 15, 17, 19–24, 23b, 26–28, 30–32.
+Rulings: D1494, D1495, D1424, D1557, decision 5, D3092–D3095. Lessons 2–9, 15, 17, 19–24, 23b, 26–28, 30–32.
 
 **U47: today changes while the page is open** (D and P; only at a natural midnight) [A31]
 - Prepare Add, a New-person approval and an archived restore in separate runs: once with Post in untouched, once with a chosen date.
@@ -869,7 +869,7 @@ Lessons 3, 10, 22, 25, 29.
 7. Waiting's rule kept between the requests and "Nobody matches." (U13, U46).
 8. "Nobody matches." under a request bearing the very name typed (U45).
 9. "People · 10" over "of 11", and the Showing line's "of" following the search: a lead filed with U3 (U12, U20).
-10. With a tick and a search, Waiting's empty line and the unmatched folds hide too: the agent's reading in D2994's row, drawn in `q3-rec` (U12).
+10. With a tick and a search, Waiting's empty line and the unmatched folds hide too: the agent's reading in D3094's row, drawn in `q3-rec` (U12).
 11. The grey sentence about who may make a 149 admin (U18).
 12. The ring on the "Edit on 142 →" landing (U33).
 13. A bell landing keeps the ticks even where a tick hides the man (U34, U35).

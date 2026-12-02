@@ -47,7 +47,7 @@ Model: Opus 5.5 (claude-opus-5-5), checked from my environment. I worked only in
 
 ### F2 (low; a note on wording, not a break of a ruling): "Nobody matches." with nothing searched and nothing ticked
 - **What goes wrong.** A squadron where every man is coming or going (for example Mako, 150's only man, posting himself out) draws "People · 0", its column heads and "Nobody matches.". No search is typed and the Filter has no tick.
-- **Why.** That line is for a tick that empties People (D2994; D3085 says "as People does"). Before U5 it could only appear with no tick for a squadron with nobody live today. D3081 adds this second road: a squadron that is running down, or one filled by "+ Add a person" with later post-in dates.
+- **Why.** That line is for a tick that empties People (D3094; D3085 says "as People does"). Before U5 it could only appear with no tick for a squadron with nobody live today. D3081 adds this second road: a squadron that is running down, or one filled by "+ Add a person" with later post-in dates.
 - **Cause.** `src/ui/UsersPanel.tsx` line 2468: `peopleEmpty = people0.shows && people0.rows.length === 0` does not ask whether a tick is on.
 - **Proof.** `src/ui/zz-opus-proof-2.test.tsx`, ran alone, fails:
   ```tsx

@@ -143,7 +143,7 @@ test is about the block man himself, the new result is asserted.
   - The two rules. Hunter's callsign now gives the block alone, no rule; Ranger's gives the block and "View only", no
     rule. **"nt" added** to keep the block-over-142 rule B case on the page. Mako, Osprey and "zzqq" are unchanged.
   - V35 "Outlaw's callsign on 149's page …" and 'he presses "▾ 142" during the search ("outlaw" …)' (were Ranger — R6).
-  - "D2994 (a): Pilots ticked and Ranger's callsign — … "View only" open on Ranger, no 142 (… R6)".
+  - "D3094 (a): Pilots ticked and Ranger's callsign — … "View only" open on Ranger, no 142 (… R6)".
   - "control: a squadron fold the search opened on his open row (Outlaw …)" and "control for A and A2 … (Outlaw …;
     "outla" his alone too)" — the helper `openRanger` is renamed `openOutlaw`.
 - **`msq-s2-u3-page.test.tsx`**:

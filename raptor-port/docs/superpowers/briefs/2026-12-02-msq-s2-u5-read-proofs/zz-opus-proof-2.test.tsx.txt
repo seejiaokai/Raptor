@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* PROOF 2 (fresh Opus reader of U5 — a note, not a fault of the rule): People's own "Nobody matches." is for a Filter
-   tick that empties it with no search (his D2994; D3085 "as People does"). Since D3081 a squadron whose every man is
+   tick that empties it with no search (his D3094; D3085 "as People does"). Since D3081 a squadron whose every man is
    coming or going has an empty People with nothing typed and nothing ticked — and the page says "Nobody matches." */
 import { it, expect, afterEach } from 'vitest'
 import { act, cleanup, render } from '@testing-library/react'

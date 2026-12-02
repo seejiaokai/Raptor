@@ -1,6 +1,6 @@
 Model: Fable 5.2 (claude-fable-5-2). A fresh helper, blind to the other designer; no file named `*d3004-scenarios*` or `*astra-scen*` opened or looked for. No file in the repo changed, nothing started.
 
-**What I read:** the brief, whole; the full rows of D3004, D3005, D3006, D3007, D1691, D2647, D2992, D2993, D2994, D2995; the People & accounts page's two lines on Admin → Users while a search is typed and on the gap and the bell tap; the change itself (`git diff ab5cc3390..claude/msq-s2-d3004-227 -- raptor-port/src raptor-port/e2e`: `landWrites`, `landingSearch`, `useRingLanding` and the long comment above them in `UsersPanel.tsx`, `postout.css`, the new and re-pointed tests, the new gap test); the Admin page's taking of a bell tap and the ring's six seconds (`AdminPage.tsx`); the Filter's model (`usersfilter-model.ts`: Seat, CAT, Role; several ticks in one group mean any, the groups combine); U4's evidence sheet §15; U4's walk report §U34; the test world's `withThird()`; the notifications register's rows for the lines that open Admin → Users (B12, B15, the Plan lines); the lessons list of the checklist; the head of U4's scenario list, for form and for the cast and search strings it checked.
+**What I read:** the brief, whole; the full rows of D3004, D3005, D3006, D3007, D1691, D2647, D3092, D3093, D3094, D3095; the People & accounts page's two lines on Admin → Users while a search is typed and on the gap and the bell tap; the change itself (`git diff ab5cc3390..claude/msq-s2-d3004-227 -- raptor-port/src raptor-port/e2e`: `landWrites`, `landingSearch`, `useRingLanding` and the long comment above them in `UsersPanel.tsx`, `postout.css`, the new and re-pointed tests, the new gap test); the Admin page's taking of a bell tap and the ring's six seconds (`AdminPage.tsx`); the Filter's model (`usersfilter-model.ts`: Seat, CAT, Role; several ticks in one group mean any, the groups combine); U4's evidence sheet §15; U4's walk report §U34; the test world's `withThird()`; the notifications register's rows for the lines that open Admin → Users (B12, B15, the Plan lines); the lessons list of the checklist; the head of U4's scenario list, for form and for the cast and search strings it checked.
 
 **Not read:** the drawing s2-07 itself and the built pictures (the rulings' figures used instead); the bell's own code; where the Filter's ticks are kept when Admin is left (S12 asks the app).
 
@@ -45,7 +45,7 @@ U4's walk found that giving View and archiving a man with no Plan put no line on
 ## S3 — A landing that must NOT clear: ticks that keep him, with and without a search
 **Who:** Kestrel, 149. **Set-up:** Line O. Tick Osprey's own seat only ("Filter · 1").
 1. Tap the line. → the tick stays: "Filter · 1" lit, the Showing line still there with the same figures, the box still ticked in the panel; Osprey ringed.
-2. With the same tick, type "zzqq" in the search (the page shows "Nobody matches." alone under the top row, "Filter · 1" lit — D2994). Tap the line again. → the search is emptied; the tick STAYS; People is back with its Showing line; Osprey ringed. (A search alone hiding him is never a reason to drop a tick.)
+2. With the same tick, type "zzqq" in the search (the page shows "Nobody matches." alone under the top row, "Filter · 1" lit — D3094). Tap the line again. → the search is emptied; the tick STAYS; People is back with its Showing line; Osprey ringed. (A search alone hiding him is never a reason to drop a tick.)
 3. With the same tick, type a search that finds him ("osp"). Tap the line. → he is ringed; the tick stays. RECORD whether the search is emptied or kept (before this change a landing emptied it; expected: emptied).
 **Rulings:** D3007's last sentence; D3005 ("as the tap already clears a typed search"). **Lessons:** 1, 32 (a case on each side of the reading).
 
@@ -54,7 +54,7 @@ U4's walk found that giving View and archiving a man with no Plan put no line on
 1. Type "zzqq" (nobody; "Nobody matches." under the top row). Tap the line. → the search empty AND every tick gone; the whole page back — People with its full count and no Showing line, every fold heading back; Osprey ringed. Never "Nobody matches." left on screen, never an empty People with a lit Filter.
 2. Tick again, type "osp" (finds nobody, the tick hiding him). Tap the line. → the same as step 1.
 3. Tick again, type "Ranger" (finds Ranger under "▾ 142", fold opened by the search). Tap the line about Osprey. → search empty, ticks gone, "▾ 142" back to folded as it stood before the search (a fold he did not press open is not left open by a search he no longer has), Osprey ringed on People.
-**Rulings:** D3005, D3007, D2647, D2994. **Lessons:** 1, 3.
+**Rulings:** D3005, D3007, D2647, D3094. **Lessons:** 1, 3.
 
 ## S5 — A man under another squadron's fold: the fold opens AND the ticks go
 **Who:** Kestrel, 149. **Set-up:** Saber ends Hunter's Plan of 149 (Line H-ended on Kestrel's bell). Hunter now stands only under "▾ 142", folded. Kestrel ticks Role "Member" (hides Hunter, an admin).
@@ -74,9 +74,9 @@ U4's walk found that giving View and archiving a man with no Plan put no line on
 **Who:** Kestrel, 149. **Set-up:** Line M (Merlin archived by his posting). Kestrel ticks the seat Merlin is not in. The Archived fold shut.
 1. Tap the line about Merlin. → ticks gone; the Archived fold open on him; Merlin ringed and in view; People back in full.
 2. Shut the Archived fold by hand; tick Merlin's own seat (keeps him). Tap again. → the tick stays; Archived opens; Merlin ringed. RECORD what the Archived fold lists under a tick.
-3. Tick the hiding seat again and type "Merli" (D2993: with a search the Archived fold shows only on a match — the tick leaves none, so the page reads "Nobody matches."). Tap. → search empty, ticks gone, Archived open on him, ringed.
+3. Tick the hiding seat again and type "Merli" (D3093: with a search the Archived fold shows only on a match — the tick leaves none, so the page reads "Nobody matches."). Tap. → search empty, ticks gone, Archived open on him, ringed.
 4. Clear nothing by hand; now type and clear a search of his own ("zz", then empty). → Archived stays open (the landing set it open with no search), Merlin still there.
-**Rulings:** D3005, D3007, D2993. **Lessons:** 1, 25.
+**Rulings:** D3005, D3007, D3093. **Lessons:** 1, 25.
 
 ## S8 — His own row open with typing in it
 **Who:** Kestrel, 149, phone first, then desktop. **Set-up:** Line O. Kestrel opens Osprey's row and types something unsaved in it (a changed sign-in name). He then ticks the seat that hides Osprey — the open row goes out of sight.
@@ -90,7 +90,7 @@ U4's walk found that giving View and archiving a man with no Plan put no line on
 1. Open "+ Add a person", type a callsign "Walkadd" and initials; tick the seat hiding Osprey. Tap the line. → ticks gone, Osprey ringed; the Add form still open with "Walkadd" and the initials as typed; "Waiting for access" and Nova's request untouched.
 2. Cancel the form. Press Give access on Nova's request so its form is open, pick nothing. Tick the hiding seat. Tap the line. → ticks gone, Osprey ringed; RECORD whether the Give access form is left open as it was (expected: left as it is).
 3. With the Filter PANEL itself left open showing the hiding tick ticked, tap the bell and the line. → the panel shut (a press outside it); reopened, no box is ticked — the panel never shows a tick the button does not count.
-**Rulings:** D3005, D2995, D2992. **Lessons:** 4, 12, 19.
+**Rulings:** D3005, D3095, D3092. **Lessons:** 4, 12, 19.
 
 ## S10 — A line that opens nothing leaves the ticks alone; "Edit on 142 →" still clears all
 **Who:** Kestrel, then Hunter.
@@ -127,14 +127,14 @@ U4's walk found that giving View and archiving a man with no Plan put no line on
 | c. request waiting, "zzqq" typed | "Waiting for access", the request in full, its rule, then "Nobody matches." under the rule | Waiting at 18; the line under the rule where it stood BEFORE this change (compare with U4's picture `q1-rec` / the built app on `main`): not moved |
 | d. no request, "+ Add a person" open, "zzqq" typed | the Add form, then "Nobody matches." under the form's rule | the form where it was; the line under it where it stood before this change |
 | e. no search, a tick that empties People (Personnel on 149) | People's heading, the Showing line, column heads, People's own "Nobody matches." | all unchanged from before this change |
-| f. that tick on, "zzqq" typed (D2994) | the page's own "Nobody matches.", "Filter · 1" lit | 18 / 22, as (a) |
+| f. that tick on, "zzqq" typed (D3094) | the page's own "Nobody matches.", "Filter · 1" lit | 18 / 22, as (a) |
 | g. (f), then the Filter panel OPENED and left open | the same line, with the panel showing | the line does not jump: still 18 / 22 with the panel open, and after it is shut |
 | h. (a), then "+ Add a person" opened and Cancelled | the line again | back at 18 / 22, not 12 |
 | i. (c), then the request Refused while "zzqq" is still typed | the line moves up to stand first | 18 / 22 |
 | j. Saber on 142 and Mako on 150, "zzqq" | the line | 18 / 22 on every squadron's page, a master admin's too |
 
 Also in each state: the top row's own three controls do not move or change size between states (lesson 27), and the line's left edge lines up with "Waiting for access"'s left edge in (b).
-**Rulings:** D3004, D3006, D2992, D2994, D2995. **Lessons:** 1 (this table), 8, 17, 22, 27, 31.
+**Rulings:** D3004, D3006, D3092, D3094, D3095. **Lessons:** 1 (this table), 8, 17, 22, 27, 31.
 
 ## S14 — The gap, phone 402 (WebKit, touch), and the drawing
 **Who:** Kestrel, then Saber.

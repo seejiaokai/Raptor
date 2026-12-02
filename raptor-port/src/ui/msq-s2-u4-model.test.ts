@@ -5,9 +5,9 @@
    will read.
    - THE ONE SEARCH (his D2647, D2652 N13 j): while a search is typed, a group with no matching row is not shown; a
      group that shows keeps its whole count. By his answers of 30 Nov 26 the search's collapse holds whatever else is on
-     the page — requests waiting (D2992: Waiting is never filtered, every request in full), an archived man (D2993: the
-     Archived fold shows only when an archived man matches, open on him), a Filter tick (D2994: People's heading, line
-     and "Nobody matches." go with People), the Add form open (D2995: the page under it as with the form shut). So the
+     the page — requests waiting (D3092: Waiting is never filtered, every request in full), an archived man (D3093: the
+     Archived fold shows only when an archived man matches, open on him), a Filter tick (D3094: People's heading, line
+     and "Nobody matches." go with People), the Add form open (D3095: the page under it as with the form shut). So the
      brief's five-condition "drawn case" is simply "a search is typed" (the orchestrator's answer 1).
    - "Nobody matches." alone: a search typed and no searched group with a matching row; Waiting never counts (A2, F3).
    - A group that matches but that he has folded still shows (F4); a fold holding his open row is never folded by the
@@ -147,30 +147,30 @@ describe('a folded match still shows (F4) — and the open row\'s group (the orc
   })
 })
 
-describe('"Nobody matches." (R4; D2652\'s owed list, s2-07) and Waiting (his D2992)', () => {
+describe('"Nobody matches." (R4; D2652\'s owed list, s2-07) and Waiting (his D3092)', () => {
   it('"zzqq": nobody, and no searched group shown', () => {
     signInAs('kestrel')
     const v = view('u149', 'zzqq')
     expect([v.nobody, shown(v)]).toEqual([true, []])
   })
-  it('two requests waiting and "zzqq": Waiting shown whole, rule A under it, nobody — People not shown (D2992)', () => {
+  it('two requests waiting and "zzqq": Waiting shown whole, rule A under it, nobody — People not shown (D3092)', () => {
     const n = twoAsk()
     const v = view('u149', 'zzqq', NO_FILTER, { waiting: n })
     expect([v.nobody, shown(v), grp(v, 'waiting').count, v.rules]).toEqual([true, ['waiting'], 2, { a: true, b: false }])
   })
-  it('two requests waiting and Osprey\'s callsign: the requests, rule A, People with Osprey (D2992)', () => {
+  it('two requests waiting and Osprey\'s callsign: the requests, rule A, People with Osprey (D3092)', () => {
     const n = twoAsk()
     const v = view('u149', 'osprey', NO_FILTER, { waiting: n })
     expect([v.nobody, shown(v), grp(v, 'people').rows]).toEqual([false, ['waiting', 'people'], [PID.osprey]])
   })
-  it('no search, a Seat tick that empties People: no "Nobody matches." for the page — People shown with no rows, as today (D2994)', () => {
+  it('no search, a Seat tick that empties People: no "Nobody matches." for the page — People shown with no rows, as today (D3094)', () => {
     signInAs('kestrel')
     const v = view('u149', '', PERSONNEL)
     expect([v.nobody, grp(v, 'people').shows, grp(v, 'people').rows]).toEqual([false, true, []])
   })
 })
 
-describe('the Archived fold while a search is typed (his D2993) — and its place on the page as today (the orchestrator\'s answer 2)', () => {
+describe('the Archived fold while a search is typed (his D3093) — and its place on the page as today (the orchestrator\'s answer 2)', () => {
   it('Merlin archived: "zzqq" — no Archived, nobody; Osprey\'s callsign — People, no Archived; Merlin\'s — Archived alone, open on him', () => {
     merlinArchived()
     const z = view('u149', 'zzqq')
@@ -199,7 +199,7 @@ describe('the Archived fold while a search is typed (his D2993) — and its plac
   })
 })
 
-describe('a Filter tick with a search (his D2994)', () => {
+describe('a Filter tick with a search (his D3094)', () => {
   /* (re-pointed by name at U5's Pass B1 — the U5 brief's R2: Ranger, a pilot holding View of 149, stands in "View only"
      as well as under 142, so the block and "View only" show on his match too. Re-pointed again at U5's Pass B2 — D2652
      N13 d, R6: while a search is typed he leaves 142's rows, so 142 is not shown) */

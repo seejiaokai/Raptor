@@ -51,7 +51,7 @@ folded in as the combined list says. S14 is walker P's. Console errors, page err
   same cut edge.
 - The gap itself is unaffected (S13.g PASS: "Nobody matches." stays 18 / 22.8 with the panel open and after).
 - Likely older than this change: this change only adds 18px of top margin (6 more than U4's 12), so the card grew 6px;
-  the state ("Nobody matches." alone, D2994) and the clipping come from U4. Not checked on a before-build (the brief says
+  the state ("Nobody matches." alone, D3094) and the clipping come from U4. Not checked on a before-build (the brief says
   build nothing). A person in this state can still press Clear on the search (×) to get the long page back.
 
 ## Scenario by scenario (EXPECTED → what showed)

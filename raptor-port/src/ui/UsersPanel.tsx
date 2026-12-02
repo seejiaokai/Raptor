@@ -2346,9 +2346,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
      hides), and back open on clearing. A press folding that heading closes the row as its Cancel does (his D2654 E9h),
      seen or not. */
   const heldPlace = rowPlace ?? (editing ? openPlace(usersView(unit, today, '', NO_FILTER), editing, openAt) : null)
-  /* THE PAGE'S ONE ORDERED LIST OF GROUPS (U4 — usersfilter-model.ts `order`; his D2647, D2652 N13, D2992–D2995): what
+  /* THE PAGE'S ONE ORDERED LIST OF GROUPS (U4 — usersfilter-model.ts `order`; his D2647, D2652 N13, D3092–D3095): what
      shows, what is open, "Nobody matches." and the two rules — the page draws exactly this. The requests waiting are
-     the Waiting list's own (waitingHere), never filtered by the search (D2992). */
+     the Waiting list's own (waitingHere), never filtered by the search (D3092). */
   /* …AND THE ARCHIVED FOLD IS HELD OPEN ON HIS OPEN ARCHIVED ROW THE SAME WAY (U4's fix round 2 — the narrow read of
      round 1, findings A and B): an archived man's row has no place on the lists (openPlace: none), so the fold itself is
      the held group (the model's `held`: ARCHIVED) from his press opening the row in it (toggle — fix round 3), or the
@@ -2497,7 +2497,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
       onToggle={() => toggle(pid, at)} onClose={closeRow} onStale={judgeAgain} listed={listedNow} afterWrite={rowWrite} />
   }
   /* PEOPLE'S OWN "Nobody matches." — under its column heads, only where People shows with no row: with no search typed,
-     a tick that empties it (his D2994: with no search a tick keeps People's lines). While a search is typed People with
+     a tick that empties it (his D3094: with no search a tick keeps People's lines). While a search is typed People with
      no match is not drawn at all, and the page's own line stands alone (`view.nobody`) — so there is never a second. */
   const peopleEmpty = people0.shows && people0.rows.length === 0
   return (
@@ -2559,10 +2559,10 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
         </>
       )}
       {/* THE PAGE, DRAWN FROM THE MODEL'S ONE ORDERED LIST (U4 — usersfilter-model.ts `order`; his D2647, D2652 N13,
-          D2992–D2995; drawn s2-06, s2-07, j6-*, q1-rec-*, q2-recA-*, q3-rec-*, q4-rec-*): each group only where it shows,
+          D3092–D3095; drawn s2-06, s2-07, j6-*, q1-rec-*, q2-recA-*, q3-rec-*, q4-rec-*): each group only where it shows,
           its contents only where it is open; while a search is typed a group with no match is not drawn — heading, rows,
           column heads and rule — and, nothing matching, "Nobody matches." stands alone. Waiting is never filtered: with
-          requests it stands whole, its rule under it (D2992). The order and its two rules: R1. */}
+          requests it stands whole, its rule under it (D3092). The order and its two rules: R1. */}
       {grp('waiting').shows && (
         <>
           {/* (its own id: the gap under the top row is put right on it alone — postout.css, s2-10. No class of its own:
@@ -2575,7 +2575,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
       {view.rules.a && <hr className="adm-sep" />}
       {view.nobody && <p className="adm-note" id="accNoMatch">Nobody matches.</p>}
       {/* "PEOPLE · 10" — a plain heading, never a fold (N13 k); its count whole; its Showing line and column heads go
-          with it (his D2994) */}
+          with it (his D3094) */}
       {people0.shows && (
         <>
           <div className="od-head">
@@ -2597,7 +2597,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
           )))}
       </div>
       {/* THE ARCHIVED FOLD: on the page while an archived man passes the ticks, as before; while a search is typed only
-          where an archived man matches, open on him (his D2993); his choice kept across a search (R3a) */}
+          where an archived man matches, open on him (his D3093); his choice kept across a search (R3a) */}
       {arch0.shows && (
         <div className="od-arch" id="accArchived">
           <button className="abtn" id="accArchToggle" aria-expanded={archOpenNow} onClick={pressArch}>

@@ -91,7 +91,7 @@ describe('D309 / D310 — every person, one row, two dots', () => {
     expect($('.od-head .adm-sub').textContent).toBe(`People · ${roster.length}`)
   })
 
-  /* (re-pointed at U4 — his D2992–D2995 of 30 Nov 26, D2993 above all: while a search is typed the Archived fold shows
+  /* (re-pointed at U4 — his D3092–D3095 of 30 Nov 26, D3093 above all: while a search is typed the Archived fold shows
      only when an archived man matches, open on him, and People, with no match, hides with its heading and its "Nobody
      matches." (D2647). So "outlaw", which finds only Casper, archived, shows the Archived fold alone — no "Nobody
      matches." anywhere, for something does match. U4's brief had held this test unchanged (F2); his answers reversed

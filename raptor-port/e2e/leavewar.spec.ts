@@ -536,7 +536,7 @@ const PHONES: [number, number][] = [[390, 844], [360, 740]]
    D1141). The helpers above measured the D678 top — the period, "+" and "Viewing as" on line 1, the open dates,
    under-manned and Legend on line 2 — and are kept for the two tests of the "Viewing as" chip, skipped by D1173. Now:
    · the page's TAB ROW — Grid · OIL (Approvals and Balances join with their pages) — with ⚙ at its right end, an admin's;
-   · then "View" (never "Period" — D1174), the period picker ("+ New period" its last line, an admin's — D1244) and My leave
+   · then "View" (never "Period" — D1174), the period picker ("+ New period" its first line, an admin's — D1244, D2890) and My leave
      (D1141 — only for a person with a row on the war): on a phone a second line under the tabs, on a desktop the same row;
    · the grid's OWN BAR on the grid card — [▸ Manning | n red ›] · the open dates · … · Legend — the same for
      everyone (its − / + went with pinch to zoom: D1228, D1276, 23 Oct 26); the red count is gone at 0 (D1243). On a phone it takes a second line rather than cut a chip (M2's walk).
@@ -545,7 +545,7 @@ const TABS_ADMIN = ['lw-tab-grid', 'oil-tracker', 'settings-open'], TABS_MEMBER 
 const VIEW_LINE = ['war-picker', 'my-leave'], BAR = ['counts-toggle', 'open-chip', 'legend-open']
 const TOP_IDS = ['lw-tab-grid', 'oil-tracker', 'settings-open', 'war-picker', 'my-leave', 'lw-viewing', 'counts-toggle', 'undermanned', 'open-chip', 'legend-open']
 /** The top as it is painted since M2: the controls' boxes, the label words in sight, how far any of the three rows runs
- *  sideways, the period list's last line, and which of the grid bar's chips are cut. */
+ *  sideways, the period list's first line (D2890), and which of the grid bar's chips are cut. */
 async function topNow(page: Page) {
   return page.evaluate(ids => {
     const pg = document.querySelector('#page-leavewar')!
@@ -568,7 +568,7 @@ async function topNow(page: Page) {
       viewLine: !!vl,
       rowOver: Math.max(...rows.map(r => r.scrollWidth - r.clientWidth)),
       pageOver: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      lastOption: (picker.options[picker.options.length - 1]?.textContent || '').trim(),
+      firstOption: (picker.options[0]?.textContent || '').trim(),
       cut: ['counts-toggle', 'undermanned', 'open-chip', 'legend-open'].filter(id => {
         const el = gb.querySelector(`[data-testid="${id}"]`) as HTMLElement | null
         return !!el && el.scrollWidth > el.clientWidth + 1
@@ -647,8 +647,8 @@ test('the top of the Leave War on a phone is two lines, nothing overlapping or o
       expect(card.stagePad, `${width}: the grid card's padding is the wider screens'`).not.toBe('10px')
     }
     /* the words, as he was shown them — the dates in the phone's short words, with no year (D678, D1177); "+ New period"
-       the period list's last line (D1244); no red day in the seed, so no red count (D1243 — gone at 0) */
-    expect(m.lastOption).toBe('+ New period')
+       the period list's FIRST line (D1244, at the top since his D2890); no red day in the seed, so no red count (D1243 — gone at 0) */
+    expect(m.firstOption).toBe('+ New period')
     expect(m.boxes['open-chip']!.text).toBe('Open 1 Jan – 31 Mar')
     expect(m.boxes['open-chip']!.tag, 'the open dates are a button — they open the window').toBe('BUTTON')
     expect(m.boxes['undermanned'], `${width}: no red day, no red count (D1243)`).toBeUndefined()
@@ -1006,7 +1006,7 @@ test('on a tablet and a desktop the top of the Leave War is as it was: its label
     const m = await topNow(page)
     expect(m.labs, `${width}: the label words`).toEqual(['View'])
     expect(m.viewLine, `${width}: no View line of its own — View sits in the one row`).toBe(false)
-    expect(m.lastOption, `${width}: "+ New period" is the period list's last line (D1244)`).toBe('+ New period')
+    expect(m.firstOption, `${width}: "+ New period" is the period list's first line (D1244, D2890)`).toBe('+ New period')
     expect(m.boxes['open-chip']!.tag, `${width}: the open dates are a button`).toBe('BUTTON')
     expect(m.boxes['open-chip']!.text, `${width}`).toBe('Open for bidding 1 Jan – 31 Mar')
     expect(m.boxes['undermanned'], `${width}: no red day, no red count (D1243)`).toBeUndefined()
@@ -3524,13 +3524,13 @@ test('switching leave war repaints the grid and keeps the balance', async ({ pag
   await page.locator('[data-testid="pw-close"]').click()
 })
 
-/** "+ New period" is the period list's last line since the overhaul's M2, an admin's only (D1244) — no "+ New" button on
+/** "+ New period" is a line of the period list since the overhaul's M2, an admin's only (D1244) — its first since his D2890 — no "+ New" button on
  *  the row any more: the new-period window is opened by choosing that line, the way a person does. */
 async function newPeriod(page: Page) {
   await page.selectOption('[data-testid="war-picker"]', { label: '+ New period' })
 }
 
-// M2: re-expressed — the window opens from "+ New period", the period list's last line (D1244).
+// M2: re-expressed — the window opens from "+ New period", the period list's first line (D1244, D2890).
 // The create sheet renders OUTSIDE `.topbar` because that element carries
 // `backdrop-filter`, which makes it the containing block for any
 // `position: fixed` descendant — the sheet would otherwise resolve its
@@ -3570,7 +3570,7 @@ test('the new-leave-war sheet is anchored to the viewport, not the topbar', asyn
 // they choose, down to one month, and this is the short end of that. The
 // dates are in 2028 because the two seeded wars now cover the whole of 2026
 // and 2027 — with year-long wars there is no free month any nearer.
-// M2: re-expressed — opened from "+ New period", which stays the period list's last line (D1244).
+// M2: re-expressed — opened from "+ New period", which stays the period list's first line (D1244, D2890).
 test('an admin creates a leave war, and it joins the picker', async ({ page }) => {
   await lwRole(page, 'admin')
   await newPeriod(page)
@@ -3579,9 +3579,9 @@ test('an admin creates a leave war, and it joins the picker', async ({ page }) =
   await page.locator('[data-testid="war-create"]').click()
 
   await expect(page.locator('[data-testid="war-sheet"]')).toHaveCount(0)
-  // the new period joins the list, and "+ New period" stays its last line (D1244)
+  // the new period joins the list, and "+ New period" stays its FIRST line (D1244; his D2890 — WAS its last)
   await expect(page.locator('[data-testid="war-picker"] option')).toHaveText([
-    'JAN - DEC 26', 'JAN - DEC 27', 'JUL 28', '+ New period',
+    '+ New period', 'JAN - DEC 26', 'JAN - DEC 27', 'JUL 28',
   ])
 })
 
@@ -3595,7 +3595,7 @@ test('overlapping dates are refused, with the reason on screen', async ({ page }
 
   await expect(page.locator('[data-testid="war-problem"]')).toBeVisible()
   await expect(page.locator('[data-testid="war-sheet"]')).toBeVisible()
-  // still the two periods — the list's last line is "+ New period", not a period (D1244)
+  // still the two periods — the list's first line is "+ New period", not a period (D1244, D2890)
   await expect(page.locator('[data-testid="war-picker"] option:not([data-testid="war-new"])')).toHaveCount(2)
 })
 
@@ -8442,7 +8442,8 @@ test('on a phone the grid shown again after Approvals draws the month in view by
     return { stripes: inView([...document.querySelectorAll<HTMLElement>('#page-leavewar .mx tbody td.lwph')]).length, days: days.length, first: days[0] ?? '' }
   })
   /* where a switch to the second period lands, on the grid in view */
-  const ids = await page.$$eval('[data-testid="war-picker"] option', os => os.map(o => (o as HTMLOptionElement).value))
+  /* the PERIODS of the list, in its order — never "+ New period", an admin's first line since his D2890 */
+  const ids = await page.$$eval('[data-testid="war-picker"] option:not([data-testid="war-new"])', os => os.map(o => (o as HTMLOptionElement).value))
   await page.selectOption('[data-testid="war-picker"]', ids[0]!)
   await page.waitForTimeout(800)
   await page.selectOption('[data-testid="war-picker"]', ids[1]!)
@@ -8494,7 +8495,8 @@ test('a period picked on the Approvals page lands the grid on its first day, as 
     }).map(e => e.dataset.testid!.slice(-10)).sort()
     return days[0] ?? ''
   })
-  const ids = await page.$$eval('[data-testid="war-picker"] option', os => os.map(o => (o as HTMLOptionElement).value))
+  /* the PERIODS of the list, in its order — never "+ New period", an admin's first line since his D2890 */
+  const ids = await page.$$eval('[data-testid="war-picker"] option:not([data-testid="war-new"])', os => os.map(o => (o as HTMLOptionElement).value))
   /* where a pick on the grid lands the second period */
   await page.selectOption('[data-testid="war-picker"]', ids[1]!)
   await expect.poll(firstSeen, { message: 'the second period landed' }).not.toBe('')
@@ -8534,7 +8536,8 @@ test('D1449 the day brought into view from Approvals is ringed in the Leave War�
 test('a period picked on Approvals, then a request’s dates: the grid lands on the request’s day, ringed in view', async ({ page }) => {
   await lwRole(page, 'admin')
   if (isPhone()) await page.setViewportSize({ width: 402, height: 874 })
-  const ids = await page.$$eval('[data-testid="war-picker"] option', os => os.map(o => (o as HTMLOptionElement).value))
+  /* the PERIODS of the list, in its order — never "+ New period", an admin's first line since his D2890 */
+  const ids = await page.$$eval('[data-testid="war-picker"] option:not([data-testid="war-new"])', os => os.map(o => (o as HTMLOptionElement).value))
   await page.getByTestId('lw-tab-approvals').click()
   await expect(page.getByTestId('approvals-page')).toBeVisible()
   await page.selectOption('[data-testid="war-picker"]', ids[1]!)

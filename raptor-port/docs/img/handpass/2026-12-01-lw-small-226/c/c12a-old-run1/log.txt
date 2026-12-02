@@ -1,0 +1,13 @@
+PASS bundle [C8b4227] — port 4227: served bundle assets/index-DqXSy5nh.js (expected assets/index-DqXSy5nh.js)
+note [C8b4227] Official typed 20 → 20
+note [C8b4227] bidding: Open for bidding 1 Dec – 31 Dec
+note [C8b4227] c8b-1-placed-AM: {"c9":"TOP c k-ll s-a top","c16":"EMPTY ","official":"19.5","pend":"2.5","war":"17","ip9":"15.5","ip16":"16","recs":["Dec 9 LL s=0 e=720 half=am allday=false"],"pic":"docs/img/handpass/2026-12-01-lw-small-226/c/c12a-old-run1/C8b4227-04-c8b-1-placed-AM.png"}
+note [C8b4227] given hours: {"ok":true,"refusal":null}
+note [C8b4227] c8b-2-given-hours: {"c9":"WHOLE c k-ll s-a whole","c16":"EMPTY ","official":"19","pend":"2.5","war":"16.5","ip9":"15","ip16":"16","recs":["Dec 9 LL s=540 e=780 half= allday=false"],"pic":"docs/img/handpass/2026-12-01-lw-small-226/c/c12a-old-run1/C8b4227-06-c8b-2-given-hours.png"}
+note [C8b4227] c12a-after-undo: {"c9":"TOP c k-ll s-a top","c16":"EMPTY ","official":"19.5","pend":"2.5","war":"17","ip9":"15.5","ip16":"16","recs":["Dec 9 LL s=0 e=720 half=am allday=false"],"pic":"docs/img/handpass/2026-12-01-lw-small-226/c/c12a-old-run1/C8b4227-08-c12a-after-undo.png"}
+note [C8b4227] c12a-after-redo: {"c9":"WHOLE c k-ll s-a whole","c16":"EMPTY ","official":"19","pend":"2.5","war":"16.5","ip9":"15","ip16":"16","recs":["Dec 9 LL s=540 e=780 half= allday=false"],"pic":"docs/img/handpass/2026-12-01-lw-small-226/c/c12a-old-run1/C8b4227-10-c12a-after-redo.png"}
+note [C8b4227] C12a on port 4227: Undo {"on":true,"title":"Undo — Ranger’s LL"} notes [] → ["Dec 9 LL s=0 e=720 half=am allday=false"] Official 19.5; Redo {"on":true,"title":"Redo — Ranger’s LL"} notes [] → ["Dec 9 LL s=540 e=780 half= allday=false"] Official 19
+PASS C12a [C8b4227] — port 4227: placed AM → Official 19.5; given 09:00–13:00 → Official 19 cell WHOLE c k-ll s-a whole; Undo (Undo — Ranger’s LL) → ["Dec 9 LL s=0 e=720 half=am allday=false"] Official 19.5; Redo (Redo — Ranger’s LL) → ["Dec 9 LL s=540 e=780 half= allday=false"] Official 19
+PASS C8b-err [C8b4227] — page errors: none
+
+3/3 PASS

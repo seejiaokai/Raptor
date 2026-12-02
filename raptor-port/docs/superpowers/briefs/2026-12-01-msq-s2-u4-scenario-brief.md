@@ -15,8 +15,8 @@ branch `claude/msq-s2-u4-225` (this folder). Read, whole:
 - the build brief `raptor-port/docs/superpowers/briefs/2026-11-30-msq-s2-u4-brief.md` — its head sections first
   ("Red team folded", "Drawn on the running app", "Waits for him", "Orchestrator's decisions"); they override the body;
 - the builder's reports `…/2026-11-30-msq-s2-u4-pass0-report.md`, `…-passA-report.md`, `…-passB-report.md`;
-- his four answers that settled the held questions — the full rows of D2992, D2993, D2994, D2995
-  (`grep -h '^| D2992 |' .claude/decisions-full/*.md`, and so on); each names its drawing in
+- his four answers that settled the held questions — the full rows of D3092, D3093, D3094, D3095
+  (`grep -h '^| D3092 |' .claude/decisions-full/*.md`, and so on); each names its drawing in
   `raptor-port/docs/mock/2026-11-30-msq-s2-u4-questions/` (open the `*-rec*` pictures; `REPORT.md` there);
 - the People & accounts rulings page `.claude/rules/decisions/people-accounts.md` — the Admin → Users across squadrons
   part, the "While a search is typed" line, and every ruling it cites that a scenario rests on (open its full row);

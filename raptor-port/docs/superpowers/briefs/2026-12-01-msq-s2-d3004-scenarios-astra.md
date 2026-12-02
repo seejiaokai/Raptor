@@ -34,7 +34,7 @@ For every scenario:
    - Tap Mako’s bell line → search clears; Mako is visible and ringed; all four ticks remain.
    - Repeat with an empty search and then with `Mako` typed → identical retention of the ticks. Several selections in Seat mean either seat, not both.
 
-   **Rulings:** D3007, D2335, D2647, D2994. **Lessons:** 1, 3, 17, 22, 23, 27.
+   **Rulings:** D3007, D2335, D2647, D3094. **Lessons:** 1, 3, 17, 22, 23, 27.
 
 3. **The target’s own hidden editor keeps its unfinished typing**
 
@@ -101,7 +101,7 @@ For every scenario:
    - Repeat with WSOs, which keeps the person → the tick remains and Archived still opens on the ring.
    - Open the archived row → its restore controls belong to that person; no live-person editor appears.
 
-   **Rulings:** D1547, D1690, D1694, D2993, D3005, D3007. **Lessons:** 1, 3, 5, 17, 22, 23, 25, 28.
+   **Rulings:** D1547, D1690, D1694, D3093, D3005, D3007. **Lessons:** 1, 3, 5, 17, 22, 23, 25, 28.
 
 8. **A deleted target must not clear filters or open an unrelated row**
 
@@ -169,7 +169,7 @@ For every scenario:
 
     Compare the below-Waiting spacing with the approved waiting-request picture, not the new direct-top-row measure.
 
-    **Rulings:** D2992, D3004, D3006. **Lessons:** 3, 8, 17, 19, 22, 27, 28, 33.
+    **Rulings:** D3092, D3004, D3006. **Lessons:** 3, 8, 17, 19, 22, 27, 28, 33.
 
 13. **An open Add form is neither moved nor emptied**
 
@@ -185,7 +185,7 @@ For every scenario:
 
     Measure paired fields for equal height and alignment on both sizes.
 
-    **Rulings:** D2995, D2992, D3004, D3006. **Lessons:** 3, 8, 14, 17, 22, 23b, 27, 28.
+    **Rulings:** D3095, D3092, D3004, D3006. **Lessons:** 3, 8, 14, 17, 22, 23b, 27, 28.
 
 14. **A filter-empty People list must not inherit the page-level gap**
 
@@ -200,6 +200,6 @@ For every scenario:
     - Clear the tick → ordinary rows return; no duplicate message or leftover empty space.
     - Repeat the transition with Add open and then with Waiting present → only a message directly following the top row receives the new gap.
 
-    **Rulings:** D2994, D2992, D2995, D3004, D3006. **Lessons:** 1, 3, 8, 17, 22, 27.
+    **Rulings:** D3094, D3092, D3095, D3004, D3006. **Lessons:** 1, 3, 8, 17, 22, 27.
 
 For the phone runs, native keyboard movement, bounce and the collapsing browser toolbar remain real-iPhone checks; emulated touch does not establish those passes.

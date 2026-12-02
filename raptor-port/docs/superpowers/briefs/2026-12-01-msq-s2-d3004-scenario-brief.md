@@ -22,7 +22,7 @@ prompt names; keep it to at most 14 scenarios, the most likely to find a fault f
    already cleared every tick and is unchanged.
 
 Read, whole: the full rows of D3004, D3005, D3006, D3007 and the rulings they cite (`grep -h '^| D3005 |'
-.claude/decisions-full/*.md`, and so on — D1691, D2647, D2992–D2995); the People & accounts page
+.claude/decisions-full/*.md`, and so on — D1691, D2647, D3092–D3095); the People & accounts page
 `.claude/rules/decisions/people-accounts.md` (the Admin → Users across squadrons part); the change itself
 (`git diff ab5cc3390..claude/msq-s2-d3004-227 -- raptor-port/src raptor-port/e2e` — `src/ui/UsersPanel.tsx`'s `landWrites`,
 `src/ui/postout.css`) to learn every path a landing takes; U4's evidence sheet

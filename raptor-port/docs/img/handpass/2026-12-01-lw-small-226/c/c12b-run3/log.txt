@@ -1,0 +1,13 @@
+PASS bundle [C12b] — port 4226: served bundle assets/index-q6Qfxm3C.js (expected assets/index-q6Qfxm3C.js)
+note [C12b] c12b-0-filed: {"cell":"TOP \"LL\"","away":{"psy":"Cutter · C · LL · 2 Dec · 0.5 · Approved  ⟨drawn as: Cutter C LL 2 Dec 0.5 Approved⟩"},"availw":"17.5","recs":["LL s=540 e=780 people=[\"psy\"]"]}
+note [C12b] Cutter opened: buttons ["=✕","=✕","=✕","=✕","=✕","=✕","=✕","=✕","=✕","=✕","=✕","=✕","=✕","=✕","=✕","=✕","accEdArchive=Archive","accEdDel=Delete"]; text 
+note [C12b] pressed: ["Delete","Tap again to delete Cutter"]; page errors so far []
+note [C12b] c12b-3-after-delete: {"cell":"WHOLE \"PO\"","away":{},"availw":"17","recs":[]}
+note [C12b] c12b-4-after-undo: {"cell":"WHOLE \"PO\"","away":{},"availw":"17","recs":[]}
+note [C12b] c12b-5-after-redo: {"cell":"WHOLE \"PO\"","away":{},"availw":"17","recs":[]}
+FAIL C12b [C12b] — deleted by ["Delete","Tap again to delete Cutter"]: {"cell":"WHOLE \"PO\"","away":{},"availw":"17","recs":[]}; Undo (Undo — Cutter’s LL): {"cell":"WHOLE \"PO\"","away":{},"availw":"17","recs":[]}; Redo (Redo): {"cell":"WHOLE \"PO\"","away":{},"availw":"17","recs":[]}; before {"cell":"TOP \"LL\"","away":{"psy":"Cutter · C · LL · 2 Dec · 0.5 · Approved  ⟨drawn as: Cutter C LL 2 Dec 0.5 Approved⟩"},"availw":"17.5","recs":["LL s=540 e=780 people=[\"psy\"]"]}
+PASS C12b-err [C12b] — page errors: none
+
+2/3 PASS
+FAILS:
+ C12b — deleted by ["Delete","Tap again to delete Cutter"]: {"cell":"WHOLE \"PO\"","away":{},"availw":"17","recs":[]}; Undo (Undo — Cutter’s LL): {"cell":"WHOLE \"PO\"","away":{},"availw":"17","recs":[]}; Redo (Redo): {"cell":"WHOLE \"PO\"","away":{},"availw":"17","recs":[]}; before {"cell":"TOP \"LL\"","away":{"psy":"Cutter · C · LL · 2 Dec · 0.5 · Approved  ⟨drawn as: Cutter C LL 2 Dec 0.5 Approved⟩"},"availw":"17.5","recs":["LL s=540 e=780 people=[\"psy\"]"]}
