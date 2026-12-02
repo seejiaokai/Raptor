@@ -409,3 +409,41 @@ So D3101's fix is the short row's: it must hold what it showed of his access at 
 
 **Readings named in this report (none settled here):** the column heads under an empty "People · 0" (D3099, §1 item 9);
 a fourth look for the zoomed phones (R4, §1 item 5); the zoomed shortest phone with the keys up (R5, §4).
+
+---
+
+## 8. The coordinator's answers (chat 235, Opus 5.5, 3 Dec 26) — these govern Passes A–E
+
+1. **Decision 6, both devices — confirmed as §4 proposes:** `overflow: clip` on `.adm-pane`; on a phone the wrapper
+   sticks, on a desktop `#accTop` itself (answer A, D3102); the phone's top row rebuilt by the three rules, measured equal
+   to today (§3 T) — a narrower button or a moved form is never a new baseline; the part sticks a few pixels up under the
+   bar (−6 phone, −4 desktop); the hairline only while stuck, by one IntersectionObserver on a 1px marker; nothing at rest
+   moves (D3006's 18px and the U4/U5 specs' `top-row` box stand at rest). The stuck look is checked against card A's
+   drawing and `j6-p-mid` by the drawing check, each difference over ~2px named.
+2. **The root's pad:** the bar plus the stuck part's measured height, on both devices, set only while Admin → Users is
+   on screen.
+3. **The portal, answer C (D3104):** option (a) — from `UsersPanel`, drawn whenever the Admin page is up at a desktop's
+   width; a jump pressed on another Admin page calls back to `AdminPage` to open Users, and the run is asked by an effect
+   once Users is shown — never a scroll of a hidden page. The screen-reader name stays a marked placeholder until a fresh
+   Fable's words are put to him (D2441, D2611).
+4. **The column's room** is counted to the card's foot at the page's end (§1 item 1), as §4 writes it; the body's 120px
+   is not moved (it is the whole app's).
+5. **The keys' lift: cure 1 is allowed**, scoped exactly so — the page lift's ceiling becomes the larger of the visible
+   top and the root's own `scroll-padding-top`; where the root carries no pad (every page but Admin → Users — checked:
+   no page sets one on the root today) nothing changes, and a test pins that, seen failing first for the Users case.
+   It lands in Pass C2. The 375 phone at 200% with the keys up (20px of room) is not built for: an item for his iPhone
+   look.
+6. **D3101 first**, before Pass A, its own commit, red first (§5's proof made the test `msq-s2-u6-d3101.test.tsx`), by a
+   fresh Opus. Its reads fold into U6's read of four of the finished code (Astra, a fresh blind Opus, a fresh blind
+   Fable, the security reader) — nothing reaches `main` before them; named on the reads list.
+7. **Pass E** (after D): D3097 (his words exactly, from card 64 as a fresh Fable worded it — no further review), D3100 (the
+   arriving man's new test; the pin's comment, `squadrons-model.ts`'s head comment and `ui-contracts.md`'s line
+   corrected — the leaving man's pin stands), D3099, and D3098 (needs C2's pad).
+8. **Put to him, drawn first, before the pass that needs each** (a separate helper, cards 70 on, the questions page):
+   (a) R4's fourth look for the zoomed phones (before C1 — C1 builds the three looks and, until he answers, the card's
+   recommendation as the interim, pinned "— changes at his card"); (b) D3099's column heads under an empty "People · 0"
+   (before Pass E — interim if unanswered: the line gone, the heads kept, pinned the same way); (c) D3100's other
+   squadrons' headings on Admin → Users (drawn, not built); (d) card C's screen-reader name, a fresh Fable's words.
+9. **Checks added:** his PC at 200% (Chromium, the phone's layout) joins the leak check in C2 and the walk (§1 item 10).
+   G stays 8px; the white heading is `--ink` over `--ink-2` — no new colour.
+10. **Size accepted:** about 30–32 h of building plus about 12 h of WALK check.
