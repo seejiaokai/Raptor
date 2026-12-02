@@ -12,5 +12,9 @@ Put to him as questions 21 and 22 on https://claude.ai/artifact/NMeVzw6aqxkbAwf5
 - **22** — A (recommended): remove the "Working draft" chip from View-only Sched — the selector and the band under it say
   the same. B: keep it on the new line.
 
+His D3078 turned the first drawing down as ugly; a fresh Fable drew question 23 (`fable/NOTE.md`). His D3079 (3 Dec):
+one standard for the day head's controls on View-only Sched and Edit Schedule, desktop and phone — the same Fable designs
+it (`fable/STANDARD.md`).
+
 Drawn on the real app by `draw-q21.mjs` (moves the page's own parts, saves nothing); pictures in `img/`: `*-1-issued`,
 `*-2-working-now`, `*-3-working-new`, `*-5-three-say-it`, for `desk` (1536 wide, at 2x) and `phone` (402 wide).
