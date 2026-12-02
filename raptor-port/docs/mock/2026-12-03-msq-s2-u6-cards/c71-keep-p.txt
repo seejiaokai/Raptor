@@ -1,18 +1,27 @@
 {
  "k": "keep",
  "phone": true,
+ "scrollY": 0,
  "r": {
-  "head": "People · 0",
-  "line": true,
-  "cols": true,
-  "out": "▾ Outgoing · 1",
-  "outTop": 376
+  "before": {
+   "line": true,
+   "cols": true
+  },
+  "after": {
+   "line": false,
+   "cols": true
+  },
+  "headFoot": 323,
+  "colsFoot": 352,
+  "outTop": 376,
+  "gapAboveOutgoing": 24,
+  "head": "People · 0"
  },
  "clip": {
   "x": 0,
-  "y": 49,
+  "y": 219,
   "w": 402,
-  "h": 383
+  "h": 292
  },
  "errs": []
 }

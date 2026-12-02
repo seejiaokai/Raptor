@@ -1,18 +1,27 @@
 {
  "k": "keep",
  "phone": false,
+ "scrollY": 136,
  "r": {
-  "head": "People · 0",
-  "line": true,
-  "cols": true,
-  "out": "▾ Outgoing · 1",
-  "outTop": 332
+  "before": {
+   "line": true,
+   "cols": true
+  },
+  "after": {
+   "line": false,
+   "cols": true
+  },
+  "headFoot": 277,
+  "colsFoot": 308,
+  "outTop": 332,
+  "gapAboveOutgoing": 24,
+  "head": "People · 0"
  },
  "clip": {
-  "x": 308,
+  "x": 590,
   "y": 57,
-  "w": 920,
-  "h": 277
+  "w": 618,
+  "h": 245
  },
  "errs": []
 }
