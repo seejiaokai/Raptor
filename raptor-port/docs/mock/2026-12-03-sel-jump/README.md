@@ -1,0 +1,14 @@
+# [SEL-JUMP] — View-only Sched's version selector must not jump (his D3077, 3 Dec 26)
+
+His report: picking "Working draft — not issued" on a published day with a change waiting moved the version selector —
+on a desktop about 320px left and down a row; on a phone the "AL2" tag and the ⓘ moved (measured on the real app,
+`raptor-port/scripts/handpass/selj-measure.mjs`). D3077: the selector stays in one place in both views, on both devices.
+
+Put to him as questions 21 and 22 on https://claude.ai/artifact/NMeVzw6aqxkbAwf5acLkYM (version 13):
+- **21** — A (recommended): the day head's first line is the same in both views; the working draft's "Not yet signed" and
+  "1 pending" take a line of their own under it. B: leave it.
+- **22** — A (recommended): remove the "Working draft" chip from View-only Sched — the selector and the band under it say
+  the same. B: keep it on the new line.
+
+Drawn on the real app by `draw-q21.mjs` (moves the page's own parts, saves nothing); pictures in `img/`: `*-1-issued`,
+`*-2-working-now`, `*-3-working-new`, `*-5-three-say-it`, for `desk` (1536 wide, at 2x) and `phone` (402 wide).
