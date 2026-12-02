@@ -59,10 +59,20 @@ export async function pictureDiff(browser, fileA, fileB, tol = 24) {
 export function measureParts(parts) {
   const vis = e => { const r = e.getBoundingClientRect(); if (r.width <= 0 || r.height <= 0) return false; const s = getComputedStyle(e); return s.visibility !== 'hidden' && s.display !== 'none' && +s.opacity > 0 }
   const R = r => ({ x: Math.round(r.left * 10) / 10, y: Math.round(r.top * 10) / 10, w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10 })
+  // `box: 'children'` (S2's step U6, Pass C1): a part that is no box of its own (`display: contents` — on a phone the
+  // Admin → Users top row) measured by its children's outer edge, read through any child that is itself no box; null
+  // where nothing of it is drawn. A part that is a box measures as before.
+  const kids = e => {
+    if (getComputedStyle(e).display !== 'contents') { const r = e.getBoundingClientRect(); return vis(e) ? { left: r.left, top: r.top, right: r.right, bottom: r.bottom } : null }
+    let u = null
+    for (const c of e.children) { const k = kids(c); if (k) u = u ? { left: Math.min(u.left, k.left), top: Math.min(u.top, k.top), right: Math.max(u.right, k.right), bottom: Math.max(u.bottom, k.bottom) } : k }
+    return u
+  }
+  const boxOf = (p, e) => { if (p.box !== 'children') return e.getBoundingClientRect(); const u = kids(e); return { left: u.left, top: u.top, width: u.right - u.left, height: u.bottom - u.top } }
   const out = {}
   for (const p of parts) {
     let all = []
-    try { all = [...document.querySelectorAll(p.sel)].filter(vis) } catch (e) { out[p.name] = { found: false, why: 'bad selector: ' + e.message }; continue }
+    try { all = [...document.querySelectorAll(p.sel)].filter(p.box === 'children' ? e => !!kids(e) : vis) } catch (e) { out[p.name] = { found: false, why: 'bad selector: ' + e.message }; continue }
     const el = all[p.nth || 0]
     if (!el) { out[p.name] = { found: false, count: all.length, why: `no visible match (${all.length} visible) for ${p.sel}` }; continue }
     // the words drawn: every text node under it whose own element has a width, unioned
@@ -97,7 +107,7 @@ export function measureParts(parts) {
     const sides = ['Top', 'Right', 'Bottom', 'Left']
     out[p.name] = {
       found: true, count: all.length,
-      box: R(el.getBoundingClientRect()),
+      box: R(boxOf(p, el)),
       ink: ink ? R({ left: ink.l, top: ink.t, width: ink.r - ink.l, height: ink.b - ink.t }) : null,
       // a typed box's words stand in its value, which no text node holds (walk-scripts.md §4)
       text: (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) ? (el.tagName === 'SELECT' ? el.selectedOptions[0]?.textContent || '' : el.value) + ' ' : '') + words.join(' ').replace(/\s+/g, ' ').trim(),

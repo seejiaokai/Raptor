@@ -1,5 +1,14 @@
 # The file map — where each source file lives and what it does
 
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass C1 — a phone's row of jumps under the search and its looks, two
+rows of two by his D3126). **New:** the measures `docs/mock/2026-12-03-msq-s2-u6-passC1/` (`pc1-measure.mjs`,
+`pc1-desk.mjs`, `pc1-table.mjs` and their pictures and facts). **Changed:** `src/ui/UsersJumps.tsx` (its phone look and
+the widths it measures), `src/ui/UsersPanel.tsx` (the top row's wrapper), `src/ui/postout.css`, `src/ui/usersfilter-model.ts`
+(`phoneLook`'s fourth look), the tests `src/ui/msq-s2-u6-model.test.ts` and `msq-s2-u6-page.test.tsx`; the readers of the
+top row's box re-pointed — `e2e/users-fit.spec.ts`, `scripts/drawcheck/specs/msq-s2-u4.mjs` and `msq-s2-u5.mjs`, with
+`scripts/drawcheck/lib.mjs` (a part measured by its children's outer edge, `box: 'children'`), `compare.mjs` (a place
+measured from a part's foot, `relFoot`) and `selftest.mjs` (three cases for it).
+
 3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass B — Admin's left column and the list of jumps under "Users", the
 top row staying under the top bar; his D3102, D3104, D3124). **New:** `src/ui/UsersJumps.tsx` (the jumps part — the list,
 its hold, place, run and white; `useWide`; `useDeskTop`, the root's pad and the stuck row's hairline watcher),

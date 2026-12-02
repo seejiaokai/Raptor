@@ -355,10 +355,14 @@ const isLive = (j: Jump): boolean => j.onPage && j.shows
    `full` each jump's width with its count, `bare` without it (as the row would draw them), `row` the row's width, `gap`
    the space between two (6px). 1. every one fits an equal share → they share the row equally; 2. else, each as wide as
    its own words with its count, if that fits the row → by words; 3. else the counts leave the buttons (the headings
-   keep them). Asked again whenever a count, the set of jumps, the row's width or the font changes (Pass C1). Whether
-   even the bare words overrun (Pass 0 §1 item 5 — the zoomed phones) is not answered here: a fourth look is his
-   question (Pass 0 §8 answer 8a), built in C1 if he rules one. */
-export type PhoneLook = 'equal' | 'words' | 'bare'
+   keep them). Asked again whenever a count, the set of jumps, the row's width or the font changes (Pass C1).
+   4. THE FOURTH LOOK, HIS D3126 (card 70, "as recommended" — S2's step U6, Pass C1): where even the bare words overrun
+   the one row (the zoomed phones — Pass 0 §1 item 5), they stand two to a row, each a half (`two`), all in sight, the
+   counts back where every label with its count fits its half (card 70's drawing: R4's own first step applied to the
+   half — all or none, one look for the four), else none (`two-bare`); and one to a row, each the row's width (`one`,
+   `one-bare` — counts where every one fits the row), where even half a row cannot hold the widest bare label ("Outgoing"
+   on his iPhone at 200%). Not one row sliding sideways (D3126). Three jumps the same way: the third under the first. */
+export type PhoneLook = 'equal' | 'words' | 'bare' | 'two' | 'two-bare' | 'one' | 'one-bare'
 export function phoneLook(m: { full: number[]; bare: number[]; row: number; gap: number }): { look: PhoneLook; widths: number[] } {
   const n = m.full.length
   if (!n) return { look: 'equal', widths: [] }
@@ -366,7 +370,10 @@ export function phoneLook(m: { full: number[]; bare: number[]; row: number; gap:
   const share = (m.row - gaps) / n
   if (m.full.every(w => w <= share)) return { look: 'equal', widths: m.full.map(() => share) }
   if (m.full.reduce((s, w) => s + w, 0) + gaps <= m.row) return { look: 'words', widths: [...m.full] }
-  return { look: 'bare', widths: [...m.bare] }
+  if (m.bare.reduce((s, w) => s + w, 0) + gaps <= m.row) return { look: 'bare', widths: [...m.bare] }
+  const half = (m.row - m.gap) / 2
+  if (m.bare.every(w => w <= half)) return { look: m.full.every(w => w <= half) ? 'two' : 'two-bare', widths: m.full.map(() => half) }
+  return { look: m.full.every(w => w <= m.row) ? 'one' : 'one-bare', widths: m.full.map(() => m.row) }
 }
 /* G — the small gap under what is pinned where a jump stops its heading (R5): the questions kit's 8px; it could not be
    read off the film (Pass 0 §1 item 11), so it stays 8 (Pass 0 §8 answer 9). R5's stopping line and R7's line start at

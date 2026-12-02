@@ -372,3 +372,243 @@ The phone's pinned rows, its font and the spring are Pass C's.
 8. 52 new tests (47 seen failing first, 5 pins named); every `msq-s2-*` and the 18 readers green; type and code checks clean.
 9. Measured on his PC's size, at 150% and on WebKit on its side: no leak under the band, every heading stopping on the line.
 10. D3124 taken in: no spoken name for the list. Nothing pushed; the walk and the four reads still to come.
+
+---
+
+## 5. Pass C1 — a phone: the row of jumps and its looks (3 Dec 26)
+
+**Builder: Opus 5.5** (checked — the model this helper runs on), a fresh helper. From `cb06ceee9` (D3101, Pass A, Pass B, the
+brief's head with his answers of 3 Dec). Brief: §5 Pass C1, §7 "Pass C1", decision 6 as Pass 0 §8 answer 1 confirmed it,
+R4 with his **D3126** (card 70: two rows of two, then one to a row — the fourth look) and **D3125** (no spoken names or
+words: §7's "the fourth with its full name for a screen reader" is void, and none was written). Not pinned — that is C2's.
+Stopped after Pass C1, as asked; nothing pushed.
+
+### Status
+READY FOR INDEPENDENT REVIEW (as Pass C1 of U6 — the pinned rows, U6's own drawing check, the sweep, the walk and the
+four reads are later steps).
+
+### Changes
+- **`ui/usersfilter-model.ts` — `phoneLook` gains the fourth look (D3126):** where even the bare words overrun the row,
+  `two` (two to a row, each a half, the counts back where every label with its count fits its half — card 70's drawing,
+  all or none) or `two-bare`; where even a half cannot hold the widest bare label, `one` / `one-bare` (one to a row, the
+  counts back where every one fits the row). Pass A's three looks untouched — its 33 tests unchanged and green.
+- **`ui/UsersJumps.tsx` — the same jumps part's phone look (`row`):** the app's filter chip, the phone's words ("Others"),
+  the count after the word, lit by the chip's own "on" look, grey where the search hides its group (still in the keys'
+  reach, doing nothing — R9); the press, the hold, the place and the white as the desktop's (one part, two looks). Its
+  look is measured, never a screen width (decision 5): a hidden, clipped measuring copy holds each jump at its own words'
+  width with its count; the look is judged again after every draw (a count, a jump gone or come), on the row's own
+  resize watcher and the window's resize (the phone turned, the page zoomed), and when a font finishes loading — before
+  the screen is painted, so no other look is ever seen first. On a phone the pinned foot R7 reads is the bar alone until
+  C2 pins the rows.
+- **`ui/UsersPanel.tsx` — decision 6's wrapper:** `#accTop` keeps its id, class and place; inside it `.od-topwrap` holds
+  the search row and (on a phone, while Users is on his screen) the row of jumps; "+ Add a person" after it, outside it.
+- **`ui/postout.css`:** at a desktop's width the wrapper is no box (`display: contents`) — the three one row as before; at a
+  phone's width `#accTop` is no box and the wrapper is, and the top row's own layout is built again on the children by
+  Pass 0 §3 T's three rules (the button `display:block; width:100%; margin:8px 0 12px`, 12 under the wrapper when it is
+  last); the row's chip (28 high, 6 apart, 2px each side, the count at 60%, grey 38%, the accent focus ring) and the seven
+  looks, each look's rule reaching the row's own buttons alone (`>`), never the measuring copy.
+- **Re-points of the readers of the top row's box (Pass 0 §1 item 6), each named "U6 — D2652 way A":** see below.
+- **Outside §5's files, named:** `e2e/users-fit.spec.ts`, `scripts/drawcheck/specs/msq-s2-u4.mjs`, `msq-s2-u5.mjs` (the
+  re-points the brief asks for), and two small additions to the drawing check they need — `scripts/drawcheck/lib.mjs`
+  (`box: 'children'`: a part that is no box of its own measured by its children's outer edge, opt-in per part) and
+  `compare.mjs` (`relFoot`: a place measured from a part's foot), with three self-test cases in `selftest.mjs`.
+  `docs/file-map.md` names them. Nothing in `ui/kbscroll.ts`, `ui/topbarvar.ts`, `ui/AdminPage.tsx` or
+  `15-admin-help.css`.
+
+### Tests first — each seen failing for its stated reason before the code
+- **`src/ui/msq-s2-u6-model.test.ts` — 9 new (now 42; Pass A's 33 unchanged):** card 70 at 150% on his iPhone (row 194 →
+  `two`, each 94 — the card's 94); at 200% (row 127 → `two-bare`, each 60.5 — the card's 61); the 375 phone at 200% (row
+  114: a half, 54, cannot hold "Outgoing" bare, 57.3 → `one`, counts back); `one-bare`; one pixel either side of the third
+  look's edge, of the counts' edge in two rows and of the half; three jumps (the third under the first); two jumps. **All 9
+  red first for the one reason — the model still answered "no counts" (`bare`).**
+- **`src/ui/msq-s2-u6-page.test.tsx` — 21 new (now 73), and one of Pass B's re-pointed:**
+  - *Where the row stands:* the jumps' row inside the wrapper with the search row, "+ Add a person" after the wrapper,
+    outside it, no list in the column; four buttons with §4's phone words, each count its heading's, the app's chip, no
+    spoken name on any (D3125), "People" lit at the top; three when nobody is leaving; two when nobody is leaving or
+    arriving; the Add form open — the button gone, the jumps there, the wrapper the top row's last part; a press on the
+    phone's "Incoming" — its heading asked into view, the jump lit (the same part as the desktop's).
+  - *The looks, by the widths handed to the row (the measuring stubbed):* the seven looks, one case each; **judged again
+    when a count goes 9 → 10** (two men added to 149's People through the app's own add: "People 9" by words → "People 10"
+    no counts); judged again when the row's width changes (a resize); a search — the hidden groups' buttons grey where
+    they stand, none added or removed, the order and counts unchanged.
+  - *The stylesheet as text:* the wrapper no box at a desktop's width; at a phone's width the top row no box, the wrapper
+    a box, the button full width with 8 above and 12 under, 12 under the wrapper when last, the Add form's −2 kept; the
+    row's chip; the seven looks; **every look's rule reaching the row's own buttons alone, never the measuring copy.**
+  - **20 of the 21 red first for the one reason — nothing built** (no wrapper, no row, `data-look` undefined, "a rule for
+    … expected −1"). **The 21st** (the looks' rules never reach the measuring copy) was written after the first browser run
+    found that fault (below), and seen red on the faulty rules put back for one run, then green.
+  - **The re-point, "U6 — D2652 way A":** Pass B's "at a phone's width: … none once Users is drilled into, and no jump the
+    keys can reach" — written before the phone had its row. Its first half stands (Admin's first screen: no list, no
+    jump); its second now reads: drilled into Users, still no list in the column, and the only jumps are the phone's row
+    under the search. Seen red on the built row (expected 0, got 4) before it was changed.
+- **pins:** decision 6's tests of the page's order (`msq-s2-page`, `msq-s2-u5-page`, `msq-guard-g`) unchanged and green —
+  the wrapper changes no sibling and no order.
+
+### A fault the first browser run found, fixed red-first
+The measuring copy stands inside the row, and the looks' rules were written for any jump inside it (a space, not `>`):
+under the equal look the copy was squeezed to 6px, every width read was wrong (`full` 6, `bare` negative), and the look
+came out right at 100% only by luck — it read "equal" at every width down to 42. jsdom cannot see it (no layout). Fixed by
+`>` on every look's rule and on the copy's own; the test above holds it; the second run measured true widths (below).
+
+### Re-points of the readers of the top row's box — each named "U6 — D2652 way A", each seen failing first
+On a phone `#accTop` is now no box (`display: contents`), so its box measures nothing (Pass 0 §1 item 6). Each reader
+now reads the top row's foot as its children's outer edge, and its top as its first child's.
+- **`e2e/users-fit.spec.ts`** — the "Nobody matches." gap (l.191–197), `firstUnderTop` (l.211) and the squadron fold's gap
+  (l.319): the foot read through a part that is no box to its children. **Seen red first on the C1 build: 7 failed, all
+  the phone's ("gap 269" — measured from a box at 0), the 7 desktop cases passing** (`users-fit-before-repoint.txt`);
+  after: **all 22 green**. D3006's 18px is still measured — from the children's outer edge.
+- **`scripts/drawcheck/specs/msq-s2-u4.mjs`** — the frame (l.210: the top row's top, now its first child's on a phone) and,
+  on the phone's states only, `phoneTop`: the top row measured by its children's outer edge (`box: 'children'`), its place
+  and width compared (its height gains the jumps' row — U6's own drawing check's to measure); every part measured from
+  the top row that stands below it, and "+ Add a person", measured from its foot (`relFoot`) — the search and Filter keep
+  its top.
+- **`scripts/drawcheck/specs/msq-s2-u5.mjs`** — the same `phoneTop` (l.328's top row and every part under it) and the three
+  frames that start at the top row (l.391, 416, 430 — now `#accTop, #accTop > .od-topwrap`, its wrapper where it has no box).
+- **The drawing checks, run on the C1 build before and after** (reports kept: `drawcheck-u4-before-repoint.md`,
+  `…-after-…`, the same for U5). **Before:** U4 115 differences (19 desktop, 96 phone — on the phone the top row "NOT FOUND",
+  the search 135px off, every part under the row 171–177px off); U5 10 differences and **three phone states not checked
+  at all** ("the frame: no #accTop"). **After:** U4 42, U5 7, none unchecked — and **on every state the phone now shows
+  exactly its desktop's differences, plus one: the Users section 36px taller (34 in U5's card 60), the row of jumps and
+  its 8 themselves** (and in U5's card 57, framed at the page's foot, the top row stands 36px higher off screen for the
+  same reason). **Both specs stay red, for differences that are not Pass C1's and stood on the desktop before it:** the
+  first line under the top row at 18, not the drawings' 12 (his D3004, D3006, ruled after those drawings), U5's world
+  (U4's card 3: "Showing 0 of 10", the folds), and on the desktop Pass B's top row staying under the bar (his D3102: U4
+  card 3 26px, U5 card 57 320px — the frame cannot scroll a stuck row away). None is mine to keep in a spec's `accepted`
+  (it names his ruling for each difference — D1426); listed for the walk's drawing check.
+- **The drawing check's tools** (named, outside §5): `lib.mjs` `box: 'children'` (opt-in per part; a part that is a box
+  measures as before) and `compare.mjs` `relFoot`; `selftest.mjs` gains three cases (the line 18 under a row grown 36,
+  measured from its foot — the same; 6px further — caught; measured from the top — still caught): **all 25 pass.**
+
+### Checks (from `raptor-port/`, one file or one path-filtered set at a time — never the full suite)
+- `msq-s2-u6-model`: **42 passed** (Pass A's 33 unchanged + 9). `msq-s2-u6-page`: **73 passed** (Pass B's 52, one
+  re-pointed, + 21).
+- Every `msq-s2-*` in `state/` and `ui/` (path filter, 69 files): **1,686 passed, 1 skipped**.
+- §8's other readers (the 20 names as path filters — 23 files): **904 passed, 6 todo** (the same before and
+  after the fault's fix).
+- `npx tsc -b`: clean (exit 0). `npm run lint:changed -- --base HEAD --include-untracked`: "no new finding".
+- **Under the checks lock** ("claude/msq-s2-u6-232 — U6 Pass C1", released the moment the last run ended): two builds
+  (`index-BFfYmkMY.js`, then `index-CFkB7xi_.js` after the fault below), `vite preview` on 4756 (checked free, stopped);
+  the browser tests `users-fit` (22), `cslong-users-fit` and `onedoor` (4), the two `geometry` tests that open Admin →
+  Users (6 runs): **all green**; the drawing checks U4 and U5, before and after the re-point (above); the
+  measures (below).
+
+### The measures, each with its pictures (`docs/mock/2026-12-03-msq-s2-u6-passC1/`)
+Under the checks lock ("claude/msq-s2-u6-232 — U6 Pass C1"), the build `index-CFkB7xi_.js` served by `vite preview` on 4756
+(checked free first). The questions kit's staged world `jump142` (Hunter on his 142: People 59, Outgoing 1, Incoming 1,
+"From other squadrons" 1). `pc1-measure.mjs` (no fixed waits — each step waits on a selector or on frames drawn), facts
+per size in `<size>-facts.json`, one line a size in `pc1-table.txt`. **The font the test browsers drew: Arial** — the
+page names "Inter Tight, sans-serif"; Inter Tight is not on this PC, so both WebKit and Chromium fell to their sans-serif,
+which measures exactly as Arial (and Helvetica) on a canvas and unlike Segoe UI, Inter Tight or the monospace fallback.
+**Apple's font cannot be had here; every fit below is Arial's, and the fit in Apple's font goes to his iPhone look.**
+
+**The top row, every size and zoom — every figure equal to today's (Pass 0 §3 T: search → button 8, button → first line 18,
+row → Add form 10, the button the full row):**
+
+| Size (CSS px, density) | row | look | the jumps as drawn | search → jumps | jumps → button | button | button → first line | form open: jumps → form |
+|---|---|---|---|---|---|---|---|---|
+| his iPhone 100% (402×874 ×3) | 328 | equal | People 59 · Outgoing 1 · Incoming 1 · Others 1, 77.5 each | 8 | 8 | 328 × 36 | 18 | 10 |
+| his iPhone 125% (322×699) | 248.4 | no counts | People · Outgoing · Incoming · Others, each its words | 8 | 8 | 248.4 × 36 | 18 | 10 |
+| his iPhone 150% (268×583) | 194.3 | **two rows of two**, counts | 94.1 each, 62 high | 8 | 8 | 194.3 × 36 | 18 | 10 |
+| his iPhone 200% (201×437) | 127 | **two rows of two**, no counts | 60.5 each, 62 high | 8 | 8 | 127 × 36 | 18 | 10 |
+| 375 phone 100% (375×667 ×2) | 301 | equal | 70.8 each, counts | 8 | 8 | 301 × 36 | 18 | 10 |
+| 375 phone 125% | 226.4 | no counts | each its words | 8 | 8 | 226.4 × 36 | 18 | 10 |
+| 375 phone 150% | 176 | **two rows of two**, counts | 85 each | 8 | 8 | 176 × 36 | 18 | 10 |
+| 375 phone 200% (188×334) | 114 | **one to a row**, counts | 114 each, 130 high | 8 | 8 | 114 × 36 | 18 | 10 |
+| his PC at 200% (Chromium started at 2.5, 768×365) | 694.4 | equal | 169.1 each, counts | 8 | 8 | 694.4 × 36 | 18 | 10 |
+
+Before the jumps (Pass 0 §3 T, his iPhone): the search 135–171, the button 179–215 (328 wide), "Waiting for access" 18
+under it, the form 10 under the search. Now: the search 135–171 (unmoved), the jumps 179–207, the button 215–251 (328
+wide, 36 high), "Waiting" 18 under it, the form 10 under the jumps — **the button's width and height and both gaps equal
+to before; everything under the top row 36 lower (the row's 28 and its 8)**, as j6-p-149 draws it. No page wider than
+its window at any size. Pictures: `<size>-top.png`, `<size>-top-add.png`.
+
+**Against the drawings:** `phone-z100-top` beside `j6-p-149` and `s2-10-p` — the same row of four, lit "People", the
+button full width under it (the drawing's example counts aside); `phone-z100-top-add` beside `s1-add2-a-p` — the form 10
+under the row above it, as drawn; `phone-z125-top`, `se-z125-top` beside `s2-11-p-375-nocount` — the words alone;
+`phone-z150-top` and `phone-z200-top` beside card 70's `c70-wrap-z150` and `c70-wrap-z200` — two rows of two, 94 and 61 wide
+there, 94.1 and 60.5 here, counts back at 150% and not at 200%. Two differences named: card 70's drawing draws the pinned
+part (its fill and hairline) — C2's; and `se-z200-top` (one to a row) has no drawing — D3126's own words describe it
+("one to a row where even half a row cannot hold 'Outgoing'"), built as the grid of two with one column.
+
+**Round each switching point (his iPhone's height, WebKit, 100%: the row's width set by the window's, a pixel each side
+of each edge, worked out from the widths the page itself measured — `phone-z100-facts.json` "sweep"):**
+
+| Edge (the row's width there) | at the edge | one pixel under |
+|---|---|---|
+| equal → by words (295.7) | 296: equal | 295: by words |
+| by words → no counts (273.9) | 274: by words | 273: no counts |
+| no counts → two rows of two (224.9) | 225: no counts | 224: two rows, counts |
+| two rows with counts → without (144.8) | 145: two rows, counts | 144: two rows, no counts |
+| two rows → one to a row (123.6) | 124: two rows, no counts | 123: one to a row |
+
+Each switch came on a resize alone (the row's own watcher), no reload. **The phone turned:** on its side (874×402, the
+desktop's layout) the row goes and the column's list stands; turned back, the row is back, equal. **A count changed:** at
+a row one pixel short of 142's equal edge ("by words" with People 59), the squadron picked from 142 to 149 in the ☰ menu —
+the row judged again with 149's counts ("People 10 · Others 3", two jumps): equal. (A count going 9 → 10 on the same page
+is held by the jsdom test; this world has no group at 9.)
+
+**Measured widths (Arial, 12px 600, the chip's 2px each side and its edge):** with a one- or two-figure count People 59
+62.2, Outgoing 1 69.4, Incoming 1 69.4, Others 1 54.9; bare 45.0, 58.8, 58.8, 44.3. On his iPhone at 100% the row (328)
+has 32px to spare over the equal look's edge (296) in Arial; Apple's letters are wider, so the margin is smaller there.
+
+**Desktop unmoved (`pc1-desk.mjs`, his PC):** his PC (Chromium started at 1.25, 1536×730), the top row at 136.4, 36 high, "Waiting for access" 18 under it, the form 10 under it while open, no row of jumps under the search and the column's list "People 59 · Outgoing 1 · Incoming 1 · From other squadrons 1" — each the same as Pass B's own figures (`desk-facts.json`, `desk-top-add.png`).
+
+### Evidence kept apart
+A test browser's (WebKit and Chromium on Windows, Arial) — every figure above. Only his own iPhone can show: the fit in
+Apple's font (its letters are wider — each switching point comes at a wider row there), Safari's real page zoom (the test
+browser draws it as a smaller window at a higher density), a finger's tap on a jump, and how the row reads in his hand.
+
+### Open items
+- **Pass C2:** the pinned rows (R8) — the wrapper sticky, the fill a few pixels up under the bar, the hairline only while
+  stuck, the Filter panel capped to the room; the root's pad on a phone (the bar plus the pinned rows' measured height —
+  which now changes with the look: 28 for one row, 62 for two, 130 for one to a row at the 375 phone's 200%); the keys'
+  lift (cure 1); the sweep's new states; U6's own drawing check. **Until C2, a press on the phone's row runs its heading
+  to the window's top, under the fixed bar** (no pad on a phone yet — Pass B's reading 3) — the run itself is the same
+  part's and is tested.
+- **U4's and U5's drawing checks stay red on both devices** with the differences listed above that are not Pass C1's —
+  his later 18px ruling (D3004, D3006) against those drawings' 12, U5's world, and Pass B's row stuck under the bar on a
+  desktop. Each is a ruled change those older drawings predate; none is mine to keep in the specs' `accepted` (that
+  needs his ruling named per difference — D1426): for the host / the walk's drawing check to settle.
+- The browser tests `cslong-users-fit`, `onedoor`, the two `geometry` tests that open Admin → Users, and all of
+  `users-fit` were run here and are green; the full `geometry` file and `save-band` / `taken-back-sans` drawing checks are
+  the walk's run (§8), not run here.
+- The reads of the finished code (Astra, a fresh blind Opus, a fresh blind Fable, the security reader) — owed, with
+  D3101's and Pass B's.
+
+### Readings (each mine, named — none put to him)
+1. **"Counts shown again wherever they fit" (D3126) read as the look's, all or none:** in two rows every label with its
+   count must fit its half, else none show counts — as card 70's drawing decides it (R4's own first step applied to the
+   half), so the four never mix with and without counts. One to a row the same against the whole row.
+2. **"Where even half a row cannot hold 'Outgoing'" read as the widest bare label** (Outgoing and Incoming are the widest
+   two; where Outgoing has no jump, Incoming decides).
+3. **Three jumps in two rows:** the third under the first, a half wide — the grid of two continued; not drawn (card 70
+   drew four). Two jumps that overrun go one to a row (two in a row of halves is the one row).
+4. **One to a row keeps the counts where they fit** (the 375 phone at 200%: "People 59" … each 114 wide) — D3126's
+   "counts shown again wherever they fit" applied to this look too; not drawn.
+5. **The phone's row is drawn only while Users is on his screen** (drilled in) — so Admin's first screen on a phone has no
+   jump in the page at all (R2, R7 point 0), and a jsdom page has none either.
+6. **The phone's count is 60% strong** (the kit's `.6`, card 70's drawing), the desktop list's 70% (Pass B, `s2-02`).
+7. **No hover look of its own** — the app's chip keeps its own hover (it is the chip); a grey jump keeps the default
+   pointer.
+8. **On a phone R7's pinned foot is the bar alone in C1** — the rows are not pinned yet; C2 adds their height.
+
+### Ten-line summary (Pass C1)
+1. On a phone, Admin → Users has its row of jumps under the search — People, Outgoing, Incoming, Others, with counts —
+   the same jumps part as the desktop's list; "+ Add a person" under it, full width as before.
+2. Its look is chosen from the widths it measures, never a screen width: equal shares, each as wide as its words, no
+   counts, and his D3126's fourth — two rows of two (counts back where they fit), then one to a row.
+3. In the test browser (Arial): his iPhone at 100% equal, 125% no counts, 150% two rows with counts, 200% two rows
+   without; the 375 phone at 200% one to a row; his PC at 200% equal.
+4. Each switching point holds to the pixel, on a resize alone; turned on its side and back, and after a count change,
+   the look is judged again.
+5. The top row was rebuilt on its children: the button's width and height, the 8 above it, the 18 to the first line and
+   the form's 10 all equal to before; everything under the row 36px lower, as j6-p-149 draws it. The desktop unmoved.
+6. The first browser run caught a fault jsdom could not (the looks' rules squeezing the hidden measuring copy): fixed,
+   with a test seen red on the faulty rules.
+7. 9 model tests and 21 page tests new, all seen failing first; one Pass B test re-pointed; every `msq-s2-*` and the
+   readers green; type and code checks clean.
+8. The readers of the top row's box re-pointed and seen red first: users-fit (7 red → 22 green), U4's and U5's drawing
+   checks (the phone now differs from its drawings only as its desktop does, plus the row of jumps itself).
+9. U4's and U5's drawing checks stay red for older, ruled changes those drawings predate (D3004/D3006's 18, U5's world,
+   Pass B's stuck row) — listed for the walk.
+10. Not pinned yet (C2); a press on the phone runs its heading under the bar until C2's pad. Nothing pushed; the reads owed.

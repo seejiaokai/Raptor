@@ -151,6 +151,49 @@ describe('Pass A — the phone\'s look from measured widths (R4; decision 5)', (
   })
 })
 
+/* PASS C1 — R4'S FOURTH LOOK, HIS D3126 (card 70, "as recommended"): where even the bare words overrun the one row, the
+   jumps stand two rows of two, all in sight, the counts back where every label with its count fits its half (card 70's
+   drawing, c-draw.mjs `wrap`: R4's own first step applied to the half); one to a row where even half a row cannot hold
+   a bare label ("Outgoing" on his iPhone at 200%). The figures are Pass 0's fit.txt (the test browser's Arial): with a
+   one-figure count 60.7 / 68 / 68 / 53.4, bare 43.4 / 57.3 / 57.3 / 42.7. Pass A's three looks above stand unchanged. */
+describe('Pass C1 — the fourth look: two rows of two, then one to a row (his D3126)', () => {
+  const FULL = [60.7, 68, 68, 53.4], BARE = [43.4, 57.3, 57.3, 42.7]
+  const look = (full: number[], bare: number[], row: number, gap = 6) => phoneLook({ full, bare, row, gap })
+  it('card 70 at 150% on his iPhone (a row of 194): two rows of two, the counts back — each a half, 94', () => {
+    expect(look(FULL, BARE, 194)).toEqual({ look: 'two', widths: [94, 94, 94, 94] })
+  })
+  it('card 70 at 200% on his iPhone (a row of 127): two rows of two, no counts — each half, 60.5, holds "Outgoing" bare', () => {
+    expect(look(FULL, BARE, 127)).toEqual({ look: 'two-bare', widths: [60.5, 60.5, 60.5, 60.5] })
+  })
+  it('the 375 phone at 200% (a row of 114): half (54) cannot hold "Outgoing" bare (57.3) — one to a row, the counts back (68 fits 114)', () => {
+    expect(look(FULL, BARE, 114)).toEqual({ look: 'one', widths: [114, 114, 114, 114] })
+  })
+  it('one to a row with no counts where even the whole row cannot hold a label with its count', () => {
+    expect(look([40, 70, 40, 40], [30, 50, 30, 30], 60)).toEqual({ look: 'one-bare', widths: [60, 60, 60, 60] })
+  })
+  it('one pixel either side of the third look\'s edge: the bare words filling the row exactly stay one row; a pixel less — two rows', () => {
+    const bare = [40, 50, 50, 40], full = bare.map(w => w + 30)
+    expect(look(full, bare, 198).look, '180 + 18 = 198').toBe('bare')
+    expect(look(full, bare, 197).look).toBe('two')
+  })
+  it('one pixel either side of the counts\' edge in two rows: every label with its count fits its half → counts; one pixel over → none', () => {
+    const bare = [60, 70, 70, 60]
+    expect(look([80, 86, 86, 80], bare, 178).look, 'half (178 − 6) / 2 = 86').toBe('two')
+    expect(look([80, 87, 86, 80], bare, 178).look).toBe('two-bare')
+  })
+  it('one pixel either side of the half: the widest bare label exactly half — two rows; a pixel over — one to a row', () => {
+    const full = [90, 90, 90, 90]
+    expect(look(full, [50, 70, 60, 50], 146).look, 'half (146 − 6) / 2 = 70').toBe('two-bare')
+    expect(look(full, [50, 71, 60, 50], 146).look).toBe('one')
+  })
+  it('three jumps the same way: two to a row, the third under the first, each a half', () => {
+    expect(look([60.7, 68, 53.4], [43.4, 57.3, 42.7], 127)).toEqual({ look: 'two-bare', widths: [60.5, 60.5, 60.5] })
+  })
+  it('two jumps: where the bare pair overruns the row, one cannot fit its half — one to a row', () => {
+    expect(look([60.7, 53.4], [43.4, 42.7], 80).look).toBe('one')
+  })
+})
+
 describe('Pass A — the lit jump by place (R7 point 3) — changes at his question B (U6)', () => {
   /* 142's desktop page as the questions kit measured it (q2-mid-d.txt, q2-rec-d.txt): the bar's foot 57, the screen 864,
      the whole travel 3014 */

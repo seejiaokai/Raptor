@@ -19,7 +19,7 @@ import * as K from '../test-support/msq-guard-testkit'
 import { AdminPage, CATS } from './AdminPage'
 import { useVersion } from './useStore'
 import { HOOKS } from '../engine/hooks'
-import { accountsLoad, requestAccess, unseenRequests } from '../state/accounts'
+import { accountsLoad, requestAccess, unseenRequests, addPersonAndAccount } from '../state/accounts'
 import { unitsLoad } from '../state/units'
 import { notify } from '../state/store'
 import { archivePerson, restoreArchivedPerson, postOut, undoPostOut } from '../leavewar/sync'
@@ -209,13 +209,18 @@ describe('Pass B — the list under "Users" (R2; §4; answer C, D3104)', () => {
 })
 
 describe('Pass B — where the list is never drawn (R2, R7 point 0; the security reader\'s cases, D1411)', () => {
-  it('at a phone\'s width: no list on Admin\'s first screen, none once Users is drilled into, and no jump the keys can reach', async () => {
+  /* U6 — D2652 way A (Pass C1 re-points the second half): Pass B wrote "no jump the keys can reach" once Users is drilled
+     into, before the phone had its own row. Now the phone's row of jumps stands under the search there (R4) — still no
+     list in the column, and no jump anywhere but that row; on Admin's first screen still none at all. */
+  it('at a phone\'s width: no list on Admin\'s first screen and no jump the keys can reach; drilled into Users, still no list in the column — the only jumps the phone\'s row under the search', async () => {
     kestrel149()
     HOOKS.isPhone = () => true
     const a = admin()
     expect([a.list(), a.$$('[data-jump]').length]).toEqual([null, 0])
     await a.press(a.cat('Users'))
-    expect([a.list(), a.$$('[data-jump]').length]).toEqual([null, 0])
+    expect(a.list()).toBeNull()
+    expect(a.$$('[data-jump]').length, 'the phone\'s row: four jumps').toBe(4)
+    expect(a.$$('[data-jump]').every(b => !!b.closest('#accTop .od-jumps'))).toBe(true)
   })
   it('the window drawn under 821px while the list stands: the list goes, and back over 821 it is drawn again, nothing held', async () => {
     kestrel149()
@@ -707,5 +712,186 @@ describe('Pass B — the stylesheet, read as text', () => {
   it('a lit jump wears the filter chip\'s "on" colours; a grey one 38%', () => {
     expect(rule(css, '#page-admin .adm-jump.on')).toBe('background:rgba(59,198,232,.16);color:var(--accent);border-color:rgba(59,198,232,.6)')
     expect(rule(css, '#page-admin .adm-jump.off')).toMatch(/opacity:\.38/)
+  })
+})
+
+/* ================================================================ PASS C1 — A PHONE: THE ROW OF JUMPS AND ITS LOOKS
+   The brief §5 Pass C1, §7 "Pass C1 — a phone (V36)", decision 6 as Pass 0 §8 answer 1 confirmed it, §3 R4 with his D3126
+   (card 70: two rows of two, then one to a row), D3125 (no spoken names or words — the brief's "the fourth with its full
+   name for a screen reader" is void). Not yet pinned (C2's). jsdom draws no layout, so the widths the row measures are
+   handed to it (`widths`, below): each measuring copy's width from its words, the row's width as given. */
+const PHONE_ROW = '#accTop .od-jumps'
+/* THE MEASURES HANDED TO THE ROW: a measuring copy of a jump `px` a letter of its words and count, plus its 4px of side
+   padding and edge; its count `px` a letter; the row `row` wide. Every other box as `layout` (or jsdom's nothing). */
+function widths(row: number, px = 10) {
+  const prior = Element.prototype.getBoundingClientRect
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    const el = this as HTMLElement
+    const w = el.matches('.od-jumps') ? row
+      : el.matches('[data-probe]') ? px * (el.textContent ?? '').length + 4
+        : el.matches('[data-probe] .od-jump-n') ? px * (el.textContent ?? '').length : null
+    if (w === null) return prior.call(this)
+    return { top: 0, bottom: 28, height: 28, left: 0, right: w, width: w, x: 0, y: 0, toJSON() { return {} } } as DOMRect
+  }
+}
+async function phoneUsers() {
+  HOOKS.isPhone = () => true
+  const a = admin()
+  await a.press(a.cat('Users'))
+  const row = () => a.$(PHONE_ROW)
+  const btns = () => a.$$(`${PHONE_ROW} > [data-jump]`)
+  return { ...a, row, btns, look: () => row()?.dataset.look, keys: () => btns().map(b => b.dataset.jump!) }
+}
+
+describe('Pass C1 — a phone: where the row stands (decision 6; R4; V36)', () => {
+  it('the jumps\' row inside the wrapper that holds the search row and the jumps — "+ Add a person" after the wrapper, outside it; no list in the column', async () => {
+    kestrel149()
+    const a = await phoneUsers()
+    const top = a.$('#accTop')!
+    const wrap = top.firstElementChild as HTMLElement
+    expect([...top.children].map(e => e.className || e.id)).toEqual(['od-topwrap', 'abtn od-addbtn'])
+    expect([...wrap.children].map(e => e.className)).toEqual(['od-findrow', 'od-jumps'])
+    expect(a.$('#accAddOpen')!.parentElement).toBe(top)
+    expect(a.list(), 'no list in the column').toBeNull()
+  })
+  it('four buttons, the words §4 gives the phone — People, Outgoing, Incoming, Others — each count its heading\'s; the fourth carries no spoken name (his D3125)', async () => {
+    kestrel149()
+    const a = await phoneUsers()
+    expect(a.btns().map(b => b.querySelector('.od-jump-w')!.textContent)).toEqual(['People', 'Outgoing', 'Incoming', 'Others'])
+    const heads = ['#accPeopleHead', '#accOutHead', '#accInHead', '#accOtherHead']
+    expect(a.btns().map(b => b.querySelector('.od-jump-n')!.textContent)).toEqual(heads.map(h => /· (\d+)$/.exec(a.$(h)!.textContent!)![1]))
+    expect(a.btns().every(b => b.tagName === 'BUTTON' && b.classList.contains('fchip'))).toBe(true)
+    expect(a.btns().some(b => b.hasAttribute('aria-label'))).toBe(false)
+    expect(a.btns()[0]!.classList.contains('on'), '"People" lit at the top').toBe(true)
+  })
+  it('three when nobody is leaving — the rest close up', async () => {
+    signInAs('kestrel')
+    expect(archivePerson('her9').bad).toBeNull()
+    expect(restoreArchivedPerson('her9', '2026-12-14')).toBe(true)
+    reload(); signInAs('kestrel'); notify()
+    const a = await phoneUsers()
+    expect(a.keys()).toEqual(['people', 'incoming', 'others'])
+  })
+  it('two when nobody is leaving or arriving', async () => {
+    signInAs('kestrel')
+    const a = await phoneUsers()
+    expect(a.keys()).toEqual(['people', 'others'])
+  })
+  it('the Add form open: "+ Add a person" gone, the jumps still there — the wrapper the top row\'s last part', async () => {
+    kestrel149()
+    const a = await phoneUsers()
+    await a.press(a.$('#accAddOpen'))
+    expect([a.$('#accAddOpen'), a.$('#accAddBlock') !== null]).toEqual([null, true])
+    expect(a.keys()).toEqual(['people', 'outgoing', 'incoming', 'others'])
+    expect(a.$('#accTop')!.lastElementChild!.className).toBe('od-topwrap')
+  })
+  it('a press on the phone\'s "Incoming": its heading asked into view, the jump lit — the same jumps part as the desktop\'s list', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE)
+    const s = spies()
+    const a = await phoneUsers()
+    await a.press(a.$(`${PHONE_ROW} > [data-jump="incoming"]`))
+    expect(s.runsTo()).toEqual([{ id: 'accInHead', o: { block: 'start', behavior: 'smooth' } }])
+    expect(a.btns().filter(b => b.classList.contains('on')).map(b => b.dataset.jump)).toEqual(['incoming'])
+  })
+})
+
+describe('Pass C1 — the looks, by the widths measured (R4; his D3126; decision 5)', () => {
+  /* the world's words and counts: People 8, Outgoing 1, Incoming 1, Others 3 — at 10px a letter, the four with their
+     counts 74 / 94 / 94 / 74 wide, without 64 / 84 / 84 / 64 */
+  const cases: [string, number, string][] = [
+    ['every one fits an equal share (share 94.5)', 396, 'equal'],
+    ['one over its share, all with counts fit the row (354 of 360)', 360, 'words'],
+    ['with counts they overrun, the bare words fit (314 of 320)', 320, 'bare'],
+    ['the bare words overrun; each with its count fits a half (94 of 194)', 194, 'two'],
+    ['a half holds each bare label, not with its count (84 of 180 − 6 / 2 = 87)', 180, 'two-bare'],
+    ['half a row cannot hold "Outgoing" bare (84 of 160 → 77) — one to a row, counts back (94 of 160)', 160, 'one'],
+    ['one to a row, a label with its count wider than the row (94 of 90)', 90, 'one-bare'],
+  ]
+  for (const [why, row, look] of cases) {
+    it(`${why} → ${look}`, async () => {
+      kestrel149()
+      widths(row)
+      const a = await phoneUsers()
+      expect(a.look()).toBe(look)
+    })
+  }
+  it('judged again when a count goes 9 → 10: People with its count one letter wider — by words becomes no counts', async () => {
+    kestrel149()
+    const np = (cs: string) => ({ cs, ini: cs.slice(0, 2).toUpperCase(), seat: 'FCP', cat: 'C' })
+    signInAs('kestrel')
+    expect(addPersonAndAccount('', np('Zeta'), 'main'), 'setup: a ninth man on People').toBeNull()
+    reload(); signInAs('kestrel'); notify()
+    widths(360)
+    const a = await phoneUsers()
+    expect([a.btns()[0]!.querySelector('.od-jump-n')!.textContent, a.look()], 'premise: People 9, by words (354 of 360)').toEqual(['9', 'words'])
+    await act(async () => { expect(addPersonAndAccount('', np('Yank'), 'main')).toBeNull(); notify() })
+    expect([a.btns()[0]!.querySelector('.od-jump-n')!.textContent, a.look()], 'People 10: 364 of 360').toEqual(['10', 'bare'])
+  })
+  it('judged again when the row\'s width changes (the phone turned, the page zoomed): a resize with a narrower row', async () => {
+    kestrel149()
+    widths(396)
+    const a = await phoneUsers()
+    expect(a.look()).toBe('equal')
+    widths(194)
+    await act(async () => { window.dispatchEvent(new Event('resize')) })
+    expect(a.look()).toBe('two')
+  })
+  it('a search: the hidden groups\' buttons grey where they stand — none added or removed, the same order; their look unchanged', async () => {
+    kestrel149()
+    widths(396)
+    const a = await phoneUsers()
+    await act(async () => { fireEvent.change(a.$('#accFind')!, { target: { value: 'Hun' } }) })
+    expect(a.keys()).toEqual(['people', 'outgoing', 'incoming', 'others'])
+    expect(a.btns().map(b => b.classList.contains('off'))).toEqual([true, true, true, false])
+    expect(a.btns().map(b => b.querySelector('.od-jump-n')!.textContent), 'counts whole').toEqual(['8', '1', '1', '3'])
+    expect(a.look()).toBe('equal')
+  })
+})
+
+describe('Pass C1 — the stylesheet, read as text (decision 6 b; R4)', () => {
+  /* (the file's name built, not written whole: Vite rewrites a literal `new URL('./postout.css', …)` into the bundled
+     stylesheet's address, which is no file) */
+  const name = ['postout', 'css'].join('.')
+  const css = readFileSync(fileURLToPath(new URL('./' + name, import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const phone = [...css.matchAll(/@media \(max-width:820px\)\{([\s\S]*?)\n\}/g)].map(m => m[1]).join('\n')
+  const rule = (src: string, sel: string) => {
+    const i = src.indexOf(sel + '{')
+    expect(i, `a rule for ${sel}`).toBeGreaterThan(-1)
+    return src.slice(i + sel.length + 1, src.indexOf('}', i))
+  }
+  it('at a desktop\'s width the wrapper is no box — the search, Filter and "+ Add a person" one row as before', () => {
+    const outside = css.replace(/@media[^{]*\{[\s\S]*?\n\}/g, '')
+    expect(rule(outside, '#page-admin .od-topwrap')).toBe('display:contents')
+  })
+  it('at a phone\'s width the top row is no box and the wrapper is: the button full width, 8 above it, 12 under the last of them — so the Add form\'s −2 still means 10', () => {
+    expect(rule(phone, '#page-admin #accTop')).toBe('display:contents')
+    expect(rule(phone, '#page-admin .od-topwrap')).toBe('display:block')
+    expect(rule(phone, '#page-admin .od-addbtn')).toMatch(/display:block;width:100%;margin:8px 0 12px/)
+    expect(rule(phone, '#page-admin .od-topwrap:last-child')).toBe('margin-bottom:12px')
+    expect(rule(css, '#page-admin .od-add')).toBe('margin-top:-2px')
+  })
+  it('the row: 8 under the search, the app\'s filter chip 28 high, 6 apart, 2px each side, the count paler; grey 38%', () => {
+    expect(rule(css, '#page-admin .od-jumps')).toMatch(/display:flex;gap:6px;margin-top:8px/)
+    expect(rule(css, '#page-admin .od-jump')).toMatch(/height:28px;padding:0 2px;.*gap:4px;white-space:nowrap/)
+    expect(rule(css, '#page-admin .od-jump .od-jump-n')).toMatch(/opacity:\.6/)
+    expect(rule(css, '#page-admin .od-jump.off')).toMatch(/opacity:\.38/)
+  })
+  it('the looks: equal shares; by words; no counts; two rows of two (D3126), the counts back or not; one to a row', () => {
+    expect(rule(css, '#page-admin .od-jumps[data-look="equal"]>.od-jump')).toMatch(/flex:1 1 0/)
+    expect(rule(css, '#page-admin .od-jumps:is([data-look="words"],[data-look="bare"])>.od-jump')).toMatch(/flex:0 0 auto/)
+    expect(rule(css, '#page-admin .od-jumps[data-look^="two"]')).toMatch(/display:grid;grid-template-columns:1fr 1fr/)
+    expect(rule(css, '#page-admin .od-jumps[data-look^="one"]')).toMatch(/display:grid;grid-template-columns:1fr/)
+    expect(rule(css, '#page-admin .od-jumps:is([data-look="bare"],[data-look$="-bare"])>.od-jump>.od-jump-n')).toBe('display:none')
+  })
+  /* (found by the first browser run of Pass C1: the measuring copy stands inside the row, and a look's rule written for
+     any jump inside the row — a space, not `>` — squeezed the copy to 6px under the equal look, so every width read was
+     wrong; at 100% the look came out right by luck) */
+  it('every look\'s rule reaches the row\'s own buttons alone, never the hidden measuring copy — which keeps each jump at its words\' width, its count shown', () => {
+    const lookRules = [...css.matchAll(/([^{}]*\[data-look[^{]*)\{/g)].map(m => m[1]!.trim())
+    expect(lookRules.length, 'premise: the looks\' rules').toBeGreaterThan(3)
+    for (const sel of lookRules) expect(sel, sel).not.toMatch(/\]\)? \.od-jump/)
+    expect(rule(css, '#page-admin .od-jumps>.od-jumps-probe>.od-jump')).toBe('flex:0 0 auto')
+    expect(rule(css, '#page-admin .od-jumps>.od-jumps-probe')).toMatch(/position:absolute;.*width:0;height:0;overflow:hidden;visibility:hidden/)
   })
 })

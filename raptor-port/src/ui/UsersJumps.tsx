@@ -5,10 +5,14 @@
    The small jumps part: it reads the page's one view (usersfilter-model.ts jumpsOf — never a second count) and owns only
    its own state — the hold, the place, the run and its white — so a change of the lit jump or of the white draws the
    list and one heading's mark, never the page's rows (decision 2). UsersPanel draws it into the Users entry's card
-   through a portal, at a desktop's width only, on every Admin page (D3104). */
+   through a portal, at a desktop's width only, on every Admin page (D3104).
+   ON A PHONE (Pass C1 — the brief's §5 Pass C1, decision 6, R4; his D3126, card 70) the same part draws its other look:
+   the row of jumps under the search, inside the top row's wrapper (UsersPanel), while Users is on his screen; its look
+   chosen from the widths it measures (usersfilter-model.ts phoneLook — never a screen width, decision 5). Not yet pinned
+   (Pass C2). */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HOOKS } from '../engine/hooks'
-import { litByPlace, litJump, holdStands, type Jump, type JumpKey } from './usersfilter-model'
+import { litByPlace, litJump, holdStands, phoneLook, type Jump, type JumpKey, type PhoneLook } from './usersfilter-model'
 
 /* each jump's heading — R5's and R7's one element a group: "People · n"'s own heading and the three folding headings
    (UsersPanel's GroupHead) */
@@ -36,8 +40,25 @@ const calm = (): boolean => !!window.matchMedia?.('(prefers-reduced-motion: redu
 const barOf = (): number => parseFloat(document.documentElement.style.getPropertyValue('--topbar-h')) || 0
 const rowOf = (): number => document.getElementById('accTop')?.getBoundingClientRect().height ?? 0
 /* THE FOOT OF WHAT IS PINNED (R5) — on a desktop the top bar and the stuck top row's band; one number, read where it is
-   needed, so R5's stopping line (the root's pad + a heading's G) and R7's line are the same line */
-const pinFoot = (): number => barOf() + rowOf() + BAND_EXTRA
+   needed, so R5's stopping line (the root's pad + a heading's G) and R7's line are the same line. On a phone (`row`) the
+   bar alone until Pass C2 pins the search and the jumps' rows (their height then joins it) */
+const pinFoot = (row: boolean): number => (row ? barOf() : barOf() + rowOf() + BAND_EXTRA)
+
+/* THE PHONE'S LOOK, MEASURED (R4, decision 5; his D3126): each jump's width with its count and without, as the row draws
+   the app's chip — read off a hidden measuring copy of the row, each jump at its own words' width — and the row's own
+   width. None while the row has no width (the page hidden): the look stands as it was. */
+function measureRow(el: HTMLElement): { full: number[]; bare: number[]; row: number; gap: number } | null {
+  const row = el.getBoundingClientRect().width
+  if (!(row > 0)) return null
+  const full: number[] = [], bare: number[] = []
+  for (const c of el.querySelectorAll<HTMLElement>('[data-probe]')) {
+    const w = c.getBoundingClientRect().width
+    const n = c.querySelector<HTMLElement>('.od-jump-n')?.getBoundingClientRect().width ?? 0
+    const between = parseFloat(getComputedStyle(c).columnGap) || 0
+    full.push(w); bare.push(w - n - between)
+  }
+  return { full, bare, row, gap: parseFloat(getComputedStyle(el).columnGap) || 6 }
+}
 
 /* THE PAGE'S OWN PLACES WHILE ADMIN → USERS IS ON A DESKTOP'S SCREEN (R5; his D3102; Pass 0 §8 answers 1 and 2):
    - THE ROOT'S PAD — the bar plus the stuck band, on the root element, so the run, the bell's landing, the Add form's own
@@ -91,7 +112,7 @@ const keysAt = (k: JumpKey): HTMLElement | null =>
   k === 'people' ? document.getElementById(JUMP_HEAD.people) : document.querySelector<HTMLElement>(`#${JUMP_HEAD[k]} button.od-fold`)
 /* THE LIT JUMP BY PLACE, READ FROM THE PAGE AS IT STANDS (R7 point 3 — usersfilter-model.ts litByPlace, the interim of
    his question B as he answered it, D3103): the live jumps' headings, the pinned foot, the window's height and the travel */
-function placeNow(jumps: Jump[]): JumpKey | null {
+function placeNow(jumps: Jump[], row: boolean): JumpKey | null {
   const heads = jumps.filter(j => j.onPage && j.shows).flatMap(j => {
     const el = document.getElementById(JUMP_HEAD[j.key])
     const r = el?.getBoundingClientRect()
@@ -99,7 +120,7 @@ function placeNow(jumps: Jump[]): JumpKey | null {
   })
   const screen = window.innerHeight
   const travel = Math.max(0, document.documentElement.scrollHeight - screen)
-  return litByPlace({ heads, pinFoot: pinFoot(), screen, left: Math.max(0, travel - window.scrollY), travel })
+  return litByPlace({ heads, pinFoot: pinFoot(row), screen, left: Math.max(0, travel - window.scrollY), travel })
 }
 /* a turn of the wheel, a finger dragged or a key that scrolls, aimed at the page itself — not inside the Filter panel, the
    left column or a box he is typing in (R7 point 2) */
@@ -128,13 +149,16 @@ const noFrame = (n: number): void => { if (typeof cancelAnimationFrame === 'func
 export function UsersJumps(p: {
   jumps: Jump[]; onUsers: boolean; openUsers?: () => void; openFold: (k: JumpKey) => void
   landing: { seq: number; key: JumpKey | null } | null
+  /* the phone's look — the row under the search (Pass C1) — in place of the desktop's list */
+  row?: boolean
 }) {
   const drawn = p.jumps.filter(j => j.onPage)
+  const row = !!p.row
   const [hold, setHoldState] = useState<JumpKey | null>(null)
   const [place, setPlace] = useState<JumpKey | null>(null)
   const [, setAsked] = useState(0)
   /* what the window's listeners and the timers read, kept as the last draw left it */
-  const now = useRef({ jumps: p.jumps, onUsers: p.onUsers, hold: null as JumpKey | null })
+  const now = useRef({ jumps: p.jumps, onUsers: p.onUsers, hold: null as JumpKey | null, row })
   const run = useRef<Run>({ ...NO_RUN, timers: [] })
   /* a press's run, asked of the page once it is drawn (the fold it opened) — never a scroll of a page still hidden */
   const ask = useRef<{ seq: number; key: JumpKey; keys: boolean } | null>(null)
@@ -218,14 +242,37 @@ export function UsersJumps(p: {
   if (landSeq && landSeq !== landSeen) { setLandSeen(landSeq); setHoldState(p.landing?.key ?? null) }
   else if (hold && !holdStands(hold, p.jumps)) setHoldState(null)
   /* kept for the window's listeners and the timers */
-  useLayoutEffect(() => { now.current.jumps = p.jumps; now.current.onUsers = p.onUsers; now.current.hold = hold })
+  useLayoutEffect(() => { now.current.jumps = p.jumps; now.current.onUsers = p.onUsers; now.current.hold = hold; now.current.row = row })
   /* JUDGED AGAIN AFTER EVERY DRAW OF THE PAGE (R7) — a fold, a search, a row opened, an Undo move a heading with no scroll —
      and only while Users is on his screen (R7 point 0) */
   useLayoutEffect(() => {
     if (!p.onUsers) return
-    const at = placeNow(p.jumps)
+    const at = placeNow(p.jumps, row)
     if (at !== place) setPlace(at)
   })
+  /* THE PHONE'S LOOK JUDGED AGAIN (R4: "whenever a count, the set of jumps, the row's width or the font changes — never
+     only once"): after every draw (a count, a jump gone or come — each a draw), before the screen is painted, so no other
+     look is ever seen first; and when the row's width changes (the phone turned, the page zoomed — the row's own watcher,
+     and the window's resize where a browser has none) or a font finishes loading */
+  const rowEl = useRef<HTMLDivElement | null>(null)
+  const [look, setLook] = useState<PhoneLook>('equal')
+  const judgeLook = () => {
+    const m = rowEl.current && measureRow(rowEl.current)
+    if (m) { const l = phoneLook(m).look; setLook(was => (was === l ? was : l)) }
+  }
+  useLayoutEffect(() => { if (row) judgeLook() })
+  useEffect(() => {
+    const el = rowEl.current
+    if (!row || !el) return
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => judgeLook()) : null
+    ro?.observe(el)
+    window.addEventListener('resize', judgeLook)
+    const fonts = (document as Document & { fonts?: FontFaceSet }).fonts
+    fonts?.addEventListener?.('loadingdone', judgeLook)
+    void fonts?.ready?.then(() => judgeLook())
+    return () => { ro?.disconnect(); window.removeEventListener('resize', judgeLook); fonts?.removeEventListener?.('loadingdone', judgeLook) }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- set up once a row: judgeLook reads the row and sets the look alone
+  }, [row])
   /* the run asked once the page is drawn: the browser's own smooth scroll to the heading, to its start (the root's pad and
      the heading's G stop it under what is pinned); with less motion there at once, and the white at the press. After a
      press by the keys the keys move to the heading reached, asking no scroll of their own (R10) */
@@ -265,7 +312,7 @@ export function UsersJumps(p: {
   useEffect(() => {
     const read = () => {
       if (frame.current) return
-      frame.current = nextFrame(() => { frame.current = 0; if (now.current.onUsers) setPlace(placeNow(now.current.jumps)) })
+      frame.current = nextFrame(() => { frame.current = 0; if (now.current.onUsers) setPlace(placeNow(now.current.jumps, now.current.row)) })
     }
     const onScroll = () => {
       if (!now.current.onUsers) return
@@ -295,6 +342,39 @@ export function UsersJumps(p: {
   }, [])
 
   const lit = litJump({ onUsers: p.onUsers, jumps: drawn, hold, place })
+  /* one jump's press: by the keys or by a pointer (R10) — the same on both looks */
+  const pressOf = (k: JumpKey) => ({
+    onPointerDown: () => { via.current = 'pointer' },
+    onKeyDown: (e: { key: string }) => { if (e.key === 'Enter' || e.key === ' ') via.current = 'keys' },
+    onClick: (e: { detail: number }) => { const keys = via.current ? via.current === 'keys' : e.detail === 0; via.current = null; press(k, keys) },
+  })
+  if (row) {
+    /* THE PHONE'S ROW (R4; D2652 N13 f, g; the drawings j6-p-149, s2-08, s2-09, s2-11-p-375-*, card 70's c70-wrap-*): the
+       app's filter chip, the phone's short words ("Others"), the count after the word, paler; lit, the chip's own "on"
+       look; grey where the search hides its group, still in the keys' reach and doing nothing (R9). The look is the
+       row's `data-look` (postout.css). After it, a hidden measuring copy: each jump at its own words' width, with its
+       count, read by measureRow (above) — spans, never buttons, so nothing of it is pressed or reached by the keys. */
+    return (
+      <div className="od-jumps" data-look={look} ref={rowEl}>
+        {drawn.map(j => {
+          const on = j.key === lit, off = !j.shows
+          return (
+            <button key={j.key} type="button" className={'fchip od-jump' + (on ? ' on' : '') + (off ? ' off' : '')} data-jump={j.key}
+              aria-current={on ? 'location' : undefined} aria-disabled={off || undefined} {...pressOf(j.key)}>
+              <span className="od-jump-w">{j.short}</span><span className="od-jump-n">{j.count}</span>
+            </button>
+          )
+        })}
+        <span className="od-jumps-probe">
+          {drawn.map(j => (
+            <span key={j.key} className="fchip od-jump" data-probe={j.key}>
+              <span className="od-jump-w">{j.short}</span><span className="od-jump-n">{j.count}</span>
+            </span>
+          ))}
+        </span>
+      </div>
+    )
+  }
   return (
     // (no spoken name of its own for the list: his D3124 — "I'm not building a screen reader function")
     <ul className="adm-jumps">
@@ -304,10 +384,7 @@ export function UsersJumps(p: {
           <li key={j.key}>
             {/* a grey jump stays in the keys' reach and does nothing (R9: it never leaves or moves for a search) */}
             <button type="button" className={'adm-jump' + (on ? ' on' : '') + (off ? ' off' : '')} data-jump={j.key}
-              aria-current={on ? 'location' : undefined} aria-disabled={off || undefined}
-              onPointerDown={() => { via.current = 'pointer' }}
-              onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') via.current = 'keys' }}
-              onClick={e => { const keys = via.current ? via.current === 'keys' : e.detail === 0; via.current = null; press(j.key, keys) }}>
+              aria-current={on ? 'location' : undefined} aria-disabled={off || undefined} {...pressOf(j.key)}>
               <span className="adm-jump-w">{j.words}</span>{' '}<span className="adm-jump-n">{j.count}</span>
             </button>
           </li>

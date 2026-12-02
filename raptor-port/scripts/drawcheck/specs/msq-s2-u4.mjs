@@ -204,10 +204,13 @@ async function neutral(w) {
   if (w.phone) await h.tap(); else await h.click()
   await sleep(300)
 }
-// the drawing's frame: the top row scrolled to 14px under the app's top bar
+// the drawing's frame: the top row scrolled to 14px under the app's top bar. U6 — D2652 way A (S2's step U6, Pass C1 —
+// its brief's decision 6 a): on a phone the top row is no box of its own (`display: contents`) and its box reads 0 —
+// its top is its first child's, the search row's
 async function frame(w) {
   await w.page.evaluate(() => {
-    const top = document.querySelector('#accTop').getBoundingClientRect().top
+    const t = document.querySelector('#accTop')
+    const top = (getComputedStyle(t).display === 'contents' ? t.firstElementChild : t).getBoundingClientRect().top
     let bar = 0
     for (const x of [innerWidth / 2, 20]) {
       let e = document.elementFromPoint(x, 2)
@@ -317,11 +320,22 @@ const folds = (n, rows, ruleB = true) => [
   ...(n > 1 ? [P('fold-2', 'the second squadron fold\'s heading', { sel: `${F} [data-fold]`, nth: 1 }, { sel: `${F} [data-fold]`, nth: 1 }, ['place', 'size', 'text'], { rel: 'fold-1' })] : []),
 ]
 
+/* U6 — D2652 way A (S2's step U6, Pass C1 — its brief's decision 6 a, §5 Pass C1; Pass 0's report §1 item 6): on a
+   phone the top row is no box of its own (`display: contents`, so the search and the row of jumps can stick down the
+   whole page) and holds the row of jumps under the search — his D2652 N13 f, g, the approved j6-p-149 — which these
+   drawings, older than the jumps, do not. So, on the phone only: the top row is measured by its children's outer edge
+   (lib.mjs `box: 'children'`), its place and width compared — its height gains the jumps' row and its 8 (28 + 8; U6's own
+   drawing check measures that row against its drawings); every part measured from the top row that stands below it, and
+   "+ Add a person" (its last part), measured from its foot (compare.mjs `relFoot`) — the gaps these drawings hold, D3006's
+   18 among them — while the search and Filter keep the row's top. (U5's spec carries the same.) */
+const IN_ROW = new Set(['search', 'search-words', 'filter'])
+const phoneTop = parts => parts.map(p => (p.name === 'top-row' ? { ...p, build: { sel: '#accTop', box: 'children' }, check: ['place', 'width'] }
+  : p.rel === 'top-row' && !IN_ROW.has(p.name) ? { ...p, relFoot: true } : p))
 const SHOT = 'docs/mock/2026-11-30-msq-s2-u4-questions/u4-draw.mjs'
 const both = (id, title, shot, reach, parts) => ['d', 'p'].map(d => ({
   id: `${id}-${d}`, title: `${title}, ${d === 'd' ? 'desktop' : 'iPhone (WebKit)'}`,
   ...(d === 'p' ? { phone: true, engine: 'webkit' } : {}),
-  drawing: { script: SHOT, shot: shot.replace('{d}', d) }, reach, parts,
+  drawing: { script: SHOT, shot: shot.replace('{d}', d) }, reach, parts: d === 'p' ? phoneTop(parts) : parts,
 }))
 
 export default {

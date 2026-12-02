@@ -2547,8 +2547,13 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
           "+ Add a person" one row at the very top, above "Waiting for access", so an admin never scrolls down to add
           people (D2599); on a phone the search and Filter one row, the button full width under them (postout.css). The
           search still filters what it filtered beside "People" (the Admin → Users section makes it filter every group).
-          On a desktop it stays under the top bar while the list scrolls (his D3102 — 15-admin-help.css #accTop). */}
+          On a desktop it stays under the top bar while the list scrolls (his D3102 — 15-admin-help.css #accTop).
+          THE WRAPPER (S2's step U6, Pass C1 — its brief's decision 6, as Pass 0 §8 answer 1 confirmed it): the search row
+          and, on a phone, the row of jumps under it (R4 — ui/UsersJumps.tsx, its phone look, while Users is on his
+          screen), then "+ Add a person" outside it. At a desktop's width the wrapper is no box, so the three stay one row;
+          at a phone's width the top row is no box and the wrapper is, laid out as the section's own child (postout.css). */}
       <div className="od-top" id="accTop">
+        <div className="od-topwrap">
         {/* the search and, beside it, the Filter button and its panel (D2335 — picture nfa) */}
         <div className="od-findrow">
           {/* the app's line magnifier, as in every search box (owner D1127, 21 Oct 26 — never the coloured emoji) */}
@@ -2563,6 +2568,8 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
               setFolds(fo => (Object.keys(fo.q).length ? { ...fo, q: {} } : fo))
             }} /></div>
           <UsersFilterBox f={filt} onChange={setFilt} unit={unit} cats={view.cats} />
+        </div>
+        {!wide && shown && <UsersJumps row jumps={jumps} onUsers={shown} openFold={openFold} landing={landing} />}
         </div>
         {/* not on the page while the form is open — the search widens into its place (D2726, D2729 Q10) */}
         {!adding && <button type="button" className="abtn od-addbtn" id="accAddOpen" ref={openRef}

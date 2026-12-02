@@ -59,6 +59,32 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
 #page-admin .od-top .od-findrow{flex:1 1 auto}
 #page-admin .od-top .od-find{flex:1 1 auto;margin-left:0}
 #page-admin .od-addbtn{flex:0 0 auto;height:36px;box-sizing:border-box;white-space:nowrap}
+/* THE TOP ROW'S WRAPPER (S2's step U6, Pass C1 — its brief's decision 6, as Pass 0 §8 answer 1 confirmed it): the search
+   row and, on a phone, the row of jumps under it; "+ Add a person" after it. At a desktop's width it is no box, so the
+   search, Filter and "+ Add a person" stay one row exactly as before (the phone's own rules, below). */
+#page-admin .od-topwrap{display:contents}
+/* THE PHONE'S ROW OF JUMPS (U6 Pass C1 — R4; his D2652 N13 f, g, D2730 Q2, D3126; the nav report §6; the drawings
+   j6-p-149, s2-08, s2-09, s2-11-p-375-*, card 70's c70-wrap-*): 8 under the search row, the app's filter chip 28 high,
+   6 apart, 2px each side (the nav report: at the chip's own side padding the four do not fit 328), the count after the
+   word, paler; lit, the chip's own "on" look (.fchip.on); grey where the search hides its group, 38% (as the desktop's
+   list). Its look is measured, never a screen width (ui/UsersJumps.tsx; usersfilter-model.ts phoneLook): equal shares;
+   each as wide as its words; no counts (the headings keep them); two rows of two — the counts back where every one fits
+   its half — and one to a row (his D3126). The measuring copy is hidden and clipped, so it never widens the page; it
+   stands inside the row, so every look's rule reaches the row's own buttons alone (`>`) — never the copy, which must
+   keep each jump at its own words' width with its count whatever the look (the first browser run of Pass C1 found the
+   copy squeezed to 6px by the equal look's rule). */
+#page-admin .od-jumps{display:flex;gap:6px;margin-top:8px;position:relative;min-width:0}
+#page-admin .od-jump{height:28px;padding:0 2px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;min-width:0}
+#page-admin .od-jump .od-jump-n{font-variant-numeric:tabular-nums;opacity:.6}
+#page-admin .od-jump.off{opacity:.38;cursor:default}
+#page-admin .od-jump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#page-admin .od-jumps[data-look="equal"]>.od-jump{flex:1 1 0}
+#page-admin .od-jumps:is([data-look="words"],[data-look="bare"])>.od-jump{flex:0 0 auto}
+#page-admin .od-jumps[data-look^="two"]{display:grid;grid-template-columns:1fr 1fr}
+#page-admin .od-jumps[data-look^="one"]{display:grid;grid-template-columns:1fr}
+#page-admin .od-jumps:is([data-look="bare"],[data-look$="-bare"])>.od-jump>.od-jump-n{display:none}
+#page-admin .od-jumps>.od-jumps-probe{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;display:flex;gap:6px}
+#page-admin .od-jumps>.od-jumps-probe>.od-jump{flex:0 0 auto}
 /* "WAITING FOR ACCESS" STRAIGHT UNDER THE TOP ROW (S2's step U4 — the drawing s2-10-*-waiting, D1494, D1495; chat 198's
    measure: its heading stood about 6px nearer the top row than drawn): 18 above it, which takes the top row's own 12
    into it (the two margins meet), so 6 more. On the Waiting heading alone and only where it follows the top row — never
@@ -183,10 +209,16 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
   #page-admin .od-findrow .od-find{flex:1 1 auto}
   #page-admin .od-fpanel{left:0;width:auto}
   #page-admin .od-head{flex-wrap:wrap}
-  /* the top row on a phone: the search and Filter one row, "+ Add a person" full width under them (drawing s2-10-p) */
-  #page-admin .od-top{flex-wrap:wrap}
-  #page-admin .od-top .od-findrow{flex:1 1 100%}
-  #page-admin .od-addbtn{flex:1 1 100%}
+  /* the top row on a phone: the search and Filter one row, "+ Add a person" full width under them (drawing s2-10-p).
+     U6 Pass C1 (decision 6, as Pass 0 §8 answer 1 confirmed it): the top row is no box here, so its wrapper — the search
+     row and the row of jumps — is laid out as the Users section's own child (Pass C2 pins it down the whole page). The
+     row's own layout goes with its box, so each piece is built again on the children, every figure as before (Pass 0
+     §3 T, measured): the button full width at its 36, 8 above it, 12 under the last of them — the Add form's −2 against
+     that 12 still 10, and the first line under the row still 18 (D3006: its 18 takes the 12 into it). */
+  #page-admin #accTop{display:contents}
+  #page-admin .od-topwrap{display:block}
+  #page-admin .od-addbtn{display:block;width:100%;margin:8px 0 12px}
+  #page-admin .od-topwrap:last-child{margin-bottom:12px}
   #page-admin .od-rc{display:none}
   #page-admin .od-rw{display:inline}
   #page-admin .od-c{flex-basis:46px}
