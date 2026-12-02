@@ -320,6 +320,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [OPUS-SECOND-READ-GUIDE] — the checking guide's line on when a second, blind Opus read is run: decided (D595), not written — it waits for Astra's and Sol's reads (D70) when ChatGPT is back, then his approval; and whether it still earns its place then.
 
 **Documents and guides**
+- [NO-SCREEN-READER-SWEEP] — the guides' lines asking that a screen reader be told things in words, set aside by his D3125 — a working-guide change, read before it goes live.
 - [RULE-FILE-LESSONS] — six lessons for the rule files and the steps for recording a ruling — his word.
 - [DOC-POINTERS-CODE] — three code comments in the rules engine are out of date (two point at the project guide's old headings; one says the change history clears on reload), each with the engine's next behaviour change (D1537); the rest re-pointed, live 14 Nov 26 (pull request 769).
 - [WORD-LIST] — the app's word list LIVE 10 Nov 26 (pull request 739); left open only while the general rules name it with [SKILL-FUSION].
@@ -380,6 +381,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [NO-SCREEN-READER-SWEEP] The guides still ask for spoken words his D3125 set aside (3 Dec 26, chat 235) — OPEN
+
+**What:** his D3125 (3 Dec 26, "Whole app"): the app is not built for screen readers — no spoken names or words are written, reviewed, tested or put to him; those built stay. Lines that still ask for them: `.claude/rules/ui-design.md` (the note rule's "a screen reader is told in words"), `raptor-port/docs/design-practices.md` §4's mark ("A screen reader is told the same thing in words"; "what a screen reader is told") and its line "A control drawn from a picture or a glyph has a spoken name"; and any walk or reader brief kit that checks spoken names (search `screen reader`, `aria-label`, `spoken` under `raptor-port/docs/` and `.claude/`). **To do:** each line reworded or struck, nothing else changed, as a working-guide change: read by Astra and a fresh blind Opus for meaning, live on his "merge live". Until then D3125 wins over those lines (the later ruling, D90).
 
 ### [ROW-NOTE-OPEN-AGAIN] The "row changed" note tells him to open a row he can no longer open — a question for him, not yet put (27 Nov 26, chat 205; the coordinator's call: kept until he asks or the step that makes it reachable, D994) — OPEN
 **When it would happen:** an admin has a man's row open on Admin → Users of a squadron he works by a Plan (Hunter, 142's admin, on 149's page with Osprey's row open, typing). At that moment 149's own admin lowers Hunter's Plan to View or takes it, or makes Hunter a member — or Hunter's own move into 149 lands and makes him a member there. The row closes and the note his D2730 approved says "Osprey’s row changed while it was open, so nothing was saved. Open it again." — but he is no longer an admin of 149, so he cannot open it again.
