@@ -517,6 +517,13 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
     comment still names `listed` for the other piece (now `carried`); fix B's Give access road is untested (same code).
 14. Lead (the walk's own tool): a note watcher must poll `#toastEl` by id — one attached only to an existing box saw
     nothing (fault 2's false positive); `docs/walk-scripts.md` to say so.
+15. Lead (seen 3 Dec 26 by chat 235's card helper, the app as it stands, outside U6): on a phone at Safari's page zoom
+    200%, each row on Admin → Users breaks its callsign a few letters a line ("Pi / st / o / n") and its details one
+    word a line — `raptor-port/docs/mock/2026-12-03-msq-s2-u6-cards/c70-wrap-z200-mid.png` (branch
+    `claude/msq-s2-u6q-235`); at 150% the rows read normally. Check the other pages' rows at 200% too.
+16. Lead (the same): on a phone at page zoom 150% and 200%, the top bar's right end runs off the screen (same picture,
+    its right edge). The whole app's bar, not Admin's alone — D1518's zoom sweep should catch it; why it did not is the
+    first question.
 **PUT TO HIM (2 Dec 26, ~06:10, chat 232's night):** 5–7 as cards 62–66 on https://claude.ai/artifact/Rc3snmPCfUQocLJz6ienU5
 (62 the open row, 63 People empty, 64 s2-14, 65 the Squadrons count — READING D3081, 66 the security reader's N1, now
 recommended "stop that Save with the same note"); U6's three questions beside them as 67–69. Sources
