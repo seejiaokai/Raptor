@@ -422,7 +422,7 @@ type StartedOn = {
   view: string          // pageUnit('schedule') at that press — the squadron in view
   actor: string | null  // who is looking: the signed-in account (a hand-made test session: null)
 }
-type OpenedOn = StartedOn & { short: boolean; home: string | null; arch: boolean; shown: Shown | null }
+type OpenedOn = StartedOn & { short: boolean; home: string | null; arch: boolean; shown: Shown | null; access: string | null }
 /* who is looking now, as `actor` holds it */
 const actorNow = (): string | null => signedInAccount()?.id ?? null
 /* THE COPY — THE ONE GUARD (U1's fourth round, chat 205; his D2404 — a guard rail before another patch). Three fix rounds
@@ -452,6 +452,13 @@ const actorNow = (): string | null => signedInAccount()?.id ?? null
    away, are followed live too while no pick is made (msq-s2-rejudge3.test.tsx §15 pins both); what it does not follow —
    which sign-in the admin's pick was made on — is held with the pick (Typed, below), and a pick whose sign-in is no
    longer his closes the row (pickCannotGo, below — the sixth round).
+   …BUT ITS SAVE COMPARES WHAT HE HELD WHEN IT OPENED (`access`, accessOf below — U6, his D3101: a Save stops with the
+   note whenever another admin changed that man while the row was open, whatever else was pressed meanwhile). Following
+   the store live, the short row had nothing to compare at its Save but the draw before it: where any redraw came between
+   another admin's change and the Save — a fold opened ("▸ 150"), a search typed and cleared — the page carried the row to
+   where he then stood (U5's R8) and its Save wrote the pick over that change, with no note (the security reader's N1 of
+   U5; Pass 0's proof, now ui/msq-s2-u6-d3101.test.tsx). So the row still SHOWS the store live, as above, and only its
+   Save asks whether his access is still what it was at the press that opened it.
    WHAT THE ADMIN TYPES OR PICKS IS NEVER THE COPY: "changed" always means the STORE differs from the copy. */
 type Shown = {
   acct: string | null; name: string; role: RolePick; on: boolean; lines: Record<string, AccessLine>; cs: string
@@ -483,6 +490,15 @@ function shownOf(pid: string, kind: RowKind): Shown | null {
   }
 }
 const sameShown = (x: Shown | null, y: Shown | null): boolean => JSON.stringify(x) === JSON.stringify(y)
+/* THE SHORT ROW'S HOLD OF HIS ACCESS (U6, his D3101 — above): his sign-in, his role as the Role box would read it (the
+   master admin mark first), whether it is switched on, and every squadron's line he holds — not only the page's: "another
+   admin changed that man" is any of them (the builder's reading of "his access"; his name, callsign and seat are not
+   access and stay out). Taken at the press that opened the row (judgedNow) and read again only at its Save; null on the
+   whole and the archived row, whose copy (`shown`) already holds all of this and is compared on every draw. */
+function accessOf(pid: string): string {
+  const a = accountOfPid(pid)
+  return JSON.stringify({ acct: a ? a.id : null, role: rolePickOf(a, a && isAdminAccount(a) ? 'admin' : 'main'), on: !!a && a.on, lines: accessLinesOf(a, pid) })
+}
 /* WHO IS LOOKING (the fourth round — the security reader's finding 1 and the fresh Fable's finding 1 of the third read,
    found blind by both): whether the signed-in person's ACCOUNT, as it stands in the store today, still makes him an admin
    of the squadron the row opened on — its own admin, a Plan holder of it, or a master admin. Hunter, working 149 by his
@@ -522,6 +538,7 @@ const judgedNow = (pid: string): OpenedOn => {
   return {
     unit, view: pageUnit('schedule'), actor: actorNow(),
     short, home: homeOn(pid, todayIso()), arch, shown: shownOf(pid, kindOf({ short, arch })),
+    access: kindOf({ short, arch }) === 'short' ? accessOf(pid) : null,
   }
 }
 /* THE SHORT ROW'S PICK AND THE LINE HE HOLDS — ONE READER FOR ITS EDITOR AND FOR THE PAGE (the fifth round): what he
@@ -859,6 +876,10 @@ function ForeignEditor(p: {
   const unsaved = shortUnsaved({ a, rolePick, picked, line: lineNow })
   const save = () => {
     if (!askAgain(p.pid, p.on, p.onClose, p.listed, p.typed)) return
+    /* (HIS ACCESS CHANGED SINCE THE ROW OPENED — by another admin, or the admin's own Undo — whatever was pressed between:
+       nothing is sent, the row closes, and the page says the one note, as askAgain's refusal does — his D3101. Asked of
+       every Save, a pick made or not: "nothing was saved" is true either way.) */
+    if (accessOf(p.pid) !== p.on.access) return p.onClose(true)
     const held = shortHeld(p.pid, unit, p.typed)
     /* (a pick made that is no longer on the sign-in he holds: his row changed while it was open) */
     if (p.typed.pick && held.picked === null) return p.onClose(true)
