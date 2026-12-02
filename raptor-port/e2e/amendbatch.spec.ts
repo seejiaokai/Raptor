@@ -681,6 +681,41 @@ test('the mouse over a changed request leaves its amendment line as it is — Ed
   }
 })
 
+/* HIS D3073 (2 Dec 26, question 18): on the board the mouse over a request's box lightens only the box's ground. The
+   box's hover was a brightness filter, which lightened its words and its amendment line with it — AL2's orange read as
+   a pale yellow near AL1's lemon. Nothing paints the line's colour after a filter, so the test reads what decides it:
+   no filter on the box, its words' and line's colours unchanged, its ground a touch lighter. */
+test('the board: the mouse over a request\'s box lightens only its ground, never its words or line (D3073)', async ({ page }) => {
+  await page.setViewportSize(DESK)
+  await login(page)
+  await go(page, 'editsched')
+  await page.evaluate(() => (window as any).openScheduler(0)); await page.waitForTimeout(700)
+  const found = await page.evaluate(() => {
+    const e = document.querySelector('#schedBoard button.sbi-ty.inpedit') as HTMLElement | null
+    if (!e) return false
+    e.setAttribute('data-alc', '2'); e.style.setProperty('--alc', '#FF9548'); e.setAttribute('data-hovt', '1')
+    e.scrollIntoView({ block: 'center' }); return true
+  })
+  expect(found, 'a request box on the board').toBe(true)
+  const el = page.locator('[data-hovt="1"]')
+  const look = () => el.evaluate(e => { const s = getComputedStyle(e); return { filter: s.filter, color: s.color, line: s.textDecorationColor, ground: s.boxShadow, dot: s.backgroundImage } })
+  await page.mouse.move(2, 2)
+  const away = await look()
+  await el.hover()
+  const over = await look()
+  expect(over.filter, 'no filter over the whole box').toBe('none')
+  expect([over.color, over.line], 'its words and its line keep their colours').toEqual([away.color, away.line])
+  expect(over.line, 'the line still AL2\'s orange').toBe('rgb(255, 149, 72)')
+  expect(over.ground, 'its ground a touch lighter').not.toBe(away.ground)
+  /* History on: the gold dot is the box's background image, and stays under the mouse */
+  await page.mouse.move(2, 2)
+  await el.evaluate(e => e.setAttribute('data-histdot', '1'))
+  const dotAway = (await look()).dot
+  expect(dotAway, 'History\'s gold dot drawn').toContain('radial-gradient')
+  await el.hover()
+  expect((await look()).dot, 'the gold dot kept under the mouse').toBe(dotAway)
+})
+
 /* HIS D3069 (2 Dec 26, question 17): on Edit Schedule the line under every emptied box is 1.5px, as an emptied time's
    (D3065) and as the board and View-only Sched draw it; an erased remark's was the word rule's 1px. */
 test('Edit Schedule: an erased remark\'s line is 1.5px, waiting and once out (D3069)', async ({ page }) => {
