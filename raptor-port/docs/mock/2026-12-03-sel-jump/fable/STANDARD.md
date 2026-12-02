@@ -195,3 +195,124 @@ opens that version — a mouse hits a 20 by 12 word easily, the pointer changes 
 The phone keeps the selector alone. That would be a shortcut that costs nothing on screen; it still needs the line to
 list every version during a look back (a change to D2970's rule), so it is his to weigh, and I would leave it out of
 this build.
+
+## His idea "A2": on a phone, "Not yet signed" left of the AL2 tag, "1 pending" left of the selector (3 Dec 26, not yet a ruling)
+
+Drawn on View-only Sched by `draw-a2.mjs`, both views each (`-issued`, `-working`):
+- `A2-phone-*`, `A2-phone375-*` — the plain case, his iPhone and the narrowest phone.
+- `A2-hard-phone-*`, `A2-hard-phone375-*` — "Not yet published" and "12 pending" (words typed in for the picture).
+- `A2-badge-phone-*` — the two-squadron count "2 (142) 6 (149)" in place of "4 X 4".
+
+**When both fit it is the best-looking phone head so far** (`A2-phone-working`): two full lines, no empty half-line, no
+extra line, and nothing below drops at all. The script confirms nothing moves between the two views in that case.
+
+**The rule a mark must obey:** it may only fill room that is already empty. If it does not fit, it must not push the AL2
+tag, the selector or the ⓘ — so it falls back to design A's place, after "AL3 waiting". Drawn that way.
+
+**Measured — the two halves are not equal.**
+
+*"N pending", left of the selector: always fits.* Room 134 on his iPhone, 107 on the narrowest phone; the count is 73
+wide, "12 pending" 79. It would fit "999 pending". On Edit Schedule the plans selector is narrower, so there is more room.
+
+*"Not yet signed", on line 1: fits on some days and not on others.* It is 81 wide; "Not yet published" is 97. The room
+between the date and the AL2 tag, by day name:
+
+| | Mon | Tue | Wed | Thu | Fri | Sat | Sun |
+|---|---|---|---|---|---|---|---|
+| his iPhone (402), the day is today | 111 | 108 | 83 | 100 | 123 | 103 | 114 |
+| his iPhone, any other day | 153 | 150 | 125 | 142 | 166 | 145 | 156 |
+| narrowest phone (375), today | 84 | 81 | **56** | **73** | 96 | **76** | 87 |
+| narrowest phone, any other day | 126 | 123 | 98 | 115 | 139 | 118 | 129 |
+
+- On his iPhone "Not yet signed" fits every day, Wednesday-today by 2px. "Not yet published" does not fit on
+  Wednesday-today.
+- On the narrowest phone, on today's day, "Not yet signed" misses on Wednesday, Thursday and Saturday and fits Tuesday
+  with nothing to spare; "Not yet published" fits none of the seven.
+- An ORIG tag is about 17 wider than "AL2", so every figure drops by that on a day still at the Original.
+- With the two-squadron count there is room for neither (67) — `A2-badge-phone-working`.
+
+So the mark would sit in the head on Monday and on the line below on Wednesday, and could change place on the same day
+when the fourth person signs ("Not yet signed" becomes the wider "Not yet published"). A mark that is in a different
+place from day to day is harder to find than one that is always in the same place.
+
+One more thing about that spot: directly left of the tag it reads "Not yet signed **AL2**" — but AL2 *is* signed; it is
+the waiting AL3 that is not. Beside "AL3 waiting" it reads true.
+
+**My recommendation, plainly: A, with A2's second half.**
+- **Take:** on a phone, "N pending" sits at the left of the selector's line. It always fits, it fills the empty
+  half-line, the count stays in the day's heading (so D171 and D338 are left alone on a phone), and it removes the extra
+  line: "Not yet signed" then fits beside "AL3 waiting" on the same line, so nothing below drops (`A2-badge-phone-working`
+  shows exactly this arrangement). Worst case — the narrowest phone with "Not yet published" — the mark wraps under the
+  line and the schedule drops 13px, as in A (`A2-hard-phone375-working`).
+- **Do not take:** "Not yet signed" on line 1. It stays after "AL3 waiting", one place on every day and every phone.
+
+**On Edit Schedule and the desktop.**
+- *Edit Schedule, phone:* yes, the same — the count left of the plans selector, "Not yet signed" after "AL3 waiting".
+- *Desktop, both pages:* no. View-only's one-line head has 51 free between the date and the tag; neither mark fits (73
+  and 81). And on a desktop design A already costs nothing: both marks sit on the "Changed in" line beside "AL3 waiting"
+  and nothing drops. So the desktop stays as drawn in the standard.
+- **That leaves one difference between a phone and a desktop:** the count is beside the selector on a phone and on the
+  "Changed in" line on a desktop. It is the price of the phone's tidier head. If he would rather have one place on every
+  device (lesson 28), the answer is plain A everywhere and a 13px drop on the phone. Rule 4 of the standard would then
+  read, for a phone: "the count sits at the left of the selector's line".
+
+Not drawn: the recommended mix on its own in the plain case (the badge picture stands in for it), and the mix on Edit
+Schedule's phone head.
+
+## Final set — everything as recommended and as since ruled (3 Dec 26)
+
+Drawn by `draw-final.mjs` on the real app: Monday really published to AL3, and in a second world to AL5, each with one
+more change waiting. Twelve pictures, `img/final-<view-issued|view-working|edit-waiting>-<al3|al5>-<desk|phone>.png`.
+All twelve were opened and looked at; no redraw was needed.
+
+**What is in them:** the standard above; "N pending" at the left of the selector's line on a phone (both pages) and on
+the "Changed in" line on a desktop; "Not yet signed" after "ALn waiting"; the "Working draft" chip and the bands gone;
+both AL chips kept (D3120); each selector with its own look, untouched (D3123); and, by his answer 27 "B" (D3124), the
+ALs of the "Changed in" line drawn as buttons.
+
+**The AL buttons — how each of my earlier worries is solved**
+- **Reading as pressable:** each AL is a small boxed button in the app's quiet button look, its word still in its
+  amendment's colour, so the line is still the colour key. Phone: 28 tall, at least 36 wide, 6 apart. Desktop: 22 tall.
+- **The Original:** it gets a grey "ORIG" button *before* the words "Changed in", so the line reads "ORIG · changed in ·
+  AL1 AL2 AL3" and the words stay true.
+- **Which one is on screen:** that button wears the app's "picked" look — a pale cyan fill and a cyan edge. The underline
+  keeps its own meaning and is not touched: solid under the newest issued AL, dotted under the one waiting. So "newest"
+  and "on screen" are two different signs and can sit on two different buttons (`final-view-working-*`: AL3 underlined,
+  "AL4 waiting" picked).
+- **The working draft:** "ALn waiting" is its button. With nothing waiting there is no such button and the selector is
+  the way to the working draft.
+
+**Two things this changes that he should hear plainly**
+- **The issued view now shows "ALn waiting"** (it has to, to be pressed). Until now the issued view never said anything
+  was waiting (D97's "never on the issued face" is about the "Not yet signed" mark, which still shows only on the
+  working draft). It does answer his first wish: a member sees at once that a change is coming, without switching.
+- **The line lists every version in every view**, a look back included — a change to D2970's rule that it stops at the
+  version looked at.
+
+**What it costs in height** (the "Changed in" line, measured)
+
+| | plain words (before) | as buttons |
+|---|---|---|
+| phone, AL3, as issued | 23 | 42 |
+| phone, AL3, working draft | 23 | 61 |
+| phone, AL5, as issued | 23 | **76** |
+| phone, AL5, working draft | 34 | **76** |
+| desktop, AL3, either view | 23 | 32 |
+| desktop, AL5, as issued | 23 | 32 |
+| desktop, AL5, working draft | 23 | 55 |
+
+At AL5 on his iPhone the line is 76 tall, about 50 more than as plain words: one row of buttons up to AL5, then "AL6
+waiting" on a second row.
+
+**What did not fit, or moves**
+- **Phone, AL3:** "Not yet signed" has no room after the "AL4 waiting" button and drops under it, so the schedule below
+  moves down 19px when the working draft is picked (`final-view-working-al3-phone`). At AL5 it sits beside "AL6 waiting"
+  and nothing moves.
+- **Desktop, AL5:** the buttons leave no room for the two marks on the same row; they take a second row in the working
+  view and the schedule below moves down 23px (`final-view-working-al5-desk`, `final-edit-waiting-al5-desk`). At AL3 they
+  fit and nothing moves.
+- In every picture the head itself — selector, tag, count, ⓘ — is in the same place in both views.
+- **From AL6 or AL7 on a phone** the buttons will take a third row. Not drawn.
+
+**Not drawn in this set:** a look at an earlier version with the buttons, the 375 phone, and a day whose newest version
+is the Original with a change waiting ("ORIG · changed in · AL1 waiting").
