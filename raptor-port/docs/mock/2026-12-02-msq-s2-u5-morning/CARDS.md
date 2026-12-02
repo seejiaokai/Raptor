@@ -10,6 +10,9 @@ Drafts. Every picture was taken by presses on the app as built today, desktop un
 Before saving, he goes up and types "hun" in the search: Hunter's open row comes up top. He clears the search.
 When: now and then — only when a row is open with an unsaved pick and he searches before saving.
 
+![m1-0](m1-0-hun-typed.png)
+*"hun" typed (boxed): Hunter's open row comes up, View picked, not saved. (Added 2 Dec 26 on his note that card 62 showed no search for Hunter.)*
+
 ![m1-a](m1-a-search-cleared.png)
 *Search cleared (boxed): the screen shows the top of the list, and no open row is in sight.*
 
