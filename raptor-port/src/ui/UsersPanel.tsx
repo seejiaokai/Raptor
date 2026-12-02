@@ -48,7 +48,7 @@ import { SESSION } from '../state/auth'
 import { me, pageUnit, adminOfUnit, isAdmin, pageOffered } from '../state/perms'
 import { todayIso, homeOn, unitById } from '../state/units'
 import {
-  usersView, withPage, NO_FILTER, NO_CHOICES, ARCHIVED, OTHERS, VIEW_ONLY, OUTGOING, INCOMING,
+  usersView, withPage, filterCount, NO_FILTER, NO_CHOICES, ARCHIVED, OTHERS, VIEW_ONLY, OUTGOING, INCOMING,
   jumpsOf, jumpFolds, landingJump,
   type UsersFilter, type UsersView, type UsersFold, type FoldChoices, type PageGroup, type GroupKey, type JumpKey,
 } from './usersfilter-model'
@@ -2535,6 +2535,11 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      a tick that empties it (his D3094: with no search a tick keeps People's lines). While a search is typed People with
      no match is not drawn at all, and the page's own line stands alone (`view.nobody`) — so there is never a second. */
   const peopleEmpty = people0.shows && people0.rows.length === 0
+  /* …AND NONE WHERE NOTHING EMPTIED IT (U6 Pass E — his D3099, 2 Dec 26, and D3127, 3 Dec 26): People with nobody in it,
+     no search and no tick (every man of the squadron coming or going), says so by its heading, "People · 0" — no line
+     under it, its two column heads kept with nothing under them (the list ends at the heads' own rule). A tick that
+     empties it keeps the line, as built (D3094). */
+  const peopleLine = peopleEmpty && filterCount(filt) > 0
   /* THE JUMPS (S2's step U6, Pass B — its brief's decisions 1–3, §3 R2, R6, R7; his D2651, D2652 way A, D3104): the list
      under "Users" in Admin's left column, drawn into the place the Admin page hands down (`jumpsAt`) through a portal, at a
      desktop's width only, on every Admin page — read from this page's own view (jumpsOf: the headings' own counts, never a
@@ -2644,7 +2649,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
       )}
       <div data-testid="acc-groups">
         {people0.shows && (peopleEmpty
-          ? <div className="acc-list od-list" id="accList"><Cols /><p className="adm-note" id="accNoMatch">Nobody matches.</p></div>
+          ? <div className="acc-list od-list" id="accList"><Cols />{peopleLine && <p className="adm-note" id="accNoMatch">Nobody matches.</p>}</div>
           : view.groups.map((g, i) => (
             <div key={g.unit}>
               <div className="acc-list od-list" id={i === 0 ? 'accList' : undefined} data-unit={g.unit}>
