@@ -793,6 +793,13 @@ ON these, don't route around them):
   block (`UsersPanel.tsx blockAt`, in `listedNow`, `stillListed` and `useOpenWorkJudged`), not his place on People; the
   two posting groups and the amber tag read one posting reader (`leavewar/sync.ts postingAheadOf`); People's rows,
   count and "Showing n of m" are the page's own men less those in Outgoing and Incoming (D3081).
+- **Admin → Users' jumps and Admin's pinned parts (U6, 3 Dec 26):** a new group on the page joins the model's one
+  `order` and so gets — or is denied — a jump there (`ui/usersfilter-model.ts jumpsOf`, the heading's own count, never a
+  second); Admin's left column is drawn from one list (`ui/AdminPage.tsx CATS`); anything pinned on Admin counts itself
+  once, in the root's `scroll-padding-top` (`ui/UsersJumps.tsx usePinnedTop`), which every scroll and the keys' lift
+  (`ui/kbscroll.ts`) read, and goes through the leak sweep (`scripts/handpass/pinned-sweep.mjs`, D1518). A squadron's
+  count as of today is one reader for Admin → Squadrons and the other squadrons' headings (`countToday` / `todayCount`,
+  through `postingAheadOf` — his D3100, D3128).
 
 **Where the wiring is a drift-seam** (two copies of one truth that a change can
 split — these are where this app's recurring bugs come from; touch one side and

@@ -1,5 +1,17 @@
 # The file map — where each source file lives and what it does
 
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass E — his answered leads D3097, D3098, D3099 with D3127, D3100 with
+D3128). **New:** the measure `docs/mock/2026-12-03-msq-s2-u6-passE/` (`pe-scroll.mjs` — a search cleared with a row open,
+on his iPhone's and his PC's size — its facts and pictures). **Changed:** `src/ui/useraccess-model.ts` (the Plan line's
+words), `src/ui/usersfilter-model.ts` (`todayCount` / `countToday` — a squadron's people as of today; the other squadrons'
+headings), `src/ui/squadrons-model.ts` (Admin → Squadrons reads `countToday`), `src/ui/UsersPanel.tsx` (the arriving man's
+tag in his fold, People empty with no line, the open row brought into view on a cleared search), `src/ui/postout.css` (the
+tag's 8px on the short row); the tests `src/ui/msq-users-row.test.tsx`, `msq-s2-u5-model.test.ts`,
+`msq-s2-u5-page.test.tsx`, `msq-s2-u6-page.test.tsx`. **Named here, made earlier in U6 (D3101 and Pass A, 3 Dec 26):**
+`src/ui/msq-s2-u6-d3101.test.tsx` (a Save on the short row after another admin changed the man), `src/ui/msq-s2-u6-model.test.ts`
+(the jumps' model); U6's reports `docs/superpowers/briefs/2026-12-03-msq-s2-u6-{pass0,build}-report.md`; the cards 70–73
+drawn on the running app, `docs/mock/2026-12-03-msq-s2-u6-cards/`.
+
 3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass C2 after the leak check). **New:** U6's drawing-check spec
 `scripts/drawcheck/specs/msq-s2-u6.mjs` (the questions kit's own drawing replayed on its build, four states) and its records
 `docs/mock/2026-12-03-msq-s2-u6-passC2/drawcheck/`, its first run `drawcheck-run/`; `pc2-run.mjs` (the run timed, the

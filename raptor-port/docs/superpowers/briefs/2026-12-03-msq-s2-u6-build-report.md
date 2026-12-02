@@ -964,3 +964,179 @@ pinch, the fit in Apple's font, Safari's real page zoom, and the spring at the p
 8. The measured scroll by a flick and a jump: the lit jump only moved forward, never back.
 9. The keys' walk on his iPhone and the 375 phone: no focused box left under the pinned rows or the keys.
 10. Stopped at the end of C2. Nothing pushed; the code reads are owed.
+
+---
+
+## 8. Pass E — his answered leads (3 Dec 26)
+
+**Builder: Opus 5.5** (checked — the model this helper runs on), a fresh helper, unattended (the night run). From `ba987a288`
+(D3101, Passes A, B, C1, C2; S2's newest records merged in). Brief: the U6 brief's head (his answers of 2 and 3 Dec), §4, §8;
+Pass 0 §1 items 7 and 9, §4's table, §8 answer 7; the full rows of D3097–D3100, D3127, D3128, D3081, D2328, D2211, D3096,
+D3125. Each lead its own commit, tests first. Nothing pushed.
+
+### Status
+READY FOR INDEPENDENT REVIEW (as Pass E of U6 — U6's WALK check and the four reads of the finished code are still owed).
+
+### Changes, lead by lead
+1. **D3097 — the line under Plan** (commit "S2 U6 Pass E, D3097"): `ui/useraccess-model.ts` — "Full access to <squadron>,
+   every page, except making its admins, changing their sign-ins or who has Plan.", his words exactly (card 64's A, worded by a
+   fresh Fable — no further review, Pass 0 §8 answer 7). Nothing else read the old words but records (walk scripts, reports,
+   mock-ups — left as records).
+2. **D3100 + D3128 — a man arriving counted from his post-in date, on both pages** (commit "… D3100 + D3128"):
+   - `ui/usersfilter-model.ts`: `todayCount(live)` — a squadron's live men less those whose post-in is still to come, through
+     the one posting reader (`leavewar/sync.ts postingAheadOf`, as Incoming reads it); a man leaving counts until his date —
+     and `countToday(unit, iso)`. `usersView`'s other squadrons' headings count by it, read from the fold with no search (whole
+     while searching or ticking, D2652 N13 j); the fold's rows still list every live man.
+   - `ui/squadrons-model.ts`: Admin → Squadrons reads `countToday` (its head comment corrected — it said U6 would change the
+     leaving man's count; Pass 0 §1 item 7: only the arriving man's changes).
+   - `ui/UsersPanel.tsx`: the short row's second line (`ShortSub`) gains the app's own incoming tag in his squadron's fold
+     only (`inFold`, the row's own `bare`): the same element 149's own page draws for him under Incoming — class `od-po`, the
+     words of `postingPendingTag` ("posting in 14 Dec"), test id `po-tag-<id>` — no new word. `ui/postout.css`: the tag 8px
+     from the piece before it on the short row (that line has no gap of its own; its "you" tag already takes 8px back).
+3. **D3099 + D3127 — People empty with nothing searched or ticked** (commit "… D3099 + D3127"): `ui/UsersPanel.tsx` — where
+   People shows with no row, "Nobody matches." is drawn only when a Filter tick is set (`filterCount`); with none, "People · 0"
+   and its two column heads, nothing under them. No rule of the list gives it height, padding or a foot margin, so the list
+   ends at the heads' own rule (card 71's A; pinned). A search never reaches this branch (People with no match is not drawn).
+4. **D3098 — a search cleared while a row is open** (commit "… D3098"): `ui/UsersPanel.tsx` — an effect on the search: from
+   something to nothing (spaces alone search nothing) with a row open, the open row (`.acc-row.od-row-on` of that man) is
+   asked `scrollIntoView({ block: 'nearest' })` on the frame after the draw that put it back. It stops under the pinned rows
+   by the root's pad (Pass C2), on both devices; a row already in sight does not move.
+
+### Tests first — each seen failing for its stated reason
+- **D3097:** `msq-users-row.test.tsx` — **the pin turned, named "changes at his D3097"**: red first ("Full access to 149, every
+  page: its schedule and publishing…" received), then green (7 passed).
+- **D3100 + D3128:**
+  - `msq-s2-u5-model.test.ts` — **the D7 pin turned**, "the other squadrons' folds count as of today — changes at his D3128"
+    (Saber on 142, five postings: "149 · 9 people", count 9, all ten rows, Heron among them; was "149 · 10 people"); **the
+    Squadrons pin's comment corrected** — the leaving man's pin ("Home base · 10 people" with Raven posting out) stands; **two
+    new tests**: Heron restored to 149 with a post-in of 14 Dec — Squadrons "Home base · 9 people", 142's heading "149 · 9
+    people", the fold ten names; his post-in tomorrow — 9 on both today, 10 on both past midnight.
+  - `msq-s2-u6-page.test.tsx` — **three new** ("Pass E — a man arriving counted from his post-in date, on both pages"): Hunter on
+    142, the fold's button "▸ 149 · 9 people", opened "▾ 149 · 9 people", ten rows, Heron alone tagged and his tag's markup
+    exactly the tag 149's own page draws under Incoming (read off that page in the same test); Admin → Squadrons for Hunter,
+    149's row "… · 9 people"; the stylesheet: the tag's 8px on the short row.
+  - **All five count cases red first** ("10" received on every one); with the count built, **the tag case and the stylesheet case
+    red** (no tag in the fold; no rule), then green.
+- **D3099 + D3127:** `msq-s2-u5-page.test.tsx` — **the pin turned, named "changes at his D3099"** (Mako, 150's only man, posting
+  himself out: "People · 0", no "Nobody matches." anywhere, the list holding the two heads and nothing else, "Sign-in" and
+  "Roster"): red first (the line was drawn); **two pins**: a tick that empties People keeps "Nobody matches." under its heads
+  (D3094); no rule of the list's gives it a height, padding or foot margin. Then 111 passed.
+- **D3098:** `msq-s2-u6-page.test.tsx` — **six new** ("Pass E — a cleared search brings the open row into view"): Osprey's row
+  open with a change, "osp" typed (no scroll asked) and cleared — his open row asked into view, nearest, his change kept; a
+  search that hid his row ("zzqq") cleared — the row asked into view; Pass 0's measured case — Hunter's short row opened under
+  "▾ 142", View picked, "hun" typed (the row follows him into the block, D3084), cleared — back in 142's fold and asked into
+  view there; the phone the same; **pins**: no row open — nothing asked; a search changed but not cleared — nothing, then
+  spaces alone count as cleared. **Five red first** (no scroll asked), the no-row pin green; then green (95 passed). When the
+  scroll moved to the frame after the draw (below) the five went red again until the test let a frame pass; nothing else of
+  them changed.
+
+### Checks (from `raptor-port/`, one path-filtered set at a time — never the full suite)
+| After | every `msq-s2-*` in `state/` and `ui/` (69 files) | §8's readers with `kbscroll`, `freshbox` (23 files) | `npx tsc -b` | `lint:changed` |
+|---|---|---|---|---|
+| D3097 | 1,699 passed, 1 skipped | 853 passed, 6 todo | clean | one finding — in the D3100 code then being written (a `!` on a find), reshaped before its commit |
+| D3100 + D3128 | 1,704 passed, 1 skipped | 853 passed, 6 todo | clean | no new finding |
+| D3099 (with D3098's first shape) | 1,712 passed, 1 skipped | 853 passed, 6 todo | clean | no new finding |
+| D3098 (the frame-late scroll) | 1,712 passed, 1 skipped | 853 passed, 6 todo | clean | no new finding |
+
+The D3099 commit was checked with D3098's first shape in the same tree (different lines of one file; each commit staged on
+its own).
+
+### The browser check of D3098 — under the checks lock (`docs/mock/2026-12-03-msq-s2-u6-passE/`)
+"claude/msq-s2-u6-232 — U6 Pass E", taken before the build, beaten while it ran, released the moment the last run ended.
+Builds `index-Ckmok304.js`, then `index-CxDVcAOk.js` (the frame-late scroll). No server: the build is served to the browser by
+the kit's own route (`serveDist`), so no port is held; the staged world `jump142` laid in before the app's first script
+(`layWorld`). `pe-scroll.mjs` (no fixed waits — each step waits on what it measures; a ceiling only against a hang): Hunter on
+142; the block's man (Kestrel, a View holder of 142 — "View only" opened for him) found in his own fold, "▾ 149"; his row
+opened, a line picked ("None"); "kes" typed — his open row follows him into "View only" (the page at its top); then the search
+emptied **by the keys** (select, Backspace).
+
+| Size | before the fix's frame-late shape | as built |
+|---|---|---|
+| his iPhone, WebKit 402×874 (pad 142) | asked into view: row 736–874 at the foot; then moved 73px lower before the next frame — 808–946, its Save and Cancel under the foot | **row 735.5–873.5 of 874 — whole, at the foot; nothing moved after** (`pe-phone-cleared.png`) |
+| his PC, Chromium started at 1.25, 1536×730 (pad 118.2) | 625–769 of 730 (the same late move) | **row 587–730.5 of 730 — whole** (`pe-pc-cleared.png`) |
+
+**A trap in the instrument, found and named:** the first runs emptied the box with the driver's `fill`, which first scrolls the
+box "into view" itself — and with the root's pad it takes the stuck box for hidden and moves the page (`pe-typeprobe.mjs`: a
+driver's click on the search box mid-list moved the page 337px on his PC's size, a driver's tap 74px on WebKit, no code of the
+app asking). A person's tap or key does not do that; the measures above use the keys. Whether Safari's own pan for a focused
+box does it with the rows stuck is for his iPhone look (Pass 0 §4's second lead). The scroll on the frame after the draw is
+kept: it lands after any such move by the browser, and the tests hold it.
+**What the fix brought:** the row came back about 1,240px below before U6 (Pass 0); now it stands whole at the window's foot.
+
+### Open items
+- U6's WALK check (scenario design by Astra and a fresh Fable, the walk, the drawing check, the sweep, the pinch) and the four
+  reads of the finished code (Astra, a fresh Opus, a fresh Fable, the security reader) — owed, with D3101's and every pass's.
+- The words of the Plan line are his, ruled exactly (D3097) — no Fable review of the app's words was needed (Pass 0 §8 answer 7).
+- The browser tests of the walk's run (§8) were not run here: nothing they read changed except the fold's count in a world
+  with a man arriving and People's line in a world where every man is coming or going — none of their worlds has either
+  (`users-fit`'s squadron-heading gap reads a world with nobody arriving).
+
+### Readings (each mine, named for his look — none put to him)
+1. **The incoming tag only in his squadron's fold** — D3128 names "the fold … a man arriving tagged". His short row in "From
+   other squadrons" (a man holding a right there and arriving in his own squadron) carries none; a man leaving carries none in
+   the fold.
+2. **The tag 8px from the piece before it**, as on his own squadron's row — card 72's picture (`c72-a-open-d.png`) drew it
+   touching "CAT A" (the card's helper pasted the tag into the short row, whose line has no gap of its own). The app's own look
+   followed; the difference, about 8px sideways, named for his look.
+3. **A squadron whose only live men are still to arrive keeps its fold, "· 0 people"**, listing them (D3128: the fold still lists
+   every name) — not drawn; a squadron just made has none.
+4. **"People · 0" keeps its heads over nothing for a squadron with no man at all** (card 71's note left it to the builder with
+   A) — one rule: no tick, no line, the heads kept.
+5. **"Cleared" is the search left with nothing but spaces**; the open row is brought in at once ("nearest", no smooth glide — as
+   the Add form's own scroll is), on the frame after the draw; any open row, an archived man's included.
+
+### Ten-line summary (Pass E)
+1. The line under Plan now reads his words exactly: "Full access to <squadron>, every page, except making its admins, changing
+   their sign-ins or who has Plan."
+2. Admin → Squadrons and the other squadrons' headings on Admin → Users count as of today — "149 · 9 people" while Heron's
+   post-in is still to come; a man leaving still counts until his date.
+3. The fold still lists every name; Heron's row there carries the app's own "posting in 14 Dec" tag, as on 149's own page.
+4. "People · 0" with nothing searched or ticked shows no line, its two column heads kept with nothing under them; a tick that
+   empties it keeps "Nobody matches.".
+5. Clearing the search with a row open brings that row into view, under the pinned rows, on both devices.
+6. Measured in real browsers: the open row whole at the foot on his iPhone's size and his PC's (it came back ~1,240px below).
+7. Three pins turned by name (D3097, D3128's fold count, D3099), the Squadrons pin's comment corrected; 13 new tests and pins.
+8. Every new test seen failing first for its stated reason; every set green; type and code checks clean.
+9. One instrument trap named: the driver's own fill or click scrolls the stuck search box "into view" and moves the page.
+10. Five readings named for his look; nothing pushed; the WALK check and the four reads are owed.
+
+---
+
+## 9. Pass D — the records (3 Dec 26)
+
+**Builder: Opus 5.5** (the same helper). Brief §5 Pass D with the coordinator's additions. No ruling recorded (none made);
+`HANDOFF.md` not touched.
+
+### Status
+DONE — the records written; `npm run docsize` passes ("every record accounted for"; `HANDOFF.md` and `OUTSTANDING.md` over
+their size, deferred under D29 — `OUTSTANDING.md` 3,889 lines against 3,550, about 19 of them this pass's new item).
+
+### Changes
+- **`docs/ui-contracts.md`:** §Admin → Squadrons — its count as of today (D3100, D3128), the old reading's sentence replaced;
+  §Admin → Users — the Plan line's words (D3097); "One place" — the other squadrons' headings count as of today, the arriving
+  man's tag, the "· 0 people" fold (D3128); **a new block, "The jumps, Admin's left column and the pinned rows"** — which jumps
+  and their words, the column on every Admin page (D3104), the phone's row and its looks (D3126), a press, the white, the lit
+  jump (D3103's interim as answered), a search, the keys, what stays put (D3102) and the one stopping rule (the root's pad), the
+  Filter panel measuring its own room, the keys' lift's ceiling at a root pad, his answered leads as built (D3097–D3101,
+  D3127, D3128), the builder's calls named, its pins. No spoken names (D3125) — no line about a screen reader.
+- **`docs/feature-impact.md` §4 (the drift-seams):** one line — a new group joins the model's one `order` and so gets or is
+  denied a jump; the column drawn from one list; anything pinned on Admin counts itself once in the root's pad and goes through
+  the leak sweep; one count-as-of-today reader for Squadrons and the headings.
+- **`docs/file-map.md`:** Pass E's entry, with the files made earlier in U6 that it did not yet name (`msq-s2-u6-d3101.test.tsx`,
+  the pass reports, the cards folder).
+- **`OUTSTANDING.md`:** `[MSQ-S2-U6-LEADS]` new, with its line under People, accounts and Quals — the readings each pass took
+  (one line a pass), the drawing check's 12 differences (each the approved drawing's — `s2-02`, `j6-p-149`, his −6), the
+  iPhone look, the 375 phone at 200% (parked for him), the search box squeezed at 150–200% before U6, and the one thing left
+  for the walk (whether a jump's opening of a fold moves the page under his hand — `[MSQ-S2-U3-LEADS]` lead 1 gains a line if
+  so); `[MSQ-S2-U1-READS-LEFT]` (f) marked answered by D3101 and built in U6 (the item stays open for its other parts);
+  `[MSQ-S2-U5-LEADS]`'s ANSWERED line marked — every answer built in U6, not yet live.
+- **Not changed:** `docs/design-practices.md` (no correction of his), `data-schema.md`, `data-model.md`,
+  `notifications-register.md` (nothing saved, no line written).
+
+### Open items
+- Questions A, B and C are answered (D3102–D3104) and built, so `[MSQ-S2-U6-LEADS]` carries no question of them.
+- The new backlog item adds about 3.5 KB to `OUTSTANDING.md`, already over its size before this pass (deferred under D29 —
+  not this pass's).
+
+### Readings
+None of Pass D's own; the readings it files are the passes'.
