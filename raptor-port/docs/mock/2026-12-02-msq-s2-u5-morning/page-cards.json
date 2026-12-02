@@ -45,22 +45,24 @@
     },
     {
       "n": 64,
-      "kind": "Look · built today",
-      "short": "The line about Plan makes Hunter's opened row taller than drawn",
-      "rec": "Recommended: keep.",
-      "title": "Hunter's opened row is taller than drawn. Keep it?",
-      "example": "Kestrel (admin of 149) is on his phone. In \"From other squadrons\" he opens the row of Hunter (admin of 142, who plans 149). He sees this each time he opens such a row with Plan picked.",
+      "kind": "Words · reworded by Fable",
+      "short": "The line under Plan: reworded so it claims no more than Plan gives",
+      "rec": "Recommended: A.",
+      "title": "What should the line under Plan say?",
+      "example": "Kestrel (admin of 149) is on his phone. He opens the row of Hunter (admin of 142) and picks Plan on the 149 line. One grey line under the buttons tells him what Plan will give Hunter. Today it says Hunter gets 149’s “people and their sign-ins” — but Hunter cannot give Plan of 149, make an admin of 149, or change a 149 admin’s sign-in. Those are greyed for him, each with a line saying who can.",
       "pics": [
         {
           "file": "D:/wt/s232-s2/raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/m3-drawing-vs-built-phone.png",
-          "cap": "Left: the drawing. Right: as built. The line about Plan (boxed) sits between the None / View / Plan buttons and Save. The heading says 3, not 4, only because the test squadron has 3."
+          "cap": "Left: the drawing. Right: as built, with today’s line (boxed) — the one being reworded. The heading says 3, not 4, only because the test squadron has 3."
         }
       ],
-      "built": "While Plan is picked, the row shows \"Full access to 149, every page: its schedule and publishing, its settings, its people and their sign-ins.\"",
-      "aLabel": "Keep — recommended",
-      "a": "The line tells him what Plan gives before he saves.",
-      "bLabel": "Change to",
-      "b": "No line here, as drawn."
+      "built": "“Full access to 149, every page: its schedule and publishing, its settings, its people and their sign-ins.” (104 letters, two lines on a phone)",
+      "aLabel": "A — recommended",
+      "a": "“Every page of 149: its schedule and publishing, its settings, adding people, members’ sign-ins and View.” Lists only what Plan really gives, the same length as today. The three limits are left to the greyed buttons that already explain them.",
+      "bLabel": "B",
+      "b": "“Every page of 149: schedule, publishing, settings, people. Cannot make admins, change their sign-ins or give Plan.” Names the limits up front, but is longer and may run onto a third line on a phone.",
+      "cLabel": "C",
+      "c": "No line here, as drawn. The row stays the drawn height."
     },
     {
       "n": 65,

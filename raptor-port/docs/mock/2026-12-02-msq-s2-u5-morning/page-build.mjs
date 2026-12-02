@@ -19,6 +19,7 @@ const cards = C.cards.map(c => `
   <div class="choices">
     <p class="ch rec"><span class="tag">${esc(c.aLabel || 'A — recommended')}</span>${md(c.a)}</p>
     <p class="ch"><span class="tag">${esc(c.bLabel || 'B')}</span>${md(c.b)}</p>
+    ${c.c ? `<p class="ch"><span class="tag">${esc(c.cLabel || 'C')}</span>${md(c.c)}</p>` : ''}
   </div>
   ${c.meanwhile ? `<p class="mean">${md(c.meanwhile)}</p>` : ''}
 </section>`).join('\n')
