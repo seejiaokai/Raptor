@@ -267,7 +267,7 @@ All twelve were opened and looked at; no redraw was needed.
 
 **What is in them:** the standard above; "N pending" at the left of the selector's line on a phone (both pages) and on
 the "Changed in" line on a desktop; "Not yet signed" after "ALn waiting"; the "Working draft" chip and the bands gone;
-both AL chips kept (D3120); each selector with its own look, untouched (D3123); and, by his answer 27 "B" (D3124), the
+both AL chips kept (D3120); each selector with its own look, untouched (D3123 — **replaced 3 Dec by D3129: View-only Sched's selector takes Edit Schedule's look, the app's button and menu; these pictures predate it**); and, by his answer 27 "B" (D3124), the
 ALs of the "Changed in" line drawn as buttons.
 
 **The AL buttons — how each of my earlier worries is solved**
