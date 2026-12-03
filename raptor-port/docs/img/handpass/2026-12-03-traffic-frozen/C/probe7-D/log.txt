@@ -1,0 +1,7 @@
+tf-walk-c-probe7 v1 D
+publish: {"published":true,"cls":"dbeak ","note":["DTRelayIW","Monday published and approved"]}
+before: {"undo":"Undo — publishing a day","undoDis":false,"pend":"8 changes","signed":",,,"} 1-before.png
+pressed into the line, typed nothing; focus INPUT
+after ✕: {"undo":"Undo — a change to the schedule","undoDis":false,"pend":"8 changes","signed":",,,"} 2-after.png
+Undo pressed: toast Undid: a change to the schedule → {"undo":"Undo — publishing a day","undoDis":false,"pend":"8 changes","signed":",,,"} 3-after-undo.png
+errors: []

@@ -1,0 +1,7 @@
+tf-walk-c-g3 v2 P 2026-12-03T09:44:27.900Z
+A25/S31 — A PAGE TAB WITH THE WINDOW OPEN
+  View-only issued, WAVE 1: OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B] boxes=0 01-VI-open.png
+  pressed Inputs by the side menu (window after the menu press: closed; 03-drawer-open.png) → window closed; at {"page":"inputs","week":"Jul 13","board":true,"sbday":null,"mon":"Jul 13 · Today"} 04-after-inputs.png
+  back on View-only → window closed 07-back-on-view.png
+  WAVE 2's Traffic → OPEN "Traffic · WAVE 2" [ORIG TWO] boxes=0 08-VI-wave2.png
+A25/S31 — THE WEEK WITH THE WINDOW OPEN

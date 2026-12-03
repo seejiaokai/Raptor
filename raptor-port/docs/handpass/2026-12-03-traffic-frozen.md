@@ -155,6 +155,33 @@ at AL2 showing AL1's older mark on the Traffic word — the amendment look's old
 "only the wave that version changed" was the host's narrower wording, not a finding; Add row its own Undo step, and a
 "16 changes" head once after AL1 — older, outside this change, not pursued.
 
+**Walker C** (whole report: `2026-12-03-traffic-frozen-walk-C.md`; pictures `C/`, one folder a group and size;
+`attempt1-*` folders are failed script runs, not cited): 24 scenarios, D and P — **PASS 24** on their core, **FAIL 0**,
+**RECORDED 1** (Astra 16's Unpublish: drawn only on the live working copy, so no frozen window can be open beside it),
+**NOT REACHED 6 halves** (Astra 15's leave / weekend / OIL half, 16's row moved under the window, 17's input changed
+after publishing, 25's hidden past idle — headless Chromium stays visible —, 26 on P — the phone bar has no name badge —,
+S41's peek on P — a swipe WebKit cannot make). No error seen. The first-rank checks (F4, F5): no frozen face opened an
+input window, the stores window, a chip removal, "+ In-time", a grip or an armed seat; nothing written from any frozen
+face, either size, either role. ALL AVAIL's count and the ⓘ read the version on screen. Every way out closes the window
+only, the page behind as left; the bar's Undo / Redo keep it open and re-read; every other bar control closes it first;
+13 long lines show whole, `<` `&` and quotes kept; the print has no traffic; the peek none. Its note of an uncommitted
+change dropping `airEditable`'s version term was the host's break test B4 caught mid-run (the script puts each file back;
+`git status` clean after, the committed code carries the term). **Leads — older, met in passing, not in the change
+(§7.0), filed as `[TRAFFIC-WIN-LEADS]`:** L1 Tab from an open read-only window walks onto the pucks behind it, never ✕;
+L2 the wheel over the window scrolls the page behind; L3 pressing into a line and closing with nothing typed leaves an
+Undo step that changes nothing; L4 the window's ✕ is 27×29 on a phone; L5 a long last line wraps under its dot.
+
+**The re-walk of what F1's fix touched** (the host, `scripts/handpass/tf-rewalk-f1.mjs`, D, on the fixed build of
+9e4955a32 frozen at `.tmp/tf-rewalk-dist`, its bundle checked to be the one served; pictures `H/`): the fixture made by
+the window and Publish (Original, AL1, AL2, "DRAFT ONE" waiting). **F1-a PASS:** the live editing window open on Edit
+Schedule, the keyboard on the day's plans selector, Enter, AL1 picked by the arrow keys → the window closed, the day
+showing AL1, the working copy still "DRAFT ONE". **F1-b PASS:** the AL1 look's read-only window open (AL1 ONE), "Live
+working copy" picked by the keys → the window closed, the day live. The keyboard was put on the selector by the script
+(a stand-in for the Tab presses, which walk every puck behind the window first — L1); the keys after it were pressed.
+Not reachable on P: a phone has no keyboard, and a tap on the selector closes the window first (the standing
+outside-press rule). A first run was the script's fault (an old server on the port; the Tab route never reached the
+selector) and is not cited.
+
 ## Cases carried by a test
 
 | Test | What it proves | Through the real controls? |
@@ -171,8 +198,8 @@ at AL2 showing AL1's older mark on the Traffic word — the amendment look's old
 |---|---|---|---|
 | F1 | Fable F1; the fresh Opus's 1 | The window does not follow the face behind it: with it open, the day turned live ↔ a look back (the plans selector by the keys, the top bar's Undo of a switch, View-only's working-draft choice) left an EDITING window over a read-only look, or one version's list over a face showing another | **Fixed red first** (chat 240): `html.ts airFaceVer` — the version the face shows now, the builders' own cases — and `Modals.tsx airGo` returns nothing when the window's version is not it, so the window closes, as ALL AVAIL's does. Tests T7, T8, T9 (`frozen-traffic.test.tsx`) red before, green after. Also closes the security read's H1 (a hand-edited `data-airver` now closes the window) |
 | F2 | Astra 2; the fresh Opus's 2 | T6 passed with the window still open on the working copy's line | **Fixed**: T6 asserts the window closed and no unpublished line anywhere in it |
-| F3 | Astra 1 (adjacent, older than this change) | View-only Sched, a never-published day previewing a saved plan: the ⓘ day-details window reads the live plan's waves and warnings, while Traffic reads the plan shown | To reproduce, then file or fix (not in the changed path) |
-| F4 | the security read's L1 (older, not active yet) | The window asks `isAdmin()`, not `perms.ts maySchedEditPage()`: once the multi-squadron step 5 moves the schedule pages onto it, an admin with View only of another squadron could type its traffic | To file for the multi-squadron step 5 |
+| F3 | Astra 1 (adjacent, older than this change) | View-only Sched, a never-published day previewing a saved plan: the ⓘ day-details window reads the live plan's waves and warnings, while Traffic reads the plan shown | Filed `[DAYPOP-PLAN-PREVIEW]` (not in the changed path; a reader's claim until reproduced) |
+| F4 | the security read's L1 (older, not active yet) | The window asks `isAdmin()`, not `perms.ts maySchedEditPage()`: once the multi-squadron step 5 moves the schedule pages onto it, an admin with View only of another squadron could type its traffic | Filed `[TRAFFIC-PERM-MSQ5]` |
 | R1 | Readings (lesson 32) | T1 — Edit Schedule's look: button opening a read-only list (A, built) or the word (B); D3014's question offered "a look back showing the word" | Put to him 3 Dec with the mock-up https://claude.ai/artifact/CwCxXwEPDSGSNt4VfXkWKp (`docs/mock/2026-12-03-traffic-t1/`), B recommended — waiting |
 | R2 | Readings | The saved-plan look counted as a frozen face, read only (the builder's reading): all four readers — supported, his to confirm | With T1 |
 | R3 | Readings | A version changing under an open window: now it closes (F1's fix), as ALL AVAIL's window does | Told to him with the fix |
