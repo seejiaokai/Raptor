@@ -779,12 +779,13 @@ describe('version dropdown and preview build', () => {
     draftDup(0)                                   // legal on a published day now
     const dv = 'd:' + dayDrafts(0)[0].id
     const h = dayPreviewHTML(0, dv, true)
-    expect(h).toContain('Viewing plan')            // reworded banner (16 Aug 26)
+    expect(h).toContain('Viewing <b>')             // reworded banner (16 Aug 26); his D3174 (4 Dec 26) dropped "plan"
+    expect(h).not.toContain('Viewing plan')
     expect(h).toContain('Switch to this plan')      // edit-surface draft action
     /* [PLAN-BANNER-IN-USE] his D3173: the edit surfaces' banner names your working copy, then the plan to switch to */
     const said = h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
     const stored = dayDrafts(0)[0].name, working = dayDrafts(0).find((t: any) => t.id === curDraftId(0)).name
-    expect(said).toContain(`Viewing plan ${stored} — read-only. ${working} is your working copy. Switch to ${stored} to make it your working copy.`)
+    expect(said).toContain(`Viewing ${stored} — read-only. ${working} is your working copy. Switch to ${stored} to make it your working copy.`)
     expect(h).not.toContain('✓ Published')
     expect(h).not.toContain('class="dal')
     expect(h).toContain('A stored draft — not the issued schedule')

@@ -507,8 +507,9 @@ export function SchedBoard() {
         + `<button class="dbeak dprev-back" data-golive="${di}" title="Return to your live working copy">← Back to live copy</button>`
         + (pvd
           /* the look's eye is the app's drawn line eye, as the week's banner and the selector wear it (D1792 (a)) */
-          /* [PLAN-BANNER-IN-USE] his D3173: names your working copy, then the plan to switch to (html.ts planBannerUse) */
-          ? `${glyphSvg(EYE_INNER, 'pveye')} Viewing plan <b>${esc(draftVerLabel(di, ver))}</b> — read-only.${planBannerUse(di, ver, true)} Switch to <b>${esc(draftVerLabel(di, ver))}</b> to make it your working copy.`
+          /* [PLAN-BANNER-IN-USE] his D3173: names your working copy, then the plan to switch to (html.ts planBannerUse);
+             his D3174: no "plan" before the name (READING D3174, a renamed plan, as the week's banner) */
+          ? `${glyphSvg(EYE_INNER, 'pveye')} Viewing <b>${esc(draftVerLabel(di, ver))}</b> — read-only.${planBannerUse(di, ver, true)} Switch to <b>${esc(draftVerLabel(di, ver))}</b> to make it your working copy.`
             + `<button class="dbeak dprev-switch" data-draftgo="${di}" data-draftid="${esc(String(ver).slice(2))}" title="Make this plan your live working copy — your current one is stowed under its own name">Switch to this plan</button>`
           : `${glyphSvg(EYE_INNER, 'pveye')} Viewing the issued <b>${esc(draftVerLabel(di, ver))}</b> — read-only. This is what was sent out; it never changes.`
             + (armed

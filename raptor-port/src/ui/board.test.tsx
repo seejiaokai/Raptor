@@ -2284,7 +2284,8 @@ describe('the board carries the edit week\'s publish controls (owner ask)', () =
     const stored = dayDrafts(0)[0], working = dayDrafts(0).find((t: any) => t.id === curDraftId(0))
     await act(async () => { view.setDayPreview(0, 'd:' + stored.id); notify() })
     const text = ($('#sbWarn .dprev-bar')?.textContent || '').replace(/\s+/g, ' ')
-    expect(text).toContain(`Viewing plan ${stored.name} — read-only.`)
+    expect(text).toContain(`Viewing ${stored.name} — read-only.`)   // his D3174: no "plan" before the name
+    expect(text).not.toContain('Viewing plan')
     expect(text).toContain(`${working.name} is your working copy.`)
     expect(text).toContain(`Switch to ${stored.name} to make it your working copy.`)
     expect(text).not.toContain('Switch to it')

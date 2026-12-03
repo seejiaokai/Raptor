@@ -225,7 +225,7 @@ describe('[TRAFFIC-FROZEN] the Traffic window reads the version on screen (D3141
     await asMember(); await goPage('viewsched')
     const sel = () => $(`#vWeek select[data-dver="${MON}"]`) as unknown as HTMLSelectElement
     await act(async () => { const s = sel(); s.value = planA; s.dispatchEvent(new Event('change', { bubbles: true })) })
-    expect($(`#vWeek .day[data-day="${MON}"] .dprev-bar`)?.textContent || '', 'the member is looking at Plan A').toContain('Viewing plan Plan A')
+    expect($(`#vWeek .day[data-day="${MON}"] .dprev-bar`)?.textContent || '', 'the member is looking at Plan A').toContain('Viewing Plan A')
     await openAir('vWeek', gi)
     expect(listed(), 'the plan on screen, never the plan in use').toEqual(['PLAN A LINE'])
     expect(editable(), 'read only').toBe(false)

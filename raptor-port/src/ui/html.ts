@@ -2038,8 +2038,10 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
              with ed=false (it is read-only), so the edit-week signal is `vsel`
              — the param that also emits the version dropdown — not `ed`, which
              would hide the button on the very surface it belongs to. */
-          /* the look's eye is the app's drawn line eye (D1792 (a)), the same one the selector above wears */
-          ? `${glyphSvg(EYE_INNER,'pveye')} Viewing plan <b>${esc(draftVerLabel(di,PVV))}</b> — read-only.${planBannerUse(di,PVV,vsel)}${vsel?` Switch to <b>${esc(draftVerLabel(di,PVV))}</b> to make it your working copy.`:''}`
+          /* the look's eye is the app's drawn line eye (D1792 (a)), the same one the selector above wears.
+             His D3174 (4 Dec 26): no "plan" before the name, "Viewing Plan A — read-only." READING D3174: a renamed
+             plan reads by its name alone too ("Viewing Wet weather — read-only."), asked, not yet answered */
+          ? `${glyphSvg(EYE_INNER,'pveye')} Viewing <b>${esc(draftVerLabel(di,PVV))}</b> — read-only.${planBannerUse(di,PVV,vsel)}${vsel?` Switch to <b>${esc(draftVerLabel(di,PVV))}</b> to make it your working copy.`:''}`
             +(vsel?`<button class="dbeak dprev-switch" data-draftgo="${di}" data-draftid="${esc(String(PVV).slice(2))}" title="Make this plan your live working copy — your current one is stowed under its own name">Switch to this plan</button>`:'')
           : `${glyphSvg(EYE_INNER,'pveye')} Viewing the issued <b>${esc(draftVerLabel(di,PVV))}</b> — read-only. This is what was sent out; it never changes.`
             +(armed

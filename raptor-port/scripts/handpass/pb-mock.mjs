@@ -35,7 +35,7 @@ const bar = `#vWeek section.day[data-day="${DI}"] .dprev-bar`
 const head = `#vWeek section.day[data-day="${DI}"]`
 const before = await p.locator(bar).first().innerText()
 log('banner today', before, 'in use', inUse)
-if (!/Viewing plan/.test(before)) throw new Error('the plan look is not on screen')
+if (!/Viewing[\s\S]*read-only/.test(before)) /* his D3174 dropped "plan" from "Viewing plan …" */ throw new Error('the plan look is not on screen')
 const shot = async (name, pad = 12) => {
   const loc = p.locator(bar).filter({ visible: true }).first()
   await loc.scrollIntoViewIfNeeded(); await p.waitForTimeout(250)
