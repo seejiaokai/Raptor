@@ -355,14 +355,17 @@ describe('Pass B — the keys after a press (R10)', () => {
     expect(document.activeElement).toBe(a.$('#accPeopleHead'))
     expect(s.focused.at(-1)!.o).toEqual({ preventScroll: true })
   })
-  it('a pointer press on "Outgoing": the keys where the press put them — never on the fold button', async () => {
+  /* (re-pointed — "U6 fix round 1, F4": written in Pass B as "the keys where the press put them", the keys left on the jump.
+     On his PC that was the fault: Space then pressed the jump again by the keys, and the next Space folded its group. The
+     keys now leave for the page. Seen red on the fixed code — the jump against the page — before it was changed.) */
+  it('a pointer press on "Outgoing": the keys on the page — never on the jump, never on the fold button', async () => {
     kestrel149()
     layout(PEOPLE_PLACE)
     spies()
     const a = admin()
     a.jump('outgoing')!.focus()
     await a.press(a.jump('outgoing'))
-    expect(document.activeElement).toBe(a.jump('outgoing'))
+    expect(document.activeElement).toBe(document.body)
     expect(document.activeElement).not.toBe(a.$('[data-group="outgoing"]'))
   })
 })
@@ -1298,6 +1301,19 @@ describe('U6 fix round 1 — a pointer press never gives a jump the keys (F4; R1
     const a = admin()
     await a.press(a.cat('Users'))
     expect(fireEvent.mouseDown(a.$('.od-jumps > [data-jump="incoming"]')!)).toBe(false)
+  })
+  /* (found by this round's own browser test, on the first fixed build: the keys left on the Users entry by the mouse press
+     that opened Users, then a jump pressed by the mouse — Space pressed the Users entry again and the page did not move) */
+  it('the keys a pointer press finds elsewhere — on the Users entry the mouse pressed, in the search box — leave for the page, as a press on the page itself would: Space then pages down', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE)
+    const a = admin()
+    for (const at of [a.cat('Users')!, a.$('#accFind')!, a.jump('outgoing')!]) {
+      at.focus()
+      expect(document.activeElement, 'premise: the keys there').toBe(at)
+      await a.press(a.jump('people'))
+      expect(document.activeElement, `the keys left ${at.id || at.className}`).toBe(document.body)
+    }
   })
 })
 

@@ -405,10 +405,16 @@ export function UsersJumps(p: {
      KEYS (U6 fix round 1 — walker D's F4): a browser that puts the keys on a button the mouse presses (Chromium, on his PC)
      left them on the jump, so the Space he then pressed to page down pressed the jump again by the keys — the keys went
      to its heading (R10's keys' move), and the next Space folded the very group he jumped to. The mouse's own focus is
-     held back, so the keys stay where they were (R10: "where the press put them") and Space pages down. */
+     held back, and keys left anywhere else — on the Users entry the mouse pressed to open the page, in the search box —
+     leave for the page, as a mouse press on the page itself leaves them: so Space pages down (R10's reason for "where the
+     press put them" — the reading: on the page). */
   const pressOf = (k: JumpKey) => ({
     onPointerDown: () => { via.current = 'pointer' },
-    onMouseDown: (e: { preventDefault: () => void }) => { e.preventDefault() },
+    onMouseDown: (e: { preventDefault: () => void }) => {
+      e.preventDefault()
+      const a = document.activeElement
+      if (a instanceof HTMLElement && a !== document.body) a.blur()
+    },
     onKeyDown: (e: { key: string }) => { if (e.key === 'Enter' || e.key === ' ') via.current = 'keys' },
     onClick: (e: { detail: number }) => { const keys = via.current ? via.current === 'keys' : e.detail === 0; via.current = null; press(k, keys) },
   })
