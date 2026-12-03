@@ -274,11 +274,11 @@ D2336; the drawings `docs/mock/2026-11-22-msq-b1-screens/img/b1-3`, `b1-4`, `b1-
 rail for every admin, after Users — "Squadrons", grey line "Places", the line map pin (`ui/icons.tsx MapPinIcon`, never
 Users' people). Built from Users' own parts (`.acc-list`, `.acc-row.od-row`, `.acc-edit`, `.adm-2col`, `.mfield`, `.abtn`):
 "Squadrons · N", a row per squadron, his home first then by number (D2730 Q1), its grey line its place today and its people ("Home base · 61 people" —
-the squadron's whole live count, `ui/userslist-model.ts`: the count the other squadrons' headings on Admin → Users read
-("149 · 10 people") and ALL AVAIL's, a man posting out or in counted until his date; since U5 (D3081) Users' own "People
-· N" leaves out the men under Outgoing and Incoming, so the two differ while anyone stands there — "10 people" here,
-"People · 9" there; the host's reading of D3081, U5's fix round 2 — answered the other way by his D3100, 2 Dec 26:
-Admin → Squadrons counts as of today, a man arriving only from his post-in date; U6 builds it); then, for a master admin only, "+ New squadron"; then
+counted as of today (his D3100, 2 Dec 26 — built in U6's Pass E; D2328's rule): its live men, a man leaving counted until
+his posting-out date, one arriving only from his post-in date, through the one posting reader (`ui/usersfilter-model.ts
+countToday`) — the same count the other squadrons' headings on Admin → Users read (his D3128): with Heron's post-in to 149
+still to come, "Home base · 9 people" here and "149 · 9 people" there. Users' own "People · N" leaves out the men under
+Outgoing as well (D3081), so the two differ while a man is leaving — "10 people" here, "People · 9" there); then, for a master admin only, "+ New squadron"; then
 "Places · N", a row per place A to Z, its grey line the squadrons at it — today or from a later day, a move saved for
 tomorrow counting (`state/units-model.ts unitsAtPlace`) — and its time zone for today ("142 · 149 · Perth · GMT+8",
 `gmtLabel`). One row's form open at a time, as on Users.
@@ -7280,8 +7280,9 @@ an admin's is "making an admin" (D2806, D2807), whatever his sign-in's switch or
 open and says "That did not save" where the save check refuses its Undo (a master admin's posting taken back by one
 who is not a master admin, D2205) — `state/units-model.ts madeAdminsIn`, `leavewar/ui/Matrix.tsx`; pinned by
 `state/msq-s2-u2fix3-d2903`, `state/msq-s2-u2fix2-posting` and `ui/msq-s2-u2fix2-postsheet` (U2's fix round 3; the
-closed [LW-UNDO-POSTOUT-ADMIN-WORDS] is answered by the ruling). Plan picked says what it gives: "Full access to 149, every page: its schedule and publishing, its
-settings, its people and their sign-ins." A man of another squadron on the list (found by search, or a Plan holder of
+closed [LW-UNDO-POSTOUT-ADMIN-WORDS] is answered by the ruling). Plan picked says what it gives, his words exactly (his
+D3097, 2 Dec 26 — built in U6's Pass E, replacing D2211's words): "Full access to 149, every page, except making its
+admins, changing their sign-ins or who has Plan." A man of another squadron on the list (found by search, or a Plan holder of
 it) wears his squadron's grey number by his name, and the rest of his row — sign-in, role, Suspend, Archive, Delete —
 is greyed unless the admin is an admin of his own squadron (D2191). A Plan holder's grey line ends "· also plans 149",
 the same on both lists. **Save sends the role, the mark, every line and a rename of his sign-in at once** (`state/accounts.ts saveAccess` —
@@ -7377,9 +7378,14 @@ N3 b–e, N4, N13 d–e, D2730 Q4, Q6, D3081–D3086; drawn `docs/mock/2026-12-0
   is his full People row — sign-in or "no sign-in", both dots, the role badge, the amber tag, "you" — and a press opens
   it there as People's opens, every control kept; an Incoming row opens too; his own row opens nowhere (D3081, D3082,
   D2730 Q6). By date, soonest first, A to Z within a date (D3083). **One place (D3081):** a man in Outgoing or Incoming is
-  not on People as well — People's rows, its count and "Showing n of m" leave him out, the two groups count him; the
-  other squadrons' headings keep their whole counts ("149 · 10 people" on 142's page), and ALL AVAIL, the Leave War and the
-  schedule count him until his date. A man of another squadron arriving in or leaving by a move between squadrons is
+  not on People as well — People's rows, its count and "Showing n of m" leave him out, the two groups count him; ALL
+  AVAIL, the Leave War and the schedule count him until his date. **The other squadrons' headings count as of today (his
+  D3128, 3 Dec 26 — built in U6's Pass E):** a man leaving until his posting-out date, one arriving only from his post-in
+  date, as Admin → Squadrons does (D3100) — "149 · 9 people" on 142's page while Heron's post-in to 149 is still to come
+  (it read "10" since U3); the fold still lists every live man, and an arriving man's short row there carries the app's
+  own incoming tag, "posting in 14 Dec" — the very tag his own squadron's page draws under Incoming, 8px from the piece
+  before it; a man leaving carries none there. A squadron whose only live men are still to arrive keeps its heading, "· 0
+  people", listing them (the builder's call, named for his look). A man of another squadron arriving in or leaving by a move between squadrons is
   not here yet.
 - **Shown once while searching.** A search finds a man once, in the one place he stands: a man in the block leaves his
   home heading's matching rows (that heading hides if he was its only match; its count stays whole); a man in Outgoing
@@ -7420,6 +7426,85 @@ N3 b–e, N4, N13 d–e, D2730 Q4, Q6, D3081–D3086; drawn `docs/mock/2026-12-0
 Pinned by `ui/msq-s2-u5-model.test.ts` and `ui/msq-s2-u5-page.test.tsx`, with the first-line gaps in
 `e2e/users-fit.spec.ts` and the one-door browser test `e2e/onedoor.spec.ts` (Rocky under Incoming after a Restore with a
 later post-in).
+
+**The jumps, Admin's left column and the pinned rows (S2's step U6, 3 Dec 26 — the brief
+`docs/superpowers/briefs/2026-12-02-msq-s2-u6-brief.md` §3 R1–R11, its build report `…/2026-12-03-msq-s2-u6-build-report.md`;
+his D2651, D2652 way A, D3102–D3104, D3124–D3126; `ui/usersfilter-model.ts` (the jumps' model), `ui/UsersJumps.tsx` (the
+one jumps part, two looks), `ui/AdminPage.tsx`, `ui/UsersPanel.tsx`, `ui/postout.css`, `ui/scheduler/15-admin-help.css`,
+`ui/UsersFilter.tsx`, `ui/kbscroll.ts`):**
+- **Which jumps (R1).** One for each of People, Outgoing, Incoming and "From other squadrons" that is on the page, in that
+  order — never "View only", Waiting, the Archived fold or a squadron's heading; each count read from the very group its
+  heading draws (`jumpsOf` — never a second count). The block's jump stands while the block does, its count 0 included.
+  The words: a desktop "People 59", "Outgoing 1", "Incoming 1", "From other squadrons 1" (the heading's own words, the
+  count with no dot); a phone "People", "Outgoing", "Incoming", "Others", the count after the word. No word beyond these.
+- **A desktop (R2, R3 — D3104).** Admin's left column is drawn from one list (`CATS`) and stays under the top bar on every
+  Admin page, scrolling inside itself only where it is taller than the room to the card's foot at the page's end (the
+  window less the bar, 18 and the page's own 138 under the card). The Users entry stands in a card of its own, its button
+  unchanged (class `adm-cat`, its words, `aria-current`); under it the list of jumps — on every Admin page, none lit while
+  another page is open; a jump pressed there opens Users, then runs once Users is shown, never a scroll of a hidden page.
+  No list on a phone's width or a phone's first Admin screen. The list has no spoken name (D3124, D3125); the lit jump is
+  marked current.
+- **A phone (R4 — D3126).** Under the search and Filter, above "+ Add a person" (full width, as before): one row of the
+  app's filter chips. Its look is chosen from widths it measures, never the screen's: equal shares; else each as wide as
+  its words with counts; else no counts; else **two rows of two**, counts back where every one fits its half; else one to
+  a row (where half a row cannot hold "Outgoing") — judged again on every draw, on the row's own resize, the window's and a
+  font's load, before the screen is painted. Everything under the top row moves down by the row's 28 and its 8.
+- **A press (R5, R6).** The browser's own smooth scroll to the heading's start (at once with less motion), stopping 8px
+  (G) under what is pinned; a folded group opened first as his own press of its heading would; no row closed, no unsaved
+  change dropped, nothing written, no Undo step. Once the page is at rest (120ms, at most 1.5s) the heading turns white
+  (`--ink` over `--ink-2`) for a second, then fades; the newest press or landing supersedes every older one.
+- **Which jump is lit (R7 — D3103's interim, as he answered it).** Off Users: none. A jump pressed is held lit until his own
+  scroll (a scroll after rest, a wheel during the run) or until its group leaves the page; a tap, a row opened, Filter,
+  the search typed in or a wheel that moves nothing leave it lit. Otherwise the place: the last heading at or above the
+  stopping line, the line sliding down over the page's last screen of travel so the last group lights at the end. A bell's
+  landing holds its group's jump, none under a squadron's heading, the Archived fold or Waiting. Judged again on every draw
+  as well as every scroll; the rows are never drawn again by a scroll, a lit change or the white.
+- **While a search is typed (R9).** A jump whose group the search hides goes grey where it stands (still in the keys'
+  reach) and does nothing; none is added or removed, the order and counts unchanged.
+- **The keys (R10).** Every jump a button, reached by Tab; Enter lands the keys on the heading's fold button (People's
+  heading for People), the next Tab inside that group; a mouse or finger press leaves them where they were.
+- **What stays put (R8 — D3102 on a desktop).** A desktop: the search, Filter and "+ Add a person" row sticks 12 under the
+  bar, its fill 16 above and 12 under it — a 61px band — the hairline only while stuck (one watcher on a 1px mark at the
+  head of the pane's body); nothing at rest moves (D3006's 18px holds). A phone: the search row and the row of jumps
+  stick 10 under the bar, the card's colour edge to edge reaching 6 up under it, at rest stopping on the "‹ USERS" head;
+  the hairline only while stuck. The card clips (`overflow: clip`), so both stick and nothing of the list shows behind,
+  beside or above them at any zoom (D1518 — the sweep, the pinch and the band probe). **What is pinned is counted once,
+  in two parts** — the bar in the root's `scroll-padding-top`, the band as `--pin-band` (measured on every draw and by the
+  part's own resize watcher: 61 on a desktop, 93 for one row, 127 for two, 195 for one to a row at the 375 phone's 200%),
+  which every part of the Users page carries as its scroll margin and the pinned part does not; both set only while
+  Admin → Users is on his screen; every scroll on the page stops under the band, the jumps' stopping line the same line.
+  **The pinned part is never inside the pad (fix round 1, walker D's F1, F2, F5):** with the band in the root's pad the
+  browser took the stuck row for hidden — a key typed into its search moved the page ~38px, Tab onto its controls by
+  hundreds, and its scroll anchoring opened a row pressed half under the band ~300px off (`e2e/msq-s2-u6-band.spec.ts`).
+- **A desktop's "+ Add a person" pressed halfway down puts the page at its top (y 0)** (his D3102), the form 10 under the
+  row, the keys in Callsign; a phone keeps "nearest". **A pointer press on a jump leaves the keys where they were** (R10 —
+  Space then pages down, F4); **a key that scrolls ends the hold wherever the keys stand**, unless the box they stand in
+  (the Filter panel, the left column) scrolls itself (R7, F3).
+- **The Filter panel measures its own room (the coordinator's answer 1 to C2).** Open, it is no taller than the room from
+  its own top to the foot of what he can see (`visualViewport`, the keys up included), less 8 — at rest and stuck, phone
+  and desktop — scrolling inside itself, every tick and "Clear" reachable; the stylesheet's caps stay as the floor. It hangs
+  over the row of jumps as over the list.
+- **The keys' lift stops at the pinned rows (Pass 0 §8 answer 5).** On a phone, the page lift's ceiling is the larger of
+  the visible top and the root's own pad (its `scroll-padding-top` and `--pin-band`, added); a box focused under the pinned rows is brought down to their
+  foot and 8px. Where the root carries no pad — every other page — nothing changes.
+- **His answered leads, built in U6's Pass E:** the Plan line's words (D3097, above); Admin → Squadrons and the other
+  squadrons' headings count as of today, an arriving man tagged in his fold (D3100, D3128 — above); **People empty with
+  no search and no tick (D3099, D3127):** "People · 0" with no line under it, its two column heads kept with nothing under
+  them (the list ends at the heads' own rule) — a tick that empties it keeps "Nobody matches." (D3094); **a search cleared
+  while a row is open (D3098)** brings that open row into view, "nearest", after the draw that put it back — under the
+  pinned rows, nothing moved where it is already in sight (a row followed into the block while searching, D3084, came
+  back in its fold about 1,240px below); **a Save on a row after another admin changed that man while it was open (D3101)**
+  stops with the one note, "<callsign>'s row changed while it was open, so nothing was saved. Open it again.", whatever
+  was pressed meanwhile — the short row holds what he held when it opened (his sign-in, role, on or off, every squadron's
+  line) and compares it at its Save, while still showing the store live.
+- **The builder's calls named for his look** (build report §§2–8): the readings of §3 named there by R; a grey jump in the
+  keys' reach; no hover look on a jump; the list built to `s2-02`'s spacing; three jumps in two rows, the third under the
+  first; one to a row keeping its counts where they fit; the drawing check's 12 differences, each the approved drawing's.
+Pinned by `ui/msq-s2-u6-model.test.ts`, `ui/msq-s2-u6-page.test.tsx`, `ui/msq-s2-u6-d3101.test.tsx`, `ui/kbscroll.test.ts`,
+`ui/msq-users-row.test.tsx` (D3097), `ui/msq-s2-u5-model.test.ts` (D3100, D3128), `ui/msq-s2-u5-page.test.tsx` (D3099); the
+browser tests `e2e/users-fit.spec.ts`, `e2e/onedoor.spec.ts`, `e2e/kbscroll.spec.ts`; the drawing check
+`scripts/drawcheck/specs/msq-s2-u6.mjs`; the sweep `scripts/handpass/pinned-sweep.mjs` (states `users142-top`, `-mid`,
+`-filter`).
 
 **Add a person's "Home squadron" (since 23 Nov 26 — §4 item 7; picture b1-7) — GONE: no box for anyone, a new man joins
 the squadron in view (his D2729 Q1, the guard rail's K2a); its choices' helper went with S2's step U3. As it stood:** first in the form, the squadrons the

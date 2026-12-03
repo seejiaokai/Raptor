@@ -363,12 +363,25 @@ const sqFolds = rel => [
 ]
 const PEOPLE6 = [['con9', 'Condor'], ['osp9', 'Osprey']]
 const LAST_D = '#admUsers [data-testid="acc-folds"] > .od-arch'
+/* U6 — D2652 way A (S2's step U6, Pass C1 — its brief's decision 6 a, §5 Pass C1; Pass 0's report §1 item 6): on a
+   phone the top row is no box of its own (`display: contents`, so the search and the row of jumps can stick down the
+   whole page) and holds the row of jumps under the search — his D2652 N13 f, g, the approved j6-p-149 — which these
+   drawings, older than the jumps, do not. So, on the phone only: the top row is measured by its children's outer edge
+   (lib.mjs `box: 'children'`), its place and width compared — its height gains the jumps' row and its 8 (28 + 8; U6's own
+   drawing check measures that row against its drawings); every part measured from the top row that stands below it, and
+   "+ Add a person" (its last part), measured from its foot (compare.mjs `relFoot`) — the gaps these drawings hold, D3006's
+   18 among them — while the search and Filter keep the row's top. (U4's spec carries the same.) And the frame's top: the
+   top row where it is a box, else its wrapper (the search row's top) — `#accTop` alone has no visible box on a phone. */
+const IN_ROW = new Set(['search', 'search-words', 'filter'])
+const phoneTop = parts => parts.map(p => (p.name === 'top-row' ? { ...p, build: { sel: '#accTop', box: 'children' }, check: ['place', 'width'] }
+  : p.rel === 'top-row' && !IN_ROW.has(p.name) ? { ...p, relFoot: true } : p))
+const TOP = '#accTop, #accTop > .od-topwrap'
 
 const SHOT1 = 'docs/mock/2026-12-01-msq-s2-u5-questions/u5-draw-d3081.mjs', SHOT2 = 'docs/mock/2026-12-01-msq-s2-u5-questions/u5-draw.mjs'
 const both = (id, title, script, shot, reach, parts) => ['d', 'p'].map(d => ({
   id: `${id}-${d}`, title: `${title}, ${d === 'd' ? 'desktop' : 'iPhone (WebKit)'}`,
   ...(d === 'p' ? { phone: true, engine: 'webkit' } : {}),
-  drawing: { script, shot: shot.replace('{d}', d) }, reach, parts,
+  drawing: { script, shot: shot.replace('{d}', d) }, reach, parts: d === 'p' ? phoneTop(parts) : parts,
 }))
 
 export default {
@@ -388,7 +401,7 @@ export default {
         ...viewOnly('other-list'), ...sqFolds('view-only')]),
     // q59-rec (D3084): "Hun" typed — only "From other squadrons", Hunter's row open there, View picked, not saved
     ...both('q59', 'Q59 (D3084): "Hun" typed, Hunter\'s open row in "From other squadrons"', SHOT2, 'q59-rec-{d}',
-      reachWith('out3', async w => { await openHunter(w); await setVal(w.page, '#accFind', 'Hun') }, ['#accTop', '#accOthers', 12]),
+      reachWith('out3', async w => { await openHunter(w); await setVal(w.page, '#accFind', 'Hun') }, [TOP, '#accOthers', 12]),
       [...top,
         ...group('other', 'accOthers', 'accOtherHead', 'accOtherList', 'From other squadrons · 4', 'top-row', [['prowler', 'Hunter']]),
         ...chips('other', 'accOtherList', [['prowler', 'Hunter']]),
@@ -413,7 +426,7 @@ export default {
         await prep(w)
         await tap(w, '#accFilter', 500); await tap(w, '[data-ftick="seat:Personnel"]', 500)
         await tap(w, '[data-ftick="seat:Personnel"]', 400); await tap(w, '[data-ftick="seat:Pilots"]', 500); await tap(w, '#accFilter', 400)
-      }, ['#accTop', LAST_D, 12, 'top']),
+      }, [TOP, LAST_D, 12, 'top']),
       [...top, ...people(PEOPLE6, true),
         ...group('out', 'accOutgoing', 'accOutHead', null, 'Outgoing · 2', 'people-Osprey'),
         P('out-nobody', '"Nobody matches." under Outgoing', '#u5g-out > p', '#accOutgoing > .od-gnomatch', ['place', 'size', 'text', 'words-x', ...WORDS], { rel: 'out-head' }),
@@ -427,7 +440,7 @@ export default {
         await tap(w, '#accOutHead .od-fold', 600)
         if ((await w.page.getAttribute('#accOutHead .od-fold', 'aria-expanded')) !== 'false') return 'Outgoing did not fold on its press'
         await setVal(w.page, '#accFind', 'Rav')
-      }, ['#accTop', '#accOutgoing', 12]),
+      }, [TOP, '#accOutgoing', 12]),
       [...top,
         ...group('out', 'accOutgoing', 'accOutHead', 'accOutList', 'Outgoing · 3', 'top-row', [['rav9', 'Raven', '.od-po']])]),
   ],

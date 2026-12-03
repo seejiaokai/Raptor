@@ -127,16 +127,21 @@ describe('§60 — a press after the man left the page\'s list by another admin\
      in it (a regrouping drops nothing). Seen so — his line now None beside the View picked, marked not saved — a Save
      then sends the pick: [MSQ-S2-U1-READS-LEFT] (f), named for the security reader, as built. (The press on the screen
      still showing him on People, nothing redrawn, stays refused — security proof 2 above and Astra 1 below, unchanged:
-     UsersPanel's listedNow asks the open row's place too.) */
-  it('control, re-pointed at U3: a draw comes before the press — the row is carried under 142, open, the pick in it, no note; its Save then gives View — [MSQ-S2-U1-READS-LEFT] (f)', async () => {
+     UsersPanel's listedNow asks the open row's place too.)
+     RE-POINTED BY NAME — U6, HIS D3101 (2 Dec 26, card 66: [MSQ-S2-U1-READS-LEFT] (f) answered): a Save stops with the
+     note whenever another admin changed that man while the row was open, whatever was pressed between. The draw still
+     carries the row under 142, open, the pick in it, no note (R8, unchanged); its Save is now refused — nothing written,
+     the note. Was: "its Save then gives View". */
+  it('control, re-pointed at U6 (D3101): a draw comes before the press — the row is carried under 142, open, the pick in it, no note; its Save is refused, nothing written, the note (was at U3: gave View — [MSQ-S2-U1-READS-LEFT] (f))', async () => {
     const { $ } = await saberOnHuntersShortRow()
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { notify() })
     expect($('[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-edit[data-short="1"]')?.getAttribute('data-unsaved'), 'carried under 142, his pick marked').toBe('true')
+    expect(notes('Hunter'), 'no note on the carry').toBe(0)
     await act(async () => { fireEvent.click($('#accEdSave')!) })
     reload()
     expect({ open: !!$('.acc-edit[data-short="1"]'), saved: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') })
-      .toEqual({ open: false, saved: 'view', note: 0 })
+      .toEqual({ open: false, saved: null, note: 1 })
   })
   /* (re-pointed at U3, as the control above: the line press on the screen still standing asked the page to draw again
      (`listed` — his place changed), so nothing was picked by it; that draw carried the row under 142 with the pick it

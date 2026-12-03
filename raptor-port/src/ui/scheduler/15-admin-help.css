@@ -32,9 +32,31 @@
 #page-admin .adm-cat-l{font-size:13.5px;font-weight:650;letter-spacing:-.01em}
 #page-admin .adm-cat-s{font-size:11px;color:var(--ink-3);line-height:1.3}
 #page-admin .adm-cat-chev{flex:0 0 auto;margin-left:auto;color:var(--ink-3);font-size:18px;line-height:1}
+/* THE USERS ENTRY'S CARD AND ITS LIST OF JUMPS (S2's step U6, Pass B — its brief's decision 3, §3 R2; his D2652 way A,
+   D3104; built as the drawing s2-02-d-column measures — each line 28px with 2 between, 12px type, the words starting
+   where the card's words start, the counts in one column at the right, 11 above the list as the entry's own padding and 8
+   under it; lit, the filter chip's "on" colours, its count at full strength, else 70%; a grey jump 38% — the nav
+   report §6). On a phone the card is no box (`display: contents`) and the entry is exactly as it was; the list is a
+   desktop's alone (UsersPanel draws it only from 821px). The card draws the entry's lit look ONCE — inside it the
+   button's own fill and edge are off (desktop, below): one mark, one look. */
+#page-admin .adm-catcard{display:contents}
+#page-admin .adm-jumpslot{display:none}
+#page-admin .adm-jumps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#page-admin .adm-jump{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;height:28px;box-sizing:border-box;
+  padding:0 7px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ink-2);font:inherit;
+  font-size:12px;font-weight:600;text-align:left;cursor:pointer}
+#page-admin .adm-jump-n{font-variant-numeric:tabular-nums;opacity:.7}
+#page-admin .adm-jump.on{background:rgba(59,198,232,.16);color:var(--accent);border-color:rgba(59,198,232,.6)}
+#page-admin .adm-jump.on .adm-jump-n{opacity:1}
+#page-admin .adm-jump.off{opacity:.38;cursor:default}
+#page-admin .adm-jump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* the pane — one card, a header strip (back arrow + title) over the body */
-#page-admin .adm-pane{background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+/* the pane — one card, a header strip (back arrow + title) over the body. It CLIPS what would stick out past its round
+   edge, never hides it (S2's step U6 — his D3102; Pass 0's report §3 A, §8 answer 1): with `hidden` nothing inside can
+   stick to the window, and the top row of Admin → Users stays under the top bar (below); `clip` keeps the round edge and
+   lets it stick, on Chromium and WebKit alike (Safari 16 on). The Filter panel's own rule still wins while it is open
+   (postout.css [MSQ-S2-FILTER-CLIPPED]). */
+#page-admin .adm-pane{background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:clip}
 #page-admin .adm-pane-head{display:flex;align-items:center;gap:6px;padding:13px 16px;border-bottom:1px solid var(--edge)}
 #page-admin .adm-pane-head h3{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0}
 #page-admin .adm-back{display:none;flex:0 0 auto;width:32px;height:32px;margin:-4px 2px -4px -6px;align-items:center;justify-content:center;
@@ -163,6 +185,30 @@
   #page-admin .acc-rt td{padding:5px 3px}
 }
 #page-admin #admUsers .mfield select,#page-admin #admUsers .mfield input{width:100%;box-sizing:border-box}
+/* WHAT IS PINNED UNDER THE TOP BAR, COUNTED ONCE (S2's step U6 — R5; fix round 1, walker D's F1, F2, F5): the root's pad is
+   the top bar alone, and the band pinned under it (the desktop's stuck top row, the phone's pinned rows) is --pin-band,
+   which every part of the Users page carries as its scroll margin — both set by the page only while Admin → Users is on
+   screen (ui/UsersJumps.tsx usePinnedTop), so a part the browser brings into view (a row reached by Tab, the bell's
+   landing, a cleared search's open row) stops under the band. The pinned part itself carries none (in each device's
+   block, below): inside the pad the browser took it for hidden — it moved the page at every key typed into the stuck
+   search and at each stuck control Tab reached, and its scroll anchoring, which reads the pad, opened a row pressed half
+   under the band ~300px off. */
+#page-admin #admUsers *{scroll-margin-top:var(--pin-band,0px)}
+/* THE FOUR HEADINGS A JUMP RUNS TO (S2's step U6, Pass B — R5): each carries the band and G, 8px, the gap under what is
+   pinned — so a heading never stops a whole bar too low, and R5's line is the bar + the band + G, one number. "People · n"
+   takes the keys after a press by the keys (R10) and draws the app's own ring then, nothing at a press by the mouse; no
+   heading's look changes. (After the parts' rule: one weight, so this one wins.) */
+#page-admin #accPeopleHead,#page-admin #accOutHead,#page-admin #accInHead,#page-admin #accOtherHead{scroll-margin-top:calc(var(--pin-band,0px) + 8px)}
+#page-admin #accPeopleHead:focus{outline:none}
+#page-admin #accPeopleHead:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+/* THE HEADING REACHED STANDS WHITE ABOUT A SECOND, THEN GREY AGAIN OVER 0.3s (his D2652 N13 b — a new mark, ruled; the
+   film): its words in the app's --ink over the headings' --ink-2, nothing else — no glow, no ring, no size change (Pass 0
+   §1 item 11: no new colour). With less motion the white still shows and goes with no fade. */
+#page-admin h4[data-jumpwhite="on"]{color:var(--ink)}
+#page-admin h4[data-jumpwhite="fade"]{transition:color .3s ease}
+@media (prefers-reduced-motion:reduce){#page-admin h4[data-jumpwhite="fade"]{transition:none}}
+/* THE MARK ABOVE THE TOP ROW — 1px, taking no room (its own height given back) — read by the stuck row's one watcher */
+#page-admin .od-stuckmark{height:1px;margin-bottom:-1px;pointer-events:none}
 /* (the guest switch's row, .acc-switch, went with the guest view — his D2239, 20 Nov 26) */
 /* (the Admin + Wave show/hide list was removed 29 Aug 26 pt.3 — show/hide/delete
    moved to the + Wave menu, and on 30 Aug 26 folded into the one Flying-waves sheet;
@@ -204,14 +250,45 @@
   #page-admin .adm-cat{min-height:56px}
   /* the two titles at Logic's phone size (D1138 — 01-logic.css .lgttl, the same 820px break) */
   #page-admin .adm-rail h2,#page-help h2{font-size:16px}
+  /* the phone's pinned rows — the search row and the row of jumps (postout.css) — carry no band margin (U6 fix round 1,
+     above the headings' rule): "+ Add a person", outside them, scrolls away and keeps it */
+  #page-admin #admUsers #accTop>.od-topwrap,#page-admin #admUsers #accTop>.od-topwrap *{scroll-margin-top:0}
 }
 
 /* DESKTOP (>=821px): the rail and pane sit side by side and both stay put — no
    drilling, so the back arrow and the row chevrons are dropped. */
+/* THE COLUMN STAYS PUT ON EVERY ADMIN PAGE (S2's step U6, Pass B — R3; his D2652 way A): held under the top bar at the
+   gap it has at rest (18 to "Admin"), moving down with the bar when a band appears (--topbar-h). Where it is taller than
+   the room — counted to the card's foot at the page's end, the window less the bar, 18 and the 138 the page keeps under
+   the card (the body's 120 and the page's 18: Pass 0 §1 item 1, §8 answer 4) — and only then, it scrolls inside itself,
+   so its last entry is never out of reach; 4px of its own on every side (given back by its margin, so nothing moves)
+   draw each entry's focus ring whole — and the same 4px kept clear at its head and foot when the browser brings an entry
+   into view (its scroll padding: U6 fix round 2, walker E's F-E1 — at 1536×460 Tab stood "Squadrons" flush on the
+   column's foot, where the 4px is scrolled away, and its ring, 3.2px past it, was cut). Its width stays 244. */
 @media (min-width:821px){
   #page-admin .adm-shell{flex-direction:row;align-items:start;gap:18px}
-  #page-admin .adm-rail{flex:0 0 244px}
+  #page-admin .adm-rail{flex:0 0 252px;box-sizing:border-box;padding:4px;margin:-4px;position:sticky;top:calc(var(--topbar-h,0px) + 14px);max-height:calc(100vh - var(--topbar-h,0px) - 148px);max-height:calc(100dvh - var(--topbar-h,0px) - 148px);overflow-y:auto;scroll-padding:4px 0}
   #page-admin .adm-pane{flex:1 1 0;min-width:0}
   #page-admin .adm-cat-chev{display:none}
+  /* the Users entry's card (above): the entry's own box, its lit look drawn once — the button inside it bare */
+  #page-admin .adm-catcard{display:block;background:var(--panel);border:1px solid var(--edge);border-left:3px solid transparent;border-radius:11px;margin-bottom:8px}
+  #page-admin .adm-catcard:has(>.adm-cat:hover){border-color:var(--edge-2)}
+  #page-admin .adm-catcard.on{background:var(--raised);border-color:var(--edge-2);border-left-color:var(--accent)}
+  #page-admin .adm-catcard>.adm-cat,#page-admin .adm-catcard>.adm-cat.on{background:transparent;border:0;margin:0}
+  #page-admin .adm-jumpslot{display:block;margin:0 9px 8px 50px}
+  #page-admin .adm-jumpslot:empty{display:none}
+  /* THE TOP ROW STAYS UNDER THE TOP BAR (his D3102 — card A; Pass 0 §3 A, §8 answer 1): the row itself sticks (its parent,
+     the Users section, spans the page), its box 12 under the bar, its fill reaching 16 above it — so a few pixels up under
+     the bar, a rounding gap there showing the card's own colour — and 12 under it: the band 61px under the bar at the row's
+     36. The fill is drawn outside the row's box, so at rest nothing moves (D3006's 18px; the drawing checks' top-row box)
+     and, the card's own colour on the card, nothing changes to the eye; while the Add form opens under the row at rest it
+     stops 10 under the row, where the form begins. The hairline only while stuck (ui/UsersJumps.tsx usePinnedTop). */
+  #page-admin #accTop{position:sticky;top:calc(var(--topbar-h,0px) + 12px);z-index:40}
+  #page-admin #accTop::before{content:'';position:absolute;z-index:-1;left:-16px;right:-16px;top:-16px;bottom:-12px;background:var(--panel)}
+  #page-admin #accTop:not([data-stuck]):has(+ #accAddBlock)::before{bottom:-10px}
+  #page-admin #accTop[data-stuck]::after{content:'';position:absolute;left:-16px;right:-16px;bottom:-13px;height:1px;background:var(--edge)}
+  /* the stuck row and all in it — the search, Filter and its panel, "+ Add a person" — carry no band margin (U6 fix round
+     1, above the headings' rule) */
+  #page-admin #admUsers #accTop,#page-admin #admUsers #accTop *{scroll-margin-top:0}
 }
 

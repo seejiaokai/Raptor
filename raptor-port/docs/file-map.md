@@ -1,5 +1,73 @@
 # The file map — where each source file lives and what it does
 
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, fix round 2 — the walkers' F-P1, F-P2, F-E1, F-E2, F-Q1). **New:**
+`e2e/msq-s2-u6-fix2.spec.ts` (the `raptor` project — Admin → Users in Chromium: a phone and the same at 150%, the pinned
+search box tapped with the keys up, a held jump through a page a Filter tick shortens, a tick taken off; his PC in a
+1536×460 window, the column's focus rings; a window drawn 820 → 1024); `scripts/handpass/n235/fix2/` (F-Q1's probe, the
+walkers' reproducers re-run on the fixed build). **Changed:** `src/ui/kbscroll.ts` (`inPinned` — a box of the pinned rows'
+own is never lowered), `src/ui/UsersJumps.tsx` (`useListRemade` — the browser's scroll anchoring off for the draw that
+makes the list again; `pulledUp` — the page's own shortening never ends a hold), `src/ui/UsersPanel.tsx` (calls it),
+`src/ui/AdminPage.tsx` (drawn again as the window crosses the breakpoint), `src/ui/scheduler/15-admin-help.css` (the
+column's scroll padding).
+
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, fix round 1 — walker D's F1–F6 on his PC). **New:**
+`e2e/msq-s2-u6-band.spec.ts` (the `raptor` project — Admin → Users' stuck top row in Chromium started at 125%, 1536×730:
+typing and Tab there never move the page, a row half under the band opens where it stands, Page Up ends a jump's hold, a
+mouse-pressed jump then Space folds nothing, "+ Add a person" halfway down brings the page to its top);
+`scripts/handpass/n235/fix1/` (the reproducers re-run on the fixed build, and F6's own). **Changed:** `src/ui/UsersJumps.tsx`
+(`usePinnedTop` — the root's pad the bar, the band as `--pin-band`; `keysOnPage`; a pointer press keeps the keys where they
+were), `src/ui/scheduler/15-admin-help.css` (the Users page's parts carry the band as their scroll margin, the pinned row
+none), `src/ui/kbscroll.ts` (`pinnedPad` adds the two parts), `src/ui/UsersPanel.tsx` (the Add form on a desktop: the page
+to its top), `playwright.config.ts` (the new spec), the tests `src/ui/msq-s2-u6-page.test.tsx` and `src/ui/kbscroll.test.ts`;
+`scripts/handpass/n235/d/d-lib.mjs` (`D_BUNDLE`; the line read from the pad's two parts).
+
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass E — his answered leads D3097, D3098, D3099 with D3127, D3100 with
+D3128). **New:** the measure `docs/mock/2026-12-03-msq-s2-u6-passE/` (`pe-scroll.mjs` — a search cleared with a row open,
+on his iPhone's and his PC's size — its facts and pictures). **Changed:** `src/ui/useraccess-model.ts` (the Plan line's
+words), `src/ui/usersfilter-model.ts` (`todayCount` / `countToday` — a squadron's people as of today; the other squadrons'
+headings), `src/ui/squadrons-model.ts` (Admin → Squadrons reads `countToday`), `src/ui/UsersPanel.tsx` (the arriving man's
+tag in his fold, People empty with no line, the open row brought into view on a cleared search), `src/ui/postout.css` (the
+tag's 8px on the short row); the tests `src/ui/msq-users-row.test.tsx`, `msq-s2-u5-model.test.ts`,
+`msq-s2-u5-page.test.tsx`, `msq-s2-u6-page.test.tsx`. **Named here, made earlier in U6 (D3101 and Pass A, 3 Dec 26):**
+`src/ui/msq-s2-u6-d3101.test.tsx` (a Save on the short row after another admin changed the man), `src/ui/msq-s2-u6-model.test.ts`
+(the jumps' model); U6's reports `docs/superpowers/briefs/2026-12-03-msq-s2-u6-{pass0,build}-report.md`; the cards 70–73
+drawn on the running app, `docs/mock/2026-12-03-msq-s2-u6-cards/`.
+
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass C2 after the leak check). **New:** U6's drawing-check spec
+`scripts/drawcheck/specs/msq-s2-u6.mjs` (the questions kit's own drawing replayed on its build, four states) and its records
+`docs/mock/2026-12-03-msq-s2-u6-passC2/drawcheck/`, its first run `drawcheck-run/`; `pc2-run.mjs` (the run timed, the
+measured scroll by a flick and by a jump, the keys' lift with the stand-in keyboard) and `pc2-search.mjs` (the search box
+before and after U6), each with its records and pictures. **Changed:** `src/ui/UsersFilter.tsx` (the open panel measures
+the room under its own top to the visible foot, 8 clear, in every state), `scripts/drawcheck/lib.mjs` (`layWorld` — a
+staged world laid in before the app's first script; Playwright's WebKit dropped part of a stored world in a first context),
+used by `pinned-sweep.mjs`, `pinned-pinch.mjs`, `pc2-leak.mjs`, `pc2-rail.mjs` and the questions kit's
+`docs/mock/2026-12-02-msq-s2-u6-questions/u6-lib.mjs`.
+
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass C2 — a phone's search and row of jumps pinned under the top bar, to
+the first leak check). **New:** the measures `docs/mock/2026-12-03-msq-s2-u6-passC2/` (`pc2-leak.mjs` and its pictures,
+facts and table; the sweep's and the pinch's runs). **Changed:** `src/ui/UsersJumps.tsx` (`useDeskTop` became
+`usePinnedTop` — the root's pad, the hairline's watcher and the visible foot for both devices), `src/ui/UsersPanel.tsx` (its
+call), `src/ui/postout.css` (the pinned part, its fill and hairline, the Filter panel's room), `src/ui/kbscroll.ts` (the page
+lift's ceiling is the root's pad where one is set), the tests `src/ui/msq-s2-u6-page.test.tsx` and `src/ui/kbscroll.test.ts`;
+`scripts/handpass/pinned-sweep.mjs` (the three Users states on 142, the zoomed phones, his PC started at its scale) and
+`pinned-pinch.mjs` (the same three states); comments only in `src/ui/AdminPage.tsx` and `src/ui/scheduler/15-admin-help.css`.
+
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass C1 — a phone's row of jumps under the search and its looks, two
+rows of two by his D3126). **New:** the measures `docs/mock/2026-12-03-msq-s2-u6-passC1/` (`pc1-measure.mjs`,
+`pc1-desk.mjs`, `pc1-table.mjs` and their pictures and facts). **Changed:** `src/ui/UsersJumps.tsx` (its phone look and
+the widths it measures), `src/ui/UsersPanel.tsx` (the top row's wrapper), `src/ui/postout.css`, `src/ui/usersfilter-model.ts`
+(`phoneLook`'s fourth look), the tests `src/ui/msq-s2-u6-model.test.ts` and `msq-s2-u6-page.test.tsx`; the readers of the
+top row's box re-pointed — `e2e/users-fit.spec.ts`, `scripts/drawcheck/specs/msq-s2-u4.mjs` and `msq-s2-u5.mjs`, with
+`scripts/drawcheck/lib.mjs` (a part measured by its children's outer edge, `box: 'children'`), `compare.mjs` (a place
+measured from a part's foot, `relFoot`) and `selftest.mjs` (three cases for it).
+
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass B — Admin's left column and the list of jumps under "Users", the
+top row staying under the top bar; his D3102, D3104, D3124). **New:** `src/ui/UsersJumps.tsx` (the jumps part — the list,
+its hold, place, run and white; `useWide`; `useDeskTop`, the root's pad and the stuck row's hairline watcher),
+`src/ui/msq-s2-u6-page.test.tsx` (Pass B's tests), the measures `docs/mock/2026-12-03-msq-s2-u6-passB/` (`pb-measure.mjs`
+and its pictures). **Changed:** `src/ui/AdminPage.tsx` (the Users entry's card and the list's place, `CATS` exported, the
+hairline's mark), `src/ui/UsersPanel.tsx` (the portal, `#accPeopleHead`), `src/ui/scheduler/15-admin-help.css`.
+
 1 Dec 26 on `claude/msq-s2-u5-232` (chat 232 — S2 step U5, Admin → Users' Outgoing, Incoming and "From other squadrons",
 his D3081–D3086). **New (tests):** `src/ui/msq-s2-u5-model.test.ts` (the page's groups in the model: the block and "View
 only", Outgoing and Incoming, People without them, "shown once while searching", the one fold rule, the midnight pin) and
@@ -2451,3 +2519,4 @@ Chat 230, 1 Dec 26 (multi-squadron section 2 — `[MSQ-S2-FILTER-CLIPPED]`). **N
 U5's six questions drawn on the running app (chat 230): `docs/mock/2026-12-01-msq-s2-u5-questions/` — the drawing scripts `u5-lib.mjs`, `u5-world.mjs`, `u5-stage.mjs` (the worlds by presses: postings, Heron's restore), `u5-draw-lib.mjs`, `u5-build.mjs`, `u5-draw.mjs`, the read-only `u5-tree.mjs`, `u5-probe.mjs`, `u5-explore.mjs`, the drawing check `u5-measure.py`; the pictures `q{56-61}-{rec,alt}-{d,p}(-crop).png`, `q59-rec2-*`, `q00-empty-fold-*` with their `.txt` listings; `REPORT.md`; `page/` — the questions page `questions.html` and its pictures (phone cut to the outlined part, at 2x).
 Chat 226, 1–2 Dec 26 on `claude/lw-small-226` (two Leave War jobs: "+ New period" at the top of the period list, his D2890; a leave with set hours counts by its length, `[LW-HOURS-BY-LENGTH]`, his D2968 answered Q12 A). **New:** `src/leavewar/hours-by-length.test.ts` (a leave whose set hours run across noon is half a day at six hours or less and a whole day above, the half by the side of noon its middle falls on; what did not move — the presets, a leave wholly inside one half, a medical's readings, the other kinds, two short leaves in one half charged once; and the same through the inputs door). **Changed:** `src/leavewar/ui/Chrome.tsx` ("+ New period" the list's first option), `src/leavewar/absences.ts` (`rowPortion` and `medRowPortion` share one body; `rowPortion` counts a leave across noon by its length; `inputWindow` gives such a leave of six hours or less the half it counts as and its typed hours, as a medical; `takenWindow`, a leave's typed hours for the two gates that compare them), `src/leavewar/engine/dayview.ts` (which of two leaves in one half pays, and stands first, still by their typed hours), `src/leavewar/inputgate.ts` (a medical's cut and the recorded-work note read a leave's typed hours), `src/leavewar/sync.ts` and `src/state/person-delete.ts` (`takenWindow`), `src/leavewar/ui/DayList.tsx` (a set-hours leave's line still says its hours), `src/leavewar/sync.test.ts`, `src/leavewar/ui/phonehead.test.tsx`, `e2e/leavewar.spec.ts`.
 Chat 226, 2 Dec 26, fix round 1 of pull request 875 (the four code reads' findings on `[LW-HOURS-BY-LENGTH]`). **New:** `src/leavewar/ui/hoursfix.test.tsx` (the windows: a war-approved leave across noon holds the day whole in the bid window; a refusal and the clash note name it by its hours; the day's list in typed order, each box in its half). **Changed:** `src/leavewar/engine/dayview.ts` (`dayView` charges the other half where the day's leaves together cross noon and run past six hours; `compareContrib` stands two leaves of one half in typed order; `notation` exported), `src/leavewar/state/daypanel.ts` (the Away line reads the engine's half), `src/leavewar/ui/DayList.tsx` (`typedOf`, `placeOfWin`), `src/leavewar/sync.ts` (`heldCodeShown`, `typedHours`), `src/leavewar/inputgate.ts` (the cut's sentence keeps "goes back to the balance" only where the charge fell), `src/leavewar/ui/Matrix.tsx` and `src/leavewar/ui/BidPicker.tsx` (`approvedWhole`), `src/leavewar/hours-by-length.test.ts`.
+Chat 235, 3 Dec 26 (S2 step U6's FULL check, the walk readied). **New:** `docs/superpowers/briefs/2026-12-03-msq-s2-u6-scenarios.md` (Astra's and Fable's scenario lists combined, split across walkers D, E, P, Q); `scripts/handpass/n235/host/` — `h-make-lib.mjs` writes `h-lib.mjs` (the questions kit's library pointed at a frozen build served inside the browser, worlds laid by `layWorld`), `h-make-stage.mjs` writes `h-world.mjs`, `h-stage.mjs`, `h-stage2.mjs` (the kits' world presses, unchanged), `h-check.mjs` (each world read back on the frozen build), `h-fill-brief.mjs` (the walk brief's blanks). **Changed:** the U6 evidence sheet and walk brief.

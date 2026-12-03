@@ -188,10 +188,14 @@ for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as 
     await users(page)
     await page.fill('#accFind', 'zzqq')
     await page.waitForSelector('#admUsers > #accNoMatch')
+    /* U6 — D2652 way A (S2's step U6, Pass C1 — its brief's decision 6 a): on a phone the top row is no box of its own
+       (`display: contents`, so the search and the row of jumps can stick down the whole page), and its box measures
+       nothing — its foot is its children's outer edge, a part that is itself no box read through to its own children */
     const gap = await page.evaluate(() => {
+      const foot = (e: Element): number => getComputedStyle(e).display === 'contents' ? Math.max(...[...e.children].map(foot)) : e.getBoundingClientRect().bottom
       const n = document.querySelector<HTMLElement>('#admUsers > #accNoMatch')!
       const top = n.previousElementSibling as HTMLElement
-      return { after: top.className, gap: n.getBoundingClientRect().top - top.getBoundingClientRect().bottom }
+      return { after: top.className, gap: n.getBoundingClientRect().top - foot(top) }
     })
     expect(gap.after).toContain('od-top')
     expect(Math.abs(gap.gap - 18), `gap ${gap.gap}`).toBeLessThanOrEqual(0.5)
@@ -207,13 +211,15 @@ for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as 
    sign-in on 142 holds it, and no request waits. On 149's page (picked in the Schedules menu at a desktop's width, then
    the width set) "saber" is Saber alone: in "From other squadrons" (a master admin of another squadron, D2652 N3 d) and
    under "▸ 142", never on 149's People (149's sign-ins are ad9 and us9). Seen failing first on the page before B1. */
+/* (U6 — D2652 way A, Pass C1: the top row's foot is its children's outer edge — on a phone it is no box of its own; above) */
 const firstUnderTop = (page: Page, sel: string) => page.evaluate(s => {
+  const foot = (e: Element): number => getComputedStyle(e).display === 'contents' ? Math.max(...[...e.children].map(foot)) : e.getBoundingClientRect().bottom
   const top = document.querySelector<HTMLElement>('#admUsers > .od-top')!
   const el = document.querySelector<HTMLElement>(s)
   /* the first thing drawn under the top row (an empty list drawn as nothing is passed over, as the eye passes it) */
   const after = [...document.querySelectorAll<HTMLElement>('#admUsers > *')]
   const next = after.slice(after.indexOf(top) + 1).find(e => e.getBoundingClientRect().height > 0)
-  return { there: !!el, first: !!el && next === el, gap: el ? el.getBoundingClientRect().top - top.getBoundingClientRect().bottom : null }
+  return { there: !!el, first: !!el && next === el, gap: el ? el.getBoundingClientRect().top - foot(top) : null }
 }, sel)
 for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as const) {
   test(`D3004 at ${name}: "People · n" first under the top row stands 18px under it (U5 B1)`, async ({ page }) => {
@@ -316,9 +322,11 @@ for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as 
     await page.waitForSelector('[data-testid="acc-folds"] .acc-row[data-person="rav9"]')
     const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-folds"]')
     const btn = await page.evaluate(() => {
+      /* (U6 — D2652 way A, Pass C1: the top row's foot is its children's outer edge — on a phone it is no box of its own) */
+      const foot = (e: Element): number => getComputedStyle(e).display === 'contents' ? Math.max(...[...e.children].map(foot)) : e.getBoundingClientRect().bottom
       const top = document.querySelector<HTMLElement>('#admUsers > .od-top')!
       const b = document.querySelector<HTMLElement>('[data-testid="acc-folds"] [data-fold]')!
-      return { words: (b.textContent ?? '').trim(), gap: b.getBoundingClientRect().top - top.getBoundingClientRect().bottom }
+      return { words: (b.textContent ?? '').trim(), gap: b.getBoundingClientRect().top - foot(top) }
     })
     expect(g.first, 'the squadron heading the first line under the top row').toBe(true)
     expect(btn.words).toMatch(/^▾ 149 · /)

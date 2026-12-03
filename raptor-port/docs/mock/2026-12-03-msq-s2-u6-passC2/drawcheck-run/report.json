@@ -1,0 +1,2836 @@
+{
+ "spec": "S2 U6 — the jumps on Admin → Users (his D2652 way A, D3102–D3104, D3126)",
+ "dist": "D:\\wt\\a232-u6\\raptor-port\\dist",
+ "all": false,
+ "report": [
+  {
+   "state": "top-d",
+   "title": "The page's top, the list under \"Users\", People lit — desktop",
+   "drawing": {
+    "script": "docs/mock/2026-12-02-msq-s2-u6-questions/u6-draw.mjs",
+    "shot": "q0-top-d"
+   },
+   "approved": {
+    "picture": "q0-top-d.png",
+    "identical": true
+   },
+   "size": "1536 × 864 at 2.5",
+   "parts": [
+    {
+     "part": "users-card",
+     "label": "the Users entry with its list",
+     "diffs": [
+      {
+       "check": "height",
+       "what": "its height",
+       "drawing": "196",
+       "build": "184",
+       "by": "12px less",
+       "accepted": null,
+       "counts": true
+      }
+     ],
+     "picture": "top-d--users-card.png",
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 328,
+        "y": 111,
+        "w": 244,
+        "h": 196
+       },
+       "ink": {
+        "x": 389,
+        "y": 124.3,
+        "w": 160,
+        "h": 163.7
+       },
+       "text": "Users Sign-in and roster People 59 Outgoing 1 Incoming 1 From other squadrons 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(32, 38, 46)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(57, 66, 77)",
+         "1px solid rgb(57, 66, 77)",
+         "1px solid rgb(57, 66, 77)",
+         "3px solid rgb(59, 198, 232)"
+        ],
+        "corners": [
+         "11px",
+         "11px",
+         "11px",
+         "11px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "left",
+        "justify": "normal",
+        "font": "400 13.3333px",
+        "spacing": "normal"
+       },
+       "tag": "button.adm-cat.on"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 328,
+        "y": 111,
+        "w": 244,
+        "h": 184
+       },
+       "ink": {
+        "x": 389,
+        "y": 124.3,
+        "w": 165,
+        "h": 155.7
+       },
+       "text": "Users Sign-in and roster People 59 Outgoing 1 Incoming 1 From other squadrons 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(32, 38, 46)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(57, 66, 77)",
+         "1px solid rgb(57, 66, 77)",
+         "1px solid rgb(57, 66, 77)",
+         "3px solid rgb(59, 198, 232)"
+        ],
+        "corners": [
+         "11px",
+         "11px",
+         "11px",
+         "11px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div.adm-catcard.on"
+      }
+     }
+    },
+    {
+     "part": "jump-people",
+     "label": "the \"people\" line of the list",
+     "diffs": [
+      {
+       "check": "place",
+       "what": "where it sits (from the top of users-card)",
+       "drawing": "66",
+       "build": "57",
+       "by": "9px higher",
+       "accepted": null,
+       "counts": true
+      }
+     ],
+     "picture": "top-d--jump-people.png",
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 379,
+        "y": 177,
+        "w": 180,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 184,
+        "w": 160,
+        "h": 14
+       },
+       "text": "People 59",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(59, 198, 232, 0.16)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(59, 198, 232)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "span"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 381,
+        "y": 168,
+        "w": 181,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 174,
+        "w": 165,
+        "h": 16
+       },
+       "text": "People 59",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(59, 198, 232, 0.16)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(59, 198, 232)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.adm-jump.on"
+      }
+     }
+    },
+    {
+     "part": "jump-outgoing",
+     "label": "the \"outgoing\" line of the list",
+     "diffs": [
+      {
+       "check": "place",
+       "what": "where it sits (from the top of users-card)",
+       "drawing": "96",
+       "build": "87",
+       "by": "9px higher",
+       "accepted": null,
+       "counts": true
+      }
+     ],
+     "picture": "top-d--jump-outgoing.png",
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 379,
+        "y": 207,
+        "w": 180,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 214,
+        "w": 160,
+        "h": 14
+       },
+       "text": "Outgoing 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "span"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 381,
+        "y": 198,
+        "w": 181,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 204,
+        "w": 165,
+        "h": 16
+       },
+       "text": "Outgoing 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.adm-jump"
+      }
+     }
+    },
+    {
+     "part": "jump-incoming",
+     "label": "the \"incoming\" line of the list",
+     "diffs": [
+      {
+       "check": "place",
+       "what": "where it sits (from the top of users-card)",
+       "drawing": "126",
+       "build": "117",
+       "by": "9px higher",
+       "accepted": null,
+       "counts": true
+      }
+     ],
+     "picture": "top-d--jump-incoming.png",
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 379,
+        "y": 237,
+        "w": 180,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 244,
+        "w": 160,
+        "h": 14
+       },
+       "text": "Incoming 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "span"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 381,
+        "y": 228,
+        "w": 181,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 234,
+        "w": 165,
+        "h": 16
+       },
+       "text": "Incoming 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.adm-jump"
+      }
+     }
+    },
+    {
+     "part": "jump-others",
+     "label": "the \"others\" line of the list",
+     "diffs": [
+      {
+       "check": "place",
+       "what": "where it sits (from the top of users-card)",
+       "drawing": "156",
+       "build": "147",
+       "by": "9px higher",
+       "accepted": null,
+       "counts": true
+      }
+     ],
+     "picture": "top-d--jump-others.png",
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 379,
+        "y": 267,
+        "w": 180,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 274,
+        "w": 160,
+        "h": 14
+       },
+       "text": "From other squadrons 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "span"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 381,
+        "y": 258,
+        "w": 181,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 264,
+        "w": 165,
+        "h": 16
+       },
+       "text": "From other squadrons 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.adm-jump"
+      }
+     }
+    },
+    {
+     "part": "search",
+     "label": "the search box",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 607,
+        "y": 136,
+        "w": 378.1,
+        "h": 36
+       },
+       "ink": null,
+       "text": "",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div.searchbox.od-find"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 607,
+        "y": 136,
+        "w": 378.1,
+        "h": 36
+       },
+       "ink": null,
+       "text": "",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div.searchbox.od-find"
+      }
+     }
+    },
+    {
+     "part": "filter",
+     "label": "the Filter button",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 993.1,
+        "y": 136,
+        "w": 77.3,
+        "h": 36
+       },
+       "ink": {
+        "x": 1028.1,
+        "y": 147,
+        "w": 29.3,
+        "h": 14
+       },
+       "text": "Filter",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "center",
+        "justify": "normal",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.abtn.od-fbtn"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 993.1,
+        "y": 136,
+        "w": 77.3,
+        "h": 36
+       },
+       "ink": {
+        "x": 1028.1,
+        "y": 147,
+        "w": 29.3,
+        "h": 14
+       },
+       "text": "Filter",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "center",
+        "justify": "normal",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.abtn.od-fbtn"
+      }
+     }
+    },
+    {
+     "part": "add-btn",
+     "label": "the \"+ Add a person\" button",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 1078.4,
+        "y": 136,
+        "w": 112.6,
+        "h": 36
+       },
+       "ink": {
+        "x": 1091.4,
+        "y": 147,
+        "w": 86.6,
+        "h": 14
+       },
+       "text": "+ Add a person",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "center",
+        "justify": "normal",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.abtn.od-addbtn"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 1078.4,
+        "y": 136,
+        "w": 112.6,
+        "h": 36
+       },
+       "ink": {
+        "x": 1091.4,
+        "y": 147,
+        "w": 86.6,
+        "h": 14
+       },
+       "text": "+ Add a person",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "center",
+        "justify": "normal",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.abtn.od-addbtn"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "state": "top-p",
+   "title": "The page's top, the row of jumps under the search — iPhone (WebKit)",
+   "drawing": {
+    "script": "docs/mock/2026-12-02-msq-s2-u6-questions/u6-draw.mjs",
+    "shot": "q0-top-p"
+   },
+   "approved": {
+    "picture": "q0-top-p.png",
+    "identical": true
+   },
+   "size": "402 × 874 at 3",
+   "parts": [
+    {
+     "part": "find-row",
+     "label": "the search and Filter row",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 135,
+        "w": 328,
+        "h": 36
+       },
+       "ink": {
+        "x": 322.7,
+        "y": 146,
+        "w": 29.3,
+        "h": 14
+       },
+       "text": "Filter",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)"
+        ],
+        "corners": [
+         "0px",
+         "0px",
+         "0px",
+         "0px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div.od-findrow"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 135,
+        "w": 328,
+        "h": 36
+       },
+       "ink": {
+        "x": 322.7,
+        "y": 146,
+        "w": 29.3,
+        "h": 14
+       },
+       "text": "Filter",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)"
+        ],
+        "corners": [
+         "0px",
+         "0px",
+         "0px",
+         "0px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div.od-findrow"
+      }
+     }
+    },
+    {
+     "part": "jumps",
+     "label": "the row of jumps",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 179,
+        "w": 328,
+        "h": 28
+       },
+       "ink": {
+        "x": 47.4,
+        "y": 186,
+        "w": 303.5,
+        "h": 14
+       },
+       "text": "People 59 Outgoing 1 Incoming 1 Others 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)"
+        ],
+        "corners": [
+         "0px",
+         "0px",
+         "0px",
+         "0px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 179,
+        "w": 328,
+        "h": 28
+       },
+       "ink": {
+        "x": 47.4,
+        "y": 186,
+        "w": 303.5,
+        "h": 14
+       },
+       "text": "People 59 Outgoing 1 Incoming 1 Others 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)"
+        ],
+        "corners": [
+         "0px",
+         "0px",
+         "0px",
+         "0px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div.od-jumps"
+      }
+     }
+    },
+    {
+     "part": "jump-people",
+     "label": "the \"people\" jump",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 179,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 47.4,
+        "y": 186,
+        "w": 56.7,
+        "h": 14
+       },
+       "text": "People 59",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(59, 198, 232, 0.16)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(59, 198, 232)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip.on"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 179,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 47.4,
+        "y": 186,
+        "w": 56.7,
+        "h": 14
+       },
+       "text": "People 59",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(59, 198, 232, 0.16)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(59, 198, 232)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip.od-jump.on"
+      }
+     }
+    },
+    {
+     "part": "jump-outgoing",
+     "label": "the \"outgoing\" jump",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 120.5,
+        "y": 179,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 127.2,
+        "y": 186,
+        "w": 64,
+        "h": 14
+       },
+       "text": "Outgoing 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 120.5,
+        "y": 179,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 127.2,
+        "y": 186,
+        "w": 64,
+        "h": 14
+       },
+       "text": "Outgoing 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip.od-jump"
+      }
+     }
+    },
+    {
+     "part": "jump-incoming",
+     "label": "the \"incoming\" jump",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 204,
+        "y": 179,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 210.7,
+        "y": 186,
+        "w": 64,
+        "h": 14
+       },
+       "text": "Incoming 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 204,
+        "y": 179,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 210.7,
+        "y": 186,
+        "w": 64,
+        "h": 14
+       },
+       "text": "Incoming 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip.od-jump"
+      }
+     }
+    },
+    {
+     "part": "jump-others",
+     "label": "the \"others\" jump",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 287.5,
+        "y": 179,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 301.6,
+        "y": 186,
+        "w": 49.4,
+        "h": 14
+       },
+       "text": "Others 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 287.5,
+        "y": 179,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 301.6,
+        "y": 186,
+        "w": 49.4,
+        "h": 14
+       },
+       "text": "Others 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip.od-jump"
+      }
+     }
+    },
+    {
+     "part": "add-btn",
+     "label": "the \"+ Add a person\" button",
+     "diffs": [
+      {
+       "check": "place",
+       "what": "where it sits (from the top of jumps)",
+       "drawing": "45",
+       "build": "36",
+       "by": "9px higher",
+       "accepted": null,
+       "counts": true
+      }
+     ],
+     "picture": "top-p--add-btn.png",
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 224,
+        "w": 328,
+        "h": 36
+       },
+       "ink": {
+        "x": 157.5,
+        "y": 235,
+        "w": 87,
+        "h": 14
+       },
+       "text": "+ Add a person",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "center",
+        "justify": "normal",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.abtn.od-addbtn"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 215,
+        "w": 328,
+        "h": 36
+       },
+       "ink": {
+        "x": 157.5,
+        "y": 226,
+        "w": 87,
+        "h": 14
+       },
+       "text": "+ Add a person",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "center",
+        "justify": "normal",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.abtn.od-addbtn"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "state": "mid-d",
+   "title": "45% down, the top row stuck under the bar (card A) — desktop",
+   "drawing": {
+    "script": "docs/mock/2026-12-02-msq-s2-u6-questions/u6-draw.mjs",
+    "shot": "q1-rec-d"
+   },
+   "approved": {
+    "picture": "q1-rec-d.png",
+    "identical": true
+   },
+   "size": "1536 × 864 at 2.5",
+   "parts": [
+    {
+     "part": "search",
+     "label": "the search box",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 607,
+        "y": 69,
+        "w": 378.1,
+        "h": 36
+       },
+       "ink": null,
+       "text": "",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div.searchbox.od-find"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 607,
+        "y": 69,
+        "w": 378.1,
+        "h": 36
+       },
+       "ink": null,
+       "text": "",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div.searchbox.od-find"
+      }
+     }
+    },
+    {
+     "part": "filter",
+     "label": "the Filter button",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 993.1,
+        "y": 69,
+        "w": 77.3,
+        "h": 36
+       },
+       "ink": {
+        "x": 1028.1,
+        "y": 80,
+        "w": 29.3,
+        "h": 14
+       },
+       "text": "Filter",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "center",
+        "justify": "normal",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.abtn.od-fbtn"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 993.1,
+        "y": 69,
+        "w": 77.3,
+        "h": 36
+       },
+       "ink": {
+        "x": 1028.1,
+        "y": 80,
+        "w": 29.3,
+        "h": 14
+       },
+       "text": "Filter",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "center",
+        "justify": "normal",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.abtn.od-fbtn"
+      }
+     }
+    },
+    {
+     "part": "add-btn",
+     "label": "the \"+ Add a person\" button",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 1078.4,
+        "y": 69,
+        "w": 112.6,
+        "h": 36
+       },
+       "ink": {
+        "x": 1091.4,
+        "y": 80,
+        "w": 86.6,
+        "h": 14
+       },
+       "text": "+ Add a person",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "center",
+        "justify": "normal",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.abtn.od-addbtn"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 1078.4,
+        "y": 69,
+        "w": 112.6,
+        "h": 36
+       },
+       "ink": {
+        "x": 1091.4,
+        "y": 80,
+        "w": 86.6,
+        "h": 14
+       },
+       "text": "+ Add a person",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "center",
+        "justify": "normal",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.abtn.od-addbtn"
+      }
+     }
+    },
+    {
+     "part": "users-card",
+     "label": "the Users entry with its list",
+     "diffs": [
+      {
+       "check": "height",
+       "what": "its height",
+       "drawing": "196",
+       "build": "184",
+       "by": "12px less",
+       "accepted": null,
+       "counts": true
+      }
+     ],
+     "picture": "mid-d--users-card.png",
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 328,
+        "y": 111,
+        "w": 244,
+        "h": 196
+       },
+       "ink": {
+        "x": 389,
+        "y": 124.3,
+        "w": 160,
+        "h": 163.7
+       },
+       "text": "Users Sign-in and roster People 59 Outgoing 1 Incoming 1 From other squadrons 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(32, 38, 46)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(57, 66, 77)",
+         "1px solid rgb(57, 66, 77)",
+         "1px solid rgb(57, 66, 77)",
+         "3px solid rgb(59, 198, 232)"
+        ],
+        "corners": [
+         "11px",
+         "11px",
+         "11px",
+         "11px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "left",
+        "justify": "normal",
+        "font": "400 13.3333px",
+        "spacing": "normal"
+       },
+       "tag": "button.adm-cat.on"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 328,
+        "y": 111,
+        "w": 244,
+        "h": 184
+       },
+       "ink": {
+        "x": 389,
+        "y": 124.3,
+        "w": 165,
+        "h": 155.7
+       },
+       "text": "Users Sign-in and roster People 59 Outgoing 1 Incoming 1 From other squadrons 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(32, 38, 46)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(57, 66, 77)",
+         "1px solid rgb(57, 66, 77)",
+         "1px solid rgb(57, 66, 77)",
+         "3px solid rgb(59, 198, 232)"
+        ],
+        "corners": [
+         "11px",
+         "11px",
+         "11px",
+         "11px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div.adm-catcard.on"
+      }
+     }
+    },
+    {
+     "part": "jump-people",
+     "label": "the \"people\" line of the list",
+     "diffs": [
+      {
+       "check": "place",
+       "what": "where it sits (from the top of users-card)",
+       "drawing": "66",
+       "build": "57",
+       "by": "9px higher",
+       "accepted": null,
+       "counts": true
+      }
+     ],
+     "picture": "mid-d--jump-people.png",
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 379,
+        "y": 177,
+        "w": 180,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 184,
+        "w": 160,
+        "h": 14
+       },
+       "text": "People 59",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(59, 198, 232, 0.16)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(59, 198, 232)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "span"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 381,
+        "y": 168,
+        "w": 181,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 174,
+        "w": 165,
+        "h": 16
+       },
+       "text": "People 59",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(59, 198, 232, 0.16)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(59, 198, 232)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.adm-jump.on"
+      }
+     }
+    },
+    {
+     "part": "jump-outgoing",
+     "label": "the \"outgoing\" line of the list",
+     "diffs": [
+      {
+       "check": "place",
+       "what": "where it sits (from the top of users-card)",
+       "drawing": "96",
+       "build": "87",
+       "by": "9px higher",
+       "accepted": null,
+       "counts": true
+      }
+     ],
+     "picture": "mid-d--jump-outgoing.png",
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 379,
+        "y": 207,
+        "w": 180,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 214,
+        "w": 160,
+        "h": 14
+       },
+       "text": "Outgoing 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "span"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 381,
+        "y": 198,
+        "w": 181,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 204,
+        "w": 165,
+        "h": 16
+       },
+       "text": "Outgoing 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.adm-jump"
+      }
+     }
+    },
+    {
+     "part": "jump-incoming",
+     "label": "the \"incoming\" line of the list",
+     "diffs": [
+      {
+       "check": "place",
+       "what": "where it sits (from the top of users-card)",
+       "drawing": "126",
+       "build": "117",
+       "by": "9px higher",
+       "accepted": null,
+       "counts": true
+      }
+     ],
+     "picture": "mid-d--jump-incoming.png",
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 379,
+        "y": 237,
+        "w": 180,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 244,
+        "w": 160,
+        "h": 14
+       },
+       "text": "Incoming 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "span"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 381,
+        "y": 228,
+        "w": 181,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 234,
+        "w": 165,
+        "h": 16
+       },
+       "text": "Incoming 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.adm-jump"
+      }
+     }
+    },
+    {
+     "part": "jump-others",
+     "label": "the \"others\" line of the list",
+     "diffs": [
+      {
+       "check": "place",
+       "what": "where it sits (from the top of users-card)",
+       "drawing": "156",
+       "build": "147",
+       "by": "9px higher",
+       "accepted": null,
+       "counts": true
+      }
+     ],
+     "picture": "mid-d--jump-others.png",
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 379,
+        "y": 267,
+        "w": 180,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 274,
+        "w": 160,
+        "h": 14
+       },
+       "text": "From other squadrons 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "span"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 381,
+        "y": 258,
+        "w": 181,
+        "h": 28
+       },
+       "ink": {
+        "x": 389,
+        "y": 264,
+        "w": 165,
+        "h": 16
+       },
+       "text": "From other squadrons 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)",
+         "1px solid rgba(0, 0, 0, 0)"
+        ],
+        "corners": [
+         "7px",
+         "7px",
+         "7px",
+         "7px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "left",
+        "justify": "space-between",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.adm-jump"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "state": "mid-p",
+   "title": "45% down, the search and the row of jumps stuck — iPhone (WebKit)",
+   "drawing": {
+    "script": "docs/mock/2026-12-02-msq-s2-u6-questions/u6-draw.mjs",
+    "shot": "q1-ctx-p"
+   },
+   "approved": {
+    "picture": "q1-ctx-p.png",
+    "identical": true
+   },
+   "size": "402 × 874 at 3",
+   "parts": [
+    {
+     "part": "find-row",
+     "label": "the search and Filter row",
+     "diffs": [
+      {
+       "check": "place",
+       "what": "where it sits (from the top)",
+       "drawing": "65",
+       "build": "59",
+       "by": "6px higher",
+       "accepted": null,
+       "counts": true
+      }
+     ],
+     "picture": "mid-p--find-row.png",
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 65,
+        "w": 328,
+        "h": 36
+       },
+       "ink": {
+        "x": 322.7,
+        "y": 76,
+        "w": 29.3,
+        "h": 14
+       },
+       "text": "Filter",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)"
+        ],
+        "corners": [
+         "0px",
+         "0px",
+         "0px",
+         "0px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div.od-findrow"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 59,
+        "w": 328,
+        "h": 36
+       },
+       "ink": {
+        "x": 322.7,
+        "y": 70,
+        "w": 29.3,
+        "h": 14
+       },
+       "text": "Filter",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)"
+        ],
+        "corners": [
+         "0px",
+         "0px",
+         "0px",
+         "0px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div.od-findrow"
+      }
+     }
+    },
+    {
+     "part": "jumps",
+     "label": "the row of jumps",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 109,
+        "w": 328,
+        "h": 28
+       },
+       "ink": {
+        "x": 47.4,
+        "y": 116,
+        "w": 303.5,
+        "h": 14
+       },
+       "text": "People 59 Outgoing 1 Incoming 1 Others 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)"
+        ],
+        "corners": [
+         "0px",
+         "0px",
+         "0px",
+         "0px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 103,
+        "w": 328,
+        "h": 28
+       },
+       "ink": {
+        "x": 47.4,
+        "y": 110,
+        "w": 303.5,
+        "h": 14
+       },
+       "text": "People 59 Outgoing 1 Incoming 1 Others 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(0, 0, 0, 0)",
+        "image": "",
+        "edge": [
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)",
+         "0px none rgb(241, 244, 247)"
+        ],
+        "corners": [
+         "0px",
+         "0px",
+         "0px",
+         "0px"
+        ],
+        "shadow": "none",
+        "color": "rgb(241, 244, 247)",
+        "align": "start",
+        "justify": "normal",
+        "font": "400 13px",
+        "spacing": "-0.065px"
+       },
+       "tag": "div.od-jumps"
+      }
+     }
+    },
+    {
+     "part": "jump-people",
+     "label": "the \"people\" jump",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 109,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 47.4,
+        "y": 116,
+        "w": 56.7,
+        "h": 14
+       },
+       "text": "People 59",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(59, 198, 232, 0.16)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(59, 198, 232)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip.on"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 37,
+        "y": 103,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 47.4,
+        "y": 110,
+        "w": 56.7,
+        "h": 14
+       },
+       "text": "People 59",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgba(59, 198, 232, 0.16)",
+        "image": "",
+        "edge": [
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)",
+         "1px solid rgba(59, 198, 232, 0.6)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(59, 198, 232)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip.od-jump.on"
+      }
+     }
+    },
+    {
+     "part": "jump-outgoing",
+     "label": "the \"outgoing\" jump",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 120.5,
+        "y": 109,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 127.2,
+        "y": 116,
+        "w": 64,
+        "h": 14
+       },
+       "text": "Outgoing 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 120.5,
+        "y": 103,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 127.2,
+        "y": 110,
+        "w": 64,
+        "h": 14
+       },
+       "text": "Outgoing 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip.od-jump"
+      }
+     }
+    },
+    {
+     "part": "jump-incoming",
+     "label": "the \"incoming\" jump",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 204,
+        "y": 109,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 210.7,
+        "y": 116,
+        "w": 64,
+        "h": 14
+       },
+       "text": "Incoming 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 204,
+        "y": 103,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 210.7,
+        "y": 110,
+        "w": 64,
+        "h": 14
+       },
+       "text": "Incoming 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip.od-jump"
+      }
+     }
+    },
+    {
+     "part": "jump-others",
+     "label": "the \"others\" jump",
+     "diffs": [],
+     "picture": null,
+     "measured": {
+      "drawing": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 287.5,
+        "y": 109,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 301.6,
+        "y": 116,
+        "w": 49.4,
+        "h": 14
+       },
+       "text": "Others 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip"
+      },
+      "build": {
+       "found": true,
+       "count": 1,
+       "box": {
+        "x": 287.5,
+        "y": 103,
+        "w": 77.5,
+        "h": 28
+       },
+       "ink": {
+        "x": 301.6,
+        "y": 110,
+        "w": 49.4,
+        "h": 14
+       },
+       "text": "Others 1",
+       "typed": false,
+       "marked": false,
+       "look": {
+        "fill": "rgb(26, 31, 38)",
+        "image": "",
+        "edge": [
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)",
+         "1px solid rgb(42, 49, 58)"
+        ],
+        "corners": [
+         "9px",
+         "9px",
+         "9px",
+         "9px"
+        ],
+        "shadow": "none",
+        "color": "rgb(182, 192, 203)",
+        "align": "center",
+        "justify": "center",
+        "font": "600 12px",
+        "spacing": "normal"
+       },
+       "tag": "button.fchip.od-jump"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "errors": []
+}

@@ -708,8 +708,14 @@ describe('§21 — a regrouping of the list never drops what the admin picked or
      holding his open row drawn open, so the regrouping drops nothing. What Save then gives is [MSQ-S2-U1-READS-LEFT] (f),
      as built.) */
   /* (re-pointed by name at U5's Pass B1 — the U5 brief's R3, R8: Hunter's first copy is his row in "From other squadrons",
-     no longer on People; with his Plan gone the regrouping carries the open row under 142 as before) */
-  it.each([false, true])('Astra 1: Saber on 149\'s page, Hunter\'s short row open in "From other squadrons" (on People until U5 B1) with View picked; his own Undo takes Hunter\'s Plan of 149 away — Hunter is under 142 now, drawn open, the row still open, View still picked and marked, and Save sends it (every draw twice: %s)', async strict => {
+     no longer on People; with his Plan gone the regrouping carries the open row under 142 as before)
+     (RE-POINTED BY NAME — U6, HIS D3101 ([MSQ-S2-U1-READS-LEFT] (f) answered): the short row's Save now compares his access
+     with what it was when the row opened, and refuses with the note where it changed. Saber's own Undo changed it: the
+     regrouping still drops nothing — the row open, View picked and marked, no note (Astra 1's point, unchanged) — but its
+     Save is refused, nothing sent, the note. His D3101 names another admin's change; the Save cannot tell who made a
+     change, and the whole row's copy has refused the admin's own Undo the same way since U1's fourth round — one rule
+     for both rows (named for the coordinator to confirm in the U6 build report, §1). Was: "Save sends it", View saved.) */
+  it.each([false, true])('Astra 1, re-pointed at U6 (D3101): Saber on 149\'s page, Hunter\'s short row open in "From other squadrons" (on People until U5 B1) with View picked; his own Undo takes Hunter\'s Plan of 149 away — Hunter is under 142 now, drawn open, the row still open, View still picked and marked; Save refused, nothing sent, the note (every draw twice: %s)', async strict => {
     signInAs('saber')
     await pick('u149')
     /* Hunter plans both; giving 149 again is the latest command, so Undo removes only that */
@@ -736,8 +742,10 @@ describe('§21 — a regrouping of the list never drops what the admin picked or
     spy.calls.length = 0
     await p.press('#accEdSave')
     reload()
-    expect(spy.calls, 'one call, 149\'s line alone').toEqual([[ACCT.hunter, { grants: { u149: 'view' } }]])
-    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'Save applies the choice made before the Undo').toBe('view')
+    expect(spy.calls, 'nothing sent').toEqual([])
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'he holds nothing of 149, as the Undo left him').toBeNull()
+    expect(p.$('.acc-edit'), 'the row closed').toBeNull()
+    expect(anyRowNote(), 'the row-changed note, once').toBe(1)
   })
   /* (re-pointed by name — U3, his D2654 E8: the Squadron tick that listed a page's own man under another squadron's
      heading for his Plan of it is retired, and a group holds its own squadron's men only — so a whole row never changes

@@ -1299,20 +1299,39 @@ describe('U5 fix round 2 — Fix B: Refuse on the waiting list beside an open ro
   })
 })
 
-/* U5 FULL CHECK — THE READ OF FOUR'S OPUS 2, HIS QUESTION, PINNED AS BUILT (its proof zz-opus-proof-2 turned around): a
-   squadron whose every man is coming or going (Mako, 150's only man, posting himself out) draws "People · 0", its column
-   heads and "Nobody matches." with no search and no tick. No ruling covers what People says then; new words are his
-   (D1625). Green as built; it changes only on his answer. */
-describe('as built — his question (U5 FULL check): People empty with no search and no tick', () => {
-  it('as built — his question (U5 FULL check): Mako (150\'s only man, its admin) posts himself out from 4 Jan: "People · 0", "▾ Outgoing · 1", no search, no tick — People reads "Nobody matches."', async () => {
+/* U5 FULL CHECK — THE READ OF FOUR'S OPUS 2, HIS QUESTION (its proof zz-opus-proof-2 turned around): a squadron whose every
+   man is coming or going (Mako, 150's only man, posting himself out) drew "People · 0", its column heads and "Nobody
+   matches." with no search and no tick. ANSWERED — changes at his D3099 (2 Dec 26, card 63: no line under "People · 0",
+   its heading says it) and D3127 (3 Dec 26, card 71's A: its two column heads stay, with no space under them) — U6 Pass E.
+   A search or a tick that empties People keeps "Nobody matches." as built (D3094). */
+describe('People empty with no search and no tick — changes at his D3099 and D3127', () => {
+  const mako0 = async () => {
     signInAs('mako')
     expect(postOut(PID.mako, '2027-01-04', 'none'), 'setup: Mako out from 4 Jan, no outcome').toBe(true)
     reload(); signInAs('mako'); notify()
-    let page!: ReturnType<typeof render>
-    await act(async () => { page = render(<Live />) })
-    const $ = (s: string) => page.container.querySelector(s)
-    expect([$('.od-head .adm-sub')?.textContent, $('[data-group="outgoing"]')?.textContent, ($('#accFind') as HTMLInputElement).value, $('#accFilter')?.textContent])
+    const p = panel()
+    expect([p.$('.od-head .adm-sub')?.textContent, p.$('[data-group="outgoing"]')?.textContent, (p.$('#accFind') as HTMLInputElement).value, p.$('#accFilter')?.textContent])
       .toEqual(['People · 0', '▾ Outgoing · 1', '', 'Filter'])
-    expect($('#accList #accNoMatch')?.textContent ?? null).toBe('Nobody matches.')
+    return p
+  }
+  it('— changes at his D3099: Mako (150\'s only man, its admin) posts himself out from 4 Jan, no search, no tick — no line under "People · 0"; its two column heads, SIGN-IN and ROSTER, stand with nothing under them (D3127)', async () => {
+    const p = await mako0()
+    expect(p.$('#accNoMatch'), 'no "Nobody matches." anywhere').toBeNull()
+    const list = p.$('#accList')!
+    expect([...list.children].map(c => c.className), 'the list holds the two heads and nothing else').toEqual(['od-cols'])
+    expect([...list.querySelectorAll('.od-cols .od-c')].map(c => c.textContent)).toEqual(['Sign-in', 'Roster'])
+  })
+  it('pin: a tick that empties People keeps "Nobody matches." under its heads, as built (D3094)', async () => {
+    const p = await mako0()
+    await p.tick('seat:WSOs')
+    expect([p.$('.od-head .adm-sub')?.textContent, [...p.$('#accList')!.children].map(c => c.className || c.id), p.$('#accList #accNoMatch')?.textContent])
+      .toEqual(['People · 0', ['od-cols', 'adm-note'], 'Nobody matches.'])
+  })
+  it('pin: nothing under the heads takes any space: no rule of the list\'s gives it a height, a padding or a foot margin (card 71\'s A — the list ends at the heads\' own rule)', () => {
+    const strip = (f: string) => readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+    const css = strip('./' + ['postout', 'css'].join('.')) + strip('./scheduler/' + ['15-admin-help', 'css'].join('.'))
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /(\.acc-list|\.od-list|#accList)\s*$/.test(m[1]!.trim()))
+    expect(rules.length, 'the list\'s rules found').toBeGreaterThan(0)
+    expect(rules.filter(m => /(^|;)\s*(height|min-height|padding|padding-bottom|margin-bottom)\s*:/.test(m[2]!)).map(m => m[1]!.trim())).toEqual([])
   })
 })
