@@ -1,0 +1,277 @@
+// @vitest-environment jsdom
+/* S2 STEP U6 — THE CARD ANSWERS OF 3 DEC 26 (chat 242; filed as [MSQ-S2-U6-CARDS]): his D3166 (card 84 — another
+   squadron's list at the foot of Admin → Users, opened, laid out as its own page is: People, Outgoing, Incoming), D3169
+   (card 82 — on the other Admin pages the four jumps under Users can always be pressed, a press opening Users at that
+   group with the search cleared) and D3163 (cards 75 and 81, the builder's calls: after a squadron pick the lit jump
+   follows what is in view, the picked squadron's Users opening at its top; a row opened half under the pinned search row
+   slides just enough that his name shows). Each seen failing first on the page as U6's fix round 3 left it.
+   The world (withThird, as msq-s2-u6-page.test.tsx): Kestrel, 149's admin, posts Raven out of 149 (4 Jan, Overseas Sqn)
+   and brings Heron back to 149 from 14 Dec; Hunter, 142's admin, holds Plan of 149 and View of 150; 150 has Mako alone.
+   jsdom draws no layout: where a test needs places it stubs boxes by id and the window's scroll, as the U6 page test
+   does; the real browser's measures are e2e/msq-s2-u6-band.spec.ts's. */
+import { describe, it, expect, afterEach } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs } from '../test-support/msq-world'
+import * as K from '../test-support/msq-guard-testkit'
+import { AdminPage } from './AdminPage'
+import { useVersion } from './useStore'
+import { HOOKS } from '../engine/hooks'
+import { accountsLoad } from '../state/accounts'
+import { unitsLoad, todayIso } from '../state/units'
+import { notify } from '../state/store'
+import { archivePerson, restoreArchivedPerson, postOut } from '../leavewar/sync'
+import { pickSquadron } from '../state/pick'
+import { clearAdminOpen } from '../state/view'
+import { usersView, NO_FILTER } from './usersfilter-model'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+const realRect = Element.prototype.getBoundingClientRect
+const phone0 = HOOKS.isPhone
+const realScrollTo = window.scrollTo
+const realScrollBy = window.scrollBy
+afterEach(async () => {
+  Element.prototype.getBoundingClientRect = realRect
+  delete (HTMLElement.prototype as any).scrollIntoView
+  window.scrollTo = realScrollTo
+  window.scrollBy = realScrollBy
+  HOOKS.isPhone = phone0
+  document.documentElement.style.removeProperty('--topbar-h')
+  clearAdminOpen()
+  await K.guardTeardown()
+  cleanup()
+})
+
+const reload = () => { unitsLoad(); accountsLoad() }
+/* Kestrel on 149: Raven leaving (4 Jan, Overseas Sqn), Heron arriving (14 Dec) */
+function moving149() {
+  signInAs('kestrel')
+  expect(postOut('rav9', '2027-01-04', 'overseas'), 'setup: Raven posts out').toBe(true)
+  expect(archivePerson('her9').bad, 'setup: Heron archived').toBeNull()
+  expect(restoreArchivedPerson('her9', '2026-12-14'), 'setup: Heron back from 14 Dec').toBe(true)
+  reload(); signInAs('kestrel'); notify()
+}
+
+/* the page's places, stubbed by id (the U6 page test's `layout`): #accTop 36 tall, so the pinned foot is the bar + 61 */
+type Box = { top: number; height?: number }
+function layout(b: Record<string, Box>, s: { y?: number; doc?: number; vh?: number; bar?: number } = {}, row?: (el: HTMLElement) => Box | null) {
+  const BOX: Record<string, Box> = { accTop: { top: 0, height: 36 }, ...b }
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    const el = this as HTMLElement
+    const x = row?.(el) ?? BOX[el.id]
+    const top = x?.top ?? 0, height = x ? x.height ?? 20 : 0
+    return { top, bottom: top + height, height, left: 0, right: 0, width: 0, x: 0, y: top, toJSON() { return {} } } as DOMRect
+  }
+  Object.defineProperty(window, 'innerHeight', { value: s.vh ?? 730, configurable: true })
+  Object.defineProperty(window, 'scrollY', { value: s.y ?? 0, configurable: true, writable: true })
+  Object.defineProperty(document.documentElement, 'scrollHeight', { value: s.doc ?? 3000, configurable: true })
+  document.documentElement.style.setProperty('--topbar-h', `${s.bar ?? 57}px`)
+}
+const PEOPLE_PLACE = { accPeopleHead: { top: 60 }, accOutHead: { top: 300 }, accInHead: { top: 500 }, accOtherHead: { top: 700 } }
+
+function Admin() { useVersion(); return <div id="page-admin"><AdminPage /></div> }
+function admin() {
+  render(<Admin />)
+  const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null
+  const $$ = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)]
+  const press = async (el: Element | null) => {
+    expect(el, 'the control is drawn').not.toBeNull()
+    await act(async () => { fireEvent.pointerDown(el!); fireEvent.mouseDown(el!); fireEvent.mouseUp(el!); fireEvent.click(el!) })
+  }
+  const cat = (label: string) => $$('.adm-cat').find(b => b.querySelector('.adm-cat-l')?.firstChild?.textContent === label) ?? null
+  const jump = (k: string) => $(`.adm-jumps [data-jump="${k}"]`)
+  const lit = () => $$('.adm-jumps [data-jump][aria-current]').map(b => b.dataset.jump!)
+  /* one squadron's fold at the page's foot: its box, the headings inside it, and the men under each */
+  const fold = (u: string) => $(`[data-testid="acc-folds"] [data-fold="${u}"]`)?.closest('.od-arch') as HTMLElement | null
+  const heads = (u: string) => [...(fold(u)?.querySelectorAll('h4') ?? [])].map(h => h.textContent)
+  const names = (box: Element | null) => [...(box?.querySelectorAll('.acc-row[data-person]') ?? [])].map(r => r.getAttribute('data-person'))
+  return { $, $$, press, cat, jump, lit, fold, heads, names }
+}
+
+/* HIS D3166 (card 84's A): opened, another squadron's fold is laid out as that squadron's own page is — "People · n",
+   then "Outgoing · n" over the men leaving (each wearing the very tag that squadron's own page draws for him), then
+   "Incoming · n" over the men joining (keeping his "posting in" tag); each heading counting its rows; one list, no small
+   headings, where nobody is leaving or joining. The fold's own heading still counts as of today (D3128). */
+describe('D3166 — another squadron\'s list, opened, laid out as its own page', () => {
+  it('the model: 149\'s fold seen from 142 split by the own page\'s rule — People, Outgoing (Raven), Incoming (Heron), each with its count', () => {
+    moving149()
+    signInAs('hunter')
+    const f = usersView('u142', todayIso(), '', NO_FILTER).folds.find(x => x.unit === 'u149')!
+    const own = usersView('u149', todayIso(), '', NO_FILTER)
+    expect(f.parts, 'split: someone is leaving or joining').toBeTruthy()
+    expect({ out: f.parts!.outgoing, inn: f.parts!.incoming }).toEqual({
+      out: { rows: own.outgoing.rows, count: own.outgoing.count }, inn: { rows: own.incoming.rows, count: own.incoming.count },
+    })
+    expect(f.parts!.outgoing.rows).toEqual(['rav9'])
+    expect(f.parts!.incoming.rows).toEqual(['her9'])
+    expect(f.parts!.people.rows, 'People: the own page\'s People').toEqual(own.groups[0]!.rows)
+    expect(f.parts!.people.count).toBe(own.people)
+    expect(f.head, 'the fold\'s own heading unchanged — as of today (D3128)').toBe('149 · 9 people')
+    expect(f.rows.length, 'every name still on the fold').toBe(10)
+  })
+  it('the page: Hunter on 142 opens 149 — "People · 8", "▾ Outgoing · 1" over Raven, "▾ Incoming · 1" over Heron, each tagged as 149\'s own page tags him', async () => {
+    moving149()
+    const own = admin()
+    const outTag = own.$('#accOutList [data-person="rav9"] .od-po')?.outerHTML
+    const inTag = own.$('#accInList [data-person="her9"] .od-po')?.outerHTML
+    expect([outTag, inTag], 'setup: 149\'s own page tags them').toEqual([
+      '<span class="od-po" data-testid="po-tag-rav9">posting out 4 Jan · Overseas Sqn</span>',
+      '<span class="od-po" data-testid="po-tag-her9">posting in 14 Dec</span>'])
+    cleanup()
+    signInAs('hunter')
+    const a = admin()
+    await a.press(a.$('[data-testid="acc-folds"] [data-fold="u149"]'))
+    expect(a.$('[data-testid="acc-folds"] [data-fold="u149"]')!.textContent).toBe('▾ 149 · 9 people')
+    expect(a.heads('u149')).toEqual(['People · 8', '▾ Outgoing · 1', '▾ Incoming · 1'])
+    const box = a.fold('u149')!
+    const parts = [...box.querySelectorAll('.acc-list[data-unit="u149"]')]
+    expect(parts.length, 'three lists, each the fold\'s own').toBe(3)
+    expect(a.names(parts[0]!), 'People: the eight staying, A to Z').toHaveLength(8)
+    expect(a.names(parts[0]!)).not.toContain('rav9')
+    expect(a.names(parts[0]!)).not.toContain('her9')
+    expect([a.names(parts[1]!), a.names(parts[2]!)]).toEqual([['rav9'], ['her9']])
+    expect(parts[1]!.querySelector('.od-po')?.outerHTML, 'Raven\'s tag: the one 149\'s own page draws').toBe(outTag)
+    expect(parts[2]!.querySelector('.od-po')?.outerHTML, 'Heron\'s tag kept').toBe(inTag)
+    expect(parts[0]!.querySelectorAll('.od-po').length, 'nobody in People tagged').toBe(0)
+  })
+  it('a squadron with nobody leaving or joining stays one list, no small headings (150, Mako alone)', async () => {
+    moving149()
+    signInAs('hunter')
+    const a = admin()
+    const u150 = a.$$('[data-testid="acc-folds"] [data-fold]').map(b => b.dataset.fold!).find(u => u !== 'u149')!
+    await a.press(a.$(`[data-testid="acc-folds"] [data-fold="${u150}"]`))
+    expect(a.heads(u150)).toEqual([])
+    expect(a.fold(u150)!.querySelectorAll('.acc-list').length).toBe(1)
+    expect(a.names(a.fold(u150)!)).toHaveLength(1)
+  })
+  it('the fold\'s Outgoing heading folds and opens again, as the own page\'s does; open at first', async () => {
+    moving149()
+    signInAs('hunter')
+    const a = admin()
+    await a.press(a.$('[data-testid="acc-folds"] [data-fold="u149"]'))
+    const outBtn = () => [...a.fold('u149')!.querySelectorAll<HTMLElement>('h4 button')].find(b => /Outgoing/.test(b.textContent!))!
+    expect(outBtn().getAttribute('aria-expanded')).toBe('true')
+    await a.press(outBtn())
+    expect([outBtn().getAttribute('aria-expanded'), outBtn().textContent]).toEqual(['false', '▸ Outgoing · 1'])
+    expect(a.names(a.fold('u149')), 'Raven not drawn while folded').not.toContain('rav9')
+    await a.press(outBtn())
+    expect(a.names(a.fold('u149'))).toContain('rav9')
+  })
+  it('a search finding Raven alone: 149\'s fold shows Outgoing alone, with him', async () => {
+    moving149()
+    signInAs('hunter')
+    const a = admin()
+    await act(async () => { fireEvent.change(a.$('#accFind')!, { target: { value: 'raven' } }) })
+    expect(a.heads('u149')).toEqual(['▾ Outgoing · 1'])
+    expect(a.names(a.fold('u149'))).toEqual(['rav9'])
+  })
+})
+
+/* HIS D3169 (card 82's A): on the other Admin pages the four jumps under Users can always be pressed — a search left typed
+   in Users never greys them; a press opens Users at that group with the search cleared. */
+describe('D3169 — the jumps on another Admin page always pressable; a press clears the search', () => {
+  it('Kestrel types "rav" in Users (Incoming greys there), opens Squadrons: all four live; Incoming pressed — Users opens at Incoming, the search empty', async () => {
+    moving149()
+    layout(PEOPLE_PLACE)
+    const runs: string[] = []
+    ;(HTMLElement.prototype as any).scrollIntoView = function (this: HTMLElement) { runs.push(this.id) }
+    const a = admin()
+    await act(async () => { fireEvent.change(a.$('#accFind')!, { target: { value: 'rav' } }) })
+    expect(a.jump('incoming')!.getAttribute('aria-disabled'), 'premise: grey on Users').toBe('true')
+    await a.press(a.cat('Squadrons'))
+    expect(['people', 'outgoing', 'incoming', 'others'].map(k => [k, a.jump(k)!.getAttribute('aria-disabled'), a.jump(k)!.classList.contains('off')]))
+      .toEqual([['people', null, false], ['outgoing', null, false], ['incoming', null, false], ['others', null, false]])
+    await a.press(a.jump('incoming'))
+    expect(a.$('#admUsers')!.classList.contains('on'), 'Users open').toBe(true)
+    expect((a.$('#accFind') as HTMLInputElement).value, 'the search cleared').toBe('')
+    expect(runs.filter(r => r === 'accInHead')).toEqual(['accInHead'])
+    expect(a.lit()).toEqual(['incoming'])
+  })
+  it('a live jump pressed from Squadrons clears the search too (Outgoing, "rav" left typed)', async () => {
+    moving149()
+    layout(PEOPLE_PLACE)
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    const a = admin()
+    await act(async () => { fireEvent.change(a.$('#accFind')!, { target: { value: 'rav' } }) })
+    await a.press(a.cat('Squadrons'))
+    await a.press(a.jump('outgoing'))
+    expect([(a.$('#accFind') as HTMLInputElement).value, a.lit()]).toEqual(['', ['outgoing']])
+  })
+  it('pin: on Users itself a grey jump still does nothing (R9 — unchanged)', async () => {
+    moving149()
+    layout(PEOPLE_PLACE)
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    const a = admin()
+    await act(async () => { fireEvent.change(a.$('#accFind')!, { target: { value: 'rav' } }) })
+    await a.press(a.jump('incoming'))
+    expect([(a.$('#accFind') as HTMLInputElement).value, a.lit()]).toEqual(['rav', ['outgoing']])
+  })
+})
+
+/* HIS D3163 (cards 75 and 81, the builder's calls) */
+describe('D3163 — after a squadron pick; a row opened under the pinned search row', () => {
+  it('a jump pressed on 142, then 149 picked: the lit jump is the place\'s, not the press\'s; the picked squadron\'s Users opened at its top', async () => {
+    moving149()
+    signInAs('saber')
+    expect(postOut('bane', '2027-01-04', 'overseas'), 'setup: Ranger posts out of 142').toBe(true)
+    reload(); signInAs('saber'); notify()
+    layout(PEOPLE_PLACE, { y: 900 })
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    const to: unknown[][] = []
+    window.scrollTo = ((...x: unknown[]) => { to.push(x) }) as typeof window.scrollTo
+    const a = admin()
+    await a.press(a.jump('outgoing'))
+    expect(a.lit(), 'premise: lit by the press').toEqual(['outgoing'])
+    to.length = 0
+    await act(async () => { await pickSquadron('u149'); notify() })
+    expect(a.$('#accOutHead'), 'premise: 149 has its own Outgoing').not.toBeNull()
+    expect(a.lit(), 'the place decides (People\'s heading above the line)').toEqual(['people'])
+    expect(to, 'opened at its top').toEqual([[0, 0]])
+  })
+  it('a pick while another Admin page is open asks no scroll', async () => {
+    moving149()
+    signInAs('saber')
+    layout(PEOPLE_PLACE, { y: 900 })
+    const to: unknown[][] = []
+    window.scrollTo = ((...x: unknown[]) => { to.push(x) }) as typeof window.scrollTo
+    const a = admin()
+    await a.press(a.cat('Squadrons'))
+    to.length = 0
+    await act(async () => { await pickSquadron('u149'); notify() })
+    expect(to).toEqual([])
+  })
+  for (const phone of [false, true]) {
+    it(`a row pressed while its top half is under the pinned rows: the page slides just enough that his name shows — ${phone ? 'a phone' : 'a desktop'}`, async () => {
+      signInAs('kestrel')
+      if (phone) HOOKS.isPhone = () => true
+      /* the bar 57; a desktop's band #accTop 36 + 25 = 61 (foot 118); a phone's wrapper 72 + 21 = 93 (foot 150) */
+      const foot = phone ? 57 + 72 + 21 : 57 + 61
+      const by: unknown[][] = []
+      window.scrollBy = ((...x: unknown[]) => { by.push(x) }) as typeof window.scrollBy
+      const a = admin()
+      if (phone) await a.press(a.cat('Users'))
+      const pid = a.$$('[data-testid="acc-groups"] .acc-row[data-person]')[3]!.dataset.person!
+      /* his row's name 20 above the pinned foot; every other box where the stub puts it */
+      layout({ ...(phone ? {} : {}) }, {}, el => {
+        if (phone && el.matches('#accTop > .od-topwrap')) return { top: 67, height: 72 }
+        const r = el.closest(`[data-person="${pid}"]`)
+        return r && el.matches('.acc-name') ? { top: foot - 20, height: 18 } : null
+      })
+      await a.press(a.$(`[data-testid="acc-groups"] [data-person="${pid}"] .acc-tap`))
+      expect(a.$(`.acc-row.od-row-on[data-person="${pid}"]`), 'premise: opened').not.toBeNull()
+      await act(async () => { await new Promise(r => setTimeout(r, 40)) })
+      expect(by).toEqual([[0, -20]])
+    })
+  }
+  it('a row pressed whose name is already in sight: nothing moves', async () => {
+    signInAs('kestrel')
+    const by: unknown[][] = []
+    window.scrollBy = ((...x: unknown[]) => { by.push(x) }) as typeof window.scrollBy
+    const a = admin()
+    const pid = a.$$('[data-testid="acc-groups"] .acc-row[data-person]')[3]!.dataset.person!
+    layout({}, {}, el => (el.closest(`[data-person="${pid}"]`) && el.matches('.acc-name') ? { top: 400, height: 18 } : null))
+    await a.press(a.$(`[data-testid="acc-groups"] [data-person="${pid}"] .acc-tap`))
+    await act(async () => { await new Promise(r => setTimeout(r, 40)) })
+    expect(by).toEqual([])
+  })
+})

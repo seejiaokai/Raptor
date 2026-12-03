@@ -1153,6 +1153,10 @@ describe('Pass E — a man arriving counted from his post-in date, on both pages
     const source = own.$('#accInList [data-person="her9"] .od-po')
     expect(source?.outerHTML, 'setup: 149\'s own page tags Heron under Incoming').toBe('<span class="od-po" data-testid="po-tag-her9">posting in 14 Dec</span>')
     const want = source!.outerHTML
+    /* (…and Raven's under Outgoing: since his D3166, 3 Dec 26 — card 84's A — the fold opened is laid out as 149's own
+       page, the man leaving wearing that page's tag too; this test's last line said "a man leaving carries none in the
+       fold, as built" under D3128, which D3166 narrows: msq-s2-u6c-cards.test.tsx carries the new layout) */
+    const wantOut = own.$('#accOutList [data-person="rav9"] .od-po')!.outerHTML
     cleanup()
     signInAs('hunter')
     const a = admin()
@@ -1163,7 +1167,7 @@ describe('Pass E — a man arriving counted from his post-in date, on both pages
     const rows = a.$$('[data-testid="acc-folds"] .acc-list[data-unit="u149"] .acc-row')
     expect(rows.length, 'the fold still lists every name').toBe(10)
     const tags = a.$$('[data-testid="acc-folds"] .acc-list[data-unit="u149"] .od-po')
-    expect(tags.map(t => [t.closest('[data-person]')!.getAttribute('data-person'), t.outerHTML]), 'Heron alone tagged — a man leaving carries none in the fold, as built').toEqual([['her9', want]])
+    expect(tags.map(t => [t.closest('[data-person]')!.getAttribute('data-person'), t.outerHTML]), 'Raven tagged under Outgoing, Heron under Incoming, each as 149\'s own page tags him (D3166)').toEqual([['rav9', wantOut], ['her9', want]])
   })
   it('Admin → Squadrons, Hunter: 149\'s row reads "9 people" while Heron\'s post-in is still to come', async () => {
     kestrel149()

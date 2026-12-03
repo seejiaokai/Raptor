@@ -209,6 +209,26 @@ function hasWay(el: HTMLElement, row: boolean): boolean {
   const end = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
   return d > 0 ? window.scrollY < end - 1 : window.scrollY > 1
 }
+/* A ROW OPENED HALF UNDER THE PINNED ROWS SLIDES JUST ENOUGH THAT HIS NAME SHOWS (his D3163, 3 Dec 26 — card 81's A, the
+   builder's call; drawn c81-other-d): his name's top against the pinned foot — the bar, then the stuck top row on a
+   desktop (#accTop + 25) or the pinned search row and jumps on a phone (the wrapper + 21), the same line the root's pad
+   stops a scroll on — and, where it is above it, the page brought down by exactly that much, at once; where it already
+   shows, nothing moves. U6's fix round 1 (F5) keeps the row opening where it stood; this is the one move after it.
+   Asked by the page (UsersPanel's `toggle` writes the man pressed into `want`): after the draw that opened his row,
+   before it is painted, once — only while Users is on his screen (`on`); `row` the phone's look. */
+function nameInSight(name: HTMLElement | null, row: boolean): void {
+  if (!name) return
+  const d = name.getBoundingClientRect().top - pinFoot(row)
+  if (d < 0) window.scrollBy(0, Math.floor(d))
+}
+export function useNameInSight(want: { current: string | null }, open: string | null, on: boolean, row: boolean): void {
+  useLayoutEffect(() => {
+    const pid = want.current
+    if (!pid || open !== pid) return
+    want.current = null
+    if (on) nameInSight(document.querySelector<HTMLElement>(`.acc-row.od-row-on[data-person="${CSS.escape(pid)}"] .acc-name`), row)
+  })
+}
 /* a turn of the wheel, a finger dragged or a key that scrolls, aimed at the page itself — not inside the Filter panel, the
    left column or a box he is typing in (R7 point 2) */
 const SCROLL_KEYS = new Set(['PageDown', 'PageUp', 'Home', 'End', 'ArrowDown', 'ArrowUp', ' '])
@@ -335,6 +355,11 @@ export function UsersJumps(p: {
   landing: { seq: number; key: JumpKey | null } | null
   /* the phone's look — the row under the search (Pass C1) — in place of the desktop's list */
   row?: boolean
+  /* the squadron in view (his D3163 — card 75's A, D3103: a pick of another squadron lets go of the jump held, the lit
+     jump then the place's) and the search put back to nothing (his D3169 — card 82's A: a press from another Admin page
+     opens Users with the search cleared) */
+  unit?: string
+  clearFind?: () => void
 }) {
   const drawn = p.jumps.filter(j => j.onPage)
   const row = !!p.row
@@ -362,7 +387,10 @@ export function UsersJumps(p: {
 
   /* A PRESS (R5, R6): a jump not live does nothing (R9); from another Admin page, Users is opened and the run waits for it
      (D3104); else lit at the press, its fold opened as his own press of the heading would (R6), and its run asked once the
-     page is drawn */
+     page is drawn.
+     FROM ANOTHER ADMIN PAGE EVERY JUMP CAN BE PRESSED (his D3169, 3 Dec 26 — card 82's A): a search left typed in Users
+     never greys them there; the press puts the search back to nothing first (`clearFind` — the page's own clearing, as
+     emptying the box does), so its group is on the page again by the time Users is shown and its run is asked */
   const go = (key: JumpKey, keys: boolean) => {
     const r = run.begin(key, !calm(), false)
     setHold(key)
@@ -372,8 +400,9 @@ export function UsersJumps(p: {
   }
   const press = (key: JumpKey, keys: boolean) => {
     const j = p.jumps.find(x => x.key === key)
-    if (!j || !j.onPage || !j.shows) return
-    if (!p.onUsers) { want.current = { key, keys }; p.openUsers?.(); return }
+    if (!j || !j.onPage) return
+    if (!p.onUsers) { p.clearFind?.(); want.current = { key, keys }; p.openUsers?.(); return }
+    if (!j.shows) return
     go(key, keys)
   }
 
@@ -384,6 +413,11 @@ export function UsersJumps(p: {
   const landSeq = p.landing?.seq ?? 0
   const [landSeen, setLandSeen] = useState(0)
   if (onWas !== p.onUsers) { setOnWas(p.onUsers); if (!p.onUsers) setHoldState(null) }
+  /* ANOTHER SQUADRON PICKED (his D3163 — card 75's A; D3103): the jump held from a press on the squadron before lets go,
+     so the lit jump is the place's on the page now in view — never the old press's lit over another squadron's list
+     (the page shortened by the pick was read as "pulled up", which keeps a hold). Its run let go with it (below). */
+  const [unitWas, setUnitWas] = useState(p.unit)
+  if (unitWas !== p.unit) { setUnitWas(p.unit); setHoldState(null) }
   if (landSeq && landSeq !== landSeen) { setLandSeen(landSeq); setHoldState(p.landing?.key ?? null) }
   else if (hold && !holdStands(hold, p.jumps)) setHoldState(null)
   /* kept for the window's listeners and the timers */
@@ -437,6 +471,16 @@ export function UsersJumps(p: {
     if (a.keys) keysAt(a.key)?.focus({ preventScroll: true })
     if (calm()) { r.marked = true; run.whiteOn(r, a.key) }
   })
+  /* (another squadron picked — the hold let go in the draw, above: the run in hand and its waiting white with it, before
+     a landing that came with the pick begins its own — the landing's effect is declared after this one) */
+  const unitRun = useRef(p.unit)
+  useEffect(() => {
+    if (unitRun.current === p.unit) return
+    unitRun.current = p.unit
+    run.drop(run.current)
+    run.current = { ...NO_RUN, seq: run.current.seq + 1, timers: [] }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a pick only: `run` is the part's own for its whole life
+  }, [p.unit])
   /* Users on his screen again after a press made on another Admin page: its run now (D3104). Users left: the hold, the
      waiting white and any lit jump dropped, nothing judged until it is back (R7 point 0) */
   useEffect(() => {
@@ -551,7 +595,7 @@ export function UsersJumps(p: {
     return (
       <div className="od-jumps" data-look={look} ref={rowEl}>
         {drawn.map(j => {
-          const on = j.key === lit, off = !j.shows
+          const on = j.key === lit, off = p.onUsers && !j.shows
           return (
             <button key={j.key} type="button" className={'fchip od-jump' + (on ? ' on' : '') + (off ? ' off' : '')} data-jump={j.key}
               aria-current={on ? 'location' : undefined} aria-disabled={off || undefined} {...pressOf(j.key)}>
@@ -573,7 +617,8 @@ export function UsersJumps(p: {
     // (no spoken name of its own for the list: his D3161 — "I'm not building a screen reader function")
     <ul className="adm-jumps">
       {drawn.map(j => {
-        const on = j.key === lit, off = !j.shows
+        /* (grey only while Users is on his screen: on another Admin page every jump can be pressed — his D3169) */
+        const on = j.key === lit, off = p.onUsers && !j.shows
         return (
           <li key={j.key}>
             {/* a grey jump stays in the keys' reach and does nothing (R9: it never leaves or moves for a search) */}
