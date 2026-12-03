@@ -42,6 +42,7 @@ const CSS = `
 .d1-vrow{display:flex;gap:8px;align-items:center}
 .d1-vrow.own{flex:1 1 100%}
 .airpop-foot:has(.d1-vrow.own){flex-wrap:wrap;row-gap:10px}
+body.d1-q4 [data-testid="inped-docview"]{display:none !important}
 .d1-btn.ro{margin-left:6px;border:1px solid rgba(87,201,122,.55);border-radius:8px;padding:2px 10px;min-height:28px;background:transparent;color:var(--ok);display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:600}
 `
 /* the versions of 3 Dec: Remarks takes every pixel the button leaves, the button flush right under Pick a range */
@@ -191,8 +192,8 @@ function makeFiles() {
 }
 
 /* ---- marks, pictures and measures ---- */
-async function mark(p, list) {
-  if (list.length) {
+async function mark(p, list, { raw = false } = {}) {
+  if (list.length && !raw) {
     await propose(p)
     list = list.map(([s, t]) => [remap(s), t])
     if (await p.evaluate(() => !!document.querySelector('#docViewPop:not([hidden]) .d1-vrow'))) list = [...list, ['#docViewPop .d1-vrow', String(list.length + 1)]]
@@ -673,6 +674,61 @@ async function shootMember(ctx) {
   await m.close()
 }
 
+/* 3 Dec 26, chat 243 — his "Yes, draw it": the Inputs page's own window with the one button (D3126, D3127, D3135) and, by
+   Q4, no paperclip beside Delete; today's window beside it; and a member's look-only view of the same input. `--only inwin`
+   runs this alone, with its own small setup (one leave, three files) and no war. D1EMPTY=1 draws the no-file state. */
+async function shotWin(p, file) {
+  await sleep(350)
+  const box = await p.evaluate(w => {
+    const o = document.querySelector(w); const e = (o && o.querySelector('.airpop-box')) || o
+    const tags = [...document.querySelectorAll('.cd-tag')].map(t => t.getBoundingClientRect())
+    const rs = [e.getBoundingClientRect(), ...tags]
+    const x = Math.max(0, Math.min(...rs.map(r => r.left)) - 8), y = Math.max(0, Math.min(...rs.map(r => r.top)) - 8)
+    return { x, y, width: Math.min(innerWidth, Math.max(...rs.map(r => r.right)) + 8) - x, height: Math.min(innerHeight, Math.max(...rs.map(r => r.bottom)) + 8) - y }
+  }, WIN)
+  const f = `${file}${process.env.D1EMPTY ? '-empty' : ''}-${DEV}.png`
+  await p.screenshot({ path: path.join(IMG, f), clip: box }); pics.push(f)
+  console.log('  picture', f, Math.round(box.width) + 'x' + Math.round(box.height))
+}
+async function shootInWin(ctx) {
+  const p = await ctx.newPage(); CUR = p; p.setDefaultTimeout(10000)
+  await signIn(p, 'ad', 'a'); await style(p)
+  PNG = await p.screenshot({ clip: { x: 0, y: 0, width: PHONE ? 400 : 600, height: PHONE ? 520 : 780 }, type: 'png' })
+  makeFiles()
+  const k = 'inThree'
+  await step('inwin setup', async () => {
+    await p.evaluate(o => window.fileInput(o), { person: CUT, date: D[k].d, yr: 2026, type: 'LL', remarks: D[k].rmk, allday: true }); await sleep(800)
+    await openInput(p, D[k].rmk); await attachInWindow(p, F.three); await saveWindow(p)
+  })
+  await step('inwin admin', async () => {
+    await openInput(p, D[k].rmk)
+    if (!process.env.D1EMPTY) {
+      await mark(p, [[`${WIN} .inped-f:has(.docfield)`, '1'], [`${WIN} [data-testid="inped-docview"]`, '2']], { raw: true })
+      await shotWin(p, 'inwin-today')
+    }
+    await mark(p, [], { raw: true })
+    await p.evaluate(() => document.body.classList.add('d1-q4'))
+    await propose(p)
+    await mark(p, [[`${WIN} .d1-btn`, '1'], [`${WIN} .airpop-foot`, '2']], { raw: true })
+    await measure(p, 'inwin-new', WIN)
+    await shotWin(p, 'inwin-new')
+    await mark(p, [], { raw: true })
+    await p.keyboard.press('Escape'); await sleep(300)
+  })
+  await p.close()
+  const m = await ctx.newPage(); CUR = m; m.setDefaultTimeout(10000)
+  await signIn(m, 'us', 'us'); await style(m)
+  await step('inwin member look-only', async () => {
+    await openInput(m, D[k].rmk)
+    await m.evaluate(() => document.body.classList.add('d1-q4'))
+    await propose(m)
+    await mark(m, [[`${WIN} .d1-btn`, '1']], { raw: true })
+    await shotWin(m, 'inwin-member')
+    await mark(m, [], { raw: true })
+  })
+  await m.close()
+}
+
 const browser = await PW.chromium.launch()
 const ctx = await browser.newContext(PHONE
   ? { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
@@ -680,9 +736,12 @@ const ctx = await browser.newContext(PHONE
 const errs = []
 ctx.on('page', pg => { pg.on('pageerror', e => errs.push('PAGEERROR ' + e.message)) })
 try {
-  await setup(ctx)
-  if (want('admin')) await shootAdmin(ctx)
-  if (want('member')) await shootMember(ctx)
+  if (ONLY && ONLY.length === 1 && ONLY[0] === 'inwin') await shootInWin(ctx)
+  else {
+    await setup(ctx)
+    if (want('admin')) await shootAdmin(ctx)
+    if (want('member')) await shootMember(ctx)
+  }
   console.log('\nDONE')
 } catch (e) { console.log('FAILED', String(e.message || e).split('\n')[0]) }
 finally {

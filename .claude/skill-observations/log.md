@@ -2239,3 +2239,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The owner wrote "I like how u drew it. I was also thinking how do I reduce the taps…". The agent recorded it as his yes to S, the size change included, marking it a reading in the row, and committed it, without putting the reading to him first, which the project's standing rule requires until its readings fix is live. He corrected it at once: "No that wasn't a yes to S". The record had to be taken out again.
 **Suggested improvement:** In the decision check: a message that praises a drawing but neither names the question nor says yes, ok or "as recommended" is not an answer. Never record it; ask in one line ("Is that your yes to S?") inside the same reply, and record only on his answer. A reading the agent itself marks READING in a new row stops the write: the reading goes to him first.
 **Principle:** Liking how something looks is not choosing it; an answer has to name the choice or accept it, and when the agent has to write "reading" next to a record, it should be asking instead.
+
+### Observation 1165: Step-by-step drawings in a headless browser — three traps in one run
+
+**Status:** OPEN
+**Date:** 3 Dec 26
+**Session context:** chat 243, drawing a proposed file window step by step on the real app (docs/mock/2026-12-02-documents-everywhere/draw-flow.mjs); numbered past 1164, held on another open branch
+**Skill:** New skill candidate: drawing a proposal into the running app
+**Type:** open-source
+**Phase/Area:** marking pictures, sample files, chaining steps
+
+**Issue:** Three runs were spent on three faults, each found only by opening the pictures. (1) Order numbers pinned to the screen were placed, then the list was scrolled into view, so the numbers were left behind and the picture showed none. (2) Sample PDF files drew as blank white pages in the headless browser, so stepping from file 1 to file 2 looked like nothing changed; a sample picture made from a screenshot of the app showed the app inside itself. (3) A marker attribute set on a line in one step was still on the page in the next, so the next step pressed the old line and opened the wrong person's input.
+**Suggested improvement:** In any drawing script: scroll first, then place screen-pinned marks; make every sample file a small picture that says on its face what it is and whose; clear step markers from the whole page, not only from the list in hand; and check each window's own title against the person the step expected, logging a mismatch.
+**Principle:** A drawing that shows a sequence must prove each step changed what it claims to: give each sample a visible identity and check the screen's own words after every step, so a silent misstep shows in the log rather than in the reviewer's eye.

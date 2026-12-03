@@ -1,0 +1,213 @@
+<title>Document Button, Smaller</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one reading column — open questions first, then each place's steps as a row of pictures, phone or desktop by a switch */
+:root {
+  --bg: #f4f6f8; --panel: #ffffff; --ink: #121821; --muted: #5b6675; --line: #d9dee5;
+  --accent: #1d8fb8; --new: #2f9e5b; --q: #fff6d6; --qline: #e6c650; --chip: #e9edf2;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --text: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --panel: #171d24; --ink: #e8edf2; --muted: #98a3b0; --line: #2a333d;
+  --accent: #4fc3e8; --new: #57c97a; --q: #2a2512; --qline: #8a7426; --chip: #222a33; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --panel: #171d24; --ink: #e8edf2; --muted: #98a3b0; --line: #2a333d;
+  --accent: #4fc3e8; --new: #57c97a; --q: #2a2512; --qline: #8a7426; --chip: #222a33; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--text); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 1.9rem; margin: 0 0 6px; }
+h2 { font-size: 1.35rem; margin: 40px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.1rem; margin: 0 0 4px; }
+p { max-width: 70ch; margin: 6px 0; }
+.lede { color: var(--muted); }
+ul { margin: 6px 0; padding-left: 20px; max-width: 72ch; }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+.q.fresh, .fresh { background: var(--q); border-color: var(--qline); }
+.num { font: 700 1rem var(--display); margin-right: 6px; }
+.rec { font-weight: 600; }
+.tag-new { display: inline-block; font: 700 .7rem/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--qline); border-radius: 4px; padding: 3px 6px; margin-right: 6px; vertical-align: 2px; }
+.now li b:first-child { font-family: var(--display); }
+/* the phone / desktop switch, sticky under the host's bar */
+.sw { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; gap: 8px; align-items: center; padding: 8px 0; background: var(--bg); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.sw button { font: 600 .95rem var(--text); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.sw button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.sw button:focus-visible, .zoom:focus-visible, #ov button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sw span { color: var(--muted); font-size: .88rem; }
+.flow { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 16px 0; }
+.flow .when { color: var(--muted); }
+.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 10px; align-items: start; }
+body.dev-d .steps { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+.steps.wide-first > figure:first-child { grid-column: 1 / -1; }
+figure { margin: 0; min-width: 0; }
+figcaption { font-size: .86rem; margin-top: 6px; }
+figcaption b { font-family: var(--display); }
+.zoom { display: block; width: 100%; padding: 0; border: 0; background: #0b0f13; border-radius: 6px; cursor: zoom-in; overflow: hidden; }
+.zoom img { display: block; width: 100%; height: auto; }
+body.dev-p .d, body.dev-d .p { display: none; }
+.settled { color: var(--muted); }
+#ov { position: fixed; inset: 0; z-index: 50; background: rgba(5,8,12,.94); display: flex; flex-direction: column; }
+#ov .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #e8edf2;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+#ov .cap { font-size: .9rem; min-width: 0; }
+#ov button { font: 600 1rem var(--text); padding: 8px 18px; border-radius: 8px; border: 1px solid #4a5563; background: #1b232c; color: #e8edf2; cursor: pointer; }
+#ov .img { flex: 1; overflow: auto; padding: 0 max(8px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)); }
+#ov img { display: block; margin: 0 auto; max-width: none; width: min(100%, 1100px); }
+</style>
+<div class="wrap">
+<h1>The File Window, Step by Step</h1>
+<p class="lede">Drawn as G: Fable’s version of your idea F, as you asked (“assuming we are going with the G idea”). Every picture is the real app with demo people, one tap after another; G’s buttons are drawn in before each picture. Nothing is built yet. Tap any picture to zoom.</p>
+
+<div class="q now">
+  <b>What to look at now: your answers, each with my recommendation</b>
+  <ul>
+    <li><b>G</b>: build the file window this way, as the steps below show? <span class="rec">Recommended: yes.</span> <a href="#qg">G</a></li>
+    <li class="fresh"><span class="tag-new">New</span><b>H</b>: swipe sideways on a file to go to the leave’s next file? <span class="rec">Recommended: yes.</span> <a href="#qh">H</a></li>
+    <li class="fresh"><span class="tag-new">New</span><b>J</b>: Previous and Next on every list, and never in a window opened from one entry? <span class="rec">Recommended: yes.</span> <a href="#qj">J</a></li>
+    <li class="fresh"><span class="tag-new">New</span><b>K</b>: on My leave, a member’s own leaves carry Remove, Edit input and ＋ Add? <span class="rec">Recommended: yes.</span> <a href="#qk">K</a></li>
+    <li><b>Q1</b>: the words “＋ Add” and “Remove”. <b>Q3</b>: Remove asks first only where nothing has a Save. <b>E</b>: keep “Edit input”. <b>Q4</b>: no paperclip beside Delete (<a href="#own">drawn in step 1 of B</a>).</li>
+  </ul>
+  <p>“All as recommended” means yes to all of these.</p>
+</div>
+
+<div class="sw" role="group" aria-label="Pictures for">
+  <button type="button" id="swP" aria-pressed="true">Phone</button>
+  <button type="button" id="swD" aria-pressed="false">Desktop</button>
+  <span>The same steps, drawn at each size</span>
+</div>
+
+<h2>Who Next goes to</h2>
+<p><b>Previous and Next go down the list you opened the window from, in that list’s own order, and only to the inputs that have a file.</b> An input with no file is skipped. “Input 8 of 9” counts only the inputs with files. The arrows at the top, “‹ 1 of 3 ›”, step through one input’s own files; Previous and Next at the bottom step to another input. Opened from one entry (its own window, a box on the grid), there is nothing to step to, so Previous and Next are not there.</p>
+
+<div class="flow" id="list">
+  <h3>A. From the Inputs list: Saber, a scheduler, checks each leave’s letter</h3>
+  <p class="when">Saber may change every input, so the window has Remove, Edit input and ＋ Add. Demo people: Cutter, Dash, Ghost and Diesel have December leave; Ghost has no file.</p>
+  <div class="steps wide-first" data-s="f1-01-list:1. The Inputs list. The yellow numbers are the order Next takes: 7 Cutter, 8 Dash, 9 Diesel. Numbers 1 to 6 are earlier entries further up the list (medical entries of Zenith, Quill, Grit, Vector and Gambit). Ghost has no file, so Next skips him.|f1-02-cutter-file1:2. He taps Cutter’s paperclip. Cutter’s leave, file 1 of 3. At the bottom, Input 7 of 9.|f1-03-cutter-file2:3. He swipes the file sideways (or taps ›): file 2 of 3, still Cutter’s leave.|f1-04-dash:4. Next ›: Dash’s leave, Input 8 of 9. Ghost was skipped.|f1-05-dash-remove-asks:5. Dash’s letter is the wrong one. He taps Remove. Nothing here has a Save, so the change is kept at once, and Remove asks first, right at the button.|f1-06-dash-after-remove:6. Removed: one file left. ＋ Add opens the phone’s or computer’s file picker for the right letter.|f1-07-dash-edit-input:7. Edit input opens Dash’s own window, its one Document button showing 1. Save or Cancel brings him back to the file window, still on Dash.|f1-08-diesel-last:8. Next › to Diesel, the last: Input 9 of 9, Next greyed. The ✕, or a tap outside the window, closes it and he is back on the list."></div>
+</div>
+
+<div class="flow" id="own">
+  <h3>B. From an input’s own window: Saber opens Cutter’s leave</h3>
+  <p class="when">Save and Cancel sit behind the file window here, so nothing needs to ask.</p>
+  <div class="steps" data-s="f3-01-window:1. Cutter’s leave on the Inputs page. The one Document button beside Remarks shows 3. The paperclip beside Delete is gone (Q4).|f3-02-files:2. He taps it: the file window with Remove on the left and ＋ Add on the right. No Previous or Next (one input) and no Edit input (he is already in it).|f3-03-after-remove:3. Remove asks nothing here. Back in the window the button shows 2. Save (2) keeps the change; Cancel (3) puts the file back."></div>
+</div>
+
+<div class="flow" id="cal">
+  <h3>C. From the Inputs calendar: one day’s inputs <span class="tag-new">New</span>(J)</h3>
+  <p class="when">Opened from a day, Previous and Next go only through that day’s inputs with files.</p>
+  <div class="steps" data-s="f4-01-day:1. Thu 3 Dec opened: 1 Cutter, 2 Dash. Ghost has no file and is skipped.|f4-02-first:2. Cutter’s paperclip: Input 1 of 2.|f4-03-second:3. Next ›: Dash, Input 2 of 2, Next greyed."></div>
+</div>
+
+<div class="flow" id="appr">
+  <h3>D. From Approvals: an approver only looks</h3>
+  <p class="when">No Remove, Edit input or ＋ Add: an approver never changes a man’s files. Only Previous and Next.</p>
+  <div class="steps wide-first" data-s="f5-01-approvals:1. Approvals: four waiting leaves with files, in the page’s order: 1 Dash, 2 Diesel, 3 Ranger 21 Dec, 4 Ranger 23 Dec. Lines further up without a file are skipped.|f5-02-input1:2. Dash’s paperclip: Input 1 of 4.|f5-03-input2:3. Next ›: Diesel, Input 2 of 4.|f5-05-input4:4. On to Ranger’s 23 Dec, Input 4 of 4, Next greyed."></div>
+</div>
+
+<div class="flow" id="war">
+  <h3>E. On the Leave War: Ranger, a member, on his own leave</h3>
+  <p class="when">His own leave waiting for approval, opened from the grid: one entry, so no Previous or Next.</p>
+  <div class="steps" data-s="f6-01-window:1. Ranger taps his 23 Dec leave. The one Document button shows 3.|f6-02-files:2. He taps it: Remove and ＋ Add, as from any input’s own window. This window has no Save, so a removal here is kept at once and Remove asks first, as it does from a list."></div>
+</div>
+
+<div class="flow" id="mine">
+  <h3>F. Ranger’s My leave <span class="tag-new">New</span>(J and K)</h3>
+  <p class="when">His own list: Previous and Next through his leaves that have files.</p>
+  <div class="steps" data-s="f7-01-my-leave:1. My leave: his two December leaves have files, 1 and 2. His earlier leaves have none.|f7-02-first:2. His 21 Dec leave: Input 1 of 2. They are his own leaves, so Remove, Edit input and ＋ Add are there; Edit input opens that leave’s own window on the Leave War."></div>
+</div>
+
+<h2>The questions</h2>
+<div class="q" id="qg"><span class="num">G</span><b>Build the file window as G, as steps A to F show?</b>
+  <p><b>When:</b> every time anyone opens a leave’s files, from any page.</p>
+  <ul>
+    <li>One file window everywhere. Each button is there only for whoever may use it. No Close button: the ✕ at the top, or a tap outside, closes it.</li>
+    <li>Remove on the left, ＋ Add on the right, as the input’s own window has Delete on the left and Save on the right.</li>
+    <li>On a phone, ‹ Previous · Input 8 of 9 · Next › is the bottom row, so Next never moves under your thumb. On a desktop, one row: Remove left, Previous and Next in the middle, Edit input and ＋ Add right.</li>
+    <li>Where a Save is behind the window (B), Save keeps a change and Cancel puts it back, and Remove asks nothing. Where there is none (A, E, F), the change is kept at once and Remove asks “Remove this file?” first.</li>
+    <li>After Edit input, Save or Cancel brings you back to the file window on the same input (A, step 7).</li>
+  </ul>
+  <p>Not yet checked: whether the top bar’s Undo brings a removed file back. The question at Remove keeps it safe either way.</p>
+  <p class="rec">Recommended: yes.</p></div>
+
+<div class="q fresh" id="qh"><span class="tag-new">New</span><span class="num">H</span><b>Swipe sideways on a file to go to the same leave’s next file?</b>
+  <p><b>When:</b> Saber, on his phone, is on Cutter’s leave with three files (A, steps 2 and 3).</p>
+  <p>A swipe does what the arrows “‹ 1 of 3 ›” do. It stops at the last file of that leave; it never moves on to another person’s leave without you seeing it happen. Next at the bottom does that. On a computer the ← and → keys do the same (my addition).</p>
+  <p><b>One limit, checked on your iPhone at the build:</b> a photo swipes. A PDF may catch the finger itself to scroll its pages; the arrows still work there.</p>
+  <p class="rec">Recommended: yes.</p></div>
+
+<div class="q fresh" id="qj"><span class="tag-new">New</span><span class="num">J</span><b>Previous and Next on every list, and never in a window opened from one entry?</b>
+  <p><b>When:</b> whenever someone opens a file from a list and wants the next one without closing.</p>
+  <p><b>Already ruled:</b> the Inputs list and Approvals. <b>Added by this question:</b> the Inputs calendar’s day (C), My leave (F), the window a scheduler opens by tapping a person’s name on the Leave War, and the Leave War’s day list, each through its own inputs with files. <b>Never:</b> an input’s own window (B), a leave’s own window (E), a box on the grid. Where only one input in a list has a file, Previous and Next are hidden, as today the top arrows are hidden for a single file.</p>
+  <p>The Medical page comes to you with its own question.</p>
+  <p class="rec">Recommended: yes.</p></div>
+
+<div class="q fresh" id="qk"><span class="tag-new">New</span><span class="num">K</span><b>On My leave, a member’s own leaves carry Remove, Edit input and ＋ Add?</b>
+  <p><b>When:</b> Ranger looks through his own leaves on My leave and finds a wrong file on one (F, step 2).</p>
+  <p>He may already change his own leave’s files in its own window (E). G puts each button where the person may use it, so his own leaves get the same three buttons here, and Edit input opens that leave’s own window. Other people’s leaves, anywhere, get only Previous and Next.</p>
+  <p class="rec">Recommended: yes.</p></div>
+
+<div class="q"><span class="num">Q1, Q3, E, Q4</span>
+  <ul>
+    <li><b>Q1:</b> the buttons read “＋ Add” and “Remove” (your short words; the long ones do not fit a small iPhone’s row).</li>
+    <li><b>Q3:</b> Remove asks first only where nothing has a Save (A, E, F); inside an input’s own window it never asks (B).</li>
+    <li><b>E:</b> keep “Edit input” in the window opened from a list (A, step 7): one tap to change the input you are looking at.</li>
+    <li><b>Q4:</b> no paperclip beside Delete; the one Document button beside Remarks is the way in (B, step 1).</li>
+  </ul>
+  <p class="rec">Recommended: all four as written.</p></div>
+
+<h2>Already settled</h2>
+<p class="settled">The one Document button: “Add” with the up-arrow before any file, a green paperclip and the number once there are files, as wide as “Pick a range”. Every place that only shows files: the paperclip with the number. The file window’s top line: the person’s puck, the code as its coloured box, the dates and the number of days (“1–3 Dec · 3 days”). Previous and Next from the Inputs list and Approvals. Replaced by G and no longer on this page: D, S, F, and the A / B / C places for the two buttons; they stay in the project’s records.</p>
+<p class="settled"><b>For later, not asked now:</b> Fable noticed that an approver opens a file to check a leave, then has to close it and find the line again to approve. Whether Approve belongs in the file window is a separate question.</p>
+<p class="lede">The sample files (“Leave form”, “Appointment slip”, “Medical certificate”) are pictures made for the drawing. The yellow numbers and dashed rings are my markers, not part of the app.</p>
+</div>
+
+<div id="ov" hidden role="dialog" aria-modal="true" aria-label="Picture">
+  <div class="bar"><span class="cap" id="ovCap"></span><button type="button" id="ovClose">Close</button></div>
+  <div class="img"><img id="ovImg" alt=""></div>
+</div>
+
+<script>
+(function () {
+  /* each flow's steps: "file:caption|file:caption"; each step drawn at both sizes, the switch shows one */
+  document.querySelectorAll('.steps[data-s]').forEach(function (box) {
+    box.getAttribute('data-s').split('|').forEach(function (part) {
+      var i = part.indexOf(':'), f = part.slice(0, i), cap = part.slice(i + 1)
+      var fig = document.createElement('figure')
+      ;['p', 'd'].forEach(function (dev) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'zoom ' + dev
+        var img = document.createElement('img'); img.loading = 'lazy'
+        img.src = 'p/fl-' + f + '-' + (dev === 'p' ? 'phone' : 'desktop') + '.png'
+        img.alt = cap; b.appendChild(img); fig.appendChild(b)
+      })
+      var fc = document.createElement('figcaption'); var dot = cap.indexOf('. ')
+      var n = document.createElement('b'); n.textContent = cap.slice(0, dot + 1) + ' '
+      fc.appendChild(n); fc.appendChild(document.createTextNode(cap.slice(dot + 2)))
+      fig.appendChild(fc); box.appendChild(fig)
+    })
+  })
+  var body = document.body, P = document.getElementById('swP'), D = document.getElementById('swD')
+  function setDev(d) {
+    body.classList.toggle('dev-p', d === 'p'); body.classList.toggle('dev-d', d === 'd')
+    P.setAttribute('aria-pressed', String(d === 'p')); D.setAttribute('aria-pressed', String(d === 'd'))
+    try { localStorage.setItem('fw-dev', d) } catch (e) {}
+  }
+  var start = 'p'; try { start = localStorage.getItem('fw-dev') || 'p' } catch (e) {}
+  setDev(start === 'd' ? 'd' : 'p')
+  P.addEventListener('click', function () { setDev('p') }); D.addEventListener('click', function () { setDev('d') })
+  var ov = document.getElementById('ov'), oi = document.getElementById('ovImg'), oc = document.getElementById('ovCap'), last = null
+  function close() { ov.hidden = true; oi.src = ''; if (last) last.focus() }
+  document.addEventListener('click', function (e) {
+    var z = e.target.closest && e.target.closest('.zoom'); if (!z) return
+    var img = z.querySelector('img'); last = z
+    oi.src = img.src; oi.alt = img.alt; oc.textContent = img.alt; ov.hidden = false; document.getElementById('ovClose').focus()
+  })
+  document.getElementById('ovClose').addEventListener('click', close)
+  ov.addEventListener('click', function (e) { if (e.target === ov || e.target.classList.contains('img')) close() })
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) close() })
+})()
+</script>
