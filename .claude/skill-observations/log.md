@@ -2278,3 +2278,29 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The sheet was laid down with its roll-call rows (R1–R12, O1–O6) and the walk was marked done, but every SHOW / USABLE / PAINTED cell was still blank: the three walkers reported by scenario number, never by roll-call row, so the next chat had to read 400 lines of reports and map each scenario to a row by hand before the sheet could close.
 **Suggested improvement:** the walker's brief gives the roll-call rows by id and asks each report to end with a short table "row id → seen / operated / painted, with its scenario and picture"; the host copies it into the sheet as the walk ends, before marking the walk done.
 **Principle:** When several helpers feed one checklist, have each report against the checklist's own row ids, or the merge becomes a second, unplanned piece of work at the end.
+
+### Observation 1167: Deleting a folder of stray outputs took tracked files with it
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** chat 244, [PLAN-BANNER-IN-USE] LOOK (numbered past 1166, held by another open branch)
+**Skill:** New skill candidate: walk-picture housekeeping (bug-check order, walk-scripts guide)
+**Type:** open-source
+**Phase/Area:** cleaning up after a picture script
+
+**Issue:** A handoff named an output folder for a picture script; the script also wrote extra pictures there. To tidy, the agent removed the whole parent folder after a tracked-files check run from a subfolder, whose relative paths made the check read zero. The folder held hundreds of tracked pictures from older walks; they were restored from the last commit before anything was committed or pushed.
+**Suggested improvement:** In the walk-scripts guide and the session's clean-up habit: remove only the files the run itself created, by name; before removing any folder, list its tracked files with a check run from the repository root (`git ls-files -- <folder>`), and never remove a folder that check lists.
+**Principle:** Delete what you made, by name; a "this folder is empty of tracked files" check must be run in a way whose zero cannot come from a wrong path.
+
+### Observation 1168: A handoff's publish step needed a force-push the safety check refuses
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** chat 244, the Pages preview for his look
+**Skill:** session-handoff (the "Pick up here" step)
+**Type:** internal
+**Phase/Area:** the preview for his look (D2906, D2832)
+
+**Issue:** The block's Pick up here said to publish the preview by force-pushing an orphan commit to `gh-pages`. In auto mode the safety check refused the force-push, so the chat stopped at the last step and had to ask him.
+**Suggested improvement:** Where a handoff's next step is a force-push (the Pages preview), the block names it as needing his allowance and the chat asks for it at the start, alongside the work, so the build and the ask overlap rather than the run ending on it.
+**Principle:** Steps a permission check is likely to stop belong at the top of a handoff, asked early, not discovered at the end.
