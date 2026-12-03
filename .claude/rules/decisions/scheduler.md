@@ -188,7 +188,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - Left as built: on an OIL-earning day published with take-off and landing at the same time, the warning list after a Logic change shows the old note beside a new "no usable times" line — rare, only words [D2016].
 
 ## View-only Sched, print and export
-- The version selector stays put whichever view it shows, desktop and phone; a fresh Fable designs it, Opus the last drawings [D3125]; one standard for where the day head's controls sit on View-only Sched and Edit Schedule; both selectors the app's own button and menu, as Edit Schedule's [D3129]; both AL chips kept (head and Signed line); going back as built — loaded, out as the next amendment, no re-issue — [SEL-JUMP] [D3077, D3078, D3079, D3120, D3122].
+- The version selector stays put whichever view it shows, desktop and phone; a fresh Fable designs it, Opus the last drawings [D3125]; one standard for where the day head's controls sit on View-only Sched and Edit Schedule; both selectors the app's own button and its darker list, as Edit Schedule's, never the device's [D3129, D3132]; both AL chips kept (head and Signed line); going back as built — loaded, out as the next amendment, no re-issue — [SEL-JUMP] [D3077, D3078, D3079, D3120, D3122].
 - A version opens by the selector or its AL button, PC and phone, finger-sized to the tap on a phone [D3124]; the buttons 22 tall on a phone, 18 on a PC, the tap area kept — [SEL-JUMP] [D3130].
 - The PDF export work is not started until he says so: [PDF-PRINT-TWICE] (his iPhone printing the working copy) and [FLAG-EXPORT] (the published day only, the nicer report) wait for his word [D1644].
 

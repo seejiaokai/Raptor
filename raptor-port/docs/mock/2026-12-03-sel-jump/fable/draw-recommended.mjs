@@ -112,6 +112,56 @@ const editFinal = (p, N) => p.evaluate(([s, phone, KS, N]) => {
   return 'ok'
 }, [sect('e'), p.size !== 'D', KS, N])
 
+/* his D3131: on a phone the four sign-off boxes two by two, CUR CK and SKED CK left, PLANNED and APPROVED right, no "BY" */
+const signoffPhone = (p) => p.evaluate(s => {
+  const ls = [...document.querySelectorAll(s + ' label.sgn')]
+  if (ls.length !== 4) return 'NO SIGN-OFF ' + ls.length
+  const sked = ls[1], plan = ls[2], mark = document.createComment('x')
+  sked.replaceWith(mark); plan.replaceWith(sked); mark.replaceWith(plan)
+  const walk = el => { for (const c of el.childNodes) { if (c.nodeType === 3 && /\b(PLANNED|APPROVED) BY\b/i.test(c.textContent)) c.textContent = c.textContent.replace(/ BY\b/i, ''); else if (c.nodeType === 1) walk(c) } }
+  for (const l of ls) walk(l)
+  return new Set(ls.map(l => Math.round(l.getBoundingClientRect().y))).size + ' rows'
+}, sect('e'))
+
+/* his D3132: View-only's list opened — the app's own darker list, as Edit Schedule's plans list (`.wavemenu`, its rows
+   `.wm`, the picked one `.sa` with its dot, a `.wm-hdr` heading), its rows the select's own options and groups; placed
+   under the button, its right edge on the button's. The agent's reading: the heading "Versions — <day>". */
+const menuOpen = (p, N) => p.evaluate(([s, N]) => {
+  const sec = document.querySelector(s), sel = sec.querySelector('select.dver'), btn = sec.querySelector('.dver-btn')
+  if (!sel || !btn) return 'NO SELECTOR'
+  const dow = (sec.querySelector('.day-head .dow')?.textContent || 'Monday').trim()
+  const row = o => `<button class="wm${o.selected ? ' sa' : ''}">${o.textContent.trim()}${o.selected ? ' ●' : ''}</button>`
+  const col = h => `<div class="wm-row" style="flex-direction:column;align-items:stretch">${h}</div>`
+  let html = `<h5>Versions — ${dow}</h5>`, loose = ''
+  for (const c of sel.children) {
+    if (c.tagName === 'OPTGROUP') { if (loose) { html += col(loose); loose = '' } html += `<div class="wm-hdr">${c.label}</div>` + col([...c.children].map(row).join('')) }
+    else loose += row(c)
+  }
+  if (loose) html += col(loose)
+  /* 25 A (everyone opens older amendments): where this build's list has no earlier versions, they are drawn in his
+     picture's words — "Earlier versions", then "AL2 — replaced" … "Original — replaced" */
+  if (!sel.querySelector('optgroup')) {
+    const old = []; for (let n = N - 1; n >= 1; n--) old.push('AL' + n + ' — replaced'); old.push('Original — replaced')
+    html += `<div class="wm-hdr">Earlier versions</div>` + col(old.map(t => `<button class="wm">${t}</button>`).join(''))
+  }
+  document.querySelectorAll('.wavemenu').forEach(x => x.remove())
+  const box = document.createElement('div'); box.className = 'wavemenu'; box.innerHTML = html
+  document.body.appendChild(box)
+  const r = btn.getBoundingClientRect()
+  box.style.position = 'absolute'; box.style.top = (r.bottom + scrollY + 4) + 'px'
+  box.style.left = Math.max(8, r.right + scrollX - box.offsetWidth) + 'px'
+  return [...sel.options].map(o => o.textContent.trim()).join(' | ')
+}, [sect('v'), N])
+async function shotMenu(p, name) {
+  const box = await p.evaluate(s => {
+    const a = document.querySelector(s + ' .day-head').getBoundingClientRect(), m = document.querySelector('.wavemenu').getBoundingClientRect()
+    const x = Math.min(a.x, m.x), r = Math.max(a.right, m.right)
+    return { x, y: a.y, width: r - x, height: m.bottom - a.y + 8 }
+  }, sect('v'))
+  await p.screenshot({ path: `${OUT}/${name}.png`, clip: box })
+  await p.evaluate(() => document.querySelectorAll('.wavemenu').forEach(x => x.remove()))
+}
+
 const place = (p, w) => p.evaluate(s => {
   const sec = document.querySelector(s), h = sec.querySelector('.day-head'), a = h.getBoundingClientRect()
   const r = q => { const e = sec.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return [b.x - a.x, b.y - a.y, b.width, b.height].map(Math.round).join(',') }
@@ -137,13 +187,16 @@ for (const N of [3, 5]) for (const size of ['D', 'P']) {
   /* Edit Schedule, the change waiting */
   await L.go(p, 'viewsched'); await L.go(p, 'editsched'); await L.weekDay(p, DI); await p.evaluate(() => window.scrollBy(0, -80)); await L.wait(p, 300)
   L.log(tag, 'plans selector', await grabPlanSel(p))
-  L.log(tag, 'edit', await editFinal(p, N)); await L.wait(p, 200); await shot(p, 'e', `${PRE}-edit-waiting-${tag}`)
+  L.log(tag, 'edit', await editFinal(p, N)); await L.wait(p, 200)
+  if (size === 'P' && process.env.SIGNOFF) L.log(tag, 'sign-off (D3131)', await signoffPhone(p))
+  await shot(p, 'e', `${PRE}-edit-waiting-${tag}`)
   /* View-only Sched */
   await L.go(p, 'viewsched'); await L.wait(p, 600)
   const sel = () => p.locator(`${sect('v')} select.dver`).first()
   await sel().scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -60)); await L.wait(p, 300)
   await sel().selectOption('working'); await L.wait(p, 500); await sel().selectOption('issued'); await L.wait(p, 600)
   L.log(tag, 'view options', await viewFinal(p, N, N)); await L.wait(p, 200); const a = await place(p, 'v'); await shot(p, 'v', `${PRE}-view-issued-${tag}`)
+  if (process.env.MENU) { L.log(tag, 'menu (D3132)', await menuOpen(p, N)); await L.wait(p, 200); await shotMenu(p, `${PRE}-view-menu-${tag}`) }
   await p.evaluate(s => { const x = document.querySelector(s + ' select.dver'); x.style.display = ''; document.querySelector(s + ' .dver-btn')?.remove() }, sect('v'))
   await sel().selectOption('working'); await L.wait(p, 700)
   await viewFinal(p, N, 'w'); await L.wait(p, 200); const w = await place(p, 'v'); await shot(p, 'v', `${PRE}-view-working-${tag}`)
