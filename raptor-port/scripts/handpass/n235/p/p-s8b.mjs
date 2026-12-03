@@ -1,0 +1,41 @@
+// p-s8b v1 - walker P: PU-P 7's second man again (the seat picked this time - p-s8 left it empty after the form cleared,
+// and the app rightly asked "Pick pilot, WSO or personnel"), Admin -> Squadrons read by its words; PU-P 8's "What each
+// role allows" closed again and the suspended row's look, pictured.
+import { open, signIn, go, users, pick, adminCat, jumps, jstr, map, compact, shot, say, J, closeAll, done, sleep, tapAt, bringAndTap, scrollToY, toTop, rowSel, openRowInfo, mark, boxOf, row, dump, noteNow } from './p-lib.mjs'
+say('p-s8b v1')
+const s = await open('world'); const P = s.page
+await signIn(s, 'ad')
+const head = () => P.evaluate(() => document.getElementById('accPeopleHead')?.textContent.replace(/\s+/g, ' ').trim())
+const out = {}
+await pick(s, 149); await go(s, 'admin'); await users(s)
+await tapAt(s, '#accAddOpen', null, 700)
+await tapAt(s, '#accAddCs', null, 200); await P.keyboard.type('Walksix', { delay: 25 })
+await P.locator('#accAddSeat').selectOption({ label: 'Pilot' }).catch(e => say('seat', String(e).slice(0, 80)))
+const cats = await P.evaluate(() => [...(document.querySelector('#accAddCat')?.options || [])].map(o => o.value)); if (cats.length > 1) await P.locator('#accAddCat').selectOption(cats[1]).catch(() => {})
+await tapAt(s, '#accAddName', null, 200); await P.keyboard.type('wkthree@mail', { delay: 20 }); await sleep(300)
+out.role = !!(await boxOf(s, '#accAddRole'))
+await bringAndTap(s, '#accAddPostIn', null, 600)
+const d = await boxOf(s, '.dcal-card [data-iso="2026-12-04"]'); if (d) await tapAt(s, '.dcal-card [data-iso="2026-12-04"]', null, 600)
+out.postIn = await P.evaluate(() => document.querySelector('#accAddPostIn')?.textContent.trim())
+await shot(s, 'PU-P-7b-form', null, 'css')
+await bringAndTap(s, '#accAdd', 'PU-P-7b-added', 900)
+out.note = await noteNow(s); out.head = await head(); out.jumps = jstr(await jumps(s)); out.map = compact(await map(s)).slice(0, 300)
+await toTop(s); const c = await mark(s, '#accAddBlock button', '^Cancel$', 'acx'); if (c) await tapAt(s, c, null, 500)
+await adminCat(s, 'Squadrons'); await sleep(700)
+out.squadrons = await P.evaluate(() => (document.querySelector('#page-admin .adm-panel.on, #page-admin')?.innerText || '').split('\n').filter(l => /^\s*1[45]\d\b/.test(l)).slice(0, 8))
+await shot(s, 'PU-P-7b-squadrons', null, 'css')
+row('PU-P 7 (second man, a sign-in, Post in tomorrow)', out.role && /People · 11/.test(out.head) && /incoming:Incoming 1/.test(out.jumps) ? 'PASS' : 'FAIL', out, ['PU-P-7b-form.png', 'PU-P-7b-added-tap.png', 'PU-P-7b-added.png', 'PU-P-7b-squadrons.png'])
+// PU-P 8 bits on 142
+await pick(s, 142); await go(s, 'admin'); await users(s)
+await scrollToY(s, 1200); await bringAndTap(s, await rowSel(s, 'Outlaw'), null, 700)
+const wsel = async () => mark(s, '#page-admin .acc-edit button, #page-admin .acc-edit summary', 'What each role allows', 'wa')
+const tbl = () => P.evaluate(() => { const e = [...document.querySelectorAll('#page-admin .acc-edit *')].find(e => e.children.length < 3 && /^MEMBER$/i.test(e.textContent.trim())); if (!e) return null; const r = e.getBoundingClientRect(); return r.height > 1 && getComputedStyle(e).visibility !== 'hidden' })
+await bringAndTap(s, await wsel(), 'PU-P-8b-roles-open', 600); const t1 = await tbl()
+await bringAndTap(s, await wsel(), 'PU-P-8b-roles-closed', 600); const t2 = await tbl()
+const su = await mark(s, '#page-admin .acc-edit button', '^Suspend', 'su'); await bringAndTap(s, su, null, 900); if (await boxOf(s, '#dlgOk')) await tapAt(s, '#dlgOk', null, 800)
+await bringAndTap(s, await rowSel(s, 'Outlaw'), null, 300).catch(() => {}); await sleep(400)
+const susp = await P.evaluate(() => { const r = [...document.querySelectorAll('#page-admin .acc-row[data-person]')].find(r => r.querySelector('.acc-name')?.childNodes[0]?.textContent.trim() === 'Outlaw'); return r ? { text: r.innerText.replace(/\s+/g, ' ').slice(0, 160), btns: [...r.querySelectorAll('button')].filter(b => b.getBoundingClientRect().width > 1).map(b => b.textContent.trim()).filter(t => t && t.length < 24) } : null })
+await shot(s, 'PU-P-8b-suspended', null, 'css')
+row('PU-P 8 (What each role allows; suspended row)', t1 && !t2 ? 'PASS' : 'RECORD', { tableShownOpen: t1, tableShownClosed: t2, suspendedRow: susp }, ['PU-P-8b-roles-open-tap.png', 'PU-P-8b-roles-closed-tap.png', 'PU-P-8b-suspended.png'])
+say('errs', J(s.errs)); row('p-s8b errors', s.errs.length ? 'FAIL' : 'PASS', s.errs)
+dump('s8b.json'); await done(s); await closeAll()

@@ -25,6 +25,8 @@
    state/accounts.ts, not on screen. */
 import { SrchIcon } from './icons'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { UsersJumps, useWide, usePinnedTop, useListRemade } from './UsersJumps'
 import { PEOPLE, nameToId, archivedHolders } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { elogWhen } from '../engine/editlog'
@@ -37,7 +39,7 @@ import {
 import { RoleBox, RoleNote, SignInNote, SquadronLines, RolesFold } from './UserAccess'
 import {
   accessLinesOf, alsoPlansOf, rolePickOf, actorIsMaster, shortRoleOf, holdsHereOf, noSignInWords, changedWhileOpenWords,
-  notAddedWords, memberNotAddedWords, newDayWords, type RolePick,
+  notAddedWords, memberNotAddedWords, newDayWords, accessMark, accessChangedSince, type RolePick, type AccessMark,
 } from './useraccess-model'
 import {
   SEATS, catsFor, MAX_CS, MAX_INITIALS, CALLSIGN_LABEL, CS_TOO_LONG, callsignProblem, nextFreeCallsign, notAdminAddWords, type NewPerson,
@@ -46,8 +48,9 @@ import { SESSION } from '../state/auth'
 import { me, pageUnit, adminOfUnit, isAdmin, pageOffered } from '../state/perms'
 import { todayIso, homeOn, unitById } from '../state/units'
 import {
-  usersView, withPage, NO_FILTER, NO_CHOICES, ARCHIVED, OTHERS, VIEW_ONLY, OUTGOING, INCOMING,
-  type UsersFilter, type UsersView, type UsersFold, type FoldChoices, type PageGroup,
+  usersView, withPage, filterCount, NO_FILTER, NO_CHOICES, ARCHIVED, OTHERS, VIEW_ONLY, OUTGOING, INCOMING,
+  jumpsOf, jumpFolds, landingJump,
+  type UsersFilter, type UsersView, type UsersFold, type FoldChoices, type PageGroup, type GroupKey, type JumpKey,
 } from './usersfilter-model'
 import { UsersFilterBox, ShowingLine, FILTER_ESC } from './UsersFilter'
 import { useEscRow, escCloses, escToTop, keysBack } from './sheetfocus'
@@ -61,7 +64,7 @@ import { deletePerson, effectiveToday } from '../state/person-delete'
 import { updatePersonField } from '../state/quals-write'
 import { markBack } from '../state/view'
 import {
-  postingHeldNote, postingPendingTag, archivedLine, archivePerson, restoreArchivedPerson, restoreArchivedAs, restoreProblem,
+  postingHeldNote, postingPendingTag, postingAheadOf, archivedLine, archivePerson, restoreArchivedPerson, restoreArchivedAs, restoreProblem,
 } from '../leavewar/sync'
 import './postout.css'
 import { DateBox } from './DateBox'
@@ -422,7 +425,7 @@ type StartedOn = {
   view: string          // pageUnit('schedule') at that press — the squadron in view
   actor: string | null  // who is looking: the signed-in account (a hand-made test session: null)
 }
-type OpenedOn = StartedOn & { short: boolean; home: string | null; arch: boolean; shown: Shown | null }
+type OpenedOn = StartedOn & { short: boolean; home: string | null; arch: boolean; shown: Shown | null; access: string | null; mark: AccessMark }
 /* who is looking now, as `actor` holds it */
 const actorNow = (): string | null => signedInAccount()?.id ?? null
 /* THE COPY — THE ONE GUARD (U1's fourth round, chat 205; his D2404 — a guard rail before another patch). Three fix rounds
@@ -452,6 +455,13 @@ const actorNow = (): string | null => signedInAccount()?.id ?? null
    away, are followed live too while no pick is made (msq-s2-rejudge3.test.tsx §15 pins both); what it does not follow —
    which sign-in the admin's pick was made on — is held with the pick (Typed, below), and a pick whose sign-in is no
    longer his closes the row (pickCannotGo, below — the sixth round).
+   …BUT ITS SAVE COMPARES WHAT HE HELD WHEN IT OPENED (`access`, accessOf below — U6, his D3101: a Save stops with the
+   note whenever another admin changed that man while the row was open, whatever else was pressed meanwhile). Following
+   the store live, the short row had nothing to compare at its Save but the draw before it: where any redraw came between
+   another admin's change and the Save — a fold opened ("▸ 150"), a search typed and cleared — the page carried the row to
+   where he then stood (U5's R8) and its Save wrote the pick over that change, with no note (the security reader's N1 of
+   U5; Pass 0's proof, now ui/msq-s2-u6-d3101.test.tsx). So the row still SHOWS the store live, as above, and only its
+   Save asks whether his access is still what it was at the press that opened it.
    WHAT THE ADMIN TYPES OR PICKS IS NEVER THE COPY: "changed" always means the STORE differs from the copy. */
 type Shown = {
   acct: string | null; name: string; role: RolePick; on: boolean; lines: Record<string, AccessLine>; cs: string
@@ -483,6 +493,25 @@ function shownOf(pid: string, kind: RowKind): Shown | null {
   }
 }
 const sameShown = (x: Shown | null, y: Shown | null): boolean => JSON.stringify(x) === JSON.stringify(y)
+/* THE SHORT ROW'S HOLD OF HIS ACCESS (U6, his D3101 — above): his sign-in AND ITS NAME, his role as the Role box would
+   read it (the master admin mark first), whether it is switched on, and every squadron's line he holds — not only the
+   page's: "another admin changed that man" is any of them; his own name, callsign and seat are not access and stay out
+   (READING D3101 — the build's reading 2, docs/superpowers/briefs/2026-12-03-msq-s2-u6-build-report.md §1). Taken at the press that
+   opened the row (judgedNow) and read again only at its Save; null on the whole and the archived row, whose copy
+   (`shown`) already holds all of this and is compared on every draw.
+   THE SIGN-IN'S NAME IS PART OF HIS SIGN-IN (fix round 3 — Astra 1, the host's settling): it was left out, so another
+   admin renaming his sign-in under the open short row let its Save write the pick with no note, or close the row
+   without a word where no pick was made.
+   AND A CHANGE PUT BACK IS STILL A CHANGE (fix round 3 — Astra 2, the security reader's R-1): equal values at the Save
+   say nothing of what happened between, so every opened row also holds a MARK (`mark` — useraccess-model.ts
+   accessMark) and asks whether any change of his access was recorded after it (accessChangedSince): the short row at
+   its Save, beside this comparison; the whole and the archived row wherever they are judged (judgeRow) — their copy,
+   compared on a draw, had the same hole where a change and its reversal both landed before the next draw. The mark is
+   taken only where the copy is (judgedNow): a fresh opening, or the row's own write that left it open (ownWrite). */
+function accessOf(pid: string): string {
+  const a = accountOfPid(pid)
+  return JSON.stringify({ acct: a ? a.id : null, name: a ? a.name : '', role: rolePickOf(a, a && isAdminAccount(a) ? 'admin' : 'main'), on: !!a && a.on, lines: accessLinesOf(a, pid) })
+}
 /* WHO IS LOOKING (the fourth round — the security reader's finding 1 and the fresh Fable's finding 1 of the third read,
    found blind by both): whether the signed-in person's ACCOUNT, as it stands in the store today, still makes him an admin
    of the squadron the row opened on — its own admin, a Plan holder of it, or a master admin. Hunter, working 149 by his
@@ -522,6 +551,7 @@ const judgedNow = (pid: string): OpenedOn => {
   return {
     unit, view: pageUnit('schedule'), actor: actorNow(),
     short, home: homeOn(pid, todayIso()), arch, shown: shownOf(pid, kindOf({ short, arch })),
+    access: kindOf({ short, arch }) === 'short' ? accessOf(pid) : null, mark: accessMark(pid),
   }
 }
 /* THE SHORT ROW'S PICK AND THE LINE HE HOLDS — ONE READER FOR ITS EDITOR AND FOR THE PAGE (the fifth round): what he
@@ -676,6 +706,9 @@ function judgeRow(pid: string, on: OpenedOn, t: Typed | null, day?: string): Why
   if (startedOnChanged(on)) return 'changed'
   if (foreignHere(pid) !== on.short || homeOn(pid, todayIso()) !== on.home || !!P(pid)?.archived !== on.arch
     || !sameShown(shownOf(pid, kindOf(on)), on.shown) || (on.short && pickCannotGo(pid, t))) return 'changed'
+  /* (the whole and the archived row: his access changed and put back since the copy was taken — fix round 3, accessOf's
+     comment. Never asked of the short row here: it follows his access live and asks only at its Save) */
+  if (!on.short && accessChangedSince(pid, on.mark)) return 'changed'
   return dayGone(t, day) ? 'changed' : 'ok'
 }
 function judgeGive(g: GiveWork, at: At, day?: string): Why {
@@ -781,11 +814,16 @@ function useJudgedOnDraw(pid: string, on: OpenedOn, onStale: () => void, t?: Typ
 
 /* THE SHORT ROW'S SECOND LINE — seat and CAT, his role in words, what he already holds of the page's squadron, "you" on
    the signed-in admin's own (ui/useraccess-model.ts shortRoleOf, holdsHereOf). No sign-in name, no posting tag, no held
-   note: those are his own squadron's (D2625 — only what identifies him and this squadron's line). */
-function ShortSub(p: { pid: string; a: Account | undefined; person: any; unit: string; own: boolean }) {
+   note: those are his own squadron's (D2625 — only what identifies him and this squadron's line) — save one: IN HIS
+   SQUADRON'S FOLD (`inFold`) A MAN ARRIVING CARRIES THE APP'S OWN INCOMING TAG, "posting in 14 Dec" (his D3128, 3 Dec 26
+   — card 72's A: the fold's heading counts as of today, leaving him out until his post-in date, and the fold still lists
+   him, so his row says why). The very tag his own squadron's page draws for him under Incoming (PersonSub, through the
+   one posting reader): its class, words and test id. A man leaving carries none here (D3128 names the arriving man). */
+function ShortSub(p: { pid: string; a: Account | undefined; person: any; unit: string; own: boolean; inFold: boolean }) {
   const role = shortRoleOf(p.a)
   const holds = holdsHereOf(p.a, p.unit)
   const plans = !!holds && holds.startsWith('also plans')
+  const arriving = p.inFold && postingAheadOf(p.pid)?.dir === 'in' ? postingPendingTag(p.pid) : null
   /* (`od-ssub` — the short row's own line: his role in words at every width, each piece one space from the last —
      postout.css; fix round 1, walker D's F1 and L3) */
   return (
@@ -793,6 +831,7 @@ function ShortSub(p: { pid: string; a: Account | undefined; person: any; unit: s
       {seatText(p.person)}
       {role && <span className="od-rw"> · {role}</span>}
       {holds && <span className="od-plans" data-testid={`${plans ? 'plans' : 'views'}-${p.pid}`}> · {holds}</span>}
+      {arriving && <span className="od-po" data-testid={`po-tag-${p.pid}`}>{arriving}</span>}
       {p.own && <span className="acc-tag you">you</span>}
     </span>
   )
@@ -859,6 +898,11 @@ function ForeignEditor(p: {
   const unsaved = shortUnsaved({ a, rolePick, picked, line: lineNow })
   const save = () => {
     if (!askAgain(p.pid, p.on, p.onClose, p.listed, p.typed)) return
+    /* (HIS ACCESS CHANGED SINCE THE ROW OPENED — by another admin, or the admin's own Undo — whatever was pressed between:
+       nothing is sent, the row closes, and the page says the one note, as askAgain's refusal does — his D3101. Asked of
+       every Save, a pick made or not: "nothing was saved" is true either way. What he holds now compared with what he
+       held then, AND whether any change of it was recorded between — one put back since is still a change: fix round 3.) */
+    if (accessOf(p.pid) !== p.on.access || accessChangedSince(p.pid, p.on.mark)) return p.onClose(true)
     const held = shortHeld(p.pid, unit, p.typed)
     /* (a pick made that is no longer on the sign-in he holds: his row changed while it was open) */
     if (p.typed.pick && held.picked === null) return p.onClose(true)
@@ -1023,7 +1067,7 @@ function PersonRow(p: {
         title={own ? 'Your own account — another admin can change it' : `Change ${callsign}`}>
         <span className="acc-name">{callsign}{other && !p.bare && <span className="acc-sqn" data-testid={`sqn-${p.pid}`}>{other}</span>}</span>
         {short
-          ? <ShortSub pid={p.pid} a={a} person={person} unit={openOn?.unit ?? pageUnit('own')} own={!!own} />
+          ? <ShortSub pid={p.pid} a={a} person={person} unit={openOn?.unit ?? pageUnit('own')} own={!!own} inFold={!!p.bare} />
           : <PersonSub pid={p.pid} a={a} person={person} roleWord={roleWord} own={!!own} />}
       </button>
       {/* (no dots and no role badge on the short row — D2654 E9g, D2655 D5) */}
@@ -2176,7 +2220,7 @@ function MovingGroups(p: { grp: (k: string) => PageGroup; searching: boolean; ro
 }
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the page holds the one record of open work, its press paths and the bell's landing in one set of state; split, the order its hooks and effects run in would move under the security-read guard; the per-squadron edit-rights branching; U3's folds and the open row's place (one opened row a page) took it past 300 lines, and they read the same state; the split filed for the tidiness audit before the database step ([USERS-PANEL-SPLIT], D486)
-export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring } = {}) {
+export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; jumpsAt?: HTMLElement | null; openUsers?: () => void } = {}) {
   /* ALL OPEN WORK — the open row and Give access, each with what it was started on, its copy and what he typed (OpenWork,
      the plan's §1.1): the one record, judged on every draw by useOpenWorkJudged, which alone writes it in a draw */
   const [work, setWork] = useState<OpenWork>(NO_WORK)
@@ -2268,11 +2312,18 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   const wantFocus = useRef(0)
   /* (useOpenRequest, above: declared before the focus effect, so its own effect runs first in the same commit) */
   const openAdd = useOpenRequest(p.openNew, wantFocus)
+  /* ON A DESKTOP THE PAGE GOES BACK TO ITS TOP (his D3102, card 67: "Pressing '+ Add a person' from halfway down brings the
+     page back to its top, the form opening under the row as today"; U6 fix round 1 — walker D's F6): the stuck row can be
+     pressed from anywhere down the list, and "nearest" brought the form only to the foot of the stuck band — the page
+     stopped 64px short of its top, the card's "USERS" head out of sight. Now the page is put at its top, as Quals' opener
+     already lands it, the form 10 under the row in sight there, and the keys go to Callsign asking no scroll of their own.
+     A phone keeps its own: its "+ Add a person" is not pinned, so it is pressed only near the top. */
   useEffect(() => {
     if (!wantFocus.current || !csRef.current) return
     wantFocus.current = 0
-    addRef.current?.scrollIntoView?.({ block: 'nearest' })
-    if (!HOOKS.isPhone()) csRef.current.focus()
+    if (HOOKS.isPhone()) { addRef.current?.scrollIntoView?.({ block: 'nearest' }); return }
+    if (window.scrollY) window.scrollTo(0, 0)
+    csRef.current.focus({ preventScroll: true })
   })
 
   /* a bell's posting line landing here ([POSTOUT-RUN-NOTICE]) — useRingLanding, above: a landing for another man closes
@@ -2328,6 +2379,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   /* the search (the agent's call on the approved page): a callsign or a sign-in name, anywhere in it; the Archived
      group opens while it holds a match */
   const q = find.trim().toLowerCase()
+  /* (the list made again by the search or the Filter — the browser's own scroll anchoring off for that one draw, so the
+     page stays where it stands: ui/UsersJumps.tsx useListRemade — U6 fix round 2, walker Q's F-Q1) */
+  useListRemade(q, filt)
   /* BY SQUADRON (batch 1's second half §4 item 1 — 7a, R-O4, 5b; O3): the page's squadron's people, its Plan holders and
      its archived men; each other squadron's live men in a folded group of its own at the page's foot (U3 — his D2629,
      D2652 N13 c; ui/userslist-model.ts foldsOf), which the search opens where it finds one by his callsign (D2730 Q9).
@@ -2378,6 +2432,25 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   /* (…AND STILL WHERE THAT SCREEN SHOWED HIM IN "FROM OTHER SQUADRONS" — `rowBlock`, U5's R8a, PageAt above: named, "View
      only" or none — so the copy under his home's heading, whose place never moves, is refused too) */
   const rowOnPeople = onPeople(view, editing), rowBlock = blockAt(view, editing)
+  /* A SEARCH CLEARED WHILE A ROW IS OPEN BRINGS THAT ROW INTO VIEW (U6 Pass E — his D3098, 2 Dec 26, card 62): the
+     search put back to nothing (spaces alone search nothing) with a row open — his unsaved pick on it — and the page,
+     redrawn whole, may have carried the row far from where he was (a row followed into "From other squadrons" while
+     searching comes back in its squadron's fold — his D3084 — about 1,240px below, Pass 0 measured). So, after the draw
+     that put it back, the open row is asked into view "nearest": it stops under the pinned rows (the root's pad — Pass
+     C2, both devices), and nothing moves where it is already in sight. Asked on the frame after that draw, so it lands
+     after any move the browser makes for the box being typed in (measured on WebKit and Chromium: the whole row in sight
+     at the window's foot — U6's build report, Pass E). Typing, or a search changed but not cleared, asks nothing. */
+  const qBefore = useRef(q)
+  useEffect(() => {
+    const was = qBefore.current
+    qBefore.current = q
+    if (!was || q || !editing) return
+    const pid = editing
+    const f = requestAnimationFrame(() => {
+      document.querySelector<HTMLElement>(`.acc-row.od-row-on[data-person="${CSS.escape(pid)}"]`)?.scrollIntoView?.({ block: 'nearest' })
+    })
+    return () => cancelAnimationFrame(f)
+  }, [q, editing])
   const listedNow = (pid: string): boolean => {
     const v = usersView(pageUnit('own'), todayIso(), q, filt)
     return rowInView(v, pid, archOpenNow)
@@ -2398,6 +2471,22 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
   /* (drawn: on the list AND Users on his screen — a row is not on the page while another Admin card is, or, on a phone,
      the list of cards: PageAt, above) */
   const shown = !!p.shown
+  /* (a desktop's width — the list of jumps and the top row's band are a desktop's (S2's step U6, Pass B — R2; his D3102);
+     on a phone the search and the row of jumps are pinned instead (Pass C2 — R8): the root's pad and the hairline's watcher
+     for whichever is pinned, only while Users is on his screen — ui/UsersJumps.tsx usePinnedTop) */
+  const wide = useWide()
+  usePinnedTop(shown, wide)
+  /* A BELL'S LANDING IS SPENT ONCE USERS HAS LEFT HIS SCREEN (U6 fix round 3 — the fresh Opus read's finding 3; R7 point
+     0): the jumps part remembers the landings it has taken only while it is drawn, and a phone's row is drawn afresh each
+     time Users comes back — so, Users left and entered again inside the ring's six seconds, the same landing was taken as
+     new and its jump held again with nothing scrolled. Held here, where the page stays: a landing seen while Users was on
+     his screen is spent once Users is not, and the jumps are handed none for it after (the place decides). Settled in the
+     draw, React's way for state that follows a value. */
+  const [landShown, setLandShown] = useState(0)
+  const [landSpent, setLandSpent] = useState(0)
+  const ringSeq = p.ring && p.ring.on ? p.ring.seq : 0
+  if (ringSeq && shown && landShown !== ringSeq) setLandShown(ringSeq)
+  if (ringSeq && !shown && landShown === ringSeq && landSpent !== ringSeq) setLandSpent(ringSeq)
   const drawn = shown && rowInView(view, editing, archOpenNow)
   /* (the Archived fold's hold, above: let go the moment the open row is no longer that archived man's — closed, another
      man's, restored — so nothing of it outlives the row; taken where his open archived row is drawn in the fold (his
@@ -2500,13 +2589,38 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
      a tick that empties it (his D3094: with no search a tick keeps People's lines). While a search is typed People with
      no match is not drawn at all, and the page's own line stands alone (`view.nobody`) — so there is never a second. */
   const peopleEmpty = people0.shows && people0.rows.length === 0
+  /* …AND NONE WHERE NOTHING EMPTIED IT (U6 Pass E — his D3099, 2 Dec 26, and D3127, 3 Dec 26): People with nobody in it,
+     no search and no tick (every man of the squadron coming or going), says so by its heading, "People · 0" — no line
+     under it, its two column heads kept with nothing under them (the list ends at the heads' own rule). A tick that
+     empties it keeps the line, as built (D3094). */
+  const peopleLine = peopleEmpty && filterCount(filt) > 0
+  /* THE JUMPS (S2's step U6, Pass B — its brief's decisions 1–3, §3 R2, R6, R7; his D2651, D2652 way A, D3104): the list
+     under "Users" in Admin's left column, drawn into the place the Admin page hands down (`jumpsAt`) through a portal, at a
+     desktop's width only, on every Admin page — read from this page's own view (jumpsOf: the headings' own counts, never a
+     second count) and from nothing else; lit, held and run by the small jumps part itself (ui/UsersJumps.tsx), so a
+     change of the lit jump never draws the rows. A press opens its folded group as his own press of the heading would
+     (jumpFolds — R6: it opens only what is closed, never folds, never closes a row); a bell's landing holds its group's
+     jump, or none under a squadron's fold, the Archived fold or Waiting (landingJump — R7's mapping) */
+  const jumps = jumpsOf(view)
+  const landAt = ringPid ? openPlace(view, ringPid, PEOPLE_AT) : null
+  const landing = ringPid && p.ring && p.ring.seq !== landSpent
+    ? { seq: p.ring.seq, key: landingJump(landAt === PEOPLE_AT ? 'people' : (landAt as GroupKey | null)) } : null
+  const openFold = (k: JumpKey) => setFolds(fo => jumpFolds(view, k, fo, q))
   return (
     <>
+      {p.jumpsAt && wide && createPortal(
+        <UsersJumps jumps={jumps} onUsers={shown} openUsers={p.openUsers} openFold={openFold} landing={landing} />, p.jumpsAt)}
       {/* THE PAGE'S TOP ROW (his D2652 N13 i — the drawings s3-8-d-column, s2-10-p-waiting): the search, Filter and
           "+ Add a person" one row at the very top, above "Waiting for access", so an admin never scrolls down to add
           people (D2599); on a phone the search and Filter one row, the button full width under them (postout.css). The
-          search still filters what it filtered beside "People" (the Admin → Users section makes it filter every group). */}
+          search still filters what it filtered beside "People" (the Admin → Users section makes it filter every group).
+          On a desktop it stays under the top bar while the list scrolls (his D3102 — 15-admin-help.css #accTop).
+          THE WRAPPER (S2's step U6, Pass C1 — its brief's decision 6, as Pass 0 §8 answer 1 confirmed it): the search row
+          and, on a phone, the row of jumps under it (R4 — ui/UsersJumps.tsx, its phone look, while Users is on his
+          screen), then "+ Add a person" outside it. At a desktop's width the wrapper is no box, so the three stay one row;
+          at a phone's width the top row is no box and the wrapper is, laid out as the section's own child (postout.css). */}
       <div className="od-top" id="accTop">
+        <div className="od-topwrap">
         {/* the search and, beside it, the Filter button and its panel (D2335 — picture nfa) */}
         <div className="od-findrow">
           {/* the app's line magnifier, as in every search box (owner D1127, 21 Oct 26 — never the coloured emoji) */}
@@ -2521,6 +2635,8 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
               setFolds(fo => (Object.keys(fo.q).length ? { ...fo, q: {} } : fo))
             }} /></div>
           <UsersFilterBox f={filt} onChange={setFilt} unit={unit} cats={view.cats} />
+        </div>
+        {!wide && shown && <UsersJumps row jumps={jumps} onUsers={shown} openFold={openFold} landing={landing} />}
         </div>
         {/* not on the page while the form is open — the search widens into its place (D2726, D2729 Q10) */}
         {!adding && <button type="button" className="abtn od-addbtn" id="accAddOpen" ref={openRef}
@@ -2579,14 +2695,16 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring }
       {people0.shows && (
         <>
           <div className="od-head">
-            <h4 className="adm-sub">People · {view.people}</h4>
+            {/* (an id of its own — the "People" jump's heading, where its run stops and the keys land after a press by the
+                keys, so it takes them without joining the Tab order: S2's step U6, R5, R10; its look unchanged) */}
+            <h4 className="adm-sub" id="accPeopleHead" tabIndex={-1}>People · {view.people}</h4>
           </div>
           {view.line && <ShowingLine words={view.line} onClear={() => setFilt(NO_FILTER)} />}
         </>
       )}
       <div data-testid="acc-groups">
         {people0.shows && (peopleEmpty
-          ? <div className="acc-list od-list" id="accList"><Cols /><p className="adm-note" id="accNoMatch">Nobody matches.</p></div>
+          ? <div className="acc-list od-list" id="accList"><Cols />{peopleLine && <p className="adm-note" id="accNoMatch">Nobody matches.</p>}</div>
           : view.groups.map((g, i) => (
             <div key={g.unit}>
               <div className="acc-list od-list" id={i === 0 ? 'accList' : undefined} data-unit={g.unit}>

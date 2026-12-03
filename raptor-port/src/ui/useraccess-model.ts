@@ -2,12 +2,13 @@
    his D2303 design B, D2306, D2320, D2336, D2211; pictures rB1–rB4, p2a, p2b). Kept apart from the screen file so it
    hands out screen parts alone (the code check's only-export-components). */
 import {
-  ACCOUNTS_LIST, levelAcct, isAdminAccount, mayGivePlanNow, planWords, type Account, type AccountRole, type AccessLine,
+  ACCOUNTS_LIST, ACCOUNT_PFX, accountOfPid, levelAcct, isAdminAccount, mayGivePlanNow, planWords, type Account, type AccountRole, type AccessLine,
 } from '../state/accounts'
+import { commandStream } from '../command'
 import { units, unitById, grantOfOn, homeOn, todayIso } from '../state/units'
 import { adminOfUnit } from '../state/perms'
 import { SESSION } from '../state/auth'
-import { squadronOrder } from '../state/units-model'
+import { squadronOrder, GRANT_PFX } from '../state/units-model'
 
 export type RolePick = AccountRole | 'master'
 export const numOf = (u: string): string => String(unitById(u)?.num ?? u)
@@ -83,6 +84,44 @@ export const newDayWords = 'It is a new day, so Post in now shows today. Check i
 
 /* why a line's buttons (or its Plan alone) are greyed — the words under it — or the line Plan picked carries */
 /* (`rolePick` — the role picked in his row's box, not yet saved: a form's value, never the signed-in person's authority) */
+/* HAS HIS ACCESS BEEN CHANGED SINCE A ROW OPENED — COUNTED, NEVER ONLY COMPARED (U6's fix round 3 — Astra 2 and the
+   security reader's R-1, the host's settling of his D3101: "changed … while the row was open" is any change, one put back
+   before the Save too). A row that only compares what he holds now with what he held at its opening cannot see a change
+   and its reversal — another admin taking his Plan and giving it back, the admin's own Undo then Redo — and its Save then
+   writes over the later act. So a row also holds a MARK: where the command layer's record of changes stood at the press
+   that opened it (command/commit.ts — every change that lands is one entry there, a revision of its record, an Undo's
+   and a Redo's restore among them), and the sign-in he held. `accessChangedSince` reads every change recorded after the
+   mark: a change of his sign-in's row in what a row calls his access — whose it is, its name, its role (and the
+   squadron that role is of), the master admin mark, on or off — or ANY change of a line his sign-in holds: given,
+   lowered, ended, or ended and made again (a new row each time, so only the record of changes shows it). The row of a
+   sign-in counts where it was his before or after the change, or is the one he held at the mark or holds now. What a
+   sign-in's row also keeps that is no access (what he has read of his bell, the moments) is not counted, nor his
+   callsign or seat (READING D3101 — the build's reading 2, unchanged). A record of changes shorter than the mark (it was cleared) can
+   answer nothing: read as changed. */
+export type AccessMark = { at: number; acct: string | null }
+export const accessMark = (pid: string): AccessMark => ({ at: commandStream().length, acct: accountOfPid(pid)?.id ?? null })
+const acctFacts = (v: any): string | null =>
+  (v && typeof v === 'object' ? JSON.stringify([v.pid ?? null, v.name ?? null, v.role ?? null, v.adminOf ?? null, v.master === true, v.on !== false]) : null)
+export function accessChangedSince(pid: string, mark: AccessMark): boolean {
+  const stream = commandStream()
+  if (stream.length < mark.at) return true
+  const accts = new Set<string>()
+  const now = accountOfPid(pid)?.id
+  if (mark.acct) accts.add(mark.acct)
+  if (now) accts.add(now)
+  const changes = stream.slice(mark.at).flatMap(env => env.changes).filter(c => c.collection === 'settings' && typeof c.id === 'string')
+  let changed = false
+  for (const c of changes) {
+    if (!c.id.startsWith(ACCOUNT_PFX)) continue
+    const id = c.id.slice(ACCOUNT_PFX.length), before = c.before as any, after = c.after as any
+    if (before?.pid !== pid && after?.pid !== pid && !accts.has(id)) continue
+    accts.add(id)
+    if (acctFacts(before) !== acctFacts(after)) changed = true
+  }
+  if (changed) return true
+  return changes.some(c => c.id.startsWith(GRANT_PFX) && (accts.has((c.before as any)?.account) || accts.has((c.after as any)?.account)))
+}
+
 export function lineState(p: { hasSignIn: boolean; unit: string; now: AccessLine; pick: AccessLine; rolePick: RolePick }): {
   locked: boolean; planOff: boolean; note: string | null
 } {
@@ -98,6 +137,8 @@ export function lineState(p: { hasSignIn: boolean; unit: string; now: AccessLine
   if (!may && p.now === 'plan') return { locked: true, planOff: true, note: planWords(p.unit) }
   if (p.rolePick === 'main') return { locked: false, planOff: true, note: 'Plan is for admins only.' }
   if (!may) return { locked: false, planOff: true, note: planWords(p.unit) }
-  if (p.pick === 'plan') return { locked: false, planOff: false, note: `Full access to ${n}, every page: its schedule and publishing, its settings, its people and their sign-ins.` }
+  /* The line under Plan is his words exactly (D3097, card 64's A, worded by a fresh Fable — D3096): it names what Plan
+     does not give, so it never claims more than the doors allow (D2626, D2806). It replaced D2211's words. */
+  if (p.pick === 'plan') return { locked: false, planOff: false, note: `Full access to ${n}, every page, except making its admins, changing their sign-ins or who has Plan.` }
   return { locked: false, planOff: false, note: null }
 }

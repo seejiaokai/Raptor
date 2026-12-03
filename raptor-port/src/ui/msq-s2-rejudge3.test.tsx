@@ -738,8 +738,12 @@ describe('§15 — pins: the short row sends one line, and the door still decide
   })
   /* (RE-POINTED AT U2 — his D2626: Plan of 149 is ended and lowered by 149's own admins too, so Kestrel's Save of View
      over the Plan a master admin gave since now goes through as one call, 149's line alone; it was refused while Plan was
-     a master admin's alone) */
-  it('pin: a pick made before the line changed — Kestrel picks View for Mako; a master admin gives Mako Plan of 149; Kestrel\'s Save lowers it to View (D2626): one call, saved', async () => {
+     a master admin's alone)
+     (RE-POINTED BY NAME — U6, HIS D3101: a Save stops with the note whenever another admin changed that man while the
+     row was open — one admin never quietly undoes another's change. Kestrel's View, picked before Saber's Plan, would
+     undo it: refused, nothing sent, the Plan stands. D2626 still lets 149's own admin lower a Plan — from a row opened
+     on it. Was: "one call, saved", no note.) */
+  it('pin, re-pointed at U6 (D3101): a pick made before the line changed — Kestrel picks View for Mako; a master admin gives Mako Plan of 149; Kestrel\'s Save is refused: nothing sent, the Plan stands, the note', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.find('Mako')
@@ -752,12 +756,16 @@ describe('§15 — pins: the short row sends one line, and the door still decide
     spy.calls.length = 0
     vi.mocked(HOOKS.toast).mockClear()
     await p.press('#accEdSave')
-    expect(spy.calls, 'one call: 149\'s line alone').toEqual([[ACCT.mako, { grants: { u149: 'view' } }]])
-    expect(level(ACCT.mako, 'u149'), 'saved: View of 149').toBe('view')
-    expect(vi.mocked(HOOKS.toast).mock.calls.some(c => c[1] === 'warn'), 'no refusal said').toBe(false)
-    expect(anyRowNote(), 'not the row-changed note').toBe(0)
+    expect(spy.calls, 'nothing sent').toEqual([])
+    expect(level(ACCT.mako, 'u149'), 'the Plan Saber gave stands').toBe('admin')
+    expect(p.noEditor(), 'the row closed').toBe(true)
+    expect(anyRowNote(), 'the row-changed note, once').toBe(1)
   })
-  it('pin: a sign-in given under an open "No sign-in" short row — the row follows: the one line with Save; View picked and saved is one call, 149\'s line alone, on his new account', async () => {
+  /* (RE-POINTED BY NAME — U6, HIS D3101: the row still follows a sign-in given under it, the one line and Save drawn,
+     his sign-in name nowhere on 149's page — unchanged; but a sign-in given is another admin's change of that man while
+     the row was open, so its Save is refused with the note and nothing is sent: reopened, it starts on his new sign-in.
+     Was: "View picked and saved is one call".) */
+  it('pin, re-pointed at U6 (D3101): a sign-in given under an open "No sign-in" short row — the row follows: the one line with Save; View picked, its Save refused — nothing sent, the note', async () => {
     signInAs('kestrel')
     const pid = noSignIn('u142')
     const p = panel()
@@ -772,10 +780,13 @@ describe('§15 — pins: the short row sends one line, and the door still decide
     expect(p.html().includes('fresh.signin'), 'his sign-in name nowhere on 149\'s page').toBe(false)
     await p.pickLine('u149', 'view')
     spy.calls.length = 0
+    vi.mocked(HOOKS.toast).mockClear()
     await p.press('#accEdSave')
     const acct = accountOfPid(pid)!
-    expect(spy.calls).toEqual([[acct.id, { grants: { u149: 'view' } }]])
-    expect(level(acct.id, 'u149')).toBe('view')
+    expect(spy.calls, 'nothing sent').toEqual([])
+    expect(level(acct.id, 'u149'), 'nothing of 149 given').toBeNull()
+    expect(p.noEditor(), 'the row closed').toBe(true)
+    expect(anyRowNote(), 'the row-changed note, once').toBe(1)
     expect(accountById(acct.id)!.name, 'his sign-in name untouched').toBe('fresh.signin@mail')
   })
   /* (re-pointed by U1's sixth round — the fresh Opus 1's and 2's finding 1, Astra's finding 1: this pin held that the row

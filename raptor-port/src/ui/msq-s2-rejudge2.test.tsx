@@ -664,7 +664,9 @@ describe('§9 — the open short row reads his line on every draw and holds only
     expect(p.pressed('u149'), 'the open row shows the line he holds today').toBe('view')
     stillOpenUnmarked(p)
   })
-  it('the same, then Save with the row left as it shows (the Fable read 4): what the row showed when Save was pressed is what he holds after it — View; nothing sent', async () => {
+  /* (RE-POINTED BY NAME — U6, HIS D3101: a Save stops with the note whenever another admin changed that man while the
+     row was open — a pick made or not. Nothing is sent either way; the Save now says the note. Was: "no note".) */
+  it('the same, then Save with the row left as it shows (the Fable read 4): what the row showed when Save was pressed is what he holds after it — View; nothing sent; the note (re-pointed at U6, D3101)', async () => {
     const p = await kestrelOpens(PID.mako, 'Mako')
     expect(asOther('saber', () => saveAccess(ACCT.mako, { grants: { u149: 'view' } }))).toBeNull()
     reload()
@@ -677,8 +679,7 @@ describe('§9 — the open short row reads his line on every draw and holds only
       .toEqual(shownAtSave === null ? { shownAtSave: null, holds } : { shownAtSave: holds, holds })
     expect(shownAtSave, 'the row was open, showing View').toBe('view')
     expect(spy.calls, 'nothing sent — he picked nothing').toEqual([])
-    expect(p.noEditor(), 'Save closed the row').toBe(true)
-    expect(anyRowNote(), 'no note').toBe(0)
+    closedWithNote(p, PID.mako)
   })
   it('Kestrel takes Ranger\'s View of 149 away, opens his row again (None), presses Undo (the Fable read 4): the View is back, and the open row shows View', async () => {
     const p = await kestrelOpens(PID.ranger, csOf(PID.ranger))
@@ -713,7 +714,11 @@ describe('§9 — the open short row reads his line on every draw and holds only
     expect(spy.calls, 'nothing sent').toEqual([])
     expect(level(ACCT.ranger, 'u149'), 'he holds nothing of 149, as the row showed').toBeNull()
   })
-  it('after another admin\'s change the row\'s Save sends the admin\'s own pick, and only that: Saber ends Ranger\'s View; Kestrel picks View again and saves — one call, 149\'s line alone', async () => {
+  /* (RE-POINTED BY NAME — U6, HIS D3101: a Save stops with the note whenever another admin changed that man while the
+     row was open, whatever was pressed between — here a pick made after the row showed the change. The row still shows
+     None and marks the pick; its Save is refused, nothing sent, the note; reopened, the row starts from what he holds
+     now. Was: "one call, 149's line alone", View saved.) */
+  it('after another admin\'s change the row\'s Save is refused (re-pointed at U6, D3101): Saber ends Ranger\'s View; Kestrel picks View again and saves — nothing sent, the note, None held', async () => {
     const p = await kestrelOpens(PID.ranger, csOf(PID.ranger))
     expect(asOther('saber', () => saveAccess(ACCT.ranger, { grants: { u149: 'none' } }))).toBeNull()
     reload()
@@ -721,9 +726,11 @@ describe('§9 — the open short row reads his line on every draw and holds only
     spy.calls.length = 0
     await p.pickLine('u149', 'view')
     expect(p.$('.acc-edit')!.getAttribute('data-unsaved'), 'a pick that differs from the line he holds is marked').toBe('true')
+    vi.mocked(HOOKS.toast).mockClear()
     await p.press('#accEdSave')
-    expect(spy.calls, 'one call: grants alone, holding 149').toEqual([[ACCT.ranger, { grants: { u149: 'view' } }]])
-    expect(level(ACCT.ranger, 'u149'), 'he views 149 again').toBe('view')
+    expect(spy.calls, 'nothing sent').toEqual([])
+    expect(level(ACCT.ranger, 'u149'), 'he holds nothing of 149, as Saber left him').toBeNull()
+    closedWithNote(p, PID.ranger)
   })
   it('a pick that another admin\'s change has already made true is no longer a change: Kestrel picks None while View stands (marked); Saber ends the View; the mark goes, and Save sends nothing', async () => {
     const p = await kestrelOpens(PID.ranger, csOf(PID.ranger))

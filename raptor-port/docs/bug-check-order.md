@@ -1249,6 +1249,61 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
    any left as it was is shown to him with its picture, never left to stand on a reading (lesson 32); and a walker's
    brief carries the newest ruling on what such a line may say beside its expected words
    (`src/leavewar/sans-unfiled.test.ts`, `src/engine/avail.ts sansNoneWhy`).
+34. **A pinned part counted inside the root's scroll-padding (walker D, U6, 3 Dec 26 — F1, F2, F5; caught by the walk,
+   not by a test).** The stuck row on Admin → Users stood inside the pad that was to keep things clear of it, so the
+   browser took it for hidden: a key typed into its search moved the page, Tab onto it moved it by hundreds, and the
+   browser's scroll anchoring opened a row pressed half under it ~300px off. jsdom draws no scrolling, and the build's own
+   browser measures scrolled by script; Pass E even met the page moving under a driver's click and set it down as the
+   driver's trap. **Lesson:** anything that sticks while the root carries a scroll-padding is walked with real keys and a
+   real mouse — typing in it, Tab onto it, a row pressed half under it — and the page's place read after each; a page that
+   moves under the instrument is a finding until shown otherwise (`e2e/msq-s2-u6-band.spec.ts`).
+35. **A rule about what a gesture scrolls, tested only where the keys were put by hand (U6, F3).** "A key aimed at the page
+   ends the hold" was tested with the keys on the page; after a real mouse press they sat on the jump in the left column,
+   which the rule excluded though it did not scroll. **Lesson:** a rule that turns on where a key or wheel lands is
+   walked with the keys where the app's own presses leave them, and judged by what actually moved.
+36. **A test of focus in a browser that gives none (U6, F4).** jsdom never moves the keys on a mouse press, so the test
+   "the keys stay where the press put them" pre-focused the jump and pinned the very state that, in Chromium, made Space
+   press the jump again and then fold its group. **Lesson:** where the keys go after a pointer press is the browser's; it
+   is walked with a real press and the next real key (Space, Enter, Tab) in a real browser, never only asserted in jsdom.
+37. **A measure recorded as built against the ruling's words (U6, F6).** His D3102 says the page goes "back to its top";
+   the build measured 64px from it and wrote that as built. **Lesson:** a measured figure is set beside the ruling's own
+   words, and any difference is a finding or a reading put to him (lesson 32), never "as built".
+38. **A cure for boxes under a pinned part, never tried on a box inside it (walkers P and Q, U6, 3 Dec 26 — F-P1).** The
+   keys' lift brought a box left under the pinned rows down to their foot; the pinned search box itself stands above
+   that foot and cannot come down, so the page moved 82px under it at every tap. The tests placed every box in the list.
+   **Lesson:** a rule that moves the page for "a box above a line" is tested and walked with a box that sticks there —
+   each control of the pinned part itself tapped with the keys up, the page's place read (`src/ui/kbscroll.test.ts`).
+39. **The browser's scroll anchoring keeps a part he cannot see (walker Q, U6 — F-Q1; the same root as lesson 34's F5).**
+   With the list shrunk to one man hidden behind the pinned rows, taking the Filter tick off threw the page thousands
+   of pixels: the browser held that hidden row in place. It showed only in the taller pinned looks (the page zoomed).
+   **Lesson:** where rows are pinned over a list, every control in them that makes the list again (a search, a filter,
+   its clearing) is walked mid-list at each pinned look and zoom, the page's place read before and after — and a page
+   that lands far from where he stood is a finding, whatever the lit mark says (`e2e/msq-s2-u6-fix2.spec.ts`).
+40. **"Is it on his screen" asked once, at a draw (walker E, U6 — F-E2).** The Admin page asked the window's width when
+   it drew and nothing drew it again when the width alone changed, so Users shown by widening the window had no lit
+   jump and no stopping line. Every test reached Users by its entry. **Lesson:** a state that depends on the window's
+   width is tested by changing the width with nothing else pressed, both ways, from every screen that can stand there
+   — the lesson-17 walk (shows, hides, resizes) starts from the phone's first screen too.
+41. **Room for a focus ring measured at rest, not at the scroll edge (walker E, U6 — F-E1).** The column's 4px of room is
+   padding, scrolled away exactly where Tab stands an entry flush on the column's foot. **Lesson:** a part that scrolls
+   inside itself has its rings read with the keys at both scroll edges, in a window short enough to make it scroll.
+42. **A "changed while open" guard that compares values cannot see a change put back (the reads, U6 — Astra 2, security
+   R-1).** **Lesson:** every scenario list for such a guard carries a change-and-put-back case, by another admin and by
+   Undo then Redo, and the guard holds a count of changes, not only values.
+43. **A guard holding "his X" left out one stored field of X (the reads, U6 — Astra 1: the sign-in's name).**
+   **Lesson:** list every stored field of X and give each a written in or out before the tests are planned.
+44. **Older tests pinned the hole (U6 fix round 3).** Four passed only because a change was put back or a field was left
+   out. **Lesson:** when a guard is widened, search the older tests for the same steps and re-point them in the same change.
+45. **A hold's input that moves nothing (the reads, U6 — Astra 7).** Every planned hold test sent a wheel without asking
+   whether the page moved. **Lesson:** a hold or timer rule has a case where the input moves nothing, and one where it does.
+46. **A part drawn fresh each time a page reappears (the reads, U6 — Opus 3, a bell landing taken twice).** **Lesson:**
+   leave and re-enter within the life of any one-off signal the part consumes, such as a ring.
+47. **Measured against the visible screen in one measure only (the reads, U6 — Astra 6).** **Lesson:** anything measured
+   against the iPhone's visible screen is tested in its visible-top measure as well as the layout measure.
+48. **A count as of today checked only before a posting's date (the reads, U6 — Astra 3).** **Lesson:** counts are
+   checked a day past each kind of posting date — no outcome, SANS, held — not only before it.
+49. **"Rest" decided by clocks (the reads, U6 — Fable F3).** **Lesson:** a clock-decided rule is tested with a run that
+   starts late and one that runs past the latest clock.
 
 ## 8. Making the checks FIND rather than CONFIRM
 

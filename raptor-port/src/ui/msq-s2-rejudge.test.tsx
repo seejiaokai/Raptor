@@ -166,7 +166,11 @@ describe('§2 — a whole row is never left standing for another squadron\'s man
      lasting test holds the rule instead: the pick closes it, and the row opened again there is the short row, whose Save
      sends 149's line alone after an Undo of the rename. Its first form was seen failing on U1's code, on the Save's call:
      the whole row sent `{ grants, name }`.) */
-  it('A3 Saber: the pick closes the row; opened again on 149\'s page it is the short row, and after an Undo of the rename its Save sends 149\'s line alone — never his sign-in name', async () => {
+  /* (U6's fix round 3 — Astra 1, the host's settling of his D3101: his sign-in's name is part of his sign-in, and the
+     admin's own Undo counts as a change, so the Undo of the rename under the open short row now STOPS its Save with the
+     note. This test held the reading before it — the name not part of what the short row holds — and sent the line
+     straight after the Undo. Its lasting point stands, a step later: opened again, the Save sends 149's line alone.) */
+  it('A3 Saber: the pick closes the row; opened again on 149\'s page it is the short row; an Undo of the rename under it stops its Save with the note, and opened again its Save sends 149\'s line alone — never his sign-in name', async () => {
     signInAs('saber')
     const was = accountById(ACCT.ranger)!.name
     const p = panel()
@@ -185,6 +189,12 @@ describe('§2 — a whole row is never left standing for another squadron\'s man
     expect(u.ok, 'the Undo went through').toBe(true)
     expect(accountById(ACCT.ranger)!.name, 'the rename taken back').toBe(was)
     spy.calls.length = 0
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.pickLine('u149', 'none')
+    await p.press('#accEdSave')
+    expect({ sent: spy.calls, notes: notesFor(String(P(PID.ranger).cs)), open: !!p.$('.acc-edit') }, 'his sign-in was renamed back under the open row: nothing sent, the note, closed (D3101)')
+      .toEqual({ sent: [], notes: 1, open: false })
+    await p.open(PID.ranger)
     await p.pickLine('u149', 'none')
     await p.press('#accEdSave')
     expect(spy.calls, 'one call: grants alone, holding 149').toEqual([[ACCT.ranger, { grants: { u149: 'none' } }]])
