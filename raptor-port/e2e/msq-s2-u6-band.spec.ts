@@ -112,11 +112,11 @@ test.describe('U6 fix round 1 — the stuck top row on his PC (1536×730 at 125%
     })
   })
 
-  /* F5, AND SINCE HIS D3163 (3 Dec 26 — card 81's A, the builder's call): the row opens where it stands (never ~300px off —
+  /* F5, AND SINCE HIS D3222 (3 Dec 26 — card 81's A, the builder's call): the row opens where it stands (never ~300px off —
      F5), and then the page comes down by just as much as shows his name — his name's top on the pinned foot (the bar and
-     the band, the root's own `--topbar-h` + `--pin-band`), the row's top that much lower. Before D3163 this test held
+     the band, the root's own `--topbar-h` + `--pin-band`), the row's top that much lower. Before D3222 this test held
      the page where it stood, his name left under the band (c81-asbuilt-d). */
-  test('F5 the visible half of a row the stuck band half-covers, pressed: the row opens where it stands, then slides just enough that his name shows (D3163)', async ({ baseURL }) => {
+  test('F5 the visible half of a row the stuck band half-covers, pressed: the row opens where it stands, then slides just enough that his name shows (D3222)', async ({ baseURL }) => {
     await hisPC(baseURL, async page => {
       /* a row whose name is under the band and whose lower part shows below it, at least 16px of it */
       let hit: { pid: string; top: number; bottom: number; name: number; foot: number; pin: number } | null = null

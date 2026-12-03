@@ -209,7 +209,7 @@ function hasWay(el: HTMLElement, row: boolean): boolean {
   const end = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
   return d > 0 ? window.scrollY < end - 1 : window.scrollY > 1
 }
-/* A ROW OPENED HALF UNDER THE PINNED ROWS SLIDES JUST ENOUGH THAT HIS NAME SHOWS (his D3163, 3 Dec 26 — card 81's A, the
+/* A ROW OPENED HALF UNDER THE PINNED ROWS SLIDES JUST ENOUGH THAT HIS NAME SHOWS (his D3222, 3 Dec 26 — card 81's A, the
    builder's call; drawn c81-other-d): his name's top against the pinned foot — the bar, then the stuck top row on a
    desktop (#accTop + 25) or the pinned search row and jumps on a phone (the wrapper + 21), the same line the root's pad
    stops a scroll on — and, where it is above it, the page brought down by exactly that much, at once; where it already
@@ -378,7 +378,7 @@ export function UsersJumps(p: {
   landing: { seq: number; key: JumpKey | null } | null
   /* the phone's look — the row under the search (Pass C1) — in place of the desktop's list */
   row?: boolean
-  /* the squadron in view (his D3163 — card 75's A, D3103: a pick of another squadron lets go of the jump held, the lit
+  /* the squadron in view (his D3222 — card 75's A, D3103: a pick of another squadron lets go of the jump held, the lit
      jump then the place's) and the search put back to nothing (his D3169 — card 82's A: a press from another Admin page
      opens Users with the search cleared) */
   unit?: string
@@ -436,7 +436,7 @@ export function UsersJumps(p: {
   const landSeq = p.landing?.seq ?? 0
   const [landSeen, setLandSeen] = useState(0)
   if (onWas !== p.onUsers) { setOnWas(p.onUsers); if (!p.onUsers) setHoldState(null) }
-  /* ANOTHER SQUADRON PICKED (his D3163 — card 75's A; D3103): the jump held from a press on the squadron before lets go,
+  /* ANOTHER SQUADRON PICKED (his D3222 — card 75's A; D3103): the jump held from a press on the squadron before lets go,
      so the lit jump is the place's on the page now in view — never the old press's lit over another squadron's list
      (the page shortened by the pick was read as "pulled up", which keeps a hold). Its run let go with it (below). */
   const [unitWas, setUnitWas] = useState(p.unit)

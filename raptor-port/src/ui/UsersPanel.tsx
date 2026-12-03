@@ -2613,7 +2613,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
     /* (…and, once it is drawn open, his name brought out from under the pinned rows where it is under them — slideName) */
     slideFor.current = pid
   }
-  /* A ROW PRESSED OPEN HALF UNDER THE PINNED ROWS SLIDES JUST ENOUGH THAT HIS NAME SHOWS (his D3163, 3 Dec 26 — card
+  /* A ROW PRESSED OPEN HALF UNDER THE PINNED ROWS SLIDES JUST ENOUGH THAT HIS NAME SHOWS (his D3222, 3 Dec 26 — card
      81's A, the builder's call: "as little movement as shows the name", a desktop and a phone alike — ui/UsersJumps.tsx
      useNameInSight): after the draw that opened it, before it is painted, once — the row a press opened (`toggle`), never
      a landing's (which brings his row to the screen's middle) */
@@ -2712,7 +2712,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
        1's write of his choice with no search at this change) */
     setFolds(fo => (Object.keys(fo.q).length ? { ...fo, q: {} } : fo))
   }
-  /* ANOTHER SQUADRON PICKED WHILE USERS IS ON HIS SCREEN OPENS AT ITS TOP (his D3163, 3 Dec 26 — the builder's call on
+  /* ANOTHER SQUADRON PICKED WHILE USERS IS ON HIS SCREEN OPENS AT ITS TOP (his D3222, 3 Dec 26 — the builder's call on
      the read's note to card 75, shown to him): the page had stayed wherever the last squadron's list was scrolled — at
      the end of a long list, the picked squadron's shorter page stood at its own end, "From other squadrons" lit. Now it
      is put at its top, as a page just opened is, "People" lit by its place. Not where a landing came with the pick ("Edit

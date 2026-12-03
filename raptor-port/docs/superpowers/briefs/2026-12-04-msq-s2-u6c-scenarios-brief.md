@@ -23,13 +23,13 @@ think of** — scenarios a person would meet, not whether the code is wrong. Ret
    - D3169: on Admin's other pages the four jumps under "Users" in Admin's left column can always be pressed; a search
      left typed in Users never greys them; a press opens Users at that group with the search cleared
      (`c82-other-d.png`).
-   - D3163: after picking another squadron the lit jump follows what is in view; the builder looks at opening the picked
+   - D3222: after picking another squadron the lit jump follows what is in view; the builder looks at opening the picked
      squadron's Users at its top; a row opened half under the pinned search row slides so his name shows, PC and phone
      (`c81-other-d.png`).
    - D3167, D3168, D3170: as built, nothing to build.
 
 ## Read
-- His rulings: `grep -h '^| D3164 |' .claude/decisions-full/*.md` (and D3163, D3166–D3170, D3128, D3081–D3086,
+- His rulings: `grep -h '^| D3164 |' .claude/decisions-full/*.md` (and D3222, D3166–D3170, D3128, D3081–D3086,
   D3101–D3104, D1709, D1102, D1626–D1628); the People & accounts page `.claude/rules/decisions/people-accounts.md`
   §Admin → Users — the one door and §Posting out; the Leave War page `.claude/rules/decisions/leave-war.md` (posting
   sheets).

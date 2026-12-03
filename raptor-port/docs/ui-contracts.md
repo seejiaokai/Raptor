@@ -7530,13 +7530,13 @@ one jumps part, two looks), `ui/AdminPage.tsx`, `ui/UsersPanel.tsx`, `ui/postout
   stopping line, the line sliding down over the page's last screen of travel so the last group lights at the end. A bell's
   landing holds its group's jump, none under a squadron's heading, the Archived fold or Waiting. Judged again on every draw
   as well as every scroll; the rows are never drawn again by a scroll, a lit change or the white. **Another squadron
-  picked (his D3163 — card 75's A, D3103):** the hold lets go, so the lit jump is the place's on the new page; and, Users
+  picked (his D3222 — card 75's A, D3103):** the hold lets go, so the lit jump is the place's on the new page; and, Users
   on his screen with no landing come with the pick, the picked squadron's page opens at its top (y 0), "People" lit — the
   builder's call on the read's note to card 75, shown to him.
 - **While a search is typed (R9).** A jump whose group the search hides goes grey where it stands (still in the keys'
   reach) and does nothing; none is added or removed, the order and counts unchanged. On another Admin page none is grey
   (D3169, above).
-- **A row pressed open half under the pinned rows slides just enough that his name shows (his D3163 — card 81's A, the
+- **A row pressed open half under the pinned rows slides just enough that his name shows (his D3222 — card 81's A, the
   builder's call; `UsersJumps.tsx nameInSight`):** it opens where it stood (F5, below), then, before it is painted, the
   page comes down by exactly as much as puts his name's top at the pinned foot (a desktop's band, a phone's wrapper + 21);
   a name already in sight moves nothing; a desktop and a phone alike; never for a landing.

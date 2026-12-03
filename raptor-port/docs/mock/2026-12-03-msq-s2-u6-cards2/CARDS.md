@@ -1,6 +1,6 @@
 # Admin → Users — cards 75 to 83 (3 Dec 26) — round 2
 
-**Round 3 (chat 238, 3 Dec 26 — his "Go", D3163): this file stays round 2's record; round 3's cards live in
+**Round 3 (chat 238, 3 Dec 26 — his "Go", D3222): this file stays round 2's record; round 3's cards live in
 `page-cards.json` alone.** A fresh Fable sense read (`CARDS-fable-sense.md`) found 75, 79, 81 the builder's calls
 (taken off the page, each with what will be built) and 76 one question with 80; his idea of People / Outgoing /
 Incoming inside each other squadron's section is drawn as card 84 (`c84-*`, `k-84.mjs`, facts `c84.txt` — Harrier

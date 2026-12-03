@@ -10,7 +10,7 @@ final message).
 jumps' run, its rest clocks and listeners in `UsersJumps.tsx`; the page's effects and `openFold` in `UsersPanel.tsx`).
 The first round's brief, for what the earlier fixes are: `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s2-u6c-fixread-brief.md`
 (its four fixes, F-1 a/b, F-1 c, F-2, F2). Rulings: `.claude/rules/decisions/people-accounts.md`; full rows by
-`grep -h '^| D3163 |' .claude/decisions-full/*.md` (also D3169, D3098, D3103, D2654).
+`grep -h '^| D3222 |' .claude/decisions-full/*.md` (also D3169, D3098, D3103, D2654).
 
 ## What this round changes, and why
 1. **A jump's run rests on a scrollend only once its heading has arrived** (`onEnd`: a press's run — `press` — whose

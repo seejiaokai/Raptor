@@ -11,7 +11,7 @@ code around them they interact with (the jumps' run, hold and rest clocks in `Us
 
 **Background, if you need it:** the earlier read's brief `raptor-port/docs/superpowers/briefs/2026-12-04-msq-s2-u6c-read-brief.md`
 (what S2's card answers built). The rulings, one line each: `.claude/rules/decisions/people-accounts.md`; their full rows
-by `grep -h '^| D3169 |' .claude/decisions-full/*.md` (also D3098, D3163, D3103, D2654, D3166).
+by `grep -h '^| D3169 |' .claude/decisions-full/*.md` (also D3098, D3222, D3103, D2654, D3166).
 
 ## What each fix is meant to close
 
@@ -21,7 +21,7 @@ by `grep -h '^| D3169 |' .claude/decisions-full/*.md` (also D3098, D3163, D3103,
    row's a frame after the jump's, cutting the jump's glide short; the page ended at the open row with the pressed jump
    lit. The later ruling wins: the fix (`findByJump`) keeps the row's scroll out of a clearing a jump made, and only that.
 2. **F-1 (c)** — on Users, a row half under the pinned search row is pressed open (it "slides" a few px so the name shows
-   — `nameInSight`, his D3163) and a jump is pressed at once. The browser reports the slide's scroll and scrollend a frame
+   — `nameInSight`, his D3222) and a jump is pressed at once. The browser reports the slide's scroll and scrollend a frame
    late; they landed inside the jump's new run, were taken as the run moving and coming to rest, and the run's own glide
    was then taken for his scroll and ended the hold (lit jump wrong). The fix (`slid`, `slideEvent`) lets those late
    events pass.

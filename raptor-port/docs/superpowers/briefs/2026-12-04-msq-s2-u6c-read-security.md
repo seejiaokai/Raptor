@@ -32,7 +32,7 @@ Put to him as: "On 150's page, Mako sees '149 · Raven — posting out 4 Jan · 
 # Could not check
 
 - Whether anywhere else in the app already tells an admin with no right in 149 where 149's men are posted (I checked the bell's posting lines — his squadron's admins only — and that the tag is used only on Admin → Users and the Leave War's Approvals; I did not walk the Quals page or Admin → Squadrons for another squadron's SANS men). If such a place exists, SEC-1 is no new exposure, only a new place.
-- The running app in a real browser (jsdom only, as briefed). `npm run readings` gave no open reading on D3166, D3128, D2625, D3164, D3169 or D3163.
+- The running app in a real browser (jsdom only, as briefed). `npm run readings` gave no open reading on D3166, D3128, D2625, D3164, D3169 or D3222.
 
 # Tidiness note (D489 — changed lines only; filed for his ruling, not fixed)
 

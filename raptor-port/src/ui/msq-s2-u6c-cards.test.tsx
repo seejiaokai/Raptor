@@ -2,7 +2,7 @@
 /* S2 STEP U6 — THE CARD ANSWERS OF 3 DEC 26 (chat 242; filed as [MSQ-S2-U6-CARDS]): his D3166 (card 84 — another
    squadron's list at the foot of Admin → Users, opened, laid out as its own page is: People, Outgoing, Incoming), D3169
    (card 82 — on the other Admin pages the four jumps under Users can always be pressed, a press opening Users at that
-   group with the search cleared) and D3163 (cards 75 and 81, the builder's calls: after a squadron pick the lit jump
+   group with the search cleared) and D3222 (cards 75 and 81, the builder's calls: after a squadron pick the lit jump
    follows what is in view, the picked squadron's Users opening at its top; a row opened half under the pinned search row
    slides just enough that his name shows). Each seen failing first on the page as U6's fix round 3 left it.
    The world (withThird, as msq-s2-u6-page.test.tsx): Kestrel, 149's admin, posts Raven out of 149 (4 Jan, Overseas Sqn)
@@ -244,8 +244,8 @@ describe('D3169 — the jumps on another Admin page always pressable; a press cl
   })
 })
 
-/* HIS D3163 (cards 75 and 81, the builder's calls) */
-describe('D3163 — after a squadron pick; a row opened under the pinned search row', () => {
+/* HIS D3222 (cards 75 and 81, the builder's calls) */
+describe('D3222 — after a squadron pick; a row opened under the pinned search row', () => {
   it('a jump pressed on 142, then 149 picked: the lit jump is the place\'s, not the press\'s; the picked squadron\'s Users opened at its top', async () => {
     moving149()
     signInAs('saber')
@@ -316,7 +316,7 @@ describe('D3163 — after a squadron pick; a row opened under the pinned search 
 
 /* THE WALK'S P-F1 (chat 246 — walker P, his iPhone's size): on a phone the squadron is picked from the ☰ menu, and the
    menu, on closing, put back the scroll it had taken when it opened — "the same page", so his place on 142's long list
-   was laid on 149's shorter one (its end), "Others" lit, against the builder's call (D3163) that a picked squadron opens at
+   was laid on 149's shorter one (its end), "Others" lit, against the builder's call (D3222) that a picked squadron opens at
    its top. The menu puts its place back only when the page AND the squadron in view are the ones it opened on. */
 describe('P-F1 — the ☰ menu closed after a squadron pick does not put the old squadron\'s place back', () => {
   async function menu(pick: boolean): Promise<number> {

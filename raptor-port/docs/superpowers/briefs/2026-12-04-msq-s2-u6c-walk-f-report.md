@@ -2,7 +2,7 @@ Opus 5.5 (claude-opus-5-5)
 
 # Walker F's report — S2 card answers + the posting guard (chat 244, 4 Dec 26)
 
-**Run:** group F of `2026-12-04-msq-s2-u6c-scenarios.md` — D3169's jumps from the other Admin pages, D3163's pick and
+**Run:** group F of `2026-12-04-msq-s2-u6c-scenarios.md` — D3169's jumps from the other Admin pages, D3222's pick and
 slide. **Build:** `D:/wt/u6c-dist-3b1e19143`, bundle `index-BSYqDXQl.js`, checked on every load (served inside the test
 browser at localhost:4794, nothing bound). **Worlds:** copies of `cards` and `world` in `raptor-port/.tmp/n244-f/worlds/`,
 laid by `layWorld` into fresh contexts, the world asserted whole after each load ("People · 59" + four jumps on `cards`,
@@ -29,7 +29,7 @@ Presses (`f-j70.mjs`, A and C; first met in `f-s3` F70's keys): Hunter, `cards`,
   — and stops. "From other squadrons" is lit and its heading wears the white mark, yet that heading stands at 862, below
   the screen's foot (730). Pressing "People" the same way: "People" lit, its heading 2817 px above the screen.
 - Control B, the same with no search typed: the page glides to the foot, "From other squadrons" on screen, lit — right.
-- Expected: D3169 — the press opens Users at that group with the search cleared; D3103/D3163 — the lit jump is the
+- Expected: D3169 — the press opens Users at that group with the search cleared; D3103/D3222 — the lit jump is the
   group in view. Fable's F64 marks *which wins* (the jump or the open row, D3098) as a [READING] — both sides pictured
   for him below — but in neither reading may the lit jump and the white name a group that is not on screen.
 - Pictures: `F70-j-A-others-rest.png` (the decisive one), `F70-j-C-people-rest.png`, `F70-j-B-others-rest.png` (control),
@@ -61,7 +61,7 @@ squadrons" → about 120 ms later open the squadron button and press 149's row.
 - Controls: the same pick with no jump before it, and after the jump has settled, both open 149 at its top (scroll 0),
   People heading at 263, People lit.
 - Expected: F77 — "no glide still running from an earlier pick, no hold left from a jump pressed just before the pick";
-  S5 / D3163's builder's call — the picked squadron opens at its top.
+  S5 / D3222's builder's call — the picked squadron opens at its top.
 - Pictures: `F77-j-1-rest.png` (decisive), `F77-2-jump-then-pick-midglide.png`, `F77-j-2-rest.png`, `F77-j-3-rest.png`.
 
 ## Every scenario on the run

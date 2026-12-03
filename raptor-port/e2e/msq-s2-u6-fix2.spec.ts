@@ -120,10 +120,10 @@ for (const P of PHONES) {
       }
     })
 
-    /* HIS D3163 (3 Dec 26 — card 81's A, the builder's call, "a phone as well as the PC"): a row tapped where its lower
+    /* HIS D3222 (3 Dec 26 — card 81's A, the builder's call, "a phone as well as the PC"): a row tapped where its lower
        part shows under the pinned search row and jumps, his name under them — it opens, and the page comes down by just
        as much as shows his name: his name's top on the pinned foot (the root's `--topbar-h` + `--pin-band`) */
-    test('D3163 a row tapped with his name under the pinned rows: it opens, and slides just enough that his name shows', async ({ page }) => {
+    test('D3222 a row tapped with his name under the pinned rows: it opens, and slides just enough that his name shows', async ({ page }) => {
       await phoneUsers(page)
       let hit: { pid: string; x: number; bottom: number; name: number; pin: number } | null = null
       for (let at = 900; at <= 2400 && !hit; at += 23) {

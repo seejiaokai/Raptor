@@ -22,7 +22,7 @@ scroll of the open row; `heldPart` read from the whole list; a pick asks the top
 
 4 Dec 26 on `claude/msq-s2-u6c-242` ([PO-NEED-OUTCOME], his D3164). **New:** `src/leavewar/ui/po-need-outcome.test.tsx` (the posting choices: a lit chip tapped sends nothing, on the part every posting sheet shares).
 
-4 Dec 26 on `claude/msq-s2-u6c-242-cards` (S2 step U6, his card answers of 3 Dec — D3166, D3169, D3163; filed as
+4 Dec 26 on `claude/msq-s2-u6c-242-cards` (S2 step U6, his card answers of 3 Dec — D3166, D3169, D3222; filed as
 [MSQ-S2-U6-CARDS]). **New:** `src/ui/msq-s2-u6c-cards.test.tsx` (another squadron's fold laid out as its own page; the
 jumps on another Admin page always pressable, a press clearing the search; a squadron pick letting go of the held jump and
 opening at the top; a row opened half under the pinned rows sliding so his name shows); `docs/mock/2026-12-04-msq-s2-u6c-build/`
@@ -32,7 +32,7 @@ opening at the top; a row opened half under the pinned rows sliding so his name 
 and `UsersFold.parts`), `src/ui/UsersPanel.tsx` (`SquadronParts`, `partKey`, `partOf`; the fold's tag on a man leaving;
 `putFind`; a pick opening at the top; `useNameInSight` called from `toggle`), `src/ui/UsersJumps.tsx` (`unit` and
 `clearFind`; `useNameInSight`), the tests `src/ui/msq-s2-u6-page.test.tsx`, `e2e/msq-s2-u6-band.spec.ts` (F5 under
-D3163), `e2e/msq-s2-u6-fix2.spec.ts` (D3163 on a phone).
+D3222), `e2e/msq-s2-u6-fix2.spec.ts` (D3222 on a phone).
 
 3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, fix round 2 — the walkers' F-P1, F-P2, F-E1, F-E2, F-Q1). **New:**
 `e2e/msq-s2-u6-fix2.spec.ts` (the `raptor` project — Admin → Users in Chromium: a phone and the same at 150%, the pinned

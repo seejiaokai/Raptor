@@ -66,7 +66,7 @@ export function Drawer() {
       /* only when he closed the menu on the page he opened it on: a page picked from it opens at its own place
          (Shell.tsx — [LW-LEAVE-SCROLL-CARRY]), and putting the old page's scroll back carried it onto the new one.
          The same for a squadron picked from it (the walk's P-F1, chat 246): the page stays, but it is another squadron's
-         list, opened at its own place (UsersPanel's pick to the top, D3163) — 142's place was laid on 149's page. */
+         list, opened at its own place (UsersPanel's pick to the top, D3222) — 142's place was laid on 149's page. */
       if (CURPAGE === on && UNIT === unit) { el.scrollTop = y; el.scrollLeft = x }
     }
   }, [drawerOpen])

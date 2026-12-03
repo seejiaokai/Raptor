@@ -1,4 +1,4 @@
-// b-242 v1 - chat 242's build of the U6 card answers (D3166, D3169, D3163), its pictures and its drawing check (D1494).
+// b-242 v1 - chat 242's build of the U6 card answers (D3166, D3169, D3222), its pictures and its drawing check (D1494).
 // An Opus 5.5 builder, 4 Dec 26. The kit is chat 235's `../2026-12-03-msq-s2-u6-cards2/k-lib.mjs` (untouched), pointed
 // at a build by K_DIST / K_BUNDLE; the worlds are its own (D:/wt/u6-worlds-c0e4c9cf6). Every set-up is a press.
 //   node docs/mock/2026-12-04-msq-s2-u6c-build/b-242.mjs drawn   (K_DIST = the frozen U6 build the card was drawn on)
@@ -175,7 +175,7 @@ if (MODE === 'others') {
       facts.c82.errs = s.errs
     } finally { await done(s) }
   }
-  /* 75 (D3163): Saber at 142's end, Incoming pressed, then 149 picked */
+  /* 75 (D3222): Saber at 142's end, Incoming pressed, then 149 picked */
   {
     const s = await open('cards', { size: 'desk' })
     try {
@@ -189,7 +189,7 @@ if (MODE === 'others') {
       facts.c75.errs = s.errs
     } finally { await done(s) }
   }
-  /* 81 (D3163): Hunter, a row half under the band pressed - his PC, then his iPhone */
+  /* 81 (D3222): Hunter, a row half under the band pressed - his PC, then his iPhone */
   for (const size of ['desk', 'phone']) {
     const s = await open('jump142', { size })
     try {

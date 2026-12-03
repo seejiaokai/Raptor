@@ -12,7 +12,7 @@ of the repo. If your tools refuse a report file, give the whole report as your f
   not archived) and `src/leavewar/postout-takeback.test.ts` (D1710: the "now SANS" line taken back on a change to Overseas
   Sqn). They restore cover lost when older cases were turned into refusals (his D3164: no posting with no outcome).
 - **N2, a behaviour fix:** `src/ui/UsersPanel.tsx`, the effect that opens a squadron picked while Users is on screen at
-  its top (his D3163, the builder's call). Before: skipped whenever a bell landing's ring was on (six seconds), so a pick by
+  its top (his D3222, the builder's call). Before: skipped whenever a bell landing's ring was on (six seconds), so a pick by
   hand inside those seconds left the page where it stood. Now: skipped only for the landing that came WITH this pick (the
   ring's `seq` new on this draw — `ringSeq`, `ringBefore`). The effect's other duty — the top asked again on the next two
   frames, cancelled by his own scroll or a jump — is unchanged.

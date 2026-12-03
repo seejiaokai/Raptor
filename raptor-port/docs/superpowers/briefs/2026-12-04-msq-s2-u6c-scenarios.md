@@ -16,7 +16,7 @@ The change (branch `claude/msq-s2-u6c-242`, app code `058bed492`, frozen build `
 2. **[MSQ-S2-U6-CARDS] on Admin → Users:** D3166 another squadron's fold, opened, laid out People · n / Outgoing · n /
    Incoming · n where anyone is leaving or joining (one list where nobody is); each man under Outgoing/Incoming wears the
    tag his own squadron's page draws. D3169 on Admin's other pages every jump under "Users" can be pressed, and a press
-   opens Users with the search cleared. D3163 a squadron picked while Users is on screen opens the picked one at its top,
+   opens Users with the search cleared. D3222 a squadron picked while Users is on screen opens the picked one at its top,
    "People" lit (builder's call, to show him); a row opened half under the pinned rows slides just enough that his name
    shows (PC and phone).
 
@@ -58,7 +58,7 @@ The change (branch `claude/msq-s2-u6c-242`, app code `058bed492`, frozen build `
   Squadrons must agree on it (F45). A disagreement is a FAIL; the boundary itself is RECORD.
 - **S4 — the jump from another page with a Filter tick (F63), with an open row (F64), the "Users" entry (F67):** D3169
   names the search only. RECORD what the build does, both sides where Fable names two, SHOW HIM.
-- **S5 — the picked squadron opens at its top** (D3163's builder's call): SHOW HIM, pictured first frame and at rest.
+- **S5 — the picked squadron opens at its top** (D3222's builder's call): SHOW HIM, pictured first frame and at rest.
 - **S6 — a lit chip pressed by keys** (F7): Space or Enter on the lit chip sends nothing — PASS only if nothing changes.
 - **S7 — the armed Delete tapped again (A5, F2, F26):** EXPECTED the card stays (it is left by Cancel, Escape, a tap
   outside, or another chip), nobody deleted, never a sheet with none lit; on a phone Cancel must be reachable on screen.
@@ -133,7 +133,7 @@ Each walker: its whole run in order; "if time" last; a cut named, never silent. 
 - **E15** archived, deleted, already-run men never under Outgoing: F58.
 - **If time:** F57 (sizes: 830, 2560, PC67).
 
-### F — his PC (Chromium 1.25, 1536×730, plus widths and zooms): the jumps from other Admin pages (D3169), the pick and the slide (D3163)
+### F — his PC (Chromium 1.25, 1536×730, plus widths and zooms): the jumps from other Admin pages (D3169), the pick and the slide (D3222)
 - **F-1** the ruled example from every other Admin page × every jump: F59, A23 (S4 for the Users entry).
 - **F-2** a search matching nobody, spaces only: F60.
 - **F-3** a group truly empty: F61.

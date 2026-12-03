@@ -1,4 +1,4 @@
-// f-slide v2 (v2: the band foot read as the pad; three frames recorded before the press) - walker F's shared steps for D3163's slide: put a man's row half under the pinned rows by the wheel (the
+// f-slide v2 (v2: the band foot read as the pad; three frames recorded before the press) - walker F's shared steps for D3222's slide: put a man's row half under the pinned rows by the wheel (the
 // browser's own input, nothing scripted into the page's scroll), press the part of it that shows at that part's middle,
 // and read where his name ends against the band's foot, with every frame's scroll position recorded.
 import * as L from './f-lib.mjs'

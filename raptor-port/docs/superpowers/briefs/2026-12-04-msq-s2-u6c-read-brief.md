@@ -1,4 +1,4 @@
-# S2's card answers on Admin → Users (D3166, D3169, D3163) and the posting guard (D3164): the brief for every reader of the finished code (chat 244, 4 Dec 26)
+# S2's card answers on Admin → Users (D3166, D3169, D3222) and the posting guard (D3164): the brief for every reader of the finished code (chat 244, 4 Dec 26)
 
 **For the host:** sections 1 to 7 go word for word to each of the four readers — GPT-6 Astra, a fresh blind Opus, a
 fresh blind Fable (saved records — high risk; and his standing call for the multi-squadron build's code reads, D2224)
@@ -70,7 +70,7 @@ headings"; "The jumps, Admin's left column and the pinned rows"), `docs/data-mod
   empties a part keeps its heading and "Nobody matches." (D3085); while searching only parts with a match (D2647).
 - **D3169:** "On the other Admin pages the four jumps under Users can always be pressed, a search left typed in Users
   never greying them; a press opens Users at that group with the search cleared."
-- **D3163:** "picking another squadron, the lit jump follows what is in view (75's A, as D3103 already rules); an opened
+- **D3222:** "picking another squadron, the lit jump follows what is in view (75's A, as D3103 already rules); an opened
   row half under the search slides so his name shows (81's A)". The builder's call (to show him): a squadron picked
   while Users is on screen opens at its top, "People" lit — never where a landing came with the pick.
 - **As built, not changed here:** D3167 (a Save on an open row stops with "changed while it was open" whenever the man's

@@ -3,7 +3,7 @@
 You walk the RUNNING app for two built items: **the posting guard** (his D3164 — every Post out sheet always has one
 choice lit, opens on Overseas Sqn, the lit chip does nothing, the app refuses a posting with none) and **the Admin →
 Users card answers** (his D3166 — another squadron's fold, opened, laid out People / Outgoing / Incoming; D3169 — the
-jumps on Admin's other pages always pressable, a press clearing the search; D3163 — a picked squadron opens at its top,
+jumps on Admin's other pages always pressable, a press clearing the search; D3222 — a picked squadron opens at its top,
 a row opened half under the pinned rows slides so his name shows). You did not build it and you are not reading the code
 for bugs. **First line of your final reply: the model you run on (name and id).**
 

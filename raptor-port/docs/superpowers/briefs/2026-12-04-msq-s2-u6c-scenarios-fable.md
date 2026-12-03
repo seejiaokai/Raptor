@@ -1,6 +1,6 @@
 # S2 card answers + the posting guard — walk scenarios (fresh Fable designer, blind)
 
-Read for this list: the brief; the full rows of D3164, D303, D3163, D3166–D3170, D3128, D3081–D3086, D3101–D3104,
+Read for this list: the brief; the full rows of D3164, D303, D3222, D3166–D3170, D3128, D3081–D3086, D3101–D3104,
 D1709, D1102, D1626–D1628, D2630; the People & accounts page (§the one door, §Posting out); the Leave War page's
 posting lines; the order's §2a, §7.0, §7.11 (lessons 1–54); `OutcomeChips.tsx`, `sync.ts postOutProblem / postOut`,
 `BidPicker.tsx` (one-day Post out, `PostOutSheet`), `SelectSheet.tsx` (drag window), `Matrix.tsx postOutOr`,
@@ -316,10 +316,10 @@ and whatever else it holds; L12, L14: from the screen, not memory). C-scenarios 
 
 ---
 
-## D. Picking another squadron; the opened row under the search — D3163 (D3103)
+## D. Picking another squadron; the opened row under the search — D3222 (D3103)
 
 75. **Picked while Users is scrolled to its end (brief; c75).** Saber, PC, 142's Users at the very foot ("From other
-    squadrons" lit). Pick 149 in the top bar. EXPECTED: the lit jump is the one for what is IN VIEW (D3163, D3103) — if
+    squadrons" lit). Pick 149 in the top bar. EXPECTED: the lit jump is the one for what is IN VIEW (D3222, D3103) — if
     the builder opens 149's Users at its top, "People" lit and People's heading visible under the pinned row; if it
     stays at the end, the end's jump lit. Never "People" lit over the last groups, never a jump lit for a group 149
     does not have. Picture on the first frame after the pick and at rest (L10).
@@ -364,7 +364,7 @@ and whatever else it holds; L12, L14: from the screen, not memory). C-scenarios 
     first), name slides into view; tap its sign-in box: with the keys up the box is above the keys AND below the band,
     Save reachable. Pinch part-way down the list (L13): the band stays solid, rows do not show through.
 89. **The slide and the lit jump.** A row opened at a group boundary (the first Outgoing row, cut by the band): after
-    the slide the lit jump is true to what is in view (D3163); no white flash (nobody pressed a jump).
+    the slide the lit jump is true to what is in view (D3222); no white flash (nobody pressed a jump).
 90. **Rows that open by themselves:** a bell tap landing on a man (D3005), a cleared search scrolling to an open row
     (D3098): his name is clear of the band there too — the same rule, not a second one.
 91. **Zoomed out / wide / narrow desktop (L11, L31):** 82 and 75 again at Ctrl-zoom-out, at 2560 and at ~830 wide.

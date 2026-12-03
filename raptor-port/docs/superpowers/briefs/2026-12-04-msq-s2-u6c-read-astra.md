@@ -468,7 +468,7 @@ Roles considered: own-squadron admin, admin holding Plan elsewhere, master admin
 | Leave existing no-choice records and their bell text readable | **Supported** by D56 and D3164’s explicit treatment of practice data. |
 | Include outcome in a foreign Outgoing tag | **Supported** by “laid out as its own page is” and reuse of that page’s tag. The full row expressly preserves Incoming’s tag but does not separately spell out every Outgoing suffix. |
 | Held last-admin posting causes People plus Outgoing to exceed the outer heading | **Contradicted by the proposed premise.** `postedOutStays` recognizes missing/`none` outcomes, not a held Overseas/Delete posting. A held admin remains counted in People and the outer heading. The described discrepancy belongs to excluded legacy no-choice records. |
-| Picked squadron opens at the top | **Permitted builder’s call**, expressly named in D3163; not an additional owner-approved visual result supplied by this read. |
+| Picked squadron opens at the top | **Permitted builder’s call**, expressly named in D3222; not an additional owner-approved visual result supplied by this read. |
 | Cross-page jump also clears filter ticks | **His to decide.** D3169 names search. Keeping ticks can land at a heading saying “Nobody matches.” |
 | Lit, armed Delete cannot itself cancel the confirmation | **His to decide.** Keeping a selected outcome and canceling a pending confirmation are different acts. Current code makes the lit chip inert; Cancel/Escape, another choice or a date action provide exits. |
 

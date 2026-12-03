@@ -34,7 +34,7 @@ Logs and per-run JSON: `raptor-port/.tmp/n244-p/` (`s1-one.txt`, `s1-b.txt`, `s2
 
 ## Open findings
 
-### P-F1 — FAIL (against the build's own call, D3163; S5 SHOW HIM): on the phone a squadron picked while Users is scrolled opens at the OLD page's place, not at its top
+### P-F1 — FAIL (against the build's own call, D3222; S5 SHOW HIM): on the phone a squadron picked while Users is scrolled opens at the OLD page's place, not at its top
 - Presses (reproduced twice, Saber and Hunter): `cards`, sign in `ad`; ☰ → Admin → Users; flick to the foot (142 at
   y 2848, "Others" lit); ☰ → the squadron line → tap "149". The menu stays open after the pick (picture
   `P4-02-pick-149.png`: the menu over 149's Users). Close the menu by a tap on the dim area right of it.
@@ -43,7 +43,7 @@ Logs and per-run JSON: `raptor-port/.tmp/n244-p/` (`s1-one.txt`, `s1-b.txt`, `s2
   recorder: lit others → people → others, last scroll 1.9 s after the tap, when the menu closed). Hunter with Basher's
   row open, picking 149: the same, y 512, Others lit (`P4-06-hunter-pick-149-rest.png`); no 142 row carried (PASS for
   that part).
-- Expected: the build's call (D3163, S5) — "a squadron picked while Users is on screen opens the picked one at its top,
+- Expected: the build's call (D3222, S5) — "a squadron picked while Users is on screen opens the picked one at its top,
   People lit". On the phone the only door to the pick is the menu, and closing the menu puts the old scroll position
   back: the menu (Drawer.tsx's scroll lock) restores the page's scroll when it closes on the same page it was opened on,
   and a squadron pick stays on Admin, so 142's foot position is laid on 149 (clamped to 149's end). The lit jump agrees

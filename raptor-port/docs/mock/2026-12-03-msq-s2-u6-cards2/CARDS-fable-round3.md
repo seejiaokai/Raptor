@@ -4,7 +4,7 @@ Reader: Fable 5.2 (claude-fable-5-2), a fresh helper, blind. Read only; nothing 
 
 Read: `page-cards.json`, `CARDS-fable-sense.md`, `c84.txt`, `c80a.txt`, `c83.txt`, `c80.txt`, `c78.txt`, `c82.txt`,
 `k-count-probe.txt`, the layout part of `page-build.mjs`, the People & accounts page's Admin → Users lines, and the full
-rows of D3081, D3100, D3101, D3128, D3163.
+rows of D3081, D3100, D3101, D3128, D3222.
 Pictures opened — all 14 the page names: `c84-asbuilt-p`, `c84-a-p`, `c84-a-d`, `c80-squadrons-d`, `c80-asbuilt-p`,
 `c80-a-squadrons-d`, `c80-a-users-p`, `c78-undo-d`, `c78-refused-d`, `c82-asbuilt-d`, `c82-other-d`, `c83-pc`,
 `c83-phone`, `c83-heron`. Every one shows what its caption says, bar the small caption points below.
@@ -77,7 +77,7 @@ reopening a withdrawn choice.
   (made by `k-heron.mjs`). The facts file is stale on that one line.
 
 ## The "withdrawn" list — FIX (one line)
-- 75, 76, 79: OK, and as D3163 records.
+- 75, 76, 79: OK, and as D3222 records.
 - 81: "his name" has no man before it.
   **`withdrawn[3].ans`** → "My call: the row slides just enough to show the man’s name, on your PC and your phone. I
   will show you."
