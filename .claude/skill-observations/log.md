@@ -2278,3 +2278,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The questions page's zoom overlay was written `<div id="ov" hidden>` with a stylesheet rule `#ov { display: flex }`. An author rule beats the browser's own `[hidden]` rule, so in a plain browser the overlay covered the whole page with a dark sheet and a Close bar from the moment it loaded. It went unnoticed through many versions, found only when a screenshot of the page itself (not of its pictures) was taken before publishing.
 **Suggested improvement:** In the page contract: any element hidden by the `hidden` attribute that also gets a `display` rule carries `[hidden]{display:none}` beside it (or the page has one global `[hidden]{display:none !important}`); and before each publish, screenshot the page at a phone's width from the top, not only the new section.
 **Principle:** The `hidden` attribute is only a default style; any `display` rule of the author's overrides it, so a hidden-by-attribute element needs its own hiding rule, and a page is checked as a reader first sees it, from the top.
+
+### Observation 1171: A reviewer's premise is checked against the app before it becomes a question to him
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 248, the four points put to the owner before the Document-button build
+**Skill:** New skill candidate: questions-round (putting product questions to the owner)
+**Type:** open-source
+**Phase/Area:** drafting a question from a design review's finding
+
+**Issue:** A design review asked whether a member should remove a file from an approved leave "with no line in the change history". Reading the code showed the history already writes a line for every added or removed file (who, when, the count). Asked as written, the question would have rested on a false fact and steered the answer.
+**Suggested improvement:** Before a review's finding becomes a question, list the facts it states about today's app and check each in the code or on screen; the question says which were read and which were tried.
+**Principle:** A reviewer's description of current behaviour is a claim, not a fact; check it before you ask a decision-maker to rule on it.

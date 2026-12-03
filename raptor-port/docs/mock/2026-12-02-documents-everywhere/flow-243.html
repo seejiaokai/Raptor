@@ -65,20 +65,17 @@ body.dev-p .d, body.dev-d .p { display: none; }
 <h1>The File Window, Step by Step</h1>
 <p class="lede">Drawn as G: Fable’s version of your idea F, as you asked (“assuming we are going with the G idea”). Every picture is the real app with demo people, one tap after another; G’s buttons are drawn in before each picture. Nothing is built yet. Tap any picture to zoom.</p>
 
-<div class="q now">
-  <b>Nothing waits on you here.</b>
-  <p>N was answered A on 4 Dec (“follow the leaves as well”), with your correction that ATT C means rest in quarters; its words in the app will be fixed and shown to you first. Everything else on this page was answered “all as recommended” on 4 Dec. All of it is recorded. M is for later, as its own question once the file window is built. Next: the plan for the build.</p>
+<div class="q now fresh">
+  <b>Four questions before the build (4 Dec). Then I write the build plan.</b>
   <ul>
-    <li><b>Fixed, as you asked first:</b> Next no longer moves. The window now keeps one height for the whole visit, so Next stays on the same spot from Cutter to Dash, after a removal, and on to Diesel. <a href="#still">See it</a></li>
-    <li><b>L</b>: one rule for keeping a change: kept at once everywhere, Remove always asks first? <span class="rec">Recommended: yes.</span> <a href="#ql">L</a></li>
-    <li><b>M</b>: Approve and Refuse inside the file window on Approvals, now or later? <span class="rec">Recommended: later.</span> <a href="#qm">M</a></li>
-    <li><b>G</b>: build the file window this way, as the steps below show? <span class="rec">Recommended: yes.</span> <a href="#qg">G</a></li>
-    <li><b>H</b>: swipe sideways on a file to go to the leave’s next file? <span class="rec">Recommended: yes.</span> <a href="#qh">H</a></li>
-    <li><b>J</b>: Previous and Next on every list, and never in a window opened from one entry? <span class="rec">Recommended: yes.</span> <a href="#qj">J</a></li>
-    <li><b>K</b>: on My leave, a member’s own leaves carry Remove, Edit input and ＋ Add? <span class="rec">Recommended: yes.</span> <a href="#qk">K</a></li>
-    <li><b>Q1</b>: the words “＋ Add” and “Remove”. <b>Q3</b>: Remove asks first only where nothing has a Save. <b>E</b>: keep “Edit input”. <b>Q4</b>: no paperclip beside Delete (<a href="#own">drawn in step 1 of B</a>).</li>
+    <li><span class="tag-new">New</span><b>O</b>: a new leave not saved yet: are its files kept when it is first saved, and thrown away with it on Cancel? <span class="rec">Recommended: yes.</span> <a href="#qo">O</a></li>
+    <li><span class="tag-new">New</span><b>P</b>: after his leave is approved, may a member still remove one of its files? <span class="rec">Recommended: yes, as today, with History recording it.</span> <a href="#qp">P</a></li>
+    <li><span class="tag-new">New</span><b>R</b>: on a leave with several files, does Next show each file before moving on to the next leave? <span class="rec">Recommended: yes.</span> <a href="#qr">R</a></li>
+    <li><span class="tag-new">New</span><b>S</b>: with one file, does the line under the title show the file’s name too? <span class="rec">Recommended: yes.</span> <a href="#qs">S</a></li>
+    <li><span class="tag-new">New</span><b>No question:</b> the top bar’s Undo brings back a removed file, by your rule for Undo. <a href="#undo">See it</a></li>
   </ul>
-  <p>“All as recommended” means yes to all of these, and M later.</p>
+  <p>“All as recommended” means yes to all four.</p>
+  <p class="settled">Answered before, all recorded: N (A, 4 Dec, with your correction that ATT C means rest in quarters) and every other question on this page (“all as recommended”, 4 Dec); M is for later, once the file window is built. Next no longer moves: <a href="#still">see it</a>.</p>
 </div>
 
 <div class="sw" role="group" aria-label="Pictures for">
@@ -86,6 +83,54 @@ body.dev-p .d, body.dev-d .p { display: none; }
   <button type="button" id="swD" aria-pressed="false">Desktop</button>
   <span>The same steps, drawn at each size</span>
 </div>
+
+<div class="q fresh" id="qo"><span class="num">O</span><b>A new leave not yet saved: are its files kept when it is first saved?</b>
+  <p><b>When:</b> Saber files Cutter’s new leave on the Inputs page and adds the leave form before pressing Save. Most days.</p>
+  <p><b>Why ask:</b> you ruled that a file added or removed is kept the moment it is done. A leave never saved does not exist yet, so there is nowhere to keep its file until the first Save.</p>
+  <p><b>Today:</b> files added in this window wait for its Save, and Cancel throws them away with everything else.</p>
+  <div class="steps" data-s="q-o-window:Cutter’s leave window. The Document button (1); Delete · Cancel · Save (2). Drawn on a phone; the desktop window is the same."></div>
+  <div class="q"><span class="num">A</span><b>Kept with the leave at its first Save; Cancel throws them away with it.</b>
+    <p>After that first Save, every file added or removed is kept at once, as everywhere else.</p></div>
+  <div class="q"><span class="num">B</span><b>No files until the leave has been saved once.</b>
+    <p>The Document button stays grey until the first Save, and the files are added after it: one more step each time. The app asks for a medical entry’s certificate while it is being filed, so it would ask for a file it cannot yet take.</p></div>
+  <p class="rec">Recommended: A. It is how the window works today, and it is the one case where a file waits.</p></div>
+
+<div class="q fresh" id="qp"><span class="num">P</span><b>After his leave is approved, may a member still remove one of its files?</b>
+  <p><b>When:</b> Ranger’s leave on 16 Dec was approved last week with three files. Today he sees he attached the wrong form and removes it. Now and then.</p>
+  <p><b>Today he already can:</b> his own approved leave’s window on the Leave War shows each file with an ✕, even once the day is closed. The removal goes into History as a line like “Ranger · LL 16 Dec · documents: 3 documents → 2 documents”, saying who and when, but not which file. (Read in the app’s code; not tried on screen, so not pictured.)</p>
+  <div class="steps" data-s="q-p-today:Today. Ranger’s own approved leave: each file with its ✕ (1).|q-p-window:As drawn. His file window from My leave, with Remove (P)."></div>
+  <div class="q"><span class="num">A</span><b>Yes, as today: his own leave, his files; History records each removal.</b></div>
+  <div class="q"><span class="num">B</span><b>No: once it is approved, only an admin removes a file. He can still add one.</b>
+    <p>His Remove is not shown on an approved leave; on a pending one it stays.</p></div>
+  <p class="rec">Recommended: A. The approval itself lives in the official leave system, and these files are copies of it. Your earlier answers already let him change his approved leave’s Document, even on a closed day; B would add a second rule for the same button.</p></div>
+
+<div class="q fresh" id="qr"><span class="num">R</span><b>On a leave with several files, does Next show each file before moving on to the next leave?</b>
+  <p><b>When:</b> Saber goes down the Inputs list or Approvals pressing Next. Cutter’s leave has three files. Every time he checks a run of leave.</p>
+  <p><b>As drawn:</b> Next jumps from Cutter’s first file straight to Dash’s leave. Cutter’s second and third files are reached only by the small ‹ 1 of 3 › arrows near the top. If the approval letter is the second file, Saber never sees it.</p>
+  <div class="steps" data-s="q-r-cutter1:1. Cutter, file 1 of 3. He presses Next (1).|q-r-dash:2. As drawn. Dash’s leave: Cutter’s files 2 and 3 were never shown."></div>
+  <div class="q"><span class="num">A</span><b>Next goes through every file, then on to the next leave.</b>
+    <p>Cutter 1 of 3 → 2 of 3 → 3 of 3 → Dash. Previous goes back the same way. The small arrows, a swipe and the ← → keys still step through one leave’s files, and “Input 7 of 9” still counts leaves. It costs two more taps on a leave with three files.</p>
+    <div class="steps" data-s="q-r-cutter2:A. After one Next: Cutter, file 2 of 3."></div></div>
+  <div class="q"><span class="num">B</span><b>Next still jumps to the next leave; the small counter says “File 1 of 3”.</b>
+    <p>Quicker through a long list, but it still relies on Saber noticing the counter.</p>
+    <div class="steps" data-s="q-r-filecount:B. The counter would read “File 1 of 3”."></div></div>
+  <p class="rec">Recommended: A. Pressing Next can never skip a file. It changes your earlier answer in one way: on the way through a list, Previous and Next now step through each leave’s files too.</p></div>
+
+<div class="q fresh" id="qs"><span class="num">S</span><b>With one file, does the line under the title show the file’s name too?</b>
+  <p><b>When:</b> anyone opens a leave that has a single file. Most leaves.</p>
+  <p><b>Today:</b> the file’s name shows only when a leave holds two or more files, so the line changes shape from leave to leave: Cutter’s reads “Dental surgery · Leave form cutter.jpg”, Diesel’s “Moving house” alone, Ranger’s is empty. Your answer on the medical window said the line keeps the remark and the file’s name; the drawing still leaves the name out when there is one file.</p>
+  <div class="steps" data-s="q-s-diesel:Today. Diesel, one file: the remark alone.|q-s-ranger:Today. Ranger, one file and no remark: the line is empty."></div>
+  <div class="q"><span class="num">A</span><b>Always: the remark, then the file’s name.</b>
+    <p>One shape everywhere. The line is never empty while there is a file, and a member can see which file he attached.</p>
+    <div class="steps" data-s="q-s-diesel-a:A. Diesel’s would read “Moving house ·” and then the file’s name."></div></div>
+  <div class="q"><span class="num">B</span><b>As today: the name only with two or more files.</b></div>
+  <p class="rec">Recommended: A.</p>
+  <p>Not a question: “Placed by …” shows wherever the app knows who placed the leave, by your earlier ruling. In this drawing the Inputs list lacks it, most likely because the drawing’s sample leaves were made by a shortcut that does not record who placed them. The build checks it on a leave filed the normal way.</p></div>
+
+<div class="q fresh" id="undo"><b>No question: Undo brings back a removed file.</b>
+  <p><b>When:</b> Saber removes the wrong file from Cutter’s leave, says yes to “Remove this file?”, then sees his mistake.</p>
+  <p>Your rule for Undo is that it steps back through your own changes. A file added or removed is one of those, so the top bar’s Undo brings the file back and Redo takes it away again. Remove still asks first. The Leave War already treats a file change this way (read in the app’s code); the build makes every page the same and tries it on screen.</p>
+  <div class="steps" data-s="q-undo:The top bar. Undo (ringed), Redo beside it."></div></div>
 
 <div class="q" id="qn"><span class="num">N</span><b>A medical entry’s file window: what goes on the line under the title? Answered A, 4 Dec: as leave.</b>
   <p><b>When:</b> Saber opens the paperclip on Zenith’s medical entry (ATT B, 15–19 Jun) from the Inputs list to check the certificate. A few times a week.</p>
