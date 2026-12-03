@@ -617,4 +617,38 @@ describe('the root\'s own pad (a page with pinned rows under the bar) — the pa
       expect(pageST).toBe(300 - (PAD + GAP - 120))
     } finally { root.removeProperty('--pin-band') }
   })
+  /* U6 FIX ROUND 2 (walker P's F-P1 — his iPhone, the pinned search box tapped with the page at 1500: the keys came up and
+     the page moved to 1418, the list sliding 82px down under the pinned rows; walker Q: −116 at 150%, −184 on the 375
+     phone at 200%; −48 on its side). The box stands INSIDE the pinned rows — above their foot by its nature — and the
+     page's scroll cannot bring it down: "lowering" it only moved the list under it. A box inside a part that sticks is
+     never lowered; one outside is, as before (the tests above). The box's place given as the browser gives a stuck box's:
+     the same wherever the page stands. */
+  const stuck = (el: HTMLElement, top: number, h: number) => {
+    el.getBoundingClientRect = () => ({ top, bottom: top + h, left: 0, right: 100, width: 100, height: h, x: 0, y: top, toJSON() {} } as DOMRect)
+  }
+  it('a box inside the pinned rows themselves (the search box, stuck under the bar), focused with the keys up: the page is not moved', () => {
+    const root = document.documentElement.style
+    root.setProperty('scroll-padding-top', '57px'); root.setProperty('--pin-band', '93px')   // his iPhone: the line at 150
+    try {
+      document.body.innerHTML = '<div id="pg"><div id="pin" style="position:sticky;top:67px"><input id="b"></div></div>'
+      const b = document.getElementById('b') as HTMLInputElement
+      stuck(b, 68.5, 36)                                       // the pinned search box, as walker P measured it
+      pageST = 1500
+      expect(keepAboveKeyboard(b, vvUp), 'nothing moved').toBe(0)
+      expect(pageST, 'the page where he left it').toBe(1500)
+      expect(document.querySelector('[data-kbspacer]'), 'no room added below').toBeNull()
+    } finally { root.removeProperty('--pin-band') }
+  })
+  it('the same on its side (a desktop\'s stuck top row, the box three deep in it, the line at 128): not moved', () => {
+    const root = document.documentElement.style
+    root.setProperty('scroll-padding-top', '59px'); root.setProperty('--pin-band', '61px')
+    try {
+      document.body.innerHTML = '<div id="pg"><div id="accTop" style="position:sticky;top:71px"><div><div><input id="b"></div></div></div></div>'
+      const b = document.getElementById('b') as HTMLInputElement
+      stuck(b, 81, 36)
+      pageST = 1500
+      expect(keepAboveKeyboard(b, vvUp)).toBe(0)
+      expect(pageST).toBe(1500)
+    } finally { root.removeProperty('--pin-band') }
+  })
 })

@@ -185,11 +185,20 @@ function pinnedPad(): number {
   const cs = getComputedStyle(document.documentElement)
   return (parseFloat(cs.scrollPaddingTop || cs.getPropertyValue('scroll-padding-top')) || 0) + (parseFloat(cs.getPropertyValue('--pin-band')) || 0)
 }
+/* A BOX INSIDE THE PINNED ROWS THEMSELVES (U6 fix round 2 — walker P's F-P1, his iPhone: the pinned search box tapped with
+   the page at 1500, the keys up, and the page moved to 1418 — the list slid 82px down under the pinned rows; walker Q:
+   more at every zoom; 48 on its side). Such a box stands above the pinned rows' foot by its nature, and the page's scroll
+   cannot bring it down — it sticks: "lowering" it only moved the list under it. A box with a part that sticks above it
+   (the phone's pinned wrapper, a desktop's stuck top row) is never lowered. */
+const inPinned = (el: HTMLElement): boolean => {
+  for (let a = el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) if (getComputedStyle(a).position === 'sticky') return true
+  return false
+}
 /* the page scrolled back just enough that a box under its pinned rows (its top above `line`, their foot) stands its clear
-   strip below them — the page's own scroll, never a window's (U6 Pass C2) */
+   strip below them — the page's own scroll, never a window's (U6 Pass C2); never a box of the pinned rows' own (above) */
 function lower(sc: Element, el: HTMLElement, line: number): number {
   const r = el.getBoundingClientRect()
-  if (r.top >= line - 0.5) return 0
+  if (r.top >= line - 0.5 || inPinned(el)) return 0
   const was = sc.scrollTop
   sc.scrollTop = was - Math.ceil(line + GAP - r.top)
   return was - sc.scrollTop
