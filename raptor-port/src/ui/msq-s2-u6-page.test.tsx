@@ -1283,3 +1283,51 @@ describe('U6 fix round 1 — the root\'s pad the top bar only; the band a scroll
   })
 })
 
+describe('U6 fix round 1 — a pointer press never gives a jump the keys (F4; R10)', () => {
+  it('a mouse press on a jump: its mousedown\'s default is prevented, so the browser leaves the keys where they were — Space then pages down, never presses the jump again', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE)
+    const a = admin()
+    for (const k of ['people', 'outgoing', 'incoming', 'others']) {
+      expect(fireEvent.mouseDown(a.jump(k)!), `${k}: the press's default kept`).toBe(false)
+    }
+  })
+  it('the phone\'s row the same', async () => {
+    kestrel149()
+    HOOKS.isPhone = () => true
+    const a = admin()
+    await a.press(a.cat('Users'))
+    expect(fireEvent.mouseDown(a.$('.od-jumps > [data-jump="incoming"]')!)).toBe(false)
+  })
+})
+
+describe('U6 fix round 1 — a key aimed at the page ends the hold, wherever the keys stand (F3; R7 point 2)', () => {
+  async function heldWithKeysOnIt() {
+    kestrel149()
+    layout(PEOPLE_PLACE)
+    spies()
+    timers()
+    const a = admin()
+    a.jump('incoming')!.focus()
+    await a.press(a.jump('incoming'))
+    expect(a.lit(), 'premise: lit by the press').toEqual(['incoming'])
+    await a.scroll(); await tick(40)
+    return a
+  }
+  it('the keys on a jump in a column that does not scroll itself (his PC: it fits): Page Up during the run scrolls the page — the place decides at once, and no white comes later', async () => {
+    const a = await heldWithKeysOnIt()
+    await act(async () => { fireEvent.keyDown(a.jump('incoming')!, { key: 'PageUp' }) })
+    expect(a.lit()).toEqual(['people'])
+    await a.scroll(); await tick(3000)
+    expect(a.white()).toEqual([])
+  })
+  it('pin: the keys on a jump in a column that scrolls itself (taller than its room): Page Up scrolls the column, not the page — still lit', async () => {
+    const a = await heldWithKeysOnIt()
+    const rail = a.$('.adm-rail')!
+    Object.defineProperty(rail, 'scrollHeight', { value: 900, configurable: true })
+    Object.defineProperty(rail, 'clientHeight', { value: 400, configurable: true })
+    await act(async () => { fireEvent.keyDown(a.jump('incoming')!, { key: 'PageUp' }) })
+    expect(a.lit()).toEqual(['incoming'])
+  })
+})
+

@@ -175,8 +175,17 @@ function placeNow(jumps: Jump[], row: boolean): JumpKey | null {
    left column or a box he is typing in (R7 point 2) */
 const SCROLL_KEYS = new Set(['PageDown', 'PageUp', 'Home', 'End', 'ArrowDown', 'ArrowUp', ' '])
 const atPage = (t: EventTarget | null): boolean => !(t instanceof Element && t.closest('.od-fpanel, .adm-rail'))
+/* A KEY IS AIMED AT WHAT IT SCROLLS (U6 fix round 1 — walker D's F3): the keys standing in the Filter panel or the left
+   column scroll that box only where it scrolls itself (taller than its room — R3); where it fits, as the column does on
+   his PC, a key that scrolls moves the page, and is his own scroll of the page. Judged by where the keys stood, a Page Up
+   with the keys on a jump left the hold standing while the page moved under it, and the cut run turned its heading white
+   off screen. (A wheel stays judged by where it is turned — R7's words, and the walk's J08 e.) */
+const keysOnPage = (t: EventTarget | null): boolean => {
+  const box = t instanceof Element ? t.closest('.od-fpanel, .adm-rail') : null
+  return !box || box.scrollHeight <= box.clientHeight + 1
+}
 const keyScrolls = (e: KeyboardEvent): boolean => {
-  if (!SCROLL_KEYS.has(e.key) || !atPage(e.target)) return false
+  if (!SCROLL_KEYS.has(e.key) || !keysOnPage(e.target)) return false
   const t = e.target instanceof Element ? e.target : null
   if (t && t.closest('input, textarea, select, [contenteditable="true"]')) return false
   return !(e.key === ' ' && t && t.closest('button, [role="button"], summary, a'))
@@ -371,8 +380,9 @@ export function UsersJumps(p: {
       read()
     }
     const onEnd = () => { if (now.current.onUsers) atRest(run.current) }
-    const own = (e: Event) => { if (now.current.onUsers && run.current.phase === 'run' && now.current.hold && atPage(e.target)) endHold() }
-    const onKey = (e: KeyboardEvent) => { if (keyScrolls(e)) own(e) }
+    const ownRun = () => { if (now.current.onUsers && run.current.phase === 'run' && now.current.hold) endHold() }
+    const own = (e: Event) => { if (atPage(e.target)) ownRun() }
+    const onKey = (e: KeyboardEvent) => { if (keyScrolls(e)) ownRun() }
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('scrollend', onEnd)
     window.addEventListener('wheel', own, { passive: true })
@@ -391,9 +401,14 @@ export function UsersJumps(p: {
   }, [])
 
   const lit = litJump({ onUsers: p.onUsers, jumps: drawn, hold, place })
-  /* one jump's press: by the keys or by a pointer (R10) — the same on both looks */
+  /* one jump's press: by the keys or by a pointer (R10) — the same on both looks. A POINTER PRESS NEVER GIVES THE JUMP THE
+     KEYS (U6 fix round 1 — walker D's F4): a browser that puts the keys on a button the mouse presses (Chromium, on his PC)
+     left them on the jump, so the Space he then pressed to page down pressed the jump again by the keys — the keys went
+     to its heading (R10's keys' move), and the next Space folded the very group he jumped to. The mouse's own focus is
+     held back, so the keys stay where they were (R10: "where the press put them") and Space pages down. */
   const pressOf = (k: JumpKey) => ({
     onPointerDown: () => { via.current = 'pointer' },
+    onMouseDown: (e: { preventDefault: () => void }) => { e.preventDefault() },
     onKeyDown: (e: { key: string }) => { if (e.key === 'Enter' || e.key === ' ') via.current = 'keys' },
     onClick: (e: { detail: number }) => { const keys = via.current ? via.current === 'keys' : e.detail === 0; via.current = null; press(k, keys) },
   })

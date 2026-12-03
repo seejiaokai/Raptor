@@ -143,4 +143,51 @@ test.describe('U6 fix round 1 — the stuck top row on his PC (1536×730 at 125%
     })
   })
 
+  for (const keysOnJump of [false, true]) {
+    test(`F3 Page Up during a jump's run ends the hold at once, and the cut run whitens nothing — ${keysOnJump ? 'the keys left on the jump by Tab before the press' : 'a plain mouse press'}`, async ({ baseURL }) => {
+      await hisPC(baseURL, async page => {
+        if (keysOnJump) await page.evaluate(s => document.querySelector<HTMLElement>(s)!.focus(), JUMP('others'))
+        await press(page, JUMP('others'))
+        await page.waitForFunction(() => scrollY > 300)
+        await page.keyboard.press('PageUp')
+        await rest(page)
+        expect(await lit(page), 'the hold ended').not.toContain('others')
+        expect(await whiteSeen(page, 150), 'no white from the cut run').toEqual([])
+      })
+    })
+  }
+
+  test('F4 a mouse press on "People" mid-list, then Space, Space: the page moves down each time and no group folds', async ({ baseURL }) => {
+    await hisPC(baseURL, async page => {
+      /* "People" from mid-list: the run back up to it, at rest, its white gone — then Space twice, the page moving down each time */
+      await wheelTo(page, 1500)
+      await press(page, JUMP('people'))
+      await rest(page)
+      await page.waitForFunction(() => !document.querySelector('[data-jumpwhite]'))
+      const was = await folds(page)
+      let at = await y(page)
+      for (let i = 1; i <= 2; i++) {
+        await page.keyboard.press(' ')
+        await rest(page)
+        const now = await y(page)
+        expect(now, `Space ${i}: the page moved down`).toBeGreaterThan(at)
+        at = now
+      }
+      expect(await folds(page), 'no group folded').toBe(was)
+    })
+  })
+
+  test('F4 a mouse press on "From other squadrons" from the top, then Space, Space: its group stays open, the keys never on its heading', async ({ baseURL }) => {
+    await hisPC(baseURL, async page => {
+      await press(page, JUMP('others'))
+      await rest(page)
+      await page.waitForFunction(() => !document.querySelector('[data-jumpwhite]'))
+      const before = await folds(page)
+      await page.keyboard.press(' '); await rest(page)
+      await page.keyboard.press(' '); await rest(page)
+      expect(await folds(page), 'no group folded').toBe(before)
+      expect(await page.evaluate(() => !!document.activeElement?.closest('.od-ghead')), 'the keys never sent to a heading').toBe(false)
+    })
+  })
+
 })
