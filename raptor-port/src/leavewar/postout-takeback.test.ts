@@ -31,7 +31,7 @@ import { openNotice } from '../ui/topstate'
 import { getState, initStore as lwInitStore, lwHistInit, setPeople, setShowSans, setPostIn, setPostOut, postingProblem } from './state/store'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
-import { postOut, runPoOutcomes, undoPostOut, restoreArchivedPerson, wireLeaveWarSync } from './sync'
+import { postOut, postOutProblem, runPoOutcomes, undoPostOut, restoreArchivedPerson, wireLeaveWarSync } from './sync'
 
 const mem: Record<string, string> = {}
 let PEOPLE0 = ''
@@ -270,6 +270,14 @@ describe('no SANS for ground crew (his D1709, 5 Nov 26)', () => {
     expect(postOut(g, PO, 'sans'), 'refused').toBe(false)
     expect(getState().postOuts[g]?.to ?? null, 'nothing written').toBeNull()
     expect(postOut(g, PO, 'overseas'), 'Overseas Sqn still his').toBe(true)
+  })
+  /* the posting guard's refusal (his D3164) names only the choices a man can have: a ground crewman has no SANS (D1709),
+     so his sentence never offers it — chat 244's break test 3 found nothing pinned this */
+  it('a posting with nothing picked: the ground crewman is told "Pick Overseas Sqn or Delete first." — never SANS (D3164, D1709)', () => {
+    const g = Object.keys(PEOPLE).find(id => (P(id).pers || P(id).seat === 'GND') && !P(id).archived && !P(id).special && getState().people.some(p => p.id === id))!
+    expect(g, 'a ground-crew man on the war').toBeTruthy()
+    expect(postOutProblem(g, 'none')).toBe('Pick Overseas Sqn or Delete first.')
+    expect(postOutProblem('bane', 'none'), 'an aircrew man is offered all three').toBe('Pick Overseas Sqn, Delete or SANS first.')
   })
 })
 

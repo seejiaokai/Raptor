@@ -3003,3 +3003,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** The opening line asked one chat to build both items and run their FULL check. The rule files and area pages loaded by the first reads took the chat to 52% before any building; with the build split across two helpers it reached about three quarters with the walk and code reads still ahead, so the check had to move to another chat mid-job. The checklist step 3 asks for this split at the check, but the outgoing chat writing the line had not applied it.
 **Suggested improvement:** In "Work that spans chats", when the next job is a build plus a FULL check, the opening line names the slice that fits (build, tier, scenario design) and says the walk and reads go to the chat after, measured against the start-up load the last chat of that area reported.
 **Principle:** Size a handed-off job against what the new session has left after its fixed start-up load, not against the job alone; say the split in the hand-off rather than letting the session discover it mid-way.
+
+### Observation 1167: The bug-check checklist's lesson list stops at 33 while the order's §7.11 runs to 54
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** Chat 244 — the FULL check of S2's card answers and the posting guard; sizing the walk by the checklist's step 10 ("Go through every lesson below")
+**Skill:** New skill candidate: bug-check checklist upkeep (internal guide `raptor-port/docs/bug-check-checklist.md`)
+**Type:** internal
+**Phase/Area:** The checklist's "The lessons of §7.11" list; step 10 and the walkers' briefs that read it
+
+**Issue:** Met again after Observation 919 (closed: its check was filed as `[CHECK-TOOLS-HARDEN]` (w), not yet built). The order's §7.11 now holds 54 numbered lessons; the checklist's one-line list holds 1–33 (with 23b). Step 10 tells the sizer to go through "every lesson below", so a host following the checklist alone never sees lessons 34–54 — both scenario designers this time cited lessons up to 54 by reading §7.11 itself, and the walk brief had to tell walkers to open §7.11 for any lesson past 33.
+**Suggested improvement:** Build `[CHECK-TOOLS-HARDEN]` (w) now — the document check fails when the checklist's lesson numbers differ from §7.11's — and bring the checklist's list up to 54 in the same change; until then, step 10 says "every lesson of §7.11 (the list below may lag — count §7.11)".
+**Principle:** A short-form list that mirrors a longer authoritative list drifts as soon as writers append to the long one; either generate the short form, or make a check fail on any difference.

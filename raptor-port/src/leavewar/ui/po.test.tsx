@@ -264,6 +264,22 @@ describe('the four posting chips', () => {
     expect(p().poOutcome).toBe('delete')
     expect(p().to).toBe('2026-06-14')
   })
+  /* the armed Delete, then ANOTHER chip: "not that after all, this one" — the card goes AND the chip tapped is saved (his
+     D3164 left the card's Cancel as the way out of Delete alone; chat 244's break test 4 found nothing pinned the save) */
+  it('the Post out sheet: Delete armed, then SANS tapped — the card goes and SANS is saved, never "nothing"', () => {
+    const id = anId()
+    setRole('admin')
+    setPostOut(id, '2026-06-15', 'overseas')
+    render(<Matrix />)
+    fireEvent.click(screen.getByTestId(`cell-${id}-2026-06-15`))
+    const p = () => getState().people.find(x => x.id === id)!
+    fireEvent.click(screen.getByTestId('postout-delete'))            // arms
+    expect(screen.getByTestId('postout-delete-go')).toBeTruthy()
+    fireEvent.click(screen.getByTestId('postout-sans'))              // another chip
+    expect(screen.queryByTestId('postout-delete-go'), 'the card goes').toBeNull()
+    expect(p().poOutcome, 'the chip tapped is saved').toBe('sans')
+    expect(screen.getByTestId('postout-sans').getAttribute('aria-pressed'), 'and lit').toBe('true')
+  })
   it('a posting the date would hold back (the last admin) says so on the sheet — not only once, in a passing message', () => {
     const id = anId()
     setRole('admin')

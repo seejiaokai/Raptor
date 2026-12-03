@@ -109,6 +109,20 @@ describe('D3166 — another squadron\'s list, opened, laid out as its own page',
     expect(f.head, 'the fold\'s own heading unchanged — as of today (D3128)').toBe('149 · 9 people')
     expect(f.rows.length, 'every name still on the fold').toBe(10)
   })
+  /* by date, soonest first — never A to Z (his D3083, D3166: "laid out as its own page is"; chat 244's break test 7 found
+     nothing pinned the fold's order): two more of 149 leave, the one first by name on the later date */
+  it('the fold\'s Outgoing lists by date, soonest first, as 149\'s own page does — not A to Z', () => {
+    moving149()
+    const rest = usersView('u149', todayIso(), '', NO_FILTER).groups[0]!.rows.filter(pid => !['kes9', 'rav9', 'her9'].includes(pid))
+    const [a, b] = rest
+    expect(a && b, 'two more men of 149').toBeTruthy()
+    expect(postOut(a!, '2027-03-01', 'overseas'), 'setup: the first by name leaves later').toBe(true)
+    expect(postOut(b!, '2027-02-01', 'overseas'), 'setup: the second by name leaves sooner').toBe(true)
+    reload(); signInAs('hunter')
+    const f = usersView('u142', todayIso(), '', NO_FILTER).folds.find(x => x.unit === 'u149')!
+    expect(f.parts!.outgoing.rows).toEqual(['rav9', b, a])
+    expect(f.parts!.outgoing.rows, 'the same order as 149\'s own page').toEqual(usersView('u149', todayIso(), '', NO_FILTER).outgoing.rows)
+  })
   it('the page: Hunter on 142 opens 149 — "People · 8", "▾ Outgoing · 1" over Raven, "▾ Incoming · 1" over Heron, each tagged as 149\'s own page tags him', async () => {
     moving149()
     const own = admin()
