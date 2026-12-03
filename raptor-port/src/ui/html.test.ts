@@ -715,7 +715,9 @@ describe('version dropdown and preview build', () => {
     expect((head(h2).match(/class="verchip/g) || []).length).toBe(1)
     expect(h2).toContain('>AL2<')
     expect(h2).toContain('class="verchip" data-alc="2"')
-    expect(h2).not.toContain('>AL1<')
+    /* the day's tag names the current version only — read in the day HEAD, since the "Changed in" line under the Signed
+       line rightly lists AL1 and AL2 ([AL-LOOK] step 5, his D2982) */
+    expect(head(h2)).not.toContain('>AL1<')
     /* the "✓ Published" stamp is retired (owner, 15 Sep 26) */
     expect(h2).not.toContain('✓ Published')
   })
