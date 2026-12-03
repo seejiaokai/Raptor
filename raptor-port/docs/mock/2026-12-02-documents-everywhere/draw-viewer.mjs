@@ -649,6 +649,91 @@ async function shoot(ctx) {
     await p.evaluate(() => { document.querySelectorAll('.vf-b').forEach(e => e.remove()); document.querySelectorAll('.vf-gone').forEach(e => e.classList.remove('vf-gone')); document.querySelectorAll('#docViewPop .airpop-foot button').forEach(b => b.removeAttribute('style')); document.querySelector('#docViewPop .airpop-foot')?.removeAttribute('style') })
     await closeViewer(p); await p.keyboard.press('Escape').catch(() => {}); await sleep(300)
   })
+  /* G: Fable's answer (3 Dec, chat 242, to his "/impeccable Fable can u help to think of the best solution"): F kept (one
+     window everywhere, buttons by permission, no Close, ✕ and a tap outside close) with Remove on the left and ＋ Add on the
+     right (as the input's own window has Delete left, Save right), and on a phone ‹ Previous · count · Next › the BOTTOM row,
+     the change row above it, so Next never moves when the change row comes and goes; every foot button one width ("‹
+     Previous"'s), three columns. A: from a list, may change; B: from a list, look only; C: from the input's own window;
+     Q: A with the "Remove this file?" card hanging from Remove (lesson 77). Drawn beside the app's own foot, which is hidden. */
+  const G_CSS = `.g-row{display:flex;justify-content:space-between;align-items:center;flex:1 1 100%}
+.g-foot{display:flex;flex-direction:column;gap:10px;width:100%;position:relative}
+.g-foot.g-desk{flex-direction:row;justify-content:space-between;align-items:center}
+.g-count{font-size:13px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:center;min-width:8.5em}
+.g-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:8px;align-items:center}
+.g-right{display:flex;gap:8px}
+.g-card{position:absolute;z-index:5;background:#1e252e;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px}
+.g-card p{margin:0;font-size:13px;color:var(--ink,#e8edf2);white-space:nowrap}
+.g-card .g-btns{display:flex;gap:8px}
+.g-card::after{content:"";position:absolute;bottom:-6px;width:10px;height:10px;background:#1e252e;border-right:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14);transform:rotate(45deg)}`
+  const gFoot = (p, sit, card) => p.evaluate(([sit, card, ADD_SHORT, PHONE, G_CSS]) => {
+    if (!document.querySelector('#g-css')) { const s = document.createElement('style'); s.id = 'g-css'; s.textContent = G_CSS; document.head.appendChild(s) }
+    const R = e => e.getBoundingClientRect(), foot = document.querySelector('#docViewPop .airpop-foot')
+    ;[...foot.children].forEach(c => c.classList.add('vf-gone'))
+    const B = (h, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = 'abtn ' + cls; b.innerHTML = h; return b }
+    const prev = B('‹ Previous'), next = B('Next ›'), count = document.createElement('span'); count.className = 'g-count'; count.textContent = 'Input 7 of 10'
+    const rm = B('Remove', 'danger'), ed = B('Edit input', 'ghost'), add = B(ADD_SHORT)
+    const wrap = document.createElement('div'); wrap.className = 'g-foot vf-b'; foot.appendChild(wrap)
+    const all = []
+    if (PHONE) {
+      if (sit === 'A' || sit === 'C') { const up = document.createElement('div'); up.className = 'g-row'; const gap = document.createElement('span'); gap.style.width = '1px'; up.append(rm, sit === 'A' ? ed : gap, add); wrap.appendChild(up); all.push(rm, add); if (sit === 'A') all.push(ed) }
+      if (sit === 'A' || sit === 'B') { const lo = document.createElement('div'); lo.className = 'g-row'; lo.append(prev, count, next); wrap.appendChild(lo); all.push(prev, next) }
+    } else {
+      wrap.classList.add('g-desk'); wrap.style.minHeight = '28px'
+      const left = document.createElement('div'), right = document.createElement('div'); right.className = 'g-right'
+      if (sit === 'A' || sit === 'C') { left.append(rm); right.append(...(sit === 'A' ? [ed, add] : [add])); all.push(rm, add); if (sit === 'A') all.push(ed) }
+      wrap.append(left, right)
+      if (sit === 'A' || sit === 'B') { const mid = document.createElement('div'); mid.className = 'g-mid'; mid.append(prev, count, next); wrap.appendChild(mid); all.push(prev, next) }
+    }
+    /* one width, "‹ Previous"'s (measured on a temporary button), one height, centred words */
+    /* measured loose, outside the foot (whose column stretched the first run's to 42 tall): the widest of every word the foot
+       can hold, so none is cut, and the app's own button height */
+    const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;left:0;top:0;display:flex;align-items:flex-start;visibility:hidden'
+    document.querySelector('#docViewPop .docviewbox').appendChild(probe)
+    const ts = ['‹ Previous', 'Next ›', 'Remove', 'Edit input', ADD_SHORT].map(x => { const b = B(x); probe.appendChild(b); return b })
+    const w = Math.ceil(Math.max(...ts.map(b => R(b).width))), h = Math.ceil(Math.min(...ts.map(b => R(b).height))); probe.remove()
+    if (!PHONE) wrap.style.height = h + 'px'
+    all.forEach(b => Object.assign(b.style, { width: w + 'px', height: h + 'px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', flex: '0 0 auto', margin: '0' }))
+    if (card) {
+      const c = document.createElement('div'); c.className = 'g-card vf-b'; c.innerHTML = '<p>Remove this file?</p><div class="g-btns"></div>'
+      const yes = B('Remove', 'danger'), no = B('Cancel', 'ghost'); [yes, no].forEach(b => Object.assign(b.style, { width: w + 'px', height: h + 'px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }))
+      c.querySelector('.g-btns').append(yes, no); document.querySelector('#docViewPop .docviewbox').appendChild(c)
+      const box = R(document.querySelector('#docViewPop .docviewbox')), rr = R(rm), cr = R(c)
+      /* its Remove straight above the Remove button, the card's point at the button */
+      /* placed on the screen itself (the window is not its positioning box): the card's padding and edge, 11, to its left */
+      c.style.position = 'fixed'; c.style.left = (rr.left - 11) + 'px'; c.style.top = (rr.top - cr.height - 10) + 'px'
+      const st = document.createElement('style'); st.className = 'vf-b'; st.textContent = `.g-card::after{left:${rr.width / 2 + 10 - 5}px}`; document.head.appendChild(st)
+    }
+    const box = R(document.querySelector('#docViewPop .docviewbox')), mid = (box.left + box.right) / 2
+    const rows = [...wrap.querySelectorAll('.g-row')].map(r => { const bs = [...r.querySelectorAll('button')]; const a = R(bs[0]), z = R(bs[bs.length - 1]); return { words: bs.map(b => b.textContent.trim()), left: Math.round(a.left - box.left), right: Math.round(box.right - z.right), top: Math.round(a.top) } })
+    return { w, h, rows, mid: Math.round((R(next).left + R(prev).right) / 2 - mid), prevX: Math.round(R(prev).left - box.left), nextX: Math.round(R(next).left - box.left), nextY: Math.round(R(next).top - box.top) }
+  }, [sit, card, ADD_SHORT, PHONE, G_CSS])
+  const gClear = p => p.evaluate(() => { document.querySelectorAll('.vf-b').forEach(e => e.remove()); document.querySelectorAll('.vf-gone').forEach(e => e.classList.remove('vf-gone')) })
+  if (ONLY === 'G') await step('G', async () => {
+    const tag = VW ? String(VW) : ''
+    await toList(p)
+    const line = p.locator(LINE).filter({ hasText: E.range.rmk }).first()
+    await line.scrollIntoViewIfNeeded(); await press(p, line.locator(CLIP).first()); await sleep(800)
+    await propose(p, E.range.title, 7, 10); await p.evaluate(() => { document.querySelectorAll('.vn-nav').forEach(e => e.remove()); document.querySelector('#docViewPop .airpop-foot')?.classList.remove('vn-on', 'vn-mid') })
+    await boxTitle(p, 'Cutter', 'LL', 'll', E.range.title.split(' · ').slice(2).join(' · '), 'local leave'); await puckName(p, CUT)
+    for (const [sit, card] of [['A', false], ['B', false], ['A', true]]) {
+      if (card && !PHONE) continue
+      note(`G-${sit}${card ? 'q' : ''}`, JSON.stringify(await gFoot(p, sit, card)))
+      await mark(p, [['#docViewPop .airpop-foot', '1']])
+      await clip(p, `v-G-${sit}${card ? 'q' : ''}${tag}`)
+      await mark(p, []); await gClear(p)
+    }
+    await unpropose(p); await closeViewer(p)
+    if (VW) return
+    await openInput(p, E.range.rmk)
+    await press(p, `${WIN} .docchip .docopen`); await sleep(800)
+    await propose(p, E.range.title, 1, 1); await p.evaluate(() => { document.querySelectorAll('.vn-nav').forEach(e => e.remove()); document.querySelector('#docViewPop .airpop-foot')?.classList.remove('vn-on', 'vn-mid') })
+    await boxTitle(p, 'Cutter', 'LL', 'll', E.range.title.split(' · ').slice(2).join(' · '), 'local leave'); await puckName(p, CUT)
+    note('G-C', JSON.stringify(await gFoot(p, 'C', false)))
+    await mark(p, [['#docViewPop .airpop-foot', '1']])
+    await clip(p, 'v-G-C')
+    await mark(p, []); await gClear(p); await unpropose(p)
+    await closeViewer(p); await p.keyboard.press('Escape').catch(() => {}); await sleep(300)
+  })
   if (ONLY) { await p.close(); return }
   /* Approvals: Ranger's bid of 23 Dec with three files */
   await step('approvals', async () => {
