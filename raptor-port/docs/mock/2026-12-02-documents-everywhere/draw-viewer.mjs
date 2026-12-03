@@ -39,6 +39,7 @@ const CSS = `
 .vn-box{display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:34px;padding:0 4px;border-radius:4px;box-sizing:border-box;font-size:11px;font-weight:700;background:rgba(var(--h),var(--fill));color:var(--bx-ink);box-shadow:inset 0 0 0 1px rgba(var(--h),.85)}
 .vn-box.k-ll{--h:var(--k-ll);--bx-ink:var(--k-ll-ink);--fill:var(--k-ll-fill)}
 .vf-row{display:flex;gap:8px;align-items:center;flex:1 1 100%}
+.vf-row.vf-mid{flex:0 0 auto;margin:0 auto}
 .airpop-foot:has(.vf-row){flex-wrap:wrap;row-gap:10px}
 .airpop-foot.vn-on.vn-mid .vn-nav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 `
@@ -164,6 +165,18 @@ async function fileButtons(p, where) {
     document.querySelectorAll('.vf-row, .vf-b').forEach(e => e.remove())
     const nav0 = document.querySelector('.vn-nav'); if (nav0) nav0.style.top = ''
     const B = (t, g) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'abtn' + (g ? ' ghost' : ''); b.textContent = t; return b }
+    if (where === 'last' || where === 'last2') {
+      /* C, his idea (3 Dec, "/impeccable can the add file and remove file go to the middle of the last row?"): between Edit input and Close */
+      const done = document.querySelector('#docViewDone'); const foot = done.parentElement
+      const mid = document.createElement('span'); mid.className = 'vf-row vf-mid'
+      /* last2: his own shorter words of 2 Dec, "＋ Add" / "Remove" (Q1), to see whether they fit where the longer do not */
+      mid.append(B(where === 'last2' ? '＋ Add' : '＋ Add file'), B(where === 'last2' ? 'Remove' : 'Remove file', true))
+      foot.insertBefore(mid, done)
+      const R = e => e.getBoundingClientRect()
+      const edit = document.querySelector('#docViewEdit'), nav = document.querySelector('.vn-nav')
+      const m = R(mid), d = R(done), e = edit && R(edit), n = nav && R(nav)
+      return { gapEdit: e ? Math.round(m.left - e.right) : null, gapClose: Math.round(d.left - m.right), sameRow: Math.abs(m.top - d.top) < 4, hitsNav: !!(n && m.right > n.left && m.left < n.right && m.bottom > n.top && m.top < n.bottom), footW: Math.round(R(foot).width) }
+    }
     if (where === 'foot') {
       const foot = document.querySelector('#docViewPop .airpop-foot')
       const row = document.createElement('div'); row.className = 'vf-row'; row.append(B('＋ Add file'), B('Remove file', true))
@@ -318,9 +331,9 @@ async function shoot(ctx) {
     await mark(p, [['.vn-title', '1']])
     await clip(p, `v-list-${k}-puck`)
     await mark(p, [])
-    if (k === 'range') for (const [w, n] of [['foot', 'A'], ['top', 'B']]) {
+    if (k === 'range') for (const [w, n] of [['foot', 'A'], ['top', 'B'], ['last', 'C'], ['last2', 'C2']]) {
       note(`list-${k}`, `files ${n}: ` + JSON.stringify(await fileButtons(p, w)))
-      await mark(p, [[w === 'foot' ? '.vf-row' : '.docview-nav', '1']])
+      await mark(p, [[w === 'top' ? '.docview-nav' : '.vf-row', '1']])
       await clip(p, `v-list-${k}-files${n}`)
       await mark(p, [])
     }
