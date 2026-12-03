@@ -119,6 +119,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ## Not built yet
 - Marriage, maternity, shared parental, no-pay maternity and adoption leave join the whole app as kinds of leave — the Leave War's windows and Balances, the Inputs page and its window, the schedule — each a short code clashing with none the app uses; FCL, CL and PL stay; built once the multi-squadron work is complete — [LW-LEAVE-KINDS] [D3201, D3202].
+- Their codes: MRL marriage, MAT maternity, NPM no-pay maternity, SPL shared parental, ADL adoption leave [D3204].
 - An entry saved for a person id that names nobody waits for the database step, where every entry must point at a real person record; no guard before then [D2315].
 - In the "New leave war" window the Name fills itself from the dates picked, in the periods' own form ("JAN - MAR 27", one month "JAN 27", "DEC 26 - FEB 27" across a year's end), and follows the dates whenever they change; a name typed by hand is kept, an emptied box follows again (the agent's readings); built on pull request 801 — [LW-WAR-AUTONAME] [D2158].
 - The app was looked over for every place where a tap makes the control just tapped, or the one to tap next, move, each place shown to him with its picture before it changes; only the war's below-zero line ("Tap the same leave again to go ahead") is fixed, the line now just above the leave buttons — every other place stays as it is, its design fine, the Delete question of the several-people window among them — [LW-BELOW-ZERO-JUMP] [D2030, D2031, D2037].
