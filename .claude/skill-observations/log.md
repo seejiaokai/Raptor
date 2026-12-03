@@ -2187,3 +2187,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The session began in one worktree and was asked to work in another checkout. Starting a named preview whose launch entry used a relative folder ran it against the first worktree (no installed packages there), so it failed; it would have served the wrong build if packages had been there. A temporary entry with absolute paths to the second checkout worked, and its served bundle name was checked against that checkout's build.
 **Suggested improvement:** When a job's checkout is not the session's own folder, the step that starts the app adds a temporary launch entry with absolute paths to that checkout, confirms the served bundle name matches that checkout's build before drawing, and removes the entry at the end.
 **Principle:** A named launch configuration resolves relative paths from where the session started, not from where the work is; point at the work by absolute path and verify what is served.
+
+### Observation 1155: A drawing that rewrites the app's own screen parts breaks the app when the window closes
+
+**Status:** OPEN
+**Date:** 3 Dec 26
+**Session context:** chat 235 — drawing a proposed change to a pop-up window on the real app, the proposal injected into the page before each picture
+**Skill:** New skill candidate: drawing a proposal on the real app
+**Type:** open-source
+**Phase/Area:** injecting the proposed parts into a page the app's own framework draws
+
+**Issue:** The first picture came out right, but the drawing script had replaced the text of the window's title and inserted buttons into its footer. When the script then closed the window, the framework tried to remove parts it no longer recognised, threw an error, and every later step of the run failed on a broken page.
+**Suggested improvement:** A drawing script never rewrites an element the app draws: it hides the original and adds its own element beside it, and before any close, page change or other app action it removes everything it added and un-hides the original. A page-error count of zero is checked at the end of every run.
+**Principle:** When drawing a mock-up into a live app, add beside the app's elements and undo before handing control back; never mutate what the app's renderer owns.
