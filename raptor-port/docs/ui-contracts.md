@@ -1816,7 +1816,8 @@ window reads that version's wave (`airWaves` → `engine/publish.ts daySnapOf`),
 the version no longer resolves (an unpublish, an undo). `airEditable()` is false while a version is carried, so no typing
 box, ✕, Add row or Done, an admin's included. Live faces carry none and read the working copy as before: Edit Schedule's
 working copy (editable for an admin), View-only's "Working draft — not issued" (read only, D1647), the Scheduler Board's
-live day; the board's look still shows the word, not a button (D3014). Before this the window read the live day by the
+live day; Edit Schedule's look back keeps the button, opening that version's traffic read only (his D3163, question T1
+answered A); the board's look still shows the word, not a button (D3014). Before this the window read the live day by the
 wave's place, so a member on the issued face read traffic typed for the next amendment. **The window also closes the moment
 the face behind it stops showing its version** (chat 240's code reads, Fable F1 and a fresh Opus): `html.ts airFaceVer`
 names the version each face shows now — the builders' own cases — and `Modals.tsx airGo` finds nothing when the window's

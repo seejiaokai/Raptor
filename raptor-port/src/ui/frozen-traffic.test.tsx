@@ -10,7 +10,7 @@
      T3  an admin on View-only's "Working draft — not issued" → the working copy's line (that face is live);
      T4  an admin on Edit Schedule's working copy → the live line, typing boxes and all (unchanged);
      T5  an admin on Edit Schedule's look at the Original → the Original's line, read only — no typing box, no ✕, no
-         Add row, no Done (his question T1, answer A recommended; the window as View-only draws it);
+         Add row, no Done (his D3163, question T1 answered A; the window as View-only draws it);
      T6  the version gone while the window is open (an unpublish) → the window closes;
      T7–T9 the face behind an open window turned live ↔ a look back, or View-only's issued ↔ working draft → it closes
          (chat 240's code reads: Fable F1, the fresh Opus's finding 1).
