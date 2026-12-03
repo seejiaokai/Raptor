@@ -53,6 +53,7 @@ figcaption b { font-family: var(--display); }
 body.dev-p .d, body.dev-d .p { display: none; }
 .settled { color: var(--muted); }
 #ov { position: fixed; inset: 0; z-index: 50; background: rgba(5,8,12,.94); display: flex; flex-direction: column; }
+#ov[hidden] { display: none; }
 #ov .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #e8edf2;
   padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
 #ov .cap { font-size: .9rem; min-width: 0; }
@@ -65,11 +66,15 @@ body.dev-p .d, body.dev-d .p { display: none; }
 <p class="lede">Drawn as G: Fable’s version of your idea F, as you asked (“assuming we are going with the G idea”). Every picture is the real app with demo people, one tap after another; G’s buttons are drawn in before each picture. Nothing is built yet. Tap any picture to zoom.</p>
 
 <div class="q now">
-  <b>Nothing waits on you here: you answered “all as recommended” on 4 Dec, and every answer below is recorded.</b> M is for later, as its own question once the file window is built. Next: the medical entry’s window, then the plan for the build.
+  <b>What to look at now: one question.</b>
   <ul>
-    <li class="fresh"><span class="tag-new">New</span><b>Fixed, as you asked first:</b> Next no longer moves. The window now keeps one height for the whole visit, so Next stays on the same spot from Cutter to Dash, after a removal, and on to Diesel. <a href="#still">See it</a></li>
-    <li class="fresh"><span class="tag-new">New</span><b>L</b>: one rule for keeping a change: kept at once everywhere, Remove always asks first? <span class="rec">Recommended: yes.</span> <a href="#ql">L</a></li>
-    <li class="fresh"><span class="tag-new">New</span><b>M</b>: Approve and Refuse inside the file window on Approvals, now or later? <span class="rec">Recommended: later.</span> <a href="#qm">M</a></li>
+    <li class="fresh"><span class="tag-new">New</span><b>N</b>: on a medical entry’s file window, what goes on the line under the title? <span class="rec">Recommended: B, four short words of what the person may do.</span> <a href="#qn">N</a></li>
+  </ul>
+  <p>Everything else on this page was answered “all as recommended” on 4 Dec and is recorded. M is for later, as its own question once the file window is built.</p>
+  <ul>
+    <li><b>Fixed, as you asked first:</b> Next no longer moves. The window now keeps one height for the whole visit, so Next stays on the same spot from Cutter to Dash, after a removal, and on to Diesel. <a href="#still">See it</a></li>
+    <li><b>L</b>: one rule for keeping a change: kept at once everywhere, Remove always asks first? <span class="rec">Recommended: yes.</span> <a href="#ql">L</a></li>
+    <li><b>M</b>: Approve and Refuse inside the file window on Approvals, now or later? <span class="rec">Recommended: later.</span> <a href="#qm">M</a></li>
     <li><b>G</b>: build the file window this way, as the steps below show? <span class="rec">Recommended: yes.</span> <a href="#qg">G</a></li>
     <li><b>H</b>: swipe sideways on a file to go to the leave’s next file? <span class="rec">Recommended: yes.</span> <a href="#qh">H</a></li>
     <li><b>J</b>: Previous and Next on every list, and never in a window opened from one entry? <span class="rec">Recommended: yes.</span> <a href="#qj">J</a></li>
@@ -85,8 +90,21 @@ body.dev-p .d, body.dev-d .p { display: none; }
   <span>The same steps, drawn at each size</span>
 </div>
 
-<div class="flow fresh" id="still">
-  <h3><span class="tag-new">New</span>Next stays put: the window keeps one height</h3>
+<div class="q fresh" id="qn"><span class="tag-new">New</span><span class="num">N</span><b>A medical entry’s file window: what goes on the line under the title?</b>
+  <p><b>When:</b> Saber opens the paperclip on Zenith’s medical entry (ATT B, 15–19 Jun) from the Inputs list to check the certificate. A few times a week.</p>
+  <p><b>Today:</b> the title is words, and the line under it starts with the kind’s long description, then the remark. You already ruled, for leave, that the code becomes its coloured box and the kind’s long words go. On the grid, ATT B’s box reads just “B” and ATT C’s just “C”, so the question is whether a lone letter is enough here.</p>
+  <div class="steps" data-s="f8-attb-today:Today. Zenith’s ATT B: “medically down — no flying, may still work — Grounded — may still work”."></div>
+  <div class="q"><span class="num">A</span><b>As leave: the long words go; the line keeps only the remark and the file’s name.</b>
+    <p>The same rule as leave and as the Leave War’s day list. But when nobody typed a remark (Grit’s, below), the line is empty and the window shows only the red “C”.</p>
+    <div class="steps" data-s="f8-attb-a:1. Zenith: the remark “Grounded — may still work” says it, because whoever filed it typed it.|f8-attc-a0:2. Grit’s ATT C with no remark: only the red “C”."></div></div>
+  <div class="q"><span class="num">B</span><b>Four short words of what the person may do, then the remark.</b>
+    <p>“No flying, may still work” for B and “Cannot report to work” for C, in place of today’s eight words; “medically down —” goes. Only B and C get them, because their box is one letter; OML and HL keep their code in the box with no words, as leave does.</p>
+    <div class="steps" data-s="f8-attb-b:1. Zenith: “No flying, may still work · Grounded — may still work”.|f8-attc-b0:2. Grit with no remark: “Cannot report to work”."></div></div>
+  <p>B is an exception to your rule that a box never has the kind’s description beside it (made on the Leave War’s day list). It applies to this window only, for B and C only.</p>
+  <p class="rec">Recommended: B. Whether a man may still work is the one thing a scheduler needs from a medical entry, and a lone letter does not say it when the remark is empty.</p></div>
+
+<div class="flow" id="still">
+  <h3>Next stays put: the window keeps one height</h3>
   <p class="when">Before, the window grew and shrank with what it held (the “‹ 1 of 3 ›” row only with two or more files, the “Placed by” line only in some places). On a phone, after Saber removed Dash’s second file, the window got shorter and Next jumped about 37 points. Now the window is always the same height; the file’s box takes up the difference, and the lines above it keep their places even when they are empty.</p>
   <div class="steps" data-s="f1-04-dash:1. Dash’s leave with 2 files: “‹ 1 of 2 ›” shown.|f1-06-dash-after-remove:2. After the removal, 1 file: the “‹ 1 of 2 ›” row is gone, but its space is kept. The window, the file’s box and Next have not moved."></div>
   <p>Measured on every step of every page above, on a phone and a desktop: the window, the file’s box and Next stay on exactly the same spot through each visit.</p>
@@ -138,21 +156,21 @@ body.dev-p .d, body.dev-d .p { display: none; }
     <li>One file window everywhere. Each button is there only for whoever may use it. No Close button: the ✕ at the top, or a tap outside, closes it.</li>
     <li>Remove on the left, ＋ Add on the right, as the input’s own window has Delete on the left and Save on the right.</li>
     <li>On a phone, ‹ Previous · Input 8 of 9 · Next › is the bottom row, so Next never moves under your thumb. On a desktop, one row: Remove left, Previous and Next in the middle, Edit input and ＋ Add right.</li>
-    <li class="fresh"><span class="tag-new">New</span>The window keeps one height for the whole visit, so Next stays on the same spot from one input to the next (<a href="#still">shown above</a>).</li>
+    <li>The window keeps one height for the whole visit, so Next stays on the same spot from one input to the next (<a href="#still">shown above</a>).</li>
     <li>Where a Save is behind the window (B), Save keeps a change and Cancel puts it back, and Remove asks nothing. Where there is none (A, E, F), the change is kept at once and Remove asks “Remove this file?” first.</li>
     <li>After Edit input, Save or Cancel brings you back to the file window on the same input (A, step 7).</li>
   </ul>
   <p>Not yet checked: whether the top bar’s Undo brings a removed file back. The question at Remove keeps it safe either way.</p>
   <p class="rec">Recommended: yes.</p></div>
 
-<div class="q fresh" id="ql"><span class="tag-new">New</span><span class="num">L</span><b>One rule for keeping a change: kept at once everywhere, and Remove always asks first?</b>
+<div class="q" id="ql"><span class="num">L</span><b>One rule for keeping a change: kept at once everywhere, and Remove always asks first?</b>
   <p><b>When:</b> Saber removes a wrong letter, sometimes from the Inputs list (<a href="#list">A, step 5</a>) and sometimes from inside Cutter’s own window (<a href="#own">B, step 3</a>). A few times a week.</p>
   <p><b>Today’s drawing (G) has two ways that look the same:</b> from a list or the Leave War, a removal is kept at once and Remove asks first; from inside an input’s own window, Remove asks nothing and the removal waits for that window’s Save, so Cancel puts the file back. The window gives no sign which way it is working.</p>
   <p><b>Yes, one rule:</b> a file added or removed is kept the moment you do it, wherever you are, and Remove always asks “Remove this file?” first. You never have to remember which window you came from. What changes: Cancel in an input’s own window no longer brings a removed file back (it still undoes the dates and the other boxes); the question at Remove is the safety instead. This replaces Q3 and G’s fourth point.</p>
   <p><b>No:</b> keep G’s two ways, as drawn.</p>
   <p class="rec">Recommended: yes, one rule.</p></div>
 
-<div class="q fresh" id="qm"><span class="tag-new">New</span><span class="num">M</span><b>Approve and Refuse inside the file window on Approvals: now, or as a question of its own later?</b>
+<div class="q" id="qm"><span class="num">M</span><b>Approve and Refuse inside the file window on Approvals: now, or as a question of its own later?</b>
   <p><b>When:</b> an approver works down 20 waiting leaves, opening each one’s letter before approving it (<a href="#appr">D</a>).</p>
   <p>Today they open the letter, close the window, find the line again and press Approve, 20 times over. With the buttons inside, Refuse on the left and Approve on the right, Approve would move straight on to the next leave. It changes how leave gets approved, so it needs its own drawing and its own check of who may approve what.</p>
   <p class="rec">Recommended: later, as its own question once the file window is built.</p></div>

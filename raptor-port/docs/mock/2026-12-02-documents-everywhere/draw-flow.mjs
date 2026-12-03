@@ -28,6 +28,7 @@ const CSS = `
 .vn-title{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 .vn-box{display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:34px;padding:0 4px;border-radius:4px;box-sizing:border-box;font-size:11px;font-weight:700;background:rgba(var(--h),var(--fill));color:var(--bx-ink);box-shadow:inset 0 0 0 1px rgba(var(--h),.85)}
 .vn-box.k-ll{--h:var(--k-ll);--bx-ink:var(--k-ll-ink);--fill:var(--k-ll-fill)}
+.vn-box.k-med{--h:var(--k-med);--bx-ink:var(--k-med-ink);--fill:var(--k-med-fill)}
 .g-row{display:flex;justify-content:space-between;align-items:center;flex:1 1 100%}
 .g-foot{display:flex;flex-direction:column;gap:10px;width:100%;position:relative}
 .g-foot.g-desk{flex-direction:row;justify-content:space-between;align-items:center}
@@ -170,7 +171,7 @@ async function gTitle(p, pid) {
     { const box = document.querySelector('#docViewPop .docviewbox'), pb = document.createElement('button'); pb.className = 'abtn'; pb.textContent = '‹'; pb.style.cssText = 'position:absolute;visibility:hidden'; box.appendChild(pb); box.style.setProperty('--g-nav-h', Math.ceil(pb.getBoundingClientRect().height) + 'px'); pb.remove() }
     const t = document.createElement('b'); t.className = 'vn-title'
     const w = document.createElement('span'); if (html) w.innerHTML = html; else w.textContent = who
-    const bx = document.createElement('span'); bx.className = 'vn-box' + (code === 'LL' ? ' k-ll' : ''); bx.textContent = code
+    const bx = document.createElement('span'); bx.className = 'vn-box' + (code === 'LL' ? ' k-ll' : ['ATT B', 'ATT C', 'OML', 'HL'].includes(code) ? ' k-med' : ''); bx.textContent = ({ 'ATT B': 'B', 'ATT C': 'C' })[code] || code /* as the grid's box reads (codes.ts MEDICAL_SHORT) */
     const r = document.createElement('span'); r.textContent = rest
     t.append(w, bx, r); t0.after(t)
     const s0 = document.querySelector('.docview-sub')
@@ -377,6 +378,60 @@ async function setup(ctx) {
   await sleep(800); await m.close()
 }
 
+/* ---- chat 245: the medical entry's window (D3152's open part) — the line under the title, three ways: today (the
+   app's own), A (the kind's long words gone, as leave: the remark and the file's name), B (short words of what the
+   person may do, the "medically down —" gone). Cropped to the top of the window, the part the question is about. ---- */
+const MEDNAME = { 'ATT B': 'medically down — no flying, may still work', 'ATT C': 'medically down — cannot report to work' }
+const MEDSHORT = { 'ATT B': 'No flying, may still work', 'ATT C': 'Cannot report to work' }
+async function grabPuckByName(p, cs) {
+  return p.evaluate(cs => {
+    const all = [...document.querySelectorAll('.puck')]
+    const e = all.find(x => x.getBoundingClientRect().width > 0 && x.textContent.trim().startsWith(cs)) || all.find(x => x.textContent.trim().startsWith(cs))
+    if (!e) return null
+    const c = e.cloneNode(true); c.removeAttribute('tabindex'); c.classList.add('sm'); c.classList.remove('warn', 'hard', 'note', 'sel', 'on')
+    ;[...c.classList].filter(k => /^box/.test(k)).forEach(k => c.classList.remove(k)); c.querySelectorAll('.lchip').forEach(x => x.remove())
+    return { id: e.dataset.person, html: c.outerHTML }
+  }, cs)
+}
+async function medSub(p, mode, code) {
+  return p.evaluate(([mode, name, short]) => {
+    const s0 = document.querySelector('#docViewPop .docview-sub'), s1 = document.querySelector('#docViewPop .vn-sub')
+    let rest = s0.textContent.trim()
+    if (rest.toLowerCase().startsWith(name.toLowerCase())) rest = rest.slice(name.length).replace(/^\s*—\s*/, '')
+    if (mode === 'A0') { s1.textContent = ' '; return { today: s0.textContent.trim(), now: '(no remark typed: the line is empty)' } }
+    if (mode === 'B0') { s1.textContent = ''; const b = document.createElement('b'); b.style.cssText = 'color:var(--ink);font-weight:600'; b.textContent = short; s1.append(b); return { today: s0.textContent.trim(), now: short } }
+    if (mode === 'A') s1.textContent = rest || ' '
+    else { s1.textContent = ''; const b = document.createElement('b'); b.style.cssText = 'color:var(--ink);font-weight:600'; b.textContent = short; s1.append(b, document.createTextNode(rest ? ' · ' + rest.replace(/^·\s*/, '') : '')) }
+    return { today: s0.textContent.trim(), now: s1.textContent }
+  }, [mode, MEDNAME[code], MEDSHORT[code]])
+}
+const TOP = [`${VIEW} .airpop-head`, `${VIEW} .docview-body > .docview-sub:not(.vf-gone)`, `${VIEW} .docview-placed`, `${VIEW} .docview-nav`]
+async function flowMedical(p) {
+  const T = 'f8'
+  await toWar(p)
+  for (const cs of ['Zenith', 'Grit']) { const g = await grabPuckByName(p, cs); note(T, `puck ${cs}: ${!!g}`); if (g) { PUCKS[g.id] = g.html; NAMES[cs] = g.id } }
+  await toList(p)
+  const lines = await numberLines(p, LINE, CLIP, { only: ['Dental surgery', 'Brother wedding', 'Family day', 'Moving house'] })
+  await mark(p, [])
+  for (const [code, word, k0] of [['ATT B', 'Grounded', 1], ['ATT C', 'ATT C', 4]]) {
+    const k = (await kOf(p, LINE, CLIP, word)) || k0
+    await openK(p, LINE, CLIP, k)
+    const f = await vfacts(p); note(T, `${code}: ${JSON.stringify(f)}`)
+    if (!f.title.includes(code)) { note(T, `WRONG INPUT for ${code}: ${f.title}`); await closeViewer(p); continue }
+    const slug = code === 'ATT B' ? 'attb' : 'attc'
+    if (code === 'ATT B') {
+      /* today's app wraps the line; the drawing's one-line rule (G) is lifted for this one picture */
+      await p.evaluate(() => { const s = document.createElement('style'); s.id = 'cd-today'; s.textContent = '#docViewPop .docview-sub{white-space:normal !important;overflow:visible !important;min-height:0 !important}'; document.head.appendChild(s) })
+      await shot(p, `${T}-${slug}-today`, [`${VIEW} .airpop-head`, `${VIEW} .docview-sub`, `${VIEW} .docview-placed`, `${VIEW} .docview-nav`])
+      await p.evaluate(() => document.getElementById('cd-today')?.remove())
+    }
+    const pid = NAMES[f.title.split(' · ')[0]] || null
+    await gTitle(p, pid); await gFoot(p, 'A', { k, n: lines.n })
+    for (const mode of code === 'ATT C' ? ['A', 'B', 'A0', 'B0'] : ['A', 'B']) { note(T, `${code} ${mode}: ${JSON.stringify(await medSub(p, mode, code))}`); await shot(p, `${T}-${slug}-${mode.toLowerCase()}`, TOP) }
+    await closeViewer(p)
+  }
+}
+
 /* ---- the flows ---- */
 async function flowInputsList(p) {
   /* F1 — the Inputs list, a scheduler (who may change every input) */
@@ -505,6 +560,7 @@ try {
   if (want('f3')) await step('f3 own window', () => flowOwnWindow(p))
   if (want('f4')) await step('f4 calendar', () => flowCalendar(p))
   if (want('f5')) await step('f5 approvals', () => flowApprovals(p))
+  if (want('f8')) await step('f8 medical', () => flowMedical(p))
   await p.close()
   if (want('f6') || want('f7')) await flowMember(ctx)
   console.log('\nDONE')
