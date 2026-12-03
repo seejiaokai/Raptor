@@ -1,0 +1,133 @@
+tf-walk-c-g1 v3 P 2026-12-03T09:37:30.160Z
+  fixture: SODB slot: a:0.0.+
+  fixture: armed: a:0.0.+
+  fixture: SODB row now: {"prog":"SODB","str":"0745","end":"0815","rid":"rs130720260x0","who":"allavail"}
+  fixture: publish ORIG: {"published":true,"cls":"dbeak ","note":["DTRelayIW","Monday published and approved"]}
+  fixture: publish AL1: {"published":true,"cls":"dbeak dalpub","note":["DTRelayIW","Published AL1 · 1 item on Mon only · approved by Saber"]}
+  fixture: SODB name: focus was SPAN:SODB; now "SODBSODB RENAMED"
+  fixture: SODB start: focus was SPAN:07:45; now "07:50"
+  fixture: stores popup chips: 6
+  fixture: VL jet stores now: {"tk2":true,"tpod":false,"nav":false,"bombs":""}
+fixture {"w":["WAVE 1:AL1 ONE|ORIG ONE B|DRAFT ONE","WAVE 2:ORIG TWO|DRAFT TWO"],"ok":true}
+FACE VI-admin
+  head: Monday | Jul 13 · Today | AL1 | 4 X 4 | i | SIGNED
+  picture: 01-VI-admin-face.png
+  VI-admin · traffic: pressed. opened=["#airpop.airpop.air-below «Traffic · WAVE 1 ✕ AL1 ONE ORIG ONE B»"] AIR={"t":"Traffic · WAVE 1","read":["AL1 ONE","ORIG ONE B"],"inputs":[],"x":0,"add":false,"done":false} armed=none(was none) wrote=false pics=02-VI-admin-traffic-tap.png,03-VI-admin-traffic.png
+  VI-admin · count: pressed. opened=[".availwin.front «⠿ SODB Jul 13 · 07:45–08:15 ✕ Who’s available 43 PILOTS · 27 Reaper IR Anvil IP Blade IP Cinch IP Cobra IP Comet IP Forge IP Havoc IP Hunter IP C Piston IP Conf»"] armed=none(was none) wrote=false pics=04-VI-admin-count-tap.png,05-VI-admin-count.png
+  VI-admin · dayinfo: pressed. opened=["#dayPop.airpop.air-below «Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING MONDAY AL1 1 item WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 »"] armed=none(was none) wrote=false pics=06-VI-admin-dayinfo-tap.png,07-VI-admin-dayinfo.png
+  VI-admin · input-label: NOT DRAWN (0 in markup, none shown)
+  VI-admin · input-row-title: pressed. opened=[] armed=none(was none) wrote=false pics=08-VI-admin-input-row-title-tap.png,09-VI-admin-input-row-title.png
+  VI-admin · sans-card: NOT DRAWN (0 in markup, none shown)
+  VI-admin · stores-C: NOT DRAWN (0 in markup, none shown)
+  VI-admin · stores-chip: pressed. opened=[] armed=none(was none) wrote=false pics=10-VI-admin-stores-chip-tap.png,11-VI-admin-stores-chip.png
+  VI-admin · in-time: NOT DRAWN (0 in markup, none shown)
+  VI-admin · wave-grip: NOT DRAWN (0 in markup, none shown)
+  VI-admin · seat-puck: pressed. opened=[] armed=none(was none) wrote=false pics=12-VI-admin-seat-puck-tap.png,13-VI-admin-seat-puck.png
+  VI-admin · warnbar: pressed. opened=[] armed=none(was none) wrote=false pics=14-VI-admin-warnbar-tap.png,15-VI-admin-warnbar.png
+  VI-admin · warning line: pressed "Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55–18:55 & VL BFM (step 18:45, T" wrote=false pic=16-VI-admin-warning-line.png
+  VI-admin · warning-hide-x: NOT DRAWN (0 in markup, none shown)
+FACE VW-admin
+  head: Monday | Jul 13 · Today | AL1 | Not yet signed | 4 X 4 | 5 pending
+  picture: 17-VW-admin-face.png
+  VW-admin · traffic: pressed. opened=["#airpop.airpop.air-below «Traffic · WAVE 1 ✕ AL1 ONE ORIG ONE B DRAFT ONE»"] AIR={"t":"Traffic · WAVE 1","read":["AL1 ONE","ORIG ONE B","DRAFT ONE"],"inputs":[],"x":0,"add":false,"done":false} armed=none(was none) wrote=false pics=18-VW-admin-traffic-tap.png,19-VW-admin-traffic.png
+  VW-admin · count: pressed. opened=[".availwin.front «⠿ SODBSODB RENAMED Jul 13 · 07:50–08:15 ✕ Who’s available 43 PILOTS · 27 Reaper IR Anvil IP Blade IP Cinch IP Cobra IP Comet IP Forge IP Havoc IP Hunter IP C Pi»"] armed=none(was none) wrote=false pics=20-VW-admin-count-tap.png,21-VW-admin-count.png
+  VW-admin · dayinfo: pressed. opened=["#dayPop.airpop.air-below «Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 5 unpublished edits AL VERSIONS COVERING MONDAY AL1 1 item WHAT THIS DAY IS TASKING Waves 2 Formations»"] armed=none(was none) wrote=false pics=22-VW-admin-dayinfo-tap.png,23-VW-admin-dayinfo.png
+  VW-admin · input-label: NOT DRAWN (0 in markup, none shown)
+  VW-admin · input-row-title: pressed. opened=[] armed=none(was none) wrote=false pics=24-VW-admin-input-row-title-tap.png,25-VW-admin-input-row-title.png
+  VW-admin · sans-card: NOT DRAWN (0 in markup, none shown)
+  VW-admin · stores-C: NOT DRAWN (0 in markup, none shown)
+  VW-admin · stores-chip: pressed. opened=[] armed=none(was none) wrote=false pics=26-VW-admin-stores-chip-tap.png,27-VW-admin-stores-chip.png
+  VW-admin · in-time: NOT DRAWN (0 in markup, none shown)
+  VW-admin · wave-grip: NOT DRAWN (0 in markup, none shown)
+  VW-admin · seat-puck: pressed. opened=[] armed=none(was none) wrote=false pics=28-VW-admin-seat-puck-tap.png,29-VW-admin-seat-puck.png
+  VW-admin · warnbar: pressed. opened=[] armed=none(was none) wrote=false pics=30-VW-admin-warnbar-tap.png,31-VW-admin-warnbar.png
+  VW-admin · warning line: pressed "Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55–18:55 & VL BFM (step 18:45, T" wrote=false pic=32-VW-admin-warning-line.png
+  VW-admin · warning-hide-x: NOT DRAWN (0 in markup, none shown)
+FACE EL-live
+  head: Monday | Jul 13 · Today | Templates | Live working copy | ▾ | AL1
+  picture: 33-EL-live-face.png
+  EL-live · traffic: pressed. opened=["#airpop.airpop.air-below «Traffic · WAVE 1 ✕ ✕ ✕ ✕ Add row Done»"] AIR={"t":"Traffic · WAVE 1","read":[],"inputs":["AL1 ONE","ORIG ONE B","DRAFT ONE"],"x":3,"add":true,"done":true} armed=none(was none) wrote=false pics=34-EL-live-traffic-tap.png,35-EL-live-traffic.png
+  EL-live · count: pressed. opened=[".availwin.front «⠿ SODBSODB RENAMED Jul 13 · 07:50–08:15 ✕ Who’s available 43 PILOTS · 27 Reaper IR Anvil IP Blade IP Cinch IP Cobra IP Comet IP Forge IP Havoc IP Hunter IP C Pi»"] armed=none(was none) wrote=false pics=36-EL-live-count-tap.png,37-EL-live-count.png
+  EL-live · dayinfo: pressed. opened=["#dayPop.airpop.air-below «Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 5 unpublished edits AL VERSIONS COVERING MONDAY AL1 1 item WHAT THIS DAY IS TASKING Waves 2 Formations»"] armed=none(was none) wrote=false pics=38-EL-live-dayinfo-tap.png,39-EL-live-dayinfo.png
+  EL-live · input-label: pressed. opened=["#inpEditPop.airpop «Tally · 13 Jul ✕ PERSON TYPE AVAILABILITY Fly OFT AMT DURATION ALL DAY AM PM CUSTOM DOCUMENT Document REMARKS Placed by Tally · 20 Jun 26, 13:38 To change its d»"] armed=none(was none) wrote=false pics=40-EL-live-input-label-tap.png,41-EL-live-input-label.png
+  EL-live · input-row-title: pressed. opened=[] armed=none(was none) wrote=false pics=42-EL-live-input-row-title-tap.png,43-EL-live-input-row-title.png
+  EL-live · sans-card: pressed. opened=["#inpEditPop.airpop «Tally · 13 Jul ✕ PERSON TYPE AVAILABILITY Fly OFT AMT DURATION ALL DAY AM PM CUSTOM DOCUMENT Document REMARKS Placed by Tally · 20 Jun 26, 13:38 To change its d»"] armed=none(was none) wrote=false pics=44-EL-live-sans-card-tap.png,45-EL-live-sans-card.png
+  EL-live · stores-C: pressed. opened=[".stmenu.wavemenu «STORES CONFIGURATION TPOD 2 TKS NAV N/C 3 TKS CL»"] armed=none(was none) wrote=false pics=46-EL-live-stores-C-tap.png,47-EL-live-stores-C.png
+  EL-live · stores-chip: pressed. opened=[] armed=none(was none) wrote=false pics=48-EL-live-stores-chip-tap.png,49-EL-live-stores-chip.png
+  EL-live · in-time: pressed. opened=[] armed=none(was none) wrote=true pics=50-EL-live-in-time-tap.png,51-EL-live-in-time.png
+    WRITE: before 17256b after 17291b
+  EL-live · wave-grip: pressed. opened=[] armed=none(was none) wrote=false pics=52-EL-live-wave-grip-tap.png,53-EL-live-wave-grip.png
+  EL-live · seat-puck: pressed. opened=[] armed=none(was none) wrote=false pics=54-EL-live-seat-puck-tap.png,55-EL-live-seat-puck.png
+  EL-live · warnbar: pressed. opened=[] armed=none(was none) wrote=false pics=56-EL-live-warnbar-tap.png,57-EL-live-warnbar.png
+  EL-live · warning line: pressed "Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55–18:55 & VL BFM (step 18:45, T" wrote=false pic=58-EL-live-warning-line.png
+  EL-live · warning-hide-x: pressed. opened=["#toastEl. «Warning hidden: no flag, not counted. It stays hidden while the same man is on the same two items, even if their times change.»"] armed=none(was none) wrote=true pics=59-EL-live-warning-hide-x-tap.png,60-EL-live-warning-hide-x.png
+    WRITE: before 17291b after 17283b
+FACE ELOOK-orig
+  head: Monday | Jul 13 · Today |  Original | ▾ | AL1 | 4 X 4
+  picture: 61-ELOOK-orig-face.png
+  ELOOK-orig · traffic: pressed. opened=["#airpop.airpop.air-below «Traffic · WAVE 1 ✕ ORIG ONE ORIG ONE B»"] AIR={"t":"Traffic · WAVE 1","read":["ORIG ONE","ORIG ONE B"],"inputs":[],"x":0,"add":false,"done":false} armed=none(was none) wrote=false pics=62-ELOOK-orig-traffic-tap.png,63-ELOOK-orig-traffic.png
+  ELOOK-orig · count: pressed. opened=[".availwin.front «⠿ SODB Jul 13 · 07:45–08:15 ✕ Who’s available 43 PILOTS · 27 Reaper IR Anvil IP Blade IP Cinch IP Cobra IP Comet IP Forge IP Havoc IP Hunter IP C Piston IP Conf»"] armed=none(was none) wrote=false pics=64-ELOOK-orig-count-tap.png,65-ELOOK-orig-count.png
+  ELOOK-orig · dayinfo: pressed. opened=["#dayPop.airpop.air-below «Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED · at Original AL VERSIONS COVERING MONDAY AL1 1 item WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lin»"] armed=none(was none) wrote=false pics=66-ELOOK-orig-dayinfo-tap.png,67-ELOOK-orig-dayinfo.png
+  ELOOK-orig · input-label: NOT DRAWN (0 in markup, none shown)
+  ELOOK-orig · input-row-title: pressed. opened=[] armed=none(was none) wrote=false pics=68-ELOOK-orig-input-row-title-tap.png,69-ELOOK-orig-input-row-title.png
+  ELOOK-orig · sans-card: NOT DRAWN (0 in markup, none shown)
+  ELOOK-orig · stores-C: NOT DRAWN (0 in markup, none shown)
+  ELOOK-orig · stores-chip: pressed. opened=[] armed=none(was none) wrote=false pics=70-ELOOK-orig-stores-chip-tap.png,71-ELOOK-orig-stores-chip.png
+  ELOOK-orig · in-time: NOT DRAWN (0 in markup, none shown)
+  ELOOK-orig · wave-grip: NOT DRAWN (0 in markup, none shown)
+  ELOOK-orig · seat-puck: pressed. opened=[] armed=none(was none) wrote=false pics=72-ELOOK-orig-seat-puck-tap.png,73-ELOOK-orig-seat-puck.png
+  ELOOK-orig · warnbar: pressed. opened=[] armed=none(was none) wrote=false pics=74-ELOOK-orig-warnbar-tap.png,75-ELOOK-orig-warnbar.png
+  ELOOK-orig · warning line: pressed "Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55–18:55 & VL BFM (step 18:45, T" wrote=false pic=76-ELOOK-orig-warning-line.png
+  ELOOK-orig · warning-hide-x: NOT DRAWN (0 in markup, none shown)
+FACE BL-live
+  head: undefined
+  picture: 77-BL-live-face.png
+  BL-live · traffic: pressed. opened=["#airpop.airpop.air-below «Traffic · WAVE 1 ✕ ✕ ✕ ✕ Add row Done»"] AIR={"t":"Traffic · WAVE 1","read":[],"inputs":["AL1 ONE","ORIG ONE B","DRAFT ONE"],"x":3,"add":true,"done":true} armed=none(was none) wrote=false pics=78-BL-live-traffic-tap.png,79-BL-live-traffic.png
+  BL-live · count: pressed. opened=[".availwin.front «⠿ SODBSODB RENAMED Jul 13 · 07:50–08:15 ✕ Who’s available 43 PILOTS · 27 Reaper IR Anvil IP Blade IP Cinch IP Cobra IP Comet IP Forge IP Havoc IP Hunter IP C Pi»"] armed=none(was none) wrote=false pics=80-BL-live-count-tap.png,81-BL-live-count.png
+  BL-live · dayinfo: pressed. opened=["#dayPop.airpop.air-below «Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 7 unpublished edits AL VERSIONS COVERING MONDAY AL1 1 item WHAT THIS DAY IS TASKING Waves 2 Formations»"] armed=none(was none) wrote=false pics=82-BL-live-dayinfo-tap.png,83-BL-live-dayinfo.png
+  BL-live · input-label: pressed. opened=["#inpEditPop.airpop «Tally · 13 Jul ✕ PERSON TYPE AVAILABILITY Fly OFT AMT DURATION ALL DAY AM PM CUSTOM DOCUMENT Document REMARKS Placed by Tally · 20 Jun 26, 13:38 To change its d»"] armed=none(was none) wrote=false pics=84-BL-live-input-label-tap.png,85-BL-live-input-label.png
+  BL-live · input-row-title: NOT DRAWN (0 in markup, none shown)
+  BL-live · sans-card: pressed. opened=["#inpEditPop.airpop «Tally · 13 Jul ✕ PERSON TYPE AVAILABILITY Fly OFT AMT DURATION ALL DAY AM PM CUSTOM DOCUMENT Document REMARKS Placed by Tally · 20 Jun 26, 13:38 To change its d»"] armed=none(was none) wrote=false pics=86-BL-live-sans-card-tap.png,87-BL-live-sans-card.png
+  BL-live · stores-C: pressed. opened=[".stmenu.wavemenu «STORES CONFIGURATION TPOD 2 TKS NAV N/C 3 TKS CL»"] armed=none(was none) wrote=false pics=88-BL-live-stores-C-tap.png,89-BL-live-stores-C.png
+  BL-live · stores-chip: pressed. opened=[] armed=none(was none) wrote=false pics=90-BL-live-stores-chip-tap.png,91-BL-live-stores-chip.png
+  BL-live · in-time: pressed. opened=[] armed=none(was none) wrote=true pics=92-BL-live-in-time-tap.png,93-BL-live-in-time.png
+    WRITE: before 17295b after 17333b
+  BL-live · wave-grip: pressed. opened=[] armed=none(was none) wrote=false pics=94-BL-live-wave-grip-tap.png,95-BL-live-wave-grip.png
+  BL-live · seat-puck: pressed. opened=[] armed=none(was none) wrote=false pics=96-BL-live-seat-puck-tap.png,97-BL-live-seat-puck.png
+  BL-live · warnbar: NOT DRAWN (0 in markup, none shown)
+  BL-live · warning line: list did not show a line (bar shown: false)
+FACE BLOOK-orig
+  head: undefined
+  picture: 99-BLOOK-orig-face.png
+  BLOOK-orig · traffic: NOT DRAWN (0 in markup, none shown)
+  BLOOK-orig · count: pressed. opened=[".availwin.front «⠿ SODB Jul 13 · 07:45–08:15 ✕ Who’s available 43 PILOTS · 27 Reaper IR Anvil IP Blade IP Cinch IP Cobra IP Comet IP Forge IP Havoc IP Hunter IP C Piston IP Conf»"] armed=none(was none) wrote=false pics=100-BLOOK-orig-count-tap.png,101-BLOOK-orig-count.png
+  BLOOK-orig · dayinfo: NOT DRAWN (0 in markup, none shown)
+  BLOOK-orig · input-label: NOT DRAWN (0 in markup, none shown)
+  BLOOK-orig · input-row-title: NOT DRAWN (0 in markup, none shown)
+  BLOOK-orig · sans-card: pressed. opened=[] armed=none(was none) wrote=false pics=102-BLOOK-orig-sans-card-tap.png,103-BLOOK-orig-sans-card.png
+  BLOOK-orig · stores-C: NOT DRAWN (0 in markup, none shown)
+  BLOOK-orig · stores-chip: pressed. opened=[] armed=none(was none) wrote=false pics=104-BLOOK-orig-stores-chip-tap.png,105-BLOOK-orig-stores-chip.png
+  BLOOK-orig · in-time: NOT DRAWN (0 in markup, none shown)
+  BLOOK-orig · wave-grip: NOT DRAWN (0 in markup, none shown)
+  BLOOK-orig · seat-puck: pressed. opened=[] armed=none(was none) wrote=false pics=106-BLOOK-orig-seat-puck-tap.png,107-BLOOK-orig-seat-puck.png
+  BLOOK-orig · warnbar: NOT DRAWN (0 in markup, none shown)
+  BLOOK-orig · warning line: list did not show a line (bar shown: false)
+errors so far: []
+FACE VI-member
+  head: Monday | Jul 13 · Today | AL1 | 4 X 4 | i | SIGNED
+  picture: 109-VI-member-face.png
+  VI-member · traffic: pressed. opened=["#airpop.airpop.air-below «Traffic · WAVE 1 ✕ AL1 ONE ORIG ONE B»"] AIR={"t":"Traffic · WAVE 1","read":["AL1 ONE","ORIG ONE B"],"inputs":[],"x":0,"add":false,"done":false} armed=none(was none) wrote=false pics=110-VI-member-traffic-tap.png,111-VI-member-traffic.png
+  VI-member · count: pressed. opened=[".availwin.front «⠿ SODB Jul 13 · 07:45–08:15 ✕ Who’s available 43 PILOTS · 27 Reaper IR Anvil IP Blade IP Cinch IP Cobra IP Comet IP Forge IP Havoc IP Hunter IP C Piston IP Conf»"] armed=none(was none) wrote=false pics=112-VI-member-count-tap.png,113-VI-member-count.png
+  VI-member · dayinfo: pressed. opened=["#dayPop.airpop.air-below «Monday · Jul 13 · 4 X 4 ✕ ✓ Published — APPROVED · at AL1 AL VERSIONS COVERING MONDAY AL1 1 item WHAT THIS DAY IS TASKING Waves 2 Formations 4 Aircraft lines 8 »"] armed=none(was none) wrote=false pics=114-VI-member-dayinfo-tap.png,115-VI-member-dayinfo.png
+  VI-member · input-label: NOT DRAWN (0 in markup, none shown)
+  VI-member · input-row-title: pressed. opened=[] armed=none(was none) wrote=false pics=116-VI-member-input-row-title-tap.png,117-VI-member-input-row-title.png
+  VI-member · sans-card: NOT DRAWN (0 in markup, none shown)
+  VI-member · stores-C: NOT DRAWN (0 in markup, none shown)
+  VI-member · stores-chip: pressed. opened=[] armed=none(was none) wrote=false pics=118-VI-member-stores-chip-tap.png,119-VI-member-stores-chip.png
+  VI-member · in-time: NOT DRAWN (0 in markup, none shown)
+  VI-member · wave-grip: NOT DRAWN (0 in markup, none shown)
+  VI-member · seat-puck: pressed. opened=[] armed=none(was none) wrote=false pics=120-VI-member-seat-puck-tap.png,121-VI-member-seat-puck.png
+  VI-member · warnbar: pressed. opened=[] armed=none(was none) wrote=false pics=122-VI-member-warnbar-tap.png,123-VI-member-warnbar.png
+  VI-member · warning line: pressed "Conflict Saber — Conflict: OPS SHARING + NAV SYS BRIEF 17:55–18:55 & VL BFM (step 18:45, T" wrote=false pic=124-VI-member-warning-line.png
+  VI-member · warning-hide-x: NOT DRAWN (0 in markup, none shown)
+errors: []

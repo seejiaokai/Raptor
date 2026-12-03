@@ -2007,7 +2007,8 @@ export function routeClick(e: MouseEvent) {
 
   /* the Traffic button on a wave → the airspace popup */
   const air = t.closest('[data-air]') as HTMLElement | null
-  if (air) { setAirKey(air.dataset.air!); notify(); return }
+  /* the version a frozen face drew the button in, if any — the window reads that version, read only ([TRAFFIC-FROZEN]) */
+  if (air) { setAirKey(air.dataset.air!, air.dataset.airver || null); notify(); return }
 
   /* THE DAY NAME on the EDIT week loads that day's crew into the aircrew panel
      (owner, 15 Aug 26). The panel used to follow only the left-most scrolled

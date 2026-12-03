@@ -196,6 +196,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - The version selector stays put whichever view it shows, desktop and phone; a fresh Fable designs it, Opus the last drawings [D3125]; one standard for where the day head's controls sit on View-only Sched and Edit Schedule; both selectors the app's own button and its darker list, as Edit Schedule's, never the device's [D3129, D3132]; both AL chips kept (head and Signed line); going back as built — [SEL-JUMP] [D3077, D3078, D3079, D3133, D3120, D3122].
 - The head as Fable's standard, "1 pending" left of the selector on a phone [D3133]; everyone, members too, opens older versions, read only [D3134] — [SEL-JUMP].
 - A version opens by the selector or its AL button, PC and phone, finger-sized to the tap on a phone [D3124]; the buttons 22 tall on a phone, 18 on a PC, the tap area kept — [SEL-JUMP] [D3130].
+- The banner on a look at a saved plan also names the plan in use, so nobody briefs off the wrong one; drawn and shown to him first — [PLAN-BANNER-IN-USE] [D3171].
 - The PDF export work is not started until he says so: [PDF-PRINT-TWICE] (his iPhone printing the working copy) and [FLAG-EXPORT] (the published day only, the nicer report) wait for his word [D1644].
 
 ## Insights
@@ -506,7 +507,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - Also, not built: input and holiday lines get it too; the SANS untick's reads "You're SANS again."; a Redo's adds "again"; a Post out date moved earlier gives two lines; "…is no longer a public holiday" opens nothing; two changes, the first in the title [D2561]; bell lines stay instant, no settling time [D2562]; an input's "Deleted" line too, drawn first [D2563].
 
 ### View-only Sched, print and export
-- On View-only Sched the Traffic window is the plain read-only list for everyone, an admin included, as a member sees it there; traffic is edited on Edit Schedule and the Scheduler Board only [D1647].
+- On View-only Sched the Traffic window is the plain read-only list for everyone, an admin included, as a member sees it there; traffic is edited on Edit Schedule and the Scheduler Board only [D1647]; from the issued day or a look back it shows that version's only [D3141]; on Edit Schedule a look back keeps the button, opening that version's traffic read only [D3163]; a look at a saved plan on View-only shows that plan's [D3172].
 - On View-only Sched the next-week preview shows a published day's published version — nothing added, changed or deleted since shows there before it goes out; Edit Schedule's preview keeps the working copy [D1010].
 - The words pass's round 2 stands: View-only Sched's boxed "Draft" goes (the DRAFT tag stays); the peek reads "Next week: click a day to load it"; "· accepted" / "· rejected" once a row, after the name — his "· removed" became "rejected" by D949; "Placeholders · drag in" reads "Placeholders" [D950, D949].
 

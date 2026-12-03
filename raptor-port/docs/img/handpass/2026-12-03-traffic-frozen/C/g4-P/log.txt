@@ -1,0 +1,3 @@
+tf-walk-c-g4 v1 P 2026-12-03T09:49:48.866Z
+S41 print: the print document says "Traffic": false; ORIG ONE false, AL1 ONE false, DRAFT ONE false; Monday stamp: "Monday Jul 13 Published — AL1 Wave CS / Mission Rally Brief T/O La"; picture 01-print-document.png
+  View-only Sched has a PDF button: false

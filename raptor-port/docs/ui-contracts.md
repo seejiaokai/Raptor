@@ -1921,6 +1921,22 @@ change (`VIEW_RESET` `'page'`/`'week'`, `pops.ts AIRKEY_NAV`) and follows its wa
 AIRRID`, `Modals.tsx airGo`) when an undo moves it, closing when the wave is gone. A press on the veil still closes it.
 Pinned by `ui/trafficwin.test.tsx` and `e2e/board-escape-traffic.spec.ts`.
 
+**A frozen face's Traffic window reads the version on screen, read only (`[TRAFFIC-FROZEN]`, his D3141, 3 Dec 26).** Every
+face drawn under `withDaySnap` (`html.ts` `PV`: View-only Sched's issued day, Edit Schedule's look at a published version
+or a saved plan) gives its Traffic button `data-airver="<the version>"`; the press hands it to `pops.ts setAirKey`, and the
+window reads that version's wave (`airWaves` → `engine/publish.ts daySnapOf`), following it by its `rid`, closing when
+the version no longer resolves (an unpublish, an undo). `airEditable()` is false while a version is carried, so no typing
+box, ✕, Add row or Done, an admin's included. Live faces carry none and read the working copy as before: Edit Schedule's
+working copy (editable for an admin), View-only's "Working draft — not issued" (read only, D1647), the Scheduler Board's
+live day; Edit Schedule's look back keeps the button, opening that version's traffic read only (his D3163, question T1
+answered A); the board's look still shows the word, not a button (D3014). Before this the window read the live day by the
+wave's place, so a member on the issued face read traffic typed for the next amendment. **The window also closes the moment
+the face behind it stops showing its version** (chat 240's code reads, Fable F1 and a fresh Opus): `html.ts airFaceVer`
+names the version each face shows now — the builders' own cases — and `Modals.tsx airGo` finds nothing when the window's
+version is not it, so turning the day live ↔ a look back, or View-only's issued ↔ working draft, with the window open
+closes it, as the ALL AVAIL window closes with its version (`state/view.ts prunePreviews`); a hand-edited `data-airver`
+closes it the same way. Pinned by `ui/frozen-traffic.test.tsx` (T7–T9 for the closing).
+
 **Three more windows leave the bar pressable, one body for all four (owner D1645, 5 Nov 26 — `ui/barfree.ts useBarFree`).**
 "Jump to a date" (`WeekCal.tsx`), the day-details window (`Modals.tsx DayPop`) and the document viewer (`DocViewer.tsx`)
 take the Traffic window's way through the one hook it now uses too: the veil from the bar's foot (`.air-below`), Undo and

@@ -1,0 +1,6 @@
+tf-walk-c-g5 v1 P 2026-12-03T09:44:28.559Z
+U2 / A30 — THE ADMIN'S ROUND
+  typed WAVE 1 → "Traffic · WAVE 1" [U2 ONE | U2 ONE B] EDITOR (boxes 2, ✕ 2, Add row true, Done true) 01-U2-typed-w1.png
+  publish Original: {"published":true,"cls":"dbeak ","note":["DTRelayIW","Monday published and approved"]} 02-U2-published.png
+  changed WAVE 1's first line; Undo lit "Undo — a change to the schedule"; head "1 pending"
+  View-only issued WAVE 1 → closed 03-U2-view-issued-tap.png,04-U2-view-issued.png

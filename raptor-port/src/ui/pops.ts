@@ -1,5 +1,6 @@
 import { VIEW_RESET, OILWAIT } from '../state/view'
 import { DAYS } from '../engine/data'
+import { daySnapOf } from '../engine/publish'
 /* Which pop-ups are open — module state so the delegated click routing can
    open them; the components read it and re-render via the store version. */
 export let DAYPOP: number | null = null
@@ -15,10 +16,24 @@ export function setInsightsAll(on: boolean) { INSIGHTS_ALL=on }
    wave is gone, never showing another wave's traffic under this one's place. */
 export let AIRKEY: string | null = null
 export let AIRRID = ''
-export function setAirKey(k: string | null) {
+/* …AND THE VERSION ITS BUTTON WAS DRAWN IN ([TRAFFIC-FROZEN], his D3141, 3 Dec 26). A frozen face — View-only Sched's
+   issued day, a look at an older version or a saved plan on Edit Schedule — draws its Traffic button with the version it
+   shows (`data-airver`, html.ts); the window then reads THAT version's wave (engine/publish.ts daySnapOf), read only,
+   never the live working copy: a member reading the issued day was handed traffic typed for the next amendment and not
+   yet published, and a wave added in front of it in the working copy made issued "WAVE 1" open another wave's list.
+   Null for a live face (Edit Schedule's working copy, View-only's working draft, the board's live day). */
+export let AIRVER: string | null = null
+/* the wave list the window reads: the version's own when it carries one (null when that version no longer resolves —
+   an unpublish, an undo — so the window closes), else the live day's */
+export function airWaves(di: number): any[] | null {
+  if (AIRVER != null) { const s = daySnapOf(di, AIRVER); return s && s.d ? (s.d.waves || []) : null }
+  const d = DAYS[di]; return d ? (d.waves || []) : null
+}
+export function setAirKey(k: string | null, ver?: string | null) {
   AIRKEY = k
+  AIRVER = k && ver ? String(ver) : null
   const [di, gi] = k ? k.split('|') : []
-  const w = k ? DAYS[+di!]?.waves?.[+gi!] : null
+  const w = k ? airWaves(+di!)?.[+gi!] : null
   AIRRID = w && typeof w.rid === 'string' ? w.rid : ''
 }
 /* the same wave, found at another place — its id kept */
@@ -191,6 +206,7 @@ export const POPS_RESET: { name: string; reset: () => void }[] = [
   { name: 'INSIGHTS_ALL', reset: () => setInsightsAll(false) },
   { name: 'AIRKEY', reset: () => setAirKey(null) },
   { name: 'AIRRID', reset: () => setAirKey(null) },   // set and cleared with the window's wave — one setter for the pair
+  { name: 'AIRVER', reset: () => setAirKey(null) },   // …and with the version it was opened on ([TRAFFIC-FROZEN])
   { name: 'TPLEDIT', reset: () => setTplEdit(false) },
   { name: 'WAVEEDIT', reset: () => setWaveEdit(false) },
   { name: 'DAYTPLEDIT', reset: () => setDayTplEdit(false) },
