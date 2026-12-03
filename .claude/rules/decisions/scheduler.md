@@ -168,6 +168,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ## Publishing, amendments and signing
 - A row a scheduler types never gets "all day": it always needs a start and an end; only an input with All day ticked keeps all day [D2790].
+- On a phone the four sign-off boxes stand two by two, CUR CK and SKED CK left, PLANNED and APPROVED right, without "BY"; a PC and the print unchanged — [SEL-JUMP] [D3131].
 - A day is never published or signed off while an item on it has a start and no end — a flight's landing, a sim, a desk, a standby line, a ground row: the empty box outlined (D2853), Publish saying how many; drafting stays free, the assumed times only for warnings while drafting; live 27 Nov 26 (pull request 858), Fable reading after 30 Nov — [END-TIME-GUARD] [D2612, D2613, D2046, D2055, D2072, D360, D2852, D2862, D2853, D2861, D2865, D2864].
 - On the Scheduler Board, while any time is missing, its sign-off line reads only the count and "N to sign", the box names back once the last time is typed, one line on a phone — [END-TIME-GUARD] [D2734].
 - The Legend gets one line at its foot, approved as drawn: an empty box outlined grey, one red, then "Time missing, fill it" — [END-TIME-GUARD] [D2803, D2860].
