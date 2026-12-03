@@ -307,6 +307,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [M365-MOVE-PLAN] — the M365 move plan, his strikes owed.
 - [CODE-APPS-RESEARCH] — the 19 Nov 26 research on Power Apps code apps set against the move plan: new commands, three things blocked inside Power Apps (tested: blocked; the phone zoom guard too), his documents choice awaited, the test account's environment type, and two saves at once (a change counter and a half-save repair, built into the one adapter); folded into the plan at the database step.
 - [AIRCRAFT-TYPE-SETTING] — each deployment set to its aircraft type by a setting, one code base (D1536); at the database step or hand-over.
+- [DB-LIMITS-TEST] — right after the hosting trial, a small throwaway test of two or three practice tables on his own test account: what the database limits in Raptor's features, and the workarounds (D3190, 4 Dec 26).
 - [M365-HOSTING-TRIAL] — the app on his own M365 with no database (D1532) — **started on his word, 3 Dec 26 (D3076, replacing the hold of D1682)**: a job of its own, in its own chat, beside the feature building.
 - [DB-STEP] — the move into the shared database: the table format written on his side, then the one adapter.
 - [DB-SECURITY-ROLES] — the agent designs the database's security roles from data-model §11 (D1653); IT enters them; a member-only account tests them.
@@ -942,6 +943,9 @@ database — is set to its type by a setting, not by changing code. Today the ap
 "F-15" (D63); the setting would supply it, and anything else that differs by type. Built at the database step or hand-over,
 not now; the plan's point 2 (`raptor-port/docs/superpowers/plans/2026-10-31-m365-move-plan.md`). What the setting holds, and
 who may change it, is put to him at that build.
+
+### [DB-LIMITS-TEST] A small throwaway test of the database's limits, before the database step (D3190, 4 Dec 26)
+**What:** right after [M365-HOSTING-TRIAL], on his own test account, two or three practice tables (not Raptor's real list) test what shapes designs: two people saving the same thing at once, undo (a change touching several things included), locking a published day, who may see and edit what, speed with many records, a Teams message sent from a change. **Ends in:** one plain report — each feature works as today, works with a named workaround, or is not possible — which future designs are checked against. Nothing of it is handed to the IT side; the real tables wait for the database step (D1749). **How:** its own chat and branch, beside the building chats; Opus builds, the plan red-teamed by Astra and a fresh Opus first. **Read first:** `raptor-port/docs/superpowers/specs/2026-11-19-power-apps-code-apps-research.md`. **Place:** after the hosting trial.
 
 ### [M365-HOSTING-TRIAL] The app on his own M365 with no database — a hosting trial (D1532, 31 Oct 26)
 **What:** at a good stopping point in the Tracker's work (the agent proposes it, he agrees first), the app is put on his own
