@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New leave kinds — questions</title>
+<style>
+/* VOICE: a plain questions sheet for the squadron's scheduler — short, calm, one decision a card.
+   IDEA: the app's own dark Leave War look, so the pictures sit in their own world.
+   PICTURE: real pictures of the Balances page, each marked; tap to see it large.
+   COLOUR and TYPE: the app's dark ground, its cyan for links, amber only where the app uses amber; system font.
+   LAYOUT: what to look at now on top, then one card a question, choices in boxes, a reply line at the foot. */
+:root{color-scheme:dark;--bg:#0d1117;--card:#151b24;--box:#1b2330;--line:#2a3442;--ink:#e8edf3;--dim:#9aa7b6;--cy:#4fd1e8;--ok:#3ecf8e;--am:#f2c879}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+h1{font-size:28px;line-height:1.15;margin:6px 0 4px}
+.sub{color:var(--dim);margin:0 0 18px}
+.now{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:22px}
+.now h2{font-size:15px;margin:0 0 8px;color:var(--dim);font-weight:600}
+.now ol{margin:0;padding-left:0;list-style:none}
+.now li{padding:6px 0;border-top:1px solid var(--line)}
+.now li:first-child{border-top:0}
+.now a{color:var(--cy);text-decoration:none;font-weight:600}
+.tag{display:inline-block;min-width:34px;padding:1px 7px;border-radius:6px;background:var(--cy);color:#06222a;font-weight:800;font-size:14px;text-align:center;margin-right:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 22px;scroll-margin-top:12px}
+.card h2{font-size:21px;line-height:1.25;margin:0 0 10px}
+.ex{margin:0 0 8px}
+.ex b{color:var(--dim);font-weight:600}
+figure{margin:10px 0 4px}
+figure img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
+figcaption{color:var(--dim);font-size:14px;margin-top:5px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin-top:12px}
+.ch{background:var(--box);border:1px solid var(--line);border-radius:12px;padding:12px;display:block;cursor:pointer}
+.ch:has(input:checked){border-color:var(--cy);box-shadow:inset 0 0 0 1px var(--cy)}
+.ch .hd{display:flex;gap:8px;align-items:baseline}
+.ch input{width:20px;height:20px;accent-color:var(--cy);flex:none;transform:translateY(3px)}
+.ch .l{font-weight:800;font-size:18px}
+.rec{color:var(--ok);font-weight:700;font-size:14px}
+.ch p{margin:6px 0 0}
+.cost{color:var(--dim);font-size:14px}
+.reply{position:sticky;bottom:0;background:#0b0f15ee;border-top:1px solid var(--line);padding:10px max(4vw,14px);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.reply code{font:600 16px/1.3 ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--cy);background:transparent;color:var(--cy);font-weight:700;cursor:pointer}
+button:focus-visible,.ch:focus-within{outline:2px solid var(--cy);outline-offset:2px}
+.later{color:var(--dim);font-size:14px}
+#zoom{position:fixed;inset:0;background:#000e;display:none;z-index:9;overflow:auto;-webkit-overflow-scrolling:touch}
+#zoom.on{display:block}
+#zoom img{display:block;max-width:none;width:180%;margin:64px auto 20px}
+@media(min-width:900px){#zoom img{width:auto;max-width:96%}}
+#zoomx{position:fixed;top:10px;right:10px;z-index:10;background:#0d1117;min-width:96px;display:none}
+#zoom.on~#zoomx{display:block}
+</style>
+</head>
+<body>
+<main>
+<h1>New leave kinds: three questions</h1>
+<p class="sub">Marriage (MRL), maternity (MAT), no-pay maternity (NPM), shared parental (SPL) and adoption (ADL) leave. Nothing is built yet. Pictures are the real Balances page on a desktop, with the new kinds drawn in. Tap a picture to see it large.</p>
+
+<section class="now">
+<h2>Look at now</h2>
+<ol>
+<li><span class="tag">L1</span><a href="#l1">Should CCL, FCL, PL, EL and CL go on trust too?</a> Recommend <b>A</b>: yes, only LVE still warns in amber.</li>
+<li><span class="tag">L2</span><a href="#l2">How does an admin start tracking one?</a> Recommend <b>A</b>: by typing a figure in that person's box.</li>
+<li><span class="tag">L3</span><a href="#l3">Do the weeks-long kinds count weekends in Days taken?</a> Recommend <b>A</b>: yes, every day.</li>
+</ol>
+</section>
+
+<section class="card" id="l1">
+<h2><span class="tag">L1</span>Should CCL, FCL, PL, EL and CL go on trust too, like the five new kinds?</h2>
+<p class="ex"><b>Example:</b> any day an admin opens Balances. Reaper (pilot) has no CCL, FCL, PL, EL or CL figure typed, because nobody has copied them in from the official leave app.</p>
+<figure><img src="img/t-d-L1-today.png" alt="The Balances page today, the other-leave columns marked: most boxes outlined in amber"><figcaption><b>Today:</b> every box nobody has typed is outlined in amber (1). That is most of the page.</figcaption></figure>
+<div class="choices">
+<label class="ch"><span class="hd"><input type="radio" name="L1" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>Yes. An untyped box of any kind but LVE stands plain, with no amber. Only LVE (Piston's, marked 1) still warns.</p>
+<p class="cost">Why: the official leave form already checks these, and amber on most of the page teaches people to stop seeing amber. It narrows your rule of 26 Nov, "every untyped leave balance shows amber", to LVE only.</p>
+<figure><img src="img/t-d-L1-A.png" alt="Option A: all other-leave boxes plain, only Piston's LVE boxes amber"><figcaption>A: only LVE's untyped boxes are amber.</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="L1" value="B"><span class="l">B</span></span>
+<p>No. The five built kinds keep today's amber (1). Only the five new kinds go on trust (2).</p>
+<figure><img src="img/t-d-L1-B.png" alt="Option B: CCL to CL amber as today, the five new kinds plain"><figcaption>B: two rules side by side on one page.</figcaption></figure></label>
+</div>
+</section>
+
+<section class="card" id="l2">
+<h2><span class="tag">L2</span>How does an admin start tracking a kind on trust?</h2>
+<p class="ex"><b>Example:</b> Echo (WSO) is going on MAT, and the admin wants the app to count down what Echo is owed, rather than just count the days taken.</p>
+<div class="choices">
+<label class="ch"><span class="hd"><input type="radio" name="L2" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>Per person. The admin types a figure in Echo's MAT box; from then on Echo's MAT is tracked. Clearing the box stops it. Everyone else stays plain.</p>
+<p class="cost">Why: these leaves concern one person at a time. It works as Ranger's row does today (1): Ranger is tracked because figures were typed.</p>
+<figure><img src="img/t-d-L2-A.png" alt="Option A: Ranger's typed figures marked, everyone else's boxes plain"><figcaption>A: only a person with a typed figure is tracked.</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="L2" value="B"><span class="l">B</span></span>
+<p>Per kind. A switch in the Leave War's settings turns tracking on for MAT for everyone, so every untyped MAT box goes amber (1).</p>
+<figure><img src="img/t-d-L2-B.png" alt="Option B: the whole MAT column amber"><figcaption>B: one mother's leave puts amber on every row.</figcaption></figure></label>
+</div>
+</section>
+
+<section class="card" id="l3">
+<h2><span class="tag">L3</span>Do MAT, NPM, ADL and SPL count every calendar day in Days taken?</h2>
+<p class="ex"><b>Example:</b> Echo (WSO) takes MAT from Mon 5 Jan to Sun 29 Mar, 12 weeks. Later the admin reads Days taken to see how much leave Echo has had this year.</p>
+<p class="ex"><b>Today:</b> a weekend or public holiday inside a leave is not counted. Medical, course and overseas duty already count every day.</p>
+<div class="choices">
+<label class="ch"><span class="hd"><input type="radio" name="L3" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>Every day, for these four. Echo's MAT reads 84: 12 weeks straight through, as the leave is given. MRL counts like the other short leave.</p>
+<figure><img src="img/t-d-L3-A.png" alt="Days taken with a MAT column, Echo 84 marked"><figcaption>A: 84 (1).</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="L3" value="B"><span class="l">B</span></span>
+<p>Like other leave: weekends and holidays free. Echo's MAT reads 60, or fewer if a public holiday falls inside.</p>
+<figure><img src="img/t-d-L3-B.png" alt="Days taken with a MAT column, Echo 60 marked"><figcaption>B: 60 (1).</figcaption></figure></label>
+</div>
+<p class="cost">Either way it changes only this figure. Manning is not touched: a person on leave on a Saturday already counts away.</p>
+</section>
+
+<p class="later">Next round, after these: may someone on MAT, NPM, ADL or SPL still be planned on standby; who may take each kind; the new kinds' colour; and everyone seeing the code on the grid.</p>
+</main>
+<div class="reply"><span>Your reply:</span><code id="out">L1 A · L2 A · L3 A</code><button type="button" id="copy">Copy</button></div>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, large"><img id="zimg" src="img/t-d-L1-today.png" alt="The picture, large"></div>
+<button type="button" id="zoomx">Close</button>
+<script>
+{
+  const out = document.getElementById('out')
+  const upd = () => { out.textContent = ['L1', 'L2', 'L3'].map(n => n + ' ' + (document.querySelector(`input[name=${n}]:checked`)?.value || '?')).join(' · ') }
+  document.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', upd))
+  const copy = document.getElementById('copy')
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(out.textContent); copy.textContent = 'Copied' } catch { copy.textContent = 'Select and copy' }
+    setTimeout(() => { copy.textContent = 'Copy' }, 1800)
+  })
+  const zoom = document.getElementById('zoom'), zimg = document.getElementById('zimg'), zx = document.getElementById('zoomx')
+  let opener = null
+  const close = () => { zoom.classList.remove('on'); if (opener) opener.focus() }
+  document.querySelectorAll('figure img').forEach(i => {
+    i.tabIndex = 0
+    const open = e => { e.preventDefault(); e.stopPropagation(); opener = i; zimg.src = i.src; zimg.alt = i.alt; zoom.classList.add('on'); zx.focus() }
+    i.addEventListener('click', open)
+    i.addEventListener('keydown', e => { if (e.key === 'Enter') open(e) })
+  })
+  zx.addEventListener('click', close)
+  zoom.addEventListener('click', e => { if (e.target === zoom) close() })
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && zoom.classList.contains('on')) close() })
+  upd()
+}
+</script>
+</body>
+</html>
