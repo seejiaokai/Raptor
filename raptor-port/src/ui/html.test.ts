@@ -14,7 +14,7 @@ import { PEOPLE, QORDER, SEATRANK } from '../engine/people'
 import { SCHED, signOf, setDayApproved, alIssue, protectedWeek } from '../engine/publish'
 import { setPreservedBlob, clearPreservedBlob } from '../engine/weekstash'
 import { CURWEEK } from '../engine/waves'
-import { dayDrafts, draftDup } from '../engine/drafts'
+import { dayDrafts, draftDup, curDraftId } from '../engine/drafts'
 import { txtSet, txtGet } from '../engine/slots'
 import { parseHM } from '../engine/time'
 import { setDayPreview, DPREV, VWORK, setPage, setRestArm } from '../state/view'
@@ -781,6 +781,10 @@ describe('version dropdown and preview build', () => {
     const h = dayPreviewHTML(0, dv, true)
     expect(h).toContain('Viewing plan')            // reworded banner (16 Aug 26)
     expect(h).toContain('Switch to this plan')      // edit-surface draft action
+    /* [PLAN-BANNER-IN-USE] his D3173: the edit surfaces' banner names your working copy, then the plan to switch to */
+    const said = h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
+    const stored = dayDrafts(0)[0].name, working = dayDrafts(0).find((t: any) => t.id === curDraftId(0)).name
+    expect(said).toContain(`Viewing plan ${stored} — read-only. ${working} is your working copy. Switch to ${stored} to make it your working copy.`)
     expect(h).not.toContain('✓ Published')
     expect(h).not.toContain('class="dal')
     expect(h).toContain('A stored draft — not the issued schedule')

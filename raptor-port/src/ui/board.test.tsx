@@ -27,6 +27,7 @@ import { applyMove } from '../engine/reorder'
 import { WARN } from '../engine/validate'
 import { HOOKS } from '../engine/hooks'
 import { ridKey } from '../engine/rowids'
+import { dayDrafts, curDraftId, draftDup } from '../engine/drafts'
 
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -2274,6 +2275,20 @@ describe('the board carries the edit week\'s publish controls (owner ask)', () =
       SCHED.dayOK = {}; SCHED.orig = {}; SCHED.sign = {}
       notify()
     })
+  })
+
+  /* [PLAN-BANNER-IN-USE] his D3171 / D3173 (3 Dec 26): a look at a saved plan names the working copy, on every face that
+     draws the banner — the board's too, though no button reaches it today ([PLAN-BANNER-DOOR]) */
+  it('a saved plan\'s look on the board names the working copy, then offers the switch', async () => {
+    await act(async () => { draftDup(0); notify() })
+    const stored = dayDrafts(0)[0], working = dayDrafts(0).find((t: any) => t.id === curDraftId(0))
+    await act(async () => { view.setDayPreview(0, 'd:' + stored.id); notify() })
+    const text = ($('#sbWarn .dprev-bar')?.textContent || '').replace(/\s+/g, ' ')
+    expect(text).toContain(`Viewing plan ${stored.name} — read-only.`)
+    expect(text).toContain(`${working.name} is your working copy.`)
+    expect(text).toContain(`Switch to ${stored.name} to make it your working copy.`)
+    expect(text).not.toContain('Switch to it')
+    await act(async () => { view.setDayPreview(0, null); SCHED.drafts = {}; SCHED.curDraft = {}; notify() })
   })
 })
 

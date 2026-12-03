@@ -214,6 +214,12 @@ describe('the view-only week — unpublished days with plans', () => {
     const day = () => $(`#vWeek .day[data-day="0"]`)
     expect(day().className).toContain('preview')
     expect(day().querySelector('.dprev-bar')!.textContent).toContain('Viewing plan Plan A — read-only')
+    /* [PLAN-BANNER-IN-USE] his D3171 / D3173 (3 Dec 26): the banner also names the working copy — never "primary" or
+       "set to be published", which claim a decision the app does not hold */
+    const said = (day().querySelector('.dprev-bar')!.textContent || '').replace(/\s+/g, ' ')
+    expect(said).toContain('Viewing plan Plan A — read-only.')
+    expect(said).toContain('Plan B is the working copy.')
+    expect(said).not.toContain('Switch to')
     expect(day().querySelector('.dprev-switch')).toBeFalsy()   // a viewer cannot switch
     expect(day().querySelector('[data-restore]')).toBeFalsy()
     expect(day().querySelectorAll('[data-slot],[data-fill],[draggable="true"],[data-drag]').length).toBe(0)

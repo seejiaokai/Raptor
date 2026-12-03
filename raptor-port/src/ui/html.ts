@@ -327,6 +327,17 @@ export function viewDayHTML(di:any){
    lives inside the day head's already-excised .dhtpl span — the byte-parity day
    head is untouched (A6). Long plan names are clamped in CSS with the full name
    in the tooltip (A8). */
+/* THE SAVED-PLAN BANNER NAMES THE WORKING COPY ([PLAN-BANNER-IN-USE], his D3171 / D3173, 3 Dec 26). A look at a saved
+   plan (View-only Sched's plan picker; the edit surfaces' banner is reached by no screen today, [PLAN-BANNER-DOOR])
+   also says which plan is the day's working copy — the one the scheduler has selected — so nobody briefs off a spare
+   plan unawares. "Working copy", never "primary" or "set to be published": a scheduler drafting may switch plans, so
+   the app holds no decision until Publish (his correction). One wrapper, so the sentence wraps as one line on a phone.
+   Nothing when the selected plan is unknown (a stale stamp) or is the plan on screen. Shared with the board's banner. */
+export function planBannerUse(di:any,pvv:any,yours:any){
+  const t=dayDrafts(di).find((x:any)=>x.id===curDraftId(di))
+  if(!t||'d:'+t.id===pvv) return ''
+  return ` <span class="dprev-use"><b>${esc(t.name)}</b> is ${yours?'your':'the'} working copy.</span>`
+}
 export function planSelectorHTML(di:any,cls?:any){
   di=+di
   const pv=DPREV.has(di)
@@ -2028,7 +2039,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
              — the param that also emits the version dropdown — not `ed`, which
              would hide the button on the very surface it belongs to. */
           /* the look's eye is the app's drawn line eye (D1792 (a)), the same one the selector above wears */
-          ? `${glyphSvg(EYE_INNER,'pveye')} Viewing plan <b>${esc(draftVerLabel(di,PVV))}</b> — read-only${vsel?'. Switch to it to make it your working copy.':''}`
+          ? `${glyphSvg(EYE_INNER,'pveye')} Viewing plan <b>${esc(draftVerLabel(di,PVV))}</b> — read-only.${planBannerUse(di,PVV,vsel)}${vsel?` Switch to <b>${esc(draftVerLabel(di,PVV))}</b> to make it your working copy.`:''}`
             +(vsel?`<button class="dbeak dprev-switch" data-draftgo="${di}" data-draftid="${esc(String(PVV).slice(2))}" title="Make this plan your live working copy — your current one is stowed under its own name">Switch to this plan</button>`:'')
           : `${glyphSvg(EYE_INNER,'pveye')} Viewing the issued <b>${esc(draftVerLabel(di,PVV))}</b> — read-only. This is what was sent out; it never changes.`
             +(armed
