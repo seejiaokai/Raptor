@@ -1,5 +1,12 @@
 # The file map — where each source file lives and what it does
 
+5 Dec 26 on `claude/msq-s2-u6c-242` (the reads of N1 and N2). **New:** `src/ui/msq-s2-u6c-n2-delayed.test.tsx` (a bell
+landing one draw after the pick that waited for it: the top first, then the man's row, nothing after) and
+`src/leavewar/postout-n1-marks.test.ts` (N1's posting cases checked to the second SANS mark and the outcome now SANS),
+both adopted whole from the fresh Opus read; the walk script `scripts/handpass/n244/f/x248-n2walk.mjs` (a bell landing,
+then a squadron picked by hand inside the ring's six seconds; "Edit on 142 →"). **Changed:** `src/ui/UsersPanel.tsx`
+(the pick's top keyed on the last tap's number, kept when the Admin page drops the ring as it ends — Astra's finding 1).
+
 5 Dec 26 on `claude/msq-s2-u6c-242` (Fable's read, N1 and N2). **Changed:** `src/ui/UsersPanel.tsx` (the pick's scroll
 to the top is held back only by a landing's ring new on that draw — `ringBefore` — never by a ring still on), the tests
 `src/ui/msq-s2-u6c-cards.test.tsx`, `src/leavewar/postout-outcomes.test.ts` and `src/leavewar/postout-takeback.test.ts`

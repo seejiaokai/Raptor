@@ -623,3 +623,134 @@ describe('Fable N2 — a squadron picked by hand while a landing\'s ring is stil
     expect(to).toEqual([])
   })
 })
+
+/* THE READ OF FABLE'S N2 — Astra's finding 1 (chat 248's night): the old ring ending inside the pick's two frames must not cancel its top asked again (his proof, adopted whole) */
+describe('N2 - ring expiry must preserve a manual pick’s top correction', () => {
+  for (const expires of [false, true]) {
+    it(`old ring ${expires ? 'expires' : 'remains on'} before the next frame`,
+      async () => {
+        moving149()
+        signInAs('saber')
+        expect(postOut('bane', '2027-01-04', 'overseas')).toBe(true)
+        reload()
+        signInAs('saber')
+        notify()
+
+        const clockAt = Date.now()
+        vi.useRealTimers()
+        vi.useFakeTimers({
+          toFake: ['Date', 'setTimeout', 'clearTimeout'],
+          now: clockAt,
+        })
+
+        // Control frame delivery separately from the ring’s timer.
+        const frames = new Map<number, FrameRequestCallback>()
+        let nextId = 0
+        vi.stubGlobal('requestAnimationFrame',
+          (callback: FrameRequestCallback) => {
+            const id = ++nextId
+            frames.set(id, callback)
+            return id
+          })
+        vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+          frames.delete(id)
+        })
+
+        const frame = async () => {
+          await act(async () => {
+            const ready = [...frames.keys()]
+            for (const id of ready) {
+              const callback = frames.get(id)
+              if (!callback) continue
+              frames.delete(id)
+              callback(performance.now())
+            }
+          })
+        }
+
+        try {
+          HOOKS.isPhone = () => false
+          layout(PEOPLE_PLACE, { y: 900 }, el =>
+            el.matches('.acc-row')
+              ? { top: 400, height: 40 }
+              : null
+          )
+
+          const centres: string[] = []
+          const jumps: string[] = []
+          ;(HTMLElement.prototype as any).scrollIntoView =
+            function (this: HTMLElement, options?: ScrollIntoViewOptions) {
+              if (options?.block === 'center') {
+                centres.push(this.dataset.person!)
+              } else {
+                jumps.push(this.id)
+              }
+            }
+
+          const to: unknown[][] = []
+          window.scrollTo = ((...args: unknown[]) => {
+            to.push(args)
+            ;(window as any).scrollY = 0
+          }) as typeof window.scrollTo
+
+          const a = admin()
+          await act(async () => {
+            openAdminUsers({ person: 'prowler' })
+          })
+          expect(centres).toEqual(['prowler'])
+          expect(
+            a.$('.acc-row.acc-ring[data-person="prowler"]')
+          ).not.toBeNull()
+
+          await frame()
+          await frame()
+          await act(async () => {
+            vi.advanceTimersByTime(5999)
+          })
+
+          await a.press(a.jump('outgoing'))
+          expect(jumps).toContain('accOutHead')
+
+          ;(window as any).scrollY = 900
+          to.length = 0
+          await act(async () => {
+            await pickSquadron('u149')
+            notify()
+          })
+          expect(to, 'the manual pick initially asks for the top')
+            .toEqual([[0, 0]])
+          expect(
+            a.$('.acc-row.acc-ring[data-person="prowler"]')
+          ).not.toBeNull()
+
+          // Model the remaining browser glide, as the existing F-2 test does.
+          // No wheel, touch, key, new jump or new landing follows the pick.
+          ;(window as any).scrollY = 212
+
+          if (expires) {
+            await act(async () => {
+              vi.advanceTimersByTime(1)
+            })
+            expect(
+              a.$('.acc-row.acc-ring[data-person="prowler"]')
+            ).toBeNull()
+          }
+
+          await frame()
+          await frame()
+
+          expect(centres, 'no new landing superseded the manual pick')
+            .toEqual(['prowler'])
+          expect(
+            [to.length > 1, window.scrollY],
+            'the manual pick still corrects the remaining glide'
+          ).toEqual([true, 0])
+        } finally {
+          cleanup()
+          vi.unstubAllGlobals()
+          vi.useRealTimers()
+          vi.useFakeTimers({ toFake: ['Date'], now: clockAt })
+        }
+      })
+  }
+})

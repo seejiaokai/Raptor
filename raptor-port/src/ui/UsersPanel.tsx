@@ -2730,14 +2730,21 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      list was scrolled, and when the ring ended the effect ran again with the squadron unchanged and never scrolled. Now it
      is the ring's tap new on this draw (its `seq` unlike the one this effect last saw), as "Edit on 142 →" brings it in the
      same draw as its pick; a landing that comes a draw after a pick that waited (a save, the Tracker's question) changes
-     `ringSeq`, so the cleanup below stops the pick's two frames before the landing's own scroll to his row. */
-  const ringBefore = useRef(ringSeq)
+     `tapSeq`, so the cleanup below stops the pick's two frames before the landing's own scroll to his row. Keyed on the
+     TAP (its number whether the ring is still on or not), so the ring merely switching off inside the pick's two frames
+     re-runs nothing and cancels nothing (the read of N2, Astra's finding 1). */
+  /* (the Admin page drops the ring whole when it ends — `null`, not `on: false` — so the last tap's number is kept here,
+     and the ring ending leaves `tapSeq` as it was) */
+  const [lastTap, setLastTap] = useState(0)
+  if (p.ring && p.ring.seq !== lastTap) setLastTap(p.ring.seq)
+  const tapSeq = p.ring ? p.ring.seq : lastTap
+  const ringBefore = useRef(tapSeq)
   useEffect(() => {
     const was = unitBefore.current
     unitBefore.current = unit
     const ringWas = ringBefore.current
-    ringBefore.current = ringSeq
-    if (was === unit || !shown || (ringSeq && ringSeq !== ringWas)) return
+    ringBefore.current = tapSeq
+    if (was === unit || !shown || (tapSeq && tapSeq !== ringWas)) return
     if (window.scrollY) window.scrollTo(0, 0)
     /* (his own scroll by the jumps' one rule — a wheel or finger aimed at the page, a key that scrolls it, never a letter
        typed or Shift: the second round's narrow read, Astra 1 and the fresh Opus; the stop, which a jump press calls
@@ -2756,7 +2763,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
       pickFrame.current = requestAnimationFrame(() => { stop(); again() })
     })
     return stop
-  }, [unit, shown, ringSeq])
+  }, [unit, shown, tapSeq])
   return (
     <>
       {p.jumpsAt && wide && createPortal(
