@@ -136,6 +136,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ### An input's window and its card
 - A new input's window opens with OL as its type; where OL cannot be filed the window keeps its own start — several people, which never takes leave, and SANS "+ Commitment"; "+ Medical" opens ATT C [D917, D968].
+- ATT C means rest in quarters: wherever the app writes ATT C out in words — the Inputs page's description of the kind, the Leave War Legend — it says so, not "cannot report to work"; the words shown to him first; not built, [ATT-C-WORDS] [D3180].
 - What is still to be filled — the time, the remarks — stands above the calendar for every kind and every way the window opens, the calendar showing below [D920, D916].
 - The title box's pencil is inside the box at its right end, in the box's grey: the app's one solid pencil, never the ✏ emoji; the box keeps its full width and a tap on the pencil is a tap on the box [D919, D1134].
 - The remarks box holds only what a person types; "till <date>" is never written into it — it shows in grey after the box from the input's dates, and every screen prints the remark then "till <date>" from the dates; a one-day duty or other commitment prints none; the card leaves the automatic till out of its remark [D948, D728].
