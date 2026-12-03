@@ -613,7 +613,29 @@ async function flowT(p, v) {
   /* D's small arrows widened to 44 (his "make the arrow button bigger", 4 Dec): the same height as the foot's buttons,
      still centred beside "1 of 3", so they never line up under Next as a twin of it */
   const wide = () => p.evaluate(() => document.querySelectorAll('#docViewPop .docview-nav button').forEach(b => { b.style.width = '44px'; b.style.minWidth = '44px' }))
-  if (v === 'd') {
+  /* E (his "it feels as if it's not centralised", 4 Dec): the desktop foot in the phone's three rows, every row symmetric
+     — Remove · Edit input · ＋ Add spread across, the wider ‹ 2 of 3 › centred, ‹ Previous · Input 7 of 9 · Next › spread
+     across — where the one desktop row had one button left and two right, so its middle looked pushed right */
+  /* F: as E, but ‹ Previous · Input 7 of 9 · Next › pulled in to the middle, a tight block under the file arrows */
+  if (v === 'e' || v === 'f') {
+    const stack = () => p.evaluate(tight => {
+      const wrap = document.querySelector('#docViewPop .g-foot'), nav = document.querySelector('#docViewPop .docview-nav'); if (!wrap || !nav) return false
+      const q = s => wrap.querySelector(s), row = (...xs) => { const r = document.createElement('div'); r.className = 'g-row'; r.append(...xs); return r }
+      const rm = q('[data-g="rm"]'), ed = q('[data-g="ed"]'), add = q('[data-g="add"]'), prev = q('[data-g="prev"]'), next = q('[data-g="next"]'), count = q('.g-count')
+      wrap.classList.remove('g-desk'); wrap.style.height = 'auto'; wrap.style.minHeight = '0'
+      nav.style.margin = '0'; nav.style.height = 'auto'
+      const lo = row(prev, count, next); if (tight) { lo.style.justifyContent = 'center'; lo.style.gap = '16px' }
+      wrap.replaceChildren(row(rm, ed, add), nav, lo)
+      const file = document.querySelector('#docViewPop :is(.docview-img,.docview-frame,.docview-none)'); if (file) file.style.marginTop = '0'
+      return true
+    }, v === 'f')
+    await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'stacked: ' + await stack()); await wide(); note(T, 'geom ' + JSON.stringify(await geom(p)))
+    await mark(p, [['.docview-nav', '1'], ['[data-g="next"]', '2']]); await shot(p, `${T}-01-cutter-file1`, [VIEW]); await mark(p, [])
+    await press(p, '#docViewNext'); await sleep(600)
+    await navBelow(p)
+    await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'stacked: ' + await stack()); await wide()
+    await mark(p, [['.docview-nav', '1']]); await shot(p, `${T}-02-cutter-file2`, [VIEW]); await mark(p, [])
+  } else if (v === 'd') {
     await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'moved: ' + await navInFoot(p)); await wide(); note(T, 'geom ' + JSON.stringify(await geom(p)))
     await mark(p, [['.docview-nav', '1'], ['[data-g="next"]', '2']]); await shot(p, `${T}-01-cutter-file1`, [VIEW]); await mark(p, [])
     await press(p, '#docViewNext'); await sleep(600)
@@ -661,7 +683,7 @@ try {
   if (want('f4')) await step('f4 calendar', () => flowCalendar(p))
   if (want('f5')) await step('f5 approvals', () => flowApprovals(p))
   if (want('f8')) await step('f8 medical', () => flowMedical(p))
-  if (want('f9')) { await step('f9a his idea', () => flowT(p, 'a')); await step('f9b next through every file', () => flowT(p, 'b')); await step('f9c one row lower', () => flowT(p, 'c')); await step('f9d wider arrows', () => flowT(p, 'd')) }
+  if (want('f9')) { await step('f9a his idea', () => flowT(p, 'a')); await step('f9b next through every file', () => flowT(p, 'b')); await step('f9c one row lower', () => flowT(p, 'c')); await step('f9d wider arrows', () => flowT(p, 'd')); if (!PHONE) { await step('f9e desktop stacked', () => flowT(p, 'e')); await step('f9f desktop stacked tight', () => flowT(p, 'f')) } }
   await p.close()
   if (want('f6') || want('f7')) await flowMember(ctx)
   console.log('\nDONE')
