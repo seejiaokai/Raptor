@@ -3016,3 +3016,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** Met again after Observation 919 (closed: its check was filed as `[CHECK-TOOLS-HARDEN]` (w), not yet built). The order's §7.11 now holds 54 numbered lessons; the checklist's one-line list holds 1–33 (with 23b). Step 10 tells the sizer to go through "every lesson below", so a host following the checklist alone never sees lessons 34–54 — both scenario designers this time cited lessons up to 54 by reading §7.11 itself, and the walk brief had to tell walkers to open §7.11 for any lesson past 33.
 **Suggested improvement:** Build `[CHECK-TOOLS-HARDEN]` (w) now — the document check fails when the checklist's lesson numbers differ from §7.11's — and bring the checklist's list up to 54 in the same change; until then, step 10 says "every lesson of §7.11 (the list below may lag — count §7.11)".
 **Principle:** A short-form list that mirrors a longer authoritative list drifts as soon as writers append to the long one; either generate the short form, or make a check fail on any difference.
+
+### Observation 1172: A test added for a break no test caught was never added to that break's list, so the re-run still said NOT CAUGHT
+
+**Status:** OPEN
+**Date:** 2026-12-05
+**Session context:** chat 246, the FULL check of S2's card answers and the posting guard — re-running breaks 3, 4, 7 to prove chat 244's three new tests red (numbered past 1171, the highest on any open branch)
+**Skill:** New skill candidate: break-test lists (the bug-check order §8.4, `scripts/handpass/breaks.mjs`)
+**Type:** open-source
+**Phase/Area:** writing the test for a break that was not caught
+
+**Issue:** break 3 named two test files; its new test went into a third file, never added to the break's `tests` list. The re-run ran only the two old files and printed NOT CAUGHT again, which reads as "the new test does not catch it". Adding the file made it CAUGHT at once.
+**Suggested improvement:** in the break-test step, after a not-caught break gets its test: add that test's file to the break's `tests` list in the same change, and have `breaks.mjs` warn when a break's list names no file changed since the list was written.
+**Principle:** a test written for a check only counts once the check runs it — wire the new test into the check that missed, in the same change, before re-running it.
