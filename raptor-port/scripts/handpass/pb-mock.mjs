@@ -14,6 +14,8 @@ const T = await import('./tf-walk-B-lib.mjs')
 const { L, log } = T
 const SIZE = process.env.SIZE || 'D'
 const WORDS = (process.env.WORDS || ' {use} is the plan in use.').split('{use}')
+/* PW (chat 244): a narrower phone, its width in px (the smaller iPhones, 375) */
+if (process.env.PW) L.SIZES.P.opts.viewport = { width: +process.env.PW, height: 812 }
 const { b, p } = await L.world(SIZE)
 p._scen = 'pb'
 const DI = 6 /* Sunday: never published in this world */
@@ -23,6 +25,9 @@ await T.planMenu(p, DI)
 await p.locator('.wavemenu [data-plandup]').filter({ visible: true }).first().click(); await L.wait(p, 700)
 log('plans', await p.evaluate(di => window.dayDrafts ? window.dayDrafts(di).map(t => t.name + (t.id === window.curDraftId(di) ? '*' : '')) : null, DI))
 await T.setTraffic(p, DI, g1, ['PLAN B ONE'])
+/* NAME_A (chat 244): the saved plan renamed, as a scheduler may, to see a long name in the banner (a mock-up's set-up,
+   through the page's own rename) */
+if (process.env.NAME_A) await p.evaluate(([di, n]) => { const t = window.dayDrafts(di).find(x => x.id !== window.curDraftId(di)); window.draftRename(di, t.id, n) }, [DI, process.env.NAME_A])
 await p.evaluate(() => window.raptorRole && window.raptorRole('member')); await L.wait(p, 400)
 await L.go(p, 'viewsched')
 const dv = p.locator(`#vWeek select[data-dver="${DI}"]`).first()
@@ -53,7 +58,9 @@ const shot = async (name, pad = 12) => {
 if (process.env.MOCK) {
   await p.evaluate(([sel, mode]) => {
     const bar = document.querySelector(sel)
-    if (mode === 'flow') {
+    /* flow2: flow, and the second sentence kept whole — it shares the row where it fits, else moves down whole */
+    if (mode === 'flow2') { const u = bar.querySelector('.dprev-use'); if (u) u.style.display = 'inline-block' }
+    if (mode === 'flow' || mode === 'flow2') {
       const eye = bar.querySelector('.pveye'), keep = new Set([eye, ...bar.querySelectorAll(':scope > button')])
       const wrap = document.createElement('span')
       wrap.style.cssText = 'flex:1 1 0;min-width:0;line-height:1.4'
