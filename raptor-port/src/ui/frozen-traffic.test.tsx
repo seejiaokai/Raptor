@@ -29,7 +29,6 @@ import { AIRKEY, setAirKey } from './pops'
 const MON = 0
 let host: HTMLDivElement
 let root: Root
-let pristine: any
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement
 const $$ = (sel: string) => [...document.querySelectorAll(sel)] as HTMLElement[]
 const click = async (el: Element | null) => {
@@ -78,7 +77,6 @@ beforeAll(async () => {
   root = createRoot(host)
   await act(async () => { root.render(<App />) })
   await asAdmin()
-  pristine = JSON.parse(JSON.stringify(DAYS[MON]))
 })
 afterAll(async () => {
   await act(async () => { root.unmount() })
@@ -111,7 +109,7 @@ describe('[TRAFFIC-FROZEN] the Traffic window reads the version on screen (D3141
     const label = DAYS[MON].waves[gi].label
     /* the working copy gains a wave in front (a copy of it, with its own traffic) — the issued day does not */
     await act(async () => {
-      const w = JSON.parse(JSON.stringify(DAYS[MON].waves[gi])); delete w.rid; w.label = 'INSERTED WAVE'; w.traffic = ['INSERTED LINE']
+      const w = structuredClone(DAYS[MON].waves[gi]); delete w.rid; w.label = 'INSERTED WAVE'; w.traffic = ['INSERTED LINE']
       DAYS[MON].waves.splice(gi, 0, w); notify()
     })
     try {
