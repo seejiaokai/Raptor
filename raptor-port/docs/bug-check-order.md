@@ -1287,6 +1287,23 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
 41. **Room for a focus ring measured at rest, not at the scroll edge (walker E, U6 — F-E1).** The column's 4px of room is
    padding, scrolled away exactly where Tab stands an entry flush on the column's foot. **Lesson:** a part that scrolls
    inside itself has its rings read with the keys at both scroll edges, in a window short enough to make it scroll.
+42. **A "changed while open" guard that compares values cannot see a change put back (the reads, U6 — Astra 2, security
+   R-1).** **Lesson:** every scenario list for such a guard carries a change-and-put-back case, by another admin and by
+   Undo then Redo, and the guard holds a count of changes, not only values.
+43. **A guard holding "his X" left out one stored field of X (the reads, U6 — Astra 1: the sign-in's name).**
+   **Lesson:** list every stored field of X and give each a written in or out before the tests are planned.
+44. **Older tests pinned the hole (U6 fix round 3).** Four passed only because a change was put back or a field was left
+   out. **Lesson:** when a guard is widened, search the older tests for the same steps and re-point them in the same change.
+45. **A hold's input that moves nothing (the reads, U6 — Astra 7).** Every planned hold test sent a wheel without asking
+   whether the page moved. **Lesson:** a hold or timer rule has a case where the input moves nothing, and one where it does.
+46. **A part drawn fresh each time a page reappears (the reads, U6 — Opus 3, a bell landing taken twice).** **Lesson:**
+   leave and re-enter within the life of any one-off signal the part consumes, such as a ring.
+47. **Measured against the visible screen in one measure only (the reads, U6 — Astra 6).** **Lesson:** anything measured
+   against the iPhone's visible screen is tested in its visible-top measure as well as the layout measure.
+48. **A count as of today checked only before a posting's date (the reads, U6 — Astra 3).** **Lesson:** counts are
+   checked a day past each kind of posting date — no outcome, SANS, held — not only before it.
+49. **"Rest" decided by clocks (the reads, U6 — Fable F3).** **Lesson:** a clock-decided rule is tested with a run that
+   starts late and one that runs past the latest clock.
 
 ## 8. Making the checks FIND rather than CONFIRM
 

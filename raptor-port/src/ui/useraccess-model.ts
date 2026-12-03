@@ -96,7 +96,7 @@ export const newDayWords = 'It is a new day, so Post in now shows today. Check i
    lowered, ended, or ended and made again (a new row each time, so only the record of changes shows it). The row of a
    sign-in counts where it was his before or after the change, or is the one he held at the mark or holds now. What a
    sign-in's row also keeps that is no access (what he has read of his bell, the moments) is not counted, nor his
-   callsign or seat (the build's reading 2, unchanged). A record of changes shorter than the mark (it was cleared) can
+   callsign or seat (READING D3101 — the build's reading 2, unchanged). A record of changes shorter than the mark (it was cleared) can
    answer nothing: read as changed. */
 export type AccessMark = { at: number; acct: string | null }
 export const accessMark = (pid: string): AccessMark => ({ at: commandStream().length, acct: accountOfPid(pid)?.id ?? null })
