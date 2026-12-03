@@ -38,6 +38,8 @@ const CSS = `
 .vn-title{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
 .vn-box{display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:34px;padding:0 4px;border-radius:4px;box-sizing:border-box;font-size:11px;font-weight:700;background:rgba(var(--h),var(--fill));color:var(--bx-ink);box-shadow:inset 0 0 0 1px rgba(var(--h),.85)}
 .vn-box.k-ll{--h:var(--k-ll);--bx-ink:var(--k-ll-ink);--fill:var(--k-ll-fill)}
+.vf-row{display:flex;gap:8px;align-items:center;flex:1 1 100%}
+.airpop-foot:has(.vf-row){flex-wrap:wrap;row-gap:10px}
 .airpop-foot.vn-on.vn-mid .vn-nav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 `
 async function style(p) { await p.addStyleTag({ content: CSS }) }
@@ -153,6 +155,38 @@ async function puckName(p, id) {
   }, PUCKS[id])
   return p.evaluate(() => { const e = document.querySelector('.vn-puck .puck'); if (!e) return null; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { w: Math.round(r.width), h: Math.round(r.height), bg: s.backgroundColor } })
 }
+/* Q1–Q4 of 2 Dec put again with everything ruled since (chat 237): "＋ Add file" / "Remove file" (Fable's words, 2 Dec) placed
+   two ways — A, a row of their own at the foot (2 Dec's phone drawing, now on both sizes: on a desktop the foot's left end
+   would run into the centred Previous / Next); B, at the top either side of the file arrows "‹ 1 of 3 ›", which step the
+   same files. Placed beside the app's nodes, never moving them. */
+async function fileButtons(p, where) {
+  return p.evaluate(where => {
+    document.querySelectorAll('.vf-row, .vf-b').forEach(e => e.remove())
+    const nav0 = document.querySelector('.vn-nav'); if (nav0) nav0.style.top = ''
+    const B = (t, g) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'abtn' + (g ? ' ghost' : ''); b.textContent = t; return b }
+    if (where === 'foot') {
+      const foot = document.querySelector('#docViewPop .airpop-foot')
+      const row = document.createElement('div'); row.className = 'vf-row'; row.append(B('＋ Add file'), B('Remove file', true))
+      foot.classList.add('vn-on'); foot.prepend(row)
+      /* desktop: the centred Previous / Next stays on the Edit input / Close row, not between the two rows */
+      const nav = foot.querySelector('.vn-nav'), done = document.querySelector('#docViewDone')
+      if (foot.classList.contains('vn-mid') && nav && done) { const fr = foot.getBoundingClientRect(), c = done.getBoundingClientRect(); nav.style.top = (c.top + c.height / 2 - fr.top) + 'px' }
+    } else {
+      const nav = document.querySelector('.docview-nav'); const host = nav.parentElement
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative'
+      const hr = host.getBoundingClientRect(), nr = nav.getBoundingClientRect()
+      const a = B('＋ Add file'), r = B('Remove file', true)
+      for (const b of [a, r]) { b.classList.add('vf-b'); b.style.position = 'absolute'; host.appendChild(b) }
+      const box = document.querySelector('.docview-body') || host, br = box.getBoundingClientRect()
+      const cy = nr.top + nr.height / 2 - hr.top
+      a.style.left = (br.left - hr.left + parseFloat(getComputedStyle(box).paddingLeft || 0)) + 'px'; a.style.top = (cy - a.offsetHeight / 2) + 'px'
+      r.style.left = (br.right - hr.left - parseFloat(getComputedStyle(box).paddingRight || 0) - r.offsetWidth) + 'px'; r.style.top = (cy - r.offsetHeight / 2) + 'px'
+    }
+    const R = e => e && e.getBoundingClientRect()
+    const nv = R(document.querySelector('.docview-nav')), add = R([...document.querySelectorAll('#docViewPop .abtn')].find(b => b.textContent === '＋ Add file')), rm = R([...document.querySelectorAll('#docViewPop .abtn')].find(b => b.textContent === 'Remove file'))
+    return { gapAddToArrows: nv && add ? Math.round(nv.left - add.right) : null, gapArrowsToRemove: nv && rm ? Math.round(rm.left - nv.right) : null, add: add && Math.round(add.width), rm: rm && Math.round(rm.width) }
+  }, where)
+}
 /* the middles of the window, the top file arrows and the new Previous / Next, and whether they touch the end buttons */
 async function centres(p) {
   return p.evaluate(() => {
@@ -167,7 +201,7 @@ async function centres(p) {
 }
 async function unpropose(p) {
   await p.evaluate(() => {
-    document.querySelectorAll('.vn-title, .vn-nav, .vn-spacer, .vn-sub, .vn-puck').forEach(e => e.remove())
+    document.querySelectorAll('.vn-title, .vn-nav, .vn-spacer, .vn-sub, .vn-puck, .vf-row, .vf-b').forEach(e => e.remove())
     const t0 = document.querySelector('#docViewTitle'); if (t0) t0.style.display = ''
     const s0 = document.querySelector('.docview-sub'); if (s0) s0.style.display = ''
     document.querySelector('#docViewPop .airpop-foot')?.classList.remove('vn-on', 'vn-mid')
@@ -283,6 +317,13 @@ async function shoot(ctx) {
     note(`list-${k}`, 'puck: ' + JSON.stringify(await puckName(p, CUT)))
     await mark(p, [['.vn-title', '1']])
     await clip(p, `v-list-${k}-puck`)
+    await mark(p, [])
+    if (k === 'range') for (const [w, n] of [['foot', 'A'], ['top', 'B']]) {
+      note(`list-${k}`, `files ${n}: ` + JSON.stringify(await fileButtons(p, w)))
+      await mark(p, [[w === 'foot' ? '.vf-row' : '.docview-nav', '1']])
+      await clip(p, `v-list-${k}-files${n}`)
+      await mark(p, [])
+    }
     await mark(p, []); await unpropose(p); await closeViewer(p)
   })
   /* Approvals: Ranger's bid of 23 Dec with three files */
