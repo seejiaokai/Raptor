@@ -2239,3 +2239,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The first version of the fix lightened the box with a background-image layer. The host grepped the property, found History mode draws its gold dot as a background-image, switched to an inset shadow and pinned the dot in the test by setting the dot's attribute on the box by hand. The fixes' narrow read then found the app never puts the dot on that box (it sits on the row), so the test checked a state the app never produces. The grep was worth doing; the test should have reached the state through the app (turn History on by its control, read where the dot really lands) instead of forging the attribute.
 **Suggested improvement:** In the "write the minimal fix" step, add: before setting a paint property (background-image, box-shadow, filter, outline, text-decoration) on a state such as hover, search the stylesheets for every other rule that paints with that property, find out (by turning the feature on through the app) whether it lands on the same element, and pin each mark that must survive in the test — reached the way the app reaches it, never by setting its attribute by hand.
 **Principle:** A visual fix owns a paint property only if nothing else paints with it on that element; check the property's other users, and test the real state, not a forged one.
+
+### Observation 1157: The PC's changed-code check skipped a new test file that was not yet committed
+
+**Status:** OPEN
+**Date:** 2026-12-03
+**Session context:** Chat 239 building [TRAFFIC-FROZEN] (number taken past 1156, held on claude/sel-jump-239)
+**Skill:** New skill candidate: pre-push checks (raptor-port/scripts/code-check.mjs, `npm run lint:changed`)
+**Type:** internal
+**Phase/Area:** Checks on the PC before a push
+
+**Issue:** `npm run lint:changed` on the PC read "6 changed files" and reported no finding while the new test file was still untracked; GitHub's run read 9 files and failed on two lines of that test (a JSON deep copy). The pull request's first run went red for it and its Pages preview with it, costing a fix round.
+**Suggested improvement:** run `lint:changed` after `git add` (or have code-check.mjs include untracked files under src), and say so in the pre-push line of raptor-port/CLAUDE.md §Coding conventions.
+**Principle:** A local check that decides "what changed" from git must count new, uncommitted files, or it passes exactly the files most likely to break it.
