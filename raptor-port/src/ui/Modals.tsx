@@ -12,7 +12,7 @@ import { markEdit } from '../engine/publish'
 import { esc, afterSchedMutate, dayDisplaysOfficial, CURPAGE, DPREV } from '../state/view'
 import { isAdmin } from '../state/perms'
 import { notify } from '../state/store'
-import { dayInfoHTML, issuedFaceVer, withChipWorld } from './html'
+import { dayInfoHTML, issuedFaceVer, withChipWorld, airFaceVer } from './html'
 import { DAYPOP, setDayPop, INSIGHTS, setInsights, INSIGHTS_ALL, setInsightsAll, AIRKEY, AIRRID, AIRVER, airWaves, setAirKey, reKeyAir } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
@@ -86,6 +86,9 @@ function airGo(): any {
   const [di, gi] = String(AIRKEY).split('|')
   /* the version the button was drawn in, when it was drawn on a frozen face ([TRAFFIC-FROZEN], D3141 — pops.ts airWaves);
      the live day otherwise */
+  /* …and only while the day's face still shows that version: turned live, turned to a look back, its working draft chosen
+     or its issued day back, the window has nothing to stand over, and closes (html.ts airFaceVer) */
+  if ((AIRVER ?? null) !== airFaceVer(+di!)) return null
   const wsAll = airWaves(+di!)
   if (!wsAll) return null
   const ws = wsAll as any[], w = ws[+gi!]

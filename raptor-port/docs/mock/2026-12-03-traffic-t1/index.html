@@ -1,0 +1,102 @@
+<title>Traffic on a look back — T1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one column of question cards, the app's own dark-steel look, pictures large and tappable. */
+:root{
+  --bg:#f3f5f7; --card:#ffffff; --fg:#17202a; --muted:#566370; --line:#d5dce3;
+  --accent:#0f8fb3; --al1:#c9b400; --rec:#0d7a4f;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --head:"Space Grotesk","Inter",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e141b; --card:#16202a; --fg:#e7edf3; --muted:#9aa8b6; --line:#2a3846;
+  --accent:#4cc3e6; --al1:#e6d84a; --rec:#4cd39a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e141b; --card:#16202a; --fg:#e7edf3; --muted:#9aa8b6; --line:#2a3846;
+  --accent:#4cc3e6; --al1:#e6d84a; --rec:#4cd39a; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1{font-family:var(--head);font-size:1.45rem;margin:0;text-wrap:balance}
+h2{font-family:var(--head);font-size:1.1rem;margin:0}
+p{margin:0}
+.now{background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:14px 16px;display:grid;gap:6px}
+.now .q{font-weight:600}
+.rec{color:var(--rec);font-weight:600}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.choice{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:10px}
+.choice.recd{border:2px solid var(--rec)}
+.letter{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--card);font-weight:700;margin-right:8px;font-family:var(--head)}
+.recd .letter{background:var(--rec)}
+.pics{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start}
+figure{margin:0;display:grid;gap:4px;min-width:0}
+figure img{width:100%;height:auto;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;display:block}
+figcaption{font-size:.85rem;color:var(--muted)}
+.key{font-size:.85rem;color:var(--muted)}
+.key b{color:var(--al1)}
+.zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;grid-template-rows:auto 1fr;z-index:20;padding:calc(env(safe-area-inset-top,0px) + 10px) max(10px,env(safe-area-inset-right,0px)) 10px max(10px,env(safe-area-inset-left,0px))}
+.zoom button{justify-self:end;font:600 15px var(--body);padding:8px 16px;border-radius:8px;border:0;background:#fff;color:#111;cursor:pointer}
+.zoom .box{overflow:auto;display:grid;place-items:center}
+.zoom img{max-width:none;width:auto;height:auto}
+button:focus-visible,img:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+
+<div class="wrap">
+  <div class="now">
+    <p class="q">T1 — Edit Schedule, looking back at an older version: should a wave's Traffic be a button that opens a read-only list (A), or the plain word with no button, as the Scheduler Board's look back shows it (B)?</p>
+    <p class="rec">Recommended: B.</p>
+    <p class="muted">Your answer of 30 Nov (question 4.5, "all as recommended") already said a look back shows the word "Traffic", marked: a word, not a button. It was written down for the Scheduler Board. B makes Edit Schedule's look back match it.</p>
+  </div>
+
+  <div class="card">
+    <h2>When this happens</h2>
+    <p>Monday has gone out as the Original, then AL1 (Wave 1's traffic changed), then AL2. You have typed more traffic for the next amendment, not published yet. On Edit Schedule you open the plans selector and pick <b>AL1</b> to see what went out then. The day turns read-only and shows AL1.</p>
+    <p class="key">Colour key: <b>yellow</b> is AL1's colour. A yellow, underlined "Traffic" means AL1 changed that wave's traffic.</p>
+  </div>
+
+  <div class="card">
+    <h2>Today, as built</h2>
+    <div class="pics">
+      <figure><img src="img/A-button-D.png" alt="Edit Schedule looking at AL1: Wave 1 with a Traffic button, its word yellow and underlined" tabindex="0"><figcaption>Your PC. Looking at AL1, Wave 1's "Traffic" is still a button, coloured for AL1.</figcaption></figure>
+      <figure><img src="img/A-window-D.png" alt="The Traffic window for Wave 1 listing AL1 ONE, no typing boxes" tabindex="0"><figcaption>Pressing it opens Wave 1's traffic as it went out in AL1. You can read it; you cannot type in it.</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="choice">
+    <h2><span class="letter">A</span>Keep the button. It opens that version's traffic, read only.</h2>
+    <div class="pics">
+      <figure><img src="img/A-window-P.png" alt="Phone: the AL1 look with the Traffic window open over it, listing AL1 ONE" tabindex="0"><figcaption>Your iPhone, the same look: the window lists AL1's traffic, only a close button.</figcaption></figure>
+    </div>
+    <p class="muted">You can read old traffic while looking back. Edit Schedule's look back and the board's look back stay different.</p>
+  </div>
+
+  <div class="choice recd">
+    <h2><span class="letter">B</span>The plain word, as the board shows it. Nothing opens.</h2>
+    <div class="pics">
+      <figure><img src="img/B-word-D.png" alt="Mock-up: Edit Schedule looking at AL1, Wave 1 shows the plain word Traffic in yellow, no button" tabindex="0"><figcaption>Mock-up on the real app: the button drawn as the plain word, still yellow for AL1.</figcaption></figure>
+      <figure><img src="img/C-board-D.png" alt="The Scheduler Board looking at AL1: Go 1 with the plain word Traffic in yellow" tabindex="0"><figcaption>The Scheduler Board's look back today: the same plain word.</figcaption></figure>
+    </div>
+    <p class="muted">Every look back reads the same on every page. You can still see which version changed the traffic, but you cannot read the old lines while looking back.</p>
+  </div>
+
+  <p class="muted">Either way, View-only Sched's issued day keeps its Traffic button. It opens the traffic as issued, read only (your fix of 3 Dec).</p>
+</div>
+
+<div class="zoom" id="zoom" hidden>
+  <button type="button" id="zoomClose">Close</button>
+  <div class="box" id="zoomBox"></div>
+</div>
+
+<script>
+(function(){
+  var z=document.getElementById('zoom'), zb=document.getElementById('zoomBox'), last=null
+  function open(img){ last=img; zb.textContent=''; var zi=document.createElement('img'); zi.src=img.src; zi.alt=img.alt; zb.appendChild(zi); zi.style.width=(img.naturalWidth/1.25)+'px'; z.hidden=false; document.getElementById('zoomClose').focus() }
+  function close(){ z.hidden=true; if(last) last.focus() }
+  document.querySelectorAll('figure img').forEach(function(img){
+    img.addEventListener('click',function(){open(img)})
+    img.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();open(img)} })
+  })
+  document.getElementById('zoomClose').addEventListener('click',close)
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!z.hidden) close() })
+})()
+</script>

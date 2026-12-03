@@ -11,7 +11,9 @@
      T4  an admin on Edit Schedule's working copy → the live line, typing boxes and all (unchanged);
      T5  an admin on Edit Schedule's look at the Original → the Original's line, read only — no typing box, no ✕, no
          Add row, no Done (his question T1, answer A recommended; the window as View-only draws it);
-     T6  the version gone while the window is open (an unpublish) → the window closes.
+     T6  the version gone while the window is open (an unpublish) → the window closes;
+     T7–T9 the face behind an open window turned live ↔ a look back, or View-only's issued ↔ working draft → it closes
+         (chat 240's code reads: Fable F1, the fresh Opus's finding 1).
    Red on `main` (T1, T2, T5): the window read DAYS[di] by the wave's place. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { act } from 'react'
@@ -19,7 +21,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
 import { initStore, setSession, notify } from '../state/store'
 import { DAYS } from '../engine/data'
-import { signOf, setDayApproved, dayCurVer, dayApproved, SCHED } from '../engine/publish'
+import { signOf, setDayApproved, dayCurVer, dayApproved } from '../engine/publish'
 import { setDayPreview, toggleViewWork, VWORK } from '../state/view'
 import { commitUnpublish } from '../state/sched-commit'
 import { AIRKEY, setAirKey } from './pops'
@@ -153,6 +155,46 @@ describe('[TRAFFIC-FROZEN] the Traffic window reads the version on screen (D3141
     await act(async () => { setDayPreview(MON, null); notify() })
   })
 
+  /* THE WINDOW FOLLOWS THE FACE BEHIND IT (the code reads of chat 240: Fable F1 and the fresh Opus's finding 1). The window
+     does not hold the keys, so with it open the day behind it can turn from live to a look back or the reverse — the
+     plans selector by the keys, the top bar's Undo of a switch, View-only's working-draft choice. Before, the window kept
+     the version it was opened on: an EDITING window stayed up over a face that read "read-only", typing landing on the
+     working copy, and a read-only list of one version stayed over a face showing another. Now it closes, as the ALL
+     AVAIL window does when its version stops being the one shown (state/view.ts prunePreviews). */
+  it('T7 — Edit Schedule: the editing window open, the day turned to a look back → the window closes', async () => {
+    await asAdmin(); await goPage('editsched')
+    await openAir('eWeek', gi)
+    expect(editable(), 'the live editing window').toBe(true)
+    await act(async () => { setDayPreview(MON, dayCurVer(MON)); notify() })
+    await act(async () => { notify() })
+    expect(airOpen(), 'no editing window over a read-only look').toBe(false)
+    await act(async () => { setDayPreview(MON, null); notify() })
+  })
+
+  it('T8 — Edit Schedule: a look\'s read-only window open, the day back to live → the window closes', async () => {
+    await asAdmin(); await goPage('editsched')
+    await act(async () => { setDayPreview(MON, dayCurVer(MON)); notify() })
+    await openAir('eWeek', gi)
+    expect(listed(), 'the issued line, read only').toEqual(['ISSUED LINE'])
+    await act(async () => { setDayPreview(MON, null); notify() })
+    await act(async () => { notify() })
+    expect(airOpen(), 'no read-only list of another version over the live day').toBe(false)
+  })
+
+  it('T9 — View-only: the issued window open, "Working draft" chosen → closes; and the reverse', async () => {
+    await asMember(); await goPage('viewsched')
+    await openAir('vWeek', gi)
+    expect(listed()).toEqual(['ISSUED LINE'])
+    await act(async () => { toggleViewWork(MON, true); notify() })
+    await act(async () => { notify() })
+    expect(airOpen(), 'the issued list closes when the face turns to the working draft').toBe(false)
+    await openAir('vWeek', gi)
+    expect(listed(), 'the working draft\'s own line').toEqual(['UNPUBLISHED LINE'])
+    await act(async () => { toggleViewWork(MON, false); notify() })
+    await act(async () => { notify() })
+    expect(airOpen(), 'the working draft\'s list closes when the face turns back to the issued day').toBe(false)
+  })
+
   it('T6 — the version gone while the window is open: the window closes', async () => {
     await asMember(); await goPage('viewsched')
     await openAir('vWeek', gi)
@@ -161,6 +203,9 @@ describe('[TRAFFIC-FROZEN] the Traffic window reads the version on screen (D3141
     await act(async () => { commitUnpublish(MON); notify() })
     await act(async () => { notify() })
     expect(dayApproved(MON), 'Monday is no longer published').toBeFalsy()
-    expect(listed().includes('ISSUED LINE') && airOpen() && SCHED, 'no window still showing a version that is gone').toBeFalsy()
+    /* closed outright — never left open on the working copy's line (Astra's and the fresh Opus's reads: the old check
+       passed with the window still open on the unpublished line) */
+    expect(airOpen(), 'the window has closed').toBe(false)
+    expect($('#airpop')?.textContent || '', 'no unpublished line anywhere in the window').not.toContain('UNPUBLISHED LINE')
   })
 })
