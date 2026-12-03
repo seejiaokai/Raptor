@@ -54,23 +54,87 @@ button:focus-visible,.ch:focus-within{outline:2px solid var(--cy);outline-offset
 </head>
 <body>
 <main>
-<h1>New leave kinds: all answered</h1>
-<p class="sub">Marriage (MRL), maternity (MAT), no-pay maternity (NPM), shared parental (SPL) and adoption (ADL) leave. Nothing is built yet. Pictures are the real Balances page on a desktop, with the new kinds drawn in. Tap a picture to see it large.</p>
+<h1>New leave kinds: round 3</h1>
+<p class="sub">Marriage (MRL), maternity (MAT), no-pay maternity (NPM), shared parental (SPL) and adoption (ADL) leave. Nothing is built yet. Pictures are the real app, the new kinds drawn in. Tap a picture to see it large.</p>
 
 <section class="now">
 <h2>Look at now</h2>
 <ol>
-<li>Nothing open: every question on this page is answered.</li>
+<li><span class="tag">L4</span><a href="#l4">Which new kinds can still stand an SC SPARE?</a> Recommend <b>A</b>: MAT, NPM and ADL cannot; MRL and SPL can.</li>
+<li><span class="tag">L5</span><a href="#l5">Who may pick each new kind?</a> Recommend <b>A</b>: everyone, as PL is today.</li>
+<li><span class="tag">L6</span><a href="#l6">What colour are the new kinds on the grid?</a> Recommend <b>A</b>: the same blue (your purple) as CCL, FCL, PL, CL and EL.</li>
+<li><span class="tag">L7</span><a href="#l7">Should everyone see which kind of leave a person is on?</a> Recommend <b>A</b>: yes, as today.</li>
 </ol>
 <p class="later">Answered: L1 A, the built kinds go on trust too, only LVE keeps the amber; L2 A, tracking starts per person by typing a figure; L3 A, CCL, FCL, PL, CL, MRL and SPL count working days, EL, MAT, NPM and ADL every day.</p>
 </section>
 
+<section class="card" id="l4">
+<h2><span class="tag">L4</span>Which new kinds of leave can still stand an SC SPARE?</h2>
+<p class="ex"><b>When:</b> Saber (scheduler) fills Tuesday's SC SPARE. Piston (pilot) is two weeks into her maternity leave. It comes up for every programme planned while someone is on one of these leaves.</p>
+<p class="ex"><b>Today:</b> every kind of leave may still stand an SC SPARE, because the person is at home and reachable (1). Overseas leave is the one exception: out of reach, never planned for anything (2). This is the "?" beside Type in an input's window.</p>
+<figure><img src="img/r4-d-L4-today.png" alt="The ? card: leave may still stand an SC SPARE (1), overseas leave out of reach (2)"><figcaption>Today: leave may stand a SPARE (1), except overseas leave (2).</figcaption></figure>
+<div class="choices">
+<label class="ch"><span class="hd"><input type="radio" name="L4" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>MAT, NPM and ADL cannot stand a SPARE, as overseas leave cannot (1). MRL and SPL still may, as local leave and paternity leave do (2). Maternity and adoption leave run for weeks on end, and I would not expect you to call that person in. SPL follows PL because both are a parent's leave taken in shorter blocks. If you would rather SPL went with MAT, reply "A, SPL with MAT".</p>
+<figure><img src="img/r4-d-L4-A.png" alt="The ? card with the five new kinds: MAT, NPM, ADL out of reach (1), MRL and SPL may stand a SPARE (2)"><figcaption>A: cannot stand a SPARE (1), still may (2). The line under MAT, NPM and ADL borrows overseas leave's words here; its own words come to you before the build.</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="L4" value="B"><span class="l">B</span></span>
+<p>All five may still stand a SPARE, like every kind of leave but overseas leave today.</p>
+<p class="cost">The app would let Saber put Piston on a SPARE in the middle of her maternity leave without a word. Nothing makes him do it; the app just would not warn.</p>
+<figure><img src="img/r4-d-L4-B.png" alt="The ? card with the five new kinds, none out of reach (1)"><figcaption>B: all five may stand a SPARE (1).</figcaption></figure></label>
+</div>
+</section>
 
+<section class="card" id="l5">
+<h2><span class="tag">L5</span>Who may pick each new kind?</h2>
+<p class="ex"><b>When:</b> Saber (admin, a man) opens his bid window for Wed 9 Dec and taps More ▾. It comes up every time anyone bids for or files leave.</p>
+<p class="ex"><b>Today:</b> the app keeps nothing about whether a person is a man or a woman. PL (paternity leave) is open to everyone. The leave itself is still applied for on the official form.</p>
+<div class="choices">
+<label class="ch"><span class="hd"><input type="radio" name="L5" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>Every kind is open to everyone (1). I am assuming the official form turns down a kind a person cannot take, as it would for PL today. If it does not, say so.</p>
+<figure><img src="img/r4-p-L5-A.png" alt="The More menu at iPhone size, all six rows open (1)"><figcaption>A: all six rows open to everyone (1).</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="L5" value="B"><span class="l">B</span></span>
+<p>MAT and NPM only for women, PL only for men; you would name any other kind to limit. A man sees MAT and NPM greyed (1). It needs a new box on every person in Admin → Users (2), set by an admin before it works.</p>
+<p class="cost">A new personal fact kept on everyone and carried into the database. A person set wrong is stopped from taking a real leave until an admin corrects it, and until everyone is set the check does nothing for those left blank.</p>
+<figure><img src="img/r4-p-L5-B.png" alt="The More menu with MAT and NPM greyed (1)"><figcaption>B: MAT and NPM greyed for a man (1).</figcaption></figure>
+<figure><img src="img/r4-d-L5-B-users.png" alt="Admin → Users, Anvil's row with a new Sex box (2)"><figcaption>B: the new box in Admin → Users (2).</figcaption></figure></label>
+</div>
+</section>
 
-<p class="later">Next round, after these: may someone on MAT, NPM, ADL or SPL still be planned on standby; who may take each kind; the new kinds' colour; and everyone seeing the code on the grid.</p>
+<section class="card" id="l6">
+<h2><span class="tag">L6</span>What colour are the new kinds on the Leave War grid?</h2>
+<p class="ex"><b>When:</b> every time anyone opens the grid in March they see Piston's maternity leave, drawn here as four weeks, Mon 2 – Sun 29 Mar, with Ranger's CCL, PL and CL in the row below.</p>
+<p class="ex"><b>Today:</b> CCL, FCL, PL, CL and EL share one blue, the colour you called purple, "Other leave" in the Legend. The letters tell them apart (1).</p>
+<figure><img src="img/r4-d-L7-today.png" alt="The grid in March: Ranger's CCL, PL and CL in the one blue (1)"><figcaption>Today: Ranger's CCL, PL and CL (1). In the demo these three are waiting for a decision; they are drawn approved here so the colour can be compared.</figcaption></figure>
+<div class="choices">
+<label class="ch"><span class="hd"><input type="radio" name="L6" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>The same blue (1). The Legend's "Other leave" line adds the five codes. The grid already holds many colours, and a bar weeks long in a strong new colour pulls the eye across the whole month.</p>
+<figure><img src="img/r4-d-L6-A.png" alt="Piston's MAT bar in the other-leave blue (1)"><figcaption>A: Piston's MAT in the same blue (1).</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="L6" value="B"><span class="l">B</span></span>
+<p>MRL, MAT, NPM, SPL and ADL take a deeper blue of their own (1), with a Legend line of its own. A long absence then stands out at a glance. It could also be only the weeks-long kinds; say which.</p>
+<p class="cost">One more colour to tell apart on a phone. It cannot be pink and has to stay clear of the course purple and the overseas-duty grey, so there is little room left for it.</p>
+<figure><img src="img/r4-d-L6-B.png" alt="Piston's MAT bar in a deeper blue (1)"><figcaption>B: Piston's MAT in a deeper blue (1).</figcaption></figure></label>
+</div>
+</section>
+
+<section class="card" id="l7">
+<h2><span class="tag">L7</span>Should everyone see which kind of leave a person is on?</h2>
+<p class="ex"><b>When:</b> Piston (pilot) takes maternity leave. Ranger (member) opens the Leave War grid and reads MAT in Piston's row, and the schedule's Unavailable list shows it too. It happens every time anyone looks at a day she is away. Adoption or no-pay maternity leave is something a person may want kept quiet.</p>
+<p class="ex"><b>Today:</b> every member sees everyone's leave kind on the grid, here Ranger's CCL, PL and CL (1), and the schedule's Unavailable list names it.</p>
+<figure><img src="img/r4-d-L7-today.png" alt="The grid in March: Ranger's CCL, PL and CL readable by every member (1)"><figcaption>Today: every member reads Ranger's CCL, PL and CL (1).</figcaption></figure>
+<div class="choices">
+<label class="ch"><span class="hd"><input type="radio" name="L7" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>Leave it as built: everyone sees the code (1), as with CL and PL today. One rule for every kind of leave, and it fits your rule that members see every change in full, a medical one included. The cost: the whole squadron can read that a person is on adoption or no-pay maternity leave.</p>
+<figure><img src="img/r4-d-L6-A.png" alt="Piston's MAT bar with its code, seen by everyone (1)"><figcaption>A: everyone reads MAT (1).</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="L7" value="B"><span class="l">B</span></span>
+<p>For the five new kinds, only the person and the admins see the code. Everyone else sees a plain box with no letters (1), and the schedule says only "leave".</p>
+<p class="cost">Every place that shows a leave (the grid, the schedule, the crew list, the Inputs calendar, the change history, the bell) has to check who is looking. Each one is a place the kind could slip through, and a four-week box with no letters still tells people something.</p>
+<figure><img src="img/r4-d-L7-B.png" alt="Piston's bar with no letters, as other members would see it (1)"><figcaption>B: other members see no letters (1).</figcaption></figure></label>
+</div>
+</section>
 </main>
+<div class="reply"><span>Your reply:</span><code id="out">L4 A · L5 A · L6 A · L7 A</code><button type="button" id="copy">Copy</button></div>
 
-<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, large"><img id="zimg" src="img/t-d-L3-A.png" alt="The picture, large"></div>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, large"><img id="zimg" src="img/r4-d-L4-today.png" alt="The picture, large"></div>
 <button type="button" id="zoomx">Close</button>
 <script>
 {
