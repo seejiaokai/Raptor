@@ -26,10 +26,11 @@ if (WHICH.includes('75')) {
     const b = { page: await curPage(s), heads: await heads(s), lit: await lit(s), at: await where(s) }
     say('  149 after pick', JSON.stringify(b))
     await shot(s, '../../../.tmp/u6-cards2/k75-149-full')
-    /* the cut: Admin's left column (the list under Users) and the page beside it, from the top bar to the first heading's rows */
+    /* the cut (round 2, the words' review): the squadron's number at the top left and Admin's left column only, so the eye
+       goes to the lit button - not the page beside it, where 149's Incoming group is in sight too */
     const col = await boxOf(s, '#page-admin .adm-jumps')
     const lt = await boxOf(s, '.adm-jump.on')
-    const clip = { x: 0, y: 0, w: 1100, h: 520 }
+    const clip = { x: 0, y: 0, w: 600, h: 300 }
     if (lt) await ring(s, lt)
     await shot(s, 'c75-asnow-d', clip, 0)
     await unmark(s)
@@ -57,7 +58,7 @@ if (WHICH.includes('76')) {
     const jumps = await boxOf(s, '.od-jumps')
     const lt = await boxOf(s, '.od-jump.on')
     if (lt) await ring(s, lt)
-    await shot(s, 'c76-before-p', { x: 0, y: 0, w: 402, h: 560 }, 0)
+    await shot(s, 'c75f-before-p', { x: 0, y: 0, w: 402, h: 560 }, 0)
     await unmark(s)
     /* the Filter: open it, tick Pilots, close it by its own button (a press that moves nothing) */
     await pressHere(s, '#accFilter', 700)
@@ -70,7 +71,7 @@ if (WHICH.includes('76')) {
     say('  panel closed', JSON.stringify(b))
     const lt2 = await boxOf(s, '.od-jump.on')
     if (lt2) await ring(s, lt2)
-    await shot(s, 'c76-asbuilt-p', { x: 0, y: 0, w: 402, h: 560 }, 0)
+    await shot(s, 'c75f-asbuilt-p', { x: 0, y: 0, w: 402, h: 560 }, 0)
     await unmark(s)
     /* the other: the page's own place rule, by a scroll of 1px and back */
     await s.page.evaluate(() => window.scrollTo(0, scrollY - 1)); await sleep(300); await s.page.evaluate(() => window.scrollTo(0, scrollY + 1)); await sleep(900); await rest(s)
@@ -78,9 +79,9 @@ if (WHICH.includes('76')) {
     say('  the other', JSON.stringify(c))
     const lt3 = await boxOf(s, '.od-jump.on')
     if (lt3) await ring(s, lt3)
-    await shot(s, 'c76-other-p', { x: 0, y: 0, w: 402, h: 560 }, 0)
+    await shot(s, 'c75f-other-p', { x: 0, y: 0, w: 402, h: 560 }, 0)
     await unmark(s)
-    fact('c76', { world: 'jump142', who: 'Hunter', foot: a, ticked: mid, closed: b, other: c, jumps, errs: s.errs })
+    fact('c75f', { world: 'jump142', who: 'Hunter', foot: a, ticked: mid, closed: b, other: c, jumps, errs: s.errs })
   } finally { await done(s) }
 }
 await closeAll()

@@ -1,31 +1,24 @@
 {
- "world": "cards",
- "who": "Saber",
- "given150": "Saved",
- "undoTitle": "Undo — View of 150 given · Osprey",
- "undoNote": "Undid: View of 150 given · Osprey",
- "rowOpenAfterUndo": true,
- "saveNote": "Osprey’s row changed while it was open, so nothing was saved. Open it again.",
- "rowOpenAfterSave": false,
- "toast": {
-  "x": 539.2312622070312,
-  "y": 665.7949829101562,
-  "w": 457.5375061035156,
-  "h": 38.400001525878906
- },
- "row": {
-  "x": 596.7999877929688,
-  "y": 300.1000061035156,
-  "w": 604.4000244140625,
-  "h": 166.90000915527344,
-  "pid": "osp9"
- },
- "row2": {
-  "x": 606.7999877929688,
-  "y": 381.3000183105469,
-  "w": 584.4000244140625,
-  "h": 51.20000076293945,
-  "pid": "osp9"
+ "world": "world",
+ "who": "Hunter",
+ "posting": "none pressed: Torch (142) has stood posted out since 13 Jan with no outcome in the demo data, as laid",
+ "squadronsBefore": "142 | Home base · 60 people | 149 | Home base · 10 people | 150 | Home base · 1 person",
+ "squadronsAfter": "142 | Home base · 60 people | 149 | Home base · 10 people | 150 | Home base · 1 person",
+ "heads": [
+  "Waiting for access",
+  "People · 61",
+  "▾ From other squadrons",
+  "▸ 149 · 10 people",
+  "▸ 150 · 1 person"
+ ],
+ "people": {
+  "rows": 61,
+  "tagged": [
+   {
+    "cs": "Torch",
+    "tag": "posted out 13 Jan"
+   }
+  ]
  },
  "errs": []
 }

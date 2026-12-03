@@ -40,7 +40,7 @@ if (WHICH.includes('77')) {
     if (own) { await s.page.evaluate(y => window.scrollBy(0, y - 260), own.y); await sleep(600) }
     const own2 = await rowBox(s, 'Kestrel', '[data-testid="acc-groups"]')
     if (own2) await ring(s, own2)
-    await shot(s, 'c77-source-149-d', own2 ? { x: own2.x - 20, y: own2.y - 120, w: own2.w + 40, h: own2.h + 200 } : null)
+    await shot(s, 'held-source-149-d', own2 ? { x: own2.x - 20, y: own2.y - 120, w: own2.w + 40, h: own2.h + 200 } : null)
     await unmark(s); await signOut(s)
     await signIn(s, 'ad'); await adminCat(s, 'Squadrons'); await sleep(900)
     const sq = await sqLines(s)
@@ -52,7 +52,7 @@ if (WHICH.includes('77')) {
       const e = es[0]; if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }
     })
     if (line149) await ring(s, line149)
-    await shot(s, 'c77-squadrons-d', line149 ? { x: line149.x - 6, y: line149.y - 14, w: Math.min(line149.w, 620) + 12, h: line149.h + 28 } : null)
+    await shot(s, 'held-squadrons-d', line149 ? { x: line149.x - 6, y: line149.y - 14, w: Math.min(line149.w, 620) + 12, h: line149.h + 28 } : null)
     await unmark(s)
     await pick(s, 142); await users(s); await sleep(900)
     const hs = await heads(s)
@@ -64,9 +64,9 @@ if (WHICH.includes('77')) {
     const k2 = await rowBox(s, 'Kestrel', '[data-testid="acc-folds"]')
     if (fold2) await ring(s, fold2)
     if (k2) await ring(s, k2)
-    await shot(s, 'c77-fold-142-d', fold2 ? { x: fold2.x - 20, y: fold2.y - 20, w: (k2 ? k2.w : 600) + 40, h: Math.min(600, (k2 ? k2.y + k2.h : fold2.y + 400) - fold2.y + 60) } : null)
+    await shot(s, 'held-fold-142-d', fold2 ? { x: fold2.x - 20, y: fold2.y - 20, w: (k2 ? k2.w : 600) + 40, h: Math.min(600, (k2 ? k2.y + k2.h : fold2.y + 400) - fold2.y + 60) } : null)
     await unmark(s)
-    fact('c77', { world: 'cards', day: '16 Jul 27 (the clock moved - a stand-in)', posting: po, own149: own, squadrons: sq, heads142: hs, kestrelInFold: k, errs: s.errs })
+    fact('held', { world: 'cards', day: '16 Jul 27 (the clock moved - a stand-in)', posting: po, own149: own, squadrons: sq, heads142: hs, kestrelInFold: k, errs: s.errs })
   } finally { await done(s) }
 }
 
@@ -86,7 +86,7 @@ if (WHICH.includes('78')) {
     if (own) { await s.page.evaluate(y => window.scrollBy(0, y - 260), own.y); await sleep(600) }
     const own2 = await rowBox(s, 'Harrier', '[data-testid="acc-groups"]')
     if (own2) await ring(s, own2)
-    await shot(s, 'c78-source-149-d', own2 ? { x: own2.x - 20, y: own2.y - 120, w: own2.w + 40, h: own2.h + 200 } : null)
+    await shot(s, 'c76-source-149-d', own2 ? { x: own2.x - 20, y: own2.y - 120, w: own2.w + 40, h: own2.h + 200 } : null)
     await unmark(s); await signOut(s)
     saved = await s.ctx.storageState(); writeFileSync(resolve(TMP, 'world78.json'), JSON.stringify(saved))
     await signIn(s, 'ad2'); await users(s); await sleep(900)
@@ -99,7 +99,7 @@ if (WHICH.includes('78')) {
     const names = await s.page.evaluate(u => [...document.querySelectorAll(`#page-admin [data-testid="acc-folds"] [data-unit="${u}"] .acc-row[data-person] .acc-name`)].map(e => e.childNodes[0]?.textContent?.trim()), u)
     const clip = f2 && h ? { x: f2.x - 20, y: f2.y - 20, w: (h ? h.w : 600) + 40, h: h.y + h.h - f2.y + 140 } : null
     await ring(s, f2); if (h) await ring(s, h)
-    await shot(s, 'c78-asbuilt-d', clip)
+    await shot(s, 'c76-asbuilt-d', clip)
     await unmark(s)
     /* the recommended look: the tag his own squadron's page draws, copied whole onto his fold row */
     const put = await s.page.evaluate(([pid, html]) => {
@@ -110,9 +110,9 @@ if (WHICH.includes('78')) {
     }, [h?.pid, tagHtml])
     const h2 = await rowBox(s, 'Harrier', '[data-testid="acc-folds"]')
     await ring(s, f2); if (h2) await ring(s, h2)
-    await shot(s, 'c78-rec-d', clip)
+    await shot(s, 'c76-rec-d', clip)
     await unmark(s)
-    fact('c78-d', { world: 'cards', day: '16 Jul 27 (the clock moved - a stand-in)', posting: po, own149: own, tag, heads142: hs, foldNames: names, harrierInFold: h, injected: put, errs: s.errs })
+    fact('c76-d', { world: 'cards', day: '16 Jul 27 (the clock moved - a stand-in)', posting: po, own149: own, tag, heads142: hs, foldNames: names, harrierInFold: h, injected: put, errs: s.errs })
   } finally { await done(s) }
   /* his iPhone: the desk's world, the clock at 16 Jul 27 */
   const p = await open(saved, { size: 'phone', clock: new Date(JUL16) })
@@ -124,7 +124,7 @@ if (WHICH.includes('78')) {
     const f2 = await boxOf(p, `#page-admin [data-fold="${u}"]`)
     const h1 = await rowBox(p, 'Harrier', '[data-testid="acc-folds"]')
     if (h1) await ring(p, h1)
-    await shot(p, 'c78-asbuilt-p', { x: 0, y: 0, w: 402, h: 620 }, 0)
+    await shot(p, 'c76-asbuilt-p', { x: 0, y: 0, w: 402, h: 620 }, 0)
     await unmark(p)
     await p.page.evaluate(([pid, html]) => {
       const row = document.querySelector(`#page-admin [data-testid="acc-folds"] .acc-row[data-person="${pid}"]`)
@@ -133,9 +133,9 @@ if (WHICH.includes('78')) {
     }, [h1?.pid, tagHtml])
     const h3 = await rowBox(p, 'Harrier', '[data-testid="acc-folds"]')
     if (h3) await ring(p, h3)
-    await shot(p, 'c78-rec-p', { x: 0, y: 0, w: 402, h: 620 }, 0)
+    await shot(p, 'c76-rec-p', { x: 0, y: 0, w: 402, h: 620 }, 0)
     await unmark(p)
-    fact('c78-p', { fold: f2, harrier: h1, after: h3, errs: p.errs })
+    fact('c76-p', { fold: f2, harrier: h1, after: h3, errs: p.errs })
   } finally { await done(p) }
 }
 
@@ -148,14 +148,14 @@ if (WHICH.includes('84')) {
     const a = await ents()
     const clip = { x: 300, y: 90, w: 480, h: 640 }
     await ring(s, a)
-    await shot(s, 'c84-before-d', clip, 0)
+    await shot(s, 'moved-before-d', clip, 0)
     await unmark(s)
     await moveDay(s, '2026-12-13T16:00:01Z')
     const b = await ents()
     await ring(s, b)
-    await shot(s, 'c84-after-d', clip, 0)
+    await shot(s, 'moved-after-d', clip, 0)
     await unmark(s)
-    fact('c84', { world: 'jump142', who: 'Hunter', day: '14 Dec 26 (the clock moved - a stand-in)', before: a, after: b, moved: Math.round(a.y - b.y), col, heads: await heads(s), errs: s.errs })
+    fact('moved', { world: 'jump142', who: 'Hunter', day: '14 Dec 26 (the clock moved - a stand-in)', before: a, after: b, moved: Math.round(a.y - b.y), col, heads: await heads(s), errs: s.errs })
   } finally { await done(s) }
 }
 await closeAll()

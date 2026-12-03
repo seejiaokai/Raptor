@@ -1,24 +1,12 @@
 {
- "world": "world",
+ "world": "jump142",
  "who": "Hunter",
- "posting": "none pressed: Torch (142) has stood posted out since 13 Jan with no outcome in the demo data, as laid",
- "squadronsBefore": "142 | Home base · 60 people | 149 | Home base · 10 people | 150 | Home base · 1 person",
- "squadronsAfter": "142 | Home base · 60 people | 149 | Home base · 10 people | 150 | Home base · 1 person",
- "heads": [
-  "Waiting for access",
-  "People · 61",
-  "▾ From other squadrons",
-  "▸ 149 · 10 people",
-  "▸ 150 · 1 person"
+ "search": "cinc",
+ "jumpsOnSquadrons": [
+  "people(grey)",
+  "outgoing",
+  "incoming(grey)",
+  "others(grey)"
  ],
- "people": {
-  "rows": 61,
-  "tagged": [
-   {
-    "cs": "Torch",
-    "tag": "posted out 13 Jan"
-   }
-  ]
- },
  "errs": []
 }

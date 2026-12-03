@@ -59,7 +59,7 @@ if (WHICH.includes('80')) {
     const open1 = await s.page.evaluate(() => !!document.querySelector('#page-admin .acc-edit'))
     if (row) await ring(s, row)
     if (undo) await ring(s, undo)
-    await shot(s, 'c80-undo-d', { x: 300, y: 0, w: 1236, h: 600 }, 0)
+    await shot(s, 'c78-undo-d', { x: 300, y: 0, w: 1236, h: 600 }, 0)
     await unmark(s)
     await press(s, '#accEdSave', 0)
     const n3 = await catchNote(s, 2500)
@@ -68,9 +68,9 @@ if (WHICH.includes('80')) {
     const open2 = await s.page.evaluate(() => !!document.querySelector('#page-admin .acc-edit'))
     const row2 = await rowOf(s, 'Osprey', FOLDS)
     if (toast) await ring(s, toast)
-    await shot(s, 'c80-refused-d', { x: 300, y: 0, w: 1236, h: 730 }, 0)
+    await shot(s, 'c78-refused-d', { x: 300, y: 0, w: 1236, h: 730 }, 0)
     await unmark(s)
-    fact('c80', { world: 'cards', who: 'Saber', given150: n1, undoTitle, undoNote: n2, rowOpenAfterUndo: open1, saveNote: n3, rowOpenAfterSave: open2, toast, row, row2, errs: s.errs })
+    fact('c78', { world: 'cards', who: 'Saber', given150: n1, undoTitle, undoNote: n2, rowOpenAfterUndo: open1, saveNote: n3, rowOpenAfterSave: open2, toast, row, row2, errs: s.errs })
   } finally { await done(s) }
 }
 
@@ -85,7 +85,7 @@ if (WHICH.includes('81')) {
       return { vh: innerHeight, vw: innerWidth, bar: r(bar), top: r(top), jumps: r(jumps), stuck: top?.hasAttribute('data-stuck'), look: jumps?.dataset.look }
     })
     say('  81', JSON.stringify(m))
-    await shot(s, 'c81-raw-p', null)
+    await shot(s, 'c79-raw-p', null)
     /* the marks: the top bar and the pinned rows, and what is left for the list */
     const pinFoot = Math.max(m.top?.bottom ?? 0, m.jumps?.bottom ?? 0) + 10
     await s.page.evaluate(([barFoot, pinFoot, vh]) => {
@@ -100,9 +100,9 @@ if (WHICH.includes('81')) {
       mk(barFoot, pinFoot - barFoot, 'stays at the top', '#14B8A6')
       mk(pinFoot, vh - pinFoot - 2, 'the list', '#FBBF24')
     }, [m.bar?.bottom ?? 49, pinFoot, m.vh])
-    await shot(s, 'c81-se200-p', null)
+    await shot(s, 'c79-se200-p', null)
     await unmark(s)
-    fact('c81', { world: 'jump142', who: 'Hunter', size: 'the 375-wide iPhone at 200%: a 188x334 screen at 4x (a stand-in)', measured: m, pinFoot, listLeft: m.vh - pinFoot, errs: s.errs })
+    fact('c79', { world: 'jump142', who: 'Hunter', size: 'the 375-wide iPhone at 200%: a 188x334 screen at 4x (a stand-in)', measured: m, pinFoot, listLeft: m.vh - pinFoot, errs: s.errs })
   } finally { await done(s) }
 }
 
@@ -122,16 +122,16 @@ if (WHICH.includes('83')) {
     const y1 = await s.page.evaluate(() => scrollY)
     const opened = await s.page.evaluate(() => !!document.querySelector('#page-admin .acc-edit'))
     /* (the ring on the part of his row still in sight: his name is under the stuck top row) */
-    await ring(s, { x: r2.x, y: foot + 4, w: r2.w, h: Math.max(8, r2.y + 51 - foot - 4) }, `${r0.cs}'s name is under the top row`, 'right')
-    await shot(s, 'c83-asbuilt-d', { x: 560, y: 0, w: 976, h: 520 }, 0)
+    await ring(s, { x: r2.x, y: foot + 4, w: r2.w, h: Math.max(8, r2.y + 51 - foot - 4) }, `${r0.cs}'s name is under the search row`, 'right')
+    await shot(s, 'c81-asbuilt-d', { x: 560, y: 0, w: 976, h: 520 }, 0)
     await unmark(s)
     /* the other: the page brought down so the opened row's name sits just under the band */
     await s.page.evaluate(d => window.scrollBy(0, d), Math.round(r2.y - foot - 4)); await sleep(700)
     const r3 = await rowOf(s, r0.cs, '[data-testid="acc-groups"]')
     await ring(s, { x: r3.x, y: r3.y, w: r3.w, h: 50 })
-    await shot(s, 'c83-other-d', { x: 560, y: 0, w: 976, h: 520 }, 0)
+    await shot(s, 'c81-other-d', { x: 560, y: 0, w: 976, h: 520 }, 0)
     await unmark(s)
-    fact('c83', { world: 'jump142', who: 'Hunter', bandFoot: foot, row: r0.cs, before: r1, pageBefore: y0, after: r2, pageAfter: y1, opened, other: r3, errs: s.errs })
+    fact('c81', { world: 'jump142', who: 'Hunter', bandFoot: foot, row: r0.cs, before: r1, pageBefore: y0, after: r2, pageAfter: y1, opened, other: r3, errs: s.errs })
   } finally { await done(s) }
 }
 
@@ -144,13 +144,13 @@ if (WHICH.includes('85')) {
     const a = await lit(s)
     const col = await boxOf(s, '#page-admin .adm-jumps')
     await ring(s, col)
-    await shot(s, 'c85-asbuilt-d', { x: 300, y: 64, w: 720, h: 420 }, 0)
+    await shot(s, 'c82-asbuilt-d', { x: 300, y: 64, w: 720, h: 420 }, 0)
     await unmark(s)
     await s.page.evaluate(() => document.querySelectorAll('.adm-jump.off').forEach(b => { b.classList.remove('off'); b.removeAttribute('aria-disabled') }))
     await ring(s, col)
-    await shot(s, 'c85-other-d', { x: 300, y: 64, w: 720, h: 420 }, 0)
+    await shot(s, 'c82-other-d', { x: 300, y: 64, w: 720, h: 420 }, 0)
     await unmark(s)
-    fact('c85', { world: 'jump142', who: 'Hunter', search: 'cinc', jumpsOnSquadrons: a, errs: s.errs })
+    fact('c82', { world: 'jump142', who: 'Hunter', search: 'cinc', jumpsOnSquadrons: a, errs: s.errs })
   } finally { await done(s) }
 }
 
@@ -172,9 +172,9 @@ if (WHICH.includes('87')) {
         return { wordsRight: Math.round(words.right), tagLeft: Math.round(t.left), gap: Math.round(t.left - words.right), tagTop: Math.round(t.top), wordsTop: Math.round(words.top), marginLeft: getComputedStyle(tag).marginLeft }
       }, h.pid)
       await ring(s, h)
-      await shot(s, `c87-build-${size === 'desk' ? 'd' : 'p'}`, size === 'desk' ? { x: h.x - 20, y: h.y - 120, w: h.w + 40, h: h.h + 240 } : { x: 0, y: h.y - 140, w: 402, h: h.h + 280 }, size === 'desk' ? 10 : 0)
+      await shot(s, `c83-build-${size === 'desk' ? 'd' : 'p'}`, size === 'desk' ? { x: h.x - 20, y: h.y - 120, w: h.w + 40, h: h.h + 240 } : { x: 0, y: h.y - 140, w: 402, h: h.h + 280 }, size === 'desk' ? 10 : 0)
       await unmark(s)
-      fact(`c87-${size === 'desk' ? 'd' : 'p'}`, { world: 'cards', who: 'Hunter', heron: h, gap, errs: s.errs })
+      fact(`c83-${size === 'desk' ? 'd' : 'p'}`, { world: 'cards', who: 'Hunter', heron: h, gap, errs: s.errs })
     } finally { await done(s) }
   }
 }

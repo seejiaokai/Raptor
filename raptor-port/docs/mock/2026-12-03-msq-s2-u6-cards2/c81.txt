@@ -1,26 +1,31 @@
 {
  "world": "jump142",
  "who": "Hunter",
- "size": "the 375-wide iPhone at 200%: a 188x334 screen at 4x (a stand-in)",
- "measured": {
-  "vh": 334,
-  "vw": 188,
-  "bar": {
-   "top": 0,
-   "bottom": 49
-  },
-  "top": {
-   "top": 0,
-   "bottom": 0
-  },
-  "jumps": {
-   "top": 103,
-   "bottom": 233
-  },
-  "stuck": true,
-  "look": "one"
+ "bandFoot": 105,
+ "row": "Rune",
+ "before": {
+  "x": 606.7999877929688,
+  "y": 81.70000457763672,
+  "w": 584.4000244140625,
+  "h": 51.20000076293945,
+  "pid": "pain"
  },
- "pinFoot": 243,
- "listLeft": 91,
+ "pageBefore": 2172,
+ "after": {
+  "x": 596.7999877929688,
+  "y": 81.70000457763672,
+  "w": 604.4000244140625,
+  "h": 357,
+  "pid": "pain"
+ },
+ "pageAfter": 2172,
+ "opened": true,
+ "other": {
+  "x": 596.7999877929688,
+  "y": 108.5,
+  "w": 604.4000244140625,
+  "h": 357,
+  "pid": "pain"
+ },
  "errs": []
 }

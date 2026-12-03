@@ -47,13 +47,13 @@ if (MODE === 'draw') {
     const head = await s.page.evaluate(() => { const e = [...document.querySelectorAll('#page-admin h4.adm-sub')].find(e => /^People/.test(e.textContent.trim()) && e.getBoundingClientRect().height > 1); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height } })
     const jump = await boxOf(s, '.adm-jump[data-jump="people"]')
     await ring(s, jump); if (head) await ring(s, head)
-    await shot(s, 'c82-users-d', { x: 300, y: 64, w: 1180, h: 300 }, 0)
+    await shot(s, 'c80-users-d', { x: 300, y: 64, w: 1180, h: 300 }, 0)
     await unmark(s)
     const torch = await s.page.evaluate(() => { const r = [...document.querySelectorAll('#page-admin [data-testid="acc-groups"] .acc-row[data-person]')].find(r => r.querySelector('.acc-name')?.childNodes[0]?.textContent?.trim() === 'Torch'); if (!r) return null; r.scrollIntoView({ block: 'center' }); return true })
     await sleep(700)
     const nb = await s.page.evaluate(() => { const r = [...document.querySelectorAll('#page-admin [data-testid="acc-groups"] .acc-row[data-person]')].find(r => r.querySelector('.acc-name')?.childNodes[0]?.textContent?.trim() === 'Torch'); const b = r.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height } })
     await ring(s, nb)
-    await shot(s, 'c82-torch-d', { x: nb.x - 20, y: nb.y - 70, w: nb.w + 40, h: nb.h + 140 })
+    await shot(s, 'c80-torch-d', { x: nb.x - 20, y: nb.y - 70, w: nb.w + 40, h: nb.h + 140 })
     await unmark(s)
     /* 2: Admin -> Squadrons' 142 line */
     await adminCat(s, 'Squadrons'); await sleep(800)
@@ -66,9 +66,9 @@ if (MODE === 'draw') {
     const col = await boxOf(s, '.adm-jump[data-jump="people"]')
     if (line) await ring(s, line)
     if (col) await ring(s, col)
-    await shot(s, 'c82-squadrons-d', { x: 300, y: 64, w: 1180, h: 360 }, 0)
+    await shot(s, 'c80-squadrons-d', { x: 300, y: 64, w: 1180, h: 360 }, 0)
     await unmark(s)
-    fact('c82', { world: 'world', who: 'Hunter', posting: po, squadronsBefore: before, squadronsAfter: after, heads: h, people: p, errs: s.errs })
+    fact('c80', { world: 'world', who: 'Hunter', posting: po, squadronsBefore: before, squadronsAfter: after, heads: h, people: p, errs: s.errs })
   } finally { await done(s) }
 }
 await closeAll()
