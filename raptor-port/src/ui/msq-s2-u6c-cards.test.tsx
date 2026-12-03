@@ -171,6 +171,27 @@ describe('D3166 — another squadron\'s list, opened, laid out as its own page',
     await a.press(outBtn())
     expect(a.names(a.fold('u149'))).toContain('rav9')
   })
+  /* THE WALK'S E-1 (chat 246) — a false positive against his D2654 (E9h): "a heading he folds over a row he opened in it
+     closes that row as its Cancel does — nothing written, no note". The fold's own Outgoing heading is such a heading: an
+     unsaved pick on Osprey's short row under it goes with the row, nothing saved, and opened again he reads as he was. */
+  it('his D2654 on the fold\'s parts: Outgoing folded over Osprey\'s open short row with View picked — the row closes as Cancel does, nothing written', async () => {
+    signInAs('kestrel')
+    expect(postOut('osp9', '2027-01-04', 'overseas'), 'setup: Osprey posts out').toBe(true)
+    reload(); signInAs('hunter'); notify()
+    const a = admin()
+    await a.press(a.$('[data-testid="acc-folds"] [data-fold="u149"]'))
+    const outBtn = () => [...a.fold('u149')!.querySelectorAll<HTMLElement>('h4 button')].find(b => /Outgoing/.test(b.textContent!))!
+    await a.press(a.fold('u149')!.querySelector('.acc-row[data-person="osp9"] .acc-tap'))
+    const ed = () => a.fold('u149')?.querySelector<HTMLElement>('.acc-edit[data-short="1"]') ?? null
+    expect(ed(), 'premise: his short row open under Outgoing').not.toBeNull()
+    await a.press(ed()!.querySelector('[data-line="view"]'))
+    expect(ed()!.getAttribute('data-unsaved'), 'premise: View picked, not saved').toBe('true')
+    await a.press(outBtn())
+    expect(ed(), 'folded: the row is closed').toBeNull()
+    await a.press(outBtn())
+    await a.press(a.fold('u149')!.querySelector('.acc-row[data-person="osp9"] .acc-tap'))
+    expect(ed()!.getAttribute('data-unsaved'), 'opened again: nothing kept, nothing written').not.toBe('true')
+  })
   it('a search finding Raven alone: 149\'s fold shows Outgoing alone, with him', async () => {
     moving149()
     signInAs('hunter')
@@ -287,5 +308,35 @@ describe('D3163 — after a squadron pick; a row opened under the pinned search 
     await a.press(a.$(`[data-testid="acc-groups"] [data-person="${pid}"] .acc-tap`))
     await act(async () => { await new Promise(r => setTimeout(r, 40)) })
     expect(by).toEqual([])
+  })
+})
+
+/* THE WALK'S P-F1 (chat 246 — walker P, his iPhone's size): on a phone the squadron is picked from the ☰ menu, and the
+   menu, on closing, put back the scroll it had taken when it opened — "the same page", so his place on 142's long list
+   was laid on 149's shorter one (its end), "Others" lit, against the builder's call (D3163) that a picked squadron opens at
+   its top. The menu puts its place back only when the page AND the squadron in view are the ones it opened on. */
+describe('P-F1 — the ☰ menu closed after a squadron pick does not put the old squadron\'s place back', () => {
+  async function menu(pick: boolean): Promise<number> {
+    const { Drawer } = await import('./Drawer')
+    const { setDrawer } = await import('./pops')
+    const { setPage } = await import('../state/store')
+    signInAs('saber')
+    act(() => { setPage('admin'); notify() })
+    const el = (document.scrollingElement || document.documentElement) as HTMLElement
+    const v = render(<Drawer />)
+    el.scrollTop = 900
+    act(() => { setDrawer(true); notify() })
+    v.rerender(<Drawer />)
+    if (pick) await act(async () => { await pickSquadron('u149'); notify() })
+    el.scrollTop = 0                         // where the pick put the page (UsersPanel's own scroll to the top)
+    act(() => { setDrawer(false); notify() })
+    v.rerender(<Drawer />)
+    return el.scrollTop
+  }
+  it('opened on 142\'s Users 900 down, 149 picked, the menu closed: the page is not put back at 900', async () => {
+    expect(await menu(true), 'the menu left the picked squadron where its pick put it').toBe(0)
+  })
+  it('pin: the menu closed on the same page and squadron puts his place back, as before', async () => {
+    expect(await menu(false)).toBe(900)
   })
 })

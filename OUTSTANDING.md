@@ -238,6 +238,9 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ROW-NOTE-OPEN-AGAIN] — a question for him, kept until the database or Transfer step: Admin → Users' "…row changed while it was open, so nothing was saved. Open it again." where he can no longer open that row (his own right lowered, or he was made a member) — recommended: end it at "…so nothing was saved." there.
 - [ROW-STALE-PICK-UNDER-RAISE] — an open row's Save keeps a pick made before another admin raised the same right, nothing redrawn; should the row's guard stop it? A question for him later (29 Nov 26).
 - [MSQ-S2-U2L-LEADS] — what U2L's reads saw outside its fixes: three Undo refusals in words that never say who, "can't be undone" on a Redo, two squadrons' midnight runs read as two runs, a tidiness note (30 Nov 26).
+- [DELETE-TODAY-WORDS] — a Delete posting dated today or earlier says "On <date> the app deletes him automatically…" and then deletes him at once (older; found by chat 244's walk, 4 Dec 26).
+- [SAVEFAIL-SAVED-NOTE] — under `?savefail`, an access Save on Admin → Users says "Saved" under the "Not saved" band (older; chat 244's walk).
+- [ASKCARD-TAP-OUTSIDE] — a question card ("Delete X?") stays up when the sheet beside it is tapped; whether it should close — a question for him (older, every card; chat 244's walk).
 - [MSQ-S2-FILTER-CLIPPED] — Admin → Users with "Nobody matches." alone: the Filter panel is cut off at the card's foot after "Seat", its ticks out of reach (U4's short page; found by D3004's walk, 1 Dec 26) — fix first, before U5.
 - [MSQ-S2-U6-CARDS] — build his round-3 answers on Admin → Users: each other squadron's list laid out People / Outgoing / Incoming, the jumps pressable on the other Admin pages, the two builder's calls (75, 81), with [PO-NEED-OUTCOME] (3 Dec 26).
 - [PO-NEED-OUTCOME] — no posting out with nothing picked: one choice always lit on every Post out sheet, the app refusing one with none (his D3164, 3 Dec 26); to build with the U6 card answers.
@@ -384,6 +387,27 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [DELETE-TODAY-WORDS] A Delete for today or earlier says it will happen "On <date> … automatically", then deletes at once (4 Dec 26, chat 244's walk — walker G; reproduced by chat 246 on the new and the old build) — OPEN
+
+**What:** on the one-day sheet and an existing posting's sheet, Delete with PO from today (or a day past, or a sheet left
+open across midnight): the card and the line read "On 4 Dec the app deletes him automatically. Days he flew keep his
+puck." — the words for a date to come (D1105) — and the card's Delete deletes him at once. D1102 asks "Delete X now?" only
+when the DATE is brought to today. **To do:** words for a delete that runs now, drafted by Opus, reviewed by a fresh Fable
+(D2441), drawn and shown to him first (D1625). **Evidence:** `raptor-port/docs/handpass/2026-12-04-msq-s2-u6c.md` §15 G-1.
+
+### [SAVEFAIL-SAVED-NOTE] "Saved" shown under "Not saved" after an access Save (4 Dec 26, chat 244's walk — walker G; reproduced by chat 246, new and old build) — OPEN
+
+**What:** with `?savefail` (D1666), an access change saved on Admin → Users raises the passing note "Saved" while the
+"Not saved" band stands — a failed save told as saved. **To do:** the note follows the save's real outcome; a test with
+the store refusing. **Evidence:** the sheet above, §15 G-2.
+
+### [ASKCARD-TAP-OUTSIDE] Does a question card close on a tap elsewhere in its sheet? (4 Dec 26, chat 244's walk — walker D; reproduced by chat 246) — OPEN, a question for him
+
+**What:** "Delete X?" hanging from the Delete chip stays up when the sheet beside it is tapped; it goes by Cancel,
+Escape, another chip, or a tap outside the whole sheet (which closes both). Every question card in the app (D1626–D1628)
+works so, `main` too. The project's "a click-open popup closes on a click outside it" may or may not cover a question.
+**To do:** put to him with pictures (`docs/img/handpass/2026-12-04-msq-s2-u6c/d/D1-13…D1-16`), recommendation first.
 
 ### [NO-SCREEN-READER-SWEEP] The guides still ask for spoken words his D3162 set aside (3 Dec 26, chat 235) — OPEN
 

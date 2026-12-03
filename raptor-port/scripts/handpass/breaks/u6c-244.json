@@ -7,7 +7,7 @@
     "tests": ["src/leavewar/postout-outcomes.test.ts", "src/leavewar/ui/po-need-outcome.test.tsx"] },
   { "n": 3, "name": "D3164: the ground crewman's refusal names SANS", "file": "src/leavewar/sync.ts",
     "find": "return isGroundCrew(id) ? 'Pick Overseas Sqn or Delete first.' : 'Pick Overseas Sqn, Delete or SANS first.'", "put": "return 'Pick Overseas Sqn, Delete or SANS first.'",
-    "tests": ["src/leavewar/postout-outcomes.test.ts", "src/leavewar/ui/po-need-outcome.test.tsx"] },
+    "tests": ["src/leavewar/postout-outcomes.test.ts", "src/leavewar/ui/po-need-outcome.test.tsx", "src/leavewar/postout-takeback.test.ts"] },
   { "n": 4, "name": "the armed Delete, another chip tapped: the chip is not saved", "file": "src/leavewar/ui/BidPicker.tsx",
     "find": "          if (delArm) setDelArm(false)\n", "put": "          if (delArm) { setDelArm(false); return }\n",
     "tests": ["src/leavewar/ui/postout-date-delete.test.tsx", "src/leavewar/ui/po.test.tsx", "src/leavewar/ui/po-need-outcome.test.tsx", "src/leavewar/ui/msq-s4-posting.test.tsx"] },

@@ -120,6 +120,19 @@ describe('[PO-MOVE-DATE-DELETE-ASK] a Delete posting\'s date moved to today asks
     expect(war('rocky')!.to).toBe('2026-07-27')
     expect(P('rocky').deleted).toBeFalsy()
   })
+  /* THE WALK'S P-F2 (chat 246, walker P — WebKit, his iPhone's engine): the card hangs over the SANS chip, and a finger
+     on its words ("Delete Hex?") landed on a part of the page that answers no tap, so WebKit moved the tap to the nearest
+     part that does — SANS, under the card — and saved SANS. A card that answers a tap itself is never passed over: it
+     carries its own (empty) tap handler on the element, which is what WebKit looks for (React's handlers sit on the root). */
+  it('the card answers a tap on its own words — it carries its own tap handler, so a phone never moves the tap to a chip under it', () => {
+    openSheet()
+    pickDate(screen.getByTestId('postout-date'), TODAY)
+    const card = screen.getByTestId('postout-delete-ask') as HTMLElement
+    expect(typeof card.onclick, 'the card element itself answers a tap').toBe('function')
+    fireEvent.click(card.querySelector('.askcard-q') as HTMLElement)
+    expect(screen.getByTestId('postout-delete-ask'), 'a tap on its words leaves the question up').toBeTruthy()
+    expect(war('rocky')!.poOutcome, 'nothing else picked').toBe('delete')
+  })
   it('backing out — a chip tapped instead — leaves the posting and its date as they were', () => {
     openSheet()
     pickDate(screen.getByTestId('postout-date'), TODAY)

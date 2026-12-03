@@ -59,13 +59,15 @@ export function Drawer() {
   useEffect(() => {
     if (!drawerOpen) return
     const el = document.scrollingElement || document.documentElement
-    const y = el.scrollTop, x = el.scrollLeft, on = CURPAGE
+    const y = el.scrollTop, x = el.scrollLeft, on = CURPAGE, unit = UNIT
     document.body.classList.add('dw-lock')
     return () => {
       document.body.classList.remove('dw-lock')
       /* only when he closed the menu on the page he opened it on: a page picked from it opens at its own place
-         (Shell.tsx — [LW-LEAVE-SCROLL-CARRY]), and putting the old page's scroll back carried it onto the new one */
-      if (CURPAGE === on) { el.scrollTop = y; el.scrollLeft = x }
+         (Shell.tsx — [LW-LEAVE-SCROLL-CARRY]), and putting the old page's scroll back carried it onto the new one.
+         The same for a squadron picked from it (the walk's P-F1, chat 246): the page stays, but it is another squadron's
+         list, opened at its own place (UsersPanel's pick to the top, D3163) — 142's place was laid on 149's page. */
+      if (CURPAGE === on && UNIT === unit) { el.scrollTop = y; el.scrollLeft = x }
     }
   }, [drawerOpen])
   /* THE MENU BY KEYBOARD (D1641–D1643): ☰ now shows on a desktop too, wherever the page names do not fit beside TALON,

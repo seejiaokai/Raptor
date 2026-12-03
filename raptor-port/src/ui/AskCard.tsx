@@ -44,6 +44,17 @@ export function AskCard({ at, portal, testid, label, question, sub, children, on
   }, [!onEscape])  // eslint-disable-line react-hooks/exhaustive-deps -- armed once while a handler is given; the latest is read through escRef
   const card = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' } | null>(null)
+  /* THE CARD ANSWERS A TAP ITSELF (the walk's P-F2, chat 246 — WebKit, his iPhone's engine): a finger on the card's words
+     lands on something that answers no tap, and WebKit then moves the tap to the nearest thing near the finger that does
+     — on the posting sheet the SANS chip the card hangs over, which saved SANS. An element with its own tap handler is
+     one WebKit counts as answering, so the tap stays on the card and does nothing. React's own handlers sit on the
+     app's root, not here, so this one is put on the element itself; it does nothing. */
+  useLayoutEffect(() => {
+    const el = card.current
+    if (!el) return
+    el.onclick = () => {}
+    return () => { el.onclick = null }
+  }, [])
 
   useLayoutEffect(() => {
     const n = card.current
