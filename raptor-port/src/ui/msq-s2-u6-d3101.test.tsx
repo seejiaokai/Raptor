@@ -13,10 +13,13 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { withThird, third, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
 import { UsersPanel } from './UsersPanel'
 import { useVersion } from './useStore'
-import { accountById, accountsLoad, levelIn, saveAccess, sessionFor, signIn } from '../state/accounts'
+import { accountById, accountsLoad, levelIn, saveAccess, sessionFor, signIn, updateAccount } from '../state/accounts'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { unitsLoad, todayIso } from '../state/units'
 import { HOOKS } from '../engine/hooks'
+import { notify } from '../state/store'
+import { commandStream } from '../command'
+import { globalUndo, globalRedo } from '../undo/timeline'
 import { changedWhileOpenWords } from './useraccess-model'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -101,5 +104,164 @@ describe('pin: the whole row, the same steps — closed by the redraw with the n
     if (p.$('#accEdSave')) await p.press(p.$('#accEdSave'))
     reload()
     expect({ name: accountById(ACCT.osprey)!.name, note: notes('Osprey'), open: !!p.$('.acc-edit') }).toEqual({ name: before, note: 1, open: false })
+  })
+})
+
+/* ---- FIX ROUND 3 (the four reads of fix round 1's code — Astra 1, Astra 2 and the security reader's R-1; reproduced red
+   in msq-s2-u6-repro.test.tsx on 8640e2e08 and moved here with their fix) ---- */
+function usersPage() {
+  const r = render(<Live />)
+  const $ = (s: string) => r.container.querySelector<HTMLElement>(s)
+  const press = async (s: string) => {
+    const b = $(s)
+    expect(b, `the control is drawn: ${s}`).not.toBeNull()
+    await act(async () => { fireEvent.click(b!) })
+  }
+  return { $, press }
+}
+type Surface = 'fold' | 'block' | 'view'
+async function openShort(p: ReturnType<typeof usersPage>, surface: Surface): Promise<'hunter' | 'ranger'> {
+  const who = surface === 'view' ? 'ranger' : 'hunter'
+  let list: string
+  if (surface === 'fold') { await p.press('[data-testid="acc-folds"] [data-fold="u142"]'); list = '[data-testid="acc-folds"] .acc-list[data-unit="u142"]' }
+  else if (surface === 'view') { await p.press('#accViewToggle'); list = '#accViewList' }
+  else list = '#accOtherList'
+  await p.press(`${list} [data-person="${PID[who]}"] .acc-tap`)
+  expect(p.$('.acc-edit[data-short="1"]'), 'the premise: the short row open').not.toBeNull()
+  return who
+}
+/* two writes by another admin (or two steps of the admin's own), landed before the page draws again */
+const unseen = async (...writes: Array<() => void>) => { await act(async () => { for (const w of writes) { w(); reload() } notify() }) }
+
+/* ASTRA 1 — THE SIGN-IN'S NAME IS PART OF HIS SIGN-IN: the short row's hold left it out, so the Save wrote the pick with
+   no note, or — no pick made — closed the row without a word. His own name, callsign and seat stay out (reading 2). */
+describe('Astra 1 — another admin renames the man\'s sign-in while his short row is open; Save must stop with the note (D3101)', () => {
+  const cases = (['fold', 'block', 'view'] as const).flatMap(surface => [false, true].map(picked => ({ surface, picked })))
+  it.each(cases)('$surface, a pick made: $picked — Saber renames his sign-in, "▸ 150" opened, Save: nothing written, the note once, the row closed', async ({ surface, picked }) => {
+    signInAs('kestrel')
+    const p = usersPage()
+    const who = await openShort(p, surface)
+    const cs = who === 'hunter' ? 'Hunter' : 'Ranger'
+    const before = levelIn(ACCT[who], 'u149', todayIso())
+    if (picked) await p.press(`.acc-edit[data-short="1"] [data-line="${who === 'hunter' ? 'view' : 'none'}"]`)
+    const newName = `${who}.changed@mail`
+    expect(as('saber', () => updateAccount(ACCT[who], { name: newName })), 'setup: Saber renames him, unseen').toBeNull()
+    reload()
+    await p.press(`[data-testid="acc-folds"] [data-fold="${third.u150}"]`)
+    expect(p.$('.acc-edit[data-short="1"]'), 'the premise: still open after the fold').not.toBeNull()
+    vi.mocked(HOOKS.toast).mockClear()
+    const c0 = commandStream().length
+    await p.press('#accEdSave')
+    reload()
+    expect({ name: accountById(ACCT[who])!.name, access: levelIn(ACCT[who], 'u149', todayIso()), notes: notes(cs), open: !!p.$('.acc-edit'), commands: commandStream().length - c0 })
+      .toEqual({ name: newName, access: before, notes: 1, open: false, commands: 0 })
+  })
+})
+
+/* ASTRA 2 / THE SECURITY READER'S R-1 — A CHANGE PUT BACK IS STILL A CHANGE: the Save compared what he held with what he
+   held at the opening, so Plan → none → Plan left no trace and the View pick was written over the restored Plan. The
+   Plan given back is a NEW line (ended and made again), so only a count of the changes shows it. */
+describe('Astra 2 / security R-1 — his access changed and changed back while the short row is open; Save must stop (D3101 read word for word)', () => {
+  it.each(['another admin', 'Undo then Redo (the builder\'s own-Undo reading)'] as const)('%s: Plan → none → Plan, Kestrel\'s View pick then Save — nothing written, the note', async route => {
+    signInAs('kestrel')
+    const undoRoute = route !== 'another admin'
+    if (undoRoute) {
+      expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull(); reload()
+      expect(saveAccess(ACCT.hunter, { grants: { u149: 'plan' } })).toBeNull(); reload()
+    }
+    const p = usersPage()
+    await openShort(p, 'fold')
+    await p.press('.acc-edit[data-short="1"] [data-line="view"]')
+    await act(async () => {
+      if (!undoRoute) expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } }))).toBeNull()
+      else expect(globalUndo().ok).toBe(true)
+      reload(); notify()
+    })
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'the premise: his Plan gone').toBeNull()
+    expect(p.$('.acc-edit[data-short="1"]'), 'the premise: still open').not.toBeNull()
+    await act(async () => {
+      if (!undoRoute) expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'plan' } }))).toBeNull()
+      else expect(globalRedo().ok).toBe(true)
+      reload(); notify()
+    })
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'the premise: his Plan back').toBe('admin')
+    expect(p.$('.acc-edit [data-line="view"]')?.getAttribute('aria-pressed'), 'the premise: View still picked').toBe('true')
+    vi.mocked(HOOKS.toast).mockClear()
+    const c0 = commandStream().length
+    await p.press('#accEdSave')
+    reload()
+    expect({ access: levelIn(ACCT.hunter, 'u149', todayIso()), notes: notes('Hunter'), open: !!p.$('.acc-edit'), commands: commandStream().length - c0 })
+      .toEqual({ access: 'admin', notes: 1, open: false, commands: 0 })
+  })
+  it('his sign-in renamed and named back as it was, a pick made — nothing written, the note', async () => {
+    signInAs('kestrel')
+    const p = usersPage()
+    await openShort(p, 'fold')
+    await p.press('.acc-edit[data-short="1"] [data-line="view"]')
+    const name = accountById(ACCT.hunter)!.name
+    await unseen(
+      () => expect(as('saber', () => updateAccount(ACCT.hunter, { name: 'hunter.other@mail' }))).toBeNull(),
+      () => expect(as('saber', () => updateAccount(ACCT.hunter, { name }))).toBeNull())
+    expect({ name: accountById(ACCT.hunter)!.name, open: !!p.$('.acc-edit[data-short="1"]') }, 'the premise: named as before, the row open').toEqual({ name, open: true })
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press('#accEdSave')
+    reload()
+    expect({ access: levelIn(ACCT.hunter, 'u149', todayIso()), notes: notes('Hunter'), open: !!p.$('.acc-edit') }).toEqual({ access: 'admin', notes: 1, open: false })
+  })
+  /* the baseline is taken afresh only at a fresh opening: after the refusal he opens the row again and his Save goes */
+  it('opened again after the refusal: the same pick, Save — written', async () => {
+    signInAs('kestrel')
+    const p = usersPage()
+    await openShort(p, 'fold')
+    await p.press('.acc-edit[data-short="1"] [data-line="view"]')
+    await unseen(
+      () => expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } }))).toBeNull(),
+      () => expect(as('saber', () => saveAccess(ACCT.hunter, { grants: { u149: 'plan' } }))).toBeNull())
+    await p.press('#accEdSave')
+    expect(p.$('.acc-edit'), 'refused and closed').toBeNull()
+    await p.press(`[data-testid="acc-folds"] .acc-list[data-unit="u142"] [data-person="${PID.hunter}"] .acc-tap`)
+    await p.press('.acc-edit[data-short="1"] [data-line="view"]')
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press('#accEdSave')
+    reload()
+    expect({ access: levelIn(ACCT.hunter, 'u149', todayIso()), notes: notes('Hunter'), open: !!p.$('.acc-edit') }).toEqual({ access: 'view', notes: 0, open: false })
+  })
+  /* pin, the other way: the count is of THIS man's access only — another man's changed and put back stops nothing */
+  it('pin: Ranger\'s View of 149 taken and given back meanwhile — Hunter\'s Save goes through, no note', async () => {
+    signInAs('kestrel')
+    const p = usersPage()
+    await openShort(p, 'fold')
+    await p.press('.acc-edit[data-short="1"] [data-line="view"]')
+    const ranger = levelIn(ACCT.ranger, 'u149', todayIso())
+    expect(ranger, 'the premise: Ranger holds View of 149').toBe('view')
+    await unseen(
+      () => expect(saveAccess(ACCT.ranger, { grants: { u149: 'none' } })).toBeNull(),
+      () => expect(saveAccess(ACCT.ranger, { grants: { u149: 'view' } })).toBeNull())
+    expect(p.$('.acc-edit[data-short="1"]'), 'the premise: still open').not.toBeNull()
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press('#accEdSave')
+    reload()
+    expect({ access: levelIn(ACCT.hunter, 'u149', todayIso()), notes: notes('Hunter'), open: !!p.$('.acc-edit') }).toEqual({ access: 'view', notes: 0, open: false })
+  })
+})
+
+/* ONE RULE FOR BOTH ROWS — THE WHOLE ROW HAD THE SAME HOLE, NARROWER: its copy is compared on every draw, so a change
+   put back is caught only where a draw came between the two. Both landed before the next draw, the copy read equal and
+   its Save wrote. Now the whole and the archived row ask the same count wherever they are judged. */
+describe('the whole row: his access changed and put back before the page drew again — closed with the note, nothing written', () => {
+  it('Osprey\'s row, a new sign-in name typed; Saber gives him View of 142 and takes it back, one draw; Save — the name as it was, the note', async () => {
+    signInAs('kestrel')
+    const p = usersPage()
+    const before = accountById(ACCT.osprey)!.name
+    await p.press(`[data-testid="acc-groups"] [data-person="${PID.osprey}"] .acc-tap`)
+    await act(async () => { fireEvent.change(p.$('#accEdName')!, { target: { value: 'osprey.new@mail' } }) })
+    vi.mocked(HOOKS.toast).mockClear()
+    await unseen(
+      () => expect(as('saber', () => saveAccess(ACCT.osprey, { grants: { u142: 'view' } }))).toBeNull(),
+      () => expect(as('saber', () => saveAccess(ACCT.osprey, { grants: { u142: 'none' } }))).toBeNull())
+    expect(levelIn(ACCT.osprey, 'u142', todayIso()), 'the premise: he holds nothing of 142, as when the row opened').toBeNull()
+    if (p.$('#accEdSave')) await p.press('#accEdSave')
+    reload()
+    expect({ name: accountById(ACCT.osprey)!.name, notes: notes('Osprey'), open: !!p.$('.acc-edit') }).toEqual({ name: before, notes: 1, open: false })
   })
 })

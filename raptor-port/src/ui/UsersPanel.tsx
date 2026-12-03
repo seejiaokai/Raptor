@@ -39,7 +39,7 @@ import {
 import { RoleBox, RoleNote, SignInNote, SquadronLines, RolesFold } from './UserAccess'
 import {
   accessLinesOf, alsoPlansOf, rolePickOf, actorIsMaster, shortRoleOf, holdsHereOf, noSignInWords, changedWhileOpenWords,
-  notAddedWords, memberNotAddedWords, newDayWords, type RolePick,
+  notAddedWords, memberNotAddedWords, newDayWords, accessMark, accessChangedSince, type RolePick, type AccessMark,
 } from './useraccess-model'
 import {
   SEATS, catsFor, MAX_CS, MAX_INITIALS, CALLSIGN_LABEL, CS_TOO_LONG, callsignProblem, nextFreeCallsign, notAdminAddWords, type NewPerson,
@@ -425,7 +425,7 @@ type StartedOn = {
   view: string          // pageUnit('schedule') at that press — the squadron in view
   actor: string | null  // who is looking: the signed-in account (a hand-made test session: null)
 }
-type OpenedOn = StartedOn & { short: boolean; home: string | null; arch: boolean; shown: Shown | null; access: string | null }
+type OpenedOn = StartedOn & { short: boolean; home: string | null; arch: boolean; shown: Shown | null; access: string | null; mark: AccessMark }
 /* who is looking now, as `actor` holds it */
 const actorNow = (): string | null => signedInAccount()?.id ?? null
 /* THE COPY — THE ONE GUARD (U1's fourth round, chat 205; his D2404 — a guard rail before another patch). Three fix rounds
@@ -493,14 +493,24 @@ function shownOf(pid: string, kind: RowKind): Shown | null {
   }
 }
 const sameShown = (x: Shown | null, y: Shown | null): boolean => JSON.stringify(x) === JSON.stringify(y)
-/* THE SHORT ROW'S HOLD OF HIS ACCESS (U6, his D3101 — above): his sign-in, his role as the Role box would read it (the
-   master admin mark first), whether it is switched on, and every squadron's line he holds — not only the page's: "another
-   admin changed that man" is any of them; his name, callsign and seat are not access and stay out (named for the
-   coordinator to confirm in docs/superpowers/briefs/2026-12-03-msq-s2-u6-build-report.md §1). Taken at the press that opened the row (judgedNow) and read again only at its Save; null on the
-   whole and the archived row, whose copy (`shown`) already holds all of this and is compared on every draw. */
+/* THE SHORT ROW'S HOLD OF HIS ACCESS (U6, his D3101 — above): his sign-in AND ITS NAME, his role as the Role box would
+   read it (the master admin mark first), whether it is switched on, and every squadron's line he holds — not only the
+   page's: "another admin changed that man" is any of them; his own name, callsign and seat are not access and stay out
+   (the build's reading 2, docs/superpowers/briefs/2026-12-03-msq-s2-u6-build-report.md §1). Taken at the press that
+   opened the row (judgedNow) and read again only at its Save; null on the whole and the archived row, whose copy
+   (`shown`) already holds all of this and is compared on every draw.
+   THE SIGN-IN'S NAME IS PART OF HIS SIGN-IN (fix round 3 — Astra 1, the host's settling): it was left out, so another
+   admin renaming his sign-in under the open short row let its Save write the pick with no note, or close the row
+   without a word where no pick was made.
+   AND A CHANGE PUT BACK IS STILL A CHANGE (fix round 3 — Astra 2, the security reader's R-1): equal values at the Save
+   say nothing of what happened between, so every opened row also holds a MARK (`mark` — useraccess-model.ts
+   accessMark) and asks whether any change of his access was recorded after it (accessChangedSince): the short row at
+   its Save, beside this comparison; the whole and the archived row wherever they are judged (judgeRow) — their copy,
+   compared on a draw, had the same hole where a change and its reversal both landed before the next draw. The mark is
+   taken only where the copy is (judgedNow): a fresh opening, or the row's own write that left it open (ownWrite). */
 function accessOf(pid: string): string {
   const a = accountOfPid(pid)
-  return JSON.stringify({ acct: a ? a.id : null, role: rolePickOf(a, a && isAdminAccount(a) ? 'admin' : 'main'), on: !!a && a.on, lines: accessLinesOf(a, pid) })
+  return JSON.stringify({ acct: a ? a.id : null, name: a ? a.name : '', role: rolePickOf(a, a && isAdminAccount(a) ? 'admin' : 'main'), on: !!a && a.on, lines: accessLinesOf(a, pid) })
 }
 /* WHO IS LOOKING (the fourth round — the security reader's finding 1 and the fresh Fable's finding 1 of the third read,
    found blind by both): whether the signed-in person's ACCOUNT, as it stands in the store today, still makes him an admin
@@ -541,7 +551,7 @@ const judgedNow = (pid: string): OpenedOn => {
   return {
     unit, view: pageUnit('schedule'), actor: actorNow(),
     short, home: homeOn(pid, todayIso()), arch, shown: shownOf(pid, kindOf({ short, arch })),
-    access: kindOf({ short, arch }) === 'short' ? accessOf(pid) : null,
+    access: kindOf({ short, arch }) === 'short' ? accessOf(pid) : null, mark: accessMark(pid),
   }
 }
 /* THE SHORT ROW'S PICK AND THE LINE HE HOLDS — ONE READER FOR ITS EDITOR AND FOR THE PAGE (the fifth round): what he
@@ -696,6 +706,9 @@ function judgeRow(pid: string, on: OpenedOn, t: Typed | null, day?: string): Why
   if (startedOnChanged(on)) return 'changed'
   if (foreignHere(pid) !== on.short || homeOn(pid, todayIso()) !== on.home || !!P(pid)?.archived !== on.arch
     || !sameShown(shownOf(pid, kindOf(on)), on.shown) || (on.short && pickCannotGo(pid, t))) return 'changed'
+  /* (the whole and the archived row: his access changed and put back since the copy was taken — fix round 3, accessOf's
+     comment. Never asked of the short row here: it follows his access live and asks only at its Save) */
+  if (!on.short && accessChangedSince(pid, on.mark)) return 'changed'
   return dayGone(t, day) ? 'changed' : 'ok'
 }
 function judgeGive(g: GiveWork, at: At, day?: string): Why {
@@ -887,8 +900,9 @@ function ForeignEditor(p: {
     if (!askAgain(p.pid, p.on, p.onClose, p.listed, p.typed)) return
     /* (HIS ACCESS CHANGED SINCE THE ROW OPENED — by another admin, or the admin's own Undo — whatever was pressed between:
        nothing is sent, the row closes, and the page says the one note, as askAgain's refusal does — his D3101. Asked of
-       every Save, a pick made or not: "nothing was saved" is true either way.) */
-    if (accessOf(p.pid) !== p.on.access) return p.onClose(true)
+       every Save, a pick made or not: "nothing was saved" is true either way. What he holds now compared with what he
+       held then, AND whether any change of it was recorded between — one put back since is still a change: fix round 3.) */
+    if (accessOf(p.pid) !== p.on.access || accessChangedSince(p.pid, p.on.mark)) return p.onClose(true)
     const held = shortHeld(p.pid, unit, p.typed)
     /* (a pick made that is no longer on the sign-in he holds: his row changed while it was open) */
     if (p.typed.pick && held.picked === null) return p.onClose(true)
