@@ -533,6 +533,15 @@ the lot sized by the bug-check order (postings are saved records):
    just enough to show the man's name, on PC and phone (`c81-other-d.png`).
 4. **Nothing to build** for D3167, D3168, D3170 — as built; their tests stay.
 **BUILT 4 Dec 26 (chat 242)** on `claude/msq-s2-u6c-242` (the cards on `…-cards`, tip `0bdc8121a`, merged in): 1–3 red first (`src/ui/msq-s2-u6c-cards.test.tsx`, 13; two browser cases); card 84 drawing check 0 differences over 2px (`docs/mock/2026-12-04-msq-s2-u6c-build/c84-side-*.png`); builder's call: a picked squadron opens Users at its top with People lit (`c75-build-d.png`, to show him). **Left: the FULL check with [PO-NEED-OUTCOME]** — walk, reads, his look (the HANDOFF block of `claude/msq-s2-u6c-242`).
+**FULL check (chats 244–248, 4–5 Dec 26):** walked, four reads in, every finding fixed red first and re-walked (evidence
+sheet `raptor-port/docs/handpass/2026-12-04-msq-s2-u6c.md` §9, §15). **Filed from Fable's read (notes, not faults):**
+(N1) add to `postout-outcomes.test.ts` three cases — a SANS posting that ran, changed ON its date to Overseas Sqn (tick
+lifted, archived) and to Delete (gone); an Overseas Sqn ahead changed to SANS today — and to `postout-takeback.test.ts` the
+bell-line twin (the "now SANS" line taken back on a change to Overseas Sqn): the code is right (Fable's proof 3 passed),
+the turned tests stopped saying so; (N2) a squadron picked by hand within the six seconds a bell landing's ring stays on
+does not open at its top (`UsersPanel.tsx`, the pick effect's `|| ringPid`) — test the landing that came WITH the pick
+(the ring's `seq` new on this draw), not the ring being on. **Left:** the second round's narrow read if not named done in
+§14/§15, the merge into S2 and the batch, SHOW HIM to him with pictures.
 
 ### [PO-NEED-OUTCOME] No posting out with nothing picked (his D3164, 3 Dec 26, chat 238 — replacing D303) — OPEN
 

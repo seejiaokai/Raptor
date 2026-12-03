@@ -26,7 +26,7 @@
 import { SrchIcon } from './icons'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { UsersJumps, useWide, usePinnedTop, useListRemade, useNameInSight } from './UsersJumps'
+import { UsersJumps, useWide, usePinnedTop, useListRemade, useNameInSight, atPage, keyScrolls } from './UsersJumps'
 import { PEOPLE, nameToId, archivedHolders } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { elogWhen } from '../engine/editlog'
@@ -2511,7 +2511,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   const findByJump = useRef(false)
   /* (…and the row's scroll still waiting for its frame gives way to a jump pressed before it — the narrow read's Astra 2,
      chat 248: `openFold`, below, cancels it, as it cancels the pick's top asked again, `pickFrame`) */
-  const rowFrame = useRef(0), pickFrame = useRef(0)
+  const rowFrame = useRef(0), pickFrame = useRef(0), stopPick = useRef<() => void>(() => {})
   const qBefore = useRef(q)
   useEffect(() => {
     const was = qBefore.current
@@ -2698,7 +2698,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   const openFold = (k: JumpKey) => {
     /* (a jump pressed is newer than any scroll the page still has waiting for a frame — Astra 1 and 2, chat 248) */
     cancelAnimationFrame(rowFrame.current); rowFrame.current = 0
-    cancelAnimationFrame(pickFrame.current); pickFrame.current = 0
+    stopPick.current()
     setFolds(fo => jumpFolds(view, k, fo, q))
   }
   /* THE SEARCH CHANGED — typed in its box, or put back to nothing by a jump pressed on another Admin page (his D3169,
@@ -2730,17 +2730,23 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
     unitBefore.current = unit
     if (was === unit || !shown || ringPid) return
     if (window.scrollY) window.scrollTo(0, 0)
+    /* (his own scroll by the jumps' one rule — a wheel or finger aimed at the page, a key that scrolls it, never a letter
+       typed or Shift: the second round's narrow read, Astra 1 and the fresh Opus; the stop, which a jump press calls
+       too, takes the listeners off with the frame) */
     const again = () => { if (window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' }) }
-    const his = () => { cancelAnimationFrame(pickFrame.current); pickFrame.current = 0; off() }
-    const off = () => {
-      window.removeEventListener('wheel', his); window.removeEventListener('touchmove', his); window.removeEventListener('keydown', his)
+    const stop = () => {
+      cancelAnimationFrame(pickFrame.current); pickFrame.current = 0
+      window.removeEventListener('wheel', onPage); window.removeEventListener('touchmove', onPage); window.removeEventListener('keydown', onKey)
     }
-    window.addEventListener('wheel', his, { passive: true }); window.addEventListener('touchmove', his, { passive: true }); window.addEventListener('keydown', his)
+    const onPage = (e: Event) => { if (atPage(e.target)) stop() }
+    const onKey = (e: KeyboardEvent) => { if (keyScrolls(e)) stop() }
+    window.addEventListener('wheel', onPage, { passive: true }); window.addEventListener('touchmove', onPage, { passive: true }); window.addEventListener('keydown', onKey)
+    stopPick.current = stop
     pickFrame.current = requestAnimationFrame(() => {
       again()
-      pickFrame.current = requestAnimationFrame(() => { pickFrame.current = 0; off(); again() })
+      pickFrame.current = requestAnimationFrame(() => { stop(); again() })
     })
-    return his
+    return stop
   }, [unit, shown, ringPid])
   return (
     <>

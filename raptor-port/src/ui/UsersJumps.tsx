@@ -252,7 +252,8 @@ export function useNameInSight(want: { current: string | null }, open: string | 
 /* a turn of the wheel, a finger dragged or a key that scrolls, aimed at the page itself — not inside the Filter panel, the
    left column or a box he is typing in (R7 point 2) */
 const SCROLL_KEYS = new Set(['PageDown', 'PageUp', 'Home', 'End', 'ArrowDown', 'ArrowUp', ' '])
-const atPage = (t: EventTarget | null): boolean => !(t instanceof Element && t.closest('.od-fpanel, .adm-rail'))
+// eslint-disable-next-line react-doctor/only-export-components -- the page's squadron pick reads the jumps' one rule for "his own scroll" (chat 248); a second copy of it would drift
+export const atPage = (t: EventTarget | null): boolean => !(t instanceof Element && t.closest('.od-fpanel, .adm-rail'))
 /* A KEY IS AIMED AT WHAT IT SCROLLS (U6 fix round 1 — walker D's F3): the keys standing in the Filter panel or the left
    column scroll that box only where it scrolls itself (taller than its room — R3); where it fits, as the column does on
    his PC, a key that scrolls moves the page, and is his own scroll of the page. Judged by where the keys stood, a Page Up
@@ -262,7 +263,8 @@ const keysOnPage = (t: EventTarget | null): boolean => {
   const box = t instanceof Element ? t.closest('.od-fpanel, .adm-rail') : null
   return !box || box.scrollHeight <= box.clientHeight + 1
 }
-const keyScrolls = (e: KeyboardEvent): boolean => {
+// eslint-disable-next-line react-doctor/only-export-components -- the page's squadron pick reads the jumps' one rule for "his own scroll" (chat 248); a second copy of it would drift
+export const keyScrolls = (e: KeyboardEvent): boolean => {
   if (!SCROLL_KEYS.has(e.key) || !keysOnPage(e.target)) return false
   const t = e.target instanceof Element ? e.target : null
   if (t && t.closest('input, textarea, select, [contenteditable="true"]')) return false

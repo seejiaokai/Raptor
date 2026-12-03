@@ -519,6 +519,22 @@ describe('F-2 — a squadron picked while a jump\'s glide still runs opens at it
       expect([window.scrollY, to.length]).toEqual([by === 'wheel' ? 240 : 500, 1])
     })
   }
+  /* the second round's narrow read (Astra 1, fresh Opus): only his own scroll gives way — a letter typed (or Shift) in
+     the search box right after the pick is no scroll, and the glide left over is still put back to the top */
+  it('round 2: 149 picked mid-glide, a letter typed in the search box before the second frame — the top is still asked again', async () => {
+    moving149()
+    signInAs('saber')
+    layout(PEOPLE_PLACE, { y: 900 })
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    const to: unknown[][] = []
+    window.scrollTo = ((...x: unknown[]) => { to.push(x); (window as any).scrollY = 0 }) as typeof window.scrollTo
+    const a = admin()
+    await act(async () => { await pickSquadron('u149'); notify() })
+    await act(async () => { fireEvent.keyDown(a.$('#accFind')!, { key: 'r' }) })
+    ;(window as any).scrollY = 212
+    await act(async () => { await new Promise(r => setTimeout(r, 60)) })
+    expect([to.length > 1, window.scrollY]).toEqual([true, 0])
+  })
   it('pin: a pick with no glide running asks the top once and nothing more', async () => {
     moving149()
     signInAs('saber')
