@@ -1,8 +1,9 @@
 /* THE CORNER TAG OF A SEAT THAT HOLDS A COUNT ([OG-TAG-OVER-COUNT], 21 Oct 26 — the walk find of 1 Oct 26).
 
    A changed seat wears a small tag in its top-right corner, drawn as the seat's ::after: the hollow dotted "OG" (a change
-   new to you on a day not yet published), the hollow dotted "ALn" (a change waiting on a published day) and the solid
-   "ALn" (once issued). On a lone puck the seat is as wide as the puck, so that corner is the puck's own. A placeholder
+   new to you on a day not yet published), the hollow dotted number (a change waiting on a published day) and the solid
+   number (once issued, while it is the day's newest) — the "ALn" words before [AL-LOOK] (his D2619), the bare number
+   now; an older amendment's small dot is held by amendbatch.spec.ts. On a lone puck the seat is as wide as the puck, so that corner is the puck's own. A placeholder
    puck — ALL AVAIL — also holds its count chip after the puck, which makes the seat wider; the corner then belonged to
    the count, and on a desktop the tag lay over the chip's top edge (measured: tag x 753–772, y 260–270; chip x 749–769,
    y 265–280). On a phone the chip wraps under the puck, so nothing overlapped there.
@@ -111,7 +112,9 @@ const fmt = (b: { x: number; y: number; w: number; h: number }) => `x ${b.x.toFi
 
 function check(where: string, m: M, kind: 'OG' | 'ALn', dotted: boolean, phone: boolean) {
   expect(m.found, `${where}: a seat holding a count and wearing the tag exists`).toBe(true)
-  expect(m.look.content, `${where}: the tag is painted`).toMatch(kind === 'OG' ? /^"OG"$/ : /^"AL/)
+  /* [AL-LOOK] (D2619): an amendment's corner mark says its number, "6", never "AL6"; D3066: silent to a screen reader
+     (`/ ""`), the seat's hidden words saying it; OG unchanged */
+  expect(m.look.content, `${where}: the tag is painted`).toMatch(kind === 'OG' ? /^"OG"$/ : /^"\d+" \/ ""$/)
   const t = m.tag, c = m.chip, p = m.puck, s = m.seat
   expect(c.w, `${where}: the count chip is there`).toBeGreaterThan(0)
   const apart = t.x + t.w <= c.x + 0.5 || t.y + t.h <= c.y + 0.5 || c.x + c.w <= t.x + 0.5 || c.y + c.h <= t.y + 0.5
