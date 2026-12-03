@@ -115,7 +115,24 @@ async function propose(p, title, k, n) {
       /* desktop: centred on the window, the foot's own row left as it is */
       foot.classList.add('vn-mid'); foot.appendChild(nav)
     }
+    /* his lesson 176 (D3154, 3 Dec): the pair one width — the longer word's — so the count sits exactly between them */
+    const bs = [...nav.querySelectorAll('button')]; bs.forEach(b => { b.style.width = '' })
+    const w = Math.ceil(Math.max(...bs.map(b => b.getBoundingClientRect().width))); bs.forEach(b => { b.style.width = w + 'px'; b.style.justifyContent = 'center'; b.style.textAlign = 'center' })
   }, [title, k, n, PHONE])
+}
+/* lesson 176's check: each pair's widths, and how far the count sits from the middle between its two buttons */
+async function evenness(p) {
+  return p.evaluate(() => {
+    const R = e => e.getBoundingClientRect(), mid = r => (r.left + r.right) / 2
+    const nb = [...document.querySelectorAll('.vn-nav button')], c = document.querySelector('.vn-count')
+    const fb = [...document.querySelectorAll('#docViewPop .abtn')].filter(b => /Add|Remove/.test(b.textContent))
+    const out = {}
+    if (nb.length === 2 && c) { const [a, b] = nb.map(R); out.navW = [Math.round(a.width), Math.round(b.width)]; out.countOff = Math.round((mid(R(c)) - (a.right + b.left) / 2) * 10) / 10; out.navGaps = [Math.round(R(c).left - a.right), Math.round(b.left - R(c).right)] }
+    if (fb.length === 2) { const [a, b] = fb.map(R); out.fileW = [Math.round(a.width), Math.round(b.width)]; const ar = document.querySelector('.docview-nav'); if (ar && Math.abs(R(ar).top - a.top) < 30) out.fileGaps = [Math.round(R(ar).left - a.right), Math.round(b.left - R(ar).right)] }
+    const row = document.querySelector('#docViewDone')?.parentElement
+    if (row) { const items = [...row.children].filter(e => e.tagName === 'BUTTON' && R(e).width > 0 && Math.abs(R(e).top - R(document.querySelector('#docViewDone')).top) < 4).map(R).sort((x, y) => x.left - y.left); out.lastRowGaps = items.slice(1).map((r, i) => Math.round(r.left - items[i].right)) }
+    return out
+  })
 }
 /* his idea of 3 Dec: the title's code as the grid's box, and the line under it without the kind's long words (D1328) */
 async function boxTitle(p, who, code, kind, rest, long) {
@@ -164,40 +181,80 @@ async function fileButtons(p, where) {
   return p.evaluate(where => {
     document.querySelectorAll('.vf-row, .vf-b').forEach(e => e.remove())
     const nav0 = document.querySelector('.vn-nav'); if (nav0) nav0.style.top = ''
-    const B = (t, g) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'abtn' + (g ? ' ghost' : ''); b.textContent = t; return b }
+    document.querySelectorAll('.vf-gone').forEach(e => { e.classList.remove('vf-gone') })
+    const foot0 = document.querySelector('#docViewPop .airpop-foot'); if (foot0) { foot0.style.justifyContent = ''; foot0.style.columnGap = '' }
+    const B = (t, g) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'abtn' + (g ? ' ghost' : ''); b.textContent = t; b.style.justifyContent = 'center'; b.style.textAlign = 'center'; return b }
+    /* lesson 176: a pair one width, the longer word's — and, where `also` is given, the same width as that pair too */
+    /* …and one height: the "＋" glyph made "＋ Add file" two points taller than "Remove file"; both take the plainer button's */
+    const pair = (bs, also = []) => { const all = [...bs, ...also]; all.forEach(b => { b.style.width = ''; b.style.height = '' }); const w = Math.ceil(Math.max(...all.map(b => b.getBoundingClientRect().width))); const h = Math.min(...bs.map(b => b.getBoundingClientRect().height)); all.forEach(b => { b.style.width = w + 'px' }); bs.forEach(b => { b.style.height = h + 'px'; b.style.boxSizing = 'border-box'; b.style.display = 'inline-flex'; b.style.alignItems = 'center' }); return w }
     if (where === 'last' || where === 'last2') {
-      /* C, his idea (3 Dec, "/impeccable can the add file and remove file go to the middle of the last row?"): between Edit input and Close */
+      /* C, his idea (3 Dec, "/impeccable can the add file and remove file go to the middle of the last row?"): between Edit
+         input and Close, each its own item of the row so the row's four buttons are spaced evenly (lesson 176) */
       const done = document.querySelector('#docViewDone'); const foot = done.parentElement
-      const mid = document.createElement('span'); mid.className = 'vf-row vf-mid'
       /* last2: his own shorter words of 2 Dec, "＋ Add" / "Remove" (Q1), to see whether they fit where the longer do not */
-      mid.append(B(where === 'last2' ? '＋ Add' : '＋ Add file'), B(where === 'last2' ? 'Remove' : 'Remove file', true))
-      foot.insertBefore(mid, done)
+      const a = B(where === 'last2' ? '＋ Add' : '＋ Add file'), r = B(where === 'last2' ? 'Remove' : 'Remove file', true)
+      for (const b of [a, r]) { b.classList.add('vf-b'); foot.insertBefore(b, done) }
+      pair([a, r])
+      /* the four spaced evenly by hand: the app's row keeps its own gap and margins, so space-between alone left 24 / 8 / 8 */
       const R = e => e.getBoundingClientRect()
+      const ed = document.querySelector('#docViewEdit'), four = [ed, a, r, done].filter(Boolean)
+      /* the row's own gap set to nothing while measuring: three of the app's gaps are wider than a phone's spare room */
+      four.forEach(x => { x.style.marginLeft = '0px'; x.style.marginRight = '0px' }); foot.style.justifyContent = 'flex-start'; foot.style.columnGap = '0px'
+      /* packed to the left first, the gaps the app's own row leaves measured, then each widened so all three are equal and Close
+         ends where it stood */
+      const fcs = getComputedStyle(foot), right = R(foot).right - parseFloat(fcs.paddingRight || 0)
+      const oneRow = four.every(x => Math.abs(R(x).top - R(four[0]).top) < 4)
+      if (oneRow) {
+        const d = four.slice(1).map((x, i) => R(x).left - R(four[i]).right)
+        const g = (d.reduce((s, v) => s + v, 0) + (right - R(four[3]).right)) / 3
+        four.slice(1).forEach((x, i) => { x.style.marginLeft = Math.max(0, g - d[i]) + 'px' })
+      }
       const edit = document.querySelector('#docViewEdit'), nav = document.querySelector('.vn-nav')
-      const m = R(mid), d = R(done), e = edit && R(edit), n = nav && R(nav)
-      return { gapEdit: e ? Math.round(m.left - e.right) : null, gapClose: Math.round(d.left - m.right), sameRow: Math.abs(m.top - d.top) < 4, hitsNav: !!(n && m.right > n.left && m.left < n.right && m.bottom > n.top && m.top < n.bottom), footW: Math.round(R(foot).width) }
+      const d = R(done), m = { left: R(a).left, right: R(r).right, top: R(a).top, bottom: R(a).bottom }, e = edit && R(edit), n = nav && R(nav)
+      return { gapEdit: e ? Math.round(m.left - e.right) : null, gapClose: Math.round(d.left - m.right), sameRow: Math.abs(R(r).top - d.top) < 4 && Math.abs(R(a).top - d.top) < 4, hitsNav: !!(n && m.right > n.left && m.left < n.right && m.bottom > n.top && m.top < n.bottom) }
     }
     if (where === 'foot') {
+      /* A: a row of their own above Previous / Next, the four one width so they stand in two columns, Add over Previous and
+         Remove over Next — on a phone at the row's ends, on a desktop over the centred pair */
       const foot = document.querySelector('#docViewPop .airpop-foot')
-      const row = document.createElement('div'); row.className = 'vf-row'; row.append(B('＋ Add file'), B('Remove file', true))
+      const a = B('＋ Add file'), r = B('Remove file', true)
+      const row = document.createElement('div'); row.className = 'vf-row'; row.append(a, r)
       foot.classList.add('vn-on'); foot.prepend(row)
-      /* desktop: the centred Previous / Next stays on the Edit input / Close row, not between the two rows */
-      const nav = foot.querySelector('.vn-nav'), done = document.querySelector('#docViewDone')
-      if (foot.classList.contains('vn-mid') && nav && done) { const fr = foot.getBoundingClientRect(), c = done.getBoundingClientRect(); nav.style.top = (c.top + c.height / 2 - fr.top) + 'px' }
+      const nav = foot.querySelector('.vn-nav'), nb = nav ? [...nav.querySelectorAll('button')] : []
+      pair([a, r], nb)
+      if (nav && foot.classList.contains('vn-mid')) {
+        /* desktop: the pair over Previous / Next, the count's width between them */
+        const sp = document.createElement('span'); sp.className = 'vf-sp'; sp.style.width = nav.querySelector('.vn-count').getBoundingClientRect().width + 'px'
+        a.after(sp); row.style.justifyContent = 'center'
+        const done = document.querySelector('#docViewDone')
+        if (done) { const fr = foot.getBoundingClientRect(), c = done.getBoundingClientRect(); nav.style.top = (c.top + c.height / 2 - fr.top) + 'px' }
+      } else row.style.justifyContent = 'space-between'
     } else {
+      /* B: either side of the file arrows "‹ 1 of 3 ›", the same gap on each side, the group centred with the arrows; the two one
+         width and the arrows' height, their middles on the arrows' middle */
       const nav = document.querySelector('.docview-nav'); const host = nav.parentElement
       if (getComputedStyle(host).position === 'static') host.style.position = 'relative'
-      const hr = host.getBoundingClientRect(), nr = nav.getBoundingClientRect()
       const a = B('＋ Add file'), r = B('Remove file', true)
       for (const b of [a, r]) { b.classList.add('vf-b'); b.style.position = 'absolute'; host.appendChild(b) }
-      const box = document.querySelector('.docview-body') || host, br = box.getBoundingClientRect()
-      const cy = nr.top + nr.height / 2 - hr.top
-      a.style.left = (br.left - hr.left + parseFloat(getComputedStyle(box).paddingLeft || 0)) + 'px'; a.style.top = (cy - a.offsetHeight / 2) + 'px'
-      r.style.left = (br.right - hr.left - parseFloat(getComputedStyle(box).paddingRight || 0) - r.offsetWidth) + 'px'; r.style.top = (cy - r.offsetHeight / 2) + 'px'
+      const w = pair([a, r])
+      const arrow = nav.querySelector('button'), ah = arrow ? arrow.getBoundingClientRect().height : a.offsetHeight
+      for (const b of [a, r]) { b.style.height = ah + 'px'; b.style.boxSizing = 'border-box' }
+      const hr = host.getBoundingClientRect()
+      /* the arrows' own extent (their first and last button), not the row they sit in */
+      const btns = [...nav.querySelectorAll('button')].map(x => x.getBoundingClientRect())
+      const nl = Math.min(...btns.map(x => x.left)), nrr = Math.max(...btns.map(x => x.right)), cy = (btns[0].top + btns[0].bottom) / 2
+      const box = document.querySelector('.docview-body') || host, br = box.getBoundingClientRect(), cs = getComputedStyle(box)
+      const lim = { l: br.left + parseFloat(cs.paddingLeft || 0), r: br.right - parseFloat(cs.paddingRight || 0) }
+      const gap = Math.max(0, Math.min(12, nl - lim.l - w, lim.r - nrr - w))
+      a.style.left = (nl - gap - w - hr.left) + 'px'; r.style.left = (nrr + gap - hr.left) + 'px'
+      for (const b of [a, r]) b.style.top = (cy - ah / 2 - hr.top) + 'px'
+      a.dataset.gap = r.dataset.gap = String(Math.round(gap))
     }
     const R = e => e && e.getBoundingClientRect()
-    const nv = R(document.querySelector('.docview-nav')), add = R([...document.querySelectorAll('#docViewPop .abtn')].find(b => b.textContent === '＋ Add file')), rm = R([...document.querySelectorAll('#docViewPop .abtn')].find(b => b.textContent === 'Remove file'))
-    return { gapAddToArrows: nv && add ? Math.round(nv.left - add.right) : null, gapArrowsToRemove: nv && rm ? Math.round(rm.left - nv.right) : null, add: add && Math.round(add.width), rm: rm && Math.round(rm.width) }
+    const add = R([...document.querySelectorAll('#docViewPop .abtn')].find(b => b.textContent === '＋ Add file')), rm = R([...document.querySelectorAll('#docViewPop .abtn')].find(b => b.textContent === 'Remove file'))
+    const arrows = [...document.querySelectorAll('.docview-nav button')].map(x => x.getBoundingClientRect())
+    const al = arrows.length ? Math.min(...arrows.map(x => x.left)) : null, ar = arrows.length ? Math.max(...arrows.map(x => x.right)) : null
+    return where === 'top' ? { gapAddToArrows: Math.round(al - add.right), gapArrowsToRemove: Math.round(rm.left - ar), add: Math.round(add.width), rm: Math.round(rm.width) } : { add: add && Math.round(add.width), rm: rm && Math.round(rm.width) }
   }, where)
 }
 /* the middles of the window, the top file arrows and the new Previous / Next, and whether they touch the end buttons */
@@ -332,7 +389,7 @@ async function shoot(ctx) {
     await clip(p, `v-list-${k}-puck`)
     await mark(p, [])
     if (k === 'range') for (const [w, n] of [['foot', 'A'], ['top', 'B'], ['last', 'C'], ['last2', 'C2']]) {
-      note(`list-${k}`, `files ${n}: ` + JSON.stringify(await fileButtons(p, w)))
+      note(`list-${k}`, `files ${n}: ` + JSON.stringify(await fileButtons(p, w)) + ' even: ' + JSON.stringify(await evenness(p)))
       await mark(p, [[w === 'top' ? '.docview-nav' : '.vf-row', '1']])
       await clip(p, `v-list-${k}-files${n}`)
       await mark(p, [])
