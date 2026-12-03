@@ -1,7 +1,10 @@
 // 3 Dec 26, chat 235 — his D3137 and D3138 drawn on the real app, beside today's look: the document viewer's top line with
 // the leave's dates and number of days ("Cutter · LL · 1–3 Dec · 3 days"), and, opened from a list (the Inputs list,
 // Approvals), "‹ Previous" and "Next ›" at its foot going through that list's inputs that have files ("Input 2 of 4"),
-// the top arrows still stepping one input's own files. Before each "new" picture the page is changed in the browser only;
+// the top arrows still stepping one input's own files.
+// 3 Dec 26, chat 237 — his idea (3 Dec, "/impeccable perhaps the top title could use the coloured chip like for what is
+// displayed for e.g LL"): a third picture of each, "-box", the top line's code drawn as the grid's coloured box (his D1327
+// names every place the app names a kind in words) and, by D1328, the line under it without the kind's long words. Before each "new" picture the page is changed in the browser only;
 // nothing under raptor-port/src changes. Entries are filed by the test bridge's Inputs writer and their files attached in
 // each entry's own window, as draw-docs.mjs does; Ranger's bids with files are placed by his own war window. Run from
 // raptor-port/, one size a process:
@@ -31,6 +34,10 @@ const CSS = `
    widths of Edit input and Close at the ends */
 /* the foot is already sticky to the window's bottom (16-medical.css), which also anchors the centred row — overriding it to
    relative dropped the foot below an overflowing window (the first centred run, Approvals) */
+/* the code as the grid's box (matrix.css .c.k-ll / .c.s-a; the size of Approvals' .appr-box), copied, not imported */
+.vn-title{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vn-box{display:inline-flex;align-items:center;justify-content:center;height:22px;min-width:34px;padding:0 4px;border-radius:4px;box-sizing:border-box;font-size:11px;font-weight:700;background:rgba(var(--h),var(--fill));color:var(--bx-ink);box-shadow:inset 0 0 0 1px rgba(var(--h),.85)}
+.vn-box.k-ll{--h:var(--k-ll);--bx-ink:var(--k-ll-ink);--fill:var(--k-ll-fill)}
 .airpop-foot.vn-on.vn-mid .vn-nav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 `
 async function style(p) { await p.addStyleTag({ content: CSS }) }
@@ -107,6 +114,22 @@ async function propose(p, title, k, n) {
     }
   }, [title, k, n, PHONE])
 }
+/* his idea of 3 Dec: the title's code as the grid's box, and the line under it without the kind's long words (D1328) */
+async function boxTitle(p, who, code, kind, rest, long) {
+  await p.evaluate(([who, code, kind, rest, long]) => {
+    const t = document.querySelector('.vn-title'); if (!t) return
+    t.textContent = ''
+    const a = document.createElement('span'); a.textContent = who
+    const b = document.createElement('span'); b.className = 'vn-box k-' + kind; b.textContent = code
+    const c = document.createElement('span'); c.textContent = rest
+    t.append(a, b, c)
+    const s0 = document.querySelector('.docview-sub'); if (!s0) return
+    let left = s0.textContent.trim()
+    if (left.toLowerCase().startsWith(long)) left = left.slice(long.length).replace(/^\s*[—·]\s*/, '')
+    s0.style.display = 'none'
+    const s1 = document.createElement('div'); s1.className = 'docview-sub vn-sub'; s1.textContent = left; s0.after(s1)
+  }, [who, code, kind, rest, long])
+}
 /* the middles of the window, the top file arrows and the new Previous / Next, and whether they touch the end buttons */
 async function centres(p) {
   return p.evaluate(() => {
@@ -121,8 +144,9 @@ async function centres(p) {
 }
 async function unpropose(p) {
   await p.evaluate(() => {
-    document.querySelectorAll('.vn-title, .vn-nav, .vn-spacer').forEach(e => e.remove())
+    document.querySelectorAll('.vn-title, .vn-nav, .vn-spacer, .vn-sub').forEach(e => e.remove())
     const t0 = document.querySelector('#docViewTitle'); if (t0) t0.style.display = ''
+    const s0 = document.querySelector('.docview-sub'); if (s0) s0.style.display = ''
     document.querySelector('#docViewPop .airpop-foot')?.classList.remove('vn-on', 'vn-mid')
   })
 }
@@ -226,6 +250,11 @@ async function shoot(ctx) {
     await mark(p, [['#docViewTitle', '1'], ['.vn-nav', '2'], ['.vn-title', '1']])
     note(`list-${k}`, 'centres: ' + JSON.stringify(await centres(p)))
     await clip(p, `v-list-${k}-new`)
+    await mark(p, [])
+    await boxTitle(p, 'Cutter', 'LL', 'll', E[k].title.split(' · ').slice(2).join(' · '), 'local leave')
+    await mark(p, [['.vn-title', '1'], ['.vn-sub', '2']])
+    note(`list-${k}`, 'box: ' + JSON.stringify(await p.evaluate(() => ({ sub: document.querySelector('.vn-sub')?.textContent, box: (b => b && [Math.round(b.width), Math.round(b.height)])(document.querySelector('.vn-box')?.getBoundingClientRect()), bg: getComputedStyle(document.querySelector('.vn-box')).backgroundColor }))))
+    await clip(p, `v-list-${k}-box`)
     await mark(p, []); await unpropose(p); await closeViewer(p)
   })
   /* Approvals: Ranger's bid of 23 Dec with three files */
@@ -245,6 +274,10 @@ async function shoot(ctx) {
     await mark(p, [['#docViewTitle', '1'], ['.vn-nav', '2'], ['.vn-title', '1']])
     note('approvals', 'centres: ' + JSON.stringify(await centres(p)))
     await clip(p, 'v-approvals-new')
+    await mark(p, [])
+    await boxTitle(p, 'Ranger', 'LL', 'll', '23 Dec · 1 day', 'local leave')
+    await mark(p, [['.vn-title', '1'], ['.vn-sub', '2']])
+    await clip(p, 'v-approvals-box')
     await mark(p, []); await unpropose(p); await closeViewer(p)
   })
   await p.close()
