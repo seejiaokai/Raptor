@@ -47,6 +47,23 @@ const shot = async (name, pad = 12) => {
   await p.screenshot({ path: `${process.env.ALW_OUT}/${name}-${SIZE}.png`, clip: { x, y, width: w, height: h } })
 }
 /* BUILT=1 (chat 244, the LOOK): the built banner only, saved as TAG (default 'built'), with no mock-up transform */
+/* MOCK=flow|tight (chat 244, his "can they fit into 1 row?", 4 Dec 26): the built banner redrawn on the page, saved as
+   TAG. flow: everything after the eye in one wrapper, so the words run as one sentence with ordinary word spaces and
+   wrap only where the line is full; tight: today's separate pieces, the gap between rows cut to 2px. */
+if (process.env.MOCK) {
+  await p.evaluate(([sel, mode]) => {
+    const bar = document.querySelector(sel)
+    if (mode === 'flow') {
+      const eye = bar.querySelector('.pveye'), keep = new Set([eye, ...bar.querySelectorAll(':scope > button')])
+      const wrap = document.createElement('span')
+      wrap.style.cssText = 'flex:1 1 0;min-width:0;line-height:1.4'
+      for (const n of [...bar.childNodes]) if (!keep.has(n)) wrap.appendChild(n)
+      eye.after(wrap)
+      bar.style.alignItems = 'flex-start'; eye.style.marginTop = '2.5px'
+    } else bar.style.rowGap = '2px'
+  }, [bar, process.env.MOCK])
+  await shot(process.env.TAG || process.env.MOCK); await b.close(); process.exit(0)
+}
 if (process.env.BUILT) { await shot(process.env.TAG || 'built'); await b.close(); process.exit(0) }
 await shot('today')
 const geo0 = await p.locator(bar).first().boundingBox()
