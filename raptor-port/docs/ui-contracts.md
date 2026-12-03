@@ -12579,7 +12579,8 @@ superseded sections above). Code: `leavewar/ui/BalancesPage.tsx` (the page, `Fig
   marked/q16-final-*.png`) — no other instruction, no fold, and no line naming where or when a figure was typed (D2812). A kind
   never typed (`KindFigures.notTyped` — no typed row and no old opening) stands EMPTY in its box with "No grade"'s dashed amber
   edge (`.bp-bx.nt`; any figure typed there saves, a 0 too), read only it is an amber "–", and War bal reads "Not typed" in
-  amber (`.bp-nt`), never 0 or a figure below it (D2746, drawn `marked/q11-balances.png`); carried forward typed before any
+  amber (`.bp-nt`), never 0 or a figure below it (D2746, drawn `marked/q11-balances.png`; narrowed 4 Dec 26 by D3205 to LVE
+  alone — an untyped CCL, FCL, PL, EL or CL becomes a plain empty box, not built: [LW-LEAVE-KINDS]); carried forward typed before any
   Official bal is refused at its box, "Type the Official bal first" (`balancefigs.ts CF_FIRST`); the below-zero question waits
   for a figure (`belowzero.ts goesBelow`). The grid's figure beside the name, My leave, Approvals' LVE BAL and the leave
   buttons' "left" still show the figure counted from 0 — to be drawn first (D1625), filed under the item.

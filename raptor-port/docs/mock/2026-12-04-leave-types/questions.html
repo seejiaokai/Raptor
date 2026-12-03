@@ -54,45 +54,15 @@ button:focus-visible,.ch:focus-within{outline:2px solid var(--cy);outline-offset
 </head>
 <body>
 <main>
-<h1>New leave kinds: three questions</h1>
+<h1>New leave kinds: one question left</h1>
 <p class="sub">Marriage (MRL), maternity (MAT), no-pay maternity (NPM), shared parental (SPL) and adoption (ADL) leave. Nothing is built yet. Pictures are the real Balances page on a desktop, with the new kinds drawn in. Tap a picture to see it large.</p>
 
 <section class="now">
 <h2>Look at now</h2>
 <ol>
-<li><span class="tag">L1</span><a href="#l1">Should CCL, FCL, PL, EL and CL go on trust too?</a> Recommend <b>A</b>: yes, only LVE still warns in amber.</li>
-<li><span class="tag">L2</span><a href="#l2">How does an admin start tracking one?</a> Recommend <b>A</b>: by typing a figure in that person's box.</li>
 <li><span class="tag">L3</span><a href="#l3">Do the weeks-long kinds count weekends in Days taken?</a> Recommend <b>A</b>: yes, every day.</li>
 </ol>
-</section>
-
-<section class="card" id="l1">
-<h2><span class="tag">L1</span>Should CCL, FCL, PL, EL and CL go on trust too, like the five new kinds?</h2>
-<p class="ex"><b>Example:</b> any day an admin opens Balances. Reaper (pilot) has no CCL, FCL, PL, EL or CL figure typed, because nobody has copied them in from the official leave app.</p>
-<figure><img src="img/t-d-L1-today.png" alt="The Balances page today, the other-leave columns marked: most boxes outlined in amber"><figcaption><b>Today:</b> every box nobody has typed is outlined in amber (1). That is most of the page.</figcaption></figure>
-<div class="choices">
-<label class="ch"><span class="hd"><input type="radio" name="L1" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
-<p>Yes. An untyped box of any kind but LVE stands plain, with no amber. Only LVE (Piston's, marked 1) still warns.</p>
-<p class="cost">Why: the official leave form already checks these, and amber on most of the page teaches people to stop seeing amber. It narrows your rule of 26 Nov, "every untyped leave balance shows amber", to LVE only.</p>
-<figure><img src="img/t-d-L1-A.png" alt="Option A: all other-leave boxes plain, only Piston's LVE boxes amber"><figcaption>A: only LVE's untyped boxes are amber.</figcaption></figure></label>
-<label class="ch"><span class="hd"><input type="radio" name="L1" value="B"><span class="l">B</span></span>
-<p>No. The five built kinds keep today's amber (1). Only the five new kinds go on trust (2).</p>
-<figure><img src="img/t-d-L1-B.png" alt="Option B: CCL to CL amber as today, the five new kinds plain"><figcaption>B: two rules side by side on one page.</figcaption></figure></label>
-</div>
-</section>
-
-<section class="card" id="l2">
-<h2><span class="tag">L2</span>How does an admin start tracking a kind on trust?</h2>
-<p class="ex"><b>Example:</b> Echo (WSO) is going on MAT, and the admin wants the app to count down what Echo is owed, rather than just count the days taken.</p>
-<div class="choices">
-<label class="ch"><span class="hd"><input type="radio" name="L2" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
-<p>Per person. The admin types a figure in Echo's MAT box; from then on Echo's MAT is tracked. Clearing the box stops it. Everyone else stays plain.</p>
-<p class="cost">Why: these leaves concern one person at a time. It works as Ranger's row does today (1): Ranger is tracked because figures were typed.</p>
-<figure><img src="img/t-d-L2-A.png" alt="Option A: Ranger's typed figures marked, everyone else's boxes plain"><figcaption>A: only a person with a typed figure is tracked.</figcaption></figure></label>
-<label class="ch"><span class="hd"><input type="radio" name="L2" value="B"><span class="l">B</span></span>
-<p>Per kind. A switch in the Leave War's settings turns tracking on for MAT for everyone, so every untyped MAT box goes amber (1).</p>
-<figure><img src="img/t-d-L2-B.png" alt="Option B: the whole MAT column amber"><figcaption>B: one mother's leave puts amber on every row.</figcaption></figure></label>
-</div>
+<p class="later">Answered: L1 A, the built kinds go on trust too, only LVE keeps the amber; L2 A, tracking starts per person by typing a figure.</p>
 </section>
 
 <section class="card" id="l3">
@@ -112,13 +82,13 @@ button:focus-visible,.ch:focus-within{outline:2px solid var(--cy);outline-offset
 
 <p class="later">Next round, after these: may someone on MAT, NPM, ADL or SPL still be planned on standby; who may take each kind; the new kinds' colour; and everyone seeing the code on the grid.</p>
 </main>
-<div class="reply"><span>Your reply:</span><code id="out">L1 A · L2 A · L3 A</code><button type="button" id="copy">Copy</button></div>
-<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, large"><img id="zimg" src="img/t-d-L1-today.png" alt="The picture, large"></div>
+<div class="reply"><span>Your reply:</span><code id="out">L3 A</code><button type="button" id="copy">Copy</button></div>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, large"><img id="zimg" src="img/t-d-L3-A.png" alt="The picture, large"></div>
 <button type="button" id="zoomx">Close</button>
 <script>
 {
   const out = document.getElementById('out')
-  const upd = () => { out.textContent = ['L1', 'L2', 'L3'].map(n => n + ' ' + (document.querySelector(`input[name=${n}]:checked`)?.value || '?')).join(' · ') }
+  const upd = () => { out.textContent = ['L3'].map(n => n + ' ' + (document.querySelector(`input[name=${n}]:checked`)?.value || '?')).join(' · ') }
   document.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', upd))
   const copy = document.getElementById('copy')
   copy.addEventListener('click', async () => {
