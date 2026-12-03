@@ -13,7 +13,9 @@
          Add row, no Done (his D3163, question T1 answered A; the window as View-only draws it);
      T6  the version gone while the window is open (an unpublish) → the window closes;
      T7–T9 the face behind an open window turned live ↔ a look back, or View-only's issued ↔ working draft → it closes
-         (chat 240's code reads: Fable F1, the fresh Opus's finding 1).
+         (chat 240's code reads: Fable F1, the fresh Opus's finding 1);
+     T10 a member on View-only looking at a saved plan of a day not yet published → that plan's line, read only, never
+         the plan in use's (his D3172, question T2 answered A).
    Red on `main` (T1, T2, T5): the window read DAYS[di] by the wave's place. */
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { act } from 'react'
@@ -25,6 +27,7 @@ import { signOf, setDayApproved, dayCurVer, dayApproved } from '../engine/publis
 import { setDayPreview, toggleViewWork, VWORK } from '../state/view'
 import { commitUnpublish } from '../state/sched-commit'
 import { AIRKEY, setAirKey } from './pops'
+import { dayDrafts, curDraftId, draftDup } from '../engine/drafts'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -207,5 +210,30 @@ describe('[TRAFFIC-FROZEN] the Traffic window reads the version on screen (D3141
        passed with the window still open on the unpublished line) */
     expect(airOpen(), 'the window has closed').toBe(false)
     expect($('#airpop')?.textContent || '', 'no unpublished line anywhere in the window').not.toContain('UNPUBLISHED LINE')
+  })
+
+  /* his D3172 ("T2 A", 3 Dec 26): on a day not yet published, a member looking at a saved plan on View-only Sched
+     reads THAT plan's traffic — the plan on screen — never the plan in use. Monday is unpublished after T6. */
+  it('T10 — View-only, a day not yet published: a look at a saved plan reads that plan\'s traffic, read only (D3172)', async () => {
+    expect(dayApproved(MON), 'Monday is not published').toBeFalsy()
+    await setLineOnEdit(gi, 'PLAN A LINE')
+    await act(async () => { draftDup(MON); notify() })          // Plan A saved as it stands; Plan B is the plan in use
+    await setLineOnEdit(gi, 'PLAN B LINE')
+    const planA = 'd:' + dayDrafts(MON)[0].id
+    expect(curDraftId(MON), 'Plan B is the plan in use').not.toBe(dayDrafts(MON)[0].id)
+
+    await asMember(); await goPage('viewsched')
+    const sel = () => $(`#vWeek select[data-dver="${MON}"]`) as unknown as HTMLSelectElement
+    await act(async () => { const s = sel(); s.value = planA; s.dispatchEvent(new Event('change', { bubbles: true })) })
+    expect($(`#vWeek .day[data-day="${MON}"] .dprev-bar`)?.textContent || '', 'the member is looking at Plan A').toContain('Viewing plan Plan A')
+    await openAir('vWeek', gi)
+    expect(listed(), 'the plan on screen, never the plan in use').toEqual(['PLAN A LINE'])
+    expect(editable(), 'read only').toBe(false)
+
+    await act(async () => { const s = sel(); s.value = 'live'; s.dispatchEvent(new Event('change', { bubbles: true })) })
+    await act(async () => { notify() })
+    expect(airOpen(), 'Plan A\'s list closes when the face turns to the plan in use').toBe(false)
+    await openAir('vWeek', gi)
+    expect(listed(), 'the plan in use, once it is the one on screen').toEqual(['PLAN B LINE'])
   })
 })

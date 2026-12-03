@@ -196,8 +196,8 @@ export function issuedFaceVer(di:any){di=+di;
   return (CURPAGE==='viewsched'&&dayApproved(di)&&!VWORK.has(di)&&!protectedWeek())?dayCurVer(di):null}
 /* THE VERSION A DAY'S FACE SHOWS RIGHT NOW, for the Traffic window ([TRAFFIC-FROZEN] — the code reads of chat 240: Fable
    F1, the fresh Opus's finding 1). The same cases the builders draw: View-only Sched's published day its issued version
-   unless "Working draft" is chosen (viewDayHTML), a draft day a saved plan it is previewing (READING D3141: the plan on
-   screen, not the live plan — put to him 3 Dec 26); Edit Schedule and the board
+   unless "Working draft" is chosen (viewDayHTML), a draft day a saved plan it is previewing (ruled D3172: the plan on
+   screen, not the live plan); Edit Schedule and the board
    the version or plan a look is on (DPREV). null = the live working copy. The window opened on one face closes once this
    no longer names its version (ui/Modals.tsx airGo), so it never stays up over a face showing another copy. */
 export function airFaceVer(di:any):string|null{di=+di
