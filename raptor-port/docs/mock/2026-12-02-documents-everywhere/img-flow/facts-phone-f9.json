@@ -4,24 +4,34 @@
   "f9a-02-cutter-file2-phone.png",
   "f9b-01-cutter-file1-phone.png",
   "f9b-03-cutter-file3-phone.png",
-  "f9b-04-dash-file1-phone.png"
+  "f9b-04-dash-file1-phone.png",
+  "f9c-01-cutter-file1-phone.png",
+  "f9c-02-cutter-file2-phone.png"
  ],
  "notes": [
   "pucks-phone: psy:true bane:true riddler:true spaceman:true fantom:true",
   "f9a-phone: cutter 7, dash 8 of 9",
   "g-phone: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":161,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · Leave form cutter.jpg\",\"count\":\"1 of 3\"}",
   "f9a-phone: moved: true",
+  "f9a-phone: geom {\"window\":{\"w\":358,\"h\":699},\"file\":{\"top\":123,\"h\":428},\"foot\":[{\"t\":\"Remove\",\"x\":16,\"y\":622,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"Edit input\",\"x\":137,\"y\":622,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"＋ Add\",\"x\":257,\"y\":622,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"‹ Previous\",\"x\":16,\"y\":660,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"Next ›\",\"x\":257,\"y\":660,\"w\":85,\"h\":28,\"font\":\"12px 600\"}],\"arrows\":[{\"t\":\"‹\",\"x\":111,\"y\":571,\"w\":30,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"›\",\"x\":217,\"y\":571,\"w\":30,\"h\":28,\"font\":\"12px 600\"}],\"count\":[{\"t\":\"1 of 3\",\"x\":153,\"y\":578,\"w\":53,\"h\":14,\"font\":\"12px 400\"},{\"t\":\"Input 7 of 9\",\"x\":124,\"y\":666,\"w\":111,\"h\":17,\"font\":\"13px 400\"}],\"close\":[{\"t\":\"✕\",\"x\":315,\"y\":13,\"w\":27,\"h\":26,\"font\":\"18px 400\"}],\"rows\":[{\"top\":571,\"bottom\":599},{\"top\":622,\"bottom\":650},{\"top\":660,\"bottom\":688}],\"gapsBetweenRows\":[23,10]}",
   "g-phone: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":123,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · Appointment slip cutter.jpg\",\"count\":\"2 of 3\"}",
   "f9a-phone: moved: true",
   "f9b-phone: cutter 7, dash 8 of 9",
   "g-phone: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":161,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · Leave form cutter.jpg\",\"count\":\"1 of 3\"}",
   "f9b-phone: file 1: {\"text\":\"Input 7 of 9File 1 of 3\",\"room\":156,\"width\":111,\"fits\":true}",
+  "f9b-phone: geom {\"window\":{\"w\":358,\"h\":699},\"file\":{\"top\":123,\"h\":472},\"foot\":[{\"t\":\"Remove\",\"x\":16,\"y\":618,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"Edit input\",\"x\":137,\"y\":618,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"＋ Add\",\"x\":257,\"y\":618,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"‹ Previous\",\"x\":16,\"y\":658,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"Next ›\",\"x\":257,\"y\":658,\"w\":85,\"h\":28,\"font\":\"12px 600\"}],\"arrows\":[],\"count\":[{\"t\":\"Input 7 of 9File 1 of 3\",\"x\":124,\"y\":656,\"w\":111,\"h\":33,\"font\":\"13px 400\"}],\"close\":[{\"t\":\"✕\",\"x\":315,\"y\":13,\"w\":27,\"h\":26,\"font\":\"18px 400\"}],\"rows\":[{\"top\":618,\"bottom\":646},{\"top\":656,\"bottom\":688}],\"gapsBetweenRows\":[10]}",
   "g-phone: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":123,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · Appointment slip cutter.jpg\",\"count\":\"2 of 3\"}",
   "f9b-phone: file 2: {\"text\":\"Input 7 of 9File 2 of 3\",\"room\":156,\"width\":111,\"fits\":true}",
   "g-phone: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":123,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · MC cutter.jpg\",\"count\":\"3 of 3\"}",
   "f9b-phone: file 3: {\"text\":\"Input 7 of 9File 3 of 3\",\"room\":156,\"width\":111,\"fits\":true}",
   "g-phone: {\"sit\":\"A\",\"k\":8,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":161,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Dash · LL · Dec 3\",\"sub\":\"local leave — Brother wedding · Leave form dash.jpg\",\"count\":\"1 of 2\"}",
-  "f9b-phone: dash: {\"text\":\"Input 8 of 9File 1 of 2\",\"room\":156,\"width\":111,\"fits\":true}"
+  "f9b-phone: dash: {\"text\":\"Input 8 of 9File 1 of 2\",\"room\":156,\"width\":111,\"fits\":true}",
+  "f9c-phone: cutter 7, dash 8 of 9",
+  "g-phone: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":161,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · Leave form cutter.jpg\",\"count\":\"1 of 3\"}",
+  "f9c-phone: moved: in the foot",
+  "f9c-phone: geom {\"window\":{\"w\":358,\"h\":699},\"file\":{\"top\":123,\"h\":438},\"foot\":[{\"t\":\"Remove\",\"x\":16,\"y\":584,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"Edit input\",\"x\":137,\"y\":584,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"＋ Add\",\"x\":257,\"y\":584,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"‹\",\"x\":111,\"y\":622,\"w\":30,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"›\",\"x\":217,\"y\":622,\"w\":30,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"‹ Previous\",\"x\":16,\"y\":660,\"w\":85,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"Next ›\",\"x\":257,\"y\":660,\"w\":85,\"h\":28,\"font\":\"12px 600\"}],\"arrows\":[{\"t\":\"‹\",\"x\":111,\"y\":622,\"w\":30,\"h\":28,\"font\":\"12px 600\"},{\"t\":\"›\",\"x\":217,\"y\":622,\"w\":30,\"h\":28,\"font\":\"12px 600\"}],\"count\":[{\"t\":\"1 of 3\",\"x\":153,\"y\":629,\"w\":53,\"h\":14,\"font\":\"12px 400\"},{\"t\":\"Input 7 of 9\",\"x\":124,\"y\":666,\"w\":111,\"h\":17,\"font\":\"13px 400\"}],\"close\":[{\"t\":\"✕\",\"x\":315,\"y\":13,\"w\":27,\"h\":26,\"font\":\"18px 400\"}],\"rows\":[{\"top\":584,\"bottom\":612},{\"top\":622,\"bottom\":650},{\"top\":660,\"bottom\":688}],\"gapsBetweenRows\":[10,10]}",
+  "g-phone: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":123,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · Appointment slip cutter.jpg\",\"count\":\"2 of 3\"}",
+  "f9c-phone: moved: in the foot"
  ],
  "errs": []
 }

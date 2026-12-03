@@ -552,10 +552,40 @@ async function flowMember(ctx) {
    between Previous and Next (two lines on a phone). The app's own row is moved or hidden, never rewritten. ---- */
 async function navBelow(p) {
   return p.evaluate(() => {
-    const body = document.querySelector('#docViewPop .docview-body'), nav = body && body.querySelector('.docview-nav')
+    const body = document.querySelector('#docViewPop .docview-body'), nav = document.querySelector('#docViewPop .docview-nav')
     const file = body && body.querySelector(':is(.docview-img,.docview-frame,.docview-none)')
     if (!nav || !file) return false
     file.after(nav); nav.style.marginTop = '10px'; nav.style.marginBottom = '0'; return true
+  })
+}
+/* C (his second idea, 4 Dec: "what if we put the 1 of 3 1 row down"): on a phone the small row goes one row lower still,
+   into the foot between Remove · Edit input · ＋ Add and ‹ Previous · Next ›, so the two kinds of stepping sit together; on
+   a desktop the foot is one row, so the small row stays directly above it, as B */
+async function navInFoot(p) {
+  return p.evaluate(PHONE => {
+    const nav = document.querySelector('#docViewPop .docview-nav'), wrap = document.querySelector('#docViewPop .g-foot')
+    if (!nav || !wrap) return false
+    if (!PHONE) { const file = document.querySelector('#docViewPop :is(.docview-img,.docview-frame,.docview-none)'); file.after(nav); nav.style.marginTop = '10px'; nav.style.marginBottom = '0'; return 'above the foot' }
+    const rows = wrap.querySelectorAll(':scope > .g-row'); if (rows.length < 2) return false
+    rows[1].before(nav); nav.style.margin = '0'; nav.style.height = 'auto'
+    /* the place kept for the row at the top is given back to the file (that place is only kept while the row is up there) */
+    const file = document.querySelector('#docViewPop :is(.docview-img,.docview-frame,.docview-none)'); if (file) file.style.marginTop = '0'
+    return 'in the foot'
+  }, PHONE)
+}
+/* every control's size and the gaps between them, in the screen's points, for the look at button size and spacing */
+async function geom(p) {
+  return p.evaluate(() => {
+    const R = e => e.getBoundingClientRect(), box = document.querySelector('#docViewPop .docviewbox'), bx = R(box)
+    const v = s => [...box.querySelectorAll(s)].filter(e => R(e).width > 0 && !e.closest('.vf-gone'))
+    const btn = e => { const r = R(e), cs = getComputedStyle(e); return { t: (e.textContent || '').trim() || e.getAttribute('aria-label') || '?', x: Math.round(r.left - bx.left), y: Math.round(r.top - bx.top), w: Math.round(r.width), h: Math.round(r.height), font: cs.fontSize + ' ' + cs.fontWeight } }
+    const foot = v('.g-foot button').map(btn), arrows = v('.docview-nav button').map(btn)
+    const cnt = v('.docview-count, .g-count').map(btn)
+    const close = v('#docViewClose').map(btn)
+    const rowsOf = [...v('.g-foot > .g-row'), ...v('.docview-nav')].map(e => { const r = R(e); return { top: Math.round(r.top - bx.top), bottom: Math.round(r.bottom - bx.top) } }).sort((a, b) => a.top - b.top)
+    const gaps = rowsOf.slice(1).map((r, i) => r.top - rowsOf[i].bottom)
+    const file = v('.docview-img, .docview-frame, .docview-none').map(e => { const r = R(e); return { top: Math.round(r.top - bx.top), h: Math.round(r.height) } })[0]
+    return { window: { w: Math.round(bx.width), h: Math.round(bx.height) }, file, foot, arrows, count: cnt, close, rows: rowsOf, gapsBetweenRows: gaps }
   })
 }
 async function countTwoLevels(p, k, n) {
@@ -580,8 +610,15 @@ async function flowT(p, v) {
   const kc = await kOf(p, LINE, CLIP, 'Dental surgery'), kd = await kOf(p, LINE, CLIP, 'Brother wedding'), n = lines.n
   note(T, `cutter ${kc}, dash ${kd} of ${n}`)
   await openK(p, LINE, CLIP, kc)
-  if (v === 'a') {
-    await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'moved: ' + await navBelow(p))
+  if (v === 'c') {
+    await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'moved: ' + await navInFoot(p)); note(T, 'geom ' + JSON.stringify(await geom(p)))
+    await mark(p, [['.docview-nav', '1'], ['[data-g="next"]', '2']]); await shot(p, `${T}-01-cutter-file1`, [VIEW]); await mark(p, [])
+    await press(p, '#docViewNext'); await sleep(600)
+    await navBelow(p) /* out of the drawn foot first: the redraw below removes that foot, and the app's own row with it */
+    await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'moved: ' + await navInFoot(p))
+    await mark(p, [['.docview-nav', '1']]); await shot(p, `${T}-02-cutter-file2`, [VIEW]); await mark(p, [])
+  } else if (v === 'a') {
+    await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'moved: ' + await navBelow(p)); note(T, 'geom ' + JSON.stringify(await geom(p)))
     await mark(p, [['.docview-nav', '1'], ['[data-g="next"]', '2']]); await shot(p, `${T}-01-cutter-file1`, [VIEW]); await mark(p, [])
     await press(p, '#docViewNext'); await sleep(600)
     await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'moved: ' + await navBelow(p))
@@ -589,7 +626,7 @@ async function flowT(p, v) {
   } else {
     for (let f = 1; f <= 3; f++) {
       if (f > 1) { await p.evaluate(() => document.querySelector('#docViewNext')?.click()); await sleep(600) }
-      await gDraw(p, CUT, 'A', { k: kc, n }); note(T, `file ${f}: ` + JSON.stringify(await countTwoLevels(p, kc, n)))
+      await gDraw(p, CUT, 'A', { k: kc, n }); note(T, `file ${f}: ` + JSON.stringify(await countTwoLevels(p, kc, n))); if (f === 1) note(T, 'geom ' + JSON.stringify(await geom(p)))
       if (f !== 2) { await mark(p, [['.g-count', '1'], ['[data-g="next"]', '2']]); await shot(p, `${T}-0${f}-cutter-file${f}`, [VIEW]); await mark(p, []) }
     }
     await closeViewer(p); await openK(p, LINE, CLIP, kd)
@@ -614,7 +651,7 @@ try {
   if (want('f4')) await step('f4 calendar', () => flowCalendar(p))
   if (want('f5')) await step('f5 approvals', () => flowApprovals(p))
   if (want('f8')) await step('f8 medical', () => flowMedical(p))
-  if (want('f9')) { await step('f9a his idea', () => flowT(p, 'a')); await step('f9b next through every file', () => flowT(p, 'b')) }
+  if (want('f9')) { await step('f9a his idea', () => flowT(p, 'a')); await step('f9b next through every file', () => flowT(p, 'b')); await step('f9c one row lower', () => flowT(p, 'c')) }
   await p.close()
   if (want('f6') || want('f7')) await flowMember(ctx)
   console.log('\nDONE')

@@ -14,5 +14,12 @@
    "Cutter file 3 of 3: window top 112 tall 699, file box 123 down it, Next at 279,772",
    "Dash file 1 of 2: window top 112 tall 699, file box 161 down it, Next at 279,772"
   ]
+ },
+ "f9c": {
+  "unmoved": false,
+  "steps": [
+   "Cutter file 1 of 3: window top 112 tall 699, file box 161 down it, Next at 279,772",
+   "Cutter file 2 of 3: window top 112 tall 699, file box 123 down it, Next at 279,772"
+  ]
  }
 }
