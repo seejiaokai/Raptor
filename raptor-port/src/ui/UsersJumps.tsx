@@ -18,9 +18,10 @@ import { litByPlace, litJump, holdStands, phoneLook, type Jump, type JumpKey, ty
 /* each jump's heading — R5's and R7's one element a group: "People · n"'s own heading and the three folding headings
    (UsersPanel's GroupHead) */
 const JUMP_HEAD: Readonly<Record<JumpKey, string>> = { people: 'accPeopleHead', outgoing: 'accOutHead', incoming: 'accInHead', others: 'accOtherHead' }
-/* "AT REST" — 120ms with no scroll, the app's own (leavewar/ui/Matrix.tsx; `scrollend` is patchy on Safari), and never later
-   than 1.5s after the press, so a press that moves nothing still marks; the white stands a second, then fades in 0.3s (R5;
-   the film, taken by D2730) */
+/* "AT REST" — 120ms with no scroll, the app's own (leavewar/ui/Matrix.tsx; `scrollend` is patchy on Safari), and the white
+   never later than 1.5s after the press, so a press that moves nothing still marks; the white stands a second, then fades
+   in 0.3s (R5; the film, taken by D2730). (U6 fix round 3 — the clocks turn the heading white; they end no run that is
+   moving: see `quiet` and `late` below.) */
 const REST_MS = 120, LATEST_MS = 1500, WHITE_MS = 1000, FADE_MS = 300
 /* THE STUCK TOP ROW ON A DESKTOP (his D3102; Pass 0 §8 answer 1): its box sticks 12 under the bar (15-admin-help.css
    #accTop), its fill reaching 16 above it — so a few pixels up under the bar — and 12 under it, then the hairline: the band
@@ -218,15 +219,90 @@ const keyScrolls = (e: KeyboardEvent): boolean => {
 /* ONE RUN — a press, or a landing: `seq` the newest, so every delayed piece checks it is still the newest before it runs
    (R5: the newest supersedes everything unfinished of the one before — its waiting white, its white already showing, its
    fade, its move of the keys); `phase` — running (the run's own scrolls), at rest, or ended by his own scroll; `white` —
-   whether its heading turns white at rest (a press; never a landing, never once his own scroll has ended the hold) */
+   whether its heading turns white at rest (a press; never a landing, never once his own scroll has ended the hold);
+   `marked` — its white already begun (so it begins once); `moved` — a scroll of its own has come (U6 fix round 3) */
 type Run = {
-  seq: number; key: JumpKey | null; phase: 'run' | 'rest' | 'done'; white: boolean
+  seq: number; key: JumpKey | null; phase: 'run' | 'rest' | 'done'; white: boolean; marked: boolean; moved: boolean
   rest: number; latest: number; timers: number[]; whiteEl: HTMLElement | null
 }
-const NO_RUN: Run = { seq: 0, key: null, phase: 'done', white: false, rest: 0, latest: 0, timers: [], whiteEl: null }
+const NO_RUN: Run = { seq: 0, key: null, phase: 'done', white: false, marked: false, moved: false, rest: 0, latest: 0, timers: [], whiteEl: null }
 /* one read of the page's place a frame at most (a timer of a frame where the browser has no frames to give) */
 const nextFrame = (f: () => void): number => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(f) : window.setTimeout(f, 16))
 const noFrame = (n: number): void => { if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(n); else clearTimeout(n) }
+
+/* THE RUNS AND THEIR CLOCKS, ONE A JUMPS PART (`current` the newest run; `onUsers` — is Users on his screen now). Kept
+   outside the part so the part stays readable (U6 fix round 3); every piece reads only the run it is handed and
+   `current`, never a draw's values. */
+type RunClock = {
+  current: Run
+  stopClock: (r: Run) => void; drop: (r: Run) => void; restIn: (r: Run) => void; toRest: (r: Run) => void
+  begin: (key: JumpKey | null, white: boolean, asked: boolean) => Run; whiteOn: (r: Run, k: JumpKey) => void
+}
+function runClock(onUsers: () => boolean): RunClock {
+  const c: RunClock = {
+    current: { ...NO_RUN, timers: [] },
+    stopClock: r => { clearTimeout(r.rest); clearTimeout(r.latest); r.rest = 0; r.latest = 0 },
+    drop: r => {
+      c.stopClock(r)
+      for (const t of r.timers) clearTimeout(t)
+      r.timers = []
+      if (r.whiteEl) { delete r.whiteEl.dataset.jumpwhite; r.whiteEl = null }
+    },
+    /* THE RUN'S CLOCKS TURN ITS HEADING WHITE; THEY NEVER END A RUN THAT IS MOVING (U6 fix round 3 — the fresh Fable
+       read's F3; R7: the hold "never ends because the run has finished", only his own scroll ends it). Before, the 1.5s
+       clock put the run at rest while the page was still on its way, and the 120ms clock, started at the press, could do
+       the same to a run whose first scroll came late (a slow draw of the fold it opened): its next scroll, its own, was
+       then taken for his and ended the hold — in the page's last screenful a later group lit in place of the one he
+       pressed. Now: the 120ms clock starts where the scroll is ASKED (the part's ask effect; a landing's at its start)
+       and again at every scroll of the run, and at 120ms with no scroll it turns the heading white and puts at rest only a
+       run that has moved — one whose own scroll has yet to come is still the run's; the 1.5s clock turns it white, and
+       puts at rest only a run that has moved nothing at all in that time (the heading already there: a later scroll is
+       his). */
+    restIn: r => { clearTimeout(r.rest); r.rest = window.setTimeout(() => quiet(r), REST_MS) },
+    toRest: r => { c.stopClock(r); r.phase = 'rest'; mark(r) },
+    /* the newest run: everything unfinished of the one before let go; `asked` — its scroll asked now (a landing: the
+       page's own scroll to his row), else the clock to rest waits for the ask */
+    begin: (key, white, asked) => {
+      c.drop(c.current)
+      const r: Run = { ...NO_RUN, seq: c.current.seq + 1, key, phase: 'run', white, timers: [] }
+      c.current = r
+      if (asked) c.restIn(r)
+      r.latest = window.setTimeout(() => late(r), LATEST_MS)
+      return r
+    },
+    /* THE HEADING REACHED STANDS WHITE ABOUT A SECOND, THEN GREY AGAIN OVER 0.3s (D2652 N13 b; the film): a mark on the
+       heading itself (15-admin-help.css [data-jumpwhite]) — never a class React draws, so the page's rows are not drawn
+       for it; only while this run is the newest and its heading is on the Users page in sight */
+    whiteOn: (r, k) => {
+      const el = document.getElementById(JUMP_HEAD[k])
+      if (c.current !== r || !onUsers() || !el) return
+      el.dataset.jumpwhite = 'on'
+      r.whiteEl = el
+      r.timers.push(window.setTimeout(() => {
+        if (c.current !== r) return
+        if (calm()) { delete el.dataset.jumpwhite; r.whiteEl = null; return }
+        el.dataset.jumpwhite = 'fade'
+        r.timers.push(window.setTimeout(() => { if (c.current === r) { delete el.dataset.jumpwhite; r.whiteEl = null } }, FADE_MS))
+      }, WHITE_MS))
+    },
+  }
+  const mark = (r: Run) => {
+    if (r.marked) return
+    r.marked = true
+    if (r.white && r.key) c.whiteOn(r, r.key)
+  }
+  const quiet = (r: Run) => {
+    if (c.current !== r || r.phase !== 'run') return
+    if (r.moved) c.toRest(r)
+    else mark(r)
+  }
+  const late = (r: Run) => {
+    if (c.current !== r || r.phase !== 'run') return
+    if (!r.moved) c.toRest(r)
+    else mark(r)
+  }
+  return c
+}
 
 export function UsersJumps(p: {
   jumps: Jump[]; onUsers: boolean; openUsers?: () => void; openFold: (k: JumpKey) => void
@@ -241,7 +317,7 @@ export function UsersJumps(p: {
   const [, setAsked] = useState(0)
   /* what the window's listeners and the timers read, kept as the last draw left it */
   const now = useRef({ jumps: p.jumps, onUsers: p.onUsers, hold: null as JumpKey | null, row })
-  const run = useRef<Run>({ ...NO_RUN, timers: [] })
+  const [run] = useState(() => runClock(() => now.current.onUsers))
   /* a press's run, asked of the page once it is drawn (the fold it opened) — never a scroll of a page still hidden */
   const ask = useRef<{ seq: number; key: JumpKey; keys: boolean } | null>(null)
   /* a press made while another Admin page is open (D3104): Users opened, the run asked once Users is shown */
@@ -251,49 +327,10 @@ export function UsersJumps(p: {
   const frame = useRef(0)
 
   const setHold = (k: JumpKey | null) => { now.current.hold = k; setHoldState(k) }
-  const stopClock = (r: Run) => { clearTimeout(r.rest); clearTimeout(r.latest); r.rest = 0; r.latest = 0 }
-  const drop = (r: Run) => {
-    stopClock(r)
-    for (const t of r.timers) clearTimeout(t)
-    r.timers = []
-    if (r.whiteEl) { delete r.whiteEl.dataset.jumpwhite; r.whiteEl = null }
-  }
-  /* the run's clock to rest: 120ms with no scroll, started at the press and again at every scroll of the run */
-  const restIn = (r: Run) => { clearTimeout(r.rest); r.rest = window.setTimeout(() => atRest(r), REST_MS) }
-  /* the newest run: everything unfinished of the one before let go */
-  const begin = (key: JumpKey | null, white: boolean): Run => {
-    drop(run.current)
-    const r: Run = { ...NO_RUN, seq: run.current.seq + 1, key, phase: 'run', white, timers: [] }
-    run.current = r
-    restIn(r)
-    r.latest = window.setTimeout(() => atRest(r), LATEST_MS)
-    return r
-  }
-  const atRest = (r: Run) => {
-    if (run.current !== r || r.phase !== 'run') return
-    stopClock(r)
-    r.phase = 'rest'
-    if (r.white && r.key) whiteOn(r, r.key)
-  }
-  /* THE HEADING REACHED STANDS WHITE ABOUT A SECOND, THEN GREY AGAIN OVER 0.3s (D2652 N13 b; the film): a mark on the
-     heading itself (15-admin-help.css [data-jumpwhite]) — never a class React draws, so the page's rows are not drawn for
-     it; only while this run is the newest and its heading is on the Users page in sight */
-  const whiteOn = (r: Run, k: JumpKey) => {
-    const el = document.getElementById(JUMP_HEAD[k])
-    if (run.current !== r || !now.current.onUsers || !el) return
-    el.dataset.jumpwhite = 'on'
-    r.whiteEl = el
-    r.timers.push(window.setTimeout(() => {
-      if (run.current !== r) return
-      if (calm()) { delete el.dataset.jumpwhite; r.whiteEl = null; return }
-      el.dataset.jumpwhite = 'fade'
-      r.timers.push(window.setTimeout(() => { if (run.current === r) { delete el.dataset.jumpwhite; r.whiteEl = null } }, FADE_MS))
-    }, WHITE_MS))
-  }
   /* his own scroll ends the hold: during the run at once (and the white not yet begun with it), after rest by any scroll */
   const endHold = () => {
     const r = run.current
-    if (r.phase === 'run') { stopClock(r); r.phase = 'done' }
+    if (r.phase === 'run') { run.stopClock(r); r.phase = 'done' }
     setHold(null)
   }
 
@@ -301,7 +338,7 @@ export function UsersJumps(p: {
      (D3104); else lit at the press, its fold opened as his own press of the heading would (R6), and its run asked once the
      page is drawn */
   const go = (key: JumpKey, keys: boolean) => {
-    const r = begin(key, !calm())
+    const r = run.begin(key, !calm(), false)
     setHold(key)
     ask.current = { seq: r.seq, key, keys }
     p.openFold(key)
@@ -364,17 +401,19 @@ export function UsersJumps(p: {
     ask.current = null
     const r = run.current
     if (r.seq !== a.seq) return
+    /* (the run's clock to rest starts here, where its scroll is asked — U6 fix round 3, F3) */
+    run.restIn(r)
     const el = document.getElementById(JUMP_HEAD[a.key])
     if (!el) return
     el.scrollIntoView?.({ block: 'start', behavior: calm() ? 'auto' : 'smooth' })
     if (a.keys) keysAt(a.key)?.focus({ preventScroll: true })
-    if (calm()) whiteOn(r, a.key)
+    if (calm()) { r.marked = true; run.whiteOn(r, a.key) }
   })
   /* Users on his screen again after a press made on another Admin page: its run now (D3104). Users left: the hold, the
      waiting white and any lit jump dropped, nothing judged until it is back (R7 point 0) */
   useEffect(() => {
     if (!p.onUsers) {
-      drop(run.current)
+      run.drop(run.current)
       run.current = { ...NO_RUN, seq: run.current.seq + 1, timers: [] }
       return
     }
@@ -387,7 +426,7 @@ export function UsersJumps(p: {
      earlier hold dropped all the same; it supersedes the run before it, its own scroll is its run's, and it turns nothing
      white and moves no keys */
   useEffect(() => {
-    if (landSeq) begin(p.landing?.key ?? null, false)
+    if (landSeq) run.begin(p.landing?.key ?? null, false, true)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a new landing only: its key is read with it
   }, [landSeq])
   /* THE WINDOW'S OWN SCROLL, WHEEL, FINGER AND KEYS (R7 point 2), and the place read again — one read a frame at most */
@@ -410,17 +449,31 @@ export function UsersJumps(p: {
       const end = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
       return was > y + 0.5 && was > end + 1 && y >= end - 2
     }
+    /* HIS OWN INPUT DURING THE RUN IS NOTED, AND ENDS THE HOLD ONLY BY THE SCROLL IT MAKES (U6 fix round 3 — Astra's
+       read, finding 7; R7 point 2: "a press, a tap or a turn of the wheel that moves nothing never ends it" — "the wheel
+       turned at the page's end"). Before, a wheel or a key aimed at the page ended the hold at once, whether or not
+       anything moved: on a page that could not scroll, Incoming went unlit and never turned white. Now the wheel, the
+       finger or the key is noted, and a scroll that follows it — inside the run's own 120ms — is his and ends the hold;
+       one that moves nothing leaves the hold and its white as they were. */
+    let ownAt = -Infinity
+    const ownJustNow = (): boolean => Date.now() - ownAt <= REST_MS
     const onScroll = () => {
       const y = window.scrollY, was = stood
       stood = y
       if (!now.current.onUsers) return
       const r = run.current
-      if (r.phase === 'run') restIn(r)
-      else if (now.current.hold && !pulledUp(was, y)) endHold()
+      if (r.phase === 'run') {
+        if (now.current.hold && ownJustNow()) endHold()
+        else { r.moved = true; run.restIn(r) }
+      } else if (now.current.hold && !pulledUp(was, y)) endHold()
       read()
     }
-    const onEnd = () => { if (now.current.onUsers) atRest(run.current) }
-    const ownRun = () => { if (now.current.onUsers && run.current.phase === 'run' && now.current.hold) endHold() }
+    /* the browser's own end of scrolling: the run at rest — once it has moved (a scroll of its own came) */
+    const onEnd = () => {
+      const r = run.current
+      if (now.current.onUsers && run.current === r && r.phase === 'run' && r.moved) run.toRest(r)
+    }
+    const ownRun = () => { if (now.current.onUsers && run.current.phase === 'run' && now.current.hold) ownAt = Date.now() }
     const own = (e: Event) => { if (atPage(e.target)) ownRun() }
     const onKey = (e: KeyboardEvent) => { if (keyScrolls(e)) ownRun() }
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -435,7 +488,7 @@ export function UsersJumps(p: {
       window.removeEventListener('touchmove', own)
       window.removeEventListener('keydown', onKey)
       noFrame(frame.current); frame.current = 0
-      drop(run.current)
+      run.drop(run.current)
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- once: every read goes through `now` and `run`
   }, [])

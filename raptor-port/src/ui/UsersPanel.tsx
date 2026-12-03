@@ -2462,6 +2462,17 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      for whichever is pinned, only while Users is on his screen — ui/UsersJumps.tsx usePinnedTop) */
   const wide = useWide()
   usePinnedTop(shown, wide)
+  /* A BELL'S LANDING IS SPENT ONCE USERS HAS LEFT HIS SCREEN (U6 fix round 3 — the fresh Opus read's finding 3; R7 point
+     0): the jumps part remembers the landings it has taken only while it is drawn, and a phone's row is drawn afresh each
+     time Users comes back — so, Users left and entered again inside the ring's six seconds, the same landing was taken as
+     new and its jump held again with nothing scrolled. Held here, where the page stays: a landing seen while Users was on
+     his screen is spent once Users is not, and the jumps are handed none for it after (the place decides). Settled in the
+     draw, React's way for state that follows a value. */
+  const [landShown, setLandShown] = useState(0)
+  const [landSpent, setLandSpent] = useState(0)
+  const ringSeq = p.ring && p.ring.on ? p.ring.seq : 0
+  if (ringSeq && shown && landShown !== ringSeq) setLandShown(ringSeq)
+  if (ringSeq && !shown && landShown === ringSeq && landSpent !== ringSeq) setLandSpent(ringSeq)
   const drawn = shown && rowInView(view, editing, archOpenNow)
   /* (the Archived fold's hold, above: let go the moment the open row is no longer that archived man's — closed, another
      man's, restored — so nothing of it outlives the row; taken where his open archived row is drawn in the fold (his
@@ -2578,7 +2589,8 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      jump, or none under a squadron's fold, the Archived fold or Waiting (landingJump — R7's mapping) */
   const jumps = jumpsOf(view)
   const landAt = ringPid ? openPlace(view, ringPid, PEOPLE_AT) : null
-  const landing = ringPid && p.ring ? { seq: p.ring.seq, key: landingJump(landAt === PEOPLE_AT ? 'people' : (landAt as GroupKey | null)) } : null
+  const landing = ringPid && p.ring && p.ring.seq !== landSpent
+    ? { seq: p.ring.seq, key: landingJump(landAt === PEOPLE_AT ? 'people' : (landAt as GroupKey | null)) } : null
   const openFold = (k: JumpKey) => setFolds(fo => jumpFolds(view, k, fo, q))
   return (
     <>

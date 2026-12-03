@@ -29,6 +29,10 @@ import { workOn } from './guard'
 import { changedWhileOpenWords } from './useraccess-model'
 import { openAdminUsers } from './adminopen'
 import { nameToId } from '../engine/people'
+import { UsersJumps } from './UsersJumps'
+import { UsersFilterBox } from './UsersFilter'
+import { NO_FILTER, type Jump } from './usersfilter-model'
+import { screenBox } from './kbscroll'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 /* THE ROWS' DRAWS, COUNTED (§7: "the page's rows are not drawn again by a change of the lit jump or the white"): every
@@ -393,14 +397,28 @@ describe('Pass B — the hold\'s end (R7 point 2; fake timers, each from a press
     await a.scroll(); await tick(16)
     expect(a.lit()).toEqual(['people'])
   })
-  it('a wheel turn on the page during the run: the place decides at once', async () => {
+  /* — CHANGED IN U6 FIX ROUND 3 (Astra's read, finding 7; R7 point 2: "a turn of the wheel that moves nothing never ends
+     it"): this test sent a wheel with no scroll after it and took the hold as ended; now his wheel ends the hold by the
+     scroll it makes — a wheel that scrolls the page ends it at once, one that moves nothing does not (the second case). */
+  it('a wheel turn on the page during the run that scrolls the page: the place decides at once', async () => {
+    const a = await held()
+    await a.scroll(); await tick(40)
+    await a.wheel(a.$('#admUsers')); await a.scroll()
+    expect(a.lit()).toEqual(['people'])
+  })
+  it('a wheel turn on the page during the run that moves nothing: still lit, and its white comes at rest', async () => {
     const a = await held()
     await a.scroll(); await tick(40)
     await a.wheel(a.$('#admUsers'))
-    expect(a.lit()).toEqual(['people'])
+    expect(a.lit()).toEqual(['incoming'])
+    await tick(130)
+    expect([a.lit(), a.white()]).toEqual([['incoming'], ['accInHead:on']])
   })
+  /* (— changed in U6 fix round 3, F3: the run's own scroll comes first here, so the run has moved and comes to rest at
+     120ms; a run that moves nothing is the run's until its first scroll or 1.5s — "a press that moves nothing", below) */
   it('a wheel turn inside the Filter panel, or in the left column, during the run: still lit; then a real scroll after rest: the place decides', async () => {
     const a = await held()
+    await a.scroll()
     await a.wheel(a.$('.adm-rail'))
     await a.press(a.$('#accFilter'))
     await a.wheel(a.$('#accFilterPanel'))
@@ -465,6 +483,8 @@ describe('Pass B — the white (R5; fake timers)', () => {
     await tick(60)
     expect(a.white()).toEqual(['accInHead:on'])
   })
+  /* (— changed in U6 fix round 3, Astra's finding 7: his own scroll is his wheel AND the scroll it makes; a wheel alone,
+     moving nothing, no longer ends the hold) */
   it('his own scroll ending the hold before the white began: no white', async () => {
     kestrel149()
     layout(PEOPLE_PLACE)
@@ -472,7 +492,7 @@ describe('Pass B — the white (R5; fake timers)', () => {
     timers()
     const a = admin()
     await a.press(a.jump('incoming'))
-    await tick(50); await a.wheel(a.$('#admUsers'))
+    await tick(50); await a.wheel(a.$('#admUsers')); await a.scroll()
     await tick(2000)
     expect(a.white()).toEqual([])
   })
@@ -1334,11 +1354,14 @@ describe('U6 fix round 1 — a key aimed at the page ends the hold, wherever the
     await a.scroll(); await tick(40)
     return a
   }
+  /* (— changed in U6 fix round 3, Astra's finding 7: the key ends the hold by the scroll it makes — the page's scroll now
+     follows the key before the place is read; a key that moves nothing leaves the hold, as a wheel does) */
   it('the keys on a jump in a column that does not scroll itself (his PC: it fits): Page Up during the run scrolls the page — the place decides at once, and no white comes later', async () => {
     const a = await heldWithKeysOnIt()
     await act(async () => { fireEvent.keyDown(a.jump('incoming')!, { key: 'PageUp' }) })
+    await a.scroll()
     expect(a.lit()).toEqual(['people'])
-    await a.scroll(); await tick(3000)
+    await tick(3000)
     expect(a.white()).toEqual([])
   })
   it('pin: the keys on a jump in a column that scrolls itself (taller than its room): Page Up scrolls the column, not the page — still lit', async () => {
@@ -1522,5 +1545,161 @@ describe('U6 fix round 2 — the column\'s focus rings whole at its own scroll e
     const r = desk.slice(i, desk.indexOf('}', i))
     expect(r).toMatch(/padding:4px;margin:-4px/)
     expect(r).toMatch(/scroll-padding:4px 0/)
+  })
+})
+
+/* U6 FIX ROUND 3 — four of the reads of fix round 1's code (Astra's 6 and 7, the fresh Opus's 3, the fresh Fable's F3),
+   each reproduced failing first in the repro file on 8640e2e08 and moved here with its fix */
+describe('U6 fix round 3 — the Filter panel ends above the keys when the phone gives boxes from the visible top (Astra 6; R8)', () => {
+  const vv0 = Object.getOwnPropertyDescriptor(window, 'visualViewport')
+  afterEach(() => {
+    document.querySelector('[data-kbprobe]')?.remove()
+    if (vv0) Object.defineProperty(window, 'visualViewport', vv0)
+    else delete (window as any).visualViewport
+  })
+  it('visible 393 tall, panned 184, the panel\'s top 70 (visible measure): its room is 393 − 70 − 8 = 315 — the app\'s own reading of the visible foot (screenBox), never the pan plus the height', () => {
+    const vv = Object.assign(new EventTarget(), { height: 393, offsetTop: 184, offsetLeft: 0, scale: 1 })
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: vv })
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      const probe = this.hasAttribute('data-kbprobe')
+      const top = probe ? -184 : this.id === 'accFilterPanel' ? 70 : null
+      if (top === null) return realRect.call(this)
+      const height = probe ? 684 : 500
+      return { top, bottom: top + height, left: 0, right: 300, width: 300, height, x: 0, y: top, toJSON() {} } as DOMRect
+    }
+    render(<UsersFilterBox f={NO_FILTER} onChange={() => {}} unit="u149" cats={['IP', 'IW', 'IR', 'FI', 'A', 'B', 'C', 'D', 'OCU']} />)
+    fireEvent.click(document.getElementById('accFilter')!)
+    const panel = document.getElementById('accFilterPanel')!
+    expect(screenBox(vv).bottom, 'the app\'s own reading of the visible foot').toBe(393)
+    expect(panel.style.maxHeight).toBe('315px')
+  })
+  it('pin: where the boxes are given from the layout\'s top (a desktop, Chromium, the older iPhones — the mark at 0): the pan plus the height, as before — 184 + 393 − 254 − 8 = 315', () => {
+    const vv = Object.assign(new EventTarget(), { height: 393, offsetTop: 184, offsetLeft: 0, scale: 1 })
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: vv })
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      const probe = this.hasAttribute('data-kbprobe')
+      const top = probe ? 0 : this.id === 'accFilterPanel' ? 254 : null
+      if (top === null) return realRect.call(this)
+      const height = probe ? 684 : 500
+      return { top, bottom: top + height, left: 0, right: 300, width: 300, height, x: 0, y: top, toJSON() {} } as DOMRect
+    }
+    render(<UsersFilterBox f={NO_FILTER} onChange={() => {}} unit="u149" cats={['IP', 'IW', 'IR', 'FI', 'A', 'B', 'C', 'D', 'OCU']} />)
+    fireEvent.click(document.getElementById('accFilter')!)
+    expect(document.getElementById('accFilterPanel')!.style.maxHeight).toBe('315px')
+  })
+})
+
+describe('U6 fix round 3 — a wheel or a key that moves nothing, during the run, never ends the hold (Astra 7; R7: "the wheel turned at the page\'s end")', () => {
+  const restore: Array<() => void> = []
+  afterEach(() => { for (const undo of restore.splice(0).reverse()) undo() })
+  function patch(target: object, key: string, value: unknown) {
+    const original = Object.getOwnPropertyDescriptor(target, key)
+    Object.defineProperty(target, key, { configurable: true, writable: true, value })
+    restore.push(() => { if (original) Object.defineProperty(target, key, original); else Reflect.deleteProperty(target, key) })
+  }
+  const JUMPS: Jump[] = [
+    { key: 'people', words: 'People', short: 'People', count: 1, onPage: true, shows: true },
+    { key: 'outgoing', words: 'Outgoing', short: 'Outgoing', count: 1, onPage: true, shows: true },
+    { key: 'incoming', words: 'Incoming', short: 'Incoming', count: 1, onPage: true, shows: true },
+    { key: 'others', words: 'From other squadrons', short: 'Others', count: 1, onPage: true, shows: true },
+  ]
+  /* a page that cannot move (800 tall in an 800 window), "Incoming" pressed; `scrolls` — whether the input then scrolls */
+  function pressed() {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: Date.now() })
+    patch(window, 'innerHeight', 800)
+    patch(window, 'scrollY', 0)
+    patch(document.documentElement, 'scrollHeight', 800)
+    patch(window, 'matchMedia', () => ({ matches: false }))
+    const into = vi.fn()
+    ;(HTMLElement.prototype as any).scrollIntoView = into
+    const boxes: Record<string, [number, number]> = { accTop: [70, 36], accPeopleHead: [150, 20], accOutHead: [260, 20], accInHead: [370, 20], accOtherHead: [480, 20] }
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      const b = boxes[(this as HTMLElement).id]
+      return b ? new DOMRect(0, b[0], 300, b[1]) : realRect.call(this)
+    }
+    const view = render(
+      <div id="page-admin">
+        <div id="accTop" />
+        <UsersJumps jumps={JUMPS} onUsers openFold={() => {}} landing={null} />
+        <h4 id="accPeopleHead">People</h4><h4 id="accOutHead">Outgoing</h4><h4 id="accInHead">Incoming</h4><h4 id="accOtherHead">From other squadrons</h4>
+      </div>,
+    )
+    const incoming = view.container.querySelector<HTMLButtonElement>('[data-jump="incoming"]')!
+    act(() => { fireEvent.pointerDown(incoming); fireEvent.mouseDown(incoming); fireEvent.click(incoming, { detail: 1 }) })
+    expect(incoming.getAttribute('aria-current'), 'the premise: lit at the press').toBe('location')
+    expect(into, 'the premise: the run asked').toHaveBeenCalled()
+    const state = () => ({ lit: view.container.querySelector('[data-jump][aria-current]')?.getAttribute('data-jump'), white: document.getElementById('accInHead')?.dataset.jumpwhite, y: window.scrollY })
+    return { state }
+  }
+  const send = (input: 'wheel' | 'PageDown') => {
+    if (input === 'wheel') fireEvent.wheel(document.body, { deltaY: 100 })
+    else fireEvent.keyDown(document.body, { key: 'PageDown' })
+  }
+  it.each(['wheel', 'PageDown'] as const)('%s on a page that cannot move, 40ms into the run to Incoming: Incoming stays lit and turns white', input => {
+    const p = pressed()
+    act(() => { vi.advanceTimersByTime(40); send(input) })
+    act(() => { vi.advanceTimersByTime(121) })
+    expect(p.state()).toEqual({ lit: 'incoming', white: 'on', y: 0 })
+  })
+  it.each(['wheel', 'PageDown'] as const)('pin: %s 40ms into the run, and the page scrolls after it — his own scroll: the place decides at once, no white', input => {
+    const p = pressed()
+    act(() => { vi.advanceTimersByTime(40); send(input); window.dispatchEvent(new Event('scroll')) })
+    act(() => { vi.advanceTimersByTime(2000) })
+    expect(p.state()).toEqual({ lit: 'people', white: undefined, y: 0 })
+  })
+})
+
+describe('U6 fix round 3 — a bell\'s landing is not held again by a fresh draw of the jumps after Users was left (the fresh Opus read\'s 3; R7 point 0)', () => {
+  const phoneLit = () => [...document.querySelectorAll<HTMLElement>('#accTop .od-jumps [data-jump][aria-current]')].map(b => b.dataset.jump!)
+  it('a phone: the bell lands on Raven (Outgoing); back to Admin\'s first screen; Users pressed again inside the ring\'s 6 seconds — the place decides (People)', async () => {
+    kestrel149(); layout(PEOPLE_PLACE); spies()
+    HOOKS.isPhone = () => true
+    const a = admin()
+    await act(async () => { openAdminUsers({ person: 'rav9' }) })
+    expect(phoneLit(), 'the premise: the landing holds Outgoing').toEqual(['outgoing'])
+    await a.press(a.$('.adm-back'))
+    expect(a.$$('#accTop .od-jumps').length, 'the premise: Users left').toBe(0)
+    await a.press(a.cat('Users'))
+    expect(phoneLit()).toEqual(['people'])
+  })
+  it('pin: the same landing, Users never left — the hold stands (the row drawn again, the landing still its own)', async () => {
+    kestrel149(); layout(PEOPLE_PLACE); spies()
+    HOOKS.isPhone = () => true
+    admin()
+    await act(async () => { openAdminUsers({ person: 'rav9' }) })
+    expect(phoneLit()).toEqual(['outgoing'])
+    await act(async () => { notify() })
+    expect(phoneLit()).toEqual(['outgoing'])
+  })
+})
+
+describe('U6 fix round 3 — the run\'s own scroll never ends the hold (the fresh Fable read\'s F3; R7: "never ends because the run has finished"; only his own scroll)', () => {
+  async function pressIncoming() {
+    kestrel149(); layout(PEOPLE_PLACE); spies(); timers()
+    const a = admin()
+    await a.press(a.jump('incoming'))
+    expect(a.lit(), 'the premise: lit by the press').toEqual(['incoming'])
+    return a
+  }
+  it('the run\'s own scroll events every 50ms for 1.7s (a slow smooth run), nothing of his: Incoming still lit — the 1.5s clock turned it white and ended nothing', async () => {
+    const a = await pressIncoming()
+    for (let t = 0; t < 1700; t += 50) { await tick(50); await a.scroll() }
+    await tick(16)
+    expect([a.lit(), a.white()]).toEqual([['incoming'], ['accInHead:on']])
+  })
+  it('the run\'s first scroll event 130ms after the press (a slow draw of the fold): Incoming still lit', async () => {
+    const a = await pressIncoming()
+    await tick(130)
+    for (let i = 0; i < 6; i++) { await a.scroll(); await tick(50) }
+    expect(a.lit()).toEqual(['incoming'])
+  })
+  it('pin: a press that moves nothing: white at 120ms, still lit; at 1.5s with no scroll of its own it is at rest — a scroll then, with no input before it, is his: the place decides', async () => {
+    const a = await pressIncoming()
+    await tick(125)
+    expect([a.lit(), a.white()]).toEqual([['incoming'], ['accInHead:on']])
+    await tick(1400)
+    expect(a.lit()).toEqual(['incoming'])
+    await a.scroll(); await tick(16)
+    expect(a.lit()).toEqual(['people'])
   })
 })
