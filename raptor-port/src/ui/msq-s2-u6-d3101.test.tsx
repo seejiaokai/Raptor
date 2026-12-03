@@ -10,17 +10,17 @@
    copy and compares it on every draw: the same steps close it with the note on the redraw (pinned below). */
 import { describe, it, expect, afterEach, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
-import { withThird, third, signInAs, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
+import { withThird, third, signInAs, mem, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
 import { UsersPanel } from './UsersPanel'
 import { useVersion } from './useStore'
-import { accountById, accountsLoad, levelIn, saveAccess, sessionFor, signIn, updateAccount } from '../state/accounts'
+import { ACCOUNT_PFX, accountById, accountByName, accountOfPid, accountsLoad, addAccount, levelIn, saveAccess, sessionFor, signIn, updateAccount } from '../state/accounts'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { unitsLoad, todayIso } from '../state/units'
 import { HOOKS } from '../engine/hooks'
 import { notify } from '../state/store'
 import { commandStream } from '../command'
 import { globalUndo, globalRedo } from '../undo/timeline'
-import { changedWhileOpenWords } from './useraccess-model'
+import { changedWhileOpenWords, accessMark, accessChangedSince } from './useraccess-model'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -263,5 +263,116 @@ describe('the whole row: his access changed and put back before the page drew ag
     if (p.$('#accEdSave')) await p.press('#accEdSave')
     reload()
     expect({ name: accountById(ACCT.osprey)!.name, notes: notes('Osprey'), open: !!p.$('.acc-edit') }).toEqual({ name: before, notes: 1, open: false })
+  })
+})
+
+/* THE FIRST SAVE OF SIGN-INS ON A STORE THAT NEVER SAVED THEM IS NOT A CHANGE OF EVERY MAN'S ACCESS (U6 fix round 4 —
+   the fresh Fable read's finding 1). Such a store — the demo as it first opens — holds no sign-in's row; its first
+   write of any sign-in stores EVERY sign-in's row, each with nothing before it (state/accounts.ts writeAccounts), and
+   round 3's count read "nothing → his row" as a change of each man: an open whole row closed with the note and lost
+   what was typed, a short row's Save was refused, though nobody had changed that man. Round 3's own pin ("another man's
+   changed and put back stops nothing") ran only in this file's world, whose set-up has already saved the sign-ins.
+   `neverSaved()` puts the sign-ins back as on a store that never saved them: their rows taken out of the store, the
+   seeded list loaded (so Mako, added by the set-up, has no sign-in here; nothing below reads him). */
+function neverSaved() {
+  for (const k of Object.keys(mem)) if (/(^|[^a-z])account:/.test(k)) delete mem[k]
+  reload()
+  expect(accountById(ACCT.mako), 'the premise: the seeded sign-ins alone — none stored').toBeUndefined()
+  expect(accountById(ACCT.hunter), 'the premise: Hunter\'s seeded sign-in').toBeTruthy()
+}
+/* the premise of every case below: the write just made stored Hunter's row with nothing before it */
+const hunterRowFirstSaved = (from: number): boolean =>
+  commandStream().slice(from).flatMap(e => e.changes).some(c => c.id === ACCOUNT_PFX + ACCT.hunter && c.before == null && c.after != null)
+describe('fix round 4, Fable 1 — the first save of sign-ins on a store that never saved them changes no other man\'s access', () => {
+  it('the count: Hunter\'s mark taken; ANOTHER man\'s sign-in renamed, the store\'s first save — Hunter not changed', () => {
+    neverSaved(); signInAs('saber')
+    const mark = accessMark(PID.hunter), c0 = commandStream().length
+    const hunter = JSON.stringify(accountById(ACCT.hunter))
+    expect(updateAccount(ACCT.ranger, { name: 'ranger.new@mail' })).toBeNull(); reload()
+    expect(hunterRowFirstSaved(c0), 'the premise: the first save wrote Hunter\'s row too, nothing before it').toBe(true)
+    expect(JSON.stringify(accountById(ACCT.hunter)), 'the premise: nothing of Hunter\'s changed').toBe(hunter)
+    expect(accessChangedSince(PID.hunter, mark)).toBe(false)
+  })
+  it('pin: the same once the sign-ins have been saved before — not changed', () => {
+    signInAs('saber')
+    const mark = accessMark(PID.hunter), c0 = commandStream().length
+    expect(updateAccount(ACCT.ranger, { name: 'ranger.new@mail' })).toBeNull(); reload()
+    expect(hunterRowFirstSaved(c0), 'the premise: Hunter\'s row not written at all').toBe(false)
+    expect(accessChangedSince(PID.hunter, mark)).toBe(false)
+  })
+  it('pin: the first save IS his own change — Hunter\'s sign-in renamed on a never-saved store: changed', () => {
+    neverSaved(); signInAs('saber')
+    const mark = accessMark(PID.hunter), c0 = commandStream().length
+    expect(updateAccount(ACCT.hunter, { name: 'hunter.other@mail' })).toBeNull(); reload()
+    expect(hunterRowFirstSaved(c0), 'the premise: his row written with nothing before it').toBe(true)
+    expect(accessChangedSince(PID.hunter, mark)).toBe(true)
+  })
+  it('pin: his sign-in turned off by the first save, and on again by the next — changed (a change put back still counts)', () => {
+    neverSaved(); signInAs('saber')
+    const mark = accessMark(PID.hunter)
+    expect(updateAccount(ACCT.hunter, { on: false })).toBeNull(); reload()
+    expect(updateAccount(ACCT.hunter, { on: true })).toBeNull(); reload()
+    expect(accessChangedSince(PID.hunter, mark)).toBe(true)
+  })
+  it('pin: a sign-in newly made for a man who had none, the store\'s first save — changed', () => {
+    neverSaved(); signInAs('saber')
+    expect(accountOfPid(PID.mako), 'the premise: Mako has no sign-in on this store').toBeUndefined()
+    const mark = accessMark(PID.mako)
+    expect(mark.acct).toBeNull()
+    expect(addAccount('mako.again@mail', PID.mako, 'main')).toBeNull(); reload()
+    expect(accountOfPid(PID.mako), 'the premise: his sign-in made').toBeTruthy()
+    expect(accessChangedSince(PID.mako, mark)).toBe(true)
+  })
+  it('the whole row: Saber has Hunter\'s row open, a new sign-in name typed; Kestrel renames OSPREY\'s sign-in (the first save); Save — Hunter\'s name saved, no note', async () => {
+    neverSaved(); signInAs('saber')
+    const p = usersPage()
+    await p.press(`[data-testid="acc-groups"] [data-person="${PID.hunter}"] .acc-tap`)
+    await act(async () => { fireEvent.change(p.$('#accEdName')!, { target: { value: 'hunter.new@mail' } }) })
+    vi.mocked(HOOKS.toast).mockClear()
+    const c0 = commandStream().length
+    await unseen(() => expect(as('kestrel', () => updateAccount(ACCT.osprey, { name: 'osprey.new@mail' })), 'setup: Kestrel renames Osprey').toBeNull())
+    expect(hunterRowFirstSaved(c0), 'the premise: the first save wrote Hunter\'s row too').toBe(true)
+    const open = !!p.$('#accEdName')
+    if (p.$('#accEdSave')) await p.press('#accEdSave')
+    reload()
+    expect({ open, name: accountById(ACCT.hunter)!.name, notes: notes('Hunter') }).toEqual({ open: true, name: 'hunter.new@mail', notes: 0 })
+  })
+  it('the short row: Kestrel has Hunter\'s short row open, View picked; Saber renames RANGER\'s sign-in (the first save); Save — written, no note', async () => {
+    neverSaved(); signInAs('kestrel')
+    const p = usersPage()
+    await openShort(p, 'fold')
+    await p.press('.acc-edit[data-short="1"] [data-line="view"]')
+    const c0 = commandStream().length
+    await unseen(() => expect(as('saber', () => updateAccount(ACCT.ranger, { name: 'ranger.new@mail' }))).toBeNull())
+    expect(hunterRowFirstSaved(c0), 'the premise: the first save wrote Hunter\'s row too').toBe(true)
+    expect(p.$('.acc-edit[data-short="1"]'), 'the premise: still open').not.toBeNull()
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press('#accEdSave')
+    reload()
+    expect({ access: levelIn(ACCT.hunter, 'u149', todayIso()), notes: notes('Hunter'), open: !!p.$('.acc-edit') }).toEqual({ access: 'view', notes: 0, open: false })
+  })
+  /* one admin alone, by the page's own controls: a row open, then "+ Add a person" with a sign-in (the row and the form
+     stand together) */
+  it.each([false, true])('one admin alone, sign-ins saved before: %s — Hunter\'s row open, a name typed; Bandit added with a sign-in; the row still open, its Save goes, no note', async saved => {
+    if (!saved) neverSaved()
+    signInAs('saber')
+    const p = usersPage()
+    const type = async (s: string, v: string) => { expect(p.$(s), s).not.toBeNull(); await act(async () => { fireEvent.change(p.$(s)!, { target: { value: v } }) }) }
+    await p.press(`[data-testid="acc-groups"] [data-person="${PID.hunter}"] .acc-tap`)
+    await type('#accEdName', 'hunter.new@mail')
+    await p.press('#accAddOpen')
+    expect(p.$('#accEdName'), 'the premise: the row still open beside the form').not.toBeNull()
+    await type('#accAddCs', 'Bandit'); await type('#accAddSeat', 'FCP'); await type('#accAddCat', 'B')
+    await type('#accAddName', 'bandit@mail')
+    vi.mocked(HOOKS.toast).mockClear()
+    const c0 = commandStream().length
+    await p.press('#accAdd')
+    reload()
+    expect(accountByName('bandit@mail'), 'the premise: Bandit added with his sign-in').toBeTruthy()
+    expect(hunterRowFirstSaved(c0), 'the premise: Hunter\'s row first saved by the add only on a never-saved store').toBe(!saved)
+    const open = !!p.$('#accEdName'), said = notes('Hunter')
+    if (p.$('#accEdSave')) await p.press('#accEdSave')
+    reload()
+    expect({ open, said, name: accountById(ACCT.hunter)!.name }).toEqual({ open: true, said: 0, name: 'hunter.new@mail' })
   })
 })

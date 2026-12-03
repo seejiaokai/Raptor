@@ -97,11 +97,22 @@ export const newDayWords = 'It is a new day, so Post in now shows today. Check i
    sign-in counts where it was his before or after the change, or is the one he held at the mark or holds now. What a
    sign-in's row also keeps that is no access (what he has read of his bell, the moments) is not counted, nor his
    callsign or seat (READING D3101 — the build's reading 2, unchanged). A record of changes shorter than the mark (it was cleared) can
-   answer nothing: read as changed. */
-export type AccessMark = { at: number; acct: string | null }
-export const accessMark = (pid: string): AccessMark => ({ at: commandStream().length, acct: accountOfPid(pid)?.id ?? null })
+   answer nothing: read as changed.
+   A SIGN-IN'S ROW WRITTEN WITH NO "BEFORE" IS A CHANGE ONLY WHERE ITS FACTS DIFFER FROM WHAT WAS LAST KNOWN OF IT (U6 fix
+   round 4 — the fresh Fable read's finding 1). The first save of sign-ins on a store that never saved them (the demo as
+   it first opens) writes EVERY sign-in's row, each with nothing before it (state/accounts.ts writeAccounts): read as
+   "nothing → his row", that was a change of every man's access — an open whole row closed with the note and lost what
+   was typed, a short row's Save was refused, though nobody had changed that man (one admin alone reached it: a row
+   open, then "+ Add a person" with a sign-in). So the mark also holds the facts of the sign-in he held at the opening,
+   and the count keeps each sign-in's facts as last known — from the mark, then from each change read: a row with no
+   "before" is measured against those, and a sign-in newly made for him (nothing known of it) still counts. */
 const acctFacts = (v: any): string | null =>
   (v && typeof v === 'object' ? JSON.stringify([v.pid ?? null, v.name ?? null, v.role ?? null, v.adminOf ?? null, v.master === true, v.on !== false]) : null)
+export type AccessMark = { at: number; acct: string | null; facts: string | null }
+export const accessMark = (pid: string): AccessMark => {
+  const a = accountOfPid(pid)
+  return { at: commandStream().length, acct: a?.id ?? null, facts: acctFacts(a) }
+}
 export function accessChangedSince(pid: string, mark: AccessMark): boolean {
   const stream = commandStream()
   if (stream.length < mark.at) return true
@@ -110,13 +121,17 @@ export function accessChangedSince(pid: string, mark: AccessMark): boolean {
   if (mark.acct) accts.add(mark.acct)
   if (now) accts.add(now)
   const changes = stream.slice(mark.at).flatMap(env => env.changes).filter(c => c.collection === 'settings' && typeof c.id === 'string')
+  const known = new Map<string, string | null>()
+  if (mark.acct) known.set(mark.acct, mark.facts)
   let changed = false
   for (const c of changes) {
     if (!c.id.startsWith(ACCOUNT_PFX)) continue
     const id = c.id.slice(ACCOUNT_PFX.length), before = c.before as any, after = c.after as any
     if (before?.pid !== pid && after?.pid !== pid && !accts.has(id)) continue
     accts.add(id)
-    if (acctFacts(before) !== acctFacts(after)) changed = true
+    const was = before === undefined || before === null ? known.get(id) ?? null : acctFacts(before), is = acctFacts(after)
+    known.set(id, is)
+    if (was !== is) changed = true
   }
   if (changed) return true
   return changes.some(c => c.id.startsWith(GRANT_PFX) && (accts.has((c.before as any)?.account) || accts.has((c.after as any)?.account)))
