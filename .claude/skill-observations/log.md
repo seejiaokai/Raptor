@@ -2964,3 +2964,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** `main` carried `<<<<<<< HEAD` / `=======` / `>>>>>>> origin/main` lines inside `.claude/decisions-full/design.md` round two rulings (D3071 and D3067), left by a merge of 2 Dec 26 that settled the other record files by hand. The document check, the rulings merge and the pull request's checks all passed it, because none of them looks for clash marks in a file git no longer lists as unmerged. It surfaced only when the next merge's rulings step printed the marks as "lines the other side changed". A searched file is read rarely, so a half-merged ruling there can sit unseen for weeks, and a reader grepping a row gets two versions with no sign which is live.
 **Suggested improvement:** Add one check to the document check (and to the end of `records-merge.mjs`): fail on any line that is exactly `=======` or starts with `<<<<<<< ` or `>>>>>>> ` in every tracked Markdown, script and source file, naming file and line. Cheap, no judgement, and it catches a hand-settled file the chat forgot to clean.
 **Principle:** A guard that trusts "git says nothing is unmerged" misses what a person resolved by hand and staged with the marks still in; check the content for the marks themselves, everywhere, on every run.
+
+### Observation 1162: A words review passed nine question cards; a sense read then found only four or five were his to decide
+
+**Status:** OPEN
+**Date:** 2026-12-03
+**Session context:** Chat 238, multi-squadron S2, cards 75-83 of the questions page (Admin, Users). Numbered past 1160 and 1161, held by another open branch.
+**Skill:** New skill candidate: question-card screen (before a card goes on the questions page)
+**Type:** open-source
+**Phase/Area:** Drafting questions for a non-technical owner; the review step before publishing.
+
+**Issue:** The cards had a wording review that rewrote them clearly, then went out. When the owner asked whether they made sense, a fresh reader asked of each "is this really his decision?" and found three were the builder's call (one already settled by an earlier ruling, one with no real other side, one about a phone size nobody uses), two were one question asked from two sides, and one card's closing paragraph took back its own title. A wording review checks how a card reads, not whether it should exist.
+**Suggested improvement:** Before any card is drafted, screen each candidate with four questions, written in the card's reviewer notes: (1) is it a product choice with two real sides? (2) does an existing ruling already answer it? (3) does it share a cause with another card, so they merge? (4) does any line of it contradict its title? Only then the wording review. The sense read and the wording review can be one fresh reader with both briefs.
+**Principle:** Polishing a question's words does not test whether the question should be asked; screen for "whose decision, already answered, same as another" before spending a reader on wording.
