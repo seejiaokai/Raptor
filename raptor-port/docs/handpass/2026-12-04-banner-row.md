@@ -120,6 +120,17 @@ None — no console error, page error or failed request in any cited run (W1, W2
   stops at 420px there (W2; seen at 1536).
 - Real 150% / 200% browser zoom — stood in for by smaller windows at 1.25.
 
+## The code reads
+
+Astra (`gpt-6-astra`, high, read only) and a fresh, blind Opus reader, each on its own exported copy of dc8869e5d with
+this sheet, the walkers' reports, the scenario briefs and the branch's handoff block taken out (`docs/codex-guide.md`'s
+recipe), the same brief (the order §4's finder wording and the demo-data exclusion), each blind to the other and to the
+walk. Neither ran the app; the Opus reader measured the banner's CSS in a static page. Their findings: F4–F7 below.
+Explicit negatives from both: names escaped everywhere, "the" / "your" right on each face, no "Viewing plan" left,
+the armed pair's buttons still found by their presses, the protected-week note untouched, nothing saved, published
+or permitted differently. Tidiness (filed, not fixed): the banner is still written twice (`html.ts`,
+`SchedBoard.tsx`); the old `.dprev-cancel` margin is now overridden; three comments were untrue and are corrected.
+
 ## Gates
 
 On his PC: the six banner test files 306 green, `npx tsc -b` clean (dc8869e5d). GitHub's run: (to fill on the last
@@ -140,6 +151,16 @@ pushed commit).
 | L6 | W1 | View-only's day drop-down loses the keys after a pick, and wears the browser's ring | older | filed |
 | L7 | W1 | the rename box draws in a serif font in WebKit — to check on his iPhone | older | filed, his look |
 | L8 | W1 | copied text runs two sentences together ("read-only.Plan B") where they sit on separate rows | new with 10c6ac03a, the screen itself right | noted, not fixed: copying a banner is not a task the app serves |
+| F4 | fresh Opus code read (F1) | on Edit Schedule's desktop week (a 552px day) the eye-and-words piece, sized by its whole one-line width, could not sit beside Back: Back, words and Load each took a row, 92px against 65px before — the buttons on their own rows on a desktop, not only "a narrow phone" (D3175) | new in a8ce4eb4e (F1's fix overshot) | fixed red first: the piece flexes from 26em (77px, two rows: the words beside Back, hung as his drawing, Load below; phone and board unchanged). The reader's own fix (each later sentence a piece of the bar, 67px) was drawn beside it on the real build (`docs/mock/2026-12-04-banner-desktop-rows/img/`, `scripts/handpass/br-opts.mjs`) and not taken: 9px taller on a phone, and on View-only its second sentence would start under the eye, not under the words as his approved drawing `flow2-375-P.png` has it. Pinned in a real browser, `e2e/lookbanner.spec.ts` (failed before, 2 pass after) |
+| F5 | fresh Opus code read (F2) | the standing drawing check of the banner and its eye (D1792 (a), `scripts/drawcheck/specs/sched-marks.mjs`) not re-run | — | run on the fixed build, `drawcheck/report.md`: **RED, 22 differences.** The banner's (12): its height, where its words start and where the eye sits — the 8 Nov drawing shows the very fault D3175 fixed ("Viewing the issued  Original" then "— read-only." on the next row); on a phone the banner is 17px taller there, Back now on a row of its own (D3175: "its buttons a row of their own on a narrow phone"); the eye's own size unchanged. **Put to him** (D1424): keep D3175's banner over the drawing. Not from this change (10): the Unavailable row's name colour (now the amendment's colour), the hidden-warning line's height and the plans selector's words 20px further right — this branch's code touches none of them; filed for the drawing check's owner |
+| F6 | fresh Opus code read (F3) | on a phone Back sits above the words and Load below, not one shared row | follows his "Back before the eye … unchanged, a separate question for later" | his, with that held question |
+| F7 | Astra's code read | the board's side panel narrowed: a window placed by the app is not moved below the taller banner | older (the window watcher sees the banner replaced, not resized) | filed, [BANNER-OLD-FINDS] L8 |
+| — | both reads | D3174's open reading: the code reads a renamed plan by its name alone | his to decide | put to him before "merge live" |
 | — | W2 | Unpublish acts on one press, no confirm | outside the change — W2's brief expected a confirm no ruling gives (Fable's list) | not a finding |
 
-Walk: (to fill)
+**The re-walk after the reads' fix (F4):** `e2e/lookbanner.spec.ts` drives the real build at 1366 and 402 (the words
+beside Back on the desktop, Back / words / Load on the phone, the eye with the first line); `br-opts.mjs` measured the
+fixed layout (OPT C) against today's on the week, the board and View-only at D1536, P402, P375 — the board, the phones
+and View-only unchanged, the desktop week 92 → 77px.
+
+Walk: docs/handpass/2026-12-04-banner-row.md · ~830 pictures (W1 432, W2 and the re-walk the rest) · 8 surfaces (2 not reachable, recorded) · 14 orders · MISSING: 0 — 4 faults fixed red first (F1–F4), 8 older filed ([BANNER-OLD-FINDS]), 3 put to him (D3174's reading, the drawing check's banner differences, Back's place on a phone)

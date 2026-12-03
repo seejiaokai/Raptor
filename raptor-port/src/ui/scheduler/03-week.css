@@ -535,17 +535,21 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
   background:rgba(0,0,0,.25)}
 .dprev-bar b{color:var(--alc,var(--ink))}
 /* EVERY LOOK BANNER READS AS ONE SENTENCE (his D3175, 4 Dec 26): the words sit in one wrapper, so they keep ordinary
-   word spaces (the bar's 9px gap now falls only between the eye, the words and the buttons); sized by the words on one line (chat 249, below), so on
-   a narrow phone the buttons drop to a row of their own instead of squeezing the words to a thin column; each sentence
-   is an inline block, kept whole — it shares the row where it fits, otherwise moves down whole, wrapping inside itself
-   only when longer than the line; the eye sits on the first line, not centred on two. */
-/* Chat 249's walk (4 Dec 26): the eye and the words are ONE piece, .dprev-say, sized by the words on one line
-   (flex-basis auto), so where the bar's buttons and the words do not fit one row the BUTTONS take a row of their own
-   and the words keep theirs — they never squeeze into a thin column between two buttons, and the eye never stands
-   alone beside "← Back to live copy" with its words a row below; alone on a row it shrinks to the bar and the
-   sentences wrap whole inside it. "— read-only." is one unbreakable piece (.dprev-nw), so it never splits at its
-   hyphen. */
-.dprev-say{display:flex;align-items:flex-start;gap:6px;flex:1 1 auto;min-width:0}
+   word spaces (the bar's 9px gap now falls only between the eye-and-words piece and the buttons); each sentence is an
+   inline block, kept whole — it shares the row where it fits, otherwise moves down whole, wrapping inside itself only
+   when longer than the line; the eye sits on the first line, not centred on two. */
+/* Chat 249's walk (4 Dec 26): the eye and the words are ONE piece, .dprev-say, flexing from 26em (below), so a button
+   that does not fit beside it takes a row of its own and the words never squeeze into a thin column between two
+   buttons; the eye never stands alone beside "← Back to live copy" with its words a row below; alone on a row the piece
+   shrinks to the bar and the sentences wrap whole inside it. "— read-only." is one unbreakable piece (.dprev-nw), so it
+   never splits at its hyphen. */
+/* …and it flexes from 26em, not from the words' whole one-line width (the fresh Opus code read's F1, chat 249): sized by
+   the whole line, it could never sit beside "← Back to live copy" on Edit Schedule's desktop week (a 552px day), so Back,
+   the words and Load each took a row — 92px, taller than before his "should the vertical space be smaller". From 26em
+   it sits beside Back there, its second sentence hung under the first as his approved drawing, Load the row below
+   (77px); on a phone and the board's narrow column 26em does not fit beside Back, so nothing changes there. Pinned in a
+   real browser: e2e/lookbanner.spec.ts. */
+.dprev-say{display:flex;align-items:flex-start;gap:6px;flex:1 1 26em;min-width:0}
 .dprev-say>.pveye{margin-top:2px}
 .dprev-txt{flex:1 1 auto;min-width:0;line-height:1.4}
 .dprev-s{display:inline-block;max-width:100%}

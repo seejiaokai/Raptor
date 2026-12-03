@@ -341,16 +341,16 @@ export function planBannerUse(di:any,pvv:any,yours:any){
 /* EVERY LOOK BANNER READS AS ONE SENTENCE (his D3175, 4 Dec 26 — "can they fit into 1 row?", then "Yes, every version").
    The bar is a wrapping flex row (its eye, its buttons), so words written straight into it became separate flex pieces:
    9px between "Viewing", the bold name and "— read-only", and a sentence dropping whole onto a row of its own. All the
-   words now sit in ONE .dprev-txt wrapper (03-week.css: sized by the words on one line — chat 249 — so on a narrow phone the buttons take a row
-   of their own rather than squeezing the words); each sentence is its own .dprev-s, kept whole — it shares the row where
+   words now sit in ONE .dprev-txt wrapper; each sentence is its own .dprev-s, kept whole — it shares the row where
    it fits and otherwise moves down whole; a no-break space keeps "— read-only" on its name's line. `sents` are the
    sentences' HTML, already escaped; a sentence already wrapped (planBannerUse's) passes through as it is. Shared with
    the board's banner (SchedBoard.tsx).
    Chat 249's walk of it (4 Dec 26) found the eye standing alone beside "← Back to live copy" with the words a row below
    (the board's narrow column), the words squeezed to three rows between the two buttons (the desktop week), and
-   "read-only" breaking at its hyphen (a phone). So the eye and the words are ONE piece of the bar, .dprev-say, which
-   keeps the width the words need on one line where the bar allows (03-week.css) — the buttons, not the words, move to a
-   row of their own — and "— read-only." / "— not issued" is set in an unbreakable .dprev-nw by pvNoBreak. `eye` draws
+   "read-only" breaking at its hyphen (a phone). So the eye and the words are ONE piece of the bar, .dprev-say, flexing
+   from 26em (03-week.css): on Edit Schedule's desktop week it sits beside Back with Load the row below; where it cannot
+   sit beside a button (a phone, the board's narrow column) the button takes a row of its own, never the words a thin
+   column. "— read-only." / "— not issued" is set in an unbreakable .dprev-nw by pvNoBreak. `eye` draws
    the look's eye (the working-draft face has none). */
 export function pvNoBreak(s:string){ return `<span class="dprev-nw">${s}</span>` }
 export function pvBannerText(sents:any[],eye=true){
