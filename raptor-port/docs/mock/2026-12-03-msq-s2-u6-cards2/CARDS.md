@@ -1,5 +1,16 @@
 # Admin → Users — cards 75 to 83 (3 Dec 26) — round 2
 
+**Round 3 (chat 238, 3 Dec 26 — his "Go", D3163): this file stays round 2's record; round 3's cards live in
+`page-cards.json` alone.** A fresh Fable sense read (`CARDS-fable-sense.md`) found 75, 79, 81 the builder's calls
+(taken off the page, each with what will be built) and 76 one question with 80; his idea of People / Outgoing /
+Incoming inside each other squadron's section is drawn as card 84 (`c84-*`, `k-84.mjs`, facts `c84.txt` — Harrier
+posted out of 149 by presses for 16 Jul 27, Heron joining 149 on 14 Dec in the demo data; the "posting in" tag kept on
+Heron's Incoming row, as 149's own page draws it — `c84-a2-*` show it gone, not used); 80 is re-asked as where a man
+posted out with nothing else picked stands (`c80-a-*`, `c80-asbuilt-p`, `k-80a.mjs`, `k-look.mjs`, facts `c80a.txt`);
+83 keeps its four items (the Heron pair as its own picture, `c83-heron.png` by `k-heron.mjs`, since the tag stays under
+84's A), each ringed on the as-built side (`k-compose.mjs` v2). Not drawn: a man moving between 142 and 149 (none in the
+worlds); with 84's A the builder shows him once, under the page's own Outgoing or Incoming — to settle when one exists.
+
 Round 2: a fresh Fable 5.2 reviewed round 1's words (`CARDS-fable-review.md`); its rewrites are taken as written, with
 the coordinator's settlements, which govern where they differ: round 1's 77 and 84 dropped to "Not made into cards";
 76 folded into 75 and 87 into 86; the cards renumbered 75 to 83; card 77's claim checked against the build (below);

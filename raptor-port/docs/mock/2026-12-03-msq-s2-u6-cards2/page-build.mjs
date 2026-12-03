@@ -16,8 +16,8 @@ const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
 const img = f => 'data:image/png;base64,' + fs.readFileSync(path.resolve(HERE, f)).toString('base64')
 const look = C.cards.map(c => `<li><a href="#q${c.n}"><span class="n">${c.n}</span><span class="t">${md(c.short)}</span></a><span class="r">${md(c.rec)}</span></li>`).join('\n')
 const cards = C.cards.map(c => `
-<section class="card new" id="q${c.n}">
-  <p class="kicker"><span class="n">${c.n}</span><span class="newtag">New</span>${esc(c.kind)}</p>
+<section class="card${c.tag === '' ? '' : ' new'}" id="q${c.n}">
+  <p class="kicker"><span class="n">${c.n}</span>${c.tag === '' ? '' : `<span class="newtag">${esc(c.tag || 'New')}</span>`}${esc(c.kind)}</p>
   <h2>${c.n}. ${md(c.title)}</h2>
   ${c.when ? `<p class="ex"><strong>When:</strong> ${md(c.when)}</p>` : ''}
   <p class="ex"><strong>Example:</strong> ${md(c.example)}</p>
@@ -36,6 +36,11 @@ const cards = C.cards.map(c => `
 const answered = (C.answered || []).length ? `<section class="done" aria-label="Answered">
   <h2>Answered</h2>
   <ol>${C.answered.map(a => `<li><span class="n">${a.n}</span><span><strong>${md(a.q)}</strong> — ${md(a.ans)}</span></li>`).join('')}</ol>
+</section>` : ''
+/* round 3 (chat 238): the cards taken off the page as the builder's calls, one line each, in the answered list's look */
+const withdrawn = (C.withdrawn || []).length ? `<section class="done" aria-label="Taken off the page">
+  <h2>Taken off the page</h2>
+  <ol>${C.withdrawn.map(a => `<li><span class="n">${a.n}</span><span><strong>${md(a.q)}</strong> — ${md(a.ans)}</span></li>`).join('')}</ol>
 </section>` : ''
 const html = `<meta charset="utf-8">
 <title>Admin Users questions</title>
@@ -97,6 +102,7 @@ figcaption{color:var(--muted);font-size:.9rem}
   <header><h1>${esc(C.heading)}</h1><p class="sub">${md(C.sub)}</p>${C.top ? `<p class="sub top">${md(C.top)}</p>` : ''}</header>
   <nav class="now" aria-label="Look at now"><h2>Look at now</h2><ol>${look}</ol></nav>
   ${cards}
+  ${withdrawn}
   ${answered}
   <p class="foot">${md(C.foot)}</p>
 </div>
