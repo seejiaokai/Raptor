@@ -3119,6 +3119,19 @@ export function postingAheadOf(id: string): PostingAhead | null {
   const o = outcomeOf(w)
   return { dir: 'out', date: poDate, outcome: o && o !== 'none' ? o : null }
 }
+/* HAS HE LEFT, WITH NOTHING ELSE DONE (U6 fix round 3 — Astra's read, finding 3; his D3100, D3128, D303): a posting
+   out with no outcome whose date has come — "off the manpower, nothing else" (D303): he stays on the roster, his
+   account open, his row tagged "posted out <date>" (postingPendingTag, below), but he is no longer the squadron's
+   today, so the counts as of today leave him out from that date (ui/usersfilter-model.ts todayCount). Read only. A
+   posting with an outcome is not this one's: the outcome itself takes him off (archive, delete, Overseas Sqn), or — SANS
+   — makes him the squadron's SANS man (D283). */
+export function postedOutStays(id: string): boolean {
+  const w = postingRecordOf(id)
+  if (!w || !w.to || w.gone) return false
+  if (addDays(w.to, 1) > effectiveToday()) return false
+  const o = outcomeOf(w)
+  return !o || o === 'none'
+}
 /* for Admin → Users' row ([ONE-DOOR], D310 — "a posting waiting for its date shown on the row"): a posting out set on
    the Leave War whose date is still to come — "posting out 14 Oct · Overseas Sqn" — or a post-in still to come, the
    posting that brings him (a Restore with a later date, a new person added ahead of it — the walk's design, Fable 4.1:

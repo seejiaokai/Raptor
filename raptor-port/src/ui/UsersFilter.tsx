@@ -14,6 +14,7 @@
    - The line over the list: "Showing 1 of 61 · Clear" — Clear takes every tick off. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { escCloses } from './sheetfocus'
+import { screenBox } from './kbscroll'
 import {
   SEAT_TICKS, ROLE_TICKS, roleWord, filterCount, toggleTick, NO_FILTER, type UsersFilter, type FilterGroup,
 } from './usersfilter-model'
@@ -61,14 +62,18 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
      cannot carry the panel's foot up into sight. Its height is held to the room from its own top to the foot of what he
      can see — the keys up included (the visual viewport) — 8 clear, and it scrolls inside itself; measured as it opens and
      again, a frame at most, as the page scrolls (the row sliding up until it sticks), the window turns or the keys come and
-     go. The stylesheet's cap (postout.css) is the same room once the row is stuck. */
+     go. The stylesheet's cap (postout.css) is the same room once the row is stuck.
+     THE FOOT IN THE PANEL'S OWN MEASURE (U6 fix round 3 — Astra's read, finding 6): his iPhone, with the keys up and the
+     screen panned, gives every box's place from the VISIBLE top, so the visible foot read as the pan plus the visible
+     height (a layout-measure figure) left the panel 184 too tall, its foot under the keys. The app's own reading of the
+     visible screen in the measure boxes are given in (kbscroll.ts screenBox) — the same figure wherever nothing pans. */
   useLayoutEffect(() => {
     const el = panel.current
     if (!open || !el) return
     let raf = 0
     const fit = () => {
       raf = 0
-      const vv = window.visualViewport, foot = vv ? vv.offsetTop + vv.height : window.innerHeight
+      const vv = window.visualViewport, foot = vv ? screenBox(vv).bottom : window.innerHeight
       el.style.maxHeight = `${Math.max(0, Math.floor(foot - el.getBoundingClientRect().top - 8))}px`
     }
     const soon = () => { if (!raf) raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fit) : window.setTimeout(fit, 16) }

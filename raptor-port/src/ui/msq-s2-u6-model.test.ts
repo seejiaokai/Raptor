@@ -3,15 +3,16 @@
    docs/superpowers/briefs/2026-12-02-msq-s2-u6-brief.md §5 Pass A, §7 "Pass A — the model", its decisions 1 and 5, §3 R1,
    R4, R6, R7, R9; Pass 0's report §8 (the coordinator's answers — G stays 8px). Each case seen failing first. */
 import { describe, it, expect } from 'vitest'
-import { withThird, signInAs, third } from '../test-support/msq-world'
+import { withThird, signInAs, third, pastMidnight } from '../test-support/msq-world'
 import {
-  usersView, withPage, NO_FILTER, NO_CHOICES, type UsersFilter, type UsersView, type FoldChoices,
+  usersView, withPage, countToday, NO_FILTER, NO_CHOICES, type UsersFilter, type UsersView, type FoldChoices,
   jumpsOf, phoneLook, litByPlace, litJump, holdStands, landingJump, jumpFolds, STOP_GAP, type Jump, type JumpKey,
 } from './usersfilter-model'
 import { accountsLoad } from '../state/accounts'
 import { unitsLoad, todayIso } from '../state/units'
-import { archivePerson, restoreArchivedPerson, postOut } from '../leavewar/sync'
+import { archivePerson, restoreArchivedPerson, postOut, postingPendingTag } from '../leavewar/sync'
 import { notify as raptorNotify } from '../state/store'
+import { squadronRows } from './squadrons-model'
 
 withThird()
 const reload = () => { unitsLoad(); accountsLoad() }
@@ -314,5 +315,25 @@ describe('Pass A — a press on a folded group (R6: opens it as his own press wo
     expect(v.others.open, 'premise: open').toBe(true)
     expect(jumpFolds(v, 'others', fo, '')).toBe(fo)
     expect(jumpFolds(v, 'people', fo, '')).toBe(fo)
+  })
+})
+
+/* U6 FIX ROUND 3 — Astra's read, finding 3 (reproduced in the repro file, moved here): a posting out with no outcome
+   ("off the manpower, nothing else" — D303) leaves him on the roster after his date; the counts as of today (his D3100,
+   D3128) stop counting him from it, his row still listed and tagged. Seen failing first: 10, 10, "10 people". */
+describe('Fix round 3 — a posting out with no outcome stops counting on its date (D3100, D3128), his row still listed', () => {
+  it('Harrier posted out of 149 on 16 Jul, no outcome: on the 16th both Squadrons and 142\'s fold of 149 count 9, his row still there', () => {
+    signInAs('kestrel')
+    expect(countToday('u149', todayIso())).toBe(10)
+    expect(postOut('har9', '2026-07-16', 'none'), 'setup: posted out, no outcome').toBe(true)
+    expect(countToday('u149', todayIso()), 'he still counts the day before').toBe(10)
+    expect(pastMidnight()).toBe('2026-07-16')
+    expect(postingPendingTag('har9'), 'the premise: his row reads posted out').toBe('posted out 16 Jul')
+    const sq = squadronRows(todayIso()).find(r => r.id === 'u149')!
+    signInAs('hunter')
+    const fold = usersView('u142', todayIso(), '', NO_FILTER).folds.find(f => f.unit === 'u149')!
+    expect(fold.rows, 'his row stays listed').toContain('har9')
+    expect({ count: countToday('u149', todayIso()), fold: fold.count, words: sq.sub.match(/\d+ people$/)?.[0] })
+      .toEqual({ count: 9, fold: 9, words: '9 people' })
   })
 })
