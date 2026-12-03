@@ -26,7 +26,7 @@
 import { SrchIcon } from './icons'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { UsersJumps, useWide, usePinnedTop } from './UsersJumps'
+import { UsersJumps, useWide, usePinnedTop, useListRemade } from './UsersJumps'
 import { PEOPLE, nameToId, archivedHolders } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { elogWhen } from '../engine/editlog'
@@ -2365,6 +2365,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   /* the search (the agent's call on the approved page): a callsign or a sign-in name, anywhere in it; the Archived
      group opens while it holds a match */
   const q = find.trim().toLowerCase()
+  /* (the list made again by the search or the Filter — the browser's own scroll anchoring off for that one draw, so the
+     page stays where it stands: ui/UsersJumps.tsx useListRemade — U6 fix round 2, walker Q's F-Q1) */
+  useListRemade(q, filt)
   /* BY SQUADRON (batch 1's second half §4 item 1 — 7a, R-O4, 5b; O3): the page's squadron's people, its Plan holders and
      its archived men; each other squadron's live men in a folded group of its own at the page's foot (U3 — his D2629,
      D2652 N13 c; ui/userslist-model.ts foldsOf), which the search opens where it finds one by his callsign (D2730 Q9).

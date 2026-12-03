@@ -11,7 +11,7 @@
    chosen from the widths it measures (usersfilter-model.ts phoneLook — never a screen width, decision 5). PINNED (Pass
    C2 — R8): the search row and the row of jumps stay under the top bar (postout.css), counted once in the root's pad
    (usePinnedTop, below). */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useInsertionEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HOOKS } from '../engine/hooks'
 import { litByPlace, litJump, holdStands, phoneLook, type Jump, type JumpKey, type PhoneLook } from './usersfilter-model'
 
@@ -113,6 +113,30 @@ export function usePinnedTop(on: boolean, wide: boolean): void {
     return () => { ro?.disconnect(); off?.(); unvis() }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- set up once a device and a page: setPad reads the page alone
   }, [on, wide])
+}
+/* THE LIST MADE AGAIN FROM THE PINNED ROW KEEPS THE PAGE WHERE IT STANDS (U6 fix round 2 — walker Q's F-Q1: a phone in
+   its taller pinned looks, mid-list; a Filter tick shrank the list to one man and the page fell to its foot; the tick
+   taken off — or "Clear all" — and the page was thrown 2,400–11,000px away, to that one man's old neighbourhood).
+   PROVEN (scripts/handpass/n235/fix2/fix2-q1-probe.mjs): the browser's own scroll anchoring. It keeps one part of the
+   page where it stands while the page changes around it, and it chose a part hidden behind the top bar and the pinned
+   rows — the one man's row — so when the list came back above him it scrolled the page by everything that came back.
+   With anchoring switched off for the probe the page stayed where it stood (448 → 448, 600 → 600). The browser cannot
+   know what the pinned rows hide, and when the search or the Filter — the controls that stay in reach mid-list — make the
+   list again there is no place in the old list to keep: so for that one draw its anchoring is off on the root, and back
+   two frames on (the draw's own layout done by then). A row opened, a fold, a jump: the list is not made again, and the
+   anchoring stays the browser's own. `q` and `filt` are the two the page's list is made from (UsersPanel). */
+export function useListRemade(q: string, filt: unknown): void {
+  const first = useRef(true)
+  /* (before the draw's own changes reach the browser's layout: an insertion effect runs ahead of every layout effect,
+     the first things to measure the page) */
+  useInsertionEffect(() => {
+    if (first.current) { first.current = false; return }
+    const root = document.documentElement.style
+    root.setProperty('overflow-anchor', 'none')
+    let f2 = 0
+    const f1 = nextFrame(() => { f2 = nextFrame(() => root.removeProperty('overflow-anchor')) })
+    return () => { noFrame(f1); if (f2) noFrame(f2); root.removeProperty('overflow-anchor') }
+  }, [q, filt])
 }
 /* the visible screen's foot, kept on the top row while Users is on his screen (usePinnedTop, above) */
 function watchVisible(): () => void {
@@ -372,11 +396,27 @@ export function UsersJumps(p: {
       if (frame.current) return
       frame.current = nextFrame(() => { frame.current = 0; if (now.current.onUsers) setPlace(placeNow(now.current.jumps, now.current.row)) })
     }
+    /* THE PAGE PULLED UP BY ITS OWN SHORTENING IS NOT A SCROLL THAT ENDS THE HOLD (U6 fix round 2 — walker P's F-P2: at
+       the page's foot with "Incoming" held, a Filter tick shortened the page; the browser stood the page at its new end
+       by itself — one scroll, no hand — and the hold was dropped, "From other squadrons" lit, though Incoming's group
+       was still there and he had scrolled nothing). Told from any other scroll by where the page stood before it
+       (`stood`, the place at the last scroll): that place no longer exists — it lies past the page's new end — and the
+       page now stands at that end. A scroll that leaves him anywhere else, or one made while his place still existed,
+       ends the hold as before. (The scenario's own words, J19: "tick/untick … held and live, it stays". The brief's R7
+       counted "a draw that pulls the page up" among the scrolls that end a hold — changed here on the host's word of
+       3 Dec 26, named in the evidence sheet for him.) */
+    let stood = window.scrollY
+    const pulledUp = (was: number, y: number): boolean => {
+      const end = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+      return was > y + 0.5 && was > end + 1 && y >= end - 2
+    }
     const onScroll = () => {
+      const y = window.scrollY, was = stood
+      stood = y
       if (!now.current.onUsers) return
       const r = run.current
       if (r.phase === 'run') restIn(r)
-      else if (now.current.hold) endHold()
+      else if (now.current.hold && !pulledUp(was, y)) endHold()
       read()
     }
     const onEnd = () => { if (now.current.onUsers) atRest(run.current) }

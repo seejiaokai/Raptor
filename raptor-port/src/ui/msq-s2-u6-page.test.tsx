@@ -714,10 +714,14 @@ describe('Pass B — the stylesheet, read as text', () => {
   })
   /* (re-pointed — "U6 fix round 1, F1 F2 F5": written in Pass B as "G alone (8px)", the band then in the root's pad. The
      band is now --pin-band, carried by the page's parts and the headings with G added — the same stopping line. Seen red on
-     the fixed code — "calc(var(--pin-band,0px) + 8px)" against "8px" — before it was changed.) */
+     the fixed code — "calc(var(--pin-band,0px) + 8px)" against "8px" — before it was changed.
+     Re-pointed again — "U6 fix round 2, F-E1": written as "no scroll padding anywhere in the sheet". The column, the one
+     part here that scrolls inside itself, now keeps 4px clear at its head and foot so a ring is never cut at its scroll
+     edge; what still holds is that no part that does not scroll carries a pad. Seen red on the fixed code — the
+     column's "scroll-padding:4px 0" found — before it was changed.) */
   it('the four headings\' margin the band + G (8px); no pad on any part that does not scroll — the root\'s is set by the page, held to Admin → Users', () => {
     expect(rule(css, '#page-admin #accPeopleHead,#page-admin #accOutHead,#page-admin #accInHead,#page-admin #accOtherHead')).toBe('scroll-margin-top:calc(var(--pin-band,0px) + 8px)')
-    expect(css).not.toMatch(/scroll-padding/)
+    expect(css.match(/[^{}]*\{[^{}]*scroll-padding[^{}]*\}/g)?.map(r => r.trim().split('{')[0]), 'the column\'s own, and no other').toEqual(['#page-admin .adm-rail'])
   })
   it('the white mark: the words in --ink, no glow, no ring; less motion keeps the white and drops the fade', () => {
     const on = rule(css, '#page-admin h4[data-jumpwhite="on"]')
@@ -1373,5 +1377,150 @@ describe('U6 fix round 1 — "+ Add a person" pressed halfway down brings the pa
     await a.press(a.cat('Users'))
     await a.press(a.$('#accAddOpen'))
     expect(s.runs.filter(r => r.id === 'accAddBlock')).toEqual([{ id: 'accAddBlock', o: { block: 'nearest' } }])
+  })
+})
+
+/* U6 FIX ROUND 2 — the walkers' five on the fixed build (walker P's F-P1 and F-P2, walker E's F-E1 and F-E2, walker Q's
+   F-Q1; the evidence sheet docs/handpass/2026-12-03-msq-s2-u6.md §15 "Fix round 2"). F-P1 is the keys' lift's
+   (kbscroll.test.ts); what only a browser's own scrolling shows is e2e/msq-s2-u6-fix2.spec.ts. Each test here seen
+   failing on the code as fix round 1 left it, except where named "pin:". */
+describe('U6 fix round 2 — a held jump stays through a page shortened under him (F-P2; R7 point 2)', () => {
+  /* "Incoming" pressed at the page's foot (the page 3000 tall in a 730 window: its travel 2270), the run at rest */
+  async function heldAtFoot() {
+    kestrel149()
+    layout(PEOPLE_PLACE, { y: 2270 })
+    spies()
+    timers()
+    const a = admin()
+    await a.press(a.jump('incoming'))
+    await a.scroll(); await tick(200)
+    expect(a.lit(), 'premise: held at the foot, the run at rest').toEqual(['incoming'])
+    return a
+  }
+  it('a Filter tick that shortens the page — the browser pulls the page up to its new end by itself, one scroll, no hand: "Incoming" stays lit', async () => {
+    const a = await heldAtFoot()
+    await a.press(a.$('#accFilter'))
+    await a.press(a.$('[data-ftick^="seat:"]'))
+    /* the page now 1830 tall: its travel 1100, so the place he stood (2270) is gone and the browser stands it at 1100 */
+    layout(PEOPLE_PLACE, { y: 1100, doc: 1830 })
+    await a.scroll(); await tick(16)
+    expect(a.lit(), 'the page\'s own shrinking is not his scroll').toEqual(['incoming'])
+  })
+  it('… and his own scroll after it ends the hold as before: the place decides', async () => {
+    const a = await heldAtFoot()
+    layout(PEOPLE_PLACE, { y: 1100, doc: 1830 })
+    await a.scroll(); await tick(16)
+    layout(PEOPLE_PLACE, { y: 100, doc: 1830 })              // far from the end: the place gives "People"
+    await a.scroll(); await tick(16)
+    expect(a.lit()).toEqual(['people'])
+  })
+  it('pin: a scroll to the page\'s end that the page did not force — the place he stood still there — ends the hold', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE, { y: 1500 })
+    spies()
+    timers()
+    const a = admin()
+    await a.press(a.jump('incoming'))
+    await a.scroll(); await tick(200)
+    layout(PEOPLE_PLACE, { y: 2270 })
+    await a.scroll(); await tick(16)
+    expect(a.lit()).not.toEqual(['incoming'])
+  })
+  it('pin: the page shortened, and a scroll that does not stand it at its new end — his own: the place decides', async () => {
+    const a = await heldAtFoot()
+    layout(PEOPLE_PLACE, { y: 500, doc: 2900 })               // the new end is 2170; he stands at 500
+    await a.scroll(); await tick(16)
+    expect(a.lit()).toEqual(['people'])
+  })
+})
+
+describe('U6 fix round 2 — Users drawn by a window made wider is Users on his screen (F-E2; R2, R5, R7 point 0)', () => {
+  const both = () => { const r = document.documentElement.style; return [r.getPropertyValue('scroll-padding-top'), r.getPropertyValue('--pin-band')] }
+  it('the phone\'s first Admin screen, the window then drawn to a desktop\'s width: the list of jumps with "People" lit, the root\'s pad and the band set — as by the Users entry', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE)
+    HOOKS.isPhone = () => true
+    const a = admin()
+    expect([a.jumps(), both()], 'premise: the first Admin screen — no jumps, no pad').toEqual([[], ['', '']])
+    HOOKS.isPhone = () => false
+    await act(async () => { window.dispatchEvent(new Event('resize')) })
+    expect(a.jumps()).toEqual(['people', 'outgoing', 'incoming', 'others'])
+    expect(a.lit(), 'one jump lit, by place').toEqual(['people'])
+    expect(both()).toEqual(['var(--topbar-h, 0px)', '61px'])
+  })
+  it('… and drawn narrow again, Users never opened on the phone: the first Admin screen — nothing lit, the pad and the band gone', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE)
+    const a = admin()
+    expect(both(), 'premise: a desktop, Users on screen').toEqual(['var(--topbar-h, 0px)', '61px'])
+    HOOKS.isPhone = () => true
+    await act(async () => { window.dispatchEvent(new Event('resize')) })
+    expect([a.lit(), both()]).toEqual([[], ['', '']])
+    expect(a.$$('.od-jumps').length, 'no row of jumps on the first Admin screen').toBe(0)
+  })
+})
+
+describe('U6 fix round 2 — the list made again from the pinned row keeps the page where it stands (F-Q1)', () => {
+  const anchor = () => document.documentElement.style.getPropertyValue('overflow-anchor')
+  it('a Filter tick, its untick and "Clear all": the browser\'s own scroll anchoring off for that draw — it would hold a row hidden behind the pinned rows in place and throw the page — and back two frames on', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE)
+    timers()
+    const a = admin()
+    expect(anchor(), 'premise: the browser\'s own at rest').toBe('')
+    await a.press(a.$('#accFilter'))
+    expect(anchor(), 'the panel opened: the list is not made again').toBe('')
+    for (const [what, sel] of [['a tick', '[data-ftick^="seat:"]'], ['its untick', '[data-ftick^="seat:"]'], ['a tick again', '[data-ftick^="seat:"]'], ['"Clear all"', '#accFilterClear']]) {
+      await a.press(a.$(sel))
+      expect(anchor(), what).toBe('none')
+      await tick(40)
+      expect(anchor(), `${what}, two frames on`).toBe('')
+    }
+  })
+  it('the search typed and cleared the same', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE)
+    timers()
+    const a = admin()
+    for (const v of ['her', '']) {
+      await act(async () => { fireEvent.change(a.$('#accFind')!, { target: { value: v } }) })
+      expect(anchor(), `the search "${v}"`).toBe('none')
+      await tick(40)
+      expect(anchor()).toBe('')
+    }
+  })
+  it('pin: a row opened, a group folded, a jump pressed — the list not made again — leave the browser\'s anchoring on', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE)
+    spies()
+    timers()
+    const a = admin()
+    await a.press(a.$(`[data-person="${PID.osprey}"] .acc-tap`))
+    expect(anchor(), 'a row opened').toBe('')
+    await a.press(a.$('#accInHead button.od-fold'))
+    expect(anchor(), 'a group folded').toBe('')
+    await a.press(a.jump('outgoing'))
+    expect(anchor(), 'a jump pressed').toBe('')
+  })
+  it('Users left with the draw still to settle: nothing of it stays on the root', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE)
+    timers()
+    const a = admin()
+    await act(async () => { fireEvent.change(a.$('#accFind')!, { target: { value: 'her' } }) })
+    expect(anchor()).toBe('none')
+    a.page.unmount()
+    expect(anchor()).toBe('')
+  })
+})
+
+describe('U6 fix round 2 — the column\'s focus rings whole at its own scroll edge (F-E1; R3) — the stylesheet, read as text', () => {
+  const css = readFileSync(fileURLToPath(new URL(['./scheduler/15-admin-help', 'css'].join('.'), import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const desk = [...css.matchAll(/@media \(min-width:821px\)\{([\s\S]*?)\n\}/g)].map(m => m[1]).join('\n')
+  it('the column keeps its own 4px clear at its head and foot when the browser brings an entry into view (Tab): a ring 3.2px past the entry is never cut by the column\'s edge', () => {
+    const i = desk.indexOf('#page-admin .adm-rail{')
+    const r = desk.slice(i, desk.indexOf('}', i))
+    expect(r).toMatch(/padding:4px;margin:-4px/)
+    expect(r).toMatch(/scroll-padding:4px 0/)
   })
 })

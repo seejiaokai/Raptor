@@ -26,6 +26,7 @@ import { UNIT } from '../engine/unitview'
 import { waitingCount } from '../state/accounts'
 import { ADMINOPEN, clearAdminOpen } from '../state/view'
 import { UsersPanel } from './UsersPanel'
+import { useWide } from './UsersJumps'
 import { notify } from '../state/store'
 import { HOOKS } from '../engine/hooks'
 import { setTplEdit, setDayTplEdit, setWaveEdit } from './pops'
@@ -280,6 +281,13 @@ export function AdminPage() {
   /* the Users entry's place for the list of jumps, handed down as state through a callback ref — a parent's ref is not yet
      set when its child first draws (S2's step U6 — its brief's decision 2) */
   const [jumpsAt, setJumpsAt] = useState<HTMLElement | null>(null)
+  /* DRAWN AGAIN AS THE WINDOW IS DRAWN ACROSS THE PAGE'S OWN BREAKPOINT (U6 fix round 2 — walker E's F-E2): whether a page
+     is on his screen is asked of the window's width at each draw (below), and nothing drew this page again when the width
+     alone changed — so the phone's first Admin screen, its window then drawn to a desktop's width, showed Users with its
+     list of jumps while the page still held "Users is not on his screen": no jump lit, none following the list, no pad
+     and no band on the root, so rows reached by Tab stood hidden under the stuck row. (And the other way: a desktop's
+     Users, the window drawn narrow, kept the pad and its watchers on the phone's first screen.) */
+  useWide()
   /* this category's page is on his screen: chosen, and on a phone drilled in */
   const onScreen = (c: string): boolean => cat === c && (drilled || !HOOKS.isPhone())
   const admin = isAdmin()

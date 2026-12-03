@@ -262,10 +262,12 @@
    the room — counted to the card's foot at the page's end, the window less the bar, 18 and the 138 the page keeps under
    the card (the body's 120 and the page's 18: Pass 0 §1 item 1, §8 answer 4) — and only then, it scrolls inside itself,
    so its last entry is never out of reach; 4px of its own on every side (given back by its margin, so nothing moves)
-   draw each entry's focus ring whole. Its width stays 244. */
+   draw each entry's focus ring whole — and the same 4px kept clear at its head and foot when the browser brings an entry
+   into view (its scroll padding: U6 fix round 2, walker E's F-E1 — at 1536×460 Tab stood "Squadrons" flush on the
+   column's foot, where the 4px is scrolled away, and its ring, 3.2px past it, was cut). Its width stays 244. */
 @media (min-width:821px){
   #page-admin .adm-shell{flex-direction:row;align-items:start;gap:18px}
-  #page-admin .adm-rail{flex:0 0 252px;box-sizing:border-box;padding:4px;margin:-4px;position:sticky;top:calc(var(--topbar-h,0px) + 14px);max-height:calc(100vh - var(--topbar-h,0px) - 148px);max-height:calc(100dvh - var(--topbar-h,0px) - 148px);overflow-y:auto}
+  #page-admin .adm-rail{flex:0 0 252px;box-sizing:border-box;padding:4px;margin:-4px;position:sticky;top:calc(var(--topbar-h,0px) + 14px);max-height:calc(100vh - var(--topbar-h,0px) - 148px);max-height:calc(100dvh - var(--topbar-h,0px) - 148px);overflow-y:auto;scroll-padding:4px 0}
   #page-admin .adm-pane{flex:1 1 0;min-width:0}
   #page-admin .adm-cat-chev{display:none}
   /* the Users entry's card (above): the entry's own box, its lit look drawn once — the button inside it bare */
