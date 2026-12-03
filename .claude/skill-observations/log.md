@@ -2951,3 +2951,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** A guard that counts changes to a record while a form is open was patched three times in a row (values only → change count → "first save" exception → its Undo slipped). Each patch re-derived, by hand inside a screen's model, a rule the store already owned ("no stored row means the seeded list"); each round's readers found the mirror case of the last patch. Only when the fix was reshaped to read the record through the store's own reader, command by command, did all four readers come back clean.
 **Suggested improvement:** In "Phase 4 / fix", add: when a reader's finding is the mirror or sibling of a case the previous fix handled, stop patching — find the owner of the rule the fix re-derives and read through it; the second consecutive finding in one function is the trigger, not the third.
 **Principle:** A fix that re-implements a rule owned elsewhere will keep missing that rule's other branches; route the fix through the rule's owner instead of copying the rule.
+
+### Observation 1159: A merge left git's clash marks inside a searched rulings file, and every check passed it to main
+
+**Status:** OPEN
+**Date:** 2026-12-03
+**Session context:** Chat 238 bringing `main` into the multi-squadron batch (records merge).
+**Skill:** New skill candidate: records-merge guard (the document check, `npm run docsize`, and `records-merge.mjs`)
+**Type:** open-source
+**Phase/Area:** After a merge is settled, before it is committed; the always-run document check.
+
+**Issue:** `main` carried `<<<<<<< HEAD` / `=======` / `>>>>>>> origin/main` lines inside `.claude/decisions-full/design.md` round two rulings (D3071 and D3067), left by a merge of 2 Dec 26 that settled the other record files by hand. The document check, the rulings merge and the pull request's checks all passed it, because none of them looks for clash marks in a file git no longer lists as unmerged. It surfaced only when the next merge's rulings step printed the marks as "lines the other side changed". A searched file is read rarely, so a half-merged ruling there can sit unseen for weeks, and a reader grepping a row gets two versions with no sign which is live.
+**Suggested improvement:** Add one check to the document check (and to the end of `records-merge.mjs`): fail on any line that is exactly `=======` or starts with `<<<<<<< ` or `>>>>>>> ` in every tracked Markdown, script and source file, naming file and line. Cheap, no judgement, and it catches a hand-settled file the chat forgot to clean.
+**Principle:** A guard that trusts "git says nothing is unmerged" misses what a person resolved by hand and staged with the marks still in; check the content for the marks themselves, everywhere, on every run.
