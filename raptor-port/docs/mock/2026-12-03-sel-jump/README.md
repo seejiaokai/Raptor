@@ -18,3 +18,5 @@ it (`fable/STANDARD.md`). Put to him as questions 24–28 (page version 16); his
 
 Drawn on the real app by `draw-q21.mjs` (moves the page's own parts, saves nothing); pictures in `img/`: `*-1-issued`,
 `*-2-working-now`, `*-3-working-new`, `*-5-three-say-it`, for `desk` (1536 wide, at 2x) and `phone` (402 wide).
+
+**The final set's drawings — facts measured (chat 236, 3 Dec 26; moved here from its handoff block by chat 239):** the `final2-*` set is drawn by `fable/draw-recommended.mjs` (settings HP, HD, PRE, SIGNOFF, MENU; ALW_URL=http://localhost:4891/Raptor/); earlier sets `rec-*`, `thin22-*`, `thin20-*`; the sign-off drawings `…/2026-12-03-sel-jump/img/signoff-*` (`draw-signoff-short.mjs`, `draw-signoff-swap.mjs`). Measured: the head never moves between views except the AL3 phone working view (the line under "Signed" grows); without "Changed in" the PC's AL5 line is one row; the test iPhone's letters are wider than his (the sign-off boxes wrapped there, not on his phone). The `final2-*` set was sent to him in the chat, not yet on the questions page.
