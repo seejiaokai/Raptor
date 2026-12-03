@@ -3081,3 +3081,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** the previous chat marked one shape of a finding "CONFIRMED by cause — not re-run", reasoning it shared the cause of two shapes it had reproduced. Run, it had a different cause (an earlier action's scroll events arriving a frame late inside the new action), which the shared-cause fix would not have closed. A second finding reproduced only 3 times in 4 on the same build, and a hand-written probe passed 3 of 3 until the presses were made back to back.
 **Suggested improvement:** in the order's reproduce step: a shape is confirmed only by its own run; a timing-sensitive finding is run at least four times and the count reported ("3 of 4"); the fix's check runs the same count.
 **Principle:** a cause inferred from a sibling case is a hypothesis; timing faults need repeated runs, and a probe that passes may only have missed the timing.
+
+### Observation 1176: A change was called checked while its pull request clashed with main, so the full suite never ran
+
+**Status:** OPEN
+**Date:** 2026-12-05
+**Session context:** chat 248's night, bringing main into the multi-squadron batch (PR 826); the batch's first full GitHub run in two days
+**Skill:** New skill candidate: bring-main-into-a-long-branch (with Observation 1137)
+**Type:** open-source
+**Phase/Area:** the gates step of a build that rides another branch's pull request
+
+**Issue:** A build that changed a rule (a posting now refused without an outcome) brought 70 test cases in line by a file search and ran on the PC only the files it had touched; its own branch had no pull request and rode one that read CONFLICTING with main, which runs none of its checks. Six more cases, reaching the refused path through other set-ups, stayed broken for two days and showed only when main was brought in and the full run finally started. Every report in between said "gates green", meaning the touched files.
+**Suggested improvement:** In the checks step: when the pull request that carries a change is CONFLICTING or the branch has none, the full unit suite runs on the PC under the lock before the work is called checked, or the report says plainly "full suite NOT RUN — the pull request runs no checks". For a change that makes a path refuse, search the tests for every call of the refusing door with the refused value, not only the files the build touched.
+**Principle:** A green report is only as wide as the run behind it: when the remote full check cannot run, the local run must be the full one, or the report names what was not run.
