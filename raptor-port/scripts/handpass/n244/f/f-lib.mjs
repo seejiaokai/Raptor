@@ -52,6 +52,8 @@ export async function open(worldName, { reducedMotion = false, dz, scale, w, h, 
   const js = await page.evaluate(() => [...document.scripts].map(x => x.src).find(x => /index-/.test(x)) || '')
   if (!js.includes(BUNDLE)) throw new Error('not the frozen bundle: ' + js)
   const vp = await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio])
+  /* (chat 248: F_CPU=<n> slows the page's computer n times — the narrow read's O-1 asked for a slow machine's walk) */
+  if (process.env.F_CPU) { const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.F_CPU) }); say('  cpu slowed x' + process.env.F_CPU) }
   say('  opened', worldName, 'bundle ok, started', J(S), 'window', vp)
   return s
 }

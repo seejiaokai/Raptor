@@ -414,6 +414,69 @@ describe('F-1 (c) — a row pressed open under the pinned rows, a jump pressed t
     }
     expect(a.lit()).toEqual(['incoming'])
   })
+  /* THE NARROW READ'S O-1 (the fresh Opus reader, chat 248): the first fix told the slide's late events apart by a 100 ms
+     clock and by the order they came in — a slow draw, or the glide's first step told before the slide's scrollend, and
+     the fault was back. A pressed run now comes to rest on a scrollend only once its heading has arrived. */
+  async function slidThenJump() {
+    moving149()
+    signInAs('kestrel')
+    const foot = 57 + 61
+    const a = admin()
+    const pid = a.$$('[data-testid="acc-groups"] .acc-row[data-person]')[3]!.dataset.person!
+    const PLACES: Record<string, Box> = { accTop: { top: 0, height: 36 }, ...PEOPLE_PLACE }
+    layout(PEOPLE_PLACE, { y: 400 }, el => (el.closest(`[data-person="${pid}"]`) && el.matches('.acc-name') ? { top: foot - 20, height: 18 } : PLACES[el.id] ?? null))
+    window.scrollBy = ((_x: number, y: number) => { (window as any).scrollY += y }) as typeof window.scrollBy
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'], now: Date.now() })
+    await a.press(a.$(`[data-testid="acc-groups"] [data-person="${pid}"] .acc-tap`))
+    expect([a.$(`.acc-row.od-row-on[data-person="${pid}"]`) !== null, window.scrollY], 'premise: opened, and slid 20').toEqual([true, 380])
+    await a.press(a.jump('incoming'))
+    expect(a.lit(), 'premise: lit by the press').toEqual(['incoming'])
+    return a
+  }
+  const glide = async (ys: number[]) => {
+    for (const y of ys) await act(async () => { (window as any).scrollY = y; window.dispatchEvent(new Event('scroll')); vi.advanceTimersByTime(16) })
+  }
+  it('O-1 A: the slide\'s late scroll and scrollend come 150 ms after the slide (a slow draw): "Incoming" stays lit', async () => {
+    const a = await slidThenJump()
+    vi.setSystemTime(Date.now() + 150)
+    await act(async () => { window.dispatchEvent(new Event('scroll')); window.dispatchEvent(new Event('scrollend')) })
+    await glide([384, 400, 440, 520])
+    expect(a.lit()).toEqual(['incoming'])
+  })
+  it('O-1 B: the glide\'s first step told before the slide\'s scrollend: "Incoming" stays lit', async () => {
+    const a = await slidThenJump()
+    await act(async () => { window.dispatchEvent(new Event('scroll')) })
+    await glide([384])
+    await act(async () => { window.dispatchEvent(new Event('scrollend')) })
+    await glide([400, 440, 520])
+    expect(a.lit()).toEqual(['incoming'])
+  })
+})
+
+/* THE NARROW READ'S ASTRA 2 (chat 248): the box emptied by hand with a row open asks the row into view on the next frame
+   (D3098); a jump pressed before that frame must still win — the row's scroll never comes after the jump's. */
+describe('Astra 2 — a jump pressed in the frame after the search was emptied by hand: the jump wins', () => {
+  it('Kestrel, Raven\'s row open, "rav" typed then emptied, "From other squadrons" pressed at once: the one scroll asked is the jump\'s', async () => {
+    moving149()
+    layout(PEOPLE_PLACE)
+    const runs: string[] = []
+    ;(HTMLElement.prototype as any).scrollIntoView = function (this: HTMLElement) {
+      runs.push(this.id || `row:${this.closest('[data-person]')?.getAttribute('data-person') ?? '?'}`)
+    }
+    const a = admin()
+    await a.press(a.$('[data-person="rav9"] .acc-tap'))
+    await act(async () => { fireEvent.change(a.$('#accFind')!, { target: { value: 'rav' } }) })
+    runs.length = 0
+    await act(async () => {
+      fireEvent.change(a.$('#accFind')!, { target: { value: '' } })
+      const j = a.jump('others')!
+      fireEvent.pointerDown(j); fireEvent.mouseDown(j); fireEvent.mouseUp(j); fireEvent.click(j)
+    })
+    await act(async () => { await new Promise(r => requestAnimationFrame(() => r(null))) })
+    await act(async () => { await new Promise(r => requestAnimationFrame(() => r(null))) })
+    expect(runs).toEqual(['accOtherHead'])
+  })
 })
 
 describe('F-2 — a squadron picked while a jump\'s glide still runs opens at its top', () => {
@@ -436,6 +499,26 @@ describe('F-2 — a squadron picked while a jump\'s glide still runs opens at it
     await act(async () => { await new Promise(r => requestAnimationFrame(() => r(null))) })
     expect([to.length > 1, window.scrollY], 'the top asked again, and the page there').toEqual([true, 0])
   })
+  /* THE NARROW READ'S ASTRA 1 (chat 248): the top asked again belongs to the pick — his own wheel, finger or key, or a
+     jump pressed, inside those two frames, is newer and wins */
+  for (const by of ['wheel', 'jump'] as const) {
+    it(`Astra 1: 149 picked, then ${by === 'wheel' ? 'his wheel moves the page' : 'a jump is pressed'} before the second frame — the page is left where that put it`, async () => {
+      moving149()
+      signInAs('saber')
+      layout(PEOPLE_PLACE, { y: 900 })
+      ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+      const to: unknown[][] = []
+      window.scrollTo = ((...x: unknown[]) => { to.push(x); (window as any).scrollY = 0 }) as typeof window.scrollTo
+      const a = admin()
+      await act(async () => { await pickSquadron('u149'); notify() })
+      expect(to, 'premise: the pick asks the top').toEqual([[0, 0]])
+      if (by === 'wheel') await act(async () => { window.dispatchEvent(new Event('wheel')) })
+      else await a.press(a.jump('incoming'))
+      ;(window as any).scrollY = by === 'wheel' ? 240 : 500
+      await act(async () => { await new Promise(r => setTimeout(r, 60)) })
+      expect([window.scrollY, to.length]).toEqual([by === 'wheel' ? 240 : 500, 1])
+    })
+  }
   it('pin: a pick with no glide running asks the top once and nothing more', async () => {
     moving149()
     signInAs('saber')

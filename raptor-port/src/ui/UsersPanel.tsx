@@ -2474,8 +2474,10 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      THE PART READ FROM THE WHOLE LIST, AS THE HELD PLACE IS (the FULL check's fix — Fable's F2, Astra's 1, chat 248): read
      from the rows the search and the ticks keep, a row the search hid had no part, so "Outgoing" folded over it neither
      closed it nor kept his fold once the search was cleared — while the squadron's own heading did both (his D2654 E9h:
-     the row closes whether or not the search shows it) */
-  const heldPart = heldPlace && editing ? (partOf(usersView(unit, today, '', NO_FILTER), heldPlace, editing)[0] ?? null) : null
+     the row closes whether or not the search shows it) — the whole list built only where the open row stands in another
+     squadron's fold, never on every draw of an open row (the narrow read's tidiness note, chat 248) */
+  const heldPart = heldPlace && editing && view.folds.some(f => f.unit === heldPlace)
+    ? (partOf(usersView(unit, today, '', NO_FILTER), heldPlace, editing)[0] ?? null) : null
   const partOpen = (at: string, rows: string[]): boolean => foldIsOpen(at, !!q && rows.length > 0, folds, !!q, heldPart, true)
   const people0 = grp('people'), arch0 = grp('archived')
   const archShown = view.archived
@@ -2507,6 +2509,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      clearing (`findByJump`, set by the press only where a search stood to clear) asks no scroll of the row; spent on the
      draw that clears it, so the box emptied by hand later still brings the row back. */
   const findByJump = useRef(false)
+  /* (…and the row's scroll still waiting for its frame gives way to a jump pressed before it — the narrow read's Astra 2,
+     chat 248: `openFold`, below, cancels it, as it cancels the pick's top asked again, `pickFrame`) */
+  const rowFrame = useRef(0), pickFrame = useRef(0)
   const qBefore = useRef(q)
   useEffect(() => {
     const was = qBefore.current
@@ -2515,10 +2520,11 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
     findByJump.current = false
     if (!was || q || !editing || byJump) return
     const pid = editing
-    const f = requestAnimationFrame(() => {
+    rowFrame.current = requestAnimationFrame(() => {
+      rowFrame.current = 0
       document.querySelector<HTMLElement>(`.acc-row.od-row-on[data-person="${CSS.escape(pid)}"]`)?.scrollIntoView?.({ block: 'nearest' })
     })
-    return () => cancelAnimationFrame(f)
+    return () => { cancelAnimationFrame(rowFrame.current); rowFrame.current = 0 }
   }, [q, editing])
   const listedNow = (pid: string): boolean => {
     const v = usersView(pageUnit('own'), todayIso(), q, filt)
@@ -2689,7 +2695,12 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   const landAt = ringPid ? openPlace(view, ringPid, PEOPLE_AT) : null
   const landing = ringPid && p.ring && p.ring.seq !== landSpent
     ? { seq: p.ring.seq, key: landingJump(landAt === PEOPLE_AT ? 'people' : (landAt as GroupKey | null)) } : null
-  const openFold = (k: JumpKey) => setFolds(fo => jumpFolds(view, k, fo, q))
+  const openFold = (k: JumpKey) => {
+    /* (a jump pressed is newer than any scroll the page still has waiting for a frame — Astra 1 and 2, chat 248) */
+    cancelAnimationFrame(rowFrame.current); rowFrame.current = 0
+    cancelAnimationFrame(pickFrame.current); pickFrame.current = 0
+    setFolds(fo => jumpFolds(view, k, fo, q))
+  }
   /* THE SEARCH CHANGED — typed in its box, or put back to nothing by a jump pressed on another Admin page (his D3169,
      3 Dec 26 — card 82's A: the press opens Users with the search cleared; UsersJumps' `clearFind`) */
   const putFind = (v: string) => {
@@ -2711,15 +2722,25 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      browser's smooth scroll to the jump's heading outlived the scroll to the top — in Chromium the page stood at 169–212
      on the frame after it, the picked squadron's People heading under the band (3 of 4 tries on the frozen build). The
      top is asked again, at once, on the next two frames wherever the page is not there; a second instant scroll ends
-     the glide (4 of 4 tries at the top). A pick with no glide running finds the page at the top and asks nothing more. */
+     the glide (4 of 4 tries at the top). A pick with no glide running finds the page at the top and asks nothing more.
+     The top asked again belongs to the pick alone: his own wheel, finger or key, or a jump pressed (`openFold`), inside
+     those two frames is newer and cancels it (the narrow read's Astra 1, chat 248). */
   useEffect(() => {
     const was = unitBefore.current
     unitBefore.current = unit
     if (was === unit || !shown || ringPid) return
     if (window.scrollY) window.scrollTo(0, 0)
     const again = () => { if (window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' }) }
-    let f = requestAnimationFrame(() => { again(); f = requestAnimationFrame(again) })
-    return () => cancelAnimationFrame(f)
+    const his = () => { cancelAnimationFrame(pickFrame.current); pickFrame.current = 0; off() }
+    const off = () => {
+      window.removeEventListener('wheel', his); window.removeEventListener('touchmove', his); window.removeEventListener('keydown', his)
+    }
+    window.addEventListener('wheel', his, { passive: true }); window.addEventListener('touchmove', his, { passive: true }); window.addEventListener('keydown', his)
+    pickFrame.current = requestAnimationFrame(() => {
+      again()
+      pickFrame.current = requestAnimationFrame(() => { pickFrame.current = 0; off(); again() })
+    })
+    return his
   }, [unit, shown, ringPid])
   return (
     <>

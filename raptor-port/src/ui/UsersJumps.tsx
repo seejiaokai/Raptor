@@ -219,20 +219,25 @@ function hasWay(el: HTMLElement, row: boolean): boolean {
 function nameInSight(name: HTMLElement | null, row: boolean): void {
   if (!name) return
   const d = name.getBoundingClientRect().top - pinFoot(row)
-  if (d < 0) { window.scrollBy(0, Math.floor(d)); slid = { y: window.scrollY, at: Date.now() } }
+  if (d >= 0) return
+  window.scrollBy(0, Math.floor(d))
+  const mark = { y: window.scrollY }
+  slid = mark
+  nextFrame(() => nextFrame(() => { if (slid === mark) slid = null }))
 }
 /* THE SLIDE'S OWN SCROLL IS NEITHER A RUN'S MOVE NOR HIS (the FULL check's F-1 c, chat 248 — the walk's F86): the slide
    moves the page at once, but the browser tells of it — its scroll and its scrollend — on its next frame. A jump pressed
    in that same frame began its run first, so the slide's scroll was taken for the run's own move and its scrollend put
    the run at rest before its glide began; the glide's first scroll was then "his" and ended the hold — the page went to
-   Incoming with "From other squadrons" lit (f-s6 F86 c on the frozen build). So the place the slide left, and when: a
-   scroll or scrollend that finds the page still standing there, within a few frames, is the slide's, and the jumps let
-   it pass; any other scroll forgets it. */
-let slid: { y: number; at: number } | null = null
-const SLID_MS = 100
+   Incoming with "From other squadrons" lit (f-s6 F86 c on the frozen build). So the place the slide left: a scroll or
+   scrollend that finds the page still standing there, until the second frame after the slide, is the slide's, and the
+   jumps let it pass; any other scroll forgets it. Counted in frames, never milliseconds — a slow draw delays the frame
+   that tells of it (the narrow read's O-1 A); and a scrollend that escapes this is no run's end unless its heading has
+   arrived (onEnd — O-1 B). */
+let slid: { y: number } | null = null
 const slideEvent = (): boolean => {
   if (!slid) return false
-  if (Date.now() - slid.at <= SLID_MS && Math.abs(window.scrollY - slid.y) < 0.5) return true
+  if (Math.abs(window.scrollY - slid.y) < 0.5) return true
   slid = null
   return false
 }
@@ -270,13 +275,14 @@ const keyScrolls = (e: KeyboardEvent): boolean => {
    whether its heading turns white at rest (a press; never a landing, never once his own scroll has ended the hold);
    `marked` — its white already begun (so it begins once); `moved` — a scroll of its own has come (U6 fix round 3);
    `still` — its heading had nowhere to go when its scroll was asked, so no scroll of its own is to come; `own` — when
-   his wheel, finger or scrolling key was last noted DURING THIS RUN (U6 fix round 4: each run's own, begun clean) */
+   his wheel, finger or scrolling key was last noted DURING THIS RUN (U6 fix round 4: each run's own, begun clean);
+   `press` — a press's run, not a landing's (chat 248: a scrollend rests a press's run only once its heading has arrived) */
 type Run = {
   seq: number; key: JumpKey | null; phase: 'run' | 'rest' | 'done'; white: boolean; marked: boolean; moved: boolean
-  still: boolean; own: number; rest: number; latest: number; timers: number[]; whiteEl: HTMLElement | null
+  still: boolean; press: boolean; own: number; rest: number; latest: number; timers: number[]; whiteEl: HTMLElement | null
 }
 const NO_RUN: Run = {
-  seq: 0, key: null, phase: 'done', white: false, marked: false, moved: false, still: false, own: -Infinity, rest: 0, latest: 0, timers: [], whiteEl: null,
+  seq: 0, key: null, phase: 'done', white: false, marked: false, moved: false, still: false, press: false, own: -Infinity, rest: 0, latest: 0, timers: [], whiteEl: null,
 }
 /* one read of the page's place a frame at most (a timer of a frame where the browser has no frames to give) */
 const nextFrame = (f: () => void): number => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(f) : window.setTimeout(f, 16))
@@ -326,7 +332,7 @@ function runClock(onUsers: () => boolean): RunClock {
        page's own scroll to his row), else the clock to rest waits for the ask */
     begin: (key, white, asked) => {
       c.drop(c.current)
-      const r: Run = { ...NO_RUN, seq: c.current.seq + 1, key, phase: 'run', white, timers: [] }
+      const r: Run = { ...NO_RUN, seq: c.current.seq + 1, key, phase: 'run', white, press: !asked, timers: [] }
       c.current = r
       if (asked) c.restIn(r)
       r.latest = window.setTimeout(() => late(r), LATEST_MS)
@@ -561,10 +567,19 @@ export function UsersJumps(p: {
       read()
     }
     /* the browser's own end of scrolling: the run at rest — once it has moved (a scroll of its own came) */
+    /* (A PRESS'S RUN COMES TO REST BY A SCROLLEND ONLY ONCE ITS HEADING HAS ARRIVED — on its stopping line, or the page at
+       its end: `hasWay` false — the narrow read's O-1, chat 248. Any other scrollend — a row's slide told late, after a
+       slow draw or after the glide's first step — is not its end; the 120ms clock still rests a run whose scrolls stop.
+       A landing's run, which goes to his row and not to a heading, keeps the scrollend as before.) */
     const onEnd = () => {
       if (slideEvent()) { slid = null; return }
       const r = run.current
-      if (now.current.onUsers && run.current === r && r.phase === 'run' && r.moved) run.toRest(r)
+      if (!now.current.onUsers || r.phase !== 'run' || !r.moved) return
+      if (r.press && r.key) {
+        const el = document.getElementById(JUMP_HEAD[r.key])
+        if (el && hasWay(el, now.current.row)) return
+      }
+      run.toRest(r)
     }
     const ownRun = () => { const r = run.current; if (now.current.onUsers && r.phase === 'run' && now.current.hold) r.own = Date.now() }
     const own = (e: Event) => { if (atPage(e.target)) ownRun() }

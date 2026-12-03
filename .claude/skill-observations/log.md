@@ -3029,3 +3029,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** break 3 named two test files; its new test went into a third file, never added to the break's `tests` list. The re-run ran only the two old files and printed NOT CAUGHT again, which reads as "the new test does not catch it". Adding the file made it CAUGHT at once.
 **Suggested improvement:** in the break-test step, after a not-caught break gets its test: add that test's file to the break's `tests` list in the same change, and have `breaks.mjs` warn when a break's list names no file changed since the list was written.
 **Principle:** a test written for a check only counts once the check runs it — wire the new test into the check that missed, in the same change, before re-running it.
+
+### Observation 1174: a finding "confirmed by cause" without its own run carried the wrong cause
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 248, S2 card answers' FULL check — fixing the walk's F-1 (c) and F-2 (numbered past 1173, taken on another branch)
+**Skill:** New skill candidate: bug-check order (§7 reproduce before fixing)
+**Type:** open-source
+**Phase/Area:** reproducing findings before the fix
+
+**Issue:** the previous chat marked one shape of a finding "CONFIRMED by cause — not re-run", reasoning it shared the cause of two shapes it had reproduced. Run, it had a different cause (an earlier action's scroll events arriving a frame late inside the new action), which the shared-cause fix would not have closed. A second finding reproduced only 3 times in 4 on the same build, and a hand-written probe passed 3 of 3 until the presses were made back to back.
+**Suggested improvement:** in the order's reproduce step: a shape is confirmed only by its own run; a timing-sensitive finding is run at least four times and the count reported ("3 of 4"); the fix's check runs the same count.
+**Principle:** a cause inferred from a sibling case is a hypothesis; timing faults need repeated runs, and a probe that passes may only have missed the timing.
