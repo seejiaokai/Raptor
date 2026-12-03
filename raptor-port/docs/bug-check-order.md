@@ -1268,6 +1268,25 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
 37. **A measure recorded as built against the ruling's words (U6, F6).** His D3102 says the page goes "back to its top";
    the build measured 64px from it and wrote that as built. **Lesson:** a measured figure is set beside the ruling's own
    words, and any difference is a finding or a reading put to him (lesson 32), never "as built".
+38. **A cure for boxes under a pinned part, never tried on a box inside it (walkers P and Q, U6, 3 Dec 26 — F-P1).** The
+   keys' lift brought a box left under the pinned rows down to their foot; the pinned search box itself stands above
+   that foot and cannot come down, so the page moved 82px under it at every tap. The tests placed every box in the list.
+   **Lesson:** a rule that moves the page for "a box above a line" is tested and walked with a box that sticks there —
+   each control of the pinned part itself tapped with the keys up, the page's place read (`src/ui/kbscroll.test.ts`).
+39. **The browser's scroll anchoring keeps a part he cannot see (walker Q, U6 — F-Q1; the same root as lesson 34's F5).**
+   With the list shrunk to one man hidden behind the pinned rows, taking the Filter tick off threw the page thousands
+   of pixels: the browser held that hidden row in place. It showed only in the taller pinned looks (the page zoomed).
+   **Lesson:** where rows are pinned over a list, every control in them that makes the list again (a search, a filter,
+   its clearing) is walked mid-list at each pinned look and zoom, the page's place read before and after — and a page
+   that lands far from where he stood is a finding, whatever the lit mark says (`e2e/msq-s2-u6-fix2.spec.ts`).
+40. **"Is it on his screen" asked once, at a draw (walker E, U6 — F-E2).** The Admin page asked the window's width when
+   it drew and nothing drew it again when the width alone changed, so Users shown by widening the window had no lit
+   jump and no stopping line. Every test reached Users by its entry. **Lesson:** a state that depends on the window's
+   width is tested by changing the width with nothing else pressed, both ways, from every screen that can stand there
+   — the lesson-17 walk (shows, hides, resizes) starts from the phone's first screen too.
+41. **Room for a focus ring measured at rest, not at the scroll edge (walker E, U6 — F-E1).** The column's 4px of room is
+   padding, scrolled away exactly where Tab stands an entry flush on the column's foot. **Lesson:** a part that scrolls
+   inside itself has its rings read with the keys at both scroll edges, in a window short enough to make it scroll.
 
 ## 8. Making the checks FIND rather than CONFIRM
 

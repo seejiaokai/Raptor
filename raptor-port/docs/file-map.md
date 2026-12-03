@@ -1,5 +1,15 @@
 # The file map — where each source file lives and what it does
 
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, fix round 2 — the walkers' F-P1, F-P2, F-E1, F-E2, F-Q1). **New:**
+`e2e/msq-s2-u6-fix2.spec.ts` (the `raptor` project — Admin → Users in Chromium: a phone and the same at 150%, the pinned
+search box tapped with the keys up, a held jump through a page a Filter tick shortens, a tick taken off; his PC in a
+1536×460 window, the column's focus rings; a window drawn 820 → 1024); `scripts/handpass/n235/fix2/` (F-Q1's probe, the
+walkers' reproducers re-run on the fixed build). **Changed:** `src/ui/kbscroll.ts` (`inPinned` — a box of the pinned rows'
+own is never lowered), `src/ui/UsersJumps.tsx` (`useListRemade` — the browser's scroll anchoring off for the draw that
+makes the list again; `pulledUp` — the page's own shortening never ends a hold), `src/ui/UsersPanel.tsx` (calls it),
+`src/ui/AdminPage.tsx` (drawn again as the window crosses the breakpoint), `src/ui/scheduler/15-admin-help.css` (the
+column's scroll padding).
+
 3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, fix round 1 — walker D's F1–F6 on his PC). **New:**
 `e2e/msq-s2-u6-band.spec.ts` (the `raptor` project — Admin → Users' stuck top row in Chromium started at 125%, 1536×730:
 typing and Tab there never move the page, a row half under the band opens where it stands, Page Up ends a jump's hold, a
