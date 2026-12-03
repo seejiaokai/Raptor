@@ -2977,3 +2977,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** The cards had a wording review that rewrote them clearly, then went out. When the owner asked whether they made sense, a fresh reader asked of each "is this really his decision?" and found three were the builder's call (one already settled by an earlier ruling, one with no real other side, one about a phone size nobody uses), two were one question asked from two sides, and one card's closing paragraph took back its own title. A wording review checks how a card reads, not whether it should exist.
 **Suggested improvement:** Before any card is drafted, screen each candidate with four questions, written in the card's reviewer notes: (1) is it a product choice with two real sides? (2) does an existing ruling already answer it? (3) does it share a cause with another card, so they merge? (4) does any line of it contradict its title? Only then the wording review. The sense read and the wording review can be one fresh reader with both briefs.
 **Principle:** Polishing a question's words does not test whether the question should be asked; screen for "whose decision, already answered, same as another" before spending a reader on wording.
+
+### Observation 1164: A card's words rested on a fact the walk script recorded but no picture showed
+
+**Status:** OPEN
+**Date:** 2026-12-03
+**Session context:** Chat 238, card 78 of the questions page (Admin, Users). Numbered past 1163, held by another open branch.
+**Skill:** New skill candidate: question-card screen (with Observation 1162)
+**Type:** open-source
+**Phase/Area:** Making a card's pictures; the check before a card or an answer goes to the owner.
+
+**Issue:** The card said an Undo took back an earlier change, and the chat told the owner the note on screen read "Undid: ...". That text came from the script's recorded facts. The card's picture after Undo was cut off above the passing note, so the only note the owner could see was the later Save refusal, and the story did not hold together for him. He said the pictures are sometimes not careful in telling the story.
+**Suggested improvement:** For every card, list each claim of the form "he sees X" and point to the picture that shows X. A passing note is shot while it shows, and the crop is checked to hold it. Any claim with no picture is either shown or removed. Run this list at the reader's check too: "open each picture; tick each seen-claim against it".
+**Principle:** A record in a facts file is not evidence to a reader who sees only the pictures; every on-screen claim made to a person needs the picture that shows it, checked claim by claim.

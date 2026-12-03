@@ -100,7 +100,7 @@ figcaption{color:var(--muted);font-size:.9rem}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <div class="wrap">
   <header><h1>${esc(C.heading)}</h1><p class="sub">${md(C.sub)}</p>${C.top ? `<p class="sub top">${md(C.top)}</p>` : ''}</header>
-  <nav class="now" aria-label="Look at now"><h2>Look at now</h2><ol>${look}</ol></nav>
+  ${C.cards.length ? `<nav class="now" aria-label="Look at now"><h2>Look at now</h2><ol>${look}</ol></nav>` : ''}
   ${cards}
   ${withdrawn}
   ${answered}

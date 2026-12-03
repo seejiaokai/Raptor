@@ -1,145 +1,8 @@
 {
-  "heading": "Admin → Users: 5 questions",
-  "sub": "Round 3, 3 Dec 26. A fresh read of the last round found three questions that were mine to decide, and one that belongs inside another; and your answer of 3 Dec — no posting out with nothing picked — made card 80 unneeded. All five are listed under the questions, with what happens to each. **84** is your idea, drawn. **77, 78, 82, 83** are tidied. Tap a picture to see all of it. Reply with the numbers and your choice, e.g. “84 A, 78 A”, or “all as recommended”.",
-  "top": "The pictures come from three practice set-ups, so the numbers differ from card to card (142 reads 59, 60 or 61; 149 reads 9 or 10). Within one picture, every number is from the same screen at the same moment.",
+  "heading": "Admin → Users: all answered",
+  "sub": "Round 3 is answered (3 Dec 26: “all as recommended”). Nothing is waiting for you on this page; the answers are listed below, newest first.",
   "foot": "Numbers carry on from the last questions page (cards up to 61), which belongs to your other account.",
-  "cards": [
-    {
-      "n": 84,
-      "tag": "New — your idea",
-      "kind": "other squadrons’ lists",
-      "short": "Lay out each other squadron’s list at the foot of Users like your own: People, Outgoing, Incoming?",
-      "rec": "Recommended: yes.",
-      "title": "Should each other squadron’s list at the foot of Users be laid out like your own — People, Outgoing, Incoming?",
-      "when": "An admin opens another squadron’s list at the foot of his Users while one of its men is leaving or joining on a date still to come.",
-      "example": "Harrier (149’s pilot) leaves 149 on 16 Jul. Heron (149’s WSO) joins 149 on 14 Dec. Hunter (142’s admin) opens “149” at the foot of 142’s Users.",
-      "seen": "“149 · 9 people” over ten names in one list. Heron’s row says “posting in 14 Dec”. Harrier’s row looks like everyone else’s, though he is leaving.",
-      "notes": [
-        "• With A, the heading still says “149 · 9 people”: the eight under People, and Harrier, who is 149’s until 16 Jul. Heron counts from 14 Dec, as you chose on card 72.",
-        "• A list where nobody is leaving or joining stays as it is today: one list, no small headings."
-      ],
-      "pics": [
-        {
-          "file": "c84-asbuilt-p.png",
-          "cap": "Your phone, as built: “149 · 9 people” (ringed) over one list of ten; Harrier unmarked, Heron marked (both ringed)."
-        },
-        {
-          "file": "c84-a-p.png",
-          "cap": "Your phone, A: inside 149, “People · 8”, “Outgoing · 1” over Harrier, “Incoming · 1” over Heron (ringed)."
-        },
-        {
-          "file": "c84-a-d.png",
-          "cap": "Your PC, A: the same three headings inside 149 (ringed)."
-        }
-      ],
-      "a": "Each other squadron’s list has People, Outgoing and Incoming, as your own squadron’s page does: Harrier under Outgoing with “posting out 16 Jul”, Heron under Incoming with “posting in 14 Dec”. “People · 8” sits over exactly eight names.",
-      "b": "As built — one list; only a man joining is marked.",
-      "meanwhile": "Until you choose: as built, B."
-    },
-    {
-      "n": 78,
-      "tag": "Tidied",
-      "kind": "a Save on an open row",
-      "short": "Should your own Undo stop your Save on an open row?",
-      "rec": "Recommended: yes, as built.",
-      "title": "Should your own Undo stop your Save on an open row?",
-      "when": "An admin, with a row open, presses Undo at the top and it takes back something he did to the same man a moment ago. Rare.",
-      "example": "Saber (master admin) gave Osprey (149’s member) View of 150 a minute ago. On 142’s page he opens Osprey’s row and picks View of 142. He presses Undo — it takes back the View of 150. The row stays open. He presses Save.",
-      "seen": "The Save stops with this note: “Osprey’s row changed while it was open, so nothing was saved. Open it again.” He opens the row and picks again.",
-      "pics": [
-        {
-          "file": "c78-undo-d.png",
-          "cap": "After Undo (ringed, top): the note at the foot says “Undid: View of 150 given · Osprey” (ringed); his row (ringed) is still open, View of 142 still picked — not yet saved."
-        },
-        {
-          "file": "c78-refused-d.png",
-          "cap": "Save pressed: nothing saved, the note (ringed), the row closed."
-        }
-      ],
-      "a": "As built — one rule: any change to the man’s access while his row is open stops the Save, the admin’s own Undo included. The cost: he opens the row and picks again.",
-      "b": "Only another admin’s change stops the Save; after his own Undo it goes through and saves what the row shows. Two rules instead of one.",
-      "meanwhile": "Until you choose: as built, A."
-    },
-    {
-      "n": 77,
-      "tag": "Tidied",
-      "kind": "a Save on an open row",
-      "short": "Which changes by another admin should stop your Save on an open row?",
-      "rec": "Recommended: his sign-in or access only, as built.",
-      "title": "Which changes by another admin should stop your Save on an open row?",
-      "when": "Two admins change the same man at the same moment, each on his own screen. Rare.",
-      "example": "Saber (master admin) has the row of Osprey (149’s member) open on 142’s page, to give him View of 142. Meanwhile Kestrel (149’s admin) changes something about Osprey on 149’s page. Then Saber presses Save.",
-      "seen": "If Kestrel changed Osprey’s sign-in or its name, his role, whether his sign-in is on, or his access to any squadron, the Save stops: “Osprey’s row changed while it was open, so nothing was saved. Open it again.” If Kestrel changed only Osprey’s callsign, name or seat, the Save goes through — Saber’s Save only sets Osprey’s access to 142, so it cannot undo any of those.",
-      "pics": [
-        {
-          "file": "c78-refused-d.png",
-          "cap": "The note (ringed) when a Save stops. (Made with card 78’s steps; the note is the same.)"
-        }
-      ],
-      "a": "As built — only a change to his sign-in or access stops the Save.",
-      "b": "Any change to the man stops it, his callsign, name and seat included.",
-      "meanwhile": "Until you choose: as built, A."
-    },
-    {
-      "n": 82,
-      "tag": "Tidied",
-      "kind": "the search",
-      "short": "A search left typed in Users: should it grey out the buttons under Users on the other Admin pages?",
-      "rec": "Recommended: no — all four can be pressed, and pressing one clears the search.",
-      "title": "A search left typed in Users: should it grey out the buttons under Users on the other Admin pages?",
-      "when": "An admin types in Users’ search, then opens another Admin page without clearing it. Occasional.",
-      "example": "Hunter (142’s admin) types “cinc” in Users’ search — it finds Cinch (142’s pilot), under Outgoing — then presses “Squadrons” on the left.",
-      "seen": "Under Users, “People”, “Incoming” and “From other squadrons” are grey and cannot be pressed, because the search hides their groups. The search box is not on this page, so nothing says why. “Outgoing” still works and opens Users with “cinc” still typed.",
-      "pics": [
-        {
-          "file": "c82-asbuilt-d.png",
-          "cap": "As built, on Squadrons: three of the four buttons grey (ringed)."
-        },
-        {
-          "file": "c82-other-d.png",
-          "cap": "A or C: all four can be pressed (ringed)."
-        }
-      ],
-      "a": "On the other Admin pages all four can be pressed; pressing one opens Users with the search cleared, at that group.",
-      "b": "As built — grey as on Users; the search is still typed when he goes back.",
-      "c": "Leaving Users clears its search, so the four are never grey on another page.",
-      "meanwhile": "Until you choose: as built, B."
-    },
-    {
-      "n": 83,
-      "tag": "Tidied",
-      "kind": "small spacings",
-      "short": "Four small spacings differ from the pictures you answered: keep?",
-      "rec": "Recommended: yes, as built.",
-      "title": "Four small spacings differ from the pictures you answered on 2 and 3 Dec — keep as built?",
-      "when": "Every visit to Admin → Users; each difference is about the thickness of a line of text or less.",
-      "example": "Hunter (142’s admin) opens 142’s Admin → Users.",
-      "seen": "Four small differences, each ringed on the app’s side:",
-      "notes": [
-        "• On a PC, the list under Users sits slightly higher and the Users box is slightly shorter than in the 2 Dec picture.",
-        "• On a phone, “+ Add a person” sits slightly closer under the jump buttons.",
-        "• On a phone, scrolled, the search row sits slightly higher under the top bar.",
-        "• In another squadron’s list, Heron’s “posting in 14 Dec” tag stands a small gap after “CAT A”. Card 72’s picture drew it touching; the gap is the one the tag has on 149’s own page."
-      ],
-      "pics": [
-        {
-          "file": "c83-pc.png",
-          "cap": "Your PC: the list under Users — the 2 Dec picture (left) and the app as built (right, ringed)."
-        },
-        {
-          "file": "c83-phone.png",
-          "cap": "Your phone: “+ Add a person” at the top, and the search row when scrolled — the 2 Dec picture (left) and the app as built (right, ringed)."
-        },
-        {
-          "file": "c83-heron.png",
-          "cap": "Heron’s row in 149’s list — card 72’s picture (left) and the app as built (right; the tag ringed, the gap just before it)."
-        }
-      ],
-      "a": "Keep all four as built.",
-      "b": "Move them to match the 2 Dec and card 72 pictures.",
-      "meanwhile": "Until you choose: as built, A."
-    }
-  ],
+  "cards": [],
   "withdrawn": [
     {
       "n": 75,
@@ -168,6 +31,31 @@
     }
   ],
   "answered": [
+    {
+      "n": 84,
+      "q": "Should each other squadron’s list at the foot of Users be laid out like your own — People, Outgoing, Incoming?",
+      "ans": "As recommended: each other squadron’s list laid out like your own — People, Outgoing, Incoming; one list where nobody is moving."
+    },
+    {
+      "n": 78,
+      "q": "Should your own Undo stop your Save on an open row?",
+      "ans": "As recommended: your own Undo stops the Save too — one rule; pick again."
+    },
+    {
+      "n": 77,
+      "q": "Which changes by another admin should stop your Save on an open row?",
+      "ans": "As recommended: only a change to his sign-in or access stops the Save."
+    },
+    {
+      "n": 82,
+      "q": "A search left typed in Users: should it grey out the buttons under Users on the other Admin pages?",
+      "ans": "As recommended: all four always pressable; a press opens Users with the search cleared."
+    },
+    {
+      "n": 83,
+      "q": "Four small spacings differ from the pictures you answered on 2 and 3 Dec — keep as built?",
+      "ans": "As recommended: all four spacings stay as built."
+    },
     {
       "n": 74,
       "q": "Does “no screen reader” cover the whole app?",

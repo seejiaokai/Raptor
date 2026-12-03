@@ -239,6 +239,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ROW-STALE-PICK-UNDER-RAISE] — an open row's Save keeps a pick made before another admin raised the same right, nothing redrawn; should the row's guard stop it? A question for him later (29 Nov 26).
 - [MSQ-S2-U2L-LEADS] — what U2L's reads saw outside its fixes: three Undo refusals in words that never say who, "can't be undone" on a Redo, two squadrons' midnight runs read as two runs, a tidiness note (30 Nov 26).
 - [MSQ-S2-FILTER-CLIPPED] — Admin → Users with "Nobody matches." alone: the Filter panel is cut off at the card's foot after "Seat", its ticks out of reach (U4's short page; found by D3004's walk, 1 Dec 26) — fix first, before U5.
+- [MSQ-S2-U6-CARDS] — build his round-3 answers on Admin → Users: each other squadron's list laid out People / Outgoing / Incoming, the jumps pressable on the other Admin pages, the two builder's calls (75, 81), with [PO-NEED-OUTCOME] (3 Dec 26).
 - [PO-NEED-OUTCOME] — no posting out with nothing picked: one choice always lit on every Post out sheet, the app refusing one with none (his D3164, 3 Dec 26); to build with the U6 card answers.
 - [MSQ-S2-U6-LEADS] — what U6's build passes left for his look: the readings each pass took, the drawing check's 12 differences, the iPhone look, the 375 phone at 200%, the search box squeezed at 150–200% before U6 (3 Dec 26).
 - [MSQ-S2-U5-LEADS] — what U5's build passes left open: the browser tests unrun, the Transfer step's half of Incoming and Outgoing held, pins flipped for his look, the code check's tidiness notes (1 Dec 26).
@@ -490,6 +491,24 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 **To do:** put to him when he asks for the backlog's questions (D994), with a picture and the worked example; on his answer, re-point or retire S3 and, if the guard is to stop it, build it red first.
 **Where:** People & accounts, Admin → Users' open row; `ui/UsersPanel.tsx` (the row's judge), `state/accounts.ts saveAccess`.
 
+### [MSQ-S2-U6-CARDS] Build his round-3 answers on Admin → Users (3 Dec 26, chat 238 — D3163, D3166–D3170) — OPEN
+
+**What he ruled** (questions page v13, "all as recommended"): 84 A (D3166), 78 A (D3167, as built), 77 A (D3168, as
+built), 82 A (D3169), 83 A (D3170, as built); and on his "Go" (D3163) two builder's calls.
+**To build**, on a branch cut from S2 `claude/msq-s2-users-685735`, with [PO-NEED-OUTCOME] beside it, one bug check for
+the lot sized by the bug-check order (postings are saved records):
+1. **D3166 — each other squadron's list laid out as its own page:** opened, People · n, then Outgoing · n over men
+   leaving on a date to come (the tag his own page draws, "posting out <date>"), then Incoming · n over men joining
+   (keeping "posting in <date>"); a list with nobody moving stays one list. The fold's heading unchanged (D3128).
+   Desktop and phone, as drawn (`raptor-port/docs/mock/2026-12-03-msq-s2-u6-cards2/c84-a-d.png`, `c84-a-p.png`);
+   the drawing check run against them. Fix what D3128 left (D201): code comments, `ui-contracts.md` on the fold.
+2. **D3169 — the jumps on the other Admin pages:** all four always pressable; a press opens Users at that group with
+   the search cleared (`c82-other-d.png`).
+3. **D3163 — the builder's calls:** after picking another squadron the lit jump follows what is in view, and look at
+   opening the picked squadron's Users at its top (shown to him either way); a row opened half under the search slides
+   just enough to show the man's name, on PC and phone (`c81-other-d.png`).
+4. **Nothing to build** for D3167, D3168, D3170 — as built; their tests stay.
+
 ### [PO-NEED-OUTCOME] No posting out with nothing picked (his D3164, 3 Dec 26, chat 238 — replacing D303) — OPEN
 
 **What he ruled:** a man cannot be posted out with no choice picked. Nobody uses the app yet, so the stopgap "off the
@@ -515,7 +534,7 @@ check is sized by the bug-check order with that in mind):
    - Pass C1 (§5): counts shown all or none in each look; "Outgoing" decides "half a row" (Incoming where it is gone); three jumps in two rows, the third under the first; one to a row keeps its counts where they fit; the row drawn only while Users is on his screen; its count 60% strong; no hover look of its own.
    - Pass C2 (§§6–7): the part sticks 10 under the bar, its fill 16 above, 10 under while stuck and 8 at rest; the Filter panel capped on a desktop too and measuring its own room; the visible foot read from `visualViewport`; the keys' lift brought down to the pinned rows only where a pad is set; the open Filter panel hangs over the row of jumps (accepted, nothing built); the drawing check's approved = the questions kit's drawing replayed on its own build; the flick on Chromium is the mouse wheel; the timed runs press at the part's place.
    - Pass E (§8): the incoming tag only in his squadron's fold (his short row in "From other squadrons" carries none; a man leaving carries none in the fold); the tag 8px from the piece before it, as on his own row — card 72's picture drew it touching; a squadron whose only live men are still to arrive keeps its heading at "· 0 people"; "People · 0" keeps its heads over nothing for a squadron with no man at all (card 71 left it to the builder); a cleared search = nothing but spaces left, the open row brought into view at once ("nearest", on the frame after the draw), not smoothly.
-2. **The drawing check's 12 differences (`docs/mock/2026-12-03-msq-s2-u6-passC2/drawcheck-run/report.md`) — each the build following his approved drawing, not the planning kit's:** the Users entry with its list 12px shorter and its four lines 9px higher, on both desktop states (`s2-02`'s spacing); "+ Add a person" 9px nearer the row of jumps at rest on a phone (no hairline or padding at rest — `j6-p-149`); the stuck search row 6px higher on a phone (his −6, `j6-p-mid`'s 93). None kept in the spec's `accepted` until he rules (D1426).
+2. **The drawing check's 12 differences (`docs/mock/2026-12-03-msq-s2-u6-passC2/drawcheck-run/report.md`) — each the build following his approved drawing, not the planning kit's:** the Users entry with its list 12px shorter and its four lines 9px higher, on both desktop states (`s2-02`'s spacing); "+ Add a person" 9px nearer the row of jumps at rest on a phone (no hairline or padding at rest — `j6-p-149`); the stuck search row 6px higher on a phone (his −6, `j6-p-mid`'s 93). None kept in the spec's `accepted` until he rules (D1426). **ANSWERED 3 Dec 26 (D3170): the four put to him as card 83 stay as built.**
 3. **His iPhone look (only his phone can show):** Apple's font — whether card 70's two rows of two and the four jumps fit where Arial fit; the spring at the page's foot (D1873); the real keyboard and Safari's own pan with the rows stuck (the keys' lift proved by a stand-in only); a real pinch; Safari's real page zoom; a finger's flick and its smoothness.
 4. **The 375 phone at 200%, parked for him:** one to a row, pinned with the search, the band is 195px of a 334px screen (58%) — every tick reachable, nothing leaks, but most of the screen is pinned; e.g. pin only the search row there. **ANSWERED 3 Dec 26 (D3163): card 79 withdrawn as the builder's call — left as built.**
 5. **A lead older than U6:** on a phone at page zoom 150–200% the search box is squeezed to its magnifier beside "Filter" (41.7px on his iPhone at 200%, its typing field 2px) — measured the same on the build before U6 (`fa930d86c`, `docs/mock/2026-12-03-msq-s2-u6-passC2/search-{before,after}.json`). The search row's own fit at a page zoom.
