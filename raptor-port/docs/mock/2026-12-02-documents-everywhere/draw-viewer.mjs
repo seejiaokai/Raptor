@@ -23,9 +23,15 @@ const CSS = `
 *{scroll-behavior:auto !important}
 /* the proposal: Previous / Next across the list's inputs, its count between them */
 .vn-nav{display:inline-flex;align-items:center;gap:8px}
-.vn-count{font-size:13px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.vn-count{font-size:13px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:8.5em;text-align:center}
+/* one width for "Input 2 of 2" and "Input 10 of 10", so Next never moves under the mouse as it is clicked through */
 .airpop-foot.vn-on{flex-wrap:wrap;row-gap:10px}
 .airpop-foot.vn-on .vn-nav.own{flex:1 1 100%;justify-content:space-between}
+/* desktop (3 Dec 26, his "is this centralised"): centred on the window itself, under the top file arrows, whatever the
+   widths of Edit input and Close at the ends */
+/* the foot is already sticky to the window's bottom (16-medical.css), which also anchors the centred row — overriding it to
+   relative dropped the foot below an overflowing window (the first centred run, Approvals) */
+.airpop-foot.vn-on.vn-mid .vn-nav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 `
 async function style(p) { await p.addStyleTag({ content: CSS }) }
 
@@ -96,17 +102,28 @@ async function propose(p, title, k, n) {
     foot.classList.add('vn-on')
     if (PHONE) foot.prepend(nav)
     else {
-      /* desktop: in the middle of the foot, between Edit input and Close */
-      const spacer = [...foot.children].find(c => c.tagName === 'SPAN' && c.style.flex)
-      if (spacer) { spacer.before(nav); const s2 = document.createElement('span'); s2.className = 'vn-spacer'; s2.style.flex = '1'; nav.before(s2) } else foot.appendChild(nav)
+      /* desktop: centred on the window, the foot's own row left as it is */
+      foot.classList.add('vn-mid'); foot.appendChild(nav)
     }
   }, [title, k, n, PHONE])
+}
+/* the middles of the window, the top file arrows and the new Previous / Next, and whether they touch the end buttons */
+async function centres(p) {
+  return p.evaluate(() => {
+    const c = s => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return Math.round((r.left + r.right) / 2) }
+    const R = s => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null }
+    const nav = R('.vn-nav'), edit = R('#docViewEdit'), done = R('#docViewDone')
+    return { window: c('#docViewPop .docviewbox'), fileArrows: c('.docview-nav'), inputArrows: c('.vn-nav'),
+      gapToEdit: nav && edit ? Math.round(nav.left - edit.right) : null, gapToClose: nav && done ? Math.round(done.left - nav.right) : null,
+      box: (b => b && [Math.round(b.top), Math.round(b.bottom)])(R('#docViewPop .docviewbox')), foot: (b => b && [Math.round(b.top), Math.round(b.bottom)])(R('#docViewPop .airpop-foot')),
+      navY: nav && [Math.round(nav.top), Math.round(nav.bottom)], vh: innerHeight }
+  })
 }
 async function unpropose(p) {
   await p.evaluate(() => {
     document.querySelectorAll('.vn-title, .vn-nav, .vn-spacer').forEach(e => e.remove())
     const t0 = document.querySelector('#docViewTitle'); if (t0) t0.style.display = ''
-    document.querySelector('#docViewPop .airpop-foot')?.classList.remove('vn-on')
+    document.querySelector('#docViewPop .airpop-foot')?.classList.remove('vn-on', 'vn-mid')
   })
 }
 
@@ -207,6 +224,7 @@ async function shoot(ctx) {
     await mark(p, [])
     await propose(p, E[k].title, place.k, place.n)
     await mark(p, [['#docViewTitle', '1'], ['.vn-nav', '2'], ['.vn-title', '1']])
+    note(`list-${k}`, 'centres: ' + JSON.stringify(await centres(p)))
     await clip(p, `v-list-${k}-new`)
     await mark(p, []); await unpropose(p); await closeViewer(p)
   })
@@ -225,6 +243,7 @@ async function shoot(ctx) {
     await mark(p, [])
     await propose(p, 'Ranger · LL · 23 Dec · 1 day', Math.max(1, k), Math.max(order.length, 1))
     await mark(p, [['#docViewTitle', '1'], ['.vn-nav', '2'], ['.vn-title', '1']])
+    note('approvals', 'centres: ' + JSON.stringify(await centres(p)))
     await clip(p, 'v-approvals-new')
     await mark(p, []); await unpropose(p); await closeViewer(p)
   })
