@@ -4343,6 +4343,14 @@ function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; s
    Delete — Admin → Users' door refuses the same (accounts.ts deleteAccountProblem); without this the pass deleted the
    signed-in admin on the spot (Fable's scenario 5). The sentence, or null. */
 export function postOutProblem(id: string, outcome: PostOutcome): string | null {
+  /* NO POSTING WITH NOTHING PICKED ([PO-NEED-OUTCOME], his D3164, 3 Dec 26 — replacing D303's "off the manpower, nothing
+     else", the stopgap for a move to another squadron, which now waits for Transfer): every sheet keeps one choice lit
+     (OutcomeChips), and this is the backstop every posting door comes through (postOut below; the sheets ask it first,
+     ui/Matrix.tsx postOutOr). The old switch turned off (`false`) reads as 'none' and is refused the same. A posting
+     already stored with none is practice data (D56): it still reads as it did, and only a change of it is refused. */
+  if (outcome !== 'overseas' && outcome !== 'delete' && outcome !== 'sans') {
+    return isGroundCrew(id) ? 'Pick Overseas Sqn or Delete first.' : 'Pick Overseas Sqn, Delete or SANS first.'
+  }
   const here = adminArchived(id)
   if (here) return here
   /* the second fix read (18 Nov 26 — the security read's H2, Fable's plan): an Overseas Sqn posting suspends a master's

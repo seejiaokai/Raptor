@@ -111,11 +111,14 @@ describe('PO2 — overseas: archived on Quals and his account suspended, on the 
     expect(P('bane').archived).toBe(true)
     expect(accountByName('us')!.on).toBe(false)
   })
-  it('"nothing else" (no chip chosen) takes him off the manpower and does nothing more', () => {
-    expect(postOut('bane', TODAY, 'none')).toBe(true)
+  it('a posting with no choice picked is refused, whatever door asks (his D3164, replacing D303\'s "nothing else")', () => {
+    expect(postOutProblem('bane', 'none'), 'said before anything is written').toBeTruthy()
+    expect(postOut('bane', TODAY, 'none')).toBe(false)
+    expect(postOut('bane', TODAY, false), 'the old switch turned off is the same posting').toBe(false)
+    expect(war('bane')!.to, 'no posting written').toBeNull()
+    expect(getState().postOuts.bane).toBeFalsy()
     expect(P('bane').archived).toBeFalsy()
     expect(accountByName('us')!.on).toBe(true)
-    expect(war('bane')!.to).toBe('2026-07-14')
   })
   it('an account an admin suspended by hand is never enabled by the posting coming back', () => {
     const a = accountByName('us')!
@@ -196,12 +199,12 @@ describe('PO9 — SANS: he becomes SANS on the date (D283)', () => {
     expect(P('rocky').san).toBeFalsy()
     expect(P('rocky').sanBy).toBeUndefined()
   })
-  it('turning the posting into "nothing else" after it ran takes the SANS tick back', () => {
+  it('a posting that ran cannot be turned into no choice (his D3164): refused, the SANS tick and the posting stand', () => {
     expect(postOut('rocky', TODAY, 'sans')).toBe(true)
     expect(P('rocky').san).toBe(true)
-    expect(postOut('rocky', TODAY, 'none')).toBe(true)
-    expect(P('rocky').san).toBeFalsy()
-    expect(war('rocky')!.to).toBe('2026-07-14')
+    expect(postOut('rocky', TODAY, 'none')).toBe(false)
+    expect(P('rocky').san).toBe(true)
+    expect(getState().postOuts.rocky.poOutcome).toBe('sans')
   })
 })
 

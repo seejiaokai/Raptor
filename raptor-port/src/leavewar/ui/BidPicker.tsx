@@ -1504,9 +1504,9 @@ export function PostOutSheet({
           /* a chip tapped while the date asks is "not that after all": the date goes back to the one that stands */
           if (askDate !== null) { setAskDate(null); return }
           if (o === 'delete') { setDelArm(true); return }
-          /* the armed Delete tapped again is "not that after all" — back to the posting as it stands, never a change to
-             "nothing else" (the chips' un-choose would otherwise commit 'none' behind his back) */
-          if (delArm) { setDelArm(false); if (o === 'none') return }
+          /* another chip tapped while Delete is armed is "not that after all, this one": the armed Delete goes and the chip
+             tapped is saved (a lit chip tapped sends nothing — his D3164 — so the armed Delete is left by its card's Cancel) */
+          if (delArm) setDelArm(false)
           setErr(onChange(poFrom, o) || '')
         }} />}
       <PostField label="PO from">
