@@ -38,6 +38,7 @@ import { addRosterPerson } from '../state/roster-add'
 import { deletePerson } from '../state/person-delete'
 import { PEOPLE } from '../engine/people'
 import { notify as raptorNotify } from '../state/store'
+import { setPostOut } from '../leavewar/state/store'
 import { squadronRows } from './squadrons-model'
 
 withThird()
@@ -52,13 +53,15 @@ const PERSONNEL: UsersFilter = { seat: ['Personnel'], cat: [], role: [] }
 const shut = (tap: Record<string, boolean>): UsersPage => ({ folds: { tap, q: {} } })
 
 /* (the far dates of the drawing s2-23 and his question 57's card: Raven overseas 4 Jan, Shrike SANS 11 Jan, Merlin
-   Delete 18 Jan; Harrier with no outcome 20 Jul; Heron restored with a post-in of 14 Dec — Kestrel, through the doors) */
+   Delete 18 Jan; Harrier overseas 20 Jul — "no outcome" until his D3164 (3 Dec 26) refused a posting with none; nothing
+   here reaches 20 Jul, so it runs nothing, as none did; Heron restored with a post-in of 14 Dec — Kestrel, through the
+   doors) */
 const fivePostings = () => {
   signInAs('kestrel')
   expect(postOut('rav9', '2027-01-04', 'overseas'), 'setup: Kestrel posts Raven out overseas from 4 Jan').toBe(true)
   expect(postOut('shr9', '2027-01-11', 'sans'), 'setup: Shrike out to SANS from 11 Jan').toBe(true)
   expect(postOut('mer9', '2027-01-18', 'delete'), 'setup: Merlin out, Delete, from 18 Jan').toBe(true)
-  expect(postOut('har9', '2026-07-20', 'none'), 'setup: Harrier out from 20 Jul, no outcome chosen').toBe(true)
+  expect(postOut('har9', '2026-07-20', 'overseas'), 'setup: Harrier out overseas from 20 Jul').toBe(true)
   expect(archivePerson('her9').bad, 'setup: Kestrel archives Heron').toBeNull()
   expect(restoreArchivedPerson('her9', '2026-12-14'), 'setup: Heron restored with a post-in of 14 Dec').toBe(true)
   reload(); signInAs('kestrel'); raptorNotify()
@@ -167,19 +170,23 @@ describe('"From other squadrons" — the one matcher (D2730 Q9, R5)', () => {
 })
 
 describe('the one posting reader (decision 2) — the tag worded from it, its words unchanged', () => {
+  /* (Harrier's posting is Overseas Sqn since his D3164; the no-choice reading is kept on Gannet, a posting STORED with no
+     choice — no door makes one now; one already stored is practice data, D56, which the reader still words as before) */
   it('each posting still to come: its direction, date and outcome; the tag the same words as before (D2730 Q5)', () => {
     fivePostings()
-    expect(['rav9', 'shr9', 'mer9', 'har9', 'her9', 'con9'].map(postingAheadOf)).toEqual([
+    expect(setPostOut('gan9', '2026-07-20', 'none'), 'setup: Gannet\'s posting stored with no choice (practice data)').toBe(true)
+    expect(['rav9', 'shr9', 'mer9', 'har9', 'gan9', 'her9', 'con9'].map(postingAheadOf)).toEqual([
       { dir: 'out', date: '2027-01-04', outcome: 'overseas' },
       { dir: 'out', date: '2027-01-11', outcome: 'sans' },
       { dir: 'out', date: '2027-01-18', outcome: 'delete' },
+      { dir: 'out', date: '2026-07-20', outcome: 'overseas' },
       { dir: 'out', date: '2026-07-20', outcome: null },
       { dir: 'in', date: '2026-12-14', outcome: null },
       null,
     ])
-    expect(['rav9', 'shr9', 'mer9', 'har9', 'her9', 'con9'].map(postingPendingTag)).toEqual([
+    expect(['rav9', 'shr9', 'mer9', 'har9', 'gan9', 'her9', 'con9'].map(postingPendingTag)).toEqual([
       'posting out 4 Jan · Overseas Sqn', 'posting out 11 Jan · SANS', 'posting out 18 Jan · auto delete',
-      'posting out 20 Jul', 'posting in 14 Dec', null,
+      'posting out 20 Jul · Overseas Sqn', 'posting out 20 Jul', 'posting in 14 Dec', null,
     ])
   })
 })
@@ -197,7 +204,7 @@ describe('Outgoing and Incoming (D2643; D2730 Q5; his D3081, D3083; C5)', () => 
     signInAs('kestrel')
     expect(postOut('rav9', '2027-01-04', 'overseas'), 'setup: Raven out 4 Jan').toBe(true)
     expect(postOut('fal9', '2027-01-04', 'sans'), 'setup: Falcon out 4 Jan').toBe(true)
-    expect(postOut('con9', '2026-07-20', 'none'), 'setup: Condor out 20 Jul').toBe(true)
+    expect(postOut('con9', '2026-07-20', 'overseas'), 'setup: Condor out 20 Jul').toBe(true)   // (was no outcome — refused since D3164)
     reload(); signInAs('kestrel')
     expect(cs(view('u149').outgoing.rows)).toEqual(['Condor', 'Falcon', 'Raven'])
   })
@@ -218,7 +225,7 @@ describe('Outgoing and Incoming (D2643; D2730 Q5; his D3081, D3083; C5)', () => 
   })
   it('only the squadron\'s own men (C5): Hunter (Plan of 149) posting out of 142 is in 142\'s Outgoing, never 149\'s', () => {
     signInAs('saber')
-    expect(postOut(PID.hunter, '2026-07-20', 'none'), 'setup: Saber posts Hunter out of 142 from 20 Jul').toBe(true)
+    expect(postOut(PID.hunter, '2026-07-20', 'overseas'), 'setup: Saber posts Hunter out of 142 from 20 Jul').toBe(true)   // (was no outcome — refused since D3164)
     reload(); signInAs('kestrel')
     expect(view('u149').outgoing.rows, '149\'s Outgoing').toEqual([])
     signInAs('saber')
@@ -252,7 +259,9 @@ describe('Outgoing and Incoming (D2643; D2730 Q5; his D3081, D3083; C5)', () => 
 describe('the day passing (O10 — from tomorrow, 16 Jul 26; A5, O9)', () => {
   it('a man posted out from tomorrow with each outcome is in Outgoing today, and out of it past midnight; Heron coming tomorrow leaves Incoming, its last man, so it leaves the page', () => {
     signInAs('kestrel')
-    expect(postOut('har9', '2026-07-16', 'none'), 'setup: Harrier out from tomorrow, no outcome').toBe(true)
+    /* (Harrier's is a posting STORED with no choice: no door makes one since his D3164; one already stored is practice
+       data, D56, still read as before — past its date he stays on People — so it is written with the store) */
+    expect(setPostOut('har9', '2026-07-16', 'none'), 'setup: Harrier\'s posting from tomorrow stored with no choice (practice data)').toBe(true)
     expect(postOut('rav9', '2026-07-16', 'overseas'), 'setup: Raven out overseas from tomorrow').toBe(true)
     expect(postOut('mer9', '2026-07-16', 'delete'), 'setup: Merlin out, Delete, from tomorrow').toBe(true)
     expect(postOut('shr9', '2026-07-16', 'sans'), 'setup: Shrike out to SANS from tomorrow').toBe(true)

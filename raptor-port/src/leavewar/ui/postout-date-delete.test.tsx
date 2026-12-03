@@ -123,7 +123,12 @@ describe('[PO-MOVE-DATE-DELETE-ASK] a Delete posting\'s date moved to today asks
   it('backing out — a chip tapped instead — leaves the posting and its date as they were', () => {
     openSheet()
     pickDate(screen.getByTestId('postout-date'), TODAY)
-    fireEvent.click(screen.getByTestId('postout-delete'))   // the lit Delete chip: "not that after all"
+    /* CHANGED 3 Dec 26 by his D3164: the lit Delete chip tapped sends nothing (a lit chip never un-chooses) — the question
+       stays; another chip tapped is the "not that after all" */
+    fireEvent.click(screen.getByTestId('postout-delete'))
+    expect(screen.getByTestId('postout-delete-go'), 'the lit chip: the question stays').toBeTruthy()
+    expect(war('rocky')!.to, 'nothing saved').toBe('2026-07-19')
+    fireEvent.click(screen.getByTestId('postout-overseas'))   // another chip: "not that after all"
     expect(screen.queryByTestId('postout-delete-go')).toBeNull()
     expect(boxValue(screen.getByTestId('postout-date')), 'the box is back on the date that stands').toBe(LATER)
     expect(war('rocky')!.to).toBe('2026-07-19')
@@ -161,7 +166,7 @@ describe('[PO-MOVE-DATE-DELETE-ASK] a Delete posting\'s date moved to today asks
     expect(P('rocky').deleted).toBeFalsy()
   })
   it('a posting that is not a Delete still saves a past date at once (only a delete asks)', () => {
-    expect(postOut('rocky', LATER, 'none')).toBe(true)
+    expect(postOut('rocky', LATER, 'sans')).toBe(true)   // (was 'none' — refused since his D3164; SANS keeps him on the roster as it did)
     openSheet()
     pickDate(screen.getByTestId('postout-date'), TODAY)
     expect(screen.queryByTestId('postout-delete-go')).toBeNull()

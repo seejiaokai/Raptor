@@ -12,6 +12,7 @@ import { accountsLoad } from '../state/accounts'
 import { unitsLoad, todayIso } from '../state/units'
 import { archivePerson, restoreArchivedPerson, postOut, postingPendingTag } from '../leavewar/sync'
 import { notify as raptorNotify } from '../state/store'
+import { setPostOut } from '../leavewar/state/store'
 import { squadronRows } from './squadrons-model'
 
 withThird()
@@ -320,12 +321,14 @@ describe('Pass A — a press on a folded group (R6: opens it as his own press wo
 
 /* U6 FIX ROUND 3 — Astra's read, finding 3 (reproduced in the repro file, moved here): a posting out with no outcome
    ("off the manpower, nothing else" — D303) leaves him on the roster after his date; the counts as of today (his D3100,
-   D3128) stop counting him from it, his row still listed and tagged. Seen failing first: 10, 10, "10 people". */
+   D3128) stop counting him from it, his row still listed and tagged. Seen failing first: 10, 10, "10 people".
+   Since his D3164 (3 Dec 26, replacing D303) no door makes such a posting; one already stored is practice data (D56),
+   still read as before, so it is written here with the store. */
 describe('Fix round 3 — a posting out with no outcome stops counting on its date (D3100, D3128), his row still listed', () => {
-  it('Harrier posted out of 149 on 16 Jul, no outcome: on the 16th both Squadrons and 142\'s fold of 149 count 9, his row still there', () => {
+  it('Harrier posted out of 149 on 16 Jul, no outcome (stored — practice data): on the 16th both Squadrons and 142\'s fold of 149 count 9, his row still there', () => {
     signInAs('kestrel')
     expect(countToday('u149', todayIso())).toBe(10)
-    expect(postOut('har9', '2026-07-16', 'none'), 'setup: posted out, no outcome').toBe(true)
+    expect(setPostOut('har9', '2026-07-16', 'none'), 'setup: a posting stored with no choice (practice data, D56)').toBe(true)
     expect(countToday('u149', todayIso()), 'he still counts the day before').toBe(10)
     expect(pastMidnight()).toBe('2026-07-16')
     expect(postingPendingTag('har9'), 'the premise: his row reads posted out').toBe('posted out 16 Jul')

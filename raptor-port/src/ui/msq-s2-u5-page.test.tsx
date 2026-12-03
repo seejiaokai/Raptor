@@ -42,7 +42,7 @@ import * as K from '../test-support/msq-guard-testkit'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { archivePerson, postOut, restoreArchivedPerson, undoPostOut } from '../leavewar/sync'
-import { setPostIn } from '../leavewar/state/store'
+import { setPostIn, setPostOut } from '../leavewar/state/store'
 import { PEOPLE } from '../engine/people'
 import { addRosterPerson } from '../state/roster-add'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -724,8 +724,9 @@ function q57() {
   expect(restoreArchivedPerson('her9', '2026-12-14'), 'setup: Heron restored with a post-in of 14 Dec').toBe(true)
   reload(); signInAs('kestrel'); notify()
 }
-/* Osprey (149's member, sign-in us9) posted out — a man with a sign-in under Outgoing */
-function ospreyOut(from: string, outcome: 'none' | 'overseas' | 'sans' | 'delete' = 'none') {
+/* Osprey (149's member, sign-in us9) posted out — a man with a sign-in under Outgoing. By default SANS: it keeps him on
+   People past its date, as "no outcome" did until his D3164 (3 Dec 26) refused a posting with none */
+function ospreyOut(from: string, outcome: 'overseas' | 'sans' | 'delete' = 'sans') {
   signInAs('kestrel')
   expect(postOut(PID.osprey, from, outcome), `setup: Kestrel posts Osprey (149's member) out from ${from}`).toBe(true)
   reload(); signInAs('kestrel'); notify()
@@ -960,9 +961,11 @@ describe('Pass C — the ring and the landing find him there (R9; D2730 Q4)', ()
    day; the page left open (useVersion redraws it on the store's notify, as the app's own does) */
 describe('Pass C — the day a posting lands, on a page already open (R4, R8; V34)', () => {
   const tomorrow = '2026-07-16'
-  it('Harrier (none), Raven (overseas), Merlin (Delete), Shrike (SANS) out from tomorrow, Heron coming tomorrow — past midnight: no Outgoing, no Incoming, heading and all; Harrier, Shrike and Heron on People, Heron\'s "posting in" gone; Raven archived; Merlin gone', async () => {
+  it('Harrier (none, stored — practice data), Raven (overseas), Merlin (Delete), Shrike (SANS) out from tomorrow, Heron coming tomorrow — past midnight: no Outgoing, no Incoming, heading and all; Harrier, Shrike and Heron on People, Heron\'s "posting in" gone; Raven archived; Merlin gone', async () => {
     signInAs('kestrel')
-    expect(postOut('har9', tomorrow, 'none'), 'setup: Harrier out from tomorrow, no outcome').toBe(true)
+    /* (Harrier's is a posting STORED with no choice: no door makes one since his D3164; one already stored is practice
+       data, D56, still read as before — past its date he stays on People — so it is written with the store) */
+    expect(setPostOut('har9', tomorrow, 'none'), 'setup: Harrier\'s posting from tomorrow stored with no choice (practice data)').toBe(true)
     expect(postOut('rav9', tomorrow, 'overseas'), 'setup: Raven out overseas from tomorrow').toBe(true)
     expect(postOut('mer9', tomorrow, 'delete'), 'setup: Merlin out, Delete, from tomorrow').toBe(true)
     expect(postOut('shr9', tomorrow, 'sans'), 'setup: Shrike out to SANS from tomorrow').toBe(true)
@@ -977,7 +980,7 @@ describe('Pass C — the day a posting lands, on a page already open (R4, R8; V3
     expect([['Harrier', 'Shrike', 'Heron'].every(c => people.includes(c)), people.includes('Raven'), people.includes('Merlin')]).toEqual([true, false, false])
     expect([g.rowIn('[data-testid="acc-groups"]', 'her9')!.querySelector('.od-po'), p.$('#accArchToggle')?.textContent]).toEqual([null, '▸ Archived · 1'])
   })
-  it('Osprey (149\'s member) out from tomorrow, no outcome; his row open under Outgoing, his sign-in changed — past midnight his row is open on People, what was typed kept, counted, no note (R8)', async () => {
+  it('Osprey (149\'s member) out from tomorrow, SANS (no outcome until D3164); his row open under Outgoing, his sign-in changed — past midnight his row is open on People, what was typed kept, counted, no note (R8)', async () => {
     ospreyOut(tomorrow)
     const p = panel(), g = groups(p)
     await g.tap(OUT, PID.osprey)
@@ -1229,7 +1232,7 @@ describe('U5 fix round 2 — Fix B: Refuse on the waiting list beside an open ro
     vi.mocked(HOOKS.toast).mockClear()
     return { p, g }
   }
-  const out = () => expect(postOut(PID.osprey, tomorrow, 'none'), 'setup: Osprey out from tomorrow, no outcome').toBe(true)
+  const out = () => expect(postOut(PID.osprey, tomorrow, 'sans'), 'setup: Osprey out from tomorrow, SANS (no outcome until D3164)').toBe(true)
   it('control — the same day: the row stays open under Outgoing, typing kept, no note', async () => {
     const { p, g } = await setup(out, OUT)
     await p.press(p.$('[data-decline]'))
@@ -1261,7 +1264,7 @@ describe('U5 fix round 2 — Fix B: Refuse on the waiting list beside an open ro
       .toEqual({ open: true, typed: 'osp9x', counted: true, note: 0 })
   })
   it('twin, Outgoing → People by the posting sheet\'s own Undo: Osprey out from 4 Jan, his row open under Outgoing; his posting undone unseen; Refuse — open on People, typing kept, no note', async () => {
-    const { p, g } = await setup(() => expect(postOut(PID.osprey, '2027-01-04', 'none')).toBe(true), OUT)
+    const { p, g } = await setup(() => expect(postOut(PID.osprey, '2027-01-04', 'sans')).toBe(true), OUT)   // (was no outcome — refused since D3164)
     expect(undoPostOut(PID.osprey), 'his posting undone, unseen').toBe(true); reload()
     await p.press(p.$('[data-decline]'))
     expect({ open: !!g.rowIn(PEOPLE_BOX, PID.osprey)?.querySelector('.acc-edit'), typed: typed(p), counted: workOn('userrow'), note: notes('Osprey') })
@@ -1307,7 +1310,7 @@ describe('U5 fix round 2 — Fix B: Refuse on the waiting list beside an open ro
 describe('People empty with no search and no tick — changes at his D3099 and D3127', () => {
   const mako0 = async () => {
     signInAs('mako')
-    expect(postOut(PID.mako, '2027-01-04', 'none'), 'setup: Mako out from 4 Jan, no outcome').toBe(true)
+    expect(postOut(PID.mako, '2027-01-04', 'sans'), 'setup: Mako out from 4 Jan, SANS (no outcome until D3164)').toBe(true)
     reload(); signInAs('mako'); notify()
     const p = panel()
     expect([p.$('.od-head .adm-sub')?.textContent, p.$('[data-group="outgoing"]')?.textContent, (p.$('#accFind') as HTMLInputElement).value, p.$('#accFilter')?.textContent])

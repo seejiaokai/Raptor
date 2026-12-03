@@ -76,7 +76,8 @@ describe('setPostOut', () => {
     expect(p().poArchive).toBeUndefined()              // never posted: no choice recorded
     setPostOut(id, '2026-06-15')                       // default: archive ON
     expect(p().poArchive).toBe(true)
-    setPostOut(id, '2026-06-15', false)                // the custom case: switch off
+    setPostOut(id, '2026-06-15', false)                // the old switch off: the store still writes it (practice data,
+                                                       // D56) — no door makes one since his D3164
     expect(p().poArchive).toBe(false)
     setPostOut(id, null)                               // undo clears the choice too
     expect(p().poArchive).toBeUndefined()
@@ -114,9 +115,12 @@ describe('placing and managing PO from the grid', () => {
     fireEvent.click(screen.getByTestId(`cell-${id}-${day}`))
     expect(screen.queryByTestId('bid-picker')).toBeNull()
     expect(boxValue(screen.getByTestId('postout-date'))).toBe(day)
-    fireEvent.click(screen.getByTestId('postout-overseas'))    // tapped again → none: off the manpower, nothing else
-    expect(p().poArchive).toBe(false)
-    expect(p().poOutcome).toBe('none')
+    /* the lit chip tapped again stays lit (his D3164, replacing D303 — it used to turn the posting into none: off the
+       manpower, nothing else) */
+    fireEvent.click(screen.getByTestId('postout-overseas'))
+    expect(screen.getByTestId('postout-overseas').getAttribute('aria-pressed')).toBe('true')
+    expect(p().poArchive).toBe(true)
+    expect(p().poOutcome).toBe('overseas')
     // An EARLIER date: the tapped day stays struck, so the sheet stays up.
     // (Moving it past the tapped day un-strikes that cell and the sheet
     // rightly gives way to the bid picker — the sheet is derived state.)
@@ -134,11 +138,14 @@ describe('placing and managing PO from the grid', () => {
     fireEvent.click(screen.getByTestId(`cell-${id}-2026-06-15`))
     fireEvent.click(more('bid-postout'))
     pickDate(screen.getByTestId('po-date'), '2026-09-01')
-    fireEvent.click(screen.getByTestId('po-overseas'))         // un-chosen: the custom case, nothing but the posting
+    /* the lit chip tapped again stays lit (his D3164 — it used to un-choose: the custom case, nothing but the posting) */
+    fireEvent.click(screen.getByTestId('po-overseas'))
+    expect(screen.getByTestId('po-overseas').getAttribute('aria-pressed')).toBe('true')
     fireEvent.click(screen.getByTestId('po-confirm'))
     const p = getState().people.find(x => x.id === id)!
     expect(p.to).toBe('2026-08-31')
-    expect(p.poArchive).toBe(false)
+    expect(p.poArchive).toBe(true)
+    expect(p.poOutcome).toBe('overseas')
   })
 
   it("the person's LAST day wears its mark (owner, 19 Aug 26) — the yellow line since his D1728", () => {
@@ -232,7 +239,9 @@ describe('the four posting chips', () => {
     expect(p.to).toBe('2026-06-14')
     expect(p.poOutcome).toBe('delete')
   })
-  it('the Post out sheet: Delete arms a second tap; tapping it again backs out and changes nothing', () => {
+  /* CHANGED 3 Dec 26 by his D3164: the armed Delete is the lit chip, and a lit chip tapped sends nothing — so tapping it
+     again leaves it armed; its card's Cancel backs out (it used to be the armed chip tapped again) */
+  it('the Post out sheet: Delete arms a second tap; tapping it again keeps it armed; Cancel backs out and changes nothing', () => {
     const id = anId()
     setRole('admin')
     setPostOut(id, '2026-06-15', 'overseas')
@@ -244,7 +253,10 @@ describe('the four posting chips', () => {
     expect(p().poOutcome).toBe('overseas')
     expect(screen.getByTestId('postout-line').textContent).toBe('On 15 Jun the app deletes him automatically. Days he flew keep his puck.')
     expect(screen.getByTestId('postout-delete-go')).toBeTruthy()
-    fireEvent.click(screen.getByTestId('postout-delete'))            // the armed chip again: "not that after all"
+    fireEvent.click(screen.getByTestId('postout-delete'))            // the armed (lit) chip again: sends nothing
+    expect(screen.getByTestId('postout-delete-go'), 'still armed').toBeTruthy()
+    expect(p().poOutcome, 'nothing written').toBe('overseas')
+    fireEvent.click(screen.getByTestId('postout-delete-cancel'))     // the card's Cancel: "not that after all"
     expect(screen.queryByTestId('postout-delete-go')).toBeNull()
     expect(p().poOutcome, 'backing out never turns the posting into "nothing else"').toBe('overseas')
     fireEvent.click(screen.getByTestId('postout-delete'))
