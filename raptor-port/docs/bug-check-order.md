@@ -1304,6 +1304,14 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
    checked a day past each kind of posting date — no outcome, SANS, held — not only before it.
 49. **"Rest" decided by clocks (the reads, U6 — Fable F3).** **Lesson:** a clock-decided rule is tested with a run that
    starts late and one that runs past the latest clock.
+50. **A guard that reads the record of changes, tested only on a store already written to (the reads, U6 — R4-1).** The
+   test set-up had always saved the sign-ins, so the first-save shape never ran. **Lesson:** such a guard is tested on a
+   store as the demo first opens, never saved, as well.
+51. **A note kept for "the run" shared by every run (the reads, U6 — R4-2).** Every round-3 hold test used one run.
+   **Lesson:** a note for a run lives on the run, and each fix to a hold is tested with a second press straight after.
+52. **"A press that moves nothing" stubbed with a heading that had somewhere to go (the reads, U6 — R4-3).** **Lesson:**
+   the stub's heading truly has nowhere to go (on its line, or the page at its end), and a scroll with no wheel or key
+   before it (the scrollbar) is tried inside every window a clock leaves open.
 
 ## 8. Making the checks FIND rather than CONFIRM
 
