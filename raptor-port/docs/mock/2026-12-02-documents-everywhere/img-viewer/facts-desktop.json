@@ -1,0 +1,19 @@
+{
+ "pics": [
+  "v-list-range-today-desktop.png",
+  "v-list-range-new-desktop.png",
+  "v-list-half-today-desktop.png",
+  "v-list-half-new-desktop.png",
+  "v-approvals-today-desktop.png",
+  "v-approvals-new-desktop.png"
+ ],
+ "notes": [
+  "list-range-desktop: {\"k\":7,\"n\":10,\"order\":[\"Zenith15 Jun19 JunATT BGrounded — may still work t\",\"Zenith20 JunUpchitMedically up 20 Jun20 Jun 26\",\"Quill6 Jul9 JulOMLMedically down till 9 Jul5 Jul 2\",\"Vector13 JulOMLMedical leave 13 Jul till 13 Jul12 \",\"Grit13 Jul17 JulATT CMedically down till 17 Jul12 \",\"Gambit23 JulOMLMedical leave — grounded till 23 Ju\",\"Cutter1 Dec3 DecLLSierra three days till 3 Dec1 Ja\",\"Cutter7 DecLLKilo one file till 7 Dec1 Jan 26\",\"Cutter9 DecLLLima three files till 9 Dec1 Jan 26\",\"Cutter15 Dec 00:00–12:00LLNovember three files til\"]}",
+  "list-range-desktop: today: {\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Sierra three days · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"foot\":\"Edit inputClose\"}",
+  "list-half-desktop: {\"k\":10,\"n\":10,\"order\":[\"Zenith15 Jun19 JunATT BGrounded — may still work t\",\"Zenith20 JunUpchitMedically up 20 Jun20 Jun 26\",\"Quill6 Jul9 JulOMLMedically down till 9 Jul5 Jul 2\",\"Vector13 JulOMLMedical leave 13 Jul till 13 Jul12 \",\"Grit13 Jul17 JulATT CMedically down till 17 Jul12 \",\"Gambit23 JulOMLMedical leave — grounded till 23 Ju\",\"Cutter1 Dec3 DecLLSierra three days till 3 Dec1 Ja\",\"Cutter7 DecLLKilo one file till 7 Dec1 Jan 26\",\"Cutter9 DecLLLima three files till 9 Dec1 Jan 26\",\"Cutter15 Dec 00:00–12:00LLNovember three files til\"]}",
+  "list-half-desktop: today: {\"title\":\"Cutter · LL · Dec 15\",\"sub\":\"local leave — November three files · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"foot\":\"Edit inputClose\"}",
+  "approvals-desktop: lines with files: [\"RangerIPLLMon 21 Dec ›1 day10.5P273 Dec 11:19Appro\",\"RangerIPLLWed 23 Dec ›1 day10.5P273 Dec 11:193Appr\"]",
+  "approvals-desktop: today: {\"title\":\"Ranger · LL · Dec 23\",\"sub\":\"local leave · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"foot\":\"Close\"}"
+ ],
+ "errs": []
+}

@@ -1,0 +1,19 @@
+{
+ "pics": [
+  "v-list-range-today-phone.png",
+  "v-list-range-new-phone.png",
+  "v-list-half-today-phone.png",
+  "v-list-half-new-phone.png",
+  "v-approvals-today-phone.png",
+  "v-approvals-new-phone.png"
+ ],
+ "notes": [
+  "list-range-phone: {\"k\":7,\"n\":10,\"order\":[\"till 19 JunZenithATT BGrounded — may still work\",\"All dayZenithUpchitMedically up 20 Jun\",\"till 9 JulQuillOMLMedically down\",\"till 17 JulGritATT CMedically down\",\"All dayVectorOMLMedical leave 13 Jul\",\"All dayGambitOMLMedical leave — grounded\",\"till 3 DecCutterLLSierra three days\",\"All dayCutterLLKilo one file\",\"All dayCutterLLLima three files\",\"AMCutterLLNovember three files\"]}",
+  "list-range-phone: today: {\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Sierra three days · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"foot\":\"Edit inputClose\"}",
+  "list-half-phone: {\"k\":10,\"n\":10,\"order\":[\"till 19 JunZenithATT BGrounded — may still work\",\"All dayZenithUpchitMedically up 20 Jun\",\"till 9 JulQuillOMLMedically down\",\"till 17 JulGritATT CMedically down\",\"All dayVectorOMLMedical leave 13 Jul\",\"All dayGambitOMLMedical leave — grounded\",\"till 3 DecCutterLLSierra three days\",\"All dayCutterLLKilo one file\",\"All dayCutterLLLima three files\",\"AMCutterLLNovember three files\"]}",
+  "list-half-phone: today: {\"title\":\"Cutter · LL · Dec 15\",\"sub\":\"local leave — November three files · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"foot\":\"Edit inputClose\"}",
+  "approvals-phone: lines with files: [\"RangerIPLL21 Dec ›ApproveRefuse1 day10.5P273 Dec 1\",\"RangerIPLL23 Dec ›3ApproveRefuse1 day10.5P273 Dec \"]",
+  "approvals-phone: today: {\"title\":\"Ranger · LL · Dec 23\",\"sub\":\"local leave · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"foot\":\"Close\"}"
+ ],
+ "errs": []
+}

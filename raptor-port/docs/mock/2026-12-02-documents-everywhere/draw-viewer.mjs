@@ -1,0 +1,245 @@
+// 3 Dec 26, chat 235 — his D3137 and D3138 drawn on the real app, beside today's look: the document viewer's top line with
+// the leave's dates and number of days ("Cutter · LL · 1–3 Dec · 3 days"), and, opened from a list (the Inputs list,
+// Approvals), "‹ Previous" and "Next ›" at its foot going through that list's inputs that have files ("Input 2 of 4"),
+// the top arrows still stepping one input's own files. Before each "new" picture the page is changed in the browser only;
+// nothing under raptor-port/src changes. Entries are filed by the test bridge's Inputs writer and their files attached in
+// each entry's own window, as draw-docs.mjs does; Ranger's bids with files are placed by his own war window. Run from
+// raptor-port/, one size a process:
+//   node docs/mock/2026-12-02-documents-everywhere/draw-viewer.mjs --size p|d --url http://localhost:4235/
+process.env.RC_LIB = '1'
+import path from 'node:path'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const R = await import('../2026-11-27-war-window-states/rollcall-today.mjs')
+const { PW, PHONE, sleep, press, tap, closeAll, signIn, toWar, CUT, RAN } = R
+const IMG = path.join(HERE, 'img-viewer')
+mkdirSync(IMG, { recursive: true })
+const DEV = PHONE ? 'phone' : 'desktop'
+
+const CSS = `
+.cd-tag{position:fixed;z-index:99999;font:700 12px/18px system-ui,sans-serif;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#FFD60A;color:#000;text-align:center;box-sizing:border-box;pointer-events:none}
+.cd-mark{outline:2px dashed #FFD60A !important;outline-offset:2px;border-radius:6px}
+*{scroll-behavior:auto !important}
+/* the proposal: Previous / Next across the list's inputs, its count between them */
+.vn-nav{display:inline-flex;align-items:center;gap:8px}
+.vn-count{font-size:13px;color:var(--ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.airpop-foot.vn-on{flex-wrap:wrap;row-gap:10px}
+.airpop-foot.vn-on .vn-nav.own{flex:1 1 100%;justify-content:space-between}
+`
+async function style(p) { await p.addStyleTag({ content: CSS }) }
+
+const pdf = w => Buffer.from(`%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 400]>>endobj\n% ${w}\ntrailer<</Root 1 0 R>>\n%%EOF`)
+let PNG = null
+const F = {}
+function makeFiles() {
+  const P = (name, w) => ({ name, mimeType: 'application/pdf', buffer: pdf(w) })
+  const I = name => ({ name, mimeType: 'image/png', buffer: PNG })
+  F.one = [P('Leave approval Cutter 1 Dec 2026 dental appointment.pdf', 'a')]
+  F.three = [P('Leave approval Cutter 1 Dec 2026 dental appointment.pdf', 'a'), I('Dental clinic appointment slip.jpg'), P('MC.pdf', 'b')]
+}
+
+async function mark(p, list) {
+  return p.evaluate(list => {
+    document.querySelectorAll('.cd-tag').forEach(t => t.remove()); document.querySelectorAll('.cd-mark').forEach(e => e.classList.remove('cd-mark'))
+    for (const [sel, text] of list) {
+      const e = [...document.querySelectorAll(sel)].find(x => x.getBoundingClientRect().width > 0); if (!e) continue
+      e.classList.add('cd-mark')
+      const r = e.getBoundingClientRect(), t = document.createElement('span'); t.className = 'cd-tag'; t.textContent = text; document.body.appendChild(t)
+      t.style.left = Math.max(2, r.left - 8) + 'px'; t.style.top = Math.max(2, r.top - 8) + 'px'
+    }
+  }, list)
+}
+const pics = [], notes = []
+const note = (k, s) => { notes.push(`${k}-${DEV}: ${s}`); console.log('  NOTE', k, s) }
+async function clip(p, name) {
+  await sleep(350)
+  const file = `${name}-${DEV}.png`
+  const box = await p.evaluate(() => {
+    const els = [document.querySelector('#docViewPop .docviewbox'), ...document.querySelectorAll('.cd-tag')].filter(Boolean)
+    const rs = els.map(e => e.getBoundingClientRect())
+    const x = Math.max(0, Math.min(...rs.map(r => r.left)) - 6), y = Math.max(0, Math.min(...rs.map(r => r.top)) - 6)
+    return { x, y, width: Math.min(innerWidth, Math.max(...rs.map(r => r.right)) + 6) - x, height: Math.min(innerHeight, Math.max(...rs.map(r => r.bottom)) + 6) - y }
+  })
+  await p.screenshot({ path: path.join(IMG, file), clip: box })
+  pics.push(file); console.log('  picture', file, Math.round(box.width) + 'x' + Math.round(box.height))
+}
+const facts = async p => p.evaluate(() => {
+  const t = s => (document.querySelector(s)?.textContent || '').trim()
+  return { title: t('#docViewTitle'), sub: t('.docview-sub'), count: t('.docview-count'), foot: t('#docViewPop .airpop-foot') }
+})
+async function closeViewer(p) {
+  for (let i = 0; i < 2; i++) {
+    const up = await p.evaluate(() => { const e = document.querySelector('#docViewPop'); return !!e && !e.hidden })
+    if (!up) return
+    const b = p.locator('#docViewDone:visible, #docViewClose:visible').first()
+    if (await b.count()) await press(p, b); else await p.keyboard.press('Escape')
+    await sleep(350)
+  }
+}
+async function step(name, fn) {
+  console.log(`\n== ${name}`)
+  try { await fn() } catch (e) { console.log('  STEP FAILED', name, String(e.message || e).split('\n')[0]); notes.push(`${name}-${DEV}: FAILED ${String(e.message || e).split('\n')[0]}`) }
+}
+
+/* ---- the proposal, drawn into the open viewer ---- */
+async function propose(p, title, k, n) {
+  await p.evaluate(([title, k, n, PHONE]) => {
+    /* beside the app's own nodes, never rewriting them: React removes its own on close (a rewritten one broke the page) */
+    const t0 = document.querySelector('#docViewTitle')
+    t0.style.display = 'none'
+    const t1 = document.createElement('b'); t1.className = 'vn-title'; t1.textContent = title; t0.after(t1)
+    const foot = document.querySelector('#docViewPop .airpop-foot')
+    foot.querySelectorAll('.vn-nav, .vn-spacer').forEach(e => e.remove())
+    const nav = document.createElement('span'); nav.className = 'vn-nav' + (PHONE ? ' own' : '')
+    nav.innerHTML = `<button type="button" class="abtn"${k <= 1 ? ' disabled' : ''}>‹ Previous</button><span class="vn-count">Input ${k} of ${n}</span><button type="button" class="abtn"${k >= n ? ' disabled' : ''}>Next ›</button>`
+    foot.classList.add('vn-on')
+    if (PHONE) foot.prepend(nav)
+    else {
+      /* desktop: in the middle of the foot, between Edit input and Close */
+      const spacer = [...foot.children].find(c => c.tagName === 'SPAN' && c.style.flex)
+      if (spacer) { spacer.before(nav); const s2 = document.createElement('span'); s2.className = 'vn-spacer'; s2.style.flex = '1'; nav.before(s2) } else foot.appendChild(nav)
+    }
+  }, [title, k, n, PHONE])
+}
+async function unpropose(p) {
+  await p.evaluate(() => {
+    document.querySelectorAll('.vn-title, .vn-nav, .vn-spacer').forEach(e => e.remove())
+    const t0 = document.querySelector('#docViewTitle'); if (t0) t0.style.display = ''
+    document.querySelector('#docViewPop .airpop-foot')?.classList.remove('vn-on')
+  })
+}
+
+/* ---- the Inputs page ---- */
+const WIN = '[data-testid="win-inputedit"]'
+async function toInputs(p) { await p.evaluate(() => window.go('inputs')); await sleep(1200) }
+async function toList(p) {
+  await toInputs(p)
+  if (await p.locator('#inMemberMode[aria-pressed="false"], #inMemberMode[aria-selected="false"]').count()) { await press(p, '#inMemberMode'); await sleep(500) }
+  if (await p.locator('#inListBtn[aria-pressed="false"]').count()) { await press(p, '#inListBtn'); await sleep(600) }
+  if (await p.locator('#inRangeBtn:visible').count()) {
+    if (!(await p.locator('#inRangePop:visible').count())) await press(p, '#inRangeBtn')
+    await sleep(300)
+    if (await p.locator('#inRangeAll:visible').count()) { await press(p, '#inRangeAll'); await sleep(400) }
+    await p.keyboard.press('Escape').catch(() => {}); await sleep(200)
+  }
+}
+const LINE = PHONE ? '.icard' : '#inBody tr'
+const CLIP = PHONE ? '.icard-doc' : '.rclip'
+async function openInput(p, word) {
+  await toList(p)
+  const line = p.locator(LINE).filter({ hasText: word }).first()
+  await line.scrollIntoViewIfNeeded()
+  if (PHONE) await press(p, line.locator('.icard-open').first())
+  else {
+    const nameBtn = line.locator('td').first().locator('button').first()
+    if (await nameBtn.count()) await press(p, nameBtn); else await press(p, line.locator('td').first())
+  }
+  await p.locator(WIN).waitFor({ timeout: 8000 }); await sleep(500)
+}
+async function saveWindow(p) {
+  await press(p, '#inpEditSave'); await sleep(700)
+  for (const s of ['[data-testid="oilconf"] [data-testid="oil-no"]', '[data-testid="oilconf"] [data-testid="oil-none"]']) if (await p.locator(s + ':visible').count()) { await press(p, s); await sleep(400) }
+  if (await p.locator(`${WIN}:visible`).count()) { console.log('  window still open after Save'); await p.keyboard.press('Escape'); await sleep(300) }
+}
+/* where an input stands among the List's lines that carry a paperclip, in the List's order */
+async function listPlace(p, word) {
+  return p.evaluate(([LINE, CLIP, word]) => {
+    const lines = [...document.querySelectorAll(LINE)].filter(l => l.getBoundingClientRect().height > 0 && l.querySelector(CLIP))
+    return { k: lines.findIndex(l => l.textContent.includes(word)) + 1, n: lines.length, order: lines.map(l => l.textContent.trim().replace(/\s+/g, ' ').slice(0, 50)) }
+  }, [LINE, CLIP, word])
+}
+
+const E = {
+  range: { d: 'Dec 1', end: 'Dec 3', rmk: 'Sierra three days', title: 'Cutter · LL · 1–3 Dec · 3 days' },
+  one: { d: 'Dec 7', rmk: 'Kilo one file' },
+  three: { d: 'Dec 9', rmk: 'Lima three files' },
+  half: { d: 'Dec 15', rmk: 'November three files', title: 'Cutter · LL · 15 Dec AM · ½ day' },
+}
+
+async function setup(ctx) {
+  const p = await ctx.newPage(); p.setDefaultTimeout(10000)
+  await signIn(p, 'ad', 'a'); await style(p)
+  PNG = await p.screenshot({ clip: { x: 0, y: 0, width: PHONE ? 400 : 600, height: PHONE ? 520 : 780 }, type: 'png' })
+  makeFiles()
+  await toWar(p)
+  await step('setup: December open', async () => {
+    await press(p, '[data-testid="open-chip"]'); await p.waitForSelector('[data-testid="open-dates"]')
+    if ((await p.locator('[data-testid="od-month-2026-12"]').getAttribute('aria-pressed')) !== 'true') { await press(p, '[data-testid="od-month-2026-12"]'); await sleep(500) }
+    await press(p, '[data-testid="open-dates-close"]'); await sleep(400)
+  })
+  await step('setup: entries filed', async () => {
+    const f = o => p.evaluate(o => window.fileInput(o), o)
+    await f({ person: CUT, date: E.range.d, endDate: E.range.end, yr: 2026, type: 'LL', remarks: E.range.rmk, allday: true })
+    for (const k of ['one', 'three']) await f({ person: CUT, date: E[k].d, yr: 2026, type: 'LL', remarks: E[k].rmk, allday: true })
+    await f({ person: CUT, date: E.half.d, yr: 2026, type: 'LL', remarks: E.half.rmk, allday: false, half: 'am', s: 0, e: 720 })
+    await sleep(800)
+  })
+  for (const [k, files] of [['range', F.three], ['one', F.one], ['three', F.three], ['half', F.three]]) {
+    await step(`setup: attach to "${E[k].rmk}"`, async () => { await openInput(p, E[k].rmk); await p.locator(`${WIN} .docfield input[type=file]`).first().setInputFiles(files); await sleep(600); await saveWindow(p) })
+  }
+  await sleep(800); await p.close()
+  /* Ranger's two bids with files, for Approvals */
+  const m = await ctx.newPage(); m.setDefaultTimeout(10000)
+  await signIn(m, 'us', 'us'); await style(m); await toWar(m)
+  await step('setup: Ranger bids 21 and 23 Dec with files', async () => {
+    for (const [iso, files] of [['2026-12-21', F.one], ['2026-12-23', F.three]]) {
+      await tap(m, RAN, iso)
+      await m.locator('[data-testid="bid-picker"] .docfield input[type=file]').first().setInputFiles(files); await sleep(600)
+      await press(m, '[data-testid="bid-picker"] [data-testid="bid-LL"]'); await sleep(900); await closeAll(m)
+    }
+  })
+  await sleep(800); await m.close()
+}
+
+async function shoot(ctx) {
+  const p = await ctx.newPage(); p.setDefaultTimeout(10000)
+  await signIn(p, 'ad', 'a'); await style(p)
+  /* the Inputs list's paperclip: a leave of several days, and a half day */
+  for (const k of ['range', 'half']) await step(`list ${k}`, async () => {
+    await toList(p)
+    const place = await listPlace(p, E[k].rmk); note(`list-${k}`, JSON.stringify(place))
+    const line = p.locator(LINE).filter({ hasText: E[k].rmk }).first()
+    await line.scrollIntoViewIfNeeded(); await press(p, line.locator(CLIP).first()); await sleep(800)
+    note(`list-${k}`, 'today: ' + JSON.stringify(await facts(p)))
+    await mark(p, [['#docViewTitle', '1'], ['#docViewPop .airpop-foot', '2']])
+    await clip(p, `v-list-${k}-today`)
+    await mark(p, [])
+    await propose(p, E[k].title, place.k, place.n)
+    await mark(p, [['#docViewTitle', '1'], ['.vn-nav', '2'], ['.vn-title', '1']])
+    await clip(p, `v-list-${k}-new`)
+    await mark(p, []); await unpropose(p); await closeViewer(p)
+  })
+  /* Approvals: Ranger's bid of 23 Dec with three files */
+  await step('approvals', async () => {
+    await toWar(p)
+    await press(p, '[data-testid="lw-tab-approvals"]'); await sleep(1200)
+    const order = await p.evaluate(() => [...document.querySelectorAll('[data-testid^="appr-line-"]')].filter(l => l.querySelector('.appr-clip')).map(l => l.textContent.trim().replace(/\s+/g, ' ').slice(0, 50)))
+    note('approvals', 'lines with files: ' + JSON.stringify(order))
+    const k = order.findIndex(t => /23 Dec/.test(t)) + 1
+    const line = p.locator(`[data-testid="appr-line-${RAN}"]`).filter({ hasText: '23 Dec' }).first()
+    await line.scrollIntoViewIfNeeded(); await press(p, line.locator('.appr-clip')); await sleep(800)
+    note('approvals', 'today: ' + JSON.stringify(await facts(p)))
+    await mark(p, [['#docViewTitle', '1'], ['#docViewPop .airpop-foot', '2']])
+    await clip(p, 'v-approvals-today')
+    await mark(p, [])
+    await propose(p, 'Ranger · LL · 23 Dec · 1 day', Math.max(1, k), Math.max(order.length, 1))
+    await mark(p, [['#docViewTitle', '1'], ['.vn-nav', '2'], ['.vn-title', '1']])
+    await clip(p, 'v-approvals-new')
+    await mark(p, []); await unpropose(p); await closeViewer(p)
+  })
+  await p.close()
+}
+
+const browser = await PW.chromium.launch()
+const ctx = await browser.newContext(PHONE
+  ? { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
+  : { viewport: { width: 1536, height: 864 }, deviceScaleFactor: 2 })
+const errs = []
+ctx.on('page', pg => { pg.on('pageerror', e => errs.push('PAGEERROR ' + e.message)) })
+try { await setup(ctx); await shoot(ctx); console.log('\nDONE') } catch (e) { console.log('FAILED', String(e.message || e).split('\n')[0]) }
+finally {
+  writeFileSync(path.join(IMG, `facts-${DEV}.json`), JSON.stringify({ pics, notes, errs }, null, 1))
+  console.log('pictures:', pics.length, '| errors:', errs.length, errs.slice(0, 6))
+  await browser.close()
+}
