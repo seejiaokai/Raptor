@@ -2725,10 +2725,19 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      the glide (4 of 4 tries at the top). A pick with no glide running finds the page at the top and asks nothing more.
      The top asked again belongs to the pick alone: his own wheel, finger or key, or a jump pressed (`openFold`), inside
      those two frames is newer and cancels it (the narrow read's Astra 1, chat 248). */
+  /* …AND ONLY THE LANDING THAT CAME WITH THE PICK HOLDS IT BACK (Fable's N2, the read of 4 Dec 26): the test was "a ring is
+     on", and a bell landing's ring stays on six seconds — so a squadron picked BY HAND within them stood where the last
+     list was scrolled, and when the ring ended the effect ran again with the squadron unchanged and never scrolled. Now it
+     is the ring's tap new on this draw (its `seq` unlike the one this effect last saw), as "Edit on 142 →" brings it in the
+     same draw as its pick; a landing that comes a draw after a pick that waited (a save, the Tracker's question) changes
+     `ringSeq`, so the cleanup below stops the pick's two frames before the landing's own scroll to his row. */
+  const ringBefore = useRef(ringSeq)
   useEffect(() => {
     const was = unitBefore.current
     unitBefore.current = unit
-    if (was === unit || !shown || ringPid) return
+    const ringWas = ringBefore.current
+    ringBefore.current = ringSeq
+    if (was === unit || !shown || (ringSeq && ringSeq !== ringWas)) return
     if (window.scrollY) window.scrollTo(0, 0)
     /* (his own scroll by the jumps' one rule — a wheel or finger aimed at the page, a key that scrolls it, never a letter
        typed or Shift: the second round's narrow read, Astra 1 and the fresh Opus; the stop, which a jump press calls
@@ -2747,7 +2756,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
       pickFrame.current = requestAnimationFrame(() => { stop(); again() })
     })
     return stop
-  }, [unit, shown, ringPid])
+  }, [unit, shown, ringSeq])
   return (
     <>
       {p.jumpsAt && wide && createPortal(

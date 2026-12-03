@@ -1,5 +1,10 @@
 # The file map — where each source file lives and what it does
 
+5 Dec 26 on `claude/msq-s2-u6c-242` (Fable's read, N1 and N2). **Changed:** `src/ui/UsersPanel.tsx` (the pick's scroll
+to the top is held back only by a landing's ring new on that draw — `ringBefore` — never by a ring still on), the tests
+`src/ui/msq-s2-u6c-cards.test.tsx`, `src/leavewar/postout-outcomes.test.ts` and `src/leavewar/postout-takeback.test.ts`
+(a ran SANS posting changed on its date to Overseas Sqn or Delete, and the "now SANS" line taken back).
+
 5 Dec 26 on `claude/msq-s2-u6c-242` (chat 248 — the FULL check's fixes F-1, F-2 and Fable's F2). **New:** the probes
 `scripts/handpass/n244/f/x248-j77probe.mjs` (every scroll asked when a squadron is picked mid-glide; `X=instant` tries
 the top asked again) and `x248-f86cprobe.mjs` (the scroll and scrollend events of a row's slide against a jump pressed

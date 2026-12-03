@@ -345,6 +345,21 @@ describe('a posting that ran, then changed on its Post out sheet (his D1710)', (
     expect(poLines('rocky').map(words)).toEqual(['Ranger · Mon 20 Jul / Posted out · now SANS'])
     expect(unreadPo('rocky'), 'both lines unread').toBe(2)
   })
+  /* Fable's read of 4 Dec 26, N1: the twin of the case above, the other way round — the turned SANS → none case no longer
+     says that a ran SANS posting given another choice takes its "now SANS" line back */
+  it('another outcome on the same date (SANS → Overseas Sqn), read: the "now SANS" line taken back; the new outcome runs and tells, unread', () => {
+    expect(postOut('bane', PO, 'sans')).toBe(true)
+    reach(); runPoOutcomes()
+    hexReads()
+    expect(postOut('bane', PO, 'overseas')).toBe(true)
+    runPoOutcomes()
+    expect(P('bane').san, 'the SANS tick lifted').toBeFalsy()
+    expect(P('bane').archived, 'archived on his date').toBe(true)
+    expect(backLines('rocky').map(drawn)).toEqual(['Ranger · Mon 20 Jul / ~~Posted out · now SANS~~ · taken back · Saber'])
+    expect(poLines('rocky').map(words)).toEqual(['Ranger · Mon 20 Jul / Posted out · archived, account suspended'])
+    expect(unreadPo('rocky'), 'both lines unread').toBe(2)
+    expect(backLines('stiff'), 'Saber changed it: he is told nothing').toEqual([])
+  })
   /* CHANGED 3 Dec 26 by his D3164: a posting stored with no choice (practice data, D56) is no longer moved as it stands —
      the door refuses a move that keeps no choice; moved with a chip picked (Overseas Sqn), its worked-out line is taken back */
   it('off the manpower (stored with no choice, practice data), read, its date moved: with no choice refused (D3164), nothing touched; with Overseas Sqn picked, the worked-out line is taken back', () => {

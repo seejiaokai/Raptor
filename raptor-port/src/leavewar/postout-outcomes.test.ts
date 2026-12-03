@@ -206,6 +206,38 @@ describe('PO9 — SANS: he becomes SANS on the date (D283)', () => {
     expect(P('rocky').san).toBe(true)
     expect(getState().postOuts.rocky.poOutcome).toBe('sans')
   })
+  /* Fable's read of 4 Dec 26, N1: the cases above that once changed a ran posting to "none" became refusals (his
+     D3164), so nothing said any more that a posting which RAN, given ANOTHER choice on its date, takes back what it
+     made and runs the new one. These three say it (Fable's proof 3, which passed against the same code). */
+  it('a SANS posting that ran, changed ON its date to Overseas Sqn: the SANS tick lifted, he is archived', () => {
+    expect(postOut('rocky', TODAY, 'sans')).toBe(true)
+    expect(P('rocky').san).toBe(true)
+    expect(postOut('rocky', TODAY, 'overseas')).toBe(true)
+    raptorNotify()
+    expect(P('rocky').san, 'the posting’s SANS tick taken back').toBeFalsy()
+    expect(P('rocky').sanBy).toBeUndefined()
+    expect(P('rocky').archived, 'the new choice ran: archived').toBe(true)
+    expect(P('rocky').archivedBy).toBe('po')
+    expect(getState().postOuts.rocky?.poOutcome).toBe('overseas')
+  })
+  it('a SANS posting that ran, changed ON its date to Delete: he is gone', () => {
+    expect(postOut('rocky', TODAY, 'sans')).toBe(true)
+    expect(P('rocky').san).toBe(true)
+    expect(postOut('rocky', TODAY, 'delete')).toBe(true)
+    raptorNotify()
+    expect(P('rocky')?.san, 'the posting’s SANS tick taken back').toBeFalsy()
+    expect(P('rocky')?.deleted, 'the new choice ran: deleted').toBe(true)
+    expect(war('rocky')!.gone).toBe(true)
+  })
+  it('an Overseas Sqn posting still to come, changed to SANS with today’s date: he is SANS, not archived', () => {
+    expect(postOut('rocky', '2026-07-20', 'overseas')).toBe(true)
+    expect(P('rocky').archived).toBeFalsy()
+    expect(postOut('rocky', TODAY, 'sans')).toBe(true)
+    raptorNotify()
+    expect(P('rocky').san).toBe(true)
+    expect(P('rocky').sanBy).toBe('po')
+    expect(P('rocky').archived, 'the Overseas Sqn posting never ran').toBeFalsy()
+  })
 })
 
 /* FROM THE WALK'S SCENARIOS (Fable, 27 Sep 26) — three the builder's tests did not reach. */

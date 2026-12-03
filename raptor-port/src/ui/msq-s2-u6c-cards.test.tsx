@@ -22,6 +22,7 @@ import { notify } from '../state/store'
 import { archivePerson, restoreArchivedPerson, postOut } from '../leavewar/sync'
 import { pickSquadron } from '../state/pick'
 import { clearAdminOpen } from '../state/view'
+import { openAdminUsers } from './adminopen'
 import { usersView, NO_FILTER } from './usersfilter-model'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -580,5 +581,45 @@ describe('Fable\'s F2 (Astra\'s 1) — "Outgoing" inside another squadron\'s fol
     expect(outBtn()!.getAttribute('aria-expanded'), 'folded during the search').toBe('false')
     await type('')
     expect([openRow(), outBtn()?.getAttribute('aria-expanded')], 'the row closed, his fold kept').toEqual([null, 'false'])
+  })
+})
+
+/* FABLE'S N2 (the read of 4 Dec 26, chat 248): the pick's scroll to the top was skipped whenever a bell landing's ring was
+   on — and the ring stays on six seconds, so a squadron picked BY HAND within them stood where the last list was scrolled
+   (and when the ring ended, the effect ran again with the squadron unchanged and never scrolled). Only the landing that
+   comes WITH the pick ("Edit on 142 →" — its ring brings his row to the screen's middle) keeps the page from the top. */
+describe('Fable N2 — a squadron picked by hand while a landing\'s ring is still on opens at its top', () => {
+  it('a landing rings Ranger on 142; within its six seconds 149 is picked by hand: the top is asked', async () => {
+    moving149()
+    signInAs('saber')
+    layout(PEOPLE_PLACE, { y: 900 })
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    const to: unknown[][] = []
+    window.scrollTo = ((...x: unknown[]) => { to.push(x); (window as any).scrollY = 0 }) as typeof window.scrollTo
+    const a = admin()
+    await act(async () => { openAdminUsers({ person: 'bane' }) })
+    expect(a.$('.acc-row.acc-ring[data-person="bane"]'), 'premise: Ranger ringed').not.toBeNull()
+    ;(window as any).scrollY = 900
+    to.length = 0
+    await act(async () => { await pickSquadron('u149'); notify() })
+    expect(to, 'opened at its top').toEqual([[0, 0]])
+  })
+  it('pin: "Edit on 142 →" — a landing that comes WITH the pick — asks no scroll to the top', async () => {
+    signInAs('saber')
+    await act(async () => { await pickSquadron('u149'); notify() })
+    layout(PEOPLE_PLACE, { y: 900 })
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    const to: unknown[][] = []
+    window.scrollTo = ((...x: unknown[]) => { to.push(x); (window as any).scrollY = 0 }) as typeof window.scrollTo
+    const a = admin()
+    await a.press(a.$('#accOtherList .acc-row[data-person="prowler"] .acc-tap'))
+    const link = a.$('#accOtherList .acc-edit #accEdEditOn')
+    expect(link?.textContent, 'premise: Hunter\'s row open on 149').toBe('Edit on 142 →')
+    ;(window as any).scrollY = 900
+    to.length = 0
+    await a.press(link)
+    expect(a.$('.acc-row.acc-ring[data-person="prowler"]'), 'premise: 142 picked, Hunter ringed').not.toBeNull()
+    await act(async () => { await new Promise(r => setTimeout(r, 60)) })
+    expect(to).toEqual([])
   })
 })

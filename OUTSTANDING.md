@@ -538,9 +538,11 @@ sheet `raptor-port/docs/handpass/2026-12-04-msq-s2-u6c.md` §9, §15). **Filed f
 (N1) add to `postout-outcomes.test.ts` three cases — a SANS posting that ran, changed ON its date to Overseas Sqn (tick
 lifted, archived) and to Delete (gone); an Overseas Sqn ahead changed to SANS today — and to `postout-takeback.test.ts` the
 bell-line twin (the "now SANS" line taken back on a change to Overseas Sqn): the code is right (Fable's proof 3 passed),
-the turned tests stopped saying so; (N2) a squadron picked by hand within the six seconds a bell landing's ring stays on
+the turned tests stopped saying so — DONE 5 Dec 26, the commit "Chat 248 night: Fable's N1 and N2" (all four cases
+passed first time); (N2) a squadron picked by hand within the six seconds a bell landing's ring stays on
 does not open at its top (`UsersPanel.tsx`, the pick effect's `|| ringPid`) — test the landing that came WITH the pick
-(the ring's `seq` new on this draw), not the ring being on. **Left:** the second round's narrow read if not named done in
+(the ring's `seq` new on this draw), not the ring being on — DONE 5 Dec 26, the same commit (seen failing first,
+`msq-s2-u6c-cards.test.tsx` "Fable N2"). **Left:** the second round's narrow read if not named done in
 §14/§15, the merge into S2 and the batch, SHOW HIM to him with pictures.
 
 ### [PO-NEED-OUTCOME] No posting out with nothing picked (his D3164, 3 Dec 26, chat 238 — replacing D303) — OPEN
