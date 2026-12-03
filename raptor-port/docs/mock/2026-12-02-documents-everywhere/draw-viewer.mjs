@@ -18,7 +18,10 @@ const R = await import('../2026-11-27-war-window-states/rollcall-today.mjs')
 const { PW, PHONE, sleep, press, tap, closeAll, signIn, toWar, CUT, RAN } = R
 const IMG = path.join(HERE, 'img-viewer')
 mkdirSync(IMG, { recursive: true })
-const DEV = PHONE ? 'phone' : 'desktop'
+/* VW=375 (chat 242, his "Will there be issues for other phone sizes?"): a smaller iPhone's width (the mini / SE); NOCLOSE=1
+   (his "Or do we need close? since theres a X at the top"): the last row without Close, the ✕ at the top closing */
+const VW = Number(process.env.VW || 0), NOCLOSE = process.env.NOCLOSE === '1'
+const DEV = (PHONE ? 'phone' : 'desktop') + (VW ? VW : '') + (NOCLOSE ? '-noclose' : '')
 /* `--only E` (chat 242): draw only his question E's pictures; the setup still runs */
 const ONLY = (i => i > 0 ? process.argv[i + 1] : null)(process.argv.indexOf('--only'))
 
@@ -562,6 +565,90 @@ async function shoot(ctx) {
     await p.evaluate(() => { document.querySelectorAll('.vf-b').forEach(e => e.remove()); document.querySelectorAll('.vf-gone').forEach(e => e.classList.remove('vf-gone')); document.querySelectorAll('#docViewPop .airpop-foot button').forEach(b => b.removeAttribute('style')); const f = document.querySelector('#docViewPop .airpop-foot'); if (f) f.removeAttribute('style') })
     await closeViewer(p); await p.keyboard.press('Escape').catch(() => {}); await sleep(300)
   })
+  /* A2: his idea (3 Dec, chat 242, "Can we allow editing of all within reach of the 2nd picture?"): the file window opened
+     from a list carries ＋ Add file and Remove file itself, for whoever may change that input, beside Edit input — S's one
+     width for every button; Add over Previous and Remove over Next, on a phone and a desktop alike (lesson 28). */
+  if (ONLY === 'A2') await step('A2', async () => {
+    await toList(p)
+    const place = await listPlace(p, E.range.rmk)
+    const line = p.locator(LINE).filter({ hasText: E.range.rmk }).first()
+    await line.scrollIntoViewIfNeeded(); await press(p, line.locator(CLIP).first()); await sleep(800)
+    await propose(p, E.range.title, place.k, place.n)
+    await boxTitle(p, 'Cutter', 'LL', 'll', E.range.title.split(' · ').slice(2).join(' · '), 'local leave'); await puckName(p, CUT)
+    await fileButtons(p, 'foot')
+    await p.evaluate(ADD_HTML => { const a = [...document.querySelectorAll('#docViewPop .abtn')].find(b => b.textContent === '＋ Add file'); if (a) a.innerHTML = ADD_HTML }, ADD_HTML)
+    const FLOOR = await footWords(p)
+    note('A2', 'size: ' + JSON.stringify(await oneSize(p, '#docViewPop .airpop-foot button', FLOOR)))
+    note('A2', 'place: ' + JSON.stringify(await p.evaluate(PHONE => {
+      const R = e => e.getBoundingClientRect(), foot = document.querySelector('#docViewPop .airpop-foot')
+      const edit = document.querySelector('#docViewEdit'), done = document.querySelector('#docViewDone')
+      foot.style.columnGap = '0px'; if (edit) edit.style.marginRight = 'auto'; if (done) done.style.marginLeft = 'auto'
+      document.querySelectorAll('.vf-sp').forEach(s => s.remove())
+      const row = document.querySelector('.vf-row'); row.style.justifyContent = 'flex-start'; row.style.columnGap = '0px'
+      /* the desktop's nav is centred on the bottom row by the drawing's own rule; its vertical place was set for the old row */
+      const nav = document.querySelector('.vn-nav'); if (nav && !PHONE) nav.style.top = (R(done).top + R(done).height / 2 - R(foot).top) + 'px'
+      const [prev, next] = [...nav.querySelectorAll('button')], a = row.children[0], r = row.children[1]
+      a.style.transform = `translateX(${R(prev).left - R(a).left}px)`; r.style.transform = `translateX(${R(next).left - R(r).left}px)`
+      return { addOverPrev: Math.round(R(a).left - R(prev).left), removeOverNext: Math.round(R(r).left - R(next).left) }
+    }, PHONE)))
+    note('A2', 'after: ' + JSON.stringify(await symMeasure(p)))
+    await mark(p, [['.vf-row', '1']])
+    await clip(p, 'v-A2')
+    await mark(p, []); await unpropose(p); await closeViewer(p)
+  })
+  /* C3: his question (3 Dec, chat 242, sending C2's phone picture: "Perhaps this is the solution for all windows? from all
+     scenarios?"): one file window everywhere, the last row Edit input · ＋ Add · Remove · Close (his short words), each
+     button there only for whoever may use it; ‹ Previous / Next › a row of their own on a desktop too, so a phone and a
+     desktop match (lesson 28) and the last row has its whole width. One width where four fit (the row's longest word),
+     else each its own width; the gaps equal either way. Two pictures a size: from a list (may change), and from the input's
+     own window (no Edit input, no Previous / Next). */
+  const ADD_SHORT = '<span style="display:inline-block;line-height:1;margin-right:5px">＋</span><span>Add</span>'
+  const lastRow = (p, withEdit) => p.evaluate(([ADD_SHORT, withEdit, NOCLOSE]) => {
+    const R = e => e.getBoundingClientRect(), foot = document.querySelector('#docViewPop .airpop-foot'), done = document.querySelector('#docViewDone')
+    const edit = document.querySelector('#docViewEdit'); if (edit && !withEdit) edit.classList.add('vf-gone')
+    const B = (h, g) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'abtn vf-b' + (g ? ' ghost' : ''); b.innerHTML = h; return b }
+    const a = B(ADD_SHORT), r = B('Remove', true)
+    foot.insertBefore(a, done); foot.insertBefore(r, done)
+    foot.querySelectorAll(':scope > span').forEach(s => { if (!s.textContent.trim()) s.classList.add('vf-gone') })
+    if (NOCLOSE && done) done.classList.add('vf-gone')
+    const row = [edit && withEdit ? edit : null, a, r, NOCLOSE ? null : done].filter(Boolean)
+    row.forEach(b => Object.assign(b.style, { width: '', height: '', marginLeft: '0px', marginRight: '0px', flex: '0 0 auto', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box' }))
+    const h = Math.min(...row.map(b => R(b).height)); row.forEach(b => { b.style.height = h + 'px' })
+    const cs = getComputedStyle(foot), avail = R(foot).width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+    const w = Math.ceil(Math.max(...row.map(b => R(b).width))), oneWidth = row.length * w + (row.length - 1) * 8 <= avail
+    if (oneWidth) row.forEach(b => { b.style.width = w + 'px' })
+    foot.style.columnGap = '0px'; foot.style.justifyContent = 'space-between'
+    return { oneWidth, w, avail: Math.round(avail), natural: row.map(b => b.textContent.trim() + ' ' + Math.round(R(b).width)) }
+  }, [ADD_SHORT, withEdit, NOCLOSE])
+  if (ONLY === 'C3') await step('C3', async () => {
+    await toList(p)
+    const place = await listPlace(p, E.range.rmk)
+    const line = p.locator(LINE).filter({ hasText: E.range.rmk }).first()
+    await line.scrollIntoViewIfNeeded(); await press(p, line.locator(CLIP).first()); await sleep(800)
+    await propose(p, E.range.title, place.k, place.n)
+    await boxTitle(p, 'Cutter', 'LL', 'll', E.range.title.split(' · ').slice(2).join(' · '), 'local leave'); await puckName(p, CUT)
+    /* a desktop's Previous / Next to a row of their own, as on a phone */
+    await p.evaluate(() => { const foot = document.querySelector('#docViewPop .airpop-foot'), nav = document.querySelector('.vn-nav'); foot.classList.remove('vn-mid'); nav.classList.add('own'); nav.style.top = ''; foot.prepend(nav) })
+    note('C3-list', 'row: ' + JSON.stringify(await lastRow(p, true)))
+    note('C3-list', 'after: ' + JSON.stringify(await symMeasure(p)))
+    await mark(p, [['#docViewPop .airpop-foot', '1']])
+    await clip(p, 'v-C3-list')
+    await mark(p, []); await unpropose(p)
+    await p.evaluate(() => { document.querySelectorAll('.vf-b').forEach(e => e.remove()); document.querySelectorAll('.vf-gone').forEach(e => e.classList.remove('vf-gone')); document.querySelectorAll('#docViewPop .airpop-foot button').forEach(b => b.removeAttribute('style')); document.querySelector('#docViewPop .airpop-foot')?.removeAttribute('style') })
+    await closeViewer(p)
+    await openInput(p, E.range.rmk)
+    await press(p, `${WIN} .docchip .docopen`); await sleep(800)
+    await propose(p, E.range.title, 1, 1)
+    await p.evaluate(() => { document.querySelectorAll('.vn-nav').forEach(e => e.remove()); document.querySelector('#docViewPop .airpop-foot')?.classList.remove('vn-on', 'vn-mid') })
+    await boxTitle(p, 'Cutter', 'LL', 'll', E.range.title.split(' · ').slice(2).join(' · '), 'local leave'); await puckName(p, CUT)
+    note('C3-own', 'row: ' + JSON.stringify(await lastRow(p, false)))
+    note('C3-own', 'after: ' + JSON.stringify(await symMeasure(p)))
+    await mark(p, [['#docViewPop .airpop-foot', '1']])
+    await clip(p, 'v-C3-own')
+    await mark(p, []); await unpropose(p)
+    await p.evaluate(() => { document.querySelectorAll('.vf-b').forEach(e => e.remove()); document.querySelectorAll('.vf-gone').forEach(e => e.classList.remove('vf-gone')); document.querySelectorAll('#docViewPop .airpop-foot button').forEach(b => b.removeAttribute('style')); document.querySelector('#docViewPop .airpop-foot')?.removeAttribute('style') })
+    await closeViewer(p); await p.keyboard.press('Escape').catch(() => {}); await sleep(300)
+  })
   if (ONLY) { await p.close(); return }
   /* Approvals: Ranger's bid of 23 Dec with three files */
   await step('approvals', async () => {
@@ -595,7 +682,7 @@ async function shoot(ctx) {
 
 const browser = await PW.chromium.launch()
 const ctx = await browser.newContext(PHONE
-  ? { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
+  ? { viewport: { width: VW || 402, height: VW && VW < 400 ? 812 : 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
   : { viewport: { width: 1536, height: 864 }, deviceScaleFactor: 2 })
 const errs = []
 ctx.on('page', pg => { pg.on('pageerror', e => errs.push('PAGEERROR ' + e.message)) })

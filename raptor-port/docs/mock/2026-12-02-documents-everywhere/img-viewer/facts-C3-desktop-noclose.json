@@ -1,0 +1,14 @@
+{
+ "pics": [
+  "v-C3-list-desktop-noclose.png",
+  "v-C3-own-desktop-noclose.png"
+ ],
+ "notes": [
+  "pucks-desktop-noclose: {\"psy\":\"<span class=\\\"puck r sm\\\" data-person=\\\"psy\\\" title=\\\"Cutter · C · ops wingman\\\"><span class=\\\"nm\\\">Cutter</span><span class=\\\"role q-c\\\">C</span></span>\",\"bane\":\"<span class=\\\"puck sm\\\" data-person=\\\"bane\\\" title=\\\"Ranger · IP · instructor pilot · SXO · Conflict (two events at once)\\\"><span class=\\\"nm\\\">Ranger</span><span class=\"}",
+  "C3-list-desktop-noclose: row: {\"oneWidth\":true,\"w\":82,\"avail\":688,\"natural\":[\"Edit input 82\",\"＋Add 82\",\"Remove 82\"]}",
+  "C3-list-desktop-noclose: after: {\"widths\":[\"‹ Previous 85x28\",\"Next › 85x28\",\"Edit input 82x28\",\"＋Add 82x28\",\"Remove 82x28\"],\"rows\":[{\"words\":[\"‹ Previous\",\"Next ›\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[518]},{\"words\":[\"Edit input\",\"＋Add\",\"Remove\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[221,221]}],\"count\":0,\"fileArrows\":0,\"footBottomGap\":1}",
+  "C3-own-desktop-noclose: row: {\"oneWidth\":true,\"w\":73,\"avail\":688,\"natural\":[\"＋Add 73\",\"Remove 73\"]}",
+  "C3-own-desktop-noclose: after: {\"widths\":[\"＋Add 73x28\",\"Remove 73x28\"],\"rows\":[{\"words\":[\"＋Add\",\"Remove\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[542]}],\"count\":null,\"fileArrows\":0,\"footBottomGap\":1}"
+ ],
+ "errs": []
+}
