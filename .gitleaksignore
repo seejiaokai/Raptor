@@ -56,3 +56,9 @@ raptor-port/docs/img/handpass/2026-11-05-member-guest/walk/results-cd-Cd.txt:gen
 # ticked ...", read as a key from the word "access". Opened on his PC and judged NOT a secret by chat 230 (Opus), 1 Dec 26.
 # By file and line, so the run's merge commit, new each push, is covered too.
 raptor-port/scripts/handpass/n227/d/d-s8.mjs:generic-api-key:89
+
+# Chat 235's U6 walk scripts (S2, 3 Dec 26): result rows' picture names read as keys - "J01-iP-5-give-access.png"
+# (from the word "access") and "X1-1500-keys-up.png" (the phone's keyboard up). Opened on his PC and judged NOT a
+# secret by chat 238 (Opus), 3 Dec 26. By file and line, so the run's merge commit, new each push, is covered too.
+raptor-port/scripts/handpass/n235/q/q-s9.mjs:generic-api-key:50
+raptor-port/scripts/handpass/n235/p/p-s2.mjs:generic-api-key:129
