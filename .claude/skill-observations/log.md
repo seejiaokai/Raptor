@@ -2304,3 +2304,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The block's Pick up here said to publish the preview by force-pushing an orphan commit to `gh-pages`. In auto mode the safety check refused the force-push, so the chat stopped at the last step and had to ask him.
 **Suggested improvement:** Where a handoff's next step is a force-push (the Pages preview), the block names it as needing his allowance and the chat asks for it at the start, alongside the work, so the build and the ask overlap rather than the run ending on it.
 **Principle:** Steps a permission check is likely to stop belong at the top of a handoff, asked early, not discovered at the end.
+
+### Observation 1174: A layout fix for one walk finding overshot to the opposite extreme; measure every surface before and after
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 249, [PLAN-BANNER-IN-USE] D3175's walk (numbered past 1173 on another branch)
+**Skill:** New skill candidate: bug-check-order (the walk's fix step)
+**Type:** open-source
+**Phase/Area:** fixing a layout finding before the re-walk
+
+**Issue:** The host's route proof found a banner's words squeezed into a thin column between two buttons on a desktop. The fix sized the words' piece by its whole one-line width. That cured the squeeze, but on the desktop week every button then took a row of its own, so the banner grew taller (92px against 65px before), against the very ruling being built ("less height"). The walkers' measurements, looking for the original fault, passed it. Only the fresh code reader found it, by measuring heights before and after across widths.
+**Suggested improvement:** In the order's fix step, a layout fix records the measured height and row count of the touched element at every walked width, before and after, in the sheet (a small table). Any width that got taller or gained a row is named and justified against the ruling. Drawing two or three candidate layouts on the real build with measured heights (a mock-up script) settled the choice in minutes.
+**Principle:** A layout fix is judged by the whole width range it touches, not by the width where the fault was seen; measure before and after everywhere, or the fix's overshoot ships.
