@@ -15,16 +15,16 @@ the same words for every role · 8 warning list NO. **Tier WALK** (told to him b
 
 | Place | SHOW (words as one sentence, eye with them) | USABLE (its buttons) | PAINTED beside it |
 |---|---|---|---|
-| Edit Schedule, issued version looked back at (ORIG, AL1, AL2…) | | | |
-| Edit Schedule, same, armed ("Discard N edits & load — confirm", "Keep editing") | | | |
-| Edit Schedule, a saved plan looked at (reachable only by the test bridge — both designers) | | | |
-| View-only Sched, a saved plan looked at (member, admin) | | | |
-| View-only Sched, the published day's "Working draft" face | | | |
-| View-only Sched, an issued version looked back at (both designers: no control reaches it — to confirm on screen) | | | |
-| The Scheduler Board, issued version looked at, plain and armed | | | |
-| The Scheduler Board, a saved plan looked at (test bridge only) | | | |
-| The protected-week note (same bar, not through the shared drawer — must be unchanged) | | | |
-| The board's floating windows, placed by measuring the board's banner | | | |
+| Edit Schedule, issued version looked back at (ORIG, AL1, AL2…) | YES — W2 S1, all four sizes; one row on both desktops | YES — Back, Load (W2 S2, S4, S5) | the "Changed in" key above, colours matching (W2 S1) |
+| Edit Schedule, same, armed ("Discard N edits & load — confirm", "Keep editing") | YES — W2 S2, S7 (1536 → 700) | YES — confirm loads, Keep editing keeps the look; keyboard reaches all three, but the keys' place is lost after arming (older, [BANNER-OLD-FINDS] L1) | Back and the bar's height do not move on arming (W2 S2) |
+| Edit Schedule, a saved plan looked at (reachable only by the test bridge — both designers) | YES — W1 S9 by the bridge, said so | YES — Switch and Back (W1 S9) | the parked AIRCREW tab covers its right end on a phone, as it covers every row of the day (older, [BANNER-OLD-FINDS] L4) |
+| View-only Sched, a saved plan looked at (member, admin) | YES — W1 S1–S4, S8; one row at 1536, 402, 2560; two at 375, broken between the sentences | NO — no buttons, because it is a look only | the day's traffic is the plan's (W1 S1) |
+| View-only Sched, the published day's "Working draft" face | YES — W1 S5, member and admin; no eye, by design | NO — no buttons, because it is a look only | dashed amber edge kept |
+| View-only Sched, an issued version looked back at (both designers: no control reaches it — to confirm on screen) | NO — no control reaches it, because the day's AL chips open nothing there (W1 S6, recorded); a look on Edit Schedule does not follow (W1 S6b) | NO — not reachable | — |
+| The Scheduler Board, issued version looked at, plain and armed | YES — W2 S1, S3, S7, the side panel at its narrowest and widest; the armed pair split in the narrow column (fixed, below) | YES — W2 S3 confirm loads, View-only still AL2 | the banner scrolls away inside Live Checks on a desktop (older, [BANNER-OLD-FINDS] L2) |
+| The Scheduler Board, a saved plan looked at (test bridge only) | YES — W1 S9b, long names, 375 / 1050 / 1536 | YES — W1 S9b | — |
+| The protected-week note (same bar, not through the shared drawer — must be unchanged) | NOT WALKED — no way to make a protected week through the app's controls; its markup is untouched (`quarantineNote`, no `.dprev-say`), and the new rules style only the new classes | — | — |
+| The board's floating windows, placed by measuring the board's banner | YES — W2 S8: open below the banner, move down 31px as it grows and back | YES | — |
 
 ## Sizing (the walk ledger, D607)
 
@@ -72,16 +72,74 @@ reaching an older issued version — walked as reachability checks, the bridge s
 
 ## Orders walked
 
+Walked on a8ce4eb4e's build (served at 4197) by two Opus walkers, each in its own browser world; their reports:
+`2026-12-04-banner-row-W1.md` (View-only, the bridge-only saved-plan banners; 432 pictures in `W1/`) and
+`2026-12-04-banner-row-W2.md` (Edit Schedule and the board; pictures in `W2/`). Sizes: P402 and P375 WebKit, D1536 at
+1.25, a 1050 desktop, D2560, and 1024×576 / 768×432 at 1.25 standing in for 150% and 200% zoom (said so).
+
+- Version → version (ORIG → AL1 → AL2) on the week and the board: only the name and colour change (W2 S1).
+- Look → Load (nothing to discard) → closed (W2 S4); look → Load → armed → Keep editing → Back (W2 S2); armed →
+  confirm → working copy holds the version, View-only still the issued one (W2 S2, S3); armed → change version → not
+  armed, nothing discarded (W2 S5).
+- View-only: Plan A → Plan B (banner gone) → Plan A (back), member and admin (W1 S1); Working draft → as issued (W1
+  S5); a look on Edit Schedule → View-only: does not follow (W1 S6b); a look whose plan becomes the working one in
+  another tab → reload: the look clears itself, no strip left (W1 S7).
+- Width: desktop stepped 1536 → 700 with a look up and armed, week and board (W2 S7, W1 S2): no width puts a button on
+  the words or squeezes them to a thin column.
+
+**The host's checks of the deciding pictures:** route2 (all four routes, both sizes), W2's
+`N1050/N1050-027-s3-board-armed-panel-narrowest.png` and `P375/P375-008-s2-armed.png` (the split armed pair), W1's
+`cover-P402/cover-P402-look-settled.png` (the AIRCREW tab) — opened, each agreeing with its walker's verdict.
+
+**D3174's open reading, both cases pictured for him:** a renamed plan reads by its name alone ("Viewing Wet weather
+backup — read-only.", `W1/` S2), and the other reading would keep "Viewing plan" — not built, so drawn only by its
+words.
+
 ## Pictures
+
+`docs/img/handpass/2026-12-04-banner-row/`: `route/` (before the host's fixes), `route2/` (after), `W1/`, `W2/`,
+`rewalk/` (after the armed-pair fix).
 
 ## Break tests
 
+`html.test.ts` `bannerSentences` — failed on 10c6ac03a's code (the eye a loose piece, "read-only" breakable), passes
+after a8ce4eb4e; its armed-pair check failed on a8ce4eb4e's code, passes after dc8869e5d. `board.test.tsx`'s saved-plan
+banner checks the eye stands with its words. These prove the markup only — never a line's wrap, which only the walk
+measured.
+
 ## Errors seen
+
+None — no console error, page error or failed request in any cited run (W1, W2).
 
 ## Not walked, and why
 
+- The protected-week note — no way to make one through the app's controls; its markup and classes untouched.
+- View-only's look at an older issued version — no control reaches it (W1 S6, recorded, not a fault of this change:
+  his D3124 asks for one, `[SEL-JUMP]`'s branch).
+- The phones' own drop-down keyboard (W1); the 1050 desktop's board panel at its widest one-row layout — the grip
+  stops at 420px there (W2; seen at 1536).
+- Real 150% / 200% browser zoom — stood in for by smaller windows at 1.25.
+
 ## Gates
 
+On his PC: the six banner test files 306 green, `npx tsc -b` clean (dc8869e5d). GitHub's run: (to fill on the last
+pushed commit).
+
 ## Findings and dispositions
+
+| # | Found by | What | Provenance | Disposition |
+|---|---|---|---|---|
+| F1 | host's route proof | the eye alone beside Back, words a row below (board); words squeezed to three rows between two buttons (desktop week); words a thin column beside Back (phone) | new in 10c6ac03a (D3175's build) | fixed red first, a8ce4eb4e |
+| F2 | host's route proof | "read-only" split at its hyphen on a phone | made reachable by 10c6ac03a (the words now flow) | fixed red first, a8ce4eb4e |
+| F3 | W2 | armed, in the board's narrow column and at 375, "Discard … — confirm" at the right and "Keep editing" alone at the left of the next row | made more frequent by a8ce4eb4e (buttons now take their own row) | fixed red first, dc8869e5d; re-walked (`rewalk/`) |
+| L1 | W2 | Enter on Load arms it but the keys' place is lost; Tab then lands on Back | older (the banner was redrawn the same way before) | filed, [BANNER-OLD-FINDS] |
+| L2 | W2 | on the desktop board the banner scrolls away inside Live Checks | older | filed, his to rule |
+| L3 | W2 | the banner's buttons wear the browser's white focus ring | older | filed, his to rule (D1771) |
+| L4 | W1 | the parked AIRCREW tab covers the right end of the day on a phone, the banner's button with every row | older | filed, his to rule |
+| L5 | W1 | the plans rename window's Done sometimes needs a second press (2 of 12 desktop, 4 of 12 at 402) | older | filed |
+| L6 | W1 | View-only's day drop-down loses the keys after a pick, and wears the browser's ring | older | filed |
+| L7 | W1 | the rename box draws in a serif font in WebKit — to check on his iPhone | older | filed, his look |
+| L8 | W1 | copied text runs two sentences together ("read-only.Plan B") where they sit on separate rows | new with 10c6ac03a, the screen itself right | noted, not fixed: copying a banner is not a task the app serves |
+| — | W2 | Unpublish acts on one press, no confirm | outside the change — W2's brief expected a confirm no ruling gives (Fable's list) | not a finding |
 
 Walk: (to fill)
