@@ -930,8 +930,8 @@ function wrapH(h: number) {
   }
 }
 /* (re-pointed — "U6 fix round 1, F1 F2 F5": written in Pass C2 as the root's one pad, "calc(var(--topbar-h, 0px) + 93px)".
-   The pad is now two parts — the bar in the root's pad, the band as --pin-band — read here as one, the bar then the band;
-   the two tests below seen red on the fixed code before this reader and their figures were changed) */
+   The pad is now two parts — the bar in the root's pad, the band as --pin-band — joined into one string here, the bar
+   then the band; the two tests below seen red on the fixed code before this helper and their figures were changed) */
 const padNow = () => { const r = document.documentElement.style; return [r.getPropertyValue('scroll-padding-top'), r.getPropertyValue('--pin-band')].filter(Boolean).join(' + ') }
 
 describe('Pass C2 — a phone: the pinned rows counted once, in the root\'s pad (R5; Pass 0 §8 answer 2)', () => {

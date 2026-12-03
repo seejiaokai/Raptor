@@ -406,8 +406,8 @@ export function UsersJumps(p: {
      left them on the jump, so the Space he then pressed to page down pressed the jump again by the keys — the keys went
      to its heading (R10's keys' move), and the next Space folded the very group he jumped to. The mouse's own focus is
      held back, and keys left anywhere else — on the Users entry the mouse pressed to open the page, in the search box —
-     leave for the page, as a mouse press on the page itself leaves them: so Space pages down (R10's reason for "where the
-     press put them" — the reading: on the page). */
+     leave for the page, as a mouse press on the page itself leaves them: so Space pages down, the very thing R10 gives as
+     its reason for not moving the keys to the heading after a press by the mouse. */
   const pressOf = (k: JumpKey) => ({
     onPointerDown: () => { via.current = 'pointer' },
     onMouseDown: (e: { preventDefault: () => void }) => {

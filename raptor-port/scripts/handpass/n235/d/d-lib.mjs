@@ -14,7 +14,7 @@ import { serveDist, layWorld, LAUNCH, chromium } from '../../../drawcheck/lib.mj
 const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = resolve(HERE, '../../../..')
 export const DIST = process.env.D_DIST || 'D:/wt/u6-dist-c0e4c9cf6'
-export const BUNDLE = 'index-CxDVcAOk.js'
+export const BUNDLE = process.env.D_BUNDLE || 'index-CxDVcAOk.js' // (fix round 1: D_DIST and D_BUNDLE re-run a reproducer on a fixed build)
 export const ORIGIN = 'http://localhost:4795'
 export const OUT = process.env.D_OUT || resolve(ROOT, 'docs/img/handpass/2026-12-03-msq-s2-u6/d'); mkdirSync(OUT, { recursive: true })
 export const TMP = resolve(ROOT, '.tmp/n235-d'); mkdirSync(TMP, { recursive: true })
@@ -100,7 +100,7 @@ export async function pressAt(s, sel, ms = 400, { dx = 0.5, dy = 0.5 } = {}) {
 export async function bringAndPress(s, sel, ms = 400) {
   for (let i = 0; i < 60; i++) {
     const b = await boxOf(s, sel); if (!b) { say('  bringAndPress: not drawn', sel); return null }
-    const [vh, line] = await s.page.evaluate(() => [innerHeight, (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0) + 8])
+    const [vh, line] = await s.page.evaluate(() => { const cs = getComputedStyle(document.documentElement); return [innerHeight, (parseFloat(cs.scrollPaddingTop) || 0) + (parseFloat(cs.getPropertyValue('--pin-band')) || 0) + 8] })
     if (b.y >= line && b.y + Math.min(b.h, 40) <= vh - 10) return pressAt(s, b, ms)
     await s.page.mouse.move(900, 500)
     await s.page.mouse.wheel(0, b.y < line ? Math.max(-400, b.y - line - 60) : Math.min(400, b.y - vh / 2))
@@ -151,7 +151,9 @@ export const lit = s => s.page.evaluate(() => [...document.querySelectorAll('#pa
 const HEADS = [['people', 'accPeopleHead'], ['outgoing', 'accOutHead'], ['incoming', 'accInHead'], ['others', 'accOtherHead']]
 /* where each heading stands against the stopping line; which wears the white mark (attribute) and its PAINTED colour */
 export const line = s => s.page.evaluate(HEADS => {
-  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+  // (fix round 1: the pad in two parts on a fixed build — the bar in scroll-padding-top, the band as --pin-band — added)
+  const cs = getComputedStyle(document.documentElement)
+  const pad = (parseFloat(cs.scrollPaddingTop) || 0) + (parseFloat(cs.getPropertyValue('--pin-band')) || 0)
   const heads = {}
   for (const [k, id] of HEADS) {
     const e = document.getElementById(id); if (!e || e.getBoundingClientRect().height < 1) continue

@@ -7469,15 +7469,23 @@ one jumps part, two looks), `ui/AdminPage.tsx`, `ui/UsersPanel.tsx`, `ui/postout
   stick 10 under the bar, the card's colour edge to edge reaching 6 up under it, at rest stopping on the "‹ USERS" head;
   the hairline only while stuck. The card clips (`overflow: clip`), so both stick and nothing of the list shows behind,
   beside or above them at any zoom (D1518 — the sweep, the pinch and the band probe). **What is pinned is counted once,
-  in the root's `scroll-padding-top`** — the bar plus the band, measured on every draw and by the part's own resize
-  watcher (93 for one row, 127 for two, 195 for one to a row at the 375 phone's 200%), set only while Admin → Users is on
-  his screen; every scroll on the page stops under it, the jumps' stopping line the same line.
+  in two parts** — the bar in the root's `scroll-padding-top`, the band as `--pin-band` (measured on every draw and by the
+  part's own resize watcher: 61 on a desktop, 93 for one row, 127 for two, 195 for one to a row at the 375 phone's 200%),
+  which every part of the Users page carries as its scroll margin and the pinned part does not; both set only while
+  Admin → Users is on his screen; every scroll on the page stops under the band, the jumps' stopping line the same line.
+  **The pinned part is never inside the pad (fix round 1, walker D's F1, F2, F5):** with the band in the root's pad the
+  browser took the stuck row for hidden — a key typed into its search moved the page ~38px, Tab onto its controls by
+  hundreds, and its scroll anchoring opened a row pressed half under the band ~300px off (`e2e/msq-s2-u6-band.spec.ts`).
+- **A desktop's "+ Add a person" pressed halfway down puts the page at its top (y 0)** (his D3102), the form 10 under the
+  row, the keys in Callsign; a phone keeps "nearest". **A pointer press on a jump leaves the keys where they were** (R10 —
+  Space then pages down, F4); **a key that scrolls ends the hold wherever the keys stand**, unless the box they stand in
+  (the Filter panel, the left column) scrolls itself (R7, F3).
 - **The Filter panel measures its own room (the coordinator's answer 1 to C2).** Open, it is no taller than the room from
   its own top to the foot of what he can see (`visualViewport`, the keys up included), less 8 — at rest and stuck, phone
   and desktop — scrolling inside itself, every tick and "Clear" reachable; the stylesheet's caps stay as the floor. It hangs
   over the row of jumps as over the list.
 - **The keys' lift stops at the pinned rows (Pass 0 §8 answer 5).** On a phone, the page lift's ceiling is the larger of
-  the visible top and the root's own `scroll-padding-top`; a box focused under the pinned rows is brought down to their
+  the visible top and the root's own pad (its `scroll-padding-top` and `--pin-band`, added); a box focused under the pinned rows is brought down to their
   foot and 8px. Where the root carries no pad — every other page — nothing changes.
 - **His answered leads, built in U6's Pass E:** the Plan line's words (D3097, above); Admin → Squadrons and the other
   squadrons' headings count as of today, an arriving man tagged in his fold (D3100, D3128 — above); **People empty with

@@ -1,5 +1,16 @@
 # The file map — where each source file lives and what it does
 
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, fix round 1 — walker D's F1–F6 on his PC). **New:**
+`e2e/msq-s2-u6-band.spec.ts` (the `raptor` project — Admin → Users' stuck top row in Chromium started at 125%, 1536×730:
+typing and Tab there never move the page, a row half under the band opens where it stands, Page Up ends a jump's hold, a
+mouse-pressed jump then Space folds nothing, "+ Add a person" halfway down brings the page to its top);
+`scripts/handpass/n235/fix1/` (the reproducers re-run on the fixed build, and F6's own). **Changed:** `src/ui/UsersJumps.tsx`
+(`usePinnedTop` — the root's pad the bar, the band as `--pin-band`; `keysOnPage`; a pointer press keeps the keys where they
+were), `src/ui/scheduler/15-admin-help.css` (the Users page's parts carry the band as their scroll margin, the pinned row
+none), `src/ui/kbscroll.ts` (`pinnedPad` adds the two parts), `src/ui/UsersPanel.tsx` (the Add form on a desktop: the page
+to its top), `playwright.config.ts` (the new spec), the tests `src/ui/msq-s2-u6-page.test.tsx` and `src/ui/kbscroll.test.ts`;
+`scripts/handpass/n235/d/d-lib.mjs` (`D_BUNDLE`; the line read from the pad's two parts).
+
 3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass E — his answered leads D3097, D3098, D3099 with D3127, D3100 with
 D3128). **New:** the measure `docs/mock/2026-12-03-msq-s2-u6-passE/` (`pe-scroll.mjs` — a search cleared with a row open,
 on his iPhone's and his PC's size — its facts and pictures). **Changed:** `src/ui/useraccess-model.ts` (the Plan line's

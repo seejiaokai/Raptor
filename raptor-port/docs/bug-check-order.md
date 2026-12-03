@@ -1249,6 +1249,25 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
    any left as it was is shown to him with its picture, never left to stand on a reading (lesson 32); and a walker's
    brief carries the newest ruling on what such a line may say beside its expected words
    (`src/leavewar/sans-unfiled.test.ts`, `src/engine/avail.ts sansNoneWhy`).
+34. **A pinned part counted inside the root's scroll-padding (walker D, U6, 3 Dec 26 — F1, F2, F5; caught by the walk,
+   not by a test).** The stuck row on Admin → Users stood inside the pad that was to keep things clear of it, so the
+   browser took it for hidden: a key typed into its search moved the page, Tab onto it moved it by hundreds, and the
+   browser's scroll anchoring opened a row pressed half under it ~300px off. jsdom draws no scrolling, and the build's own
+   browser measures scrolled by script; Pass E even met the page moving under a driver's click and set it down as the
+   driver's trap. **Lesson:** anything that sticks while the root carries a scroll-padding is walked with real keys and a
+   real mouse — typing in it, Tab onto it, a row pressed half under it — and the page's place read after each; a page that
+   moves under the instrument is a finding until shown otherwise (`e2e/msq-s2-u6-band.spec.ts`).
+35. **A rule about what a gesture scrolls, tested only where the keys were put by hand (U6, F3).** "A key aimed at the page
+   ends the hold" was tested with the keys on the page; after a real mouse press they sat on the jump in the left column,
+   which the rule excluded though it did not scroll. **Lesson:** a rule that turns on where a key or wheel lands is
+   walked with the keys where the app's own presses leave them, and judged by what actually moved.
+36. **A test of focus in a browser that gives none (U6, F4).** jsdom never moves the keys on a mouse press, so the test
+   "the keys stay where the press put them" pre-focused the jump and pinned the very state that, in Chromium, made Space
+   press the jump again and then fold its group. **Lesson:** where the keys go after a pointer press is the browser's; it
+   is walked with a real press and the next real key (Space, Enter, Tab) in a real browser, never only asserted in jsdom.
+37. **A measure recorded as built against the ruling's words (U6, F6).** His D3102 says the page goes "back to its top";
+   the build measured 64px from it and wrote that as built. **Lesson:** a measured figure is set beside the ruling's own
+   words, and any difference is a finding or a reading put to him (lesson 32), never "as built".
 
 ## 8. Making the checks FIND rather than CONFIRM
 

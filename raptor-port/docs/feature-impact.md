@@ -796,7 +796,8 @@ ON these, don't route around them):
 - **Admin → Users' jumps and Admin's pinned parts (U6, 3 Dec 26):** a new group on the page joins the model's one
   `order` and so gets — or is denied — a jump there (`ui/usersfilter-model.ts jumpsOf`, the heading's own count, never a
   second); Admin's left column is drawn from one list (`ui/AdminPage.tsx CATS`); anything pinned on Admin counts itself
-  once, in the root's `scroll-padding-top` (`ui/UsersJumps.tsx usePinnedTop`), which every scroll and the keys' lift
+  once — the bar in the root's `scroll-padding-top`, the band as `--pin-band`, which the page's parts (never the pinned
+  one) carry as their scroll margin (`ui/UsersJumps.tsx usePinnedTop`; U6 fix round 1) — which every scroll and the keys' lift
   (`ui/kbscroll.ts`) read, and goes through the leak sweep (`scripts/handpass/pinned-sweep.mjs`, D1518). A squadron's
   count as of today is one reader for Admin → Squadrons and the other squadrons' headings (`countToday` / `todayCount`,
   through `postingAheadOf` — his D3100, D3128).
