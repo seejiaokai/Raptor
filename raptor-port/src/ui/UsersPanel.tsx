@@ -26,7 +26,7 @@
 import { SrchIcon } from './icons'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { UsersJumps, useWide, usePinnedTop, useListRemade } from './UsersJumps'
+import { UsersJumps, useWide, usePinnedTop, useListRemade, useNameInSight } from './UsersJumps'
 import { PEOPLE, nameToId, archivedHolders } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
 import { elogWhen } from '../engine/editlog'
@@ -49,8 +49,8 @@ import { me, pageUnit, adminOfUnit, isAdmin, pageOffered } from '../state/perms'
 import { todayIso, homeOn, unitById } from '../state/units'
 import {
   usersView, withPage, filterCount, NO_FILTER, NO_CHOICES, ARCHIVED, OTHERS, VIEW_ONLY, OUTGOING, INCOMING,
-  jumpsOf, jumpFolds, landingJump,
-  type UsersFilter, type UsersView, type UsersFold, type FoldChoices, type PageGroup, type GroupKey, type JumpKey,
+  jumpsOf, jumpFolds, landingJump, foldIsOpen,
+  type UsersFilter, type UsersView, type UsersFold, type FoldParts, type FoldChoices, type PageGroup, type GroupKey, type JumpKey,
 } from './usersfilter-model'
 import { UsersFilterBox, ShowingLine, FILTER_ESC } from './UsersFilter'
 import { useEscRow, escCloses, escToTop, keysBack } from './sheetfocus'
@@ -815,15 +815,16 @@ function useJudgedOnDraw(pid: string, on: OpenedOn, onStale: () => void, t?: Typ
 /* THE SHORT ROW'S SECOND LINE — seat and CAT, his role in words, what he already holds of the page's squadron, "you" on
    the signed-in admin's own (ui/useraccess-model.ts shortRoleOf, holdsHereOf). No sign-in name, no posting tag, no held
    note: those are his own squadron's (D2625 — only what identifies him and this squadron's line) — save one: IN HIS
-   SQUADRON'S FOLD (`inFold`) A MAN ARRIVING CARRIES THE APP'S OWN INCOMING TAG, "posting in 14 Dec" (his D3128, 3 Dec 26
-   — card 72's A: the fold's heading counts as of today, leaving him out until his post-in date, and the fold still lists
-   him, so his row says why). The very tag his own squadron's page draws for him under Incoming (PersonSub, through the
-   one posting reader): its class, words and test id. A man leaving carries none here (D3128 names the arriving man). */
+   SQUADRON'S FOLD (`inFold`) A MAN ARRIVING OR LEAVING CARRIES THE TAG HIS OWN SQUADRON'S PAGE DRAWS FOR HIM under
+   Incoming or Outgoing — "posting in 14 Dec", "posting out 4 Jan · Overseas Sqn" (his D3128, 3 Dec 26 — card 72's A: the
+   fold's heading counts as of today, leaving the arriving man out until his post-in date, so his row says why; and his
+   D3166, 3 Dec 26 — card 84's A: the fold, opened, is laid out as that page is, each man under Outgoing wearing the tag
+   that page draws). The very tag (PersonSub, through the one posting reader): its class, words and test id. */
 function ShortSub(p: { pid: string; a: Account | undefined; person: any; unit: string; own: boolean; inFold: boolean }) {
   const role = shortRoleOf(p.a)
   const holds = holdsHereOf(p.a, p.unit)
   const plans = !!holds && holds.startsWith('also plans')
-  const arriving = p.inFold && postingAheadOf(p.pid)?.dir === 'in' ? postingPendingTag(p.pid) : null
+  const moving = p.inFold && postingAheadOf(p.pid) ? postingPendingTag(p.pid) : null
   /* (`od-ssub` — the short row's own line: his role in words at every width, each piece one space from the last —
      postout.css; fix round 1, walker D's F1 and L3) */
   return (
@@ -831,7 +832,7 @@ function ShortSub(p: { pid: string; a: Account | undefined; person: any; unit: s
       {seatText(p.person)}
       {role && <span className="od-rw"> · {role}</span>}
       {holds && <span className="od-plans" data-testid={`${plans ? 'plans' : 'views'}-${p.pid}`}> · {holds}</span>}
-      {arriving && <span className="od-po" data-testid={`po-tag-${p.pid}`}>{arriving}</span>}
+      {moving && <span className="od-po" data-testid={`po-tag-${p.pid}`}>{moving}</span>}
       {p.own && <span className="acc-tag you">you</span>}
     </span>
   )
@@ -2162,6 +2163,8 @@ type DrawRow = (pid: string, at: string) => React.ReactNode
 function FoldGroup(p: {
   box: string; testid: string; head: string; list: string; at: string; g: PageGroup; words: string; emptied: boolean
   row: DrawRow; press: (at: string) => void; lead?: React.ReactNode; children?: React.ReactNode
+  /* (inside another squadron's fold — SquadronParts: its list is that squadron's, `data-unit`, as the fold's own is) */
+  unit?: string
 }) {
   return (
     <div className="od-grp" id={p.box} data-testid={p.testid}>
@@ -2170,7 +2173,7 @@ function FoldGroup(p: {
         <>
           {p.lead}
           {p.emptied && <p className="adm-note od-gline od-gnomatch">Nobody matches.</p>}
-          {p.g.rows.length > 0 && <div className="acc-list od-list" id={p.list}>{p.g.rows.map(pid => p.row(pid, p.at))}</div>}
+          {p.g.rows.length > 0 && <div className="acc-list od-list" id={p.list} data-unit={p.unit}>{p.g.rows.map(pid => p.row(pid, p.at))}</div>}
           {p.children}
         </>
       )}
@@ -2214,6 +2217,52 @@ function MovingGroups(p: { grp: (k: string) => PageGroup; searching: boolean; ro
         const g = p.grp(at)
         return g.shows && <FoldGroup key={at} box={box} testid={testid} head={head} list={list} at={at} g={g} words={`${word} · ${g.count}`}
           emptied={!p.searching && g.rows.length === 0} row={p.row} press={p.press} />
+      })}
+    </>
+  )
+}
+/* ANOTHER SQUADRON'S FOLD, OPENED, LAID OUT AS ITS OWN PAGE IS (his D3166, 3 Dec 26 — card 84's A, drawn c84-a-d and
+   c84-a-p; narrowing D3128's one list): where anyone of the squadron is leaving or joining (the model's `parts` —
+   usersfilter-model.ts partsOf, the own page's one rule), "People · n" in the own page's People heading look, then
+   "Outgoing · n" and "Incoming · n" as the own page's folding headings (FoldGroup — the same piece, never a copy), each
+   counting its whole rows, its men leaving or joining by date, each wearing the tag his own squadron's page draws
+   (ShortSub). Each part shows as the own page's does: with no search, a part with anyone in it (People always), "Nobody
+   matches." where a tick empties it (his D3085), nothing under "People · 0" (D3099); while a search is typed, only a part
+   with a match (D2647). Outgoing and Incoming fold, open at first (D2650), by the page's one fold rule (foldIsOpen —
+   their keys `partKey`, never a squadron's id, never one of U5's keys); a part holding the open row is held open. Every
+   row is still the squadron's fold's own (`row(pid, unit)`, its list `data-unit` the squadron's), so the open row's place,
+   Escape and the bell's landing read the fold as before. */
+const PARTS = [['outgoing', 'Outgoing', 'Out'], ['incoming', 'Incoming', 'In']] as const
+const partKey = (unit: string, part: 'outgoing' | 'incoming'): string => `${unit}>${part}`
+/* the part of a squadron's fold a man stands in, Outgoing's or Incoming's key — none for People, which never folds */
+const partOf = (v: UsersView, unit: string, pid: string | null): string[] => {
+  const x = v.folds.find(f => f.unit === unit)?.parts
+  return !x || !pid ? [] : PARTS.flatMap(([k]) => (x[k].rows.includes(pid) ? [partKey(unit, k)] : []))
+}
+function SquadronParts(p: {
+  f: UsersFold; parts: FoldParts; searching: boolean; row: DrawRow
+  open: (at: string, rows: string[]) => boolean; press: (at: string, open: boolean) => void
+}) {
+  const { f, parts } = p
+  const ppl = parts.people
+  return (
+    <>
+      {/* (People in a group's box, as the drawing set it — the group's spacing — under the own page's People heading look) */}
+      {(!p.searching || ppl.rows.length > 0) && (
+        <div className="od-grp" data-testid="acc-fold-people">
+          <h4 className="adm-sub">People · {ppl.count}</h4>
+          {ppl.rows.length > 0
+            ? <div className="acc-list od-list" data-unit={f.unit}>{ppl.rows.map(pid => p.row(pid, f.unit))}</div>
+            : !p.searching && ppl.count > 0 && <p className="adm-note od-gline od-gnomatch">Nobody matches.</p>}
+        </div>
+      )}
+      {PARTS.map(([k, word, s]) => {
+        const x = parts[k], at = partKey(f.unit, k)
+        if (p.searching ? !x.rows.length : !x.count) return null
+        const g: PageGroup = { key: `sqn:${f.unit}`, onPage: true, rows: x.rows, shows: true, open: p.open(at, x.rows), count: x.count }
+        return <FoldGroup key={k} box={`accF${s}-${f.unit}`} testid={`acc-fold-${k}`} head={`accF${s}Head-${f.unit}`} list={`accF${s}List-${f.unit}`}
+          unit={f.unit} at={at} g={g} words={`${word} · ${x.count}`} emptied={!p.searching && x.rows.length === 0}
+          row={pid => p.row(pid, f.unit)} press={() => p.press(at, g.open)} />
       })}
     </>
   )
@@ -2339,8 +2388,10 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      with the block it sits in (A4, O4), each written to his no-search choices; since Pass C a man coming or going, Outgoing
      or Incoming — where he alone stands (his D3081); else his squadron's group, as before) */
   const landFold = (pid: string, ff: UsersFilter): string[] => {
-    const at = openPlace(usersView(pageUnit('own'), todayIso(), '', ff), pid, PEOPLE_AT)
-    return at === null || at === PEOPLE_AT ? [] : at === VIEW_ONLY ? [OTHERS, VIEW_ONLY] : [at]
+    const v = usersView(pageUnit('own'), todayIso(), '', ff)
+    const at = openPlace(v, pid, PEOPLE_AT)
+    /* (…and under another squadron's fold, the part of it he stands in — his D3166: SquadronParts) */
+    return at === null || at === PEOPLE_AT ? [] : at === VIEW_ONLY ? [OTHERS, VIEW_ONLY] : [at, ...partOf(v, at, pid)]
   }
   const { ringPid, closedNow, openFor } = useRingLanding(p.ring, editing, { setFind, setFilt, setFolds, filt, listed: listedWithoutSearch, found: foundNow, landFold })
   /* (the row a landing opens is pressed open on People: one opened row a page, openPlace) */
@@ -2417,6 +2468,11 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   const archHeld = archMan !== null && archOver === archMan
   const view = withPage(rows0, q, { waiting: waitingHere().length, folds, held: heldPlace ?? (archHeld ? ARCHIVED : null) })
   const grp = (k: string): PageGroup => view.order.find(g => g.key === k)!
+  /* ANOTHER SQUADRON'S FOLD, ITS OUTGOING AND INCOMING (his D3166 — SquadronParts, above): open by the page's one fold
+     rule, open at first; the part holding the open row held open, as its fold is (`heldPart`); a press folding it over
+     that row closes the row first, as pressFold does */
+  const heldPart = heldPlace && editing ? (partOf(view, heldPlace, editing)[0] ?? null) : null
+  const partOpen = (at: string, rows: string[]): boolean => foldIsOpen(at, !!q && rows.length > 0, folds, !!q, heldPart, true)
   const people0 = grp('people'), arch0 = grp('archived')
   const archShown = view.archived
   const archOpenNow = arch0.open
@@ -2535,7 +2591,15 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
        `block`, R8a) */
     const people = onPeople(view, pid), block = blockAt(view, pid)
     setSeen({ pid, drawn: shown, shown, q, filt, fold: folds, place, people, block, wrote, still: true, at: { q, filt, place, people, block } })
+    /* (…and, once it is drawn open, his name brought out from under the pinned rows where it is under them — slideName) */
+    slideFor.current = pid
   }
+  /* A ROW PRESSED OPEN HALF UNDER THE PINNED ROWS SLIDES JUST ENOUGH THAT HIS NAME SHOWS (his D3163, 3 Dec 26 — card
+     81's A, the builder's call: "as little movement as shows the name", a desktop and a phone alike — ui/UsersJumps.tsx
+     useNameInSight): after the draw that opened it, before it is painted, once — the row a press opened (`toggle`), never
+     a landing's (which brings his row to the screen's middle) */
+  const slideFor = useRef<string | null>(null)
+  useNameInSight(slideFor, editing, shown, !wide)
   /* THE ARCHIVED FOLD'S BUTTON (U4 — R3a): a press while a search is typed holds until the search changes (the walk's
      design, Fable R7); otherwise it is his tap, kept across every later search (A5). Pressed while it is held open on
      his open archived row (`archHeld`), the hold is let go first, so his press folds it over the row — the row held and
@@ -2557,6 +2621,13 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
        so the group he folded over it is not drawn open again the moment he clears the search. The block folded over a
        row held in "View only", which sits inside it, closes that row too, once — A4, O4.) */
     const over = open && (heldPlace === at || (at === OTHERS && heldPlace === VIEW_ONLY))
+    if (over) closeRow()
+    setFolds(fo => (q ? { tap: over ? { ...fo.tap, [at]: false } : fo.tap, q: { ...fo.q, [at]: !open } } : { ...fo, tap: { ...fo.tap, [at]: !open } }))
+  }
+  /* …and the Outgoing or Incoming heading inside another squadron's fold (his D3166): the same, its open state handed in
+     (partOpen) and the part holding the open row its held place (heldPart) */
+  const pressPart = (at: string, open: boolean) => {
+    const over = open && heldPart === at
     if (over) closeRow()
     setFolds(fo => (q ? { tap: over ? { ...fo.tap, [at]: false } : fo.tap, q: { ...fo.q, [at]: !open } } : { ...fo, tap: { ...fo.tap, [at]: !open } }))
   }
@@ -2606,10 +2677,33 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   const landing = ringPid && p.ring && p.ring.seq !== landSpent
     ? { seq: p.ring.seq, key: landingJump(landAt === PEOPLE_AT ? 'people' : (landAt as GroupKey | null)) } : null
   const openFold = (k: JumpKey) => setFolds(fo => jumpFolds(view, k, fo, q))
+  /* THE SEARCH CHANGED — typed in its box, or put back to nothing by a jump pressed on another Admin page (his D3169,
+     3 Dec 26 — card 82's A: the press opens Users with the search cleared; UsersJumps' `clearFind`) */
+  const putFind = (v: string) => {
+    setFind(v)
+    /* (his presses on the groups during the search as it stood let go — Folds' `q`, the Archived fold's with them; his
+       taps with no search kept, so clearing puts every fold back as he left it — U4's R3a, A5) */
+    /* (the Archived fold showing his open archived row stays open on it through the change — not by anything written
+       here: it is held, as a squadron's fold is on its open row — `archHeld`, above; U4's fix round 2, in place of round
+       1's write of his choice with no search at this change) */
+    setFolds(fo => (Object.keys(fo.q).length ? { ...fo, q: {} } : fo))
+  }
+  /* ANOTHER SQUADRON PICKED WHILE USERS IS ON HIS SCREEN OPENS AT ITS TOP (his D3163, 3 Dec 26 — the builder's call on
+     the read's note to card 75, shown to him): the page had stayed wherever the last squadron's list was scrolled — at
+     the end of a long list, the picked squadron's shorter page stood at its own end, "From other squadrons" lit. Now it
+     is put at its top, as a page just opened is, "People" lit by its place. Not where a landing came with the pick ("Edit
+     on 142 →" — its ring brings his row to the screen's middle), and not while another Admin page is on his screen. */
+  const unitBefore = useRef(unit)
+  useEffect(() => {
+    const was = unitBefore.current
+    unitBefore.current = unit
+    if (was === unit || !shown || ringPid) return
+    if (window.scrollY) window.scrollTo(0, 0)
+  }, [unit, shown, ringPid])
   return (
     <>
       {p.jumpsAt && wide && createPortal(
-        <UsersJumps jumps={jumps} onUsers={shown} openUsers={p.openUsers} openFold={openFold} landing={landing} />, p.jumpsAt)}
+        <UsersJumps jumps={jumps} onUsers={shown} openUsers={p.openUsers} openFold={openFold} landing={landing} unit={unit} clearFind={() => putFind('')} />, p.jumpsAt)}
       {/* THE PAGE'S TOP ROW (his D2652 N13 i — the drawings s3-8-d-column, s2-10-p-waiting): the search, Filter and
           "+ Add a person" one row at the very top, above "Waiting for access", so an admin never scrolls down to add
           people (D2599); on a phone the search and Filter one row, the button full width under them (postout.css). The
@@ -2625,18 +2719,10 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
         <div className="od-findrow">
           {/* the app's line magnifier, as in every search box (owner D1127, 21 Oct 26 — never the coloured emoji) */}
           <div className="searchbox od-find"><SrchIcon /><input id="accFind" type="search" value={find} placeholder="Find a callsign or sign-in"
-            aria-label="Find a callsign or sign-in" onChange={e => {
-              setFind(e.target.value)
-              /* (his presses on the groups during the search as it stood let go — Folds' `q`, the Archived fold's with
-                 them; his taps with no search kept, so clearing puts every fold back as he left it — U4's R3a, A5) */
-              /* (the Archived fold showing his open archived row stays open on it through the change — not by anything
-                 written here: it is held, as a squadron's fold is on its open row — `archHeld`, above; U4's fix round 2,
-                 in place of round 1's write of his choice with no search at this change) */
-              setFolds(fo => (Object.keys(fo.q).length ? { ...fo, q: {} } : fo))
-            }} /></div>
+            aria-label="Find a callsign or sign-in" onChange={e => putFind(e.target.value)} /></div>
           <UsersFilterBox f={filt} onChange={setFilt} unit={unit} cats={view.cats} />
         </div>
-        {!wide && shown && <UsersJumps row jumps={jumps} onUsers={shown} openFold={openFold} landing={landing} />}
+        {!wide && shown && <UsersJumps row jumps={jumps} onUsers={shown} openFold={openFold} landing={landing} unit={unit} />}
         </div>
         {/* not on the page while the form is open — the search widens into its place (D2726, D2729 Q10) */}
         {!adding && <button type="button" className="abtn od-addbtn" id="accAddOpen" ref={openRef}
@@ -2753,7 +2839,11 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
             return (
               <div className="od-arch" key={f.unit}>
                 <button className="abtn" data-fold={f.unit} aria-expanded={open} onClick={() => pressFold(f.unit)}>{foldWords(f, open)}</button>
-                {open && <div className="acc-list od-list" data-unit={f.unit}>{f.rows.map(pid => row(pid, f.unit))}</div>}
+                {/* (opened: laid out as its own page where anyone is leaving or joining — his D3166, SquadronParts;
+                    else one list, no small headings) */}
+                {open && (f.parts
+                  ? <SquadronParts f={f} parts={f.parts} searching={!!q} row={row} open={partOpen} press={pressPart} />
+                  : <div className="acc-list od-list" data-unit={f.unit}>{f.rows.map(pid => row(pid, f.unit))}</div>)}
               </div>
             )
           })}

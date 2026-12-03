@@ -7441,11 +7441,21 @@ N3 b–e, N4, N13 d–e, D2730 Q4, Q6, D3081–D3086; drawn `docs/mock/2026-12-0
   AVAIL, the Leave War and the schedule count him until his date. **The other squadrons' headings count as of today (his
   D3128, 3 Dec 26 — built in U6's Pass E):** a man leaving until his posting-out date, one arriving only from his post-in
   date, as Admin → Squadrons does (D3100) — "149 · 9 people" on 142's page while Heron's post-in to 149 is still to come
-  (it read "10" since U3); the fold still lists every live man, and an arriving man's short row there carries the app's
-  own incoming tag, "posting in 14 Dec" — the very tag his own squadron's page draws under Incoming, 8px from the piece
-  before it; a man leaving carries none there. A squadron whose only live men are still to arrive keeps its heading, "· 0
-  people", listing them (the builder's call, named for his look). A man of another squadron arriving in or leaving by a move between squadrons is
-  not here yet.
+  (it read "10" since U3); the fold still lists every live man. **Opened, it is laid out as that squadron's own page (his
+  D3166, 3 Dec 26 — card 84's A, narrowing D3128's one list; `ui/UsersPanel.tsx SquadronParts`, the model's `parts` —
+  `ui/usersfilter-model.ts partsOf`, the own page's one rule `movingOf`):** where anyone of it is leaving or joining,
+  "People · 8" (the own page's People heading look, inside a group's box), then "▾ Outgoing · 1" over the men leaving and
+  "▾ Incoming · 1" over the men joining (the own page's folding headings — `FoldGroup`, open at first, folded by the
+  page's one fold rule under the keys `<unit>>outgoing` / `<unit>>incoming`, a part holding the open row held open), each
+  heading counting its whole rows, the movers by date; each man leaving or joining wears the very tag his own squadron's
+  page draws for him — "posting out 16 Jul", "posting in 14 Dec" — 8px from the piece before it. With no search each part
+  with anyone in it shows (People always — nothing under "People · 0"; "Nobody matches." where a tick empties one); while a
+  search is typed only a part with a match. Every row stays the fold's own (its place the squadron's, each list
+  `data-unit` the squadron's), so the open row, Escape and a bell's landing (which also opens the part he stands in) read
+  the fold as before. Nobody leaving or joining: one list, no small headings. A squadron whose only live men are still to
+  arrive keeps its heading, "· 0 people", listing them (the builder's call, named for his look). A man of another squadron
+  arriving in or leaving by a move between squadrons is not here yet (Transfer, D3164 — shown once, under the page's own
+  Outgoing or Incoming, when one can exist).
 - **Shown once while searching.** A search finds a man once, in the one place he stands: a man in the block leaves his
   home heading's matching rows (that heading hides if he was its only match; its count stays whole); a man in Outgoing
   or Incoming is not on People. A Plan or View holder's row opened under his squadron's heading follows him into the
@@ -7501,6 +7511,8 @@ one jumps part, two looks), `ui/AdminPage.tsx`, `ui/UsersPanel.tsx`, `ui/postout
   window less the bar, 18 and the page's own 138 under the card). The Users entry stands in a card of its own, its button
   unchanged (class `adm-cat`, its words, `aria-current`); under it the list of jumps — on every Admin page, none lit while
   another page is open; a jump pressed there opens Users, then runs once Users is shown, never a scroll of a hidden page.
+  **There every jump can be pressed (his D3169, 3 Dec 26 — card 82's A):** a search left typed in Users never greys them on
+  another Admin page; a press puts the search back to nothing, then opens Users at that group (`UsersJumps`' `clearFind`).
   No list on a phone's width or a phone's first Admin screen. The list has no spoken name (D3161, D3162); the lit jump is
   marked current.
 - **A phone (R4 — D3126).** Under the search and Filter, above "+ Add a person" (full width, as before): one row of the
@@ -7517,9 +7529,17 @@ one jumps part, two looks), `ui/AdminPage.tsx`, `ui/UsersPanel.tsx`, `ui/postout
   the search typed in or a wheel that moves nothing leave it lit. Otherwise the place: the last heading at or above the
   stopping line, the line sliding down over the page's last screen of travel so the last group lights at the end. A bell's
   landing holds its group's jump, none under a squadron's heading, the Archived fold or Waiting. Judged again on every draw
-  as well as every scroll; the rows are never drawn again by a scroll, a lit change or the white.
+  as well as every scroll; the rows are never drawn again by a scroll, a lit change or the white. **Another squadron
+  picked (his D3163 — card 75's A, D3103):** the hold lets go, so the lit jump is the place's on the new page; and, Users
+  on his screen with no landing come with the pick, the picked squadron's page opens at its top (y 0), "People" lit — the
+  builder's call on the read's note to card 75, shown to him.
 - **While a search is typed (R9).** A jump whose group the search hides goes grey where it stands (still in the keys'
-  reach) and does nothing; none is added or removed, the order and counts unchanged.
+  reach) and does nothing; none is added or removed, the order and counts unchanged. On another Admin page none is grey
+  (D3169, above).
+- **A row pressed open half under the pinned rows slides just enough that his name shows (his D3163 — card 81's A, the
+  builder's call; `UsersJumps.tsx nameInSight`):** it opens where it stood (F5, below), then, before it is painted, the
+  page comes down by exactly as much as puts his name's top at the pinned foot (a desktop's band, a phone's wrapper + 21);
+  a name already in sight moves nothing; a desktop and a phone alike; never for a landing.
 - **The keys (R10).** Every jump a button, reached by Tab; Enter lands the keys on the heading's fold button (People's
   heading for People), the next Tab inside that group; a mouse or finger press leaves them where they were.
 - **What stays put (R8 — D3102 on a desktop).** A desktop: the search, Filter and "+ Add a person" row sticks 12 under the

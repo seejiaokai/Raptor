@@ -87,7 +87,14 @@ export interface UsersGroup { unit: string; rows: string[] }
    person" — W6.folded, the words review §2); `count` its live count; `rows` its live men the search and ticks keep, A to
    Z — while a search is typed, less the men "From other squadrons" shows (shown once — U5's Pass B2, R6); `matched` — a search is typed and the group holds a row it found (the page draws such a group open on its
    matches, D2647's reading; one whose matches the ticks all hide has nothing to show, so is not matched) */
-export interface UsersFold { unit: string; head: string; count: number; rows: string[]; matched: boolean }
+export interface UsersFold { unit: string; head: string; count: number; rows: string[]; matched: boolean; parts: FoldParts | null }
+/* …AND, OPENED, LAID OUT AS THAT SQUADRON'S OWN PAGE IS (his D3166, 3 Dec 26 — card 84's A, narrowing D3128's one list):
+   `people`, `outgoing` and `incoming` — the same rows as `rows`, split by the own page's one rule (movingOf, below):
+   People A to Z, the men leaving and the men joining each by date, soonest first; each `count` its whole count, the
+   search and the ticks aside, as the own page's headings count. null — one list, no small headings — where nobody of the
+   squadron is leaving or joining. */
+export interface FoldPart { rows: string[]; count: number }
+export interface FoldParts { people: FoldPart; outgoing: FoldPart; incoming: FoldPart }
 /* THE PAGE'S ONE ORDERED LIST OF GROUPS (S2's step U4 — his D2647, D2650, D2652 N13; his answers D3092–D3095 of 30 Nov
    26; the brief docs/superpowers/briefs/2026-11-30-msq-s2-u4-brief.md §3 R1–R5, §5 Pass A): the one answer the page
    draws, U5 fills and U6's jumps read. Top to bottom: Waiting, People, the Archived fold, U5's places (Outgoing and
@@ -249,6 +256,30 @@ export interface UsersView {
    tagged "posted out <date>", but no longer counted (U6 fix round 3 — Astra's read, finding 3; leavewar/sync.ts
    postedOutStays). One rule for Admin → Squadrons (squadrons-model.ts squadronRows, through `countToday`) and for
    another squadron's folded heading on Admin → Users (usersView, from the fold's own rows). */
+/* WHO IS COMING OR GOING — THE ONE RULE (U5's Pass C — his D3081, D3083; read for another squadron's fold too since his
+   D3166): of a squadron's own live men, through the one posting reader the tag is worded from (leavewar/sync.ts
+   postingAheadOf — decision 2), read once a man: `moving` those with a posting out ('out') or a post-in ('in') still to
+   come; `byDate` by its date, soonest first, A to Z within a date (his D3083 — the A to Z sort first, the date's sort
+   stable over it). */
+function movingOf(live: readonly string[]) {
+  const ahead = new Map(live.map(pid => [pid, postingAheadOf(pid)] as const))
+  const moving = (ls: readonly string[], dir: 'in' | 'out') => ls.filter(pid => ahead.get(pid)?.dir === dir)
+  const byDate = (ls: readonly string[]) => [...ls].sort((x, y) => ahead.get(x)!.date.localeCompare(ahead.get(y)!.date))
+  return { moving, byDate }
+}
+/* ANOTHER SQUADRON'S FOLD, SPLIT AS ITS OWN PAGE IS (his D3166 — FoldParts, above): `live` its whole live men (no search,
+   no tick), `shown` those the fold draws (A to Z) */
+function partsOf(live: readonly string[], shown: readonly string[]): FoldParts | null {
+  const { moving, byDate } = movingOf(live)
+  const out = moving(live, 'out'), inn = moving(live, 'in')
+  if (!out.length && !inn.length) return null
+  const movers = new Set([...out, ...inn])
+  return {
+    people: { rows: shown.filter(pid => !movers.has(pid)), count: live.length - movers.size },
+    outgoing: { rows: byDate(moving(shown, 'out')), count: out.length },
+    incoming: { rows: byDate(moving(shown, 'in')), count: inn.length },
+  }
+}
 export const todayCount = (live: readonly string[]): number =>
   live.filter(pid => postingAheadOf(pid)?.dir !== 'in' && !postedOutStays(pid)).length
 export const countToday = (unit: string, iso: string): number => todayCount(usersListOf(unit, iso, '').own)
@@ -262,9 +293,7 @@ export function usersView(unit: string, iso: string, query: string, f: UsersFilt
      worded from (leavewar/sync.ts postingAheadOf — decision 2), read once a man; by date, soonest first, A to Z within a
      date (his D3083 — the A to Z sort first, the date's sort stable over it)) */
   const all = usersListOf(unit, iso, '')
-  const ahead = new Map(all.own.map(pid => [pid, postingAheadOf(pid)] as const))
-  const moving = (ls: string[], dir: 'in' | 'out') => ls.filter(pid => ahead.get(pid)?.dir === dir)
-  const byDate = (ls: string[]) => [...ls].sort((x, y) => ahead.get(x)!.date.localeCompare(ahead.get(y)!.date))
+  const { moving, byDate } = movingOf(all.own)
   const places = placesOf({
     outgoing: { rows: byDate(kept(moving(l.own, 'out'))), count: moving(all.own, 'out').length },
     incoming: { rows: byDate(kept(moving(l.own, 'in'))), count: moving(all.own, 'in').length },
@@ -283,16 +312,19 @@ export function usersView(unit: string, iso: string, query: string, f: UsersFilt
   const shownOnce = new Set(searching ? [...places.others.rows, ...places.viewOnly.rows] : [])
   /* each other squadron with anyone live (decision 4: none, no group), in the one order. ITS HEADING COUNTS AS OF TODAY
      (U6 Pass E — his D3128, 3 Dec 26, as Admin → Squadrons does, D3100): its live men less a man whose post-in is still
-     to come (todayCount, below); a man leaving counts until his date. Its rows still list every live man, the arriving
-     one tagged on his row (UsersPanel's ShortSub). Whole while searching or ticking (D2652 N13 j) — read from the fold
-     with no search. A squadron whose only live men are still to arrive keeps its fold (it lists them), its heading 0. */
+     to come (todayCount, below); a man leaving counts until his date. Its rows still list every live man, the man
+     leaving and the man arriving each tagged on his row as his own squadron's page tags him (UsersPanel's ShortSub);
+     opened, laid out as that page is — People, Outgoing, Incoming — where anyone is leaving or joining (his D3166, 3 Dec
+     26, narrowing D3128's one list: `parts`, partsOf). Whole while searching or ticking (D2652 N13 j) — read from the
+     fold with no search. A squadron whose only live men are still to arrive keeps its fold (it lists them), its heading 0. */
   const fl = foldsOf(unit, iso, query), live = fl.filter(x => x.count > 0)
   const whole = searching ? foldsOf(unit, iso, '') : fl
   const folds: UsersFold[] = inSquadronOrder(live.map(x => x.unit), iso).map(u => {
     const x = live.find(y => y.unit === u)!
     const r = kept(x.rows).filter(pid => !shownOnce.has(pid))
-    const c = todayCount(whole.find(y => y.unit === u)?.rows ?? [])
-    return { unit: u, head: `${num(u)} · ${c} ${c === 1 ? 'person' : 'people'}`, count: c, rows: r, matched: searching && r.length > 0 }
+    const wholeRows = whole.find(y => y.unit === u)?.rows ?? []
+    const c = todayCount(wholeRows)
+    return { unit: u, head: `${num(u)} · ${c} ${c === 1 ? 'person' : 'people'}`, count: c, rows: r, matched: searching && r.length > 0, parts: partsOf(wholeRows, r) }
   })
   const n = filterCount(f)
   const held = new Set<string>()

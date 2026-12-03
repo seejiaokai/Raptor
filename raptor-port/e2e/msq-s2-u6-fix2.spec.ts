@@ -120,6 +120,38 @@ for (const P of PHONES) {
       }
     })
 
+    /* HIS D3163 (3 Dec 26 — card 81's A, the builder's call, "a phone as well as the PC"): a row tapped where its lower
+       part shows under the pinned search row and jumps, his name under them — it opens, and the page comes down by just
+       as much as shows his name: his name's top on the pinned foot (the root's `--topbar-h` + `--pin-band`) */
+    test('D3163 a row tapped with his name under the pinned rows: it opens, and slides just enough that his name shows', async ({ page }) => {
+      await phoneUsers(page)
+      let hit: { pid: string; x: number; bottom: number; name: number; pin: number } | null = null
+      for (let at = 900; at <= 2400 && !hit; at += 23) {
+        await scrollTo(page, at)
+        hit = await page.evaluate(() => {
+          const root = document.documentElement.style
+          const pin = (parseFloat(root.getPropertyValue('--topbar-h')) || 0) + (parseFloat(root.getPropertyValue('--pin-band')) || 0)
+          const row = [...document.querySelectorAll<HTMLElement>('#page-admin [data-testid="acc-groups"] .acc-row[data-person]')].find(r => {
+            const q = r.getBoundingClientRect(), n = r.querySelector('.acc-name')!.getBoundingClientRect()
+            return q.height > 1 && n.top < pin - 4 && n.top > pin - 30 && q.bottom > pin + 16
+          })
+          if (!row) return null
+          /* (tapped on the row's own button, below the pinned rows — never its dots) */
+          const b = row.querySelector('.acc-main')!.getBoundingClientRect()
+          return { pid: row.dataset.person!, x: b.left + 40, bottom: b.bottom, name: row.querySelector('.acc-name')!.getBoundingClientRect().top, pin }
+        })
+      }
+      expect(hit, 'premise: a row with his name under the pinned rows, its lower part showing').not.toBeNull()
+      const y0 = await y(page)
+      await page.touchscreen.tap(hit!.x, hit!.bottom - 6)
+      await page.waitForSelector(`#page-admin .acc-row.od-row-on[data-person="${hit!.pid}"]`)
+      await rest(page)
+      const name = await page.evaluate(pid => document.querySelector(`#page-admin .acc-row.od-row-on[data-person="${pid}"] .acc-name`)!.getBoundingClientRect().top, hit!.pid)
+      const slid = Math.ceil(hit!.pin - hit!.name)
+      expect(Math.abs((y0 - await y(page)) - slid), `the page came down by what shows his name (${slid}px), no more`).toBeLessThanOrEqual(1)
+      expect(Math.abs(name - hit!.pin), 'his name\'s top on the pinned foot').toBeLessThanOrEqual(1)
+    })
+
     test('F-Q1 mid-list, the Filter\'s last tick then "Clear all", and the tick put on and taken off: the page stays where the tick left it', async ({ page }) => {
       await phoneUsers(page)
       for (const way of ['clear', 'untick'] as const) {

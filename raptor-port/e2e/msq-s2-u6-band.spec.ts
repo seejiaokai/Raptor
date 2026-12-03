@@ -112,33 +112,42 @@ test.describe('U6 fix round 1 — the stuck top row on his PC (1536×730 at 125%
     })
   })
 
-  test('F5 the visible half of a row the stuck band half-covers, pressed: the row opens where it stands, in sight', async ({ baseURL }) => {
+  /* F5, AND SINCE HIS D3163 (3 Dec 26 — card 81's A, the builder's call): the row opens where it stands (never ~300px off —
+     F5), and then the page comes down by just as much as shows his name — his name's top on the pinned foot (the bar and
+     the band, the root's own `--topbar-h` + `--pin-band`), the row's top that much lower. Before D3163 this test held
+     the page where it stood, his name left under the band (c81-asbuilt-d). */
+  test('F5 the visible half of a row the stuck band half-covers, pressed: the row opens where it stands, then slides just enough that his name shows (D3163)', async ({ baseURL }) => {
     await hisPC(baseURL, async page => {
-      /* a row whose top is under the band and whose lower part shows below it, at least 16px of it */
-      let hit: { pid: string; top: number; bottom: number; foot: number } | null = null
+      /* a row whose name is under the band and whose lower part shows below it, at least 16px of it */
+      let hit: { pid: string; top: number; bottom: number; name: number; foot: number; pin: number } | null = null
       for (let to = 1300; to <= 2600 && !hit; to += 37) {
         await wheelTo(page, to)
         hit = await page.evaluate(() => {
           const t = document.getElementById('accTop')!.getBoundingClientRect(), foot = t.bottom + 12
+          const root = document.documentElement.style
+          const pin = (parseFloat(root.getPropertyValue('--topbar-h')) || 0) + (parseFloat(root.getPropertyValue('--pin-band')) || 0)
           const row = [...document.querySelectorAll<HTMLElement>('#page-admin .acc-row[data-person]')].find(r => {
-            const q = r.getBoundingClientRect(); return q.height > 1 && q.top < foot - 8 && q.bottom > foot + 16
+            const q = r.getBoundingClientRect(), n = r.querySelector('.acc-name')!.getBoundingClientRect()
+            return q.height > 1 && n.top < pin - 4 && q.bottom > foot + 16
           })
           if (!row) return null
           const q = row.getBoundingClientRect()
-          return { pid: row.dataset.person!, top: q.top, bottom: q.bottom, foot }
+          return { pid: row.dataset.person!, top: q.top, bottom: q.bottom, name: row.querySelector('.acc-name')!.getBoundingClientRect().top, foot, pin }
         })
       }
-      expect(hit, 'premise: a row half under the band').not.toBeNull()
+      expect(hit, 'premise: a row with his name under the band').not.toBeNull()
       const y0 = await y(page)
       await page.mouse.click(900, hit!.foot + 8)
       await page.waitForSelector(`#page-admin .acc-row.od-row-on[data-person="${hit!.pid}"]`)
       await rest(page)
       const after = await page.evaluate(pid => {
         const row = [...document.querySelectorAll<HTMLElement>(`#page-admin .acc-row[data-person="${pid}"]`)].find(r => r.getBoundingClientRect().height > 1)!
-        const q = row.getBoundingClientRect(); return { top: q.top, bottom: q.bottom }
+        const q = row.getBoundingClientRect(); return { top: q.top, bottom: q.bottom, name: row.querySelector('.acc-name')!.getBoundingClientRect().top }
       }, hit!.pid)
-      expect(await y(page), 'the page where it stood').toBe(y0)
-      expect(Math.round(after.top), 'the row\'s top where it stood').toBe(Math.round(hit!.top))
+      const slid = Math.ceil(hit!.pin - hit!.name)
+      expect(Math.abs((y0 - await y(page)) - slid), `the page came down by what shows his name (${slid}px), no more`).toBeLessThanOrEqual(1)
+      expect(Math.abs(after.name - hit!.pin), 'his name\'s top on the pinned foot').toBeLessThanOrEqual(1)
+      expect(Math.abs(after.top - (hit!.top + (y0 - await y(page)))), 'the row opened where it stood, then moved with the page').toBeLessThanOrEqual(1)
       expect(after.bottom, 'its editor in sight under the band').toBeGreaterThan(hit!.foot + 100)
     })
   })

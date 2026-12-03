@@ -1,5 +1,17 @@
 # The file map — where each source file lives and what it does
 
+4 Dec 26 on `claude/msq-s2-u6c-242-cards` (S2 step U6, his card answers of 3 Dec — D3166, D3169, D3163; filed as
+[MSQ-S2-U6-CARDS]). **New:** `src/ui/msq-s2-u6c-cards.test.tsx` (another squadron's fold laid out as its own page; the
+jumps on another Admin page always pressable, a press clearing the search; a squadron pick letting go of the held jump and
+opening at the top; a row opened half under the pinned rows sliding so his name shows); `docs/mock/2026-12-04-msq-s2-u6c-build/`
+(`b-242.mjs` — the build's pictures and its drawing check against card 84's A, `measure-{drawn,built}.json`,
+`drawcheck.json`, `others.json`, the pictures `c84-build-*`, `c82-build-*`, `c75-build-d`, `c81-{before,build}-*`).
+**Changed:** `src/ui/usersfilter-model.ts` (`movingOf` — the one rule for who is coming or going, now shared; `partsOf`
+and `UsersFold.parts`), `src/ui/UsersPanel.tsx` (`SquadronParts`, `partKey`, `partOf`; the fold's tag on a man leaving;
+`putFind`; a pick opening at the top; `useNameInSight` called from `toggle`), `src/ui/UsersJumps.tsx` (`unit` and
+`clearFind`; `useNameInSight`), the tests `src/ui/msq-s2-u6-page.test.tsx`, `e2e/msq-s2-u6-band.spec.ts` (F5 under
+D3163), `e2e/msq-s2-u6-fix2.spec.ts` (D3163 on a phone).
+
 3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, fix round 2 — the walkers' F-P1, F-P2, F-E1, F-E2, F-Q1). **New:**
 `e2e/msq-s2-u6-fix2.spec.ts` (the `raptor` project — Admin → Users in Chromium: a phone and the same at 150%, the pinned
 search box tapped with the keys up, a held jump through a page a Filter tick shortens, a tick taken off; his PC in a
