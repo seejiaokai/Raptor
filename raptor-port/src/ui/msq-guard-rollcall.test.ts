@@ -116,6 +116,7 @@ const NOT_A_WINDOW: Record<string, string> = {
   // ui/pops.ts — the one-shot hand-offs and the second half of a pair whose first half has its row
   INSIGHTS_ALL: 'Insights\' "show all" choice inside an open Insights — the insights row reads INSIGHTS',
   AIRRID: 'the Traffic window\'s wave id, set and cleared with AIRKEY — the airpop row reads AIRKEY',
+  AIRVER: 'the version the Traffic window was opened on ([TRAFFIC-FROZEN], main\'s D3141), set and cleared with AIRKEY by setAirKey — the airpop row reads AIRKEY',
   INPEDIT_REFOUND: 'a hand-off: the same record found again after a refused save — the Input rows read INPEDIT',
   OILASK: 'a one-shot hand-off: the OIL question to open as the editor mounts — consumed at once',
   OILOWN: 'set and cleared with OILASK — a hand-off, no window',
