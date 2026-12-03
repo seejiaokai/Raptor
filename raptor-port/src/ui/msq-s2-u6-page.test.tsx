@@ -93,6 +93,9 @@ function layout(b: Record<string, Box>, s: { y?: number; doc?: number; vh?: numb
 }
 /* the place rule gives "People" (its heading above the line, the others below it) */
 const PEOPLE_PLACE = { accPeopleHead: { top: 60 }, accOutHead: { top: 300 }, accInHead: { top: 500 }, accOtherHead: { top: 700 } }
+/* …and "Incoming"'s heading already on its stopping line (the bar 57 + the band 61 + G 8 = 126): a press of it moves
+   nothing (U6 fix round 4) */
+const IN_AT_STOP = { accPeopleHead: { top: -800 }, accOutHead: { top: -300 }, accInHead: { top: 126 }, accOtherHead: { top: 500 } }
 /* …and "Outgoing" (its heading past the line, Incoming's not) */
 const OUT_PLACE = { accPeopleHead: { top: -900 }, accOutHead: { top: 100 }, accInHead: { top: 400 }, accOtherHead: { top: 600 } }
 
@@ -511,6 +514,9 @@ describe('Pass B — the white (R5; fake timers)', () => {
 })
 
 describe('Pass B — the newest supersedes (R5; every old timer run out after the newer one)', () => {
+  /* (— changed in U6 fix round 4, R4-3: each run's own scroll now comes before its white — these headings have somewhere
+     to go, and a run that is to move turns white at its rest, never at 120ms with nothing yet moved; before, the test
+     sent no scroll and read the white at 120ms) */
   it('a second press inside the white second: the white on the new heading only', async () => {
     kestrel149()
     layout(PEOPLE_PLACE)
@@ -518,11 +524,11 @@ describe('Pass B — the newest supersedes (R5; every old timer run out after th
     timers()
     const a = admin()
     await a.press(a.jump('incoming'))
-    await tick(130)
+    await a.scroll(); await tick(130)
     expect(a.white()).toEqual(['accInHead:on'])
     await a.press(a.jump('outgoing'))
     expect(a.white(), 'the old white gone at the newer press').toEqual([])
-    await tick(130)
+    await a.scroll(); await tick(130)
     expect(a.white()).toEqual(['accOutHead:on'])
     await tick(3000)
     expect([a.white(), a.lit()]).toEqual([[], ['outgoing']])
@@ -536,7 +542,8 @@ describe('Pass B — the newest supersedes (R5; every old timer run out after th
     await a.keyPress(a.jump('incoming'))
     await tick(30)
     await a.keyPress(a.jump('others'))
-    await tick(140)
+    /* (— changed in U6 fix round 4, R4-3: the second run's own scroll sent, as above — its white comes at its rest) */
+    await a.scroll(); await tick(140)
     expect([a.lit(), a.white(), document.activeElement === a.$('[data-group="others"]')]).toEqual([['others'], ['accOtherHead:on'], true])
     await tick(3000)
     expect(a.white()).toEqual([])
@@ -1693,13 +1700,216 @@ describe('U6 fix round 3 — the run\'s own scroll never ends the hold (the fres
     for (let i = 0; i < 6; i++) { await a.scroll(); await tick(50) }
     expect(a.lit()).toEqual(['incoming'])
   })
-  it('pin: a press that moves nothing: white at 120ms, still lit; at 1.5s with no scroll of its own it is at rest — a scroll then, with no input before it, is his: the place decides', async () => {
-    const a = await pressIncoming()
+  /* (— changed in U6 fix round 4, R4-3: this pin held round 3's "a press that moves nothing is the run's until 1.5s" —
+     the very window in which his scrollbar drag was taken for the run's. It pressed a heading that, by the page's
+     places, had somewhere to go and sent no scroll. Now a press that moves nothing is one whose heading stands on its
+     line already (IN_AT_STOP): at rest and white at 120ms, a later scroll his — "R4-3", below, holds the scroll at
+     200ms; the heading with somewhere to go and no scroll ever is pinned there too: white and rest at 1.5s.) */
+  it('pin: a press that moves nothing (its heading on the line): white at 120ms, still lit; still lit at 1.5s; a scroll then, with no input before it, is his: the place decides', async () => {
+    kestrel149(); layout(IN_AT_STOP, { y: 1000 }); spies(); timers()
+    const a = admin()
+    await a.press(a.jump('incoming'))
     await tick(125)
     expect([a.lit(), a.white()]).toEqual([['incoming'], ['accInHead:on']])
     await tick(1400)
     expect(a.lit()).toEqual(['incoming'])
+    layout(PEOPLE_PLACE, { y: 100 }); await a.scroll(); await tick(16)
+    expect(a.lit()).toEqual(['people'])
+  })
+})
+
+/* U6 FIX ROUND 4 — THE NARROW READ OF FIX ROUNDS 2 AND 3 (Astra, a fresh Opus, a fresh Fable; each proof seen failing on
+   round 3's code for its stated reason before the fix). R4-2: his input noted in one run was read by the next. R4-3: a
+   press that moved nothing held every scroll for 1.5s as the run's own, and a run whose first scroll came late had its
+   white spent before it moved. */
+
+describe('U6 fix round 4, R4-2 — his input noted during one run is never read by the next (Astra 1, Opus 1; R7 point 2)', () => {
+  it('a desktop: "Incoming" pressed, a wheel turn that moves nothing, "Outgoing" pressed 20ms later — Outgoing\'s own first scroll leaves it lit, and it turns white at rest', async () => {
+    kestrel149(); layout(PEOPLE_PLACE); spies(); timers()
+    const a = admin()
+    await a.press(a.jump('incoming'))
+    await tick(40)
+    await a.wheel(a.$('#admUsers'))                 // moves nothing (R7: never ends the hold)
+    await tick(20)
+    await a.press(a.jump('outgoing'))
+    expect(a.lit(), 'premise: Outgoing lit by its press').toEqual(['outgoing'])
+    await tick(16); await a.scroll()                // Outgoing's OWN run, its first scroll
+    expect(a.lit()).toEqual(['outgoing'])
+    await tick(130)
+    expect([a.lit(), a.white()]).toEqual([['outgoing'], ['accOutHead:on']])
+  })
+  it('a phone: Incoming tapped; then Outgoing tapped, the finger shifting a pixel (a finger move on the chip) — Outgoing\'s own first scroll leaves it lit', async () => {
+    kestrel149(); layout(PEOPLE_PLACE); spies(); timers()
+    HOOKS.isPhone = () => true
+    const a = admin()
+    await a.press(a.cat('Users'))
+    const chip = (k: string) => a.$(`#accTop .od-jumps [data-jump="${k}"]`)
+    const lit = () => a.$$('#accTop .od-jumps [data-jump][aria-current]').map(b => b.dataset.jump!)
+    await a.press(chip('incoming'))
+    await tick(300)                                 // Incoming's run, nothing yet moved: still the run's
+    await act(async () => { fireEvent.touchMove(chip('outgoing')!) })   // the tap's own jitter on the next chip
+    await tick(30)
+    await a.press(chip('outgoing'))
+    expect(lit(), 'premise: Outgoing lit by its tap').toEqual(['outgoing'])
+    await tick(16); await a.scroll()                // Outgoing's OWN run, its first scroll
+    expect(lit()).toEqual(['outgoing'])
+  })
+  it('pin: his wheel noted in the newer run itself, and the page scrolls after it — his own scroll: the place decides', async () => {
+    kestrel149(); layout(PEOPLE_PLACE); spies(); timers()
+    const a = admin()
+    await a.press(a.jump('incoming'))
+    await tick(40)
+    await a.press(a.jump('outgoing'))
+    await tick(16); await a.scroll()
+    await tick(40); await a.wheel(a.$('#admUsers')); await a.scroll()
+    expect(a.lit()).toEqual(['people'])
+  })
+})
+
+describe('U6 fix round 4, R4-3 — a press that moves nothing is at rest at 120ms: his next scroll, however made, ends the hold (Astra 2, Fable 2, Opus 2; R7 point 2)', () => {
+  it('"Incoming" pressed, its heading already on the line: white at 120ms; 200ms on he drags the scrollbar (scrolls, no wheel, key or finger) — the place decides', async () => {
+    kestrel149(); layout(IN_AT_STOP, { y: 1000 }); spies(); timers()
+    const a = admin()
+    await a.press(a.jump('incoming'))
+    await tick(200)
+    expect([a.lit(), a.white()], 'premise: held, and white at rest as before round 3').toEqual([['incoming'], ['accInHead:on']])
+    for (let i = 0; i < 5; i++) { layout(PEOPLE_PLACE, { y: 800 - 200 * i }); await a.scroll(); await tick(40) }
+    await tick(300)
+    expect(a.lit(), 'he has scrolled the page himself: the place decides (People here), never the old hold').toEqual(['people'])
+  })
+  it('its heading below the line with the page at its end (nothing left to travel): the same — a scroll 200ms on is his', async () => {
+    kestrel149(); layout(PEOPLE_PLACE, { y: 2270 }); spies(); timers()
+    const a = admin()
+    await a.press(a.jump('incoming'))
+    await tick(200)
+    expect([a.lit(), a.white()]).toEqual([['incoming'], ['accInHead:on']])
+    layout(PEOPLE_PLACE, { y: 1500 }); await a.scroll(); await tick(16)
+    expect(a.lit()).toEqual(['people'])
+  })
+  it('pin: judged to have nowhere to go, the page moves after all — its scrolls, each inside 120ms of the last, are the run\'s: still lit, white at rest', async () => {
+    kestrel149(); layout(IN_AT_STOP, { y: 1000 }); spies(); timers()
+    const a = admin()
+    await a.press(a.jump('incoming'))
+    for (let i = 0; i < 4; i++) { await tick(60); await a.scroll() }
+    expect([a.lit(), a.white()]).toEqual([['incoming'], []])
+    await tick(130)
+    expect([a.lit(), a.white()]).toEqual([['incoming'], ['accInHead:on']])
+  })
+})
+
+describe('U6 fix round 4, R4-3 — a run with somewhere to go turns white at rest, never before it moves (Opus 2b; R5)', () => {
+  it('"Incoming" pressed; its first scroll 150ms on, then scrolling 800ms; 200ms after it comes to rest the heading is still white (about a second once at rest)', async () => {
+    kestrel149(); layout(PEOPLE_PLACE); spies(); timers()
+    const a = admin()
+    await a.press(a.jump('incoming'))
+    await tick(150)
+    const early = a.white()
+    for (let t = 0; t < 800; t += 50) { await a.scroll(); await tick(50) }
+    await tick(130)
+    await tick(200)
+    expect({ beforeItMoved: early, twoHundredMsAfterRest: a.white(), lit: a.lit() }).toEqual({ beforeItMoved: [], twoHundredMsAfterRest: ['accInHead:on'], lit: ['incoming'] })
+  })
+  it('pin: its heading above the line and the page able to go up: somewhere to go — a first scroll 150ms on is the run\'s', async () => {
+    kestrel149(); layout({ accPeopleHead: { top: -900 }, accOutHead: { top: -600 }, accInHead: { top: -400 }, accOtherHead: { top: 300 } }, { y: 1000 }); spies(); timers()
+    const a = admin()
+    await a.press(a.jump('incoming'))
+    await tick(150)
+    layout(PEOPLE_PLACE, { y: 400 }); await a.scroll(); await tick(16)
+    expect(a.lit()).toEqual(['incoming'])
+  })
+  it('somewhere to go by the measure, and no scroll ever comes: no white at 120ms; white at the 1.5s clock, the run at rest then — a scroll after it is his', async () => {
+    kestrel149(); layout(PEOPLE_PLACE); spies(); timers()
+    const a = admin()
+    await a.press(a.jump('incoming'))
+    await tick(1490)
+    expect([a.lit(), a.white()]).toEqual([['incoming'], []])
+    await tick(20)
+    expect([a.lit(), a.white()]).toEqual([['incoming'], ['accInHead:on']])
     await a.scroll(); await tick(16)
     expect(a.lit()).toEqual(['people'])
+  })
+})
+
+/* the jumps part alone, on a page of its own (the readers' own fixtures: Fable's proof 3, Astra's proof 1) */
+describe('U6 fix round 4 — the jumps part alone: a scrollbar drag after a press that moved nothing; a key that moved nothing before a newer jump', () => {
+  const restore: Array<() => void> = []
+  afterEach(() => { for (const undo of restore.splice(0).reverse()) undo() })
+  function patch(target: object, key: string, value: unknown) {
+    const original = Object.getOwnPropertyDescriptor(target, key)
+    Object.defineProperty(target, key, { configurable: true, writable: true, value })
+    restore.push(() => { if (original) Object.defineProperty(target, key, original); else Reflect.deleteProperty(target, key) })
+  }
+  const JUMPS: Jump[] = [
+    { key: 'people', words: 'People', short: 'People', count: 1, onPage: true, shows: true },
+    { key: 'outgoing', words: 'Outgoing', short: 'Outgoing', count: 1, onPage: true, shows: true },
+    { key: 'incoming', words: 'Incoming', short: 'Incoming', count: 1, onPage: true, shows: true },
+    { key: 'others', words: 'From other squadrons', short: 'Others', count: 1, onPage: true, shows: true },
+  ]
+  /* the page `doc` tall in an 800 window, standing `y` down; each heading's top on the screen; the pinned row 36 tall with
+     no top bar, so R5's stopping line is 69. The browser's scroll to a heading is a stub: no scroll event of its own. */
+  function alone(s: { y: number; doc: number; tops: Record<string, number> }) {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'], now: Date.now() })
+    patch(window, 'innerHeight', 800)
+    patch(window, 'scrollY', s.y)
+    patch(document.documentElement, 'scrollHeight', s.doc)
+    patch(window, 'matchMedia', () => ({ matches: false }))
+    ;(HTMLElement.prototype as any).scrollIntoView = vi.fn()
+    const tops = { ...s.tops }
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      const id = (this as HTMLElement).id
+      if (id === 'accTop') return new DOMRect(0, 12, 300, 36)
+      return id in tops ? new DOMRect(0, tops[id]!, 300, 20) : realRect.call(this)
+    }
+    const view = render(
+      <div id="page-admin">
+        <div id="accTop" />
+        <UsersJumps jumps={JUMPS} onUsers openFold={() => {}} landing={null} />
+        <h4 id="accPeopleHead">People</h4><h4 id="accOutHead">Outgoing</h4><h4 id="accInHead">Incoming</h4><h4 id="accOtherHead">From other squadrons</h4>
+      </div>,
+    )
+    const lit = () => view.container.querySelector('[data-jump][aria-current]')?.getAttribute('data-jump')
+    const press = (k: string) => {
+      const b = view.container.querySelector<HTMLButtonElement>(`[data-jump="${k}"]`)!
+      act(() => { fireEvent.pointerDown(b); fireEvent.mouseDown(b); fireEvent.click(b, { detail: 1 }) })
+      expect(lit(), `the premise: ${k} lit at the press`).toBe(k)
+    }
+    /* the page moved to `y` (every heading with it), one scroll event */
+    const moveTo = (y: number) => act(() => {
+      for (const k of Object.keys(tops)) tops[k] = tops[k]! + (window.scrollY - y)
+      ;(window as any).scrollY = y
+      window.dispatchEvent(new Event('scroll'))
+    })
+    const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms) })
+    return { lit, press, moveTo, wait }
+  }
+  /* a long page standing 1000 down, "Incoming"'s heading already on the line: the press moves nothing */
+  const AT_STOP = { y: 1000, doc: 3000, tops: { accPeopleHead: -800, accOutHead: -300, accInHead: 69, accOtherHead: 500 } }
+  it.each([400, 1000, 1400])('the scrollbar dragged %ims after a press that moved nothing (no wheel, no key): the place decides — People, not the pressed Incoming', ms => {
+    const p = alone(AT_STOP)
+    p.press('incoming')
+    p.wait(ms)
+    p.moveTo(130)
+    p.wait(3000)
+    expect(p.lit()).toBe('people')
+  })
+  it('pin: the same drag 1600ms after the press — People', () => {
+    const p = alone(AT_STOP)
+    p.press('incoming')
+    p.wait(1600)
+    p.moveTo(130)
+    p.wait(3000)
+    expect(p.lit()).toBe('people')
+  })
+  it('at the page\'s end: "Incoming" pressed (nothing to move), Page Down 40ms on (nothing moves), "People" pressed 20ms later — People\'s own first scroll leaves it lit, and its heading turns white at rest', () => {
+    const p = alone({ y: 400, doc: 1200, tops: { accPeopleHead: -200, accOutHead: 260, accInHead: 370, accOtherHead: 480 } })
+    p.press('incoming')
+    p.wait(40)
+    act(() => { fireEvent.keyDown(document.body, { key: 'PageDown' }) })
+    p.wait(20)
+    p.press('people')
+    p.wait(16)
+    p.moveTo(350)                                   // the newer jump's own first scroll
+    p.wait(200)
+    expect({ lit: p.lit(), white: document.getElementById('accPeopleHead')?.dataset.jumpwhite }).toEqual({ lit: 'people', white: 'on' })
   })
 })

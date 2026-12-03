@@ -13,7 +13,7 @@
    (usePinnedTop, below). */
 import { useEffect, useInsertionEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HOOKS } from '../engine/hooks'
-import { litByPlace, litJump, holdStands, phoneLook, type Jump, type JumpKey, type PhoneLook } from './usersfilter-model'
+import { litByPlace, litJump, holdStands, phoneLook, STOP_GAP, type Jump, type JumpKey, type PhoneLook } from './usersfilter-model'
 
 /* each jump's heading — R5's and R7's one element a group: "People · n"'s own heading and the three folding headings
    (UsersPanel's GroupHead) */
@@ -196,6 +196,19 @@ function placeNow(jumps: Jump[], row: boolean): JumpKey | null {
   const travel = Math.max(0, document.documentElement.scrollHeight - screen)
   return litByPlace({ heads, pinFoot: pinFoot(row), screen, left: Math.max(0, travel - window.scrollY), travel })
 }
+/* HAS THE HEADING ANYWHERE TO GO (U6 fix round 4 — R4-3; the narrow read's Astra 2, Fable 2, Opus 2): measured where the
+   run's scroll is asked, before it is asked — the heading's top against R5's stopping line (the pinned foot + G, the one
+   line the browser stops it on), and the page's travel left that way. Already on the line (within 2px — a display's own
+   rounding), or below it with the page at its end, or above it with the page at its top: the browser's scroll to it
+   moves nothing. Judged "nowhere" where it is close: a run so judged that moves after all still has its scrolls taken
+   as its own, each inside 120ms of the last — the clock as it was before fix round 3. */
+const ON_LINE = 2
+function hasWay(el: HTMLElement, row: boolean): boolean {
+  const d = el.getBoundingClientRect().top - (pinFoot(row) + STOP_GAP)
+  if (Math.abs(d) < ON_LINE) return false
+  const end = Math.max(0, document.documentElement.scrollHeight - window.innerHeight)
+  return d > 0 ? window.scrollY < end - 1 : window.scrollY > 1
+}
 /* a turn of the wheel, a finger dragged or a key that scrolls, aimed at the page itself — not inside the Filter panel, the
    left column or a box he is typing in (R7 point 2) */
 const SCROLL_KEYS = new Set(['PageDown', 'PageUp', 'Home', 'End', 'ArrowDown', 'ArrowUp', ' '])
@@ -220,12 +233,16 @@ const keyScrolls = (e: KeyboardEvent): boolean => {
    (R5: the newest supersedes everything unfinished of the one before — its waiting white, its white already showing, its
    fade, its move of the keys); `phase` — running (the run's own scrolls), at rest, or ended by his own scroll; `white` —
    whether its heading turns white at rest (a press; never a landing, never once his own scroll has ended the hold);
-   `marked` — its white already begun (so it begins once); `moved` — a scroll of its own has come (U6 fix round 3) */
+   `marked` — its white already begun (so it begins once); `moved` — a scroll of its own has come (U6 fix round 3);
+   `still` — its heading had nowhere to go when its scroll was asked, so no scroll of its own is to come; `own` — when
+   his wheel, finger or scrolling key was last noted DURING THIS RUN (U6 fix round 4: each run's own, begun clean) */
 type Run = {
   seq: number; key: JumpKey | null; phase: 'run' | 'rest' | 'done'; white: boolean; marked: boolean; moved: boolean
-  rest: number; latest: number; timers: number[]; whiteEl: HTMLElement | null
+  still: boolean; own: number; rest: number; latest: number; timers: number[]; whiteEl: HTMLElement | null
 }
-const NO_RUN: Run = { seq: 0, key: null, phase: 'done', white: false, marked: false, moved: false, rest: 0, latest: 0, timers: [], whiteEl: null }
+const NO_RUN: Run = {
+  seq: 0, key: null, phase: 'done', white: false, marked: false, moved: false, still: false, own: -Infinity, rest: 0, latest: 0, timers: [], whiteEl: null,
+}
 /* one read of the page's place a frame at most (a timer of a frame where the browser has no frames to give) */
 const nextFrame = (f: () => void): number => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(f) : window.setTimeout(f, 16))
 const noFrame = (n: number): void => { if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(n); else clearTimeout(n) }
@@ -257,7 +274,17 @@ function runClock(onUsers: () => boolean): RunClock {
        and again at every scroll of the run, and at 120ms with no scroll it turns the heading white and puts at rest only a
        run that has moved — one whose own scroll has yet to come is still the run's; the 1.5s clock turns it white, and
        puts at rest only a run that has moved nothing at all in that time (the heading already there: a later scroll is
-       his). */
+       his).
+       A RUN WITH NOWHERE TO GO COMES TO REST AT 120ms; ONE WITH SOMEWHERE TO GO TURNS WHITE AT REST, NEVER BEFORE IT MOVES
+       (U6 fix round 4 — R4-3: the narrow read's Astra 2, Fable 2, Opus 2 and 2b). Round 3's clocks could not tell "my
+       first scroll is late" from "I have nowhere to go": a press that moved nothing stayed the run's for the whole 1.5s,
+       so his scrollbar dragged in that time (no wheel, finger or key before its scroll), or a Tab that scrolled, was
+       taken for the run's own and the pressed jump stayed lit over another part of the page; and a run whose first
+       scroll came after 120ms had its white begun — and so spent — before the page moved. Now the ask measures whether
+       the heading has anywhere to go (`hasWay`, above; the run's `still`): with nowhere, the 120ms clock puts the run
+       at rest and turns its heading white, as before round 3, and every later scroll is his; with somewhere, a run
+       whose own scroll has yet to come is left alone at 120ms — the late first scroll is still the run's — and its
+       white comes at its rest, or at the 1.5s clock. */
     restIn: r => { clearTimeout(r.rest); r.rest = window.setTimeout(() => quiet(r), REST_MS) },
     toRest: r => { c.stopClock(r); r.phase = 'rest'; mark(r) },
     /* the newest run: everything unfinished of the one before let go; `asked` — its scroll asked now (a landing: the
@@ -293,8 +320,7 @@ function runClock(onUsers: () => boolean): RunClock {
   }
   const quiet = (r: Run) => {
     if (c.current !== r || r.phase !== 'run') return
-    if (r.moved) c.toRest(r)
-    else mark(r)
+    if (r.moved || r.still) c.toRest(r)
   }
   const late = (r: Run) => {
     if (c.current !== r || r.phase !== 'run') return
@@ -401,9 +427,11 @@ export function UsersJumps(p: {
     ask.current = null
     const r = run.current
     if (r.seq !== a.seq) return
-    /* (the run's clock to rest starts here, where its scroll is asked — U6 fix round 3, F3) */
-    run.restIn(r)
+    /* (the run's clock to rest starts here, where its scroll is asked — U6 fix round 3, F3; and whether the heading has
+       anywhere to go is measured here, before the ask — U6 fix round 4, R4-3: `hasWay`) */
     const el = document.getElementById(JUMP_HEAD[a.key])
+    r.still = !el || !hasWay(el, row)
+    run.restIn(r)
     if (!el) return
     el.scrollIntoView?.({ block: 'start', behavior: calm() ? 'auto' : 'smooth' })
     if (a.keys) keysAt(a.key)?.focus({ preventScroll: true })
@@ -454,16 +482,19 @@ export function UsersJumps(p: {
        turned at the page's end"). Before, a wheel or a key aimed at the page ended the hold at once, whether or not
        anything moved: on a page that could not scroll, Incoming went unlit and never turned white. Now the wheel, the
        finger or the key is noted, and a scroll that follows it — inside the run's own 120ms — is his and ends the hold;
-       one that moves nothing leaves the hold and its white as they were. */
-    let ownAt = -Infinity
-    const ownJustNow = (): boolean => Date.now() - ownAt <= REST_MS
+       one that moves nothing leaves the hold and its white as they were.
+       THE NOTE BELONGS TO THE RUN IT WAS MADE IN (U6 fix round 4 — R4-2; the narrow read's Astra 1, Opus 1): kept once
+       for every run, a wheel, key or finger that moved nothing was still "just now" for a second jump pressed soon after
+       (a tap's own pixel of finger movement on a phone) — that newer run's own first scroll was taken for his and its
+       hold dropped, no white. Each run begins with none (runClock's begin). */
+    const ownJustNow = (r: Run): boolean => Date.now() - r.own <= REST_MS
     const onScroll = () => {
       const y = window.scrollY, was = stood
       stood = y
       if (!now.current.onUsers) return
       const r = run.current
       if (r.phase === 'run') {
-        if (now.current.hold && ownJustNow()) endHold()
+        if (now.current.hold && ownJustNow(r)) endHold()
         else { r.moved = true; run.restIn(r) }
       } else if (now.current.hold && !pulledUp(was, y)) endHold()
       read()
@@ -473,7 +504,7 @@ export function UsersJumps(p: {
       const r = run.current
       if (now.current.onUsers && run.current === r && r.phase === 'run' && r.moved) run.toRest(r)
     }
-    const ownRun = () => { if (now.current.onUsers && run.current.phase === 'run' && now.current.hold) ownAt = Date.now() }
+    const ownRun = () => { const r = run.current; if (now.current.onUsers && r.phase === 'run' && now.current.hold) r.own = Date.now() }
     const own = (e: Event) => { if (atPage(e.target)) ownRun() }
     const onKey = (e: KeyboardEvent) => { if (keyScrolls(e)) ownRun() }
     window.addEventListener('scroll', onScroll, { passive: true })

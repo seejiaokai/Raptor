@@ -190,6 +190,31 @@ test.describe('U6 fix round 1 — the stuck top row on his PC (1536×730 at 125%
     })
   })
 
+  /* U6 FIX ROUND 4, R4-3 (the narrow read's Astra 2, Fable 2, Opus 2) — whether a heading has anywhere to go is measured
+     from the page's own places (UsersJumps.tsx hasWay), which only a browser has: the jump pressed a second time, its
+     heading standing where the first run left it, moves nothing — so the run is at rest at once (its white the sign),
+     and the page then moved with no wheel, key or finger before it — as a drag of the scrollbar moves it — is his own
+     scroll and ends the hold. Before, that press was "the run's" for 1.5s and the pressed jump stayed lit at the page's
+     top. */
+  test('R4-3 a jump pressed again with nowhere to go, then the page moved with no wheel or key (the scrollbar): the hold ends — "People" lit at the page\'s top', async ({ baseURL }) => {
+    await hisPC(baseURL, async page => {
+      await press(page, JUMP('others'))
+      await page.waitForFunction(() => scrollY > 300)
+      await page.waitForFunction(() => !!document.querySelector('#accOtherHead[data-jumpwhite]'))
+      await page.waitForFunction(() => !document.querySelector('[data-jumpwhite]'))
+      await rest(page)
+      const stood = await y(page)
+      await press(page, JUMP('others'))
+      await page.waitForFunction(() => !!document.querySelector('#accOtherHead[data-jumpwhite]'))
+      expect(await y(page), 'the second press moved nothing').toBe(stood)
+      expect(await lit(page), 'held by the press').toEqual(['others'])
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await page.waitForFunction(() => scrollY === 0)
+      await rest(page)
+      expect(await lit(page), 'his own scroll ended the hold: the place decides').toEqual(['people'])
+    })
+  })
+
   test('F6 "+ Add a person" pressed halfway down: the page to its top (y 0), the form 10 under the row, the keys in Callsign', async ({ baseURL }) => {
     await hisPC(baseURL, async page => {
       await wheelTo(page, 1500)
