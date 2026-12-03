@@ -610,7 +610,17 @@ async function flowT(p, v) {
   const kc = await kOf(p, LINE, CLIP, 'Dental surgery'), kd = await kOf(p, LINE, CLIP, 'Brother wedding'), n = lines.n
   note(T, `cutter ${kc}, dash ${kd} of ${n}`)
   await openK(p, LINE, CLIP, kc)
-  if (v === 'c') {
+  /* D's small arrows widened to 44 (his "make the arrow button bigger", 4 Dec): the same height as the foot's buttons,
+     still centred beside "1 of 3", so they never line up under Next as a twin of it */
+  const wide = () => p.evaluate(() => document.querySelectorAll('#docViewPop .docview-nav button').forEach(b => { b.style.width = '44px'; b.style.minWidth = '44px' }))
+  if (v === 'd') {
+    await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'moved: ' + await navInFoot(p)); await wide(); note(T, 'geom ' + JSON.stringify(await geom(p)))
+    await mark(p, [['.docview-nav', '1'], ['[data-g="next"]', '2']]); await shot(p, `${T}-01-cutter-file1`, [VIEW]); await mark(p, [])
+    await press(p, '#docViewNext'); await sleep(600)
+    await navBelow(p)
+    await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'moved: ' + await navInFoot(p)); await wide()
+    await mark(p, [['.docview-nav', '1']]); await shot(p, `${T}-02-cutter-file2`, [VIEW]); await mark(p, [])
+  } else if (v === 'c') {
     await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'moved: ' + await navInFoot(p)); note(T, 'geom ' + JSON.stringify(await geom(p)))
     await mark(p, [['.docview-nav', '1'], ['[data-g="next"]', '2']]); await shot(p, `${T}-01-cutter-file1`, [VIEW]); await mark(p, [])
     await press(p, '#docViewNext'); await sleep(600)
@@ -651,7 +661,7 @@ try {
   if (want('f4')) await step('f4 calendar', () => flowCalendar(p))
   if (want('f5')) await step('f5 approvals', () => flowApprovals(p))
   if (want('f8')) await step('f8 medical', () => flowMedical(p))
-  if (want('f9')) { await step('f9a his idea', () => flowT(p, 'a')); await step('f9b next through every file', () => flowT(p, 'b')); await step('f9c one row lower', () => flowT(p, 'c')) }
+  if (want('f9')) { await step('f9a his idea', () => flowT(p, 'a')); await step('f9b next through every file', () => flowT(p, 'b')); await step('f9c one row lower', () => flowT(p, 'c')); await step('f9d wider arrows', () => flowT(p, 'd')) }
   await p.close()
   if (want('f6') || want('f7')) await flowMember(ctx)
   console.log('\nDONE')
