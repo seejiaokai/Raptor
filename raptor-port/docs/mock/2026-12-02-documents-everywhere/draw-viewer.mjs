@@ -130,6 +130,29 @@ async function boxTitle(p, who, code, kind, rest, long) {
     const s1 = document.createElement('div'); s1.className = 'docview-sub vn-sub'; s1.textContent = left; s0.after(s1)
   }, [who, code, kind, rest, long])
 }
+/* his next idea of 3 Dec ("If we also use puck design for the name?"): the name as his puck, the schedule's own (taken
+   whole from the Leave War's page, as puckHtml draws it for Approvals and the day list — lesson 25, never a look-alike) */
+const PUCKS = {}
+async function grabPucks(p) {
+  await toWar(p); await sleep(800)
+  for (const id of [CUT, RAN]) PUCKS[id] = await p.evaluate(id => {
+    const e = [...document.querySelectorAll(`.puck[data-person="${id}"]`)].find(x => x.getBoundingClientRect().width > 0) || document.querySelector(`.puck[data-person="${id}"]`)
+    if (!e) return null
+    /* as puckHtml draws it (no warning): the grid's copy wears the week's flags — a red conflict ring, a "C" chip */
+    const c = e.cloneNode(true); c.removeAttribute('tabindex'); c.classList.add('sm'); c.classList.remove('warn', 'hard', 'note', 'sel', 'on')
+    ;[...c.classList].filter(k => /^box/.test(k)).forEach(k => c.classList.remove(k)); c.querySelectorAll('.lchip').forEach(x => x.remove())
+    return c.outerHTML
+  }, id)
+  note('pucks', JSON.stringify(Object.fromEntries(Object.entries(PUCKS).map(([k, v]) => [k, v ? v.slice(0, 160) : null]))))
+}
+async function puckName(p, id) {
+  await p.evaluate(html => {
+    const t = document.querySelector('.vn-title'); if (!t || !html) return
+    const w = document.createElement('span'); w.className = 'vn-puck'; w.innerHTML = html
+    t.firstElementChild.replaceWith(w)
+  }, PUCKS[id])
+  return p.evaluate(() => { const e = document.querySelector('.vn-puck .puck'); if (!e) return null; const r = e.getBoundingClientRect(), s = getComputedStyle(e); return { w: Math.round(r.width), h: Math.round(r.height), bg: s.backgroundColor } })
+}
 /* the middles of the window, the top file arrows and the new Previous / Next, and whether they touch the end buttons */
 async function centres(p) {
   return p.evaluate(() => {
@@ -144,7 +167,7 @@ async function centres(p) {
 }
 async function unpropose(p) {
   await p.evaluate(() => {
-    document.querySelectorAll('.vn-title, .vn-nav, .vn-spacer, .vn-sub').forEach(e => e.remove())
+    document.querySelectorAll('.vn-title, .vn-nav, .vn-spacer, .vn-sub, .vn-puck').forEach(e => e.remove())
     const t0 = document.querySelector('#docViewTitle'); if (t0) t0.style.display = ''
     const s0 = document.querySelector('.docview-sub'); if (s0) s0.style.display = ''
     document.querySelector('#docViewPop .airpop-foot')?.classList.remove('vn-on', 'vn-mid')
@@ -236,6 +259,7 @@ async function setup(ctx) {
 async function shoot(ctx) {
   const p = await ctx.newPage(); p.setDefaultTimeout(10000)
   await signIn(p, 'ad', 'a'); await style(p)
+  await step('pucks', () => grabPucks(p))
   /* the Inputs list's paperclip: a leave of several days, and a half day */
   for (const k of ['range', 'half']) await step(`list ${k}`, async () => {
     await toList(p)
@@ -255,6 +279,10 @@ async function shoot(ctx) {
     await mark(p, [['.vn-title', '1'], ['.vn-sub', '2']])
     note(`list-${k}`, 'box: ' + JSON.stringify(await p.evaluate(() => ({ sub: document.querySelector('.vn-sub')?.textContent, box: (b => b && [Math.round(b.width), Math.round(b.height)])(document.querySelector('.vn-box')?.getBoundingClientRect()), bg: getComputedStyle(document.querySelector('.vn-box')).backgroundColor }))))
     await clip(p, `v-list-${k}-box`)
+    await mark(p, [])
+    note(`list-${k}`, 'puck: ' + JSON.stringify(await puckName(p, CUT)))
+    await mark(p, [['.vn-title', '1']])
+    await clip(p, `v-list-${k}-puck`)
     await mark(p, []); await unpropose(p); await closeViewer(p)
   })
   /* Approvals: Ranger's bid of 23 Dec with three files */
@@ -278,6 +306,10 @@ async function shoot(ctx) {
     await boxTitle(p, 'Ranger', 'LL', 'll', '23 Dec · 1 day', 'local leave')
     await mark(p, [['.vn-title', '1'], ['.vn-sub', '2']])
     await clip(p, 'v-approvals-box')
+    await mark(p, [])
+    note('approvals', 'puck: ' + JSON.stringify(await puckName(p, RAN)))
+    await mark(p, [['.vn-title', '1']])
+    await clip(p, 'v-approvals-puck')
     await mark(p, []); await unpropose(p); await closeViewer(p)
   })
   await p.close()
