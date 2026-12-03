@@ -126,6 +126,85 @@ if (!ONLY || ONLY === 'l4') {
   }
 }
 
+/* ---------------- L4w: his D3208 "is there a better way to word it and organise this" — the Leave group redrawn -----
+   W1 (two blocks): the group's rows sorted by what each allows, each block led by its one rule line in the card's own
+      rule style (.tylegend-gr) — "may still stand an SC SPARE" first, then "out of reach"; every row its code and name
+      only, so no rule is printed twice.
+   W2 (one list, short tag): today's order and group line; each out-of-reach row's long line replaced by a short one.
+   Words: the rule lines as WORDS below (Opus drafts; a fresh Fable adjusts, D2441). Both sizes: desktop and iPhone. */
+const WORDS = {
+  stay: 'cannot be planned, but may still stand an SC SPARE',
+  // the Medical group's own line on the same card, word for word (§1b test 9: a family speaks alike)
+  away: 'cannot be planned, and cannot stand an SC SPARE',
+  tag: 'cannot stand an SC SPARE', // a fresh Fable's word (fable-l8-words.md): it mirrors the group line and Medical's
+}
+if (!ONLY || ONLY === 'l4w') {
+  for (const phone of [false, true]) {
+    for (const frame of ['W1', 'W2']) {
+      const w = await world(phone)
+      await w.page.evaluate(() => window.go('inputs'))
+      await w.page.waitForTimeout(900)
+      // "+ Input" opens the input's own window on a desktop and a phone alike
+      const plus = w.page.getByRole('button', { name: /\+ ?Input/ }).filter({ visible: true }).first()
+      if (await plus.count()) await plus.click()
+      else { await w.page.mouse.click(phone ? 200 : 560, phone ? 420 : 680); await w.page.waitForTimeout(500); await w.page.getByRole('button', { name: /\+ ?Input/ }).filter({ visible: true }).first().click() }
+      await w.page.waitForSelector('#inTypeHelp')
+      await w.page.locator('#inTypeHelp').scrollIntoViewIfNeeded()
+      if (phone) await w.page.locator('#inTypeHelp').tap(); else await w.page.click('#inTypeHelp')
+      await w.page.waitForSelector('#inTypePop')
+      const r = await w.page.evaluate(({ frame, NEWK, WORDS }) => {
+        const pop = document.querySelector('#inTypePop')
+        const g = [...pop.querySelectorAll('.tylegend-g')].find(x => x.querySelector('.tylegend-gt')?.textContent.trim().toUpperCase() === 'LEAVE')
+        if (!g) return 'no leave group'
+        const gr = g.querySelector('.tylegend-gr')
+        const rows = [...g.querySelectorAll('.tylegend-r')]
+        const byCode = c => rows.find(x => x.querySelector('b')?.textContent === c)
+        const ol = byCode('OL'), cl = byCode('CL')
+        const plain = cl // a row with no line of its own
+        const mk = (code, name, line) => {
+          const n = plain.cloneNode(true)
+          n.querySelector('b').textContent = code
+          n.querySelector('span').textContent = name
+          if (line) { const i = document.createElement('i'); i.textContent = line; n.querySelector('span').append(i) }
+          return n
+        }
+        const AWAY = ['OL', 'MAT', 'NPM', 'ADL']
+        const all = [...rows.map(x => [x.querySelector('b').textContent, x.querySelector('span').firstChild.textContent.trim()]), ...NEWK]
+        rows.forEach(x => x.remove())
+        if (frame === 'W1') {
+          gr.textContent = WORDS.stay; gr.classList.add('w-stay')
+          let at = gr
+          for (const [c, nm] of all.filter(([c]) => !AWAY.includes(c))) { const n = mk(c, nm); n.classList.add('w-stay'); at.after(n); at = n }
+          const gr2 = gr.cloneNode(true); gr2.textContent = WORDS.away; gr2.classList.remove('w-stay'); gr2.classList.add('w-away')
+          gr2.style.marginTop = '10px'
+          at.after(gr2); at = gr2
+          for (const [c, nm] of all.filter(([c]) => AWAY.includes(c))) { const n = mk(c, nm); n.classList.add('w-away'); at.after(n); at = n }
+        } else {
+          let at = gr
+          for (const [c, nm] of all) { const n = mk(c, nm, AWAY.includes(c) ? WORDS.tag : ''); if (AWAY.includes(c)) n.classList.add('w-away'); at.after(n); at = n }
+        }
+        return 'ok'
+      }, { frame, NEWK, WORDS })
+      if (r !== 'ok') { console.log('L4w', frame, r); await w.ctx.close(); continue }
+      await w.page.waitForTimeout(300)
+      await w.page.evaluate(() => [...document.querySelectorAll('#inTypePop .tylegend-g')].find(x => x.querySelector('.tylegend-gt')?.textContent.trim().toUpperCase() === 'LEAVE').scrollIntoView({ block: 'start' }))
+      await w.page.waitForTimeout(200)
+      const clip = await w.page.evaluate(phone => {
+        const pop = document.querySelector('#inTypePop').getBoundingClientRect()
+        const g = [...document.querySelectorAll('#inTypePop .tylegend-g')].find(x => x.querySelector('.tylegend-gt')?.textContent.trim().toUpperCase() === 'LEAVE').getBoundingClientRect()
+        const vw = phone ? 402 : 1536
+        const x = Math.max(0, pop.left - 12)
+        return { x, y: Math.max(0, g.top - 12), width: Math.min(pop.width + 24, vw - x), height: g.bottom - g.top + 24 }
+      }, phone)
+      if (frame === 'W1') { await mark(w, ['.w-stay'], '1'); await mark(w, ['.w-away'], '2') }
+      else await mark(w, ['.w-away'], '1', true)
+      await shot(w, 'L4w-' + frame, clip)
+      if (w.errs.length) console.log('L4w', frame, w.pre, 'errors:', w.errs.join(' | '))
+      await w.ctx.close()
+    }
+  }
+}
+
 /* ---------------- L5: the More ▾ menu, and Admin → Users ---------------- */
 if (!ONLY || ONLY === 'l5') {
   for (const frame of ['A', 'B']) {

@@ -757,7 +757,9 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   `slotBar` (reason: "flying with another squadron") and the palette's
   `offReason`. Whole-day, either destination. An actioned `Attach` is local, so
   since 10 Aug 26 it does NOT bar a standalone spare — `canSpare` decides
-  that now, not leave-ness.
+  that now, not leave-ness. The new leave kinds, when built ([LW-LEAVE-KINDS]):
+  MAT, NPM and ADL `local:false` (out of reach, as OL), MRL and SPL `local:true`
+  (may stand an SC SPARE, as LL and PL) — his D3208, 4 Dec 26.
 - **`INPUT_META` is the single source for every input type** (owner,
   10 Aug 26). It holds the twenty-three types the squadron actually books (`CL`,
   compassionate leave, joined 3 Sep 26 — an LL twin for every rule here; its
