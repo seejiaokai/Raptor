@@ -28,7 +28,7 @@ import { accountOfPid, isAdminAccount, levelAcct } from '../state/accounts'
 import { unitById, grantOfOn, homeOn } from '../state/units'
 import { inSquadronOrder } from '../state/perms'
 import { usersListOf, foldsOf, blockOf } from './userslist-model'
-import { postingAheadOf } from '../leavewar/sync'
+import { postingAheadOf, postedOutStays } from '../leavewar/sync'
 
 export type SeatTick = 'Pilots' | 'WSOs' | 'Personnel'
 export type RoleTick = 'member' | 'admin' | 'plans' | 'master'
@@ -245,9 +245,12 @@ export interface UsersView {
 /* A SQUADRON'S PEOPLE AS OF TODAY (U6 Pass E — his D3100, 2 Dec 26, and D3128, 3 Dec 26; D2328's rule, "only their
    actual status on the day itself"): of its live men, those whose post-in is still to come are not counted yet — read
    through the one posting reader (leavewar/sync.ts postingAheadOf), as Incoming is; a man leaving counts until his
-   posting-out date. One rule for Admin → Squadrons (squadrons-model.ts squadronRows, through `countToday`) and for another
-   squadron's folded heading on Admin → Users (usersView, from the fold's own rows). */
-export const todayCount = (live: readonly string[]): number => live.filter(pid => postingAheadOf(pid)?.dir !== 'in').length
+   posting-out date — and not from it: a posting with no outcome leaves him on the roster, his row still listed and
+   tagged "posted out <date>", but no longer counted (U6 fix round 3 — Astra's read, finding 3; leavewar/sync.ts
+   postedOutStays). One rule for Admin → Squadrons (squadrons-model.ts squadronRows, through `countToday`) and for
+   another squadron's folded heading on Admin → Users (usersView, from the fold's own rows). */
+export const todayCount = (live: readonly string[]): number =>
+  live.filter(pid => postingAheadOf(pid)?.dir !== 'in' && !postedOutStays(pid)).length
 export const countToday = (unit: string, iso: string): number => todayCount(usersListOf(unit, iso, '').own)
 export function usersView(unit: string, iso: string, query: string, f: UsersFilter, page: UsersPage = {}): UsersView {
   const l = usersListOf(unit, iso, query)
