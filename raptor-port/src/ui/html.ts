@@ -194,6 +194,19 @@ export function withVersionFlags<T>(di:any,ver:any,fn:()=>T):T{
    there totalled the working copy's waves, aircraft, duties and crew, to members too — AM5, AM24). */
 export function issuedFaceVer(di:any){di=+di;
   return (CURPAGE==='viewsched'&&dayApproved(di)&&!VWORK.has(di)&&!protectedWeek())?dayCurVer(di):null}
+/* THE VERSION A DAY'S FACE SHOWS RIGHT NOW, for the Traffic window ([TRAFFIC-FROZEN] — the code reads of chat 240: Fable
+   F1, the fresh Opus's finding 1). The same cases the builders draw: View-only Sched's published day its issued version
+   unless "Working draft" is chosen (viewDayHTML), a draft day a saved plan it is previewing (ruled D3172: the plan on
+   screen, not the live plan); Edit Schedule and the board
+   the version or plan a look is on (DPREV). null = the live working copy. The window opened on one face closes once this
+   no longer names its version (ui/Modals.tsx airGo), so it never stays up over a face showing another copy. */
+export function airFaceVer(di:any):string|null{di=+di
+  if(CURPAGE==='viewsched'){
+    if(dayApproved(di)){ if(VWORK.has(di))return null; const v=dayCurVer(di); return v==null?null:String(v) }
+    const v=DPREV.get(di); return isDraftVer(v)&&daySnapOf(di,v)?String(v):null
+  }
+  return DPREV.has(di)?String(DPREV.get(di)):null
+}
 export function dayPreviewHTML(di:any,ver:any,edFallback:any){
   return withDaySnap(di,ver,(ok:any)=>ok?withVersionFlags(di,ver,()=>dayHTML(di,false,true)):dayHTML(di,edFallback,true))
 }
@@ -2139,7 +2152,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
       h+=`<div class="go ${w.night?'night':''} ${sa?'sa sa-'+(w.kind||'x'):''}"${ed?` data-move="mv:w.${di}.${gi}"`:''} style="border-left-color:${sa?'var(--san)':(w.night?'var(--hard)':edge)}">
         <div class="go-tab">${ed?'<span class="wvgrip" title="Drag to reorder this wave" aria-label="Reorder this wave">⠿</span>':''}<span class="asd">${ted(`wl:${di}.${gi}`,w.label,ed,'ntx')}${waveHeadTail(w)}`
         +`${sa?`<span class="satag" title="${esc((SAWAVE[w.kind]||{}).note||'Standalone — outside the day\u2019s flying count')}">standalone${w.noconf?((w.formations||[]).some((f:any)=>saAnyFlies(w,f))?' · flies':' · availability, currency and seat checks only'):''}</span>`:''}</span>
-        ${sa?'':`<button class="airbtn" data-air="${di}|${gi}"${alAttr(`tr:${di}.${gi}`)}>Traffic</button>`}${sa||!ed?'':`<button class="airbtn" data-itadd="${di}|${gi}" title="Add an ${REPORTING_LABEL} line to this wave">+ ${REPORTING_LABEL}</button>`}</div>`;
+        ${sa?'':`<button class="airbtn" data-air="${di}|${gi}"${PV&&PVV!=null&&PVV!=='live'?` data-airver="${esc(String(PVV))}"`:''}${alAttr(`tr:${di}.${gi}`)}>Traffic</button>`}${sa||!ed?'':`<button class="airbtn" data-itadd="${di}|${gi}" title="Add an ${REPORTING_LABEL} line to this wave">+ ${REPORTING_LABEL}</button>`}</div>`;
       /* "+ In time" renders whether or not the wave has lines — the always-there
          add control is the fix for the old trap where deleting the last line
          dropped the whole block with no way back (owner, 21 Aug 26). Standalone
