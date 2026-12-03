@@ -2292,7 +2292,9 @@ describe('the board carries the edit week\'s publish controls (owner ask)', () =
     /* his D3175: the board's banner sets its words as sentences in one wrapper, its buttons beside it, no loose words */
     const bar = $('#sbWarn .dprev-bar') as HTMLElement
     expect([...bar.childNodes].filter(n => n.nodeType === 3 && (n.textContent || '').trim()).length, 'no loose words').toBe(0)
-    const sentences = [...bar.querySelectorAll(':scope > .dprev-txt > .dprev-s')].map(s => (s.textContent || '').replace(/\s+/g, ' ').trim())
+    /* chat 249: the eye and the words are one piece of the bar, .dprev-say, the eye just before the words */
+    expect(bar.querySelector(':scope > .dprev-say > .pveye + .dprev-txt'), 'the eye stands with its words').toBeTruthy()
+    const sentences = [...bar.querySelectorAll(':scope > .dprev-say > .dprev-txt > .dprev-s')].map(s => (s.textContent || '').replace(/\s+/g, ' ').trim())
     expect(sentences).toEqual([`Viewing ${stored.name} — read-only.`, `${working.name} is your working copy.`, `Switch to ${stored.name} to make it your working copy.`])
     expect(bar.querySelectorAll(':scope > button').length, 'the two buttons stay the bar\'s own pieces').toBe(2)
     await act(async () => { view.setDayPreview(0, null); SCHED.drafts = {}; SCHED.curDraft = {}; notify() })

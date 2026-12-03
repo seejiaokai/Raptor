@@ -763,7 +763,19 @@ describe('version dropdown and preview build', () => {
     expect(bar, 'the banner is drawn').toBeTruthy()
     const loose = [...bar.childNodes].filter(n => n.nodeType === 3 && (n.textContent || '').trim())
     expect(loose.map(n => n.textContent), 'no word sits loose in the bar').toEqual([])
-    const txt = bar.querySelectorAll(':scope > .dprev-txt')
+    /* chat 249's walk of D3175 (4 Dec 26): the eye sat alone beside "← Back to live copy" with the words a row below it
+       on the board, and "read-only" broke at its hyphen on a phone — so the eye and the words are ONE piece of the bar
+       (.dprev-say), and "— read-only." is one unbreakable piece (.dprev-nw) */
+    expect(bar.querySelector(':scope > .pveye'), 'the eye is not a loose piece of the bar').toBeNull()
+    const say = bar.querySelectorAll(':scope > .dprev-say')
+    expect(say.length, 'one piece holds the eye and the words').toBe(1)
+    const eye = say[0].querySelector(':scope > .pveye')
+    if (eye) expect(eye.nextElementSibling?.classList.contains('dprev-txt'), 'the eye stands just before the words').toBe(true)
+    for (const s of say[0].querySelectorAll('.dprev-s')) {
+      const loose = [...s.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent || '').join('')
+      expect(loose, 'the dash and its hyphenated word never break apart').not.toMatch(/—|read-only/)
+    }
+    const txt = say[0].querySelectorAll(':scope > .dprev-txt')
     expect(txt.length, 'one wrapper holds the words').toBe(1)
     const strays = [...txt[0].childNodes].filter(n => !(n.nodeType === 3 && !(n.textContent || '').trim()) && !(n as Element).classList?.contains('dprev-s'))
     expect(strays.length, 'the wrapper holds only sentences').toBe(0)

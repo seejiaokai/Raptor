@@ -535,13 +535,21 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
   background:rgba(0,0,0,.25)}
 .dprev-bar b{color:var(--alc,var(--ink))}
 /* EVERY LOOK BANNER READS AS ONE SENTENCE (his D3175, 4 Dec 26): the words sit in one wrapper, so they keep ordinary
-   word spaces (the bar's 9px gap now falls only between the eye, the words and the buttons); it flexes from 14em, so on
+   word spaces (the bar's 9px gap now falls only between the eye, the words and the buttons); sized by the words on one line (chat 249, below), so on
    a narrow phone the buttons drop to a row of their own instead of squeezing the words to a thin column; each sentence
    is an inline block, kept whole — it shares the row where it fits, otherwise moves down whole, wrapping inside itself
    only when longer than the line; the eye sits on the first line, not centred on two. */
-.dprev-txt{flex:1 1 14em;min-width:0;line-height:1.4}
+/* Chat 249's walk (4 Dec 26): the eye and the words are ONE piece, .dprev-say, sized by the words on one line
+   (flex-basis auto), so where the bar's buttons and the words do not fit one row the BUTTONS take a row of their own
+   and the words keep theirs — they never squeeze into a thin column between two buttons, and the eye never stands
+   alone beside "← Back to live copy" with its words a row below; alone on a row it shrinks to the bar and the
+   sentences wrap whole inside it. "— read-only." is one unbreakable piece (.dprev-nw), so it never splits at its
+   hyphen. */
+.dprev-say{display:flex;align-items:flex-start;gap:6px;flex:1 1 auto;min-width:0}
+.dprev-say>.pveye{margin-top:2px}
+.dprev-txt{flex:1 1 auto;min-width:0;line-height:1.4}
 .dprev-s{display:inline-block;max-width:100%}
-.dprev-bar>.pveye{align-self:flex-start;margin-top:2px}
+.dprev-nw{white-space:nowrap}
 .dprev-bar .dprev-restore{margin-left:auto;font-size:10.5px;padding:3px 9px}
 /* the view page's WORKING-DRAFT face (owner, 15 Aug 26): the pending marks'
    own amber, dashed — the "not the issued document" grammar — so live but
