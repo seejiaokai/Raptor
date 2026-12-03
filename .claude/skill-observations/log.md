@@ -2252,3 +2252,29 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** `npm run lint:changed` on the PC read "6 changed files" and reported no finding while the new test file was still untracked; GitHub's run read 9 files and failed on two lines of that test (a JSON deep copy). The pull request's first run went red for it and its Pages preview with it, costing a fix round.
 **Suggested improvement:** run `lint:changed` after `git add` (or have code-check.mjs include untracked files under src), and say so in the pre-push line of raptor-port/CLAUDE.md §Coding conventions.
 **Principle:** A local check that decides "what changed" from git must count new, uncommitted files, or it passes exactly the files most likely to break it.
+
+### Observation 1160: A ruling recorded mid-check pushed its rulings page over the hard limit, seen only on GitHub
+
+**Status:** OPEN
+**Date:** 3 Dec 26
+**Session context:** chat 241, closing [TRAFFIC-FROZEN]'s FULL bug check (pull request 885); numbered past 1158–1159, held by other branches
+**Skill:** New skill candidate: none — the record-a-ruling step (`.claude/rules/record-decisions.md`, `DECISIONS.md` steps) and the Stop hook's docsize run
+**Type:** internal
+**Phase/Area:** Recording a ruling on a converted rulings page; the end-of-turn document check
+
+**Issue:** Chat 240 stated his D3163 on the scheduler page and pushed; the page went 90 bytes over its hard limit. The Stop hook runs `npm run docsize` "for everything but sizes", so no chat saw it; GitHub's Docs guard failed on the pushed commit, and the next chat spent a push and a full ~15-minute run to raise the limit (D2148) in a docs-only commit.
+**Suggested improvement:** in `DECISIONS.md`'s steps for a converted page, add "run `npm run docsize` (sizes included) after stating the line; over the hard limit → raise it under D2148 in a docs-only commit, named in the report" — or have the Stop hook check the converted pages' hard limits (PAGE_LIMITS) though it skips the soft budgets.
+**Principle:** A hard limit that only the remote check enforces will be found one run late; any step that adds text to a capped file should run the cap's own check before the push.
+
+### Observation 1161: Walkers' reports keyed by scenario left the sheet's roll-call blank for the closing chat
+
+**Status:** OPEN
+**Date:** 3 Dec 26
+**Session context:** chat 241, closing the [TRAFFIC-FROZEN] evidence sheet; numbered past 1158–1159, held by other branches
+**Skill:** New skill candidate: none — the bug-check order's walker brief (`raptor-port/docs/walk-scripts.md`, the order's §9)
+**Type:** open-source
+**Phase/Area:** The walk's evidence sheet: roll-call table filled from walkers' reports
+
+**Issue:** The sheet was laid down with its roll-call rows (R1–R12, O1–O6) and the walk was marked done, but every SHOW / USABLE / PAINTED cell was still blank: the three walkers reported by scenario number, never by roll-call row, so the next chat had to read 400 lines of reports and map each scenario to a row by hand before the sheet could close.
+**Suggested improvement:** the walker's brief gives the roll-call rows by id and asks each report to end with a short table "row id → seen / operated / painted, with its scenario and picture"; the host copies it into the sheet as the walk ends, before marking the walk done.
+**Principle:** When several helpers feed one checklist, have each report against the checklist's own row ids, or the merge becomes a second, unplanned piece of work at the end.
