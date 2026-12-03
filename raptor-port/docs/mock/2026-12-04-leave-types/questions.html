@@ -44,6 +44,8 @@ figcaption{color:var(--dim);font-size:14px;margin-top:5px}
 button{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--cy);background:transparent;color:var(--cy);font-weight:700;cursor:pointer}
 button:focus-visible,.ch:focus-within{outline:2px solid var(--cy);outline-offset:2px}
 .later{color:var(--dim);font-size:14px}
+mark.new{background:#f2c87930;color:inherit;border-radius:3px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.newtag{display:inline-block;font-size:12px;font-weight:800;color:#2a1d00;background:var(--am);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 #zoom{position:fixed;inset:0;background:#000e;display:none;z-index:9;overflow:auto;-webkit-overflow-scrolling:touch}
 #zoom.on{display:block}
 #zoom img{display:block;max-width:none;width:180%;margin:64px auto 20px}
@@ -54,36 +56,52 @@ button:focus-visible,.ch:focus-within{outline:2px solid var(--cy);outline-offset
 </head>
 <body>
 <main>
-<h1>New leave kinds: round 3</h1>
-<p class="sub">Marriage (MRL), maternity (MAT), no-pay maternity (NPM), shared parental (SPL) and adoption (ADL) leave. Nothing is built yet. Pictures are the real app, the new kinds drawn in. Tap a picture to see it large.</p>
+<h1>New leave kinds: round 4</h1>
+<p class="sub">Marriage (MRL), maternity (MAT), no-pay maternity (NPM), shared parental (SPL) and adoption (ADL) leave. Nothing is built yet. Pictures are the real app, the new kinds drawn in. Tap a picture to see it large. <mark class="new">Highlighted: new since the last round.</mark></p>
 
 <section class="now">
 <h2>Look at now</h2>
 <ol>
-<li><span class="tag">L8</span><a href="#l8">How should the "?" card list the leave kinds?</a> Recommend <b>A</b>: two blocks, each rule said once.</li>
+<li><span class="tag">L9</span><a href="#l9">A new kind of leave comes out that TALON doesn't have: how does someone file it?</a> Recommend <b>A</b>: an "Other leave" row, its name typed.<span class="newtag">New</span></li>
+<li><span class="tag">L8</span><a href="#l8">How should the "?" card list the leave kinds?</a> Recommend <b>A</b>: two blocks, each rule said once. <mark class="new">Redrawn: the lines now name SC SPARE, AVALON and BB.</mark></li>
 <li><span class="tag">L5</span><a href="#l5">Who may pick each new kind?</a> Recommend <b>A</b>: everyone, as PL is today.</li>
 <li><span class="tag">L6</span><a href="#l6">One colour for all ten other-leave kinds, or two by how they count?</a> Recommend <b>A</b>: one, the blue you call purple.</li>
 <li><span class="tag">L7</span><a href="#l7">Should everyone see which kind of leave a person is on?</a> Recommend <b>A</b>: yes, as today.</li>
 </ol>
-<p class="later">Answered: L1 A, the built kinds go on trust too, only LVE keeps the amber; L2 A, tracking starts per person by typing a figure; L3 A, CCL, FCL, PL, CL, MRL and SPL count working days, EL, MAT, NPM and ADL every day; L4 A, MAT, NPM and ADL cannot stand an SC SPARE, MRL and SPL can.</p>
+<p class="later">Answered: L1 A, the built kinds go on trust too, only LVE keeps the amber; L2 A, tracking starts per person by typing a figure; L3 A, CCL, FCL, PL, CL, MRL and SPL count working days, EL, MAT, NPM and ADL every day; L4 A, MAT, NPM and ADL <mark class="new">cannot stand by on SC SPARE, AVALON or BB</mark>, MRL and SPL can.</p>
+</section>
+
+<section class="card" id="l9">
+<h2><span class="tag">L9</span>A new kind of leave comes out that TALON doesn't have: how does someone file it?<span class="newtag">New</span></h2>
+<p class="ex"><b>When:</b> a new leave is announced after this build, say study leave. Saber (admin) needs it on Wed 9 Dec, opens his bid window and taps More ▾. I don't know how often a new leave comes out. My guess: rarely.</p>
+<p class="ex"><b>Today:</b> there is no right way. Filed as LL, it comes off his LL balance and everyone reads LL. Filed as an Other on the Inputs page and sent to Unavailable, he is counted out, but the app treats it as a commitment, not leave: it never shows in Days taken, and it asks the OIL question.</p>
+<div class="choices">
+<label class="ch"><span class="hd"><input type="radio" name="L9" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>A new row, "Other leave", last in More ▾ (1). He picks it and types what it is, "Study leave" (2). It can't be saved without a name. Every leave filed this way shares one code, drawn here as OTL, and the name shows when its box is opened. Its code, how it counts and whether he can still stand by are yours to rule next round, each with its picture.</p>
+<p class="cost">This changes one of your rules: you ruled that only duties and commitments take a typed name, never leave. Other leave would be the one exception. And every leave filed this way shares one code, one way of counting and one standby rule until it gets a kind of its own.</p>
+<figure><img src="img/r5-p-L9-menu.png" alt="iPhone: the More menu open, Other leave as its last row (1)"><figcaption>Step 1: More ▾ with Other leave last (1).</figcaption></figure>
+<figure><img src="img/r5-p-L9-named.png" alt="iPhone: Other leave picked, the More button reads OTL, Study leave typed in a name box (2)"><figcaption>Step 2: Other leave picked. More ▾ now reads OTL, and the name is typed (2).</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="L9" value="B"><span class="l">B</span></span>
+<p>No new row. Until the app is changed, a new leave is filed as LL or as an Other, as today.</p>
+<p class="cost">Nothing to build. But LL comes off the wrong balance, and an Other is not counted as leave.</p></label>
+</div>
+<p class="later">Not asked now: an admin adding a proper new kind himself, with its own code and rules. A bigger build, put to you on its own.</p>
 </section>
 
 <section class="card" id="l8">
 <h2><span class="tag">L8</span>How should the "?" card list the leave kinds?</h2>
-<p class="ex"><b>When:</b> anyone filing an input, a member or a scheduler, can tap the "?" beside Type to see what a code means and whether that person can still stand an SC SPARE. How often it is opened is not measured. My guess: now and then, more by people new to the codes.</p>
-<p class="ex"><b>Today, with your L4 answer added:</b> one list of 13 kinds under one line, "cannot be planned, but may still stand an SC SPARE". Overseas leave and the three new kinds that cannot (1) each repeat the same long line. The two new kinds that may are marked (2).</p>
+<p class="ex"><b>When:</b> anyone filing an input, a member or a scheduler, can tap the "?" beside Type to see what a code means and whether that person can still <mark class="new">stand by</mark>. I don't know how often it is opened. My guess: now and then, more by people new to the codes.</p>
+<p class="ex"><b>Today, with your L4 answer added:</b> one list of 13 kinds under one line, "cannot be planned, but may still stand an SC SPARE". Overseas leave and the three new kinds that cannot (1) each repeat the same long line. The two new kinds that may are marked (2). <mark class="new">The line names only SC SPARE, though the app already applies the same rule to AVALON and BB.</mark></p>
 <figure><img src="img/r4-d-L4-A.png" alt="The ? card's Leave group with the new kinds: the long line repeated under OL, MAT, NPM and ADL (1)"><figcaption>Today's layout with the new kinds: the long line under overseas leave and under each new kind that cannot stand an SC SPARE (1); the two that may (2).</figcaption></figure>
 <div class="choices">
 <label class="ch"><span class="hd"><input type="radio" name="L8" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
-<p>Two blocks, each with its rule said once. First the kinds that may still stand an SC SPARE (1), then the four that cannot (2). The second block's line is the Medical group's own words on the same card, so the card says it one way.</p>
-<p class="cost">Overseas leave moves out of second place, into the second block, and the list no longer runs in the same order as the Type list. Its own words "out of reach" go: the name already says why.</p>
-<figure><img src="img/r4-p-L4w-W1.png" alt="iPhone: the Leave group in two blocks, may stand an SC SPARE (1), cannot (2)"><figcaption>A on an iPhone: may stand a SPARE (1), cannot (2).</figcaption></figure>
-<figure><img src="img/r4-d-L4w-W1.png" alt="Desktop: the same two blocks"><figcaption>A on a desktop.</figcaption></figure></label>
+<p>Two blocks, each rule said once <mark class="new">and naming all three standby duties</mark>. First the nine kinds that may still stand by (1), then the four that cannot (2).</p>
+<p class="cost">Overseas leave moves from second place into the second block, so the card no longer runs in the Type list's order. Its words "out of reach" go: the name already says why. <mark class="new">The card's other groups name only SC SPARE too. They get the same words with the build, drawn for you first.</mark></p>
+<figure><img src="img/r5-p-L8-W1.png" alt="iPhone: the Leave group in two blocks, may stand by on SC SPARE, AVALON or BB (1), cannot (2)"><figcaption>A on an iPhone: may stand by (1), cannot (2). The same on a desktop.</figcaption></figure></label>
 <label class="ch"><span class="hd"><input type="radio" name="L8" value="B"><span class="l">B</span></span>
-<p>One list in today's order, the same order as the Type list. The long line under each of the four becomes a short one, "cannot stand an SC SPARE" (1). "Out of reach" goes here too.</p>
-<p class="cost">The short line still repeats four times, the four are spread through the list, and the line at the top still says "may still stand an SC SPARE" over four kinds that cannot.</p>
-<figure><img src="img/r4-p-L4w-W2.png" alt="iPhone: one list, a short line under OL, MAT, NPM and ADL (1)"><figcaption>B on an iPhone: the short line (1).</figcaption></figure>
-<figure><img src="img/r4-d-L4w-W2.png" alt="Desktop: the same one list"><figcaption>B on a desktop.</figcaption></figure></label>
+<p>One list in today's order, the same as the Type list. Under each of the four that cannot, a short line: <mark class="new">"cannot stand by on SC SPARE, AVALON or BB"</mark> (1). "Out of reach" goes here too.</p>
+<p class="cost">The short line repeats four times, the four are spread through the list, and the top line still says "may still stand by" over four kinds that cannot.</p>
+<figure><img src="img/r5-p-L8-W2.png" alt="iPhone: one list, a short line under OL, MAT, NPM and ADL (1)"><figcaption>B on an iPhone: the short line (1). The same on a desktop.</figcaption></figure></label>
 </div>
 </section>
 
@@ -136,9 +154,9 @@ button:focus-visible,.ch:focus-within{outline:2px solid var(--cy);outline-offset
 </div>
 </section>
 </main>
-<div class="reply"><span>Your reply:</span><code id="out">L8 A · L5 A · L6 A · L7 A</code><button type="button" id="copy">Copy</button></div>
+<div class="reply"><span>Your reply:</span><code id="out">L9 A · L8 A · L5 A · L6 A · L7 A</code><button type="button" id="copy">Copy</button></div>
 
-<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, large"><img id="zimg" src="img/r4-p-L4w-W1.png" alt="The picture, large"></div>
+<div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, large"><img id="zimg" src="img/r5-p-L9-menu.png" alt="The picture, large"></div>
 <button type="button" id="zoomx">Close</button>
 <script>
 {
