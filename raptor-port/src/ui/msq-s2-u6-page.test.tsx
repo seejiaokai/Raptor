@@ -1331,3 +1331,31 @@ describe('U6 fix round 1 — a key aimed at the page ends the hold, wherever the
   })
 })
 
+describe('U6 fix round 1 — "+ Add a person" pressed halfway down brings the page to its top (F6; his D3102)', () => {
+  it('a desktop: the page to y 0, the keys in Callsign asking no scroll of their own', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE, { y: 1500 })
+    const s = spies()
+    const to: unknown[][] = []
+    const real = window.scrollTo
+    window.scrollTo = ((...x: unknown[]) => { to.push(x) }) as typeof window.scrollTo
+    try {
+      const a = admin()
+      await a.press(a.$('#accAddOpen'))
+      expect(to).toEqual([[0, 0]])
+      expect(document.activeElement).toBe(a.$('#accAddCs'))
+      expect(s.focused.at(-1)).toEqual({ id: 'accAddCs', o: { preventScroll: true } })
+      expect(s.runs.filter(r => r.id === 'accAddBlock'), 'no "nearest" scroll of the form on a desktop').toEqual([])
+    } finally { window.scrollTo = real }
+  })
+  it('pin: a phone keeps its own — the form brought into sight "nearest"', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE, { y: 400 })
+    const s = spies()
+    HOOKS.isPhone = () => true
+    const a = admin()
+    await a.press(a.cat('Users'))
+    await a.press(a.$('#accAddOpen'))
+    expect(s.runs.filter(r => r.id === 'accAddBlock')).toEqual([{ id: 'accAddBlock', o: { block: 'nearest' } }])
+  })
+})

@@ -190,4 +190,20 @@ test.describe('U6 fix round 1 — the stuck top row on his PC (1536×730 at 125%
     })
   })
 
+  test('F6 "+ Add a person" pressed halfway down: the page to its top (y 0), the form 10 under the row, the keys in Callsign', async ({ baseURL }) => {
+    await hisPC(baseURL, async page => {
+      await wheelTo(page, 1500)
+      await press(page, '#accAddOpen')
+      await page.waitForSelector('#accAddBlock')
+      await rest(page)
+      expect(await y(page), 'the page at its top').toBe(0)
+      const m = await page.evaluate(() => ({
+        row: document.getElementById('accTop')!.getBoundingClientRect().bottom,
+        form: document.getElementById('accAddBlock')!.getBoundingClientRect().top,
+        keys: (document.activeElement as HTMLInputElement | null)?.closest('#accAddBlock') ? 'form' : document.activeElement?.id,
+      }))
+      expect(Math.round(m.form - m.row), 'the form 10 under the row').toBe(10)
+      expect(m.keys, 'the keys in the form (Callsign)').toBe('form')
+    })
+  })
 })

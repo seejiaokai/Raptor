@@ -2298,11 +2298,18 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   const wantFocus = useRef(0)
   /* (useOpenRequest, above: declared before the focus effect, so its own effect runs first in the same commit) */
   const openAdd = useOpenRequest(p.openNew, wantFocus)
+  /* ON A DESKTOP THE PAGE GOES BACK TO ITS TOP (his D3102, card 67: "Pressing '+ Add a person' from halfway down brings the
+     page back to its top, the form opening under the row as today"; U6 fix round 1 — walker D's F6): the stuck row can be
+     pressed from anywhere down the list, and "nearest" brought the form only to the foot of the stuck band — the page
+     stopped 64px short of its top, the card's "USERS" head out of sight. Now the page is put at its top, as Quals' opener
+     already lands it, the form 10 under the row in sight there, and the keys go to Callsign asking no scroll of their own.
+     A phone keeps its own: its "+ Add a person" is not pinned, so it is pressed only near the top. */
   useEffect(() => {
     if (!wantFocus.current || !csRef.current) return
     wantFocus.current = 0
-    addRef.current?.scrollIntoView?.({ block: 'nearest' })
-    if (!HOOKS.isPhone()) csRef.current.focus()
+    if (HOOKS.isPhone()) { addRef.current?.scrollIntoView?.({ block: 'nearest' }); return }
+    if (window.scrollY) window.scrollTo(0, 0)
+    csRef.current.focus({ preventScroll: true })
   })
 
   /* a bell's posting line landing here ([POSTOUT-RUN-NOTICE]) — useRingLanding, above: a landing for another man closes
