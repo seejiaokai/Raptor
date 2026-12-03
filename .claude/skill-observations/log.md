@@ -2239,3 +2239,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The first version of the fix lightened the box with a background-image layer. The host grepped the property, found History mode draws its gold dot as a background-image, switched to an inset shadow and pinned the dot in the test by setting the dot's attribute on the box by hand. The fixes' narrow read then found the app never puts the dot on that box (it sits on the row), so the test checked a state the app never produces. The grep was worth doing; the test should have reached the state through the app (turn History on by its control, read where the dot really lands) instead of forging the attribute.
 **Suggested improvement:** In the "write the minimal fix" step, add: before setting a paint property (background-image, box-shadow, filter, outline, text-decoration) on a state such as hover, search the stylesheets for every other rule that paints with that property, find out (by turning the feature on through the app) whether it lands on the same element, and pin each mark that must survive in the test — reached the way the app reaches it, never by setting its attribute by hand.
 **Principle:** A visual fix owns a paint property only if nothing else paints with it on that element; check the property's other users, and test the real state, not a forged one.
+
+### Observation 1156: An item that lives only as a priority-list line cannot be closed by the backlog mover
+
+**Status:** OPEN
+**Date:** 2026-12-03
+**Session context:** Chat 239 closing [AL-LOOK] after its merge (number taken past 1153-1155 held on other branches)
+**Skill:** New skill candidate: backlog upkeep (the backlog-archive.mjs mover)
+**Type:** internal
+**Phase/Area:** Closing a finished backlog item
+
+**Issue:** [AL-LOOK] had no `### [AL-LOOK]` section, only its long priority-list line. `backlog-archive.mjs AL-LOOK` refused ("heads no item"), and its `--move` mode would have needed a pointer choice and an archive heading. The workaround was an in-file edit: a `### [AL-LOOK] … DONE` heading put over the priority line moved word for word, then the item mover. The plan doc for the job had already noted "the backlog still holds only the two priority lines".
+**Suggested improvement:** either the mover accepts an id that exists only as a priority line (moving that line whole under a generated heading), or the document check fails on a priority line whose id heads no item, so the gap is caught when the line is written, not at closing.
+**Principle:** A record that has two shapes (index line and detail item) needs its closing tool to handle both, or the check that keeps the records must forbid the shape the tool cannot close.
