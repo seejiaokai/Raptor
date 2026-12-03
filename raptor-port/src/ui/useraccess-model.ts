@@ -2,7 +2,7 @@
    his D2303 design B, D2306, D2320, D2336, D2211; pictures rB1–rB4, p2a, p2b). Kept apart from the screen file so it
    hands out screen parts alone (the code check's only-export-components). */
 import {
-  ACCOUNTS_LIST, ACCOUNT_PFX, accountOfPid, levelAcct, isAdminAccount, mayGivePlanNow, planWords, type Account, type AccountRole, type AccessLine,
+  ACCOUNTS_LIST, ACCOUNT_PFX, accountOfPid, accountRowsNow, accountsReadFrom, accessFactsOf, levelAcct, isAdminAccount, mayGivePlanNow, planWords, type Account, type AccountRole, type AccessLine,
 } from '../state/accounts'
 import { commandStream } from '../command'
 import { units, unitById, grantOfOn, homeOn, todayIso } from '../state/units'
@@ -90,51 +90,77 @@ export const newDayWords = 'It is a new day, so Post in now shows today. Check i
    and its reversal — another admin taking his Plan and giving it back, the admin's own Undo then Redo — and its Save then
    writes over the later act. So a row also holds a MARK: where the command layer's record of changes stood at the press
    that opened it (command/commit.ts — every change that lands is one entry there, a revision of its record, an Undo's
-   and a Redo's restore among them), and the sign-in he held. `accessChangedSince` reads every change recorded after the
-   mark: a change of his sign-in's row in what a row calls his access — whose it is, its name, its role (and the
-   squadron that role is of), the master admin mark, on or off — or ANY change of a line his sign-in holds: given,
-   lowered, ended, or ended and made again (a new row each time, so only the record of changes shows it). The row of a
-   sign-in counts where it was his before or after the change, or is the one he held at the mark or holds now. What a
-   sign-in's row also keeps that is no access (what he has read of his bell, the moments) is not counted, nor his
-   callsign or seat (READING D3101 — the build's reading 2, unchanged). A record of changes shorter than the mark (it was cleared) can
-   answer nothing: read as changed.
-   A SIGN-IN'S ROW WRITTEN WITH NO "BEFORE" IS A CHANGE ONLY WHERE ITS FACTS DIFFER FROM WHAT WAS LAST KNOWN OF IT (U6 fix
-   round 4 — the fresh Fable read's finding 1). The first save of sign-ins on a store that never saved them (the demo as
-   it first opens) writes EVERY sign-in's row, each with nothing before it (state/accounts.ts writeAccounts): read as
-   "nothing → his row", that was a change of every man's access — an open whole row closed with the note and lost what
-   was typed, a short row's Save was refused, though nobody had changed that man (one admin alone reached it: a row
-   open, then "+ Add a person" with a sign-in). So the mark also holds the facts of the sign-in he held at the opening,
-   and the count keeps each sign-in's facts as last known — from the mark, then from each change read: a row with no
-   "before" is measured against those, and a sign-in newly made for him (nothing known of it) still counts. */
-const acctFacts = (v: any): string | null =>
-  (v && typeof v === 'object' ? JSON.stringify([v.pid ?? null, v.name ?? null, v.role ?? null, v.adminOf ?? null, v.master === true, v.on !== false]) : null)
-export type AccessMark = { at: number; acct: string | null; facts: string | null }
-export const accessMark = (pid: string): AccessMark => {
-  const a = accountOfPid(pid)
-  return { at: commandStream().length, acct: a?.id ?? null, facts: acctFacts(a) }
-}
+   and a Redo's restore among them), and the sign-in he held. `accessChangedSince` reads every command recorded after
+   the mark: a change of his sign-in in what the access readers read of it (below), or ANY change of a line his sign-in
+   holds: given, lowered, ended, or ended and made again (a new row each time, so only the record of changes shows it).
+   What a sign-in's row also keeps that is no access (what he has read of his bell, the moments) is not counted, nor his
+   callsign or seat (READING D3101 — the build's reading 2, unchanged). A record of changes shorter than the mark (it
+   was cleared) can answer nothing: read as changed.
+   HIS SIGN-IN IS READ THE STORE'S OWN WAY, BEFORE AND AFTER EACH COMMAND — THE COUNT KEEPS NO RULE OF ITS OWN (U6 fix
+   round 5, a reshape: the narrow read of round 4 — Astra, the fresh Opus, the fresh Fable). Rounds 3 and 4 judged each
+   changed ROW by hand, and so re-derived a rule the store owns: no stored sign-in row means the seeded list
+   (state/accounts.ts accountsLoad). The first save of sign-ins on a store that never saved them (the demo as it first
+   opens) writes EVERY sign-in's row with nothing before it, and the Undo of that save takes every row out again —
+   neither changes anyone, and a count of rows read each in turn as a change of every man (round 4 cured the first by
+   a patch, and its mirror slipped): an open whole row closed with the note and lost what was typed, a short row's Save
+   was refused. So the count now:
+   1. rebuilds the stored sign-in rows as they stood at the mark — the rows now, with every change after the mark taken
+      back, newest first;
+   2. walks forward one command at a time, and before and after each command that touched a sign-in's row reads the
+      sign-ins as the app reads them from those rows (accountsReadFrom — the loader's own body, the seeded list where no
+      row is stored) and takes HIS: every sign-in on his `pid`, and every sign-in id he has held (the mark's among them);
+   3. compares the two readings by what the access readers read of a sign-in (accessFactsOf — the level reader's own
+      account, its name, on or off; the day an admin role was given is in it, which rounds 3–4's hand-picked list left
+      out). A command after which the reading differs is a change — one put back by a later command too, since it was a
+      change where it landed; a sign-in newly made for him, moved on or off him, or really removed while other rows
+      stay stored, each differ. A first save and its Undo leave the reading as it was.
+   The roster is not rebuilt (the record of changes is asked about sign-ins alone): a row is read whoever its man is
+   today, so a man deleted since still reads as changed by the command that took his sign-in. */
+export type AccessMark = { at: number; acct: string | null }
+export const accessMark = (pid: string): AccessMark => ({ at: commandStream().length, acct: accountOfPid(pid)?.id ?? null })
+const acctRowId = (c: { collection: string; id: unknown }): string | null =>
+  (c.collection === 'settings' && typeof c.id === 'string' && c.id.startsWith(ACCOUNT_PFX) ? c.id.slice(ACCOUNT_PFX.length) : null)
 export function accessChangedSince(pid: string, mark: AccessMark): boolean {
   const stream = commandStream()
   if (stream.length < mark.at) return true
-  const accts = new Set<string>()
-  const now = accountOfPid(pid)?.id
-  if (mark.acct) accts.add(mark.acct)
-  if (now) accts.add(now)
-  const changes = stream.slice(mark.at).flatMap(env => env.changes).filter(c => c.collection === 'settings' && typeof c.id === 'string')
-  const known = new Map<string, string | null>()
-  if (mark.acct) known.set(mark.acct, mark.facts)
-  let changed = false
-  for (const c of changes) {
-    if (!c.id.startsWith(ACCOUNT_PFX)) continue
-    const id = c.id.slice(ACCOUNT_PFX.length), before = c.before as any, after = c.after as any
-    if (before?.pid !== pid && after?.pid !== pid && !accts.has(id)) continue
-    accts.add(id)
-    const was = before === undefined || before === null ? known.get(id) ?? null : acctFacts(before), is = acctFacts(after)
-    known.set(id, is)
-    if (was !== is) changed = true
+  const envs = stream.slice(mark.at)
+  const held = new Set<string>()
+  if (mark.acct) held.add(mark.acct)
+  const lineOfHis = (): boolean => envs.some(env => env.changes.some(c => c.collection === 'settings' && typeof c.id === 'string' && c.id.startsWith(GRANT_PFX)
+    && (held.has((c.before as any)?.account) || held.has((c.after as any)?.account))))
+  /* (no sign-in's row touched since the mark — every draw of an open row but a few: his sign-in is the mark's) */
+  if (!envs.some(env => env.changes.some(c => acctRowId(c) != null))) return lineOfHis()
+  /* 1. the rows as they stood at the mark */
+  const rows = accountRowsNow()
+  for (let i = envs.length - 1; i >= 0; i--) {
+    const cs = envs[i].changes
+    for (let j = cs.length - 1; j >= 0; j--) {
+      const id = acctRowId(cs[j])
+      if (id == null) continue
+      if (cs[j].before == null) rows.delete(id); else rows.set(id, cs[j].before)
+    }
   }
-  if (changed) return true
-  return changes.some(c => c.id.startsWith(GRANT_PFX) && (accts.has((c.before as any)?.account) || accts.has((c.after as any)?.account)))
+  /* 2, 3. his sign-ins as the app reads them, before and after each command */
+  const his = (): string => {
+    const list = accountsReadFrom(rows, undefined, () => undefined)
+    for (const a of list) if (a.pid === pid) held.add(a.id)
+    return JSON.stringify(list.filter(a => held.has(a.id)).map(accessFactsOf).sort())
+  }
+  let was = his()
+  for (const env of envs) {
+    let touched = false
+    for (const c of env.changes) {
+      const id = acctRowId(c)
+      if (id == null) continue
+      touched = true
+      if ((c as any).op === 'delete' || c.after == null) rows.delete(id); else rows.set(id, c.after)
+    }
+    if (!touched) continue
+    const is = his()
+    if (is !== was) return true
+    was = is
+  }
+  return lineOfHis()
 }
 
 export function lineState(p: { hasSignIn: boolean; unit: string; now: AccessLine; pick: AccessLine; rolePick: RolePick }): {

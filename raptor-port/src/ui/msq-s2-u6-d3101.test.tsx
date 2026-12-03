@@ -13,7 +13,8 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { withThird, third, signInAs, mem, PID, ACCT, SIGN, type Who } from '../test-support/msq-world'
 import { UsersPanel } from './UsersPanel'
 import { useVersion } from './useStore'
-import { ACCOUNT_PFX, accountById, accountByName, accountOfPid, accountsLoad, addAccount, levelIn, saveAccess, sessionFor, signIn, updateAccount } from '../state/accounts'
+import { ACCOUNT_PFX, accessFactsOf, accountById, accountByName, accountOfPid, accountsLoad, addAccount, levelIn, saveAccess, sessionFor, signIn, updateAccount } from '../state/accounts'
+import { deletePerson } from '../state/person-delete'
 import { SESSION, ME, setSession, setMe } from '../state/auth'
 import { unitsLoad, todayIso } from '../state/units'
 import { HOOKS } from '../engine/hooks'
@@ -374,5 +375,161 @@ describe('fix round 4, Fable 1 — the first save of sign-ins on a store that ne
     if (p.$('#accEdSave')) await p.press('#accEdSave')
     reload()
     expect({ open, said, name: accountById(ACCT.hunter)!.name }).toEqual({ open: true, said: 0, name: 'hunter.new@mail' })
+  })
+})
+
+/* THE UNDO OF THE STORE'S FIRST SAVE OF SIGN-INS IS NOT A CHANGE OF EVERY MAN EITHER — AND THE COUNT NO LONGER KEEPS A
+   RULE OF ITS OWN (U6 fix round 5 — the narrow read of round 4: the fresh Fable's finding 1, the fresh Opus's finding 1,
+   Astra's one finding; a fault come back). Round 4 taught the count the first save ("nothing → his row") and missed its
+   mirror: the Undo of that save takes every sign-in's row out again ("his row → nothing"), the store reads as the seeded
+   list once more, nothing of any man differs — and the count read every man as changed. The count had re-derived, row
+   by row, a rule the store owns (no stored sign-in row means the seeded list). It now reads the sign-ins the store's own
+   way (state/accounts.ts accountsReadFrom) before and after each command since the mark. The readers' proofs, made
+   tests; each failed on round 4 for its stated reason, the Redo pin passed. */
+const storedSignIns = () => Object.keys(mem).filter(k => /(^|[^a-z])account:/.test(k) && mem[k] != null && mem[k] !== 'null').length
+describe('fix round 5 — the Undo of the first save of sign-ins changes no other man\'s access', () => {
+  it('Fable 1, the count: Hunter\'s mark; Kestrel renames OSPREY (the first save), then takes it back with Undo — Hunter not changed', () => {
+    neverSaved(); signInAs('saber')
+    const hunter = JSON.stringify(accountById(ACCT.hunter))
+    const mark = accessMark(PID.hunter), c0 = commandStream().length
+    as('kestrel', () => {
+      expect(updateAccount(ACCT.osprey, { name: 'osprey.new@mail' })).toBeNull(); reload()
+      expect(accessChangedSince(PID.hunter, mark), 'premise: round 4 — the first save itself is no change of Hunter').toBe(false)
+      expect(globalUndo().ok, 'premise: Kestrel\'s Undo goes').toBe(true); reload()
+    })
+    const mine = commandStream().slice(c0).flatMap(e => e.changes).filter(c => c.id === ACCOUNT_PFX + ACCT.hunter)
+    expect(mine.map(c => [c.before == null, c.after == null]), 'premise: his row written from nothing, then taken out again').toEqual([[true, false], [false, true]])
+    expect(storedSignIns(), 'premise: the Undo left no sign-in stored — the seeded list again').toBe(0)
+    expect(JSON.stringify(accountById(ACCT.hunter)), 'premise: nothing of Hunter\'s is different').toBe(hunter)
+    expect(accessChangedSince(PID.hunter, mark)).toBe(false)
+  })
+  it('Fable 3 / Opus 1, the count: the first save (Osprey renamed) already made; Hunter\'s mark; that save undone — Hunter not changed', () => {
+    neverSaved(); signInAs('saber')
+    as('kestrel', () => { expect(updateAccount(ACCT.osprey, { name: 'osprey.new@mail' })).toBeNull(); reload() })
+    const hunter = JSON.stringify(accountById(ACCT.hunter))
+    const mark = accessMark(PID.hunter), c0 = commandStream().length
+    as('kestrel', () => { expect(globalUndo().ok, 'premise: the Undo goes').toBe(true); reload() })
+    expect(commandStream().length, 'premise: the Undo is recorded').toBeGreaterThan(c0)
+    expect(JSON.stringify(accountById(ACCT.hunter)), 'premise: Hunter as he was').toBe(hunter)
+    expect(accessChangedSince(PID.hunter, mark)).toBe(false)
+  })
+  /* Astra's proof (written in its report, not run there): Kestrel's row of Hunter, Saber's change of Osprey and Saber's
+     Undo — the row opened before the first save, or after it */
+  it.each(['before first save', 'after first save'] as const)('Astra, the count: Saber changes OSPREY (the first save) and undoes it; Hunter\'s row opened %s — Hunter not changed', opened => {
+    neverSaved(); signInAs('kestrel')
+    expect(storedSignIns(), 'premise: no sign-in stored').toBe(0)
+    const hunter = JSON.stringify(accountById(ACCT.hunter))
+    let mark = accessMark(PID.hunter)
+    const start = commandStream().length
+    expect(as('saber', () => updateAccount(ACCT.osprey, { name: 'osprey.other@mail' }))).toBeNull(); reload()
+    expect(hunterRowFirstSaved(start), 'premise: the first save also wrote Hunter\'s unchanged sign-in').toBe(true)
+    expect(JSON.stringify(accountById(ACCT.hunter))).toBe(hunter)
+    if (opened === 'after first save') mark = accessMark(PID.hunter)
+    expect(accessChangedSince(PID.hunter, mark)).toBe(false)
+    const undoStart = commandStream().length
+    const undone = as('saber', () => globalUndo())
+    expect(undone.ok, JSON.stringify(undone)).toBe(true); reload()
+    expect(storedSignIns(), 'premise: the Undo returns to the seeded list').toBe(0)
+    expect(commandStream().slice(undoStart).flatMap(e => e.changes).some(c => c.id === ACCOUNT_PFX + ACCT.hunter && c.before != null && c.after == null), 'premise: the Undo removed Hunter\'s stored copy').toBe(true)
+    expect(JSON.stringify(accountById(ACCT.hunter)), 'premise: Hunter\'s sign-in never changed').toBe(hunter)
+    expect(accessChangedSince(PID.hunter, mark), 'Kestrel\'s Save must not be refused for Osprey\'s change').toBe(false)
+  })
+  it('pin (passed on round 4): the first save, undone, the mark taken, redone — Hunter not changed', () => {
+    neverSaved(); signInAs('saber')
+    expect(updateAccount(ACCT.ranger, { name: 'ranger.new@mail' })).toBeNull(); reload()
+    expect(globalUndo().ok).toBe(true); reload()
+    const mark = accessMark(PID.hunter)
+    expect(globalRedo().ok).toBe(true); reload()
+    expect(accountById(ACCT.ranger)!.name).toBe('ranger.new@mail')
+    expect(accessChangedSince(PID.hunter, mark)).toBe(false)
+  })
+  it('pin: on a never-saved store his OWN change undone still counts — Hunter renamed (the first save), then Undo: changed', () => {
+    neverSaved(); signInAs('saber')
+    const hunter = JSON.stringify(accountById(ACCT.hunter))
+    const mark = accessMark(PID.hunter)
+    expect(updateAccount(ACCT.hunter, { name: 'hunter.other@mail' })).toBeNull(); reload()
+    expect(globalUndo().ok, 'premise: the Undo goes').toBe(true); reload()
+    expect(storedSignIns(), 'premise: the seeded list again').toBe(0)
+    expect(JSON.stringify(accountById(ACCT.hunter)), 'premise: Hunter exactly as he was').toBe(hunter)
+    expect(accessChangedSince(PID.hunter, mark)).toBe(true)
+  })
+  it('pin: a real removal while other sign-ins stay stored still counts — Osprey deleted on a saved store: changed; Hunter: not', () => {
+    signInAs('saber')
+    const mark = accessMark(PID.osprey), other = accessMark(PID.hunter)
+    expect(mark.acct).toBe(ACCT.osprey)
+    expect(deletePerson(PID.osprey)).toBeNull(); reload()
+    expect(accountOfPid(PID.osprey), 'premise: his sign-in gone').toBeUndefined()
+    expect(storedSignIns(), 'premise: the others still stored').toBeGreaterThan(0)
+    expect({ osprey: accessChangedSince(PID.osprey, mark), hunter: accessChangedSince(PID.hunter, other) }).toEqual({ osprey: true, hunter: false })
+  })
+  it('pin: a sign-in dropped by the store\'s FIRST save (no row of his ever written) counts too — Osprey: changed; Hunter: not', () => {
+    neverSaved(); signInAs('saber')
+    const mark = accessMark(PID.osprey), other = accessMark(PID.hunter)
+    expect(deletePerson(PID.osprey)).toBeNull(); reload()
+    expect(accountOfPid(PID.osprey), 'premise: his sign-in gone').toBeUndefined()
+    expect(storedSignIns(), 'premise: the others stored by that save').toBeGreaterThan(0)
+    expect({ osprey: accessChangedSince(PID.osprey, mark), hunter: accessChangedSince(PID.hunter, other) }).toEqual({ osprey: true, hunter: false })
+  })
+  it('Fable 1, the whole row: Saber has Hunter\'s row open, a name typed; Kestrel renames Osprey and undoes it — the row still open, its Save goes, no note', async () => {
+    neverSaved(); signInAs('saber')
+    const p = usersPage()
+    await p.press(`[data-testid="acc-groups"] [data-person="${PID.hunter}"] .acc-tap`)
+    await act(async () => { fireEvent.change(p.$('#accEdName')!, { target: { value: 'hunter.new@mail' } }) })
+    vi.mocked(HOOKS.toast).mockClear()
+    await unseen(
+      () => expect(as('kestrel', () => updateAccount(ACCT.osprey, { name: 'osprey.new@mail' }))).toBeNull(),
+      () => expect(as('kestrel', () => globalUndo()).ok, 'premise: Kestrel\'s Undo goes').toBe(true),
+    )
+    const open = !!p.$('#accEdName'), said = notes('Hunter')
+    if (p.$('#accEdSave')) await p.press('#accEdSave')
+    reload()
+    expect({ open, said, name: accountById(ACCT.hunter)!.name }).toEqual({ open: true, said: 0, name: 'hunter.new@mail' })
+  })
+  it('Opus 1, the whole row: the first save (Kestrel renames Osprey) made BEFORE Saber opens Hunter\'s row and types; Kestrel undoes it; Save — Hunter\'s name saved, no note', async () => {
+    neverSaved(); signInAs('saber')
+    expect(as('kestrel', () => updateAccount(ACCT.osprey, { name: 'osprey.new@mail' })), 'setup: the first save').toBeNull(); reload()
+    const p = usersPage()
+    await p.press(`[data-testid="acc-groups"] [data-person="${PID.hunter}"] .acc-tap`)
+    await act(async () => { fireEvent.change(p.$('#accEdName')!, { target: { value: 'hunter.new@mail' } }) })
+    vi.mocked(HOOKS.toast).mockClear()
+    await unseen(() => expect(as('kestrel', () => globalUndo()).ok, 'premise: Kestrel\'s Undo goes').toBe(true))
+    expect(accountById(ACCT.osprey)!.name, 'premise: Osprey named as before').not.toBe('osprey.new@mail')
+    const open = !!p.$('#accEdName')
+    if (p.$('#accEdSave')) await p.press('#accEdSave')
+    reload()
+    expect({ open, name: accountById(ACCT.hunter)!.name, notes: notes('Hunter') }).toEqual({ open: true, name: 'hunter.new@mail', notes: 0 })
+  })
+  it('Opus 1b, the short row: Kestrel has Hunter\'s short row open, View picked; Saber undoes his own rename of Ranger (the store\'s first save); Save — written, no note', async () => {
+    neverSaved(); signInAs('kestrel')
+    expect(as('saber', () => updateAccount(ACCT.ranger, { name: 'ranger.new@mail' })), 'setup: the first save').toBeNull(); reload()
+    const p = usersPage()
+    await openShort(p, 'fold')
+    await p.press('.acc-edit[data-short="1"] [data-line="view"]')
+    await unseen(() => expect(as('saber', () => globalUndo()).ok, 'premise: Saber\'s Undo goes').toBe(true))
+    expect(p.$('.acc-edit[data-short="1"]'), 'premise: still open').not.toBeNull()
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press('#accEdSave')
+    reload()
+    expect({ access: levelIn(ACCT.hunter, 'u149', todayIso()), notes: notes('Hunter') }).toEqual({ access: 'view', notes: 0 })
+  })
+})
+
+/* WHAT DECIDES WHETHER HIS ADMIN ROLE HOLDS IS PART OF HIS ACCESS (fix round 5 — the security reader's lead). The day
+   an admin role was recorded as given (`adminFrom`, read by units-model.ts adminRoleHolds) was left out of the facts
+   the count compared, so a change of it put back would have gone unseen. The count now compares what the access readers
+   read (state/accounts.ts accessFactsOf — the level reader's own account), never a hand-picked list. Asked of that
+   reader itself, since no door changes that day alone. */
+describe('fix round 5 — the count compares what the access readers read', () => {
+  it('the day an admin role was given is in it; the moments and what he has read of his bell are not', () => {
+    const base = { id: 'acx', name: 'x@mail', role: 'admin' as const, pid: PID.hunter, on: true, adminOf: 'u142', adminFrom: '2026-01-01' }
+    const f = accessFactsOf({ ...base })
+    expect(accessFactsOf({ ...base, adminFrom: '2026-06-01' }), 'the day the role was given').not.toBe(f)
+    expect(accessFactsOf({ ...base, adminOf: 'u149' }), 'the squadron it was given in').not.toBe(f)
+    expect(accessFactsOf({ ...base, pidFrom: '2026-06-01' }), 'the day of the link').not.toBe(f)
+    expect(accessFactsOf({ ...base, name: 'y@mail' })).not.toBe(f)
+    expect(accessFactsOf({ ...base, on: false })).not.toBe(f)
+    expect(accessFactsOf({ ...base, master: true })).not.toBe(f)
+    expect(accessFactsOf({ ...base, pid: PID.osprey })).not.toBe(f)
+    expect(accessFactsOf({ ...base, adminAt: 5, createdAt: 9, seenFrom: { at: 1, lineId: 'l1' } }), 'the moments, his bell').toBe(f)
   })
 })
