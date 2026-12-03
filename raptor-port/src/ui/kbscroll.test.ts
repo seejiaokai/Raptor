@@ -601,4 +601,20 @@ describe('the root\'s own pad (a page with pinned rows under the bar) — the pa
     keepAboveKeyboard(t, vvUp)
     expect(t.getBoundingClientRect().top).toBe(400 - (700 - (H - KB - GAP)))
   })
+  /* U6 FIX ROUND 1 (walker D's F1, F2, F5): the page now hands the browser the top bar alone as the root's pad and the
+     pinned rows' band as --pin-band (the Users page's parts carry it as their scroll margin), so the browser never takes
+     the pinned rows themselves for a thing under the pad. The lift's ceiling is the same line as before — the two added. */
+  it('the pad given in two parts — the bar in scroll-padding-top, the pinned rows in --pin-band: the same ceiling as the whole pad', () => {
+    const root = document.documentElement.style
+    root.setProperty('scroll-padding-top', '57px'); root.setProperty('--pin-band', (PAD - 57) + 'px')
+    try {
+      document.body.innerHTML = '<div id="pg"><input id="b"></div>'
+      const b = document.getElementById('b') as HTMLInputElement
+      place(b, 420, 40)
+      pageST = 300                                             // the box at 120–160: under the rows, whose foot is 146
+      keepAboveKeyboard(b, vvUp)
+      expect(b.getBoundingClientRect().top).toBe(PAD + GAP)
+      expect(pageST).toBe(300 - (PAD + GAP - 120))
+    } finally { root.removeProperty('--pin-band') }
+  })
 })

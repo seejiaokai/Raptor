@@ -72,27 +72,36 @@ function measureRow(el: HTMLElement): { full: number[]; bare: number[]; row: num
 
 /* THE PAGE'S OWN PLACES WHILE ADMIN → USERS IS ON HIS SCREEN (R5, R8; his D3102; Pass 0 §8 answers 1 and 2) — on a
    desktop (`wide`) the stuck top row, on a phone the pinned search and jumps' rows (Pass C2):
-   - THE ROOT'S PAD — the bar plus the band under it, on the root element, so the run, the bell's landing, the Add form's
-     own scroll, a row reached by Tab and the keys' lift on a phone (kbscroll.ts) all stop under what is pinned, and a
-     heading carries only G. The bar's part is the bar's own variable, so a band appearing in the bar moves the pad with
-     it; the band's part is measured on each draw, and again whenever the pinned part's own height changes with no draw of
+   - THE ROOT'S PAD AND THE BAND — the bar on the root element as its pad, the band under it as --pin-band, which the
+     Users page's own parts carry as their scroll margin (15-admin-help.css #admUsers *), so the run, the bell's landing,
+     a row reached by Tab and the keys' lift on a phone (kbscroll.ts, the two added) all stop under what is pinned, and a
+     heading carries the band + G. The bar's part is the bar's own variable, so a band appearing in the bar moves the pad
+     with it; the band is measured on each draw, and again whenever the pinned part's own height changes with no draw of
      the page (on a phone the row of jumps turning two rows of two as the page is zoomed — its own watcher). Set only while
      Users is on his screen; gone with it.
+     WHY TWO PARTS (U6 fix round 1 — walker D's F1, F2, F5 on his PC): with the whole band in the root's pad, the pinned
+     part itself stood inside the pad, so the browser took it for hidden — it scrolled the page to bring the search box's
+     caret into view at every key typed (F1) and each stuck control Tab reached (F2), and its scroll anchoring, which reads
+     the pad, chose a row below one pressed half under the band, so that row opened ~300px off, its editor above the band
+     (F5). The pinned part carries no margin (the stylesheet), so the browser sees it in plain sight. Every stop stays on
+     the same line — R5's one number.
    - THE HAIRLINE UNDER THE PINNED PART, ONLY WHILE STUCK — one IntersectionObserver on a 1px mark above it, its line the
      bar + where its box sticks (12 on a desktop, 10 on a phone): read once a crossing, never on scroll; built again when
      the bar's height changes. Nothing at rest moves (D3006's 18px and the drawing checks' top-row box).
    - THE FOOT OF WHAT HE CAN SEE, for the Filter panel's room (R8; [MSQ-S2-FILTER-CLIPPED]): the visible screen's foot in
      the layout's measure (the keys up shorten it), handed to the stylesheet on the top row as --od-vis. */
+const BAR_PAD = 'var(--topbar-h, 0px)'
 export function usePinnedTop(on: boolean, wide: boolean): void {
   const setPad = () => {
-    const root = document.documentElement, pad = `calc(var(--topbar-h, 0px) + ${bandOf(!wide)}px)`
-    if (root.style.getPropertyValue('scroll-padding-top') !== pad) root.style.setProperty('scroll-padding-top', pad)
+    const root = document.documentElement.style, band = `${bandOf(!wide)}px`
+    if (root.getPropertyValue('scroll-padding-top') !== BAR_PAD) root.setProperty('scroll-padding-top', BAR_PAD)
+    if (root.getPropertyValue('--pin-band') !== band) root.setProperty('--pin-band', band)
   }
   /* (measured after every draw, written only when it differs; taken off when Users leaves the screen or the page goes) */
   useLayoutEffect(() => { if (on) setPad() })
   useLayoutEffect(() => {
     if (!on) return
-    return () => { document.documentElement.style.removeProperty('scroll-padding-top') }
+    return () => { const root = document.documentElement.style; root.removeProperty('scroll-padding-top'); root.removeProperty('--pin-band') }
   }, [on])
   useEffect(() => {
     if (!on) return

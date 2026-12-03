@@ -185,11 +185,20 @@
   #page-admin .acc-rt td{padding:5px 3px}
 }
 #page-admin #admUsers .mfield select,#page-admin #admUsers .mfield input{width:100%;box-sizing:border-box}
-/* THE FOUR HEADINGS A JUMP RUNS TO (S2's step U6, Pass B — R5): each carries only G, 8px, the gap under what is pinned;
-   what is pinned is counted once, in the root's pad, which the page sets while Admin → Users is on screen
-   (ui/UsersJumps.tsx usePinnedTop) — so a heading never stops a whole bar too low. "People · n" takes the keys after a
-   press by the keys (R10) and draws the app's own ring then, nothing at a press by the mouse; no heading's look changes. */
-#page-admin #accPeopleHead,#page-admin #accOutHead,#page-admin #accInHead,#page-admin #accOtherHead{scroll-margin-top:8px}
+/* WHAT IS PINNED UNDER THE TOP BAR, COUNTED ONCE (S2's step U6 — R5; fix round 1, walker D's F1, F2, F5): the root's pad is
+   the top bar alone, and the band pinned under it (the desktop's stuck top row, the phone's pinned rows) is --pin-band,
+   which every part of the Users page carries as its scroll margin — both set by the page only while Admin → Users is on
+   screen (ui/UsersJumps.tsx usePinnedTop), so a part the browser brings into view (a row reached by Tab, the bell's
+   landing, a cleared search's open row) stops under the band. The pinned part itself carries none (in each device's
+   block, below): inside the pad the browser took it for hidden — it moved the page at every key typed into the stuck
+   search and at each stuck control Tab reached, and its scroll anchoring, which reads the pad, opened a row pressed half
+   under the band ~300px off. */
+#page-admin #admUsers *{scroll-margin-top:var(--pin-band,0px)}
+/* THE FOUR HEADINGS A JUMP RUNS TO (S2's step U6, Pass B — R5): each carries the band and G, 8px, the gap under what is
+   pinned — so a heading never stops a whole bar too low, and R5's line is the bar + the band + G, one number. "People · n"
+   takes the keys after a press by the keys (R10) and draws the app's own ring then, nothing at a press by the mouse; no
+   heading's look changes. (After the parts' rule: one weight, so this one wins.) */
+#page-admin #accPeopleHead,#page-admin #accOutHead,#page-admin #accInHead,#page-admin #accOtherHead{scroll-margin-top:calc(var(--pin-band,0px) + 8px)}
 #page-admin #accPeopleHead:focus{outline:none}
 #page-admin #accPeopleHead:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
 /* THE HEADING REACHED STANDS WHITE ABOUT A SECOND, THEN GREY AGAIN OVER 0.3s (his D2652 N13 b — a new mark, ruled; the
@@ -241,6 +250,9 @@
   #page-admin .adm-cat{min-height:56px}
   /* the two titles at Logic's phone size (D1138 — 01-logic.css .lgttl, the same 820px break) */
   #page-admin .adm-rail h2,#page-help h2{font-size:16px}
+  /* the phone's pinned rows — the search row and the row of jumps (postout.css) — carry no band margin (U6 fix round 1,
+     above the headings' rule): "+ Add a person", outside them, scrolls away and keeps it */
+  #page-admin #admUsers #accTop>.od-topwrap,#page-admin #admUsers #accTop>.od-topwrap *{scroll-margin-top:0}
 }
 
 /* DESKTOP (>=821px): the rail and pane sit side by side and both stay put — no
@@ -273,5 +285,8 @@
   #page-admin #accTop::before{content:'';position:absolute;z-index:-1;left:-16px;right:-16px;top:-16px;bottom:-12px;background:var(--panel)}
   #page-admin #accTop:not([data-stuck]):has(+ #accAddBlock)::before{bottom:-10px}
   #page-admin #accTop[data-stuck]::after{content:'';position:absolute;left:-16px;right:-16px;bottom:-13px;height:1px;background:var(--edge)}
+  /* the stuck row and all in it — the search, Filter and its panel, "+ Add a person" — carry no band margin (U6 fix round
+     1, above the headings' rule) */
+  #page-admin #admUsers #accTop,#page-admin #admUsers #accTop *{scroll-margin-top:0}
 }
 

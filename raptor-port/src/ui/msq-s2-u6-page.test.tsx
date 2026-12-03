@@ -623,30 +623,36 @@ describe('Pass B — judged with no scroll (R7)', () => {
 })
 
 describe('Pass B — answer A on a desktop: the top row stays under the top bar (D3102)', () => {
-  it('the root\'s pad — the bar plus the stuck band (#accTop + 25) — set only while Admin → Users is on screen', async () => {
+  /* (re-pointed — "U6 fix round 1, F1 F2 F5": written in Pass B as the root's pad "calc(var(--topbar-h, 0px) + 61px)". The
+     pad is now two parts — the bar in the root's pad, the band as --pin-band the page's parts carry as their scroll margin
+     — the same line; the walk found the whole band in the pad moved the page under the stuck row's own controls. Seen red
+     on the fixed code — "var(--topbar-h, 0px)" against "calc(… + 61px)" — before it was changed.) */
+  it('the root\'s pad — the bar, and the stuck band (#accTop + 25) as --pin-band — set only while Admin → Users is on screen', async () => {
     kestrel149()
     layout(PEOPLE_PLACE)
     const a = admin()
-    const pad = () => document.documentElement.style.getPropertyValue('scroll-padding-top')
-    expect(pad()).toBe('calc(var(--topbar-h, 0px) + 61px)')
+    const pad = () => { const r = document.documentElement.style; return [r.getPropertyValue('scroll-padding-top'), r.getPropertyValue('--pin-band')] }
+    expect(pad()).toEqual(['var(--topbar-h, 0px)', '61px'])
     await a.press(a.cat('Squadrons'))
-    expect(pad()).toBe('')
+    expect(pad()).toEqual(['', ''])
     await a.press(a.cat('Users'))
-    expect(pad()).toBe('calc(var(--topbar-h, 0px) + 61px)')
+    expect(pad()).toEqual(['var(--topbar-h, 0px)', '61px'])
     a.page.unmount()
-    expect(pad()).toBe('')
+    expect(pad()).toEqual(['', ''])
   })
   /* (re-pointed — "U6 — D2652 way A": written in Pass B as "at a phone's width no pad is set by Pass B (the phone's is
      C2's)", before the phone's rows were pinned. Pass C2 sets the phone's own pad (Pass 0 §8 answer 2); what still holds
      is that the desktop's band never stands in for it. Seen red on the C2 build — "+ 21px" against "" — before it was
-     changed.) */
-  it('at a phone\'s width the pad set is the phone\'s own — the bar + the pinned rows + 21 — never the desktop\'s band (#accTop + 25)', async () => {
+     changed. Re-pointed again — "U6 fix round 1, F1 F2 F5": the band now --pin-band, the pad the bar; seen red on the
+     fixed code first.) */
+  it('at a phone\'s width the band set is the phone\'s own — the pinned rows + 21 — never the desktop\'s band (#accTop + 25)', async () => {
     kestrel149()
     HOOKS.isPhone = () => true
     const a = admin()
     await a.press(a.cat('Users'))
     /* (jsdom draws no box: the pinned rows and #accTop both measure 0, so the band's own part is all that shows) */
-    expect(document.documentElement.style.getPropertyValue('scroll-padding-top')).toBe('calc(var(--topbar-h, 0px) + 21px)')
+    expect(document.documentElement.style.getPropertyValue('scroll-padding-top')).toBe('var(--topbar-h, 0px)')
+    expect(document.documentElement.style.getPropertyValue('--pin-band')).toBe('21px')
   })
   it('the hairline only while stuck: one watcher on the 1px mark above the row, the bar\'s height + 12 its line', async () => {
     kestrel149()
@@ -703,8 +709,11 @@ describe('Pass B — the stylesheet, read as text', () => {
     expect(rule(css, '#page-admin .adm-catcard')).toMatch(/display:contents/)
     expect(phone).not.toMatch(/adm-jump/)
   })
-  it('the four headings\' margin G alone (8px); no pad on any part that does not scroll — the root\'s is set by the page, held to Admin → Users', () => {
-    expect(rule(css, '#page-admin #accPeopleHead,#page-admin #accOutHead,#page-admin #accInHead,#page-admin #accOtherHead')).toBe('scroll-margin-top:8px')
+  /* (re-pointed — "U6 fix round 1, F1 F2 F5": written in Pass B as "G alone (8px)", the band then in the root's pad. The
+     band is now --pin-band, carried by the page's parts and the headings with G added — the same stopping line. Seen red on
+     the fixed code — "calc(var(--pin-band,0px) + 8px)" against "8px" — before it was changed.) */
+  it('the four headings\' margin the band + G (8px); no pad on any part that does not scroll — the root\'s is set by the page, held to Admin → Users', () => {
+    expect(rule(css, '#page-admin #accPeopleHead,#page-admin #accOutHead,#page-admin #accInHead,#page-admin #accOtherHead')).toBe('scroll-margin-top:calc(var(--pin-band,0px) + 8px)')
     expect(css).not.toMatch(/scroll-padding/)
   })
   it('the white mark: the words in --ink, no glow, no ring; less motion keeps the white and drops the fade', () => {
@@ -917,7 +926,10 @@ function wrapH(h: number) {
     return { top: 0, bottom: h, height: h, left: 0, right: 0, width: 0, x: 0, y: 0, toJSON() { return {} } } as DOMRect
   }
 }
-const padNow = () => document.documentElement.style.getPropertyValue('scroll-padding-top')
+/* (re-pointed — "U6 fix round 1, F1 F2 F5": written in Pass C2 as the root's one pad, "calc(var(--topbar-h, 0px) + 93px)".
+   The pad is now two parts — the bar in the root's pad, the band as --pin-band — read here as one, the bar then the band;
+   the two tests below seen red on the fixed code before this reader and their figures were changed) */
+const padNow = () => { const r = document.documentElement.style; return [r.getPropertyValue('scroll-padding-top'), r.getPropertyValue('--pin-band')].filter(Boolean).join(' + ') }
 
 describe('Pass C2 — a phone: the pinned rows counted once, in the root\'s pad (R5; Pass 0 §8 answer 2)', () => {
   it('the root\'s pad on a phone: the bar plus the pinned part\'s measured height — the wrapper + 21 (10 above it under the bar, 10 under it, the hairline) — set only while Users is on his screen', async () => {
@@ -927,11 +939,11 @@ describe('Pass C2 — a phone: the pinned rows counted once, in the root\'s pad 
     const a = admin()
     expect(padNow(), 'Admin\'s first screen: Users not on his screen').toBe('')
     await a.press(a.cat('Users'))
-    expect(padNow()).toBe('calc(var(--topbar-h, 0px) + 93px)')
+    expect(padNow()).toBe('var(--topbar-h, 0px) + 93px')
     await a.press(a.$('.adm-back'))
     expect(padNow(), 'back on Admin\'s first screen').toBe('')
     await a.press(a.cat('Users'))
-    expect(padNow()).toBe('calc(var(--topbar-h, 0px) + 93px)')
+    expect(padNow()).toBe('var(--topbar-h, 0px) + 93px')
     a.page.unmount()
     expect(padNow()).toBe('')
   })
@@ -950,13 +962,13 @@ describe('Pass C2 — a phone: the pinned rows counted once, in the root\'s pad 
       HOOKS.isPhone = () => true
       const a = admin()
       await a.press(a.cat('Users'))
-      expect(padNow()).toBe('calc(var(--topbar-h, 0px) + 93px)')
+      expect(padNow()).toBe('var(--topbar-h, 0px) + 93px')
       const part = a.$(WRAP)!
       const watchers = seen.filter(s => s.on.includes(part))
       expect(watchers.length, 'a watcher on the pinned part').toBe(1)
       wrapH(106)
       await act(async () => { watchers[0]!.cb() })
-      expect(padNow()).toBe('calc(var(--topbar-h, 0px) + 127px)')
+      expect(padNow()).toBe('var(--topbar-h, 0px) + 127px')
     } finally { (window as any).ResizeObserver = RO0 }
   })
 })
@@ -1224,3 +1236,50 @@ describe('Pass E — a cleared search brings the open row into view (his D3098)'
     expect(runs).toEqual([{ pid: PID.osprey, on: true, at: 'people', o: { block: 'nearest' } }])
   })
 })
+
+/* U6 FIX ROUND 1 — walker D's six on his PC (docs/superpowers/briefs/2026-12-03-msq-s2-u6-walk-d-report.md; the evidence
+   sheet §15). Each seen failing first, for its stated reason, on the walked build's code, except where named "pin:". F1, F2
+   and F5 are the browser's own scrolling — shown in a real browser (e2e/msq-s2-u6-band.spec.ts); here, what the page hands
+   the browser: the root's pad the top bar only, the band under it carried by the Users page's own parts as their scroll
+   margin, never by the stuck row's — so the browser never takes the stuck row for a thing hidden under the pad (its caret,
+   its focus) and never anchors its scroll on a row below the one pressed. */
+describe('U6 fix round 1 — the root\'s pad the top bar only; the band a scroll margin of the parts under it (F1, F2, F5)', () => {
+  const both = () => { const r = document.documentElement.style; return [r.getPropertyValue('scroll-padding-top'), r.getPropertyValue('--pin-band')] }
+  it('a desktop: the root\'s pad is the top bar\'s own variable, the stuck band (#accTop + 25) handed to the page as --pin-band — both only while Admin → Users is on screen', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE)
+    const a = admin()
+    expect(both()).toEqual(['var(--topbar-h, 0px)', '61px'])
+    await a.press(a.cat('Squadrons'))
+    expect(both()).toEqual(['', ''])
+    await a.press(a.cat('Users'))
+    expect(both()).toEqual(['var(--topbar-h, 0px)', '61px'])
+    a.page.unmount()
+    expect(both()).toEqual(['', ''])
+  })
+  it('a phone: the same split — the bar in the pad, the pinned rows (the wrapper + 21) as --pin-band', async () => {
+    kestrel149()
+    layout(PEOPLE_PLACE); wrapH(72)
+    HOOKS.isPhone = () => true
+    const a = admin()
+    await a.press(a.cat('Users'))
+    expect(both()).toEqual(['var(--topbar-h, 0px)', '93px'])
+  })
+  const sheet = (name: string) => readFileSync(fileURLToPath(new URL('./' + name, import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const adm = sheet(['scheduler/15-admin-help', 'css'].join('.'))
+  const rule = (src: string, sel: string) => {
+    const i = src.indexOf(sel + '{')
+    expect(i, `a rule for ${sel}`).toBeGreaterThan(-1)
+    return src.slice(i + sel.length + 1, src.indexOf('}', i))
+  }
+  it('the stylesheet: every part of the Users page carries the band as its scroll margin, the four headings the band + G (8px); the stuck row (a desktop) and the pinned rows (a phone) none — so the browser never counts them as under the pad', () => {
+    expect(rule(adm, '#page-admin #admUsers *')).toBe('scroll-margin-top:var(--pin-band,0px)')
+    expect(rule(adm, '#page-admin #accPeopleHead,#page-admin #accOutHead,#page-admin #accInHead,#page-admin #accOtherHead')).toBe('scroll-margin-top:calc(var(--pin-band,0px) + 8px)')
+    expect(adm.indexOf('#page-admin #admUsers *{'), 'the headings\' rule after the parts\' (one weight, so the later wins)').toBeLessThan(adm.indexOf('#page-admin #accPeopleHead,'))
+    const desk = [...adm.matchAll(/@media \(min-width:821px\)\{([\s\S]*?)\n\}/g)].map(m => m[1]).join('\n')
+    const phone = [...adm.matchAll(/@media \(max-width:820px\)\{([\s\S]*?)\n\}/g)].map(m => m[1]).join('\n')
+    expect(rule(desk, '#page-admin #admUsers #accTop,#page-admin #admUsers #accTop *')).toBe('scroll-margin-top:0')
+    expect(rule(phone, '#page-admin #admUsers #accTop>.od-topwrap,#page-admin #admUsers #accTop>.od-topwrap *')).toBe('scroll-margin-top:0')
+  })
+})
+
