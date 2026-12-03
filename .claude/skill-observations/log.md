@@ -2200,3 +2200,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The first picture came out right, but the drawing script had replaced the text of the window's title and inserted buttons into its footer. When the script then closed the window, the framework tried to remove parts it no longer recognised, threw an error, and every later step of the run failed on a broken page.
 **Suggested improvement:** A drawing script never rewrites an element the app draws: it hides the original and adds its own element beside it, and before any close, page change or other app action it removes everything it added and un-hides the original. A page-error count of zero is checked at the end of every run.
 **Principle:** When drawing a mock-up into a live app, add beside the app's elements and undo before handing control back; never mutate what the app's renderer owns.
+
+### Observation 1158
+
+**Status:** OPEN
+**Date:** 3 Dec 26
+**Session context:** Chat 237, drawing the document viewer's buttons on his /impeccable requests (numbered past 1157, the highest on another open branch)
+**Skill:** impeccable
+**Type:** open-source
+**Phase/Area:** Setup steps 2-3 (load the owning playbook and the craft floor before editing)
+
+**Issue:** On a "/impeccable ... can u refine the design" request the agent ran the setup script once and then edited the drawing straight away, never loading the playbook that owned the request (layout) or the craft floor. The owner saw it in the result ("Feel like u didn't use the design skill"): the first pass only nudged widths, without a stated spatial thesis, and missed that equal widths made one option unworkable on a phone.
+**Suggested improvement:** In Setup, make steps 2 and 3 a gate the agent states in one line before its first edit on every /impeccable invocation in a session, not only the first: which playbook owns this request, and that the craft floor is loaded; a later invocation in the same session re-runs steps 2-3 even though step 1 is not re-run.
+**Principle:** A skill whose first step runs once per session invites skipping its per-request steps; separate "once per session" from "every request" and make the per-request part visible.

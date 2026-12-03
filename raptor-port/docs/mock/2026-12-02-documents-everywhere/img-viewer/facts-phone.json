@@ -12,6 +12,8 @@
   "v-list-half-new-phone.png",
   "v-list-half-box-phone.png",
   "v-list-half-puck-phone.png",
+  "v-window-D-today-phone.png",
+  "v-window-D-new-phone.png",
   "v-approvals-today-phone.png",
   "v-approvals-new-phone.png",
   "v-approvals-box-phone.png",
@@ -33,9 +35,11 @@
   "list-half-phone: centres: {\"window\":201,\"fileArrows\":201,\"inputArrows\":201,\"gapToEdit\":-81,\"gapToClose\":-59,\"box\":[112,811],\"foot\":[723,810],\"navY\":[734,762],\"vh\":874}",
   "list-half-phone: box: {\"sub\":\"November three files · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"box\":[34,22],\"bg\":\"rgba(242, 200, 110, 0.22)\"}",
   "list-half-phone: puck: {\"w\":74,\"h\":15,\"bg\":\"rgb(31, 110, 82)\"}",
+  "window-D-phone: today: {\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Sierra three days · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"foot\":\"Close\"}",
+  "window-D-phone: new: {\"foot\":[\"＋ Add file\",\"Remove file\",\"\",\"Close\"],\"oneRow\":true,\"gap\":8,\"editHidden\":false}",
   "approvals-phone: lines with files: [\"RangerIPLL21 Dec ›ApproveRefuse1 day10.5P273 Dec 1\",\"RangerIPLL23 Dec ›3ApproveRefuse1 day10.5P273 Dec \"]",
   "approvals-phone: today: {\"title\":\"Ranger · LL · Dec 23\",\"sub\":\"local leave · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"foot\":\"Close\"}",
-  "approvals-phone: centres: {\"window\":201,\"fileArrows\":201,\"inputArrows\":201,\"gapToEdit\":null,\"gapToClose\":-313,\"box\":[112,811],\"foot\":[723,810],\"navY\":[734,762],\"vh\":874}",
+  "approvals-phone: centres: {\"window\":201,\"fileArrows\":201,\"inputArrows\":201,\"gapToEdit\":null,\"gapToClose\":-326,\"box\":[112,811],\"foot\":[723,810],\"navY\":[734,762],\"vh\":874}",
   "approvals-phone: puck: {\"w\":74,\"h\":15,\"bg\":\"rgb(110, 106, 46)\"}"
  ],
  "errs": []

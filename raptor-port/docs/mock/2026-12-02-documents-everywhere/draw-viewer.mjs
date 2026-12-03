@@ -40,6 +40,7 @@ const CSS = `
 .vn-box.k-ll{--h:var(--k-ll);--bx-ink:var(--k-ll-ink);--fill:var(--k-ll-fill)}
 .vf-row{display:flex;gap:8px;align-items:center;flex:1 1 100%}
 .vf-row.vf-mid{flex:0 0 auto;margin:0 auto}
+.vf-gone{display:none !important}
 .airpop-foot:has(.vf-row){flex-wrap:wrap;row-gap:10px}
 .airpop-foot.vn-on.vn-mid .vn-nav{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 `
@@ -395,6 +396,37 @@ async function shoot(ctx) {
       await mark(p, [])
     }
     await mark(p, []); await unpropose(p); await closeViewer(p)
+  })
+  /* D: his idea (3 Dec, "Can edit input be a function of adding file and removing file?"): files change only while the input
+     is being edited — the file window opened from the input's own window (its Document button) carries ＋ Add file and
+     Remove file, kept on Save and put back by Cancel; opened from a list it only shows, with Edit input as the way in */
+  await step('window D', async () => {
+    await openInput(p, E.range.rmk)
+    await press(p, `${WIN} .docchip .docopen`); await sleep(800)
+    note('window-D', 'today: ' + JSON.stringify(await facts(p)))
+    await mark(p, [['#docViewPop .airpop-foot', '1']])
+    await clip(p, 'v-window-D-today')
+    await mark(p, [])
+    await propose(p, E.range.title, 1, 1)
+    await p.evaluate(() => { document.querySelectorAll('.vn-nav').forEach(e => e.remove()); document.querySelector('#docViewPop .airpop-foot')?.classList.remove('vn-on', 'vn-mid') })
+    await boxTitle(p, 'Cutter', 'LL', 'll', E.range.title.split(' · ').slice(2).join(' · '), 'local leave'); await puckName(p, CUT)
+    note('window-D', 'new: ' + JSON.stringify(await p.evaluate(() => {
+      const foot = document.querySelector('#docViewPop .airpop-foot'), done = document.querySelector('#docViewDone')
+      const B = (t, g) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'abtn vf-b' + (g ? ' ghost' : ''); b.textContent = t; b.style.justifyContent = 'center'; return b }
+      const a = B('＋ Add file'), r = B('Remove file', true)
+      const edit = document.querySelector('#docViewEdit'); if (edit) edit.classList.add('vf-gone')
+      foot.insertBefore(a, foot.firstChild); a.after(r)
+      const bs = [a, r]; const w = Math.ceil(Math.max(...bs.map(b => b.getBoundingClientRect().width))); const h = Math.min(...bs.map(b => b.getBoundingClientRect().height))
+      bs.forEach(b => { b.style.width = w + 'px'; b.style.height = h + 'px'; b.style.boxSizing = 'border-box'; b.style.display = 'inline-flex'; b.style.alignItems = 'center' })
+      r.style.marginLeft = '8px'; if (done) done.style.marginLeft = 'auto'
+      const R = e => e.getBoundingClientRect()
+      return { foot: [...foot.children].filter(e => R(e).width > 0).map(e => e.textContent.trim()), oneRow: Math.abs(R(a).top - R(done).top) < 4, gap: Math.round(R(r).left - R(a).right), editHidden: !!edit }
+    })))
+    await mark(p, [['.vn-title', '1'], ['#docViewPop .airpop-foot', '2']])
+    await clip(p, 'v-window-D-new')
+    await mark(p, []); await unpropose(p)
+    await p.evaluate(() => { document.querySelectorAll('.vf-b').forEach(e => e.remove()); document.querySelectorAll('.vf-gone').forEach(e => e.classList.remove('vf-gone')); const d = document.querySelector('#docViewDone'); if (d) d.style.marginLeft = '' })
+    await closeViewer(p); await p.keyboard.press('Escape').catch(() => {}); await sleep(300)
   })
   /* Approvals: Ranger's bid of 23 Dec with three files */
   await step('approvals', async () => {
