@@ -129,7 +129,31 @@ Each designer's case is kept unless set aside with its reason. EXPECTED lines na
 be reached, and is filed with that build. Astra 4 and the B half of Fable S9, S11 — reading B is not built: the board's
 look (R9) is the B shape, walked; Edit Schedule under B is drawn for him only if he picks B.
 
-(The walkers' results go here, scenario by scenario.)
+**Walker A** (whole report: `2026-12-03-traffic-frozen-walk-A.md`; pictures `A/`, `A/rerun/`, `A/rerun2/`): 31 scenarios,
+D and P, member and admin — **PASS 24** (Astra 1, 2, 5–8, 22, 23; Fable S1–S8, S17, S18, S23, S30, S35, S36, S38, S39),
+**FAIL 0**, **RECORDED 6** (Fable S24–S27, Astra 13, 14: two tabs never update each other in this build, so a window
+and the page behind it both stay on the version they opened with — always agreeing, never unpublished lines, never
+another wave's list), **NOT REACHED 1** (Fable S40: no control makes a saved copy unreadable). No console error, page
+error or 4xx. Two first-run FAILs were the script's (a press landing on the pinned scroll track; WebKit's Backspace
+leaving the page), re-run PASS. The host opened S2-P-m-1-open (the member's phone, "Original — as issued", Wave 1 after a
+wave was added in front on the working copy): "Traffic · WAVE 1", ALPHA 1, ALPHA 2, read only — PASS confirmed.
+Leads, not findings: three WebKit starts from a saved world in about 80 came up wrong once each (a quarantine notice;
+"Your access is suspended" twice), not reproduced in 24 tries — the test browser's storage restore, not the window;
+Tab from the window reaches the page behind (C's S33); the phone's grey behind the window barely dims (C's S34).
+
+**Walker B** (whole report: `2026-12-03-traffic-frozen-walk-B.md`; pictures `B/`): every part on D and P — **PASS 43**,
+**FAIL 0**, **RECORDED 41** (Edit Schedule's looks under reading A: each look's own wave and lines, read only, through
+waves added, moved, removed, retitled or replaced; nothing typed or pasted in a look's window reached the working copy;
+Undo under a look's window works on the working copy, the window keeping its version; Undo of the publication itself
+closes the window and leaves the look; Unpublish's first press only closes the window), **NOT REACHED 4** (the board's
+wave grip dragged at phone width — the driver could not; each walked on D). No error seen. Saved plans: on View-only a
+look at Plan A lists Plan A's lines, read only; **Edit Schedule has no look at a saved plan on this build** (its menu
+only switches plans), as Astra found (`[PLAN-BANNER-DOOR]`). The host's own run of the look (the T1 mock-up script,
+`scripts/handpass/tf-mock-t1.mjs`) reproduced the read-only AL1 window. Leads judged: a press on a page control behind
+the window used up closing it — the standing rule that a click outside closes a popup, not a finding; the board's look
+at AL2 showing AL1's older mark on the Traffic word — the amendment look's older colour (D2618, D3014), the brief's
+"only the wave that version changed" was the host's narrower wording, not a finding; Add row its own Undo step, and a
+"16 changes" head once after AL1 — older, outside this change, not pursued.
 
 ## Cases carried by a test
 
