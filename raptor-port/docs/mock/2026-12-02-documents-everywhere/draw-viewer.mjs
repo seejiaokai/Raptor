@@ -19,6 +19,8 @@ const { PW, PHONE, sleep, press, tap, closeAll, signIn, toWar, CUT, RAN } = R
 const IMG = path.join(HERE, 'img-viewer')
 mkdirSync(IMG, { recursive: true })
 const DEV = PHONE ? 'phone' : 'desktop'
+/* `--only E` (chat 242): draw only his question E's pictures; the setup still runs */
+const ONLY = (i => i > 0 ? process.argv[i + 1] : null)(process.argv.indexOf('--only'))
 
 const CSS = `
 .cd-tag{position:fixed;z-index:99999;font:700 12px/18px system-ui,sans-serif;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#FFD60A;color:#000;text-align:center;box-sizing:border-box;pointer-events:none}
@@ -366,7 +368,7 @@ async function shoot(ctx) {
   await signIn(p, 'ad', 'a'); await style(p)
   await step('pucks', () => grabPucks(p))
   /* the Inputs list's paperclip: a leave of several days, and a half day */
-  for (const k of ['range', 'half']) await step(`list ${k}`, async () => {
+  for (const k of ONLY ? [] : ['range', 'half']) await step(`list ${k}`, async () => {
     await toList(p)
     const place = await listPlace(p, E[k].rmk); note(`list-${k}`, JSON.stringify(place))
     const line = p.locator(LINE).filter({ hasText: E[k].rmk }).first()
@@ -400,7 +402,7 @@ async function shoot(ctx) {
   /* D: his idea (3 Dec, "Can edit input be a function of adding file and removing file?"): files change only while the input
      is being edited — the file window opened from the input's own window (its Document button) carries ＋ Add file and
      Remove file, kept on Save and put back by Cancel; opened from a list it only shows, with Edit input as the way in */
-  await step('window D', async () => {
+  if (!ONLY) await step('window D', async () => {
     await openInput(p, E.range.rmk)
     await press(p, `${WIN} .docchip .docopen`); await sleep(800)
     note('window-D', 'today: ' + JSON.stringify(await facts(p)))
@@ -428,6 +430,39 @@ async function shoot(ctx) {
     await p.evaluate(() => { document.querySelectorAll('.vf-b').forEach(e => e.remove()); document.querySelectorAll('.vf-gone').forEach(e => e.classList.remove('vf-gone')); const d = document.querySelector('#docViewDone'); if (d) d.style.marginLeft = '' })
     await closeViewer(p); await p.keyboard.press('Escape').catch(() => {}); await sleep(300)
   })
+  /* E: his question (3 Dec, chat 237, "Why can't the person on 2 just close and click on the input if they want to change the
+     input dates"): the look-only file window opened from a list without "Edit input" — Previous / Next and Close only. With
+     it, the offer named to him: Close brings the list back to the input last shown, ringed in the schedule's own "just
+     changed" gold (03-week.css .chgflash, held still for the picture), so he need not hunt for it after Next has moved on. */
+  if (!ONLY || ONLY === 'E') await step('window E', async () => {
+    await toList(p)
+    const place = await listPlace(p, E.range.rmk); note('E', JSON.stringify(place))
+    const line = p.locator(LINE).filter({ hasText: E.range.rmk }).first()
+    await line.scrollIntoViewIfNeeded(); await press(p, line.locator(CLIP).first()); await sleep(800)
+    await propose(p, E.range.title, place.k, place.n)
+    await boxTitle(p, 'Cutter', 'LL', 'll', E.range.title.split(' · ').slice(2).join(' · '), 'local leave'); await puckName(p, CUT)
+    await p.evaluate(() => document.querySelector('#docViewEdit')?.classList.add('vf-gone'))
+    note('E', 'foot: ' + JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('#docViewPop .airpop-foot button')].filter(b => b.getBoundingClientRect().width > 0).map(b => b.textContent.trim()))))
+    note('E', 'centres: ' + JSON.stringify(await centres(p)) + ' even: ' + JSON.stringify(await evenness(p)))
+    await mark(p, [['#docViewPop .airpop-foot', '1']])
+    await clip(p, 'v-list-range-E')
+    await mark(p, []); await unpropose(p)
+    await p.evaluate(() => document.querySelectorAll('.vf-gone').forEach(e => e.classList.remove('vf-gone')))
+    await closeViewer(p); await sleep(400)
+    /* after Next had moved on to the half day: the list, that line ringed */
+    const half = p.locator(LINE).filter({ hasText: E.half.rmk }).first()
+    await half.evaluate(e => e.scrollIntoView({ block: 'center' })); await sleep(300)
+    const box = await half.evaluate(e => {
+      e.style.boxShadow = '0 0 0 3px #E5C24A'; e.style.borderRadius = '5px'; e.style.position = 'relative'; e.style.zIndex = '2'
+      const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }
+    })
+    const vw = await p.evaluate(() => innerWidth), vh = await p.evaluate(() => innerHeight)
+    const y = Math.max(0, box.top - (PHONE ? 260 : 220)), h = Math.min(vh - y, (box.bottom - box.top) + (PHONE ? 520 : 440))
+    const file = `v-list-E-after-close-${DEV}.png`
+    await p.screenshot({ path: path.join(IMG, file), clip: { x: 0, y, width: vw, height: h } }); pics.push(file); console.log('  picture', file)
+    await half.evaluate(e => { e.style.boxShadow = ''; e.style.borderRadius = ''; e.style.position = ''; e.style.zIndex = '' })
+  })
+  if (ONLY) { await p.close(); return }
   /* Approvals: Ranger's bid of 23 Dec with three files */
   await step('approvals', async () => {
     await toWar(p)
@@ -466,7 +501,8 @@ const errs = []
 ctx.on('page', pg => { pg.on('pageerror', e => errs.push('PAGEERROR ' + e.message)) })
 try { await setup(ctx); await shoot(ctx); console.log('\nDONE') } catch (e) { console.log('FAILED', String(e.message || e).split('\n')[0]) }
 finally {
-  writeFileSync(path.join(IMG, `facts-${DEV}.json`), JSON.stringify({ pics, notes, errs }, null, 1))
+  /* an `--only` run keeps its own facts file, so the whole run's stays whole */
+  writeFileSync(path.join(IMG, `facts-${ONLY ? ONLY + '-' : ''}${DEV}.json`), JSON.stringify({ pics, notes, errs }, null, 1))
   console.log('pictures:', pics.length, '| errors:', errs.length, errs.slice(0, 6))
   await browser.close()
 }

@@ -2213,3 +2213,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** On a "/impeccable ... can u refine the design" request the agent ran the setup script once and then edited the drawing straight away, never loading the playbook that owned the request (layout) or the craft floor. The owner saw it in the result ("Feel like u didn't use the design skill"): the first pass only nudged widths, without a stated spatial thesis, and missed that equal widths made one option unworkable on a phone.
 **Suggested improvement:** In Setup, make steps 2 and 3 a gate the agent states in one line before its first edit on every /impeccable invocation in a session, not only the first: which playbook owns this request, and that the craft floor is loaded; a later invocation in the same session re-runs steps 2-3 even though step 1 is not re-run.
 **Principle:** A skill whose first step runs once per session invites skipping its per-request steps; separate "once per session" from "every request" and make the per-request part visible.
+
+### Observation 1162: A handoff's opening line with a fill-in slot arrives unfilled
+
+**Status:** OPEN
+**Date:** 3 Dec 26
+**Session context:** Chat 242 — continuing the Documents drawing job from chat 237's handoff (numbered past 1161, the highest on any open branch)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the ready-to-paste opening line
+
+**Issue:** Chat 237's opening line ended "My answers to Q1–Q4: <your answers, or "draw E first">". The owner pasted it as it was, slot and all, so the new chat started with no answers. The chat number it named (240) had also been taken by two other chats in the meantime.
+**Suggested improvement:** In the opening-line step: never put a fill-in slot in the line. Where the owner still owes answers, the line tells the new chat to put the open questions to him first (with the page's link), and names the chat number only as a hint to check.
+**Principle:** People paste ready-made prompts whole; a template slot in a "ready to paste" line is sent unfilled, so the line must work as pasted.
