@@ -1,5 +1,13 @@
 # The file map — where each source file lives and what it does
 
+5 Dec 26 on `claude/msq-s2-u6c-242` (chat 248 — the FULL check's fixes F-1, F-2 and Fable's F2). **New:** the probes
+`scripts/handpass/n244/f/x248-j77probe.mjs` (every scroll asked when a squadron is picked mid-glide; `X=instant` tries
+the top asked again) and `x248-f86cprobe.mjs` (the scroll and scrollend events of a row's slide against a jump pressed
+at once; `TIGHT=1` presses back to back). **Changed:** `src/ui/UsersPanel.tsx` (`findByJump` — a jump's clearing asks no
+scroll of the open row; `heldPart` read from the whole list; a pick asks the top again on the next two frames),
+`src/ui/UsersJumps.tsx` (`slid` / `slideEvent` — a row's slide, told late, is neither a run's move nor his), the test
+`src/ui/msq-s2-u6c-cards.test.tsx`.
+
 4 Dec 26 on `claude/msq-s2-u6c-242` ([PO-NEED-OUTCOME], his D3164). **New:** `src/leavewar/ui/po-need-outcome.test.tsx` (the posting choices: a lit chip tapped sends nothing, on the part every posting sheet shares).
 
 4 Dec 26 on `claude/msq-s2-u6c-242-cards` (S2 step U6, his card answers of 3 Dec — D3166, D3169, D3163; filed as

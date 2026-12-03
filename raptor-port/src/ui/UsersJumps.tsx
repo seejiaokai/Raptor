@@ -219,7 +219,22 @@ function hasWay(el: HTMLElement, row: boolean): boolean {
 function nameInSight(name: HTMLElement | null, row: boolean): void {
   if (!name) return
   const d = name.getBoundingClientRect().top - pinFoot(row)
-  if (d < 0) window.scrollBy(0, Math.floor(d))
+  if (d < 0) { window.scrollBy(0, Math.floor(d)); slid = { y: window.scrollY, at: Date.now() } }
+}
+/* THE SLIDE'S OWN SCROLL IS NEITHER A RUN'S MOVE NOR HIS (the FULL check's F-1 c, chat 248 — the walk's F86): the slide
+   moves the page at once, but the browser tells of it — its scroll and its scrollend — on its next frame. A jump pressed
+   in that same frame began its run first, so the slide's scroll was taken for the run's own move and its scrollend put
+   the run at rest before its glide began; the glide's first scroll was then "his" and ended the hold — the page went to
+   Incoming with "From other squadrons" lit (f-s6 F86 c on the frozen build). So the place the slide left, and when: a
+   scroll or scrollend that finds the page still standing there, within a few frames, is the slide's, and the jumps let
+   it pass; any other scroll forgets it. */
+let slid: { y: number; at: number } | null = null
+const SLID_MS = 100
+const slideEvent = (): boolean => {
+  if (!slid) return false
+  if (Date.now() - slid.at <= SLID_MS && Math.abs(window.scrollY - slid.y) < 0.5) return true
+  slid = null
+  return false
 }
 export function useNameInSight(want: { current: string | null }, open: string | null, on: boolean, row: boolean): void {
   useLayoutEffect(() => {
@@ -536,6 +551,8 @@ export function UsersJumps(p: {
       const y = window.scrollY, was = stood
       stood = y
       if (!now.current.onUsers) return
+      /* (a row's slide, told late — `slideEvent`, above: the place read again, nothing of the hold judged by it) */
+      if (slideEvent()) { read(); return }
       const r = run.current
       if (r.phase === 'run') {
         if (now.current.hold && ownJustNow(r)) endHold()
@@ -545,6 +562,7 @@ export function UsersJumps(p: {
     }
     /* the browser's own end of scrolling: the run at rest — once it has moved (a scroll of its own came) */
     const onEnd = () => {
+      if (slideEvent()) { slid = null; return }
       const r = run.current
       if (now.current.onUsers && run.current === r && r.phase === 'run' && r.moved) run.toRest(r)
     }
@@ -564,6 +582,7 @@ export function UsersJumps(p: {
       window.removeEventListener('keydown', onKey)
       noFrame(frame.current); frame.current = 0
       run.drop(run.current)
+      slid = null
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- once: every read goes through `now` and `run`
   }, [])

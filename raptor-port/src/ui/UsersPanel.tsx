@@ -2470,8 +2470,12 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   const grp = (k: string): PageGroup => view.order.find(g => g.key === k)!
   /* ANOTHER SQUADRON'S FOLD, ITS OUTGOING AND INCOMING (his D3166 — SquadronParts, above): open by the page's one fold
      rule, open at first; the part holding the open row held open, as its fold is (`heldPart`); a press folding it over
-     that row closes the row first, as pressFold does */
-  const heldPart = heldPlace && editing ? (partOf(view, heldPlace, editing)[0] ?? null) : null
+     that row closes the row first, as pressFold does.
+     THE PART READ FROM THE WHOLE LIST, AS THE HELD PLACE IS (the FULL check's fix — Fable's F2, Astra's 1, chat 248): read
+     from the rows the search and the ticks keep, a row the search hid had no part, so "Outgoing" folded over it neither
+     closed it nor kept his fold once the search was cleared — while the squadron's own heading did both (his D2654 E9h:
+     the row closes whether or not the search shows it) */
+  const heldPart = heldPlace && editing ? (partOf(usersView(unit, today, '', NO_FILTER), heldPlace, editing)[0] ?? null) : null
   const partOpen = (at: string, rows: string[]): boolean => foldIsOpen(at, !!q && rows.length > 0, folds, !!q, heldPart, true)
   const people0 = grp('people'), arch0 = grp('archived')
   const archShown = view.archived
@@ -2496,11 +2500,20 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      C2, both devices), and nothing moves where it is already in sight. Asked on the frame after that draw, so it lands
      after any move the browser makes for the box being typed in (measured on WebKit and Chromium: the whole row in sight
      at the window's foot — U6's build report, Pass E). Typing, or a search changed but not cleared, asks nothing. */
+  /* …NOT WHERE A JUMP PRESSED ON ANOTHER ADMIN PAGE CLEARED IT (the FULL check's F-1, chat 248 — the walk's F-1 a and b,
+     every reader's F1): his D3169 (3 Dec 26) opens Users AT THE GROUP PRESSED, the search cleared; D3098 (2 Dec 26) was
+     written for the box emptied on Users itself. Met on this road, the row's scroll ran a frame after the jump's, cut its
+     glide short and left the page at the open row with the pressed jump lit — the later ruling wins, so the jump's
+     clearing (`findByJump`, set by the press only where a search stood to clear) asks no scroll of the row; spent on the
+     draw that clears it, so the box emptied by hand later still brings the row back. */
+  const findByJump = useRef(false)
   const qBefore = useRef(q)
   useEffect(() => {
     const was = qBefore.current
     qBefore.current = q
-    if (!was || q || !editing) return
+    const byJump = findByJump.current
+    findByJump.current = false
+    if (!was || q || !editing || byJump) return
     const pid = editing
     const f = requestAnimationFrame(() => {
       document.querySelector<HTMLElement>(`.acc-row.od-row-on[data-person="${CSS.escape(pid)}"]`)?.scrollIntoView?.({ block: 'nearest' })
@@ -2694,16 +2707,25 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      is put at its top, as a page just opened is, "People" lit by its place. Not where a landing came with the pick ("Edit
      on 142 →" — its ring brings his row to the screen's middle), and not while another Admin page is on his screen. */
   const unitBefore = useRef(unit)
+  /* …AND STAYS THERE WHEN A JUMP'S GLIDE WAS STILL RUNNING (the FULL check's F-2, chat 248 — the walk's F77): the
+     browser's smooth scroll to the jump's heading outlived the scroll to the top — in Chromium the page stood at 169–212
+     on the frame after it, the picked squadron's People heading under the band (3 of 4 tries on the frozen build). The
+     top is asked again, at once, on the next two frames wherever the page is not there; a second instant scroll ends
+     the glide (4 of 4 tries at the top). A pick with no glide running finds the page at the top and asks nothing more. */
   useEffect(() => {
     const was = unitBefore.current
     unitBefore.current = unit
     if (was === unit || !shown || ringPid) return
     if (window.scrollY) window.scrollTo(0, 0)
+    const again = () => { if (window.scrollY) window.scrollTo({ top: 0, behavior: 'instant' }) }
+    let f = requestAnimationFrame(() => { again(); f = requestAnimationFrame(again) })
+    return () => cancelAnimationFrame(f)
   }, [unit, shown, ringPid])
   return (
     <>
       {p.jumpsAt && wide && createPortal(
-        <UsersJumps jumps={jumps} onUsers={shown} openUsers={p.openUsers} openFold={openFold} landing={landing} unit={unit} clearFind={() => putFind('')} />, p.jumpsAt)}
+        <UsersJumps jumps={jumps} onUsers={shown} openUsers={p.openUsers} openFold={openFold} landing={landing} unit={unit}
+          clearFind={() => { if (q) findByJump.current = true; putFind('') }} />, p.jumpsAt)}
       {/* THE PAGE'S TOP ROW (his D2652 N13 i — the drawings s3-8-d-column, s2-10-p-waiting): the search, Filter and
           "+ Add a person" one row at the very top, above "Waiting for access", so an admin never scrolls down to add
           people (D2599); on a phone the search and Filter one row, the button full width under them (postout.css). The

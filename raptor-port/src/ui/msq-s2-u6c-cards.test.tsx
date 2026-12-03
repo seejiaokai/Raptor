@@ -9,7 +9,7 @@
    and brings Heron back to 149 from 14 Dec; Hunter, 142's admin, holds Plan of 149 and View of 150; 150 has Mako alone.
    jsdom draws no layout: where a test needs places it stubs boxes by id and the window's scroll, as the U6 page test
    does; the real browser's measures are e2e/msq-s2-u6-band.spec.ts's. */
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { withThird, signInAs } from '../test-support/msq-world'
 import * as K from '../test-support/msq-guard-testkit'
@@ -253,7 +253,9 @@ describe('D3163 — after a squadron pick; a row opened under the pinned search 
     layout(PEOPLE_PLACE, { y: 900 })
     ;(HTMLElement.prototype as any).scrollIntoView = () => {}
     const to: unknown[][] = []
-    window.scrollTo = ((...x: unknown[]) => { to.push(x) }) as typeof window.scrollTo
+    /* (the page goes where it is sent, as a browser's does — chat 248's F-2 fix asks the top again on the next frames
+       wherever the page is not there) */
+    window.scrollTo = ((...x: unknown[]) => { to.push(x); (window as any).scrollY = 0 }) as typeof window.scrollTo
     const a = admin()
     await a.press(a.jump('outgoing'))
     expect(a.lit(), 'premise: lit by the press').toEqual(['outgoing'])
@@ -338,5 +340,146 @@ describe('P-F1 — the ☰ menu closed after a squadron pick does not put the ol
   })
   it('pin: the menu closed on the same page and squadron puts his place back, as before', async () => {
     expect(await menu(false)).toBe(900)
+  })
+})
+
+/* THE FULL CHECK'S FIXES (chat 248 — the walk's F-1 and F-2, the four readers' F1, Fable's F2 = Astra's 1). Each seen
+   failing first on the page as chat 246 left it. */
+describe('F-1 (a, b) — a jump pressed on another Admin page, with a search typed and a row open: Users stays at the group pressed', () => {
+  /* every scroll asked: a heading by its id, a man's row as "row:<pid>" */
+  function allRuns() {
+    const runs: string[] = []
+    ;(HTMLElement.prototype as any).scrollIntoView = function (this: HTMLElement) {
+      runs.push(this.id || `row:${this.closest('[data-person]')?.getAttribute('data-person') ?? '?'}`)
+    }
+    return runs
+  }
+  const frame = async () => { await act(async () => { await new Promise(r => requestAnimationFrame(() => r(null))) }) }
+  it('Kestrel opens Raven\'s row, types "rav", goes to Squadrons, presses "From other squadrons": the one scroll asked is the jump\'s — never the open row\'s after it (his D3169 over D3098)', async () => {
+    moving149()
+    layout(PEOPLE_PLACE)
+    const runs = allRuns()
+    const a = admin()
+    await a.press(a.$('[data-person="rav9"] .acc-tap'))
+    expect(a.$('.acc-row.od-row-on[data-person="rav9"]'), 'premise: his row open').not.toBeNull()
+    await act(async () => { fireEvent.change(a.$('#accFind')!, { target: { value: 'rav' } }) })
+    await a.press(a.cat('Squadrons'))
+    runs.length = 0
+    await a.press(a.jump('others'))
+    await frame(); await frame()
+    expect((a.$('#accFind') as HTMLInputElement).value, 'premise: the search cleared').toBe('')
+    expect(a.$('.acc-row.od-row-on[data-person="rav9"]'), 'premise: his row still open').not.toBeNull()
+    expect(runs).toEqual(['accOtherHead'])
+    expect(a.lit()).toEqual(['others'])
+  })
+  it('pin (D3098 unchanged): a jump pressed from Squadrons with NO search typed, then on Users the box typed and emptied by hand with the row open — the row is asked into view', async () => {
+    moving149()
+    layout(PEOPLE_PLACE)
+    const runs = allRuns()
+    const a = admin()
+    await a.press(a.$('[data-person="rav9"] .acc-tap'))
+    await a.press(a.cat('Squadrons'))
+    await a.press(a.jump('others'))
+    await frame()
+    runs.length = 0
+    await act(async () => { fireEvent.change(a.$('#accFind')!, { target: { value: 'rav' } }) })
+    await act(async () => { fireEvent.change(a.$('#accFind')!, { target: { value: '' } }) })
+    await frame()
+    expect(runs).toEqual(['row:rav9'])
+  })
+})
+
+describe('F-1 (c) — a row pressed open under the pinned rows, a jump pressed the same moment: the slide\'s own late scroll is not the jump\'s', () => {
+  afterEach(() => { vi.useRealTimers() })
+  it('Kestrel opens a row half under the band (the page slides 20), presses "Incoming" at once; the slide\'s scroll and scrollend arrive after the press, then the glide: "Incoming" stays lit', async () => {
+    moving149()
+    signInAs('kestrel')
+    const foot = 57 + 61
+    const a = admin()
+    const pid = a.$$('[data-testid="acc-groups"] .acc-row[data-person]')[3]!.dataset.person!
+    const PLACES: Record<string, Box> = { accTop: { top: 0, height: 36 }, ...PEOPLE_PLACE }
+    layout(PEOPLE_PLACE, { y: 400 }, el => (el.closest(`[data-person="${pid}"]`) && el.matches('.acc-name') ? { top: foot - 20, height: 18 } : PLACES[el.id] ?? null))
+    window.scrollBy = ((_x: number, y: number) => { (window as any).scrollY += y }) as typeof window.scrollBy
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'], now: Date.now() })
+    await a.press(a.$(`[data-testid="acc-groups"] [data-person="${pid}"] .acc-tap`))
+    expect([a.$(`.acc-row.od-row-on[data-person="${pid}"]`) !== null, window.scrollY], 'premise: opened, and slid 20').toEqual([true, 380])
+    await a.press(a.jump('incoming'))
+    expect(a.lit(), 'premise: lit by the press').toEqual(['incoming'])
+    /* the slide's own scroll and its end, landing after the press (the browser's next frame) */
+    await act(async () => { window.dispatchEvent(new Event('scroll')); window.dispatchEvent(new Event('scrollend')) })
+    /* the jump's glide: the page moves, frame by frame */
+    for (const y of [384, 400, 440, 520]) {
+      await act(async () => { (window as any).scrollY = y; window.dispatchEvent(new Event('scroll')); vi.advanceTimersByTime(16) })
+    }
+    expect(a.lit()).toEqual(['incoming'])
+  })
+})
+
+describe('F-2 — a squadron picked while a jump\'s glide still runs opens at its top', () => {
+  it('Saber presses "Outgoing" on 142, picks 149 mid-glide: the glide leaves the page at 212 after the pick\'s scroll to the top — the top is asked again on the next frame', async () => {
+    moving149()
+    signInAs('saber')
+    expect(postOut('bane', '2027-01-04', 'overseas'), 'setup: Ranger posts out of 142').toBe(true)
+    reload(); signInAs('saber'); notify()
+    layout(PEOPLE_PLACE, { y: 900 })
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    const to: unknown[][] = []
+    window.scrollTo = ((...x: unknown[]) => { to.push(x); (window as any).scrollY = 0 }) as typeof window.scrollTo
+    const a = admin()
+    await a.press(a.jump('outgoing'))
+    to.length = 0
+    await act(async () => { await pickSquadron('u149'); notify() })
+    expect(to, 'premise: the pick asks the top').toEqual([[0, 0]])
+    ;(window as any).scrollY = 212                       // the glide, still running, carried the page on
+    await act(async () => { await new Promise(r => requestAnimationFrame(() => r(null))) })
+    await act(async () => { await new Promise(r => requestAnimationFrame(() => r(null))) })
+    expect([to.length > 1, window.scrollY], 'the top asked again, and the page there').toEqual([true, 0])
+  })
+  it('pin: a pick with no glide running asks the top once and nothing more', async () => {
+    moving149()
+    signInAs('saber')
+    layout(PEOPLE_PLACE, { y: 900 })
+    const to: unknown[][] = []
+    window.scrollTo = ((...x: unknown[]) => { to.push(x); (window as any).scrollY = 0 }) as typeof window.scrollTo
+    admin()
+    await act(async () => { await pickSquadron('u149'); notify() })
+    await act(async () => { await new Promise(r => setTimeout(r, 60)) })
+    expect(to).toEqual([[0, 0]])
+  })
+})
+
+describe('Fable\'s F2 (Astra\'s 1) — "Outgoing" inside another squadron\'s fold, folded over an open row the search hides', () => {
+  async function setup() {
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    signInAs('kestrel')
+    expect(postOut('rav9', '2027-01-04', 'overseas'), 'setup: Raven posts out').toBe(true)
+    expect(postOut('osp9', '2027-01-11', 'overseas'), 'setup: Osprey posts out').toBe(true)
+    reload(); signInAs('hunter'); notify()
+    const a = admin()
+    const outBtn = () => [...(a.fold('u149')?.querySelectorAll<HTMLElement>('h4 button') ?? [])].find(b => /Outgoing/.test(b.textContent!)) ?? null
+    const openRow = () => a.$('.acc-row.od-row-on')?.getAttribute('data-person') ?? null
+    const type = async (v: string) => { await act(async () => { fireEvent.change(a.$('#accFind')!, { target: { value: v } }) }) }
+    await a.press(a.$('[data-testid="acc-folds"] [data-fold="u149"]'))
+    expect(outBtn()!.textContent, 'premise: two men under Outgoing').toBe('▾ Outgoing · 2')
+    await a.press(a.fold('u149')!.querySelector('.acc-row[data-person="rav9"] .acc-tap'))
+    expect(openRow(), 'premise: Raven\'s row open under 149\'s Outgoing').toBe('rav9')
+    await type('osprey')
+    expect(a.fold('u149')!.querySelector('.acc-row[data-person="rav9"]'), 'premise: the search hides Raven').toBeNull()
+    expect(outBtn()!.getAttribute('aria-expanded'), 'premise: Outgoing open on Osprey').toBe('true')
+    return { a, outBtn, openRow, type }
+  }
+  it('pin (the squadron\'s own heading, as built): folded over the hidden open row, the row is closed', async () => {
+    const { a, openRow, type } = await setup()
+    await a.press(a.$('[data-testid="acc-folds"] [data-fold="u149"]'))
+    await type('')
+    expect(openRow()).toBeNull()
+  })
+  it('the part\'s heading the same (his D2654 E9h): the row closes, and the part stays folded once the search is cleared', async () => {
+    const { a, outBtn, openRow, type } = await setup()
+    await a.press(outBtn())
+    expect(outBtn()!.getAttribute('aria-expanded'), 'folded during the search').toBe('false')
+    await type('')
+    expect([openRow(), outBtn()?.getAttribute('aria-expanded')], 'the row closed, his fold kept').toEqual([null, 'false'])
   })
 })
