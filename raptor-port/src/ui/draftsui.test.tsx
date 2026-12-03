@@ -213,7 +213,7 @@ describe('the view-only week — unpublished days with plans', () => {
     await pick(sel, 'd:' + dayDrafts(0)[0].id)
     const day = () => $(`#vWeek .day[data-day="0"]`)
     expect(day().className).toContain('preview')
-    expect(day().querySelector('.dprev-bar')!.textContent).toContain('Viewing Plan A — read-only')
+    expect(day().querySelector('.dprev-bar')!.textContent!.replace(/\s+/g, ' ')).toContain('Viewing Plan A — read-only')
     /* [PLAN-BANNER-IN-USE] his D3171 / D3173 (3 Dec 26): the banner also names the working copy — never "primary" or
        "set to be published", which claim a decision the app does not hold */
     const said = (day().querySelector('.dprev-bar')!.textContent || '').replace(/\s+/g, ' ')

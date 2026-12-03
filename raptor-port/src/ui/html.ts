@@ -336,7 +336,21 @@ export function viewDayHTML(di:any){
 export function planBannerUse(di:any,pvv:any,yours:any){
   const t=dayDrafts(di).find((x:any)=>x.id===curDraftId(di))
   if(!t||'d:'+t.id===pvv) return ''
-  return ` <span class="dprev-use"><b>${esc(t.name)}</b> is ${yours?'your':'the'} working copy.</span>`
+  return ` <span class="dprev-s dprev-use"><b>${esc(t.name)}</b> is ${yours?'your':'the'} working copy.</span>`
+}
+/* EVERY LOOK BANNER READS AS ONE SENTENCE (his D3175, 4 Dec 26 — "can they fit into 1 row?", then "Yes, every version").
+   The bar is a wrapping flex row (its eye, its buttons), so words written straight into it became separate flex pieces:
+   9px between "Viewing", the bold name and "— read-only", and a sentence dropping whole onto a row of its own. All the
+   words now sit in ONE .dprev-txt wrapper (03-week.css: it flexes from 14em, so on a narrow phone the buttons take a row
+   of their own rather than squeezing the words); each sentence is its own .dprev-s, kept whole — it shares the row where
+   it fits and otherwise moves down whole; a no-break space keeps "— read-only" on its name's line. `sents` are the
+   sentences' HTML, already escaped; a sentence already wrapped (planBannerUse's) passes through as it is. Shared with
+   the board's banner (SchedBoard.tsx). */
+export function pvBannerText(sents:any[]){
+  return `<span class="dprev-txt">${sents.filter(Boolean).map((s:any)=>{
+    const t=String(s).trim()
+    return t.startsWith('<span class="dprev-s')?t:`<span class="dprev-s">${t}</span>`
+  }).join(' ')}</span>`
 }
 export function planSelectorHTML(di:any,cls?:any){
   di=+di
@@ -2041,15 +2055,15 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
           /* the look's eye is the app's drawn line eye (D1792 (a)), the same one the selector above wears.
              His D3174 (4 Dec 26): no "plan" before the name, "Viewing Plan A — read-only." READING D3174: a renamed
              plan reads by its name alone too ("Viewing Wet weather — read-only."), asked, not yet answered */
-          ? `${glyphSvg(EYE_INNER,'pveye')} Viewing <b>${esc(draftVerLabel(di,PVV))}</b> — read-only.${planBannerUse(di,PVV,vsel)}${vsel?` Switch to <b>${esc(draftVerLabel(di,PVV))}</b> to make it your working copy.`:''}`
+          ? `${glyphSvg(EYE_INNER,'pveye')}`+pvBannerText([`Viewing <b>${esc(draftVerLabel(di,PVV))}</b>&nbsp;— read-only.`,planBannerUse(di,PVV,vsel),vsel?`Switch to <b>${esc(draftVerLabel(di,PVV))}</b> to make it your working copy.`:''])
             +(vsel?`<button class="dbeak dprev-switch" data-draftgo="${di}" data-draftid="${esc(String(PVV).slice(2))}" title="Make this plan your live working copy — your current one is stowed under its own name">Switch to this plan</button>`:'')
-          : `${glyphSvg(EYE_INNER,'pveye')} Viewing the issued <b>${esc(draftVerLabel(di,PVV))}</b> — read-only. This is what was sent out; it never changes.`
+          : `${glyphSvg(EYE_INNER,'pveye')}`+pvBannerText([`Viewing the issued <b>${esc(draftVerLabel(di,PVV))}</b>&nbsp;— read-only.`,'This is what was sent out; it never changes.'])
             +(armed
               ? `<button class="dbeak dprev-restore warn" data-restore="${di}" data-rver="${PVV}" title="This discards your ${pend} unpublished edit${pend===1?'':'s'} on the working copy — the issued versions stay unchanged">Discard ${pend} edit${pend===1?'':'s'} &amp; load — confirm</button><button class="dbeak ro dprev-cancel" data-restcancel="${di}" title="Keep your current working copy">Keep editing</button>`
               : `<button class="dbeak dprev-restore" data-restore="${di}" data-rver="${PVV}" title="Load this issued version onto your working copy to edit — nothing is published until you Publish AL, and the issued versions stay unchanged">Load onto working copy</button>`))
         +`</div>`
       : (!ed&&!PV&&ok&&VWORK.has(+di)&&CURPAGE==='viewsched')
-      ? `<div class="dprev-bar work">Viewing <b>Working draft</b> — not issued · the issued schedule is ${esc(verLabel(dayCurVer(di)))}</div>`
+      ? `<div class="dprev-bar work">${pvBannerText([`Viewing <b>Working draft</b>&nbsp;— not issued · the issued schedule is ${esc(verLabel(dayCurVer(di)))}`])}</div>`
       : '';
     /* THE EDIT WEEK'S DATE IS A STOP FOR THE KEYS ([BOARD-OPEN-BY-KEYS], 3 Nov 26 — the design guide §2: anything can be
        opened without a mouse). It opens the Scheduler Board on a press, and took no key, so a keyboard user could not open

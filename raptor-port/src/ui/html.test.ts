@@ -3,6 +3,7 @@
    with the verbatim stylesheet, what the React app paints is what the
    reference paints. */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { JSDOM } from 'jsdom'
 import { refWindow } from '../testing/refwin'
 import { coverSans } from '../testing/sanscover'
 import { DAYS } from '../engine/data'
@@ -750,6 +751,27 @@ describe('version dropdown and preview build', () => {
     setDayApproved(1, 0)
   })
 
+  /* his D3175 (4 Dec 26, "Yes, every version"): every look banner sets its words as one sentence — every word inside
+     ONE .dprev-txt wrapper (no loose words as flex pieces of the bar, which spaced them 9px apart and dropped a sentence
+     whole onto its own row), each sentence its own .dprev-s (kept whole when the line is short), and a no-break space
+     before the dash so "— read-only" never starts a line. Returns the sentences' texts. */
+  const bannerSentences = (h: string): string[] => {
+    /* this file runs without a page (node), so the banner is parsed in a jsdom document of its own */
+    const host = new JSDOM('<!doctype html><div></div>').window.document.querySelector('div') as HTMLElement
+    host.innerHTML = h
+    const bar = host.querySelector('.dprev-bar') as HTMLElement
+    expect(bar, 'the banner is drawn').toBeTruthy()
+    const loose = [...bar.childNodes].filter(n => n.nodeType === 3 && (n.textContent || '').trim())
+    expect(loose.map(n => n.textContent), 'no word sits loose in the bar').toEqual([])
+    const txt = bar.querySelectorAll(':scope > .dprev-txt')
+    expect(txt.length, 'one wrapper holds the words').toBe(1)
+    const strays = [...txt[0].childNodes].filter(n => !(n.nodeType === 3 && !(n.textContent || '').trim()) && !(n as Element).classList?.contains('dprev-s'))
+    expect(strays.length, 'the wrapper holds only sentences').toBe(0)
+    expect(txt[0].textContent, 'a dash never starts a line').not.toMatch(/[^ ]— /)
+    /* ordinary spaces folded, the no-break space kept — it is part of what is checked */
+    return [...txt[0].querySelectorAll('.dprev-s')].map(s => (s.textContent || '').replace(/[ \t\n]+/g, ' ').trim())
+  }
+
   it('the preview shows the frozen day, read-only, wearing its frozen marks', () => {
     txtSet('dn:0.0', 'EVEN LATER')          // live pending edit after AL1/AL2
     const origVer = SCHED.orig[0].id, al1Ver = SCHED.als.find((a: any) => +a.di === 0 && +a.seq === 1).id
@@ -758,6 +780,7 @@ describe('version dropdown and preview build', () => {
     expect(origH).not.toContain('EVEN LATER')
     expect(origH).toContain('dprev-bar')
     expect(origH).toContain('data-restore="0"')
+    expect(bannerSentences(origH)).toEqual(['Viewing the issued Original — read-only.', 'This is what was sent out; it never changes.'])
     expect(origH).not.toContain('data-slot=')  // no write surfaces
     /* D187 (26 Sep 26, "Q5 it should"): a look at a published version wears the warnings THAT version went out with —
        its own stored list, never today's working one (was: no warnings at all) */
@@ -783,9 +806,10 @@ describe('version dropdown and preview build', () => {
     expect(h).not.toContain('Viewing plan')
     expect(h).toContain('Switch to this plan')      // edit-surface draft action
     /* [PLAN-BANNER-IN-USE] his D3173: the edit surfaces' banner names your working copy, then the plan to switch to */
-    const said = h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ')
+    const said = h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')   // D3175's no-break space read as a space
     const stored = dayDrafts(0)[0].name, working = dayDrafts(0).find((t: any) => t.id === curDraftId(0)).name
     expect(said).toContain(`Viewing ${stored} — read-only. ${working} is your working copy. Switch to ${stored} to make it your working copy.`)
+    expect(bannerSentences(h)).toEqual([`Viewing ${stored} — read-only.`, `${working} is your working copy.`, `Switch to ${stored} to make it your working copy.`])
     expect(h).not.toContain('✓ Published')
     expect(h).not.toContain('class="dal')
     expect(h).toContain('A stored draft — not the issued schedule')
@@ -805,6 +829,7 @@ describe('version dropdown and preview build', () => {
     VWORK.add(0)
     const wk = dayHTML(0, false)
     expect(wk).toContain('dprev-bar work')
+    expect(bannerSentences(wk)).toEqual(['Viewing Working draft — not issued · the issued schedule is AL2'])
     expect(wk).toContain('EVEN LATER')
     expect(wk).not.toContain('✓ Published')
     expect(wk).not.toContain('class="dal')

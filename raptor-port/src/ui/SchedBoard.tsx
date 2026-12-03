@@ -19,7 +19,7 @@ import { daySnapOf, alColor, dayDiscardCount } from '../engine/publish'
 import { verSeq } from '../engine/verid'
 import { versionFaceWarn } from '../engine/validate'
 import { isDraftVer, draftVerLabel } from '../engine/drafts'
-import { withDaySnap, withVersionFlags, refreshWaveReports, planBannerUse } from './html'
+import { withDaySnap, withVersionFlags, refreshWaveReports, planBannerUse, pvBannerText } from './html'
 import { glyphSvg, EYE_INNER } from './glyphs'
 import { holdingPlace, swapKidsAround, kidsOfHTML, owesBeside, type PanelKids } from './dayswap'
 import { useSheetFocus, useEscClose, locate, pressedByKeys, menuItems, escCloses } from './sheetfocus'
@@ -509,9 +509,10 @@ export function SchedBoard() {
           /* the look's eye is the app's drawn line eye, as the week's banner and the selector wear it (D1792 (a)) */
           /* [PLAN-BANNER-IN-USE] his D3173: names your working copy, then the plan to switch to (html.ts planBannerUse);
              his D3174: no "plan" before the name (READING D3174, a renamed plan, as the week's banner) */
-          ? `${glyphSvg(EYE_INNER, 'pveye')} Viewing <b>${esc(draftVerLabel(di, ver))}</b> — read-only.${planBannerUse(di, ver, true)} Switch to <b>${esc(draftVerLabel(di, ver))}</b> to make it your working copy.`
+          /* his D3175: the words as sentences in one wrapper (html.ts pvBannerText), the buttons the bar's own pieces */
+          ? `${glyphSvg(EYE_INNER, 'pveye')}` + pvBannerText([`Viewing <b>${esc(draftVerLabel(di, ver))}</b>&nbsp;— read-only.`, planBannerUse(di, ver, true), `Switch to <b>${esc(draftVerLabel(di, ver))}</b> to make it your working copy.`])
             + `<button class="dbeak dprev-switch" data-draftgo="${di}" data-draftid="${esc(String(ver).slice(2))}" title="Make this plan your live working copy — your current one is stowed under its own name">Switch to this plan</button>`
-          : `${glyphSvg(EYE_INNER, 'pveye')} Viewing the issued <b>${esc(draftVerLabel(di, ver))}</b> — read-only. This is what was sent out; it never changes.`
+          : `${glyphSvg(EYE_INNER, 'pveye')}` + pvBannerText([`Viewing the issued <b>${esc(draftVerLabel(di, ver))}</b>&nbsp;— read-only.`, 'This is what was sent out; it never changes.'])
             + (armed
               ? `<button class="dbeak dprev-restore warn" data-restore="${di}" data-rver="${ver}" title="This discards your ${pend} unpublished edit${pend === 1 ? '' : 's'} on the working copy — the issued versions stay unchanged">Discard ${pend} edit${pend === 1 ? '' : 's'} &amp; load — confirm</button><button class="dbeak ro dprev-cancel" data-restcancel="${di}" title="Keep your current working copy">Keep editing</button>`
               : `<button class="dbeak dprev-restore" data-restore="${di}" data-rver="${ver}" title="Load this issued version onto your working copy to edit — nothing is published until you Publish AL, and the issued versions stay unchanged">Load onto working copy</button>`))
