@@ -2860,3 +2860,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** card 72's draft recommended keeping a count the owner had ruled the day before should change on a sibling page, and drew the other choice in a form nobody would pick (the new count with an unmarked list beneath). The fresh reviewer caught both; the coordinator turned the recommendation. A card also stated a page "says 9" when the app still showed 10.
 **Suggested improvement:** a card-drafting checklist with three checks before review: (1) the recommendation is checked against the owner's newest ruling on the same subject and says how it agrees or departs; (2) every other choice is the best version of that choice, one a person could reasonably pick; (3) every "today it shows" claim is read off the running app, and every "will show" is labelled as planned.
 **Principle:** A choice put to a decision-maker is only fair if each option is drawn at its strongest and the recommendation is tested against what they most recently decided.
+
+### Observation 1157: A fix to a "changed while open" guard bred a fault in each of the next two rounds until it was reshaped
+
+**Status:** OPEN
+**Date:** 2026-12-03
+**Session context:** U6's FULL check (chat 235): five fix rounds, each read by four blind seats; numbered past 1156 on another open branch
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** fixing a finding a reader proved — when to patch, when to reshape
+
+**Issue:** A guard that counts changes to a record while a form is open was patched three times in a row (values only → change count → "first save" exception → its Undo slipped). Each patch re-derived, by hand inside a screen's model, a rule the store already owned ("no stored row means the seeded list"); each round's readers found the mirror case of the last patch. Only when the fix was reshaped to read the record through the store's own reader, command by command, did all four readers come back clean.
+**Suggested improvement:** In "Phase 4 / fix", add: when a reader's finding is the mirror or sibling of a case the previous fix handled, stop patching — find the owner of the rule the fix re-derives and read through it; the second consecutive finding in one function is the trigger, not the third.
+**Principle:** A fix that re-implements a rule owned elsewhere will keep missing that rule's other branches; route the fix through the rule's owner instead of copying the rule.
