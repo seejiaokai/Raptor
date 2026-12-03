@@ -274,7 +274,7 @@ T5, T6; B4 T5, T6); the source put back after each.
   138,400 under his standing word D2148, named in its report). The run on the last pushed commit is read before his
   look is asked, and its result given in chat 241's closing report and handoff block.
 - `Docs: OUTSTANDING 225 items (+4 −0) · DECISIONS D1–D3163 (new: D3141, D3163) · homes OK`
-- `docsize: OVER by 22, deferred (D29)` (`HANDOFF.md` and `OUTSTANDING.md` 11 lines each over their budgets — a code
+- `docsize: OVER by 23, deferred (D29)` (`HANDOFF.md` 12 lines and `OUTSTANDING.md` 11 over their budgets — a code
   change never trims them)
 
 **§12, the non-substitution checklist:** the eight questions and the tier, in writing — yes · rulings listed, the D3014
