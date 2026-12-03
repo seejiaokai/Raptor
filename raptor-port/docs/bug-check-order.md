@@ -1312,6 +1312,13 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
 52. **"A press that moves nothing" stubbed with a heading that had somewhere to go (the reads, U6 — R4-3).** **Lesson:**
    the stub's heading truly has nowhere to go (on its line, or the page at its end), and a scroll with no wheel or key
    before it (the scrollbar) is tried inside every window a clock leaves open.
+53. **A rule the store owns re-derived by hand in a screen's count (the reads, U6 — R4-1 then R5-1).** Round 4 fixed one
+   direction (the first save of sign-ins) and its mirror (that save's Undo) slipped. **Lesson:** a count over the record of
+   changes reads the thing through the store's own reader before and after each command, and every "first save" scenario
+   carries its Undo and Redo twins on a never-saved store.
+54. **A browser test that waits for a sign with no time bound (the reads, U6 — R5-2).** It cannot fail when the sign arrives
+   late by a fallback clock. **Lesson:** where the timing is the thing tested, the wait is bounded, and the test is shown
+   failing with the measure forced wrong before it is believed.
 
 ## 8. Making the checks FIND rather than CONFIRM
 
