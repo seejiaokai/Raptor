@@ -546,6 +546,59 @@ async function flowMember(ctx) {
   await m.close()
 }
 
+/* ---- chat 248: his idea of 4 Dec, "What if we move the 2 of 3 buttons below", drawn two ways on the Inputs list
+   (question T): A, his — the one leave's "‹ 1 of 3 ›" row moved under the file, Next still going leave to leave; B, the
+   agent's, to go with R's A — no small arrows, Next stepping through every file, the count "Input 7 of 9 · File 1 of 3"
+   between Previous and Next (two lines on a phone). The app's own row is moved or hidden, never rewritten. ---- */
+async function navBelow(p) {
+  return p.evaluate(() => {
+    const body = document.querySelector('#docViewPop .docview-body'), nav = body && body.querySelector('.docview-nav')
+    const file = body && body.querySelector(':is(.docview-img,.docview-frame,.docview-none)')
+    if (!nav || !file) return false
+    file.after(nav); nav.style.marginTop = '10px'; nav.style.marginBottom = '0'; return true
+  })
+}
+async function countTwoLevels(p, k, n) {
+  return p.evaluate(([k, n, PHONE]) => {
+    const nav = document.querySelector('#docViewPop .docview-nav'); if (nav) nav.classList.add('vf-gone')
+    const c = document.querySelector('#docViewPop .g-count'), raw = (document.querySelector('.docview-count')?.textContent || '1 of 1').trim()
+    const m = raw.match(/(\d+)\s*of\s*(\d+)/), file = m ? `File ${m[1]} of ${m[2]}` : 'File 1 of 1'
+    c.textContent = ''
+    const a = document.createElement('span'), b = document.createElement('span'); a.textContent = `Input ${k} of ${n}`; b.textContent = file
+    if (PHONE) { c.style.display = 'flex'; c.style.flexDirection = 'column'; c.style.lineHeight = '1.25'; c.append(a, b) }
+    /* on a desktop the longer count takes room on both sides: the middle group moves left into the empty space beside Remove, so Next keeps its gap to Edit input */
+    else { c.style.padding = '0 14px'; c.parentElement.style.transform = 'translate(calc(-50% - 40px), -50%)'; c.append(a, document.createTextNode(' · '), b) }
+    const r = c.getBoundingClientRect(), pr = c.previousElementSibling.getBoundingClientRect(), nr = c.nextElementSibling.getBoundingClientRect()
+    return { text: c.textContent, room: Math.round(nr.left - pr.right), width: Math.round(r.width), fits: r.left >= pr.right && r.right <= nr.left && c.scrollWidth <= c.clientWidth + 1 }
+  }, [k, n, PHONE])
+}
+async function flowT(p, v) {
+  const T = 'f9' + v
+  await toList(p)
+  const lines = await numberLines(p, LINE, CLIP, { only: ['Dental surgery', 'Brother wedding', 'Family day', 'Moving house'] })
+  await mark(p, [])
+  const kc = await kOf(p, LINE, CLIP, 'Dental surgery'), kd = await kOf(p, LINE, CLIP, 'Brother wedding'), n = lines.n
+  note(T, `cutter ${kc}, dash ${kd} of ${n}`)
+  await openK(p, LINE, CLIP, kc)
+  if (v === 'a') {
+    await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'moved: ' + await navBelow(p))
+    await mark(p, [['.docview-nav', '1'], ['[data-g="next"]', '2']]); await shot(p, `${T}-01-cutter-file1`, [VIEW]); await mark(p, [])
+    await press(p, '#docViewNext'); await sleep(600)
+    await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'moved: ' + await navBelow(p))
+    await mark(p, [['.docview-nav', '1']]); await shot(p, `${T}-02-cutter-file2`, [VIEW]); await mark(p, [])
+  } else {
+    for (let f = 1; f <= 3; f++) {
+      if (f > 1) { await p.evaluate(() => document.querySelector('#docViewNext')?.click()); await sleep(600) }
+      await gDraw(p, CUT, 'A', { k: kc, n }); note(T, `file ${f}: ` + JSON.stringify(await countTwoLevels(p, kc, n)))
+      if (f !== 2) { await mark(p, [['.g-count', '1'], ['[data-g="next"]', '2']]); await shot(p, `${T}-0${f}-cutter-file${f}`, [VIEW]); await mark(p, []) }
+    }
+    await closeViewer(p); await openK(p, LINE, CLIP, kd)
+    await gDraw(p, DASH, 'A', { k: kd, n }); note(T, 'dash: ' + JSON.stringify(await countTwoLevels(p, kd, n)))
+    await mark(p, [['.g-count', '1']]); await shot(p, `${T}-04-dash-file1`, [VIEW]); await mark(p, [])
+  }
+  await closeViewer(p)
+}
+
 const browser = await PW.chromium.launch()
 const ctx = await browser.newContext(PHONE
   ? { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
@@ -561,12 +614,15 @@ try {
   if (want('f4')) await step('f4 calendar', () => flowCalendar(p))
   if (want('f5')) await step('f5 approvals', () => flowApprovals(p))
   if (want('f8')) await step('f8 medical', () => flowMedical(p))
+  if (want('f9')) { await step('f9a his idea', () => flowT(p, 'a')); await step('f9b next through every file', () => flowT(p, 'b')) }
   await p.close()
   if (want('f6') || want('f7')) await flowMember(ctx)
   console.log('\nDONE')
 } catch (e) { console.log('FAILED', String(e.message || e).split('\n')[0]) }
 finally {
-  writeFileSync(path.join(IMG, `facts-${DEV}.json`), JSON.stringify({ pics, notes, errs }, null, 1))
+  /* a run of only f9 (chat 248) writes its own facts and measure files, so the full run's stay as they were */
+  const SUF = ONLY && ONLY.join(',') === 'f9' ? '-f9' : ''
+  writeFileSync(path.join(IMG, `facts-${DEV}${SUF}.json`), JSON.stringify({ pics, notes, errs }, null, 1))
   /* the measure (chat 245): within each flow the window and Next stay put on the screen at every step */
   const byFlow = {}; for (const x of NEXTS) (byFlow[x.flow] ||= []).push(x)
   const still = {}
@@ -576,7 +632,7 @@ finally {
     still[fl] = { unmoved: ['boxTop', 'boxH', 'nextX', 'nextY', 'fileTop'].every(same), steps: xs.map(x => `${x.who} ${x.file ? 'file ' + x.file : '1 file'}: window top ${x.boxTop} tall ${x.boxH}, file box ${x.fileTop} down it, Next at ${x.nextX},${x.nextY}`) }
     console.log('MEASURE', fl, still[fl].unmoved ? 'NEXT NEVER MOVES' : 'MOVED'); still[fl].steps.forEach(l => console.log('   ', l))
   }
-  writeFileSync(path.join(IMG, `measure-${DEV}.json`), JSON.stringify(still, null, 1))
+  writeFileSync(path.join(IMG, `measure-${DEV}${SUF}.json`), JSON.stringify(still, null, 1))
   console.log('pictures:', pics.length, '| errors:', errs.length, errs.slice(0, 6))
   await browser.close()
 }

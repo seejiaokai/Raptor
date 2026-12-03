@@ -70,7 +70,7 @@ body.dev-p .d, body.dev-d .p { display: none; }
   <ul>
     <li><span class="tag-new">New</span><b>O</b>: a new leave not saved yet: are its files kept when it is first saved, and thrown away with it on Cancel? <span class="rec">Recommended: yes.</span> <a href="#qo">O</a></li>
     <li><span class="tag-new">New</span><b>P</b>: after his leave is approved, may a member still remove one of its files? <span class="rec">Recommended: yes, as today, with History recording it.</span> <a href="#qp">P</a></li>
-    <li><span class="tag-new">New</span><b>R</b>: on a leave with several files, does Next show each file before moving on to the next leave? <span class="rec">Recommended: yes.</span> <a href="#qr">R</a></li>
+    <li><span class="tag-new">New</span><b>R</b>: on a leave with several files, does Next show each file, and where does the file count sit? Your idea of moving the small arrows below is now drawn, two ways. <span class="rec">Recommended: A, Next through every file, both counts at the bottom.</span> <a href="#qr">R</a></li>
     <li><span class="tag-new">New</span><b>S</b>: with one file, does the line under the title show the file’s name too? <span class="rec">Recommended: yes.</span> <a href="#qs">S</a></li>
     <li><span class="tag-new">New</span><b>No question:</b> the top bar’s Undo brings back a removed file, by your rule for Undo. <a href="#undo">See it</a></li>
   </ul>
@@ -104,17 +104,22 @@ body.dev-p .d, body.dev-d .p { display: none; }
     <p>His Remove is not shown on an approved leave; on a pending one it stays.</p></div>
   <p class="rec">Recommended: A. The approval itself lives in the official leave system, and these files are copies of it. Your earlier answers already let him change his approved leave’s Document, even on a closed day; B would add a second rule for the same button.</p></div>
 
-<div class="q fresh" id="qr"><span class="num">R</span><b>On a leave with several files, does Next show each file before moving on to the next leave?</b>
+<div class="q fresh" id="qr"><span class="num">R</span><b>On a leave with several files: does Next show each file, and where does the file count sit?</b>
   <p><b>When:</b> Saber goes down the Inputs list or Approvals pressing Next. Cutter’s leave has three files. Every time he checks a run of leave.</p>
   <p><b>As drawn:</b> Next jumps from Cutter’s first file straight to Dash’s leave. Cutter’s second and third files are reached only by the small ‹ 1 of 3 › arrows near the top. If the approval letter is the second file, Saber never sees it.</p>
   <div class="steps" data-s="q-r-cutter1:1. Cutter, file 1 of 3. He presses Next (1).|q-r-dash:2. As drawn. Dash’s leave: Cutter’s files 2 and 3 were never shown."></div>
-  <div class="q"><span class="num">A</span><b>Next goes through every file, then on to the next leave.</b>
-    <p>Cutter 1 of 3 → 2 of 3 → 3 of 3 → Dash. Previous goes back the same way. The small arrows, a swipe and the ← → keys still step through one leave’s files, and “Input 7 of 9” still counts leaves. It costs two more taps on a leave with three files.</p>
-    <div class="steps" data-s="q-r-cutter2:A. After one Next: Cutter, file 2 of 3."></div></div>
-  <div class="q"><span class="num">B</span><b>Next still jumps to the next leave; the small counter says “File 1 of 3”.</b>
-    <p>Quicker through a long list, but it still relies on Saber noticing the counter.</p>
-    <div class="steps" data-s="q-r-filecount:B. The counter would read “File 1 of 3”."></div></div>
-  <p class="rec">Recommended: A. Pressing Next can never skip a file. It changes your earlier answer in one way: on the way through a list, Previous and Next now step through each leave’s files too.</p></div>
+  <p>Your idea, “move the 2 of 3 buttons below”, is drawn as B, and A is the version of it that goes with Next showing every file. Both are drawn on the real app; switch Phone / Desktop above to see each size.</p>
+  <div class="q fresh"><span class="num">A</span><b><span class="tag-new">New</span>Next goes through every file; the small arrows go; both counts sit between Previous and Next.</b>
+    <p>Cutter file 1 → 2 → 3 → Dash, Previous back the same way. The count reads “Input 7 of 9 · File 1 of 3”; on a phone it takes two short lines, with room to spare. One set of arrows, all at the thumb, and the file gets the space the small row had. To jump straight to file 3: a swipe, or ← → on a computer. Two more taps on a leave with three files.</p>
+    <div class="steps" data-s="f9b-01-cutter-file1:1. Cutter, file 1 of 3: both counts (1); Next (2) shows file 2.|f9b-03-cutter-file3:2. Two Nexts later: file 3 of 3. Next (2) now goes to Dash.|f9b-04-dash-file1:3. Dash, Input 8 of 9 · File 1 of 2 (1). Next has not moved."></div></div>
+  <div class="q fresh"><span class="num">B</span><b><span class="tag-new">New</span>Your idea: the small ‹ 1 of 3 › row moves under the file; Next still goes leave to leave.</b>
+    <p>Every arrow is in thumb reach, and the file count sits just above Next, so files 2 and 3 are harder to miss than today. Two right arrows sit close together, the small › and Next ›, and do different things; one tap on the wrong one skips files.</p>
+    <div class="steps" data-s="f9a-01-cutter-file1:1. Cutter, file 1 of 3. The small row under the file (1); Next (2) goes to Dash.|f9a-02-cutter-file2:2. After the small ›: Cutter, file 2 of 3."></div></div>
+  <div class="q"><span class="num">C</span><b>Next goes through every file; the small arrows stay at the top.</b>
+    <p>What this page first showed as A: nothing skipped, but two sets of arrows doing nearly the same job.</p>
+    <div class="steps" data-s="q-r-cutter2:C. After one Next: Cutter, file 2 of 3."></div></div>
+  <p>Left out: the earlier choice of only renaming the small counter “File 1 of 3”; your idea B does that job better.</p>
+  <p class="rec">Recommended: A. Pressing Next can never skip a file, and there is one set of arrows. A, like C, changes your earlier answer in one way: on the way through a list, Previous and Next step through each leave’s files too. If you would rather keep Next going leave to leave, B.</p></div>
 
 <div class="q fresh" id="qs"><span class="num">S</span><b>With one file, does the line under the title show the file’s name too?</b>
   <p><b>When:</b> anyone opens a leave that has a single file. Most leaves.</p>

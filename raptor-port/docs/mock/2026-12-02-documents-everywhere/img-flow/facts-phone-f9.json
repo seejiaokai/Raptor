@@ -1,0 +1,27 @@
+{
+ "pics": [
+  "f9a-01-cutter-file1-phone.png",
+  "f9a-02-cutter-file2-phone.png",
+  "f9b-01-cutter-file1-phone.png",
+  "f9b-03-cutter-file3-phone.png",
+  "f9b-04-dash-file1-phone.png"
+ ],
+ "notes": [
+  "pucks-phone: psy:true bane:true riddler:true spaceman:true fantom:true",
+  "f9a-phone: cutter 7, dash 8 of 9",
+  "g-phone: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":161,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · Leave form cutter.jpg\",\"count\":\"1 of 3\"}",
+  "f9a-phone: moved: true",
+  "g-phone: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":123,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · Appointment slip cutter.jpg\",\"count\":\"2 of 3\"}",
+  "f9a-phone: moved: true",
+  "f9b-phone: cutter 7, dash 8 of 9",
+  "g-phone: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":161,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · Leave form cutter.jpg\",\"count\":\"1 of 3\"}",
+  "f9b-phone: file 1: {\"text\":\"Input 7 of 9File 1 of 3\",\"room\":156,\"width\":111,\"fits\":true}",
+  "g-phone: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":123,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · Appointment slip cutter.jpg\",\"count\":\"2 of 3\"}",
+  "f9b-phone: file 2: {\"text\":\"Input 7 of 9File 2 of 3\",\"room\":156,\"width\":111,\"fits\":true}",
+  "g-phone: {\"sit\":\"A\",\"k\":7,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":123,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Cutter · LL · Dec 1 → Dec 3\",\"sub\":\"local leave — Dental surgery · MC cutter.jpg\",\"count\":\"3 of 3\"}",
+  "f9b-phone: file 3: {\"text\":\"Input 7 of 9File 3 of 3\",\"room\":156,\"width\":111,\"fits\":true}",
+  "g-phone: {\"sit\":\"A\",\"k\":8,\"n\":9,\"w\":85,\"h\":28,\"fileTop\":161,\"boxTop\":112,\"boxH\":699,\"nextX\":279,\"nextY\":772,\"title\":\"Dash · LL · Dec 3\",\"sub\":\"local leave — Brother wedding · Leave form dash.jpg\",\"count\":\"1 of 2\"}",
+  "f9b-phone: dash: {\"text\":\"Input 8 of 9File 1 of 2\",\"room\":156,\"width\":111,\"fits\":true}"
+ ],
+ "errs": []
+}
