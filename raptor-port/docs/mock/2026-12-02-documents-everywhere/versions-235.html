@@ -60,6 +60,9 @@ figcaption { font-size: .84rem; margin-top: 4px; }
 .tag-new { display: inline-block; font: 700 .72rem/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--qline); border-radius: 4px; padding: 3px 6px; margin-right: 6px; vertical-align: 2px; }
 @media (prefers-reduced-motion: no-preference) { .zoom img { transition: opacity .15s; } .zoom:hover img { opacity: .92; } }
 .choice { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0; background: var(--panel); }
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
+@media (max-width: 640px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.flow figcaption { font-size: .8rem; }
 .choice h5 { margin: 0 0 6px; font: 700 1rem var(--display); }
 </style>
 <div class="wrap">
@@ -92,6 +95,15 @@ figcaption { font-size: .84rem; margin-top: 4px; }
     </div>
     <p class="fresh"><b>Refined, as you asked:</b> ‹ Previous and Next › are now the same width, and “Input 7 of 10” sits exactly in the middle between them (measured: 0 points off). ＋ Add file and Remove file are the same width and height, and every row’s gaps are equal.</p>
     <div class="choice fresh"><span class="tag-new">Recommended</span><h5>D — your idea: files change only through “Edit input”</h5>
+      <p><b>Step by step, on the Inputs page</b> (Saber swaps the wrong letter on Cutter’s leave):</p>
+      <div class="flow">
+        <figure><button class="zoom" type="button"><img src="p/l-inputs-phone.png" alt="Step 1: the Inputs page, the list, Cutter's leave with its paperclip"></button><figcaption><b>1. Inputs page, the list.</b> He taps the paperclip on Cutter’s leave.</figcaption></figure>
+        <figure><button class="zoom" type="button"><img src="p/fw-range-puck-phone.png" alt="Step 2: the file window, look only: Previous, Next, Edit input, Close"></button><figcaption><b>2. The file window opens over the list, to look.</b> No Add or Remove. He taps “Edit input”.</figcaption></figure>
+        <figure><button class="zoom" type="button"><img src="p/q4-today-phone.png" alt="Step 3: Cutter's leave's own window: Document, Remarks, Dates, Delete, Cancel, Save"></button><figcaption><b>3. The leave’s own window opens</b> (dates, remarks, files). He taps its Document button. (Today’s look; the one button is drawn further down.)</figcaption></figure>
+        <figure><button class="zoom" type="button"><img src="p/fw-winD-phone.png" alt="Step 4: the file window over the leave's window, with Add file, Remove file and Close"></button><figcaption><b>4. The file window opens over the leave’s window, to change.</b> “Remove file”, “＋ Add file”, then “Close”.</figcaption></figure>
+      </div>
+      <p><b>5.</b> “Close” goes back to the leave’s window (step 3). <b>6.</b> “Save” keeps everything; “Cancel” puts it all back, files included. The window then closes, back to the list (step 1).</p>
+      <p><b>On the Leave War page</b> it is the same from a person’s own leave window: its Document button opens step 4. <b>Approvals</b> (also the Leave War page) opens step 2 only, with no “Edit input”: an approver looks at a man’s files but never changes them.</p>
       <p><b>Opened from a list</b> (the Inputs list, Approvals) the file window only shows: ‹ Previous, Next ›, “Edit input” and “Close”, as you ruled them. No Add or Remove there.</p>
       <p><b>To change the files,</b> Saber taps “Edit input”. The input’s own window opens; its Document button opens the file window again, now with “＋ Add file” and “Remove file” at the bottom left and “Close” at the right, one row on a phone and a desktop. What he adds or removes is kept on Save and put back by Cancel.</p>
       <p>So Q3 answers itself: “Remove file” never needs to ask, because Cancel always brings the file back. The cost: swapping a wrong file from a list takes about three taps more (Edit input, the Document button, then Save). From Approvals, which has no Edit input, nobody changes a man’s files.</p>
