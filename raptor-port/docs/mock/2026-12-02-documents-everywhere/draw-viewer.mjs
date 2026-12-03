@@ -462,6 +462,106 @@ async function shoot(ctx) {
     await p.screenshot({ path: path.join(IMG, file), clip: { x: 0, y, width: vw, height: h } }); pics.push(file); console.log('  picture', file)
     await half.evaluate(e => { e.style.boxShadow = ''; e.style.borderRadius = ''; e.style.position = ''; e.style.zIndex = '' })
   })
+  /* S: his "/impeccable based on what u recommend could u draw something neat and symmetrical" (3 Dec, chat 242) — the two
+     windows as recommended (E1 and D), each foot mirror-symmetric about the window's middle line:
+     - one width for every button in a foot, the longest word's (lesson 176 widened from a pair to the whole foot), one height
+       (lesson 43);
+     - the look window (from a list): on a desktop Edit input · ‹ Previous · count · Next › · Close in one row, the outer two
+       the same distance from the window's edges; on a phone two columns, Previous over Edit input and Next over Close;
+     - the change window (from the input's own window): ＋ Add file · Remove file · Close spread across the row, Remove file
+       on the middle line under the file arrows "‹ 1 of 3 ›"; Close at the bottom right in both windows (lesson 28's same
+       place). Measured: each button's width, both outer gaps, every centre's offset from the window's middle. */
+  const symMeasure = p => p.evaluate(() => {
+    const R = e => e.getBoundingClientRect(), box = R(document.querySelector('#docViewPop .docviewbox')), mid = (box.left + box.right) / 2
+    const bs = [...document.querySelectorAll('#docViewPop .airpop-foot button')].filter(b => R(b).width > 0)
+    const rows = {}; for (const b of bs) { const k = Math.round(R(b).top); (rows[k] = rows[k] || []).push(b) }
+    const foot = R(document.querySelector('#docViewPop .airpop-foot'))
+    return {
+      widths: bs.map(b => b.textContent.trim() + ' ' + Math.round(R(b).width) + 'x' + Math.round(R(b).height)),
+      rows: Object.values(rows).map(r => { r.sort((x, y) => R(x).left - R(y).left); const a = R(r[0]), z = R(r[r.length - 1]); return { words: r.map(b => b.textContent.trim()), leftGap: Math.round(a.left - box.left), rightGap: Math.round(box.right - z.right), gaps: r.slice(1).map((b, i) => Math.round(R(b).left - R(r[i]).right)) } }),
+      count: (c => c && Math.round((R(c).left + R(c).right) / 2 - mid))(document.querySelector('.vn-count')),
+      fileArrows: (c => c && Math.round((R(c).left + R(c).right) / 2 - mid))(document.querySelector('.docview-nav')),
+      remove: (c => c && Math.round((R(c).left + R(c).right) / 2 - mid))([...bs].find(b => b.textContent.trim() === 'Remove file')),
+      footBottomGap: Math.round(box.bottom - foot.bottom)
+    }
+  })
+  /* one width (the longest word's) and one height (the plainest button's) for the given buttons, centred words */
+  /* "＋ Add file" as the app writes its other ＋ buttons ("＋ Event", "＋ Counter"), the sign its own item so the words sit
+     on the same middle line as "Remove file" (the sign's taller fallback letter pushed them down — lesson 43) */
+  const ADD_HTML = '<span style="display:inline-block;line-height:1;margin-right:5px">＋</span><span>Add file</span>'
+  /* the widest word either window's foot can hold, so Close is one size in both (lesson 28's same place, one look) */
+  const footWords = p => p.evaluate(ADD_HTML => {
+    const foot = document.querySelector('#docViewPop .airpop-foot')
+    const t = ['', 'Remove file'].map((s, i) => { const b = document.createElement('button'); b.className = 'abtn'; if (i === 0) b.innerHTML = ADD_HTML; else b.textContent = s; foot.appendChild(b); return b })
+    const w = Math.ceil(Math.max(...t.map(b => b.getBoundingClientRect().width))); t.forEach(b => b.remove()); return w
+  }, ADD_HTML)
+  const oneSize = (p, sel, floor = 0) => p.evaluate(([sel, floor]) => {
+    const bs = [...document.querySelectorAll(sel)].filter(b => b.getBoundingClientRect().width > 0)
+    bs.forEach(b => { b.style.width = ''; b.style.height = '' })
+    const w = Math.max(floor, Math.ceil(Math.max(...bs.map(b => b.getBoundingClientRect().width)))), h = Math.min(...bs.map(b => b.getBoundingClientRect().height))
+    bs.forEach(b => { Object.assign(b.style, { width: w + 'px', height: h + 'px', boxSizing: 'border-box', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center', marginLeft: '0px', marginRight: '0px', flex: '0 0 auto' }) })
+    return [w, h]
+  }, [sel, floor])
+  if (!ONLY || ONLY === 'S') await step('symmetric', async () => {
+    /* 1. the look window, opened from the Inputs list (E1: Edit input kept) */
+    await toList(p)
+    const place = await listPlace(p, E.range.rmk)
+    const line = p.locator(LINE).filter({ hasText: E.range.rmk }).first()
+    await line.scrollIntoViewIfNeeded(); await press(p, line.locator(CLIP).first()); await sleep(800)
+    await propose(p, E.range.title, place.k, place.n)
+    await boxTitle(p, 'Cutter', 'LL', 'll', E.range.title.split(' · ').slice(2).join(' · '), 'local leave'); await puckName(p, CUT)
+    note('S-look', 'before: ' + JSON.stringify(await symMeasure(p)))
+    const FLOOR = await footWords(p)
+    note('S-look', 'size: ' + JSON.stringify(await oneSize(p, '#docViewPop .airpop-foot button', FLOOR)))
+    await p.evaluate(PHONE => {
+      const foot = document.querySelector('#docViewPop .airpop-foot'), edit = document.querySelector('#docViewEdit'), done = document.querySelector('#docViewDone')
+      foot.style.columnGap = '0px'
+      if (PHONE) {
+        /* two columns: the nav row's ends and the second row's ends on the same two edges */
+        if (edit) edit.style.marginRight = 'auto'
+      } else {
+        /* the row's two ends each the same distance from the window's edges; the nav stays on the middle line */
+        if (edit) edit.style.marginRight = 'auto'
+      }
+      if (done) done.style.marginLeft = 'auto'
+    }, PHONE)
+    note('S-look', 'after: ' + JSON.stringify(await symMeasure(p)))
+    await mark(p, [['#docViewPop .airpop-foot', '1']])
+    await clip(p, 'v-sym-look')
+    await mark(p, []); await unpropose(p)
+    await p.evaluate(() => document.querySelectorAll('#docViewPop .airpop-foot button').forEach(b => b.removeAttribute('style')))
+    await closeViewer(p)
+    /* 2. the change window, opened from the input's own window (D) */
+    await openInput(p, E.range.rmk)
+    await press(p, `${WIN} .docchip .docopen`); await sleep(800)
+    await propose(p, E.range.title, 1, 1)
+    await p.evaluate(() => { document.querySelectorAll('.vn-nav').forEach(e => e.remove()); document.querySelector('#docViewPop .airpop-foot')?.classList.remove('vn-on', 'vn-mid') })
+    await boxTitle(p, 'Cutter', 'LL', 'll', E.range.title.split(' · ').slice(2).join(' · '), 'local leave'); await puckName(p, CUT)
+    await p.evaluate(ADD_HTML => {
+      const foot = document.querySelector('#docViewPop .airpop-foot'), done = document.querySelector('#docViewDone')
+      const B = (t, g) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'abtn vf-b' + (g ? ' ghost' : ''); b.textContent = t; return b }
+      const a = B(''), r = B('Remove file', true); a.innerHTML = ADD_HTML
+      const edit = document.querySelector('#docViewEdit'); if (edit) edit.classList.add('vf-gone')
+      foot.insertBefore(a, foot.firstChild); a.after(r)
+      /* the app's row keeps an empty spacer before Close (it pushes Close right); spread evenly, it would sit between them */
+      foot.querySelectorAll(':scope > span').forEach(s => { if (!s.textContent.trim()) s.classList.add('vf-gone') })
+      foot.style.justifyContent = 'space-between'; foot.style.columnGap = '0px'
+    }, ADD_HTML)
+    note('S-change', 'size: ' + JSON.stringify(await oneSize(p, '#docViewPop .airpop-foot button')))
+    /* lesson 43's check: the middle of each button's last words against the button's own middle */
+    note('S-change', 'words middle: ' + JSON.stringify(await p.evaluate(() => [...document.querySelectorAll('#docViewPop .airpop-foot button')].filter(b => b.getBoundingClientRect().width > 0).map(b => {
+      const n = [...b.querySelectorAll('*'), b].flatMap(e => [...e.childNodes]).filter(x => x.nodeType === 3 && x.textContent.trim()).pop(); const rg = document.createRange(); rg.selectNodeContents(n)
+      const t = rg.getBoundingClientRect(), r = b.getBoundingClientRect(); return b.textContent.trim() + ' ' + Math.round(((t.top + t.bottom) / 2 - (r.top + r.bottom) / 2) * 10) / 10
+    }))))
+    /* any spacer the app's row keeps between its buttons would push the three off their even spread */
+    note('S-change', 'foot children: ' + JSON.stringify(await p.evaluate(() => [...document.querySelector('#docViewPop .airpop-foot').children].filter(e => e.getBoundingClientRect().width > 0).map(e => e.tagName + ':' + e.textContent.trim().slice(0, 20)))))
+    note('S-change', 'after: ' + JSON.stringify(await symMeasure(p)))
+    await mark(p, [['#docViewPop .airpop-foot', '1']])
+    await clip(p, 'v-sym-change')
+    await mark(p, []); await unpropose(p)
+    await p.evaluate(() => { document.querySelectorAll('.vf-b').forEach(e => e.remove()); document.querySelectorAll('.vf-gone').forEach(e => e.classList.remove('vf-gone')); document.querySelectorAll('#docViewPop .airpop-foot button').forEach(b => b.removeAttribute('style')); const f = document.querySelector('#docViewPop .airpop-foot'); if (f) f.removeAttribute('style') })
+    await closeViewer(p); await p.keyboard.press('Escape').catch(() => {}); await sleep(300)
+  })
   if (ONLY) { await p.close(); return }
   /* Approvals: Ranger's bid of 23 Dec with three files */
   await step('approvals', async () => {
