@@ -21,17 +21,20 @@ frozen build of 3289fc22e (`raptor-port/.tmp/tf-walk-dist`, built 3 Dec 26 under
 
 | Ruling | In the app's words | Checked on the running build |
 |---|---|---|
-| D3141 (3 Dec 26) | On a published day the Traffic window opened from the issued schedule shows the traffic as issued, read only, never the working copy's unpublished lines. **The agent's reading, told to him:** the same for every frozen view — Edit Schedule's and the board's look at an older version, read only even for an admin. | |
-| D1647 | On View-only Sched the Traffic window is the plain read-only list for everyone, an admin included. | |
-| D3014 (30 Nov 26), narrowing D2976 | A changed Traffic is marked on every page that shows the day; on View-only Sched the button's word too; **in a look back the board shows the word "Traffic", marked — a word, not a button.** | |
-| D1645 | With the Traffic window open, the top bar's Undo and Redo stay pressable and the window re-reads its list. | |
-| D3019 | The board's OIL view draws what it draws today (no Traffic on its weekend view). | |
-| AM5, AM24 (engine-rules) | Changes stay out of sight until the next amendment. | |
+| D3141 (3 Dec 26) | On a published day the Traffic window opened from the issued schedule shows the traffic as issued, read only, never the working copy's unpublished lines. **The agent's reading, told to him:** the same for every frozen view — Edit Schedule's and the board's look at an older version, read only even for an admin. | **PASS** — every issued face read its own version's wave, read only (A: S1–S8, Astra 1, 2, 5–8, 22); every Edit Schedule look read only, nothing typed reaching the working copy (B: Astra 3, S10, S37, Astra 5–8, S12) |
+| D1647 | On View-only Sched the Traffic window is the plain read-only list for everyone, an admin included. | **PASS** — A: S7 and every case run as the admin too |
+| D3014 (30 Nov 26), narrowing D2976 | A changed Traffic is marked on every page that shows the day; on View-only Sched the button's word too; **in a look back the board shows the word "Traffic", marked — a word, not a button.** | **PASS** — B: S21, Astra 20 (the board's look: the word, no button, a press opens nothing); A: S23 (the marks per face). Edit Schedule's look keeps a button — his D3163, below |
+| D1645 | With the Traffic window open, the top bar's Undo and Redo stay pressable and the window re-reads its list. | **PASS** — B: S19, Astra 10, 24; C: Astra 28, U2 (D and P) |
+| D3019 | The board's OIL view draws what it draws today (no Traffic on its weekend view). | **PASS** — B: S22 (D and P) |
+| AM5, AM24 (engine-rules) | Changes stay out of sight until the next amendment. | **PASS** — no unpublished line on any issued face or look (A, B); the print and the peek carry no traffic (C: S41) |
+| D3163 (3 Dec 26, his T1 answer) | Edit Schedule's look back keeps the Traffic button, opening that version's traffic, read only. | **PASS** — B: Astra 3, S37 and the rest of group 1 (reading A, as built) |
 
 **A clash to put to him (lesson 32):** D3014's question offered "a look back showing the word Traffic, marked, a word not a
 button" and its ruled line names the board. Edit Schedule's look back today (built reading A, open question T1) shows a
 button opening a read-only list. Whether D3014 already covers Edit Schedule's look is a reading — both sides walked and
-marked "the reading's case — shown to him", never a pass, until he answers T1.
+marked "the reading's case — shown to him", never a pass, until he answers T1. **Settled 3 Dec 26: he answered A
+(D3163)**, so Edit Schedule's look keeps the button and the board's look keeps the word. Walker B's RECORDED rows for
+Edit Schedule's looks now stand as passes of D3163.
 
 ## The roll-call — every place the Traffic button or word is drawn, each SEEN and OPERATED
 
@@ -41,18 +44,18 @@ button live, word in a look). No other drawer; the next-week peek draws none (`u
 
 | # | Surface (face) | SHOW — button or word as it should be | USABLE — opens which version, editable or not | PAINTED — what else on those pixels |
 |---|---|---|---|---|
-| R1 | View-only Sched, a published day "as issued" — member, P and D | | | |
-| R2 | View-only Sched, a published day as issued — admin (D1647) | | | |
-| R3 | View-only Sched, "Working draft — not issued" | | | |
-| R4 | View-only Sched, a never-published day | | | |
-| R5 | Edit Schedule, the working copy (published and draft day) | | | |
-| R6 | Edit Schedule, a look at an older version (reading A built; B the reading's other case) | | | |
-| R7 | Edit Schedule, a look at a saved plan (the host's reading: frozen too) | | | |
-| R8 | Scheduler Board, the live day | | | |
-| R9 | Scheduler Board, a look at an older version (the word, D3014) | | | |
-| R10 | Scheduler Board, the OIL view on a weekend (none, D3019) | | | |
-| R11 | Next-week peek | | | |
-| R12 | Print / PDF of a published day | | | |
+| R1 | View-only Sched, a published day "as issued" — member, P and D | has it: one button per issued wave, even when the working copy has none (S8); marked in its version's colour (S23) — A | has it: that version's own wave, read only; never a waiting line or another wave's list (S1–S6, Astra 1, 2, 5–8) — A | has it: the grey starts at the bar's foot, ✕ on top (C: S32, U3). On P the page behind is barely dimmed — older, a lead (A, lead 3) |
+| R2 | View-only Sched, a published day as issued — admin (D1647) | has it: as R1 — A, every case run as the admin | has it: read only for the admin too (S7) — A | has it: as R1 |
+| R3 | View-only Sched, "Working draft — not issued" | has it: one button per working wave, dotted in the waiting colour (S23) — A | has it: the working copy's lines, read only; typing, paste and keys write nothing (Astra 2, S17, S35, Astra 22) — A | has it: as R1 |
+| R4 | View-only Sched, a never-published day | has it: the button, no version selector (S18) — A; next week's day (C, group 3) | has it: the live list, read only (S18, Astra 23) — A | has it: as R1 |
+| R5 | Edit Schedule, the working copy (published and draft day) | has it: the button with its waiting mark — B, C | has it: the editor, as before (S13, S19, Astra 21, 24) — B; C: U2 | has it: the grey from the bar's foot; Undo / Redo keep the window open, other bar controls close it first (C: Astra 28) |
+| R6 | Edit Schedule, a look at an older version (reading A built; B the reading's other case) | has it: the button (his D3163, reading A) — B | has it: that version's lines, read only, through added, moved, removed, same-named and replaced waves; nothing typed lands (Astra 3, S10, S37, Astra 5–8, S12) — B | has it: the grey from the bar's foot; Undo stays pressable and the window keeps its version (Astra 10) — B |
+| R7 | Edit Schedule, a look at a saved plan (the host's reading: frozen too) | MISSING by design: Edit Schedule has no look at a saved plan on this build; its menu only switches plans — B, F1 (`[PLAN-BANNER-DOOR]`, filed). View-only's plan preview stands in: one button per Plan A wave — B | has it (View-only's preview): Plan A's lines, read only (F1, Astra 32) — B | has it: as R1 |
+| R8 | Scheduler Board, the live day | has it: the button, marked waiting (S20) — B | has it: the editor (S20, S19, Astra 21, 24) — B | has it: the grey from the board bar's foot (106 on D, 75 on P); its own Undo on top and pressable (S20 — B; C: Astra 28) |
+| R9 | Scheduler Board, a look at an older version (the word, D3014) | has it: the word "Traffic", no button, only on a wave whose traffic that version changed or an older change still shows; none on the Original (S21, Astra 20 — B; C: U2) | must not open anything, because it is a word, not a button (D3014): a press and Enter open nothing (S21) — B | has it: the word in its version's mark — B |
+| R10 | Scheduler Board, the OIL view on a weekend (none, D3019) | must not draw it, because the OIL view draws only what it drew before (D3019): neither button nor word (S22, D and P) — B | must not: nothing to press — B | — nothing drawn |
+| R11 | Next-week peek | must not draw it, because the peek is the next week at a glance: none drawn (S41, D) — C | must not: nothing to press — C | — nothing drawn; P not reached (a swipe the test browser cannot make) |
+| R12 | Print / PDF of a published day | must not print it, because the print has no Traffic column: no traffic in it, issued or waiting (S41, D and P) — C | must not: a printed page | — nothing printed |
 
 **Other windows a frozen face opens** (both designers' inventories) — each pressed once on a frozen face, with a change
 waiting: the ALL AVAIL count; ⓘ day details; a warning; an input's label or SANS card; the stores "C" and a stores chip;
@@ -60,12 +63,12 @@ waiting: the ALL AVAIL count; ⓘ day details; a warning; an input's label or SA
 
 | # | Opener, on a frozen face | Opens what / nothing | Shows which version | Can it write? |
 |---|---|---|---|---|
-| O1 | ALL AVAIL count | | | |
-| O2 | ⓘ day details | | | |
-| O3 | a warning | | | |
-| O4 | an input's label / SANS card | | | |
-| O5 | stores "C" / a stores chip | | | |
-| O6 | "+ In time", a wave's grip, a seat | | | |
+| O1 | ALL AVAIL count | the count window (F2, Astra 15) — C | the version on screen: "SODB · 07:45–08:15" on the issued face and both looks; the renamed, re-timed row on the live faces — C | no: reading only, nothing written on any face — C |
+| O2 | ⓘ day details | the day-details window; not drawn on the board's look (F3, Astra 19) — C | the one the head names: "at AL1" issued, "at Original" in Edit Schedule's look, "5 unpublished edits" on the live faces — C | no — C |
+| O3 | a warning | the warning list; a line pressed (F6) — C | — | no: no hide ✕ on any frozen face; nothing written — C |
+| O4 | an input's label / SANS card | nothing: no opener drawn on View-only's faces or Edit Schedule's look; the board look's SANS card opens nothing (F4, Astra 17) — C | — | no — C |
+| O5 | stores "C" / a stores chip | nothing: no "C" drawn; the chips are plain and a press does nothing (F5, Astra 18) — C | the issued stores (TPOD + 2 TKS, though TPOD was taken off live) — C | no — C |
+| O6 | "+ In time", a wave's grip, a seat | nothing: no "+ In-time", no grip; a seat's puck pressed arms nothing (F5) — C | — | no — C |
 
 **Rows by kind of change (§6):** a floating surface — the window over the top bar and every page it opens from (R1–R9);
 a navigating action — none; one writer of a record — the window's three writes (typing, ✕, Add row), each asked
@@ -186,11 +189,46 @@ selector) and is not cited.
 
 | Test | What it proves | Through the real controls? |
 |---|---|---|
-| `src/ui/frozen-traffic.test.tsx` T1–T6 | | |
+| `src/ui/frozen-traffic.test.tsx` T1 | A member on the issued face reads the issued line, never the working copy's changed one (D3141) | The real App and the real Traffic button pressed; publishing and signing set by the engine's own calls, not the four boxes |
+| T2 | A wave added in front on the working copy: the issued button opens the issued wave's own list, under its own name | As T1 |
+| T3 | View-only's "Working draft — not issued" stays live: the working copy's line | As T1; the face chosen by the view's own setter |
+| T4 | Edit Schedule's working copy stays live and editable: typing boxes and all | As T1; the line typed into the window's own box |
+| T5 | Edit Schedule's look at the Original: the Original's line, read only — no typing box, ✕, Add row or Done (D3163) | As T1; the look set by the view's own setter |
+| T6 | The version gone while the window is open (an unpublish): the window closes, no unpublished line anywhere in it | As T1; the unpublish by its command, not the button |
+| T7 | Edit Schedule: the editing window open, the day turned to a look back → the window closes (F1) | As T1 |
+| T8 | Edit Schedule: a look's read-only window open, the day back to live → the window closes (F1) | As T1 |
+| T9 | View-only: the issued window open, "Working draft" chosen → closes; and the reverse (F1) | As T1 |
+
+Every case above was also walked through the app's own controls (A, B, C, and the F1 re-walk); the tests hold it
+against a later change. The break tests (below) show each wired place turns them red.
 
 ## Errors seen
 
+None in any cited run: no console error, page error or 4xx response, on D or P, for any walker or the host's re-walk
+(each report's error list empty). Script faults, written as such in the reports and re-run: A's press landing on the
+pinned scroll track and WebKit's Backspace leaving the page; C's no-timeout hang, a spare Escape, an off-screen week
+chip and a press through the phone's bar; the host's first re-walk on an old server. Three WebKit starts from a saved
+world in about 80 came up wrong once each (A, lead 1: an "older version" notice; "Your access is suspended" twice), not
+reproduced in 24 tries made the same way — the test browser restoring storage under load, not the window; not filed.
+
 ## What was NOT walked, and why
+
+- **R7, Edit Schedule's look at a saved plan:** the build has no such look — the plans menu only switches plans
+  (`[PLAN-BANNER-DOOR]`, filed). View-only's plan preview was walked in its place (B, F1).
+- **Astra 31, View-only's look back at an older version:** not built yet; comes with [SEL-JUMP].
+- **A version changing under an open window from another tab** (A: S24–S27, Astra 13, 14): two tabs never update each
+  other in this build, so it cannot arrive; recorded, and the same-tab routes (Undo, unpublish, the selector) walked.
+- **Fable S40, a week whose saved copy cannot be read:** no control makes one.
+- **The wave grip dragged on P** (B: Astra 5, 6, 10, 24's moves): the test browser's driver cannot drag it at phone
+  width; each walked on D, the P runs over unmoved waves.
+- **C's six halves:** Astra 15's leave / weekend / OIL half and 16's row moved under the window (the fixture did not
+  make them); 17's input changed after publishing (likewise — every opener still pressed); 25's tab hidden past idle
+  (headless Chromium stays visible); 26's member-view badge on P (not drawn on the phone's bar); S41's peek on P (a
+  swipe WebKit cannot make).
+- **Astra 16, Unpublish with a frozen window open:** Unpublish is drawn only on the live working copy; recorded.
+- **F1's fix on P:** a phone has no keyboard to move the selector with the window open, and a tap on the selector
+  closes the window first (the outside-press rule); carried by T7–T9.
+- **His iPhone:** the window scrolling inside itself there is his look's, not ours (lessons 6, 21).
 
 ## Findings, readings for him, and their dispositions
 
@@ -201,8 +239,10 @@ selector) and is not cited.
 | F3 | Astra 1 (adjacent, older than this change) | View-only Sched, a never-published day previewing a saved plan: the ⓘ day-details window reads the live plan's waves and warnings, while Traffic reads the plan shown | Filed `[DAYPOP-PLAN-PREVIEW]` (not in the changed path; a reader's claim until reproduced) |
 | F4 | the security read's L1 (older, not active yet) | The window asks `isAdmin()`, not `perms.ts maySchedEditPage()`: once the multi-squadron step 5 moves the schedule pages onto it, an admin with View only of another squadron could type its traffic | Filed `[TRAFFIC-PERM-MSQ5]` |
 | R1 | Readings (lesson 32) | T1 — Edit Schedule's look: button opening a read-only list (A, built) or the word (B); D3014's question offered "a look back showing the word" | Put to him 3 Dec with the mock-up https://claude.ai/artifact/CwCxXwEPDSGSNt4VfXkWKp (`docs/mock/2026-12-03-traffic-t1/`), **answered A — his D3163** (3 Dec 26: "if I look at the old AL… does it show the old AL version? Because that should be the way"): built and walked as is, nothing to build |
-| R2 | Readings | The saved-plan look counted as a frozen face, read only (the builder's reading): all four readers — supported, his to confirm | With T1 |
+| R2 | Readings | The saved-plan look counted as a frozen face, read only (the builder's reading): all four readers — supported, his to confirm | D3163 answered only the look at an older amendment; this one stays open: marked `READING, OPEN (3 Dec 26, asked)` on D3141's row, tagged `READING D3141` in `html.ts airFaceVer`, and put to him on his look card (chat 241) |
 | R3 | Readings | A version changing under an open window: now it closes (F1's fix), as ALL AVAIL's window does | Told to him with the fix |
+| W1 | Walker C, L1–L5 (older, met in passing) | Tab from the window walks onto the pucks behind; the wheel scrolls the page behind; an empty press-and-close leaves an Undo step; the ✕ 27×29 on a phone; a long line wraps under its dot | Filed `[TRAFFIC-WIN-LEADS]` (every face, the live editor too — not this change) |
+| W2 | Walker B, leads 2–5 | A press behind the window used up closing it (the outside-press rule); the board's look at AL2 showing AL1's older mark (D2618, D3014, as Astra 20 expects); Add row its own Undo step; one "16 changes" head | Judged: not findings — the rules as built, or older and outside this change |
 
 ## The code reads (after the walk; same brief, each blind)
 
@@ -222,4 +262,36 @@ T5, T6; B4 T5, T6); the source put back after each.
 
 ## The lock, the build, the gate counts
 
+- **The build walked:** `raptor-port/.tmp/tf-walk-dist`, a production build of 3289fc22e frozen under the checks lock
+  (taken by chat 240, released when the walk ended); every walker checked the served bundle was that folder's. F1's
+  re-walk: `.tmp/tf-rewalk-dist`, a build of 9e4955a32, its bundle checked the same way.
+- **On his PC:** chat 239 — `frozen-traffic`, `trafficwin`, `pops`, `html`, `al-baseline`, `al-older`, `al-key`,
+  `barfree`, `boardkeys`, `boardmenukeys`: 184 tests green; `npm run build`, `lint:changed`, `rulecheck`, `docsize`
+  clean. Chat 240, after F1's fix — 15 window and board files, 540 tests green. Chat 241 — `frozen-traffic` 9 of 9
+  green after the comment tag; `npm run readings` passes, the one open reading (R2) marked and asked.
+- **GitHub, pull request 885:** the run on fd3a58bd7 green in every test group; its Docs guard red for one reason only
+  — the scheduler page 90 bytes over its limit once D3163 was stated — fixed by chat 241 (the limit raised 138,300 →
+  138,400 under his standing word D2148, named in its report). The run on the last pushed commit is read before his
+  look is asked, and its result given in chat 241's closing report and handoff block.
+- `Docs: OUTSTANDING 225 items (+4 −0) · DECISIONS D1–D3163 (new: D3141, D3163) · homes OK`
+- `docsize: OVER by 22, deferred (D29)` (`HANDOFF.md` and `OUTSTANDING.md` 11 lines each over their budgets — a code
+  change never trims them)
+
+**§12, the non-substitution checklist:** the eight questions and the tier, in writing — yes · rulings listed, the D3014
+clash put to him and answered (D3163) — yes · `npm run readings`: nothing this change builds left "not asked" — yes (R2
+asked) · roll-call complete, no blanks — yes (R7 MISSING by design, filed) · the exact production build driven at both
+widths — yes · the fixture made through the app's own controls — yes · every required surface seen and operated —
+yes · the walk sized in writing first, every order with a result — yes (NOT REACHED halves named above) · the real
+downstream result observed — yes (the saved records compared before and after every window; nothing written from a
+frozen face) · tests through the real App and button, their set-up calls named — yes · one red break test per wired
+place — yes (B1–B6) · the five gates — GitHub's run on the last pushed commit, read before his look · the model reads
+done, reconciled, every finding dispositioned — yes · the sheet with pictures and what was NOT walked — yes · his
+look — next.
+
 ## Walk line
+
+`Walk: docs/handpass/2026-12-03-traffic-frozen.md · 1,799 pictures · 11 surfaces + 6 other windows · 82 orders (A 31,
+B 25, C 24, F1's re-walk 2) · MISSING: R7 ruled by design (no saved-plan look on Edit Schedule), filed [PLAN-BANNER-DOOR]`
+
+Carried by a test, apart from the walk: T1–T9 (above). Pictures counted without the `attempt1-*` folders (failed
+script runs, not cited): A 678, B 639, C 472, H 10.
