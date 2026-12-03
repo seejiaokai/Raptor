@@ -794,6 +794,18 @@ describe('version dropdown and preview build', () => {
     expect(origH).toContain('data-restore="0"')
     expect(bannerSentences(origH)).toEqual(['Viewing the issued Original — read-only.', 'This is what was sent out; it never changes.'])
     expect(origH).not.toContain('data-slot=')  // no write surfaces
+    /* chat 249's walk (4 Dec 26): armed, "Discard … — confirm" and "Keep editing" are ONE right-aligned group, so in the
+       board's narrow column they wrap together instead of splitting — the confirm at the right, Keep editing alone at
+       the left of the row below */
+    setRestArm(0, origVer)
+    try {
+      const armedH = dayPreviewHTML(0, origVer, true)
+      const host = new JSDOM('<!doctype html><div></div>').window.document.querySelector('div') as HTMLElement
+      host.innerHTML = armedH
+      const acts = host.querySelector('.dprev-bar > .dprev-acts')
+      expect(acts, 'the armed pair is one group').toBeTruthy()
+      expect(acts!.querySelector('[data-restore]') && acts!.querySelector('[data-restcancel]'), 'both buttons inside it').toBeTruthy()
+    } finally { setRestArm(null, null) }
     /* D187 (26 Sep 26, "Q5 it should"): a look at a published version wears the warnings THAT version went out with —
        its own stored list, never today's working one (was: no warnings at all) */
     const origW = ((SCHED.orig[0] as any).w?.byDay?.warns || []).length

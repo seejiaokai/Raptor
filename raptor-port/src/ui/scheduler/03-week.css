@@ -583,6 +583,11 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
 .dbeak.dprev-restore.warn{color:#20180a;background:#E5B34A;border-color:#E5B34A}
 .dbeak.dprev-restore.warn:hover{filter:brightness(1.05)}
 .dprev-bar .dprev-cancel{margin-left:6px}
+/* the armed pair is one group at the bar's right (chat 249's walk, 4 Dec 26): where the two do not fit one row — the
+   board's narrow column, a small phone — they wrap together, both right-aligned, never "Discard … — confirm" at the
+   right and "Keep editing" alone at the left of the row below */
+.dprev-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;margin-left:auto}
+.dprev-acts .dprev-restore,.dprev-acts .dprev-cancel{margin-left:0}
 /* [GLOBAL-UNDO] §6.4 — the Unpublish button reads as a QUIET secondary action, not
    a primary publish: transparent, muted ink, plain edge — pulling a day back is a
    correction, not the headline control beside it. Its confirm face (§6.6, OIL
