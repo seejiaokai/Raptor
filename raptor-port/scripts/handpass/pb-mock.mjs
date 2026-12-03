@@ -5,7 +5,7 @@
    outlined in orange to show what is new. WORDS = the sentence's text with {use} for the plan in use. SIZE=D|P */
 process.env.ALW_URL = process.env.ALW_URL || 'http://localhost:4197/'
 process.env.ALW_OUT = process.env.ALW_OUT || 'docs/mock/2026-12-03-plan-banner/img'
-const SCR = 'C:/Users/User/AppData/Local/Temp/claude/37df10f156419f1e/629cfeff-654d-4e8a-bc1b-559859335328/scratchpad'
+const SCR = process.env.SCR || 'C:/Users/User/AppData/Local/Temp/claude/37df10f156419f1e/629cfeff-654d-4e8a-bc1b-559859335328/scratchpad'
 process.env.TFB_LOG = SCR + '/pb-mock.log'
 process.env.TFB_RES = SCR + '/pb-mock.jsonl'
 const { mkdirSync } = await import('node:fs')
@@ -46,6 +46,8 @@ const shot = async (name, pad = 12) => {
   const w = Math.min(vw.width - x, hb.width + 2 * pad), h = Math.min(vw.height - y, bb.y + bb.height - hb.y + 2 * pad)
   await p.screenshot({ path: `${process.env.ALW_OUT}/${name}-${SIZE}.png`, clip: { x, y, width: w, height: h } })
 }
+/* BUILT=1 (chat 244, the LOOK): the built banner only, saved as TAG (default 'built'), with no mock-up transform */
+if (process.env.BUILT) { await shot(process.env.TAG || 'built'); await b.close(); process.exit(0) }
 await shot('today')
 const geo0 = await p.locator(bar).first().boundingBox()
 /* the one transform: after the banner's "— read-only" text, one sentence; the name cloned from the banner's own <b> */
