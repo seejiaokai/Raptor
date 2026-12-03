@@ -121,7 +121,7 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 - Four outcomes; the app does the one picked on the posting date: Overseas Sqn — archived, account suspended, back later; Delete — leaving flying for good, deleted, person and account; SANS — another workplace, still flying with us, he becomes SANS; Transfer to Sqn — to the squadron named, SANS too, by fixed rules (below) [D2136, D2160, D2846, D2842, D2165, D2163, D229, D1709, D287, D283, D290, D299, D297, D1102, D981, D300, D1105, D1692, D1697, D1698, D2184, D2195].
 - Four short chips — "Overseas Sqn", "Delete", "SANS", "Transfer to Sqn" — taking little room; the "he's back" line on Quals lines up with the page's left edge [D294, D298, D1709].
 - A ground-crew man cannot be posted out as SANS: no SANS chip for him — the one-day sheet, the posting sheet, the drag window — and the posting writer refuses it; SANS stays an aircrew status, the other outcomes stay his [D1709].
-- No chip chosen — the chosen one tapped again — stays "off the manpower, nothing else": posted out on the Leave War from the date, still on Quals with his account open, nothing archived, deleted or made SANS — how a man leaving for another squadron is recorded until Transfer is built; the sheet still opens on Overseas Sqn [D303].
+- Every Post out sheet always has one choice lit — it opens on Overseas Sqn, and tapping the lit one does not switch it off — and the app refuses a posting with none; a move to another squadron waits for Transfer, nobody using the app yet [D3164].
 - The sheet says each thing once: the date in its box, one line for what happens on it, a button reading just "Post out"; the "Nothing changes until that day…" line goes, fewer words overall; his example line, "On 14 Oct: archived on Quals, account suspended.", predates the one door — the app writes "On 14 Oct: archived, account suspended." ("archived." with no sign-in), the agent's reading of D310 as built [D300, D1105, D310, D2634]; redesigned as way C, the kind of posting first [D2653].
 - Delete's line reads "On <date> the app deletes him automatically, with his account. Days he flew keep his puck.", his row "posting out <date> · auto delete" until the date; the button stays "Delete" [D1105, D298].
 - Moving a Delete posting's date to today or earlier asks the Delete button's tap-twice question first, the date not saved until the second tap [D1102].
@@ -215,7 +215,7 @@ Loads by itself with any accounts, sign-in, Admin → Users, Quals, one-door or 
 ## Settled — leave as they are
 - Designs of record, in `raptor-port/docs/mock/`: `one-door.html` for `[ONE-DOOR]` [D322, D309, D310]; `post-out.html` for `[POST-OUT-OUTCOMES]` and for the guest mark when `[XFER]` is built [D299, D300, D981, D1105, D296].
 - Designs of record, there too: `new-person-account.html` for `[ACCOUNTS-NEW-PERSON]` [D224, D308, D322]; `2026-11-05-postout-bell/` (pictures 4 and 6) for the bell's line [D1690, D1694].
-- The post-out and one-door look cards' answers, as built [D328, D303, D304, D306, D307, D325].
+- The post-out and one-door look cards' answers, as built [D328, D304, D306, D307, D325].
 - Quals' buttons as built: one row, "✎ Edit" and "Done", "Edit quals" grey until pressed [D935, D1128, D1129].
 - Edit Schedule's "Publish AL1", which a member sees looking pressable only through this PC's developer route, is left as it is: no member reaches the page anywhere else, every change he tries there is refused [D1658].
 

@@ -239,6 +239,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ROW-STALE-PICK-UNDER-RAISE] — an open row's Save keeps a pick made before another admin raised the same right, nothing redrawn; should the row's guard stop it? A question for him later (29 Nov 26).
 - [MSQ-S2-U2L-LEADS] — what U2L's reads saw outside its fixes: three Undo refusals in words that never say who, "can't be undone" on a Redo, two squadrons' midnight runs read as two runs, a tidiness note (30 Nov 26).
 - [MSQ-S2-FILTER-CLIPPED] — Admin → Users with "Nobody matches." alone: the Filter panel is cut off at the card's foot after "Seat", its ticks out of reach (U4's short page; found by D3004's walk, 1 Dec 26) — fix first, before U5.
+- [PO-NEED-OUTCOME] — no posting out with nothing picked: one choice always lit on every Post out sheet, the app refusing one with none (his D3164, 3 Dec 26); to build with the U6 card answers.
 - [MSQ-S2-U6-LEADS] — what U6's build passes left for his look: the readings each pass took, the drawing check's 12 differences, the iPhone look, the 375 phone at 200%, the search box squeezed at 150–200% before U6 (3 Dec 26).
 - [MSQ-S2-U5-LEADS] — what U5's build passes left open: the browser tests unrun, the Transfer step's half of Incoming and Outgoing held, pins flipped for his look, the code check's tidiness notes (1 Dec 26).
 - [MSQ-S2-U4-LEADS] — what U4's walk and read of four saw outside its fixes: a row opened near the phone's foot out of sight, Escape in the search box shuts a filled Add form, "That did not save" with no reason, a Plan holder offered Member on a 149 admin, a Role tick telling another squadron's sign-ins apart, a midnight test (built in U5's model, 1 Dec 26).
@@ -488,6 +489,22 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 **What:** Kestrel (149's admin) opens Mako's row (150's admin, View of 149, found by search) and picks None; Saber (master admin) then raises Mako's View of 149 to Plan; nothing on Kestrel's screen is redrawn; Kestrel presses Save: "Saved", and Mako's Plan of 149 is gone. By D2626 Kestrel, 149's own admin, may end Plan of 149, so the door is right; the open question is whether the row's guard ("…row changed while it was open, so nothing was saved. Open it again.", D2730 Q13) should stop a pick he made before the line changed. Chat 205's outside security pin S3 (`side-session-notes/local_eeb07289-…/s2-chat205/fixread10/security/zz-security-proof-1.test.tsx`) still asserts the pre-D2626 rule and fails by design since U2 Pass A `b7c49ac3d` (re-run by chat 222 on 9ee2f6dfc: passes; b7c49ac3d onwards: fails); U2's `rejudge3` was re-pointed to "saved". Reached only when another person's change arrives with nothing redrawn (the database step).
 **To do:** put to him when he asks for the backlog's questions (D994), with a picture and the worked example; on his answer, re-point or retire S3 and, if the guard is to stop it, build it red first.
 **Where:** People & accounts, Admin → Users' open row; `ui/UsersPanel.tsx` (the row's judge), `state/accounts.ts saveAccess`.
+
+### [PO-NEED-OUTCOME] No posting out with nothing picked (his D3164, 3 Dec 26, chat 238 — replacing D303) — OPEN
+
+**What he ruled:** a man cannot be posted out with no choice picked. Nobody uses the app yet, so the stopgap "off the
+manpower, nothing else" (how a move to another squadron was recorded) goes; a move waits for "Transfer to Sqn".
+**To build** (with the U6 card answers, on the branch cut from S2; Opus builds — postings are saved records, so the
+check is sized by the bug-check order with that in mind):
+1. Every Post out sheet keeps one choice lit — it opens on Overseas Sqn as now; tapping the lit chip does nothing (the
+   Leave War's sheet, Admin → Users' Post out, the one-day sheet, the drag window).
+2. The posting writer refuses a posting with no outcome, whichever door it comes by (the backstop; a failing test first).
+3. Code comments, test names and words that describe the no-choice posting as live corrected; the paths that only serve
+   it (a posted-out man left on the roster with no outcome, his count and tag) removed or left guarded — the builder's
+   call, said in the report. Check whether the bell's "off the manpower" line (D1696) is only this posting's.
+4. Postings already stored with no outcome are practice data — not fixed (D56).
+**Where it is marked:** `raptor-port/docs/ui-contracts.md` (the Post out sheet's chips; the day a posting lands),
+`raptor-port/docs/data-model.md` (`poOutcome`), the People & accounts and Leave War pages.
 
 ### [MSQ-S2-U6-LEADS] What U6's build passes left for his look (3 Dec 26, chat 235's night — the jumps on Admin → Users, Admin's left column, the phone's pinned rows, his answered leads; D3101, passes A–E on `claude/msq-s2-u6-232`) — OPEN
 **What it is:** what the build report `raptor-port/docs/superpowers/briefs/2026-12-03-msq-s2-u6-build-report.md` names and leaves; none blocks U6's check. His questions A, B and C are answered (D3102–D3104) and built. Owed beside these: U6's WALK check (scenarios by Astra and a fresh Fable, the walk, the drawing check, the sweep and the pinch) and the four reads of the finished code (Astra, a fresh Opus, a fresh Fable, the security reader).

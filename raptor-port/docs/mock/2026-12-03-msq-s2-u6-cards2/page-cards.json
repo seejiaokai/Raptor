@@ -1,6 +1,6 @@
 {
-  "heading": "Admin → Users: 6 questions",
-  "sub": "Round 3, 3 Dec 26. A fresh read of the last round found three questions that were mine to decide, and one that belongs inside two others — all four are listed under the questions, with what I will do. **84** is your idea, drawn. **80** is asked again, more simply. **77, 78, 82, 83** are tidied. Tap a picture to see all of it. Reply with the numbers and your choice, e.g. “84 A, 80 A”, or “all as recommended”.",
+  "heading": "Admin → Users: 5 questions",
+  "sub": "Round 3, 3 Dec 26. A fresh read of the last round found three questions that were mine to decide, and one that belongs inside another; and your answer of 3 Dec — no posting out with nothing picked — made card 80 unneeded. All five are listed under the questions, with what happens to each. **84** is your idea, drawn. **77, 78, 82, 83** are tidied. Tap a picture to see all of it. Reply with the numbers and your choice, e.g. “84 A, 78 A”, or “all as recommended”.",
   "top": "The pictures come from three practice set-ups, so the numbers differ from card to card (142 reads 59, 60 or 61; 149 reads 9 or 10). Within one picture, every number is from the same screen at the same moment.",
   "foot": "Numbers carry on from the last questions page (cards up to 61), which belongs to your other account.",
   "cards": [
@@ -34,44 +34,6 @@
       ],
       "a": "Each other squadron’s list has People, Outgoing and Incoming, as your own squadron’s page does: Harrier under Outgoing with “posting out 16 Jul”, Heron under Incoming with “posting in 14 Dec”. “People · 8” sits over exactly eight names.",
       "b": "As built — one list; only a man joining is marked.",
-      "after": "Card 80 asks where a man stands once he has actually left. Whatever you choose there applies to your own list, and with A here, to these lists too.",
-      "meanwhile": "Until you choose: as built, B."
-    },
-    {
-      "n": 80,
-      "tag": "Asked again",
-      "kind": "a man who has left",
-      "short": "A man posted out with nothing else picked is still listed: where should he stand?",
-      "rec": "Recommended: under Outgoing, with his tag.",
-      "title": "A man posted out with nothing else picked is still listed: where should he stand, and does “People” count him?",
-      "when": "Every day after a man is posted out of the squadron with nothing else picked (“off the manpower, nothing else” — how a move to another squadron is recorded until “Transfer” is built). He stays listed until he is archived or moved.",
-      "example": "Torch (142’s pilot) was posted out of 142 on 13 Jan this year, with nothing else picked. Today, 3 Dec, Hunter (142’s admin) opens Admin.",
-      "seen": "Torch is back under People, tagged “posted out 13 Jan”, and counted: “People 61”. On the same screen, at the same moment, Squadrons says “142 · 60 people” — Squadrons stopped counting him on 13 Jan, as you chose on 2 Dec.",
-      "notes": [
-        "• As built, the order runs backwards: before 13 Jan Torch stood under Outgoing, out of People; on 13 Jan, the day he actually left, he went back into People."
-      ],
-      "pics": [
-        {
-          "file": "c80-squadrons-d.png",
-          "cap": "Your PC, as built: “People 61” under Users and “142 · 60 people” on Squadrons (both ringed)."
-        },
-        {
-          "file": "c80-asbuilt-p.png",
-          "cap": "Your phone, as built: Torch under People, tagged “posted out 13 Jan”; “People 61”."
-        },
-        {
-          "file": "c80-a-squadrons-d.png",
-          "cap": "Your PC, A: “People 60” under Users beside “142 · 60 people” (both ringed); Outgoing 1."
-        },
-        {
-          "file": "c80-a-users-p.png",
-          "cap": "Your phone, A: “People 60”, and Torch under “Outgoing · 1” with his tag (ringed)."
-        }
-      ],
-      "a": "He stays under Outgoing, tagged “posted out 13 Jan”, until he is archived or moved. “People 60” — sixty names under it, the same as Squadrons.",
-      "b": "As built — back under People with his tag, and counted: “People 61”.",
-      "c": "Under People with his tag, but not counted: “People 60” over sixty-one names.",
-      "after": "Even with A the two numbers will not always match: while a man is still to leave on a date to come, Squadrons counts him and People does not (he stands under Outgoing, as you chose on 1 Dec).",
       "meanwhile": "Until you choose: as built, B."
     },
     {
@@ -187,7 +149,12 @@
     {
       "n": 76,
       "q": "A man already posted out of another squadron",
-      "ans": "Now part of 84 and 80."
+      "ans": "Now part of 84."
+    },
+    {
+      "n": 80,
+      "q": "Where a man posted out with nothing picked stands",
+      "ans": "No longer needed: from your answer of 3 Dec a man cannot be posted out with nothing picked, so there is no such man."
     },
     {
       "n": 79,

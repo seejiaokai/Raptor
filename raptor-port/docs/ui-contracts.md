@@ -7174,7 +7174,7 @@ the date once, in its own box ("PO from"); the short chips `leavewar/ui/OutcomeC
 default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too); "Transfer to Sqn" was drawn greyed ("Comes with the
 shared database", D281) and is LEFT OUT altogether until the Transfer step (his D2659, 26 Nov 26), so three chips for an aircrew man, two for ground crew; ONE line saying what the chosen one does on the date ("On 14 Oct: archived, account
 suspended." — the account named only when he has one; "archived on Quals" until Quals lost its archive, D310); the button just "Post out" (D300; "Post in" likewise). Tapping
-the chosen chip again un-chooses it — "off the manpower, nothing else" (the agent's call, on his look card). **A Delete
+the chosen chip again un-chooses it — "off the manpower, nothing else" (the agent's call, on his look card). **REPLACED 3 Dec 26 by his D3164: one chip is always chosen, tapping it again does nothing, and a posting with none is refused — not yet built, [PO-NEED-OUTCOME].** **A Delete
 asks twice** (D287 (3)): the bid sheet's button turns into "Tap again to delete <callsign>"; on the Post out sheet (which
 commits on each change) the Delete chip arms a second button, `postout-delete-go`, and tapping the armed chip again
 backs out without changing the posting. **The date that sets a Delete off asks twice too (D1102, 21 Oct 26 —
@@ -7467,7 +7467,7 @@ N3 b–e, N4, N13 d–e, D2730 Q4, Q6, D3081–D3086; drawn `docs/mock/2026-12-0
   when a search matches only men of other squadrons who hold nothing of the page's ("rav" on 142's page: "▾ 149"); until
   U5's fix round 1 it stood at its own 12, since U4.
 - **The day a posting lands.** At the page's next draw past midnight the man leaves his group, and the heading goes with
-  its last man: a posting with no outcome or SANS leaves him on People, an overseas one archives him (the Archived
+  its last man: a posting with no outcome (none allowed from his D3164, 3 Dec 26 — [PO-NEED-OUTCOME]) or SANS leaves him on People, an overseas one archives him (the Archived
   fold), a Delete takes him off, a post-in puts him on People. A row open on him follows him to People, or closes with
   D2730 Q13's note where the day changed it, or with no note where he is gone; a press on a screen still showing him
   where he no longer stands is refused with the note, nothing written. People, Outgoing and Incoming are one standing
