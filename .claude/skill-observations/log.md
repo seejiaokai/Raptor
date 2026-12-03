@@ -2990,3 +2990,16 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** The card said an Undo took back an earlier change, and the chat told the owner the note on screen read "Undid: ...". That text came from the script's recorded facts. The card's picture after Undo was cut off above the passing note, so the only note the owner could see was the later Save refusal, and the story did not hold together for him. He said the pictures are sometimes not careful in telling the story.
 **Suggested improvement:** For every card, list each claim of the form "he sees X" and point to the picture that shows X. A passing note is shot while it shows, and the crop is checked to hold it. Any claim with no picture is either shown or removed. Run this list at the reader's check too: "open each picture; tick each seen-claim against it".
 **Principle:** A record in a facts file is not evidence to a reader who sees only the pictures; every on-screen claim made to a person needs the picture that shows it, checked claim by claim.
+
+### Observation 1166: A build-and-check opening line cannot fit one chat when the always-loaded rules fill half of it
+
+**Status:** OPEN
+**Date:** 3 Dec 26
+**Session context:** chat 242 — build two backlog items (a posting guard, three Admin → Users card answers) "then check them", one opening line (1165 is another branch's).
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** Step 4, "Work that spans chats" — sizing the next slice in the opening line
+
+**Issue:** The opening line asked one chat to build both items and run their FULL check. The rule files and area pages loaded by the first reads took the chat to 52% before any building; with the build split across two helpers it reached about three quarters with the walk and code reads still ahead, so the check had to move to another chat mid-job. The checklist step 3 asks for this split at the check, but the outgoing chat writing the line had not applied it.
+**Suggested improvement:** In "Work that spans chats", when the next job is a build plus a FULL check, the opening line names the slice that fits (build, tier, scenario design) and says the walk and reads go to the chat after, measured against the start-up load the last chat of that area reported.
+**Principle:** Size a handed-off job against what the new session has left after its fixed start-up load, not against the job alone; say the split in the hand-off rather than letting the session discover it mid-way.

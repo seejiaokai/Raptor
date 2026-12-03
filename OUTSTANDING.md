@@ -508,6 +508,7 @@ the lot sized by the bug-check order (postings are saved records):
    opening the picked squadron's Users at its top (shown to him either way); a row opened half under the search slides
    just enough to show the man's name, on PC and phone (`c81-other-d.png`).
 4. **Nothing to build** for D3167, D3168, D3170 — as built; their tests stay.
+**BUILT 4 Dec 26 (chat 242)** on `claude/msq-s2-u6c-242` (the cards on `…-cards`, tip `0bdc8121a`, merged in): 1–3 red first (`src/ui/msq-s2-u6c-cards.test.tsx`, 13; two browser cases); card 84 drawing check 0 differences over 2px (`docs/mock/2026-12-04-msq-s2-u6c-build/c84-side-*.png`); builder's call: a picked squadron opens Users at its top with People lit (`c75-build-d.png`, to show him). **Left: the FULL check with [PO-NEED-OUTCOME]** — walk, reads, his look (the HANDOFF block of `claude/msq-s2-u6c-242`).
 
 ### [PO-NEED-OUTCOME] No posting out with nothing picked (his D3164, 3 Dec 26, chat 238 — replacing D303) — OPEN
 
@@ -524,6 +525,7 @@ check is sized by the bug-check order with that in mind):
 4. Postings already stored with no outcome are practice data — not fixed (D56).
 **Where it is marked:** `raptor-port/docs/ui-contracts.md` (the Post out sheet's chips; the day a posting lands),
 `raptor-port/docs/data-model.md` (`poOutcome`), the People & accounts and Leave War pages.
+**BUILT 4 Dec 26 (chat 242)** on `claude/msq-s2-u6c-242`: 1 the lit chip sends nothing (OutcomeChips); 2 `sync.ts postOutProblem` refuses any outcome but the three, every door (red first: `leavewar/ui/po-need-outcome.test.tsx`, two cases of `postout-outcomes.test.ts`); 3 builder's call: the paths that read a posting stored with none are left as they are (practice data, D56) — the "off the manpower" bell line (D1696) serves only such a posting; 70 older test cases brought in line, none weakened (`docs/superpowers/briefs/2026-12-04-po-need-outcome-tests-report.md`); the new refusal "Pick Overseas Sqn, Delete or SANS first." read by a fresh Fable, unchanged — its cold read owed (the walk). **Left: the FULL check** with [MSQ-S2-U6-CARDS].
 
 ### [MSQ-S2-U6-LEADS] What U6's build passes left for his look (3 Dec 26, chat 235's night — the jumps on Admin → Users, Admin's left column, the phone's pinned rows, his answered leads; D3101, passes A–E on `claude/msq-s2-u6-232`) — OPEN
 **What it is:** what the build report `raptor-port/docs/superpowers/briefs/2026-12-03-msq-s2-u6-build-report.md` names and leaves; none blocks U6's check. His questions A, B and C are answered (D3102–D3104) and built. Owed beside these: U6's WALK check (scenarios by Astra and a fresh Fable, the walk, the drawing check, the sweep and the pinch) and the four reads of the finished code (Astra, a fresh Opus, a fresh Fable, the security reader).

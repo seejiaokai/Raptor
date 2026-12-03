@@ -1,5 +1,7 @@
 # The file map — where each source file lives and what it does
 
+4 Dec 26 on `claude/msq-s2-u6c-242` ([PO-NEED-OUTCOME], his D3164). **New:** `src/leavewar/ui/po-need-outcome.test.tsx` (the posting choices: a lit chip tapped sends nothing, on the part every posting sheet shares).
+
 4 Dec 26 on `claude/msq-s2-u6c-242-cards` (S2 step U6, his card answers of 3 Dec — D3166, D3169, D3163; filed as
 [MSQ-S2-U6-CARDS]). **New:** `src/ui/msq-s2-u6c-cards.test.tsx` (another squadron's fold laid out as its own page; the
 jumps on another Admin page always pressable, a press clearing the search; a squadron pick letting go of the held jump and
