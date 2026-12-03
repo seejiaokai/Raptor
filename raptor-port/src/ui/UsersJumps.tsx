@@ -570,7 +570,7 @@ export function UsersJumps(p: {
     )
   }
   return (
-    // (no spoken name of its own for the list: his D3124 — "I'm not building a screen reader function")
+    // (no spoken name of its own for the list: his D3161 — "I'm not building a screen reader function")
     <ul className="adm-jumps">
       {drawn.map(j => {
         const on = j.key === lit, off = !j.shows

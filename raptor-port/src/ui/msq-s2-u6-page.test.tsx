@@ -176,7 +176,7 @@ describe('Pass B — the column (decisions 3, 4; R3; V36)', () => {
 })
 
 describe('Pass B — the list under "Users" (R2; §4; answer C, D3104)', () => {
-  it('a list (no spoken name of its own — his D3124), one button a jump, the words and counts as §4, "People" lit at the top and marked current', async () => {
+  it('a list (no spoken name of its own — his D3161), one button a jump, the words and counts as §4, "People" lit at the top and marked current', async () => {
     kestrel149()
     const a = admin()
     const l = a.list()!
@@ -765,7 +765,7 @@ describe('Pass B — the stylesheet, read as text', () => {
 
 /* ================================================================ PASS C1 — A PHONE: THE ROW OF JUMPS AND ITS LOOKS
    The brief §5 Pass C1, §7 "Pass C1 — a phone (V36)", decision 6 as Pass 0 §8 answer 1 confirmed it, §3 R4 with his D3126
-   (card 70: two rows of two, then one to a row), D3125 (no spoken names or words — the brief's "the fourth with its full
+   (card 70: two rows of two, then one to a row), D3162 (no spoken names or words — the brief's "the fourth with its full
    name for a screen reader" is void). Not yet pinned (C2's). jsdom draws no layout, so the widths the row measures are
    handed to it (`widths`, below): each measuring copy's width from its words, the row's width as given. */
 const PHONE_ROW = '#accTop .od-jumps'
@@ -802,7 +802,7 @@ describe('Pass C1 — a phone: where the row stands (decision 6; R4; V36)', () =
     expect(a.$('#accAddOpen')!.parentElement).toBe(top)
     expect(a.list(), 'no list in the column').toBeNull()
   })
-  it('four buttons, the words §4 gives the phone — People, Outgoing, Incoming, Others — each count its heading\'s; the fourth carries no spoken name (his D3125)', async () => {
+  it('four buttons, the words §4 gives the phone — People, Outgoing, Incoming, Others — each count its heading\'s; the fourth carries no spoken name (his D3162)', async () => {
     kestrel149()
     const a = await phoneUsers()
     expect(a.btns().map(b => b.querySelector('.od-jump-w')!.textContent)).toEqual(['People', 'Outgoing', 'Incoming', 'Others'])

@@ -11,15 +11,15 @@ import { noteText } from '../engine/note'
 import { hhmm, fmtHM, parseHM } from '../engine/time'
 import { sevOf, chipOf } from '../engine/validate'
 import { whoArr, acceptedDay } from '../engine/slots'
-import { alAttr } from '../engine/publish'
+import { alAttr, bookTail } from '../engine/publish'
 import { groundOrder } from '../engine/order'
 import { esc, PIOPEN, notePub } from '../state/view'
 import { canEditSched } from '../state/auth'
 import { isMember } from '../state/perms'
 import { oilModeOn, oilSeatHTML, oilItemCellHTML, oilItemOfKey, oilRowPeople, oilClaimWin, inputItemKey, oilInertWrap, inputEarnsNoOilWhy } from './oilmode'
 import { rowItemKey, groundItemKey } from '../engine/oil'
-import { rowKindTag, inpKindTagHTML, inpCxHTML, inpCxCls, oilSeatDeco, reqRmkParts, onCommon, commonOrder } from './html'
-import { ORD, puck, puckMarks, rowCls, accCtl, GP_TAKEOFF_NOTE, inpEditLabel, lateTag, lateChip, lateRowCls, lateRowTitle, dormRowCls, dormRowTitle, sansCardsHTML, notePubTog, ADDZ, exemptDeskOwn, exemptLineOwn, unavPendAtt } from './html'
+import { rowKindTag, inpKindTagHTML, inpCxHTML, inpCxCls, oilSeatDeco, reqRmkParts, onCommon, commonOrder, emptyBoxMark } from './html'
+import { ORD, puck, puckMarks, rowCls, accCtl, GP_TAKEOFF_NOTE, inpEditLabel, lateTag, lateChip, lateRowCls, lateRowTitle, dormRowCls, dormRowTitle, sansCardsHTML, notePubTog, ADDZ, exemptDeskOwn, exemptLineOwn, unavMarkAtt, goneAttr, goneTail, rowGone, goneSpots, alSaid, saidIn } from './html'
 
 /* ONE CLOCK ON THE BOARD — hh:mm (owner, 30 Aug 26, reversing the 29 Aug
    4-digit pass: "most of the timing format is 08:00 … make sure everything
@@ -245,9 +245,14 @@ export function sbProgPanel(d:any,di:any,pv?:any,ro?:any){
         if(id&&PEOPLE[id]){
           const deco=oilSeatDeco(di,id,`a:${di}.${ri}.${k}`);
           const m=puckMarks(di,id,ro);   // the week's four marks, dashed and dotted rings included (D94)
-          return `<span class="seat"${ro?'':` data-slot="a:${di}.${ri}.${k}"`}${alAttr(`a:${di}.${ri}.${k}`)}${ro?'':' data-drag="1"'}>${puck(id,m.sev,true,m.flag,m.dash,m.trace,deco.oil)}${deco.chip}</span>`;
+          /* its mark, and what a screen reader hears of it inside the puck (html.ts saidIn, D3066) — none in the OIL view
+             (D3019): a placeholder reaches here there too, and k is then its place in the OIL list, not the stored one */
+          const al=oilModeOn(di)?'':alAttr(`a:${di}.${ri}.${k}`)
+          return `<span class="seat"${ro?'':` data-slot="a:${di}.${ri}.${k}"`}${al}${ro?'':' data-drag="1"'}>${saidIn(puck(id,m.sev,true,m.flag,m.dash,m.trace,deco.oil),al)}${deco.chip}</span>`;
         }
-        return String(nm||'').trim()?`<span class="itxt">${esc(nm)}</span>`:'';}).join('');
+        return String(nm||'').trim()?`<span class="itxt">${esc(nm)}</span>`:'';}).join('')
+        /* a man taken off it: a small place after the rest (D3011, html.ts rowGone); not in OIL mode (D3019) */
+        +(oilModeOn(di)?'':goneSpots(rowGone([],[[`a:${di}.${ri}.`,arr]])));
       s+=`<div class="sb-arow c6r${rowCls(x)}"${rowMove(`mv:p.${di}.${ri}`,ro)}>`+sbGrip(ro)
         /* the Item box WRAPS AND GROWS like every other free-text board box
            (owner, 31 Aug 26 — the Common Programme Item was the one field that
@@ -256,8 +261,9 @@ export function sbProgPanel(d:any,di:any,pv?:any,ro?:any){
            the duty/sim/ground rows already use; the .sb-arow textarea CSS grows
            it. Same funnel key, so nothing downstream changes. */
         +sbName(di,'ain',`ap:${di}.${ri}.prog`,x.prog,'',ro)
-        +`<input class="atm" data-bfld="ap:${di}.${ri}.str"${alAttr(`ap:${di}.${ri}.str`)}${ro?' disabled':''} value="${esc(fmtHM(x.str))}">`
-        +`<input class="atm" data-bfld="ap:${di}.${ri}.end"${alAttr(`ap:${di}.${ri}.end`)}${ro?' disabled':''} value="${esc(fmtHM(x.end))}">`
+        /* (hand-built time boxes, so the emptied-box word, alEmp, is asked here as boxHTML asks it — D3018) */
+        +((m:string)=>`<input class="atm${alEmp(m,x.str)}" data-bfld="ap:${di}.${ri}.str"${m}${ro?' disabled':''} value="${esc(fmtHM(x.str))}">`)(alAttr(`ap:${di}.${ri}.str`))
+        +((m:string)=>`<input class="atm${alEmp(m,x.end)}" data-bfld="ap:${di}.${ri}.end"${m}${ro?' disabled':''} value="${esc(fmtHM(x.end))}">`)(alAttr(`ap:${di}.${ri}.end`))
         /* no "all" ghost on an empty people cell (owner, 26 Aug 26 — "if no
            puck is there, just assume that no one is planned for that line").
            The engine already reads it that way (whoArr matches named people
@@ -352,7 +358,9 @@ function sbSeat(di:any,key:any,id:any,pv?:any){
   /* the week's four marks, dashed and dotted rings included (D94); an exempt seat keeps its own rule */
   const m=puckMarks(di,id,pv)
   const inner=ex===undefined?puck(id,m.sev,true,m.flag,m.dash,m.trace,oilDeco.oil):puck(id,ex?'hard':null,true,ex,false,null,oilDeco.oil);
-  return `<span class="seat"${pv?'':` data-slot="${key}"`}${alAttr(key)}${pv?'':' data-drag="1"'}>${inner}${oilDeco.chip}</span>`;
+  /* no amendment mark in the OIL view (D3019) — only a placeholder reaches here in it; its words inside the puck (saidIn) */
+  const al=oilModeOn(di)?'':alAttr(key)
+  return `<span class="seat"${pv?'':` data-slot="${key}"`}${al}${pv?'':' data-drag="1"'}>${saidIn(inner,al)}${oilDeco.chip}</span>`;
 }
 function sbMore(di:any,base:any,r:any,pv?:any){
   return ((r&&r.more)||[]).map((id:any,i:any)=>sbSeat(di,`${base}.x${i}`,id,pv)).join('');
@@ -393,7 +401,26 @@ function oilWin(r:any):[number,number]|null{
   const e=en<st?en+1440:en;
   return e>st?[st,e]:null;
 }
+/* [AL-LOOK] HIS D3018 (30 Nov 26): a typed box an amendment EMPTIED — a callsign, a mission, a time on a row with nobody
+   on it — keeps the short mark a deleted remark keeps. A box with a hint shows the hint where the words were and the
+   stylesheet reads it (`:placeholder-shown`, his D3020 for a remark); a box with NO hint is an <input> or <textarea> the
+   stylesheet cannot tell is empty, so its builder says so here: marked (`alAttr`'s data-alc / data-aln in its attributes),
+   empty and hintless → `alemp`, from which scheduler/04-pucks-sections.css draws the short mark. */
+export const alEmp=(attrs:any,v:any,hint?:any)=>(!hint&&/ data-al[cn]=/.test(String(attrs||''))&&!String(v==null?'':v).trim())?' alemp':''
+/* …AND ONLY A BOX THAT WAS EMPTIED (the fix reads' case B, 1 Dec 26 — html.ts emptiedMark): a box's key can carry more
+   than its words (a sim's label key its typed crew name, CX, flag and reason; a Ground item's name its CX, flag, ⓘ and
+   reason; a duty block's label its wave), so a box always blank wore the emptied mark when one of those changed. A typed
+   box of the board (its `data-bfld`) wears the short mark only where its own words were there before the change: a box
+   with a hint by `alhemp` (the hinted-box rule is scoped to it), one with none by `alemp`; where it was emptied at an
+   earlier amendment than its key's latest, that amendment's mark replaces the key's. Never emptied: neither class. */
+const AL_ATTR=/ data-alc="\d+"(?: data-alo="1")? title="[^"]*"| data-alp="1" data-aln="\d+" title="[^"]*"/
+export const alHemp=(path:any,v:any,hint:any)=>(hint&&emptyBoxMark(path,v,alAttr(path)).emp)?' alhemp':''
 export function boxHTML(cls:any,attrs:any,v:any,ph:any){
+  const fp=/data-bfld="([^"]+)"/.exec(String(attrs||'')), m=AL_ATTR.exec(String(attrs||''))
+  if(fp&&m){const em=emptyBoxMark(fp[1],v,m[0])
+    if(em.emp&&em.at!==m[0])attrs=String(attrs).replace(m[0],()=>em.at)
+    cls=String(cls)+(em.emp?(ph?' alhemp':' alemp'):'')}
+  else cls=String(cls)+alEmp(attrs,v,ph)
   const p=ph?` placeholder="${ph}"`:'';
   if(/(^|\s)(atm|tm)(\s|$)/.test(cls))return `<input class="${cls}" ${attrs} value="${esc(fmtHM(v))}"${p}>`;
   return `<textarea rows="1" class="${cls}" ${attrs}${p}>\n${esc(v||'')}</textarea>`;
@@ -458,7 +485,11 @@ export function sbDutyPanel(d:any,di:any,pv?:any,ro?:any){
       s+=`<div class="sb-arow c6r${rowCls(r)}"${rowMove(`mv:d.${di}.${wi}.${ri}`,ro)}>`+sbGrip(ro)
         +sbName(di,'ain',`${t}.role`,r.role,'',ro,ro?'':` data-rolepick="${di}.${wi}.${ri}"`)
         +sbTxt('atm',`${t}.str`,r.str,'',ro)+sbTxt('atm',`${t}.end`,r.end,'',ro)
-        +`<div class="ppl"${ro?'':` data-fill="${base}.+"`}>${inner}${ro?'':ADDZ}</div>`
+        /* a desk an amendment left EMPTY keeps the mark of the man taken off it (D2980, D3010 — html.ts goneTail, the
+           week's one body): its "+ add" box ready to fill, a small empty place read-only; a man taken off a desk that
+           keeps another, a small place after him (D3011 — html.ts rowGone); not in OIL mode (D3019) */
+        +((g:string[],all:boolean)=>`<div class="ppl"${ro?'':` data-fill="${base}.+"`}>${inner}${goneSpots(all?g.slice(1):g)}${goneTail(all?(g[0]||''):'',!ro)}</div>`)(
+          oilModeOn(di)?[]:rowGone([[base,r.id]],[[base+'.x',r.more]]),!r.id&&!(r.more||[]).some(Boolean))
         +sbRmk(`${t}.rmks`,r.rmks,ro)
         +sbRowCtl(ro,r,`${di}.${wi}.${ri}`,'dr','this duty',sbNudge(`mv:d.${di}.${wi}.${ri}`,ro))+`</div>`;
     });
@@ -524,25 +555,40 @@ export function sbSimRowsPanel(d:any,di:any,pv?:any,ro?:any){
          moment a real body sits in a seat the text yields, as it always has */
       const whoOnly=!!String(r.who||'').trim()&&!PEOPLE[r.p]&&!PEOPLE[r.w];
       let pplCell;
+      /* [AL-LOOK] HIS D3011, D3010 (30 Nov 26): a man taken off a sim seat leaves the puck's corner mark on the dashed
+         "+" box he leaves (`gap` — the box with its mark, html.ts goneAttr); read-only, where no such box is drawn, a
+         small empty place (D3010). A place at the end of a list is trimmed away when emptied (engine/slots.ts), so the
+         list is drawn on past its length while its next place still wears a mark (`upto`). Never in OIL mode, which
+         draws its own list and marks nothing it did not mark before (D3019). An untouched row draws as before. */
+      const oilOn=oilModeOn(di)
+      const gapG=(k:string)=>oilOn?'':goneAttr(k)
+      const gap=(k:string,cls:string,title:string)=>{const g=gapG(k)
+        return ro?(g?`<span class="algone"${g}>${alSaid(g,true)}</span>`:''):`<span class="sb-slot empty${cls}${g?' algone':''}" data-slot="${k}"${g} title="${title}">+${alSaid(g,true)}</span>`}
+      /* how many places to draw: the list, and on to the last place past it the book marks (bookTail — every one, not
+         only up to the first unmarked, no limit: the fix list's item 7) */
+      const upto=(pre:string,len:number)=>{let n=len;for(const i of bookTail(pre))if(i>=len&&gapG(pre+i))n=Math.max(n,i+1);return n}
+      /* the extras of a row whose places are not drawn as boxes (sbMore skips an empty one): a small place each */
+      const moreGone=()=>oilOn?'':goneSpots(rowGone([],[[base+'.x',r.more]]))
       if(isAmt&&(isBriefR||isDebR)){
         pplCell=`<div class="ppl"></div>`;
       }else if(Array.isArray(r.pax)){
+        const np=upto(`${base}.pax.`,r.pax.length);
         if(isAmt){
           /* pad to an even count (>=2) so every pair is complete — the trailing
              slot of an odd crew is a droppable RCP, not a gap */
-          const n=Math.max(2,r.pax.length+(r.pax.length%2));
+          const n=Math.max(2,np+(np%2));
           const paxSlot=(pi:any)=>{const k=`${base}.pax.${pi}`, id=r.pax[pi];
             return (id&&PEOPLE[id])?sbSeat(di,k,id,ro)
-              :(ro?'':`<span class="sb-slot empty pax" data-slot="${k}" title="Empty seat — tap or drop a puck to fill">+</span>`);};
+              :gap(k,' pax','Empty seat — tap or drop a puck to fill');};
           const cells=simSpare(Array.from({length:n},(_:any,pi:any)=>paxSlot(pi)).join(''),paxSlot,n,ro);
-          pplCell=`<div class="ppl fcprcp"${ro?'':` data-fill="${base}.+"`}>${cells}${sbMore(di,base,r,ro)}${ro?'':ADDZ}</div>`;
+          pplCell=`<div class="ppl fcprcp"${ro?'':` data-fill="${base}.+"`}>${cells}${sbMore(di,base,r,ro)}${moreGone()}${ro?'':ADDZ}</div>`;
         }else{
-          const seats=r.pax.map((id:any,pi:any)=>{
+          const seats=Array.from({length:np},(_:any,pi:any)=>{const id=r.pax[pi];
             const k=`${base}.pax.${pi}`;
             return (id&&PEOPLE[id])?sbSeat(di,k,id,ro)
-              :(ro?'':`<span class="sb-slot empty pax" data-slot="${k}" title="Empty seat — tap or drop a puck to fill">+</span>`);
+              :gap(k,' pax','Empty seat — tap or drop a puck to fill');
           }).join('');
-          pplCell=`<div class="ppl"${ro?'':` data-fill="${base}.+"`}>${seats+sbMore(di,base,r,ro)}${ro?'':ADDZ}</div>`;
+          pplCell=`<div class="ppl"${ro?'':` data-fill="${base}.+"`}>${seats+sbMore(di,base,r,ro)}${moreGone()}${ro?'':ADDZ}</div>`;
         }
       }else if(!whoOnly){
         /* THE SEAT GRID NOW COVERS THE OFT TOO (owner, 14 Aug 26 — "the OFT
@@ -556,16 +602,20 @@ export function sbSimRowsPanel(d:any,di:any,pv?:any,ro?:any){
            used to break by collapsing (sbMore skips empty ids). The engine
            checks extras for time clashes only, which is the whole point. */
         const seatCell=(k:any,id:any,lbl:any)=>PEOPLE[id]?sbSeat(di,k,id,ro)
-          :(ro?'':`<span class="sb-slot empty" data-slot="${k}" title="${lbl} — tap or drop a puck to fill">+</span>`);
+          :gap(k,'',`${lbl} — tap or drop a puck to fill`);
         let cells=seatCell(`${base}.p`,r.p,'FCP')+seatCell(`${base}.w`,r.w,'RCP');
-        const more=r.more||[], n=more.length+(more.length%2);
+        const more=r.more||[], nx=upto(`${base}.x`,more.length), n=nx+(nx%2);
         const xSlot=(i:any)=>{const id=more[i];
           return (id&&PEOPLE[id])?sbSeat(di,`${base}.x${i}`,id,ro)
-            :(ro?'':`<span class="sb-slot empty pax" data-slot="${base}.x${i}" title="Instructor / observer — tap or drop a puck to fill">+</span>`);};
+            :gap(`${base}.x${i}`,' pax','Instructor / observer — tap or drop a puck to fill');};
         for(let i=0;i<n;i++)cells+=xSlot(i);
         pplCell=`<div class="ppl fcprcp"${ro?'':` data-fill="${base}.+"`}>${simSpare(cells,xSlot,n,ro)}${ro?'':ADDZ}</div>`;
       }else{
-        pplCell=`<div class="ppl"${ro?'':` data-fill="${base}.+"`}><span class="itxt">${esc(r.who)}</span>${sbMore(di,base,r,ro)}${ro?'':ADDZ}</div>`;
+        /* the typed crew name reads its row's label key's mark, the key it is filed under ([AL-LOOK] step 7); a man taken
+           off its FCP or RCP leaves the small empty place after it that the week draws (html.ts goneSpots, D3011's rule)
+           — this row draws no seat boxes to carry it */
+        const seatGone=oilOn?'':goneSpots(rowGone([[base+'.p',r.p],[base+'.w',r.w]],[]))
+        pplCell=`<div class="ppl"${ro?'':` data-fill="${base}.+"`}><span class="itxt"${alAttr(`${t}.label`)}>${esc(r.who)}</span>${seatGone}${sbMore(di,base,r,ro)}${moreGone()}${ro?'':ADDZ}</div>`;
       }
       /* INSIDE THE MODE THE SIM SHOWS THE PEOPLE IT CREDITS ([OIL-SEATS-CAN-EARN]
          step 7, register OIL8). The seat grid, the pairing and the empty drop
@@ -605,7 +655,10 @@ function sbGrRowHTML(d:any,di:any,x:any,ri:any,ro:any,onCmn:boolean):string{
            against the REQUEST's window, not its own times: an all-day request
            lands a row with no times at all ([OIL-SEATS-CAN-EARN] step 6). */
         ? oilRowPeople(di,[x.who,...(x.more||[])],groundItemKey(x),x.src?oilClaimWin(di,x.src):oilWin(x)).map((pid:any)=>sbSeat(di,base,pid,ro)).join('')
-        : ((id&&PEOPLE[id])?sbSeat(di,base,id,ro):(x.who?`<span class="itxt">${esc(x.who)}</span>`:''))+sbMore(di,base,x,ro);
+        : ((id&&PEOPLE[id])?sbSeat(di,base,id,ro):(x.who?`<span class="itxt">${esc(x.who)}</span>`:''))+sbMore(di,base,x,ro)
+          /* a man taken off the row: a small place after the people left (D3011, html.ts rowGone — the board draws no
+             dashed "+" box for a ground row's place) */
+          +goneSpots(rowGone([[base,x.who]],[[base+'.x',x.more]]));
       /* drawn on the Common Programme (owner D955): no grip and no drag address there — its place is its time (D955 (1)) */
       return `<div class="sb-arow c6r${rowCls(x)}${lateRowCls(x)}"${lateRowTitle(x)}${onCmn?'':rowMove(`mv:g.${di}.${ri}`,ro)}>`+sbGrip(ro||onCmn)
         /* a row that came from a TITLED input says its kind under its name box (D717, html.ts rowKindTag). The row's grid
@@ -738,8 +791,10 @@ function sbInpRow(di:any,inp:any,acc:any,pv:any,ro?:any,dt?:any,mates?:any[]){
      its mark either way (sbTxt). Unavailable only, never Personal Inputs (`acc`). In OIL Earn none, for either kind —
      an OIL claim's switch or a plain name — because there the Ground name wears none either: it is the item's switch
      (sbName → oilModeOn), not the marked box (Astra's scenario design, 8 Nov 26: mirror the Ground name, measured
-     first — ui/unavmark.test.tsx). */
-  const pend=!acc&&!oilModeOn(di)?unavPendAtt(di,inp):'';
+     first — ui/unavmark.test.tsx). Once out, narrowed by his D3013: marked as any change of the amendment that carried
+     it, the pill keeping its own colours with the line (html.ts unavMarkAtt); once that amendment is older (his D3060)
+     its words take the colour, no line, the pill keeping its own ground and edge (04-pucks-sections.css). */
+  const pend=!acc&&!oilModeOn(di)?unavMarkAtt(di,inp):'';
   if(RO&&!oilItem){
     const t=inp.allday?'all day':`${hhmm(inp.s)} – ${hhmm(inp.e)}`;
     return `<div class="sbi-row${acc&&inp.acc&&inp.acc!=='r'?' accd':''}${acc?dormRowCls(inp):''}"${acc?dormRowTitle(inp):''}${inprow}><span class="sbi-t">${t}</span>${pk}`
@@ -921,9 +976,14 @@ export function sbSlot(di:any,key:any,seat:any,id:any,pv?:any){
      [WARN-HIDE-KEPT] walk, scenario 8, 1 Oct 26). undefined = a fully checked line: the day-wide marks, as before. */
   const ex=exemptLineOwn(di,key,id,pv);
   const m=puckMarks(di,id,pv)   // the week's four marks, dashed and dotted rings included (D94)
-  if(id&&PEOPLE[id])return `<div class="sb-slot"><span class="seat"${pv?'':` data-slot="${key}"`}${alAttr(key)}${pv?'':' data-drag="1"'}>${ex===undefined?puck(id,m.sev,true,m.flag,m.dash,m.trace,oilSeatDeco(di,id,key).oil):puck(id,ex?'hard':null,true,ex,false,null,oilSeatDeco(di,id,key).oil)}</span></div>`;
-  if(pv)return `<div class="sb-slot"><span class="itxt">— ${seat==='p'?'FCP':'RCP'} empty —</span></div>`;
-  return `<div class="sb-slot empty" data-slot="${key}">+ ${seat==='p'?'FCP':'RCP'}</div>`;
+  if(id&&PEOPLE[id]){const al=alAttr(key)   // what a screen reader hears of its mark (html.ts alSaid, D3066)
+    return `<div class="sb-slot"><span class="seat"${pv?'':` data-slot="${key}"`}${al}${pv?'':' data-drag="1"'}>${saidIn(ex===undefined?puck(id,m.sev,true,m.flag,m.dash,m.trace,oilSeatDeco(di,id,key).oil):puck(id,ex?'hard':null,true,ex,false,null,oilSeatDeco(di,id,key).oil),al)}</span></div>`;}
+  /* [AL-LOOK] step 3a — A SEAT AN AMENDMENT EMPTIED KEEPS ITS MARK (his D2975, D3010): the puck's corner mark on the
+     empty place, read-only ("— FCP empty —") or ready to fill ("+ FCP"); never in OIL mode, which marks only what it
+     marked before (his D3019), and an emptied seat wore nothing there. An untouched seat draws as before. */
+  const g=oilModeOn(di)?'':goneAttr(key), gc=g?' algone':''
+  if(pv)return `<div class="sb-slot${gc}"${g}><span class="itxt">— ${seat==='p'?'FCP':'RCP'} empty —</span>${alSaid(g,true)}</div>`;
+  return `<div class="sb-slot empty${gc}" data-slot="${key}"${g}>+ ${seat==='p'?'FCP':'RCP'}${alSaid(g,true)}</div>`;
 }
 /* wave title <-> label. night is set explicitly by choosing "Night wave". */
 /* A STANDALONE WAVE ANSWERS WITH ITS OWN KIND, before `night` is consulted

@@ -1,0 +1,27 @@
+[
+ {
+  "id": "case B the board",
+  "res": "PASS",
+  "what": "the blank label, only its flag changed: its hint, no emptied mark; the label typed out beside it: the dotted mark",
+  "seen": {
+   "aln": "1",
+   "shown": true,
+   "bg": "none",
+   "cls": "ain",
+   "otherAln": "1",
+   "otherBg": "repeating-linear-gradient(90de"
+  },
+  "pic": "fixAB-P-001-caseB-board-blank-label-flagged.png"
+ },
+ {
+  "id": "case B View-only working",
+  "res": "PASS",
+  "what": "the blank label on the working draft: no emptied mark",
+  "seen": {
+   "aln": "1",
+   "cls": "ntx alnemp",
+   "after": "none"
+  },
+  "pic": "fixAB-P-002-caseB-view-working-blank-label.png"
+ }
+]

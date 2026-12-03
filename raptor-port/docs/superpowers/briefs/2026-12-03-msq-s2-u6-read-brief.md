@@ -113,7 +113,7 @@ the code makes each ruled word in the rule above cover that no reading names.
   person can do with the app's own controls stays a finding. Who may do what is the app's own roles; the database
   refuses nobody (D2956).
 - A scheduler who is not an admin (there is none — D785).
-- Anything for a screen reader — spoken names or words (D3125: the app is not built for screen readers).
+- Anything for a screen reader — spoken names or words (D3162: the app is not built for screen readers).
 - Not built in U6, known: the guard rail's step KR (D2825 — report what it would change only as a note), the Transfer
   step (U7), a "Display" entry in the column, U8's browser tests.
 - Style and naming — unless it hides a fault; but see the tidiness note (§6).

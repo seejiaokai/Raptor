@@ -1,0 +1,21 @@
+/* [AL-LOOK] walker A — a read-only look at the Traffic window and the Inputs page as the scheduler (opened and closed, nothing saved) */
+import * as L from './alw-lib.mjs'
+L.log('alw-a-explore2 v1')
+const { b, p } = await L.world('D')
+await L.signIn(p)
+await L.weekDay(p, 0)
+const before = await p.evaluate(() => new Set([...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().width > 0).map(e => e)).size)
+await p.locator('#eWeek [data-air="0|0"]').first().click(); await L.wait(p, 700)
+const win = await p.evaluate(() => {
+  const dlg = [...document.querySelectorAll('[role=dialog], .modal, .sheet, .win, .pop')].filter(e => e.getBoundingClientRect().width > 0)
+  return dlg.map(d => ({ cls: d.className, html: d.outerHTML.replace(/\s+/g, ' ').slice(0, 3000) }))
+})
+L.log('traffic window', JSON.stringify(win))
+await L.pic(p, 'explore-traffic')
+await p.keyboard.press('Escape'); await L.wait(p, 400)
+await L.go(p, 'inputs')
+const inp = await p.evaluate(() => [...document.querySelectorAll('button, a, select, input')].filter(e => e.getBoundingClientRect().width > 0).map(e => e.tagName + ':' + (e.textContent || e.value || e.placeholder || '').trim().slice(0, 30) + ' [' + [...e.attributes].filter(a => a.name.startsWith('data-') || a.name === 'id').map(a => a.name + '=' + a.value).join(',') + ']').slice(0, 120))
+L.log('inputs page', inp.join(' || '))
+await L.pic(p, 'explore-inputs')
+L.log('errors', p.errs)
+await b.close()
