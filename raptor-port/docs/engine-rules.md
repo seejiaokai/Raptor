@@ -2941,7 +2941,8 @@ a half at a time (`date`, `am | pm | day`), never a total. Typing again only cor
 afresh (a save of either LVE box writes the whole row afresh).
 
 **How a leave's days are counted.** By the war's one charging rule (`engine/charge.ts chargedDays`: a weekend or holiday
-charges nothing, except a pilot's run of 15 or more days of LL / OL, 19 Sep 26), run on three stated sets of leave: the
+charges nothing, except a pilot's run of 15 or more days of LL / OL, 19 Sep 26 — and, once [LW-LEAVE-KINDS] is built,
+EL, MAT, NPM and ADL, which charge every day they are on, D3207), run on three stated sets of leave: the
 approved leave now, the approved leave of the snapshot, and the approved leave with the pending added (so a pending bid
 that lengthens a pilot's run past 15 days changes only War bal and Pending, never App bal). **A date no period covers is
 charged by the plain rule** — a weekday 1, a half .5, Saturday and Sunday 0, no holidays known (reading 17; before M5a
@@ -2996,7 +2997,7 @@ pending figure though the request still waits (reading 19, spec row 8). **"Taken
 approved LVE days charged on dates from 1 Jan of this year up to today (a leave ahead is not taken). **MED** = medical
 days (ATT C, HL, OML) this year up to today, calendar days, a half .5. **Days taken** (the Balances page, D1484) = for each
 column (LL, OL, OIL, CCL, FCL, PL, EL, CL, MED, CSE, OD), its days on dates inside the View period up to today, approved
-only — the leave kinds as charged (weekends free), **MED, CSE and OD as calendar days**, since none of them is charged
+only — the leave kinds as charged (weekends free; EL, MAT, NPM and ADL every day once D3207 is built), **MED, CSE and OD as calendar days**, since none of them is charged
 against a balance (a two-week course reads 14 — reading 20). The grid's second line beside a name is his LL and OL days in
 the View period, approved and pending, as charged (`annualUsedIn`).
 

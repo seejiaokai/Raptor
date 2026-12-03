@@ -54,45 +54,32 @@ button:focus-visible,.ch:focus-within{outline:2px solid var(--cy);outline-offset
 </head>
 <body>
 <main>
-<h1>New leave kinds: one question left</h1>
+<h1>New leave kinds: all answered</h1>
 <p class="sub">Marriage (MRL), maternity (MAT), no-pay maternity (NPM), shared parental (SPL) and adoption (ADL) leave. Nothing is built yet. Pictures are the real Balances page on a desktop, with the new kinds drawn in. Tap a picture to see it large.</p>
 
 <section class="now">
 <h2>Look at now</h2>
 <ol>
-<li><span class="tag">L3</span><a href="#l3">Which purple leave kinds count weekends in Days taken?</a> Recommend <b>A</b>: EL, MAT, NPM and ADL every day, the rest working days.</li>
+<li>Nothing open: every question on this page is answered.</li>
 </ol>
-<p class="later">Answered: L1 A, the built kinds go on trust too, only LVE keeps the amber; L2 A, tracking starts per person by typing a figure.</p>
+<p class="later">Answered: L1 A, the built kinds go on trust too, only LVE keeps the amber; L2 A, tracking starts per person by typing a figure; L3 A, CCL, FCL, PL, CL, MRL and SPL count working days, EL, MAT, NPM and ADL every day.</p>
 </section>
 
-<section class="card" id="l3">
-<h2><span class="tag">L3</span>Which purple leave kinds count weekends and public holidays in Days taken?</h2>
-<p class="ex"><b>Example:</b> Echo (WSO) is on maternity leave Mon 2 – Sun 29 Mar: 28 days on the calendar, 20 of them working days. Ridge (pilot) is on embarkation leave Fri 6 – Tue 10 Nov: 5 days, 3 working days.</p>
-<p class="ex"><b>Today:</b> CCL, FCL, PL, CL and EL all count working days only: weekends and public holidays are free. Medical, course and overseas duty already count every day.</p>
-<div class="choices">
-<label class="ch"><span class="hd"><input type="radio" name="L3" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
-<p>Two rules. CCL, FCL, PL, CL, MRL and SPL count working days, as today. EL, MAT, NPM and ADL count every day they are on, so Echo shows 28 (1) and Ridge 5 (2), as the official form counts them. Only EL changes from today.</p>
-<p class="cost">The later flexible days of maternity or adoption need nothing new: the days actually taken are filed one by one, so a Friday and a Monday count 2. Your policy pictures say this for all ten.</p>
-<figure><img src="img/t-d-L3-A.png" alt="Days taken: Echo's MAT 28 and Ridge's EL 5 marked"><figcaption>A: Echo 28 (1), Ridge 5 (2).</figcaption></figure></label>
-<label class="ch"><span class="hd"><input type="radio" name="L3" value="B"><span class="l">B</span></span>
-<p>All ten count working days, as leave does today. Echo shows 20 and Ridge 3: nothing changes, but maternity, adoption and EL will not match the official form.</p>
-<figure><img src="img/t-d-L3-B.png" alt="Days taken: Echo's MAT 20 and Ridge's EL 3 marked"><figcaption>B: Echo 20 (1), Ridge 3 (2).</figcaption></figure></label>
-</div>
-<p class="cost">A tracked balance comes down by the same count. Manning is not touched: a person on leave on a Saturday already counts away. The app will not try to follow a weekend duty roster. With A, EL changes your rule of 3 Sep that a weekend or public holiday costs nothing for a leave kind with a balance.</p>
-</section>
+
 
 <p class="later">Next round, after these: may someone on MAT, NPM, ADL or SPL still be planned on standby; who may take each kind; the new kinds' colour; and everyone seeing the code on the grid.</p>
 </main>
-<div class="reply"><span>Your reply:</span><code id="out">L3 A</code><button type="button" id="copy">Copy</button></div>
+
 <div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, large"><img id="zimg" src="img/t-d-L3-A.png" alt="The picture, large"></div>
 <button type="button" id="zoomx">Close</button>
 <script>
 {
-  const out = document.getElementById('out')
-  const upd = () => { out.textContent = ['L3'].map(n => n + ' ' + (document.querySelector(`input[name=${n}]:checked`)?.value || '?')).join(' · ') }
+  /* the reply line is gone while no question is open; it comes back with the next round's cards */
+  const out = document.getElementById('out'), copy = document.getElementById('copy')
+  const names = [...new Set([...document.querySelectorAll('input[type=radio]')].map(r => r.name))]
+  const upd = () => { if (out) out.textContent = names.map(n => n + ' ' + (document.querySelector(`input[name=${n}]:checked`)?.value || '?')).join(' · ') }
   document.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', upd))
-  const copy = document.getElementById('copy')
-  copy.addEventListener('click', async () => {
+  if (copy) copy.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(out.textContent); copy.textContent = 'Copied' } catch { copy.textContent = 'Select and copy' }
     setTimeout(() => { copy.textContent = 'Copy' }, 1800)
   })
