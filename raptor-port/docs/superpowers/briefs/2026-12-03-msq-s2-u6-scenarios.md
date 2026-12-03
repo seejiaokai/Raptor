@@ -67,7 +67,7 @@ Astra's design counts as blind is the host's to record (the reads-owed list).
   pictured, never PASS; where a reading is open, both sides pictured ("the reading's case — shown to him"). **RECORD** —
   no ruling, contract line, drawing or "as before U6" gives the answer: write exactly what the screen says, picture it.
 - **Not allowed:** the browser's developer tools or a storage write after the world is laid (D2955); the PC's own
-  clock. **Not in scope:** a scheduler who is not an admin (D785); anything for a screen reader (D3124, D3125); step KR
+  clock. **Not in scope:** a scheduler who is not an admin (D785); anything for a screen reader (D3161, D3162); step KR
   (D2825 — what KR would change is RECORD); Transfer (U7); a "Display" entry in the column; data already stored (D56).
 - **Drawings** (their look, never their numbers): `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/` (`s2-02-d-column`,
   `s2-03-*`, `j6-*`, `s2-06*` to `s2-11*`, `s2-34-*-lands`), `docs/mock/2026-12-02-msq-s2-u6-questions/`,
@@ -307,7 +307,7 @@ Signed in: Hunter, `jump142`; no row or window open.
   page moves down, no group folds**; RECORD exactly what each Space did. A group folded by Space after a mouse press is a
   FAIL. A pointer press never sends the keys to the heading.
 - Repeat with text selected first, and with grey jumps (`hun` typed). Picture whole focus rings, in the short column too.
-- SHOW HIM: the keys' destination; grey jumps still in the keys' reach. No spoken names (D3125).
+- SHOW HIM: the keys' destination; grey jumps still in the keys' reach. No spoken names (D3162).
 - Checks: R9, R10. Lessons: 3, 5, 14, 22, 23, 31, 32.
 
 **J17: the Add form stays open while jumping** [A11 + F25] — D (PC), P (iP), Q (SE200)

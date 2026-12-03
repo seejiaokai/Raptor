@@ -152,7 +152,7 @@ The following conventions apply to every scenario:
 
 **Presses → EXPECTED:** Tab through every jump; press Enter and, separately, Space → the target opens if folded, the reached heading receives keyboard focus, and the next Tab enters that group. Repeat People, whose heading is not a fold button. Press a jump by mouse, then Space as named in the build brief → the page moves down without folding a group; pointer activation must not send keyboard focus to the destination heading. Repeat with a prior text selection and with grey jumps. Picture complete focus outlines, including within the short left column. **SHOW HIM:** keyboard destination and grey-button reachability.
 
-**Checks:** R9, R10; D3125 excludes spoken checks. **Lessons:** 3, 5, 14, 22, 23, 31, 32.
+**Checks:** R9, R10; D3162 excludes spoken checks. **Lessons:** 3, 5, 14, 22, 23, 31, 32.
 
 **A16 · Search leaves grey places rather than rearranging the jumps**
 

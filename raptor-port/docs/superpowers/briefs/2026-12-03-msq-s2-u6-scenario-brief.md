@@ -121,7 +121,7 @@ the build make each ruled word cover that no reading names?
   What a person can do with the app's own controls stays a case. People take turns in one tab, signing out and in;
   two tabs never sync until a reload, so two admins at once cannot be walked — say which scenario needs it.
 - **D785:** a scheduler is always an admin — no scheduler who is not one.
-- **D3125:** nothing for a screen reader — no spoken names or words are checked anywhere.
+- **D3162:** nothing for a screen reader — no spoken names or words are checked anywhere.
 - **D2956:** who may do what is the app's own roles; the database refuses nobody.
 - Not built here, so not scenarios: the guard rail's step KR (D2825 — anything it would change is RECORD); the Transfer
   step (U7); U8's browser tests; a "Display" entry in the column; the bell section's pages.

@@ -62,7 +62,7 @@ top row's box re-pointed — `e2e/users-fit.spec.ts`, `scripts/drawcheck/specs/m
 measured from a part's foot, `relFoot`) and `selftest.mjs` (three cases for it).
 
 3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass B — Admin's left column and the list of jumps under "Users", the
-top row staying under the top bar; his D3102, D3104, D3124). **New:** `src/ui/UsersJumps.tsx` (the jumps part — the list,
+top row staying under the top bar; his D3102, D3104, D3161). **New:** `src/ui/UsersJumps.tsx` (the jumps part — the list,
 its hold, place, run and white; `useWide`; `useDeskTop`, the root's pad and the stuck row's hairline watcher),
 `src/ui/msq-s2-u6-page.test.tsx` (Pass B's tests), the measures `docs/mock/2026-12-03-msq-s2-u6-passB/` (`pb-measure.mjs`
 and its pictures). **Changed:** `src/ui/AdminPage.tsx` (the Users entry's card and the list's place, `CATS` exported, the

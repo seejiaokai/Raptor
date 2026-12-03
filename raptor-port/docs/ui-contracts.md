@@ -7429,7 +7429,7 @@ later post-in).
 
 **The jumps, Admin's left column and the pinned rows (S2's step U6, 3 Dec 26 — the brief
 `docs/superpowers/briefs/2026-12-02-msq-s2-u6-brief.md` §3 R1–R11, its build report `…/2026-12-03-msq-s2-u6-build-report.md`;
-his D2651, D2652 way A, D3102–D3104, D3124–D3126; `ui/usersfilter-model.ts` (the jumps' model), `ui/UsersJumps.tsx` (the
+his D2651, D2652 way A, D3102–D3104, D3161–D3126; `ui/usersfilter-model.ts` (the jumps' model), `ui/UsersJumps.tsx` (the
 one jumps part, two looks), `ui/AdminPage.tsx`, `ui/UsersPanel.tsx`, `ui/postout.css`, `ui/scheduler/15-admin-help.css`,
 `ui/UsersFilter.tsx`, `ui/kbscroll.ts`):**
 - **Which jumps (R1).** One for each of People, Outgoing, Incoming and "From other squadrons" that is on the page, in that
@@ -7442,7 +7442,7 @@ one jumps part, two looks), `ui/AdminPage.tsx`, `ui/UsersPanel.tsx`, `ui/postout
   window less the bar, 18 and the page's own 138 under the card). The Users entry stands in a card of its own, its button
   unchanged (class `adm-cat`, its words, `aria-current`); under it the list of jumps — on every Admin page, none lit while
   another page is open; a jump pressed there opens Users, then runs once Users is shown, never a scroll of a hidden page.
-  No list on a phone's width or a phone's first Admin screen. The list has no spoken name (D3124, D3125); the lit jump is
+  No list on a phone's width or a phone's first Admin screen. The list has no spoken name (D3161, D3162); the lit jump is
   marked current.
 - **A phone (R4 — D3126).** Under the search and Filter, above "+ Add a person" (full width, as before): one row of the
   app's filter chips. Its look is chosen from widths it measures, never the screen's: equal shares; else each as wide as

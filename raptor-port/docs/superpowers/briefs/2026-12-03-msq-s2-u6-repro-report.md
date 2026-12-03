@@ -17,7 +17,7 @@ I am Opus 5.5 (claude-opus-5-5).
 
 **What he would see for F4:** he presses "Incoming" on 142's Users page, then picks 149 at the top. 149's list appears with "Incoming" still highlighted in the left column, although 149's Incoming heading is far down the page and he never pressed anything on 149. The highlight moves to where he is only once he scrolls.
 
-Not re-tested, as the brief said: Astra 4 and 5 and the Opus/Fable mediums (fix round 2's F-E2 and F-P1). The exclusions in the brief (D56, D785, D3125, two real browser tabs) gave no findings here.
+Not re-tested, as the brief said: Astra 4 and 5 and the Opus/Fable mediums (fix round 2's F-E2 and F-P1). The exclusions in the brief (D56, D785, D3162, two real browser tabs) gave no findings here.
 
 **Commands to re-run:**
 ```

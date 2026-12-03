@@ -150,7 +150,7 @@ Read in the code:
   same browser's store, which is how every proof here, and the build's, stages it.
 - **A phone physically turned, and an iPhone at 200%:** the look's choice is a pure model; the counts it shows are the
   same jump counts proved above.
-- **Screen readers:** out of scope (D3125).
+- **Screen readers:** out of scope (D3162).
 
 ## Tidiness note (D489 — the changed lines only; filed for his ruling, never fixed here)
 

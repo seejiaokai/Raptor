@@ -211,9 +211,9 @@ before — not mine). Committed with this report.
 
 **Builder: Opus 5.5** (checked — the model this helper runs on), a fresh helper. From `1d6bf7c53` (D3101 and Pass A, the
 cards' mock folder merged in). Brief: §5 Pass B, §7 "Pass B", decisions 2–4; his answers A (D3102), B (D3103), C (D3104);
-Pass 0 §8 governing. **His D3124 (3 Dec 26, card 73: "I'm not building a screen reader function") came mid-pass**: the
+Pass 0 §8 governing. **His D3161 (3 Dec 26, card 73: "I'm not building a screen reader function") came mid-pass**: the
 list has no spoken name of its own — the stand-in constant ("In Users") I had added, its `aria-label` and its test were
-taken out; one line cites D3124 where the name stood. Stopped after Pass B, as asked; nothing pushed.
+taken out; one line cites D3161 where the name stood. Stopped after Pass B, as asked; nothing pushed.
 
 ### Status
 READY FOR INDEPENDENT REVIEW (as Pass B of U6 — the walk, the drawing check's U6 spec, the sweep and the four reads are
@@ -280,12 +280,12 @@ Admin pane's body instead and G3 stands unchanged (Readings 5). No `.adm-cat` re
 changed: the entry's button keeps its class and words, and the row's box at rest is where it was (measured below).
 
 ### Checks (from `raptor-port/`, one file or one path-filtered set at a time — never the full suite)
-- `msq-s2-u6-page`: **52 passed** (D3124 took the name check out of one test — it is now a test of the list without a
+- `msq-s2-u6-page`: **52 passed** (D3161 took the name check out of one test — it is now a test of the list without a
   name; the count is unchanged).
 - Every `msq-s2-*` in `state/` and `ui/` (path filter, 69 files with the new one): **1,656 passed, 1 skipped** — the same
-  after the mark moved and D3124.
+  after the mark moved and D3161.
 - §8's other readers (the 18 names as path filters — 21 files): **789 passed, 1 failed (G3, above), 6 todo** on the first
-  build; after the mark moved and D3124: **790 passed, 6 todo**.
+  build; after the mark moved and D3161: **790 passed, 6 todo**.
 - `npx tsc -b`: clean (exit 0). `npm run lint:changed -- --base HEAD --include-untracked`: "no new finding" (one
   `only-export-components` kept with its reason: `CATS`, read by its test; an effect's cleanup and a hold that follows a
   prop, both flagged, reshaped to the app's own patterns rather than silenced).
@@ -357,7 +357,7 @@ The phone's pinned rows, its font and the spring are Pass C's.
    card, so nothing changes to the eye and nothing of the form is covered.
 9. **The run's time is the browser's own** (R5): Chromium takes about 1 s for a run of 3,000px and 0.2 s for a short one;
    WebKit about 0.2 s — not the film's 0.6 s. Said for his look.
-10. **D3124:** the list is a plain list with no name; the lit jump is still marked current (`aria-current`), as R2 had it.
+10. **D3161:** the list is a plain list with no name; the lit jump is still marked current (`aria-current`), as R2 had it.
 
 ### Ten-line summary (Pass B)
 1. Admin's left column stays put on every Admin page, scrolling inside itself only where it is taller than the room.
@@ -371,7 +371,7 @@ The phone's pinned rows, its font and the spring are Pass C's.
 7. A jump pressed on another Admin page opens Users and only then runs.
 8. 52 new tests (47 seen failing first, 5 pins named); every `msq-s2-*` and the 18 readers green; type and code checks clean.
 9. Measured on his PC's size, at 150% and on WebKit on its side: no leak under the band, every heading stopping on the line.
-10. D3124 taken in: no spoken name for the list. Nothing pushed; the walk and the four reads still to come.
+10. D3161 taken in: no spoken name for the list. Nothing pushed; the walk and the four reads still to come.
 
 ---
 
@@ -379,7 +379,7 @@ The phone's pinned rows, its font and the spring are Pass C's.
 
 **Builder: Opus 5.5** (checked — the model this helper runs on), a fresh helper. From `cb06ceee9` (D3101, Pass A, Pass B, the
 brief's head with his answers of 3 Dec). Brief: §5 Pass C1, §7 "Pass C1", decision 6 as Pass 0 §8 answer 1 confirmed it,
-R4 with his **D3126** (card 70: two rows of two, then one to a row — the fourth look) and **D3125** (no spoken names or
+R4 with his **D3126** (card 70: two rows of two, then one to a row — the fourth look) and **D3162** (no spoken names or
 words: §7's "the fourth with its full name for a screen reader" is void, and none was written). Not pinned — that is C2's.
 Stopped after Pass C1, as asked; nothing pushed.
 
@@ -424,7 +424,7 @@ four reads are later steps).
 - **`src/ui/msq-s2-u6-page.test.tsx` — 21 new (now 73), and one of Pass B's re-pointed:**
   - *Where the row stands:* the jumps' row inside the wrapper with the search row, "+ Add a person" after the wrapper,
     outside it, no list in the column; four buttons with §4's phone words, each count its heading's, the app's chip, no
-    spoken name on any (D3125), "People" lit at the top; three when nobody is leaving; two when nobody is leaving or
+    spoken name on any (D3162), "People" lit at the top; three when nobody is leaving; two when nobody is leaving or
     arriving; the Add form open — the button gone, the jumps there, the wrapper the top row's last part; a press on the
     phone's "Incoming" — its heading asked into view, the jump lit (the same part as the desktop's).
   - *The looks, by the widths handed to the row (the measuring stubbed):* the seven looks, one case each; **judged again
@@ -619,7 +619,7 @@ browser draws it as a smaller window at a higher density), a finger's tap on a j
 
 **Builder: Opus 5.5** (checked — the model this helper runs on), a fresh helper, unattended (the night run). From `aecc0b9be`
 (D3101, Passes A, B, C1). Brief: §5 Pass C2, §7 "Pass C2", §3 R5, R8, R10; Pass 0 §3 S, F, P, K, R, §4 and **§8 the
-coordinator's answers 1, 2, 5, 9**; his D3125 (no spoken words — none written). Stopped at the brief's own stop point: built,
+coordinator's answers 1, 2, 5, 9**; his D3162 (no spoken words — none written). Stopped at the brief's own stop point: built,
 tests first, the first leak check run — **the drawing check, the timed runs and the measured scroll are not done** (the
 coordinator answers first). Nothing pushed.
 
@@ -972,7 +972,7 @@ pinch, the fit in Apple's font, Safari's real page zoom, and the spring at the p
 **Builder: Opus 5.5** (checked — the model this helper runs on), a fresh helper, unattended (the night run). From `ba987a288`
 (D3101, Passes A, B, C1, C2; S2's newest records merged in). Brief: the U6 brief's head (his answers of 2 and 3 Dec), §4, §8;
 Pass 0 §1 items 7 and 9, §4's table, §8 answer 7; the full rows of D3097–D3100, D3127, D3128, D3081, D2328, D2211, D3096,
-D3125. Each lead its own commit, tests first. Nothing pushed.
+D3162. Each lead its own commit, tests first. Nothing pushed.
 
 ### Status
 READY FOR INDEPENDENT REVIEW (as Pass E of U6 — U6's WALK check and the four reads of the finished code are still owed).
@@ -1118,7 +1118,7 @@ their size, deferred under D29 — `OUTSTANDING.md` 3,889 lines against 3,550, a
   and their words, the column on every Admin page (D3104), the phone's row and its looks (D3126), a press, the white, the lit
   jump (D3103's interim as answered), a search, the keys, what stays put (D3102) and the one stopping rule (the root's pad), the
   Filter panel measuring its own room, the keys' lift's ceiling at a root pad, his answered leads as built (D3097–D3101,
-  D3127, D3128), the builder's calls named, its pins. No spoken names (D3125) — no line about a screen reader.
+  D3127, D3128), the builder's calls named, its pins. No spoken names (D3162) — no line about a screen reader.
 - **`docs/feature-impact.md` §4 (the drift-seams):** one line — a new group joins the model's one `order` and so gets or is
   denied a jump; the column drawn from one list; anything pinned on Admin counts itself once in the root's pad and goes through
   the leak sweep; one count-as-of-today reader for Squadrons and the headings.
