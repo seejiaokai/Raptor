@@ -135,7 +135,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [OIL-EARN-BOARD-TIDY] — the three code reads' tidiness notes on the OIL Earn board change (D489), filed not fixed.
 
 **Leave War**
-- [DOC-ONE-BUTTON] — his D3048 (2 Dec 26), D3126 (3 Dec 26): one Document button beside Remarks everywhere, as wide as Pick a range (up-arrow "Add"; paperclip and number, D3127); the viewer gains Add and Remove, a puck, the code's box and Previous / Next (D3137, D3138, D3151–D3153), its bottom rows symmetrical (D3155); drawings for his look first; not built.
+- [DOC-ONE-BUTTON] — his D3048 (2 Dec 26), D3126 (3 Dec 26): one Document button beside Remarks everywhere, as wide as Pick a range (up-arrow "Add"; paperclip and number, D3127); the viewer gains Add and Remove, a puck, the code's box and Previous / Next (D3137, D3138, D3151–D3153); drawings for his look first; not built.
 - [CAL-DAY-DOTS] — his D3039 (1 Dec 26): a tiny coloured dot under each held day on the small calendar (Pick a range, an input's window), half a dot for a half day — drawn and approved; a day with overlapping inputs shows a dot for each (D3041); not built.
 - [LEAVE-CHANGE-STARTS-CLEAN] — his D3037 (1 Dec 26): any change to a leave removes its remarks and Document, warned first; the grid's Move and the Inputs window's date change keep them today — drawn first; not built.
 - [LW-OLD-FINDS-226] — five older Leave War faults chat 226's walk and reads found (Away line's run sum, lit silent Undo after a Delete, the midnight ring, a press outside an Inputs window, a member keeping the war-approved mark); not built.
