@@ -2252,3 +2252,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Three runs were spent on three faults, each found only by opening the pictures. (1) Order numbers pinned to the screen were placed, then the list was scrolled into view, so the numbers were left behind and the picture showed none. (2) Sample PDF files drew as blank white pages in the headless browser, so stepping from file 1 to file 2 looked like nothing changed; a sample picture made from a screenshot of the app showed the app inside itself. (3) A marker attribute set on a line in one step was still on the page in the next, so the next step pressed the old line and opened the wrong person's input.
 **Suggested improvement:** In any drawing script: scroll first, then place screen-pinned marks; make every sample file a small picture that says on its face what it is and whose; clear step markers from the whole page, not only from the list in hand; and check each window's own title against the person the step expected, logging a mismatch.
 **Principle:** A drawing that shows a sequence must prove each step changed what it claims to: give each sample a visible identity and check the screen's own words after every step, so a silent misstep shows in the log rather than in the reviewer's eye.
+
+### Observation 1169: Measure a "never moves" claim on the screen, not inside the box
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 245, redrawing G (the file window) so Next never moves (numbered past 1166–1168, held by other open branches)
+**Skill:** impeccable
+**Type:** open-source
+**Phase/Area:** harden / measuring a drawing's stability
+
+**Issue:** The earlier drawing measured Next's place relative to the window's own corner. The window is centred on the screen and changed height between steps, so the whole window, Next with it, moved on the screen while the measure said nothing moved; a design review found it from the picture heights. After the fix, a second measure (the file's box, not only the button) caught that the space kept for a missing line was 10 points short.
+**Suggested improvement:** In harden (and any drawing script that claims a control stays put): record each step's position in screen coordinates, together with the container's top and height and the main content box's top, and print one line per visit saying whether any of them changed; fail the claim on any change.
+**Principle:** A claim that something does not move is about where the user's finger or eye lands, so measure it against the screen, and measure the neighbours that frame it too; a position relative to a parent that itself moves proves nothing.

@@ -40,6 +40,22 @@ const CSS = `
 .g-card::after{content:"";position:absolute;bottom:-6px;left:var(--pt,40px);width:10px;height:10px;background:#1e252e;border-right:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14);transform:rotate(45deg)}
 /* the one Document button (D3126, D3127, D3135), as draw-one.mjs VARIANT=clip draws it; Q4: no paperclip beside Delete */
 [data-testid="inped-docview"]{display:none !important}
+/* chat 245 — the critique's P1 (critique-243.md): ONE height for the whole visit, so Next never moves. The window takes the
+   box's own most (80% of the screen) every time; the file area takes the slack, the file fitted inside it; the lines above
+   it keep their places even when empty: the line under the title one line, "Placed by" one line, the "‹ 1 of 3 ›" row's
+   place kept with a single file */
+#docViewPop .docviewbox{height:80vh;max-height:80vh;display:flex;flex-direction:column;overflow:hidden}
+#docViewPop .airpop-head,#docViewPop .airpop-foot{flex:0 0 auto}
+#docViewPop .docview-body{flex:1 1 auto;min-height:0;overflow:hidden}
+#docViewPop .docview-sub,#docViewPop .docview-placed{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto}
+#docViewPop .docview-sub{min-height:16px;line-height:16px}
+#docViewPop .docview-placed{height:15px;line-height:15px}
+#docViewPop .docview-nav{flex:0 0 auto;height:var(--g-nav-h,30px)}
+#docViewPop .docview-img,#docViewPop .docview-frame,#docViewPop .docview-none{flex:1 1 0;min-height:0;max-height:none;height:auto;width:100%;box-sizing:border-box}
+#docViewPop .docview-img{object-fit:contain}
+#docViewPop .docview-none{display:flex;align-items:center;justify-content:center;border:1px dashed var(--edge);border-radius:10px}
+#docViewPop .docview-body:not(:has(.docview-placed)) > .vn-sub{margin-bottom:33px}
+#docViewPop .docview-body:not(:has(.docview-nav)) > :is(.docview-img,.docview-frame,.docview-none){margin-top:calc(var(--g-nav-h,30px) + 10px)}
 .d1-btn{justify-content:center;flex:0 0 auto !important;white-space:nowrap;height:30px;min-height:30px;padding-top:0;padding-bottom:0;box-sizing:border-box;align-self:flex-start}
 .inped-rmk .d1-btn{margin-left:8px}
 .bp-words{align-items:flex-start !important;flex-wrap:nowrap !important}
@@ -111,6 +127,7 @@ async function shot(p, name, sels, { pad = 8, all = false } = {}) {
 }
 const VIEW = '#docViewPop .docviewbox'
 async function step(name, fn) {
+  FLOW = name.split(' ')[0]
   console.log(`\n== ${name}`)
   try { await fn() } catch (e) { console.log('  STEP FAILED', name, String(e.message || e).split('\n')[0]); notes.push(`${name}-${DEV}: FAILED ${String(e.message || e).split('\n')[0]}`); for (let i = 0; i < 3; i++) await CUR?.keyboard.press('Escape').catch(() => {}) }
 }
@@ -149,6 +166,8 @@ async function gTitle(p, pid) {
     let rest = ''
     if (a && b && (a.m !== b.m || a.d !== b.d)) { const n = a.m === b.m ? b.d - a.d + 1 : 0; rest = (a.m === b.m ? `${a.d}–${b.d} ${MON[b.m]}` : `${a.d} ${MON[a.m]} – ${b.d} ${MON[b.m]}`) + (n ? ` · ${n} days` : '') }
     else if (a) rest = `${a.d} ${MON[a.m]} · 1 day`
+    /* the pager row's height, measured from the app's own button, so its place is kept with a single file */
+    { const box = document.querySelector('#docViewPop .docviewbox'), pb = document.createElement('button'); pb.className = 'abtn'; pb.textContent = '‹'; pb.style.cssText = 'position:absolute;visibility:hidden'; box.appendChild(pb); box.style.setProperty('--g-nav-h', Math.ceil(pb.getBoundingClientRect().height) + 'px'); pb.remove() }
     const t = document.createElement('b'); t.className = 'vn-title'
     const w = document.createElement('span'); if (html) w.innerHTML = html; else w.textContent = who
     const bx = document.createElement('span'); bx.className = 'vn-box' + (code === 'LL' ? ' k-ll' : ''); bx.textContent = code
@@ -199,14 +218,18 @@ async function gFoot(p, sit, { k = 1, n = 1, card = false } = {}) {
       c.style.left = (rr.left - 11) + 'px'; c.style.top = (rr.top - cr.height - 10) + 'px'; c.style.setProperty('--pt', (rr.width / 2 + 6) + 'px')
     }
     const box = R(document.querySelector('#docViewPop .docviewbox'))
-    return { w, h, nextX: nav ? Math.round(R(next).left - box.left) : null, nextY: nav ? Math.round(R(next).top - box.top) : null }
+    /* on the SCREEN, not inside the window: the window itself must not move either */
+    const fileEl = document.querySelector('#docViewPop :is(.docview-img,.docview-frame,.docview-none)')
+    return { w, h, fileTop: fileEl ? Math.round(R(fileEl).top - box.top) : null, boxTop: Math.round(box.top), boxH: Math.round(box.height), nextX: nav ? Math.round(R(next).left) : null, nextY: nav ? Math.round(R(next).top) : null }
   }, [sit, k, n, card, PHONE])
 }
 /* whose input the window shows, read from its own title */
 const NAMES = { Cutter: CUT, Dash: DASH, Diesel: DIESEL, Ranger: RAN, Ghost: GHOST }
 const whoOf = async p => NAMES[(await vfacts(p)).title.split(' · ')[0]] || null
+const NEXTS = []
+let FLOW = ''
 async function gDraw(p, pid, sit, o = {}) {
-  const seen = await whoOf(p); if (seen && seen !== pid) { note('g', `WRONG INPUT: expected ${pid}, the window shows ${seen}`); pid = seen } await gTitle(p, pid); const f = await gFoot(p, sit, o); note('g', JSON.stringify({ sit, ...o, ...f, ...(await vfacts(p)) })); return f }
+  const seen = await whoOf(p); if (seen && seen !== pid) { note('g', `WRONG INPUT: expected ${pid}, the window shows ${seen}`); pid = seen } await gTitle(p, pid); const f = await gFoot(p, sit, o); const vf = await vfacts(p); NEXTS.push({ flow: FLOW, who: vf.title.split(' · ')[0], file: vf.count, ...f }); note('g', JSON.stringify({ sit, ...o, ...f, ...vf })); return f }
 
 /* the one Document button, drawn in place of the window's file chips (draw-one.mjs's A, VARIANT=clip) */
 const CLIP_SVG = '<svg class="btnglyph" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>'
@@ -488,6 +511,16 @@ try {
 } catch (e) { console.log('FAILED', String(e.message || e).split('\n')[0]) }
 finally {
   writeFileSync(path.join(IMG, `facts-${DEV}.json`), JSON.stringify({ pics, notes, errs }, null, 1))
+  /* the measure (chat 245): within each flow the window and Next stay put on the screen at every step */
+  const byFlow = {}; for (const x of NEXTS) (byFlow[x.flow] ||= []).push(x)
+  const still = {}
+  for (const [fl, xs] of Object.entries(byFlow)) {
+    const nav = xs.filter(x => x.nextX !== null)
+    const same = k => new Set((k.startsWith('next') ? nav : xs).map(x => x[k])).size <= 1
+    still[fl] = { unmoved: ['boxTop', 'boxH', 'nextX', 'nextY', 'fileTop'].every(same), steps: xs.map(x => `${x.who} ${x.file ? 'file ' + x.file : '1 file'}: window top ${x.boxTop} tall ${x.boxH}, file box ${x.fileTop} down it, Next at ${x.nextX},${x.nextY}`) }
+    console.log('MEASURE', fl, still[fl].unmoved ? 'NEXT NEVER MOVES' : 'MOVED'); still[fl].steps.forEach(l => console.log('   ', l))
+  }
+  writeFileSync(path.join(IMG, `measure-${DEV}.json`), JSON.stringify(still, null, 1))
   console.log('pictures:', pics.length, '| errors:', errs.length, errs.slice(0, 6))
   await browser.close()
 }

@@ -67,19 +67,29 @@ body.dev-p .d, body.dev-d .p { display: none; }
 <div class="q now">
   <b>What to look at now: your answers, each with my recommendation</b>
   <ul>
+    <li class="fresh"><span class="tag-new">New</span><b>Fixed, as you asked first:</b> Next no longer moves. The window now keeps one height for the whole visit, so Next stays on the same spot from Cutter to Dash, after a removal, and on to Diesel. <a href="#still">See it</a></li>
+    <li class="fresh"><span class="tag-new">New</span><b>L</b>: one rule for keeping a change: kept at once everywhere, Remove always asks first? <span class="rec">Recommended: yes.</span> <a href="#ql">L</a></li>
+    <li class="fresh"><span class="tag-new">New</span><b>M</b>: Approve and Refuse inside the file window on Approvals, now or later? <span class="rec">Recommended: later.</span> <a href="#qm">M</a></li>
     <li><b>G</b>: build the file window this way, as the steps below show? <span class="rec">Recommended: yes.</span> <a href="#qg">G</a></li>
-    <li class="fresh"><span class="tag-new">New</span><b>H</b>: swipe sideways on a file to go to the leave’s next file? <span class="rec">Recommended: yes.</span> <a href="#qh">H</a></li>
-    <li class="fresh"><span class="tag-new">New</span><b>J</b>: Previous and Next on every list, and never in a window opened from one entry? <span class="rec">Recommended: yes.</span> <a href="#qj">J</a></li>
-    <li class="fresh"><span class="tag-new">New</span><b>K</b>: on My leave, a member’s own leaves carry Remove, Edit input and ＋ Add? <span class="rec">Recommended: yes.</span> <a href="#qk">K</a></li>
+    <li><b>H</b>: swipe sideways on a file to go to the leave’s next file? <span class="rec">Recommended: yes.</span> <a href="#qh">H</a></li>
+    <li><b>J</b>: Previous and Next on every list, and never in a window opened from one entry? <span class="rec">Recommended: yes.</span> <a href="#qj">J</a></li>
+    <li><b>K</b>: on My leave, a member’s own leaves carry Remove, Edit input and ＋ Add? <span class="rec">Recommended: yes.</span> <a href="#qk">K</a></li>
     <li><b>Q1</b>: the words “＋ Add” and “Remove”. <b>Q3</b>: Remove asks first only where nothing has a Save. <b>E</b>: keep “Edit input”. <b>Q4</b>: no paperclip beside Delete (<a href="#own">drawn in step 1 of B</a>).</li>
   </ul>
-  <p>“All as recommended” means yes to all of these.</p>
+  <p>“All as recommended” means yes to all of these, and M later.</p>
 </div>
 
 <div class="sw" role="group" aria-label="Pictures for">
   <button type="button" id="swP" aria-pressed="true">Phone</button>
   <button type="button" id="swD" aria-pressed="false">Desktop</button>
   <span>The same steps, drawn at each size</span>
+</div>
+
+<div class="flow fresh" id="still">
+  <h3><span class="tag-new">New</span>Next stays put: the window keeps one height</h3>
+  <p class="when">Before, the window grew and shrank with what it held (the “‹ 1 of 3 ›” row only with two or more files, the “Placed by” line only in some places). On a phone, after Saber removed Dash’s second file, the window got shorter and Next jumped about 37 points. Now the window is always the same height; the file’s box takes up the difference, and the lines above it keep their places even when they are empty.</p>
+  <div class="steps" data-s="f1-04-dash:1. Dash’s leave with 2 files: “‹ 1 of 2 ›” shown.|f1-06-dash-after-remove:2. After the removal, 1 file: the “‹ 1 of 2 ›” row is gone, but its space is kept. The window, the file’s box and Next have not moved."></div>
+  <p>Measured on every step of every page above, on a phone and a desktop: the window, the file’s box and Next stay on exactly the same spot through each visit.</p>
 </div>
 
 <h2>Who Next goes to</h2>
@@ -98,7 +108,7 @@ body.dev-p .d, body.dev-d .p { display: none; }
 </div>
 
 <div class="flow" id="cal">
-  <h3>C. From the Inputs calendar: one day’s inputs <span class="tag-new">New</span>(J)</h3>
+  <h3>C. From the Inputs calendar: one day’s inputs (J)</h3>
   <p class="when">Opened from a day, Previous and Next go only through that day’s inputs with files.</p>
   <div class="steps" data-s="f4-01-day:1. Thu 3 Dec opened: 1 Cutter, 2 Dash. Ghost has no file and is skipped.|f4-02-first:2. Cutter’s paperclip: Input 1 of 2.|f4-03-second:3. Next ›: Dash, Input 2 of 2, Next greyed."></div>
 </div>
@@ -116,7 +126,7 @@ body.dev-p .d, body.dev-d .p { display: none; }
 </div>
 
 <div class="flow" id="mine">
-  <h3>F. Ranger’s My leave <span class="tag-new">New</span>(J and K)</h3>
+  <h3>F. Ranger’s My leave (J and K)</h3>
   <p class="when">His own list: Previous and Next through his leaves that have files.</p>
   <div class="steps" data-s="f7-01-my-leave:1. My leave: his two December leaves have files, 1 and 2. His earlier leaves have none.|f7-02-first:2. His 21 Dec leave: Input 1 of 2. They are his own leaves, so Remove, Edit input and ＋ Add are there; Edit input opens that leave’s own window on the Leave War."></div>
 </div>
@@ -128,25 +138,38 @@ body.dev-p .d, body.dev-d .p { display: none; }
     <li>One file window everywhere. Each button is there only for whoever may use it. No Close button: the ✕ at the top, or a tap outside, closes it.</li>
     <li>Remove on the left, ＋ Add on the right, as the input’s own window has Delete on the left and Save on the right.</li>
     <li>On a phone, ‹ Previous · Input 8 of 9 · Next › is the bottom row, so Next never moves under your thumb. On a desktop, one row: Remove left, Previous and Next in the middle, Edit input and ＋ Add right.</li>
+    <li class="fresh"><span class="tag-new">New</span>The window keeps one height for the whole visit, so Next stays on the same spot from one input to the next (<a href="#still">shown above</a>).</li>
     <li>Where a Save is behind the window (B), Save keeps a change and Cancel puts it back, and Remove asks nothing. Where there is none (A, E, F), the change is kept at once and Remove asks “Remove this file?” first.</li>
     <li>After Edit input, Save or Cancel brings you back to the file window on the same input (A, step 7).</li>
   </ul>
   <p>Not yet checked: whether the top bar’s Undo brings a removed file back. The question at Remove keeps it safe either way.</p>
   <p class="rec">Recommended: yes.</p></div>
 
-<div class="q fresh" id="qh"><span class="tag-new">New</span><span class="num">H</span><b>Swipe sideways on a file to go to the same leave’s next file?</b>
+<div class="q fresh" id="ql"><span class="tag-new">New</span><span class="num">L</span><b>One rule for keeping a change: kept at once everywhere, and Remove always asks first?</b>
+  <p><b>When:</b> Saber removes a wrong letter, sometimes from the Inputs list (<a href="#list">A, step 5</a>) and sometimes from inside Cutter’s own window (<a href="#own">B, step 3</a>). A few times a week.</p>
+  <p><b>Today’s drawing (G) has two ways that look the same:</b> from a list or the Leave War, a removal is kept at once and Remove asks first; from inside an input’s own window, Remove asks nothing and the removal waits for that window’s Save, so Cancel puts the file back. The window gives no sign which way it is working.</p>
+  <p><b>Yes, one rule:</b> a file added or removed is kept the moment you do it, wherever you are, and Remove always asks “Remove this file?” first. You never have to remember which window you came from. What changes: Cancel in an input’s own window no longer brings a removed file back (it still undoes the dates and the other boxes); the question at Remove is the safety instead. This replaces Q3 and G’s fourth point.</p>
+  <p><b>No:</b> keep G’s two ways, as drawn.</p>
+  <p class="rec">Recommended: yes, one rule.</p></div>
+
+<div class="q fresh" id="qm"><span class="tag-new">New</span><span class="num">M</span><b>Approve and Refuse inside the file window on Approvals: now, or as a question of its own later?</b>
+  <p><b>When:</b> an approver works down 20 waiting leaves, opening each one’s letter before approving it (<a href="#appr">D</a>).</p>
+  <p>Today they open the letter, close the window, find the line again and press Approve, 20 times over. With the buttons inside, Refuse on the left and Approve on the right, Approve would move straight on to the next leave. It changes how leave gets approved, so it needs its own drawing and its own check of who may approve what.</p>
+  <p class="rec">Recommended: later, as its own question once the file window is built.</p></div>
+
+<div class="q" id="qh"><span class="num">H</span><b>Swipe sideways on a file to go to the same leave’s next file?</b>
   <p><b>When:</b> Saber, on his phone, is on Cutter’s leave with three files (A, steps 2 and 3).</p>
   <p>A swipe does what the arrows “‹ 1 of 3 ›” do. It stops at the last file of that leave; it never moves on to another person’s leave without you seeing it happen. Next at the bottom does that. On a computer the ← and → keys do the same (my addition).</p>
   <p><b>One limit, checked on your iPhone at the build:</b> a photo swipes. A PDF may catch the finger itself to scroll its pages; the arrows still work there.</p>
   <p class="rec">Recommended: yes.</p></div>
 
-<div class="q fresh" id="qj"><span class="tag-new">New</span><span class="num">J</span><b>Previous and Next on every list, and never in a window opened from one entry?</b>
+<div class="q" id="qj"><span class="num">J</span><b>Previous and Next on every list, and never in a window opened from one entry?</b>
   <p><b>When:</b> whenever someone opens a file from a list and wants the next one without closing.</p>
   <p><b>Already ruled:</b> the Inputs list and Approvals. <b>Added by this question:</b> the Inputs calendar’s day (C), My leave (F), the window a scheduler opens by tapping a person’s name on the Leave War, and the Leave War’s day list, each through its own inputs with files. <b>Never:</b> an input’s own window (B), a leave’s own window (E), a box on the grid. Where only one input in a list has a file, Previous and Next are hidden, as today the top arrows are hidden for a single file.</p>
   <p>The Medical page comes to you with its own question.</p>
   <p class="rec">Recommended: yes.</p></div>
 
-<div class="q fresh" id="qk"><span class="tag-new">New</span><span class="num">K</span><b>On My leave, a member’s own leaves carry Remove, Edit input and ＋ Add?</b>
+<div class="q" id="qk"><span class="num">K</span><b>On My leave, a member’s own leaves carry Remove, Edit input and ＋ Add?</b>
   <p><b>When:</b> Ranger looks through his own leaves on My leave and finds a wrong file on one (F, step 2).</p>
   <p>He may already change his own leave’s files in its own window (E). G puts each button where the person may use it, so his own leaves get the same three buttons here, and Edit input opens that leave’s own window. Other people’s leaves, anywhere, get only Previous and Next.</p>
   <p class="rec">Recommended: yes.</p></div>
@@ -162,7 +185,6 @@ body.dev-p .d, body.dev-d .p { display: none; }
 
 <h2>Already settled</h2>
 <p class="settled">The one Document button: “Add” with the up-arrow before any file, a green paperclip and the number once there are files, as wide as “Pick a range”. Every place that only shows files: the paperclip with the number. The file window’s top line: the person’s puck, the code as its coloured box, the dates and the number of days (“1–3 Dec · 3 days”). Previous and Next from the Inputs list and Approvals. Replaced by G and no longer on this page: D, S, F, and the A / B / C places for the two buttons; they stay in the project’s records.</p>
-<p class="settled"><b>For later, not asked now:</b> Fable noticed that an approver opens a file to check a leave, then has to close it and find the line again to approve. Whether Approve belongs in the file window is a separate question.</p>
 <p class="lede">The sample files (“Leave form”, “Appointment slip”, “Medical certificate”) are pictures made for the drawing. The yellow numbers and dashed rings are my markers, not part of the app.</p>
 </div>
 
