@@ -182,9 +182,11 @@ for (const stage of ['main', 'l1b', 'l3']) {
       let a = td
       for (const k of NEW) {
         const c = td.cloneNode(true); c.removeAttribute('data-testid'); c.classList.add('nk', 'nk-' + k)
-        if (k === 'MAT' && r.textContent.includes('Echo')) { c.textContent = n; c.classList.add('col247') }
+        if (k === 'MAT' && r.textContent.includes('Echo')) { c.textContent = n.mat; c.classList.add('col247') }
         a.after(c); a = c
       }
+      // Ridge's EL of Fri 6 – Tue 10 Nov 26: 3 working days today, 5 if EL counts every day
+      if (r.textContent.includes('Ridge')) { const el = r.querySelector('[data-testid^="bal-taken-EL-"]'); el.textContent = n.el; el.classList.add('el247') }
     }
   }, n)
   const clipT = () => w.page.evaluate(() => {
@@ -193,10 +195,14 @@ for (const stage of ['main', 'l1b', 'l3']) {
     const last = [...document.querySelectorAll('tr.h2 th')].filter(th => th.textContent.trim() === 'OD')[0].getBoundingClientRect()
     return { x: Math.max(0, t.left - 6), y: t.top - 6, width: last.right - t.left + 30, height: echo.bottom - t.top + 12 }
   })
-  for (const [n, nm] of [['84', 'L3-A'], ['60', 'L3-B']]) {
+  // his widened L3 (4 Dec 26, all ten purple kinds): Echo's MAT of Mon 2 – Sun 29 Mar 26 (28 days, 20 working days) and
+  // Ridge's EL of Fri 6 – Tue 10 Nov 26 (5 days, 3 working days); no holiday in the app's list falls on either
+  for (const [n, nm] of [[{ mat: '28', el: '5' }, 'L3-A'], [{ mat: '20', el: '3' }, 'L3-B']]) {
     await takenWith(n)
     await mark(w, ['.col247'], '1')
+    await mark(w, ['.el247'], '2')
     await shot(w, nm, await clipT()); await unmark(w); await clean()
+    await w.page.evaluate(() => document.querySelectorAll('.el247').forEach(e => e.classList.remove('el247')))
   }
   }
   if (w.errs.length) console.log(w.pre, 'errors:', w.errs.join(' | '))
