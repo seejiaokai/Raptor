@@ -13,19 +13,23 @@
 import * as L from '../../../../scripts/handpass/alw-lib.mjs'
 import path from 'node:path'
 const OUT = path.resolve('docs/mock/2026-12-03-sel-jump/fable/img')
-console.log('draw-recommended: no "Changed in", the selectors matching (D3129)')
+/* HP / HD: the AL buttons' height on a phone / a PC (28 / 22 as drawn for D3124); PRE: the pictures' prefix. His question
+   of 3 Dec 26 ("could we make the AL buttons at the top thinner vertically") is drawn with HP=22 HD=18 PRE=thin22 and
+   HP=20 HD=16 PRE=thin20. */
+const HP = +(process.env.HP || 28), HD = +(process.env.HD || 22), PRE = process.env.PRE || 'rec'
+console.log('draw-recommended: no "Changed in", the selectors matching (D3129); AL buttons', HP, '/', HD, 'tall; prefix', PRE)
 L.SIZES.D.opts.deviceScaleFactor = 2
 const DI = 0
 const KS = ['font', 'letterSpacing', 'color', 'background', 'borderWidth', 'borderStyle', 'borderColor', 'borderRadius', 'padding', 'lineHeight', 'display', 'alignItems', 'gap', 'whiteSpace', 'textTransform', 'opacity', 'boxShadow', 'maxWidth']
 const sect = w => `#${w}Week section.day[data-day="${DI}"]`
 
 /* the AL buttons as draw-final (D3124), the words "Changed in" left off (29 A) */
-const defTags = p => p.evaluate(() => {
+const defTags = p => p.evaluate(([HP, HD]) => {
   window.__tags = (sec, phone, N, picked) => {
     const key = sec.querySelector('.alkey'), head = key.querySelector('.alk-h')
     if (!key.querySelector('.alk.w')) { const w = document.createElement('span'); w.className = 'alk w'; w.dataset.aln = String(N + 1); w.textContent = 'AL' + (N + 1) + ' waiting'; key.appendChild(w) }
     const og = document.createElement('span'); og.className = 'alk'; og.textContent = 'ORIG'; og.style.color = 'var(--ink-2,#aeb7c4)'; key.insertBefore(og, head)
-    const H = phone ? 28 : 22, W = phone ? 36 : 30
+    const H = phone ? HP : HD, W = phone ? 36 : 30
     key.style.gap = phone ? '6px' : '5px 6px'; key.style.paddingTop = key.style.paddingBottom = phone ? '7px' : '5px'
     for (const t of key.querySelectorAll('.alk')) {
       t.style.cssText += ';display:inline-flex;align-items:center;justify-content:center;min-width:' + W + 'px;height:' + H + 'px;padding:0 ' + (phone ? 7 : 6) + 'px;border:1px solid var(--edge,#333c4c);border-radius:7px;background:rgba(255,255,255,.04);box-sizing:border-box;cursor:pointer'
@@ -43,7 +47,7 @@ const defTags = p => p.evaluate(() => {
     walk(src, copy); copy.style.maxWidth = 'none'; copy.style.margin = '0'
     return copy
   }
-})
+}, [HP, HD])
 
 /* Edit Schedule's own plans selector, copied once from the page (inline styles), for View-only's selector to wear */
 const grabPlanSel = (p) => p.evaluate(s => {
@@ -133,16 +137,16 @@ for (const N of [3, 5]) for (const size of ['D', 'P']) {
   /* Edit Schedule, the change waiting */
   await L.go(p, 'viewsched'); await L.go(p, 'editsched'); await L.weekDay(p, DI); await p.evaluate(() => window.scrollBy(0, -80)); await L.wait(p, 300)
   L.log(tag, 'plans selector', await grabPlanSel(p))
-  L.log(tag, 'edit', await editFinal(p, N)); await L.wait(p, 200); await shot(p, 'e', `rec-edit-waiting-${tag}`)
+  L.log(tag, 'edit', await editFinal(p, N)); await L.wait(p, 200); await shot(p, 'e', `${PRE}-edit-waiting-${tag}`)
   /* View-only Sched */
   await L.go(p, 'viewsched'); await L.wait(p, 600)
   const sel = () => p.locator(`${sect('v')} select.dver`).first()
   await sel().scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -60)); await L.wait(p, 300)
   await sel().selectOption('working'); await L.wait(p, 500); await sel().selectOption('issued'); await L.wait(p, 600)
-  L.log(tag, 'view options', await viewFinal(p, N, N)); await L.wait(p, 200); const a = await place(p, 'v'); await shot(p, 'v', `rec-view-issued-${tag}`)
+  L.log(tag, 'view options', await viewFinal(p, N, N)); await L.wait(p, 200); const a = await place(p, 'v'); await shot(p, 'v', `${PRE}-view-issued-${tag}`)
   await p.evaluate(s => { const x = document.querySelector(s + ' select.dver'); x.style.display = ''; document.querySelector(s + ' .dver-btn')?.remove() }, sect('v'))
   await sel().selectOption('working'); await L.wait(p, 700)
-  await viewFinal(p, N, 'w'); await L.wait(p, 200); const w = await place(p, 'v'); await shot(p, 'v', `rec-view-working-${tag}`)
+  await viewFinal(p, N, 'w'); await L.wait(p, 200); const w = await place(p, 'v'); await shot(p, 'v', `${PRE}-view-working-${tag}`)
   const m = ['sel', 'tag', 'info', 'badge', 'head', 'key', 'body'].filter(k => a[k] !== w[k])
   L.log(tag, 'view issued -> working', m.length ? 'MOVED: ' + m.join(' ') : 'nothing moves', JSON.stringify({ a, w }))
   L.log(tag, 'errors', p.errs)
