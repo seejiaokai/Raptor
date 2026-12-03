@@ -121,7 +121,17 @@ describe('opus 1 — a take-back that brings no admin into force is not refused 
 })
 
 describe('astra 3 — a posting take-back may lift the posting\'s archive while a hand suspension stays', () => {
-  it.each(['Undo post out', 'later date', 'None outcome'] as const)('%s: goes through for Hunter, his sign-in still suspended by hand', route => {
+  /* (the third route was "None outcome" until his D3164 refused a posting changed to none — the change of outcome that
+     lifts the posting's archive is now SANS, from today; the refusal of none is pinned below) */
+  it('a change to no outcome is refused (his D3164): Osprey stays archived by the posting', () => {
+    ospreyPostedOverseas(true)
+    asHunter()
+    expect(postOutProblem(PID.osprey, 'none')).not.toBeNull()
+    expect(postOut(PID.osprey, todayIso(), 'none')).toBe(false)
+    reload()
+    expect(!!(PEOPLE as any)[PID.osprey].archived).toBe(true)
+  })
+  it.each(['Undo post out', 'later date', 'SANS outcome'] as const)('%s: goes through for Hunter, his sign-in still suspended by hand', route => {
     ospreyPostedOverseas(true)
     expect((PEOPLE as any)[PID.osprey].archivedBy).toBe('po')
     asHunter()
@@ -132,7 +142,7 @@ describe('astra 3 — a posting take-back may lift the posting\'s archive while 
       done = undoPostOut(PID.osprey)
     } else {
       const date = route === 'later date' ? '2026-07-25' : todayIso()
-      const outcome = route === 'later date' ? 'overseas' : 'none'
+      const outcome = route === 'later date' ? 'overseas' : 'sans'
       why = postOutProblem(PID.osprey, outcome)
       done = postOut(PID.osprey, date, outcome)
     }

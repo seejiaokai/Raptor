@@ -27,7 +27,7 @@ import { store } from '../engine/hooks'
 import { postOut } from '../leavewar/sync'
 import { pickSquadron } from './pick'
 import { notify as raptorNotify, writeInputsBatch } from './store'
-import { getState } from '../leavewar/state/store'
+import { getState, setPostOut } from '../leavewar/state/store'
 import { onPipelineBegin, commit, commitProjection, invariants, registerGuardedStore, activeEnvelope } from '../command'
 import { commitAs } from '../command/commit'
 import { deriveActor } from '../command/actor'
@@ -89,10 +89,11 @@ describe("U2 fix round 9 — R8-1 (Fable 1)", () => {
       expect({ on: accountOfPid(PID.osprey)?.on, offBy: accountOfPid(PID.osprey)?.offBy }).toEqual({ on: false, offBy: 'po' })
     })
     /* R8-1's twin: a posting that ran with NO outcome (off the manpower, nothing else — D303), changed to Overseas Sqn
-       for the same date */
-    it('the twin: posted out with no outcome today (it runs), then changed to Overseas Sqn — saved, archived, suspended by the posting', async () => {
+       for the same date. Since his D3164 no door makes one, so it is written with the war's store — a posting stored
+       with no choice (practice data, D56) — and the change still goes through the door */
+    it('the twin: a posting stored with no outcome for today (practice data), then changed to Overseas Sqn — saved, archived, suspended by the posting', async () => {
       signInAs('kestrel'); await pickSquadron('u149'); reload()
-      expect(postOut(PID.osprey, todayIso(), 'none'), 'the posting with no outcome').toBe(true)
+      expect(setPostOut(PID.osprey, todayIso(), 'none'), 'stored with no choice (practice data)').toBe(true)
       raptorNotify(); reload()
       expect(accountOfPid(PID.osprey)?.on, 'premise: nothing else happened to him').toBe(true)
       const ok = postOut(PID.osprey, todayIso(), 'overseas')

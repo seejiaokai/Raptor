@@ -175,11 +175,19 @@ describe('D2903 — a posted-out admin brought back by a Plan holder', () => {
     reload()
     expect(osprey()).toEqual(BACK)
   })
-  it('the posting\'s outcome changed to none from today: saved — Osprey an admin of 149 again', () => {
+  /* (this was the outcome changed to none until his D3164 refused a posting with none: the refusal pinned, and the
+     change that takes back the archive and the suspension while he stays — SANS from today — in its place) */
+  it('the posting\'s outcome changed to none from today: refused (his D3164), nothing saved', () => {
     postedOverseas()
     asHunter()
-    expect(postOutProblem(PID.osprey, 'none')).toBeNull()
-    expect(postOut(PID.osprey, todayIso(), 'none')).toBe(true)
+    expect(postOutProblem(PID.osprey, 'none')).not.toBeNull()
+    expect(postOut(PID.osprey, todayIso(), 'none')).toBe(false)
+  })
+  it('the posting\'s outcome changed to SANS from today: saved — Osprey an admin of 149 again', () => {
+    postedOverseas()
+    asHunter()
+    expect(postOutProblem(PID.osprey, 'sans')).toBeNull()
+    expect(postOut(PID.osprey, todayIso(), 'sans')).toBe(true)
     reload()
     expect(osprey()).toEqual(BACK)
   })
