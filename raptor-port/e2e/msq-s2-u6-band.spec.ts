@@ -195,7 +195,12 @@ test.describe('U6 fix round 1 — the stuck top row on his PC (1536×730 at 125%
      heading standing where the first run left it, moves nothing — so the run is at rest at once (its white the sign),
      and the page then moved with no wheel, key or finger before it — as a drag of the scrollbar moves it — is his own
      scroll and ends the hold. Before, that press was "the run's" for 1.5s and the pressed jump stayed lit at the page's
-     top. */
+     top.
+     THE WHITE AFTER THE SECOND PRESS IS WAITED FOR WITH A BOUND (U6 fix round 5 — the fresh Fable's finding 2 of the
+     narrow read): a run with nowhere to go whitens at 120ms; one wrongly judged to have somewhere to go whitens too,
+     at its 1.5s clock, which also rests it — so a wait with no bound passed either way and the test could not fail on
+     a wrong measure. Bounded at 700ms it fails there (seen: `hasWay` forced to "somewhere to go" — the wait timed
+     out). The bound is the thing under test, not a pause: nothing here sleeps. */
   test('R4-3 a jump pressed again with nowhere to go, then the page moved with no wheel or key (the scrollbar): the hold ends — "People" lit at the page\'s top', async ({ baseURL }) => {
     await hisPC(baseURL, async page => {
       await press(page, JUMP('others'))
@@ -205,7 +210,7 @@ test.describe('U6 fix round 1 — the stuck top row on his PC (1536×730 at 125%
       await rest(page)
       const stood = await y(page)
       await press(page, JUMP('others'))
-      await page.waitForFunction(() => !!document.querySelector('#accOtherHead[data-jumpwhite]'))
+      await page.waitForFunction(() => !!document.querySelector('#accOtherHead[data-jumpwhite]'), null, { timeout: 700 })
       expect(await y(page), 'the second press moved nothing').toBe(stood)
       expect(await lit(page), 'held by the press').toEqual(['others'])
       await page.evaluate(() => window.scrollTo(0, 0))
