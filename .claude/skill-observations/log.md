@@ -2291,3 +2291,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Every page of this app stays in the page with real size after it is left, so "the first visible element whose text is Anvil" found a puck on the hidden week page, not the Admin row, and a click timed out; a grid row scrolled sideways reported a left edge far off screen, so a crop measured from the row came out empty. Three reruns were spent on it.
 **Suggested improvement:** In mockups-on-the-real-app.md, a line under writing the script: find an element inside the page in front (its own container, such as the Admin list or the Leave War page), never by text across the whole document; measure a crop from the pinned name cell and the cells shown, never from a row of a grid scrolled sideways; and log the crop box once before the first screenshot.
 **Principle:** In an app that keeps every screen mounted, a search by text is not a search of what the person sees; scope every lookup to the screen in front.
+
+### Observation 1181: An inserted comment swallowed the rest of a one-line statement
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 254, drawing a mock-up picture with a Playwright script (numbered past other branches' 1180)
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** editing a drawing script by a find-and-replace script
+
+**Issue:** A scripted replace matched only the first half of a line holding two statements (`…className = …; c.textContent = txt`) and appended a `// comment` after it; the comment turned the second statement into a comment, every code box in the picture came out empty, and two runs were spent before the cause was seen.
+**Suggested improvement:** In the mock-up guide's script section: a scripted edit never appends a `//` comment to a line it matched partly — the comment goes on a line of its own above, or the match takes the whole line; and every redrawn picture is opened and looked at before it is used.
+**Principle:** When patching code by text, a line comment added mid-line silently disables whatever follows on that line; put comments on their own line.
