@@ -20,6 +20,34 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/banner-old-finds-271 -->
+### CHAT 271 — [BANNER-OLD-FINDS]: L1, L5, L8 built red-first; its FULL bug check under way — written 4 Dec 26 — verify before use
+- **Where:** branch `claude/banner-old-finds-271` (own folder `C:/Users/User/projects/Raptor-bof271`, a lean copy, its
+  `raptor-port/node_modules` a junction to the main folder's — unlink it with `cmd /c rmdir`, never delete through it),
+  pull request 895. Ruling range D3294–D3301 (none used yet). Coordinator: chat 269.
+- **Built** (commit "L1, L5, L8 fixed red first"): L8 — `floatwin.ts` places a window again when the board's banner
+  changes size (ResizeObserver, re-observed when replaced) or a box holding it scrolls (Fable's H3); L1 —
+  `interactions.ts keysBackOnBanner`: a keyboard press of Load that arms puts the keys on **Keep editing** (the design
+  guide's "a dangerous question starts on the SAFE answer" — not the confirm the backlog item suggested), Keep editing
+  back on Load; L5 — `DraftsModal.tsx`: its buttons' mousedown keeps the keys in the name box, each commits the name as
+  its press ends. New `e2e/banner-old-finds.spec.ts` (26 tests, each red before its fix; L8 reproduced on the running
+  board first, picture `docs/img/handpass/2026-12-04-banner-old-finds/before-L8-*.png` once copied in).
+- **The check (FULL — raised from WALK on Astra's saved-data point):** scenarios by Astra and a fresh Fable done
+  (`docs/superpowers/briefs/2026-12-04-bof271-*`); evidence sheet `docs/handpass/2026-12-04-banner-old-finds.md` laid
+  down; an Opus walker was started on the combined list (brief `…-bof271-walk-brief.md`, report to
+  `docs/handpass/2026-12-04-banner-old-finds-walk.md`). Next: open the walker's deciding pictures, reproduce findings;
+  the code reads (Astra + a fresh blind Opus, an exported copy); fix; re-walk; gates; sheet; his look.
+- **Questions page (not yet made):** L2 (the board's banner inside the Live Checks scroll box), L3 (the banner's
+  buttons' ring — browser white, not the app's cyan; D1646/D1771 list other controls), L4 (the phone's AIRCREW tab over
+  the right end of Edit Schedule's rows), L6 (View-only's day drop-down: keys drop after a keyboard pick, browser
+  ring), and the six older drawing differences of `docs/img/handpass/2026-12-04-banner-e/drawcheck-e/report.md` (the
+  waiting mark's name colour on Edit Schedule's Unavailable list, desktop and phone; the plans selector's words 20px
+  further right on the week, desktop; the hidden warning line taller — board phone, week desktop and phone). Pictures
+  at his iPhone (402×874) and PC (1536×864 at 125%); the link and each question's text go to coordinator 269. L7 (the
+  rename box's serif font in WebKit) and L5's real-iPhone tap go on his iPhone look card.
+- **Told to coordinator:** file list (interactions.ts banner handlers only, DraftsModal.tsx away from its top lines and
+  `const up`, floatwin.ts, the new spec, playwright.config.ts's list).
+<!-- /now -->
 <!-- now:claude/coordinator-handoff-267 -->
 ### CHAT 267 — the coordinator of the live chats (his D3270, 4 Dec 26) — written 4 Dec 26 — verify before use
 - **What this chat is:** the coordinator (D3270, D3274, D3276): a board of what each live chat waits on him for, each chat's questions copied to him word for word with a link to its page (no questions page of its own), his answers relayed in his words, the merge order under the merge lock, jobs kept from conflicting (same files, same screens, behaviour that cannot both hold), the allowance stop near 98%; it builds nothing, merges only as shipping allows, starts no chat (gives him the line to paste).
