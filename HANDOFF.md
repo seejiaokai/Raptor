@@ -60,7 +60,14 @@ the later merge keeps both (D78).
   so they go to him as their own questions, with pictures, before any "merge live" — the docs check stays red on an
   untagged one. Not question cards, left as they are: Admin → Users' "Tap again to delete <name>" and the Grades window's
   "Delete <grade>?" line.
-- **Allowance:** weekly 90% at the start of the walk; this chat 75% full at this save. **Rulings:** none this chat.
+- **Allowance:** weekly 92% at the hand-off; this chat 79% full. **Rulings:** none this chat (the two readings marked on
+  D3224's and D3225's rows). **Skill note:** 1178. **Left on his PC (removable):** the frozen build `D:/wt/u6d-dist-67db5e7e4`,
+  Astra's reading copy `D:/cx/u6d-253-scen`.
+- **HANDED OFF on his word ("hand off").** Opening line: "This is chat 254 (check the next free number in main's HANDOFF.md,
+  every open block and the live chats' titles). List the live chats first. `git fetch origin`, then
+  `git switch --no-track -c claude/msq-s2-u6d-252 origin/claude/msq-s2-u6d-252` (push by explicit refspec; check
+  `branch.claude/msq-s2-u6d-252.merge` never names main). Read HANDOFF.md, the `claude/msq-s2-u6d-252` block, and do its
+  Open list in order. Opus 5.5, high thinking."
 <!-- /now -->
 <!-- now:claude/msq-s2-u6c-242 -->
 ### CHAT 248 — THE NIGHT OF 5 DEC 26 (Opus 5.5, high; `/overnight 12`, Low; started 04:14 with no reply, ended ~06:45) — S2's card answers: FULL check closed, `main` in the batch, PR 826 GREEN, questions 85–89 on his page — HANDED OFF — verify before use
