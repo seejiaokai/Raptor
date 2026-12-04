@@ -197,6 +197,13 @@ who, when, "1 document → 2 documents".
     `leavewar/sync.ts:4644` ("also since you last looked") reads `'withdrawn'`; the person window
     (`leavewar/ui/personleave.ts:104`, `:113`, `:220`) reads `'deleted'`, `'moved'`, `'kind'` and `'back'`;
     History's bubble (`ui/histbubble.ts:340`) reads `'whose'` and the `one` flag.
+  - *The input's own window is two kinds of window* (Astra's read of the revision, 3 and 4): off the Inputs page
+    it is a pop-up; **on the Inputs page, the Medical tab included, it is a floating window** (`ui/InputWindow.tsx:191`
+    `win`, read from the page he is on; `:1344` `FloatWin`, level 410, `ui/scheduler/22-float-windows.css:10`),
+    with no focus guard (`:207`) and the bar's Undo left pressable on a desktop. **And only as that floating window
+    does a saved input get its date calendar** (`:843` `datesHere`, `:1151`): opened over any other page it is the
+    schedule's short form, with no way to change the dates. The covered-bar test (`e2e/keys-windows.spec.ts:105`)
+    opens it from Edit Schedule only, through a file chip that step 4 removes.
   - *The input's own window* (`InputEditor`) is mounted once for the whole app (`ui/App.tsx:62`), as the file
     window is; nothing opens it from a Leave War place today (both Leave War openers of the file window pass
     `readOnly`, `leavewar/sync.ts:4675`, `:4696`). **Nothing opens the file window from the schedule**: its
@@ -222,6 +229,11 @@ who, when, "1 document → 2 documents".
     approved on the war among the days (a leave filed on the Inputs page is skipped), in one command. **They also
     go whole onto every new bid or leave a leave button there places** (`SelectSheet.tsx:294`, `:301`, `:320`,
     `reqdraft.ts:18` `wordsOf`), and a new bid's files are cut to 20 without a word (`store.ts:3635`).
+    **The window's endings are not one path** (Astra's read of the revision, 1 and 2): a plain close, Approve,
+    Refuse and Move run `keepWords`; a leave button and Delete do not — a leave button writes through `setCells`
+    and closes, and that writer **joins the held files with the files of every bid it replaces, cuts the result at
+    20 and makes a new record** (`store.ts:3635`–`:3649`), while a **refused** bid on the day is not replaced
+    (`warrecs.ts:463` `liveRequestsOn`) and so survives without the held file.
 
 ## 4. The design decisions (the planner's, revised after the red team, then to D3245–D3249)
 
@@ -361,6 +373,15 @@ file window under it, and the second file window opened from that window's Docum
 window. `raisedpop-css.test.ts` is a test whose expected result this changes: rewritten to the new order and named
 in the commit, never loosened.
 
+**The Inputs page's window, opened from a file window, is asked for by name, not guessed from the page** (Astra's
+read, 3 and 4; D3248 chose "the window where that leave is changed"). Opened over the Leave War — or over a file
+window on the Inputs page or the Medical tab — it carries an explicit context that gives it (a) every control the
+Inputs page's window has for that input, the saved input's date calendar first, whatever page is underneath, and
+its own squadron read from the input, never from the page; and (b) a blocking presentation: it stands above the
+file window, its veil covers the top bar (D1645), and only the topmost window takes Escape, Tab and a tap outside.
+The page is never switched to get either. The floating window the Inputs page shows today for "+ Input" and a
+row's own edit is unchanged.
+
 **A press that hands him to the grid ends the visit.** Move in the Leave War's window — and any press there that
 starts a pick on the grid — closes the file window too; nothing returns, because a returning file window would
 take the tap on the target day and every Escape (the planner's reading of D3248's "returns": a Save, a Cancel or a
@@ -383,9 +404,13 @@ and down to 38 points, never overlapping the next row, the drawn button unchange
 **4.10 History's line for a bid's files (D3247).** Written by History's one writer from the finished command's
 before and after (`changelines.ts` `warLines`), never by a screen — so the file window, a bid window's Document
 button, the day list and the drag window all leave it, and none can forget it or write it twice.
-- **When:** a request that stays a request (same record, any state — pending, acknowledged or refused) and whose
-  file list differs after the command. By anyone, a member on his own bid included: D3247 names this line, where
-  D263 keeps a member *placing* a bid no line.
+- **When:** a bid that continues through the command — in any state, pending, acknowledged or refused — and whose
+  file list differs after it. **"Continues" is not "keeps its record":** a retype makes a new record with a new id
+  (`store.ts:3635`–`:3649`), so the before and after are paired by the replacement itself — the person, the day
+  and the half of the day — never a morning bid with an afternoon one. A real addition or removal writes the
+  documents line beside any kind or state line of the same command; files only carried through unchanged write
+  none. By anyone, a member on his own bid included: D3247 names this line, where D263 keeps a member *placing* a
+  bid no line.
 - **One line a run, never one a day:** a leave of several days is a record a day; the days whose lists changed the
   same way in one command are joined into one line over their dates, as an approved leave's lines join days
   (`warInputLines`). `warLines` writes one a day today, so this joining is new code with its own tests.
@@ -430,14 +455,22 @@ button, the day list and the drag window all leave it, and none can forget it or
 - A tap with files held opens the file window on them, a draft (4.4's last row): ＋ Add holds another; Remove takes
   a held file back out of the window before it is attached, with the same "Remove this file?" card. **Nothing in
   the drag window ever takes a file off a leave or a bid** — that is done in that leave's own file window.
-- **On its press or close** the held files are joined onto every bid picked and every leave approved on the war
-  among the days, in one command and one Undo step, exactly as `keepWords` does today; a leave filed on the Inputs
-  page is skipped, as today. Each bid's run writes 4.10's line; each leave writes its own line, as today.
+- **However the window ends, the held files reach every bid and war-approved leave picked that is still there
+  afterwards** (D3249), in the one command and Undo step of that ending; a leave filed on the Inputs page is
+  skipped, as today. Today only a plain close, Approve, Refuse and Move do this (`keepWords`); the build makes
+  each ending explicit: **a leave button** also attaches them to a picked bid it does not replace — a refused bid
+  beside the new one — and to the war-approved leaves picked, inside its own command; **Delete** attaches nothing
+  to what it deletes and brings nothing back. Each bid's run writes 4.10's line; each leave writes its own line.
 - **The 20-file rule is asked when a file is picked** (4.2): if any bid or war-approved leave among the days would
   pass 20 with the files held, **or the files held in the window would themselves pass 20** (a leave button there
   places them whole on each new bid, which today cuts at 20 without a word), the pick is refused with the sentence
-  and nothing is held — so neither the close nor a leave button has anything to refuse. The write still reads each record afresh; one that would now pass 20 keeps its words and till
-  and gets no file, and the app says so in section 9's sentence. Never a silent cut.
+  and nothing is held. **That check is a courtesy; the rule itself is kept at the write** (D3255): every write
+  counts the distinct files of the whole list it is about to leave — a whole-day bid replacing two half-day bids
+  with ten files each plus one held, a range drawn over a bid already holding files, an approval's join, a
+  put-back — and a list past 20 is refused for that leave **before any of its records is replaced or removed**,
+  with section 9's sentence, its existing files untouched. No write ever cuts a list. Where a range is refused on
+  some days only, the other days are written and the sentence names the days left as they were (the planner's
+  choice — section 12).
 - The words typed there keep today's rule (D1339, D1341); "words saves never carry files" (4.2) does not apply to
   this window's one command, which is the only one that writes its held files.
 
@@ -463,7 +496,13 @@ every step until step 7.
    20; a file this browser cannot show survives another file's add and remove; nothing is written under the midnight
    band. **History's line for a bid (4.10):** a member's add and an admin's remove on a pending bid each write one
    documents line with who and the counts; a three-day run writes one line, not three; an acknowledged and a refused
-   request too; none when a bid is first placed with files, on approve, put-back, move or retype; the line's mark
+   request too; none when a bid is first placed with files, nor for files only carried unchanged through an
+   approval, a put-back, a move or a retype; **one** when a file is added in the same command as a change of state,
+   as a kind changed in place, and as a retype that makes a new record id — for a member and for an admin; a
+   command over several days where only some days' files change groups only those days; Undo and Redo write no
+   second documents line; **the 20-file rule at the write:** two ten-file half-day bids plus one held file, then a
+   whole-day leave → refused, both bids as they were; a new bid's range drawn over a nineteen-file bid with two
+   held → refused; the same ids on both sides counted once, twenty allowed; each with Undo; the line's mark
    leaves "also since you last looked" and the person window's struck lines as they were; a refused command leaves
    no line.
 2. **The file window's new body and foot, for one entry, look only.** The top line (person, code, half day, dates
@@ -475,7 +514,9 @@ every step until step 7.
 3. **Changing files in the file window, with everything that makes it safe.** ＋ Add, Remove and its card, Edit input
    and the return (4.6), the buttons by 4.1's "may change"; **in the same step** 4.3 (the input's own window) and
    "words saves never carry files" in all four Leave War windows, so no window can write an old list back. Tests:
-   each row of 4.4; in the input's window and in each of the four Leave War windows: type, add a file in the file
+   each row of 4.4 that this step builds — one entry at a time, the Medical rows left to step 7 and "Input k of n"
+   to step 5, which adds the return to the same place in a list; in the input's window and in each of the four
+   Leave War windows: type, add a file in the file
    window, close → the file is there, and the same with Remove, with no second command written; the last file of an
    entry; a refused press says why; Escape, Tab and the Document button inside an entry window opened by Edit input,
    then Save, then Cancel → the same entry, file and "Input k of n"; the bar pressable from a list and covered from
@@ -490,7 +531,14 @@ every step until step 7.
    Inputs-page leave on a day not open for bids → the Inputs page's window**; at each of the three layers, phone
    and desktop, the top window is the one drawn on top and the one that takes the tap (`elementFromPoint`);
    from the day list, Edit input on a bid, then Move → the file window is gone and the move lands on the day
-   tapped.
+   tapped. **The Inputs page's window opened by name (4.6):** from My leave and the day list, a one-person leave
+   filed on the Inputs page — its first and last day changed and saved, the input and the returning file window
+   both showing them; Cancel leaves them; the same as an admin on a leave shared by several, on an open day and
+   one not open; and from the Inputs list and (in step 7) a Medical card as well as the Leave War, phone and
+   desktop: the editor above the file window, the bar covered, the top window alone taking Escape, Tab and the
+   tap, a second file window from the editor's own Document button. `e2e/keys-windows.spec.ts`'s covered-bar
+   assertion stays; its way in through a file chip is rewritten when step 4 removes the chips, and a second
+   case covers the Inputs page's own window.
 4. **The one Document button**, replacing the chips in every place of section 6; the input window's foot paperclip
    removed, the reader's look-only mark in its place (4.3), checked in a real browser with mouse and keyboard. Tests:
    each place shows the button's two looks and no chips; a tap with no file opens the picker, with files the window;
@@ -499,7 +547,11 @@ every step until step 7.
    leave's; the close joins the held files onto every bid and war-approved leave picked and skips a leave filed on
    the Inputs page, one Undo; a pick that would take any of them past 20 is refused and nothing is held; files
    held, then a leave button over empty days → each new bid holds them all; 19 held plus a pick of two is
-   refused, in the drag window and in the one-day window of a new bid.
+   refused, in the drag window and in the one-day window of a new bid; **every ending of the drag window with
+   files held** — a leave button over days holding a pending bid, a refused bid, a war-approved leave, an empty
+   day and a leave filed on the Inputs page; Approve, Refuse, Move, a confirmed Delete, a plain close, Escape —
+   each asserting the files on every record still there, and one Undo; the refused bid beside a new bid holds
+   the file.
 5. **Previous and Next from the lists** (4.5). Tests, per list: the order is the list's; lines with no file are
    skipped; hidden with one; a member stepping from his own entry to another's keeps Next in place.
 6. **The look-only marks** (D3136, 4.7): the number on the Inputs list, its cards and the person window; Approvals
@@ -509,7 +561,9 @@ every step until step 7.
    episode and Upchit tests named above are rewritten to the two rulings in this step and named in the commit.
    Before it is built, the card with no file is drawn for his look (section 8). Tests: the list is the tapped
    card's section in the page's order, a card's entries in the episode's order, an entry never twice; it opens on
-   the tapped card's entry; Next stops at the section's end and never enters the next section; the file row steps
+   the tapped card's own entry where that has a file, else on that card's first entry with one, else on its own
+   entry alone; an Edit input Save that shortens, moves and deletes entries of the list → the titles read live,
+   the surviving entries kept, the deleted one gone; Next stops at the section's end and never enters the next section; the file row steps
    one entry's files; a card with no file opens alone with ＋ Add; the Upchit row on every Pending Upchit entry for
    an admin and for the person himself, its place kept empty for another member, absent in the other two sections;
    its press opens a new Upchit for the entry's person, as today; the card's number and the window's list agree;
@@ -722,5 +776,20 @@ findings; the host checked each in the code and took all 13 (the report, the bri
 | 12 — "a page change closes both windows" was half true | section 3, 4.6 |
 | 13 — how today's Medical window counts files | section 3 |
 
-Astra has not read the revision (D1761 gives a plan one round, run on the first draft). Whether he reads it once
-before the build is his call; the host recommends it, given what one reader found.
+**Astra's read of the revised plan, on his "Astra yes" (4 Dec 26):** GPT-6 Astra, read-only, on the brief
+`raptor-port/docs/superpowers/briefs/2026-12-04-doc-one-button-plan-revision-astra-brief.md`; his report beside it,
+`…-revision-read-astra.md`. Not fully blind: the repo's own opening instructions led him to the handoff before the
+brief forbade it, as his report says. Six findings; the host checked each in the code and took all six:
+
+| Astra's finding | Where it went |
+|---|---|
+| 1 — the 20-file check at the pick misses files joined by the write (two half-day bids replaced by a whole day; a range over a bid) | section 3, 4.12, step 1 |
+| 2 — a leave button closes the drag window without the held file reaching a refused bid it does not replace | section 3, 4.12, step 4 |
+| 3 — the input's window opened over the Leave War is the schedule's short form: no date calendar, so the leave cannot be changed there | section 3, 4.6, step 3 |
+| 4 — on the Inputs page and the Medical tab the input's window is a floating one, lower still, with no focus guard and the bar free | section 3, 4.6, step 3 |
+| 5 — a file added in the same command as a retype is missed by "the same record": a retype makes a new record | 4.10, step 1 |
+| 6 — step 3's tests needed step 7's Medical rows and step 5's list; step 7 contradicted 4.5 on which entry opens | steps 3, 7 |
+
+**Chosen by the fixes, not ruled by him:** where a range is refused at 20 on some days only, the other days are
+written and the sentence names the days left as they were (4.12); the Inputs page's window opened from a file
+window blocks what is under it, where the Inputs page's own floating window does not (4.6).

@@ -2319,3 +2319,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** A plan had its one red-team round on the first draft. Five answers then came back and the plan's design section was rewritten to them, about 150 new lines, by the planner alone. Nothing in the method asked for a read of that new text. A single fresh reader, given a narrow brief (does the revision say what the answers say, contradict anything, state a code fact wrongly, leave a hole), returned 13 findings, four of them real failures a builder would have built in — a window opened behind another, a half-finished action under a returning window, files dropped without a word, a button left pressable after its condition ended — plus a rule resting on a "single test" that did not exist in the code.
 **Suggested improvement:** In the plan-revision step: text written to answer the open questions counts as unreviewed plan text. Before the plan is called ready, give the diff alone to one fresh reader with a four-question brief (faithful to the answers; consistent with the rest; code facts true; holes on named cases), separate from and much smaller than the first red-team round, and list in the plan what the reviser chose that the answers did not say.
 **Principle:** A review covers the text that existed when it ran; what is written afterwards to settle its open questions has had no review at all.
+
+### Observation 1185: A "do not open the handoff" line in a brief comes too late when the repo's own bridge file sends the reviewer there first
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 261, Astra's read of a revised build plan, run in the working folder itself; numbered past 1184, the highest on any open branch.
+**Skill:** claudex-loop
+**Type:** open-source
+**Phase/Area:** preparing the repository a cross-provider reviewer reads, when the read is meant to be blind
+
+**Issue:** The brief told the reviewer not to open the handoff file or the other readers' reports. The reviewer's own start-up file for the repository tells it to read the handoff first, every session, so it had read other readers' conclusions before it reached the brief's prohibition, and said so in its report. An earlier chat had avoided this by giving the reviewer an exported copy with the handoff block removed; this run skipped that step to save time.
+**Suggested improvement:** In the brief-building step: a read meant to be blind is run on an exported copy from which the handoff block and other readers' reports are removed, never on the live folder with a "do not open" line; the checklist item names the bridge file as the reason, and the report's own first lines are checked for a statement of what it saw.
+**Principle:** Blindness is a property of what the reader is given, not of what it is asked to ignore.
