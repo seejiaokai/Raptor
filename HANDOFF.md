@@ -43,6 +43,16 @@ the later merge keeps both (D78).
 - **(b) DONE 4 Dec, ~19:00:** this branch, S2 and the batch all pushed at `20702c709` (plain fast-forwards; the
   coordinator told first, his question on the read put as R3). Pull request 826 then reads CLASHING with `main`, so
   GitHub runs none of its checks until (c) is done — the fix has had no GitHub run yet.
+- **(c) IN HAND — step 1, a renumber, BEFORE the merge (D78):** four numbers are used for different rulings on `main`
+  and on this batch (checked 4 Dec against `origin/main`; base `cf992d264`). The batch's own four take the numbers the
+  coordinator gave (chat 269, checked unused on every remote branch): **D3126 → D3302** (chat 235, card 70 — the four
+  jump buttons on a phone), **D3127 → D3303** (card 71 — People on Admin → Users with nobody in it), **D3223 → D3304**
+  (chat 248, card 85 — everyone sees where a man goes next), **D3224 → D3305** (card 86 — a jump lets go of Filter
+  ticks). Every citation on this branch is the batch's (main's four came after the base): rows, pages, code comments,
+  test names, sheets, plans, this block — in one commit of its own, then `npm run docsize`, `npm run rulecheck`, the
+  tests whose names changed, `npx tsc -b`. D3221, D3222, D3225, D3226 stay (not on `main`, in no range given out).
+  Step 2 is the merge, as (c) below. **If this chat was compacted or handed off mid-step: `git status` first — a merge
+  in progress shows there; `git log -3` says whether the renumber commit exists.**
 - **Open, in order (chat 272's):** (b) [done, above — kept for its commands] **Push into S2 and the batch — both are fast-forwards** (S2
   `claude/msq-s2-users-685735` and the batch `claude/msq-b1-screens-135` are each an ancestor of this branch, checked
   4 Dec): tell the coordinator (chat 269), check no run of pull request 826 is queued or in progress, then
