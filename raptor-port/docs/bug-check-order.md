@@ -1293,10 +1293,14 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
    5 Dec 26). A built rule leaves its rulings page once tests are proved to hold every claim it makes; the line is
    kept whole in `docs/held-by-tests.md`, each claim beside its test file, test title and assertion. Before a change
    removes, renames, skips or loosens a test or one of its assertions, search the register for that file. If the
-   register names it, the same change either supplies proved cover — the new assertion passes on the app as it
-   is and fails when the app is changed so that the one claim is false — or puts the rule's line back on its
-   rulings page and takes its entry out of the register. The document check fails only on a title gone or skipped;
-   a weakened assertion it cannot see, so this step is the guard.
+   register names it, the same change does one of two things. **It supplies proved cover:** the new assertion passes
+   on the app as it is, and fails — at that assertion, not by a crash or a neighbouring one — when the app is changed
+   so that the one claim is false (a number or an exact word broken both ways), the break written down, and the
+   register's row brought up to date (file, title, assertion). **Or it puts the rule's line back on its rulings
+   page:** the line returns whole from the register, its entry is marked as stated on the page again, and each
+   ruling number that line cites leaves the page's "Built, held by tests" line if that line was its only other home.
+   The document check is a tripwire only — it fails on a title gone, skipped, inverted or conditional, and the
+   register's introduction lists what it does not see; a weakened assertion is one, so this step is the guard.
 
 ---
 
