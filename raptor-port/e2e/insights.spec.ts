@@ -1,6 +1,6 @@
 /* MIX16 — applicable behavioural watches; see Insights build register. */
 import { test, expect } from '@playwright/test'
-import { login, go } from './app'
+import { login, go, settle } from './app'
 /* D558 MENU01–07: new phone week doors, retained calendar/desktop/Board routes. */
 for(const width of [320,360,375,390,820,821,1440]){
   test(`D558 MENU01 geometry and actual menu hits at ${width}`,async({page})=>{
@@ -151,6 +151,119 @@ for(const [name,viewport] of [['short phone',{width:390,height:560}],['phone',{w
       expect(m.boxBottom,'and it ends on screen').toBeLessThanOrEqual(m.h+0.5)
       expect(m.closeHit,'the close button is the thing under a tap on it').toBe(true)
       await page.locator('#insightClose').click();await expect(page.locator('#schedBoard')).toBeVisible()
+    })
+  })
+}
+/* ── Held-by-tests cases (chat A279, 5 Dec 26, D3306 / D3307): each holds one claim of a rulings-page line whole; docs/held-by-tests.md names them ── */
+type Pg=import('@playwright/test').Page
+const trackingOn=async(page:Pg)=>{await go(page,'logic');await page.locator('#lgEdit').click();await page.locator('#lgMissionMix').check();await expect(page.locator('#lgMissionMix')).toBeChecked()}
+/* Monday's first formation (wave 1) and the one after it, by their own ids — never by the question's place in the page */
+const formationIds=(page:Pg)=>page.evaluate(()=>{const f=(window as any).DAYS[0].waves[0].formations;return [f[0].rid as string,f[1].rid as string]})
+/* a cue typed in Monday's first formation's Remarks and the box left: the question opens (the Board or Edit Schedule's week) */
+async function askOnMonday(page:Pg,where:'Board'|'week'){
+  await login(page);await trackingOn(page);await go(page,'editsched')
+  if(where==='Board')await page.locator('#eWeek [data-sbday="0"]').first().click()
+  const field=where==='Board'?page.locator('#sbBoard [data-bfld="fr:0.0.0.0"]:visible'):page.locator('#eWeek [data-txt="fr:0.0.0.0"]')
+  await field.scrollIntoViewIfNeeded();await field.fill('DS FOR EAGLE');await field.press('Tab')
+  await expect(page.locator('.mission-role-question'),'the question opened').toHaveCount(1)
+  return field
+}
+/* where the browser draws the question, its formation's AREA strip, the formation, the next formation and the Remarks box.
+   The AREA strip: on the Board `.sb-area[data-role-formation]` (the row labelled AREA under the formation's lines); on the
+   week `.form[data-role-formation] .form-area` (the row labelled AREA closing the formation's block). */
+const drawn=(page:Pg,where:'Board'|'week',ids:string[])=>page.evaluate(([where,a,b])=>{
+  const R=(e:Element|null)=>{if(!e)return null;const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,cx:r.x+r.width/2,cy:r.y+r.height/2}}
+  const root=document.getElementById(where==='Board'?'sbBoard':'eWeek')!
+  const remarks=root.querySelector<HTMLElement>(where==='Board'?'[data-bfld="fr:0.0.0.0"]':'[data-txt="fr:0.0.0.0"]')!
+  const next=root.querySelector<HTMLElement>(where==='Board'?'[data-bfld="fr:0.0.1.0"]':'[data-txt="fr:0.0.1.0"]')!
+  const strip=where==='Board'?root.querySelector(`.sb-area[data-role-formation="${a}"][data-role-day="0"]`):root.querySelector(`.form[data-role-formation="${a}"][data-role-day="0"] .form-area`)
+  const form=where==='Board'?strip:root.querySelector(`.form[data-role-formation="${a}"][data-role-day="0"]`)
+  const nextForm=where==='Board'?next.closest('.sb-line'):root.querySelector(`.form[data-role-formation="${b}"][data-role-day="0"]`)
+  const r=R(remarks)!,hit=document.elementFromPoint(r.cx,r.cy)
+  return {q:R(document.querySelector('.mission-role-question')),strip:R(strip),form:R(form),next:R(nextForm),remarks:r,remarksHit:hit===remarks||remarks.contains(hit),vw:innerWidth,vh:innerHeight}
+},[where,...ids])
+for(const [name,viewport] of [['phone',{width:390,height:844}],['desktop',{width:1440,height:1000}]] as const){
+  test.describe(`Held by tests — ${name}`,()=>{
+    test.use({viewport,...(name==='phone'?{isMobile:true,hasTouch:true}:{})})
+    for(const where of ['Board','week'] as const){
+      test(`D520 D529 the blue/red question sits below its formation's AREA strip, within the formation, above the next — ${where}`,async({page})=>{
+        await askOnMonday(page,where);const m=await drawn(page,where,await formationIds(page))
+        expect(m.q!.top,`the question's top (${m.q!.top}) is at or below the AREA strip's bottom (${m.strip!.bottom})`).toBeGreaterThanOrEqual(m.strip!.bottom-1)
+        expect(m.q!.left,'the question starts inside the formation').toBeGreaterThanOrEqual(m.form!.left-1)
+        expect(m.q!.right,'the question ends inside the formation').toBeLessThanOrEqual(m.form!.right+1)
+        expect(m.q!.bottom,'the question ends above the next formation').toBeLessThanOrEqual(m.next!.top+1)
+      })
+      test(`D520 with the blue/red question open its formation's Remarks box is still in sight, uncovered — ${where}`,async({page})=>{
+        await askOnMonday(page,where);const m=await drawn(page,where,await formationIds(page))
+        const inView=m.remarks.top>=0&&m.remarks.bottom<=m.vh&&m.remarks.left>=0&&m.remarks.right<=m.vw
+        const overlaps=!(m.q!.bottom<=m.remarks.top||m.q!.top>=m.remarks.bottom||m.q!.right<=m.remarks.left||m.q!.left>=m.remarks.right)
+        expect(inView,`the Remarks box ${JSON.stringify(m.remarks)} lies inside the ${m.vw}x${m.vh} screen`).toBe(true)
+        expect(overlaps,`the question ${JSON.stringify(m.q)} does not overlap the Remarks box`).toBe(false)
+        expect(m.remarksHit,"the thing under the Remarks box's centre is the Remarks box").toBe(true)
+      })
+    }
+    test("D599 on Edit Schedule's week an open blue/red question waits on its day while the week moves to another day and back",async({page})=>{
+      await askOnMonday(page,'week');const ids=await formationIds(page)
+      const mondayRight=()=>page.locator('#eWeek .day[data-day="0"]').evaluate(e=>e.getBoundingClientRect().right-document.getElementById('eWeek')!.getBoundingClientRect().left)
+      if(name==='desktop'){
+        for(let i=0;i<2;i++){await page.locator('#weekNext').click();await settle(page,'#eWeek')}
+        await expect.poll(mondayRight,{message:'Monday has gone off the week'}).toBeLessThanOrEqual(0)
+        for(let i=0;i<2;i++){await page.locator('#weekPrev').click();await settle(page,'#eWeek')}
+      }else{
+        const cdp=await page.context().newCDPSession(page)
+        const swipe=async(x0:number,dx:number)=>{
+          /* the finger goes on the day's heading, at the top of the page — a wave's own block can take a sideways swipe */
+          const y=await page.evaluate(()=>{scrollTo(0,0);const d=document.querySelector('#eWeek .day[data-day="1"]')!.getBoundingClientRect();return Math.round(d.top+12)})
+          await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:x0,y,id:1}]})
+          for(let i=1;i<=10;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x0+dx*i/10,y,id:1}]});await page.waitForTimeout(16)}
+          await page.waitForTimeout(60);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+        }
+        const week=await page.evaluate(()=>(window as any).CURWEEK)
+        /* each swipe waits for the week to leave where it stood and come to rest before the next */
+        const sl=()=>page.locator('#eWeek').evaluate(e=>Math.round(e.scrollLeft))
+        let at=await sl();await swipe(320,-220);await settle(page,'#eWeek',at)
+        await expect.poll(mondayRight,{message:'the swipe took the week to Tuesday'}).toBeLessThanOrEqual(0)
+        at=await sl();await swipe(80,220);await settle(page,'#eWeek',at)
+        expect(await page.evaluate(()=>(window as any).CURWEEK),'still the same week').toBe(week)
+      }
+      await expect.poll(mondayRight,{message:'back on Monday'}).toBeGreaterThan(0)
+      await expect(page.locator('.mission-role-question'),'the question waited on its day').toHaveCount(1)
+      const m=await drawn(page,'week',ids)
+      expect(m.q!.top>=m.strip!.bottom-1&&m.q!.left>=m.form!.left-1&&m.q!.right<=m.form!.right+1,"still under Monday's formation").toBe(true)
+      await page.locator('.mission-role-question [data-role-side="red"]').click()
+      await expect(page.locator('.mission-role-question'),'Red answers it').toHaveCount(0)
+      expect(await page.evaluate(()=>(window as any).lastEnvelope().changes.some((c:any)=>c.collection==='insights.role')),'the answer was saved').toBe(true)
+    })
+    test('D535 D599 on the Scheduler Board moving to another day and back ends an open blue/red question',async({page})=>{
+      const field=await askOnMonday(page,'Board')
+      /* the phone Board steps days by its edge arrows; the desktop Board lists the seven days as chips */
+      await page.locator(name==='phone'?'#sbNextDay':'#sbDays [data-sbtab="1"]').click();await expect.poll(()=>page.evaluate(()=>(window as any).SBDAY),{message:'the Board moved to Tuesday'}).toBe(1)
+      await page.locator(name==='phone'?'#sbPrevDay':'#sbDays [data-sbtab="0"]').click();await expect.poll(()=>page.evaluate(()=>(window as any).SBDAY),{message:'and back to Monday'}).toBe(0)
+      await expect(page.locator('.mission-role-question'),'the question ended with the day move').toHaveCount(0)
+      await field.focus();await expect(page.locator('[data-role-choose]'),'Remarks still offers the role when focused').toHaveText('Choose mission role')
+    })
+  })
+}
+for(const [name,viewport] of [['short phone',{width:390,height:560}],['short desktop',{width:1440,height:620}]] as const){
+  test.describe(`Held by tests — ${name}`,()=>{
+    test.use({viewport,...(viewport.width<821?{isMobile:true,hasTouch:true}:{})})
+    test('D562 with the Week Insights window really scrolled its close cross stays at the top in the title bar, takes a tap and closes it',async({page})=>{
+      await login(page);await trackingOn(page);await go(page,'editsched')
+      if(viewport.width<821){await page.locator('#editSchedMore').click();await page.locator('#editSchedMoreInsights').click()}else await page.locator('#insightBtn').click()
+      const modal=page.locator('#insightModal');await expect(modal).toBeVisible()
+      /* Show all, where the window shows it, makes the window its tallest */
+      const all=page.locator('#insightModal [data-insights-all]');if(await all.isVisible()){await all.scrollIntoViewIfNeeded();await all.click()}
+      const box=page.locator('#insightModal .modal-box')
+      const read=()=>box.evaluate(e=>{const b=e.getBoundingClientRect(),h=e.querySelector('.modal-head')!.getBoundingClientRect(),x=e.querySelector('#insightClose')!,r=x.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+        return {scrollTop:e.scrollTop,offset:r.top-b.top,top:r.top,bottom:r.bottom,headTop:h.top,headBottom:h.bottom,boxTop:b.top,own:hit===x||x.contains(hit)}})
+      await box.evaluate(e=>{e.scrollTop=0});const before=await read()
+      await box.evaluate(e=>{e.scrollTop=e.scrollHeight});const after=await read()
+      expect(after.scrollTop,'the window really scrolled').toBeGreaterThan(0)
+      expect(Math.abs(after.offset-before.offset),`the cross keeps its place from the window's top (${before.offset} before, ${after.offset} after)`).toBeLessThanOrEqual(1)
+      expect(after.top>=after.headTop-0.5&&after.bottom<=after.headBottom+0.5&&after.headTop>=after.boxTop-0.5,"the cross lies inside the title bar at the window's top").toBe(true)
+      expect(after.own,"a tap at the cross's centre lands on it").toBe(true)
+      if(viewport.width<821)await page.locator('#insightClose').tap();else await page.locator('#insightClose').click()
+      await expect(modal,'pressing the cross closes the window').toBeHidden()
     })
   })
 }
