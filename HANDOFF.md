@@ -28,8 +28,11 @@ the later merge keeps both (D78).
   `[USERS-SWITCH-CLEARS-FILTER]` has what, where and the one open reading (only that page's filter). Its page line is
   one clause on the People & accounts page's filter line, written with the coordinator told (the page is paused for
   his D3000 rewrite; the next bring-in of `main` lays the clause onto the reworded page, as D3289's). With it the
-  coordinator's range D3286–D3293 is used up. STILL HIS TO ANSWER: chat 275's three points (explained to him again by
-  chat 276 — "points 1–3 fine", or one to change), and his look at the batch.
+  coordinator's range D3286–D3293 is used up. **Then his "Points, 123 fine" (to chat 276) — chat 275's three points
+  all as built, recorded D3314 (the coordinator's number; screen design, its page limit 24,000 → 24,200 in its own
+  commit, D2148, named to him).** NOTHING OF THIS CHECK WAITS ON AN ANSWER NOW: what is left is his look at the batch,
+  and the build `[USERS-SWITCH-CLEARS-FILTER]` for a fresh chat. Where a line below still says R-A or the three points
+  are open, this line is the later one.
 - **LAST, 4 Dec, late — HIS ANSWER ON R-A: "Ok A" (typed to chat 276), recorded D3292:** keep as built — a press on the
   OIL question, the medical clash, the upchit summary or the document question in front of ANY question card is that
   question's, one press, the card behind closing as its Cancel. Nothing to build. On the screen-design page (its limit
