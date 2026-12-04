@@ -67,16 +67,15 @@ the later merge keeps both (D78).
 - **His questions page:** https://claude.ai/artifact/H5kQeCuLTPG3EcCmk83sjU (the night page, republished by C286): 90–109 answered and removed (his answers are D3323–D3331). Open: **110**, the Signed line "Saber · 142" (A283's card T; T1 build as drawn, the number as on the day signed, kept with the published day, recommended; T2 the number follows where he is now; T3 leave "Saber" alone), and **111**, BL4 now (U1 start it now in A283, recommended; U2 wait for the 10 Dec reset). Waiting, no answer needed: 107 (drawn first with BL2), the words for an undone posting out, three Tracker questions.
 - **The board:**
   - **A283** (the bell, `claude/msq-s3-bell-next`): doing order 1; then card T's answer, then BL4 on his go.
-  - **281** (traffic dot, pull request 896): waiting on his look page https://claude.ai/artifact/VmWyZSs6nunD37jskS59Sb (B, C, D, F, H), then his "merge live" in chat 281.
-  - **A278** (Users switch clears the filter): finished. His look pages are https://claude.ai/artifact/APfG9BCJWLFnL2KxfGY8Mw (A–F) and https://claude.ai/artifact/RdSLokPAVFkhuSEUwjfjVo (A–G). Its branch overlaps the batch joins only in records and docs. Archive it once A284 starts.
-  - **A279** (built rules sorted, Insights): done (901–903 merged). Archive it once [HELD-BY-RUNNERS] starts on his word.
-  - **262** (leave kinds): he is answering E1 and round 7 in chat 262.
+  - **287** (traffic dot, pull request 896, `claude/al-traffic-lines-268`, taking over from 281, which handed off; archive 281 once it stops working, since the first try was refused while it was mid-turn): a fresh Fable helper with the impeccable skill checks the dot's design and plan, on his word; then his answers B, C, D, F, H on the look page https://claude.ai/artifact/VmWyZSs6nunD37jskS59Sb; then his "merge live". Bring main in first (A279's notes). Rulings D3283–D3285, plus D3332–D3336 if needed.
+  - **A278** (Users switch clears the filter): finished. Both look pages are answered and recorded (D3317–D3319; D3320 unused). The branch is at 9792b49d5, released. Its branch overlaps the batch joins only in records and docs. A284 builds the other pages as ruled, with one WALK check. Archive A278 once A284 starts.  - **A279** (built rules sorted, Insights): done (901–903 merged). Archive it once [HELD-BY-RUNNERS] starts on his word.
+  - **262** (leave kinds, notes only, no merge planned): E1 is redrawn and waiting on his answer in chat 262. Its range D3256–D3269 was confirmed 5 Dec (D3256–D3262 used).
   - **264** (hosting trial): waiting on his Q1, Q2 and "ready".
   - **Not started:** A284 (A278's successor), A285 (the guard rail's remaining steps, D3325, after the weekly reset by advice; its three finished steps on `claude/msq-s1-guard-6ae5e1` join the batch first).
 - **Open record point (carried from C280):** D3321's row says it replaces D2849, D2893 and D2997, but it does not restate D2997's self-handoff. Each pair needs a fresh reader before archiving, so all three stay live.
 - **Waiting on his yes (C280's cost advice):** fewer coordinator relays — the chats take the checks lock in turn themselves and tell the coordinator only of merges and clashes.
 - **Usage at the start (5 Dec, about 00:40):** weekly 59%, Fable 67%, resets 10 Dec 09:00.
-- **Next free chat number: 287. Next free ruling: D3332** (check every branch first). Held, carried from C280: D3283–D3285 by 281 (unused); D3313 free; D3315–D3320 A278's (D3315, D3316 used); D3323–D3331 used.
+- **Next free chat number: 288. Next free ruling: D3337** (check every branch first). Held: D3283–D3285 and D3332–D3336 by 287; D3256–D3269 by 262; D3313 free; D3315–D3320 A278's (D3315–D3319 used); D3323–D3331 used.
 - **Rulings:** none yet · **Walk:** none (no app change) · **Reads owed:** none of mine · **Model:** Opus 5.5, high thinking
 <!-- /now -->
 <!-- now:claude/docs-pictures-234 -->
