@@ -21,8 +21,52 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-s2-u6d-252 -->
-### CHAT 266 — 4 DEC 26 (Fable 5.2, high) — S2's round-4 build (his D3224, D3225): the press-off RESHAPED on a plan read first by GPT-6 Astra and a fresh Opus, BUILT (`f5daa150a`), re-walked GREEN; D3225's unwalked MUST cases walked (1 open point for him); the built code's narrow re-read NEXT — chat 260's state kept below — verify before use
-- **Chat 266 (this block's newest part; worktree `docs-pictures-234-0d3687`, `raptor-port/node_modules` a junction to the
+### CHAT 270 — 4 DEC 26 (Opus 5.5, high) — S2's round-4 build (his D3224, D3225): the second-finger walk DONE, the evidence sheet FILLED, his four questions PUT (R1, F37, A44, R2); the re-read he called ("270 yes") found ONE fault, reproduced, OPEN for a fresh Fable; then the merge into S2 and the batch, then `main` into the batch — chat 266's and 260's parts kept below — verify before use
+- **Chat 270 (this block's newest part; the same worktree `docs-pictures-234-0d3687`, its `raptor-port/node_modules` junction
+  re-made after chat 266 removed it):** (1) **The second-finger walk** (the reshape plan's §5.4, §9), case `A44b` in
+  `scripts/handpass/n260/gaps-cards.mjs`, on `D:/wt/u6d-dist-726729628`: 6 PASS / 4 FAIL / 2 not walked
+  (`docs/img/handpass/2026-12-05-msq-s2-u6d/fingers-log.txt`) — a second finger on SANS, a grid cell or Save presses
+  nothing (a two-finger touch in Chromium sends no click, measured first); on the posting sheet's or the input window's
+  HANDLE it drags the sheet / window with the card up (nothing saved) — the plan's boundary 4 as built, put to him as A44.
+  (2) **The evidence sheet** `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md` filled (§2–§17, the `Walk:` line), the
+  walk ledger's row, OUTSTANDING `[ASKCARD-TAP-OUTSIDE]` and `[MSQ-S2-U6-CARDS]` marked built, the two tidiness notes
+  filed. (3) **His four questions**, page https://claude.ai/artifact/37NxMcnnNkBTJmc8wbczYs (source
+  `raptor-port/docs/mock/2026-12-04-u6d-questions/index.html`, pictures `…/qpics/A/` by `gaps-cards.mjs QPICS`), sent
+  word for word through the coordinator (his D3274): R1 (with A38i) A as built, F37 A a small fix (pressing Add closes
+  "lose them?" at once), A44 A leave it, R2 A as built — the recommendations. (4) **The re-read of `726729628`'s two
+  one-line fixes** — his own "270 yes" in the coordinator's chat, read there: GPT-6 Astra and a fresh Opus, each blind on
+  an exported copy (`D:/rr/u6d-270{a,o}`), brief `…/briefs/2026-12-05-msq-s2-u6d-twofix-read-brief.md`: **both found the
+  same fault** — the tracker's `pointerup` listener in `src/ui/AskCard.tsx` lost its `e.isPrimary !== false` test when the
+  id test came in, so a later NON-primary finger given the raising press's old pointer id (a browser may recycle a
+  retired id) renews its let-go and a new tap at that spot is eaten as the double-tap's second half — the card left up,
+  nothing pressed or saved. The host ran both readers' tests: they FAIL (Opus 1 of 9; Astra 2 of 2, the card and the
+  input window's ✕ card). Reports `…-twofix-read-{astra,opus}.md`; tests kept as `…-twofix-{opus,astra}.test.tsx.txt`
+  (not run by CI). The fix both give: `if (lastPress && e.isPrimary !== false && e.pointerId === lastPress.id)` — NOT
+  applied here (a fault in the press-off code goes to a fresh Fable).
+- **Open, in order (chat 270's):** (a) **A fresh Fable, high:** fix the fault red first — adopt both `.txt` tests as real
+  test files, see them fail, apply the fix, card tests (101 + the new), the 24 card test files, `npm run build`,
+  `npm run lint:changed`; a new frozen build `D:/wt/u6d-dist-<sha>`, re-walk must-walk, off-walk, WebKit C1–C2 and
+  `gaps-cards.mjs A44b` on it (commands in chat 266's part); add the round to the sheet's §9, §14 (whether the fix is
+  read again is his call — put it on the reads-owed list). (b) The merge into S2 `claude/msq-s2-users-685735` and the batch
+  `claude/msq-b1-screens-135` (pull request 826), pushing only when no run is going, 826 green — tell the coordinator
+  before. (c) **Bring `main` into the batch** ([MSQ-BATCH-BRING-MAIN], his D3003; about 105 changes behind) — keep both
+  sides in `src/ui/Modals.tsx` (the batch's `airEditable()` and chat 268's Traffic-window line marks, if on `main`), and in
+  `SchedBoard.tsx`, `interactions.ts`, `03-week.css` and the board's floating window (chat 271's [BANNER-OLD-FINDS],
+  branch `claude/banner-old-finds-271`, if on `main`); **tell the coordinator the moment it is done** (his D3000 waits on
+  it). (d) His answers to R1, F37, A44, R2 when they come: record them (range D3286–D3293, given by the coordinator),
+  build F37 if he picks A.
+- **Chat 270's hand-over facts:** rulings none; skill note 1193 (past `main`'s 1192); weekly allowance 10% at the start;
+  the chat about 78% full at the hand-over. Left on his PC (removable; unlink `raptor-port/node_modules` junctions first):
+  `D:/rr/u6d-270a`, `D:/rr/u6d-270o` (the reading copies), their reports `D:/rr/u6d-270{a,o}-report.md`.
+- **Opening line for the next chat:** "This is chat <next free number — check main's HANDOFF.md, every open block and the
+  live chats' titles; 270 was this one, 271 is [BANNER-OLD-FINDS]'s>. You should be the latest Fable, high thinking (a
+  fault in the press-off code) — check with get_session and say so if not. List the live chats first and tell the
+  coordinator you have this branch. `git fetch origin`, then `git switch claude/msq-s2-u6d-252` (or
+  `git switch --no-track -c claude/msq-s2-u6d-252 origin/claude/msq-s2-u6d-252`; push by explicit refspec; check
+  `branch.claude/msq-s2-u6d-252.merge` never names main). Read HANDOFF.md, the `claude/msq-s2-u6d-252` block — chat 270's
+  part first — and do its Open list in order: fix the re-read's fault red first, re-walk, then the merge into S2 and the
+  batch, then main into the batch."
+- **Chat 266 (an earlier part; worktree `docs-pictures-234-0d3687`, `raptor-port/node_modules` a junction to the
   main folder's, `.tmp/n244-f/worlds/` copied in, untracked; the walk's picture folder fetched by `lean-copy.mjs get`):**
   (1) **The plan** `raptor-port/docs/superpowers/plans/2026-12-05-msq-s2-u6d-pressoff-reshape.md` — the swallow on three
   rules (only what a pointer made is eaten, no key ever changes it; one pointer's, by its id, no click ends it; the next

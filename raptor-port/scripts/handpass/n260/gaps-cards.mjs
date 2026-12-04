@@ -752,4 +752,41 @@ if (want('A44b')) for (const size of ['phone']) {
   }
 }
 
+/* ============================================================ QPICS — the pictures for his questions R1 and A44 (chat 270): cropped
+   to the posting sheet, the place pressed ringed in red (a drawn ring, taken off before the next press). Not a check. */
+const ring = (page, pts) => page.evaluate(pts => { for (const p of pts) { const d = document.createElement('div'); d.className = 'qring'; Object.assign(d.style, { position: 'fixed', left: (p.x - p.r) + 'px', top: (p.y - p.r) + 'px', width: 2 * p.r + 'px', height: 2 * p.r + 'px', border: '3px solid #ff3b30', borderRadius: '50%', zIndex: 99999, pointerEvents: 'none', boxSizing: 'border-box' }); document.body.appendChild(d) } }, pts)
+const unring = page => page.evaluate(() => document.querySelectorAll('.qring').forEach(e => e.remove()))
+const sheetClip = async page => { const r = await page.evaluate(() => { const b = document.querySelector('[data-testid="postout-sheet"]').getBoundingClientRect(); return { x: 0, y: Math.max(0, b.top - 150), width: innerWidth, height: Math.min(innerHeight, b.bottom) - Math.max(0, b.top - 150) } }); return r }
+if (want('QPICS')) for (const size of ['phone']) {
+  const id = 'Q', { page, tap } = await L.session(size)
+  const { was, sheet } = await postedOut(page, tap)
+  await sheet(); await lwPress(page, tap, CHIP)
+  const clip = await sheetClip(page)
+  /* SANS's strip LEFT of the card (F25 (a)'s point) — a tap a pixel above the card's top edge is taken by the card
+     (Chrome's touch adjustment; F25 (c)) */
+  const sans = await page.evaluate(() => { const s = document.querySelector('[data-testid="postout-sheet"] [data-testid="postout-sans"]').getBoundingClientRect(), c = document.querySelector('[data-testid="postout-delete-ask"]').getBoundingClientRect(); return { x: Math.round((s.left + Math.min(s.right, c.left)) / 2), y: Math.round(s.top + s.height / 2) } })
+  await ring(page, [{ ...sans, r: 22 }])
+  await page.screenshot({ path: join(L.OUT, 'Q-R1-1-card-up-tap-sans.png'), clip }); await unring(page)
+  await pressAt(page, tap, sans)
+  await page.screenshot({ path: join(L.OUT, 'Q-R1-A-after-one-tap.png'), clip })
+  note(id, `R1 A: after one tap on SANS — card ${await up(page, 'postout-delete-ask') ? 'up' : 'gone'}, saved ${JSON.stringify(await lwP(page, 'dirty'))} (was ${JSON.stringify(was)})`)
+  await pressAt(page, tap, await free(page, chipOf('sans')))
+  if (await up(page, 'postout-delete-ask')) await pressAt(page, tap, await free(page, chipOf('sans')))
+  await page.screenshot({ path: join(L.OUT, 'Q-R1-B-sans-picked.png'), clip })
+  note(id, `R1 B (the second tap, what B's one tap would give): saved ${JSON.stringify(await lwP(page, 'dirty'))}`)
+  await page.context().close()
+  /* A44: a finger resting on the card, a second dragging the sheet's handle */
+  const s2 = await L.session(size), p2 = s2.page
+  const o2 = await postedOut(p2, true); await o2.sheet(); await lwPress(p2, true, CHIP)
+  const words = await free(p2, '[data-testid="postout-delete-ask"] .askcard-q'), hd = await free(p2, `${PO} .bidsheet-hd`)
+  const full = { x: 0, y: 0, width: await p2.evaluate(() => innerWidth), height: await p2.evaluate(() => innerHeight) }
+  const low = { x: 0, y: Math.round(full.height * 0.45), width: full.width, height: Math.round(full.height * 0.55) }
+  await ring(p2, [{ ...words, r: 26 }, { ...hd, r: 26 }])
+  await p2.screenshot({ path: join(L.OUT, 'Q-A44-1-two-fingers.png'), clip: low }); await unring(p2)
+  await twoFingers(p2, words, hd, { order: 'second-first', dy: 160 })
+  await p2.screenshot({ path: join(L.OUT, 'Q-A44-2-sheet-moved.png'), clip: low })
+  note(id, `A44: sheet top ${JSON.stringify(await rectOf(p2, PO))}, card ${await up(p2, 'postout-delete-ask')}, saved ${JSON.stringify(await lwP(p2, 'dirty'))}`)
+  await p2.context().close()
+}
+
 await L.finish(`gaps-cards-${ENGINE}`)

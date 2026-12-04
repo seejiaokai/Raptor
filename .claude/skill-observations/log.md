@@ -3174,3 +3174,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** `git checkout-index -a --prefix=` from a lean worktree leaves out only the old walk pictures; every other picture in the repo came along (4.2 GB, over five minutes a copy, then a slow `git add`). `docs/codex-guide.md`'s recipe (`git archive <sha>` with the five picture excludes) gave 659 MB in well under a minute a copy, from the same worktree.
 **Suggested improvement:** The copy script, when built, uses the guide's archive-with-excludes form; until then a brief or handoff that names a read points at the guide's recipe only.
 **Principle:** Export by what the reader needs (text), not by what the checkout happens to hold.
+
+### Observation 1193: A test browser's two-finger touch sends no click, and a tap at a control's very edge snaps to its neighbour — measure both before asserting or aiming
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 270, the question cards' second-finger walk (A44b) and the pictures for his questions (numbered past `main`'s 1192)
+**Skill:** New skill candidate: walk scripts (the project guide `raptor-port/docs/walk-scripts.md`, §4 on touch)
+**Type:** open-source
+**Phase/Area:** driving touch in Chromium through CDP; aiming a press at a partly covered control
+
+**Issue:** Before trusting a two-finger walk, a ten-line probe page showed that CDP's `touchEnd` releases the points it lists, and that a two-finger touch delivers pointerdown and pointerup (the second non-primary) but no click at all — so a second finger can only reach controls that act on the finger going down (a drag handle), which is where the walk then found the leak. Separately, a picture script aimed a tap at the free point nearest a chip's middle, which was a 2px strip beside a covering card: Chromium's touch adjustment gave the tap to the card, and the picture showed the opposite of the behaviour being illustrated.
+**Suggested improvement:** walk-scripts §4: (1) before a multi-touch check, run the probe page and record which events each finger produces; target controls that act on pointerdown / drag, not only on click; (2) never aim a touch at a strip under about 10px wide beside another control — pick the widest uncovered part of the target, and assert the target received it.
+**Principle:** In automated touch, what the target receives depends on the browser's gesture and hit-adjustment rules; measure what arrives before asserting what a gesture does, and aim at areas wide enough that hit adjustment cannot move the press.

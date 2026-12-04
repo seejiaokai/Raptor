@@ -418,8 +418,11 @@ question card closes on a press off it as its Cancel, the press reaching nothing
 reshaped by chat 266 after three rounds of reads (plan `raptor-port/docs/superpowers/plans/2026-12-05-msq-s2-u6d-pressoff-reshape.md`).
 Evidence: `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md`. **Still open, his look:** the reading R1 with F37 (the OIL
 question under the ✕ card takes two presses), a second finger dragging a sheet's or window's handle while the first rests on
-the card, A38i (a text box pressed off a card needs a second press to type) — the sheet's §15; the reads owed on
-`726729628`'s two one-line fixes, his call. **Tidiness, filed not fixed (the plan's §9):** a page-wide press tracker in the
+the card, A38i (a text box pressed off a card needs a second press to type) — the sheet's §15, put to him 4 Dec 26 on
+https://claude.ai/artifact/37NxMcnnNkBTJmc8wbczYs. **Open fault, for a fresh Fable:** the re-read of `726729628`'s two
+one-line fixes (his "270 yes") found, by both readers, that the let-go listener lost its "primary only" test — a later
+second finger given the raising press's old pointer number renews its let-go and a new tap is eaten (the card left up,
+nothing pressed or saved); reports and failing tests `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s2-u6d-twofix-*`. **Tidiness, filed not fixed (the plan's §9):** a page-wide press tracker in the
 card's file beside `ui/lastpress.ts`'s; two variables named `lastPress`.
 
 ### [ASK-WALK-HOLLOW-LW] The question cards' walk script never measured its Leave War "nothing saved" checks (4 Dec 26, chat 256; skill note 1178 met again) — OPEN
