@@ -12,15 +12,17 @@ section 11 says which is which. One round, as D1761 asks; no second round was ru
 10. The code behind each answer was read again first (section 3's last bullet); section 12 lists what changed and
 what the revision chose on its own.
 
-**Status: a DRAFT, red-teamed once, revised to his answers; the readings of section 8 are still to be shown to him.
-Not an approval to build.** Section 1 is written for him; sections 2 to 12 are for the builder and the readers.
+**Status: red-teamed once, revised to his answers; every question and reading of section 8 is answered (the
+readings on 4 Dec 26, "All as recommended": D3250 to D3255). Not an approval to build: that is his "merge live" for
+pull request 882 and his word to start.** Section 1 is written for him; sections 2 to 12 are for the builder and the readers.
 
 ## 0. What the host must know first
 
-1. **The build does not start until he has seen section 8's readings** (R1, R3 to R6, and the stop at 20 files).
-   Every question is answered: T (B, his D3240; the file count's letters as drawn, his D3242) and U, V, W, X, Y
-   ("all as recommended", his D3245 to D3249 — section 4 is revised to them). Section 8 also lists three small
-   states no approved picture shows; each is drawn for his look before the step that builds it (D1625). The builder
+1. **Nothing in section 8 waits on him now.** Every question is answered: T (B, his D3240; the file count's
+   letters as drawn, his D3242), U, V, W, X, Y ("all as recommended", his D3245 to D3249 — section 4 is revised to
+   them) and the readings R1, R3 to R6 and the stop at 20 files ("All as recommended", his D3250 to D3255).
+   Section 8 still lists four things no approved picture shows; each is drawn for his look before the step that
+   builds it (D1625). The builder
    stops at any step that needs an answer (`raptor-executor.md`, BLOCKED).
 2. **The records are not on `main`.** Every ruling this plan rests on (D3048 … D3220), the backlog item and the
    approved drawings live on `claude/docs-pictures-234` (pull request 882, open, behind `main`, not notes-only). The
@@ -101,6 +103,12 @@ who, when, "1 document → 2 documents".
 | D3247 | a bid's file change writes History's documents line (widens D3217) | step 1 (4.10) |
 | D3248 | from a Leave War place, Edit input opens the window where that leave is changed (narrows D3160, D3176) | step 3 (4.6) |
 | D3249 | the drag window keeps its Document button as today; nothing is taken off there | step 4 (4.12) |
+| D3250 | a new bid's files wait for the tap on its leave; a close without it keeps none | step 4 (R1) |
+| D3251 | four more look-only places: the paperclip and number | step 6 (R3) |
+| D3252 | Approvals: look only for an admin too | steps 3, 5 (4.4, R4) |
+| D3253 | the Inputs list keeps "No document" | not touched (R5) |
+| D3254 | after the first pick the button shows 1; the file window stays closed | step 4 (R6) |
+| D3255 | a bid and a war-approved leave stop at 20 files with a sentence; none dropped without a word | steps 1, 4 (4.2, 4.12) |
 | D3176 | Edit input kept; its Save or Cancel returns to the file window | step 3 |
 | D3177 | the paperclip beside Delete goes | step 4 |
 | D966, D967 | the Medical cards keep their own mark | not touched |
@@ -262,8 +270,8 @@ person, code, half of the day, dates and identity.
 - **No file is ever cut silently.** A leave the Leave War tracks (a bid, and a leave it approved) refuses a file
   past 20 with a sentence (section 9), counted over a whole multi-file pick; a new bid not yet placed refuses its
   21st held file the same way (its tap would cut the list at 20); approval joining leaves and a put-back refuse
-  the same way before they change anything, never by cutting. (The planner's choice of the safe side; if he
-  wants another limit that is his — section 8 names it.)
+  the same way before they change anything, never by cutting (his D3255; a leave filed on the Inputs page keeps
+  no limit).
 - **Two tabs or two people:** the last save wins until the database, as everywhere in the app today. This build does
   not change that and does not claim otherwise; section 7 tells the walkers.
 
@@ -282,7 +290,7 @@ by mouse and keyboard. A **new** input keeps today's behaviour exactly.
 | the same | may not | — | ‹ File n of m › | — |
 | the entry's own window (its Document button) | may change | Remove · ＋ Add | ‹ File n of m › | — |
 | the same (a look at another person's window) | may not | — | ‹ File n of m › | — |
-| Approvals | anyone, an admin too (D3156: look only — R4 below) | — | ‹ File n of m › | ‹ Previous · Input k of n · Next › |
+| Approvals | anyone, an admin too (D3156, D3252: look only) | — | ‹ File n of m › | ‹ Previous · Input k of n · Next › |
 | a Medical card | as the first four rows: its section is the list (4.5, 4.11) | | | |
 | the drag window's Document button | whoever may use that window | Remove · ＋ Add (the files held there — 4.12) | ‹ File n of m › | — |
 
@@ -609,8 +617,9 @@ button shows none of the files the picked leaves already hold (Y).
 **The planner's safe-side choice he may change:** a leave the Leave War tracks stops at 20 files with a sentence,
 where today it cuts silently (a bid) or has no limit (an approved leave, until a put-back cuts it).
 
-**Put to him 4 Dec 26 by chat 261,** each with pictures of the real app, on the file window page: R1, R3, R4, R5, R6
-and the stop at 20 files. His answers are recorded on the Leave War page and this section is updated to them.
+**Answered 4 Dec 26, "All as recommended"** (put by chat 261, each with pictures of the real app, on its own page,
+https://claude.ai/artifact/FkjfhNYsMPm7RohBaWxofW, source `readings-261.html`): R1 — D3250; R3 — D3251; R4 —
+D3252; R5 — D3253; R6 — D3254; the stop at 20 files — D3255. Each stands as written above; none changed the plan.
 
 **Four things no approved picture shows — each drawn on the real app for his look before the step that builds it
 (D1625), none a question today:**
