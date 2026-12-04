@@ -9,7 +9,15 @@ saved as his own and no Undo step, who gets the Show row, every line's words as 
 unread dot's blue) and `src/ui/msq-s3-asis-later.test.tsx` (BL0, the pins for the section's later steps, on the whole
 app: Help's bug reports and what puts their bell out, the name badge and the ☰ menu's switch in each view, the sign-off
 boxes' list and closed box, a published day's Signed line — each pin a later step replaces says which step and which
-answer of his).
+answer of his); `src/ui/msq-s3-bell.test.tsx` (BL1, his D2624, D2638, D2730 Q1 — V21: every line its own squadron's
+number first while more than one is switched on, the same at every pick, his own account's lines the place kept empty, a
+named man's home number after his name, read on the line's own day; V22: one switched on, no number; V21b: the Show
+row home first, then by number). **Changed:** `src/state/belltap.ts` (`lineSqn`, `lineHome` — the line's own squadron
+and a named man's home, each with its squadron's id; `lineSqnMark` now the first as words), `src/state/bellsqn.ts`
+(`bellSquadrons` in the one order, `squadronOrder`; `bellShown`, the squadrons switched on), `src/ui/topbits.tsx`
+(`BellList` draws the number column and the home number), `src/ui/scheduler/02-shell.css` (`.bl-col`, `.bl-sqw`),
+`src/ui/msq-bell-show.test.tsx` (two tests say D2624's rule, each named there); `docs/ui-contracts.md` §The bell's list
+of notices and `docs/notifications-register.md` say the rule as built.
 
 4–5 Dec 26 on `claude/msq-s2-u6d-252` (chats 253, 256, 260 — his D3305 and D3225: a jump from another Admin page lets go
 of Filter ticks hiding its whole group; a press off a question card is its Cancel, [ASKCARD-TAP-OUTSIDE]). **New:**

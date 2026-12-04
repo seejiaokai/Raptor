@@ -17,7 +17,7 @@ import { me } from '../state/perms'
 import { noticesFor, noticeWords, noticeAge } from '../state/notices'
 import { isUnread, unreadFor, markAllNoticesRead } from '../state/noticeseen'
 import { bellSquadrons, bellShows, setBellSquadron } from '../state/bellsqn'
-import { lineSqnMark } from '../state/belltap'
+import { lineSqn, lineHome } from '../state/belltap'
 import { useVersion } from './useStore'
 import { SquadronMenu } from './SquadronMenu'
 import { sqnNum } from './export'
@@ -106,6 +106,17 @@ export function BellList() {
   const now = Date.now()
   const sqns = mine ? bellSquadrons(String(mine)) : []
   const showRow = sqns.length > 1
+  /* THE SQUADRON NUMBERS (step BL1 — his D2624, D2638, D2731; the approved drawings e3d, e3h; state/belltap.ts lineSqn,
+     lineHome): while more than one squadron is switched on under Show, every line starts with a number column — after
+     the unread dot, before the bold name — holding its own squadron's number; his own account's lines keep the column's
+     place, empty (D2319), so every name starts in one column. The column is as wide as the widest number this list
+     shows: each line's column carries every such number once, unseen (.bl-sqw), under the one it shows, so the browser
+     sizes them all alike with nothing measured. One squadron switched on: no column at all — the bell as it was; none
+     either where no listed line wears a number (a list of his own account's lines alone has no column to keep). */
+  const shown = mine ? sqns.filter(s => bellShows(String(mine), s.id)) : []
+  const marks = new Map(list.map(n => [n.id, mine ? { sq: lineSqn(n, String(mine), undefined, shown), home: lineHome(n, String(mine), undefined, shown) } : { sq: null, home: null }]))
+  const widths = [...new Set([...marks.values()].map(m => m.sq?.num).filter((x): x is string => !!x))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+  const numbers = widths.length > 0
   return (
     <div className={'bell-list' + (at && at.wide ? ' wide' : '')} ref={ref} role="menu" aria-label="Notifications" data-testid="bell-list"
       style={at ? (at.wide ? { top: at.top } : { top: at.top, right: at.right }) : { visibility: 'hidden' }}>
@@ -113,15 +124,16 @@ export function BellList() {
       {list.length === 0 && <div className="bl-empty" data-testid="bell-empty">Nothing new</div>}
       {list.map(n => {
         const w = noticeWords(n), fresh = isUnread(n, mine)
-        /* a line of a squadron other than his home: its number, grey, after the name (picture p3b — §7 item 3, 8b) */
-        const sq = mine ? lineSqnMark(n, String(mine)) : null
+        /* the line's own squadron's number, first; and, after the name, the home number of a man of another squadron
+           than the line's ("149 · Hunter 142", e3d) — both none with one squadron switched on */
+        const { sq, home } = marks.get(n.id)!
         return (
           <button type="button" role="menuitem" key={n.id} className={'bl-line' + (fresh ? ' unread' : '')} data-testid={`bell-line-${n.id}`}
             onClick={() => openNotice(n)}>
             <span className="bl-dot" aria-hidden="true" />
             <span className="bl-main">
               {/* (his SANS untick line taken back strikes its title — it was the line's own words, D1699, D2391) */}
-              <span className="bl-t"><b className="bl-name">{w.nameStruck ? <s className="bl-struck">{w.name}</s> : w.name}</b>{sq && <span className="bl-sqn">{sq}</span>}{w.day ? <i className="bl-day">{w.day}</i> : null}</span>
+              <span className="bl-t">{numbers && <span className="bl-col">{widths.map(x => <i key={x} className="bl-sqw" aria-hidden="true">{x}</i>)}{sq && <span className="bl-sqn">{sq.num}</span>}</span>}<b className="bl-name">{w.nameStruck ? <s className="bl-struck">{w.name}</s> : w.name}</b>{home && <span className="bl-sqn">{home.num}</span>}{w.day ? <i className="bl-day">{w.day}</i> : null}</span>
               {/* a taken-back line: what it took back, struck through, then "taken back · Saber" (his D1699); a SANS line
                   that is its title alone has no second line (D2391's D) */}
               {w.struck || w.what || w.who ? <span className="bl-what">{w.struck ? <><s className="bl-struck">{w.struck}</s>{' · '}</> : null}{w.what}{w.who ? ` · ${w.who}` : ''}</span> : null}

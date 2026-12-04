@@ -20,6 +20,7 @@ import { store } from '../engine/hooks'
 import { commitSettingsIntent } from './people-settings-commit'
 import { me } from './perms'
 import { homeOn, todayIso, units, unitRowsBefore } from './units'
+import { squadronOrder } from './units-model'
 import { accountOfPid, adminLineAudience } from './accounts'
 
 export const BELLSQN_PFX = 'bellsqn:'
@@ -50,7 +51,10 @@ export function bellShows(pid: string, unit: string, iso: string = todayIso()): 
 /** THE SQUADRONS HIS BELL MAY SHOW — one "Show" button each (ui/topbits.tsx BellList; D2198, D2202, D2321): his home, and
  *  every squadron whose admin lines reach him, read from the ONE audience those lines are written to
  *  (accounts.ts adminLineAudience — a master admin every squadron, an admin holding Plan his Plan squadrons; a View
- *  holder never, D2191: "never its bell"). By number, as the Schedules menu lists them (perms.ts readableUnits).
+ *  holder never, D2191: "never its bell"). IN THE ONE ORDER (his D2730 Q1 — "home squadron first in every list of
+ *  squadrons, one order everywhere"; the bell section's step-0 read, F1): his home that day first, then the rest by
+ *  number, from the one order function every list of squadrons calls (units-model.ts squadronOrder) — Kestrel, home 149,
+ *  holding Plan of 142 reads "149 · 142". It was by number alone until step BL1.
  *  Fewer than two: no row. */
 export function bellSquadrons(pid: string, iso: string = todayIso()): { id: string; num: string }[] {
   const home = homeOn(pid, iso)
@@ -59,7 +63,15 @@ export function bellSquadrons(pid: string, iso: string = todayIso()): { id: stri
     const told = new Set(adminLineAudience(u.id, iso))
     if (u.id === home || told.has(pid)) out.push({ id: u.id, num: String(u.num) })
   }
-  return out.sort((a, b) => a.num.localeCompare(b.num, undefined, { numeric: true }))
+  return squadronOrder(out, home, x => x.id, x => x.num)
+}
+/** THE SQUADRONS HIS BELL SHOWS NOW — those of his Show row switched on (his D2624: "whenever the bell shows more than
+ *  one squadron, every line of a squadron wears its squadron number … with one squadron shown, no numbers"; "shows" is
+ *  the Show buttons switched on — D2654 E9i, the section's page Q2). The bell's list asks it once a draw: more than one,
+ *  and the lines wear their numbers (state/belltap.ts lineSqn, ui/topbits.tsx BellList). A man with no Show row has at
+ *  most his home here. */
+export function bellShown(pid: string, iso: string = todayIso()): { id: string; num: string }[] {
+  return bellSquadrons(pid, iso).filter(s => bellShows(pid, s.id, iso))
 }
 /** a press of one of his bell's squadron buttons: that squadron on or off, saved as his own choice. True when it saved. */
 export function setBellSquadron(unit: string, on: boolean): boolean {

@@ -5382,7 +5382,36 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   stored before lines carried their squadron reads as his home's: no mark (D56). **His D2628 (25 Nov 26), not yet built: the number first on every line, in one column, grey, no colour — narrowed by his D2638 (26 Nov 26, not yet built): the number wears its squadron's colour, as its Show button does, the unread dot staying blue; each admin picks his own colours on a new Admin page, Display (his D2639, 26 Nov 26, not yet built, drawn first). His D2624 (25 Nov 26), not yet built:
   whenever the bell shows more than one squadron, every line of a squadron wears its number, his home's too ("142"),
   whichever is picked; his own account's lines still none — filed under [MSQ-PICK-GUARD].** Built: `state/belltap.ts
-  lineSqnMark`, `scheduler/02-shell.css .bl-sqn`. Pins: `ui/msq-bell-show.test.tsx`.
+  lineSqnMark`, `scheduler/02-shell.css .bl-sqn`. Pins: `ui/msq-bell-show.test.tsx`. **The paragraph above is the rule
+  until step BL1; the next two bullets are the rule as built since (5 Dec 26).**
+- **The squadron number, first on every line (step BL1 of the bell section, built 5 Dec 26 — his D2624, D2638, D2731;
+  the approved drawings `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3d-d-both-crop.png`, `e3d-p-both-crop.png`,
+  `e3h-d-bell-crop.png`, `e3h-p-bell-crop.png`; the step-0 read
+  `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md`, "BL1 exactly"):** numbers show only while his Show
+  row has MORE THAN ONE squadron switched on (`state/bellsqn.ts bellShown`). Then every listed line that is not about
+  his own account wears its OWN squadron's number — his home's too, whichever squadron is picked — in the mark's box,
+  at the very start of the title row: after the unread dot, before the bold name, nothing before the box and 7px after
+  it. The names start in one column: the column is as wide as the widest number box the list shows, each number
+  centred in it (each line's column stacks every shown number once, unseen, `.bl-sqw`, so the browser sizes them
+  alike — nothing is measured by script). His own account's lines (`isAcctNotice`) keep the column's place, empty
+  (D2319, e3h); a list in which no line wears a number draws no column. **A name's home number:** a line that carries a
+  subject man — today a squadron's Plan line (`sqplan.who`) — whose squadron is another than the line's wears his home
+  squadron's number in the same box straight after his name, the date after that ("149 · Hunter 142 · Wed 25 Nov /
+  Given Plan of 149 · Kestrel"); the list works it out from the line's subject, his home read on the line's own day —
+  the writer of the line adds no number to its words. **One squadron switched on, or a man with no Show row: no
+  number, no column, no home number** — so Kestrel, 149's own admin, reads "Hunter / Given Plan of 149" with no "142",
+  and a one-squadron man told a line of another squadron (Ranger named in a 149 input) reads no number either (until
+  BL1 that line wore a grey "149" — put to him as a question in the BL1 build report). Phone and desktop alike. Built:
+  `state/belltap.ts lineSqn`, `lineHome` (`lineSqnMark` the number as words), `ui/topbits.tsx BellList`,
+  `scheduler/02-shell.css .bl-col`, `.bl-sqw`. Tests: `ui/msq-s3-bell.test.tsx` (V21, V22); two assertions of
+  `ui/msq-bell-show.test.tsx` changed to D2624's rule, each named there; the pins of what stayed,
+  `ui/msq-s3-asis.test.tsx`. The numbers' left edges in a real browser, against the drawings, are the section's
+  browser test (BL5, `e2e/msq-s3-bell.spec.ts` — not yet written).
+- **The Show buttons' order (step BL1 — his D2730 Q1, "home squadron first in every list of squadrons, one order
+  everywhere"):** his home squadron first, then the rest by number, from the one order function every list of
+  squadrons calls (`state/units-model.ts squadronOrder`, in `state/bellsqn.ts bellSquadrons`) — Kestrel, home 149,
+  holding Plan of 142 reads "149 · 142"; "by number" in the Show bullet above stays true for a man whose home is the
+  lowest number (Saber, Hunter). Test: `ui/msq-s3-bell.test.tsx` (V21b).
 
 ## A cancelled input on the Inputs pages and on the schedule's own line (owner D760, D767, D768 — 12 Oct 26; step 5)
 
