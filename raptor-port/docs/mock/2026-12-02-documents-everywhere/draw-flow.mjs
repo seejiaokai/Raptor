@@ -668,6 +668,82 @@ async function flowT(p, v) {
   await closeViewer(p)
 }
 
+/* ---- chat 252: his D3218 as ruled, with its label drawn — "‹ File 2 of 3 ›" in the foot's middle row (a phone as D, a
+   desktop as F), in the look and the room of "Input 7 of 9" under it, so the two counts sit one over the other and the
+   arrows never move however long the numbers (his D1122); and a leave with ONE file drawn three ways, the row's place
+   kept in each (D3156): empty, the count alone, the count between two greyed arrows. The app's own row is moved and its
+   count hidden beside the drawn one, never rewritten. ---- */
+async function threeRows(p, one = 'keep') {
+  return p.evaluate(([PHONE, one]) => {
+    const pop = document.querySelector('#docViewPop'), wrap = pop && pop.querySelector('.g-foot'); if (!wrap) return 'no foot'
+    pop.querySelectorAll('.g-fake, .g-filecount').forEach(e => e.remove())
+    let nav = pop.querySelector('.docview-nav'); const real = !!nav
+    if (!nav) {
+      nav = document.createElement('div'); nav.className = 'docview-nav g-fake'
+      const B = t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'abtn'; b.textContent = t; b.disabled = true; return b }
+      const c = document.createElement('span'); c.className = 'docview-count'; c.textContent = '1 of 1'
+      if (one === 'arrows') nav.append(B('‹'), c, B('›')); else if (one === 'count') nav.append(c)
+    }
+    const q = s => wrap.querySelector(s), row = (...xs) => { const r = document.createElement('div'); r.className = 'g-row'; r.append(...xs); return r }
+    nav.style.margin = '0'
+    if (PHONE) { const rows = wrap.querySelectorAll(':scope > .g-row'); if (rows.length < 2) return 'one row only'; rows[1].before(nav) }
+    else {
+      const rm = q('[data-g="rm"]'), ed = q('[data-g="ed"]'), add = q('[data-g="add"]'), prev = q('[data-g="prev"]'), next = q('[data-g="next"]'), count = q('.g-count')
+      wrap.classList.remove('g-desk'); wrap.style.height = 'auto'; wrap.style.minHeight = '0'
+      const lo = row(prev, count, next); lo.style.justifyContent = 'center'; lo.style.gap = '16px'
+      wrap.replaceChildren(row(rm, ed, add), nav, lo)
+    }
+    const file = pop.querySelector(':is(.docview-img,.docview-frame,.docview-none)'); if (file) file.style.marginTop = '0'
+    /* his D3219: the line under the title reads the remark, then the file's name, with one file too (the app adds the name
+       only from two files up) — the name read from the file shown */
+    const sub = pop.querySelector('.vn-sub'), fname = file && (file.getAttribute('alt') || file.getAttribute('title'))
+    if (sub && fname && !sub.textContent.includes(fname)) sub.textContent = (sub.textContent.trim() ? sub.textContent.trim() + ' · ' : '') + fname
+    nav.querySelectorAll('button').forEach(b => { b.style.width = '44px'; b.style.minWidth = '44px' })
+    const c0 = nav.querySelector('.docview-count'); let label = null
+    if (c0) { const m = c0.textContent.match(/(\d+)\s*of\s*(\d+)/); c0.classList.add('vf-gone'); const c = document.createElement('span'); c.className = 'g-count g-filecount'; label = c.textContent = m ? `File ${m[1]} of ${m[2]}` : c0.textContent; c0.after(c) }
+    /* the row as tall as the foot's buttons, so its kept place is the same with nothing in it */
+    nav.style.height = Math.round(q('[data-g="next"]').getBoundingClientRect().height) + 'px'
+    const R = e => e.getBoundingClientRect(), fc = nav.querySelector('.g-filecount'), ic = wrap.querySelector('.g-count:not(.g-filecount)')
+    return { real, one, label, fileCount: fc ? { x: Math.round(R(fc).left), w: Math.round(R(fc).width) } : null, inputCount: ic ? { x: Math.round(R(ic).left), w: Math.round(R(ic).width) } : null, arrows: [...nav.querySelectorAll('button')].map(b => Math.round(R(b).left)) }
+  }, [PHONE, one])
+}
+/* the measure taken again once the three rows stand (gDraw measured the foot before the file row moved into it) */
+async function remeasure(p) {
+  const m = await p.evaluate(() => {
+    const R = e => e.getBoundingClientRect(), box = R(document.querySelector('#docViewPop .docviewbox'))
+    const fe = document.querySelector('#docViewPop :is(.docview-img,.docview-frame,.docview-none)'), nx = document.querySelector('#docViewPop [data-g="next"]'), rm = document.querySelector('#docViewPop [data-g="rm"]')
+    return { fileTop: fe ? Math.round(R(fe).top - box.top) : null, fileH: fe ? Math.round(R(fe).height) : null, boxTop: Math.round(box.top), boxH: Math.round(box.height), nextX: Math.round(R(nx).left), nextY: Math.round(R(nx).top), removeY: Math.round(R(rm).top) }
+  })
+  Object.assign(NEXTS[NEXTS.length - 1], m); return m
+}
+async function flowLabel(p) {
+  const T = 'f10'
+  await toList(p)
+  const lines = await numberLines(p, LINE, CLIP, { only: ['Dental surgery', 'Brother wedding', 'Family day', 'Moving house'] })
+  await mark(p, [])
+  const kc = await kOf(p, LINE, CLIP, 'Dental surgery'), kz = await kOf(p, LINE, CLIP, 'Moving house'), n = lines.n
+  note(T, `cutter ${kc}, diesel ${kz} of ${n}`)
+  await openK(p, LINE, CLIP, kc)
+  await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'file 1: ' + JSON.stringify(await threeRows(p))); note(T, 'measure ' + JSON.stringify(await remeasure(p))); note(T, 'geom ' + JSON.stringify(await geom(p)))
+  await mark(p, [['.docview-nav', '1']]); await shot(p, `${T}-01-cutter-file1`, [VIEW]); await mark(p, [])
+  await press(p, '#docViewNext'); await sleep(600)
+  await navBelow(p) /* out of the drawn foot first: the redraw below removes that foot, and the app's own row with it */
+  await gDraw(p, CUT, 'A', { k: kc, n }); note(T, 'file 2: ' + JSON.stringify(await threeRows(p))); note(T, 'measure ' + JSON.stringify(await remeasure(p)))
+  await mark(p, [['.docview-nav', '1']]); await shot(p, `${T}-02-cutter-file2`, [VIEW]); await mark(p, [])
+  await navBelow(p); await closeViewer(p)
+  /* today's fact for the one-file question: the app's own window on Diesel's one file, nothing drawn in and this script's
+     own styles off for the picture (they hold the window at one height, which the app does not do yet) */
+  const drawn = on => p.evaluate(on => { const s = [...document.querySelectorAll('style')].find(x => x.textContent.includes('.cd-tag{')); if (s) s.disabled = !on }, on)
+  await openK(p, LINE, CLIP, kz); await drawn(false); await sleep(300)
+  await shot(p, `${T}-00-diesel-today`, [VIEW]); await drawn(true); await closeViewer(p)
+  for (const [one, slug] of [['keep', 'a-empty'], ['count', 'b-count'], ['arrows', 'c-arrows']]) {
+    await openK(p, LINE, CLIP, kz)
+    await gDraw(p, DIESEL, 'A', { k: kz, n }); note(T, `one file, ${one}: ` + JSON.stringify(await threeRows(p, one))); note(T, 'measure ' + JSON.stringify(await remeasure(p)))
+    await mark(p, [['.docview-nav', '1']]); await shot(p, `${T}-03${slug}-diesel-onefile`, [VIEW]); await mark(p, [])
+    await closeViewer(p)
+  }
+}
+
 const browser = await PW.chromium.launch()
 const ctx = await browser.newContext(PHONE
   ? { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
@@ -684,13 +760,14 @@ try {
   if (want('f5')) await step('f5 approvals', () => flowApprovals(p))
   if (want('f8')) await step('f8 medical', () => flowMedical(p))
   if (want('f9')) { await step('f9a his idea', () => flowT(p, 'a')); await step('f9b next through every file', () => flowT(p, 'b')); await step('f9c one row lower', () => flowT(p, 'c')); await step('f9d wider arrows', () => flowT(p, 'd')); if (!PHONE) { await step('f9e desktop stacked', () => flowT(p, 'e')); await step('f9f desktop stacked tight', () => flowT(p, 'f')) } }
+  if (want('f10')) await step('f10 the label', () => flowLabel(p))
   await p.close()
   if (want('f6') || want('f7')) await flowMember(ctx)
   console.log('\nDONE')
 } catch (e) { console.log('FAILED', String(e.message || e).split('\n')[0]) }
 finally {
   /* a run of only f9 (chat 248) writes its own facts and measure files, so the full run's stay as they were */
-  const SUF = ONLY && ONLY.join(',') === 'f9' ? '-f9' : ''
+  const SUF = ONLY && ONLY.length === 1 && /^f(9|10)$/.test(ONLY[0]) ? '-' + ONLY[0] : '' /* f10: chat 252, the same */
   writeFileSync(path.join(IMG, `facts-${DEV}${SUF}.json`), JSON.stringify({ pics, notes, errs }, null, 1))
   /* the measure (chat 245): within each flow the window and Next stay put on the screen at every step */
   const byFlow = {}; for (const x of NEXTS) (byFlow[x.flow] ||= []).push(x)
