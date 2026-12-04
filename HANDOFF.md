@@ -21,8 +21,27 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-s2-u6d-252 -->
-### CHAT 260 — 4 DEC 26 (Opus 5.5, high) — S2's round-4 build (his D3224, D3225): first fixes re-walked and re-read; its 4 faults FIXED red first and re-walked green; the second re-read found 2–3 more in the fixes — NOT FIXED: a reshape of the press-off swallow recommended (Fable plans); D3224's gaps walked — verify before use
-- **Chat number:** 260 (259 was hinted to two other chats). Branch `claude/msq-s2-u6d-252`, no upstream (push by explicit
+### CHAT 266 — 4 DEC 26 (Fable 5.2, high) — S2's round-4 build (his D3224, D3225): the press-off RESHAPE planned and proven by a trial; its plan with GPT-6 Astra and a fresh Opus; NOT BUILT YET — chat 260's state kept below — verify before use
+- **Chat 266 (this block's newest part; worktree `docs-pictures-234-0d3687`, `raptor-port/node_modules` a junction to the
+  main folder's, `.tmp/n244-f/worlds/` copied in, untracked):** the plan
+  `raptor-port/docs/superpowers/plans/2026-12-05-msq-s2-u6d-pressoff-reshape.md` (commit `765577c32`, pushed) — the swallow
+  on three rules (only what a pointer made is eaten, no key ever changes it; one pointer's, by its id; the next press
+  always ordinary) and the raising press read as LIVE (its own event in the same turn as the card's commit), not recent;
+  `held`, `keyed`, `lost`, `order`, `lastKeyN` gone. **In the working tree, NOT committed until the reads are settled:**
+  the trial in `src/ui/AskCard.tsx` and the new `src/ui/askcard-reshape.test.tsx` (17 cases: 10 FAIL on `3d994e76d` — O-A,
+  O-C, Astra 1 ×2, 2, 3 and four the shape adds — 7 guards). With the trial: card tests 85/85, the 22 card test files 719
+  passed. Browser facts measured in Chromium and WebKit: the plan's §4. **The plan's reads, running at the hand-over
+  point:** GPT-6 Astra (copy `D:/rr/u6d-266-astra`, report `D:/rr/u6d-266-astra-report.md`, log beside it) and a fresh,
+  blind Opus (copy `D:/rr/u6d-266-opus`, report `<scratchpad>/u6d-266-opus-report.md`); brief
+  `…/briefs/2026-12-05-msq-s2-u6d-reshape-plan-brief.md`. Their reports are to be saved as
+  `…/briefs/2026-12-05-msq-s2-u6d-reshape-plan-{astra,opus}.md`, each finding reproduced as a failing test before it
+  counts. Also running: an Opus walker writing `scripts/handpass/n260/gaps-cards.mjs` (Open item 2) on
+  `D:/wt/u6d-dist-3d994e76d`, report `<scratchpad>/gaps-cards-report.md`, pictures
+  `docs/img/handpass/2026-12-05-msq-s2-u6d/gaps-cards/` (the walk's folder fetched here by `lean-copy.mjs get`).
+  **Next:** the plan's §7 — settle the reads, commit test + code together, build, lint:changed, a new frozen build,
+  must-walk / off-walk / WebKit C1–C2 on it, gaps-cards re-run on it, a narrow re-read; then Open items 3 and 4 below.
+  Rulings: none. Left on his PC: `D:/rr/u6d-266-{astra,opus}` (4.2 GB each; unlink `raptor-port/node_modules` first).
+- **Chat number (chat 260's block from here):** 260 (259 was hinted to two other chats). Branch `claude/msq-s2-u6d-252`, no upstream (push by explicit
   refspec `git push origin HEAD:refs/heads/claude/msq-s2-u6d-252`; `branch.claude/msq-s2-u6d-252.merge` must never name
   `main`). Worktree `msq-s2-u6d-252-af324b` (its `raptor-port/node_modules` a junction to `chat-226-handoff-slow-test-a20415`'s;
   `.tmp/n244-f/worlds/{cards,jump142,world}.json` copied in, untracked). Code tip `3d994e76d`, frozen build
