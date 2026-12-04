@@ -29,8 +29,20 @@ describe('[AL-MARK-GAPS] a removed traffic line is a dot in the gap it left (D32
   it('the dot: 6px, round, in its amendment\'s colour, at the words\' start, in the middle of the 6px gap above the next line', () => {
     const r = rule('#airBody .airrow.trgone > span:is([data-alc],[data-aln])')
     expect(r, 'the dot has its own rule').toBeTruthy()
-    for (const d of ['position:absolute', 'width:6px', 'height:6px', 'border-radius:50%', 'background:var(--alc)', 'top:-6px', 'left:calc(22px + var(--trk,0) * 10px)'])
+    for (const d of ['position:absolute', 'width:6px', 'height:6px', 'border-radius:50%', 'top:-6px', 'left:calc(22px + var(--trk,0) * 10px)'])
       expect(r!, d).toContain(d)
+    expect(rule('#airBody .trgone > span[data-alc]')!, 'an issued removal\'s dot is filled in its colour').toContain('background:var(--alc)')
+  })
+  /* The walk of 5 Dec 26 (chat 281, X12, X14, X22 — both scenario designers' rank 1) found every waiting dot painted
+     FILLED on every face, WebKit and Chromium: the ring's rule below weighed less than the dot's own rules, which set the
+     fill for `:is([data-alc],[data-aln])`, so the heavier rule's fill won over the ring's `transparent`. Reading the rule
+     text cannot see which rule wins, so this holds the shape instead: the fill is set only by a rule a waiting dot (which
+     carries data-aln and never data-alc — engine/trafficmarks.ts trMarkAttr) cannot match. */
+  it('a waiting dot is never painted filled: no rule that fills a removed line\'s dot can match a waiting one (D3279)', () => {
+    const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(m => ({ sel: m[1]!.trim(), body: m[2]! }))
+    const fills = rules.filter(r => r.sel.includes('trgone') && /background:var\(--alc\)/.test(r.body))
+    expect(fills.length, 'a removed line\'s dot is filled somewhere').toBeGreaterThan(0)
+    for (const r of fills) expect(r.sel, `this rule fills the dot: ${r.sel}`).not.toContain('data-aln')
   })
   it('a hollow ring while the removal waits, filled once its amendment is out', () => {
     const r = rule('#airBody .trgone > span[data-aln]')
