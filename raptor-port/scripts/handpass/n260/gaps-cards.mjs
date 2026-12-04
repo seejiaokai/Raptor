@@ -681,4 +681,75 @@ if (want('F37')) for (const size of SIZES) {
   await page.context().close()
 }
 
+/* ============================================================ A44b — the plan-readers' ask (the reshape plan's §5.4 and §9, chat 270):
+   a finger held ON the card, a second finger pressed on a chip, on a cell of the grid behind the sheet, and on a sheet's /
+   window's handle (dragged 160 px), either finger lifted first, the first held 600 ms (past 400) after the second came down.
+   The card's code lets a second finger pass while the first is on the card (the plan's boundary 4) — a PASS here means
+   nothing was pressed, saved or moved; a FAIL is a finding for him with R1, not a fault to fix unasked.
+   Measured first (chat 270's probe, Chromium): CDP 'touchEnd' with points releases THOSE points; a two-finger touch sends
+   pointerdown / pointerup (the second non-primary) and NO click — so only a control that acts on the finger going down can be hit. */
+async function twoFingers(page, a, b, { order, hold = 600, dy = 0 }) {
+  const cdp = await page.context().newCDPSession(page)
+  const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts })
+  const A = { x: a.x, y: a.y, id: 1 }; let B = { x: b.x, y: b.y, id: 2 }
+  await T('touchStart', [A]); await sleep(120)
+  await T('touchStart', [A, B]); await sleep(60)
+  if (dy) for (let i = 1; i <= 10; i++) { B = { x: b.x, y: Math.round(b.y + dy * i / 10), id: 2 }; await T('touchMove', [A, B]); await sleep(25) }
+  await sleep(hold)
+  if (order === 'second-first') { await T('touchEnd', [B]); await sleep(150); await T('touchEnd', [A]) }
+  else { await T('touchEnd', [A]); await sleep(150); await T('touchEnd', [B]) }
+  await sleep(900)
+}
+/* a free point on a grid cell (a "seat" of the Leave War) that nothing covers, outside `within` */
+const freeCell = (page, within) => page.evaluate(within => {
+  const W = document.querySelector(within), wr = W ? W.getBoundingClientRect() : null
+  for (const e of document.querySelectorAll('[data-testid^="cell-"]')) {
+    const r = e.getBoundingClientRect(); if (r.width < 6 || r.height < 6) continue
+    const x = r.left + r.width / 2, y = r.top + r.height / 2
+    if (x < 1 || y < 1 || x >= innerWidth || y >= innerHeight) continue
+    if (wr && x > wr.left && x < wr.right && y > wr.top && y < wr.bottom) continue
+    const h = document.elementFromPoint(x, y); if (h && e.contains(h)) return { x: Math.round(x), y: Math.round(y), cell: e.dataset.testid }
+  }
+  return null
+}, within)
+const lwState = async (page, PID) => ({ saved: await lwP(page, PID), po: await n(page, PO), sheets: await n(page, SHEET), rect: await rectOf(page, PO), card: await up(page, 'postout-delete-ask') })
+if (want('A44b')) for (const size of ['phone']) {
+  const id = 'A44b', PID = 'dirty'
+  if (!CDP) { L.notWalked(id, `${size}: two fingers need Chromium's touch input`); continue }
+  for (const target of ['sans', 'cell', 'handle']) for (const order of ['second-first', 'first-first']) {
+    const { page } = await L.session(size), tap = true
+    const { was, sheet } = await postedOut(page, tap)
+    await sheet(); if (!(await up(page, 'postout-delete-ask'))) await lwPress(page, tap, CHIP)
+    const words = await free(page, '[data-testid="postout-delete-ask"] .askcard-q')
+    const b = target === 'sans' ? await free(page, chipOf('sans')) : target === 'cell' ? await freeCell(page, PO) : (await free(page, `${PO} .bidsheet-hd`) || await free(page, '.bidsheet-hd'))
+    if (!words || !b) { L.notWalked(id, `${size} ${target} ${order}: ${!words ? "the card's words" : target} not uncovered`); await page.context().close(); continue }
+    const s0 = await lwState(page, PID)
+    await twoFingers(page, words, b, { order, dy: target === 'handle' ? 160 : 0 })
+    const f = await pic(page, id, size, `${target}-${order}`)
+    const s1 = await lwState(page, PID)
+    check(id, `${size}: posting sheet's Delete card up → finger 1 held on the card's words, finger 2 on ${target === 'cell' ? `a grid cell behind the sheet (${b.cell})` : target === 'handle' ? "the sheet's handle, dragged down 160 px" : 'SANS'}, held 600 ms, ${order === 'second-first' ? 'finger 2' : 'finger 1'} lifted first — nothing saved, the sheet still up and unmoved, no other sheet opened (card ${s1.card ? 'still up' : 'gone'})`,
+      same(s1.saved, was) && s1.po === s0.po && s1.sheets === s0.sheets && same(s1.rect, s0.rect), { before: s0, after: s1, words, b, pic: f })
+    await page.context().close()
+  }
+  /* the input window's ✕ card: Save, the window's handle dragged, the page behind the window */
+  for (const target of ['save', 'handle', 'behind']) for (const order of ['second-first', 'first-first']) {
+    const { page } = await L.session(size), tap = true
+    const { iid } = await shared3(page, tap)
+    await openRow(page, tap, iid)
+    await setVal(page, '#inpEditPop #inpEditRmk', 'typed, not saved')
+    await L.press(page, tap, '[data-testid="win-inputedit-x"]')
+    const words = await free(page, '[data-testid="inped-escask"] .inped-xask-q')
+    const b = target === 'save' ? await free(page, '#inpEditSave') : target === 'handle' ? (await free(page, `${WIN} .win-grip`) || await free(page, `${WIN} .win-ttl`)) : await spot(page, WIN, 'inped-escask', 'behind')
+    if (!words || !b) { L.notWalked(id, `${size} ✕ card ${target} ${order}: ${!words ? "the card's words" : target} not uncovered${target === 'behind' ? ' (the input window fills the phone)' : ''}`); await page.context().close(); continue }
+    const st = async () => ({ saved: (await L.rec(page, iid))?.remarks ?? null, typed: await page.inputValue('#inpEditPop #inpEditRmk').catch(() => null), win: await n(page, WIN), rect: await rectOf(page, WIN), card: await up(page, 'inped-escask'), inputs: await nInputs(page) })
+    const s0 = await st()
+    await twoFingers(page, words, b, { order, dy: target === 'handle' ? 160 : 0 })
+    const f = await pic(page, id, size, `xcard-${target}-${order}`)
+    const s1 = await st()
+    check(id, `${size}: input window's ✕ card up → finger 1 held on its words, finger 2 on ${target === 'save' ? 'Save' : target === 'handle' ? "the window's handle, dragged down 160 px" : `the page behind the window (${b.at})`}, held 600 ms, ${order === 'second-first' ? 'finger 2' : 'finger 1'} lifted first — nothing saved, the typed words kept, the window up and unmoved (card ${s1.card ? 'still up' : 'gone'})`,
+      s1.saved === 'as filed' && s1.typed === 'typed, not saved' && s1.win > 0 && same(s1.rect, s0.rect) && s1.inputs === s0.inputs, { before: s0, after: s1, words, b, pic: f })
+    await page.context().close()
+  }
+}
+
 await L.finish(`gaps-cards-${ENGINE}`)
