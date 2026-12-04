@@ -49,11 +49,12 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 <body>
 <main>
 <h1>Traffic window: how removed and changed lines are marked</h1>
-<p class="sub">Six small questions, each from the app as built today on an iPhone-size screen (the desktop looks the same). Every example: Saber (scheduler) editing WAVE 2's traffic on a day already published.</p>
+<p class="sub">Seven small questions, each from the app as built today on an iPhone-size screen (the desktop looks the same). Every example: Saber (scheduler) editing WAVE 2's traffic on a day already published.</p>
 
 <section class="now">
 <h2>Look at now, newest first</h2>
 <ol>
+<li><a href="#g"><span class="tag">G</span>New, your idea: a removed line becomes a small dot between the lines. <span class="rec">Recommend: take it. It answers A and E.</span></a></li>
 <li><a href="#e"><span class="tag">E</span>Pressing ✕ makes every line shift 4 pixels. <span class="rec">Recommend: make the removed line's row the same height, so nothing moves.</span></a></li>
 <li><a href="#a"><span class="tag">A</span>A removed line keeps its place; Add row adds at the bottom. <span class="rec">Recommend: keep.</span></a></li>
 <li><a href="#b"><span class="tag">B</span>Removed and added in the same amendment shows as one changed line. <span class="rec">Recommend: keep.</span></a></li>
@@ -69,6 +70,21 @@ figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 <span><span class="u dot">dotted line</span> = waiting to go out</span>
 <span>colour only = an older amendment</span>
 <span><span class="gone"></span> short line, no words = a line removed there</span></div>
+
+<article class="card" id="g">
+<h2><span class="tag">G</span>Your idea: a removed line becomes a dot between the lines?</h2>
+<p><span class="lbl">Example:</span> the HELO went out removed in AL1; now Saber presses ✕ on the TANKER.</p>
+<p><span class="lbl">Drawn on the real app:</span> a removed line closes up like any deleted line, and a small dot in its amendment's colour sits in the gap where it was: a hollow ring while waiting, filled once it goes out. Two removed lines in one gap sit side by side. In the read-only list the dot has a thin row of its own.</p>
+<div class="pics">
+<figure><div class="shot"><img src="dot/dot-2-close-P.png" alt="Typing list, close up: a hollow mint ring and a filled lemon dot side by side in the gap between the fighter and trainer lines"><span class="ring" style="left:10.8%;top:37%;width:12.5%;height:23.6%"></span></div><figcaption>Editing, close up: between FIGHTER and TRAINER, the TANKER waiting (hollow mint) and the HELO out in AL1 (lemon).</figcaption></figure>
+<figure><div class="shot"><img src="dot/dot-3-close-P.png" alt="View-only list, close up: a lemon dot on a thin row between the tanker and trainer lines"><span class="ring" style="left:7.6%;top:47%;width:8.3%;height:27%"></span></div><figcaption>View-only, close up: the HELO's dot between TANKER and TRAINER.</figcaption></figure>
+</div>
+<p><span class="lbl">What it changes:</span> A goes away (no place to fill). E goes away too: there is no taller row, and the list closes up on ✕ as any list does, the window shrinking by one line. D becomes three dots, then "No traffic booked." C stays: a dot can sit one gap from the line pressed. Traffic would be the one place on the day where a removed thing is a dot rather than the short line.</p>
+<div class="choice">
+<p><span class="tag">A</span><span class="rec">Recommended:</span> take the dot as drawn: a cleaner list that still shows what was removed.</p>
+<p><span class="tag">B</span>Keep a full row for each removed line, and answer A and E.</p>
+</div>
+</article>
 
 <article class="card" id="e">
 <h2><span class="tag">E</span>When you press ✕ on a line, should the other lines move?</h2>
