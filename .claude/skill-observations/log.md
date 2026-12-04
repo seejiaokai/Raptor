@@ -2490,3 +2490,17 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** A merge on 2 Dec committed three of git's conflict-mark lines inside a rulings table (around two rows both sides had added). The table still parsed row by row, so the document check, the rulings tool and the hosted run all passed, and the marks sat on the main branch for two days until the next merge of that file tripped over them. Both rows had survived only by luck.
 **Suggested improvement:** The document check fails on any line starting with `<<<<<<< `, `=======` alone, or `>>>>>>> ` in a tracked Markdown or script file outside fenced code, naming file and line; the merge-settling script refuses to finish while any remain.
 **Principle:** A check that reads a file record by record skips what is not a record; leftover merge marks need their own explicit test.
+
+
+### Observation 1192: A pull request that clashed with main ran no checks, found only when the expected run never appeared
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 263, [PLAN-BANNER-IN-USE] — reading GitHub's run on the last push before his look (numbered past 1191 on another branch)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the handoff's "Pick up here" step "read GitHub's run on the last push"
+
+**Issue:** The handoff said to read the run on the last push. No run existed: another pull request had gone live meanwhile, this one now clashed with main, and GitHub starts no checks for a clashing pull request. A first look found only older runs, and it took a second search to find the reason (the pull request's mergeable state). The same pass also met two smaller traps: a ruling number the other branch had taken first, which meant renumbering three rulings, not one; and a snapshot commit made with `--work-tree` in a sparse (lean) checkout added no files at all.
+**Suggested improvement:** In the handoff's pick-up step, read the pull request's mergeable state together with its runs. When it shows a clash, bring main in first, before reading or waiting for any run. When renumbering after a clash, compare every ruling number the branch added since the merge base with main's, not only the one the handoff names. Build a one-commit preview in a separate scratch repository, never with `--work-tree` inside a sparse checkout.
+**Principle:** A missing check run is a signal, not a delay; ask why it is missing (conflict, draft, base branch) before waiting for it.
