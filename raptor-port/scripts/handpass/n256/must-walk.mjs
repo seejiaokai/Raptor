@@ -203,18 +203,15 @@ if (want('M3')) for (const size of SIZES) {
     await pressAt(page, tap, ub)
     check(id, `${size} (b): a press on the top bar's Undo with the card up takes the card only — the posting not undone, the sheet up`, !(await up(page, 'postout-delete-ask')) && (await n(page, PO)) > 0 && same(await lwP(page, PID), was), { now: await lwP(page, PID) })
   } else L.notWalked(id, `${size} (b): no Undo button found`)
-  /* (c) the card's own Delete still deletes the posting's way (a Delete from 20 Nov — past, so he goes at once), and Undo brings
-     him back as he was: the Overseas posting standing */
-  await sheet(); await lwPress(page, tap, CHIP); await lwPress(page, tap, '[data-testid="postout-delete-go"]'); await sleep(600)
+  /* (c) after several presses off, the card's own Delete still saves the Delete posting — the press ON the card is never
+     eaten. Undo does not take a posting back in this build (his D350: the greyed button says why) — v1 of this script
+     expected it to, wrongly; the button's state is recorded */
+  await sheet(); await lwPress(page, tap, CHIP); await pressEmpty(page, tap, PO, 'postout-delete-ask')
+  await lwPress(page, tap, CHIP); await lwPress(page, tap, '[data-testid="postout-delete-go"]'); await sleep(600)
   const gone = await lwP(page, PID)
   await page.keyboard.press('Escape'); await sleep(300)
-  await page.evaluate(() => document.getElementById('undoBtn')?.click()); await sleep(700)
-  const back = await lwP(page, PID)
-  await pic(page, id, size, 'undo-after-delete')
-  check(id, `${size} (c): the card's Delete still deletes, and Undo restores him with his Overseas posting`, !same(gone, was) && same(back, was), { gone, back })
-  /* (d) after that, raise the card again and press off — still the card only */
-  await sheet(); await lwPress(page, tap, CHIP); await pressEmpty(page, tap, PO, 'postout-delete-ask')
-  check(id, `${size} (d): after an Undo, a press off the card is still its Cancel`, !(await up(page, 'postout-delete-ask')) && (await n(page, PO)) > 0 && same(await lwP(page, PID), was), await lwP(page, PID))
+  await pic(page, id, size, 'after-delete')
+  check(id, `${size} (c): after a press off, the card's own Delete still saves the Delete posting first time (Undo greyed for a posting, D350)`, gone?.poOutcome === 'delete', { gone, undo: await L.undoState(page) })
   await page.context().close()
 }
 /* …and on the Inputs: a saved edit, then the Delete card dismissed by a press off — Undo takes back THAT edit, Redo puts it back;

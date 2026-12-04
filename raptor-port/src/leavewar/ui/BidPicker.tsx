@@ -1133,7 +1133,8 @@ export function BidPicker({
           {blockedFor && blockedFor(poOutcome) && <PostWarn testid="po-blocked">{blockedFor(poOutcome)}</PostWarn>}
           <div className="po-foot">
             {/* A DELETE ASKS TWICE (D287 (3)) — its second ask a card hanging from this button (owner D1628, 4 Nov 26), in
-                place of the button's own "Tap again to delete"; pressed again while it is up, the question stays.
+                place of the button's own "Tap again to delete"; pressed again while it is up, the card goes as its Cancel (a
+                press off it — his D3225), save the second half of the double-click that raised it, which leaves it up.
                 THE APP'S BLUE MAIN BUTTON (D2653 b), in the posting button's own size and place: his 18 Aug 26 direction of
                 a muted grey chip was given when it sat among the bid buttons, and is set aside for this sheet. */}
             <button
