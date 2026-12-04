@@ -25,12 +25,18 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
    or the mouse's up, the mouse events a touch makes, the click — is swallowed too (`swallowRest`), so no control under
    it is pressed; a press ON the card is the card's, untouched. The keyboard is not a press off it: Tab and Enter on
    another control still work as they did. */
+/* every question card: this file's, and the input window's own ✕ card */
+const QUESTION_CARD = '.askcard, .inped-xask'
 const REST = ['pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu'] as const
 let restOff: (() => void) | null = null
 function swallowRest(): void {
   restOff?.()
   let timer = 0
   const eat = (e: Event) => {
+    /* (a click the keyboard made — Enter or Space, `detail` 0 — is never this press's rest: a press let go outside the
+       window leaves no up and no click to end the swallow, and the next key must still work — the scenario design's
+       Astra 6, chat 253) */
+    if (e.type === 'click' && (e as MouseEvent).detail === 0) { off(); return }
     e.stopPropagation()
     /* (a touch's end refused → the browser makes no mouse events and no click for it; a mouse's down → no focus moved, no
        text picked; a click → nothing pressed — the press ends with it. touchstart only stopped: refusing it would stop the
@@ -41,8 +47,10 @@ function swallowRest(): void {
        must not leave the next press eaten) */
     else if (e.type === 'pointerup' && !timer) timer = window.setTimeout(off, 400)
   }
-  /* (the next press is a new one: never eaten; a press the browser takes over for a scroll ends here too) */
-  const next = () => off()
+  /* (the next press is a new one: never eaten — but a second finger landing during this tap is not a new press, and the
+     first finger's lift and click are still this press's (the scenario design's Astra 43, chat 253); a press the browser
+     takes over for a scroll ends here too; and any key, so a key never waits behind a press let go outside the window) */
+  const next = (e: Event) => { if ((e as PointerEvent).isPrimary === false) return; off() }
   const off = () => {
     if (restOff !== off) return
     restOff = null
@@ -50,11 +58,13 @@ function swallowRest(): void {
     for (const t of REST) window.removeEventListener(t, eat, true)
     window.removeEventListener('pointerdown', next, true)
     window.removeEventListener('pointercancel', next, true)
+    window.removeEventListener('keydown', next, true)
   }
   restOff = off
   for (const t of REST) window.addEventListener(t, eat, { capture: true, passive: t === 'touchstart' })
   window.addEventListener('pointerdown', next, true)
   window.addEventListener('pointercancel', next, true)
+  window.addEventListener('keydown', next, true)
 }
 /** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given */
 export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined): void {
@@ -69,6 +79,10 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
       if (!c || !c.isConnected || (t && c.contains(t))) return
       /* (a second finger or button during one press is that press's) */
       if (e.isPrimary === false) return
+      /* (a press on ANOTHER question card — two up at once, reached by the keys: the ✕ card up and the opened day's Delete
+         key pressed — is that card's: this one goes as its Cancel, the press goes on to the button it landed on — the
+         scenario design's Fable 36, chat 253) */
+      if (t instanceof Element && t.closest(QUESTION_CARD)) { cancelRef.current?.(); return }
       e.stopPropagation()
       if (e.cancelable) e.preventDefault()
       swallowRest()

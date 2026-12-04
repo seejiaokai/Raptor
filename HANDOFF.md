@@ -20,6 +20,45 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/msq-s2-u6d-252 -->
+### CHAT 253 — 5 DEC 26 (Opus 5.5, high) — S2's round-4 build: his D3224 and D3225 BUILT red first, WALK check under way — verify before use
+- **Chat number:** 253 (another live chat calls itself 252; this one was started as "252" and renamed). Branch
+  `claude/msq-s2-u6d-252`, cut from S2 `claude/msq-s2-users-685735` at `6a453b468`, no upstream (push by explicit refspec;
+  `branch.claude/msq-s2-u6d-252.merge` must never name `main`). Worktree `C:/Users/User/projects/Raptor/.claude/worktrees/chat-247-handoff-1cb07c`
+  (`raptor-port/node_modules` a junction to the main folder's; `.tmp/` untracked — never commit it).
+- **Built** (`67db5e7e4`, then the designers' fixes in the commit after it): D3224 — `usersfilter-model.ts ticksHideGroup`,
+  `UsersJumps.tsx` hands the pressed key to `clearFind`, `UsersPanel.tsx` lets go of the ticks where the search-cleared view
+  shows the group emptied. D3225 — `AskCard.tsx useOffCard` (window-capture pointerdown off the card → its `onCancel`, the
+  rest of the press swallowed; `onCancel` required on all seven cards) and the ✕ card in `InputWindow.tsx`. Fixes from the
+  scenario designers, each red first in `src/ui/askcard-off-card.test.tsx`: two cards up at once (Fable 36), a second finger
+  mid-tap (Astra 43), a key after a press let go outside the window (Astra 6 — a click with `detail` 0 is the keyboard's).
+- **The check:** tier WALK (shared card in 8 places + a new gesture). Evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md`
+  (sections laid down; §1, §2, §4, §10 filled — the rest to fill). Scenario lists by Astra and a fresh Fable, blind:
+  `docs/superpowers/briefs/2026-12-05-msq-s2-u6d-scen-{brief,astra,fable}.md`. **Walked on the frozen build `D:/wt/u6d-dist-67db5e7e4`
+  (before the designers' fixes):** `scripts/handpass/n253/jumps-walk.mjs` — 26 PASS of 26 (every single tick × every jump from
+  Squadrons, search+tick, on Users itself); `scripts/handpass/n253/off-walk.mjs` — C1, C3–C8 PASS on desktop and phone (a
+  press on a neighbouring control, on empty space, on the page behind), phone "behind" NOT WALKED on the input windows (they
+  fill a phone). Logs and pictures `raptor-port/docs/img/handpass/2026-12-05-msq-s2-u6d/{off,jumps}/`.
+- **Open — the next chat does these, in order:** (1) `off-walk.mjs`'s Leave War reads are hollow: `lwP` reads `window.__lw`,
+  which the built app does not expose — C1–C3's "nothing saved" held only by the unit test; read the posting from the screen
+  (the row's "posting out" tag on Admin → Users, or the Post out sheet's lit chip and date) and re-run C1–C3; C2 also died at
+  its second part (the Post out sheet did not reopen after its Delete — `raise` → `sheet()`), fix and re-run. (2) Rebuild at
+  the branch tip, freeze it, re-run both walks (the re-walk) and the designers' MUST cases not yet driven — double press off
+  the card (both lists), a drag/long press/scroll begun off it on the Leave War grid (Fable 8–10, Astra 39–41), the date card
+  raised from the open calendar (Fable 6), Escape after a press off (Fable 14), Undo after (Fable 18, Astra 50); each set aside
+  only with its reason in the sheet (§7.0). One WebKit (iPhone engine) pass of C1 if it can be driven. (3) The reads: Astra and
+  a fresh, blind Opus on the finished code (`git diff 6a453b468..HEAD -- raptor-port/src`), the brief excluding D56/D785/D3071.
+  (4) Fill the sheet, the `Walk:` line, the walk ledger's row; OUTSTANDING `[MSQ-S2-U6-CARDS]` and `[ASKCARD-TAP-OUTSIDE]` marked
+  built; the file map's entry (new: `askcard-off-card.test.tsx`, `scripts/handpass/n253/*`). (5) Merge this branch into S2 and
+  into the batch `claude/msq-b1-screens-135` (PR 826) — S2's notes commits ride along — push when no run is going, PR 826 green.
+  Never push to `main` or merge a pull request.
+- **For his look (the builder's readings, to put to him with pictures):** R1 a tap off the card that lands on another control
+  closes the card only and presses nothing; a quick second tap is an ordinary tap (as after any menu closes). R2 ticks hiding
+  only some of the group stay; a group with nobody at all keeps them; on Users itself a jump never touches them; one hiding
+  tick lets go of every tick, as a bell tap's does (D3007). Not question cards, left as they are: Admin → Users' "Tap again to
+  delete <name>" and the Grades window's "Delete <grade>?" line.
+- **Allowance:** weekly 90% at the start of the walk; this chat 75% full at this save. **Rulings:** none this chat.
+<!-- /now -->
 <!-- now:claude/msq-s2-u6c-242 -->
 ### CHAT 248 — THE NIGHT OF 5 DEC 26 (Opus 5.5, high; `/overnight 12`, Low; started 04:14 with no reply, ended ~06:45) — S2's card answers: FULL check closed, `main` in the batch, PR 826 GREEN, questions 85–89 on his page — HANDED OFF — verify before use
 - **After a compaction: re-read this block, the overnight guide (`.claude/skills/overnight/SKILL.md`) and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).** Compactions: one, before 04:53 (block, guide and the step's files re-read).
