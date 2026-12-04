@@ -53,7 +53,7 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
 - A **finished backlog item** → `OUTSTANDING-ARCHIVE.md`, by
   `node raptor-port/scripts/backlog-archive.mjs <ID> --homes <file>`, after its lasting facts have a pointer in a live doc (D29, D137).
 - A **replaced ruling, one a later ruling restates in full (D971, a fresh reader checking each), or a spent one-off
-  permission** → `DECISIONS-ARCHIVE.md`, by `… backlog-archive.mjs --rulings` (D136, D3241, D137, D1735) — its mark
+  permission** → `DECISIONS-ARCHIVE.md`, by `… backlog-archive.mjs --rulings` (D136, D3241, D3243, D137, D1735) — its mark
   written in its full row in `.claude/decisions-full/`; the command drops its short line, and on a page every line
   citing it is rewritten first (D390, D1735).
 - A `## Now` **block whose work has merged** → removed at the next handoff, once its open residue is filed.
