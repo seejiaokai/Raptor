@@ -406,7 +406,7 @@ when the DATE is brought to today. **To do:** words for a delete that runs now, 
 "Not saved" band stands — a failed save told as saved. **To do:** the note follows the save's real outcome; a test with
 the store refusing. **Evidence:** the sheet above, §15 G-2.
 
-### [ASKCARD-TAP-OUTSIDE] Does a question card close on a tap elsewhere in its sheet? (4 Dec 26, chat 244's walk — walker D; reproduced by chat 246) — OPEN, a question for him
+### [ASKCARD-TAP-OUTSIDE] Does a question card close on a tap elsewhere in its sheet? **ANSWERED 5 Dec 26, his D3225: yes — to build** (a click or tap off the card closes it as its Cancel; a tap that lands on another control presses nothing — the agent's reading, told him at the build). (4 Dec 26, chat 244's walk — walker D; reproduced by chat 246) — OPEN, a question for him
 
 **What:** "Delete X?" hanging from the Delete chip stays up when the sheet beside it is tapped; it goes by Cancel,
 Escape, another chip, or a tap outside the whole sheet (which closes both). Every question card in the app (D1626–D1628)
@@ -519,7 +519,7 @@ works so, `main` too. The project's "a click-open popup closes on a click outsid
 **To do:** put to him when he asks for the backlog's questions (D994), with a picture and the worked example; on his answer, re-point or retire S3 and, if the guard is to stop it, build it red first.
 **Where:** People & accounts, Admin → Users' open row; `ui/UsersPanel.tsx` (the row's judge), `state/accounts.ts saveAccess`.
 
-### [MSQ-S2-U6-CARDS] Build his round-3 answers on Admin → Users (3 Dec 26, chat 238 — D3222, D3166–D3170) — OPEN
+### [MSQ-S2-U6-CARDS] Build his round-3 answers on Admin → Users — **round 4 answered 5 Dec 26: D3223 (85, as built), D3226 (88, as built); D3224 (86: Filter ticks that hide everyone in a group pressed from another Admin page go) TO BUILD; D3225 (87) on [ASKCARD-TAP-OUTSIDE]** (3 Dec 26, chat 238 — D3222, D3166–D3170) — OPEN
 
 **What he ruled** (questions page v13, "all as recommended"): 84 A (D3166), 78 A (D3167, as built), 77 A (D3168, as
 built), 82 A (D3169), 83 A (D3170, as built); and on his "Go" (D3222) two builder's calls.
@@ -1789,6 +1789,7 @@ features that then want several weeks at once, weigh whether weeks become separa
 the live one) — put to him with its cost; until then nothing changes. **Place:** with [DB-STEP].
 
 ### [XFER] Multi-squadron + transfer a person with their data — future milestone (with [DB-STEP])
+**5 Dec 26 (his D3223):** a man moving to another squadron in the app shows which squadron on his Outgoing tag, to everyone who sees him there ("posting out 4 Jan · to 149" — the agent's wording, drawn first).
 - **27 Nov 26, his D2845–D2847 (filed by D201):** at a move, a pending upchit leaves the old Medical tab and shows on the new one, its admin closing it; an upchit closed before the move stays on the old tab (today it moves); leave across the move goes with him, changeable by the new squadron's admins, the old admin no longer; unapproved leave after the move goes to the new squadron's Leave War (today stranded). Drawn first where not yet drawn (D1625).
 - **27 Nov 26, his D2842 (filed by D201):** a Tracker course still running at a move goes with him — his place and progress shown on the new squadron's Tracker, finished there; the old squadron's Tracker keeps what he flew there as history. Today the course stays in the old Tracker and its tie to him breaks (chat 204's q30b report, item 9). Drawn first (D1625).
 **His D2634 (25 Nov 26, chat 175):** postings — post out with every outcome, Transfer to Sqn among them, and post in — get a
