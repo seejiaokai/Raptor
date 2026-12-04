@@ -225,10 +225,28 @@ for(const [name,viewport] of [['phone',{width:390,height:844}],['desktop',{width
           await q.locator(`[data-role-side="${side}"]`).click();await expect(q,'the answer closes it').toHaveCount(0)
           /* focus out of every Remarks box, so the legitimate "Change mission role" line cannot stand in its place */
           await page.evaluate(()=>(document.activeElement as HTMLElement|null)?.blur())
-          /* back where it was AND staying there: eight readings in a row (50ms apart) within 1px of the gap before the
-             question — a space put back by a redraw a moment after the answer counts as left behind */
-          let steady=0,last=0
-          await expect.poll(async()=>{last=await gap();steady=Math.abs(last-g0)<=1?steady+1:0;return steady},{intervals:[50],timeout:5000,message:`answering ${side} removes the question's space: what follows the formation goes back to where it sat before the question and stays (gap ${g0} before)`}).toBeGreaterThanOrEqual(8)
+          await expect(page.locator('.mission-role-question, .mission-role-action'),'neither the question nor the "Change mission role" line is left on the page').toHaveCount(0)
+          /* Opus F8: no fixed-time readings — wait until the page has come to rest, then read ONCE. "At rest" = no change
+             inside the schedule (nodes, attributes, text) and no finite animation running for 600ms, then every finite
+             animation finished, then two frames. Why 600ms: the app's own save waits 300ms after a change before it sends
+             and redraws (storage/postman.ts, coalesceMs), so a quiet spell twice that outlasts the answer's own follow-up
+             work; any change inside it starts the spell again, so a space put back by a later redraw is waited for, not
+             missed. Capped at 15s: a page that never rests fails at its own assertion below. */
+          const rested=await page.evaluate(async(where)=>{
+            const root=document.getElementById(where==='Board'?'sbBoard':'eWeek')!
+            const live=()=>root.getAnimations({subtree:true}).filter(a=>a.playState==='running'&&a.effect?.getTiming().iterations!==Infinity)
+            const t0=performance.now();let last=t0
+            const mo=new MutationObserver(()=>{last=performance.now()});mo.observe(root,{subtree:true,childList:true,attributes:true,characterData:true})
+            const ok=await new Promise<boolean>(res=>{const tick=()=>{const now=performance.now();if(live().length)last=now
+              if(now-last>=600)res(true);else if(now-t0>15000)res(false);else requestAnimationFrame(tick)};requestAnimationFrame(tick)})
+            mo.disconnect()
+            await Promise.all(live().map(a=>a.finished))
+            await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
+            return ok
+          },where)
+          expect(rested,'the schedule came to rest after the answer (no change and no animation for 600ms, within 15s)').toBe(true)
+          const g2=await gap()
+          expect(Math.abs(g2-g0),`answering ${side} removes the question's space: once the page is at rest, what follows the formation is back where it sat before the question (gap ${g0} before, ${g2} now)`).toBeLessThanOrEqual(1)
         })
       }
     }
@@ -300,3 +318,46 @@ for(const [name,viewport] of [['short phone',{width:390,height:560}],['short des
     })
   })
 }
+/* Astra 7 (fix round 2): the unit case holds the mixed bar's markup — its parts' order and written widths; only a browser
+   holds what is PAINTED. The setup is the app's own: Monday's second formation (wave 1) is a BFM, blue by itself; a DS cue
+   typed in its second aircraft's Remarks asks the blue/red question and Red answers it. Its back-seater (Relay in the demo
+   week) flies four sorties, so his bar becomes three blue and one red. */
+test.describe('Held by tests — desktop mixed bar',()=>{
+  test.use({viewport:{width:1440,height:1000}})
+  test('D512 D523 with blue/red tracking on, a man with 3 blue sorties and 1 red has his Insights bar painted as two parts: blue on the left, red on the right, widths 3 to 1, each its own colour against the track',async({page})=>{
+    await login(page);await trackingOn(page);await go(page,'editsched')
+    const who=await page.evaluate(()=>{const W=window as any,id=W.DAYS[0].waves[0].formations[1].aircraft[1].w as string;return {id,cs:W.PEOPLE[id].cs as string}})
+    const field=page.locator('#eWeek [data-txt="fr:0.0.1.1"]')
+    await field.scrollIntoViewIfNeeded();await field.fill('DS FOR EAGLE');await field.press('Tab')
+    const q=page.locator('.mission-role-question');await expect(q,'the question opened').toHaveCount(1)
+    await q.locator('[data-role-side="red"]').click();await expect(q,'Red answers it').toHaveCount(0)
+    await page.locator('#insightBtn').click();await expect(page.locator('#insightModal')).toBeVisible()
+    const row=page.locator('#insightModal .mission-mix-row').filter({has:page.locator('.nm',{hasText:new RegExp(`^${who.cs}$`)})})
+    await expect(row,`${who.cs} has one row in the flying list`).toHaveCount(1)
+    /* the setup itself: the counts beside his bar read 3 blue, 1 red, 4 in all */
+    await expect(row.locator('.mix-count-blue'),'his blue count').toHaveText('3')
+    await expect(row.locator('.mix-count-red'),'his red count').toHaveText('1')
+    await expect(row.locator('.v'),'his total').toHaveText('4')
+    await row.scrollIntoViewIfNeeded()
+    const m=await row.evaluate(r=>{
+      const part=(sel:string)=>{const e=r.querySelector<HTMLElement>(sel)!,b=e.getBoundingClientRect(),s=getComputedStyle(e),hit=b.width>0&&b.height>0?document.elementFromPoint(b.x+b.width/2,b.y+b.height/2):null
+        return {left:b.left,right:b.right,w:b.width,h:b.height,shown:s.display!=='none'&&s.visibility==='visible'&&Number(s.opacity)>0,hit:!!hit&&(hit===e||e.contains(hit)),bg:s.backgroundColor}}
+      /* what the bar is painted over: the track's own colour, or, if the track is see-through, the first painted one behind it */
+      let t:HTMLElement|null=r.querySelector<HTMLElement>('.track'),behind='rgba(0, 0, 0, 0)'
+      while(t){const c=getComputedStyle(t).backgroundColor;if(c!=='rgba(0, 0, 0, 0)'&&c!=='transparent'){behind=c;break}t=t.parentElement}
+      return {blue:part('.mix-blue'),red:part('.mix-red'),behind,blueWord:getComputedStyle(r.querySelector('.mix-count-blue')!).color,redWord:getComputedStyle(r.querySelector('.mix-count-red')!).color}
+    })
+    const d=JSON.stringify(m)
+    expect(m.blue.shown&&m.blue.w>=1&&m.blue.h>=1&&m.blue.hit,`the blue part is painted: shown, a real size, the thing under its centre (${d})`).toBe(true)
+    expect(m.red.shown&&m.red.w>=1&&m.red.h>=1&&m.red.hit,`the red part is painted: shown, a real size, the thing under its centre (${d})`).toBe(true)
+    expect(m.blue.right,'the blue part sits left of the red').toBeLessThanOrEqual(m.red.left+0.5)
+    /* 3 to 1: the browser lays out in 1/64px steps, so a true 3:1 split is off by well under a pixel; 1px allows that and
+       still fails any wrong split by far (an even split of this ~300px bar is out by about 150px) */
+    expect(Math.abs(m.blue.w-3*m.red.w),`the painted widths are 3 to 1, as his sorties (blue ${m.blue.w}px, red ${m.red.w}px)`).toBeLessThanOrEqual(1)
+    expect(m.blue.bg,'the blue and red parts are painted in different colours').not.toBe(m.red.bg)
+    expect([m.blue.bg,m.red.bg].includes(m.behind),`neither part is painted the colour of the track behind it (${d})`).toBe(false)
+    /* the colours the app names Blue and Red — its own blue and red counts beside the bar — never a value written here */
+    expect(m.blue.bg,'the blue part is the colour of his blue count').toBe(m.blueWord)
+    expect(m.red.bg,'the red part is the colour of his red count').toBe(m.redWord)
+  })
+})

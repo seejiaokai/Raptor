@@ -7,14 +7,20 @@ that assertion fail. Nothing here is loaded into a chat: **search it for the scr
 or checking that screen**, as the look-only rows are searched
 (`grep -n -i 'insights' raptor-port/docs/held-by-tests.md`).
 
-**Keeping a rule held.** The document check (`npm run docsize`) fails when a test title named here no longer
-exists, or does not run every time the right way up: skipped (`.skip`, `.todo`, `.fixme`, `xit`, `{ skip: true }`,
-a skip in its body, its describe, a hook, the file or a helper it calls), run as `.fails` (it passes only when its
-assertions fail), or run only on a condition (`skipIf(…)`, `runIf(…)`, `test.skip(<a condition>, …)`) — a test
-named here must run unconditionally, so a phone-only or desktop-only browser case cannot be cited. It cannot see a
-weakened assertion: a change that removes or loosens an assertion named here either supplies proved cover in the
-same change or puts the line back on its page (`bug-check-checklist.md`). Nor a `.only` elsewhere in the file:
-GitHub's run refuses one (Playwright's and Vitest's own settings when CI is set).
+**Keeping a rule held.** The document check (`npm run docsize`) fails when a test title named here is gone,
+skipped (`.skip`, `.todo`, `.fixme`, `xit`, no body, `{ skip: true }`, a skip in its body, describe, hook, file or a
+helper it calls), inverted (`.fails`, Playwright's `test.fail`: it passes only when its assertions fail) or
+conditional (`skipIf(…)`, `runIf(…)`, `test.skip(<a condition>, …)`, or declared after an `if`, `&&`, `||`, `?` or
+inside a function) — a test named here must run unconditionally, so a phone-only or desktop-only browser case cannot
+be cited. It fails a cited file no runner runs on GitHub, and a row it cannot read. Where it cannot tell, it FAILS
+CLOSED: a skip it cannot place (one inside a JSX or `${…}` expression, a helper it cannot follow) makes every test of
+that file read conditional; a skip in a function never called, or in a helper whose name a local shadows, still
+fails the tests it seems to reach — loud, never silent: rewrite the skip in a shape it reads, or cite another test.
+It cannot see a weakened assertion: a change that removes or loosens an assertion named here either supplies proved
+cover in the same change or puts the line back on its page (`bug-check-checklist.md`). Nor a `.only` elsewhere in
+the file: GitHub's run refuses one (Playwright's and Vitest's own settings when CI is set). The sound guard, filed as
+a follow-up in the backlog item [RULES-PAGES-TIGHTEN], is to ask the test runners which named titles actually ran and
+passed in GitHub's run, never the source text.
 
 **The shape of an entry** — the check reads only the table rows: the second cell is the test file (from
 `raptor-port/`), the third the test's title exactly as its source writes it, each in a code span; a row naming a

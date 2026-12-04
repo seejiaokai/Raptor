@@ -93,10 +93,13 @@ it('D513 — with 13 flying the control under the list reads exactly "Show all 1
   expect(html().querySelector('[data-insights-all]')?.textContent,'the Show all word, with the number of flyers').toBe('Show all 13 ↓')
 })
 it('D513 — the flying list is ordered most sorties first, a tie by callsign',()=>{
-  const [zulu,yankee,echo,bravo]=flyers(4) as [string,string,string,string]
-  /* the case's own callsigns (Astra 9, Opus F12 — no demo name or roster order leaned on; the afterEach puts the roster
-     back): Zulu 3 sorties, Echo 2, Bravo 2, Yankee 1 — the tie written Echo first, so a list kept in the order written
-     would put Echo before Bravo */
+  const [echo,bravo,zulu,yankee]=flyers(4) as [string,string,string,string]
+  /* the case's own callsigns (Astra 9, Opus F12 — no demo name leaned on; the afterEach puts the roster back): Zulu 3
+     sorties, Echo 2, Bravo 2, Yankee 1. The tied pair is the first two written, Echo first, AND Echo's hidden id sorts
+     before Bravo's (Opus F4, second read: with the tie's id order matching its callsign order, a sort that broke it by
+     id passed) — so a list kept in the order written, or broken by id, both put Echo before Bravo; only callsign puts
+     Bravo first. The guard fails loudly if the roster's id order ever turns the pair round. */
+  expect(String(echo).localeCompare(String(bravo)),"guard: Echo's id sorts before Bravo's, against their callsigns").toBeLessThan(0)
   for(const [id,cs] of [[zulu,'Zulu'],[yankee,'Yankee'],[echo,'Echo'],[bravo,'Bravo']] as const) PEOPLE[id]!.cs=cs
   schedWrite(SCHED_TYPES.mutate,()=>{const w=DAYS[0].waves[0]!;const one=(p:string,i:number)=>({cs:'EXTRA '+i,msn:'ACM',to:'1100',ld:'1200',aircraft:[{p,w:'',rmks:'',opts:[],area:''}]});w.formations.push(one(echo,1),one(zulu,2),one(bravo,3),one(zulu,4) as any)})
   const rows=loadRows(html())
