@@ -2,7 +2,14 @@
 
 5 Dec 26 on `claude/msq-s3-bell-282` (chat A282 — the bell section, [MSQ-S3-BELL], his D2731: steps BL0 and BL1).
 **New:** `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md` (step 0, his D2728: a fresh Fable's read of
-the plan's §21.3 against his answers, findings F1–F12 — where the plan and it differ, it wins).
+the plan's §21.3 against his answers, findings F1–F12 — where the plan and it differ, it wins);
+`src/ui/msq-s3-asis.test.tsx` (BL0, the bell's pins, each seen passing on the code before BL1: what lights the bell, a
+squadron switched off under Show, what a tap on a line opens, "Mark all read" and its reach, "↓ N more", a Show press
+saved as his own and no Undo step, who gets the Show row, every line's words as the writer's function gives them, the
+unread dot's blue) and `src/ui/msq-s3-asis-later.test.tsx` (BL0, the pins for the section's later steps, on the whole
+app: Help's bug reports and what puts their bell out, the name badge and the ☰ menu's switch in each view, the sign-off
+boxes' list and closed box, a published day's Signed line — each pin a later step replaces says which step and which
+answer of his).
 
 4–5 Dec 26 on `claude/msq-s2-u6d-252` (chats 253, 256, 260 — his D3305 and D3225: a jump from another Admin page lets go
 of Filter ticks hiding its whole group; a press off a question card is its Cancel, [ASKCARD-TAP-OUTSIDE]). **New:**
