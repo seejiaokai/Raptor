@@ -5,7 +5,9 @@ of Filter ticks hiding its whole group; a press off a question card is its Cance
 `src/ui/askcard-off-card.test.tsx` (a press off a card: Cancel once, nothing under it pressed — mouse, finger, a second
 finger, a key, two cards up), `src/ui/askcard-dblpress.test.tsx` (the second half of the double-click that raised a card
 leaves it up, the clock held still), `src/ui/askcard-press-overlap.test.tsx` (a key while the press off the card is held,
-and a second finger during it, end nothing early); the walk scripts `scripts/handpass/n253/off-walk.mjs` (every card
+and a second finger during it, end nothing early), `src/ui/askcard-fixread.test.tsx` (the fixes' re-read: the raising
+press, two cards, a let-go that never comes — chat 260); the walk scripts `scripts/handpass/n260/gaps-jumps.mjs` (D3224's
+MUST cases the first walks left out, G1–G7), `scripts/handpass/n253/off-walk.mjs` (every card
 pressed off three ways, the Leave War posting read from its saved record), `n253/jumps-walk.mjs` (D3224's jumps from each
 Admin page) and `n256/must-walk.mjs` (the scenario designers' MUST cases and the code read's three faults, M1–M7).
 **Changed:** `src/ui/AskCard.tsx` (`useOffCard`, `swallowRest`, `lastClick`), the cards' callers `src/ui/InputWindow.tsx`,

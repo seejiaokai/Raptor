@@ -21,65 +21,77 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-s2-u6d-252 -->
-### CHAT 256 — 4 DEC 26 (Opus 5.5, high) — S2's round-4 build (his D3224, D3225): re-walk DONE, both code reads DONE, their 3 faults FIXED red first; the fixes' re-walk and re-read next — verify before use
-- **Chat number:** 256 (254 and 255 were live chats' titles when it started; chat 253's opening line said 254). Branch
-  `claude/msq-s2-u6d-252` at `4710d615a`, pushed, no upstream (push by explicit refspec; `branch.claude/msq-s2-u6d-252.merge`
-  must never name `main`). Worked in worktree `chat-245-handoff-acd05a` (its `raptor-port/node_modules` a junction to another
-  worktree's). Built from S2 `claude/msq-s2-users-685735` at `6a453b468`; chat 253's build `67db5e7e4` (D3224 ticks, D3225 card).
-- **Done this chat:** (1) `scripts/handpass/n253/off-walk.mjs` v2 — the Leave War posting read from the saved profile row
-  (`raptor:leavewar/<sqn>@profile:<pid>`, `post.to` = his LAST day, the day before PO from), with a premise check that it
-  reads something; C2's second part on a Delete posting still to come (20 Dec); a neighbour the card does not cover (on a
-  phone the card lies over SANS — the press then lands on "Undo post out"). (2) Re-walk on the frozen tip `D:/wt/u6d-dist-8c8fdd37c`:
-  off-walk 57 PASS / 0 FAIL / 4 NOT WALKED (the input windows fill a phone — no "page behind" to press); jumps-walk 26/26;
-  WebKit (iPhone engine, `ISR_ENGINE=webkit`, new in `isr-A-lib.mjs`) C1–C2 26/26. (3) The designers' MUST cases not yet
-  driven, `scripts/handpass/n256/must-walk.mjs`: 40 PASS / 0 FAIL — M1 date card from the open calendar (Fable 6), M2 Escape
-  and Escape after a press off (Fable 14, Astra 47), M3 Undo after (Fable 18, Astra 50; a posting is no Undo step, D350 —
-  the script's first expectation was wrong, corrected), M4 double press and a press held 3 s (Fable 19–20, Astra 49), M5 a
-  drag / long press / finger scroll / sheet-handle drag / window-bar drag begun off the card (Fable 8–10, Astra 39–41).
-  Logs and pictures `raptor-port/docs/img/handpass/2026-12-05-msq-s2-u6d/{off-r2,jumps-r2,off-webkit,must}/`. (4) Code reads
-  of `git diff 6a453b468 8c8fdd37c -- raptor-port/src`, brief `docs/superpowers/briefs/2026-12-05-msq-s2-u6d-read-brief.md`,
-  copy `D:/rr/u6d-256` (its `node_modules` a junction — unlink, never delete through it): **fresh Opus** — 1 finding, F1 a
-  double-click whose first half raises a card closed it with its second half (the walk's M4b desktop had SEEN it and its
-  loose check passed it — skill note 1180); **Astra (GPT-6 Astra)** — 2 findings, A1 a key pressed while the press off the
-  card is held let that press's click through at its release, A2 a second finger during that press could start the sheet's
-  drag; D3224 sound in both. Reports (scratchpad, not kept): the findings are restated here and in the two new tests' heads.
-  (5) All three reproduced as failing tests first, then fixed in `src/ui/AskCard.tsx` (`lastClick` + the once-only twin check
-  — a press within 400 ms and 24 px of the click that raised the card is swallowed, the card left up; `held` — a key or a
-  keyboard click ends the swallow only once the press is let go; a second finger's down is eaten with the press, its lift
-  never ends it) and BidPicker's stale note. Tests `src/ui/askcard-dblpress.test.tsx` (clock held still), `askcard-press-overlap.test.tsx`;
-  every card test file 20/20, 572 pass; `npm run build` and `lint:changed` clean. New frozen build `D:/wt/u6d-dist-4710d615a`
-  (bundle `index-CpyGjJhq.js`).
-- **Open — the next chat does these, in order:** (1) Re-walk what the fixes touched on `D:/wt/u6d-dist-4710d615a`: off-walk
-  whole, must-walk whole (its M4b check to TIGHTEN first: the card must END UP after a double press on the Delete chip — note
-  1180), WebKit C1–C2; add a real-browser check of A1 (mouse down off the card, Shift, release on SANS → nothing saved) and,
-  if it can be driven with two CDP touch points, A2. (2) The fixes' narrow re-read — Astra and a fresh, blind Opus, a new
-  copy at `4710d615a`, the patch `git diff 8c8fdd37c 4710d615a -- raptor-port/src`, a brief on the three fixes only (each
-  closes its fault in every shape? does it break the earlier cases — R1's quick second press, Astra 6's key after a press let
-  go outside the window, Astra 43's second finger?). (3) Fill the evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md`
-  (§4 roll-call cells, §5–§17 — every figure above is its source), the `Walk:` line, the walk ledger's row; OUTSTANDING
-  `[MSQ-S2-U6-CARDS]` and `[ASKCARD-TAP-OUTSIDE]` marked built; the file map (new: `askcard-off-card.test.tsx`,
-  `askcard-dblpress.test.tsx`, `askcard-press-overlap.test.tsx`, `scripts/handpass/n253/*`, `n256/must-walk.mjs`; changed:
-  `isr-A-lib.mjs` `ISR_ENGINE`). (4) Merge this branch into S2 and into the batch `claude/msq-b1-screens-135` (PR 826),
-  push when no run is going, PR 826 green. Never push to `main` or merge a pull request.
-- **Found, to file:** the card build's own walk script `scripts/handpass/ask-walk.mjs` reads the posting through the same
-  hollow `window.__lw` hook — its Leave War "nothing saved" checks never measured (note 1178, "met again"); file a backlog
-  item to fix its reader the same way and re-run its Leave War cases.
-- **For his look (unchanged from chat 253, still not asked):** the builder's readings R1 (a tap off the card on another
-  control closes the card only and presses nothing; a quick second tap is an ordinary tap — the walk's M4 shows it: a
-  double-click on SANS with the card up saves SANS by the second click) and R2 (ticks hiding only some of the group stay…),
-  marked READING, OPEN in D3224's and D3225's full rows and tagged in the code — put to him as their own questions, with
-  pictures (M4's `must/A/M4-*-double-off.png`), before any "merge live". New this chat, the agent's call (the code read's F1
-  fix): the second half of the double-click that raised a card leaves the card up.
-- **Allowance:** weekly 92% at the start (resets 7 Dec, 10:59 UTC); this chat ~80% full at the hand-off. **Rulings:** none this
-  chat. **Skill notes:** 1180 new, 1178 "met again". **Left on his PC (removable):** `D:/wt/u6d-dist-8c8fdd37c`,
-  `D:/wt/u6d-dist-4710d615a` (keep — the next walk's), `D:/rr/u6d-256` (unlink its node_modules first), and chat 253's
-  `D:/wt/u6d-dist-67db5e7e4`, `D:/cx/u6d-253-scen`. The jumps walk reads its start data from `raptor-port/.tmp/n244-f/worlds/cards.json`
-  (untracked; copied from chat 253's worktree `chat-247-handoff-1cb07c`).
+### CHAT 260 — 4 DEC 26 (Opus 5.5, high) — S2's round-4 build (his D3224, D3225): first fixes re-walked and re-read; its 4 faults FIXED red first and re-walked green; the second re-read found 2–3 more in the fixes — NOT FIXED: a reshape of the press-off swallow recommended (Fable plans); D3224's gaps walked — verify before use
+- **Chat number:** 260 (259 was hinted to two other chats). Branch `claude/msq-s2-u6d-252`, no upstream (push by explicit
+  refspec `git push origin HEAD:refs/heads/claude/msq-s2-u6d-252`; `branch.claude/msq-s2-u6d-252.merge` must never name
+  `main`). Worktree `msq-s2-u6d-252-af324b` (its `raptor-port/node_modules` a junction to `chat-226-handoff-slow-test-a20415`'s;
+  `.tmp/n244-f/worlds/{cards,jump142,world}.json` copied in, untracked). Code tip `3d994e76d`, frozen build
+  `D:/wt/u6d-dist-3d994e76d` (bundle `index-B8SYO6U0.js`).
+- **Done:** (1) the re-walk of chat 256's three fixes on `D:/wt/u6d-dist-4710d615a`: must-walk 46/0 (M4b tightened — the
+  card must STAY UP, note 1180; new M6 = the first read's Astra 1, M7 = Astra 2, both seen FAILING on `8c8fdd37c` first);
+  off-walk 57/0/4 not walked (the input windows fill a phone — no page behind); WebKit C1–C2 26/0; jumps-walk 26/0 (its
+  library reads `F_DIST`/`F_BUNDLE`/`F_OUT`, not `WALK_DIR` — a first run went to the wrong build and folder, stopped, its
+  15 stray pictures removed; skill note 1187). (2) The fixes' narrow re-read of `4710d615a` (brief `…-fix-read-brief.md`):
+  GPT-6 Astra — 2 findings (a twin taken from a click that raised nothing or from a later click; a press on a second card's
+  own button swallowed); fresh Opus — 1 (a let-go that never comes left the keyboard's context menu eaten). All four
+  reproduced failing first in `src/ui/askcard-fixread.test.tsx` (Opus's 50 cases adopted whole + Astra's three), fixed in
+  `src/ui/AskCard.tsx` (`raisingPress` — the card keeps the press that raised it, read by event order; the other-card check
+  before the twin; `lost` and `keyed` in `swallowRest`). Card tests 68/68; the 22 card test files 638 passed; build and
+  lint:changed clean. Commit `3d994e76d`. (3) A coverage check of all 110 designed scenarios against the walks and tests
+  (scratchpad, not kept; the gist): 24 MUST scenarios never walked or tested — D3224's 11 and D3225's 13. D3224's done now:
+  `scripts/handpass/n260/gaps-jumps.mjs` G1–G7 (ticks together, View only, consecutive jumps both orders, back by "Users",
+  after the ticks went incl. reload and Undo, empty groups, a folded group, 149 picked, the phone) — 25 PASS / 0 FAIL / 5
+  RECORD after its own two script faults were fixed (logs `gaps-jumps-log.txt`, `gaps-jumps-r2-log.txt`).
+- **The re-walk on `D:/wt/u6d-dist-3d994e76d`: all green** — must-walk 46/0, off-walk 57/0/4 not walked (as before),
+  WebKit C1–C2 26/0 (`{must-r3,off-r4,off-webkit-r3}-log.txt`).
+- **The second narrow re-read of `3d994e76d` (brief `…-fix2-read-brief.md`) found faults in the second fixes — NOT FIXED:**
+  fresh Opus (report `docs/superpowers/briefs/2026-12-05-msq-s2-u6d-fix2-read-opus.md`; its tests saved, NOT run by CI, as
+  `…/briefs/2026-12-05-msq-s2-u6d-fix2-opus.test.tsx.txt` — both FAIL here, seen by the host): **O-A** a right-click off
+  the card with Shift held, or after any key during the press, gets its context menu through (`keyed`) — on the board a
+  right-click clears a seat or takes a puck off; **O-C** a finger held off the card, then a mouse move or a pen's hover,
+  ends the hold (`lost`), and a key then lets the finger's click press what lies under it. GPT-6 Astra (report
+  `…-fix2-read-astra.md`; its sandbox ran no test, every case NOT RUN): its 1 = O-C, its 2 = O-A, and **its 3**: a card
+  raised with no press at all (a timer, a save) still takes an unrelated click just before it as its raiser — to reproduce.
+  The first re-read's reports are kept beside them (`…-fix-read-{astra,opus}.md`).
+- **Recommendation (the agent's, for him): stop patching the swallow.** Three rounds of reads have each found new edge
+  faults in the fixes to one mechanism — the press-off swallow and its double-click allowance (his rule: prefer a guardrail
+  or a reshape to a bug cascade; his D2238 for this build: open faults fixed by reshaping where they come from first, the
+  plan read by Astra, a fresh Opus and Fable). Next: the latest Fable, high (a fault class that keeps coming back), plans a
+  simpler shape — e.g. the swallow tied to the one pointer that pressed off (its pointerId: only that pointer's own up,
+  mouse events and click eaten; keys and other pointers never touched; the raising press tracked by pointerId too) — the plan
+  read by Astra and a fresh Opus, then built red first against every test in `askcard-*.test.tsx` plus O-A, O-C and Astra 3.
+- **Open — the next chat does these, in order:** (1) the reshape above (plan → reads → build → the card tests, the 22 card
+  test files, must-walk, off-walk, WebKit C1–C2 on a new frozen build → a narrow re-read). (2) Write and run `scripts/handpass/n260/gaps-cards.mjs` for D3225's MUST cases never walked: F43 (after Cancel /
+  Escape by button the next press saves SANS first time), A38 (a press off onto the PO date box / a typed box: card only,
+  no calendar, no caret; the next press works), F42 (top-bar tab and squadron picker with a card up: card only), A30/F34
+  ("+ Input" over unsaved work → "Open a new input…" → press off: no new input), F38/A44 (phone: the input window's handle
+  swiped with a card up; a finger held on the card and a second on SANS), F25 (phone: the visible sliver of SANS beside
+  "Delete Relay?" → card only, not saved; the card's words over SANS → nothing), F36/A48 (two cards by the keyboard: the
+  input window's Delete card up, the opened day's Delete key → its card; click that card's Delete — acts first time),
+  A22/A24/A27/A29/F37 (the input window from Edit Schedule and View-only Sched; a member's Delete key; the other input from
+  the opened day; the window's other confirmations). Use off-walk.mjs's `spot`/`pressSel`/`offThree` and isr-A-lib's
+  `fileOn`; run each new check on `D:/wt/u6d-dist-8c8fdd37c` too where it tests a fix. (3) Fill the evidence sheet
+  `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md` (§4 roll-call cells, §5–§17; every figure in this block and chat
+  256's commit messages is its source; G2 (a) RECORD: the jump lands on "From other squadrons · 1" with "View only · 1
+  person" in sight — not an empty heading), the `Walk:` line, the walk ledger's row; OUTSTANDING `[MSQ-S2-U6-CARDS]` and
+  `[ASKCARD-TAP-OUTSIDE]` marked built. (4) Merge into S2 and the batch `claude/msq-b1-screens-135` (PR 826), push when no
+  run is going, PR 826 green. Never push to `main` or merge a pull request.
+- **For his look (still not asked):** the readings R1 (a tap off the card on another control presses nothing; a quick
+  second tap is an ordinary tap) and R2 (ticks hiding only some of the group stay; a group with nobody in it keeps them; on
+  Users itself a jump never touches them) — READING, OPEN in D3224's and D3225's full rows — put to him as their own
+  questions with pictures (must-walk's `M4-*-double-off.png`; gaps-jumps' G1, G5) before any "merge live". The agent's
+  calls this chat and last: the second half of the double-click that raised a card leaves it up; a card raised by a key has
+  no double-click allowance; a key-made context menu passes a press off the card.
+- **Allowance:** weekly 0% at the start (new account, resets 10 Dec); this chat ~75% full at the hand-off. **Rulings:** none
+  this chat (chat 261 holds D3250–D3255, chat 262 from D3256). **Skill notes:** 1186, 1187 (1183–1185 taken on other branches meanwhile). **Left on his PC
+  (removable; unlink `node_modules` junctions first):** `D:/wt/u6d-dist-{67db5e7e4,8c8fdd37c,4710d615a,3d994e76d}` (keep the
+  last), `D:/rr/u6d-256`, `D:/rr/u6d-260-{astra,opus}`, `D:/rr/u6d-260b-{astra,opus}`, `D:/cx/u6d-253-scen`.
 - **Opening line for the next chat:** "This is chat <next free number — check main's HANDOFF.md, every open block and the
-  live chats' titles; 256 was this one>. List the live chats first. `git fetch origin`, then
-  `git switch --no-track -c claude/msq-s2-u6d-252 origin/claude/msq-s2-u6d-252` (push by explicit refspec; check
-  `branch.claude/msq-s2-u6d-252.merge` never names main). Read HANDOFF.md, the `claude/msq-s2-u6d-252` block, and do its
-  Open list in order. Opus 5.5, high thinking."
+  live chats' titles; 260 was this one>. List the live chats first. `git fetch origin`, then
+  `git switch --no-track -c claude/msq-s2-u6d-252 origin/claude/msq-s2-u6d-252` (if it exists locally, `git switch` it;
+  push by explicit refspec; check `branch.claude/msq-s2-u6d-252.merge` never names main). Read HANDOFF.md, the
+  `claude/msq-s2-u6d-252` block, and do its Open list in order — first Fable's reshape of the press-off swallow, the
+  plan read by Astra and a fresh Opus before it is built. The latest Fable, high thinking."
 <!-- /now -->
 <!-- now:claude/msq-s2-u6c-242 -->
 ### CHAT 248 — THE NIGHT OF 5 DEC 26 (Opus 5.5, high; `/overnight 12`, Low; started 04:14 with no reply, ended ~06:45) — S2's card answers: FULL check closed, `main` in the batch, PR 826 GREEN, questions 85–89 on his page — HANDED OFF — verify before use

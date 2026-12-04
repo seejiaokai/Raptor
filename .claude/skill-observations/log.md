@@ -3123,11 +3123,11 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Suggested improvement:** In walk-scripts.md: a scenario marked "record it" still states the outcome a person would expect, and the check asserts that; where the right outcome is genuinely unknown, the walk logs it as an OPEN question with its picture, never a PASS.
 **Principle:** A check that passes on every outcome is a recording, not a test — label it so, or decide what right looks like first.
 
-### Observation 1183: A walk check written for a fix is run on the build before the fix first
+### Observation 1186: A walk check written for a fix is run on the build before the fix first
 
 **Status:** OPEN
 **Date:** 4 Dec 26
-**Session context:** Chat 260, the re-walk of three fixes to the question card's "a press off it is its Cancel" (numbered past 1181–1182, taken on other open branches)
+**Session context:** Chat 260, the re-walk of three fixes to the question card's "a press off it is its Cancel" (first written as 1183, which `claude/plan-banner-241` had taken; 1184–1185 taken on `docs-pictures-234` and `db-limits-ruling-242` meanwhile — renumbered past them; all three were pushed after this entry's first number was checked free)
 **Skill:** New skill candidate: walk scripts (`raptor-port/docs/walk-scripts.md`)
 **Type:** open-source
 **Phase/Area:** writing a check for a fault a code read found
@@ -3135,3 +3135,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** Three new browser checks were written for faults the unit tests had pinned. Run first on the build BEFORE the fixes, they failed as they should — proof they measure — but one of them also failed for the wrong reason: it compared the saved record with the value read at the script's start, and an earlier step on the faulty build had already changed it, so it would have failed (or passed) whatever the step under test did.
 **Suggested improvement:** In walk-scripts.md: a check written for a fix runs once on the build before the fix and must fail there, for the reason named, before its pass on the fixed build counts; each step of a multi-step case compares against the state read just before that step, not the case's start.
 **Principle:** A check is evidence only once it has been seen to fail on the fault; and a step's baseline is the moment before the step, or an earlier failure poisons every check after it.
+
+### Observation 1187: Two walk libraries read different settings, and the wrong one runs a stale build without a word
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** Chat 260, a batch of re-walks on a new frozen build (numbered past 1186, see there)
+**Skill:** New skill candidate: walk scripts (`raptor-port/docs/walk-scripts.md`)
+**Type:** open-source
+**Phase/Area:** running a set of walk scripts on one build
+
+**Issue:** Three walk scripts were run in one background command with the build named by WALK_DIR. Two used a library that reads WALK_DIR; the third used an older library that reads F_DIST, F_BUNDLE and F_OUT and has a default for each. It ran happily on an old build from another job and wrote its pictures into that job's walk folder; its bundle check passed because the default bundle matched the default build. Caught only by reading the log's first line.
+**Suggested improvement:** In walk-scripts.md and in each walk library: no default build — a library refuses to start without its build named (and says which variable), and prints the build and output folder as its first line; a batch's command names every variable each script reads.
+**Principle:** A default that silently points at some other run's inputs turns a mistake into a plausible result; refuse instead.
