@@ -1,0 +1,144 @@
+/* WHICH AMENDMENT CHANGED EACH LINE OF A WAVE'S TRAFFIC — his D3278 (4 Dec 26, "Go" on the drawing; restating D3277).
+   Inside a wave's Traffic window each line an amendment changed wears that amendment's colour and underline, as a changed
+   word does anywhere on the day; a line it removed keeps its place with the short deleted mark, then the older dot, until
+   a later amendment puts a line there; on every page and look that shows the window; none on a draft day or a saved plan.
+
+   WHY IT IS WORKED OUT HERE AND NOT STORED. A wave's traffic is ONE key in the book of marks (`tr:<day>.<wave>`, the whole
+   list as its before and after), so the book can mark the Traffic button (D2976, D3014) but cannot say which line changed.
+   Nothing new is saved (D3278 point 5): each issued version keeps the whole day frozen — its waves by their hidden id
+   (`rid`) with their traffic lists — so the lines' history is read back from the day's own versions, the Original first,
+   then each amendment in order up to the version on screen, and — on the live working copy of a published day — the
+   working copy as the amendment waiting to go out.
+
+   THE VERSION IS THE WINDOW'S OWN, NEVER THE PAGE'S (chat 268's plan red team: the fresh Opus M2, Astra F1). The window
+   is painted outside the week's snapshot swap, so the page's "version on screen" (faceSeq) has already been put back by
+   then: the window passes the version it was opened on (pops.ts AIRVER) and the wave's hidden id (AIRRID), and the
+   marks are built from the step numbers here, never from alcAttr / alAttr, which read the page's face.
+
+   HOW ONE STEP IS READ (D3278 points 1 and 2; the comparison rule his to confirm — Astra F4). Whole lines, compared
+   exactly as the book compares the list (restore.ts dayKeys `tr:` — no trimming, no case folding), so the button and the
+   lines never disagree on whether something changed. The list before and the list after are lined up by the longest run
+   of lines left exactly as they were, in order (ties: a new line is passed over before an old one, so an old line is
+   kept unmatched only when it must be). Between two such lines, the old lines no longer there and the new lines not
+   there before are paired off in order: each pair is ONE edited line (changed, its new words marked — never a removal
+   and an addition); between two kept lines a new line with no old line left to pair fills a removed line's kept place
+   there (the later mark replaces the older one); at the list's end it is added AFTER the kept places — Add row only
+   appends, and the approved drawing keeps AL1's removed helo above AL2's added trainer (the fresh Opus M1, Astra F2);
+   an old line left over is removed, its place kept with this step's mark. A line carried over keeps the amendment that
+   last changed it. What a comparison of two lists cannot tell apart — a swap of two lines' words, two equal lines —
+   reads by this rule, pinned in trafficmarks.test.ts. */
+import { dayApproved, dayCurVer, daySnapOf, dayVersions, nextSeq } from './publish'
+import { isDraftVer } from './drafts'
+import { verSeq } from './verid'
+
+/* one place in the list after a step: a line (its words, and the amendment that last changed it — null: as in the
+   Original) or a removed line's kept place (the amendment that removed it) */
+export type TrEntry = { text: string, seq: number | null } | { gone: true, seq: number }
+
+/* the longest run of equal lines, in order: pairs of [index in a, index in b] */
+function lcsPairs(a: string[], b: string[]): Array<[number, number]> {
+  const n = a.length, m = b.length
+  const L: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0))
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+    L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1])
+  const out: Array<[number, number]> = []
+  let i = 0, j = 0
+  while (i < n && j < m) {
+    if (a[i] === b[j]) { out.push([i, j]); i++; j++ }
+    else if (L[i + 1][j] > L[i][j + 1]) i++
+    else j++
+  }
+  return out
+}
+
+/* one step: the entries as they stood (lines and kept places), the list after, the step's amendment number */
+export function trStep(prev: TrEntry[], next: string[], seq: number): TrEntry[] {
+  const vis = prev.map((e, k) => ('gone' in e ? -1 : k)).filter(k => k >= 0)
+  const pairs = lcsPairs(vis.map(k => (prev[k] as { text: string }).text), next)
+  const out: TrEntry[] = []
+  /* the stretches between kept lines: in `prev`, from one kept line's entry (exclusive) to the next's; in `next`, the
+     same between their matched lines; the last stretch runs to both lists' ends */
+  let pe = 0, nb = 0
+  const bounds = pairs.map(([vi, nj]) => [vis[vi], nj] as [number, number]).concat([[prev.length, next.length]])
+  for (const [pk, nj] of bounds) {
+    const seg = prev.slice(pe, pk)
+    const news = next.slice(nb, nj)
+    const between = pk < prev.length                    // a stretch with a kept line after it (not the list's end)
+    let ni = 0
+    let oldsLeft = seg.filter(e => !('gone' in e)).length
+    for (const e of seg) {
+      if ('gone' in e) {
+        /* a kept place is filled only between two kept lines, and only by a new line no old line here still needs —
+           taken in order, so the lines stay in the order the list has them */
+        if (between && news.length - ni > oldsLeft) out.push({ text: news[ni++], seq })
+        else out.push(e)
+      } else {
+        oldsLeft--
+        if (ni < news.length) out.push({ text: news[ni++], seq })   // an edited line: changed, in its place
+        else out.push({ gone: true, seq })                          // removed: its place kept
+      }
+    }
+    while (ni < news.length) out.push({ text: news[ni++], seq })    // added, after the stretch's kept places
+    if (pk < prev.length) out.push(prev[pk])                         // the kept line, its own mark unchanged
+    pe = pk + 1; nb = nj + 1
+  }
+  return out
+}
+
+/* a wave in a day as it stood: found by its hidden id, by its place only where it has none (an old test's hand-made day) */
+function waveIn(d: any, rid: any, gi: number): any {
+  const ws = ((d && d.waves) || []) as any[]
+  if (rid) return ws.find(w => w && w.rid === rid) || null
+  return ws[gi] || null
+}
+const linesOf = (w: any): string[] => (((w && w.traffic) || []) as any[]).map(x => String(x))
+
+/* THE MARK one place wears — alAttr's own three forms (engine/publish.ts): waiting to go out (dotted), the newest version
+   on screen (solid), an older amendment (colour only) — D2618, D2970, D2971. "Newest" is the version on screen, never the
+   newest mark: a line of an amendment older than that version is older, whatever else changed. */
+export type TrMark = { seq: number, kind: 'newest' | 'older' | 'waiting' }
+export type TrRow = { line: number, mark: TrMark | null } | { gone: true, mark: TrMark }
+
+/* the attributes for a mark, in the shapes alcAttr / alAttr write, so the amendment look's existing rules colour and
+   underline the window's lines (04-pucks-sections.css) */
+export function trMarkAttr(m: TrMark | null): string {
+  if (!m) return ''
+  if (m.kind === 'waiting') return ` data-alp="1" data-aln="${m.seq}" title="Edited — goes out as AL${m.seq}"`
+  return m.kind === 'older' ? ` data-alc="${m.seq}" data-alo="1" title="Changed at AL${m.seq}"` : ` data-alc="${m.seq}" title="Changed at AL${m.seq}"`
+}
+
+/* THE ROWS THE WINDOW DRAWS for one wave, in order: each line (its index in the list shown) with its mark, and each
+   removed line's kept place with its mark — or null where nothing is marked (a day never published, a saved plan, the
+   Original on screen, a version that cannot be read). `ver` is the version the window shows (pops.ts AIRVER): null = the
+   live working copy. `shown` is the list the window lays out; the rows are drawn only if the worked-out list agrees with
+   it line for line, so a mark can never sit on the wrong line. Worked out afresh on each paint of the window (a handful
+   of lines; no memo — the fresh Opus S10). */
+export function trafficRows(di: number, ver: string | null, rid: any, gi: number, shown: string[]): TrRow[] | null {
+  di = +di
+  if (ver != null && isDraftVer(ver)) return null                              // a saved plan (D3278 point 4)
+  if (ver == null && !dayApproved(di)) return null                            // a day never published (point 4)
+  const face = ver != null ? String(ver) : dayCurVer(di)
+  if (face == null) return null
+  const newest = verSeq(String(face))
+  if (!(newest >= 0)) return null
+  /* the issued versions up to the one on screen, oldest first (dayVersions: 'live', the Original, then each AL by seq) */
+  const ids = (dayVersions(di) as any[]).filter(v => v !== 'live' && verSeq(String(v)) <= newest)
+  if (!ids.length || verSeq(String(ids[0])) !== 0) return null
+  let entries: TrEntry[] = []
+  for (let k = 0; k < ids.length; k++) {
+    const sn: any = daySnapOf(di, ids[k])
+    if (!sn || !sn.d) return null
+    const lines = linesOf(waveIn(sn.d, rid, gi))
+    entries = k === 0 ? lines.map(t => ({ text: t, seq: null })) : trStep(entries, lines, verSeq(String(ids[k])))
+  }
+  let waiting: number | null = null
+  if (ver == null) { waiting = +nextSeq(di); entries = trStep(entries, shown.map(x => String(x)), waiting) }
+  const vis = entries.filter(e => !('gone' in e)) as Array<{ text: string, seq: number | null }>
+  if (vis.length !== shown.length || vis.some((e, k) => e.text !== String(shown[k]))) return null
+  if (!entries.some(e => e.seq != null)) return null
+  const markOf = (seq: number): TrMark => ({ seq, kind: seq === waiting ? 'waiting' : seq < newest ? 'older' : 'newest' })
+  let k = 0
+  return entries.map(e => ('gone' in e)
+    ? { gone: true as const, mark: markOf(e.seq) }
+    : { line: k++, mark: e.seq == null ? null : markOf(e.seq) })
+}
