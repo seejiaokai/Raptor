@@ -2265,7 +2265,7 @@ describe('the board carries the edit week\'s publish controls (owner ask)', () =
     expect($('#sbSign .planselbtn')?.textContent || '').not.toContain('\u{1F441}')
     const bar = $('#sbWarn .dprev-bar')
     expect(bar?.querySelector('svg.pveye'), 'the board banner draws the eye').toBeTruthy()
-    expect((bar?.textContent || '').replace(/\s+/g, ' ')).toMatch(/Viewing the issued \S+ — read-only\. This is what was sent out; it never changes\./)
+    expect((bar?.textContent || '').replace(/\s+/g, ' ')).toMatch(/Viewing the issued \S+: read-only\. It never changes\./)   // his D3228's wording B
     expect(bar?.textContent || '').not.toContain('\u{1F441}')
     expect($$('#sbSign [data-beak]').length).toBe(0)
     expect($$('#sbSign [data-alpub]').length).toBe(0)

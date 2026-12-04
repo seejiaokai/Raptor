@@ -347,11 +347,11 @@ export function planBannerUse(di:any,pvv:any,yours:any){
    the board's banner (SchedBoard.tsx).
    Chat 249's walk of it (4 Dec 26) found the eye standing alone beside "← Back to live copy" with the words a row below
    (the board's narrow column), the words squeezed to three rows between the two buttons (the desktop week), and
-   "read-only" breaking at its hyphen (a phone). So the eye and the words are ONE piece of the bar, .dprev-say, flexing
-   from 26em (03-week.css): on Edit Schedule's desktop week it sits beside Back with Load the row below; where it cannot
-   sit beside a button (a phone, the board's narrow column) the button takes a row of its own, never the words a thin
-   column. "— read-only." / "— not issued" is set in an unbreakable .dprev-nw by pvNoBreak. `eye` draws
-   the look's eye (the working-draft face has none). */
+   "read-only" breaking at its hyphen (a phone). So the eye and the words are ONE piece of the bar, .dprev-say. Since his
+   D3228 (4 Dec 26, "E with wording B") the bar is one flow of text (03-week.css): Back, the eye and the first words
+   share a row, the sentences run on under Back, and the button floats right at the end of the last line where it fits,
+   else on a row below. "— read-only." / ": read-only." / "— not issued" is set in an unbreakable .dprev-nw by pvNoBreak,
+   so a dash or a colon never starts a line. `eye` draws the look's eye (the working-draft face has none). */
 export function pvNoBreak(s:string){ return `<span class="dprev-nw">${s}</span>` }
 export function pvBannerText(sents:any[],eye=true){
   return `<span class="dprev-say">${eye?glyphSvg(EYE_INNER,'pveye'):''}<span class="dprev-txt">${sents.filter(Boolean).map((s:any)=>{
@@ -2064,7 +2064,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
              renamed plan reads by its name alone too ("Viewing Wet weather — read-only.") */
           ? pvBannerText([`Viewing <b>${esc(draftVerLabel(di,PVV))}</b>${pvNoBreak('&nbsp;— read-only.')}`,planBannerUse(di,PVV,vsel),vsel?`Switch to <b>${esc(draftVerLabel(di,PVV))}</b> to make it your working copy.`:''])
             +(vsel?`<button class="dbeak dprev-switch" data-draftgo="${di}" data-draftid="${esc(String(PVV).slice(2))}" title="Make this plan your live working copy — your current one is stowed under its own name">Switch to this plan</button>`:'')
-          : pvBannerText([`Viewing the issued <b>${esc(draftVerLabel(di,PVV))}</b>${pvNoBreak('&nbsp;— read-only.')}`,'This is what was sent out; it never changes.'])
+          : pvBannerText([`Viewing the issued <b>${esc(draftVerLabel(di,PVV))}</b>${pvNoBreak(': read-only.')}`,'It never changes.'])
             +(armed
               ? `<span class="dprev-acts"><button class="dbeak dprev-restore warn" data-restore="${di}" data-rver="${PVV}" title="This discards your ${pend} unpublished edit${pend===1?'':'s'} on the working copy — the issued versions stay unchanged">Discard ${pend} edit${pend===1?'':'s'} &amp; load — confirm</button><button class="dbeak ro dprev-cancel" data-restcancel="${di}" title="Keep your current working copy">Keep editing</button></span>`
               : `<button class="dbeak dprev-restore" data-restore="${di}" data-rver="${PVV}" title="Load this issued version onto your working copy to edit — nothing is published until you Publish AL, and the issued versions stay unchanged">Load onto working copy</button>`))

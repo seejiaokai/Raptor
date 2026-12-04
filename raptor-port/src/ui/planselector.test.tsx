@@ -187,7 +187,7 @@ describe('the menu + the must-fix behaviours', () => {
     /* D1792 (a): the selector and the banner both draw the line eye, and the banner's words are unchanged */
     expect($('#eWeek .day[data-day="0"] .planselbtn.pv .psl svg.pveye'), 'the selector draws the eye').toBeTruthy()
     expect(bar.querySelector('svg.pveye'), 'the banner draws the eye').toBeTruthy()
-    expect(bar.textContent!.replace(/\s+/g, ' ')).toContain('Viewing the issued Original — read-only. This is what was sent out; it never changes.')
+    expect(bar.textContent!.replace(/\s+/g, ' ')).toContain('Viewing the issued Original: read-only. It never changes.')   // his D3228's wording B
     expect(bar.textContent).not.toContain('👁')
     /* A3: Publish AL is NOT reachable while previewing */
     expect($('#eWeek .day[data-day="0"] [data-alpub]')).toBeFalsy()

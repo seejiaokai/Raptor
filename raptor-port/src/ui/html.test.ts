@@ -792,7 +792,10 @@ describe('version dropdown and preview build', () => {
     expect(origH).not.toContain('EVEN LATER')
     expect(origH).toContain('dprev-bar')
     expect(origH).toContain('data-restore="0"')
-    expect(bannerSentences(origH)).toEqual(['Viewing the issued Original — read-only.', 'This is what was sent out; it never changes.'])
+    /* his D3228 (4 Dec 26, "E with wording B"): the issued look reads "Viewing the issued AL1: read-only. It never
+       changes." — the colon and "read-only." one unbreakable piece, so the colon never starts a line */
+    expect(bannerSentences(origH)).toEqual(['Viewing the issued Original: read-only.', 'It never changes.'])
+    expect(origH, 'the colon rides with "read-only." in one unbreakable piece').toContain('</b><span class="dprev-nw">: read-only.</span>')
     expect(origH).not.toContain('data-slot=')  // no write surfaces
     /* chat 249's walk (4 Dec 26): armed, "Discard … — confirm" and "Keep editing" are ONE right-aligned group, so in the
        board's narrow column they wrap together instead of splitting — the confirm at the right, Keep editing alone at
