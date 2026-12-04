@@ -2993,7 +2993,11 @@ leave moves the figure now). Grants dated on or after the day typed still count 
   no period exists) with an empty snapshot — it moves if an earlier period is created later; each 1 Jan since adds his
   grade's days and his approved leave since comes off. An old `opening:` row of these kinds (demo data, D56) is read the
   same way, its number as the figure — never skipped, and never a loop from the year 1970 (the years run from the start year
-  to this year plus the last year holding any of his leave).
+  to this year plus the last year holding any of his leave). Once [LW-LEAVE-KINDS] is built, an old `opening:` row of CCL,
+  FCL, PL, EL or CL no longer counts as typed: that kind is on trust until a figure is typed in TALON, so emptying the box
+  always puts it back on trust; LVE's old opening still counts as typed (his D3258).
+- **"All leave taken"** (the figure `lvetot`, LL + OL + OIL + CCL + FCL + CL + PL, shown on no page since M5a) keeps the new
+  kinds out, Other leave too, as it keeps EL out (his D3256); their days show in their own Days taken columns.
 - **The year turns on the app's today** (`memberToday`), so the roll-over, "this year" and the typing day all agree with the
   clock the rest of the app uses.
 

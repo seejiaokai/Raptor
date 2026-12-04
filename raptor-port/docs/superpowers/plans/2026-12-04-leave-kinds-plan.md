@@ -262,7 +262,7 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
      CCL, FCL, PL, EL or CL no longer counts as typed. Reason: otherwise clearing the box could never put such a kind back
      on trust (§2). It sets aside, for these five kinds only, the agent's own reading under D2746 ("a man with an opening
      figure from the old system counts as typed"); the openings are demo data (D56). Named in §10a. **The host (chat
-     254): a reading is his to settle, so this waits on §8 Q8; until he answers, the build does not start step 4.**
+     254): a reading is his to settle, so this waits on §8 Q8; until he answers, the build does not start step 4.** Answered 4 Dec 26: as above (D3258).
    - A kind on trust: a plain empty box, no amber edge, no dash and no figure on its button or its More ▾ row, no
      below-zero question, no figure in Approvals' balance column, in My leave or the person window. Its days still show in
      Days taken (the admin's view, D3200).
@@ -447,6 +447,11 @@ affected test files; the full suite once per step group.
 ---
 
 ## 8. Questions for him (put before the build, each with a worked example, a picture and a recommendation)
+
+**Answered 4 Dec 26 (round 7, relayed by chat 267):** Q1 A — the new kinds stay out of "All leave taken" (D3256); Q2 A —
+no Other leave balance box, Days taken only (D3257); Q8 A — for CCL, FCL, PL, EL and CL only a figure typed in TALON
+tracks the kind, LVE keeps its old openings as typed, as §4.5 proposed (D3258). Q10 is set aside by his own idea, a
+member's "Save and lock" (card Q12 on the round's page), not yet answered.
 
 - **Q1 — Do the new kinds join "All leave taken" (LVE TOT)?** Today it is LL + OL + OIL + CCL + FCL + CL + PL, his own
   grouping; EL is not in it. Example: a MAT of many weeks would put one person's LVE TOT far above everyone else's year of LL and OL (no
