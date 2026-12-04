@@ -12,8 +12,9 @@ written for him; sections 2 to 11 are for the builder and the readers.
 
 ## 0. What the host must know first
 
-1. **The build does not start until he has answered section 8**: T (asked 4 Dec, page version 31) and U, V, W, X, Y
-   (found by this plan and its readers, not yet drawn), with four readings to show him (R1, R3, R5, R6). U and V gate
+1. **The build does not start until he has answered section 8**: U, V, W, X, Y (found by this plan and its readers,
+   not yet drawn), the letters of the file count (asked), and the readings to show him (R1, R3 to R6). T is answered:
+   B, his D3240. U and V gate
    step 2's Medical part; the builder stops at any step that needs an answer (`raptor-executor.md`, BLOCKED).
 2. **The records are not on `main`.** Every ruling this plan rests on (D3048 … D3220), the backlog item and the
    approved drawings live on `claude/docs-pictures-234` (pull request 882, open, behind `main`, not notes-only). The
@@ -65,6 +66,7 @@ document" words on a leave or a medical entry stay (R5).
 | D3156 | one window, buttons by who may use them, no Close, one height | steps 2, 3 |
 | D3154 | every foot button one width, the counts centred, the row evenly spaced | step 2 |
 | D3218 | the foot's three rows; ‹ File 2 of 3 ›, arrows 44 wide; Next goes entry to entry | steps 2, 5 |
+| D3240 | one file: "File 1 of 1", no arrows, the row's place kept | step 2 |
 | D3220 | larger invisible tap areas in the foot | step 2 |
 | D3158 | swipe and ← → step one entry's files, stopping at its last | step 2 |
 | D3175 | the words "＋ Add" and "Remove" | step 3 |
@@ -207,7 +209,8 @@ by mouse and keyboard. A **new** input keeps today's behaviour exactly.
 | the same (a look at another person's window) | may not | — | ‹ File n of m › | — |
 | Approvals | anyone, an admin too (D3156: look only — R4 below) | — | ‹ File n of m › | ‹ Previous · Input k of n · Next › |
 
-Rows keep their places for the whole visit (D3156). Row 2 with one file: his answer to T. After ＋ Add the window
+Rows keep their places for the whole visit (D3156). Row 2 with one file reads "File 1 of 1" with no arrows, its
+place kept (D3240); with no file left it is empty (the planner's choice, for his look at the build). After ＋ Add the window
 shows the new file (G). After the last file of an entry is removed the window stays on that entry, says there is no
 file, greys Remove and keeps ＋ Add; "Input k of n" does not renumber until the window is closed (G,
 `fable-solution-242.md` §3). **Undo:** from a list or one entry the top bar stays pressable and Undo brings the file
@@ -334,8 +337,11 @@ every step until step 7.
 
 ## 8. Open with him — before the build
 
-**Asked:** T — a leave with one file: the row empty, "File 1 of 1" alone (recommended), or the count between two
-greyed arrows (page version 31).
+**Answered 4 Dec 26:** T — a leave with one file shows "File 1 of 1" with no arrows (B, his D3240).
+
+**Asked, open:** the file count's letters — "File 2 of 3" drawn in the same letters and width as "Input 7 of 9" under
+it (as the page shows; the planner's addition), or the app's typewriter letters as the small count has today. His
+answer to T did not name it (the open reading in D3240's row).
 
 **To draw on the real app and ask in one small round:**
 - **U — the Medical page.** A card today opens one pager over every file of a person's whole episode (several
