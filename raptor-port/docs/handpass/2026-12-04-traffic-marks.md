@@ -161,3 +161,54 @@ GitHub's run on the pull request — the full check while the repo is public (D1
 2 skipped; Vercel's own check red by design, the preview now from GitHub, D2906). The window's tests on his PC after every
 fix: 226 in the twelve files that open the Traffic window, all passing; the build and the code check (no new finding)
 pass. GitHub's run on the final commit: see the pull request.
+
+---
+
+# Round 2 — his D3279: a removed line becomes a dot in the gap (chat 281, 5 Dec 26)
+
+Built by chat 277 (commit "Chat 277: his D3279 built"), checked here. His look page:
+https://claude.ai/artifact/VmWyZSs6nunD37jskS59Sb (card G — the dot drawn on the real app; its pictures
+`docs/mock/2026-12-04-traffic-look/dot/`, by `scripts/handpass/traffic-marks/tm-dot.mjs`). Round 1 above stands for
+everything D3279 did not change (points 1, 3, 4, 5 of the rule); this round checks point 2.
+
+## R2-1. The eight answers and the tier
+1. Money — NO: nothing earned, paid or counted; the dot only draws what the marks already worked out.
+2. The published record — **YES**: the dot's colour and fill now alone say which amendment removed an issued line and
+   whether that removal is out or waiting; a wrong dot misreports the issued programme.
+3. Saved data — NO: nothing new stored (D3279 point 5); the engine's working-out is unchanged but for comments.
+4. A shared drawer — **YES**: the same dot in two lists (typing, read), on every face the window opens on.
+5. A new gesture or mode — NO: no control added; ✕ and Add row unchanged.
+6. A new surface — NO: a new look of an existing kind of row (counted under 4 and 2).
+7. Roles — NO. 8. The warning list — NO.
+**Tier: FULL** (question 2), as round 1.
+
+## R2-2. The rulings that apply — each checked against the running build
+| Ruling | What the screen must show | Result | Walk |
+|---|---|---|---|
+| D3279 (2) | a removed line takes no row; the list closes up on ✕; a dot in the removing amendment's colour in the gap, hollow while waiting, filled once out, newest or older alike; side by side in one gap, in order; above the first / below the last where it stood | | |
+| D3279 look only | 6px across, at the words' start (22px typing, 15px read list), mid-gap; 10px apart; the read list's thin 10px row shared by a run; no box, no ✕ | | |
+| D3279 (3), D2970, D3014 | the same dot wherever the window opens; a look back marks its own version's removals newest; the board's look back the word only | | |
+| D3279 (4) | no dot on a draft day, a saved plan, the Original | | |
+| D3279 READING, OPEN | the swap / equal lines — the dot's place | RECORD — his card C | |
+| D2974, D3139 | the dot's colour is the amendment's colour (AL1 lemon, AL2 orange, AL3 mint…) | | |
+| D1424, D3271 | built to his chosen drawing (card G), any departure named | | |
+| D1557 | the plain-user round | | |
+| D3071 | no screen-reader words added | | |
+
+## R2-3. The roll-call — every place a removed line's dot is drawn
+| # | Place | SHOWS the dot | USABLE (typing, ✕, Add row around it) | PAINTED (computed) | Proved by |
+|---|---|---|---|---|---|
+| R1 | Edit Schedule, live working copy of a published day (admin, typing boxes) | | | | |
+| R2 | Edit Schedule, a look back at an older amendment (read list) | | must not (read only, D3163) | | |
+| R3 | Edit Schedule, the Original | must not | must not | — | |
+| R4 | Edit Schedule, a saved plan | must not (D3279 point 4) | must not | — | |
+| R5 | The Scheduler Board, working (the same window) | | | | |
+| R6 | The Scheduler Board, a look back (the word, no window — D3014) | — (no window) | must not | — | |
+| R7 | View-only Sched, the issued face (member; admin) — read list | | must not | | |
+| R8 | View-only Sched, "Working draft — not issued" (admin) — read list, hollow dots | | must not (D1647) | | |
+| R9 | View-only Sched, a saved plan of a day not yet published | must not | must not | — | |
+| R10 | A day never published | must not | has it (typing as before) | — | |
+| R11 | The Traffic button's mark — agrees with the dots | | — | | |
+| R12 | The changes list and the pending list — agree | | — | — | |
+
+## R2-4. The five sizing lines (§7.0)
