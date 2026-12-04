@@ -56,6 +56,29 @@ the later merge keeps both (D78).
   `leave-war.md`, `people-accounts.md`.** A ruling recorded meanwhile — his answers to R1, F37, A44, R2, R3 (D3286–D3293)
   included — goes in its full row as usual; its page line is PARKED HERE, in this block, and written onto the reworded
   page after `main` is next brought in. Parked page lines so far: none.
+- **HIS ANSWER, NOT YET RECORDED AS RULINGS — THE NEXT CHAT'S FIRST STEP, BEFORE ANY OTHER WORK:** *"All as recommended"*
+  (4 Dec 26, ~21:15, typed to chat 272 itself, in reply to its report saying it was "still waiting on your five answers"
+  — R1, F37, A44, R2, R3 — and recommending a fresh chat). Chat 272 was 90% full and did not write the rows: say so to
+  him plainly, then record five rulings, D3286–D3290 in this order (the coordinator's range D3286–D3293; check each is
+  free), each from the QUESTION AS PUT TO HIM, read at its source — the page
+  https://claude.ai/artifact/37NxMcnnNkBTJmc8wbczYs, source `raptor-port/docs/mock/2026-12-04-u6d-questions/index.html`
+  (R1 with A38i, F37, A44, R2), and R3 as chat 272 sent it to the coordinator (its words are in chat 272's transcript and
+  the coordinator's page: "Should today's one-line fix to the question cards be read by Astra and a fresh Opus? … A
+  (recommended) — Yes, read it. … B — No."). The recommendations he took: **R1 — A, as built** (a press off a card
+  presses nothing else; with A38i); **F37 — A, a small fix** (pressing Add closes "lose them?" at once — TO BUILD, red
+  first, in the press-off code: Fable, then its walk); **A44 — A, leave it** (the second finger on a handle);
+  **R2 — A, as built** (D3305, ex D3224, the jumps and Filter ticks); **R3 — A, yes** (a narrow read of `327af2e35`'s
+  fix by GPT-6 Astra and a fresh Opus, each blind, on exported copies; then take it off the reads-owed list). Where
+  each lives: R1, F37, A44 with D3225 (screen design — that page is NOT paused); R2 with D3305 (People & accounts — its
+  page line PARKED here until the rewrite merges); R3 on the general rulings side (a reads call). Mark R1's and R2's
+  READING notes in the code and the records answered (`DECISIONS.md`, "A reading"). Tell the coordinator his words.
+- **Opening line for the next chat (chat 272's):** "This is chat <next free number — check main's HANDOFF.md, every open
+  block and the live chats' titles; 272 was this one>. You should be the latest Fable, high thinking (F37 is a change in
+  the press-off code) — check with get_session and say so if not. List the live chats first and tell the coordinator
+  (chat 269) you have this branch. `git fetch origin`; work in the worktree `.claude/worktrees/docs-pictures-234-0d3687`
+  (never switch the main folder) on `claude/msq-s2-u6d-252` (push by explicit refspec; `branch.claude/msq-s2-u6d-252.merge`
+  must never name main). Read HANDOFF.md, the `claude/msq-s2-u6d-252` block — chat 272's part first: record my answer
+  'All as recommended' as five rulings before anything else, then build F37 and run the read of the fix (R3)."
 - **(c), as it was done — step 1, a renumber, BEFORE the merge (D78):** four numbers are used for different rulings on `main`
   and on this batch (checked 4 Dec against `origin/main`; base `cf992d264`). The batch's own four take the numbers the
   coordinator gave (chat 269, checked unused on every remote branch): **D3126 → D3302** (chat 235, card 70 — the four
