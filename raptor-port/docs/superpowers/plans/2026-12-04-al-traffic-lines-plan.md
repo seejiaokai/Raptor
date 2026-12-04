@@ -77,7 +77,7 @@ Undo/Redo with the window open repainting marks, row heights unchanged. Code rea
 
 ## Build state — chat 273, 4 Dec 26
 - **Built (pull request 896, branch `claude/al-traffic-lines-268`):** `src/engine/trafficmarks.ts` (from the draft), AirPop in
-  `src/ui/Modals.tsx`, `.airrow.trgone{min-height:26px}` (a box row measured 26px at 402 and 1536). Red first: the engine's
+  `src/ui/Modals.tsx`, `.airrow.trgone{min-height:26px}` (a box row measured 26px at 402 and 1536) — changed to 34px after the walk (W1: the approved drawing draws the row 34px, an unnamed departure, D1424; held by `traffic-gone-row-css.test.ts`). Red first: the engine's
   25 tests and the window's 11 (M1–M11) failed before the code, pass after; the older window suites green.
 - **The readers' must-fixes, as built:** Opus M1 / Astra F2 / Fable F1 — a kept place is filled only BETWEEN two kept lines,
   never at the list's end (the drawing's case is a unit test and M1). Opus M2 / Astra F1 — the window's own version

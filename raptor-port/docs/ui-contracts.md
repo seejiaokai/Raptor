@@ -1085,7 +1085,7 @@ below, this wins; they are kept for their history and marked.**
   `ui/Modals.tsx AirPop`):** a line's words carry its amendment's attributes (the read list wraps only a marked line in
   a span; an unmarked one is drawn byte for byte as before; a typing box carries them on the `<input>`, `alemp` when its
   words are empty); a removed line keeps its place — a bullet and an EMPTY marked span (`:empty` short mark, then the
-  older dot), `.trgone`, no box and no ✕ in the typing list (look only), 26px tall like a box row. Worked out from the
+  older dot), `.trgone`, no box and no ✕ in the typing list (look only), 34px tall as the approved drawing draws it (the box rows 26px). Worked out from the
   day's kept versions for the window's OWN version (`AIRVER`) and wave (`AIRRID`), never the page's face; the live copy
   of a published day adds the waiting step; none on a draft day, a saved plan or the Original. Marks are written onto
   the boxes in place (`trPaintInPlace`) and a moved removed place is re-inserted between rows, never rewriting a box;
