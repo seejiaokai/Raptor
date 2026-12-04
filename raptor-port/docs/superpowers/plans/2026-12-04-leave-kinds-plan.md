@@ -62,7 +62,9 @@ CL rides with it (D3205 says it is built with the new kinds).
 the new kinds join "All leave taken" (LVE TOT); whether Other leave may have a balance typed at all; the Balances page's
 layout with six more columns on a phone; the new words, drawn; how an Other leave is placed on the Leave War once its
 name is typed (the drawing shows the name box but nothing to press); whether an Other leave keeps its name when its
-days are changed; and whether a tracked kind shows its figure in the More menu.
+days are changed; whether a tracked kind shows its figure in the More menu; whether a balance carried over from before
+TALON keeps a kind tracked; whether an every-day leave still counts beside a longer free leave on a weekend; whether a
+member may clear his own balance box; and whether a member may rename his pending Other leave after bidding closes.
 
 ---
 
@@ -485,6 +487,21 @@ affected test files; the full suite once per step group.
   types a figure? Recommendation (Fable's, §4.5): for CCL, FCL, PL, EL and CL only a figure typed in TALON tracks the kind,
   so clearing the box can always put it back on trust; LVE keeps today's rule. Today's openings are demo data (D56).
 
+**Added from the red team (§10b; each his to answer):**
+
+- **Q9 — An every-day leave beside a free working-days leave on a weekend.** When it happens: rarely, two leaves on one
+  Saturday. Example: Ranger has CCL 08:00–11:00 and EL 11:00–12:00 on Sat 12 Dec. Alone the EL counts half a day; with the
+  CCL beside it, today's one-payer-per-half rule lets the longer CCL take the morning and the weekend rule then frees it,
+  so the EL counts nothing. Recommendation: the EL still counts its half (every-day kinds are weighed first for a weekend
+  half, one charge per half kept) — D3207 says "every day they are on". (Astra 3, Opus F7.)
+- **Q10 — May a member clear his own balance box, putting that kind back on trust?** Example: an admin typed 5 for Ranger's
+  CCL so it is tracked; Ranger, while the Balances are unlocked, empties the box. D3206 names the admin; a member may type
+  his own figure today (D1489). Recommendation: no — clearing is an admin's, since it undoes an admin's choice to track
+  and hides the figure from Approvals; a member may still type a figure. (Opus F4.)
+- **Q11 — May a member rename his pending Other leave after bidding has closed?** Example: Ranger's Other leave "Study
+  leave" is pending, bidding closed; he wants "Exam leave". Recommendation: yes, as he may change its remarks then — the
+  name is words, not days; an admin sees the change in the history. (Opus F1.7.)
+
 **Told to him, not asked (in §0):** EL already taken is recounted the new way; whoever may type a figure may clear it;
 the LVE box is never cleared; a rename of an Other leave over a published day reads pending.
 
@@ -585,3 +602,29 @@ No official leave figure is written anywhere in the plan (D3201).
   draft's line numbers for them: taken from the draft, spot-checked only where a search touched them.
 - The multi-squadron branches and the day window's build: this branch holds neither, so §9 stands in for them.
 - The drawings other than `r5-p-L9-named.png` were not opened.
+
+## 10b. The red team (4 Dec 26) — Astra and a fresh Opus, each blind
+
+Both read the revised plan at commit a2350d460 with one brief, read only. Their reports, whole:
+`docs/superpowers/briefs/2026-12-04-leave-kinds-redteam-astra.md` (6 findings) and
+`…-redteam-opus.md` (9 findings). The host (chat 254) checked each against the code; "confirmed" below means read
+first-hand by the host. **Where this section and §2–§5 differ, this section wins until a fresh Fable folds it into
+those sections (owed before step 5 — D3231: the name path is a high-risk decision).**
+
+| # | Finding (who) | Verdict | What the plan now says |
+|---|---|---|---|
+| 1 | Other leave's name is dropped on reload: `readRecBody` (`warrecs.ts` ~346) copies remarks, till, docIds, stamps — not a title (Astra 2, Opus F1.1) | confirmed | Step 5 adds title decoding to `readRecBody` (trimmed, ≤ `TITLE_MAX`) in the same change that registers OTL; test: named bid → save → reload → name kept → approve → Input titled; put-back then reload; Undo/Redo. |
+| 2 | Two differently named Other leaves join into one, keeping the first name: `reqRunKey` (`store.ts` ~3667), the run in `doorApprove` and its `same` join to a neighbouring approved Input (`sync.ts` ~705) ignore the title (Astra 1, Opus F1.2–1.4) | taken (both readers, same cause) | Step 5: all three comparisons, and Approvals' grouping and the grid's joined bar, compare the normalised title for OTL; same-name joining kept. Tests: different names approved together, separately, and a day bridging two; the walk adds adjacent different names. |
+| 3 | No way to rename a bid; picking Other leave again with a new name is ignored; a taken-back approval does not carry the name back (Opus F1.5–1.6) | taken | Step 5: the name box edits the request's title (a words change, as remarks); the put-back door copies the Input's title to the request. Q11 asks whether a member may rename after closing. |
+| 4 | "Needs its name" never reaches the member's commit gate: `inputBreach` (`perms.ts` ~1053/~3545) and the `lw.cell` branch check ownership, not content; `commitNewInput` is a separate path (Astra 5, Opus F2) | taken | §4.7's "and so the member's commit gate" is wrong. Step 5: one predicate `otlNameProblem(type, title)` asked by create, edit, the Input-command branch and the request-command branch of `perms.ts`, and approval; vouched Undo/Redo unchanged. Tests: forged member commands with no name, spaces only, "OTL", "Other leave", 5,000 letters, a valid name. Security read covers it. |
+| 5 | A rename on the Inputs page does not reach the war: `absenceSignature` (`absences.ts` 322) leaves out the title (Opus F3) | confirmed | Step 5 adds the title (for OTL) to the signature; test: rename on Inputs → the war's box and day list show the new name without a reload. |
+| 6 | The person window's own colour map `KIND` (`PersonWindow.tsx` ~48) has no fallback; adding a kind to `OTHER` crashes the window (Astra 4, Opus F5) | confirmed | Step 2 derives or extends both `OTHER` and that `KIND` in the same change; a render test opens the window for a person with every new kind, no balances typed. |
+| 7 | "Other leave" beside the name prints "OTL": `inpKindTag` (`inputs.ts` 994) returns the type key (Opus F6) | confirmed | Roll-call rows for the Unavailable row, Board row and crew list become MISSING; step 5 makes the kind tag read the kind's name for OTL ("Study leave · Other leave"), D717. |
+| 8 | Changing away from OTL keeps its name when the new kind takes a title (Course, Duty): `titleOf` and the type-change handler look only at the destination (Astra 6) | taken | Step 5: leaving OTL drops the name, to any kind, Undo bringing it back; commitment-to-commitment titles unchanged. §8 Q6's reason reworded: Other leave is the only *leave* that has a name. |
+| 9 | The weekend shared-half edge: an every-day kind beside a longer free working-days kind costs nothing (Astra 3, Opus F7) | his to answer | Now §8 Q9; §4.4's test that pinned the edge waits on his answer. |
+| 10 | A member clearing his box is the owner's call, not "told" (Opus F4) | his to answer | Now §8 Q10; §0 point 5 and §4.6 follow his answer; until then step 4 builds the admin's clear only. |
+| 11 | "Sick cuts leave" works its cost out beside `chargedDays` (Opus F8) | taken | §2's "every figure reads the one function" corrected; step 3 makes that message read the per-kind rule; test with a MAT day cut by a medical on a Saturday. |
+| 12 | The balance history line's "from" still reads `notTyped` (Opus F9) | taken | Step 4: the line's "from" reads `tracked`. |
+
+Not a finding under D56 in either read: nothing above rests only on stored demo data. Readers owed: none — Astra and the
+fresh Opus both read (D1770); Fable's fold-in of rows 1–5 and 8 is owed before step 5.
