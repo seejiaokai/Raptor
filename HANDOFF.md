@@ -37,9 +37,15 @@ the later merge keeps both (D78).
   the board's look, make it taller by its CORNER (never dragged), then Home on the side grip → the window jumps to its
   no-banner place (113px) over Back, the confirm and Keep editing (108px overlap); End then Home again places it right;
   arming Load before Home also places it right. So the first banner-size placement after a corner resize goes wrong.
-  Pictures `…/walk/probe-w6/PC-004`, `…/walk/PC-W/PC-014`. **Next: reproduce it red in `lookbanner.spec.ts` (resize like
-  `scripts/handpass/bof271-lib.mjs resizeWin`), find the cause in `useFloatWin`'s resized-only branch of place() / the
-  window's own ResizeObserver, fix, re-run the window specs, re-walk W6 (`bof271-walk.mjs`'s W6 step into a new folder).**
+  Pictures `…/walk/probe-w6/PC-004`, `…/walk/PC-W/PC-014`. **FIXED red first** (commit "the walk's one fault fixed
+  red first"): the window's left edge was empty on its first resized-only placement, so it was measured at the screen's
+  left edge; now set before measuring. Two browser tests red before; 107 window/banner/keys tests green; W6 re-walked,
+  PASS (`…/rewalk/PC-W/only-W6/`, host opened PC-005).
+- **Code reads STARTED** (4 Dec 26, on commit 2bede20d1): exported copy `D:/rr/bof271r` (its brief `READ-BRIEF-271.md`
+  points at `BOF271-DIFF.patch`); Astra by `codex exec` → scratchpad `bof271/READ-271-astra.md` (log `astra-read.log`);
+  a fresh blind Opus helper → `bof271/READ-271-opus.md`. When both are in: each claim written as a failing test before
+  it is believed, the host reproduces it; fixes red first; a narrow fresh Opus read of the fix commit if a fix rewrites
+  logic.
   Recorded (for the sheet, no fix asked): after a load the keys fall to the page (H4); Done after a refused name closes
   the window, Enter leaves it open; Undo presses — Select with a typed name 2, ✕ 1, Delete 2. Not reached: K14, Astra 25's
   round trip. Leads (not findings, to file or check): no Templates button on a day head showing a look; ALL AVAIL past
