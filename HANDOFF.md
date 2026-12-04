@@ -36,9 +36,25 @@ the later merge keeps both (D78).
 - **The check (FULL — raised from WALK on Astra's saved-data point):** scenarios by Astra and a fresh Fable done
   (`docs/superpowers/briefs/2026-12-04-bof271-*`); evidence sheet `docs/handpass/2026-12-04-banner-old-finds.md` laid
   down; an Opus walker was started on the combined list (brief `…-bof271-walk-brief.md`, report to
-  `docs/handpass/2026-12-04-banner-old-finds-walk.md`). Next: open the walker's deciding pictures, reproduce findings;
-  the code reads (Astra + a fresh blind Opus, an exported copy); fix; re-walk; gates; sheet; his look.
-- **Questions page (not yet made):** L2 (the board's banner inside the Live Checks scroll box), L3 (the banner's
+  `docs/handpass/2026-12-04-banner-old-finds-walk.md`; script `scripts/handpass/bof271-walk.mjs`, `bof271-lib.mjs`;
+  pictures `docs/img/handpass/2026-12-04-banner-old-finds/walk/`) — still running when this was written; it was told
+  no rebuild would come while it walks (so no browser test is run until it reports). Its interim: L1 on the week PASS
+  (keys on Keep editing, Shift+Tab to the confirm, loads, one Undo puts the edit back; after a load the keys fall to the
+  page — recorded, Fable's H4); K14 (Unpublish's armed confirm) not reachable by the app's doors. Next: open its
+  deciding pictures, reproduce findings; then the code reads — brief written,
+  `docs/superpowers/briefs/2026-12-04-bof271-read-brief.md`: Astra by `codex exec` on an exported copy of the branch
+  head (recipe `docs/codex-guide.md`; take out this block, the walk report, the sheet, the bof271 briefs and the
+  questions page), a fresh blind Opus helper on the same copy, each writing `READ-271-astra.md` / `READ-271-opus.md`
+  to the scratchpad; fix (red first); re-walk what the fixes touched; gates; sheet; his look.
+- **GitHub:** pull request 895. The first commit's run failed only on the code check (two React Doctor findings, fixed
+  in the commit "the code check's two findings"); the Docs guard failed once on a new test file needing a line on the
+  scheduler's rulings page (at its limit) — the tests moved into `e2e/lookbanner.spec.ts` instead. Push the latest
+  commits once no run is in progress (the guard refuses otherwise).
+- **Questions page (drafted, not yet published):** `docs/mock/2026-12-04-banner-old-finds/index.html`, cards B1–B7 in
+  his short shape, pictures in its `img/` (the picture helper's script `scripts/handpass/bof271-qpics.mjs`, its notes
+  `pictures.md`; L4's pair being retaken on SUNDAY, where the tab really covers rows and a banner's button — on Monday
+  it covers only 5px of the day's edge). Publish with `publish_files` (index.html + img/*), then send coordinator 269
+  the link and each card's text. Covers: L2 (the board's banner inside the Live Checks scroll box), L3 (the banner's
   buttons' ring — browser white, not the app's cyan; D1646/D1771 list other controls), L4 (the phone's AIRCREW tab over
   the right end of Edit Schedule's rows), L6 (View-only's day drop-down: keys drop after a keyboard pick, browser
   ring), and the six older drawing differences of `docs/img/handpass/2026-12-04-banner-e/drawcheck-e/report.md` (the
