@@ -12,8 +12,8 @@
      wait (decision 13 — Astra 6): he must still be an admin of the man's home squadron and the man still its own; if not,
      nothing is picked (or, after the wait, no whole row is opened). No new words (decision 13; D1625).
    - Landed: Admin → Users on 142, his row opened WHOLE and ringed (decision 6), through the app's one landing road; the
-     landing clears the Filter's ticks and the search, so a tick or the search cannot hide it (decision 12); the ordinary
-     pick keeps them (msq-users-filter (j)).
+     landing clears the Filter's ticks and the search, so a tick or the search cannot hide it (decision 12); since his D3315
+     every pick clears them as well (msq-users-switch-clears).
    The cast: Saber (master admin, home 142), Hunter (142's admin, Plan of 149, View of 150), Ranger (142's member, View
    of 149 and of 150), Kestrel (149's own admin), Osprey (149's member), Mako (150's own admin). Every test seen failing
    first before the link was built, except where named "pin:". */

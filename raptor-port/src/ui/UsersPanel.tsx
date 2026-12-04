@@ -1412,7 +1412,7 @@ const Cols = () => (
    lands under his own squadron's heading, opened, his row ringed. (`landFold` — the group to open for him, null where he
    stands on People or in none; his search let go with it, as typing does.)
    A LANDING THAT OPENS HIS ROW ("Edit on 142 →" — S2's step U3, his D2652 N5; `open`): the Filter's ticks and the search
-   are let go, so neither can hide the row (the brief's decision 12 — the ordinary pick keeps them), and the landing hands
+   are let go, so neither can hide the row (the brief's decision 12; since his D3315 the pick that brings it clears them too), and the landing hands
    the page's ONE write of open work the man to open (`openFor`, for this draw only — useOpenWorkJudged takes it under
    openWork's own check, never a second writer: the plan's §2.3). Ringed as every landing is (decision 6). */
 type Ring = { seq: number; pid: string; on: boolean; open?: true } | null | undefined
@@ -1480,7 +1480,8 @@ function useRingLanding(ring: Ring, open: string | null, w: LandWrites): { ringP
    "+ Add person", through the Admin page — state/view.ts ADMINOPEN);
    `ring` — a man to bring into view, ringed while `on` (a bell's posting line — [POSTOUT-RUN-NOTICE]) */
 /* (THE FILTER'S TICKS — the hook that cleared a master admin's Squadron ticks at a pick ((j), his D2396) went with the
-   ticks, U3 — his D2654 E8: Seat, CAT, Role and the search stay across a pick, as they did) */
+   ticks, U3 — his D2654 E8; since his D3315 every change of the squadron in view takes the Seat, CAT and Role ticks and the
+   search off: UsersPanel, "A CHANGE OF THE SQUADRON IN VIEW") */
 /* ALL OPEN WORK IS JUDGED AGAIN ON EVERY DRAW (U1's fix — the two reads of chat 199: a row opened whole stayed the whole
    editor across a pick or his move landing; a short row held across a pick showed the old squadron's line). Set while
    drawing, as the squadron in view is held, so no frame draws the work as it was: where an entry's judgement now

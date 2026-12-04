@@ -45,12 +45,24 @@ export async function closeAll() { for (const k of Object.keys(BR)) { await BR[k
 export async function mk({ phone = false, state = undefined, clock = null } = {}) {
   const P = phone ? 'p' : 'd'
   if (!BR[P]) BR[P] = phone ? await webkit.launch() : await chromium.launch({ args: ['--force-device-scale-factor=1.25'] })
+  /* (v2, 5 Dec 26 - walker P's "Your access is suspended", reproduced by the host: Playwright's WebKit gives the FIRST
+     context of a freshly launched browser only part of a storageState - 240 of the world's 384 keys, the accounts among
+     the lost - the trap scripts/drawcheck/lib.mjs layWorld names. So a saved world is laid by an init script before the
+     app's first script, as layWorld does, and its key count is asserted at the opening.) */
   const ctx = await BR[P].newContext({
-    timezoneId: 'Asia/Singapore', locale: 'en-GB', storageState: state,
+    timezoneId: 'Asia/Singapore', locale: 'en-GB',
     ...(phone ? { viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
       : { viewport: { width: 1536, height: 864 }, deviceScaleFactor: 1.25 }),
   })
   if (clock) { await ctx.clock.install({ time: clock }); say('  clock installed at', new Date(clock).toISOString()) }
+  const origin = URL_.replace(/\/$/, '')
+  const items = state ? (state.origins.find(o => o.origin === origin)?.localStorage || []) : null
+  if (state && !items.length) throw new Error('sc-lib: the saved world holds nothing for ' + origin)
+  if (items) await ctx.addInitScript(items => {
+    if (sessionStorage.getItem('sc-laid')) return
+    localStorage.clear(); for (const { name, value } of items) localStorage.setItem(name, value)
+    sessionStorage.setItem('sc-laid', '1')
+  }, items)
   const page = await ctx.newPage()
   const s = { ctx, page, phone, errs: [], who: null }
   page.on('pageerror', e => { const m = `PAGEERROR ${String(e).slice(0, 200)}`; say('  !' + m); s.errs.push(m) })
@@ -61,6 +73,7 @@ export async function mk({ phone = false, state = undefined, clock = null } = {}
   await page.waitForSelector('#luser, #vWeek .day', { timeout: 30000, state: 'attached' })
   const js = await page.evaluate(() => [...document.scripts].map(x => x.src).find(x => /index-/.test(x)) || '')
   if (!js.includes(BUNDLE)) throw new Error('not the frozen bundle: ' + js)
+  if (items) { const n = await page.evaluate(() => localStorage.length); if (n < items.length) throw new Error(`the saved world laid only ${n} of ${items.length} keys`) }
   return s
 }
 export async function done(s) { await s.ctx.close().catch(() => {}) }

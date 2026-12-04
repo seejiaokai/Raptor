@@ -74,6 +74,12 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   line", which reads like a defect in the app. A new browser context is already clean. Straight after reopening a
   saved world, assert one fact the fixture made — a man on a row — before any step runs. (A saved world is also tied
   to its port: `docs/handpass/README.md`.)
+- **A saved world is laid into a WebKit context by an init script, never by Playwright's `storageState`:** in the first
+  context of a freshly started WebKit the stored records arrive cut short (5 Dec 26, D3315's walk: 240 of 384 — the
+  accounts among those lost), so the sign-in lands on "Your access is suspended" about one opening in three and every
+  later press times out, which reads like a race in the app's sign-in. Lay the records with `addInitScript` (as
+  `scripts/drawcheck/lib.mjs` `layWorld` and `scripts/handpass/n278/sc-lib.mjs` `mk` do) and assert the count landed
+  before the first step (`sc-susp.mjs` counts the records at each opening; it found the trap on the old `mk`).
 - **A fixture step asserts that it landed** before the step that relies on it, and a helper answers every confirmation
   the real control can raise (the Leave War's "below zero — tap the same leave again") — or the fixture silently lacks
   its record and the failure is blamed on the app.

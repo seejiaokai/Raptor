@@ -193,7 +193,7 @@ for (const dev of DEVS) {
       const t = await noteNow(s); const lines = await vis(s, '[data-testid="bell-list"]').count()
       const x = await state(s); const p1 = await topShot(s, id + '-2-landed')
       const req = x.m.toks.filter(k => k.startsWith('REQ:'))
-      row(id + ' — Saber, 142 narrowed, presses the bell lit by Nova\'s request to 149: 149 whole, Nova waiting', x.bar === '149' || t ? pf(x.bar === '149' && x.fb === 'Filter' && x.find === '' && !x.showing && req.some(k => /Nova/.test(k))) : 'NOT WALKED', { bellListOpened: lines, note: t, after: stStr(x), req }, [pa, pb, p1].filter(Boolean))
+      row(id + ' — Saber, 142 narrowed, presses the bell lit by Nova\'s request to 149: 149 whole, Nova waiting', x.bar === '149' || t ? pf(x.bar === '149' && x.fb === 'Filter' && x.find === '' && !x.showing && req.some(k => /nova/i.test(k))) : 'NOT WALKED', { bellListOpened: lines, note: t, after: stStr(x), req }, [pa, pb, p1].filter(Boolean))
       }
     } finally { await done(s) }
   }

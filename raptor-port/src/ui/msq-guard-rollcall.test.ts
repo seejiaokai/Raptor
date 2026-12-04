@@ -4,7 +4,7 @@
 
    R9 "every test file of the guard and of part V sets up three squadrons" (his D2630; §10 step 0 (b); §21's ranges
    table): every test file under src/ whose name starts `msq-guard-`, `msq-s2-` or `msq-s3-` — those three prefixes
-   EXACTLY, never a looser match, which would catch the eight existing `msq-users-*` and `msq-bell-*` files that stay on
+   EXACTLY, never a looser match, which would catch the nine existing `msq-users-*` and `msq-bell-*` files that stay on
    two squadrons — calls `withThird()` (test-support/msq-world.ts) in its set-up: a line of its own, at the start of the
    line, not inside a comment. `msq-s4-` (the posting sheet) has its own set-up (§21.4) and is not read here.
    This file is one of those it reads, so it calls `withThird()` itself.
@@ -53,9 +53,9 @@ describe('R9 — every test file of the guard and of part V sets up three squadr
     const missing = caught.filter(f => !callsWithThird(readFileSync(f, 'utf8'))).map(f => f.slice(SRC.length + 1).replace(/\\/g, '/'))
     expect(missing, 'a test file of the guard rail or part V that does not set up the third squadron — add withThird() (his D2630)').toEqual([])
   })
-  it('the match is the three prefixes exactly: the eight two-squadron files (msq-users-*, msq-bell-*) are not caught', () => {
+  it('the match is the three prefixes exactly: the nine two-squadron files (msq-users-*, msq-bell-*) are not caught', () => {
     const two = testFiles(SRC).filter(f => /^msq-(users|bell)-/.test(basename(f)))
-    expect(two.length, 'the eight existing files').toBe(8)
+    expect(two.length, 'the nine existing files (the ninth, msq-users-switch-clears, his D3315)').toBe(9)
     expect(two.filter(r9Caught)).toEqual([])
     /* …nor a name that only contains a prefix, nor the posting sheet's own */
     for (const n of ['x-msq-guard-a.test.ts', 'msq-guardian.test.ts', 'msq-s4-posting.test.tsx', 'msq-s20-a.test.ts', 'msq-users-x.test.tsx'])

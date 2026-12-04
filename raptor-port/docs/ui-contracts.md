@@ -7392,8 +7392,11 @@ count, "Filter · 2"; the line over the list "Showing 1 of 61 · Clear" (the row
 of those the list shows with no Seat, CAT or Role tick — People's own men alone, never the men standing in Outgoing,
 Incoming or "From other squadrons"; the search narrows its "of", D3081, D3085), Clear taking every tick off. Rows are only hidden, A to Z kept
 (D322); the Archived fold's rows and count follow the ticks too. The panel closes on a press outside it and on Escape,
-the keys back on the button; a tick keeps it open. What each tick keeps: `ui/usersfilter-model.ts`. The ticks and the
-search stay across a pick of another squadron. Pinned by `ui/msq-users-filter.test.tsx`. (The master admin's Squadron
+the keys back on the button; a tick keeps it open. What each tick keeps: `ui/usersfilter-model.ts`. Every change of
+the squadron in view (the picker, a bell line or "Edit on 142 →" bringing another squadron, his own move at midnight, a
+pick made while another Admin card shows) takes every tick and the search off, the squadron opening whole (his D3315);
+within one squadron a bell line and the jumps keep theirs (D3007, D3305, D3289). Pinned by
+`ui/msq-users-switch-clears.test.tsx` and `ui/msq-users-filter.test.tsx` (j). (The master admin's Squadron
 ticks and grouped list that stood here — D2270, "Showing both squadrons, grouped · Clear", picture nfc — are retired by
 his D2654 E8, S2's step U3.)
 

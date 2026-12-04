@@ -14,7 +14,11 @@ the whole-list judge), `sc-world.mjs` (the worlds made by presses: Plan and View
 `sc-walk-a.mjs` (the picker's routes), `sc-walk-b.mjs` (the bell and within one squadron), `sc-walk-c.mjs` (open work,
 the readings, the plain-user round), `sc-probe.mjs` and `sc-probe2.mjs` (the routes driven first); the evidence sheet
 `docs/handpass/2026-12-05-users-switch-clears.md`; the scenario brief, Astra's and Fable's lists and the combined list
-`docs/superpowers/briefs/2026-12-05-users-switch-clears-scenarios-{brief,astra,fable,combined}.md`.
+`docs/superpowers/briefs/2026-12-05-users-switch-clears-scenarios-{brief,astra,fable,combined}.md`. Part B (5 Dec 26):
+**new** `scripts/handpass/n278/sc-susp.mjs` (counts the stored records at each phone opening — found the test browser
+laying a saved world cut short; `sc-lib.mjs` `mk` now lays it by an init script); the walkers' reports
+`…-walk-{desktop,phone}.md`, the code reads' brief and reports `…-read-{brief,astra,opus,opus-proofs}.md`; his look
+page draft `docs/mock/2026-12-05-users-switch-look/` (`index.html`, pictures 1–9 cut from the walk's).
 
 4–5 Dec 26 on `claude/msq-s2-u6d-252` (chats 253, 256, 260 — his D3305 and D3225: a jump from another Admin page lets go
 of Filter ticks hiding its whole group; a press off a question card is its Cancel, [ASKCARD-TAP-OUTSIDE]). **New:**
