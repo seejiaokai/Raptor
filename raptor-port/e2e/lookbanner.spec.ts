@@ -409,3 +409,32 @@ for (const [name, sel] of [['ALL AVAIL', '.availwin'], ['changes', '.chgwin']] a
     for (const h of (await bar(page)).hits) expect(h, 'every button of the banner is reachable').toMatch(/reachable$/)
   })
 }
+
+/* ---- L8, a window only resized by its corner (the walk's Fable W6 / Astra 20, 4 Dec 26) ----------------------------
+   His D1523: a window resized but never moved keeps his size and left edge, its top the app's. The walk made the window
+   taller by its corner over the board's look, then narrowed the side column: the window jumped to its no-banner place,
+   over Back, the confirm and Keep editing. */
+async function resizeByCorner(page: Page, sel: string, dw: number, dh: number) {
+  const r = (await page.locator(`${sel}:not([hidden])`).first().boundingBox())!
+  const x = r.x + r.width - 4, y = r.y + r.height - 4
+  await page.mouse.move(x, y); await page.mouse.down()
+  for (let i = 1; i <= 8; i++) await page.mouse.move(x + dw * i / 8, y + dh * i / 8)
+  await page.mouse.up()
+}
+for (const [name, sel] of [['ALL AVAIL', '.availwin'], ['changes', '.chgwin']] as const) {
+  test(`L8 desktop: the ${name} window resized by its corner still follows the board's banner as the side column narrows`, async ({ page }) => {
+    await boardLookWide(page)
+    if (sel === '.availwin') await page.locator('#schedBoard .pv-frozen [data-oilsent]:visible').first().click()
+    else await page.click('#sbHist')
+    await page.waitForSelector(`${sel}:not([hidden])`, { state: 'visible' })
+    const before = (await page.locator(`${sel}:not([hidden])`).first().boundingBox())!
+    await resizeByCorner(page, sel, 0, 120)
+    await expect.poll(async () => (await page.locator(`${sel}:not([hidden])`).first().boundingBox())!.height, 'resized taller').toBeGreaterThan(before.height + 60)
+    const left = (await page.locator(`${sel}:not([hidden])`).first().boundingBox())!.x
+    await page.focus('#schedBoard [data-sidegrip]'); await page.keyboard.press('Home')
+    const thin = await bar(page)
+    await expect.poll(async () => (await winTop(page, sel)) >= Math.round(thin.bottom), 'the window starts below the grown banner').toBe(true)
+    for (const h of (await bar(page)).hits) expect(h, 'every button of the banner is reachable').toMatch(/reachable$/)
+    expect(Math.round((await page.locator(`${sel}:not([hidden])`).first().boundingBox())!.x), 'its left edge his').toBe(Math.round(left))
+  })
+}

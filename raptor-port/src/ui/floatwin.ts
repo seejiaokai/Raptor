@@ -206,6 +206,11 @@ export function useFloatWin(opts: {
          the stylesheet's corner, or 8px below the lowest bar it meets; its left edge and its size stay his. Where it has
          moved down, its foot is held on the screen by a cap — which the ResizeObserver below never records as his size. */
       n.style.top = ''
+      /* its left edge is his BEFORE the window is measured ([BANNER-OLD-FINDS], the walk's Fable W6 / Astra 20, 4 Dec 26):
+         the first placement after a corner resize found `left` still empty (the unplaced branch above had cleared it, and
+         `right` is 'auto' here), so the window was measured at the screen's left edge, met the board's full-width bar but
+         never the preview bar in the side column, and stood over Back, the confirm and Keep editing */
+      n.style.left = Math.min(Math.max(0, b.x), Math.max(0, window.innerWidth - b.w)) + 'px'
       const r0 = n.getBoundingClientRect()
       const top = clearTop(n, r0, opts.clear)
       const y0 = top || Math.round(r0.top)
