@@ -49,7 +49,7 @@ import type { Actor, Change, CommitEnvelope } from '../command/types'
 import { deepEqual } from '../command/util'
 /* (notices.ts reads this module too — mayEditSched; each side calls the other only at run time, never at load) */
 import { noticeAboutHim, noticeLeftBell, filerTold, filerVia, foldedInto, joinFilerImgs, dayOfAt, changeFiler, APP_ACTS, passMade, warMade, holMade, shareMade, AT_SLACK_MS, NOTICES, isAcctNotice, isPlanLine, poFailedLineId, lineName } from './notices'
-import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planEndHow, deletedParts, planMovedLineId, moveTold, moveTellingsOwed, movesRead, moveHeld, type AcctPart } from './acctlines'
+import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planEndHow, deletedParts, planMovedLineId, moveTold, moveTellingsOwed, movesRead, moveHeld, newSignInWas, type AcctPart } from './acctlines'
 import { addDays } from './flyplan-model'
 /* (the roster as saved — people-settings-commit.ts imports nothing of this file) */
 import { savedPerson } from './people-settings-commit'
@@ -2664,10 +2664,12 @@ function personMarkViolation(env: CommitEnvelope): string | null {
    (CORRECTED, U2 fix round 9, R8-5 — Fable's 5: this once read "no door takes a sign-in from a man it keeps", which is
    wrong. The RE-LINK door does — accounts.ts updateAccount with a new `pid` moves a sign-in to another person and
    leaves the first man with none; no screen control calls it so, his D2266, but the door stands and its row is kept,
-   so this rule, which reads rows gone, does not see it. A new sign-in then added for the first man as an admin owes
-   him no "Made an admin" line. THE KNOWN CASE, not closed here: whether he is told is put to the owner — recommended
-   yes, D2251 — and built with the writers and this gate together after his answer; pinned as it stands in
-   msq-s2-u2fix9-gate.test.ts.)
+   so this rule, which reads rows gone, does not see it. A new sign-in then added for the first man as an admin owed
+   him no "Made an admin" line — THE KNOWN CASE of that round. CLOSED by his D2952, 29 Nov 26 ([SIGNIN-ADMIN-TOLD]): a
+   man already on the roster given a new sign-in as an admin is told "Made an admin of 149 · <who>", as a Role change
+   tells him — written by the doors (acctlines.ts tellAccess) and owed here (madeHere, below; acctLineViolation's
+   "every line owed is there"), together; msq-s2-u2fix9-gate.test.ts R8-5 now expects the line, and
+   msq-signin-admin-told.test.ts holds every door.)
    So a person's command that leaves a
    sign-in gone, as the loader reads the two sides, is refused unless
    - the man is gone with it: deleted, or his person row removed, by this same command (the Delete, a posting's Delete
@@ -4617,9 +4619,17 @@ const noMan = (p: any): boolean => !p || !!p.deleted || !!p.special
    NOT a new row under an id a right standing before still names: that is a re-link by G4's own test (accountRelinked) —
    another man's sign-in, whose rights the command must drop and may not give anew (unitRowViolation) — and a re-link
    owes no line, as before: read as "made here", the dropped right of the man before would be owed as this man's
-   "Plan ended" (the host's full run, leavewar/multi-sqn-fixread11 fault E). */
+   "Plan ended" (the host's full run, leavewar/multi-sqn-fixread11 fault E).
+   …AND, FOR A MAN ALREADY ON THE ROSTER, AS A MEMBER'S (his D2952, 29 Nov 26 — [SIGNIN-ADMIN-TOLD]; docs/data-model.md
+   §11, the Notice row — together, D200): "the same man, role and sign-in" above left a new ADMIN sign-in owing nothing,
+   so Kestrel gave Merlin — a 149 man with no sign-in — one as an admin and his bell said nothing, by the doors (Add a
+   sign-in, approving a request linked to him) and by any hand-made `account.add` alike. Where his person stood on the
+   roster before the command, the new sign-in is read against the same sign-in as a member's (acctlines.ts newSignInWas
+   — the one body the doors' writer asks too), so it owes him "Made an admin of 149", signed by whoever did it, exactly
+   as a Role change does, and a command that leaves the line out is refused whole, below. A brand-new man made in the
+   same command (no person before) is read as before and owes nothing — not ordered by D2952, put to the owner. */
 const madeHere = (w: Worlds, id: string, f: Account | undefined): Account | undefined =>
-  (f && !w.rawB.has(ACCOUNT_ROW + id) && !w.rowsB.grants.some(g => g.account === id) ? f : undefined)
+  (f && !w.rawB.has(ACCOUNT_ROW + id) && !w.rowsB.grants.some(g => g.account === id) ? newSignInWas(f, w.personB(String(f.pid))) : undefined)
 /* …AND A NEW SIGN-IN OF A MAN WHOSE OLD ONE GOES IN THE SAME COMMAND IS READ AGAINST THE OLD ONE (U2 fix round 8, R7-3's
    belt — Fable's 1, Astra's A1): a sign-in swapped for another id is the same man's access changing, so his role, his
    switch and the rights the old id held are compared with what the new one holds, and every difference owes its line.

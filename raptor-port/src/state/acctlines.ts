@@ -96,6 +96,23 @@ export function accessParts(b: AccessNow | null, a: AccessNow | null, why?: 'arc
   }
   return out
 }
+/** A SIGN-IN THE COMMAND ITSELF MAKES, FOR A MAN ALREADY ON THE ROSTER, IS READ AGAINST THE SAME SIGN-IN AS A MEMBER'S
+ *  (his D2952, 29 Nov 26 — [SIGNIN-ADMIN-TOLD]: "A man already on the roster given a new sign-in as an admin is told on
+ *  his bell, 'Made an admin · <who>', as a Role change tells him."). Until then a new sign-in was compared with itself —
+ *  no row before, so nothing changed — and Kestrel giving Merlin, a 149 man with none, a sign-in as an admin (Add a
+ *  sign-in, or approving a request linked to him) told him nothing. Read against a member's, accessParts owes exactly
+ *  the Role change's own part, "Made an admin of 149", signed by whoever did it; a member's new sign-in still owes
+ *  nothing, and a right given with it owes what it did before.
+ *  `manWas` — his person as it stood BEFORE the command. NOT a brand-new man made in the same command ("already on the
+ *  roster" — "+ Add a person" with a sign-in, Approve with New person: no person before, so the sign-in is read as itself
+ *  and owes nothing, as it stands; whether he is told is put to the owner), nor a deleted man or a placeholder (the
+ *  writer writes them no line — notices.ts noticeAccount).
+ *  ONE body for the doors' writer (tellAccess, below) and the commit gate (perms.ts madeHere), so the two cannot
+ *  disagree about what a new sign-in owes. */
+export function newSignInWas(f: Account, manWas: unknown): Account {
+  const x: any = manWas
+  return x && typeof x === 'object' && !x.deleted && !x.special && f.role === 'admin' ? { ...f, role: 'main' } : f
+}
 /** …and what a MOVE owes him on its day (D11 — K3, D2203): every View and Plan he held the day before ends, and an admin
  *  is a member of the squadron he joins; each said by the app, with no one's name — "View of 149 ended: you moved to 150",
  *  "Made a member: you moved to 149". */
@@ -231,12 +248,27 @@ export function tellAccess(txn: any, was: AccessWas, opts: { byApp?: boolean } =
     }
   }
   const after = storedAccounts()
+  /* (the door's world as it took it — the rows, and each man as SAVED then: his stored row, else the saved roster, the
+     gate's own reading of a person before the command, perms.ts buildWorlds `personB`) */
+  const world = WAS_ROWS.get(was)
+  const manWas = (id: string): unknown => { const s = storedPerson(id); return s !== undefined ? s : world && Object.prototype.hasOwnProperty.call(world.roster, id) ? world.roster[id] : undefined }
   for (const a of after) {
     const w = was.get(a.id)
-    if (!w) continue
     const pid = String(a.pid)
-    const why = !w.archived && !!(PEOPLE as any)[pid]?.archived ? 'archived' as const : undefined
-    const parts = accessParts(w.now, accessIn(a, rows, today), why)
+    let parts: AcctPart[]
+    if (w) {
+      const why = !w.archived && !!(PEOPLE as any)[pid]?.archived ? 'archived' as const : undefined
+      parts = accessParts(w.now, accessIn(a, rows, today), why)
+    } else {
+      /* A SIGN-IN THIS COMMAND MADE (his D2952 — newSignInWas above): for a man already on the roster it is read against
+         a member's, over the rows as the door found them, so made an admin with it he is told as a Role change tells
+         him. Never a row under an id a right standing before still names — a re-link by the gate's own test (perms.ts
+         madeHere), which owes nothing. */
+      if (!world || world.rows.grants.some(g => g.account === a.id)) continue
+      const b = newSignInWas(a, manWas(pid))
+      if (b === a) continue
+      parts = accessParts(accessIn(b, world.rows, today), accessIn(a, rows, today))
+    }
     if (!parts.length) continue
     enlist()
     for (const p of parts) {
@@ -244,7 +276,7 @@ export function tellAccess(txn: any, was: AccessWas, opts: { byApp?: boolean } =
       if (told?.has(key)) continue
       if (noticeAccount(pid, acctByApp(p, a) ? null : by, p, today, at)) { wrote++; told?.add(key) }
     }
-    tellSquadrons(pid, parts, planEndHow(w.person, (PEOPLE as any)[pid]))
+    tellSquadrons(pid, parts, w ? planEndHow(w.person, (PEOPLE as any)[pid]) : undefined)
   }
   /* …AND A MAN DELETED IN THIS COMMAND (U2L — D2808 "… deleted · Hunter"): his account is gone after, so the loop above
      never sees him; each Plan he held before ends, told to its squadron's admins (he himself is told nothing — a deleted
