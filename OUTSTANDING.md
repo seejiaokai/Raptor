@@ -227,7 +227,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ASKCARD-TAP-OUTSIDE] — a question card closes on a press off it as its Cancel (his D3225): BUILT on `claude/msq-s2-u6d-252`; his answers of 4 Dec 26 in (D3286–D3288), F37 fixed and read, the read's two fixes re-walked (chat 276, 4 Dec 26); those two read on his word (D3291) — no fault; the reading R-A answered, as built (D3292); in S2 and the batch; left: his look with the batch.
 - [ASK-WALK-HOLLOW-LW] — the question cards' own walk script read the Leave War posting through a hook the built app does not have, so its "nothing saved" checks there never measured; fix its reader and walk those cases again (found 4 Dec 26, chat 256).
 - [MSQ-S2-FILTER-CLIPPED] — Admin → Users with "Nobody matches." alone: the Filter panel is cut off at the card's foot after "Seat", its ticks out of reach (U4's short page; found by D3004's walk, 1 Dec 26) — fix first, before U5.
-- [USERS-SWITCH-CLEARS-FILTER] — on Admin → Users, switching squadron clears the Filter's ticks and the search box (his D3293, 4 Dec 26): TO BUILD — drawn for him before and after first; a fresh chat's, on the multi-squadron batch.
+- [USERS-SWITCH-CLEARS-FILTER] — on Admin → Users, switching squadron clears the Filter's ticks and the search box (his D3293, 4 Dec 26): DRAWN (chat A278) — his answers on readings A and B awaited, then built on the multi-squadron batch.
 - [MSQ-S2-U6-CARDS] — his round-3 and round-4 answers on Admin → Users: BUILT (round 3 in the batch; D3305 on `claude/msq-s2-u6d-252`, 4 Dec 26); his look on the reading R2 still to come.
 - [PO-NEED-OUTCOME] — no posting out with nothing picked: one choice always lit on every Post out sheet, the app refusing one with none (his D3164, 3 Dec 26); to build with the U6 card answers.
 - [MSQ-S2-U6-LEADS] — what U6's build passes left for his look: the readings each pass took, the drawing check's 12 differences, the iPhone look, the 375 phone at 200%, the search box squeezed at 150–200% before U6 (3 Dec 26).
@@ -535,9 +535,12 @@ for him before and after on the real app, a phone and a desktop (D1625, D853); t
 bug check sized as a control's changed behaviour. **Open reading, to put to him with the drawing:** only Admin → Users'
 own Filter and search — no other page's filter (the row's READING, OPEN). **Not changed by it:** the jump buttons inside
 one squadron (D3305, D3289) and a bell tap (D3007). **Where:** the multi-squadron batch (`claude/msq-b1-screens-135`), a
-fresh chat's, on a branch from it; the People & accounts page's line for it is one clause on the filter's line, written
-with the coordinator's leave while that page is being reworded (his D3000) — the next bring-in of `main` lays it onto
-the reworded page.
+fresh chat's, on a branch from it; the People & accounts page's line for it is one clause on the filter's line, as
+written on the batch's page (the coordinator lifted the pause on the rulings pages, 4 Dec). **DRAWN 4 Dec 26 (chat A278,
+branch `claude/squadron-switch-filter-clear-0b5a3c`):** `raptor-port/docs/mock/2026-12-04-users-switch-clears/`, his
+page https://claude.ai/artifact/QvV4AFb53KpGVyXVPuYXCg; **two readings put to him, OPEN:** A — every change of the
+squadron in view clears them (recommended) or only the squadron menu; B — only Admin → Users (recommended) or every
+page's filter and search. Built once he answers.
 
 ### [MSQ-S2-U6-CARDS] Build his round-3 answers on Admin → Users — **round 4 answered 5 Dec 26: D3304 (85, as built), D3226 (88, as built); D3305 (86: Filter ticks that hide everyone in a group pressed from another Admin page go) TO BUILD; D3225 (87) on [ASKCARD-TAP-OUTSIDE]** (3 Dec 26, chat 238 — D3222, D3166–D3170) — OPEN
 

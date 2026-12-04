@@ -20,14 +20,36 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/squadron-switch-filter-clear-0b5a3c -->
+### CHAT A278 — 4 DEC 26 (Opus 5.5, high) — [USERS-SWITCH-CLEARS-FILTER] (his D3293) DRAWN, two readings put to him; NOT BUILT — verify before use
+- **Branch** `claude/squadron-switch-filter-clear-0b5a3c`, cut from the batch `claude/msq-b1-screens-135` at `c9bfd9e7e`
+  (no upstream; push by explicit refspec), worktree `.claude/worktrees/interesting-nobel-e5e636` (its `raptor-port/node_modules`
+  is a JUNCTION to docs-pictures-234's — unlink it before removing the worktree). Coordinator C269 gave the number and
+  the range D3315–D3320 (none used yet).
+- **Done:** the drawing, on the frozen batch build `D:/wt/a278-dist-c9bfd9e7e` (bundle `index-n3zboWXh.js`, served on
+  4781): `raptor-port/docs/mock/2026-12-04-users-switch-clears/` — `sw-draw.mjs` (Saber ticks WSOs, types "r" on 142's
+  Users, picks 149; today both carry over — 3 of 149's 10 shown; proposed drawn by the app's own Clear and an emptied
+  search), six pictures, the page `index.html`, published for him: https://claude.ai/artifact/QvV4AFb53KpGVyXVPuYXCg.
+  `SW_AFTER=1` re-runs it as the build's check (the pick itself must clear both).
+- **Put to him, both open (readings of D3293):** A — which ways of changing squadron clear them: every change of the
+  squadron in view while Users is mounted (menu, bell line, "Edit on 142 →", his own midnight move; recommended) or
+  only the squadron menu; B — only Admin → Users (recommended) or every page's filter and search.
+- **Build plan once answered:** in `UsersPanel.tsx`, while drawing, a change of `unit` (held as UsersJumps holds
+  `unitWas`) sets the search to '' and the ticks to `NO_FILTER`, the search-time fold presses let go — BEFORE the
+  ring landing's own writes in the same draw, so a landing still decides his folds; red first: case (j) of
+  `msq-users-filter.test.tsx` turned round, a bell-tap case per answer A; bug check sized as a control's changed
+  behaviour (WALK). Page line: the People & accounts filter line's "to build" clause rewritten as built.
+- **Corrected in chat 276's block below:** the pause lines (the coordinator lifted it).
+<!-- /now -->
 <!-- now:claude/msq-s2-u6d-252 -->
 ### CHAT 276 — 4 DEC 26 (Fable 5.2, high) — the read's two fixes (`212d2c777`) RE-WALKED, both hold; then READ on his "Yes R4" (D3291, spent) by GPT-6 Astra and a fresh Opus, each blind: NO FAULT in either; this branch, S2 and the batch pushed level; OPEN: his look with the batch, his answer on the reading R-A and on chat 275's three points — chat 275's, 272's, 270's, 266's and 260's parts kept below — verify before use
 - **AND A NEW RULING, 4 Dec, late — D3293, his "A" (typed to chat 276): on Admin → Users, switching squadron with the
   picker clears the Filter's ticks and the search box** — his own idea ("it's a new page"); today both carry over a
   pick (the builder's choice). **TO BUILD by a fresh chat, drawn for him before and after first:** OUTSTANDING
   `[USERS-SWITCH-CLEARS-FILTER]` has what, where and the one open reading (only that page's filter). Its page line is
-  one clause on the People & accounts page's filter line, written with the coordinator told (the page is paused for
-  his D3000 rewrite; the next bring-in of `main` lays the clause onto the reworded page, as D3289's). With it the
+  one clause on the People & accounts page's filter line, as written on the batch's page (CORRECTED 4 Dec by chat A278,
+  on the coordinator's word: the pause on the three rulings pages is LIFTED — the clause stands, no longer written
+  under a pause; page lines are written as normal). With it the
   coordinator's range D3286–D3293 is used up. **Then his "Points, 123 fine" (to chat 276) — chat 275's three points
   all as built, recorded D3314 (the coordinator's number; screen design, its page limit 24,000 → 24,200 in its own
   commit, D2148, named to him).** NOTHING OF THIS CHECK WAITS ON AN ANSWER NOW: what is left is his look at the batch,
@@ -78,7 +100,8 @@ the later merge keeps both (D78).
   --limit 6 --json status,conclusion,workflowName,headSha`) — nothing more is pushed while it runs; a red check is fixed
   before his look is asked. (b) **For him, with the batch's look** (chat 275's (d) below, unchanged): the wider reading
   built with F37, R2's point the page did not draw, the fresh Opus's one door. (c) [DONE — the read ran on his "Yes R4", above; what is left of it is his answer on R-A.] (d) The
-  coordinator's pause on the three rulings pages stands (chat 275's part below).
+  coordinator's pause on the three rulings pages is LIFTED (corrected 4 Dec by chat A278, on the coordinator's word;
+  chat 275's "stands" below is out of date).
 - **Hand-over facts:** rulings D3291 (his "Yes R4"; spent and archived the same evening — D3292–D3293 of the coordinator's range unused); this chat is 276 — the coordinator
   confirmed it; chat 275's late line below says 277, which the coordinator has since given to the traffic marks' next
   chat. Weekly allowance 20% at 21:30 MPST. Left on his PC, removable: `D:/wt/u6d-dist-212d2c777` and chat 275's list
