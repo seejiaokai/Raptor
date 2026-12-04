@@ -76,8 +76,13 @@ naming faults below; rows without the mark behave as before.
 
 ## 4. Left for him, and for the batch part
 
-- **One line of the general rulings page** still ends "until then each ruling keeps its page line" [D3241, D3243].
-  After this goes live that half-sentence is out of date. Not touched, on his word; put to him with the look.
+- **One line of the general rulings page** still opens "To change, filed with [RULES-PAGES-TIGHTEN]:" and ends "until
+  then each ruling keeps its page line" [D3241, D3243, D1941]; once this is live both halves are out of date. Put to
+  him as Q1 with his look; **his answer, 4 Dec 26: "Q1 A"** — reword that one line in this change. Not yet done (he
+  asked to hand off first). The wording proposed, for the next chat to make and have read by Astra and a fresh Opus
+  (a reworded rule, D1738): drop the opening "To change, filed with [RULES-PAGES-TIGHTEN]:", add "its row marked
+  `Look only`" after "searched rows", and replace "until then each ruling keeps its page line" with "the lines already
+  on the pages stay until [RULES-PAGES-TIGHTEN] moves them" — every other word and the three cites as they are.
 - The batch part: move the page lines for unbuilt work to their items (each row then takes the mark), restate the
   chains, lower each page's limit.
 
