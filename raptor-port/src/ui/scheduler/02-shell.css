@@ -260,6 +260,15 @@
 .bl-col{display:inline-grid;vertical-align:1px;margin-right:7px}
 .bl-col>.bl-sqn,.bl-col>.bl-sqw{grid-area:1/1;margin-left:0;text-align:center;box-sizing:border-box}
 .bl-sqw{visibility:hidden}
+/* THE NUMBER IN ITS SQUADRON'S COLOUR, AND ITS SHOW BUTTON THE SAME (step BL1 — his D2638, D2652 N1 a; the approved
+   drawings e3d-*-both-crop.png, e3d2-d-both-read-crop.png, by the drawing script's own recipe,
+   scripts/handpass/n176/draw-r5b-both.mjs: the number and the edge the colour, the edge at .6, the fill at .16 — the
+   switched-on filter chip's recipe, .fchip.on, in that colour). The colour arrives as ONE value on the element,
+   `--sqc: R,G,B`, from the one reader (state/sqncolour.ts colourOf); read lines keep it (nothing here asks .unread), the
+   unread dot stays the app's blue (.bl-line.unread .bl-dot, above — it never wears .sqc), and a Show button switched off
+   never wears .sqc: today's grey chip. No shadow: nothing glows (D887). */
+.bl-sqn.sqc{color:rgb(var(--sqc));border-color:rgba(var(--sqc),.6);background:rgba(var(--sqc),.16)}
+.bl-sqns .fchip.on.sqc{color:rgb(var(--sqc));border-color:rgba(var(--sqc),.6);background:rgba(var(--sqc),.16)}
 
 /* ============ PAGE SHELL ============ */
 .page{display:none}

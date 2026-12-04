@@ -25,7 +25,7 @@ import { lastAdminBreach, type LockWorld, type LockBreach } from './lastadmin'
 import {
   UNIT_PFX, PLACE_PFX, UNITPLACE_PFX, GRANT_PFX, HOME_PFX, UNIT_ROW_PREFIXES,
   rowsFrom, placeIdOn, homeUnitOn, homeChangesIn, stintsIn, grantOn, grantHolds, datedRowsBreach, unitIn, placeIn, levelFrom, moveFrom, schedTickHolds, mayGivePlanAt, madeAdminsIn,
-  validUnitNum, validTz, MAX_PLACE_NAME, unitsAtPlace,
+  validUnitNum, validTz, MAX_PLACE_NAME, unitsAtPlace, slotsIn, nextSlot,
   type UnitRows, type Unit, type Place, type Grant, type GrantLevel, type GrantHolder, type UnitLevel, type LevelAccount, type Stint,
   type DatedBreach, type MadeAdmin,
 } from './units-model'
@@ -38,8 +38,10 @@ export interface UnitSave { ok: boolean; message?: string; id?: string; pending?
    Since step 4 the demo's 149 has people of its own (state/demoseed.ts DEMO_149_PEOPLE): each one's home row is a seed
    too, from the same far-past date — read from memory like every seed here, never written at load. */
 export const DEMO_HOME = 'u142'
+/* (their starting slots — the bell section's step BL1, units-model.ts slotsIn: 142 the first, 149 the second, so the
+   bell starts them orange and gold as his drawings do, D2638; the third squadron made takes the third) */
 const SEED: UnitRows = {
-  units: [{ id: 'u142', num: '142', kind: 'sqn' }, { id: 'u149', num: '149', kind: 'sqn' }],
+  units: [{ id: 'u142', num: '142', kind: 'sqn', slot: 1 }, { id: 'u149', num: '149', kind: 'sqn', slot: 2 }],
   places: [{ id: 'p1', name: 'Home base', tz: 'Australia/Perth' }],
   unitplaces: [{ id: 'up142', unit: 'u142', place: 'p1', from: '2000-01-01' }, { id: 'up149', unit: 'u149', place: 'p1', from: '2000-01-01' }],
   grants: [],
@@ -91,6 +93,9 @@ export function unitRowsAfter(changes: readonly { collection: string; id: string
 }
 export const units = (): Unit[] => unitRows().units
 export const unitById = (id: string): Unit | undefined => unitIn(unitRows(), id)
+/* THE STARTING SLOT A SQUADRON READS (units-model.ts slotsIn — the slot kept on its row, or the one rule for a row with
+   none); null for a squadron not in the store. Read by the bell's starting colours (state/sqncolour.ts). */
+export const unitSlot = (id: string): number | null => slotsIn(unitRows()).get(id) ?? null
 export const places = (): Place[] => unitRows().places
 export const placeById = (id: string): Place | undefined => placeIn(unitRows(), id)
 /* the place a unit is at on a date */
@@ -244,14 +249,19 @@ export function addUnit(numIn: string, place: string | NewPlace, firstAdmin?: st
   const faBad = firstAdminProblem(firstAdmin)
   if (faBad) return no(faBad)
   const id = newId('u'), up = newId('up'), g = newId('g')
+  /* ITS STARTING SLOT, WRITTEN NOW AND NEVER MOVED (the bell section's step BL1 — the step-0 read's F3; his D2652 N2 b:
+     "a squadron made later arrives on a colour none of the others has"): the lowest slot no squadron reads, read from
+     the rows as they stand — so the third squadron made is the drawing's blue whatever its number, and making 145
+     later shifts neither 149's colour nor 150's. The gate holds it there (perms.ts unitRowViolation, slotBreach) */
+  const slot = nextSlot(unitRows())
   const draft = rowsDraft(unitRows(), {
-    units: [{ id, num, kind: 'sqn' }], unitplaces: [{ id: up, unit: id, place: placeId, from: todayIso() }],
+    units: [{ id, num, kind: 'sqn', slot }], unitplaces: [{ id: up, unit: id, place: placeId, from: todayIso() }],
     grants: [{ id: g, account: firstAdmin, unit: id, level: 'admin', from: todayIso(), first: true }],
   })
   if (lockProblemFor({ rows: draft })) return no('This change could not be saved.')
   return save('unit.add', null, () => {
     if (np) put(PLACE_PFX + placeId, { id: placeId, name: np.name.trim(), tz: np.tz })
-    put(UNIT_PFX + id, { id, num, kind: 'sqn' })
+    put(UNIT_PFX + id, { id, num, kind: 'sqn', slot })
     put(UNITPLACE_PFX + up, { id: up, unit: id, place: placeId, from: todayIso() })
     /* (dated the day it is given, as setGrant's: the commit gate refuses a new right not dated today — fix read 8, fault G) */
     /* (`first` — K3: the squadron's named first admin moves into it as its admin, units-model.ts adminRoleHolds; every

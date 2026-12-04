@@ -183,6 +183,22 @@ describe('V21 — a name\'s home number, straight after the name', () => {
   })
 })
 
+describe('a reading held, pinned as built — a move\'s own line', () => {
+  /* Written after the code, seen passing: it holds what "his home on the line's own day" gives for the one line whose
+     day IS the day he changed squadron. Not drawn, not ruled — put to him in the build report. */
+  it('"Plan of 149 ended: he moved to 150", dated his move day, wears 150 after his name — where he is that day, not where he came from', () => {
+    signInAs('saber')
+    expect(moveMan(PID.hunter, third.u150), 'Hunter moves to 150 from 16 Jul').toMatchObject({ ok: true })
+    on(16)
+    const moved = line(PID.saber, 'u149', { k: 'sqplan', who: PID.hunter, c: 'moved', num: '149', mv: '150' }, { day: '2026-07-16' })
+    signInAs('saber')
+    openList()
+    press('149')
+    expect(lineEl(moved)!.querySelector('.bl-what')!.textContent).toBe('Plan of 149 ended: he moved to 150')
+    expect(drawn(moved)).toMatchObject({ col: '149', name: 'Hunter', home: '150' })
+  })
+})
+
 describe('V22 — one squadron switched on: no number, no column, no home number', () => {
   it('Saber, whose other squadrons start switched off: none until he switches a second on; none again with one left on, even one that is not his home', () => {
     const b = sabersBell()
@@ -211,11 +227,30 @@ describe('V22 — one squadron switched on: no number, no column, no home number
     expect(drawn(plan)).toMatchObject({ col: null, name: 'Hunter', home: null, first: 'name' })
     expect($$('.bl-col, .bl-sqn, .bl-sqw').length).toBe(0)
   })
-  it('a man with one squadron, told a line of another (Ranger named in a 149 input): no number — D2624\'s "with one squadron shown, no numbers" (reported as a question: today it wore a grey "149")', () => {
+  /* A PIN OF TODAY, KEPT ON PURPOSE (a reading held — the build report's question 2). A bell with NO Show row is outside
+     what D2624 and its drawings are about; where a line of another squadron still reaches such a man, today's bell says
+     which squadron it is from (D2202) — and that was neither drawn nor ruled away, so step BL1 leaves it exactly as it
+     was: grey, after the name, no column, no colour. Seen passing on the code before the step. */
+  it('pin (left as today): a man with NO Show row told a line of another squadron — Ranger named in a 149 input — keeps today\'s grey "149" after its name; no column, no colour', () => {
     const borrowed = line(PID.ranger, 'u149', { k: 'in' }, { by: PID.kestrel, name: 'Duty', day: '2026-07-16' })
+    const own = line(PID.ranger, 'u142', { k: 'in' }, { by: PID.hunter, name: 'Brief', day: '2026-07-16' })
     signInAs('ranger')
     openList()
-    expect(drawn(borrowed)).toMatchObject({ col: null, name: 'Duty', home: null, first: 'name' })
+    expect($('[data-testid="bell-show"]'), 'no Show row').toBeNull()
+    expect(drawn(borrowed)).toMatchObject({ col: null, name: 'Duty', home: '149', first: 'name' })
+    expect(drawn(own), 'his own squadron\'s line: none').toMatchObject({ col: null, home: null, first: 'name' })
+    expect($$('.bl-col, .bl-sqw').length, 'no column').toBe(0)
+    expect($$('.sqc, [style*="--sqc"]').length, 'no colour').toBe(0)
+  })
+  it('…while a man WITH a Show row and one squadron switched on reads no number at all, a line about himself from the other squadron included (D2624)', () => {
+    /* (an input's line names its input: that is what makes "You were added" a line about himself, kept whatever Show says) */
+    const borrowed = line(PID.hunter, 'u149', { k: 'in' }, { by: PID.kestrel, name: 'Duty', day: '2026-07-16', iid: 'i-s3-none' })
+    signInAs('hunter')
+    openList()
+    expect(drawn(borrowed), 'both on: numbered').toMatchObject({ col: '149', first: 'col' })
+    press('149')
+    expect(chips()).toEqual(['142 on', '149'])
+    expect(drawn(borrowed), '149 switched off: the line about him stays listed, and wears no number').toMatchObject({ col: null, home: null, first: 'name' })
     expect($$('.bl-col, .bl-sqn, .bl-sqw').length).toBe(0)
   })
 })
