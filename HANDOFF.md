@@ -36,6 +36,33 @@ the later merge keeps both (D78).
 - **Left on his PC by chat 274:** a reading copy at `D:\rpt274` (about 660 MB) — a safety check refused its removal; safe for him to delete.
 - **Rulings:** none yet (D3308–D3313 held) · **Walk:** none (no app change) · **Reads owed:** none yet.
 <!-- /now -->
+<!-- now:claude/banner-old-finds-271 -->
+### CHAT 271 — [BANNER-OLD-FINDS]: built, FULL check done; waiting on GitHub's run, then his look — rewritten 4 Dec 26 after a compaction (25% full) — verify before use
+- **Where:** branch `claude/banner-old-finds-271`, own folder `C:/Users/User/projects/Raptor-bof271` (a lean copy; its
+  `raptor-port/node_modules` is a junction to the main folder's — unlink with `cmd /c rmdir`, never delete through it);
+  pull request 895; `main` brought in 4 Dec 26. Rulings range D3294–D3301 (D3294–D3300 used, D3301 free). Coordinator:
+  C280 (from 5 Dec 26; its board has 895 ready for his look — C269, before it, was told the full file list, including
+  what went past the Shell.tsx scope it first cleared). Merge lock: tell C280 before taking it.
+- **Built, red first:** L1 (`interactions.ts` — a keyboard press of Load that arms puts the keys on Keep editing, the safe
+  answer, design guide §2; the backlog's "confirm" was a builder's reading — told to him), L5 (`DraftsModal.tsx` — one
+  press of any button; Select and Delete plan say a refused name's note with their own, Astra's finding), L8 and W6
+  (`floatwin.ts`), his D3295–D3297 (`03-week.css`, `09-week-responsive.css`, `Shell.tsx` — View-only's two day
+  drop-downs keep the keys after a pick BY THE KEYS, a mouse pick left as it was: the last press the page saw decides).
+  His D3298–D3300 marked kept as built in `scripts/drawcheck/specs/sched-marks.mjs`. Tests: the end of
+  `e2e/lookbanner.spec.ts` (45 green), the narrow-desktop Sunday guard among them.
+- **The check (FULL), all in the sheet** `raptor-port/docs/handpass/2026-12-04-banner-old-finds.md` (roll-call, scenarios,
+  findings, reads, gates, Walk line) and a walk-ledger row: the walk (35 rows, 1 FAIL — W6, fixed, re-walked); the
+  re-walk R1–R5 + plain-user round, all PASS (`…-rewalk.md`); reads — Astra + a fresh Opus on the job (1 finding, fixed),
+  a fresh Opus on the fixes (F1, F2 fixed; F3 not reproduced), a fresh Opus on the last fix (no fault; a test gap closed,
+  a method limit noted); the drawing check 0 unexplained, 6 kept, 3 unreadable-week screens not checked as before.
+  Filed: [LOOK-CLOSE-KEYS], [BANNER-271-LEADS]. Reads owed: none (Fable's code read not called — not high risk).
+- **Next:** (1) GitHub's run on the last pushed commit green — the run before had one red, a stray timer in the Quals
+  unit file after it ended (not this job's; passes on his PC) — if it comes back, re-run that group once and file it;
+  (2) the preview for his look from GitHub Pages (shared — `git log -1 origin/gh-pages` first, D2906); (3) his look card:
+  L7 the rename box's serif letters on his iPhone, Done tapped with the keyboard up, Sunday clear of the AIRCREW tab on
+  his iPhone, a tap just below the rename window, the keys on Keep editing (the builder's-reading point); (4) his
+  "merge live" — merge steps in `raptor-port/docs/shipping-steps.md`.
+<!-- /now -->
 <!-- now:claude/coord-handoff-269 -->
 ### C269 — the coordinator of the live chats (his D3270, D3274, D3276, D3321) — written 4 Dec 26 — verify before use
 - **What this chat is:** the coordinator, taken over from chat 267 (archived). Board, questions copied word for word with their page links, his answers relayed in his words, merges one at a time under the merge lock, jobs kept from conflicting; since his D3321 (4 Dec 26) a coordinator's title starts with C and the chats it gives him a line for with A, and it archives a chat itself once that chat has handed off and its successor has started, telling him which. It starts no chat (D3270).
@@ -49,7 +76,8 @@ the later merge keeps both (D78).
   - **274** (his D3306, replacing D3000: the rulings pages are not reworded; the built rules are sorted against their tests — guarded whole leaves, needs tests written then leaves, cannot be guarded stays): a pilot, then the plan put to him. Its notes pull request must bring main in (897) and keep both.
   - **Multi-squadron batch** (pull request 826, green; branch claude/msq-s2-u6d-252 level with S2 and the batch): main brought in 4 Dec 26 ([MSQ-BATCH-BRING-MAIN] done). Waits on his look at the batch, and the build [USERS-SWITCH-CLEARS-FILTER] (his D3293: a squadron pick on Admin → Users clears the Filter's ticks and search; drawn first; Opus high; on the batch). Chat 276 is done; its successor **A278** is not yet started — tell it: the pause on the rulings pages is lifted, and two lines of 276's handoff block (the pause, the D3293 clause written under it) are out of date. Then archive 276 (D3321).
 - **Conflict watch:** the batch changes Modals.tsx (the Air pop-up's who-may-edit line, imports, the Insights guard), DraftsModal.tsx (imports, `const up = draftsDrawn()`), Shell.tsx (nav hidden= tests, memo lists), 09-week-responsive.css (phone .mark rules); 896 changes the Traffic window in Modals.tsx; 895 changes DraftsModal.tsx's rename window, interactions.ts's two banner handlers, floatwin.ts, Shell.tsx's View-only drop-down handler, 03-week.css and 09-week-responsive.css (#eWeek) — whoever brings main into the batch next keeps both sides. The rulings-pages pause is lifted.
-- **Next (a fresh coordinator, CNNN):** list the live chats, message each that you are the coordinator; keep the board above; archive chats that have handed off once their successor has started (D3321).
+- **Since written (5 Dec 26, C269's last state):** 898 MERGED by C269 under the lock, on his "merge live 898" typed in C269's chat (his D3306: the rulings pages are not reworded, the built rules are sorted against their tests). 274 ARCHIVED on his word. His "Yes, go ahead" for the first batch is D3307, on branch `claude/built-rules-first-batch-274` (not yet on main; the general page then at 42,395 of 42,400): **A279** (Fable, high, D3308–D3313) runs it — line given to him, not yet started when written; check its file list (Insights tests, mission-roles tests, the Insights lines of the scheduler's page). **A278** (the squadron switch clears the Filter, his D3293, D3315–D3320, branch `claude/squadron-switch-filter-clear-0b5a3c` cut from the batch) waits on his A and B on https://claude.ai/artifact/QvV4AFb53KpGVyXVPuYXCg (A: every squadron change clears, recommended; B: Admin → Users only, recommended); files: UsersPanel.tsx, msq-users-filter.test.tsx, a new test. **271** (pull request 895) READY for his look on https://seejiaokai.github.io/Raptor/ (the shared Pages preview now holds 895's build), waiting on his "merge live" typed in chat 271. **277**: he is answering its page in chat 277; his idea (a removed line shown as a dot between the lines) drawn as card G, recommended, answering A and E. 262 E1 and 264 Q1/Q2 still his. Next free ruling number: D3323. Next free chat number: 280.
+- **Next (a fresh coordinator, C280):** list the live chats, message each that you are the coordinator; keep the board above; archive chats that have handed off once their successor has started (D3321).
 - **Rulings:** D3321, D3322 · **Walk:** none (no app change) · **Reads owed:** none of mine · **Model:** Opus 5.5, high thinking
 <!-- /now -->
 <!-- now:claude/docs-pictures-234 -->

@@ -235,5 +235,16 @@ export default {
     st('reset-week-desk', 'The Reset arrow on the week’s hidden warning, desktop (D1792 d)', false, MARKS, 'q-r5d-pc-week-drawn', reachResetWeek, resetParts('#eWeek .witem.hid', '.witem-mute')),
     st('reset-week-phone', 'The Reset arrow on the week’s hidden warning, phone (D1792 d)', true, MARKS, 'q-r5d-ph-week-drawn', reachResetWeek, resetParts('#eWeek .witem.hid', '.witem-mute')),
   ],
-  accepted: [],
+  /* HIS D3298, D3299, D3300 (4 Dec 26, "B2-B7 as recommended" — [BANNER-OLD-FINDS], the questions page's B5, B6, B7): the
+     six older differences the version E run found (docs/img/handpass/2026-12-04-banner-e/drawcheck-e/report.md), each
+     kept as built. A colour carries no `build` (the check reads it as a number); a size or a place keeps only the value
+     he saw. */
+  accepted: [
+    ...['unav-week-desk', 'unav-week-phone'].map(state => ({ state, part: 'name', check: 'colour',
+      why: "D3298 — a name whose input waits for the next amendment wears that amendment's colour (AL1 lemon), as built, not the drawing's grey" })),
+    { state: 'eye-week-desk', part: 'sel', check: 'words-place', build: 203.3,
+      why: "D3299 — the week's plans selector stays where it is built, 20px further right along the day's line than drawn" },
+    ...[['reset-board-phone', 40.5], ['reset-week-desk', 59.5], ['reset-week-phone', 59.5]].map(([state, build]) => ({ state, part: 'line', check: 'height', build,
+      why: "D3300 — a hidden warning line grows to as many lines as its words need, as built; the drawing's words were shorter" })),
+  ],
 }
