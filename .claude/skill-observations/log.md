@@ -3459,3 +3459,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** On this branch the rulings step runs the whole document check inside itself and takes well over two minutes. Run in the foreground it was moved to the background by the tool's own limit with its output unread; run under a 110-second timeout it was killed mid-check and printed "the inventory was not clean afterwards - EVERY file was put back", which reads like a real fault in the records. Three runs were spent before the real messages (a page over its limit; four code comments still calling an answered reading open) were seen. Separately, a search of every remote branch for the highest note number failed with "Argument list too long"; it worked limited to the 40 most recently changed branches.
 **Suggested improvement:** In DECISIONS.md step 3 and the short form's numbering step: say that on a long-lived branch the rulings step takes several minutes - start it in the background with its output sent to a file and its exit code appended, never under a timeout, and read the file's FAIL lines, not its last line; and give the branch search with `--sort=-committerdate ... | head -40`.
 **Principle:** A check that restores everything when it is interrupted makes an interruption look like a failed check; a long check is started so that nothing can cut it short, and its own list of problems is read before its closing line.
+
+### Observation 1199: The outgoing chat committed into the shared worktree after the new chat had started in it
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 276 picking up chat 275's handoff on claude/msq-s2-u6d-252, both in one worktree (numbered past this branch's 1198, the highest found on the 45 most recent remote branches)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the last step of a handoff where the next chat works in the SAME worktree; the new chat's first checks
+
+**Issue:** The outgoing chat stayed live after handing off and, some minutes into the new chat's work, committed and pushed one more change (its opening line reworded) in the worktree both use. The new chat had read the branch tip at its start; the tip then moved under it while its own walk-script edit was uncommitted. Nothing was lost — the late commit touched another file — but the new chat's "level with its pushed copy" check was stale, and a late commit to a file it was editing would have clashed silently in its working files. The late commit also named a different chat number from the one the coordinator had confirmed to the new chat.
+**Suggested improvement:** session-handoff, its last step: once the opening line is given, the outgoing chat writes nothing more in a worktree the next chat will use — a late correction goes to the new chat (or the coordinator) as a message, for it to record. And the new chat's first message to the outgoing chat ("I hold this branch and worktree now") is sent before its first edit, not when the tip is seen to have moved; before its first commit it re-reads the tip.
+**Principle:** A handoff transfers the working copy at one moment; after it, the old owner sends corrections as messages and never as changes, and the new owner announces itself to the old one before touching anything.

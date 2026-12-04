@@ -4,7 +4,7 @@
 //   WebKit (his iPhone's engine; the parts that need two fingers or a swipe are Chromium-only and say so):
 //   ISR_ENGINE=webkit WALK_DIR=… ISR_OUT=docs/img/handpass/2026-12-05-msq-s2-u6d/gaps-cards-webkit LOOK_URL=… node scripts/handpass/n260/gaps-cards.mjs F25 F38
 // Cases (ids of docs/superpowers/briefs/2026-12-05-msq-s2-u6d-scen-{fable,astra}.md): F43 · A38 · F42 · A30 (F34) · F38 (A44) ·
-// F25 · F36 (A48) · A22 · A24 · A27 · A29 · F37.
+// F25 · F36 (A48) · A22 · A24 · A27 · A29 · F37 · F37r1, F37r2 (the two fixes F37's read found, chat 276) · A44b (a second finger).
 // Assertions of the RIGHT behaviour — his D3225 and the builder's reading R1 ("a press off the card that lands on another
 // control presses nothing else; a quick second press after it is an ordinary press" — since ruled D3286, 4 Dec 26); a PASS
 // means it behaves so; re-running it is the re-walk.
@@ -681,6 +681,116 @@ if (want('F37')) for (const size of SIZES) {
     const f2 = await pic(page, id, size, 'oil-save-pressed')
     check(id, `${size}: one press on its Save saves first time — the new input filed, the OIL question gone`, (await nInputs(page)) === c0 + 1 && !(await n(page, '[data-testid="oilconf"]')), { inputs: [c0, await nInputs(page)], oil: await n(page, '[data-testid="oilconf"]'), xCard: await up(page, 'inped-escask'), win: await n(page, WIN), pic: f2 })
   }
+  await page.context().close()
+}
+
+/* ============================================================ F37r1 — the narrow read's first finding (GPT-6 Astra F1 / fresh Opus F1, chat 275; fixed
+   `212d2c777`, walked by chat 276): a card of ANOTHER window — the opened day's "Delete this input?", raised by the Delete key
+   on a line of the day — is up; the keys move to the input window's Add and Enter; the OIL question opens in front. ONE
+   press on its Yes picks Yes (the day's card goes as its Cancel — nothing deleted). Before the fix that first press was
+   only the day card's Cancel. A phone has no Delete key and its input window covers the day: not walkable there. */
+if (want('F37r1')) for (const size of SIZES) {
+  const id = 'F37r1', { page, tap } = await L.session(size)
+  const SAT = '2026-07-18'
+  const men = await L.freeMen(page, 2, [2])
+  /* a line in the opened Saturday to press Delete on (its own OIL question answered Yes by fileOn) */
+  const first = await L.fileOn(page, tap, SAT, { type: 'Meeting', people: [men[0]], from: '13:00', to: '14:00', title: 'Range brief', remarks: 'the line in the day' }, true)
+  await L.press(page, tap, '#icPopAdd'); await page.locator('#inpEditPop #inpEditType').waitFor()
+  await page.selectOption('#inpEditPop #inpEditType', 'Meeting')
+  if (await page.locator('#inpEditPop #inpEditPerson').count()) await page.selectOption('#inpEditPop #inpEditPerson', men[1])
+  const ad = page.locator('#inpEditPop #inpEditAllday'); if (await ad.count() && await ad.isChecked()) await ad.click()
+  await page.fill('#inpEditPop #inpEditStart', '09:00'); await page.fill('#inpEditPop #inpEditEnd', '10:00')
+  if (await page.locator('#inpEditPop #inpEditOwnTitle').count()) await page.fill('#inpEditPop #inpEditOwnTitle', 'Weekend brief')
+  const LINE = `${DAYWIN} [data-testid="idy-row-${first}"] [data-testid="idy-open"]`
+  if (tap) {
+    const covered = !(await free(page, LINE))
+    const f = await pic(page, id, size, 'window-over-day')
+    L.notWalked(id, `${size}: a phone has no Delete key, and the input window covers the opened day (its line pressable: ${!covered}) — picture ${f}; carried by inpwin-f37read-astra.test.tsx F1 and inpwin-f37read-opus-1.test.tsx`)
+    await page.context().close(); continue
+  }
+  const aside = await winAside(page)
+  const c0 = await nInputs(page)
+  /* the keys to the day's line (focus, as Tab would) and Delete */
+  await page.locator(LINE).focus(); await page.keyboard.press('Delete'); await sleep(400)
+  const q = await L.text(page, '[data-testid="idy-ask"]')
+  const fa = await pic(page, id, size, 'day-card-up')
+  check(id, `${size} premise: with the input window open beside it (moved aside: ${aside}), the Delete key on the day's line raises its card ("${q}")`, (await up(page, 'idy-ask')) > 0 && (await n(page, WIN)) > 0, { card: await up(page, 'idy-ask'), q, win: await n(page, WIN), pic: fa })
+  if (!(await up(page, 'idy-ask'))) { await page.context().close(); continue }
+  /* the keys to the input window's Add and Enter */
+  await page.locator('#inpEditSave').focus(); await page.keyboard.press('Enter'); await sleep(500)
+  const oil = await n(page, '[data-testid="oilconf"]')
+  const f0 = await pic(page, id, size, 'card-and-oil')
+  check(id, `${size} premise: Enter on Add raises the OIL question (a non-working day) — nothing filed or deleted yet`, oil > 0 && (await nInputs(page)) === c0, { oil, dayCardStillUp: await up(page, 'idy-ask'), inputs: [c0, await nInputs(page)], pic: f0 })
+  if (!oil) { await page.context().close(); continue }
+  const yes = await free(page, '[data-testid="oilconf"] [data-testid="oil-yes"]') || await free(page, '[data-testid="oilconf"] .upconf-seg')
+  if (!yes) { L.notWalked(id, `${size}: the OIL question's Yes is covered`); await page.context().close(); continue }
+  await pressAt(page, tap, yes)
+  const lit = await page.evaluate(() => [...document.querySelectorAll('[data-testid="oilconf"] .upconf-seg')].map(b => (b.className.match(/\bon(-pick)?\b/) ? '*' : '') + (b.textContent || '').trim()))
+  const saveOn = await page.locator('[data-testid="oilconf-save"]').isEnabled().catch(() => false)
+  const f1 = await pic(page, id, size, 'oil-yes-pressed')
+  check(id, `${size}: the day's Delete card and the OIL question both up → ONE press on the OIL question's Yes picks it (its Add lit)`, saveOn, { answers: lit, saveOn, pic: f1 })
+  check(id, `${size}: …and that press set the day's card down as its Cancel — the card gone, the day's line still there, nothing deleted`, !(await up(page, 'idy-ask')) && (await n(page, `${DAYWIN} [data-testid="idy-row-${first}"]`)) > 0 && (await nInputs(page)) === c0 && !!(await peopleOf(page, first)), { dayCard: await up(page, 'idy-ask'), line: await n(page, `${DAYWIN} [data-testid="idy-row-${first}"]`), inputs: [c0, await nInputs(page)] })
+  const sv = await free(page, '[data-testid="oilconf-save"]')
+  if (sv && saveOn) {
+    await pressAt(page, tap, sv); await sleep(400)
+    if (await tid(page, 'docconf-nodoc').count()) await L.press(page, tap, '[data-testid="docconf-nodoc"]')
+    const f2 = await pic(page, id, size, 'oil-save-pressed')
+    check(id, `${size}: one press on its Add files the new input — one more input, the first still there, the OIL question gone`, (await nInputs(page)) === c0 + 1 && !!(await peopleOf(page, first)) && !(await n(page, '[data-testid="oilconf"]')), { inputs: [c0, await nInputs(page)], first: await peopleOf(page, first), oil: await n(page, '[data-testid="oilconf"]'), pic: f2 })
+  }
+  /* the next press is ordinary: the Delete key on the day's line asks again */
+  if (await n(page, LINE)) { await page.locator(LINE).focus(); await page.keyboard.press('Delete'); await sleep(400); check(id, `${size}: afterwards the Delete key on the day's line asks again (the card is not left half-answered)`, (await up(page, 'idy-ask')) > 0, { card: await up(page, 'idy-ask') }) }
+  await page.context().close()
+}
+
+/* ============================================================ F37r2 — the narrow read's second finding (GPT-6 Astra F2 / fresh Opus F2, chat 275; fixed
+   `212d2c777`, walked by chat 276): "Close it and lose them?" up, then Save by the keyboard REFUSED because a field was
+   changed behind the window ("Choose which to keep first") — the ✕ card is closed all the same (he chose to save, D3287),
+   the window, his unsaved words and the both-ways panel stay, nothing saved. The field is changed behind the window the
+   app's own way: its bar dragged a week on along the month behind (ask-at-inputs-a.mjs find 6) — a desktop's; a phone's
+   input window covers the month, so it is not walkable there. Both keyboard routes: Enter on Save, Enter in Remarks. */
+if (want('F37r2')) for (const size of SIZES) {
+  const id = 'F37r2', { page, tap } = await L.session(size)
+  const men = await L.freeMen(page, 1, [2])
+  const iid = await L.fileOn(page, tap, '2026-07-21', { type: 'Meeting', people: men, from: '09:00', to: '10:00', title: 'Ops brief', remarks: 'as filed' })
+  if (tap) {
+    await page.locator(`#inpCal [data-iid="${iid}"]`).first().tap(); await sleep(700)
+    const w = await n(page, WIN), bar = w ? await free(page, `#inpCal [data-iid="${iid}"]`) : null
+    const f = await pic(page, id, size, 'window-over-month')
+    L.notWalked(id, `${size}: the field is changed behind the window by dragging its bar on the month, which a phone's input window covers (window up: ${w}, the bar pressable behind it: ${!!bar}) — picture ${f}; carried by inpwin-f37read-astra.test.tsx F2 (both routes), inpwin-f37read-opus-2.test.tsx and inpwin-add-closes-xcard.test.tsx`)
+    await page.context().close(); continue
+  }
+  await page.locator(`#inpCal [data-iid="${iid}"]`).first().click(); await tid(page, 'win-inputedit').waitFor()
+  await setVal(page, '#inpEditPop #inpEditRmk', 'my unsaved words')
+  await page.locator('#inpEdCal [data-iso="2026-07-22"]').click().catch(() => {}); await sleep(200)
+  const a = await page.evaluate(iid => { const e = document.querySelector(`#inpCal [data-iid="${iid}"]`); const r = e.getBoundingClientRect(); return { x: r.left + 12, y: r.top + r.height / 2 } }, iid)
+  const at = s => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } }, s)
+  const from = await at('#inpCal [data-icday="2026-07-21"]'), to = await at('#inpCal [data-icday="2026-07-28"]')
+  await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(a.x + 6, a.y + 3, { steps: 3 }); await page.mouse.move(a.x + (to.x - from.x), a.y + (to.y - from.y), { steps: 12 }); await page.mouse.up(); await sleep(500)
+  const saved0 = await L.rec(page, iid)
+  const clash = await n(page, '[data-testid="inped-clash"]')
+  check(id, `${size} premise: the input's bar dragged a week on behind its open window — the window's both-ways panel is up`, clash === 1, { clash, saved: saved0 })
+  if (!clash) { await page.context().close(); continue }
+  for (const route of ['Enter on Save', 'Enter in Remarks']) {
+    const slug = route === 'Enter on Save' ? 'save' : 'remarks'
+    await L.press(page, tap, '[data-testid="win-inputedit-x"]')
+    const x = await up(page, 'inped-escask')
+    const fa = await pic(page, id, size, `${slug}-xcard-up`)
+    check(id, `${size} premise (${route}): ✕ pressed with unsaved words — "Close it and lose them?" is up`, x > 0, { xCard: x, pic: fa })
+    if (!x) continue
+    /* the note recorder skips a sentence equal to its last one, and the second route's refusal says the first's words
+       again: a marker goes in first, so the same sentence said again is recorded again */
+    const n0 = await page.evaluate(() => window.__notes.push('(marker)'))
+    await page.locator(route === 'Enter on Save' ? '#inpEditSave' : '#inpEditPop #inpEditRmk').focus(); await page.keyboard.press('Enter'); await sleep(500)
+    const said = (await L.notes(page)).slice(n0)
+    const fb = await pic(page, id, size, `${slug}-refused`)
+    const out = { xCard: await up(page, 'inped-escask'), said, win: await n(page, WIN), clash: await n(page, '[data-testid="inped-clash"]'), typed: await page.inputValue('#inpEditPop #inpEditRmk').catch(() => null), saved: await L.rec(page, iid), pic: fb }
+    check(id, `${size} (${route}): Save refused ("Choose which to keep first") — "Close it and lose them?" is closed all the same; the window, his unsaved words and the both-ways panel stay, nothing saved`, !out.xCard && said.some(s => /Choose which to keep first/.test(s)) && out.win > 0 && out.clash === 1 && out.typed === 'my unsaved words' && same(out.saved, saved0), out)
+  }
+  /* the next press is ordinary: ✕ asks again, and its "Keep editing" answers first press */
+  await L.press(page, tap, '[data-testid="win-inputedit-x"]')
+  const again = await up(page, 'inped-escask')
+  const keep = await free(page, '[data-testid="inped-escask"] button')
+  check(id, `${size}: afterwards ✕ asks again`, again > 0, { xCard: again, firstButton: keep ? await L.text(page, '[data-testid="inped-escask"] button') : null })
   await page.context().close()
 }
 

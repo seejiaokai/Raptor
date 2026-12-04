@@ -351,7 +351,14 @@ come, was anything stopped (`cancelBubble`), was any default refused: a tap with
 nothing refused is the test browser's, written NOT WALKED with what was sent and run again on a quiet PC
 (`scripts/handpass/n256/must-walk.mjs`, M5s (b')). And reproduce it on the build BEFORE the change, under the same
 load, before the change is blamed. A fixed wait is not the cure — the case failed with 900 ms, with a wait for
-every scroller to rest, and passed with no wait at all on a quiet PC.
+every scroller to rest, and passed with no wait at all on a quiet PC. (Met again 4 Dec 26, chat 276, `must-r8`: the
+same case, in the whole run, with the checks lock held and no other check running; run alone it passed, 9 of 9 — so
+"a quiet PC" is not the whole of it: the whole run's own load may be enough. Run the case alone before blaming a change.)
+**The note recorder skips a sentence said twice (4 Dec 26, chat 276 — the same sheet's §9):** the walk library's
+recorder of passing notes (`window.__notes`, `scripts/handpass/isr-A-lib.mjs session`) adds a note only when it differs
+from the last one it holds. A step that makes the app say the SAME sentence again — a second refusal with the same
+words — reads as "nothing said", and a check on it fails though the app spoke. Before such a step, push a marker into
+`window.__notes` and read what came after it (`scripts/handpass/n260/gaps-cards.mjs`, F37r2).
 
 ## 8. When nothing on screen should change
 

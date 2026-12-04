@@ -21,6 +21,43 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-s2-u6d-252 -->
+### CHAT 276 — 4 DEC 26 (Fable 5.2, high) — the read's two fixes (`212d2c777`) RE-WALKED, both hold; this branch, S2 and the batch pushed level; OPEN: pull request 826's run on that push to read, then his look with the batch and his call on a read of the two lines — chat 275's, 272's, 270's, 266's and 260's parts kept below — verify before use
+- **Done (the same worktree `.claude/worktrees/docs-pictures-234-0d3687`; no app code changed by this chat):** (1) **The
+  re-walk** on the frozen build `D:/wt/u6d-dist-212d2c777` (bundle `index-n3zboWXh.js`), one run after another under the
+  checks lock. Two new cases in `scripts/handpass/n260/gaps-cards.mjs`, each seen FAILING first on
+  `D:/wt/u6d-dist-e202bbe45`: **F37r1** (the opened day's Delete-key card up, Enter on the input window's Add, ONE press
+  on the OIL question's Yes picks it, the day's card gone, nothing deleted — 6 of 6, desktop) and **F37r2** (a Save
+  refused over a field changed behind the window closes "Close it and lose them?" all the same, by Enter on Save and by
+  Enter in Remarks — 6 of 6, desktop); a phone can make neither (no Delete key; its window covers the day and the month)
+  — carried by the readers' tests. gaps-cards whole 100 PASS / 4 FAIL (A44b, his D3288) / 11 not walked
+  (`gaps-cards-r4/`), its WebKit run 25 / 0 / 5 (`gaps-cards-webkit-r3/`, F37 and the two new cases there for the first
+  time), off-walk 57 / 0 / 4 (`off-r8/`), WebKit C1–C2 26 / 0 (`off-webkit-r7/`), must-walk 45 / 0 / 1 — M5s (b'), the
+  test browser's lost click again, with the lock held — then alone 9 / 0 (`must-r8/`, `must-r8-m5/`). 0 browser errors.
+  (2) **Records:** the sheet's §8–§10, §12–§14 and its `Walk:` line (nothing owed now), the walk ledger's row,
+  OUTSTANDING `[ASKCARD-TAP-OUTSIDE]`, the file map, `docs/walk-scripts.md` §7 (two traps: the note recorder skips a
+  sentence said twice; the lost click met with the lock held), skill note 1199. (3) **Pushed, plain fast-forwards, the
+  coordinator told first:** this branch, S2 (`claude/msq-s2-users-685735`) and the batch (`claude/msq-b1-screens-135`)
+  all at this commit.
+- **One thing found and said to him, not built:** a Save from a HELD window (his squadron changed under it) with the ✕
+  card up has neither a walk nor a test of its own — it leaves by the same line as the refusal walked
+  (`if (held || undecided()) return`, the card closed on the line above). A test for it is cheap to add with the read,
+  if he calls the read.
+- **OPEN, in order:** (a) **Read pull request 826's run on this push** (`gh run list --branch claude/msq-b1-screens-135
+  --limit 6 --json status,conclusion,workflowName,headSha`) — nothing more is pushed while it runs; a red check is fixed
+  before his look is asked. (b) **For him, with the batch's look** (chat 275's (d) below, unchanged): the wider reading
+  built with F37, R2's point the page did not draw, the fresh Opus's one door. (c) **His call, on the reads-owed list
+  (`[NO-ASTRA-LIST]`):** a read of `212d2c777`'s two lines by Astra and a fresh Opus; the agent recommends it. (d) The
+  coordinator's pause on the three rulings pages stands (chat 275's part below).
+- **Hand-over facts:** rulings none (D3291–D3293 of the coordinator's range unused); this chat is 276 — the coordinator
+  confirmed it; chat 275's late line below says 277, which the coordinator has since given to the traffic marks' next
+  chat. Weekly allowance 20% at 21:30 MPST. Left on his PC, removable: `D:/wt/u6d-dist-212d2c777` and chat 275's list
+  below (keep the three newest builds until the batch's look).
+- **Opening line for the next chat:** "This is chat <ask the coordinator, chat 269, for your number and ruling range>.
+  List the live chats first and tell the coordinator you have this branch. `git fetch origin`; work in the worktree
+  `.claude/worktrees/docs-pictures-234-0d3687` (never switch the main folder) on `claude/msq-s2-u6d-252` (push by
+  explicit refspec; `branch.claude/msq-s2-u6d-252.merge` must never name main). Read HANDOFF.md, the
+  `claude/msq-s2-u6d-252` block — chat 276's part first: read pull request 826's run, then whatever I tell you next
+  (my look at the batch, or the read of the two fixes)."
 ### CHAT 275 — 4 DEC 26 (Fable 5.2, high) — his "All as recommended" RECORDED (D3286–D3290); F37 BUILT, re-walked; the two blind reads RUN (the let-go fix sound; two gaps in F37's fix, both FIXED, `212d2c777`); OPEN: the re-walk of those two fixes, then the push into S2 and the batch — verify before use
 - **Done, in order (the same worktree `.claude/worktrees/docs-pictures-234-0d3687`, the branch checked out there; pushed to
   this branch ONLY, by explicit refspec — S2 and the batch are NOT yet moved):** (1) **His five answers recorded** from the
@@ -64,7 +101,7 @@ the later merge keeps both (D78).
   his PC, removable: `D:/wt/u6d-dist-e202bbe45`, `D:/wt/u6d-dist-327af2e35` (keep both until the batch's look), the
   readers' copies `D:/rr/u6d275-astra`, `D:/rr/u6d275-opus` (UNLINK `raptor-port/node_modules` in the opus copy
   before removing it — a junction).
-- **Opening line for the next chat (the coordinator's number and range, chat 269, 4 Dec):** "This is chat 277 (your
+- **Opening line chat 275 left (USED by chat 276 — the live one is chat 276's, above; the coordinator's number and range, chat 269, 4 Dec):** "This is chat 277 (your
   ruling range is D3291–D3293, from the coordinator). You should be the latest Fable, high thinking (the change is in the
   press-off code) — check with get_session and say so if not. List the live chats first and tell the coordinator (chat
   269) you have this branch. `git fetch origin`; work in the worktree `.claude/worktrees/docs-pictures-234-0d3687`

@@ -20,7 +20,8 @@ and lose them?" up closes that card at once, so the first press on the OIL quest
 with "Delete this input for all N people?" up; a mouse press on Add still only closes the card, D3286), with its read's
 tests `src/ui/inpwin-f37read-astra.test.tsx` and `src/ui/inpwin-f37read-opus-1.test.tsx`, `-2`, `-3` (each reader's
 file, whole — the opened day's Delete card behind the OIL question; a Save refused over a field changed behind the window);
-the walk scripts `scripts/handpass/n260/gaps-cards.mjs` (D3225's MUST cases never walked — chat 266's walker),
+the walk scripts `scripts/handpass/n260/gaps-cards.mjs` (D3225's MUST cases never walked — chat 266's walker; F37r1 and
+F37r2, the two fixes F37's read found, chat 276),
 `scripts/handpass/n260/gaps-jumps.mjs` (D3305's
 MUST cases the first walks left out, G1–G7), `scripts/handpass/n253/off-walk.mjs` (every card
 pressed off three ways, the Leave War posting read from its saved record), `n253/jumps-walk.mjs` (D3305's jumps from each
