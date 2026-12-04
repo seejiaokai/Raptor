@@ -583,6 +583,11 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
 .dprev-bar .dprev-back{color:var(--accent);background:rgba(59,198,232,.12);border-color:rgba(59,198,232,.55);font-size:10.5px;padding:3px 9px}
 .dprev-bar .dprev-back:hover{filter:none;border-color:var(--accent)}
 .dprev-bar>.dprev-back{display:inline-block;vertical-align:baseline;margin:0 8px 4px 0}
+/* his D3295 (4 Dec 26, "B2-B7 as recommended" — [BANNER-OLD-FINDS]): under the keys the look banner's buttons wear the app's
+   cyan keyboard ring, as the board's menus do (D1646), never the browser's; a click shows none (:focus-visible) */
+.dprev-bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* his D3297 (the same answer): View-only Sched's day drop-down wears it too */
+#vWeek select.dver:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* the armed "Load onto working copy" confirm — amber, because it will discard
    the day's unpublished edits; the plain state stays the accent primary */
 .dbeak.dprev-restore.warn{color:#20180a;background:#E5B34A;border-color:#E5B34A}

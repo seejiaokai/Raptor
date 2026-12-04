@@ -31,6 +31,33 @@ the later merge keeps both (D78).
 - **Opening line (if handed off):** "Chat <n>. List the live chats and tell the coordinator (chat 269) you've started. Job: [AL-MARK-GAPS], the traffic part (D3278), pull request 896. Enter the worktree .claude/worktrees/al-traffic-lines-268 (branch claude/al-traffic-lines-268, no upstream — push with git push origin HEAD:refs/heads/claude/al-traffic-lines-268). Read HANDOFF.md (chat 277's block) and the evidence sheet raptor-port/docs/handpass/2026-12-04-traffic-marks.md. His D3279 (a removed line = a dot in the gap) is built and unit-tested, not yet bug-checked. Next, in the block's order: the bug check of the dot (checklist first), the D3278 → D3279 pair check and archive, his look page updated (A and E off, B C D retaken), his answers to B C D F, then his merge live. Tell the coordinator before taking the merge lock."
 <!-- /now -->
 
+<!-- now:claude/banner-old-finds-271 -->
+### CHAT 271 — [BANNER-OLD-FINDS]: built, FULL check done; waiting on GitHub's run, then his look — rewritten 4 Dec 26 after a compaction (25% full) — verify before use
+- **Where:** branch `claude/banner-old-finds-271`, own folder `C:/Users/User/projects/Raptor-bof271` (a lean copy; its
+  `raptor-port/node_modules` is a junction to the main folder's — unlink with `cmd /c rmdir`, never delete through it);
+  pull request 895; `main` brought in 4 Dec 26. Rulings range D3294–D3301 (D3294–D3300 used, D3301 free). Coordinator:
+  C280 (from 5 Dec 26; its board has 895 ready for his look — C269, before it, was told the full file list, including
+  what went past the Shell.tsx scope it first cleared). Merge lock: tell C280 before taking it.
+- **Built, red first:** L1 (`interactions.ts` — a keyboard press of Load that arms puts the keys on Keep editing, the safe
+  answer, design guide §2; the backlog's "confirm" was a builder's reading — told to him), L5 (`DraftsModal.tsx` — one
+  press of any button; Select and Delete plan say a refused name's note with their own, Astra's finding), L8 and W6
+  (`floatwin.ts`), his D3295–D3297 (`03-week.css`, `09-week-responsive.css`, `Shell.tsx` — View-only's two day
+  drop-downs keep the keys after a pick BY THE KEYS, a mouse pick left as it was: the last press the page saw decides).
+  His D3298–D3300 marked kept as built in `scripts/drawcheck/specs/sched-marks.mjs`. Tests: the end of
+  `e2e/lookbanner.spec.ts` (45 green), the narrow-desktop Sunday guard among them.
+- **The check (FULL), all in the sheet** `raptor-port/docs/handpass/2026-12-04-banner-old-finds.md` (roll-call, scenarios,
+  findings, reads, gates, Walk line) and a walk-ledger row: the walk (35 rows, 1 FAIL — W6, fixed, re-walked); the
+  re-walk R1–R5 + plain-user round, all PASS (`…-rewalk.md`); reads — Astra + a fresh Opus on the job (1 finding, fixed),
+  a fresh Opus on the fixes (F1, F2 fixed; F3 not reproduced), a fresh Opus on the last fix (no fault; a test gap closed,
+  a method limit noted); the drawing check 0 unexplained, 6 kept, 3 unreadable-week screens not checked as before.
+  Filed: [LOOK-CLOSE-KEYS], [BANNER-271-LEADS]. Reads owed: none (Fable's code read not called — not high risk).
+- **Next:** (1) GitHub's run on the last pushed commit green — the run before had one red, a stray timer in the Quals
+  unit file after it ended (not this job's; passes on his PC) — if it comes back, re-run that group once and file it;
+  (2) the preview for his look from GitHub Pages (shared — `git log -1 origin/gh-pages` first, D2906); (3) his look card:
+  L7 the rename box's serif letters on his iPhone, Done tapped with the keyboard up, Sunday clear of the AIRCREW tab on
+  his iPhone, a tap just below the rename window, the keys on Keep editing (the builder's-reading point); (4) his
+  "merge live" — merge steps in `raptor-port/docs/shipping-steps.md`.
+<!-- /now -->
 <!-- now:claude/rules-pages-tighten-274 -->
 ### CHAT 274 — [RULES-PAGES-TIGHTEN]: the rewording stopped on his "A" (D3306); the plan to sort the built rules against their tests is red-teamed and waits for his go — written 4 Dec 26 — verify before use
 - **What happened:** Fable reworded the scheduler's rulings page whole on a trial copy: 139,077 → 137,947 bytes, 0.8% — wording cannot shrink these pages. The size is in the built rules whose tests hold only part (41% of the scheduler's page, 50% of the Leave War's). The measure: `raptor-port/docs/superpowers/briefs/2026-12-04-rules-pages-tighten-measure.md`.
