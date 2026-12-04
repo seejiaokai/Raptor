@@ -37,6 +37,15 @@ const CSS = {
 .dprev-say>.pveye{display:inline-block;vertical-align:-2px;margin:0 5px 0 0}
 .dprev-bar>.dprev-restore,.dprev-bar>.dprev-switch{display:block;width:max-content;margin:6px 0 0 auto}
 .dprev-bar>.dprev-acts{display:flex;width:max-content;margin:6px 0 0 auto}`,
+  /* E (his "why desktop it becomes taller?"): as D, but the action button floats right, so where the last line of words
+     leaves room it sits at that line's end — on a PC no row of its own; on a phone, no room, it drops below as in D */
+  E: `.dprev-bar{display:block}
+.dprev-bar::after{content:'';display:table;clear:both}
+.dprev-bar>.dprev-back{display:inline-block;vertical-align:baseline;margin:0 8px 4px 0}
+.dprev-say{display:inline}.dprev-txt{display:inline}.dprev-s{display:inline}
+.dprev-say>.pveye{display:inline-block;vertical-align:-2px;margin:0 5px 0 0}
+.dprev-bar>.dprev-restore,.dprev-bar>.dprev-switch{float:right;margin:2px 0 0 12px}
+.dprev-bar>.dprev-acts{float:right;display:flex;gap:6px;margin:2px 0 0 12px}`,
 }
 async function apply(opt) {
   await p.evaluate(([opt, css]) => {
