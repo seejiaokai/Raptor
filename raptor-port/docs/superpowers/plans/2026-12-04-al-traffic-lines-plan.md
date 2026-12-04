@@ -4,12 +4,14 @@ Chat 268, 4 Dec 26. Drawn on the real app (iPhone WebKit 402, desktop Chromium 1
 https://claude.ai/artifact/HtoiLoikgpopSF5s4k8ZUK. Built only after chat 263's banner (pull request 886) merges, from
 `main`, the coordinator (chat 267 or its successor) clearing each file first.
 
-## The rule (D3277, widening D3014 and D2976)
+## The rule (D3278, his "Go" of 4 Dec 26 on the drawing — restating in full D3277, which widened D3014 and D2976)
 Inside a wave's Traffic window each line an amendment changed wears that amendment's colour and underline, as a changed
 word does anywhere on the day; a line it removed keeps the short deleted mark an emptied box keeps (D3018) — on every page
 and look that shows the window. The same marks the amendment look already draws (D3016, D3018): nothing new invented.
+The drawing is approved as drawn (D3278) — the build matches its pictures. Look only (D3278): on Edit Schedule's typing
+list a removed line's row keeps its bullet, has no box and no ✕; a test names D3278.
 
-## The readings (the agent's, told to him on the page)
+## The readings (named on the page, settled by his go — D3278)
 1. An edited line is CHANGED (its new words coloured), not removed + added.
 2. A removed line keeps its place in the list: its bullet and the short mark (solid newest, dotted waiting), then the older
    dot (D2975, D3061 — every emptied place keeps its mark). A later amendment putting a line in that place replaces it.
