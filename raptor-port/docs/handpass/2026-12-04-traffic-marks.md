@@ -212,3 +212,21 @@ everything D3279 did not change (points 1, 3, 4, 5 of the rule); this round chec
 | R12 | The changes list and the pending list — agree | | — | — | |
 
 ## R2-4. The five sizing lines (§7.0)
+1. **Type of change:** E (the geometry of a kind of row: a 34px row becomes a 0-height place with a 6px dot, a 10px row
+   in the read list) and D (the dot drawn in two lists, on every face the window opens), touching the published record
+   (the dot's fill says out or waiting).
+2. **What only a walk could find here:** what the browser actually paints (which style rule wins on the ring — both
+   designers' rank 1; the unit test reads rule text only), what ✕ now moves on screen, the dot against the boxes, focus
+   ring, head and foot, runs and gaps at each size, his chosen drawing beside the build, a 125% desktop. The engine's
+   working-out is unchanged (57 window and engine tests green after main came in); the earlier walk's routes (round 1)
+   still hold for points 1, 3, 4, 5.
+3. **What the ledger says:** round 1 (D, B, G; FULL): one walker, about 1 h 45 min, about 300k tokens; 2 faults by the
+   walk, 3 by the code reads; its W10 lesson — an open reading's RECORD hid a fault (skill log Observation 1193) — is in
+   this brief.
+4. **The walk chosen:** Fable's D1–D19 and Astra's D1–D24, each blind, merged into X1–X22
+   (`docs/superpowers/briefs/2026-12-04-al-traffic-lines/dot-walk-brief.md`); two fresh Opus walkers (D2256, D16), each
+   in its own world on its own port, X1–X11 and X12–X22; P 402 WebKit touch and D 1536 Chromium, X14 on a Chromium started
+   at 125%; the frozen build `D:/rr/w281-9ae8891` (commit 9ae88912a). Carried by tests, not walked again: the engine's
+   pairing (`trafficmarks.test.ts`), the marks on changed lines (`traffic-marks.test.tsx` M1–M14), the frozen faces
+   (`frozen-traffic.test.tsx`).
+5. **After the walk:** the ledger's row — below, at the close.
