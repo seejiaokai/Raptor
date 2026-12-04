@@ -291,13 +291,18 @@ describe('publishing an AL (tfin B49 / B26)', () => {
     expect(alAttr('dn:0.0')).toContain('AL3')
   })
 
+  /* his seven ([AL-LOOK], D2619; AL2 stays orange D2738, AL5 stays green D2736), the try-out's swatches he tapped in;
+     AL7 and every later one share pink (D2619, D2982 — set aside D362's "AL7's orange") */
   it('AL colours follow the fixed sequence', () => {
-    expect(alColor(1)).toBe('#3BC6E8')
-    expect(alColor(3)).toBe('#3DE86B')
-    expect(alColor(4)).toBe('#FFFFFF')
-    expect(alColor(5)).toBe('#B388FF')   // purple
-    expect(alColor(6)).toBe('#FF7FC4')   // pink
-    expect(alColor(7)).toBe('#E5872B')   // orange
+    expect(alColor(1)).toBe('#F8F337')   // lemon
+    expect(alColor(2)).toBe('#FF9548')   // orange
+    expect(alColor(3)).toBe('#4FEBC8')   // mint
+    expect(alColor(4)).toBe('#D9B3FF')   // lilac
+    expect(alColor(5)).toBe('#3DE86B')   // green
+    expect(alColor(6)).toBe('#19AFFE')   // azure
+    expect(alColor(7)).toBe('#FF7FC4')   // pink
+    expect(alColor(8)).toBe('#FF7FC4')   // AL8 and later share AL7's pink
+    expect(alColor(12)).toBe('#FF7FC4')
   })
 
   it('every AL colour carries its own tag in dark ink', () => {

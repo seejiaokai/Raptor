@@ -952,6 +952,65 @@ async function flowY(p) {
   await p.keyboard.press('Escape'); await sleep(400); await closeAll(p)
 }
 
+/* ---- chat 261: the readings of the plan's section 8 (R1, R3–R6) and the stop at 20 files, the parts no earlier picture
+   shows — `--only r`. R4: Approvals for an admin with his D3218 foot, look only. R5: the Inputs list's "No document" beside
+   a paperclip. R1 and R6: Ranger, a member, on a day of his own with nothing on it — "Add", then a file picked (the
+   paperclip and 1, no file window, no bid yet), then the leave tapped. 20: his 23 Dec bid's button drawn reading 20. ---- */
+async function flowR(ctx, p) {
+  const T = 'r'
+  await step('r4 approvals, an admin', async () => {
+    await toWar(p); await press(p, '[data-testid="lw-tab-approvals"]'); await sleep(1200)
+    const AL = '[data-testid^="appr-line-"]'
+    const lines = await numberLines(p, AL, '.appr-clip', { only: ['21 Dec', '22 Dec', '23 Dec'] }); note(T, 'approvals order: ' + JSON.stringify(lines))
+    await shot(p, `${T}4-01-approvals`, ['[data-flow]'], { all: true }); await mark(p, [])
+    await openK(p, AL, '.appr-clip', 1)
+    const v = await vfacts(p); note(T, 'approvals window ' + JSON.stringify(v))
+    const n = +((v.count.match(/of (\d+)/) || [])[1] || 1)
+    await gTitle(p, await whoOf(p)); await foot2(p, { row1: null, file: { k: 1, n }, nav: { k: 1, n: lines.n } })
+    await mark(p, [['#docViewPop .g-foot', '1']]); await shot(p, `${T}4-02-window`, [VIEW]); await mark(p, [])
+    await closeViewer(p); await press(p, '[data-testid="lw-tab-grid"]'); await sleep(800)
+  })
+  await step('r5 the Inputs list', async () => {
+    await toList(p)
+    const got = await p.evaluate(([line, clip]) => {
+      const ls = [...document.querySelectorAll(line)].filter(l => l.getBoundingClientRect().height > 0)
+      const a = ls.find(l => l.textContent.includes('Brother wedding')), b = ls.find(l => l.textContent.includes('Family day'))
+      if (a) { a.scrollIntoView({ block: 'center' }); a.dataset.r5 = 'a'; a.querySelector(clip)?.setAttribute('data-r5c', '1') }
+      if (b) { b.dataset.r5 = 'b'; b.querySelector('.in-nodoc, .icard-nodoc')?.setAttribute('data-r5n', '1') }
+      return { a: !!a, b: !!b, words: b?.querySelector('.in-nodoc, .icard-nodoc')?.textContent || null }
+    }, [LINE, CLIP])
+    note(T, 'list ' + JSON.stringify(got)); await sleep(300)
+    await mark(p, [['[data-r5c]', '1'], ['[data-r5n]', '2']])
+    /* the numbers moved clear of the words they point at ("No document" lost its first letters under the 2) */
+    await p.evaluate(() => document.querySelectorAll('.cd-tag').forEach(t => { t.style.left = (parseFloat(t.style.left) - 14) + 'px'; t.style.top = (parseFloat(t.style.top) - 6) + 'px' }))
+    await shot(p, `${T}5-01-list`, ['[data-r5]'], { all: true }); await mark(p, [])
+  })
+  const m = await ctx.newPage(); CUR = m; m.setDefaultTimeout(10000)
+  await signIn(m, 'us', 'us'); await style(m); await toWar(m)
+  const W = '[data-testid="bid-picker"]', DAY = '2026-12-29'
+  await step('r1 a new bid', async () => {
+    await tap(m, RAN, DAY)
+    note(T, 'empty day window: ' + JSON.stringify(await m.evaluate(s => (document.querySelector(s)?.textContent || '').replace(/\s+/g, ' ').slice(0, 200), W)))
+    await oneButton(m); await mark(m, [[`${W} .d1-btn`, '1']]); await shot(m, `${T}1-01-empty-day`, [W]); await mark(m, [])
+    await m.locator(`${W} .docfield input[type=file]`).first().setInputFiles(F.one('ranger 29')); await sleep(600)
+    note(T, 'file window open after the pick: ' + await viewerUp(m))
+    await oneButton(m); await mark(m, [[`${W} .d1-btn`, '1'], [`${W} [data-testid="bid-LL"]`, '2']]); await shot(m, `${T}1-02-file-held`, [W]); await mark(m, [])
+    await press(m, `${W} [data-testid="bid-LL"]`); await sleep(900); await closeAll(m)
+    await tap(m, RAN, DAY)
+    note(T, 'after the tap: ' + JSON.stringify(await m.evaluate(s => (document.querySelector(s)?.textContent || '').replace(/\s+/g, ' ').slice(0, 200), W)))
+    await oneButton(m); await mark(m, [[`${W} .d1-btn`, '1']]); await shot(m, `${T}1-03-placed`, [W]); await mark(m, [])
+    await closeAll(m)
+  })
+  await step('r20 the button at 20 files', async () => {
+    await tap(m, RAN, '2026-12-23')
+    await oneButton(m)
+    await m.evaluate(s => { const sp = document.querySelector(`${s} .d1-btn span`); if (sp) sp.textContent = '20' }, W)
+    await mark(m, [[`${W} .d1-btn`, '1']]); await shot(m, `${T}20-01-twenty`, [W]); await mark(m, [])
+    await closeAll(m)
+  })
+  await m.close()
+}
+
 const browser = await PW.chromium.launch()
 const ctx = await browser.newContext(PHONE
   ? { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
@@ -976,13 +1035,14 @@ try {
   if (want('w')) await step('w history', () => flowW(p))
   if (want('x')) await step('x edit input from the war', () => flowX(p))
   if (want('y')) await step('y drag window', () => flowY(p))
+  if (ONLY && ONLY.includes('r')) await flowR(ctx, p)   /* chat 261: only when asked for by name */
   await p.close()
   if (want('f6') || want('f7')) await flowMember(ctx)
   console.log('\nDONE')
 } catch (e) { console.log('FAILED', String(e.message || e).split('\n')[0]) }
 finally {
   /* a run of only f9 (chat 248) writes its own facts and measure files, so the full run's stay as they were */
-  const SUF = ONLY && ONLY.length === 1 && /^f(9|10)$/.test(ONLY[0]) ? '-' + ONLY[0] : ONLY && ONLY.every(k => /^[uvwxy]$/.test(k)) ? '-uvxy' : '' /* f10: chat 252, the same; u v x y: chat 257 */
+  const SUF = ONLY && ONLY.length === 1 && /^f(9|10)$/.test(ONLY[0]) ? '-' + ONLY[0] : ONLY && ONLY.every(k => /^[uvwxy]$/.test(k)) ? '-uvxy' : ONLY && ONLY.length === 1 && ONLY[0] === 'r' ? '-r' : '' /* f10: chat 252, the same; u v x y: chat 257; r: chat 261 */
   writeFileSync(path.join(IMG, `facts-${DEV}${SUF}.json`), JSON.stringify({ pics, notes, errs }, null, 1))
   /* the measure (chat 245): within each flow the window and Next stay put on the screen at every step */
   const byFlow = {}; for (const x of NEXTS) (byFlow[x.flow] ||= []).push(x)

@@ -426,6 +426,18 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
 .signedln .sl-n i{font-style:normal;font-family:'Barlow Condensed','Inter Tight',sans-serif;font-weight:700;font-size:9.5px;
   letter-spacing:.06em;color:var(--ink-3);margin-right:4px}
 @media (max-width:820px){.signedln .sl-n i{display:none}.signedln{gap:3px 7px}}
+/* THE "CHANGED IN" LINE ([AL-LOOK] step 5, his D2619, D2982; html.ts changedInHTML) — the try-out's key
+   (docs/mock/2026-11-26-al-colours/src/looks.css .alx-key): one slim line under the Signed line, each amendment in its
+   colour and drawn as its marks are — the newest underlined solid, "waiting" dotted, the earlier ones colour only, the
+   line 1px at offset 0 as on the words. It wraps inside the day on a phone, an entry never breaking mid-word. Its left
+   inset is the Signed line's own 15px (the try-out drew 12px; the 3px is the one departure, so the two lines start
+   together). On the board it heads the sign strip with the Signed line. */
+.alkey{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:5px 15px 6px;
+  font:700 10px/1.2 'Barlow Condensed','Inter Tight',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.alkey .alk{color:var(--alc);letter-spacing:.05em;white-space:nowrap}
+.alkey .alk.nw{text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+.alkey .alk.w{text-decoration:underline dotted var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+.board-sign .alkey{padding:0 0 7px}
 .verchip.draft{color:var(--ink-3);background:transparent;border:1px dashed var(--edge-2);font-weight:700}
 /* THE "NOT YET SIGNED" MARKER (published-schedule flagging, §6): a small amber pill
    in the day head, shown to EVERYONE on a published day whose live working copy
@@ -665,6 +677,10 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
    the `.dragover` cell mark is the drag's own feedback. `body:not(.tdrag)` is
    a descendant-named rule, so toggling the marker restyles nothing itself
    (css-invalidation.test.ts). */
+/* a seat an amendment emptied, read-only ([AL-LOOK], his D2975, D3010; html.ts slotCell): the small empty place
+   (04-pucks-sections.css span.algone) takes the cockpit seat's own width here, as Edit Schedule's "+ FCP" box does, so
+   the man left in the other seat stays in his column and the corner mark sits on the emptied place, never on him */
+.acrow .seat.algone{width:var(--puck-w);flex:0 0 var(--puck-w)}
 body:not(.tdrag) .acrow .seat.empty-slot:hover{border-color:var(--accent);color:var(--accent)}
 .page.editing .acrow .seat[data-slot]{cursor:pointer}
 body:not(.tdrag) .page.editing .acrow .seat[data-slot]:hover .puck{outline:2px solid var(--accent);outline-offset:1px}

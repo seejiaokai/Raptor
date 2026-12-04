@@ -1,0 +1,31 @@
+A25/S31 — A PAGE TAB WITH THE WINDOW OPEN
+  View-only issued, WAVE 1: OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B] boxes=0 01-VI-open.png
+  pressed Inputs by the top bar tab → window closed; at {"page":"inputs","week":"Jul 13","board":true,"sbday":null,"mon":"Jul 13 · Today"} 02-after-inputs.png
+  back on View-only → window closed 03-back-on-view.png
+  WAVE 2's Traffic → OPEN "Traffic · WAVE 2" [ORIG TWO] boxes=0 04-VI-wave2.png
+A25/S31 — THE WEEK WITH THE WINDOW OPEN
+  window open (veil from 57); the "Jul 20" chip is NOT on screen (y -637) — the week row scrolled away with the day
+  pressed where the week's "›" sits (1418,836) → window closed; at {"page":"viewsched","week":"Jul 13","board":true,"sbday":null,"mon":"Jul 13 · Today"} 05-after-week-arrow-press.png
+  pressed "Jul 20" → at {"page":"viewsched","week":"Jul 20","board":true,"sbday":null,"mon":"Jul 20"}; window closed 06-week-jul20.png
+  Jul 20 Monday WAVE 1's Traffic → OPEN "Traffic · WAVE 1" [] boxes=0; the button carries a version: null 07-jul20-traffic.png
+  back to Jul 13 → {"page":"viewsched","week":"Jul 13","board":true,"sbday":null,"mon":"Jul 13 · Today"}; window closed
+  pressed where the calendar button sits (20,65) → window closed; opened [] 08-after-calendar-press.png
+A25 — HIDDEN AND SHOWN AGAIN
+  another tab in front (this tab: visible), 6 s, back → window OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B] boxes=0 09-after-hidden.png (the app's idle time is longer than this walk can wait — recorded only)
+A25 — THE BOARD'S DAY CONTROLS
+  board Monday WAVE 1: OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] boxes=3 10-board-open.png
+  pressed the board's day chip "Tue 14" → window closed; board {"page":"editsched","week":"Jul 13","board":true,"sbday":1,"mon":"Jul 13 · Today"} 11-board-after-daychip.png
+  the same-place wave on the new day (1|0) → OPEN "Traffic · WAVE 1" [] boxes=0 12-board-newday-traffic.png
+A26 — MEMBER VIEW AND SIGN-OUT
+  Edit Schedule live: OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] boxes=3
+  pressed the name badge → window closed; at {"page":"viewsched","week":"Jul 13","board":true,"sbday":null,"mon":"Jul 13 · Today"}; badge now "SABER · MEMBER" 13-after-badge.png
+  member view, View-only issued WAVE 1 → OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B] boxes=0 14-member-view-traffic.png
+  badge again → "SABER · ADMIN"
+  admin again, Edit Schedule live → OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] boxes=3
+  top bar Logout pressed with the editing window open → sign-in shown: true; window closed 15-after-logout.png
+  signed in as Ranger → at {"page":"viewsched","week":"Jul 13","board":true,"sbday":null,"mon":"Jul 13 · Today"}; window closed 16-ranger-in.png
+  Ranger, View-only issued WAVE 1 → OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B] boxes=0 17-ranger-traffic.png
+  Ranger, working draft WAVE 1 → OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] boxes=0 18-ranger-working.png
+  Ranger: Edit Schedule tab shown: false
+  admin signed in again, Edit Schedule live → OPEN "Traffic · WAVE 1" [AL1 ONE | ORIG ONE B | DRAFT ONE] boxes=3 19-admin-again.png
+errors: []
