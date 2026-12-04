@@ -3388,7 +3388,8 @@ function unitRowViolation(env: CommitEnvelope): string | null {
      squadron starting on a colour of its own, no two alike", D2731 Q3c "one starting colour on every screen";
      docs/data-model.md §11, the Unit row — together, D200). The bell's starting colours are read from each squadron's
      slot (state/sqncolour.ts), written once by the door that makes it (units.ts addUnit). Judged before against after,
-     by the one pure rule (units-model.ts slotBreach): no two squadrons kept on one slot, and no squadron standing on
+     by the one pure rule (units-model.ts slotBreach): no two squadrons put on one slot (a pair already stored so
+     before the command is not its doing, and blocks nothing — fix round 1 of chat A282), and no squadron standing on
      both sides reading another slot than it did — for anyone, a master admin's hand-made command and a restore too: who
      may write a squadron's row at all is the WHO check above, and this is not a matter of who. A squadron's NUMBER is
      judged by its shape alone and is a master admin's to change; its slot is not, because a slot that moves is a colour

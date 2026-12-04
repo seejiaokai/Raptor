@@ -105,7 +105,8 @@ export function validUnit(v: any, key?: string): Unit | null {
      ids are only sorted here, never parsed. Two rows kept on one slot (the gate refuses it) still read apart: the later
      id is read as having none.
    - nextSlot — what the door writes on a squadron it makes: the lowest slot no squadron reads.
-   - slotBreach — THE GATE'S RULE, before a command against after it: no two squadrons KEPT on one slot, and no squadron
+   - slotBreach — THE GATE'S RULE, before a command against after it: no two squadrons newly KEPT on one slot (a pair
+     that already stood so before the command is not its doing — said at the function), and no squadron
      standing on both sides reading another slot than it did. So a slot is only ever given to a NEW squadron, and nothing
      — a hand-made command, a master admin's too — shifts the colour a standing squadron starts on. WHY IT CAN NEVER
      SHIFT LATER: a row's read slot depends only on the kept slots and on which slotless rows stand; a kept slot never
@@ -142,13 +143,22 @@ export function nextSlot(r: { units: readonly Unit[] }): number {
   while (held.has(n)) n++
   return n
 }
+/* ONLY A CLASH THE COMMAND ITSELF MAKES (chat A282's fix round 1 — the Opus reader's finding 3). The first half used to
+   refuse on ANY two squadrons kept on one slot after the command. A pair that stood before it is not the command's
+   doing: once a shared store lets two devices' "+ New squadron" both land on one slot (each read "the lowest nobody
+   holds" from its own rows), every later command touching a squadron's row — every "+ New squadron" — would have been
+   refused for good. So a pair is a breach only where the two were not BOTH kept on that slot before; a third squadron
+   written onto a clashing slot still is one (it was not there before). The stored pair meanwhile reads apart (slotsIn:
+   the later id as having none), and the second half below still holds every standing squadron's reading still. */
 export function slotBreach(before: { units: readonly Unit[] }, after: { units: readonly Unit[] }): string | null {
+  const keptWas = new Map<string, number>()
+  for (const u of before.units) if (validSlot(u.slot)) keptWas.set(u.id, u.slot)
   const kept = new Map<number, string>()
   for (const u of after.units) {
     if (!validSlot(u.slot)) continue
     const other = kept.get(u.slot)
-    if (other != null) return `two squadrons on one starting slot (${other}, ${u.id})`
-    kept.set(u.slot, u.id)
+    if (other == null) { kept.set(u.slot, u.id); continue }
+    if (keptWas.get(other) !== u.slot || keptWas.get(u.id) !== u.slot) return `two squadrons on one starting slot (${other}, ${u.id})`
   }
   const was = slotsIn(before), now = slotsIn(after)
   for (const [id, s] of was) { const n = now.get(id); if (n != null && n !== s) return `a squadron's starting slot changed (${id})` }

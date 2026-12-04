@@ -14,7 +14,11 @@ the seeds; a row saved before slots never refused or shifted). **Changed:** `src
 that rule), `src/state/units-model.ts` (why a slot can never shift, as it now holds), `src/state/msq-s3-slots.test.ts`
 (two pins of a slotless row saved corrected), `src/state/reshape-piece-c-doors.test.ts` (its hand-made squadrons write a
 slot), `src/boot.test.ts` (a shared store's first squadron is written with slot 1); `docs/data-model.md` (§Unit, §11)
-and `docs/data-schema.md` say when a slot may be absent and its cap of 9,999.
+and `docs/data-schema.md` say when a slot may be absent and its cap of 9,999. **A slot clash already stored blocks no
+later command (the Opus reader's finding 3). New:** `src/state/msq-s3-slot-clash.test.ts` (the pure rule and, with a
+clash planted in the saved rows, "+ New squadron" with its Undo and Redo, a rewrite, a third onto the slot refused; a
+pin for the database step). **Changed:** `src/state/units-model.ts` (`slotBreach` blames only a pair the command
+makes), `docs/data-model.md` §11.
 
 5 Dec 26 on `claude/msq-s3-bell-282` (chat A282 — the bell section, [MSQ-S3-BELL], his D2731: steps BL0 and BL1).
 **New:** `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md` (step 0, his D2728: a fresh Fable's read of
