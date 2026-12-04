@@ -23,7 +23,8 @@
    of lines left exactly as they were, in order — of the runs that long, the one leaving the fewest lines added or
    removed, so an old line is kept unmatched only when it must be (ties: a new line is passed over before an old one). Between two such lines, the old lines no longer there and the new lines not
    there before are paired off in order: each pair is ONE edited line (changed, its new words marked — never a removal
-   and an addition); between two kept lines a new line with no old line left to pair fills a removed line's kept place
+   and an addition); wherever a kept line follows (between two kept lines, or above the first — the round 2 code read,
+   Astra) a new line with no old line left to pair fills a removed line's kept place
    there (the later mark replaces the older one); at the list's end it is added AFTER the kept places — Add row only
    appends, and the approved drawing keeps AL1's removed helo above AL2's added trainer (the fresh Opus M1, Astra F2);
    an old line left over is removed, its place kept with this step's mark. A line carried over keeps the amendment that
@@ -79,7 +80,8 @@ export function trStep(prev: TrEntry[], next: string[], seq: number): TrEntry[] 
     let oldsLeft = seg.filter(e => !('gone' in e)).length
     for (const e of seg) {
       if ('gone' in e) {
-        /* a kept place is filled only between two kept lines, and only by a new line no old line here still needs —
+        /* a kept place is filled only where a kept line follows it (between two kept lines, or above the first), and only
+           by a new line no old line here still needs —
            taken in order, so the lines stay in the order the list has them */
         if (between && news.length - ni > oldsLeft) out.push({ text: news[ni++], seq })
         else out.push(e)
