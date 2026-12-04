@@ -2550,3 +2550,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The walk brief told the walker that the swap / equal-lines convention was an open reading to RECORD, never PASS or FAIL. The walker met "the first of two equal lines edited reads as a line added and one removed" and recorded it. A blind code reader later showed it broke the build's own stated rule (an old line left unmatched only when it must be) and a settled reading (an edited line is changed) — a must-fix that had sat in the walk's RECORD column.
 **Suggested improvement:** In the brief, an open reading's scenarios still get two checks before RECORD: does the result follow the rule the build states for itself (its code comment or plan), and does it contradict any settled ruling or reading? Either fails → FAIL; only a result that follows both and differs only in the open choice is RECORD.
 **Principle:** Marking a question "for the owner to decide" should cover only the open choice itself; the scorer must still test the result against every rule that is already settled, or the open question becomes a hiding place for ordinary faults.
+
+### Observation 1201: A layout shift measured inside its window missed that the centred window moved everything
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** chat 277, [AL-MARK-GAPS] traffic part — retaking his look's pictures; numbered past 1200, the highest on any open branch
+**Skill:** New skill candidate: walk-scripts (raptor-port/docs/walk-scripts.md, the walker's measuring steps)
+**Type:** open-source
+**Phase/Area:** measuring whether a press moves things on screen
+
+**Issue:** The walk recorded "pressing the cross moves the rows below, Add row and Done down 8px" from rows measured relative to the window. Measured in screen coordinates, the window grows 8px and, being centred, re-centres: every row moves 4px, those above the press up and those below down. So "nothing beside the press moves" was broken above the press too. The finding went to the owner's look page with the wrong picture of the cost until it was re-measured.
+**Suggested improvement:** In the walk-scripts guide's measuring steps: a "does it move under the finger" check records the screen position (getBoundingClientRect y) of the pressed control's neighbours above and below, the container's top and the foot buttons, before and after, never offsets inside a crop anchored to the container.
+**Principle:** Judge movement in the frame the user's finger lives in, the screen, not the frame of the container; a centred or auto-sized container turns a growth below into a shift everywhere.

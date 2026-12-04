@@ -113,6 +113,11 @@ again (W15), "Load onto working copy" and a plan switch with Undo / Redo (W21, W
 `docs/img/handpass/2026-12-04-traffic-marks/walk/` — about 790, named by scenario and device (`W<n>-P-…` iPhone size,
 `W<n>-D-…` desktop, `RW-…` the re-walk on the fixed build). The ones the host opened to decide: RW-W6b-P-1-undo-noblur,
 RW-W1-P-B-edit (beside drawing/phone-B-edit-proposed), RW-W17-P-branch-typing and -afterX.
+His look's pictures, retaken by chat 277 on the current build (after fix 2 and F1–F3, 4 Dec 26) through the app's controls,
+iPhone size (3x) and desktop, no error: `docs/img/handpass/2026-12-04-traffic-marks/look/` (`scripts/handpass/traffic-marks/tm-look.mjs`),
+each iPhone one opened by the host; that set on his page `docs/mock/2026-12-04-traffic-look/` (points a–e, and S13 as f).
+The rows read as the walk recorded them. RW-W17 measured on screen (`tm-look-e.mjs`, P and D alike): ✕ on the tanker grows
+the window 8px and, the window centred, moves every row 4px — those above the press up, those below and Add row down.
 
 ## 10. Errors seen
 None: no console error, page error or failed request in any run, on either build or either device.
