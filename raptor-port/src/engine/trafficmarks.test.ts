@@ -99,6 +99,21 @@ describe('trStep — what one comparison of two lists reads (the fresh Opus S1, 
   it('Add row\'s ready-made words twice, the second edited: one changed line, no removed place', () => {
     expect(show(trStep(base('A', 'P', 'P'), ['A', 'P', 'Q'], 1))).toEqual(['A@o', 'P@o', 'Q@1'])
   })
+  /* the fresh Opus code read's F1 (4 Dec 26): with equal lines the run kept matched the first old line to the SECOND
+     new one, so editing the first read as a line added and a line removed — a removed place nobody made, on the
+     published record for good, against reading 1 (an edited line is changed) and the rule above (an old line left
+     unmatched only when it must be); the walk met it too (W10, Astra S07) */
+  it('Add row\'s ready-made words twice, the FIRST edited: one changed line, no removed place', () => {
+    expect(show(trStep(base('A', 'P', 'P'), ['A', 'Q', 'P'], 1))).toEqual(['A@o', 'Q@1', 'P@o'])
+    expect(show(trStep(base('P', 'P'), ['Q', 'P'], 1))).toEqual(['Q@1', 'P@o'])
+    expect(show(trStep(base('P', 'P', 'P'), ['P', 'Q', 'P'], 1))).toEqual(['P@o', 'Q@1', 'P@o'])
+  })
+  it('one of two equal lines edited, then put back: nothing left marked removed', () => {
+    let e = trStep(base('A', 'A'), ['X', 'A'], 1)
+    expect(show(e)).toEqual(['X@1', 'A@o'])
+    e = trStep(e, ['A', 'A'], 2)
+    expect(show(e)).toEqual(['A@2', 'A@o'])
+  })
   it('one of two equal lines removed: one place kept, after the line left (whichever ✕ was pressed — a known limit)', () => {
     expect(show(trStep(base('A', 'P', 'P'), ['A', 'P'], 1))).toEqual(['A@o', 'P@o', '-@1'])
   })

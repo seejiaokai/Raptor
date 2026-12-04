@@ -249,14 +249,24 @@ export function AirPop() {
      edit a wave nobody is looking at. A page or week change closes it too (pops.ts AIRKEY_NAV) — the keys' own route
      to a page tab, or an undo that lands on another page. The machinery is shared with the three windows that took the same
      way on his D1645 (5 Nov 26): ui/barfree.ts useBarFree. */
-  useBarFree(popRef, open, () => { setAirKey(null); notify() })
+  /* EVERY WAY OUT SAVES THE LINE BEING TYPED FIRST (the fresh Opus code read's F3, 4 Dec 26): on his iPhone a tapped
+     button takes no keys and the box the window takes away fires no blur, so a line typed and closed straight away — by
+     Done, ✕, a tap outside, a bar button, Escape — was never committed: its words sat in the day with no change recorded
+     (the Traffic button plain, no Undo step, nothing saved until another change), while the lines, worked out from the
+     day (D3278), showed it waiting. The box is let go first, so its own blur commits it (airEdit) as on a desktop. */
+  const closeAir = () => {
+    const a = document.activeElement as HTMLElement | null
+    if (a && bodyRef.current?.contains(a) && a.closest('[data-airi]')) a.blur()
+    setAirKey(null); notify()
+  }
+  useBarFree(popRef, open, closeAir)
   /* ESCAPE CLOSES IT, AND ONLY IT ([VEILED-WINDOWS-BAR], 3 Nov 26 — ui/sheetfocus.ts useEscWindow): it holds no keys, so
      Escape used to do nothing with it up — over the Scheduler Board the board waits for it (boardescape.ts overBoard). A
      line being typed is saved first by its own blur (airEdit), as a press on ✕ saves it; the keys go back to the Traffic
      button that opened it. */
-  useEscWindow(popRef, open, () => { setAirKey(null); notify() })
+  useEscWindow(popRef, open, closeAir)
   if (!open) return <div className="airpop" id="airpop" hidden />
-  const close = () => { setAirKey(null); notify() }
+  const close = closeAir
   const admin = airEditable()
   return (
     <div className="airpop" id="airpop" ref={popRef} role="presentation" onClick={e => { if (clickedOutside(e, 'airpop')) close() }}>

@@ -18,8 +18,8 @@
    HOW ONE STEP IS READ (D3278 points 1 and 2; what one comparison cannot tell apart is READING D3278 — Astra F4). Whole lines, compared
    exactly as the book compares the list (restore.ts dayKeys `tr:` — no trimming, no case folding), so the button and the
    lines never disagree on whether something changed. The list before and the list after are lined up by the longest run
-   of lines left exactly as they were, in order (ties: a new line is passed over before an old one, so an old line is
-   kept unmatched only when it must be). Between two such lines, the old lines no longer there and the new lines not
+   of lines left exactly as they were, in order — of the runs that long, the one leaving the fewest lines added or
+   removed, so an old line is kept unmatched only when it must be (ties: a new line is passed over before an old one). Between two such lines, the old lines no longer there and the new lines not
    there before are paired off in order: each pair is ONE edited line (changed, its new words marked — never a removal
    and an addition); between two kept lines a new line with no old line left to pair fills a removed line's kept place
    there (the later mark replaces the older one); at the list's end it is added AFTER the kept places — Add row only
@@ -35,18 +35,27 @@ import { verSeq } from './verid'
    Original) or a removed line's kept place (the amendment that removed it) */
 export type TrEntry = { text: string, seq: number | null } | { gone: true, seq: number }
 
-/* the longest run of equal lines, in order: pairs of [index in a, index in b] */
+/* the longest run of equal lines, in order: pairs of [index in a, index in b]. Of the runs that long, the one leaving
+   the fewest lines added or removed — an old and a new line left over side by side read as ONE edited line (cost 1),
+   an added or a removed line cost 1 each. With equal lines the plain longest run could match the first old line to the
+   second new one, so the first line edited read as one added and one removed — a removed place nobody made (the fresh
+   Opus code read's F1, 4 Dec 26; the walk's W10). Each kept line outweighs every edit (BIG), so the run stays the
+   longest. Walked from the top: a kept line first, then an edited one, then a new line passed over before an old one —
+   the swap reads as before (READING D3278). */
 function lcsPairs(a: string[], b: string[]): Array<[number, number]> {
-  const n = a.length, m = b.length
-  const L: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0))
+  const n = a.length, m = b.length, BIG = n + m + 1
+  const S: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0))
+  for (let j = 0; j <= m; j++) S[n][j] = -(m - j)
+  for (let i = 0; i <= n; i++) S[i][m] = -(n - i)
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
-    L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1])
+    S[i][j] = Math.max(a[i] === b[j] ? BIG + S[i + 1][j + 1] : -Infinity, -1 + S[i + 1][j + 1], -1 + S[i][j + 1], -1 + S[i + 1][j])
   const out: Array<[number, number]> = []
   let i = 0, j = 0
   while (i < n && j < m) {
-    if (a[i] === b[j]) { out.push([i, j]); i++; j++ }
-    else if (L[i + 1][j] > L[i][j + 1]) i++
-    else j++
+    if (a[i] === b[j] && S[i][j] === BIG + S[i + 1][j + 1]) { out.push([i, j]); i++; j++ }
+    else if (S[i][j] === -1 + S[i + 1][j + 1]) { i++; j++ }            // an edited line: paired in its stretch
+    else if (S[i][j] === -1 + S[i][j + 1]) j++
+    else i++
   }
   return out
 }
@@ -124,12 +133,19 @@ export function trafficRows(di: number, ver: string | null, rid: any, gi: number
   /* the issued versions up to the one on screen, oldest first (dayVersions: 'live', the Original, then each AL by seq) */
   const ids = (dayVersions(di) as any[]).filter(v => v !== 'live' && verSeq(String(v)) <= newest)
   if (!ids.length || verSeq(String(ids[0])) !== 0) return null
+  /* a version without the wave carries nothing of it forward: the wave was not there, so its lines were not removed,
+     and where it appears again (an older version loaded, a saved plan switched in — the wave keeps its hidden id) every
+     line is new at that step, never kept places above the same lines added (the fresh Opus code read's F2) */
   let entries: TrEntry[] = []
+  let absent = false
   for (let k = 0; k < ids.length; k++) {
     const sn: any = daySnapOf(di, ids[k])
     if (!sn || !sn.d) return null
-    const lines = linesOf(waveIn(sn.d, rid, gi))
-    entries = k === 0 ? lines.map(t => ({ text: t, seq: null })) : trStep(entries, lines, verSeq(String(ids[k])))
+    const w = waveIn(sn.d, rid, gi)
+    if (!w) { entries = []; absent = true; continue }
+    const lines = linesOf(w), seq = verSeq(String(ids[k]))
+    entries = k === 0 ? lines.map(t => ({ text: t, seq: null })) : absent ? lines.map(t => ({ text: t, seq })) : trStep(entries, lines, seq)
+    absent = false
   }
   let waiting: number | null = null
   if (ver == null) { waiting = +nextSeq(di); entries = trStep(entries, shown.map(x => String(x)), waiting) }

@@ -32,7 +32,8 @@ import { commitSetDayApproved, commitPublishALDay } from '../state/sched-commit'
 import { setDayPreview, toggleViewWork } from '../state/view'
 import { setAirKey, AIRKEY } from './pops'
 import { installGlobalUndo } from '../state/undo-wire'
-import { dayDrafts, draftDup } from '../engine/drafts'
+import { dayDrafts, draftDup, loadVersionToWorkingCopy } from '../engine/drafts'
+import { verSeq } from '../engine/verid'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -237,5 +238,45 @@ describe('[AL-MARK-GAPS] traffic — each changed line inside the Traffic window
     await act(async () => { notify() })
     expect(rows()[0], 'still plain on the next repaint while a box has the keys').toBe(`${K}|`)
     b1.blur(); await closeAir()
+  })
+  /* the fresh Opus code read's F2 (4 Dec 26): a version without the wave read as an empty list, so a wave taken off by
+     one amendment and brought back later (an older version loaded, a saved plan switched in — the wave keeps its hidden
+     id) wore every old line as a removed place above the same lines marked new — the plan's rule is "a wave absent from
+     a version is all-new when it appears" */
+  it('M13 — a wave taken off by one amendment and brought back: its lines all new, no removed places', async () => {
+    const tg = flyWave(THU), rid = DAYS[THU].waves[tg].rid
+    expect(DAYS[THU].waves[tg].traffic).toEqual([K, H])
+    await asAdmin(); await goPage('editsched')
+    await click($(`#eWeek .day[data-day="${THU}"] .dt.sb-open`))
+    await click($(`#sbBoard [data-gdel="${THU}.${tg}"]`))
+    await click($('#sbDone'))
+    await publish(THU, false)                                       // AL1 goes out without the wave
+    const orig = (dayVersions(THU) as any[]).find(v => v !== 'live' && verSeq(String(v)) === 0)
+    await act(async () => { loadVersionToWorkingCopy(THU, orig); notify() })
+    const back = DAYS[THU].waves.findIndex((w: any) => w && w.rid === rid)
+    expect(back, 'the wave is back, its hidden id kept').toBeGreaterThanOrEqual(0)
+    expect($(`#eWeek [data-air="${THU}|${back}"]`).dataset.aln, 'the button agrees: waiting to go out as AL2').toBe('2')
+    await openAir('eWeek', THU, back)
+    expect(rows()).toEqual([`${K}|n2`, `${H}|n2`])
+    await closeAir()
+  })
+  /* the fresh Opus code read's F3 (4 Dec 26; older than D3278, made visible by it): on his iPhone a tapped Done takes no
+     keys and the box it closes fires no blur, so a line typed and closed straight away was never committed — its words
+     sat in the day with no change recorded (the button plain, no Undo step, nothing saved until another change), while
+     the lines, worked out from the day, now showed it waiting */
+  it('M14 — Done pressed while a box still has the keys: the line is committed, the button and the lines agree', async () => {
+    await publish(THU, false)                                       // AL2 out: nothing waiting on Thursday
+    const tg = DAYS[THU].waves.findIndex((w: any) => w && (w.traffic || []).length === 2)
+    await asAdmin(); await goPage('editsched'); await openAir('eWeek', THU, tg)
+    expect($(`#eWeek [data-air="${THU}|${tg}"]`).dataset.aln, 'nothing waiting to start').toBeUndefined()
+    const b = $('#airBody [data-airi="0"]') as HTMLInputElement
+    b.focus(); b.value = K + ' Y'
+    await act(async () => { b.dispatchEvent(new Event('input', { bubbles: true })) })
+    await click($('#airDone'))                                      // the keys never left the box
+    expect(AIRKEY, 'the window closed').toBe(null)
+    expect($(`#eWeek [data-air="${THU}|${tg}"]`).dataset.aln, 'the button: waiting to go out as AL3').toBe('3')
+    await openAir('eWeek', THU, tg)
+    expect(rows()[0]).toBe(`${K} Y|n3`)
+    await closeAir()
   })
 })
