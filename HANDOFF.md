@@ -20,6 +20,41 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/msq-b1-rest-282 -->
+### CHAT A282 — THE NIGHT OF 5 DEC 26 (Fable 5.2, high — checked; `/overnight 12`, his message names the work; started 00:44 MPST, clock read) — the multi-squadron batch's overnight builder: a CENSUS of what is left of batch 1's second half, then only the READY pieces built — verify before use
+- After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
+- **His message (00:43, the night's work in his words):** a census of what is left of batch 1's second half — the guard
+  rail, the bell, the screens and the FULL check, every open fault list — each marked done, needs his answer, or ready
+  to build, with the evidence; then build only the ready ones, red first, each with its bug check by its tier; park
+  every question for the morning. **Limits he set:** no Admin → Users files (chat A278 has `ui/UsersPanel.tsx` and its
+  filter tests); ask the coordinator (C280) before bringing `main` into the batch or taking any lock; merge nothing
+  into `main`. Rulings range D3323–D3330. Morning report: the census with a % done, what was built and checked, the
+  questions.
+- **Branch:** `claude/msq-b1-rest-282`, cut from the batch `origin/claude/msq-b1-screens-135` at `c9bfd9e7e`, never
+  tracking `main` (push by explicit refspec only). No pull request tonight — a branch cut from an unmerged branch gets
+  none (the overnight guide); the morning report offers it to the batch's pull request 826. The worktree is
+  `.claude/worktrees/plan-banner-241-479b24`, its `raptor-port/node_modules` a junction to the main folder's (unlink
+  it before removing the worktree).
+- **The night's jobs, in order:** (1) the census — five read-only Opus helpers gather the evidence by area (the guard
+  rail; Admin → Users; the bell, the screens, the posting sheet and the FULL check; the fix reads' fault lists; the
+  smaller open items), the host checks every "ready to build" row itself before anything is built on it; written to
+  `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-census.md`. (2) The ready pieces, one at a time, red first,
+  each with its bug check by its tier — listed here once the census names them. (3) The morning report.
+- **Low or Medium:** Medium for the census's reading (five readers at once — nothing in the app changes); the builds
+  one at a time. He was not asked: his message named the work and left no question open (the guide's own rule).
+  **Then his own word, relayed by the coordinator at about 00:55 (typed in C280's chat — "they are overnight 12 low /
+  actually medium"): MEDIUM.** The coordinator's other lines of that minute: chat A278 brings `main` (pull request
+  895) into the batch — this chat takes the batch in only when told; A278 also draws (does not build) filter-clearing
+  for the Inputs, Quals, Logic and Balances pages and the schedule's search boxes (`state/store.ts`, `state/view.ts` —
+  ask the coordinator before work in those files); chat 281 has the Traffic window in `Modals.tsx`; chat A279 the
+  Insights tests and `scripts/docsize.mjs`; the checks lock is 281's for about 1½ hours, then queued — ask first.
+- **One stale pointer, named for the morning:** his message names the plan `2026-11-22-multi-sqn-b1-second-half.md`
+  §21; that plan ends at §16 — §21, "The four section chats", is in Build 1's plan,
+  `raptor-port/docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md`. Both are read.
+- **At the start:** weekly allowance 29% (Fable 30%), the 5-hour figure 30% (resets 03:40 MPST); this chat 23% full.
+  The checks lock was held by chat 281's walk; the coordinator told this chat has started (00:46).
+- **Questions waiting for him: none yet.**
+<!-- /now -->
 <!-- now:claude/msq-s2-u6d-252 -->
 ### CHAT 276 — 4 DEC 26 (Fable 5.2, high) — the read's two fixes (`212d2c777`) RE-WALKED, both hold; then READ on his "Yes R4" (D3291, spent) by GPT-6 Astra and a fresh Opus, each blind: NO FAULT in either; this branch, S2 and the batch pushed level; OPEN: his look with the batch, his answer on the reading R-A and on chat 275's three points — chat 275's, 272's, 270's, 266's and 260's parts kept below — verify before use
 - **AND A NEW RULING, 4 Dec, late — D3293, his "A" (typed to chat 276): on Admin → Users, switching squadron with the
