@@ -77,6 +77,10 @@ it('D521 D522 — blue/red tracking is each squadron\'s own: On for 142 leaves 1
   const off149: any = computeInsights()
   expect(off149.flyers.length, "guard: 149's week in view has flyers").toBeGreaterThan(0)
   expect(off149.flyers.map((p: any) => [p.id, p.n]), "guard: the week in view is not 142's").not.toEqual([['bane', 2]])
+  /* Astra 8 (second read): "not the case's own 142 list" let 142's ordinary seed week through as 149's. Every flyer in
+     view must belong to 149 on the week's date — by the squadron-of-record lookup, no callsign named. */
+  const { homeOn } = await import('../state/units')
+  expect(off149.flyers.every((p: any) => homeOn(p.id, '2026-07-13') === 'u149'), "guard: 149's week in view holds only 149's own flyers").toBe(true)
   expect(off149.flyers.filter((p: any) => p.roleMix), "149 Off: its Insights draws no split for anyone").toHaveLength(0)
   setMissionTracking(true)
   expect(computeInsights().flyers[0]?.roleMix, "149 turned On: its Insights now counts blue/red").toBeDefined()

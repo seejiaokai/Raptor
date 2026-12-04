@@ -7,14 +7,20 @@ that assertion fail. Nothing here is loaded into a chat: **search it for the scr
 or checking that screen**, as the look-only rows are searched
 (`grep -n -i 'insights' raptor-port/docs/held-by-tests.md`).
 
-**Keeping a rule held.** The document check (`npm run docsize`) fails when a test title named here no longer
-exists, or does not run every time the right way up: skipped (`.skip`, `.todo`, `.fixme`, `xit`, `{ skip: true }`,
-a skip in its body, its describe, a hook, the file or a helper it calls), run as `.fails` (it passes only when its
-assertions fail), or run only on a condition (`skipIf(…)`, `runIf(…)`, `test.skip(<a condition>, …)`) — a test
-named here must run unconditionally, so a phone-only or desktop-only browser case cannot be cited. It cannot see a
-weakened assertion: a change that removes or loosens an assertion named here either supplies proved cover in the
-same change or puts the line back on its page (`bug-check-checklist.md`). Nor a `.only` elsewhere in the file:
-GitHub's run refuses one (Playwright's and Vitest's own settings when CI is set).
+**Keeping a rule held.** The document check (`npm run docsize`) fails when a test title named here is gone,
+skipped (`.skip`, `.todo`, `.fixme`, `xit`, no body, `{ skip: true }`, a skip in its body, describe, hook, file or a
+helper it calls), inverted (`.fails`, Playwright's `test.fail`: it passes only when its assertions fail) or
+conditional (`skipIf(…)`, `runIf(…)`, `test.skip(<a condition>, …)`, or declared after an `if`, `&&`, `||`, `?` or
+inside a function) — a test named here must run unconditionally, so a phone-only or desktop-only browser case cannot
+be cited. It fails a cited file no runner runs on GitHub, and a row it cannot read. Where it cannot tell, it FAILS
+CLOSED: a skip it cannot place (one inside a JSX or `${…}` expression, a helper it cannot follow) makes every test of
+that file read conditional; a skip in a function never called, or in a helper whose name a local shadows, still
+fails the tests it seems to reach — loud, never silent: rewrite the skip in a shape it reads, or cite another test.
+It cannot see a weakened assertion: a change that removes or loosens an assertion named here either supplies proved
+cover in the same change or puts the line back on its page (`bug-check-checklist.md`). Nor a `.only` elsewhere in
+the file: GitHub's run refuses one (Playwright's and Vitest's own settings when CI is set). The sound guard, filed as
+a follow-up in the backlog item [RULES-PAGES-TIGHTEN], is to ask the test runners which named titles actually ran and
+passed in GitHub's run, never the source text.
 
 **The shape of an entry** — the check reads only the table rows: the second cell is the test file (from
 `raptor-port/`), the third the test's title exactly as its source writes it, each in a code span; a row naming a
@@ -45,6 +51,7 @@ Status: HELD WHOLE — every claim below is proved
 | 528.1 Tracking on, every role answered or automatic: his bar is drawn split | `src/ui/insights-mix.test.tsx` | `MIX4 MIX14 MIX15 four seats split two/two, one unresolved makes ordinary four; a member\'s read matches admin, the retired guest role reads nothing` | `expect(r.querySelector('.mix-segments')).not.toBeNull()` |
 | 528.2 His blue and red counts are counted per sortie seat | `src/engine/insights-mission-mix.test.ts` | `a person in both seats counts twice; a crew-empty aircraft still counts as a sortie` | `toMatchObject({ n: 3, roleMix: { blue: 2, red: 1, unresolved: 0 } })` (describe "D512 D516 D517 D523 D531 — one same traversal…") |
 | 528.3 A mixed bar draws both a blue part and a red part | `src/ui/insights-mix.test.tsx` | `D512 D523 — a mixed bar draws both a blue part and a red part, each its share of his sorties, each count shown` | an unequal split, two ACM (blue) and one RED: set-up 'the bar is drawn in parts, blue first, then red'; 'the blue part is drawn, two thirds of his bar' and 'the red part is drawn, one third of his bar' (inline widths); 'his blue count is shown' (2), 'his red count is shown' (1); 'each count shown beside its own colour, then his total' |
+| 528.3 …as painted in a browser: both parts shown, blue left of red, widths in proportion, each its own colour | `e2e/insights.spec.ts` | `D512 D523 with blue/red tracking on, a man with 3 blue sorties and 1 red has his Insights bar painted as two parts: blue on the left, red on the right, widths 3 to 1, each its own colour against the track` | 'the blue part is painted…', 'the red part is painted: shown, a real size, the thing under its centre'; 'the blue part sits left of the red'; 'the painted widths are 3 to 1, as his sorties'; 'the blue and red parts are painted in different colours'; 'neither part is painted the colour of the track behind it'; 'the blue part is the colour of his blue count', 'the red part is the colour of his red count' — five style-sheet breaks, each failed at its own assertion (`…-fix2-log-browser.md`) |
 | 528.4 Mission exactly DS counts red, no question | `src/engine/mission-role.test.ts` | `%s is exact automatic Red, even with a contrary stored answer` | `toMatchObject({ role: 'red', conditional: false })`, case DS |
 | 528.5 Mission exactly RED counts red, no question | `src/engine/mission-role.test.ts` | `%s is exact automatic Red, even with a contrary stored answer` | `toMatchObject({ role: 'red', conditional: false })`, case RED |
 | 528.6 Mission exactly RED AIR counts red, no question | `src/engine/mission-role.test.ts` | `%s is exact automatic Red, even with a contrary stored answer` | `toMatchObject({ role: 'red', conditional: false })`, case RED AIR |
@@ -59,7 +66,7 @@ Status: HELD WHOLE — every claim below is proved
 Not on the line, in its rulings' full rows: D512 approves no substring inference, new date range or airborne-hours chart; D523 says no third category is approved and valid answers are reused; D514 still holds — support direction is never inferred from wording.
 Noted: a standby line that actually flies is drawn as a plain third part of a split bar, neither blue nor red — the builder's own choice, never ruled by him (D516: a duty is not a blue sortie merely for lacking Red/DS).
 Noted: 528.1's first, wider break failed at a different assertion of the same test; a narrower break failed at the one named here.
-Noted: 528.3 holds the parts' markup, their order, their width shares and which count sits beside which colour; what the style sheet paints — the visible colour and proportion of each part — would need a browser case, which is not written (a style sheet hiding the red part leaves 528.3 green).
+Noted: 528.3 is held twice — the unit case holds the parts' markup, their order, their width shares and which count sits beside which colour; the browser case holds what is painted for one man with 3 blue sorties and 1 red on a desktop-sized screen (a style sheet hiding the red part, giving both parts one colour or equal widths, swapping the colours, or painting red the colour of the track each fails it). Not held: the same on a phone-sized screen, and whether the two colours are far enough apart for the eye.
 
 #### Line: Blue/red sortie tracking is a squadron's switch on the Logic page… [D524, D521, D522]
 
@@ -220,7 +227,7 @@ Status: HELD WHOLE — every claim below is proved
 | 536.1 The question sits below the formation's area strip (week and Board) | `e2e/insights.spec.ts` | `D520 D529 the blue/red question is drawn and sits below its formation's AREA strip, within the formation, above the next — ${where}` | first "the question is drawn: visible, opaque, a real height (…)"; then "the question's top (${m.q!.top}) is at or below the AREA strip's bottom (${m.strip!.bottom})" — Board and week, phone and desktop |
 | 536.2 Its remarks stay in sight, not covered | `e2e/insights.spec.ts` | `D520 with the blue/red question drawn and open its formation's Remarks box is still in sight, uncovered — ${where}` | first "the question is drawn: visible, opaque, a real height (…)"; then "the question ${JSON.stringify(m.q)} does not overlap the Remarks box" — Board and week, phone and desktop |
 | 536.3 Answering Blue removes the question's space | `src/ui/mission-role-interim-fixes.test.tsx` | `D598 — a cue typed on a second formation opens its question BESIDE the first one’s; each is answered on its own` | `expect(document.querySelectorAll('[data-role-ui]')).toHaveLength(0)` |
-| 536.3 …in the browser: what sat below moves back up | `e2e/insights.spec.ts` | `D520 answering ${side==='blue'?'Blue':'Red'} removes the question's space: what sat below it moves back up to where it was — ${where}` | "answering ${side} removes the question's space: what follows the formation goes back to where it sat before the question and stays (gap ${g0} before)", its Blue cases — Board and week, phone and desktop |
+| 536.3 …in the browser: what sat below moves back up | `e2e/insights.spec.ts` | `D520 answering ${side==='blue'?'Blue':'Red'} removes the question's space: what sat below it moves back up to where it was — ${where}` | "answering ${side} removes the question's space: once the page is at rest, what follows the formation is back where it sat before the question (gap ${g0} before, ${g2} now)", its Blue cases — Board and week, phone and desktop |
 | 536.4 Answering Red removes the question's space | `src/ui/mission-role-offer.test.tsx` | `a real week Remarks commit saves first, asks once, and answers only the formation annotation` | `expect(document.querySelectorAll('[data-role-ui]')).toHaveLength(0)` |
 | 536.4 …in the browser: what sat below moves back up | `e2e/insights.spec.ts` | `D520 answering ${side==='blue'?'Blue':'Red'} removes the question's space: what sat below it moves back up to where it was — ${where}` | the same message, its Red cases — Board and week, phone and desktop |
 

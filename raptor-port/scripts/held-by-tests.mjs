@@ -18,14 +18,24 @@
  * cannot know — a skip whose condition is decided when the tests run — it says so ('conditional'), and the register row
  * fails: a test the register names must run unconditionally (the two blind reads of 5 Dec 26, Astra 1, Opus F2, F3).
  *
+ * It FAILS CLOSED (the second fix round, 5 Dec 26 — the host's decision after two rounds of readers each found new
+ * ways to switch a test off that a reading of the source misses): a skip-like call it cannot place makes every test
+ * of its file 'conditional'; a test declared anywhere but as a statement of its own in a describe, a loop or the file
+ * is 'conditional'; a cited file no runner runs on GitHub, or a register row it cannot read, is an error. A source
+ * reading can never be sound; the sound guard is to ask the runners which named titles ran and passed in GitHub's
+ * run — filed as a follow-up of [RULES-PAGES-TIGHTEN].
+ *
  * Imported by docsize.mjs (its structure checks, so the Stop hook and GitHub's Docs guard both run it); its tests are
  * held-by-tests.test.mjs, and docsize-selftest.mjs holds the wiring. */
-import { readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 const TEST_PATH = /\.(test\.ts|test\.tsx|test\.mjs|spec\.ts)$/
-/* a test file's path anywhere in a cell — for the rows that name one in a shape the check cannot read */
-const TEST_PATH_IN = /[\w./-]+\.(?:test\.tsx?|test\.mjs|spec\.ts)\b/
+/* any test file's path anywhere in a line — `.spec.tsx`, `.test.js` and the like included — for the rows that name
+   one in a shape or with an ending the check cannot read: each is an error, never passed over (the second fix round,
+   Astra 5, Opus F6) */
+const TEST_PATH_IN = /[\w./-]+\.(?:test|spec)\.[cm]?[jt]sx?\b/
+const ENDINGS = 'the check reads only test files ending .test.ts, .test.tsx, .test.mjs or .spec.ts'
 const FIX = "supply proved cover in the same change, or put the rule's line back on its page (docs/held-by-tests.md)"
 
 /* ---------- the register ---------- */
@@ -61,18 +71,30 @@ function codeSpan(cell) {
    skipped it would hold nothing (the blind Opus read's F9). */
 export function parseRegister(text) {
   const out = []
-  /* the open fence: its character and its length — a fence of four backticks is closed only by four or more, so a
-     three-backtick line inside it is its text (Astra's finding 3) */
-  let fence = null
+  /* the open fence: its character, its length and its line — a fence of four backticks is closed only by four or
+     more, so a three-backtick line inside it is its text (Astra's finding 3); `hidden`, the row-like lines inside it,
+     which are errors if it is never closed (the second fix round, Opus F6: one stray fence silenced every row after it) */
+  let fence = null, hidden = []
   text.split(/\r?\n/).forEach((raw, i) => {
     const line = raw.trim().replace(/^(?:>\s?)+/, '').trim()
-    if (fence) { if (new RegExp(`^${fence.ch === '`' ? '`' : '~'}{${fence.len},}\\s*$`).test(line)) fence = null; return }
+    if (fence) {
+      if (new RegExp(`^${fence.ch === '`' ? '`' : '~'}{${fence.len},}\\s*$`).test(line)) { fence = null; hidden = [] }
+      else if (line.includes('|') && TEST_PATH_IN.test(line)) hidden.push({ line: i + 1, file: TEST_PATH_IN.exec(line)[0] })
+      return
+    }
     const f = /^(`{3,}|~{3,})(.*)$/.exec(line)
     /* a backtick fence's info string may hold no backtick (CommonMark) — otherwise the line is a code span, not a fence */
-    if (f && !(f[1][0] === '`' && f[2].includes('`'))) { fence = { ch: f[1][0], len: f[1].length }; return }
-    if (!line.startsWith('|')) return
+    if (f && !(f[1][0] === '`' && f[2].includes('`'))) { fence = { ch: f[1][0], len: f[1].length, line: i + 1 }; return }
+    if (!line.startsWith('|')) {
+      /* a table may be written without its outer pipes (GFM); a row so written is not read, so it must not pass in
+         silence (the second fix round, Astra 5, Opus F6) */
+      const named = line.includes('|') && TEST_PATH_IN.exec(line)
+      if (named) out.push({ line: i + 1, file: named[0], error: 'a table row with no opening pipe — the check reads only rows that open with "|"' })
+      return
+    }
     const cells = cellsOf(line)
     const file = codeSpan(cells[1] || '')
+    if (file !== null && !TEST_PATH.test(file) && TEST_PATH_IN.test(file)) { out.push({ line: i + 1, file, error: ENDINGS }); return }
     if (file === null || !TEST_PATH.test(file)) {
       const named = cells.map(c => TEST_PATH_IN.exec(c)).find(Boolean)
       if (named) out.push({ line: i + 1, file: named[0], error: 'it names a test file, but not as one code span alone in its second cell' })
@@ -82,6 +104,10 @@ export function parseRegister(text) {
     if (title === null) out.push({ line: i + 1, file, error: 'its third cell is not the test\'s title in a code span' })
     else out.push({ line: i + 1, file, title })
   })
+  if (fence) {
+    out.push({ line: fence.line, file: '', error: `a code fence opened on line ${fence.line} is never closed, so every row after it is hidden` })
+    for (const h of hidden) out.push({ ...h, error: 'a row inside a code fence never closed' })
+  }
   return out
 }
 
@@ -102,13 +128,18 @@ const NAME = /^[A-Za-z_$][\w$.:-]*/
 function lex(src, { jsx = true } = {}) {
   const n = src.length
   const ws = c => /\s/.test(c)   // a byte-order mark included
+  /* the tokens of every `${…}` and JSX `{…}`: not part of the file's statements, so never read for declarations, but
+     searched for skips all the same — a skip there is one the check cannot place, so it fails closed (the second fix
+     round, Astra 1: `<div x={(ctx.skip(), 1)} />` and `${ctx.skip()}` read held) */
+  const embedded = []
+  const inner = j => { const r = code(j, true); embedded.push(...r.toks); return r.end }
   /* past a template literal's closing backtick, from just after its opening one; a `${…}` is lexed as code */
   const template = j => {
     while (j < n) {
       const c = src[j]
       if (c === '\\') { j += 2; continue }
       if (c === '`') return j + 1
-      if (c === '$' && src[j + 1] === '{') { j = code(j + 2, true).end; continue }
+      if (c === '$' && src[j + 1] === '{') { j = inner(j + 2); continue }
       j++
     }
     return n
@@ -138,7 +169,7 @@ function lex(src, { jsx = true } = {}) {
         if (j >= n) return -1
         if (src[j] === '/' && src[j + 1] === '>') return j + 2
         if (src[j] === '>') { j++; break }
-        if (src[j] === '{') { j = code(j + 1, true).end; continue }
+        if (src[j] === '{') { j = inner(j + 1); continue }
         const a = NAME.exec(src.slice(j, j + 200))
         if (!a) return -1
         j += a[0].length
@@ -147,14 +178,14 @@ function lex(src, { jsx = true } = {}) {
         j++
         while (j < n && ws(src[j])) j++
         if (src[j] === '"' || src[j] === "'") { const e = src.indexOf(src[j], j + 1); if (e < 0) return -1; j = e + 1 }
-        else if (src[j] === '{') j = code(j + 1, true).end
+        else if (src[j] === '{') j = inner(j + 1)
         else if (src[j] === '<') { const e = element(j); if (e < 0) return -1; j = e }
         else return -1
       }
     }
     while (j < n) {
       const c = src[j]
-      if (c === '{') { j = code(j + 1, true).end; continue }
+      if (c === '{') { j = inner(j + 1); continue }
       if (c === '<') {
         if (src[j + 1] === '/') { const e = src.indexOf('>', j + 2); return e >= 0 && src.slice(j + 2, e).trim() === name ? e + 1 : -1 }
         const e = element(j)
@@ -168,9 +199,15 @@ function lex(src, { jsx = true } = {}) {
   /* code from i: the file (untilBrace false), or a `${…}` / JSX `{…}` (true: it ends at its own closing `}`) */
   function code(i, untilBrace) {
     const toks = [], parens = []
+    /* each token keeps where it starts, for a line number in a message and to tell `a++ /` from `a + +/re/` */
+    const push = o => { o.pos = i; toks.push(o) }
     let depth = 0
     const exprStart = () => {
       const p = toks[toks.length - 1]
+      /* a postfix `++` / `--` ends an expression: `a++ / 2` divides (the second fix round, Opus F7, where the `/` was
+         read as a regex and swallowed the rest of the line) */
+      const q = toks[toks.length - 2], r = toks[toks.length - 3]
+      if (p?.t === 'p' && (p.v === '+' || p.v === '-') && q?.t === 'p' && q.v === p.v && q.pos + 1 === p.pos && r && (r.t === 'w' || r.t === 'str' || (r.t === 'p' && (r.v === ')' || r.v === ']')))) return false
       return !p || (p.t === 'p' && (EXPR_PUNCT.has(p.v) || p.ctrl === true)) || (p.t === 'w' && EXPR_WORDS.has(p.v))
     }
     while (i < n) {
@@ -181,12 +218,12 @@ function lex(src, { jsx = true } = {}) {
       if (c === "'" || c === '"') {
         const end = quoted(i + 1, c)
         const closed = src[end - 1] === c && end - 1 > i
-        toks.push({ t: 'str', raw: src.slice(i + 1, closed ? end - 1 : end) })
+        push({ t: 'str', raw: src.slice(i + 1, closed ? end - 1 : end) })
         i = end; continue
       }
       if (c === '`') {
         const end = template(i + 1)
-        toks.push({ t: 'str', raw: src.slice(i + 1, end - 1) })
+        push({ t: 'str', raw: src.slice(i + 1, end - 1) })
         i = end; continue
       }
       if (c === '/' && exprStart()) {
@@ -200,27 +237,27 @@ function lex(src, { jsx = true } = {}) {
         }
         j++
         while (j < n && /[a-z]/i.test(src[j])) j++
-        toks.push({ t: 're' })
+        push({ t: 're' })
         i = j; continue
       }
       if (c === '<' && jsx && exprStart() && (/[A-Za-z_$]/.test(src[i + 1] || '') || src[i + 1] === '>')) {
         const e = element(i)
-        if (e > 0) { toks.push({ t: 'jsx' }); i = e; continue }
+        if (e > 0) { push({ t: 'jsx' }); i = e; continue }
       }
       const w = /^[A-Za-z_$][\w$]*/.exec(src.slice(i, i + 200))
-      if (w) { toks.push({ t: 'w', v: w[0] }); i += w[0].length; continue }
-      if (c === '(') { const p = toks[toks.length - 1]; parens.push(p?.t === 'w' && CTRL_WORDS.has(p.v)); toks.push({ t: 'p', v: c }) }
-      else if (c === ')') toks.push({ t: 'p', v: c, ctrl: parens.pop() === true })
-      else if (c === '{') { depth++; toks.push({ t: 'p', v: c }) }
+      if (w) { push({ t: 'w', v: w[0] }); i += w[0].length; continue }
+      if (c === '(') { const p = toks[toks.length - 1]; parens.push(p?.t === 'w' && CTRL_WORDS.has(p.v)); push({ t: 'p', v: c }) }
+      else if (c === ')') push({ t: 'p', v: c, ctrl: parens.pop() === true })
+      else if (c === '{') { depth++; push({ t: 'p', v: c }) }
       else if (c === '}') {
         if (untilBrace && depth === 0) return { toks, end: i + 1 }
-        depth--; toks.push({ t: 'p', v: c })
-      } else toks.push({ t: 'p', v: c })
+        depth--; push({ t: 'p', v: c })
+      } else push({ t: 'p', v: c })
       i++
     }
     return { toks, end: n }
   }
-  return code(0, false).toks
+  return { toks: code(0, false).toks, embedded }
 }
 
 /* For each opening bracket's index, its closing bracket's index (unclosed ones run to the end). */
@@ -238,10 +275,16 @@ function matchBrackets(toks) {
 const ROOTS = new Set(['it', 'test', 'xit', 'xtest', 'describe', 'xdescribe', 'suite'])
 const SUITES = new Set(['describe', 'xdescribe', 'suite'])
 /* the modifiers a declaration may carry; any other (`test.step`, `test.beforeEach`, `test.use`, `test.extend`…) makes
-   the call no declaration — a step's title is no test's */
-const MODS = new Set(['skip', 'todo', 'fixme', 'only', 'fails', 'concurrent', 'sequential', 'shuffle', 'each', 'for',
+   the call no declaration — a step's title is no test's. `fail` is Playwright's: a test that must fail (the second fix
+   round, Astra 4, Opus F3). */
+const MODS = new Set(['skip', 'todo', 'fixme', 'only', 'fails', 'fail', 'concurrent', 'sequential', 'shuffle', 'each', 'for',
   'skipIf', 'runIf', 'describe', 'serial', 'parallel', 'configure'])
 const HOOKS = new Set(['beforeEach', 'afterEach', 'beforeAll', 'afterAll'])
+/* the words of a skip-like call, and the assertion libraries whose `.fail(…)` is an assertion, not an annotation */
+const SKIP_WORDS = new Set(['skip', 'fixme', 'todo', 'fails', 'fail', 'skipIf', 'runIf'])
+const ASSERTS = new Set(['assert', 'expect', 'chai'])
+/* the array methods whose callback runs once per item, so a test declared in it is declared, as in a `for` loop */
+const LOOP_CALLS = new Set(['forEach', 'map', 'flatMap'])
 const RANK = { held: 0, conditional: 1, inverted: 2, skipped: 3 }
 const worst = list => list.reduce((a, f) => (RANK[f.state] > RANK[a] ? f.state : a), 'held')
 
@@ -269,7 +312,7 @@ const isFn = (toks, match, [a]) => {
   return t.t === 'p' && t.v === '(' && arrowAt(match.get(a) + 1)
 }
 /* the run-time switches in an options object — `{ skip: true }`, `{ todo }`, `{ fails: x }` (Vitest; the blind Opus
-   read's F2) — and Playwright's `configure({ mode: 'skip' })` */
+   read's F2) — and Playwright's `configure({ mode: 'skip' })`; each with `k`, the index of its key */
 function optionFlags(toks, match, [a, b]) {
   const out = []
   if (toks[a]?.t !== 'p' || toks[a].v !== '{' || match.get(a) !== b - 1) return out
@@ -278,73 +321,125 @@ function optionFlags(toks, match, [a, b]) {
     if (key?.t !== 'w' && key?.t !== 'str') continue
     const name = key.t === 'w' ? key.v : key.raw
     const value = toks[x + 1]?.t === 'p' && toks[x + 1].v === ':' ? [x + 2, y] : null
-    if (name === 'mode') { if (value && y - x === 3 && toks[x + 2].t === 'str' && toks[x + 2].raw === 'skip') out.push({ state: 'skipped', form: "configure({ mode: 'skip' })" }); continue }
+    if (name === 'mode') { if (value && y - x === 3 && toks[x + 2].t === 'str' && toks[x + 2].raw === 'skip') out.push({ k: x, state: 'skipped', form: "configure({ mode: 'skip' })" }); continue }
     if (name !== 'skip' && name !== 'todo' && name !== 'fails') continue
     const v = value ? literal(toks, value) : null
     if (v === false) continue
-    out.push({ state: v === null ? 'conditional' : name === 'fails' ? 'inverted' : 'skipped', form: `{ ${name}: ${v === null ? '…' : 'true'} }` })
+    out.push({ k: x, state: v === null ? 'conditional' : name === 'fails' ? 'inverted' : 'skipped', form: `{ ${name}: ${v === null ? '…' : 'true'} }` })
   }
   return out
 }
 
+/* EVERY SKIP-LIKE CALL IN A RUN OF TOKENS, read or not: `.skip(`, `.fixme(`, `.todo(`, `.fails(`, `.fail(`,
+   `.skipIf(`, `.runIf(` (or the same before `.each` / a tagged table), `mode: 'skip'`, and an `x`-prefixed runner.
+   The check compares these with what it understood; any it did not is a skip it cannot place (fail closed). */
+function skipLike(toks) {
+  const isP = (k, v) => toks[k]?.t === 'p' && toks[k].v === v
+  const out = []
+  toks.forEach((t, k) => {
+    if (t.t !== 'w') return
+    if (SKIP_WORDS.has(t.v) && isP(k - 1, '.') && (isP(k + 1, '(') || toks[k + 1]?.t === 'str' || (isP(k + 1, '.') && ['each', 'for'].includes(toks[k + 2]?.v)))) {
+      const recv = toks[k - 2]
+      if (t.v === 'fail' && recv?.t === 'w' && ASSERTS.has(recv.v)) return
+      out.push({ k, form: `${recv?.t === 'w' ? recv.v : '…'}.${t.v}(…)` })
+    } else if (t.v === 'mode' && isP(k + 1, ':') && toks[k + 2]?.t === 'str' && toks[k + 2].raw === 'skip') out.push({ k, form: "mode: 'skip'" })
+    else if (['xit', 'xtest', 'xdescribe'].includes(t.v) && !isP(k - 1, '.') && (isP(k + 1, '(') || isP(k + 1, '.'))) out.push({ k, form: `${t.v}(…)` })
+  })
+  return out
+}
+
 /* Every declaration and every run-time skip in the source.
-   decls: { suite, title (null when the title is no literal), from, to — the token span of its argument list, so a test
-            can be placed inside a describe's body — flags: what skips it, inverts it or makes it conditional }
-   skips: { at, state, form } — a `test.skip(…)` / `test.fixme(…)` called as code (Playwright), a `ctx.skip(…)` (Vitest),
-          a `test.describe.configure({ mode: 'skip' })`: each reaches the test it stands in, or every test of the describe
-          it stands in, or of the file. */
+   decls: { k — its first word, suite, title (null when the title is no literal), from, to — the token span of its
+            argument list, so a test can be placed inside a describe's body — flags: what skips it, inverts it or makes
+            it conditional }
+   skips: { at, state, form } — a `test.skip(…)` / `test.fixme(…)` / `test.fail(…)` called as code (Playwright), a
+          `ctx.skip(…)` / `testInfo.skip(…)` / `test.info().skip(…)`, a `test.describe.configure({ mode: 'skip' })`:
+          each reaches the test it stands in, or every test of the describe it stands in, or of the file.
+   consumed: the token index of every skip-like word the scan understood — the rest are skips it cannot place. */
 function scan(toks) {
   const match = matchBrackets(toks)
-  const decls = [], skips = [], hooks = []
-  const callSkip = (at, args, form) => {
-    if (!args.length) return skips.push({ at, state: 'skipped', form: `${form}()` })
+  const rev = new Map([...match].map(([o, c]) => [c, o]))
+  const isP = (k, v) => toks[k]?.t === 'p' && toks[k].v === v
+  const decls = [], skips = [], hooks = [], consumed = new Set()
+  /* kind: 'skipped' for a skip or fixme, 'inverted' for Playwright's fail (it runs, and passes only if it fails) */
+  const callSkip = (at, args, form, kind = 'skipped') => {
+    if (!args.length) return skips.push({ at, state: kind, form: `${form}()` })
     const v = literal(toks, args[0])
-    if (v === true) skips.push({ at, state: 'skipped', form: `${form}(true, …)` })
+    if (v === true) skips.push({ at, state: kind, form: `${form}(true, …)` })
     else if (v === null) skips.push({ at, state: 'conditional', form: `${form}(<a condition>, …)` })
+  }
+  /* where the member chain ending at token j starts: `test.info()` from its `)`, `ctx` from itself */
+  const chainStart = j => {
+    for (let guard = 0; guard < 1000; guard++) {
+      if (isP(j, ')') || isP(j, ']')) {
+        const o = rev.get(j)
+        if (o === undefined) return j
+        if (toks[o - 1]?.t === 'w' || isP(o - 1, ')') || isP(o - 1, ']')) { j = o - 1; continue }
+        return o
+      }
+      if (isP(j - 1, '.')) { j -= 2; continue }
+      return j
+    }
+    return j
   }
   for (let k = 0; k < toks.length; k++) {
     const t = toks[k]
     if (t.t !== 'w') continue
     const before = toks[k - 1]
     const dotted = before?.t === 'p' && before.v === '.'
-    /* Vitest's in-body skip, through the test's context: `ctx.skip()`, `context.skip(cond)` */
-    if (t.v === 'skip' && dotted && toks[k - 2]?.t === 'w' && !ROOTS.has(toks[k - 2].v) && toks[k - 3]?.v !== '.' && toks[k + 1]?.t === 'p' && toks[k + 1].v === '(') {
-      callSkip(k, argsOf(toks, match, k + 1, match.get(k + 1)), `${toks[k - 2].v}.skip`)
-      continue
+    /* a skip through the test's context or info — Vitest's `ctx.skip()`, Playwright's `testInfo.skip(cond)`,
+       `testInfo.fixme()`, `testInfo.fail()`, `test.info().skip()` (the second fix round, Opus F2, F3). A receiver
+       that is itself a member (`a.b.skip()`) is left unread: a skip the check cannot place. */
+    if ((t.v === 'skip' || t.v === 'fixme' || t.v === 'fail') && dotted && isP(k + 1, '(') && !consumed.has(k)) {
+      const recv = toks[k - 2]
+      if (t.v === 'fail' && recv?.t === 'w' && ASSERTS.has(recv.v)) { consumed.add(k); continue }   // assert.fail(…): an assertion
+      if (isP(k - 2, ')') || (recv?.t === 'w' && !ROOTS.has(recv.v) && !isP(k - 3, '.'))) {
+        consumed.add(k)
+        callSkip(chainStart(k - 2), argsOf(toks, match, k + 1, match.get(k + 1)), `${recv.t === 'w' ? recv.v : '….info()'}.${t.v}`, t.v === 'fail' ? 'inverted' : 'skipped')
+        continue
+      }
     }
     /* Vitest's bare hooks — `beforeEach(() => …)`: a skip in one reaches its describe or file */
-    if (HOOKS.has(t.v) && !dotted && toks[k + 1]?.t === 'p' && toks[k + 1].v === '(') { hooks.push({ from: k + 1, to: match.get(k + 1) }); continue }
+    if (HOOKS.has(t.v) && !dotted && isP(k + 1, '(')) { hooks.push({ from: k + 1, to: match.get(k + 1) }); continue }
     if (!ROOTS.has(t.v)) continue
     /* `re.test('x')` is a method, `function test(` a definition — neither declares a test */
     if (dotted || (before?.t === 'w' && before.v === 'function')) continue
-    const mods = []   // { name, args } — args of a builder call such as skipIf(cond) or each(table)
+    const mods = []   // { name, args, k } — args of a builder call such as skipIf(cond) or each(table); k its word
     let j = k + 1, open = -1
     for (;;) {
-      if (toks[j]?.t === 'p' && toks[j].v === '.' && toks[j + 1]?.t === 'w') { mods.push({ name: toks[j + 1].v, args: null }); j += 2; continue }
+      if (isP(j, '.') && toks[j + 1]?.t === 'w') { mods.push({ name: toks[j + 1].v, args: null, k: j + 1 }); j += 2; continue }
       /* `it.each\`table\`(…)` — a tagged table before the call */
       if (toks[j]?.t === 'str' && mods.some(m => m.name === 'each' || m.name === 'for')) { j++; continue }
-      if (toks[j]?.t === 'p' && toks[j].v === '(') {
+      if (isP(j, '(')) {
         const close = match.get(j)
         /* `it.each(table)('title', …)`, `it.skipIf(cond)('title', …)` — the first call only builds the test */
-        if (toks[close + 1]?.t === 'p' && toks[close + 1].v === '(' && mods.length) { mods[mods.length - 1].args = argsOf(toks, match, j, close); j = close + 1; continue }
+        if (isP(close + 1, '(') && mods.length) { mods[mods.length - 1].args = argsOf(toks, match, j, close); j = close + 1; continue }
         open = j
       }
       break
     }
     if (open >= 0 && mods.length && HOOKS.has(mods[mods.length - 1].name)) { hooks.push({ from: open, to: match.get(open) }); continue }
     if (open < 0 || mods.some(m => !MODS.has(m.name))) continue
+    /* from here the scan has read every word of the chain: each skip-like one is understood */
+    for (const m of mods) consumed.add(m.k)
+    consumed.add(k)
     const close = match.get(open)
     const args = argsOf(toks, match, open, close)
     const names = mods.map(m => m.name)
     const label = [t.v, ...names].join('.')
     const suite = SUITES.has(t.v) || names.includes('describe')
-    if (names.includes('configure')) { for (const f of args.flatMap(a => optionFlags(toks, match, a))) skips.push({ at: k, state: f.state, form: `${label}({ mode: 'skip' })` }); continue }
+    if (names.includes('configure')) {
+      for (const f of args.flatMap(a => optionFlags(toks, match, a))) { consumed.add(f.k); skips.push({ at: k, state: f.state, form: `${label}({ mode: 'skip' })` }) }
+      continue
+    }
     const first = args[0]
     const titled = first && first[1] - first[0] === 1 && toks[first[0]].t === 'str'
-    /* Playwright's `test.skip(cond, 'reason')`, `test.skip()`, `test.fixme()` — a call, not a declaration: its first
-       argument is no title, and no function follows it (a declaration with a title held in a variable has one) */
-    if (!suite && !titled && (names.includes('skip') || names.includes('fixme')) && !(args[1] && isFn(toks, match, args[1]))) {
-      callSkip(k, args, label)
+    /* Playwright's `test.skip(cond, 'reason')`, `test.skip()`, `test.fixme()`, `test.fail()` — a call, not a
+       declaration: its first argument is no title, and no function follows it (a declaration with a title held in a
+       variable has one) */
+    const callMod = ['skip', 'fixme', 'fail'].find(x => names.includes(x))
+    if (!suite && !titled && callMod && !(args[1] && isFn(toks, match, args[1]))) {
+      callSkip(k, args, label, callMod === 'fail' ? 'inverted' : 'skipped')
       continue
     }
     const flags = []
@@ -352,28 +447,31 @@ function scan(toks) {
     for (const m of mods) {
       if (m.name === 'skip' || m.name === 'todo' || m.name === 'fixme') flags.push({ state: 'skipped', form: label })
       /* a test that passes only when its body FAILS — its assertions hold the opposite of the claim */
-      if (m.name === 'fails') flags.push({ state: 'inverted', form: label })
+      if (m.name === 'fails' || m.name === 'fail') flags.push({ state: 'inverted', form: label })
       if (m.name === 'skipIf' || m.name === 'runIf') {
         const v = m.args?.length === 1 ? literal(toks, m.args[0]) : null
         if (v === null) flags.push({ state: 'conditional', form: `${label}(<a condition>)` })
         else if (v === (m.name === 'skipIf')) flags.push({ state: 'skipped', form: `${t.v}.${m.name}(${v})` })
       }
     }
-    for (const a of args.slice(1)) flags.push(...optionFlags(toks, match, a))
-    decls.push({ suite, title: titled ? toks[first[0]].raw : null, from: open, to: close, flags })
+    for (const a of args.slice(1)) for (const f of optionFlags(toks, match, a)) { consumed.add(f.k); flags.push(f) }
+    /* `it('title')` with no function: Vitest's todo — it runs nothing (the second fix round, Astra 3) */
+    if (!suite && titled && args.length === 1 && !names.includes('todo')) flags.push({ state: 'skipped', form: `${label}('…') with no body (a todo)` })
+    decls.push({ k, suite, title: titled ? toks[first[0]].raw : null, from: open, to: close, flags })
   }
-  return { decls, skips, hooks, match }
+  return { decls, skips, hooks, match, rev, consumed }
 }
 
 /* WHAT A RUN-TIME SKIP REACHES. Inside a test's span: that test. Otherwise it depends on the function it is written in —
    a describe's own body or a hook's (`beforeEach`…) reaches every test of that describe (or of the file, for a hook at
    the top); a statement at the file's top level reaches every test of the file; a helper (`const desktopOnly = () =>
    test.skip(…)`) reaches nothing by itself, but each call of it by name is a skip where the call stands. A helper with
-   no name is passed over: no test can be shown to call it. Found by the census of the repo's own browser files
-   (5 Dec 26), whose first reading of a top-level helper skipped the whole file.
-   Returns { test } | { scope: a describe or hook, or null for the file } | { helper: its name, or null }. */
-function resolver(toks, { decls, hooks, match }) {
-  const rev = new Map([...match].map(([o, c]) => [c, o]))
+   no name, or a place the check does not know, is { helper: null }: the check cannot place it, and fails closed.
+   Found by the census of the repo's own browser files (5 Dec 26), whose first reading of a top-level helper skipped
+   the whole file.
+   Returns at(k) → { test } | { scope: a describe or hook, or null for the file } | { helper: its name, or null }, and
+   declContext(k) → null for a declaration that is a statement of its own, or why it is conditional. */
+function resolver(toks, { decls, hooks, match, rev }) {
   const parent = []
   const stack = []
   toks.forEach((t, k) => {
@@ -423,36 +521,136 @@ function resolver(toks, { decls, hooks, match }) {
     if (!p || isP(k - 1, ';') || isP(k - 1, '{') || isP(k - 1, '}') || (p.t === 'p' && p.v === ')' && p.ctrl) || isW(k - 1, 'else') || isW(k - 1, 'await')) return blockOf(k)
     return { helper: null }
   }
-  return at
+
+  /* WHETHER A DECLARATION RUNS (the second fix round, Opus F1, Astra 3). A test registers only if the statement that
+     declares it runs: a statement of its own in a describe's body, in a `for` loop or a loop callback
+     (`forEach`/`map`/`flatMap`), in a plain block or at the file's top level is declared; one after `if (…)`, `else`,
+     `&&`, `||`, `?`, `:`, inside a `switch` or a `catch`, or inside any other function — one the check cannot see
+     called — is conditional. Walks outward from the declaration's first word to the file. */
+  const COND = 'declared under a condition'
+  const FN = 'declared inside a function the check cannot follow'
+  const EXPR = 'declared inside an expression the check cannot follow'
+  /* the function starting at s is an argument: a describe's body or a loop callback continues the walk from the call's
+     own statement (its first word); any other function is FN */
+  const asArgument = s => {
+    if (isW(s - 1, 'async')) s--
+    if (!(isP(s - 1, '(') || isP(s - 1, ','))) return FN
+    const call = parent[s]
+    const d = decls.find(x => x.from === call)
+    if (d) return d.suite ? d.k : FN
+    if (toks[call - 1]?.t === 'w' && LOOP_CALLS.has(toks[call - 1].v) && isP(call - 2, '.')) {
+      /* back to the start of the chain: `[1, 2].forEach`, `Object.entries(x).forEach` */
+      let j = call - 3
+      for (let guard = 0; guard < 1000; guard++) {
+        if (isP(j, ')') || isP(j, ']')) {
+          const o = rev.get(j)
+          if (o === undefined) return EXPR
+          if ((toks[o - 1]?.t === 'w' && !EXPR_WORDS.has(toks[o - 1].v)) || isP(o - 1, ')') || isP(o - 1, ']')) { j = o - 1; continue }
+          return o
+        }
+        if (isP(j - 1, '.')) { j -= 2; continue }
+        return j
+      }
+      return EXPR
+    }
+    return FN
+  }
+  const arrowStart = a => (isP(a - 1, ')') ? rev.get(a - 1) : a - 1)
+  function declContext(k) {
+    let pos = k
+    for (let guard = 0; guard < 100000; guard++) {
+      const p = toks[pos - 1]
+      if (p?.t === 'p' && '&|?:'.includes(p.v)) return COND
+      if (isW(pos - 1, 'else')) return COND
+      if (p?.t === 'p' && p.v === ')' && p.ctrl) {
+        const o = rev.get(pos - 1)
+        if (isW(o - 1, 'for')) { pos = o - 1; continue }
+        return COND   // if (…), while (…), with (…)
+      }
+      if (isP(pos - 1, '>') && isP(pos - 2, '=')) {   // an arrow's expression body: `n => test(…)`
+        const r = asArgument(arrowStart(pos - 2))
+        if (typeof r === 'string') return r
+        pos = r; continue
+      }
+      const b = parent[pos]
+      if (b === undefined) return null
+      if (!isP(b, '{')) return EXPR
+      if (arrowAt(b - 2)) {
+        const r = asArgument(arrowStart(b - 2))
+        if (typeof r === 'string') return r
+        pos = r; continue
+      }
+      if (isP(b - 1, ')')) {
+        const o = rev.get(b - 1)
+        if (toks[b - 1].ctrl) { if (isW(o - 1, 'for')) { pos = o - 1; continue } return COND }
+        if (isW(o - 1, 'switch') || isW(o - 1, 'catch')) return COND
+        /* `function (…) {` as an argument may be a describe's body; a named function or a method is FN */
+        if (isW(o - 1, 'function')) {
+          const r = asArgument(o - 1)
+          if (typeof r === 'string') return r
+          pos = r; continue
+        }
+        return FN
+      }
+      if (isW(b - 1, 'else')) return COND
+      if (isW(b - 1, 'try') || isW(b - 1, 'finally') || isW(b - 1, 'do')) { pos = b - 1; continue }
+      if (b === 0 || isP(b - 1, ';') || isP(b - 1, '{') || isP(b - 1, '}')) { pos = b; continue }   // a plain block
+      /* `function f(…): void {` — a return type between the parameters and the body: a function all the same */
+      for (let j = b - 1; j > b - 12 && j > 0; j--) {
+        if (isP(j, ';') || isP(j, '{') || isP(j, '}')) break
+        if (isP(j, ':') && isP(j - 1, ')')) return FN
+      }
+      return EXPR
+    }
+    return EXPR
+  }
+  return { at, declContext }
 }
 
 /* Every test with a literal title, and what stops it running whole: [{ title, state, forms }] — state 'held' (it runs,
    always, the right way up), 'skipped', 'inverted' or 'conditional' (RANK, worst first); forms names each cause. */
 export function testsIn(source, { jsx = true } = {}) {
-  const toks = lex(source, { jsx })
+  const { toks, embedded } = lex(source, { jsx })
   const found = scan(toks)
   const { decls, hooks } = found
-  const at = resolver(toks, found)
+  const { at, declContext } = resolver(toks, found)
+  const lineAt = pos => source.slice(0, pos).split('\n').length
   const within = (outer, d) => outer.from < d.from && d.to <= outer.to
   /* a hook reaches what its describe reaches; at the top, the file */
   const scopeOf = c => (hooks.includes(c) ? decls.filter(s => s.suite && s.from < c.from && c.to <= s.to).sort((a, b) => b.from - a.from)[0] ?? null : c)
-  /* each skip, resolved; a named helper's skips are moved to every call of it (three levels at most) */
+  /* FAIL CLOSED (the second fix round — the host's decision after two rounds of readers each found new forms): a skip
+     the check cannot place reaches, for all it can tell, any test of the file. So every skip-like call it did not
+     read, every one inside a `${…}` or a JSX `{…}`, and every skip whose place it could not resolve make every test of
+     the file conditional, each naming its form and line. */
+  const unplaced = [
+    ...skipLike(toks).filter(s => !found.consumed.has(s.k)).map(s => ({ form: s.form, pos: toks[s.k].pos })),
+    ...skipLike(embedded).map(s => ({ form: `${s.form} inside \${…} or a JSX {…}`, pos: embedded[s.k].pos })),
+  ]
+  /* each skip, resolved; a named helper's skips are moved to every call of it, as deep as the calls go — a helper
+     called from no place the check can see, or calling itself, is unplaced */
   const placed = []
-  let pending = found.skips.map(s => ({ ...s, where: at(s.at) }))
-  for (let round = 0; round < 3 && pending.length; round++) {
+  let pending = found.skips.map(s => ({ ...s, where: at(s.at), seen: new Set() }))
+  while (pending.length) {
     const next = []
     for (const s of pending) {
-      if (!s.where.helper) { if (s.where.helper !== null) placed.push(s); continue }
+      if (s.where.test || 'scope' in s.where) { placed.push(s); continue }
       const name = s.where.helper
+      if (!name || s.seen.has(name)) { unplaced.push({ form: s.form, pos: toks[s.at].pos }); continue }
+      const calls = []
       toks.forEach((t, i) => {
         if (t.t === 'w' && t.v === name && toks[i + 1]?.t === 'p' && toks[i + 1].v === '(' && !(toks[i - 1]?.t === 'p' && toks[i - 1].v === '.') && !(toks[i - 1]?.t === 'w' && ['function', 'const', 'let', 'var'].includes(toks[i - 1].v)))
-          next.push({ ...s, at: i, form: `${name}() → ${s.form}`, where: at(i) })
+          calls.push(i)
       })
+      if (!calls.length) { unplaced.push({ form: s.form, pos: toks[s.at].pos }); continue }
+      for (const i of calls) next.push({ ...s, at: i, form: `${name}() → ${s.form}`, where: at(i), seen: new Set([...s.seen, name]) })
     }
     pending = next
   }
+  const blind = unplaced.map(u => ({ state: 'conditional', form: `${u.form} at line ${lineAt(u.pos)}: the check cannot tell which tests this reaches` }))
   return decls.filter(d => !d.suite && d.title !== null).map(d => {
-    const flags = [...d.flags]
+    const flags = [...d.flags, ...blind]
+    const ctx = declContext(d.k)
+    if (ctx) flags.push({ state: 'conditional', form: ctx })
     for (const s of decls) if (s.suite && s !== d && within(s, d)) flags.push(...s.flags.map(f => ({ ...f, form: `its describe: ${f.form}` })))
     for (const s of placed) {
       if (s.where.test) { if (s.where.test === d) flags.push({ ...s, form: `${s.form} in its body` }); continue }
@@ -479,6 +677,27 @@ export const findTitle = (source, title, opts) => explainTitle(source, title, op
 
 /* ---------- the check ---------- */
 
+/* WHY A CITED FILE WOULD NEVER RUN on GitHub, or null when a runner runs it (the second fix round, Opus F5): a browser
+   file only where a project's `testMatch` in playwright.config.ts matches it (read from the file's text — none read,
+   it fails closed); a unit file where vite.config.ts's two Vitest projects include it, `src/**` ending `.test.ts` or
+   `.test.tsx` (checked 5 Dec 26: `src/**\/*.test.{ts,tsx}` and the Leave War's `src/leavewar/**\/*.test.{ts,tsx}`); a
+   script's tests where a workflow under .github/workflows names the file. */
+function notRun(root, file) {
+  if (file.startsWith('e2e/')) {
+    const cfg = join(root, 'playwright.config.ts')
+    const pats = existsSync(cfg) ? [...readFileSync(cfg, 'utf8').matchAll(/testMatch:\s*\/((?:\\.|[^/\\\n])+)\/([a-z]*)/g)] : []
+    if (!pats.length) return 'the check cannot read which browser files run (no testMatch pattern found in playwright.config.ts), so it cannot tell this one does'
+    return pats.some(m => new RegExp(m[1], m[2]).test(file)) ? null : 'no project of playwright.config.ts runs it (no testMatch pattern matches the file)'
+  }
+  if (file.startsWith('src/')) return /\.test\.tsx?$/.test(file) ? null : 'Vitest does not run it — vite.config.ts runs only src/**/*.test.{ts,tsx}'
+  if (file.startsWith('scripts/') && file.endsWith('.test.mjs')) {
+    const wf = join(root, '..', '.github', 'workflows')
+    const texts = existsSync(wf) ? readdirSync(wf).filter(f => /\.ya?ml$/.test(f)).map(f => readFileSync(join(wf, f), 'utf8')) : []
+    return texts.some(t => t.includes(`raptor-port/${file}`)) ? null : 'no workflow under .github/workflows runs it'
+  }
+  return 'no test runner runs it (the check knows e2e/ under Playwright, src/ under Vitest, scripts/*.test.mjs named in a workflow)'
+}
+
 /* The failures, empty when every title the register names is a test that runs. `root` is the raptor-port/ folder:
    the register names each test file from there. */
 export function checkRegister({ registerPath, root }) {
@@ -486,10 +705,12 @@ export function checkRegister({ registerPath, root }) {
   if (!existsSync(registerPath)) return [`${name} is missing — the register of rules held by tests; restore it from the base, never delete it (its rules left their pages on its word)`]
   const fails = []
   for (const row of parseRegister(readFileSync(registerPath, 'utf8'))) {
-    const at = `${name} line ${row.line}: \`${row.file}\``
+    const at = row.file ? `${name} line ${row.line}: \`${row.file}\`` : `${name} line ${row.line}`
     if (row.error) { fails.push(`${at} — ${row.error}; ${FIX}`); continue }
     const path = join(root, row.file)
     if (!existsSync(path)) { fails.push(`${at} — no such test file, so "${row.title}" holds nothing; ${FIX}`); continue }
+    const why = notRun(root, row.file)
+    if (why) { fails.push(`${at} — ${why}, so "${row.title}" holds nothing; ${FIX}`); continue }
     const { state, forms } = explainTitle(readFileSync(path, 'utf8'), row.title, { jsx: row.file.endsWith('.tsx') })
     const how = forms.join('; ')
     if (state === 'missing') fails.push(`${at} — no test titled "${row.title}" (renamed or deleted?); ${FIX}`)
