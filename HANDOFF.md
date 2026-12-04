@@ -55,8 +55,11 @@ the later merge keeps both (D78).
 - **For his look (the builder's readings, to put to him with pictures):** R1 a tap off the card that lands on another control
   closes the card only and presses nothing; a quick second tap is an ordinary tap (as after any menu closes). R2 ticks hiding
   only some of the group stay; a group with nobody at all keeps them; on Users itself a jump never touches them; one hiding
-  tick lets go of every tick, as a bell tap's does (D3007). Not question cards, left as they are: Admin → Users' "Tap again to
-  delete <name>" and the Grades window's "Delete <grade>?" line.
+  tick lets go of every tick, as a bell tap's does (D3007). Both are marked **READING, OPEN (not asked)** in D3224's and
+  D3225's full rows, the code tagged `READING D3224` / `READING D3225` (`npm run readings` lists them): built before asked,
+  so they go to him as their own questions, with pictures, before any "merge live" — the docs check stays red on an
+  untagged one. Not question cards, left as they are: Admin → Users' "Tap again to delete <name>" and the Grades window's
+  "Delete <grade>?" line.
 - **Allowance:** weekly 90% at the start of the walk; this chat 75% full at this save. **Rulings:** none this chat.
 <!-- /now -->
 <!-- now:claude/msq-s2-u6c-242 -->
