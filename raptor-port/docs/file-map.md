@@ -1,5 +1,9 @@
 # The file map — where each source file lives and what it does
 
+5 Dec 26 on `claude/msq-s3-bell-282` (chat A282 — the bell section, [MSQ-S3-BELL], his D2731: steps BL0 and BL1).
+**New:** `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md` (step 0, his D2728: a fresh Fable's read of
+the plan's §21.3 against his answers, findings F1–F12 — where the plan and it differ, it wins).
+
 4–5 Dec 26 on `claude/msq-s2-u6d-252` (chats 253, 256, 260 — his D3305 and D3225: a jump from another Admin page lets go
 of Filter ticks hiding its whole group; a press off a question card is its Cancel, [ASKCARD-TAP-OUTSIDE]). **New:**
 `src/ui/askcard-off-card.test.tsx` (a press off a card: Cancel once, nothing under it pressed — mouse, finger, a second
