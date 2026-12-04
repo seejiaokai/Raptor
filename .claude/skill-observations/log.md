@@ -2489,3 +2489,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Another chat asked whether its new line on a shared page touched this branch's reworded line. The lines sat in different sections and a trial merge was clean, so by text there was no overlap. Measured, the page stood 2 bytes under its hard limit on that branch and 266 under on this one: merged together they came 36 bytes over, and only the check on whichever merged second would have said so. It was found because the sizes were measured as well as the text merged; the other branch shortened its line before either merged.
 **Suggested improvement:** In the overlap check between two open branches, add after the trial merge: for every file both branches change that has a budget (a byte or line ceiling, a count, a quota), add both branches' growth to the base and compare the sum with the limit; say which branch carries the cut before either merges.
 **Principle:** A clean merge proves the texts do not collide, not that their sum fits; check shared budgets by adding the deltas.
+
+### Observation 1190: Draw a proposed mark on the real app by putting the app's own attributes on its markup
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 268 — drawing his D3277 (amendment marks on each line inside the Traffic window) before any build
+**Skill:** impeccable
+**Type:** open-source
+**Phase/Area:** mock-ups of a change to an existing screen
+
+**Issue:** The change re-used marks the app already styles (colour, solid / dotted underline, an emptied place's short mark). Instead of a hand-drawn mock-up, a short browser script staged the data through the app's own test hooks, opened the real window, and rewrote only its list's markup with the attributes the build would emit — so every picture (iPhone WebKit and desktop) shows the app's real styles, fonts and spacing, and the "today" picture comes from the same run. A first try hid the line's bullet on a removed line, which made the mark read as a stray bullet; looking at the picture caught it.
+**Suggested improvement:** In the mock-up guidance, add: when the proposed look is made only of styles the app already has, draw it by staging real data and adding the would-be attributes to the live markup (no new CSS), shoot "today" and "proposed" in the same run, and crop to the part in question.
+**Principle:** A proposal built from existing styles is best drawn with those styles on the running product; it removes drift between the drawing and the build.
