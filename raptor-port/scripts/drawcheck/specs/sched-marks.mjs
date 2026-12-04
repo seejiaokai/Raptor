@@ -5,6 +5,10 @@
 // The dotted mark itself (an underline, an outline) is not a measure this check takes: it is judged by eye beside the
 // drawing (the check's side-by-side pictures); what IS measured is that the mark moved nothing — the name's place, size,
 // tint and letters — and the notice's and refusal's words and box, the eye's and the arrow's place and size.
+// HIS D3245 (4 Dec 26, "Yes, version E"): the look banner's drawing of record is now his version E
+// (docs/mock/2026-12-04-banner-q2b/img-wb/), not the 8 Nov drawing — its parts here (the "Viewing the issued" bar on
+// eye-week-*, eye-board-*) are to be re-recorded from it, the other parts keeping the 8 Nov drawing; until then their
+// differences are his rulings (D3175, D3224, D3228), listed in docs/handpass/2026-12-04-banner-e.md. [PLAN-BANNER-IN-USE]
 // Record the drawings (from raptor-port/; the drawing scripts' own pictures go to a scratch folder):
 //   HP_URL=http://localhost:4291 HP_SHOTS=<scratch> PR_ONLY=q1,q2 DRAWCHECK_SPEC=scripts/drawcheck/specs/sched-marks.mjs \
 //     DRAWCHECK_DIST=<a build of 6e6c55667> DRAWCHECK_ORIGIN=http://localhost:4291 \
