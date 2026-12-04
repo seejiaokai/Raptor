@@ -21,52 +21,45 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/banner-old-finds-271 -->
-### CHAT 271 — [BANNER-OLD-FINDS]: L1, L5, L8 built red-first; its FULL bug check under way — written 4 Dec 26 — verify before use
-- **Where:** branch `claude/banner-old-finds-271` (own folder `C:/Users/User/projects/Raptor-bof271`, a lean copy, its
-  `raptor-port/node_modules` a junction to the main folder's — unlink it with `cmd /c rmdir`, never delete through it),
-  pull request 895. Ruling range D3294–D3301 (none used yet). Coordinator: chat 269.
-- **Built** (commit "L1, L5, L8 fixed red first"): L8 — `floatwin.ts` places a window again when the board's banner
-  changes size (ResizeObserver, re-observed when replaced) or a box holding it scrolls (Fable's H3); L1 —
-  `interactions.ts keysBackOnBanner`: a keyboard press of Load that arms puts the keys on **Keep editing** (the design
-  guide's "a dangerous question starts on the SAFE answer" — not the confirm the backlog item suggested), Keep editing
-  back on Load; L5 — `DraftsModal.tsx`: its buttons' mousedown keeps the keys in the name box, each commits the name as
-  its press ends. New tests at the end of `e2e/lookbanner.spec.ts` (26,
-  kept out of a file of their own because the scheduler's rulings page, which lists each browser test, is at its limit; each red before its fix; L8 reproduced on the running
-  board first, picture `docs/img/handpass/2026-12-04-banner-old-finds/before-L8-*.png` once copied in).
-- **The check (FULL — raised from WALK on Astra's saved-data point):** scenarios by Astra and a fresh Fable done
-  (`docs/superpowers/briefs/2026-12-04-bof271-*`); evidence sheet `docs/handpass/2026-12-04-banner-old-finds.md` laid
-  down; an Opus walker was started on the combined list (brief `…-bof271-walk-brief.md`, report to
-  `docs/handpass/2026-12-04-banner-old-finds-walk.md`; script `scripts/handpass/bof271-walk.mjs`, `bof271-lib.mjs`;
-  pictures `docs/img/handpass/2026-12-04-banner-old-finds/walk/`) — still running when this was written; it was told
-  no rebuild would come while it walks (so no browser test is run until it reports). Its interim: L1 on the week PASS
-  (keys on Keep editing, Shift+Tab to the confirm, loads, one Undo puts the edit back; after a load the keys fall to the
-  page — recorded, Fable's H4); K14 (Unpublish's armed confirm) not reachable by the app's doors. Next: open its
-  deciding pictures, reproduce findings; then the code reads — brief written,
-  `docs/superpowers/briefs/2026-12-04-bof271-read-brief.md`: Astra by `codex exec` on an exported copy of the branch
-  head (recipe `docs/codex-guide.md`; take out this block, the walk report, the sheet, the bof271 briefs and the
-  questions page), a fresh blind Opus helper on the same copy, each writing `READ-271-astra.md` / `READ-271-opus.md`
-  to the scratchpad; fix (red first); re-walk what the fixes touched; gates; sheet; his look.
-- **GitHub:** pull request 895. The first commit's run failed only on the code check (two React Doctor findings, fixed
-  in the commit "the code check's two findings"); the Docs guard failed once on a new test file needing a line on the
-  scheduler's rulings page (at its limit) — the tests moved into `e2e/lookbanner.spec.ts` instead. Push the latest
-  commits once no run is in progress (the guard refuses otherwise).
-- **Questions page PUBLISHED and sent to coordinator 269 (4 Dec 26, his answers awaited):**
-  https://claude.ai/artifact/CBwmunfn6HjeTwzagjqCmy — recommendations: B1–B4 A (yes), B5–B7 A (keep). Its source
-  (republish from a copy under the main folder's `raptor-port/.tmp/`, which the publish tool can read):
-  `docs/mock/2026-12-04-banner-old-finds/index.html`, cards B1–B7 in
-  his short shape, pictures in its `img/` (the picture helper's script `scripts/handpass/bof271-qpics.mjs`, its notes
-  `pictures.md`; L4's pair being retaken on SUNDAY, where the tab really covers rows and a banner's button — on Monday
-  it covers only 5px of the day's edge). Publish with `publish_files` (index.html + img/*), then send coordinator 269
-  the link and each card's text. Covers: L2 (the board's banner inside the Live Checks scroll box), L3 (the banner's
-  buttons' ring — browser white, not the app's cyan; D1646/D1771 list other controls), L4 (the phone's AIRCREW tab over
-  the right end of Edit Schedule's rows), L6 (View-only's day drop-down: keys drop after a keyboard pick, browser
-  ring), and the six older drawing differences of `docs/img/handpass/2026-12-04-banner-e/drawcheck-e/report.md` (the
-  waiting mark's name colour on Edit Schedule's Unavailable list, desktop and phone; the plans selector's words 20px
-  further right on the week, desktop; the hidden warning line taller — board phone, week desktop and phone). Pictures
-  at his iPhone (402×874) and PC (1536×864 at 125%); the link and each question's text go to coordinator 269. L7 (the
-  rename box's serif font in WebKit) and L5's real-iPhone tap go on his iPhone look card.
-- **Told to coordinator:** file list (interactions.ts banner handlers only, DraftsModal.tsx away from its top lines and
-  `const up`, floatwin.ts, the new spec, playwright.config.ts's list).
+### CHAT 271 — [BANNER-OLD-FINDS]: L1, L5, L8 built red-first; FULL check — walked (1 FAIL, being fixed), reads next — rewritten 4 Dec 26 at 80% — verify before use
+- **Where:** branch `claude/banner-old-finds-271`, own folder `C:/Users/User/projects/Raptor-bof271` (a lean copy; its
+  `raptor-port/node_modules` is a junction to the main folder's — unlink with `cmd /c rmdir`, never delete through it);
+  pull request 895. Rulings range D3294–D3301 (none used). Coordinator: chat 269 (has my file list and the questions).
+- **Built:** L8 `floatwin.ts` — a window the app placed is placed again when the board's banner changes SIZE
+  (ResizeObserver on `opts.clear()`, re-observed when replaced) or a box holding it SCROLLS (Fable H3); L1
+  `interactions.ts keysBackOnBanner` — a keyboard press of Load that arms puts the keys on **Keep editing** (design
+  guide §2: a dangerous question starts on the SAFE answer; the backlog's "confirm" was a builder's reading — say so to
+  him), Keep editing back on Load, same surface; L5 `DraftsModal.tsx` — each button's mousedown keeps the keys in the
+  name box, each commits the name as its press ends. Tests: the end of `e2e/lookbanner.spec.ts` (26, red first; not a
+  file of their own — the scheduler's rulings page is at its size limit). Code check's two findings fixed.
+- **Walk DONE** (`docs/handpass/2026-12-04-banner-old-finds-walk.md`, Opus walker, real 125% PC + WebKit phone, all
+  through the app's controls): 35 scenarios, 30 PASS, **1 FAIL — Fable W6 / Astra 20**: open ALL AVAIL or changes over
+  the board's look, make it taller by its CORNER (never dragged), then Home on the side grip → the window jumps to its
+  no-banner place (113px) over Back, the confirm and Keep editing (108px overlap); End then Home again places it right;
+  arming Load before Home also places it right. So the first banner-size placement after a corner resize goes wrong.
+  Pictures `…/walk/probe-w6/PC-004`, `…/walk/PC-W/PC-014`. **Next: reproduce it red in `lookbanner.spec.ts` (resize like
+  `scripts/handpass/bof271-lib.mjs resizeWin`), find the cause in `useFloatWin`'s resized-only branch of place() / the
+  window's own ResizeObserver, fix, re-run the window specs, re-walk W6 (`bof271-walk.mjs`'s W6 step into a new folder).**
+  Recorded (for the sheet, no fix asked): after a load the keys fall to the page (H4); Done after a refused name closes
+  the window, Enter leaves it open; Undo presses — Select with a typed name 2, ✕ 1, Delete 2. Not reached: K14, Astra 25's
+  round trip. Leads (not findings, to file or check): no Templates button on a day head showing a look; ALL AVAIL past
+  the foot on a phone on its side (465 vs 402); Tab after a press on banner words starts at the page top; a tap 10px
+  below the rename window lands on its foot.
+- **Then:** the code reads — brief `docs/superpowers/briefs/2026-12-04-bof271-read-brief.md`; Astra by `codex exec` on
+  an exported copy of the branch head (recipe `docs/codex-guide.md`; take out this block, the walk report and its
+  pictures' folder notes, the evidence sheet, the bof271 briefs and the questions page) and a fresh blind Opus helper on
+  the same copy, each writing `READ-271-astra.md` / `READ-271-opus.md` to the scratchpad; fixes red first (a fix round
+  gets a narrow fresh Opus read); re-walk what fixes touched; GitHub's run green on the last commit; fill the sheet
+  (`docs/handpass/2026-12-04-banner-old-finds.md` — roll-call, scenarios, findings, `Walk:` line); a walk-ledger row;
+  his look card (L7 serif name box and L5's real-iPhone tap of Done with the keyboard up, on his iPhone).
+- **Questions PUBLISHED, sent to coordinator 269, answers awaited:** https://claude.ai/artifact/CBwmunfn6HjeTwzagjqCmy
+  — B1 board banner pinned above the warnings (rec. A), B2 cyan ring on the banner's buttons (A), B3 Sunday clear of
+  the phone's AIRCREW tab (A — room after Sunday, no row narrower), B4 View-only drop-down keeps the keys + cyan (A),
+  B5–B7 the drawing check's older differences, keep as built (A). Source `docs/mock/2026-12-04-banner-old-finds/`
+  (republish from a copy under the main folder's `raptor-port/.tmp/`, which the publish tool can read). His answers are
+  rulings: record them in D3294–D3301 before building any.
+- **GitHub:** commits after "the code check's two findings" wait to be pushed while a run is in progress (the guard
+  refuses a push then). The last finished run failed only on the code check, since fixed.
 <!-- /now -->
 <!-- now:claude/coordinator-handoff-267 -->
 ### CHAT 267 — the coordinator of the live chats (his D3270, 4 Dec 26) — written 4 Dec 26 — verify before use
