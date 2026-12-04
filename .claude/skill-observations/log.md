@@ -2278,3 +2278,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The sheet was laid down with its roll-call rows (R1–R12, O1–O6) and the walk was marked done, but every SHOW / USABLE / PAINTED cell was still blank: the three walkers reported by scenario number, never by roll-call row, so the next chat had to read 400 lines of reports and map each scenario to a row by hand before the sheet could close.
 **Suggested improvement:** the walker's brief gives the roll-call rows by id and asks each report to end with a short table "row id → seen / operated / painted, with its scenario and picture"; the host copies it into the sheet as the walk ends, before marking the walk done.
 **Principle:** When several helpers feed one checklist, have each report against the checklist's own row ids, or the merge becomes a second, unplanned piece of work at the end.
+
+### Observation 1185: A new chat's first git switch can meet the working copy still being trimmed
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 262 — the opening line's `git switch` to a continuing branch, in a freshly made lean worktree (numbered past 1184, the highest on any open branch)
+**Skill:** New skill candidate: session-start (the opening line's branch switch)
+**Type:** open-source
+**Phase/Area:** the first git command of a chat started in a new worktree
+
+**Issue:** the app makes the worktree, then a start-up step trims it to a lean copy (a `sparse-checkout set` running for about a minute). The opening line's `git switch` ran inside that minute and failed: "index.lock: File exists", and `git status` meanwhile listed thousands of pictures as deleted — which reads like another chat's changes, the exact case the opening line says must stop the switch.
+**Suggested improvement:** the opening line (and the session-handoff skill's template for it) says: before the first switch, if `index.lock` exists or a `sparse-checkout` process names this folder, wait for it to end (a bounded loop on the lock file), then re-read `git status`; never delete the lock and never take the pictures' "deleted" lines as another chat's work.
+**Principle:** a lock file means a live process until shown otherwise — find the process holding it and wait it out with a bounded check, rather than removing the lock or reading the half-finished state as someone else's changes.
