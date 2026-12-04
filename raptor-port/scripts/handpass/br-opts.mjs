@@ -1,4 +1,4 @@
-/* [PLAN-BANNER-IN-USE] D3175 (chat 249, 4 Dec 26) — the fresh Opus code read's F1: on Edit Schedule's desktop week a
+/* [PLAN-BANNER-IN-USE] D3272 (chat 249, 4 Dec 26) — the fresh Opus code read's F1: on Edit Schedule's desktop week a
    look banner now takes three rows (Back / words / Load), taller than before his "should the vertical space be smaller".
    Two ways back, drawn on the real build for him beside today's: OPT=now (as built), OPT=B (the reader's fix: the eye
    and the first sentence one piece, each later sentence its own piece of the bar, so a sentence can share a row with a
@@ -20,7 +20,7 @@ const { b, p } = await L.world(SIZE); p._scen = 'opts'; p.size = SIZE
 if (process.env.WB) await p.addInitScript(() => { window.__brWB = true })
 /* B rearranges the banner's pieces and nothing puts them back until the page redraws, so it is drawn LAST each time
    (v1 drew C after B, on B's pieces — its C pictures were wrong) */
-/* OPTS=now,D (chat 249, his D3224 "q2 b"): D = the 8 Nov drawing's compact rows with D3175's one sentence — Back, the
+/* OPTS=now,D (chat 249, his D3224 "q2 b"): D = the 8 Nov drawing's compact rows with D3272's one sentence — Back, the
    eye and the first words on one row, the words running on under Back as ordinary text, the action button its own row
    at the right (the reading put to him with these pictures) */
 const OPTS = process.env.OPTS ? process.env.OPTS.split(',') : ['now', 'C', 'B']

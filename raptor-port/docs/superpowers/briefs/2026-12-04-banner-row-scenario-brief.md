@@ -1,4 +1,4 @@
-# Scenario design brief — the look banner set as one sentence (his D3175, 4 Dec 26)
+# Scenario design brief — the look banner set as one sentence (his D3272, 4 Dec 26)
 
 You design WALK scenarios (what a person presses and looks at in the running app) for one change. You are one of two
 designers working blind to each other; do not look for another designer's list. Read-only: change no file. Do not
@@ -27,7 +27,7 @@ Its versions, from the code (`raptor-port/src/ui/html.ts` ~2026–2053, `planBan
 (A fifth use of the same class, the "protected week" quarantine note, is NOT a look banner and must not change.)
 
 Today the bar is a wrapping flex row with a 9px gap, so every word group is a separate piece: odd gaps between words,
-and a sentence drops whole onto its own row with a 9px gap. THE CHANGE (his ruling, D3175): every look banner sets
+and a sentence drops whole onto its own row with a 9px gap. THE CHANGE (his ruling, D3272): every look banner sets
 its words as one sentence with ordinary word spaces: one row where they fit; where they do not, each sentence kept
 whole (the next sentence moves down whole, a sentence longer than the line wraps inside itself); the dash kept on
 its name's line (a no-break space before "— read-only"); the eye aligned to the first line; its buttons drop to a row

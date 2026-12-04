@@ -1,4 +1,4 @@
-/* [PLAN-BANNER-IN-USE] D3175 walk, walker W2 — exploration: the banner's markup and the board's floating windows, read only. */
+/* [PLAN-BANNER-IN-USE] D3272 walk, walker W2 — exploration: the banner's markup and the board's floating windows, read only. */
 process.env.ALW_URL ||= 'http://localhost:4197/'
 process.env.ALW_OUT ||= 'docs/img/handpass/2026-12-04-banner-row/W2/explore'
 const SCR = 'C:/Users/User/AppData/Local/Temp/claude/s/698995723786/scratchpad/w2'

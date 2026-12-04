@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { go, login } from './app'
 
-/* [PLAN-BANNER-IN-USE] the look banner's rows — his D3175 (4 Dec 26, "should the vertical space be smaller or can they
+/* [PLAN-BANNER-IN-USE] the look banner's rows — his D3272 (4 Dec 26, "should the vertical space be smaller or can they
    fit into 1 row?", then "Yes, every version"), D3224 ("q2 b": the 8 Nov drawing's compact rows, Back, the eye and the
    first words on one row, never Back alone) and D3228 ("E with wording B": version E as drawn — Back, the eye and the
    words one running sentence, the action button at the end of the last line of words where there is room, else on a

@@ -5,7 +5,7 @@
 // The dotted mark itself (an underline, an outline) is not a measure this check takes: it is judged by eye beside the
 // drawing (the check's side-by-side pictures); what IS measured is that the mark moved nothing — the name's place, size,
 // tint and letters — and the notice's and refusal's words and box, the eye's and the arrow's place and size.
-// HIS D3245 (4 Dec 26, "Yes, version E"): the look banner's drawing of record is now his version E
+// HIS D3271 (4 Dec 26, "Yes, version E"): the look banner's drawing of record is now his version E
 // (docs/mock/2026-12-04-banner-q2b/img-wb/), not the 8 Nov drawing. Its parts (the "Viewing the issued" bar and the
 // bar's eye) are measured by the bar-* states below, recorded from that drawing's own script (br-opts.mjs OPTS=E WB=1)
 // in its own world — Mon 13 Jul published, two amendments, AL1 looked at; the eye-week-* and eye-board-* states keep
@@ -138,7 +138,7 @@ const reachResetWeek = async (page, { origin, phone }) => {
   if (!(await page.locator('#eWeek .witem.hid .witem-mute').count())) return 'no hidden line on the week'
   await blur(page)
 }
-/* version E (D3245): br-opts.mjs's world, through the same walk helpers it drew with — the clock at Wed 15 Jul 09:00,
+/* version E (D3271): br-opts.mjs's world, through the same walk helpers it drew with — the clock at Wed 15 Jul 09:00,
    Saber signed in, Mon 13 Jul given traffic, published, amended twice (AL1, AL2) and a draft line typed, then AL1
    looked at from the plans menu, on the week and on the board. The helpers' own tap pictures go to a scratch folder. */
 async function eWorld(page, origin, phone) {
@@ -197,7 +197,7 @@ const eyeParts = surf => [
   P('bareye', "the banner's eye", `${surf} .dprev-bar svg`, `${surf} .dprev-bar svg.pveye`, ['place', 'size'], { rel: 'bar' }),
 ]
 const selOnly = surf => eyeParts(surf).slice(0, 2)
-// version E's bar (D3245): the same two parts, both sides read by the same selectors
+// version E's bar (D3271): the same two parts, both sides read by the same selectors
 const barE = bar => [
   P('bar', 'the "Viewing the issued" banner (version E)', bar, null, ['size', 'words-place', 'text']),
   P('bareye', "the banner's eye", `${bar} svg.pveye`, null, ['place', 'size'], { rel: 'bar' }),
@@ -226,10 +226,10 @@ export default {
     st('eye-week-phone', 'The drawn eye on the week’s look, phone (D1792 a)', true, MARKS, 'q-r5a-ph-week-drawn', reachEyeWeek, selOnly('#eWeek')),
     st('eye-board-sel-desk', 'The drawn eye in the board’s selector, desktop (D1792 a)', false, MARKS, 'q-r5a-pc-board-sel-drawn', reachEyeBoard, selOnly('#schedBoard')),
     st('eye-board-phone', 'The drawn eye on the board’s look, phone (D1792 a)', true, MARKS, 'q-r5a-ph-board-drawn', reachEyeBoard, selOnly('#schedBoard')),
-    st('bar-week-desk', 'The look banner on the week, desktop (D3245, version E)', false, BRE, 'week-E-D', reachBarWeek, barE('#eWeek section.day[data-day="0"] .dprev-bar')),
-    st('bar-week-phone', 'The look banner on the week, phone (D3245, version E)', true, BRE, 'week-E-P', reachBarWeek, barE('#eWeek section.day[data-day="0"] .dprev-bar'), { engine: 'webkit' }),
-    st('bar-board-desk', 'The look banner on the board, desktop (D3245, version E)', false, BRE, 'board-E-D', reachBarBoard, barE('#schedBoard .dprev-bar')),
-    st('bar-board-phone', 'The look banner on the board, phone (D3245, version E)', true, BRE, 'board-E-P', reachBarBoard, barE('#schedBoard .dprev-bar'), { engine: 'webkit' }),
+    st('bar-week-desk', 'The look banner on the week, desktop (D3271, version E)', false, BRE, 'week-E-D', reachBarWeek, barE('#eWeek section.day[data-day="0"] .dprev-bar')),
+    st('bar-week-phone', 'The look banner on the week, phone (D3271, version E)', true, BRE, 'week-E-P', reachBarWeek, barE('#eWeek section.day[data-day="0"] .dprev-bar'), { engine: 'webkit' }),
+    st('bar-board-desk', 'The look banner on the board, desktop (D3271, version E)', false, BRE, 'board-E-D', reachBarBoard, barE('#schedBoard .dprev-bar')),
+    st('bar-board-phone', 'The look banner on the board, phone (D3271, version E)', true, BRE, 'board-E-P', reachBarBoard, barE('#schedBoard .dprev-bar'), { engine: 'webkit' }),
     st('reset-board-desk', 'The Reset arrow on the board’s hidden warning, desktop (D1792 d)', false, MARKS, 'q-r5d-pc-board-drawn', reachResetBoard, resetParts('#sbWarn .wln.hid', '.wln-mute')),
     st('reset-board-phone', 'The Reset arrow on the board’s hidden warning, phone (D1792 d)', true, MARKS, 'q-r5d-ph-board-drawn', reachResetBoard, resetParts('#sbWarn .wln.hid', '.wln-mute')),
     st('reset-week-desk', 'The Reset arrow on the week’s hidden warning, desktop (D1792 d)', false, MARKS, 'q-r5d-pc-week-drawn', reachResetWeek, resetParts('#eWeek .witem.hid', '.witem-mute')),

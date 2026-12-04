@@ -1,4 +1,4 @@
-/* [PLAN-BANNER-IN-USE] D3175 walk (4 Dec 26), walker W2 — the look banner on Edit Schedule's week and the Scheduler Board.
+/* [PLAN-BANNER-IN-USE] D3272 walk (4 Dec 26), walker W2 — the look banner on Edit Schedule's week and the Scheduler Board.
    One run = one size: SIZE=P402 | P375 | D1536 | N1050 (narrow desktop). Scenarios 1–8 and the plain-user round of W2's brief.
    Recipe: br-route.mjs (the host's passing route). Every write through the app's own controls; reads by p.evaluate.
    Run from raptor-port/: SIZE=D1536 node scripts/handpass/brw2-walk.mjs */

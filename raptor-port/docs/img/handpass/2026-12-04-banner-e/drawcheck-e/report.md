@@ -82,7 +82,7 @@ Drawing: `scripts/handpass/pr-marks.mjs` → `q-r5a-ph-board-drawn.png` (the rep
 | the plans selector | matches | | | |
 | the selector's eye | matches | | | |
 
-## The look banner on the week, desktop (D3245, version E) (`bar-week-desk`, 1536 × 864 at 1.25)
+## The look banner on the week, desktop (D3271, version E) (`bar-week-desk`, 1536 × 864 at 1.25)
 
 Drawing: `scripts/handpass/br-opts.mjs` → `week-E-D.png` (the replay is identical to the approved picture)
 
@@ -91,7 +91,7 @@ Drawing: `scripts/handpass/br-opts.mjs` → `week-E-D.png` (the replay is identi
 | the "Viewing the issued" banner (version E) | matches | | | |
 | the banner's eye | matches | | | |
 
-## The look banner on the week, phone (D3245, version E) (`bar-week-phone`, 402 × 874 at 2)
+## The look banner on the week, phone (D3271, version E) (`bar-week-phone`, 402 × 874 at 2)
 
 Drawing: `scripts/handpass/br-opts.mjs` → `week-E-P.png` (the replay is identical to the approved picture)
 
@@ -100,7 +100,7 @@ Drawing: `scripts/handpass/br-opts.mjs` → `week-E-P.png` (the replay is identi
 | the "Viewing the issued" banner (version E) | matches | | | |
 | the banner's eye | matches | | | |
 
-## The look banner on the board, desktop (D3245, version E) (`bar-board-desk`, 1536 × 864 at 1.25)
+## The look banner on the board, desktop (D3271, version E) (`bar-board-desk`, 1536 × 864 at 1.25)
 
 Drawing: `scripts/handpass/br-opts.mjs` → `board-E-D.png` (the replay is identical to the approved picture)
 
@@ -109,7 +109,7 @@ Drawing: `scripts/handpass/br-opts.mjs` → `board-E-D.png` (the replay is ident
 | the "Viewing the issued" banner (version E) | matches | | | |
 | the banner's eye | matches | | | |
 
-## The look banner on the board, phone (D3245, version E) (`bar-board-phone`, 402 × 874 at 2)
+## The look banner on the board, phone (D3271, version E) (`bar-board-phone`, 402 × 874 at 2)
 
 Drawing: `scripts/handpass/br-opts.mjs` → `board-E-P.png` (the replay is identical to the approved picture)
 

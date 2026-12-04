@@ -1,6 +1,6 @@
 Model: Fable 5.2 (claude-fable-5-2) — fresh, blind scenario designer. Read-only; no repo file changed.
 
-# Walk scenarios — the look banner set as one sentence (D3175)
+# Walk scenarios — the look banner set as one sentence (D3272)
 
 ## What the code says about reaching each version (read before sizing)
 

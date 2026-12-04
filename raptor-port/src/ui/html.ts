@@ -338,7 +338,7 @@ export function planBannerUse(di:any,pvv:any,yours:any){
   if(!t||'d:'+t.id===pvv) return ''
   return ` <span class="dprev-s dprev-use"><b>${esc(t.name)}</b> is ${yours?'your':'the'} working copy.</span>`
 }
-/* EVERY LOOK BANNER READS AS ONE SENTENCE (his D3175, 4 Dec 26 — "can they fit into 1 row?", then "Yes, every version").
+/* EVERY LOOK BANNER READS AS ONE SENTENCE (his D3272, 4 Dec 26 — "can they fit into 1 row?", then "Yes, every version").
    The bar is a wrapping flex row (its eye, its buttons), so words written straight into it became separate flex pieces:
    9px between "Viewing", the bold name and "— read-only", and a sentence dropping whole onto a row of its own. All the
    words now sit in ONE .dprev-txt wrapper; each sentence is its own .dprev-s, kept whole — it shares the row where

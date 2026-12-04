@@ -1,4 +1,4 @@
-# [PLAN-BANNER-IN-USE] D3175 walk — walker W2 (4 Dec 26)
+# [PLAN-BANNER-IN-USE] D3272 walk — walker W2 (4 Dec 26)
 
 The look banner (`.dprev-bar`) on Edit Schedule's week and on the Scheduler Board, served frozen build at
 http://localhost:4197/, signed in as Saber (admin). Every write through the app's own controls; reads by `p.evaluate`.

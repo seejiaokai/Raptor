@@ -2309,7 +2309,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 
 **Status:** OPEN
 **Date:** 4 Dec 26
-**Session context:** chat 249, [PLAN-BANNER-IN-USE] D3175's walk (numbered past 1173 on another branch)
+**Session context:** chat 249, [PLAN-BANNER-IN-USE] D3272's walk (numbered past 1173 on another branch)
 **Skill:** New skill candidate: bug-check-order (the walk's fix step)
 **Type:** open-source
 **Phase/Area:** fixing a layout finding before the re-walk

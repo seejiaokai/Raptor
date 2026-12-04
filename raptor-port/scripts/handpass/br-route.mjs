@@ -1,4 +1,4 @@
-/* [PLAN-BANNER-IN-USE] D3175 walk (chat 249, 4 Dec 26) — the HOST'S ROUTE PROOF (docs/walk-scripts.md §2): drives every
+/* [PLAN-BANNER-IN-USE] D3272 walk (chat 249, 4 Dec 26) — the HOST'S ROUTE PROOF (docs/walk-scripts.md §2): drives every
    route the walkers start from, on the served fresh build, so their briefs name controls seen on screen, not read in the
    source. Routes: (1) Edit Schedule, a day published to AL2 with one unpublished edit, plans selector -> AL1 (the issued
    look, armed on Load); (2) the Scheduler Board on that day, plans selector -> AL1; (3) View-only Sched, a saved plan

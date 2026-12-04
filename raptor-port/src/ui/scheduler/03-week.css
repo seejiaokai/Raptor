@@ -537,7 +537,7 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
 /* THE LOOK BANNER AS VERSION E (his D3228, 4 Dec 26, "E with wording B"; his D3224, "q2 b" — the 8 Nov drawing's compact
    rows): the bar is ONE flow of text, no longer a wrapping flex row. "← Back to live copy" and the eye stand inline at
    its start, so Back, the eye and the first words share one row — never Back alone on a row of its own, as the flex
-   row left it on a phone. The words run on as one sentence under Back (D3175): every piece inline, a sentence wrapping
+   row left it on a phone. The words run on as one sentence under Back (D3272): every piece inline, a sentence wrapping
    where the line ends, "— read-only." / ": read-only." one unbreakable piece (.dprev-nw) so the dash or the colon never
    starts a line. The action — Load, Switch to this plan, or the armed pair (.dprev-acts) — floats right AFTER the words,
    so it ends the last line of words where there is room (Edit Schedule's desktop week: two rows, 64px, where Load had

@@ -1,4 +1,4 @@
-# [PLAN-BANNER-IN-USE] D3175 walk — walker W1 (4 Dec 26)
+# [PLAN-BANNER-IN-USE] D3272 walk — walker W1 (4 Dec 26)
 
 The frozen build served at http://localhost:4197/. Driven by `raptor-port/scripts/handpass/brw1-walk.mjs` (v6), with
 `brw1-lib.mjs` over the host's recipe (`br-route.mjs` → `tf-walk-B-lib.mjs`) and the run file `brw1-run.sh <SIZE> [ONLY]

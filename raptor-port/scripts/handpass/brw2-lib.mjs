@@ -1,4 +1,4 @@
-/* [PLAN-BANNER-IN-USE] D3175 walk, walker W2 — shared reads and pictures over tf-walk-B-lib.mjs (the host's route recipe).
+/* [PLAN-BANNER-IN-USE] D3272 walk, walker W2 — shared reads and pictures over tf-walk-B-lib.mjs (the host's route recipe).
    Reads only (p.evaluate); every write goes through the app's own controls in the scenario script.
    Import AFTER setting ALW_URL / ALW_OUT / TFB_LOG / TFB_RES. */
 import path from 'node:path'

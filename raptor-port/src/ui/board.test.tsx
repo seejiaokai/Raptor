@@ -2289,7 +2289,7 @@ describe('the board carries the edit week\'s publish controls (owner ask)', () =
     expect(text).toContain(`${working.name} is your working copy.`)
     expect(text).toContain(`Switch to ${stored.name} to make it your working copy.`)
     expect(text).not.toContain('Switch to it')
-    /* his D3175: the board's banner sets its words as sentences in one wrapper, its buttons beside it, no loose words */
+    /* his D3272: the board's banner sets its words as sentences in one wrapper, its buttons beside it, no loose words */
     const bar = $('#sbWarn .dprev-bar') as HTMLElement
     expect([...bar.childNodes].filter(n => n.nodeType === 3 && (n.textContent || '').trim()).length, 'no loose words').toBe(0)
     /* chat 249: the eye and the words are one piece of the bar, .dprev-say, the eye just before the words */

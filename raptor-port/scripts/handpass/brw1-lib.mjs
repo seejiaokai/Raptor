@@ -1,4 +1,4 @@
-/* [PLAN-BANNER-IN-USE] D3175 walk, walker W1 (4 Dec 26) — shared helpers over tf-walk-B-lib.mjs (the host's br-route.mjs
+/* [PLAN-BANNER-IN-USE] D3272 walk, walker W1 (4 Dec 26) — shared helpers over tf-walk-B-lib.mjs (the host's br-route.mjs
    recipe). Settings: ALW_URL (the frozen build on 4197), ALW_OUT (W1's picture folder), TFB_LOG/TFB_RES (W1 scratch).
    Every write goes through the app's own controls; reads (measures) use p.evaluate. */
 process.env.ALW_URL ||= 'http://localhost:4197/'

@@ -29,7 +29,7 @@ search `dprev-bar`; the style `raptor-port/src/ui/scheduler/03-week.css`, search
 
 THE CHANGE (his rulings): D3224 — as his 8 Nov drawing, "← Back to live copy", the eye and the first words share one
 row, never Back alone on a row of its own. D3228 ("E with wording B") — the bar is one flow of text: Back and the eye
-inline at its start, the words one sentence running on under Back (D3175: a dash or a colon never starts a line), and
+inline at its start, the words one sentence running on under Back (D3272: a dash or a colon never starts a line), and
 the action button(s) at the end of the last line of words where there is room, else on a row below at the right.
 And the issued look now reads "Viewing the issued AL1: read-only. It never changes." (was "Viewing the issued AL1 —
 read-only. This is what was sent out; it never changes."). The saved-plan banner's dash wording is unchanged. Before

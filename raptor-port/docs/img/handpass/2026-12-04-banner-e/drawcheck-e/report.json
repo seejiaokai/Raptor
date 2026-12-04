@@ -1662,7 +1662,7 @@
   },
   {
    "state": "bar-week-desk",
-   "title": "The look banner on the week, desktop (D3245, version E)",
+   "title": "The look banner on the week, desktop (D3271, version E)",
    "drawing": {
     "script": "scripts/handpass/br-opts.mjs",
     "shot": "week-E-D"
@@ -1851,7 +1851,7 @@
   },
   {
    "state": "bar-week-phone",
-   "title": "The look banner on the week, phone (D3245, version E)",
+   "title": "The look banner on the week, phone (D3271, version E)",
    "drawing": {
     "script": "scripts/handpass/br-opts.mjs",
     "shot": "week-E-P"
@@ -2040,7 +2040,7 @@
   },
   {
    "state": "bar-board-desk",
-   "title": "The look banner on the board, desktop (D3245, version E)",
+   "title": "The look banner on the board, desktop (D3271, version E)",
    "drawing": {
     "script": "scripts/handpass/br-opts.mjs",
     "shot": "board-E-D"
@@ -2229,7 +2229,7 @@
   },
   {
    "state": "bar-board-phone",
-   "title": "The look banner on the board, phone (D3245, version E)",
+   "title": "The look banner on the board, phone (D3271, version E)",
    "drawing": {
     "script": "scripts/handpass/br-opts.mjs",
     "shot": "board-E-P"

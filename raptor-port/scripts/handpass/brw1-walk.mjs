@@ -1,4 +1,4 @@
-/* [PLAN-BANNER-IN-USE] D3175 walk, walker W1 (4 Dec 26). SIZE=P402|P375|D1536|D<w>x<h>  ONLY=comma list of steps.
+/* [PLAN-BANNER-IN-USE] D3272 walk, walker W1 (4 Dec 26). SIZE=P402|P375|D1536|D<w>x<h>  ONLY=comma list of steps.
    Steps: s1 s5 s6 plain member s6b s9 s2 sweep s3 s4 s9b s7. Writes through the app's own controls; the Edit Schedule /
    board saved-plan banner only through the test bridge window.setDayPreview (said on every such line). */
 const W = await import('./brw1-lib.mjs')

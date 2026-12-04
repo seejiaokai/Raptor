@@ -1,4 +1,4 @@
-/* [PLAN-BANNER-IN-USE] D3175 walk, walker W2 — the follow-up reads of the D1536 run (desktop 1536 only):
+/* [PLAN-BANNER-IN-USE] D3272 walk, walker W2 — the follow-up reads of the D1536 run (desktop 1536 only):
    K  the keyboard after Enter on Load (where the focus goes; Tab order from there; Enter on Discard / Keep);
    WL the board's Live Checks list scrolled with the armed banner up — a raw picture, nothing scrolled back by the picture;
    V  View-only Sched after a board load: the issued AL2's Traffic read in its own window;

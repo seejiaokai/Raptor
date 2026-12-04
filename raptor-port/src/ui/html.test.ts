@@ -751,7 +751,7 @@ describe('version dropdown and preview build', () => {
     setDayApproved(1, 0)
   })
 
-  /* his D3175 (4 Dec 26, "Yes, every version"): every look banner sets its words as one sentence — every word inside
+  /* his D3272 (4 Dec 26, "Yes, every version"): every look banner sets its words as one sentence — every word inside
      ONE .dprev-txt wrapper (no loose words as flex pieces of the bar, which spaced them 9px apart and dropped a sentence
      whole onto its own row), each sentence its own .dprev-s (kept whole when the line is short), and a no-break space
      before the dash so "— read-only" never starts a line. Returns the sentences' texts. */
@@ -763,7 +763,7 @@ describe('version dropdown and preview build', () => {
     expect(bar, 'the banner is drawn').toBeTruthy()
     const loose = [...bar.childNodes].filter(n => n.nodeType === 3 && (n.textContent || '').trim())
     expect(loose.map(n => n.textContent), 'no word sits loose in the bar').toEqual([])
-    /* chat 249's walk of D3175 (4 Dec 26): the eye sat alone beside "← Back to live copy" with the words a row below it
+    /* chat 249's walk of D3272 (4 Dec 26): the eye sat alone beside "← Back to live copy" with the words a row below it
        on the board, and "read-only" broke at its hyphen on a phone — so the eye and the words are ONE piece of the bar
        (.dprev-say), and "— read-only." is one unbreakable piece (.dprev-nw) */
     expect(bar.querySelector(':scope > .pveye'), 'the eye is not a loose piece of the bar').toBeNull()
@@ -833,7 +833,7 @@ describe('version dropdown and preview build', () => {
     expect(h).not.toContain('Viewing plan')
     expect(h).toContain('Switch to this plan')      // edit-surface draft action
     /* [PLAN-BANNER-IN-USE] his D3173: the edit surfaces' banner names your working copy, then the plan to switch to */
-    const said = h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')   // D3175's no-break space read as a space
+    const said = h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ')   // D3272's no-break space read as a space
     const stored = dayDrafts(0)[0].name, working = dayDrafts(0).find((t: any) => t.id === curDraftId(0)).name
     expect(said).toContain(`Viewing ${stored} — read-only. ${working} is your working copy. Switch to ${stored} to make it your working copy.`)
     expect(bannerSentences(h)).toEqual([`Viewing ${stored} — read-only.`, `${working} is your working copy.`, `Switch to ${stored} to make it your working copy.`])
