@@ -14,6 +14,7 @@ paths:
   - raptor-port/e2e/sched-right-edge.spec.ts
   - raptor-port/e2e/app.ts
   - raptor-port/e2e/availwin.spec.ts
+  - raptor-port/e2e/lookbanner.spec.ts
   - raptor-port/e2e/blankabsence.spec.ts
   - raptor-port/e2e/board-escape-traffic.spec.ts
   - raptor-port/e2e/board-undo-land.spec.ts
@@ -191,7 +192,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - The version selector stays put whichever view it shows, desktop and phone; a fresh Fable designs it, Opus the last drawings [D3125]; one standard for where the day head's controls sit on View-only Sched and Edit Schedule; both selectors the app's own button and its darker list, as Edit Schedule's, never the device's [D3129, D3132]; both AL chips kept (head and Signed line); going back as built — [SEL-JUMP] [D3077, D3078, D3079, D3133, D3120, D3122].
 - The head as Fable's standard, "1 pending" left of the selector on a phone [D3133]; everyone, members too, opens older versions, read only [D3134] — [SEL-JUMP].
 - A version opens by the selector or its AL button, PC and phone, finger-sized to the tap on a phone [D3124]; the buttons 22 tall on a phone, 18 on a PC, the tap area kept — [SEL-JUMP] [D3130].
-- The banner on a look at a saved plan also names the plan in use, so nobody briefs off the wrong one; drawn and shown to him first — [PLAN-BANNER-IN-USE] [D3171].
+- The banner on a look at a saved plan names the selected plan, on every face that draws it, no "plan" before the name, a renamed plan too ("Viewing Wet weather backup — read-only."): "Viewing Plan A — read-only. Plan B is the working copy.", never "primary" — [PLAN-BANNER-IN-USE] [D3171, D3173, D3174, D3223].
 - The PDF export work is not started until he says so: [PDF-PRINT-TWICE] (his iPhone printing the working copy) and [FLAG-EXPORT] (the published day only, the nicer report) wait for his word [D1644].
 
 ## Insights

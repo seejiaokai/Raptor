@@ -1,0 +1,104 @@
+{
+ "state": "bar-board-desk",
+ "drawing": {
+  "script": "scripts/handpass/br-opts.mjs",
+  "shot": "board-E-D"
+ },
+ "recorded": "2026-12-04T04:55:35.568Z",
+ "drawnOn": "claude/plan-banner-241 at 709f47ade (version E built; br-opts.mjs OPTS=E WB=1 over it)",
+ "checkout": "709f47ade",
+ "viewport": {
+  "w": 1536,
+  "h": 864
+ },
+ "dpr": 1.25,
+ "scroll": {
+  "x": 0,
+  "y": 0
+ },
+ "parts": {
+  "bar": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 1239,
+    "y": 116,
+    "w": 275,
+    "h": 80.1
+   },
+   "ink": {
+    "x": 1250,
+    "y": 126,
+    "w": 243,
+    "h": 59.1
+   },
+   "text": "← Back to live copy Viewing the issued AL1 : read-only. It never changes. Load onto working copy",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0.25)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(248, 243, 55)",
+     "1px solid rgb(248, 243, 55)",
+     "1px solid rgb(248, 243, 55)",
+     "1px solid rgb(248, 243, 55)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "600 11.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.dprev-bar"
+  },
+  "bareye": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 1377.3,
+    "y": 128,
+    "w": 12,
+    "h": 12
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "600 11.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "svg"
+  }
+ },
+ "approved": {
+  "picture": "board-E-D.png",
+  "identical": true
+ }
+}
