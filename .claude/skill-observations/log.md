@@ -3094,3 +3094,17 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** A build that changed a rule (a posting now refused without an outcome) brought 70 test cases in line by a file search and ran on the PC only the files it had touched; its own branch had no pull request and rode one that read CONFLICTING with main, which runs none of its checks. Six more cases, reaching the refused path through other set-ups, stayed broken for two days and showed only when main was brought in and the full run finally started. Every report in between said "gates green", meaning the touched files.
 **Suggested improvement:** In the checks step: when the pull request that carries a change is CONFLICTING or the branch has none, the full unit suite runs on the PC under the lock before the work is called checked, or the report says plainly "full suite NOT RUN — the pull request runs no checks". For a change that makes a path refuse, search the tests for every call of the refusing door with the refused value, not only the files the build touched.
 **Principle:** A green report is only as wide as the run behind it: when the remote full check cannot run, the local run must be the full one, or the report names what was not run.
+
+
+### Observation 1178: A walk check that read state through a hook the built app does not expose passed on null
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 253, the WALK of his D3225 (a question card closes on a press off it); number past 1177, held on another branch
+**Skill:** New skill candidate: walk-script writing (raptor-port/docs/walk-scripts.md)
+**Type:** open-source
+**Phase/Area:** a walk script's state reads and assertions
+
+**Issue:** The walk copied an older script's reader of the Leave War posting (`window.__lw.getState()`), which the production build does not expose. Every read returned null, and the checks "nothing saved" compared null with null — so three Leave War cards were reported PASS on a claim nothing had measured. Only reading the raw saw-values in the log showed it.
+**Suggested improvement:** In walk-scripts.md, a rule: every state read a check rests on asserts it read something (non-null, the expected shape) before it is compared, and a reader is proved once against a state that differs (before / after a real change) before the walk relies on it; prefer reading what the screen shows over a debug hook.
+**Principle:** A comparison between two failed reads is always equal; a check must first prove its probe can see, or its PASS is empty.
