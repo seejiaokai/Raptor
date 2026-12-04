@@ -16,10 +16,12 @@
    cannot promise two squadrons differ, and one ranked by number would shift 149's and 150's colours the day 145 is made
    (F3). Slots 1 to 3 are the drawing's own colours (docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3d-*, the drawing
    script scripts/handpass/n176/draw-r5b-both.mjs COL): the demo's 142 orange, 149 gold, and the third squadron made
-   blue. A slot past them takes a hue stepped round the colour wheel by the golden angle from green — so no two slots
-   ever land on one hue — skipping any hue within 15 degrees of the three drawn ones, at a fixed strength, and as light
-   as it takes for the number to read on its own tinted box (CONTRAST_MIN, below). He has not seen the fourth and later
-   starts: they are shown to him in this step's look, never asked (the step-0 read, F3).
+   blue. A slot past them takes a hue stepped round the colour wheel by the golden angle from green — so neighbouring
+   slots land far apart — skipping any hue within 15 degrees of the three drawn ones, at a fixed strength, and as light
+   as it takes for the number to read on its own tinted box (CONTRAST_MIN, below). Stepped hues alone do NOT make the
+   colours differ — near hues round to one colour — so a slot takes the first of its candidates no lower slot has
+   (stepped(), below: fix round 1 of chat A282, Astra's finding 2). He has not seen the fourth and later starts: they
+   are shown to him in this step's look, never asked (the step-0 read, F3).
 
    Pure but for the one read of the squadron's slot; no store of its own, nothing saved here. */
 import { unitSlot } from './units'
@@ -28,7 +30,10 @@ import { unitSlot } from './units'
 export const START_COLOURS: readonly string[] = ['#F28C28', '#D4AF37', '#3B82F6']
 
 /* ---- the stepped hues past the drawn three ---- */
-const GOLDEN = 137.508            // degrees: the step that never lands twice on one hue
+/* (it said "the step that never lands twice on one hue": not so — 137.508 comes round to the same hue every 30,000
+   steps, and long before that two hues a fraction of a degree apart round to ONE colour. What keeps two slots from one
+   colour is stepped(), below — Astra's finding 2, fix round 1 of chat A282) */
+const GOLDEN = 137.508            // degrees: the golden angle — each step lands far from the last few
 const HUE0 = 150                  // the fourth squadron's start: a green, far from orange, gold and blue
 const NEAR = 15                   // degrees either side of a drawn colour's hue that a stepped one keeps out of
 const SAT = 0.75
@@ -68,26 +73,56 @@ export function boxContrast(hex: string): number {
 }
 const gap = (a: number, b: number): number => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d) }
 const DRAWN_HUES = START_COLOURS.map(c => hueOf(rgbOf(c)))
-/* the hue of the k-th stepped colour (k from 0): the k-th golden-angle step from HUE0 that keeps clear of the drawn hues */
-function steppedHue(k: number): number {
-  let seen = -1
-  for (let i = 0; ; i++) {
-    const h = (HUE0 + i * GOLDEN) % 360
-    if (DRAWN_HUES.every(d => gap(d, h) >= NEAR) && ++seen === k) return h
+/* the hue of the n-th stepped colour (n from 0): the n-th golden-angle step from HUE0 that keeps clear of the drawn
+   hues — worked out once each, in order */
+const HUES: number[] = []
+let hueStep = 0
+function steppedHue(n: number): number {
+  while (HUES.length <= n) {
+    const h = (HUE0 + hueStep++ * GOLDEN) % 360
+    if (DRAWN_HUES.every(d => gap(d, h) >= NEAR)) HUES.push(h)
   }
+  return HUES[n]!
 }
-const STEPPED = new Map<number, string>()
+/* NO TWO SLOTS, ONE COLOUR (chat A282's fix round 1 — Astra's finding 2; his D2652 N2 b "no two alike"). The hues never
+   repeat, but a colour is a hue rounded to red, green and blue, and near hues round to one: as first built, slots 15
+   and 312 were both #BF7EED, and the 9,996 stepped slots made only 688 different colours. So a slot's colour is THE
+   FIRST OF ITS CANDIDATES NO LOWER SLOT HAS:
+   - its own hue at the lightness it always had — the least at which the number reads on its box; a slot that clashes
+     with no lower one therefore keeps the colour it had, the first eight (the ones he is shown) among them;
+   - then that hue lighter, a step at a time (lighter only reads better);
+   - then the next hue steps, each the same way — at most PROBES of them (over the whole allowed range, 1 to 9,999, two
+     is the most ever needed: state/msq-s3-startcolours-unique.test.ts holds the range).
+   ALWAYS WORKED OUT IN SLOT ORDER, the lower slots first (STEPPED fills from its start), so a slot's colour never
+   depends on which slot was asked first, who is signed in, or which squadrons are in the store. Past PROBES — beyond
+   anything the allowed range reaches — a slot falls back to its own hue's first colour rather than search for ever. */
+const PROBES = 64
+const GIVEN = new Set<string>(START_COLOURS)
+const STEPPED: string[] = []          // STEPPED[n] — the colour of slot n + 4
+/* the first colour of a hue that reads on its box and that `skip` does not hold; null where it has none left */
+function shadeOf(h: number, skip?: ReadonlySet<string>): string | null {
+  for (let l = 0.56; l <= 0.9; l += 0.01) {
+    const hex = hexOf(hsl(h, SAT, l))
+    if (boxContrast(hex) >= CONTRAST_MIN && !skip?.has(hex)) return hex
+  }
+  return null
+}
+function stepped(n: number): string {
+  while (STEPPED.length <= n) {
+    const at = STEPPED.length
+    let hex: string | null = null
+    for (let j = 0; hex == null && j < PROBES; j++) hex = shadeOf(steppedHue(at + j), GIVEN)
+    hex ??= shadeOf(steppedHue(at)) ?? hexOf(hsl(steppedHue(at), SAT, 0.9))
+    STEPPED.push(hex)
+    GIVEN.add(hex)
+  }
+  return STEPPED[n]!
+}
 /** THE STARTING COLOUR OF A SLOT (1, 2, 3 … — above). A slot that is not one reads as the first. */
 export function startColour(slot: number): string {
   const s = Number.isInteger(slot) && slot >= 1 ? slot : 1
   if (s <= START_COLOURS.length) return START_COLOURS[s - 1]!
-  const had = STEPPED.get(s)
-  if (had) return had
-  const h = steppedHue(s - START_COLOURS.length - 1)
-  let hex = ''
-  for (let l = 0.56; l <= 0.9; l += 0.01) { hex = hexOf(hsl(h, SAT, l)); if (boxContrast(hex) >= CONTRAST_MIN) break }
-  STEPPED.set(s, hex)
-  return hex
+  return stepped(s - START_COLOURS.length - 1)
 }
 
 /** THE COLOUR A SQUADRON WEARS ON A PERSON'S BELL (the one reader, above). `over` — colours handed in, squadron id →

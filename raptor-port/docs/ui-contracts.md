@@ -5383,7 +5383,8 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   whenever the bell shows more than one squadron, every line of a squadron wears its number, his home's too ("142"),
   whichever is picked; his own account's lines still none — filed under [MSQ-PICK-GUARD].** Built: `state/belltap.ts
   lineSqnMark`, `scheduler/02-shell.css .bl-sqn`. Pins: `ui/msq-bell-show.test.tsx`. **The paragraph above is the rule
-  until step BL1; the next two bullets are the rule as built since (5 Dec 26).**
+  until step BL1; the next three bullets — the number first, the Show buttons' order, the colours — are the rule as
+  built since (5 Dec 26).**
 - **The squadron number, first on every line (step BL1 of the bell section, built 5 Dec 26 — his D2624, D2638, D2731;
   the approved drawings `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3d-d-both-crop.png`, `e3d-p-both-crop.png`,
   `e3h-d-bell-crop.png`, `e3h-p-bell-crop.png`; the step-0 read
@@ -5399,14 +5400,21 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   squadron's number in the same box straight after his name, the date after that ("149 · Hunter 142 · Wed 25 Nov /
   Given Plan of 149 · Kestrel"); the list works it out from the line's subject, his home read on the line's own day —
   the writer of the line adds no number to its words. **One squadron switched on: no number, no column, no home
-  number** — Saber with 149 alone switched on reads none, though 149 is not his home. **A bell with no Show row at all
-  is the bell as it was:** no column and no home number — Kestrel, 149's own admin, reads "Hunter / Given Plan of 149"
-  with no "142" — and it KEEPS the one mark it had: where a line of another squadron than his home still reaches a
-  one-squadron man (Ranger, 142's member, named in a 149 input), that line wears the grey number after its name, as
-  the paragraph above says (D2202), never coloured. Left as it was on purpose: such a bell is outside what D2624 and
-  its drawings are about — a reading held, put to him in the BL1 build report (question 2). Phone and desktop alike.
+  number** — Saber with 149 alone switched on reads none on 149's lines, though 149 is not his home. (No number first
+  and no column there is his D2624; no HOME number there is the build's reading of the section's page, not a ruling —
+  his D2654 E6 reads the other way, and the two are put to him: the Fable reader's B2, left as built.) **A bell with one
+  squadron switched on, or none, or no Show row at all, is the bell as it was:** no column and no home number —
+  Kestrel, 149's own admin, reads "Hunter / Given Plan of 149" with no "142" — and it KEEPS the one mark it had: where
+  a line of another squadron than his home still reaches him — Ranger, 142's member with no Show row, named in a 149
+  input; Hunter or Saber with 149 switched off, named in one too (a line about himself stays whatever Show says) —
+  that line wears the grey number after its name, as the paragraph above says (D2202; D2624: "with one squadron shown,
+  no numbers, as today"), never in the column, never coloured, with a Show row or without. Step BL1 first kept it for
+  a man with no Show row alone; fix round 1 of chat A282 (5 Dec 26 — the Opus reader's finding 1, the Fable reader's
+  B1) put it back for a man with one. The lines of the one squadron shown wear none; with his home switched off and
+  another squadron alone switched on, a line about himself from his home wears none either — as before the step, left
+  as it stands and put to him. Phone and desktop alike.
   Built: `state/belltap.ts lineSqn`, `lineHome`, `lineOtherSqn` (the kept mark; `lineSqnMark` the number as words),
-  `ui/topbits.tsx BellList` (`bellMarks`; each line drawn by `BellLine`, its numbers by `NumCol`, `AfterName`), `scheduler/02-shell.css .bl-col`, `.bl-sqw`. Tests: `ui/msq-s3-bell.test.tsx` (V21, V22); two assertions of
+  `ui/topbits.tsx BellList` (`bellMarks`; each line drawn by `BellLine`, its numbers by `NumCol`, `AfterName`), `scheduler/02-shell.css .bl-col`, `.bl-sqw`. Tests: `ui/msq-s3-bell.test.tsx` (V21, V22), `ui/msq-s3-bell-othersqn.test.tsx` (the kept mark); two assertions of
   `ui/msq-bell-show.test.tsx` changed to D2624's rule, each named there; the pins of what stayed,
   `ui/msq-s3-asis.test.tsx`. The numbers' left edges in a real browser, against the drawings, are the section's
   browser test (BL5, `e2e/msq-s3-bell.spec.ts` — not yet written).
@@ -5432,7 +5440,12 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   `#D4AF37` (149), 3 blue `#3B82F6` (the third squadron made) — the drawing's values; a slot past them a hue stepped
   round the wheel by the golden angle from green, clear of the three drawn hues, lightened until the number reads on
   its own tinted box at 4.5 to 1 or better (4 `#3BE38F`, 5 `#D375EB`, 6 `#D5E33B`, 7 `#EB7099`, 8 `#42E33B` — held by
-  `state/msq-s3-startcolours.test.ts`; he has not seen these five: shown in this step's look). The three drawn colours
+  `state/msq-s3-startcolours.test.ts`; he has not seen these five: shown in this step's look). **No two slots give one
+  colour, over the whole allowed range, 1 to 9,999** (fix round 1 of chat A282, 5 Dec 26 — Astra's finding 2: near hues
+  round to one colour, and slots 15 and 312 were both `#BF7EED`): a slot's colour is the first of its candidates no
+  lower slot has — its own hue at that lightness, then lighter a step at a time, then the next hue steps the same way —
+  worked out in slot order, so it never depends on which slot is asked first; a slot that clashed with no lower one,
+  the first eight among them, keeps the colour it had (`state/msq-s3-startcolours-unique.test.ts`). The three drawn colours
   are as drawn, not adjusted: on its own tinted box orange measures 5.6 to 1, gold 6.3, blue 4.0 (3.7 on a hovered
   line) — blue is under the guide's 4.5 and is reported, not changed. The colour rides the element as one value,
   `--sqc: R,G,B`, with the class `sqc`; `scheduler/02-shell.css .bl-sqn.sqc`, `.bl-sqns .fchip.on.sqc` paint from it.

@@ -196,8 +196,9 @@ function SqnBox({ m, pid }: { m: SqnMark; pid: string | null }) {
      nothing measured. None: no column at all — one squadron switched on (the bell as it was), or a list in which no line
      wears a number (a list of his own account's lines alone has no column to keep);
    - `home` — after the name, the home number of a man of another squadron than the line's ("149 · Hunter 142", e3d);
-   - `other` — a bell with NO Show row keeps the one mark it had: the grey number after the name of a line of another
-     squadron than his home (left as it was, D2202 — belltap.ts lineOtherSqn says why);
+   - `other` — with one squadron switched on or none, with a Show row or without, the bell keeps the one mark it had:
+     the grey number after the name of a line of another squadron than his home (D2202; D2624 "as today" — belltap.ts
+     lineOtherSqn says why, and why it is handed the squadrons switched ON: fix round 1 of chat A282);
    - `coloured` — more than one squadron switched on: the Show buttons switched on wear their colours too. */
 interface LineMarks { sq: SqnMark | null; home: SqnMark | null; other: SqnMark | null }
 interface BellMarks { of: Map<string, LineMarks>; widths: string[]; coloured: boolean }
@@ -205,7 +206,7 @@ const NO_MARKS: LineMarks = { sq: null, home: null, other: null }
 function bellMarks(list: readonly Notice[], pid: string | null, sqns: readonly { id: string; num: string }[]): BellMarks {
   if (!pid) return { of: new Map(), widths: [], coloured: false }
   const shown = sqns.filter(s => bellShows(pid, s.id))
-  const of = new Map(list.map(n => [n.id, { sq: lineSqn(n, pid, undefined, shown), home: lineHome(n, pid, undefined, shown), other: lineOtherSqn(n, pid, undefined, sqns) }]))
+  const of = new Map(list.map(n => [n.id, { sq: lineSqn(n, pid, undefined, shown), home: lineHome(n, pid, undefined, shown), other: lineOtherSqn(n, pid, undefined, shown) }]))
   const nums = new Set<string>()
   for (const m of of.values()) if (m.sq) nums.add(m.sq.num)
   return { of, widths: [...nums].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })), coloured: shown.length > 1 }
@@ -216,8 +217,8 @@ function NumCol({ marks, id, pid }: { marks: BellMarks; id: string; pid: string 
   const sq = (marks.of.get(id) ?? NO_MARKS).sq
   return <span className="bl-col">{marks.widths.map(x => <i key={x} className="bl-sqw" aria-hidden="true">{x}</i>)}{sq && <SqnBox m={sq} pid={pid} />}</span>
 }
-/* the number box straight after a line's bold name: a named man's home number in its colour, or — on a bell with no
-   Show row — today's plain grey mark of a line from another squadron (above) */
+/* the number box straight after a line's bold name: a named man's home number in its colour, or — with one squadron
+   switched on or none — the plain grey mark of a line from another squadron, as it was before step BL1 (above) */
 function AfterName({ marks, id, pid }: { marks: BellMarks; id: string; pid: string | null }) {
   const m = marks.of.get(id) ?? NO_MARKS
   if (m.home) return <SqnBox m={m.home} pid={pid} />

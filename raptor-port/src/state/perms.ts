@@ -3147,6 +3147,24 @@ function unitRowViolation(env: CommitEnvelope): string | null {
          a slot it cannot read as none kept (units-model.ts validUnit), so the gate is the strict one — a command never
          writes a slot that is not one */
       if (id.startsWith(UNIT_PFX) && !id.startsWith(UNITPLACE_PFX) && n.slot !== undefined && !validSlot(n.slot)) return `a squadron's starting slot that is not one (${id})`
+      /* …AND NO COMMAND MAKES A SQUADRON'S ROW WITH NONE (chat A282's fix round 1 — the Opus reader's finding 2, the
+         security reader's wording gap; docs/data-model.md §11, the Unit row — together, D200). A row with no slot reads
+         the lowest slot nobody holds (units-model.ts slotsIn), and that reading moves the day a lower slot frees: with
+         152 written slotless beside 151 (slot 4), Saber's Undo of his own "+ New squadron" 151 would move 152 from 5 to
+         4, and the rule below (slotBreach) refused that Undo for good. So, whoever writes — a master admin's hand-made
+         command, another device's change:
+         - a NEW squadron (none of that id stood before the command, the demo's seeds counted) carries its slot;
+         - a squadron standing with a slot KEPT — on its stored row, or a seed's — keeps it written: taking it off is
+           the twin road to the same slotless row. One exception: an Undo or Redo the timeline vouches for, record by
+           record, which puts back the very row a step recorded — the Undo of a slot written by hand onto an older row
+           (refused, it would sit on top of his Undo list for good);
+         - a row saved before slots were kept (5 Dec 26) has none and may stay so, rewritten or not: never refused for
+           it. It reads the slot it always read, and — no new slotless row arriving beside it — never shifts. */
+      if (id.startsWith(UNIT_PFX) && !id.startsWith(UNITPLACE_PFX) && n.slot === undefined) {
+        const stood = unitIn(before, key)
+        if (!stood) return `a new squadron with no starting slot (${id})`
+        if (validSlot(stood.slot) && !vouchedChange(env, c)) return `a squadron's starting slot taken off its row (${id})`
+      }
       if (id.startsWith(UNITPLACE_PFX) && !exists(after, n.unit, n.place)) return `a unit's place naming what is not there (${id})`
       if (id.startsWith(HOME_PFX) && !exists(after, n.unit)) return `a home in a unit that is not there (${id})`
       if (id.startsWith(GRANT_PFX)) {
@@ -3370,7 +3388,8 @@ function unitRowViolation(env: CommitEnvelope): string | null {
      squadron starting on a colour of its own, no two alike", D2731 Q3c "one starting colour on every screen";
      docs/data-model.md §11, the Unit row — together, D200). The bell's starting colours are read from each squadron's
      slot (state/sqncolour.ts), written once by the door that makes it (units.ts addUnit). Judged before against after,
-     by the one pure rule (units-model.ts slotBreach): no two squadrons kept on one slot, and no squadron standing on
+     by the one pure rule (units-model.ts slotBreach): no two squadrons put on one slot (a pair already stored so
+     before the command is not its doing, and blocks nothing — fix round 1 of chat A282), and no squadron standing on
      both sides reading another slot than it did — for anyone, a master admin's hand-made command and a restore too: who
      may write a squadron's row at all is the WHO check above, and this is not a matter of who. A squadron's NUMBER is
      judged by its shape alone and is a master admin's to change; its slot is not, because a slot that moves is a colour
