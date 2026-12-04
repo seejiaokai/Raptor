@@ -43,7 +43,8 @@ New `src/engine/trafficmarks.ts`, one function: `trafficLineMarks(di, gi)` → f
   and no ✕; `data-airi` numbering unchanged (removed places are not lines). Marks are written onto the boxes IN PLACE on
   a repaint (attributes only), never by rewriting the markup, so the caret and the half-typed line survive
   ([INNERHTML-REPAINT-SWEEP]); after a line's blur commits, its mark turns waiting.
-- Screen reader: `alSaid(mark)` after each marked line; a removed place `alSaid(mark, true)` ("Empty, changed in AL1").
+- No screen-reader words: no new screen-reader work anywhere in the app (D3071, D3072), so the lines carry the marks
+  only — the words already built on pucks and emptied places stay as they are.
 - CSS (`src/ui/scheduler/08-windows-tools.css`): only the removed row's height in the typing list. Colours and lines are
   the existing amendment-look rules (04-pucks-sections.css), which already cover span, div and input.
 
@@ -56,8 +57,9 @@ New `src/engine/trafficmarks.ts`, one function: `trafficLineMarks(di, gi)` → f
   `isAdmin` → `canEditSched`). Pull request 886 changes `html.ts` and `frozen-traffic.test.tsx` but not the window.
 
 ## Checks (the bug-check order, opened at build time — not from memory)
-Expected tier WALK (published-record display; no saved data, no permissions). Plan red team: Astra and a fresh Opus,
-blind. Scenarios: Astra and a fresh Fable, blind, combined. Unit tests red first (the chain: changed, added, removed,
+Tier FULL (set at build time from the order's §5: question 2, the published record — the marks say which amendment
+changed an issued line, and a wrong mark misreports the issued programme; question 4, a mark drawn wherever the window
+opens). Plan red team: Astra and a fresh Opus, blind. Scenarios: Astra and a fresh Fable, blind, combined. Unit tests red first (the chain: changed, added, removed,
 re-added in place, wave reordered, wave added in an AL, a look back, a draft day, a saved plan, a line containing ' · ',
 a line with `<`). Browser: iPhone WebKit 402 and desktop 1536 — each page and look, the caret kept while typing,
 Undo/Redo with the window open repainting marks, row heights unchanged. Code read: a fresh, blind Opus and Astra.
