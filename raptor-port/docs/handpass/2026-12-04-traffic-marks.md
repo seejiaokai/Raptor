@@ -1,7 +1,10 @@
 # Evidence sheet — [AL-MARK-GAPS], the traffic part: each changed line marked inside the Traffic window (his D3278)
 
-Chat 268, 4 Dec 26 · branch `claude/al-traffic-lines-268` · plan `docs/superpowers/plans/2026-12-04-al-traffic-lines-plan.md` ·
-the drawing he approved: https://claude.ai/artifact/HtoiLoikgpopSF5s4k8ZUK (version 1).
+Chat 268, then chat 273, 4 Dec 26 · branch `claude/al-traffic-lines-268` · pull request 896 · plan
+`docs/superpowers/plans/2026-12-04-al-traffic-lines-plan.md` · the drawing he approved:
+https://claude.ai/artifact/HtoiLoikgpopSF5s4k8ZUK (version 1), its pictures kept in
+`docs/img/handpass/2026-12-04-traffic-marks/drawing/`. The walker's full report, step by step:
+`2026-12-04-traffic-marks-walk.md` (beside this sheet); pictures `docs/img/handpass/2026-12-04-traffic-marks/walk/`.
 
 ## 1. The eight answers and the tier
 1. Money (OIL, who counts as present) — NO: the marks read the versions; nothing is earned, paid or counted.
@@ -16,50 +19,140 @@ the drawing he approved: https://claude.ai/artifact/HtoiLoikgpopSF5s4k8ZUK (vers
 **Tier: FULL** (question 2).
 
 ## 2. The rulings that apply (in the app's words) — each checked against the running build
-_(to fill during the walk: ruling · what the screen should show · pass/fail · picture)_
+| Ruling | What the screen must show | Result | Walk |
+|---|---|---|---|
+| D3278 | each changed line in its amendment's colour and line; a removed line keeps its place with the short mark, then the dot; no box and no ✕ there; as drawn | PASS (the row's height after fix 2 — see §6, RW-W17) | W1, W3, W11, W12, RW-W1 |
+| D3014, D2976 | changed traffic marked on every page, each changed line inside it; a look back shows the word | PASS | W2, W7, W13, W22 |
+| D2618, D2971, D2970 | newest published AL solid, waiting dotted, older colour only; "newest" is the day's version; a look back lines that version's changes as newest | PASS | W2, W12, S13 |
+| D2974, D3139 | the AL colours (AL1 lemon, AL2 orange, AL3 mint, AL4 lilac…) | PASS (computed colours) | W1, W20 |
+| D3018 | an emptied box keeps the short mark | PASS | W9 |
+| D3141, D3163, D3172, D1647 | issued face and look backs show that version's list, read only; a saved plan on View-only its own, unmarked; View-only a read list for everyone | PASS | W7, W13 |
+| D3278 point 4 | nothing marked on a day never published, a saved plan or the Original | PASS | W7, W12 |
+| D3016 | the mouse's shading and line stay on changed words | PASS (no hover change) | W20 |
+| D3071 | no screen-reader words added | PASS (none in the markup) | code |
+| D1424, D3271 | built to the approved drawing, any departure named | FAIL → fixed (26px row, fix 2); a new trade-off named for his look (RW-W17) | W1, RW-W1 |
+| D1557 | the plain-user round | PASS | W18 |
+| D3278 READING, OPEN | the swap / equal-lines convention | RECORD — for his look | W5, W10, W18 |
 
 ## 3. The roll-call — every place the app draws a traffic line
 | # | Place | SHOWS the line marks | USABLE (typing, ✕, Add row) | PAINTED there too | Proved by |
 |---|---|---|---|---|---|
-| R1 | Edit Schedule, live working copy of a published day (admin, typing boxes) | | | | |
-| R2 | Edit Schedule, a look back at an older amendment (read only) | | | | |
-| R3 | Edit Schedule, a look at the Original | | | | |
-| R4 | Edit Schedule, a saved plan looked at | | | | |
-| R5 | The Scheduler Board, working (the same window) | | | | |
-| R6 | The Scheduler Board, a look back (the word, no window — D3014) | | | | |
-| R7 | View-only Sched, the issued face (member; admin) | | | | |
-| R8 | View-only Sched, "Working draft — not issued" (admin) | | | | |
-| R9 | View-only Sched, a saved plan of a day not yet published | | | | |
-| R10 | A day never published (Edit Schedule, View-only) | | | | |
-| R11 | The Traffic button's own mark (already built) — agrees with the lines | | | | |
-| R12 | The changes list and the pending list (a `tr:` change, unchanged) — agrees | | | | |
+| R1 | Edit Schedule, live working copy of a published day (admin, typing boxes) | has it | has it | has it (computed style) | W1, W3, W4, W6, W20 |
+| R2 | Edit Schedule, a look back at an older amendment (read only) | has it — that version's newest | must not (read only, D3163) | has it | W2, W12, S13 |
+| R3 | Edit Schedule, a look at the Original | must not (nothing to compare) | must not | — | W12 s1 |
+| R4 | Edit Schedule, a saved plan looked at | must not (D3278 point 4) | must not | — | test M11 (no door on Edit Schedule's menu — §11) |
+| R5 | The Scheduler Board, working (the same window) | has it | has it | has it | W13, W16, S19 |
+| R6 | The Scheduler Board, a look back (the word, no window — D3014) | has it (the button) | must not | has it | W13 |
+| R7 | View-only Sched, the issued face (member; admin) | has it — no waiting marks (D3141) | must not | has it | W1, W7 |
+| R8 | View-only Sched, "Working draft — not issued" (admin) | has it, waiting dotted | must not (D1647) | has it | W7, W9 |
+| R9 | View-only Sched, a saved plan of a day not yet published | must not | must not | — | W7 |
+| R10 | A day never published (Edit Schedule, View-only) | must not | has it (typing as before) | — | W6 draft, test M5 |
+| R11 | The Traffic button's own mark (already built) — agrees with the lines | has it, agrees | — | has it | W8, W22 |
+| R12 | The changes list and the pending list (a `tr:` change, unchanged) — agrees | has it, unchanged | — | — | W8, W18 |
 
 ## 4. The five sizing lines (§7.0)
-_(to fill)_
+1. Type of change: a new kind of mark inside an existing window, read from the day's kept versions — a published-record
+   display change, on every face that draws the window.
+2. Size: FULL — two scenario designers (Fable, Astra), each blind; one walker on iPhone-size WebKit (402×874, touch) and
+   desktop Chromium (1536×864), the long list also on a desktop browser started at 125%.
+3. The faces: R1–R12 above; every writer of a wave's traffic or a day's versions (typing, ✕, Add row, Undo / Redo,
+   publish, Undo of a publish, Unpublish, a load, a plan switch, a wave moved / added / removed, a week change).
+4. The orders: §6.
+5. Cost: one walker, about 1 h 45 min, about 300k tokens; two fixes re-walked on the new build.
 
 ## 5. The scenarios (Astra and a fresh Fable, each blind; combined by the host)
-_(to fill)_
+Fable's S1–S28 and Astra's S01–S27, merged into W1–W23 and the rest: the walker's brief
+`docs/superpowers/briefs/2026-12-04-al-traffic-lines/walk-brief.md`; each scenario's steps, what was seen and its
+pictures: `2026-12-04-traffic-marks-walk.md`.
 
 ## 6. The orders walked
-_(to fill)_
+Every scenario on both devices unless the walk file says "D first". The verdicts (the walk file's totals):
+- **PASS 34** — W1 (colours, lines, no box / ✕, read list), W2–W4, W6–W9, W11–W23, S9, S13/S11, S08, S19, S17, A13, W21,
+  W21b, S27 (a 12-row list fits), and the re-walk: RW-W6b, RW-W1, RW-W6 (23 of 23 Undo / Redo checks on each device).
+- **FAIL 4:**
+  1. **W1** — the kept row in the typing list 26px where the approved drawing has 34px (an unnamed departure, D1424).
+     **Fixed** (commit "the walk's two fixes"), held by `traffic-gone-row-css.test.ts`; re-walked: the bullets' spacing
+     matches the drawing exactly (RW-W1-P-B-edit beside drawing/phone-B-edit-proposed, opened by the host).
+  2. **W6b** — Undo pressed while a box still holds the keys (his iPhone's order: a tapped button takes no keys) left the
+     line it put back wearing the waiting mark until a reopen. Cause: the rows were laid out from the list as last
+     committed — the edit Undo had just taken back. **Fixed** red first (test M12); re-walked plain at once, after tapping
+     away, on reopen and while typing in another box (RW-W6b-P-1, opened by the host).
+  3. **RW-W17 (OPEN — his look, point e)** — with the drawing's 34px row, pressing ✕ on a line moves the rows below it, Add
+     row and Done down 8px (RW-W17-P-branch-typing ↔ -afterX, opened by the host). The drawing and "nothing beside the
+     press moves" pull against each other: built as drawn, put to him.
+  4. **S27b/c (OPEN — older, the same on `main`)** — the window never scrolls its own list: from 18 rows on a phone (24 on
+     a desktop at 125%) Add row and Done are cut off below its frame. Reached sooner now that removed lines keep a row.
+     Filed: [TRAFFIC-WIN-LEADS] L7.
+- **Re-walked after the code reads' three fixes** (the host, on the rebuilt bundle): 12 of 12 PASS on P and D — the walk
+  file's last section.
+- **RECORD 11** — for his look: W5 (✕ + Add row in one amendment vs two), W10 and W18 (the swap / equal lines — READING
+  D3278, OPEN; W10's "one of two equal lines edited reads as added + removed" is now fixed as the code read's F1 — what
+  stays open is the swap, and a kept place sitting one row from the line pressed among equal lines), W11 ("No traffic booked." under the kept places), S13 (a line typed back to its Original words reads
+  changed by that amendment); and W4, W9, W9b (the mark comes on leaving the box), W16, W19 (runs of spaces folded in the
+  read list), S27 (the wheel scrolls the page behind, as on `main` — [TRAFFIC-WIN-LEADS] L2).
 
 ## 7. Cases carried by a test (each with its test and what it proves)
-_(to fill)_
+- `src/engine/trafficmarks.test.ts` (27): the pairing of old and new lines (with the code read's F1: the first of two
+  equal lines typed over, and one put back — no removed place) — the drawing's Monday, a kept place in the
+  middle and at the foot, Add row's placeholder, ✕ + Add row inside one amendment, the swap, two equal lines, a mixed
+  stretch in order, an emptied line, the marks' attributes.
+- `src/ui/traffic-marks.test.tsx` (14): M1–M8 each face and look; M9 a kept place moving after a commit, the boxes the
+  same nodes; M10 an emptied box's mark and Undo with the window open; M11 a saved plan unmarked; **M12** Undo with a box
+  still holding the keys (the walk's W6b); **M13** a wave taken off and brought back (the code read's F2); **M14** Done
+  with a box still holding the keys (F3) — each failed before its fix.
+- `src/ui/traffic-gone-row-css.test.ts` (1): the kept row is the drawing's 34px (the walk's W1).
+- `src/ui/frozen-traffic.test.tsx`: its line reader skips a kept place; the frozen faces unchanged.
 
 ## 8. Break tests
-_(to fill)_
+Odd words (`·`, `"`, `&`, `<`, runs of spaces, a very long line — W19), a list emptied line by line (W11), a 12-, 18-,
+19- and 24-row list (S27), rapid typing across boxes with no pause (W4, Astra S12), two equal lines and a swap (W10),
+a wave moved, added, removed and restored with the window open (W16), publish / Undo of a publish / Unpublish / publish
+again (W15), "Load onto working copy" and a plan switch with Undo / Redo (W21, W21b).
 
 ## 9. Pictures
-_(to fill)_
+`docs/img/handpass/2026-12-04-traffic-marks/walk/` — about 790, named by scenario and device (`W<n>-P-…` iPhone size,
+`W<n>-D-…` desktop, `RW-…` the re-walk on the fixed build). The ones the host opened to decide: RW-W6b-P-1-undo-noblur,
+RW-W1-P-B-edit (beside drawing/phone-B-edit-proposed), RW-W17-P-branch-typing and -afterX.
 
 ## 10. Errors seen
-_(to fill)_
+None: no console error, page error or failed request in any run, on either build or either device.
 
 ## 11. What was NOT walked, and why
-_(to fill)_
+A look at a saved plan on Edit Schedule (no door there — held by test M11); a member's route to an older version (no door
+found); the phone's week change in W14; copying a wave (no such control); a template applied to a published day (refused
+by design: "Tuesday is published — a template can't be applied to a published day."); a wave with no Traffic button added
+through + Wave (no such kind found). **Only his iPhone can show:** the keyboard rising and falling round the boxes, and
+whether Undo taking the keys off a box closes it; the page's bounce; Apple's font drawing the lines inside the boxes; a
+real finger's tap on Undo; the window's foot at 18+ rows on his real screen.
 
 ## 12. The reads (plan red team; code reads) and each finding's disposition
-_(to fill)_
+- **The plan's red team** (chat 268): Astra, Fable and a fresh Opus, each blind — every must-fix folded in as built: the
+  plan's §"Build state — chat 273".
+- **The walk's scenario design:** Fable and Astra, each blind, combined by the host (§5).
+- **Code read, Astra** (an exported copy of commit 0dada7392, blind): no must-fix or should-fix finding; the swap /
+  equal-lines convention his to decide (READING D3278, OPEN); tidiness — the records still gave the old 26px row (fixed),
+  the in-place repaint and the first draw build the marks' attributes separately (filed, not fixed).
+- **Code read, a fresh Opus** (the same copy, blind; report kept at `D:/rr/t273o-report.md` on his PC): three findings,
+  each reproduced by the host with a test that failed first, fixed, and re-walked in the browser (the walk file's last
+  section, 12 of 12 PASS on P and D):
+  - **F1 (must-fix)** — two equal lines (Add row's ready-made words twice), the FIRST typed over, read as a line added
+    and a line removed: a removed place nobody made, on the record for good, against reading 1 and the file's own rule.
+    The walk had met it as a RECORD (W10, Astra S07). Fixed in the line matching: of the longest runs of unchanged lines,
+    the one leaving the fewest lines added or removed (`trafficmarks.test.ts`, two cases; a sweep of all 14,641 pairs of
+    lists up to four lines kept the shown list and the longest run every time).
+  - **F2 (should-fix)** — a wave taken off by one amendment and brought back (an older version loaded, a saved plan
+    switched in) wore its old lines as removed places above the same lines marked new. Fixed: a version without the
+    wave carries nothing forward; the lines are all new where it appears (test M13, the button checked too).
+  - **F3 (older, should-fix, made visible by this change)** — on his iPhone, closing the window (Done, ✕, a tap outside,
+    a bar button, Escape) with a box still holding the keys never committed the line: no change recorded, no Undo step,
+    nothing saved until another change, while the lines showed it waiting. Fixed: every way out lets the box go first,
+    so its own save runs (test M14).
+  - His to decide, already on the look list: a place at the list's end never filled; "No traffic booked." under kept
+    places. Tidiness (filed, not fixed): the marks' attributes written in two places; the in-place layout rule's comment
+    a block away from its code.
 
 ## 13. Gate counts
-_(to fill)_
+GitHub's run on the pull request — the full check while the repo is public (D1086): green on commit 0a9a76db0 (25 passed,
+2 skipped; Vercel's own check red by design, the preview now from GitHub, D2906). The window's tests on his PC after every
+fix: 226 in the twelve files that open the Traffic window, all passing; the build and the code check (no new finding)
+pass. GitHub's run on the final commit: see the pull request.
