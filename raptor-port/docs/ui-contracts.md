@@ -7514,7 +7514,7 @@ later post-in).
 
 **The jumps, Admin's left column and the pinned rows (S2's step U6, 3 Dec 26 — the brief
 `docs/superpowers/briefs/2026-12-02-msq-s2-u6-brief.md` §3 R1–R11, its build report `…/2026-12-03-msq-s2-u6-build-report.md`;
-his D2651, D2652 way A, D3102–D3104, D3161–D3126; `ui/usersfilter-model.ts` (the jumps' model), `ui/UsersJumps.tsx` (the
+his D2651, D2652 way A, D3102–D3104, D3161, D3302; `ui/usersfilter-model.ts` (the jumps' model), `ui/UsersJumps.tsx` (the
 one jumps part, two looks), `ui/AdminPage.tsx`, `ui/UsersPanel.tsx`, `ui/postout.css`, `ui/scheduler/15-admin-help.css`,
 `ui/UsersFilter.tsx`, `ui/kbscroll.ts`):**
 - **Which jumps (R1).** One for each of People, Outgoing, Incoming and "From other squadrons" that is on the page, in that
@@ -7531,7 +7531,7 @@ one jumps part, two looks), `ui/AdminPage.tsx`, `ui/UsersPanel.tsx`, `ui/postout
   another Admin page; a press puts the search back to nothing, then opens Users at that group (`UsersJumps`' `clearFind`).
   No list on a phone's width or a phone's first Admin screen. The list has no spoken name (D3161, D3162); the lit jump is
   marked current.
-- **A phone (R4 — D3126).** Under the search and Filter, above "+ Add a person" (full width, as before): one row of the
+- **A phone (R4 — D3302).** Under the search and Filter, above "+ Add a person" (full width, as before): one row of the
   app's filter chips. Its look is chosen from widths it measures, never the screen's: equal shares; else each as wide as
   its words with counts; else no counts; else **two rows of two**, counts back where every one fits its half; else one to
   a row (where half a row cannot hold "Outgoing") — judged again on every draw, on the row's own resize, the window's and a
@@ -7584,7 +7584,7 @@ one jumps part, two looks), `ui/AdminPage.tsx`, `ui/UsersPanel.tsx`, `ui/postout
   foot and 8px. Where the root carries no pad — every other page — nothing changes.
 - **His answered leads, built in U6's Pass E:** the Plan line's words (D3097, above); Admin → Squadrons and the other
   squadrons' headings count as of today, an arriving man tagged in his fold (D3100, D3128 — above); **People empty with
-  no search and no tick (D3099, D3127):** "People · 0" with no line under it, its two column heads kept with nothing under
+  no search and no tick (D3099, D3303):** "People · 0" with no line under it, its two column heads kept with nothing under
   them (the list ends at the heads' own rule) — a tick that empties it keeps "Nobody matches." (D3094); **a search cleared
   while a row is open (D3098)** brings that open row into view, "nearest", after the draw that put it back — under the
   pinned rows, nothing moved where it is already in sight (a row followed into the block while searching, D3084, came

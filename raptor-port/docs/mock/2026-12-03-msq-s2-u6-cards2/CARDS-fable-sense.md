@@ -3,11 +3,11 @@
 Reader: Fable 5.2 (claude-fable-5-2), a fresh helper, blind to the other readers. Read only; nothing in the repo changed.
 
 Read: `CARDS.md`, `page-cards.json` (the page's text), every `c75…c83` note, the drawing check's report, the People &
-accounts page, the full rows of D3081, D3100, D3101, D3103, D3104, D3126, D3128, D303, D326, D2647, and the build's
+accounts page, the full rows of D3081, D3100, D3101, D3103, D3104, D3302, D3128, D303, D326, D2647, and the build's
 `UsersPanel.tsx` (what a Save compares). Pictures opened: all 15 the page uses for 75–83, plus `c75f-asbuilt-p`,
 `c76-source-149-d`, `c76-rec-p`, `c80-users-d` (off the page). Not opened: `c75f-before-p`, `c75f-other-p`,
 `c76-asbuilt-p`, `c83-build-d`, `c83-build-p` (all off the page). Not checked: card 79's sentence "on card 70 you
-accepted about half the screen" (D3126's row does not state a share of the screen; I did not open card 70's own page).
+accepted about half the screen" (D3302's row does not state a share of the screen; I did not open card 70's own page).
 
 ## The short answer
 
@@ -87,7 +87,7 @@ so he meets 78 before 77).
 1. Sense: he can follow it, but it is a phone he does not own at a zoom nobody uses, and the card itself says the list
    is unreadable at that size anyway ("a word to a line… a separate fault, not this card").
 2. Not his. Asking how the top of a page behaves on a screen where the page is already unusable is asking him to
-   settle a corner of a fault that is not being fixed. He ruled the real case on card 70 (D3126).
+   settle a corner of a fault that is not being fixed. He ruled the real case on card 70 (D3302).
 3. Picture: right device size, teal and yellow marks do what the caption says; it shows the one-word-a-line list.
 4. `c79.txt` supports "about three quarters" (243 of 334). The "separate fault" is raised and then left with no home.
 5. "Leave it" is fine.

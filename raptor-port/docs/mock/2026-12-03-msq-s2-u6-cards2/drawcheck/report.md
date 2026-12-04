@@ -1,4 +1,4 @@
-# Drawing check — S2 U6 — the jumps on Admin → Users (his D2652 way A, D3102–D3104, D3126)
+# Drawing check — S2 U6 — the jumps on Admin → Users (his D2652 way A, D3102–D3104, D3302)
 
 Build: `U6 at 04d3d97a1` · run 3 Dec 2026, 13:37 · tolerance 2px
 

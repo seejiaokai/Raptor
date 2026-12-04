@@ -753,7 +753,7 @@ I also checked:
 | R7: last-screen place tracking can select the next group after a hold ends | **Supported** by D3103. It must not defeat an intact hold. |
 | R8: one active stopping clearance, with no effect elsewhere | **Supported.** Findings 4–6 identify incomplete implementation. |
 | R10: keys go to the destination only after keyboard activation | **Supported.** Blurring whichever control previously held focus on a mouse press is a further choice for his look; it is broader than simply avoiding destination focus. |
-| Phone alternatives selected by measurement | **Supported** by D3126. |
+| Phone alternatives selected by measurement | **Supported** by D3302. |
 | Counts all-or-none within a phone layout | **His to decide.** “Wherever they fit” does not expressly choose this policy. |
 | Incoming tag only in the home fold; incoming-only fold retained at zero | **Supported** by D3128. No additional outgoing/block tag is required by that ruling. |
 | Empty People retaining heads; spaces-only search treated as cleared | **Supported.** “Nearest” on the following frame is an implementation reading consistent with the requirement. |

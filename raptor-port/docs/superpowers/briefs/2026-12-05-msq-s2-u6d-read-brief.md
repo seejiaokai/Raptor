@@ -1,4 +1,4 @@
-# The code read — his D3224 (a jump lets go of ticks hiding its whole group) and D3225 (a press off a question card is its Cancel) — chat 256, 4 Dec 26
+# The code read — his D3305 (a jump lets go of ticks hiding its whole group) and D3225 (a press off a question card is its Cancel) — chat 256, 4 Dec 26
 
 You are a fresh, blind reader. You have seen no walk, no handoff and no other reader's report for this change. Read only;
 change no file of the repo. Write your whole report to the file your prompt names, its first line your model's name.
@@ -22,14 +22,14 @@ handle drag, its Escape), `FloatWindow.tsx` (the window's bar drag), and the jum
    mouse events a touch makes, its click) is swallowed so nothing under it is pressed. The builder's reading, not yet put
    to him: a press off the card that lands on another control presses nothing; a quick second press after it is an
    ordinary press.
-2. **D3224 (3 Dec 26):** Admin → a page other than Users (Squadrons, Display…) → one of the jumps under "Users" pressed:
+2. **D3305 (3 Dec 26):** Admin → a page other than Users (Squadrons, Display…) → one of the jumps under "Users" pressed:
    Filter ticks that hide EVERY person of the jumped-to group are let go (the group would otherwise open empty); ticks
    hiding nobody there stay. His D3169: the press opens Users at that group, the search cleared. The builder's reading,
    not yet put to him: ticks hiding only some of the group stay; a group with nobody in it keeps them; on Users itself a
    jump never touches them; one hiding tick lets go of every tick, as a bell tap's does (D3007).
 
 The rulings, one line each: `.claude/rules/decisions/design.md` (D3225), `.claude/rules/decisions/people-accounts.md`
-(D3224, D3169, D3007); their full rows by `grep -h '^| D3225 |' .claude/decisions-full/*.md`.
+(D3305, D3169, D3007); their full rows by `grep -h '^| D3225 |' .claude/decisions-full/*.md`.
 
 ## The questions
 
@@ -42,7 +42,7 @@ The rulings, one line each: `.claude/rules/decisions/design.md` (D3225), `.claud
   Enter / Space on a card's buttons and on other controls; the Leave War sheet's scrim tap (close) and handle drag when
   no card is up; the input window's bar drag; the opened day's own clicks; a calendar opened from a date box (the date
   card is raised by a press on that calendar).
-- D3224: a jump from each Admin page, with each single tick, with a tick and a search, with the squadron or view changed
+- D3305: a jump from each Admin page, with each single tick, with a tick and a search, with the squadron or view changed
   meanwhile, a phone's jump row; is "hides everyone" measured on the right list; can a jump drop ticks it should keep,
   or keep ticks that empty the group?
 

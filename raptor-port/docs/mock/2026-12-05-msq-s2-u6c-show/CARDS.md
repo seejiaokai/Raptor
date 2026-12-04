@@ -9,7 +9,7 @@ first names (c87-*, c89-*, c90-* belong to cards 86, 87, 89 now) — `PICTURES.m
 
 ## Left off the page, and why
 
-- **F42** ("People · 0" with nothing under it in a list whose only men are moving): not a question. His D3127 (3 Dec) was ruled on this very case - "Mako, 150's admin and its only man, posting out on 4 Jan" - and D3166 lays the other squadron's list out "as its own page is". The walk saw exactly that (`E5-9-fold150-incoming-walkin.png`). The only-arriving case was not walked and follows mechanically from D3128 and D3166.
+- **F42** ("People · 0" with nothing under it in a list whose only men are moving): not a question. His D3303 (3 Dec) was ruled on this very case - "Mako, 150's admin and its only man, posting out on 4 Jan" - and D3166 lays the other squadron's list out "as its own page is". The walk saw exactly that (`E5-9-fold150-incoming-walkin.png`). The only-arriving case was not walked and follows mechanically from D3128 and D3166.
 - **F48** (a man leaving one squadron who also holds access to another shows twice): not a question. The reading told to him with D2647 ("a man in two groups shows in both"), narrowed by D2652 N13 to once only while searching. The build does both; the counts add up (walker E E6).
 - **F96** (the Post out sheet for "he's going to 149" offers only Overseas Sqn, Delete, SANS): not a question. His own words in D3164 (3 Dec): "No need for interim solution since no one is using the app yet and waiting for transfer to sqn button."
 - **F64** settled, not asked (D3169 over D3098). **F67** (the "Users" entry keeps the search) dropped by the host as a builder's call told to him elsewhere. **F58 / H1** folded into 85's last line.

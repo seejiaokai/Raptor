@@ -3,7 +3,7 @@ Fable 5.2 (claude-fable-5-2) — a fresh, blind sense read of cards 85–90 (cha
 (Saved by the host from the reader's final reply, shortened only where it repeated itself. The host's settlements are at
 the end.)
 
-Read: CARDS.md whole, PICTURES.md, all 11 pictures, the full rows of D3081–D3086, D3098–D3100, D3103, D3127, D3128,
+Read: CARDS.md whole, PICTURES.md, all 11 pictures, the full rows of D3081–D3086, D3098–D3100, D3103, D3303, D3128,
 D3164–D3170, D3222, D3005, D3007, D2647, D2652, D2654, D2625, D2622, D2328, D326, D1626, D3121, the evidence sheet's
 lines for each carded item, the security read's SEC-1, the walker F, G and P lines for 86, 87, 90, and the
 [ASKCARD-TAP-OUTSIDE] item. Not opened: page-cards.json, page.html, walker D's and E's reports in full, the guide's full
@@ -56,7 +56,7 @@ standing rule. 90 is a look, fine with two small word fixes.
   carries the fix.
 
 ## The left-off items
-- F42 — agree (D3127 ruled this very case; the unwalked half follows from D3128 and D3166).
+- F42 — agree (D3303 ruled this very case; the unwalked half follows from D3128 and D3166).
 - F48 — agree; the firmer ruling is D2652's N4, his "as recommended", rather than D2647's reading.
 - F96 — agree (D3164, his own words: no interim, wait for Transfer).
 - F64 "settled by D3169 over D3098" — not a card, but a reading, not a settled ruling: D3169 never had an open row in

@@ -81,7 +81,7 @@ Copy read: `D:/cx/u6r-fable` (no `.git`; **no `READ-U6.patch` at its root** — 
 
 **His answered leads.**
 - D3097: the Plan line's words are exact, in the one place that says them.
-- D3099, D3127: no line under "People · 0" with nothing searched or ticked; the heads kept. (With a tick set and nobody in People at all, "Nobody matches." and "Showing 0 of 0" are drawn — as D3094 built it; not named by any reading.)
+- D3099, D3303: no line under "People · 0" with nothing searched or ticked; the heads kept. (With a tick set and nobody in People at all, "Nobody matches." and "Showing 0 of 0" are drawn — as D3094 built it; not named by any reading.)
 - D3100, D3128: Admin → Squadrons and a fold's heading count through one rule and one posting reader; the fold lists every name; the arriving man's tag is the app's own, only in his squadron's fold. I searched for any other place that counts a squadron's people: none.
 - D3098: asked only when a typed search becomes empty with a row open; asks nothing otherwise.
 

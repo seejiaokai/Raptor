@@ -153,12 +153,12 @@ describe('Pass A — the phone\'s look from measured widths (R4; decision 5)', (
   })
 })
 
-/* PASS C1 — R4'S FOURTH LOOK, HIS D3126 (card 70, "as recommended"): where even the bare words overrun the one row, the
+/* PASS C1 — R4'S FOURTH LOOK, HIS D3302 (card 70, "as recommended"): where even the bare words overrun the one row, the
    jumps stand two rows of two, all in sight, the counts back where every label with its count fits its half (card 70's
    drawing, c-draw.mjs `wrap`: R4's own first step applied to the half); one to a row where even half a row cannot hold
    a bare label ("Outgoing" on his iPhone at 200%). The figures are Pass 0's fit.txt (the test browser's Arial): with a
    one-figure count 60.7 / 68 / 68 / 53.4, bare 43.4 / 57.3 / 57.3 / 42.7. Pass A's three looks above stand unchanged. */
-describe('Pass C1 — the fourth look: two rows of two, then one to a row (his D3126)', () => {
+describe('Pass C1 — the fourth look: two rows of two, then one to a row (his D3302)', () => {
   const FULL = [60.7, 68, 68, 53.4], BARE = [43.4, 57.3, 57.3, 42.7]
   const look = (full: number[], bare: number[], row: number, gap = 6) => phoneLook({ full, bare, row, gap })
   it('card 70 at 150% on his iPhone (a row of 194): two rows of two, the counts back — each a half, 94', () => {

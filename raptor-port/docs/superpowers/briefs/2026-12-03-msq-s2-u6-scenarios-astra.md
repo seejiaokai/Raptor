@@ -188,7 +188,7 @@ The following conventions apply to every scenario:
 
 **Presses → EXPECTED:** Increase and decrease zoom/available width → the measured progression is equal shares with counts, widths suited to the words with counts, counts removed, two per row, then one per row only when half a row cannot hold the widest bare word. Counts return only where every button can show its count; no mixed count/no-count row, clipped word or sideways jump strip. Go back through every boundary → the earlier look returns without a transient squeezed frame. Search and clear → the chosen widths do not change merely because jumps become grey. **SHOW HIM:** all-or-none counts, one-column counts and the narrow-phone trade-off.
 
-**Checks:** R4, R9; D3126; Pass C1 readings. **Lessons:** 1, 6, 8, 11, 17, 20, 22, 23b, 27, 30, 32.
+**Checks:** R4, R9; D3302; Pass C1 readings. **Lessons:** 1, 6, 8, 11, 17, 20, 22, 23b, 27, 30, 32.
 
 **A20 · Counts and membership change the fitted row without resizing**
 
@@ -197,7 +197,7 @@ The following conventions apply to every scenario:
 
 **Presses → EXPECTED:** Save the 10th and 100th People rows → heading and jump update together and fit is reconsidered immediately, without a resize. Undo/Redo → the fitting reverses. In the second setup, Undo the post-out, then the restore → four jumps become three, then two; no dead gap remains. Redo → they return in order. Hold the disappearing jump before Undo → it cannot remain lit or later flash. **SHOW HIM:** with three buttons in two rows, the third stands under the first; two buttons do not acquire an unnecessary empty second row.
 
-**Checks:** R1, R4, R7; D3126. **Lessons:** 1, 3, 17, 22, 25, 27, 30, 32.
+**Checks:** R1, R4, R7; D3302. **Lessons:** 1, 3, 17, 22, 25, 27, 30, 32.
 
 **A21 · Cross the desktop/phone boundary while work is open**
 
@@ -368,7 +368,7 @@ The following conventions apply to every scenario:
 
 **Presses → EXPECTED:** Open 150 → “People · 0”, Sign-in and Roster remain, ending at their rule, with no “Nobody matches.” and no message-sized blank row; Outgoing follows at normal spacing. Apply a Filter that empties a populated People list → its “Nobody matches.” remains. Search for no match → the page’s single no-match state appears instead. On a newly created squadron with no home people, inspect the same zero-head arrangement. **SHOW HIM:** retaining column heads for a genuinely empty squadron. Picture all three causes side by side.
 
-**Checks:** R1, R8, R9; D3099, D3127, D3006. **Lessons:** 1, 8, 9, 17, 22, 23b, 32, 33.
+**Checks:** R1, R8, R9; D3099, D3303, D3006. **Lessons:** 1, 8, 9, 17, 22, 23b, 32, 33.
 
 **A39 · Today’s count versus all listed names**
 
@@ -476,7 +476,7 @@ The following conventions apply to every scenario:
 
 **Presses → EXPECTED:** Compare the built states with the approved drawings and answered cards → hierarchy, selected cyan marks, quiet whole counts, indentation, right-aligned desktop counts, full-width phone Add and Sign-in/Roster columns match their intended relationships. Measure every row kind, button pair, tag and focus outline, including long names, YOU marks, grey and pressed states. Hover desktop jumps → **SHOW HIM** the no-hover reading; inspect the quiet count strength on phones. Show all twelve recorded drawing differences explicitly: the desktop card’s shorter height and four higher lines in both states, phone Add’s nearer position, and the higher stuck search row. Do not mark them accepted. Keep older squeezed-search/top-bar/wrapping leads separate from new U6 differences. Add the real-iPhone-only items from A19, A26 and A27 to his look.
 
-**Checks:** R1–R4, R8, R11; D2652, D1281, D1518, D3006, D3126–D3128; approved drawings and named leads. **Lessons:** 3, 6, 8, 9, 18, 22, 23b, 27, 30, 32, 33.
+**Checks:** R1–R4, R8, R11; D2652, D1281, D1518, D3006, D3302, D3303, D3128; approved drawings and named leads. **Lessons:** 3, 6, 8, 9, 18, 22, 23b, 27, 30, 32, 33.
 
 §7.11 coverage:
 

@@ -6,7 +6,7 @@
    its own state — the hold, the place, the run and its white — so a change of the lit jump or of the white draws the
    list and one heading's mark, never the page's rows (decision 2). UsersPanel draws it into the Users entry's card
    through a portal, at a desktop's width only, on every Admin page (D3104).
-   ON A PHONE (Pass C1 — the brief's §5 Pass C1, decision 6, R4; his D3126, card 70) the same part draws its other look:
+   ON A PHONE (Pass C1 — the brief's §5 Pass C1, decision 6, R4; his D3302, card 70) the same part draws its other look:
    the row of jumps under the search, inside the top row's wrapper (UsersPanel), while Users is on his screen; its look
    chosen from the widths it measures (usersfilter-model.ts phoneLook — never a screen width, decision 5). PINNED (Pass
    C2 — R8): the search row and the row of jumps stay under the top bar (postout.css), counted once in the root's pad
@@ -55,7 +55,7 @@ const bandOf = (row: boolean): number => (row ? wrapOf() + BAND_EXTRA_PHONE : ro
    stopping line (the root's pad + a heading's G) and R7's line are the same line, on both devices */
 const pinFoot = (row: boolean): number => barOf() + bandOf(row)
 
-/* THE PHONE'S LOOK, MEASURED (R4, decision 5; his D3126): each jump's width with its count and without, as the row draws
+/* THE PHONE'S LOOK, MEASURED (R4, decision 5; his D3302): each jump's width with its count and without, as the row draws
    the app's chip — read off a hidden measuring copy of the row, each jump at its own words' width — and the row's own
    width. None while the row has no width (the page hidden): the look stands as it was. */
 function measureRow(el: HTMLElement): { full: number[]; bare: number[]; row: number; gap: number } | null {
@@ -382,7 +382,7 @@ export function UsersJumps(p: {
      jump then the place's) and the search put back to nothing (his D3169 — card 82's A: a press from another Admin page
      opens Users with the search cleared) */
   unit?: string
-  /* (…and, his D3224 — card 86's B, the jump pressed handed over: the page lets go of Filter ticks that hide everyone in
+  /* (…and, his D3305 — card 86's B, the jump pressed handed over: the page lets go of Filter ticks that hide everyone in
      its group) */
   clearFind?: (k: JumpKey) => void
 }) {

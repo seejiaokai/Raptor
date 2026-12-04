@@ -389,7 +389,7 @@ Basher archived and restored with Post in 14 Dec — the post-out the latest ste
   order, counts right. A jump held before its Undo never stays lit or whitens later.
 - E: measure the column → RECORD how far Squadrons, Squadron config and Data moved when the jump left (a jump is 30px) —
   SHOW HIM (entries moving with no press of his on the column).
-- Checks: R1, R4, R7, D687, D3126. Lessons: 1, 3, 17, 22, 25, 27, 29, 30, 32.
+- Checks: R1, R4, R7, D687, D3302. Lessons: 1, 3, 17, 22, 25, 27, 29, 30, 32.
 
 **J25: the day passing with the page open** (the browser's clock moved — a stand-in) [F27 + A41] — E (PC), Q (iP)
 Signed in: Hunter, `jump142` (1–2); Saber, `cards` (3–4). Separate copies before 14 Dec and before 4 Jan.
@@ -529,7 +529,7 @@ reached, search, empty, three jumps, waiting, narrow, landing).
   lines 9 higher on both desktop states; the phone's "+ Add a person" 9 nearer the jumps at rest; the stuck search row 6
   higher) — SHOW HIM each; none marked accepted. Keep older leads (squeezed search, top bar, wrapping) apart.
 - Real-iPhone items (the fit in Apple's font, J15, J44's real keys) go to his look.
-- Checks: D3006, D1494, D1281, D1518, D2652, D3126–D3128. Lessons: 3, 6, 8, 9, 22, 23b, 27, 30, 32, 33.
+- Checks: D3006, D1494, D1281, D1518, D2652, D3302, D3303, D3128. Lessons: 3, 6, 8, 9, 22, 23b, 27, 30, 32, 33.
 
 ---
 
@@ -633,7 +633,7 @@ of each change. In Arial (say so):
   (about 127 / 195).
 - SHOW HIM: counts all or none in a look; one to a row keeping counts; SE200's band 195 of 334; the narrow phone's trade.
   The fit in Apple's font: his iPhone only.
-- Checks: D3126, D2730 Q2, R4, R9. Lessons: 1, 6, 8, 9, 11, 17, 20, 22, 23b, 27, 30, 32.
+- Checks: D3302, D2730 Q2, R4, R9. Lessons: 1, 6, 8, 9, 11, 17, 20, 22, 23b, 27, 30, 32.
 
 **J50: three and two jumps in the narrow looks** [F50 + A20 SHOW HIM] — Q
 Signed in: Mako, `cards` (three jumps); Saber on 142, `world` (two: People and "From other squadrons 0"). Size: iP150,
@@ -645,7 +645,7 @@ Signed in: Kestrel, `cards` (149, "People · 9"). Size: SE, and SE narrowed to t
 - "+ Add a person" Walkone → "People · 10", jump "People 10"; the look judged again at once, no resize (RECORD before and
   after); nothing cut, nothing wider than the screen. Undo, Redo → the look follows. Archive him again.
 - If time: 41 more Walk men added through the form to 142's People 59 (Hunter, a fresh `jump142`) → "People 100": the same.
-- Checks: R1, R4, R7, D3126. Lessons: 1, 3, 17, 22, 25, 27, 30.
+- Checks: R1, R4, R7, D3302. Lessons: 1, 3, 17, 22, 25, 27, 30.
 
 **J52: the phone turned** [F52 + A21 phone] — P
 Signed in: Hunter, `jump142`. iP ↔ SIDE, with "Incoming" held, then with Add open and typed, then a row open and changed →
@@ -695,7 +695,7 @@ Signed in: Mako (and Saber), `cards` 150; Saber on a new empty squadron.
 - Saber: "+ New squadron" with no man → the same heads over nothing (SHOW HIM). Picture the three causes side by side.
 - Then the clock stand-in to 4 Jan 27, Saber picks 150 → RECORD the page (S4) and whether 142's page still has a "150"
   heading and what it counts.
-- Checks: D3099, D3127, D3094, D3006. Lessons: 1, 8, 9, 17, 22, 23b, 29, 32, 33.
+- Checks: D3099, D3303, D3094, D3006. Lessons: 1, 8, 9, 17, 22, 23b, 29, 32, 33.
 
 **J56: counts as of today, on both pages** [F56 + A39 + A40] — E (PC), Q (iP)
 Signed in: Hunter, Saber, Kestrel, Mako, `cards`.

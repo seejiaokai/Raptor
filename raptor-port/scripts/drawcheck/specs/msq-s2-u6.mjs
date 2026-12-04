@@ -1,5 +1,5 @@
 // THE DRAWING CHECK FOR S2's STEP U6 — the jumps on Admin → Users (his D2651, D2652 way A, D2730; his answers A D3102, B
-// D3103, C D3104; D3126 the fourth look), its brief's decision 8: the approved drawings of the jumps (s2-02, j6-*, s2-11-*,
+// D3103, C D3104; D3302 the fourth look), its brief's decision 8: the approved drawings of the jumps (s2-02, j6-*, s2-11-*,
 // s2-03-*) cannot be replayed — their world and build are gone (msq-s2-u4.mjs's header) — so this spec records the U6
 // questions kit's own drawing (docs/mock/2026-12-02-msq-s2-u6-questions/u6-draw.mjs, `drawJumps`) REPLAYED on the build it
 // was drawn on (index-BgsJKOC5.js, 452a94158 — the jumps not yet built, so the kit draws them into the page), and the
@@ -77,7 +77,7 @@ const phoneRow = [
 const phoneAdd = [P('add-btn', 'the "+ Add a person" button', '#accAddOpen', '#accAddOpen', ['place', 'size', 'text'], { rel: 'jumps' })]
 
 export default {
-  name: 'S2 U6 — the jumps on Admin → Users (his D2652 way A, D3102–D3104, D3126)',
+  name: 'S2 U6 — the jumps on Admin → Users (his D2652 way A, D3102–D3104, D3302)',
   slug: 'msq-s2-u6',
   origin: 'http://localhost:4312',
   records: fileURLToPath(new URL('../../../docs/mock/2026-12-03-msq-s2-u6-passC2/drawcheck/', import.meta.url)),

@@ -3,7 +3,7 @@
 You walk the RUNNING app for S2 step U6 on Admin → Users: the jumps (a list under "Users" in Admin's left column on a
 desktop, on every Admin page; a row of four under the search on a phone, in its four looks), the column that stays put,
 the phone's pinned search row and row of jumps, the desktop's top row stuck under the top bar, one stopping pad, and his
-answered leads D3097–D3101, D3127, D3128. You did not build it and you are not reading the code for bugs. **First line
+answered leads D3097–D3101, D3303, D3128. You did not build it and you are not reading the code for bugs. **First line
 of your final reply: the model you run on (name and id).**
 
 You are one of four walkers, each in its own worlds — the host names which (an Opus walker, D2256):

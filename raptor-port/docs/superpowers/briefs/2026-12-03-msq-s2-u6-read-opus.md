@@ -235,7 +235,7 @@ for good (`holdStands`); Users left drops it and the run; the window listeners d
 stretch of travel; a page with no travel lights the first live jump; read only from live headings, so a hidden group's
 jump is never lit.
 
-**The phone's looks (D2730 Q2, D3126).** `phoneLook`: equal shares → by words → no counts → two rows of two (counts all
+**The phone's looks (D2730 Q2, D3302).** `phoneLook`: equal shares → by words → no counts → two rows of two (counts all
 or none by the half) → one to a row where a bare label overruns half a row; chosen from measured widths (`measureRow` on a
 hidden probe), never a screen width; judged again after every draw, on the row's resize, the window's resize and font
 load.
@@ -247,7 +247,7 @@ app — checked every stylesheet). The one route it is left set is Finding 2's.
 
 **D3097** — the Plan line's words exactly (useraccess-model.ts 103), shown only where Plan is picked and may be given.
 **D3098** — the scroll runs only when the search goes from typed to empty with a row open, on the next frame, "nearest";
-the selector matches the whole, short and archived rows alike (`.acc-row.od-row-on`). **D3099 / D3127** — with no search
+the selector matches the whole, short and archived rows alike (`.acc-row.od-row-on`). **D3099 / D3303** — with no search
 and no tick an empty People keeps `Cols` and no line; a tick that empties it keeps "Nobody matches." (D3094).
 **D3100 / D3128** — `todayCount` (post-in still to come not counted, a man leaving counted till his date) is the one rule
 for Admin → Squadrons (`squadronRows` → `countToday`) and another squadron's folded heading (`usersView`), the fold still

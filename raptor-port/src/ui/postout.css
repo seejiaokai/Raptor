@@ -63,13 +63,13 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
    row and, on a phone, the row of jumps under it; "+ Add a person" after it. At a desktop's width it is no box, so the
    search, Filter and "+ Add a person" stay one row exactly as before (the phone's own rules, below). */
 #page-admin .od-topwrap{display:contents}
-/* THE PHONE'S ROW OF JUMPS (U6 Pass C1 — R4; his D2652 N13 f, g, D2730 Q2, D3126; the nav report §6; the drawings
+/* THE PHONE'S ROW OF JUMPS (U6 Pass C1 — R4; his D2652 N13 f, g, D2730 Q2, D3302; the nav report §6; the drawings
    j6-p-149, s2-08, s2-09, s2-11-p-375-*, card 70's c70-wrap-*): 8 under the search row, the app's filter chip 28 high,
    6 apart, 2px each side (the nav report: at the chip's own side padding the four do not fit 328), the count after the
    word, paler; lit, the chip's own "on" look (.fchip.on); grey where the search hides its group, 38% (as the desktop's
    list). Its look is measured, never a screen width (ui/UsersJumps.tsx; usersfilter-model.ts phoneLook): equal shares;
    each as wide as its words; no counts (the headings keep them); two rows of two — the counts back where every one fits
-   its half — and one to a row (his D3126). The measuring copy is hidden and clipped, so it never widens the page; it
+   its half — and one to a row (his D3302). The measuring copy is hidden and clipped, so it never widens the page; it
    stands inside the row, so every look's rule reaches the row's own buttons alone (`>`) — never the copy, which must
    keep each jump at its own words' width with its count whatever the look (the first browser run of Pass C1 found the
    copy squeezed to 6px by the equal look's rule). */

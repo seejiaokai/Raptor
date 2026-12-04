@@ -1,4 +1,4 @@
-# Section 2, step U6 — the jumps on Admin → Users, Admin's left column that stays put, the phone's pinned rows, and his answered leads D3097–D3101, D3127, D3128: the brief for every reader of its finished code (chat 235's night, 3 Dec 26)
+# Section 2, step U6 — the jumps on Admin → Users, Admin's left column that stays put, the phone's pinned rows, and his answered leads D3097–D3101, D3303, D3128: the brief for every reader of its finished code (chat 235's night, 3 Dec 26)
 
 **For the host:** sections 1 to 7 are given word for word to each of the four readers — GPT-6 Astra, a fresh blind Opus,
 a fresh blind Fable (his standing call for the multi-squadron build's code reads, D2224) and the security reader (D1411).
@@ -35,7 +35,7 @@ history the same diff is `READ-U6.patch` at the copy's root.** U6's commits that
 (the jumps' model, additive); `ab6cdd9ae` (three comments reworded); `5b17b4a27` Pass B (the desktop: the column stays
 put, the list on every Admin page, the top row stuck under the bar); `aecc0b9be` Pass C1 (the phone's row and its looks);
 `92b1b6f0a` Pass C2 (the phone's pinned rows, the root's pad, the keys' lift); `b486c51f2` Pass C2 after the leak check
-(the Filter panel's own room); `493523d20` D3097; `347209bca` D3100 + D3128; `48b74deff` D3099 + D3127; `154d074d5`
+(the Filter panel's own room); `493523d20` D3097; `347209bca` D3100 + D3128; `48b74deff` D3099 + D3303; `154d074d5`
 D3098; <the walk's fix commits, if any>.
 
 The files, whole where the diff touches them, and their callers: `src/ui/UsersJumps.tsx` (new — the jumps part, its
@@ -61,7 +61,7 @@ answers" wins over its body), Pass 0's report `…-u6-pass0-report.md` (§8 gove
   Incoming has none. On a desktop under "Users" in Admin's left column; on a phone four buttons under the search, the
   fourth "Others". A jump's count is its heading's, whole, whatever a search or tick hides (N13 j); a search greys the
   jumps of groups it hides, none moves, appears or leaves (R9; D687).
-- **The phone's looks** (D2730 Q2; D3126): equal shares; else each as wide as its words; else no counts; past that two
+- **The phone's looks** (D2730 Q2; D3302): equal shares; else each as wide as its words; else no counts; past that two
   rows of two, counts back where they fit; one to a row where half a row cannot hold "Outgoing" — chosen by measuring,
   never by a screen width.
 - **A press** (the brief's R5–R7, the film; D2730 Q4; D3103): one press runs the page to its heading, opening a folded
@@ -83,7 +83,7 @@ answers" wins over its body), Pass 0's report `…-u6-pass0-report.md` (§8 gove
   an Undo step (R11).
 - **His answered leads:** D3097 — the Plan line reads "Full access to <squadron>, every page, except making its admins,
   changing their sign-ins or who has Plan."; D3098 — a search cleared while a row is open scrolls to that row; D3099,
-  D3127 — "People · 0" with nothing searched or ticked shows no line, its two column heads kept with no space under
+  D3303 — "People · 0" with nothing searched or ticked shows no line, its two column heads kept with no space under
   them; D3100, D3128 — Admin → Squadrons and another squadron's folded heading count as of today (a man leaving counts
   until his date, one arriving only from his post-in date), the fold still listing every name, a man arriving tagged
   with the app's own posting-in tag; **D3101 — "A Save on a person's row on Admin → Users stops, with the same note —

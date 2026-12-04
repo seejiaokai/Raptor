@@ -1,6 +1,6 @@
 # The file map — where each source file lives and what it does
 
-4–5 Dec 26 on `claude/msq-s2-u6d-252` (chats 253, 256, 260 — his D3224 and D3225: a jump from another Admin page lets go
+4–5 Dec 26 on `claude/msq-s2-u6d-252` (chats 253, 256, 260 — his D3305 and D3225: a jump from another Admin page lets go
 of Filter ticks hiding its whole group; a press off a question card is its Cancel, [ASKCARD-TAP-OUTSIDE]). **New:**
 `src/ui/askcard-off-card.test.tsx` (a press off a card: Cancel once, nothing under it pressed — mouse, finger, a second
 finger, a key, two cards up), `src/ui/askcard-dblpress.test.tsx` (the second half of the double-click that raised a card
@@ -16,12 +16,12 @@ each reader's file, whole — a later finger given the raising press's retired p
 `src/ui/askcard-letgo-once.test.tsx` (chat 272, the fix: the raising press lets go once, by its own primary pointer —
 one case for each of the two tests the id test needs beside it);
 the walk scripts `scripts/handpass/n260/gaps-cards.mjs` (D3225's MUST cases never walked — chat 266's walker),
-`scripts/handpass/n260/gaps-jumps.mjs` (D3224's
+`scripts/handpass/n260/gaps-jumps.mjs` (D3305's
 MUST cases the first walks left out, G1–G7), `scripts/handpass/n253/off-walk.mjs` (every card
-pressed off three ways, the Leave War posting read from its saved record), `n253/jumps-walk.mjs` (D3224's jumps from each
+pressed off three ways, the Leave War posting read from its saved record), `n253/jumps-walk.mjs` (D3305's jumps from each
 Admin page) and `n256/must-walk.mjs` (the scenario designers' MUST cases and the code read's three faults, M1–M7).
 **Changed:** `src/ui/AskCard.tsx` (`useOffCard`, `swallowRest`, `lastClick`), the cards' callers `src/ui/InputWindow.tsx`,
-`src/ui/InputsCal.tsx`, `src/leavewar/ui/SelectSheet.tsx` and `src/leavewar/ui/BidPicker.tsx`; D3224's jumps in
+`src/ui/InputsCal.tsx`, `src/leavewar/ui/SelectSheet.tsx` and `src/leavewar/ui/BidPicker.tsx`; D3305's jumps in
 `src/ui/usersfilter-model.ts`, `src/ui/UsersJumps.tsx`, `src/ui/UsersPanel.tsx`, the test `src/ui/msq-s2-u6c-cards.test.tsx`;
 `scripts/handpass/isr-A-lib.mjs` (`ISR_ENGINE=webkit` runs a walk in WebKit, his iPhone's engine).
 
@@ -80,7 +80,7 @@ none), `src/ui/kbscroll.ts` (`pinnedPad` adds the two parts), `src/ui/UsersPanel
 to its top), `playwright.config.ts` (the new spec), the tests `src/ui/msq-s2-u6-page.test.tsx` and `src/ui/kbscroll.test.ts`;
 `scripts/handpass/n235/d/d-lib.mjs` (`D_BUNDLE`; the line read from the pad's two parts).
 
-3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass E — his answered leads D3097, D3098, D3099 with D3127, D3100 with
+3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass E — his answered leads D3097, D3098, D3099 with D3303, D3100 with
 D3128). **New:** the measure `docs/mock/2026-12-03-msq-s2-u6-passE/` (`pe-scroll.mjs` — a search cleared with a row open,
 on his iPhone's and his PC's size — its facts and pictures). **Changed:** `src/ui/useraccess-model.ts` (the Plan line's
 words), `src/ui/usersfilter-model.ts` (`todayCount` / `countToday` — a squadron's people as of today; the other squadrons'
@@ -112,7 +112,7 @@ lift's ceiling is the root's pad where one is set), the tests `src/ui/msq-s2-u6-
 `pinned-pinch.mjs` (the same three states); comments only in `src/ui/AdminPage.tsx` and `src/ui/scheduler/15-admin-help.css`.
 
 3 Dec 26 on `claude/msq-s2-u6-232` (S2 step U6, Pass C1 — a phone's row of jumps under the search and its looks, two
-rows of two by his D3126). **New:** the measures `docs/mock/2026-12-03-msq-s2-u6-passC1/` (`pc1-measure.mjs`,
+rows of two by his D3302). **New:** the measures `docs/mock/2026-12-03-msq-s2-u6-passC1/` (`pc1-measure.mjs`,
 `pc1-desk.mjs`, `pc1-table.mjs` and their pictures and facts). **Changed:** `src/ui/UsersJumps.tsx` (its phone look and
 the widths it measures), `src/ui/UsersPanel.tsx` (the top row's wrapper), `src/ui/postout.css`, `src/ui/usersfilter-model.ts`
 (`phoneLook`'s fourth look), the tests `src/ui/msq-s2-u6-model.test.ts` and `msq-s2-u6-page.test.tsx`; the readers of the

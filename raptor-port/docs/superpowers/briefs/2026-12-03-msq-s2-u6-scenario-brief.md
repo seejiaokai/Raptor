@@ -23,13 +23,13 @@ file. Never open the other folder.
 S2 step U6 on Admin → Users (branch `claude/msq-s2-u6-232`): **the jumps** — on a desktop a list of the page's groups
 (People, Outgoing, Incoming, "From other squadrons") under "Users" in Admin's left column, which now stays put and
 keeps the list on every Admin page (his D3104); on a phone a row of four jump buttons under the search ("Others" the
-fourth), choosing among four looks by measuring (his D3126: two rows of two, then one to a row, past "no counts"); a
+fourth), choosing among four looks by measuring (his D3302: two rows of two, then one to a row, past "no counts"); a
 press runs the page to its heading, holds its jump lit, then turns the heading white for a second; the lit jump
 follows the screen, stepping on through the last groups at the page's end (his D3103). **What stays put:** on a phone
 the search row and the row of jumps; on a desktop the search, Filter and "+ Add a person" (his D3102); one stopping
 pad on the page's root, read by every scroll onto the page and by the keys' lift. **His answered leads, built in the
 same step:** the Plan line's words (D3097), a cleared search bringing the open row into view (D3098), "People · 0"
-with nothing under it but its two column heads (D3099, D3127), counts "as of today" on Admin → Squadrons and on another
+with nothing under it but its two column heads (D3099, D3303), counts "as of today" on Admin → Squadrons and on another
 squadron's folded heading, a man arriving tagged in the fold (D3100, D3128), and a Save on a person's row refused with
 the "changed while it was open" note whenever his access changed since the row opened (D3101 — a fault fixed red
 first). The change: `git diff 532e7a9b8..<the walked commit> -- raptor-port/src` (in your copy, `READ-U6.patch` at its

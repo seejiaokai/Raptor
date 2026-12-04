@@ -379,7 +379,7 @@ The phone's pinned rows, its font and the spring are Pass C's.
 
 **Builder: Opus 5.5** (checked — the model this helper runs on), a fresh helper. From `cb06ceee9` (D3101, Pass A, Pass B, the
 brief's head with his answers of 3 Dec). Brief: §5 Pass C1, §7 "Pass C1", decision 6 as Pass 0 §8 answer 1 confirmed it,
-R4 with his **D3126** (card 70: two rows of two, then one to a row — the fourth look) and **D3162** (no spoken names or
+R4 with his **D3302** (card 70: two rows of two, then one to a row — the fourth look) and **D3162** (no spoken names or
 words: §7's "the fourth with its full name for a screen reader" is void, and none was written). Not pinned — that is C2's.
 Stopped after Pass C1, as asked; nothing pushed.
 
@@ -388,7 +388,7 @@ READY FOR INDEPENDENT REVIEW (as Pass C1 of U6 — the pinned rows, U6's own dra
 four reads are later steps).
 
 ### Changes
-- **`ui/usersfilter-model.ts` — `phoneLook` gains the fourth look (D3126):** where even the bare words overrun the row,
+- **`ui/usersfilter-model.ts` — `phoneLook` gains the fourth look (D3302):** where even the bare words overrun the row,
   `two` (two to a row, each a half, the counts back where every label with its count fits its half — card 70's drawing,
   all or none) or `two-bare`; where even a half cannot hold the widest bare label, `one` / `one-bare` (one to a row, the
   counts back where every one fits the row). Pass A's three looks untouched — its 33 tests unchanged and green.
@@ -527,7 +527,7 @@ button full width under it (the drawing's example counts aside); `phone-z100-top
 under the row above it, as drawn; `phone-z125-top`, `se-z125-top` beside `s2-11-p-375-nocount` — the words alone;
 `phone-z150-top` and `phone-z200-top` beside card 70's `c70-wrap-z150` and `c70-wrap-z200` — two rows of two, 94 and 61 wide
 there, 94.1 and 60.5 here, counts back at 150% and not at 200%. Two differences named: card 70's drawing draws the pinned
-part (its fill and hairline) — C2's; and `se-z200-top` (one to a row) has no drawing — D3126's own words describe it
+part (its fill and hairline) — C2's; and `se-z200-top` (one to a row) has no drawing — D3302's own words describe it
 ("one to a row where even half a row cannot hold 'Outgoing'"), built as the grid of two with one column.
 
 **Round each switching point (his iPhone's height, WebKit, 100%: the row's width set by the window's, a pixel each side
@@ -576,14 +576,14 @@ browser draws it as a smaller window at a higher density), a finger's tap on a j
   D3101's and Pass B's.
 
 ### Readings (each mine, named — none put to him)
-1. **"Counts shown again wherever they fit" (D3126) read as the look's, all or none:** in two rows every label with its
+1. **"Counts shown again wherever they fit" (D3302) read as the look's, all or none:** in two rows every label with its
    count must fit its half, else none show counts — as card 70's drawing decides it (R4's own first step applied to the
    half), so the four never mix with and without counts. One to a row the same against the whole row.
 2. **"Where even half a row cannot hold 'Outgoing'" read as the widest bare label** (Outgoing and Incoming are the widest
    two; where Outgoing has no jump, Incoming decides).
 3. **Three jumps in two rows:** the third under the first, a half wide — the grid of two continued; not drawn (card 70
    drew four). Two jumps that overrun go one to a row (two in a row of halves is the one row).
-4. **One to a row keeps the counts where they fit** (the 375 phone at 200%: "People 59" … each 114 wide) — D3126's
+4. **One to a row keeps the counts where they fit** (the 375 phone at 200%: "People 59" … each 114 wide) — D3302's
    "counts shown again wherever they fit" applied to this look too; not drawn.
 5. **The phone's row is drawn only while Users is on his screen** (drilled in) — so Admin's first screen on a phone has no
    jump in the page at all (R2, R7 point 0), and a jsdom page has none either.
@@ -596,7 +596,7 @@ browser draws it as a smaller window at a higher density), a finger's tap on a j
 1. On a phone, Admin → Users has its row of jumps under the search — People, Outgoing, Incoming, Others, with counts —
    the same jumps part as the desktop's list; "+ Add a person" under it, full width as before.
 2. Its look is chosen from the widths it measures, never a screen width: equal shares, each as wide as its words, no
-   counts, and his D3126's fourth — two rows of two (counts back where they fit), then one to a row.
+   counts, and his D3302's fourth — two rows of two (counts back where they fit), then one to a row.
 3. In the test browser (Arial): his iPhone at 100% equal, 125% no counts, 150% two rows with counts, 200% two rows
    without; the 375 phone at 200% one to a row; his PC at 200% equal.
 4. Each switching point holds to the pixel, on a resize alone; turned on its side and back, and after a count change,
@@ -744,7 +744,7 @@ look).**
    foot until the page is scrolled and the rows stick;** stuck, it fits with 8 clear and scrolls inside itself. Built as R8 reads
    ("while the rows are pinned"). A cap measured from the panel's own top at rest would need a script reading the place on
    scroll — not built; his call if he wants it.
-2. **On the shortest phone at 200% the stuck band is 195px of a 334px screen (58%)** — D3126's one-to-a-row look pinned with the
+2. **On the shortest phone at 200% the stuck band is 195px of a 334px screen (58%)** — D3302's one-to-a-row look pinned with the
    search. Every tick reachable, nothing leaks; but most of the screen is pinned. A product question (e.g. pin only the search
    row there), not decided here.
 3. **The open Filter panel covers the row of jumps** (it hangs from the search row, over what is under it, as it always hung
@@ -971,7 +971,7 @@ pinch, the fit in Apple's font, Safari's real page zoom, and the spring at the p
 
 **Builder: Opus 5.5** (checked — the model this helper runs on), a fresh helper, unattended (the night run). From `ba987a288`
 (D3101, Passes A, B, C1, C2; S2's newest records merged in). Brief: the U6 brief's head (his answers of 2 and 3 Dec), §4, §8;
-Pass 0 §1 items 7 and 9, §4's table, §8 answer 7; the full rows of D3097–D3100, D3127, D3128, D3081, D2328, D2211, D3096,
+Pass 0 §1 items 7 and 9, §4's table, §8 answer 7; the full rows of D3097–D3100, D3303, D3128, D3081, D2328, D2211, D3096,
 D3162. Each lead its own commit, tests first. Nothing pushed.
 
 ### Status
@@ -993,7 +993,7 @@ READY FOR INDEPENDENT REVIEW (as Pass E of U6 — U6's WALK check and the four r
      only (`inFold`, the row's own `bare`): the same element 149's own page draws for him under Incoming — class `od-po`, the
      words of `postingPendingTag` ("posting in 14 Dec"), test id `po-tag-<id>` — no new word. `ui/postout.css`: the tag 8px
      from the piece before it on the short row (that line has no gap of its own; its "you" tag already takes 8px back).
-3. **D3099 + D3127 — People empty with nothing searched or ticked** (commit "… D3099 + D3127"): `ui/UsersPanel.tsx` — where
+3. **D3099 + D3303 — People empty with nothing searched or ticked** (commit "… D3099 + D3303"): `ui/UsersPanel.tsx` — where
    People shows with no row, "Nobody matches." is drawn only when a Filter tick is set (`filterCount`); with none, "People · 0"
    and its two column heads, nothing under them. No rule of the list gives it height, padding or a foot margin, so the list
    ends at the heads' own rule (card 71's A; pinned). A search never reaches this branch (People with no match is not drawn).
@@ -1017,7 +1017,7 @@ READY FOR INDEPENDENT REVIEW (as Pass E of U6 — U6's WALK check and the four r
     149's row "… · 9 people"; the stylesheet: the tag's 8px on the short row.
   - **All five count cases red first** ("10" received on every one); with the count built, **the tag case and the stylesheet case
     red** (no tag in the fold; no rule), then green.
-- **D3099 + D3127:** `msq-s2-u5-page.test.tsx` — **the pin turned, named "changes at his D3099"** (Mako, 150's only man, posting
+- **D3099 + D3303:** `msq-s2-u5-page.test.tsx` — **the pin turned, named "changes at his D3099"** (Mako, 150's only man, posting
   himself out: "People · 0", no "Nobody matches." anywhere, the list holding the two heads and nothing else, "Sign-in" and
   "Roster"): red first (the line was drawn); **two pins**: a tick that empties People keeps "Nobody matches." under its heads
   (D3094); no rule of the list's gives it a height, padding or foot margin. Then 111 passed.
@@ -1115,10 +1115,10 @@ their size, deferred under D29 — `OUTSTANDING.md` 3,889 lines against 3,550, a
 - **`docs/ui-contracts.md`:** §Admin → Squadrons — its count as of today (D3100, D3128), the old reading's sentence replaced;
   §Admin → Users — the Plan line's words (D3097); "One place" — the other squadrons' headings count as of today, the arriving
   man's tag, the "· 0 people" fold (D3128); **a new block, "The jumps, Admin's left column and the pinned rows"** — which jumps
-  and their words, the column on every Admin page (D3104), the phone's row and its looks (D3126), a press, the white, the lit
+  and their words, the column on every Admin page (D3104), the phone's row and its looks (D3302), a press, the white, the lit
   jump (D3103's interim as answered), a search, the keys, what stays put (D3102) and the one stopping rule (the root's pad), the
   Filter panel measuring its own room, the keys' lift's ceiling at a root pad, his answered leads as built (D3097–D3101,
-  D3127, D3128), the builder's calls named, its pins. No spoken names (D3162) — no line about a screen reader.
+  D3303, D3128), the builder's calls named, its pins. No spoken names (D3162) — no line about a screen reader.
 - **`docs/feature-impact.md` §4 (the drift-seams):** one line — a new group joins the model's one `order` and so gets or is
   denied a jump; the column drawn from one list; anything pinned on Admin counts itself once in the root's pad and goes through
   the leak sweep; one count-as-of-today reader for Squadrons and the headings.

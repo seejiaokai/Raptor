@@ -399,11 +399,11 @@ export function jumpsOf(v: UsersView): Jump[] {
   })
 }
 const isLive = (j: Jump): boolean => j.onPage && j.shows
-/* THE TICKS HIDE EVERYONE IN THE GROUP A JUMP OPENS (his D3224, 5 Dec 26 — card 86's B): pressed from another Admin page,
+/* THE TICKS HIDE EVERYONE IN THE GROUP A JUMP OPENS (his D3305, 5 Dec 26 — card 86's B): pressed from another Admin page,
    a jump lets go of the Filter's ticks where, with no search (the press clears it — D3169), they hide everyone in its
    group — the group's heading would read "Nobody matches." under them — as a bell tap lets go of ticks that hide the man
    it lands on (D3007). Ticks that hide nobody there stay; so do ticks that hide only some of it, and a group with nobody
-   in it at all keeps them (the agent's reading, READING D3224, to put to him: "everyone in the group" — its whole count above 0, none of it
+   in it at all keeps them (the agent's reading, READING D3305, to put to him: "everyone in the group" — its whole count above 0, none of it
    left). `v` the page's view read with no search and the ticks as they stand; "From other squadrons" counts its "View
    only" with it (its heading's count is both). */
 export function ticksHideGroup(v: UsersView, key: JumpKey): boolean {
@@ -417,12 +417,12 @@ export function ticksHideGroup(v: UsersView, key: JumpKey): boolean {
    the space between two (6px). 1. every one fits an equal share → they share the row equally; 2. else, each as wide as
    its own words with its count, if that fits the row → by words; 3. else the counts leave the buttons (the headings
    keep them). Asked again whenever a count, the set of jumps, the row's width or the font changes (Pass C1).
-   4. THE FOURTH LOOK, HIS D3126 (card 70, "as recommended" — S2's step U6, Pass C1): where even the bare words overrun
+   4. THE FOURTH LOOK, HIS D3302 (card 70, "as recommended" — S2's step U6, Pass C1): where even the bare words overrun
    the one row (the zoomed phones — Pass 0 §1 item 5), they stand two to a row, each a half (`two`), all in sight, the
    counts back where every label with its count fits its half (card 70's drawing: R4's own first step applied to the
    half — all or none, one look for the four), else none (`two-bare`); and one to a row, each the row's width (`one`,
    `one-bare` — counts where every one fits the row), where even half a row cannot hold the widest bare label ("Outgoing"
-   on his iPhone at 200%). Not one row sliding sideways (D3126). Three jumps the same way: the third under the first. */
+   on his iPhone at 200%). Not one row sliding sideways (D3302). Three jumps the same way: the third under the first. */
 export type PhoneLook = 'equal' | 'words' | 'bare' | 'two' | 'two-bare' | 'one' | 'one-bare'
 export function phoneLook(m: { full: number[]; bare: number[]; row: number; gap: number }): { look: PhoneLook; widths: number[] } {
   const n = m.full.length

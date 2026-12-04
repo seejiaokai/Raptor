@@ -1,6 +1,6 @@
 Model: Fable 5.2 (claude-fable-5-2) — fresh, blind scenario designer. Read: the brief, commit 67db5e7e4's change under raptor-port/src, and the call sites of the card. No file changed.
 
-# Walk scenarios — his D3224 (jumps let go of ticks) and D3225 (a press off a question card is its Cancel)
+# Walk scenarios — his D3305 (jumps let go of ticks) and D3225 (a press off a question card is its Cancel)
 
 Devices: **D** = desktop at 1536 wide (Chromium, mouse); **P** = his iPhone's size in WebKit (finger). Sign in as the admin unless a line says the member. "Nothing pressed" always means: look at the thing under the press AND at every other place that would show it (the sheet's line, the grid cell, the list, Undo's state) — and reload once per group to prove nothing was saved.
 
@@ -194,7 +194,7 @@ One row per card, on each device, with a picture of the card up and of the scree
 
 ---
 
-## Part 3 — D3224, the jumps under Users and the Filter's ticks (desktop; the phone pinned)
+## Part 3 — D3305, the jumps under Users and the Filter's ticks (desktop; the phone pinned)
 
 World to set up through the app: one squadron with several People (both Pilots and WSOs), exactly one man Outgoing (say a Pilot), exactly one Incoming (say a WSO), and under "From other squadrons" one named man plus one "View only" man of different seats. A second world later with two men in Outgoing of different seats.
 
@@ -257,9 +257,9 @@ P: the row of four jumps shows only on Users; with a hiding tick press each jump
 
 7. **The date card's Cancel on the posting sheet (5, 6).** A press off must put the DATE back, not only close the card — and the picking press itself (made in the calendar) must not count as a press off the card it raises. The date path has no test in this change.
 
-8. **D3224: all ticks go, and what "everyone" is measured on (52b, 51, 59, 53).** One hiding tick lets go of every tick, harmless ones too; "From other squadrons" is judged with "View only" inside it, so the block can open on an empty named list with the ticks kept; the judgement is made on the squadron and view held at the moment of the press (a squadron just changed on another page, a paged People list) — the places a stale or partial read would show.
+8. **D3305: all ticks go, and what "everyone" is measured on (52b, 51, 59, 53).** One hiding tick lets go of every tick, harmless ones too; "From other squadrons" is judged with "View only" inside it, so the block can open on an empty named list with the ticks kept; the judgement is made on the squadron and view held at the moment of the press (a squadron just changed on another page, a paged People list) — the places a stale or partial read would show.
 
-9. **D3224: only a jump lets go, silently (55, 57).** Coming back by the Users heading keeps the hiding ticks, a jump drops them, and nothing on screen says ticks were dropped — he may read a full list as "the Filter is broken". A wording question for him rather than a fault.
+9. **D3305: only a jump lets go, silently (55, 57).** Coming back by the Users heading keeps the hiding ticks, a jump drops them, and nothing on screen says ticks were dropped — he may read a full list as "the Filter is broken". A wording question for him rather than a fault.
 
 10. **Right-click, pen, second finger (13, 22).** A second finger is ignored on purpose; with one finger resting on the card a second finger can still press a chip off it and save.
 

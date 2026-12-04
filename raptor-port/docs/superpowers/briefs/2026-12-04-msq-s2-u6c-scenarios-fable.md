@@ -339,7 +339,7 @@ and whatever else it holds; L12, L14: from the screen, not memory). C-scenarios 
     Admin → Squadrons then press a jump (69).
 81. **Phone, 402, WebKit.** Users flicked to the foot, pick 149: the pinned search row and the row of jumps solid, the
     lit jump true, page at the top or where ruled; flick to the foot again (L24); the picture on the first frame.
-    Phone zoomed so the jumps stand two rows of two (D3126): same.
+    Phone zoomed so the jumps stand two rows of two (D3302): same.
 82. **A row opened half under the pinned search row (c81).** Hunter, PC. Scroll so Rune's row is cut by the foot of the
     pinned band (name half hidden); click the part that shows. EXPECTED: it opens and the page slides just enough that
     his name row shows whole under the band (measure: the row's top ≥ the band's foot, L47), smoothly, once. Do it in

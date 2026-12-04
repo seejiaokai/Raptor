@@ -247,7 +247,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ASKCARD-TAP-OUTSIDE] — a question card closes on a press off it as its Cancel (his D3225): BUILT on `claude/msq-s2-u6d-252` (4 Dec 26); his look on the reading R1, F37 and the second finger still to come.
 - [ASK-WALK-HOLLOW-LW] — the question cards' own walk script read the Leave War posting through a hook the built app does not have, so its "nothing saved" checks there never measured; fix its reader and walk those cases again (found 4 Dec 26, chat 256).
 - [MSQ-S2-FILTER-CLIPPED] — Admin → Users with "Nobody matches." alone: the Filter panel is cut off at the card's foot after "Seat", its ticks out of reach (U4's short page; found by D3004's walk, 1 Dec 26) — fix first, before U5.
-- [MSQ-S2-U6-CARDS] — his round-3 and round-4 answers on Admin → Users: BUILT (round 3 in the batch; D3224 on `claude/msq-s2-u6d-252`, 4 Dec 26); his look on the reading R2 still to come.
+- [MSQ-S2-U6-CARDS] — his round-3 and round-4 answers on Admin → Users: BUILT (round 3 in the batch; D3305 on `claude/msq-s2-u6d-252`, 4 Dec 26); his look on the reading R2 still to come.
 - [PO-NEED-OUTCOME] — no posting out with nothing picked: one choice always lit on every Post out sheet, the app refusing one with none (his D3164, 3 Dec 26); to build with the U6 card answers.
 - [MSQ-S2-U6-LEADS] — what U6's build passes left for his look: the readings each pass took, the drawing check's 12 differences, the iPhone look, the 375 phone at 200%, the search box squeezed at 150–200% before U6 (3 Dec 26).
 - [MSQ-S2-U5-LEADS] — what U5's build passes left open: the browser tests unrun, the Transfer step's half of Incoming and Outgoing held, pins flipped for his look, the code check's tidiness notes (1 Dec 26).
@@ -543,7 +543,7 @@ file anything they now find. Walk scripts only — no app change.
 **To do:** put to him when he asks for the backlog's questions (D994), with a picture and the worked example; on his answer, re-point or retire S3 and, if the guard is to stop it, build it red first.
 **Where:** People & accounts, Admin → Users' open row; `ui/UsersPanel.tsx` (the row's judge), `state/accounts.ts saveAccess`.
 
-### [MSQ-S2-U6-CARDS] Build his round-3 answers on Admin → Users — **round 4 answered 5 Dec 26: D3223 (85, as built), D3226 (88, as built); D3224 (86: Filter ticks that hide everyone in a group pressed from another Admin page go) TO BUILD; D3225 (87) on [ASKCARD-TAP-OUTSIDE]** (3 Dec 26, chat 238 — D3222, D3166–D3170) — OPEN
+### [MSQ-S2-U6-CARDS] Build his round-3 answers on Admin → Users — **round 4 answered 5 Dec 26: D3304 (85, as built), D3226 (88, as built); D3305 (86: Filter ticks that hide everyone in a group pressed from another Admin page go) TO BUILD; D3225 (87) on [ASKCARD-TAP-OUTSIDE]** (3 Dec 26, chat 238 — D3222, D3166–D3170) — OPEN
 
 **What he ruled** (questions page v13, "all as recommended"): 84 A (D3166), 78 A (D3167, as built), 77 A (D3168, as
 built), 82 A (D3169), 83 A (D3170, as built); and on his "Go" (D3222) two builder's calls.
@@ -572,7 +572,7 @@ does not open at its top (`UsersPanel.tsx`, the pick effect's `|| ringPid`) — 
 (the ring's `seq` new on this draw), not the ring being on — DONE 5 Dec 26, the same commit (seen failing first,
 `msq-s2-u6c-cards.test.tsx` "Fable N2"). **Left:** the second round's narrow read if not named done in
 §14/§15, the merge into S2 and the batch, SHOW HIM to him with pictures.
-**Round 4's D3224 BUILT 4 Dec 26 (chat 253; its check closed by chat 270)** on `claude/msq-s2-u6d-252`: a jump from
+**Round 4's D3305 BUILT 4 Dec 26 (chat 253; its check closed by chat 270)** on `claude/msq-s2-u6d-252`: a jump from
 another Admin page lets go of the Filter's ticks that hide everyone in its group, red first; walked (jumps-walk 26/0,
 gaps-jumps G1–G7). Evidence: `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md`. **Still open, his look:** the reading R2.
 
@@ -655,7 +655,7 @@ check is sized by the bug-check order with that in mind):
 (62 the open row, 63 People empty, 64 s2-14, 65 the Squadrons count — READING D3081, 66 the security reader's N1, now
 recommended "stop that Save with the same note"); U6's three questions beside them as 67–69. Sources
 `raptor-port/docs/mock/2026-12-02-msq-s2-u5-morning/`. His answers → People & accounts' rulings; each becomes a fix here or in U6.
-**ANSWERED (2 Dec 26, "All as recommended"):** 64 D3097 (the Plan line's words), 62 D3098, 63 D3099, 65 D3100 (Admin → Squadrons counts as of today: 9, not 10 — the U5 model test's pin changes), 66 D3101 (a fault: fix in U6), 67–69 D3102–D3104 (the jumps). Each is built in U6, checked first against what is built today. **BUILT in U6 (3 Dec 26, `claude/msq-s2-u6-232`, not yet live):** D3101 first; D3102–D3104 in Passes B–C2 (A built so, B as its interim, C on every Admin page); D3097, D3098, D3099 with D3127, D3100 with D3128 in Pass E — build report `raptor-port/docs/superpowers/briefs/2026-12-03-msq-s2-u6-build-report.md`. U6's WALK check and four reads are owed for all of it.
+**ANSWERED (2 Dec 26, "All as recommended"):** 64 D3097 (the Plan line's words), 62 D3098, 63 D3099, 65 D3100 (Admin → Squadrons counts as of today: 9, not 10 — the U5 model test's pin changes), 66 D3101 (a fault: fix in U6), 67–69 D3102–D3104 (the jumps). Each is built in U6, checked first against what is built today. **BUILT in U6 (3 Dec 26, `claude/msq-s2-u6-232`, not yet live):** D3101 first; D3102–D3104 in Passes B–C2 (A built so, B as its interim, C on every Admin page); D3097, D3098, D3099 with D3303, D3100 with D3128 in Pass E — build report `raptor-port/docs/superpowers/briefs/2026-12-03-msq-s2-u6-build-report.md`. U6's WALK check and four reads are owed for all of it.
 
 ### [MSQ-S2-U4-LEADS] What U4's walk and reads saw and left, outside its fixes (1 Dec 26, chat 226 — four Opus walkers and four blind readers of U4, the one search over every group on Admin → Users) — OPEN
 **What it is:** leads, none a fault of U4's own change; evidence sheet `raptor-port/docs/handpass/2026-12-01-msq-s2-u4.md` §15, walk reports `raptor-port/docs/superpowers/briefs/2026-12-01-msq-s2-u4-walk-{d,e,p,q}-report.md`, read reports `…-u4-read-{astra,opus,fable,security}.md`, pictures `raptor-port/docs/img/handpass/2026-12-01-msq-s2-u4/`. Each older than U4 unless said.
@@ -1816,7 +1816,7 @@ features that then want several weeks at once, weigh whether weeks become separa
 the live one) — put to him with its cost; until then nothing changes. **Place:** with [DB-STEP].
 
 ### [XFER] Multi-squadron + transfer a person with their data — future milestone (with [DB-STEP])
-**5 Dec 26 (his D3223):** a man moving to another squadron in the app shows which squadron on his Outgoing tag, to everyone who sees him there ("posting out 4 Jan · to 149" — the agent's wording, drawn first).
+**5 Dec 26 (his D3304):** a man moving to another squadron in the app shows which squadron on his Outgoing tag, to everyone who sees him there ("posting out 4 Jan · to 149" — the agent's wording, drawn first).
 - **27 Nov 26, his D2845–D2847 (filed by D201):** at a move, a pending upchit leaves the old Medical tab and shows on the new one, its admin closing it; an upchit closed before the move stays on the old tab (today it moves); leave across the move goes with him, changeable by the new squadron's admins, the old admin no longer; unapproved leave after the move goes to the new squadron's Leave War (today stranded). Drawn first where not yet drawn (D1625).
 - **27 Nov 26, his D2842 (filed by D201):** a Tracker course still running at a move goes with him — his place and progress shown on the new squadron's Tracker, finished there; the old squadron's Tracker keeps what he flew there as history. Today the course stays in the old Tracker and its tie to him breaks (chat 204's q30b report, item 9). Drawn first (D1625).
 **His D2634 (25 Nov 26, chat 175):** postings — post out with every outcome, Transfer to Sqn among them, and post in — get a

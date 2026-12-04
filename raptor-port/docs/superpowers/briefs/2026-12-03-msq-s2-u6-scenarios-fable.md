@@ -1,6 +1,6 @@
 Model: Fable 5.2 (claude-fable-5-2) — checked before anything else.
 
-**What I read.** The designers' brief, whole. The build brief, whole (head, both red-team tables, §1–§9, "For the readers"). Pass 0's report, whole (§8 governs). The build report, whole (D3101, Passes A, B, C1, C2 both halves, E, D). `OUTSTANDING.md` `[MSQ-S2-U6-LEADS]` and `[MSQ-S2-U5-LEADS]`. The full rows of D2651, D2652, D2730, D3081, D3084–D3086, D3097–D3104, D3161, D3126–D3128, D1518, D1519, D1873, D2056, D687, D926, D991, D3006, D2821, D2825, D1557, D1281, D2955, D2956. `how-we-work-when-needed.md` §The platform and the database, and `data-model.md` §11 with its 8 Nov note. The contract block "The jumps, Admin's left column and the pinned rows". Code, to learn states and listeners: `UsersJumps.tsx` whole, `AdminPage.tsx` (the page), `UsersPanel.tsx` (the page's draw, the search effect, the Add form's scroll, the jumps' wiring), `UsersFilter.tsx`, the jumps' half of `usersfilter-model.ts`, `useraccess-model.ts` (the Plan line), the U6 rules of `postout.css` and `15-admin-help.css`, `topbarvar.ts`, `perms.ts` (`pageUnit`). The world's sign-ins and the stage kit's head. U5's combined list for its form and world steps only. The checklist's lessons 1–33.
+**What I read.** The designers' brief, whole. The build brief, whole (head, both red-team tables, §1–§9, "For the readers"). Pass 0's report, whole (§8 governs). The build report, whole (D3101, Passes A, B, C1, C2 both halves, E, D). `OUTSTANDING.md` `[MSQ-S2-U6-LEADS]` and `[MSQ-S2-U5-LEADS]`. The full rows of D2651, D2652, D2730, D3081, D3084–D3086, D3097–D3104, D3161, D3302, D3303, D3128, D1518, D1519, D1873, D2056, D687, D926, D991, D3006, D2821, D2825, D1557, D1281, D2955, D2956. `how-we-work-when-needed.md` §The platform and the database, and `data-model.md` §11 with its 8 Nov note. The contract block "The jumps, Admin's left column and the pinned rows". Code, to learn states and listeners: `UsersJumps.tsx` whole, `AdminPage.tsx` (the page), `UsersPanel.tsx` (the page's draw, the search effect, the Add form's scroll, the jumps' wiring), `UsersFilter.tsx`, the jumps' half of `usersfilter-model.ts`, `useraccess-model.ts` (the Plan line), the U6 rules of `postout.css` and `15-admin-help.css`, `topbarvar.ts`, `perms.ts` (`pageUnit`). The world's sign-ins and the stage kit's head. U5's combined list for its form and world steps only. The checklist's lessons 1–33.
 
 **What I did not open.** Any `*u6-scenarios*` file, the other designer's folder, any handoff block, the evidence sheet. Also not opened, said plainly: the People & accounts page and the screen-design page themselves (I worked from their full rows), `handover-dataverse.md`, the approved drawings' pictures and films (named below by file for the walker to hold beside the screen — I did not look at them), `kbscroll.ts`, `squadrons-model.ts`, the questions kit's `REPORT.md`, the cards' pictures, and §7.11's full text (the checklist's one-liners only). No file was changed. No `READ-U6.patch` exists in the copy; I read the finished files.
 
@@ -319,7 +319,7 @@ Checks: R7 point 0, the security reader's cases · Lessons: 10
 **F49 — Each look at each zoom**
 Signed in: Hunter, `jump142` · Size: iP, iP125, iP150, iP200, SE, SE125, SE150, SE200, PC200
 Presses → EXPECTED (the test browser's font is Arial — say so): iP equal with counts; iP125 words alone; iP150 two rows of two with counts; iP200 two rows without; SE200 one to a row with counts. All four always in sight, none cut, no sideways slide, page never wider than the screen. Beside `s2-11-p-375-*`, `c70-wrap-z150`, `c70-wrap-z200`. In each look press each jump: heading stops under the taller band (127 / 195). SHOW HIM: counts all-or-none in a look; one to a row keeping counts; SE200's band 195 of 334. The fit in Apple's font: his iPhone only.
-Checks: D3126, D2730 Q2, R4 · Lessons: 9, 11
+Checks: D3302, D2730 Q2, R4 · Lessons: 9, 11
 
 **F50 — Three and two jumps in the narrow looks**
 Signed in: Mako (three jumps), Saber on 142 in `world` (two) · Size: iP150, iP200, SE200
@@ -353,7 +353,7 @@ Checks: D3098, D3084, Pass E reading 5 · Lessons: 5, 16
 Signed in: Mako, `cards` · Size: PC, iP
 Presses → EXPECTED: "People · 0", its two column heads (SIGN-IN, ROSTER), nothing under them, no empty band, then Outgoing with Mako's row straight after. No "Nobody matches." anywhere. Beside `c71-keep-*`. Tick a Filter tick. → "Nobody matches." under the heads. Clear. → gone. Type `zzqq`. → the page's one "Nobody matches.", People not drawn. Jump "People 0": live, pressed, runs.
 Then the stand-in clock to 4 Jan 27, Saber picks 150: RECORD the page with no man at all (SHOW HIM: heads kept over nothing) and whether 142's page still has a "150" heading and what it counts.
-Checks: D3099, D3127, D3094 · Lessons: 9, 29
+Checks: D3099, D3303, D3094 · Lessons: 9, 29
 
 **F56 — Counts as of today, both pages**
 Signed in: Hunter, Saber, Kestrel, `cards` · Size: PC, iP

@@ -1,11 +1,11 @@
-// [MSQ-S2-U6-CARDS] the walk of his D3224 (chat 253, 5 Dec 26), on the frozen build 67db5e7e4. Desktop only: the four jumps
+// [MSQ-S2-U6-CARDS] the walk of his D3305 (chat 253, 5 Dec 26), on the frozen build 67db5e7e4. Desktop only: the four jumps
 // under "Users" stand in Admin's left column at a desktop's width; a phone has its row of jumps on Users itself, where a
 // press never touches the ticks.
 //   cd raptor-port && F_DIST=D:/wt/u6d-dist-67db5e7e4 F_BUNDLE=index-7vlprpfu.js F_OUT=docs/img/handpass/2026-12-05-msq-s2-u6d/jumps F_LOG=w253-jumps.txt node scripts/handpass/n253/jumps-walk.mjs
 // The world `cards` (chat 244's), Hunter on 142. For each single Filter tick (Seat: Pilots, WSOs, Personnel; Role: member,
 // admin, Plans 142) and each of the four jumps: the tick set on Users by presses, what each group shows read off the screen
 // (a group whose heading has "Nobody matches." under it is one the tick hides whole), Squadrons opened, the jump pressed
-// there. EXPECTED (his D3224, the agent's reading R2): the tick gone exactly where the pressed group read "Nobody matches.",
+// there. EXPECTED (his D3305, the agent's reading R2): the tick gone exactly where the pressed group read "Nobody matches.",
 // kept everywhere else; Users open, the search empty, the pressed jump lit. Then the twins: a search typed with the tick;
 // on Users itself a jump never touches the ticks. Assertions of the RIGHT behaviour — re-running it is the re-walk.
 import * as L from '../n244/f/f-lib.mjs'

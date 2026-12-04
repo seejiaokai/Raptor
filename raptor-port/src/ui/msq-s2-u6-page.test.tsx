@@ -764,7 +764,7 @@ describe('Pass B — the stylesheet, read as text', () => {
 })
 
 /* ================================================================ PASS C1 — A PHONE: THE ROW OF JUMPS AND ITS LOOKS
-   The brief §5 Pass C1, §7 "Pass C1 — a phone (V36)", decision 6 as Pass 0 §8 answer 1 confirmed it, §3 R4 with his D3126
+   The brief §5 Pass C1, §7 "Pass C1 — a phone (V36)", decision 6 as Pass 0 §8 answer 1 confirmed it, §3 R4 with his D3302
    (card 70: two rows of two, then one to a row), D3162 (no spoken names or words — the brief's "the fourth with its full
    name for a screen reader" is void). Not yet pinned (C2's). jsdom draws no layout, so the widths the row measures are
    handed to it (`widths`, below): each measuring copy's width from its words, the row's width as given. */
@@ -844,7 +844,7 @@ describe('Pass C1 — a phone: where the row stands (decision 6; R4; V36)', () =
   })
 })
 
-describe('Pass C1 — the looks, by the widths measured (R4; his D3126; decision 5)', () => {
+describe('Pass C1 — the looks, by the widths measured (R4; his D3302; decision 5)', () => {
   /* the world's words and counts: People 8, Outgoing 1, Incoming 1, Others 3 — at 10px a letter, the four with their
      counts 74 / 94 / 94 / 74 wide, without 64 / 84 / 84 / 64 */
   const cases: [string, number, string][] = [
@@ -925,7 +925,7 @@ describe('Pass C1 — the stylesheet, read as text (decision 6 b; R4)', () => {
     expect(rule(css, '#page-admin .od-jump .od-jump-n')).toMatch(/opacity:\.6/)
     expect(rule(css, '#page-admin .od-jump.off')).toMatch(/opacity:\.38/)
   })
-  it('the looks: equal shares; by words; no counts; two rows of two (D3126), the counts back or not; one to a row', () => {
+  it('the looks: equal shares; by words; no counts; two rows of two (D3302), the counts back or not; one to a row', () => {
     expect(rule(css, '#page-admin .od-jumps[data-look="equal"]>.od-jump')).toMatch(/flex:1 1 0/)
     expect(rule(css, '#page-admin .od-jumps:is([data-look="words"],[data-look="bare"])>.od-jump')).toMatch(/flex:0 0 auto/)
     expect(rule(css, '#page-admin .od-jumps[data-look^="two"]')).toMatch(/display:grid;grid-template-columns:1fr 1fr/)

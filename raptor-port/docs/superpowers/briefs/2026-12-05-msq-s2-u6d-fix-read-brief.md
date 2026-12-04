@@ -73,7 +73,7 @@ opened day's Delete-key card.
   events, or fires a click after a held key).
 - **Not findings:** a problem that lives only in data already stored while the code is right going forward (D56 — all
   stored data is demo data); a scheduler who is not an admin (D785 — a scheduler is always an admin); missing
-  screen-reader words (D3071 — skipped everywhere by his ruling); the D3224 Filter-tick jumps (not touched by the fixes).
+  screen-reader words (D3071 — skipped everywhere by his ruling); the D3305 Filter-tick jumps (not touched by the fixes).
 - Then: what you looked at and found sound (explicit negatives, one line each against questions 1–3); what you could not
   check; a tidiness note on the changed lines only (three questions: a new responsibility in a busy file? a
   feature-only branch in a shared flow? a helper that already exists?) — filed, not fixed.

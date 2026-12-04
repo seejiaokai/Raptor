@@ -2679,7 +2679,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      a tick that empties it (his D3094: with no search a tick keeps People's lines). While a search is typed People with
      no match is not drawn at all, and the page's own line stands alone (`view.nobody`) — so there is never a second. */
   const peopleEmpty = people0.shows && people0.rows.length === 0
-  /* …AND NONE WHERE NOTHING EMPTIED IT (U6 Pass E — his D3099, 2 Dec 26, and D3127, 3 Dec 26): People with nobody in it,
+  /* …AND NONE WHERE NOTHING EMPTIED IT (U6 Pass E — his D3099, 2 Dec 26, and D3303, 3 Dec 26): People with nobody in it,
      no search and no tick (every man of the squadron coming or going), says so by its heading, "People · 0" — no line
      under it, its two column heads kept with nothing under them (the list ends at the heads' own rule). A tick that
      empties it keeps the line, as built (D3094). */
@@ -2771,7 +2771,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
           clearFind={k => {
             if (q) findByJump.current = true
             putFind('')
-            /* (his D3224 — card 86's B: ticks that hide everyone in the group pressed go, as a bell tap's do (D3007); ticks
+            /* (his D3305 — card 86's B: ticks that hide everyone in the group pressed go, as a bell tap's do (D3007); ticks
                that hide nobody there stay — usersfilter-model.ts ticksHideGroup, read with the search cleared) */
             if (filterCount(filt) > 0 && ticksHideGroup(usersView(unit, today, '', filt), k)) setFilt(NO_FILTER)
           }} />, p.jumpsAt)}

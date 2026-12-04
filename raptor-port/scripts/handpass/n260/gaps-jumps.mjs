@@ -1,11 +1,11 @@
-// [MSQ-S2-U6-CARDS] his D3224 — the scenario designers' MUST cases the first walks left out (chat 260, 4 Dec 26; the coverage
+// [MSQ-S2-U6-CARDS] his D3305 — the scenario designers' MUST cases the first walks left out (chat 260, 4 Dec 26; the coverage
 // table of chat 260 named them: Astra 9, 10, 11, 13, 15; Fable 51, 52, 55, 56, 57, 59, 60). On the frozen build of the tip.
 //   cd raptor-port && F_DIST=D:/wt/u6d-dist-<sha> F_BUNDLE=<index-….js> F_OUT=docs/img/handpass/2026-12-05-msq-s2-u6d/gaps-jumps F_LOG=w260-gaps-jumps.txt node scripts/handpass/n260/gaps-jumps.mjs [G1 …]
 // Worlds (chat 244's, laid as saved): `cards` — Hunter on 142: People 59, Outgoing Cinch (pilot, CAT IP, no sign-in),
 // Incoming Basher (WSO, CAT IW, no sign-in), "From other squadrons" one man, under "View only"; `world` — no one leaving or
 // joining, "From other squadrons" empty (count 0). Every tick set by presses on the Filter panel; every jump pressed on
-// the desktop's left column from another Admin page (Squadrons) unless said. EXPECTED (his D3224; the agent's reading R2,
-// READING D3224): a jump from another Admin page lets go of EVERY tick when the ticks hide everyone in the pressed group,
+// the desktop's left column from another Admin page (Squadrons) unless said. EXPECTED (his D3305; the agent's reading R2,
+// READING D3305): a jump from another Admin page lets go of EVERY tick when the ticks hide everyone in the pressed group,
 // and keeps them when anyone there still shows; on Users itself, and through the "Users" entry, nothing touches them.
 // Assertions of the RIGHT behaviour — a PASS means it behaves so; re-running it is the re-walk.
 import * as L from '../n244/f/f-lib.mjs'

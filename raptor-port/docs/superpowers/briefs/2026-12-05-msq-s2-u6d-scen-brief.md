@@ -1,4 +1,4 @@
-# Walk scenarios for his D3224 and D3225 (chat 253, 5 Dec 26) — a brief for two blind designers
+# Walk scenarios for his D3305 and D3225 (chat 253, 5 Dec 26) — a brief for two blind designers
 
 You are a fresh, blind scenario designer. You have seen no walk, no handoff and no other designer's list. Read only;
 change no file of the repo. Do not open `HANDOFF.md`. Your job is to find what is MISSING — the cases a walk of the
@@ -7,7 +7,7 @@ running app must press to prove these two rulings hold everywhere — not to rev
 **The change:** commit `67db5e7e4` on `claude/msq-s2-u6d-252` (`git show 67db5e7e4 -- raptor-port/src`).
 
 ## The two rulings (his words are the rows; the agent's readings are marked)
-- **D3224** — Admin → Users. Under "Users" in Admin's left column (desktop; a phone shows the row of four jumps only on
+- **D3305** — Admin → Users. Under "Users" in Admin's left column (desktop; a phone shows the row of four jumps only on
   Users itself) stand four jumps: People, Outgoing, Incoming, "From other squadrons". Pressed from ANOTHER Admin page
   (Squadrons, Display…), a jump opens Users at that group with the search cleared (his earlier D3169). New: **Filter ticks
   that hide everyone in the group pressed go** — as a bell tap already lets go of ticks that hide the man it lands on

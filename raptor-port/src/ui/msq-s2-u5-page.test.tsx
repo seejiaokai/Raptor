@@ -1305,9 +1305,9 @@ describe('U5 fix round 2 — Fix B: Refuse on the waiting list beside an open ro
 /* U5 FULL CHECK — THE READ OF FOUR'S OPUS 2, HIS QUESTION (its proof zz-opus-proof-2 turned around): a squadron whose every
    man is coming or going (Mako, 150's only man, posting himself out) drew "People · 0", its column heads and "Nobody
    matches." with no search and no tick. ANSWERED — changes at his D3099 (2 Dec 26, card 63: no line under "People · 0",
-   its heading says it) and D3127 (3 Dec 26, card 71's A: its two column heads stay, with no space under them) — U6 Pass E.
+   its heading says it) and D3303 (3 Dec 26, card 71's A: its two column heads stay, with no space under them) — U6 Pass E.
    A search or a tick that empties People keeps "Nobody matches." as built (D3094). */
-describe('People empty with no search and no tick — changes at his D3099 and D3127', () => {
+describe('People empty with no search and no tick — changes at his D3099 and D3303', () => {
   const mako0 = async () => {
     signInAs('mako')
     expect(postOut(PID.mako, '2027-01-04', 'sans'), 'setup: Mako out from 4 Jan, SANS (no outcome until D3164)').toBe(true)
@@ -1317,7 +1317,7 @@ describe('People empty with no search and no tick — changes at his D3099 and D
       .toEqual(['People · 0', '▾ Outgoing · 1', '', 'Filter'])
     return p
   }
-  it('— changes at his D3099: Mako (150\'s only man, its admin) posts himself out from 4 Jan, no search, no tick — no line under "People · 0"; its two column heads, SIGN-IN and ROSTER, stand with nothing under them (D3127)', async () => {
+  it('— changes at his D3099: Mako (150\'s only man, its admin) posts himself out from 4 Jan, no search, no tick — no line under "People · 0"; its two column heads, SIGN-IN and ROSTER, stand with nothing under them (D3303)', async () => {
     const p = await mako0()
     expect(p.$('#accNoMatch'), 'no "Nobody matches." anywhere').toBeNull()
     const list = p.$('#accList')!
