@@ -4,14 +4,14 @@
    amendment that last changed it. Pure — the version reading around it is pinned through the real window in
    ui/traffic-marks.test.tsx. The readers' cases (chat 268's plan red team: the fresh Opus M1, S1–S3; Astra F2, F4) each
    have a test here; the cases a comparison of kept versions cannot tell apart (a swap of two lines' words, two equal
-   lines) are pinned as built, READING D3278 (Astra F4), put to him at his look. */
+   lines) are pinned as built, READING D3279 (Astra F4), put to him at his look. */
 import { describe, expect, it } from 'vitest'
 import { trStep, trMarkAttr, type TrEntry } from './trafficmarks'
 
 const base = (...l: string[]): TrEntry[] => l.map(t => ({ text: t, seq: null }))
 const show = (es: TrEntry[]) => es.map(e => ('gone' in e ? `-@${e.seq}` : `${e.text}@${e.seq ?? 'o'}`))
 
-describe('trStep — one amendment read against the list before it (D3278)', () => {
+describe('trStep — one amendment read against the list before it (D3279, restating D3278)', () => {
   it('nothing changed: every line keeps its mark', () => {
     expect(show(trStep(base('A', 'B'), ['A', 'B'], 1))).toEqual(['A@o', 'B@o'])
   })
@@ -24,7 +24,7 @@ describe('trStep — one amendment read against the list before it (D3278)', () 
   it('an added line wears the step\'s mark, at its place', () => {
     expect(show(trStep(base('A', 'C'), ['A', 'B', 'C', 'D'], 2))).toEqual(['A@o', 'B@2', 'C@o', 'D@2'])
   })
-  it('the drawing\'s Monday (D3278, approved as drawn): AL1 edits the fighters and removes the helo; AL2 adds the trainer; AL3 waits on the transport', () => {
+  it('the drawing\'s Monday (D3278, approved as drawn; D3279 keeps it): AL1 edits the fighters and removes the helo; AL2 adds the trainer; AL3 waits on the transport', () => {
     let e = trStep(base('T', 'F', 'K', 'H'), ['T', 'F2', 'K'], 1)
     expect(show(e)).toEqual(['T@o', 'F2@1', 'K@o', '-@1'])
     e = trStep(e, ['T', 'F2', 'K', 'R'], 2)
@@ -95,7 +95,7 @@ describe('trStep — removed places carried from step to step (the fresh Opus S2
   })
 })
 
-describe('trStep — what one comparison of two lists reads (the fresh Opus S1, S3; Astra F4, READING D3278)', () => {
+describe('trStep — what one comparison of two lists reads (the fresh Opus S1, S3; Astra F4, READING D3279)', () => {
   it('Add row\'s ready-made words twice, the second edited: one changed line, no removed place', () => {
     expect(show(trStep(base('A', 'P', 'P'), ['A', 'P', 'Q'], 1))).toEqual(['A@o', 'P@o', 'Q@1'])
   })

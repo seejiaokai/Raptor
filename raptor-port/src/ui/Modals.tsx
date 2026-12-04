@@ -128,15 +128,22 @@ function airEdit() {
   TRWAS = ((g.traffic || []) as any[]).slice()
   afterSchedMutate(); notify()
 }
-/* EACH CHANGED LINE WEARS ITS AMENDMENT'S MARK (his D3278, 4 Dec 26 — "Go" on the drawing, built as drawn; restating
-   D3277). The rows come from engine/trafficmarks.ts, worked out from the day's own kept versions for the version this
+/* EACH CHANGED LINE WEARS ITS AMENDMENT'S MARK (his D3279, 4 Dec 26 — restating his D3278 of the same day, "Go" on the
+   drawing). The rows come from engine/trafficmarks.ts, worked out from the day's own kept versions for the version this
    window shows (AIRVER) and its wave (AIRRID) — never the page's face, which the week's paint has put back by now. A
-   marked line's words carry the amendment look's attributes, so its existing rules colour and underline them; a line an
-   amendment took away keeps its place, a bullet and the short deleted mark on an EMPTY span (the `:empty` rules — no
-   space inside it), with no box and no ✕ in the typing list (D3278, look only); an emptied box wears `alemp`, the
-   emptied box's own short mark (D3018 — Opus S4, Astra F3). An unmarked line is drawn byte for byte as before. */
+   marked line's words carry the amendment look's attributes, so its existing rules colour and underline them; an emptied
+   box wears `alemp`, the emptied box's own short mark (D3018 — Opus S4, Astra F3). A LINE AN AMENDMENT TOOK AWAY IS A
+   DOT IN THE GAP IT LEFT (his own idea, "Yes, build G", replacing the kept 34px row): its element stays between the line
+   rows where the line stood, an empty span with the mark's attributes, but the stylesheet gives it no height and draws the
+   span as a 6px dot — hollow while waiting, filled once out — so the list closes up on ✕ as any list does. Several in one
+   gap stand side by side (his "2 dots"): each carries its place in its run as `--trk`, and every one after the first is a
+   `trrun`, which the read list's thin row of its own needs (08-windows-tools.css; look only, D3279). No box, no ✕. An
+   unmarked line is drawn byte for byte as before. */
 const TR_MARK_ATTRS = ['data-alc', 'data-alo', 'data-alp', 'data-aln', 'title']
-const trGoneHTML = (cls: string, m: TrMark) => `<div class="${cls}"><span class="adot"></span><span${trMarkAttr(m)}></span></div>`
+const trGoneHTML = (cls: string, m: TrMark, k: number) =>
+  `<div class="${cls}${k ? ' trrun' : ''}" style="--trk:${k}"><span class="adot"></span><span${trMarkAttr(m)}></span></div>`
+/* each removed line's place in its run of removed lines (0 for the first after a line, or at the top) */
+const trRuns = (rows: TrRow[]) => { let k = 0; return rows.map(r => { if ('gone' in r) return k++; k = 0; return -1 }) }
 const trGoneSig = (rows: TrRow[] | null) => (rows || []).map(r => ('gone' in r ? `-${r.mark.seq}${r.mark.kind}` : '|')).join('')
 /* MARKS WRITTEN ONTO THE BOXES IN PLACE ([INNERHTML-REPAINT-SWEEP]; the fresh Opus M3 and S6, Fable F2/F4): the boxes are
    never rewritten here, so the caret and a half-typed line survive. Each box first loses every mark attribute and
@@ -163,10 +170,11 @@ function trPaintInPlace(body: HTMLElement, rows: TrRow[] | null, lines: any[]) {
   const lineRows = [...boxes].map(b => b.closest('.airrow') as HTMLElement)
   const tail = body.querySelector(':scope > :not(.airrow)')          // the "add a row" hint, when there are no lines
   let k = 0
-  for (const r of rows || []) {
+  const run = trRuns(rows || [])
+  for (const [j, r] of (rows || []).entries()) {
     if (!('gone' in r)) { k++; continue }
     const t = document.createElement('template')
-    t.innerHTML = trGoneHTML('airrow trgone', r.mark)
+    t.innerHTML = trGoneHTML('airrow trgone', r.mark, run[j]!)
     const n = t.content.firstElementChild as HTMLElement
     n.dataset.trm = `${r.mark.seq}${r.mark.kind}`
     body.insertBefore(n, lineRows[k] || tail)
@@ -223,8 +231,9 @@ export function AirPop() {
     body.dataset.airadmin = admin ? '1' : '0'
     /* each row in order: a line (its mark, if any) or a removed line's kept place; no rows worked out = every line plain */
     const order: TrRow[] = rows || traffic.map((_a: any, i: number) => ({ line: i, mark: null }))
+    const run = trRuns(order)
     if (admin) {
-      body.innerHTML = order.map(r => ('gone' in r) ? trGoneHTML('airrow trgone', r.mark).replace('<div ', `<div data-trm="${r.mark.seq}${r.mark.kind}" `) : `<div class="airrow"><span class="adot"></span>
+      body.innerHTML = order.map((r, j) => ('gone' in r) ? trGoneHTML('airrow trgone', r.mark, run[j]!).replace('<div ', `<div data-trm="${r.mark.seq}${r.mark.kind}" `) : `<div class="airrow"><span class="adot"></span>
       <input value="${esc(traffic[r.line])}" data-airi="${r.line}" aria-label="Airspace line ${r.line + 1}"${trMarkAttr(r.mark)}${r.mark && String(layout[r.line] ?? '') === '' ? ' class="alemp"' : ''}><button class="del" data-airdel="${r.line}">✕</button></div>`).join('')
         + (traffic.length ? '' : `<div style="color:var(--ink-3);font-size:12px">No traffic booked yet — add a row.</div>`)
     } else {
@@ -232,7 +241,7 @@ export function AirPop() {
          free text and airspace shorthand really does contain bare `<`
          ("<090 inbound"), which silently swallowed the rest of the list for
          every member reading it. A marked line's words sit in a span carrying the mark; an unmarked one is drawn as before. */
-      body.innerHTML = `<div class="airview">` + order.map(r => ('gone' in r) ? trGoneHTML('trgone', r.mark)
+      body.innerHTML = `<div class="airview">` + order.map((r, j) => ('gone' in r) ? trGoneHTML('trgone', r.mark, run[j]!)
         : `<div><span class="adot"></span>${r.mark ? `<span${trMarkAttr(r.mark)}>${esc(traffic[r.line])}</span>` : esc(traffic[r.line])}</div>`).join('')
         + (traffic.length ? '' : '<span style="color:var(--ink-3)">No traffic booked.</span>') + `</div>`
     }

@@ -1,19 +1,53 @@
 // @vitest-environment node — reads the stylesheet off disk (the font-inherit-css.test.ts shape)
-/* A LINE AN AMENDMENT TOOK AWAY KEEPS ITS PLACE IN THE TYPING LIST AT THE DRAWING'S HEIGHT (his D3278, 4 Dec 26 — "Go" on
-   the drawing, built as drawn; look only). The approved drawing draws that row 34px tall, 8px taller than a box row; a
-   26px row matching the boxes was built first and found by the walk of 4 Dec 26 (W1, the bullets' spacing measured
-   against the drawing's pictures) — a departure from his drawing nobody had named (D1424). jsdom lays nothing out, so the
-   rule itself is held here; the walk measures the row. */
+/* A LINE AN AMENDMENT TOOK AWAY IS A DOT IN THE GAP IT LEFT (his D3279, 4 Dec 26 — his own idea, card G of the look page,
+   "Yes, build G"; restating D3278, whose kept 34px row it replaces). In the typing list the removed line takes no row —
+   the list closes up as any list does when ✕ is pressed — and a 6px dot in its amendment's colour sits in the 6px gap
+   between the two lines it stood between: a hollow ring while the removal waits, filled once out; several in one gap
+   side by side, 10px apart (his "2 dots"). The read list's lines have no gap (a wrapped line starts under the bullet), so
+   there the dot has a thin 10px row of its own (look only, D3279 — kept in [AL-MARK-GAPS] and the plan). jsdom lays
+   nothing out, so the rules themselves are held here; the walk measures the window. */
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, it, expect } from 'vitest'
 
-const css = readFileSync(fileURLToPath(new URL('./scheduler/08-windows-tools.css', import.meta.url)), 'utf8')
+const css = readFileSync(fileURLToPath(new URL('./scheduler/08-windows-tools.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const rule = (sel: string) => {
+  const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const m = css.match(new RegExp(`(?:^|\\})\\s*${esc}\\s*\\{([^}]*)\\}`))
+  return m ? m[1] : null
+}
 
-describe('[AL-MARK-GAPS] the kept place of a removed traffic line (D3278)', () => {
-  it('is 34px tall in the typing list, as the approved drawing draws it (D3278, D1424)', () => {
-    const rule = css.match(/\.airrow\.trgone\{([^}]*)\}/)
-    expect(rule, 'the kept place has its own rule').toBeTruthy()
-    expect(rule![1]).toMatch(/(^|;)min-height:34px(;|$)/)
+describe('[AL-MARK-GAPS] a removed traffic line is a dot in the gap it left (D3279, look only)', () => {
+  it('takes no row in the typing list: nothing kept at the old 34px (D3279 replacing D3278)', () => {
+    expect(css, 'the 34px kept row is gone').not.toMatch(/\.airrow\.trgone\{[^}]*min-height:34px/)
+    const r = rule('#airBody .airrow.trgone')
+    expect(r, 'the typing list\'s removed line has its own rule').toBeTruthy()
+    expect(r!).toMatch(/(^|;)height:0(;|$)/)
+    expect(r!).toMatch(/(^|;)min-height:0(;|$)/)
+    expect(r!).toMatch(/(^|;)margin:0(;|$)/)
+  })
+  it('the dot: 6px, round, in its amendment\'s colour, at the words\' start, in the middle of the 6px gap above the next line', () => {
+    const r = rule('#airBody .airrow.trgone > span:is([data-alc],[data-aln])')
+    expect(r, 'the dot has its own rule').toBeTruthy()
+    for (const d of ['position:absolute', 'width:6px', 'height:6px', 'border-radius:50%', 'background:var(--alc)', 'top:-6px', 'left:calc(22px + var(--trk,0) * 10px)'])
+      expect(r!, d).toContain(d)
+  })
+  it('a hollow ring while the removal waits, filled once its amendment is out', () => {
+    const r = rule('#airBody .trgone > span[data-aln]')
+    expect(r).toBeTruthy()
+    expect(r!).toContain('background:transparent')
+    expect(r!).toContain('border:1.5px solid var(--alc)')
+  })
+  it('the short deleted mark and the bullet of the old kept row are not drawn', () => {
+    expect(rule('#airBody .trgone > span:is([data-alc],[data-aln])::after')!).toContain('content:none')
+    expect(rule('#airBody .trgone .adot')!).toContain('display:none')
+  })
+  it('the read list: a thin 10px row of its own, shared by dots side by side', () => {
+    expect(rule('#airBody .airview > .trgone')!).toMatch(/(^|;)height:10px(;|$)/)
+    expect(rule('#airBody .airview > .trgone.trrun')!).toMatch(/(^|;)height:0(;|$)/)
+    const r = rule('#airBody .airview > .trgone > span:is([data-alc],[data-aln])')
+    expect(r!).toContain('left:calc(15px + var(--trk,0) * 10px)')
+    expect(r!).toContain('top:2px')
+    expect(rule('#airBody .airview > .trgone.trrun > span:is([data-alc],[data-aln])')!).toContain('top:-8px')
   })
 })

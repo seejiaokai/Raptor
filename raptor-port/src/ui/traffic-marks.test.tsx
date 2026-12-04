@@ -12,7 +12,7 @@
    M2  View-only Sched, a member, the issued face (AL2): T plain — the waiting change out of sight (D3141) — the rest as M1.
    M3  Edit Schedule, a look back at AL1: F2 and the helo's place AL1's solid marks (that version's own, the newest — D2970).
    M4  Edit Schedule, a look at the Original: nothing marked.
-   M5  a day never published (Tuesday), its traffic changed: nothing marked, the list's markup as before (D3278 point 4).
+   M5  a day never published (Tuesday), its traffic changed: nothing marked, the list's markup as before (D3279 point 4).
    M6  a line typed on Edit Schedule and left: it wears the waiting mark at once; the box next to it keeps the keys.
    M7  the Traffic button agrees with the lines: the newest mark the lines carry is the button's.
    M8  View-only Sched, "Working draft — not issued": the working copy's marks, the waiting one dotted (D2982).
@@ -113,13 +113,13 @@ beforeEach(async () => {
   await act(async () => { setAirKey(null); setDayPreview(MON, null); toggleViewWork(MON, false); notify() })
 })
 
-describe('[AL-MARK-GAPS] traffic — each changed line inside the Traffic window wears its amendment\'s mark (D3278)', () => {
+describe('[AL-MARK-GAPS] traffic — each changed line inside the Traffic window wears its amendment\'s mark (D3279, restating D3278)', () => {
   it('M1 — Edit Schedule, the working copy: waiting dotted, older colour only, newest solid, the removed line\'s kept place', async () => {
     await asAdmin(); await goPage('editsched'); await openAir('eWeek', MON, gi)
     expect(rows()).toEqual([`${T2}|n3`, `${F2}|o1`, `${K}|`, '—|o1', `${R}|c2`])
     const gone = $('#airBody .trgone')
-    expect(gone.querySelector('input'), 'a removed line has no box (D3278, look only)').toBeNull()
-    expect(gone.querySelector('[data-airdel]'), 'and no ✕ (D3278, look only)').toBeNull()
+    expect(gone.querySelector('input'), 'a removed line has no box (D3279, look only)').toBeNull()
+    expect(gone.querySelector('[data-airdel]'), 'and no ✕ (D3279, look only)').toBeNull()
     expect($$('#airBody [data-airi]').map(b => b.dataset.airi), 'the boxes still number the lines 0..3').toEqual(['0', '1', '2', '3'])
     await closeAir()
   })
@@ -152,7 +152,7 @@ describe('[AL-MARK-GAPS] traffic — each changed line inside the Traffic window
     await closeAir()
     await act(async () => { setDayPreview(MON, null); notify() })
   })
-  it('M5 — a day never published: nothing marked, the list drawn as before (D3278 point 4)', async () => {
+  it('M5 — a day never published: nothing marked, the list drawn as before (D3279 point 4)', async () => {
     const tg = flyWave(TUE)
     await setLines(TUE, tg, [T, F]); await setLines(TUE, tg, [T2, F])
     await asMember(); await goPage('viewsched'); await openAir('vWeek', TUE, tg)
@@ -182,7 +182,7 @@ describe('[AL-MARK-GAPS] traffic — each changed line inside the Traffic window
     const vb = $(`#vWeek [data-air="${MON}|${gi}"]`)
     expect([vb.dataset.alc, vb.dataset.alo ?? null], 'the issued face: AL2, the newest').toEqual(['2', null])
   })
-  it('M11 — Edit Schedule, a look at a saved plan on a published day: that plan\'s words, nothing marked (D3278 point 4)', async () => {
+  it('M11 — Edit Schedule, a look at a saved plan on a published day: that plan\'s words, nothing marked (D3279 point 4)', async () => {
     await asAdmin(); await goPage('editsched')
     await act(async () => { draftDup(MON); notify() })               // a saved plan of the working copy, marks and all
     const plan = 'd:' + dayDrafts(MON)[0].id
@@ -278,5 +278,24 @@ describe('[AL-MARK-GAPS] traffic — each changed line inside the Traffic window
     await openAir('eWeek', THU, tg)
     expect(rows()[0]).toBe(`${K} Y|n3`)
     await closeAir()
+  })
+  /* his D3279 (4 Dec 26, "i mean 2 dots"): two lines removed from one gap are two dots side by side, in their order —
+     each removed line's place carries its position in its run (--trk, 0, 1, …), and every one after the first is a
+     `trrun`, which in the read list shares the first's thin row. The stylesheet draws the rest (traffic-gone-row-css). */
+  it('M15 — two lines removed from one gap: two dots side by side, in order, on Edit Schedule and the working draft (D3279)', async () => {
+    await removeLine(MON, gi, 2)                                    // the tanker: its gap already holds the helo's dot
+    const runs = (sel: string) => $$(sel).map(g => `${g.style.getPropertyValue('--trk')}${g.classList.contains('trrun') ? 'r' : ''}`)
+    await asAdmin(); await goPage('editsched'); await openAir('eWeek', MON, gi)
+    expect(rows()).toEqual([`${T2}|n3`, `${F2}|o1`, '—|n3', '—|o1', `${R}|c2`])
+    expect(runs('#airBody > .trgone'), 'the tanker\'s dot first, the helo\'s beside it').toEqual(['0', '1r'])
+    await typeLine(0, T)                                            // a commit re-lays the rows in place: the run kept
+    expect(runs('#airBody > .trgone')).toEqual(['0', '1r'])
+    await closeAir()
+    await goPage('viewsched')
+    await act(async () => { toggleViewWork(MON, true); notify() })
+    await openAir('vWeek', MON, gi)
+    expect(runs('#airBody .airview > .trgone')).toEqual(['0', '1r'])
+    await closeAir()
+    await act(async () => { toggleViewWork(MON, false); notify() })
   })
 })

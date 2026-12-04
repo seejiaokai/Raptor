@@ -50,7 +50,7 @@ const closeAir = async () => { await act(async () => { setAirKey(null); notify()
 const listed = () => {
   const boxes = $$('#airBody [data-airi]') as HTMLInputElement[]
   if (boxes.length) return boxes.map(b => b.value)
-  /* the lines only: a removed line's kept place (D3278) is a row with no words, not a line (the fresh Opus S7) */
+  /* the lines only: a removed line's dot (D3279) is a row with no words, not a line (the fresh Opus S7) */
   return $$('#airBody .airview > div:not(.trgone)').map(d => (d.textContent || '').trim())
 }
 const editable = () => !!$('#airBody [data-airi]') || !!$('#airAdd') || !!$('#airDone') || !!$('#airBody [data-airdel]')

@@ -5,7 +5,7 @@
 
    WHY IT IS WORKED OUT HERE AND NOT STORED. A wave's traffic is ONE key in the book of marks (`tr:<day>.<wave>`, the whole
    list as its before and after), so the book can mark the Traffic button (D2976, D3014) but cannot say which line changed.
-   Nothing new is saved (D3278 point 5): each issued version keeps the whole day frozen — its waves by their hidden id
+   Nothing new is saved (D3279 point 5): each issued version keeps the whole day frozen — its waves by their hidden id
    (`rid`) with their traffic lists — so the lines' history is read back from the day's own versions, the Original first,
    then each amendment in order up to the version on screen, and — on the live working copy of a published day — the
    working copy as the amendment waiting to go out.
@@ -15,7 +15,7 @@
    then: the window passes the version it was opened on (pops.ts AIRVER) and the wave's hidden id (AIRRID), and the
    marks are built from the step numbers here, never from alcAttr / alAttr, which read the page's face.
 
-   HOW ONE STEP IS READ (D3278 points 1 and 2; what one comparison cannot tell apart is READING D3278 — Astra F4). Whole lines, compared
+   HOW ONE STEP IS READ (D3279 points 1 and 2; what one comparison cannot tell apart is READING D3279 — Astra F4). Whole lines, compared
    exactly as the book compares the list (restore.ts dayKeys `tr:` — no trimming, no case folding), so the button and the
    lines never disagree on whether something changed. The list before and the list after are lined up by the longest run
    of lines left exactly as they were, in order — of the runs that long, the one leaving the fewest lines added or
@@ -26,7 +26,7 @@
    appends, and the approved drawing keeps AL1's removed helo above AL2's added trainer (the fresh Opus M1, Astra F2);
    an old line left over is removed, its place kept with this step's mark. A line carried over keeps the amendment that
    last changed it. What a comparison of two lists cannot tell apart — a swap of two lines' words, two equal lines —
-   reads by this rule, READING D3278, pinned in trafficmarks.test.ts. */
+   reads by this rule, READING D3279, pinned in trafficmarks.test.ts. */
 import { dayApproved, dayCurVer, daySnapOf, dayVersions, nextSeq } from './publish'
 import { isDraftVer } from './drafts'
 import { verSeq } from './verid'
@@ -41,7 +41,7 @@ export type TrEntry = { text: string, seq: number | null } | { gone: true, seq: 
    second new one, so the first line edited read as one added and one removed — a removed place nobody made (the fresh
    Opus code read's F1, 4 Dec 26; the walk's W10). Each kept line outweighs every edit (BIG), so the run stays the
    longest. Walked from the top: a kept line first, then an edited one, then a new line passed over before an old one —
-   the swap reads as before (READING D3278). */
+   the swap reads as before (READING D3279). */
 function lcsPairs(a: string[], b: string[]): Array<[number, number]> {
   const n = a.length, m = b.length, BIG = n + m + 1
   const S: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0))
@@ -124,7 +124,7 @@ export function trMarkAttr(m: TrMark | null): string {
    of lines; no memo — the fresh Opus S10). */
 export function trafficRows(di: number, ver: string | null, rid: any, gi: number, shown: string[]): TrRow[] | null {
   di = +di
-  if (ver != null && isDraftVer(ver)) return null                              // a saved plan (D3278 point 4)
+  if (ver != null && isDraftVer(ver)) return null                              // a saved plan (D3279 point 4)
   if (ver == null && !dayApproved(di)) return null                            // a day never published (point 4)
   const face = ver != null ? String(ver) : dayCurVer(di)
   if (face == null) return null

@@ -101,3 +101,25 @@ Undo/Redo with the window open repainting marks, row heights unchanged. Code rea
   so — nothing new drawn; the alternative, the sentence hidden, needs a drawing first, D1625).
 - **Next:** the walk (fresh Opus walker, brief `briefs/2026-12-04-al-traffic-lines/walk-brief.md`, the two scenario lists
   merged there), then the code reads (Astra and a fresh, blind Opus), fixes, re-walk, his look.
+
+## Build state — chat 277, 4–5 Dec 26 (his D3279: the removed line becomes a dot)
+- **His look changed the design.** At the look page (https://claude.ai/artifact/VmWyZSs6nunD37jskS59Sb) he proposed, and
+  ruled, that a removed line take no row: **D3279** (restating D3278 in full, its open reading carried) — the list closes
+  up on ✕, and a dot in the removing amendment's colour marks the gap the line left, a hollow ring while waiting, filled
+  once out; several in one gap side by side ("i mean 2 dots"). Questions A and E of the page fall away; B, C, D, F stay his.
+- **Look only (D3279), held by `src/ui/traffic-gone-row-css.test.ts`:** the dot 6px across, at the words' start (22px in
+  the typing list, 15px in the read list), in the middle of the 6px gap above the next line; side by side 10px apart
+  (`--trk`); in the read list, whose lines have no gap, a thin 10px row of its own, shared by a run (`trrun`); no box,
+  no ✕ (held by `src/ui/traffic-marks.test.tsx` M1).
+- **Built, red first:** `Modals.tsx` (each removed line's element carries its place in its run, `trRuns`; markup otherwise
+  unchanged), `08-windows-tools.css` (the 34px row rule replaced by the dot rules). Tests: the CSS test rewritten (5),
+  `traffic-marks.test.tsx` M15 (two removed in one gap, Edit Schedule and the working draft) — each failed before the
+  change, 57/57 after, with the engine and frozen-traffic suites; build, rulecheck, readings and the code check clean.
+- **Not yet done — the next chat:** the bug check of this change (its tier from the checklist; RW-W17 and W1 no longer
+  apply as written — the dot replaces the row; re-walk the removed-line scenarios W1, W5, W10, W11, S27, the plain-user
+  round, phone 402 WebKit and desktop; scenarios by Astra and a fresh Fable, code read by Astra and a fresh blind Opus);
+  the fresh reader's check of the D3278 → D3279 pair, then D3278 marked replaced and archived (`backlog-archive.mjs
+  --rulings`), the scheduler page citing D3279 alone; his look page: A and E taken off, B, C, D retaken on the built dot
+  (`scripts/handpass/traffic-marks/tm-look.mjs`).
+- **Also ruled (chat 277):** drag-and-drop of traffic lines, D3280, a job of its own after this one goes live (D3281),
+  a moved line reading as the dot where it left and the colour where it went (D3282) — filed as [TRAFFIC-DRAG].
