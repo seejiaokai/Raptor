@@ -244,6 +244,15 @@ was seen failing on the first version by the host before it counted.
 | The menu key's coming up re-arms its note after its menu has passed | Astra 3 · Opus O-R1, O-R1b; the same by the key held and repeating — the host's | `key` heard key-ups, and repeats | first key-downs only (rule 1) |
 | A right or middle press, or a finger after a mouse, taken for the double-click's second half | Astra 2 (the finger case the host's) | the twin read place and time only | the same kind of pointer and the same button (rule 4) |
 
+**The built code's read (commit `f5daa150a`, each reader blind, on a picture-free copy; reports
+`…-reshape-read-{astra,opus}.md`):** both found the code to be the plan, line for line, and two leftovers, each seen
+failing first by the host and fixed in the commit after it — (1) the menu key held and REPEATING before its menu comes
+lost its own menu, the harmless side (fresh Opus F1 = GPT-6 Astra A1): a repeat now changes nothing — `if (!e.repeat)
+menuKey = …`; (2) another pointer's let-go or click renewed the raising press's let-go, so a later tap could be taken
+for its second half (Astra A2): the press keeps its pointer's `id`, only its own `pointerup` stamps `end`, and a click
+only makes an already-let-go press live again. These two one-line fixes were not read again (each is its reader's own
+fix, pinned by its test) — on the reads-owed list for his call.
+
 Not findings, taken as corrections: Astra's on what `live` can claim (§5.2); both readers' request to measure a long
 press and the two-button press (§4). Both agreed with boundary 1 (two devices at once) and 2; both ask that the walk of
 boundary 4 (a second finger while the first is on the card) press a seat or chip and a sheet's handle, either finger

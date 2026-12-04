@@ -70,9 +70,10 @@ function swallowRest(id: number): void {
     off()
   }
   const cancel = (e: PointerEvent) => { if (e.pointerId === id) off() }
-  /* (the key's first DOWN only — never its coming up, nor its repeat while held: its menu comes at the down or after
-     the up, by the browser, and is the one this allows) */
-  const key = (e: KeyboardEvent) => { menuKey = !e.repeat && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) }
+  /* (the key's first DOWN only — never its coming up: its menu comes at the down or after the up, by the browser, and is
+     the one this allows. A key's REPEAT while held changes nothing: it neither allows a second menu nor takes away the
+     first, still to come — the built code's read, fresh Opus F1 / GPT-6 Astra A1) */
+  const key = (e: KeyboardEvent) => { if (!e.repeat) menuKey = e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey) }
   const off = () => {
     if (restOff !== off) return
     restOff = null
@@ -102,7 +103,7 @@ function swallowRest(id: number): void {
    half is a press by the same kind of pointer and the same button (`kind`, `button` — the plan's read, GPT-6 Astra 2: a
    right or middle press, or a finger after a mouse, on the same spot is a press off the card like any other). */
 const DOUBLE_MS = 400, DOUBLE_PX = 24
-interface Press { x: number; y: number; end: number | null; kind: string; button: number }
+interface Press { x: number; y: number; end: number | null; kind: string; button: number; id: number }
 let lastPress: Press | null = null
 let live: Press | null = null
 let liveOff = 0
@@ -112,12 +113,14 @@ const hear = (p: Press | null) => {
   if (p) liveOff = window.setTimeout(() => { live = null }, 0)
 }
 if (typeof window !== 'undefined') {
-  window.addEventListener('pointerdown', e => { if (e.isPrimary !== false) hear(lastPress = { x: e.clientX, y: e.clientY, end: null, kind: e.pointerType, button: e.button }) }, true)
-  /* (its let-go: the up, and the click after it where one comes — a touch's click can come a turn later than its up) */
-  const ended = () => { if (lastPress) { lastPress.end = performance.now(); hear(lastPress) } }
-  window.addEventListener('pointerup', e => { if (e.isPrimary !== false) ended() }, true)
-  /* (a click the keyboard made — Enter or Space, `detail` 0 — is a key: a card it raises has no raising press) */
-  window.addEventListener('click', e => { if (e.detail === 0) hear(null); else ended() }, true)
+  window.addEventListener('pointerdown', e => { if (e.isPrimary !== false) hear(lastPress = { x: e.clientX, y: e.clientY, end: null, kind: e.pointerType, button: e.button, id: e.pointerId }) }, true)
+  /* (its let-go is ITS OWN pointer's up, by id — another pointer's up or click never renews it: the built code's read,
+     GPT-6 Astra A2) */
+  window.addEventListener('pointerup', e => { if (lastPress && e.pointerId === lastPress.id) { lastPress.end = performance.now(); hear(lastPress) } }, true)
+  /* (a click the keyboard made — Enter or Space, `detail` 0 — is a key: a card it raises has no raising press. A
+     pointer's click, once the press has let go, makes it live again — a touch's click can come a turn later than its
+     up — and stamps nothing) */
+  window.addEventListener('click', e => { if (e.detail === 0) hear(null); else if (lastPress && lastPress.end !== null) hear(lastPress) }, true)
   window.addEventListener('keydown', () => hear(null), true)
 }
 

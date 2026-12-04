@@ -9,7 +9,8 @@ and a second finger during it, end nothing early), `src/ui/askcard-fixread.test.
 press, two cards, a let-go that never comes — chat 260), `src/ui/askcard-reshape.test.tsx` and
 `src/ui/askcard-reshape-opus.test.tsx` (chat 266 — the press off the card RESHAPED on its plan,
 `docs/superpowers/plans/2026-12-05-msq-s2-u6d-pressoff-reshape.md`: the second re-read's five faults, the cases the new
-rules add and the plan's two reads' findings, GPT-6 Astra's in the first file, the fresh Opus reader's file taken whole);
+rules add and the plan's two reads' findings, GPT-6 Astra's in the first file, the fresh Opus reader's file taken whole),
+`src/ui/askcard-read-opus.test.tsx` (the built code's read: the fresh Opus reader's file, whole);
 the walk scripts `scripts/handpass/n260/gaps-cards.mjs` (D3225's MUST cases never walked — chat 266's walker),
 `scripts/handpass/n260/gaps-jumps.mjs` (D3224's
 MUST cases the first walks left out, G1–G7), `scripts/handpass/n253/off-walk.mjs` (every card

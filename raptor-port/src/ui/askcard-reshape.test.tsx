@@ -310,6 +310,24 @@ describe('the plan\'s read (GPT-6 Astra)', () => {
     act(() => { fireEvent.keyUp(seat, { key: 'F10', shiftKey: true }); fireEvent.contextMenu(seat, { button: 0, detail: 0 }) })
     expect(log).toEqual(['cancel', 'seat-menu'])
   })
+  /* THE BUILT CODE'S READ (f5daa150a) — GPT-6 Astra A2 (report …-reshape-read-astra.md), written by the host from its
+     steps and seen failing first: another pointer's let-go must never renew the raising press's let-go. (Its A1 — the
+     menu key repeating BEFORE its menu comes — is the fresh Opus reader's F1, in askcard-reshape-opus.test.tsx.) */
+  it('code read A2: the mouse held since before, a finger tap raises the card, a second later the mouse is let go, the finger taps Delete again: the card goes', () => {
+    const log: string[] = []
+    render(<Harness log={log} raise="click" />)
+    const del = screen.getByTestId('del')
+    act(() => { fireEvent.pointerDown(document.body, P('mouse', 1, { clientX: 300, clientY: 300, buttons: 1 })) })
+    act(() => { press(del, 'touch', 1, 50, 50) })
+    expect(up(), 'premise: raised by the finger').toBe(true)
+    clock += 1000
+    act(() => {
+      fireEvent.pointerUp(document.body, P('mouse', 1, { clientX: 300, clientY: 300, buttons: 0 })); fireEvent.mouseUp(document.body)
+      identifiedClick(document.body, 1, 'mouse')
+    })
+    act(() => { press(del, 'touch', 1, 50, 50) })
+    expect([up(), log]).toEqual([false, ['raise', 'cancel']])
+  })
   /* (the host's, the same fault by another door: the menu key HELD repeats its key-down after its menu has passed) */
   it('3 (the host\'s): Shift+F10 held and repeating after its own menu passed: a finger\'s menu after it is eaten', () => {
     const log: string[] = []
