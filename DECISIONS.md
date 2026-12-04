@@ -34,11 +34,11 @@ that made it: `raptor-port/docs/guide-full.md` §Write his rulings down at the m
    `**REPLACED BY D<n> (<date>).**` — after reading that row sentence by sentence: every "if", "until" or "still" in it
    must be carried by a live ruling, or it stays live; **one fresh reader checks each such pair before it moves, that
    nothing the old one still required is lost.** **A one-off permission, once used**, is marked
-   `**SPENT <date> — <what used it>.**`, its row read the same way. Only where one row cannot restate the earlier ruling
-   whole (the agent's reading of "the usual way") does the earlier one stay live, saying so in its FULL row's fourth
-   cell, "what it means" (`**— NARROWED <date> BY D<n>: …**`, or `**— ANSWERED <date> BY D<n>: …**` for an open point a
-   later ruling answers) — and its short line, or on a page every line that states it, citing both, is rewritten to
-   state the rule as it now stands.
+   `**SPENT <date> — <what used it>.**`, its row read the same way. A point the earlier ruling still requires that
+   the new row lacks is first written into the new row; the earlier one stays live only while such a point is carried by
+   no live ruling — and so does one whose open point a later ruling only ANSWERS — saying so in its FULL row's fourth
+   cell, "what it means" (`**— NARROWED <date> BY D<n>: …**`, `**— ANSWERED <date> BY D<n>: …**`), and its short line,
+   or on a page every line that states it, citing both, is rewritten to state the rule as it now stands.
    **Either way, fix what the old ruling left behind in the same change — the documents, the app (file the build), the
    lists (D201; `record-decisions.md`).**
 3. **Run `node raptor-port/scripts/backlog-archive.mjs --rulings`** — it moves each new full row to the full-text file
@@ -57,7 +57,7 @@ citing its number in place of a ruling it replaces (the usual way, D3244) or bes
 add a bullet under the section it belongs to (a general ruling of the rules diet, the database step, an overnight run or compaction: state it in full in `raptor-port/docs/how-we-work-when-needed.md` and cite it on the page's line for that section, rewording that line to state the rule itself where it binds work done outside that section's moment — D2460) — at least four words, and two for each number cited, at most 600
 characters, in ordinary letters; a ruling it replaces is marked in its full row as step 2 says, and every line citing
 that one is rewritten. 3. **Run the same command:** it writes no short line and keeps the map from the full-text file;
-until the page states every live ruling with the rulings that change it — and cites no replaced ruling and no number
+until the page states every live ruling with the rulings that change it (a look-only choice aside: its item must name it) — and cites no replaced ruling and no number
 that is no ruling — it writes nothing and prints each edit owed, by page, line and section. `--move-rows` into a page
 drops the ruling's short line; out of one, it makes the short line from the full row's first bold sentence (or
 `--short-text`) and prints the page lines that state the ruling, to move. During a merge, `--merge` takes a page whole from

@@ -147,7 +147,7 @@ const FILES = [
      (86 lines left). The room is for parallel chats' blocks; a crossing means a merged block or a story is sitting
      there (the session-handoff skill removes those), never "cut to fit". HANDOFF-NEXT.md is its three-line
      signpost — a tight ceiling so it can never grow back into a second handoff. */
-  ['HANDOFF.md',                         1,  260],   // 250 -> 260 (4 Dec 26, chat 257 — merged only on his "merge live"): the file stood at 250 with nine open chats' blocks, none of them this chat's to remove; this chat's own block is 9 lines
+  ['HANDOFF.md',                         1,  260],   // 250 -> 260 (4 Dec 26, chat 258 — merged only on his "merge live"): the file stood at 250 with nine open chats' blocks, none of them this chat's to remove; this chat's own block is 9 lines
   ['HANDOFF-NEXT.md',                    1,   12],
   /* 1240 -> 1400, 23 Sep 26 ([DOCS-GUARD] step 1). Already at 1335 through the same two merges.
      The bug-check order §7.6 requires a MISSING to be filed here during a fix, so it too carries
@@ -228,7 +228,7 @@ const FILES = [
   /* DECISIONS.md 110 -> 120 (25 Nov 26, chat 173, his D2610, [READINGS-LAPSE-FIX] plan C1): "A reading" — the one place
      the rule is stated, beside the recording steps every role already comes here for; every pointer names it. Room,
      not a target (D141). */
-  /* 120 -> 140 (4 Dec 26, chat 257 — merged only on his "merge live"): the recording steps gained his D3241, D3243 (the
+  /* 120 -> 140 (4 Dec 26, chat 258 — merged only on his "merge live"): the recording steps gained his D3241, D3243 (the
      paragraph "A look-only design choice", 13 lines) and D3244 (step 2 states restating whole as the usual way, 5 lines) —
      the head of this file is those steps' one full home; the always-loaded rule files only point to it */
   ['DECISIONS.md',                       1,  140],   // 95 -> 96 (1 Nov 26, D1554): the map gained ONE row - the screen-design rulings' own area file

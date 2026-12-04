@@ -1,4 +1,4 @@
-# A look-only design choice is homed in its job's item and plan — the plan (chat 257, 4 Dec 26)
+# A look-only design choice is homed in its job's item and plan — the plan (chat 258, 4 Dec 26)
 
 The first part of [RULES-PAGES-TIGHTEN], on his D3241, D3243 and D3244. His scope for this chat: the change to the
 document check, and the rewording of the recording steps — the head of `DECISIONS.md`, `.claude/rules/record-decisions.md`,
@@ -14,7 +14,7 @@ on the pages for unbuilt work, the chains restated) waits for the batch. Branch 
 | D3243 (1) | — | the sorting test is written into the steps: who may do what, what is saved or recorded, how every screen behaves → the page; one in doubt → the page |
 | D3243 (2) | — | once the item has left the backlog, the check takes the choice only if a test names its ruling; so an item cannot be archived before that |
 | D3243 (3) | — | any chat that changes or checks a screen opens that screen's job item and plan and searches the full rows for that screen first |
-| D3244 | a ruling changed in part stays live with a `NARROWED` mark, and every line naming it cites its changer | the usual way: the new row states the whole rule as it now stands, the old one is marked `REPLACED BY` and leaves for the archive, a fresh reader checking the pair; the mark route stays only where one row cannot restate the old ruling whole |
+| D3244 | a ruling changed in part stays live with a `NARROWED` mark, and every line naming it cites its changer | the usual way: the new row states the whole rule as it now stands, the old one is marked `REPLACED BY` and leaves for the archive, a fresh reader checking the pair; the old one stays live only while a point it still requires is carried by no live ruling (D971's safeguard, kept), or when a later ruling only answers its open point |
 
 ## 2. The document check — what is built
 
@@ -28,7 +28,11 @@ on the pages for unbuilt work, the chains restated) waits for the batch. Branch 
   number) — unchanged.
 - Archiving an item: `backlog-archive.mjs <ID> --homes …` already runs the check afterwards and puts everything back if
   it fails, so an item holding a look-only choice no test names cannot leave. Tested, no new code.
-- Tests, written first and seen to fail: `docsize-selftest.mjs` — eight gate cases, four mover cases, eight direct cases.
+- Tests, written first and seen to fail: `docsize-selftest.mjs` — eight gate cases, four mover cases, eight direct
+  cases; then the two reads' cases, each reproduced on the commit they read before its fix: five gate, two mover, four
+  direct (31 in all).
+- The item NAMES the ruling only when the number is written out on one of its lines — outside a code span, a code block
+  of either fence and an HTML comment; a range that only spans it names nothing (the reads' findings).
 
 **Decided here (technical, the agent's):** the mark sits in the last cell, where a row already names its homes, and must
 open it — a deliberate, greppable declaration (`grep -h 'Look only: \[' .claude/decisions-full/*.md`). The item is
@@ -49,6 +53,26 @@ and the lines cite one number; the chains already on the pages are the batch par
 - `.claude/rules/doc-structure.md`: what a chat reads, the homes table's ruling row, and "when it leaves".
 - Pointed, not reworded beyond the fact: `raptor-port/docs/how-we-work-when-needed.md` §The rules diet (what is done),
   `raptor-port/docs/doc-budget.md` (the check's description), the [RULES-PAGES-TIGHTEN] item.
+- Added on the fresh Opus reader's finding 1 — D3243's "any chat that changes or checks that screen" must reach the
+  readers, who load no rule file: the brief line of `doc-structure.md`, step 4 of `AGENTS.md`, step 6 of
+  `raptor-port/docs/bug-check-checklist.md` each name the screen's job item, its plan and its `Look only` rows.
+
+## 3a. The two blind reads (4 Dec 26) — what each found and what was done
+
+Reports whole: `raptor-port/docs/superpowers/briefs/2026-12-04-rules-homes-read-{astra,opus}.md`; the brief beside them.
+Both read commit 2fac4f7d3. Neither found a way to leave a ruling written nowhere with the check green, apart from the
+naming faults below; rows without the mark behave as before.
+- **Fixed, each reproduced first:** a range spanning the number counted as naming it (Opus 4); a stray backtick lines
+  earlier hid the number (Opus 5); a number in a tilde-fenced example or an HTML comment counted (Astra 1); the
+  recorder's missing-item refusal named a repair that could not clear it (Astra 2); a merge still printed "state it on
+  the page" for a look-only row (Opus 6, by reading — no merge case written).
+- **Words fixed:** the readers and scenario designers are told to read the job item (Opus 1); step 3 and the rules-diet
+  bullet no longer say every live ruling is on a page (Opus 3); the always-loaded short form keeps "what a fresh model
+  would get wrong untold" and "its plan, if it has one" (Opus 7).
+- **Where the two differed (Opus 2):** the builder's "(the agent's reading of 'the usual way')" exception — Astra found
+  it sound, Opus found it wider than his words and undefined. Taken: the exception is tied to what step 2 already
+  required (D971: a point carried by no live ruling keeps the old one live; first write it into the new row), the
+  answered-ruling route is left as it was, and the builder's own phrase is gone.
 
 ## 4. Left for him, and for the batch part
 

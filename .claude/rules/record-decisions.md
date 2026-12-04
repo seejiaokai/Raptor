@@ -29,9 +29,10 @@ rulings down at the moment (D1556).
 - **Never `OUTSTANDING.md` alone:** the backlog is where finished work leaves from, so a ruling homed only there is one
   archive pass from lost (D29 rule 2, D137) — a look-only design choice aside, next.
 - **A look-only design choice is kept off the pages (D3241, D3243):** how one screen looks, for one piece of work — a
-  size, a place, a word, a count — goes, with its number, in that work's backlog item and plan, its row's last cell
-  opening `Look only: [ITEM-ID]`; who may do what, what is saved or recorded, how every screen behaves, and one in doubt,
-  go on the page; a build is finished only when a test holds each such choice, naming its ruling (`DECISIONS.md`).
+  size, a place, a word, a count — goes, with its number, in that work's backlog item and its plan, if it has one, its
+  row's last cell opening `Look only: [ITEM-ID]`; who may do what, what is saved or recorded, how every screen behaves,
+  what a fresh model would get wrong untold, and one in doubt, go on the page; a build is finished only when a test
+  holds each such choice, naming its ruling (`DECISIONS.md`).
 - **Put it where it belongs, not where you happen to be working** — the error both misses shared.
 
 ## Two catches, because the moment will sometimes be missed
@@ -48,7 +49,7 @@ rulings down at the moment (D1556).
 
 **A new ruling that changes an old one states the whole rule as it now stands, so the old one leaves for the archive and
 the pages cite only the newest — a fresh reader checks each pair, that nothing the old one still required is lost;
-nothing is deleted (D3244; `DECISIONS.md` step 2).** When a new ruling overwrites or narrows an older one, the later wins (D90, D201) — but the older one lives on in every file that still states it, in the app that still
+nothing is deleted (D3244; what still keeps an old one live: `DECISIONS.md` step 2).** When a new ruling overwrites or narrows an older one, the later wins (D90, D201) — but the older one lives on in every file that still states it, in the app that still
 does it, and by its absence from the lists that should carry the new one. So, in the same change that records the
 ruling:
 1. **The documents.** Search for the rule's subject (the thing it governs — "own row", "change history", "OIL award"),
@@ -78,8 +79,7 @@ put to him as an open question, answered from a code comment gone stale the same
   an area loads only when one of its files is read, so a notes-only or design session has none of them), the full rows
   in `.claude/decisions-full/` (a short line — or a page's line once its area converts — is the rule; his words, its
   conditions and its readings are only there — D390, D1735), `DECISIONS-ARCHIVE.md` and `OUTSTANDING.md` (D53, D137).
-- **Before changing or checking a screen, open that screen's job item and plan and search the full rows for the
-  screen:** its look-only choices are stated nowhere that loads (D3241, D3243).
+- **Before changing or checking a screen, open its job item and plan and search the full rows for the screen** — its look-only choices load nowhere (D3241, D3243).
 - Not the code. Not the specs folder. Those, by keyword, every time — with the shell's grep: the Grep tool prints
   "[Omitted long matching line]" for a full row, and a search that returned no text is not a read. It costs one search.
 - A named entry is a pointer, not a scope; the backlog is read every time; search for a claim's subject, never its

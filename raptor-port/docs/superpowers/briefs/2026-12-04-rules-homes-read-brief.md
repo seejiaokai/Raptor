@@ -1,4 +1,4 @@
-# Brief — a blind read of a change to how his rulings are recorded (chat 257, 4 Dec 26)
+# Brief — a blind read of a change to how his rulings are recorded (chat 258, 4 Dec 26)
 
 **This branch's block in `HANDOFF.md` has been taken out of your copy on purpose. Do not look for it.**
 

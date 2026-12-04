@@ -197,15 +197,17 @@ export function testNamer(root) {
    or recorded and how every screen behaves are rules and go on the page, and one in doubt goes there too. */
 export const LOOK_ONLY = /^Look only:\s*\[([A-Z][A-Z0-9-]+)\]/
 export const lookItemOf = cells => (LOOK_ONLY.exec(cells[cells.length - 1] || '') || [])[1] || null
-/* the backlog's items, id -> the item's own text: from its "### [ID]" heading to the next heading of its level or above,
-   outside code blocks — so a number in another item, in the priority list or after the items names nothing here */
+/* the backlog's items, id -> the item's own text: from its "### [ID]" heading to the next heading of its level or above
+   — so a number in another item, in the priority list or after the items names nothing here. Read as a page's body is
+   (bodyOf): a code block of either fence and an HTML comment are blanked, so a number in an example, or in a comment
+   nobody sees, names nothing (Astra's read, finding 1) */
 export function itemTexts(text) {
-  const ls = (text || '').split('\n').map(l => l.replace(/\r$/, '')), inF = fencedFlags(ls), out = new Map()
+  const out = new Map()
   let cur = null
-  ls.forEach((l, i) => {
-    if (!inF[i] && /^#{1,3}\s/.test(l)) { const m = /^### \[([A-Z][A-Z0-9-]+)\]/.exec(l); cur = m ? m[1] : null; if (cur && !out.has(cur)) out.set(cur, []) }
-    if (cur) out.get(cur).push(l)
-  })
+  for (const { t } of bodyOf(text)) {
+    if (/^#{1,3}\s/.test(t)) { const m = /^### \[([A-Z][A-Z0-9-]+)\]/.exec(t); cur = m ? m[1] : null; if (cur && !out.has(cur)) out.set(cur, []) }
+    if (cur) out.get(cur).push(t)
+  }
   return new Map([...out].map(([id, lines]) => [id, lines.join('\n')]))
 }
 /* a statement's length, in characters — "one statement a bullet"; the detail stays in the full rows (plan §5) */
@@ -469,7 +471,10 @@ export function pageDebts(sources, live, archived, namedByTest, itemOf) {
     const item = itemOf ? lookItemOf(cells) : null
     if (item) {
       const text = itemOf(item)
-      if (text != null) { if (!citesIn(text).all.has(d)) out.push({ kind: 'look', d, area: r.area, item, why: 'item' }) }
+      /* the item NAMES the number: written out on one of its lines, outside a code span — a range that only spans it
+         names nothing, and a line is read by itself, so a stray backtick lines away hides nothing (the fresh Opus
+         reader, findings 4 and 5) */
+      if (text != null) { if (!text.split('\n').some(l => citesIn(l).named.has(d))) out.push({ kind: 'look', d, area: r.area, item, why: 'item' }) }
       else if (!namedByTest || !namedByTest(d)) out.push({ kind: 'look', d, area: r.area, item, why: 'gone' })
       continue
     }

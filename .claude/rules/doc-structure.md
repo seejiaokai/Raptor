@@ -20,8 +20,10 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
   does not load them, and neither does planning before any file is open (D390, D1735).
 - **Before planning or editing in an area, open its file yourself** — People & accounts for any work on accounts,
   sign-in, Admin → Users, Quals, one-door, posting in or out, archive, restore or delete (D390, D1735).
-- A brief for Astra names the area files the change touches and their full-text files — Codex loads none of this by
-  itself (D140, D141, D390, D1735).
+- A brief for Astra — or any reader or scenario designer — names the area files the change touches and their full-text
+  files, and for a change to a screen that screen's job item, its plan and its look-only rows (`grep -h 'Look only: \[<ITEM>\]'
+  .claude/decisions-full/*.md`), which are on no page — Codex loads none of this by itself (D140, D141, D390, D1735,
+  D3241, D3243).
 - **A ruling loads as one line — in an area converted to a page, as a statement of its page; its full row does not
   (D390, D1735).** Before acting on a ruling's detail or asking him about it, open its full row in
   `.claude/decisions-full/` — `grep -h '^| D149 |' .claude/decisions-full/*.md` (the shell; the Grep tool hides a long
