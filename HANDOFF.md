@@ -21,76 +21,30 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/banner-old-finds-271 -->
-### CHAT 271 — [BANNER-OLD-FINDS]: L1, L5, L8 built red-first; FULL check — walked (1 FAIL, being fixed), reads next — rewritten 4 Dec 26 at 80% — verify before use
+### CHAT 271 — [BANNER-OLD-FINDS]: built, FULL check done; waiting on GitHub's run, then his look — rewritten 4 Dec 26 after a compaction (25% full) — verify before use
 - **Where:** branch `claude/banner-old-finds-271`, own folder `C:/Users/User/projects/Raptor-bof271` (a lean copy; its
   `raptor-port/node_modules` is a junction to the main folder's — unlink with `cmd /c rmdir`, never delete through it);
-  pull request 895. Rulings range D3294–D3301 (none used). Coordinator: chat 269 (has my file list and the questions).
-- **Built:** L8 `floatwin.ts` — a window the app placed is placed again when the board's banner changes SIZE
-  (ResizeObserver on `opts.clear()`, re-observed when replaced) or a box holding it SCROLLS (Fable H3); L1
-  `interactions.ts keysBackOnBanner` — a keyboard press of Load that arms puts the keys on **Keep editing** (design
-  guide §2: a dangerous question starts on the SAFE answer; the backlog's "confirm" was a builder's reading — say so to
-  him), Keep editing back on Load, same surface; L5 `DraftsModal.tsx` — each button's mousedown keeps the keys in the
-  name box, each commits the name as its press ends. Tests: the end of `e2e/lookbanner.spec.ts` (26, red first; not a
-  file of their own — the scheduler's rulings page is at its size limit). Code check's two findings fixed.
-- **Walk DONE** (`docs/handpass/2026-12-04-banner-old-finds-walk.md`, Opus walker, real 125% PC + WebKit phone, all
-  through the app's controls): 35 scenarios, 30 PASS, **1 FAIL — Fable W6 / Astra 20**: open ALL AVAIL or changes over
-  the board's look, make it taller by its CORNER (never dragged), then Home on the side grip → the window jumps to its
-  no-banner place (113px) over Back, the confirm and Keep editing (108px overlap); End then Home again places it right;
-  arming Load before Home also places it right. So the first banner-size placement after a corner resize goes wrong.
-  Pictures `…/walk/probe-w6/PC-004`, `…/walk/PC-W/PC-014`. **FIXED red first** (commit "the walk's one fault fixed
-  red first"): the window's left edge was empty on its first resized-only placement, so it was measured at the screen's
-  left edge; now set before measuring. Two browser tests red before; 107 window/banner/keys tests green; W6 re-walked,
-  PASS (`…/rewalk/PC-W/only-W6/`, host opened PC-005).
-- **Code reads** (on commit 2bede20d1, exported copy `D:/rr/bof271r`, brief `READ-BRIEF-271.md` pointing at
-  `BOF271-DIFF.patch`): **the fresh blind Opus read is IN** — scratchpad `bof271/READ-271-opus.md` (copy it to
-  `docs/superpowers/briefs/2026-12-04-bof271-read-opus.md` only once Astra's is in): no fault in L1, L5, L8; F1 (low) the
-  keys also fall to the page when the look CLOSES by keyboard (Enter on the confirm, on Load with nothing to discard, on
-  Back, on Switch to this plan) — the guide's "keys back to what opened it" says the day's plans selector; F2 (low,
-  older, not reproduced) the OIL day list (`FloatWindow.tsx`) is placed without BOARD_BAR, so it may open over the
-  board's banner — both to FILE in OUTSTANDING (new items), not build unasked (F1 is the walk's H4 too). Tidiness note
-  to file with them: keepKeys on five buttons, commitName+close twice, the left clamp three times in floatwin; the
-  DraftsModal head comment still says "commits on blur/Enter"; keysBackOnBanner's name; the `!clearIn` half never runs.
-  **Both reads IN** — copied to `docs/superpowers/briefs/2026-12-04-bof271-read-{astra,opus}.md`. **Astra: one finding,
-  medium, NEXT TO FIX RED FIRST:** in the rename window, a refused name (empty, or another plan's) then ONE press of
-  Select or Delete plan — the refusal toast is replaced in the same click by the switch / delete toast, so he never sees
-  why the name stayed (the old blur commit painted it a moment first). Fix (Astra's): wrap each of Select's and Delete's
-  whole click handler (commitName + its own work) in the existing `HOOKS.toastBatch`, so both messages show; browser
-  tests for duplicate and empty names then Select / Delete, asserting the final visible toast holds the refusal; a valid
-  rename-then-Select still saves once, switches once, Undo/Redo right. Astra also: the held-Enter test's description
-  overstates (separate presses, not a key repeat) — reword it, or add a real repeat case.
-  When in: each claim written as a failing test before it is believed, the host reproduces it; fixes red first; a
-  narrow fresh Opus read of a fix commit that rewrites logic.
-  Recorded by the walk (for the sheet): after a load the keys fall to the page (H4 = F1); Done after a refused name
-  closes the window, Enter leaves it open; Undo presses — Select with a typed name 2, ✕ 1, Delete 2. Not reached: K14,
-  Astra 25's round trip. Leads to file: no Templates button on a day head showing a look; ALL AVAIL past the foot on a
-  phone on its side (465 vs 402); Tab after a press on banner words starts at the page top; a tap 10px below the rename
-  window lands on its foot.
-- **His answers — ALL IN, recorded (look only, full rows in `.claude/decisions-full/design.md`, written in the backlog
-  item):** D3294 "B1 B" — the board's banner stays inside the Live Checks box (nothing to build; held by the scroll-back
-  test). "B2-B7 as recommended": D3295 cyan keyboard ring on the banner's Back, Load, confirm, Keep editing (never after
-  a click) — BUILD; D3296 a phone's week leaves room after Sunday so it stops clear of the AIRCREW tab, no day narrower
-  — BUILD (the picture helper's style: `@media (max-width:820px){#eWeek::after{content:'';flex:0 0 12px;pointer-events:none}}`,
-  `docs/mock/2026-12-04-banner-old-finds/pictures.md`); D3297 View-only's day drop-down keeps the keys after a keyboard
-  pick, cyan ring — BUILD (`Shell.tsx`'s `select[data-vwork]`/`[data-dver]` change handler, about line 184–200; style
-  `#vWeek select.dver:focus-visible{outline:2px solid var(--accent);outline-offset:2px}`); D3298 lemon waiting name, D3299
-  selector 20px right, D3300 taller hidden line — kept as built: mark each "kept as built by his ruling" in the drawing
-  check's scheduler-marks spec (`scripts/drawcheck/specs/sched-marks.mjs`, its unav / eye-week-desk / reset parts) and
-  name the D-number there, then re-run the drawing check (green, version E banner parts too — the walk's Astra 28).
-  Each build needs a browser test naming its ruling, red first. **Coordinator 269 was sent the file list (03-week.css,
-  09-week-responsive.css, Shell.tsx, sched-marks.mjs, lookbanner.spec.ts); its go came.** **D3295, D3296, D3297 BUILT**
-  (commit "his D3295, D3296, D3297 built red first"): `.dprev-bar button:focus-visible` and `#vWeek select.dver:focus-visible`
-  cyan in 03-week.css; the phone block of 09-week-responsive.css opens with `#eWeek::after` (12px room after Sunday — kept
-  away from the top bar's `.mark` rules, as 269 asked); Shell.tsx's `select[data-vwork]` branch refocuses the redrawn
-  drop-down (only inside that branch, as 269 asked). Three tests naming each ruling, red before (D3296's red checked
-  after its rewrite: 390 > 382); 138 browser tests green. **Still to do:** a short walk of these three (WebKit phone on
-  Sunday by the calendar and a swipe on to next week; the ring by Tab at the real 125% PC; View-only's drop-down by keys)
-  into `…/2026-12-04-banner-old-finds/rewalk/` — the code reads did not see them, so they need a narrow fresh Opus read
-  too; then B5–B7 marked in the drawing check and the check re-run. Next free number: D3301 (the last of the range).
-- **Then:** fill the sheet (`docs/handpass/2026-12-04-banner-old-finds.md` — roll-call, scenarios, findings, reads,
-  `Walk:` line); a walk-ledger row; GitHub's run green on the last commit; his look card (L7 serif name box, a real-iPhone
-  tap of Done with the keyboard up, B3 on Sunday). Questions page source `docs/mock/2026-12-04-banner-old-finds/`.
-- **GitHub:** the run on the W6 fix commit finished; later commits (D3294–D3300, this block) wait to be pushed — check no
-  run is in progress first (the guard refuses a push then).
+  pull request 895; `main` brought in 4 Dec 26. Rulings range D3294–D3301 (D3294–D3300 used, D3301 free). Coordinator:
+  C269 (told the full file list, including what went past the Shell.tsx scope it first cleared).
+- **Built, red first:** L1 (`interactions.ts` — a keyboard press of Load that arms puts the keys on Keep editing, the safe
+  answer, design guide §2; the backlog's "confirm" was a builder's reading — told to him), L5 (`DraftsModal.tsx` — one
+  press of any button; Select and Delete plan say a refused name's note with their own, Astra's finding), L8 and W6
+  (`floatwin.ts`), his D3295–D3297 (`03-week.css`, `09-week-responsive.css`, `Shell.tsx` — View-only's two day
+  drop-downs keep the keys after a pick BY THE KEYS, a mouse pick left as it was: the last press the page saw decides).
+  His D3298–D3300 marked kept as built in `scripts/drawcheck/specs/sched-marks.mjs`. Tests: the end of
+  `e2e/lookbanner.spec.ts` (45 green), the narrow-desktop Sunday guard among them.
+- **The check (FULL), all in the sheet** `raptor-port/docs/handpass/2026-12-04-banner-old-finds.md` (roll-call, scenarios,
+  findings, reads, gates, Walk line) and a walk-ledger row: the walk (35 rows, 1 FAIL — W6, fixed, re-walked); the
+  re-walk R1–R5 + plain-user round, all PASS (`…-rewalk.md`); reads — Astra + a fresh Opus on the job (1 finding, fixed),
+  a fresh Opus on the fixes (F1, F2 fixed; F3 not reproduced), a fresh Opus on the last fix (no fault; a test gap closed,
+  a method limit noted); the drawing check 0 unexplained, 6 kept, 3 unreadable-week screens not checked as before.
+  Filed: [LOOK-CLOSE-KEYS], [BANNER-271-LEADS]. Reads owed: none (Fable's code read not called — not high risk).
+- **Next:** (1) GitHub's run on the last pushed commit green — the run before had one red, a stray timer in the Quals
+  unit file after it ended (not this job's; passes on his PC) — if it comes back, re-run that group once and file it;
+  (2) the preview for his look from GitHub Pages (shared — `git log -1 origin/gh-pages` first, D2906); (3) his look card:
+  L7 the rename box's serif letters on his iPhone, Done tapped with the keyboard up, Sunday clear of the AIRCREW tab on
+  his iPhone, a tap just below the rename window, the keys on Keep editing (the builder's-reading point); (4) his
+  "merge live" — merge steps in `raptor-port/docs/shipping-steps.md`.
 <!-- /now -->
 <!-- now:claude/coord-handoff-269 -->
 ### C269 — the coordinator of the live chats (his D3270, D3274, D3276, D3321) — written 4 Dec 26 — verify before use
