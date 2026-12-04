@@ -1,0 +1,51 @@
+{
+ "lot": "judge-C35",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-04T21:53:59.599Z",
+ "results": [
+  {
+   "id": "C35j (1) the door: Hunter files a Duty for Saber, then deletes it",
+   "verdict": "RECORD",
+   "saw": {
+    "sab": true,
+    "opened": true,
+    "del": "one press"
+   },
+   "pics": []
+  },
+  {
+   "id": "C35j (2) the door: Hunter opens bidding (December)",
+   "verdict": "RECORD",
+   "saw": {
+    "bid": "Open for bidding 5 Dec – 31 Dec"
+   },
+   "pics": []
+  },
+  {
+   "id": "C35j Saber, 142 and 149 on: each line, its number and colour",
+   "verdict": "RECORD",
+   "saw": {
+    "show": [
+     "142:true",
+     "149:true"
+    ],
+    "lines": [
+     "142 rgb(242, 140, 40) | Leave War / 5 Dec – 31 Dec / Bidding open · Hunter | U",
+     "142 rgb(242, 140, 40) | Duty / Wed 9 Dec / Deleted · Hunter | U",
+     "142 rgb(242, 140, 40) | Duty / Wed 9 Dec / You were added · Hunter | U"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

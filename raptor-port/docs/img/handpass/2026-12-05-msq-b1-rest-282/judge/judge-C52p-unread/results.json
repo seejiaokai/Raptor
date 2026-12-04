@@ -1,0 +1,189 @@
+{
+ "lot": "judge-C52p-unread",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-04T21:57:37.434Z",
+ "results": [
+  {
+   "id": "C52j p 2 squadrons: all on by hand (true); the row",
+   "verdict": "RECORD",
+   "saw": {
+    "row": {
+     "left": 20,
+     "right": 153.8,
+     "cw": 134,
+     "sw": 134,
+     "sl": 0,
+     "ox": "auto",
+     "h": 28,
+     "mask": "none"
+    },
+    "list": {
+     "left": 8,
+     "right": 394,
+     "w": 386
+    },
+    "vw": 402,
+    "btns": [
+     "142 rgb(242, 140, 40) 39.8-83.8 h28 top0",
+     "149 rgb(212, 175, 55) 89.8-133.8 h28 top0"
+    ],
+    "wheel": null,
+    "tabEnd": null
+   },
+   "pics": [
+    "01-C52j-p-2-start.png",
+    "02-C52j-p-2-slid-to-end.png"
+   ]
+  },
+  {
+   "id": "C52j p 3 squadrons: all on by hand (true); the row",
+   "verdict": "RECORD",
+   "saw": {
+    "row": {
+     "left": 20,
+     "right": 203.9,
+     "cw": 184,
+     "sw": 184,
+     "sl": 0,
+     "ox": "auto",
+     "h": 28,
+     "mask": "none"
+    },
+    "list": {
+     "left": 8,
+     "right": 394,
+     "w": 386
+    },
+    "vw": 402,
+    "btns": [
+     "142 rgb(242, 140, 40) 39.8-83.8 h28 top0",
+     "149 rgb(212, 175, 55) 89.8-133.8 h28 top0",
+     "150 rgb(59, 130, 246) 139.8-183.9 h28 top0"
+    ],
+    "wheel": null,
+    "tabEnd": null
+   },
+   "pics": [
+    "03-C52j-p-3-start.png",
+    "04-C52j-p-3-slid-to-end.png"
+   ]
+  },
+  {
+   "id": "C52j p 4 squadrons: all on by hand (true); the row",
+   "verdict": "RECORD",
+   "saw": {
+    "row": {
+     "left": 20,
+     "right": 253.9,
+     "cw": 234,
+     "sw": 234,
+     "sl": 0,
+     "ox": "auto",
+     "h": 28,
+     "mask": "none"
+    },
+    "list": {
+     "left": 8,
+     "right": 394,
+     "w": 386
+    },
+    "vw": 402,
+    "btns": [
+     "142 rgb(242, 140, 40) 39.8-83.8 h28 top0",
+     "145 rgb(59, 227, 143) 89.8-133.8 h28 top0",
+     "149 rgb(212, 175, 55) 139.8-183.9 h28 top0",
+     "150 rgb(59, 130, 246) 189.9-233.9 h28 top0"
+    ],
+    "wheel": null,
+    "tabEnd": null
+   },
+   "pics": [
+    "05-C52j-p-4-start.png",
+    "06-C52j-p-4-slid-to-end.png"
+   ]
+  },
+  {
+   "id": "C52j p 5 squadrons: all on by hand (true); the row",
+   "verdict": "RECORD",
+   "saw": {
+    "row": {
+     "left": 20,
+     "right": 284.7,
+     "cw": 265,
+     "sw": 284,
+     "sl": 0,
+     "ox": "auto",
+     "h": 28,
+     "mask": "none"
+    },
+    "list": {
+     "left": 8,
+     "right": 394,
+     "w": 386
+    },
+    "vw": 402,
+    "btns": [
+     "142 rgb(242, 140, 40) 39.8-83.8 h28 top0",
+     "145 rgb(59, 227, 143) 89.8-133.8 h28 top0",
+     "146 rgb(211, 117, 235) 139.8-183.9 h28 top0",
+     "149 rgb(212, 175, 55) 189.9-233.9 h28 top0",
+     "150 rgb(59, 130, 246) 239.9-283.9 h28 top0 PART hidden"
+    ],
+    "wheel": null,
+    "tabEnd": null
+   },
+   "pics": [
+    "07-C52j-p-5-start.png",
+    "08-C52j-p-5-slid-to-end.png"
+   ]
+  },
+  {
+   "id": "C52j p 8 squadrons: all on by hand (true); the row",
+   "verdict": "RECORD",
+   "saw": {
+    "row": {
+     "left": 20,
+     "right": 284.7,
+     "cw": 265,
+     "sw": 434,
+     "sl": 0,
+     "ox": "auto",
+     "h": 28,
+     "mask": "none"
+    },
+    "list": {
+     "left": 8,
+     "right": 394,
+     "w": 386
+    },
+    "vw": 402,
+    "btns": [
+     "142 rgb(242, 140, 40) 39.8-83.8 h28 top0",
+     "145 rgb(59, 227, 143) 89.8-133.8 h28 top0",
+     "146 rgb(211, 117, 235) 139.8-183.9 h28 top0",
+     "147 rgb(213, 227, 59) 189.9-233.9 h28 top0",
+     "148 rgb(235, 112, 153) 239.9-283.9 h28 top0 PART hidden",
+     "149 rgb(212, 175, 55) 289.9-334 h28 top0 hidden",
+     "150 rgb(59, 130, 246) 340-384 h28 top0 hidden",
+     "151 rgb(66, 227, 59) 390-434 h28 top0 hidden"
+    ],
+    "wheel": null,
+    "tabEnd": null
+   },
+   "pics": [
+    "09-C52j-p-8-start.png",
+    "10-C52j-p-8-slid-to-end.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

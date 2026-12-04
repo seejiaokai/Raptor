@@ -1,0 +1,11 @@
+a282 lot6-plain-round v3 · lot L6-plain-round · base http://localhost:4749 · dist D:/wt/a282-dist-7897f97c8 · out C:\Users\User\projects\Raptor\.claude\worktrees\plan-banner-241-479b24\raptor-port\docs\img\handpass\2026-12-05-msq-b1-rest-282\judge\c59-new\L6-plain-round\only-C59 · 2026-12-04T21:51:53.731Z
+  signed in ad 
+  signed in ad9 
+  signed in ad2 
+  [PASS] C59 Enter on the bell opens the list (the guide's keyboard rules) :: {"opened":true}
+  [PASS] C59 Tab reaches a Show button; Space toggles it :: {"btns":2,"ring":{"id":"","tag":"BUTTON","t":"142","inShow":true,"outline":"solid rgb(59, 198, 232) 2px","shadow":"none","pressed":"true"},"toggled":"false"}
+  [PASS] C59 the keyboard's ring on a coloured Show button is PAINTED in the app's cyan (D1646 — BL0's pin) :: {"ring":{"id":"","tag":"BUTTON","t":"142","inShow":true,"outline":"solid rgb(59, 198, 232) 2px","shadow":"none","pressed":"true"}}
+  [RECORD] C59 RECORD: after Escape, where the keys are — closed: true, focus on: (nothing) :: {"back":""}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+L6-plain-round: 4 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

@@ -1,0 +1,115 @@
+{
+ "lot": "judge-C27",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-04T21:49:14.188Z",
+ "results": [
+  {
+   "id": "C27j the door: Saber, 149 picked, one Meeting for Osprey first, then Hunter and Ranger by \"Several people\"",
+   "verdict": "RECORD",
+   "saw": {
+    "count": "3 picked",
+    "notes": [],
+    "hunterOffered": [
+     "prowler",
+     "Hunter",
+     "Pilots"
+    ],
+    "rangerOffered": [
+     "bane",
+     "Ranger",
+     "Pilots"
+    ]
+   },
+   "pics": [
+    "C27j-form-before-add.png"
+   ]
+  },
+  {
+   "id": "C27j Hunter, 142 and 149 on: the 149 Meeting line about him",
+   "verdict": "RECORD",
+   "saw": {
+    "show": [
+     "142:true",
+     "149:true"
+    ],
+    "lines": [
+     {
+      "words": "Meeting / Thu 10 Dec / You were added · Saber",
+      "num": "142:rgb(242, 140, 40)",
+      "after": null,
+      "nameLeft": 940.1,
+      "col": {
+       "left": 902,
+       "w": 31.1
+      }
+     }
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C27j/C34 Hunter, 149 switched off: the 149 line about him stays and wears the grey \"149\" after his name, no column, no colour (D2202; fix (i))",
+   "verdict": "FAIL",
+   "saw": {
+    "show": [
+     "142:true",
+     "149:false"
+    ],
+    "lines": [
+     {
+      "words": "Meeting / Thu 10 Dec / You were added · Saber",
+      "num": null,
+      "after": null,
+      "nameLeft": 902,
+      "col": null
+     }
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C27j Hunter, both off: the line",
+   "verdict": "RECORD",
+   "saw": {
+    "lines": [
+     {
+      "words": "Meeting / Thu 10 Dec / You were added · Saber",
+      "num": null,
+      "after": null,
+      "nameLeft": 902,
+      "col": null
+     }
+    ],
+    "all": 2
+   },
+   "pics": []
+  },
+  {
+   "id": "C27j Ranger (member, no Show row): the 149 line about him wears the grey \"149\" after his name, never coloured, dot blue (D2202, as today)",
+   "verdict": "FAIL",
+   "saw": {
+    "show": [],
+    "lines": [
+     {
+      "words": "Meeting / Thu 10 Dec / You were added · Saber",
+      "num": null,
+      "after": null,
+      "nameLeft": 895,
+      "col": null
+     }
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}
