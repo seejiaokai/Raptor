@@ -1,0 +1,37 @@
+/* [AL-LOOK] round 3 (2 Dec 26, chat 233) — the host's own short walk on the shared driver before the walkers start
+   (docs/walk-scripts.md §1): sign in, publish Monday through its controls, erase a remark and clear an area through
+   their own boxes, publish AL1, read the lines. Settings: ALW_URL, ALW_OUT, ALW_TAG. Run from raptor-port/. */
+import * as L from './alw-lib.mjs'
+console.log('alw-r3-host v3')
+const { b, p } = await L.world('D')
+await L.signIn(p, 'ad', 'a')
+await L.go(p, 'editsched')
+const pub = await L.publishDay(p, 0)
+L.log('publish', pub)
+const read = async (sel) => p.locator(sel).first().evaluate(e => { const s = getComputedStyle(e); return { text: e.textContent, line: s.textDecorationLine, style: s.textDecorationStyle, thick: s.textDecorationThickness, aln: e.getAttribute('data-aln'), alc: e.getAttribute('data-alc') } })
+/* the first flight remark with words on Monday, erased through its own box */
+const rk = p.locator('#eWeek .txed[data-txt^="fr:0."]').filter({ hasText: /\S/ }).filter({ visible: true }).first()
+const key = await rk.getAttribute('data-txt')
+L.log('remark before', await read(`#eWeek .txed[data-txt="${key}"]`))
+await rk.scrollIntoViewIfNeeded(); await rk.click(); await L.wait(p, 200)
+await p.keyboard.press('Control+A'); await p.keyboard.press('Backspace'); await L.wait(p, 200)
+L.log('remark typed-empty, focus', await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-txt')))
+await p.keyboard.press('Tab'); await L.wait(p, 800)
+L.log('state after remark', await L.dayState(p, 0), 'alpub', await p.locator('#eWeek [data-alpub]').count(), 'marked', await p.locator('#eWeek [data-aln]').count())
+await p.evaluate(() => document.activeElement && document.activeElement.blur()); await L.wait(p, 800)
+L.log('after blur: alpub', await p.locator('#eWeek [data-alpub]').count(), 'marked', await p.locator('#eWeek [data-aln]').count())
+L.check('H1', null, 'remark waiting ' + key, await read(`#eWeek .txed[data-txt="${key}"]`))
+/* the first area with words on Monday, cleared through its own box */
+const ar = p.locator('#eWeek .areacell[data-area^="0."]').filter({ hasText: /\S/ }).filter({ visible: true }).first()
+const akey = await ar.getAttribute('data-area')
+await ar.scrollIntoViewIfNeeded(); await ar.click(); await L.wait(p, 200)
+await p.keyboard.press('Control+A'); await p.keyboard.press('Delete'); await p.keyboard.press('Tab'); await L.wait(p, 800)
+L.check('H2', null, 'area waiting ' + akey, await read(`#eWeek .areacell[data-area="${akey}"]`))
+await L.pic(p, 'host-waiting', `#eWeek .txed[data-txt="${key}"]`, 120)
+const al = await L.publishAL(p, 0).catch(e => 'FAILED ' + e.message.split('\n')[0])
+L.log('AL1', al)
+L.check('H3', null, 'remark out', await read(`#eWeek .txed[data-txt="${key}"]`))
+L.check('H4', null, 'area out', await read(`#eWeek .areacell[data-area="${akey}"]`))
+await L.pic(p, 'host-after-al1', `#eWeek .txed[data-txt="${key}"]`, 120)
+L.log('errors', p.errs)
+await b.close()

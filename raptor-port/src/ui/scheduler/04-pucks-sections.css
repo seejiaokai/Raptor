@@ -571,8 +571,21 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
 #eWeek .form .tg-miss:empty{display:block;min-width:0}
 /* a time emptied on a published day keeps the app's dotted waiting mark inside the outline (the try-out's frame c) — the
    mark moved in, never the box grown out: padding round it drew the box 3px taller and 3px wider than its START (the
-   re-walk's N1; his lessons 42, 43). Only the empty box: a typed time's mark is untouched. */
-#eWeek .tg-miss[data-aln]:empty{text-indent:2px;text-underline-offset:-1px !important}
+   re-walk's N1; his lessons 42, 43). Only the empty box: a typed time's mark is untouched. The line under its dash is
+   1.5px at offset 0, as the approved drawing and every other emptied place's short line (his D3065, 1 Dec 26 — it was
+   the word rule's 1px, pulled up to −1); a text line draws over the inset outline and never grows the box. */
+#eWeek .tg-miss[data-aln]:empty{text-indent:2px;text-decoration-thickness:1.5px !important;text-underline-offset:0 !important}
+/* …and every other box an amendment emptied on Edit Schedule — a remark, an area, a label — draws its line 1.5px too, as
+   the board and View-only Sched draw every emptied place's (his D3069, 2 Dec 26; the word rules below give 1px, which
+   stays on changed words). Every typing box, not only the common one (`.txed`): the area and area-time boxes, the
+   scheduler notes, the in-time lines and the stores box are drawn by builders of their own (the fresh Opus scenario
+   designer's S1, 2 Dec 26 — the first form of this rule missed them). The id out-weighs the word rules' long :not()
+   chains; only an empty box, so typed words take the words' own line again at once. The working board too: its area
+   and area-time boxes are typing boxes drawn with the word line, 1px, while its other emptied boxes already draw their
+   1.5px short mark — so the same box read differently on the two pages (the round's code read, a fresh Opus, 2 Dec 26).
+   Only while waiting or the newest: an older emptied box draws no line (its dot is apart), and in a cancelled row its
+   grey dash would only thicken the red strike through it (the fixes' narrow read, 2 Dec 26) */
+:is(#eWeek,#schedBoard) [contenteditable]:empty:is([data-alc]:not([data-alo]),[data-aln]){text-decoration-thickness:1.5px}
 #schedBoard input.tg-miss{box-shadow:inset 0 0 0 1px var(--ink-3) !important}
 #schedBoard input.tg-miss.tg-red{box-shadow:inset 0 0 0 1px var(--hard) !important}
 /* the count before "N to sign" */
@@ -601,115 +614,212 @@ body.dnd .schedboard .ppl[data-fill].dragover .addz{border-color:var(--accent);c
    data-aln (a pending edit previewing the AL it will go out as) resolves
    through the SAME rules, so published marks and their preview can never
    disagree about what colour an AL is. */
-[data-alc],[data-aln]{--alc:#E5872B}       /* any AL past the palette — a visible mark beats an unset var */
-[data-alc="1"],[data-aln="1"]{--alc:#3BC6E8}   /* AL1 · cyan blue */
-[data-alc="2"],[data-aln="2"]{--alc:#E5C24A}   /* AL2 · amber */
-[data-alc="3"],[data-aln="3"]{--alc:#3DE86B}   /* AL3 · bright green */
-[data-alc="4"],[data-aln="4"]{--alc:#FFFFFF}   /* AL4 · white */
-[data-alc="5"],[data-aln="5"]{--alc:#B388FF}   /* AL5 · purple */
-[data-alc="6"],[data-aln="6"]{--alc:#FF7FC4}   /* AL6 · pink */
-[data-alc="7"],[data-aln="7"]{--alc:#E5872B}   /* AL7 · orange — off green so it can't be read as AL3 */
+[data-alc],[data-aln]{--alc:#FF7FC4}       /* AL8 and every later AL share AL7's pink (D2619, D2982) */
+[data-alc="1"],[data-aln="1"]{--alc:#F8F337}   /* AL1 · lemon */
+[data-alc="2"],[data-aln="2"]{--alc:#FF9548}   /* AL2 · orange — stays though Personal Inputs shares it (D2738) */
+[data-alc="3"],[data-aln="3"]{--alc:#4FEBC8}   /* AL3 · mint */
+[data-alc="4"],[data-aln="4"]{--alc:#D9B3FF}   /* AL4 · lilac */
+[data-alc="5"],[data-aln="5"]{--alc:#3DE86B}   /* AL5 · green — stays (D2736) */
+[data-alc="6"],[data-aln="6"]{--alc:#19AFFE}   /* AL6 · azure */
+[data-alc="7"],[data-aln="7"]{--alc:#FF7FC4}   /* AL7 · pink (his seven: [AL-LOOK], D2619) */
 /* A CHANGED PUCK GETS A TAG, NEVER A RING (owner, D92 + D93, 24 Sep 26 — "why dont u just a do solid AL3 chip and
    not box up the whole puck? people might think that behind the AL3 green ring there is a hidden warning"). A
    puck's EDGE carries only its warnings (the amber, grey and red rings, the dashed late show, the dotted crew-rest
    cause); the amendment is the tag in the seat's corner — SOLID once it has gone out (this rule), HOLLOW and dotted
    while it waits (the data-aln rule below). The AL-coloured ring that used to sit here out-ranked the thin amber,
    grey and red rings and hid them (measured: Tally at AL3, 24 Sep 26). Every surface: the edit week, the board and
-   View-only Sched. Times, areas and remarks keep their own marks (the cell rules below). */
+   View-only Sched. A changed word, cell or board box takes its colour and line instead ([AL-LOOK] step 3, below). */
+/* [AL-LOOK] step 4 (his D2619, D2974, D2737; the try-out he picked, "mix"): the tag says its NUMBER alone — "6", never
+   "AL6" — on the day's newest published amendment, and an OLDER amendment's puck wears a small plain dot in its colour
+   inside the corner, smaller in width and height than the number (the quieter mark: D2737), its own rule below. The
+   number stays in this ONE rule, which the drag veil's comment and lift-css.test.ts pin (11-drag.css). An emptied seat
+   wears the same marks (D2975): the week's "+ FCP" and its read-only empty seat are .seat too. */
 .seat[data-alc]{position:relative}
-.seat[data-alc]::after{content:'AL' attr(data-alc);position:absolute;top:-5px;right:-3px;z-index:4;
+/* THE NUMBER IS NOT READ ALOUD (his D3066, 1 Dec 26): a screen reader hears the seat's own words instead — "changed in
+   AL10" (html.ts alSaid) — so each number's `content` is given an empty alternative text (the `/ ""` after it), here and on the
+   waiting number and an emptied place's two below. The plain form stays first: a browser without the alternative form
+   drops that second declaration and keeps the number (it then reads both, never neither). */
+.seat[data-alc]::after{content:attr(data-alc);content:attr(data-alc) / "";position:absolute;top:-5px;right:-3px;z-index:4;
   font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:7.5px;font-weight:800;letter-spacing:.02em;line-height:1;
   padding:1px 3px;border-radius:4px;background:var(--alc);color:#08131b;pointer-events:none}
-.areacell[data-alc],.timecell[data-alc],.rmkcell[data-alc],.intimes[data-alc],.sb-rcell[data-alc]{position:relative;
-  outline:1px solid var(--alc);outline-offset:-1px;border-radius:4px}
-.areacell[data-alc]::after,.timecell[data-alc]::after,.rmkcell[data-alc]::after,.intimes[data-alc]::after,.sb-rcell[data-alc]::after{
-  content:'AL' attr(data-alc);position:absolute;top:0;right:1px;font-family:'Barlow Condensed','Inter Tight',sans-serif;
-  font-size:7px;font-weight:800;letter-spacing:.02em;color:var(--alc);pointer-events:none;opacity:.95}
-/* inside the horizontal AREA strip the halves are only one line tall, so the AL tag
-   trails the text inline instead of floating over it */
-.form-area .areacell[data-alc]::after,.form-area .timecell[data-alc]::after{position:static;margin-left:4px}
-/* edited but not published yet — neutral dashed hint, no AL colour. .sb-rcell
-   joins this set (regression, final review 8 Aug 26): the week put
-   alAttr('st:'+key) on .rmkcell for a stores edit, and the board's .sb-rcell
-   carried neither the attribute nor a matching rule, so the SAME edit made
-   from the board showed the "edited, not published" hint on the week only —
-   a scheduler working the board never saw it where they were actually
-   working. board.ts now emits the attribute on .sb-rcell too; this is its
-   other half. */
 .seat[data-alp]{position:relative}
-/* the view page's neutral pending hint sits on the SEAT, around the puck ([HUMAN-RETEST] the
-   amendment re-test, 24 Sep 26; register AM19 "the view-only page keeps the neutral DASHED hint").
-   Drawn on the puck it always lost to a warning ring: as a box-shadow it vanished under the red
-   ring's !important shadow (walk W2-F6), and as an outline it then out-ranked the sanctioned-late
-   (dashed) and crew-rest (dotted) rings, which are outlines too, and hid THEM (the final read,
-   Fable #3). On the seat, no ring competes. The view page only: the edit surfaces draw their own
-   AL-coloured mark on the puck (below). */
-/* …SUPERSEDED 25 Sep 26 by D93 (View-only Sched included): the dashed outline on the seat is gone with the rings; a
-   waiting change on the view page's working-draft face wears the same hollow ALn tag as the edit surfaces (below).
-   Astra's scenario read (25 Sep 26) named the outline this batch had meant to keep as the one ring left. */
-.areacell[data-alp],.timecell[data-alp],.rmkcell[data-alp],.intimes[data-alp],.sb-rcell[data-alp]{
-  outline:1px dashed rgba(242,214,153,.6);outline-offset:-1px;border-radius:4px}
-/* ---- the AL preview (data-aln): pending edits on a PUBLISHED day, painted in
-   the colour of the AL they will go out as — dotted, where the issued mark is
-   solid, so "coming in ALn" and "went out in ALn" never read the same.
-   Owner request (Aug 26). Scoped to the edit surfaces (#eWeek + #schedBoard)
-   by id on purpose: the same builders feed #vWeek, and the view-only page must
-   NOT see these — read-only users see issued amendments only. The id prefix is
-   also what outranks the neutral [data-alp] hints above, which stay as-is for
-   draft-day edits everywhere and for all pending marks on the view page. */
-/* A PUCK WAITING TO GO OUT: a HOLLOW, dotted ALn tag in the seat's corner — no line round the puck (owner, D92 +
-   D93: the approved mock-up docs/mock/amend-seat-marks.html, its C_CSS). Solid = out, hollow = waiting. Unscoped:
-   data-aln is emitted only on a published day's working copy, which is the edit week, the board and View-only
-   Sched's working-draft face — never the issued face (its pending marks are zeroed by the snapshot swap). */
-.seat[data-aln]::after{content:'AL' attr(data-aln);position:absolute;top:-5px;right:-3px;z-index:4;
+/* A PUCK WAITING TO GO OUT: a HOLLOW, dotted number in the seat's corner — no line round the puck (owner, D92 + D93:
+   the approved mock-up docs/mock/amend-seat-marks.html, its C_CSS; the number alone since [AL-LOOK], D2619). Solid =
+   out, hollow = waiting. Unscoped: data-aln is emitted only on a published day's working copy, which is the edit week,
+   the board and View-only Sched's working-draft face — never the issued face (its pending marks are zeroed by the
+   snapshot swap). */
+.seat[data-aln]::after{content:attr(data-aln);content:attr(data-aln) / "";position:absolute;top:-5px;right:-3px;z-index:4;
   font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:7.5px;font-weight:800;letter-spacing:.02em;line-height:1;
-  padding:0 2px;border-radius:4px;background:var(--panel);color:var(--alc);border:1px dotted var(--alc);pointer-events:none}
-#eWeek :is(.areacell,.timecell,.rmkcell,.intimes)[data-aln],
-#schedBoard :is(.areacell,.timecell,.rmkcell,.intimes,.sb-rcell)[data-aln],
-#schedBoard :is(input,textarea)[data-aln]{
-  outline:1px dotted var(--alc);outline-offset:-1px}
-/* the board's fields are <input>/<textarea> — no ::after on replaced elements,
-   so the outline and the title are the whole mark: solid = issued, dotted =
-   coming in the next AL. (The board gained amendment marks with the preview;
-   its seats reuse the generic .seat[data-alc]/[data-aln] rules.) */
-#schedBoard :is(input,textarea)[data-alc]{outline:1px solid var(--alc);outline-offset:-1px}
-#eWeek :is(span,b,i,div)[data-aln]:not(.seat):not(.areacell):not(.timecell):not(.rmkcell):not(.intimes),
-#eWeek button.inpedit[data-aln],
-#schedBoard :is(span,b,i,div)[data-aln]:not(.seat):not(.areacell):not(.timecell):not(.rmkcell):not(.intimes):not(.sb-rcell):not(.sbi-ty){
-  text-decoration:underline dotted var(--alc);text-decoration-thickness:1px;text-underline-offset:2px}
-/* AN UNAVAILABLE ROW WAITING TO GO OUT (owner D1784, 8 Nov 26 — "the same waiting mark on its Unavailable row as on a
-   Ground Programme row"): on the week its name — the input's button — is underlined dotted as any waiting text is (the
-   rule above); on the board its name box, the type pill, is outlined dotted as a Ground Programme box is, the pill
-   keeping its own tint and border (10-board-history.css .sbi-ty.ty-*), read-only or not — so `.sbi-ty` is out of the
-   underline rule above. Never over the keyboard's ring (14-input-editors.css .inpedit:focus-visible). */
-#schedBoard .sbi-ty[data-aln]:not(:focus-visible){outline:1px dotted var(--alc);outline-offset:-1px}
-/* every OTHER inline-edited string (timings, labels, remarks, notes, list-row
-   fields): once PUBLISHED, the mark rides on the text itself — underlined in
-   the AL colour with a trailing ALn tag. Pending edits show no text-level
-   mark on the VIEW page (the Amendments panel count and the puck/cell hints
-   cover pending there); on the edit surfaces the data-aln preview above now
-   carries it — the owner asked for it (Aug 26), superseding the earlier call
-   that any pending underline was noise while editing.
-   Post-port enhancement: the reference marked only pucks and the cells above. */
-/* .verchip is excluded: the version tag (item 3) uses --alc for its BACKGROUND and
-   already reads "ALn" as its own text, so the generic underline + "ALn" ::after
-   badge would double it up. */
-:is(span,b,i,div)[data-alc]:not(.seat):not(.areacell):not(.timecell):not(.rmkcell):not(.intimes):not(.sb-rcell):not(.verchip){
-  text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:2px}
-:is(span,b,i,div)[data-alc]:not(.seat):not(.areacell):not(.timecell):not(.rmkcell):not(.intimes):not(.sb-rcell):not(.verchip)::after{
-  content:'AL' attr(data-alc);font-family:'Barlow Condensed','Inter Tight',sans-serif;font-size:7px;font-weight:800;
-  letter-spacing:.02em;color:var(--alc);margin-left:3px;vertical-align:top;pointer-events:none}
-/* A CHANGED TIME'S TAG SITS UNDER THE TIME, NOT AFTER IT ([AMEND-SMALL-SEEN] 4, 28 Sep 26 — the re-test's W1: at 390px
-   "AL1" beside a time was cut to "AL"). A time lives in a narrow box: a flying line's B/TO and LD (38 / 32px on a phone,
-   48 on a desktop, `overflow:hidden`) and a list row's start / end (`.t`). Trailing the digits, the tag needs 13–15px
-   more than the box has — measured (scripts/handpass/sf/sf-d4-altag.mjs): cut by the flying line's box at 390 AND on a
-   desktop (LD: 10:45 + AL1 ends 4px past it), and on a duty's start run over the people column beside it. On its own
-   line under the time it is whole in every box at every width, and it never covers a digit; the time keeps its
-   underline in the AL's colour. Only where a time was changed and issued does the row gain the tag's line. The chain
-   of :not()s is the generic rule's own, so this one outweighs it. */
-.form :is(.bto,.ld) :is(span,b,i,div)[data-alc]:not(.seat):not(.areacell):not(.timecell):not(.rmkcell):not(.intimes):not(.sb-rcell):not(.verchip)::after,
-:is(.ah-row,.pl-row) .t[data-alc]:not(.seat):not(.areacell):not(.timecell):not(.rmkcell):not(.intimes):not(.sb-rcell):not(.verchip)::after{
-  display:block;margin-left:0;line-height:1;margin-top:1px}
+  padding:0 2.5px;border-radius:4px;background:var(--panel);color:var(--alc);border:1px dotted var(--alc);pointer-events:none}
+/* AN OLDER AMENDMENT'S PUCK: the 5px dot in its colour, set inside the corner (D2974; the try-out's .alx-old mark), a
+   dark hairline keeping a pale dot apart from a pale role chip (a line, not a glow); its fill is the number rule's */
+.seat[data-alo]::after{content:'';top:-1px;right:-1px;width:5px;height:5px;padding:0;border-radius:50%;box-shadow:0 0 0 1px #0B0D10}
+/* ---- A CHANGED WORD: ITS AMENDMENT'S COLOUR, AND A THIN LINE ONLY WHERE THE CHANGE IS NEW ([AL-LOOK] step 3 — his
+   D2618, D2619, D2977, D2981, D2982; the approved try-out docs/mock/2026-11-26-al-colours/src/looks.css, look C, ported
+   without its !important and its alx- classes). Every changed text, cell and board box — a time, a name, a label, a
+   remark, an area, an in-time strip, a board <input> or <textarea> — takes the colour; no "ALn" words after it, no box
+   round it. The line is the words' own underline: solid under the day's NEWEST published amendment, dotted under a
+   change WAITING to go out, none under an OLDER amendment (engine/publish.ts alAttr's data-alo, from the version on
+   screen: D2970, D2971). 1px at offset 0 — in the letters' own room, so nothing gains height and the line stays 2px
+   clear of the stores chips and the row's edge below (the try-out's measured rule; e2e/al-look.spec.ts holds it).
+   On the board the line is the box's OWN underline, which follows the typed words, a narrow time box, short words in a
+   wide box and a remark wrapped onto two lines alike (measured in Chromium and WebKit, 1 Dec 26), never a line across
+   the box (D2977, his lesson 171, replacing the try-out's box-wide rule).
+   Unscoped on purpose: View-only Sched's working-draft face marks a waiting change as Edit Schedule does (D2982); its
+   issued face never carries a waiting mark (the snapshot swap empties them). Left out, by name: a puck (.seat — its
+   corner mark), a version LABEL that wears an amendment's colour (.verchip, .dip-al, .al-tag, the key's own entries
+   .alk — they name a version, not a change: D2982's second line) and a jet's remark cell (.rmkcell, .sb-rcell — its
+   stores chips take the colour, below). The text colour is also set as the text FILL, which every child inherits, so
+   the words inside a cell or a strip wear it though their own rules give them a colour; a control inside keeps its own
+   (the rule after). The :not() chain also gives the rule the weight to win over the cells' own colours, as the old one
+   did. */
+:is(span,b,i,div,input,textarea):is([data-alc],[data-aln]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk):not(.sbi-ty){
+  color:var(--alc);-webkit-text-fill-color:var(--alc)}
+:is(span,b,i,div,input,textarea):is([data-alc],[data-aln]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk) :is(button,.sb-grip,.reporting-feedback),
+:is(span,b,i,div):is([data-alc],[data-aln]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::before,
+:is(input,textarea):is([data-alc],[data-aln])::placeholder{-webkit-text-fill-color:currentcolor}
+/* THE HINT OF A MARKED EMPTY BOX IS NEVER UNDERLINED (his D3020; the fix reads' Fable finding 3, 1 Dec 26): a box showing
+   its grey hint ("EP SIM", "Remarks") has no words of its own, so the word line stays off it; the browser drew the line
+   under the hint itself (Chromium and WebKit), the hint rules' `text-decoration:none` weighing far less. The test sits in
+   a :where(), which weighs nothing, so no rule's weight changes for anything else (amendretest.test.tsx and
+   e2e/amendbatch.spec.ts hold it).
+   …NOR THE DASH OF A BOX NEVER EMPTIED (fix-read case B on the typed week, a fresh Fable's read, 1 Dec 26): on Edit
+   Schedule an empty typed box shows its grey "—" as its own ::before, which these rules underline — the emptied place's
+   look on a page typed in. A box whose key changed for another reason (a sim's crew name, CX or flag, its label always
+   blank) wears `alnemp` (html.ts ted), and its dash stays plain; also weightless, in a :where(). */
+:is(span,b,i,div,input,textarea)[data-alc]:not([data-alo]):not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk):where(:not(:placeholder-shown)):where(:not(.alnemp:empty)){
+  text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+:is(span,b,i,div,input,textarea)[data-aln]:not(.seat):not(.algone):not(.rmkcell):not(.sb-rcell):not(.verchip):not(.dip-al):not(.al-tag):not(.alk):where(:not(:placeholder-shown)):where(:not(.alnemp:empty)),
+button.inpedit[data-aln],
+.sbi-ty[data-aln]{
+  text-decoration:underline dotted var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+/* AN UNAVAILABLE ROW WAITING TO GO OUT (D1784, D2981): its name — on the week the input's button, on the board the type
+   pill — wears the dotted line under its words in the amendment's colour (the rule above), the pill and the button
+   keeping their own text and background colours (D2981: never today's dotted box round the pill; the generic colour
+   rule names neither — the read-only board's pill, a span, is left out of it by name). ONCE OUT (his D3013, 30 Nov 26):
+   marked as any change of its amendment — on the week its words in the colour, the solid line while that amendment is
+   the newest, colour only after; on the board the pill keeps its own colours and gets the line (html.ts unavMarkAtt).
+   WAITING, on Edit Schedule too (his D3063, 1 Dec 26): its words in the amendment's colour with the dotted line, as
+   View-only Sched's working copy draws its name (a span, which the word rules colour) and as every other waiting
+   change looks — Edit Schedule's name is a button, so this rule names it; the board's pill keeps its own colours
+   (D2981). */
+button.ntx.inpedit[data-alc],button.ntx.inpedit[data-aln]{color:var(--alc)}   /* the week's name (.ntx), never the board's pill */
+button.inpedit[data-alc]:not([data-alo]),
+.sbi-ty[data-alc]:not([data-alo]){
+  text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+/* …AND ONCE ITS AMENDMENT IS OLDER, ON THE BOARD (his D3060, 1 Dec 26, narrowing D3013): the pill's words take that
+   amendment's colour, as the week's name does, the pill keeping its own ground and edge, no line — so the board and the
+   week show an older late request alike. Two attributes and the class out-weigh the pill's own type colour
+   (`.sbi-ty.ty-lv`, 10-board-history.css). The working board's button and the read-only board's span alike; never while
+   it waits or is the newest (the rules above: the line, its own colours — D2981, D3013). */
+.sbi-ty[data-alc][data-alo]{color:var(--alc)}
+/* A WAVE'S CHANGED TRAFFIC (his D2976, D3014; [AL-LOOK] step 7): the word "Traffic" on the wave's button takes the
+   amendment's colour and line, as any changed word, on every page that draws the button — a <button>, which the word
+   rules above do not name. Colour and line only: the button keeps its size, edge and ground. Where the board draws no
+   button (a look back, a read-only board) the word itself stands, marked (.airw, a span the word rules colour and line),
+   at the button's own letter size. */
+.airbtn:is([data-alc],[data-aln]){color:var(--alc)}
+.airbtn[data-alc]:not([data-alo]){
+  text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+.airbtn[data-aln]{
+  text-decoration:underline dotted var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+.airw{font-size:10px;font-weight:600;letter-spacing:.03em;padding:3px 0;white-space:nowrap}
+/* A JET WHOSE STORES CHANGED (the remark cell carries the stores' mark): the remark's own words did not change and keep
+   their look; the stores chips take the amendment's colour — their own 1px edge solid once out, dotted while waiting —
+   and the red "CX", the "!" flag and the "standalone" tag beside them keep theirs (the try-out he picked, D2619). */
+/* …the edge only where the change is new (D2618): an OLDER amendment's chips are colour only, their own edge kept (the
+   fix list's item 6, 1 Dec 26) */
+:is(.rmkcell,.sb-rcell):is([data-alc],[data-aln]) :is(.stchip,.stcfg){color:var(--alc)}
+:is(.rmkcell,.sb-rcell):is([data-alc]:not([data-alo]),[data-aln]) :is(.stchip,.stcfg){border-color:var(--alc)}
+:is(.rmkcell,.sb-rcell)[data-aln] :is(.stchip,.stcfg){border-style:dotted}
+/* ---- A PLACE AN AMENDMENT EMPTIED KEEPS ITS MARK ([AL-LOOK] step 3a — his D2975, D2980, D3010; drawn on the questions
+   page, docs/mock/2026-11-29-al-look-questions/shoot-r4.mjs, its .r4-place, .r4-c and .r4-gone, which he approved).
+   A man taken off — a desk's empty "+ add" box, the board's empty seat, or where no such box is drawn a small empty
+   place the size of a small puck with a faint edge (html.ts goneTail) — wears the puck's corner mark: the number while
+   it is the newest, hollow and dotted while waiting, a small dot once older. Nothing gains room: the place is laid in
+   a people cell that held him. */
+.algone{position:relative}
+.addz.algone{overflow:visible}
+/* (not a board sim's dashed "+" box, which wears the mark at its own size since D3011 — board-html.ts gap) */
+span.algone:not(.addz):not(.sb-slot){display:inline-block;vertical-align:middle;box-sizing:border-box;width:min(var(--puck-w),34px);
+  height:var(--puck-h);border:1px solid rgba(255,255,255,.22);border-radius:5px;pointer-events:none}
+.algone[data-alc]::after{content:attr(data-alc);content:attr(data-alc) / "";position:absolute;top:-5px;right:-3px;z-index:4;
+  font:800 7.5px/1 'Barlow Condensed','Inter Tight',sans-serif;padding:1px 3px;border-radius:4px;background:var(--alc);color:#08131b;pointer-events:none}
+.algone[data-aln]::after{content:attr(data-aln);content:attr(data-aln) / "";position:absolute;top:-5px;right:-3px;z-index:4;
+  font:800 7.5px/1 'Barlow Condensed','Inter Tight',sans-serif;padding:0 2.5px;border-radius:4px;background:var(--panel);color:var(--alc);
+  border:1px dotted var(--alc);pointer-events:none}
+.algone[data-alo]::after{content:'';top:-1px;right:-1px;width:5px;height:5px;padding:0;border-radius:50%;box-shadow:0 0 0 1px #0B0D10}
+/* a remark, an area or any other typed box an amendment emptied keeps a SHORT mark where its words were (D2975,
+   D3018): read-only, a short line — solid while it is the newest, dotted while waiting — drawn on the empty marked
+   element the week now keeps there; on a page that can be typed in, the box's own grey "—" or hint stands where the
+   words were and the line runs under it (the word rules above, the hint keeping its grey). Once older: the small dot,
+   on both. The empty time a missing-time outline already marks keeps that rule's own look (.tg-miss, above). */
+:is(span,b,i,div):is([data-alc]:not([data-alo]),[data-aln]):empty:where(:not(.alnemp)):not([contenteditable]):not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{
+  content:'';display:inline-block;width:34px;max-width:100%;height:1em;vertical-align:middle;box-sizing:border-box;
+  border-bottom:1.5px solid var(--alc);pointer-events:none}
+/* …dotted while waiting. The attribute is named twice ON PURPOSE (the walk's fault 2, 1 Dec 26): the
+   rule above weighs its :is() by its heaviest branch, two attributes, so with one this rule lost and a waiting emptied
+   place drew the SOLID line; with two it weighs the same and, coming later, wins */
+:is(span,b,i,div)[data-aln][data-aln]:empty:where(:not(.alnemp)):not([contenteditable]):not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{border-bottom-style:dotted}
+:is(span,b,i,div)[data-alo]:empty:where(:not(.alnemp)):not(.tg-miss):not(.seat):not(.algone):not(.verchip):not(.dip-al):not(.al-tag):not(.alk)::after{
+  content:'';display:inline-block;width:5px;height:5px;max-width:none;margin-left:2px;vertical-align:middle;border:0;border-radius:50%;
+  background:var(--alc);box-shadow:0 0 0 1px #0B0D10;pointer-events:none}
+/* ANY BOX WITH A HINT THAT AN AMENDMENT EMPTIED, ON THE BOARD (his D3018 with D3020; the fix list's item 3, 1 Dec 26):
+   a sim's label ("EP SIM"), a Ground item's name, a duty block's label, the day-note box, an R or B showing its
+   suggestion or the standby dash. It keeps its hint in the hint's own colour and wears the remark box's short mark (the
+   rules after this, which still win for the remark and note boxes): its own background line where the words began —
+   solid while the newest, dotted while waiting — then the small dot once older, which it lacked. In the first line's
+   room of a <textarea>, just under the middle of an <input>, as the hintless boxes below; no height added.
+   ONLY A BOX THAT WAS EMPTIED (the fix reads' case B, 1 Dec 26): its builder adds `alhemp` where the box's own words
+   were there before the change (board-html.ts boxHTML / alHemp, html.ts emptiedMark), so a box always blank whose key
+   changed for another reason — a sim's crew name, CX, flag or ⓘ, a duty block's wave — wears no mark. The week's
+   read-only emptied places above skip such a box by its `alnemp` (html.ts ted). */
+:is(input,textarea):placeholder-shown:is([data-alc],[data-aln]){text-decoration:none}
+:is(input,textarea).alhemp:placeholder-shown:is([data-alc],[data-aln]){
+  background-repeat:no-repeat;background-position:6px 15px;background-size:34px 1.5px}
+input.alhemp:placeholder-shown:is([data-alc],[data-aln]){background-position:6px calc(50% + 6px);background-size:min(34px,calc(100% - 12px)) 1.5px}
+:is(input,textarea).alhemp:placeholder-shown[data-alc]:not([data-alo]){background-image:linear-gradient(var(--alc),var(--alc))}
+:is(input,textarea).alhemp:placeholder-shown[data-aln]{background-image:repeating-linear-gradient(90deg,var(--alc) 0 1.5px,transparent 1.5px 3px)}
+:is(input,textarea).alhemp:placeholder-shown[data-alo]{
+  background-image:radial-gradient(circle,var(--alc) 0 2.5px,#0B0D10 2.5px 3.5px,transparent 3.5px);background-size:7px 7px;background-position:6px 11px}
+input.alhemp:placeholder-shown[data-alo]{background-position:6px calc(50% + 2px)}
+/* AN EMPTIED REMARK'S BOX ON THE BOARD (his D3020, 30 Nov 26): it keeps its grey "Remarks" hint, with the short mark under
+   where the words began — solid while the newest, dotted while waiting, the small dot once older. The box is a
+   <textarea>, which draws no ::after, so the mark is the box's own background line, 34px from its left padding, in the
+   first line's own room (5px padding + its 12px line: no height added); shown only while the hint is, so typed words
+   take the words' own line again at once. The words' underline is off while the hint shows; the hint keeps its grey
+   (the placeholder rule above sets its fill to its own colour). Not measured in a browser yet: the walk's to picture. */
+:is(textarea.rmkin,textarea.nts):placeholder-shown:is([data-alc],[data-aln]){text-decoration:none;
+  background-repeat:no-repeat;background-position:var(--rk-x,6px) 15px;background-size:34px 1.5px}
+textarea.nts:placeholder-shown{--rk-x:7px}
+:is(textarea.rmkin,textarea.nts):placeholder-shown[data-alc]:not([data-alo]){background-image:linear-gradient(var(--alc),var(--alc))}
+:is(textarea.rmkin,textarea.nts):placeholder-shown[data-aln]{background-image:repeating-linear-gradient(90deg,var(--alc) 0 1.5px,transparent 1.5px 3px)}
+:is(textarea.rmkin,textarea.nts):placeholder-shown[data-alo]{
+  background-image:radial-gradient(circle,var(--alc) 0 2.5px,#0B0D10 2.5px 3.5px,transparent 3.5px);background-size:7px 7px;background-position:var(--rk-x,6px) 11px}
+/* ANY OTHER BOX AN AMENDMENT EMPTIED, ON THE BOARD (his D3018, 30 Nov 26): a callsign, a mission, a time on a row with
+   nobody on it — a box with NO hint, which the stylesheet cannot tell is empty, so its builder marks it `.alemp`
+   (board-html.ts alEmp). The same short mark as the remark box above: its own background line where the words began,
+   34px (less where the box is narrower), solid while the newest, dotted while waiting, the small dot once older; in the
+   first line's room of a <textarea> (5px padding + its 12px line), just under the middle of an <input>, whose words sit
+   in its middle — no height added. Not while it is typed in (the class is the drawn value's; typing replaces it). A
+   time the missing-time outline marks keeps the mark too, inside it: the outline is an inset shadow, drawn over the
+   box's ground and outermost, grey or red as its own rule says, as on the week (the fix list's item 1, 1 Dec 26;
+   e2e/amendbatch.spec.ts holds it). */
+:is(input,textarea).alemp:not(:focus):is([data-alc],[data-aln]){text-decoration:none;
+  background-repeat:no-repeat;background-position:6px 15px;background-size:min(34px,calc(100% - 12px)) 1.5px}
+input.alemp:not(:focus):is([data-alc],[data-aln]){background-position:6px calc(50% + 6px)}
+:is(input,textarea).alemp:not(:focus)[data-alc]:not([data-alo]){background-image:linear-gradient(var(--alc),var(--alc))}
+:is(input,textarea).alemp:not(:focus)[data-aln]{background-image:repeating-linear-gradient(90deg,var(--alc) 0 1.5px,transparent 1.5px 3px)}
+:is(input,textarea).alemp:not(:focus)[data-alo]{
+  background-image:radial-gradient(circle,var(--alc) 0 2.5px,#0B0D10 2.5px 3.5px,transparent 3.5px);background-size:7px 7px;background-position:6px 11px}
+input.alemp:not(:focus)[data-alo]{background-position:6px calc(50% + 2px)}
+/* …and the working board's cleared area or area time: a typed <span>, empty, showing the board's grey "—"
+   (10-board-history.css). It wears ONE mark, the week's: that dash underlined by the word rules above, solid while the
+   newest, dotted while waiting; the small dot once older. The short line it also drew beside the dash is gone (the fix
+   list's item 8, 1 Dec 26: two marks for one emptied box) */
+span.alemp:empty:not(:focus)[data-alo]::after{
+  content:'';display:inline-block;width:5px;height:5px;margin-left:2px;vertical-align:middle;border-radius:50%;
+  background:var(--alc);box-shadow:0 0 0 1px #0B0D10;pointer-events:none}
 /* amendment-level panel (edit page) */
 .alpanel{margin:0 20px 8px;border:1px solid var(--edge);border-radius:10px;background:var(--panel);padding:7px 11px}
 .alpanel .al-h{font-family:'Barlow Condensed','Inter Tight',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:9.5px;font-weight:700;color:var(--ink-3);margin-bottom:5px}

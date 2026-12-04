@@ -710,12 +710,14 @@ test.describe('a flying line\'s callsign shows six letters whole', () => {
   }
 })
 
-/* A CHANGED TIME'S "ALn" TAG SITS UNDER THE TIME ([AMEND-SMALL-SEEN] 4, 28 Sep 26). Trailing the digits it was cut to
-   "AL" in a flying line's narrow B/TO and LD boxes (a phone, and LD on a desktop too) and ran over the people column
-   beside a duty's start. The tag is a ::after, so it is read through its computed style: on its own line under the
-   time, in every narrow time box, on both weeks, at a phone and a desktop. (The walk sf-d4-altag.mjs issues a real AL1
-   and measures each tag's box against its cell.) */
-test.describe('a changed time\'s AL tag sits under the time', () => {
+/* A CHANGED TIME ADDS NO HEIGHT AND IS NOT CUT ([AL-LOOK] step 3 — his D2619 takes the "ALn" words off a changed
+   thing; this test's purpose is kept from [AMEND-SMALL-SEEN] 4, 28 Sep 26). The old trailing tag was cut to "AL" in a
+   flying line's narrow B/TO and LD boxes and ran over the people column beside a duty's start, so it was moved onto a
+   line of its own under the time, and the row grew. Now the mark is the time's own colour and a 1px line in the
+   letters' own room: in every narrow time box, on both weeks, at a phone and a desktop, marking a time (published AL1,
+   then waiting) changes neither its row's height nor its own box, draws no ::after, and leaves the digits whole inside
+   the box that clips them. */
+test.describe('a changed time adds no height and is not cut', () => {
   for (const [name, viewport] of [['phone', PHONE], ['desktop', DESK]] as const) {
     test(`on ${name}, in the flying line and the list rows, on both weeks`, async ({ page }) => {
       await page.setViewportSize(viewport)
@@ -730,16 +732,29 @@ test.describe('a changed time\'s AL tag sits under the time', () => {
             'take-off': pick('.form .fcell.ld > span:first-child'), landing: pick('.form .fcell.ld > span:last-child'),
             'list start': pick('.ah-row .t, .pl-row .t'),
           }
-          const out: Record<string, string> = {}
+          const out: Record<string, any> = {}
+          const box = (el: HTMLElement) => { const row = (el.closest('.form,.ah-row,.pl-row') || el.parentElement) as HTMLElement, r = el.getBoundingClientRect()
+            let clip: DOMRect | null = null
+            for (let a = el.parentElement; a && a !== row.parentElement; a = a.parentElement) if (/hidden|clip/.test(getComputedStyle(a).overflowX)) { clip = a.getBoundingClientRect(); break }
+            return { row: row.getBoundingClientRect().height, w: r.width, h: r.height, after: getComputedStyle(el, '::after').content,
+              whole: !clip || (r.left >= clip.left - 0.5 && r.right <= clip.right + 0.5) } }
           for (const [k, el] of Object.entries(kinds)) {
             if (!el) { out[k] = 'missing'; continue }
-            el.setAttribute('data-alc', '1')
-            out[k] = getComputedStyle(el, '::after').display
-            el.removeAttribute('data-alc')
+            const plain = box(el)
+            el.setAttribute('data-alc', '1'); const issued = box(el); el.removeAttribute('data-alc')
+            el.setAttribute('data-alp', '1'); el.setAttribute('data-aln', '1'); const waiting = box(el); el.removeAttribute('data-alp'); el.removeAttribute('data-aln')
+            out[k] = { plain, issued, waiting }
           }
           return out
         }, sel)
-        for (const [k, disp] of Object.entries(got)) expect(disp, `${page_}: the ${k} time's tag sits on its own line`).toBe('block')
+        for (const [k, v] of Object.entries(got)) {
+          expect(v, `${page_}: a ${k} time is drawn`).not.toBe('missing')
+          for (const st of ['issued', 'waiting'] as const) {
+            expect([v[st].row, v[st].w, v[st].h], `${page_}: the ${st} ${k} time keeps its row's height and its own box`).toEqual([v.plain.row, v.plain.w, v.plain.h])
+            expect(['none', 'normal'].includes(v[st].after), `${page_}: no "ALn" words after the ${st} ${k} time`).toBe(true)
+            expect(v[st].whole, `${page_}: the ${st} ${k} time is whole inside its box`).toBe(true)
+          }
+        }
       }
     })
   }

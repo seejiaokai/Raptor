@@ -139,6 +139,32 @@ input.tm.sadash::placeholder{color:var(--ink-3);opacity:.55}
 .form.cx .fcell i,.form.cx .fcell b{
   text-decoration:line-through;text-decoration-color:rgba(240,85,95,.85);
   text-decoration-thickness:1px;text-decoration-skip-ink:none}
+/* …AND WHILE ITS CANCEL IS AN AMENDMENT'S MARKED CHANGE (round 3's walk, walker A's C9, 2 Dec 26): the amendment's line
+   under the words is a text-decoration too (04-pucks-sections.css), and one element draws one decoration in one colour,
+   so while the CX waited to go out, and while it was the newest amendment, the line took the strike's place and the
+   item read only as "changed". So in those two states the words carry BOTH lines of the one decoration — under and
+   through, in the amendment's colour and style (one decoration draws one colour): the strike follows every line of a
+   name broken over two, and nothing is laid over the box's own background (a first try drew the strike as a red
+   background band; the code read found it missed a broken name's lines and covered an emptied box's short mark, which
+   is a background — Astra, 2 Dec 26). A box with no words of its own (an emptied one, a hint) is left out: its mark is
+   the short one. Once the amendment is older the line goes and the red strike above is the decoration again. A
+   cancelled request's own name (`.inp-cx`, on a row that is not `.cx`) is the same. Its weight is the amendment rules'
+   own (04-pucks-sections.css), so only the line's kind is raised here. */
+:is(.cx :is(.ntx,.t,.itxt,.sub,.rmk,.areacell,.timecell,.ah-note,.nts),.form.cx .fcell :is(i,b),.inp-cx):is([data-aln],[data-alc]:not([data-alo])):not(:empty):not(:placeholder-shown){
+  text-decoration-line:underline line-through !important}
+/* …AND ON THE SCHEDULER BOARD (his D3075, 2 Dec 26, question 20): its words and times are typing boxes — text areas and
+   time inputs, which the leaf list above never named — so a cancelled item there was never struck (on main too: the red
+   edge and the lit CX showed the cancel), and under the amendment look it read only as "changed" (round 4's re-walk,
+   F1). The same two states: red with no mark or once older; under and through in the amendment's own colour and style
+   while the cancel waits or is the newest. An empty box (its hint shown) is left alone: its mark is the short one. */
+#schedBoard .cx :is(textarea,input.atm,input.tm):not(:placeholder-shown):not([data-aln]):not([data-alc]:not([data-alo])){
+  text-decoration-line:line-through;text-decoration-color:rgba(240,85,95,.85);
+  text-decoration-thickness:1px;text-decoration-skip-ink:none}
+#schedBoard .cx :is(textarea,input.atm,input.tm):is([data-aln],[data-alc]:not([data-alo])):not(:placeholder-shown){
+  text-decoration-line:underline line-through !important}
+/* …and an unmarked cancelled request's name under the mouse keeps its strike beside the click underline (D3068's click
+   hint, 14-input-editors.css, set the whole decoration and took the strike away — the same code read) */
+button.inpedit.inp-cx:not(.sbi-ty):not([data-alc]):not([data-aln]):hover{text-decoration:underline line-through;text-decoration-color:rgba(240,85,95,.85);text-underline-offset:2px}
 /* boxes keep their shape — they read as cancelled by being greyed back. The
    fade above is now opacity ONLY (no row-level grayscale), so the CREW PUCKS
    keep their pilot/RCP hue on a cancelled line (owner, 1 Sep 26 — "can I still

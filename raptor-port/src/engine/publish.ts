@@ -1173,14 +1173,13 @@ export function dayVersions(di:any){di=+di;
    sequence's per-day label ('Original', 'AL1' …). Draft ('d:<id>') vers are
    relabelled by drafts.ts:draftVerLabel BEFORE they reach here. */
 export function verLabel(ver:any){return ver==='live'?'Live':verSeqLabel(verSeq(ver));}
-/* AL1 cyan · AL2 amber · AL3 bright green · AL4 white · AL5 purple · AL6 pink ·
-   AL7 orange. Every entry has to read as an ALn tag in dark ink (#08131b) on top
-   of itself, so the ramp stays light and saturated — the old AL5 magenta (#C21E93)
-   was too dark for its own tag. Orange moved 6→7 to make room for the pink; it
-   stays off green so it can never be misread as AL3, and it is the last entry,
-   which alColor() also hands to any AL past the palette.
-   Must stay in step with the [data-alc="n"]{--alc:…} rules in the stylesheet. */
-export const AL_COLORS:any[]=['','#3BC6E8','#E5C24A','#3DE86B','#FFFFFF','#B388FF','#FF7FC4','#E5872B'];
+/* HIS SEVEN ([AL-LOOK], D2619, 26 Nov 26 — the try-out's swatches he tapped in): AL1 lemon · AL2 orange · AL3 mint ·
+   AL4 lilac · AL5 green · AL6 azure · AL7 pink. AL2 stays orange though Personal Inputs shares it (D2738); AL5 stays
+   green (D2736); no colour-blind switch (D2735). Pink is the last entry, which alColor() also hands to any AL past the
+   palette: AL8 and every later one share AL7's pink (D2619, D2982 — set aside D362's "AL7's orange"). Every entry
+   still reads under dark ink (#08131b), the version tag's letters (publish.test.ts holds 4.5:1).
+   Must stay in step with the [data-alc="n"]{--alc:…} rules in the stylesheet (ui/al-colours-css.test.ts holds it). */
+export const AL_COLORS:any[]=['','#F8F337','#FF9548','#4FEBC8','#D9B3FF','#3DE86B','#19AFFE','#FF7FC4'];
 export function alColor(n:any){return AL_COLORS[n]||AL_COLORS[AL_COLORS.length-1];}
 export function pendCount(){return Object.keys(SCHED.pending).length;}
 /* alAttr runs per cell on every repaint — thousands of calls — so its
@@ -1353,6 +1352,24 @@ export function markEdit(key?:any,was?:any,now?:any){
   renderStatus();
   histPush();
 }
+/* THE VERSION ON SCREEN, for "which published marks are older" ([AL-LOOK] step 2 — his D2618, D2970, D2971; the rule
+   table: docs/superpowers/briefs/2026-12-01-al-look-step2-table-fable.md). A day's newest amendment is the sequence of
+   the version DRAWN for it, never worked out from the marks present (D2971 — an AL that marks nothing leaves every
+   earlier mark older): inside a snapshot swap (ui/html.ts withDaySnap — the issued face, a look back on the week or the
+   board) the swap's own version, which a look back draws as its newest (D2970); outside one, the day's current
+   version. The swap hands its version here, set and restored in its own try/finally: dayCurVer reads the LIVE book,
+   which the swap does not replace, so inside a look at AL1 it would answer AL3 and draw AL1's changes as older. A plan
+   ('d:<id>') or no version (a draft day) gives null, and null flags nothing. Outside a swap the lookup is remembered
+   once per day per read pass (passMemo, keyed by the day AND its day object), never once per cell — alAttr runs
+   thousands of times a paint (performance.md Part 1) — and never inside a swap, whose version is already in hand. */
+/* one version per DAY, never one slot: a face for Tuesday opened inside a look at Monday keeps Monday's look (the
+   step-2 check's note 1 — one slot made Monday's marks read the live version there) */
+let FACE:any=null;
+export function withFaceVer<T>(di:any,ver:any,fn:()=>T):T{const o=FACE;
+  FACE=Object.assign({},o,{[+di]:(typeof ver==='string'&&isValidVerId(ver))?verSeq(ver):null});
+  try{return fn();}finally{FACE=o;}}
+function faceSeq(di:any){di=+di;if(FACE&&(di in FACE))return FACE[di];
+  return passMemo('fs',di,()=>{const v=dayCurVer(di);return v==null?null:verSeq(v);});}
 /* the per-item amendment mark, emitted straight into the renderer's HTML.
    A pending edit on a PUBLISHED day is different from draft work: publishing a
    day clears its pending marks (the day goes out as it stands), so anything
@@ -1360,6 +1377,26 @@ export function markEdit(key?:any,was?:any,now?:any){
    also get data-aln — the per-day sequence they will go out as (nextSeq(di)) —
    so the edit surfaces can paint them in that AL's colour before it exists
    (owner request, Aug 26; the view page ignores the attribute). */
+/* [AL-LOOK] THE FIX LIST'S ITEM 7 (1 Dec 26; his D2975, D3011) — EVERY MARKED PLACE OF A LIST. A list of places (a row's
+   extras `….x<n>`, a sim's passengers `….pax.<n>`) is trimmed at its end when a place is emptied (slots.ts), so an
+   emptied place's mark can sit past the list's length — and not only right after it: a place before it may carry none.
+   The indices the book (the issued marks and the waiting ones) holds under the list's prefix, read off ONE index of the
+   day's book built once per day per paint (passMemo, keyed by the day on screen, so a look back reads its own book);
+   ascending. The caller asks alAttr of each, as before. Nothing at all while the book is empty. */
+export function bookTail(prefix:any):number[]{
+  if(bookEmpty())return [];
+  const di=keyDay(String(prefix)+'0');
+  const ix=passMemo('bt',di,()=>{const m=new Map<string,Set<number>>();
+    for(const src of [SCHED.changes,SCHED.pending])for(const k of Object.keys(src||{})){
+      if(keyDay(k)!==di)continue;const mm=/^(.*\D)(\d+)$/.exec(k);if(!mm)continue;
+      const s=m.get(mm[1])||new Set<number>();s.add(+mm[2]);m.set(mm[1],s);}
+    return m;});
+  const bp=ridKey(String(prefix)+'0',DAYS).replace(/0$/,'');
+  return [...(ix.get(bp)||[])].sort((a,b)=>a-b);}
+/* a published mark of ALn on a day, older or newest by the version on screen (faceSeq) — alAttr's own string, and the
+   one ui/html.ts itMarks gives an in-time line changed at an earlier amendment than its key's latest (the fix reads'
+   case A, 1 Dec 26) */
+export function alcAttr(di:any,n:any){const f=faceSeq(di);return (f!=null&&+n<f)?` data-alc="${n}" data-alo="1" title="Changed at AL${n}"`:` data-alc="${n}" title="Changed at AL${n}"`;}
 export function alAttr(key:any){
   if(!key)return '';
   /* THE OG TAG ([DRAFT-PENDING] — D172): a change new to the viewer, on a day not yet published (the hook answers
@@ -1373,7 +1410,9 @@ export function alAttr(key:any){
   if(bookEmpty())return '';
   key=ridKey(key,DAYS);
   const n=SCHED.changes[key];
-  if(n)return ` data-alc="${n}" title="Changed at AL${n}"`;
+  /* [AL-LOOK] (D2618): a mark of an amendment OLDER than the version on screen for its day gains data-alo — the line
+     is the newest's alone; a newest mark's string stays exactly as it was */
+  if(n)return alcAttr(keyDay(key),n);
   if(SCHED.pending[key]){
     /* an amendment mark only means something once the day is PUBLISHED — it says
        "this differs from the issued document". On a still-draft day nothing has
@@ -1383,10 +1422,39 @@ export function alAttr(key:any){
        (data-aln, painted in that AL's colour on the edit surfaces); draft day →
        NO mark. History still finds the cell by its own key + the edit log, not by
        this attribute, so the changes list and hover are unaffected. */
-    if(dayApproved(keyDay(key))){const x=nextSeq(keyDay(key));return ` data-alp="1" data-aln="${x}" title="Edited — goes out as AL${x}"`;}
+    /* the next amendment's number walks the whole amendment list: worked out once per day per paint, never per waiting
+       cell (the fix list's item 9, 1 Dec 26; outside a paint, fresh as before) */
+    if(dayApproved(keyDay(key))){const di=keyDay(key),x=passMemo('ns',di,()=>nextSeq(di));return ` data-alp="1" data-aln="${x}" title="Edited — goes out as AL${x}"`;}
     return '';
   }
   return '';
+}
+/* [AL-LOOK] HIS D3013 (30 Nov 26, narrows D1784): A REQUEST ONCE ITS AMENDMENT HAS GONE OUT is marked as any change of
+   that amendment. An input's change files no cell key, so the book of marks holds none for it; the amendment that
+   carried it is read from the day's issued amendments up to the version on screen — the last whose frozen record
+   (`diff`, dayDelta's entries) names the input (`inp:` its filing, `inv:` its details) — and drawn by alAttr's own older
+   rule (faceSeq: the version on screen, D2970, D2971). Nothing stored. Remembered once per day and face per read pass,
+   never walked per row (performance.md Part 1). A draft day, a plan, the Original: nothing. No title, as the waiting
+   mark has none (the name is a button whose title says what a press does). Known limit: a record a cascade replaced by
+   another of his (frozenInputMatch's `nowId`) or a man split out of a shared input (`pieces`) is named in the record by
+   the record it came from, so his new row is not marked once out.
+   A RECORD REPLACED BY AN IDENTICAL ONE since the version on screen (a Leave War move's re-file — frozenInputMatch's
+   `same`): no change, nothing waits, and the issued face draws the frozen record with its mark; the working face draws
+   the new record, so the pair carries the mark across to it. Outside a look only (a look draws the frozen records). Still
+   lost: such a re-file that a LATER amendment then froze — its record names neither id, on either face. */
+export function inpAlAttr(di:any,iid:any){
+  if(iid==null||iid===''||!(SCHED.als||[]).length)return '';
+  di=+di;const f=faceSeq(di);if(f==null||f<1)return '';
+  const look=!!(FACE&&(di in FACE));
+  const m:any=passMemo('ia'+f+(look?'l':'')+':',di,()=>{const o:any={};
+    (SCHED.als||[]).filter((a:any)=>a&&+a.di===di&&+a.seq>=1&&+a.seq<=f).sort((a:any,b:any)=>a.seq-b.seq)
+      .forEach((a:any)=>(a.diff||[]).forEach((e:any)=>{const s=String((e&&e.addr)||'');if(!/^in[pv]:/.test(s))return;
+        const id=decodeURIComponent(s.split('.').slice(1).join('.'));if(id)o[id]=+a.seq;}));
+    if(!look&&Object.keys(o).length){const v=dayCurVer(di),sn:any=v!=null?daySnapOf(di,v):null;
+      if(sn&&sn.inp)(frozenInputMatch(sn.inp,(DAYS[di]||{}).dt).same||[]).forEach(([a,b]:any)=>{if(o[a]&&!o[b])o[b]=o[a];});}
+    return o;});
+  const n=m[String(iid)];if(!n)return '';
+  return +n<f?` data-alc="${n}" data-alo="1"`:` data-alc="${n}"`;
 }
 /* which published days have changes to go out, and which of those are not
    signed right now — the ALPanel's per-day publish affordance reads these. */

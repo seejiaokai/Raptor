@@ -22,7 +22,7 @@ import { touchDragBusy } from './drag'
 import { shiftAircraft, shiftFormation, shiftWave, shiftKeys, keyDay, iuParts } from '../engine/keys'
 import { applyMove, sortWave, sortInTimes, sortDutyBlock, sortSims, sortGround, sortProg, sortDay } from '../engine/reorder'
 import { HIST } from '../state/history'
-import { rlFaultAtt, signoffHTML, cxText, storesView, intimesInner, areaText, atimeText, dayStatHTML, planSelectorHTML, verTagHTML, nysMarkHTML, signedLineHTML, srcInput, saRoleHTML, saBadgesHTML, availHTML, quarantineNote , mkPeriod, withDaySnap, fltNoLenShown, sbPrevDay, SB_PREVDAY, boxText } from './html'
+import { rlFaultAtt, signoffHTML, cxText, storesView, storesGone, intimesInner, itMarks, goneAttr, areaText, atimeText, dayStatHTML, planSelectorHTML, verTagHTML, nysMarkHTML, signedLineHTML, changedInHTML, srcInput, saRoleHTML, saBadgesHTML, availHTML, quarantineNote , mkPeriod, withDaySnap, fltNoLenShown, sbPrevDay, SB_PREVDAY, boxText } from './html'
 import { onInputRow, rowMark, UNMARKED } from './reqdoor'
 import { setInpField, howMany, markMoved, rowInputOf } from './inputedit'
 import { reqRowText } from './reqrow'
@@ -54,7 +54,7 @@ import { shiftWeek } from './weeknav'
 import { oilModeOn, dayBarHTML, toggleOilMode, toggleOilItem, toggleOilPerson, setOilBlanket, oilBlanketOn, oilItemMasked, oilItemCellHTML, oilItemHistName, oilPersonSays, DAY_EARNS_NOTHING, inertSays, placeholderWhy } from './oilmode'
 import { rowItemKey } from '../engine/oil'
 import { oilReadPass } from '../engine/oilev'
-import { sbNotesPanel, sbProgPanel, sbSlot, sbDutyPanel, sbSimRowsPanel, sbGroundPanel, sbInputsGroupPanel, sbSansPanel, sbUnavailPanel, labelToTitle, titleToLabel, titleToKind, sbGrip, sbNudge, rowMove, sbSortBtn, boxHTML } from './board-html'
+import { sbNotesPanel, sbProgPanel, sbSlot, sbDutyPanel, sbSimRowsPanel, sbGroundPanel, sbInputsGroupPanel, sbSansPanel, sbUnavailPanel, labelToTitle, titleToLabel, titleToKind, sbGrip, sbNudge, rowMove, sbSortBtn, boxHTML, alEmp, alHemp } from './board-html'
 import { followVisible } from './vvfollow'
 import { screenBox } from './kbscroll'
 
@@ -189,7 +189,12 @@ function boardHTMLBody(di: number, pv?: boolean) {
          Traffic button opens (html.ts). Standalone lines carry none. The
          data-air click is handled globally (interactions.ts setAirKey → AirPop),
          which already reaches the board, so no board-side wiring is needed. */
-      + `${sa || mvRO ? '' : `<button class="airbtn" data-air="${di}|${gi}">Traffic</button>`}`
+      /* …wearing its wave's mark (`tr:<day>.<wave>`, his D2976); where the board draws no button — a look back, a
+         read-only board — the word "Traffic" itself where the Traffic changed, marked, a word not a button (his D3014,
+         [AL-LOOK] step 7); an untouched wave there shows nothing, as before. Not in the board's OIL view, which is
+         read-only too: it drew no Traffic before, and it marks only what it marked before (his D3019 — the fresh
+         Fable check of D3013, finding 1) */
+      + (sa ? '' : ((m: string) => mvRO ? (m && !oilm ? `<span class="airw"${m}>Traffic</span>` : '') : `<button class="airbtn" data-air="${di}|${gi}"${m}>Traffic</button>`)(alAttr(`tr:${di}.${gi}`)))
       /* no "In-time / Rally 09:40 · 4 ac" note here any more (owner D947, 16 Oct 26 — the words pass, round 1b): the
          report times are in the yellow lines right under the header, and on a phone the note took a line in every wave */
       + (mvRO ? '' : `<span class="gctl">${sbSortBtn(`w.${di}.${gi}`, mvRO)}${sa ? '' : `<button class="mbtn add" data-itadd="${di}|${gi}" title="Add an ${REPORTING_LABEL} line to this wave">+ ${REPORTING_LABEL}</button>`}<button class="mbtn add" data-gline="${di}.${gi}" title="Add a line to this wave">+ Line</button>`
@@ -200,8 +205,11 @@ function boardHTMLBody(di: number, pv?: boolean) {
        contenteditable cells. The board only showed the derived in-time number
        before; this makes the published lines themselves editable here too
        (owner, 14 Aug 26 — the board should edit everything the week can). */
-    if (w.intimes && w.intimes.length)
-      fly += `<div class="intimes${mvRO ? '' : ' iedit itdrag'}" data-warnkey="it:${di}.${gi}"${alAttr(`it:${di}.${gi}`)} ${mvRO ? '' : `data-intimes="${di}|${gi}"`}>${intimesInner(w, mvRO ? null : `${di}|${gi}`, !mvRO)}</div>`
+    /* the mark on the changed line's words alone, never the block (the walk's fault 3: html.ts itMarks) */
+    if (w.intimes && w.intimes.length) {
+      const im = itMarks(di, gi, w)
+      fly += `<div class="intimes${mvRO ? '' : ' iedit itdrag'}" data-warnkey="it:${di}.${gi}"${im.block} ${mvRO ? '' : `data-intimes="${di}|${gi}"`}>${intimesInner(w, mvRO ? null : `${di}|${gi}`, !mvRO, im.lines)}</div>`
+    }
     /* R · B · TO · LD (owner D1026, D1029, 19 Oct 26): two wrappers, R+B and TO+LD. On a desktop board they are
        display:contents, so the four headings stand in a line over four tracks; where the board puts the pucks on their
        own row (a phone, up to 820 wide, not the desktop layout) each wrapper is ONE cell, its two headings stacked over
@@ -336,14 +344,17 @@ function boardHTMLBody(di: number, pv?: boolean) {
         <div class="sb-bcell sb-rb">${
           /* every line has its rally box — a standby line too, above its B (owner D1036, D1040, 19 Oct 26), with no
              suggestion (rlSug, D1039) and no fault of its own (boxFaults is empty on a standby wave) */
-          `<input class="tm${rlSug ? ' sugbox' : ''}${dashCls}" data-bfld="${fp}.rl"${alAttr(`${fp}.rl`)}${dis}${sugAttr(rlSug)}${dashAttr}${rlFaultAtt(boxFaults, li, fp)} aria-label="Rally" value="${esc(fmtHM(f.rl))}">`}<input class="tm${brSug ? ' sugbox' : ''}${dashCls}" data-bfld="${fp}.br"${alAttr(`${fp}.br`)}${dis}${sugAttr(brSug)}${dashAttr} value="${esc(fmtHM(f.br))}"></div>
-        <div class="sb-bcell sb-tl"><input class="tm${badCls}"${badAtt} data-bfld="${fp}.to"${alAttr(`${fp}.to`)}${dis} value="${esc(fmtHM(f.to))}"><input class="tm${badCls}"${badAtt} data-bfld="${fp}.ld"${alAttr(`${fp}.ld`)}${dis} value="${esc(fmtHM(f.ld))}"></div>
+          /* …and an emptied box with no hint (no suggestion, no standby dash) says it is empty, as boxHTML's do (D3018 —
+             board-html.ts alEmp) */
+          `<input class="tm${rlSug ? ' sugbox' : ''}${dashCls}${alEmp(alAttr(`${fp}.rl`), f.rl, rlSug || sa)}${alHemp(`${fp}.rl`, f.rl, rlSug || sa)}" data-bfld="${fp}.rl"${alAttr(`${fp}.rl`)}${dis}${sugAttr(rlSug)}${dashAttr}${rlFaultAtt(boxFaults, li, fp)} aria-label="Rally" value="${esc(fmtHM(f.rl))}">`}<input class="tm${brSug ? ' sugbox' : ''}${dashCls}${alEmp(alAttr(`${fp}.br`), f.br, brSug || sa)}${alHemp(`${fp}.br`, f.br, brSug || sa)}" data-bfld="${fp}.br"${alAttr(`${fp}.br`)}${dis}${sugAttr(brSug)}${dashAttr} value="${esc(fmtHM(f.br))}"></div>
+        <div class="sb-bcell sb-tl"><input class="tm${badCls}${alEmp(alAttr(`${fp}.to`), f.to)}"${badAtt} data-bfld="${fp}.to"${alAttr(`${fp}.to`)}${dis} value="${esc(fmtHM(f.to))}"><input class="tm${badCls}${alEmp(alAttr(`${fp}.ld`), f.ld)}"${badAtt} data-bfld="${fp}.ld"${alAttr(`${fp}.ld`)}${dis} value="${esc(fmtHM(f.ld))}"></div>
         <div class="sb-seatpair">${sbSlot(di, key + '.p', 'p', a.p, stoRO)}${sbSlot(di, key + '.w', 'w', a.w, stoRO)}</div>
         <div class="sb-rcell"${alAttr(`st:${key}`)}>
           ${sa ? saBadgesHTML(key, a, !stoRO, true) : ''}
           ${boxHTML('nts', roleAccess ? `data-role-remarks="${esc(f.rid||'')}" data-role-day="${di}" readonly aria-label="Published Remarks — read only"${alAttr(`fr:${key}`)}` : `data-bfld="fr:${key}"${alAttr(`fr:${key}`)}${dis}`, a.rmks || '', 'Remarks')}
           ${sa ? '' : (stoRO
-            ? storesView(a.opts)
+            /* all taken off: the short mark where the stores were (D3015 — html.ts storesGone, the week's one body) */
+            ? (storesView(a.opts) || ((g: string) => g ? `<span class="stores">${g}</span>` : '')(storesGone(key, a.opts)))
             : `<span class="stores">`
               /* labels are user-renamable text (stores-edit.test.tsx's escape
                  regression) — esc() here, same as html.ts's identical on-chip,
@@ -351,6 +362,7 @@ function boardHTMLBody(di: number, pv?: boolean) {
                  used to before that fix. */
               + STORE_CFG.filter(([k]: any) => (a.opts || {})[k]).map(([k, lab]: any) =>
                   `<span class="stchip on" data-store="${key}.${k}" title="Remove ${esc(lab)}">${esc(lab)}</span>`).join('')
+              + storesGone(key, a.opts)
               + `<button class="stcfg" data-stcfg="${key}" title="Stores configuration">C</button>`
               + `<span class="bombs${view.stSavedOn(key) ? ' stsaved' : ''}" contenteditable="true" data-bombs="${key}">${esc((a.opts || {}).bombs || '')}</span></span>`)}
         </div>
@@ -373,10 +385,15 @@ function boardHTMLBody(di: number, pv?: boolean) {
        row-drag machine steps right over it. */
     if (!sa) {
       const areaTxt = areaText(f), timeTxt = atimeText(f)
-      if (roleAccess || !(mvRO && !areaTxt && !timeTxt))
+      /* …and read-only while an amendment's emptying of either keeps its mark (the fix list's item 4; D2975, D3018 — the
+         week's own test), never in OIL mode, which marks no emptied place (D3019) */
+      if (roleAccess || !(mvRO && !areaTxt && !timeTxt) || (!oilm && (goneAttr(`ar:${di}.${gi}.${li}`) || goneAttr(`at:${di}.${gi}.${li}`))))
         fly += `<div class="sb-area"${missionTracking()?` data-role-formation="${esc(f.rid||'')}" data-role-day="${di}"`:''}><span class="fa-lb">AREA</span>`
-          + `<span class="areacell"${alAttr(`ar:${di}.${gi}.${li}`)} ${mvRO ? '' : `contenteditable="true" spellcheck="false" data-area="${di}.${gi}.${li}"`}>${esc(areaTxt)}</span>`
-          + `<span class="timecell"${alAttr(`at:${di}.${gi}.${li}`)} ${mvRO ? '' : `contenteditable="true" spellcheck="false" data-atime="${di}.${gi}.${li}"`}>${esc(timeTxt)}</span></div>`
+          /* a cleared area on the working board is a typed box with no hint (the week's grey "—" is the edit page's
+             alone): its builder says it is empty, as the board's other boxes do (D2975, D3018 — board-html.ts alEmp);
+             read-only it is a plain empty span the stylesheet already marks */
+          + `<span class="areacell${mvRO ? '' : alEmp(alAttr(`ar:${di}.${gi}.${li}`), areaTxt)}"${alAttr(`ar:${di}.${gi}.${li}`)} ${mvRO ? '' : `contenteditable="true" spellcheck="false" data-area="${di}.${gi}.${li}"`}>${esc(areaTxt)}</span>`
+          + `<span class="timecell${mvRO ? '' : alEmp(alAttr(`at:${di}.${gi}.${li}`), timeTxt)}"${alAttr(`at:${di}.${gi}.${li}`)} ${mvRO ? '' : `contenteditable="true" spellcheck="false" data-atime="${di}.${gi}.${li}"`}>${esc(timeTxt)}</span></div>`
     } })
     fly += `</div>`
   })
@@ -450,7 +467,9 @@ function boardSignBody(di: number, pv?: boolean) {
   /* who signed the version on screen, above the sign-off boxes (D95, D102): under a preview the previewed version
      (this strip is built outside the snapshot swap, so it names it itself — Fable F8), else the published version
      the working copy sits on */
-  const signed = signedLineHTML(di, pv ? view.DPREV.get(di) : (dayApproved(di) ? dayCurVer(di) : null))
+  const shown = pv ? view.DPREV.get(di) : (dayApproved(di) ? dayCurVer(di) : null)
+  /* …and the "Changed in" key under it ([AL-LOOK] step 5, D2970): handed the same version, "waiting" only live */
+  const signed = signedLineHTML(di, shown) + changedInHTML(di, shown, !pv)
   if (pv) return `<div class="signoff board-sign" id="sbSignBar">${signed}<div class="sb-pub">${planSelectorHTML(di)}${verTagHTML(di)}</div></div>`
   /* the desktop "view all changes" entry heads this element, above the
      sign-off bar, exactly as it did when both lived at the top of #sbBoard */

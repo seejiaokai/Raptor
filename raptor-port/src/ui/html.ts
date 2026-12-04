@@ -1,6 +1,7 @@
 import { requestOfBox } from '../engine/overlay'
 import { rowPeopleDrawn, inputRowSeveral, onCommon } from '../engine/grouprows'
 import { DAYS } from '../engine/data'
+import { ridKey, posKey } from '../engine/rowids'
 import { noteText } from '../engine/note'
 import { PEOPLE, isSpecial, whoId, QCHIP, QCLASS, LEVELNAME, byCrew, sansOn } from '../engine/people'
 import { personShown, briefLeadShown, withFaceAttrs, withDrawDay } from '../engine/faceattrs'
@@ -18,9 +19,9 @@ import { rowElsewhere, isoDayWords } from '../engine/weekstash'
    click that follows it read one test */
 import { WARN, sevOf, chipOf, dashOf, traceOf, traceLeads, traceChip, traceIx, tracesOn, restTraceEntries, chipText, wlbl, WCODE, SEVWORD, CHIP_LABEL, ordinal, withOfficialWarn, officialWarn, fltNoLen, fltNoLenMsg, versionFaceWarn, withVersionWarn } from '../engine/validate'
 import { availByWave, personBusy, dayOff, dayEngaged, personWarns, dayTasked } from '../engine/avail'
-import { SCHED, alAttr, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds } from '../engine/publish'
+import { SCHED, alAttr, alcAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, dayVersions, bookTail, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds, dayHasChanges, inpAlAttr } from '../engine/publish'
 import { timeGapsOf } from '../engine/timegaps'
-import { verSeq, dayIso } from '../engine/verid'
+import { verSeq, dayIso, isValidVerId } from '../engine/verid'
 import { rosterOf } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { dayDrafts, curDraftId, isDraftVer, draftVerLabel } from '../engine/drafts'
@@ -145,7 +146,9 @@ export function withDaySnap(di:any,ver:any,fn:any){
      AVAIL window through withChipWorld — reads the inputs the version was issued with (engine/inputs.ts inputsOn). A
      parked plan carries none (it is a working alternative, not a document) and reads the live inputs, as before. */
   const inp = snap.inp && snap.d && snap.d.dt != null ? { [snap.d.dt]: snap.inp } : null
-  try { return withFrozenInputs(inp, () => withFaceAttrs({ pa: snap.pa, rv: snap.rv, ros: snap.ros }, () => fn(true))) }
+  /* …and the version itself, for which of its marks are older ([AL-LOOK] step 2, D2970: the version on screen is that
+     face's newest — engine/publish.ts withFaceVer, restored with the rest of the swap) */
+  try { return withFaceVer(di, ver, () => withFrozenInputs(inp, () => withFaceAttrs({ pa: snap.pa, rv: snap.rv, ros: snap.ros }, () => fn(true)))) }
   finally { DAYS[di]=d0; SCHED.changes=c0; SCHED.pending=p0; PV=false; PVV=null; PVND=nd; PVPC=pc }
 }
 /* [ALL-AVAIL-WINDOW] — THE WORLD A COUNT CHIP WAS DRAWN IN, replayed for the
@@ -191,6 +194,19 @@ export function withVersionFlags<T>(di:any,ver:any,fn:()=>T):T{
    there totalled the working copy's waves, aircraft, duties and crew, to members too — AM5, AM24). */
 export function issuedFaceVer(di:any){di=+di;
   return (CURPAGE==='viewsched'&&dayApproved(di)&&!VWORK.has(di)&&!protectedWeek())?dayCurVer(di):null}
+/* THE VERSION A DAY'S FACE SHOWS RIGHT NOW, for the Traffic window ([TRAFFIC-FROZEN] — the code reads of chat 240: Fable
+   F1, the fresh Opus's finding 1). The same cases the builders draw: View-only Sched's published day its issued version
+   unless "Working draft" is chosen (viewDayHTML), a draft day a saved plan it is previewing (ruled D3172: the plan on
+   screen, not the live plan); Edit Schedule and the board
+   the version or plan a look is on (DPREV). null = the live working copy. The window opened on one face closes once this
+   no longer names its version (ui/Modals.tsx airGo), so it never stays up over a face showing another copy. */
+export function airFaceVer(di:any):string|null{di=+di
+  if(CURPAGE==='viewsched'){
+    if(dayApproved(di)){ if(VWORK.has(di))return null; const v=dayCurVer(di); return v==null?null:String(v) }
+    const v=DPREV.get(di); return isDraftVer(v)&&daySnapOf(di,v)?String(v):null
+  }
+  return DPREV.has(di)?String(DPREV.get(di)):null
+}
 export function dayPreviewHTML(di:any,ver:any,edFallback:any){
   return withDaySnap(di,ver,(ok:any)=>ok?withVersionFlags(di,ver,()=>dayHTML(di,false,true)):dayHTML(di,edFallback,true))
 }
@@ -371,6 +387,34 @@ export function signedLineHTML(di:any,ver:any){
   return `<div class="signedln">`
     +`<span class="sl-h">Signed</span>${verChipHTML(ver,`Signed as ${verSeq(ver)===0?'the Original':verLabel(ver)}`)}`
     +SIGN_ROLES.map((r:any)=>name(r[0],r[1])).join('')+`</div>`
+}
+/* THE "CHANGED IN" LINE ([AL-LOOK] step 5 — his D2619, D2982, D2970, D2971; the try-out's key, docs/mock/2026-11-26-
+   al-colours/src/looks.css .alx-key, built from the day's VERSIONS, never from the marks on screen as its script did).
+   The key to the amendment colours, one slim line under the Signed line: every amendment of the day from AL1 up to the
+   version on screen, each in its colour and drawn as its marks are — the version on screen underlined solid (the
+   newest), the earlier ones colour only — whether or not anything still wears its colour (an amendment that only
+   changed OIL or took a row away is listed too: D2982's first line); then, on a working-copy face only (`work`), the
+   next amendment "waiting", dotted, whenever the day has any change to go out — asked of the app's one answer
+   (dayHasChanges, the comparison the pending count reads), never of the waiting marks, which miss an OIL-only change and
+   a request filed after publishing. Handed the version on screen as signedLineHTML is (the board's strip is built
+   outside the snapshot swap): a look back lists up to the version looked at, with no "waiting" (D2970). Its own call
+   beside the Signed line, so a version with no signers recorded still gets its key. Nothing on a draft day, a saved plan
+   ('d:<id>' is no issued version) or a day at the Original with nothing waiting. A version LABEL, not a mark (D2982's
+   second line): its entries (.alk) are left out of the word rules by name. The words "Changed in" and "waiting" are
+   the plan's (§1.3), read by a fresh Fable (D2441); a screen reader hears the same words. */
+export function changedInHTML(di:any,ver:any,work:boolean){
+  di=+di
+  const cur=(typeof ver==='string'&&isValidVerId(ver))?verSeq(ver):0
+  const seqs=cur>0?(SCHED.als||[]).filter((a:any)=>a&&+a.di===di&&+a.seq>=1&&+a.seq<=cur).map((a:any)=>+a.seq).sort((a:number,b:number)=>a-b):[]
+  /* read on the LIVE day only — inside a snapshot swap the day diffs against itself; `work` is false there */
+  const wait=(work&&dayApproved(di)&&dayHasChanges(di))?nextSeq(di):0
+  if(!seqs.length&&!wait)return ''
+  const out=seqs.map((n:number)=>`<span class="alk${n===cur?' nw':''}" data-alc="${n}">AL${n}</span>`)
+  if(wait)out.push(`<span class="alk w" data-aln="${wait}">AL${wait} waiting</span>`)
+  /* no separate spoken label: a screen reader hears exactly what is on screen, "Changed in AL1 AL2 AL3 waiting" (the
+     fresh Fable's words review, 1 Dec 26, its preferred form — one set of words, nothing to drift; some readers skip a
+     label on a plain note and read its contents, which then lacked the hidden heading) */
+  return `<div class="alkey" role="note"><span class="alk-h">Changed in</span>${out.join('')}</div>`
 }
 /* "NOT YET SIGNED" (owner, 16 Sep 26 — register AM24): on the WORKING copy of a published
    day whose content differs from its signed, issued version — derived from the canonical
@@ -606,8 +650,13 @@ export function slotCell(id:any,sev:any,key:any,kind:any,editable:any,flag:any,d
      it, and without it the seat simply draws as it always did. */
   const oil=(id&&di!=null)?oilSeatDeco(di,id,key).oil:null;
   /* preview: no data-slot, no data-drag — the key addresses the LIVE model */
-  if(id) return `<span class="seat"${PV?'':` data-slot="${key}"`}${al}${editable?' data-drag="1"':''}>${puck(id,sev,false,flag,dash,trace,oil)}</span>`;
-  if(editable) return `<span class="seat empty-slot" data-slot="${key}"${al}>+ ${kind}</span>`;
+  if(id) return `<span class="seat"${PV?'':` data-slot="${key}"`}${al}${editable?' data-drag="1"':''}>${saidIn(puck(id,sev,false,flag,dash,trace,oil),al)}</span>`;
+  if(editable) return `<span class="seat empty-slot" data-slot="${key}"${al}>+ ${kind}${alSaid(al,true)}</span>`;
+  /* [AL-LOOK] THE WALK'S FAULT 1 (1 Dec 26; his D2975, D3010): read-only — View-only Sched's two faces, a look back —
+     a seat an amendment emptied is a place of its own (.algone, a puck's width in the cockpit: 03-week.css), so its
+     corner mark sits where the man was. As a bare empty `.seat` it was drawn 0px wide and its mark landed on the corner
+     of the man beside it, who had not changed. An empty seat with no amendment mark draws as before. */
+  if(/ data-al[cn]=/.test(al)) return `<span class="seat algone"${al}>${alSaid(al,true)}</span>`;   // its words read (D3066)
   return `<span class="seat"${al}></span>`;
 }
 export function fmtT(s:any){const m=parseHM(s);return m==null?esc(s||''):hhmm(m);}
@@ -686,7 +735,8 @@ export function lSeat(di:any,id:any,key:any,ed:any){
   const oilDeco=oilSeatDeco(di,id,key);
   const ex=exemptDeskOwn(di,key,id);
   const inner=ex===undefined?puck(id,sev(di,id),true,chip(di,id),dsh(di,id),traceHit(di,id),oilDeco.oil):puck(id,ex?'hard':null,true,ex,false,null,oilDeco.oil);
-  return `<span class="seat"${PV?'':` data-slot="${key}"`}${alAttr(key)}${ed?' data-drag="1"':''}>${inner}${oilDeco.chip}</span>`;}
+  const al=alAttr(key)
+  return `<span class="seat"${PV?'':` data-slot="${key}"`}${al}${ed?' data-drag="1"':''}>${saidIn(inner,al)}${oilDeco.chip}</span>`;}
 /* THE OIL DECORATION FOR ONE SEAT, in one body shared by the week (lSeat) and
    the board (sbSeat), so the two surfaces can never show a man a different
    figure. For a person it is his own day figure; for a resolved ALL / ALL AVAIL
@@ -777,10 +827,69 @@ export function moreSeats(di:any,base:any,ed:any){
    seated puck instead of taking a new one, exactly because the board never drew
    this drop-below target the week always has). */
 export const ADDZ=`<span class="addz" aria-hidden="true">+ add</span>`;
-export function lCell(inner:any,fillKey:any,ed:any,cls:any){
+/* [AL-LOOK] step 3a — A PLACE AN AMENDMENT EMPTIED KEEPS ITS MARK (his D2975, D2980, D3010; the fresh Fable's table,
+   docs/superpowers/briefs/2026-12-01-al-look-step3a-table-fable.md). The mark of the emptied place's own key — published
+   (data-alc, older data-alo) or waiting (data-aln) — or '' when the place carries none: never the "OG" tag (a draft
+   day's, not an amendment's) and nothing on a draft day or a saved plan (alAttr's own rules), so a place never emptied
+   on a published day draws byte-for-byte what it drew before. */
+export function goneAttr(key:any){const a=alAttr(key);return / data-al[cn]=/.test(a)?a:'';}
+/* [AL-LOOK] HIS D3066 (1 Dec 26, answering D3064's reading) — WHAT A SCREEN READER HEARS FOR A MARKED PUCK OR PLACE.
+   The corner number is generated text (04-pucks-sections.css, silenced there by content's alternative form, so it is
+   never read twice) and an older amendment's dot has no text at all, so the words are a visually hidden span the seat
+   or the place carries, read from the mark it DRAWS — the attribute string alAttr / goneAttr gave it — so only the mark
+   on screen is spoken: "changed in AL10" (newest or older alike: the number is spoken though the screen shows a dot),
+   "changed, waiting to go out as AL11"; an emptied place "Empty, …" before it, never naming the man taken off. After
+   the name behind a comma. No mark — an untouched seat, a draft day's "OG" tag, an OIL-mode seat — gives '', so an
+   unmarked week draws byte for byte what it drew. */
+export function alSaid(al:string,empty?:boolean):string{
+  const w=/ data-aln="(\d+)"/.exec(al||''), c=/ data-alc="(\d+)"/.exec(al||'')
+  if(!w&&!c)return ''
+  return `<span class="alsr">, ${empty?'Empty, ':''}${w?`changed, waiting to go out as AL${w[1]}`:`changed in AL${c![1]}`}</span>`
+}
+/* A MAN'S PUCK CARRIES ITS WORDS INSIDE IT, as its last child (chat 232's walk and both code reads, 1 Dec 26): the puck
+   is the element a reader lands on — it takes the keys (tabindex 0), and VoiceOver's swipe stops on it — so words beside
+   it, in the seat, left Tab naming "Blade IP" alone and the swipe stopping a second time on ", changed in AL2" by
+   itself. Inside, they are part of the name it is called by: "Blade IP, changed in AL2", in one breath (D3066). Every
+   puck() ends with its own closing tag; no mark, no words, the puck byte for byte. An emptied place has no puck and
+   keeps alSaid in itself. */
+export function saidIn(pk:string,al:string):string{
+  const w=alSaid(al)
+  if(!w)return pk
+  return pk.endsWith('</span>')?pk.slice(0,-7)+w+'</span>':pk+w
+}
+/* what the emptied place draws: on a page that can be filled (Edit Schedule, the working board) the cell's own
+   "+ add" box wears the puck's corner mark, never a line (D2980); where there is no "+ add" box (View-only Sched, a
+   look back, a read-only board) a small empty place where the man was, wearing the same mark (D3010). The "+ add" box
+   stays hidden from a screen reader (a drop strip), its words after it; the small place says its own (D3066). */
+export const goneTail=(gone:string,live:boolean)=>live
+  ? (gone?`<span class="addz algone" aria-hidden="true"${gone}>+ add</span>${alSaid(gone,true)}`:ADDZ)
+  : (gone?`<span class="algone"${gone}>${alSaid(gone,true)}</span>`:'');
+/* [AL-LOOK] HIS ROUND-4 ANSWERS D3011, D3010 (30 Nov 26) — THE EMPTIED PLACES OF ONE ROW: a man taken off a sim seat, or
+   off a row that keeps other people (a desk with two, a Ground or Common Programme row, a sim's extras), leaves the
+   puck's corner mark on a small empty place after the people still on the row, on every page (on the board, a sim's
+   dashed "+" box carries it instead: board-html.ts). The marks of every place of the row that is EMPTY now — `one`, the
+   row's own single places with their values; `lists`, each list of places as its key's prefix and the list. A place at
+   the END of a list is trimmed away when it is emptied (engine/slots.ts keeps the tail tidy), so its mark sits past the
+   list's length: every place past it that the book marks (bookTail, one index of the day's book a paint; nothing at all
+   while the book is empty, so a week with no amendment draws byte for byte what it drew). A free-text holder is not
+   an empty place. */
+const blankPlace=(v:any)=>!String(v==null?'':v).trim()
+export function rowGone(one:Array<[string,any]>,lists:Array<[string,any]>):string[]{
+  const out:string[]=[]
+  for(const [k,v] of one)if(blankPlace(v)){const g=goneAttr(k);if(g)out.push(g)}
+  for(const [pre,arr] of lists){const a:any[]=Array.isArray(arr)?arr:[]
+    a.forEach((v:any,i:number)=>{if(blankPlace(v)){const g=goneAttr(pre+i);if(g)out.push(g)}})
+    /* past its end: every place the book marks (engine/publish.ts bookTail — not only up to the first unmarked one, and
+       no limit: the fix list's item 7) */
+    for(const i of bookTail(pre))if(i>=a.length){const g=goneAttr(pre+i);if(g)out.push(g)}}
+  return out
+}
+/* …each drawn as the small empty place where the man was, the same element a desk with no "+ add" box keeps (goneTail) */
+export const goneSpots=(attrs:string[])=>attrs.map(a=>`<span class="algone"${a}>${alSaid(a,true)}</span>`).join('')
+export function lCell(inner:any,fillKey:any,ed:any,cls:any,gone?:string){
   const live=!!(ed&&fillKey);
   return `<div class="ppl ${cls||''}"${live?` data-fill="${fillKey}"`:''}>${inner||''}`
-    +(live?ADDZ:'')+`</div>`;}
+    +goneTail(gone||'',live)+`</div>`;}
 /* base+nf give the row its text paths (base='dr:0.1.2', nf='role'); o is the model
    row itself, which supplies the CX / red-flag decoration. Both are optional, so
    any caller that hasn't been converted still renders exactly as before. */
@@ -832,7 +941,9 @@ export function plRmk(base:any,ed:any,o:any,rmkTxt:any,late?:any){
     const rq=live&&/^gr:\d+\.\d+$/.test(String(base))?reqRmkParts(DAYS[+String(base).slice(3).split('.')[0]!],o):null;
     if(rq)return `<span class="rmk${lc}">${lt}${ted(base+'.rmks',rq.typed,ed,'ntx')}${rq.till?`<span class="rk-till">${esc(rq.till)}</span>`:''}</span>`;
     const v=(o&&o.rmks)||'';
-    if(!v&&!live)return `<span class="rmk rk-e${lc}">${lt}</span>`;
+    /* a remark an amendment DELETED keeps a marked place where its words were (D2975): read-only, an empty marked
+       element the short mark is drawn on; never deleted on a published day, nothing new is drawn */
+    if(!v&&!live){const g=goneAttr(base+'.rmks');return `<span class="rmk rk-e${lc}">${lt}${g?`<span class="ntx"${g}></span>`:''}</span>`;}
     return `<span class="rmk${lc}">${lt}${ted(base+'.rmks',v,ed,'ntx')}</span>`;
   }
   const v=rmkTxt||'';
@@ -855,7 +966,9 @@ export function plRmk(base:any,ed:any,o:any,rmkTxt:any,late?:any){
 export function blkNoteHTML(di:any,d:any,ed:any,key:any,field:any){
   const k=`${key}:${di}`, v=d[field]||'', a=alAttr(k), pub=notePub(k,d);
   if(!ed){
-    if(!pub||!v)return '';
+    /* a public note an amendment emptied keeps its heading and its empty marked box while the emptying keeps a mark (the
+       fix list's item 5; D3018), as a deleted remark does; otherwise nothing, as before */
+    if(!pub||(!v&&!goneAttr(k)))return '';
     return `<div class="blknote-h">Notes</div><div class="blknote"${a}>${esc(v)}</div>`;
   }
   const ce=canEditSched();
@@ -1031,6 +1144,13 @@ export function sansSectionHTML(d:any,di:any,ed:any){
   return `<div class="sub plist one sec sec-sans"><div class="sub-h">SANS Avail</div>`
     +sansCardsHTML(rows,di,false)+`</div>`;
 }
+/* [AL-LOOK] HIS D3015 (30 Nov 26): a jet whose stores were ALL taken off keeps the short mark an emptied remark keeps,
+   where the stores were — dotted while waiting, solid while newest, then the older dot (the stylesheet's emptied-box
+   rules draw it on this empty marked element); the remark's own words stay plain. Nothing while a store is still on (its
+   chips wear the colour) or when the stores never changed. `key` is the jet's `di.gi.li.ai`. */
+export function storesGone(key:any,o:any){
+  if(storesView(o))return '';
+  const g=goneAttr(`st:${key}`);return g?`<span class="stgone" aria-hidden="true"${g}></span>`:'';}
 export function storesView(o:any){
   o=o||{};
   const on=STORE_CFG.filter(([k]:any)=>o[k]);
@@ -1345,10 +1465,53 @@ export function intimeLineHTML(t:any){
    each line and its ✕ sit in a row of their own carrying the line's move address and the board's six-dot grip, so
    ui/rowdrag.ts carries it as it carries any dense row. The line and its ✕ stay next-door siblings inside the row,
    which is all textedit.ts and the ✕ handler ask of them. */
-export function intimesInner(w:any,ek?:any,grip?:boolean){
+/* [AL-LOOK] THE WALK'S FAULT 3 (1 Dec 26; his D2977, D2618, D2619) — A CHANGED IN-TIME LINE IS MARKED ALONE. A wave's
+   lines are filed under ONE key, `it:<day>.<wave>` (ui/textedit.ts), so its mark used to sit on the whole block: the
+   unchanged line beside the changed one, the ✕ buttons and the warning under them were all underlined. The mark goes on
+   the words that changed: each line not found among the lines of the version before the amendment — the version before
+   ALn for a published mark (that face's own book, inside a look back too), the issued version on screen for a waiting
+   one — carries the key's mark; a line found there (once each, by its shown form, so a legacy "1200H" matches "12:00H")
+   carries none. Where no line's words differ — a line deleted, or the lines only put in another order — every line left
+   carries it, so the change still shows (a choice put to him with the fix). The block keeps only a mark that is no amendment's (a
+   draft day's "OG" tag, as before). `block` is the block's attributes, `lines` each line's. */
+export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
+  const lines:any[]=(w&&w.intimes)||[], a=alAttr(`it:${di}.${gi}`)
+  if(!/ data-al[cn]=/.test(a))return {block:a,lines:lines.map(()=>'')}
+  const n=+((a.match(/ data-alc="(\d+)"/)||[])[1]||0)
+  /* the version whose sequence is s, and the lines this wave held in it (by the wave's row id, else its place) */
+  const vers=dayVersions(di)
+  const snapAt=(s:number):any=>{const v=vers.find((x:any)=>x!=='live'&&verSeq(x)===s);return v!=null?daySnapOf(di,v):null}
+  const linesIn=(snap:any)=>{const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
+    const bw=(w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi]
+    return ((bw&&bw.intimes)||[]).map((t:any)=>intimeLineHTML(t))}
+  const cv=n?null:dayCurVer(di)
+  let snap:any=n?snapAt(n-1):(cv!=null?daySnapOf(di,cv):null)
+  const shown=lines.map((t:any)=>intimeLineHTML(t))
+  let base=linesIn(snap), rest:number[]=[]
+  const out=shown.map((t:string,i:number)=>{const j=base.indexOf(t);if(j<0)return a;base.splice(j,1);rest.push(i);return ''})
+  if(!out.some(Boolean))return {block:'',lines:lines.map(()=>a)}
+  /* [AL-LOOK] THE FIX READS' CASE A (1 Dec 26; docs/superpowers/briefs/2026-12-01-al-look-fix-reads.md, Fable's finding
+     1 and Opus's 2; the step-2 table's older mark, D2618): the book keeps ONE number per key, so once a later amendment
+     (or a waiting change) touches another line of the wave, a line changed at an earlier one is found unchanged in the
+     version before the key's mark and lost every mark. Each such line walks back: the version it was found in carries,
+     frozen at its issue, the key's mark as it stood then (k); the line is compared with the version before ALk, and the
+     first amendment it is not found before is its own — older or newest by the version on screen (publish.ts alcAttr).
+     Bounded by the day's versions (k falls at each step), and only reached when the wave's key is marked. */
+  const rk=ridKey(`it:${di}.${gi}`,DAYS)
+  let lim=n||Infinity   // each step's k must fall, so a malformed frozen book can never loop
+  while(rest.length&&snap){
+    const k=+((snap.c||{})[rk]||0);if(!(k>=1)||k>=lim)break;lim=k
+    const prev=snapAt(k-1);base=linesIn(prev)
+    rest=rest.filter((i:number)=>{const j=base.indexOf(shown[i]!);if(j<0){out[i]=alcAttr(di,k);return false}base.splice(j,1);return true})
+    snap=prev
+  }
+  return {block:'',lines:out}
+}
+export function intimesInner(w:any,ek?:any,grip?:boolean,marks?:string[]){
   return ((w&&w.intimes)||[]).map((t:any,i:number)=>{
-    if(!ek)return `<span>${intimeLineHTML(t)}</span>`;
-    const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}">${intimeLineHTML(t)}</span>`
+    const m=(marks&&marks[i])||''
+    if(!ek)return `<span${m}>${intimeLineHTML(t)}</span>`;
+    const pair=`<span class="itline" contenteditable="true" spellcheck="false" data-itline="${ek}|${i}"${m}>${intimeLineHTML(t)}</span>`
       +`<button class="itx" data-itdel="${ek}|${i}" title="Remove this ${REPORTING_LABEL} line" aria-label="Remove this ${REPORTING_LABEL} line">✕</button>`;
     return grip?`<div class="itrow" data-move="mv:it.${ek.replace('|','.')}.${i}"><span class="sb-grip" title="Drag to move this line">⠿</span>${pair}</div>`:pair;
   }).join('')
@@ -1395,11 +1558,47 @@ export const WEEK_TIME_HEAD=['R<br>B','TO<br>LD'] as const;
    suggestion in it (D1039); empty, the week's faint dash (D1065). `sa-se` lets a phone draw START / END in smaller letters
    so the word fits its narrow column (09-week-responsive.css). One constant for the week and the peek. */
 export const SA_TIME_HEAD=['R<br>B','START<br>END'] as const;
+/* [AL-LOOK] THE FIX READS' CASE B (1 Dec 26; docs/superpowers/briefs/2026-12-01-al-look-fix-reads.md, Opus's finding 1)
+   — WAS THIS EMPTY, MARKED BOX EVER EMPTIED? A box's key can carry more than its own words: a sim row's label key files
+   its typed crew name, CX, flag and reason too, a Ground item's name its CX, flag, ⓘ, reason and source, a duty block's
+   label its wave and no-conflict flag (engine/restore.ts dayKeys). So a box that was always blank wore the emptied
+   place's short mark (D2975, D3018, D3020) the moment one of those changed. The mark is the emptied place's only where
+   the box's own words were there before the change: in the issued version for a waiting mark, in the version before
+   ALn for a published one. Found blank there too, it walks back by that version's own frozen mark for the key, as an
+   in-time line does (itMarks): the first amendment before which the box held words emptied it, and the box wears that
+   amendment's mark, older or newest by the version on screen. Never emptied: '' — the caller draws no emptied mark.
+   Asked only of a box that is empty and marked (`at`, alAttr's string for it), so a pristine week reads nothing. */
+export function emptiedMark(path:any,at:string):string{
+  const di=keyDay(String(path)), rk=ridKey(path,DAYS), vers=dayVersions(di)
+  const snapAt=(s:number):any=>{const v=vers.find((x:any)=>x!=='live'&&verSeq(x)===s);return v!=null?daySnapOf(di,v):null}
+  /* the box's words in a version: its row found by id in that version's day, read through the one text reader */
+  const had=(snap:any)=>{if(!snap||!snap.d)return false;const d0=DAYS[di];DAYS[di]=snap.d
+    try{const p=posKey(rk,DAYS);return !!(p&&txtGet(p).trim())}finally{DAYS[di]=d0}}
+  const n=+((at.match(/ data-alc="(\d+)"/)||[])[1]||0)
+  let snap:any
+  if(n)snap=snapAt(n-1);else{const cv=dayCurVer(di);snap=cv!=null?daySnapOf(di,cv):null}
+  if(had(snap))return at
+  let lim=n||Infinity   // each step's k must fall, so a malformed frozen book can never loop
+  while(snap){const k=+((snap.c||{})[rk]||0);if(!(k>=1)||k>=lim)return '';lim=k
+    const prev=snapAt(k-1);if(had(prev))return alcAttr(di,k);snap=prev}
+  return ''
+}
+/* an empty marked box's mark, read through emptiedMark: `at` as given while the box holds words or wears no amendment
+   mark; else the emptied place's own mark (`emp`), or `nemp` where the box was never emptied (the caller's class) */
+export function emptyBoxMark(path:any,v:any,at:string):{at:string,emp:boolean,nemp:boolean}{
+  if(!/ data-al[cn]=/.test(at)||String(v==null?'':v).trim())return {at,emp:false,nemp:false}
+  const e=emptiedMark(path,at)
+  return e?{at:e,emp:true,nemp:false}:{at,emp:false,nemp:true}
+}
 /* `extra` — attributes a caller adds as they are (already escaped): the R box's fault address and words (D1026) */
 export function ted(path:any,val:any,ed:any,cls:any,tag?:any,ph?:any,extra?:string){
   tag=tag||'span';
   const t=TIME_TXT.test(String(path))?fmtT(val):esc(val==null?'':val);
-  const a=alAttr(path)+(ph?` data-ph="${esc(ph)}"`:'')+(extra||'');
+  /* an empty box never emptied by an amendment (its key changed for another reason) wears `alnemp`, which the week's
+     emptied-place rules skip (scheduler/04-pucks-sections.css; the fix reads' case B) */
+  const em=emptyBoxMark(path,val,alAttr(path))
+  if(em.nemp)cls=`${cls||''} alnemp`
+  const a=em.at+(ph?` data-ph="${esc(ph)}"`:'')+(extra||'');
   if(!ed||!canEditSched())return `<${tag} class="${cls||''}"${a}>${t}</${tag}>`;
   return `<${tag} class="${cls||''} txed" contenteditable="true" spellcheck="false" data-txt="${path}"${a}>${t}</${tag}>`;
 }
@@ -1857,6 +2056,8 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
       /* who signed the version on screen (D95, D102) — the previewed / issued one inside the swap, else the
          published version the working copy sits on; nothing on a day not yet published */
       +(ok?signedLineHTML(di,PV?PVV:dayCurVer(di)):'')
+      /* …and the key to its amendment colours under it ([AL-LOOK] step 5): "waiting" only on the working copy (!PV) */
+      +(ok?changedInHTML(di,PV?PVV:dayCurVer(di),!PV):'')
       +pvBar
       /* THE .dhtpl SPAN carries the day's edit chrome, between the date (.dt) and
          the turn-pattern badge: the Templates button and the plans selector
@@ -1915,9 +2116,12 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
              a puck 16px out of line with the rest of its row. */
           const inner=arr.map((nm:any,k:any)=>{const id=whoId(nm);
             if(id&&PEOPLE[id])return lSeat(di,id,`a:${di}.${ri}.${k}`,ed);
-            return String(nm||'').trim()?`<span class="itxt">${esc(nm)}</span>`:'';}).join('');
+            return String(nm||'').trim()?`<span class="itxt">${esc(nm)}</span>`:'';}).join('')
+            +goneSpots(rowGone([],[[`a:${di}.${ri}.`,arr]]));   // a man taken off it: a small place after the rest (D3011)
           const ppl=lCell(inner,`a:${di}.${ri}.+`,ed,arr.length===1?'one':'');
-          const sub=(x.sub||ed)?ted(`ap:${di}.${ri}.sub`,x.sub,ed,'sub'):'';
+          /* …read-only, an emptied sub-line keeps its empty marked element while the emptying keeps a mark (the fix
+             list's item 5; D3018), as a deleted remark does (plRmk) */
+          const sub=(x.sub||ed||goneAttr(`ap:${di}.${ri}.sub`))?ted(`ap:${di}.${ri}.sub`,x.sub,ed,'sub'):'';
           h+=`<div class="ah-row${rowCls(x)}"><span class="nm">${cxTag(x)}${flagTag(x)}${ted(`ap:${di}.${ri}.prog`,x.prog,ed,'ntx')}${sub}</span>`
             +`${ted(`ap:${di}.${ri}.str`,x.str,ed,'t')}${ted(`ap:${di}.${ri}.end`,x.end,ed,'t')}${ppl}${plRmk(`ap:${di}.${ri}`,ed,x,undefined)}</div>`;
         });
@@ -1942,17 +2146,21 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
       const f0=(w.formations||[])[0];
       const sa=isStandalone(w);
       const edge=sa?'var(--san)':`var(--${mColor(f0?f0.msn:'')})`;
+      /* the Traffic button wears its wave's mark (`tr:<day>.<wave>`, the Traffic window's key) — the word "Traffic" in
+         the amendment's colour and line, on every page that draws it, View-only Sched included ([AL-LOOK] step 7, his
+         D2976, D3014) */
       h+=`<div class="go ${w.night?'night':''} ${sa?'sa sa-'+(w.kind||'x'):''}"${ed?` data-move="mv:w.${di}.${gi}"`:''} style="border-left-color:${sa?'var(--san)':(w.night?'var(--hard)':edge)}">
         <div class="go-tab">${ed?'<span class="wvgrip" title="Drag to reorder this wave" aria-label="Reorder this wave">⠿</span>':''}<span class="asd">${ted(`wl:${di}.${gi}`,w.label,ed,'ntx')}${waveHeadTail(w)}`
         +`${sa?`<span class="satag" title="${esc((SAWAVE[w.kind]||{}).note||'Standalone — outside the day\u2019s flying count')}">standalone${w.noconf?((w.formations||[]).some((f:any)=>saAnyFlies(w,f))?' · flies':' · availability, currency and seat checks only'):''}</span>`:''}</span>
-        ${sa?'':`<button class="airbtn" data-air="${di}|${gi}">Traffic</button>`}${sa||!ed?'':`<button class="airbtn" data-itadd="${di}|${gi}" title="Add an ${REPORTING_LABEL} line to this wave">+ ${REPORTING_LABEL}</button>`}</div>`;
+        ${sa?'':`<button class="airbtn" data-air="${di}|${gi}"${PV&&PVV!=null&&PVV!=='live'?` data-airver="${esc(String(PVV))}"`:''}${alAttr(`tr:${di}.${gi}`)}>Traffic</button>`}${sa||!ed?'':`<button class="airbtn" data-itadd="${di}|${gi}" title="Add an ${REPORTING_LABEL} line to this wave">+ ${REPORTING_LABEL}</button>`}</div>`;
       /* "+ In time" renders whether or not the wave has lines — the always-there
          add control is the fix for the old trap where deleting the last line
          dropped the whole block with no way back (owner, 21 Aug 26). Standalone
          waves are excluded: a shift briefs nothing, and a typed in-time there
          would silently move waveWindows. interactions.ts owns the click. */
-      if(w.intimes&&w.intimes.length)
-        h+=`<div class="intimes${ed?' iedit':''}" data-warnkey="it:${di}.${gi}"${alAttr(`it:${di}.${gi}`)} ${ed?`data-intimes="${di}|${gi}"`:''}>${intimesInner(w,ed?`${di}|${gi}`:null)}</div>`;
+      /* the mark on the changed line's words alone, never the block (the walk's fault 3: itMarks) */
+      if(w.intimes&&w.intimes.length){const im=itMarks(di,gi,w);
+        h+=`<div class="intimes${ed?' iedit':''}" data-warnkey="it:${di}.${gi}"${im.block} ${ed?`data-intimes="${di}|${gi}"`:''}>${intimesInner(w,ed?`${di}|${gi}`:null,false,im.lines)}</div>`;}
       h+=sa
         ? `<div class="cols formcols"><span>${esc(w.label||'')}<br>SHIFT</span><span class="c-c">${SA_TIME_HEAD[0]}</span><span class="c-c sa-se">${SA_TIME_HEAD[1]}</span><span>FCP / RCP</span><span>RMKS</span></div>`
         : `<div class="cols formcols"><span>CS<br>MSN</span><span class="c-c">${WEEK_TIME_HEAD[0]}</span><span class="c-c">${WEEK_TIME_HEAD[1]}</span><span>FCP / RCP</span><span>RMKS</span></div>`;
@@ -2043,9 +2251,10 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
              rest of the story. View mode shows the on-chips only. */
           const stores=ed
             ? `<span class="stores">`+STORE_CFG.filter(([k]:any)=>o[k]).map(([k,lab]:any)=>`<span class="stchip on" data-store="${key}.${k}" title="Remove ${esc(lab)}">${esc(lab)}</span>`).join('')
+              +storesGone(key,o)   // all taken off: the short mark where they were (D3015)
               +`<button class="stcfg" data-stcfg="${key}" title="Stores configuration">C</button>`
               +`<span class="bombs${stSavedOn(key)?' stsaved':''}" contenteditable="true" data-bombs="${key}">${esc(o.bombs||'')}</span></span>`
-            : storesView(o);
+            : (storesView(o)||((g:string)=>g?`<span class="stores">${g}</span>`:'')(storesGone(key,o)));
           /* a SPARE that flies is no longer faded as standing by ([STANDBY-FLIES]) */
           const acx=(f.cx?'':rowCls(a))+((sa&&a.spare&&!saFlies(w,f,a))?' spare':'');   // a cancelled formation already fades the whole block
           /* marks "nothing at all to say about this jet". RMKS is a real column again so
@@ -2089,7 +2298,8 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
         });
         /* AREA strip: full-width row under this formation's aircraft. Rendered whenever
            there is something to show, or always in edit mode so it can be filled in. */
-        if(!sa&&(ed||areaTxt||timeTxt))
+        /* …and, read-only, while an amendment's emptying of either keeps its mark (D2975, D3018): the strip it stood in */
+        if(!sa&&(ed||areaTxt||timeTxt||goneAttr(`ar:${di}.${gi}.${li}`)||goneAttr(`at:${di}.${gi}.${li}`)))
           h+=`<div class="form-area" style="--ga:${rows+1}"><span class="fa-lb">AREA</span>`
             +`<span class="areacell"${alAttr(`ar:${di}.${gi}.${li}`)} ${ed?`contenteditable="true" spellcheck="false" data-area="${di}.${gi}.${li}"`:''}>${esc(areaTxt)}</span>`
             +`<span class="timecell"${alAttr(`at:${di}.${gi}.${li}`)} ${ed?`contenteditable="true" spellcheck="false" data-atime="${di}.${gi}.${li}"`:''}>${esc(timeTxt)}</span></div>`;
@@ -2123,7 +2333,10 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
           const key=`d:${di}.${wi}.${ri}`;
           const inner=(PEOPLE[r.id]?lSeat(di,r.id,key,ed):(r.id?`<span class="itxt">${esc(r.id)}</span>`:''))+moreSeats(di,key,ed);
           const n=rowCrew('d',[di,wi,ri]).filter(Boolean).length;
-          h+=plRow(r.role,r.str,r.end,lCell(inner,key+'.+',ed,n<=1?'one':''),`dr:${di}.${wi}.${ri}`,'role',ed,r);});
+          /* a desk an amendment left EMPTY keeps the mark of the man taken off it on its "+ add" box (D2980), a small
+             place where there is none (D3010); a man taken off a desk that keeps another: a small place after him (D3011) */
+          const g=rowGone([[key,r.id]],[[key+'.x',r.more]]);
+          h+=plRow(r.role,r.str,r.end,lCell(inner+goneSpots(!n?g.slice(1):g),key+'.+',ed,n<=1?'one':'',!n?(g[0]||''):''),`dr:${di}.${wi}.${ri}`,'role',ed,r);});
       });
       h+=blkNoteHTML(di,d,ed,'dtn','dutynotes');
       h+=`</div>`;
@@ -2145,9 +2358,14 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
             : lSeat(di,r.p,base+'.p',ed)+lSeat(di,r.w,base+'.w',ed);
           /* no headcount above the pucks anywhere — the pucks ARE the count, and
              the remarks already say things like "ALL 8 PAX @ AMT BLDG" */
-          const txt=(!seats&&r.who)?`<span class="itxt">${esc(r.who)}</span>`:'';
+          /* the typed crew name (an outside squadron's) is filed inside the row's label key (engine/slots.ts txtSet), so
+             its words read that key's mark ([AL-LOOK] step 7, roll-call 25) */
+          const txt=(!seats&&r.who)?`<span class="itxt"${alAttr(`sr:${di}.${kind}.${ri}.label`)}>${esc(r.who)}</span>`:'';
           const n=rowCrew('s',[di,kind,ri]).filter(Boolean).length;
-          s+=plRow(r.label,r.str,r.end,lCell(txt+seats+moreSeats(di,base,ed),base+'.+',ed,n<=1?'one':''),`sr:${di}.${kind}.${ri}`,'label',ed,r);});
+          /* a man taken off a sim seat or its extras: a small place after the people left (D3011) */
+          const lists:Array<[string,any]>=pax?[[base+'.pax.',pax],[base+'.x',r.more]]:[[base+'.x',r.more]];
+          const gone=goneSpots(rowGone(pax?[]:[[base+'.p',r.p],[base+'.w',r.w]],lists));
+          s+=plRow(r.label,r.str,r.end,lCell(txt+seats+moreSeats(di,base,ed)+gone,base+'.+',ed,n<=1?'one':''),`sr:${di}.${kind}.${ri}`,'label',ed,r);});
         return s; };
       h+=blk('AMT','amt',sims.amt)+blk('OFT','oft',sims.oft);
       /* free-text planning notes, at the BOTTOM of the sims block, so whoever plans
@@ -2293,7 +2511,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
              every member reads them, his 27 Aug 26 rule); a reader the rule left out would read
              it only as "Unavailable" and its times (perms.ts mayReadMedicalOf) — nobody shown the
              schedule today, the guest gone with the guest view (D2239) */
-          +`<span class="nm">${hideMed(inp)?'<span class="ntx">Unavailable</span>':inpCxHTML(inp)+inpEditLabel(inp,ed,inpLabel(inp),'ntx'+inpCxCls(inp),acc?'':unavPendAtt(di,inp))+inpKindTagHTML(inp)}</span>${inpTimeCells(inp,ed)}`
+          +`<span class="nm">${hideMed(inp)?'<span class="ntx">Unavailable</span>':inpCxHTML(inp)+inpEditLabel(inp,ed,inpLabel(inp),'ntx'+inpCxCls(inp),acc?'':unavMarkAtt(di,inp))+inpKindTagHTML(inp)}</span>${inpTimeCells(inp,ed)}`
           +`<div class="ppl${line.length>1?'':' one'}">${pk}</div>${hideMed(inp)?'<span class="rmk rk-e"><span class="ntx"></span></span>':inpRmkCell(inp,ed,d.dt)}`
           +(acc||unfile?accCtl(di,inp):'')+`</div>`; });
       return s+`</div>`; };
@@ -2428,6 +2646,10 @@ export function unavPendAtt(di:any,inp:any){
   if(PV||!dayApproved(di))return '';
   return pendingInputIds(di).has(String((inp&&inp.iid)||''))?` data-alp="1" data-aln="${nextSeq(di)}"`:'';
 }
+/* …and ONCE OUT (his D3013, 30 Nov 26 — narrows D1784's "until the day's next amendment goes out"): marked as any change
+   of the amendment that carried it, newest or older by the version on screen (engine/publish.ts inpAlAttr), on every
+   face that draws the row — the waiting mark first, while a later change of it waits */
+export const unavMarkAtt=(di:any,inp:any)=>unavPendAtt(di,inp)||inpAlAttr(di,inp&&inp.iid);
 /* HOW TO TAKE AN INPUT OFF THE GROUND PROGRAMME (owner D943, worded by D947 — wording B — 16 Oct 26, the words pass,
    round 1b): taking a member's input off is done somewhere other than where it shows, and nothing on the Ground Programme
    said so. One line under the heading, in the removed-input note's own small style, ONLY on a day where an input stands
@@ -2469,7 +2691,9 @@ function grRowHTML(d:any,di:any,x:any,ri:any,ed:any):string{
     const ppl=rowPeopleDrawn(d,di,ri);
     return plRow(x.prog,x.str,x.end,lCell(ppl.map((p:any)=>lSeat(di,p.id,p.key,ed)).join(''),key+'.+',ed,ppl.length<=1?'one':''),`gr:${di}.${ri}`,'prog',ed,x).replace('class="pl-row','class="pl-row gshared');
   }
-  const inner=((id&&PEOPLE[id])?lSeat(di,id,key,ed):(x.who?`<span class="itxt">${esc(x.who)}</span>`:''))+moreSeats(di,key,ed);
+  /* …and a small place after the people left where a man was taken off the row (D3011) */
+  const inner=((id&&PEOPLE[id])?lSeat(di,id,key,ed):(x.who?`<span class="itxt">${esc(x.who)}</span>`:''))+moreSeats(di,key,ed)
+    +goneSpots(rowGone([[key,x.who]],[[key+'.x',x.more]]));
   const n=rowCrew('g',[di,ri]).filter(Boolean).length;
   return plRow(x.prog,x.str,x.end,lCell(inner,key+'.+',ed,n<=1?'one':''),`gr:${di}.${ri}`,'prog',ed,x);
 }

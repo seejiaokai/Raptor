@@ -1,0 +1,207 @@
+[
+ {
+  "id": "W1",
+  "res": "PASS",
+  "what": "the emptied seat a place of its own, its \"1\" clear of the man beside",
+  "seen": {
+   "w": 74,
+   "right": 284,
+   "manLeft": 287,
+   "mark": "\"1\""
+  },
+  "pic": "fixAB-D-001-w1-view-issued-emptied-seat.png"
+ },
+ {
+  "id": "W2 Edit Schedule",
+  "res": "PASS",
+  "what": "the stores' place dotted while waiting",
+  "seen": {
+   "aln": "1",
+   "style": "dotted"
+  },
+  "pic": "fixAB-D-002-w2-edit-stores-waiting.png"
+ },
+ {
+  "id": "W2 / fix 8 the board",
+  "res": "PASS",
+  "what": "the cleared area: one mark, the dash underlined dotted",
+  "seen": {
+   "aln": "1",
+   "dash": "\"—\"",
+   "line": "underline",
+   "style": "dotted",
+   "after": "none"
+  },
+  "pic": "fixAB-D-003-w2-fix8-board-area-waiting.png"
+ },
+ {
+  "id": "W2 View-only working",
+  "res": "PASS",
+  "what": "the stores' place and the area dotted on the working draft",
+  "seen": [
+   "dotted",
+   "dotted"
+  ],
+  "pic": "fixAB-D-004-w2-view-working-area.png"
+ },
+ {
+  "id": "W2 out",
+  "res": "PASS",
+  "what": "once out, the newest: solid",
+  "seen": "solid",
+  "pic": "fixAB-D-005-w2-edit-stores-out.png"
+ },
+ {
+  "id": "W3 Edit Schedule",
+  "res": "PASS",
+  "what": "only the changed line: its words in AL1 lemon, dotted; the other line, the ✕ and the note plain",
+  "seen": {
+   "block": "none",
+   "lines": [
+    "underline dotted rgb(248, 243, 55)",
+    "none solid rgb(242, 214, 153)"
+   ],
+   "bold": "rgb(248, 243, 55)",
+   "others": [
+    "none",
+    "none",
+    "none"
+   ]
+  },
+  "pic": "fixAB-D-006-w3-edit-intimes.png"
+ },
+ {
+  "id": "W3 the board",
+  "res": "PASS",
+  "what": "the same on the board",
+  "seen": {
+   "block": "none",
+   "lines": [
+    "underline dotted rgb(248, 243, 55)",
+    "none solid rgb(242, 214, 153)"
+   ],
+   "bold": "rgb(248, 243, 55)",
+   "others": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none"
+   ]
+  },
+  "pic": "fixAB-D-007-w3-board-intimes.png"
+ },
+ {
+  "id": "W3 View-only working",
+  "res": "PASS",
+  "what": "the same on the working draft",
+  "seen": {
+   "block": "none",
+   "lines": [
+    "underline dotted rgb(248, 243, 55)",
+    "none solid rgb(242, 214, 153)"
+   ],
+   "bold": "rgb(248, 243, 55)",
+   "others": []
+  },
+  "pic": "fixAB-D-008-w3-view-working-intimes.png"
+ },
+ {
+  "id": "fix 1",
+  "res": "PASS",
+  "what": "the outline kept, the dotted line inside it",
+  "seen": {
+   "aln": "1",
+   "miss": true,
+   "bg": "repeating-linear-gradient(90deg, rgb(248",
+   "shadow": "rgb(138, 150, 163) 0px 0px 0px 1px inset"
+  },
+  "pic": "fixAB-D-009-fix1-board-empty-end-time.png"
+ },
+ {
+  "id": "fix 3",
+  "res": "PASS",
+  "what": "the emptied hinted label: its hint, and the older dot",
+  "seen": {
+   "alo": "1",
+   "shown": true,
+   "bg": "radial-gradient(circle, rgb(24"
+  },
+  "pic": "fixAB-D-010-fix3-board-hinted-label-older.png"
+ },
+ {
+  "id": "fix 6",
+  "res": "PASS",
+  "what": "an older stores change: the chip's words in AL1 lemon, its own edge",
+  "seen": {
+   "color": "rgb(248, 243, 55)",
+   "edge": "rgba(59, 198, 232, 0.5)"
+  },
+  "pic": "fixAB-D-011-fix6-edit-stores-older.png"
+ },
+ {
+  "id": "case A Edit Schedule",
+  "res": "PASS",
+  "what": "line 1 AL1's lemon, older, no line; line 2 AL2, newest, lined",
+  "seen": [
+   {
+    "alc": "1",
+    "alo": "1",
+    "line": "none",
+    "fill": "rgb(248, 243, 55)"
+   },
+   {
+    "alc": "2",
+    "alo": null,
+    "line": "underline",
+    "fill": "rgb(255, 149, 72)"
+   }
+  ],
+  "pic": "fixAB-D-012-caseA-edit-intimes.png"
+ },
+ {
+  "id": "case A the board",
+  "res": "PASS",
+  "what": "the same on the board",
+  "seen": [
+   {
+    "alc": "1",
+    "alo": "1",
+    "line": "none",
+    "fill": "rgb(248, 243, 55)"
+   },
+   {
+    "alc": "2",
+    "alo": null,
+    "line": "underline",
+    "fill": "rgb(255, 149, 72)"
+   }
+  ],
+  "pic": "fixAB-D-013-caseA-board-intimes.png"
+ },
+ {
+  "id": "case B the board",
+  "res": "PASS",
+  "what": "the blank label, only its flag changed: its hint, no emptied mark; the label typed out beside it: the dotted mark",
+  "seen": {
+   "aln": "1",
+   "shown": true,
+   "bg": "none",
+   "cls": "ain",
+   "otherAln": "1",
+   "otherBg": "repeating-linear-gradient(90de"
+  },
+  "pic": "fixAB-D-014-caseB-board-blank-label-flagged.png"
+ },
+ {
+  "id": "case B View-only working",
+  "res": "PASS",
+  "what": "the blank label on the working draft: no emptied mark",
+  "seen": {
+   "aln": "1",
+   "cls": "ntx alnemp",
+   "after": "none"
+  },
+  "pic": "fixAB-D-015-caseB-view-working-blank-label.png"
+ }
+]
