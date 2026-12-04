@@ -182,10 +182,15 @@ for(const editor of ['week','Board'] as const) {
 }
 /* ── Held-by-tests cases (chat A279, 5 Dec 26, D3306 / D3307): each holds one claim of a rulings-page line whole; docs/held-by-tests.md names them ── */
 it('D521 D524 — the Logic switch, pressed again while editing, turns blue/red tracking Off and the stored setting follows',async()=>{
-  await act(async()=>{setMissionTracking(true);setPage('logic');notify()});await settle();await click(q('#lgEdit'));await settle();await click(q('#lgMissionMix'));await settle()
-  expect(missionTracking(),'tracking reads Off').toBe(false)
+  /* the title says "pressed again" (Opus F13): tracking starts Off, the first press turns it On, the second press turns it Off */
+  await act(async()=>{setMissionTracking(false);setPage('logic');notify()});await settle();await click(q('#lgEdit'));await settle()
   /* the squadron's stored row, read by the app's own store reader (no import line added) */
   const { store } = await import('../engine/hooks')
+  await click(q('#lgMissionMix'));await settle()
+  expect(missionTracking(),'set-up: the first press turns tracking On').toBe(true)
+  expect(store.get('insights',null),'set-up: the stored setting is On').toEqual({trackBlueRedSorties:true})
+  await click(q('#lgMissionMix'));await settle()
+  expect(missionTracking(),'tracking reads Off').toBe(false)
   expect(store.get('insights',null),'the stored setting is Off').toEqual({trackBlueRedSorties:false})
 })
 /* The page line and D524 say "Track blue/red sorties"; the app has said "Track Blue and Red sorties" since the Logic page
@@ -243,14 +248,25 @@ it('D529 — an Undo or a Redo that brings an unanswered cue back never asks by 
 })
 it('D529 — another person’s change that leaves the formation needing an answer never asks by itself',async()=>{
   const {commitAs}=await import('../command/commit'),{schedStore,SCHED_TYPES,schedApplyEnd}=await import('../state/sched-commit'),{txtSet}=await import('../engine/slots'),{CURWEEK}=await import('../engine/waves')
-  /* someone else's Remarks edit, arriving from the shared store — never his own edit */
-  let r:any;await act(async()=>{r=commitAs({type:SCHED_TYPES.text,scope:{module:'sched',weekId:CURWEEK},apply:(txn)=>{txn.enlist(schedStore);txtSet('fr:0.0.0.0','DS FOR EAGLE');schedApplyEnd()}},{actor:{id:'hawk',role:'admin',personId:'hawk',session:null},origin:'remote'});notify()});await settle()
+  /* someone else's Remarks edit, arriving from the shared store — never his own edit. The other person is the case's own
+     (Opus F12, Astra 9): no demo name is leaned on */
+  const {PEOPLE}=await import('../engine/people');(PEOPLE as any).xother={cs:'Xother',seat:'FCP',q:'IP'}
+  try {
+  let r:any;await act(async()=>{r=commitAs({type:SCHED_TYPES.text,scope:{module:'sched',weekId:CURWEEK},apply:(txn)=>{txn.enlist(schedStore);txtSet('fr:0.0.0.0','DS FOR EAGLE');schedApplyEnd()}},{actor:{id:'xother',role:'admin',personId:'xother',session:null},origin:'remote'});notify()});await settle()
   expect(r.ok,'the other person’s change landed').toBe(true)
   expect(txtGet('fr:0.0.0.0')).toBe('DS FOR EAGLE')
   expect(roleTarget(0,DAYS[0].waves[0]!.formations[0]!.rid!),'the formation now needs an answer').not.toBeNull()
   expect(document.querySelector('.mission-role-question'),'another person’s change never asks').toBeNull()
+  } finally { delete (PEOPLE as any).xother }
 })
-it('D523 D529 D598 — one gesture that leaves several formations needing answers opens no question by itself, and each one’s Remarks still offers Choose mission role',async()=>{
+/* Opus F1 (the blind read, 5 Dec 26): the app's only automatic ask after a structural gesture is the Board's click
+   watcher in mission-role-offer.ts, and it watches + Line, + aircraft, ✕ (one line) and + Wave's plain kinds only. None of
+   those can change two formations' wording at once (+ Line and + Wave come up blank, a standby wave's lines are never
+   asked about, + and ✕ touch one formation), so its "several changed: ask none" guard cannot be reached by any gesture
+   today. "Several needing answers ask none" is therefore held ROUTE BY ROUTE, one case for each gesture that really can
+   leave several needing an answer at once: a wave template, a day template, a plan switch, an Undo, a Redo, another
+   person's change. Each is proved by a break that makes that route ask. */
+it('D523 D529 D598 — adding a wave from a wave template that leaves several formations needing answers opens no question by itself, and each one’s Remarks still offers Choose mission role',async()=>{
   const {addWaveTplLine}=await import('../engine/wavetpl')
   waveTplReset();const t=addWaveTpl('Two conditional lines','fly')!
   try {
@@ -268,4 +284,109 @@ it('D523 D529 D598 — one gesture that leaves several formations needing answer
       expect(offers,`${cs}’s Remarks offers its button`).toEqual([`Mission role for ${cs} · Choose mission role`])
     }
   } finally { waveTplReset() }
+})
+/* The other routes that can leave several formations needing an answer in one gesture (Opus F1). Each case: a day's first
+   wave's first two formations, named ALPHA and BRAVO, are given a wording; the set-up's own direct writes are cleared of
+   any question (resetMissionRoleOffer — a no-op in the app as it is), and only then is the one gesture made. */
+const setTwo=(day:any,msn:string)=>day.waves[0].formations.slice(0,2).forEach((f:any,i:number)=>{f.cs=['ALPHA','BRAVO'][i];f.msn=msn;f.aircraft.forEach((a:any)=>{a.rmks=''})})
+const mondayNeeds=()=>DAYS[0].waves[0]!.formations.slice(0,2).map((f:any)=>{const t=roleTarget(0,f.rid!);return !!t&&!readRole(t.id)})
+const cleanStart=async()=>{
+  await act(async()=>{resetMissionRoleOffer();notify()});await settle()
+  expect(document.querySelectorAll('.mission-role-question'),'set-up: no question is open before the gesture').toHaveLength(0)
+}
+/* the caret put into each formation's Remarks box in turn: each offers its own Choose mission role button */
+const eachOffersChoose=async(where:'week'|'Board')=>{
+  for(const [li,cs] of [[0,'ALPHA'],[1,'BRAVO']] as const){
+    const box=q(where==='Board'?`#sbBoard [data-bfld="fr:0.0.${li}.0"]`:`#eWeek [data-txt="fr:0.0.${li}.0"]`)
+    await act(async()=>{box.focus();box.dispatchEvent(new FocusEvent('focusin',{bubbles:true}))});await settle()
+    const offers=[...document.querySelectorAll('.mission-role-action')].map(n=>`${n.getAttribute('aria-label')} · ${n.querySelector('[data-role-choose]')?.textContent}`)
+    expect(offers,`${cs}’s Remarks offers its button`).toEqual([`Mission role for ${cs} · Choose mission role`])
+  }
+}
+it('D523 D529 D598 — applying a day template that leaves several formations needing answers opens no question by itself, and each one’s Remarks still offers Choose mission role',async()=>{
+  const {addDayTpl,dayTplReset}=await import('../engine/daytpl')
+  dayTplReset()
+  try {
+    expect(DAYS[0].waves[0]!.formations.length>=2&&DAYS[1].waves[0]!.formations.length>=2,'set-up: Monday’s and Tuesday’s first waves each have two formations').toBe(true)
+    /* Tuesday's two of Mission DS2, neither answered, saved as a day template; Monday's two plain ACM */
+    setTwo(DAYS[0],'ACM');setTwo(DAYS[1],'DS2');schedBaselineClean()
+    const t=addDayTpl(1)!
+    await cleanStart()
+    expect(mondayNeeds(),'set-up: neither of Monday’s two needs an answer yet').toEqual([false,false])
+    /* Monday's own Templates picker in the edit week, then the template: one gesture */
+    await click(q('#eWeek [data-daytplopen="0"]'));await settle();await click(q(`.wavemenu [data-daytplpick="${t.id}"]`));await settle()
+    expect(mondayNeeds(),'set-up: the one gesture left both needing an answer').toEqual([true,true])
+    expect(document.querySelectorAll('.mission-role-question'),'a day template leaving several formations needing answers: no question opens by itself').toHaveLength(0)
+    await eachOffersChoose('week')
+  } finally { dayTplReset() }
+})
+/* + Alt Plan on Monday's Board: the day as it stood is kept as the first plan (ALPHA and BRAVO plain ACM); the live copy
+   is then given Mission DS2 on both, and the plans selector switches back to the first plan — so the DS2 plan is stowed */
+const twoPlans=async()=>{
+  const {dayDrafts,curDraftId}=await import('../engine/drafts')
+  setTwo(DAYS[0],'ACM');schedBaselineClean();await act(async()=>notify());await settle()
+  await click(q('#eWeek .sb-open[data-sbday="0"]'));await settle()
+  await click(q('#sbSign [data-planmenu="0"]'));await settle();await click(q('.wavemenu [data-plandup]'));await settle()
+  expect(dayDrafts(0).length,'set-up: Monday has two plans').toBe(2)
+  const ds2=String(curDraftId(0)),plain=String(dayDrafts(0).map((x:any)=>x.id).find((id:any)=>String(id)!==ds2))
+  await act(async()=>{setTwo(DAYS[0],'DS2');notify()});await settle()
+  await click(q('#sbSign [data-planmenu="0"]'));await settle();await click(q(`.wavemenu [data-plansel="${plain}"]`));await settle()
+  expect(String(curDraftId(0)),'set-up: the plain plan is the live day').toBe(plain)
+  await cleanStart()
+  expect(mondayNeeds(),'set-up: neither of Monday’s two needs an answer yet').toEqual([false,false])
+  return {ds2,plain}
+}
+it('D523 D529 D598 — switching to a saved plan that leaves several formations needing answers opens no question by itself, and each one’s Remarks still offers Choose mission role',async()=>{
+  const {ds2}=await twoPlans()
+  await click(q('#sbSign [data-planmenu="0"]'));await settle();await click(q(`.wavemenu [data-plansel="${ds2}"]`));await settle()
+  expect(mondayNeeds(),'set-up: the one gesture left both needing an answer').toEqual([true,true])
+  expect(document.querySelectorAll('.mission-role-question'),'a plan switch leaving several formations needing answers: no question opens by itself').toHaveLength(0)
+  await eachOffersChoose('Board')
+})
+it('D523 D529 D598 — an Undo that leaves several formations needing answers opens no question by itself, and each one’s Remarks still offers Choose mission role',async()=>{
+  const {installGlobalUndo}=await import('../state/undo-wire'),{_resetTimeline}=await import('../undo/timeline')
+  _resetTimeline();installGlobalUndo()
+  try {
+    const {ds2,plain}=await twoPlans()
+    /* the set-up's own write of DS2 is no Undo step, so the plans are switched by the selector — to the DS2 plan, then
+       back to the plain one — and the Undo takes back that last switch: the DS2 plan is the live day again */
+    for(const id of [ds2,plain]){await click(q('#sbSign [data-planmenu="0"]'));await settle();await click(q(`.wavemenu [data-plansel="${id}"]`));await settle()}
+    await cleanStart()
+    expect(mondayNeeds(),'set-up: the plain plan is live again').toEqual([false,false])
+    await click(q('#undoBtn'));await settle()
+    expect(mondayNeeds(),'set-up: the Undo left both needing an answer').toEqual([true,true])
+    expect(document.querySelectorAll('.mission-role-question'),'an Undo leaving several formations needing answers: no question opens by itself').toHaveLength(0)
+    await eachOffersChoose('Board')
+  } finally { _resetTimeline() }
+})
+it('D523 D529 D598 — a Redo that leaves several formations needing answers opens no question by itself, and each one’s Remarks still offers Choose mission role',async()=>{
+  const {installGlobalUndo}=await import('../state/undo-wire'),{_resetTimeline}=await import('../undo/timeline')
+  _resetTimeline();installGlobalUndo()
+  try {
+    const {ds2}=await twoPlans()
+    /* switched to the DS2 plan, that switch undone (both plain again), then redone */
+    await click(q('#sbSign [data-planmenu="0"]'));await settle();await click(q(`.wavemenu [data-plansel="${ds2}"]`));await settle()
+    await click(q('#undoBtn'));await settle()
+    expect(mondayNeeds(),'set-up: the Undo took the switch back').toEqual([false,false])
+    await cleanStart()
+    await click(q('#redoBtn'));await settle()
+    expect(mondayNeeds(),'set-up: the Redo left both needing an answer').toEqual([true,true])
+    expect(document.querySelectorAll('.mission-role-question'),'a Redo leaving several formations needing answers: no question opens by itself').toHaveLength(0)
+    await eachOffersChoose('Board')
+  } finally { _resetTimeline() }
+})
+it('D523 D529 D598 — another person’s change that leaves several formations needing answers opens no question by itself, and each one’s Remarks still offers Choose mission role',async()=>{
+  const {commitAs}=await import('../command/commit'),{schedStore,SCHED_TYPES,schedApplyEnd}=await import('../state/sched-commit'),{txtSet}=await import('../engine/slots'),{CURWEEK}=await import('../engine/waves'),{PEOPLE}=await import('../engine/people')
+  ;(PEOPLE as any).xother={cs:'Xother',seat:'FCP',q:'IP'}
+  try {
+    setTwo(DAYS[0],'ACM');schedBaselineClean()
+    await cleanStart()
+    expect(mondayNeeds(),'set-up: neither of Monday’s two needs an answer yet').toEqual([false,false])
+    /* someone else's one change, arriving from the shared store: both formations' Remarks given a DS cue */
+    let r:any;await act(async()=>{r=commitAs({type:SCHED_TYPES.text,scope:{module:'sched',weekId:CURWEEK},apply:(txn)=>{txn.enlist(schedStore);txtSet('fr:0.0.0.0','DS FOR EAGLE');txtSet('fr:0.0.1.0','DS FOR EAGLE');schedApplyEnd()}},{actor:{id:'xother',role:'admin',personId:'xother',session:null},origin:'remote'});notify()});await settle()
+    expect(r.ok,'set-up: the other person’s change landed').toBe(true)
+    expect(mondayNeeds(),'set-up: the one change left both needing an answer').toEqual([true,true])
+    expect(document.querySelectorAll('.mission-role-question'),'another person’s change leaving several formations needing answers: no question opens by itself').toHaveLength(0)
+    await eachOffersChoose('week')
+  } finally { delete (PEOPLE as any).xother }
 })

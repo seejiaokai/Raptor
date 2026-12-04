@@ -49,13 +49,22 @@ it('MIX15 D512/D523 unsupported labels escape/fallback and unresolved rows retai
 const loadRows=(el:HTMLElement)=>{const out:Element[]=[];let n=el.querySelector('.isec-h')?.nextElementSibling;while(n&&!n.classList.contains('isec-h')){if(n.classList.contains('ibar'))out.push(n);n=n.nextElementSibling}return out}
 it('D512 D523 — a mixed bar draws both a blue part and a red part, each its share of his sorties, each count shown',()=>{
   const id=flyers(1)[0]!
-  schedWrite(SCHED_TYPES.mutate,()=>{const w=DAYS[0].waves[0]!;w.formations.push({...structuredClone(w.formations[0]!),rid:undefined,msn:'RED'})})
+  /* Astra 4: an UNEQUAL split — two ACM (blue) and one RED — so a share drawn the wrong way round, or a count beside the
+     wrong colour, cannot pass as an even half and half */
+  schedWrite(SCHED_TYPES.mutate,()=>{const w=DAYS[0].waves[0]!;const f0=w.formations[0]!;w.formations.push({...structuredClone(f0),rid:undefined},{...structuredClone(f0),rid:undefined,msn:'RED'})})
   const row=[...html().querySelectorAll('.mission-mix-row')].find(r=>r.querySelector('.nm')?.textContent===PEOPLE[id]!.cs)!
-  /* one ACM (blue) and one RED: half and half */
-  expect((row.querySelector('.mix-segments .mix-blue') as HTMLElement|null)?.style.width,'the blue part is drawn, half his bar').toBe('50%')
-  expect((row.querySelector('.mix-segments .mix-red') as HTMLElement|null)?.style.width,'the red part is drawn, half his bar').toBe('50%')
-  expect(row.querySelector('.mix-count-blue')?.textContent,'his blue count is shown').toBe('1')
+  /* What a unit test can hold here: the parts' markup, their order, their inline width shares, and which count sits beside
+     which colour. What it cannot: that they are VISIBLE — jsdom loads no stylesheet and lays nothing out, so a part hidden
+     or given no colour by the stylesheet passes here; that needs a browser case (its drawn rectangles, colours and
+     proportions — Astra 4's fix, steps 2–4). */
+  const parts=[...row.querySelectorAll<HTMLElement>('.mix-segments > span')]
+  expect(parts.map(p=>p.className),'set-up: the bar is drawn in parts, blue first, then red').toEqual(['mix-blue','mix-red'])
+  expect(parseFloat(parts[0]!.style.width),'the blue part is drawn, two thirds of his bar').toBeCloseTo(200/3,6)
+  expect(parseFloat(parts[1]!.style.width),'the red part is drawn, one third of his bar').toBeCloseTo(100/3,6)
+  expect(row.querySelector('.mix-count-blue')?.textContent,'his blue count is shown').toBe('2')
   expect(row.querySelector('.mix-count-red')?.textContent,'his red count is shown').toBe('1')
+  /* the numbers beside the bar, in their order: blue's count, red's count, his total */
+  expect([...row.querySelectorAll('.mix-numbers > span')].map(n=>[n.className,n.textContent]),'each count shown beside its own colour, then his total').toEqual([['mix-count-blue','2'],['mix-count-red','1'],['v','3']])
 })
 it('D521 D524 — with tracking Off a flyer with answered blue and red sorties keeps a plain bar: no coloured parts, no blue/red counts',()=>{
   const id=flyers(1)[0]!
@@ -84,19 +93,23 @@ it('D513 — with 13 flying the control under the list reads exactly "Show all 1
   expect(html().querySelector('[data-insights-all]')?.textContent,'the Show all word, with the number of flyers').toBe('Show all 13 ↓')
 })
 it('D513 — the flying list is ordered most sorties first, a tie by callsign',()=>{
-  const [bane,stiff,slipway,dj]=flyers(4) as [string,string,string,string]
-  /* Ranger (bane) 3 sorties, Drifter (slipway) 2, Ace (dj) 2, Saber (stiff) 1 — written out of order on purpose */
-  schedWrite(SCHED_TYPES.mutate,()=>{const w=DAYS[0].waves[0]!;const one=(p:string,i:number)=>({cs:'EXTRA '+i,msn:'ACM',to:'1100',ld:'1200',aircraft:[{p,w:'',rmks:'',opts:[],area:''}]});w.formations.push(one(slipway,1),one(bane,2),one(dj,3),one(bane,4) as any)})
-  void stiff
+  const [zulu,yankee,echo,bravo]=flyers(4) as [string,string,string,string]
+  /* the case's own callsigns (Astra 9, Opus F12 — no demo name or roster order leaned on; the afterEach puts the roster
+     back): Zulu 3 sorties, Echo 2, Bravo 2, Yankee 1 — the tie written Echo first, so a list kept in the order written
+     would put Echo before Bravo */
+  for(const [id,cs] of [[zulu,'Zulu'],[yankee,'Yankee'],[echo,'Echo'],[bravo,'Bravo']] as const) PEOPLE[id]!.cs=cs
+  schedWrite(SCHED_TYPES.mutate,()=>{const w=DAYS[0].waves[0]!;const one=(p:string,i:number)=>({cs:'EXTRA '+i,msn:'ACM',to:'1100',ld:'1200',aircraft:[{p,w:'',rmks:'',opts:[],area:''}]});w.formations.push(one(echo,1),one(zulu,2),one(bravo,3),one(zulu,4) as any)})
   const rows=loadRows(html())
   expect(rows.map(r=>r.querySelector('.v')?.textContent),'most sorties first').toEqual(['3','2','2','1'])
-  expect(rows.map(r=>r.querySelector('.nm')?.textContent),'the tie at 2 ordered by callsign, Ace before Drifter').toEqual(['Ranger','Ace','Drifter','Saber'])
+  expect(rows.map(r=>r.querySelector('.nm')?.textContent),'the tie at 2 ordered by callsign, Bravo before Echo').toEqual(['Zulu','Bravo','Echo','Yankee'])
 })
 it('D513 — a rostered man with no sortie is not in the flying list',()=>{
+  /* the case's own callsigns (Astra 9, Opus F12): three who fly, and a fourth man on the roster who flies nothing */
+  const ids=Object.keys(PEOPLE).filter(id=>!PEOPLE[id]!.special).slice(0,4)
   flyers(3)
-  /* 'dj' (Ace) is on the roster and has no sortie this week */
+  for(const [id,cs] of [[ids[0]!,'Charlie'],[ids[1]!,'Alpha'],[ids[2]!,'Bravo'],[ids[3]!,'Delta']] as const) PEOPLE[id]!.cs=cs
   const names=loadRows(html()).map(r=>r.querySelector('.nm')?.textContent)
-  expect(names,'only the three who fly are listed').toEqual(['Drifter','Ranger','Saber'])
+  expect(names,'only the three who fly are listed; Delta, rostered with no sortie, is not').toEqual(['Alpha','Bravo','Charlie'])
 })
 it('D513 — with tracking Off the flying list still shows the first twelve and the Show all control',()=>{
   setMissionTracking(false);flyers(13);setInsightsAll(false)

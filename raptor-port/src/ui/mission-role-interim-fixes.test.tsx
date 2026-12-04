@@ -339,15 +339,29 @@ it('D527 — a formation with no DS or red wording offers no mission role button
   expect(document.querySelectorAll('[data-role-ui]'),'no relevant wording: no button and no question').toHaveLength(0)
 })
 it('D525 — a chosen role ends when its mission changes: the formation is unanswered again',async()=>{
+  /* Opus F5: held where a person meets it — Insights counts the formation unanswered, and its Remarks offers Choose, not
+     Change. The front seat is the case's own man, who flies nothing else, so his figures are exact (no demo name) */
+  const {PEOPLE}=await import('../engine/people'),{computeInsights}=await import('../engine/insights')
+  ;(PEOPLE as any).xfly={cs:'Xfly',seat:'FCP',q:'IP'}
+  try {
   const f=DAYS[0].waves[0]!.formations[0]!
+  await act(async()=>{f.aircraft[0]!.p='xfly';schedBaselineClean();(await import('../state/store')).notify()});await settle()
+  const mix=()=>computeInsights().flyers.find((p:any)=>p.id==='xfly')?.roleMix
   await type('fr:0.0.0.0','DS FOR EAGLE')
   await click(q('[data-role-side="red"]'));await settle()
   const old=roleTarget(0,f.rid!)!.id
   expect(readRole(old)?.side,'Red chosen').toBe('red')
+  expect(mix(),'set-up: Insights counts his sortie Red').toMatchObject({blue:0,red:1,unresolved:0})
   await type('ff:0.0.0.msn','BFM')
   expect(txtGet('ff:0.0.0.msn'),'the Mission really changed').toBe('BFM')
   const now=roleTarget(0,f.rid!)!
-  expect(readRole(now.id),'a new mission: the old answer no longer applies').toBeUndefined()
+  expect(readRole(now.id),'set-up: nothing is stored under the new wording').toBeUndefined()
+  expect(mix(),'a new mission: Insights counts his sortie unanswered again, no longer Red').toMatchObject({blue:0,red:0,unresolved:1})
+  /* the question the Mission edit opened is put off, then the caret goes back into the Remarks box */
+  if(document.querySelector('[data-role-side="later"]')){await click(q('[data-role-side="later"]'));await settle()}
+  await selectBox(null,q('#eWeek [data-txt="fr:0.0.0.0"]'))
+  expect(document.querySelector('.mission-role-action [data-role-choose]')?.textContent,'a new mission: its Remarks offers Choose mission role again, not Change').toBe('Choose mission role')
+  } finally { delete (PEOPLE as any).xfly }
 })
 it('D525 — a crew change never asks the mission role again and keeps the chosen answer',async()=>{
   const {slotVal}=await import('../engine/slots'),{PEOPLE}=await import('../engine/people')

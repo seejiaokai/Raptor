@@ -235,15 +235,22 @@ describe('IN1 (D478) — the same rule with the Scheduler Board open and on the 
     const { setBoardDay } = await import('../state/view')
     publishDay(TUE)
     const before = figures()
+    /* the window as drawn (Opus F11): the same builder the Insights window prints, so a drawing that read the working
+       copy on one page would be caught even if the figures underneath held */
+    const drawnBefore = insightsHTML()
     const seat = firstFlown(TUE)
     setSlotVal(seat.key, ''); seat.f.cx = true; validate()
     expect(dayShownPendCount(TUE), 'set-up: the changes are waiting to go out').toBeGreaterThan(0)
     setBoardDay(TUE)
-    try { expect(figures(), 'with the Scheduler Board open on the day: nothing in the window has moved').toEqual(before) }
+    try {
+      expect(figures(), 'with the Scheduler Board open on the day: nothing in the window has moved').toEqual(before)
+      expect(insightsHTML(), 'with the Scheduler Board open on the day: the drawn window has not moved').toBe(drawnBefore)
+    }
     finally { setBoardDay(null) }
     for (const page of ['inputs', 'logic']) {
       setPage(page)
       expect(figures(), `on ${page}: nothing in the window has moved`).toEqual(before)
+      expect(insightsHTML(), `on ${page}: the drawn window has not moved`).toBe(drawnBefore)
     }
     setPage('editsched')
   })
