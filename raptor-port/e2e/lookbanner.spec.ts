@@ -571,6 +571,8 @@ for (const kind of ['vwork', 'dver'] as const) {
       sel = '#vWeek select[data-vwork="0"]'
       await page.waitForSelector(sel, { state: 'visible' })
     }
+    /* a key pressed first (the second fix read's F1): the mouse press after it must still decide */
+    await page.locator(sel).focus(); await page.keyboard.press('Shift')
     const b = (await page.locator(sel).boundingBox())!
     await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
     const opts = await page.locator(`${sel} option`).evaluateAll(os => os.map(o => (o as HTMLOptionElement).value))

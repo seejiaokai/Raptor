@@ -181,8 +181,11 @@ export function Shell() {
        (`data-vwork`), on a day not yet published that has plans the plans one (`data-dver`) — keeps the keys after a
        pick made BY THE KEYS: the pick redraws the day and the drop-down with it, so the new one is given the keys and a
        second arrow moves on. Read before the redraw. A pick by mouse or finger is left as it was — no keys put back (the
-       fix read's F2). Which drove the pick is the last press before it: a key, or a pointer — the browser's own
-       `:focus-visible` cannot say, as Chromium counts a clicked drop-down as the keys' (measured 4 Dec 26). */
+       fix read's F2). Which drove the pick is the last press the PAGE saw: a key, or a pointer — the browser's own
+       `:focus-visible` cannot say, as Chromium counts a clicked drop-down as the keys' (measured 4 Dec 26). Its limit
+       (the second fix read's F2): presses inside the browser's OPEN list never reach the page, so the press that opened
+       it decides — opened by the mouse then picked by Down and Enter, the keys are not put back; opened by Alt+Down
+       then picked by a click, they are. */
     let byKeys = false
     const keyed = () => { byKeys = true }, pointed = () => { byKeys = false }
     const keysBack = (el: HTMLSelectElement, attr: string) => {
