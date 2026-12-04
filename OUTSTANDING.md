@@ -227,6 +227,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ASKCARD-TAP-OUTSIDE] — a question card closes on a press off it as its Cancel (his D3225): BUILT on `claude/msq-s2-u6d-252`; his answers of 4 Dec 26 in (D3286–D3288), F37 fixed and read, the read's two fixes re-walked (chat 276, 4 Dec 26); those two read on his word (D3291) — no fault; the reading R-A answered, as built (D3292); in S2 and the batch; left: his look with the batch.
 - [ASK-WALK-HOLLOW-LW] — the question cards' own walk script read the Leave War posting through a hook the built app does not have, so its "nothing saved" checks there never measured; fix its reader and walk those cases again (found 4 Dec 26, chat 256).
 - [MSQ-S2-FILTER-CLIPPED] — Admin → Users with "Nobody matches." alone: the Filter panel is cut off at the card's foot after "Seat", its ticks out of reach (U4's short page; found by D3004's walk, 1 Dec 26) — fix first, before U5.
+- [USERS-SWITCH-CLEARS-FILTER] — on Admin → Users, switching squadron clears the Filter's ticks and the search box (his D3293, 4 Dec 26): TO BUILD — drawn for him before and after first; a fresh chat's, on the multi-squadron batch.
 - [MSQ-S2-U6-CARDS] — his round-3 and round-4 answers on Admin → Users: BUILT (round 3 in the batch; D3305 on `claude/msq-s2-u6d-252`, 4 Dec 26); his look on the reading R2 still to come.
 - [PO-NEED-OUTCOME] — no posting out with nothing picked: one choice always lit on every Post out sheet, the app refusing one with none (his D3164, 3 Dec 26); to build with the U6 card answers.
 - [MSQ-S2-U6-LEADS] — what U6's build passes left for his look: the readings each pass took, the drawing check's 12 differences, the iPhone look, the 375 phone at 200%, the search box squeezed at 150–200% before U6 (3 Dec 26).
@@ -522,6 +523,21 @@ file anything they now find. Walk scripts only — no app change.
 **What:** Kestrel (149's admin) opens Mako's row (150's admin, View of 149, found by search) and picks None; Saber (master admin) then raises Mako's View of 149 to Plan; nothing on Kestrel's screen is redrawn; Kestrel presses Save: "Saved", and Mako's Plan of 149 is gone. By D2626 Kestrel, 149's own admin, may end Plan of 149, so the door is right; the open question is whether the row's guard ("…row changed while it was open, so nothing was saved. Open it again.", D2730 Q13) should stop a pick he made before the line changed. Chat 205's outside security pin S3 (`side-session-notes/local_eeb07289-…/s2-chat205/fixread10/security/zz-security-proof-1.test.tsx`) still asserts the pre-D2626 rule and fails by design since U2 Pass A `b7c49ac3d` (re-run by chat 222 on 9ee2f6dfc: passes; b7c49ac3d onwards: fails); U2's `rejudge3` was re-pointed to "saved". Reached only when another person's change arrives with nothing redrawn (the database step).
 **To do:** put to him when he asks for the backlog's questions (D994), with a picture and the worked example; on his answer, re-point or retire S3 and, if the guard is to stop it, build it red first.
 **Where:** People & accounts, Admin → Users' open row; `ui/UsersPanel.tsx` (the row's judge), `state/accounts.ts saveAccess`.
+
+### [USERS-SWITCH-CLEARS-FILTER] Admin → Users: switching squadron clears the Filter's ticks and the search box (his D3293, 4 Dec 26, chat 276)
+**What it is:** today a master admin (or an admin with access to another squadron) who has Filter ticks on, or words in the
+search box, on Admin → Users and switches squadron with the picker at the top left sees the squadron picked with the
+same ticks and search still on ("Filter · 1" lit, the list already narrowed) — the builder's choice when the Squadron
+ticks were retired (D2654; the test `raptor-port/src/ui/msq-users-filter.test.tsx`, its case (j), holds it). His D3293:
+the pick clears both, the squadron picked opening with its whole list — "it's a new page". **To do, in order:** draw it
+for him before and after on the real app, a phone and a desktop (D1625, D853); then build red first (that test's case
+(j) turned round; the Filter's model `raptor-port/src/ui/usersfilter-model.ts`, the page `src/ui/UsersPanel.tsx`), its
+bug check sized as a control's changed behaviour. **Open reading, to put to him with the drawing:** only Admin → Users'
+own Filter and search — no other page's filter (the row's READING, OPEN). **Not changed by it:** the jump buttons inside
+one squadron (D3305, D3289) and a bell tap (D3007). **Where:** the multi-squadron batch (`claude/msq-b1-screens-135`), a
+fresh chat's, on a branch from it; the People & accounts page's line for it is one clause on the filter's line, written
+with the coordinator's leave while that page is being reworded (his D3000) — the next bring-in of `main` lays it onto
+the reworded page.
 
 ### [MSQ-S2-U6-CARDS] Build his round-3 answers on Admin → Users — **round 4 answered 5 Dec 26: D3304 (85, as built), D3226 (88, as built); D3305 (86: Filter ticks that hide everyone in a group pressed from another Admin page go) TO BUILD; D3225 (87) on [ASKCARD-TAP-OUTSIDE]** (3 Dec 26, chat 238 — D3222, D3166–D3170) — OPEN
 

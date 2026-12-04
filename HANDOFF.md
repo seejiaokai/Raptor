@@ -22,6 +22,14 @@ the later merge keeps both (D78).
 ## Now
 <!-- now:claude/msq-s2-u6d-252 -->
 ### CHAT 276 — 4 DEC 26 (Fable 5.2, high) — the read's two fixes (`212d2c777`) RE-WALKED, both hold; then READ on his "Yes R4" (D3291, spent) by GPT-6 Astra and a fresh Opus, each blind: NO FAULT in either; this branch, S2 and the batch pushed level; OPEN: his look with the batch, his answer on the reading R-A and on chat 275's three points — chat 275's, 272's, 270's, 266's and 260's parts kept below — verify before use
+- **AND A NEW RULING, 4 Dec, late — D3293, his "A" (typed to chat 276): on Admin → Users, switching squadron with the
+  picker clears the Filter's ticks and the search box** — his own idea ("it's a new page"); today both carry over a
+  pick (the builder's choice). **TO BUILD by a fresh chat, drawn for him before and after first:** OUTSTANDING
+  `[USERS-SWITCH-CLEARS-FILTER]` has what, where and the one open reading (only that page's filter). Its page line is
+  one clause on the People & accounts page's filter line, written with the coordinator told (the page is paused for
+  his D3000 rewrite; the next bring-in of `main` lays the clause onto the reworded page, as D3289's). With it the
+  coordinator's range D3286–D3293 is used up. STILL HIS TO ANSWER: chat 275's three points (explained to him again by
+  chat 276 — "points 1–3 fine", or one to change), and his look at the batch.
 - **LAST, 4 Dec, late — HIS ANSWER ON R-A: "Ok A" (typed to chat 276), recorded D3292:** keep as built — a press on the
   OIL question, the medical clash, the upchit summary or the document question in front of ANY question card is that
   question's, one press, the card behind closing as its Cancel. Nothing to build. On the screen-design page (its limit
