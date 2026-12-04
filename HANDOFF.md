@@ -48,8 +48,14 @@ the later merge keeps both (D78).
   commit after it by his standing D2148, each to name to him — How we work 44,900 → 46,500, scheduler 140,500 → 141,000,
   OIL 18,200 → 18,300, design 22,900 → 23,200; the batch's D3221 (his 98% words, the same as main's D3191) archived as
   replaced; skill notes 1162, 1167, 1174 of this branch renumbered 1195–1197. Pushed to this branch, S2 and the batch;
-  **what is left of (c): read pull request 826's run on the pushed commit and fix a red check.** The notes below are how
-  it was done.
+  **pull request 826's run on `3c5efe733` is GREEN (27 pass, 2 skipped — read 4 Dec, ~21:00); (c) is closed.** The notes
+  below are how it was done.
+- **PAUSE from the coordinator (chat 269, 4 Dec, ~21:00) — his D3000 has started:** a Fable chat rewords the rulings
+  pages on its own branch from `main`, the scheduler's first, then the Leave War's, then People & accounts'. **Until the
+  coordinator says each page's rewrite has merged, add or change NO line on `.claude/rules/decisions/scheduler.md`,
+  `leave-war.md`, `people-accounts.md`.** A ruling recorded meanwhile — his answers to R1, F37, A44, R2, R3 (D3286–D3293)
+  included — goes in its full row as usual; its page line is PARKED HERE, in this block, and written onto the reworded
+  page after `main` is next brought in. Parked page lines so far: none.
 - **(c), as it was done — step 1, a renumber, BEFORE the merge (D78):** four numbers are used for different rulings on `main`
   and on this batch (checked 4 Dec against `origin/main`; base `cf992d264`). The batch's own four take the numbers the
   coordinator gave (chat 269, checked unused on every remote branch): **D3126 → D3302** (chat 235, card 70 — the four
