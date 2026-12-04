@@ -6,6 +6,7 @@ document check, and the rewording of the recording steps — the head of `DECISI
 page, on his "Q1 A" (§4): that part (the lines already
 on the pages for unbuilt work, the chains restated) waits for the batch. Branch `claude/rules-homes-255`, cut from
 `claude/docs-pictures-234`; live only on his "merge live", and only after pull request 882.
+**LIVE 4 Dec 26:** pull request 887, merged by chat 259 on his "merge live", `main` brought in first; the batch part (§4) is still to do.
 
 ## 1. What changes for a chat that records a ruling
 
