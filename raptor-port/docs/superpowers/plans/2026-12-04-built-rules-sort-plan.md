@@ -5,7 +5,11 @@ His D3306 ("A", 4 Dec 26), filed as [RULES-PAGES-TIGHTEN]: the whole-page reword
 stated on a page is sorted against the tests that name it. Held whole, its line leaves for the "Built, held by tests"
 line; needing more tests, they are written and then it leaves; one no test can hold stays. No rule dropped or changed.
 **Put to him 4 Dec 26; his answer the same day, "Yes, go ahead" — D3307: the first batch (§4), the Insights rules of
-the scheduler's page, end to end, then a report to him before anything larger. Nothing of it is begun yet.**
+the scheduler's page, end to end, then a report to him before anything larger. The first batch was run on the night
+of 4–5 Dec 26 by chat A279 — 7 of the 16 lines leave, 1.00% of the page; its measured result, what stays and why,
+and what must come before a second batch are in the backlog item [RULES-PAGES-TIGHTEN]. Where this plan's figures
+differ from that item's (§1's estimates, the pilot's "3 or 4 lines held already"), the item's are the measured
+ones.**
 
 Version 2 follows the red team of version 1 by Astra and a fresh Opus, each blind to the other (one round each): the
 brief and both reports are `raptor-port/docs/superpowers/briefs/2026-12-04-built-rules-sort-plan-redteam-{brief,astra,opus}.md`;
