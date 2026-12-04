@@ -45,7 +45,8 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
 /* every question card: this file's, and the input window's own ✕ card */
 const QUESTION_CARD = '.askcard, .inped-xask'
 /* a question that BLOCKS, standing in front of the form and of every card: the OIL question, the upchit summary, the
-   medical clash, the document ask (the input window's `sheets`) */
+   medical clash, the document ask (the input window's `sheets`, and the same four wherever else the app opens them —
+   his D3292, 4 Dec 26: a press on one of these in front of ANY question card is that question's, one press, never two) */
 const BLOCKING_QUESTION = '.upconf-pop'
 /* what a press makes after its down */
 const REST = ['pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'auxclick', 'dblclick', 'contextmenu'] as const

@@ -22,6 +22,12 @@ the later merge keeps both (D78).
 ## Now
 <!-- now:claude/msq-s2-u6d-252 -->
 ### CHAT 276 — 4 DEC 26 (Fable 5.2, high) — the read's two fixes (`212d2c777`) RE-WALKED, both hold; then READ on his "Yes R4" (D3291, spent) by GPT-6 Astra and a fresh Opus, each blind: NO FAULT in either; this branch, S2 and the batch pushed level; OPEN: his look with the batch, his answer on the reading R-A and on chat 275's three points — chat 275's, 272's, 270's, 266's and 260's parts kept below — verify before use
+- **LAST, 4 Dec, late — HIS ANSWER ON R-A: "Ok A" (typed to chat 276), recorded D3292:** keep as built — a press on the
+  OIL question, the medical clash, the upchit summary or the document question in front of ANY question card is that
+  question's, one press, the card behind closing as its Cancel. Nothing to build. On the screen-design page (its limit
+  raised 23,600 → 24,000 in its own commit, his standing D2148 — named to him), D3286's row marked narrowed, the code's
+  comment citing it. R-A below is therefore CLOSED; what is left for him is chat 275's three points and his look at the
+  batch. D3293 is the one number of the coordinator's range still unused.
 - **AFTER the lines below were written (the same evening) — the read he called:** his *"Yes R4"* was typed in the
   coordinator's chat and read there at its source, recorded D3291, then spent. One brief for both readers
   (`raptor-port/docs/superpowers/briefs/2026-12-05-msq-s2-u6d-r4-read-brief.md`), each in its own exported copy of
