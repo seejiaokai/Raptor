@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-/* EACH CHANGED LINE INSIDE THE TRAFFIC WINDOW WEARS ITS AMENDMENT'S MARK — his D3278 (4 Dec 26, "Go" on the drawing page
-   https://claude.ai/artifact/HtoiLoikgpopSF5s4k8ZUK, restating D3277). Pinned through the real App and the real window,
+/* EACH CHANGED LINE INSIDE THE TRAFFIC WINDOW WEARS ITS AMENDMENT'S MARK — his D3279 (4 Dec 26, restating D3278, his "Go"
+   on the drawing page https://claude.ai/artifact/HtoiLoikgpopSF5s4k8ZUK; a removed line a dot in the gap it left). Pinned through the real App and the real window,
    the lines put on with the window's own controls (Add row, typing a line and leaving it, ✕), the day published as a
    scheduler publishes it. The drawing's Monday:
      the Original  T, F, K, H          (transport, fighters, tanker, helo)
@@ -297,5 +297,25 @@ describe('[AL-MARK-GAPS] traffic — each changed line inside the Traffic window
     expect(runs('#airBody .airview > .trgone')).toEqual(['0', '1r'])
     await closeAir()
     await act(async () => { toggleViewWork(MON, false); notify() })
+  })
+  /* the round 2 code read's F4 (chat 281, 5 Dec 26): M15's commit changes a mark but never moves the dots, so the in-place
+     re-lay that takes a run out and puts it back between other rows (trPaintInPlace, its run places) was never reached */
+  it('M16 — a commit that moves a run of two dots re-lays them in place, the run places kept (D3279)', async () => {
+    const tg = flyWave(WED)
+    /* M9 may already have published Wednesday: the four lines then go out as its next amendment, so they are the issued
+       list either way and the two removals below are the waiting ones */
+    const out = (dayVersions(WED) as any[]).some(v => v !== 'live')
+    await setLines(WED, tg, ['A', 'B', 'C', 'D']); await publish(WED, !out)
+    await removeLine(WED, tg, 3); await removeLine(WED, tg, 2)
+    await asAdmin(); await goPage('editsched'); await openAir('eWeek', WED, tg)
+    const runs = () => $$('#airBody > .trgone').map(g => `${g.style.getPropertyValue('--trk')}${g.classList.contains('trrun') ? 'r' : ''}`)
+    const order = () => [...$('#airBody')!.children].map(c => (c.classList.contains('trgone') ? '-' : '|')).join('')
+    expect(order(), 'two waiting dots at the foot').toBe('||--'); expect(runs()).toEqual(['0', '1r'])
+    const box0 = $('#airBody [data-airi="0"]')
+    await typeLine(1, 'D')
+    expect(order(), 'the two dots now stand between A and D').toBe('|--|')
+    expect(runs(), 'their run places re-laid in place').toEqual(['0', '1r'])
+    expect($('#airBody [data-airi="0"]'), 'the boxes were never rewritten').toBe(box0)
+    await closeAir()
   })
 })

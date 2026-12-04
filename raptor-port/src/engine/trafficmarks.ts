@@ -1,7 +1,9 @@
-/* WHICH AMENDMENT CHANGED EACH LINE OF A WAVE'S TRAFFIC — his D3278 (4 Dec 26, "Go" on the drawing; restating D3277).
+/* WHICH AMENDMENT CHANGED EACH LINE OF A WAVE'S TRAFFIC — his D3279 (4 Dec 26, restating D3278, his "Go" on the drawing).
    Inside a wave's Traffic window each line an amendment changed wears that amendment's colour and underline, as a changed
-   word does anywhere on the day; a line it removed keeps its place with the short deleted mark, then the older dot, until
-   a later amendment puts a line there; on every page and look that shows the window; none on a draft day or a saved plan.
+   word does anywhere on the day; a line it removed is a dot in the gap it left (Modals.tsx draws it), its place kept
+   here between the rows until a later step puts a line between the same two neighbours (whether that should take the
+   dot's place is put to him — his look's card H); on every page and look that shows the window; none on a draft day or
+   a saved plan.
 
    WHY IT IS WORKED OUT HERE AND NOT STORED. A wave's traffic is ONE key in the book of marks (`tr:<day>.<wave>`, the whole
    list as its before and after), so the book can mark the Traffic button (D2976, D3014) but cannot say which line changed.

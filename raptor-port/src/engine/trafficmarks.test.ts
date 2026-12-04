@@ -1,6 +1,7 @@
-/* ONE STEP OF A WAVE'S TRAFFIC HISTORY (his D3278, 4 Dec 26 — the five readings on the drawing page, settled by his go):
-   (1) a line whose words were edited is CHANGED, never removed + added; (2) a removed line keeps its place with the
-   step's mark until a later step puts a line there (that line then wears the later mark); a carried line keeps the
+/* ONE STEP OF A WAVE'S TRAFFIC HISTORY (his D3279, 4 Dec 26, restating D3278 — the five readings, settled by his go):
+   (1) a line whose words were edited is CHANGED, never removed + added; (2) a removed line keeps its place among the
+   rows, with the step's mark (drawn as a dot in the gap, D3279), until a later step puts a line between the same two
+   neighbours (that line then wears the later mark — his look's card H asks whether it should); a carried line keeps the
    amendment that last changed it. Pure — the version reading around it is pinned through the real window in
    ui/traffic-marks.test.tsx. The readers' cases (chat 268's plan red team: the fresh Opus M1, S1–S3; Astra F2, F4) each
    have a test here; the cases a comparison of kept versions cannot tell apart (a swap of two lines' words, two equal

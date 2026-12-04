@@ -40,9 +40,14 @@ describe('[AL-MARK-GAPS] a removed traffic line is a dot in the gap it left (D32
      carries data-aln and never data-alc — engine/trafficmarks.ts trMarkAttr) cannot match. */
   it('a waiting dot is never painted filled: no rule that fills a removed line\'s dot can match a waiting one (D3279)', () => {
     const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(m => ({ sel: m[1]!.trim(), body: m[2]! }))
-    const fills = rules.filter(r => r.sel.includes('trgone') && /background:var\(--alc\)/.test(r.body))
+    /* any background on a removed line's element but `transparent`, by `background` or `background-color`, in any
+       selector shape (the round 2 code read's F2: a test by substring let both back in) — only the issued mark's own
+       rule may fill, and it ends in span[data-alc], which a waiting dot never matches */
+    const fills = rules.filter(r => r.sel.includes('trgone') &&
+      [...r.body.matchAll(/(?:^|;)\s*background(?:-color)?\s*:\s*([^;]+)/g)].some(m => m[1]!.trim() !== 'transparent'))
     expect(fills.length, 'a removed line\'s dot is filled somewhere').toBeGreaterThan(0)
-    for (const r of fills) expect(r.sel, `this rule fills the dot: ${r.sel}`).not.toContain('data-aln')
+    for (const r of fills) for (const one of r.sel.split(','))
+      expect(one.trim(), `this rule fills the dot: ${r.sel}`).toMatch(/span\[data-alc\]$/)
   })
   it('a hollow ring while the removal waits, filled once its amendment is out', () => {
     const r = rule('#airBody .trgone > span[data-aln]')

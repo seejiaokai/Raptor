@@ -9,7 +9,7 @@
    IDEA: the app's own dark Traffic window, pictures straight from the built app.
    PICTURE: each card's real window crop, the place ringed in cyan.
    COLOUR and TYPE: the app's dark ground, its cyan; system sans.
-   LAYOUT: one column, summary on top, one card per letter. */
+   LAYOUT: one column, summary on top, one card per letter, each choice a box of its own. */
 :root{color-scheme:dark;--bg:#0e1116;--card:#161b22;--ink:#e8edf2;--mute:#9aa6b2;--line:#2a313a;--cy:#38c6e8;
   --al1:#f2e93a;--al2:#f08a3c;--al3:#4fe0b0}
 *{box-sizing:border-box;min-width:0}
@@ -23,6 +23,7 @@ h1{font-size:30px;line-height:1.1;margin:0 0 6px;text-wrap:balance}
 .now li{padding:7px 0;border-top:1px solid var(--line)}
 .now li:first-child{border-top:0}
 .now a{color:var(--ink);text-decoration:none}
+.new{display:inline-block;font-size:12px;font-weight:700;color:#0e1116;background:var(--al1);border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:2px}
 .tag{display:inline-block;min-width:30px;text-align:center;font-weight:700;color:#0e1116;background:var(--cy);border-radius:7px;padding:0 6px;margin-right:8px}
 .rec{color:var(--cy);font-weight:600}
 .key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:22px}
@@ -30,7 +31,10 @@ h1{font-size:30px;line-height:1.1;margin:0 0 6px;text-wrap:balance}
 .u{text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .sol{text-decoration-style:solid}.dot{text-decoration-style:dotted}
 .c1{color:var(--al1);text-decoration-color:var(--al1)}.c2{color:var(--al2);text-decoration-color:var(--al2)}.c3{color:var(--al3);text-decoration-color:var(--al3)}
-.gone{display:inline-block;width:26px;border-bottom:2px dotted var(--al1);vertical-align:middle}
+.d{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:1px}
+.d.f1{background:var(--al1)}.d.r1{border:2px solid var(--al1)}
+.built{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:18px;color:var(--mute)}
+.built b{color:var(--ink)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 18px;scroll-margin-top:12px}
 .card h2{font-size:20px;line-height:1.25;margin:0 0 10px;text-wrap:balance}
 .card p{margin:0 0 8px}
@@ -42,130 +46,105 @@ figure{margin:0}
 .ring{position:absolute;border:3px solid var(--cy);border-radius:10px}
 .ring.dash{border-style:dashed;border-color:#ffffffb0}
 figcaption{font-size:14px;color:var(--mute);margin-top:6px}
-.choice{border-top:1px solid var(--line);padding:8px 0 0;margin-top:6px}
-.choice p{margin:0 0 6px}
+.choice{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 0}
+.choice h3{font-size:16px;margin:0 0 4px;font-weight:600}
+.choice p{margin:0;color:var(--mute)}
+.choice .pics{margin:8px 0 0}
+.note{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
 </style>
 </head>
 <body>
 <main>
 <h1>Traffic window: how removed and changed lines are marked</h1>
-<p class="sub">Seven small questions, each from the app as built today on an iPhone-size screen (the desktop looks the same). Every example: Saber (scheduler) editing WAVE 2's traffic on a day already published.</p>
+<p class="sub">Five small questions, each shown on the app as built today, iPhone size (the desktop looks the same). Every example: Saber, the scheduler, changing WAVE 2's traffic on a day already published. This happens whenever traffic changes after the programme is out, a few times a week.</p>
 
 <section class="now">
 <h2>Look at now, newest first</h2>
 <ol>
-<li><a href="#g"><span class="tag">G</span>New, your idea: a removed line becomes a small dot between the lines. <span class="rec">Recommend: take it. It answers A and E.</span></a></li>
-<li><a href="#e"><span class="tag">E</span>Pressing ✕ makes every line shift 4 pixels. <span class="rec">Recommend: make the removed line's row the same height, so nothing moves.</span></a></li>
-<li><a href="#a"><span class="tag">A</span>A removed line keeps its place; Add row adds at the bottom. <span class="rec">Recommend: keep.</span></a></li>
+<li><a href="#h"><span class="tag">H</span>A removed line typed back where it was: the dot goes and the line shows as put back. <span class="new">NEW</span> <span class="rec">Recommend: keep.</span></a></li>
+<li><a href="#c"><span class="tag">C</span>Remove a line, then change the line under it: the dot jumps one gap down. <span class="new">NEW CASE</span> <span class="rec">Recommend: match each changed line to the most alike old line.</span></a></li>
 <li><a href="#b"><span class="tag">B</span>Removed and added in the same amendment shows as one changed line. <span class="rec">Recommend: keep.</span></a></li>
-<li><a href="#c"><span class="tag">C</span>With a swap or two identical lines, the mark can sit one row away. <span class="rec">Recommend: keep.</span></a></li>
-<li><a href="#d"><span class="tag">D</span>"No traffic booked." stays under the removed places. <span class="rec">Recommend: keep.</span></a></li>
+<li><a href="#d"><span class="tag">D</span>With every line removed, "No traffic booked." stays under the dots. <span class="rec">Recommend: keep.</span></a></li>
 <li><a href="#f"><span class="tag">F</span>A line typed back to its original words still shows as changed. <span class="rec">Recommend: keep.</span></a></li>
 </ol>
 </section>
+
+<div class="built"><b>Your dot (G) is built.</b> A removed line closes up like any deleted line and leaves a small dot in its amendment's colour in the gap: a hollow ring <span class="d r1"></span> while waiting, filled <span class="d f1"></span> once it goes out. Questions A and E fell away with it. Every picture below is the built app.</div>
 
 <div class="key"><span><b>Colours, as the day's key:</b></span>
 <span class="c1">AL1 lemon</span><span class="c2">AL2 orange</span><span class="c3">AL3 mint</span>
 <span><span class="u sol">solid line</span> = the newest amendment out</span>
 <span><span class="u dot">dotted line</span> = waiting to go out</span>
 <span>colour only = an older amendment</span>
-<span><span class="gone"></span> short line, no words = a line removed there</span></div>
+<span><span class="d r1"></span> ring = a line removed, waiting · <span class="d f1"></span> dot = removed, out</span></div>
 
-<article class="card" id="g">
-<h2><span class="tag">G</span>Your idea: a removed line becomes a dot between the lines?</h2>
-<p><span class="lbl">Example:</span> the HELO went out removed in AL1; now Saber presses ✕ on the TANKER.</p>
-<p><span class="lbl">Drawn on the real app:</span> a removed line closes up like any deleted line, and a small dot in its amendment's colour sits in the gap where it was: a hollow ring while waiting, filled once it goes out. Two removed lines in one gap sit side by side. In the read-only list the dot has a thin row of its own.</p>
+<article class="card" id="h">
+<h2><span class="tag">H</span>A removed line typed back where it was: should its dot go?</h2>
+<p><span class="lbl">When:</span> AL1 removed the HELO, between the FIGHTER and the TANKER. A day later the helo is back on, so Saber types the HELO into the TANKER's box and adds the TANKER again with Add row.</p>
+<p><span class="lbl">Today:</span> the HELO is back in its old place, marked orange and waiting for AL2, and the lemon dot is gone. A look back at AL1 still shows AL1's dot.</p>
 <div class="pics">
-<figure><div class="shot"><img src="dot/dot-2-close-P.png" alt="Typing list, close up: a hollow mint ring and a filled lemon dot side by side in the gap between the fighter and trainer lines"><span class="ring" style="left:10.8%;top:37%;width:12.5%;height:23.6%"></span></div><figcaption>Editing, close up: between FIGHTER and TRAINER, the TANKER waiting (hollow mint) and the HELO out in AL1 (lemon).</figcaption></figure>
-<figure><div class="shot"><img src="dot/dot-3-close-P.png" alt="View-only list, close up: a lemon dot on a thin row between the tanker and trainer lines"><span class="ring" style="left:7.6%;top:47%;width:8.3%;height:27%"></span></div><figcaption>View-only, close up: the HELO's dot between TANKER and TRAINER.</figcaption></figure>
+<figure><div class="shot"><img src="img2/c4a-helo-out-in-al1-P.png" alt="AL1 out: a lemon dot between the fighter and the tanker"><span class="ring" style="left:10.9%;top:45.8%;width:4.5%;height:8%"></span></div><figcaption>Before: AL1's dot where the HELO was.</figcaption></figure>
+<figure><div class="shot"><img src="img2/c4b-helo-typed-back-P.png" alt="The helo back between fighter and tanker, orange dotted, no dot"><span class="ring" style="left:10.5%;top:44%;width:74.7%;height:11.6%"></span></div><figcaption>After: the HELO back in its place, waiting for AL2. The dot is gone.</figcaption></figure>
 </div>
-<p><span class="lbl">What it changes:</span> A goes away (no place to fill). E goes away too: there is no taller row, and the list closes up on ✕ as any list does, the window shrinking by one line. D becomes three dots, then "No traffic booked." C stays: a dot can sit one gap from the line pressed. Traffic would be the one place on the day where a removed thing is a dot rather than the short line.</p>
-<div class="choice">
-<p><span class="tag">A</span><span class="rec">Recommended:</span> take the dot as drawn: a cleaner list that still shows what was removed.</p>
-<p><span class="tag">B</span>Keep a full row for each removed line, and answer A and E.</p>
-</div>
+<div class="choice"><h3><span class="tag">A</span><span class="rec">Recommended:</span> keep: the line back in its place, marked as AL2's</h3><p>The window shows what the list is now and who put the helo back. AL1's removal still shows on a look back at AL1.</p></div>
+<div class="choice"><h3><span class="tag">B</span>Keep AL1's dot and show the HELO as added beside it</h3><p>Both stay on the window, the dot and the orange line, one above the other.</p></div>
 </article>
 
-<article class="card" id="e">
-<h2><span class="tag">E</span>When you press ✕ on a line, should the other lines move?</h2>
-<p><span class="lbl">Example:</span> Saber presses ✕ on the TANKER, the third line.</p>
-<p><span class="lbl">Today:</span> the removed line's row is drawn taller than a typed line, as in the approved drawing, so the window grows 8 pixels and stays centred: the lines above the press move up 4 pixels, and the TRAINER, Add row and Done move down 4. A quick second tap can land a little off.</p>
+<article class="card" id="c">
+<h2><span class="tag">C</span>When the app can't tell which line was changed, which one is marked?</h2>
+<p><span class="lbl">Why it happens:</span> the app keeps each version's list of lines, not which box was typed in. When two different changes would leave the same list, it has to guess.</p>
+<p><span class="lbl">New case, found by both walkers (likely to happen often):</span> the HELO is removed, then the TANKER under its dot is re-timed, 1100H to 1130H, before AL1 goes out.</p>
+<p><span class="lbl">Today:</span> the dot jumps from above the TANKER to below it. It reads as "the helo was changed into the tanker's new words, and the tanker was removed". The list that goes out is right.</p>
 <div class="pics">
-<figure><div class="shot"><img src="img/e1-before-x.png" alt="Traffic window before pressing the cross on the tanker line"><span class="ring" style="left:5.5%;top:84.3%;width:38%;height:10.2%"></span></div><figcaption>Before ✕ on the TANKER.</figcaption></figure>
-<figure><div class="shot"><img src="img/e2-after-x.png" alt="Traffic window after pressing the cross: the tanker's row is a short dotted mark and the rows below sit lower"><span class="ring" style="left:5.5%;top:84.7%;width:38%;height:10%"></span></div><figcaption>After: the TANKER's place is the mint dotted mark; the window is 8 pixels taller.</figcaption></figure>
+<figure><div class="shot"><img src="img2/c3a-helo-x-P.png" alt="The helo removed: a lemon ring between fighter and tanker"><span class="ring" style="left:10.9%;top:39.7%;width:4.5%;height:6.9%"></span></div><figcaption>After ✕ on the HELO: the ring where it was.</figcaption></figure>
+<figure><div class="shot"><img src="img2/c3b-tanker-retimed-P.png" alt="Tanker re-timed: the ring now below the tanker"><span class="ring dash" style="left:10.9%;top:39.7%;width:4.5%;height:6.9%"></span><span class="ring" style="left:10.9%;top:53%;width:4.5%;height:6.9%"></span></div><figcaption>After re-timing the TANKER. Dashed: where the HELO was. Cyan: where the ring is now.</figcaption></figure>
 </div>
-<div class="choice">
-<p><span class="tag">A</span><span class="rec">Recommended:</span> make the removed line's row the same height as a typed line, so nothing near your finger moves. A small change from the drawing.</p>
-<p><span class="tag">B</span>Keep it as drawn, with the taller row and the small shift.</p>
-</div>
-</article>
-
-<article class="card" id="a">
-<h2><span class="tag">A</span>When a line is removed, should a new line fill its place?</h2>
-<p><span class="lbl">Example:</span> Saber removes the FIGHTER line (second of four), then presses Add row and types the TRAINER line.</p>
-<p><span class="lbl">Today:</span> the FIGHTER's place stays in row 2, dotted; the TRAINER goes to the bottom.</p>
+<p><span class="lbl">Also in this question, rarer (unchanged since you last saw it):</span> a swap of two lines' words shows one line added and a ring at the bottom; with two identical TANKER lines, ✕ on the first puts the ring after the second.</p>
 <div class="pics">
-<figure><div class="shot"><img src="img/a1-middle-x-then-add-row.png" alt="The removed fighter line's place in row 2, the new trainer line at the bottom"><span class="ring" style="left:4.9%;top:36.2%;width:16.5%;height:6.9%"></span><span class="ring" style="left:4.9%;top:66.9%;width:80.6%;height:9.4%"></span></div><figcaption>Row 2: the FIGHTER's place. Bottom: the new TRAINER, waiting for AL1.</figcaption></figure>
+<figure><div class="shot"><img src="img2/c1-swap-P.png" alt="Swap: BBB marked at the top, a ring at the bottom"><span class="ring" style="left:10.5%;top:35.4%;width:74.7%;height:13.4%"></span><span class="ring" style="left:10.9%;top:61.1%;width:4.5%;height:8%"></span></div><figcaption>The swap.</figcaption></figure>
+<figure><div class="shot"><img src="img2/c2-equal-first-tanker-x-P.png" alt="Two tankers, the first removed: the ring after the remaining tanker"><span class="ring dash" style="left:10.9%;top:46.8%;width:4.5%;height:6.1%"></span><span class="ring" style="left:10.9%;top:58.5%;width:4.5%;height:6.1%"></span></div><figcaption>Dashed: where ✕ was pressed. Cyan: where the ring shows.</figcaption></figure>
 </div>
-<div class="choice">
-<p><span class="tag">A</span><span class="rec">Recommended:</span> keep, as drawn: Add row always adds at the bottom, and the removed place shows what went.</p>
-<p><span class="tag">B</span>Put the new line into the removed place.</p>
-</div>
+<div class="choice"><h3><span class="tag">A</span><span class="rec">Recommended:</span> match each changed line to the most alike old line</h3><p>The re-timed TANKER is matched to the old TANKER, so the ring stays where the HELO was, as in the first picture. The swap and the identical lines stay as they are. A small change to how the app matches lines; nothing new is saved.</p></div>
+<div class="choice"><h3><span class="tag">B</span>Keep as built: lines matched in order</h3><p>The ring can sit one gap away from where the line was removed whenever the line next to it is also changed.</p></div>
+<div class="choice"><h3><span class="tag">C</span>Mark exactly the box typed in or pressed</h3><p>Always right, but the app would have to save which box held each line, which it does not do today. A larger change.</p></div>
 </article>
 
 <article class="card" id="b">
 <h2><span class="tag">B</span>Removed then added in one amendment: one change, or two?</h2>
-<p><span class="lbl">Example:</span> Saber removes the HELO (the last line), presses Add row and types the TRAINER.</p>
-<p><span class="lbl">Today:</span> if both go out in AL1, the window shows one changed line, the TRAINER in the HELO's row. If the removal went out in AL1 and the TRAINER in AL2, it shows the HELO's place and an added TRAINER.</p>
+<p><span class="lbl">When:</span> the HELO is cancelled and a TRAINER booked instead. Saber presses ✕ on the HELO (the last line), then Add row and types the TRAINER.</p>
+<p><span class="lbl">Today:</span> if both go out in AL1, the window shows one changed line: the TRAINER in the HELO's place. If the removal went out in AL1 and the TRAINER in AL2, it shows AL1's dot and the TRAINER added under it.</p>
 <div class="pics">
-<figure><div class="shot"><img src="img/b1-one-amendment.png" alt="One amendment: the trainer line marked as one changed line in the helo's row"><span class="ring" style="left:4.9%;top:62%;width:80.6%;height:11%"></span></div><figcaption>Same amendment: one changed line (waiting, AL1).</figcaption></figure>
-<figure><div class="shot"><img src="img/b2-two-amendments.png" alt="Two amendments: the helo's removed place in AL1 lemon, the trainer added in AL2 orange"><span class="ring" style="left:4.9%;top:57.5%;width:8.5%;height:5.5%"></span><span class="ring" style="left:4.9%;top:66.9%;width:80.6%;height:9.4%"></span></div><figcaption>Two amendments: the HELO's place (AL1) and the TRAINER added (AL2).</figcaption></figure>
+<figure><div class="shot"><img src="img2/b1-one-amendment-P.png" alt="One amendment: the trainer marked as one changed line, no dot"><span class="ring" style="left:10.5%;top:62.3%;width:74.7%;height:10.3%"></span></div><figcaption>Same amendment: one changed line, waiting for AL1.</figcaption></figure>
+<figure><div class="shot"><img src="img2/b2-two-amendments-P.png" alt="Two amendments: AL1's lemon dot, then the trainer added in AL2 orange"><span class="ring" style="left:10.9%;top:58.5%;width:4.5%;height:6.1%"></span><span class="ring" style="left:10.5%;top:64.5%;width:74.7%;height:9%"></span></div><figcaption>Two amendments: AL1's dot, then the TRAINER added in AL2.</figcaption></figure>
 </div>
-<div class="choice">
-<p><span class="tag">A</span><span class="rec">Recommended:</span> keep: the marks show what each amendment changed.</p>
-<p><span class="tag">B</span>Always show a removed place and an added line, however it went out.</p>
-</div>
-</article>
-
-<article class="card" id="c">
-<h2><span class="tag">C</span>When lines are swapped, or two lines are the same, which row is marked?</h2>
-<p><span class="lbl">Example:</span> AAA and BBB were published; Saber types BBB in the first box and AAA in the second. On another day there are two identical TANKER lines and he presses ✕ on the first.</p>
-<p><span class="lbl">Today:</span> the swap reads as BBB added at the top, AAA unchanged, and a removed place at the bottom. With the two TANKERS the removed place shows after the second one, one row below where he pressed. Editing one of two identical lines marks just that line.</p>
-<div class="pics">
-<figure><div class="shot"><img src="img/c1-swap.png" alt="Swap: BBB marked as changed in row 1, a removed place at the bottom"><span class="ring" style="left:4.9%;top:29.7%;width:80.6%;height:11.2%"></span><span class="ring" style="left:4.9%;top:59.6%;width:16.5%;height:8%"></span></div><figcaption>The swap.</figcaption></figure>
-<figure><div class="shot"><img src="img/c2-equal-first-tanker-x.png" alt="Two tanker lines, the first removed: the removed place shows in row 4, after the remaining tanker"><span class="ring dash" style="left:9.8%;top:43.9%;width:76%;height:9.4%"></span><span class="ring" style="left:4.9%;top:57.5%;width:16.5%;height:6.9%"></span></div><figcaption>Dashed: where ✕ was pressed. Cyan: where the removed place shows.</figcaption></figure>
-</div>
-<div class="choice">
-<p><span class="tag">A</span><span class="rec">Recommended:</span> keep: the list that goes out is right either way, and these cases are rare.</p>
-<p><span class="tag">B</span>Mark exactly the box that was typed in or pressed (a larger change to how lines are matched).</p>
-</div>
+<div class="choice"><h3><span class="tag">A</span><span class="rec">Recommended:</span> keep: the marks show what each amendment changed</h3><p>Inside one amendment a swap of one line for another is one change.</p></div>
+<div class="choice"><h3><span class="tag">B</span>Always show a dot and an added line</h3><p>However it went out, the removed line keeps its dot and the new one shows as added.</p></div>
 </article>
 
 <article class="card" id="d">
 <h2><span class="tag">D</span>With every line removed, should "No traffic booked." still show?</h2>
-<p><span class="lbl">Example:</span> Saber removes all three lines and AL1 goes out. Ranger (member) opens the wave's Traffic on View-only.</p>
-<p><span class="lbl">Today:</span> three removed places, then "No traffic booked." under them. Edit Schedule shows "No traffic booked yet — add a row." the same way.</p>
+<p><span class="lbl">When:</span> a wave's traffic is all cancelled. Saber removes all three lines and AL1 goes out. Ranger, a member, opens the wave's Traffic on View-only.</p>
+<p><span class="lbl">Today:</span> three dots, then "No traffic booked." under them. On Edit Schedule, before it goes out, three rings and "No traffic booked yet — add a row."</p>
 <div class="pics">
-<figure><div class="shot"><img src="img/d2-all-removed-view-only.png" alt="Three removed places, then the words No traffic booked"><span class="ring" style="left:5%;top:77%;width:40%;height:11%"></span></div><figcaption>View-only after AL1.</figcaption></figure>
+<figure><div class="shot"><img src="img2/d2-all-removed-view-only-P.png" alt="Three lemon dots, then No traffic booked"><span class="ring" style="left:5%;top:52%;width:40%;height:36%"></span></div><figcaption>View-only after AL1.</figcaption></figure>
+<figure><div class="shot"><img src="img2/d1-all-removed-typing-P.png" alt="Three lemon rings, then No traffic booked yet, add a row"><span class="ring" style="left:5%;top:39%;width:52%;height:22%"></span></div><figcaption>Edit Schedule, waiting for AL1.</figcaption></figure>
 </div>
-<div class="choice">
-<p><span class="tag">A</span><span class="rec">Recommended:</span> keep: the words are true, nothing is booked.</p>
-<p><span class="tag">B</span>Hide the words while removed places show (drawn for you first).</p>
-</div>
+<div class="choice"><h3><span class="tag">A</span><span class="rec">Recommended:</span> keep: the words are true, nothing is booked</h3><p>The dots say what was removed; the words say nothing is left.</p></div>
+<div class="choice"><h3><span class="tag">B</span>Hide the words while dots show</h3><p>Drawn for you first, before anything is built.</p></div>
 </article>
 
 <article class="card" id="f">
 <h2><span class="tag">F</span>A line typed back to its original words: changed, or not?</h2>
-<p><span class="lbl">Example:</span> AL1 changed the FIGHTER's times. Saber then types the original times back.</p>
-<p><span class="lbl">Today:</span> the FIGHTER shows changed, waiting for AL2, because AL2 does change it from what AL1 said.</p>
+<p><span class="lbl">When:</span> AL1 changed the FIGHTER's times (and removed the HELO). The old times turn out right after all, so Saber types them back.</p>
+<p><span class="lbl">Today:</span> the FIGHTER shows changed, waiting for AL2, because AL2 does change it from what AL1 said. AL1's dot stays.</p>
 <div class="pics">
-<figure><div class="shot"><img src="img/s13-back-to-original.png" alt="The fighter line marked orange dotted, waiting for AL2"><span class="ring" style="left:4.9%;top:44%;width:80.6%;height:11.6%"></span></div><figcaption>Waiting for AL2.</figcaption></figure>
+<figure><div class="shot"><img src="img2/f1-back-to-original-P.png" alt="The fighter line marked orange dotted, waiting for AL2; AL1's lemon dot below it"><span class="ring" style="left:10.5%;top:44%;width:74.7%;height:11.6%"></span></div><figcaption>Waiting for AL2.</figcaption></figure>
 </div>
-<div class="choice">
-<p><span class="tag">A</span><span class="rec">Recommended:</span> keep: each mark says what that amendment changed.</p>
-<p><span class="tag">B</span>Show no mark when a line is back to its original words.</p>
-</div>
+<div class="choice"><h3><span class="tag">A</span><span class="rec">Recommended:</span> keep: each mark says what that amendment changed</h3><p>Members see that the times moved again in AL2.</p></div>
+<div class="choice"><h3><span class="tag">B</span>No mark when a line is back to its original words</h3><p>The line looks as it did before AL1.</p></div>
 </article>
+
+<p class="note">Seen while checking, no question: once both are older, an emptied box and a removed line look alike in View-only, each a small dot in AL1's colour, one on the line, one in the gap.</p>
 </main>
 </body>
 </html>

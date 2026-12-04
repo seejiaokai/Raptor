@@ -206,7 +206,7 @@ export function AirPop() {
        traffic already exists. */
     const traffic = (g.traffic || []) as any[]
     const admin = airEditable(), body = bodyRef.current!
-    /* the rows to lay out (D3278). While a box has the keys they are worked out from the list as last committed (TRWAS)
+    /* the rows to lay out (D3279). While a box has the keys they are worked out from the list as last committed (TRWAS)
        — its half-typed words are already in the list, and a removed line's place must not jump about under the caret
        as they change (the fresh Opus M3.4, Fable F2); the box's blur commits, and the next paint lays out afresh */
     const [dis, gis] = String(AIRKEY).split('|')
@@ -262,7 +262,7 @@ export function AirPop() {
      button takes no keys and the box the window takes away fires no blur, so a line typed and closed straight away — by
      Done, ✕, a tap outside, a bar button, Escape — was never committed: its words sat in the day with no change recorded
      (the Traffic button plain, no Undo step, nothing saved until another change), while the lines, worked out from the
-     day (D3278), showed it waiting. The box is let go first, so its own blur commits it (airEdit) as on a desktop. */
+     day (D3279), showed it waiting. The box is let go first, so its own blur commits it (airEdit) as on a desktop. */
   const closeAir = () => {
     const a = document.activeElement as HTMLElement | null
     if (a && bodyRef.current?.contains(a) && a.closest('[data-airi]')) a.blur()
