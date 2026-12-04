@@ -2537,3 +2537,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The change re-used marks the app already styles (colour, solid / dotted underline, an emptied place's short mark). Instead of a hand-drawn mock-up, a short browser script staged the data through the app's own test hooks, opened the real window, and rewrote only its list's markup with the attributes the build would emit — so every picture (iPhone WebKit and desktop) shows the app's real styles, fonts and spacing, and the "today" picture comes from the same run. A first try hid the line's bullet on a removed line, which made the mark read as a stray bullet; looking at the picture caught it.
 **Suggested improvement:** In the mock-up guidance, add: when the proposed look is made only of styles the app already has, draw it by staging real data and adding the would-be attributes to the live markup (no new CSS), shoot "today" and "proposed" in the same run, and crop to the part in question.
 **Principle:** A proposal built from existing styles is best drawn with those styles on the running product; it removes drift between the drawing and the build.
+
+### Observation 1193: A RECORD for an open reading swallowed a fault against the build's own stated rule
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 273, [AL-MARK-GAPS] traffic marks (D3278), the FULL bug check's walk and code reads. Numbered past this branch's highest (1192); the search of other branches' logs was refused by the worktree guard — check at merge.
+**Skill:** New skill candidate: walk-brief writing (bug-check order §7 / walk-scripts)
+**Type:** open-source
+**Phase/Area:** the walker's brief — how scenarios under an open reading are scored
+
+**Issue:** The walk brief told the walker that the swap / equal-lines convention was an open reading to RECORD, never PASS or FAIL. The walker met "the first of two equal lines edited reads as a line added and one removed" and recorded it. A blind code reader later showed it broke the build's own stated rule (an old line left unmatched only when it must be) and a settled reading (an edited line is changed) — a must-fix that had sat in the walk's RECORD column.
+**Suggested improvement:** In the brief, an open reading's scenarios still get two checks before RECORD: does the result follow the rule the build states for itself (its code comment or plan), and does it contradict any settled ruling or reading? Either fails → FAIL; only a result that follows both and differs only in the open choice is RECORD.
+**Principle:** Marking a question "for the owner to decide" should cover only the open choice itself; the scorer must still test the result against every rule that is already settled, or the open question becomes a hiding place for ordinary faults.
