@@ -44,6 +44,8 @@ the later merge keeps both (D78).
 - **Pushed** `a007bdeaf` (two commits on top of the drawing: the rulings and the page limit 48100 → 48400 under his
   standing D2148 — named to him; then the Users build). No pull request yet (the branch sits on the batch). The
   coordinator is now **C280**; told of the answers and the files the B2 pages will touch.
+- **C280 (5 Dec):** no live chat touches the B2 pages except the batch itself (pull request 826) — bring the batch in
+  before building B2, keeping both sides; chat 262's leave-kinds branch does not touch Balances today. No merge here.
 - **Next, in order:** (1) draw D3316's pages before and after on the real batch build, phone and desktop — copy
   `sw-draw.mjs`'s way (the app's own controls, the place ringed); put the plan's two readings with them (Quals' seat
   switch a filter, Balances / Days taken a view — recommended); one page for him, link to C280. (2) On his answers,
