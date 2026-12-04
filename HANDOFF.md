@@ -50,7 +50,10 @@ the later merge keeps both (D78).
   in the commit "the code check's two findings"); the Docs guard failed once on a new test file needing a line on the
   scheduler's rulings page (at its limit) — the tests moved into `e2e/lookbanner.spec.ts` instead. Push the latest
   commits once no run is in progress (the guard refuses otherwise).
-- **Questions page (drafted, not yet published):** `docs/mock/2026-12-04-banner-old-finds/index.html`, cards B1–B7 in
+- **Questions page PUBLISHED and sent to coordinator 269 (4 Dec 26, his answers awaited):**
+  https://claude.ai/artifact/CBwmunfn6HjeTwzagjqCmy — recommendations: B1–B4 A (yes), B5–B7 A (keep). Its source
+  (republish from a copy under the main folder's `raptor-port/.tmp/`, which the publish tool can read):
+  `docs/mock/2026-12-04-banner-old-finds/index.html`, cards B1–B7 in
   his short shape, pictures in its `img/` (the picture helper's script `scripts/handpass/bof271-qpics.mjs`, its notes
   `pictures.md`; L4's pair being retaken on SUNDAY, where the tab really covers rows and a banner's button — on Monday
   it covers only 5px of the day's edge). Publish with `publish_files` (index.html + img/*), then send coordinator 269
