@@ -97,8 +97,38 @@ the later merge keeps both (D78).
   from the order's "walk first", because the lock is three chats away; said in the sheet, and any fix after the walk
   gets its own narrow read**; then, with the lock, the build, the walk (Opus walkers), fixes, re-walk, the full unit
   suite; the evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md`.
-- **STATE at 04:00 (clock read 04:00:33) — THE NEWEST LINE; read it first after a compaction, then the 02:50 state
-  below for the paths:**
+- **STATE at 05:00 (clock read 04:54, the lock taken 05:00) — THE NEWEST LINE; read it first after a compaction:**
+  - **Every reader has reported; all four reads and both scenario lists are filed** under
+    `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-rest-282-{read-astra,read-opus,read-fable,read-security,scenarios-astra,scenarios-fable}.md`
+    (`6dfe14a3e`). The fresh Fable's read added: (B2, medium — PARKED for him, not built) on a bell that shows one
+    squadron, the man named on a Plan line wears no home number — his D2654 E6 says the name wears it for everyone
+    told, the later page he approved (D2731) says "no numbers at all" with one squadron: two of his rulings disagree,
+    his to settle; (B1) = the Opus reader's O1; two low faults reachable only by a hand-made command (a master-admin
+    mark on a new sign-in told only "Made an admin"; a new member sign-in given a right in one command refused whole).
+  - **FIX ROUND 1 — BUILT, on `claude/msq-b1-rest-282-fix1` at `7897f97c8`** (cut from `6dfe14a3e`; a fresh Fable in
+    the helper worktree `.claude/worktrees/agent-a9635c5996fcc1ef0`, its `node_modules` a junction; its report
+    `…/briefs/2026-12-05-msq-b1-rest-282-fix1-report.md` on that branch): seven fixes, each from its reader's proof
+    seen failing first — the grey number restored on a line from another squadron with one Show button on or none;
+    a new squadron row with no slot refused, a kept slot never taken off; a stored clash blamed on no later command;
+    no two of the 9,999 slots one colour (slots 1–8 unchanged); the master-admin mark on a new sign-in told or
+    refused; the right's line written with a new member sign-in; untrue comments. 35 test files alone, 556 green;
+    type check clean. **NOT YET MERGED into this branch** — the walk's preparer still has uncommitted files here
+    (`raptor-port/docs/file-map.md` among them); merge `origin/claude/msq-b1-rest-282-fix1` once it has committed.
+    New for him from the round: Hunter switches his own 142 off, leaving only 149 on — a 142 input naming him is
+    listed with no number; left as it stands, pinned (a question). Found, pinned, not fixed: a Redo of "new sign-in
+    and a right in one command" restores the sign-in and its line but not the right (hand-made only); with a slot
+    clash stored, the Undo of the earlier clashing squadron is refused (the database step).
+  - **RUNNING since 05:00:** (1) under the checks lock (taken by this chat, label "claude/msq-b1-rest-282 — build and
+    full unit suite (A282)"; the script releases it at its end): the build of the fix tip in the fix worktree, its
+    `dist` frozen to `D:/wt/a282-dist-7897f97c8`, the 728, the full unit suite — output in the scratchpad's
+    `gates/`. (2) The narrow read of the fix round by a fresh Opus, on `D:/rr/a282-fscen` (the fix laid on it,
+    uncommitted) — report to `reads/fix1-narrow-opus.md`. (3) The walk's preparer (below).
+  - **NEXT:** the preparer's reply → merge the fix branch here → the lock again → the six lots
+    (`node raptor-port/scripts/handpass/a282/lot*.mjs --base http://localhost:4749 --out <folder>`, the frozen build
+    of `7897f97c8` served on 4749) by Opus walkers → the host opens every deciding picture and reproduces every FAIL
+    → fixes, re-walk → the sheet's `Walk:` line → records → the morning report. The coordinator is told at each take
+    and release of the lock.
+- **STATE at 04:00 (clock read 04:00:33) — kept for its findings list:**
   - **Gates on the joined code (`72408e166`), run 03:30–03:50 under the lock (released, the coordinator told):**
     `npm run build` OK, the original's 728 / 0, the FULL unit suite 1,277 files — 20,446 passed, 0 failed (5 expected
     fail, 21 skipped, 14 todo — all older). The build is frozen at `D:/wt/a282-dist-72408e166` for the dry run.
