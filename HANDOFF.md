@@ -49,7 +49,7 @@ the later merge keeps both (D78).
 - **Open, in order (chat 266's, replacing chat 260's list below where they overlap):** (a) the built code's narrow
   re-read of `f5daa150a` by GPT-6 Astra and a fresh, blind Opus — brief `…/briefs/2026-12-05-msq-s2-u6d-reshape-read-brief.md`,
   picture-free copies at `D:/rr/u6d-266b-{astra,opus}` (handoff block and the plan-read reports taken out). **BOTH
-  STARTED 4 Dec, about 16:45 — look for their reports before starting either again:** Astra's
+  STARTED 4 Dec, 15:30 — look for their reports before starting either again:** Astra's
   `D:/rr/u6d-266b-astra-report.md` (log beside it), the Opus reader's `<this chat's scratchpad>/u6d-266b-opus-report.md`
   and its tests `D:/rr/u6d-266b-opus/raptor-port/src/ui/askcard-read-opus.test.tsx`; save them as
   `…-reshape-read-{astra,opus}.md`; each finding a failing test first; fix, re-walk what it touches. (b) Re-run
