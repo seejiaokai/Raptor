@@ -370,7 +370,9 @@ describe('W20, the cases it left out — BB standing by, B typed, a row ticked b
   it('D1043 — a standby row ticked "Flies" by hand counts, that row only: one sortie, one formation, the unticked MAIN beside it none', () => {
     const w: any = makeStandalone('sc'); add(TUE, w)
     const pm = w.formations[1]; pm.aircraft[0].p = 'bane'; pm.aircraft[2].p = 'stiff'; pm.aircraft[2].fly = true
-    const I = computeInsights()
-    expect([I.sorties, I.forms], 'the ticked row counts, and only it').toEqual([1, 1])
+    const I: any = computeInsights()
+    expect([I.sorties, I.forms], 'set-up: one sortie, one formation').toEqual([1, 1])
+    /* WHO is counted (Astra 5): the totals alone stay [1, 1] if the wrong seated row counts instead */
+    expect(I.flyers.map((p: any) => [p.id, p.n]), 'the ticked row counts, and only it: its man flies once, the unticked MAIN’s man not at all').toEqual([['stiff', 1]])
   })
 })

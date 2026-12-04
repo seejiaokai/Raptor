@@ -296,6 +296,16 @@ scenario('…its item not in the backlog and no test naming it: fails (D3243)', 
 scenario('…its item gone, a test naming the ruling: held by the test, passes (D3243)', false, c => withLook(c, { item: 'GONE', cite: false, test: true }))
 scenario('…the item named only in a code span of the backlog names nothing', true, c => { withLook(c, { cite: false }); c.edit('OUTSTANDING.md', t => t.replace('### [CHARLIE] The CHARLIE item — OPEN\n', '### [CHARLIE] The CHARLIE item — OPEN\n\nAn example, written `D7`, is no citation of the ruling at all.\n')) }, { mustSay: 'that item never names D7' })
 scenario('…another item naming the ruling is not its home', true, c => { withLook(c, { cite: false }); c.edit('OUTSTANDING.md', t => t.replace('### [BRAVO] The BRAVO item — OPEN\n', '### [BRAVO] The BRAVO item — OPEN\n\nHis D7 is spoken of here, in another job\'s item.\n')) }, { mustSay: 'that item never names D7' })
+/* THE REGISTER OF RULES HELD BY TESTS (his D3306, D3307 — 5 Dec 26). The function has its own tests; these hold the
+   WIRING: without them the call could leave docsize.mjs and every scenario above would stay green (the blind Opus read's
+   F4, chat A279 — confirmed by running this file with the call removed). One real row each: a title no test has fails
+   by name; the same row citing a live test passes. */
+const heldRow = title => c => {
+  c.write('raptor-port/docs/held-by-tests.md', ['# Built rules held by tests', '', '| Claim | Test file | Title |', '|---|---|---|', `| a claim | \`src/held.test.ts\` | \`${title}\` |`, ''].join('\n'))
+  c.write('raptor-port/src/held.test.ts', "it('here', () => {})\n")
+}
+scenario('the held-rules register naming a test title that does not exist fails, by name (D3306)', true, heldRow('gone'), { mustSay: 'no test titled "gone"' })
+scenario('…the same row naming a live test passes', false, heldRow('here'))
 /* the two blind reads' cases (4 Dec 26): what counts as the item NAMING the ruling */
 const intoCharlie = (c, text) => c.edit('OUTSTANDING.md', t => t.replace('### [CHARLIE] The CHARLIE item — OPEN\n', '### [CHARLIE] The CHARLIE item — OPEN\n\n' + text + '\n'))
 scenario('…an item naming only a range that spans the ruling does not name it (Opus 4)', true, c => { withLook(c, { cite: false }); intoCharlie(c, 'Rulings D5–D9 were read for this job, every one of them.') }, { mustSay: 'that item never names D7' })

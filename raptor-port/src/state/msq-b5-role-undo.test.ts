@@ -69,12 +69,18 @@ it('D521 D522 — blue/red tracking is each squadron\'s own: On for 142 leaves 1
   expect(bane()?.roleMix, "142 On: its Insights splits bane's bar").toEqual({ blue: 1, red: 1, unresolved: 0, standby: 0 })
   switchUnit('u149')
   expect(missionTracking(), "149 reads its own setting: Off, though 142's is On").toBe(false)
-  /* 149's own seeded week is in view (its flyers, 'fal9' first); with 149 Off none of them carries a split */
+  /* the squadron in view asserted by its id (Astra 9, Opus F12), not by which demo flyer heads its list. 149's own seeded
+     week stays in view: a week of the case's own written with 149 in view did not show in 149's Insights (tried, 5 Dec 26),
+     so the case cannot cheaply set one. What it can hold without a demo name: the week in view is not 142's (whose
+     only flyer is bane, twice — the case's own week above), it has flyers, and every one of them follows 149's setting. */
+  expect(UNIT, "guard: 149 is the squadron in view").toBe('u149')
   const off149: any = computeInsights()
-  expect(off149.flyers[0]?.id, "guard: 149's own week is in view").toBe('fal9')
+  expect(off149.flyers.length, "guard: 149's week in view has flyers").toBeGreaterThan(0)
+  expect(off149.flyers.map((p: any) => [p.id, p.n]), "guard: the week in view is not 142's").not.toEqual([['bane', 2]])
   expect(off149.flyers.filter((p: any) => p.roleMix), "149 Off: its Insights draws no split for anyone").toHaveLength(0)
   setMissionTracking(true)
   expect(computeInsights().flyers[0]?.roleMix, "149 turned On: its Insights now counts blue/red").toBeDefined()
+  expect(computeInsights().flyers.filter((p: any) => !p.roleMix), "149 turned On: every one of its flyers is counted blue/red").toHaveLength(0)
   switchUnit('u142')
   expect(missionTracking(), "back on 142: still On").toBe(true)
   setMissionTracking(false)

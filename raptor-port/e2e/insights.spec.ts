@@ -180,27 +180,57 @@ const drawn=(page:Pg,where:'Board'|'week',ids:string[])=>page.evaluate(([where,a
   const form=where==='Board'?strip:root.querySelector(`.form[data-role-formation="${a}"][data-role-day="0"]`)
   const nextForm=where==='Board'?next.closest('.sb-line'):root.querySelector(`.form[data-role-formation="${b}"][data-role-day="0"]`)
   const r=R(remarks)!,hit=document.elementFromPoint(r.cx,r.cy)
-  return {q:R(document.querySelector('.mission-role-question')),strip:R(strip),form:R(form),next:R(nextForm),remarks:r,remarksHit:hit===remarks||remarks.contains(hit),vw:innerWidth,vh:innerHeight}
+  const qe=document.querySelector('.mission-role-question'),q=R(qe),qs=qe&&getComputedStyle(qe)
+  /* Astra 7: a question kept in the layout but not drawn (hidden, see-through, no height) must not pass for one in sight */
+  const qHit=!!(q&&qe&&(()=>{const h=document.elementFromPoint(q.cx,q.cy);return h===qe||qe.contains(h)})())
+  const qShown=!!(q&&qs&&qs.visibility==='visible'&&qs.opacity==='1'&&q.bottom-q.top>=20)
+  return {q,qHit,qShown,strip:R(strip),form:R(form),next:R(nextForm),remarks:r,remarksHit:hit===remarks||remarks.contains(hit),vw:innerWidth,vh:innerHeight}
 },[where,...ids])
 for(const [name,viewport] of [['phone',{width:390,height:844}],['desktop',{width:1440,height:1000}]] as const){
   test.describe(`Held by tests — ${name}`,()=>{
     test.use({viewport,...(name==='phone'?{isMobile:true,hasTouch:true}:{})})
     for(const where of ['Board','week'] as const){
-      test(`D520 D529 the blue/red question sits below its formation's AREA strip, within the formation, above the next — ${where}`,async({page})=>{
+      test(`D520 D529 the blue/red question is drawn and sits below its formation's AREA strip, within the formation, above the next — ${where}`,async({page})=>{
         await askOnMonday(page,where);const m=await drawn(page,where,await formationIds(page))
+        expect(m.qShown,`the question is drawn: visible, opaque, a real height (${JSON.stringify(m.q)})`).toBe(true)
+        expect(m.qHit,"the thing under the question's centre is the question").toBe(true)
         expect(m.q!.top,`the question's top (${m.q!.top}) is at or below the AREA strip's bottom (${m.strip!.bottom})`).toBeGreaterThanOrEqual(m.strip!.bottom-1)
         expect(m.q!.left,'the question starts inside the formation').toBeGreaterThanOrEqual(m.form!.left-1)
         expect(m.q!.right,'the question ends inside the formation').toBeLessThanOrEqual(m.form!.right+1)
         expect(m.q!.bottom,'the question ends above the next formation').toBeLessThanOrEqual(m.next!.top+1)
       })
-      test(`D520 with the blue/red question open its formation's Remarks box is still in sight, uncovered — ${where}`,async({page})=>{
+      test(`D520 with the blue/red question drawn and open its formation's Remarks box is still in sight, uncovered — ${where}`,async({page})=>{
         await askOnMonday(page,where);const m=await drawn(page,where,await formationIds(page))
+        expect(m.qShown,`the question is drawn: visible, opaque, a real height (${JSON.stringify(m.q)})`).toBe(true)
+        expect(m.qHit,"the thing under the question's centre is the question").toBe(true)
         const inView=m.remarks.top>=0&&m.remarks.bottom<=m.vh&&m.remarks.left>=0&&m.remarks.right<=m.vw
         const overlaps=!(m.q!.bottom<=m.remarks.top||m.q!.top>=m.remarks.bottom||m.q!.right<=m.remarks.left||m.q!.left>=m.remarks.right)
         expect(inView,`the Remarks box ${JSON.stringify(m.remarks)} lies inside the ${m.vw}x${m.vh} screen`).toBe(true)
         expect(overlaps,`the question ${JSON.stringify(m.q)} does not overlap the Remarks box`).toBe(false)
         expect(m.remarksHit,"the thing under the Remarks box's centre is the Remarks box").toBe(true)
       })
+      for(const side of ['blue','red'] as const){
+        test(`D520 answering ${side==='blue'?'Blue':'Red'} removes the question's space: what sat below it moves back up to where it was — ${where}`,async({page})=>{
+          await login(page);await trackingOn(page);await go(page,'editsched')
+          if(where==='Board')await page.locator('#eWeek [data-sbday="0"]').first().click()
+          const ids=await formationIds(page)
+          /* the gap from the formation's AREA strip down to what follows it — relative, so a page scroll does not move it */
+          const gap=async()=>{const m=await drawn(page,where,ids);return m.next!.top-m.strip!.bottom}
+          const g0=await gap()
+          const field=where==='Board'?page.locator('#sbBoard [data-bfld="fr:0.0.0.0"]:visible'):page.locator('#eWeek [data-txt="fr:0.0.0.0"]')
+          await field.scrollIntoViewIfNeeded();await field.fill('DS FOR EAGLE');await field.press('Tab')
+          const q=page.locator('.mission-role-question');await expect(q,'the question opened').toHaveCount(1)
+          const qh=await q.evaluate(e=>e.getBoundingClientRect().height),g1=await gap()
+          expect(g1-g0,`the open question pushed what follows down (gap ${g0} → ${g1}, question ${qh} high)`).toBeGreaterThanOrEqual(qh-1)
+          await q.locator(`[data-role-side="${side}"]`).click();await expect(q,'the answer closes it').toHaveCount(0)
+          /* focus out of every Remarks box, so the legitimate "Change mission role" line cannot stand in its place */
+          await page.evaluate(()=>(document.activeElement as HTMLElement|null)?.blur())
+          /* back where it was AND staying there: eight readings in a row (50ms apart) within 1px of the gap before the
+             question — a space put back by a redraw a moment after the answer counts as left behind */
+          let steady=0,last=0
+          await expect.poll(async()=>{last=await gap();steady=Math.abs(last-g0)<=1?steady+1:0;return steady},{intervals:[50],timeout:5000,message:`answering ${side} removes the question's space: what follows the formation goes back to where it sat before the question and stays (gap ${g0} before)`}).toBeGreaterThanOrEqual(8)
+        })
+      }
     }
     test("D599 on Edit Schedule's week an open blue/red question waits on its day while the week moves to another day and back",async({page})=>{
       await askOnMonday(page,'week');const ids=await formationIds(page)
@@ -255,10 +285,13 @@ for(const [name,viewport] of [['short phone',{width:390,height:560}],['short des
       const all=page.locator('#insightModal [data-insights-all]');if(await all.isVisible()){await all.scrollIntoViewIfNeeded();await all.click()}
       const box=page.locator('#insightModal .modal-box')
       const read=()=>box.evaluate(e=>{const b=e.getBoundingClientRect(),h=e.querySelector('.modal-head')!.getBoundingClientRect(),x=e.querySelector('#insightClose')!,r=x.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
-        return {scrollTop:e.scrollTop,offset:r.top-b.top,top:r.top,bottom:r.bottom,headTop:h.top,headBottom:h.bottom,boxTop:b.top,own:hit===x||x.contains(hit)}})
+        return {scrollTop:e.scrollTop,offset:r.top-b.top,top:r.top,bottom:r.bottom,headTop:h.top,headBottom:h.bottom,boxTop:b.top,clientTop:e.clientTop,own:hit===x||x.contains(hit)}})
       await box.evaluate(e=>{e.scrollTop=0});const before=await read()
       await box.evaluate(e=>{e.scrollTop=e.scrollHeight});const after=await read()
       expect(after.scrollTop,'the window really scrolled').toBeGreaterThan(0)
+      /* Astra 6: the title bar sits AT the window's inside top edge (its border counted), before and after — not merely below it */
+      expect(Math.abs(before.headTop-(before.boxTop+before.clientTop)),`before the scroll the title bar is at the window's inside top edge (${before.headTop} vs ${before.boxTop+before.clientTop})`).toBeLessThanOrEqual(1)
+      expect(Math.abs(after.headTop-(after.boxTop+after.clientTop)),`after the scroll the title bar is at the window's inside top edge (${after.headTop} vs ${after.boxTop+after.clientTop})`).toBeLessThanOrEqual(1)
       expect(Math.abs(after.offset-before.offset),`the cross keeps its place from the window's top (${before.offset} before, ${after.offset} after)`).toBeLessThanOrEqual(1)
       expect(after.top>=after.headTop-0.5&&after.bottom<=after.headBottom+0.5&&after.headTop>=after.boxTop-0.5,"the cross lies inside the title bar at the window's top").toBe(true)
       expect(after.own,"a tap at the cross's centre lands on it").toBe(true)
