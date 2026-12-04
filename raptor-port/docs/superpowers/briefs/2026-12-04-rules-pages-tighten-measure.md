@@ -59,8 +59,10 @@ The other two parts the backlog item files — the look-only lines for work not 
 (D3241, D3243), and the chains of changed rulings restated (D3244) — are not in this chat's opening line and stay
 filed; under D3243's narrower test the first is smaller than the 9,800 characters measured before it.
 
-## 4. If the rewording goes on
+## 4. His answer — "A" (4 Dec 26), his D3306
 
-The trial page is ready for its two blind reads (Astra and a fresh Opus, each blind to the other — D1738). The old page
-is `main`'s; the reader's brief pairs each changed line with its old line. After the reads: fix, lower the page's limit
-in `raptor-port/scripts/docsize.mjs` (both rows) to its new size, one pull request, his "merge live".
+The rewording stops and nothing of the trial merges: the trial page was taken back off the branch the same hour (it is
+in the branch's history, commit b88e166b9, should a line of it ever be wanted). D3306 replaces the rewording ruling,
+D3000: each built rule on a page is sorted against the tests that name it, and its line leaves once a test holds it
+whole; the plan is put to him before the job starts. The pilot and the plan follow in their own files, linked from the
+backlog item.
