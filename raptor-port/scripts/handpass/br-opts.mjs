@@ -19,7 +19,10 @@ const TAGSZ = SIZE + (process.env.PW || '')
 const { b, p } = await L.world(SIZE); p._scen = 'opts'; p.size = SIZE
 /* B rearranges the banner's pieces and nothing puts them back until the page redraws, so it is drawn LAST each time
    (v1 drew C after B, on B's pieces — its C pictures were wrong) */
-const OPTS = ['now', 'C', 'B']
+/* OPTS=now,D (chat 249, his D3224 "q2 b"): D = the 8 Nov drawing's compact rows with D3175's one sentence — Back, the
+   eye and the first words on one row, the words running on under Back as ordinary text, the action button its own row
+   at the right (the reading put to him with these pictures) */
+const OPTS = process.env.OPTS ? process.env.OPTS.split(',') : ['now', 'C', 'B']
 const CSS = {
   B: `.dprev-bar{column-gap:.3em}
 .dprev-bar>.dprev-s{display:block;flex:0 1 auto;min-width:0;max-width:100%;line-height:1.4}
@@ -28,6 +31,12 @@ const CSS = {
 .dprev-bar .dprev-back{margin-right:calc(9px - .3em)}
 .dprev-bar>.dprev-restore,.dprev-bar>.dprev-switch,.dprev-bar>.dprev-acts{margin-left:auto}`,
   C: `.dprev-say{flex:1 1 26em}`,
+  D: `.dprev-bar{display:block}
+.dprev-bar>.dprev-back{display:inline-block;vertical-align:baseline;margin:0 8px 4px 0}
+.dprev-say{display:inline}.dprev-txt{display:inline}.dprev-s{display:inline}
+.dprev-say>.pveye{display:inline-block;vertical-align:-2px;margin:0 5px 0 0}
+.dprev-bar>.dprev-restore,.dprev-bar>.dprev-switch{display:block;width:max-content;margin:6px 0 0 auto}
+.dprev-bar>.dprev-acts{display:flex;width:max-content;margin:6px 0 0 auto}`,
 }
 async function apply(opt) {
   await p.evaluate(([opt, css]) => {
