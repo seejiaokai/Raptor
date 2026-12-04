@@ -3148,3 +3148,29 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** Three walk scripts were run in one background command with the build named by WALK_DIR. Two used a library that reads WALK_DIR; the third used an older library that reads F_DIST, F_BUNDLE and F_OUT and has a default for each. It ran happily on an old build from another job and wrote its pictures into that job's walk folder; its bundle check passed because the default bundle matched the default build. Caught only by reading the log's first line.
 **Suggested improvement:** In walk-scripts.md and in each walk library: no default build — a library refuses to start without its build named (and says which variable), and prints the build and output folder as its first line; a batch's command names every variable each script reads.
 **Principle:** A default that silently points at some other run's inputs turns a mistake into a plausible result; refuse instead.
+
+### Observation 1190: After a fix cascade, the reshape's plan was proven by a trial before its readers saw it — one round settled it
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 266 — the question card's press-off mechanism, where three rounds of code reads had each found new faults in the last round's fixes (numbered past 1188 and 1189, taken on other branches)
+**Skill:** bug-check order (§4a, the Claudex loop) / writing-plans
+**Type:** open-source
+**Phase/Area:** planning a reshape after repeated review findings; briefing plan readers
+
+**Issue:** Earlier rounds handed readers finished fixes and asked "is it right?"; each round came back with new edge faults. This time the plan (a) named the three things the mechanism was allowed to do that every later fault came from, and removed them; (b) turned every open finding into a failing test first; (c) ran a trial of the new shape against all pinned tests; (d) measured the browser facts the rules lean on with a throwaway probe (what a click, tap, right-click and menu key really send in two engines) instead of assuming them; (e) named its boundaries as choices. The readers' copies had the trial applied, so each wrote failing tests against it. Both readers converged on the same two faults in one round, and one offered a simpler rule that was taken.
+**Suggested improvement:** In the order's section on a reviewer's findings that keep coming back (and in the plan-writing guide): when the same mechanism has failed two reads, the next step is a plan that lists the root permissions the faults share, with (1) every open finding red as a test, (2) a trial run against the pinned tests, (3) a measured-facts table for anything resting on platform behaviour, (4) a "boundaries, decided" section, and the readers' copies carry the trial so findings arrive as failing tests.
+**Principle:** A plan that has been run and names its own boundaries gets judged as a design; a fix handed over cold gets probed for the next edge.
+
+### Observation 1191: A blind reader's copy by checkout-index was 4.2 GB; the guide's picture-free archive was 659 MB
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 266 — making exported copies for GPT-6 Astra and a fresh Opus from a lean worktree
+**Skill:** New skill candidate: reader-copy script ([CHECK-TOOLS-HARDEN] (g))
+**Type:** internal
+**Phase/Area:** exporting a commit for a blind read
+
+**Issue:** `git checkout-index -a --prefix=` from a lean worktree leaves out only the old walk pictures; every other picture in the repo came along (4.2 GB, over five minutes a copy, then a slow `git add`). `docs/codex-guide.md`'s recipe (`git archive <sha>` with the five picture excludes) gave 659 MB in well under a minute a copy, from the same worktree.
+**Suggested improvement:** The copy script, when built, uses the guide's archive-with-excludes form; until then a brief or handoff that names a read points at the guide's recipe only.
+**Principle:** Export by what the reader needs (text), not by what the checkout happens to hold.

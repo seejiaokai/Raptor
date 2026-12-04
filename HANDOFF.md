@@ -21,26 +21,47 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-s2-u6d-252 -->
-### CHAT 266 — 4 DEC 26 (Fable 5.2, high) — S2's round-4 build (his D3224, D3225): the press-off RESHAPE planned and proven by a trial; its plan with GPT-6 Astra and a fresh Opus; NOT BUILT YET — chat 260's state kept below — verify before use
+### CHAT 266 — 4 DEC 26 (Fable 5.2, high) — S2's round-4 build (his D3224, D3225): the press-off RESHAPED on a plan read first by GPT-6 Astra and a fresh Opus, BUILT (`f5daa150a`), re-walked GREEN; D3225's unwalked MUST cases walked (1 open point for him); the built code's narrow re-read NEXT — chat 260's state kept below — verify before use
 - **Chat 266 (this block's newest part; worktree `docs-pictures-234-0d3687`, `raptor-port/node_modules` a junction to the
-  main folder's, `.tmp/n244-f/worlds/` copied in, untracked):** the plan
-  `raptor-port/docs/superpowers/plans/2026-12-05-msq-s2-u6d-pressoff-reshape.md` (commit `765577c32`, pushed) — the swallow
-  on three rules (only what a pointer made is eaten, no key ever changes it; one pointer's, by its id; the next press
-  always ordinary) and the raising press read as LIVE (its own event in the same turn as the card's commit), not recent;
-  `held`, `keyed`, `lost`, `order`, `lastKeyN` gone. **In the working tree, NOT committed until the reads are settled:**
-  the trial in `src/ui/AskCard.tsx` and the new `src/ui/askcard-reshape.test.tsx` (17 cases: 10 FAIL on `3d994e76d` — O-A,
-  O-C, Astra 1 ×2, 2, 3 and four the shape adds — 7 guards). With the trial: card tests 85/85, the 22 card test files 719
-  passed. Browser facts measured in Chromium and WebKit: the plan's §4. **The plan's reads, running at the hand-over
-  point:** GPT-6 Astra (copy `D:/rr/u6d-266-astra`, report `D:/rr/u6d-266-astra-report.md`, log beside it) and a fresh,
-  blind Opus (copy `D:/rr/u6d-266-opus`, report `<scratchpad>/u6d-266-opus-report.md`); brief
-  `…/briefs/2026-12-05-msq-s2-u6d-reshape-plan-brief.md`. Their reports are to be saved as
-  `…/briefs/2026-12-05-msq-s2-u6d-reshape-plan-{astra,opus}.md`, each finding reproduced as a failing test before it
-  counts. Also running: an Opus walker writing `scripts/handpass/n260/gaps-cards.mjs` (Open item 2) on
-  `D:/wt/u6d-dist-3d994e76d`, report `<scratchpad>/gaps-cards-report.md`, pictures
-  `docs/img/handpass/2026-12-05-msq-s2-u6d/gaps-cards/` (the walk's folder fetched here by `lean-copy.mjs get`).
-  **Next:** the plan's §7 — settle the reads, commit test + code together, build, lint:changed, a new frozen build,
-  must-walk / off-walk / WebKit C1–C2 on it, gaps-cards re-run on it, a narrow re-read; then Open items 3 and 4 below.
-  Rulings: none. Left on his PC: `D:/rr/u6d-266-{astra,opus}` (4.2 GB each; unlink `raptor-port/node_modules` first).
+  main folder's, `.tmp/n244-f/worlds/` copied in, untracked; the walk's picture folder fetched by `lean-copy.mjs get`):**
+  (1) **The plan** `raptor-port/docs/superpowers/plans/2026-12-05-msq-s2-u6d-pressoff-reshape.md` — the swallow on three
+  rules (only what a pointer made is eaten, no key ever changes it; one pointer's, by its id, no click ends it; the next
+  primary press always ordinary) and the raising press read as LIVE (its own event in the turn the card is drawn; same
+  pointer kind and button), not recent; `held`, `keyed`, `lost`, `order`, `lastKeyN` gone. Browser facts measured in
+  Chromium and WebKit: its §4. (2) **The plan's reads, both BUILD WITH CHANGES, settled (its §9):** GPT-6 Astra — 3
+  findings; fresh Opus — 3 (the same two faults: a click ending the swallow early, the menu key's key-up re-arming);
+  each seen failing first by the host; reports `…/briefs/2026-12-05-msq-s2-u6d-reshape-plan-{astra,opus}.md`, brief
+  `…-reshape-plan-brief.md`. (3) **Built red first, commit `f5daa150a`:** `src/ui/AskCard.tsx`,
+  `src/ui/askcard-reshape.test.tsx` (the second re-read's O-A, O-C, Astra 1–3 and four more FAILED on `3d994e76d`; the
+  plan-read's cases failed on the first version) and `askcard-reshape-opus.test.tsx` (the reader's, whole). Card tests
+  96/96 (the 68 earlier unedited); the 23 card test files 729 passed (before the last one-line tightening); build and
+  lint:changed clean. (4) **Re-walk on the frozen build `D:/wt/u6d-dist-f5daa150a` (bundle `index-BrS0ETjU.js`): all
+  green** — must-walk 46/0, off-walk 57/0/4 not walked (as before), WebKit C1–C2 26/0
+  (`{must-r4,off-r5,off-webkit-r4}-log.txt`; the host opened `must-r4/A/M4b-phone-double-on-chip.png`: the card stays up
+  through a double tap). Jumps not re-walked (D3224's code untouched). (5) **Open item 2 DONE on `3d994e76d`, to re-run
+  on `f5daa150a`:** an Opus walker wrote `scripts/handpass/n260/gaps-cards.mjs` — Chromium 78 PASS / 2 FAIL / 7 not
+  walked, WebKit (F25, F38) 5 / 0 / 3; its report `…/briefs/2026-12-05-msq-s2-u6d-gaps-cards-walk.md` (every check, the
+  reasons not walked, how to re-run). **The 2 FAILs are one point, F37, for him (reading R1 at work, not fixed):** the
+  input window's ✕ card up, the keys moved to Add and Enter → the OIL question opens with the card still up; one press on
+  "Yes: credit HO" only closes the ✕ card, the second press picks Yes (pictures `gaps-cards/A/F37-{desktop,phone}-oil-yes-pressed.png`);
+  the two-card rule lets a press on ANOTHER QUESTION CARD act first time, but the OIL question is not one of those cards.
+  Also for him with R1: after a card is closed by pressing a text box, the box needs a second press to type (A38i).
+- **Open, in order (chat 266's, replacing chat 260's list below where they overlap):** (a) the built code's narrow
+  re-read of `f5daa150a` by GPT-6 Astra and a fresh, blind Opus — brief `…/briefs/2026-12-05-msq-s2-u6d-reshape-read-brief.md`,
+  picture-free copies READY at `D:/rr/u6d-266b-{astra,opus}` (handoff block and the plan-read reports taken out; link
+  `raptor-port/node_modules` by a PowerShell junction before starting; Astra by `docs/codex-guide.md`'s step 4; reports to
+  `…-reshape-read-{astra,opus}.md`); each finding a failing test first; fix, re-walk what it touches. (b) Re-run
+  `gaps-cards.mjs` on `D:/wt/u6d-dist-f5daa150a` (the build served inside the test browser — its report's command),
+  with both readers' ask: a second finger while the first is ON the card pressed on a seat or chip and a sheet's handle,
+  either finger lifting first, a hold past 400 ms. (c) Chat 260's items 3 and 4 below: the evidence sheet (its sources:
+  this block, chat 260's and chat 256's commit messages, the walker's report), the `Walk:` line, the walk ledger's row,
+  OUTSTANDING marked built with the two tidiness notes filed (a page-wide press tracker in the card's file beside
+  `ui/lastpress.ts`'s; two variables named `lastPress`), then the merge into S2 and the batch — tell chat 267 (the
+  coordinator, his D3270) before any merge. (d) For his look, as their own questions with pictures: R1, R2 (below) and
+  F37.
+- **Chat 266's hand-over facts:** rulings none; weekly allowance 7%; the chat 75% full when this was written. Left on his
+  PC (removable; unlink `raptor-port/node_modules` junctions first): `D:/rr/u6d-266-{astra,opus}` (4.2 GB each, the
+  plan-read copies), `D:/rr/u6d-266b-{astra,opus}`, `D:/wt/u6d-dist-f5daa150a` (keep).
 - **Chat number (chat 260's block from here):** 260 (259 was hinted to two other chats). Branch `claude/msq-s2-u6d-252`, no upstream (push by explicit
   refspec `git push origin HEAD:refs/heads/claude/msq-s2-u6d-252`; `branch.claude/msq-s2-u6d-252.merge` must never name
   `main`). Worktree `msq-s2-u6d-252-af324b` (its `raptor-port/node_modules` a junction to `chat-226-handoff-slow-test-a20415`'s;
