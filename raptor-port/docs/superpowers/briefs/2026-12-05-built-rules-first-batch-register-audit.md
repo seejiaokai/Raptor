@@ -1,5 +1,7 @@
 # The full-row audit — the numbers that may join the scheduler page's "Built, held by tests" line (5 Dec 26)
 
+**Corrected after the last read of the notes (5 Dec 26, both readers; `…-notes2-read-astra.md`, `…-notes2-read-opus.md`) — where this audit and these lines differ, these lines stand:** D478 does NOT join — its sentence on "the same on every page" is held for changes waiting on a published day, not for a day not yet published beyond Edit Schedule; line 542 stays on the page. D525 does NOT join — a time typed inside the DS wording asks again, an open reading put to the owner, and no test fixes it (the note "pinned (the probe)" below is wrong: the probe was temporary); line 540 stays. D516 does NOT join — its sentence on standby lines that fly is held for an SC line only; line 543 stays. Joining: D513, D517, D527.
+
 Each full row read sentence by sentence from `.claude/decisions-full/scheduler.md` (the shell's grep). Claim ids are the
 register's (`register-work.md`, the working copy of `raptor-port/docs/held-by-tests.md`). "Limit of approval" = a
 sentence that only says what the ruling did not approve or authorise, or what was left to the design, or the scope of a

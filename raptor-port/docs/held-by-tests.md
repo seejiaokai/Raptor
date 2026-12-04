@@ -13,16 +13,18 @@ the call, a skip in its body, describe, hook, file or a helper of the same file 
 Playwright's `test.fail`: it passes only when its assertions fail) or conditional (`skipIf(…)`, `runIf(…)`,
 `test.skip(<a condition>, …)`, or declared after an `if`, `&&`, `||`, `?` or inside a function) — a test named
 here must run unconditionally, so a phone-only or desktop-only browser case cannot be cited. It fails a cited file
-whose name no runner's settings match, and a row it cannot read. Where it knows it cannot tell, it FAILS CLOSED: a
+in a place or of a name no runner looks at, and a row it cannot read. Where it knows it cannot tell, it FAILS CLOSED: a
 skip it cannot place (one inside a JSX or `${…}` expression, a helper it cannot follow) makes every test of that
 file read conditional.
 
 **What it does not see** — each of these reads as held today (the readers of 5 Dec 26 found them; the host reproduced
 each): a skip inside a helper IMPORTED from another file; a test switched off through an options object held in a
 variable (`it('T', options, …)`, `{ ...options }`) or through `skip` taken from the test's own arguments
-(`({ skip }) => skip()`); a test that returns early before its assertions; a unit file the Vitest settings exclude
-or a browser file the Playwright settings ignore (it matches the file's name against the settings' include patterns
-and reads no exclusion, `grep` or project list); a `.only` elsewhere in the file (GitHub's run refuses one —
+(`({ skip }) => skip()`); a test that returns early before its assertions; a unit file the Vitest settings no
+longer run (for a unit file it never opens those settings — it only checks the name ends `.test.ts` or `.test.tsx`
+under `src/`, the pattern they held on 5 Dec 26, so a narrowed include or an exclusion is not seen); a browser file
+the Playwright settings ignore (it matches the name against their `testMatch` patterns and reads no exclusion,
+`grep` or project list); a `.only` elsewhere in the file (GitHub's run refuses one —
 Playwright's and Vitest's own settings when CI is set); and a weakened assertion — a change that removes or loosens
 an assertion named here either supplies proved cover in the same change or puts the line back on its page
 (`bug-check-checklist.md`). It errs the other way, loud, never silent, on an ordinary object's own method called
@@ -141,7 +143,7 @@ Status: HELD WHOLE — every claim below is proved
 |---|---|---|---|
 | 531.1 A cue in one aircraft's remarks puts every aircraft of the formation on the question | `src/engine/insights-mission-mix.test.ts` | `a conditional role affects the whole formation; cancelled aircraft cue context but never count` | `toMatchObject({ n: 1, roleMix: { blue: 0, red: 0, unresolved: 1 } })` for bane |
 | 531.2 An answer categorises every eligible aircraft of the formation | `src/ui/insights-mix.test.tsx` | `D517 — a Red answer counts every aircraft of the formation red, front and back seats, though the cue is in one aircraft only` | 'aircraft 1 (the cued one), front seat: red'; 'aircraft 1, back seat: red'; 'aircraft 2 (no cue), front seat: red'; 'aircraft 2 (no cue), back seat: red' |
-| 531.3 Both cockpit seats take the formation's side | `src/engine/insights-mission-mix.test.ts` | `a person in both seats counts twice; a crew-empty aircraft still counts as a sortie` | `roleMix: { blue: 2, … }` (one man in both seats of one ACM aircraft) |
+| 531.3 Both cockpit seats take the formation's side | `src/ui/insights-mix.test.tsx` | `D517 — a Red answer counts every aircraft of the formation red, front and back seats, though the cue is in one aircraft only` | its back-seat assertions, 'aircraft 1, back seat: red' among them — a break that always counted the back seat blue failed there (the last read's run); the older case first cited here, a plain ACM that is blue anyway, passed that break and is no longer cited |
 | 531.4 Only eligible aircraft are categorised: a cancelled aircraft's crew is not counted | `src/engine/insights-mission-mix.test.ts` | `a conditional role affects the whole formation; cancelled aircraft cue context but never count` | `expect(got.sorties).toBe(2)`; `expect(got.flyers.some(p => p.id === 'stiff')).toBe(false)` |
 
 Not on the line, in its rulings' full rows: Held above as 531.4, and under line 543 as 543.1–543.3 (D517 changes neither sortie eligibility nor the SC/AVALON/BB exclusions). Not something a test can hold — the limits of what he approved at the time, kept in the full row: D517 — no per-aircraft role choice is needed.
@@ -357,13 +359,13 @@ Noted: the line's second half is line 538's claim.
 
 > - A chosen role is remembered until its mission or its relevant DS or red wording changes; crew and timing changes never ask again [D525].
 
-Status: HELD WHOLE — every claim below is proved
+Status: STAYS ON THE PAGE — an open question for the owner (the last read, both readers): a time typed inside the DS part of the remarks (`DS FOR VL REJOIN 1430` → `…1440`) ends the remembered answer and asks again; the line says "crew and timing changes never ask again", and D525's record reads either way. No test fixes what the app does there today (the probe that found it was temporary). It can leave once he answers and a test holds the answer.
 
 | Claim | Test file | Test title | Assertion that holds it |
 |---|---|---|---|
 | 540.1 A crew change keeps the chosen role | `src/state/mission-roles.test.ts` | `MIX3 MIX4 MIX5 unrelated own text/crew/stores/reorder and cancellation keep the applicable answer with no answer-history write` | `expect(roleTarget(0,'role-test')!.id).toBe(t.id)` |
 | 540.2 A timing change keeps the chosen role | `src/engine/mission-role.test.ts` | `sorts unique cue clauses deterministically; includes cancelled aircraft wording and ignores crew/times` | `expect(missionContext(f)).toBe('[1,"ACM",["DS FOR VL","RED FROM RU"]]')` after the take-off is changed |
-| 540.3 A change of the mission ends the remembered answer (through the screen) | `src/ui/mission-role-interim-fixes.test.tsx` | `D525 — a chosen role ends when its mission changes: the formation is unanswered again` | 'a new mission: Insights counts his sortie unanswered again, no longer Red' (`{blue:0,red:0,unresolved:1}`, after set-up 'Insights counts his sortie Red'); 'a new mission: its Remarks offers Choose mission role again, not Change' |
+| 540.3 A change of the mission ends the remembered answer (through the screen) | `src/ui/mission-role-interim-fixes.test.tsx` | `D525 — a chosen role ends when its mission changes: the formation is unanswered again` | 'a new mission: Insights counts his sortie unanswered again, no longer Red' (`{blue:0,red:0,unresolved:1}`, after set-up 'Insights counts his sortie Red'); 'a new mission: its Remarks offers Choose mission role again, not Change'; a break leaving the mission out of the wording an answer is kept by failed at the set-up guard 'nothing is stored under the new wording', which checks the same claim (the last read's run) |
 | 540.3 …and in the rules engine | `src/engine/mission-role.test.ts` | `D525 — a stored answer stops applying once the formation’s mission changes (same remarks)` | 'a new mission: the old answer no longer applies' |
 | 540.4 A change of the relevant DS or red wording ends it | `src/engine/mission-role.test.ts` | `pins collision-free tuple identity and reads only its matching record` | `expect(resolveMissionRole(formation('ACM', ['DS FROM RU']), () => ({ id, answer: record })).role).toBe(null)` |
 | 540.5 A remarks change in another clause, after `//`, keeps the chosen answer and never asks again | `src/ui/mission-role-interim-fixes.test.tsx` | `D525 — with a blue/red role chosen, a remarks change in another clause after // keeps the answer and never asks again` | 'a change in another clause after // keeps the chosen answer'; 'a change in another clause after // never asks again' |
@@ -408,7 +410,7 @@ Noted: D530's "nothing of it shows on the schedule's lines (D519)" is part of th
 
 > - Insights counts each day's latest published version — the original or the latest amendment — and the working copy only for a day not yet published, the same on every page; changes waiting on a published day count only once they go out, except a blue/red answer, which counts at once [D478, D530].
 
-Status: HELD WHOLE — every claim below is proved
+Status: STAYS ON THE PAGE — one reader of the last read: "the same on every page" is held for changes waiting on a published day (542.4a, 542.4b) but, for a day not yet published, whose working copy counts at once, only on Edit Schedule (542.3) — D478's record says it holds on the Scheduler Board and on the pages with no schedule too. It can leave once a case like 542.4b is proved for a day not yet published.
 
 | Claim | Test file | Test title | Assertion that holds it |
 |---|---|---|---|
@@ -446,7 +448,7 @@ Noted: a Logic rule change moves Insights' hours at once on a published day too 
 
 > - SC, AVALON and BB standby duties are not flying load unless the line actually flies, and SC main counts towards work hours [D516, D1042, D1043, D1044, D1060, D1061, D1064, D1066].
 
-Status: HELD WHOLE — every claim below is proved
+Status: STAYS ON THE PAGE — one reader of the last read: every case in which a standby line actually flies (543.4–543.4d) builds an SC line — an AVALON or a BB line that flies has no case, so counting only a flying SC line would pass. It can leave once a flying AVALON line and a flying BB line each have a proved case.
 
 | Claim | Test file | Test title | Assertion that holds it |
 |---|---|---|---|
@@ -455,7 +457,7 @@ Status: HELD WHOLE — every claim below is proved
 | 543.3 BB standing by is not flying load | `src/engine/rulesfirst-2-standby.test.ts` | `D516 — BB standing by is not flying load: a seated BB row with nothing typed counts no sortie and no formation` | 'BB standing by is not flying load' |
 | 543.4 A standby line with R typed flies: its seated rows count | `src/engine/rulesfirst-2-standby.test.ts` | `SC AM standing by: no sortie, the MAIN\'s hours count, the SPARE\'s none; R typed: both sorties and both on shift from the R` | `expect([b.sorties, b.forms]).toEqual([2, 1])` |
 | 543.4b …and so does one with B typed | `src/engine/rulesfirst-2-standby.test.ts` | `D1043 D1044 — an SC line with only its B typed flies: both seated rows count, the SPARE included, as one formation` | 'B typed: the line flies — two sorties, one formation' |
-| 543.4c A standby row ticked "Flies" by hand counts, that row only | `src/engine/rulesfirst-2-standby.test.ts` | `D1043 — a standby row ticked "Flies" by hand counts, that row only: one sortie, one formation, the unticked MAIN beside it none` | who is counted: 'the ticked row counts, and only it: its man flies once, the unticked MAIN’s man not at all' (`toEqual([['stiff', 1]])`), after set-up 'one sortie, one formation' |
+| 543.4c A standby row ticked "Flies" by hand counts, that row only | `src/engine/rulesfirst-2-standby.test.ts` | `D1043 — a standby row ticked "Flies" by hand counts, that row only: one sortie, one formation, the unticked MAIN beside it none` | who is counted: 'the ticked row counts, and only it: its man flies once, the unticked MAIN’s man not at all' (`toEqual([['stiff', 1]])`), after set-up 'one sortie, one formation'; a break making one tick fly the whole shift failed at this case's set-up guard 'one sortie, one formation', which checks the same claim (the last read's run) |
 | 543.4d With B or R typed every row flies, SPARE rows included | `src/engine/rulesfirst-2-standby.test.ts` | `SC AM standing by: no sortie, the MAIN\'s hours count, the SPARE\'s none; R typed: both sorties and both on shift from the R` | `expect([b.sorties, b.forms]).toEqual([2, 1])` (stiff is on a SPARE row) |
 | 543.5 SC MAIN counts towards work hours | `src/engine/rulesfirst-2-standby.test.ts` | `SC AM standing by: no sortie, the MAIN\'s hours count, the SPARE\'s none; R typed: both sorties and both on shift from the R` | 'SC main counts towards work hours' |
 | 543.6 With tracking on, an SC standby duty that does not fly is not a blue sortie, nor a red one (from D516's full row) | `src/engine/insights-mission-mix.test.ts` | `D516 — with tracking on, an SC standby duty that does not fly adds nothing to his blue count, nor his red` | 'SC standing by: his blue count is his ACM alone'; 'SC standing by: his red count is none' (after 'set-up: his one sortie is the ACM; the standby line does not fly') |
