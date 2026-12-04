@@ -438,3 +438,63 @@ for (const [name, sel] of [['ALL AVAIL', '.availwin'], ['changes', '.chgwin']] a
     expect(Math.round((await page.locator(`${sel}:not([hidden])`).first().boundingBox())!.x), 'its left edge his').toBe(Math.round(left))
   })
 }
+
+/* ---- his "B2-B7 as recommended" (4 Dec 26): D3295, D3296, D3297 — look only, [BANNER-OLD-FINDS] --------------------- */
+const ringOf = (page: Page) => page.evaluate(() => {
+  const a = document.activeElement as HTMLElement, cs = getComputedStyle(a)
+  const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
+  const probe = document.createElement('i'); probe.style.color = acc; document.body.appendChild(probe)
+  const accRgb = getComputedStyle(probe).color; probe.remove()
+  return { text: (a.innerText || a.tagName).trim().slice(0, 30), style: cs.outlineStyle, width: cs.outlineWidth, cyan: cs.outlineColor === accRgb }
+})
+test("D3295: under the keys the look banner's buttons wear the app's cyan ring", async ({ page }) => {
+  await lookArmable(page, false)
+  await page.locator(`${WEEK_BAR} [data-golive]`).focus()
+  await page.keyboard.press('Tab')
+  expect(await ringOf(page), 'Load, reached by Tab').toEqual({ text: 'Load onto working copy', style: 'solid', width: '2px', cyan: true })
+  await page.keyboard.press('Shift+Tab')
+  expect((await ringOf(page)).cyan, 'Back too').toBe(true)
+})
+test("D3297: View-only Sched's day drop-down keeps the keys after a keyboard pick, with the cyan ring", async ({ page }) => {
+  await page.setViewportSize(DESK)
+  await login(page, 'a')
+  await go(page, 'editsched')
+  await page.evaluate(() => { const w = window as any; const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; w.setDayApproved(0, true); w.txtSet('dn:0.0', 'A CHANGE NOT YET PUBLISHED'); w.afterSchedMutate() })
+  await go(page, 'viewsched')
+  const sel = '#vWeek select[data-vwork="0"]'
+  await page.waitForSelector(sel, { state: 'visible' })
+  await page.locator(sel).focus()
+  const v0 = await page.locator(sel).inputValue()
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(() => page.locator(sel).inputValue(), 'the pick took').not.toBe(v0)
+  await expect.poll(() => page.evaluate((s) => document.activeElement === document.querySelector(s), sel), 'the keys stay on the redrawn drop-down').toBe(true)
+  expect((await ringOf(page)).cyan, "its ring the app's cyan").toBe(true)
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(() => page.locator(sel).inputValue(), 'a second arrow moves it back').toBe(v0)
+})
+test.describe('D3296 phone', () => {
+  test.use({ hasTouch: true, isMobile: true })
+  test("D3296: on a phone the week's Sunday stops clear of the parked AIRCREW tab, no day narrower", async ({ page }) => {
+    await page.setViewportSize({ width: 402, height: 874 })
+    await login(page, 'a')
+    await go(page, 'editsched')
+    await page.waitForSelector('#eWeek section.day[data-day="6"]', { state: 'attached' })
+    /* to Sunday as a person goes there: the top bar's calendar, then 19 Jul (the demo week's Sunday) */
+    await page.locator('button.filt-cal').filter({ visible: true }).first().tap()
+    await page.locator('#weekCal [data-iso="2026-07-19"]').filter({ visible: true }).first().tap()
+    await expect.poll(() => page.evaluate(() => { const w = document.getElementById('eWeek')!; const r = document.querySelector('#eWeek section.day[data-day="6"]')!.getBoundingClientRect(); return r.left >= 0 && r.left < w.clientWidth / 2 }), 'Sunday in view').toBe(true)
+    /* where it rests: the week's scroll still for two frames running (its snap settling), never a fixed wait (D87) */
+    await expect.poll(() => page.evaluate(() => new Promise<boolean>(res => { const w = document.getElementById('eWeek')!; const a = w.scrollLeft; requestAnimationFrame(() => requestAnimationFrame(() => res(w.scrollLeft === a))) })), 'the week at rest').toBe(true)
+    const m = await page.evaluate(() => {
+      const tab = [...document.querySelectorAll<HTMLElement>('body *')].filter(e => e.childElementCount === 0 && e.textContent!.trim() === 'AIRCREW' && e.getBoundingClientRect().width > 0)
+        .map(e => e.getBoundingClientRect().left).sort((a, b) => b - a)[0]
+      const box = (di: number) => document.querySelector(`#eWeek section.day[data-day="${di}"]`)!.getBoundingClientRect()
+      const sun = document.querySelector('#eWeek section.day[data-day="6"]')!
+      const ctl = [...sun.querySelectorAll<HTMLElement>('input, textarea, select, button, .txed, .seat')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.bottom > 0 && r.top < innerHeight)
+      return { tab, ctlRight: Math.max(...ctl.map(r => r.right)), sunW: Math.round(box(6).width), monW: Math.round(box(0).width) }
+    })
+    expect(m.tab, 'the AIRCREW tab is parked on the right').toBeGreaterThan(300)
+    expect(m.ctlRight, 'no word box or button of Sunday under the tab').toBeLessThanOrEqual(m.tab)
+    expect(m.sunW, 'Sunday no narrower than Monday').toBe(m.monW)
+  })
+})

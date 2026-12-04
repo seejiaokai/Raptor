@@ -197,8 +197,13 @@ export function Shell() {
          Same no-histPush reasoning: choosing what to look at is not an edit. */
       const vw = (e.target as HTMLElement).closest('select[data-vwork]') as HTMLSelectElement | null
       if (vw) {
-        toggleViewWork(+vw.dataset.vwork!, vw.value === 'working')
-        notify(); return
+        /* his D3297 (4 Dec 26, [BANNER-OLD-FINDS]): the day redraws and the drop-down with it — the keys stay on the
+           new one, so a second arrow moves on (a mouse pick left the keys there too) */
+        const had = document.activeElement === vw, key = vw.dataset.vwork!
+        toggleViewWork(+key, vw.value === 'working')
+        notify()
+        if (had) requestAnimationFrame(() => (document.querySelector(`#vWeek select[data-vwork="${key}"]`) as HTMLElement | null)?.focus())
+        return
       }
       const sel = (e.target as HTMLElement).closest('select[data-sign]') as HTMLSelectElement | null
       if (!sel) return
