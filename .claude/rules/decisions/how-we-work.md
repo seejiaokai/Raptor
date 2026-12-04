@@ -153,7 +153,7 @@ In every report, OIL is earned leave — time off banked, never pay or money [D2
 - He runs the guide check; its list comes back as findings put to him, no guide changing for it without his word and its read [D886]. A chat started from a handoff has Remote Control on [D1195].
 - Write the state into the repo as you go; when the work closes, condense it in its own docs-only commit, never inside a fix — a saved context is a summary (decisions, state, next step), never the conversation [D69].
 - Every chat's title starts with its number — 1 the M365 package chat, 2 the rules diet's step 4, then counting on — and each chat says its number when it reports to him; the handoff file keeps the next free number [D1744].
-- With several chats live, one is the coordinator: a board of what each awaits, linking each chat's questions, his answers relayed verbatim, merge order, clashes, the allowance stop; it builds nothing, merges as shipping allows, starts no chat [D3270, D3274].
+- With several chats live, one is the coordinator: a board of what each awaits, each chat's questions copied, his answers relayed verbatim, merge order, clashes, the allowance stop; it builds nothing, merges as shipping allows, starts no chat [D3270, D3274].
 
 ## Names and privacy
 - His personal instructions file and the agent's working notes about him never go into the public project; a copy for a move is one private file on his PC [D2254].
