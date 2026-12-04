@@ -21,239 +21,122 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-b1-rest-282 -->
-### CHAT A282 — THE NIGHT OF 5 DEC 26 (Fable 5.2, high — checked; `/overnight 12`, his message names the work; started 00:44 MPST, clock read) — the multi-squadron batch's overnight builder: a CENSUS of what is left of batch 1's second half, then only the READY pieces built — verify before use
-- After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
-- **His message (00:43, the night's work in his words):** a census of what is left of batch 1's second half — the guard
-  rail, the bell, the screens and the FULL check, every open fault list — each marked done, needs his answer, or ready
-  to build, with the evidence; then build only the ready ones, red first, each with its bug check by its tier; park
-  every question for the morning. **Limits he set:** no Admin → Users files (chat A278 has `ui/UsersPanel.tsx` and its
-  filter tests); ask the coordinator (C280) before bringing `main` into the batch or taking any lock; merge nothing
-  into `main`. Rulings range D3323–D3330. Morning report: the census with a % done, what was built and checked, the
-  questions.
-- **Branch:** `claude/msq-b1-rest-282`, cut from the batch `origin/claude/msq-b1-screens-135` at `c9bfd9e7e`, never
-  tracking `main` (push by explicit refspec only). No pull request tonight — a branch cut from an unmerged branch gets
-  none (the overnight guide); the morning report offers it to the batch's pull request 826. The worktree is
-  `.claude/worktrees/plan-banner-241-479b24`, its `raptor-port/node_modules` a junction to the main folder's (unlink
-  it before removing the worktree).
-- **The night's jobs, in order:** (1) the census — five read-only Opus helpers gather the evidence by area (the guard
-  rail; Admin → Users; the bell, the screens, the posting sheet and the FULL check; the fix reads' fault lists; the
-  smaller open items), the host checks every "ready to build" row itself before anything is built on it; written to
-  `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-census.md`. (2) The ready pieces, one at a time, red first,
-  each with its bug check by its tier — listed here once the census names them. (3) The morning report.
-- **Low or Medium:** Medium for the census's reading (five readers at once — nothing in the app changes); the builds
-  one at a time. He was not asked: his message named the work and left no question open (the guide's own rule).
-  **Then his own word, relayed by the coordinator at about 00:55 (typed in C280's chat — "they are overnight 12 low /
-  actually medium"): MEDIUM.** The coordinator's other lines of that minute: chat A278 brings `main` (pull request
-  895) into the batch — this chat takes the batch in only when told; A278 also draws (does not build) filter-clearing
-  for the Inputs, Quals, Logic and Balances pages and the schedule's search boxes (`state/store.ts`, `state/view.ts` —
-  ask the coordinator before work in those files); chat 281 has the Traffic window in `Modals.tsx`; chat A279 the
-  Insights tests and `scripts/docsize.mjs`; the checks lock is 281's for about 1½ hours, then queued — ask first.
-- **One stale pointer, named for the morning:** his message names the plan `2026-11-22-multi-sqn-b1-second-half.md`
-  §21; that plan ends at §16 — §21, "The four section chats", is in Build 1's plan,
-  `raptor-port/docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md`. Both are read.
-- **At the start:** weekly allowance 29% (Fable 30%), the 5-hour figure 30% (resets 03:40 MPST); this chat 23% full.
-  The checks lock was held by chat 281's walk; the coordinator told this chat has started (00:46).
-- **THE CENSUS — DONE about 01:00 (clock read 01:01), `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-census.md`** (its summary first;
-  backlog `[MSQ-B1-CENSUS]`): the first plan's screens and the posting sheet done; Admin → Users done but for U7
-  (`[MSQ-S2-U7]`, filed tonight — it was in no record); the guard rail about two thirds — K10-a, KR-1a, KR-2 sit on
-  `claude/msq-s1-guard-6ae5e1` (51 commits, never joined to the batch; a trial merge clashes only in the backlog and
-  the skill log), its next step KR-1b is in `UsersPanel.tsx` (A278's tonight), so its chain does not move this night;
-  the bell section not started (`[MSQ-S3-BELL]`, filed tonight); the batch's FULL check not started. About 61% by
-  steps; about 95 hours left by the plans' own sizes.
-- **TONIGHT'S BUILDS, from the census's "ready" rows — nothing else:**
-  **Job A — the small ready fixes, on this branch** (builder: a fresh Fable — a permission gate and the save layer
-  are in it; checked once, FULL, sized by its riskiest piece, D485): `[SIGNIN-ADMIN-TOLD]` (D2952),
-  `[SAVEFAIL-SWITCH-SIGNIN]`, the straight apostrophes in
-  `state/accounts.ts`'s refusal lines, the View-only admin's Traffic test (`[TRAFFIC-PERM-MSQ5]`, a test only), the
-  re-run of the old proofs K2 and K3 (`[MSQ-FIXREAD17-OPEN]`), the walk-scripts note (`[MSQ-S2-U5-LEADS]` 14).
-  Readers: Astra, a fresh blind Opus, a fresh blind Fable, the security reader; scenarios by Astra and a fresh Fable.
-  **Job B — the bell, on its own branch `claude/msq-s3-bell-282`** (cut from this one; its builder in its own
-  worktree): step 0, a fresh Fable's read (D2728) → BL0 (the pins) → BL1 (the number first on every line, in its
-  colour); BL3 and BL4 only if the night allows. Builder Opus; BL3 (the published record) and BL4 (saved records, a
-  permission) a Fable's.
-  **Not tonight, though ready:** KR-1b, U7 and U3's leads (A278's `UsersPanel.tsx`); K11 and KR-6 (files the guard
-  rail's own branch changes — whoever lands second merges; better built on that branch); the Tracker's listener leak
-  (the Tracker's own small job); `[MSQ-S4-WALK-OLDER]` (placed with the next Leave War batch);
-  `[LW-UNDO-POSTOUT-MASTER-WORDS]` (it puts a sentence where the posting sheet has not shown it, and no ruling of his
-  orders it — drawn and shown to him first, D1625).
-  **The lock's queue (the coordinator, 01:02):** chat 281 holds it to about 02:15, then A279 (about 45 minutes), then
-  A278's Users walk, then this chat — it is told when; until then single test files only. The coordinator cleared
-  every file of Jobs A and B; `state/store.ts`, `Shell.tsx` and `Drawer.tsx` are asked for first.
-- **STATE at 02:10 (clock read 02:03 at the merge):** **Job A is BUILT and pushed** (`d8f6339f2`…`f873e2060`, seven
-  commits; the builder's report `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-joba-build-report.md` — the
-  blind readers do not open it): `[SIGNIN-ADMIN-TOLD]`, `[SAVEFAIL-SWITCH-SIGNIN]` (its cause was the app's own first
-  write refused by the switch, not the one the item named), the Traffic test (no hole), K2 and K3 pinned (both closed
-  as the app runs), the walk-scripts note; the apostrophes NOT changed — the design guide has no rule and his approved
-  words were recorded straight. **The batch with `main` in (`fece2be44`, chat A278's bring-in) is merged here**
-  (`7bb74f1f0`, no clash; type check and the touched tests green). **Job B's builder** (its own worktree, branch
-  `claude/msq-s3-bell-282`): step 0 filed, BL0's 23 pins and BL1a (the number, the home number, the Show order)
-  committed; BL1b (the colours and each squadron's saved starting slot) in hand. **Both jobs change `state/perms.ts`**
-  (Job A the account-line rule, Job B the squadron's save rule): this chat joins the bell branch into this one before
-  the check, keeping both — whoever joins either into the batch keeps both too (the coordinator's note).
-  **NEXT:** when Job B's builder stops — merge `claude/msq-s3-bell-282` into this branch; ONE FULL check for the two
-  jobs together (D485; roles, saved data): the scenarios by Astra and a fresh Fable, each blind; the code reads by
-  Astra, a fresh Opus, a fresh Fable and the security reader, each in its own exported copy under `D:/rr/a282-*`
-  (remove after; unlink any `node_modules` junction first) — **the reads run BEFORE the walk tonight, a departure
-  from the order's "walk first", because the lock is three chats away; said in the sheet, and any fix after the walk
-  gets its own narrow read**; then, with the lock, the build, the walk (Opus walkers), fixes, re-walk, the full unit
-  suite; the evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md`.
-- **Compaction at about 05:45 (clock read 05:46:10 just after it):** the block, the overnight guide's kept part and
-  the files in hand re-read. In hand at that moment: the document check had refused the records commit — a comment the
-  fix round added to `state/belltap.ts` spoke of "the build's reading" with no ruling named; mended by marking D2731's
-  full row READING, OPEN (5 Dec 26, not asked) and tagging the comment `READING D2731` (the question itself is on the
-  morning list: the home number on a one-squadron bell).
-- **STATE at 05:40 (clock read 05:39 at the walk's end; first written as "05:50" — the clock was not read for that
-  label) — THE NEWEST LINE; read it first after a compaction:**
-  - **This branch at `8cb3d9bd8` (pushed) = both jobs + fix round 1 merged + the walk's plan, sheet and scripts**
-    (`224f1dcdf`, the preparer's). **Gates on the fix tip, 04:58–05:18 under the lock:** build OK, 728 / 0, the full
-    unit suite 1,283 files — 20,503 passed, 0 failed. The build frozen at `D:/wt/a282-dist-7897f97c8` (the same app
-    code as this branch).
-  - **The fix round's narrow read (a fresh Opus): all seven fixes sound**; one overstated sentence in
-    `data-model.md` corrected; filed `…/briefs/2026-12-05-msq-b1-rest-282-fix1-narrow-read-opus.md`.
-  - **THE WALK, round 1, on the fixed build, 05:22–05:39 under the lock (released; the coordinator told):** six lots,
-    61 scenarios (C01–C61; the plan `…/briefs/2026-12-05-msq-b1-rest-282-scenarios-combined.md`) — **161 PASS, 0 FAIL,
-    43 RECORD, 3 NOT WALKED**, 405 pictures in `raptor-port/docs/img/handpass/2026-12-05-msq-b1-rest-282/r1/`
-    (untracked until the judge commits them). To run a lot again: from `raptor-port/`,
-    `node scripts/handpass/a282/lot3-bell-numbers.mjs --dist D:/wt/a282-dist-7897f97c8 --out <folder> [--only C47]`
-    (one script on the frozen build needs no lock; never two at once without it).
-  - **RUNNING since 05:40: the walk's judge, an Opus helper, in THIS checkout** — every RECORD and NOT WALKED opened
-    and disposed of; by hand: C47 (with eight or nine squadrons switched on the bell's list did not open on a press —
-    the app's fault or the script's?), C52 (the Show row's third button looked cut off on a desktop), C59 (where the
-    keys land after Escape), C25 ("Merlin can sign in now" on a refused save — likely the older
-    `[SAVEFAIL-SAVED-NOTE]`), C35, C61, C27 / C34 (is there any road on screen to a line about a man from another
-    squadron); the built bell beside the approved drawings; the eight starting colours in one picture; the sheet
-    filled with its `Walk:` line. It commits the sheet and the pictures, does not push. **While it runs this chat
-    edits only `HANDOFF.md`, `OUTSTANDING.md` and reference documents here.**
-  - **NEXT:** the judge's reply → the host opens the pictures it names and reproduces each finding → a fix round 2
-    only if a finding is tonight's and is no question of his (a fresh builder, red first, then a re-walk of the lots
-    it touches and the touched tests) → the sheet's reads and fixes sections filled by the host (the reads ran BEFORE
-    the walk — said in the sheet), the walk ledger's row (`raptor-port/docs/walk-ledger.md`), `[NO-ASTRA-LIST]`
-    untouched (Astra read both jobs; his coverage note is in his report) → push → the morning report (the census's
-    % done; what was built and checked; the questions — each with its picture, on one page) → `compact-ready.mjs
-    --back`, `git switch --detach`, one notification. **If time is left after the check closes (not before): the
-    Signed line's drawing for BL3, then BL4 — never at the cost of the report by 12:40.**
-- **STATE at 05:00 (clock read 04:54, the lock taken 05:00) — kept for the fix round's detail:**
-  - **Every reader has reported; all four reads and both scenario lists are filed** under
-    `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-rest-282-{read-astra,read-opus,read-fable,read-security,scenarios-astra,scenarios-fable}.md`
-    (`6dfe14a3e`). The fresh Fable's read added: (B2, medium — PARKED for him, not built) on a bell that shows one
-    squadron, the man named on a Plan line wears no home number — his D2654 E6 says the name wears it for everyone
-    told, the later page he approved (D2731) says "no numbers at all" with one squadron: two of his rulings disagree,
-    his to settle; (B1) = the Opus reader's O1; two low faults reachable only by a hand-made command (a master-admin
-    mark on a new sign-in told only "Made an admin"; a new member sign-in given a right in one command refused whole).
-  - **FIX ROUND 1 — BUILT, on `claude/msq-b1-rest-282-fix1` at `7897f97c8`** (cut from `6dfe14a3e`; a fresh Fable in
-    the helper worktree `.claude/worktrees/agent-a9635c5996fcc1ef0`, its `node_modules` a junction; its report
-    `…/briefs/2026-12-05-msq-b1-rest-282-fix1-report.md` on that branch): seven fixes, each from its reader's proof
-    seen failing first — the grey number restored on a line from another squadron with one Show button on or none;
-    a new squadron row with no slot refused, a kept slot never taken off; a stored clash blamed on no later command;
-    no two of the 9,999 slots one colour (slots 1–8 unchanged); the master-admin mark on a new sign-in told or
-    refused; the right's line written with a new member sign-in; untrue comments. 35 test files alone, 556 green;
-    type check clean. **NOT YET MERGED into this branch** — the walk's preparer still has uncommitted files here
-    (`raptor-port/docs/file-map.md` among them); merge `origin/claude/msq-b1-rest-282-fix1` once it has committed.
-    New for him from the round: Hunter switches his own 142 off, leaving only 149 on — a 142 input naming him is
-    listed with no number; left as it stands, pinned (a question). Found, pinned, not fixed: a Redo of "new sign-in
-    and a right in one command" restores the sign-in and its line but not the right (hand-made only); with a slot
-    clash stored, the Undo of the earlier clashing squadron is refused (the database step).
-  - **RUNNING since 05:00:** (1) under the checks lock (taken by this chat, label "claude/msq-b1-rest-282 — build and
-    full unit suite (A282)"; the script releases it at its end): the build of the fix tip in the fix worktree, its
-    `dist` frozen to `D:/wt/a282-dist-7897f97c8`, the 728, the full unit suite — output in the scratchpad's
-    `gates/`. (2) The narrow read of the fix round by a fresh Opus, on `D:/rr/a282-fscen` (the fix laid on it,
-    uncommitted) — report to `reads/fix1-narrow-opus.md`. (3) The walk's preparer (below).
-  - **NEXT:** the preparer's reply → merge the fix branch here → the lock again → the six lots
-    (`node raptor-port/scripts/handpass/a282/lot*.mjs --base http://localhost:4749 --out <folder>`, the frozen build
-    of `7897f97c8` served on 4749) by Opus walkers → the host opens every deciding picture and reproduces every FAIL
-    → fixes, re-walk → the sheet's `Walk:` line → records → the morning report. The coordinator is told at each take
-    and release of the lock.
-- **STATE at 04:00 (clock read 04:00:33) — kept for its findings list:**
-  - **Gates on the joined code (`72408e166`), run 03:30–03:50 under the lock (released, the coordinator told):**
-    `npm run build` OK, the original's 728 / 0, the FULL unit suite 1,277 files — 20,446 passed, 0 failed (5 expected
-    fail, 21 skipped, 14 todo — all older). The build is frozen at `D:/wt/a282-dist-72408e166` for the dry run.
-  - **Reads in (all in the scratchpad's `reads/`, NOT yet in the repo — the Fable code reader has not reported; its
-    file `fable-code.md` exists but its final reply has not come):** **Astra** (`astra-code.md`): 2 findings — (A1,
-    medium) a "Made an admin" line he has READ is not answered when the sign-in is undone — his D2437 says a read line
-    taken back is answered by a line saying what is true now, but no approved words exist for "your sign-in was
-    removed" and he has no sign-in left to read it: **parked for him, not built**; (A2, low) two starting slots far
-    out (610 and 1220) give one colour `#3BE38E`. **The security reader** (`sec-code.md`): NO hole, 17 attack tests
-    refused; two wording gaps in `data-model.md` §11 (the slot's cap of 9,999 unsaid; the slot called required though
-    a hand-made command may omit it). **The fresh Opus** (`opus-code.md`, proofs in `opus-proofs/`): (O1, medium)
-    Hunter, home 142 with Plan of 149, switches 149 off under Show — a 149 line about him now shows no squadron number
-    at all, where before tonight it showed a grey "149" (D2202) and Ranger still gets it; (O2, low) the save rule
-    accepts a squadron row with no slot, and then Saber's Undo of "+ New squadron" can be refused for good; (O3, low,
-    database only) two squadrons on one slot already stored make every later "+ New squadron" refused — the rule
-    should blame only a clash the command itself makes.
-  - **Scenario lists in:** Astra's (`reads/astra-scenarios.md`) and the fresh Fable's (`reads/fable-scenarios.md`, 46
-    scenarios; its likeliest fails: the same O1 case, the names' one column at 402 wide, the test switch after the
-    app's later own saves). A point both raise for him: with one squadron left on, its Show button loses its colour —
-    the step-0 read's own example told him "142 stays orange".
-  - **RUNNING (started 04:00): the walk's preparer, an Opus helper, in THIS checkout** — combining the two lists
-    (`briefs/2026-12-05-msq-b1-rest-282-scenarios-combined.md`), laying the sheet
-    (`raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md`), writing the walk scripts
-    (`raptor-port/scripts/handpass/a282/lot*.mjs`) and dry-running them on the frozen build at port 4749; it commits
-    its own files, does not push. **While it runs this chat writes only `HANDOFF.md` here.**
-  - **NEXT, in order:** (1) the Fable code reader's reply; then every reader's report and the two scenario lists
-    filed under `briefs/` (copied from `reads/`, byte for byte). (2) **ONE fix round, by a fresh Fable builder in its
-    own worktree on `claude/msq-b1-rest-282-fix1`** (cut from this branch's tip; the save rule is in it): O1 — keep
-    today's grey number on a line from another squadron when one squadron is on (as before tonight, the "as today"
-    side; the question of a coloured number there goes to him); O2 — refuse a new squadron row with no slot; O3 —
-    blame only the command's own clash; A2 — no two slots one colour; the two wording gaps of §11; each from its
-    reader's proof test, seen failing first. Then a narrow read of the fix commit by a fresh Opus. (3) Merge the fix
-    here, ask the coordinator for the lock (about 04:45), build, freeze `dist`, run the lots (Opus walkers, each lot
-    its own profile), the touched tests; the host opens every deciding picture and reproduces every FAIL. (4) Re-walk
-    what a fix touched; the full unit suite once more on the last commit; close the sheet with its `Walk:` line; the
-    ledger's row. (5) Records, the morning report, `--back`, detach, one notification. **Stop starting new work at
-    about 11:30; the report by 12:40.**
-- **STATE at 02:50 (clock read 02:48) — both jobs built and joined, the check started (kept for its paths):**
-  - **Code:** this branch at `520b170fa` = the batch with `main` (`fece2be44`) + Job A + the bell's BL0 and BL1
-    (`claude/msq-s3-bell-282` at `5457d84fa`, built in the helper worktree `.claude/worktrees/agent-ae21b059319602add`
-    — its `node_modules` a junction; unlink before removing). Joined with no clash; `npx tsc -b` clean; 14 files, 281
-    tests of the two jobs green together. Not yet run: `npm run build`, the full unit suite, any browser.
-  - **Job B's build** (its report `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s3-bl0-bl1-build-report.md`; the
-    step-0 read `…-msq-s3-step0-fable-read.md`, named at the plan's §21.3): 23 pins; the number first on every line,
-    a named man's home number, the Show row home first; the colours by one reader (`state/sqncolour.ts`), each
-    squadron's saved starting slot (`slot` on its row; `state/units-model.ts`, `units.ts`, the row's rule in
-    `state/perms.ts`). 74 new tests in six `msq-s3-*` files.
-  - **THE ONE FULL CHECK for both jobs (D485; roles and saved data):** the shared readers' brief and the scenario
-    designers' brief are in `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-rest-282-read-brief.md` and
-    `…-scenario-brief.md`. Five exported reading copies of `520b170fa`, the handoff block and both builder reports
-    taken out, each with `READ-BRIEF.md`, `SCENARIO-BRIEF.md` and `READ-DIFF.patch` at its top: `D:/rr/a282-astra`,
-    `-opus`, `-fable`, `-sec` (these three with a `node_modules` junction), `-fscen`. **Running since 02:40, in the
-    background: Astra's code read and Astra's scenario design** (`codex exec -m gpt-6-astra`, read-only, on
-    `D:/rr/a282-astra`) — reports to this session's scratchpad, `reads/astra-code.md` and `reads/astra-scenarios.md`
-    (their `.log` beside each holds every finding as it was stated). **Every reader's report stays in the scratchpad's
-    `reads/` folder, outside the checkout, until ALL have reported** — then each is filed under `briefs/`.
-  - **The 5-hour allowance was at 85% at 02:48 (resets 03:40): no Claude helper starts before the reset.**
-  - **NEXT, in order:** (1) after 03:40 — a fresh blind Opus reader (`-opus`), a fresh blind Fable reader (`-fable`),
-    the security reader (`-sec`; its scope in its own prompt: the account-line rule and the squadron row's rule in
-    `perms.ts`, the test switch, what one person sees of another), a fresh Fable scenario designer (`-fscen`); each
-    saves its report to the scratchpad and replies in under 300 words. (2) Combine the two scenario lists; lay the
-    evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md` (§9 of the order: roll-call, sizing);
-    the walkers' briefs (`docs/walk-scripts.md` first). (3) The lock — the coordinator gives it after A278's walk,
-    about 04:15: `node raptor-port/scripts/gatelock.mjs exec "claude/msq-b1-rest-282 — <what>" -- <command>`; the
-    build, a frozen copy of `dist` under `D:/wt/`, the walk by Opus walkers at 1536 and 402, the full unit suite;
-    release and tell the coordinator. (4) Every finding reproduced as a failing test by the host before it counts;
-    fixes by a fresh builder, red first; a fix that rewrites logic gets its own narrow read; re-walk what the fixes
-    touched. (5) The sheet closed with its `Walk:` line, the walk ledger's row, the backlog (`[MSQ-S3-BELL]`: BL0, BL1
-    built), this block rewritten, the morning report, `compact-ready.mjs --back`, `git switch --detach`, one
-    notification. **If the night runs short, BL3 and BL4 are left, never a check.**
-  - **Job B's questions for him (parked; full wording in its build report):** a Show button switched off — grey as
-    today, or its colour dimmed; Ranger, with one squadron and no Show row, keeps today's grey "149" after a name;
-    "Hunter moved to 150": the number after his name is 150 (the line's own day); posting lines carry no home number;
-    the drawn blue for 150 measures 4.0:1 on its box, under the guide's 4.5 — left as drawn; the colours of a fourth
-    to eighth squadron are the builder's, unseen by him — owed as pictures.
-- **For him in the morning, beside the questions — the builders' own readings (never his rulings):** each squadron
-  keeps a saved "starting slot" for its bell colour, written when the squadron is made (so a squadron's starting
-  colour never shifts when another is made) — new saved data on a squadron; an off Show button keeps today's grey;
-  the sign-in line reads the app's existing "Made an admin of 149 · Kestrel", his ruling quotes "Made an admin ·
-  <who>"; a brand-new man added as an admin is told nothing (his words: "already on the roster"); the colours of a
-  fourth and later squadron are a look he has not seen.
-- **Questions waiting for him (parked, none put):** (5) Reset on Admin → Display: at the press, or on Save? (6) A bug
-  report from a squadron a master admin has switched off under Show: does his bell light? (7) The Signed line's
-  "Hunter · 142" owes its drawing before it is built (BL3). (8) A line he has read, when the sign-in it told him of
-  is undone: nothing answers it — leave it? — and (1) the FULL check's timing — after these sections, or after Builds
-  2 and 3 (the plan's §21.6; no ruling settles it). (2) BL2: with every refusal dropped (D2825), is an unsaved colour
-  change on Admin → Display simply dropped at a pick? (his D2731 Q4 refused the pick). (3) The Tracker press plan's
-  three questions (`plans/2026-11-24-trk-press-reshape.md` §3.5), never put. (4) Who takes the guard rail's chain
-  next: KR-1b needs `UsersPanel.tsx`. The census lists about thirty smaller points of Admin → Users never put to him
-  (held under D994 until he asks for the backlog's questions).
+### CHAT A282 — THE NIGHT OF 5 DEC 26 (Fable 5.2, high; `/overnight 12`, his message names the work; started 00:44 MPST) — the multi-squadron batch's overnight builder: the census done, two jobs built and their one FULL check closed but for the browser tests; the morning report next — verify before use
+- After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`). Compacted once, at about 05:45.
+- **His message (00:43):** a census of what is left of batch 1's second half — the guard rail, the bell, the screens and
+  the FULL check, every open fault list — each marked done, needs his answer, or ready to build, with the evidence; then
+  build only the ready ones, red first, each with its bug check by its tier; park every question for the morning.
+  **Limits he set, still in force:** no Admin → Users files (chat A278 has `ui/UsersPanel.tsx` and its filter tests); ask
+  the coordinator (C280) before bringing `main` into the batch or taking any lock; merge nothing into `main`; push by
+  explicit refspec only. Rulings range D3323–D3330 — **none used: he made no ruling tonight.** The night runs at MEDIUM
+  (his word, relayed by C280 at about 00:55). Report by 12:40; no new work started after about 11:30.
+- **He woke at about 05:55 and asked twice whether this chat should run on Opus, or hand off to Opus.** Answered: switch
+  this chat to Opus in place for the rest of the night (what is left is coordinator's work), a fresh Opus chat for the
+  next job, Fable as fresh helpers for the high-risk steps. **He has not answered — nothing switched, nothing recorded
+  as a ruling.** If he says "switch": `set_session_model` on this chat. If "hand off": this block is the handoff.
+- **Branch:** `claude/msq-b1-rest-282` (cut from the batch `origin/claude/msq-b1-screens-135`; never tracking `main`).
+  **No pull request** — a branch cut from an unmerged branch gets none; it is offered to the batch's pull request 826
+  through the coordinator. Worktree `.claude/worktrees/plan-banner-241-479b24`, its `raptor-port/node_modules` a
+  junction to the main folder's (unlink it before removing the worktree).
+- **THE CENSUS — done:** `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-census.md` (backlog `[MSQ-B1-CENSUS]`).
+  The first plan's screens and the posting sheet done; Admin → Users done but for U7 (`[MSQ-S2-U7]`, filed tonight) and
+  U8; the guard rail about two thirds — K10-a, KR-1a, KR-2 sit on `claude/msq-s1-guard-6ae5e1`, never joined to the
+  batch (a trial merge clashes only in the backlog and the skill log), its next step KR-1b is in `UsersPanel.tsx`; the
+  bell had not started (`[MSQ-S3-BELL]`, filed tonight); the batch's own FULL check not started. **By steps (the census's
+  count, 61 steps in all): 37 are built and in the batch — about 61%; tonight's two bell steps, built and checked on
+  this branch, make 39 — about 64%; with the three guard-rail steps on their own branch, 42 — about 69%. Left: 12 of
+  the guard rail, 2 of Admin → Users, 4 of the bell, the batch's FULL check; about 90 hours by the plans' own sizes
+  (95 before tonight, less the bell's first two steps — the host's estimate).**
+- **BUILT TONIGHT, all on this branch:**
+  - **Job A — six small ready pieces** (a fresh Fable; `d8f6339f2`…`f873e2060`; report
+    `…/briefs/2026-12-05-msq-b1-joba-build-report.md`): `[SIGNIN-ADMIN-TOLD]` (D2952 — a roster man given a new
+    sign-in as an admin is told on his bell); `[SAVEFAIL-SWITCH-SIGNIN]` (the test switch no longer blocks the first
+    sign-in — the cause was the app's own first write refused by the switch); the View-only admin's Traffic test (no
+    hole); the old proofs K2 and K3 pinned; the walk-scripts note; the straight apostrophes NOT changed (no rule).
+  - **Job B — the bell's step 0, BL0, BL1** (Opus builder; `claude/msq-s3-bell-282` at `5457d84fa`, merged here;
+    reports `…-msq-s3-step0-fable-read.md`, `…-msq-s3-bl0-bl1-build-report.md`): 23 pins; the squadron number first on
+    every line when two or more are on under Show, in its colour; a named man's home number; the Show row home first;
+    each squadron's saved starting slot for its colour.
+  - **Fix round 1** (a fresh Fable; `claude/msq-b1-rest-282-fix1` at `7897f97c8`, merged here `8cb3d9bd8`; report
+    `…-msq-b1-rest-282-fix1-report.md`): seven fixes from the four blind reads, each red first.
+  - Both jobs change `state/perms.ts` — whoever joins this branch into the batch keeps both (the coordinator knows).
+- **THE ONE FULL CHECK (D485) — the sheet `raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md`:**
+  - **Reads, BEFORE the walk (a departure, said in the sheet §12 — the lock was queued):** Astra, a fresh Opus, a fresh
+    Fable, the security reader, each blind; scenarios by Astra and a fresh Fable. Reports under
+    `…/briefs/2026-12-05-msq-b1-rest-282-{read-astra,read-opus,read-fable,read-security,scenarios-astra,scenarios-fable,scenarios-combined,fix1-narrow-read-opus,walk-judge}.md`.
+    No security hole. `[NO-ASTRA-LIST]` untouched — Astra read both jobs.
+  - **Gates, under the lock:** on the fix tip `7897f97c8` (the walked code), 04:58–05:18 — build OK, 728 / 0, the full
+    unit suite 1,283 files, 20,503 passed, 0 failed. **NOT RUN on this branch: the browser tests (`npm run test:e2e`),
+    the Tracker's smoke, the page-size ceilings** — it has no pull request, so GitHub ran none.
+  - **The walk, 05:22–05:39, on the frozen build `D:/wt/a282-dist-7897f97c8`:** six lots, 61 scenarios — 161 PASS,
+    0 FAIL, 43 RECORD, 3 NOT WALKED; judged by an Opus helper (commit `d97dda09b`: the sheet, 405 pictures in `r1/`, 142
+    in `judge/`), every RECORD opened. **No fault of tonight's work.** The host opened the four deciding pictures and
+    re-ran the Show-row finding on tonight's build and the build before (`D:/wt/u6d-dist-212d2c777`): the same on both.
+  - **Three older finds, filed:** `[BELL-SHOW-ROW-HIDES]` (a desktop cuts off a fourth squadron's Show button and
+    hides a fifth; a mouse wheel cannot slide the row), `[BELL-ESC-KEYS]`, `[SAVEFAIL-SAVED-NOTE]` (a second door
+    added); also `[NEW-SQN-NUMBER-TEXT]` and, in `[MSQ-S3-BELL]`, the bell's missing part list for the drawing check.
+  - `Walk: docs/handpass/2026-12-05-msq-b1-rest-282.md · 547 pictures (405 in r1/, 142 in judge/) · 17 surfaces · 61 orders (59 walked, 2 with no road on screen — C27/C34's other-squadron line, held by tests) · MISSING: 0 fixed / 0 ruled / 3 filed (the bell's drawing-check part list; the desktop Show row; Escape's focus)`
+- **STATE at 06:16 (clock read) — THE NEWEST LINE:** the sheet's host sections, the backlog and the walk ledger's row
+  are written; the question cards are written. **RUNNING since 06:16, under the checks lock (the coordinator's yes;
+  label "claude/msq-b1-rest-282 — browser tests (A282)"): `npm run test:e2e` on port 4751** — output in the session's
+  scratch folder, `gates/e2e.txt`; the script releases the lock at its end.
+  **NEXT, in order:** (1) the browser tests' result — tell the coordinator the lock is released; a red test is read
+  first (is it this branch's, or the batch's own — run the same file on the batch tip before blaming tonight's work),
+  then the sheet's §17 line. (2) The question cards are in
+  `raptor-port/docs/mock/2026-12-05-a282-morning-questions/` (`cards.md` and seven pictures, cut and marked by
+  `raptor-port/scripts/handpass/a282/morning-pics.mjs`); while a coordinator runs they go on ITS one questions page
+  (D2831) — the folder's path is sent to C280, who said yes. (3) The morning report: the census's % done;
+  what was built and checked; the questions; the `Walk:` line; `Rulings: none this session`; the allowance; what he
+  does now, with the opening line for a fresh Opus chat. (4) `node "$(git rev-parse --show-toplevel)/.claude/hooks/compact-ready.mjs" --back`;
+  `git switch --detach`; ONE notification; tell C280 the night's result. **Only if time is left after the report is
+  ready: the Signed line's drawing for BL3 — never BL4 without a fresh Fable builder and its own check.**
+- **Removable once the branch is in the batch (unlink any `node_modules` junction first, never delete through it):**
+  the reading copies `D:/rr/a282-{astra,opus,fable,sec,fscen}`; the frozen builds `D:/wt/a282-dist-72408e166` and
+  `D:/wt/a282-dist-7897f97c8`; the helper worktrees `.claude/worktrees/agent-ae21b059319602add` (the bell's) and
+  `.claude/worktrees/agent-a9635c5996fcc1ef0` (the fix round's); the branches `claude/msq-s3-bell-282` and
+  `claude/msq-b1-rest-282-fix1` (both merged here). The session's scratch folder holds the gates' and readers' logs.
+- **The allowance:** at the start weekly 29%, Fable 30%; at 05:55 weekly 55%, Fable 62% (the weekly reset, 10 Dec, falls
+  after his plan ends on 9 Dec); this chat 44% full at 05:55.
+- **Found, pinned, not fixed:** the Undo of the earlier of two squadrons stored on one slot is refused (the database
+  step); a Redo of a hand-made "new sign-in and a right in one command" restores the sign-in and its line, not the
+  right. **Stale records seen, for the morning:** his message names the plan `2026-11-22-multi-sqn-b1-second-half.md`
+  §21 — §21 is in `plans/2026-11-25-msq-pick-guard-build1.md`; `[MSQ-FIXREAD4-OPEN]` and `[MSQ-PLAN-AUDIT]` look
+  archivable; `[MSQ-FIXREAD17-OPEN]` is 30 of 35 fixed; the batch's own handoff block for the guard rail is chat 204's;
+  the old-proofs folder `briefs/2026-11-20-multi-sqn-b1-repro/` is stale.
+- **The builders' own readings — to tell him, never his rulings:** each squadron keeps a saved "starting slot" for its
+  bell colour, written when the squadron is made, so its starting colour never shifts when another is made (new saved
+  data on a squadron — the coordinator asked that this be on his morning list); "shows" on the bell means the Show
+  buttons switched on; the refusal lines' straight apostrophes left as they are.
+- **QUESTIONS WAITING FOR HIM — parked, none put, none built (the judge's recommendation where it gave one):**
+  - *What comes next:* (1) the batch's FULL check — after these sections, or after Builds 2 and 3 (the plan's §21.6)?
+    (2) who takes the guard rail's chain — its next step KR-1b needs `UsersPanel.tsx`; (3) the Tracker press plan's
+    three questions (`plans/2026-11-24-trk-press-reshape.md` §3.5), never put.
+  - *The bell, as built — his to change:* (4) the home number on a one-squadron bell: Kestrel (149's own admin)
+    reads "Hunter / Given Plan of 149" with no "142" after Hunter — the page D2731 approved says "no numbers at all",
+    his D2654 E6 has the name wear it (READING D2731, open); (5) a Show button switched off is plain grey, not its
+    colour dimmed; (6) with one squadron left on, its button is the app's cyan, not its own colour (the step-0 read's
+    example told him "142 stays orange"); (7) Hunter with his own 142 off and only 149 on — a 142 input naming him is
+    listed with no number; (8) Ranger, one squadron and no Show row, keeps today's grey "149" after a name;
+    (9) "Hunter moved to 150": the number after his name is 150 (the line's own day); (10) posting lines carry no home
+    number; (11) the drawn blue for 150 measures 4.0 to 1 on its box, under the guide's 4.5 — left as drawn; (12) the
+    colours of a fourth to eighth squadron are the builder's, unseen by him — 145's and 151's greens, and 147's and
+    149's yellows, are close (`judge/eight-colours.png`; recommend changing 151's); (13) a squadron's colour follows
+    the order squadrons were made; (14) the Show row on a desktop with four or more squadrons (`[BELL-SHOW-ROW-HIDES]`
+    — needs a drawing).
+  - *The sign-in line:* (15) the app's "Made an admin of 149 · Kestrel" against his quoted "Made an admin · <who>"
+    (recommend keeping "of 149"); (16) a brand-new man added as an admin in one step is told nothing (recommend
+    telling him); (17) a line he has read, when the sign-in it told of is undone: nothing answers it (D2437 asks for an
+    answer; no words approved; he cannot sign in to read it); (18) Undo then Redo after he read it leaves it read, no
+    new line (recommend as built).
+  - *The test switch:* (19) the "Not saved" band shows only after a person's change, not at once (recommend as built);
+    (20) after a refused change, signing out and in again on the same page still waits for good under the switch.
+  - *Later steps of the bell:* (21) BL2 — with every refusal dropped (D2825), is an unsaved colour change on Admin →
+    Display simply dropped at a pick? (D2731 Q4 refused the pick); (22) Reset on Admin → Display: at the press, or on
+    Save? (23) a bug report from a squadron a master admin switched off under Show: does his bell light? (24) the
+    Signed line's "Hunter · 142" owes its drawing before BL3 is built.
+  - *Small:* (25) "+ New squadron" takes any text as a squadron's number (`[NEW-SQN-NUMBER-TEXT]`);
+    (26) `[LW-UNDO-POSTOUT-MASTER-WORDS]` needs a drawing before it is built. The census lists about thirty smaller
+    points of Admin → Users never put to him (held under D994 until he asks for the backlog's questions).
 <!-- /now -->
 <!-- now:claude/msq-s2-u6d-252 -->
 ### CHAT 276 — 4 DEC 26 (Fable 5.2, high) — the read's two fixes (`212d2c777`) RE-WALKED, both hold; then READ on his "Yes R4" (D3291, spent) by GPT-6 Astra and a fresh Opus, each blind: NO FAULT in either; this branch, S2 and the batch pushed level; OPEN: his look with the batch, his answer on the reading R-A and on chat 275's three points — chat 275's, 272's, 270's, 266's and 260's parts kept below — verify before use
