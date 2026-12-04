@@ -359,6 +359,10 @@ recorder of passing notes (`window.__notes`, `scripts/handpass/isr-A-lib.mjs ses
 from the last one it holds. A step that makes the app say the SAME sentence again — a second refusal with the same
 words — reads as "nothing said", and a check on it fails though the app spoke. Before such a step, push a marker into
 `window.__notes` and read what came after it (`scripts/handpass/n260/gaps-cards.mjs`, F37r2).
+**A note watcher polls the note box by its id (1 Dec 26, chat 232 — `[MSQ-S2-U5-LEADS]` point 14):** the app makes the
+passing note's box, `#toastEl`, only at its first note (`src/ui/toast.ts`), so a watcher attached only to a box already
+there attached to nothing and saw no note (U5's fault 2, a false positive). Look the box up by id at every read, as
+the library's recorder does.
 
 ## 8. When nothing on screen should change
 
