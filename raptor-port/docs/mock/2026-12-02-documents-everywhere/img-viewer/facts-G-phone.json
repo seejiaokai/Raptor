@@ -1,0 +1,16 @@
+{
+ "pics": [
+  "v-G-A-phone.png",
+  "v-G-B-phone.png",
+  "v-G-Aq-phone.png",
+  "v-G-C-phone.png"
+ ],
+ "notes": [
+  "pucks-phone: {\"psy\":\"<span class=\\\"puck r sm\\\" data-person=\\\"psy\\\" title=\\\"Cutter · C · ops wingman\\\"><span class=\\\"nm\\\">Cutter</span><span class=\\\"role q-c\\\">C</span></span>\",\"bane\":\"<span class=\\\"puck sm\\\" data-person=\\\"bane\\\" title=\\\"Ranger · IP · instructor pilot · SXO · Conflict (two events at once)\\\"><span class=\\\"nm\\\">Ranger</span><span class=\"}",
+  "G-A-phone: {\"w\":85,\"h\":28,\"rows\":[{\"words\":[\"Remove\",\"Edit input\",\"＋Add\"],\"left\":16,\"right\":16,\"top\":734},{\"words\":[\"‹ Previous\",\"Next ›\"],\"left\":16,\"right\":16,\"top\":772}],\"mid\":0,\"prevX\":16,\"nextX\":257,\"nextY\":660}",
+  "G-B-phone: {\"w\":85,\"h\":28,\"rows\":[{\"words\":[\"‹ Previous\",\"Next ›\"],\"left\":16,\"right\":16,\"top\":772}],\"mid\":0,\"prevX\":16,\"nextX\":257,\"nextY\":660}",
+  "G-Aq-phone: {\"w\":85,\"h\":28,\"rows\":[{\"words\":[\"Remove\",\"Edit input\",\"＋Add\"],\"left\":16,\"right\":16,\"top\":734},{\"words\":[\"‹ Previous\",\"Next ›\"],\"left\":16,\"right\":16,\"top\":772}],\"mid\":0,\"prevX\":16,\"nextX\":257,\"nextY\":660}",
+  "G-C-phone: {\"w\":85,\"h\":28,\"rows\":[{\"words\":[\"Remove\",\"＋Add\"],\"left\":16,\"right\":16,\"top\":748}],\"mid\":-201,\"prevX\":-22,\"nextX\":-22,\"nextY\":-87}"
+ ],
+ "errs": []
+}
