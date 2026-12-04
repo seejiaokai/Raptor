@@ -3108,3 +3108,17 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Issue:** The walk copied an older script's reader of the Leave War posting (`window.__lw.getState()`), which the production build does not expose. Every read returned null, and the checks "nothing saved" compared null with null — so three Leave War cards were reported PASS on a claim nothing had measured. Only reading the raw saw-values in the log showed it.
 **Suggested improvement:** In walk-scripts.md, a rule: every state read a check rests on asserts it read something (non-null, the expected shape) before it is compared, and a reader is proved once against a state that differs (before / after a real change) before the walk relies on it; prefer reading what the screen shows over a debug hook.
 **Principle:** A comparison between two failed reads is always equal; a check must first prove its probe can see, or its PASS is empty.
+met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off-walk.mjs` (the posting read from the saved profile row, a premise check that it reads something); the older `scripts/handpass/ask-walk.mjs` — the card build's own walk — carries the same hollow reader, so its Leave War "nothing saved" checks never measured either. Guard proposed: walk-scripts.md's rule above, and a grep for `window.__` readers in a walk script before it runs.
+
+### Observation 1180: A walk check that accepted either outcome hid the fault a code reader then found
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 256, the MUST cases of his D3225's walk; number past 1179, held on another branch
+**Skill:** New skill candidate: walk-script writing (raptor-port/docs/walk-scripts.md)
+**Type:** open-source
+**Phase/Area:** writing a scenario's assertion
+
+**Issue:** The scenario said "record it" for a double press on the control that raises a question card, and the walk's check accepted "the card ends gone or up" as long as nothing was deleted. On a desktop it ended gone — the card flashed and vanished, so a double-clicked Delete looked like it did nothing. The fresh code reader found exactly that as a fault an hour later; the walk had seen it and passed it.
+**Suggested improvement:** In walk-scripts.md: a scenario marked "record it" still states the outcome a person would expect, and the check asserts that; where the right outcome is genuinely unknown, the walk logs it as an OPEN question with its picture, never a PASS.
+**Principle:** A check that passes on every outcome is a recording, not a test — label it so, or decide what right looks like first.

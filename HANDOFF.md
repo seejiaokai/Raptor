@@ -21,50 +21,62 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-s2-u6d-252 -->
-### CHAT 253 — 5 DEC 26 (Opus 5.5, high) — S2's round-4 build: his D3224 and D3225 BUILT red first, WALK check under way — verify before use
-- **Chat number:** 253 (another live chat calls itself 252; this one was started as "252" and renamed). Branch
-  `claude/msq-s2-u6d-252`, cut from S2 `claude/msq-s2-users-685735` at `6a453b468`, no upstream (push by explicit refspec;
-  `branch.claude/msq-s2-u6d-252.merge` must never name `main`). Worktree `C:/Users/User/projects/Raptor/.claude/worktrees/chat-247-handoff-1cb07c`
-  (`raptor-port/node_modules` a junction to the main folder's; `.tmp/` untracked — never commit it).
-- **Built** (`67db5e7e4`, then the designers' fixes in the commit after it): D3224 — `usersfilter-model.ts ticksHideGroup`,
-  `UsersJumps.tsx` hands the pressed key to `clearFind`, `UsersPanel.tsx` lets go of the ticks where the search-cleared view
-  shows the group emptied. D3225 — `AskCard.tsx useOffCard` (window-capture pointerdown off the card → its `onCancel`, the
-  rest of the press swallowed; `onCancel` required on all seven cards) and the ✕ card in `InputWindow.tsx`. Fixes from the
-  scenario designers, each red first in `src/ui/askcard-off-card.test.tsx`: two cards up at once (Fable 36), a second finger
-  mid-tap (Astra 43), a key after a press let go outside the window (Astra 6 — a click with `detail` 0 is the keyboard's).
-- **The check:** tier WALK (shared card in 8 places + a new gesture). Evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md`
-  (sections laid down; §1, §2, §4, §10 filled — the rest to fill). Scenario lists by Astra and a fresh Fable, blind:
-  `docs/superpowers/briefs/2026-12-05-msq-s2-u6d-scen-{brief,astra,fable}.md`. **Walked on the frozen build `D:/wt/u6d-dist-67db5e7e4`
-  (before the designers' fixes):** `scripts/handpass/n253/jumps-walk.mjs` — 26 PASS of 26 (every single tick × every jump from
-  Squadrons, search+tick, on Users itself); `scripts/handpass/n253/off-walk.mjs` — C1, C3–C8 PASS on desktop and phone (a
-  press on a neighbouring control, on empty space, on the page behind), phone "behind" NOT WALKED on the input windows (they
-  fill a phone). Logs and pictures `raptor-port/docs/img/handpass/2026-12-05-msq-s2-u6d/{off,jumps}/`.
-- **Open — the next chat does these, in order:** (1) `off-walk.mjs`'s Leave War reads are hollow: `lwP` reads `window.__lw`,
-  which the built app does not expose — C1–C3's "nothing saved" held only by the unit test; read the posting from the screen
-  (the row's "posting out" tag on Admin → Users, or the Post out sheet's lit chip and date) and re-run C1–C3; C2 also died at
-  its second part (the Post out sheet did not reopen after its Delete — `raise` → `sheet()`), fix and re-run. (2) Rebuild at
-  the branch tip, freeze it, re-run both walks (the re-walk) and the designers' MUST cases not yet driven — double press off
-  the card (both lists), a drag/long press/scroll begun off it on the Leave War grid (Fable 8–10, Astra 39–41), the date card
-  raised from the open calendar (Fable 6), Escape after a press off (Fable 14), Undo after (Fable 18, Astra 50); each set aside
-  only with its reason in the sheet (§7.0). One WebKit (iPhone engine) pass of C1 if it can be driven. (3) The reads: Astra and
-  a fresh, blind Opus on the finished code (`git diff 6a453b468..HEAD -- raptor-port/src`), the brief excluding D56/D785/D3071.
-  (4) Fill the sheet, the `Walk:` line, the walk ledger's row; OUTSTANDING `[MSQ-S2-U6-CARDS]` and `[ASKCARD-TAP-OUTSIDE]` marked
-  built; the file map's entry (new: `askcard-off-card.test.tsx`, `scripts/handpass/n253/*`). (5) Merge this branch into S2 and
-  into the batch `claude/msq-b1-screens-135` (PR 826) — S2's notes commits ride along — push when no run is going, PR 826 green.
-  Never push to `main` or merge a pull request.
-- **For his look (the builder's readings, to put to him with pictures):** R1 a tap off the card that lands on another control
-  closes the card only and presses nothing; a quick second tap is an ordinary tap (as after any menu closes). R2 ticks hiding
-  only some of the group stay; a group with nobody at all keeps them; on Users itself a jump never touches them; one hiding
-  tick lets go of every tick, as a bell tap's does (D3007). Both are marked **READING, OPEN (not asked)** in D3224's and
-  D3225's full rows, the code tagged `READING D3224` / `READING D3225` (`npm run readings` lists them): built before asked,
-  so they go to him as their own questions, with pictures, before any "merge live" — the docs check stays red on an
-  untagged one. Not question cards, left as they are: Admin → Users' "Tap again to delete <name>" and the Grades window's
-  "Delete <grade>?" line.
-- **Allowance:** weekly 92% at the hand-off; this chat 79% full. **Rulings:** none this chat (the two readings marked on
-  D3224's and D3225's rows). **Skill note:** 1178. **Left on his PC (removable):** the frozen build `D:/wt/u6d-dist-67db5e7e4`,
-  Astra's reading copy `D:/cx/u6d-253-scen`.
-- **HANDED OFF on his word ("hand off").** Opening line: "This is chat 254 (check the next free number in main's HANDOFF.md,
-  every open block and the live chats' titles). List the live chats first. `git fetch origin`, then
+### CHAT 256 — 4 DEC 26 (Opus 5.5, high) — S2's round-4 build (his D3224, D3225): re-walk DONE, both code reads DONE, their 3 faults FIXED red first; the fixes' re-walk and re-read next — verify before use
+- **Chat number:** 256 (254 and 255 were live chats' titles when it started; chat 253's opening line said 254). Branch
+  `claude/msq-s2-u6d-252` at `4710d615a`, pushed, no upstream (push by explicit refspec; `branch.claude/msq-s2-u6d-252.merge`
+  must never name `main`). Worked in worktree `chat-245-handoff-acd05a` (its `raptor-port/node_modules` a junction to another
+  worktree's). Built from S2 `claude/msq-s2-users-685735` at `6a453b468`; chat 253's build `67db5e7e4` (D3224 ticks, D3225 card).
+- **Done this chat:** (1) `scripts/handpass/n253/off-walk.mjs` v2 — the Leave War posting read from the saved profile row
+  (`raptor:leavewar/<sqn>@profile:<pid>`, `post.to` = his LAST day, the day before PO from), with a premise check that it
+  reads something; C2's second part on a Delete posting still to come (20 Dec); a neighbour the card does not cover (on a
+  phone the card lies over SANS — the press then lands on "Undo post out"). (2) Re-walk on the frozen tip `D:/wt/u6d-dist-8c8fdd37c`:
+  off-walk 57 PASS / 0 FAIL / 4 NOT WALKED (the input windows fill a phone — no "page behind" to press); jumps-walk 26/26;
+  WebKit (iPhone engine, `ISR_ENGINE=webkit`, new in `isr-A-lib.mjs`) C1–C2 26/26. (3) The designers' MUST cases not yet
+  driven, `scripts/handpass/n256/must-walk.mjs`: 40 PASS / 0 FAIL — M1 date card from the open calendar (Fable 6), M2 Escape
+  and Escape after a press off (Fable 14, Astra 47), M3 Undo after (Fable 18, Astra 50; a posting is no Undo step, D350 —
+  the script's first expectation was wrong, corrected), M4 double press and a press held 3 s (Fable 19–20, Astra 49), M5 a
+  drag / long press / finger scroll / sheet-handle drag / window-bar drag begun off the card (Fable 8–10, Astra 39–41).
+  Logs and pictures `raptor-port/docs/img/handpass/2026-12-05-msq-s2-u6d/{off-r2,jumps-r2,off-webkit,must}/`. (4) Code reads
+  of `git diff 6a453b468 8c8fdd37c -- raptor-port/src`, brief `docs/superpowers/briefs/2026-12-05-msq-s2-u6d-read-brief.md`,
+  copy `D:/rr/u6d-256` (its `node_modules` a junction — unlink, never delete through it): **fresh Opus** — 1 finding, F1 a
+  double-click whose first half raises a card closed it with its second half (the walk's M4b desktop had SEEN it and its
+  loose check passed it — skill note 1180); **Astra (GPT-6 Astra)** — 2 findings, A1 a key pressed while the press off the
+  card is held let that press's click through at its release, A2 a second finger during that press could start the sheet's
+  drag; D3224 sound in both. Reports (scratchpad, not kept): the findings are restated here and in the two new tests' heads.
+  (5) All three reproduced as failing tests first, then fixed in `src/ui/AskCard.tsx` (`lastClick` + the once-only twin check
+  — a press within 400 ms and 24 px of the click that raised the card is swallowed, the card left up; `held` — a key or a
+  keyboard click ends the swallow only once the press is let go; a second finger's down is eaten with the press, its lift
+  never ends it) and BidPicker's stale note. Tests `src/ui/askcard-dblpress.test.tsx` (clock held still), `askcard-press-overlap.test.tsx`;
+  every card test file 20/20, 572 pass; `npm run build` and `lint:changed` clean. New frozen build `D:/wt/u6d-dist-4710d615a`
+  (bundle `index-CpyGjJhq.js`).
+- **Open — the next chat does these, in order:** (1) Re-walk what the fixes touched on `D:/wt/u6d-dist-4710d615a`: off-walk
+  whole, must-walk whole (its M4b check to TIGHTEN first: the card must END UP after a double press on the Delete chip — note
+  1180), WebKit C1–C2; add a real-browser check of A1 (mouse down off the card, Shift, release on SANS → nothing saved) and,
+  if it can be driven with two CDP touch points, A2. (2) The fixes' narrow re-read — Astra and a fresh, blind Opus, a new
+  copy at `4710d615a`, the patch `git diff 8c8fdd37c 4710d615a -- raptor-port/src`, a brief on the three fixes only (each
+  closes its fault in every shape? does it break the earlier cases — R1's quick second press, Astra 6's key after a press let
+  go outside the window, Astra 43's second finger?). (3) Fill the evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md`
+  (§4 roll-call cells, §5–§17 — every figure above is its source), the `Walk:` line, the walk ledger's row; OUTSTANDING
+  `[MSQ-S2-U6-CARDS]` and `[ASKCARD-TAP-OUTSIDE]` marked built; the file map (new: `askcard-off-card.test.tsx`,
+  `askcard-dblpress.test.tsx`, `askcard-press-overlap.test.tsx`, `scripts/handpass/n253/*`, `n256/must-walk.mjs`; changed:
+  `isr-A-lib.mjs` `ISR_ENGINE`). (4) Merge this branch into S2 and into the batch `claude/msq-b1-screens-135` (PR 826),
+  push when no run is going, PR 826 green. Never push to `main` or merge a pull request.
+- **Found, to file:** the card build's own walk script `scripts/handpass/ask-walk.mjs` reads the posting through the same
+  hollow `window.__lw` hook — its Leave War "nothing saved" checks never measured (note 1178, "met again"); file a backlog
+  item to fix its reader the same way and re-run its Leave War cases.
+- **For his look (unchanged from chat 253, still not asked):** the builder's readings R1 (a tap off the card on another
+  control closes the card only and presses nothing; a quick second tap is an ordinary tap — the walk's M4 shows it: a
+  double-click on SANS with the card up saves SANS by the second click) and R2 (ticks hiding only some of the group stay…),
+  marked READING, OPEN in D3224's and D3225's full rows and tagged in the code — put to him as their own questions, with
+  pictures (M4's `must/A/M4-*-double-off.png`), before any "merge live". New this chat, the agent's call (the code read's F1
+  fix): the second half of the double-click that raised a card leaves the card up.
+- **Allowance:** weekly 92% at the start (resets 7 Dec, 10:59 UTC); this chat ~80% full at the hand-off. **Rulings:** none this
+  chat. **Skill notes:** 1180 new, 1178 "met again". **Left on his PC (removable):** `D:/wt/u6d-dist-8c8fdd37c`,
+  `D:/wt/u6d-dist-4710d615a` (keep — the next walk's), `D:/rr/u6d-256` (unlink its node_modules first), and chat 253's
+  `D:/wt/u6d-dist-67db5e7e4`, `D:/cx/u6d-253-scen`. The jumps walk reads its start data from `raptor-port/.tmp/n244-f/worlds/cards.json`
+  (untracked; copied from chat 253's worktree `chat-247-handoff-1cb07c`).
+- **Opening line for the next chat:** "This is chat <next free number — check main's HANDOFF.md, every open block and the
+  live chats' titles; 256 was this one>. List the live chats first. `git fetch origin`, then
   `git switch --no-track -c claude/msq-s2-u6d-252 origin/claude/msq-s2-u6d-252` (push by explicit refspec; check
   `branch.claude/msq-s2-u6d-252.merge` never names main). Read HANDOFF.md, the `claude/msq-s2-u6d-252` block, and do its
   Open list in order. Opus 5.5, high thinking."
