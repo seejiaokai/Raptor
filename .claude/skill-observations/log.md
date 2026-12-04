@@ -2529,6 +2529,19 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** In the overlap check between two open branches, add after the trial merge: for every file both branches change that has a budget (a byte or line ceiling, a count, a quota), add both branches' growth to the base and compare the sum with the limit; say which branch carries the cut before either merges.
 **Principle:** A clean merge proves the texts do not collide, not that their sum fits; check shared budgets by adding the deltas.
 
+### Observation 1200: A size-cutting job is measured on a sample before it is scheduled around
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** Chat 274, [RULES-PAGES-TIGHTEN]: three chats were paused so three rulings pages could be reworded shorter; the first page, reworded whole, came out 0.8% smaller. (Numbered past 1199, the highest on the 60 most recently pushed branches; this branch's own highest was 1192.)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** The opening line written for the next chat; a coordinator's brief for a job other chats wait on
+
+**Issue:** The job was filed, given an opening line and had other chats paused for it on the assumption that rewording would shrink the pages; nobody had measured what rewording could save. The text had already been trimmed at every limit raise, so the saving was under 1% and the real size sat elsewhere (built rules only partly held by tests). The chat also gave a guessed saving (5–8%) to the coordinator before measuring, and had to correct it twice.
+**Suggested improvement:** In the session-handoff skill's opening-line step, and wherever a coordinator pauses other work for a job: when the job's aim is a reduction (size, time, cost, count), the opening line asks first for a measured sample — one section done properly, the saving stated — and a breakdown of where the total sits, before the full run and before anything else is made to wait on it. In any report, a saving is stated only once measured.
+**Principle:** Before scheduling a reduction job, and before making other work wait on it, measure a sample and find where the bulk is; an expected saving nobody measured is a guess.
+
 ### Observation 1004: A drawing helper's script checked button rows but not text cut off inside a select
 
 **Status:** OPEN

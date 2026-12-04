@@ -781,7 +781,7 @@ function commitPublish(type: string, fn: () => void, di: number): CommitResult {
       /* ONE PRESS, ONE MESSAGE ([AMEND-SMALL-SEEN] 1, 28 Sep 26): the publish says what it published ("Published AL1 · 14
          items on Sat only") and the OIL check below may speak in the same breath ("…the SXO desk has no usable times, so
          nobody on it earns OIL"); the toast is one element whose text is replaced, so only the second was ever seen.
-         Both are said together, in one line (HOOKS.toastBatch — this command is its only user). */
+         Both are said together, in one line (HOOKS.toastBatch — engine/hooks.ts lists its users). */
       HOOKS.toastBatch(() => {
         fn()
         const added: string[] = []
