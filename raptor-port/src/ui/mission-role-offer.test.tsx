@@ -390,3 +390,52 @@ it('D523 D529 D598 — another person’s change that leaves several formations 
     await eachOffersChoose('week')
   } finally { delete (PEOPLE as any).xother }
 })
+/* Astra 5 / Opus 4 (5 Dec 26): the only case holding the SCREEN side of "an exact DS, RED or RED AIR mission is asked
+   nothing" had a title joined from two strings. Here each of the three is typed into the Mission box of a formation whose
+   Remarks carry a DS cue (so an ordinary mission there WOULD ask), and the screen is read: no question, and its Remarks box
+   offers no Choose / Change button. */
+it('D527 D533 D535 — a formation whose Mission is typed as exactly DS, RED or RED AIR gets no blue/red question and its Remarks offers no Choose or Change mission role button',async()=>{
+  const f=DAYS[0].waves[0]!.formations[0]!
+  await act(async()=>{f.aircraft.forEach((a:any)=>{a.rmks='DS FOR EAGLE'});schedBaselineClean();notify()});await settle()
+  const into=async(el:HTMLElement)=>{await act(async()=>{el.focus();el.dispatchEvent(new FocusEvent('focusin',{bubbles:true}))});await settle()}
+  const typeMsn=async(v:string)=>{const m=q('#eWeek [data-txt="ff:0.0.0.msn"]');await act(async()=>{m.textContent=v;m.dispatchEvent(new FocusEvent('focusout',{bubbles:true}))});await settle()}
+  /* set-up: with Mission ACM the DS cue makes the formation one that is asked about, so its Remarks offers the button */
+  await into(q('#eWeek [data-txt="fr:0.0.0.0"]'))
+  expect(document.querySelector('.mission-role-action [data-role-choose]')?.textContent,'set-up: Mission ACM with a DS cue offers Choose mission role').toBe('Choose mission role')
+  for(const msn of ['DS','RED','RED AIR']){
+    await typeMsn(msn)
+    expect(txtGet('ff:0.0.0.msn'),`set-up: the Mission really saved as ${msn}`).toBe(msn)
+    expect(document.querySelectorAll('.mission-role-question'),`Mission exactly ${msn}: no blue/red question opens`).toHaveLength(0)
+    await into(q('#eWeek [data-txt="fr:0.0.0.0"]'))
+    expect(document.querySelectorAll('[data-role-choose]'),`Mission exactly ${msn}: its Remarks offers no Choose or Change mission role button`).toHaveLength(0)
+    /* back to ACM between missions: that edit asks (D529) and is put off with Later */
+    await typeMsn('ACM')
+    expect(txtGet('ff:0.0.0.msn'),'set-up: the Mission back to ACM').toBe('ACM')
+    if(document.querySelector('[data-role-side="later"]')){await click(q('[data-role-side="later"]'));await settle()}
+  }
+})
+/* The seventh route (Astra 3, Opus 8 — the rescue round, chat A279, 5 Dec 26): "Load onto working copy" of an issued
+   version. Monday is published with ALPHA and BRAVO of Mission DS2, neither answered; the working copy is then given plain
+   ACM on both (an amendment waiting); the issued version is looked at and loaded back onto the working copy — one gesture
+   (its confirming second tap included, as the edits on the day are discarded) that leaves both needing an answer. */
+it('D523 D529 D598 — loading an issued version onto the working copy that leaves several formations needing answers opens no question by itself, and each one’s Remarks still offers Choose mission role',async()=>{
+  const {signOf,setDayApproved,dayCurVer}=await import('../engine/publish'),{writeText}=await import('../state/store'),{setDayPreview}=await import('../state/view')
+  setTwo(DAYS[0],'DS2');schedBaselineClean()
+  const g=signOf(0);g.cur='ignite';g.sked='bane';g.plan='stiff';g.appr='pump';setDayApproved(0,true)
+  const ver=dayCurVer(0)
+  expect(ver,'set-up: Monday is published').toBeTruthy()
+  expect(writeText('ff:0.0.0.msn','ACM')&&writeText('ff:0.0.1.msn','ACM'),'set-up: the working copy’s two Missions changed').toBeTruthy()
+  await cleanStart()
+  expect(mondayNeeds(),'set-up: neither of Monday’s two needs an answer on the working copy').toEqual([false,false])
+  /* the issued version looked at in the edit week (the set-up), then its own banner button pressed — the gesture */
+  await act(async()=>{setDayPreview(0,ver);notify()});await settle()
+  await click(q('#eWeek button[data-restore="0"]'));await settle()
+  const confirm=document.querySelector<HTMLElement>('#eWeek button[data-restore="0"]')
+  expect(confirm?.textContent,'set-up: the load asks its confirming second tap, as the day has edits').toMatch(/^Discard 2 edits & load/)
+  await click(confirm!);await settle()
+  expect(DPREV.has(0),'set-up: back on the working copy').toBe(false)
+  expect(DAYS[0].waves[0]!.formations.slice(0,2).map((f:any)=>f.msn),'set-up: the issued version is on the working copy').toEqual(['DS2','DS2'])
+  expect(mondayNeeds(),'set-up: the one gesture left both needing an answer').toEqual([true,true])
+  expect(document.querySelectorAll('.mission-role-question'),'loading an issued version leaving several formations needing answers: no question opens by itself').toHaveLength(0)
+  await eachOffersChoose('week')
+})

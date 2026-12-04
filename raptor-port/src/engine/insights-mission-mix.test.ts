@@ -78,3 +78,29 @@ it('D521 — tracking On against Off changes nothing in the figures Insights com
   const plain = (I: any) => ({ sorties: I.sorties, forms: I.forms, idle: I.idle, byType: I.byType, dayStats: I.dayStats, hours: I.hours, issues: I.issues, hard: I.hard, flyers: I.flyers.map((p: any) => [p.id, p.n]) })
   expect(plain(on), 'every figure but the split is the same with tracking On and Off (sorties, formations, not flying, conflicts, by day, hours, each flyer and their order)').toEqual(plain(off))
 })
+/* D516 "a duty is not a blue sortie merely because its wording lacks Red/DS" — one case a duty: a man who flies one plain
+   ACM on Monday (blue) and stands by on Tuesday, nothing typed on the line (it does not fly); with tracking On his blue
+   count stays 1 and his red 0 */
+const standsBy = (kind: string) => {
+  DAYS[0].waves = [{ label: '1', formations: [f('ACM', [a('ignite')])] }] as any
+  const w: any = makeStandalone(kind); w.formations[0].aircraft[0].p = 'ignite'
+  ;(DAYS[1] as any).waves = [w]
+  const got: any = computeInsights().flyers.find((p: any) => p.id === 'ignite')
+  expect(got?.n, 'set-up: his one sortie is the ACM; the standby line does not fly').toBe(1)
+  return got.roleMix
+}
+it('D516 — with tracking on, an SC standby duty that does not fly adds nothing to his blue count, nor his red', () => {
+  const mix = standsBy('sc')
+  expect(mix.blue, 'SC standing by: his blue count is his ACM alone').toBe(1)
+  expect(mix.red, 'SC standing by: his red count is none').toBe(0)
+})
+it('D516 — with tracking on, an AVALON standby duty that does not fly adds nothing to his blue count, nor his red', () => {
+  const mix = standsBy('avalon')
+  expect(mix.blue, 'AVALON standing by: his blue count is his ACM alone').toBe(1)
+  expect(mix.red, 'AVALON standing by: his red count is none').toBe(0)
+})
+it('D516 — with tracking on, a BB standby duty that does not fly adds nothing to his blue count, nor his red', () => {
+  const mix = standsBy('bb')
+  expect(mix.blue, 'BB standing by: his blue count is his ACM alone').toBe(1)
+  expect(mix.red, 'BB standing by: his red count is none').toBe(0)
+})
