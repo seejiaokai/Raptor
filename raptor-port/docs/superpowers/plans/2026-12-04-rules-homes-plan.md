@@ -2,7 +2,8 @@
 
 The first part of [RULES-PAGES-TIGHTEN], on his D3241, D3243 and D3244. His scope for this chat: the change to the
 document check, and the rewording of the recording steps — the head of `DECISIONS.md`, `.claude/rules/record-decisions.md`,
-`.claude/rules/doc-structure.md`. **No line on a rulings page is moved or reworded here:** that part (the lines already
+`.claude/rules/doc-structure.md`. **No line on a rulings page is moved or reworded here** — save one line of the general
+page, on his "Q1 A" (§4): that part (the lines already
 on the pages for unbuilt work, the chains restated) waits for the batch. Branch `claude/rules-homes-255`, cut from
 `claude/docs-pictures-234`; live only on his "merge live", and only after pull request 882.
 
@@ -76,13 +77,23 @@ naming faults below; rows without the mark behave as before.
 
 ## 4. Left for him, and for the batch part
 
-- **One line of the general rulings page** still opens "To change, filed with [RULES-PAGES-TIGHTEN]:" and ends "until
+- **One line of the general rulings page** opened "To change, filed with [RULES-PAGES-TIGHTEN]:" and ended "until
   then each ruling keeps its page line" [D3241, D3243, D1941]; once this is live both halves are out of date. Put to
-  him as Q1 with his look; **his answer, 4 Dec 26: "Q1 A"** — reword that one line in this change. Not yet done (he
-  asked to hand off first). The wording proposed, for the next chat to make and have read by Astra and a fresh Opus
-  (a reworded rule, D1738): drop the opening "To change, filed with [RULES-PAGES-TIGHTEN]:", add "its row marked
+  him as Q1 with his look; **his answer, 4 Dec 26: "Q1 A"** — reword that one line in this change. The wording
+  proposed by chat 258: drop the opening "To change, filed with [RULES-PAGES-TIGHTEN]:", add "its row marked
   `Look only`" after "searched rows", and replace "until then each ruling keeps its page line" with "the lines already
   on the pages stay until [RULES-PAGES-TIGHTEN] moves them" — every other word and the three cites as they are.
+- **Done by chat 259 (4 Dec 26), no other page line,** and read blind by Astra and a fresh Opus (a reworded rule,
+  D1738) on commit 7c354034b — the brief and both reports:
+  `raptor-port/docs/superpowers/briefs/2026-12-04-rules-homes-line-read-{brief,astra,opus}.md`. Astra: no finding.
+  Opus: two. **Taken (Opus 1, reproduced):** the ending as proposed was wider than the recording steps, which say "the
+  lines already on the pages for work not yet built" (the head of `DECISIONS.md`; D3241's row) — "every line stays"
+  could be read into it; the five words "for work not yet built" added, so the line ends "the lines already on the
+  pages for work not yet built stay until [RULES-PAGES-TIGHTEN] moves them". The reader's further clause, "each
+  rewritten as any line is", not taken: the page's own D1941 line already says a new ruling rewrites the old line.
+  **Not taken (Opus 2, minor):** the mark's exact form, `Look only: [ITEM-ID]`, stays in the recording steps — a row
+  marked any other way is refused by the check, so nothing is lost. The five added words were not read a second time;
+  they are shown to him at his look beside the wording first proposed.
 - The batch part: move the page lines for unbuilt work to their items (each row then takes the mark), restate the
   chains, lower each page's limit.
 
