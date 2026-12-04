@@ -40,7 +40,10 @@ the later merge keeps both (D78).
   walk ledger's row, OUTSTANDING `[ASKCARD-TAP-OUTSIDE]`, the plan's §9, the file map; **the fix is on the reads-owed
   list (`[NO-ASTRA-LIST]`) — not read again, his call, the agent recommends the read** (the last unread one-line fix of
   this code is where the fault came from).
-- **Open, in order (chat 272's):** (b) **Push into S2 and the batch — both are fast-forwards** (S2
+- **(b) DONE 4 Dec, ~19:00:** this branch, S2 and the batch all pushed at `20702c709` (plain fast-forwards; the
+  coordinator told first, his question on the read put as R3). Pull request 826 then reads CLASHING with `main`, so
+  GitHub runs none of its checks until (c) is done — the fix has had no GitHub run yet.
+- **Open, in order (chat 272's):** (b) [done, above — kept for its commands] **Push into S2 and the batch — both are fast-forwards** (S2
   `claude/msq-s2-users-685735` and the batch `claude/msq-b1-screens-135` are each an ancestor of this branch, checked
   4 Dec): tell the coordinator (chat 269), check no run of pull request 826 is queued or in progress, then
   `git push origin HEAD:refs/heads/claude/msq-s2-u6d-252`, `…HEAD:refs/heads/claude/msq-s2-users-685735`,
