@@ -2449,3 +2449,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The brief told the reviewer not to open the handoff file or the other readers' reports. The reviewer's own start-up file for the repository tells it to read the handoff first, every session, so it had read other readers' conclusions before it reached the brief's prohibition, and said so in its report. An earlier chat had avoided this by giving the reviewer an exported copy with the handoff block removed; this run skipped that step to save time.
 **Suggested improvement:** In the brief-building step: a read meant to be blind is run on an exported copy from which the handoff block and other readers' reports are removed, never on the live folder with a "do not open" line; the checklist item names the bridge file as the reason, and the report's own first lines are checked for a statement of what it saw.
 **Principle:** Blindness is a property of what the reader is given, not of what it is asked to ignore.
+
+### Observation 1188: A merge left conflict marks in a rulings file and no check failed
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** Chat 265 bringing `main` into a branch for a merge (pull request 882). Numbered past 1187, the highest on any remote branch.
+**Skill:** New skill candidate: records-merge (the merge-settling scripts and the document check)
+**Type:** open-source
+**Phase/Area:** The document check run after settling a merge
+
+**Issue:** A merge on 2 Dec committed three of git's conflict-mark lines inside a rulings table (around two rows both sides had added). The table still parsed row by row, so the document check, the rulings tool and the hosted run all passed, and the marks sat on the main branch for two days until the next merge of that file tripped over them. Both rows had survived only by luck.
+**Suggested improvement:** The document check fails on any line starting with `<<<<<<< `, `=======` alone, or `>>>>>>> ` in a tracked Markdown or script file outside fenced code, naming file and line; the merge-settling script refuses to finish while any remain.
+**Principle:** A check that reads a file record by record skips what is not a record; leftover merge marks need their own explicit test.
