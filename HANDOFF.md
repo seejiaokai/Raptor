@@ -70,8 +70,15 @@ the later merge keeps both (D78).
   check's scheduler-marks spec (`scripts/drawcheck/specs/sched-marks.mjs`, its unav / eye-week-desk / reset parts) and
   name the D-number there, then re-run the drawing check (green, version E banner parts too — the walk's Astra 28).
   Each build needs a browser test naming its ruling, red first. **Coordinator 269 was sent the file list (03-week.css,
-  09-week-responsive.css, Shell.tsx, sched-marks.mjs, lookbanner.spec.ts) — wait for its go before building.**
-  Next free number: D3301 (the last of the range).
+  09-week-responsive.css, Shell.tsx, sched-marks.mjs, lookbanner.spec.ts); its go came.** **D3295, D3296, D3297 BUILT**
+  (commit "his D3295, D3296, D3297 built red first"): `.dprev-bar button:focus-visible` and `#vWeek select.dver:focus-visible`
+  cyan in 03-week.css; the phone block of 09-week-responsive.css opens with `#eWeek::after` (12px room after Sunday — kept
+  away from the top bar's `.mark` rules, as 269 asked); Shell.tsx's `select[data-vwork]` branch refocuses the redrawn
+  drop-down (only inside that branch, as 269 asked). Three tests naming each ruling, red before (D3296's red checked
+  after its rewrite: 390 > 382); 138 browser tests green. **Still to do:** a short walk of these three (WebKit phone on
+  Sunday by the calendar and a swipe on to next week; the ring by Tab at the real 125% PC; View-only's drop-down by keys)
+  into `…/2026-12-04-banner-old-finds/rewalk/` — the code reads did not see them, so they need a narrow fresh Opus read
+  too; then B5–B7 marked in the drawing check and the check re-run. Next free number: D3301 (the last of the range).
 - **Then:** fill the sheet (`docs/handpass/2026-12-04-banner-old-finds.md` — roll-call, scenarios, findings, reads,
   `Walk:` line); a walk-ledger row; GitHub's run green on the last commit; his look card (L7 serif name box, a real-iPhone
   tap of Done with the keyboard up, B3 on Sunday). Questions page source `docs/mock/2026-12-04-banner-old-finds/`.
