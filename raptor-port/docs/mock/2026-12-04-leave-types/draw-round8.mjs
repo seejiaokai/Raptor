@@ -1,13 +1,13 @@
 // Chat 262 (4 Dec 26): pictures for his Q10 idea (relayed by chat 267, the coordinator): a member types the balances he
-// knows and presses one button that saves them and fixes them; after that only an admin can change them. Drawn over the
-// running app by changing the page in the browser; nothing in the app is changed. Signed in as Ranger (member, id bane),
-// "Lock for members" off, his LVE and CCL empty, LVE 24 and CCL 5 typed.
-//   s1   his row with the two figures typed, the button on the page's bar (1)
-//   s2   the question hanging from the button (2)
-//   s3   after: the two boxes fixed with a padlock and the line saying so (3); FCL still open
-//   b    the button in his other wording (B), the bar only
-//   undo (desktop) the top bar's Undo greyed with its words
-// The words come from words-r8.json beside this file (a fresh Fable's, D2441); missing, the drafts below.
+// knows, saves them, and after that only an admin can change them. Redrawn after a fresh Fable's review (4 Dec 26) as one
+// card, E1, with three ways. Drawn over the running app by changing the page in the browser; nothing in the app is
+// changed. Signed in as Ranger (member, id bane), "Lock for members" off, LVE 24 (0 carried) and CCL 5 typed.
+//   today  his boxes open, as built (T)
+//   B1 B2  one Save and lock button for the page: boxes edged cyan until kept; the question at the button
+//   A1 A2  a question at each box as he finishes it: LVE (naming carried forward), then CCL with LVE locked
+//   A3     both locked, plain; a tap on CCL shows why it does not open
+// The words come from words-r8.json beside this file (a fresh Fable's via chat 267, D2441; A's one-figure question
+// adapted from them); missing, the drafts below. The earlier stages (s0–s4, b, undo) left the page with the redraw.
 // Run from raptor-port/ against a built bundle on PORT (default 4180):
 //   node docs/mock/2026-12-04-leave-types/draw-round8.mjs      (ONLY=p|d for one device)
 // Pictures: img/r8-<d|p>-<name>.png, 2x.
@@ -203,95 +203,123 @@ const lveLook = (w, saved) => w.page.evaluate(saved => {
   if (lve && lve.tagName === 'INPUT') lve.classList.toggle('nt', lve.value === '')
 }, saved)
 /* on a phone the page scrolls sideways: bring one of his boxes into view (null: back to LVE) */
-const side = (w, sel) => w.page.evaluate(sel => {
+const side = (w, sel, at = 230) => w.page.evaluate(({ sel, at }) => {
   const hs = document.querySelector('[data-testid="bal-scroll"]')
   if (!hs) return
   if (!sel) { hs.scrollLeft = 0; return }
   const b = document.querySelector(sel)?.getBoundingClientRect()
-  if (b) hs.scrollLeft += b.left - 230
-}, sel)
+  if (b) hs.scrollLeft += b.left - at
+}, { sel, at })
 const rowSels = ['[data-testid="bal-LVE-bane"]', '[data-testid="bal-cf-bane"]', '[data-testid="bal-CCL-bane"]']
 const fixedSels = ['[data-r8="bal-LVE-bane"]', '[data-r8="bal-cf-bane"]', '[data-r8="bal-CCL-bane"]']
+
+/* round 8, redrawn after a fresh Fable's review (4 Dec 26): one card, three ways —
+   A the question at each box as he finishes it; B one Save and lock button for the page (a cyan edge on a box typed and
+   not yet kept, no words: "Not saved" is the failed-save band's); C today's way. Each picture carries one mark, named
+   as its caption names it. */
+const QA = {
+  lve: { q: W.qLve || 'Save and lock LVE 24, 0 carried forward?', sub: W.subOne || 'After this, only an admin can change it.' },
+  ccl: { q: W.qCcl || 'Save and lock CCL 5?', sub: W.subOne || 'After this, only an admin can change it.' },
+}
+/* the question hanging from a control (the app's own card, D1626): below it where there is room, else above */
+async function askAt(w, sel, q, sub) {
+  await w.page.evaluate(({ sel, q, sub, yes, no }) => {
+    document.querySelectorAll('.r8ask').forEach(e => e.remove())
+    const b = document.querySelector(sel).getBoundingClientRect()
+    const c = document.createElement('div')
+    c.className = 'askcard r8ask'
+    c.setAttribute('role', 'alertdialog')
+    const qs = document.createElement('span'); qs.className = 'askcard-q'; qs.textContent = q
+    const ss = document.createElement('span'); ss.className = 'askcard-sub'; ss.textContent = sub
+    const bs = document.createElement('span'); bs.className = 'askcard-btns'
+    const y = document.createElement('button'); y.className = 'abtn'; y.textContent = yes
+    const n = document.createElement('button'); n.className = 'abtn primary'; n.textContent = no
+    bs.append(y, n); c.append(qs, ss, bs)
+    document.body.append(c)
+    const r = c.getBoundingClientRect()
+    const left = Math.max(8, Math.min(window.innerWidth - r.width - 8, b.left + b.width / 2 - r.width / 2))
+    const below = b.bottom + 9 + r.height <= window.innerHeight - 8
+    c.classList.add(below ? 'ac-below' : 'ac-above')
+    c.style.left = left + 'px'
+    c.style.top = (below ? b.bottom + 9 : b.top - 9 - r.height) + 'px'
+    c.style.setProperty('--ac-px', (b.left + b.width / 2 - left) + 'px')
+  }, { sel, q, sub, yes: W.yes, no: W.no })
+  await w.page.waitForTimeout(150)
+}
+const clearAsk = w => w.page.evaluate(() => document.querySelectorAll('.r8ask, .r8btn').forEach(e => e.remove()))
+/* B's mark of a box typed and not yet kept: its edge in the app's cyan, no words */
+const edges = (w, on) => w.page.evaluate(on => {
+  for (const id of ['bal-LVE-bane', 'bal-cf-bane', 'bal-CCL-bane']) {
+    const i = document.querySelector(`[data-testid="${id}"]`)
+    if (i && i.tagName === 'INPUT') i.style.borderColor = on ? '#3bc6e8' : ''
+  }
+}, on)
+/* only some boxes fixed (A: LVE kept before CCL is asked) */
+const fixOnly = (w, ids) => w.page.evaluate(ids => {
+  for (const [id, v] of ids) {
+    const i = document.querySelector(`[data-testid="${id}"]`)
+    if (!i || i.tagName !== 'INPUT') continue
+    const host = i.closest('.bp-fb') || i
+    const r = document.createElement('span')
+    r.className = 'bp-ro' + (id === 'bal-cf-bane' ? ' sm' : '') + (v === '0' ? ' z' : '')
+    r.style.position = 'relative'
+    r.textContent = v
+    r.dataset.r8 = id
+    host.replaceWith(r)
+  }
+}, ids)
+/* a tap on a kept figure: its line in the grey tag, where the app hangs that tag (from the box's left edge, D1670) */
+async function tapKept(w) {
+  await w.page.evaluate(words => {
+    const r = document.querySelector('[data-r8="bal-CCL-bane"]')
+    const t = document.createElement('span')
+    t.className = 'bp-err bp-blocked r8tap'
+    t.textContent = words
+    r.append(t)
+  }, W.fixed)
+  await w.page.waitForTimeout(150)
+}
 
 for (const phone of [true, false]) {
   if (ONLY && ONLY !== (phone ? 'p' : 'd')) continue
   const w = await world(phone)
   const row = w.page.locator(T('bal-row-bane'))
   if (!(await row.count())) { console.log('no row for bane'); await w.ctx.close(); continue }
-  /* his own row in view: on a phone the page scrolls sideways, LVE's boxes first */
   await row.scrollIntoViewIfNeeded()
-  await typed(w)
   const clip = phone ? rowClipPhone : clipDesk
-  // s0: nothing typed yet: the button greyed
-  await w.page.evaluate(() => { for (const id of ['bal-LVE-bane', 'bal-cf-bane', 'bal-CCL-bane']) { const i = document.querySelector(`[data-testid="${id}"]`); if (i) i.value = '' } })
-  await button(w, phone ? W.btnPhone : W.btn)
-  await w.page.evaluate(() => { const b = document.querySelector('.r8btn'); b.disabled = true; b.style.opacity = '.45'; b.style.cursor = 'default' })
-  await lveLook(w, false)
-  await mark(w, ['.r8btn'], '1')
-  await shot(w, 's0', await clip(w))
-  await unmark(w)
-  // s1: typed, each typed box saying it is not kept yet, the button lit
-  await typed(w)
-  await waiting(w, true)
-  await lveLook(w, false)
-  await button(w, phone ? W.btnPhone : W.btn)
-  await mark(w, ['.r8btn'], '1')
-  await mark(w, [...rowSels, '.r8wait'], '2')
-  await shot(w, 's1', await clip(w))
-  await unmark(w)
-  if (phone) {
-    await side(w, '[data-testid="bal-CCL-bane"]')
-    await mark(w, ['.r8btn'], '1')
-    await mark(w, ['[data-testid="bal-CCL-bane"]', '.r8wait'], '2')
-    await shot(w, 's1c', await clip(w))
-    await unmark(w)
-    await side(w, null)
-  }
-  // s2: the question at the button
+  const lveBox = '[data-testid="bal-LVE-bane"]', cclBox = '[data-testid="bal-CCL-bane"]'
+  // today: his boxes open, each figure kept as he leaves it
+  await typed(w); await lveLook(w, true)
+  await mark(w, phone ? [lveBox, '[data-testid="bal-cf-bane"]'] : [lveBox, '[data-testid="bal-cf-bane"]', cclBox], 'T')
+  await shot(w, 'today', await clip(w)); await unmark(w)
+  // B1: typed, cyan edges, the page's button
+  await lveLook(w, false); await edges(w, true)
+  await button(w, W.btn)
+  await mark(w, ['.r8btn'], 'B1')
+  await mark(w, phone ? rowSels.slice(0, 2) : rowSels, 'B1')
+  await shot(w, 'B1', await clip(w)); await unmark(w)
+  // B2: the page's question at its button
   await ask(w)
-  await mark(w, ['.r8ask'], '3')
-  await shot(w, 's2', await clip(w))
-  await unmark(w)
-  // b: his other wording, the bar only
-  await w.page.evaluate(() => document.querySelectorAll('.r8ask').forEach(e => e.remove()))
-  await button(w, phone ? W.btnBPhone : W.btnB)
-  await mark(w, ['.r8btn'], 'B')
-  await shot(w, 'b', await clip(w))
-  await unmark(w)
-  // s3: after: read only; then a tap on CCL
-  await fixed(w)
-  await lveLook(w, true)
-  await mark(w, fixedSels, '4')
-  await shot(w, 's3', await clip(w))
-  await unmark(w)
-  if (phone) await side(w, '[data-r8="bal-CCL-bane"]')
-  await tapLine(w)
-  await mark(w, ['[data-r8="bal-CCL-bane"]', '.r8tap'], '5')
-  await shot(w, 's4', await clip(w))
-  await unmark(w)
-  // undo: the top bar's Undo greyed, its words shown as its hover shows them (desktop)
-  if (!phone) {
-    await w.page.evaluate(W => {
-      const u = document.querySelector('#undoBtn')
-      if (!u) return
-      u.disabled = true
-      const r = u.getBoundingClientRect()
-      const tip = document.createElement('div')
-      tip.className = 'r8tip'
-      tip.textContent = W.undo
-      tip.style.cssText = `position:fixed;left:${r.left}px;top:${r.bottom + 8}px;max-width:320px;padding:7px 10px;background:#1d242c;border:1px solid #3a4652;border-radius:7px;color:#e6edf3;font:500 12.5px/1.35 system-ui;z-index:99998`
-      document.body.append(tip)
-    }, W)
-    await mark(w, ['#undoBtn', '.r8tip'], '6')
-    const c = await w.page.evaluate(() => {
-      const u = document.querySelector('#undoBtn').getBoundingClientRect()
-      const t = document.querySelector('.r8tip').getBoundingClientRect()
-      const x = Math.max(0, Math.min(u.left, t.left) - 200)
-      return { x, y: 0, width: Math.min(1536 - x, Math.max(u.right, t.right) + 200 - x), height: t.bottom + 24 }
-    })
-    await shot(w, 'undo', c)
-    await unmark(w)
-  }
+  await mark(w, ['.r8ask'], 'B2')
+  await shot(w, 'B2', await clip(w)); await unmark(w)
+  await clearAsk(w); await edges(w, false)
+  // A1: he leaves his LVE box: the question at the box
+  if (phone) await side(w, null)
+  await askAt(w, lveBox, QA.lve.q, QA.lve.sub)
+  await mark(w, ['.r8ask', lveBox], 'A1')
+  await shot(w, 'A1', await clip(w)); await unmark(w); await clearAsk(w)
+  // A2: LVE kept; he leaves his CCL box: the question at it
+  await fixOnly(w, [['bal-LVE-bane', '24'], ['bal-cf-bane', '0']]); await lveLook(w, true)
+  if (phone) await side(w, cclBox)
+  await askAt(w, cclBox, QA.ccl.q, QA.ccl.sub)
+  await mark(w, ['.r8ask', cclBox], 'A2')
+  await shot(w, 'A2', await clip(w)); await unmark(w); await clearAsk(w)
+  // A3 (also B's end): both kept; a tap on CCL says why it does not open
+  await fixOnly(w, [['bal-CCL-bane', '5']])
+  if (phone) await side(w, '[data-r8="bal-CCL-bane"]', 150)
+  await tapKept(w)
+  await mark(w, ['[data-r8="bal-CCL-bane"]', '.r8tap'], 'A3')
+  await shot(w, 'A3', await clip(w)); await unmark(w)
   if (w.errs.length) console.log(w.pre, w.errs)
   await w.ctx.close()
 }
