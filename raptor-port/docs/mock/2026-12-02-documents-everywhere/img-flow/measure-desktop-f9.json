@@ -1,0 +1,46 @@
+{
+ "f9a": {
+  "unmoved": false,
+  "steps": [
+   "Cutter file 1 of 3: window top 115 tall 691, file box 161 down it, Next at 831,767",
+   "Cutter file 2 of 3: window top 115 tall 691, file box 123 down it, Next at 831,767"
+  ]
+ },
+ "f9b": {
+  "unmoved": false,
+  "steps": [
+   "Cutter file 1 of 3: window top 115 tall 691, file box 161 down it, Next at 831,767",
+   "Cutter file 2 of 3: window top 115 tall 691, file box 123 down it, Next at 831,767",
+   "Cutter file 3 of 3: window top 115 tall 691, file box 123 down it, Next at 831,767",
+   "Dash file 1 of 2: window top 115 tall 691, file box 161 down it, Next at 831,767"
+  ]
+ },
+ "f9c": {
+  "unmoved": false,
+  "steps": [
+   "Cutter file 1 of 3: window top 115 tall 691, file box 161 down it, Next at 831,767",
+   "Cutter file 2 of 3: window top 115 tall 691, file box 123 down it, Next at 831,767"
+  ]
+ },
+ "f9d": {
+  "unmoved": false,
+  "steps": [
+   "Cutter file 1 of 3: window top 115 tall 691, file box 161 down it, Next at 831,767",
+   "Cutter file 2 of 3: window top 115 tall 691, file box 123 down it, Next at 831,767"
+  ]
+ },
+ "f9e": {
+  "unmoved": false,
+  "steps": [
+   "Cutter file 1 of 3: window top 115 tall 691, file box 161 down it, Next at 831,767",
+   "Cutter file 2 of 3: window top 115 tall 691, file box 123 down it, Next at 831,767"
+  ]
+ },
+ "f9f": {
+  "unmoved": false,
+  "steps": [
+   "Cutter file 1 of 3: window top 115 tall 691, file box 161 down it, Next at 831,767",
+   "Cutter file 2 of 3: window top 115 tall 691, file box 123 down it, Next at 831,767"
+  ]
+ }
+}

@@ -107,6 +107,15 @@
           "raptor-port/src/ui/scheduler/03-week.css"
         ],
         "createdAt": "2026-12-01T17:03:38.651Z"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "raptor-port/docs/mock/2026-12-02-documents-everywhere/versions-235.html"
+        ],
+        "createdAt": "2026-12-02T18:06:32.803Z",
+        "reason": "agent: the tap-to-zoom overlay's picture, filled by its script when a picture is tapped and hidden until then"
       }
     ]
   },
