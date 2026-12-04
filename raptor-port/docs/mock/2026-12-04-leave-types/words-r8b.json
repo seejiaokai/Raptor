@@ -1,0 +1,9 @@
+{
+  "btn": "Save and lock",
+  "cfFirst": "Not locked yet. Type carried forward, or 0 if none.",
+  "q": "Save and lock LVE 24 (incl. 0 carried) and CCL 5?",
+  "sub": "Once locked, only an admin can change them.",
+  "yes": "Save and lock",
+  "no": "Keep editing",
+  "fixed": "Locked. Only an admin can change it."
+}
