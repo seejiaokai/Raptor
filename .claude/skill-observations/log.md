@@ -3485,3 +3485,55 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The outgoing chat stayed live after handing off and, some minutes into the new chat's work, committed and pushed one more change (its opening line reworded) in the worktree both use. The new chat had read the branch tip at its start; the tip then moved under it while its own walk-script edit was uncommitted. Nothing was lost — the late commit touched another file — but the new chat's "level with its pushed copy" check was stale, and a late commit to a file it was editing would have clashed silently in its working files. The late commit also named a different chat number from the one the coordinator had confirmed to the new chat.
 **Suggested improvement:** session-handoff, its last step: once the opening line is given, the outgoing chat writes nothing more in a worktree the next chat will use — a late correction goes to the new chat (or the coordinator) as a message, for it to record. And the new chat's first message to the outgoing chat ("I hold this branch and worktree now") is sent before its first edit, not when the tip is seen to have moved; before its first commit it re-reads the tip.
 **Principle:** A handoff transfers the working copy at one moment; after it, the old owner sends corrections as messages and never as changes, and the new owner announces itself to the old one before touching anything.
+
+### Observation 1202: A builder's comment that speaks of a "reading" fails the document check only at the records commit
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A282, the multi-squadron batch's overnight run on claude/msq-b1-rest-282 (numbered past 1201, the highest found on the 40 most recent remote branches)
+**Skill:** overnight (the helper's brief), raptor-executor (the closing checks)
+**Type:** internal
+**Phase/Area:** a fix round built by a helper; the coordinator's records commit after it
+
+**Issue:** A fix-round builder corrected a code comment that had stated a builder's reading as the owner's rule, and wrote "the build's reading … NOT a ruling of his" without naming a ruling. Its own checks (type check, its tests) passed; the full gates passed; the walk ran. The document check's readings rule refused the comment an hour later, at the coordinator's commit of unrelated records, so the records sat uncommitted while a helper worked in the same checkout.
+**Suggested improvement:** The overnight guide's helper brief, and raptor-executor's closing checks: a builder that adds or changes a source comment runs `npm run readings` (seconds) before it stops, and a comment that speaks of a reading carries `READING D<n>` with the ruling's full row marked READING, OPEN in the same commit.
+**Principle:** A check that only the last gate runs is found failing at the worst moment; the fast part of it belongs in the brief of whoever can cause the failure.
+
+### Observation 1203: A time written into the night's block was not read from the clock, twice
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A282's overnight run (the same night as 1202)
+**Skill:** overnight
+**Type:** open-source
+**Phase/Area:** the night's block in the handoff file - its dated state lines
+
+**Issue:** Two state lines carried a time that was estimated, not read: "census done 01:25" when the clock said 01:01, and a line headed 05:50 written at 05:40. The guide asks for the clock only for the compaction note, so the other lines were written from a feeling of elapsed time, which runs fast in a long session.
+**Suggested improvement:** overnight, Part 2 "At every commit": every time written into the block is read from the clock in the same command that stages it (`date` first), and a state line is headed with that reading, never with the time the work is expected to finish.
+**Principle:** A model's sense of elapsed time is not a clock; any time that goes into a record is read, at the moment it is written.
+
+### Observation 1204: Code reads run before the walk, when the checks lock was queued, found seven faults the walk then did not meet
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A282's one FULL check of two jobs (the bell's first steps and six small fixes), the checks lock three chats away
+**Skill:** the bug-check order (raptor-port/docs/bug-check-order.md §5's order of steps)
+**Type:** internal
+**Phase/Area:** the order "walk, gates, model reads, fix, re-walk" when the lock cannot be had for hours
+
+**Issue:** The order puts the walk before the model reads. With the lock queued behind three chats, the four blind reads and both scenario designs ran first (no lock needed), one fix round closed their seven findings, and the walk then ran once on the fixed build: 161 pass, none failing. The departure was written into the block and the sheet. The cost: a fix after the walk needs its own narrow read, which the order already asks for.
+**Suggested improvement:** The order's §5: say that where the lock is queued, the reads and the scenario design may run first, stated in the sheet, the walk then run on the fixed build and any fix after it read narrowly - so a queued lock is used, not waited out.
+**Principle:** Steps that need a scarce resource are ordered around its queue; steps that need none fill the wait, as long as the record says the order changed.
+
+### Observation 1205: A census helper reported a merge clash that a trial merge disproved
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A282's census of what is left of a batch - five read-only helpers gathering evidence by area
+**Skill:** New skill candidate: a census of what is left (evidence-backed status of a long build)
+**Type:** open-source
+**Phase/Area:** a helper's claim about whether two branches join cleanly
+
+**Issue:** One helper wrote that joining a side branch into the batch would clash heavily in a large screen file, from reading both branches' logs. `git merge-tree` showed the only clashes were two record files. The claim would have sized a job wrongly and steered the night away from it.
+**Suggested improvement:** A census brief: any row saying two branches clash, or join cleanly, carries the trial merge's own output (`git merge-tree --write-tree`), and the host re-runs it before a row is marked ready or blocked.
+**Principle:** Whether two lines of work conflict is measured by merging them, never inferred from which files each touched.

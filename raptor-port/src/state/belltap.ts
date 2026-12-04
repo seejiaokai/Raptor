@@ -95,8 +95,8 @@ export function openBellRequest(open: () => void, toast: (s: string) => void): b
  *  - WHEN: only while his Show row has more than one squadron switched on (bellsqn.ts bellShown — "shows" is the Show
  *    buttons switched on, D2654 E9i). One switched on: AS BUILT, neither of these two numbers. For the line's own
  *    number that is his rule (D2624: "with one squadron shown, no numbers"). For a named man's HOME number it is the
- *    build's reading of the section's page ("one squadron shown: no numbers at all"), NOT a ruling of his — this
- *    comment said it as one: his D2654 E6 has Hunter's name wear his home number on Kestrel's one-squadron bell, and
+ *    build's reading of the section's page ("one squadron shown: no numbers at all"), READING D2731, NOT a ruling of
+ *    his — this comment said it as one: his D2654 E6 has Hunter's name wear his home number on Kestrel's one-squadron bell, and
  *    the two are put to him (the Fable reader's B2, chat A282's fix round 1 — left as built until he says). A bell
  *    with one switched on, or none, or no Show row at all, is the bell as it was, the one mark it had kept
  *    (lineOtherSqn, below).

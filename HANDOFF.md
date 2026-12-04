@@ -97,7 +97,13 @@ the later merge keeps both (D78).
   from the order's "walk first", because the lock is three chats away; said in the sheet, and any fix after the walk
   gets its own narrow read**; then, with the lock, the build, the walk (Opus walkers), fixes, re-walk, the full unit
   suite; the evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md`.
-- **STATE at 05:50 (clock read 05:39 at the walk's end) — THE NEWEST LINE; read it first after a compaction:**
+- **Compaction at about 05:45 (clock read 05:46:10 just after it):** the block, the overnight guide's kept part and
+  the files in hand re-read. In hand at that moment: the document check had refused the records commit — a comment the
+  fix round added to `state/belltap.ts` spoke of "the build's reading" with no ruling named; mended by marking D2731's
+  full row READING, OPEN (5 Dec 26, not asked) and tagging the comment `READING D2731` (the question itself is on the
+  morning list: the home number on a one-squadron bell).
+- **STATE at 05:40 (clock read 05:39 at the walk's end; first written as "05:50" — the clock was not read for that
+  label) — THE NEWEST LINE; read it first after a compaction:**
   - **This branch at `8cb3d9bd8` (pushed) = both jobs + fix round 1 merged + the walk's plan, sheet and scripts**
     (`224f1dcdf`, the preparer's). **Gates on the fix tip, 04:58–05:18 under the lock:** build OK, 728 / 0, the full
     unit suite 1,283 files — 20,503 passed, 0 failed. The build frozen at `D:/wt/a282-dist-7897f97c8` (the same app
