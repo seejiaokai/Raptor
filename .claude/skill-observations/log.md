@@ -2335,7 +2335,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 
 **Status:** OPEN
 **Date:** 2026-12-04
-**Session context:** chat 262 picking up a branch from its handoff; numbered past 1182, the highest on another open branch.
+**Session context:** chat 263 picking up a branch from its handoff; numbered past 1182, the highest on another open branch.
 **Skill:** session-handoff
 **Type:** open-source
 **Phase/Area:** the ready-to-paste opening line (switching the new chat onto its branch)
