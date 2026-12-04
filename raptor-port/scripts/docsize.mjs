@@ -147,7 +147,7 @@ const FILES = [
      (86 lines left). The room is for parallel chats' blocks; a crossing means a merged block or a story is sitting
      there (the session-handoff skill removes those), never "cut to fit". HANDOFF-NEXT.md is its three-line
      signpost — a tight ceiling so it can never grow back into a second handoff. */
-  ['HANDOFF.md',                         1,  250],
+  ['HANDOFF.md',                         1,  260],   // 250 -> 260 (4 Dec 26, chat 258 — merged only on his "merge live"): the file stood at 250 with nine open chats' blocks, none of them this chat's to remove; this chat's own block is 9 lines
   ['HANDOFF-NEXT.md',                    1,   12],
   /* 1240 -> 1400, 23 Sep 26 ([DOCS-GUARD] step 1). Already at 1335 through the same two merges.
      The bug-check order §7.6 requires a MISSING to be filed here during a fix, so it too carries
@@ -228,7 +228,10 @@ const FILES = [
   /* DECISIONS.md 110 -> 120 (25 Nov 26, chat 173, his D2610, [READINGS-LAPSE-FIX] plan C1): "A reading" — the one place
      the rule is stated, beside the recording steps every role already comes here for; every pointer names it. Room,
      not a target (D141). */
-  ['DECISIONS.md',                       1,  120],   // 95 -> 96 (1 Nov 26, D1554): the map gained ONE row - the screen-design rulings' own area file
+  /* 120 -> 140 (4 Dec 26, chat 258 — merged only on his "merge live"): the recording steps gained his D3241, D3243 (the
+     paragraph "A look-only design choice", 13 lines) and D3244 (step 2 states restating whole as the usual way, 5 lines) —
+     the head of this file is those steps' one full home; the always-loaded rule files only point to it */
+  ['DECISIONS.md',                       1,  140],   // 95 -> 96 (1 Nov 26, D1554): the map gained ONE row - the screen-design rulings' own area file
 ]
 /* THE AREA RULINGS FILES — a tripwire in UTF-8 BYTES of the whole file, frontmatter and every section included (owner,
    D390 narrowing D141, 28 Sep 26): since each ruling became ONE short line, a line count cannot see a file growing
@@ -908,7 +911,9 @@ function rulings(allow) {
      points — the step-1 reader's F1); every statement, wherever it stands, that cites a ruling of a converted area also
      cites each live ruling that ruling's full row marks as changing it, another area's included (F2)
      (a narrowing is cited on the line it narrows — the plan's readers, H1b and Astra's finding 2); and no citation of a
-     ruling archived as replaced (D201: the line is rewritten in the same change), nor of a number that is no ruling. The
+     ruling archived as replaced (D201: the line is rewritten in the same change), nor of a number that is no ruling. One
+     kind of live ruling is NOT owed a statement (his D3241, D3243, 4 Dec 26): a look-only design choice, its row's last
+     cell opening "Look only: [ITEM]" — owed instead its job's backlog item naming it, then a test naming it. The
      check sees citations, not meaning: whether a line says what its rulings say is the fresh reader's, from the
      conversion's account. The always-loaded rules files join the last two checks once the general page converts. */
   if (pageOf.size) {
@@ -921,8 +926,14 @@ function rulings(allow) {
     for (const [, f] of pageOf) for (const p of RL.pageShapeProblems(readNow(f))) fails.push(`${f}, a page: ${p}`)
     /* D1941's trial: a ruling named on a trial page's "Built, held by tests" line is taken only when a test names it —
        the one finder, shared with rulecheck.mjs (docsize-rulings.mjs testNamer) */
-    for (const x of RL.pageDebts(sources, live, archived, RL.testNamer(ROOT))) fails.push(
-      x.kind === 'built' ? (x.why === 'area'
+    /* a look-only design choice (his D3241, D3243 — docsize-rulings.mjs LOOK_ONLY): homed in its job's backlog item while
+       that is in the backlog, then held by a test that names it — the check moves, it does not go */
+    const backlogItems = RL.itemTexts(readNow(LIVE))
+    for (const x of RL.pageDebts(sources, live, archived, RL.testNamer(ROOT), id => backlogItems.get(id))) fails.push(
+      x.kind === 'look' ? (x.why === 'item'
+        ? `${x.d} is a look-only choice homed in [${x.item}], and that item never names ${x.d} — write the choice, with its number, in the item in ${LIVE} (and in its plan), where the chat that builds it will read it (D3241); or state the rule on its page and take "Look only" off its row`
+        : `${x.d} is a look-only choice of [${x.item}], which is not in ${LIVE}, and no test names ${x.d} — a build is finished only when a test holds each such choice and names its ruling (D3243): name ${x.d} in the test that holds it, or state the rule on its page and take "Look only" off its row`)
+      : x.kind === 'built' ? (x.why === 'area'
         ? `${x.f} line ${x.line} names ${x.d} on its "Built, held by tests" line, but ${x.d} is a ruling of another area — that line takes only this page's own rulings (D1941): point to it under "## From other areas" instead`
         : `${x.f} line ${x.line} names ${x.d} on its "Built, held by tests" line, but no test names ${x.d} — a built ruling leaves the page only when a test that pins it names it (D1941): name it in that test, or state the rule on the page again and take ${x.d} off the line`)
       : x.kind === 'mark' ? `${x.f} line ${x.line} states ${x.d} but does not cite ${x.missing.join(', ')}, which ${x.missing.length > 1 ? 'change' : 'changes'} it (the mark in ${x.d}'s full row) — write the line as it stands since then and cite [${[x.d, ...x.missing].join(', ')}] on it`
@@ -1349,6 +1360,11 @@ const st = structure()
 const rd = readingsCheck({ repo: REPO, base: BASE })
 let failures = [...inv.fails.map(f => `inventory: ${f}`), ...hm.fails.map(f => `homes: ${f}`), ...rulings(allow).map(f => `rulings: ${f}`), ...st.fails.map(f => `structure: ${f}`), ...rd.fails.map(f => `readings: ${f}`)]
 for (const w of [...inv.warns, ...st.warns]) console.log(`  note: ${w}`)
+/* the look-only choices this change keeps off the pages (D3241, D3243), named for whoever reads the change: the check
+   cannot tell a look from a rule, so the sorting is read by a person */
+{ const was = new Set(identityRows('base').filter(r => RL.lookItemOf(RL.cellsOf(r.line))).map(r => r.d))
+  const now = identityRows('now').map(r => [r.d, RL.lookItemOf(RL.cellsOf(r.line))]).filter(([d, it]) => it && !was.has(d))
+  if (now.length) console.log(`  note: look-only choices kept off the pages by this change: ${now.map(([d, it]) => `${d} ([${it}])`).join(', ')} — each must be only how one screen looks: a size, a place, a word, a count; who may do what, what is saved or recorded and how a screen behaves is a rule and goes on its page, and one in doubt too (D3243)`) }
 
 let docsizeLine = null
 if (!INVENTORY_ONLY) {

@@ -33,7 +33,8 @@ next. Never from memory — the order changes.
    on FULL, swept one mark per surface (§5's table; open **§2a** whole, its "Rules and logic" row). A ruling's "left as
    it is today" half is pinned by a test before the changed half is built (§8, its point 7). **WALK and FULL also:**
    the scenarios designed by Astra and a fresh, blind Fable, each blind to the other, neither of them the builder, the
-   host combining the lists, whatever the risk (D2443) — open **§4** (who reads now, the finder wording, what is not a finding, "before a brief
+   host combining the lists, whatever the risk (D2443), their brief naming the screen's job item, its plan and its
+   `Look only` rows — a look-only choice is on no page, and is a scenario too (D3241, D3243) — open **§4** (who reads now, the finder wording, what is not a finding, "before a brief
    leaves").
 7. **Build, then open the pull request into `main`** — GitHub's run is the gates while the repo is public (§5, D1086).
 8. **The roll-call** — open **§6**. **Its table** (WALK with a shared drawer, and FULL), with **§2a** opened whole
