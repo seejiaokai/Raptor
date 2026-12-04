@@ -744,6 +744,214 @@ async function flowLabel(p) {
   }
 }
 
+/* ---- chat 257: the four questions of the build plan's section 8 that need a picture — U (the Medical page: what Previous /
+   Next go through), V (where a Pending Upchit card's "Upchit" button goes in the new foot), X (which window "Edit input"
+   opens from a Leave War place), Y (the drag window's Document button). Each: today's window first, the app's own (this
+   script's styles off), then each choice drawn into the real window as his D3218 foot — Remove · Edit input · ＋ Add, the
+   ‹ File 2 of 3 › row (his D3240: one file reads "File 1 of 1", no arrows), ‹ Previous · Input 7 of 9 · Next › (hidden where
+   only one entry of the list has a file, D3159). The foot is built afresh here (foot2), not by gFoot, so a foot with no
+   Previous / Next and an extra "Upchit" can be drawn too. ---- */
+const drawnStyles = (p, on) => p.evaluate(on => { const s = [...document.querySelectorAll('style')].find(x => x.textContent.includes('.cd-tag{')); if (s) s.disabled = !on }, on)
+/* o: { row1: ['Remove','Edit input','＋ Add'] | null, file: { k, n }, nav: { k, n, word } | null, top: 'Upchit' | null } */
+async function foot2(p, o) {
+  return p.evaluate(([o, PHONE]) => {
+    const pop = document.querySelector('#docViewPop'), foot = pop.querySelector('.airpop-foot'), R = e => e.getBoundingClientRect()
+    pop.querySelectorAll('.g-foot, .g-card').forEach(e => e.remove())
+    ;[...foot.children].forEach(c => c.classList.add('vf-gone')); foot.classList.remove('vf-gone')
+    const nav0 = pop.querySelector('.docview-nav'); if (nav0) nav0.classList.add('vf-gone')
+    const file = pop.querySelector(':is(.docview-img,.docview-frame,.docview-none)'); if (file) file.style.marginTop = '0'
+    /* one line each: on a phone the narrow window wrapped "Edit input" and "‹ Previous" in this chat's first run */
+    const B = (h, cls = '') => { const b = document.createElement('button'); b.type = 'button'; b.className = 'abtn ' + cls; b.innerHTML = h; b.style.whiteSpace = 'nowrap'; return b }
+    const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;left:0;top:0;display:flex;align-items:flex-start;visibility:hidden;width:max-content'
+    pop.querySelector('.docviewbox').appendChild(probe)
+    const ts = ['‹ Previous', 'Next ›', 'Remove', 'Edit input', '＋ Add', 'Upchit'].map(x => { const b = B(x); probe.appendChild(b); return b })
+    const w = Math.ceil(Math.max(...ts.map(b => R(b).width))), h = Math.ceil(Math.min(...ts.map(b => R(b).height))); probe.remove()
+    const size = (b, ww = w) => Object.assign(b.style, { width: ww + 'px', height: h + 'px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', flex: '0 0 auto', margin: '0', whiteSpace: 'nowrap' })
+    const row = (...xs) => { const r = document.createElement('div'); r.className = 'g-row'; r.append(...xs); return r }
+    const wrap = document.createElement('div'); wrap.className = 'g-foot'; foot.appendChild(wrap)
+    const G = { Remove: 'rm', 'Edit input': 'ed', '＋ Add': 'add', Upchit: 'up' }
+    if (o.top) { const u = B(o.top); size(u); u.style.width = '100%'; u.dataset.g = 'up'; wrap.appendChild(row(u)) }
+    if (o.row1) { const bs = o.row1.map(t => { const b = B(t, t === 'Remove' ? 'danger' : t === 'Edit input' ? 'ghost' : ''); size(b); b.dataset.g = G[t] || ''; return b }); wrap.appendChild(row(...bs)) }
+    if (o.file) {
+      const f = document.createElement('div'); f.className = 'g-row g-filerow'; f.style.justifyContent = 'center'; f.style.gap = '8px'; f.style.height = h + 'px'
+      const c = document.createElement('span'); c.className = 'g-count g-filecount'; c.textContent = `File ${o.file.k} of ${o.file.n}`
+      if (o.file.n > 1) { const a = B('‹'), z = B('›'); size(a, 44); size(z, 44); a.disabled = o.file.k <= 1; z.disabled = o.file.k >= o.file.n; f.append(a, c, z) } else f.append(c)
+      wrap.appendChild(f)
+    }
+    if (o.nav) {
+      const prev = B('‹ Previous'), next = B('Next ›'); size(prev); size(next); prev.disabled = o.nav.k <= 1; next.disabled = o.nav.k >= o.nav.n; next.dataset.g = 'next'; prev.dataset.g = 'prev'
+      const c = document.createElement('span'); c.className = 'g-count'; c.textContent = `${o.nav.word || 'Input'} ${o.nav.k} of ${o.nav.n}`
+      const lo = row(prev, c, next); if (!PHONE) { lo.style.justifyContent = 'center'; lo.style.gap = '16px' }
+      wrap.appendChild(lo)
+    }
+    /* his D3219: the line under the title reads the remark, then the file's name, one file too */
+    const sub = pop.querySelector('.vn-sub'), fname = file && (file.getAttribute('alt') || file.getAttribute('title'))
+    if (sub && fname && !sub.textContent.includes(fname)) sub.textContent = (sub.textContent.trim() ? sub.textContent.trim() + ' · ' : '') + fname
+    return { w, h, rows: wrap.children.length }
+  }, [o, PHONE])
+}
+/* the medical line under the title, as his D3179: the kind's long words gone, only the remark (the file's name added by foot2) */
+async function medLine(p) {
+  return p.evaluate(() => {
+    const s0 = document.querySelector('#docViewPop .docview-sub'), s1 = document.querySelector('#docViewPop .vn-sub'); if (!s0 || !s1) return null
+    /* the kind's own words hold a dash themselves ("medically down — cannot report to work"): the remark follows the last */
+    const t = s0.textContent.trim(), i = t.lastIndexOf(' — ')
+    let rest = i >= 0 ? t.slice(i + 3) : ''
+    const fn = s0.querySelector('.docview-fname'); if (fn) rest = rest.replace(fn.textContent, '').trim()
+    s1.textContent = rest; return { today: t, now: rest }
+  })
+}
+const MEDP = {}
+/* each card marked with its person's callsign, so a plain selector finds it (the marks are drawn with querySelectorAll) */
+async function toMedical(p) {
+  await toInputs(p); await press(p, '#inMedBtn'); await sleep(900)
+  /* the card's text runs the callsign into its qualification box ("GritC…"), so it is matched by its start */
+  await p.evaluate(() => document.querySelectorAll('[data-medcard]').forEach(c => { const n = ['Grit', 'Vector', 'Quill', 'Zenith'].find(x => c.textContent.trim().startsWith(x)); if (n) c.dataset.cdname = n }))
+}
+const cardSel = name => `[data-medcard][data-cdname="${name}"]`
+async function openCard(p, name) { await press(p, p.locator(cardSel(name)).first()); await p.locator('#docViewPop:not([hidden])').waitFor({ timeout: 6000 }); await sleep(700) }
+async function medSetup(ctx, p) {
+  await toWar(p)
+  for (const cs of ['Grit', 'Vector', 'Quill']) { const g = await grabPuckByName(p, cs); note('med', `puck ${cs}: ${g ? g.id : null}`); if (g) { PUCKS[g.id] = g.html; NAMES[cs] = g.id; MEDP[cs] = g.id } }
+  for (const who of ['Grit', 'Vector', 'Quill']) for (const [h, t] of [['Medical certificate', '#eef4f8'], ['Appointment slip', '#f4f1e8']]) await slip(ctx, h, who, t)
+  const I = (n, h, who) => ({ name: n, mimeType: 'image/png', buffer: IMGS[h + '|' + who] })
+  /* Grit's ATT B the three days before his ATT C (13–17 Jul): one episode, two entries — the card holds both entries' files */
+  await p.evaluate(o => window.fileInput(o), { person: MEDP.Grit, date: 'Jul 10', endDate: 'Jul 12', yr: 2026, type: 'ATT B', remarks: 'Fever', allday: true }); await sleep(600)
+  await openInput(p, 'Fever'); await p.locator(`${WIN} .docfield input[type=file]`).first().setInputFiles([I('MC Grit 10 Jul.jpg', 'Medical certificate', 'Grit')]); await sleep(500); await saveWindow(p)
+  for (const [who, files] of [['Grit', [I('MC Grit 13 Jul.jpg', 'Medical certificate', 'Grit'), I('Appointment slip Grit.jpg', 'Appointment slip', 'Grit')]], ['Vector', [I('MC Vector 13 Jul.jpg', 'Medical certificate', 'Vector')]], ['Quill', [I('MC Quill 6 Jul.jpg', 'Medical certificate', 'Quill')]]]) {
+    await toMedical(p); await openCard(p, who)
+    await p.evaluate(() => document.querySelector('#docViewEdit')?.click()); await p.locator(WIN).waitFor({ timeout: 6000 }); await sleep(500)
+    await p.locator(`${WIN} .docfield input[type=file]`).first().setInputFiles(files); await sleep(500); await saveWindow(p)
+    note('med', `${who}: ${files.length} file(s) added`)
+  }
+}
+async function flowU(p) {
+  const T = 'u'
+  await toMedical(p)
+  await mark(p, [[cardSel('Grit'), '1'], [cardSel('Vector'), '2']])
+  await shot(p, `${T}-00-page`, ['#medView .med-down', '#medView .med-pend']); await mark(p, [])
+  await openCard(p, 'Grit')
+  note(T, 'today ' + JSON.stringify(await vfacts(p)))
+  await drawnStyles(p, false); await sleep(300); await shot(p, `${T}-01-today`, [VIEW]); await drawnStyles(p, true)
+  const G = MEDP.Grit
+  /* the card opens on the ATT C it stands for (page 2 of 4: the ATT B's one file, then the ATT C's three — the demo's own
+     "document" and the two filed above); Previous on today's pager steps back to the ATT B */
+  await p.evaluate(() => document.querySelector('#docViewPrev')?.click()); await sleep(600)
+  note(T, 'page 1 ' + JSON.stringify(await vfacts(p)))
+  /* A — Previous / Next through the section's entries with files, card by card (Grit's ATT B, Grit's ATT C, Vector's OML) */
+  await gTitle(p, G); await medLine(p); await foot2(p, { row1: ['Remove', 'Edit input', '＋ Add'], file: { k: 1, n: 1 }, nav: { k: 1, n: 3 } })
+  await mark(p, [['[data-g="next"]', '1']]); await shot(p, `${T}-a1-grit-attb`, [VIEW]); await mark(p, [])
+  await p.evaluate(() => document.querySelector('#docViewNext')?.click()); await sleep(600)
+  note(T, 'page 2 ' + JSON.stringify(await vfacts(p)))
+  await gTitle(p, G); await medLine(p); await foot2(p, { row1: ['Remove', 'Edit input', '＋ Add'], file: { k: 1, n: 3 }, nav: { k: 2, n: 3 } })
+  await mark(p, [['.g-filerow', '1'], ['[data-g="next"]', '2']]); await shot(p, `${T}-a2-grit-attc`, [VIEW]); await mark(p, [])
+  /* B — only through the one card's entries */
+  await gTitle(p, G); await medLine(p); await foot2(p, { row1: ['Remove', 'Edit input', '＋ Add'], file: { k: 1, n: 3 }, nav: { k: 2, n: 2 } })
+  await mark(p, [['[data-g="next"]', '1']]); await shot(p, `${T}-b-grit-attc`, [VIEW]); await mark(p, [])
+  /* C — no Previous / Next; the file row through every file on the card, both entries (today's "2 of 4") */
+  await gTitle(p, G); await medLine(p); await foot2(p, { row1: ['Remove', 'Edit input', '＋ Add'], file: { k: 2, n: 4 }, nav: null })
+  await mark(p, [['.g-filerow', '1']]); await shot(p, `${T}-c-grit-attc`, [VIEW]); await mark(p, [])
+  await closeViewer(p)
+}
+async function flowV(p) {
+  const T = 'v'
+  await toMedical(p)
+  await mark(p, [[cardSel('Quill'), '1']]); await shot(p, `${T}-00-card`, ['#medView .med-pend']); await mark(p, [])
+  await openCard(p, 'Quill')
+  note(T, 'today ' + JSON.stringify(await vfacts(p)))
+  await drawnStyles(p, false); await sleep(300); await mark(p, [['#docViewUpchit', '1']]); await shot(p, `${T}-01-today`, [VIEW]); await mark(p, []); await drawnStyles(p, true)
+  const Q = MEDP.Quill
+  /* A — Upchit in Edit input's place on that card */
+  await gTitle(p, Q); await medLine(p); await foot2(p, { row1: ['Remove', 'Upchit', '＋ Add'], file: { k: 1, n: 2 }, nav: null })
+  await mark(p, [['[data-g="up"]', '1']]); await shot(p, `${T}-a-in-place`, [VIEW]); await mark(p, [])
+  /* B — a row of its own over the foot, on a Pending Upchit card only */
+  await gTitle(p, Q); await medLine(p); await foot2(p, { top: 'Upchit', row1: ['Remove', 'Edit input', '＋ Add'], file: { k: 1, n: 2 }, nav: null })
+  await mark(p, [['[data-g="up"]', '1']]); await shot(p, `${T}-b-own-row`, [VIEW]); await mark(p, [])
+  await closeViewer(p)
+}
+const OPENW = ['bid-picker', 'raptor-sheet', 'daylist-sheet', 'select-sheet']
+const openWin = p => p.evaluate(ids => ids.map(t => `[data-testid="${t}"]`).find(s => { const e = document.querySelector(s); return e && e.getBoundingClientRect().width > 0 }) || null, OPENW)
+async function flowX(p) {
+  const T = 'x'
+  await toWar(p)
+  /* Cutter's window on the Leave War: his leave of 1–3 Dec (an Inputs-page leave, three files) */
+  let hit = null
+  for (const s of [`[data-testid="row-${CUT}"] .whoedit`, `[data-band-id="${CUT}"] .whoedit`, `[data-testid="row-${CUT}"] td.who button`]) { const l = p.locator(s).first(); if (await l.count()) { await press(p, l); hit = s; break } }
+  note(T, 'name pressed by ' + hit)
+  await p.locator('[data-testid="person-window"]').waitFor({ timeout: 6000 }); await sleep(700)
+  const PL = '[data-testid^="pw-line-"]'
+  const lines = await numberLines(p, PL, '.m5-clip', { only: ['Dec'] }); note(T, 'lines ' + JSON.stringify(lines))
+  await shot(p, `${T}-00-window`, ['[data-testid="person-window"]']); await mark(p, [])
+  const k = (await kOf(p, PL, '.m5-clip', '1 Dec')) || (await kOf(p, PL, '.m5-clip', 'Dec 1')) || 1
+  await openK(p, PL, '.m5-clip', k)
+  note(T, 'today ' + JSON.stringify(await vfacts(p)))
+  await drawnStyles(p, false); await sleep(300); await shot(p, `${T}-01-today`, [VIEW]); await drawnStyles(p, true)
+  await gTitle(p, CUT); await foot2(p, { row1: ['Remove', 'Edit input', '＋ Add'], file: { k: 1, n: 3 }, nav: lines.n > 1 ? { k, n: lines.n } : null })
+  await mark(p, [['[data-g="ed"]', '1']]); await shot(p, `${T}-02-edit-input`, [VIEW]); await mark(p, [])
+  await closeViewer(p); await closeAll(p)
+  /* the person's window is not among the sheets closeAll knows; on a phone it covers the grid */
+  if (await p.locator('[data-testid="pw-close"]:visible').count()) { await press(p, '[data-testid="pw-close"]'); await sleep(400) }
+  /* A — the leave's own window on the Leave War: what a tap on its day in the grid opens */
+  await tap(p, CUT, '2026-12-01')
+  const w = await openWin(p)
+  note(T, 'A window ' + w + ' / inputs window open: ' + await p.locator(`${WIN}:visible`).count())
+  if (w) { await oneButton(p); await shot(p, `${T}-a-war-window`, [w, `[data-testid="cell-${CUT}-2026-12-01"]`]) }
+  else if (await p.locator(`${WIN}:visible`).count()) { await oneButton(p); await shot(p, `${T}-a-war-window`, [`${WIN} .airpop-box`, WIN]) }
+  await closeAll(p); await p.keyboard.press('Escape').catch(() => {}); await sleep(300)
+  /* B — the Inputs page's window (drawn on the Inputs page: a page change closes it, seen in this chat's first run, so it
+     cannot be shown over the Leave War without a build; the picture is cropped to the window) */
+  await openInput(p, 'Dental surgery')
+  await oneButton(p); await shot(p, `${T}-b-inputs-window`, [`${WIN} .airpop-box`, WIN])
+  await p.keyboard.press('Escape'); await sleep(400)
+  for (const s of ['[data-testid="discard-yes"]', 'button:has-text("Discard")']) if (await p.locator(s + ':visible').count()) { await press(p, s); await sleep(300) }
+}
+/* W — today's History line for a file change on an input (Grit's ATT C, given its files in medSetup): the line a pending bid
+   would gain. Edit Schedule's week of 13 Jul, the admin's Changes window. */
+async function flowW(p) {
+  const T = 'w'
+  await p.evaluate(() => window.go('editsched')); await sleep(1500)
+  await press(p, '#histBtn'); await p.locator('.chgwin:not([hidden])').waitFor({ timeout: 6000 }); await sleep(600)
+  const has = () => p.evaluate(() => [...document.querySelectorAll('.chgwin .cw-txt, .chgwin .cw-det')].some(e => /document/.test(e.textContent)))
+  if (!(await has())) for (const t of ['All', 'Everything', 'Week']) { const b = p.locator('.chgwin button').filter({ hasText: new RegExp('^' + t) }).first(); if (await b.count()) { await press(b.page(), b); await sleep(500); if (await has()) break } }
+  const line = await p.evaluate(() => {
+    const e = [...document.querySelectorAll('.chgwin .cw-txt, .chgwin .cw-det')].find(x => /document/.test(x.textContent)); if (!e) return null
+    const row = e.closest('li, .cw-row, .cw-item, div'); row.setAttribute('data-wline', '1'); row.scrollIntoView({ block: 'center' }); return row.textContent.replace(/\s+/g, ' ').trim().slice(0, 200)
+  })
+  note(T, 'line ' + JSON.stringify(line))
+  await mark(p, line ? [['[data-wline="1"]', '1']] : []); await shot(p, `${T}-01-history`, ['.chgwin']); await mark(p, [])
+  await p.keyboard.press('Escape').catch(() => {})
+}
+async function dragSel(p, [w1, d1, w2, d2]) {
+  await R.reach(p, w1, d1)
+  const box = async (w, d) => (await p.locator(`[data-testid="cell-${w}-${d}"]`).first().boundingBox())
+  const a = await box(w1, d1), b = await box(w2, d2)
+  const A = { x: a.x + a.width / 2, y: a.y + a.height / 2 }, Bp = { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+  if (!PHONE) { await p.mouse.move(A.x, A.y); await p.mouse.down(); await p.mouse.move(A.x + 8, A.y); await p.mouse.move(Bp.x, Bp.y, { steps: 8 }); await p.mouse.up() }
+  else {
+    const c = await p.context().newCDPSession(p)
+    const t = (type, pt) => c.send('Input.dispatchTouchEvent', { type, touchPoints: pt ? [{ x: pt.x, y: pt.y }] : [] })
+    await t('touchStart', A); await sleep(300)
+    for (let i = 1; i <= 10; i++) { await t('touchMove', { x: A.x + (Bp.x - A.x) * i / 10, y: A.y + (Bp.y - A.y) * i / 10 }); await sleep(30) }
+    await t('touchEnd'); await c.detach()
+  }
+  await p.locator('[data-testid="select-sheet"]').waitFor({ state: 'visible', timeout: 4000 }); await sleep(500)
+}
+async function flowY(p) {
+  const T = 'y', S = '[data-testid="select-sheet"]'
+  await toWar(p)
+  /* Ranger's own bids of 21 Dec (one file) and 23 Dec (three files), and the day between, picked in one drag */
+  await dragSel(p, [RAN, '2026-12-21', RAN, '2026-12-23'])
+  note(T, 'window: ' + JSON.stringify(await p.evaluate(s => (document.querySelector(s)?.textContent || '').replace(/\s+/g, ' ').slice(0, 300), S)))
+  await drawnStyles(p, false); await sleep(300); await shot(p, `${T}-01-today`, [S, `[data-testid="cell-${RAN}-2026-12-21"]`, `[data-testid="cell-${RAN}-2026-12-23"]`]); await drawnStyles(p, true)
+  const inp = p.locator(`${S} .docfield input[type=file]`).first()
+  if (await inp.count()) { await inp.setInputFiles(F.one('ranger 21-23')); await sleep(600) } else note(T, 'NO FILE INPUT in the drag window')
+  await oneButton(p); await mark(p, [[`${S} .d1-btn`, '1']]); await shot(p, `${T}-a-file-added`, [S]); await mark(p, [])
+  /* B — no Document button in the drag window: files only from each leave's own window */
+  await p.evaluate(s => { const d = document.querySelector(`${s} .d1-btn`); if (d) d.classList.add('vf-gone'); const bp = document.querySelector(`${s} .bp-doc`); if (bp) bp.classList.add('vf-gone') }, S)
+  await shot(p, `${T}-b-no-button`, [S])
+  await p.keyboard.press('Escape'); await sleep(400); await closeAll(p)
+}
+
 const browser = await PW.chromium.launch()
 const ctx = await browser.newContext(PHONE
   ? { viewport: { width: 402, height: 874 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
@@ -761,13 +969,20 @@ try {
   if (want('f8')) await step('f8 medical', () => flowMedical(p))
   if (want('f9')) { await step('f9a his idea', () => flowT(p, 'a')); await step('f9b next through every file', () => flowT(p, 'b')); await step('f9c one row lower', () => flowT(p, 'c')); await step('f9d wider arrows', () => flowT(p, 'd')); if (!PHONE) { await step('f9e desktop stacked', () => flowT(p, 'e')); await step('f9f desktop stacked tight', () => flowT(p, 'f')) } }
   if (want('f10')) await step('f10 the label', () => flowLabel(p))
+  /* chat 257: U, V, W, X, Y — the Medical entries and their files filed first (for U, V and W) */
+  if (want('u') || want('v') || want('w')) await step('med setup', () => medSetup(ctx, p))
+  if (want('u')) await step('u medical', () => flowU(p))
+  if (want('v')) await step('v upchit', () => flowV(p))
+  if (want('w')) await step('w history', () => flowW(p))
+  if (want('x')) await step('x edit input from the war', () => flowX(p))
+  if (want('y')) await step('y drag window', () => flowY(p))
   await p.close()
   if (want('f6') || want('f7')) await flowMember(ctx)
   console.log('\nDONE')
 } catch (e) { console.log('FAILED', String(e.message || e).split('\n')[0]) }
 finally {
   /* a run of only f9 (chat 248) writes its own facts and measure files, so the full run's stay as they were */
-  const SUF = ONLY && ONLY.length === 1 && /^f(9|10)$/.test(ONLY[0]) ? '-' + ONLY[0] : '' /* f10: chat 252, the same */
+  const SUF = ONLY && ONLY.length === 1 && /^f(9|10)$/.test(ONLY[0]) ? '-' + ONLY[0] : ONLY && ONLY.every(k => /^[uvwxy]$/.test(k)) ? '-uvxy' : '' /* f10: chat 252, the same; u v x y: chat 257 */
   writeFileSync(path.join(IMG, `facts-${DEV}${SUF}.json`), JSON.stringify({ pics, notes, errs }, null, 1))
   /* the measure (chat 245): within each flow the window and Next stay put on the screen at every step */
   const byFlow = {}; for (const x of NEXTS) (byFlow[x.flow] ||= []).push(x)
