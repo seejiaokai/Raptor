@@ -2576,3 +2576,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The walk recorded "pressing the cross moves the rows below, Add row and Done down 8px" from rows measured relative to the window. Measured in screen coordinates, the window grows 8px and, being centred, re-centres: every row moves 4px, those above the press up and those below down. So "nothing beside the press moves" was broken above the press too. The finding went to the owner's look page with the wrong picture of the cost until it was re-measured.
 **Suggested improvement:** In the walk-scripts guide's measuring steps: a "does it move under the finger" check records the screen position (getBoundingClientRect y) of the pressed control's neighbours above and below, the container's top and the foot buttons, before and after, never offsets inside a crop anchored to the container.
 **Principle:** Judge movement in the frame the user's finger lives in, the screen, not the frame of the container; a centred or auto-sized container turns a growth below into a shift everywhere.
+
+### Observation 1210: A test that reads a stylesheet's text cannot see which rule wins
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 281, [AL-MARK-GAPS] traffic part, the bug check of D3279 (a removed line drawn as a dot: a hollow ring while waiting, filled once out). Numbered past 1201, this branch's highest; other branches' logs could not be searched from this worktree (the isolation guard) — check at merge.
+**Skill:** New skill candidate: walk-brief and test writing (bug-check order §8 / walk-scripts)
+**Type:** open-source
+**Phase/Area:** writing the unit test that holds a style rule; designing the walk's first scenario
+
+**Issue:** The build's own test checked that the "ring" rule contained `background:transparent` and that the "dot" rule contained the fill — both true. In the browser the heavier dot rule's fill won, so every waiting dot was painted solid on every page. Both blind scenario designers predicted it from reading the stylesheet's selector weights and ranked it first; the walk confirmed it. The fix's first test was also loose (a substring search a reworded rule could slip past), caught by a blind code reader.
+**Suggested improvement:** In the testing guidance: a style rule's test asserts the SHAPE that makes the cascade unable to go wrong (e.g. the fill set only by a selector the other state can never match), not the presence of declarations; and a visual state that depends on two rules competing gets a walk step that reads the computed style and the pixel at its centre.
+**Principle:** Checking that the right declarations exist is not checking what is painted; test the structure that makes the wrong rule unable to win, and confirm the paint in a real browser.
