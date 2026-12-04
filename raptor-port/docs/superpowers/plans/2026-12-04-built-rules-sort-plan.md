@@ -4,7 +4,8 @@ His D3306 ("A", 4 Dec 26), filed as [RULES-PAGES-TIGHTEN]: the whole-page reword
 (it saved 0.8% — `raptor-port/docs/superpowers/briefs/2026-12-04-rules-pages-tighten-measure.md`); each built rule
 stated on a page is sorted against the tests that name it. Held whole, its line leaves for the "Built, held by tests"
 line; needing more tests, they are written and then it leaves; one no test can hold stays. No rule dropped or changed.
-**This plan is put to him before the job starts; nothing below is begun.**
+**Put to him 4 Dec 26; his answer the same day, "Yes, go ahead" — D3307: the first batch (§4), the Insights rules of
+the scheduler's page, end to end, then a report to him before anything larger. Nothing of it is begun yet.**
 
 Version 2 follows the red team of version 1 by Astra and a fresh Opus, each blind to the other (one round each): the
 brief and both reports are `raptor-port/docs/superpowers/briefs/2026-12-04-built-rules-sort-plan-redteam-{brief,astra,opus}.md`;

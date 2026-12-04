@@ -55,6 +55,7 @@ import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import * as RL from './docsize-rulings.mjs'
 import { check as readingsCheck } from './readings.mjs'
+import { checkRegister } from './held-by-tests.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = join(ROOT, '..')
@@ -1110,7 +1111,9 @@ function skillLogNumbers() {
   return fails
 }
 function structure() {
-  const fails = [...guidePairing(), ...designCheckerCopies(), ...skillLogNumbers()], warns = []
+  /* the register of rules held by tests (his D3306, D3307): a test title it names, gone or skipped, holds nothing */
+  const fails = [...guidePairing(), ...designCheckerCopies(), ...skillLogNumbers(),
+    ...checkRegister({ registerPath: join(ROOT, 'docs/held-by-tests.md'), root: ROOT })], warns = []
   const tree = treeNow()
   const listed = [...new Set([...tree.tracked, ...tree.others])].filter(tree.onDisk)
   const atBase = new Set(BASE ? (tryGit('ls-tree', '-r', '--name-only', BASE) || '').split('\n').filter(Boolean) : [])
