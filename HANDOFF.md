@@ -97,6 +97,45 @@ the later merge keeps both (D78).
   from the order's "walk first", because the lock is three chats away; said in the sheet, and any fix after the walk
   gets its own narrow read**; then, with the lock, the build, the walk (Opus walkers), fixes, re-walk, the full unit
   suite; the evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md`.
+- **STATE at 02:50 (clock read 02:48) — BOTH JOBS BUILT AND JOINED; THE CHECK HAS STARTED. Pick up from here after a
+  compaction:**
+  - **Code:** this branch at `520b170fa` = the batch with `main` (`fece2be44`) + Job A + the bell's BL0 and BL1
+    (`claude/msq-s3-bell-282` at `5457d84fa`, built in the helper worktree `.claude/worktrees/agent-ae21b059319602add`
+    — its `node_modules` a junction; unlink before removing). Joined with no clash; `npx tsc -b` clean; 14 files, 281
+    tests of the two jobs green together. Not yet run: `npm run build`, the full unit suite, any browser.
+  - **Job B's build** (its report `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s3-bl0-bl1-build-report.md`; the
+    step-0 read `…-msq-s3-step0-fable-read.md`, named at the plan's §21.3): 23 pins; the number first on every line,
+    a named man's home number, the Show row home first; the colours by one reader (`state/sqncolour.ts`), each
+    squadron's saved starting slot (`slot` on its row; `state/units-model.ts`, `units.ts`, the row's rule in
+    `state/perms.ts`). 74 new tests in six `msq-s3-*` files.
+  - **THE ONE FULL CHECK for both jobs (D485; roles and saved data):** the shared readers' brief and the scenario
+    designers' brief are in `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-rest-282-read-brief.md` and
+    `…-scenario-brief.md`. Five exported reading copies of `520b170fa`, the handoff block and both builder reports
+    taken out, each with `READ-BRIEF.md`, `SCENARIO-BRIEF.md` and `READ-DIFF.patch` at its top: `D:/rr/a282-astra`,
+    `-opus`, `-fable`, `-sec` (these three with a `node_modules` junction), `-fscen`. **Running since 02:40, in the
+    background: Astra's code read and Astra's scenario design** (`codex exec -m gpt-6-astra`, read-only, on
+    `D:/rr/a282-astra`) — reports to this session's scratchpad, `reads/astra-code.md` and `reads/astra-scenarios.md`
+    (their `.log` beside each holds every finding as it was stated). **Every reader's report stays in the scratchpad's
+    `reads/` folder, outside the checkout, until ALL have reported** — then each is filed under `briefs/`.
+  - **The 5-hour allowance was at 85% at 02:48 (resets 03:40): no Claude helper starts before the reset.**
+  - **NEXT, in order:** (1) after 03:40 — a fresh blind Opus reader (`-opus`), a fresh blind Fable reader (`-fable`),
+    the security reader (`-sec`; its scope in its own prompt: the account-line rule and the squadron row's rule in
+    `perms.ts`, the test switch, what one person sees of another), a fresh Fable scenario designer (`-fscen`); each
+    saves its report to the scratchpad and replies in under 300 words. (2) Combine the two scenario lists; lay the
+    evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md` (§9 of the order: roll-call, sizing);
+    the walkers' briefs (`docs/walk-scripts.md` first). (3) The lock — the coordinator gives it after A278's walk,
+    about 04:15: `node raptor-port/scripts/gatelock.mjs exec "claude/msq-b1-rest-282 — <what>" -- <command>`; the
+    build, a frozen copy of `dist` under `D:/wt/`, the walk by Opus walkers at 1536 and 402, the full unit suite;
+    release and tell the coordinator. (4) Every finding reproduced as a failing test by the host before it counts;
+    fixes by a fresh builder, red first; a fix that rewrites logic gets its own narrow read; re-walk what the fixes
+    touched. (5) The sheet closed with its `Walk:` line, the walk ledger's row, the backlog (`[MSQ-S3-BELL]`: BL0, BL1
+    built), this block rewritten, the morning report, `compact-ready.mjs --back`, `git switch --detach`, one
+    notification. **If the night runs short, BL3 and BL4 are left, never a check.**
+  - **Job B's questions for him (parked; full wording in its build report):** a Show button switched off — grey as
+    today, or its colour dimmed; Ranger, with one squadron and no Show row, keeps today's grey "149" after a name;
+    "Hunter moved to 150": the number after his name is 150 (the line's own day); posting lines carry no home number;
+    the drawn blue for 150 measures 4.0:1 on its box, under the guide's 4.5 — left as drawn; the colours of a fourth
+    to eighth squadron are the builder's, unseen by him — owed as pictures.
 - **For him in the morning, beside the questions — the builders' own readings (never his rulings):** each squadron
   keeps a saved "starting slot" for its bell colour, written when the squadron is made (so a squadron's starting
   colour never shifts when another is made) — new saved data on a squadron; an off Show button keeps today's grey;
