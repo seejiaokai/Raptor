@@ -66,6 +66,8 @@ function makeRepo(live = LIVE0) {
   w('raptor-port/scripts/docsize.mjs', gate2)
   w('raptor-port/scripts/docsize-rulings.mjs', readFileSync(join(HERE, 'docsize-rulings.mjs'), 'utf8'))
   w('raptor-port/scripts/readings.mjs', readFileSync(join(HERE, 'readings.mjs'), 'utf8'))   // the gate imports it (his D2610)
+  w('raptor-port/scripts/held-by-tests.mjs', readFileSync(join(HERE, 'held-by-tests.mjs'), 'utf8'))   // the gate imports it (D3306)
+  w('raptor-port/docs/held-by-tests.md', '# Built rules held by tests\n')   // …and fails without the register
   w('raptor-port/scripts/backlog-archive.mjs', readFileSync(MOVER, 'utf8'))
   w('raptor-port/scripts/rulecheck.mjs', RULES0)
   w('raptor-port/docs/superpowers/specs/x-behaviour-register.md', REG0)
