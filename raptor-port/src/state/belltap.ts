@@ -93,8 +93,13 @@ export function openBellRequest(open: () => void, toast: (s: string) => void): b
  *  more than one squadron, every line of a squadron wears its squadron number … whichever squadron is picked … with one
  *  squadron shown, no numbers"; D2638; the approved drawings e3d, e3h). Read by ui/topbits.tsx BellList, which draws them.
  *  - WHEN: only while his Show row has more than one squadron switched on (bellsqn.ts bellShown — "shows" is the Show
- *    buttons switched on, D2654 E9i). One switched on: no number of either kind. A bell with one switched on, or none,
- *    or no Show row at all, is the bell as it was, the one mark it had kept (lineOtherSqn, below).
+ *    buttons switched on, D2654 E9i). One switched on: AS BUILT, neither of these two numbers. For the line's own
+ *    number that is his rule (D2624: "with one squadron shown, no numbers"). For a named man's HOME number it is the
+ *    build's reading of the section's page ("one squadron shown: no numbers at all"), NOT a ruling of his — this
+ *    comment said it as one: his D2654 E6 has Hunter's name wear his home number on Kestrel's one-squadron bell, and
+ *    the two are put to him (the Fable reader's B2, chat A282's fix round 1 — left as built until he says). A bell
+ *    with one switched on, or none, or no Show row at all, is the bell as it was, the one mark it had kept
+ *    (lineOtherSqn, below).
  *  - A LINE'S OWN (lineSqn): the number of the line's squadron (notices.ts lineUnit — its stamp; a line stored before
  *    reads as his home, D56) — his home's lines too, so nothing changes meaning at a pick. It was the lines of a squadron
  *    other than his home alone, until D2624. None on his own account's lines (§15 D5, D2319: "no squadron mark"): they

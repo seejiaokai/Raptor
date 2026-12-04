@@ -29,7 +29,11 @@ admin", saved and told through the doors' writer; what `newSignInWas` reads it a
 **A new member sign-in given a right in the same command (the Fable reader's A2). New:**
 `src/state/msq-signin-right-told.test.ts` (the writer writes the line the gate owes — saved and told, refused without
 it; a bare new sign-in still tells nothing; its Undo; a pin of the Redo as it stands). **Changed:**
-`src/state/acctlines.ts` (`tellAccess` no longer skips a new sign-in handed back unchanged).
+`src/state/acctlines.ts` (`tellAccess` no longer skips a new sign-in handed back unchanged). **Untrue comments the
+reads named, corrected:** `src/state/sqncolour.ts` (the golden angle's "never lands twice"), `src/state/belltap.ts`
+(over `lineSqn`: no home number with one squadron on is the build's reading, not his rule — put to him),
+`docs/ui-contracts.md` ("the next two bullets" are three). **The round's report:**
+`docs/superpowers/briefs/2026-12-05-msq-b1-rest-282-fix1-report.md`.
 
 5 Dec 26 on `claude/msq-s3-bell-282` (chat A282 — the bell section, [MSQ-S3-BELL], his D2731: steps BL0 and BL1).
 **New:** `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md` (step 0, his D2728: a fresh Fable's read of

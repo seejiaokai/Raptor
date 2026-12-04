@@ -5383,7 +5383,8 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   whenever the bell shows more than one squadron, every line of a squadron wears its number, his home's too ("142"),
   whichever is picked; his own account's lines still none — filed under [MSQ-PICK-GUARD].** Built: `state/belltap.ts
   lineSqnMark`, `scheduler/02-shell.css .bl-sqn`. Pins: `ui/msq-bell-show.test.tsx`. **The paragraph above is the rule
-  until step BL1; the next two bullets are the rule as built since (5 Dec 26).**
+  until step BL1; the next three bullets — the number first, the Show buttons' order, the colours — are the rule as
+  built since (5 Dec 26).**
 - **The squadron number, first on every line (step BL1 of the bell section, built 5 Dec 26 — his D2624, D2638, D2731;
   the approved drawings `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3d-d-both-crop.png`, `e3d-p-both-crop.png`,
   `e3h-d-bell-crop.png`, `e3h-p-bell-crop.png`; the step-0 read
@@ -5399,7 +5400,9 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   squadron's number in the same box straight after his name, the date after that ("149 · Hunter 142 · Wed 25 Nov /
   Given Plan of 149 · Kestrel"); the list works it out from the line's subject, his home read on the line's own day —
   the writer of the line adds no number to its words. **One squadron switched on: no number, no column, no home
-  number** — Saber with 149 alone switched on reads none on 149's lines, though 149 is not his home. **A bell with one
+  number** — Saber with 149 alone switched on reads none on 149's lines, though 149 is not his home. (No number first
+  and no column there is his D2624; no HOME number there is the build's reading of the section's page, not a ruling —
+  his D2654 E6 reads the other way, and the two are put to him: the Fable reader's B2, left as built.) **A bell with one
   squadron switched on, or none, or no Show row at all, is the bell as it was:** no column and no home number —
   Kestrel, 149's own admin, reads "Hunter / Given Plan of 149" with no "142" — and it KEEPS the one mark it had: where
   a line of another squadron than his home still reaches him — Ranger, 142's member with no Show row, named in a 149

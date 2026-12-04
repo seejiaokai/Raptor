@@ -16,10 +16,12 @@
    cannot promise two squadrons differ, and one ranked by number would shift 149's and 150's colours the day 145 is made
    (F3). Slots 1 to 3 are the drawing's own colours (docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3d-*, the drawing
    script scripts/handpass/n176/draw-r5b-both.mjs COL): the demo's 142 orange, 149 gold, and the third squadron made
-   blue. A slot past them takes a hue stepped round the colour wheel by the golden angle from green — so no two slots
-   ever land on one hue — skipping any hue within 15 degrees of the three drawn ones, at a fixed strength, and as light
-   as it takes for the number to read on its own tinted box (CONTRAST_MIN, below). He has not seen the fourth and later
-   starts: they are shown to him in this step's look, never asked (the step-0 read, F3).
+   blue. A slot past them takes a hue stepped round the colour wheel by the golden angle from green — so neighbouring
+   slots land far apart — skipping any hue within 15 degrees of the three drawn ones, at a fixed strength, and as light
+   as it takes for the number to read on its own tinted box (CONTRAST_MIN, below). Stepped hues alone do NOT make the
+   colours differ — near hues round to one colour — so a slot takes the first of its candidates no lower slot has
+   (stepped(), below: fix round 1 of chat A282, Astra's finding 2). He has not seen the fourth and later starts: they
+   are shown to him in this step's look, never asked (the step-0 read, F3).
 
    Pure but for the one read of the squadron's slot; no store of its own, nothing saved here. */
 import { unitSlot } from './units'
@@ -28,7 +30,10 @@ import { unitSlot } from './units'
 export const START_COLOURS: readonly string[] = ['#F28C28', '#D4AF37', '#3B82F6']
 
 /* ---- the stepped hues past the drawn three ---- */
-const GOLDEN = 137.508            // degrees: the step that never lands twice on one hue
+/* (it said "the step that never lands twice on one hue": not so — 137.508 comes round to the same hue every 30,000
+   steps, and long before that two hues a fraction of a degree apart round to ONE colour. What keeps two slots from one
+   colour is stepped(), below — Astra's finding 2, fix round 1 of chat A282) */
+const GOLDEN = 137.508            // degrees: the golden angle — each step lands far from the last few
 const HUE0 = 150                  // the fourth squadron's start: a green, far from orange, gold and blue
 const NEAR = 15                   // degrees either side of a drawn colour's hue that a stepped one keeps out of
 const SAT = 0.75
