@@ -41,6 +41,8 @@ every test that line makes together, never one of them alone — a case dropped 
 a claim one case must hold by itself needs a test with a written-out title. A title held in a variable cannot be
 cited.
 
+**After his answers of 5 Dec 26 (D3308–D3311).** Four of the lines below marked STAYS ON THE PAGE were rewritten on the page for his answers — the split bar's (a grey third part for a standby line that flies, D3309, its key not built), the switch's (its name "Track Blue and Red sorties", D3308), the open question's (it follows a formation moved by Auto sort, D3310) and the remembered role's (a time typed inside the DS wording asks again, D3311). Each is quoted below as it stood on the night of 4–5 Dec 26; the page has it as it reads now. The question that kept each on the page is settled, so each may leave at the next blind read that finds its tests hold the line as now written — the split bar's only once the key is built ([INSIGHTS-STANDBY-KEY]).
+
 ## The scheduler's page — `.claude/rules/decisions/scheduler.md`
 
 ### Insights
