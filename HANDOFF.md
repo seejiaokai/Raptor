@@ -41,6 +41,22 @@ the later merge keeps both (D78).
   changed). NOT YET: the walk (WALK — a control's changed behaviour), the reads, `SW_AFTER=1` on a built copy.
 - **D3316's other pages:** the inventory and readings, `raptor-port/docs/superpowers/plans/2026-12-05-switch-clears-every-filter.md`
   — to draw for him (Inputs, Quals, Logic, Balances, the week's search boxes), then build; one check for the lot.
+- **Pushed** `a007bdeaf` (two commits on top of the drawing: the rulings and the page limit 48100 → 48400 under his
+  standing D2148 — named to him; then the Users build). No pull request yet (the branch sits on the batch). The
+  coordinator is now **C280**; told of the answers and the files the B2 pages will touch.
+- **Next, in order:** (1) draw D3316's pages before and after on the real batch build, phone and desktop — copy
+  `sw-draw.mjs`'s way (the app's own controls, the place ringed); put the plan's two readings with them (Quals' seat
+  switch a filter, Balances / Days taken a view — recommended); one page for him, link to C280. (2) On his answers,
+  build each page red first (the plan's build notes). (3) ONE bug check for the lot, WALK (the order's checklist first;
+  scenarios by Astra and a fresh Fable, blind; code read by Astra and a fresh blind Opus), `SW_AFTER=1` among the steps.
+- **Opening line for the next chat:** "This is chat <ask the coordinator, C280, for your number>. You should be Opus,
+  high thinking — check with get_session. List the live chats and tell C280 you have this branch. `git fetch origin`,
+  then in your own worktree `git switch -c claude/squadron-switch-filter-clear-0b5a3c --no-track
+  origin/claude/squadron-switch-filter-clear-0b5a3c` (if refused as checked out elsewhere, ask C280; push by explicit
+  refspec, its merge setting never main). Read HANDOFF.md, the A278 block first, then OUTSTANDING.md
+  [USERS-SWITCH-CLEARS-FILTER] and the plan `raptor-port/docs/superpowers/plans/2026-12-05-switch-clears-every-filter.md`.
+  Job: draw for me, before and after on the real app, phone and desktop, each other page whose filter or search should
+  clear when the squadron changes (my D3316); then build them with the Users part and run one bug check for the lot."
 - **Corrected in chat 276's block below:** the pause lines (the coordinator lifted it).
 <!-- /now -->
 <!-- now:claude/msq-s2-u6d-252 -->
