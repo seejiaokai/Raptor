@@ -2317,3 +2317,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The host's route proof found a banner's words squeezed into a thin column between two buttons on a desktop. The fix sized the words' piece by its whole one-line width. That cured the squeeze, but on the desktop week every button then took a row of its own, so the banner grew taller (92px against 65px before), against the very ruling being built ("less height"). The walkers' measurements, looking for the original fault, passed it. Only the fresh code reader found it, by measuring heights before and after across widths.
 **Suggested improvement:** In the order's fix step, a layout fix records the measured height and row count of the touched element at every walked width, before and after, in the sheet (a small table). Any width that got taller or gained a row is named and justified against the ruling. Drawing two or three candidate layouts on the real build with measured heights (a mock-up script) settled the choice in minutes.
 **Principle:** A layout fix is judged by the whole width range it touches, not by the width where the fault was seen; measure before and after everywhere, or the fix's overshoot ships.
+
+### Observation 1179: A layout test measured against one machine's letters fails on another's
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** chat 255 — building the look banner's version E; a browser test asserted "the whole sentence fits on Back's row" at 1366 wide, green on his Windows PC, red on GitHub's Linux runner (wider letters). Numbered past 1178, the highest on another open branch.
+**Skill:** New skill candidate: walk-scripts / browser-test writing (raptor-port/docs/walk-scripts.md)
+**Type:** open-source
+**Phase/Area:** writing a geometry assertion for wrapped text
+
+**Issue:** The assertion encoded where the words happened to wrap with one font, not the rule the owner set (Back, the eye and the FIRST words on one row; the button at the right, at the end of the last line if it fits). It passed locally and failed in CI, costing a push and a re-run.
+**Suggested improvement:** In the walk-scripts guide's assertion rules: a check on wrapped text asserts only the ruled relationships (same row as X, right-aligned, inside the box, room-conditional placement), never a line count or "fits on one line" unless the ruling says so; run new geometry tests at the owner's real width.
+**Principle:** Assert the rule, not the instance: text wrap depends on the font the machine has, so a layout test must hold for any plausible wrap the rule allows.
