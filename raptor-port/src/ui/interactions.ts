@@ -117,6 +117,26 @@ function jumpToWarnLine(k: string, di: any) {
   }, 0)
 }
 
+/* THE KEYS STAY ON THE LOOK BANNER WHEN IT IS REDRAWN ([BANNER-OLD-FINDS] L1, the D3272 walk of 4 Dec 26). A press of
+   "Load onto working copy" that arms it, or of "Keep editing", redraws the banner, and the button pressed goes with it:
+   the keys fell to the page, the next Tab landed on "← Back to live copy", whose Enter closes the look. The design guide's
+   keyboard table (§2): "a dangerous question: the keyboard starts on the SAFE answer" — the armed pair is one, its confirm
+   throwing away the day's unpublished edits — so arming puts the keys on Keep editing; "when it closes, the keyboard goes
+   back to the button that opened it" — so Keep editing puts them back on Load. A held Enter therefore never loads. Only
+   for a keyboard press (detail 0), as the standalone jet's chip below; on the SURFACE pressed — the week stays in the
+   page behind the open board, so the same day's banner is drawn twice. The board writes its banner a moment after the
+   week (a passive effect), so the button is looked for over a few frames. */
+function keysBackOnBanner(pressed: HTMLElement, sel: string) {
+  const onBoard = !!pressed.closest('#schedBoard')
+  let tries = 0
+  const look = () => {
+    const to = [...document.querySelectorAll<HTMLElement>(`.dprev-bar ${sel}`)].find(b => !!b.closest('#schedBoard') === onBoard)
+    if (to) to.focus()
+    else if (++tries < 5) requestAnimationFrame(look)
+  }
+  requestAnimationFrame(look)
+}
+
 /* THE REVERSE OF jumpToWarn (owner, 26 Aug 26 — "click a puck that has any
    flagging … the top right warning column will snap to that puck and show what
    triggered"). Selecting a person re-renders the board checks panel with their
@@ -1648,7 +1668,9 @@ export function routeClick(e: MouseEvent) {
   if (rcx) {
     e.stopPropagation()
     view.setRestArm(null, null)
-    notify(); return
+    notify()
+    if (e.detail === 0) keysBackOnBanner(rcx, `[data-restore="${rcx.dataset.restcancel}"]`)   // [BANNER-OLD-FINDS] L1: back on Load
+    return
   }
   /* Switch to this plan — from a draft preview, make that plan the live
      working copy (owner, 16 Aug 26). draftSelect stows the outgoing live day
@@ -1720,7 +1742,9 @@ export function routeClick(e: MouseEvent) {
        (dropdown change, Back to live) clears the arm via setDayPreview. */
     if (nd > 0 && !view.restArmed(di, rst.dataset.rver)) {
       view.setRestArm(di, rst.dataset.rver)
-      notify(); return
+      notify()
+      if (e.detail === 0) keysBackOnBanner(rst, `[data-restcancel="${di}"]`)   // [BANNER-OLD-FINDS] L1: on Keep editing, the safe answer
+      return
     }
     view.setRestArm(null, null)   // consume the arm before loading
     if (view.ARM && view.ARM.di === di) view.disarmSlot()   // the load may remove the armed row

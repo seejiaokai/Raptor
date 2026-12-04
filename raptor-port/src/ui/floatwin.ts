@@ -240,10 +240,16 @@ export function useFloatWin(opts: {
      head goes up and away over the bar (owner D1780). A window opened with the head away rests at the stylesheet's
      corner; scrolled back, the head brought the bar down under it, over the bell, Insights and ✓ Done (D1106 — the two
      code reads of 8 Nov 26). So while a window is up, the board's own scroll places it again, in the same frame, by
-     the same rule: a window he has moved keeps his place; one he has not, or only resized, starts below the bar. */
+     the same rule: a window he has moved keeps his place; one he has not, or only resized, starts below the bar.
+     THE PREVIEW BAR MOVES WHEN ITS OWN BOX SCROLLS ([BANNER-OLD-FINDS] L8's other door — Fable's scenario design of
+     4 Dec 26, reproduced by chat 271): the board's preview bar sits inside the Live Checks box, which scrolls; a window
+     opened with the bar scrolled out of sight takes the corner, and the bar scrolled back came down under it, neither
+     replaced nor resized. So a scroll of any box that holds the bar places the window again too. */
+  const clearIn = opts.clear
   useEffect(() => {
     if (!open) return
-    const on = (e: Event) => { if ((e.target as HTMLElement | null)?.id === 'schedBoard') live.current.place() }
+    const holdsBar = (t: EventTarget | null) => { const c = clearIn ? clearIn() : null; return !!c && t instanceof Element && t.contains(c) }
+    const on = (e: Event) => { if ((e.target as HTMLElement | null)?.id === 'schedBoard' || holdsBar(e.target)) live.current.place() }
     document.addEventListener('scroll', on, { capture: true, passive: true })
     return () => document.removeEventListener('scroll', on, { capture: true })
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller's deps say when a new window opens; the rest is read live through `live`
@@ -252,14 +258,31 @@ export function useFloatWin(opts: {
      effect has placed it, so a preview started while the window is open would be measured one render late. The board
      REPLACES the panel's markup whenever the bar appears, is armed or goes, so a watch on that panel's children re-places
      the window then — whatever order the two components mount in. The ref keeps the observer calling today's place(). */
+  /* …AND THE MOMENT IT ONLY CHANGES SIZE ([BANNER-OLD-FINDS] L8, Astra's code read of 4 Dec 26, reproduced on the running
+     board by chat 271). Narrowing the board's side column by its grip, by a drag or by the keys, wraps the bar's words
+     onto more rows: the bar grows downwards without being replaced, so the watch on the panel never fired and the window
+     stayed over the bar's lower words and its buttons (Discard & load, Keep editing). So the bar the window keeps clear of
+     is watched for its SIZE too, and a bar the panel replaces is watched in its place; both watches end with the window.
+     place() keeps its own rules: a window he dragged keeps his place, one only resized keeps his size, the phone panel
+     the stylesheet's. */
   const panelOf = opts.watch
   useEffect(() => {
     const w = open && panelOf ? panelOf() : null
     if (!w || typeof MutationObserver === 'undefined') return
-    const mo = new MutationObserver(() => live.current.place())
+    const ro = clearIn && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => live.current.place()) : null
+    let seen: Element | null = null
+    const track = () => {
+      const c = clearIn ? clearIn() : null
+      if (!ro || c === seen) return
+      if (seen) ro.unobserve(seen)
+      seen = c
+      if (c) ro.observe(c)
+    }
+    track()
+    const mo = new MutationObserver(() => { track(); live.current.place() })
     mo.observe(w, { childList: true })
-    return () => mo.disconnect()
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller's deps say when a new window opens; the panel is found afresh each time it does
+    return () => { mo.disconnect(); ro?.disconnect() }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller's deps say when a new window opens; the panel and its bar are found afresh each time it does
   }, deps)
 
   useEffect(() => {
