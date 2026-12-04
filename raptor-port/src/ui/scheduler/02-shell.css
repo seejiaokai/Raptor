@@ -245,9 +245,30 @@
 /* THE GREY SQUADRON MARK after a line's name (§7 item 3, 8b — picture p3b): the grey badge already approved for another
    squadron's line — the role chip's recipe (.sarole) in neutral grey, as Admin → Users' grey number by a name
    (15-admin-help.css #page-admin .acc-sqn), 6px after the name */
-.bl-sqn{display:inline-block;margin-left:6px;vertical-align:1px;font-family:'Barlow Condensed','Inter Tight',sans-serif;
+.bl-sqn,.bl-sqw{display:inline-block;margin-left:6px;vertical-align:1px;font-family:'Barlow Condensed','Inter Tight',sans-serif;
   font-size:8.5px;font-weight:800;letter-spacing:.08em;line-height:1.35;padding:0 5px;border-radius:3px;color:var(--ink-2);
   background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);font-style:normal;white-space:nowrap}
+/* THE NUMBER FIRST, IN ONE COLUMN (step BL1 — his D2624, D2638, D2731; the approved drawings
+   docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3d-*-both-crop.png, e3h-*-bell-crop.png; ui/topbits.tsx BellList): while
+   more than one squadron is switched on, a line's title row starts with its squadron's number in the box above, 7px
+   before the bold name, and every name starts in one column — the column as wide as the widest number box this list
+   shows, each number centred in it (the drawing's own measures: no gap before the box, 7px after it, the box filling
+   the column). Measured by the browser, never by a script: each line's column stacks every number the list shows once,
+   unseen (.bl-sqw — the same box, so the same width), under the one it shows; the widest sets the width and the shown
+   box stretches to it. His own account's lines carry the unseen ones alone: the place kept, empty (D2319, e3h). A
+   man's home number after his name keeps the mark's own place, 6px after the name (.bl-sqn outside the column). */
+.bl-col{display:inline-grid;vertical-align:1px;margin-right:7px}
+.bl-col>.bl-sqn,.bl-col>.bl-sqw{grid-area:1/1;margin-left:0;text-align:center;box-sizing:border-box}
+.bl-sqw{visibility:hidden}
+/* THE NUMBER IN ITS SQUADRON'S COLOUR, AND ITS SHOW BUTTON THE SAME (step BL1 — his D2638, D2652 N1 a; the approved
+   drawings e3d-*-both-crop.png, e3d2-d-both-read-crop.png, by the drawing script's own recipe,
+   scripts/handpass/n176/draw-r5b-both.mjs: the number and the edge the colour, the edge at .6, the fill at .16 — the
+   switched-on filter chip's recipe, .fchip.on, in that colour). The colour arrives as ONE value on the element,
+   `--sqc: R,G,B`, from the one reader (state/sqncolour.ts colourOf); read lines keep it (nothing here asks .unread), the
+   unread dot stays the app's blue (.bl-line.unread .bl-dot, above — it never wears .sqc), and a Show button switched off
+   never wears .sqc: today's grey chip. No shadow: nothing glows (D887). */
+.bl-sqn.sqc{color:rgb(var(--sqc));border-color:rgba(var(--sqc),.6);background:rgba(var(--sqc),.16)}
+.bl-sqns .fchip.on.sqc{color:rgb(var(--sqc));border-color:rgba(var(--sqc),.6);background:rgba(var(--sqc),.16)}
 
 /* ============ PAGE SHELL ============ */
 .page{display:none}

@@ -1,5 +1,45 @@
 # The file map — where each source file lives and what it does
 
+5 Dec 26 on `claude/msq-s3-bell-282` (chat A282 — the bell section, [MSQ-S3-BELL], his D2731: steps BL0 and BL1).
+**New:** `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md` (step 0, his D2728: a fresh Fable's read of
+the plan's §21.3 against his answers, findings F1–F12 — where the plan and it differ, it wins);
+`src/ui/msq-s3-asis.test.tsx` (BL0, the bell's pins, each seen passing on the code before BL1: what lights the bell, a
+squadron switched off under Show, what a tap on a line opens, "Mark all read" and its reach, "↓ N more", a Show press
+saved as his own and no Undo step, who gets the Show row, every line's words as the writer's function gives them, the
+unread dot's blue) and `src/ui/msq-s3-asis-later.test.tsx` (BL0, the pins for the section's later steps, on the whole
+app: Help's bug reports and what puts their bell out, the name badge and the ☰ menu's switch in each view, the sign-off
+boxes' list and closed box, a published day's Signed line — each pin a later step replaces says which step and which
+answer of his); `src/ui/msq-s3-bell.test.tsx` (BL1, his D2624, D2638, D2730 Q1 — V21: every line its own squadron's
+number first while more than one is switched on, the same at every pick, his own account's lines the place kept empty, a
+named man's home number after his name, read on the line's own day; V22: one switched on, no number; V21b: the Show
+row home first, then by number). **Changed:** `src/state/belltap.ts` (`lineSqn`, `lineHome` — the line's own squadron
+and a named man's home, each with its squadron's id; `lineSqnMark` now the first as words), `src/state/bellsqn.ts`
+(`bellSquadrons` in the one order, `squadronOrder`; `bellShown`, the squadrons switched on), `src/ui/topbits.tsx`
+(`BellList` draws the number column and the home number), `src/ui/scheduler/02-shell.css` (`.bl-col`, `.bl-sqw`),
+`src/ui/msq-bell-show.test.tsx` (two tests say D2624's rule, each named there); `docs/ui-contracts.md` §The bell's list
+of notices and `docs/notifications-register.md` say the rule as built. **The colours (BL1, his D2638, D2652 N1 a, N2 b,
+D2731 Q3c). New:** `src/state/sqncolour.ts` (the ONE reader of the colour a squadron wears on a person's bell —
+`colourOf(person, squadron, handed-in colours)`: a colour handed in, else his saved colour (step BL2, none yet), else
+the squadron's starting colour; `startColour(slot)` — the drawing's orange, gold, blue, then stepped hues; `boxContrast`,
+the number against its own tinted box), `src/ui/msq-s3-colours.test.tsx` (V38: the number and its Show button one
+colour, the dot blue, a read line keeps it, a home number its home's, one shown none, an off button grey; the
+stylesheet's recipe; V41's starts; the reader's handed-in colours), `src/state/msq-s3-slots.test.ts` (a squadron's
+starting slot: the door, a row stored before slots, the commit gate), `src/state/msq-s3-startcolours.test.ts` (the
+first eight starting colours by value, and what each measures on its box). **Changed:** `src/state/units-model.ts`
+(`Unit.slot`; `validSlot`, `slotsIn`, `nextSlot`, `slotBreach`), `src/state/units.ts` (the seeds' slots 1 and 2;
+`addUnit` writes the next unused slot; `unitSlot`), `src/boot.ts` (a shared store's first squadron is written with
+slot 1), `src/state/perms.ts` (`unitRowViolation`: a slot is a whole number from 1, and no command moves a standing
+squadron's slot), `src/ui/topbits.tsx` (`SqnBox`; `BellShowRow` colours a button switched on; one line of the list is
+now `BellLine`, the list's numbers worked out once a draw by `bellMarks` and drawn by `NumCol`, `AfterName` — the same
+markup), `src/state/belltap.ts` (`lineOtherSqn`: a bell with NO Show row keeps the grey mark it had on a line from
+another squadron — put back, left as it was; `lineSqnMark` reads it too), `src/ui/msq-s3-bell.test.tsx` (that mark's
+pin; a man WITH a Show row and one squadron on reads no number; a moved man's line wears where he was),
+`src/ui/scheduler/02-shell.css` (`.bl-sqn.sqc`, `.bl-sqns .fchip.on.sqc`), `src/state/units.test.ts` (the seeded rows'
+shape now carries the slot); `docs/data-schema.md` and `docs/data-model.md` (§Unit, §11) say the new saved field and
+its gate rule, `docs/ui-contracts.md` the colours. **The builder's report** of BL0 and BL1, for the walkers and the
+readers — what was built and not, every test and how it was seen failing, the roll-call list, the questions for him:
+`docs/superpowers/briefs/2026-12-05-msq-s3-bl0-bl1-build-report.md`.
+
 4–5 Dec 26 on `claude/msq-s2-u6d-252` (chats 253, 256, 260 — his D3305 and D3225: a jump from another Admin page lets go
 of Filter ticks hiding its whole group; a press off a question card is its Cancel, [ASKCARD-TAP-OUTSIDE]). **New:**
 `src/ui/askcard-off-card.test.tsx` (a press off a card: Cancel once, nothing under it pressed — mouse, finger, a second

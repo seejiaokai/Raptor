@@ -1,0 +1,106 @@
+/* A SQUADRON'S COLOUR ON THE BELL — THE ONE READER (the bell section's step BL1, the plan
+   docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md §19.13 as its step-0 read states it —
+   docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md F2, F3; his D2638: "each line's squadron number … wears
+   its squadron's colour, the same colour as that squadron's Show button"; D2639, D2652 N2 b: "until he picks, each
+   squadron starts on a colour of its own, no two alike"; D2731 Q3c: "each squadron's starting colour is the same on
+   every screen until someone picks his own").
+
+   `colourOf(pid, unit, over)` is the ONE place that answers "what colour does this squadron wear on this person's
+   bell": a colour handed in for it (`over` — the Display page's preview draws his bell from the sliders before Save,
+   step BL2), else his own saved colour (step BL2 — none is saved yet, and nothing here reads one), else the squadron's
+   STARTING colour. The bell's numbers and its Show buttons both ask it (ui/topbits.tsx), so the two can never differ.
+
+   THE STARTING COLOUR is read from the squadron's own starting SLOT — a small whole number kept on the squadron's row,
+   written when the squadron is made (state/units.ts addUnit: the lowest slot no squadron holds; state/units-model.ts
+   slotsIn for a row stored before slots were kept). Never worked out from its number: a colour worked from "149"
+   cannot promise two squadrons differ, and one ranked by number would shift 149's and 150's colours the day 145 is made
+   (F3). Slots 1 to 3 are the drawing's own colours (docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3d-*, the drawing
+   script scripts/handpass/n176/draw-r5b-both.mjs COL): the demo's 142 orange, 149 gold, and the third squadron made
+   blue. A slot past them takes a hue stepped round the colour wheel by the golden angle from green — so no two slots
+   ever land on one hue — skipping any hue within 15 degrees of the three drawn ones, at a fixed strength, and as light
+   as it takes for the number to read on its own tinted box (CONTRAST_MIN, below). He has not seen the fourth and later
+   starts: they are shown to him in this step's look, never asked (the step-0 read, F3).
+
+   Pure but for the one read of the squadron's slot; no store of its own, nothing saved here. */
+import { unitSlot } from './units'
+
+/* slots 1, 2, 3 — the drawn colours, as the drawing script holds them */
+export const START_COLOURS: readonly string[] = ['#F28C28', '#D4AF37', '#3B82F6']
+
+/* ---- the stepped hues past the drawn three ---- */
+const GOLDEN = 137.508            // degrees: the step that never lands twice on one hue
+const HUE0 = 150                  // the fourth squadron's start: a green, far from orange, gold and blue
+const NEAR = 15                   // degrees either side of a drawn colour's hue that a stepped one keeps out of
+const SAT = 0.75
+/* THE NUMBER MUST READ ON ITS OWN BOX (docs/design-practices.md §4, "text must be readable on what it sits on — check
+   the pair"; lesson 51's 4.5 to 1): the box is the colour at .16 over the bell's panel, lifted one step where the line is
+   hovered (--panel-2, #1A1F26) — the harder of the two. A stepped colour is lightened until it meets this there. The
+   three DRAWN colours are his, and are not adjusted (the build report gives their measured figures). */
+export const CONTRAST_MIN = 4.5
+const HOVER_BG: readonly [number, number, number] = [0x1A, 0x1F, 0x26]
+export const TINT = 0.16          // the box's fill: the colour at this strength (the drawing's recipe; the edge is .6)
+
+export type Rgb = readonly [number, number, number]
+const HEX = /^#[0-9a-fA-F]{6}$/
+export const isHexColour = (s: unknown): s is string => typeof s === 'string' && HEX.test(s)
+export const rgbOf = (hex: string): Rgb => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb
+const hexOf = (c: Rgb): string => '#' + c.map(x => Math.round(x).toString(16).padStart(2, '0')).join('').toUpperCase()
+const hueOf = ([r, g, b]: Rgb): number => {
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min
+  if (!d) return 0
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4
+  return (h * 60 + 360) % 360
+}
+function hsl(h: number, s: number, l: number): Rgb {
+  const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2
+  const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]
+  return [(r + m) * 255, (g + m) * 255, (b + m) * 255].map(Math.round) as unknown as Rgb
+}
+const lin = (v: number): number => { const c = v / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+const lum = ([r, g, b]: Rgb): number => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+/** the contrast of two colours, 1 to 21 (the usual measure) */
+export function contrast(a: Rgb, b: Rgb): number { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) }
+/** the number in `hex` against its own tinted box on a hovered bell line — what CONTRAST_MIN is asked of */
+export function boxContrast(hex: string): number {
+  const fg = rgbOf(hex)
+  const box = fg.map((c, i) => Math.round(c * TINT + HOVER_BG[i]! * (1 - TINT))) as unknown as Rgb
+  return contrast(fg, box)
+}
+const gap = (a: number, b: number): number => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d) }
+const DRAWN_HUES = START_COLOURS.map(c => hueOf(rgbOf(c)))
+/* the hue of the k-th stepped colour (k from 0): the k-th golden-angle step from HUE0 that keeps clear of the drawn hues */
+function steppedHue(k: number): number {
+  let seen = -1
+  for (let i = 0; ; i++) {
+    const h = (HUE0 + i * GOLDEN) % 360
+    if (DRAWN_HUES.every(d => gap(d, h) >= NEAR) && ++seen === k) return h
+  }
+}
+const STEPPED = new Map<number, string>()
+/** THE STARTING COLOUR OF A SLOT (1, 2, 3 … — above). A slot that is not one reads as the first. */
+export function startColour(slot: number): string {
+  const s = Number.isInteger(slot) && slot >= 1 ? slot : 1
+  if (s <= START_COLOURS.length) return START_COLOURS[s - 1]!
+  const had = STEPPED.get(s)
+  if (had) return had
+  const h = steppedHue(s - START_COLOURS.length - 1)
+  let hex = ''
+  for (let l = 0.56; l <= 0.9; l += 0.01) { hex = hexOf(hsl(h, SAT, l)); if (boxContrast(hex) >= CONTRAST_MIN) break }
+  STEPPED.set(s, hex)
+  return hex
+}
+
+/** THE COLOUR A SQUADRON WEARS ON A PERSON'S BELL (the one reader, above). `over` — colours handed in, squadron id →
+ *  "#RRGGBB", winning over everything (a preview); one that is not a colour is passed over. Null for a squadron that is
+ *  not in the store (its slot cannot be read): the caller draws the plain grey mark. `pid` — whose bell; read by step
+ *  BL2's saved colours, which are his alone (D2652 N2 a) — unused until then, kept in the signature so no caller changes. */
+export function colourOf(pid: string | null | undefined, unit: string, over?: Readonly<Record<string, string>> | null): string | null {
+  void pid
+  const o = over && Object.prototype.hasOwnProperty.call(over, unit) ? over[unit] : undefined
+  if (isHexColour(o)) return o.toUpperCase()
+  const slot = unitSlot(unit)
+  return slot == null ? null : startColour(slot)
+}
+/** a colour as the stylesheet takes it — "242,140,40", handed to the number's box and the Show button as `--sqc`, where
+ *  the one recipe paints words, edge (.6) and fill (.16) from it (ui/scheduler/02-shell.css .sqc) */
+export const cssRgb = (hex: string): string => rgbOf(hex).join(',')

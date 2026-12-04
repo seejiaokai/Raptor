@@ -3640,6 +3640,21 @@ rule; a later step that adds a field to either editor adds it to the copy (the t
 
 ### 21.3 The bell, its colours and the Display page (§19.5–§19.8, §19.13)
 
+**Step 0 done (D2728), 5 Dec 26 — a fresh Fable's read, taken whole by chat A282:**
+`raptor-port/docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md`, findings F1–F12, each with its
+replacement text. **Where this section's or §19.5–§19.8, §19.13's text differs from that report, the report wins.**
+In short:
+- **F1** — the Show row's order is answered (D2730 Q1): home squadron first, then by number, from the one order
+  function; BL1 builds it.
+- **F2** — BL1 builds the one colour reader and the starting colours (the starts' half of V41); BL2 adds a person's
+  saved colours to the same reader.
+- **F3** — a starting colour is not worked out from the squadron's number: each squadron keeps a starting slot,
+  written when it is made, so no two are alike and none shifts when a squadron is made later.
+- **F6** — nothing in this section refuses a pick (D2825): a slid colour not saved is dropped, no note, no lead;
+  no test asserts a refusal or a "Blocked:" note.
+- **F9** — §19.8 is behind his Q7: the published day's signed line reads "Hunter · 142", drawn for him before it is
+  built; the VoiceOver check is struck (D3071, D3162).
+
 **Who:** Opus, high. **When:** **once the core's K6 (old 5 — the bell and the page door) has landed** — it edits the
 file the bell's door lives in and the ☰ menu's and the top bar's files the core's K4 and K5 change. **So it
 waits on every wait of K1 to K6 as well — the lull pop-ups, E9b's list, the Calendar's notes — about 44 of the core's

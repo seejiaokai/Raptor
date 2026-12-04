@@ -41,7 +41,7 @@ import { UNIT, BOOT_UNIT } from '../engine/unitview'
 import { unitOf, isUnitId, split } from '../storage/unitid'
 import {
   UNIT_PFX, PLACE_PFX, UNITPLACE_PFX, GRANT_PFX, HOME_PFX, UNIT_ROW_PREFIXES, validUnit, validPlace, validUnitPlace, validGrant,
-  validHome, unitIn, placeIn, placeIdOn, moveFrom, grantStart, unitsAtPlace, squadronOrder, type UnitRows, type LevelAccount,
+  validHome, unitIn, placeIn, placeIdOn, moveFrom, grantStart, unitsAtPlace, squadronOrder, validSlot, slotBreach, type UnitRows, type LevelAccount,
   type GrantHolder,
 } from './units-model'
 import { oilPlanOf } from './inputgate-hook'
@@ -3143,6 +3143,10 @@ function unitRowViolation(env: CommitEnvelope): string | null {
       const ok = id.startsWith(UNITPLACE_PFX) ? validUnitPlace(n, key) : id.startsWith(UNIT_PFX) ? validUnit(n, key)
         : id.startsWith(PLACE_PFX) ? validPlace(n, key) : id.startsWith(GRANT_PFX) ? validGrant(n, key) : validHome(n, key)
       if (!ok) return `a unit row that is not one (${id})`
+      /* ITS STARTING SLOT IS A WHOLE NUMBER FROM 1 (the bell section's step BL1 — the step-0 read's F3): the loader reads
+         a slot it cannot read as none kept (units-model.ts validUnit), so the gate is the strict one — a command never
+         writes a slot that is not one */
+      if (id.startsWith(UNIT_PFX) && !id.startsWith(UNITPLACE_PFX) && n.slot !== undefined && !validSlot(n.slot)) return `a squadron's starting slot that is not one (${id})`
       if (id.startsWith(UNITPLACE_PFX) && !exists(after, n.unit, n.place)) return `a unit's place naming what is not there (${id})`
       if (id.startsWith(HOME_PFX) && !exists(after, n.unit)) return `a home in a unit that is not there (${id})`
       if (id.startsWith(GRANT_PFX)) {
@@ -3360,6 +3364,22 @@ function unitRowViolation(env: CommitEnvelope): string | null {
         if (!named) return `a new place made alone by one who is not a master admin (${id})`
       }
     }
+  }
+
+  /* A SQUADRON'S STARTING SLOT NEVER MOVES (the bell section's step BL1 — the step-0 read's F3; his D2652 N2 b "each
+     squadron starting on a colour of its own, no two alike", D2731 Q3c "one starting colour on every screen";
+     docs/data-model.md §11, the Unit row — together, D200). The bell's starting colours are read from each squadron's
+     slot (state/sqncolour.ts), written once by the door that makes it (units.ts addUnit). Judged before against after,
+     by the one pure rule (units-model.ts slotBreach): no two squadrons kept on one slot, and no squadron standing on
+     both sides reading another slot than it did — for anyone, a master admin's hand-made command and a restore too: who
+     may write a squadron's row at all is the WHO check above, and this is not a matter of who. A squadron's NUMBER is
+     judged by its shape alone and is a master admin's to change; its slot is not, because a slot that moves is a colour
+     that shifts on every bell. A new squadron's slot need only be one nobody reads (the door writes the lowest), so the
+     Redo of "+ New squadron" puts its row back as recorded — refused only where another squadron was made onto that slot
+     in between. */
+  if (unitCh.some(c => String(c.id).startsWith(UNIT_PFX) && !String(c.id).startsWith(UNITPLACE_PFX))) {
+    const moved = slotBreach(before, after)
+    if (moved) return moved
   }
 
   /* AN ENDED RIGHT NEVER COMES BACK (the reshape plan §4.3 — Opus M3 of round 2; guardrail 2 — Astra 1, Fable 7 of round

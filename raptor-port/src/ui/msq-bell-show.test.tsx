@@ -9,6 +9,9 @@
      choice (setBellSquadron), never an Undo step, and the lines follow at once. One squadron: no row.
    - A line of a squadron other than his home wears the grey squadron number after its name; his home's lines and his
      own account's lines (§15 D5, D2319) none.
+     (SINCE STEP BL1 — his D2624, D2638: while more than one squadron is switched on EVERY line wears its own squadron's
+     number, his home's too, first on the line; with one switched on, none. Two tests below say so by name; the rule's
+     own tests are ui/msq-s3-bell.test.tsx.)
    Red first on the code before the change (the host's run). The world: test-support/msq-world.ts — Wed 15 Jul 26. */
 import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { render, cleanup, act, fireEvent } from '@testing-library/react'
@@ -66,7 +69,11 @@ describe('the Show buttons (p3a, p3b, D2198)', () => {
     expect(ls.some(l => l.startsWith(name(PID.osprey))), "149's line not listed").toBe(false)
     expect(ls.filter(l => l.includes('[')), 'no mark on his home\'s lines').toEqual([])
   })
-  it("he presses 149: 149's line shows at once, marked \"149\"; 142's stays unmarked; saved as his own choice, no Undo step", () => {
+  /* A RULE CHANGED, NOT A TEST WEAKENED (step BL1 of the bell section — the step-0 read's F4; his D2624, 25 Nov 26:
+     "whenever the bell shows more than one squadron, every line of a squadron wears its squadron number … his home's
+     lines now wear '142' too"; D2638): this test's title and its one assertion on 142's line said "142's stays
+     unmarked", the rule D2624 replaced. With 142 and 149 both switched on, 142's line wears "142". */
+  it("he presses 149: 149's line shows at once, marked \"149\"; 142's wears \"142\" too (D2624); saved as his own choice, no Undo step", () => {
     postBoth()
     signInAs('saber')
     openList()
@@ -76,8 +83,8 @@ describe('the Show buttons (p3a, p3b, D2198)', () => {
     const ls = lines()
     const osp = ls.find(l => l.startsWith(name(PID.osprey)))
     expect(osp, "149's line listed").toBeTruthy()
-    expect(osp!.endsWith('[149]'), 'the grey 149 mark').toBe(true)
-    expect(ls.find(l => l.startsWith(name(PID.ranger)))!.includes('['), "142's line unmarked").toBe(false)
+    expect(osp!.endsWith('[149]'), 'the 149 mark').toBe(true)
+    expect(ls.find(l => l.startsWith(name(PID.ranger)))!.endsWith('[142]'), "142's line wears its number too (D2624, D2638)").toBe(true)
     expect(bellChoices(PID.saber)).toEqual({ u149: true })
     expect(_timelineEntries().length, 'not an Undo step (§15 D6)').toBe(steps)
     /* and off again: gone at once */
@@ -101,7 +108,10 @@ describe('the Show buttons (p3a, p3b, D2198)', () => {
 })
 
 describe('a Plan holder (p3c, D2202)', () => {
-  it("Hunter with Plan of 149: 149 on as it starts, 149's line marked; his own account's line carries no mark (§15 D5)", () => {
+  /* (step BL1, the step-0 read's F4 — his D2624, D2638: with both switched on his home's line is no longer the unmarked
+     one; the title says so and one assertion is added for it. Nothing else here changed: his own account's line still
+     carries no mark.) */
+  it("Hunter with Plan of 149: 149 on as it starts, 149's line marked and his home's line \"142\" (D2624); his own account's line carries no mark (§15 D5)", () => {
     signInAs('saber')
     expect(saveAccess(ACCT.hunter, { grants: { u149: 'plan' } }), 'Plan of 149 given').toBeNull()
     postBoth()
@@ -109,6 +119,7 @@ describe('a Plan holder (p3c, D2202)', () => {
     openList()
     expect(chips()).toEqual(['142 on', '149 on'])
     expect(lines().find(l => l.startsWith(name(PID.osprey)))!.endsWith('[149]')).toBe(true)
+    expect(lines().find(l => l.startsWith(name(PID.ranger)))!.endsWith('[142]'), "his home's line wears \"142\" (D2624, D2638)").toBe(true)
     const acct = NOTICES.filter(n => n.to === PID.hunter && isAcctNotice(n))
     expect(acct.length, 'his own account line is on his bell').toBeGreaterThan(0)
     for (const n of acct) {

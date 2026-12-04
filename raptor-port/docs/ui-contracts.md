@@ -5382,7 +5382,62 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   stored before lines carried their squadron reads as his home's: no mark (D56). **His D2628 (25 Nov 26), not yet built: the number first on every line, in one column, grey, no colour — narrowed by his D2638 (26 Nov 26, not yet built): the number wears its squadron's colour, as its Show button does, the unread dot staying blue; each admin picks his own colours on a new Admin page, Display (his D2639, 26 Nov 26, not yet built, drawn first). His D2624 (25 Nov 26), not yet built:
   whenever the bell shows more than one squadron, every line of a squadron wears its number, his home's too ("142"),
   whichever is picked; his own account's lines still none — filed under [MSQ-PICK-GUARD].** Built: `state/belltap.ts
-  lineSqnMark`, `scheduler/02-shell.css .bl-sqn`. Pins: `ui/msq-bell-show.test.tsx`.
+  lineSqnMark`, `scheduler/02-shell.css .bl-sqn`. Pins: `ui/msq-bell-show.test.tsx`. **The paragraph above is the rule
+  until step BL1; the next two bullets are the rule as built since (5 Dec 26).**
+- **The squadron number, first on every line (step BL1 of the bell section, built 5 Dec 26 — his D2624, D2638, D2731;
+  the approved drawings `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3d-d-both-crop.png`, `e3d-p-both-crop.png`,
+  `e3h-d-bell-crop.png`, `e3h-p-bell-crop.png`; the step-0 read
+  `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md`, "BL1 exactly"):** numbers show only while his Show
+  row has MORE THAN ONE squadron switched on (`state/bellsqn.ts bellShown`). Then every listed line that is not about
+  his own account wears its OWN squadron's number — his home's too, whichever squadron is picked — in the mark's box,
+  at the very start of the title row: after the unread dot, before the bold name, nothing before the box and 7px after
+  it. The names start in one column: the column is as wide as the widest number box the list shows, each number
+  centred in it (each line's column stacks every shown number once, unseen, `.bl-sqw`, so the browser sizes them
+  alike — nothing is measured by script). His own account's lines (`isAcctNotice`) keep the column's place, empty
+  (D2319, e3h); a list in which no line wears a number draws no column. **A name's home number:** a line that carries a
+  subject man — today a squadron's Plan line (`sqplan.who`) — whose squadron is another than the line's wears his home
+  squadron's number in the same box straight after his name, the date after that ("149 · Hunter 142 · Wed 25 Nov /
+  Given Plan of 149 · Kestrel"); the list works it out from the line's subject, his home read on the line's own day —
+  the writer of the line adds no number to its words. **One squadron switched on: no number, no column, no home
+  number** — Saber with 149 alone switched on reads none, though 149 is not his home. **A bell with no Show row at all
+  is the bell as it was:** no column and no home number — Kestrel, 149's own admin, reads "Hunter / Given Plan of 149"
+  with no "142" — and it KEEPS the one mark it had: where a line of another squadron than his home still reaches a
+  one-squadron man (Ranger, 142's member, named in a 149 input), that line wears the grey number after its name, as
+  the paragraph above says (D2202), never coloured. Left as it was on purpose: such a bell is outside what D2624 and
+  its drawings are about — a reading held, put to him in the BL1 build report (question 2). Phone and desktop alike.
+  Built: `state/belltap.ts lineSqn`, `lineHome`, `lineOtherSqn` (the kept mark; `lineSqnMark` the number as words),
+  `ui/topbits.tsx BellList` (`bellMarks`; each line drawn by `BellLine`, its numbers by `NumCol`, `AfterName`), `scheduler/02-shell.css .bl-col`, `.bl-sqw`. Tests: `ui/msq-s3-bell.test.tsx` (V21, V22); two assertions of
+  `ui/msq-bell-show.test.tsx` changed to D2624's rule, each named there; the pins of what stayed,
+  `ui/msq-s3-asis.test.tsx`. The numbers' left edges in a real browser, against the drawings, are the section's
+  browser test (BL5, `e2e/msq-s3-bell.spec.ts` — not yet written).
+- **The Show buttons' order (step BL1 — his D2730 Q1, "home squadron first in every list of squadrons, one order
+  everywhere"):** his home squadron first, then the rest by number, from the one order function every list of
+  squadrons calls (`state/units-model.ts squadronOrder`, in `state/bellsqn.ts bellSquadrons`) — Kestrel, home 149,
+  holding Plan of 142 reads "149 · 142"; "by number" in the Show bullet above stays true for a man whose home is the
+  lowest number (Saber, Hunter). Test: `ui/msq-s3-bell.test.tsx` (V21b).
+- **The squadron colours (step BL1 of the bell section, built 5 Dec 26 — his D2638, D2639, D2652 N1 a, N2 b, D2731 Q3c;
+  the approved drawings `e3d-d-both-crop.png`, `e3d-p-both-crop.png`, `e3d2-d-both-read-crop.png`, by the drawing
+  script's own recipe, `scripts/handpass/n176/draw-r5b-both.mjs`):** while more than one squadron is switched on, each
+  line's number box wears its squadron's colour — the number and the edge the colour, the edge at .6, the fill the
+  colour at .16 — and that squadron's Show button, switched ON, wears the same colour by the same recipe (the
+  switched-on filter chip's own, `.fchip.on`, in that colour). A man's home number after his name wears HIS HOME's
+  colour ("149" gold, "Hunter 142" orange). A line once read keeps its number's colour; the unread dot stays the
+  app's blue on every line; his own account's lines wear none. A Show button switched OFF keeps today's grey chip (an
+  off button's look was never shown to him — the step-0 read's F5, put to him with this step's look). **One squadron
+  switched on: no colour anywhere** — the one button on keeps the app's own switched-on look. No shadow: nothing
+  glows (D887). **One reader:** `state/sqncolour.ts colourOf(person, squadron, handed-in colours)` — a colour handed in
+  (the Display page's preview, step BL2), else his own saved colour (BL2 — none is saved yet), else the squadron's
+  STARTING colour; the number and the button both ask it. **The starting colours** are read from the squadron's
+  starting slot, kept on its row (`docs/data-model.md` §Unit): slot 1 orange `#F28C28` (the demo's 142), 2 gold
+  `#D4AF37` (149), 3 blue `#3B82F6` (the third squadron made) — the drawing's values; a slot past them a hue stepped
+  round the wheel by the golden angle from green, clear of the three drawn hues, lightened until the number reads on
+  its own tinted box at 4.5 to 1 or better (4 `#3BE38F`, 5 `#D375EB`, 6 `#D5E33B`, 7 `#EB7099`, 8 `#42E33B` — held by
+  `state/msq-s3-startcolours.test.ts`; he has not seen these five: shown in this step's look). The three drawn colours
+  are as drawn, not adjusted: on its own tinted box orange measures 5.6 to 1, gold 6.3, blue 4.0 (3.7 on a hovered
+  line) — blue is under the guide's 4.5 and is reported, not changed. The colour rides the element as one value,
+  `--sqc: R,G,B`, with the class `sqc`; `scheduler/02-shell.css .bl-sqn.sqc`, `.bl-sqns .fchip.on.sqc` paint from it.
+  Built: `ui/topbits.tsx SqnBox`, `BellShowRow`. Tests: `ui/msq-s3-colours.test.tsx` (V38, V41's starts),
+  `state/msq-s3-slots.test.ts` (the slot's door and gate), `state/msq-s3-startcolours.test.ts`.
 
 ## A cancelled input on the Inputs pages and on the schedule's own line (owner D760, D767, D768 — 12 Oct 26; step 5)
 
