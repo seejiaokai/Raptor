@@ -211,3 +211,40 @@ it('MIX3 MIX4 MIX5 unrelated own text/crew/stores/reorder and cancellation keep 
   askCx(aircraft,'cx:0.0.0.0','VIPER');cxCommit(true,'weather');expect(aircraft.cx).toBe(true);expect(roleStore.signature!()).toBe(annotations)
   askCx(aircraft,'cx:0.0.0.0','VIPER');cxCommit(false,'');expect(aircraft.cx).toBeFalsy();expect(roleTarget(0,'role-test')!.id).toBe(t.id);expect(readRole(t.id)?.side).toBe('red');expect(roleLines()).toBe(history)
 })
+/* ── Held-by-tests cases (chat A279, 5 Dec 26, D3306 / D3307): each holds one claim of a rulings-page line whole; docs/held-by-tests.md names them ── */
+it('D527 — correcting a chosen answer never rewrites the remarks or mission words',()=>{
+  expect(isOk(setMissionRole(roleTarget(0,'role-test')!,'blue')),'Blue chosen first').toBe(true)
+  const day=JSON.stringify(DAYS)
+  expect(isOk(setMissionRole(roleTarget(0,'role-test')!,'red')),'the correction to Red').toBe(true)
+  expect(readRole(roleTarget(0,'role-test')!.id)?.side,'the correction landed').toBe('red')
+  expect(JSON.stringify(DAYS),'the correction leaves the remarks and mission words byte-for-byte').toBe(day)
+})
+it('D530 — an answer counts in Insights at once on a day not yet published: his one sortie moves from waiting to red, nothing else done',()=>{
+  expect(dayApproved(0),'set-up: the day is not published').toBe(false)
+  expect(crewMix(),'set-up: his one sortie waits for an answer').toEqual({blue:0,red:0,unresolved:1,standby:0})
+  expect(isOk(setMissionRole(roleTarget(0,'role-test')!,'red'))).toBe(true)
+  expect(crewMix(),'the answer counts at once: exactly one red sortie, none waiting').toEqual({blue:0,red:1,unresolved:0,standby:0})
+})
+it('D530 — an answer on a published day leaves nothing waiting to go out on the day, and its four sign-offs exactly as they were',async()=>{
+  const {signOf,dayShownPendCount}=await import('../engine/publish')
+  signAll();expect(isOk(commitSetDayApproved(0,true))).toBe(true)
+  /* the four sign it again after it goes out — the sign-offs a change to the day would clear */
+  signAll();const signs=JSON.stringify(signOf(0))
+  expect(Object.values(signOf(0)).filter(Boolean),'set-up: four sign-offs on the published day').toHaveLength(4)
+  expect(dayShownPendCount(0),'set-up: nothing waiting on the published day').toBe(0)
+  expect(isOk(setMissionRole(roleTarget(0,'role-test')!,'red'))).toBe(true)
+  expect(crewMix().red,'set-up: the answer counted').toBe(1)
+  expect(dayShownPendCount(0),'the answer needs no amendment: nothing is waiting to go out on the day').toBe(0)
+  expect(JSON.stringify(signOf(0)),'the day’s four sign-offs are exactly as they were').toBe(signs)
+})
+it('D530 — a Mission wording change on a published day does not move Insights until its amendment goes out, even once the new wording is answered',()=>{
+  signAll();expect(isOk(commitSetDayApproved(0,true))).toBe(true)
+  const ver=dayCurVer(0)!
+  setDayPreview(0,ver);expect(isOk(setMissionRole(roleTarget(0,'role-test')!,'red'))).toBe(true);setDayPreview(0,null)
+  const before=crewMix()
+  expect(before,'set-up: the published day counts red').toEqual({blue:0,red:1,unresolved:0,standby:0})
+  writeText('ff:0.0.0.msn','DS-2')
+  expect(DAYS[0].waves[0]!.formations[0]!.msn,'set-up: the working copy’s Mission changed').toBe('DS-2')
+  const b=roleTarget(0,'role-test')!;expect(isOk(setMissionRole(b,'blue'))).toBe(true)
+  expect(crewMix(),'the Mission change waits for its amendment: Insights still counts the published day').toEqual(before)
+})

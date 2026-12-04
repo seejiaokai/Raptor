@@ -52,3 +52,32 @@ it("an answer given on 142's schedule, Undo pressed with 149 in view: never a 14
   expect(wb.get('settings', 'u149@missionrole:' + t.id), 'a row written into 149').toBeNull()
   if (r && r.ok) expect(wb.get('settings', 'u142@missionrole:' + t.id), "Undo said done, 142's answer still stored").toBeNull()
 })
+
+/* ── Held-by-tests cases (chat A279, 5 Dec 26, D3306 / D3307): each holds one claim of a rulings-page line whole; docs/held-by-tests.md names them ── */
+it('D521 D522 — blue/red tracking is each squadron\'s own: On for 142 leaves 149 Off, switching back keeps each, and Insights follows the squadron in view', async () => {
+  const be = new MemoryBackend(); be.seed({ settings: { schema: schemaJSON(makeSchema(6, true)) } })
+  await boot(be)
+  /* no import lines added: the reader of the setting and Insights' own computation */
+  const { missionTracking } = await import('../engine/insights-config')
+  const { computeInsights } = await import('../engine/insights')
+  /* one flyer in an ACM (blue) and a RED (red) — a split whenever tracking is On */
+  const week = () => schedWrite(SCHED_TYPES.mutate, () => { DAYS.forEach(d => { d.waves = [] }); DAYS[0].waves = [{ label: '1', night: false, intimes: [], formations: [
+    { rid: 'held-acm', cs: 'VIPER', msn: 'ACM', to: '0900', ld: '1000', br: '0800', area: '', aircraft: [{ p: 'bane', w: '', area: '', opts: [], rmks: '' }] },
+    { rid: 'held-red', cs: 'COBRA', msn: 'RED', to: '1100', ld: '1200', br: '1000', area: '', aircraft: [{ p: 'bane', w: '', area: '', opts: [], rmks: '' }] }] }] as any })
+  const bane = () => computeInsights().flyers.find((p: any) => p.id === 'bane')
+  setMissionTracking(true); week()
+  expect(bane()?.roleMix, "142 On: its Insights splits bane's bar").toEqual({ blue: 1, red: 1, unresolved: 0, standby: 0 })
+  switchUnit('u149')
+  expect(missionTracking(), "149 reads its own setting: Off, though 142's is On").toBe(false)
+  /* 149's own seeded week is in view (its flyers, 'fal9' first); with 149 Off none of them carries a split */
+  const off149: any = computeInsights()
+  expect(off149.flyers[0]?.id, "guard: 149's own week is in view").toBe('fal9')
+  expect(off149.flyers.filter((p: any) => p.roleMix), "149 Off: its Insights draws no split for anyone").toHaveLength(0)
+  setMissionTracking(true)
+  expect(computeInsights().flyers[0]?.roleMix, "149 turned On: its Insights now counts blue/red").toBeDefined()
+  switchUnit('u142')
+  expect(missionTracking(), "back on 142: still On").toBe(true)
+  setMissionTracking(false)
+  switchUnit('u149')
+  expect(missionTracking(), "142 turned Off leaves 149's On as it was").toBe(true)
+})

@@ -62,3 +62,13 @@ it('D529/D531 template seeds accept only unique matching conditional ordinary fo
   for(const raw of [{format:2,seeds:[seed]},{format:1,seeds:[seed,seed]},{format:1,seeds:[{...seed,side:'RED'}]},{format:1,seeds:[{...seed,path:[0,-1]}]},{format:1,seeds:[{...seed,context:missionContext(formation('ACM',['DS FROM RU']))}]}])expect(validRoleSeeds(raw,blob)).toBeUndefined()
   expect(validRoleSeeds({format:1,seeds:[seed]},{waves:[{standalone:'sc',formations:[f]}]})).toBeUndefined()
 })
+
+/* ── Held-by-tests cases (chat A279, 5 Dec 26, D3306 / D3307): each holds one claim of a rulings-page line whole; docs/held-by-tests.md names them ── */
+it('D525 — a stored answer stops applying once the formation’s mission changes (same remarks)', () => {
+  const f = formation('ACM', ['DS FOR VL']), context = missionContext(f)
+  const identity = { weekKey: '13/07/2026', dayISO: '2026-07-14', formationRid: 'r1', context }, id = encodeRoleId(identity)
+  const record = { format: 1, ...identity, contextVersion: 1, side: 'red' as const }
+  expect(resolveMissionRole(f, () => ({ id, answer: record })).role, 'before: the answer applies').toBe('red')
+  f.msn = 'BFM'
+  expect(resolveMissionRole(f, () => ({ id, answer: record })).role, 'a new mission: the old answer no longer applies').toBe(null)
+})

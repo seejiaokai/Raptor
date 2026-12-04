@@ -180,3 +180,92 @@ for(const editor of ['week','Board'] as const) {
     expect(q(selector)).toBe(field);expect(document.activeElement).toBe(field)
   })
 }
+/* ── Held-by-tests cases (chat A279, 5 Dec 26, D3306 / D3307): each holds one claim of a rulings-page line whole; docs/held-by-tests.md names them ── */
+it('D521 D524 — the Logic switch, pressed again while editing, turns blue/red tracking Off and the stored setting follows',async()=>{
+  await act(async()=>{setMissionTracking(true);setPage('logic');notify()});await settle();await click(q('#lgEdit'));await settle();await click(q('#lgMissionMix'));await settle()
+  expect(missionTracking(),'tracking reads Off').toBe(false)
+  /* the squadron's stored row, read by the app's own store reader (no import line added) */
+  const { store } = await import('../engine/hooks')
+  expect(store.get('insights',null),'the stored setting is Off').toEqual({trackBlueRedSorties:false})
+})
+/* The page line and D524 say "Track blue/red sorties"; the app has said "Track Blue and Red sorties" since the Logic page
+   layout (D928). This pins what the app says TODAY; the owner is to be asked which wording stands (D524, D928). */
+it('D524 D928 — the Logic switch is named exactly "Track Blue and Red sorties", on its row and in its spoken name',async()=>{
+  await act(async()=>{setPage('logic');notify()});await settle()
+  const sw=q('#lgMissionMix')
+  expect(sw.closest('.lgset')?.querySelector('.lgnm')?.textContent,'the name on its row').toBe('Track Blue and Red sorties')
+  expect(sw.getAttribute('aria-label'),'the spoken name of the switch').toBe('Track Blue and Red sorties')
+})
+it('D513 — pressing the real Show all button under the Insights flying list lists all thirteen flyers',async()=>{
+  /* thirteen flyers, one ACM each, on a week nothing is published in (no import line added) */
+  const { PEOPLE } = await import('../engine/people')
+  const ids=Object.keys(PEOPLE).filter(id=>!PEOPLE[id]!.special).slice(0,13)
+  DAYS.forEach(d=>{d.waves=[]});DAYS[0].waves=[{label:'1',formations:ids.map((id,i)=>({cs:'VIPER '+i,msn:'ACM',to:'0900',ld:'1000',aircraft:[{p:id,w:'',rmks:'',opts:[],area:''}]}))}] as any
+  schedBaselineClean();await act(async()=>notify());await settle()
+  await click(q('#eWeek .sb-open'));await settle();await click(q('#sbInsights'));await settle()
+  expect(document.querySelectorAll('#insightBody .mission-mix-row'),'twelve at first').toHaveLength(12)
+  await click(q('#insightBody [data-insights-all]'));await settle()
+  expect(document.querySelectorAll('#insightBody .mission-mix-row'),'all thirteen once Show all is pressed').toHaveLength(13)
+})
+it('D521 D518 — with tracking Off, typing a DS cue in Remarks asks nothing and offers no Choose button',async()=>{
+  await act(async()=>{setMissionTracking(false);notify()});await settle()
+  const field=q('#eWeek [data-txt="fr:0.0.0.0"]')
+  await act(async()=>{field.textContent='DS FOR EAGLE';field.dispatchEvent(new FocusEvent('focusout',{bubbles:true}))});await settle()
+  expect(txtGet('fr:0.0.0.0'),'the words really saved').toBe('DS FOR EAGLE')
+  expect(document.querySelectorAll('.mission-role-question'),'tracking Off: the cue raises no question').toHaveLength(0)
+  /* and back in the same Remarks box: no temporary button either */
+  const again=q('#eWeek [data-txt="fr:0.0.0.0"]')
+  await act(async()=>{again.focus();again.dispatchEvent(new FocusEvent('focusin',{bubbles:true}))});await settle()
+  expect(document.querySelectorAll('[data-role-choose]'),'tracking Off: no Choose mission role button').toHaveLength(0)
+})
+it('D529 — his own Mission edit that leaves the formation needing an answer asks Blue or Red by itself',async()=>{
+  const msn=q('#eWeek [data-txt="ff:0.0.0.msn"]')
+  await act(async()=>{msn.textContent='DS-2';msn.dispatchEvent(new FocusEvent('focusout',{bubbles:true}))});await settle()
+  expect(txtGet('ff:0.0.0.msn'),'the Mission really saved').toBe('DS-2')
+  expect(document.querySelectorAll('.mission-role-question'),'a Mission edit that needs an answer opens the question').toHaveLength(1)
+})
+it('D529 — an Undo or a Redo that brings an unanswered cue back never asks by itself',async()=>{
+  const {installGlobalUndo}=await import('../state/undo-wire'),{_resetTimeline}=await import('../undo/timeline')
+  _resetTimeline();installGlobalUndo()
+  try{
+    const put=async(v:string)=>{const f=q('#eWeek [data-txt="fr:0.0.0.0"]');await act(async()=>{f.textContent=v;f.dispatchEvent(new FocusEvent('focusout',{bubbles:true}))});await settle()}
+    const press=async(id:string)=>{await click(q(`#${id}`));await settle()}
+    await put('DS FOR EAGLE');await click(q('[data-role-side="later"]'));await settle()
+    await put('ordinary briefing')
+    await press('undoBtn')
+    expect(txtGet('fr:0.0.0.0'),'Undo brought the cue back').toBe('DS FOR EAGLE')
+    expect(document.querySelector('.mission-role-question'),'an Undo that brings a cue back never asks').toBeNull()
+    await press('undoBtn');expect(txtGet('fr:0.0.0.0'),'Undo again: no cue').toBe('')
+    await press('redoBtn')
+    expect(txtGet('fr:0.0.0.0'),'Redo brought the cue back').toBe('DS FOR EAGLE')
+    expect(document.querySelector('.mission-role-question'),'a Redo that brings a cue back never asks').toBeNull()
+  }finally{_resetTimeline()}
+})
+it('D529 — another person’s change that leaves the formation needing an answer never asks by itself',async()=>{
+  const {commitAs}=await import('../command/commit'),{schedStore,SCHED_TYPES,schedApplyEnd}=await import('../state/sched-commit'),{txtSet}=await import('../engine/slots'),{CURWEEK}=await import('../engine/waves')
+  /* someone else's Remarks edit, arriving from the shared store — never his own edit */
+  let r:any;await act(async()=>{r=commitAs({type:SCHED_TYPES.text,scope:{module:'sched',weekId:CURWEEK},apply:(txn)=>{txn.enlist(schedStore);txtSet('fr:0.0.0.0','DS FOR EAGLE');schedApplyEnd()}},{actor:{id:'hawk',role:'admin',personId:'hawk',session:null},origin:'remote'});notify()});await settle()
+  expect(r.ok,'the other person’s change landed').toBe(true)
+  expect(txtGet('fr:0.0.0.0')).toBe('DS FOR EAGLE')
+  expect(roleTarget(0,DAYS[0].waves[0]!.formations[0]!.rid!),'the formation now needs an answer').not.toBeNull()
+  expect(document.querySelector('.mission-role-question'),'another person’s change never asks').toBeNull()
+})
+it('D523 D529 D598 — one gesture that leaves several formations needing answers opens no question by itself, and each one’s Remarks still offers Choose mission role',async()=>{
+  const {addWaveTplLine}=await import('../engine/wavetpl')
+  waveTplReset();const t=addWaveTpl('Two conditional lines','fly')!
+  try {
+    expect(addWaveTplLine(t.id),'set-up: the template has a second line').toBe(true)
+    setWaveTplLine(t.id,0,'cs','ALPHA');setWaveTplLine(t.id,0,'msn','DS2');setWaveTplLine(t.id,1,'cs','BRAVO');setWaveTplLine(t.id,1,'msn','DS2')
+    await click(q('#eWeek .sb-open'));await settle();await click(q('#sbBoard [data-wvadd="0"]'));await settle();await click(q(`[data-wmtpl="${t.id}"]`));await settle()
+    const gi=DAYS[0].waves.length-1,w=DAYS[0].waves[gi]!
+    expect(w.formations.map((f:any)=>f.cs),'set-up: one gesture added both formations').toEqual(['ALPHA','BRAVO'])
+    expect(w.formations.map((f:any)=>!!roleTarget(0,f.rid!)&&!readRole(roleTarget(0,f.rid!)!.id)),'set-up: each needs an answer').toEqual([true,true])
+    expect(document.querySelectorAll('.mission-role-question'),'one gesture, several formations needing answers: no question opens by itself').toHaveLength(0)
+    for(const [li,cs] of [[0,'ALPHA'],[1,'BRAVO']] as const){
+      const box=q(`#sbBoard [data-bfld="fr:0.${gi}.${li}.0"]`)
+      await act(async()=>{box.focus();box.dispatchEvent(new FocusEvent('focusin',{bubbles:true}))});await settle()
+      const offers=[...document.querySelectorAll('.mission-role-action')].map(n=>`${n.getAttribute('aria-label')} · ${n.querySelector('[data-role-choose]')?.textContent}`)
+      expect(offers,`${cs}’s Remarks offers its button`).toEqual([`Mission role for ${cs} · Choose mission role`])
+    }
+  } finally { waveTplReset() }
+})

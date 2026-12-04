@@ -62,3 +62,17 @@ describe('a standby row that flew in the blue / red split', () => {
     expect(f.roleMix.blue + f.roleMix.red + f.roleMix.standby + f.roleMix.unresolved).toBe(f.n)
   })
 })
+
+/* ── Held-by-tests cases (chat A279, 5 Dec 26, D3306 / D3307): each holds one claim of a rulings-page line whole; docs/held-by-tests.md names them ── */
+it('D521 — tracking On against Off changes nothing in Insights but the split: the same figures, the same flyers in the same order', () => {
+  /* the demo week (real flyers, conflicts, standby desks), with a mixed wave added: a RED and a cued ACM */
+  DAYS.splice(0, DAYS.length, ...JSON.parse(original))
+  ;(DAYS[0] as any).waves.push({ label: 'X', formations: [{ ...f('RED', [a('ignite', 'bane')]), rid: 'held-red' }, { ...f('ACM', [a('stiff', '', 'DS FOR VL')]), rid: 'held-acm' }] })
+  const on: any = computeInsights()
+  ;(HOOKS as any).missionRoleEnabled = () => false
+  const off: any = computeInsights()
+  /* guards: the two runs really are On and Off, on a week with flyers */
+  expect([on.tracking, off.tracking, on.flyers.length > 12]).toEqual([true, false, true])
+  const plain = (I: any) => ({ sorties: I.sorties, forms: I.forms, idle: I.idle, byType: I.byType, dayStats: I.dayStats, hours: I.hours, issues: I.issues, hard: I.hard, flyers: I.flyers.map((p: any) => [p.id, p.n]) })
+  expect(plain(on), 'every figure but the split is the same with tracking On and Off (sorties, formations, not flying, conflicts, by day, hours, each flyer and their order)').toEqual(plain(off))
+})

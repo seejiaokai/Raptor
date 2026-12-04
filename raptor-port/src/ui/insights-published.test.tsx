@@ -228,3 +228,23 @@ describe("IN1 — who is 'not on the flying programme' follows the published day
     expect(idle()).toContain(id)
   })
 })
+
+/* ── Held-by-tests cases (chat A279, 5 Dec 26, D3306 / D3307): each holds one claim of a rulings-page line whole; docs/held-by-tests.md names them ── */
+describe('IN1 (D478) — the same rule with the Scheduler Board open and on the pages with no schedule', () => {
+  it('D478 — with changes waiting on published Tuesday, every figure is the published one with the Board open and on Inputs and Logic', async () => {
+    const { setBoardDay } = await import('../state/view')
+    publishDay(TUE)
+    const before = figures()
+    const seat = firstFlown(TUE)
+    setSlotVal(seat.key, ''); seat.f.cx = true; validate()
+    expect(dayShownPendCount(TUE), 'set-up: the changes are waiting to go out').toBeGreaterThan(0)
+    setBoardDay(TUE)
+    try { expect(figures(), 'with the Scheduler Board open on the day: nothing in the window has moved').toEqual(before) }
+    finally { setBoardDay(null) }
+    for (const page of ['inputs', 'logic']) {
+      setPage(page)
+      expect(figures(), `on ${page}: nothing in the window has moved`).toEqual(before)
+    }
+    setPage('editsched')
+  })
+})

@@ -44,3 +44,75 @@ it('MIX15 D512/D523 unsupported labels escape/fallback and unresolved rows retai
   expect(row.querySelector('.fill')).not.toBeNull();expect(row.querySelector('.mix-segments')).toBeNull();expect(row.querySelector('.v')?.textContent).toBe('1');expect(el.querySelector('.nm a')).toBeNull();expect(el.textContent).toContain('missing-person')
   setMissionTracking(false);expect(html().querySelector('.insights-legend')).toBeNull();expect(html().querySelectorAll('.ibar')).not.toHaveLength(0)
 })
+/* ── Held-by-tests cases (chat A279, 5 Dec 26, D3306 / D3307): each holds one claim of a rulings-page line whole; docs/held-by-tests.md names them ── */
+/* the flying list's rows: the bars between the "Flying load" heading and the next heading (work hours draw .ibar rows too) */
+const loadRows=(el:HTMLElement)=>{const out:Element[]=[];let n=el.querySelector('.isec-h')?.nextElementSibling;while(n&&!n.classList.contains('isec-h')){if(n.classList.contains('ibar'))out.push(n);n=n.nextElementSibling}return out}
+it('D512 D523 — a mixed bar draws both a blue part and a red part, each its share of his sorties, each count shown',()=>{
+  const id=flyers(1)[0]!
+  schedWrite(SCHED_TYPES.mutate,()=>{const w=DAYS[0].waves[0]!;w.formations.push({...structuredClone(w.formations[0]!),rid:undefined,msn:'RED'})})
+  const row=[...html().querySelectorAll('.mission-mix-row')].find(r=>r.querySelector('.nm')?.textContent===PEOPLE[id]!.cs)!
+  /* one ACM (blue) and one RED: half and half */
+  expect((row.querySelector('.mix-segments .mix-blue') as HTMLElement|null)?.style.width,'the blue part is drawn, half his bar').toBe('50%')
+  expect((row.querySelector('.mix-segments .mix-red') as HTMLElement|null)?.style.width,'the red part is drawn, half his bar').toBe('50%')
+  expect(row.querySelector('.mix-count-blue')?.textContent,'his blue count is shown').toBe('1')
+  expect(row.querySelector('.mix-count-red')?.textContent,'his red count is shown').toBe('1')
+})
+it('D521 D524 — with tracking Off a flyer with answered blue and red sorties keeps a plain bar: no coloured parts, no blue/red counts',()=>{
+  const id=flyers(1)[0]!
+  schedWrite(SCHED_TYPES.mutate,()=>{const w=DAYS[0].waves[0]!;w.formations.push({...structuredClone(w.formations[0]!),rid:undefined,msn:'RED'})})
+  setMissionTracking(false)
+  const row=loadRows(html()).find(r=>r.querySelector('.nm')?.textContent===PEOPLE[id]!.cs)!
+  expect(row.querySelector('.fill'),'his bar is the plain fill').not.toBeNull()
+  expect(row.querySelectorAll('.mix-segments,.mix-blue,.mix-red,.mix-standby,.mix-count-blue,.mix-count-red'),'no coloured part and no blue/red count with tracking Off').toHaveLength(0)
+})
+it('D523 D526 D530 — once his only unanswered role is chosen, his bar splits at once: blue and red drawn and counted, nothing left unresolved',async()=>{
+  const id=flyers(1)[0]!
+  /* formation 0: ACM with a DS cue (asks); formation 1: a plain ACM (blue, automatic) */
+  schedWrite(SCHED_TYPES.mutate,()=>{const w=DAYS[0].waves[0]!;w.formations.push(structuredClone(w.formations[0]!));w.formations[1]!.rid=undefined;w.formations[0]!.aircraft[0]!.rmks='DS FOR VL'})
+  const row=()=>[...html().querySelectorAll('.mission-mix-row')].find(r=>r.querySelector('.nm')?.textContent===PEOPLE[id]!.cs)!
+  expect(row().querySelector('.mix-segments'),'unanswered: no split yet').toBeNull()
+  setMissionRole(roleTarget(0,DAYS[0].waves[0]!.formations[0]!.rid!)!,'red')
+  expect(row().querySelector('.mix-segments'),'answered: his bar splits').not.toBeNull()
+  expect(row().querySelector('.mix-count-blue')?.textContent,'answered: blue count 1 (the plain ACM)').toBe('1')
+  expect(row().querySelector('.mix-count-red')?.textContent,'answered: red count 1 (the formation answered Red)').toBe('1')
+  /* the engine's figures behind the bar (computeInsights is loaded already through insights-html; no import line added) */
+  const { computeInsights } = await import('../engine/insights')
+  expect(computeInsights().flyers.find((f:any)=>f.id===id)?.roleMix,'the engine counts the answer at once, nothing unresolved').toEqual({blue:1,red:1,unresolved:0,standby:0})
+})
+it('D513 — with 13 flying the control under the list reads exactly "Show all 13 ↓"',()=>{
+  flyers(13);setInsightsAll(false)
+  expect(html().querySelector('[data-insights-all]')?.textContent,'the Show all word, with the number of flyers').toBe('Show all 13 ↓')
+})
+it('D513 — the flying list is ordered most sorties first, a tie by callsign',()=>{
+  const [bane,stiff,slipway,dj]=flyers(4) as [string,string,string,string]
+  /* Ranger (bane) 3 sorties, Drifter (slipway) 2, Ace (dj) 2, Saber (stiff) 1 — written out of order on purpose */
+  schedWrite(SCHED_TYPES.mutate,()=>{const w=DAYS[0].waves[0]!;const one=(p:string,i:number)=>({cs:'EXTRA '+i,msn:'ACM',to:'1100',ld:'1200',aircraft:[{p,w:'',rmks:'',opts:[],area:''}]});w.formations.push(one(slipway,1),one(bane,2),one(dj,3),one(bane,4) as any)})
+  void stiff
+  const rows=loadRows(html())
+  expect(rows.map(r=>r.querySelector('.v')?.textContent),'most sorties first').toEqual(['3','2','2','1'])
+  expect(rows.map(r=>r.querySelector('.nm')?.textContent),'the tie at 2 ordered by callsign, Ace before Drifter').toEqual(['Ranger','Ace','Drifter','Saber'])
+})
+it('D513 — a rostered man with no sortie is not in the flying list',()=>{
+  flyers(3)
+  /* 'dj' (Ace) is on the roster and has no sortie this week */
+  const names=loadRows(html()).map(r=>r.querySelector('.nm')?.textContent)
+  expect(names,'only the three who fly are listed').toEqual(['Drifter','Ranger','Saber'])
+})
+it('D513 — with tracking Off the flying list still shows the first twelve and the Show all control',()=>{
+  setMissionTracking(false);flyers(13);setInsightsAll(false)
+  const el=html()
+  expect(loadRows(el),'twelve plain bars at first').toHaveLength(12)
+  expect(el.querySelectorAll('[data-insights-all]'),'the Show all control is there').toHaveLength(1)
+})
+it('D517 — a Red answer counts every aircraft of the formation red, front and back seats, though the cue is in one aircraft only',async()=>{
+  const [p1,w1,p2,w2]=flyers(4) as [string,string,string,string]
+  /* one ACM of two aircraft, both seats crewed; the DS cue sits in aircraft 1's remarks only */
+  schedWrite(SCHED_TYPES.mutate,()=>{const w=DAYS[0].waves[0]!;const f=w.formations[0]!;f.aircraft=[{p:p1,w:w1,rmks:'DS FOR VL',opts:[],area:''},{p:p2,w:w2,rmks:'',opts:[],area:''}] as any;w.formations.length=1})
+  setMissionRole(roleTarget(0,DAYS[0].waves[0]!.formations[0]!.rid!)!,'red')
+  const { computeInsights } = await import('../engine/insights')
+  const mix=(id:string)=>computeInsights().flyers.find((f:any)=>f.id===id)?.roleMix
+  expect(mix(p1),'aircraft 1 (the cued one), front seat: red').toEqual({blue:0,red:1,unresolved:0,standby:0})
+  expect(mix(w1),'aircraft 1, back seat: red').toEqual({blue:0,red:1,unresolved:0,standby:0})
+  expect(mix(p2),'aircraft 2 (no cue), front seat: red').toEqual({blue:0,red:1,unresolved:0,standby:0})
+  expect(mix(w2),'aircraft 2 (no cue), back seat: red').toEqual({blue:0,red:1,unresolved:0,standby:0})
+})
