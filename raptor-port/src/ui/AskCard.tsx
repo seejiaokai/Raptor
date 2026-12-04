@@ -35,11 +35,16 @@ function swallowRest(): void {
   /* the press is still held — its first finger or the mouse not yet let go (the code read's Astra 1, chat 256: a key
      pressed while it is held must not end the swallow, or its own click, let go later, presses what lies under it) */
   let held = true
+  /* (a key was pressed during the swallow: a context menu that follows is the keyboard's — the Menu key, Shift+F10 —
+     never this press's rest; the fixes' re-read, fresh Opus O1, chat 260) */
+  let keyed = false
   const eat = (e: Event) => {
     /* (a click the keyboard made — Enter or Space, `detail` 0 — is never this press's rest: it passes; a press let go
        outside the window leaves no up and no click to end the swallow, and the next key must still work — the scenario
-       design's Astra 6, chat 253. It ends the swallow only once the press is let go — the code read's Astra 1) */
+       design's Astra 6, chat 253. It ends the swallow only once the press is let go — the code read's Astra 1. A context
+       menu the keyboard opened passes the same way — O1, chat 260) */
     if (e.type === 'click' && (e as MouseEvent).detail === 0) { if (!held) off(); return }
+    if (e.type === 'contextmenu' && keyed) { keyed = false; if (!held) off(); return }
     e.stopPropagation()
     /* (a touch's end refused → the browser makes no mouse events and no click for it; a mouse's down → no focus moved, no
        text picked; a click → nothing pressed — the press ends with it. touchstart only stopped: refusing it would stop the
@@ -58,8 +63,15 @@ function swallowRest(): void {
      Astra 1)) */
   const next = (e: Event) => {
     if ((e as PointerEvent).isPrimary === false) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); return }
-    if (e.type === 'keydown' && held) return
+    if (e.type === 'keydown' && held) { keyed = true; return }
     off()
+  }
+  /* (the press is over though its up never came — let go outside the window, or the window lost the mouse: the mouse back
+     over the page with no button down, or the window losing focus, is its let-go, so a key is never held back for good —
+     the fixes' re-read, fresh Opus O1, chat 260) */
+  const lost = (e: Event) => {
+    if (e.type === 'pointermove' && ((e as PointerEvent).isPrimary === false || (e as PointerEvent).buttons !== 0)) return
+    held = false
   }
   const off = () => {
     if (restOff !== off) return
@@ -69,22 +81,55 @@ function swallowRest(): void {
     window.removeEventListener('pointerdown', next, true)
     window.removeEventListener('pointercancel', next, true)
     window.removeEventListener('keydown', next, true)
+    window.removeEventListener('pointermove', lost, true)
+    window.removeEventListener('blur', lost)
   }
   restOff = off
   for (const t of REST) window.addEventListener(t, eat, { capture: true, passive: t === 'touchstart' })
   window.addEventListener('pointerdown', next, true)
   window.addEventListener('pointercancel', next, true)
   window.addEventListener('keydown', next, true)
+  window.addEventListener('pointermove', lost, { capture: true, passive: true })
+  window.addEventListener('blur', lost)
 }
 /* ONE DOUBLE-CLICK IS ONE PRESS (the code read's fresh Opus F1, chat 256): a card raised by a click — Delete, a date picked
    on the calendar — and the second half of that same double-click or double tap, landing where the first did, was a press
-   off the card and answered its Cancel: the card showed and went. The click that raised a card is the last pointer click
-   (a keyboard's click, `detail` 0, raises none); a press within the double-click time (400 ms, DateBox's) and 24 px of it
-   is its second half — swallowed, the card left up, as DateBox's tap patch does for the calendar ("the same tap made
-   twice does nothing more"). Heard on the window from this file's load, ahead of any card's own listener. */
+   off the card and answered its Cancel: the card showed and went. A press within the double-click time (400 ms, DateBox's)
+   of the let-go of THE PRESS THAT RAISED THE CARD, and within 24 px of where it went down, is its second half — swallowed,
+   the card left up, as DateBox's tap patch does for the calendar ("the same tap made twice does nothing more").
+   THE PRESS THAT RAISED IT (the fixes' re-read, chat 260 — GPT-6 Astra 1): the last primary pointer press, as the card
+   comes up — gone down before it, let go no more than the double-click time before it (or not yet: a card raised at the
+   press's down, its let-go read later), no key pressed after its let-go (a card raised by the keyboard — the opened day's
+   Delete key — has no twin, whatever was clicked just before). Kept by reference, so a later click — on the card's own
+   words, elsewhere — never stands in for it. Heard on the window from this file's load, ahead of any card's own listener. */
 const DOUBLE_MS = 400, DOUBLE_PX = 24
-let lastClick: { x: number; y: number; t: number } | null = null
-if (typeof window !== 'undefined') window.addEventListener('click', e => { lastClick = e.detail > 0 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null }, true)
+/* (`n`: the order the events came in — "a key after its let-go" is read by order, never by the clock, which can read the
+   same for two events) */
+interface Press { x: number; y: number; end: number | null; n: number }
+let lastPress: Press | null = null
+let order = 0, lastKeyN = -1
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', e => { if (e.isPrimary !== false) lastPress = { x: e.clientX, y: e.clientY, end: null, n: ++order } }, true)
+  /* (its let-go: the up, and the click after it where one comes) */
+  const ended = (e: Event) => {
+    if ((e as PointerEvent).isPrimary === false) return
+    /* (a click the keyboard made — Enter or Space, `detail` 0 — is a key, not this press's let-go: a card it raises has
+       no twin) */
+    if (e.type === 'click' && (e as MouseEvent).detail === 0) { lastKeyN = ++order; return }
+    if (lastPress) { lastPress.end = performance.now(); lastPress.n = ++order }
+  }
+  window.addEventListener('pointerup', ended, true)
+  window.addEventListener('click', ended, true)
+  window.addEventListener('keydown', () => { lastKeyN = ++order }, true)
+}
+/* the press that raised a card coming up now, or null (above) */
+function raisingPress(armedAt: number): Press | null {
+  const p = lastPress
+  if (!p) return null
+  if (p.end !== null && armedAt - p.end >= DOUBLE_MS) return null
+  if (lastKeyN > p.n) return null
+  return p
+}
 
 /** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given */
 export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined): void {
@@ -93,10 +138,9 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
   const on = !!cancel
   useEffect(() => {
     if (!on) return
-    /* the click that raised this card — just before it came up (a card raised by a click), or just after (a card raised
-       at the press's let-go, as the calendar's date raises "Delete <name> now?") — read at the next press, once: its
-       double-click's second half is not a press off it */
-    const armedAt = performance.now()
+    /* the press that raised this card (raisingPress, above), read at the first press off it, once: its double-click's
+       second half is not a press off it */
+    const raiser = raisingPress(performance.now())
     let twinChecked = false
     const down = (e: PointerEvent) => {
       const c = card.current
@@ -104,16 +148,17 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
       if (!c || !c.isConnected || (t && c.contains(t))) return
       /* (a second finger or button during one press is that press's) */
       if (e.isPrimary === false) return
-      if (!twinChecked) {
-        twinChecked = true
-        const lc = lastClick, now = performance.now()
-        const twin = !!lc && lc.t >= armedAt - DOUBLE_MS && now - lc.t < DOUBLE_MS && Math.hypot(e.clientX - lc.x, e.clientY - lc.y) < DOUBLE_PX
-        if (twin) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); swallowRest(); return }
-      }
       /* (a press on ANOTHER question card — two up at once, reached by the keys: the ✕ card up and the opened day's Delete
          key pressed — is that card's: this one goes as its Cancel, the press goes on to the button it landed on — the
-         scenario design's Fable 36, chat 253) */
+         scenario design's Fable 36, chat 253; asked before the twin, so it is never taken for this card's double-click's
+         second half — the fixes' re-read, GPT-6 Astra 2, chat 260) */
       if (t instanceof Element && t.closest(QUESTION_CARD)) { cancelRef.current?.(); return }
+      if (!twinChecked) {
+        twinChecked = true
+        const now = performance.now()
+        const twin = !!raiser && raiser.end !== null && now - raiser.end < DOUBLE_MS && Math.hypot(e.clientX - raiser.x, e.clientY - raiser.y) < DOUBLE_PX
+        if (twin) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); swallowRest(); return }
+      }
       e.stopPropagation()
       if (e.cancelable) e.preventDefault()
       swallowRest()

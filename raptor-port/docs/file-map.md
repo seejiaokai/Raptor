@@ -1,5 +1,18 @@
 # The file map — where each source file lives and what it does
 
+4–5 Dec 26 on `claude/msq-s2-u6d-252` (chats 253, 256, 260 — his D3224 and D3225: a jump from another Admin page lets go
+of Filter ticks hiding its whole group; a press off a question card is its Cancel, [ASKCARD-TAP-OUTSIDE]). **New:**
+`src/ui/askcard-off-card.test.tsx` (a press off a card: Cancel once, nothing under it pressed — mouse, finger, a second
+finger, a key, two cards up), `src/ui/askcard-dblpress.test.tsx` (the second half of the double-click that raised a card
+leaves it up, the clock held still), `src/ui/askcard-press-overlap.test.tsx` (a key while the press off the card is held,
+and a second finger during it, end nothing early); the walk scripts `scripts/handpass/n253/off-walk.mjs` (every card
+pressed off three ways, the Leave War posting read from its saved record), `n253/jumps-walk.mjs` (D3224's jumps from each
+Admin page) and `n256/must-walk.mjs` (the scenario designers' MUST cases and the code read's three faults, M1–M7).
+**Changed:** `src/ui/AskCard.tsx` (`useOffCard`, `swallowRest`, `lastClick`), the cards' callers `src/ui/InputWindow.tsx`,
+`src/ui/InputsCal.tsx`, `src/leavewar/ui/SelectSheet.tsx` and `src/leavewar/ui/BidPicker.tsx`; D3224's jumps in
+`src/ui/usersfilter-model.ts`, `src/ui/UsersJumps.tsx`, `src/ui/UsersPanel.tsx`, the test `src/ui/msq-s2-u6c-cards.test.tsx`;
+`scripts/handpass/isr-A-lib.mjs` (`ISR_ENGINE=webkit` runs a walk in WebKit, his iPhone's engine).
+
 5 Dec 26 on `claude/msq-s2-u6c-242` (the reads of N1 and N2). **New:** `src/ui/msq-s2-u6c-n2-delayed.test.tsx` (a bell
 landing one draw after the pick that waited for it: the top first, then the man's row, nothing after) and
 `src/leavewar/postout-n1-marks.test.ts` (N1's posting cases checked to the second SANS mark and the outcome now SANS),

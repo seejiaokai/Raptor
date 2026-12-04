@@ -245,6 +245,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [DELETE-TODAY-WORDS] — a Delete posting dated today or earlier says "On <date> the app deletes him automatically…" and then deletes him at once (older; found by chat 244's walk, 4 Dec 26).
 - [SAVEFAIL-SAVED-NOTE] — under `?savefail`, an access Save on Admin → Users says "Saved" under the "Not saved" band (older; chat 244's walk).
 - [ASKCARD-TAP-OUTSIDE] — a question card ("Delete X?") stays up when the sheet beside it is tapped; whether it should close — a question for him (older, every card; chat 244's walk).
+- [ASK-WALK-HOLLOW-LW] — the question cards' own walk script read the Leave War posting through a hook the built app does not have, so its "nothing saved" checks there never measured; fix its reader and walk those cases again (found 4 Dec 26, chat 256).
 - [MSQ-S2-FILTER-CLIPPED] — Admin → Users with "Nobody matches." alone: the Filter panel is cut off at the card's foot after "Seat", its ticks out of reach (U4's short page; found by D3004's walk, 1 Dec 26) — fix first, before U5.
 - [MSQ-S2-U6-CARDS] — build his round-3 answers on Admin → Users: each other squadron's list laid out People / Outgoing / Incoming, the jumps pressable on the other Admin pages, the two builder's calls (75, 81), with [PO-NEED-OUTCOME] (3 Dec 26).
 - [PO-NEED-OUTCOME] — no posting out with nothing picked: one choice always lit on every Post out sheet, the app refusing one with none (his D3164, 3 Dec 26); to build with the U6 card answers.
@@ -412,6 +413,15 @@ the store refusing. **Evidence:** the sheet above, §15 G-2.
 Escape, another chip, or a tap outside the whole sheet (which closes both). Every question card in the app (D1626–D1628)
 works so, `main` too. The project's "a click-open popup closes on a click outside it" may or may not cover a question.
 **To do:** put to him with pictures (`docs/img/handpass/2026-12-04-msq-s2-u6c/d/D1-13…D1-16`), recommendation first.
+
+### [ASK-WALK-HOLLOW-LW] The question cards' walk script never measured its Leave War "nothing saved" checks (4 Dec 26, chat 256; skill note 1178 met again) — OPEN
+
+**What:** `raptor-port/scripts/handpass/ask-walk.mjs` (the card build's walk, D1626–D1628) reads a man's posting through
+`window.__lw`, which the production build does not expose: the read returns nothing, and its Leave War checks ("nothing
+deleted", "the posting as it was") passed on nothing both before and after. `scripts/handpass/n253/off-walk.mjs` v2 reads
+the saved profile record instead (`raptor:leavewar/<sqn>@profile:<pid>`), with a premise check that it reads something.
+**To do:** give `ask-walk.mjs` the same reader and premise check, run its Leave War cases again on a current build, and
+file anything they now find. Walk scripts only — no app change.
 
 ### [NO-SCREEN-READER-SWEEP] The guides still ask for spoken words his D3162 set aside (3 Dec 26, chat 235) — OPEN
 

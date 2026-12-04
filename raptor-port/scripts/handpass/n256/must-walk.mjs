@@ -4,7 +4,7 @@
 // M1 the date card raised FROM the open calendar (Fable 6) · M2 Escape, and Escape after a press off (Fable 14, Astra 47) ·
 // M3 Undo after, and a press on the top bar's Undo with the card up (Fable 18, Astra 50) · M4 double press off the card,
 // on the control that raised it, and a press held 3 s (Fable 19, 20, Astra 49) · M5 a drag, a long press, a scroll and a
-// sheet or window drag begun off the card (Fable 8–10, Astra 39–41).
+// sheet or window drag begun off the card (Fable 8–10, Astra 39–41) · M6, M7 the code read's Astra 1 and 2 (chat 260).
 // Assertions of the RIGHT behaviour — the build's intent, his D3225 and the builder's reading R1 ("a quick second tap is an
 // ordinary tap", READING D3225, not yet asked); a PASS means it behaves so; re-running it is the re-walk.
 import * as L from '../isr-A-lib.mjs'
@@ -259,12 +259,13 @@ if (want('M4')) for (const size of SIZES) {
 if (want('M4')) for (const size of SIZES) {
   const id = 'M4b', PID = 'dirty', { page, tap } = await L.session(size)
   const { was } = await postedOut(page, tap)
-  /* (b) a double press ON the Delete chip, no card up: the first raises the card, the second (off the card) closes it —
-     never a delete */
+  /* (b) a double press ON the Delete chip, no card up: the first raises the card; the second half of the same double press is
+     not a press off it (the code read's fresh Opus F1, fixed chat 256) — the card ENDS UP, never a delete. v1 of this
+     script passed "gone or up", and so passed the fault it had pictured (skill note 1180); tightened chat 260 */
   const c = await mid(page, [CHIP])
   await twice(page, tap, c)
   await pic(page, id, size, 'double-on-chip')
-  check(id, `${size} (b): a double press on the Delete chip never deletes — the card ends gone or up, the posting as it was`, same(await lwP(page, PID), was), { card: await up(page, 'postout-delete-ask'), now: await lwP(page, PID) })
+  check(id, `${size} (b): a double press on the Delete chip raises the card and it STAYS UP — never a delete, the posting as it was`, (await up(page, 'postout-delete-ask')) > 0 && same(await lwP(page, PID), was), { card: await up(page, 'postout-delete-ask'), now: await lwP(page, PID) })
   if (await up(page, 'postout-delete-ask')) await lwPress(page, tap, '[data-testid="postout-delete-cancel"]')
   /* (c) desktop: a press off the card held 3 s, then let go: nothing pressed on the let-go; the next press works once */
   if (!tap) {
@@ -386,6 +387,74 @@ if (want('M5')) for (const size of ['desktop']) {
   await mouseDrag(page, bar, 120, 60)
   const r2 = await rectOf(page, WIN)
   check(id, `${size}: the window's bar dragged with the ✕ card up — the card gone, the window not moved, the typing kept; a fresh drag moves it`, gone && same(r0, r1) && !same(r1, r2) && (await page.inputValue('#inpEditPop #inpEditRmk')) === 'typed, not saved', { r0, r1, r2 })
+  await page.context().close()
+}
+
+/* ============================================================ M6, M7 — the code read's two faults in a real browser (chat 260) */
+/* M6 (Astra 1): desktop: the card up, a press held on a neighbour, a key (Shift, then a letter) pressed while it is held, the
+   press let go on the neighbour — the card gone and NOTHING pressed (before the fix the key ended the swallow and the press's
+   own click pressed what lay under it); the earlier case kept (Astra 6): after a press off is let go, the next key works at
+   once — Escape closes the sheet; then a fresh click on the neighbour acts first time. */
+if (want('M6')) for (const size of ['desktop']) {
+  const id = 'M6', PID = 'dirty', { page, tap } = await L.session(size)
+  const { was, sheet } = await postedOut(page, tap)
+  for (const key of ['Shift', 'a']) {
+    await sheet(); await lwPress(page, tap, CHIP)
+    const nb = await mid(page, NBS)
+    if (!nb) { L.notWalked(id, `${size} ${key}: no neighbour uncovered`); continue }
+    await page.mouse.move(nb.x, nb.y); await page.mouse.down(); await sleep(150)
+    await page.keyboard.press(key); await sleep(150)
+    await page.mouse.up(); await sleep(700)
+    const held = await lwP(page, PID)
+    await pic(page, id, size, `key-${key}-held`)
+    check(id, `${size}: card up → a press held on ${nb.sel.match(/postout-\w+/)[0]}, the key ${key} pressed while held, let go there — the card gone, nothing pressed`, !(await up(page, 'postout-delete-ask')) && same(held, was), { held, at: nb.sel })
+  }
+  /* (each step below measured against the posting as it stands just before it — on a build with the fault the steps above
+     have already changed it) */
+  await sheet(); await lwPress(page, tap, CHIP)
+  const w2 = await lwP(page, PID)
+  const e = await spot(page, PO, 'postout-delete-ask', 'empty')
+  if (e) {
+    await page.mouse.move(e.x, e.y); await page.mouse.down(); await sleep(120); await page.mouse.up(); await sleep(500)
+    const cardGone = !(await up(page, 'postout-delete-ask'))
+    await page.keyboard.press('Escape'); await sleep(400)
+    check(id, `${size}: after a press off let go, the next key (Escape) works at once — the sheet closed`, cardGone && (await n(page, PO)) === 0 && same(await lwP(page, PID), w2), { cardGone, sheet: await n(page, PO) })
+  } else L.notWalked(id, `${size}: no empty spot in the sheet`)
+  await sheet()
+  const w3 = await lwP(page, PID)
+  const nb = await mid(page, NBS.filter(s => !(w3?.poOutcome === 'sans' && s.includes('sans'))))
+  await page.mouse.click(nb.x, nb.y); await sleep(700)
+  check(id, `${size}: a fresh click on ${nb.sel.match(/postout-\w+/)[0]} with no card up acts first time`, !same(await lwP(page, PID), w3), { before: w3, now: await lwP(page, PID) })
+  await page.context().close()
+}
+/* M7 (Astra 2): phone: the drag sheet's Delete card up; one finger down on another man's cell (off the card), a SECOND finger
+   put down on the sheet's handle and dragged 150 px while the first is held, both lifted — the card gone, the sheet NOT
+   moved, the selection kept, no new sheet; then a fresh one-finger drag of the handle moves the sheet. Two touch points
+   through the browser's own input (CDP). */
+async function twoFingers(page, a, b, dx, dy) {
+  const cdp = await page.context().newCDPSession(page)
+  const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts })
+  await T('touchStart', [{ x: a.x, y: a.y, id: 1 }]); await sleep(60)
+  await T('touchStart', [{ x: a.x, y: a.y, id: 1 }, { x: b.x, y: b.y, id: 2 }]); await sleep(60)
+  for (let i = 1; i <= 10; i++) { await T('touchMove', [{ x: a.x, y: a.y, id: 1 }, { x: Math.round(b.x + dx * i / 10), y: Math.round(b.y + dy * i / 10), id: 2 }]); await sleep(25) }
+  await T('touchEnd', [{ x: a.x, y: a.y, id: 1 }]); await sleep(60)
+  await T('touchEnd', []); await sleep(900)
+}
+if (want('M7')) for (const size of ['phone']) {
+  const id = 'M7', { page, tap } = await L.session(size)
+  const { PID } = await selCard(page, tap)
+  const s0 = await selText(page), sheets0 = await n(page, '.bidsheet')
+  const pr = await exposedPair(page, PID)
+  const hd = await mid(page, [`${SEL} .bidsheet-hd .who`, `${SEL} .bidsheet-hd`])
+  if (!pr || !hd) { L.notWalked(id, `${size}: ${!pr ? 'no exposed cell' : 'the handle not uncovered'}`); await page.context().close(); continue }
+  const r0 = await rectOf(page, SEL)
+  await twoFingers(page, pr.a, hd, 0, 150)
+  const r1 = await rectOf(page, SEL), s1 = await selText(page)
+  await pic(page, id, size, 'two-fingers')
+  check(id, `${size}: card up → a finger held on ${pr.pid}'s cell, a second finger drags the sheet's handle 150 px — the card gone, the sheet not moved, the selection still ${s0.who} ${s0.span}, no new sheet`, !(await up(page, 'sel-po-delete-ask')) && same(r0, r1) && same(s1, s0) && (await n(page, '.bidsheet')) === sheets0, { r0, r1, s0, s1 })
+  await finger(page, hd, 0, 150)
+  const r2 = await rectOf(page, SEL)
+  check(id, `${size}: then a fresh one-finger drag of the handle moves the sheet`, !same(r1, r2), { r1, r2 })
   await page.context().close()
 }
 

@@ -3122,3 +3122,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The scenario said "record it" for a double press on the control that raises a question card, and the walk's check accepted "the card ends gone or up" as long as nothing was deleted. On a desktop it ended gone — the card flashed and vanished, so a double-clicked Delete looked like it did nothing. The fresh code reader found exactly that as a fault an hour later; the walk had seen it and passed it.
 **Suggested improvement:** In walk-scripts.md: a scenario marked "record it" still states the outcome a person would expect, and the check asserts that; where the right outcome is genuinely unknown, the walk logs it as an OPEN question with its picture, never a PASS.
 **Principle:** A check that passes on every outcome is a recording, not a test — label it so, or decide what right looks like first.
+
+### Observation 1183: A walk check written for a fix is run on the build before the fix first
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** Chat 260, the re-walk of three fixes to the question card's "a press off it is its Cancel" (numbered past 1181–1182, taken on other open branches)
+**Skill:** New skill candidate: walk scripts (`raptor-port/docs/walk-scripts.md`)
+**Type:** open-source
+**Phase/Area:** writing a check for a fault a code read found
+
+**Issue:** Three new browser checks were written for faults the unit tests had pinned. Run first on the build BEFORE the fixes, they failed as they should — proof they measure — but one of them also failed for the wrong reason: it compared the saved record with the value read at the script's start, and an earlier step on the faulty build had already changed it, so it would have failed (or passed) whatever the step under test did.
+**Suggested improvement:** In walk-scripts.md: a check written for a fix runs once on the build before the fix and must fail there, for the reason named, before its pass on the fixed build counts; each step of a multi-step case compares against the state read just before that step, not the case's start.
+**Principle:** A check is evidence only once it has been seen to fail on the fault; and a step's baseline is the moment before the step, or an earlier failure poisons every check after it.
