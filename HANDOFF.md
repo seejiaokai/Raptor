@@ -30,7 +30,7 @@ the later merge keeps both (D78).
   the search; replaced D3293, a fresh reader checked the pair) and D3316 (B2 — every page's filter and search too, each
   page drawn first); in the morning D3317 ("Keep it clearing": never kept per squadron) and D3318 ("ok use fables
   way": a fresh Fable's view — the page in use and its tab stay at a switch; questions A–E yes, F stays, G changed
-  to "tab kept"). D3319–D3320 unused. People & accounts page limit 48100 → 48400 under his standing D2148.
+  to "tab kept"). D3319 ("All as recommended": the Users look page's six details kept as built). D3320 unused. People & accounts page limit 48100 → 48400 under his standing D2148.
 - **Done tonight, in order:** (1) main (895–900) brought into the batch, `fece2be44`, no source clash, both sides kept
   in the records (C280 and A282 told); LEFT for the batch's next chat: D3321's row says it replaces D2849, D2893, D2997 —
   not archived (D3321 does not restate D2997's self-handoff; a fresh reader per pair first). (2) The other five pages
@@ -60,7 +60,7 @@ the later merge keeps both (D78).
   thinking — check with get_session. List the live chats and tell the coordinator you have this branch. `git fetch
   origin`, then in your own worktree `git switch -c claude/squadron-switch-filter-clear-0b5a3c --no-track
   origin/claude/squadron-switch-filter-clear-0b5a3c` (push by explicit refspec, its merge setting never main). Read
-  HANDOFF.md, the A278 block first, then OUTSTANDING.md [USERS-SWITCH-CLEARS-FILTER]. My answers on the other pages are recorded (D3317, D3318); on the Users look page: <paste>.
+  HANDOFF.md, the A278 block first, then OUTSTANDING.md [USERS-SWITCH-CLEARS-FILTER]. My answers on both pages are recorded (D3317, D3318, D3319).
   Record them, then build the pages I said yes to, with one bug check for them."
 <!-- /now -->
 <!-- now:claude/msq-s2-u6d-252 -->
