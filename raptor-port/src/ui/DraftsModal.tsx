@@ -75,7 +75,7 @@ export function DraftsModal() {
      So a press on any button here leaves the keys in the name box (its mousedown, which a finger's tap sends too, is not
      allowed to move them), and each button commits the name itself as its press ENDS, before its own work — the order
      the blur gave, one rename one undo step. Escape still drops a half-typed name; a press on the shade still commits. */
-  const keepKeys = (e: React.MouseEvent) => { if ((e.target as HTMLElement).closest('button')) e.preventDefault() }
+  const keepKeys = (e: React.MouseEvent) => e.preventDefault()   // on each button of the window
   const commitName = () => {
     if (!t || nm == null) return
     if (nm.trim() === t.name) { setNm(null); return }
@@ -100,14 +100,14 @@ export function DraftsModal() {
   return (
     /* role="presentation": the shade is nothing a screen reader should name; the keyboard's way out is Escape and the ✕ */
     <div className="modal" id="draftsModal" role="presentation" onClick={e => { if (clickedOutside(e, 'draftsModal')) close() }}>
-      <div className="modal-box" ref={boxRef} tabIndex={-1} style={{ width: 460, outline: 'none' }} onMouseDown={keepKeys}>
-        <div className="modal-head"><b>Plans — {d ? d.dow : ''}</b><button className="x" id="draftsClose" aria-label="Close" onClick={() => { commitName(); close() }}>✕</button></div>
+      <div className="modal-box" ref={boxRef} tabIndex={-1} style={{ width: 460, outline: 'none' }}>
+        <div className="modal-head"><b>Plans — {d ? d.dow : ''}</b><button className="x" id="draftsClose" aria-label="Close" onMouseDown={keepKeys} onClick={() => { commitName(); close() }}>✕</button></div>
         <div className="modal-body">
           {list.length
             ? <>
                 <div className="tpl-tabs">
                   {list.map((x: any) => (
-                    <button key={x.id} className={'tpl-tab' + (t && x.id === t.id ? ' on' : '')}
+                    <button key={x.id} className={'tpl-tab' + (t && x.id === t.id ? ' on' : '')} onMouseDown={keepKeys}
                       onClick={() => { commitName(); setSel(x.id); setNm(null) }}>{x.name}{x.id === selId ? ' ●' : ''}</button>
                   ))}
                 </div>
@@ -136,7 +136,7 @@ export function DraftsModal() {
               </div>}
         </div>
         <div className="modal-foot">
-          <button className="abtn danger" style={{ marginRight: 'auto' }} disabled={!t || isLive}
+          <button className="abtn danger" style={{ marginRight: 'auto' }} disabled={!t || isLive} onMouseDown={keepKeys}
             title={isLive ? 'This plan is the live day — switch to another plan first' : 'Delete this plan'}
             onClick={() => {
               if (!t) return
@@ -166,7 +166,7 @@ export function DraftsModal() {
                  draftDup/switchDraft) — deleting was the one silent one left */
               HOOKS.toast(`"${name}" plan deleted`, 'ok')
             }}>Delete plan</button>
-          <button className="abtn" disabled={!t || isLive}
+          <button className="abtn" disabled={!t || isLive} onMouseDown={keepKeys}
             title={isLive ? 'Already the live day' : 'Make this plan the live day'}
             onClick={() => {
               commitName()   // L5 above: what the blur did as the press began
@@ -179,7 +179,7 @@ export function DraftsModal() {
                  open for its other work. */
               if (OILLIST && OILLIST !== listWas) close(); else notify()
             }}>Select</button>
-          <button className="abtn primary" onClick={() => { commitName(); close() }}>Done</button>
+          <button className="abtn primary" onMouseDown={keepKeys} onClick={() => { commitName(); close() }}>Done</button>
         </div>
       </div>
     </div>

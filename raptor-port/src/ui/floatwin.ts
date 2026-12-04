@@ -266,14 +266,20 @@ export function useFloatWin(opts: {
      place() keeps its own rules: a window he dragged keeps his place, one only resized keeps his size, the phone panel
      the stylesheet's. */
   const panelOf = opts.watch
+  // eslint-disable-next-line react-doctor/effect-needs-cleanup -- both observers are disconnected by the cleanup returned on each path; the resize watch's observe() sits in track(), which the check does not follow
   useEffect(() => {
     const w = open && panelOf ? panelOf() : null
     if (!w || typeof MutationObserver === 'undefined') return
-    const ro = clearIn && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => live.current.place()) : null
+    if (!clearIn || typeof ResizeObserver === 'undefined') {
+      const mo0 = new MutationObserver(() => live.current.place())
+      mo0.observe(w, { childList: true })
+      return () => mo0.disconnect()
+    }
+    const ro = new ResizeObserver(() => live.current.place())
     let seen: Element | null = null
     const track = () => {
-      const c = clearIn ? clearIn() : null
-      if (!ro || c === seen) return
+      const c = clearIn()
+      if (c === seen) return
       if (seen) ro.unobserve(seen)
       seen = c
       if (c) ro.observe(c)
@@ -281,7 +287,7 @@ export function useFloatWin(opts: {
     track()
     const mo = new MutationObserver(() => { track(); live.current.place() })
     mo.observe(w, { childList: true })
-    return () => { mo.disconnect(); ro?.disconnect() }
+    return () => { mo.disconnect(); ro.disconnect() }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller's deps say when a new window opens; the panel and its bar are found afresh each time it does
   }, deps)
 
