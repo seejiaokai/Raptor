@@ -1,8 +1,9 @@
 # The press off a question card — a reshape, not a fourth fix (chat 266, Fable 5.2, 4 Dec 26)
 
 Backlog: `[ASKCARD-TAP-OUTSIDE]` · his D3225 · the file: `raptor-port/src/ui/AskCard.tsx` · branch `claude/msq-s2-u6d-252`.
-**Status: PLAN — read by GPT-6 Astra and a fresh, blind Opus before it is built (his D2238).** A trial of it was run
-against the tests to prove the plan (§6); nothing of it is committed until the reads are settled.
+**Status: READ AND SETTLED, then built as written here.** GPT-6 Astra and a fresh, blind Opus each read the first
+version (commit `765577c32`) before anything was built (his D2238); both said BUILD WITH CHANGES, their findings the
+same two faults and one more — §9 lists them and what changed. The text below is the plan as changed by the reads.
 
 ## 1. Why a reshape
 
@@ -36,11 +37,14 @@ The reshape removes A, B and C instead of adding a rule to each.
 **The swallow** (`swallowRest(id)`, begun at the press off the card, by that press's pointer id):
 
 1. **Only what a pointer made is eaten.** What the keyboard made passes and changes nothing: a click with no press
-   count (`detail` 0 — Enter, Space), and a context menu that comes straight after the keyboard's own menu key (the Menu
-   key, or F10 with Shift) and not from the right button. **No key ends the swallow, holds it or opens it.** (The one
-   key listener only notes "the last key was the menu key"; any eaten event clears it.)
+   count (`detail` 0 — Enter, Space), and the one context menu that follows the keyboard's own menu key going down (the
+   Menu key, or F10 with Shift) and is not the right button's. **No key ends the swallow, holds it or opens it.** (The
+   one key listener hears key-downs only and notes "the last key down was the menu key"; the menu it allows, any other
+   key-down and any eaten event clear it — the key's coming up never sets it again: the reads' Astra 3 / Opus O-R1.)
 2. **It is one pointer's.** Only that pointer's own let-go (`pointerId`) starts the end: 400 ms for what is left of the
-   press, its click ending it at once. Only its own `pointercancel` ends it. Another pointer's move or let-go is nothing.
+   press, then it is over. Only its own `pointercancel` ends it at once. Another pointer's move, let-go or click is
+   nothing, and **no click ends it** — a click is eaten and ends nothing (the first version ended it at any click: the
+   reads' Astra 1 / Opus O-R2; rule 3 and the 400 ms already end everything a click's end did).
 3. **The next press is always an ordinary one.** Any primary `pointerdown` after it — any pointer — ends the swallow and
    is never eaten. Only a non-primary one (another finger of the same touch: by the browser's own count not a press of
    its own) is eaten with this press, so it starts no drag of a sheet under it.
@@ -53,9 +57,9 @@ Gone: `held`, `keyed`, `lost`, the `pointermove` and `blur` listeners, and a key
    last primary press (`{x, y, end}`) and `live`: that press while one of its own events (down, let-go, click) is being
    heard, cleared at the end of that turn of the page's work (a zero-delay timer) and at once by a key or a keyboard's
    click. The card reads `live` as it is drawn (`useLayoutEffect`, in the same commit). A card raised by a key, a timer
-   or a save's answer therefore has no raising press, whatever was clicked before. The twin test itself is unchanged:
-   the first press off the card, within 400 ms of that press's let-go and 24 px of its down, is its second half —
-   eaten, the card left up.
+   or a save's answer therefore has no raising press, whatever was clicked before. The twin test: the first press off
+   the card, by the same kind of pointer and the same button as the raising press (the reads' Astra 2), within 400 ms
+   of that press's let-go and 24 px of its down, is its second half — eaten, the card left up.
 
 Gone: `order`, `lastKeyN`, the press's `n`, `raisingPress(armedAt)` and its 400 ms recency test at the card's mount.
 
@@ -77,26 +81,24 @@ function swallowRest(id: number): void {
     menuKey = false
     e.stopPropagation()
     if (e.cancelable && e.type !== 'touchstart' && e.type !== 'pointerup') e.preventDefault()
-    if (e.type === 'click') off()
-    else if (e.type === 'pointerup' && (e as PointerEvent).pointerId === id && !timer) timer = window.setTimeout(off, TAIL_MS)   // rule 2
+    if (e.type === 'pointerup' && (e as PointerEvent).pointerId === id && !timer) timer = window.setTimeout(off, TAIL_MS)   // rule 2
   }
   const down = (e: PointerEvent) => {                                                               // rule 3
     if (e.isPrimary === false) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); return }
     off()
   }
   const cancel = (e: PointerEvent) => { if (e.pointerId === id) off() }                             // rule 2
-  const key = (e: KeyboardEvent) => { menuKey = e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey) }
+  const key = (e: KeyboardEvent) => { menuKey = !e.repeat && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) }   // first key-downs only
   const off = () => { /* unchanged: clear the timer, remove every listener below */ }
   restOff = off
   for (const t of REST) window.addEventListener(t, eat, { capture: true, passive: t === 'touchstart' })
   window.addEventListener('pointerdown', down, true)
   window.addEventListener('pointercancel', cancel, true)
   window.addEventListener('keydown', key, true)
-  window.addEventListener('keyup', key, true)
 }
 
 const DOUBLE_MS = 400, DOUBLE_PX = 24
-interface Press { x: number; y: number; end: number | null }
+interface Press { x: number; y: number; end: number | null; kind: string; button: number }
 let lastPress: Press | null = null
 let live: Press | null = null
 let liveOff = 0
@@ -106,7 +108,7 @@ const hear = (p: Press | null) => {
   if (p) liveOff = window.setTimeout(() => { live = null }, 0)
 }
 if (typeof window !== 'undefined') {
-  window.addEventListener('pointerdown', e => { if (e.isPrimary !== false) hear(lastPress = { x: e.clientX, y: e.clientY, end: null }) }, true)
+  window.addEventListener('pointerdown', e => { if (e.isPrimary !== false) hear(lastPress = { x: e.clientX, y: e.clientY, end: null, kind: e.pointerType, button: e.button }) }, true)
   const ended = () => { if (lastPress) { lastPress.end = performance.now(); hear(lastPress) } }
   window.addEventListener('pointerup', e => { if (e.isPrimary !== false) ended() }, true)
   window.addEventListener('click', e => { if (e.detail === 0) hear(null); else ended() }, true)
@@ -132,7 +134,8 @@ export function useOffCard(card, cancel) {
       swallowRest(e.pointerId)
       if (!twinChecked) {
         twinChecked = true
-        if (raiser && raiser.end !== null && performance.now() - raiser.end < DOUBLE_MS && Math.hypot(e.clientX - raiser.x, e.clientY - raiser.y) < DOUBLE_PX) return
+        if (raiser && raiser.end !== null && e.pointerType === raiser.kind && e.button === raiser.button
+          && performance.now() - raiser.end < DOUBLE_MS && Math.hypot(e.clientX - raiser.x, e.clientY - raiser.y) < DOUBLE_PX) return
       }
       cancelRef.current?.()
     }
@@ -171,6 +174,12 @@ Playwright, Chromium and WebKit on his PC, 4 Dec 26 (a scratch probe, not kept; 
 - A press's up, mouse-up and click are heard within one turn in both engines; a finger tap's click too. Rule 4 does not
   lean on that: each of the press's events makes the press live again.
 - A pointer's id is the same at its down and its up (mouse 1; touch 2 in Chromium, 0 in WebKit).
+- **Two buttons on one mouse** (measured after the reads, Chromium): the right held, a left click inside it — the left
+  makes no pointer events, only `mousedown`, `mouseup` and a `click` (button 0) BEFORE the right's `pointerup`; the
+  right's `contextmenu` (button 2) comes after its up. So a click can come before the press's own let-go (O-R2).
+- **A finger's long press** (Chromium's phone emulation on his PC, a 1.5 s hold): no context menu at all — a plain tap's
+  events at the lift. What `button` a real phone's long-press menu carries could not be measured here; rule 1 does not
+  lean on it (only a menu straight after the menu key's own down, and not the right button's, passes).
 
 ## 5. Boundaries — decided here, named so a reader judges them as choices
 
@@ -183,9 +192,14 @@ Playwright, Chromium and WebKit on his PC, 4 Dec 26 (a scratch probe, not kept; 
 2. **A card raised later than its press** (a press, then a wait on a save, then the card): it has no raising press, so a
    double-click's second half closes it as Cancel — the safe side. No card in the app is raised so today (every
    `AskCard` and `useOffCard` caller raises inside its press's or key's own handler; the calendar's date at the let-go).
+   **Not claimed** (GPT-6 Astra's correction): `live` is timing, not proof of cause. A card drawn by some unrelated
+   callback in the very turn of a press could take that press as its raiser; the cost is one near press within 400 ms
+   eaten with the card left up — nothing pressed, nothing saved.
 3. **A keyboard's context menu is known only by its key** (Menu, Shift+F10) just before it. Any other way a keyboard
    might open one during a swallow is eaten — harmless (the menu does not open that once), where the opposite mistake
-   clears a seat.
+   clears a seat. Left open, and why: a menu key whose menu never comes (Playwright's WebKit sends none) leaves the note
+   set until the next key-down or eaten event; a pointer's own menu could use it only from a press held since before the
+   key, with no lift between, on a browser that sends that pointer a menu without the right button — none found.
 4. **A second finger on the page while the first is ON the card** is untouched by this plan (today's code lets it
    pass); it is one of D3225's MUST cases never walked (F38 / A44) and is walked next, after this build.
 
@@ -194,8 +208,12 @@ Playwright, Chromium and WebKit on his PC, 4 Dec 26 (a scratch probe, not kept; 
 - New test file `src/ui/askcard-reshape.test.tsx`, 17 cases: on `3d994e76d` **10 fail** (O-A; Astra 2; a long press's
   menu after an unrelated key; a key after the let-go; a middle click's `auxclick`; O-C; Astra 1 twice; another
   pointer's let-go starting the end; Astra 3) and 7 pass (guards, O-B among them).
-- With the code above in `AskCard.tsx`: the card's five test files **85 of 85** (the 68 there before, none edited); the
-  22 test files that touch a question card — figure in the build's commit.
+- With the first version's code in `AskCard.tsx`: the card's five test files **85 of 85** (the 68 there before, none
+  edited); the 22 test files that touch a question card 719 passed.
+- After the reads (§9): the readers' cases added — 5 in `askcard-reshape.test.tsx` (Astra's three findings; all 5 failed
+  on the first version) and the fresh Opus reader's file `askcard-reshape-opus.test.tsx` taken whole (5: its three
+  findings failed on the first version, two probes of rule 4 under React 19's own scheduling pass). With the plan as
+  changed: **95 of 95** across the six files.
 
 ## 7. After the reads — the build and its checks, in order
 
@@ -212,3 +230,22 @@ Playwright, Chromium and WebKit on his PC, 4 Dec 26 (a scratch probe, not kept; 
 ## 8. What the readers are asked
 
 The brief: `docs/superpowers/briefs/2026-12-05-msq-s2-u6d-reshape-plan-brief.md`.
+
+## 9. The plan's reads — what they found, and what changed (4 Dec 26)
+
+Reports, each reader blind to the other, on its own exported copy of `765577c32` with the first version applied:
+`docs/superpowers/briefs/2026-12-05-msq-s2-u6d-reshape-plan-astra.md` (GPT-6 Astra — its sandbox ran no Vitest; its
+cases run by the host) and `…-reshape-plan-opus.md` (Opus 5.5). Both: **BUILD WITH THE CHANGES ABOVE**. Every finding
+was seen failing on the first version by the host before it counted.
+
+| Finding | Who | The fault in the first version | The change |
+|---|---|---|---|
+| A click ends the swallow before the press's own let-go | Astra 1 (a mouse held on the card since before, let go first, its click) · Opus O-R2 (a left click inside a held right press — measured real in Chromium, §4) | "its click ends it at once" took ANY pointer's click | no click ends it (rule 2) — the Opus reader's simpler form |
+| The menu key's coming up re-arms its note after its menu has passed | Astra 3 · Opus O-R1, O-R1b; the same by the key held and repeating — the host's | `key` heard key-ups, and repeats | first key-downs only (rule 1) |
+| A right or middle press, or a finger after a mouse, taken for the double-click's second half | Astra 2 (the finger case the host's) | the twin read place and time only | the same kind of pointer and the same button (rule 4) |
+
+Not findings, taken as corrections: Astra's on what `live` can claim (§5.2); both readers' request to measure a long
+press and the two-button press (§4). Both agreed with boundary 1 (two devices at once) and 2; both ask that the walk of
+boundary 4 (a second finger while the first is on the card) press a seat or chip and a sheet's handle, either finger
+lifting first, with a hold past 400 ms. The tidiness notes (a page-wide press tracker in the card's file beside
+`ui/lastpress.ts`'s; two variables named `lastPress`) are filed with `[ASKCARD-TAP-OUTSIDE]`, not fixed.
