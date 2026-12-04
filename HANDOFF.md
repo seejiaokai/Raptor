@@ -21,7 +21,22 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-s2-u6d-252 -->
-### CHAT 276 — 4 DEC 26 (Fable 5.2, high) — the read's two fixes (`212d2c777`) RE-WALKED, both hold; this branch, S2 and the batch pushed level; OPEN: pull request 826's run on that push to read, then his look with the batch and his call on a read of the two lines — chat 275's, 272's, 270's, 266's and 260's parts kept below — verify before use
+### CHAT 276 — 4 DEC 26 (Fable 5.2, high) — the read's two fixes (`212d2c777`) RE-WALKED, both hold; then READ on his "Yes R4" (D3291, spent) by GPT-6 Astra and a fresh Opus, each blind: NO FAULT in either; this branch, S2 and the batch pushed level; OPEN: his look with the batch, his answer on the reading R-A and on chat 275's three points — chat 275's, 272's, 270's, 266's and 260's parts kept below — verify before use
+- **AFTER the lines below were written (the same evening) — the read he called:** his *"Yes R4"* was typed in the
+  coordinator's chat and read there at its source, recorded D3291, then spent. One brief for both readers
+  (`raptor-port/docs/superpowers/briefs/2026-12-05-msq-s2-u6d-r4-read-brief.md`), each in its own exported copy of
+  `212d2c777` (`D:/rr/u6d276-astra`, `D:/rr/u6d276-opus` — UNLINK `raptor-port/node_modules` in the opus copy before
+  removing it, a junction). **Both: no fault in either fix** (reports beside the brief; the sheet's §14). The fresh Opus
+  wrote the held-window test the brief asked for; the host saw it FAIL on `e202bbe45` and pass on `212d2c777` and
+  adopted it, `src/ui/inpwin-held-save-xcard.test.tsx` (so the "held window" point below is closed). The two fixes are
+  off the reads-owed list. **One reading both readers leave to him, R-A (READING, OPEN, in OUTSTANDING
+  `[ASKCARD-TAP-OUTSIDE]`):** as built, a press on any of the four blocking questions (OIL, upchit summary, medical
+  clash, document ask), wherever opened, passes a card standing behind it (the card closed as its Cancel), and a press
+  on the question's dark surround closes both; his F37 words (D3287) name only the input window's ✕ card and its OIL
+  question; other screens in front of a card keep D3286's plain rule. Sent to the coordinator to put to him, with the
+  three pictures `raptor-port/docs/img/handpass/2026-12-05-msq-s2-u6d/look-276/`; nothing is built on it until he
+  answers (range D3292–D3293 unused). Pull request 826's run on the FIRST push (`bc81e907a`) was GREEN, every check;
+  the run on the second push (the read's records and the one new test) is to be read — (a) below.
 - **Done (the same worktree `.claude/worktrees/docs-pictures-234-0d3687`; no app code changed by this chat):** (1) **The
   re-walk** on the frozen build `D:/wt/u6d-dist-212d2c777` (bundle `index-n3zboWXh.js`), one run after another under the
   checks lock. Two new cases in `scripts/handpass/n260/gaps-cards.mjs`, each seen FAILING first on
@@ -45,10 +60,9 @@ the later merge keeps both (D78).
 - **OPEN, in order:** (a) **Read pull request 826's run on this push** (`gh run list --branch claude/msq-b1-screens-135
   --limit 6 --json status,conclusion,workflowName,headSha`) — nothing more is pushed while it runs; a red check is fixed
   before his look is asked. (b) **For him, with the batch's look** (chat 275's (d) below, unchanged): the wider reading
-  built with F37, R2's point the page did not draw, the fresh Opus's one door. (c) **His call, on the reads-owed list
-  (`[NO-ASTRA-LIST]`):** a read of `212d2c777`'s two lines by Astra and a fresh Opus; the agent recommends it. (d) The
+  built with F37, R2's point the page did not draw, the fresh Opus's one door. (c) [DONE — the read ran on his "Yes R4", above; what is left of it is his answer on R-A.] (d) The
   coordinator's pause on the three rulings pages stands (chat 275's part below).
-- **Hand-over facts:** rulings none (D3291–D3293 of the coordinator's range unused); this chat is 276 — the coordinator
+- **Hand-over facts:** rulings D3291 (his "Yes R4"; spent and archived the same evening — D3292–D3293 of the coordinator's range unused); this chat is 276 — the coordinator
   confirmed it; chat 275's late line below says 277, which the coordinator has since given to the traffic marks' next
   chat. Weekly allowance 20% at 21:30 MPST. Left on his PC, removable: `D:/wt/u6d-dist-212d2c777` and chat 275's list
   below (keep the three newest builds until the batch's look).
