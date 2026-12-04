@@ -345,7 +345,9 @@ it (as the page shows; the planner's addition), or the app's typewriter letters 
 answer to T did not name it (the open reading in D3240's row).
 
 **To draw on the real app and ask in one small round:** drawn and asked 4 Dec 26 by chat 257, page version 34, with W
-(recommended U A, V B, W A, X B, Y A; answers awaited). Found by the drawing: on the Leave War, a leave filed on the Inputs
+(recommended U A, V B, W A, X B, Y A). **Answered 4 Dec 26, "all as recommended": his D3245 (U), D3246 (V),
+D3247 (W), D3248 (X), D3249 (Y) — the bullets below are kept as asked; this plan's section 4 is still to be revised to
+them.** Found by the drawing: on the Leave War, a leave filed on the Inputs
 page opens in its own Leave War window, its files shown, with "change it on the Inputs page" — so X's one-rule choice (the
 Leave War's own window everywhere) would open a window that cannot change that leave; and the drag window's Document
 button shows none of the files the picked leaves already hold (Y).

@@ -182,6 +182,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ### The Medical tab
 - Built as drawn: no "Medical" heading, the "as of" button in the row under the tabs at 36; a card is its puck, then the kind and period on one row ("ATT C 13–17 Jul"); pending upchit drops "was down"; Upchit Complete shows its date and documents only, no kind, no "upchitted"; no placed line; nothing else on the tab changes [D965, D961, D927, D960, D967, D977, D968, D1137, D1300].
+- A card opens the one file window (the Leave War page's document viewer lines): Previous and Next through the section's entries with files, card by card, inside that section; on a Pending Upchit card "Upchit" a full-width row of its own above the others; not built, [DOC-ONE-BUTTON] [D3245, D3246].
 - "+ Medical", a filled cyan button, opens the same window as the Inputs tab with a medical kind set, the Inputs tab keeping its own door; on a phone it stands first at the left of its row; on a desktop at the right, its window clear of the cards, the new card wearing the plain just-added ring a few seconds [D963, D1137, D1300].
 - The frame round the tab goes, its three sections keeping their boxes; the Inputs list's dates button wears the app's line calendar, not the 📅 emoji; on a desktop "+ Medical" stands at the right [D1137, D1300].
 - Every card is one even width in all three sections — a third of the row on a phone, one fixed width on a desktop, words wrapping inside; two or more documents show one page drawing and the number, one document none [D977, D967].
