@@ -4848,7 +4848,8 @@ ones.** What changes in the bullets below, each left as written:
   every rule**: OIL, clashes, crew rest, what lands on the Ground Programme, who may file it. Nothing reads a rule out
   of a title's words.
 - **Which kinds (D716 (1)).** `titledKind` — the "Duty & other commitments" ones: Training, CSE, Meeting, Attach,
-  Personal, Appointment, Duty, Event, OD, Other. Never leave, medical, an upchit or SANS availability.
+  Personal, Appointment, Duty, Event, OD, Other. Never leave, medical, an upchit or SANS availability — save "Other
+  leave", once built ([LW-LEAVE-KINDS]): the one leave kind whose typed name is its title, and required (his D3227).
 - **What is stored.** `titleOf(type, typed)` — trimmed, inner white space collapsed, at most `TITLE_MAX` (40) characters,
   and NOTHING when it is empty, is the kind's own name in any case, or the kind takes no title. An input whose Title
   box nobody touched is the record it always was; a title on a record whose kind takes none is ignored on read and
