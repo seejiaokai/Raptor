@@ -19,8 +19,9 @@ import { ELOG } from '../engine/editlog'
 import { schedBaselineClean, resyncSchedBaseline, schedWrite, SCHED_TYPES, commitSetDayApproved, commitPublishALDay, commitUnpublish } from './sched-commit'
 import { setSession } from './auth'
 import { setPage, setDayPreview, DPREV } from './view'
-import { roleStore, roleTarget, setMissionRole, hydrateRoles, readRole, roleReader } from './mission-roles'
-import { commandStream, commit, isOk } from '../command'
+import { roleStore, roleTarget, setMissionRole, hydrateRoles, readRole, roleReader, sameQuestion } from './mission-roles'
+import { commandStream, commit, isOk, authorize, deriveActor } from '../command'
+import { setMe, DEFAULT_ME } from './auth'
 import { commitAs } from '../command/commit'
 import { installGlobalUndo } from './undo-wire'
 import { globalUndo, globalRedo } from '../undo'
@@ -282,6 +283,11 @@ it('D526 — nothing blocks publishing a day while a blue/red role on it is unan
 })
 it('D527 — a member, who may not edit the schedule, can neither answer a blue/red role nor correct one already chosen',()=>{
   setSession({user:'bane',role:'main',pid:'bane'})
+  /* three independent locks refuse a member; the end-to-end refusals below see only that all of them hold. Two are
+     held alone here: the question's own check (what the screen's button relies on — no question, no button) and the
+     permission table. The third, the commit gate's ownership check (perms.ts ownershipViolation), is not asserted alone. */
+  expect(sameQuestion(roleTarget(0,'role-test')!),'the question’s own check gives a member no question').toBeNull()
+  expect(authorize('insights.role.set',deriveActor()),'the permission table refuses a member the mission-role write').toBe(false)
   expect(isOk(setMissionRole(roleTarget(0,'role-test')!,'red')),'a member’s answer is refused').toBe(false)
   expect(readRole(roleTarget(0,'role-test')!.id),'a member’s answer leaves the role unanswered').toBeUndefined()
   setSession({user:'ad',role:'admin'})
@@ -291,12 +297,18 @@ it('D527 — a member, who may not edit the schedule, can neither answer a blue/
   expect(readRole(roleTarget(0,'role-test')!.id)?.side,'a member’s correction leaves the admin’s Blue').toBe('blue')
 })
 it('D530 — a blue/red answer shows in the change history with who made it',()=>{
-  const n=ELOG.rows.length,who=HOOKS.whoami()
-  expect(who,'set-up: the signed-in admin has a name').toBeTruthy()
-  expect(isOk(setMissionRole(roleTarget(0,'role-test')!,'red')),'set-up: Red answered').toBe(true)
-  const lines=ELOG.rows.slice(n).filter((r:any)=>r.fld==='mission-role')
-  expect(lines.map((r:any)=>[r.from,r.to]),'the answer is in the change history').toEqual([['Unresolved','Red']])
-  expect(lines[0]?.who,'the history line names who made the answer').toBe(who)
+  /* signed in as a named admin who does NOT fly on the line: the default person (bane) is also the line's only pilot, so a
+     history line naming the line's pilot could not be told from one naming the person who answered */
+  setSession({user:'stiff',role:'admin',pid:'stiff'}); setMe('stiff')
+  try {
+    const n=ELOG.rows.length,who=HOOKS.whoami()
+    expect(who,'set-up: the signed-in admin is the named person who answers').toBe(PEOPLE.stiff!.cs)
+    expect(who,'set-up: the person answering is not on the line').not.toBe(PEOPLE.bane!.cs)
+    expect(isOk(setMissionRole(roleTarget(0,'role-test')!,'red')),'set-up: Red answered').toBe(true)
+    const lines=ELOG.rows.slice(n).filter((r:any)=>r.fld==='mission-role')
+    expect(lines.map((r:any)=>[r.from,r.to]),'the answer is in the change history').toEqual([['Unresolved','Red']])
+    expect(lines[0]?.who,'the history line names who made the answer').toBe(who)
+  } finally { setMe(DEFAULT_ME) }
 })
 it('D535 — an answer pressed for a formation that has since gone is refused, and nothing is saved',()=>{
   const t=roleTarget(0,'role-test')!
@@ -307,9 +319,13 @@ it('D535 — an answer pressed for a formation that has since gone is refused, a
 })
 it('D535 — an answer pressed after the formation’s wording changed is refused, and neither wording gets it',()=>{
   const t=roleTarget(0,'role-test')!
+  /* the screen renews an open question through sameQuestion (reconcileAsking); the wording's own check must end it there
+     too, or a renewed question would carry fresh revisions past the refusal below */
+  expect(sameQuestion(t),'set-up: the question is open before the wording changes').not.toBeNull()
   writeText('fr:0.0.0.0','DS FROM VIPER')
   const now=roleTarget(0,'role-test')!
   expect(now.id,'set-up: the wording changed').not.toBe(t.id)
+  expect(sameQuestion(t),'changed wording ends the original question').toBeNull()
   expect(isOk(setMissionRole(t,'red')),'not the same wording: the answer is refused').toBe(false)
   expect(readRole(t.id),'the old wording gets no answer').toBeUndefined()
   expect(readRole(now.id),'the new wording gets no answer').toBeUndefined()
@@ -328,8 +344,14 @@ it('D535 — an answer pressed after a new sign-in, even of the same admin, is r
 })
 it('D535 — an answer pressed after someone else answered the same formation is refused, and the other person’s answer stands',()=>{
   const t=roleTarget(0,'role-test')!
+  /* as the wording case: the screen's renewal path (sameQuestion) must end the question once another answer lands */
+  expect(sameQuestion(t),'set-up: the question is open before the other answer').not.toBeNull()
   const other=commitAs({type:'insights.role.set',scope:{module:'insights',weekId:CURWEEK},apply(txn){txn.enlist(roleStore);roleStore.write!([{collection:'insights.role',id:t.id,value:{format:1,contextVersion:1,weekKey:t.weekKey,dayISO:t.dayISO,formationRid:t.formationRid,context:t.context,side:'blue'}}])}},{actor:{id:'other-admin',role:'admin',personId:'stiff',session:{}},origin:'remote'})
   expect(isOk(other),'set-up: the other person’s Blue landed').toBe(true)
-  expect(isOk(setMissionRole(t,'red')),'someone else answered in between: the answer is refused').toBe(false)
+  expect(sameQuestion(t),'another person’s answer ends the original question').toBeNull()
+  const r=setMissionRole(t,'red')
+  expect(isOk(r),'someone else answered in between: the answer is refused').toBe(false)
   expect(readRole(t.id)?.side,'the other person’s Blue stands').toBe('blue')
+  /* the scheduler is told why: that someone changed this role, not a bare "no longer current" */
+  expect(JSON.stringify(r),'the refusal says the role was changed by someone').toMatch(/changed this mission role/)
 })

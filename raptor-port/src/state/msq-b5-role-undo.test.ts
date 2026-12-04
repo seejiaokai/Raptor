@@ -104,4 +104,6 @@ it('D530 — a blue/red answer is saved: its stored row holds the side chosen', 
   setMissionRole(t, 'red')
   await postman.flush()
   expect(JSON.parse(String(wb.get('settings', 'u142@missionrole:' + t.id)))?.side, 'the answer is saved: its stored row holds Red').toBe('red')
+  /* the whiteboard is memory only — the claim is that the answer reaches the store a reload reads from */
+  expect(JSON.parse(be.peek('settings', 'u142@missionrole:' + t.id) ?? 'null')?.side, 'the backend stored the chosen Red answer').toBe('red')
 })

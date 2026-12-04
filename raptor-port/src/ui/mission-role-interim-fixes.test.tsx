@@ -517,6 +517,9 @@ it('D525 — with a blue/red role chosen, a take-off time edit on the same forma
   expect(document.querySelectorAll('.mission-role-question'),'a timing edit never asks again').toHaveLength(0)
 })
 it('D535 — an open blue/red question stays on screen through a crew change on its own formation',async()=>{
+  /* holds that a crew drag neither ends nor re-asks the open question; it does NOT go through the re-resolve path
+     (reconcileAsking renewing the target) — after a crew drag the question's target is still current, so that path is
+     not exercised here (Opus's rescue read, 4) */
   const {slotVal}=await import('../engine/slots'),{PEOPLE}=await import('../engine/people')
   const f=DAYS[0].waves[0]!.formations[0]!
   await type('fr:0.0.0.0','DS FOR EAGLE')
