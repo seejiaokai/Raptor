@@ -35,35 +35,54 @@ the later merge keeps both (D78).
   `src/ui/askcard-reshape.test.tsx` (the second re-read's O-A, O-C, Astra 1–3 and four more FAILED on `3d994e76d`; the
   plan-read's cases failed on the first version) and `askcard-reshape-opus.test.tsx` (the reader's, whole). Card tests
   96/96 (the 68 earlier unedited); the 23 card test files 729 passed (before the last one-line tightening); build and
-  lint:changed clean. (4) **Re-walk on the frozen build `D:/wt/u6d-dist-f5daa150a` (bundle `index-BrS0ETjU.js`): all
-  green** — must-walk 46/0, off-walk 57/0/4 not walked (as before), WebKit C1–C2 26/0
-  (`{must-r4,off-r5,off-webkit-r4}-log.txt`; the host opened `must-r4/A/M4b-phone-double-on-chip.png`: the card stays up
-  through a double tap). Jumps not re-walked (D3224's code untouched). (5) **Open item 2 DONE on `3d994e76d`, to re-run
-  on `f5daa150a`:** an Opus walker wrote `scripts/handpass/n260/gaps-cards.mjs` — Chromium 78 PASS / 2 FAIL / 7 not
-  walked, WebKit (F25, F38) 5 / 0 / 3; its report `…/briefs/2026-12-05-msq-s2-u6d-gaps-cards-walk.md` (every check, the
+  lint:changed clean; re-walked green on `D:/wt/u6d-dist-f5daa150a` (`{must-r4,off-r5,off-webkit-r4}-log.txt`; the host
+  opened `must-r4/A/M4b-phone-double-on-chip.png`: the card stays up through a double tap). (4) **The built code's read
+  of `f5daa150a`** (GPT-6 Astra, a fresh Opus, each blind; reports `…-reshape-read-{astra,opus}.md`, brief
+  `…-reshape-read-brief.md`): the code is the plan; two leftovers, each seen failing first, **fixed in `726729628`** — the
+  menu key repeating before its menu comes lost its own menu (Opus F1 = Astra A1); another pointer's let-go renewed the
+  raising press's (Astra A2). Card tests 101/101, the 24 card test files 735 passed, build and lint:changed clean.
+  **READS OWED, his call:** those two one-line fixes were not read again (each its reader's own fix, pinned by its
+  test). **The re-walk on the frozen build `D:/wt/u6d-dist-726729628` (bundle `index-CcABjLEL.js`), the tip's app code:
+  all green** — must-walk 46/0, off-walk 57/0/4 not walked (as before), WebKit C1–C2 26/0
+  (`{must-r5,off-r6,off-webkit-r5}-log.txt`). Jumps not re-walked (D3224's code untouched). (5) **Open item 2 DONE, on
+  `3d994e76d` and again on `726729628`, the same result:** an Opus walker wrote `scripts/handpass/n260/gaps-cards.mjs` —
+  Chromium 78 PASS / 2 FAIL / 7 not walked, WebKit (F25, F38) 5 / 0 / 3 (`gaps-cards-r2-log.txt`,
+  `gaps-cards-webkit-r2-log.txt`); its report `…/briefs/2026-12-05-msq-s2-u6d-gaps-cards-walk.md` (every check, the
   reasons not walked, how to re-run). **The 2 FAILs are one point, F37, for him (reading R1 at work, not fixed):** the
   input window's ✕ card up, the keys moved to Add and Enter → the OIL question opens with the card still up; one press on
   "Yes: credit HO" only closes the ✕ card, the second press picks Yes (pictures `gaps-cards/A/F37-{desktop,phone}-oil-yes-pressed.png`);
   the two-card rule lets a press on ANOTHER QUESTION CARD act first time, but the OIL question is not one of those cards.
   Also for him with R1: after a card is closed by pressing a text box, the box needs a second press to type (A38i).
-- **Open, in order (chat 266's, replacing chat 260's list below where they overlap):** (a) the built code's narrow
-  re-read of `f5daa150a` by GPT-6 Astra and a fresh, blind Opus — brief `…/briefs/2026-12-05-msq-s2-u6d-reshape-read-brief.md`,
-  picture-free copies at `D:/rr/u6d-266b-{astra,opus}` (handoff block and the plan-read reports taken out). **BOTH
-  STARTED 4 Dec, 15:30 — look for their reports before starting either again:** Astra's
-  `D:/rr/u6d-266b-astra-report.md` (log beside it), the Opus reader's `<this chat's scratchpad>/u6d-266b-opus-report.md`
-  and its tests `D:/rr/u6d-266b-opus/raptor-port/src/ui/askcard-read-opus.test.tsx`; save them as
-  `…-reshape-read-{astra,opus}.md`; each finding a failing test first; fix, re-walk what it touches. (b) Re-run
-  `gaps-cards.mjs` on `D:/wt/u6d-dist-f5daa150a` (the build served inside the test browser — its report's command),
-  with both readers' ask: a second finger while the first is ON the card pressed on a seat or chip and a sheet's handle,
-  either finger lifting first, a hold past 400 ms. (c) Chat 260's items 3 and 4 below: the evidence sheet (its sources:
+- **Open, in order (chat 266's, replacing chat 260's list below — its items 1 and 2 are DONE):** (a) add to
+  `gaps-cards.mjs` and walk on `D:/wt/u6d-dist-726729628` the plan-readers' ask (the plan's §9): a second finger while the
+  first is ON the card, pressed on a seat or chip and on a sheet's handle, either finger lifting first, a hold past
+  400 ms (today's A44 walks one order only; a second finger off the card is let pass by today's code — if it presses
+  something, that is a finding for him with R1). (b) his call on the reads owed above. (c) Chat 260's items 3 and 4 below: the evidence sheet (its sources:
   this block, chat 260's and chat 256's commit messages, the walker's report), the `Walk:` line, the walk ledger's row,
   OUTSTANDING marked built with the two tidiness notes filed (a page-wide press tracker in the card's file beside
   `ui/lastpress.ts`'s; two variables named `lastPress`), then the merge into S2 and the batch — tell chat 267 (the
   coordinator, his D3270) before any merge. (d) For his look, as their own questions with pictures: R1, R2 (below) and
   F37.
-- **Chat 266's hand-over facts:** rulings none; weekly allowance 7%; the chat 75% full when this was written. Left on his
-  PC (removable; unlink `raptor-port/node_modules` junctions first): `D:/rr/u6d-266-{astra,opus}` (4.2 GB each, the
-  plan-read copies), `D:/rr/u6d-266b-{astra,opus}`, `D:/wt/u6d-dist-f5daa150a` (keep).
+- **From the coordinator (chat 269 now, after 267; his D3270):** tell it before any merge and when stopping to wait on
+  him; chat 268 builds the Traffic window's line marks from `main` in `src/ui/Modals.tsx` (AirPop) beside this batch's
+  `airEditable()` change — when `main` next comes into the batch, keep both; it asked whether bringing `main` into the
+  batch ([MSQ-BATCH-BRING-MAIN], about 105 changes behind) is this line of chats' — settled with it: NOT done here;
+  **the next chat of this branch does it**, with the merge into S2 and the batch, **and tells the coordinator the
+  moment it is done** (his D3000, the rulings pages reworded, waits on it); the three questions for him (R1, R2, F37) go
+  to the coordinator with their page link; this branch's app files: `leavewar/ui/BidPicker.tsx`, `leavewar/ui/SelectSheet.tsx`, `ui/AskCard.tsx`,
+  `ui/InputWindow.tsx`, `ui/InputsCal.tsx`, `ui/UsersJumps.tsx`, `ui/UsersPanel.tsx`, `ui/usersfilter-model.ts`.
+- **Chat 266's hand-over facts:** rulings none; skill notes 1190, 1191; weekly allowance 9%; the chat about 87% full at
+  the hand-over. Left on his PC (removable; unlink `raptor-port/node_modules` junctions first):
+  `D:/rr/u6d-266-{astra,opus}` (4.2 GB each, the plan-read copies), `D:/rr/u6d-266b-{astra,opus}`,
+  `D:/wt/u6d-dist-{f5daa150a,726729628}` (keep the last).
+- **Opening line for the next chat:** "This is chat <next free number — check main's HANDOFF.md, every open block and the
+  live chats' titles; 266 was this one, 267–269 are other chats'>. Check which model you are (Opus 5.5, high thinking, is
+  right; a fault found in the press-off code goes to a fresh Fable). List the live chats first and tell the coordinator
+  (chat 269) you have this branch. `git fetch origin`, then `git switch claude/msq-s2-u6d-252` (or
+  `git switch --no-track -c claude/msq-s2-u6d-252 origin/claude/msq-s2-u6d-252`; push by explicit refspec; check
+  `branch.claude/msq-s2-u6d-252.merge` never names main). Read HANDOFF.md, the `claude/msq-s2-u6d-252` block — chat 266's
+  part first — and do its Open list in order: the second-finger walk, the evidence sheet, the three questions for me
+  with pictures (R1, R2, F37), then the merge into S2 and the batch."
 - **Chat number (chat 260's block from here):** 260 (259 was hinted to two other chats). Branch `claude/msq-s2-u6d-252`, no upstream (push by explicit
   refspec `git push origin HEAD:refs/heads/claude/msq-s2-u6d-252`; `branch.claude/msq-s2-u6d-252.merge` must never name
   `main`). Worktree `msq-s2-u6d-252-af324b` (its `raptor-port/node_modules` a junction to `chat-226-handoff-slow-test-a20415`'s;
