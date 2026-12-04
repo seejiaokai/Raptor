@@ -166,6 +166,9 @@ if (!ONLY || ONLY === 'l9') {
       const b = dots.cloneNode(true); b.removeAttribute('data-testid'); b.textContent = frame === 'named' ? OTHER.code + ' ▾' : 'More ▾'; b.style.width = '100%'
       const lc = getComputedStyle(cl.querySelector('.lv-code') || cl)
       b.style.fontSize = lc.fontSize; b.style.fontWeight = lc.fontWeight; b.style.whiteSpace = 'nowrap'; b.style.lineHeight = 'normal'
+      // its words in the middle, on the leave buttons' one centre line (his question, 4 Dec 26: the first drawing sat
+      // them high — the ⋯ glyph's own alignment carried over; lesson 43)
+      b.style.display = 'flex'; b.style.alignItems = 'center'; b.style.justifyContent = 'center'; b.style.paddingTop = '0'; b.style.paddingBottom = '0'
       if (frame === 'named') {
         // lit with the code (D3203): the lit leave button's own ring and the other-leave kinds' colours, as draw-more.mjs b-lit
         b.classList.add('lv', 'k-care', 'lit', 'k251-lit')
