@@ -17,6 +17,7 @@ const SIZE = process.env.SIZE || 'D'
 if (process.env.PW) L.SIZES.P.opts.viewport = { width: +process.env.PW, height: 812 }
 const TAGSZ = SIZE + (process.env.PW || '')
 const { b, p } = await L.world(SIZE); p._scen = 'opts'; p.size = SIZE
+if (process.env.WB) await p.addInitScript(() => { window.__brWB = true })
 /* B rearranges the banner's pieces and nothing puts them back until the page redraws, so it is drawn LAST each time
    (v1 drew C after B, on B's pieces — its C pictures were wrong) */
 /* OPTS=now,D (chat 249, his D3224 "q2 b"): D = the 8 Nov drawing's compact rows with D3175's one sentence — Back, the
@@ -52,6 +53,12 @@ async function apply(opt) {
     document.getElementById('br-opt-css')?.remove()
     if (opt === 'now') return
     const st = document.createElement('style'); st.id = 'br-opt-css'; st.textContent = css; document.head.appendChild(st)
+    /* WB=1 (his D3228, wording B): the issued look reads "Viewing the issued AL1: read-only. It never changes." */
+    if (window.__brWB) for (const bar of document.querySelectorAll('.dprev-bar')) {
+      const ss = bar.querySelectorAll('.dprev-s'); if (!ss.length || !/issued/.test(ss[0].textContent)) continue
+      const nw = ss[0].querySelector('.dprev-nw'); if (nw) nw.textContent = ': read-only.'
+      if (ss[1]) ss[1].textContent = 'It never changes.'
+    }
     if (opt !== 'B') return
     for (const bar of document.querySelectorAll('.dprev-bar')) {
       const say = bar.querySelector(':scope > .dprev-say'); if (!say) continue
