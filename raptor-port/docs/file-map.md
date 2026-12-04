@@ -26,6 +26,10 @@ first of its candidates no lower slot has, worked out in slot order), `docs/ui-c
 `src/state/msq-signin-master-told.test.ts` (a hand-made new sign-in with the mark: refused without "Made a master
 admin", saved and told through the doors' writer; what `newSignInWas` reads it against). **Changed:**
 `src/state/acctlines.ts` (`newSignInWas`: the member's reading holds no mark), `docs/data-model.md` §11 (the Notice row).
+**A new member sign-in given a right in the same command (the Fable reader's A2). New:**
+`src/state/msq-signin-right-told.test.ts` (the writer writes the line the gate owes — saved and told, refused without
+it; a bare new sign-in still tells nothing; its Undo; a pin of the Redo as it stands). **Changed:**
+`src/state/acctlines.ts` (`tellAccess` no longer skips a new sign-in handed back unchanged).
 
 5 Dec 26 on `claude/msq-s3-bell-282` (chat A282 — the bell section, [MSQ-S3-BELL], his D2731: steps BL0 and BL1).
 **New:** `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md` (step 0, his D2728: a fresh Fable's read of
