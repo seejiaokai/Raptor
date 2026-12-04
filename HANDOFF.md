@@ -97,7 +97,36 @@ the later merge keeps both (D78).
   from the order's "walk first", because the lock is three chats away; said in the sheet, and any fix after the walk
   gets its own narrow read**; then, with the lock, the build, the walk (Opus walkers), fixes, re-walk, the full unit
   suite; the evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md`.
-- **STATE at 05:00 (clock read 04:54, the lock taken 05:00) — THE NEWEST LINE; read it first after a compaction:**
+- **STATE at 05:50 (clock read 05:39 at the walk's end) — THE NEWEST LINE; read it first after a compaction:**
+  - **This branch at `8cb3d9bd8` (pushed) = both jobs + fix round 1 merged + the walk's plan, sheet and scripts**
+    (`224f1dcdf`, the preparer's). **Gates on the fix tip, 04:58–05:18 under the lock:** build OK, 728 / 0, the full
+    unit suite 1,283 files — 20,503 passed, 0 failed. The build frozen at `D:/wt/a282-dist-7897f97c8` (the same app
+    code as this branch).
+  - **The fix round's narrow read (a fresh Opus): all seven fixes sound**; one overstated sentence in
+    `data-model.md` corrected; filed `…/briefs/2026-12-05-msq-b1-rest-282-fix1-narrow-read-opus.md`.
+  - **THE WALK, round 1, on the fixed build, 05:22–05:39 under the lock (released; the coordinator told):** six lots,
+    61 scenarios (C01–C61; the plan `…/briefs/2026-12-05-msq-b1-rest-282-scenarios-combined.md`) — **161 PASS, 0 FAIL,
+    43 RECORD, 3 NOT WALKED**, 405 pictures in `raptor-port/docs/img/handpass/2026-12-05-msq-b1-rest-282/r1/`
+    (untracked until the judge commits them). To run a lot again: from `raptor-port/`,
+    `node scripts/handpass/a282/lot3-bell-numbers.mjs --dist D:/wt/a282-dist-7897f97c8 --out <folder> [--only C47]`
+    (one script on the frozen build needs no lock; never two at once without it).
+  - **RUNNING since 05:40: the walk's judge, an Opus helper, in THIS checkout** — every RECORD and NOT WALKED opened
+    and disposed of; by hand: C47 (with eight or nine squadrons switched on the bell's list did not open on a press —
+    the app's fault or the script's?), C52 (the Show row's third button looked cut off on a desktop), C59 (where the
+    keys land after Escape), C25 ("Merlin can sign in now" on a refused save — likely the older
+    `[SAVEFAIL-SAVED-NOTE]`), C35, C61, C27 / C34 (is there any road on screen to a line about a man from another
+    squadron); the built bell beside the approved drawings; the eight starting colours in one picture; the sheet
+    filled with its `Walk:` line. It commits the sheet and the pictures, does not push. **While it runs this chat
+    edits only `HANDOFF.md`, `OUTSTANDING.md` and reference documents here.**
+  - **NEXT:** the judge's reply → the host opens the pictures it names and reproduces each finding → a fix round 2
+    only if a finding is tonight's and is no question of his (a fresh builder, red first, then a re-walk of the lots
+    it touches and the touched tests) → the sheet's reads and fixes sections filled by the host (the reads ran BEFORE
+    the walk — said in the sheet), the walk ledger's row (`raptor-port/docs/walk-ledger.md`), `[NO-ASTRA-LIST]`
+    untouched (Astra read both jobs; his coverage note is in his report) → push → the morning report (the census's
+    % done; what was built and checked; the questions — each with its picture, on one page) → `compact-ready.mjs
+    --back`, `git switch --detach`, one notification. **If time is left after the check closes (not before): the
+    Signed line's drawing for BL3, then BL4 — never at the cost of the report by 12:40.**
+- **STATE at 05:00 (clock read 04:54, the lock taken 05:00) — kept for the fix round's detail:**
   - **Every reader has reported; all four reads and both scenario lists are filed** under
     `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-rest-282-{read-astra,read-opus,read-fable,read-security,scenarios-astra,scenarios-fable}.md`
     (`6dfe14a3e`). The fresh Fable's read added: (B2, medium — PARKED for him, not built) on a bell that shows one
