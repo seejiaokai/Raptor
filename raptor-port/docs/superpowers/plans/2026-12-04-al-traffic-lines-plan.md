@@ -1,4 +1,4 @@
-# [AL-MARK-GAPS], the traffic part — each changed line marked inside the Traffic window (his D3277)
+# [AL-MARK-GAPS], the traffic part — each changed line marked inside the Traffic window (his D3278, restating D3277)
 
 Chat 268, 4 Dec 26. Drawn on the real app (iPhone WebKit 402, desktop Chromium 1536) and put to him:
 https://claude.ai/artifact/HtoiLoikgpopSF5s4k8ZUK. Built only after chat 263's banner (pull request 886) merges, from
