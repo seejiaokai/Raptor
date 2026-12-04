@@ -240,9 +240,15 @@ for(const [name,viewport] of [['phone',{width:390,height:844}],['desktop',{width
             const ok=await new Promise<boolean>(res=>{const tick=()=>{const now=performance.now();if(live().length)last=now
               if(now-last>=600)res(true);else if(now-t0>15000)res(false);else requestAnimationFrame(tick)};requestAnimationFrame(tick)})
             mo.disconnect()
-            await Promise.all(live().map(a=>a.finished))
+            /* fix round 3: the 15s cap is the whole wait — a page that never rested fails at once, and the animations
+               still running are waited for only in what is left of the 15s, so a long one fails here, not at the
+               test's own timeout */
+            if(!ok)return false
+            const left=Math.max(0,15000-(performance.now()-t0))
+            const done=await Promise.race([Promise.all(live().map(a=>a.finished)).then(()=>true),new Promise<boolean>(r=>setTimeout(()=>r(false),left))])
+            if(!done)return false
             await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
-            return ok
+            return true
           },where)
           expect(rested,'the schedule came to rest after the answer (no change and no animation for 600ms, within 15s)').toBe(true)
           const g2=await gap()
@@ -359,5 +365,39 @@ test.describe('Held by tests — desktop mixed bar',()=>{
     /* the colours the app names Blue and Red — its own blue and red counts beside the bar — never a value written here */
     expect(m.blue.bg,'the blue part is the colour of his blue count').toBe(m.blueWord)
     expect(m.red.bg,'the red part is the colour of his red count').toBe(m.redWord)
+    /* Fix round 3: every reading above is of boxes and computed styles, which stay the same when the bar is not SEEN —
+       a parent at opacity 0, a cover that lets clicks through, both colours changed with their counts. So read the
+       pixels actually painted: a screenshot of the page, drawn on a canvas in the page (no new dependency), the colour
+       read at the centre of each part and at a point of the track outside both parts (or, if the parts fill the track,
+       just above the track, on the row's own background). No colour value is written here: blue to the eye is a blue
+       channel well above the red one, red to the eye the reverse. */
+    const pts=await row.evaluate(r=>{
+      const c=(e:Element)=>{const b=e.getBoundingClientRect();return {x:b.x+b.width/2,y:b.y+b.height/2}}
+      const t=r.querySelector('.track')!.getBoundingClientRect(),red=r.querySelector('.mix-red')!.getBoundingClientRect()
+      const spare=t.right-red.right>=4
+      return {blue:c(r.querySelector('.mix-blue')!),red:c(r.querySelector('.mix-red')!),
+        bg:spare?{x:(red.right+t.right)/2,y:t.y+t.height/2}:{x:t.x+t.width/2,y:t.top-3},bgOnTrack:spare,vw:innerWidth}
+    })
+    const shot=(await page.screenshot()).toString('base64')
+    const px=await page.evaluate(async({shot,pts})=>{
+      const bin=atob(shot),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i)
+      const bmp=await createImageBitmap(new Blob([u],{type:'image/png'}))
+      const cv=document.createElement('canvas');cv.width=bmp.width;cv.height=bmp.height
+      const g=cv.getContext('2d')!;g.drawImage(bmp,0,0)
+      /* the screenshot is in device pixels: scale the page's points by its width over the viewport's */
+      const k=bmp.width/pts.vw
+      const at=(p:{x:number,y:number})=>{const d=g.getImageData(Math.round(p.x*k),Math.round(p.y*k),1,1).data;return {r:d[0],g:d[1],b:d[2]}}
+      return {blue:at(pts.blue),red:at(pts.red),bg:at(pts.bg)}
+    },{shot,pts})
+    const dist=(a:{r:number,g:number,b:number},b:{r:number,g:number,b:number})=>Math.abs(a.r-b.r)+Math.abs(a.g-b.g)+Math.abs(a.b-b.b)
+    const p=JSON.stringify({...px,bgOnTrack:pts.bgOnTrack})
+    /* margins: the app's blue has its blue channel about 160 above its red, its red its red channel about 100 above its
+       blue; 60 passes both with room and fails a grey (0), a see-through part over the track, or one hue swapped for the
+       other. Distance from the background: the two parts lie about 250+ apart from it in summed channels; 90 is far above
+       anti-aliasing noise and far below that */
+    expect(px.blue.b-px.blue.r,`the pixel at the blue part's centre is blue to the eye (${p})`).toBeGreaterThan(60)
+    expect(px.red.r-px.red.b,`the pixel at the red part's centre is red to the eye (${p})`).toBeGreaterThan(60)
+    expect(dist(px.blue,px.bg),`the blue part's pixel stands clear of the background beside it (${p})`).toBeGreaterThan(90)
+    expect(dist(px.red,px.bg),`the red part's pixel stands clear of the background beside it (${p})`).toBeGreaterThan(90)
   })
 })

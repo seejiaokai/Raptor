@@ -93,18 +93,24 @@ it('D513 — with 13 flying the control under the list reads exactly "Show all 1
   expect(html().querySelector('[data-insights-all]')?.textContent,'the Show all word, with the number of flyers').toBe('Show all 13 ↓')
 })
 it('D513 — the flying list is ordered most sorties first, a tie by callsign',()=>{
-  const [echo,bravo,zulu,yankee]=flyers(4) as [string,string,string,string]
-  /* the case's own callsigns (Astra 9, Opus F12 — no demo name leaned on; the afterEach puts the roster back): Zulu 3
-     sorties, Echo 2, Bravo 2, Yankee 1. The tied pair is the first two written, Echo first, AND Echo's hidden id sorts
-     before Bravo's (Opus F4, second read: with the tie's id order matching its callsign order, a sort that broke it by
-     id passed) — so a list kept in the order written, or broken by id, both put Echo before Bravo; only callsign puts
-     Bravo first. The guard fails loudly if the roster's id order ever turns the pair round. */
-  expect(String(echo).localeCompare(String(bravo)),"guard: Echo's id sorts before Bravo's, against their callsigns").toBeLessThan(0)
-  for(const [id,cs] of [[zulu,'Zulu'],[yankee,'Yankee'],[echo,'Echo'],[bravo,'Bravo']] as const) PEOPLE[id]!.cs=cs
-  schedWrite(SCHED_TYPES.mutate,()=>{const w=DAYS[0].waves[0]!;const one=(p:string,i:number)=>({cs:'EXTRA '+i,msn:'ACM',to:'1100',ld:'1200',aircraft:[{p,w:'',rmks:'',opts:[],area:''}]});w.formations.push(one(echo,1),one(zulu,2),one(bravo,3),one(zulu,4) as any)})
+  const five=flyers(5)
+  /* A tie of THREE (third read, both readers: with a tied pair, any tie-break that happened to reverse it — id
+     descending, last written first — passed). The case's own callsigns (Astra 9, Opus F12 — no demo name leaned on; the
+     afterEach puts the roster back). The three tied are chosen by their hidden ids, ascending, and named Echo, Bravo,
+     Charlie in that id order; their first sorties are written in that same order. So callsign order (Bravo, Charlie,
+     Echo) is neither id order up (Echo, Bravo, Charlie) nor down (Charlie, Bravo, Echo), nor the order written, nor
+     its reverse — only a tie broken by callsign gives it. Zulu flies 3, each of the three 2, Yankee 1. */
+  const [echo,bravo,charlie]=five.slice(0,3).sort((a,b)=>String(a).localeCompare(String(b))) as [string,string,string]
+  const [zulu,yankee]=five.filter(id=>![echo,bravo,charlie].includes(id)) as [string,string]
+  expect(String(echo).localeCompare(String(bravo))<0&&String(bravo).localeCompare(String(charlie))<0,"guard: the three tied men's ids run strictly up — Echo's, Bravo's, Charlie's").toBe(true)
+  for(const [id,cs] of [[zulu,'Zulu'],[yankee,'Yankee'],[echo,'Echo'],[bravo,'Bravo'],[charlie,'Charlie']] as const) PEOPLE[id]!.cs=cs
+  expect([echo,bravo,charlie,zulu,yankee].map(id=>PEOPLE[id]!.cs),'guard: the callsigns were set as intended').toEqual(['Echo','Bravo','Charlie','Zulu','Yankee'])
+  /* every sortie written here, in order: first appearances Echo, Bravo, Charlie, then Zulu, Yankee */
+  const one=(p:string,i:number)=>({cs:'VIPER '+i,msn:'ACM',to:'0900',ld:'1000',aircraft:[{p,w:'',rmks:'',opts:[],area:''}]})
+  schedWrite(SCHED_TYPES.mutate,()=>{DAYS[0].waves=[{label:'1',formations:[echo,bravo,charlie,zulu,yankee,echo,bravo,charlie,zulu,zulu].map(one)}] as any})
   const rows=loadRows(html())
-  expect(rows.map(r=>r.querySelector('.v')?.textContent),'most sorties first').toEqual(['3','2','2','1'])
-  expect(rows.map(r=>r.querySelector('.nm')?.textContent),'the tie at 2 ordered by callsign, Bravo before Echo').toEqual(['Zulu','Bravo','Echo','Yankee'])
+  expect(rows.map(r=>r.querySelector('.v')?.textContent),'most sorties first').toEqual(['3','2','2','2','1'])
+  expect(rows.map(r=>r.querySelector('.nm')?.textContent),'the tie at 2 ordered by callsign, Bravo, Charlie, Echo').toEqual(['Zulu','Bravo','Charlie','Echo','Yankee'])
 })
 it('D513 — a rostered man with no sortie is not in the flying list',()=>{
   /* the case's own callsigns (Astra 9, Opus F12): three who fly, and a fourth man on the roster who flies nothing */
