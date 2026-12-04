@@ -502,3 +502,52 @@ it('D535 — a structural replacement ends an open question: a day template appl
   expect(DAYS[0].waves.some((w:any)=>w.formations.some((x:any)=>x.rid===f.rid)),'set-up: the formation was replaced').toBe(false)
   expect(document.querySelector('.mission-role-question'),'the day replaced: the question has ended').toBeNull()
 })
+/* The rescue round (chat A279, 5 Dec 26 — Astra 6, Opus 7): a chosen role through a timing edit; an open question through
+   a crew edit on its own formation; a remarks change in another clause of the remarks */
+it('D525 — with a blue/red role chosen, a take-off time edit on the same formation keeps the answer and never asks again',async()=>{
+  const f=DAYS[0].waves[0]!.formations[0]!
+  await type('fr:0.0.0.0','DS FOR EAGLE')
+  await click(q('[data-role-side="red"]'));await settle()
+  expect(readRole(roleTarget(0,f.rid!)!.id)?.side,'set-up: Red chosen').toBe('red')
+  expect(document.querySelectorAll('.mission-role-question'),'set-up: no question open').toHaveLength(0)
+  const was=txtGet('ff:0.0.0.to')
+  await type('ff:0.0.0.to',was==='08:45'?'08:50':'08:45')
+  expect(txtGet('ff:0.0.0.to'),'set-up: the take-off time really changed').not.toBe(was)
+  expect(readRole(roleTarget(0,f.rid!)?.id??'')?.side,'a timing edit keeps the chosen answer').toBe('red')
+  expect(document.querySelectorAll('.mission-role-question'),'a timing edit never asks again').toHaveLength(0)
+})
+it('D535 — an open blue/red question stays on screen through a crew change on its own formation',async()=>{
+  const {slotVal}=await import('../engine/slots'),{PEOPLE}=await import('../engine/people')
+  const f=DAYS[0].waves[0]!.formations[0]!
+  await type('fr:0.0.0.0','DS FOR EAGLE')
+  expect(labels(),'set-up: the question is open').toEqual([`Mission role for ${f.cs}`])
+  /* a roster puck dragged onto the formation's own first seat — the Edit Schedule drag route */
+  const seat=q('#eWeek .seat[data-slot="0.0.0.0.p"]'),was=slotVal('0.0.0.0.p')
+  const src=[...document.querySelectorAll<HTMLElement>('#eRoster .rpuck[data-person]')].find(x=>!!(PEOPLE as any)[x.dataset.person!]&&!/placeholder/i.test(x.title)&&x.dataset.person!==was&&!JSON.stringify(f).includes(`"${x.dataset.person}"`))
+  expect(src,'set-up: a roster puck to drag').toBeTruthy()
+  const dt:any={data:{},effectAllowed:'',setData(k:string,v:string){this.data[k]=v},getData(k:string){return this.data[k]||''}}
+  const mk=(t:string)=>{const ev:any=new Event(t,{bubbles:true,cancelable:true});ev.dataTransfer=dt;return ev}
+  await act(async()=>{src!.dispatchEvent(mk('dragstart'));seat.dispatchEvent(mk('dragover'));seat.dispatchEvent(mk('drop'));src!.dispatchEvent(mk('dragend'))});await settle()
+  expect(slotVal('0.0.0.0.p'),'set-up: the crew of that formation really changed').toBe(src!.dataset.person)
+  expect(labels(),'a crew change on its own formation: the question is still on screen, once').toEqual([`Mission role for ${f.cs}`])
+})
+it('D525 — with a blue/red role chosen, a remarks change in another clause after // keeps the answer and never asks again',async()=>{
+  const f=DAYS[0].waves[0]!.formations[0]!
+  await type('fr:0.0.0.0','DS FOR EAGLE')
+  await click(q('[data-role-side="red"]'));await settle()
+  expect(readRole(roleTarget(0,f.rid!)!.id)?.side,'set-up: Red chosen').toBe('red')
+  await type('fr:0.0.0.0','DS FOR EAGLE // BRIEF 30 PRIOR')
+  expect(txtGet('fr:0.0.0.0'),'set-up: the remarks really changed').toBe('DS FOR EAGLE // BRIEF 30 PRIOR')
+  expect(readRole(roleTarget(0,f.rid!)?.id??'')?.side,'a change in another clause after // keeps the chosen answer').toBe('red')
+  expect(document.querySelectorAll('.mission-role-question'),'a change in another clause after // never asks again').toHaveLength(0)
+})
+it('D525 — with a blue/red role chosen, a remarks change in another clause after ; keeps the answer and never asks again',async()=>{
+  const f=DAYS[0].waves[0]!.formations[0]!
+  await type('fr:0.0.0.0','DS FOR EAGLE')
+  await click(q('[data-role-side="red"]'));await settle()
+  expect(readRole(roleTarget(0,f.rid!)!.id)?.side,'set-up: Red chosen').toBe('red')
+  await type('fr:0.0.0.0','DS FOR EAGLE; BRIEF 30 PRIOR')
+  expect(txtGet('fr:0.0.0.0'),'set-up: the remarks really changed').toBe('DS FOR EAGLE; BRIEF 30 PRIOR')
+  expect(readRole(roleTarget(0,f.rid!)?.id??'')?.side,'a change in another clause after ; keeps the chosen answer').toBe('red')
+  expect(document.querySelectorAll('.mission-role-question'),'a change in another clause after ; never asks again').toHaveLength(0)
+})

@@ -138,3 +138,15 @@ it('D517 — a Red answer counts every aircraft of the formation red, front and 
   expect(mix(p2),'aircraft 2 (no cue), front seat: red').toEqual({blue:0,red:1,unresolved:0,standby:0})
   expect(mix(w2),'aircraft 2 (no cue), back seat: red').toEqual({blue:0,red:1,unresolved:0,standby:0})
 })
+it('D523 — one unanswered role among answered blue and red ones: no split for him, his ordinary total bar',()=>{
+  const id=flyers(1)[0]!
+  /* three formations for the one man: a plain ACM (blue, automatic), an exact RED (red, automatic) and an ACM that will
+     carry a DS cue in its remarks (asks, unanswered) */
+  schedWrite(SCHED_TYPES.mutate,()=>{const w=DAYS[0].waves[0]!;const f0=w.formations[0]!;w.formations.push({...structuredClone(f0),rid:undefined,msn:'RED'},{...structuredClone(f0),rid:undefined})})
+  const row=()=>loadRows(html()).find(r=>r.querySelector('.nm')?.textContent===PEOPLE[id]!.cs)!
+  expect(row().querySelector('.mix-segments'),'set-up: with all three answered (none unanswered) his bar splits').not.toBeNull()
+  schedWrite(SCHED_TYPES.mutate,()=>{DAYS[0].waves[0]!.formations[2]!.aircraft[0]!.rmks='DS FOR VL'})
+  expect(row().querySelector('.v')?.textContent,'set-up: his total is still his three sorties').toBe('3')
+  expect(row().querySelector('.mix-segments'),'one unanswered among answered blue and red: no split').toBeNull()
+  expect(row().querySelector('.fill'),'one unanswered among answered blue and red: his ordinary total bar').not.toBeNull()
+})

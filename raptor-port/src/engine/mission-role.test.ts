@@ -72,3 +72,59 @@ it('D525 — a stored answer stops applying once the formation’s mission chang
   f.msn = 'BFM'
   expect(resolveMissionRole(f, () => ({ id, answer: record })).role, 'a new mission: the old answer no longer applies').toBe(null)
 })
+/* One written-out case for each exact mission (D518 D531), so no one of the three can drop out of a loop's list unseen. The
+   stored answer here is a VALID Blue answer for this very formation and wording — the loop case above stores one with an
+   unusable id, so an exact mission that honoured a real answer would pass it. */
+const exactWithBlue = (msn: string) => {
+  const f = formation(msn), context = missionContext(f)
+  const identity = { weekKey: '13/07/2026', dayISO: '2026-07-14', formationRid: 'r1', context }, id = encodeRoleId(identity)
+  const record = { format: 1, ...identity, contextVersion: 1, side: 'blue' as const }
+  expect(validRoleAnswer(id, record), 'set-up: the stored Blue answer is a valid one for this formation').toBe(true)
+  return resolveMissionRole(f, () => ({ id, answer: record }))
+}
+it('D518 D531 — a mission of exactly DS counts red with no question, even with a valid stored Blue answer', () => {
+  const r = exactWithBlue('DS')
+  expect(r.role, 'DS: counts red, the stored Blue answer not taken').toBe('red')
+  expect(r.conditional, 'DS: no question').toBe(false)
+})
+it('D518 D531 — a mission of exactly RED counts red with no question, even with a valid stored Blue answer', () => {
+  const r = exactWithBlue('RED')
+  expect(r.role, 'RED: counts red, the stored Blue answer not taken').toBe('red')
+  expect(r.conditional, 'RED: no question').toBe(false)
+})
+it('D518 D531 — a mission of exactly RED AIR counts red with no question, even with a valid stored Blue answer', () => {
+  const r = exactWithBlue('RED AIR')
+  expect(r.role, 'RED AIR: counts red, the stored Blue answer not taken').toBe('red')
+  expect(r.conditional, 'RED AIR: no question').toBe(false)
+})
+/* One written-out case for each mission that contains DS or red without being exactly one of the three (D518 D520 D531). */
+it('D518 D531 — a mission of DS-2 asks blue or red and is not guessed', () => {
+  const r = resolveMissionRole(formation('DS-2'))
+  expect(r.conditional, 'DS-2: asks').toBe(true)
+  expect(r.role, 'DS-2: not guessed').toBe(null)
+})
+it('D518 D531 — a mission of DS2 asks blue or red and is not guessed', () => {
+  const r = resolveMissionRole(formation('DS2'))
+  expect(r.conditional, 'DS2: asks').toBe(true)
+  expect(r.role, 'DS2: not guessed').toBe(null)
+})
+it('D518 D531 — a mission of RED AIR 2 asks blue or red and is not guessed', () => {
+  const r = resolveMissionRole(formation('RED AIR 2'))
+  expect(r.conditional, 'RED AIR 2: asks').toBe(true)
+  expect(r.role, 'RED AIR 2: not guessed').toBe(null)
+})
+it('D518 D531 — a mission of REDAIR2 asks blue or red and is not guessed', () => {
+  const r = resolveMissionRole(formation('REDAIR2'))
+  expect(r.conditional, 'REDAIR2: asks').toBe(true)
+  expect(r.role, 'REDAIR2: not guessed').toBe(null)
+})
+it('D518 D531 — a mission of RED-AIR2 asks blue or red and is not guessed', () => {
+  const r = resolveMissionRole(formation('RED-AIR2'))
+  expect(r.conditional, 'RED-AIR2: asks').toBe(true)
+  expect(r.role, 'RED-AIR2: not guessed').toBe(null)
+})
+it('D518 D531 — a mission of ACM/DS asks blue or red and is not guessed', () => {
+  const r = resolveMissionRole(formation('ACM/DS'))
+  expect(r.conditional, 'ACM/DS: asks').toBe(true)
+  expect(r.role, 'ACM/DS: not guessed').toBe(null)
+})

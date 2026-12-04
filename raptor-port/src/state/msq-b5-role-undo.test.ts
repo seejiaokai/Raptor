@@ -91,3 +91,17 @@ it('D521 D522 — blue/red tracking is each squadron\'s own: On for 142 leaves 1
   switchUnit('u149')
   expect(missionTracking(), "142 turned Off leaves 149's On as it was").toBe(true)
 })
+/* The rescue round (chat A279, 5 Dec 26 — Astra 1, Opus 2): D530's "the answer is saved" — written to the stored rows */
+it('D530 — a blue/red answer is saved: its stored row holds the side chosen', async () => {
+  const be = new MemoryBackend(); be.seed({ settings: { schema: schemaJSON(makeSchema(6, true)) } })
+  const { wb } = await boot(be)
+  setMissionTracking(true)
+  schedWrite(SCHED_TYPES.mutate, () => { DAYS.forEach(d => { d.waves = [] }); DAYS[0].waves = [{ label: '1', night: false, intimes: [], formations: [{ rid: 'role-saved', cs: 'VIPER', msn: 'ACM', to: '0900', ld: '1000', br: '0800', area: '', aircraft: [{ p: '', w: '', area: '', opts: [], rmks: 'DS FOR EAGLE' }] }] }] as any })
+  schedBaselineClean(); await postman.flush()
+  const t = roleTarget(0, 'role-saved')!
+  expect(t, 'set-up: the formation needs an answer').toBeTruthy()
+  expect(wb.get('settings', 'u142@missionrole:' + t.id), 'set-up: nothing stored before the answer').toBeNull()
+  setMissionRole(t, 'red')
+  await postman.flush()
+  expect(JSON.parse(String(wb.get('settings', 'u142@missionrole:' + t.id)))?.side, 'the answer is saved: its stored row holds Red').toBe('red')
+})

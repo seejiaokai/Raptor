@@ -255,3 +255,72 @@ describe('IN1 (D478) — the same rule with the Scheduler Board open and on the 
     setPage('editsched')
   })
 })
+/* D478, figure by figure (Astra's notes read, 7): each figure its row names — sorties, formations, hours, issues by day and
+   by type, who is not flying — held apart, so a figure that read the working copy, or stayed at the version before the
+   amendment, fails its own assertion. Each case: (a) waiting on published Tuesday, the figure has not moved; (b) once the
+   amendment goes out, it has. */
+describe('IN1 (D478) — each figure on its own: waiting moves it not, the amendment moves it', () => {
+  it('D478 — a formation cancelled on published Tuesday: the sorties and formations, for the week and for the day, move only with the amendment', () => {
+    publishDay(TUE)
+    const before = figures()
+    const f = firstFlown(TUE).f, k = f.aircraft.filter((a: any) => !a.cx).length
+    expect(k, 'set-up: the formation has aircraft that fly').toBeGreaterThan(0)
+    f.cx = true; validate()
+    expect(dayShownPendCount(TUE), 'set-up: the cancellation waits to go out').toBeGreaterThan(0)
+    const wait = figures()
+    expect(wait.sorties, "waiting: the week's sorties have not moved").toBe(before.sorties)
+    expect(wait.forms, "waiting: the week's formations have not moved").toBe(before.forms)
+    expect(wait.dayStats[TUE].ac, "waiting: Tuesday's sorties have not moved").toBe(before.dayStats[TUE].ac)
+    expect(wait.dayStats[TUE].forms, "waiting: Tuesday's formations have not moved").toBe(before.dayStats[TUE].forms)
+    amend(TUE)
+    const after = figures()
+    expect(after.sorties, "amended: the week's sorties are fewer by the formation's aircraft").toBe(before.sorties - k)
+    expect(after.forms, "amended: the week's formations are one fewer").toBe(before.forms - 1)
+    expect(after.dayStats[TUE].ac, "amended: Tuesday's sorties are fewer by the formation's aircraft").toBe(before.dayStats[TUE].ac - k)
+    expect(after.dayStats[TUE].forms, "amended: Tuesday's formations are one fewer").toBe(before.dayStats[TUE].forms - 1)
+  })
+  it('D478 — a man taken off a seat on published Tuesday: his sorties and his work hours move only with the amendment', () => {
+    publishDay(TUE)
+    const before = figures()
+    const seat = firstFlown(TUE)
+    const n = (I: any, id: string) => (I.flyers.find((x: any) => x.id === id) || { n: 0 }).n
+    const mins = (I: any, id: string) => (I.hours.find((x: any) => x.id === id) || { mins: 0 }).mins
+    setSlotVal(seat.key, ''); validate()
+    expect(dayShownPendCount(TUE), 'set-up: the change waits to go out').toBeGreaterThan(0)
+    const wait = figures()
+    expect(n(wait, seat.id), 'waiting: his sorties have not moved').toBe(n(before, seat.id))
+    expect(mins(wait, seat.id), 'waiting: his work hours have not moved').toBe(mins(before, seat.id))
+    amend(TUE)
+    const after = figures()
+    expect(n(after, seat.id), 'amended: he flies one fewer').toBe(n(before, seat.id) - 1)
+    expect(mins(after, seat.id), 'amended: he works fewer hours').toBeLessThan(mins(before, seat.id))
+  })
+  it('D478 — a warning hidden on published Tuesday: the issues, by day and by type, move only with the amendment', () => {
+    publishDay(TUE)
+    const before = figures()
+    expect(before.byType.LONGDAY, 'set-up: the week has a long work day warning').toBeGreaterThan(0)
+    toggleWarnOff(warnMuteKey(warns(TUE).find((w: any) => w.code === 'LONGDAY'))); validate()
+    expect(dayShownPendCount(TUE), 'set-up: the hide waits to go out').toBeGreaterThan(0)
+    const wait = figures()
+    expect(wait.issues, "waiting: the week's issues have not moved").toBe(before.issues)
+    expect(wait.dayStats[TUE].warns, "waiting: Tuesday's issues (by day) have not moved").toBe(before.dayStats[TUE].warns)
+    expect(wait.byType.LONGDAY, 'waiting: the long work day count (by type) has not moved').toBe(before.byType.LONGDAY)
+    amend(TUE)
+    const after = figures()
+    expect(after.issues, "amended: the week's issues are one fewer").toBe(before.issues - 1)
+    expect(after.dayStats[TUE].warns, "amended: Tuesday's issues (by day) are one fewer").toBe(before.dayStats[TUE].warns - 1)
+    expect(after.byType.LONGDAY || 0, 'amended: the long work day count (by type) is one fewer').toBe(before.byType.LONGDAY - 1)
+  })
+  it('D478 — a man not flying put on a seat on published Tuesday: he leaves the list of who is not flying only with the amendment', () => {
+    publishDay(TUE)
+    const before = figures()
+    const man = (before.idle as string[]).find(id => PEOPLE[id] && !PEOPLE[id].special)!
+    expect(man, 'set-up: someone on the roster is not flying this week').toBeTruthy()
+    const seat = firstFlown(TUE)
+    setSlotVal(seat.key, man); validate()
+    expect(dayShownPendCount(TUE), 'set-up: the change waits to go out').toBeGreaterThan(0)
+    expect(figures().idle, 'waiting: he is still listed as not flying').toContain(man)
+    amend(TUE)
+    expect(figures().idle, 'amended: he is no longer listed as not flying').not.toContain(man)
+  })
+})
