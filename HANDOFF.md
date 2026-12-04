@@ -41,33 +41,42 @@ the later merge keeps both (D78).
   red first"): the window's left edge was empty on its first resized-only placement, so it was measured at the screen's
   left edge; now set before measuring. Two browser tests red before; 107 window/banner/keys tests green; W6 re-walked,
   PASS (`…/rewalk/PC-W/only-W6/`, host opened PC-005).
-- **Code reads STARTED** (4 Dec 26, on commit 2bede20d1): exported copy `D:/rr/bof271r` (its brief `READ-BRIEF-271.md`
-  points at `BOF271-DIFF.patch`); Astra by `codex exec` → scratchpad `bof271/READ-271-astra.md` (log `astra-read.log`);
-  a fresh blind Opus helper → `bof271/READ-271-opus.md`. When both are in: each claim written as a failing test before
-  it is believed, the host reproduces it; fixes red first; a narrow fresh Opus read of the fix commit if a fix rewrites
-  logic.
-  Recorded (for the sheet, no fix asked): after a load the keys fall to the page (H4); Done after a refused name closes
-  the window, Enter leaves it open; Undo presses — Select with a typed name 2, ✕ 1, Delete 2. Not reached: K14, Astra 25's
-  round trip. Leads (not findings, to file or check): no Templates button on a day head showing a look; ALL AVAIL past
-  the foot on a phone on its side (465 vs 402); Tab after a press on banner words starts at the page top; a tap 10px
-  below the rename window lands on its foot.
-- **Then:** the code reads — brief `docs/superpowers/briefs/2026-12-04-bof271-read-brief.md`; Astra by `codex exec` on
-  an exported copy of the branch head (recipe `docs/codex-guide.md`; take out this block, the walk report and its
-  pictures' folder notes, the evidence sheet, the bof271 briefs and the questions page) and a fresh blind Opus helper on
-  the same copy, each writing `READ-271-astra.md` / `READ-271-opus.md` to the scratchpad; fixes red first (a fix round
-  gets a narrow fresh Opus read); re-walk what fixes touched; GitHub's run green on the last commit; fill the sheet
-  (`docs/handpass/2026-12-04-banner-old-finds.md` — roll-call, scenarios, findings, `Walk:` line); a walk-ledger row;
-  his look card (L7 serif name box and L5's real-iPhone tap of Done with the keyboard up, on his iPhone).
-- **Questions PUBLISHED, sent to coordinator 269, answers awaited:** https://claude.ai/artifact/CBwmunfn6HjeTwzagjqCmy
-  — B1 board banner pinned above the warnings (rec. A), B2 cyan ring on the banner's buttons (A), B3 Sunday clear of
-  the phone's AIRCREW tab (A — room after Sunday, no row narrower), B4 View-only drop-down keeps the keys + cyan (A),
-  B5–B7 the drawing check's older differences, keep as built (A). Source `docs/mock/2026-12-04-banner-old-finds/`
-  (republish from a copy under the main folder's `raptor-port/.tmp/`, which the publish tool can read). His answers are
-  rulings: record them in D3294–D3301 before building any. **B1 answered "B1 B" (relayed by 269) → D3294, look only
-  (full row in `.claude/decisions-full/design.md`, written in the backlog item, held by the scroll-back test): the
-  board's banner stays inside the Live Checks box — nothing to build.** B2–B7 awaited; next free number D3295.
-- **GitHub:** commits after "the code check's two findings" wait to be pushed while a run is in progress (the guard
-  refuses a push then). The last finished run failed only on the code check, since fixed.
+- **Code reads** (on commit 2bede20d1, exported copy `D:/rr/bof271r`, brief `READ-BRIEF-271.md` pointing at
+  `BOF271-DIFF.patch`): **the fresh blind Opus read is IN** — scratchpad `bof271/READ-271-opus.md` (copy it to
+  `docs/superpowers/briefs/2026-12-04-bof271-read-opus.md` only once Astra's is in): no fault in L1, L5, L8; F1 (low) the
+  keys also fall to the page when the look CLOSES by keyboard (Enter on the confirm, on Load with nothing to discard, on
+  Back, on Switch to this plan) — the guide's "keys back to what opened it" says the day's plans selector; F2 (low,
+  older, not reproduced) the OIL day list (`FloatWindow.tsx`) is placed without BOARD_BAR, so it may open over the
+  board's banner — both to FILE in OUTSTANDING (new items), not build unasked (F1 is the walk's H4 too). Tidiness note
+  to file with them: keepKeys on five buttons, commitName+close twice, the left clamp three times in floatwin; the
+  DraftsModal head comment still says "commits on blur/Enter"; keysBackOnBanner's name; the `!clearIn` half never runs.
+  **Astra's read still running** (`codex exec` in the background → `bof271/READ-271-astra.md`, log `astra-read.log`).
+  When in: each claim written as a failing test before it is believed, the host reproduces it; fixes red first; a
+  narrow fresh Opus read of a fix commit that rewrites logic.
+  Recorded by the walk (for the sheet): after a load the keys fall to the page (H4 = F1); Done after a refused name
+  closes the window, Enter leaves it open; Undo presses — Select with a typed name 2, ✕ 1, Delete 2. Not reached: K14,
+  Astra 25's round trip. Leads to file: no Templates button on a day head showing a look; ALL AVAIL past the foot on a
+  phone on its side (465 vs 402); Tab after a press on banner words starts at the page top; a tap 10px below the rename
+  window lands on its foot.
+- **His answers — ALL IN, recorded (look only, full rows in `.claude/decisions-full/design.md`, written in the backlog
+  item):** D3294 "B1 B" — the board's banner stays inside the Live Checks box (nothing to build; held by the scroll-back
+  test). "B2-B7 as recommended": D3295 cyan keyboard ring on the banner's Back, Load, confirm, Keep editing (never after
+  a click) — BUILD; D3296 a phone's week leaves room after Sunday so it stops clear of the AIRCREW tab, no day narrower
+  — BUILD (the picture helper's style: `@media (max-width:820px){#eWeek::after{content:'';flex:0 0 12px;pointer-events:none}}`,
+  `docs/mock/2026-12-04-banner-old-finds/pictures.md`); D3297 View-only's day drop-down keeps the keys after a keyboard
+  pick, cyan ring — BUILD (`Shell.tsx`'s `select[data-vwork]`/`[data-dver]` change handler, about line 184–200; style
+  `#vWeek select.dver:focus-visible{outline:2px solid var(--accent);outline-offset:2px}`); D3298 lemon waiting name, D3299
+  selector 20px right, D3300 taller hidden line — kept as built: mark each "kept as built by his ruling" in the drawing
+  check's scheduler-marks spec (`scripts/drawcheck/specs/sched-marks.mjs`, its unav / eye-week-desk / reset parts) and
+  name the D-number there, then re-run the drawing check (green, version E banner parts too — the walk's Astra 28).
+  Each build needs a browser test naming its ruling, red first. **Coordinator 269 was sent the file list (03-week.css,
+  09-week-responsive.css, Shell.tsx, sched-marks.mjs, lookbanner.spec.ts) — wait for its go before building.**
+  Next free number: D3301 (the last of the range).
+- **Then:** fill the sheet (`docs/handpass/2026-12-04-banner-old-finds.md` — roll-call, scenarios, findings, reads,
+  `Walk:` line); a walk-ledger row; GitHub's run green on the last commit; his look card (L7 serif name box, a real-iPhone
+  tap of Done with the keyboard up, B3 on Sunday). Questions page source `docs/mock/2026-12-04-banner-old-finds/`.
+- **GitHub:** the run on the W6 fix commit finished; later commits (D3294–D3300, this block) wait to be pushed — check no
+  run is in progress first (the guard refuses a push then).
 <!-- /now -->
 <!-- now:claude/coordinator-handoff-267 -->
 ### CHAT 267 — the coordinator of the live chats (his D3270, 4 Dec 26) — written 4 Dec 26 — verify before use
