@@ -1614,6 +1614,8 @@ sides.
 **Suggested improvement:** In the session-handoff skill, before writing "Next chat number", take the highest of: the merged handoff, every remote branch's commit subjects (`git log --all --since=7.days --format=%s | grep -o '^Chat [0-9]*'`) and the open session titles (list_sessions); a new chat re-checks the same three before naming itself.
 **Principle:** A counter shared by parallel workers must be read from every place they write, not from the one that is merged.
 
+Met again 4 Dec 26 (chat 262): the opening line named 259; by the time the chat started, 259 (a working folder's name), 260 and 261 (live chats' titles) were taken — every branch's handoff blocks said 258 was the highest, so the check read them and missed folder names and titles; another chat's message caught it. Guard proposed: the new chat names itself only after reading the live session titles (list_sessions) and the worktree folder names, and takes a number past all of them before its first write.
+
 ### Observation 1089: "Could not read main's side" was a whole-tree file limit, not main's side
 
 **Status:** OPEN

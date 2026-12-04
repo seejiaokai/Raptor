@@ -56,57 +56,89 @@ mark.new{background:#f2c87930;color:inherit;border-radius:3px;padding:0 2px;box-
 </head>
 <body>
 <main>
-<h1>New leave kinds: round 6</h1>
-<p class="sub">Marriage (MRL), maternity (MAT), no-pay maternity (NPM), shared parental (SPL) and adoption (ADL) leave. Nothing is built yet. Pictures are the real app, the new kinds drawn in. Tap a picture to see it large. <mark class="new">Highlighted: new since the last round.</mark></p>
+<h1>New leave kinds: round 7</h1>
+<p class="sub">Marriage (MRL), maternity (MAT), no-pay maternity (NPM), shared parental (SPL), adoption (ADL) and Other leave (OTL). Nothing is built yet. This round: the build plan's first four questions. Pictures are the real app, the new kinds drawn in. Tap a picture to see it large. <mark class="new">Highlighted: new since the last round.</mark></p>
 
 <section class="now">
 <h2>Look at now</h2>
-<p>All answered. Next: the design note and the build plan, checked before anything is built.</p>
-<p class="later">Answered: L1 A, the built kinds go on trust too, only LVE keeps the amber; L2 A, tracking starts per person by typing a figure; L3 A, CCL, FCL, PL, CL, MRL and SPL count working days, EL, MAT, NPM and ADL every day; L4 A, MAT, NPM and ADL cannot stand by on SC SPARE, AVALON or BB, MRL and SPL can; L5 A, every kind open to everyone; L6 A, one other-leave colour; L7 A, everyone sees the code; L8 A, the "?" card in two blocks, Other leave in the first; L9 A, an "Other leave" row with its name typed; L10 A, a "How days are counted" section in the Legend; <mark class="new">L11 A, the code OTL; L12 B, Other leave counts every day, filed around a weekend or holiday that should not count.</mark></p>
+<ol>
+<li><a href="#q1"><span class="tag">Q1</span>Should the new kinds count in "All leave taken"?</a> Recommended: A, no. Nothing you see changes either way.</li>
+<li><a href="#q2"><span class="tag">Q2</span>May an admin type a balance for Other leave?</a> Recommended: A, no Other leave box.</li>
+<li><a href="#q8"><span class="tag">Q8</span>Some demo people's older figures: tracked or on trust?</a> Recommended: A, on trust. Only the demo data is touched.</li>
+<li><a href="#q10"><span class="tag">Q10</span>May a member empty his own balance box?</a> Recommended: A, no, an admin empties it.</li>
+</ol>
+<p class="later">Still to come, in later rounds: the Balances page with six more columns on a phone (Q3), the new words (Q4), placing an Other leave (Q5), keeping its name when its days change (Q6), a figure in the More menu (Q7), two leaves on one Saturday (Q9), renaming a pending Other leave (Q11).</p>
+<p class="later">Answered before: L1 A, the built kinds go on trust too, only LVE keeps the amber; L2 A, tracking starts per person by typing a figure; L3 A, CCL, FCL, PL, CL, MRL and SPL count working days, EL, MAT, NPM and ADL every day; L4 A, MAT, NPM and ADL cannot stand by on SC SPARE, AVALON or BB, MRL and SPL can; L5 A, every kind open to everyone; L6 A, one other-leave colour; L7 A, everyone sees the code; L8 A, the "?" card in two blocks, Other leave in the first; L9 A, an "Other leave" row with its name typed; L10 A, a "How days are counted" section in the Legend; L11 A, the code OTL; L12 B, Other leave counts every day.</p>
 </section>
 
-<section class="card" id="l11">
-<h2><span class="tag">L11</span>What short code does Other leave show on the grid?<span class="newtag">New</span></h2>
-<p class="ex"><b>When:</b> Cinch (member) is on study leave on Tue 8 and Wed 9 Dec, filed as Other leave. Anyone looking at the Leave War grid reads its code in his two boxes. The name he typed, "Study leave", shows once a box is opened. I don't know how often Other leave will be filed. My guess: rarely.</p>
-<p class="ex"><b>Today:</b> Not built. Last round's drawing used OTL.</p>
-<figure><img src="img/r5-p-L9-named.png" alt="iPhone: the bid window, the More button reading OTL, Study leave typed under it (2)"><figcaption>Last round's drawing: the More button reads OTL, the name typed under it (2).</figcaption></figure>
+<section class="card" id="q1">
+<h2><span class="tag">Q1</span>Should the new kinds count in "All leave taken"?<span class="newtag">New</span></h2>
+<p class="ex"><b>When:</b> never on screen today. The app still works out one figure per person called "All leave taken": LL + OL + OIL + CCL + FCL + CL + PL, your own grouping. EL is not in it. No page has shown that figure since the Balances page replaced the old figures drawer in late October. Each kind's days show on their own in Days taken.</p>
+<p class="ex"><b>Today:</b> not built for the new kinds. Below, Days taken with the new kinds' columns drawn in (1): Echo (member) on 4 weeks of maternity leave reads 28, Ranger (member) on 4 days of Other leave reads 4.</p>
+<figure><img src="img/r7-d-taken.png" alt="Desktop: the Balances page's Days taken view, six new columns MRL to OTL after CL (1), Ranger's OTL 4, Echo's MAT 28"><figcaption>Desktop, Days taken: the six new columns (1).</figcaption></figure>
 <div class="choices">
-<label class="ch"><span class="hd"><input type="radio" name="L11" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
-<p>OTL. Three letters, as OIL, CCL and MRL are. In the grid's box it prints at their size (1).</p>
-<p class="cost">It is one letter from OIL, from OL and from OTH, the code of an Other commitment. On the grid their looks tell them apart: OIL is green, OL orange, OTH an outline, Other leave the colour CCL wears. In the change history and the bell a code is plain words, and there OTL and OIL are easier to mix up.</p>
-<figure><img src="img/r6-p-L11-A.png" alt="iPhone: the Leave War grid, Mon 7 to Fri 11 Dec, OTL boxes (1) beside OIL, OL and OTH"><figcaption>A on an iPhone: OTL (1) beside OIL, OL and an Other commitment (OTH). Mon 7 – Fri 11 Dec.</figcaption></figure></label>
-<label class="ch"><span class="hd"><input type="radio" name="L11" value="B"><span class="l">B</span></span>
-<p>OTHL. Four letters: OTH, as the app already writes "Other", then L for leave. Hard to mix up with OIL or OL.</p>
-<p class="cost">Four letters print a step smaller in the grid's box, the size ATCH prints at today (1). And it is OTH with one letter added, so it sits closer still to an Other commitment, which is not leave.</p>
-<figure><img src="img/r6-p-L11-B.png" alt="iPhone: the Leave War grid, Mon 7 to Fri 11 Dec, OTHL boxes a step smaller (1)"><figcaption>B on an iPhone: OTHL (1), a step smaller. Mon 7 – Fri 11 Dec.</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="Q1" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>Leave "All leave taken" as it is, as for EL. The new kinds' days show in their own Days taken columns (1).</p>
+<p class="cost">If that figure comes back on a page one day, Echo's 28 days of maternity leave would not be in it. I'd ask you again then.</p></label>
+<label class="ch"><span class="hd"><input type="radio" name="Q1" value="B"><span class="l">B</span></span>
+<p>Add MRL, MAT, NPM, SPL, ADL and Other leave to it.</p>
+<p class="cost">Nothing you see changes now. If the figure comes back on a page, Echo's would sit 28 days above everyone whose year was LL and OL only.</p></label>
 </div>
-<p class="later">Or name another code.</p>
 </section>
 
-<section class="card" id="l12">
-<h2><span class="tag">L12</span>Does Other leave count weekends and public holidays?<span class="newtag">New</span></h2>
-<p class="ex"><b>When:</b> Ranger (member) takes study leave from Fri 11 to Mon 14 Dec, filed as Other leave. The app counts its days, and that count is what an admin reads as his days taken.</p>
-<p class="ex"><b>Today:</b> Not built. Under A or B, Other leave joins that group in the Legend's "How days are counted", which you approved last round (L10).</p>
+<section class="card" id="q2">
+<h2><span class="tag">Q2</span>May an admin type a balance for Other leave?<span class="newtag">New</span></h2>
+<p class="ex"><b>When:</b> Saber (admin) types each person's figures on the Balances page from the official leave app, on 1 Jan and whenever a figure changes. Other leave has no fixed meaning: its name is typed each time, "Study leave" one month, "Exam leave" the next.</p>
+<p class="ex"><b>Today:</b> not built. You ruled every new kind is on trust, tracked for a person only once an admin types a figure in his box (L2).</p>
 <div class="choices">
-<label class="ch"><span class="hd"><input type="radio" name="L12" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
-<p>Working days only. Weekends and public holidays are not counted, as for LL and most leave. Ranger's study leave counts 2 days, Friday and Monday. OTL joins the Legend's first group (1).</p>
-<p class="cost">A leave that officially counts every day would show too few: Ranger's 2 where it should be 4.</p>
-<figure><img src="img/r6-p-L12-A.png" alt="iPhone: the Legend's How days are counted, OTL in the working-days group (1)"><figcaption>A on an iPhone: OTL in the working-days group (1).</figcaption></figure></label>
-<label class="ch"><span class="hd"><input type="radio" name="L12" value="B"><span class="l">B</span></span>
-<p>Every day. Weekends and public holidays are counted too, as you ruled for EL, MAT, NPM and ADL. Ranger's study leave counts 4 days. OTL joins the second group (1).</p>
-<p class="cost">Most leave counts working days. One that does would show too many: Ranger's 4 where it should be 2.</p>
-<figure><img src="img/r6-p-L12-B.png" alt="iPhone: the Legend's How days are counted, OTL in the every-day group (1)"><figcaption>B on an iPhone: OTL in the every-day group (1).</figcaption></figure></label>
-<label class="ch"><span class="hd"><input type="radio" name="L12" value="C"><span class="l">C</span></span>
-<p>The person filing decides, leave by leave. Under the name box, one tick: "Count weekends and public holidays" (1). Unticked, it counts working days. Ticked, every day. Ranger's study leave counts 2 unticked, 4 ticked.</p>
-<p class="cost">One more thing to fill in, and to get wrong. The person on leave sets his own count. One code would count two ways, so the grid's box can't tell anyone which, and the Legend needs a third line for OTL instead of a place in a group. A bigger build: how a leave counts becomes a choice on each leave filed, not one rule for the kind.</p>
-<figure><img src="img/r6-p-L12-C.png" alt="iPhone: the bid window, Other leave picked, Study leave typed, and an unticked box Count weekends and public holidays (1)"><figcaption>C on an iPhone: the tick under the name (1). Drawn on Saber's one-day leave.</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="Q2" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>No Other leave box. The Balances page gets MRL, MAT, NPM, SPL and ADL (1). Other leave's days show in Days taken only: Ranger's 4 in Q1's picture.</p>
+<p class="cost">An admin cannot have the app track anyone's Other leave.</p>
+<figure><img src="img/r7-d-Q2-A.png" alt="Desktop: the Balances page, five new empty boxes MRL, MAT, NPM, SPL, ADL after CL (1)"><figcaption>A, desktop: five new boxes (1), no OTL.</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="Q2" value="B"><span class="l">B</span></span>
+<p>An Other leave box like the others (1). A figure typed in it tracks Other leave for that person.</p>
+<p class="cost">One figure covers every Other leave he files, whatever its name: his study leave and his exam leave come off the same balance. One more column, on a phone too.</p>
+<figure><img src="img/r7-d-Q2-B.png" alt="Desktop: the Balances page, six new empty boxes, the last one OTL (1)"><figcaption>B, desktop: an OTL box after ADL (1).</figcaption></figure></label>
 </div>
-<p class="later">If you pick C, I'll draw next: the Legend's line for OTL, the same tick in the Inputs page's window, and whether an admin may change a member's tick. Drawn with OTL. Whichever code you pick in L11 takes its place.</p>
+<p class="later">How the page fits these columns on a phone is a later question (Q3), drawn for both answers.</p>
+</section>
+
+<section class="card" id="q8">
+<h2><span class="tag">Q8</span>Some demo people's older figures: tracked or on trust?<span class="newtag">New</span></h2>
+<p class="ex"><b>When:</b> never in real use. When the squadron moves onto TALON, an admin types each person's figures on the Balances page, and a typed figure always tracks that kind. But a few demo people's CCL, FCL, PL and EL figures are stored an older way, from before the Balances page, and were never typed. Drifter's CCL 5 is one (1). Ranger's figures were typed (2).</p>
+<p class="ex"><b>Today:</b> those older figures count as typed. That was my reading when the Balances page was built, never checked with you.</p>
+<div class="choices">
+<label class="ch"><span class="hd"><input type="radio" name="Q8" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>They count as on trust. Drifter's CCL box shows plain and empty (1), as for any kind nobody typed. Ranger's stay (2). LVE keeps its older figures, as today. Emptying a box then always puts that kind back on trust.</p>
+<p class="cost">A few demo figures disappear until someone types them.</p>
+<figure><img src="img/r7-d-Q8-A.png" alt="Desktop: the Balances page, Drifter's CCL box plain and empty (1), Ranger's five typed figures (2)"><figcaption>A, desktop: Drifter's CCL empty (1), Ranger's kept (2).</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="Q8" value="B"><span class="l">B</span></span>
+<p>They count as typed, as today. Drifter's CCL still reads 5 (1) and is tracked.</p>
+<p class="cost">Emptying Drifter's CCL box would do nothing: the old 5 would stay, because it was never typed in the box.</p>
+<figure><img src="img/r7-d-Q8-today.png" alt="Desktop: the Balances page today, Drifter's CCL 5 (1), Ranger's five typed figures (2)"><figcaption>B, desktop, as today: Drifter's CCL 5 (1), Ranger's (2).</figcaption></figure></label>
+</div>
+</section>
+
+<section class="card" id="q10">
+<h2><span class="tag">Q10</span>May a member empty his own balance box?<span class="newtag">New</span></h2>
+<p class="ex"><b>When:</b> the Balances are unlocked, so members may type their own figures, as today. Saber (admin) typed 5 for Ranger's CCL, so the app tracks it. Ranger (member) opens the Balances page on his phone and empties his CCL box. Rarely.</p>
+<p class="ex"><b>Today:</b> emptying any box is refused with "Type a figure", and the 5 stays. A's picture is the real app doing that.</p>
+<div class="choices">
+<label class="ch"><span class="hd"><input type="radio" name="Q10" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>No. Emptying a box is an admin's (1). Ranger may still type a new figure. Emptying undoes Saber's choice to track his CCL, and takes his CCL figure off the Approvals list.</p>
+<p class="cost">A member who wants his figure gone asks an admin. The refusal's words come with the other new words (Q4).</p>
+<figure><img src="img/r7-p-Q10-A.png" alt="iPhone: the Balances page as Ranger, his CCL box with 5 and the words Type a figure under it (1)"><figcaption>A, iPhone: the box refuses, the 5 stays (1). Today's real words.</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="Q10" value="B"><span class="l">B</span></span>
+<p>Yes, as he may type it. The box goes plain and empty (1): CCL is on trust for Ranger again. Saber sees it in the change history.</p>
+<p class="cost">Ranger turns off his own below-zero question for CCL. He can already do much the same by typing a large figure.</p>
+<figure><img src="img/r7-p-Q10-B.png" alt="iPhone: the Balances page as Ranger, his CCL box plain and empty (1)"><figcaption>B, iPhone: his CCL box emptied (1).</figcaption></figure></label>
+</div>
 </section>
 </main>
 
 
-<div class="reply"><span>Your reply:</span><code id="out">L11 A · L12 A</code><button type="button" id="copy">Copy</button></div>
+
+<div class="reply"><span>Your reply:</span><code id="out">Q1 A · Q2 A · Q8 A · Q10 A</code><button type="button" id="copy">Copy</button></div>
 
 <div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, large"><img id="zimg" src="" alt="The picture, large"></div>
 <button type="button" id="zoomx">Close</button>
