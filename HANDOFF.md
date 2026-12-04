@@ -21,6 +21,27 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/squadron-switch-filter-clear-0b5a3c -->
+### THE NIGHT OF 5 DEC 26 (chat A278, /overnight 12, MEDIUM, from 00:43 MPST — ends ~12:40)
+- After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change;
+  note the compaction here with its time, read from the clock (`date`). Compactions: none yet.
+- **His go, read at source** in C280's transcript (5 Dec, ~00:45): *"help me tell them that they are overnight 12 low /
+  actually medium"*, after C280 put this chat's night to him: (1) bring main (pull request 895) into the batch, then
+  into this branch, keeping both sides, telling C280 when the batch is pushed (A282 then does NOT bring main in);
+  (2) Admin → Users (D3315) end to end — walk, blind reads, fixes red first and re-walked, evidence sheet, his look page;
+  (3) draw D3316's other pages (Inputs, Quals, Logic, Balances, the schedule's search boxes) before and after, for his
+  yes/no — BUILD NONE. Park every question; merge nothing into main; the checks lock one run at a time (281 holds it
+  first, ~1.5 h from 00:42).
+- **Jobs, order and checks:** (1) a fresh Opus helper in its own worktree on D: (`D:/wt/a278-batch`, detached at the
+  batch's tip — the batch's local branch is checked out in `Raptor-msq`), `git merge --no-ff origin/main`, the rulings
+  merge by `backlog-archive.mjs --rulings --merge`, conflicts both sides kept, the touched tests and the build, pushed
+  to `refs/heads/claude/msq-b1-screens-135` by explicit refspec; then this branch merges the batch. ~1 h. (2) WALK tier
+  (a control's changed behaviour; the order's checklist first): roll-call; scenarios by Astra and a fresh blind Fable;
+  a Sonnet/Opus walker on a frozen build of this branch, phone and desktop, `SW_AFTER=1`; code reads by Astra and a fresh
+  blind Opus; fixes red first, re-walk; evidence sheet `raptor-port/docs/handpass/2026-12-05-users-switch-clears.md`;
+  his look page. ~4–5 h. (3) a drawing helper on the frozen build `D:/wt/a278-dist-c9bfd9e7e` (no new build), one page
+  of five pages' before and after, the plan's two readings with them. ~2 h, alongside (2)'s waits.
+- **Questions waiting for him:** none yet.
+
 ### CHAT A278 — 4 DEC 26 (Opus 5.5, high) — [USERS-SWITCH-CLEARS-FILTER] (his D3293) DRAWN, two readings put to him; NOT BUILT — verify before use
 - **Branch** `claude/squadron-switch-filter-clear-0b5a3c`, cut from the batch `claude/msq-b1-screens-135` at `c9bfd9e7e`
   (no upstream; push by explicit refspec), worktree `.claude/worktrees/interesting-nobel-e5e636` (its `raptor-port/node_modules`
