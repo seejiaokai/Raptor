@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { chromium, expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
 import { go, login } from './app'
 
@@ -530,6 +530,103 @@ test("D3297: View-only Sched's day drop-down keeps the keys after a keyboard pic
   expect((await ringOf(page)).cyan, "its ring the app's cyan").toBe(true)
   await page.keyboard.press('ArrowUp')
   await expect.poll(() => page.locator(sel).inputValue(), 'a second arrow moves it back').toBe(v0)
+})
+/* the fix read of 4 Dec 26 (F1, F2): View-only's day carries one drop-down — on a published day the issued / working one
+   (`data-vwork`), on a day not yet published that has plans the plans one (`data-dver`) — and D3297 is "the day's
+   version drop-down": both keep the keys after a pick BY THE KEYS; a pick by the mouse is left as it was (the keys not
+   put back) */
+async function viewWithPlans(page: Page) {
+  await page.setViewportSize(DESK)
+  await login(page, 'a')
+  await go(page, 'editsched')
+  await page.evaluate(() => { const w = window as any; w.draftDup(0); w.afterSchedMutate() })
+  await go(page, 'viewsched')
+  const sel = '#vWeek select[data-dver="0"]'
+  await page.waitForSelector(sel, { state: 'visible' })
+  return sel
+}
+const holds = (page: Page, sel: string) => page.evaluate((s) => document.activeElement === document.querySelector(s), sel)
+test("D3297: View-only Sched's plans drop-down (a day not yet published) keeps the keys after a keyboard pick too", async ({ page }) => {
+  const sel = await viewWithPlans(page)
+  await page.locator(sel).focus()
+  const v0 = await page.locator(sel).inputValue()
+  /* the live plan is the list's last choice, so the first arrow goes up */
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(() => page.locator(sel).inputValue(), 'the pick took').not.toBe(v0)
+  await expect.poll(() => holds(page, sel), 'the keys stay on the redrawn drop-down').toBe(true)
+  expect((await ringOf(page)).cyan, "its ring the app's cyan").toBe(true)
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(() => page.locator(sel).inputValue(), 'a second arrow moves it back').toBe(v0)
+})
+for (const kind of ['vwork', 'dver'] as const) {
+  test(`D3297: a MOUSE pick on View-only's ${kind === 'vwork' ? 'issued / working' : 'plans'} drop-down is left as it was — the keys not put back`, async ({ page }) => {
+    let sel: string
+    if (kind === 'dver') sel = await viewWithPlans(page)
+    else {
+      await page.setViewportSize(DESK)
+      await login(page, 'a')
+      await go(page, 'editsched')
+      await page.evaluate(() => { const w = window as any; const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; w.setDayApproved(0, true); w.txtSet('dn:0.0', 'A CHANGE NOT YET PUBLISHED'); w.afterSchedMutate() })
+      await go(page, 'viewsched')
+      sel = '#vWeek select[data-vwork="0"]'
+      await page.waitForSelector(sel, { state: 'visible' })
+    }
+    const b = (await page.locator(sel).boundingBox())!
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
+    const opts = await page.locator(`${sel} option`).evaluateAll(os => os.map(o => (o as HTMLOptionElement).value))
+    const v0 = await page.locator(sel).inputValue()
+    await page.locator(sel).selectOption(opts.find(v => v !== v0)!)
+    await expect.poll(() => page.locator(sel).inputValue(), 'the pick took').not.toBe(v0)
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+    expect(await holds(page, sel), 'a mouse pick: the redrawn drop-down not given the keys').toBe(false)
+  })
+}
+/* the fix read's F3: D3296's room after Sunday is exact where the page's scroll bar floats (a phone, a tablet); in a
+   narrow desktop window with a scroll bar that takes room, the week is narrower than the screen, so the room ran past
+   Sunday's resting place — crossing back a week landed there and Sunday hopped onto its place as the glide's copies came
+   off. The cross back lands on Sunday's own resting place, as Monday's always did ([WEEK-SWIPE-CROSS]). */
+test.describe('D3296 narrow desktop', () => {
+  test("D3296: in a narrow desktop window crossing back a week lands Sunday where it then rests — no hop", async ({ baseURL }) => {
+    /* a test browser hides its scroll bars by default; a Windows PC's take room, so this one shows them */
+    const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
+    const context = await browser.newContext({ baseURL, viewport: { width: 800, height: 700 }, hasTouch: true, isMobile: false })
+    const page = await context.newPage()
+    try {
+    await login(page, 'a')
+    await go(page, 'editsched')
+    await page.waitForSelector('#eWeek section.day[data-day="6"]', { state: 'attached' })
+    const bar = await page.evaluate(() => innerWidth - document.documentElement.clientWidth)
+    expect(bar, 'the premise: a scroll bar that takes room').toBeGreaterThan(0)
+    const cdp = await context.newCDPSession(page)
+    await page.evaluate(() => { const w = document.getElementById('eWeek')!; w.style.scrollBehavior = 'auto'; w.scrollLeft = 0; w.style.scrollBehavior = '' })
+    await page.waitForTimeout(300)
+    const from = await page.evaluate(() => (window as any).CURWEEK)
+    await page.evaluate(() => {
+      const w = window as any; w.__s = []
+      const tick = () => {
+        const s = document.querySelector('#eWeek .day[data-day="6"]')
+        const copies = [...document.body.children].some(c => (c as HTMLElement).style.position === 'fixed' && c.classList.contains('week'))
+        w.__s.push(copies || !s ? null : Math.round(s.getBoundingClientRect().left))
+        if (w.__s.length < 300) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 80, y: 430, id: 1 }] })
+    for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 80 + 22 * i, y: 430, id: 1 }] }); await page.waitForTimeout(16) }
+    await page.waitForTimeout(60)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.waitForFunction(w => (window as any).CURWEEK !== w, from, { timeout: 3000 })
+    await page.waitForFunction(() => ![...document.body.children].some(c => (c as HTMLElement).style.position === 'fixed' && c.classList.contains('week')), undefined, { timeout: 3000 })
+    await page.waitForTimeout(600)
+    const s: (number | null)[] = await page.evaluate(() => (window as any).__s)
+    const live = s.filter((x): x is number => x != null)
+    const rest = live[live.length - 1]
+    /* from the first frame the real Sunday shows again after the copies are off, it never moves */
+    const firstAfter = s.lastIndexOf(null) + 1
+    const after = [...new Set(s.slice(firstAfter).filter(x => x != null))]
+    expect(after, `Sunday never moves once the copies are off (rests at ${rest}px)`).toHaveLength(1)
+    } finally { await browser.close() }
+  })
 })
 test.describe('D3296 phone', () => {
   test.use({ hasTouch: true, isMobile: true })

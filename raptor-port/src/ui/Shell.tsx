@@ -177,19 +177,32 @@ export function Shell() {
   /* one delegated click listener, exactly as the reference wires it — plus
      the sign-off change listener and right-click-to-clear */
   useEffect(() => {
+    /* his D3297 (4 Dec 26, [BANNER-OLD-FINDS]): View-only's day drop-down — on a published day the issued / working one
+       (`data-vwork`), on a day not yet published that has plans the plans one (`data-dver`) — keeps the keys after a
+       pick made BY THE KEYS: the pick redraws the day and the drop-down with it, so the new one is given the keys and a
+       second arrow moves on. Read before the redraw. A pick by mouse or finger is left as it was — no keys put back (the
+       fix read's F2). Which drove the pick is the last press before it: a key, or a pointer — the browser's own
+       `:focus-visible` cannot say, as Chromium counts a clicked drop-down as the keys' (measured 4 Dec 26). */
+    let byKeys = false
+    const keyed = () => { byKeys = true }, pointed = () => { byKeys = false }
+    const keysBack = (el: HTMLSelectElement, attr: string) => {
+      if (!byKeys || document.activeElement !== el || !el.closest('#vWeek')) return () => {}
+      const key = el.getAttribute(attr)
+      return () => requestAnimationFrame(() => (document.querySelector(`#vWeek select[${attr}="${key}"]`) as HTMLElement | null)?.focus({ preventScroll: true }))
+    }
     const onChange = (e: Event) => {
       /* the per-day version dropdown lives in the same string-built day head as
          the sign-off selects, so it routes through the same document listener.
          Pure view state — no histPush: previewing is looking, not editing. */
       const dv = (e.target as HTMLElement).closest('select[data-dver]') as HTMLSelectElement | null
       if (dv) {
-        const v = dv.value
+        const v = dv.value, back = keysBack(dv, 'data-dver')
         /* every option value is now a STRING the resolver understands: a verId
            (`iso#seq`, incl the Original `iso#0`) or a 'd:<id>' draft preview.
            'live' clears the preview; everything else is kept verbatim (P2-04 —
            no numeric coercion of a verId). */
         setDayPreview(+dv.dataset.dver!, v === 'live' ? null : v)
-        notify(); return
+        notify(); back(); return
       }
       /* the view page's issued-vs-working picker on a PUBLISHED day (owner,
          15 Aug 26) — its own attribute and its own VWORK state, never DPREV,
@@ -197,12 +210,9 @@ export function Shell() {
          Same no-histPush reasoning: choosing what to look at is not an edit. */
       const vw = (e.target as HTMLElement).closest('select[data-vwork]') as HTMLSelectElement | null
       if (vw) {
-        /* his D3297 (4 Dec 26, [BANNER-OLD-FINDS]): the day redraws and the drop-down with it — the keys stay on the
-           new one, so a second arrow moves on (a mouse pick left the keys there too) */
-        const had = document.activeElement === vw, key = vw.dataset.vwork!
-        toggleViewWork(+key, vw.value === 'working')
-        notify()
-        if (had) requestAnimationFrame(() => (document.querySelector(`#vWeek select[data-vwork="${key}"]`) as HTMLElement | null)?.focus())
+        const back = keysBack(vw, 'data-vwork')   // his D3297: see keysBack above
+        toggleViewWork(+vw.dataset.vwork!, vw.value === 'working')
+        notify(); back()
         return
       }
       const sel = (e.target as HTMLElement).closest('select[data-sign]') as HTMLSelectElement | null
@@ -267,6 +277,8 @@ export function Shell() {
     document.addEventListener('keydown', routeKeyDown)
     document.addEventListener('keydown', routeOpenKey)
     document.addEventListener('keydown', routeMenuKey)
+    document.addEventListener('keydown', keyed, true)
+    document.addEventListener('pointerdown', pointed, true)
     const dragOff = initDrag()
     const panOff = initPan()
     return () => {
@@ -280,6 +292,8 @@ export function Shell() {
       document.removeEventListener('keydown', routeOpenKey)
       document.removeEventListener('keydown', routeMenuKey)
       document.removeEventListener('focusin', routeFocusIn)
+      document.removeEventListener('keydown', keyed, true)
+      document.removeEventListener('pointerdown', pointed, true)
       dragOff()
     }
   }, [])

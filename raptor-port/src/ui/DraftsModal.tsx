@@ -77,7 +77,7 @@ export function DraftsModal() {
      allowed to move them), and each button commits the name itself as its press ENDS, before its own work — the order
      the blur gave, one rename one undo step. Escape still drops a half-typed name; a press on the shade still commits. */
   const keepKeys = (e: React.MouseEvent) => e.preventDefault()   // on each button of the window
-  /* sayBoth — L5's own fault (Astra's code read, 4 Dec 26): Select and Delete plan say a note of their own ("Monday is
+  /* BOTH NOTES SAID — L5's own fault (Astra's code read, 4 Dec 26): Select and Delete plan say a note of their own ("Monday is
      now …", "… plan deleted"), and the note is one line whose words are replaced — so a name the rename refused, put in
      by the same press, lost its "why" at once and the name stayed as it was unexplained. Each runs inside HOOKS.toastBatch,
      which says every note of the press as one line, the refusal first. Done, ✕ and a tab say nothing of their own. */
@@ -143,7 +143,7 @@ export function DraftsModal() {
         <div className="modal-foot">
           <button className="abtn danger" style={{ marginRight: 'auto' }} disabled={!t || isLive} onMouseDown={keepKeys}
             title={isLive ? 'This plan is the live day — switch to another plan first' : 'Delete this plan'}
-            onClick={() => HOOKS.toastBatch(() => {   // both notes said: see `sayBoth` above
+            onClick={() => HOOKS.toastBatch(() => {   // see BOTH NOTES SAID above
               if (!t) return
               commitName()   // L5 above: what the blur did as the press began
               /* [ARCH-STACK] follow-up #1 (row F): route the delete through a
@@ -173,7 +173,7 @@ export function DraftsModal() {
             })}>Delete plan</button>
           <button className="abtn" disabled={!t || isLive} onMouseDown={keepKeys}
             title={isLive ? 'Already the live day' : 'Make this plan the live day'}
-            onClick={() => HOOKS.toastBatch(() => {   // both notes said: see `sayBoth` above
+            onClick={() => HOOKS.toastBatch(() => {   // see BOTH NOTES SAID above
               commitName()   // L5 above: what the blur did as the press began
               const listWas = OILLIST
               if (!t || !switchDraft(di, t.id)) return
