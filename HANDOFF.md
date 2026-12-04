@@ -50,7 +50,14 @@ the later merge keeps both (D78).
   board's banner — both to FILE in OUTSTANDING (new items), not build unasked (F1 is the walk's H4 too). Tidiness note
   to file with them: keepKeys on five buttons, commitName+close twice, the left clamp three times in floatwin; the
   DraftsModal head comment still says "commits on blur/Enter"; keysBackOnBanner's name; the `!clearIn` half never runs.
-  **Astra's read still running** (`codex exec` in the background → `bof271/READ-271-astra.md`, log `astra-read.log`).
+  **Both reads IN** — copied to `docs/superpowers/briefs/2026-12-04-bof271-read-{astra,opus}.md`. **Astra: one finding,
+  medium, NEXT TO FIX RED FIRST:** in the rename window, a refused name (empty, or another plan's) then ONE press of
+  Select or Delete plan — the refusal toast is replaced in the same click by the switch / delete toast, so he never sees
+  why the name stayed (the old blur commit painted it a moment first). Fix (Astra's): wrap each of Select's and Delete's
+  whole click handler (commitName + its own work) in the existing `HOOKS.toastBatch`, so both messages show; browser
+  tests for duplicate and empty names then Select / Delete, asserting the final visible toast holds the refusal; a valid
+  rename-then-Select still saves once, switches once, Undo/Redo right. Astra also: the held-Enter test's description
+  overstates (separate presses, not a key repeat) — reword it, or add a real repeat case.
   When in: each claim written as a failing test before it is believed, the host reproduces it; fixes red first; a
   narrow fresh Opus read of a fix commit that rewrites logic.
   Recorded by the walk (for the sheet): after a load the keys fall to the page (H4 = F1); Done after a refused name
