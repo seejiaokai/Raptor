@@ -44,6 +44,9 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
    device's presses while the first is held, could leave a device dead after one lost let-go. */
 /* every question card: this file's, and the input window's own ✕ card */
 const QUESTION_CARD = '.askcard, .inped-xask'
+/* a question that BLOCKS, standing in front of the form and of every card: the OIL question, the upchit summary, the
+   medical clash, the document ask (the input window's `sheets`) */
+const BLOCKING_QUESTION = '.upconf-pop'
 /* what a press makes after its down */
 const REST = ['pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'auxclick', 'dblclick', 'contextmenu'] as const
 const TAIL_MS = 400
@@ -159,6 +162,14 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
          scenario design's Fable 36, chat 253; asked before the twin, so it is never taken for this card's double-click's
          second half — the fixes' re-read, GPT-6 Astra 2, chat 260) */
       if (t instanceof Element && t.closest(QUESTION_CARD)) { cancelRef.current?.(); return }
+      /* (…and a press on a BLOCKING QUESTION standing in front of this card is that question's, the same way: this card
+         goes as its Cancel and the press goes on to the answer it landed on — his D3287, "the first click on the OIL
+         question that Add opens picks its answer". The input window sets its OWN cards down as such a question opens;
+         a card of another window — the opened day's "Delete this input?", raised by the Delete key, the keys then moved
+         to the window's Add — it cannot reach, and that card ate the first press on "Yes" (the read's GPT-6 Astra F1 /
+         fresh Opus F1, chat 275). Never a question this card stands INSIDE: a press there, off the card, is still a
+         press off it) */
+      if (t instanceof Element) { const q = t.closest(BLOCKING_QUESTION); if (q && !q.contains(c)) { cancelRef.current?.(); return } }
       e.stopPropagation()
       if (e.cancelable) e.preventDefault()
       swallowRest(e.pointerId)

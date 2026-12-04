@@ -740,15 +740,17 @@ export function InputEditor() {
      [SYNC-INTEG]); a plain click/Enter must pass FALSE, never React's event
      object — see the bindings below (SYNC-002). */
   const save = (skipDoc = false) => {
-    /* held across his squadron change: the band over the window says why, and nothing is saved (above) */
-    if (held || undecided()) return
     /* PRESSING ADD CLOSES "CLOSE IT AND LOSE THEM?" AT ONCE (his D3287, 4 Dec 26 — question F37's A: "You chose to add, so
        that question is over"). Reached by the keyboard only — the ✕ card up, the keys moved to Add (or Save) and Enter: a
        mouse press on Add with the card up is a press off the card, which only closes it (D3286). Before this the OIL
        question opened in front with the card still up behind it, and the first press on its "Yes" was that card's
-       "Keep editing" and nothing else. Whatever the save does next — saved, asked about, refused — the card is answered.
-       Pinned by inpwin-add-closes-xcard.test.tsx. */
+       "Keep editing" and nothing else. Whatever the save does next — saved, asked about, refused — the card is answered:
+       THE FIRST LINE, ahead of every return (the read's GPT-6 Astra F2 / fresh Opus F2, chat 275 — it stood under the
+       two returns below, so a Save refused for a field changed behind the window, "Choose which to keep first", or
+       from a held window, left the card up). Pinned by inpwin-add-closes-xcard.test.tsx. */
     setEscAsk(false)
+    /* held across his squadron change: the band over the window says why, and nothing is saved (above) */
+    if (held || undecided()) return
     /* A NEW INPUT WITH NO DATE PICKED IS REFUSED FIRST, in the List's own old sentence (D729 — V1: the List's "+ Input"
        opens this window with no date). Before every question: the OIL and the medical questions below would otherwise
        be asked about a day nobody chose (a blank date reads as the loaded week's Monday — engine fmt). */
