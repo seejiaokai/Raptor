@@ -40,11 +40,23 @@ const spot = (page, within, card, kind) => page.evaluate(([within, card, kind]) 
   return null
 }, [within, card, kind])
 async function pressPoint(page, tap, p) { if (tap) await page.touchscreen.tap(p.x, p.y); else await page.mouse.click(p.x, p.y); await sleep(tap ? 650 : 250) }
+/* v2 (chat 256): `sel` one selector or a list, the first whose middle is not covered — on a phone the card can lie over the
+   neighbour (C2's SANS chip under "Delete Relay?"), and v1's press then landed on the card itself. `onIt` says the press
+   really met the neighbour; a press that did not is not this way's test (checked below). */
 async function pressSel(page, tap, sel) {
-  const b = await page.locator(sel).filter({ visible: true }).first().boundingBox()
-  if (!b) return null
-  const p = { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2) }
-  await pressPoint(page, tap, p); return p
+  for (const s of [].concat(sel)) {
+    const p = await page.evaluate(s => {
+      const e = [...document.querySelectorAll(s)].find(x => { const r = x.getBoundingClientRect(); return r.width > 0 && r.height > 0 })
+      if (!e) return null
+      e.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      const r = e.getBoundingClientRect(), x = Math.round(r.left + r.width / 2), y = Math.round(r.top + r.height / 2)
+      const h = document.elementFromPoint(x, y)
+      return { x, y, onIt: !!h && e.contains(h), sel: s }
+    }, s)
+    if (!p || !p.onIt) continue
+    await pressPoint(page, tap, p); return p
+  }
+  return { onIt: false, tried: [].concat(sel) }
 }
 /* the three presses off the card, each after `raise()` (which must leave the card up); `stays` the window or sheet that must
    stay; `after` checks the Cancel's effect, returning [ok, what was seen] */
@@ -53,7 +65,7 @@ async function offThree(id, size, page, tap, { raise, card, within, neighbour, n
     await raise(); await sleep(300)
     if (!(await up(page, card))) { check(id, `${size} ${way}: premise — the card is up`, false, null); continue }
     let where
-    if (way === 'a-neighbour') where = await pressSel(page, tap, neighbour)
+    if (way === 'a-neighbour') { where = await pressSel(page, tap, neighbour); if (!where.onIt) { check(id, `${size} ${way}: premise — a neighbour not under the card to press`, false, where); continue } }
     else {
       const p = await spot(page, within, card, way === 'b-empty' ? 'empty' : 'behind')
       if (!p) { L.notWalked(id, `${size} ${way}: no free place to press found`); continue }
@@ -185,22 +197,38 @@ async function dragSel(page, tap, pid, from, to) {
   await sleep(900); await page.locator('[data-testid="select-sheet"]').waitFor({ timeout: 5000 })
 }
 const SHEET = '.bidsheet[role="dialog"]', SEL = '[data-testid="select-sheet"]', PO = '[data-testid="postout-sheet"]'
-const lwP = (page, pid) => page.evaluate(pid => { const s = window.__lw && window.__lw.getState ? window.__lw.getState() : null; const p = s && s.people.find(x => x.id === pid); return p ? { to: p.to, poOutcome: p.poOutcome } : null }, pid)
+/* the man's posting AS SAVED (chat 256): his Leave War profile row, `raptor:leavewar/<squadron>@profile:<pid>` — `post.to`
+   the post-out date, `post.poOutcome` which posting. v1 read `window.__lw`, which the built app does not expose, so every
+   read came back null and C1–C3's "nothing saved" passed hollow (chat 253's block, Open 1). null = no profile row found —
+   never taken as "nothing saved": each `after` below needs the row first. */
+const lwP = (page, pid) => page.evaluate(pid => {
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i)
+    if (!k || !k.startsWith('raptor:leavewar/') || !k.endsWith(`@profile:${pid}`)) continue
+    try { const v = JSON.parse(localStorage.getItem(k)); const p = v && (v.post || v); return { to: p.to ?? null, poOutcome: p.poOutcome ?? null } } catch { }
+  }
+  return null
+}, pid)
 const pressed = (page, sel) => page.locator(sel).filter({ visible: true }).first().getAttribute('aria-pressed').catch(() => null)
 
 /* ============================================================ C1 — the one-day sheet's Post out, Delete chosen: "Delete <name>?" */
 if (want('C1')) for (const size of ['desktop', 'phone']) {
   const id = 'C1', PID = 'wolf', ISO = '2026-11-20', { page, tap } = await L.session(size)
   await lwOpen(page, ISO)
+  /* v2: what is saved of him before anything is pressed (no profile row yet, or one with no post-out date) — "nothing saved"
+     is that, unchanged; the reader itself is proved on C2, where a saved posting shows up in it */
+  const before = await lwP(page, PID)
+  check(id, `${size} premise: no posting saved for him before`, !before?.to, before)
   const raise = async () => {
     if (!(await n(page, `${SHEET} [data-testid="po-confirm"]`))) { await tapCell(page, tap, PID, ISO); await lwPress(page, tap, `${SHEET} [data-testid="bid-more"]`); await lwPress(page, tap, '[data-testid="bid-postout"]') }
     if ((await pressed(page, `${SHEET} [data-testid="po-delete"]`)) !== 'true') await lwPress(page, tap, `${SHEET} [data-testid="po-delete"]`)
     await lwPress(page, tap, `${SHEET} [data-testid="po-confirm"]`)
   }
+  const NBS = ['po-sans', 'po-overseas', 'po-none'].map(t => `${SHEET} [data-testid="${t}"]`)
   await offThree(id, size, page, tap, {
     raise, card: 'po-delete-ask', within: SHEET,
-    neighbour: `${SHEET} [data-testid="po-sans"]`, neighbourDid: async () => (await pressed(page, `${SHEET} [data-testid="po-sans"]`)) === 'true',
-    after: async () => { const p = await lwP(page, PID); const d = await pressed(page, `${SHEET} [data-testid="po-delete"]`); return [!p?.to && d === 'true', { p, deleteStillPicked: d }] },
+    neighbour: NBS, neighbourDid: async () => { for (const s of NBS) if ((await pressed(page, s)) === 'true') return true; return false },
+    after: async () => { const p = await lwP(page, PID); const d = await pressed(page, `${SHEET} [data-testid="po-delete"]`); return [JSON.stringify(p) === JSON.stringify(before) && d === 'true', { p, deleteStillPicked: d }] },
   })
   await page.context().close()
 }
@@ -209,17 +237,18 @@ if (want('C1')) for (const size of ['desktop', 'phone']) {
 if (want('C3')) for (const size of ['desktop', 'phone']) {
   const id = 'C3', PID = 'stuff', A = '2026-11-18', B = '2026-11-20', { page, tap } = await L.session(size)
   await lwOpen(page, A)
+  const before = await lwP(page, PID)
+  check(id, `${size} premise: no posting saved for him before`, !before?.to, before)
   const raise = async () => {
     if (!(await n(page, `${SEL} [data-testid="sel-po-confirm"]`))) { if (!(await n(page, SEL))) await dragSel(page, tap, PID, A, B); await lwPress(page, tap, `${SEL} [data-testid="sel-more"]`); await lwPress(page, tap, '[data-testid="sel-postout"]') }
     if ((await pressed(page, `${SEL} [data-testid="sel-po-delete"]`)) !== 'true') await lwPress(page, tap, `${SEL} [data-testid="sel-po-delete"]`)
     await lwPress(page, tap, `${SEL} [data-testid="sel-po-confirm"]`)
   }
-  const other = await page.evaluate(s => { const b = [...document.querySelectorAll(`${s} [data-testid^="sel-po-"]`)].find(x => /sans/i.test(x.dataset.testid)); return b ? b.dataset.testid : null }, SEL).catch(() => null)
-  const NB = `${SEL} [data-testid="${other || 'sel-po-sans'}"]`
+  const NBS = ['sel-po-sans', 'sel-po-overseas', 'sel-po-none'].map(t => `${SEL} [data-testid="${t}"]`)
   await offThree(id, size, page, tap, {
     raise, card: 'sel-po-delete-ask', within: SEL,
-    neighbour: NB, neighbourDid: async () => (await pressed(page, NB)) === 'true',
-    after: async () => { const p = await lwP(page, PID); const d = await pressed(page, `${SEL} [data-testid="sel-po-delete"]`); return [!p?.to && d === 'true', { p, deleteStillPicked: d }] },
+    neighbour: NBS, neighbourDid: async () => { for (const s of NBS) if ((await pressed(page, s)) === 'true') return true; return false },
+    after: async () => { const p = await lwP(page, PID); const d = await pressed(page, `${SEL} [data-testid="sel-po-delete"]`); return [JSON.stringify(p) === JSON.stringify(before) && d === 'true', { p, deleteStillPicked: d }] },
   })
   await page.context().close()
 }
@@ -232,24 +261,39 @@ if (want('C2')) for (const size of ['desktop', 'phone']) {
   if ((await pressed(page, `${SHEET} [data-testid="po-overseas"]`)) !== 'true') await lwPress(page, tap, `${SHEET} [data-testid="po-overseas"]`)
   await lwPress(page, tap, `${SHEET} [data-testid="po-confirm"]`); await sleep(500)
   const was = await lwP(page, PID)
-  note(id, `${size}: the posting set: ${JSON.stringify(was)}`)
+  check(id, `${size} premise: the Overseas posting saved (the reader is not hollow)`, !!was?.to && was?.poOutcome === 'overseas', was)
   const sheet = async () => { if (!(await n(page, PO))) { await tapCell(page, tap, PID, ISO); await page.locator(PO).waitFor({ timeout: 5000 }) } }
   const CHIP = `${PO} [data-testid="postout-delete"]`
+  /* the neighbours: a chip that would save another posting, or Undo post out — the first not under the card; any of them
+     pressed through would change what is saved */
+  const NBS = ['postout-sans', 'postout-none', 'postout-undo'].map(t => `${PO} [data-testid="${t}"]`)
+  const changedFrom = async ref => JSON.stringify(await lwP(page, PID)) !== JSON.stringify(ref)
   await offThree(id, size, page, tap, {
     raise: async () => { await sheet(); await lwPress(page, tap, CHIP) }, card: 'postout-delete-ask', within: PO,
-    neighbour: `${PO} [data-testid="postout-sans"]`, neighbourDid: async () => (await lwP(page, PID))?.poOutcome === 'sans',
-    after: async () => { const p = await lwP(page, PID); return [p?.poOutcome === was?.poOutcome && p?.to === was?.to, p] },
+    neighbour: NBS, neighbourDid: () => changedFrom(was),
+    after: async () => { const p = await lwP(page, PID); return [!!p && p.poOutcome === was?.poOutcome && p.to === was?.to, p] },
   })
   /* the date moved to today: its card hangs from the date box; a press off it puts the date back, as Cancel does */
   const NOW = await page.evaluate(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })
-  const BOX = `${PO} [data-testid="postout-date"]`
-  await sheet(); await lwPress(page, tap, CHIP); await lwPress(page, tap, '[data-testid="postout-delete-go"]'); await sleep(400)
+  /* v1 made the Delete on 20 Nov — already past, so it ran at once and deleted him, and the sheet could not reopen (chat
+     253's block, Open 1). v2 (chat 256): the Overseas posting's date moved to 20 Dec first (still to come), THEN made a
+     Delete — it waits for its date, and its date moved to today asks "Delete <him> now?" */
+  /* saved, `to` is his LAST day — the day before the PO from date the box shows (v2's first run: PO from 20 Dec saved 19 Dec) */
+  const LATER = '2026-12-20', LAST = '2026-12-19', BOX = `${PO} [data-testid="postout-date"]`
+  /* the sheet for part two: his time ends 20 Dec, so a day after it (22 Dec) opens the Posted out sheet */
+  const sheet2 = async () => { if (!(await n(page, PO))) { await lwOpen(page, '2026-12-22'); await tapCell(page, tap, PID, '2026-12-22'); await page.locator(PO).waitFor({ timeout: 5000 }) } }
+  await sheet(); await lwPress(page, tap, BOX)
+  if (!(await n(page, `[data-testid="dcal-day-${LATER}"]`))) await lwPress(page, tap, '[data-testid="dcal-next"]')
+  await lwPress(page, tap, `[data-testid="dcal-day-${LATER}"]`); await sleep(400)
+  const moved = await lwP(page, PID)
+  check(id, `${size} premise: the posting's date moved to ${LATER}, still Overseas`, moved?.to === LAST && moved?.poOutcome === 'overseas', moved)
+  await sheet2(); await lwPress(page, tap, CHIP); await lwPress(page, tap, '[data-testid="postout-delete-go"]'); await sleep(400)
   const del = await lwP(page, PID)
-  note(id, `${size}: now a Delete posting: ${JSON.stringify(del)}`)
+  check(id, `${size} premise: now a Delete posting dated ${LATER}, waiting for its date (he is still there)`, del?.to === LAST && del?.poOutcome === 'delete', del)
   await offThree(`${id}d`, size, page, tap, {
-    raise: async () => { await sheet(); await lwPress(page, tap, BOX); await lwPress(page, tap, `[data-testid="dcal-day-${NOW}"]`) }, card: 'postout-delete-ask', within: PO,
-    neighbour: `${PO} [data-testid="postout-sans"]`, neighbourDid: async () => (await lwP(page, PID))?.poOutcome === 'sans',
-    after: async () => { const p = await lwP(page, PID); const box = await L.text(page, BOX); return [p?.to === del?.to && p?.poOutcome === 'delete' && /20 Nov/.test(box || ''), { p, box }] },
+    raise: async () => { await sheet2(); await lwPress(page, tap, BOX); await lwPress(page, tap, `[data-testid="dcal-day-${NOW}"]`) }, card: 'postout-delete-ask', within: PO,
+    neighbour: NBS, neighbourDid: () => changedFrom(del),
+    after: async () => { const p = await lwP(page, PID); const box = await L.text(page, BOX); return [!!p && p.to === LAST && p.poOutcome === 'delete' && /20 Dec/.test(box || ''), { p, box }] },
   })
   await page.context().close()
 }
