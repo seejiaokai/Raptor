@@ -25,7 +25,8 @@ the later merge keeps both (D78).
 - **Where:** branch `claude/banner-old-finds-271`, own folder `C:/Users/User/projects/Raptor-bof271` (a lean copy; its
   `raptor-port/node_modules` is a junction to the main folder's — unlink with `cmd /c rmdir`, never delete through it);
   pull request 895; `main` brought in 4 Dec 26. Rulings range D3294–D3301 (D3294–D3300 used, D3301 free). Coordinator:
-  C269 (told the full file list, including what went past the Shell.tsx scope it first cleared).
+  C280 (from 5 Dec 26; its board has 895 ready for his look — C269, before it, was told the full file list, including
+  what went past the Shell.tsx scope it first cleared). Merge lock: tell C280 before taking it.
 - **Built, red first:** L1 (`interactions.ts` — a keyboard press of Load that arms puts the keys on Keep editing, the safe
   answer, design guide §2; the backlog's "confirm" was a builder's reading — told to him), L5 (`DraftsModal.tsx` — one
   press of any button; Select and Delete plan say a refused name's note with their own, Astra's finding), L8 and W6
