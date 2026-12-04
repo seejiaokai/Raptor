@@ -39,6 +39,7 @@ shape now carries the slot); `docs/data-schema.md` and `docs/data-model.md` (§U
 its gate rule, `docs/ui-contracts.md` the colours. **The builder's report** of BL0 and BL1, for the walkers and the
 readers — what was built and not, every test and how it was seen failing, the roll-call list, the questions for him:
 `docs/superpowers/briefs/2026-12-05-msq-s3-bl0-bl1-build-report.md`.
+**The ONE FULL check of both jobs on `claude/msq-b1-rest-282` (chat A282):** the walk plan `docs/superpowers/briefs/2026-12-05-msq-b1-rest-282-scenarios-combined.md` (Astra's and Fable's lists combined, C01–C61), the sheet `docs/handpass/2026-12-05-msq-b1-rest-282.md`, and the walk scripts `scripts/handpass/a282/` — `a282-lib.mjs` (the lot library: `--base`, `--out`, `--dist`, `--only`; a fresh profile a lot; the doors that make the world) and `lot1-signin-line.mjs`, `lot2-savefail.mjs`, `lot3-bell-numbers.mjs`, `lot4-colours-show.mjs`, `lot5-measure.mjs`, `lot6-plain-round.mjs`; pictures `docs/img/handpass/2026-12-05-msq-b1-rest-282/`.
 
 4–5 Dec 26 on `claude/msq-s2-u6d-252` (chats 253, 256, 260 — his D3305 and D3225: a jump from another Admin page lets go
 of Filter ticks hiding its whole group; a press off a question card is its Cancel, [ASKCARD-TAP-OUTSIDE]). **New:**
