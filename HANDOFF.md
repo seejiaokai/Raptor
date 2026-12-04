@@ -64,8 +64,8 @@ the later merge keeps both (D78).
   his PC, removable: `D:/wt/u6d-dist-e202bbe45`, `D:/wt/u6d-dist-327af2e35` (keep both until the batch's look), the
   readers' copies `D:/rr/u6d275-astra`, `D:/rr/u6d275-opus` (UNLINK `raptor-port/node_modules` in the opus copy
   before removing it — a junction).
-- **Opening line for the next chat:** "This is chat <next free number — check main's HANDOFF.md, every open block and
-  the live chats' titles; 275 was this one>. You should be the latest Fable, high thinking (the change is in the
+- **Opening line for the next chat (the coordinator's number and range, chat 269, 4 Dec):** "This is chat 277 (your
+  ruling range is D3291–D3293, from the coordinator). You should be the latest Fable, high thinking (the change is in the
   press-off code) — check with get_session and say so if not. List the live chats first and tell the coordinator (chat
   269) you have this branch. `git fetch origin`; work in the worktree `.claude/worktrees/docs-pictures-234-0d3687`
   (never switch the main folder) on `claude/msq-s2-u6d-252` (push by explicit refspec; `branch.claude/msq-s2-u6d-252.merge`
