@@ -1336,6 +1336,7 @@ sides.
 **Issue:** The owner opened two chats minutes apart. Both were told "166". The two-squadron chat already held 166 in its commits, so both new chats moved on, and both claimed 167 within the same minute, each from its own search of commits and handoff blocks. Neither could see the other's claim, because a claim lives only in a chat's first reply until it commits. The second clash was caught only because the owner sent a screenshot of the other chat.
 **Suggested improvement:** In the session-handoff skill's opening line and the handoff head's "Before acting on a block": a chat's number counts as taken once another open chat can see it. Read the session titles (`list_sessions` shows "… chat 166" titles) as well as commits; set this chat's title to its number as the first act (`set_session_title`), before any long read, so the next chat's search finds it.
 **Principle:** A "next free number" read from committed history is unsafe when two writers start at once: the claim has to be published where the other writer looks, before it is used.
+Met again 4 Dec 26: chat 258 (opened as "255"; 255 and 256 were live). It read the titles, took 257 and set its title first — and the Documents-pictures chat, opened the same minute, did the same; neither title was set when the other looked. Found forty minutes later from a cross-chat message, after both had committed as 257. Guard to propose: right after setting its own title a chat lists the titles once more, and if another live chat now shows the same number, the one whose title was set later takes the next and says so before its first commit.
 
 ### Observation 1054: A reader's "the approved page shows…" is checked against the page before its claim is believed
 
@@ -2462,3 +2463,29 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** A merge on 2 Dec committed three of git's conflict-mark lines inside a rulings table (around two rows both sides had added). The table still parsed row by row, so the document check, the rulings tool and the hosted run all passed, and the marks sat on the main branch for two days until the next merge of that file tripped over them. Both rows had survived only by luck.
 **Suggested improvement:** The document check fails on any line starting with `<<<<<<< `, `=======` alone, or `>>>>>>> ` in a tracked Markdown or script file outside fenced code, naming file and line; the merge-settling script refuses to finish while any remain.
 **Principle:** A check that reads a file record by record skips what is not a record; leftover merge marks need their own explicit test.
+
+### Observation 1182: A new case for a slow test suite is run by itself before the whole suite
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 258, the document check's self-test (about twelve minutes a run) after two blind reads added cases; numbered past 1181, the highest on any branch (open branches write this log too).
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** adding a case to an existing suite that is slow to run
+
+**Issue:** Eleven cases were added to a suite that takes twelve minutes and the whole suite was started at once. One new case was wrong in its own fixture (a one-letter item name the reader under test never accepts), so the run ended 385 pass, 1 miss, and a second twelve-minute run was needed for a clean result. The fixes themselves had been checked by a ten-second direct probe; the new suite cases had not.
+**Suggested improvement:** In the red-green step, where the suite takes minutes: run each new case, or the expression it compares, by itself first (a filter flag, or a small probe importing the same function) and see it fail for the right reason and then pass; start the whole suite once, after that.
+**Principle:** Check a new test in isolation before paying for the full run; a wrong fixture costs the same as a real failure.
+
+### Observation 1189: Two branches that merge cleanly can still break a shared size limit together
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 259, one reworded line on a page with a hard byte limit, while another open branch added a line to the same page; numbered past 1188, the highest on any branch (open branches write this log too).
+**Skill:** New skill candidate: parallel-branch overlap check
+**Type:** open-source
+**Phase/Area:** answering "does your change touch mine?" between two open branches
+
+**Issue:** Another chat asked whether its new line on a shared page touched this branch's reworded line. The lines sat in different sections and a trial merge was clean, so by text there was no overlap. Measured, the page stood 2 bytes under its hard limit on that branch and 266 under on this one: merged together they came 36 bytes over, and only the check on whichever merged second would have said so. It was found because the sizes were measured as well as the text merged; the other branch shortened its line before either merged.
+**Suggested improvement:** In the overlap check between two open branches, add after the trial merge: for every file both branches change that has a budget (a byte or line ceiling, a count, a quota), add both branches' growth to the base and compare the sum with the limit; say which branch carries the cut before either merges.
+**Principle:** A clean merge proves the texts do not collide, not that their sum fits; check shared budgets by adding the deltas.

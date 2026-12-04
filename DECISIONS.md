@@ -5,13 +5,13 @@ written down — the work absorbing a ruling is not the record keeping it (the s
 
 **How the rulings are kept — by RELEVANCE, not all at once (D136, D137, 24 Sep 26), and as ONE LINE each (D390,
 28 Sep 26).** Every ruling is ONE short line — its number, its date, the rule as it stands — in ONE area file under
-`.claude/rules/decisions/` (in an area converted to a page — its file marked `<!-- shape: page -->`, D1735, D1943, D1944, D1947 — a statement of it, its steps below), and ONE full row (his words, the readings, where it lives), kept whole in the same-named
+`.claude/rules/decisions/` (in an area converted to a page — its file marked `<!-- shape: page -->`, D1735, D1943, D1944, D1947 — a statement of it, its steps below; a look-only design choice is kept in its job's backlog item and plan instead, D3241, D3243, its paragraph below), and ONE full row (his words, the readings, where it lives), kept whole in the same-named
 file under `.claude/decisions-full/`, which is never loaded by itself and is SEARCHED — open a ruling's full row
 before acting on its detail or asking him about it (`grep -h '^| D38 |' .claude/decisions-full/*.md`). How we work
 loads in EVERY session; each other area's file loads BY ITSELF the moment a session reads a file in that area (the
 paths at the top of the file). **This file is the front door:** the map below says which file carries which D-number,
 so a pointer like "DECISIONS.md D38" still lands. Nothing is ever deleted, and no live ruling ever leaves the list
-(D136): the only rows that leave are rulings REPLACED by a later one or RESTATED IN FULL by one (D971), and one-off permissions once SPENT — they go to
+(D136): the only rows that leave are rulings REPLACED by a later one or RESTATED IN FULL by one (D971 — since D3244 the usual way a new ruling changes an old one), and one-off permissions once SPENT — they go to
 `DECISIONS-ARCHIVE.md`, never loaded, and SEARCHED before telling him anything is undecided.
 
 **Recording a ruling — the moment he says it, BEFORE the work it implies** (full rule: `.claude/rules/record-decisions.md`; the misses
@@ -27,13 +27,18 @@ that made it: `raptor-port/docs/guide-full.md` §Write his rulings down at the m
    code, its tests, the app's own rule text) and says where, or "not checked"; in the home cell backticks are for files
    only, and a backlog item is written "filed as [ID]" in plain words — never `OUTSTANDING.md` in backticks as a home:
    the gate then requires that file to name the ruling, the item leaves at the archive, and the move is refused.
-2. **If it wholly REPLACES an earlier ruling — or RESTATES IN FULL everything the earlier one still requires (D971,
-   17 Oct 26; one fresh reader checks each such pair before it moves)** — start the cell right after the date in that earlier ruling's FULL row
-   (in `.claude/decisions-full/`) with `**REPLACED BY D<n> (<date>).**`; **a one-off permission, once used**, with
-   `**SPENT <date> — <what used it>.**` — after reading that row sentence by sentence: every "if", "until" or "still" in
-   it must be carried by a live ruling, or it stays live. A ruling changed only IN PART — or one whose open point a
-   later ruling ANSWERS — stays live and says so in its FULL row's fourth cell, "what it means" (`**— NARROWED <date> BY
-   D<n>: …**`, `**— ANSWERED <date> BY D<n>: …**`), and its short line is rewritten to state the rule as it now stands.
+2. **If it CHANGES an earlier ruling — wholly or in part — write the new row to state the whole rule as it now stands,
+   everything the earlier one still requires included, so the earlier one leaves for the archive and the pages cite only
+   the newest (D3244, 4 Dec 26 — D971's route, now the usual way; nothing is deleted: the archive is searched).** Start
+   the cell right after the date in that earlier ruling's FULL row (in `.claude/decisions-full/`) with
+   `**REPLACED BY D<n> (<date>).**` — after reading that row sentence by sentence: every "if", "until" or "still" in it
+   must be carried by a live ruling, or it stays live; **one fresh reader checks each such pair before it moves, that
+   nothing the old one still required is lost.** **A one-off permission, once used**, is marked
+   `**SPENT <date> — <what used it>.**`, its row read the same way. A point the earlier ruling still requires that
+   the new row lacks is first written into the new row; the earlier one stays live only while such a point is carried by
+   no live ruling — and so does one whose open point a later ruling only ANSWERS — saying so in its FULL row's fourth
+   cell, "what it means" (`**— NARROWED <date> BY D<n>: …**`, `**— ANSWERED <date> BY D<n>: …**`), and its short line,
+   or on a page every line that states it, citing both, is rewritten to state the rule as it now stands.
    **Either way, fix what the old ruling left behind in the same change — the documents, the app (file the build), the
    lists (D201; `record-decisions.md`).**
 3. **Run `node raptor-port/scripts/backlog-archive.mjs --rulings`** — it moves each new full row to the full-text file
@@ -47,15 +52,29 @@ that made it: `raptor-port/docs/guide-full.md` §Write his rulings down at the m
 it works now, each rule stated once with its rulings cited after it). Both routes stand until the last area converts;
 the command reads each file's marker. 1. **Write the full row at the top of the table in the area's full-text file**
 (`.claude/decisions-full/<area>.md`), as step 1 says; a page holds no rows (one left on the page is moved there by
-step 3). 2. **State it on the page:** rewrite the line it changes, citing its number beside the number it changes, or
+step 3). 2. **State it on the page** (a look-only design choice is not — its paragraph below)**:** rewrite the line it changes,
+citing its number in place of a ruling it replaces (the usual way, D3244) or beside one it only narrows, or
 add a bullet under the section it belongs to (a general ruling of the rules diet, the database step, an overnight run or compaction: state it in full in `raptor-port/docs/how-we-work-when-needed.md` and cite it on the page's line for that section, rewording that line to state the rule itself where it binds work done outside that section's moment — D2460) — at least four words, and two for each number cited, at most 600
 characters, in ordinary letters; a ruling it replaces is marked in its full row as step 2 says, and every line citing
 that one is rewritten. 3. **Run the same command:** it writes no short line and keeps the map from the full-text file;
-until the page states every live ruling with the rulings that change it — and cites no replaced ruling and no number
+until the page states every live ruling with the rulings that change it (a look-only choice aside: its item must name it) — and cites no replaced ruling and no number
 that is no ruling — it writes nothing and prints each edit owed, by page, line and section. `--move-rows` into a page
 drops the ruling's short line; out of one, it makes the short line from the full row's first bold sentence (or
 `--short-text`) and prints the page lines that state the ruling, to move. During a merge, `--merge` takes a page whole from
 the side that has it, writes the other side's new rows to the full-text file, lists what the side still in short lines changed under PLACE ON THE PAGE (never written), and stops where both sides edited the same page line.
+
+**A look-only design choice — kept off the pages (D3241, D3243, 4 Dec 26).** How ONE screen looks, for one piece of
+work — a size, a place, a word, a count ("File 1 of 1 with no arrows", "the arrows 44 wide") — is not stated on a page.
+Its full row is written as step 1 says, its last cell opening `Look only: [ITEM-ID]` — that work's backlog item — then
+its plan, if it has one, in backticks; the choice is written, with its D-number, in that item and that plan, where the
+chat that builds, plans or reviews the work reads it. Who may do what, what is saved or recorded and how every screen
+behaves ("a member may still change the files on his approved leave", "Remove always asks first") are rules and go on
+the page; so does anything a fresh model would get wrong untold, and one in doubt. A choice that changes a rule a page
+states is still cited on that page's line. **A build is finished only when a test holds each such choice and names its
+ruling:** the gate takes the item while it is in the backlog and, once it has left, only a test naming the number — so
+the item cannot be archived before. **Any chat that changes or checks a screen first opens that screen's job item and
+plan and searches the full rows for the screen.** The lines already on the pages for work not yet built stay as they
+are until [RULES-PAGES-TIGHTEN]'s second part moves them.
 
 **A reading — what a word of his covers, or a case his words do not name, that a person would see — is his to settle,
 whoever meets it: drawing, wording, building, reading or walking.** It is never built on, drawn as settled or folded

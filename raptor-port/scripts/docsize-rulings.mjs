@@ -186,6 +186,30 @@ export function testNamer(root) {
   let hay = null
   return id => { if (hay === null) hay = testFiles(root).map(f => readFileSync(f, 'utf8')).join('\n'); return namesId(id, hay) }
 }
+/* A LOOK-ONLY DESIGN CHOICE, KEPT OFF THE PAGES (owner, D3241 as D3243 tightens it — 4 Dec 26; plan
+   raptor-port/docs/superpowers/plans/2026-12-04-rules-homes-plan.md). How ONE screen looks — a size, a place, a word, a
+   count — for one piece of work is not a standing rule, so no page need state it: its full row's last cell OPENS
+   "Look only: [ITEM-ID]", naming that work's backlog item. The check moves, it does not go (D3243): while the item is in
+   the backlog it must name the ruling's number — a plan the row names is held by the homes check, a new row's Markdown
+   home having to mention its number — and once the item has left, a test must name the ruling, found by the one test
+   finder above: "a build is finished only when each such choice is held by a test that names its ruling". Whether a
+   choice is ONLY a look is the recorder's and the reader's to judge, never this check's: who may do what, what is saved
+   or recorded and how every screen behaves are rules and go on the page, and one in doubt goes there too. */
+export const LOOK_ONLY = /^Look only:\s*\[([A-Z][A-Z0-9-]+)\]/
+export const lookItemOf = cells => (LOOK_ONLY.exec(cells[cells.length - 1] || '') || [])[1] || null
+/* the backlog's items, id -> the item's own text: from its "### [ID]" heading to the next heading of its level or above
+   — so a number in another item, in the priority list or after the items names nothing here. Read as a page's body is
+   (bodyOf): a code block of either fence and an HTML comment are blanked, so a number in an example, or in a comment
+   nobody sees, names nothing (Astra's read, finding 1) */
+export function itemTexts(text) {
+  const out = new Map()
+  let cur = null
+  for (const { t } of bodyOf(text)) {
+    if (/^#{1,3}\s/.test(t)) { const m = /^### \[([A-Z][A-Z0-9-]+)\]/.exec(t); cur = m ? m[1] : null; if (cur && !out.has(cur)) out.set(cur, []) }
+    if (cur) out.get(cur).push(t)
+  }
+  return new Map([...out].map(([id, lines]) => [id, lines.join('\n')]))
+}
 /* a statement's length, in characters — "one statement a bullet"; the detail stays in the full rows (plan §5) */
 export const STATEMENT_MAX = 600
 /* a range "D36–D41" cites each ruling in it; a wider span is read as its two ends (a typo must not cite a thousand) */
@@ -409,7 +433,13 @@ export const sectionAt = (text, line) => (sectionsOf(text).filter(s => s.line < 
 /* THE TRIAL (D1941): `namedByTest` (id -> whether a test names it, testNamer above) lets a page carrying TRIAL_MARK name a
    live ruling of its own area on its "Built, held by tests" bullet instead of stating it. A number there that no test
    names, or that is another area's, is a debt: { kind: 'built', f, line, d, why: 'untested' | 'area' }. */
-export function pageDebts(sources, live, archived, namedByTest) {
+/* A LOOK-ONLY CHOICE (D3241, D3243 — LOOK_ONLY above): `itemOf` (item id -> the item's text while it is in the backlog,
+   else nothing) lets a live ruling whose row opens its last cell "Look only: [ITEM]" stand without a page line. It owes
+   { kind: 'look', d, area, item, why: 'item' } while the item is in the backlog and does not name it — a test is not
+   enough then, the work being unbuilt — and { …, why: 'gone' } once the item has left and no test names it. A caller that
+   passes no `itemOf` reads no backlog, and the mark counts for nothing. Every other check stands: a line that states a
+   ruling such a choice changes still cites it (the change marks), so a page never goes stale behind one. */
+export function pageDebts(sources, live, archived, namedByTest, itemOf) {
   const out = [], stated = new Set(), pointed = new Map(), pages = new Set(sources.filter(s => s.area).map(s => s.area))
   for (const { f, text, homes } of sources) for (const s of statementsOf(text)) {
     if (s.kind === 'bullet' && BUILT_LINE.test(s.text) && homes.size && isTrialPage(text)) {
@@ -435,7 +465,21 @@ export function pageDebts(sources, live, archived, namedByTest) {
     for (const d of s.cites) { const by = archived.has(d) && REPLACED_BY.exec(archived.get(d)[2] || ''); if (by) out.push({ kind: 'stale', f, line: s.line, d, by: by[1] }) }
     for (const d of s.named) if (!live.has(d) && !archived.has(d)) out.push({ kind: 'none', f, line: s.line, d })
   }
-  for (const [d, r] of live) if (pages.has(r.area) && !stated.has(d) && !isRetired(cellsOf(r.line))) out.push({ kind: 'unstated', d, area: r.area, at: pointed.get(d)?.at, why: pointed.get(d)?.why })
+  for (const [d, r] of live) {
+    const cells = cellsOf(r.line)
+    if (!pages.has(r.area) || isRetired(cells)) continue
+    const item = itemOf ? lookItemOf(cells) : null
+    if (item) {
+      const text = itemOf(item)
+      /* the item NAMES the number: written out on one of its lines, outside a code span — a range that only spans it
+         names nothing, and a line is read by itself, so a stray backtick lines away hides nothing (the fresh Opus
+         reader, findings 4 and 5) */
+      if (text != null) { if (!text.split('\n').some(l => citesIn(l).named.has(d))) out.push({ kind: 'look', d, area: r.area, item, why: 'item' }) }
+      else if (!namedByTest || !namedByTest(d)) out.push({ kind: 'look', d, area: r.area, item, why: 'gone' })
+      continue
+    }
+    if (!stated.has(d)) out.push({ kind: 'unstated', d, area: r.area, at: pointed.get(d)?.at, why: pointed.get(d)?.why })
+  }
   return out
 }
 

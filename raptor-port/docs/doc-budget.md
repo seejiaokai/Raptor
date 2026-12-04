@@ -121,7 +121,9 @@ editing in an area, open its file yourself; D68). Three lines of the ripple map 
   changes an older one fails until the older one's full row is marked. **In an area converted to a page (D1735)** a
   ruling has no short line: every live ruling of it is cited on a statement of its page — a general ruling may be cited
   in an always-loaded rules file instead — a statement citing a ruling cites every live ruling marked as changing it,
-  and none cites one archived as replaced; the gate checks each. **The structure keeps
+  and none cites one archived as replaced; the gate checks each. One kind of ruling is owed no page line (D3241, D3243):
+  a look-only design choice, its full row's last cell opening `Look only: [ITEM-ID]` — the gate requires that backlog
+  item to name its number while the item is in the backlog, and a test to name it once the item has left. **The structure keeps
   itself (D137):** it fails if the map in `DECISIONS.md` disagrees with the files, if a row marked
   replaced or spent is still in an area file, if an archived row lacks its mark, or if a row is written
   in `DECISIONS.md` itself instead of its area's file.
