@@ -10,7 +10,11 @@ press, two cards, a let-go that never comes — chat 260), `src/ui/askcard-resha
 `src/ui/askcard-reshape-opus.test.tsx` (chat 266 — the press off the card RESHAPED on its plan,
 `docs/superpowers/plans/2026-12-05-msq-s2-u6d-pressoff-reshape.md`: the second re-read's five faults, the cases the new
 rules add and the plan's two reads' findings, GPT-6 Astra's in the first file, the fresh Opus reader's file taken whole),
-`src/ui/askcard-read-opus.test.tsx` (the built code's read: the fresh Opus reader's file, whole);
+`src/ui/askcard-read-opus.test.tsx` (the built code's read: the fresh Opus reader's file, whole),
+`src/ui/askcard-twofix-astra.test.tsx` and `src/ui/askcard-twofix-opus.test.tsx` (the two fixes' re-read, chat 270:
+each reader's file, whole — a later finger given the raising press's retired pointer id renews nothing) and
+`src/ui/askcard-letgo-once.test.tsx` (chat 272, the fix: the raising press lets go once, by its own primary pointer —
+one case for each of the two tests the id test needs beside it);
 the walk scripts `scripts/handpass/n260/gaps-cards.mjs` (D3225's MUST cases never walked — chat 266's walker),
 `scripts/handpass/n260/gaps-jumps.mjs` (D3224's
 MUST cases the first walks left out, G1–G7), `scripts/handpass/n253/off-walk.mjs` (every card

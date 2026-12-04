@@ -114,9 +114,21 @@ const hear = (p: Press | null) => {
 }
 if (typeof window !== 'undefined') {
   window.addEventListener('pointerdown', e => { if (e.isPrimary !== false) hear(lastPress = { x: e.clientX, y: e.clientY, end: null, kind: e.pointerType, button: e.button, id: e.pointerId }) }, true)
-  /* (its let-go is ITS OWN pointer's up, by id — another pointer's up or click never renews it: the built code's read,
-     GPT-6 Astra A2) */
-  window.addEventListener('pointerup', e => { if (lastPress && e.pointerId === lastPress.id) { lastPress.end = performance.now(); hear(lastPress) } }, true)
+  /* (its let-go is ITS OWN pointer's up, and it lets go ONCE: the up of a primary pointer, with its id, while it has not
+     let go yet. Each of the three stands alone, and each has been the door for something else to stamp the let-go
+     afresh — a tap long after it then taken for the second half of its double-tap, eaten, the card left up:
+     - the id: another pointer's up or click never renews it (the built code's read, GPT-6 Astra A2);
+     - primary: a browser may give a retired id to a later finger, and a finger that lands while another is down is not
+       a primary one — the id test had REPLACED this one (the two fixes' re-read, GPT-6 Astra and the fresh Opus F1,
+       chat 270);
+     - once: an up with its id and no down of its own heard — a mouse's id never changes — is not its let-go either,
+       and with the let-go already stamped no later up of any kind can move it (chat 272).
+     Pinned by askcard-twofix-{astra,opus}.test.tsx and askcard-letgo-once.test.tsx.) */
+  window.addEventListener('pointerup', e => {
+    if (!lastPress || e.isPrimary === false || e.pointerId !== lastPress.id || lastPress.end !== null) return
+    lastPress.end = performance.now()
+    hear(lastPress)
+  }, true)
   /* (a click the keyboard made — Enter or Space, `detail` 0 — is a key: a card it raises has no raising press. A
      pointer's click, once the press has let go, makes it live again — a touch's click can come a turn later than its
      up — and stamps nothing) */
