@@ -121,6 +121,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ## Not built yet
 - Marriage, maternity, shared parental, no-pay maternity and adoption leave join the whole app as kinds of leave — the Leave War's windows and Balances, the Inputs page and its window, the schedule — each a short code clashing with none the app uses; FCL, CL and PL stay; built once the multi-squadron work is complete — [LW-LEAVE-KINDS] [D3201, D3202].
+- Their design note and build plan: Opus drafts, a fresh Fable revises and decides the high-risk steps (counting, balances, the published schedule), then Astra and a fresh Opus read it blind [D3231].
 - Their codes: MRL marriage, MAT maternity, NPM no-pay maternity, SPL shared parental, ADL adoption leave [D3204].
 - MAT, NPM and ADL close a person to everything, standby included — an SC SPARE, AVALON or BB — as overseas leave does; MRL and SPL still let him stand by on any of the three, as local and paternity leave do [D3208].
 - The "?" beside an input's Type lists the leave kinds in two blocks, each rule said once: those that may still stand by on SC SPARE, AVALON or BB, then OL, MAT, NPM and ADL, which cannot; OL's "out of reach" goes, and the card's other groups name all three standby duties too, drawn first [D3209].
