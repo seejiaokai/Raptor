@@ -26,7 +26,7 @@ the later merge keeps both (D78).
 - **Why it stopped:** wording alone cuts under 1% — the pages are already tight. The size is in the built rules whose tests hold only part (41% of the scheduler's page, 50% of the Leave War's). The measure and the method: `raptor-port/docs/superpowers/briefs/2026-12-04-rules-pages-tighten-measure.md`.
 - **Open question for him (put 4 Dec 26, also on the coordinator's board):** A, recommended — stop the rewording and sort the built lines against their tests, so each leaves the page once a test holds it whole; B — carry on as asked, about 1% a page; C — both. Not yet answered.
 - **Pick up here:** on A, revert the trial page (`git checkout origin/main -- .claude/rules/decisions/scheduler.md`), plan the sorting job and put the plan to him; on B or C, brief Astra and a fresh Opus, each blind (D1738), on the trial page against `main`'s — the brief notes are in the measure file, §4 — fix, lower the limit, one pull request, his "merge live"; tell the coordinator (chat 269) before taking the merge lock and the moment a page merges, and check pull request 896 first. Chats 276, 277 and 262 hold lines for these pages; work only from `main`.
-- **Rulings:** none recorded; range D3306–D3313 unused · **Walk:** none (no app change) · **Reads owed:** none yet — the trial's two blind reads are not run · **Skill note:** none.
+- **Rulings:** none recorded; range D3306–D3313 unused · **Walk:** none (no app change) · **Reads owed:** none yet — the trial's two blind reads are not run · **Skill note:** 1200.
 <!-- /now -->
 <!-- now:claude/coordinator-handoff-267 -->
 ### CHAT 267 — the coordinator of the live chats (his D3270, 4 Dec 26) — written 4 Dec 26 — verify before use
