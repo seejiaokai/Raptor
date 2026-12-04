@@ -2330,3 +2330,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The assertion encoded where the words happened to wrap with one font, not the rule the owner set (Back, the eye and the FIRST words on one row; the button at the right, at the end of the last line if it fits). It passed locally and failed in CI, costing a push and a re-run.
 **Suggested improvement:** In the walk-scripts guide's assertion rules: a check on wrapped text asserts only the ruled relationships (same row as X, right-aligned, inside the box, room-conditional placement), never a line count or "fits on one line" unless the ruling says so; run new geometry tests at the owner's real width.
 **Principle:** Assert the rule, not the instance: text wrap depends on the font the machine has, so a layout test must hold for any plausible wrap the rule allows.
+
+### Observation 1183: The handoff's opening line raced the lean-copy start hook, and its chained steps then hit the wrong branch
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** chat 262 picking up a branch from its handoff; numbered past 1182, the highest on another open branch.
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the ready-to-paste opening line (switching the new chat onto its branch)
+
+**Issue:** The new chat ran the opening line's `git switch <branch>` while the session-start hook was still making the fresh working copy lean (a sparse-checkout over thousands of pictures, holding the index lock for about two minutes). The switch failed on the lock; the next commands were joined with `;`, so `git branch -u origin/<branch>` ran anyway and set the upstream of the copy's own auto-named branch, and `git pull --ff-only` then tried to move that branch. Caught and undone by hand, then the switch run again once the lock cleared.
+**Suggested improvement:** In the opening line, join the switch steps with `&&` (the upstream and pull only after a successful switch), and say first: "if git reports an index.lock, wait until the lean-copy step finishes (the lock file goes) and retry — do not carry on".
+**Principle:** A multi-step setup command that names its target implicitly (the current branch) must stop when an earlier step fails; otherwise it acts on whatever happens to be checked out.
