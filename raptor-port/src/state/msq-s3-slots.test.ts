@@ -144,12 +144,17 @@ describe('the gate — no command moves a starting slot, a master admin\'s hand-
     expect(moved.ok, 'its slot may not move').toBe(false)
     unitsLoad()
     expect(unitSlot(third.u150)).toBe(3)
-    /* the slot taken off the row is saved only because 150 then still READS slot 3 — the lowest no kept slot holds; what
-       the gate holds still is the slot a squadron reads, whichever way it is kept */
+    /* A RULE CORRECTED, NOT A TEST WEAKENED (chat A282's fix round 1 — the Opus reader's finding 2; its own tests,
+       state/msq-s3-slot-required.test.ts). This expected the slot TAKEN OFF the row to be saved, "because 150 then still
+       reads slot 3". It does read 3 that moment — but a row with no slot kept reads the lowest slot nobody holds, and
+       that moves the day a lower one frees: the fault the reader proved (an Undo of "+ New squadron" refused for good).
+       So a kept slot stays written: taking it off is refused, and the row keeps it */
     const dropped = rewrite(third.u150, { id: row.id, num: row.num, kind: row.kind })
-    expect(dropped.ok, JSON.stringify(dropped)).toBe(true)
+    expect(dropped.ok, 'a kept slot may not be taken off its row').toBe(false)
+    expect(String(dropped.message)).toMatch(/starting slot taken off its row/)
     unitsLoad()
-    expect(unitSlot(third.u150), 'with no slot kept it still reads 3').toBe(3)
+    expect(storedUnit(third.u150).slot, 'still kept on its row').toBe(3)
+    expect(unitSlot(third.u150)).toBe(3)
     const renum = rewrite(third.u150, { ...row, num: '160' })
     expect(renum.ok, 'the control: a number changed, the slot kept').toBe(true)
     unitsLoad()
@@ -177,15 +182,20 @@ describe('the gate — no command moves a starting slot, a master admin\'s hand-
       expect(unitById('ux8')).toBeUndefined()
     }
   })
-  it('(control — the rows other tests make) a hand-made squadron with no slot still saves, reads the next unused slot and moves nobody', () => {
+  /* A RULE CORRECTED, NOT A TEST WEAKENED (chat A282's fix round 1 — the Opus reader's finding 2, his step 2). This was
+     "(control — the rows other tests make) a hand-made squadron with no slot still saves, reads the next unused slot and
+     moves nobody". It moved nobody that moment; its OWN reading moved later, and blocked the Undo of the squadron made
+     before it. A new squadron's row with no slot is refused; the rows other tests make now write one
+     (state/reshape-piece-c-doors.test.ts). The rule's own tests: state/msq-s3-slot-required.test.ts. */
+  it('a hand-made squadron with NO slot: refused, nothing saved — and the door\'s next squadron takes slot 4', () => {
     signInAs('saber')
     const r = handMade('ux7', { id: 'ux7', num: '154', kind: 'sqn' })
-    expect(r.ok, JSON.stringify(r)).toBe(true)
+    expect(r.ok).toBe(false)
+    expect(String(r.message)).toMatch(/new squadron with no starting slot/)
     unitsLoad()
-    expect(slots()).toEqual({ '142': 1, '149': 2, '150': 3, '154': 4 })
-    /* …and a squadron made through the door after it goes above, leaving it where it was */
+    expect(unitById('ux7')).toBeUndefined()
+    expect(slots()).toEqual({ '142': 1, '149': 2, '150': 3 })
     const u155 = make('155')
-    expect(unitSlot(u155)).toBe(5)
-    expect(unitSlot('ux7')).toBe(4)
+    expect(unitSlot(u155)).toBe(4)
   })
 })

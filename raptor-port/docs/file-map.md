@@ -7,7 +7,14 @@ home keeps the grey number it had after its name, with a Show row or without; th
 of the one case left as it stands). **Changed:** `src/state/belltap.ts` (`lineOtherSqn` asks the squadrons switched on,
 not the Show row), `src/ui/topbits.tsx` (`bellMarks` hands it those), `src/ui/msq-s3-bell.test.tsx` (the pin "a man
 with a Show row and one squadron on reads no number, a line about himself from the other squadron included" corrected:
-D2624 never said that), `docs/ui-contracts.md` (the bell's list, the kept mark).
+D2624 never said that), `docs/ui-contracts.md` (the bell's list, the kept mark). **A squadron's row always carries its
+starting slot (the Opus reader's finding 2). New:** `src/state/msq-s3-slot-required.test.ts` (a new squadron's row with
+no slot refused, a kept slot never taken off, by hand or from another device; "+ New squadron" with its Undo and Redo;
+the seeds; a row saved before slots never refused or shifted). **Changed:** `src/state/perms.ts` (`unitRowViolation`:
+that rule), `src/state/units-model.ts` (why a slot can never shift, as it now holds), `src/state/msq-s3-slots.test.ts`
+(two pins of a slotless row saved corrected), `src/state/reshape-piece-c-doors.test.ts` (its hand-made squadrons write a
+slot), `src/boot.test.ts` (a shared store's first squadron is written with slot 1); `docs/data-model.md` (§Unit, §11)
+and `docs/data-schema.md` say when a slot may be absent and its cap of 9,999.
 
 5 Dec 26 on `claude/msq-s3-bell-282` (chat A282 — the bell section, [MSQ-S3-BELL], his D2731: steps BL0 and BL1).
 **New:** `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md` (step 0, his D2728: a fresh Fable's read of

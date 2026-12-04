@@ -98,9 +98,9 @@ export function validUnit(v: any, key?: string): Unit | null {
    Each squadron keeps a slot of its own; the bell's starting colours are read from it (state/sqncolour.ts), so "no two
    alike" and "the same on every screen" (his D2652 N2 b, D2731 Q3c) hold by the rows themselves, and a squadron made
    later — whatever its number — moves nobody's colour.
-   - A slot is a whole number from 1 (validSlot).
+   - A slot is a whole number from 1 to 9,999 (validSlot, MAX_SLOT).
    - slotsIn — THE SLOT EACH SQUADRON READS: the slot kept on its row; and for a row with none (stored before slots were
-     kept, or written past the door), in the order of the rows' ids, the lowest slots no KEPT slot holds. An id the app
+     kept — no command makes one since, below), in the order of the rows' ids, the lowest slots no KEPT slot holds. An id the app
      minted begins with the moment it was minted (engine/newid.ts), so that order is the order such squadrons were made;
      ids are only sorted here, never parsed. Two rows kept on one slot (the gate refuses it) still read apart: the later
      id is read as having none.
@@ -109,9 +109,15 @@ export function validUnit(v: any, key?: string): Unit | null {
      standing on both sides reading another slot than it did. So a slot is only ever given to a NEW squadron, and nothing
      — a hand-made command, a master admin's too — shifts the colour a standing squadron starts on. WHY IT CAN NEVER
      SHIFT LATER: a row's read slot depends only on the kept slots and on which slotless rows stand; a kept slot never
-     changes and a new one never lands on a slot a standing row reads (this rule); no door makes a slotless row (addUnit
-     and a shared store's first boot both write one); and a slotless row leaves the store only by the Undo of the very
-     "+ New squadron" that made it, in the session that made it — which this rule refuses where it would move another's. */
+     changes and a new one never lands on a slot a standing row reads (this rule); and NO COMMAND MAKES A SLOTLESS ROW —
+     the doors write one (addUnit; a shared store's first boot), and the gate refuses a new squadron's row with none
+     and a kept slot taken off a standing row, a master admin's hand-made command and another device's change alike
+     (perms.ts unitRowViolation — chat A282's fix round 1, the Opus reader's finding 2: until then the gate checked a
+     slot only where one was written, a slotless 152 written beside 151 read the slot above it, and the Undo of
+     "+ New squadron" 151, which would have moved 152 down, was refused for good). So the only slotless rows are those
+     saved before slots were kept (5 Dec 26). They read the lowest slots no kept slot holds, every squadron made since
+     sits above them, and none of them leaves the store: the "+ New squadron" that made one belongs to a session long
+     ended (an Undo list is a session's own). Taking a later squadron away frees a slot above theirs and moves none. */
 export const MAX_SLOT = 9999
 export const validSlot = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 1 && x <= MAX_SLOT
 const SLOTS = new WeakMap<readonly Unit[], Map<string, number>>()
