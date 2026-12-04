@@ -2589,3 +2589,41 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The build's own test checked that the "ring" rule contained `background:transparent` and that the "dot" rule contained the fill — both true. In the browser the heavier dot rule's fill won, so every waiting dot was painted solid on every page. Both blind scenario designers predicted it from reading the stylesheet's selector weights and ranked it first; the walk confirmed it. The fix's first test was also loose (a substring search a reworded rule could slip past), caught by a blind code reader.
 **Suggested improvement:** In the testing guidance: a style rule's test asserts the SHAPE that makes the cascade unable to go wrong (e.g. the fill set only by a selector the other state can never match), not the presence of declarations; and a visual state that depends on two rules competing gets a walk step that reads the computed style and the pixel at its centre.
 **Principle:** Checking that the right declarations exist is not checking what is painted; test the structure that makes the wrong rule unable to win, and confirm the paint in a real browser.
+### Observation 1202: A guard that reads test source for "is this test live" never converges
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** Chat A279, an overnight run: built rules sorted against their tests, the lines moved to a register guarded by a check
+**Skill:** New skill candidate: guarding a list of named tests
+**Type:** open-source
+**Phase/Area:** Designing a check that named tests still run
+
+**Issue:** The register of held rules was guarded by a script that reads test source for skips. Three rounds of two blind readers each found new ways a test can be switched off that the source reader missed (a skip in a helper, in JSX, through an options object, an imported helper, a destructured context, an early return); each fix grew the lexer. The host stopped the chase after round 2, made the check fail closed with its limits written down, and filed the sound design.
+**Suggested improvement:** When a check must know whether named tests run and pass, take the answer from the runners' own reports (Vitest and Playwright JSON results in CI), never from parsing source; decide this at the design step. If a source reader is built anyway, make it fail closed from the first version and list its limits where its users read.
+**Principle:** Ask the system that knows (the test runner) rather than re-deriving its answer from source text; a parser of a general-purpose language for one question is an endless chase.
+
+### Observation 1203: A sorting brief that takes claims from the page line misses what the ruling's record requires
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** Chat A279, an overnight run: built rules sorted against their tests, the lines moved to a register guarded by a check
+**Skill:** New skill candidate: sorting rules against tests
+**Type:** open-source
+**Phase/Area:** The sorter's brief; what "held whole" means
+
+**Issue:** The plan said claims come from each ruling's full record, but the sorters listed record sentences beyond the page line as notes ("not on the line") rather than claims. Both notes readers rejected most lines for it; a rescue round of 34 more cases and a sentence-by-sentence audit of each joining ruling's record was needed. Loop-made and joined test titles also could not be cited for a claim one case must hold, found only at the notes read.
+**Suggested improvement:** In the sorter's brief: every sentence of every cited ruling's record is classed before any proving — a claim (to prove), a limit of what was approved (stays in the record), history, or another line's subject — in a table the readers get; and a claim one case of a loop-made test must hold needs a written-out title from the start.
+**Principle:** Define the unit of proof from the authoritative record before sorting, and make the classification an artifact reviewers see; a looser unit chosen silently by the workers is found only at the last read.
+
+### Observation 1204: Reads of fixes found as much as reads of the first build, round after round
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** Chat A279, an overnight run: built rules sorted against their tests, the lines moved to a register guarded by a check
+**Skill:** bug-check order (the model reads); overnight
+**Type:** open-source
+**Phase/Area:** Sizing a job whose product is tests
+
+**Issue:** Each round of blind reads of test code (five rounds, two readers each) returned four to thirteen findings, about half of them reproduced faults in the tests the previous round had just fixed or added. The night's plan had sized one read and one fix round. Bounding rules were set late (one last read, then anything still doubted stays on the page).
+**Suggested improvement:** When the product is tests that must each hold one claim, size for at least two read-and-fix rounds, state the stopping rule in the plan before the first read (what is fixed, what is filed, what falls back to the safe state), and give readers the request to RUN breaks, since run findings were the ones that held up.
+**Principle:** A stopping rule for review loops belongs in the plan, with a safe fallback for whatever is still doubted when the loop ends.

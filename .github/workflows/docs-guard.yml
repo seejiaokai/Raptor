@@ -61,6 +61,10 @@ jobs:
       # the check; these prove it still fails the 22 Nov 26 comment that left a reading unasked (a few seconds).
       - name: The readings check's tests
         run: node --test raptor-port/scripts/readings.test.mjs
+      # The held-rules check's own tests (5 Dec 26 — his D3306, D3307): the gate below reads the register of rules held
+      # by tests; these prove it still fails a test title gone or skipped (a second or less).
+      - name: The held-rules check's tests
+        run: node --test raptor-port/scripts/held-by-tests.test.mjs
       - name: Inventory and ceilings against the base
         env:
           DOCSGUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

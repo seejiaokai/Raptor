@@ -6171,7 +6171,8 @@ preserving next focus. D525–D527 below settle retention, saved unanswered edit
 plan and D532 pictures are the basis of the branch implementation.
 
 **Question lifecycle (owner D525–D527, 3 Oct 26 — built on the branch):** remember the chosen formation role until
-Mission or relevant DS/RED support wording changes; crew/time changes do not ask again (D525). Save completed Remarks
+Mission or relevant DS/RED support wording changes; crew/time changes do not ask again (D525) — a time typed inside
+the DS or red wording itself is a change of that wording and asks again, as built (D3311, 5 Dec 26). Save completed Remarks
 normally even if the question is left unanswered; derive whether the saved answer still applies after the relevant edit, leaving the
 role unresolved and the affected person's ordinary total bar intact (D526). Later choosing a role is a separate saved
 action and Undo step. Apply this to every forward writer; unresolved saved roles are legitimate, no guessed colour,
@@ -6207,9 +6208,14 @@ Mission — leaves a formation needing an answer. Passing through an unchanged R
 asked again on the next pass; while the Remarks box of a formation with no chosen role is being edited, the same temporary
 control as D527's shows, worded **Choose mission role**. A Mission change that drops a chosen answer (D525) therefore asks.
 One gesture that leaves several formations needing answers asks for none (no burst, D523). Placement stays D520's.
+**A standby line that flies (D3309, 5 Dec 26):** in a person's split bar an SC, AVALON or BB line that actually flies is a
+grey third part, neither blue nor red, its sortie still in his total; the key is to name it ("Standby that flew"), drawn
+for him first — the key not built, [INSIGHTS-STANDBY-KEY].
 **An open question stays (D535, 3 Oct 26):** until Blue, Red or Later is pressed, the formation's own Mission or cue wording
 changes, the formation goes, tracking is turned Off, an Undo/Redo runs, or he moves to another day, week, version or sign-in.
-An unrelated edit on the same day — a time, a crew seat, another line — does not remove it. The answer is still checked
+An unrelated edit on the same day — a time, a crew seat, another line — does not remove it. A formation only
+moved within its wave by the board's Auto sort keeps it too: the question moves with the formation and its answer still
+goes to it (D3310, 5 Dec 26). The answer is still checked
 afresh when pressed (same formation, wording, view and sign-in; nobody else's answer in between).
 **The read-only published Remarks door keeps its amendment mark (D534's fix F1):** it drops only the schedule-edit key; a box
 changed at AL*n* is outlined there as everywhere else. A role copied by a day template is named in History by its
@@ -6252,7 +6258,8 @@ D529–D531 meaning PASS are in `docs/superpowers/plans/2026-10-03-insights-revi
 
 **Optional squadron tracking (owner D521, 3 Oct 26 — built on the branch):** the Logic page provides a
 squadron-wide on/off setting for blue/red sortie tracking. D512's split and D518's questions apply when tracking is on;
-**D524 approves the shown Logic Insights control, labelled Track blue/red sorties and shown Off.**
+**D524 approves the shown Logic Insights control, labelled Track blue/red sorties and shown Off — its name since the Logic page
+drawing of 15 Oct 26, and by his word of 5 Dec 26, is "Track Blue and Red sorties" (D3308).**
 this does not turn off ordinary Insights, sortie totals or work hours. **D522: start Off at first squadron setup; enable
 when wanted. D523: on enabling, a person with unanswered ambiguous flight roles keeps an ordinary total bar until those
 roles are chosen; no guessed colours or burst of questions.** Reuse applicable answers and named-Mission automatic roles;
