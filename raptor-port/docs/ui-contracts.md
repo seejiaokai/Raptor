@@ -12644,7 +12644,7 @@ superseded sections above). Code: `leavewar/ui/BalancesPage.tsx` (the page, `Fig
 
 ## Lock for members (the overhaul's M5a — D1220, D1247, D1488; BUILT 29 Oct 26)
 
-- **Ruled 5 Dec 26, NOT BUILT (his D3260):** while the switch is on, the admin can unlock one person's balances alone (a new member joins), the one switch staying; its look and saved shape are still to be drawn and ruled — [LW-LEAVE-KINDS].
+- **Ruled 5 Dec 26, NOT BUILT (his D3260):** while the switch is on, the admin can unlock one person's balances alone (a new member joins), the one switch staying; its look and saved shape are still to be drawn and ruled — and from a lock control on every row of the Balances page too (his D3262) — [LW-LEAVE-KINDS].
 
 - **One switch for everyone, an admin's only, on the Balances page:** a switch on a desktop; the padlock on a phone, open and unlit
   when off, closed and lit cyan when on (D1488). Stored in `lw.config` as `balLock` (reads false while absent); command
