@@ -30,7 +30,8 @@ the later merge keeps both (D78).
   `interactions.ts keysBackOnBanner`: a keyboard press of Load that arms puts the keys on **Keep editing** (the design
   guide's "a dangerous question starts on the SAFE answer" — not the confirm the backlog item suggested), Keep editing
   back on Load; L5 — `DraftsModal.tsx`: its buttons' mousedown keeps the keys in the name box, each commits the name as
-  its press ends. New `e2e/banner-old-finds.spec.ts` (26 tests, each red before its fix; L8 reproduced on the running
+  its press ends. New tests at the end of `e2e/lookbanner.spec.ts` (26,
+  kept out of a file of their own because the scheduler's rulings page, which lists each browser test, is at its limit; each red before its fix; L8 reproduced on the running
   board first, picture `docs/img/handpass/2026-12-04-banner-old-finds/before-L8-*.png` once copied in).
 - **The check (FULL — raised from WALK on Astra's saved-data point):** scenarios by Astra and a fresh Fable done
   (`docs/superpowers/briefs/2026-12-04-bof271-*`); evidence sheet `docs/handpass/2026-12-04-banner-old-finds.md` laid

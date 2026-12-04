@@ -42,9 +42,33 @@ Fable, blind to each other (`docs/superpowers/briefs/2026-12-04-bof271-scenario-
 2. **What only a walk could find:** the keys on the week's copy of a banner behind the open board; a window placed
    wrong after the banner is replaced then resized, or scrolled; the rename window on a real touch at ordinary speed;
    Delete or Select acting on the wrong plan after a rename in the same press; the phone's bottom panel disturbed.
-3. **The ledger:** —
-4. **The walk chosen:** —
+3. **The ledger:** the D3272 walk of the same banner (types C and E, two Opus walkers, 4 Dec 26) found all eight of
+   this item's faults in passing — by real touch at 402, a keyboard walk and a counted run of renames; the code read
+   found L8. Walks of this type find by real input and order, not by measuring a still screen.
+4. **The walk chosen:** one Opus walker (D2256 — Opus walks), the union of the two designers' must-walk scenarios with
+   the host's changes (brief `docs/superpowers/briefs/2026-12-04-bof271-walk-brief.md`), plus the plain-user round;
+   sizes his PC (Chromium, 1536×864 at a real 1.25 scale) and his iPhone (WebKit 402×874, touch). Carried by a test, not
+   walked again: the job's tests at the end of `e2e/lookbanner.spec.ts` (Chromium, real controls — the grip by keys and by drag, Enter, Space,
+   Shift+Tab, a mouse, a touch tap) — L8 for both windows, plain and armed, and the Live Checks scroll-back at 1536; L1
+   on the week and the board; L5's Done, ✕ and the other tab at 1536 and 402. None of them changes the data directly
+   except the fixture's set-up (publish, the unpublished edit, the two plans), each named "bridge" there.
 5. **After the walk:** —
+
+## The rulings that apply (checked against the running build)
+
+- The look banner as version E (D3271, D3272, D3228, D3224): its words, rows and buttons — unchanged by this job; the
+  drawing check's banner parts matched (its run of 4 Dec 26); re-checked by the walk's pictures.
+- A window the app placed opens 8px below the board's bars and the preview bar (D1106, `[AVAILWIN-PREVIEW-BAR]`); a
+  window only resized keeps his size and left edge, its top the app's (D1523); one he dragged keeps his place —
+  `e2e/availwin.spec.ts`, `changeswin.spec.ts` and the new spec, green.
+- The design guide's keyboard table (§2, his D544, D545, D550–D555, D597, D732, D807): a dangerous question starts on
+  the SAFE answer — the armed pair's Keep editing; "when it closes, the keyboard goes back to the button that opened it"
+  — Keep editing back to Load. **The backlog item's plan (keys on the confirm) was a builder's reading that clashed with
+  this row; the guide's row is followed** (Fable's scenario design, H1; told to him in the closing report).
+- The cyan ring shows for the keys only, never after a click (D1646) — the fix moves the keys only after a keyboard
+  press; the ring's colour on the banner is question B2.
+- The plans' name rules (empty and duplicate refused, Escape drops a half-typed name, 24 letters, one rename one undo
+  step — `DraftsModal.tsx`'s own account, 15 Aug and 15 Sep 26) — unchanged; walked.
 
 ## Scenarios — the two designers' lists combined
 
