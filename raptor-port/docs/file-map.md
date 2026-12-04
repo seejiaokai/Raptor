@@ -18,7 +18,10 @@ and `docs/data-schema.md` say when a slot may be absent and its cap of 9,999. **
 later command (the Opus reader's finding 3). New:** `src/state/msq-s3-slot-clash.test.ts` (the pure rule and, with a
 clash planted in the saved rows, "+ New squadron" with its Undo and Redo, a rewrite, a third onto the slot refused; a
 pin for the database step). **Changed:** `src/state/units-model.ts` (`slotBreach` blames only a pair the command
-makes), `docs/data-model.md` §11.
+makes), `docs/data-model.md` §11. **No two starting slots, one colour (Astra's finding 2). New:**
+`src/state/msq-s3-startcolours-unique.test.ts` (every slot of 1 to 9,999 a colour of its own, the first eight unchanged,
+each reads on its box, the same whichever is asked first). **Changed:** `src/state/sqncolour.ts` (a slot takes the
+first of its candidates no lower slot has, worked out in slot order), `docs/ui-contracts.md`, `docs/data-model.md`.
 
 5 Dec 26 on `claude/msq-s3-bell-282` (chat A282 — the bell section, [MSQ-S3-BELL], his D2731: steps BL0 and BL1).
 **New:** `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md` (step 0, his D2728: a fresh Fable's read of

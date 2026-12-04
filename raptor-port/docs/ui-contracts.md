@@ -5437,7 +5437,12 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   `#D4AF37` (149), 3 blue `#3B82F6` (the third squadron made) — the drawing's values; a slot past them a hue stepped
   round the wheel by the golden angle from green, clear of the three drawn hues, lightened until the number reads on
   its own tinted box at 4.5 to 1 or better (4 `#3BE38F`, 5 `#D375EB`, 6 `#D5E33B`, 7 `#EB7099`, 8 `#42E33B` — held by
-  `state/msq-s3-startcolours.test.ts`; he has not seen these five: shown in this step's look). The three drawn colours
+  `state/msq-s3-startcolours.test.ts`; he has not seen these five: shown in this step's look). **No two slots give one
+  colour, over the whole allowed range, 1 to 9,999** (fix round 1 of chat A282, 5 Dec 26 — Astra's finding 2: near hues
+  round to one colour, and slots 15 and 312 were both `#BF7EED`): a slot's colour is the first of its candidates no
+  lower slot has — its own hue at that lightness, then lighter a step at a time, then the next hue steps the same way —
+  worked out in slot order, so it never depends on which slot is asked first; a slot that clashed with no lower one,
+  the first eight among them, keeps the colour it had (`state/msq-s3-startcolours-unique.test.ts`). The three drawn colours
   are as drawn, not adjusted: on its own tinted box orange measures 5.6 to 1, gold 6.3, blue 4.0 (3.7 on a hovered
   line) — blue is under the guide's 4.5 and is reported, not changed. The colour rides the element as one value,
   `--sqc: R,G,B`, with the class `sqc`; `scheduler/02-shell.css .bl-sqn.sqc`, `.bl-sqns .fchip.on.sqc` paint from it.

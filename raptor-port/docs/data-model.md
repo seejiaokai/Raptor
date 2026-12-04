@@ -1081,7 +1081,8 @@ right that holds today names it.
 squadron's starting colour on the bell is never worked out from its number (two numbers cannot promise two colours, and
 a colour ranked by number would shift the day a squadron with a lower number is made): it is read from `slot` — 1
 orange `#F28C28`, 2 gold `#D4AF37`, 3 blue `#3B82F6` (his drawings' colours, D2638), then a hue stepped round the wheel
-for each slot after. **A row stored before `slot` was kept reads one by rule, with nothing written at load:** the rows
+for each slot after — and no two slots of the allowed range, 1 to 9,999, give one colour: a slot takes the first of its
+candidates no lower slot has (`state/sqncolour.ts`; fix round 1 of chat A282 — Astra's finding 2). **A row stored before `slot` was kept reads one by rule, with nothing written at load:** the rows
 with none take, in the order of their ids, the lowest slots that no kept slot holds (a minted id begins with the
 moment it was minted, so that is the order they were made; the stored data is demo data, D56). **It cannot shift
 later:** the gate (§11, the `Unit` row) refuses any command after which a standing squadron would read another slot,
