@@ -229,7 +229,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [ASKCARD-TAP-OUTSIDE] — a question card closes on a press off it as its Cancel (his D3225): BUILT on `claude/msq-s2-u6d-252`; his answers of 4 Dec 26 in (D3286–D3288), F37 fixed and read, the read's two fixes re-walked (chat 276, 4 Dec 26); those two read on his word (D3291) — no fault; the reading R-A answered, as built (D3292); in S2 and the batch; left: his look with the batch.
 - [ASK-WALK-HOLLOW-LW] — the question cards' own walk script read the Leave War posting through a hook the built app does not have, so its "nothing saved" checks there never measured; fix its reader and walk those cases again (found 4 Dec 26, chat 256).
 - [MSQ-S2-FILTER-CLIPPED] — Admin → Users with "Nobody matches." alone: the Filter panel is cut off at the card's foot after "Seat", its ticks out of reach (U4's short page; found by D3004's walk, 1 Dec 26) — fix first, before U5.
-- [USERS-SWITCH-CLEARS-FILTER] — on Admin → Users, switching squadron clears the Filter's ticks and the search box (his D3315, D3316, 5 Dec 26 — every page's filter and search too): Users BUILT (chat A278); the other pages to draw for him, then build; one check for the lot.
+- [USERS-SWITCH-CLEARS-FILTER] — on Admin → Users, switching squadron clears the Filter's ticks and the search box (his D3315, D3316, 5 Dec 26 — every page's filter and search too): Users BUILT and CHECKED (chat A278, no fault, his look waiting); the other five pages DRAWN, his answers waiting.
 - [MSQ-S2-U6-CARDS] — his round-3 and round-4 answers on Admin → Users: BUILT (round 3 in the batch; D3305 on `claude/msq-s2-u6d-252`, 4 Dec 26); his look on the reading R2 still to come.
 - [PO-NEED-OUTCOME] — no posting out with nothing picked: one choice always lit on every Post out sheet, the app refusing one with none (his D3164, 3 Dec 26); to build with the U6 card answers.
 - [MSQ-S2-U6-LEADS] — what U6's build passes left for his look: the readings each pass took, the drawing check's 12 differences, the iPhone look, the 375 phone at 200%, the search box squeezed at 150–200% before U6 (3 Dec 26).
@@ -545,7 +545,11 @@ squadron in view clears Users' ticks and search (BUILT red first on that branch,
 `src/ui/msq-users-switch-clears.test.tsx`, case (j) turned round); D3316 — every page's filter and search clear too,
 each page drawn for him first: the inventory and the readings to put with the drawings,
 `raptor-port/docs/superpowers/plans/2026-12-05-switch-clears-every-filter.md` (Inputs, Quals, Logic, the Leave War's
-Balances, the week's search boxes). **Left:** draw those pages before and after; build; one bug check for the lot (WALK).
+Balances, the week's search boxes). **The night of 5 Dec (chat A278):** Users CHECKED (WALK) — no fault; sheet
+`raptor-port/docs/handpass/2026-12-05-users-switch-clears.md`, his look page https://claude.ai/artifact/APfG9BCJWLFnL2KxfGY8Mw
+(six as-built points A–F, all recommended kept); the other five pages DRAWN, his page
+https://claude.ai/artifact/RdSLokPAVFkhuSEUwjfjVo (A–G). **Left:** his answers on both pages; then build the pages he
+says yes to, with their own check; his midnight move walked once Transfer exists (D2659); his "merge live" with the batch.
 
 ### [MSQ-S2-U6-CARDS] Build his round-3 answers on Admin → Users — **round 4 answered 5 Dec 26: D3304 (85, as built), D3226 (88, as built); D3305 (86: Filter ticks that hide everyone in a group pressed from another Admin page go) TO BUILD; D3225 (87) on [ASKCARD-TAP-OUTSIDE]** (3 Dec 26, chat 238 — D3222, D3166–D3170) — OPEN
 
