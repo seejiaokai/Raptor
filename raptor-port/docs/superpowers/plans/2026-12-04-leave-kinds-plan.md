@@ -451,7 +451,9 @@ affected test files; the full suite once per step group.
 **Answered 4 Dec 26 (round 7, relayed by chat 267):** Q1 A — the new kinds stay out of "All leave taken" (D3256); Q2 A —
 no Other leave balance box, Days taken only (D3257); Q8 A — for CCL, FCL, PL, EL and CL only a figure typed in TALON
 tracks the kind, LVE keeps its old openings as typed, as §4.5 proposed (D3258). Q10 is set aside by his own idea, a
-member's "Save and lock" (card Q12 on the round's page), not yet answered.
+member's "Save and lock" (card Q12 on the round's page), not yet answered. Redrawn 5 Dec 26 as card E1 on his
+ideas: figures kept as typed, carried forward amber until typed, a lock button he presses — "Lock typed balances" (D3261)
+— and the admin unlocking one person (D3260); the phone heading "INCL. CARRIED" (D3259). E1 itself waits for his answer.
 
 - **Q1 — Do the new kinds join "All leave taken" (LVE TOT)?** Today it is LL + OL + OIL + CCL + FCL + CL + PL, his own
   grouping; EL is not in it. Example: a MAT of many weeks would put one person's LVE TOT far above everyone else's year of LL and OL (no
