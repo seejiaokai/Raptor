@@ -17,9 +17,9 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
 
 /* A PRESS OFF THE CARD IS ITS CANCEL, AND PRESSES NOTHING ELSE (his D3225, 5 Dec 26 — card 87's A: a question card closes
    on a click or tap anywhere off it, as a menu does; Cancel's effect — nothing deleted or saved, the choice that raised it
-   still picked; every question card alike. The agent's reading, READING D3225, to put to him: a tap off the card that lands on
-   another control closes the card only and presses nothing — before it, another chip on the posting sheet both closed
-   the card and was pressed). Heard on the window, in the capture phase, ahead of every other listener on the page — the
+   still picked; every question card alike. And, ruled D3286 (4 Dec 26 — question R1's A, "the tap only closes the card"):
+   a tap off the card that lands on another control closes the card only and presses nothing, a second tap an ordinary
+   one — before it, another chip on the posting sheet both closed the card and was pressed). Heard on the window, in the capture phase, ahead of every other listener on the page — the
    sheets' and windows' own "a press outside closes me" (document, capture), React's (the app's root) — so a press off
    the card reaches none of them: the window or sheet it stands in stays up. A press ON the card is the card's, untouched.
 

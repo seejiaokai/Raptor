@@ -403,7 +403,7 @@ const isLive = (j: Jump): boolean => j.onPage && j.shows
    a jump lets go of the Filter's ticks where, with no search (the press clears it — D3169), they hide everyone in its
    group — the group's heading would read "Nobody matches." under them — as a bell tap lets go of ticks that hide the man
    it lands on (D3007). Ticks that hide nobody there stay; so do ticks that hide only some of it, and a group with nobody
-   in it at all keeps them (the agent's reading, READING D3305, to put to him: "everyone in the group" — its whole count above 0, none of it
+   in it at all keeps them (ruled D3289, 4 Dec 26 — question R2's A, "keep the ticks unless they hide everyone": "everyone in the group" is its whole count above 0, none of it
    left). `v` the page's view read with no search and the ticks as they stand; "From other squadrons" counts its "View
    only" with it (its heading's count is both). */
 export function ticksHideGroup(v: UsersView, key: JumpKey): boolean {

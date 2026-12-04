@@ -5,7 +5,7 @@
 // Incoming Basher (WSO, CAT IW, no sign-in), "From other squadrons" one man, under "View only"; `world` — no one leaving or
 // joining, "From other squadrons" empty (count 0). Every tick set by presses on the Filter panel; every jump pressed on
 // the desktop's left column from another Admin page (Squadrons) unless said. EXPECTED (his D3305; the agent's reading R2,
-// READING D3305): a jump from another Admin page lets go of EVERY tick when the ticks hide everyone in the pressed group,
+// since ruled D3289, 4 Dec 26): a jump from another Admin page lets go of EVERY tick when the ticks hide everyone in the pressed group,
 // and keeps them when anyone there still shows; on Users itself, and through the "Users" entry, nothing touches them.
 // Assertions of the RIGHT behaviour — a PASS means it behaves so; re-running it is the re-walk.
 import * as L from '../n244/f/f-lib.mjs'

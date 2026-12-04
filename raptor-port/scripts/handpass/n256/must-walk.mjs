@@ -6,7 +6,7 @@
 // on the control that raised it, and a press held 3 s (Fable 19, 20, Astra 49) · M5 a drag, a long press, a scroll and a
 // sheet or window drag begun off the card (Fable 8–10, Astra 39–41) · M6, M7 the code read's Astra 1 and 2 (chat 260).
 // Assertions of the RIGHT behaviour — the build's intent, his D3225 and the builder's reading R1 ("a quick second tap is an
-// ordinary tap", READING D3225, not yet asked); a PASS means it behaves so; re-running it is the re-walk.
+// ordinary tap" — since ruled D3286, 4 Dec 26); a PASS means it behaves so; re-running it is the re-walk.
 import * as L from '../isr-A-lib.mjs'
 import { join } from 'node:path'
 const { tid, check } = L

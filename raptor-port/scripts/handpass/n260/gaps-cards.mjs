@@ -6,7 +6,7 @@
 // Cases (ids of docs/superpowers/briefs/2026-12-05-msq-s2-u6d-scen-{fable,astra}.md): F43 · A38 · F42 · A30 (F34) · F38 (A44) ·
 // F25 · F36 (A48) · A22 · A24 · A27 · A29 · F37.
 // Assertions of the RIGHT behaviour — his D3225 and the builder's reading R1 ("a press off the card that lands on another
-// control presses nothing else; a quick second press after it is an ordinary press", READING D3225, not yet asked); a PASS
+// control presses nothing else; a quick second press after it is an ordinary press" — since ruled D3286, 4 Dec 26); a PASS
 // means it behaves so; re-running it is the re-walk.
 import * as L from '../isr-A-lib.mjs'
 import { join } from 'node:path'

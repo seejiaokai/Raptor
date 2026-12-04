@@ -757,7 +757,7 @@ describe('N2 - ring expiry must preserve a manual pick’s top correction', () =
 
 /* HIS D3305 (5 Dec 26 — card 86's B; chat 253): pressing a jump under Users from another Admin page, Filter ticks that hide
    everyone in the group pressed go, as a bell tap lets go of ticks that hide the man it lands on (D3007); ticks that hide
-   nobody there stay (and, the agent's reading, READING D3305, to put to him: ticks hiding only some of it stay too). Seen failing first on the
+   nobody there stay (and, ruled D3289, 4 Dec 26 — question R2's A: ticks hiding only some of it stay too, and a jump on Users itself never touches them). Seen failing first on the
    page as chat 248 left it: the ticks stayed, and Outgoing opened on "Nobody matches.". The world: Kestrel on 149, Raven
    leaving (Outgoing alone), Heron arriving (Incoming alone). */
 describe('D3305 — a jump pressed from another Admin page lets go of ticks that hide its whole group', () => {

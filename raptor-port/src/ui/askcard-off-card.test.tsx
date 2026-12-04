@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /* HIS D3225 (5 Dec 26 — card 87's A, [ASKCARD-TAP-OUTSIDE]): a question card hanging from a control ("Delete Hex?", "Close
    it and lose them?") closes on a click or tap anywhere off it, as a menu does — its Cancel's effect: nothing deleted or
-   saved, the choice that raised it still picked; every question card alike. The agent's reading, READING D3225, to put to him:
+   saved, the choice that raised it still picked; every question card alike. And, ruled D3286 (4 Dec 26 — question R1's A):
    a tap off the card that lands on another control closes the card only and presses nothing (before it, chat 244's walk
    D found the card stayed up on a tap beside it, and another chip on the posting sheet both closed it and was pressed).
    The keyboard is not a press off the card: a control reached by Tab and Enter (a click with no pointer) still works.
