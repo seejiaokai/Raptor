@@ -1613,6 +1613,7 @@ sides.
 **Issue:** The next free chat number was taken from the merged handoff file only. Parallel chats' blocks live on their own unmerged branches, so the merged file named a number four behind; one of the "free" numbers was already a live session's title.
 **Suggested improvement:** In the session-handoff skill, before writing "Next chat number", take the highest of: the merged handoff, every remote branch's commit subjects (`git log --all --since=7.days --format=%s | grep -o '^Chat [0-9]*'`) and the open session titles (list_sessions); a new chat re-checks the same three before naming itself.
 **Principle:** A counter shared by parallel workers must be read from every place they write, not from the one that is merged.
+**Met again 4 Dec 26 (chat 252, the Documents pictures):** three open branches' handoffs each named 250 as the next chat; two live chats were already titled 250 and 251 when this one opened as "chat 250", and 248 had been used twice. The opening line's "(check)" caught it, at the cost of a search of every branch. Proposed guard: the handoff step reads the live session titles (`ListAgents`) and every remote branch's `HANDOFF.md` for the highest number at the moment it writes the line, and the new chat renames itself (`set_session_title`) as its first act, so the title is the counter the next handoff reads.
 
 ### Observation 1089: "Could not read main's side" was a whole-tree file limit, not main's side
 
@@ -2291,3 +2292,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** A design review asked whether a member should remove a file from an approved leave "with no line in the change history". Reading the code showed the history already writes a line for every added or removed file (who, when, the count). Asked as written, the question would have rested on a false fact and steered the answer.
 **Suggested improvement:** Before a review's finding becomes a question, list the facts it states about today's app and check each in the code or on screen; the question says which were read and which were tried.
 **Principle:** A reviewer's description of current behaviour is a claim, not a fact; check it before you ask a decision-maker to rule on it.
+
+### Observation 1177: A read-only search helper cannot write its report to a file
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 252, planning the one Document button build; numbered past 1176, the highest on any branch (open branches write this log too).
+**Skill:** dispatching-parallel-agents
+**Type:** open-source
+**Phase/Area:** choosing the helper's type when its brief says "write your report to a file"
+
+**Issue:** A code-mapping brief told a read-only search helper to write its report to a scratch file and reply in five lines. That helper type has no file-writing tool, so the whole 200-line map came back into the host's context instead, the cost the file was meant to avoid.
+**Suggested improvement:** In the dispatch step: a brief that asks for a report on disk goes to a helper type that can write files (and says so in its first line); a read-only search helper is used only where the answer is short enough to come back whole.
+**Principle:** Check that the worker you pick has the tool the brief relies on before sending it.
