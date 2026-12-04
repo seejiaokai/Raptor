@@ -1,5 +1,14 @@
 # The file map — where each source file lives and what it does
 
+5 Dec 26 on `claude/msq-b1-rest-282-fix1` (chat A282 — fix round 1 of the two jobs' four blind reads, each fix from its
+reader's own proof test). **New:** `src/ui/msq-s3-bell-othersqn.test.tsx` (the Opus reader's finding 1, the Fable
+reader's B1 — his D2202, D2624 "as today": with one squadron switched on or none, a line from another squadron than his
+home keeps the grey number it had after its name, with a Show row or without; the one squadron shown wears none; a pin
+of the one case left as it stands). **Changed:** `src/state/belltap.ts` (`lineOtherSqn` asks the squadrons switched on,
+not the Show row), `src/ui/topbits.tsx` (`bellMarks` hands it those), `src/ui/msq-s3-bell.test.tsx` (the pin "a man
+with a Show row and one squadron on reads no number, a line about himself from the other squadron included" corrected:
+D2624 never said that), `docs/ui-contracts.md` (the bell's list, the kept mark).
+
 5 Dec 26 on `claude/msq-s3-bell-282` (chat A282 — the bell section, [MSQ-S3-BELL], his D2731: steps BL0 and BL1).
 **New:** `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md` (step 0, his D2728: a fresh Fable's read of
 the plan's §21.3 against his answers, findings F1–F12 — where the plan and it differ, it wins);

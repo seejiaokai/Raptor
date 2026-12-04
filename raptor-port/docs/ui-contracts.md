@@ -5399,14 +5399,19 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   squadron's number in the same box straight after his name, the date after that ("149 · Hunter 142 · Wed 25 Nov /
   Given Plan of 149 · Kestrel"); the list works it out from the line's subject, his home read on the line's own day —
   the writer of the line adds no number to its words. **One squadron switched on: no number, no column, no home
-  number** — Saber with 149 alone switched on reads none, though 149 is not his home. **A bell with no Show row at all
-  is the bell as it was:** no column and no home number — Kestrel, 149's own admin, reads "Hunter / Given Plan of 149"
-  with no "142" — and it KEEPS the one mark it had: where a line of another squadron than his home still reaches a
-  one-squadron man (Ranger, 142's member, named in a 149 input), that line wears the grey number after its name, as
-  the paragraph above says (D2202), never coloured. Left as it was on purpose: such a bell is outside what D2624 and
-  its drawings are about — a reading held, put to him in the BL1 build report (question 2). Phone and desktop alike.
+  number** — Saber with 149 alone switched on reads none on 149's lines, though 149 is not his home. **A bell with one
+  squadron switched on, or none, or no Show row at all, is the bell as it was:** no column and no home number —
+  Kestrel, 149's own admin, reads "Hunter / Given Plan of 149" with no "142" — and it KEEPS the one mark it had: where
+  a line of another squadron than his home still reaches him — Ranger, 142's member with no Show row, named in a 149
+  input; Hunter or Saber with 149 switched off, named in one too (a line about himself stays whatever Show says) —
+  that line wears the grey number after its name, as the paragraph above says (D2202; D2624: "with one squadron shown,
+  no numbers, as today"), never in the column, never coloured, with a Show row or without. Step BL1 first kept it for
+  a man with no Show row alone; fix round 1 of chat A282 (5 Dec 26 — the Opus reader's finding 1, the Fable reader's
+  B1) put it back for a man with one. The lines of the one squadron shown wear none; with his home switched off and
+  another squadron alone switched on, a line about himself from his home wears none either — as before the step, left
+  as it stands and put to him. Phone and desktop alike.
   Built: `state/belltap.ts lineSqn`, `lineHome`, `lineOtherSqn` (the kept mark; `lineSqnMark` the number as words),
-  `ui/topbits.tsx BellList` (`bellMarks`; each line drawn by `BellLine`, its numbers by `NumCol`, `AfterName`), `scheduler/02-shell.css .bl-col`, `.bl-sqw`. Tests: `ui/msq-s3-bell.test.tsx` (V21, V22); two assertions of
+  `ui/topbits.tsx BellList` (`bellMarks`; each line drawn by `BellLine`, its numbers by `NumCol`, `AfterName`), `scheduler/02-shell.css .bl-col`, `.bl-sqw`. Tests: `ui/msq-s3-bell.test.tsx` (V21, V22), `ui/msq-s3-bell-othersqn.test.tsx` (the kept mark); two assertions of
   `ui/msq-bell-show.test.tsx` changed to D2624's rule, each named there; the pins of what stayed,
   `ui/msq-s3-asis.test.tsx`. The numbers' left edges in a real browser, against the drawings, are the section's
   browser test (BL5, `e2e/msq-s3-bell.spec.ts` — not yet written).

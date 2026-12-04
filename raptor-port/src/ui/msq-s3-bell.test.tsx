@@ -11,7 +11,9 @@
    - A NAME'S HOME NUMBER: a line about a man of another squadron than the line's (a Plan line) wears his home number
      straight after his name. The list works it out from the line's subject, on the line's own day; the writer of the
      line adds no number to its words.
-   - ONE squadron switched on: no number, no column, no home number.
+   - ONE squadron switched on: no number, no column, no home number — but a line of another squadron than his home that
+     still reaches him keeps the grey number it had after its name, with a Show row or without (fix round 1;
+     ui/msq-s3-bell-othersqn.test.tsx).
    - THE SHOW ROW'S ORDER: home first, then by number — the one order (state/units-model.ts squadronOrder, D2730 Q1).
    V21, V22, V21b. Each seen failing on the code before the step (the build report says how). Colours are BL1b's
    (ui/msq-s3-colours.test.tsx). The world: three squadrons (test-support/msq-world.ts withThird — his D2630): Saber the
@@ -242,7 +244,15 @@ describe('V22 — one squadron switched on: no number, no column, no home number
     expect($$('.bl-col, .bl-sqw').length, 'no column').toBe(0)
     expect($$('.sqc, [style*="--sqc"]').length, 'no colour').toBe(0)
   })
-  it('…while a man WITH a Show row and one squadron switched on reads no number at all, a line about himself from the other squadron included (D2624)', () => {
+  /* A FAULT WAS PINNED HERE, NOT A RULE — CORRECTED, NOT WEAKENED (chat A282's fix round 1; the fresh Opus reader's
+     finding 1 and the fresh Fable reader's B1 of this step). This test read "…while a man WITH a Show row and one squadron
+     switched on reads no number at all, a line about himself from the other squadron included (D2624)" and expected that
+     line bare. D2624 does not say that: "with one squadron shown, no numbers, AS TODAY" — and today's bell, the code
+     before this step, marked that very line with the grey "149" after its name (his D2202: "each line shows which
+     squadron it is from"), as Ranger's still is just above. So with 149 switched off the line about him keeps that mark:
+     grey, after the name, no column, no colour — one line, read one way by both men. The rule's own tests:
+     ui/msq-s3-bell-othersqn.test.tsx. */
+  it('…and a man WITH a Show row and one squadron switched on keeps it too: a line about himself from the squadron he switched off wears the same grey "149" after its name; no column, no colour (D2202, D2624 "as today")', () => {
     /* (an input's line names its input: that is what makes "You were added" a line about himself, kept whatever Show says) */
     const borrowed = line(PID.hunter, 'u149', { k: 'in' }, { by: PID.kestrel, name: 'Duty', day: '2026-07-16', iid: 'i-s3-none' })
     signInAs('hunter')
@@ -250,8 +260,9 @@ describe('V22 — one squadron switched on: no number, no column, no home number
     expect(drawn(borrowed), 'both on: numbered').toMatchObject({ col: '149', first: 'col' })
     press('149')
     expect(chips()).toEqual(['142 on', '149'])
-    expect(drawn(borrowed), '149 switched off: the line about him stays listed, and wears no number').toMatchObject({ col: null, home: null, first: 'name' })
-    expect($$('.bl-col, .bl-sqn, .bl-sqw').length).toBe(0)
+    expect(drawn(borrowed), '149 switched off: the line about him stays listed, and still says it is 149\'s').toMatchObject({ col: null, home: '149', first: 'name' })
+    expect($$('.bl-col, .bl-sqw').length, 'no column').toBe(0)
+    expect($$('.sqc, [style*="--sqc"]').length, 'no colour').toBe(0)
   })
 })
 
