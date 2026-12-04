@@ -742,6 +742,13 @@ export function InputEditor() {
   const save = (skipDoc = false) => {
     /* held across his squadron change: the band over the window says why, and nothing is saved (above) */
     if (held || undecided()) return
+    /* PRESSING ADD CLOSES "CLOSE IT AND LOSE THEM?" AT ONCE (his D3287, 4 Dec 26 — question F37's A: "You chose to add, so
+       that question is over"). Reached by the keyboard only — the ✕ card up, the keys moved to Add (or Save) and Enter: a
+       mouse press on Add with the card up is a press off the card, which only closes it (D3286). Before this the OIL
+       question opened in front with the card still up behind it, and the first press on its "Yes" was that card's
+       "Keep editing" and nothing else. Whatever the save does next — saved, asked about, refused — the card is answered.
+       Pinned by inpwin-add-closes-xcard.test.tsx. */
+    setEscAsk(false)
     /* A NEW INPUT WITH NO DATE PICKED IS REFUSED FIRST, in the List's own old sentence (D729 — V1: the List's "+ Input"
        opens this window with no date). Before every question: the OIL and the medical questions below would otherwise
        be asked about a day nobody chose (a blank date reads as the loaded week's Monday — engine fmt). */
@@ -1464,6 +1471,19 @@ export function InputEditor() {
   if (swap && swapAt.current && !swapAt.current.isConnected) setSwap(null)
   /* …and gone with a pick: it asked about an input of the squadron the page showed then (above, `swapOn`) */
   else if (swap && swapOn.current !== pageSqn) setSwap(null)
+  /* A CARD NEVER STAYS UP BEHIND ONE OF THE WINDOW'S BLOCKING QUESTIONS (chat 275, with his D3287 — the same fault by the
+     window's other doors; this chat's reading of it, told to him, not his words). The OIL question, the document ask, the
+     upchit summary and the medical clash stand IN FRONT of the form (`sheets`, above), and the keyboard can open one with
+     a card still up — the ✕ card up and Enter on "Answer…" or "Change…"; "Delete this input for all N people?" up and
+     Enter on Save. The first press on the question in front was then a press off the card behind it: it closed the card
+     and did nothing else (ui/AskCard.tsx useOffCard). The card is answered as its Cancel — Keep editing, Keep, Stay in —
+     the moment the question in front opens ("adjust state while rendering"). */
+  if (docConf || upConf || medConf || oilConf) {
+    if (escAsk) setEscAsk(false)
+    if (swap) setSwap(null)
+    if (delAll) setDelAll(false)
+    if (takeOut) setTakeOut(false)
+  }
   /* the band of a window held across his squadron change (above) — the Leave War windows' own band and look
      (ui/MoveBand.tsx); "Close" closes the window, nothing saved */
   const moveBand = heldBand ? <MoveBandView band={heldBand} onClose={close} testid="inped-moveband" closeClass="abtn" /> : null

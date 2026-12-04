@@ -14,7 +14,10 @@ rules add and the plan's two reads' findings, GPT-6 Astra's in the first file, t
 `src/ui/askcard-twofix-astra.test.tsx` and `src/ui/askcard-twofix-opus.test.tsx` (the two fixes' re-read, chat 270:
 each reader's file, whole — a later finger given the raising press's retired pointer id renews nothing) and
 `src/ui/askcard-letgo-once.test.tsx` (chat 272, the fix: the raising press lets go once, by its own primary pointer —
-one case for each of the two tests the id test needs beside it);
+one case for each of the two tests the id test needs beside it), and
+`src/ui/inpwin-add-closes-xcard.test.tsx` (chat 275, his D3287 — the walk's F37: Enter on Add or Save with "Close it
+and lose them?" up closes that card at once, so the first press on the OIL question counts; the same by "Answer…" and
+with "Delete this input for all N people?" up; a mouse press on Add still only closes the card, D3286);
 the walk scripts `scripts/handpass/n260/gaps-cards.mjs` (D3225's MUST cases never walked — chat 266's walker),
 `scripts/handpass/n260/gaps-jumps.mjs` (D3305's
 MUST cases the first walks left out, G1–G7), `scripts/handpass/n253/off-walk.mjs` (every card
