@@ -40,7 +40,20 @@ the later merge keeps both (D78).
   blind Opus; fixes red first, re-walk; evidence sheet `raptor-port/docs/handpass/2026-12-05-users-switch-clears.md`;
   his look page. ~4–5 h. (3) a drawing helper on the frozen build `D:/wt/a278-dist-c9bfd9e7e` (no new build), one page
   of five pages' before and after, the plan's two readings with them. ~2 h, alongside (2)'s waits.
-- **Questions waiting for him:** none yet.
+- **Job (3) DONE ~01:15:** a fresh Opus drew the five pages on the frozen build (32 pictures, all states asserted on
+  screen, proposed states by the app's own controls): `raptor-port/docs/mock/2026-12-05-switch-clears-pages/`, his page
+  https://claude.ai/artifact/RdSLokPAVFkhuSEUwjfjVo. Host opened the deciding pictures (Inputs on 149: "No inputs
+  match" while the Person box shows "Everyone"; the week's box keeps "ra", nothing lit) — as reported. Found on the way:
+  Inputs' Person box falls back to "Everyone" while the page still filters by the 142 man (a second box-versus-page
+  mismatch, like the week's search box). Not drawn: View-only Sched's and the board's search boxes (as Edit Schedule's),
+  the Inputs Calendar view, the Inputs Calendar's "+ people" picker highlight.
+- **Job (1) in hand:** a helper in `D:/wt/a278-batch` merging origin/main into the batch; when it reports: check its
+  report, tell C280 the batch is pushed, merge the batch into this branch (keep both sides), touched tests, push.
+- **Job (2) next:** the lock queue (C280): 281 to ~02:15, A279 ~45 min, then this chat (ask C280 first).
+- **Questions waiting for him:** the page's A–G (D3316's pages): A Inputs (A1 recommended: filters cleared and the
+  dates reset to 149's two-week look-ahead; A2 dates kept; A3 as today), B Quals, C Logic, D Balances' search, E the
+  week's search boxes — each "clear it? recommended yes"; F Balances / Days taken stays (a view, the agent's reading);
+  G Quals' Pilots / WSOs / Personnel / All switch back to Pilots (recommended yes).
 
 ### CHAT A278 — 4 DEC 26 (Opus 5.5, high) — [USERS-SWITCH-CLEARS-FILTER] (his D3293) DRAWN, two readings put to him; NOT BUILT — verify before use
 - **Branch** `claude/squadron-switch-filter-clear-0b5a3c`, cut from the batch `claude/msq-b1-screens-135` at `c9bfd9e7e`
