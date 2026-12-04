@@ -759,7 +759,12 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   since 10 Aug 26 it does NOT bar a standalone spare — `canSpare` decides
   that now, not leave-ness. The new leave kinds, when built ([LW-LEAVE-KINDS]):
   MAT, NPM and ADL `local:false` (out of reach, as OL), MRL and SPL `local:true`
-  (may stand an SC SPARE, AVALON or BB, as LL and PL) — his D3208, 4 Dec 26.
+  (may stand an SC SPARE, AVALON or BB, as LL and PL) — his D3208, 4 Dec 26;
+  an "Other leave" kind, if built, `local:true` (D3210). The "?" card's
+  sentences (`inputRuleText`, read by the Logic page's type table too) name all
+  three standby duties, "…may still stand by on SC SPARE, AVALON or BB" and
+  "…cannot stand by on SC SPARE, AVALON or BB", the Leave group in two blocks,
+  OL's "out of reach" gone (D3209).
 - **`INPUT_META` is the single source for every input type** (owner,
   10 Aug 26). It holds the twenty-three types the squadron actually books (`CL`,
   compassionate leave, joined 3 Sep 26 — an LL twin for every rule here; its
