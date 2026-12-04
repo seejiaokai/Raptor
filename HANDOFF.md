@@ -43,7 +43,14 @@ the later merge keeps both (D78).
 - **(b) DONE 4 Dec, ~19:00:** this branch, S2 and the batch all pushed at `20702c709` (plain fast-forwards; the
   coordinator told first, his question on the read put as R3). Pull request 826 then reads CLASHING with `main`, so
   GitHub runs none of its checks until (c) is done — the fix has had no GitHub run yet.
-- **(c) IN HAND — step 1, a renumber, BEFORE the merge (D78):** four numbers are used for different rulings on `main`
+- **(c) DONE 4 Dec, ~20:45 — `main` (`e9c81160d`) IS IN THE BATCH, merge commit `a89b480b5`:** no app file clashed; rulecheck OK,
+  `npx tsc -b` clean, 31 test files round what both sides changed 785 passed; four joined pages' limits raised in the
+  commit after it by his standing D2148, each to name to him — How we work 44,900 → 46,500, scheduler 140,500 → 141,000,
+  OIL 18,200 → 18,300, design 22,900 → 23,200; the batch's D3221 (his 98% words, the same as main's D3191) archived as
+  replaced; skill notes 1162, 1167, 1174 of this branch renumbered 1195–1197. Pushed to this branch, S2 and the batch;
+  **what is left of (c): read pull request 826's run on the pushed commit and fix a red check.** The notes below are how
+  it was done.
+- **(c), as it was done — step 1, a renumber, BEFORE the merge (D78):** four numbers are used for different rulings on `main`
   and on this batch (checked 4 Dec against `origin/main`; base `cf992d264`). The batch's own four take the numbers the
   coordinator gave (chat 269, checked unused on every remote branch): **D3126 → D3302** (chat 235, card 70 — the four
   jump buttons on a phone), **D3127 → D3303** (card 71 — People on Admin → Users with nobody in it), **D3223 → D3304**
@@ -51,7 +58,7 @@ the later merge keeps both (D78).
   ticks). Every citation on this branch is the batch's (main's four came after the base): rows, pages, code comments,
   test names, sheets, plans, this block — in one commit of its own, then `npm run docsize`, `npm run rulecheck`, the
   tests whose names changed, `npx tsc -b`. D3221, D3222, D3225, D3226 stay (not on `main`, in no range given out).
-  **Step 1 DONE (`6a5e70afe`). Step 2, THE MERGE, IS IN PROGRESS AND UNCOMMITTED in this worktree (4 Dec, ~20:15):**
+  **Step 1 DONE (`6a5e70afe`); three rows aligned with main's in `0f8b57db8` (the rulings merge reads each side's commits, not the files). Step 2, the merge, as it stood part-way (now committed):**
   `git merge --no-commit --no-ff origin/main` run; settled and staged — the skill log, file map, walk ledger (by
   `records-merge.mjs`), HANDOFF (main's S4 block kept), OUTSTANDING (three places), DECISIONS-ARCHIVE, `.gitleaksignore`,
   `playwright.config.ts` (both sides' names), `docsize.mjs` (each page's row from the side with the higher limit); the
