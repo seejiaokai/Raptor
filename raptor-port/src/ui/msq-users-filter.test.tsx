@@ -172,13 +172,13 @@ describe('no Squadron group in the Filter, for anyone (U3 — D2654 E8)', () => 
   })
 })
 
-/* (j), his D2396, re-pointed by U3 — D2654 E8: a pick used to take the Squadron ticks off; with those ticks retired, what
-   is left of (j) is that the Seat, CAT and Role ticks and the search survive a pick, and the list is the squadron just
-   picked. The three cases that tested the Squadron tick's going (142 ticked, both ticked, a tick kept on a redraw) are
-   gone with the tick. */
-describe('a pick keeps the ticks and the search (j)', () => {
+/* (j), his D2396, re-pointed by U3 — D2654 E8, TURNED ROUND by his D3315 (5 Dec 26, stating D3293 whole: "it's a new
+   page"): a pick used to take the Squadron ticks off; with those ticks retired the Seat, CAT and Role ticks and the search
+   survived a pick (the builder's choice). Now every change of the squadron in view takes them all off, the squadron
+   picked opening whole; the other ways it changes: msq-users-switch-clears.test.tsx. */
+describe('a pick clears the ticks and the search (j), his D3315', () => {
   const pick = async (u: string) => { await act(async () => { await pickSquadron(u) }) }
-  it('the Seat, CAT and Role ticks and the search survive a pick; the list is the squadron picked', async () => {
+  it('the Seat, CAT and Role ticks and the search go at a pick; the list is the squadron picked, whole', async () => {
     signInAs('saber')
     const p = panel()
     await p.openPanel()
@@ -188,11 +188,15 @@ describe('a pick keeps the ticks and the search (j)', () => {
     expect(p.btn().textContent).toBe('Filter · 3')
     await pick('u149')
     expect(UNIT).toBe('u149')
-    expect(p.btn().textContent, 'Seat, CAT and Role stay').toBe('Filter · 3')
-    const on = (k: string) => p.$(`#accFilterPanel [data-ftick="${k}"]`)!.getAttribute('aria-pressed')
-    expect(on('seat:Pilots')).toBe('true'); expect(on(firstCat)).toBe('true'); expect(on('role:member')).toBe('true')
-    expect((p.$('#accFind') as HTMLInputElement).value, 'the search stays').toBe('a')
+    expect(p.btn().textContent, 'Seat, CAT and Role go').toBe('Filter')
+    await p.openPanel()
+    const on = (k: string) => p.$(`#accFilterPanel [data-ftick="${k}"]`)?.getAttribute('aria-pressed') ?? 'false'
+    expect(on('seat:Pilots')).toBe('false'); expect(on('role:member')).toBe('false')
+    expect(p.$$('#accFilterPanel .fchip[aria-pressed="true"]').length, 'no tick left').toBe(0)
+    expect((p.$('#accFind') as HTMLInputElement).value, 'the search goes').toBe('')
+    expect(p.line(), 'no Showing line').toBeNull()
     expect(p.rows().every(pid => homeOn(pid, todayIso()) === 'u149'), 'the page\'s own list is 149\'s').toBe(true)
+    expect(p.rows().length, '149\'s whole list').toBe(count('u149'))
   })
 })
 

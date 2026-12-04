@@ -103,6 +103,8 @@ describe('§1 — a row opened on one squadron\'s page is not carried onto anoth
       await p.open(PID.ranger)
       expect(p.$('#accEdName'), 'premise: the whole row on 142').not.toBeNull()
       await pick('u149')
+      /* (his D3315: the pick clears the search — he is found again by it on 149's page) */
+      await p.find(String(P(PID.ranger).cs))
       expect(shownAs(p.$, PID.ranger), 'premise: on 149\'s page he is 142\'s').toBe('142')
       if (p.$('#accEdName')) {
         await p.type('#accEdName', 'leak@mail')
@@ -144,7 +146,9 @@ describe('§2 — a whole row is never left standing for another squadron\'s man
     expect(p.$('#accEdName'), 'premise: on 142\'s page his row is whole').not.toBeNull()
     await pick('u149')
     expect(pageUnit('own'), 'premise: the page is 149\'s now').toBe('u149')
-    expect(p.rowOf(PID.ranger), 'premise: he is still on the page (the search stays)').not.toBeNull()
+    /* (his D3315: the pick clears the search — he is found again by it on 149's page) */
+    await p.find(String(P(PID.ranger).cs))
+    expect(p.rowOf(PID.ranger), 'premise: he is on the page, found by the search').not.toBeNull()
     expect(shownAs(p.$, PID.ranger), 'premise: he wears 142 — another squadron\'s man here').toBe('142')
     expect(WHOLE.filter(id => p.$(id)), 'none of the whole row\'s controls is drawn on 149\'s page').toEqual([])
     expect(p.rowOf(PID.ranger)!.querySelector('.acc-main b'), 'no sign-in name on 149\'s page').toBeNull()
@@ -182,6 +186,8 @@ describe('§2 — a whole row is never left standing for another squadron\'s man
     await p.open(PID.ranger)
     await pick('u149')
     expect(pageUnit('own')).toBe('u149')
+    /* (his D3315: the pick clears the search — he is found again by it on 149's page) */
+    await p.find(String(P(PID.ranger).cs))
     expect(p.rowOf(PID.ranger)?.querySelector('.acc-edit'), 'the pick closed his row').toBeNull()
     await p.open(PID.ranger)
     expect(p.$('#accEdName'), 'opened again on 149\'s page: the short row').toBeNull()
@@ -267,7 +273,9 @@ describe('§2 — a whole row is never left standing for another squadron\'s man
     expect(p.$('#accGive'), 'premise: on 142\'s page his row offers Give sign-in').not.toBeNull()
     await pick('u149')
     expect(pageUnit('own')).toBe('u149')
-    expect(p.rowOf(pid), 'premise: still found on 149\'s page').not.toBeNull()
+    /* (his D3315: the pick clears the search — he is found again by it on 149's page) */
+    await p.find(String(P(pid).cs))
+    expect(p.rowOf(pid), 'premise: found on 149\'s page').not.toBeNull()
     expect(['#accGive', '#accGiveName', '#accGiveRole', '#accEdArchive', '#accEdDel'].filter(id => p.$(id)), 'none of it on 149\'s page').toEqual([])
   })
 })

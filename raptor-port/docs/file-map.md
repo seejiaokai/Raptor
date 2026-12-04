@@ -3,7 +3,11 @@
 4 Dec 26 on `claude/squadron-switch-filter-clear-0b5a3c` (chat A278 — [USERS-SWITCH-CLEARS-FILTER], his D3293).
 **New:** `docs/mock/2026-12-04-users-switch-clears/` — `sw-draw.mjs` (Admin → Users ticked and searched on 142, 149
 picked: today and the proposal, phone and desktop; `SW_AFTER=1` checks the built pick clears both), `sw-lib.mjs` (its
-kit, copied from the U4 drawings' `u4-lib.mjs`), the six pictures and `index.html`, the page put to him.
+kit, copied from the U4 drawings' `u4-lib.mjs`), the six pictures and `index.html`, the page put to him. 5 Dec 26
+(his D3315 "A1", D3316 "B2"): **new** `src/ui/msq-users-switch-clears.test.tsx` (every change of the squadron in view —
+the picker, a pick behind another Admin card, a bell line, a change not by his hand — clears Users' ticks and search;
+within one squadron nothing changes); `src/ui/UsersPanel.tsx` holds the squadron its list was drawn for; the other
+pages' inventory `docs/superpowers/plans/2026-12-05-switch-clears-every-filter.md`.
 
 4–5 Dec 26 on `claude/msq-s2-u6d-252` (chats 253, 256, 260 — his D3305 and D3225: a jump from another Admin page lets go
 of Filter ticks hiding its whole group; a press off a question card is its Cancel, [ASKCARD-TAP-OUTSIDE]). **New:**

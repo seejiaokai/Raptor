@@ -31,14 +31,16 @@ the later merge keeps both (D78).
   Users, picks 149; today both carry over — 3 of 149's 10 shown; proposed drawn by the app's own Clear and an emptied
   search), six pictures, the page `index.html`, published for him: https://claude.ai/artifact/QvV4AFb53KpGVyXVPuYXCg.
   `SW_AFTER=1` re-runs it as the build's check (the pick itself must clear both).
-- **Put to him, both open (readings of D3293):** A — which ways of changing squadron clear them: every change of the
-  squadron in view while Users is mounted (menu, bell line, "Edit on 142 →", his own midnight move; recommended) or
-  only the squadron menu; B — only Admin → Users (recommended) or every page's filter and search.
-- **Build plan once answered:** in `UsersPanel.tsx`, while drawing, a change of `unit` (held as UsersJumps holds
-  `unitWas`) sets the search to '' and the ticks to `NO_FILTER`, the search-time fold presses let go — BEFORE the
-  ring landing's own writes in the same draw, so a landing still decides his folds; red first: case (j) of
-  `msq-users-filter.test.tsx` turned round, a bell-tap case per answer A; bug check sized as a control's changed
-  behaviour (WALK). Page line: the People & accounts filter line's "to build" clause rewritten as built.
+- **His answers, 5 Dec: "A1 B2 It would make sense tho cus technically each sqn is separated"** — recorded D3315 (every
+  change of the squadron in view clears Users' ticks and search; replaces D3293, a fresh Opus reader checked the pair:
+  nothing lost) and D3316 (every page's filter and search too, each page drawn first). People & accounts page lines.
+- **Users BUILT red first (5 Dec):** `UsersPanel.tsx` holds the squadron the list was drawn for (`listUnit`) and, in
+  the draw it changes, clears the search, the ticks and the search's fold presses, the landing reading them as cleared
+  (`findIn`, `filtIn`); `src/ui/msq-users-switch-clears.test.tsx` (5 red, 2 green before), case (j) turned round, and
+  seven older tests that relied on the search carrying over a pick now type it again after the pick (nothing they check
+  changed). NOT YET: the walk (WALK — a control's changed behaviour), the reads, `SW_AFTER=1` on a built copy.
+- **D3316's other pages:** the inventory and readings, `raptor-port/docs/superpowers/plans/2026-12-05-switch-clears-every-filter.md`
+  — to draw for him (Inputs, Quals, Logic, Balances, the week's search boxes), then build; one check for the lot.
 - **Corrected in chat 276's block below:** the pause lines (the coordinator lifted it).
 <!-- /now -->
 <!-- now:claude/msq-s2-u6d-252 -->

@@ -414,8 +414,9 @@ describe('V4b — the save sends the line alone, and judges the row again', () =
     expect(p.rowOf(PID.ranger)!.querySelector('.acc-edit[data-unsaved]'), 'premise: the row holds no change').toBeNull()
     await pick(third.u150)
     expect(UNIT, 'premise: 150 in view').toBe(third.u150)
-    /* (he is still found by the search on 150's page) */
-    expect(p.rowOf(PID.ranger), 'premise: he is still on 150\'s page').not.toBeNull()
+    /* (his D3315: the pick clears the search — he is found again by it on 150's page) */
+    await p.find(cs)
+    expect(p.rowOf(PID.ranger), 'premise: he is on 150\'s page, found by the search').not.toBeNull()
     expect(p.rowOf(PID.ranger)!.querySelector('.acc-edit'), 'his row closed at the pick').toBeNull()
     expect(vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === `${cs}’s row changed while it was open, so nothing was saved. Open it again.`),
       'no note: the pick was his own').toEqual([])

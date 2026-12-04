@@ -372,8 +372,11 @@ describe('§12 — the whole app: the Admin page taken away under an open row sa
     expect(pageUnit('own')).toBe('u149')
     expect($('.acc-edit'), 'closed').toBeNull()
     expect(anyRowNote(), 'no note').toBe(0)
+    /* (his D3315: the pick clears the search — he is found again by it on 149's page) */
+    expect(($('#accFind') as HTMLInputElement).value, 'the pick cleared the search').toBe('')
+    await act(async () => { fireEvent.change($('#accFind')!, { target: { value: csOf(PID.ranger) } }) })
     const row = $(`${LISTS} .acc-row[data-person="${PID.ranger}"]`)
-    expect(row, 'the search still finds him').not.toBeNull()
+    expect(row, 'the search finds him again').not.toBeNull()
     expect(row!.querySelector('.acc-main b'), 'short: no sign-in name').toBeNull()
     nothingSaved(ACCT.ranger)
   })

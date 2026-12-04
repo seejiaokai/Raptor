@@ -2342,6 +2342,25 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   const adding = !!work.add
   /* the filter's ticks (D2335 — ui/usersfilter-model.ts); kept while the page is open, as the search is */
   const [filt, setFilt] = useState<UsersFilter>(NO_FILTER)
+  /* A CHANGE OF THE SQUADRON IN VIEW OPENS ITS LIST WHOLE (his D3315, 5 Dec 26 — "A1", stating his D3293 "A" whole: "it's a
+     new page"; the drawing docs/mock/2026-12-04-users-switch-clears/): the Filter's ticks and the search go, and the
+     search's presses on the groups with them (Folds' `q`) — at EVERY change of the page's squadron, whatever made it: the
+     squadron picker, a bell line or "Edit on 142 →" bringing another squadron, his own move at midnight, a pick made while
+     another Admin card shows (this list stays mounted there). Until 5 Dec they carried over a pick, the builder's choice
+     when the Squadron ticks were retired (D2654). Within one squadron nothing here runs: a jump (D3305, D3289) and a bell
+     line about a man of the squadron in view (D3007) keep what they keep. Held while drawing, as UsersJumps holds its
+     `unitWas`, so no frame draws the new squadron narrowed; read by the landing below in this same draw (`moved`). */
+  const unitNow = pageUnit('own')
+  const [listUnit, setListUnit] = useState(unitNow)
+  const moved = listUnit !== unitNow
+  if (moved) {
+    setListUnit(unitNow)
+    if (find) setFind('')
+    if (filt !== NO_FILTER) setFilt(NO_FILTER)
+    setFolds(fo => (Object.keys(fo.q).length ? { ...fo, q: {} } : fo))
+  }
+  /* (the search and the ticks as this draw's landing must read them: already gone where the squadron just changed) */
+  const findIn = moved ? '' : find, filtIn = moved ? NO_FILTER : filt
   const addRef = useRef<HTMLDivElement>(null)
   const csRef = useRef<HTMLInputElement>(null)
   const openRef = useRef<HTMLButtonElement>(null)
@@ -2382,7 +2401,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
     rowInView(usersView(pageUnit('own'), todayIso(), '', f), pid, !!P(pid)?.archived)
   /* (…and whether the search as it stands finds him — his fold opened for him by the landing where he is archived) */
   const foundNow = (pid: string): boolean =>
-    rowInView(usersView(pageUnit('own'), todayIso(), find.trim().toLowerCase(), filt), pid, !!P(pid)?.archived)
+    rowInView(usersView(pageUnit('own'), todayIso(), findIn.trim().toLowerCase(), filtIn), pid, !!P(pid)?.archived)
   /* (…and the folds to open for him where he is not on People, with the search let go — R8, his D2730 Q4: since U5's
      Pass B1 a man who stands in "From other squadrons" first (the brief's R9; drawn s2-34), "View only" opened for him
      with the block it sits in (A4, O4), each written to his no-search choices; since Pass C a man coming or going, Outgoing
@@ -2393,7 +2412,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
     /* (…and under another squadron's fold, the part of it he stands in — his D3166: SquadronParts) */
     return at === null || at === PEOPLE_AT ? [] : at === VIEW_ONLY ? [OTHERS, VIEW_ONLY] : [at, ...partOf(v, at, pid)]
   }
-  const { ringPid, closedNow, openFor } = useRingLanding(p.ring, editing, { setFind, setFilt, setFolds, filt, listed: listedWithoutSearch, found: foundNow, landFold })
+  const { ringPid, closedNow, openFor } = useRingLanding(p.ring, editing, { setFind, setFilt, setFolds, filt: filtIn, listed: listedWithoutSearch, found: foundNow, landFold })
   /* (the row a landing opens is pressed open on People: one opened row a page, openPlace) */
   if (openFor && openAt !== PEOPLE_AT) setOpenAt(PEOPLE_AT)
   const openPid = closedNow ? null : editing, openOn = closedNow ? null : editOn
