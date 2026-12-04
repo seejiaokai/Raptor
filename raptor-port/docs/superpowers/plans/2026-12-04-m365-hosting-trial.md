@@ -1,4 +1,4 @@
-# The M365 hosting trial — the plan (chat 262, 4 Dec 26) — DRAFT, for its red team
+# The M365 hosting trial — the plan (chat 264, 4 Dec 26) — DRAFT, for its red team
 
 **What it is (D1532, D3076):** Raptor as it is today — saving in the browser, no database — put inside Power Apps as a
 code app on his own test account, so he can test Microsoft's sign-in, his iPhone and the Power Apps player himself.

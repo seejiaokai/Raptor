@@ -1,6 +1,6 @@
 # HANDOFF.md — merged blocks moved whole on 4 Dec 26
 
-Moved byte for byte from `HANDOFF.md` `## Now` on 4 Dec 26 by chat 262, to bring the file under its ceiling (D141; the
+Moved byte for byte from `HANDOFF.md` `## Now` on 4 Dec 26 by chat 264, to bring the file under its ceiling (D141; the
 rule: a merged block leaves once what it left open is filed — `.claude/rules/doc-structure.md`). **History, not state:
 do not act on these blocks.**
 

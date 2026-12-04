@@ -54,7 +54,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - **Now (D994, 18 Oct 26):** the small fixes that need no answer or look from him, batched by area with one check each.
   The scheduling pages on a phone are done (pull request 533); the next area is next. The questions the backlog keeps
   for him wait until he says so.
-- **The old "Next, in order — sized 5 Nov 26" block (nights 1–3, the pictures round, the rules diet, the batch live 14 Nov 26):** done; moved whole to `OUTSTANDING-ARCHIVE.md` on 4 Dec 26 (chat 262); the diet's three offers now in [START-CONTEXT-AUDIT].
+- **The old "Next, in order — sized 5 Nov 26" block (nights 1–3, the pictures round, the rules diet, the batch live 14 Nov 26):** done; moved whole to `OUTSTANDING-ARCHIVE.md` on 4 Dec 26 (chat 264); the diet's three offers now in [START-CONTEXT-AUDIT].
 - **Then (D495, D585; his order D2086, 16 Nov 26, changed 17 Nov 26 by D2186, D2187):** the multi-squadron and detachment
   BUILD now, in batches, each batch's agreed design and mock-up shown to him before it starts ([MULTI-SQN-DESIGN]; D2187, D2188);
   caps and ops limits PAUSED until he calls for it ([CAPS-OPS-LIMITS], D2186 — its design round 1 and eight questions kept), then
@@ -2671,7 +2671,7 @@ that merged with PR #481 (`[STACK-MERGED-TIDY]`).
 full after its reading alone and 90% once the fix and its tests were committed (13 Nov 26) — opening the engine and
 screen files loaded the project guide, the scheduler's, the screen-design and OIL pages, the builder's rules and the
 design short form, each whole. Then options for which of them stop loading there, as for the Leave War.
-**The rules diet's three offers, carried here on 4 Dec 26 (chat 262) when the priority list's old "Next, in order — sized 5 Nov 26" block moved whole to `OUTSTANDING-ARCHIVE.md` (24 Nov 26, chat 158):** **Offered to him the same day, each his to call, none started:** the notes the agent keeps about him on his PC (about 4,000 tokens of every chat's start) tightened — no merge needed; `AGENTS.md`, written for Codex, also loading into every Claude chat (about 1,900 tokens); the two-squadron build's read lines of the general page §Models and readers moved behind a pointer as the other when-needed lines were.
+**The rules diet's three offers, carried here on 4 Dec 26 (chat 264) when the priority list's old "Next, in order — sized 5 Nov 26" block moved whole to `OUTSTANDING-ARCHIVE.md` (24 Nov 26, chat 158):** **Offered to him the same day, each his to call, none started:** the notes the agent keeps about him on his PC (about 4,000 tokens of every chat's start) tightened — no merge needed; `AGENTS.md`, written for Codex, also loading into every Claude chat (about 1,900 tokens); the two-squadron build's read lines of the general page §Models and readers moved behind a pointer as the other when-needed lines were.
 
 ### [SIMILAR-APPS-LOOK] Other apps like ours, and what to learn from them — his question, answered; his to act on or leave (12 Oct 26)
 

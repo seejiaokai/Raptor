@@ -2283,7 +2283,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 
 **Status:** OPEN
 **Date:** 4 Dec 26
-**Session context:** chat 262 — the opening line's `git switch` to a continuing branch, in a freshly made lean worktree (numbered past 1184, the highest on any open branch)
+**Session context:** chat 264 — the opening line's `git switch` to a continuing branch, in a freshly made lean worktree (numbered past 1184, the highest on any open branch)
 **Skill:** New skill candidate: session-start (the opening line's branch switch)
 **Type:** open-source
 **Phase/Area:** the first git command of a chat started in a new worktree
