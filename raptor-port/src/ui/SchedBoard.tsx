@@ -507,7 +507,7 @@ export function SchedBoard() {
         + (pvd
           /* the look's eye is the app's drawn line eye, as the week's banner and the selector wear it (D1792 (a)) */
           /* [PLAN-BANNER-IN-USE] his D3173: names your working copy, then the plan to switch to (html.ts planBannerUse);
-             his D3174: no "plan" before the name (READING D3174, a renamed plan, as the week's banner) */
+             his D3174: no "plan" before the name (a renamed plan too, his D3223, as the week's banner) */
           /* his D3175: the words as sentences in one wrapper (html.ts pvBannerText), the buttons the bar's own pieces */
           ? pvBannerText([`Viewing <b>${esc(draftVerLabel(di, ver))}</b>${pvNoBreak('&nbsp;— read-only.')}`, planBannerUse(di, ver, true), `Switch to <b>${esc(draftVerLabel(di, ver))}</b> to make it your working copy.`])
             + `<button class="dbeak dprev-switch" data-draftgo="${di}" data-draftid="${esc(String(ver).slice(2))}" title="Make this plan your live working copy — your current one is stowed under its own name">Switch to this plan</button>`
