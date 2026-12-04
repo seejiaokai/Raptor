@@ -47,9 +47,19 @@ the later merge keeps both (D78).
   Inputs' Person box falls back to "Everyone" while the page still filters by the 142 man (a second box-versus-page
   mismatch, like the week's search box). Not drawn: View-only Sched's and the board's search boxes (as Edit Schedule's),
   the Inputs Calendar view, the Inputs Calendar's "+ people" picker highlight.
-- **Job (1) in hand:** a helper in `D:/wt/a278-batch` merging origin/main into the batch; when it reports: check its
-  report, tell C280 the batch is pushed, merge the batch into this branch (keep both sides), touched tests, push.
-- **Job (2) next:** the lock queue (C280): 281 to ~02:15, A279 ~45 min, then this chat (ask C280 first).
+- **Job (1) DONE ~01:50:** the batch is `fece2be44` (main's 895–900 in; no source clash; tsc, 10 touched tests,
+  docsize, rulecheck, code check green; full build not run, lock held). C280 told, A282 has it. This branch merged it
+  (`6ebc77c51`). LEFT for the batch's next chat (told C280): D3321's row says it replaces D2849, D2893, D2997 — not
+  archived (D3321 does not restate D2997's self-handoff; each pair needs a fresh reader first).
+- **Job (2) in hand:** one fresh Opus helper (its brief: scratchpad `users-check-brief.md`, copied below when it
+  closes). Part A DONE (`dfc3e1b9f`): WALK tier; sheet `raptor-port/docs/handpass/2026-12-05-users-switch-clears.md`
+  (22-row roll-call); scenarios by GPT-6 Astra (24) and a fresh blind Fable (42), combined to 26 steps
+  (`docs/superpowers/briefs/2026-12-05-users-switch-clears-scenarios-*.md`); walk scripts `scripts/handpass/n278/`, every
+  route tried on the old build first. Six readings for him (R-a to R-f: the open Filter panel, folds tapped with no
+  search, the open "+ Add a person" form, where Users stands after a pick under another card, 142→149→142 unseen, an
+  Undo removing the squadron in view) — walked with pictures in Part B. His midnight move cannot be walked (Transfer
+  not built, D2659) — owed. Part B: the lock (C280 hands it over after A279), build, full suite, two Opus walkers,
+  `SW_AFTER=1`, release, then GPT-6 Astra and a fresh blind Opus code read, fixes, re-walk, look page.
 - **Questions waiting for him:** the page's A–G (D3316's pages): A Inputs (A1 recommended: filters cleared and the
   dates reset to 149's two-week look-ahead; A2 dates kept; A3 as today), B Quals, C Logic, D Balances' search, E the
   week's search boxes — each "clear it? recommended yes"; F Balances / Days taken stays (a view, the agent's reading);
