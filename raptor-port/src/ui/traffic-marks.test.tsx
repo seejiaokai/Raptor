@@ -218,4 +218,24 @@ describe('[AL-MARK-GAPS] traffic — each changed line inside the Traffic window
       'no mark left behind on the box').toEqual([false, false, false, false])
     await closeAir()
   })
+  /* the walk's W6b (4 Dec 26, his iPhone's order): a tapped button takes no keys on an iPhone, so Undo is pressed with a
+     box still holding them, and the box the list is redrawn over fires no blur. The rows were laid out from the list as
+     last committed — the edit Undo had just taken back — so the line put back wore the waiting mark until a reopen. */
+  it('M12 — Undo pressed while a box still has the keys: the line put back is plain at once, and stays plain', async () => {
+    const tg = flyWave(THU)                                      // M10 left it published as [K, H], nothing waiting
+    await asAdmin(); await goPage('editsched'); await openAir('eWeek', THU, tg)
+    expect(rows()).toEqual([`${K}|`, `${H}|`])
+    await typeLine(0, K + ' X')
+    expect(rows()[0]).toBe(`${K} X|n1`)
+    const b = $('#airBody [data-airi="1"]') as HTMLInputElement
+    b.focus(); b.value = H + ' HALFW'
+    await act(async () => { b.dispatchEvent(new Event('input', { bubbles: true })) })
+    await click($('#undoBtn'))                                   // the keys never left the helo's box
+    expect(rows()[0], 'the tanker back to its issued words, plain').toBe(`${K}|`)
+    const b1 = $('#airBody [data-airi="1"]') as HTMLInputElement
+    b1.focus()                                                    // a box taken again, the window repainted under it
+    await act(async () => { notify() })
+    expect(rows()[0], 'still plain on the next repaint while a box has the keys').toBe(`${K}|`)
+    b1.blur(); await closeAir()
+  })
 })

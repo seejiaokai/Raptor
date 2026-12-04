@@ -455,9 +455,10 @@
 .airrow input{flex:1;background:var(--bg);border:1px solid var(--edge);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:12px;padding:5px 8px;border-radius:7px}
 .airrow .del{background:none;border:none;color:var(--ink-3);cursor:pointer;font-size:14px}
 /* a line an amendment took away keeps its place in the typing list (his D3278, as drawn): the bullet and the short deleted
-   mark (the amendment look's `:empty` rules), no box, no ✕ — as tall as a box row (26px, measured at 402 and 1536 on
-   4 Dec 26), so the rows below never move up into its place */
-.airrow.trgone{min-height:26px}
+   mark (the amendment look's `:empty` rules), no box, no ✕ — 34px tall, as the approved drawing draws it (measured from
+   its pictures by the walk of 4 Dec 26: the box rows 26px, this row 8px taller), so the rows below never move up into
+   its place. A 26px row matching the boxes was built first and taken back: a departure from his drawing (D1424). */
+.airrow.trgone{min-height:34px}
 .airpop-foot{padding:10px 15px;border-top:1px solid var(--edge);display:flex;gap:8px;align-items:center}
 /* a name the slot's rules bar: still selectable, clearly not the default */
 /* ---- day details panel ---- */

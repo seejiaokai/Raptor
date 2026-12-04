@@ -202,19 +202,23 @@ export function AirPop() {
        — its half-typed words are already in the list, and a removed line's place must not jump about under the caret
        as they change (the fresh Opus M3.4, Fable F2); the box's blur commits, and the next paint lays out afresh */
     const [dis, gis] = String(AIRKEY).split('|')
-    const layout = admin && body.contains(document.activeElement) && TRWAS.length === traffic.length ? TRWAS : traffic
-    const rows = trafficRows(+dis!, AIRVER, AIRRID, +gis!, layout.map((a: any) => String(a)))
     /* [INNERHTML-REPAINT-SWEEP] (21 Oct 26): this effect runs on EVERY repaint, and writing innerHTML again threw
        away the line being typed in — the caret and the box with it — whenever anything else repainted. The boxes
        already on screen are left alone when they hold exactly the list (typing writes each keystroke into the list,
        so they still do while he types); only another window's list, a row added or deleted, a change made behind
        the window (an undo) or a switch to the member's read-only view writes the markup again. */
     const boxes = body.querySelectorAll<HTMLInputElement>('[data-airi]')
-    if (admin && body.dataset.airkey === String(AIRKEY) && body.dataset.airadmin === '1' && boxes.length === traffic.length
-      && traffic.every((a: any, i: number) => boxes[i].value === String(a))) { trPaintInPlace(body, rows, layout); return }
-    /* the list is being drawn from the model again — so the model is the "before" of the next line typed, unless a line
-       is being typed right now (its keystrokes are already in the list, and its "before" is the one taken earlier) */
-    if (!body.contains(document.activeElement)) TRWAS = traffic.slice()
+    const inPlace = admin && body.dataset.airkey === String(AIRKEY) && body.dataset.airadmin === '1' && boxes.length === traffic.length
+      && traffic.every((a: any, i: number) => boxes[i].value === String(a))
+    /* the list is being drawn from the model again — so the model is the "before" of the next line typed. Even with a
+       box holding the keys: the boxes are written again then only when the list changed behind it (a line being typed
+       keeps its box equal to the list), as on an iPhone, whose tapped Undo takes no keys (the walk's W6b, 4 Dec 26); the
+       half-typed words go with the box, which fires no blur in Safari. Kept from before, the edit that Undo took back
+       laid the rows out, and the line it put back wore the waiting mark until a reopen. */
+    if (!inPlace) TRWAS = traffic.slice()
+    const layout = inPlace && body.contains(document.activeElement) && TRWAS.length === traffic.length ? TRWAS : traffic
+    const rows = trafficRows(+dis!, AIRVER, AIRRID, +gis!, layout.map((a: any) => String(a)))
+    if (inPlace) { trPaintInPlace(body, rows, layout); return }
     body.dataset.airkey = String(AIRKEY)
     body.dataset.airadmin = admin ? '1' : '0'
     /* each row in order: a line (its mark, if any) or a removed line's kept place; no rows worked out = every line plain */
