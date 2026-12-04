@@ -9831,7 +9831,8 @@ no Save; what differs is the foot and what stands outside the form:*
   "dimmed rather than removed"). There is no "Your OIL" line and no answer of a man's own (D762).*
 - *A cancelled input's window wears the small red CX tag and its reason beside its title (`inped-cx`, D771), for
   every reader — a mark, never a control. A document is opened from the paperclip in the foot (`inped-docview`),
-  outside the form, so a reader can still open it.)*
+  outside the form, so a reader can still open it. To change, his D3177 (4 Dec 26): that paperclip goes; the one
+  Document button beside Remarks is the way to the files — not built, [DOC-ONE-BUTTON].)*
 
 ## The ⓘ info-only switch on programme items (owner, 1 Sep 26)
 
@@ -12106,7 +12107,9 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
     the board, the OIL line AND the "Not answered yet" line are that man's alone — one scope, `oilRows`; on the
     Inputs page both speak for the entry (Astra's read, finding 2).
   - **The document viewer keeps its buttons in sight (D731 (10)).** Its foot — "Upchit", "Edit input", "Close" — is
-    pinned to the foot of the scrolling box (`16-medical.css`), the page moving above it.
+    pinned to the foot of the scrolling box (`16-medical.css`), the page moving above it. To change, his D3156
+    (4 Dec 26): the file window as G — no Close (the ✕ or a tap outside), one height for the whole visit so Next
+    never moves, each button only for whoever may use it; not built, [DOC-ONE-BUTTON].
   - **Several days picked on the month open the window at once (D731 (11)).** Kept as built; no bar to confirm first.
   - **The ten faults of list A.** The "Unsaved changes" question is asked from the FRONT (the window comes forward
     when it asks — A1). Enter in a new input's Remarks or Title is used up by the save (`preventDefault` on the key

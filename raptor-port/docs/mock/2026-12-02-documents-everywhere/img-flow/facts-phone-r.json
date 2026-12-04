@@ -1,0 +1,21 @@
+{
+ "pics": [
+  "r4-01-approvals-phone.png",
+  "r4-02-window-phone.png",
+  "r5-01-list-phone.png",
+  "r1-01-empty-day-phone.png",
+  "r1-02-file-held-phone.png",
+  "r1-03-placed-phone.png",
+  "r20-01-twenty-phone.png"
+ ],
+ "notes": [
+  "pucks-phone: psy:true bane:true riddler:true spaceman:true fantom:true",
+  "r-phone: approvals order: {\"n\":4,\"order\":[\"– StaticIWLL8 Jan ›ApproveRefuse1 day19W17—\",\"– GambitCLL23 Jan AM ›ApproveRefuse0.5 day17.5P27.5—\",\"– RangerIPLL29 Jan AM ›ApproveRefuse0.5 day10.5P27.5—\",\"– BladeIPLL2 Feb ›ApproveRefuse1 day31.5P27—\",\"– BladeIPLL3 Feb PM ›ApproveRefuse0.5 day31.5P27.5—\",\"– DrifterAOIL10 Feb AM ›ApproveRefuse0.5 dayOIL 4P27.5—\",\"– RangerIPLL12–13 Feb ›ApproveRefuse2 days10.5P27—\",\"– GambitCOIL24 Feb ›ApproveRefuse1 dayOIL 3.5P27—\",\"– RangerIPCCL2 Mar ›ApproveRefuse1 dayCCL 2P26—\",\"– RangerIPPL16 Mar AM ›ApproveRefuse0.5 dayPL 1.5P27.5—\",\"– RangerIPCL17 Mar ›ApproveRefuse1 dayCL 0P27—\",\"1 DashCLL21 Dec ›2ApproveRefuse1 day13W174 Dec 13:01 · by Sabe\",\"2 DieselDLL22 Dec ›ApproveRefuse1 day26P274 Dec 13:01 · by Sab\",\"3 RangerIPLL21 Dec ›ApproveRefuse1 day10.5P274 Dec 13:01\",\"4 RangerIPLL23 Dec ›3ApproveRefuse1 day10.5P274 Dec 13:01\"]}",
+  "r-phone: approvals window {\"title\":\"Dash · LL · Dec 21\",\"sub\":\"local leave · Leave form dash 21.jpg\",\"count\":\"1 of 2\"}",
+  "r-phone: list {\"a\":true,\"b\":true,\"words\":\"No document\"}",
+  "r-phone: empty day window: \"RangerTue 29 Dec✕No manning row turns amber or redtill 29 DecDocumentWhole dayAMPMPick a rangeLL9.5OL9.5OIL−1CCL1FCL4PL0.5EL3CL−1CSEOD⋯\"",
+  "r-phone: file window open after the pick: false",
+  "r-phone: after the tap: \"RangerTue 29 Dec✕No manning row is amber or redPlaced Ranger · Fri 4 Dec, 13:02⇄MoveDeletetill 29 DecLeave form ranger 29.jpg✕AddWhole dayAMPMPick a rangeLL9.5OL9.5OIL−1CCL1FCL4PL0.5EL3CL−1CSEOD⋯\""
+ ],
+ "errs": []
+}
