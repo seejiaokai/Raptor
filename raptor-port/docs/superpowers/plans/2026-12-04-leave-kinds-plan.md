@@ -8,6 +8,10 @@ A plan only: no source file changed. Code read on `claude/lw-leave-types-246-7dc
 was made by a read-only helper and spot-checked by the host (charge.ts's loop, validate.ts's "Overseas" words,
 `titledKind`, `LVE_CON_TYPES`, `LW_FOR_INPUT`).
 
+**Revised 4 Dec 26 by a fresh Fable (D3231), who did not write the draft:** the high-risk steps are decided in §4.4–§4.7,
+§4.8 and the new §4.11 (what a published schedule shows), each checked against the code first-hand; every change and
+what could not be checked is listed in §10a. Still owed: the blind reads by Astra and a fresh Opus (§10b).
+
 **When it is built (D3202, D3027):** after the multi-squadron work is live, with or after the Leave War's new day window
 (`2026-11-28-lw-day-window-plan.md`). Before the first step, this plan is re-read against what those two changed (§9).
 
@@ -26,13 +30,22 @@ was made by a read-only helper and spot-checked by the host (charge.ts's loop, v
 3. **Other leave:** its name is typed in a box of its own and is required ("Study leave"). The name is its title wherever
    a leave's name shows, with "Other leave" small beside it. Its code on the grid is OTL.
 4. **How days are counted:** CCL, FCL, PL, CL, MRL and SPL count working days, as LL does. EL, MAT, NPM, ADL and Other
-   leave count every day, weekends and public holidays too. EL changes from today. A person whose Other leave should not
-   count a weekend files around it.
+   leave count every day, weekends and public holidays too. EL changes from today, and EL already taken is counted the
+   new way as well, because the app works these figures out each time and stores none: an EL of Fri to Mon that showed
+   2 days taken will show 4. A typed EL balance does not move for leave that was already approved when the figure was
+   typed. A person whose Other leave should not count a weekend files around it. LL, OL and OIL are not touched, nor
+   the pilots' 15-day rule.
 5. **On trust:** every kind but LVE (LL and OL) is on trust. A box nobody has typed is a plain empty box: no amber edge,
    no below-zero question. Typing a figure in a person's box starts tracking that kind for him; clearing the box stops
-   it. Today an emptied box is refused, so clearing is new.
+   it, and Undo brings the figure back. Today an emptied box is refused, so clearing is new. The LVE box can never be
+   cleared. Whoever may type a figure may clear it: an admin, or a member on his own row while the Balances are unlocked.
 6. **Standby:** MAT, NPM and ADL close a person to everything, an SC SPARE, AVALON or BB included, as overseas leave
    does. MRL, SPL and Other leave still let him stand by, as local leave does.
+6a. **On a published day** nothing new happens: one of these leaves filed, changed or deleted over a published day reads
+   pending there, the four sign-offs fall, and the published schedule keeps what it showed until the next amendment,
+   as every leave does today. A maternity leave of many weeks does that on every published day it covers. Renaming an
+   Other leave ("Study leave" to "Exam leave") counts as a change too. Counting days and typing or clearing a balance
+   never touch the schedule.
 7. **Words:** the "?" card beside an input's Type lists the leave in two blocks: the kinds that may still stand by, then
    the ones that cannot. The Leave War's Legend gets a "How days are counted" section. Every new or changed sentence is
    drafted by Opus, adjusted by a fresh Fable, drawn and shown to you before it is built.
@@ -47,7 +60,9 @@ CL rides with it (D3205 says it is built with the new kinds).
 
 **Questions that will come to you before the build** (§8, each with an example, a picture and a recommendation): whether
 the new kinds join "All leave taken" (LVE TOT); whether Other leave may have a balance typed at all; the Balances page's
-layout with six more columns on a phone; and the new words, drawn.
+layout with six more columns on a phone; the new words, drawn; how an Other leave is placed on the Leave War once its
+name is typed (the drawing shows the name box but nothing to press); whether an Other leave keeps its name when its
+days are changed; and whether a tracked kind shows its figure in the More menu.
 
 ---
 
@@ -110,6 +125,41 @@ layout with six more columns on a phone; and the new words, drawn.
   sentences from the code; `state/changelines.ts` writes "<kind> balance a → b" (~536–544) and treats a balance row's
   delete as an Undo only (~523).
 
+**Added by Fable's revision — read first-hand on the code, 4 Dec 26:**
+
+- **A day's charges are a list, one entry per leave record, each with its own code** (`dayview.ts` `Charge`, built ~340–351;
+  `charge.ts` `Taken.type`). So a weekend day holding two kinds can be charged kind by kind. A half is charged once, to the
+  leave covering more of it. `annualFull` (what continues a pilot's run) is true only where every leave on the day is LL or
+  OL, so a run day never holds another kind's charge.
+- **Every figure reads the one function:** `chargedDays` is read by `counters.ts` (the figure columns, LVE TOT),
+  `leaveyear.ts` (balances, Pending, War bal, Days taken, the what-if behind the below-zero question), `approvals.ts`
+  (~122–140, how many days a request is) and `oiltracker.ts` (OIL only). Nothing counts leave days another way.
+- **A typed figure's snapshot is kept before any weekend rule** (`leaveyear.ts snapshotOf` ~151: "before any weekend or
+  holiday rule"), and both sides of "typed − net" are charged by today's rule. So changing how EL counts never moves a
+  typed EL figure for leave already approved when it was typed.
+- **An every-day kind needs no holiday list:** `nonWorking` is asked only to excuse a day; a kind that is never excused
+  never asks it, so a date no period covers, or a holiday added later, cannot change its count.
+- **Each leave kind has its own counter name** (`codes.ts` `CounterName`, `LEAVE_TYPES[].counter`; `dayview.ts` charges only
+  a code that has one). The six new kinds need six new counter names; `counters.ts` `LABEL` (~50–58), `lw.opening` and the
+  ledger are keyed by it.
+- **`notTyped` also reads an old bare-number opening as typed** (`leaveyear.ts` ~368: `!typed && !old opening`), and the
+  openings are still stored rows (`lw.opening`, `store.ts` ~951–979). Deleting the `bal:` row alone would leave such a
+  kind "typed".
+- **The member's commit gate lets any delete of his own balance row through** (`perms.ts` ~3659: `if (c.op === 'delete')
+  break`, before the replay check) — meant for Undo, but a forward delete passes too, LVE's included.
+- **A bid's own words already ride the war's request record:** `engine/warrecs.ts` `RequestRec` holds `remarks`, `till`,
+  `docIds`, "carried into the Input on approval and back on a put-back" (`requestWords` ~77). `Contrib` carries no title;
+  nothing in `absences.ts` reads an input's title.
+- **A hidden warning is remembered by its words** (`engine/warnhide.ts hideKey`: day, rule, the men named, the words; only a
+  clash between two items reads the items instead — D2018). The standby warning's words are part of that key.
+- **The standby warning's lead** is one expression, three times (`validate.ts` 1092, 1122, 1456):
+  `dn ? 'Downchit' : 'Overseas'`, under the rule code `LEAVE_FLY`.
+- **`titleOf` stores nothing where the typed title equals the kind's key** (`inputs.ts` ~962) and returns '' for a kind
+  `titledKind` does not hold; a change of kind away from a titled one drops the title by itself.
+- **No leave CSV import or export was found** under `src/leavewar` (only a comment in `codes.ts` and the holiday sheet).
+- **The approved drawing of Other leave's name box** (`docs/mock/2026-12-04-leave-types/img/r5-p-L9-named.png`) shows the
+  box under the leave block, More reading "OTL ▾", and no control that places the leave.
+
 ---
 
 ## 3. Roll-call — every place a leave kind is drawn or decided
@@ -142,43 +192,152 @@ plan builds it). The walk checks every row (§7).
 | Pilot's 15-day run broken by another kind | has it (any non-LL/OL breaks it) | — | — | — | — |
 | Post out / in, transfer between squadrons (D2136, D2163) | re-read after multi-squadron (§9) | carried with the input | — | typed balances carried | — |
 | Demo data (`seed.ts`, `demoworld.ts`) | optional: one of each new kind for the walk | one OTL | — | — | — |
+| **Added by Fable's revision** | | | | | |
+| My leave (`ui/myleave.ts`), the figure helpers (`ui/balancefigs.ts`) | has it (derived) — check | MISSING (the name on his own leave's line) | — | MISSING: reads `notTyped` today; no amber for a kind on trust | — |
+| The grid's figures beside a name (`ui/matrixrowparts.ts`) | must not: LL and OL only | — | must not: LL / OL days, untouched | check it shows LVE only; LVE's amber stays | — |
+| Approvals — how many days a request is (`approvals.ts` ~122–140) | has it | — | has it (reads `chargedDays`); its comment and a test updated: a MAT request across a weekend counts it | — | — |
+| The OIL tracker (`engine/oiltracker.ts`) | must not: it reads OIL's charges only | — | must not change — a test pins OIL taken on a weekend still costs nothing | — | — |
+| LL, OL, OIL and the pilot's run | must not | — | must not change — the existing tests stay green untouched | — | — |
+| The day window's "only one kind of leave a day" line and its swap by a second tap (D2897) | MISSING if built first (§9) | MISSING: a swap INTO Other leave needs its name before it lands (§8 Q5) | — | — | — |
+| The drag window over several people or days | MISSING (block) | MISSING: one name for the whole block | — | MISSING | — |
+| A group leave (one input, several people) | has it | one name for everyone in it | per person, as today | — | per person |
+| Publishing a weekend or holiday day over an undecided bid (`sync.ts publishFlagsBids`) | has it (any bid) — one test with a new kind | — | — | — | — |
+| The published day: pending line, sign-offs, the issued face, the print and export | has it (§4.11) | has it: a rename is an input change (§4.11) | must not | must not | has it (§4.11) |
+| A locked or protected week (`sync.ts inputProtected`, `inputedit.tsx protectedInput`) | has it at each existing door | every door that writes the name asks the same | — | — | — |
+| The Inputs list's type filter and families (`TYPE_GROUPS`, `TYPE_FAMILY_LABEL`), the board's "+ Add" type list | has it (derived) — check each | — | — | — | — |
+| Document asked (`needsDoc`), the late mark, D3037's "starts clean" line | has it (leave) | §8 Q6 (does the name survive a change of days) | — | — | — |
+| Deleting a person's list of what went (D337) | has it (code) | MISSING (name) | — | has it: his typed rows go with him as today | — |
+| Stored openings and the OIL ledger (`lw.opening`, keyed by counter) | must not: no opening is ever written for a new counter | — | — | an old opening of CCL–CL no longer counts as typed (§4.5) | — |
+| The browser tests' saved rows (`leavewar/ui/__rows__/*.html`, `e2e/leavewar.spec.ts`), `probe-bridge.ts` | re-made on purpose where the leave block changes; the bridge gains the clear | — | — | — | — |
+| Insights, the Tracker, Quals, the SANS calendar's need, manning and the Available rows | must not / has it: all leave counts a person away, by `removesAvailability`, untouched | — | — | — | — |
 
 ---
 
 ## 4. Technical calls (made here, told to him in plain words)
 
-1. **One row per kind, read everywhere.** The Leave War's `LEAVE_TYPES` gains, per kind, `countsEveryDay` and `inMore`
-   (the More ▾ order). The catalogue is the one source for code, name, colour family, standby and counting; no screen
-   lists kinds by hand. The hand-written literals the map found (`PersonWindow` `OTHER`, `personleave` `LIST_KINDS`,
-   `perms.ts` `TYPED_KINDS`, `schema.ts` `INPUT_TYPES`, `probe-bridge` `lwTypeBalance`) are derived where the file
-   allows, else extended and pinned by a test that compares them with the catalogue. `LVE_CON_TYPES` stays a literal on
-   purpose (his grouping).
+Each call marked **DECIDED (Fable, D3231)** was made in the revision after reading the code; the reason is beside it.
+
+1. **One row per kind on each side, pinned to each other.** There are two catalogues, and both stay: the schedule's
+   `INPUT_META` (the engine, which decides standby) and the Leave War's `LEAVE_TYPES` (code, name, counter, colour family).
+   The war's row gains, per kind, `countsEveryDay` and `inMore` (the More ▾ order); the engine's row carries `local`. A test
+   compares the two (same codes, and each kind's name) so they cannot drift. No screen lists kinds by hand: the literals the
+   map found (`PersonWindow` `OTHER`, `personleave` `LIST_KINDS`, `perms.ts` `TYPED_KINDS`, `schema.ts` `INPUT_TYPES`,
+   `leaveyear.ts` `BAL_KINDS` / `KIND_COUNTER` / `KIND_CODE` / `DAYS_TAKEN_COLS`, `counters.ts` `LABEL`, `probe-bridge`
+   `lwTypeBalance`) are derived where the file allows, else extended and pinned by a test against the catalogue.
+   `LVE_CON_TYPES` stays a literal on purpose (his grouping). Each new kind gets a counter name of its own (`mrl`, `mat`,
+   `npm`, `spl`, `adl`, `otl`); no opening is ever written for one.
 2. **OTL's key is `'OTL'`** in `INPUT_META` (name "other leave", `local:true`), so the Inputs type and the war's code are one
    string and `warCodeOf`, `INPUT_TYPE_FOR` need nothing. Where the Type list shows a kind's name, it shows "Other leave".
    `isOther` stays `/^Other$/` (the commitment), so OTL never reads as an Other commitment.
 3. **New kinds are appended** after the existing leave and medical kinds in the stored catalogue (tests pin their places);
    the Type list and More ▾ show them in the drawn order.
-4. **Counting per kind.** `chargedDays` keeps its run logic for LL/OL and, on a weekend or holiday, keeps only the charges
-   whose kind counts every day; a day mixing kinds (AM CCL, PM EL on a Saturday) charges 0.5. A half day of an every-day
-   kind on a Saturday counts 0.5 (D3207's reading). The head comment's 3 Sep 26 rule is restated with D3207 and D3230.
-5. **On trust is one flag with two meanings split:** `notTyped` keeps meaning "nothing typed"; a new `tracked` (= LVE, or a
-   figure typed) decides every reader: the amber edge and amber "–" only where not tracked AND the kind is LVE; the
-   below-zero question only where tracked. A kind on trust shows no figure on its button.
-6. **Clearing a box stops tracking:** a new store command `clearTypedBalance(pid, kind)` — a delete of the `bal:` row,
-   one named command, one Undo — allowed exactly where typing is (admin; the member on his own row while the Balances
-   are unlocked, D1489). LVE's box still refuses an empty box. The change history gets a line of its own (words §6);
-   `changelines.ts` stops treating every balance delete as an Undo. The permissions table (`data-model.md` §11) gains the
-   clear beside the type; a security read covers it (D1411).
-7. **OTL's name travels with the leave.** A bid placed on the war with OTL stores its name on the war's request record
-   (a new optional field), the approval door writes it to the Input's title, and `Contrib` carries the title so the grid
-   box's tap, the day list, Approvals, the person window's list, the bell and My leave show it. A name changed on the
-   Inputs page is the Input's title — the one record (the seam rule). Stored-field change: `data-schema.md` §World 2 and
-   `data-model.md` in the same change (D473).
-8. **The schedule's standby warning** stops calling every non-medical kind "Overseas": it names the kind's code (words §6).
+4. **Counting per kind — DECIDED (Fable, D3231).** One change, in `chargedDays` only, so every figure follows (§2):
+   - On a day that is not part of a pilot's run, a weekend or holiday keeps the charges whose kind has `countsEveryDay` and
+     drops the rest; the date is kept only if a charge is left. On a working day nothing changes.
+   - The run logic is not touched at all. A run day holds only LL / OL charges (`annualFull`), so it can never hold an
+     every-day kind; an every-day kind on a day breaks the run exactly as "any other leave type" does today.
+   - EL, MAT, NPM, ADL and OTL have `countsEveryDay: true`; LL, OL, OIL, CCL, FCL, PL, CL, MRL and SPL false. The flag is
+     read by the charging and by nothing else; the Legend's section reads the same flag for its groups.
+   - A day mixing kinds is charged kind by kind: AM CCL and PM EL on a Saturday charges EL 0.5 and CCL nothing. A half day
+     of an every-day kind on a Saturday is 0.5 (D3207's reading, told to him).
+   - Where two leaves share one half, today's rule stands: the half is charged once, to the leave covering more of it. If
+     that leave is a working-days kind on a Saturday, the half costs nothing though an every-day kind sits beside it. Rare
+     (two leaves in one half); kept, pinned by a test, and named in the evidence sheet.
+   - An every-day kind never asks whether the day is a holiday, so a date no period covers, another squadron's holiday
+     list, or a holiday added after approval cannot move its count. A working-days kind still re-reads as today.
+   - **EL changes for the past as well as the future** — the figures are worked out, never stored. Days taken for a past
+     period, and a tracked EL balance for EL approved after its figure was typed, are recounted. EL already approved when
+     the figure was typed does not move it (the snapshot, §2). Told to him in §0; nothing is migrated (D56).
+   - Not built: any tick per leave (D3230 turned it down), any link to a person's duty roster (D3207).
+
+   The head comment's 3 Sep 26 rule is restated with D3207 and D3230; `leaveyear.ts daysTaken`'s "weekends free" comment and
+   `approvals.ts`'s too.
+5. **On trust — DECIDED (Fable, D3231).** `notTyped` keeps meaning "nothing typed". A new `tracked`, worked out once in
+   `leaveyear.ts` beside it, is what every reader asks:
+   - LVE: always tracked. Its amber "never typed" look, its dash on the button and its waiting below-zero question stay
+     exactly as D2746 built them (an old opening still counts as typed for LVE).
+   - Every other kind: tracked only while a typed row stands for that person and kind. An old bare-number opening of
+     CCL, FCL, PL, EL or CL no longer counts as typed. Reason: otherwise clearing the box could never put such a kind back
+     on trust (§2). It sets aside, for these five kinds only, the agent's own reading under D2746 ("a man with an opening
+     figure from the old system counts as typed"); the openings are demo data (D56). Named in §10a. **The host (chat
+     254): a reading is his to settle, so this waits on §8 Q8; until he answers, the build does not start step 4.**
+   - A kind on trust: a plain empty box, no amber edge, no dash and no figure on its button or its More ▾ row, no
+     below-zero question, no figure in Approvals' balance column, in My leave or the person window. Its days still show in
+     Days taken (the admin's view, D3200).
+   - A tracked kind: everything as a typed CCL shows today.
+
+   The figures underneath are still worked out for an untracked kind and simply not shown, so typing a figure moves
+   nothing else. Readers to change (each asks `tracked`, none works it out itself): `BalancesPage`, `balancefigs`,
+   `PersonWindow`, `approvals`, `myleave`, `BidPicker`, `SelectSheet`, `LeaveButtons`, `belowzero` (`BalanceAfter` gains
+   the flag from the store's `balanceAfterFill`).
+6. **Clearing a box stops tracking — DECIDED (Fable, D3231): safe, on these conditions.**
+   - **The command.** `clearTypedBalance(pid, kind)`: one named command, one Undo, deleting the one `bal:<pid>:<kind>` row.
+     It asks the same refusals as typing (`balanceProblem`'s role, own row, lock and "a man of this war" tests) and refuses
+     LVE. The Balances box and the person window call it when a tracked non-LVE box is emptied; an emptied box of a kind
+     already on trust does nothing; an emptied LVE box is refused with today's words.
+   - **Undo and Redo.** Undo puts the row back whole, with its older day and snapshot, as the timeline already vouches
+     for a balance row; the figure then reads as if never cleared. Clear then type again takes a fresh snapshot, as any
+     typing does. Both tested.
+   - **The gate (the security point).** In `perms.ts` a member's forward delete of a balance row is allowed only for a
+     kind that is not LVE, on his own row, unlocked; a delete of LVE passes only as a vouched Undo or Redo (the replay
+     check moves above the delete branch). Today any delete passes (§2); this closes it. An admin is not gated, as today.
+   - **History.** `changelines.ts` writes a line for a forward delete (words §6) and keeps the Undo's own line for a
+     replayed one, told apart by the command's origin, never by a caller's note (M5a's security read, finding 2).
+   - **A member's view.** He may clear his own box while unlocked, as he may type it (D3206's reading of D1489, told to
+     him); the admin sees the line in the history. Clearing his own box only switches off his own below-zero question,
+     which typing a large figure already does.
+
+   The permissions table (`data-model.md` §11) gains the clear beside the type; the security read covers it (D1411).
+7. **OTL's name — DECIDED (Fable, D3231): one home at a time, on the seam's existing path.**
+   - **While it is a bid** the leave is the war's own record and no Input exists, so the name sits on the request record
+     as `title`, beside `remarks`, `till` and `docIds`, and rides `requestWords`: into the Input on approval, back onto
+     the request on a put-back, with a moved bid. No new path is built.
+   - **Once approved, or filed on the Inputs page,** the Input's `title` is the only home (the seam rule: an absence is
+     one record, the Input). The war keeps no copy and re-reads it; a rename on the Inputs page shows on the war with
+     nothing carried.
+   - **`Contrib` gains an optional `title`**, filled from the request record and, for an absence, from the Input
+     (`absences.ts`), for OTL only. Other kinds' contributions are not given one in this job.
+   - **One normaliser and one refusal.** `titledKind` holds OTL. Every door normalises with `titleOf` (40 letters) and asks
+     one new predicate, "an Other leave needs its name": the Inputs window and List form, the shared save
+     (`commitInputEdit`) and so the member's commit gate, the war's bid doors (one-day, drag, the day window's card) and
+     the approval door. A name that is empty, or only "OTL" or "Other leave" in any case, counts as no name (`titleOf`
+     already drops a title equal to the kind's key).
+   - **A change of kind:** into OTL needs the name first; away from OTL drops it by itself (`titleOf`).
+   - **The name is a person's typed text:** escaped at every builder that prints it (the grid box's tap, the day list,
+     Approvals, the person window, My leave, the bell, the history, the schedule's rows). The security read checks each.
+   - Stored-field change: `data-schema.md` §World 2 (the request's `title`) and `data-model.md`, in the same change (D473).
+   - How the leave is placed on the war once the name is typed is not drawn: §8 Q5, before step 6. Whether the name
+     survives a change of days is a reading of D3037: §8 Q6.
+8. **The schedule's standby warning — DECIDED (Fable, D3231).** MAT, NPM and ADL must not read "Overseas + planned". The
+   lead names the kind for those three (words §6). **Overseas leave's own line stays letter for letter**, and so does
+   every other warning: a hidden warning is remembered by its words (§2), so rewording OL's line would bring back every
+   warning a scheduler had hidden for it, on published days too. A test pins OL's sentence byte for byte. The rule code
+   (`LEAVE_FLY`) and the Logic page's check name do not change.
 9. **The More ▾ menu on a phone** rises above the window's top and must not be cut by it (D3203's build note); it reuses
    the ⋯ menu's look (`MoreButton`), rows 38 tall (design D1706).
-10. **CSV import and export of the war** accept the six codes; a round trip is tested. *(To check: whether a war CSV
-    exists on `main` after the day window; the map did not list one.)*
+10. **CSV import and export of the war:** none was found on this branch (§2). Step 1 re-checks after the day window and
+    the multi-squadron work; if one exists then, it accepts the six codes and a round trip is tested.
+11. **What a published schedule shows — DECIDED (Fable, D3231): nothing new is built; the existing rule is proved for
+    the new kinds.** The new kinds are leave (`grp:'leave'`), so each existing door already treats them as leave.
+    - **Filed, changed, moved or deleted over a published day:** an input change, so the day reads pending, its four
+      sign-offs fall, and the issued face, the print and View-only Sched keep what went out until the next amendment
+      (D178, D179, D189). From the war it waits for the next amendment the same way. One pending line a day.
+    - **A leave of many weeks** makes every published day it covers pending at once, a published weekend duty day too.
+      That is the rule working, not a fault; the walk shows it on three published days.
+    - **Renaming an Other leave** is an edit of the input, so each published day it covers reads pending and the issued
+      face keeps the old name until the amendment. A test proves both halves; if the issued face is found to redraw a
+      title from the live input, that is a fault to fix in this job (to verify at step 5; not checked in this revision).
+    - **Standby:** only the six new kinds get a standby flag, so no input that exists today changes how a published day
+      is judged. A leave retyped LL → MAT on a published day where he stands an SC SPARE: the working copy raises the red
+      line and the day reads pending; the published face stays frozen (D179). Walked.
+    - **An undecided bid of a new kind under a weekend day that is then published** is kept and the day flagged, as any
+      bid (`publishFlagsBids`). One test with a new kind.
+    - **Counting, typing a balance and clearing one** write nothing the schedule reads. A test proves a clear and a
+      recount leave every published day with nothing pending.
+    - **A locked or protected week** refuses the new kinds at the doors that refuse leave today; any door this job adds
+      (the name on a bid, the name on approval) asks the same test.
+    - **OIL:** leave never earns and is never asked (D804), by `grp:'leave'`; a person on MAT is out of an ALL AVAIL crowd.
+      One test each.
 
 ---
 
@@ -189,29 +348,46 @@ before it is committed; **M** = medium — Opus. Every step: a test that fails b
 affected test files; the full suite once per step group.
 
 1. **Re-read and level (before anything).** §9. Bring `main` in. Re-check every line of §2 against the code as it now is.
-2. **The catalogue (H).** The six kinds in `INPUT_META` (MAT, NPM, ADL `local:false`; MRL, SPL, OTL `local:true`),
-   `schema.ts`, the war's `LEAVE_TYPES` with `countsEveryDay` and `inMore`, `KIND`, `CounterName`, `LABEL`, `BalKind`
-   / `BAL_KINDS` / `KIND_COUNTER` / `KIND_CODE`, the derived-or-pinned literals (§4.1). Tests: each kind's standby
-   (`canSpare` false for MAT, NPM, ADL, OL; true for MRL, SPL, OTL), its colour family, its place in More ▾; the catalogue
-   and every literal agree.
-3. **Counting (H).** `chargedDays` per kind (§4.4); EL changes. Tests: Fri 11 – Mon 14 Dec 2026 as CCL = 2, as EL / MAT /
-   OTL = 4; a public holiday inside each; a half day on a Saturday; AM CCL + PM EL on a Saturday = 0.5; a pilot's 15-day
-   LL run broken by a MAT day; a tracked MAT balance going down by 4 for that example; Days taken's six new columns.
-4. **On trust and clear-to-stop (H).** §4.5, §4.6, the store command, the permission gate, the history line. Tests: an
-   untyped CCL / MRL box plain, an untyped LVE amber; no below-zero question on a kind on trust, the question on a tracked
-   one; type → tracked, clear → on trust, Undo of each; a member clearing his own box while unlocked, refused while locked
-   and on another's row; LVE refuses an empty box.
-5. **OTL's name (H — a stored field).** §4.7: `titledKind` holds OTL; required at every save door (the Inputs window, the
-   bid window, the drag window, the day window's card); the war's request field; the approval door; `Contrib`'s title.
-   Tests: no save without a name (the refusal's words §6); the name reaches the Input on approval; a rename on the Inputs
-   page shows on the war; the bell names it.
+2. **The catalogue (H) — the five kinds; Other leave waits for step 5.** MRL, MAT, NPM, SPL and ADL in `INPUT_META` (MAT,
+   NPM, ADL `local:false`; MRL, SPL `local:true`), `schema.ts`, the war's `LEAVE_TYPES` with `countsEveryDay` and `inMore`,
+   `KIND`, `CounterName`, `LABEL`, `BalKind` / `BAL_KINDS` / `KIND_COUNTER` / `KIND_CODE`, the derived-or-pinned literals
+   (§4.1). OTL is left out until its name rule exists, so the branch never holds an Other leave that could be saved with
+   no name (Fable). Tests: each kind's standby (`canSpare` false for MAT, NPM, ADL, OL; true for MRL, SPL); its colour
+   family; its place in More ▾; the two catalogues and every literal agree; the published-day tests of §4.11 that need
+   only the catalogue (pending on a published day; a bid under a published weekend day; never earns OIL).
+3. **Counting (H — decided, §4.4).** `chargedDays` per kind; EL changes. Tests, each failing first: Fri 11 – Mon 14 Dec
+   2026 as CCL / MRL / SPL = 2, as EL / MAT / NPM / ADL = 4; a public holiday inside each; a holiday added after approval
+   moves the CCL count and not the MAT count; a MAT across dates no period covers; a half day on a Saturday = 0.5; AM CCL
+   + PM EL on a Saturday = 0.5, all of it EL's; two leaves sharing one half on a Saturday (the kept edge); a pilot's
+   15-day LL run broken by a MAT day, and a 15-day run with no other kind still charged every day; LL, OL and OIL on a
+   weekend unchanged for a WSO; a tracked MAT balance going down by 4 for the first example, its Pending tag the same; a
+   typed EL figure not moved by EL approved before it was typed, moved by EL approved after; a MAT day before his
+   post-in date not counted; the Approvals line's day count; Days taken's new columns, a past period's EL included.
+4. **On trust and clear-to-stop (H — decided, §4.5, §4.6).** `tracked`, the store command, the permission gate, the
+   history line. Tests: an untyped CCL / MRL box plain, an untyped LVE amber; a CCL with only an old opening on trust, an
+   LVE with only an old opening still typed; no below-zero question on a kind on trust, the question on a tracked one; no
+   figure or dash on a kind on trust's button; type → tracked, clear → on trust, Undo and Redo of each, the figure after
+   Undo equal to the figure before the clear; clear then type again; a member clearing his own box while unlocked,
+   refused while locked and on another's row; LVE refuses an empty box at the store; at the gate a member's forward
+   delete of his LVE row refused, his Undo of a first LVE typing still allowed; the history's clear line, apart from an
+   Undo's; nothing pending on any published day after a clear.
+5. **OTL and its name (H — a stored field; decided, §4.7).** OTL's catalogue rows (`local:true`, `countsEveryDay`), then:
+   `titledKind` holds OTL; the one "needs its name" refusal at every door of §4.7; the request record's `title` and
+   `requestWords`; the approval door and the put-back; `Contrib`'s title. Not started until §8 Q5 and Q6 are answered.
+   Tests: OTL counts every day and may stand by; no save without a name at each door, a forged member command included
+   (the refusal's words §6); "OTL", "other leave" and spaces count as no name; the name reaches the Input on approval and
+   returns to the bid on a put-back; a rename on the Inputs page shows on the war; a change of kind away drops it; a name
+   holding markup prints as typed letters everywhere; the bell and the history name it; a rename over a published day
+   reads pending and the issued face keeps the old name (§4.11).
 6. **The war's screens (M).** The leave block 7 + More ▾ (all three windows, and the day window's cards if built); More lit
-   with the code; the name box under the block for OTL; the Legend's "Other leave" line and "How days are counted"
-   section; the grid's colours; Balances (layout as he approves it, §8 Q3), Days taken, the person window, Approvals.
-   Tests per screen; the drawing check against the approved drawings at his iPhone's and a desktop's size (D1494).
-7. **The Inputs pages and the schedule (M).** Type list, calendar colours, the "?" card's two blocks and the other groups'
-   lines (D3209), the Logic page's line, the schedule's standby warning words (§4.8). Tests: `inputRuleText` per kind; the
-   warning names MAT, not "Overseas".
+   with the code; the name box under the block for OTL and how it is placed (as he answers §8 Q5); the Legend's "Other
+   leave" line and "How days are counted" section; the grid's colours; Balances (layout as he approves it, §8 Q3), Days
+   taken, the person window, My leave, Approvals. Tests per screen; the drawing check against the approved drawings at
+   his iPhone's and a desktop's size (D1494).
+7. **The Inputs pages and the schedule (M; the warning's words H — decided, §4.8).** Type list, calendar colours, the "?"
+   card's two blocks and the other groups' lines (D3209), the Logic page's line, the schedule's standby warning words.
+   Tests: `inputRuleText` per kind; the warning names MAT, not "Overseas"; overseas leave's own warning sentence byte
+   for byte as today, and a warning hidden for it before the change still hidden after.
 8. **Words in (after §6's round).** Every sentence as he approved it.
 9. **Documents and the table list, same change** (D473, D140): `engine-rules.md` (input types, counting, standby),
    `ui-contracts.md` (leave block, Balances, Legend), `data-schema.md`, `data-model.md` (catalogue, typed kinds, the OTL
@@ -224,7 +400,8 @@ affected test files; the full suite once per step group.
 
 1. The "?" card: the Leave group's two block lines (approved as drawn, D3209) and the other groups' lines — Medical, Duty &
    other commitments, overseas duty — naming the three standby duties; overseas duty's "out of reach" his to see.
-2. The schedule's standby warning for MAT, NPM, ADL (today "Overseas + planned: …").
+2. The schedule's standby warning for MAT, NPM, ADL (today "Overseas + planned: …"). Overseas leave's own line is not
+   reworded (§4.8); the draft to adjust: "MAT + planned: SC AM SPARE 07:00–13:00".
 3. Other leave: the name box's empty words (drawn "Which leave? (needed)"), the refusal when saved without a name, and its
    label in the Inputs window's Type list and title box.
 4. The Legend: the "Other leave" line with eleven codes; the "How days are counted" lines (approved, D3214) with OTL.
@@ -233,6 +410,9 @@ affected test files; the full suite once per step group.
 6. Bell lines naming OTL: "Your Study leave (OTL) on Fri 11 – Mon 14 Dec is approved." and its kin; read aloud with a long
    MAT range ("Your MAT on Mon 4 Jan – Fri 23 Apr is approved.").
 7. The Logic page's "Standing SC SPARE" line.
+8. Added by Fable: the history line for a cleared balance (the draft to adjust: "CCL balance 5 → no longer tracked"); the
+   words on the day's card and the schedule's row where the kind stands small beside an Other leave's name ("Study leave
+   · Other leave"); the amber "starts clean" line (D3037) where an Other leave is changed, once §8 Q6 is answered.
 
 ---
 
@@ -247,9 +427,19 @@ affected test files; the full suite once per step group.
   words), an MRL man accepted; a new kind filed late on a published day (pending, sign-offs fall, clears on the next
   amendment); typing a CCL figure then clearing it, as admin and as member (locked and unlocked), Undo and Redo; an
   untyped LVE still amber; Approvals; the bell for each; the plain-user round of the Leave War and the Inputs page (D1557).
+  **Added by Fable:** a MAT of three weeks laid over three published days, a published weekend duty day among them (each
+  reads pending, the sign-offs fall, the issued face unchanged, clears on the amendment); an Other leave renamed over a
+  published day; a leave retyped LL → MAT on a published day where he stands an SC SPARE; a warning hidden for an
+  overseas-leave man on standby before the build still hidden after it; an EL of Fri–Mon taken in a past period, its
+  Days taken before and after; a typed EL figure with EL approved before and after the typing; a box emptied by a slip
+  and brought back by Undo, the figure the same; a box cleared for a person who had an old opening; a member trying to
+  empty his LVE box; an Other leave swapped in over another leave by the second tap; an Other leave dragged over several
+  people; a name of 40 letters on a phone's grid tap, card and bell; a group leave of a new kind.
 - **Gates:** GitHub's run green; `npm run rulecheck` names each ruling.
-- **Code reads:** Astra and a fresh, blind Opus (D790), a fresh Fable (high risk), and a security read of the clear
-  (D1411); every claim written as a failing test before it counts.
+- **Code reads:** Astra and a fresh, blind Opus (D790), a fresh Fable (high risk), and a security read (D1411) of the
+  clear, the tightened delete at the member's gate, and the Other leave's typed name wherever it is printed or saved;
+  every claim written as a failing test before it counts. Each reader's brief carries the D56 exclusion: a figure that
+  differs only for leave already stored in the demo data is not a finding.
 - **Then** fixes, re-walk what they touched, the evidence sheet with its `Walk:` line, his look, "merge live".
 
 ---
@@ -268,6 +458,36 @@ affected test files; the full suite once per step group.
   "Other leave" group widens from 5 to 11 (10 if Q2 is "no"). Recommendation drawn with it.
 - **Q4 — The words of §6**, drawn, in one round.
 
+**Added by Fable's revision (each his to answer; none is decided in §4):**
+
+- **Q5 — How is an Other leave placed on the Leave War once its name is typed?** When it happens: an admin or a member
+  taps a day, opens More ▾ and picks Other leave, a few times a year. Every other leave button places the leave at one
+  tap; Other leave cannot, because its name is required, and the approved drawing shows the name box with nothing to
+  press. Example: Saber (admin) taps Wed 9 Dec on Ranger's row, picks Other leave, types "Study leave". Recommendation: the
+  pick places nothing and puts the keys in the name box; Enter (the phone keyboard's Done) or a small "Place" button at
+  the box's right places it; closing the window first places nothing. The same on a swap by the second tap (D2897) and
+  in the drag window. Drawn on his iPhone and a desktop first (D1625).
+- **Q6 — Does an Other leave keep its name when its days are changed?** His D3037 says any change to a leave removes its
+  remarks and Document. The name is typed in a box of its own and is the leave's title (D3227), so whether it goes too is
+  a reading. Example: Ranger's "Study leave", Mon to Wed, is shortened to Mon and Tue. Recommendation: the name stays
+  (without it the leave could not be saved at all), the remarks and Document go as for every leave; a change to another
+  kind drops the name, since only Other leave has one.
+- **Q7 — Does a tracked kind show its figure in its More ▾ row?** D3203 left this open. Example: an admin has typed 5 for
+  Ranger's EL; he opens More ▾. Recommendation: yes, the figure at the row's right as a leave button shows it, and on
+  the lit "EL ▾" button; a kind on trust shows its code and name only. Drawn with Q5.
+
+**Added by the host after Fable's revision (chat 254):**
+
+- **Q8 — Does a balance carried over from before TALON keep a kind tracked?** When it happens: once, when the squadron
+  moves onto TALON and an admin enters each person's opening figures. Today an opening entered that way counts as typed
+  (the agent's reading under D2746, written "not checked with him"), so the kind is tracked. Example: Ranger's CCL opening of 6 is
+  entered at the move; with the new rule, is his CCL tracked (a figure, the below-zero question) or on trust until an admin
+  types a figure? Recommendation (Fable's, §4.5): for CCL, FCL, PL, EL and CL only a figure typed in TALON tracks the kind,
+  so clearing the box can always put it back on trust; LVE keeps today's rule. Today's openings are demo data (D56).
+
+**Told to him, not asked (in §0):** EL already taken is recounted the new way; whoever may type a figure may clear it;
+the LVE box is never cleared; a rename of an Other leave over a published day reads pending.
+
 ---
 
 ## 9. Before the build starts — what may have changed under this plan
@@ -279,6 +499,13 @@ affected test files; the full suite once per step group.
   block". Its swap of kind by a second tap (D2897) must offer the More ▾ kinds.
 - **[LEAVE-CHANGE-STARTS-CLEAN] (D3037):** a changed leave of a new kind loses its remarks and Document as every leave does.
 - Bring `main` in and re-run §2's checks before step 2.
+- **Added by Fable:** re-check the four facts the decisions of §4 stand on, since the two builds ahead touch them — that
+  every figure still reads `chargedDays` and nothing counts leave days beside it (§4.4); that a typed figure's snapshot
+  is still kept before any weekend rule (§4.4); that a bid's remarks and Document still ride `requestWords` and the
+  replaced-bid notice still exists or is gone (D2957 — §4.7); that a hidden warning is still remembered by its words
+  (§4.8). If any has changed, the decision resting on it goes back to a fresh Fable before its step.
+- The day window gives a member Move, Delete and swap on his own approved leave: each of those doors must ask the "needs
+  its name" refusal and keep or drop the name as §8 Q6 is answered.
 
 ---
 
@@ -287,3 +514,74 @@ affected test files; the full suite once per step group.
 - Fable's revision (D3231): §10a, added by Fable.
 - Red team: Astra and a fresh Opus, each blind (§10b), every finding checked against the code and the rulings, what was
   done with each written here.
+
+## 10a. Fable's revision (4 Dec 26)
+
+A fresh Fable, who did not write the draft, read the plan, the full rows of the rulings in §1 (with D716, D717, D1489,
+D2746, D3027, D3037), the Leave War's seam file, the earlier design read and the day-window plan's §0 and §2, then the
+code first-hand: `charge.ts` whole; `dayview.ts` (the charges and `annualFull`); `leaveyear.ts` (the kinds, the snapshot,
+`typedOrStart`, `notTyped`, Days taken); `codes.ts` (the kinds and colours); `warrecs.ts` (the request record);
+`store.ts` (`balanceProblem`, `setTypedBalance`); `perms.ts` (the balance gate); `changelines.ts` (the balance lines);
+`inputs.ts` (`INPUT_META`, `canSpare`, `inputRuleText`, `titledKind`, `titleOf`); `validate.ts` (the three standby
+warnings); `belowzero.ts`, `LeaveButtons.tsx`; and a search of every file naming FCL, CCL or EL.
+
+**Every change, one line each**
+
+1. Header: says the plan is revised and where the decisions sit — so the red team knows what was decided, not drafted.
+2. §0 point 4: says EL already taken is recounted, with the Fri–Mon example, and that LL, OL, OIL and the pilots' rule
+   are untouched — he would otherwise meet changed past figures unwarned.
+3. §0 point 5: says Undo brings a cleared figure back, the LVE box is never cleared, and who may clear — the draft left
+   all three unsaid.
+4. §0 point 6a, new: what a published day shows — D3231 names it as a high-risk step and the draft's §0 gave it half a line.
+5. §0 questions list: three questions added (Q5–Q7).
+6. §2: thirteen facts added, each read on the code — the draft's §2 did not hold the facts its own §4 rested on.
+7. §3: seventeen roll-call rows added — My leave, the figure helpers, the grid's own figures, Approvals' day count, the
+   OIL tracker, the day window's swap, the drag window, a group leave, publishing over a bid, the published day, a locked
+   week, the type filter, D3037's line, a person's delete list, the old openings, the tests' saved rows, and the pages
+   that must not change. The FCL search found no screen the draft's table missed beyond these.
+8. §4.1: two catalogues named and pinned to each other, not "one"; six new counter names — the engine's table and the
+   war's are separate files, and a leave is charged only through a counter name.
+9. §4.4 decided: the one change in `chargedDays`, kind by kind, the run logic untouched. Checked: a mixed weekend day
+   really is charged per kind (a list per date, each with its code); the pilots' run never meets an every-day kind (a
+   run day holds only LL / OL; an EL of 15 days is not a run today and is simply every-day after).
+10. §4.4: the shared-half edge named and kept; every-day kinds need no holiday list; the snapshot keeps a typed EL figure
+    still — three things the draft did not examine.
+11. §4.5 decided: `tracked` for a kind other than LVE is "a typed row stands", an old opening no longer counting — the
+    draft's rule could not be cleared for a person with an old opening. **This sets aside, for CCL, FCL, PL, EL and CL,
+    the agent's reading under D2746 that an old opening counts as typed; it is not a ruling of his, and LVE keeps it.**
+12. §4.5: the full list of readers of `notTyped` (the draft missed My leave, the figure helpers and the drag window).
+13. §4.6 decided: clearing is safe for Undo, the history, permissions and a member’s view on the conditions written there; the
+    member's gate is tightened so a forward delete of an LVE row is refused — today any delete of his own row passes.
+14. §4.7 decided: the name sits on the war's request record only while the leave is a bid, on the path remarks and the
+    Document already take; once an Input exists its title is the one home. The draft said this loosely and added "a new
+    optional field" without naming the existing path, the put-back, the escaping or the empty-name cases.
+15. §4.8 decided: overseas leave's warning sentence is not reworded — a hidden warning is remembered by its words, so the
+    draft's "names the kind's code" for every kind would have un-hidden warnings on published days.
+16. §4.10: says no leave CSV was found, in place of an open note.
+17. §4.11, new, decided: what a published schedule shows — nothing new built, the existing rule proved for the new kinds,
+    with the long leave, the rename, the retype on standby, the bid under a published weekend and the locked week named.
+18. §5 step 2: Other leave leaves the first catalogue step and enters with its name rule in step 5 — so no nameless
+    Other leave can exist on the branch between steps.
+19. §5 steps 3, 4, 5, 7: the tests each decision needs, written out.
+20. §6: OL's line kept; three wordings added (the cleared-balance history line, the kind beside the name, D3037's line).
+21. §7: thirteen walk scenarios added; the security read widened to the gate and the typed name; the D56 exclusion put in
+    the readers' brief.
+22. §8: Q5 (how an Other leave is placed — the drawing shows nothing to press), Q6 (the name and D3037), Q7 (a tracked
+    figure in the More ▾ row, left open by D3203) — each his, so asked, not decided.
+23. §9: the four facts to re-check after the two builds ahead, and the day window's new member doors.
+
+**Not changed, and why:** the six codes, the block, the colour, the two counting groups, the standby split and the build
+order after multi-squadron are his rulings as written (D3201–D3214, D3227, D3229, D3230, D3202). Q1–Q4 stand as drafted.
+No official leave figure is written anywhere in the plan (D3201).
+
+**Could not check**
+
+- The running app: nothing was run or walked; every fact here is from reading the code.
+- Whether a published day's issued face draws an input's title from what was issued or from the live input (§4.11's
+  rename line) — left as a test at step 5.
+- `matrixrowparts.ts`, `myleave.ts`, `balancefigs.ts`, `approvals.ts`' balance column and `BidPicker.tsx` /
+  `SelectSheet.tsx` were found by search as readers of `notTyped`, not read line by line.
+- `PersonWindow.tsx`, `BalancesPage.tsx`, `Chrome.tsx`, `TypeLegend.tsx`, `notices.ts`, `inputscal-model.ts` and the
+  draft's line numbers for them: taken from the draft, spot-checked only where a search touched them.
+- The multi-squadron branches and the day window's build: this branch holds neither, so §9 stands in for them.
+- The drawings other than `r5-p-L9-named.png` were not opened.
