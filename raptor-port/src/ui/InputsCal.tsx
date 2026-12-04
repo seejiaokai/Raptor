@@ -1195,7 +1195,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
                       {/* HANGS FROM THE CARD THE DELETE KEY ACTED ON (owner D1628, 4 Nov 26): the input window's Delete question
                           and this one are one question, so they look the same — a card at the control (ui/AskCard.tsx) */}
                       {delAsk === it.key && (
-                        <AskCard at={delAt.current} testid="idy-ask" label="Delete this input?"
+                        <AskCard at={delAt.current} onCancel={() => setDelAsk(null)} testid="idy-ask" label="Delete this input?"
                           onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setDelAsk(null) } }}
                           question={!team ? 'Delete this input?' : forAll ? `Delete this input for ${it.ph ? '' : 'all '}${everyoneIn(it)}?` : 'Take yourself out of this input?'}>
                           <button type="button" className="abtn danger" data-testid="idy-del-yes" onClick={() => doDelete(it)}>{team && !forAll ? 'Take me out' : 'Delete'}</button>

@@ -49,7 +49,7 @@ import { me, pageUnit, adminOfUnit, isAdmin, pageOffered } from '../state/perms'
 import { todayIso, homeOn, unitById } from '../state/units'
 import {
   usersView, withPage, filterCount, NO_FILTER, NO_CHOICES, ARCHIVED, OTHERS, VIEW_ONLY, OUTGOING, INCOMING,
-  jumpsOf, jumpFolds, landingJump, foldIsOpen,
+  jumpsOf, jumpFolds, landingJump, foldIsOpen, ticksHideGroup,
   type UsersFilter, type UsersView, type UsersFold, type FoldParts, type FoldChoices, type PageGroup, type GroupKey, type JumpKey,
 } from './usersfilter-model'
 import { UsersFilterBox, ShowingLine, FILTER_ESC } from './UsersFilter'
@@ -2768,7 +2768,13 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
     <>
       {p.jumpsAt && wide && createPortal(
         <UsersJumps jumps={jumps} onUsers={shown} openUsers={p.openUsers} openFold={openFold} landing={landing} unit={unit}
-          clearFind={() => { if (q) findByJump.current = true; putFind('') }} />, p.jumpsAt)}
+          clearFind={k => {
+            if (q) findByJump.current = true
+            putFind('')
+            /* (his D3224 — card 86's B: ticks that hide everyone in the group pressed go, as a bell tap's do (D3007); ticks
+               that hide nobody there stay — usersfilter-model.ts ticksHideGroup, read with the search cleared) */
+            if (filterCount(filt) > 0 && ticksHideGroup(usersView(unit, today, '', filt), k)) setFilt(NO_FILTER)
+          }} />, p.jumpsAt)}
       {/* THE PAGE'S TOP ROW (his D2652 N13 i — the drawings s3-8-d-column, s2-10-p-waiting): the search, Filter and
           "+ Add a person" one row at the very top, above "Waiting for access", so an admin never scrolls down to add
           people (D2599); on a phone the search and Filter one row, the button full width under them (postout.css). The

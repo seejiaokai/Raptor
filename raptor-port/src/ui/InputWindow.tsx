@@ -40,7 +40,7 @@ import { DateBox } from './DateBox'
 import { TypeLegend } from './TypeLegend'
 import { clickedOutside } from './outside'
 import { useSheetFocus, topSheet, escListTop } from './sheetfocus'
-import { AskCard } from './AskCard'
+import { AskCard, useOffCard } from './AskCard'
 import { lastPressed } from './lastpress'
 import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, oilAnswered, oilUnansweredDay, oilSummary, oilDayLabel, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage } from './inputedit'
 import type { Span } from './inputedit'
@@ -276,6 +276,9 @@ export function InputEditor() {
   const [swap, setSwap] = useState<any>(null)
   /* Escape over unsaved work asks first (F2 of the 3 Nov 26 re-check) */
   const [escAsk, setEscAsk] = useState(false)
+  /* …and, a card hanging from the ✕, a press off it is its "Keep editing" (his D3225 — ui/AskCard.tsx useOffCard) */
+  const escCard = useRef<HTMLDivElement>(null)
+  useOffCard(escCard, escAsk && !swap ? () => setEscAsk(false) : null)
   const swapOk = useRef(false)
   /* THE QUESTION IS ABOUT AN INPUT OF THE SQUADRON IT WAS ASKED ON, AND GOES WITH A PICK (the night of 24 Nov 26, the
      re-walk's C1; his D2323 — ui/msq-pick-swap-question.test.tsx). Left up across a pick, its "Discard and open" took up
@@ -1359,7 +1362,7 @@ export function InputEditor() {
         {mineRow && draft && (
           <div className="inped-own">
             {takeOut && (
-              <AskCard at={outBtn.current} testid="inped-takeout-ask" label="Take yourself out?"
+              <AskCard at={outBtn.current} onCancel={() => setTakeOut(false)} testid="inped-takeout-ask" label="Take yourself out?"
                 question={<>Take yourself out of this input? It stays for {recPpl.some(p => isSpecial(p)) ? howMany(recPpl.filter(p => !isMe(p))) : `the other ${recPpl.length - 1 === 1 ? 'person' : `${recPpl.length - 1} people`}`}.</>}>
                 <button type="button" className="abtn danger" data-testid="inped-takeout-yes" onClick={takeMeOut}>Take me out</button>
                 <button type="button" className="abtn primary" data-testid="inped-takeout-no" autoFocus onClick={() => setTakeOut(false)}>Stay in</button>
@@ -1368,7 +1371,7 @@ export function InputEditor() {
           </div>
         )}
         {delAll && (
-          <AskCard at={delBtn.current} testid="inped-delall" label="Delete for everyone?"
+          <AskCard at={delBtn.current} onCancel={() => setDelAll(false)} testid="inped-delall" label="Delete for everyone?"
             question={<>Delete this input for {recPpl.some(p => isSpecial(p)) ? howMany(recPpl) : `all ${recPpl.length} people`}?</>}>
             <button type="button" className="abtn danger" data-testid="inped-delall-yes" onClick={delEntry}>Delete</button>
             <button type="button" className="abtn primary" data-testid="inped-delall-no" autoFocus onClick={() => setDelAll(false)}>Keep</button>
@@ -1473,7 +1476,7 @@ export function InputEditor() {
         {swap && (
           /* it hangs from what was pressed on the page behind, over every window (portal): on a phone the opened day stands
              in front of this window, and the card must show at the card tapped there (D1627) */
-          <AskCard at={swapAt.current} portal testid="inped-swap" label="Unsaved changes"
+          <AskCard at={swapAt.current} portal onCancel={() => setSwap(null)} testid="inped-swap" label="Unsaved changes"
             question={<>This input has unsaved changes. Open {swap._new ? 'a new input' : `${inputWho(swap) || 'the other'}’s input`} and lose them?</>}>
             <button type="button" className="abtn danger" data-testid="inped-swap-go"
               onClick={() => { if (swapOn.current !== pageSqn) { setSwap(null); return } const to = swap._new ? swap : (INPUTS.find((x: any) => x.iid === swap.iid) || null); swapOk.current = true; setSwap(null); setInpEdit(to); notify() }}>Discard and open</button>
@@ -1488,7 +1491,7 @@ export function InputEditor() {
         {escAsk && !swap && (
           <div className="inped-xask-at">
             {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question inside this window: it leaves the page behind working (D641) and hangs from the window's own ✕; a <dialog> would open in the top layer over every window */}
-            <div className="inped-xask" data-testid="inped-escask" role="alertdialog" aria-label="Unsaved changes">
+            <div ref={escCard} className="inped-xask" data-testid="inped-escask" role="alertdialog" aria-label="Unsaved changes">
               <span className="inped-xask-q">This input has unsaved changes. Close it and lose them?</span>
               <span className="inped-xask-btns">
                 <button type="button" className="abtn danger" data-testid="inped-escask-go" onClick={close}>Discard and close</button>

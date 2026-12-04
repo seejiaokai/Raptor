@@ -15,9 +15,75 @@ const EDGE = 8         // the card never comes nearer the screen's edge than thi
 const FRAME = '.floatwin, .bidsheet, [role="dialog"], dialog'
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
 
+/* A PRESS OFF THE CARD IS ITS CANCEL, AND PRESSES NOTHING ELSE (his D3225, 5 Dec 26 — card 87's A: a question card closes
+   on a click or tap anywhere off it, as a menu does; Cancel's effect — nothing deleted or saved, the choice that raised it
+   still picked; every question card alike. The agent's reading, told him at the build: a tap off the card that lands on
+   another control closes the card only and presses nothing — before it, another chip on the posting sheet both closed
+   the card and was pressed). Heard on the window, in the capture phase, ahead of every other listener on the page — the
+   sheets' and windows' own "a press outside closes me" (document, capture), React's (the app's root) — so a press off
+   the card reaches none of them: the window or sheet it stands in stays up. The rest of that one press — the finger's
+   or the mouse's up, the mouse events a touch makes, the click — is swallowed too (`swallowRest`), so no control under
+   it is pressed; a press ON the card is the card's, untouched. The keyboard is not a press off it: Tab and Enter on
+   another control still work as they did. */
+const REST = ['pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'dblclick', 'contextmenu'] as const
+let restOff: (() => void) | null = null
+function swallowRest(): void {
+  restOff?.()
+  let timer = 0
+  const eat = (e: Event) => {
+    e.stopPropagation()
+    /* (a touch's end refused → the browser makes no mouse events and no click for it; a mouse's down → no focus moved, no
+       text picked; a click → nothing pressed — the press ends with it. touchstart only stopped: refusing it would stop the
+       page from scrolling) */
+    if (e.cancelable && e.type !== 'touchstart' && e.type !== 'pointerup') e.preventDefault()
+    if (e.type === 'click') off()
+    /* (a finger or mouse up: what is left of the press — its click — follows at once; a press that never clicks, a drag,
+       must not leave the next press eaten) */
+    else if (e.type === 'pointerup' && !timer) timer = window.setTimeout(off, 400)
+  }
+  /* (the next press is a new one: never eaten; a press the browser takes over for a scroll ends here too) */
+  const next = () => off()
+  const off = () => {
+    if (restOff !== off) return
+    restOff = null
+    window.clearTimeout(timer)
+    for (const t of REST) window.removeEventListener(t, eat, true)
+    window.removeEventListener('pointerdown', next, true)
+    window.removeEventListener('pointercancel', next, true)
+  }
+  restOff = off
+  for (const t of REST) window.addEventListener(t, eat, { capture: true, passive: t === 'touchstart' })
+  window.addEventListener('pointerdown', next, true)
+  window.addEventListener('pointercancel', next, true)
+}
+/** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given */
+export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined): void {
+  const cancelRef = useRef(cancel)
+  useLayoutEffect(() => { cancelRef.current = cancel })
+  const on = !!cancel
+  useEffect(() => {
+    if (!on) return
+    const down = (e: PointerEvent) => {
+      const c = card.current
+      const t = e.target as Node | null
+      if (!c || !c.isConnected || (t && c.contains(t))) return
+      /* (a second finger or button during one press is that press's) */
+      if (e.isPrimary === false) return
+      e.stopPropagation()
+      if (e.cancelable) e.preventDefault()
+      swallowRest()
+      cancelRef.current?.()
+    }
+    window.addEventListener('pointerdown', down, true)
+    return () => window.removeEventListener('pointerdown', down, true)
+  }, [on, card])
+}
+
 export interface AskCardProps {
   /** the control pressed — the card hangs from it */
   at: HTMLElement | null | undefined
+  /** the card's safe answer — its Cancel (Keep, Stay in, Keep editing): a press anywhere off the card answers so (D3225) */
+  onCancel: () => void
   /** the control lies outside the asking window: draw the card in the control's own window or page, over the rest */
   portal?: boolean
   testid: string
@@ -33,7 +99,7 @@ export interface AskCardProps {
   onEscape?: () => void
 }
 
-export function AskCard({ at, portal, testid, label, question, sub, children, onKeyDown, onEscape }: AskCardProps) {
+export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, onKeyDown, onEscape }: AskCardProps) {
   const escRef = useRef(onEscape)
   useLayoutEffect(() => { escRef.current = onEscape })
   useEffect(() => {
@@ -43,6 +109,7 @@ export function AskCard({ at, portal, testid, label, question, sub, children, on
     return () => document.removeEventListener('keydown', k)
   }, [!onEscape])  // eslint-disable-line react-hooks/exhaustive-deps -- armed once while a handler is given; the latest is read through escRef
   const card = useRef<HTMLDivElement>(null)
+  useOffCard(card, onCancel)
   const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' } | null>(null)
   /* THE CARD ANSWERS A TAP ITSELF (the walk's P-F2, chat 246 — WebKit, his iPhone's engine): a finger on the card's words
      lands on something that answers no tap, and WebKit then moves the tap to the nearest thing near the finger that does

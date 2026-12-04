@@ -399,6 +399,19 @@ export function jumpsOf(v: UsersView): Jump[] {
   })
 }
 const isLive = (j: Jump): boolean => j.onPage && j.shows
+/* THE TICKS HIDE EVERYONE IN THE GROUP A JUMP OPENS (his D3224, 5 Dec 26 — card 86's B): pressed from another Admin page,
+   a jump lets go of the Filter's ticks where, with no search (the press clears it — D3169), they hide everyone in its
+   group — the group's heading would read "Nobody matches." under them — as a bell tap lets go of ticks that hide the man
+   it lands on (D3007). Ticks that hide nobody there stay; so do ticks that hide only some of it, and a group with nobody
+   in it at all keeps them (the agent's reading, told him: "everyone in the group" — its whole count above 0, none of it
+   left). `v` the page's view read with no search and the ticks as they stand; "From other squadrons" counts its "View
+   only" with it (its heading's count is both). */
+export function ticksHideGroup(v: UsersView, key: JumpKey): boolean {
+  const g = v.order.find(x => x.key === key)
+  if (!g || g.count <= 0) return false
+  if (key === 'others') return g.rows.length === 0 && v.viewOnly.rows.length === 0
+  return g.rows.length === 0
+}
 /* THE PHONE'S LOOK, FROM MEASURED WIDTHS — never a screen width (decision 5; D2730 Q2's Step 0; R4's three steps).
    `full` each jump's width with its count, `bare` without it (as the row would draw them), `row` the row's width, `gap`
    the space between two (6px). 1. every one fits an equal share → they share the row equally; 2. else, each as wide as

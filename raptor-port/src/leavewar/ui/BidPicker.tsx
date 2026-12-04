@@ -1151,7 +1151,7 @@ export function BidPicker({
             </button>
           </div>
           {delArmed && (
-            <AskCard at={poBtn.current} testid="po-delete-ask" label={`Delete ${callsign}?`} question={`Delete ${callsign}?`}
+            <AskCard at={poBtn.current} onCancel={() => setDelArmed(false)} testid="po-delete-ask" label={`Delete ${callsign}?`} question={`Delete ${callsign}?`}
               sub={outcomeLine('delete', poDate, !!hasAccount)}
               onEscape={() => setDelArmed(false)}>
               {/* the Leave War's Delete look, a dashed grey edge, never red (his D2732 Q4, D332) — on the Leave War's
@@ -1535,7 +1535,7 @@ export function PostOutSheet({
           deletes him at once "Delete Hex now?" — Delete deletes, Cancel puts the chip or the date back as it was (a chip
           tapped still does too). In place of the row button "Tap again to delete Hex". */}
       {armed && (
-        <AskCard testid="postout-delete-ask"
+        <AskCard testid="postout-delete-ask" onCancel={() => { setDelArm(false); setAskDate(null) }}
           at={document.querySelector<HTMLElement>(askDate !== null ? '[data-testid="postout-date"]' : '[data-testid="postout-delete"]')}
           label={askDate !== null ? `Delete ${callsign} now?` : `Delete ${callsign}?`}
           question={askDate !== null ? `Delete ${callsign} now?` : `Delete ${callsign}?`}

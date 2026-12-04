@@ -382,7 +382,9 @@ export function UsersJumps(p: {
      jump then the place's) and the search put back to nothing (his D3169 — card 82's A: a press from another Admin page
      opens Users with the search cleared) */
   unit?: string
-  clearFind?: () => void
+  /* (…and, his D3224 — card 86's B, the jump pressed handed over: the page lets go of Filter ticks that hide everyone in
+     its group) */
+  clearFind?: (k: JumpKey) => void
 }) {
   const drawn = p.jumps.filter(j => j.onPage)
   const row = !!p.row
@@ -424,7 +426,7 @@ export function UsersJumps(p: {
   const press = (key: JumpKey, keys: boolean) => {
     const j = p.jumps.find(x => x.key === key)
     if (!j || !j.onPage) return
-    if (!p.onUsers) { p.clearFind?.(); want.current = { key, keys }; p.openUsers?.(); return }
+    if (!p.onUsers) { p.clearFind?.(key); want.current = { key, keys }; p.openUsers?.(); return }
     if (!j.shows) return
     go(key, keys)
   }

@@ -23,7 +23,7 @@ import { archivePerson, restoreArchivedPerson, postOut } from '../leavewar/sync'
 import { pickSquadron } from '../state/pick'
 import { clearAdminOpen } from '../state/view'
 import { openAdminUsers } from './adminopen'
-import { usersView, NO_FILTER } from './usersfilter-model'
+import { usersView, NO_FILTER, ticksHideGroup } from './usersfilter-model'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -753,4 +753,80 @@ describe('N2 - ring expiry must preserve a manual pick’s top correction', () =
         }
       })
   }
+})
+
+/* HIS D3224 (5 Dec 26 — card 86's B; chat 253): pressing a jump under Users from another Admin page, Filter ticks that hide
+   everyone in the group pressed go, as a bell tap lets go of ticks that hide the man it lands on (D3007); ticks that hide
+   nobody there stay (and, the agent's reading told him: ticks hiding only some of it stay too). Seen failing first on the
+   page as chat 248 left it: the ticks stayed, and Outgoing opened on "Nobody matches.". The world: Kestrel on 149, Raven
+   leaving (Outgoing alone), Heron arriving (Incoming alone). */
+describe('D3224 — a jump pressed from another Admin page lets go of ticks that hide its whole group', () => {
+  /* the Seat tick that hides Raven (a seat he is not) and the one that keeps him (his own) */
+  const seatTicks = () => {
+    const keeps = (t: 'Pilots' | 'WSOs') => usersView('u149', todayIso(), '', { ...NO_FILTER, seat: [t] }).outgoing.rows.includes('rav9')
+    const own = keeps('Pilots') ? 'Pilots' : 'WSOs'
+    return { hides: own === 'Pilots' ? 'WSOs' : 'Pilots', own } as const
+  }
+  const tick = async (a: ReturnType<typeof admin>, t: string) => {
+    await a.press(a.$('#accFilter'))
+    await a.press(a.$(`[data-ftick="seat:${t}"]`))
+    await a.press(a.$('#accFilter'))
+  }
+  const filterOn = (a: ReturnType<typeof admin>) => a.$('#accFilter')!.classList.contains('on')
+  it('the model: a tick hiding Raven hides all of Outgoing; his own seat hides none of it; People is not all hidden by it', () => {
+    moving149()
+    const { hides, own } = seatTicks()
+    const v = (t: string) => usersView('u149', todayIso(), '', { ...NO_FILTER, seat: [t as 'Pilots'] })
+    expect(ticksHideGroup(v(hides), 'outgoing'), 'Outgoing, its one man hidden').toBe(true)
+    expect(ticksHideGroup(v(own), 'outgoing'), 'Outgoing, its man kept').toBe(false)
+    expect(ticksHideGroup(v(hides), 'people'), 'People, only some hidden').toBe(false)
+    expect(ticksHideGroup(usersView('u149', todayIso(), '', NO_FILTER), 'outgoing'), 'no tick, nothing hidden').toBe(false)
+  })
+  it('a tick hiding Raven, Squadrons opened, Outgoing pressed: the ticks go — Users opens at Outgoing over Raven, Filter not lit', async () => {
+    moving149()
+    layout(PEOPLE_PLACE)
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    const { hides } = seatTicks()
+    const a = admin()
+    await tick(a, hides)
+    expect([filterOn(a), a.names(a.$('#accOutList'))], 'premise: lit, Outgoing emptied').toEqual([true, []])
+    await a.press(a.cat('Squadrons'))
+    await a.press(a.jump('outgoing'))
+    expect(a.$('#admUsers')!.classList.contains('on'), 'Users open').toBe(true)
+    expect(filterOn(a), 'the ticks let go').toBe(false)
+    expect(a.names(a.$('#accOutList'))).toEqual(['rav9'])
+    expect(a.lit()).toEqual(['outgoing'])
+  })
+  it('his own seat ticked (it hides nobody in Outgoing): Outgoing pressed from Squadrons keeps the tick', async () => {
+    moving149()
+    layout(PEOPLE_PLACE)
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    const { own } = seatTicks()
+    const a = admin()
+    await tick(a, own)
+    await a.press(a.cat('Squadrons'))
+    await a.press(a.jump('outgoing'))
+    expect([filterOn(a), a.names(a.$('#accOutList'))]).toEqual([true, ['rav9']])
+  })
+  it('a tick hiding Raven, People pressed from Squadrons: the tick stays (People is not all hidden by it)', async () => {
+    moving149()
+    layout(PEOPLE_PLACE)
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    const { hides } = seatTicks()
+    const a = admin()
+    await tick(a, hides)
+    await a.press(a.cat('Squadrons'))
+    await a.press(a.jump('people'))
+    expect(filterOn(a), 'kept').toBe(true)
+  })
+  it('pin: on Users itself a jump pressed never touches the ticks (the rule is for a press from another Admin page)', async () => {
+    moving149()
+    layout(PEOPLE_PLACE)
+    ;(HTMLElement.prototype as any).scrollIntoView = () => {}
+    const { hides } = seatTicks()
+    const a = admin()
+    await tick(a, hides)
+    await a.press(a.jump('people'))
+    expect(filterOn(a)).toBe(true)
+  })
 })
