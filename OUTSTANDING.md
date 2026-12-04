@@ -244,10 +244,10 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MSQ-S2-U2L-LEADS] — what U2L's reads saw outside its fixes: three Undo refusals in words that never say who, "can't be undone" on a Redo, two squadrons' midnight runs read as two runs, a tidiness note (30 Nov 26).
 - [DELETE-TODAY-WORDS] — a Delete posting dated today or earlier says "On <date> the app deletes him automatically…" and then deletes him at once (older; found by chat 244's walk, 4 Dec 26).
 - [SAVEFAIL-SAVED-NOTE] — under `?savefail`, an access Save on Admin → Users says "Saved" under the "Not saved" band (older; chat 244's walk).
-- [ASKCARD-TAP-OUTSIDE] — a question card ("Delete X?") stays up when the sheet beside it is tapped; whether it should close — a question for him (older, every card; chat 244's walk).
+- [ASKCARD-TAP-OUTSIDE] — a question card closes on a press off it as its Cancel (his D3225): BUILT on `claude/msq-s2-u6d-252` (4 Dec 26); his look on the reading R1, F37 and the second finger still to come.
 - [ASK-WALK-HOLLOW-LW] — the question cards' own walk script read the Leave War posting through a hook the built app does not have, so its "nothing saved" checks there never measured; fix its reader and walk those cases again (found 4 Dec 26, chat 256).
 - [MSQ-S2-FILTER-CLIPPED] — Admin → Users with "Nobody matches." alone: the Filter panel is cut off at the card's foot after "Seat", its ticks out of reach (U4's short page; found by D3004's walk, 1 Dec 26) — fix first, before U5.
-- [MSQ-S2-U6-CARDS] — build his round-3 answers on Admin → Users: each other squadron's list laid out People / Outgoing / Incoming, the jumps pressable on the other Admin pages, the two builder's calls (75, 81), with [PO-NEED-OUTCOME] (3 Dec 26).
+- [MSQ-S2-U6-CARDS] — his round-3 and round-4 answers on Admin → Users: BUILT (round 3 in the batch; D3224 on `claude/msq-s2-u6d-252`, 4 Dec 26); his look on the reading R2 still to come.
 - [PO-NEED-OUTCOME] — no posting out with nothing picked: one choice always lit on every Post out sheet, the app refusing one with none (his D3164, 3 Dec 26); to build with the U6 card answers.
 - [MSQ-S2-U6-LEADS] — what U6's build passes left for his look: the readings each pass took, the drawing check's 12 differences, the iPhone look, the 375 phone at 200%, the search box squeezed at 150–200% before U6 (3 Dec 26).
 - [MSQ-S2-U5-LEADS] — what U5's build passes left open: the browser tests unrun, the Transfer step's half of Incoming and Outgoing held, pins flipped for his look, the code check's tidiness notes (1 Dec 26).
@@ -413,6 +413,14 @@ the store refusing. **Evidence:** the sheet above, §15 G-2.
 Escape, another chip, or a tap outside the whole sheet (which closes both). Every question card in the app (D1626–D1628)
 works so, `main` too. The project's "a click-open popup closes on a click outside it" may or may not cover a question.
 **To do:** put to him with pictures (`docs/img/handpass/2026-12-04-msq-s2-u6c/d/D1-13…D1-16`), recommendation first.
+**BUILT 4 Dec 26 (chats 253–266; its check closed by chat 270)** on `claude/msq-s2-u6d-252`, code tip `726729628`: every
+question card closes on a press off it as its Cancel, the press reaching nothing else (`ui/AskCard.tsx useOffCard`),
+reshaped by chat 266 after three rounds of reads (plan `raptor-port/docs/superpowers/plans/2026-12-05-msq-s2-u6d-pressoff-reshape.md`).
+Evidence: `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md`. **Still open, his look:** the reading R1 with F37 (the OIL
+question under the ✕ card takes two presses), a second finger dragging a sheet's or window's handle while the first rests on
+the card, A38i (a text box pressed off a card needs a second press to type) — the sheet's §15; the reads owed on
+`726729628`'s two one-line fixes, his call. **Tidiness, filed not fixed (the plan's §9):** a page-wide press tracker in the
+card's file beside `ui/lastpress.ts`'s; two variables named `lastPress`.
 
 ### [ASK-WALK-HOLLOW-LW] The question cards' walk script never measured its Leave War "nothing saved" checks (4 Dec 26, chat 256; skill note 1178 met again) — OPEN
 
@@ -558,6 +566,9 @@ does not open at its top (`UsersPanel.tsx`, the pick effect's `|| ringPid`) — 
 (the ring's `seq` new on this draw), not the ring being on — DONE 5 Dec 26, the same commit (seen failing first,
 `msq-s2-u6c-cards.test.tsx` "Fable N2"). **Left:** the second round's narrow read if not named done in
 §14/§15, the merge into S2 and the batch, SHOW HIM to him with pictures.
+**Round 4's D3224 BUILT 4 Dec 26 (chat 253; its check closed by chat 270)** on `claude/msq-s2-u6d-252`: a jump from
+another Admin page lets go of the Filter's ticks that hide everyone in its group, red first; walked (jumps-walk 26/0,
+gaps-jumps G1–G7). Evidence: `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md`. **Still open, his look:** the reading R2.
 
 ### [PO-NEED-OUTCOME] No posting out with nothing picked (his D3164, 3 Dec 26, chat 238 — replacing D303) — OPEN
 
