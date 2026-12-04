@@ -21,7 +21,7 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-b1-rest-282 -->
-### CHAT A282 — THE NIGHT OF 5 DEC 26 (Fable 5.2, high; `/overnight 12`, his message names the work; started 00:44 MPST) — the multi-squadron batch's overnight builder: the census done, two jobs built and their one FULL check closed but for the browser tests; the morning report next — verify before use
+### CHAT A282 — THE NIGHT OF 5 DEC 26 (Fable 5.2, high; `/overnight 12`, his message names the work; started 00:44 MPST) — the multi-squadron batch's overnight builder: CLOSED 06:35: the census done, two jobs built and their one FULL check closed, the questions on his page, nothing merged — a handoff; verify before use
 - After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`). Compacted once, at about 05:45.
 - **His message (00:43):** a census of what is left of batch 1's second half — the guard rail, the bell, the screens and
   the FULL check, every open fault list — each marked done, needs his answer, or ready to build, with the evidence; then
@@ -32,8 +32,10 @@ the later merge keeps both (D78).
   (his word, relayed by C280 at about 00:55). Report by 12:40; no new work started after about 11:30.
 - **He woke at about 05:55 and asked twice whether this chat should run on Opus, or hand off to Opus.** Answered: switch
   this chat to Opus in place for the rest of the night (what is left is coordinator's work), a fresh Opus chat for the
-  next job, Fable as fresh helpers for the high-risk steps. **He has not answered — nothing switched, nothing recorded
-  as a ruling.** If he says "switch": `set_session_model` on this chat. If "hand off": this block is the handoff.
+  next job, Fable as fresh helpers for the high-risk steps. **At 06:22 he answered "Switch"** — an instruction for this chat
+  tonight, not recorded as a ruling. A chat cannot change its own model (the app refuses it), so he was asked to pick
+  Opus 5.5 in this chat's model menu himself; until he does, it runs on Fable. Any high-risk fix still goes to a fresh
+  Fable helper. If he later says "hand off": this block is the handoff.
 - **Branch:** `claude/msq-b1-rest-282` (cut from the batch `origin/claude/msq-b1-screens-135`; never tracking `main`).
   **No pull request** — a branch cut from an unmerged branch gets none; it is offered to the batch's pull request 826
   through the coordinator. Worktree `.claude/worktrees/plan-banner-241-479b24`, its `raptor-port/node_modules` a
@@ -66,8 +68,9 @@ the later merge keeps both (D78).
     `…/briefs/2026-12-05-msq-b1-rest-282-{read-astra,read-opus,read-fable,read-security,scenarios-astra,scenarios-fable,scenarios-combined,fix1-narrow-read-opus,walk-judge}.md`.
     No security hole. `[NO-ASTRA-LIST]` untouched — Astra read both jobs.
   - **Gates, under the lock:** on the fix tip `7897f97c8` (the walked code), 04:58–05:18 — build OK, 728 / 0, the full
-    unit suite 1,283 files, 20,503 passed, 0 failed. **NOT RUN on this branch: the browser tests (`npm run test:e2e`),
-    the Tracker's smoke, the page-size ceilings** — it has no pull request, so GitHub ran none.
+    unit suite 1,283 files, 20,503 passed, 0 failed; **the browser tests, 06:17–06:30 — 1,508 passed, 0 failed, 172
+    skipped.** Not run on this branch: the Tracker's smoke (nothing of it changed) and the page-size ceilings — it has
+    no pull request, so GitHub ran nothing; the whole set runs again on pull request 826 once the branch is joined.
   - **The walk, 05:22–05:39, on the frozen build `D:/wt/a282-dist-7897f97c8`:** six lots, 61 scenarios — 161 PASS,
     0 FAIL, 43 RECORD, 3 NOT WALKED; judged by an Opus helper (commit `d97dda09b`: the sheet, 405 pictures in `r1/`, 142
     in `judge/`), every RECORD opened. **No fault of tonight's work.** The host opened the four deciding pictures and
@@ -76,20 +79,32 @@ the later merge keeps both (D78).
     hides a fifth; a mouse wheel cannot slide the row), `[BELL-ESC-KEYS]`, `[SAVEFAIL-SAVED-NOTE]` (a second door
     added); also `[NEW-SQN-NUMBER-TEXT]` and, in `[MSQ-S3-BELL]`, the bell's missing part list for the drawing check.
   - `Walk: docs/handpass/2026-12-05-msq-b1-rest-282.md · 547 pictures (405 in r1/, 142 in judge/) · 17 surfaces · 61 orders (59 walked, 2 with no road on screen — C27/C34's other-squadron line, held by tests) · MISSING: 0 fixed / 0 ruled / 3 filed (the bell's drawing-check part list; the desktop Show row; Escape's focus)`
-- **STATE at 06:16 (clock read) — THE NEWEST LINE:** the sheet's host sections, the backlog and the walk ledger's row
-  are written; the question cards are written. **RUNNING since 06:16, under the checks lock (the coordinator's yes;
-  label "claude/msq-b1-rest-282 — browser tests (A282)"): `npm run test:e2e` on port 4751** — output in the session's
-  scratch folder, `gates/e2e.txt`; the script releases the lock at its end.
-  **NEXT, in order:** (1) the browser tests' result — tell the coordinator the lock is released; a red test is read
-  first (is it this branch's, or the batch's own — run the same file on the batch tip before blaming tonight's work),
-  then the sheet's §17 line. (2) The question cards are in
-  `raptor-port/docs/mock/2026-12-05-a282-morning-questions/` (`cards.md` and seven pictures, cut and marked by
-  `raptor-port/scripts/handpass/a282/morning-pics.mjs`); while a coordinator runs they go on ITS one questions page
-  (D2831) — the folder's path is sent to C280, who said yes. (3) The morning report: the census's % done;
-  what was built and checked; the questions; the `Walk:` line; `Rulings: none this session`; the allowance; what he
-  does now, with the opening line for a fresh Opus chat. (4) `node "$(git rev-parse --show-toplevel)/.claude/hooks/compact-ready.mjs" --back`;
-  `git switch --detach`; ONE notification; tell C280 the night's result. **Only if time is left after the report is
-  ready: the Signed line's drawing for BL3 — never BL4 without a fresh Fable builder and its own check.**
+- **THE NIGHT'S WORK IS CLOSED at 06:35 (clock read 06:31 at the browser tests' end) — THE NEWEST LINE:** the census,
+  the two jobs, their fix round and their one FULL check are done, written up and pushed; the checks lock is released
+  (the coordinator told); the questions are on his one questions page, https://claude.ai/artifact/H5kQeCuLTPG3EcCmk83sjU,
+  as cards 90–110 (the coordinator's numbers; this chat's cards A–V in
+  `raptor-port/docs/mock/2026-12-05-a282-morning-questions/cards.md`, the seven pictures cut and marked by
+  `raptor-port/scripts/handpass/a282/morning-pics.mjs`) — he answers in the coordinator's chat, which relays his words.
+  The morning report was given to him in this chat. `compact-ready.mjs --back` run; this checkout left detached.
+- **NOT DONE, for whoever is next (none started):** (1) joining this branch into the batch
+  (`claude/msq-b1-screens-135`, pull request 826) — the coordinator's order to give; both jobs and the batch change
+  `state/perms.ts`, keep both; GitHub's full set then runs on 826. (2) The bell's later steps: BL3 waits on the Signed
+  line's drawing ("Hunter · 142", this chat's card T) and BL2 on card R's answer; BL4 (bug reports saved — saved records and a
+  permission) is ready for a fresh Fable builder with its own check; BL5 needs the bell's part list for the drawing
+  check first. (3) His answers to this chat's cards C–Q (the page numbers them from 92) may change what was built tonight — each is a small change to the
+  bell's or the sign-in line's words or colours, drawn first where it adds something he has not seen. (4) The
+  backlog's finished lines of tonight (`[SIGNIN-ADMIN-TOLD]`, `[SAVEFAIL-SWITCH-SIGNIN]`, `[TRAFFIC-PERM-MSQ5]`) are
+  archived once the branch is in the batch.
+- **Opening line for the next chat (the bell's next steps; the guard rail's chain is card 91's, started by the
+  coordinator's word):** "This is chat <next free number — ask the coordinator, C280>, continuing chat A282's bell work
+  for the multi-squadron batch. Check with get_session that you are Opus 5.5, high thinking; say so if not. List the
+  live chats and tell the coordinator (C280) you have started. git fetch origin; git switch --no-track -c
+  claude/msq-s3-bell-next origin/claude/msq-b1-rest-282 (push only by explicit refspec; never let it track main; if the
+  switch is refused, say why and stop). Read HANDOFF.md on that branch (chat A282's block first), OUTSTANDING.md's
+  [MSQ-S3-BELL], and ask C280 for his answers to cards 90–110. First job: the drawing of the Signed line's
+  'Hunter · 142' for his look (nothing built); then, on his go, BL4 by a fresh Fable helper, red first, with its own
+  bug check. Do not touch Admin → Users files; ask C280 before bringing main into the batch or taking any lock. Merge
+  nothing into main."
 - **Removable once the branch is in the batch (unlink any `node_modules` junction first, never delete through it):**
   the reading copies `D:/rr/a282-{astra,opus,fable,sec,fscen}`; the frozen builds `D:/wt/a282-dist-72408e166` and
   `D:/wt/a282-dist-7897f97c8`; the helper worktrees `.claude/worktrees/agent-ae21b059319602add` (the bell's) and
