@@ -52,7 +52,9 @@ the later merge keeps both (D78).
   before. (c) **Bring `main` into the batch** ([MSQ-BATCH-BRING-MAIN], his D3003; about 105 changes behind) — keep both
   sides in `src/ui/Modals.tsx` (the batch's `airEditable()` and chat 268's Traffic-window line marks, if on `main`), and in
   `SchedBoard.tsx`, `interactions.ts`, `03-week.css` and the board's floating window (chat 271's [BANNER-OLD-FINDS],
-  branch `claude/banner-old-finds-271`, if on `main`); **tell the coordinator the moment it is done** (his D3000 waits on
+  branch `claude/banner-old-finds-271`, if on `main` — it also changes the plans rename window in `src/ui/DraftsModal.tsx`
+  and `floatwin.ts`, where this batch changes DraftsModal's imports and its `const up = draftsDrawn()` line: keep both);
+  **tell the coordinator the moment it is done** (his D3000 waits on
   it). (d) His answers to R1, F37, A44, R2 when they come: record them (range D3286–D3293, given by the coordinator),
   build F37 if he picks A.
 - **Chat 270's hand-over facts:** rulings none; skill note 1193 (past `main`'s 1192); weekly allowance 10% at the start;
