@@ -63,7 +63,16 @@ async function finger(page, a, dx, dy, hold = 0) {
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: a.x, y: a.y, id: 9 }] }); await sleep(hold || 40)
   for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: Math.round(a.x + dx * i / 10), y: Math.round(a.y + dy * i / 10), id: 9 }] }); await sleep(25) }
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(900)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  /* (chat 272: must-r6's M5s (b') — run while another chat's full check loaded the PC — tapped Post out after the
+     sideways scroll and no card came; (c) then dragged a sheet with no card on it. NOT reproduced: the case alone
+     passed on that build and the one before it, with this wait, with the old fixed 900 ms and with no wait at all
+     (WALK_NO_SETTLE=1), so its cause is not known. This waits on what the next step needs — everything that scrolls
+     at rest — never a fixed time (D87), and (b') now records what that tap sent, so a repeat explains itself.) */
+  if (process.env.WALK_NO_SETTLE) return
+  await sleep(900)
+  const at = () => page.evaluate(() => JSON.stringify([scrollX, scrollY, ...[...document.querySelectorAll('.mx-wrap, .bidsheet, .floatwin')].map(e => [e.scrollLeft, e.scrollTop])]))
+  for (let i = 0, was = await at(); i < 40; i++) { await sleep(150); const now = await at(); if (now === was) break; was = now }
 }
 async function mouseDrag(page, a, dx, dy, hold = 0) {
   await page.mouse.move(a.x, a.y); await page.mouse.down(); if (hold) await sleep(hold)
@@ -353,8 +362,29 @@ if (want('M5')) for (const size of ['phone']) {
     await pic(page, id, size, `scroll-${way}`)
     check(id, `${size} (b) a finger scroll ${way} begun off the card — the card gone, the page or grid moved with the finger, the selection kept`, !(await up(page, 'sel-po-delete-ask')) && !same(before, after) && same(await selText(page), s0), { before, after, sel: await selText(page) })
   }
+  /* (what the tap sends is heard on the window, after the app's own listeners there: `eaten` says the app stopped it.
+     The card is waited for, up to 3 s, and how long it took is recorded — "first time" is one tap, not 650 ms) */
+  await page.evaluate(() => {
+    const log = window.__tapLog = []
+    for (const t of ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'click']) {
+      /* (and once more as it leaves the page: whether anything deeper refused its default, which would cost the click) */
+      window.addEventListener(t, e => { if (e.defaultPrevented) log.push(`${t} left the page with its default refused`) })
+      window.addEventListener(t, e => log.push(`${Math.round(e.timeStamp)} ${t}${e.defaultPrevented ? ' (default refused)' : ''}${e.isPrimary === false ? ' (not primary)' : ''}${e.cancelBubble ? ' eaten' : ''} on ${e.target?.dataset?.testid || e.target?.className || e.target?.tagName}`), true)
+    }
+  })
+  const t0 = Date.now()
   await lwPress(page, tap, `${SEL} [data-testid="sel-po-confirm"]`)
-  check(id, `${size} (b'): the next ordinary tap (Post out again) works first time — the card asks again`, (await up(page, 'sel-po-delete-ask')) > 0, null)
+  const came = await tid(page, 'sel-po-delete-ask').first().waitFor({ timeout: 3000 }).then(() => true, () => false)
+  const sent = await page.evaluate(() => window.__tapLog)
+  /* (THE TEST BROWSER'S OWN LOST CLICK, measured by chat 272 with six of these running at once: on a busy PC Chromium
+     sometimes makes no click of this tap — its down and up reach the button, nothing in the page stops them or refuses
+     their default, and no click follows; the build before the fix does the same, 4 runs in 6. That is not the app's
+     answer to the tap, so it is NOT WALKED, with what was sent, and the tap is made again so (c) has its card.) */
+  const lost = !came && !sent.some(l => / click /.test(l)) && !sent.some(l => /eaten|refused/.test(l))
+  if (lost) {
+    L.notWalked(id, `${size} (b'): the test browser made no click of the tap (nothing in the page stopped or refused it) — sent ${JSON.stringify(sent)}; run it again on a quiet PC`)
+    await lwPress(page, tap, `${SEL} [data-testid="sel-po-confirm"]`); await tid(page, 'sel-po-delete-ask').first().waitFor({ timeout: 3000 }).catch(() => {})
+  } else check(id, `${size} (b'): the next ordinary tap (Post out again) works first time — the card asks again`, came, { ms: Date.now() - t0, sent })
   /* (c) the sheet's handle dragged down with the card up: the card goes, the sheet does not move on that drag; a fresh drag
      moves it */
   const hd = await mid(page, [`${SEL} .bidsheet-hd .who`, `${SEL} .bidsheet-hd`])

@@ -253,6 +253,20 @@ for its second half (Astra A2): the press keeps its pointer's `id`, only its own
 only makes an already-let-go press live again. These two one-line fixes were not read again (each is its reader's own
 fix, pinned by its test) — on the reads-owed list for his call.
 
+**The two fixes' re-read (his "270 yes"; commit `726729628`, each reader blind; reports `…-twofix-read-{astra,opus}.md`)
+and its fix (chat 272, Fable, `327af2e35`):** both readers found the same fault in fix (2) — the id test had REPLACED the
+tracker's primary test instead of joining it, so a later non-primary finger given the raising press's retired id
+stamped its let-go afresh. The fix states rule 4's let-go whole: it is stamped ONCE, by a `pointerup` that is a primary
+pointer's, has the press's id, and comes while the press has not let go yet. The third test is the fixer's: with the
+readers' one condition alone, an up with the press's id and no down of its own (a mouse's id never changes) still
+renewed it; with "once" alone, a press whose own up never came could be stamped by the recycled id — each seen failing
+(`src/ui/askcard-letgo-once.test.tsx`; the readers' files adopted whole as `askcard-twofix-{astra,opus}.test.tsx`).
+The swallow is untouched, and named here for a reader: its own id tests (`eat`'s let-go, `cancel`) can be met by a
+recycled id only after the swallow's own pointer has gone — where a later finger's cancel could end the swallow up to
+400 ms early (it must land and be cancelled while another finger is still down), or a later finger's up or cancel end
+one whose own let-go was lost. Reasoned, not tested and not walked; no case found where something then passes that
+should be eaten (a touch with other fingers down makes no click). Not read again; his call.
+
 Not findings, taken as corrections: Astra's on what `live` can claim (§5.2); both readers' request to measure a long
 press and the two-button press (§4). Both agreed with boundary 1 (two devices at once) and 2; both ask that the walk of
 boundary 4 (a second finger while the first is on the card) press a seat or chip and a sheet's handle, either finger

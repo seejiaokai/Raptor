@@ -3187,3 +3187,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** Before trusting a two-finger walk, a ten-line probe page showed that CDP's `touchEnd` releases the points it lists, and that a two-finger touch delivers pointerdown and pointerup (the second non-primary) but no click at all — so a second finger can only reach controls that act on the finger going down (a drag handle), which is where the walk then found the leak. Separately, a picture script aimed a tap at the free point nearest a chip's middle, which was a 2px strip beside a covering card: Chromium's touch adjustment gave the tap to the card, and the picture showed the opposite of the behaviour being illustrated.
 **Suggested improvement:** walk-scripts §4: (1) before a multi-touch check, run the probe page and record which events each finger produces; target controls that act on pointerdown / drag, not only on click; (2) never aim a touch at a strip under about 10px wide beside another control — pick the widest uncovered part of the target, and assert the target received it.
 **Principle:** In automated touch, what the target receives depends on the browser's gesture and hit-adjustment rules; measure what arrives before asserting what a gesture does, and aim at areas wide enough that hit adjustment cannot move the press.
+
+### Observation 1194: A walk that fails right after a fix — rerun it on the build BEFORE the fix under the same load, and hear what the tap sent
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** chat 272 — the re-walk of a one-line fix to the press off a question card (numbered past another open branch's own 1193)
+**Skill:** bug-check order / walk scripts (`raptor-port/docs/walk-scripts.md` §6, §7)
+**Type:** open-source
+**Phase/Area:** the re-walk after a fix; reading a FAIL
+
+**Issue:** A walk green for five rounds failed two phone checks on the first run after a fix. Run alone it passed on the new build and the old; the first guess at a cause (a tap landing while the page still glided) was written into the script as fact and then disproved by a no-wait run that passed. Only running six copies at once reproduced it — on the build before the fix too — and only a recording of the tap's events (heard on the window after the app's listeners: was a click sent, was anything stopped, was a default refused) showed it was the test browser making no click under load. The run had coincided with another chat's full check.
+**Suggested improvement:** walk-scripts §6 (the re-walk): before a re-walk, read the checks lock — if another chat's full check is running, wait or expect lost taps; a FAIL new on the fixed build is first re-run on the build before the fix under the same load. §7: a tap-driven check that asserts "the next tap works" records what the tap sent and writes NOT WALKED when the browser made no click and the page stopped nothing. And never write a cause into a script or a sheet before a run has shown it.
+**Principle:** A failure that appears after a change is not evidence against the change until the same check has been run on the version before it under the same conditions; instrument the input's own events before guessing at a cause, and record a guess as a guess.

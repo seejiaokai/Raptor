@@ -21,7 +21,49 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-s2-u6d-252 -->
-### CHAT 270 — 4 DEC 26 (Opus 5.5, high) — S2's round-4 build (his D3224, D3225): the second-finger walk DONE, the evidence sheet FILLED, his four questions PUT (R1, F37, A44, R2); the re-read he called ("270 yes") found ONE fault, reproduced, OPEN for a fresh Fable; then the merge into S2 and the batch, then `main` into the batch — chat 266's and 260's parts kept below — verify before use
+### CHAT 272 — 4 DEC 26 (Fable 5.2, high) — S2's round-4 build (his D3224, D3225): the re-read's ONE fault FIXED red first and RE-WALKED (`327af2e35`); next the push into S2 and the batch, then `main` into the batch; his four answers (R1, F37, A44, R2) and his call on a read of the fix still to come — chat 270's, 266's and 260's parts kept below — verify before use
+- **Chat 272 (this block's newest part; the same worktree `.claude/worktrees/docs-pictures-234-0d3687`, the branch checked
+  out THERE — never switch the main folder, which the coordinator and other new chats start in):** (1) **The fault fixed,
+  `327af2e35`:** both readers' test files adopted whole (`src/ui/askcard-twofix-{astra,opus}.test.tsx`, 3 failing first);
+  the tracker's `pointerup` in `src/ui/AskCard.tsx` now stamps the raising press's let-go ONCE — a primary pointer's up,
+  with the press's id, while it has not let go yet. "Once" is this chat's own third test: with the readers' one
+  condition alone an up with the press's id and no down of its own still renewed it (`askcard-letgo-once.test.tsx`, 2
+  failing first, one for each test). Card tests 116/116 in 10 files; 31 test files round the screens that raise a card,
+  593 passed; `npx tsc -b`, `npm run build`, `npm run lint:changed` clean. The swallow untouched (the plan's §9 names
+  what was reasoned about it, untested). (2) **Re-walked on `D:/wt/u6d-dist-327af2e35`** (bundle `index-DwZUBAVU.js`):
+  off-walk 57/0/4 not walked (`off-r7`), WebKit C1–C2 26/0 (`off-webkit-r6`), A44b 6/4/2 as before (`fingers-r2`),
+  must-walk 45/0/1 not walked, the one then run alone 9/0 (`must-r7`, `must-r7-m5`). Must-walk's first run there (`must-r6`) failed M5s (b') and (c) on the phone while chat
+  271's full check loaded the PC: **the test browser's own lost click, not the fix** — six copies at once failed the
+  same way on `726729628` (4 of 6); the tap's down and up reach Post out, nothing stopped, no default refused, no click
+  follows. `must-walk.mjs` now records what that tap sent and writes it NOT WALKED when the browser made no click;
+  the trap is in `docs/walk-scripts.md` §7. (3) **Records:** the sheet's §8–§10, §12, §14–§17 and the `Walk:` line, the
+  walk ledger's row, OUTSTANDING `[ASKCARD-TAP-OUTSIDE]`, the plan's §9, the file map; **the fix is on the reads-owed
+  list (`[NO-ASTRA-LIST]`) — not read again, his call, the agent recommends the read** (the last unread one-line fix of
+  this code is where the fault came from).
+- **Open, in order (chat 272's):** (b) **Push into S2 and the batch — both are fast-forwards** (S2
+  `claude/msq-s2-users-685735` and the batch `claude/msq-b1-screens-135` are each an ancestor of this branch, checked
+  4 Dec): tell the coordinator (chat 269), check no run of pull request 826 is queued or in progress, then
+  `git push origin HEAD:refs/heads/claude/msq-s2-u6d-252`, `…HEAD:refs/heads/claude/msq-s2-users-685735`,
+  `…HEAD:refs/heads/claude/msq-b1-screens-135`; read 826's run. (c) **Bring `main` into the batch**
+  ([MSQ-BATCH-BRING-MAIN], his D3003; 162 changes behind on 4 Dec): on this branch `git merge --no-commit --no-ff
+  origin/main`, then `node raptor-port/scripts/records-merge.mjs`, then the rulings' own merge
+  (`backlog-archive.mjs --rulings --merge`) — `raptor-port/docs/gates-and-deploy.md` "Bringing `main` in". A preview
+  (`git merge-tree`, 4 Dec) clashed in NO app file: the record files (three full-row files, the How we work, Inputs, OIL
+  and scheduler pages, the skill log, both DECISIONS files, HANDOFF, OUTSTANDING, the file map, the walk ledger) and
+  three tool files — `.gitleaksignore` (keep both sides' lines), `raptor-port/playwright.config.ts` (the `raptor`
+  project's test list: join both sides' names), `raptor-port/scripts/docsize.mjs` (the page limits: take one side's
+  figure in the merge, any raise in a notes-only commit after, his standing D2148). Chat 268's Traffic-window marks and
+  chat 271's [BANNER-OLD-FINDS] were not on `main` at the preview — if they are by then, chat 270's keep-both list
+  below applies, and (the coordinator's note of 4 Dec, 18:40) chat 271's pull request 895 also changes
+  `src/ui/Shell.tsx` (the View-only day drop-down's change handler, about lines 184–200) and
+  `src/ui/scheduler/09-week-responsive.css` (one phone rule after Sunday on `#eWeek`) and `03-week.css`, where the batch
+  changes other lines (the nav's `hidden=` tests, the memo lists, the phone `.mark` rules): keep both. Then the touched tests, `npx tsc -b`, `npm run docsize`, `npm run rulecheck`; push to this branch, S2
+  and the batch; **tell the coordinator the moment it is done** (his D3000 waits on it). (d) His answers to R1, F37,
+  A44, R2 (range D3286–D3293, given by the coordinator): record them, build F37 if he picks A. (e) His call on the
+  read of `327af2e35`; if yes, a narrow read by GPT-6 Astra and a fresh Opus, each blind, on exported copies (the
+  codex-guide's `git archive` with its picture excludes), brief modelled on `…-twofix-read-brief.md`.
+- **Chat 272's hand-over facts:** rulings none; skill note 1194 (past another branch's own 1193); weekly allowance 14% at the start. Left on his PC
+  (removable): `D:/wt/u6d-dist-327af2e35` (keep until the batch's look is done).
 - **Chat 270 (this block's newest part; the same worktree `docs-pictures-234-0d3687`, its `raptor-port/node_modules` junction
   re-made after chat 266 removed it):** (1) **The second-finger walk** (the reshape plan's §5.4, §9), case `A44b` in
   `scripts/handpass/n260/gaps-cards.mjs`, on `D:/wt/u6d-dist-726729628`: 6 PASS / 4 FAIL / 2 not walked
@@ -40,10 +82,9 @@ the later merge keeps both (D78).
   id test came in, so a later NON-primary finger given the raising press's old pointer id (a browser may recycle a
   retired id) renews its let-go and a new tap at that spot is eaten as the double-tap's second half — the card left up,
   nothing pressed or saved. The host ran both readers' tests: they FAIL (Opus 1 of 9; Astra 2 of 2, the card and the
-  input window's ✕ card). Reports `…-twofix-read-{astra,opus}.md`; tests kept as `…-twofix-{opus,astra}.test.tsx.txt`
-  (not run by CI). The fix both give: `if (lastPress && e.isPrimary !== false && e.pointerId === lastPress.id)` — NOT
+  input window's ✕ card). Reports `…-twofix-read-{astra,opus}.md`; tests since adopted as real test files by chat 272. The fix both give: `if (lastPress && e.isPrimary !== false && e.pointerId === lastPress.id)` — NOT
   applied here (a fault in the press-off code goes to a fresh Fable).
-- **Open, in order (chat 270's):** (a) **A fresh Fable, high:** fix the fault red first — adopt both `.txt` tests as real
+- **Open, in order (chat 270's — (a) DONE by chat 272, above; (b)–(d) restated there):** (a) **A fresh Fable, high:** fix the fault red first — adopt both `.txt` tests as real
   test files, see them fail, apply the fix, card tests (101 + the new), the 24 card test files, `npm run build`,
   `npm run lint:changed`; a new frozen build `D:/wt/u6d-dist-<sha>`, re-walk must-walk, off-walk, WebKit C1–C2 and
   `gaps-cards.mjs A44b` on it (commands in chat 266's part); add the round to the sheet's §9, §14 (whether the fix is

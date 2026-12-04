@@ -341,6 +341,17 @@ his month through the admin's own "Open for bidding" window, then switches to th
 Board open, the page's own Undo (`#undoBtn`) still counts as visible though the board's bar covers it; a script that
 presses it lands its click on whatever lies on top, so desktop and phone "differed" where the app did not. On the board
 press its own pair, `#sbUndo` / `#sbRedo`, and any control under `#schedBoard`.
+**A tap the test browser makes no click of (4 Dec 26, chat 272 — `docs/handpass/2026-12-05-msq-s2-u6d.md` §9):** on a
+busy PC (another chat's full check running, or several walks at once) Chromium's phone emulation sometimes sends a
+tap's down and up to the button and no click after them. A walk that ran green five rounds then failed two checks
+right after a fix, and the fix was not the cause: the build before it failed the same way, 4 runs in 6, with six
+copies of the case running at once. Before such a FAIL is a finding, hear the tap on the window (capture, added after
+the app's own listeners there; and once more as the event leaves the page) and read three things — did a `click`
+come, was anything stopped (`cancelBubble`), was any default refused: a tap with no click, nothing stopped and
+nothing refused is the test browser's, written NOT WALKED with what was sent and run again on a quiet PC
+(`scripts/handpass/n256/must-walk.mjs`, M5s (b')). And reproduce it on the build BEFORE the change, under the same
+load, before the change is blamed. A fixed wait is not the cure — the case failed with 900 ms, with a wait for
+every scroller to rest, and passed with no wait at all on a quiet PC.
 
 ## 8. When nothing on screen should change
 

@@ -413,16 +413,19 @@ the store refusing. **Evidence:** the sheet above, §15 G-2.
 Escape, another chip, or a tap outside the whole sheet (which closes both). Every question card in the app (D1626–D1628)
 works so, `main` too. The project's "a click-open popup closes on a click outside it" may or may not cover a question.
 **To do:** put to him with pictures (`docs/img/handpass/2026-12-04-msq-s2-u6c/d/D1-13…D1-16`), recommendation first.
-**BUILT 4 Dec 26 (chats 253–266; its check closed by chat 270)** on `claude/msq-s2-u6d-252`, code tip `726729628`: every
+**BUILT 4 Dec 26 (chats 253–266; its check closed by chat 270; the sixth read's fix by chat 272)** on `claude/msq-s2-u6d-252`, code tip `327af2e35`: every
 question card closes on a press off it as its Cancel, the press reaching nothing else (`ui/AskCard.tsx useOffCard`),
 reshaped by chat 266 after three rounds of reads (plan `raptor-port/docs/superpowers/plans/2026-12-05-msq-s2-u6d-pressoff-reshape.md`).
 Evidence: `raptor-port/docs/handpass/2026-12-05-msq-s2-u6d.md`. **Still open, his look:** the reading R1 with F37 (the OIL
 question under the ✕ card takes two presses), a second finger dragging a sheet's or window's handle while the first rests on
 the card, A38i (a text box pressed off a card needs a second press to type) — the sheet's §15, put to him 4 Dec 26 on
-https://claude.ai/artifact/37NxMcnnNkBTJmc8wbczYs. **Open fault, for a fresh Fable:** the re-read of `726729628`'s two
+https://claude.ai/artifact/37NxMcnnNkBTJmc8wbczYs. **The sixth read's fault — FIXED 4 Dec 26 (chat 272, Fable), `327af2e35`:** the re-read of `726729628`'s two
 one-line fixes (his "270 yes") found, by both readers, that the let-go listener lost its "primary only" test — a later
 second finger given the raising press's old pointer number renews its let-go and a new tap is eaten (the card left up,
-nothing pressed or saved); reports and failing tests `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s2-u6d-twofix-*`. **Tidiness, filed not fixed (the plan's §9):** a page-wide press tracker in the
+nothing pressed or saved). Fixed red first, with its two sibling doors: the let-go is stamped once, by the press's own
+primary pointer (the readers' tests `src/ui/askcard-twofix-{astra,opus}.test.tsx`, the fixer's
+`askcard-letgo-once.test.tsx`); re-walked on `D:/wt/u6d-dist-327af2e35` (the sheet's §9). **The fix was not read again —
+his call ([NO-ASTRA-LIST]).** Reports `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s2-u6d-twofix-read-*`. **Tidiness, filed not fixed (the plan's §9):** a page-wide press tracker in the
 card's file beside `ui/lastpress.ts`'s; two variables named `lastPress`.
 
 ### [ASK-WALK-HOLLOW-LW] The question cards' walk script never measured its Leave War "nothing saved" checks (4 Dec 26, chat 256; skill note 1178 met again) — OPEN
@@ -3173,6 +3176,7 @@ design short form, each whole. Then options for which of them stop loading there
 
 | The job | Who did read it | What it went without |
 |---|---|---|
+| The fix of the sixth read's fault in the press off a question card (chat 272, 4 Dec 26) on `claude/msq-s2-u6d-252`: `726729628..327af2e35`, one condition line of `ui/AskCard.tsx` (the raising press's let-go stamped once, by its own primary pointer) | none — built by a fresh Fable from both readers' finding and their one-condition fix, with one condition more of its own ("once"); each of the three tests the line now makes pinned by a case seen failing first; re-walked in both browser engines | any code read of that line — Astra's and a fresh, blind Opus's. The last unread one-line fix of this code (`726729628`) is where this fault came from; the agent recommends the read |
 | The read of four on Admin → Users step U2's fix round 12 (chat A217, 29 Nov 26) on `claude/msq-s2-users-685735`: `6b43ea8cd..6af2aca1a` (a store enlists only as itself and as it stood when the command began) | a fresh Fable, a fresh, blind Opus reader and the security reader (D1411) — all whole | Astra's code read — stopped by its service as a "cybersecurity risk" after one finding (saved, reproduced); not run again (his D2953) |
 | The read of four on Admin → Users step U2's fix round 11 (chat A217, 29 Nov 26) on `claude/msq-s2-users-685735`: `c5ebaa86a..6b43ea8cd` (a guarded row written only inside its own command's apply; every settings row refused bare) | a fresh Fable, a fresh, blind Opus reader and the security reader (D1411) — all whole | Astra's code read — stopped by its service as a "cybersecurity risk" after about 271,000 tokens, with no report saved; not run again (his D2953) |
 | The read of four on Admin → Users step U2's fix round 9 (chat A217, 29 Nov 26) on `claude/msq-s2-users-685735`: `01ceec4e9..481c0e6df` (the commit gate's reshape — it reads only the saved world, a restore excused change by change, no command joined from outside its own apply, no label decides alone) | a fresh Fable, a fresh, blind Opus reader and the security reader (D1411) — all whole; its plan read by Astra, a fresh Fable and a fresh Opus, all whole; Astra's code read stopped by its service as a "cybersecurity risk" before a claim, the second round running (his D2232: accepted, no stand-in) | Astra's full code read — owed to fix round 10's read |
