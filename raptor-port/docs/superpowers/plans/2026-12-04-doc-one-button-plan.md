@@ -344,7 +344,11 @@ every step until step 7.
 it (as the page shows; the planner's addition), or the app's typewriter letters as the small count has today. His
 answer to T did not name it (the open reading in D3240's row).
 
-**To draw on the real app and ask in one small round:**
+**To draw on the real app and ask in one small round:** drawn and asked 4 Dec 26 by chat 257, page version 34, with W
+(recommended U A, V B, W A, X B, Y A; answers awaited). Found by the drawing: on the Leave War, a leave filed on the Inputs
+page opens in its own Leave War window, its files shown, with "change it on the Inputs page" — so X's one-rule choice (the
+Leave War's own window everywhere) would open a window that cannot change that leave; and the drag window's Document
+button shows none of the files the picked leaves already hold (Y).
 - **U — the Medical page.** A card today opens one pager over every file of a person's whole episode (several
   entries). With the new rows the file row covers one entry only. Does Previous / Next go through the section's cards
   in its order (as every other list), only through the one card's entries, or not show there? D3159 kept this for a
