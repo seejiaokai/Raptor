@@ -1081,6 +1081,17 @@ below, this wins; they are kept for their history and marked.**
   amendment then froze is not marked on either face (named limit, as a cascade's replacement and a man split out).
 - **A wave's changed Traffic:** the word "Traffic" on its button in the colour and line, on every page; in a look back
   on the board the word itself, marked (D2976, D3014). Not in the board's OIL view, which drew no Traffic before (D3019).
+  **Inside the window each changed line is marked too (his D3278, 4 Dec 26, built as drawn — `engine/trafficmarks.ts`,
+  `ui/Modals.tsx AirPop`):** a line's words carry its amendment's attributes (the read list wraps only a marked line in
+  a span; an unmarked one is drawn byte for byte as before; a typing box carries them on the `<input>`, `alemp` when its
+  words are empty); a removed line keeps its place — a bullet and an EMPTY marked span (`:empty` short mark, then the
+  older dot), `.trgone`, no box and no ✕ in the typing list (look only), 26px tall like a box row. Worked out from the
+  day's kept versions for the window's OWN version (`AIRVER`) and wave (`AIRRID`), never the page's face; the live copy
+  of a published day adds the waiting step; none on a draft day, a saved plan or the Original. Marks are written onto
+  the boxes in place (`trPaintInPlace`) and a moved removed place is re-inserted between rows, never rewriting a box;
+  while a box has the keys the rows are laid out from the list as last committed. What one comparison cannot tell apart
+  (a swap of two lines' words, two equal lines) is READING D3278, OPEN. Pinned by `engine/trafficmarks.test.ts` and
+  `ui/traffic-marks.test.tsx`.
 - **The outside squadron's typed sim crew name** (a sim row's free-text `who`): the day's record files it inside the
   row's label key with its CX, flag and CX reason (`restore.ts dayKeys`), so a change of it through the text funnel is
   marked under that label key (`slots.ts txtSet`; the history line keeps `.who`), and the crew name's words on the week

@@ -74,3 +74,30 @@ Undo/Redo with the window open repainting marks, row heights unchanged. Code rea
 - **Fable's scenarios — DONE (`briefs/2026-12-04-al-traffic-lines/fable-scenarios.md`, 28 ranked; S1, S2, S5 first). Astra's — still running at this save (its report `astra-report.md` in chat 268's scratchpad, its log `astra.log`; it already confirmed M2).**
 - **Astra's plan red team and scenarios — DONE (`briefs/2026-12-04-al-traffic-lines/astra-report.md`).** Its F1 = Opus M2 (the window's own version — in the draft); F2 = Opus M1 / Fable F1 (fill vs Add row — as drawn); F3 = an emptied box (`alemp`, Opus S4, Fable F5); **F4, the owner's: the versions keep words, not which box held them — a swap of two lines' words ([A,B] edited to [B,A]) reads the same as one removed and one added; duplicates likewise. Astra recommends keeping "nothing new saved" and his approval of one stated comparison rule (whole lines, in order, earliest-first ties, gaps paired in order); the ambiguous walk cases are RECORD, never PASS, until he answers** (lesson 32); F5: drop the plan's "button marked, lines plain" exception — restoring the issued list removes the waiting marks and keeps the issued attribution (the app already reconciles), test it from the Original and from a version with older marks. Its scenarios S01–S… (rank 1: a look back at AL1 with a different live wave order).
 - **All three reads are in — the plan's red team is complete.** Next chat: fold the must-fixes into the plan (Opus M1–M3, Astra F1–F5), combine the scenario lists (Fable S1–S28, Astra's), then build red-first from the drafts. **Put to him at his look, each with pictures of the built app and a recommendation (lesson 32; via coordinator 269):** (a) a removed line's mark is never filled through the window (Add row appends) — keep as drawn; (b) ✕ + Add row inside one amendment reads as one changed line, across two as a kept place + an added line; (c) Astra F4's swap / duplicate convention; (d) "No traffic booked." hidden when kept places show (draw it first — D1625).
+
+## Build state — chat 273, 4 Dec 26
+- **Built (pull request 896, branch `claude/al-traffic-lines-268`):** `src/engine/trafficmarks.ts` (from the draft), AirPop in
+  `src/ui/Modals.tsx`, `.airrow.trgone{min-height:26px}` (a box row measured 26px at 402 and 1536). Red first: the engine's
+  25 tests and the window's 11 (M1–M11) failed before the code, pass after; the older window suites green.
+- **The readers' must-fixes, as built:** Opus M1 / Astra F2 / Fable F1 — a kept place is filled only BETWEEN two kept lines,
+  never at the list's end (the drawing's case is a unit test and M1). Opus M2 / Astra F1 — the window's own version
+  (AIRVER) and wave (AIRRID) are passed in; marks built from the step numbers, never alcAttr (M2, M3, M4, M8, M11). Opus
+  M3 / Fable F2, F4 — every paint works out the whole layout; marks written onto the boxes in place (each box first loses
+  every mark attribute and `alemp` — Opus S6), a moved kept place is removed and re-inserted between rows, a box never
+  rewritten; while a box has the keys the layout comes from the list as last committed (TRWAS) (M9, M10). Opus S4 /
+  Astra F3 / Fable F5 — `alemp` on a marked box whose words are empty (M10). Fable F3 — `data-airi` counts lines only (M1).
+  Opus S1 — whole raw lines, ties broken so an old line is left unmatched only when it must be (a deliberate change from
+  the draft's tie rule: `[X, A] → [A, A]` reads as one changed line, not a removal and an addition). Opus S2 — the four
+  carried-place cases are unit tests. Opus S7 — `frozen-traffic.test.tsx` reads lines as `.airview > div:not(.trgone)`.
+  Opus S9 — the kept place's mark span holds no whitespace. Opus S10 — no memo (worked out each paint). Astra F5 — the
+  "button marked, lines plain" exception dropped: the app already reconciles a list put back to its issued words (M6).
+- **Found while building:** the draft's `trStep` could put two new lines out of order in a stretch holding a kept place and
+  an old line (`[A, (B), C, D] → [A, X, Y, D]` gave Y before X, and the rows then fell back to no marks); fixed by taking
+  the new lines strictly in order (a unit test).
+- **Readings put to him at his look (lesson 32; via coordinator 269), each with pictures of the built app:** (a) a removed
+  line's place is never filled through the window (Add row appends) — keep as drawn; (b) ✕ + Add row inside ONE amendment
+  reads as one changed line, across TWO as a kept place + an added line; (c) READING D3278, OPEN — the swap / equal-lines
+  convention as built; (d) with every line removed, the kept places show and "No traffic booked." stays under them (built
+  so — nothing new drawn; the alternative, the sentence hidden, needs a drawing first, D1625).
+- **Next:** the walk (fresh Opus walker, brief `briefs/2026-12-04-al-traffic-lines/walk-brief.md`, the two scenario lists
+  merged there), then the code reads (Astra and a fresh, blind Opus), fixes, re-walk, his look.
