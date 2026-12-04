@@ -7,7 +7,14 @@ kit, copied from the U4 drawings' `u4-lib.mjs`), the six pictures and `index.htm
 (his D3315 "A1", D3316 "B2"): **new** `src/ui/msq-users-switch-clears.test.tsx` (every change of the squadron in view —
 the picker, a pick behind another Admin card, a bell line, a change not by his hand — clears Users' ticks and search;
 within one squadron nothing changes); `src/ui/UsersPanel.tsx` holds the squadron its list was drawn for; the other
-pages' inventory `docs/superpowers/plans/2026-12-05-switch-clears-every-filter.md`.
+pages' inventory `docs/superpowers/plans/2026-12-05-switch-clears-every-filter.md`. 5 Dec 26, the bug check (chat
+A278's helper): **new** the walk scripts `scripts/handpass/n278/` — `sc-lib.mjs` (the driver: phone WebKit and desktop
+Chromium at 125%, the frozen build named by `SC_ORIGIN`/`SC_DIST`, a frame recorder), `sc-common.mjs` (the narrowings,
+the whole-list judge), `sc-world.mjs` (the worlds made by presses: Plan and View given, two postings for the bell),
+`sc-walk-a.mjs` (the picker's routes), `sc-walk-b.mjs` (the bell and within one squadron), `sc-walk-c.mjs` (open work,
+the readings, the plain-user round), `sc-probe.mjs` and `sc-probe2.mjs` (the routes driven first); the evidence sheet
+`docs/handpass/2026-12-05-users-switch-clears.md`; the scenario brief, Astra's and Fable's lists and the combined list
+`docs/superpowers/briefs/2026-12-05-users-switch-clears-scenarios-{brief,astra,fable,combined}.md`.
 
 4–5 Dec 26 on `claude/msq-s2-u6d-252` (chats 253, 256, 260 — his D3305 and D3225: a jump from another Admin page lets go
 of Filter ticks hiding its whole group; a press off a question card is its Cancel, [ASKCARD-TAP-OUTSIDE]). **New:**
