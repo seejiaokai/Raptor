@@ -301,8 +301,9 @@ for (const onBoard of [false, true]) {
     await expect(page.locator('#toastEl'), 'loaded: the note says so').toContainText('Monday is back to the Original.')
     expect(await page.evaluate(() => (window as any).txtGet('dn:0.0')), 'the unpublished edit is gone').not.toBe('A CHANGE NOT YET PUBLISHED')
   })
-  /* a held Enter (the key's own repeat presses the focused button again each time) never loads: Load → Keep editing → Load */
-  test(`L1 ${where}: a held Enter on Load never loads — the edits stay`, async ({ page }) => {
+  /* Enter pressed again and again on Load never loads: Load → Keep editing → Load. Six separate presses, a frame apart —
+     what a held key's repeat does to the focused button; not the browser's own key repeat, which a test cannot send */
+  test(`L1 ${where}: Enter pressed six times on Load never loads — the edits stay`, async ({ page }) => {
     await lookArmable(page, onBoard)
     await page.locator(`${BAR} [data-restore]`).focus()
     for (let i = 0; i < 6; i++) { await page.keyboard.press('Enter'); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))) }
@@ -379,6 +380,64 @@ for (const [label, size, touch] of [['desktop', DESK, false], ['phone', { width:
     })
   })
 }
+
+/* ---- L5's own fault (Astra's code read, 4 Dec 26): a refused name, then ONE press of Select or Delete plan ----------
+   Each button now puts the typed name in as its press ends, then does its own work — and that work says its own note
+   ("Switched to …", "… plan deleted"). The note is one line whose words are replaced, so the refusal ("A plan needs a
+   name", "Another plan on this day already has that name") was overwritten in the same click: the name stayed as it
+   was and nothing said why. The old blur showed the refusal a moment first. Both are said now, the refusal first. */
+const REFUSED = { empty: 'A plan needs a name', duplicate: 'Another plan on this day already has that name' } as const
+/* the window on the plan that is NOT the live day (Select and Delete plan are greyed on the live one); returns its id */
+async function onSpare(page: Page) {
+  await renameWindow(page, DESK)
+  const spare: string = await page.evaluate(() => { const w = window as any; return w.dayDrafts(0).find((t: any) => t.id !== w.curDraftId(0)).id })
+  const name: string = await page.evaluate((id) => (window as any).dayDrafts(0).find((t: any) => t.id === id).name, spare)
+  const tab = page.locator('#draftsModal .tpl-tab').filter({ hasText: new RegExp(`^${name}$`) })
+  await tab.click()
+  await expect(page.locator('#draftsModal .tpl-name'), 'the spare plan open in the window').toHaveValue(name)
+  return { spare, name }
+}
+for (const ctl of ['Select', 'Delete plan'] as const) {
+  for (const why of ['empty', 'duplicate'] as const) {
+    test(`L5: a refused name (${why}), then ONE click of ${ctl} — the refusal is still said, and the name kept`, async ({ page }) => {
+      const { spare, name } = await onSpare(page)
+      const liveName: string = await page.evaluate(() => { const w = window as any; return w.dayDrafts(0).find((t: any) => t.id === w.curDraftId(0)).name })
+      await page.locator('#draftsModal .tpl-name').click(); await page.keyboard.press('Control+A')
+      if (why === 'empty') await page.keyboard.press('Backspace'); else await page.keyboard.type(liveName)
+      await page.locator('#draftsModal .modal-foot .abtn').filter({ hasText: new RegExp(`^${ctl}$`) }).click()
+      await expect(page.locator('#toastEl'), 'the note still says why the name was not taken').toContainText(REFUSED[why])
+      if (ctl === 'Select') {
+        await expect(page.locator('#toastEl'), "and the switch's own note is said too").toContainText(`is now "${name}"`)
+        expect(await page.evaluate(() => (window as any).curDraftId(0)), 'the plan is the live day').toBe(spare)
+        expect(await page.evaluate((id) => (window as any).dayDrafts(0).find((t: any) => t.id === id).name, spare), 'its name as it was').toBe(name)
+      } else {
+        await expect(page.locator('#toastEl'), "and the delete's own note is said too").toContainText(`"${name}" plan deleted`)
+      }
+    })
+  }
+}
+test('L5: a good new name, then ONE click of Select — saved once, switched once; Undo takes back the switch, then the name; Redo both', async ({ page }) => {
+  const { spare } = await onSpare(page)
+  const live0: string = await page.evaluate(() => (window as any).curDraftId(0))
+  await page.locator('#draftsModal .tpl-name').click(); await page.keyboard.press('Control+A'); await page.keyboard.type('Charlie')
+  await page.locator('#draftsModal .modal-foot .abtn').filter({ hasText: /^Select$/ }).click()
+  const state = () => page.evaluate((id) => { const w = window as any; return { live: w.curDraftId(0), name: w.dayDrafts(0).find((t: any) => t.id === id).name } }, spare)
+  await expect.poll(state, 'renamed and switched').toEqual({ live: spare, name: 'Charlie' })
+  await expect(page.locator('#toastEl'), 'switched').toContainText('is now "Charlie"')
+  await expect(page.locator('#toastEl'), 'no refusal said').not.toContainText(REFUSED.duplicate)
+  await page.locator('#draftsModal .modal-foot .abtn.primary').click()
+  await expect(page.locator('#draftsModal .modal-box')).toHaveCount(0)
+  await page.locator('#undoBtn').click()
+  await expect.poll(state, 'one Undo: the switch taken back, the name kept').toEqual({ live: live0, name: 'Charlie' })
+  await page.locator('#undoBtn').click()
+  /* the setup's own renames were made outside the undo list, so the name the second Undo brings back is the one the list
+     last held — not `name`; what matters is that Charlie is taken back by the second press, not the first */
+  await expect.poll(async () => (await state()).name, 'a second Undo: the name taken back').not.toBe('Charlie')
+  expect((await state()).live, 'still the plan the first Undo put back').toBe(live0)
+  await page.locator('#redoBtn').click()
+  await page.locator('#redoBtn').click()
+  await expect.poll(state, 'Redo twice: both again').toEqual({ live: spare, name: 'Charlie' })
+})
 
 /* ---- L8, its other door: the banner scrolled back under a window (Fable's scenario design, H3 / W9) ----------------
    The board's banner sits inside the Live Checks box, which scrolls: with the warnings scrolled down the banner is out of

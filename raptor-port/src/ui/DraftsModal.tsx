@@ -6,7 +6,8 @@
    across the entries, and no content editor — a draft's content is edited by
    selecting it and using the board / edit week themselves, which is the whole
    design (the live day IS the selected draft).
-   The name commits on blur/Enter rather than per keystroke: draftRename
+   The name commits on blur, Enter or a press of any of the window's buttons
+   (L5, below) rather than per keystroke: draftRename
    REFUSES empty and duplicate names, and refusing mid-keystroke would make
    the box fight the typist — so the draft keeps its old name until a valid
    one is committed, and a refusal says why in a toast. */
@@ -76,6 +77,10 @@ export function DraftsModal() {
      allowed to move them), and each button commits the name itself as its press ENDS, before its own work — the order
      the blur gave, one rename one undo step. Escape still drops a half-typed name; a press on the shade still commits. */
   const keepKeys = (e: React.MouseEvent) => e.preventDefault()   // on each button of the window
+  /* sayBoth — L5's own fault (Astra's code read, 4 Dec 26): Select and Delete plan say a note of their own ("Monday is
+     now …", "… plan deleted"), and the note is one line whose words are replaced — so a name the rename refused, put in
+     by the same press, lost its "why" at once and the name stayed as it was unexplained. Each runs inside HOOKS.toastBatch,
+     which says every note of the press as one line, the refusal first. Done, ✕ and a tab say nothing of their own. */
   const commitName = () => {
     if (!t || nm == null) return
     if (nm.trim() === t.name) { setNm(null); return }
@@ -138,7 +143,7 @@ export function DraftsModal() {
         <div className="modal-foot">
           <button className="abtn danger" style={{ marginRight: 'auto' }} disabled={!t || isLive} onMouseDown={keepKeys}
             title={isLive ? 'This plan is the live day — switch to another plan first' : 'Delete this plan'}
-            onClick={() => {
+            onClick={() => HOOKS.toastBatch(() => {   // both notes said: see `sayBoth` above
               if (!t) return
               commitName()   // L5 above: what the blur did as the press began
               /* [ARCH-STACK] follow-up #1 (row F): route the delete through a
@@ -165,10 +170,10 @@ export function DraftsModal() {
               /* the menu's own create/select actions already toast (board.ts's
                  draftDup/switchDraft) — deleting was the one silent one left */
               HOOKS.toast(`"${name}" plan deleted`, 'ok')
-            }}>Delete plan</button>
+            })}>Delete plan</button>
           <button className="abtn" disabled={!t || isLive} onMouseDown={keepKeys}
             title={isLive ? 'Already the live day' : 'Make this plan the live day'}
-            onClick={() => {
+            onClick={() => HOOKS.toastBatch(() => {   // both notes said: see `sayBoth` above
               commitName()   // L5 above: what the blur did as the press began
               const listWas = OILLIST
               if (!t || !switchDraft(di, t.id)) return
@@ -178,7 +183,7 @@ export function DraftsModal() {
                  opened it (the fresh read, F1): a list already up — it does not block the page — leaves the editor
                  open for its other work. */
               if (OILLIST && OILLIST !== listWas) close(); else notify()
-            }}>Select</button>
+            })}>Select</button>
           <button className="abtn primary" onMouseDown={keepKeys} onClick={() => { commitName(); close() }}>Done</button>
         </div>
       </div>
