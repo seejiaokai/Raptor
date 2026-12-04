@@ -7,20 +7,29 @@ that assertion fail. Nothing here is loaded into a chat: **search it for the scr
 or checking that screen**, as the look-only rows are searched
 (`grep -n -i 'insights' raptor-port/docs/held-by-tests.md`).
 
-**Keeping a rule held.** The document check (`npm run docsize`) fails when a test title named here is gone,
-skipped (`.skip`, `.todo`, `.fixme`, `xit`, no body, `{ skip: true }`, a skip in its body, describe, hook, file or a
-helper it calls), inverted (`.fails`, Playwright's `test.fail`: it passes only when its assertions fail) or
-conditional (`skipIf(…)`, `runIf(…)`, `test.skip(<a condition>, …)`, or declared after an `if`, `&&`, `||`, `?` or
-inside a function) — a test named here must run unconditionally, so a phone-only or desktop-only browser case cannot
-be cited. It fails a cited file no runner runs on GitHub, and a row it cannot read. Where it cannot tell, it FAILS
-CLOSED: a skip it cannot place (one inside a JSX or `${…}` expression, a helper it cannot follow) makes every test of
-that file read conditional; a skip in a function never called, or in a helper whose name a local shadows, still
-fails the tests it seems to reach — loud, never silent: rewrite the skip in a shape it reads, or cite another test.
-It cannot see a weakened assertion: a change that removes or loosens an assertion named here either supplies proved
-cover in the same change or puts the line back on its page (`bug-check-checklist.md`). Nor a `.only` elsewhere in
-the file: GitHub's run refuses one (Playwright's and Vitest's own settings when CI is set). The sound guard, filed as
-a follow-up in the backlog item [RULES-PAGES-TIGHTEN], is to ask the test runners which named titles actually ran and
-passed in GitHub's run, never the source text.
+**Keeping a rule held.** The document check (`npm run docsize`) is a tripwire, not a proof. It fails when a
+test title named here is gone, skipped (`.skip`, `.todo`, `.fixme`, `xit`, no body, `{ skip: true }` written in
+the call, a skip in its body, describe, hook, file or a helper of the same file it calls), inverted (`.fails`,
+Playwright's `test.fail`: it passes only when its assertions fail) or conditional (`skipIf(…)`, `runIf(…)`,
+`test.skip(<a condition>, …)`, or declared after an `if`, `&&`, `||`, `?` or inside a function) — a test named
+here must run unconditionally, so a phone-only or desktop-only browser case cannot be cited. It fails a cited file
+whose name no runner's settings match, and a row it cannot read. Where it knows it cannot tell, it FAILS CLOSED: a
+skip it cannot place (one inside a JSX or `${…}` expression, a helper it cannot follow) makes every test of that
+file read conditional.
+
+**What it does not see** — each of these reads as held today (the readers of 5 Dec 26 found them; the host reproduced
+each): a skip inside a helper IMPORTED from another file; a test switched off through an options object held in a
+variable (`it('T', options, …)`, `{ ...options }`) or through `skip` taken from the test's own arguments
+(`({ skip }) => skip()`); a test that returns early before its assertions; a unit file the Vitest settings exclude
+or a browser file the Playwright settings ignore (it matches the file's name against the settings' include patterns
+and reads no exclusion, `grep` or project list); a `.only` elsewhere in the file (GitHub's run refuses one —
+Playwright's and Vitest's own settings when CI is set); and a weakened assertion — a change that removes or loosens
+an assertion named here either supplies proved cover in the same change or puts the line back on its page
+(`bug-check-checklist.md`). It errs the other way, loud, never silent, on an ordinary object's own method called
+`skip`, `fail`, `todo` or `fixme`, a skip in a function never called, and a helper whose name a local shadows:
+rewrite it in a shape the check reads, or cite another test. The sound guard, filed as a follow-up in the backlog
+item [RULES-PAGES-TIGHTEN], is to ask the test runners which named titles actually ran and passed in GitHub's run,
+never the source text.
 
 **The shape of an entry** — the check reads only the table rows: the second cell is the test file (from
 `raptor-port/`), the third the test's title exactly as its source writes it, each in a code span; a row naming a
@@ -51,7 +60,7 @@ Status: HELD WHOLE — every claim below is proved
 | 528.1 Tracking on, every role answered or automatic: his bar is drawn split | `src/ui/insights-mix.test.tsx` | `MIX4 MIX14 MIX15 four seats split two/two, one unresolved makes ordinary four; a member\'s read matches admin, the retired guest role reads nothing` | `expect(r.querySelector('.mix-segments')).not.toBeNull()` |
 | 528.2 His blue and red counts are counted per sortie seat | `src/engine/insights-mission-mix.test.ts` | `a person in both seats counts twice; a crew-empty aircraft still counts as a sortie` | `toMatchObject({ n: 3, roleMix: { blue: 2, red: 1, unresolved: 0 } })` (describe "D512 D516 D517 D523 D531 — one same traversal…") |
 | 528.3 A mixed bar draws both a blue part and a red part | `src/ui/insights-mix.test.tsx` | `D512 D523 — a mixed bar draws both a blue part and a red part, each its share of his sorties, each count shown` | an unequal split, two ACM (blue) and one RED: set-up 'the bar is drawn in parts, blue first, then red'; 'the blue part is drawn, two thirds of his bar' and 'the red part is drawn, one third of his bar' (inline widths); 'his blue count is shown' (2), 'his red count is shown' (1); 'each count shown beside its own colour, then his total' |
-| 528.3 …as painted in a browser: both parts shown, blue left of red, widths in proportion, each its own colour | `e2e/insights.spec.ts` | `D512 D523 with blue/red tracking on, a man with 3 blue sorties and 1 red has his Insights bar painted as two parts: blue on the left, red on the right, widths 3 to 1, each its own colour against the track` | 'the blue part is painted…', 'the red part is painted: shown, a real size, the thing under its centre'; 'the blue part sits left of the red'; 'the painted widths are 3 to 1, as his sorties'; 'the blue and red parts are painted in different colours'; 'neither part is painted the colour of the track behind it'; 'the blue part is the colour of his blue count', 'the red part is the colour of his red count' — five style-sheet breaks, each failed at its own assertion (`…-fix2-log-browser.md`) |
+| 528.3 …as painted in a browser: both parts shown, blue left of red, widths in proportion, each its own colour | `e2e/insights.spec.ts` | `D512 D523 with blue/red tracking on, a man with 3 blue sorties and 1 red has his Insights bar painted as two parts: blue on the left, red on the right, widths 3 to 1, each its own colour against the track` | 'the blue part is painted…', 'the red part is painted: shown, a real size, the thing under its centre'; 'the blue part sits left of the red'; 'the painted widths are 3 to 1, as his sorties'; 'the blue and red parts are painted in different colours'; 'neither part is painted the colour of the track behind it'; 'the blue part is the colour of his blue count', 'the red part is the colour of his red count'; and, read from a screenshot's pixels, 'the pixel at the blue part's centre is blue to the eye', 'the pixel at the red part's centre is red to the eye', each part's pixel 'stands clear of the background beside it' — nine style-sheet breaks in all, each failed at its own assertion (`…-fix2-log-browser.md`, `…-fix3-log-browser.md`) |
 | 528.4 Mission exactly DS counts red, no question | `src/engine/mission-role.test.ts` | `%s is exact automatic Red, even with a contrary stored answer` | `toMatchObject({ role: 'red', conditional: false })`, case DS |
 | 528.5 Mission exactly RED counts red, no question | `src/engine/mission-role.test.ts` | `%s is exact automatic Red, even with a contrary stored answer` | `toMatchObject({ role: 'red', conditional: false })`, case RED |
 | 528.6 Mission exactly RED AIR counts red, no question | `src/engine/mission-role.test.ts` | `%s is exact automatic Red, even with a contrary stored answer` | `toMatchObject({ role: 'red', conditional: false })`, case RED AIR |
@@ -66,7 +75,7 @@ Status: HELD WHOLE — every claim below is proved
 Not on the line, in its rulings' full rows: D512 approves no substring inference, new date range or airborne-hours chart; D523 says no third category is approved and valid answers are reused; D514 still holds — support direction is never inferred from wording.
 Noted: a standby line that actually flies is drawn as a plain third part of a split bar, neither blue nor red — the builder's own choice, never ruled by him (D516: a duty is not a blue sortie merely for lacking Red/DS).
 Noted: 528.1's first, wider break failed at a different assertion of the same test; a narrower break failed at the one named here.
-Noted: 528.3 is held twice — the unit case holds the parts' markup, their order, their width shares and which count sits beside which colour; the browser case holds what is painted for one man with 3 blue sorties and 1 red on a desktop-sized screen (a style sheet hiding the red part, giving both parts one colour or equal widths, swapping the colours, or painting red the colour of the track each fails it). Not held: the same on a phone-sized screen, and whether the two colours are far enough apart for the eye.
+Noted: 528.3 is held twice — the unit case holds the parts' markup, their order, their width shares and which count sits beside which colour; the browser case holds what is painted for one man with 3 blue sorties and 1 red on a desktop-sized screen (a style sheet hiding the red part, giving both parts one colour or equal widths, swapping the colours, painting red the colour of the track, making the bar's parent see-through, covering the bar, or turning a part and its count grey together each fails it). Not held: the same on a phone-sized screen, and any proportion other than 3 to 1 as painted.
 
 #### Line: Blue/red sortie tracking is a squadron's switch on the Logic page… [D524, D521, D522]
 
@@ -106,7 +115,7 @@ Status: HELD WHOLE — every claim below is proved
 | 530.4 Pressing the Show all button shows the rest | `src/ui/mission-role-offer.test.tsx` | `D513 — pressing the real Show all button under the Insights flying list lists all thirteen flyers` | 'all thirteen once Show all is pressed' |
 | 530.5 The control's word is "Show all" | `src/ui/insights-mix.test.tsx` | `D513 — with 13 flying the control under the list reads exactly "Show all 13 ↓"` | 'the Show all word, with the number of flyers' (`toBe('Show all 13 ↓')`) |
 | 530.6 Ordered by total sorties, most first | `src/ui/insights-mix.test.tsx` | `D513 — the flying list is ordered most sorties first, a tie by callsign` | 'most sorties first' |
-| 530.7 Ties ordered by callsign | `src/ui/insights-mix.test.tsx` | `D513 — the flying list is ordered most sorties first, a tie by callsign` | 'the tie at 2 ordered by callsign, Bravo before Echo' (the case's own callsigns, the tie written Echo first) |
+| 530.7 Ties ordered by callsign | `src/ui/insights-mix.test.tsx` | `D513 — the flying list is ordered most sorties first, a tie by callsign` | 'the tie at 2 ordered by callsign, Bravo, Charlie, Echo' (the case's own callsigns; three tied, named Echo, Bravo, Charlie in the order of their hidden ids and written in that order, so id order up or down and written order forward or back each fail it) |
 | 530.8 Only flying people are listed | `src/ui/insights-mix.test.tsx` | `D513 — a rostered man with no sortie is not in the flying list` | 'only the three who fly are listed; Delta, rostered with no sortie, is not' |
 
 Not on the line, in its rulings' full rows: D513 authorises no new date range, sort or work-hours collapse; the Show all / Show less look is the design's. The list returns to twelve when the window is reopened and on a week change (the app).
