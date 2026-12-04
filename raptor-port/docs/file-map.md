@@ -36,7 +36,9 @@ another squadron — put back, left as it was; `lineSqnMark` reads it too), `src
 pin; a man WITH a Show row and one squadron on reads no number; a moved man's line wears where he was),
 `src/ui/scheduler/02-shell.css` (`.bl-sqn.sqc`, `.bl-sqns .fchip.on.sqc`), `src/state/units.test.ts` (the seeded rows'
 shape now carries the slot); `docs/data-schema.md` and `docs/data-model.md` (§Unit, §11) say the new saved field and
-its gate rule, `docs/ui-contracts.md` the colours.
+its gate rule, `docs/ui-contracts.md` the colours. **The builder's report** of BL0 and BL1, for the walkers and the
+readers — what was built and not, every test and how it was seen failing, the roll-call list, the questions for him:
+`docs/superpowers/briefs/2026-12-05-msq-s3-bl0-bl1-build-report.md`.
 
 4–5 Dec 26 on `claude/msq-s2-u6d-252` (chats 253, 256, 260 — his D3305 and D3225: a jump from another Admin page lets go
 of Filter ticks hiding its whole group; a press off a question card is its Cancel, [ASKCARD-TAP-OUTSIDE]). **New:**
