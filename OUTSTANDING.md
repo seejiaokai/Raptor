@@ -242,6 +242,9 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MSQ-TRK-FOLLOWS-PICK] — his D2395: the Tracker follows the squadron picked (no sign-out; its two bands go); a job of its own after [MSQ-VIEWONLY-TRK-ASK], FULL bug check.
 - [MSQ-TOPBAR-LIST-KEYS] — the desktop top bar's "149 ▾" opened by the keys leaves the focus on the button, and Shift+Tab out leaves it open (older, found 23 Nov 26); with the readers' tidiness notes on D2381–D2384.
 - [GUARD-RAIL-FIRST] — his D2404: the bug-check order's fix step asks "would a guard rail remove these faults?" before any patch; a working-guide change, read by Astra and a fresh Opus before his approval.
+- [MSQ-B1-CENSUS] — what is left of batch 1's second half, each piece marked done, his answer, or ready (5 Dec 26): the guard rail about two thirds built and its branch not yet joined to the batch, the bell not started, Admin → Users done but for U7, the FULL check not started.
+- [MSQ-S3-BELL] — the bell section (his go D2731): the squadron number and colours on every bell line, Admin → Display, the badge, "Hunter · 142" in the sign-off boxes, bug reports saved — not started; step 0 first.
+- [MSQ-S2-U7] — Admin → Users' last step: the note for a callsign held by another squadron's archived man ("Is this him?" / "Someone new"), ruled and drawn, not built; then the section's browser test file.
 - [MSQ-PICK-GUARD] — his guard rail (D2403): a pick, or the switch to or from the member view, refused while a window is open, unsaved Tracker edits asked about at both; the refusal's note drawn for him first; on pull request 826, before "merge live".
 - [MSQ-NIGHT-153-OPEN] — what the night of 24 Nov 26's last reads and walks left on pull request 826: two medium faults that let a Plan holder or master admin change a 142 input under a bar saying 149 (the OIL list, the bell's OIL line), the Tracker's press handling (medium and three low), five questions for him, three low faults; fix before "merge live".
 - [ROLE-BOX-CUT-IPHONE] — on an iPhone, Admin → Users' Role box cuts "Admin — schedules and manages" off mid-word (found 22 Nov 26); fixed with batch 1's second half
@@ -374,6 +377,24 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [MSQ-B1-CENSUS] What is left of multi-squadron batch 1's second half — the census of 5 Dec 26 (chat A282, on his word of that night) — OPEN
+
+**What:** the one list of what is left before the batch (pull request 826) can have its FULL check and his look, each piece marked done, needs his answer, or ready to build, with the evidence: `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-census.md` (its summary first, the five helpers' reports whole below). In short: the first plan's screens and the posting sheet are done; Admin → Users is done but for U7 ([MSQ-S2-U7]); the guard rail is about two thirds built, its last built steps on its own branch `claude/msq-s1-guard-6ae5e1`, never joined to the batch ([MSQ-PICK-GUARD], whose text stops at 25 Nov — the census §1 is newer); the bell section is not started ([MSQ-S3-BELL]); the batch's one FULL check is not started.
+**To do:** keep it true as each piece lands, or archive it when the batch's FULL check starts; the stale records it names (`[MSQ-PICK-GUARD]`, `[MULTI-SQN-DESIGN]`, `[MSQ-FIXREAD17-OPEN]`, `[MSQ-FIXREAD10-LEFT]`; `[MSQ-FIXREAD4-OPEN]` and `[MSQ-PLAN-AUDIT]` finished, to archive) are rewritten or archived by the chat that next works each.
+**Where:** multi-squadron batch 1; the batch branch `claude/msq-b1-screens-135`.
+
+### [MSQ-S3-BELL] Section 3 of the multi-squadron build — the bell's squadron number and colours, Admin → Display, the badge, the sign-off boxes, bug reports saved (his go D2731, 26 Nov 26; filed 5 Dec 26 by chat A282 — the section had no item) — OPEN, not started
+
+**What:** Build 1's plan §21.3 (`raptor-port/docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md`), steps BL0–BL5, about 27 hours by the plan: the squadron number first on every bell line in its squadron's colour, the Show buttons' colours and a name's home number (BL1); Admin → Display with "Squadron colours" (BL2); the badge as plain words where he only views, "Hunter · 142" in the sign-off boxes (BL3 — a change to the published record, D2731 Q7); bug reports saved, each admin's own look putting out only his own bell (BL4); the browser tests and drawing checks (BL5). His go and his seven answers: D2731, on the section page (`raptor-port/scripts/handpass/n191/page/body-s3.html`). No line of it was built before 5 Dec 26.
+**To do:** step 0 first — a fresh Fable's read of §21.3 and §19.5–§19.8, §19.13 against his answers and every later ruling (D2728; D2825 has since dropped every refusal, which sets D2731 Q4's "Blocked:" note aside — the census §3 names the one question that leaves). Then BL0, BL1, BL3, BL4 are ready; BL2 waits on that one answer for its unsaved-colour piece. Each step red first; the readers of §21.3.
+**Where:** People & accounts (the bell), the screen-design page; `ui/topbits.tsx`, `state/belltap.ts`, `state/bellsqn.ts`, `ui/Shell.tsx`, `ui/Drawer.tsx`, `ui/html.ts`, `state/reports.ts`, `ui/HelpPage.tsx`, new `ui/DisplayPanel.tsx`.
+
+### [MSQ-S2-U7] Admin → Users' step U7 — a callsign held by another squadron's archived man — and U8, the section's browser test file (the plan's §19.4 and §21.2; filed 5 Dec 26 by chat A282 — the step was in no item and no handoff line) — OPEN, ready, not built
+
+**What:** Kestrel (149's admin) adds a man whose callsign 142 holds for an archived man. Ruled and drawn (D2632 as narrowed by D2633, D2655 D8, D2730 Q3; the drawings s2-30, desktop and phone, on the section page `raptor-port/scripts/handpass/n191/page/body-s2.html`): the note "Is this him?" / "Someone new", "Add person" greyed until answered, a bell line to 142's admins, the "already taken" refusals naming the squadron, the link "If this is him, restore him on 142 →". Today the form still shows the old words ("An archived man is already … restore him first") and the refusals name no squadron. "It's him" itself stays with the Transfer step (D2633).
+**To do:** build as §19.4 says, red first; permissions and saved records — a FULL check with the security read; about 10–14 hours. Then U8 (`e2e/msq-s2-users.spec.ts`). Its files include `ui/UsersPanel.tsx`.
+**Where:** People & accounts — Admin → Users; `ui/UsersPanel.tsx`, `state/roster-add.ts`, `state/quals-write.ts`, `state/notices.ts`, `state/perms.ts`, `ui/topstate.ts`.
 
 ### [DELETE-TODAY-WORDS] A Delete for today or earlier says it will happen "On <date> … automatically", then deletes at once (4 Dec 26, chat 244's walk — walker G; reproduced by chat 246 on the new and the old build) — OPEN
 

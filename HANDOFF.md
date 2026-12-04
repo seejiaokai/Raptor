@@ -53,7 +53,38 @@ the later merge keeps both (D78).
   `raptor-port/docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md`. Both are read.
 - **At the start:** weekly allowance 29% (Fable 30%), the 5-hour figure 30% (resets 03:40 MPST); this chat 23% full.
   The checks lock was held by chat 281's walk; the coordinator told this chat has started (00:46).
-- **Questions waiting for him: none yet.**
+- **THE CENSUS — DONE about 01:00 (clock read 01:01), `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-census.md`** (its summary first;
+  backlog `[MSQ-B1-CENSUS]`): the first plan's screens and the posting sheet done; Admin → Users done but for U7
+  (`[MSQ-S2-U7]`, filed tonight — it was in no record); the guard rail about two thirds — K10-a, KR-1a, KR-2 sit on
+  `claude/msq-s1-guard-6ae5e1` (51 commits, never joined to the batch; a trial merge clashes only in the backlog and
+  the skill log), its next step KR-1b is in `UsersPanel.tsx` (A278's tonight), so its chain does not move this night;
+  the bell section not started (`[MSQ-S3-BELL]`, filed tonight); the batch's FULL check not started. About 61% by
+  steps; about 95 hours left by the plans' own sizes.
+- **TONIGHT'S BUILDS, from the census's "ready" rows — nothing else:**
+  **Job A — the small ready fixes, on this branch** (builder: a fresh Fable — a permission gate and the save layer
+  are in it; checked once, FULL, sized by its riskiest piece, D485): `[SIGNIN-ADMIN-TOLD]` (D2952),
+  `[SAVEFAIL-SWITCH-SIGNIN]`, the straight apostrophes in
+  `state/accounts.ts`'s refusal lines, the View-only admin's Traffic test (`[TRAFFIC-PERM-MSQ5]`, a test only), the
+  re-run of the old proofs K2 and K3 (`[MSQ-FIXREAD17-OPEN]`), the walk-scripts note (`[MSQ-S2-U5-LEADS]` 14).
+  Readers: Astra, a fresh blind Opus, a fresh blind Fable, the security reader; scenarios by Astra and a fresh Fable.
+  **Job B — the bell, on its own branch `claude/msq-s3-bell-282`** (cut from this one; its builder in its own
+  worktree): step 0, a fresh Fable's read (D2728) → BL0 (the pins) → BL1 (the number first on every line, in its
+  colour); BL3 and BL4 only if the night allows. Builder Opus; BL3 (the published record) and BL4 (saved records, a
+  permission) a Fable's.
+  **Not tonight, though ready:** KR-1b, U7 and U3's leads (A278's `UsersPanel.tsx`); K11 and KR-6 (files the guard
+  rail's own branch changes — whoever lands second merges; better built on that branch); the Tracker's listener leak
+  (the Tracker's own small job); `[MSQ-S4-WALK-OLDER]` (placed with the next Leave War batch);
+  `[LW-UNDO-POSTOUT-MASTER-WORDS]` (it puts a sentence where the posting sheet has not shown it, and no ruling of his
+  orders it — drawn and shown to him first, D1625).
+  **The lock's queue (the coordinator, 01:02):** chat 281 holds it to about 02:15, then A279 (about 45 minutes), then
+  A278's Users walk, then this chat — it is told when; until then single test files only. The coordinator cleared
+  every file of Jobs A and B; `state/store.ts`, `Shell.tsx` and `Drawer.tsx` are asked for first.
+- **Questions waiting for him (parked, none put):** (1) the FULL check's timing — after these sections, or after Builds
+  2 and 3 (the plan's §21.6; no ruling settles it). (2) BL2: with every refusal dropped (D2825), is an unsaved colour
+  change on Admin → Display simply dropped at a pick? (his D2731 Q4 refused the pick). (3) The Tracker press plan's
+  three questions (`plans/2026-11-24-trk-press-reshape.md` §3.5), never put. (4) Who takes the guard rail's chain
+  next: KR-1b needs `UsersPanel.tsx`. The census lists about thirty smaller points of Admin → Users never put to him
+  (held under D994 until he asks for the backlog's questions).
 <!-- /now -->
 <!-- now:claude/msq-s2-u6d-252 -->
 ### CHAT 276 — 4 DEC 26 (Fable 5.2, high) — the read's two fixes (`212d2c777`) RE-WALKED, both hold; then READ on his "Yes R4" (D3291, spent) by GPT-6 Astra and a fresh Opus, each blind: NO FAULT in either; this branch, S2 and the batch pushed level; OPEN: his look with the batch, his answer on the reading R-A and on chat 275's three points — chat 275's, 272's, 270's, 266's and 260's parts kept below — verify before use
