@@ -26,6 +26,9 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
   (D390, D1735).** Before acting on a ruling's detail or asking him about it, open its full row in
   `.claude/decisions-full/` — `grep -h '^| D149 |' .claude/decisions-full/*.md` (the shell; the Grep tool hides a long
   row).
+- **A look-only design choice loads nowhere (D3241, D3243):** how one screen looks, for one piece of work — a size, a
+  place, a word, a count — is kept in that work's backlog item, its plan and its full row. Any chat that changes or
+  checks a screen opens that screen's job item and plan and searches the full rows for the screen first.
 - **When the job needs it:** the reference doc the map names. **Never whole:** an archive, a full-text rulings file or
   the guide's full text — search it.
 - **Before telling him anything is undecided or missing:** search every rulings file, `DECISIONS-ARCHIVE.md` and
@@ -34,7 +37,7 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
 ## Where a new fact goes — one home each
 | It is… | Its home |
 |---|---|
-| a ruling — a decision, preference, correction, "leave it", "no" | one full row at the top of its area's rulings table, the moment he says it; `backlog-archive.mjs --rulings` moves the row to `.claude/decisions-full/` and leaves its short line — in an area converted to a page, the page's line is rewritten or added instead (`record-decisions.md`, D390, D1735) |
+| a ruling — a decision, preference, correction, "leave it", "no" | one full row at the top of its area's rulings table, the moment he says it; `backlog-archive.mjs --rulings` moves the row to `.claude/decisions-full/` and leaves its short line — in an area converted to a page, the page's line is rewritten or added instead (`record-decisions.md`, D390, D1735); a look-only design choice — how one screen looks, for one piece of work — gets no page line: it is written in that work's backlog item and plan, its row's last cell opening `Look only: [ITEM-ID]` (D3241, D3243; `DECISIONS.md`) |
 | an open job, a found-not-fixed, a deferral, a question to put to him later | an `OUTSTANDING.md` item — the one backlog — and a line in its priority list |
 | how a rule or a surface behaves (a contract) | `engine-rules.md`, `ui-contracts.md`, `feature-impact.md`, `performance.md`, `data-schema.md` (in `raptor-port/docs/`) |
 | a rule every task needs, whatever the area | an unscoped file under `.claude/rules/` (a general ruling: `decisions/how-we-work.md`) — `raptor-port/CLAUDE.md` loads only once a `raptor-port/` file is opened, so it carries the project-side copy or pointer, never the only one |
@@ -51,8 +54,10 @@ tiers: `raptor-port/docs/doc-budget.md`; this file is its short, always-loaded f
 
 ## When it leaves — moved whole, never deleted, never reworded
 - A **finished backlog item** → `OUTSTANDING-ARCHIVE.md`, by
-  `node raptor-port/scripts/backlog-archive.mjs <ID> --homes <file>`, after its lasting facts have a pointer in a live doc (D29, D137).
-- A **replaced ruling, one a later ruling restates in full (D971, a fresh reader checking each), or a spent one-off
+  `node raptor-port/scripts/backlog-archive.mjs <ID> --homes <file>`, after its lasting facts have a pointer in a live doc (D29, D137) and a test holds each
+  look-only choice it carries, naming its ruling (D3241, D3243).
+- A **replaced ruling, one a later ruling restates in full — the usual way a new ruling changes an old one (D971,
+  D3244, a fresh reader checking each) — or a spent one-off
   permission** → `DECISIONS-ARCHIVE.md`, by `… backlog-archive.mjs --rulings` (D136, D3241, D3243, D137, D1735) — its mark
   written in its full row in `.claude/decisions-full/`; the command drops its short line, and on a page every line
   citing it is rewritten first (D390, D1735).

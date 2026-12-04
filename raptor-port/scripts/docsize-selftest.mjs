@@ -279,6 +279,23 @@ scenario('a full row left on a page', true, c => withPage(c, { topic: ['- Rule f
 scenario('an area page without its "From other areas" section', true, c => withPage(c, { noFrom: true }), { mustSay: 'no "## From other areas" section' })
 scenario('a statement over the cap', true, c => withPage(c, { topic: ['- Rule five holds ' + 'and holds '.repeat(70) + 'on every screen [D5].'] }), { mustSay: 'at most 600' })
 scenario('a statement written in capitals', true, c => withPage(c, { topic: ['- RULE FIVE HOLDS ON EVERY SCREEN OF THE OTHER AREA [D5].'] }), { mustSay: 'mostly in capitals' })
+/* A LOOK-ONLY DESIGN CHOICE (his D3241, D3243 — 4 Dec 26): how one screen looks is homed in its job's backlog item (and
+   plan) instead of on the page — its full row's last cell opens "Look only: [ITEM]"; the item must name the ruling while it
+   is in the backlog, and once it has left, a test must. The check moves, it does not go. */
+const lookD7 = (item = 'CHARLIE') => topOf(OTHER_FULL0, fullRow('D7', 'g', `Look only: [${item}]`))
+const withLook = (c, { item = 'CHARLIE', cite = true, test = false, full } = {}) => {
+  withPage(c, {}, { full: full ?? lookD7(item), ids: 'D7, D6, D5' })
+  if (cite) c.edit('OUTSTANDING.md', t => t.replace('### [CHARLIE] The CHARLIE item — OPEN\n', '### [CHARLIE] The CHARLIE item — OPEN\n\nHis D7: the small arrows are drawn 44 wide on this window, nowhere else.\n'))
+  if (test) c.write('raptor-port/src/look.test.ts', "it('the small arrows are 44 wide (his D7)', () => {})\n")
+}
+scenario('a look-only choice homed in its job\'s item, the item naming it: no page line owed (D3241)', false, c => withLook(c), { mustSay: 'kept off the pages by this change: D7 ([CHARLIE])' })
+scenario('…the item not naming the ruling: fails, by name', true, c => withLook(c, { cite: false }), { mustSay: 'D7 is a look-only choice homed in [CHARLIE], and that item never names D7' })
+scenario('…its item not in the backlog and no test naming it: fails (D3243)', true, c => withLook(c, { item: 'GONE', cite: false }), { mustSay: 'D7 is a look-only choice of [GONE], which is not in OUTSTANDING.md, and no test names D7' })
+scenario('…its item gone, a test naming the ruling: held by the test, passes (D3243)', false, c => withLook(c, { item: 'GONE', cite: false, test: true }))
+scenario('…the item named only in a code span of the backlog names nothing', true, c => { withLook(c, { cite: false }); c.edit('OUTSTANDING.md', t => t.replace('### [CHARLIE] The CHARLIE item — OPEN\n', '### [CHARLIE] The CHARLIE item — OPEN\n\nAn example, written `D7`, is no citation of the ruling at all.\n')) }, { mustSay: 'that item never names D7' })
+scenario('…another item naming the ruling is not its home', true, c => { withLook(c, { cite: false }); c.edit('OUTSTANDING.md', t => t.replace('### [BRAVO] The BRAVO item — OPEN\n', '### [BRAVO] The BRAVO item — OPEN\n\nHis D7 is spoken of here, in another job\'s item.\n')) }, { mustSay: 'that item never names D7' })
+scenario('"Look only" that does not open the home cell is no mark: the ruling is owed a page line as before', true, c => withLook(c, { full: topOf(OTHER_FULL0, fullRow('D7', 'g', 'filed as [CHARLIE]; Look only: [CHARLIE]')) }), { mustSay: 'D7 is a live ruling of .claude/rules/decisions/other.md, a page, and no statement states it' })
+scenario('a look-only choice that changes a ruling the page states is still cited on that line (the change marks stand)', true, c => withLook(c, { full: topOf(narrowD5(OTHER_FULL0).replace('BY D2: only on Mondays', 'BY D7: only on Mondays'), fullRow('D7', 'g', 'Look only: [CHARLIE]')) }), { mustSay: 'states D5 but does not cite D7' })
 scenario('the map of a converted area naming a ruling its full-text file does not hold', true, c => withPage(c, {}, { ids: 'D7, D6, D5' }), { mustSay: 'does not match the files' })
 scenario('the map of a converted area missing a ruling of its full-text file', true, c => withPage(c, {}, { ids: 'D6' }), { mustSay: 'does not match the files' })
 scenario('the general area converted — loaded in every chat, it needs no Settled or From other areas section', false, c => c.write(AREA, GENERAL_PAGE))
@@ -338,6 +355,33 @@ mover('line endings kept byte for byte', true, { live: CRLF0, args: ['CHARLIE', 
   : c.read('OUTSTANDING.md') !== CRLF0.replace(cut(CRLF0, 'CHARLIE')[1], '') ? 'the rest of the backlog changed' : '' })
 mover('puts both files back when the inventory is not clean afterwards', false, { prep: c => c.edit('OUTSTANDING.md', t => cut(t, 'BRAVO')[0]), args: ['CHARLIE', '--homes', 'docs/home.md'], check: (c, r) =>
   !has(c, 'OUTSTANDING.md', '[CHARLIE]') ? 'CHARLIE was not put back' : has(c, 'OUTSTANDING-ARCHIVE.md', 'CHARLIE') ? 'the archive was not put back' : !/put back/.test(r.stderr) ? 'did not say so' : '' })
+/* the look-only choices (his D3241, D3243): the mover, the recorder and the one reading both share */
+mover('an item holding a look-only choice no test names cannot leave the backlog: put back (D3243)', false, { prep: c => { withLook(c); c.commit('a look-only choice in CHARLIE') }, args: ['CHARLIE', '--homes', 'docs/home.md'], check: (c, r) =>
+  !has(c, 'OUTSTANDING.md', '### [CHARLIE]') ? 'CHARLIE was not put back' : !/no test names D7/.test(r.stdout + r.stderr) ? 'did not say why' : '' })
+mover('…once a test names the ruling, the item leaves', true, { prep: c => { withLook(c, { test: true }); c.commit('a look-only choice in CHARLIE, held by a test') }, args: ['CHARLIE', '--homes', 'docs/home.md'], check: c => has(c, 'OUTSTANDING.md', '### [CHARLIE]') ? 'still in the backlog' : '' })
+mover('the recorder takes a look-only choice its item names, and prints the edit owed when the item does not', false, { prep: c => { withLook(c, { cite: false }); c.commit('a look-only choice its item does not name') }, args: ['--rulings'], check: (c, r) => /D7: its row says "Look only: \[CHARLIE\]", but that item never names D7/.test(r.stdout + r.stderr) ? '' : 'the edit owed was not printed' })
+mover('…and with the item naming it, the recorder has nothing owed', true, { prep: c => { withLook(c); c.commit('a look-only choice its item names') }, args: ['--rulings'], check: (c, r) => /STATE ON THE PAGES/.test(r.stdout) ? 'an edit was still owed' : '' })
+{ /* read directly from pageDebts — the gate's and the recorder's one reading */
+  const RLk = await import(pathToFileURL(join(HERE, 'docsize-rulings.mjs')).href)
+  const row = (d, home = 'x') => `| ${d} | 4 Dec 26 | w | **Rule ${d}.** | ${home} |`
+  const live = new Map([['D1', { line: row('D1'), area: 'trk.md' }], ['D2', { line: row('D2', 'Look only: [ARROWS], `docs/plan.md`'), area: 'trk.md' }]])
+  const page = ['---', 'paths:', '  - a/**', '---', '', '# Trk — how it works now', '', RLk.PAGE_MARK, '', '## What', '- The first rule is stated here in words [D1].', '', '## Settled — leave', '- Nothing settled here at all [D1].', '', '## From other areas', '- None.', ''].join('\n')
+  const debts = (items, named, give = true) => RLk.pageDebts([{ f: 'trk.md', text: page, homes: new Set(['trk.md']), area: 'trk.md' }], live, new Map(), id => named.includes(id), give ? id => items[id] : undefined)
+  const say = x => x.map(y => `${y.kind}:${y.d}${y.why ? ':' + y.why : ''}`).sort().join(',')
+  const backlog = '# Outstanding\n\n### [ARROWS] The arrows — OPEN\nHis D2: 44 wide.\n\n```\n### [FENCED] not an item\nD2\n```\n\n### [OTHER] Another — OPEN\nNothing.\n\n## Done\n\nD2 after the items.\n'
+  const items = RLk.itemTexts(backlog)
+  const cases = [
+    ['the item names it: nothing owed', say(debts({ ARROWS: 'His D2: 44 wide.' }, [])), ''],
+    ['the item does not name it', say(debts({ ARROWS: 'Nothing here.' }, [])), 'look:D2:item'],
+    ['the item present, a test naming it is not enough while the work is unbuilt', say(debts({ ARROWS: 'Nothing here.' }, ['D2'])), 'look:D2:item'],
+    ['the item gone, no test', say(debts({}, [])), 'look:D2:gone'],
+    ['the item gone, a test names it', say(debts({}, ['D2'])), ''],
+    ['a caller that reads no backlog takes no look-only mark', say(debts({}, ['D2'], false)), 'unstated:D2'],
+    ['the mark: the cell\'s opening words only', [RLk.lookItemOf(['D2', 'd', 'w', 'm', 'Look only: [A-1], `x.md`']), RLk.lookItemOf(['D2', 'd', 'w', 'm', 'filed as [A-1]; Look only: [A-1]']), RLk.lookItemOf(['D2', 'd', 'w', 'm', 'look only: [A-1]'])].join(','), 'A-1,,'],
+    ['the backlog\'s items: each to the next heading, code blocks skipped', [[...items.keys()].join('+'), /D2/.test(items.get('ARROWS')), /D2/.test(items.get('OTHER'))].join(','), 'ARROWS+OTHER,true,false'],
+  ]
+  for (const [name, got, want] of cases) { const ok = got === want; if (!ok) failed++; console.log(`${ok ? 'PASS' : 'MISS'}  look-only: ${name} — expected [${want}], got [${got}]`) }
+}
 
 /* ---- Astra's review, 23 Sep 26: one scenario per finding, and the gaps it named ---- */
 const moveTo = (c, id, shape) => { const [rest, blk] = cut(c.read('OUTSTANDING.md'), id); c.write('OUTSTANDING.md', rest); c.edit('OUTSTANDING-ARCHIVE.md', t => t + '\n' + shape(blk)) }

@@ -592,9 +592,13 @@ if (args.includes('--rulings')) {
     const rules = listed('.claude/rules').filter(f => /^\.claude\/rules\/[^/]+\.md$/.test(f) && !RL.isScoped(disk(f))).map(f => ({ f, text: disk(f), homes: new Set(general) }))
     const textAt = f => pageSrc.find(p => p.f === f)?.text ?? disk(f) ?? ''
     const at = x => `${x.f} line ${x.line} (${RL.sectionAt(textAt(x.f), x.line)})`
-    const debts = RL.pageDebts([...pageSrc, ...rules], live, archived, RL.testNamer(join(REPO, 'raptor-port'))) // D1941's trial: the one test finder
+    const backlogItems = RL.itemTexts(disk(LIVE) || '') // a look-only choice is homed in its job's item (D3241, D3243)
+    const debts = RL.pageDebts([...pageSrc, ...rules], live, archived, RL.testNamer(join(REPO, 'raptor-port')), id => backlogItems.get(id)) // D1941's trial: the one test finder
     for (const x of debts) {
-      if (x.kind === 'built') owed.push(`${at(x)} names ${x.d} on its "Built, held by tests" line, but ${x.why === 'area' ? `${x.d} is another area's ruling — point to it under "## From other areas"` : `no test names ${x.d} — name it in the test that pins it, or state the rule on the page again`} (D1941)`)
+      if (x.kind === 'look') owed.push(x.why === 'item'
+        ? `${x.d}: its row says "Look only: [${x.item}]", but that item never names ${x.d} — write the choice, with its number, in the item in ${LIVE} (and in its plan); or state the rule on ${DIR}/${x.area} and take "Look only" off its row (D3241)`
+        : `${x.d}: its row says "Look only: [${x.item}]", but that item is not in ${LIVE} and no test names ${x.d} — name it in the test that holds it, or state the rule on ${DIR}/${x.area} (D3243)`)
+      else if (x.kind === 'built') owed.push(`${at(x)} names ${x.d} on its "Built, held by tests" line, but ${x.why === 'area' ? `${x.d} is another area's ruling — point to it under "## From other areas"` : `no test names ${x.d} — name it in the test that pins it, or state the rule on the page again`} (D1941)`)
       else if (x.kind === 'mark') owed.push(`${at(x)} states ${x.d}: cite ${x.missing.join(', ')} on it too — ${x.missing.length > 1 ? 'they change' : 'it changes'} ${x.d} (the mark in ${x.d}'s full row) — and write the line as the rule stands since then`)
       else if (x.kind === 'stale') owed.push(`${at(x)} cites ${x.d}, which ${x.by} replaced: rewrite the line as the rule stands now, citing the ruling that holds it (D201)`)
       else if (x.kind === 'none') owed.push(`${at(x)} cites ${x.d}, which is no ruling — a renumbered clash (D78) or a typo: cite the number it has now`)
