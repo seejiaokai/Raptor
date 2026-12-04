@@ -96,15 +96,15 @@ describe('K3 — 150\'s admin and 149\'s Merlin, re-made as "new" through the ro
   it('control: the forged add with no memory trick — refused, Merlin still 149\'s', () => {
     signInAs('mako'); reload()
     expect(homeOn(MERLIN, todayIso())).toBe('u149')
-    const saved = JSON.parse(JSON.stringify((PEOPLE as any)[MERLIN]))
+    const saved = structuredClone((PEOPLE as any)[MERLIN])
     const r = hijack(saved)
     reload()
     expect({ saved: okOf(r), home: homeOn(MERLIN, todayIso()), stored: storedPersonRow(MERLIN)?.cs }).toEqual({ saved: false, home: 'u149', stored: 'Merlin' })
   })
   it('Merlin deleted from memory and the baseline re-read, then "added": refused — his stored row and his squadron untouched', () => {
     signInAs('mako'); reload()
-    const saved = JSON.parse(JSON.stringify((PEOPLE as any)[MERLIN]))
-    delete (PEOPLE as any)[MERLIN]                                           // a browser's console…
+    const saved = structuredClone((PEOPLE as any)[MERLIN])
+    delete (PEOPLE as any)[MERLIN]                                          // a browser's console…
     resyncPeopleBaseline()                                                   // …and one exported call
     let r: any
     try { r = hijack(saved) } finally {
