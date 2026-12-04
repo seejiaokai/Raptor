@@ -185,31 +185,32 @@ everything D3279 did not change (points 1, 3, 4, 5 of the rule); this round chec
 ## R2-2. The rulings that apply — each checked against the running build
 | Ruling | What the screen must show | Result | Walk |
 |---|---|---|---|
-| D3279 (2) | a removed line takes no row; the list closes up on ✕; a dot in the removing amendment's colour in the gap, hollow while waiting, filled once out, newest or older alike; side by side in one gap, in order; above the first / below the last where it stood | | |
-| D3279 look only | 6px across, at the words' start (22px typing, 15px read list), mid-gap; 10px apart; the read list's thin 10px row shared by a run; no box, no ✕ | | |
-| D3279 (3), D2970, D3014 | the same dot wherever the window opens; a look back marks its own version's removals newest; the board's look back the word only | | |
-| D3279 (4) | no dot on a draft day, a saved plan, the Original | | |
-| D3279 READING, OPEN | the swap / equal lines — the dot's place | RECORD — his card C | |
-| D2974, D3139 | the dot's colour is the amendment's colour (AL1 lemon, AL2 orange, AL3 mint…) | | |
-| D1424, D3271 | built to his chosen drawing (card G), any departure named | | |
-| D1557 | the plain-user round | | |
-| D3071 | no screen-reader words added | | |
+| D3279 (2) | a removed line takes no row; the list closes up on ✕; a dot in the removing amendment's colour in the gap, hollow while waiting, filled once out, newest or older alike; side by side in one gap, in order; above the first / below the last where it stood | FAIL → fixed (the waiting dot painted filled; fix c51ab1018, re-walked PASS); the rest PASS | X1, X3, X4, X5, X7, RW-X1, RW-X3 |
+| D3279 look only | 6px across, at the words' start (22px typing, 15px read list), mid-gap; 10px apart; the read list's thin 10px row shared by a run; no box, no ✕ | PASS (within 2px of the drawing) | X4, X6, X12, RW-X12 |
+| D3279 (3), D2970, D3014 | the same dot wherever the window opens; a look back marks its own version's removals newest; the board's look back the word only | PASS | X3, X13, X21 |
+| D3279 (4) | no dot on a draft day, a saved plan, the Original | PASS | X17 |
+| D3279 READING, OPEN | which line is marked where one comparison cannot tell — the swap, equal lines, and (new) ✕ then the line under the dot edited | RECORD — his card C (X10c, X11b, X13, X15) | X15, X11b |
+| host's reading of "nothing fills a dot's place" | a line put back between its neighbours takes the dot's place (save at the foot) | RECORD — his card H (X2, X17 d5–d6; both code reads) | X2, X17 |
+| D2974, D3139, D362 | the dot's colour is the amendment's colour; AL8 shares AL7's pink | PASS | X22, RW-X22 |
+| D1424, D3271 | built to his chosen drawing (card G), any departure named | FAIL → fixed (the ring), then PASS; no other difference over 2px | X12, RW-X12 |
+| D1557 | the plain-user round | PASS | X19 |
+| D3071 | no screen-reader words added | PASS (none in the markup) | code reads |
 
 ## R2-3. The roll-call — every place a removed line's dot is drawn
 | # | Place | SHOWS the dot | USABLE (typing, ✕, Add row around it) | PAINTED (computed) | Proved by |
 |---|---|---|---|---|---|
-| R1 | Edit Schedule, live working copy of a published day (admin, typing boxes) | | | | |
-| R2 | Edit Schedule, a look back at an older amendment (read list) | | must not (read only, D3163) | | |
-| R3 | Edit Schedule, the Original | must not | must not | — | |
-| R4 | Edit Schedule, a saved plan | must not (D3279 point 4) | must not | — | |
-| R5 | The Scheduler Board, working (the same window) | | | | |
-| R6 | The Scheduler Board, a look back (the word, no window — D3014) | — (no window) | must not | — | |
-| R7 | View-only Sched, the issued face (member; admin) — read list | | must not | | |
-| R8 | View-only Sched, "Working draft — not issued" (admin) — read list, hollow dots | | must not (D1647) | | |
-| R9 | View-only Sched, a saved plan of a day not yet published | must not | must not | — | |
-| R10 | A day never published | must not | has it (typing as before) | — | |
-| R11 | The Traffic button's mark — agrees with the dots | | — | | |
-| R12 | The changes list and the pending list — agree | | — | — | |
+| R1 | Edit Schedule, live working copy of a published day (admin, typing boxes) | has it | has it | has it (after the fix) | X1, X4, X7–X10, RW-X1 |
+| R2 | Edit Schedule, a look back at an older amendment (read list) | has it — that version's newest | must not (read only, D3163) | has it | X3 |
+| R3 | Edit Schedule, the Original | must not — none | must not | — | X3, X17 |
+| R4 | Edit Schedule, a saved plan | must not (D3279 point 4) — none | must not | — | test M11 (no door on Edit Schedule) |
+| R5 | The Scheduler Board, working (the same window) | has it | has it (✕ hits the right line) | has it | X13, RW-X1 |
+| R6 | The Scheduler Board, a look back (the word, no window — D3014) | — (no window) | must not | — | X3 |
+| R7 | View-only Sched, the issued face (member; admin) — read list | has it, no waiting ring (D3141) | must not | has it | X1, X3, X19 |
+| R8 | View-only Sched, "Working draft — not issued" (admin) — read list, hollow dots | has it | must not (D1647) | has it (after the fix) | X1, X3, X6 |
+| R9 | View-only Sched, a saved plan of a day not yet published | must not — none | must not | — | X17 |
+| R10 | A day never published | must not — none | has it (typing as before) | — | X17 |
+| R11 | The Traffic button's mark — agrees with the dots | has it, agrees | — | has it | X19 |
+| R12 | The changes list and the pending list — agree | has it, agrees | — | — | X19 |
 
 ## R2-4. The five sizing lines (§7.0)
 1. **Type of change:** E (the geometry of a kind of row: a 34px row becomes a 0-height place with a 6px dot, a 10px row
@@ -230,3 +231,52 @@ everything D3279 did not change (points 1, 3, 4, 5 of the rule); this round chec
    pairing (`trafficmarks.test.ts`), the marks on changed lines (`traffic-marks.test.tsx` M1–M14), the frozen faces
    (`frozen-traffic.test.tsx`).
 5. **After the walk:** the ledger's row — below, at the close.
+
+## R2-5. The orders walked, and what the walk found
+Walker 1 (X1–X11) and walker 2 (X12–X22), reports `2026-12-05-traffic-dot-walk-1.md`, `-walk-2.md` beside this sheet;
+pictures `docs/img/handpass/2026-12-05-traffic-dot/walk/` (about 1,000), the re-walk `…/rewalk/`. No console error, page
+error or failed request in any run.
+- **FAIL, one fault (both designers' rank 1, every waiting face, WebKit and Chromium, 100% and a real 125%):** a waiting
+  dot painted FILLED, not a ring — the place rules' fill outweighed the ring's (deciding pictures, opened by the host:
+  `X12-P-s2-after-x-close` beside `X12-P-s2-after-x-drawing`; `X11b-P-1a`/`1b` for card C). **Fixed red first**
+  (c51ab1018; `traffic-gone-row-css.test.ts`, made strict after the code read, red against the old stylesheet).
+  **Re-walked** on the rebuilt bundle (`D:/rr/w281-c51ab10`): X1 7/7 P and D; X3 14 and 18 pass, its one "fail" the
+  walker's own script expecting the removed line still listed (the app right; the board and View-only agree); X4 10/10;
+  X6 10/10; X12 5/5 P and D; X14 8/8 at 125%; X22 6/6 P and D, 4/4 at 125%.
+- **For his look (RECORD — the reading's cases, both sides pictured):** card C — ✕ a line, then edit the line under its
+  dot in the same amendment: the dot jumps one gap down (X11b, X13, both walkers; `img2/c3a`, `c3b` on his page); the swap
+  and equal lines (X15, 13 cases, all following the stated rule). Card H — a removed line typed or loaded back between
+  its neighbours takes the dot's place, at the foot it does not (X2, X17 d5–d6; both code reads). Card B (X8), card D
+  (X5, X6, X11 all removed), card F (X20). Seen, no question: an emptied box and a removed line look alike once older
+  (X16). AL8 shares AL7's pink at dot size, as ruled (D362).
+- **Older, filed:** a quick second ✕ on a phone hits the line above, the centred window re-centring (X7; the same on a day
+  never published) — [TRAFFIC-WIN-LEADS] L8. Chromium only, not a real gesture: Undo with the keys still in a box loses
+  Redo (X9).
+
+## R2-6. Cases carried by a test
+`traffic-gone-row-css.test.ts` (6): the dot's shape and place; the fill only by `span[data-alc]` (strict).
+`traffic-marks.test.tsx` M15 (two dots in one gap, typing and read list), M16 (the in-place re-lay moving a run of dots,
+the boxes kept — the code read's F4). `trafficmarks.test.ts` (27) and `frozen-traffic.test.tsx`: green.
+
+## R2-7. What was NOT walked, and why
+X5's scrolling list (Add row unreachable past the screen — the older L7); X21's week change on a phone (no week chip
+there); browser zoom keys (stood in by starting Chromium at 125% times the zoom). **Only his iPhone can show:** Apple's
+drawing of a 1.5px ring at 3x; Apple's letters setting the 6px gap; a real finger's double tap on ✕.
+
+## R2-8. The reads
+- **Scenario design:** Fable (19, `briefs/…/dot-fable-scenarios.md`) and Astra (24, `dot-astra-scenarios.md`), each
+  blind; both put the ring first, from the stylesheet alone.
+- **Code read, a fresh Opus** (exported copy `C:/x281b`, this round's walk taken out, blind; `dot-opus-code-read.md`):
+  0 must-fix; should-fix F2 (the ring test too loose — made strict, red against the old stylesheet), F3 (the old 34px
+  wording in `ui-contracts.md` and four code notes — corrected, D201), F4 (the in-place run re-lay untested — M16, green);
+  his to decide F1 = card H.
+- **Code read, Astra** (the same copy and brief, blind; `dot-astra-code-read.md`): no must-fix or should-fix; his to
+  decide = card H with the foot / top difference; a misleading engine note ("between two kept lines") corrected.
+- **The pair D3278 → D3279** (a fresh Opus, `dot-pair-check.md`): three points added to D3279's row, then D3278 archived.
+- The fixes were a stylesheet rule, a stricter test, a new test and notes — none rewrites logic, so no fix read.
+
+## R2-9. Gates
+On his PC after the last fix: the four Traffic test files 59/59 (M16 included), the type check clean (`tsc -b`),
+`rulecheck` OK. GitHub's run on the pull request: green on 6af7e9f3a; the final commit's run — see the pull request.
+
+Walk: docs/handpass/2026-12-04-traffic-marks.md (Round 2) · about 1,000 pictures · 12 surfaces · 22 scenario groups on P and D · MISSING: 1 fixed (the ring), 0 ruled, 1 older filed (L8)
