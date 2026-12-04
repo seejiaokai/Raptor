@@ -37,8 +37,8 @@ import {
 } from './accounts'
 import { unitsLoad, todayIso, addUnit, homeOn } from './units'
 import { enterSquadron } from './store'
-import { NOTICES, noticeWords, noticeAccount } from './notices'
-import { NOTICESEEN_PFX, noticeSeenLoad, hasRead } from './noticeseen'
+import { NOTICES, noticeWords, noticeAccount, noticesFor } from './notices'
+import { NOTICESEEN_PFX, noticeSeenLoad, hasRead, isUnread } from './noticeseen'
 import { commitSettingsIntent } from './people-settings-commit'
 import { accessWas, tellAccess } from './acctlines'
 import { HOOKS, store } from '../engine/hooks'
@@ -85,6 +85,10 @@ describe('D2952 — the doors that give a man already on the roster a new sign-i
     expect(own(MERLIN)).toEqual(['Made an admin of 149 · Kestrel'])
     expect(allAcct()).toEqual([`${MERLIN} · Made an admin of 149`])
     expect(others(), 'no squadron line, no other line').toBe(0)
+    /* …and it is on his bell as he will see it at his first sign-in, unread */
+    const seen = noticesFor(MERLIN).filter(isAcct)
+    expect(seen.map(n => noticeWords(n).what)).toEqual(['Made an admin of 149'])
+    expect(isUnread(seen[0]!, MERLIN), 'unread').toBe(true)
   })
   it('…the line is the Role change\'s own, part for part: the same words Osprey reads when the Role box makes him an admin', () => {
     asKestrel()
