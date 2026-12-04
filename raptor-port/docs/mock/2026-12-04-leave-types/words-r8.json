@@ -1,0 +1,11 @@
+{
+  "btn": "Save and lock",
+  "btnPhone": "Save and lock",
+  "q": "Save and lock LVE 24 and CCL 5?",
+  "sub": "After this, only an admin can change them.",
+  "yes": "Save and lock",
+  "no": "Keep typing",
+  "fixed": "Saved. Only an admin can change it.",
+  "wait": "Not saved yet",
+  "undo": "A saved balance isn't undone here. Ask an admin to change it."
+}
