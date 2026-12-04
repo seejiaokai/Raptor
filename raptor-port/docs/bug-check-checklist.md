@@ -73,7 +73,9 @@ next. Never from memory — the order changes.
 15. **Walked enough, and each MISSING disposed of** (**§7.5, §7.6**): fixed with a red-first test, ruled "leave it" by him
     with its date, or filed with its place — "rare" is not a disposition unless a scenario proves it rare.
 16. **The tests find rather than confirm** (**§8**): over the roll-call, on the everything day, written the way the app
-    writes, red first, one break test per wired surface.
+    writes, red first, one break test per wired surface. A change that removes, renames, skips or loosens a test or
+    assertion: search `docs/held-by-tests.md` for its file first — one the register names gets proved cover in the
+    same change, or its rule's line goes back on its rulings page (§8, its point 9; D3306).
 17. **The reads, after the walk** (FULL, and any job that needs a code read) — open **§4** ("Who reads the finished code
     now", the brief, "What to do with what they hand back") and **§4a**. §4's current arrangement wins: the fresh Opus
     reader gets the same brief and the finished code, and has seen neither the walk's report nor another reader's (D790);

@@ -525,22 +525,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - The editing hint on Edit Schedule's and the Scheduler Board's Personal Inputs and Unavailable panels ("times and remarks type in place · clear a time for all day · press the type to change it") stays deleted from those two panels, not moved into the legend — nothing takes its place; it is not a general lesson [D938, D942].
 
 ### Insights
-- When blue/red tracking is on (a Logic setting, per squadron) and all of a person's sortie roles are answered, his weekly sortie bar splits blue and red, a mix showing both — DS, red and red air red, every other mission blue unless its blue/red question says red — and any unanswered role keeps his ordinary total bar [D512, D523, D521, D518, D520, D529, D530, D531, D598].
 - Blue/red sortie tracking is a squadron's switch on the Logic page, "Track blue/red sorties", off at a squadron's first setup and turned on when wanted, on or off per squadron; it governs only the split, never ordinary Insights [D524, D521, D522].
-- Insights first shows the first twelve flying people, in the existing order (total down, then callsign), with a Show all for the rest [D513].
-- A blue/red answer is for the whole formation: it categorises every eligible aircraft and their cockpit crew, never one aircraft's side alone [D517].
-- The Week Insights window's close cross stays at the top, in sight and reachable, while the window is scrolled [D562].
-- With tracking on, a mission of exactly DS, red or red air counts red with no question; for any other mission DS or red in its remarks asks blue or red, and so does a mission that contains DS or red without being exactly one of the three (DS-2, red air 2, ACM/DS) — never counted blue or red by guessing; the remarks never decide the answer [D518, D514, D520, D521, D529, D531].
-- Blue or red is asked by itself only straight after his own edit — to remarks or to the mission — leaves a formation needing an answer; otherwise a temporary "Choose mission role" button shows while its remarks box is edited, and passing through an unchanged box never asks [D529].
-- While its relevant remarks are edited a temporary "Change mission role" corrects a chosen answer without rewriting the words; the exact DS, red and red air missions get no override [D527, D529].
-- The blue/red question sits below the formation's area strip, its remarks still in sight, and either answer removes its space [D520, D529].
-- An open blue/red question stays until Blue, Red or Later is pressed, the formation's own mission or cue wording changes, the formation goes, or he moves to another week, version or sign-in; on the Scheduler Board moving to another day ends it too, while on Edit Schedule's week it waits on its day; an unrelated edit, or another formation's question, never removes it [D535, D598, D599].
-- With tracking on, a person with any unanswered flight role keeps an ordinary total bar until it is chosen; no colour is guessed, and one gesture never opens several questions [D523, D598, D530].
-- Remarks are saved even while the blue/red question is unanswered, and the person keeps an ordinary total bar until the role is chosen [D526, D523, D530, D598].
-- A chosen role is remembered until its mission or its relevant DS or red wording changes; crew and timing changes never ask again [D525].
-- A blue/red answer counts in Insights at once, on a published day too — no amendment, the sign-offs untouched — while a change to the mission or remarks wording on a published day still waits for its amendment [D530].
-- Insights counts each day's latest published version — the original or the latest amendment — and the working copy only for a day not yet published, the same on every page; changes waiting on a published day count only once they go out, except a blue/red answer, which counts at once [D478, D530].
-- SC, AVALON and BB standby duties are not flying load unless the line actually flies, and SC main counts towards work hours [D516, D1042, D1043, D1044, D1060, D1061, D1064, D1066].
 
 ### OIL on the schedule
 - OIL Earn's day button is the app's own switch, as on the Logic page: a small slider with the words "No OIL earned", grey when off and lit in the switch's cyan when on; the refusal under it keeps his words, "Nothing on this day earns. Turn off the switch first." [D1782].
@@ -560,7 +545,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - Through any tidy the Event sheet keeps its colours and its button that edits the presets [D634, D645].
 
 ## Built, held by tests
-- Built, held by tests (each named by a test that holds it whole; the detail is in the app and its full row in `.claude/decisions-full/scheduler.md`): D66, D96, D109, D174, D175, D176, D271, D344, D488, D555, D558, D561, D597, D598, D686, D747, D800, D844, D845, D995, D1111, D1119, D1529, D1620, D1648, D1710, D1785, D1786.
+- Built, held by tests (each named by a test that holds it whole; the detail is in the app and its full row in `.claude/decisions-full/scheduler.md`; a line that left for its tests is kept whole, each claim beside its test, in `raptor-port/docs/held-by-tests.md` — search it before changing or checking a screen): D66, D96, D109, D174, D175, D176, D271, D344, D478, D488, D512, D513, D516, D517, D523, D525, D526, D527, D530, D535, D555, D558, D561, D562, D597, D598, D599, D686, D747, D800, D844, D845, D995, D1111, D1119, D1529, D1620, D1648, D1710, D1785, D1786.
 
 ## From other areas (each stated on its own area's file)
 - The Inputs pages' — who files or changes an input; what ALL / ALL AVAIL is not offered for; an input's title box; its card and a cancelled input's place and window; its OIL sign; the late cut-off; a day's class and the holidays; the SANS day's needs: D655, D658, D763, D770, D712, D919, D719, D720, D721, D722, D723, D724, D725, D727, D728, D729, D768, D771, D777, D628, D639, D627, D631, D633, D638, D617, D618, D619, D620, D621, D622.

@@ -1289,6 +1289,14 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
    trip first — make it, undo it, redo it, reload it — because each registration list it was left out of fails a
    different leg. And a new optional stored field gets one seeded record that carries it, or the structural tests
    that walk real records never meet it.
+9. **A test the register of held rules names is the only place its rule is still stated** (his D3306, D3307,
+   5 Dec 26). A built rule leaves its rulings page once tests are proved to hold every claim it makes; the line is
+   kept whole in `docs/held-by-tests.md`, each claim beside its test file, test title and assertion. Before a change
+   removes, renames, skips or loosens a test or one of its assertions, search the register for that file. If the
+   register names it, the same change either supplies proved cover — the new assertion passes on the app as it
+   is and fails when the app is changed so that the one claim is false — or puts the rule's line back on its
+   rulings page and takes its entry out of the register. The document check fails only on a title gone or skipped;
+   a weakened assertion it cannot see, so this step is the guard.
 
 ---
 
