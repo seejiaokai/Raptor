@@ -79,7 +79,34 @@ the later merge keeps both (D78).
   **The lock's queue (the coordinator, 01:02):** chat 281 holds it to about 02:15, then A279 (about 45 minutes), then
   A278's Users walk, then this chat — it is told when; until then single test files only. The coordinator cleared
   every file of Jobs A and B; `state/store.ts`, `Shell.tsx` and `Drawer.tsx` are asked for first.
-- **Questions waiting for him (parked, none put):** (1) the FULL check's timing — after these sections, or after Builds
+- **STATE at 02:10 (clock read 02:03 at the merge):** **Job A is BUILT and pushed** (`d8f6339f2`…`f873e2060`, seven
+  commits; the builder's report `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-joba-build-report.md` — the
+  blind readers do not open it): `[SIGNIN-ADMIN-TOLD]`, `[SAVEFAIL-SWITCH-SIGNIN]` (its cause was the app's own first
+  write refused by the switch, not the one the item named), the Traffic test (no hole), K2 and K3 pinned (both closed
+  as the app runs), the walk-scripts note; the apostrophes NOT changed — the design guide has no rule and his approved
+  words were recorded straight. **The batch with `main` in (`fece2be44`, chat A278's bring-in) is merged here**
+  (`7bb74f1f0`, no clash; type check and the touched tests green). **Job B's builder** (its own worktree, branch
+  `claude/msq-s3-bell-282`): step 0 filed, BL0's 23 pins and BL1a (the number, the home number, the Show order)
+  committed; BL1b (the colours and each squadron's saved starting slot) in hand. **Both jobs change `state/perms.ts`**
+  (Job A the account-line rule, Job B the squadron's save rule): this chat joins the bell branch into this one before
+  the check, keeping both — whoever joins either into the batch keeps both too (the coordinator's note).
+  **NEXT:** when Job B's builder stops — merge `claude/msq-s3-bell-282` into this branch; ONE FULL check for the two
+  jobs together (D485; roles, saved data): the scenarios by Astra and a fresh Fable, each blind; the code reads by
+  Astra, a fresh Opus, a fresh Fable and the security reader, each in its own exported copy under `D:/rr/a282-*`
+  (remove after; unlink any `node_modules` junction first) — **the reads run BEFORE the walk tonight, a departure
+  from the order's "walk first", because the lock is three chats away; said in the sheet, and any fix after the walk
+  gets its own narrow read**; then, with the lock, the build, the walk (Opus walkers), fixes, re-walk, the full unit
+  suite; the evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md`.
+- **For him in the morning, beside the questions — the builders' own readings (never his rulings):** each squadron
+  keeps a saved "starting slot" for its bell colour, written when the squadron is made (so a squadron's starting
+  colour never shifts when another is made) — new saved data on a squadron; an off Show button keeps today's grey;
+  the sign-in line reads the app's existing "Made an admin of 149 · Kestrel", his ruling quotes "Made an admin ·
+  <who>"; a brand-new man added as an admin is told nothing (his words: "already on the roster"); the colours of a
+  fourth and later squadron are a look he has not seen.
+- **Questions waiting for him (parked, none put):** (5) Reset on Admin → Display: at the press, or on Save? (6) A bug
+  report from a squadron a master admin has switched off under Show: does his bell light? (7) The Signed line's
+  "Hunter · 142" owes its drawing before it is built (BL3). (8) A line he has read, when the sign-in it told him of
+  is undone: nothing answers it — leave it? — and (1) the FULL check's timing — after these sections, or after Builds
   2 and 3 (the plan's §21.6; no ruling settles it). (2) BL2: with every refusal dropped (D2825), is an unsaved colour
   change on Admin → Display simply dropped at a pick? (his D2731 Q4 refused the pick). (3) The Tracker press plan's
   three questions (`plans/2026-11-24-trk-press-reshape.md` §3.5), never put. (4) Who takes the guard rail's chain
