@@ -21,6 +21,56 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-s2-u6d-252 -->
+### CHAT 275 — 4 DEC 26 (Fable 5.2, high) — his "All as recommended" RECORDED (D3286–D3290); F37 BUILT, re-walked; the two blind reads RUN (the let-go fix sound; two gaps in F37's fix, both FIXED, `212d2c777`); OPEN: the re-walk of those two fixes, then the push into S2 and the batch — verify before use
+- **Done, in order (the same worktree `.claude/worktrees/docs-pictures-234-0d3687`, the branch checked out there; pushed to
+  this branch ONLY, by explicit refspec — S2 and the batch are NOT yet moved):** (1) **His five answers recorded** from the
+  questions as put to him: D3286 (R1 — a press off a card only closes it; D3225's open point marked answered), D3287 (F37 —
+  pressing Add closes "Close it and lose them?" at once), D3288 (A44 — the second finger left as built), D3289 (R2 — the
+  Users Filter's ticks stay unless they hide everyone; D3305's open point marked answered), D3290 (R3 — the let-go fix
+  read; SPENT, archived). The design page's limit raised 23,200 → 23,600 in its own commit (his standing D2148 — to name
+  to him). D3291–D3293 of the coordinator's range are unused. (2) **F37 built red first, `e202bbe45`:** `save()` in
+  `src/ui/InputWindow.tsx` answers the ✕ card first; and (this chat's own reading, told to him in its report) the
+  window's own cards are set down as their Cancel when one of its blocking questions opens. Test
+  `src/ui/inpwin-add-closes-xcard.test.tsx`. (3) **Re-walked on `D:/wt/u6d-dist-e202bbe45`** (bundle
+  `index-D1oQgHb6.js`): gaps-cards whole 88 PASS / 4 FAIL (A44b, his D3288) / 9 not walked, F37 8 of 8
+  (`gaps-cards-r3/`). (4) **The read (his D3290) with F37's fix, GPT-6 Astra and a fresh Opus, each blind, on exported
+  copies of `e202bbe45`** (brief and reports `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s2-u6d-letgo-f37-read-*`):
+  chat 272's let-go fix SOUND, both. F37's fix: the same two gaps from both — a card of another window (the opened day's
+  Delete-key card) left up behind the OIL question; a refused Save leaving the ✕ card up. Each reader's tests run here
+  and seen failing, then **fixed, `212d2c777`:** one guard line in `src/ui/AskCard.tsx useOffCard` (a press on a blocking
+  question, `.upconf-pop`, in front of a card is that question's — the card goes as its Cancel, the press goes on) and
+  `setEscAsk(false)` moved to the first line of `save()`. 80 test files round the window, the OIL question and the
+  cards, 1746 passed; `npx tsc -b` clean.
+- **OPEN, in order:** (a) **Re-walk `212d2c777` on a new frozen build** (`npx vite build --outDir D:/wt/u6d-dist-<tip>
+  --emptyOutDir` under the checks lock; `WALK_DIR=… ISR_OUT=docs/img/handpass/2026-12-05-msq-s2-u6d/<run> node
+  scripts/handpass/n260/gaps-cards.mjs`): because the guard line is in the press-off code, off-walk, WebKit C1–C2 and
+  must-walk again, as after every earlier change there (the sheet's §9 has each command's last run), and TWO NEW cases
+  written into gaps-cards — the opened day's Delete-key card up, the keys moved to the input window's Add, Enter, ONE
+  press on Yes picks it (desktop; on a phone the window covers the day); and a Save refused over a field changed behind
+  the window closing the ✕ card. Then the sheet's §9, §14 and its `Walk:` line (now "OWED: the re-walk"). (b) [DONE by chat 275 after this was written: `npm run
+  lint:changed` on `212d2c777`, no new finding.] (c) **Push into S2 and the batch — fast-forwards** (chat 272's
+  (b) below has the three commands): tell the coordinator (chat 269) first, check no run of pull request 826 is queued
+  or in progress, then read 826's run. (d) **For him, with the batch's look:** the three things this chat's report told
+  him — the wider reading built with F37 (cards of the window set down when a blocking question opens), R2's point the
+  page did not draw (two ticks, one alone hiding the group: every tick goes, as a bell tap's, D3007), and the fresh
+  Opus's one door for his call (the "open the other input?" card set down by a Save — the other input is then not
+  opened). (e) **His call, on the reads-owed list (`[NO-ASTRA-LIST]`):** a read of `212d2c777`'s two lines; the agent
+  recommends it.
+- **The pause (chat 269) stands** for the scheduler's, Leave War's and People & accounts' pages — except ONE clause the
+  coordinator allowed (4 Dec, to chat 275): the batch's copy of the People & accounts page, the bell-tap / Filter-ticks
+  line under "Admin → Users — the one door", now cites D3289 beside D3305 ("…any others staying, a jump on Users itself
+  never touching them"). **The batch's next bring-in of `main` after the rewrite lays that clause onto the reworded page.**
+- **Hand-over facts:** rulings D3286–D3290 (D3290 spent); skill note 1198; weekly allowance 19% at 20:20 MPST. Left on
+  his PC, removable: `D:/wt/u6d-dist-e202bbe45`, `D:/wt/u6d-dist-327af2e35` (keep both until the batch's look), the
+  readers' copies `D:/rr/u6d275-astra`, `D:/rr/u6d275-opus` (UNLINK `raptor-port/node_modules` in the opus copy
+  before removing it — a junction).
+- **Opening line for the next chat:** "This is chat <next free number — check main's HANDOFF.md, every open block and
+  the live chats' titles; 275 was this one>. You should be the latest Fable, high thinking (the change is in the
+  press-off code) — check with get_session and say so if not. List the live chats first and tell the coordinator (chat
+  269) you have this branch. `git fetch origin`; work in the worktree `.claude/worktrees/docs-pictures-234-0d3687`
+  (never switch the main folder) on `claude/msq-s2-u6d-252` (push by explicit refspec; `branch.claude/msq-s2-u6d-252.merge`
+  must never name main). Read HANDOFF.md, the `claude/msq-s2-u6d-252` block — chat 275's part first: re-walk the two
+  fixes of 212d2c777, then push into S2 and the batch."
 ### CHAT 272 — 4 DEC 26 (Fable 5.2, high) — S2's round-4 build (his D3305, D3225): the re-read's ONE fault FIXED red first and RE-WALKED (`327af2e35`); next the push into S2 and the batch, then `main` into the batch; his four answers (R1, F37, A44, R2) and his call on a read of the fix still to come — chat 270's, 266's and 260's parts kept below — verify before use
 - **Chat 272 (this block's newest part; the same worktree `.claude/worktrees/docs-pictures-234-0d3687`, the branch checked
   out THERE — never switch the main folder, which the coordinator and other new chats start in):** (1) **The fault fixed,
@@ -56,7 +106,7 @@ the later merge keeps both (D78).
   `leave-war.md`, `people-accounts.md`.** A ruling recorded meanwhile — his answers to R1, F37, A44, R2, R3 (D3286–D3293)
   included — goes in its full row as usual; its page line is PARKED HERE, in this block, and written onto the reworded
   page after `main` is next brought in. Parked page lines so far: none.
-- **HIS ANSWER, NOT YET RECORDED AS RULINGS — THE NEXT CHAT'S FIRST STEP, BEFORE ANY OTHER WORK:** *"All as recommended"*
+- **HIS ANSWER — RECORDED by chat 275 as D3286–D3290 (above); kept as chat 272 wrote it:** *"All as recommended"*
   (4 Dec 26, ~21:15, typed to chat 272 itself, in reply to its report saying it was "still waiting on your five answers"
   — R1, F37, A44, R2, R3 — and recommending a fresh chat). Chat 272 was 90% full and did not write the rows: say so to
   him plainly, then record five rulings, D3286–D3290 in this order (the coordinator's range D3286–D3293; check each is
@@ -72,7 +122,7 @@ the later merge keeps both (D78).
   each lives: R1, F37, A44 with D3225 (screen design — that page is NOT paused); R2 with D3305 (People & accounts — its
   page line PARKED here until the rewrite merges); R3 on the general rulings side (a reads call). Mark R1's and R2's
   READING notes in the code and the records answered (`DECISIONS.md`, "A reading"). Tell the coordinator his words.
-- **Opening line for the next chat (chat 272's):** "This is chat <next free number — check main's HANDOFF.md, every open
+- **Opening line chat 272 left (USED by chat 275 — the live one is chat 275's, above):** "This is chat <next free number — check main's HANDOFF.md, every open
   block and the live chats' titles; 272 was this one>. You should be the latest Fable, high thinking (F37 is a change in
   the press-off code) — check with get_session and say so if not. List the live chats first and tell the coordinator
   (chat 269) you have this branch. `git fetch origin`; work in the worktree `.claude/worktrees/docs-pictures-234-0d3687`

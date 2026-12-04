@@ -17,7 +17,9 @@ each reader's file, whole — a later finger given the raising press's retired p
 one case for each of the two tests the id test needs beside it), and
 `src/ui/inpwin-add-closes-xcard.test.tsx` (chat 275, his D3287 — the walk's F37: Enter on Add or Save with "Close it
 and lose them?" up closes that card at once, so the first press on the OIL question counts; the same by "Answer…" and
-with "Delete this input for all N people?" up; a mouse press on Add still only closes the card, D3286);
+with "Delete this input for all N people?" up; a mouse press on Add still only closes the card, D3286), with its read's
+tests `src/ui/inpwin-f37read-astra.test.tsx` and `src/ui/inpwin-f37read-opus-1.test.tsx`, `-2`, `-3` (each reader's
+file, whole — the opened day's Delete card behind the OIL question; a Save refused over a field changed behind the window);
 the walk scripts `scripts/handpass/n260/gaps-cards.mjs` (D3225's MUST cases never walked — chat 266's walker),
 `scripts/handpass/n260/gaps-jumps.mjs` (D3305's
 MUST cases the first walks left out, G1–G7), `scripts/handpass/n253/off-walk.mjs` (every card
