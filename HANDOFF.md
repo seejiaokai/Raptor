@@ -48,9 +48,11 @@ the later merge keeps both (D78).
   Also for him with R1: after a card is closed by pressing a text box, the box needs a second press to type (A38i).
 - **Open, in order (chat 266's, replacing chat 260's list below where they overlap):** (a) the built code's narrow
   re-read of `f5daa150a` by GPT-6 Astra and a fresh, blind Opus — brief `…/briefs/2026-12-05-msq-s2-u6d-reshape-read-brief.md`,
-  picture-free copies READY at `D:/rr/u6d-266b-{astra,opus}` (handoff block and the plan-read reports taken out; link
-  `raptor-port/node_modules` by a PowerShell junction before starting; Astra by `docs/codex-guide.md`'s step 4; reports to
-  `…-reshape-read-{astra,opus}.md`); each finding a failing test first; fix, re-walk what it touches. (b) Re-run
+  picture-free copies at `D:/rr/u6d-266b-{astra,opus}` (handoff block and the plan-read reports taken out). **BOTH
+  STARTED 4 Dec, about 16:45 — look for their reports before starting either again:** Astra's
+  `D:/rr/u6d-266b-astra-report.md` (log beside it), the Opus reader's `<this chat's scratchpad>/u6d-266b-opus-report.md`
+  and its tests `D:/rr/u6d-266b-opus/raptor-port/src/ui/askcard-read-opus.test.tsx`; save them as
+  `…-reshape-read-{astra,opus}.md`; each finding a failing test first; fix, re-walk what it touches. (b) Re-run
   `gaps-cards.mjs` on `D:/wt/u6d-dist-f5daa150a` (the build served inside the test browser — its report's command),
   with both readers' ask: a second finger while the first is ON the card pressed on a seat or chip and a sheet's handle,
   either finger lifting first, a hold past 400 ms. (c) Chat 260's items 3 and 4 below: the evidence sheet (its sources:
