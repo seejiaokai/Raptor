@@ -1,0 +1,104 @@
+{
+ "state": "bar-week-phone",
+ "drawing": {
+  "script": "scripts/handpass/br-opts.mjs",
+  "shot": "week-E-P"
+ },
+ "recorded": "2026-12-04T04:56:17.804Z",
+ "drawnOn": "claude/plan-banner-241 at 709f47ade (version E built; br-opts.mjs OPTS=E WB=1 over it)",
+ "checkout": "709f47ade",
+ "viewport": {
+  "w": 402,
+  "h": 874
+ },
+ "dpr": 2,
+ "scroll": {
+  "x": 0,
+  "y": 0
+ },
+ "parts": {
+  "bar": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 11,
+    "y": 253.5,
+    "w": 356,
+    "h": 76.6
+   },
+   "ink": {
+    "x": 22,
+    "y": 264.5,
+    "w": 324,
+    "h": 54.6
+   },
+   "text": "← Back to live copy Viewing the issued AL1 : read-only. It never changes. Load onto working copy",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0.25)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(248, 243, 55)",
+     "1px solid rgb(248, 243, 55)",
+     "1px solid rgb(248, 243, 55)",
+     "1px solid rgb(248, 243, 55)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "600 11.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.dprev-bar"
+  },
+  "bareye": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 153.2,
+    "y": 264.5,
+    "w": 12,
+    "h": 12
+   },
+   "ink": null,
+   "text": "",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "600 11.5px",
+    "spacing": "-0.065px"
+   },
+   "tag": "svg"
+  }
+ },
+ "approved": {
+  "picture": "week-E-P.png",
+  "identical": true
+ }
+}
