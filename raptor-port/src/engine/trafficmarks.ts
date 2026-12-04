@@ -15,7 +15,7 @@
    then: the window passes the version it was opened on (pops.ts AIRVER) and the wave's hidden id (AIRRID), and the
    marks are built from the step numbers here, never from alcAttr / alAttr, which read the page's face.
 
-   HOW ONE STEP IS READ (D3278 points 1 and 2; the comparison rule his to confirm — Astra F4). Whole lines, compared
+   HOW ONE STEP IS READ (D3278 points 1 and 2; what one comparison cannot tell apart is READING D3278 — Astra F4). Whole lines, compared
    exactly as the book compares the list (restore.ts dayKeys `tr:` — no trimming, no case folding), so the button and the
    lines never disagree on whether something changed. The list before and the list after are lined up by the longest run
    of lines left exactly as they were, in order (ties: a new line is passed over before an old one, so an old line is
@@ -26,7 +26,7 @@
    appends, and the approved drawing keeps AL1's removed helo above AL2's added trainer (the fresh Opus M1, Astra F2);
    an old line left over is removed, its place kept with this step's mark. A line carried over keeps the amendment that
    last changed it. What a comparison of two lists cannot tell apart — a swap of two lines' words, two equal lines —
-   reads by this rule, pinned in trafficmarks.test.ts. */
+   reads by this rule, READING D3278, pinned in trafficmarks.test.ts. */
 import { dayApproved, dayCurVer, daySnapOf, dayVersions, nextSeq } from './publish'
 import { isDraftVer } from './drafts'
 import { verSeq } from './verid'

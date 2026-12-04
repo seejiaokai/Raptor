@@ -4,7 +4,7 @@
    amendment that last changed it. Pure — the version reading around it is pinned through the real window in
    ui/traffic-marks.test.tsx. The readers' cases (chat 268's plan red team: the fresh Opus M1, S1–S3; Astra F2, F4) each
    have a test here; the cases a comparison of kept versions cannot tell apart (a swap of two lines' words, two equal
-   lines) are pinned as built and put to him at his look (Astra F4 — the agent's convention until he answers). */
+   lines) are pinned as built, READING D3278 (Astra F4), put to him at his look. */
 import { describe, expect, it } from 'vitest'
 import { trStep, trMarkAttr, type TrEntry } from './trafficmarks'
 
@@ -95,7 +95,7 @@ describe('trStep — removed places carried from step to step (the fresh Opus S2
   })
 })
 
-describe('trStep — what one comparison of two lists reads (the fresh Opus S1, S3; Astra F4: his to confirm)', () => {
+describe('trStep — what one comparison of two lists reads (the fresh Opus S1, S3; Astra F4, READING D3278)', () => {
   it('Add row\'s ready-made words twice, the second edited: one changed line, no removed place', () => {
     expect(show(trStep(base('A', 'P', 'P'), ['A', 'P', 'Q'], 1))).toEqual(['A@o', 'P@o', 'Q@1'])
   })
