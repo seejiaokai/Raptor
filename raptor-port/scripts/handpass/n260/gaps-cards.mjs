@@ -654,6 +654,9 @@ if (want('F37')) for (const size of SIZES) {
   const oil = await n(page, '[data-testid="oilconf"]')
   const f0 = await pic(page, id, size, 'card-and-oil')
   check(id, `${size} premise: the ✕ card up, then Enter on Save raises the OIL question (a non-working day)`, x > 0 && oil > 0, { xCard: x, xCardNow: await up(page, 'inped-escask'), oil, pic: f0 })
+  /* since his D3287 (4 Dec 26, chat 275): pressing Add closes "Close it and lose them?" at once — the note that saw the
+     card still up is now a CHECK that it is gone */
+  check(id, `${size}: Enter on Add → "Close it and lose them?" is gone at once, the OIL question alone in front (D3287)`, oil > 0 && !(await up(page, 'inped-escask')), { oil, xCardNow: await up(page, 'inped-escask'), pic: f0 })
   if (!oil) { await page.context().close(); continue }
   const yes = await free(page, '[data-testid="oilconf"] [data-testid="oil-yes"]') || await free(page, '[data-testid="oilconf"] .upconf-seg')
   if (!yes) { L.notWalked(id, `${size}: the OIL question's Yes is covered`); await page.context().close(); continue }
