@@ -22,6 +22,10 @@ makes), `docs/data-model.md` §11. **No two starting slots, one colour (Astra's 
 `src/state/msq-s3-startcolours-unique.test.ts` (every slot of 1 to 9,999 a colour of its own, the first eight unchanged,
 each reads on its box, the same whichever is asked first). **Changed:** `src/state/sqncolour.ts` (a slot takes the
 first of its candidates no lower slot has, worked out in slot order), `docs/ui-contracts.md`, `docs/data-model.md`.
+**A new sign-in carrying the master admin mark is told so (the Fable reader's A1 — his D2251). New:**
+`src/state/msq-signin-master-told.test.ts` (a hand-made new sign-in with the mark: refused without "Made a master
+admin", saved and told through the doors' writer; what `newSignInWas` reads it against). **Changed:**
+`src/state/acctlines.ts` (`newSignInWas`: the member's reading holds no mark), `docs/data-model.md` §11 (the Notice row).
 
 5 Dec 26 on `claude/msq-s3-bell-282` (chat A282 — the bell section, [MSQ-S3-BELL], his D2731: steps BL0 and BL1).
 **New:** `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md` (step 0, his D2728: a fresh Fable's read of

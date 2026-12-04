@@ -111,7 +111,15 @@ export function accessParts(b: AccessNow | null, a: AccessNow | null, why?: 'arc
  *  disagree about what a new sign-in owes. */
 export function newSignInWas(f: Account, manWas: unknown): Account {
   const x: any = manWas
-  return x && typeof x === 'object' && !x.deleted && !x.special && f.role === 'admin' ? { ...f, role: 'main' } : f
+  if (!x || typeof x !== 'object' || x.deleted || x.special || !(f.role === 'admin' || f.master === true)) return f
+  /* …AND A MEMBER HOLDS NO MASTER ADMIN MARK (chat A282's fix round 1 — the Fable reader's A1; his D2251: "… made or
+     unmade a master admin" is told; D2260). The member's reading kept the mark the new row carried, so a new sign-in
+     written WITH it — no screen does; a master admin's hand-made `account.master` or `account.access` — read as a
+     member who already held it: Merlin was made a master admin of every squadron and told only "Made an admin of 149".
+     With the mark, and what rides with it, off the reading, the mark is a mark MADE: the doors' writer writes "Made a
+     master admin" and the gate owes it. */
+  const { master: _m, masterFrom: _f, masterAt: _a, kept: _k, ...rest } = f
+  return { ...rest, role: 'main' }
 }
 /** …and what a MOVE owes him on its day (D11 — K3, D2203): every View and Plan he held the day before ends, and an admin
  *  is a member of the squadron he joins; each said by the app, with no one's name — "View of 149 ended: you moved to 150",
