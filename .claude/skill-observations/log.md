@@ -2306,3 +2306,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** A code-mapping brief told a read-only search helper to write its report to a scratch file and reply in five lines. That helper type has no file-writing tool, so the whole 200-line map came back into the host's context instead, the cost the file was meant to avoid.
 **Suggested improvement:** In the dispatch step: a brief that asks for a report on disk goes to a helper type that can write files (and says so in its first line); a read-only search helper is used only where the answer is short enough to come back whole.
 **Principle:** Check that the worker you pick has the tool the brief relies on before sending it.
+
+### Observation 1184: A plan revised to new rulings is new plan text, and one narrow fresh read of it found holes
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 261, revising the one Document button build plan to five new rulings; numbered past 1183, the highest on any open branch (other branches write this log too).
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** revising a red-teamed plan after the decision-maker answers its open questions
+
+**Issue:** A plan had its one red-team round on the first draft. Five answers then came back and the plan's design section was rewritten to them, about 150 new lines, by the planner alone. Nothing in the method asked for a read of that new text. A single fresh reader, given a narrow brief (does the revision say what the answers say, contradict anything, state a code fact wrongly, leave a hole), returned 13 findings, four of them real failures a builder would have built in — a window opened behind another, a half-finished action under a returning window, files dropped without a word, a button left pressable after its condition ended — plus a rule resting on a "single test" that did not exist in the code.
+**Suggested improvement:** In the plan-revision step: text written to answer the open questions counts as unreviewed plan text. Before the plan is called ready, give the diff alone to one fresh reader with a four-question brief (faithful to the answers; consistent with the rest; code facts true; holes on named cases), separate from and much smaller than the first red-team round, and list in the plan what the reviser chose that the answers did not say.
+**Principle:** A review covers the text that existed when it ran; what is written afterwards to settle its open questions has had no review at all.

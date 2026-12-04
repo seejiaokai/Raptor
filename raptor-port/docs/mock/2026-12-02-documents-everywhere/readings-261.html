@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Document Button: Six Checks Before the Build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one reading column — what waits for him first, then one card a question: when it happens, today's picture, each choice a box with its own pictures. Phone or desktop pictures by a switch. Source: readings-261.html (chat 261, 4 Dec 26). */
+:root {
+  --bg: #f4f6f8; --panel: #ffffff; --ink: #121821; --muted: #5b6675; --line: #d9dee5;
+  --accent: #1d8fb8; --q: #fff6d6; --qline: #e6c650; --pick: #eaf6ee; --pickline: #2f9e5b;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --text: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --panel: #171d24; --ink: #e8edf2; --muted: #98a3b0; --line: #2a333d;
+  --accent: #4fc3e8; --q: #2a2512; --qline: #8a7426; --pick: #14261b; --pickline: #57c97a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --panel: #171d24; --ink: #e8edf2; --muted: #98a3b0; --line: #2a333d;
+  --accent: #4fc3e8; --q: #2a2512; --qline: #8a7426; --pick: #14261b; --pickline: #57c97a; color-scheme: dark }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--text); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 1.9rem; margin: 0 0 6px; }
+h2 { font-size: 1.35rem; margin: 40px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+p { max-width: 70ch; margin: 6px 0; }
+.lede { color: var(--muted); }
+ul { margin: 6px 0; padding-left: 20px; max-width: 72ch; }
+li { margin: 4px 0; }
+a { color: var(--accent); }
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 12px 0; scroll-margin-top: 64px; }
+.q.fresh { background: var(--q); border-color: var(--qline); }
+.q .q { background: var(--bg); }
+.q .q.pick { background: var(--pick); border-color: var(--pickline); }
+.num { font: 700 1rem var(--display); margin-right: 6px; }
+.rec { font-weight: 600; }
+.tag { display: inline-block; font: 700 .7rem/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--qline); border-radius: 4px; padding: 3px 6px; margin-left: 6px; vertical-align: 2px; }
+.now li b:first-child { font-family: var(--display); }
+.sw { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; display: flex; gap: 8px; align-items: center; padding: 8px 0; background: var(--bg); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.sw button { font: 600 .95rem var(--text); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.sw button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.sw button:focus-visible, .zoom:focus-visible, #ov button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sw span { color: var(--muted); font-size: .88rem; }
+.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 10px; align-items: start; }
+body.dev-d .steps { grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); }
+body.dev-d .steps.wide { grid-template-columns: 1fr; }
+figure { margin: 0; min-width: 0; }
+figcaption { font-size: .86rem; margin-top: 6px; }
+figcaption b { font-family: var(--display); }
+.zoom { display: block; width: 100%; padding: 0; border: 0; background: #0b0f13; border-radius: 6px; cursor: zoom-in; overflow: hidden; }
+.zoom img { display: block; width: 100%; height: auto; }
+body.dev-p .d, body.dev-d .p { display: none; }
+.settled { color: var(--muted); }
+#ov { position: fixed; inset: 0; z-index: 50; background: rgba(5,8,12,.94); display: flex; flex-direction: column; }
+#ov[hidden] { display: none; }
+#ov .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #e8edf2;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+#ov .cap { font-size: .9rem; min-width: 0; }
+#ov button { font: 600 1rem var(--text); padding: 8px 18px; border-radius: 8px; border: 1px solid #4a5563; background: #1b232c; color: #e8edf2; cursor: pointer; }
+#ov .img { flex: 1; overflow: auto; padding: 0 max(8px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)); }
+#ov img { display: block; margin: 0 auto; max-width: none; width: min(100%, 1100px); }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Document Button: Six Checks Before the Build</h1>
+<p class="lede">Your five answers of this morning (U, V, W, X, Y) are now written into the build plan. Before anything is built, here are six places where I took your earlier words to mean something you did not say outright. Each is a yes or no. Every picture is the real app with demo people; where the new button or the new foot is not built yet, it is drawn in. Tap any picture to zoom.</p>
+
+<div class="q now fresh">
+  <b>Six checks wait for you. The fastest answer is “all as recommended”; otherwise name the ones you want differently, such as “R4 B”.</b>
+  <ul>
+    <li><b>R1</b> A new bid on the Leave War: its files are saved when he taps the leave, not before. Recommended: yes. <a href="#r1">R1</a></li>
+    <li><b>R3</b> Three more places that only show files get the paperclip and number. Recommended: yes. <a href="#r3">R3</a></li>
+    <li><b>R4</b> On Approvals the file window is look-only for an admin too. Recommended: yes. <a href="#r4">R4</a></li>
+    <li><b>R5</b> The Inputs list keeps its words “No document”. Recommended: yes. <a href="#r5">R5</a></li>
+    <li><b>R6</b> After the first file is picked, the file window stays closed. Recommended: yes. <a href="#r6">R6</a></li>
+    <li><b>20</b> A leave on the Leave War stops at 20 files and says so. Recommended: yes. <a href="#r20">20</a></li>
+  </ul>
+  <p>There was no R2: it turned out to be a real choice, so it became question X, which you answered this morning.</p>
+</div>
+
+<div class="sw" role="group" aria-label="Pictures for">
+  <button type="button" id="swP" aria-pressed="true">Phone</button>
+  <button type="button" id="swD" aria-pressed="false">Desktop</button>
+  <span>The same pictures, drawn at each size</span>
+</div>
+
+<div class="q" id="r1"><span class="num">R1</span><b>A new bid on the Leave War: are its files saved only when he taps the leave?</b>
+  <p><b>When:</b> Ranger (a member) taps an empty day of his own on the Leave War to bid for leave. He attaches his leave form first, then taps LL. This is how most bids with a paper are placed.</p>
+  <p><b>What you ruled (4 Dec):</b> a new leave not yet saved keeps its files at its first Save, and Cancel throws them away. You said it of the Inputs page’s window. The Leave War’s window has no Save button: the tap on the leave is what places the bid.</p>
+  <div class="steps" data-s="r1-01-empty-day:1. Ranger’s empty 29 Dec. The Document button reads “Add” (1). Nothing is saved yet.|r1-02-file-held:2. He has picked his leave form. The button reads 1 (1). There is still no bid: no leave is lit (2)."></div>
+  <div class="q pick"><span class="num">A</span><b>Yes: the files wait for the tap on the leave, as today.</b><span class="tag">Recommended</span>
+    <p>The tap on LL places the bid with its file. If he closes the window without tapping a leave, there is no bid and the file is not kept.</p>
+    <div class="steps" data-s="r1-03-placed:A. After the tap on LL: the bid is placed (“Placed Ranger”), its one file with it (1)."></div></div>
+  <div class="q"><span class="num">B</span><b>No: the Document button appears only once the bid is placed.</b>
+    <p>On an empty day the window has no Document button. He taps the leave first, then adds the paper, and it is kept at once.</p></div>
+  <p class="rec">Recommended: A. It is how the window works today, and it is the same rule as the Inputs page: nothing is kept until the leave itself exists. B costs him a second step every time.</p></div>
+
+<div class="q" id="r3"><span class="num">R3</span><b>Three more places that only show files: the paperclip and number there too?</b>
+  <p><b>When:</b> Saber (an admin) taps Cutter’s 9 Dec on the Leave War; that leave was filed on the Inputs page, so the window shows its files but cannot change them. Or he opens a day’s list on the Leave War and sees everyone’s entries for that day. These come up many times a day.</p>
+  <p><b>What you ruled (3 Dec):</b> every place that only shows files shows a paperclip with the number, and a tap opens the file window to look. You named the Inputs list, Approvals and a look at another person’s leave. I read three more as the same kind of place: (1) a leave filed on the Inputs page, shown in a Leave War window; (2) the look-only lines of the Leave War’s day list; (3) the line left by a bid that was replaced, and a leave opened from a schedule entry. The third has no picture here; it shows its files the same way as the first two.</p>
+  <div class="steps" data-s="r3-held:Today, place 1. Cutter’s leave filed on the Inputs page: its three files as names (1), with “change it on the Inputs page”.|r3-daylist:Today, place 2. The day list: a leave’s files as names (1)."></div>
+  <div class="q pick"><span class="num">A</span><b>Yes: all three show the paperclip and number, look only.</b><span class="tag">Recommended</span>
+    <p>A tap opens the file window with no Remove, Edit input or ＋ Add. They would look like the place you have already ruled, below.</p>
+    <div class="steps" data-s="r3-other-today:Already ruled, today. Ranger looks at Cutter’s leave: the files as names (1).|r3-other-new:Already ruled, drawn. The same window with the paperclip and 3 (1) where the names stood."></div></div>
+  <div class="q"><span class="num">B</span><b>No: these places keep the file names.</b>
+    <p>Only the places you have already seen change.</p></div>
+  <p class="rec">Recommended: A. One look for files everywhere; the names take a whole row in a small window and are cut short anyway. The name is still shown in the file window, under its title.</p></div>
+
+<div class="q" id="r4"><span class="num">R4</span><b>Approvals: is the file window look-only for an admin too?</b>
+  <p><b>When:</b> in the morning Saber (an admin, and the approver) opens Approvals and taps the paperclip on Dash’s bid for 21 Dec to read his leave form before he approves it.</p>
+  <p><b>What you ruled (4 Dec):</b> on Approvals the file window only looks. Everywhere else an admin may change anyone’s files, so I am checking that “only looks” holds for him here as well.</p>
+  <div class="steps" data-s="r4-01-approvals:Approvals today. Four bids with files (1 to 4)."></div>
+  <div class="q pick"><span class="num">A</span><b>Yes: look only for everyone on Approvals.</b><span class="tag">Recommended</span>
+    <p>No Remove, Edit input or ＋ Add. To change the files he opens the bid itself.</p>
+    <div class="steps" data-s="r4-02-window:A. Dash’s leave form from Approvals. The foot (1) holds only the file row and Previous · Next."></div></div>
+  <div class="q"><span class="num">B</span><b>No: an admin gets Remove · Edit input · ＋ Add here as well.</b>
+    <p>The same three buttons as on the Inputs list, above the file row.</p></div>
+  <p class="rec">Recommended: A. The approver decides on the paper in front of him; changing that paper from the same window blurs who put it there. You also set Approve and Refuse inside this window aside for later, and that is the moment to decide what else belongs in it.</p></div>
+
+<div class="q" id="r5"><span class="num">R5</span><b>The Inputs list: do the words “No document” stay?</b>
+  <p><b>When:</b> Saber (an admin) runs down the Inputs list to see who has not attached a paper to a leave or a medical entry.</p>
+  <p><b>What you ruled:</b> on 3 Dec, a place that only shows files shows nothing when there is no file. On 21 Oct, that an admin sees in one view who has not attached. I read the 3 Dec rule as being about the paperclip (no empty paperclip, no “0”), so the words stay.</p>
+  <div class="steps wide" data-s="r5-01-list:Today. Dash’s leave has files: a paperclip (1). Ghost’s has none: the quiet words “No document” (2)."></div>
+  <div class="q pick"><span class="num">A</span><b>Keep “No document”.</b><span class="tag">Recommended</span>
+    <p>A leave or a medical entry with no file still says so on the list. The paperclip gains its number, as you ruled.</p></div>
+  <div class="q"><span class="num">B</span><b>Remove it: a line with no file shows nothing.</b>
+    <p>He would tell a missing paper only by the absence of a paperclip.</p></div>
+  <p class="rec">Recommended: A. A blank space is easy to miss on a long list; the words are what let him chase the missing papers.</p></div>
+
+<div class="q" id="r6"><span class="num">R6</span><b>After the first file is picked: does the file window open by itself?</b>
+  <p><b>When:</b> Ranger (a member) taps “Add” on a leave with no file and picks his leave form from his phone. This is every first attachment.</p>
+  <p><b>What you ruled (3 Dec):</b> once the button holds files, a tap on it opens the file window. So after the picker closes, I read it as: the button changes to the paperclip and 1, and nothing else opens.</p>
+  <div class="steps" data-s="r1-01-empty-day:Before. The button reads “Add” (1).|r1-02-file-held:After he picks the file. The button reads 1 (1); he is still in the same window."></div>
+  <div class="q pick"><span class="num">A</span><b>The file window stays closed; the button shows 1.</b><span class="tag">Recommended</span>
+    <p>A tap on the button opens the file window when he wants to look.</p></div>
+  <div class="q"><span class="num">B</span><b>The file window opens at once on the new file.</b>
+    <p>He sees what he picked, then closes it to carry on.</p></div>
+  <p class="rec">Recommended: A. He is usually half-way through filling in the leave, and a window opening over it is one more thing to close. Inside the file window it is different: after ＋ Add there, the window shows the new file, as you have already approved.</p></div>
+
+<div class="q" id="r20"><span class="num">20</span><b>A leave on the Leave War at 20 files: stop there and say so?</b>
+  <p><b>When:</b> rarely. Ranger’s bid already holds 20 files (a long leave with many papers) and he tries to add one more.</p>
+  <p><b>Today:</b> a bid quietly keeps the first 20 and drops the rest without a word. A leave approved on the Leave War has no limit, until it is put back to a bid: then everything past 20 is dropped the same quiet way. A leave filed on the Inputs page has no limit at all, and this does not change that.</p>
+  <div class="steps" data-s="r20-01-twenty:Drawn. Ranger’s bid with the button reading 20 (1); the number fits the button."></div>
+  <div class="q pick"><span class="num">A</span><b>Stop at 20, with a sentence saying the leave is full.</b><span class="tag">Recommended</span>
+    <p>For a bid and for a leave approved on the Leave War. The 21st file is refused and nothing already attached is ever dropped. The sentence’s words come to you before it is built.</p></div>
+  <div class="q"><span class="num">B</span><b>Another number.</b>
+    <p>The same stop and sentence, at the number you name.</p></div>
+  <div class="q"><span class="num">C</span><b>No limit.</b>
+    <p>Possible, but each file is kept in the browser until the database comes, so a very long list makes that leave’s windows slow.</p></div>
+  <p class="rec">Recommended: A. What matters is that a file is never lost without a word; 20 is the number the app already uses.</p></div>
+
+<h2>Already settled</h2>
+<p class="settled">U, V, W, X and Y (4 Dec, “all as recommended”): on the Medical page Previous and Next go through the section’s entries, card by card; “Upchit” is a row of its own on a Pending Upchit card; a bid’s file change gets a History line; Edit input opens the window where that leave is changed; the drag window keeps its Document button as today. All of these, and every earlier answer on the file window, are in the build plan.</p>
+<p class="settled">Four small things have no picture yet and will be drawn for your look before the step that builds each: the History line for a bid’s file change; the file window opened before any leave is picked; a Medical card with no file, opened; and the row of three buttons where Edit input is not offered.</p>
+<p class="lede">The sample files (“Leave form”, “Appointment slip”) are pictures made for the drawing. The yellow numbers and dashed rings are my markers, not part of the app.</p>
+</div>
+
+<div id="ov" hidden role="dialog" aria-modal="true" aria-label="Picture">
+  <div class="bar"><span class="cap" id="ovCap"></span><button type="button" id="ovClose">Close</button></div>
+  <div class="img"><img id="ovImg" alt=""></div>
+</div>
+
+<script>
+(function () {
+  /* each question's pictures: "file:caption|file:caption"; each drawn at both sizes, the switch shows one */
+  document.querySelectorAll('.steps[data-s]').forEach(function (box) {
+    box.getAttribute('data-s').split('|').forEach(function (part) {
+      var i = part.indexOf(':'), f = part.slice(0, i), cap = part.slice(i + 1)
+      var fig = document.createElement('figure')
+      ;['p', 'd'].forEach(function (dev) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'zoom ' + dev
+        var img = document.createElement('img'); img.loading = 'lazy'
+        img.src = 'p/fl-' + f + '-' + (dev === 'p' ? 'phone' : 'desktop') + '.png'
+        img.alt = cap; b.appendChild(img); fig.appendChild(b)
+      })
+      var fc = document.createElement('figcaption'); var dot = cap.indexOf('. ')
+      var n = document.createElement('b'); n.textContent = cap.slice(0, dot + 1) + ' '
+      fc.appendChild(n); fc.appendChild(document.createTextNode(cap.slice(dot + 2)))
+      fig.appendChild(fc); box.appendChild(fig)
+    })
+  })
+  var body = document.body, P = document.getElementById('swP'), D = document.getElementById('swD')
+  function setDev(d) {
+    body.classList.toggle('dev-p', d === 'p'); body.classList.toggle('dev-d', d === 'd')
+    P.setAttribute('aria-pressed', String(d === 'p')); D.setAttribute('aria-pressed', String(d === 'd'))
+    try { localStorage.setItem('fw-dev', d) } catch (e) {}
+  }
+  var start = 'p'; try { start = localStorage.getItem('fw-dev') || 'p' } catch (e) {}
+  setDev(start === 'd' ? 'd' : 'p')
+  P.addEventListener('click', function () { setDev('p') }); D.addEventListener('click', function () { setDev('d') })
+  var ov = document.getElementById('ov'), oi = document.getElementById('ovImg'), oc = document.getElementById('ovCap'), last = null
+  function close() { ov.hidden = true; oi.src = ''; if (last) last.focus() }
+  document.addEventListener('click', function (e) {
+    var z = e.target.closest && e.target.closest('.zoom'); if (!z) return
+    var img = z.querySelector('img'); last = z
+    oi.src = img.src; oi.alt = img.alt; oc.textContent = img.alt; ov.hidden = false; document.getElementById('ovClose').focus()
+  })
+  document.getElementById('ovClose').addEventListener('click', close)
+  ov.addEventListener('click', function (e) { if (e.target === ov || e.target.classList.contains('img')) close() })
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) close() })
+})()
+</script>
+</body>
+</html>

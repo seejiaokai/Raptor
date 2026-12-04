@@ -7,15 +7,21 @@ Opus, each blind to the other, on an exported copy of `a1354f459`: 12 and 11 fin
 each claim in the code before taking it; every finding is fixed below or is a question for him in section 8, and
 section 11 says which is which. One round, as D1761 asks; no second round was run.
 
-**Status: a DRAFT, red-teamed once, waiting on his answers (section 8). Not an approval to build.** Section 1 is
-written for him; sections 2 to 11 are for the builder and the readers.
+**Revised again 4 Dec 26 by chat 261 (Fable, high) to his answers U, V, W, X, Y — D3245 to D3249:** section 4
+(4.1, 4.2, 4.4, 4.5, 4.6, 4.7 and the new 4.10 to 4.12) and what follows from it in sections 0, 1, 2, 3, 5, 6, 8 and
+10. The code behind each answer was read again first (section 3's last bullet); section 12 lists what changed and
+what the revision chose on its own.
+
+**Status: a DRAFT, red-teamed once, revised to his answers; the readings of section 8 are still to be shown to him.
+Not an approval to build.** Section 1 is written for him; sections 2 to 12 are for the builder and the readers.
 
 ## 0. What the host must know first
 
-1. **The build does not start until he has answered section 8**: U, V, W, X, Y (found by this plan and its readers,
-   not yet drawn), and the readings to show him (R1, R3 to R6). T is answered:
-   B, his D3240; the file count's letters as drawn, his D3242. U and V gate
-   step 2's Medical part; the builder stops at any step that needs an answer (`raptor-executor.md`, BLOCKED).
+1. **The build does not start until he has seen section 8's readings** (R1, R3 to R6, and the stop at 20 files).
+   Every question is answered: T (B, his D3240; the file count's letters as drawn, his D3242) and U, V, W, X, Y
+   ("all as recommended", his D3245 to D3249 — section 4 is revised to them). Section 8 also lists three small
+   states no approved picture shows; each is drawn for his look before the step that builds it (D1625). The builder
+   stops at any step that needs an answer (`raptor-executor.md`, BLOCKED).
 2. **The records are not on `main`.** Every ruling this plan rests on (D3048 … D3220), the backlog item and the
    approved drawings live on `claude/docs-pictures-234` (pull request 882, open, behind `main`, not notes-only). The
    build branch is cut from `main` once 882 is merged on his "merge live", or 882's branch is brought level first.
@@ -51,7 +57,20 @@ document" words on a leave or a medical entry stay (R5).
   bar's Undo brings it back. The one case that waits: a new entry not saved yet keeps its files with its first Save.
 - A sideways swipe on the file, or ← → on a computer, steps that entry's files.
 - "Edit input" opens the entry's own window over the file window; its Save or Cancel returns to the file window.
+  On the Leave War it opens the window where that leave is changed: the Inputs page's window for a leave filed on
+  the Inputs page, the leave's own Leave War window for a bid or a leave placed on the Leave War (D3248).
 - The paperclip beside Delete in an input's window goes.
+
+**The Medical page** (D3245, D3246). A card opens the same file window. Previous and Next go through that section's
+entries that have files, card by card, and stop at the section's end; the small row steps the files of the one entry
+whose dates are in the title. On a Pending Upchit card a wide "Upchit" button sits on a row of its own above
+Remove · Edit input · ＋ Add.
+
+**The drag window** (D3249) keeps its one Document button as today: a file added there goes onto every bid and
+war-approved leave picked when the window closes; a file is taken off only in that leave's own file window.
+
+**History** (D3247): a file added to or removed from a bid not yet approved writes the same line as a leave's —
+who, when, "1 document → 2 documents".
 
 ## 2. The rulings, and where each is built
 
@@ -77,6 +96,11 @@ document" words on a leave or a medical entry stay (R5).
 | D1645 | the bar stays pressable over the file window — **but covered while an input's own window or a question is up** | step 3 (both cases tested) |
 | D2243 (Q7) | nothing is saved under the midnight band of a move day | steps 1, 3 |
 | D3138, D3159 | Previous and Next from every list, never from one entry, hidden with one | step 5 |
+| D3245 | the Medical page: Previous and Next through the section's entries with files, card by card, inside the section; the file row the one entry's files | step 7 (4.5, 4.11) |
+| D3246 | a Pending Upchit card: "Upchit" a full-width row of its own above row 1 | step 7 (4.4, 4.11) |
+| D3247 | a bid's file change writes History's documents line (widens D3217) | step 1 (4.10) |
+| D3248 | from a Leave War place, Edit input opens the window where that leave is changed (narrows D3160, D3176) | step 3 (4.6) |
+| D3249 | the drag window keeps its Document button as today; nothing is taken off there | step 4 (4.12) |
 | D3176 | Edit input kept; its Save or Cancel returns to the file window | step 3 |
 | D3177 | the paperclip beside Delete goes | step 4 |
 | D966, D967 | the Medical cards keep their own mark | not touched |
@@ -144,8 +168,54 @@ document" words on a leave or a medical entry stay (R5).
   `Matrix.tsx:179`) and the schedule entry's sheet (`BidPicker.tsx:1321`, from `Matrix.tsx:4448`). The paperclip is
   drawn by two different tests today: "this browser holds a file" on the Inputs page, "the record names a file" on
   the Leave War.
+- **Read again 4 Dec 26 by chat 261, for D3245 to D3249** (`27c011d1d`):
+  - *The Medical page* (`ui/MedicalView.tsx:197`–`:215`): three sections, each a list of cards — Medically Down and
+    Pending Upchit sorted by crew order, Upchit Complete newest first. A card stands for one entry and opens its
+    whole episode (`engine/medical.ts:115` `medEpisode`: the person's medical entries that touch or overlap, and
+    his upchits inside them, sorted by first day). The card's number counts files **this browser holds** (`docHas`);
+    the pager steps every file the record names, on the entries holding at least one held file — and where fewer
+    than two entries hold one, the window opens on the card's own entry alone (`:208`–`:213`).
+    **A card with no file still opens the window** ("No document on file for this entry") —
+    that is how a person reaches Upchit on a card with nothing attached.
+  - *Upchit* (`ui/DocViewer.tsx:129`, `:134`, `:182`): drawn only on the page of the card's own entry, never on the
+    episode's other entries, and only for `canEditSched() || isMe(person)`; its press closes the file window and
+    opens the shared input window as a new Upchit for that person, dated today. Nothing returns to the file window.
+  - *History* (`state/changelines.ts`): one writer, fed by every finished command. An input's documents line is
+    written at `:196`. The Leave War's own lines come from `warLines` (`:240`), which compares each day's records
+    before and after: a record that stays (same id) is looked at only for its kind and its state — **its files are
+    not compared, which is why a bid's file change writes nothing**. A member placing his own bid is deliberately
+    no line (D263). `warLines` writes **one line a record a day**; only an approved leave's lines join days
+    (`warInputLines`, `runsWords`, `:347`). Some lines carry a machine mark (`fld`) that other code reads:
+    `leavewar/sync.ts:4644` ("also since you last looked") reads `'withdrawn'`; the person window
+    (`leavewar/ui/personleave.ts:104`, `:113`, `:220`) reads `'deleted'`, `'moved'`, `'kind'` and `'back'`;
+    History's bubble (`ui/histbubble.ts:340`) reads `'whose'` and the `one` flag.
+  - *The input's own window* (`InputEditor`) is mounted once for the whole app (`ui/App.tsx:62`), as the file
+    window is; nothing opens it from a Leave War place today (both Leave War openers of the file window pass
+    `readOnly`, `leavewar/sync.ts:4675`, `:4696`). **Nothing opens the file window from the schedule**: its
+    openers are the Inputs list and cards, the Inputs calendar's day, the input window, a Medical card and those
+    two. A page change closes the file window (`ui/pops.ts:243`); nothing closes the input window on a page
+    change — it keeps the top bar covered, so no page changes under it.
+  - *How windows stack* (the red team's read of the revision, 2): the Leave War's windows stand at level 80, or
+    481 when raised (`leavewar/ui/bidpicker.css:54`–`:59`); the file window and the input window are both
+    pop-ups at 460 (`ui/scheduler/08-windows-tools.css:420`), the file window mounted later and so drawn on
+    top; a standing rule lifts every pop-up to 482 while a raised Leave War window is up (`bidpicker.css:2125`,
+    held by `raisedpop-css.test.ts`). **So a window opened from the file window would be drawn under it today**
+    — it never happens only because Edit input closes the file window first (`DocViewer.tsx:130`).
+  - *Which Leave War window a tap opens* depends on who is signed in, whose row it is and whether the day is
+    open for bids (`leavewar/ui/Matrix.tsx:3684`, `:3713`, `:3731`): a member on his own leave on a day not
+    open gets the Remarks window, which changes the words and the Document and never says "change it on the
+    Inputs page". So that window's routing is **not** the test of "filed on the Inputs page"; the record's own
+    Leave War mark is (`row.lw`, as `SelectSheet.tsx:367` and `sync.ts` use it).
+  - *Move* in the one-day window closes it and puts the grid in move mode, waiting for a tap on the target day
+    (`Matrix.tsx:4870`–`:4878`).
+  - *The drag window* (`SelectSheet.tsx:349` `keepWords`, `:466`): its Remarks and Document row is drawn for one
+    person's drag only; the files added there are held in the window and can be taken out of it again before it
+    closes (a chip's ✕ today); on its press or close they are joined onto every bid picked and every leave
+    approved on the war among the days (a leave filed on the Inputs page is skipped), in one command. **They also
+    go whole onto every new bid or leave a leave button there places** (`SelectSheet.tsx:294`, `:301`, `:320`,
+    `reqdraft.ts:18` `wordsOf`), and a new bid's files are cut to 20 without a word (`store.ts:3635`).
 
-## 4. The design decisions (the planner's, revised after the red team)
+## 4. The design decisions (the planner's, revised after the red team, then to D3245–D3249)
 
 **4.1 One description of "an entry and its files".** The file window is handed a list of entries and the place it was
 opened from; each entry is one of:
@@ -155,12 +225,15 @@ opened from; each entry is one of:
 | input | a saved input, whole (the Inputs page's places) | by its id | `mayEditInput(row)`, and not a read-only week | the one-call door, no person → `inputs.batch` |
 | one man's part | a leave on the Leave War, with the person whose line was tapped | through `rowInputOf(input, person)`, as `LeaveWords` reads it | the test `setLeaveRemarks` passes today with that person, and not a read-only week | `setLeaveRemarks(row, same remarks, person, files, same till)` → his own leave is split off first, as today |
 | request | a placed bid: the person, the day tapped and that day's record id | the record by its id on his row; its dates and days worked out each time by the same run rule `setRequestWords` uses | `canEditRow`, and the commit gate's own test (exported, never a copy) asked of **every day of the run** | `setRequestWords(person, day, id, { docIds })` → `lw.reqmeta` |
-| draft | a new input or a new bid: nothing saved yet | the window's own state | always | the window's callback; nothing is written until its Save or tap |
+| draft | a new input, a new bid, or the files held in the drag window: nothing saved yet | the window's own state | always | the window's callback; nothing is written until its Save, tap or close |
 | look | a made-up row: a replaced bid's notice, a held line | as given | never | — |
-| episode, as today | a Medical card (rows, idx, up) | as today | as today | as today — **unchanged until U and V are answered** |
 
-The drag window is not an entry kind: its button and file window work on the files staged in it (a draft), and its
-press or close attaches them as today — unless his answer to Y changes that.
+**A Medical card is not a kind of its own** (D3245): each medical entry and upchit of its episode is an `input`
+entry, read live by its id, changed by `mayEditInput` through the one-call door like any other input. Today's
+`{ rows, idx, up }` shape goes at step 7; until then the Medical card keeps today's window whole (4.11).
+
+**The drag window is not an entry kind either** (D3249): its button and file window work on the files held in it
+(a draft), and its press or close attaches them as today (4.12).
 
 **What an open file window does when its request changes under it:** approved → the entry becomes the leave it joined
 (one man's part, found by the leave's Leave War mark, the person and the day); moved → found again by its id; its
@@ -168,7 +241,7 @@ kind retyped → the record that replaced it on that day and half; refused → s
 refuses him; put back, deleted or taken away by an Undo → gone, by the rule the window already has for an input.
 
 No new writer of `docId` / `docIds`: every change goes through the two doors, so the guards, the one Undo step and
-the History line come with it. `openRequestDocs` / `openInputDocs` are replaced by builders that keep the entry's
+the History line come with it (an input's line as today; a request's line is new — 4.10). `openRequestDocs` / `openInputDocs` are replaced by builders that keep the entry's
 person, code, half of the day, dates and identity.
 
 **4.2 The write rules.**
@@ -187,8 +260,9 @@ person, code, half of the day, dates and identity.
   person the gates refuse. A button a person may never use is not drawn (D3156); Remove is greyed, not refused, on a
   medical entry's only file and on an entry with no file.
 - **No file is ever cut silently.** A leave the Leave War tracks (a bid, and a leave it approved) refuses a file
-  past 20 with a sentence (section 9), counted over a whole multi-file pick; approval joining leaves and a put-back
-  refuse the same way before they change anything, never by cutting. (The planner's choice of the safe side; if he
+  past 20 with a sentence (section 9), counted over a whole multi-file pick; a new bid not yet placed refuses its
+  21st held file the same way (its tap would cut the list at 20); approval joining leaves and a put-back refuse
+  the same way before they change anything, never by cutting. (The planner's choice of the safe side; if he
   wants another limit that is his — section 8 names it.)
 - **Two tabs or two people:** the last save wins until the database, as everywhere in the app today. This build does
   not change that and does not claim otherwise; section 7 tells the walkers.
@@ -204,11 +278,25 @@ by mouse and keyboard. A **new** input keeps today's behaviour exactly.
 |---|---|---|---|---|
 | a list, two or more entries with files | may change this entry | Remove · Edit input · ＋ Add | ‹ File n of m › | ‹ Previous · Input k of n · Next › |
 | the same | may not | — | ‹ File n of m › | ‹ Previous · Input k of n · Next › |
-| one entry (a schedule puck, a held line), or a list with one | may change | Remove · Edit input · ＋ Add | ‹ File n of m › | — |
+| a list with one entry with files (a Medical card alone in its section too) | may change | Remove · Edit input · ＋ Add | ‹ File n of m › | — |
 | the same | may not | — | ‹ File n of m › | — |
 | the entry's own window (its Document button) | may change | Remove · ＋ Add | ‹ File n of m › | — |
 | the same (a look at another person's window) | may not | — | ‹ File n of m › | — |
 | Approvals | anyone, an admin too (D3156: look only — R4 below) | — | ‹ File n of m › | ‹ Previous · Input k of n · Next › |
+| a Medical card | as the first four rows: its section is the list (4.5, 4.11) | | | |
+| the drag window's Document button | whoever may use that window | Remove · ＋ Add (the files held there — 4.12) | ‹ File n of m › | — |
+
+**A Pending Upchit card adds one row above row 1** (D3246): "Upchit", the full width of the foot, on every entry
+stepped through in that section, drawn only for a person who may file that entry's person's upchit **and only while
+that person still stands in Pending Upchit on the page's date, read live** (an Edit input Save that extends his
+medical takes him out of it); otherwise the row's place stays, empty, so nothing under it moves (D3156). No other
+section and no other place has the row.
+
+**"Edit input" is drawn by the gate of the window it would open** (4.6), asked as the foot is drawn — never today's
+`canEditSched() || isMe`. Where that window would refuse him (a member on his own day of a leave an admin filed for
+three people on the Inputs page: he may change his part's files, not the shared entry), Edit input is not drawn and
+its place in the row stays empty, Remove and ＋ Add keeping theirs (D3156: a button a person may never use is not
+drawn; D3154: the row's spacing unchanged).
 
 Rows keep their places for the whole visit (D3156). Row 2 with one file reads "File 1 of 1" with no arrows, its
 place kept (D3240); with no file left it is empty (the planner's choice, for his look at the build). After ＋ Add the window
@@ -223,16 +311,57 @@ lines whose record names a file: the Inputs list (its filters applied), the Inpu
 person's window and My leave, the Leave War's day list. Each line becomes one entry of 4.1. The file row never crosses
 to another entry; Previous and Next always land on the entry's first file.
 
-**4.6 Edit input, and two windows at once.** Which window it opens is his answer to X (D3176 names the Inputs
-page's window for a list; D3160 names the Leave War's for My leave). While the entry's window, the Remove card or any
-question is up over the file window, the file window stays in place but gives up Escape, Tab, ← → and the tap
-outside to the one on top. The entry window's own Document button opens a second file window over it (the "own
-window" row of 4.4) and closing that returns to the entry window: the one slot `setDocView` has today becomes two
-deep. Save or Cancel returns to the file window on the same entry and file, the focus on Edit input; an entry the
-Save deleted drops out by the rule the window already has.
+**The Medical page's list** (D3245) is the tapped card's **section**, never the whole page: its cards in the order
+the page shows them at the tap (Medically Down and Pending Upchit by crew order, Upchit Complete newest first), each
+card giving its episode's entries that name a file, in the episode's own order (first day, as `medEpisode` sorts).
+An entry two cards of one section would both give is kept once, at its first place. The window opens on the tapped
+card's own entry where that has a file, otherwise on the card's first entry that has one (as today when two or
+more of the card's entries have files; with one, today's window opens on the card's own entry). Previous and
+Next stop at the section's first and last entry and never cross into another section.
+
+**4.6 Edit input, and two windows at once.** **Which window it opens** (D3248, narrowing D3176 and D3160):
+- from an Inputs-page place (the list, its cards, the calendar's day, a Medical card): the Inputs page's window, as
+  today (D3176);
+- from any Leave War place (the day list, a person's window, My leave): **the window where that leave is
+  changed** — for a bid, or a leave placed on the Leave War, the leave's own Leave War window for that person and
+  day (the call a tap on that day's cell makes); for a leave filed on the Inputs page, the Inputs page's window,
+  opened **over the Leave War, without leaving the page** (the input window keeps the top bar covered, so no page
+  changes under it; a page change closes the file window, as today). So on My
+  leave a member's own leave filed on the Inputs page opens the Inputs page's window (D3160 narrowed), and from a
+  Leave War list a bid opens its own Leave War window, having no other (D3176 narrowed).
+- **Which of the two is decided by one exported test of the entry itself:** a request, or a leave carrying the
+  Leave War's own mark (placed or approved there), opens the leave's Leave War window; any other leave opens the
+  Inputs page's window. It is **not** the routing of a tap on the grid, which also depends on who taps and whether
+  the day is open (section 3): by that routing a member on his own Inputs-page leave on a day not open would be
+  sent to the Remarks window, against D3248. The file window holds no second rule.
+- Approvals has no Edit input (look only, 4.4).
+
+While the entry's window, the Remove card or any question is up over the file window, the file window stays in place
+but gives up Escape, Tab, ← → and the tap outside to the one on top. The entry window's own Document button opens a
+second file window over it (the "own window" row of 4.4) and closing that returns to the entry window: the one slot
+`setDocView` has today becomes two deep. **The return:** the Inputs page's window returns on its Save or Cancel; the
+Leave War's own window has neither, so its close returns — its ✕, Escape, a tap outside, or a press there that
+closes it. Either way the file window is on the same entry and file, the focus on Edit input; an entry the visit
+deleted drops out by the rule the window already has, and a bid the visit approved, moved, retyped or refused
+follows 4.1's "changes under it". On a person's window the layers are three (his window, the file window, the
+entry's window): each closes onto the one under it.
+
+**The window Edit input opens stands above the file window** — at both sizes, and on a person's window. Today it
+would be drawn under it (section 3, how windows stack), where no tap could reach it. So while that window is up the
+file window steps a level down, the rule that lifts every pop-up above a raised Leave War window does not lift the
+file window under it, and the second file window opened from that window's Document button stands above that
+window. `raisedpop-css.test.ts` is a test whose expected result this changes: rewritten to the new order and named
+in the commit, never loosened.
+
+**A press that hands him to the grid ends the visit.** Move in the Leave War's window — and any press there that
+starts a pick on the grid — closes the file window too; nothing returns, because a returning file window would
+take the tap on the target day and every Escape (the planner's reading of D3248's "returns": a Save, a Cancel or a
+plain close returns; a press that carries on elsewhere does not).
 
 **4.7 One test for the paperclip, the number and the list:** the record names a file. The Inputs page's places move
-to it from "this browser holds a file"; a file this browser cannot show has a page that says so (section 9).
+to it from "this browser holds a file"; a file this browser cannot show has a page that says so (section 9). The
+Medical card's number moves to the same test with its window at step 7, so what the card promises and what its
+window steps through cannot differ; the card's own mark is not redrawn (D966, D967).
 
 **4.8 Keyboard and screen reader.** Spoken names: "Previous file", "Next file", "Previous input", "Next input" (the
 fresh Fable's, 4 Dec). The Remove card opens with the safe answer, Cancel, focused; Escape closes the card first,
@@ -242,6 +371,67 @@ check on his iPhone).
 
 **4.9 The larger tap areas (D3220)** are invisible padding on each foot button: across to its share of the row, up
 and down to 38 points, never overlapping the next row, the drawn button unchanged.
+
+**4.10 History's line for a bid's files (D3247).** Written by History's one writer from the finished command's
+before and after (`changelines.ts` `warLines`), never by a screen — so the file window, a bid window's Document
+button, the day list and the drag window all leave it, and none can forget it or write it twice.
+- **When:** a request that stays a request (same record, any state — pending, acknowledged or refused) and whose
+  file list differs after the command. By anyone, a member on his own bid included: D3247 names this line, where
+  D263 keeps a member *placing* a bid no line.
+- **One line a run, never one a day:** a leave of several days is a record a day; the days whose lists changed the
+  same way in one command are joined into one line over their dates, as an approved leave's lines join days
+  (`warInputLines`). `warLines` writes one a day today, so this joining is new code with its own tests.
+- **The words** are the leave's own: the person, the bid's code, its dates, "documents", and the count before and
+  after ("1 document → 2 documents", "none" for no file), with who and when beside it as every line has. It is
+  filed where the Leave War's other lines for that person and day are, so it shows wherever they show.
+- **Its machine mark is its own**, one no reader takes for another's: `leavewar/sync.ts`'s "also since you last
+  looked" (`'withdrawn'`), the person window's struck and news lines (`'deleted'`, `'moved'`, `'kind'`, `'back'`)
+  and History's bubble (`'whose'`, the `one` flag) must not react to it — tested, each.
+- **Its words and its place are shown to him before it is built** (sections 8 and 9): D3247 rules what it says,
+  and leaves where it shows to the build.
+- **No line** where no person changed a bid's files: a bid first placed with files; an approval (the request goes,
+  the leave's own line says it); a put-back (new records, the same files); a move or a retype that keeps the list.
+  Undo and Redo write their own line, as everywhere.
+
+**4.11 The Medical page (D3245, D3246)** — built last (step 7); today's window stands whole until then.
+- The card's tap opens the file window on the section's list (4.5), each entry an `input` (4.1). Row 3 reads
+  "Input k of n" as on every list (drawn: `img-flow/u-a1-*`, `u-a2-*`).
+- **A card none of whose entries has a file still opens**, as today: on its own entry alone, the window saying
+  there is no file, no row 3, ＋ Add for a person who may change it — and the Upchit row on a Pending Upchit card.
+  It is the one line in the app that opens the file window with no file, and it must stay: it is how a person
+  files his upchit from a card with nothing attached.
+- **The Upchit row** (4.4): drawn for whoever may file that person's upchit — today an admin, or the person
+  himself — by the test the Upchit window's own Save obeys, exported, not a copy of `canEditSched() || isMe`. Today
+  it shows only on the card's own entry; from step 7 it shows on every entry stepped through in Pending Upchit
+  (D3246: every card there has the row, so nothing moves). It always files for the person of the entry shown,
+  and it is drawn only while he still stands in Pending Upchit on the page's date, read live (4.4): after an
+  Edit input Save that extends his medical past that date the row is empty — an upchit pressed then would be
+  dated today and cut the medical just saved.
+- **Its press is kept as built** (his rule of 27 Aug 26): the file window closes and the input window opens as a
+  new Upchit for that person, dated today; nothing returns to the file window, because a saved upchit takes the
+  card out of Pending Upchit and may shorten the entries the list was made from. (The planner's choice; Edit
+  input there does return, as everywhere.)
+- Edit input opens the Inputs page's window on the medical entry shown and returns (4.6). A Save there that
+  shortens, moves or deletes entries of the list: each is read again by its id, and one that is gone drops out.
+- A medical entry's only file: Remove greyed (4.2).
+
+**4.12 The drag window (D3249).** One person's drag only, as today (across several people it has no Document row).
+- **The button shows the files held in the window, nothing else:** "Add" while none is held; the paperclip and the
+  number of files added there once there are — never the files the picked leaves already hold (as drawn,
+  `img-flow/y-a-*`; said on the page).
+- A tap with files held opens the file window on them, a draft (4.4's last row): ＋ Add holds another; Remove takes
+  a held file back out of the window before it is attached, with the same "Remove this file?" card. **Nothing in
+  the drag window ever takes a file off a leave or a bid** — that is done in that leave's own file window.
+- **On its press or close** the held files are joined onto every bid picked and every leave approved on the war
+  among the days, in one command and one Undo step, exactly as `keepWords` does today; a leave filed on the Inputs
+  page is skipped, as today. Each bid's run writes 4.10's line; each leave writes its own line, as today.
+- **The 20-file rule is asked when a file is picked** (4.2): if any bid or war-approved leave among the days would
+  pass 20 with the files held, **or the files held in the window would themselves pass 20** (a leave button there
+  places them whole on each new bid, which today cuts at 20 without a word), the pick is refused with the sentence
+  and nothing is held — so neither the close nor a leave button has anything to refuse. The write still reads each record afresh; one that would now pass 20 keeps its words and till
+  and gets no file, and the app says so in section 9's sentence. Never a silent cut.
+- The words typed there keep today's rule (D1339, D1341); "words saves never carry files" (4.2) does not apply to
+  this window's one command, which is the only one that writes its held files.
 
 ## 5. The build, in order — each step red first
 
@@ -263,7 +453,11 @@ every step until step 7.
    three days, with one closed day and with a look-alike bid beside it; approve, move, retype, refuse and put back,
    and their Undo and Redo, each keeping every file; 19 files plus a pick of two; approval joining two leaves past
    20; a file this browser cannot show survives another file's add and remove; nothing is written under the midnight
-   band.
+   band. **History's line for a bid (4.10):** a member's add and an admin's remove on a pending bid each write one
+   documents line with who and the counts; a three-day run writes one line, not three; an acknowledged and a refused
+   request too; none when a bid is first placed with files, on approve, put-back, move or retype; the line's mark
+   leaves "also since you last looked" and the person window's struck lines as they were; a refused command leaves
+   no line.
 2. **The file window's new body and foot, for one entry, look only.** The top line (person, code, half day, dates
    kept from the entry, never a forced whole day), the line under it, one height, the three rows, D3154's widths,
    "File n of m", the arrows 44 wide, the tap areas, swipe and keys, no Close. The entry kinds of 4.1 replace the
@@ -278,18 +472,41 @@ every step until step 7.
    entry; a refused press says why; Escape, Tab and the Document button inside an entry window opened by Edit input,
    then Save, then Cancel → the same entry, file and "Input k of n"; the bar pressable from a list and covered from
    an entry's window; a request approved, moved, retyped, refused and put back while its file window is open.
+   **Edit input from a Leave War place (4.6, D3248), in a real browser:** from the day list, a person's window and
+   My leave — a bid and a war-placed leave open the leave's own Leave War window, a leave filed on the Inputs page
+   opens the Inputs page's window over the Leave War with the page unchanged behind it; each returns to the same
+   entry and file; Escape, Tab and the tap outside go to the top window at each of the three layers; a member on
+   his own Inputs-page leave from My leave saves through the member's gate; a member's part of a shared leave shows
+   no Edit input and keeps Remove and ＋ Add in place; the exported test that picks the window, case by case — a
+   request, a war-placed leave, a leave filed on the Inputs page, and **a member from My leave on his own
+   Inputs-page leave on a day not open for bids → the Inputs page's window**; at each of the three layers, phone
+   and desktop, the top window is the one drawn on top and the one that takes the tap (`elementFromPoint`);
+   from the day list, Edit input on a bid, then Move → the file window is gone and the move lands on the day
+   tapped.
 4. **The one Document button**, replacing the chips in every place of section 6; the input window's foot paperclip
    removed, the reader's look-only mark in its place (4.3), checked in a real browser with mouse and keyboard. Tests:
    each place shows the button's two looks and no chips; a tap with no file opens the picker, with files the window;
-   a new input's files wait for its Save and go with its Cancel; a new bid's wait for its tap; the drag window as his
-   answer to Y.
+   a new input's files wait for its Save and go with its Cancel; a new bid's wait for its tap; **the drag window
+   (4.12, D3249):** the button counts only the files held there; its file window removes a held file and never a
+   leave's; the close joins the held files onto every bid and war-approved leave picked and skips a leave filed on
+   the Inputs page, one Undo; a pick that would take any of them past 20 is refused and nothing is held; files
+   held, then a leave button over empty days → each new bid holds them all; 19 held plus a pick of two is
+   refused, in the drag window and in the one-day window of a new bid.
 5. **Previous and Next from the lists** (4.5). Tests, per list: the order is the list's; lines with no file are
    skipped; hidden with one; a member stepping from his own entry to another's keeps Next in place.
 6. **The look-only marks** (D3136, 4.7): the number on the Inputs list, its cards and the person window; Approvals
    from one; the day list's read-only chips, the held line, the notice line and the schedule entry's sheet become
    the paperclip and number (R3); "No document" unchanged (R5). Tests: each place, with none, one and three files.
-7. **His answers to U and V** (the Medical page's stepping; the Upchit button) — the Medical card moves to the new
-   window only here.
+7. **The Medical page (4.11; D3245, D3246)** — the Medical card moves to the new window only here; the Medical
+   episode and Upchit tests named above are rewritten to the two rulings in this step and named in the commit.
+   Before it is built, the card with no file is drawn for his look (section 8). Tests: the list is the tapped
+   card's section in the page's order, a card's entries in the episode's order, an entry never twice; it opens on
+   the tapped card's entry; Next stops at the section's end and never enters the next section; the file row steps
+   one entry's files; a card with no file opens alone with ＋ Add; the Upchit row on every Pending Upchit entry for
+   an admin and for the person himself, its place kept empty for another member, absent in the other two sections;
+   its press opens a new Upchit for the entry's person, as today; the card's number and the window's list agree;
+   Edit input → the medical extended past the page's date → Save → back in the file window the Upchit row is
+   empty.
 8. **The drawing check** (D1494, D1495) against the approved pictures `img-flow/f1-*` … `f10-*` at his iPhone's and a
    desktop's size, run as each screen step lands and after every fix; then the FULL check of section 7.
 
@@ -303,7 +520,7 @@ every step until step 7.
 | Leave War one-day window, a placed bid / an approved leave (`BidPicker.tsx:886`) | chips | the Document button, at once | 3, 4 |
 | the same, a new bid (`BidPicker.tsx:507`) | chips, held until the tap | the button, held until the tap (R1) | 4 |
 | the same, another person's (look) | chips or nothing | paperclip and number, look only | 6 |
-| Drag window (`SelectSheet.tsx:466`) | chips, attached to the whole selection on its press | his answer to Y | 4 |
+| Drag window (`SelectSheet.tsx:466`) | chips, attached to the whole selection on its press | the Document button over the files held there; attached on its press or close as today; nothing taken off a leave there (D3249, 4.12) | 4 |
 | Day list's lines (`DayList.tsx:96`, `:241`) | chips | the button, at once | 3, 4 |
 | Closed-day window (`ClosedNoteSheet.tsx:85`), Remarks window (`RemarksSheet.tsx:55`) | chips | the button, at once | 3, 4 |
 | Inputs list row (`InputsPage.tsx:940`) and phone card (`:801`, `InputCard.tsx:83`) | paperclip, no number | paperclip and number; Previous / Next | 5, 6 |
@@ -312,9 +529,11 @@ every step until step 7.
 | Approvals (`ApprovalsPage.tsx:578`, `approvals.ts`) | paperclip, number from two | number from one; Previous / Next; look only | 5, 6 |
 | Person window, My leave (`PersonWindow.tsx:339`, `personleave.ts:166`, `:213`) | paperclip, no number | number; Previous / Next; his own leaves changeable (D3160) | 5, 6 |
 | Day list read-only chip (`DayList.tsx:122`), notice chip (`:335`); held line (`BidPicker.tsx:92`, `Matrix.tsx:179`); schedule entry's sheet (`BidPicker.tsx:1321`, `Matrix.tsx:4448`) | a chip per file | paperclip and number, look only (R3) | 6 |
-| Medical cards | page drawing and number from two | **must not change** (D966, D967) | — |
-| Medical card's file window; its Upchit button | one pager over the episode; Upchit in the foot | as today until his answers to U, V | 7 |
-| Schedule puck's file window | Edit input · Close | 4.4's "one entry" rows | 3 |
+| Medical cards | page drawing and number from two | the mark **must not change** (D966, D967); its number read by 4.7's test | 7 |
+| Medical card's file window; its Upchit button | one pager over the episode; Upchit in the foot | the new window over the section's entries (D3245); Upchit a row of its own on a Pending Upchit card (D3246); the card's number by 4.7's test | 7 |
+| History, a bid's file change | no line | the documents line (D3247, 4.10) | 1 |
+| "Edit input" from a Leave War place | not offered (the window there is look-only) | the window where that leave is changed (D3248, 4.6) | 3 |
+| The schedule's pucks | open no file window (checked: no opener in the code) | **must not gain one** (no ruling asks it; the earlier draft's row was wrong) | — |
 | The Leave War grid's cells, the OIL day list (`OilDayList.tsx:156`) | no mark | **must not gain one** (no ruling asks it) | — |
 | The Tracker, the schedule's printed rows | no files | not touched | — |
 
@@ -328,7 +547,13 @@ every step until step 7.
   in each Leave War window, then a file change, then closing it; the input's window open behind the file window, then
   Save, then Cancel, then Escape; a new input cancelled with files in it; a medical entry's only file; a leave at 20
   files; a bid approved, moved, retyped, refused and put back with its file window open; the midnight band; a list
-  filtered, then stepped; the last file removed mid-list; a phone at 375 wide.
+  filtered, then stepped; the last file removed mid-list; a phone at 375 wide. **Added with D3245–D3249:** a
+  Medical card of two entries stepped into the next card and stopped at the section's end; a Pending Upchit card
+  opened by its own person, by an admin and by another member, with and without a file, then Upchit pressed, saved
+  and cancelled; a member changing a pending bid's files, then History read by the approver; Edit input from the
+  day list, a person's window and My leave on a bid, a war-placed leave and a leave filed on the Inputs page, each
+  saved, cancelled and escaped; a drag across a bid, an empty day, a war-approved leave and a leave filed on the
+  Inputs page, a file added, then Undo.
 - **Walk** on a phone and a desktop, every control pressed, with pictures; the plain-user round of each page the
   roll-call names (D1557).
 - **Code reads of the finished code, each blind:** Astra, a fresh Opus, a fresh Fable (high risk — D2255, D2440), and
@@ -346,8 +571,8 @@ answer to T did not name it (the open reading in D3240's row).
 
 **To draw on the real app and ask in one small round:** drawn and asked 4 Dec 26 by chat 257, page version 34, with W
 (recommended U A, V B, W A, X B, Y A). **Answered 4 Dec 26, "all as recommended": his D3245 (U), D3246 (V),
-D3247 (W), D3248 (X), D3249 (Y) — the bullets below are kept as asked; this plan's section 4 is still to be revised to
-them.** Found by the drawing: on the Leave War, a leave filed on the Inputs
+D3247 (W), D3248 (X), D3249 (Y) — the bullets below are kept as asked; section 4 was revised to them the same day by
+chat 261 (4.5, 4.6, 4.10, 4.11, 4.12).** Found by the drawing: on the Leave War, a leave filed on the Inputs
 page opens in its own Leave War window, its files shown, with "change it on the Inputs page" — so X's one-rule choice (the
 Leave War's own window everywhere) would open a window that cannot change that leave; and the drag window's Document
 button shows none of the files the picked leaves already hold (Y).
@@ -372,8 +597,9 @@ button shows none of the files the picked leaves already hold (Y).
 **Readings of his words, to show him:**
 - **R1:** D3216's "a new input not yet saved keeps its files … with its first Save" is taken to cover a new bid not yet
   placed on the Leave War — as it works today.
-- **R3:** a replaced bid's line, a held line, the schedule entry's sheet and a look at another person's window count
-  as "places that only show files": the paperclip and number, look only.
+- **R3:** a replaced bid's line, a held line, the day list's look-only lines and the schedule entry's sheet count
+  as "places that only show files": the paperclip and number, look only. (A look at another person's leave is
+  already ruled, named in D3136's own words; it is shown to him as the example.)
 - **R4:** Approvals stays look-only for an admin too, until [DOC-APPROVE-IN-VIEWER] (D3156's "look only (Approvals)").
 - **R5:** D3136's "nothing with no file" is taken to be about the paperclip; the Inputs list's "No document" words on
   a leave or medical entry stay (D1179: an admin sees at one view who has not attached).
@@ -383,10 +609,24 @@ button shows none of the files the picked leaves already hold (Y).
 **The planner's safe-side choice he may change:** a leave the Leave War tracks stops at 20 files with a sentence,
 where today it cuts silently (a bid) or has no limit (an approved leave, until a put-back cuts it).
 
+**Put to him 4 Dec 26 by chat 261,** each with pictures of the real app, on the file window page: R1, R3, R4, R5, R6
+and the stop at 20 files. His answers are recorded on the Leave War page and this section is updated to them.
+
+**Four things no approved picture shows — each drawn on the real app for his look before the step that builds it
+(D1625), none a question today:**
+- a bid's documents line as it reads in History and in the person's changes, its words drafted and reviewed first
+  (section 9) — before step 1;
+- the file window opened from the drag window's or a new bid's Document button — its top line before any leave is
+  picked (the person, the dates and the days; the code's box only once a kind is set) — before step 4;
+- a Medical card with no file, opened: its own entry alone, the window saying there is no file, ＋ Add, and the
+  Upchit row on a Pending Upchit card — before step 7;
+- row 1 where Edit input is not drawn and its place stays empty (4.4) — before step 3.
+
 ## 9. Words still to write (Opus drafts, a fresh Fable reviews — D2441)
 
 - The refusal when a leave already holds 20 files (or a pick would pass 20).
 - The file's page when this browser lacks its content (today: "No document on file for this entry").
+- History's line for a bid's files (4.10): its exact words and where it shows (D3247 rules what it says).
 - Nothing else is new: every other sentence is the app's own or his ruled words.
 
 ## 10. Out of scope, models, order
@@ -395,8 +635,10 @@ where today it cuts silently (a bid) or has no limit (an approved leave, until a
   the reminder a day before a leave (D1150's later job); where files live, and a check against a stale tab, at the
   database step; the new day window.
 - **Models:** Fable builds steps 1, 3 and 4 (saved records, who may change what) and step 2 (a tough screen build);
-  Opus builds steps 5 and 6 and walks; each step's code read as section 7 says.
-- **Order:** 1 → 2 → 3 → 4 → 5 → 6 → (7 on his answers) → 8. One branch, one check, one merge on his "merge live".
+  in step 7 Fable builds the exported test of who may file a person's upchit and the Remove / ＋ Add wiring on a
+  medical entry (a permission, and saved records that change only in the input window today); Opus builds steps
+  5 and 6 and the rest of step 7, and walks; each step's code read as section 7 says.
+- **Order:** 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8. One branch, one check, one merge on his "merge live".
 
 ## 11. The red team's findings, and where each went
 
@@ -420,3 +662,56 @@ where today it cuts silently (a bid) or has no limit (an approved leave, until a
 | O10 — a gap between steps 3 and 4 | — | step 3 |
 | O11 — D3154 missing | its row | section 2, step 2 |
 | O notes — after the picker; a look at another's window | — | R6, 4.4 |
+
+## 12. The revision to D3245–D3249 (chat 261, 4 Dec 26)
+
+| His answer | What changed here |
+|---|---|
+| U — D3245 | 4.1 (a Medical card's entries are inputs; the episode shape goes), 4.5 (the section's list), 4.7 (the card's number), 4.11, step 7, section 6 |
+| V — D3246 | 4.4 (the Upchit row), 4.11, step 7 |
+| W — D3247 | 4.10 (new), step 1, sections 2 and 6 |
+| X — D3248 | 4.6 (which window, the one test, the return), 4.4 (Edit input by its window's gate), step 3 |
+| Y — D3249 | 4.1, 4.4 (the drag window's row), 4.12 (new), step 4, section 6 |
+
+**Chosen by this revision, not ruled by him — each inside a ruling's words, each for his look at the build:**
+- a Medical card with no file still opens, alone (as today; 4.11) — drawn first (section 8);
+- Upchit's press closes the file window, as built; it shows on every entry of a Pending Upchit card, where today it
+  shows on the card's own entry only (D3246's "every card stepped through there has the row"; 4.11);
+- the Medical card's number counts the files its records name, with 4.7 (today: the files this browser holds);
+- an entry two cards of one section share appears once in Previous and Next (4.5);
+- Edit input is drawn by the gate of the window it opens, its place kept empty where that refuses him (4.4);
+- a bid's History line is one a run, written for a request in any state, by anyone (4.10);
+- the drag window's file window may take back a file held there before the window closes, as the chip's ✕ does
+  today (4.12);
+- the 20-file stop is asked in the drag window when the file is picked, and covers the files held there (4.12);
+- "its Save or Cancel returns" (D3248) is read, for the Leave War's window that has neither, as its plain close;
+  a press that hands him to the grid ends the visit instead (4.6);
+- the window Edit input opens is drawn above the file window (4.6);
+- the Upchit row's place stays empty for a person who may not file that upchit, and once the entry's person has
+  left Pending Upchit (4.4, 4.11);
+- the bid's History line carries a machine mark of its own (4.10);
+- which window Edit input opens is decided by the entry's own Leave War mark, not by the grid's routing (4.6).
+
+**Read once after the revision, 4 Dec 26:** a fresh, blind Opus, on a narrow brief — does the revision say what
+D3245–D3249 say, contradict a ruling or another line of this plan, state a code fact wrongly, or leave a hole. 13
+findings; the host checked each in the code and took all 13 (the report, the brief at its foot:
+`raptor-port/docs/superpowers/briefs/2026-12-04-doc-one-button-plan-revision-read-opus.md`):
+
+| Finding | Where it went |
+|---|---|
+| 1 — the "one test" 4.6 named does not exist; the grid's routing would send a member the wrong way, against D3248 | section 3, 4.6, step 3 |
+| 2 — the window Edit input opens would be drawn under the file window | section 3, 4.6, step 3 |
+| 3 — Move would leave a move half-done under a returning file window | section 3, 4.6, step 3 |
+| 4 — files held in the drag window, or on a new bid, cut at 20 without a word when a leave button places them | section 3, 4.2, 4.12, step 4 |
+| 5 — which code reads History's marks; the Leave War's lines do not join days today | section 3, 4.10 |
+| 6 — no file window opens from a schedule puck (the first draft's error, repeated) | section 3, 4.4, 4.6, section 6 |
+| 7 — Upchit still pressable after an Edit input Save took the person out of Pending Upchit | 4.4, 4.11, step 7 |
+| 8 — four choices missing from this section's list; "as today" too wide in 4.5 | this section, 4.5 |
+| 9 — the bid's History line is new words, neither drawn nor through the wording review | 4.10, sections 8 and 9 |
+| 10 — step 7 adds writes and a permission test, so not Opus's alone | section 10 |
+| 11 — a held line was both changeable (4.4) and look only (4.1, R3) | 4.4 |
+| 12 — "a page change closes both windows" was half true | section 3, 4.6 |
+| 13 — how today's Medical window counts files | section 3 |
+
+Astra has not read the revision (D1761 gives a plan one round, run on the first draft). Whether he reads it once
+before the build is his call; the host recommends it, given what one reader found.
