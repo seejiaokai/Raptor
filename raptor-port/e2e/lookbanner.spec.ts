@@ -399,7 +399,7 @@ for (const [name, sel] of [['ALL AVAIL', '.availwin'], ['changes', '.chgwin']] a
     await page.click('#schedBoard .dprev-bar [data-restore]')   // armed: the banner at its tallest
     await page.waitForSelector('#schedBoard .dprev-bar [data-restcancel]', { state: 'visible' })
     await page.focus('#schedBoard [data-sidegrip]'); await page.keyboard.press('Home')   // narrow: the box at its fullest
-    expect(await checksBox(page), 'the banner sits in a box that scrolls').toBe(true)
+    expect(await checksBox(page), 'the banner sits in a box that scrolls — his D3294 ("B1 B"): it stays inside the Live Checks box').toBe(true)
     await page.evaluate(() => { const a = document.querySelector('[data-bof271]')!; a.scrollTop = a.scrollHeight })
     if (sel === '.availwin') await page.locator('#schedBoard .pv-frozen [data-oilsent]:visible').first().click()
     else await page.click('#sbHist')

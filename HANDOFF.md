@@ -63,7 +63,9 @@ the later merge keeps both (D78).
   the phone's AIRCREW tab (A — room after Sunday, no row narrower), B4 View-only drop-down keeps the keys + cyan (A),
   B5–B7 the drawing check's older differences, keep as built (A). Source `docs/mock/2026-12-04-banner-old-finds/`
   (republish from a copy under the main folder's `raptor-port/.tmp/`, which the publish tool can read). His answers are
-  rulings: record them in D3294–D3301 before building any.
+  rulings: record them in D3294–D3301 before building any. **B1 answered "B1 B" (relayed by 269) → D3294, look only
+  (full row in `.claude/decisions-full/design.md`, written in the backlog item, held by the scroll-back test): the
+  board's banner stays inside the Live Checks box — nothing to build.** B2–B7 awaited; next free number D3295.
 - **GitHub:** commits after "the code check's two findings" wait to be pushed while a run is in progress (the guard
   refuses a push then). The last finished run failed only on the code check, since fixed.
 <!-- /now -->
