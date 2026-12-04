@@ -1336,6 +1336,7 @@ sides.
 **Issue:** The owner opened two chats minutes apart. Both were told "166". The two-squadron chat already held 166 in its commits, so both new chats moved on, and both claimed 167 within the same minute, each from its own search of commits and handoff blocks. Neither could see the other's claim, because a claim lives only in a chat's first reply until it commits. The second clash was caught only because the owner sent a screenshot of the other chat.
 **Suggested improvement:** In the session-handoff skill's opening line and the handoff head's "Before acting on a block": a chat's number counts as taken once another open chat can see it. Read the session titles (`list_sessions` shows "… chat 166" titles) as well as commits; set this chat's title to its number as the first act (`set_session_title`), before any long read, so the next chat's search finds it.
 **Principle:** A "next free number" read from committed history is unsafe when two writers start at once: the claim has to be published where the other writer looks, before it is used.
+Met again 4 Dec 26: chat 258 (opened as "255"; 255 and 256 were live). It read the titles, took 257 and set its title first — and the Documents-pictures chat, opened the same minute, did the same; neither title was set when the other looked. Found forty minutes later from a cross-chat message, after both had committed as 257. Guard to propose: right after setting its own title a chat lists the titles once more, and if another live chat now shows the same number, the one whose title was set later takes the next and says so before its first commit.
 
 ### Observation 1054: A reader's "the approved page shows…" is checked against the page before its claim is believed
 
@@ -2306,3 +2307,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** A code-mapping brief told a read-only search helper to write its report to a scratch file and reply in five lines. That helper type has no file-writing tool, so the whole 200-line map came back into the host's context instead, the cost the file was meant to avoid.
 **Suggested improvement:** In the dispatch step: a brief that asks for a report on disk goes to a helper type that can write files (and says so in its first line); a read-only search helper is used only where the answer is short enough to come back whole.
 **Principle:** Check that the worker you pick has the tool the brief relies on before sending it.
+
+### Observation 1182: A new case for a slow test suite is run by itself before the whole suite
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 258, the document check's self-test (about twelve minutes a run) after two blind reads added cases; numbered past 1181, the highest on any branch (open branches write this log too).
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** adding a case to an existing suite that is slow to run
+
+**Issue:** Eleven cases were added to a suite that takes twelve minutes and the whole suite was started at once. One new case was wrong in its own fixture (a one-letter item name the reader under test never accepts), so the run ended 385 pass, 1 miss, and a second twelve-minute run was needed for a clean result. The fixes themselves had been checked by a ten-second direct probe; the new suite cases had not.
+**Suggested improvement:** In the red-green step, where the suite takes minutes: run each new case, or the expression it compares, by itself first (a filter flag, or a small probe importing the same function) and see it fail for the right reason and then pass; start the whole suite once, after that.
+**Principle:** Check a new test in isolation before paying for the full run; a wrong fixture costs the same as a real failure.
