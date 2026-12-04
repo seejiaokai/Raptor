@@ -97,8 +97,46 @@ the later merge keeps both (D78).
   from the order's "walk first", because the lock is three chats away; said in the sheet, and any fix after the walk
   gets its own narrow read**; then, with the lock, the build, the walk (Opus walkers), fixes, re-walk, the full unit
   suite; the evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md`.
-- **STATE at 02:50 (clock read 02:48) — BOTH JOBS BUILT AND JOINED; THE CHECK HAS STARTED. Pick up from here after a
-  compaction:**
+- **STATE at 04:00 (clock read 04:00:33) — THE NEWEST LINE; read it first after a compaction, then the 02:50 state
+  below for the paths:**
+  - **Gates on the joined code (`72408e166`), run 03:30–03:50 under the lock (released, the coordinator told):**
+    `npm run build` OK, the original's 728 / 0, the FULL unit suite 1,277 files — 20,446 passed, 0 failed (5 expected
+    fail, 21 skipped, 14 todo — all older). The build is frozen at `D:/wt/a282-dist-72408e166` for the dry run.
+  - **Reads in (all in the scratchpad's `reads/`, NOT yet in the repo — the Fable code reader has not reported; its
+    file `fable-code.md` exists but its final reply has not come):** **Astra** (`astra-code.md`): 2 findings — (A1,
+    medium) a "Made an admin" line he has READ is not answered when the sign-in is undone — his D2437 says a read line
+    taken back is answered by a line saying what is true now, but no approved words exist for "your sign-in was
+    removed" and he has no sign-in left to read it: **parked for him, not built**; (A2, low) two starting slots far
+    out (610 and 1220) give one colour `#3BE38E`. **The security reader** (`sec-code.md`): NO hole, 17 attack tests
+    refused; two wording gaps in `data-model.md` §11 (the slot's cap of 9,999 unsaid; the slot called required though
+    a hand-made command may omit it). **The fresh Opus** (`opus-code.md`, proofs in `opus-proofs/`): (O1, medium)
+    Hunter, home 142 with Plan of 149, switches 149 off under Show — a 149 line about him now shows no squadron number
+    at all, where before tonight it showed a grey "149" (D2202) and Ranger still gets it; (O2, low) the save rule
+    accepts a squadron row with no slot, and then Saber's Undo of "+ New squadron" can be refused for good; (O3, low,
+    database only) two squadrons on one slot already stored make every later "+ New squadron" refused — the rule
+    should blame only a clash the command itself makes.
+  - **Scenario lists in:** Astra's (`reads/astra-scenarios.md`) and the fresh Fable's (`reads/fable-scenarios.md`, 46
+    scenarios; its likeliest fails: the same O1 case, the names' one column at 402 wide, the test switch after the
+    app's later own saves). A point both raise for him: with one squadron left on, its Show button loses its colour —
+    the step-0 read's own example told him "142 stays orange".
+  - **RUNNING (started 04:00): the walk's preparer, an Opus helper, in THIS checkout** — combining the two lists
+    (`briefs/2026-12-05-msq-b1-rest-282-scenarios-combined.md`), laying the sheet
+    (`raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md`), writing the walk scripts
+    (`raptor-port/scripts/handpass/a282/lot*.mjs`) and dry-running them on the frozen build at port 4749; it commits
+    its own files, does not push. **While it runs this chat writes only `HANDOFF.md` here.**
+  - **NEXT, in order:** (1) the Fable code reader's reply; then every reader's report and the two scenario lists
+    filed under `briefs/` (copied from `reads/`, byte for byte). (2) **ONE fix round, by a fresh Fable builder in its
+    own worktree on `claude/msq-b1-rest-282-fix1`** (cut from this branch's tip; the save rule is in it): O1 — keep
+    today's grey number on a line from another squadron when one squadron is on (as before tonight, the "as today"
+    side; the question of a coloured number there goes to him); O2 — refuse a new squadron row with no slot; O3 —
+    blame only the command's own clash; A2 — no two slots one colour; the two wording gaps of §11; each from its
+    reader's proof test, seen failing first. Then a narrow read of the fix commit by a fresh Opus. (3) Merge the fix
+    here, ask the coordinator for the lock (about 04:45), build, freeze `dist`, run the lots (Opus walkers, each lot
+    its own profile), the touched tests; the host opens every deciding picture and reproduces every FAIL. (4) Re-walk
+    what a fix touched; the full unit suite once more on the last commit; close the sheet with its `Walk:` line; the
+    ledger's row. (5) Records, the morning report, `--back`, detach, one notification. **Stop starting new work at
+    about 11:30; the report by 12:40.**
+- **STATE at 02:50 (clock read 02:48) — both jobs built and joined, the check started (kept for its paths):**
   - **Code:** this branch at `520b170fa` = the batch with `main` (`fece2be44`) + Job A + the bell's BL0 and BL1
     (`claude/msq-s3-bell-282` at `5457d84fa`, built in the helper worktree `.claude/worktrees/agent-ae21b059319602add`
     — its `node_modules` a junction; unlink before removing). Joined with no clash; `npx tsc -b` clean; 14 files, 281
