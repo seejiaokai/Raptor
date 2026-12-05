@@ -872,3 +872,8 @@ small.hint{color:var(--muted);font-size:11px}
 #page-tracker.trk-askonly{display:block !important;content-visibility:visible !important;position:fixed;inset:0;z-index:700;
   visibility:hidden;pointer-events:none;overflow:hidden}
 #page-tracker.trk-askonly #dlgOverlay, #page-tracker.trk-askonly #dlgModal{visibility:visible;pointer-events:auto}
+/* …AND ON THE TRACKER'S OWN TAB (KR's FULL check, 6 Dec 26 — TrackerPage.tsx TrkAskOnly, `trk-askup`): the question's
+   shade and box above every floating window (ui/scheduler/22-float-windows.css, 410/411) — a Calendar left open over the
+   tab covered all three answers. Over its inline 100/101 (components/Modals.jsx), so !important. */
+#page-tracker.trk-askup #dlgOverlay{z-index:700 !important}
+#page-tracker.trk-askup #dlgModal{z-index:701 !important}

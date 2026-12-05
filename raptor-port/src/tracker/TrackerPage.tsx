@@ -88,9 +88,20 @@ const TrkAskOnly = memo(function TrkAskOnly({ active }: { active: boolean }) {
   const here = active && core.switchAsking && !!core.dlg
   useLayoutEffect(() => {
     if (!here) return
+    /* …AND IT STANDS ABOVE EVERY FLOATING WINDOW (KR's FULL check, 6 Dec 26 — the walk's W53, GPT-6 Astra's P2): a window
+       left open across a page change (the Calendar, D1623) floats at 410/411, over the Tracker's own ladder (100/101), and
+       since his D2825 an open Calendar no longer refuses the pick, so the question met it — drawn under it, its three
+       answers covered, a click on Stay landing on the Calendar. `trk-askup` lifts the question's shade and box above them
+       (tracker.css), as the question asked from another page already is (.trk-askonly, 700); the Tracker itself stays
+       where it is. */
+    const page = document.getElementById(PAGE_ID)
+    page?.classList.add('trk-askup')
     const was = document.activeElement as HTMLElement | null
     document.getElementById('dlgCancel')?.focus()
-    return () => keysBack(() => (was && was !== document.body ? was : null), document.getElementById('dlgModal'))
+    return () => {
+      page?.classList.remove('trk-askup')
+      keysBack(() => (was && was !== document.body ? was : null), document.getElementById('dlgModal'))
+    }
   }, [here])
   return null
 })

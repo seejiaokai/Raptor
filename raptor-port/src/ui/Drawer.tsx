@@ -22,6 +22,7 @@ import { DRAWER, setDrawer } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
 import { escCloses } from './sheetfocus'
+import { saveRefused } from '../storage/savewait'
 
 export function Drawer() {
   useVersion()
@@ -200,8 +201,14 @@ function DrawerSquadron() {
     setOpen(null)
     const closesMenu = pickRefused(u) || pickWillAsk(u)
     if (closesMenu) { setDrawer(false); notify() }
-    void pickSquadron(u, { from: 'drawer' })
+    const r = pickSquadron(u, { from: 'drawer' })
     if (!closesMenu) btn.current?.focus()
+    /* …AND A PICK REFUSED LATE CLOSES IT TOO (KR's FULL check, 6 Dec 26 — the fresh Opus's F1): `closesMenu` is read before
+       the door, but since his D2825 a pick can be refused after it — the save its own closing started (a box left as the
+       door closed it, D2838) failing, or a save it waited for — and the menu stood open over the "Not saved" band and its
+       Retry. Read again once the door has answered: not entered and "Not saved" showing, the menu closes (D2627 A16). */
+    const late = () => { if (UNIT !== u && saveRefused() && DRAWER) { setDrawer(false); notify() } }
+    if (!closesMenu) { if (r) void r.then(late); else late() }
   }
   const move = (e: ReactKeyboardEvent) => {
     const items = [...(list.current?.querySelectorAll<HTMLButtonElement>('.sqm-row') ?? [])]

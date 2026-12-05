@@ -772,9 +772,12 @@ function censusProblems(files: Record<string, string>): string[] {
         /* the ask before the list is closed and before any line is read — but the read of a kind LINE_KINDS does not know,
            which opens nothing (its own line, before the ask); and, since U2's first fix round (fix 7, the host's addition
            agreed with chat 204), the read of a squadron's Plan line about a man with no row there, which opens nothing
-           either and is asked before the squadron is entered (its own line, `kindOf(n) === 'sqplan' && !planRow(n)`) */
+           either and is asked before the squadron is entered (its own line, `kindOf(n) === 'sqplan' && !planRow(n)`); and, since
+           KR's FULL check (FX1 — the walk's W52), every other line that opens nothing — an input's line whose input is gone,
+           a posting line whose man is gone — asked the same way before the squadron is entered (its own line,
+           `lineOpensNothing(n)`) */
         const ask = body.search(/ownPageRefused\(page, 'line', o, again\)/), close = body.search(/setBellList\(/)
-        const opensNothing = (l: string) => /!LINE_KINDS\[kindOf\(n\)\]/.test(l) || /kindOf\(n\) === 'sqplan' && !planRow\(n\)/.test(l)
+        const opensNothing = (l: string) => /!LINE_KINDS\[kindOf\(n\)\]/.test(l) || /kindOf\(n\) === 'sqplan' && !planRow\(n\)/.test(l) || /lineOpensNothing\(n\)/.test(l)
         const readsBefore = ask < 0 ? [] : body.slice(0, ask).split('\n').filter(l => /markNoticeRead\(/.test(l) && !opensNothing(l))
         if (ask < 0 || close < 0 || ask > close || readsBefore.length) out.push(`${c.file}: ${c.fn} does not ask the page door before it marks a line read`)
       } else if (!/^if \(ownPageRefused\('[a-z]+'\)\) return\b/.test(firstStatement(body))) {
@@ -909,7 +912,8 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
   { file: 'ui/Drawer.tsx', fn: 'switchRoleView', line: "onClick={() => { setDrawer(false); notify(); void switchRoleView({ from: 'drawer' }) }}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}", why: 'the ☰ menu\'s switch (row 4)' },
   { file: 'ui/InputWindow.tsx', fn: 'switchRoleView', line: 'onClick={() => { void switchRoleView(CHIP_SWITCH) }}>{chipAt.text}</button>', why: 'the Input window\'s own chip (row 5)' },
   { file: 'ui/SquadronMenu.tsx', fn: 'pickSquadron', line: "const pick = (u: string) => { setOpen(null); void pickSquadron(u, { from: 'bar' }); btn.current?.focus() }", why: 'the bar\'s Schedules list (row 1) — the door first, the keys back after (KR-3, the brief\'s F2)' },
-  { file: 'ui/Drawer.tsx', fn: 'pickSquadron', line: "void pickSquadron(u, { from: 'drawer' })", why: 'the ☰ menu\'s list (row 2)' },
+  /* (its answer kept since KR's FULL check, FX4: a pick refused late closes the menu — the same door, the same call) */
+  { file: 'ui/Drawer.tsx', fn: 'pickSquadron', line: "const r = pickSquadron(u, { from: 'drawer' })", why: 'the ☰ menu\'s list (row 2)' },
   { file: 'ui/UsersPanel.tsx', fn: 'pickSquadron', line: 'const r = pickSquadron(home)', why: '"Edit on 142 →" (D2652 N5, S2 step U3) — a pick, through its own door' },
   { file: 'state/belltap.ts', fn: 'enterForLine', line: "const w = enterForLine(rq.unit, again, 'bell')", why: 'openBellRequest — the bell itself (row 8)' },
   { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o)", why: 'openNotice — a bell line (rows 6, 7, 9b, 11, 15)' },

@@ -153,6 +153,22 @@ function landOwn(want: string | null, kept: KeptDoor | null): Promise<boolean> |
   const trk = trkUnitNow()
   const asked = storageHeld() && trk && trk !== home ? trackerSwitchAskAtDoor(String(unitById(home)?.num ?? home)) : kept ? trackerStayStanding() : null
   if (!asked) {
+    /* "NOT SAVED" AND A SAVE STILL GOING ARE ASKED BEFORE ANYTHING CLOSES (KR's FULL check, 6 Dec 26 — the fresh Fable's
+       F2; the plan §5, steps 2 and 3 before 6). A press through setPage or ownSquadronFirst asked both in this same turn,
+       so here they pass at once. An Undo's landing (row 13, stepPage) did not: the door asked before the step, the step
+       then wrote, and the landing runs on the step's own notify — so its save may be going, or refused, by now. The
+       landing closed his window first and looked at the save after: refused in the same turn, it entered his own squadron
+       under "Not saved"; going and then refused, it left him where he was with his typing dropped. Refused: the page he
+       was on, nothing closed, nothing entered (the page door's own refusal says nothing yet — Q1). Going: the doors' one
+       wait, then the whole order again (landAfterAsk). The page he was on is put back first, as landThrough's first act
+       is, so the refusal is asked on the page that stays drawn. */
+    if (kept && want != null) view.setPage(pageBack())
+    if (kept && refuse(kept.door, home, kept.opts)) return null
+    if (kept && saveGoing()) {
+      const waits: Promise<boolean> = waitForSave().then(r => r === 'go' && landAfterAsk(want, kept, home))
+        .then(go => { if (LANDASK === waits) LANDASK = null; return go })
+      return waits
+    }
     const r = landThrough(want, kept, home)
     if (typeof r === 'boolean') return null
     const waits: Promise<boolean> = r.then(go => { if (LANDASK === waits) LANDASK = null; return go })

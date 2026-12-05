@@ -152,6 +152,19 @@ export const LINE_KINDS: Record<string, Opens> = {
   sqplan: planLine,
 }
 const kindOf = (n: Notice): string => String(((n.what || [])[0] as any)?.k ?? '')
+/* a line that will open nothing whatever squadron is in view (openNotice asks it before entering — KR's FULL check, FX1):
+   an input's line whose input is gone, a posting line whose man is gone or a placeholder, a kind this table does not
+   know; his own account's line is not one of these (it opens nothing by design and enters nothing — its own branch) */
+function lineOpensNothing(n: Notice): boolean {
+  if (isAcctNotice(n)) return false
+  const f = LINE_KINDS[kindOf(n)]
+  if (!f) return true
+  if (f === inputLine) return !inpById(n.iid)
+  const po = postOf(n)
+  if (!po) return false
+  const man: any = (PEOPLE as any)[po.who]
+  return !man || !!man.deleted || !!man.special
+}
 /** the page a tap on `n` will open, or null (none, or a kind the table does not know) */
 export function lineOpens(n: Notice, where: LineEntry): string | null {
   if (isAcctNotice(n)) return null
@@ -182,6 +195,13 @@ export function openNotice(n: Notice): void {
      asked BEFORE the squadron is entered, so the tap never moves him to 149 for nothing: entering would close what he had
      open and drop his typing (D2825). The line is read and stays as the record (D1691) */
   if (kindOf(n) === 'sqplan' && !planRow(n)) { markNoticeRead(n.id); notify(); return }
+  /* …AND SO DOES EVERY OTHER LINE THAT WILL OPEN NOTHING (KR's FULL check, the walk's W52 — the fresh Fable's F1, the fresh
+     Opus's F3): an input's line whose input is gone ("Deleted …" lines are all of these), a posting line whose man is
+     gone or a placeholder, a line of a kind this table does not know. Until KR-4 such a tap was refused while a window
+     was open, so nothing was lost; since D2825 entering closes what is open, and a 142 line tapped on 149 moved him to
+     142 and dropped his typing for a tap that showed him only "That input is gone". Asked before the squadron is
+     entered, with the very marks each branch below makes; those branches stay as belts. */
+  if (lineOpensNothing(n)) { markNoticeRead(n.id); if (LINE_KINDS[kindOf(n)] === inputLine) HOOKS.toast('That input is gone'); notify(); return }
   const mine = me()
   const u = sansDueOf(n) && !n.u && mine ? homeOn(mine, todayIso()) : n.u
   const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o)
