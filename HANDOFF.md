@@ -21,7 +21,7 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-s3-bell-next -->
-### CHAT A288 — 5 DEC 26 (Opus 5.5, high) — the bell section's BL3 and BL4: the code reads done and fixed; the re-walk, the sheet and the closing records left
+### CHAT A288 — 5 DEC 26 (Opus 5.5, high) — the bell section's BL3 and BL4: bug-checked (reads, fixes, re-walk, sheet); his answers to V–Y and the join into the batch left
 - **Branch:** `claude/msq-s3-bell-next`, pushed, NO upstream (push by explicit refspec only:
   `git push origin claude/msq-s3-bell-next:claude/msq-s3-bell-next`; never let it track `main`). Worked from its own
   worktree `.claude/worktrees/a288-bl3-bl4` — the main folder is C286's and 287's (on `claude/coord-286`), never switch
@@ -50,20 +50,17 @@ the later merge keeps both (D78).
   `reports.ts` mints its own id where `engine/newid.ts newId('b')` would do; the textarea's `1000` is `BUG_TEXT_MAX`.
   Checks on `1331cc2ef`: the touched files' tests 94 + 36 pass; build; code check clean. The full unit suite NOT yet run
   on it (A283's 1285 files green on `2002a7f94`).
-- **Next, in order:** (1) the re-walk — a fresh Opus walker running now from
-  `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s3-bl3-bl4-rewalk-brief.md` on `D:/wt/a288-dist-1331cc2ef`
-  (R1 the W30 badge, R2 the badge letters + the drawing check, R3 the OIL held box, R4 Help's bell, R5 the plain-user
-  round); its report to the scratchpad `rewalk-report.md` — open its deciding pictures, reproduce any finding;
-  (2) fill the evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4.md` from the reports in
-  `…-reports/` and the re-walk, its `Walk:` line; file the leads (below); (3) the full unit suite under the lock, then
-  push and ask C286 for the join into the batch (PR 826), whose GitHub run is the gate; (4) on his answers to V–Y:
-  build V's words (help.test pins the old ones), any other answer against the build a ruling first; mark D3338 SPENT;
-  [MSQ-S3-BELL]'s text; (5) the closing report to C286 with the `Walk:`, `Rulings:` and reads lines.
-- **Leads to file** (from A283's walk): Undo of a publish leaves the four sign-off boxes empty (same before BL3); W28 —
-  Logout under `?savefail` asks nothing (D2594's question, with [MSQ-PICK-GUARD]); "Report sent — thank you" shows under
-  the "Not saved" band → a third door of [SAVEFAIL-SAVED-NOTE]; Kestrel, 150's first admin by "+ New squadron", pressed
-  Plan for Hunter on 150 and Save: nothing saved and no note; the bug report's number in Help's list is grey (as D3329
-  says). Not walked by anyone: every move between squadrons (no screen moves a man yet).
+- **The bug check is DONE but for his answers:** the re-walk (R1–R5) PASS on `1331cc2ef`, R4c held by its unit test
+  (report `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4-reports/rewalk-a288-report.md`; the host opened the
+  deciding pictures); the sheet `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4.md` filled, its `Walk:` line in
+  §14; the walk ledger's row; the full unit suite on `082378b70` under the lock: 1285 files / 20625 passed, 0 failed.
+  Leads filed: [PUBLISH-UNDO-EMPTIES-SIGNS], [PLAN-PRESS-SILENT], [OIL-FOOT-HYPHEN-BREAK], a third door of
+  [SAVEFAIL-SAVED-NOTE] (Logout under `?savefail` is D2594's, with [MSQ-PICK-GUARD]).
+- **Next, in order:** (1) his answers to V–Y (cards 112–115), relayed by C286 word for word: build V's words
+  (help.test pins the old ones; a fresh Fable has already read V1's), any answer against the build a ruling first
+  (D3339 on, from C286), each fix red first and re-walked; (2) mark D3338 SPENT (DECISIONS.md step 2) and rewrite
+  [MSQ-S3-BELL]'s text (BL3, BL4 done; what is left of the bell section); (3) ask C286 for the join into the batch
+  (PR 826), whose GitHub run is the gate — tell C286 before any join, never join alone; (4) the closing report to C286.
 - **Traps met:** a worktree-isolated chat's helpers lose their shell when they work outside the worktree — start
   helpers with their work inside it; `sed -i` and a backslash typed into a command are refused by the script guard (use
   the file tools); the demo's grants start in December while its week is July (set the page clock to 13 Jul 26); port

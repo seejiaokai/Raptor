@@ -3603,3 +3603,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The opening line named a plain branch switch. The main folder was then the working folder of two other live chats (the coordinator and a builder), on another branch; switching it would have changed their files under them. The new chat made its own worktree on the same branch instead and told the coordinator.
 **Suggested improvement:** In the opening line's branch step, check which live chats share the folder (the session list's working folders) before writing it; where another live chat works there, write "make your own worktree on <branch>" instead of a switch, and say why in one line.
 **Principle:** A handoff instruction that changes a shared working folder must first check who else works in it; giving each continuing chat its own copy of the branch is the default when the folder is shared.
+
+### Observation 1218: Entering a worktree mid-session cut off the shells of readers already working outside it
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A288; four blind code readers were started against a reading copy on another drive, then the host chat entered its own worktree
+**Skill:** New skill candidate: blind-code-read (the read-of-four routine)
+**Type:** open-source
+**Phase/Area:** starting the readers
+
+**Issue:** Once the host session became isolated to its worktree, every shell call by the helpers already running (whose work was in a copy outside it) was refused. Three of four readers could not run a single test and proved their findings by code paths only; the host had to write and run every failing test itself.
+**Suggested improvement:** Set up the host's working copy and enter it BEFORE starting any helper; and give each reader's tests a folder inside the host's worktree, so a later isolation does not take their shell away.
+**Principle:** Change where the host session is allowed to work only before helpers start, never while they run; a helper's working folders should sit inside the host's.

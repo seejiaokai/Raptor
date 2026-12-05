@@ -226,6 +226,9 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MSQ-S2-U2L-LEADS] — what U2L's reads saw outside its fixes: three Undo refusals in words that never say who, "can't be undone" on a Redo, two squadrons' midnight runs read as two runs, a tidiness note (30 Nov 26).
 - [DELETE-TODAY-WORDS] — a Delete posting dated today or earlier says "On <date> the app deletes him automatically…" and then deletes him at once (older; found by chat 244's walk, 4 Dec 26).
 - [SAVEFAIL-SAVED-NOTE] — under `?savefail`, an access Save on Admin → Users says "Saved" under the "Not saved" band (older; chat 244's walk).
+- [PUBLISH-UNDO-EMPTIES-SIGNS] — an Undo of "Publish day" brings the day back unpublished with its four sign-off boxes empty, "4 to sign" (older — the same before BL3; chat A283's walker A, 5 Dec 26).
+- [PLAN-PRESS-SILENT] — a Plan holder of a squadron (Kestrel, 150's first admin by "+ New squadron") pressing Plan for another admin there and Save: nothing saved and no note (chat A283's walker C, 5 Dec 26).
+- [OIL-FOOT-HYPHEN-BREAK] — on a phone the OIL list's foot breaks "sign-off" at its hyphen when the held name is long ("Later: Hunter · 142 signs, and the next sign- / off asks again") (chat A288's re-walk, 5 Dec 26).
 - [ASKCARD-TAP-OUTSIDE] — a question card closes on a press off it as its Cancel (his D3225): BUILT on `claude/msq-s2-u6d-252`; his answers of 4 Dec 26 in (D3286–D3288), F37 fixed and read, the read's two fixes re-walked (chat 276, 4 Dec 26); those two read on his word (D3291) — no fault; the reading R-A answered, as built (D3292); in S2 and the batch; left: his look with the batch.
 - [ASK-WALK-HOLLOW-LW] — the question cards' own walk script read the Leave War posting through a hook the built app does not have, so its "nothing saved" checks there never measured; fix its reader and walk those cases again (found 4 Dec 26, chat 256).
 - [MSQ-S2-FILTER-CLIPPED] — Admin → Users with "Nobody matches." alone: the Filter panel is cut off at the card's foot after "Seat", its ticks out of reach (U4's short page; found by D3004's walk, 1 Dec 26) — fix first, before U5.
@@ -436,6 +439,20 @@ when the DATE is brought to today. **To do:** words for a delete that runs now, 
 **What:** with `?savefail` (D1666), an access change saved on Admin → Users raises the passing note "Saved" while the
 "Not saved" band stands — a failed save told as saved. **To do:** the note follows the save's real outcome; a test with
 the store refusing. **Evidence:** the sheet above, §15 G-2. **5 Dec 26 (chat A282's walk) — a second door, the same fault:** under the switch, Give sign-in on Admin → Users raises "Merlin can sign in now" while the "Not saved" band stands; the build before that night says the same (`raptor-port/docs/handpass/2026-12-05-msq-b1-rest-282.md` §11 W3, picture `judge/new/judge-C25/02-C25j-give-under-switch.png`). The fix covers both notes.
+
+**5 Dec 26 (chat A283's walker B, W28) — a third door:** under `?savefail` a bug report sent from Help raises "Report sent — thank you" while the "Not saved" band stands (`raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4.md` §13). In the same walk Logout under `?savefail` asked nothing — that is D2594's question, with [MSQ-PICK-GUARD].
+
+### [PUBLISH-UNDO-EMPTIES-SIGNS] An Undo of "Publish day" leaves the four sign-off boxes empty (5 Dec 26, chat A283's walker A) — OPEN
+
+**What:** a day signed by four names and published; Undo ("Undo — publishing a day") brings it back unpublished, its boxes reading "— name —" ×4 and "4 to sign" — the signatures are not put back. The same on the build before BL3, so older. Whether a ruling settles it is unchecked (the scheduler's D45: something waiting means sign again). **To do:** search the rulings; if none, a question for him with a picture. **Evidence:** `raptor-port/docs/img/handpass/2026-12-05-msq-s3-bl3-bl4/a/g3-desk/03-lead-thu-after-undo-publish.png` and `…/g3-before-a282/03-lead-thu-after-undo-publish.png`.
+
+### [PLAN-PRESS-SILENT] A Plan press that saves nothing and says nothing (5 Dec 26, chat A283's walker C) — OPEN
+
+**What:** Kestrel, made 150's first admin by "+ New squadron" (so a Plan holder of 150), pressed Plan for Hunter on 150's Users and Save: no "Saved", no refusal note, nothing changed. A Plan holder never passes Plan on (D2211), so the refusal may be right — but a press that does nothing must say why. **To do:** reproduce; the refusal's words drawn first if new (D1625). **Evidence:** the walker's report, `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4-reports/walk-c-report.md` (no picture of that press).
+
+### [OIL-FOOT-HYPHEN-BREAK] The OIL list's foot breaks "sign-off" at its hyphen on a phone (5 Dec 26, chat A288's re-walk) — OPEN
+
+**What:** with a longer held name ("Hunter · 142", or a long callsign of the squadron's own) the phone's OIL list foot reads "Later: Hunter · 142 signs, and the next sign-" then "off asks again". **To do:** keep "sign-off" whole (no break at its hyphen), a picture before and after. **Evidence:** `raptor-port/docs/img/handpass/2026-12-05-msq-s3-bl3-bl4/r/r3/16-R3p-plan-list.png`.
 
 ### [ASKCARD-TAP-OUTSIDE] Does a question card close on a tap elsewhere in its sheet? **ANSWERED 5 Dec 26, his D3225: yes — to build** (a click or tap off the card closes it as its Cancel; a tap that lands on another control presses nothing — the agent's reading, told him at the build). (4 Dec 26, chat 244's walk — walker D; reproduced by chat 246) — OPEN, a question for him
 
