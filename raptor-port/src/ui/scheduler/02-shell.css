@@ -126,6 +126,10 @@
    looks pressable: the two .abtn rules above sit later in this sheet at the same weight and gave it the pointing hand and
    a hover edge (the walk of 5 Dec 26, chat A283, W30). Named by its tag so it outweighs them; its resting edge kept. */
 span.rolechip{cursor:default}
+/* One badge, one set of letters: a <button> takes the app's button font list (00-foundation-login.css), a <span> the
+   page's, which adds system-ui — so "HUNTER · VIEW ONLY" drew in another typeface than "HUNTER · ADMIN" (SF against
+   Helvetica on his iPhone) and 8px narrower than its drawing (the drawing check of 5 Dec 26, chat A283, e8-d-badge-r). */
+span.rolechip{font-family:'Inter Tight',sans-serif}
 span.rolechip:hover{border-color:var(--edge)}
 span.rolechip.admin:hover{border-color:rgba(59,198,232,.5)}
 span.rolechip.viewonly:hover{border-color:transparent}

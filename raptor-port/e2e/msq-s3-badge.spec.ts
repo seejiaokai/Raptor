@@ -55,6 +55,28 @@ test.describe('the name badge where he can only look (BL3)', () => {
     expect(rest.cursor).toBe('pointer')
   })
 
+  /* One badge, one set of letters (the drawing check of 5 Dec 26, chat A283 walker C, e8-d-badge-r): the badge is a
+     <button> where he may switch and a <span> where he only views or is a member, and the browser gives a button the
+     app's button font list ("Inter Tight", sans-serif) but a span the page's ("Inter Tight", system-ui, sans-serif) —
+     so on his iPhone "HUNTER · ADMIN" drew in one typeface and "HUNTER · VIEW ONLY" in another, 8px narrower than its
+     drawing on the PC. Whatever the element, the badge's letters are the button's. */
+  test('the badge keeps one set of letters, button or span (Admin, View only, Member)', async ({ page }) => {
+    await signIn(page, 'ad', 'a')
+    await page.evaluate(() => {
+      const real = document.getElementById('roleBadge')!
+      const s = document.createElement('span')
+      s.id = 'voBadge'
+      s.className = 'abtn rolechip viewonly'
+      s.textContent = 'Hunter · View only'
+      real.parentElement!.insertBefore(s, real)
+    })
+    const font = (sel: string) => page.evaluate(s => getComputedStyle(document.querySelector(s) as HTMLElement).fontFamily, sel)
+    const admin = await font('#roleBadge')
+    expect(await font('#voBadge'), 'View only takes the Admin badge\'s letters').toBe(admin)
+    await signIn(page, 'us', 'us')
+    expect(await font('#roleBadge'), 'a member\'s label takes the Admin badge\'s letters').toBe(admin)
+  })
+
   test('a member\'s own label, inert, does not look pressable either', async ({ page }) => {
     await signIn(page, 'us', 'us')
     const { rest, hover } = await restAndHover(page, '#roleBadge')
