@@ -15,6 +15,7 @@ import { bringRowOnScreen, rowOnScreen } from './onscreen'
 import { INPUTS, inputLines, inputsListed, inpLabel, inpKindTag, isLateInput, lateNote, isSansAvail, sansLetters, baseYear, dateOrd, nowStamp, idsOf, facesOf, remarksShown, typeMatches, typeFilterLabel, typeGroup } from '../engine/inputs'
 import { OilConfirm } from './OilConfirm'
 import { useGuardWork } from './guard'
+import { useSquadronChanged } from './squadronchange'
 import { PEOPLE } from '../engine/people'
 import { hhmm } from '../engine/time'
 import { HOOKS } from '../engine/hooks'
@@ -315,6 +316,16 @@ export function InputsPage() {
     pinWas.current = pinSqn
     clearInpReveal(); setPinned([])
   }, [pinSqn])
+  /* …AND THE PAGE OPENS AS IT WOULD FRESH ON THE NEW SQUADRON (his D3316, 5 Dec 26 "each sqn is separated"; D3318's A: yes
+     as drawn, A1 — docs/mock/2026-12-05-switch-clears-pages/ pictures 4 and 8): Person back to its opening choice, every
+     type, no search, the dates the new squadron's own look-ahead — on the List and the Calendar, which share these boxes.
+     The tab he is on stays (D3318). The phone's Filters panel, the dates' calendar and the "Default window" editor shut
+     with it, as a fresh page has them: the editor's Save writes the squadron the page shows NOW, so 142's draft left open
+     would have been saved as 149's (found reading the page, 5 Dec 26). Never kept per squadron (D3317). */
+  if (useSquadronChanged(pinSqn)) {
+    setMemberPerson(canEditOwn() ? EVERYONE : (me() ?? '')); setMemberType('all'); setMemberSearch('')
+    setRange(initialRange()); setLookEdit(false); setCalOpen(false); setFiltersOpen(false)
+  }
 
   /* SCROLL THE NEW ROW INTO VIEW (owner — "once an input is made, the view
      will snap to the input u just made"). The row pins to the top and is lit;

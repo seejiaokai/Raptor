@@ -1,5 +1,15 @@
 # The file map — where each source file lives and what it does
 
+5 Dec 26 on `claude/squadron-switch-filter-clear-0b5a3c` (chat A284 — [USERS-SWITCH-CLEARS-FILTER], the other pages, his
+D3316–D3318). **New:** `src/ui/squadronchange.ts` (`useSquadronChanged` — true in the one draw where the squadron a page
+shows differs from the one it last drew, the caller clearing its own filter and search in that draw), the test
+`src/ui/msq-switch-clears-pages.test.tsx` (Inputs, Quals, Logic, Balances and the week's search boxes at a change of
+squadron; what stays — the tabs, Days taken, a re-draw on one squadron; "No WSOs in 150"). **Changed:**
+`src/ui/InputsPage.tsx` (Person, Type, search and the dates reset at a change; the Filters panel, the dates' calendar and
+the "Default window" editor shut), `src/ui/QualsPage.tsx` (the filter box empties; `qualsGrpRow` says "No WSOs in 150"
+on an empty tab), `src/ui/LogicPage.tsx` (search and Filter back to All), `src/leavewar/ui/BalancesPage.tsx` ("Find a
+person" emptied and folded), `src/ui/Shell.tsx` (the three week search boxes wiped at a change of the squadron picked).
+
 4 Dec 26 on `claude/squadron-switch-filter-clear-0b5a3c` (chat A278 — [USERS-SWITCH-CLEARS-FILTER], his D3293).
 **New:** `docs/mock/2026-12-04-users-switch-clears/` — `sw-draw.mjs` (Admin → Users ticked and searched on 142, 149
 picked: today and the proposal, phone and desktop; `SW_AFTER=1` checks the built pick clears both), `sw-lib.mjs` (its

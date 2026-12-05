@@ -33,6 +33,7 @@ import {
 import { puckHtml } from '../sync'
 import { wirePinch } from '../../ui/pinchzoom'
 import { fixedOrigin } from '../../ui/kbscroll'
+import { useSquadronChanged } from '../../ui/squadronchange'
 import { askLw, setBalancesUp } from './lwnav'
 import { LW_ZOOM_MAX, roundZoom } from './lwzoom'
 import { rowInWindow } from './rowinwindow'
@@ -507,6 +508,12 @@ export function BalancesPage() {
   const [view, setView] = useState<'bal' | 'taken'>('bal')
   const [q, setQ] = useState('')
   const [searching, setSearching] = useState(false)
+  /* A CHANGE OF THE SQUADRON THE WAR SHOWS EMPTIES "FIND A PERSON" (his D3316, 5 Dec 26 "each sqn is separated"; D3318's
+     D: yes as drawn — docs/mock/2026-12-05-switch-clears-pages/ pictures 23 and 26): the box empties and, on a phone, folds
+     away, as the magnifier pressed again does. Balances / Days taken stays as he left it (D3318's F: a way of looking,
+     not a filter). The page is not remounted when the war's world is swapped for another squadron's, so the squadron is
+     read here. Never kept per squadron (D3317). */
+  if (useSquadronChanged(worldUnit())) { setQ(''); setSearching(false) }
   const [grades, setGrades] = useState(false)
   const [pick, setPick] = useState<{ pid: string; el: HTMLElement } | null>(null)
   const gradesBtn = useRef<HTMLButtonElement | null>(null)

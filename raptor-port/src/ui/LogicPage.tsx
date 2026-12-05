@@ -12,6 +12,8 @@ import { WARN, validate, lgFired } from '../engine/validate'
 import { HOOKS } from '../engine/hooks'
 import { setLgEdit, lgCanEdit, canEditSched, LGEDIT } from '../state/auth'
 import { useGuardCloses } from './guard'
+import { useSquadronChanged } from './squadronchange'
+import { pageUnit } from '../state/perms'
 import { openWinFor } from '../state/cutoff'
 import { esc } from '../state/view'
 import { notify } from '../state/store'
@@ -183,6 +185,8 @@ export function LogicPage() {
   const [LGQ, setLGQ] = useState('')
   const [LGF, setLGF] = useState<LgFilter>('all')
   const [menu, setMenu] = useState(false)
+  /* the squadron picked changed: the search and the Filter go, as a fresh page (his D3316, D3317; D3318's C — ui/squadronchange.ts) */
+  if (useSquadronChanged(pageUnit('schedule'))) { setLGQ(''); setLGF('all'); setMenu(false) }
   const bodyRef = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
   const fBtnRef = useRef<HTMLButtonElement>(null)

@@ -12,6 +12,7 @@ import { validate } from '../engine/validate'
 import { HOOKS } from '../engine/hooks'
 import { isAdmin, mayEditQualsOf, mayManageRoster, mayRenameCallsign, mayTickManagement, mayTickScheduler, pageUnit } from '../state/perms'
 import { rosterOf, rosterToday } from '../engine/roster'
+import { unitById } from '../state/units'
 import { catsFor, CALLSIGN_LABEL } from '../state/roster-add'
 import './postout.css'
 import { openAdminUsers } from './adminopen'
@@ -206,8 +207,17 @@ function qualsHead(cols: any[], qSeatView: string, qSort: any, qualsEdit: boolea
    It lives in the LIVE table only and scrolls away with its rows — it is
    deliberately NOT in the frozen mirror (owner, 30 Aug 26 — "there isn't a need
    to freeze this bar"); only the column headers freeze. */
-function qualsGrpRow(qSeatView: string, n: number, colsLen: number) {
+/* A TAB NOBODY IN THE SQUADRON STANDS IN SAYS SO, never a blank table (his D3318, 5 Dec 26 — "Fable's way": the tab is
+   kept at a change of squadron, so 149's WSOs may be nobody — "No WSOs in 149"): the heading row's own place and look,
+   in plain words, the squadron by its bare number (D58). Only with the filter box empty — a search that finds nobody
+   keeps "Assigned WSOs · 0", the box above saying why. */
+const QUALS_NOBODY: Record<string, string> = { FCP: 'No pilots', RCP: 'No WSOs', GND: 'No personnel', ALL: 'No one' }
+function qualsGrpRow(qSeatView: string, n: number, colsLen: number, qSearch = '') {
   const grp = qSeatView === 'FCP' ? 'Assigned pilots' : qSeatView === 'RCP' ? 'Assigned WSOs' : qSeatView === 'GND' ? 'Personnel (ground crew)' : 'Assigned aircrew'
+  if (n === 0 && !qSearch) {
+    const u = qualsPageUnit()
+    return `<tr class="grp"><td colspan="${5 + colsLen}" data-testid="quals-nobody">${QUALS_NOBODY[qSeatView] ?? 'No one'} in ${esc(unitById(u)?.num ?? u)}</td></tr>`
+  }
   return `<tr class="grp"><td colspan="${5 + colsLen}">${grp} · ${n}</td></tr>`
 }
 
@@ -294,7 +304,7 @@ function qualsTable(cols: any[], qSeatView: string, qSort: any, qEditing: boolea
     return `<tr class="${trRo.trim()}"><td class="qname" data-person="${id}" title="${esc(p.name || '')}">${cs}</td><td class="qinitc">${init}</td><td class="qfltc">${flt}</td><td>${lvl}</td>${cells}<td style="text-align:left;color:var(--ink-3)">${LEVELNAME[p.q]}</td></tr>`
   }).join('')
   return qualsHead(cols, qSeatView, qSort, qualsEdit, armDel)
-    + `<tbody>${qualsGrpRow(qSeatView, ids.length, cols.length)}${rows}</tbody>`
+    + `<tbody>${qualsGrpRow(qSeatView, ids.length, cols.length, qSearch)}${rows}</tbody>`
 }
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the table, its frozen heading row, the pinch and the column drag share one set of refs and the order their effects run in (the pinned row measured after the pinch lets go, the landing flash after the reorder); split, that order would move on a page tuned frame by frame on his iPhone
@@ -511,7 +521,11 @@ export function QualsPage() {
      keeps its words: that is the `qualsnew` row's to refuse. */
   const qualsSqn = qualsPageUnit()
   const [wordsSqn, setWordsSqn] = useState(qualsSqn)
-  if (wordsSqn !== qualsSqn) { setWordsSqn(qualsSqn); if (!canEditQuals()) setNewQual('') }
+  /* …AND THE FILTER BOX EMPTIES WITH THEM (his D3316, 5 Dec 26 "each sqn is separated"; D3318's B: yes as drawn —
+     docs/mock/2026-12-05-switch-clears-pages/ pictures 11 and 14), so the new squadron opens whole. Pilots / WSOs /
+     Personnel / All stays where he left it (D3318's G, "tab kept" — never back to Pilots, never remembered per squadron);
+     a tab nobody in the new squadron stands in says so in plain words (qualsGrpRow). Never kept per squadron (D3317). */
+  if (wordsSqn !== qualsSqn) { setWordsSqn(qualsSqn); if (!canEditQuals()) setNewQual(''); setQSearch('') }
   /* THE TABLE IS DRAWN AGAIN ONLY WHEN WHAT IT SHOWS CHANGED ([KEYBOARD-SCROLL] walker A's A12, 19 Oct 26): React sets a
      `dangerouslySetInnerHTML` again whenever its OBJECT is a new one — not only when the markup differs (probed on the built
      app: the same 48,350 characters set again) — so every repaint of the page, the pinned heading coming and going as

@@ -10,7 +10,7 @@ import { PEOPLE } from '../engine/people'
 import { CURWEEK } from '../engine/waves'
 import { weekWindow } from './weeknav'
 import { CalIcon, XlsIcon, PdfIcon, HistIcon, HlIcon, SrchIcon } from './icons'
-import { isAdmin, me, mayViewAsMember, viewOnlyPick } from '../state/perms'
+import { isAdmin, me, mayViewAsMember, pageUnit, viewOnlyPick } from '../state/perms'
 import { toggleChanges } from './changesopen'
 import { weekNew } from './changesmodel'
 import { CHGWIN } from '../state/view'
@@ -98,6 +98,19 @@ export function Shell() {
   const uv = useUndoVersion()
   /* the Tracker's own history repaints the pair on its page (ui/topbits.tsx) */
   const tuv = useTrackerUndoVersion()
+  /* THE WEEK'S SEARCH BOXES EMPTY WHEN THE SQUADRON PICKED CHANGES (his D3316, 5 Dec 26 "each sqn is separated"; D3318's E:
+     yes as drawn, "words and all" — docs/mock/2026-12-05-switch-clears-pages/): the search itself already goes at every
+     change (state/store.ts enterWeek → clearOtherHL), but the three boxes — Edit Schedule's, View-only Sched's, the
+     board's — are uncontrolled, so the typed words stayed with nothing lit. Wiped here, where every page's change of
+     squadron passes, as a blank click wipes them (ui/interactions.ts). A box not mounted now opens empty anyway.
+     Never kept per squadron (D3317). */
+  const searchSqn = pageUnit('schedule')
+  const searchWas = useRef(searchSqn)
+  useLayoutEffect(() => {
+    if (searchWas.current === searchSqn) return
+    searchWas.current = searchSqn
+    document.querySelectorAll<HTMLInputElement>('#searchV,#searchE,#searchB').forEach(el => { el.value = '' })
+  }, [searchSqn])
   /* the current page IS view.CURPAGE — the reference's global, one source of
      truth. A nav click writes it and notifies; this component re-reads it on
      every store tick, so no parallel React state is needed. */
