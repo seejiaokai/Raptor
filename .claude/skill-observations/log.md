@@ -3733,3 +3733,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The drawing step ran before the wording step, so the picture showed placeholder words. The owner's answer covered the design but could not cover the words, and a second round was needed for one sentence.
 **Suggested improvement:** in the mock-up guide's steps, when the proposed screen holds new words a person reads, run the wording step (draft, then the fresh review) before the picture is drawn, so one card settles both; mark words "draft" only when the question itself is about the words.
 **Principle:** put a question to the decider once, with everything it will show already in its final form.
+
+### Observation 1223: Joining a branch that carries deliberately-failing tests into a shared batch — mark them expected-to-fail by title
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A285, the guard rail's three finished steps joined into the multi-squadron batch before the step that turns its 58 red-first tests green
+**Skill:** New skill candidate: joining-red-first-work
+**Type:** open-source
+**Phase/Area:** joining work-in-progress into a shared branch whose checks must stay green
+
+**Issue:** A section branch held 58 tests written failing-first, red until a later step. An earlier agreement kept the branch out of the shared batch until that step, so its finished steps sat unjoined for days; a later ruling ordered the join first, which would have turned the shared pull request's checks red.
+**Suggested improvement:** when red-first tests must travel into a shared branch early, run their file, take the exact list of failing titles from the test runner's own report, and mark exactly those as expected-to-fail (each must still fail, or the run goes red); the step that converts a case removes its title from the list, and the list is empty when the work ends. Never skip or exclude the file.
+**Principle:** a failing-first test can travel ahead of its fix if it is inverted, not silenced: the suite then still proves it fails, and proves it the moment it stops failing.
