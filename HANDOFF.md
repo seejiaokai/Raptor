@@ -22,47 +22,49 @@ the later merge keeps both (D78).
 ## Now
 
 <!-- now:claude/msq-s3-bell-next -->
-### CHAT A289 — 5 DEC 26 (Opus 5.5, high) — the bell section's BL3/BL4 closed: D3339 (Help's line) built red first and pictured, JOINED into the batch with `main` brought in; PR 826 GREEN on `1dde21b51`; his D3343 reads run, the join's faults set right on this branch, to join after A291
+### CHAT A289 — 5 DEC 26 (Opus 5.5, high) — the bell section: D3339 built and JOINED; `main` brought into the batch; his D3343 reads run and the coordinator lines set right; PR 826 GREEN on `c79d2895d` — HANDED OFF at 74% full; next: BL2 and BL5 — verify before use
 - **Branch:** `claude/msq-s3-bell-next`, pushed, NO upstream (push by explicit refspec only:
-  `git push origin claude/msq-s3-bell-next:claude/msq-s3-bell-next`; never let it track `main`). Worked from the worktree
-  `.claude/worktrees/msq-s3-bell-next-cfd085` (its `raptor-port/node_modules` a junction to the main folder's, through
-  A288's); the main folder is C286's, never switch it. It holds A283's BL3 `2002a7f94`, BL4 `ba9535430`, A288's badge
-  fix, read fixes and records, then A289's `b688ac133` (D3339); brought level with the batch at `1dde21b51` (so it holds
-  `main` to `af3475491`). No coordinator since his D3351: chats agree joins among themselves.
-- **Done this chat:** (1) PR 826's run on `4b6269fbc` (A288's join) read: every check green — told C286. (2) **D3339 BUILT**
-  red first: Help's line above the bug-report form reads "Spotted something wrong, or something that could work better?
-  Only the master admins see your report." (`raptor-port/src/ui/HelpPage.tsx`; `help.test.tsx` held the old words and now
-  names D3339); the comment in `ui/html.ts` and `ui-contracts.md`, which quoted the old line, brought true. Tier NONE
-  (words only) with the LOOK pictures A288 named: desktop and phone, member and master admin, the line inside its card
-  (`raptor-port/docs/img/handpass/2026-12-05-a289-d3339-look/`, script `scripts/handpass/a289/a289-help-look.mjs`, 4 PASS, 0
-  errors); the sheet `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4.md` §15; [MSQ-S3-BELL] and D3339's full row marked
-  built. Checks: the two Help test files 36/36, build, code check, docsize, rulecheck — all pass. The full unit suite not
-  run on it (a words change; GitHub's run of PR 826 is the full check once joined).
-- **The join, DONE on C286's go:** `claude/msq-b1-screens-135` fast-forwarded `4b6269fbc` → `46c9a1d85` (D3339 + `main`
-  `9aff0ae56`, 896 and 905), then `8f2f1833a` (`main` 907, 908 — D3351, D3352) and `1dde21b51` (`main` 909 — D3353–D3355),
-  each time `main` moved under the run; all pushed by explicit refspec from a local branch, no force. PR 826 on `1dde21b51`:
-  25 checks pass, MERGEABLE; Vercel refused at its daily limit (D2906; D3355: Vercel builds `main` only). Settled by hand:
-  OUTSTANDING.md (the batch's items, then main's [TRAFFIC-DRAG] and updated [TRAFFIC-WIN-LEADS]); DECISIONS-ARCHIVE.md
-  (one "Moved 5 Dec 26" heading); docsize.mjs (scheduler.md 141000 kept, the joined page 140,784 bytes; how-we-work.md
-  46600 → 46750, D3354's one-off +150 carried, the joined page 46,722); how-we-work.md's coordinator lines — `main`'s
-  D3351/D3352 wording, the batch's D2849, D2893 on the title line, the restarted-coordinator part (D2997) its own bullet
-  citing D3351. Chat 287 has no more merges planned. **The batch is A291's to join next** (the guard rail, A285's
-  successor): message it before any further push to the batch.
-- **The blind reads, on his D3343 (spent):** Astra and a fresh Opus read the joined coordinator lines (reports
-  `raptor-port/docs/superpowers/briefs/2026-12-05-a289-coordinator-lines-read-{astra,opus}.md`). The join's faults set right
-  on THIS branch (`de07aad7f`), not yet in the batch: the title line back to `main`'s [D3321, D3351], D2849 and D2893 replaced
-  by D3321 as its row asked; the restarted-coordinator line ("builds nothing and starts no chat", the archive clause's
-  subject "that chat", D2997 on the self-handoff only, its row narrowed). What `main`'s own shortening dropped and four batch
-  lines still speaking of a standing coordinator: filed as [COORD-LINES-SHORTENED], his word on the page's room first.
-  **Next for this branch:** after A291's join lands green, bring the batch into this branch, then join it (message A291).
-- **His rulings:** D3339–D3342 recorded by A288 (D3340–D3342 the readings built, his now); D3343 by A289 (the reads, spent).
-- **Left of [MSQ-S3-BELL]:** BL2 (Admin → Display, its unsaved-colour piece waiting on the one question the census §3
-  names) and BL5 (the browser tests and drawing checks, the bell's part list owed first) — the item's text in
-  `OUTSTANDING.md`. Leads A288 filed: [PUBLISH-UNDO-EMPTIES-SIGNS], [PLAN-PRESS-SILENT], [OIL-FOOT-HYPHEN-BREAK],
-  [SAVEFAIL-SAVED-NOTE]'s third door.
-- **Traps met:** a background `npm run lint:changed` here takes about five minutes (it reads every file changed against
-  `main`); the walk library `scripts/handpass/a283/a283-lib.mjs` serves a built folder inside the test browser
-  (`--dist <folder>`), so no preview port is needed — 4173 and 4191 are held by other chats.
+  `git push origin claude/msq-s3-bell-next:claude/msq-s3-bell-next`; never let it track `main`). Level with the batch
+  `claude/msq-b1-screens-135` at `c79d2895d` (PR 826 green there: 25 pass, MERGEABLE, Vercel refused at its daily limit —
+  D3355: Vercel builds `main` only), which holds `main` to `af3475491` and A291's guard rail join. Worked from the worktree
+  `.claude/worktrees/msq-s3-bell-next-cfd085` (released at hand-off; its `raptor-port/node_modules` a junction through A288's
+  to the main folder's). Never switch the main folder. No coordinator since his D3351 (and D3352): message the chats
+  that touch a shared branch or file before a join.
+- **Done this chat:** (1) **D3339 BUILT** red first — Help's line above the bug-report form reads "Spotted something wrong,
+  or something that could work better? Only the master admins see your report." (`ui/HelpPage.tsx`, held by
+  `help.test.tsx` naming D3339; `ui/html.ts` comment and `ui-contracts.md` brought true); tier NONE with LOOK pictures
+  (`raptor-port/docs/img/handpass/2026-12-05-a289-d3339-look/`, the sheet `…/handpass/2026-12-05-msq-s3-bl3-bl4.md` §15).
+  (2) **Joined into the batch** on C286's go, with `main` brought in three times as it moved (896, 905, 907, 908, 909 —
+  D3351–D3355); settled by hand: OUTSTANDING ([TRAFFIC-DRAG], [TRAFFIC-WIN-LEADS] seven faults), DECISIONS-ARCHIVE (one
+  "Moved 5 Dec 26" heading), docsize.mjs limits, the general rulings page's coordinator lines. (3) **His D3343 (spent):**
+  Astra and a fresh Opus read those joined lines blind (`raptor-port/docs/superpowers/briefs/2026-12-05-a289-coordinator-lines-read-{brief,astra,opus}.md`);
+  the join's faults set right — the title line back to `main`'s [D3321, D3351], D2849 and D2893 replaced by D3321 as its
+  row asked, the restarted-coordinator line ("builds nothing and starts no chat", "once that chat has handed off", D2997
+  on the self-handoff only, its row narrowed). (4) After A291's guard rail join landed green (`42394b9b2`), the batch was
+  brought into this branch and this branch joined again (`c79d2895d`, notes only), green.
+- **Filed for his word:** [COORD-LINES-SHORTENED] — what `main`'s shortening of the coordinator lines dropped (D1744's
+  two named numbers, D3351's and D3352's detail, a restarted coordinator's duties) and four batch lines still speaking of a
+  standing coordinator; restating them needs about 700 bytes on a page at its hard limit (46,850 on the batch).
+- **His rulings:** D3339–D3342 recorded by A288; D3343 by A289 (the reads, spent). Ruling numbers now go past D3357
+  (A291's D3357 is on `claude/msq-s1-guard-6ae5e1`); skill notes past 1232 (A289's note is 1232, renumbered from 1223 at
+  the merge; the batch holds A285's 1223 and A291's 1224) — check every branch before taking one.
+- **Next, in order:** (1) read `OUTSTANDING.md` [MSQ-S3-BELL] and the census `raptor-port/docs/superpowers/briefs/2026-12-05-msq-b1-census.md`
+  §3 — BL2 (Admin → Display, "Squadron colours") has one question open for him (an unsaved colour change at a pick, D2825
+  against D2731 Q4) before its unsaved-colour piece; the rest of BL2 is ready to build; (2) BL5 — the bell's part list for
+  the drawing check first (`raptor-port/scripts/drawcheck/specs/` has none), then the browser tests; (3) before any join
+  into the batch, message A291's successor (the guard rail) and chat 293 ([PAGES-FOLLOWS-MAIN], pull request 910, which will
+  message before merging into `main`).
+- **Traps met:** `main` moved three times under one catch-up — each made PR 826 CONFLICTING and GitHub ran no checks;
+  read `mergeable` before waiting on a run, and ignore Vercel's daily-limit refusal in a wait loop (skill note 1232); a
+  background `npm run lint:changed` takes about five minutes, `docsize` over ten while another chat runs the full suite;
+  the walk library `scripts/handpass/a283/a283-lib.mjs` serves a built folder inside the test browser (`--dist <folder>`),
+  so no preview port is needed.
+- **Successor: chat A295** (or the next free number — 291 to 294 are taken or being taken by the guard rail's and
+  [PAGES-FOLLOWS-MAIN]'s chats). **Opening line:** "This is chat A295, continuing chat A289's bell section
+  ([MSQ-S3-BELL]: BL2 and BL5). Check with get_session that you are Opus 5.5, high thinking. git fetch origin; make your own
+  worktree on claude/msq-s3-bell-next (no upstream; push only by explicit refspec; never let it track main; never switch
+  the main folder). Read HANDOFF.md, chat A289's block first, and do its 'Next, in order'. No coordinator (D3351): message
+  the guard rail chat and chat 293 before touching the batch."
 <!-- /now -->
 <!-- now:claude/msq-b1-rest-282 -->
 ### CHAT A282 — THE NIGHT OF 5 DEC 26 (Fable 5.2, high; `/overnight 12`, his message names the work; started 00:44 MPST) — the multi-squadron batch's overnight builder: CLOSED 06:35: the census done, two jobs built and their one FULL check closed, the questions on his page, nothing merged — a handoff; verify before use
