@@ -1,0 +1,182 @@
+# THE GITHUB LINK AND EACH JOB'S PREVIEW LINK — his D3353, D3355, D3356 (5 Dec 26), [PAGES-FOLLOWS-MAIN].
+#
+# GitHub Pages serves the `gh-pages` branch (Settings → Pages: "Deploy from a branch", gh-pages, the root):
+#   - https://seejiaokai.github.io/Raptor/            the main GitHub link: `main`, rebuilt after every merge whose own
+#                                                       checks (deploy.yml, "Deploy to GitHub Pages") passed;
+#   - https://seejiaokai.github.io/Raptor/pr/<number>/ one preview link per open pull request, rebuilt on each push to
+#                                                       it, removed when it closes — each keeping its own saved data on
+#                                                       the phone (VITE_DATA_SPACE, src/storage/dataspace.ts).
+# Vercel builds `main` only (D3355, raptor-port/scripts/vercel-ignore.mjs). Every link a chat sends him for a look is one
+# of these (D3356). raptor-port/scripts/pages-publish.mjs does the publishing — each run touches only its own place on
+# the branch, so a preview never wipes the main link or another preview. A chat never pushes gh-pages by hand any more.
+#
+# A preview is built as soon as the pull request's code builds — it does not wait for the tests, so he can look while
+# they run; the link is sent to him only once the job is ready for his look (shipping rule). A pull request that changes
+# only notes builds no preview: there is nothing new to look at. The main link waits for main's own checks: a merge that
+# turns main red is not published.
+name: GitHub link and previews
+
+on:
+  workflow_run:
+    workflows: ['Deploy to GitHub Pages']
+    types: [completed]
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    # the same notes-only list as deploy.yml's push trigger: nothing under these reaches the built app
+    paths-ignore:
+      - '**.md'
+      - '.claude/**'
+      - '.impeccable/**'
+      - 'raptor-port/scripts/docsize*.mjs'
+      - 'raptor-port/scripts/backlog-archive.mjs'
+      - 'raptor-port/scripts/records-merge*'
+      - '.github/workflows/docs-guard.yml'
+  # rebuild the main link by hand (Actions → "GitHub link and previews" → Run workflow)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  main-link:
+    name: the main GitHub link
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'workflow_run'
+          && github.event.workflow_run.conclusion == 'success'
+          && github.event.workflow_run.event == 'push'
+          && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    # one at a time; a newer merge's run waiting replaces an older one waiting (the newest main wins)
+    concurrency:
+      group: ghlink-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'main' }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/raptor-port/docs/img/
+            !/raptor-port/docs/handpass/
+            !/raptor-port/docs/mock/
+            !/raptor-port/scripts/handpass/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: raptor-port/package-lock.json
+      - name: Install
+        working-directory: raptor-port
+        run: npm ci
+      - name: Build for the main GitHub link
+        working-directory: raptor-port
+        run: npm run build -- --base /Raptor/
+      - name: Publish at the root, keeping every preview
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          node raptor-port/scripts/pages-publish.mjs --slot main --dist raptor-port/dist \
+            --remote "https://github.com/$REPO.git" --message "The main GitHub link: main at ${SHA:0:9}"
+          echo "The main GitHub link: https://seejiaokai.github.io/Raptor/ (main at ${SHA:0:9})" >> "$GITHUB_STEP_SUMMARY"
+
+  preview:
+    name: this pull request's preview link
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.action != 'closed'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    # a newer push to the same pull request cancels the older preview build
+    concurrency:
+      group: ghlink-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # the branch as pushed — what the walk drove — not GitHub's trial merge with main
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/raptor-port/docs/img/
+            !/raptor-port/docs/handpass/
+            !/raptor-port/docs/mock/
+            !/raptor-port/scripts/handpass/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: raptor-port/package-lock.json
+      - name: Install
+        working-directory: raptor-port
+        run: npm ci
+      - name: Build the preview, with saved data of its own
+        working-directory: raptor-port
+        env:
+          VITE_DATA_SPACE: pr-${{ github.event.pull_request.number }}
+        run: npm run build -- --base /Raptor/pr/${{ github.event.pull_request.number }}/
+      - name: Publish under pr/<number>/
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --dist raptor-port/dist \
+            --remote "https://github.com/$REPO.git" --message "Preview of pull request $PR at ${SHA:0:9}"
+          echo "Preview link: https://seejiaokai.github.io/Raptor/pr/$PR/ (at ${SHA:0:9})" >> "$GITHUB_STEP_SUMMARY"
+
+  remove-preview:
+    name: take this pull request's preview down
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.action == 'closed'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: ghlink-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raptor-port/scripts/pages-publish.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Remove pr/<number>/
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --remove \
+            --remote "https://github.com/$REPO.git" --message "Pull request $PR closed: its preview taken down"
