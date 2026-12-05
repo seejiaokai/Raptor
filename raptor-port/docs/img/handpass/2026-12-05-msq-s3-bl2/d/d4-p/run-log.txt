@@ -1,0 +1,27 @@
+v2 · lot d4-p · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\d\d4-p · 2026-12-05T17:27:09.503Z
+  signed in ad 
+  world {"hunter149":["Saved"]}
+  signed in ad2 
+  hunter 149 saved green in the ordinary tab rgb(54, 212, 54)
+  signed in ad2 
+  [PASS] C39.1 ad2: slide 149, Save under ?savefail — EXPECTED the "Not saved" band with Retry under the top bar, nothing covered :: {"band":"Not saved — keep this page openRetry","geo":{"text":"Not saved — keep this page openRetry","top":48,"bottom":84,"w":402,"vw":402,"barRef":0,"controls":[["display-hue",{"top":338,"covered":false}],["display-light",{"top":397,"covered":false}],["display-save",{"top":436,"covered":false}],["display-reset",{"top":436,"covered":false}]]},"notes":[]}
+  [RECORD] C39.2 ad2: what the row shows after the failed Save :: {"saveState":{"lit":false},"resetState":{"lit":true},"focus":"BODY","boxBefore":"rgb(54, 212, 54)","boxNow":"rgb(62, 163, 214)","swatchNow":"rgb(62, 163, 214)","open":"149"}
+  [RECORD] C39.3 ad2: the real bell after the failed Save :: {"show":[["142","on","rgb(242, 140, 40)"],["149","on","rgb(62, 163, 214)"]]}
+  [RECORD] C39.4 Hunter: a second squadron (142) saved meanwhile :: {"band":"Not saved — keep this page openRetry","st":{"open":"142","hue":{"v":280,"min":0,"max":359},"light":{"v":71,"min":71,"max":88},"save":{"lit":false},"reset":{"lit":true},"focus":"BODY"},"rows":[["142","open","rgb(203, 116, 247)","rgb(203, 116, 247)"],["149","","rgb(62, 163, 214)","rgb(62, 163, 214)"]],"notes":[]}
+  [RECORD] C39.6 Hunter: Reset pressed on a SAVED colour under ?savefail ("kept at once" is a write) :: {"savedGreenWas":"rgb(54, 212, 54)","band":"Not saved — keep this page openRetry","st":{"open":"149","hue":{"v":46,"min":0,"max":359},"light":{"v":52,"min":44,"max":88},"save":{"lit":false},"reset":{"lit":false},"focus":"BODY"},"rows":[["142","","rgb(203, 116, 247)","rgb(203, 116, 247)"],["149","open","rgb(212, 175, 55)","rgb(212, 175, 55)"]],"notes":[],"bell":[["142","on","rgb(203, 116, 247)"],["
+  [PASS] C39.7 Hunter: the squadron pick 149 while "Not saved" is up — EXPECTED refused until Retry, with the grey "Blocked:" note :: {"bandUpBefore":"Not saved — keep this page openRetry","pressedPick":true,"picked":"142","where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"band":"Not saved — keep this page openRetry","notes":["Blocked: press Retry to save your changes, then pick 149."]}
+  press: not drawn #roleBadge
+  [FAIL] C39.8 Hunter: the member-view switch while "Not saved" is up — EXPECTED refused until Retry, grey note :: {"bandUpBefore":"Not saved — keep this page openRetry","before":"admin","now":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"band":"Not saved — keep this page openRetry","badge":"Hunter · Admin","notes":[]}
+  [PASS] C39.9 Hunter: a bell line (opens Admin -> Users at the row) while "Not saved" is up — EXPECTED refused until Retry, grey note :: {"bandUpBefore":"Not saved — keep this page openRetry","tapped":{"x":201,"y":396},"where":{"page":"admin","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":"DisplaySquadron colours›"},"band":"Not saved — keep this page openRetry","notes":["Blocked: press Retry to save your changes, then pick 149."]}
+  [RECORD] C39.10 Hunter: Retry under ?savefail :: {"band":"Not saved — keep this page openRetry","note":"Blocked: press Retry to save your changes, then pick 149."}
+  DIALOG beforeunload: 
+  signed in ad2 
+  [RECORD] C39.5 Hunter: after a reload (the ?savefail tab reloads with the switch kept) :: {"where":{"page":"viewsched","picked":"142","bellOpen":false,"windows":[],"rowOpen":false,"adminPanel":null},"band":null,"rows":[["142","","rgb(242, 140, 40)","rgb(242, 140, 40)"],["149","","rgb(54, 212, 54)","rgb(54, 212, 54)"]],"greenKept":true}
+  signed in ad 
+  [PASS] C39.1 ad: slide 149, Save under ?savefail — EXPECTED the "Not saved" band with Retry under the top bar, nothing covered :: {"band":"Not saved — keep this page openRetry","geo":{"text":"Not saved — keep this page openRetry","top":48,"bottom":84,"w":402,"vw":402,"barRef":0,"controls":[["display-hue",{"top":338,"covered":false}],["display-light",{"top":397,"covered":false}],["display-save",{"top":436,"covered":false}],["display-reset",{"top":436,"covered":false}]]},"notes":[]}
+  [RECORD] C39.2 ad: what the row shows after the failed Save :: {"saveState":{"lit":false},"resetState":{"lit":true},"focus":"BODY","boxBefore":"rgb(212, 175, 55)","boxNow":"rgb(62, 163, 213)","swatchNow":"rgb(62, 163, 213)","open":"149"}
+  [RECORD] C39.3 ad: the real bell after the failed Save :: {"show":[["142","on","rgb(59, 198, 232)"],["149","off","rgb(182, 192, 203)"]]}
+  [RECORD] C39.11 Saber: Reset under ?savefail :: {"band":"Not saved — keep this page openRetry","st":{"open":"149","hue":{"v":46,"min":0,"max":359},"light":{"v":52,"min":44,"max":88},"save":{"lit":false},"reset":{"lit":false},"focus":"BODY"},"rows":[["142","","rgb(242, 140, 40)","rgb(242, 140, 40)"],["149","open","rgb(212, 175, 55)","rgb(212, 175, 55)"]],"notes":[]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+d4-p: 5 PASS · 1 FAIL · 9 RECORD · 0 NOT WALKED

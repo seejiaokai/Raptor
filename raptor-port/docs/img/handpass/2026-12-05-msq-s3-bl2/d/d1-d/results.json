@@ -1,0 +1,334 @@
+{
+ "lot": "d1-d",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:10:59.667Z",
+ "results": [
+  {
+   "id": "C34.0 the ordinary change made",
+   "verdict": "RECORD",
+   "saw": {
+    "noteEnd": "P: ENGINE FIRE ON TAKE OFF ZQ1",
+    "undo": {
+     "title": "Undo — a day note",
+     "disabled": false
+    },
+    "redo": {
+     "title": "Redo",
+     "disabled": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C34.1 slid, unsaved, before Undo",
+   "verdict": "RECORD",
+   "saw": {
+    "st0": {
+     "open": "149",
+     "hue": {
+      "v": 46,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 44,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": false
+     },
+     "focus": "dsp-rowbtn"
+    },
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 120,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 42,
+      "max": 88
+     },
+     "save": {
+      "lit": true
+     },
+     "reset": {
+      "lit": true
+     },
+     "focus": "display-hue"
+    },
+    "rows": [
+     [
+      "142",
+      "",
+      "rgb(242, 140, 40)",
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      "open",
+      "rgb(54, 212, 54)",
+      "rgb(54, 212, 54)"
+     ]
+    ],
+    "pv": [],
+    "undo": {
+     "title": "Undo — a day note",
+     "disabled": false
+    },
+    "redo": {
+     "title": "Redo",
+     "disabled": true
+    }
+   },
+   "pics": [
+    "c34-03-slid.png"
+   ]
+  },
+  {
+   "id": "C34.2 after Undo",
+   "verdict": "RECORD",
+   "saw": {
+    "where": {
+     "page": "editsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "st": {
+     "open": null,
+     "hue": null,
+     "light": null,
+     "save": null,
+     "reset": null,
+     "focus": "BODY"
+    },
+    "rows": [],
+    "undo": {
+     "title": "Undo",
+     "disabled": true
+    },
+    "redo": {
+     "title": "Redo — a day note",
+     "disabled": false
+    },
+    "note": "Undid: a day note",
+    "noteText": "EP: ENGINE FIRE ON TAKE OFF"
+   },
+   "pics": [
+    "c34-04-undo-0.png",
+    "c34-04-undo.png"
+   ]
+  },
+  {
+   "id": "C34.3 the real bell after Undo (is the slide saved?)",
+   "verdict": "RECORD",
+   "saw": {
+    "show": [
+     [
+      "142",
+      "on",
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      "on",
+      "rgb(212, 175, 55)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C34.4 Display again after Undo",
+   "verdict": "RECORD",
+   "saw": {
+    "where": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    },
+    "st": {
+     "open": null,
+     "hue": null,
+     "light": null,
+     "save": null,
+     "reset": null,
+     "focus": "adm-cat on"
+    },
+    "rows": [
+     [
+      "142",
+      "",
+      "rgb(242, 140, 40)",
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      "",
+      "rgb(212, 175, 55)",
+      "rgb(212, 175, 55)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C34.5 after Redo",
+   "verdict": "RECORD",
+   "saw": {
+    "where": {
+     "page": "editsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "st": {
+     "open": null,
+     "hue": null,
+     "light": null,
+     "save": null,
+     "reset": null,
+     "focus": "BODY"
+    },
+    "rows": [],
+    "noteText": "P: ENGINE FIRE ON TAKE OFF ZQ1",
+    "undo": {
+     "title": "Undo — a day note",
+     "disabled": false
+    },
+    "redo": {
+     "title": "Redo",
+     "disabled": true
+    },
+    "note": "Redid: a day note"
+   },
+   "pics": [
+    "c34-07-redo.png"
+   ]
+  },
+  {
+   "id": "C34.6 the real bell at the end (still the saved colours)",
+   "verdict": "RECORD",
+   "saw": {
+    "show": [
+     [
+      "142",
+      "on",
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      "on",
+      "rgb(212, 175, 55)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C35.0 signed in, bell not opened",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": true,
+    "badge": {
+     "cls": "bellbtn on",
+     "text": "",
+     "aria": "Notifications"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C35.1 Display for 10 seconds: the bell and the preview",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": true,
+    "badge": {
+     "cls": "bellbtn on",
+     "text": "",
+     "aria": "Notifications"
+    },
+    "preview": {
+     "box": {
+      "x": 831,
+      "y": 136,
+      "w": 360,
+      "h": 231
+     },
+     "lines": [
+      {
+       "w": "142HunterSun 6 DecGiven Plan of 150: full access to 150 · Sabernow",
+       "unread": true,
+       "num": null,
+       "numColor": null
+      },
+      {
+       "w": "142142Kestrel149Sun 6 DecGiven Plan of 142 · Sabernow",
+       "unread": true,
+       "num": "142",
+       "numColor": "rgb(242, 140, 40)"
+      },
+      {
+       "w": "142HunterSun 6 DecGiven Plan of 149: full access to 149 · Sabernow",
+       "unread": true,
+       "num": null,
+       "numColor": null
+      }
+     ],
+     "dots": 3,
+     "show": [],
+     "words": "Preview142HunterSun 6 DecGiven Plan of 150: full access to 150 · Sabernow142142Kestrel149Sun 6 DecGiven Plan of 142 · Sabernow142HunterSun 6 DecGiven Plan of 149: full access to 149 · SabernowShow1421"
+    }
+   },
+   "pics": [
+    "c35-02-display-10s.png"
+   ]
+  },
+  {
+   "id": "C35.2 EXPECTED the bell still lit, the same lines unread",
+   "verdict": "PASS",
+   "saw": {
+    "lit0": true,
+    "lit1": true,
+    "badge1": {
+     "cls": "bellbtn on",
+     "text": "",
+     "aria": "Notifications"
+    },
+    "lines": 3,
+    "unread": 3,
+    "unreadPreview": 3,
+    "previewLines": 3,
+    "previewDots": 3
+   },
+   "pics": [
+    "c35-03-editsched.png",
+    "c35-04-bell-list.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

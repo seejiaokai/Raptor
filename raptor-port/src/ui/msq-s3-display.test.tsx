@@ -273,3 +273,55 @@ describe('V44 — Reset, at the press (D3359)', () => {
     expect(resetSquadronColour('u149'), 'nothing left to reset').toBe(false)
   })
 })
+
+/* BL2's walk (chat 299, 6 Dec 26 — walker A, C3; reproduced by the host): sliding the Colour through a hue whose readable
+   stretch starts paler pushed the Brightness up to that stretch's end, and it stayed there when the Colour came back — 149
+   slid to violet and back to gold's place ended a paler gold. The Brightness he chose is his: only what a hue cannot show
+   is held back, and it returns as the Colour returns (D2652 N2 c — the row, the handles and the preview follow the slide). */
+describe('V45 — the Brightness he chose comes back with the Colour (BL2 walk, C3)', () => {
+  it('149 slid to violet and back to gold\'s place is gold again, the Brightness handle where it started', () => {
+    signInAs('hunter')
+    const { c } = openDisplay()
+    pressRow(c, '149')
+    const light = () => Number(c.querySelector<HTMLInputElement>('[data-testid="display-light"]')!.value)
+    const gold = hslOfHex(GOLD)
+    const before = light()
+    const [loViolet] = lightRange(280, gold.s)
+    expect(loViolet, 'violet\'s readable stretch starts paler than gold\'s brightness (the walk\'s case)').toBeGreaterThan(before)
+    slide(c, 'hue', 280)
+    expect(light(), 'at violet the handle shows the nearest it can').toBe(loViolet)
+    slide(c, 'hue', gold.h)
+    expect(light(), 'back at gold\'s place, the Brightness he had').toBe(before)
+    expect(worn(rowOf(c, '149').querySelector('.bl-sqn')), 'the row gold again').toBe(cssRgb(hexOfHsl({ ...gold, l: before })))
+  })
+  it('a Brightness he moves at violet is the one he keeps', () => {
+    signInAs('hunter')
+    const { c } = openDisplay()
+    pressRow(c, '149')
+    const light = () => Number(c.querySelector<HTMLInputElement>('[data-testid="display-light"]')!.value)
+    slide(c, 'hue', 280)
+    const [lo, hi] = lightRange(280, hslOfHex(GOLD).s)
+    const mid = Math.round((lo + hi) / 2)
+    slide(c, 'light', mid)
+    slide(c, 'hue', hslOfHex(GOLD).h)
+    expect(light(), 'his own choice, not the old one').toBe(mid)
+  })
+})
+
+/* BL2's walk (chat 299, 6 Dec 26 — walker A, C9 and C18; reproduced by the host): the press greys the button the keys were
+   on, and the browser then drops the keys onto the page itself — Tab started again from the top bar, 26 stops back to the
+   row. The keys stay in the open row: on its Colour slider (the keyboard rule — focus is never lost; design guide §2). */
+describe('V46 — after Save and after Reset the keys stay in the open row (BL2 walk, C9, C18)', () => {
+  it('Save, then Reset, each pressed from the keys: the keys land on the row\'s Colour slider', () => {
+    signInAs('hunter')
+    const { c } = openDisplay()
+    pressRow(c, '149')
+    slide(c, 'hue', 120)
+    const save = rowOf(c, '149').querySelector<HTMLButtonElement>('[data-testid="display-save"]')!
+    act(() => { save.focus(); fireEvent.click(save) })
+    expect(document.activeElement, 'after Save').toBe(c.querySelector('[data-testid="display-hue"]'))
+    const reset = rowOf(c, '149').querySelector<HTMLButtonElement>('[data-testid="display-reset"]')!
+    act(() => { reset.focus(); fireEvent.click(reset) })
+    expect(document.activeElement, 'after Reset').toBe(c.querySelector('[data-testid="display-hue"]'))
+  })
+})

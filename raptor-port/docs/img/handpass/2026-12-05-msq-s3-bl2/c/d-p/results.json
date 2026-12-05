@@ -1,0 +1,253 @@
+{
+ "lot": "d-p",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:31:53.378Z",
+ "results": [
+  {
+   "id": "C50 P Hunter signs in without 149",
+   "verdict": "PASS",
+   "saw": {
+    "landedOn": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "rows": [
+     [
+      "142",
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "150",
+      "rgb(59, 130, 246)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C50 P Plan back: his green returns with the right (142 Save made meanwhile)",
+   "verdict": "PASS",
+   "saw": {
+    "green": "rgb(54, 212, 54)",
+    "rows": [
+     [
+      "142",
+      "rgb(203, 116, 247)"
+     ],
+     [
+      "149",
+      "rgb(54, 212, 54)"
+     ],
+     [
+      "150",
+      "rgb(59, 130, 246)"
+     ]
+    ],
+    "s142Saved": "rgb(203, 116, 247)",
+    "startOf149": "rgb(212, 175, 55)",
+    "landedAfterSignIn": {
+     "page": "viewsched",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": null
+    },
+    "adminAfterGoAdmin": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "UsersSign-in and roster›"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C50 P Hunter's bell after the Plan came back",
+   "verdict": "RECORD",
+   "saw": {
+    "show": [
+     [
+      "142",
+      true,
+      "rgb(203, 116, 247)"
+     ],
+     [
+      "149",
+      true,
+      "rgb(54, 212, 54)"
+     ],
+     [
+      "150",
+      true,
+      "rgb(59, 130, 246)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C52 P Kestrel: Show row and Display read 149 · 142 · 150",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     "149",
+     "142",
+     "150"
+    ],
+    "display": [
+     "149",
+     "142",
+     "150"
+    ],
+    "menu": [
+     "149",
+     "142",
+     "150"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C52 P 142 off: Display keeps all three",
+   "verdict": "PASS",
+   "saw": {
+    "show": [
+     [
+      "149",
+      true,
+      "rgb(212, 175, 55)"
+     ],
+     [
+      "142",
+      false,
+      "rgb(241, 244, 247)"
+     ],
+     [
+      "150",
+      true,
+      "rgb(59, 130, 246)"
+     ]
+    ],
+    "display": [
+     "149",
+     "142",
+     "150"
+    ],
+    "preview": {
+     "boxes": [],
+     "words": "PreviewKestrelSun 6 DecGiven Plan of 150: full access to 150 · SabernowKestrelSun 6 DecGiven Plan of 142: full access to 142 · SabernowShow149142150"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C53 P Saber (Saber · Admin): 142 orange, 149 gold everywhere",
+   "verdict": "PASS",
+   "saw": {
+    "hasDisplay": true,
+    "rows": [
+     "rgb(242, 140, 40)",
+     "rgb(212, 175, 55)"
+    ],
+    "previewBoxes": [],
+    "showButtons": [
+     [
+      "142",
+      true,
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      true,
+      "rgb(212, 175, 55)"
+     ]
+    ],
+    "lineNums": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C53 P Hunter (Hunter · Admin): 142 orange, 149 gold everywhere",
+   "verdict": "PASS",
+   "saw": {
+    "hasDisplay": true,
+    "rows": [
+     "rgb(242, 140, 40)",
+     "rgb(212, 175, 55)"
+    ],
+    "previewBoxes": [
+     [
+      "149",
+      "rgba(212, 175, 55, 0.16)"
+     ],
+     [
+      "142",
+      "rgba(242, 140, 40, 0.16)"
+     ]
+    ],
+    "showButtons": [
+     [
+      "142",
+      true,
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      true,
+      "rgb(212, 175, 55)"
+     ]
+    ],
+    "lineNums": [
+     [
+      "149",
+      "rgb(212, 175, 55)"
+     ]
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C53 P Wren (Wren · Admin): 142 orange, 149 gold everywhere",
+   "verdict": "PASS",
+   "saw": {
+    "hasDisplay": true,
+    "rows": [
+     "rgb(242, 140, 40)",
+     "rgb(212, 175, 55)"
+    ],
+    "previewBoxes": [],
+    "showButtons": [
+     [
+      "142",
+      true,
+      "rgb(242, 140, 40)"
+     ],
+     [
+      "149",
+      true,
+      "rgb(212, 175, 55)"
+     ]
+    ],
+    "lineNums": []
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

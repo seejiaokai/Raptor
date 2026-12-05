@@ -1,0 +1,13 @@
+v1 · lot c39-c38-P · base http://localhost:4749 · dist D:/wt/c299-dist-54edf78 · out C:\Users\User\projects\Raptor\.claude\worktrees\db-limits-ruling-242-34326b\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl2\b\c39-c38-P · 2026-12-05T17:38:53.028Z
+  signed in ad 
+  signed in ad2 
+  world: Hunter plan 149 ["Saved"]
+  [PASS] C38-P-no-new-bell-line :: {"saberBefore":0,"saberAfter":0,"hunterBefore":1,"hunterAfter":1,"saberLines":[],"notesWhileSaving":[],"changesButton":"histBtn"}
+  [NOT WALKED] C38-P-changes-window :: {"reason":"the changes window (All changes / New to you) not opened by this script; bell counts and notes only","changesButtonFound":"histBtn"}
+  lot end
+  signed in ad2 
+  signed in ad 
+  signed in ad2 
+  [PASS] C38-P-no-new-bell-line :: {"saberBefore":0,"saberAfter":0,"hunterBefore":1,"hunterAfter":1,"saberLines":[],"notesWhileSaving":[],"changesButton":"histBtn"}
+  [NOT WALKED] C38-P-changes-window :: {"reason":"the changes window (All changes / New to you) not opened by this script; bell counts and notes only","changesButtonFound":"histBtn"}
+  lot end

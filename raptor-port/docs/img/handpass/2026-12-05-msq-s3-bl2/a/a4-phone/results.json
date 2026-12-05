@@ -1,0 +1,337 @@
+{
+ "lot": "a4-phone",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/c299-dist-54edf78",
+ "at": "2026-12-05T17:25:14.614Z",
+ "results": [
+  {
+   "id": "C10-admin-list-cards",
+   "verdict": "RECORD",
+   "saw": {
+    "cats": [],
+    "displayLast": false
+   },
+   "pics": []
+  },
+  {
+   "id": "C10-display-page",
+   "verdict": "RECORD",
+   "saw": {
+    "backArrow": true,
+    "backText": "‹",
+    "rows": [
+     "142",
+     "149",
+     "150"
+    ],
+    "overflow": {
+     "docW": 402,
+     "innerW": 402,
+     "bodyW": 402,
+     "scale": 1
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C1(P) one column: the preview below the colours; the open card inside the width",
+   "verdict": "PASS",
+   "saw": {
+    "lay": {
+     "row": {
+      "x": 23,
+      "y": 236,
+      "w": 356,
+      "h": 206,
+      "r": 379
+     },
+     "preview": {
+      "x": 37,
+      "y": 511,
+      "w": 328,
+      "h": 127,
+      "r": 365
+     },
+     "hue": {
+      "x": 46,
+      "y": 302,
+      "w": 310,
+      "h": 14,
+      "r": 356
+     },
+     "light": {
+      "x": 46,
+      "y": 361,
+      "w": 310,
+      "h": 14,
+      "r": 356
+     },
+     "save": {
+      "x": 37,
+      "y": 400,
+      "w": 54,
+      "h": 28,
+      "r": 91
+     },
+     "reset": {
+      "x": 97,
+      "y": 400,
+      "w": 59,
+      "h": 28,
+      "r": 156
+     },
+     "iw": 402
+    },
+    "overflow": {
+     "docW": 402,
+     "innerW": 402,
+     "bodyW": 402,
+     "scale": 1
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C10-tap-heights",
+   "verdict": "RECORD",
+   "saw": {
+    "colourTrack": {
+     "x": 46,
+     "y": 302,
+     "w": 310,
+     "h": 14,
+     "r": 356
+    },
+    "brightnessTrack": {
+     "x": 46,
+     "y": 361,
+     "w": 310,
+     "h": 14,
+     "r": 356
+    },
+    "save": {
+     "x": 37,
+     "y": 400,
+     "w": 54,
+     "h": 28,
+     "r": 91
+    },
+    "reset": {
+     "x": 97,
+     "y": 400,
+     "w": 59,
+     "h": 28,
+     "r": 156
+    },
+    "note": "the app's finger size is 44px; the slider box heights here"
+   },
+   "pics": []
+  },
+  {
+   "id": "C1P-save-unmoved",
+   "verdict": "RECORD",
+   "saw": {
+    "save": {
+     "lit": false
+    },
+    "reset": {
+     "lit": false
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C10-tap-track-far",
+   "verdict": "RECORD",
+   "saw": {
+    "hue": {
+     "v": 340,
+     "min": 0,
+     "max": 359
+    },
+    "sw": "rgb(226, 121, 156)",
+    "save": {
+     "lit": true
+    },
+    "pageMoved": 0
+   },
+   "pics": []
+  },
+  {
+   "id": "C3P-there-and-back-by-taps",
+   "verdict": "RECORD",
+   "saw": {
+    "startLight": {
+     "v": 52,
+     "min": 44,
+     "max": 88
+    },
+    "lightAtViolet": {
+     "v": 73,
+     "min": 73,
+     "max": 88
+    },
+    "lightBack": {
+     "v": 73,
+     "min": 45,
+     "max": 88
+    },
+    "hueBack": 43,
+    "sw": "rgb(231, 205, 142)",
+    "equalsGold": false,
+    "save": {
+     "lit": true
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "C3P-after-save",
+   "verdict": "RECORD",
+   "saw": {
+    "openRow": "149",
+    "save": {
+     "lit": false
+    },
+    "reset": {
+     "lit": true
+    },
+    "sw": "rgb(231, 205, 142)",
+    "note": "reading (d)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C3P-bell-after-save",
+   "verdict": "RECORD",
+   "saw": {
+    "show": [
+     "142+ rgb(242, 140, 40)",
+     "149+ rgb(231, 205, 142)",
+     "150+ rgb(59, 130, 246)"
+    ],
+    "saved": "rgb(231, 205, 142)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C16(P) row, Save, Reset and scroll keep their place on every Save",
+   "verdict": "PASS",
+   "saw": {
+    "moved": []
+   },
+   "pics": []
+  },
+  {
+   "id": "C17(P) Reset by a tap: 149 gold, kept, row open",
+   "verdict": "PASS",
+   "saw": {
+    "st": {
+     "open": "149",
+     "hue": {
+      "v": 46,
+      "min": 0,
+      "max": 359
+     },
+     "light": {
+      "v": 52,
+      "min": 44,
+      "max": 88
+     },
+     "save": {
+      "lit": false
+     },
+     "reset": {
+      "lit": false
+     },
+     "focus": "BODY"
+    },
+    "sw": "rgb(212, 175, 55)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C18P-reset-state",
+   "verdict": "RECORD",
+   "saw": {
+    "reset": {
+     "lit": false
+    },
+    "save": {
+     "lit": false
+    },
+    "note": "greyed on the starting colour — the reading's case"
+   },
+   "pics": []
+  },
+  {
+   "id": "C5P-back-arrow-with-slide",
+   "verdict": "RECORD",
+   "saw": {
+    "slid": "rgb(116, 156, 225)",
+    "where": {
+     "page": "admin",
+     "picked": "142",
+     "bellOpen": false,
+     "windows": [],
+     "rowOpen": false,
+     "adminPanel": "DisplaySquadron colours›"
+    },
+    "note": "reading (c)"
+   },
+   "pics": []
+  },
+  {
+   "id": "C5(P) after ‹ and back: saved gold intact, slide not saved, no row open",
+   "verdict": "PASS",
+   "saw": {
+    "rows": [
+     "142 rgb(242, 140, 40)",
+     "149 rgb(212, 175, 55)",
+     "150 rgb(59, 130, 246)"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "C4P-doors",
+   "verdict": "RECORD",
+   "saw": {
+    "afterRow142": [
+     "142* rgb(242, 140, 40)",
+     "149 rgb(212, 175, 55)",
+     "150 rgb(59, 130, 246)"
+    ],
+    "afterRow150": [
+     "142 rgb(242, 140, 40)",
+     "149 rgb(212, 175, 55)",
+     "150* rgb(59, 130, 246)"
+    ],
+    "reopened149": [
+     "142 rgb(242, 140, 40)",
+     "149* rgb(212, 175, 55)",
+     "150 rgb(59, 130, 246)"
+    ],
+    "note": "reading (c) — the slide is dropped by another row, kept off the saved colours"
+   },
+   "pics": []
+  },
+  {
+   "id": "C10-note",
+   "verdict": "RECORD",
+   "saw": {
+    "note": "finger drags, flicks, drags above/below the track, scroll starting on a slider: c299-a-finger.mjs (Chromium by CDP touch); WebKit cannot drag by finger in the test browser (walk-scripts.md §4)"
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

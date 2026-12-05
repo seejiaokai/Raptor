@@ -43,7 +43,10 @@ import { BellPreview } from './topbits'
 const sqc = (hex: string): CSSProperties => ({ ['--sqc' as string]: cssRgb(hex) })
 const HUE_TRACK = 'linear-gradient(90deg,#f00,#ff0 16.7%,#0f0 33.3%,#0ff 50%,#00f 66.7%,#f0f 83.3%,#f00)'
 
-interface Open { unit: string; base: string; hsl: HslColour; moved: boolean }
+/* `want` is the Brightness HE chose (BL2's walk, C3 — V45): a hue whose readable stretch starts paler shows the nearest it
+   can, and the Brightness comes back as the Colour comes back; only his own move of the Brightness slider changes it */
+interface Open { unit: string; base: string; hsl: HslColour; want: number; moved: boolean }
+const opened = (unit: string, hex: string): Open => { const hsl = hslOfHex(hex); return { unit, base: hex, hsl, want: hsl.l, moved: false } }
 
 export function DisplayPanel({ shown }: { shown: boolean }) {
   useVersion()
@@ -52,6 +55,7 @@ export function DisplayPanel({ shown }: { shown: boolean }) {
   const [open, setOpen] = useState<Open | null>(null)
   const ids = useId()
   const rowBtn = useRef<Record<string, HTMLButtonElement | null>>({})
+  const hueRef = useRef<HTMLInputElement | null>(null)
   /* LEAVING THE PAGE DROPS A SLIDE NOT SAVED (above): Admin keeps every page mounted, so a slide would otherwise wait,
      open, for his next visit */
   useEffect(() => { if (!shown) setOpen(null) }, [shown])
@@ -64,17 +68,21 @@ export function DisplayPanel({ shown }: { shown: boolean }) {
     if (openUnit && openUnit.unit === unit) { setOpen(null); return }
     const base = colourOf(pid, unit)
     if (!base) return
-    setOpen({ unit, base, hsl: hslOfHex(base), moved: false })
+    setOpen(opened(unit, base))
   }
   const slideHue = (h: number) => setOpen(o => {
     if (!o) return o
     const [lo, hi] = lightRange(h, o.hsl.s)
-    return { ...o, hsl: { ...o.hsl, h, l: Math.min(hi, Math.max(lo, o.hsl.l)) }, moved: true }
+    return { ...o, hsl: { ...o.hsl, h, l: Math.min(hi, Math.max(lo, o.want)) }, moved: true }
   })
-  const slideLight = (l: number) => setOpen(o => (o ? { ...o, hsl: { ...o.hsl, l }, moved: true } : o))
+  const slideLight = (l: number) => setOpen(o => (o ? { ...o, hsl: { ...o.hsl, l }, want: l, moved: true } : o))
+  /* AFTER SAVE AND AFTER RESET THE KEYS STAY IN THE ROW (BL2's walk, C9 and C18 — V46): the press greys the button the keys
+     were on, and the browser would drop them onto the page itself, Tab starting again from the top bar; they go to the
+     row's Colour slider instead (the keyboard rule — focus is never lost) */
+  const keysToRow = () => hueRef.current?.focus()
   const save = () => {
     if (!openUnit || !slid) return
-    if (saveSquadronColour(openUnit.unit, slid)) setOpen({ unit: openUnit.unit, base: slid, hsl: hslOfHex(slid), moved: false })
+    if (saveSquadronColour(openUnit.unit, slid)) { setOpen(opened(openUnit.unit, slid)); keysToRow() }
     notify()
   }
   /* RESET (his D3359 — card 123 A): the squadron back on its starting colour at the press, kept at once — his own colour for
@@ -86,7 +94,8 @@ export function DisplayPanel({ shown }: { shown: boolean }) {
     if (!openUnit || !start) return
     const had = !!savedColours(pid)[openUnit.unit]
     if (!resetSquadronColour(openUnit.unit) && had) { notify(); return }
-    setOpen({ unit: openUnit.unit, base: start, hsl: hslOfHex(start), moved: false })
+    setOpen(opened(openUnit.unit, start))
+    keysToRow()
     notify()
   }
   /* Escape closes the open squadron and puts the keys back on its row (the keyboard rule — Escape closes what opened
@@ -122,7 +131,7 @@ export function DisplayPanel({ shown }: { shown: boolean }) {
                   {isOpen && hsl && <div className="dsp-edit">
                     <div className="mfield">
                       <label htmlFor={`${ids}-h`}>Colour</label>
-                      <input id={`${ids}-h`} type="range" className="dsp-range" min={0} max={359} step={1} value={hsl.h}
+                      <input id={`${ids}-h`} ref={hueRef} type="range" className="dsp-range" min={0} max={359} step={1} value={hsl.h}
                         style={{ ['--track' as string]: HUE_TRACK, ['--thumb' as string]: hex } as CSSProperties}
                         onChange={e => slideHue(Number(e.currentTarget.value))} data-testid="display-hue" />
                     </div>
