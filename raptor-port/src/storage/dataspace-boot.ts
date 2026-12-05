@@ -17,5 +17,5 @@ if (space) {
   /* a few seconds after start, so the app's own first load is never slowed: every OTHER preview's saved test data is
      cleared (his D3367; storage/dataspace.ts, clearOtherSpaces) — at each start, a reload included, as D3367's row
      says */
-  if (real.localStorage) setTimeout(() => { void clearOtherSpaces(space, real.localStorage!, real.indexedDB).catch(() => {}) }, 4000)
+  if (real.localStorage) setTimeout(() => { void clearOtherSpaces(space, real.localStorage!, real.indexedDB, real.token()).catch(() => {}) }, 4000)
 }

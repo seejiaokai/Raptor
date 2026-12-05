@@ -7,6 +7,7 @@
 import { describe, it, expect, afterEach } from 'vitest'
 import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, clearOtherSpaces, LIVE_KEY } from './dataspace'
 import { idbDocStore } from './docstore'
+import { docBoot, docAdd } from '../state/docs'
 import { readFileSync } from 'node:fs'
 import { BrowserBackend } from './browser'
 
@@ -300,9 +301,42 @@ describe('opening a preview clears every other preview\'s saved test data (his D
     expect(sess.getItem('space:pr-5:k')).toBe('v')
   })
 
+  /* the fix's re-read, Opus F2: a tab whose token a full store refused saved on with no token once the clean-up freed
+     room, and its next start read the space as cleared and threw that work away */
+  it('a tab whose token a full store refused takes one on its first save once there is room', () => {
+    const real = fakeStorage()
+    const set = real.setItem.bind(real)
+    let full = true
+    real.setItem = (k: string, v: string) => { if (full) throw new Error('QuotaExceededError'); set(k, v) }
+    const s = start(real)
+    expect(real.getItem(LIVE_KEY + 'pr-5')).toBe(null)
+    full = false                                                      // the clean-up freed room
+    s.setItem('raptor:x', 'WORK')
+    expect(real.getItem(LIVE_KEY + 'pr-5')).toBeTruthy()
+    const again = start(real)                                         // the next start keeps the work
+    expect(again.getItem('raptor:x')).toBe('WORK')
+  })
+
+  /* the fix's re-read, Opus F4: two previews opened a moment apart (or a phone holding back a background tab's timer)
+     — the older one's clean-up, running late, cleared the newer one in use */
+  it('a tab already cleared clears nothing, and no tab clears a preview opened after it', async () => {
+    const real = fakeStorage()
+    real.setItem('space:pr-1:x', 'A'); real.setItem(LIVE_KEY + 'pr-1', (1000).toString(36) + '-a')
+    real.setItem('space:pr-2:x', 'B'); real.setItem(LIVE_KEY + 'pr-2', (2000).toString(36) + '-b')
+    /* pr-1's tab (started at 1000) runs late: pr-2 was opened after it, so pr-2 stays */
+    expect(await clearOtherSpaces('pr-1', real, null, (1000).toString(36) + '-a')).toEqual([])
+    expect(real.getItem('space:pr-2:x')).toBe('B')
+    /* pr-2's own clean-up clears pr-1 */
+    expect(await clearOtherSpaces('pr-2', real, null, (2000).toString(36) + '-b')).toEqual(['pr-1'])
+    /* and a pr-1 tab cleared already clears nothing, even an older preview */
+    real.setItem('space:pr-3:x', 'C'); real.setItem(LIVE_KEY + 'pr-3', (500).toString(36) + '-c')
+    expect(await clearOtherSpaces('pr-1', real, null, (1000).toString(36) + '-a')).toEqual([])
+    expect(real.getItem('space:pr-3:x')).toBe('C')
+  })
+
   it('the preview clears the others a few seconds after it starts, and asks GitHub nothing', () => {
     const boot = readFileSync('src/storage/dataspace-boot.ts', 'utf8')   // vitest runs from raptor-port/
-    expect(boot).toMatch(/setTimeout\(\(\) => \{ void clearOtherSpaces\(space, real\.localStorage!, real\.indexedDB\)/)
+    expect(boot).toMatch(/setTimeout\(\(\) => \{ void clearOtherSpaces\(space, real\.localStorage!, real\.indexedDB, real\.token\(\)\)/)
     expect(boot).toMatch(/\}, 4000\)/)
     expect(boot).not.toMatch(/fetch\(|closed\.txt/)
     const ds = readFileSync('src/storage/dataspace.ts', 'utf8')
@@ -326,32 +360,41 @@ describe('the documents drawer lets go when another tab deletes it', () => {
   function fakeIdb(succeed = true) {
     const dbs: any[] = []
     const opens: any[] = []
+    const writes: any[] = []
+    const makeDb = () => {
+      const db: any = {
+        closed: false,
+        close() { this.closed = true },
+        transaction() {
+          /* as a real browser: a closed connection takes no transaction (the fix re-read, Astra F2) */
+          if (db.closed) throw new Error('InvalidStateError: the connection is closed')
+          const tx: any = {}
+          const store = {
+            getAll() { const r: any = {}; setTimeout(() => { r.result = []; r.onsuccess?.() }, 0); return r },
+            put(rec: any) { writes.push(rec); setTimeout(() => tx.oncomplete?.(), 0) },
+          }
+          tx.objectStore = () => store
+          return tx
+        },
+      }
+      return db
+    }
     const factory: any = {
       open() {
         const req: any = {}
         opens.push(req)
-        if (succeed) setTimeout(() => {
-          const db: any = {
-            closed: false,
-            close() { this.closed = true },
-            transaction() {
-              const tx: any = {}
-              const store = { getAll() { const r: any = {}; setTimeout(() => { r.result = []; r.onsuccess?.() }, 0); return r }, put() { setTimeout(() => tx.oncomplete?.(), 0) } }
-              tx.objectStore = () => store
-              return tx
-            },
-          }
-          dbs.push(db); req.result = db; req.onsuccess?.()
-        }, 0)
+        if (succeed) setTimeout(() => { const db = makeDb(); dbs.push(db); req.result = db; req.onsuccess?.() }, 0)
         return req
       },
     }
-    return { factory, dbs, opens }
+    /* answer an open that was held back */
+    const answer = (i: number) => { const db = makeDb(); dbs.push(db); opens[i].result = db; opens[i].onsuccess?.() }
+    return { factory, dbs, opens, writes, answer }
   }
 
-  afterEach(() => { delete (globalThis as any).indexedDB })
+  afterEach(async () => { await docBoot(null); delete (globalThis as any).indexedDB })
 
-  it('closes on another tab\'s delete, and a later save neither reopens it nor fails', async () => {
+  it('closes on another tab\'s delete, and a later save neither reopens it, writes, nor fails', async () => {
     const f = fakeIdb()
     ;(globalThis as any).indexedDB = f.factory
     const store = idbDocStore()
@@ -361,16 +404,30 @@ describe('the documents drawer lets go when another tab deletes it', () => {
     expect(f.dbs[0].closed).toBe(true)
     await store.put({ id: 'd1' } as any)                              // dropped quietly
     expect(f.opens.length).toBe(1)                                    // never opened again
+    expect(f.writes).toEqual([])
   })
 
-  it('an open that never answers is given up, so start-up goes on without the drawer', async () => {
+  it('start-up stops waiting for a drawer that never answers, and goes on without it', async () => {
     const f = fakeIdb(false)
     ;(globalThis as any).indexedDB = f.factory
-    const store = idbDocStore(30)
-    await expect(store.load()).rejects.toThrow(/timed out/)
+    await expect(idbDocStore(30).load()).rejects.toThrow(/slow/)
+    await docBoot(idbDocStore(30))                                    // resolves: start-up is not held
+  })
+
+  /* the fix's re-read, Astra F1: the first limit was on the open itself, so a drawer merely slow to open on a healthy
+     phone — the main link's too — left every document of that session unsaved, without a word */
+  it('a drawer slow to open still opens: its files load and a save made meanwhile goes through', async () => {
+    const f = fakeIdb(false)
+    ;(globalThis as any).indexedDB = f.factory
+    await docBoot(idbDocStore(30))                                    // start-up stopped waiting
+    const added = docAdd(new Blob(['paper'], { type: 'application/pdf' }) as any)
+    expect(added.id).not.toBe('')
+    expect(f.writes).toEqual([])                                      // waiting for the drawer
+    f.answer(0)                                                       // the drawer opens, late
+    await new Promise(r => setTimeout(r, 20))
+    expect(f.writes.map(w => w.id)).toEqual([added.id])
   })
 })
-
 describe('the separation runs first', () => {
   it('main.tsx imports it before anything else (the preview workflow\'s guard cannot see the order — Fable\'s read, chat 293)', () => {
     const src = readFileSync('src/main.tsx', 'utf8')                  // vitest runs from raptor-port/

@@ -150,7 +150,12 @@ export async function clearOtherSpaces(
   own: string,
   real: Storage,
   idb: IDBFactory | null | undefined,
+  ownToken: string | null = null,
 ): Promise<string[]> {
+  /* the clean-up is the newest opened preview's (the fix's re-read, Opus F4): a tab another preview has already cleared
+     clears nothing — its own clean-up ran late (two tabs opened a moment apart, or a phone that held back a background
+     tab's timer) — and no tab clears a preview opened after it, whose own clean-up will clear this one */
+  if (ownToken != null && real.getItem(LIVE_KEY + own) !== ownToken) return []
   const others = new Set<string>()
   for (let i = 0; i < real.length; i++) {
     const k = real.key(i) || ''
@@ -163,7 +168,11 @@ export async function clearOtherSpaces(
     try { dbNames = (await idb.databases()).map(d => d.name || '') } catch { /* no list: the keys name them */ }
   }
   for (const n of dbNames || []) { const m = PR_SPACE.exec(n); if (m && m[1] !== own) others.add(m[1]) }
-  const gone = [...others].sort()
+  const mine = startOf(ownToken)
+  const gone = [...others].sort().filter(space => {
+    const theirs = startOf(real.getItem(LIVE_KEY + space))
+    return !(mine != null && theirs != null && theirs > mine)
+  })
   for (const space of gone) {
     const prefix = 'space:' + space + ':'
     real.removeItem(LIVE_KEY + space)          // first: from here an open tab of it saves nothing
@@ -178,16 +187,24 @@ function newToken(): string {
   return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10)
 }
 
+/* when a token's preview started (its first part), or null for none or a token not of this shape */
+function startOf(token: string | null): number | null {
+  const n = token ? parseInt(token.split('-')[0], 36) : NaN
+  return Number.isFinite(n) ? n : null
+}
+
 /* Install the space on the page's globals. Must run before any module reads a store — storage/dataspace-boot.ts is
    the first import of main.tsx. A store the browser refuses to hand over (private browsing, a locked profile) is left
    as it is: reading it still throws, and the app falls back to memory as it does anywhere (storage/boot.ts). Hands back
-   the real stores, for the clean-up above. */
-export function installDataSpace(space: string, g: any = globalThis): { localStorage: Storage | null, indexedDB: IDBFactory | null } {
-  const reals: { localStorage: Storage | null, indexedDB: IDBFactory | null } = { localStorage: null, indexedDB: null }
+   the real stores, and this tab's token, for the clean-up above. */
+type Reals = { localStorage: Storage | null, indexedDB: IDBFactory | null, token: () => string | null }
+export function installDataSpace(space: string, g: any = globalThis): Reals {
+  const reals: Reals = { localStorage: null, indexedDB: null, token: () => null }
   const prefix = spacePrefix(space)
   /* the space's token (above): an existing one is shared by every tab of it; none means a first start or a space another
      preview cleared — whatever it still holds is thrown away whole, before anything reads it, and a new token written */
   let live: () => boolean = () => true
+  let ownToken: () => string | null = () => null
   try {
     const real: Storage | null | undefined = g.localStorage
     if (real) {
@@ -198,9 +215,20 @@ export function installDataSpace(space: string, g: any = globalThis): { localSto
         dropDrawers(idb, prefix, null)
         try { real.setItem(LIVE_KEY + space, newToken()) } catch { /* a full store: nothing saves here anyway */ }
       }
-      /* read back, so two tabs starting at once settle on the one token the store holds */
-      const token = real.getItem(LIVE_KEY + space)
-      live = () => { try { return real.getItem(LIVE_KEY + space) === token } catch { return false } }
+      /* read back, so two tabs starting at once settle on the one token the store holds. None (a full store refused
+         it): the tab takes one on its first save once there is room, unless another tab of it took one first — never
+         saving on with no token, which its next start would read as cleared and throw away (the fix's re-read, Opus F2) */
+      let token = real.getItem(LIVE_KEY + space)
+      live = () => {
+        try {
+          const now = real.getItem(LIVE_KEY + space)
+          if (token !== null) return now === token
+          if (now !== null) return false
+          try { const t = newToken(); real.setItem(LIVE_KEY + space, t); token = t } catch { /* still full */ }
+          return true
+        } catch { return false }
+      }
+      ownToken = () => token
     }
   } catch { /* a store the browser refuses: nothing was kept to throw away */ }
   const views: SpaceStorage[] = []
@@ -220,5 +248,6 @@ export function installDataSpace(space: string, g: any = globalThis): { localSto
   /* another tab of this origin wrote: forget the cached key lists (a write by the main link counts too — it changes
      the real store's size; the rebuilt list still holds only this space's keys) */
   if (typeof g.addEventListener === 'function') g.addEventListener('storage', () => views.forEach(v => v.forget()))
+  reals.token = ownToken
   return reals
 }

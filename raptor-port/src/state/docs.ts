@@ -56,11 +56,26 @@ export async function docBoot(store: DocDurable | null, onError?: (rec: DocRec) 
   if (!store) return
   let rows: DocRec[]
   try { rows = await store.load() }
-  catch { durable = null; return }
+  catch (e: any) {
+    /* the drawer is only slow (storage/docstore.ts DrawerSlow — start-up stopped waiting): boot goes on, saves wait
+       for it and go through, and its files fill the cache the moment it opens — never left memory-only for a slow
+       but healthy drawer (chat 295's fix re-read, Astra F1). Gone for good once that load fails too. */
+    const late = e && e.late && typeof e.late.then === 'function' ? e.late as Promise<DocRec[]> : null
+    if (!late) { durable = null; return }
+    late.then(r => fill(r, false), () => { if (durable === store) durable = null })
+    return
+  }
+  fill(rows, true)
+}
+
+/* the drawer's files into the cache. Late (after start-up), a file this session already holds under the same id is
+   kept as it is. */
+function fill(rows: DocRec[], overwrite: boolean): void {
   for (const r of rows) {
     /* harden the read like the seam's hydrate does: a corrupt row must not
        reach the viewer, where createObjectURL(non-Blob) throws */
     if (!r || typeof r.id !== 'string' || !(r.blob instanceof Blob)) continue
+    if (!overwrite && docBackend.impl.has(r.id)) continue
     docBackend.impl.set(r.id, { name: r.name, mime: r.mime, size: r.size, blob: r.blob })
   }
 }
