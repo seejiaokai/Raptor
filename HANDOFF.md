@@ -62,7 +62,8 @@ the later merge keeps both (D78).
   pull request or the join into the batch, after messaging A297. The builder's readings to name to him with BL2's look:
   the pale end of Brightness at 88%; the preview all on; Save greyed until a slide; a slide dropped by Escape, another
   row or leaving the page; two columns from 1100 wide; F8's D161 old Display idea (name it, build nothing).
-- **His rulings:** 2 — D3359, D3360 (People & accounts). Next free past D3360 (D3358 is another branch's); skill notes
+- **His rulings:** 2 — D3359, D3360 (People & accounts; the page's limit raised 50,100 → 50,400 on his standing
+  D2148, named in the report). Next free past D3360 (D3358 is another branch's); skill notes
   past 1233 — check every branch first.
 - **Successor: the next free chat number** (A297 is the guard rail's; check every open block). **Opening line:** "This is
   chat <next free number>, continuing chat A296's bell section ([MSQ-S3-BELL]: his D3359/D3360 to build, then BL2's FULL
