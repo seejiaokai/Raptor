@@ -391,3 +391,10 @@ No page errors, the whole walk run again after the reads' fixes. The host opened
   and the app's tests; the stack fix is Astra's steps: no third read (the agent's call, told to him); tests red first.
 
 Walk: docs/handpass/2026-12-04-traffic-marks.md (Round 4) · 12 pictures · 2 surfaces (Edit Schedule, View-only issued) · 6 steps on P and D · MISSING: 0 (two read findings fixed red first, re-walked)
+
+### R4-5. His look on the GitHub Pages preview (5 Dec 26) and the merge
+- He asked for a test link: the build at 04e24562c put on the shared preview (`gh-pages`, replacing 895's, merged), checked by `scripts/handpass/tf-pages-check.mjs` — PASS at desktop and phone size.
+- "When I remove a line in traffic I don't see a dot": a day never published — no marks by D3279. Reproduced on the link by real presses at his iPhone's size and a desktop's: Monday unpublished, a line removed, no ring; Monday published, a line removed, the ring in its gap. Not a fault.
+- "Even if I delete the top line, the dot is always at the bottom?" (his picture: identical blank Add row lines): reproduced on the link — three lines with different words, the top removed, the ring at the top; three identical blank rows, the top removed, the ring after them, as D3336 keeps (which box was pressed is not saved, D3279 point 5). Not a fault; told him the "save which box" option (passed on at card C) stays open to him.
+- The two probes were throwaway (kept in chat 287's scratchpad, not in the project); the host opened all four pictures.
+- His "merge live": merged under the merge lock, level with `main`, its last run green; Vercel's live build refused at its daily limit (D2906: not retried).
