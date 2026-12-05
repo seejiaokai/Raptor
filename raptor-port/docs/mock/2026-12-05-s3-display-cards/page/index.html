@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Squadron colours: two questions</title>
+<style>
+/* VOICE: a quiet questions sheet, plain words, one decision a card.
+   IDEA: the app's own Display page, its row raised as a card.
+   PICTURE: the real app on his iPhone's size, cropped to the page the question is about.
+   COLOUR and TYPE: the app's dark navy ground, white ink, cyan for the recommended answer; system sans.
+   LAYOUT: one column of cards; pictures inside their choice; the desktop's under a fold; tap to zoom. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0b0f14);--card:light-dark(#fff,#151b23);--ink:light-dark(#121820,#e8edf2);--mute:light-dark(#5a6573,#9aa7b4);--line:light-dark(#d9dfe6,#26313d);--cy:light-dark(#0b7a96,#3cc6e6);--cybg:light-dark(#e3f5fa,#0f2a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 18px}
+.top{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:22px}
+.top b{display:block;margin-bottom:4px}
+.top ol{margin:0;padding-left:20px}.top li{margin:2px 0}
+.top a{color:var(--cy);text-decoration:none}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px;scroll-margin-top:12px}
+.q h2{font-size:19px;line-height:1.25;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
+.n{flex:none;background:var(--cy);color:#06141a;font-weight:700;font-size:14px;border-radius:6px;padding:1px 7px}
+.ex,.today{margin:0 0 10px}.ex b,.today b{color:var(--mute);font-weight:600}
+.ch{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0}
+.ch.rec{border-color:var(--cy);background:var(--cybg)}
+.ch .l{font-weight:700}.ch .rtag{color:var(--cy);font-weight:600;font-size:14px}
+figure{margin:10px 0 4px}figure img{width:100%;max-width:320px;border-radius:8px;border:1px solid var(--line);display:block;cursor:zoom-in}
+.desk figure img{max-width:100%}
+figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+details{margin-top:10px}summary{cursor:pointer;font-weight:600;color:var(--cy);min-height:44px;display:flex;align-items:center}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;overflow:auto;z-index:9}
+#zoom.on{display:block}#zoom img{display:block;max-width:none;width:min(1200px,200vw);margin:60px auto 30px}
+#zoom button{position:fixed;top:10px;right:10px;font:600 17px/1 inherit;padding:12px 18px;border-radius:10px;border:0;background:#fff;color:#000;min-height:44px}
+@media(max-width:600px){h1{font-size:26px}}
+</style></head><body><main>
+<h1>Squadron colours: two questions</h1>
+<p class="lede">Admin → Display, "Squadron colours", is built (not live yet). Two pieces wait for your answer before they are built.</p>
+
+<div class="top"><b>To answer now (my recommendation after each):</b>
+<ol>
+<li><a href="#q123">123</a> Should Reset work when you press it, or only after Save? — <b>A, when you press it</b></li>
+<li><a href="#q124">124</a> Should a colour you slid but did not save stop a squadron pick? — <b>A, no</b></li>
+</ol>
+Reply with the numbers and letters, e.g. "123A 124A".</div>
+<p class="lede">The pictures are the real app on an iPhone-sized screen. The pink outline and its label are my marks, not part of the app. The preview reads "Nothing new" because the bell in these pictures is empty.</p>
+
+<section class="q" id="q123"><h2><span class="n">123</span>Should Reset work when you press it, or only after Save?</h2>
+<p class="ex"><b>Example:</b> Last week Saber (master admin) made 149 green on his bell. Today he opens 149 on Admin → Display and presses Reset.</p>
+<figure><img src="img/123-0-before-phone.png" alt="Display with 149 opened, saved green; a Reset button beside Save, marked as not built"><figcaption>Today: 149 saved green and opened. Reset is drawn beside Save, where your approved drawing has it. It is not built yet.</figcaption></figure>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — 149 is gold again the moment he presses Reset, on his bell at once. One press does what the word says.
+<figure><img src="img/123-A-after-phone.png" alt="149 gold again, Save greyed"><figcaption>After the press: 149 gold, kept. Nothing left to save.</figcaption></figure></div>
+<div class="ch"><span class="l">B</span> — the sliders and the preview go back to gold, but it is kept only when he also presses Save.
+<figure><img src="img/123-B-after-phone.png" alt="149 shown gold, Save lit and marked"><figcaption>After the press: gold on this page only. His bell stays green until he presses Save.</figcaption></figure></div>
+<details class="desk"><summary>The same on a desktop</summary>
+<figure><img src="img/123-0-before-desktop.png" alt="Desktop: today"><figcaption>Today, Reset drawn.</figcaption></figure>
+<figure><img src="img/123-A-after-desktop.png" alt="Desktop: A"><figcaption>A, after the press.</figcaption></figure>
+<figure><img src="img/123-B-after-desktop.png" alt="Desktop: B"><figcaption>B, after the press.</figcaption></figure>
+</details>
+</section>
+
+<section class="q" id="q124"><h2><span class="n">124</span>Should a colour you slid but did not save stop a squadron pick?</h2>
+<p class="ex"><b>Example:</b> Saber (master admin) slides 149 towards green on Display, does not press Save, then picks 149 in the squadron menu at the top.</p>
+<figure><img src="img/124-0-slid-phone.png" alt="149 slid towards green, Save lit, marked not pressed"><figcaption>Today: 149 slid towards green, Save not pressed. (You were asked this as card 107; it is asked again here with pictures.)</figcaption></figure>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — the pick goes through. The slide is dropped with no note and 149 stays gold. This follows your rule of 27 Nov that nothing blocks a pick.
+<figure><img src="img/124-A-after-phone.png" alt="Squadron button now 149; the 149 row closed and gold"><figcaption>After the pick: on 149, the row closed, 149 gold as last saved.</figcaption></figure></div>
+<div class="ch"><span class="l">B</span> — the pick is refused until he saves or slides it back (your answer of 26 Nov, before the 27 Nov rule).
+<figure><img src="img/124-B-refused-phone.png" alt="Still on 142; the grey Blocked note at the foot"><figcaption>After the pick: still on 142, and the note "Blocked: save your colour change or slide it back, then pick 149."</figcaption></figure></div>
+<details class="desk"><summary>The same on a desktop</summary>
+<figure><img src="img/124-0-slid-desktop.png" alt="Desktop: slid"><figcaption>Today: slid, not saved.</figcaption></figure>
+<figure><img src="img/124-1-pick-desktop.png" alt="Desktop: the squadron menu with 149 marked"><figcaption>The pick.</figcaption></figure>
+<figure><img src="img/124-A-after-desktop.png" alt="Desktop: A"><figcaption>A, after the pick.</figcaption></figure>
+<figure><img src="img/124-B-refused-desktop.png" alt="Desktop: B"><figcaption>B, after the pick.</figcaption></figure>
+</details>
+</section>
+</main>
+<div id="zoom" role="dialog" aria-label="Picture, full size"><button type="button" id="zc">Close</button></div>
+<script>{const z=document.getElementById('zoom'),zi=z.appendChild(document.createElement('img'));
+for(const i of document.querySelectorAll('figure img'))i.addEventListener('click',()=>{zi.src=i.src;zi.alt=i.alt;z.classList.add('on');document.getElementById('zc').focus()});
+const shut=()=>z.classList.remove('on');document.getElementById('zc').addEventListener('click',shut);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()})}</script>
+</body></html>
