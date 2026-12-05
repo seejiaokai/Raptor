@@ -74,7 +74,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   links and questions go in the closing report; one notification, when the run ends or nothing authorised can continue
   (D596).
 - Come back sooner only for a red check you cannot fix, a genuine question, or a merge he told you to hold. Waiting is
-  not a reason — schedule a check-in, never report "still building".
+  not a reason — schedule a check-in, never report "still building"; a run is read once, near its measured end, never polled (D3357).
 - His look on his phone is the live look: the live app sits behind his sign-in, and the agent is never given a login
   to it (D143); after a refused build it shows the change only once a later merge builds (D2906, D3353).
 
