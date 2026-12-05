@@ -96,5 +96,57 @@ comments that become untrue in the same change.
   yours or not.
 - `npm run lint:changed` (name any finding); `npm run docsize` passes.
 
+## Added after a fresh Fable's check (`2026-12-06-msq-s1-kr4-brief-fable-check.md`, F1–F9) — these WIN over anything above that differs
+Read that file whole before you start: each finding's "Add" text there is part of this brief. The host (chat A300)
+re-read F1, F3, F5, F7 and F9's kit leak in the code and found each true. In short, in order of harm:
+- **F1 — the landing is not the pick's shape.** `ownFirst` sets the page and notifies, and the landing runs inside that
+  notify; `closeOpen`'s closers and a box saved as it is left notify again, so `landOnOfferedPage` re-enters while
+  `LANDED` is stale (on `stepPage`'s road `STEP` is already spent, so the inner landing enters with no closing). Read
+  `ownFirst`, `landOnOfferedPage`, `landOwn`, `landAfterAsk` whole first. While a landing's closing runs, no second
+  landing and no entry may start; a wait at step 7 puts the page back first and is `LANDASK`, as the Tracker's branch
+  does, and `then` never runs after Not saved, a dropped wait or `closeOpen`'s `false`; pinned by a bell line AND row
+  13's Undo with two rows open, the second a close that keeps words — seen failing first. If it cannot be done without
+  changing what `setPage`'s callers see: STOP and report.
+- **F2 — callers that change things before the door can now stop after it:** `topstate.ts openNotice` (marks read,
+  closes the list; the SANS reminder's tab, month and `askSansDay`), `belltap.ts openBellRequest` (its toast),
+  `ui/adminopen.ts openAdminUsers` (its intent), `leavewar/sync.ts openWarAt` / `openNewPeriod`, `ui/WelcomeBack.tsx`
+  "Check my quals". For each: hand what it sets to the door as `then`, or pin that a landing stopped at step 7 leaves
+  nothing changed (a stopped bell line stays unread, its list open — D2627 A11). Fix at the caller, never in
+  `ui/AdminPage.tsx`. Report each as moved / pinned.
+- **F3 — the Tracker's step:** `enterForLine` goes through `pick.ts trackerAtDoor` (export it — never a copy);
+  `landOwn` goes through `trackerSwitchAskAtDoor` behind its own gate; `askBeforeEntering` is left unread for KR-5 (this
+  replaces "`askBeforeEntering` is now this door's alone" above). Three pins, seen failing first, by a bell line
+  reached by the keys: an import's box up; a question standing; KR-2's reading 3 from the member view.
+- **F4 — row 21:** "Logic's value typed → 151" is already green (K8c) — keep it as a pin and add, each seen failing
+  first, with a press that leaves the box focused: a Duty templates box "0730" focused on 151, Undo → 142 untouched; a
+  Leave War sheet with kept words on 151's war → none mounted, nothing held, 142's war untouched; `closeOpen`'s `false`
+  at the hook → refused, nothing said. The Undo refused AFTER the hook (`snap`, the second conflict check,
+  `applyRestore`): report what he is left with, for §14 risk 7's list and the walk — never touch `undo/timeline.ts`.
+- **F5 — removing `NO_BLOCK_DOORS`, two more readers:** the entry checker's entry with no leave (`deps.ask('entry', …)`)
+  — every entry asks `whatIsOpen(skip)`, `CheckerDeps` loses `noBlock` and the first check's `ask`; and
+  `msq-guard-rollcall` R6 (seven tests on the old branch), re-pointed test by test. `msq-guard-closeopen`: l.410
+  deleted, l.413 and l.429 → "neither refused for the window, both for Not saved", l.440's "another door" clause
+  deleted; the kit's `noBlock` / `noBlockClear` / `SHIPPED` removed; comments in `state/guard.ts`, `pick.ts`, `store.ts`
+  and `role.js` rewritten.
+- **F6 — row 13's "save the closing started fails":** the drops file's own D8 comment and its `it.todo` say a View
+  holder at row 13 can type in no box that saves as left. Find a press that reaches step 7 at a landing, else write it
+  as a belt and name it a belt. At `'page'`, `'card'`, `'redo'` (no ending yet — Q1) pin the refusal as silent, add no
+  words, change no kept door, and name the outcome (windows closed, nothing entered, nothing said) for Q1 and the walk.
+- **F7 — presses and files the grep misses:** widen it with
+  `globalRedo|openAdminUsers|openWarAt|openNewPeriod|openInputOnPage|ownPageRefused|ownSquadronRefused|landingAsk|bell-line-|notifyBell|sbBell|undoBtn|redoBtn|sbUndo|sbRedo|odl-|welcomeCheck|closeShown|NO_BLOCK_DOORS|makeEntryChecker`
+  and add `msq-s3` to the name filters (18 files more, the check lists them). **A red line in a `msq-s3-*` file: name
+  it and STOP** — the bell chat (299) edits those files; the host settles it with that chat. List for the walk's
+  designers every press the check names (the board's bell and Undo pair, the Events list's Undo in a Leave War sheet,
+  the page door's plain presses).
+- **F8 — the test churn (KR-3's host found a loosened re-point):** for each changed test file count `expect(` removed
+  against added; list every file where removals win, with the check that replaces each or why none is needed. A
+  re-pointed test still checks what the press leaves behind (the line read or unread, the list open or closed, a
+  request seen or unseen, the toast, `nothingSaved`). Item 2's map gains `msq-guard-note` (the line / bell / Undo place
+  tests), `msq-guard-g` and `msq-guard-asis`; say which B23 lines are which file's.
+- **F9 — lower:** one test at a bell line with a schedule text box focused (`ui/textedit.ts txtCommit`'s timer-0
+  tidy-up) — report, do not fix; `topstate.ts offCaret` leaving a schedule box before the Undo is right as built — say
+  so in its comment; `msq-guard-closeopen-kit.ts templateTypedAndWatched` puts the store's `setItem` back after its
+  test (the twin of KR-3's leak).
+
 Finish with the executor footer (Status / Changes / Checks / Open items), your readings each marked as yours (none is
 his rule), and, for the walk's scenario designers, what only a browser can show.
