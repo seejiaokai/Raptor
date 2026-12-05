@@ -531,6 +531,7 @@ Q-A, Q-B, Q-B2, Q-D, Q-G; round two the rest** (Q-C and Q-J fall away if Q-A is 
   *Example:* on the Inputs calendar he opens 14 March and fills a new note's words and its type, then presses the
   Medical tab. *Recommended:* the same rule as a page change. (If no day window reaches two boxes under Q-B, this is
   told, not asked — G1-1 checks.)
+- **Q-K A tap outside a sheet that closes on it** (found by G1-0's drawing, 5 Dec 26 — `../../mock/2026-12-05-g1-discard-card/` 04x, 04y). *Today:* "New leave war" half filled (a name and dates), he taps a page name, ☰ or the squadron button: the sheet closes, its name and dates gone, nothing asked, and the press itself does nothing more (the sheet's backdrop, or on a phone its catch-all, takes it); the Tracker's "Edit details" the same on a phone. D3349's list (a pick, the view switch, a page change, a bell line, Undo, Redo) does not name it, and his rule that a popup closes on a click outside (4 Sep 26, the project guide's standing UI rules) made it so. *Choices:* (1) such a tap asks too when two boxes would be lost — "Discard what you typed?", Keep typing leaving the sheet open; (2) leave it: a tap outside closes quietly, as today. *Recommended:* 1 — the same loss as a pick, one rule; it narrows the 4 Sep rule for forms only, every other popup still closing on a tap outside.
 - **Told, not asked — each stated on the card's page, the planner's readings marked so:** a refresh, the browser's Back
   or closing the tab cannot show the card (the browser's own prompt still comes for an unsaved change, `storage/boot.ts
   guardUnload`); a change he did not press (his midnight move, his rights changed, another admin's change) asks
@@ -565,10 +566,17 @@ tab and month setters, the row openers of Users and Squadrons — the weaker gua
 ### 16.3 The steps, in order
 
 - **G1-0 (now, beside KR-1b): his card, drawn and asked.** The card drawn on the real app, desktop and his iPhone
-  (402 × 874), at a pick with "Add a person" half typed, and the out-of-sight case on the phone with a Leave War sheet
-  that loses its words (Rename, or "New leave war" — never one whose words are kept, Q-G); both wordings of Q-D drawn,
+  (402 × 874), at a pick with "Add a person" half typed, and the out-of-sight case on the phone — "Add a person" typed, the people list
+  scrolled until the form is off the screen, then a pick (a Leave War sheet cannot be out of sight at a pick: a press
+  outside it closes it first — Q-K); both wordings of Q-D drawn,
   and Keep typing's bell-line and ☰-menu readings. A fresh Fable reads the look and every word (D2441). Put to him in
-  the two rounds of §16.1. **~3–4 h.**
+  the two rounds of §16.1, Q-K in the first. **Drawn 5 Dec 26 (chat A291):** `../../mock/2026-12-05-g1-discard-card/`
+  (its README: the card hangs 9px under the pressed 149 row, the menu kept open under it, 300 wide; Discard the app's
+  danger button on the left, Keep typing filled on the right with the keys on it; the card must sit inside the squadron
+  menu's own wrapper above its layer, 490, or the menu closes under it — a build requirement; "today" on this build is
+  the pre-KR-4 refusal "Blocked: add or cancel the new person, then pick 149."; not yet drawn: Keep typing's bell-line
+  and ☰-menu readings, the ☰ menu's list, a page change, Undo). Still owed before it goes to him: a fresh Fable's read
+  of its look and words (D2441). **~3–4 h.**
 - **KR-1b → KR-3 → KR-4 as §11** (they build the closing; G1 adds a question in front of it). KR-4's builder keeps
   forms of one box where a case would now ask, and names each case it narrows. **Between KR-4 and G1 the batch drops
   two-box forms silently: it does not go to his look in that state** (F20).
