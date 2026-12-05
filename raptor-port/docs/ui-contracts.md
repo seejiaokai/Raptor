@@ -5498,7 +5498,8 @@ except where noted:
   (`bellLit()`, `state/view.ts`, keyed `page|person`) — a per-person indicator,
   deliberately NOT the removed week-wide count pills — OR when an ADMIN has
   unseen bug reports (`bugAlert()`, `state/reports.ts` — the owner's first
-  wired trigger, 25 Aug 26; `markBell(page, who)` stays the seam for the
+  wired trigger, 25 Aug 26; *since 5 Dec 26 a MASTER ADMIN only, for a report he has not looked at himself, whatever
+  his Show buttons say — his D3329, D2731 Q5; §The Help page*; `markBell(page, who)` stays the seam for the
   rest), OR when the view-as person has an unanswered weekend/PH OIL
   question (`oilPendingFor(ME)` — the third wired trigger, 28 Aug 26; §The
   bell's OIL trigger carries its contract), OR — the fourth, FIRST in the tap's
@@ -6851,7 +6852,22 @@ straight here rather than clearing anything — the alert can never be
 acknowledged without the reports on screen. A member's bell never lights
 for their own filing.
 
-**The store** (`state/reports.ts`): a flat `REPORTS` array — DATA, not view
+**Since 5 Dec 26 (the bell section's step BL4 — his D2623, D2731 Q5, D3329, D3338) the three paragraphs around this
+one are corrected by this one.** Bug reports are for MASTER ADMINS ONLY, everywhere: `#bugAdmin` is drawn only for a
+master admin in the admin view (`state/perms.ts mayReadAllReports`), and only his bell is lit by a report he has not
+looked at — always, whatever his bell's Show buttons say. A squadron's own admin is shown no list and is never rung;
+like a member he sees the form and, under it, his own reports (`#bugMine`, "Your reports", no squadron number). In
+the list each report wears its squadron's grey number first on its title line (`.bughead > .bl-sqn`, the bell's grey
+box, never a squadron colour — D2731 Q6; the approved drawings `e7-d-numbers`, `s3-9-p-numbers`), shown whenever the
+app has more than one squadron: the squadron in view when the report was sent. Each master admin's own look puts out
+only his own bell: opening Help writes HIS "seen" rows and badges `NEW` the reports that were new to him.
+Reports are SAVED records now — `settings/bugreport:<id>` and `settings/bugseen:<pid>:<id>`, written through the
+command layer by `bug.file` and `bug.seen`, neither an Undo step — so they outlast Logout and a reload; no name is
+stored (the callsign is read from the filer's person); nobody changes or deletes one (`docs/data-model.md` §11).
+Pins: `ui/msq-s3-reports.test.tsx`, `ui/help.test.tsx`. The words "The schedulers see every report." under the form
+are unchanged by this step — put to him (the step's build report).
+
+**The store as it was until then** (`state/reports.ts`): a flat `REPORTS` array — DATA, not view
 state. Deliberately NOT cleared by `resetSession` (a member files, logs
 out; the next admin login still finds the report and a lit bell) and not in
 the undo snapshot (filing is not a schedule edit). DB-era: the array

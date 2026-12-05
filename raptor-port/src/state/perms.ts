@@ -55,6 +55,7 @@ import { addDays } from './flyplan-model'
 import { savedPerson } from './people-settings-commit'
 /* (the roster's callsign limit, D226 — read at call time only, so the import loop through roster-add.ts is harmless) */
 import { MAX_CS } from './roster-add'
+import { BUG_CATS, BUG_TEXT_MAX, BUGREPORT_PFX, BUGSEEN_PFX } from './reports-model'
 
 export type Act = 'C' | 'R' | 'U' | 'D'
 /* THE ROLES A SESSION HOLDS. The guest role is gone (his D2239, 20 Nov 26: the guest view is removed — a person who asked
@@ -110,6 +111,10 @@ export const T = {
   lwseen: 'LeaveSeen',
   /* which squadrons' lines a person's bell shows (state/bellsqn.ts — batch 1's second half §7 item 3): his own row */
   bellsqn: 'BellSquadrons',
+  /* Help's bug reports, saved (state/reports.ts — the bell section's step BL4; D2623, D3329), and each master admin's
+     own record of the reports he has looked at (D2731 Q5) */
+  bugreport: 'BugReport',
+  bugseen: 'BugReportSeen',
   profile: 'LeavePersonProfile',
   tracker: 'Course, Syllabus, TrainingEvent, EventPrerequisite, Layout, CoursePlan, Enrolment, Attempt',
   /* multi-squadron batch 1, step 1 (state/units.ts): the units, the places they are at (and when), a right in a unit
@@ -163,6 +168,11 @@ export const PERMS: Record<string, PermRow> = {
   [T.grade]: row(cell('C R U D'), cell('R')),
   [T.lwseen]: row(cell('', 'C R U'), cell('', 'C R U')),
   [T.bellsqn]: row(cell('', 'C R U'), cell('', 'C R U')),
+  /* a report is filed by anyone with access, as himself, and read by its filer; EVERY report is read by a master admin
+     alone (D3329 — §11 notes it in the cell's parentheses, as Unit's; the named question is mayReadAllReports); nobody
+     changes or deletes one. A "seen" is a master admin's own row, added once, never changed */
+  [T.bugreport]: row(cell('R', 'C R'), cell('', 'C R')),
+  [T.bugseen]: row(cell('', 'C R'), NONE),
   [T.profile]: row(cell('C R U D'), cell('R')),
   [T.tracker]: row(cell('C R U D'), cell('C R U D')),
   /* the units (step 1): every signed-in person reads the units — a pending person's view names theirs; only
@@ -257,6 +267,10 @@ export function switchRoleInForce(next: any): boolean {
 
 /* 2. THE NAMED QUESTIONS ------------------------------------------------------ */
 export const isAdmin = (): boolean => roleOf() === 'admin'
+/* WHO READS EVERY BUG REPORT, AND WHOSE BELL A NEW ONE RINGS (his D3329 — "Bug reports are for master admins only
+   everywhere"; docs/data-model.md §11 BugReport): a master admin, the role in force admin — in the member view he is a
+   member (D2253, D292), shown no list and not rung. Everyone else reads only his own (state/reports.ts reportRows). */
+export const mayReadAllReports = (): boolean => !!SESSION && isAdmin() && isMasterAccount(SESSION.user)
 /* a signed-in admin or member — someone with access to the app's pages */
 export const isMember = (): boolean => { const w = roleOf(); return w === 'admin' || w === 'member' }
 /* (isGuest went with the guest view, D2239 — its readers, the view page's guest branches, with it) */
@@ -776,6 +790,10 @@ export const COMMAND_OPS: Record<string, CommandOp> = {
   'lw.seen': op(T.lwseen, 'U', 'required'),
   /* a press of one of his bell's squadron buttons (state/bellsqn.ts): the signed-in person's OWN row only */
   'bell.squadrons': op(T.bellsqn, 'U', 'required'),
+  /* a bug report filed (Help's Send — state/reports.ts): the signed-in person's OWN, as himself; and a master admin's
+     own look at the list (MASTER_ONLY_COMMANDS below). The rows themselves are bugRowViolation's */
+  'bug.file': op(T.bugreport, 'C', 'required'),
+  'bug.seen': op(T.bugseen, 'C', 'required'),
   'lw.clear': op(T.bid, 'U', 'optional', [[T.award, 'D']]),
   /* the Tracker: everyone with access edits it (D121) */
   'trk.marks': op(T.tracker, 'U'), 'trk.dates': op(T.tracker, 'U'), 'trk.roster': op(T.tracker, 'U'),
@@ -882,7 +900,8 @@ const ADMIN_ONLY_COMMANDS = new Set(['lw.notice'])
    account carries the mark — read from his STORED row by the actor's account id (savedAccountRow; the session carries
    nothing of it, and the list in memory is no evidence: U2 fix round 9, rule 1). §11 notes it in the cell's
    parentheses. */
-const MASTER_ONLY_COMMANDS = new Set(['unit.add', 'account.master'])
+/* (…and only a master admin looks at the bug reports — his D3329) */
+const MASTER_ONLY_COMMANDS = new Set(['unit.add', 'account.master', 'bug.seen'])
 
 function owners(meta: any): string[] | null {
   if (!meta) return null
@@ -4537,6 +4556,62 @@ function bellSqnRowViolation(env: CommitEnvelope): string | null {
   }
   return null
 }
+/* A BUG REPORT IS ITS FILER'S OWN, WRITTEN ONCE; A "SEEN" IS A MASTER ADMIN'S OWN (the bell section's step BL4 — the plan
+   docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md §19.6 with the security reader's three gaps, S5; his D2623,
+   D3329, D2731 Q5; docs/data-model.md §11 BugReport, BugReportSeen — together, D200). Asked of every actor, the app
+   itself included; another device's change and a seed carry what was judged where they were made.
+   A REPORT (`bugreport:<id>`):
+   - only NEW, by `bug.file`: nobody changes or deletes one — its filer, an admin, a master admin or the app;
+   - `pid` is the ACTOR'S OWN PERSON, never null, and no name is stored beside it (a report with no `pid` and
+     `who: "Saber"` would read as Saber's — the callsign shown is read from the person);
+   - `u` is a squadron of the store that is his home today, or one he holds View or Plan of today — any squadron for a
+     master admin — read from his account AS SAVED before the command and its own role (levelFrom: a master admin or a
+     Plan holder in the member view keeps them as View, D2253). Else Osprey, a 149 member, stamps a report 142;
+   - `cat` is one the form offers, `text` a trimmed text within the form's own limit, `t` now, the id its row's own.
+   A "SEEN" (`bugseen:<pid>:<id>`): only NEW, by `bug.seen`, by a master admin whose role in force is admin (D3329 —
+   nobody else is shown the list), under HIS OWN person, of a report that is stored, `{ at: now }`. */
+function bugRowViolation(env: CommitEnvelope): string | null {
+  const rows = env.changes.filter(c => c.collection === 'settings' && (String(c.id).startsWith(BUGREPORT_PFX) || String(c.id).startsWith(BUGSEEN_PFX)))
+  if (!rows.length || judgedElsewhere(env)) return null
+  const a = env.actor
+  const person = a && (a.role === 'admin' || a.role === 'member') && a.personId != null && a.personId !== '' ? String(a.personId) : null
+  for (const c of rows) {
+    const where = `${c.collection}/${c.id}`
+    const id = String(c.id)
+    const n: any = c.op === 'delete' ? null : c.after ?? null
+    if (id.startsWith(BUGREPORT_PFX)) {
+      if (c.before != null) return n == null ? `a bug report deleted (${where})` : `a bug report changed (${where})`
+      if (n == null) continue
+      if (env.type !== 'bug.file') return `a bug report written by another command (${where})`
+      if (!a || !person) return `a bug report that is nobody's own (${where})`
+      if (typeof n !== 'object' || Array.isArray(n)) return `a bug report that will not read (${where})`
+      if (typeof n.pid !== 'string' || !n.pid) return `a bug report with no person (${where})`
+      if (n.pid !== person) return `a bug report filed as another person (${where})`
+      if ('who' in n) return `a bug report carrying a name (${where})`
+      if (Object.keys(n).sort().join() !== 'cat,id,pid,t,text,u' || typeof n.id !== 'string' || !/^[a-z0-9]+$/.test(n.id) || id !== BUGREPORT_PFX + n.id) return `a bug report that will not read (${where})`
+      if (!momentNow(n.t)) return `a bug report not filed now (${where})`
+      if (typeof n.cat !== 'string' || !BUG_CATS.includes(n.cat)) return `a bug report of an unknown category (${where})`
+      if (typeof n.text !== 'string' || !n.text || n.text !== n.text.trim()) return `a bug report with no text (${where})`
+      if (n.text.length > BUG_TEXT_MAX) return `a bug report's text over its limit (${where})`
+      const before = unitRowsBefore(env.changes)
+      const saved = actorRowBefore(env)
+      const reaches = typeof n.u === 'string' && before.units.some(u => u.id === n.u) && unitRowsBefore([]).units.some(u => u.id === n.u)
+        && !!saved && String(saved.pid) === person && levelBefore(levelAcct(saved), n.u, todayIso(), before) != null
+      if (!reaches) return `a bug report stamped with a squadron its filer can neither view nor plan (${where})`
+      continue
+    }
+    if (c.before != null) return `a bug report's seen record changed (${where})`
+    if (n == null) continue
+    if (env.type !== 'bug.seen') return `a bug report's seen record written by another command (${where})`
+    if (!a || !person || a.role !== 'admin' || actorRowBefore(env)?.master !== true) return `a bug report's seen record by one who is not a master admin (${where})`
+    const rest = id.slice(BUGSEEN_PFX.length)
+    if (!rest.startsWith(`${person}:`)) return `another person's seen record of a bug report (${where})`
+    const rid = rest.slice(person.length + 1)
+    if (!/^[a-z0-9]+$/.test(rid) || store.get(BUGREPORT_PFX + rid, null) == null) return `a seen record of no bug report (${where})`
+    if (typeof n !== 'object' || Array.isArray(n) || Object.keys(n).join() !== 'at' || !momentNow(n.at)) return `a seen record that will not read (${where})`
+  }
+  return null
+}
 /* HIS OWN ACCOUNT'S LINES (batch 1's second half, plan §7 item 6, §15 D5, D7, D11, §16 D6′, D7′, D11′ — his D2251, D2309,
    D2319): a line of the `acct` kind reaches only the man whose access the command changed, in words matching the change
    exactly — part for part what state/acctlines.ts accessParts owes over this command's own rows before and after (the
@@ -5122,6 +5197,10 @@ function ownershipChecks(env: CommitEnvelope): string | null {
      against on / off (state/bellsqn.ts) */
   const bellBad = bellSqnRowViolation(env)
   if (bellBad) return bellBad
+  /* A BUG REPORT AND A MASTER ADMIN'S "SEEN" (the bell section's step BL4 — D2623, D3329, D2731 Q5): for every actor,
+     before every role's early return, as the bell's switch is */
+  const bugBad = bugRowViolation(env)
+  if (bugBad) return bugBad
   /* THE POSTING PASS CHANGES ONLY THE MEN IT POSTS OUT — its rows, judged here before the account lines (below, where its
      story is), so a pass refused for its own change keeps that refusal's words, as the next comment asks */
   if (a && a.role === 'system' && env.type === 'lw.postoutRun') {
@@ -5330,6 +5409,9 @@ function ownershipChecks(env: CommitEnvelope): string | null {
           if (c.id !== `bellsqn:${pid}`) return `another person's bell switch (${where})`
           break
         }
+        /* his own bug report, by its one command (bugRowViolation, before this section, holds the whole row — whose it
+           is, its squadron, its category and text, and that nobody changes one) */
+        if (c.id.startsWith(BUGREPORT_PFX) && env.type === 'bug.file') break
         return `an admin's record (${where})`
       /* (a person's grade is an admin's record too — without its case the `default` below would let a member write it:
          finding 7) */

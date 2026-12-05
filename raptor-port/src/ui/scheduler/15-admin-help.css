@@ -234,6 +234,9 @@
 #page-help .buglist{margin-top:14px;display:flex;flex-direction:column;gap:8px}
 .bugrow{background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:9px 11px}
 .bughead{display:flex;align-items:center;gap:8px;margin-bottom:5px;flex-wrap:wrap}
+/* a report's squadron number, first on its title line — the bell's grey box (.bl-sqn, 02-shell.css), always grey here
+   (D2731 Q6), without the 6px it keeps after a name: the row's own gap spaces it (the approved drawings e7-d, s3-9-p) */
+.bughead>.bl-sqn{margin-left:0}
 .bugcat{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:20px;
   color:hsl(var(--h) 70% 72%);background:hsl(var(--h) 60% 50% / .14);border:1px solid hsl(var(--h) 60% 55% / .35)}
 .bugnew{font-size:9.5px;font-weight:800;letter-spacing:.08em;padding:1px 6px;border-radius:20px;color:#fff;background:var(--hard)}

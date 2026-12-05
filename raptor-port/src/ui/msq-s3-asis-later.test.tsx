@@ -14,9 +14,9 @@
    The world: three squadrons (test-support/msq-world.ts withThird — his D2630): Saber the master admin, home 142; Hunter
    142's admin with Plan of 149 and View of 150; Ranger 142's member with View of 149 and of 150; Kestrel 149's admin;
    Osprey 149's member; Mako 150's own admin. Wed 15 Jul 26, 09:00. The app is drawn whole (ui/App.tsx). */
-import { describe, it, expect, afterEach, beforeEach } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { render, act, fireEvent, cleanup } from '@testing-library/react'
-import { withThird, third, signInAs, signOut, PID, on } from '../test-support/msq-world'
+import { withThird, third, signInAs, PID } from '../test-support/msq-world'
 import { App } from './App'
 import { UNIT } from '../engine/unitview'
 import { PEOPLE } from '../engine/people'
@@ -26,12 +26,9 @@ import { isAdmin } from '../state/perms'
 import { pickSquadron } from '../state/pick'
 import { CURPAGE, setPage } from '../state/view'
 import { setDrawer } from './pops'
-import { bellOn } from './topstate'
 import { signedLineHTML } from './html'
-import { REPORTS, fileReport, unseenReports, bugAlert } from '../state/reports'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
-beforeEach(() => { REPORTS.length = 0 })
 withThird()
 let page: ReturnType<typeof render> | null = null
 afterEach(() => {
@@ -56,62 +53,14 @@ async function press(el: Element | null, what = 'the control') {
   await settle()
 }
 
-describe('pin — Help\'s bug reports (BL4 changes whose look puts a bell out, and adds the squadron\'s number)', () => {
-  /* Osprey, a 149 member, sends one */
-  const sendOne = () => { signInAs('osprey'); const r = fileReport('Quals', 'The CAT column is cut off'); expect(r, 'filed').not.toBeNull(); signOut(); return r! }
-  it('pin: a new report lights every admin\'s bell, whatever his squadron or his Show buttons, and no member\'s', () => {
-    sendOne()
-    for (const who of ['kestrel', 'saber', 'hunter', 'mako'] as const) {
-      signInAs(who)
-      expect(bugAlert(), `${who}: an admin`).toBe(true)
-      expect(bellOn(), `${who}: lit`).toBe(true)
-    }
-    for (const who of ['osprey', 'ranger'] as const) {
-      signInAs(who)
-      expect(bugAlert(), `${who}: a member`).toBe(false)
-    }
-  })
-  it('pin: the admins\' list — newest first, each row its category, when and who; NO squadron number on a row today', async () => {
-    sendOne()
-    on(15, 9, 5)   // five minutes later, a second
-    signInAs('ranger'); fileReport('Leave War', 'A second one'); signOut()
-    await app('kestrel')
-    await go('help')
-    const rows = $$('#bugList .bugrow')
-    expect(rows.length).toBe(2)
-    expect($('#bugAdmin h3')!.textContent).toBe('Bug reports')
-    expect($('#bugAdmin .help-lead')!.textContent).toBe('2 reports, newest first.')
-    expect(rows.map(r => r.querySelector('.bugcat')!.textContent)).toEqual(['Leave War', 'Quals'])
-    expect(rows[1]!.querySelector('.bugwhen')!.textContent!.endsWith(' · Osprey')).toBe(true)
-    expect(rows[1]!.querySelector('.bugtext')!.textContent).toBe('The CAT column is cut off')
-    expect($$('#bugList .bl-sqn, #bugList .acc-sqn').length, 'no squadron number on any row today').toBe(0)
-    expect($$('#bugList .bugnew').length, 'both badged NEW on this first look').toBe(2)
-  })
-  it('pin (today — BL4 replaces it, D2731 Q5): ONE admin opening Help puts the bell out for EVERY admin', async () => {
-    sendOne()
-    signInAs('saber')
-    expect(bugAlert(), 'the premise: Saber\'s bell is lit by it').toBe(true)
-    signOut()
-    await app('kestrel')
-    await go('help')
-    expect(unseenReports(), 'Kestrel\'s look marked it seen').toBe(0)
-    expect(bugAlert()).toBe(false)
-    page!.unmount(); page = null
-    signInAs('saber')
-    expect(bugAlert(), 'today Saber\'s bell is out too, though he never looked').toBe(false)
-  })
-  it('pin: a member sees only "Your reports", his own, with no number; a report outlives a sign-out', async () => {
-    sendOne()
-    expect(REPORTS.length, 'kept past his sign-out (in this tab\'s memory today)').toBe(1)
-    await app('osprey')
-    await go('help')
-    expect($('#bugAdmin'), 'no admins\' list for a member').toBeNull()
-    expect($('#bugMine h4')!.textContent).toBe('Your reports')
-    expect($$('#bugMine .bugrow').length).toBe(1)
-    expect($$('#bugMine .bl-sqn, #bugMine .acc-sqn').length).toBe(0)
-    expect(unseenReports(), 'a member\'s look marks nothing seen').toBe(1)
-  })
-})
+/* HELP'S BUG REPORTS — THE FOUR PINS THAT STOOD HERE WERE REPLACED BY STEP BL4 (5 Dec 26), each by name, with its ruling:
+   - "a new report lights every admin's bell, whatever his squadron or his Show buttons, and no member's" — replaced by his
+     D3329 ("Bug reports are for master admins only everywhere"): only a master admin is rung, always;
+   - "the admins' list … NO squadron number on a row today" — replaced by D3329 (the list is a master admin's alone) and
+     D2623, D2628 C5 (each report wears its squadron's grey number, first on its title line);
+   - "ONE admin opening Help puts the bell out for EVERY admin" — replaced by D2731 Q5 (each master admin's own look);
+   - "a member sees only 'Your reports' … a report outlives a sign-out" — kept true, and now a saved record (D2623).
+   The tests that hold the new rules: ui/msq-s3-reports.test.tsx (V23–V26). */
 
 describe('pin — the name badge and the ☰ menu\'s switch, in each view (BL3 changes them where he can only look)', () => {
   const badge = () => { const b = $('#roleBadge'); return b ? `${b.tagName === 'BUTTON' ? 'button' : 'words'}: ${b.textContent}` : null }
