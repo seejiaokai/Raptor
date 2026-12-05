@@ -18,6 +18,7 @@ import { installKbScroll } from './ui/kbscroll'
 import { installNoPageZoom } from './ui/nopagezoom'
 import { dismissBootClaw } from './ui/bootclaw'
 import { loadPowerAppsApp } from './powerapps/sdk'
+import { installRefusalCount } from './powerapps/refusals'
 
 /* the loading claw (index.html, D1605) goes once the app's first screen has painted under it — an effect runs after
    that paint — never waiting for its round to finish */
@@ -35,6 +36,8 @@ async function boot(): Promise<void> {
      player's sign-in answer (T2) never waits on the download; in every other build this line is dropped whole, the
      library with it (powerapps/sdk.ts) */
   if (import.meta.env.MODE === 'powerapps') void loadPowerAppsApp()
+  /* and counts whatever the player's content rules refuse, by kind, for the trial walk (powerapps/refusals.ts) */
+  if (import.meta.env.MODE === 'powerapps') installRefusalCount()
   setToast(toast)
   HOOKS.toastBatch = toastBatch   // one press, one message — only the publish command opens one ([AMEND-SMALL-SEEN] 1)
   const { postman } = await bootApp(chooseBackend(), bootPolicyFrom(import.meta.env as any))
