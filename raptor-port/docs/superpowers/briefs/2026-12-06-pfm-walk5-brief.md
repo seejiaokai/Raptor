@@ -4,6 +4,22 @@ You are the walker (Sonnet, his D3362). You drive the running app in a real brow
 pictures. You never change app code and never decide a finding is not real — report it; the host reproduces every one.
 Read first: `raptor-port/docs/walk-scripts.md` §3 to §7 (how a walk script is written, its traps).
 
+## Read this first — what changed since this brief was written (chat 296, 6 Dec 26)
+
+The code under walk is commit 0ac2bb83a or later. Two fixes changed the design below, and the script
+`raptor-port/scripts/handpass/pfm-walk5.mjs` has been brought up to date by the host (chat 296) — it EXISTS now; run
+it, do not rewrite it. Fix only what stops it running (a selector, a wait), and name every such change in your report.
+- **No `space-cleared:` mark any more.** Each preview holds a token `space-live:pr-<n>`; a cleared preview is one whose
+  token is GONE (and whose keys are gone). Wherever this brief says a mark is "set", read "the token is gone"; where it
+  says a mark is "gone", read "a fresh token is there".
+- **Scenario 3 has no half store now:** tab A's second note "P5-AFTER", typed after P5 was cleared, is DROPPED — P5's
+  keys stay empty until A reloads, then hold only the fresh demo's.
+- **Scenario 7 is new — two previews opened 2 s apart; the one opened later must keep its data.** (a) the later one
+  starts with a new token; (b) it starts with an OLDER token than the first one. The script drives both.
+- The `walkhold` cookie (scenarios 4 and 5's set-up only, and 7's) is accepted; say in your report where it was on.
+- Run it: from `raptor-port/`, `node scripts/handpass/pfm-walk5.mjs docs/img/handpass/2026-12-05-pages-follows-main/round5`
+  (all engines, all scenarios); one engine or scenarios: add `chromium 1,7`.
+
 ## What is being checked
 
 His D3356: every GitHub link keeps its own saved data — the main link `/Raptor/` (M) and each pull request's preview

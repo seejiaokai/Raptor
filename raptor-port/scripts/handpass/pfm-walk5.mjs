@@ -154,12 +154,15 @@ async function fileHL(page, iso, pid, file, touch) {
 }
 
 /* ---------- round 5's own helpers ---------- */
-const mpart = raw => Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith('space:') && !k.startsWith('space-cleared:')))
+const mpart = raw => Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith('space:') && !k.startsWith('space-live:') && !k.startsWith('space-cleared:')))
 const spart = (raw, sp) => part(raw, sp)
-const marksOf = raw => Object.keys(raw).filter(k => k.startsWith('space-cleared:')).sort()
+/* since 471852dc9 a cleared preview is one whose token `space-live:pr-<n>` is gone (no `space-cleared:` mark any more) */
+const toks = raw => Object.keys(raw).filter(k => k.startsWith('space-live:')).sort()
+const live = (raw, sp) => toks(raw).includes('space-live:' + sp)
+const marksOf = toks
 const nM = raw => Object.keys(mpart(raw)).length
 const nP = (raw, sp) => Object.keys(spart(raw, sp)).length
-const counts = raw => `M ${nM(raw)} · P1 ${nP(raw, 'pr-1')} · P2 ${nP(raw, 'pr-2')} · P5 ${nP(raw, 'pr-5')} · marks [${marksOf(raw).join(', ')}]`
+const counts = raw => `M ${nM(raw)} · P1 ${nP(raw, 'pr-1')} · P2 ${nP(raw, 'pr-2')} · P5 ${nP(raw, 'pr-5')} · tokens [${toks(raw).join(', ')}]`
 const same = (a, b) => diffKeys(a, b).length === 0
 const weekDrawn = page => page.evaluate(() => document.querySelectorAll('#eWeek .day, #vWeek .day').length)
 
@@ -226,13 +229,13 @@ for (const [engName, eng, size] of RUNS) {
       const p1 = await ctx.newPage(); await open(p1, LINKS.P1); await typeKey(p1, NOTE, 'P1-NOTE'); await sleep(15000)
       const rawC = await rec('P1 opened, noted, 15 s'); await pic(p1, 's1-P1-after-15s')
       ok(run, '1 P2\'s and P5\'s keys gone', nP(rawC, 'pr-2') === 0 && nP(rawC, 'pr-5') === 0, `P2 ${nP(rawBefore, 'pr-2')}→${nP(rawC, 'pr-2')} · P5 ${nP(rawBefore, 'pr-5')}→${nP(rawC, 'pr-5')}`)
-      ok(run, '1 space-cleared:pr-2 and space-cleared:pr-5 set', marksOf(rawC).includes('space-cleared:pr-2') && marksOf(rawC).includes('space-cleared:pr-5'), marksOf(rawC).join(', '))
+      ok(run, '1 the tokens space-live:pr-2 and space-live:pr-5 gone, P1\'s own kept', !live(rawC, 'pr-2') && !live(rawC, 'pr-5') && live(rawC, 'pr-1'), toks(rawC).join(', '))
       ok(run, '1 M\'s keys untouched and MAIN-NOTE still in them', same(mpart(rawBefore), mpart(rawC)) && holds(mpart(rawC), 'MAIN-NOTE').length > 0, `changed ${diffKeys(mpart(rawBefore), mpart(rawC)).join(',') || 'none'}`)
       ok(run, '1 P1\'s own note kept (screen and store)', (await readKey(p1, NOTE)) === 'P1-NOTE' && holds(spart(rawC, 'pr-1'), 'P1-NOTE').length > 0, JSON.stringify(await readKey(p1, NOTE)))
       for (const i of [1, 2]) {
         await reloadEdit(p1); await sleep(6000)
         const raw = await rawStore(ctx); const note = await readKey(p1, NOTE); await pic(p1, `s1-P1-after-reload-${i}`)
-        ok(run, `1 P1 after reload ${i}: own note kept, never cleared itself`, note === 'P1-NOTE' && holds(spart(raw, 'pr-1'), 'P1-NOTE').length > 0 && !marksOf(raw).includes('space-cleared:pr-1'), `${JSON.stringify(note)} · ${counts(raw)}`)
+        ok(run, `1 P1 after reload ${i}: own note kept, never cleared itself`, note === 'P1-NOTE' && holds(spart(raw, 'pr-1'), 'P1-NOTE').length > 0 && live(raw, 'pr-1'), `${JSON.stringify(note)} · ${counts(raw)}`)
       }
       const mm = await ctx.newPage(); await open(mm, LINKS.M); const mnote = await readKey(mm, NOTE)
       ok(run, '1 M still shows MAIN-NOTE', mnote === 'MAIN-NOTE', JSON.stringify(mnote)); await closeAll([])
@@ -249,10 +252,10 @@ for (const [engName, eng, size] of RUNS) {
       const band = (await bandUp(p5, 'Not saved')) || (await bandUp(p5, 'Not kept'))
       ok(run, '2 P5 reopens on the demo week with no P5-NOTE', note !== 'P5-NOTE' && demoWeek > 0 && holds(spart(rawA, 'pr-5'), 'P5-NOTE').length === 0, `note ${JSON.stringify(note)} · days drawn ${demoWeek}`)
       ok(run, '2 sign-in worked, no warning band, no page error', !band && errors.length === e0, `band ${band} · new errors ${errors.slice(e0).join(' | ') || 'none'}`)
-      ok(run, '2 space-cleared:pr-5 is gone', !marksOf(rawA).includes('space-cleared:pr-5'), marksOf(rawA).join(', '))
+      ok(run, '2 P5 holds a fresh token space-live:pr-5', live(rawA, 'pr-5') && rawA['space-live:pr-5'] !== rawPre['space-live:pr-5'], toks(rawA).join(', '))
       await sleep(15000)
       const rawB = await rec('P5 open 15 s')
-      ok(run, '2 P1\'s data now cleared by P5 opening', nP(rawB, 'pr-1') === 0 && marksOf(rawB).includes('space-cleared:pr-1'), `P1 keys ${nP(rawPre, 'pr-1')}→${nP(rawB, 'pr-1')} · marks ${marksOf(rawB).join(', ')}`)
+      ok(run, '2 P1\'s data now cleared by P5 opening', nP(rawB, 'pr-1') === 0 && !live(rawB, 'pr-1'), `P1 keys ${nP(rawPre, 'pr-1')}→${nP(rawB, 'pr-1')} · tokens ${toks(rawB).join(', ')}`)
       ok(run, '2 M untouched', same(mpart(rawPre), mpart(rawB)) || diffKeys(mpart(rawPre), mpart(rawB)).length === 0, `changed ${diffKeys(mpart(rawPre), mpart(rawB)).join(',') || 'none'}`)
       ok(run, '2 P5\'s own keys not cleared', nP(rawB, 'pr-5') > 0, `P5 keys ${nP(rawB, 'pr-5')}`)
       await pic(p5, 's2-P5-after-15s'); await closeAll([])
@@ -268,10 +271,10 @@ for (const [engName, eng, size] of RUNS) {
       ok(run, '3 P5-OLD-TAB saved', holds(spart(rawA, 'pr-5'), 'P5-OLD-TAB').length > 0, `in ${holds(spart(rawA, 'pr-5'), 'P5-OLD-TAB').length} keys`)
       const B = await ctx.newPage(); await open(B, LINKS.P1); await sleep(15000)
       const rawB = await rec('tab B on P1, 15 s (P5 cleared while A stays open)')
-      ok(run, '3 P5 cleared while A stayed open', nP(rawB, 'pr-5') === 0 && marksOf(rawB).includes('space-cleared:pr-5'), `P5 keys ${nP(rawA, 'pr-5')}→${nP(rawB, 'pr-5')}`)
+      ok(run, '3 P5 cleared while A stayed open', nP(rawB, 'pr-5') === 0 && !live(rawB, 'pr-5'), `P5 keys ${nP(rawA, 'pr-5')}→${nP(rawB, 'pr-5')}`)
       await typeKey(A, k1, 'P5-AFTER'); await sleep(800)
       const rawC = await rec('tab A typed P5-AFTER without reloading')
-      ok(run, '3 RECORD A\'s second save landed in the cleared space (the half store)', null, `P5 keys now ${nP(rawC, 'pr-5')}, P5-AFTER in ${holds(spart(rawC, 'pr-5'), 'P5-AFTER').length} keys`)
+      ok(run, '3 A\'s second save is dropped: the cleared space stays empty (no half store)', nP(rawC, 'pr-5') === 0 && !live(rawC, 'pr-5'), `P5 keys now ${nP(rawC, 'pr-5')}, P5-AFTER in ${holds(spart(rawC, 'pr-5'), 'P5-AFTER').length} keys`)
       await pic(A, 's3-A-before-reload')
       const e0 = errors.length
       await reloadEdit(A); await sleep(1500)
@@ -280,7 +283,7 @@ for (const [engName, eng, size] of RUNS) {
       const band = (await bandUp(A, 'Not saved')) || (await bandUp(A, 'Not kept'))
       ok(run, '3 P5 starts again from the demo: neither P5-OLD-TAB nor P5-AFTER, week drawn whole', nA !== 'P5-OLD-TAB' && kA !== 'P5-AFTER' && days > 0, `note ${JSON.stringify(nA)} · ${k1} ${JSON.stringify(kA)} · days ${days}`)
       ok(run, '3 no error, no warning band', !band && errors.length === e0, `band ${band} · ${errors.slice(e0).join(' | ') || 'none'}`)
-      ok(run, '3 the raw store\'s P5 keys are only a fresh demo\'s', holds(spart(rawD, 'pr-5'), 'P5-OLD-TAB').length === 0 && holds(spart(rawD, 'pr-5'), 'P5-AFTER').length === 0 && !marksOf(rawD).includes('space-cleared:pr-5'), `P5 keys ${nP(rawD, 'pr-5')} (half store had ${nP(rawC, 'pr-5')}); marks ${marksOf(rawD).join(', ')}`)
+      ok(run, '3 the raw store\'s P5 keys are only a fresh demo\'s', holds(spart(rawD, 'pr-5'), 'P5-OLD-TAB').length === 0 && holds(spart(rawD, 'pr-5'), 'P5-AFTER').length === 0 && live(rawD, 'pr-5'), `P5 keys ${nP(rawD, 'pr-5')} (before the reload ${nP(rawC, 'pr-5')}); tokens ${toks(rawD).join(', ')}`)
       await closeAll([])
     })
 
@@ -295,7 +298,7 @@ for (const [engName, eng, size] of RUNS) {
       const m = await ctx.newPage(); await open(m, LINKS.M); await sleep(15000); await pic(m, 's4-M-open-15s')
       const rawB = await rec('M open 15 s')
       ok(run, '4 no preview key removed', same(spart(rawA, 'pr-1'), spart(rawB, 'pr-1')) && same(spart(rawA, 'pr-2'), spart(rawB, 'pr-2')) && same(spart(rawA, 'pr-5'), spart(rawB, 'pr-5')), `P1 ${nP(rawA, 'pr-1')}→${nP(rawB, 'pr-1')} · P2 ${nP(rawA, 'pr-2')}→${nP(rawB, 'pr-2')} · P5 ${nP(rawA, 'pr-5')}→${nP(rawB, 'pr-5')}`)
-      ok(run, '4 no space-cleared: key written', JSON.stringify(marksOf(rawA)) === JSON.stringify(marksOf(rawB)), `before [${marksOf(rawA).join(', ')}] after [${marksOf(rawB).join(', ')}]`)
+      ok(run, '4 no preview token removed or changed', JSON.stringify(toks(rawA).map(k => k + '=' + rawA[k])) === JSON.stringify(toks(rawB).map(k => k + '=' + rawB[k])), `before [${toks(rawA).join(', ')}] after [${toks(rawB).join(', ')}]`)
       await closeAll([])
     })
 
@@ -372,6 +375,38 @@ for (const [engName, eng, size] of RUNS) {
       ok(run, '6 Leave War: the stage kept after a reload', chip2 === chip1, `"${chip1}" → "${chip2}"`)
       ok(run, '6 no page error or failed download in the round', errors.length === e0, errors.slice(e0).slice(0, 4).join(' | ') || 'none')
       await closeAll([])
+    })
+
+    /* ---- 7. two previews opened 2 s apart: the one opened later keeps its data (chat 296's addition) ----
+       (a) the later-opened preview starts with a NEW token; (b) it starts with an OLDER token than the first one's */
+    await scen(7, 'two previews opened 2 s apart', async () => {
+      await hold(false)
+      const p5 = await ctx.newPage(); await open(p5, LINKS.P5); await sleep(15000); await p5.close()
+      const raw0 = await rec('7 start: P5 opened alone 15 s, so only P5 holds a token')
+      ok(run, '7 set-up: only P5\'s token left', toks(raw0).join(',') === 'space-live:pr-5', toks(raw0).join(', '))
+      await hold(true)
+      const s1 = await ctx.newPage(); await open(s1, LINKS.P1); await typeKey(s1, NOTE, 'P1-S7A'); await s1.close()
+      await hold(false)
+      const pair = async (tag, note) => {
+        const a = await ctx.newPage(); const t0 = Date.now(); const oa = open(a, LINKS.P1)
+        await sleep(2000)
+        const b = await ctx.newPage(); const t1 = Date.now(); await open(b, LINKS.P2); await oa
+        await typeKey(b, NOTE, note); const t2 = Date.now()
+        ok(run, `7${tag} RECORD timing`, null, `P1 opened at 0 s, P2 at ${((t1 - t0) / 1000).toFixed(1)} s, P2's note typed by ${((t2 - t0) / 1000).toFixed(1)} s`)
+        await sleep(15000)
+        const raw = await rec(`7${tag} both open 15 s`); await pic(b, `s7${tag}-P2-after-15s`); await pic(a, `s7${tag}-P1-after-15s`)
+        await reloadEdit(b); await sleep(1500)
+        const seen = await readKey(b, NOTE); await pic(b, `s7${tag}-P2-after-reload`)
+        const raw2 = await rec(`7${tag} P2 reloaded`)
+        await closeAll([])
+        return { raw, raw2, seen }
+      }
+      const A = await pair('a', 'P2-S7A')
+      ok(run, '7a the later-opened (a new token) keeps its note, on screen and in the store, after a reload', A.seen === 'P2-S7A' && holds(spart(A.raw2, 'pr-2'), 'P2-S7A').length > 0 && live(A.raw2, 'pr-2'), `${JSON.stringify(A.seen)} · ${counts(A.raw2)}`)
+      ok(run, '7a the first-opened P1 is cleared by it', nP(A.raw, 'pr-1') === 0 && !live(A.raw, 'pr-1'), counts(A.raw))
+      const B = await pair('b', 'P2-S7B')
+      ok(run, '7b the later-opened (an OLDER token) keeps its data and its new note after a reload', B.seen === 'P2-S7B' && holds(spart(B.raw2, 'pr-2'), 'P2-S7B').length > 0, `${JSON.stringify(B.seen)} · ${counts(B.raw2)}`)
+      ok(run, '7b the first-opened P1 is cleared by it', nP(B.raw2, 'pr-1') === 0 && !live(B.raw2, 'pr-1'), counts(B.raw2))
     })
 
     ok(run, 'no page error or failed download in the whole run', errors.length === 0, errors.slice(0, 6).join(' | '))
