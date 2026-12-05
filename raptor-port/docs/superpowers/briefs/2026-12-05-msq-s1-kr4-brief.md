@@ -1,7 +1,7 @@
 # Section 1 (the guard rail), step KR-4 — the bell, the page door, the OIL list's card, Undo and Redo stop refusing for open work; the last doors converted (chat A297, 5 Dec 26; finished by chat A300, 6 Dec 26)
 
 **You are a fresh Opus builder.** Working copy `C:/Users/User/projects/Raptor/.claude/worktrees/msq-s3-bell-next-cfd085`,
-local branch `claude/msq-s1-guard-6ae5e1` (no upstream), at `<KR-3's commit — the orchestrator fills this in>`. Build
+local branch `claude/msq-s1-guard-6ae5e1` (no upstream), at `99a9606a2` (KR-3's one commit) or later — a later commit carries only records. Build
 **KR-4**, red first. Commit nothing, push nothing, never switch the branch, never `git stash` (the stash list is shared
 with other chats; the patch method only). Save your report to
 `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s1-kr4-report.md` and give it as your final reply.
