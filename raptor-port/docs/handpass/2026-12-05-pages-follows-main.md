@@ -45,6 +45,8 @@ its own; nothing asks GitHub — it narrows D3356 and answers Q1, put to him by 
 | Another preview's data (D3367) | cleared when a preview opens, open or closed; never M's, never its own | round 5 scen. 1, 2, 4 (D3367's code); unit tests below. Rounds 2, 4, 4b, 4c walked the replaced closed-only rules |
 | An old tab of a cleared preview | saves nothing more; its next start begins from the demo data | round 5 scen. 3; unit tests |
 | A preview's documents drawer held open by another tab | lets go when the clean-up deletes it; start-up never hangs on it | round 5 scen. 5; unit tests |
+| Two previews opened a moment apart | the later opening keeps its data, whichever was made first | round 5 scen. 7 (a), (b); unit tests |
+| A preview on a full store | clears the previews opened before it at once; with no token it refuses its saves ("Not saved"), never takes one later | unit tests only — walking it means filling his browser's whole allowance |
 | The main link with no space | nothing installed, nothing renamed | rounds 1–3 (M throughout); unit test "set no space" |
 | The plain-user round (D1557) on a preview | every page opens, no page error | round 3 scen. 9 |
 | The main link's build (publish) | `main`'s checked commit, or newer notes only; never older, never unchecked | unit tests (`mainLinkGo`); live: the main link served (chat 293) |
@@ -83,6 +85,7 @@ results under `docs/img/handpass/2026-12-05-pages-follows-main/`.
 | 4 (chat 294) | 89489a690 | a Sonnet walker, `pfm-walk4.mjs` | 1 two tabs at once (M and P1, swapped, two tabs of P1, two of M); 2 leaving right after an edit, Back / Forward; 3 an old tab left open (an input changed on M, P1, deleted on P2); 4 view choices (the board's side panel width, the Inputs month); 5 the clean-up on the old rule | Chromium desk, WebKit phone | Chromium 46 of 46 PASS, WebKit 44 of 44 PASS; the side panel's grip is not drawn at phone width, so 4's width ran on the desktop only (`round4/`, 57 pictures) |
 | 4b (chat 294) | a3ef82bf3 | the same Sonnet walker, `pfm-walk4b.mjs` | the clean-up on the closing-note rule: (a) a 404 keeps; (b) the note removes (367 keys and the documents database, M, P1, P2 untouched); (c) other words keep; (d) a redirect keeps; (e) reopened and rebuilt keeps | Chromium desk, WebKit phone | (a)–(e) PASS in both (`round4/5b-*`) |
 | 4c (chat 294) | c13e7b235 | the same, `pfm-walk4c.mjs` | (a)–(e) again on the newest build, and (f): P5 closed while P9's check hangs unanswered — P5 removed at 4.4 s (Chromium) and 5 s (WebKit), P9 kept, the hung check given up | Chromium desk, WebKit phone | 11 of 11 PASS in each (`round4/5c-*`) |
+| 5 (chats 295–296) | f7b5839e2, then 040bd9be5 | a Sonnet walker (first run), the host (second), `pfm-walk5.mjs` | 1 opening a preview clears the others, never M's or its own, through two reloads; 2 a preview switched back to starts from the demo data; 3 an old tab of a cleared preview saves nothing, its reload starts clean; 4 the main link clears nothing; 5 the documents drawer of a cleared preview deleted; 6 the plain-user round on P1 (Edit Schedule, the board, Inputs, the Leave War, each kept after a reload); 7 two previews opened 2 s apart — the later keeps its data, (a) with a new token, (b) with an older one | Chromium desk, WebKit phone | first run: every clearing and keeping check passed; 4 FAILs all the script's (a walk-only cookie aid on a blank page; a double press on the phone's open day). Second run, the script fixed: Chromium 44 of 44, WebKit 43 of 43 PASS (the board's width grip not drawn on a phone) (`round5/run2-040bd9be5/`, 57 pictures). 6fa8a4d70 changes only a start with no token, which no scenario reaches |
 
 The host opened the pictures that decide: round 3's Leave War pair (P1 shows the leave on Ranger 15 Dec, his balance
 11.5; M keeps 12.5); round 4's M after P1's three edits, Undo, Redo and a reload (M shows only its own note, "A-EDIT"),
@@ -118,7 +121,10 @@ phone (P1 on its own note, "CLEAN-P1", no error while the clean-up ran — the r
 | Second re-read, of e2ce6a71e | a new fresh Opus; Astra — blind (`…-pfm-reread2-{opus,astra}.md`) | Opus 2, Astra 3 and a hollow test; all reproduced; fixed red-first in 8dab11df0 and cb216f853 |
 | Third re-read, of 8dab11df0 and cb216f853 (chat 294) | a new fresh Opus; Astra — blind (`…-pfm-reread3-{opus,astra}.md`) | Astra 3, Opus 3, all on the closing-note design; that design bred faults in three rounds, so the question was put to him and his D3367 replaced it whole. Their one finding outside it (Astra F1, Opus F3: a re-run of an old run can leave a preview a build behind) is filed, [PFM-RERUN-OLD] |
 | Short re-read of D3367's build, 0f6b93f83 (chat 295) | a fresh Opus; Astra — blind (`2026-12-06-pfm-reread4-{opus,astra}.md`) | Opus 2, Astra 3, two shared: all reproduced (Astra ran F2 and F3 in memory; the host's drawer tests fail on the old code); fixed red-first in 471852dc9 |
-| The fix's narrow re-read, 471852dc9 (chat 295) | a fresh Opus; Astra — blind (`2026-12-06-pfm-reread5-{opus,astra}.md`) | Astra 2, Opus 4, two shared: all fixed red-first in the next commit (chat 295). A third short read of that commit is owed before "merge live" (the handoff) |
+| The fix's narrow re-read, 471852dc9 (chat 295) | a fresh Opus; Astra — blind (`2026-12-06-pfm-reread5-{opus,astra}.md`) | Astra 2, Opus 4, two shared: all fixed red-first in 0ac2bb83a (chat 295) |
+| Third short read, 0ac2bb83a (chat 296) | a fresh Opus; Astra — blind, exported copies (`2026-12-06-pfm-reread6-{opus,astra}.md`) | Opus 3, Astra 3, one shared (the clean-up ordered previews by when each was first MADE: a preview reopened a moment after a newer one was cleared in use); all reproduced as failing tests (8); fixed red-first in f7b5839e2 |
+| Fourth short read, f7b5839e2 (chat 296) | a fresh Opus; Astra — blind (`…-pfm-reread7-{opus,astra}.md`) | Astra 1, Opus 2, one shared — both on a nearly full store; reproduced, fixed red-first in 040bd9be5 |
+| Fifth short read, 040bd9be5 (chat 296) | a fresh Opus; Astra — blind (`…-pfm-reread8-{opus,astra}.md`) | Astra 1, Opus 1, both through the token taken late on a first save — its third round of faults; a guardrail in its place (6fa8a4d70): a tab with no token refuses its saves as a full store does, takes none later, clears nothing; both readers' orders written as tests that failed on 040bd9be5. **A short read of 6fa8a4d70 is owed** (Astra and a fresh Opus) before "merge live" |
 | D3362's pairs (D2256, D787), D3244 | a fresh Opus (`…-pfm-pair-d3362-opus.md`) | PASS both: nothing either still required is lost; both archived and marked. Two older lines cite D787 and read slightly stronger than D3362 (the bug-check order's "no Opus walker is started", the overnight skill's "the walkers Sonnet 5.5"): right in substance, each a working guide or skill whose change needs his word — left, named in the handoff |
 
 ## What was NOT walked, and why
@@ -131,7 +137,10 @@ phone (P1 on its own note, "CLEAN-P1", no error while the clean-up ran — the r
 
 ## Gates
 
-GATES_PLACEHOLDER
+GitHub's full run on 040bd9be5 (pull request 910): unit, geometry, the Tracker smoke, the build, the code check, the
+docs guard and the secrets scan — every job PASS. On his PC (chat 296): `npm run build` through the lock PASS on
+0b57aa3f4 and f7b5839e2; `src/storage/dataspace.test.ts`, `src/ui/docviewer.test.tsx`, `src/state/docs.test.ts` 62 of
+62 on 6fa8a4d70; the code check, no new finding. GitHub's run on 6fa8a4d70 follows its push.
 
 ## What the check found, and each disposition
 
@@ -158,7 +167,18 @@ a test that failed first. None came from the walks: every walk scenario passed.
 | Astra re-read 5 F2, Opus re-read 5 F1 | the "closed drawer drops a save" test passed with that line taken out | the test's stand-in refuses a closed connection, as a browser does, and checks no write |
 | Opus re-read 5 F2 | a tab a full store refused a token saved on with no token once room was freed; its next start threw the work away | it takes a token on its first save once there is room |
 | Opus re-read 5 F4 | two previews opened a moment apart (or a phone holding back a tab's timer): the older one's late clean-up cleared the newer one, in use | a tab already cleared clears nothing; no tab clears a preview opened after it |
+| Opus read 6 F1, Astra read 6 F1 | "opened after" was read from when each preview was first made: a preview made earlier but reopened a moment after a newer one was cleared while in use, the older opening keeping its data | every start, a reload included, stamps `space-open:pr-<n>`; the clean-up never clears a preview opened after it started, re-checking its own token after the database list |
+| Opus read 6 F2 | two tabs of one preview started on a full store: once room came, one tab's saves were dropped all session | a start on a full store clears the previews opened before it at once, so its token fits |
+| Astra read 6 F2 | a documents drawer slow to open filled the cache late, but an open document window still said "No document on file" | the late fill tells the screens (the app's notify, wired in start-up) |
+| Opus read 6 F3, Astra read 6 F3 | the slow-drawer test held only the save half | a test that the late drawer's stored files reach the cache (fails with the fill taken out) |
+| Astra read 7, Opus read 7 F1 | a token taken late carried its save's time: two previews spared each other | the token carries its tab's start (later replaced by the guardrail below) |
+| Opus read 7 F2 | a reload whose stamp a full store refused was ordered by its token's old time and cleared in use | a refused stamp clears the previews opened before it, then is written again |
+| Astra read 8 F1, Opus read 8 F1 | the token taken late, after both clean-ups, brought an older preview's data back, or outranked the newest opening | the guardrail: no token taken late — a tab with no token refuses its saves (the "Not saved" band), clears nothing; a reload with room starts normally |
 
 **Lessons (§7.11):** none — no fault reached him; every one was caught by a reader before his look.
 
 **For him:** Q1 answered by his D3367. Filed for later: [PFM-RERUN-OLD].
+
+**Walk:** rounds 1–5, Chromium desk and WebKit phone, one shared store; round 5 on 040bd9be5, 44 of 44 and 43 of 43
+PASS, pictures in `docs/img/handpass/2026-12-05-pages-follows-main/round5/run2-040bd9be5/`. **Owed before "merge live":**
+a short blind read of 6fa8a4d70 (Astra and a fresh Opus).
