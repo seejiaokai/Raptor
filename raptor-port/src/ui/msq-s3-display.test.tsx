@@ -14,7 +14,8 @@
          for a colour equal to another squadron's (D2649).
    V43 — the gate: his own row only, by its one command, for an admin and a master admin alike; a squadron not in the
          store, a value not a colour or a removal refused; never an Undo step. Kestrel (one squadron) has no Display.
-   NOT HERE, each waiting on his answer (D2611): Reset (F7) and a slid colour at a squadron pick (F6, card 107).
+   V44 — Reset (his D3359, F7): at the press, kept at once, beside Save; greyed on the starting colour; never an Undo step.
+   NOT HERE YET: a slid colour at a squadron pick (his D3360, F6) — built with the guard rail's row, after its KR-3.
    Written after the code, not before it (the build report says so): on the code before the step the file cannot load —
    the page, its store and its gate did not exist.
    The world: three squadrons (test-support/msq-world.ts withThird). */
@@ -22,8 +23,8 @@ import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { render, cleanup, act, fireEvent } from '@testing-library/react'
 import { withThird, third, signInAs, signOut, PID, mem } from '../test-support/msq-world'
 import { NOTICES, type Notice } from '../state/notices'
-import { colourOf, lightRange, boxContrast, hexOfHsl, hslOfHex, CONTRAST_MIN, SQNCOL_PFX, START_COLOURS, cssRgb } from '../state/sqncolour'
-import { saveSquadronColour, displaySquadrons, displayHasSection } from '../state/displaycolours'
+import { colourOf, savedColours, lightRange, boxContrast, hexOfHsl, hslOfHex, CONTRAST_MIN, SQNCOL_PFX, START_COLOURS, cssRgb } from '../state/sqncolour'
+import { saveSquadronColour, resetSquadronColour, displaySquadrons, displayHasSection } from '../state/displaycolours'
 import { SETTINGS_ROW_PREFIXES } from '../state/people-settings-commit'
 import { ownershipViolation } from '../state/perms'
 import { deriveActor } from '../command'
@@ -173,7 +174,7 @@ describe('V42 — the brightness slider stops just short of a colour that would 
     const [lo, hi] = lightRange(hslOfHex(ORANGE).h, hslOfHex(GOLD).s)
     expect([Number(light.min), Number(light.max)]).toEqual([lo, hi])
     const words = rowOf(c, '149').textContent || ''
-    expect(words, 'only the labels and Save').toBe('149ColourBrightnessSave')
+    expect(words, 'only the labels, Save and Reset (D3359) — no warning').toBe('149ColourBrightnessSaveReset')
     expect(c.querySelector('[role="alert"]')).toBeNull()
   })
 })
@@ -209,5 +210,66 @@ describe('V43 — the gate: his own row, by its one command; never an Undo step'
     expect((SETTINGS_ROW_PREFIXES as readonly string[]).includes(SQNCOL_PFX)).toBe(true)
     expect(displaySquadrons(PID.saber).map(s => s.num)).toEqual(['142', '149', '150'])
     expect(displaySquadrons(PID.kestrel)).toEqual([])
+  })
+})
+
+/* V44 — RESET (his D3359, 5 Dec 26, card 123 A: "Reset puts that squadron back on its starting colour at the press — kept
+   at once, on his bell at once, with no Save to press"; beside Save on the opened row, the plain button of the approved
+   drawing e3g2; like Save never an Undo step, D2731 Q3d). Written before the code (red first). */
+describe('V44 — Reset, at the press (D3359)', () => {
+  const resetOf = (c: ParentNode) => rowOf(c, '149').querySelector<HTMLButtonElement>('[data-testid="display-reset"]')
+  const saveOf = (c: ParentNode) => rowOf(c, '149').querySelector<HTMLButtonElement>('[data-testid="display-save"]')!
+  it('Saber saved 149 green last week; he opens 149: Reset beside Save, the plain button after it; one press and 149 is gold again, kept, on his bell at once', () => {
+    signInAs('saber')
+    expect(saveSquadronColour('u142', '#3B82F6')).toBe(true)
+    expect(saveSquadronColour('u149', GREEN)).toBe(true)
+    const { c } = openDisplay()
+    pressRow(c, '149')
+    const acts = rowOf(c, '149').querySelector('.acc-acts')!
+    expect($$(acts, 'button').map(b => b.textContent), 'Save, then Reset').toEqual(['Save', 'Reset'])
+    expect(resetOf(c)!.className, 'the plain button, as drawn').toBe('abtn')
+    expect(resetOf(c)!.disabled, 'a saved colour can be reset').toBe(false)
+    act(() => { fireEvent.click(resetOf(c)!) })
+    expect(colourOf(PID.saber, 'u149'), 'kept at the press, no Save').toBe(GOLD)
+    expect(Object.keys(savedColours(PID.saber)), 'his own colour for 149 gone, 142\'s kept').toEqual(['u142'])
+    expect(colourOf(PID.saber, 'u142'), '142 untouched').toBe('#3B82F6')
+    expect(rowOf(c, '149').classList.contains('open'), 'the row stays open, as after Save').toBe(true)
+    expect(worn(rowOf(c, '149').querySelector('.bl-sqn')), 'the row wears gold').toBe(cssRgb(GOLD))
+    expect(worn(previewBox(c, '149')), 'the preview too').toBe(cssRgb(GOLD))
+    expect(Number(c.querySelector<HTMLInputElement>('[data-testid="display-hue"]')!.value), 'the slider back on gold').toBe(hslOfHex(GOLD).h)
+    expect(saveOf(c).disabled, 'nothing to save').toBe(true)
+    expect(resetOf(c)!.disabled, 'nothing left to reset').toBe(true)
+  })
+  it('a slide not saved: Reset drops it and keeps the starting colour; on a squadron never changed and not slid, Reset is greyed', () => {
+    signInAs('saber')
+    const { c } = openDisplay()
+    pressRow(c, '149')
+    expect(resetOf(c)!.disabled, 'already on its starting colour').toBe(true)
+    slide(c, 'hue', hslOfHex(GREEN).h)
+    expect(resetOf(c)!.disabled, 'a slide can be reset').toBe(false)
+    act(() => { fireEvent.click(resetOf(c)!) })
+    expect(worn(rowOf(c, '149').querySelector('.bl-sqn')), 'the slide dropped').toBe(cssRgb(GOLD))
+    expect(colourOf(PID.saber, 'u149')).toBe(GOLD)
+    expect(saveOf(c).disabled).toBe(true)
+    expect(resetOf(c)!.disabled).toBe(true)
+  })
+  it('a slide on top of a saved colour: Reset goes to the starting colour, not the saved one', () => {
+    signInAs('hunter')
+    expect(saveSquadronColour('u149', GREEN)).toBe(true)
+    const { c } = openDisplay()
+    pressRow(c, '149')
+    slide(c, 'hue', 200)
+    act(() => { fireEvent.click(resetOf(c)!) })
+    expect(colourOf(PID.hunter, 'u149')).toBe(GOLD)
+    expect(worn(rowOf(c, '149').querySelector('.bl-sqn'))).toBe(cssRgb(GOLD))
+  })
+  it('Reset is never an Undo step: the top bar\'s Undo does not bring green back (D2731 Q3d)', () => {
+    signInAs('hunter')
+    expect(saveSquadronColour('u149', GREEN)).toBe(true)
+    expect(resetSquadronColour('u149')).toBe(true)
+    expect(colourOf(PID.hunter, 'u149')).toBe(GOLD)
+    globalUndo()
+    expect(colourOf(PID.hunter, 'u149'), 'still gold').toBe(GOLD)
+    expect(resetSquadronColour('u149'), 'nothing left to reset').toBe(false)
   })
 })

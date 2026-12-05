@@ -1,5 +1,13 @@
 # The file map — where each source file lives and what it does
 
+5 Dec 26 on `claude/msq-s3-bell-next` (chat 298 — his D3359, Reset; BL2's drawing check). **Changed:**
+`src/state/displaycolours.ts` (`resetSquadronColour` — his own colour for one squadron taken out of his row),
+`src/ui/DisplayPanel.tsx` (Reset beside Save), `src/ui/msq-s3-display.test.tsx` (V44), `src/ui/scheduler/15-admin-help.css`
+(25px from a slider to what follows, as drawn). **New:** `scripts/drawcheck/specs/msq-s3-display.mjs` (the drawing
+check's part list for Display, against e3g and e3g2), `scripts/drawcheck/msq-s3-display-redraw.mjs` (the drawing's own
+page-building step replayed on today's build — its world is lost), its records in
+`docs/mock/2026-11-25-msq-pick-guard-q3/drawcheck/`; `docs/mock/2026-12-05-s3-display-cards/draw-125.cjs` (card 125).
+
 5 Dec 26 on `claude/msq-s3-bell-next` (chat A295 — the bell section, [MSQ-S3-BELL], step BL2: Admin → Display,
 "Squadron colours" — his D2639, D2640, D2649, D2652 N2 a–e, D2731 Q1–Q3). **New:** `src/ui/DisplayPanel.tsx` (the
 page: each squadron his bell can show, its number and swatch in its colour; a press opens Colour and Brightness and

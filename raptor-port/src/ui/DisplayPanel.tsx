@@ -24,14 +24,18 @@
    - the page's own two columns from 1100 wide; narrower, the preview under the colours, as on a phone.
    READING D2639 (put to him with BL2's look): opening another squadron, closing the open one by its row or by Escape, or
    leaving this page for another Admin page drops a slide not saved, with no note.
-   NOT BUILT, two questions of the step-0 read put to him first (D2611; F7, and F6 — card 107): Reset, and what a slid
-   colour does at a squadron pick; a pick leaves this page as it is. */
+   RESET (his D3359, card 123 A — the step-0 read's F7): beside Save, the drawing's plain button; the squadron back on its
+   starting colour at the press, kept at once, never an Undo step (below).
+   NOT BUILT YET (his D3360, card 124 A — F6): a slid colour never stops a squadron pick — the pick goes through, the slide
+   dropped with no note; to be built as one row of the guard rail's table (ui/guard.ts) once its KR-3 has landed (agreed
+   with the guard rail chat, 5 Dec 26); whether the view switch, a bell line, Undo and Redo do the same is card 125, put to
+   him (D2611). Until then a pick leaves this page as it is. */
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { me } from '../state/perms'
 import { notify } from '../state/store'
 import { useVersion } from './useStore'
-import { colourOf, cssRgb, hslOfHex, hexOfHsl, lightRange, type HslColour } from '../state/sqncolour'
-import { displaySquadrons, saveSquadronColour } from '../state/displaycolours'
+import { colourOf, savedColours, cssRgb, hslOfHex, hexOfHsl, lightRange, type HslColour } from '../state/sqncolour'
+import { displaySquadrons, saveSquadronColour, resetSquadronColour } from '../state/displaycolours'
 import { BellPreview } from './topbits'
 
 /* the colour a box, a swatch or a slider's handle wears, as the bell's own recipe takes it (02-shell.css .sqc) */
@@ -70,6 +74,18 @@ export function DisplayPanel({ shown }: { shown: boolean }) {
   const save = () => {
     if (!openUnit || !slid) return
     if (saveSquadronColour(openUnit.unit, slid)) setOpen({ unit: openUnit.unit, base: slid, hsl: hslOfHex(slid), moved: false })
+    notify()
+  }
+  /* RESET (his D3359 — card 123 A): the squadron back on its starting colour at the press, kept at once — his own colour for
+     it taken out of his row, a slide not saved dropped — the row staying open on the starting colour, as after Save. A
+     colour of his the gate refused to take out stays as it was. THE BUILDER'S CHOICE, shown to him with BL2's look, as the
+     choices above: Reset is greyed while the row already shows its starting colour, as Save is greyed until a slide. */
+  const start = openUnit ? colourOf(null, openUnit.unit) : null
+  const reset = () => {
+    if (!openUnit || !start) return
+    const had = !!savedColours(pid)[openUnit.unit]
+    if (!resetSquadronColour(openUnit.unit) && had) { notify(); return }
+    setOpen({ unit: openUnit.unit, base: start, hsl: hslOfHex(start), moved: false })
     notify()
   }
   /* Escape closes the open squadron and puts the keys back on its row (the keyboard rule — Escape closes what opened
@@ -117,6 +133,7 @@ export function DisplayPanel({ shown }: { shown: boolean }) {
                     </div>
                     <div className="acc-acts">
                       <button type="button" className="abtn primary" disabled={!slid || slid === openUnit!.base} onClick={save} data-testid="display-save">Save</button>
+                      <button type="button" className="abtn" disabled={!start || hex === start} onClick={reset} data-testid="display-reset">Reset</button>
                     </div>
                   </div>}
                 </div>

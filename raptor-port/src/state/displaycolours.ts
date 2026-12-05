@@ -16,9 +16,8 @@
    role, of squadrons in the store, each a colour (state/perms.ts sqnColRowViolation; docs/data-model.md §11
    SquadronColours — together, D200); never an Undo step (D2731 Q3d — undo/timeline.ts NOT_STEPS), as the bell's Show
    switch is not. The shape copies the Show switch's exactly (the step-0 read's F12).
-   NOT BUILT HERE, two questions of the step-0 read put to him first (D2611):
-   - Reset (the step-0 read's F7, its question 1: at the press, or only on Save);
-   - what a colour slid and not saved does at a squadron pick (F6, question 2 — his card 107: D2825 against D2731 Q4). */
+   RESET (his D3359 — the step-0 read's F7): at the press, kept at once — resetSquadronColour, below.
+   A COLOUR SLID AND NOT SAVED AT A SQUADRON PICK (his D3360 — F6): the page's own, not this file's (ui/DisplayPanel.tsx). */
 import { store } from '../engine/hooks'
 import { commitSettingsIntent } from './people-settings-commit'
 import { me } from './perms'
@@ -52,6 +51,25 @@ export function saveSquadronColour(unit: string, hex: string): boolean {
   const next: Record<string, string> = {}
   for (const [k, v] of Object.entries(savedColours(p))) if (live.has(k)) next[k] = v
   next[unit] = colour
+  const res: any = commitSettingsIntent('display.colours', { owner: p }, () => { store.set(SQNCOL_PFX + p, next) })
+  return !!res && res.ok !== false
+}
+
+/** HIS RESET (his D3359, 5 Dec 26 — card 123 A): one squadron back on its starting colour at the press, kept at once, with no
+ *  Save to press. His own colour for it is taken out of his row (the row itself stays, perhaps empty — the gate refuses a
+ *  removal of the row, never an empty one), so colourOf falls back to the squadron's starting colour; by the same one
+ *  command as Save, so never an Undo step (D2731 Q3d). True when it changed his row; false when he had no colour of his own
+ *  for it (nothing to reset) or the gate refused it. A slide not saved is the page's own, dropped by the page. */
+export function resetSquadronColour(unit: string): boolean {
+  const pid = me()
+  if (!pid || !unit) return false
+  const p = String(pid)
+  const saved = savedColours(p)
+  if (!Object.prototype.hasOwnProperty.call(saved, unit)) return false
+  /* only squadrons still in the store, as Save keeps them (above) */
+  const live = new Set(unitRowsBefore([]).units.map(u => u.id))
+  const next: Record<string, string> = {}
+  for (const [k, v] of Object.entries(saved)) if (k !== unit && live.has(k)) next[k] = v
   const res: any = commitSettingsIntent('display.colours', { owner: p }, () => { store.set(SQNCOL_PFX + p, next) })
   return !!res && res.ok !== false
 }

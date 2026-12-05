@@ -261,7 +261,9 @@
 #page-admin .dsp-rowbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
 #page-admin .dsp-rowbtn .bl-sqn{margin-left:0}
 #page-admin .dsp-swatch{width:22px;height:22px;border-radius:50%;display:inline-block;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
-#page-admin .dsp-edit .mfield{margin-bottom:14px}
+/* 25px from a slider's track to what follows it, as the approved drawings e3g / e3g2 have it (the drawing check of
+   5 Dec 26 measured 14px built — 11px short a slider) */
+#page-admin .dsp-edit .mfield{margin-bottom:25px}
 #page-admin .dsp-range{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:calc(100% - 18px);height:14px;margin:6px 9px 0;padding:0;
   border:0;border-radius:7px;background:var(--track);cursor:pointer}
 #page-admin .dsp-range:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
