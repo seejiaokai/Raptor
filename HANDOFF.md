@@ -29,7 +29,11 @@ the later merge keeps both (D78).
   `.claude/worktrees/a295-bell` (lean; its `raptor-port/node_modules` a junction to the main folder's), released at
   hand-off. Never switch the main folder. No coordinator (D3351): before a join, message the guard rail chat (A291's
   successor) and chat 293 ([PAGES-FOLLOWS-MAIN], pull request 910). A291's guard rail branch changes `ui/guard.ts` past
-  the batch; BL2 touches no file it changes.
+  the batch; BL2 touches no file it changes. **Agreed with A294 (the guard rail), 5 Dec 26:** its next chat is **A297**
+  (this one's successor keeps A296); the guard rail will touch `state/guard.ts`, `state/pick.ts`, `state/undo-wire.ts`,
+  `ui/topstate.ts`, `ui/AdminUsers*` and the msq-guard tests. Message A297 before touching `ui/guard.ts` (a Display row,
+  if his card-107 answer needs one, only after the guard rail's KR-4); A297 messages A296 before any join of its own;
+  `state/perms.ts` and `undo/timeline.ts`, edited by both, are checked at whichever join comes second.
 - **Done this chat:** BL2 built to the approved drawings e3g (D2639, D2640, D2649, D2652 N2 a–e, D2731 Q1–Q3; the plan
   §19.13 / §21.3 as the step-0 read F2, F6–F8, F12 states it): `ui/DisplayPanel.tsx` (new), `state/displaycolours.ts`
   (new — the writer `display.colours`, `settings/sqncol:<pid>`, own row only, no Undo step), `state/sqncolour.ts`
