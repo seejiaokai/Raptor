@@ -126,12 +126,12 @@ platform flag (D1551); which settings a "works" holds for. The branch merges on 
 app's code), safe for Vercel because T1 proves the normal build unchanged. [DB-LIMITS-TEST] gets its own storage-key
 prefix or its own environment, so it cannot read Raptor's trial store.
 
-## 4. Questions for him (each with a recommendation)
+## 4. Questions for him — both answered 6 Dec 26, as recommended
 
-- **Q1 — who each test Microsoft account is in the app.** Recommend: his own admin account opens as Saber (the demo's
+- **Q1 — who each test Microsoft account is in the app: his D3365.** His own admin account opens as Saber (the demo's
   master admin, as he will be), his member account as Ranger (a member), each in its own browser profile with its own
   demo data; nobody else gets in.
-- **Q2 — who runs the publishing on his test environment.** Recommend: the agent, through T4's script, once he has
+- **Q2 — who runs the publishing on his test environment: his D3366.** The agent, through T4's script, once he has
   signed in on his PC — it stops by itself if the account or the environment is not the test one.
 
 ## 5. The red team's findings and what was done (4 Dec 26)
