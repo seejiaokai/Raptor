@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discard what you typed?</title>
+<style>
+/* VOICE: a quiet questions sheet, plain words, one decision a card.
+   IDEA: the app's own question card, enlarged — dark surface, cyan for the recommended answer.
+   PICTURE: the real app, cropped to the card or the sheet the question is about.
+   COLOUR and TYPE: the app's dark navy ground, white ink, cyan accent; system sans.
+   LAYOUT: one column of cards, newest round on top; pictures inside their card, tap to zoom. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0b0f14);--card:light-dark(#fff,#151b23);--ink:light-dark(#121820,#e8edf2);--mute:light-dark(#5a6573,#9aa7b4);--line:light-dark(#d9dfe6,#26313d);--cy:light-dark(#0b7a96,#3cc6e6);--cybg:light-dark(#e3f5fa,#0f2a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 18px}
+.top{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:22px}
+.top b{display:block;margin-bottom:4px}
+.top ol{margin:0;padding-left:20px}.top li{margin:2px 0}
+.top a{color:var(--cy);text-decoration:none}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px;scroll-margin-top:12px}
+.q h2{font-size:19px;line-height:1.25;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
+.n{flex:none;background:var(--cy);color:#06141a;font-weight:700;font-size:14px;border-radius:6px;padding:1px 7px}
+.ex,.today{margin:0 0 10px}.ex b,.today b{color:var(--mute);font-weight:600}
+.ch{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.ch.rec{border-color:var(--cy);background:var(--cybg)}
+.ch .l{font-weight:700}.ch .rtag{color:var(--cy);font-weight:600;font-size:14px}
+figure{margin:10px 0 4px}figure img{width:100%;max-width:360px;border-radius:8px;border:1px solid var(--line);display:block;cursor:zoom-in}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pair figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:600}details ul{margin:8px 0 0;padding-left:20px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;overflow:auto;z-index:9}
+#zoom.on{display:block}#zoom img{display:block;max-width:none;width:min(1200px,200vw);margin:60px auto 30px}
+#zoom button{position:fixed;top:10px;right:10px;font:600 17px/1 inherit;padding:12px 18px;border-radius:10px;border:0;background:#fff;color:#000;min-height:44px}
+@media(max-width:600px){h1{font-size:26px}.pair{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Discard what you typed? — round one</h1>
+<p class="lede">Your rule of 5 Dec: when a half-filled form would be lost, one question comes first. Before anything is built, six details of how it works. Nothing changes until you answer.</p>
+
+<div class="top"><b>To answer now (my recommendation after each):</b>
+<ol>
+<li><a href="#q116">116</a> Which windows count as a form? — <b>A, every window you type in</b></li>
+<li><a href="#q117">117</a> What counts as "two boxes"? — <b>A, one box is one control</b></li>
+<li><a href="#q118">118</a> A holiday sheet read in but not added — <b>A, always ask</b></li>
+<li><a href="#q119">119</a> The card's words — <b>B, name the form</b></li>
+<li><a href="#q120">120</a> A box that saves itself — <b>A, never ask</b></li>
+<li><a href="#q121">121</a> A tap outside a sheet loses it today — <b>A, ask there too</b></li>
+</ol>
+Reply with the numbers and letters, e.g. "116A 117A 118A 119B 120A 121A".</div>
+<p class="lede">In the pictures the pink outline and "New" are my marks, not part of the app. The grey over the page behind the card is the squadron menu's own dimming, as today. Only the squadron pick is drawn so far; the card at Undo, a page change and the bell is drawn before those are built.</p>
+
+<section class="q" id="q116"><h2><span class="n">116</span>Which windows count as a form?</h2>
+<p class="ex"><b>Example:</b> Saber (admin) opens the Input window, picks Leave and two dates, then picks 149 in the squadron menu.</p>
+<figure><img src="img/02-wordsA-phone-crop.png" alt="The question card hanging from the 149 row in the squadron menu, on an iPhone"><figcaption>The card as drawn (here over "Add a person").</figcaption></figure>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — every window you type in: the Input window, a person's row and "Add a person" on Users, "+ New squadron", the calendar settings, a holiday form, the Tracker's Edit details, a Leave War sheet. So you see the card far more often than only for "Add a person".</div>
+<div class="ch"><span class="l">B</span> — only "Add a person" and "+ New squadron". The Input window in the example closes and its leave is lost without a word.</div>
+</section>
+
+<section class="q" id="q117"><h2><span class="n">117</span>What counts as "two boxes filled"?</h2>
+<p class="ex"><b>Example:</b> In "Add a person" Saber types the callsign Bandit and picks a post-in date: that is two boxes, so the card comes. Bandit alone is one box: the form closes quietly.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — one box is one control, however many dates or ticks it holds; it counts only if it differs from how the form opened. Typed and then put back as it was, it does not count.</div>
+<div class="ch"><span class="l">B</span> — every date and every tick counts on its own, so a date range alone is already two.</div>
+</section>
+
+<section class="q" id="q118"><h2><span class="n">118</span>A holiday sheet read in, but not yet added</h2>
+<p class="ex"><b>Example:</b> On the Calendar, Saber (admin) reads in next year's holiday sheet. Before pressing Add he picks 149.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — always ask. A whole sheet is the most work a form can hold.</div>
+<div class="ch"><span class="l">B</span> — it counts as one box, so it closes quietly and the sheet must be read in again.</div>
+</section>
+
+<section class="q" id="q119"><h2><span class="n">119</span>What should the card say?</h2>
+<p class="ex"><b>Example:</b> Saber has "Add a person" half typed on Users, scrolls down the list so the form is off the screen, then picks 149.</p>
+<div class="pair">
+<figure><img src="img/04b-outofsight-wordsA-phone-crop.png" alt="Card reading Discard what you typed?, the form scrolled out of sight"><figcaption>A — your words alone.</figcaption></figure>
+<figure><img src="img/04d-outofsight-wordsC-phone-crop.png" alt="Card reading Discard what you typed?, with Add a person on a lighter second line"><figcaption>B — your words, the form's name under them.</figcaption></figure>
+</div>
+<div class="ch"><span class="l">A</span> — "Discard what you typed?" and nothing else.</div>
+<div class="ch rec"><span class="l">B</span> <span class="rtag">recommended</span> — your question unchanged, with the form's name on a lighter line under it, because the form may be out of sight. With two forms, both names: "Add a person · SANS settings".</div>
+</section>
+
+<section class="q" id="q120"><h2><span class="n">120</span>A box that saves itself is never asked about</h2>
+<p class="ex"><b>Example:</b> On the Leave War, Saber types remarks on a held bid, then picks 149. The remarks are already saved on 142.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — not counted, nothing asked: nothing is lost.</div>
+<div class="ch"><span class="l">B</span> — count it and ask anyway.</div>
+</section>
+
+<section class="q" id="q121"><h2><span class="n">121</span>Today a tap outside a sheet loses what you typed</h2>
+<p class="ex"><b>Example:</b> Saber fills "New leave war" (the name Winter block, 1–28 Jan), then taps the squadron button. The sheet closes, its name and dates gone, nothing asked, and the menu does not even open. The Tracker's Edit details does the same on a phone.</p>
+<div class="pair">
+<figure><img src="img/04x1-newleavewar-half-filled-phone-crop.png" alt="New leave war sheet with a name and dates filled"><figcaption>Before the tap: name and dates filled.</figcaption></figure>
+<figure><img src="img/04x2-newleavewar-after-press-phone-crop.png" alt="The Leave War grid with the sheet gone"><figcaption>After one tap on the squadron button: the sheet and its typing are gone.</figcaption></figure>
+</div>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — such a tap asks too, when two boxes would be lost; Keep typing leaves the sheet open. Every other popup still closes on a tap outside, as your 4 Sep rule says.</div>
+<div class="ch"><span class="l">B</span> — leave it: a tap outside closes the sheet quietly, as today.</div>
+</section>
+
+<details><summary>No answer needed — how it works around these</summary><ul>
+<li>A refresh, the browser's Back or closing the tab cannot show the card; the browser's own warning still comes.</li>
+<li>Something you did not press — midnight, another admin's change — asks nothing.</li>
+<li>A form's own Cancel, ✕ or Escape works as today. Where the Input window already asks its own question, this card does not ask again.</li>
+<li>One press asks once, however many forms it would lose.</li>
+<li>The card hangs just under the menu you pressed, the menu staying open under it; Escape or a tap off the card means Keep typing.</li>
+<li>Naming the form inside the question ("Discard what you typed in Add a person?") was drawn too, and dropped: most forms' names don't fit that sentence.</li>
+</ul></details>
+</main>
+<div id="zoom" role="dialog" aria-label="Picture, full size"><button type="button" id="zc">Close</button></div>
+<script>{const z=document.getElementById('zoom'),zi=z.appendChild(document.createElement('img'));
+for(const i of document.querySelectorAll('figure img'))i.addEventListener('click',()=>{zi.src=i.src;zi.alt=i.alt;z.classList.add('on');document.getElementById('zc').focus()});
+const shut=()=>z.classList.remove('on');document.getElementById('zc').addEventListener('click',shut);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()})}</script>
+</body></html>

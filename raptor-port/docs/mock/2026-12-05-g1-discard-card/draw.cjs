@@ -127,8 +127,8 @@ async function pressLook(page) {
 /* THE CARD — a clone of AskCard's markup, placed by a copy of AskCard.place() (ui/AskCard.tsx: GAP 9, EDGE 8; below the
    control where there is room, else above; left edge on the control's left when its middle is in the left half, its
    right edge on the control's right otherwise; the pointer at the control's middle, 14px from either end at most). */
-async function injectCard(page, atSel, q) {
-  return page.evaluate(([atSel, q]) => {
+async function injectCard(page, atSel, q, sub) {
+  return page.evaluate(([atSel, q, sub]) => {
     document.querySelectorAll('.g1-card').forEach(n => n.remove())
     const at = document.querySelector(atSel)
     if (!at) throw new Error('no control ' + atSel)
@@ -141,6 +141,14 @@ async function injectCard(page, atSel, q) {
       + '<button type="button" class="abtn danger g1-go">Discard</button>'
       + '<button type="button" class="abtn primary g1-stay">Keep typing</button></span>'
     card.querySelector('.askcard-q').textContent = q
+    /* words C (Fable's read, 5 Dec 26): his question unchanged, the form named on the card's own second line (AskCard's
+       .askcard-sub, as the app's built cards carry one) */
+    if (sub) {
+      const sp = document.createElement('span')
+      sp.className = 'askcard-sub'
+      sp.textContent = sub
+      card.querySelector('.askcard-q').after(sp)
+    }
     /* the one style the app does not have: above the open squadron menu (its panel 490, the top bar raised to 490 while it
        is open — 02-shell.css), so the card can hang from a row of it; AskCard's own layers are 30 and 415 */
     card.style.zIndex = '495'
@@ -168,7 +176,7 @@ async function injectCard(page, atSel, q) {
     card.style.top = Math.round(top - (o.top - top)) + 'px'
     const c = card.getBoundingClientRect()
     return { side, card: [c.left, c.top, c.width, c.height].map(v => Math.round(v * 10) / 10), control: [r.left, r.top, r.width, r.height].map(v => Math.round(v * 10) / 10) }
-  }, [atSel, q])
+  }, [atSel, q, sub])
 }
 
 /* "New" on the card: its outline and a child tag (the card's own ::before is its pointer, so the tag is a child) — and the
@@ -256,7 +264,9 @@ async function shot(page, name, clipEls, pad = 16) {
         L = Math.min(L, r.left); T = Math.min(T, r.top); R = Math.max(R, r.right); B = Math.max(B, r.bottom)
       }
       L = Math.max(0, L - pad); T = Math.max(0, T - pad); R = Math.min(innerWidth, R + pad); B = Math.min(innerHeight, B + pad)
-      return { x: L + scrollX, y: T + scrollY, width: R - L, height: B - T }
+      /* the box is in the screen's own terms, as the clip is: adding the scroll put the scrolled crops (04b, 04c) 900px down
+         the people list, both the same picture with no card (Fable's read P1, 5 Dec 26) */
+      return { x: L, y: T, width: R - L, height: B - T }
     }, [clipEls, pad])
     await page.screenshot({ path: path.join(OUT, name + '-crop.png'), clip, caret: 'initial' })
     log(`  picture ${name}-crop.png`)
@@ -430,8 +440,9 @@ async function flowAddScrolled(dev) {
     await shot(page, `04a-outofsight-scrolled-${dev.name}`)
     await openMenu(page, dev)
     await pressLook(page)
-    for (const [k, q] of [['04b-outofsight-wordsA', WORDS_A], ['04c-outofsight-wordsB', wordsB('Add a person')]]) {
-      await injectCard(page, '#sqnMenu .sqm-row[data-unit="u149"]', q)
+    for (const [k, q, sub] of [['04b-outofsight-wordsA', WORDS_A], ['04c-outofsight-wordsB', wordsB('Add a person')],
+      ['04d-outofsight-wordsC', WORDS_A, 'Add a person']]) {
+      await injectCard(page, '#sqnMenu .sqm-row[data-unit="u149"]', q, sub)
       await markNew(page)
       await measure(page, `${k}-${dev.name}`, '#sqnMenu .sqm-row[data-unit="u149"]')
       await shot(page, `${k}-${dev.name}`, ['#burger', '#sqnMenu', '#sqnMenuBtn', '.g1-card'])

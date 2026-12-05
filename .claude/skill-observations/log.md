@@ -3787,3 +3787,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** main moved three times in about 40 minutes (three notes pull requests by two other chats), each touching the same rules files. Each time the shared pull request turned "conflicting" and GitHub ran no checks — only the deploy check showed, and a wait loop that stopped at the first failure read a rate-limited deploy as the result. Each catch-up then had to be redone by hand.
 **Suggested improvement:** Before a catch-up merge, message every chat with an open notes pull request and ask it to hold merges into main until the shared branch's run is green; read the pull request's mergeable state, not only its checks, before waiting on a run; and in a wait loop ignore checks known to be refused (a deploy at its daily limit) rather than stopping on them.
 **Principle:** A catch-up merge onto a moving base is a lock problem: announce it to everyone who can move the base, and judge "checks ran" by the pull request's mergeable state, not by the first check that reports.
+
+### Observation 1233: A cropped picture of a scrolled page was cut in the wrong place, and nobody opened the crop
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A294, G1-0's drawing of the "Discard what you typed?" card (multi-squadron guard rail); number taken past 1232, the highest on every branch checked
+**Skill:** brainstorming (its `mockups-on-the-real-app.md` guide)
+**Type:** open-source
+**Phase/Area:** taking the pictures — the crop step, and checking each picture before it goes out
+
+**Issue:** The drawing script cut each "-crop" picture from a box measured on screen, then added the page's scroll to it. The screen box and the screenshot's crop are both measured on the screen, so on a scrolled page the crop landed far down the page: the two out-of-sight crops were one identical file showing a list and no card. The drawing chat opened other pictures but not these; only the fresh reader's file comparison caught it, before the questions page was published.
+**Suggested improvement:** In the guide's picture step: (1) measure a crop's box and the screenshot's crop in the same frame (screen-relative; never add the scroll); (2) before any picture is used, open every crop, or at least compare crops by file hash — two different drawings giving one identical file is a fault.
+**Principle:** A picture made by a script is evidence only once someone has looked at it; a cheap identity check (two pictures that should differ, byte for byte the same) catches a whole class of silent capture faults.

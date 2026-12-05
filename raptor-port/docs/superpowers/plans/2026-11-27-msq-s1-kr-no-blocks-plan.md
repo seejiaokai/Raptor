@@ -509,7 +509,18 @@ Q-A, Q-B, Q-B2, Q-D, Q-G; round two the rest** (Q-C and Q-J fall away if Q-A is 
 - **Q-D The card's words.** *Example:* a Leave War "New leave war" sheet half filled, he on the Inputs page, picks 149.
   *Choices:* his words alone, "Discard what you typed?"; or the form named, "Discard what you typed in <the form>?",
   and with two counted forms "…in 2 forms?" (new words — Opus drafts, a fresh Fable reads, D2441). *Recommended:* the
-  form named, since it may be out of sight (F4, R2-9).
+  form named, since it may be out of sight (F4, R2-9). **Changed by G1-0's Fable read (chat A294, 5 Dec 26 —
+  `../briefs/2026-12-05-msq-guard-g1-0-fable-read.md` W1–W3):** the form's heading does not fit inside his sentence for
+  most forms ("…in ST-02 — details?", "…in Bandit?"), and "2 forms" is a count where names can stand. Put to him (card
+  119) as A, his words alone, or **B (recommended): his question unchanged, the form's name on the card's lighter second
+  line (`.askcard-sub`), two forms named "Add a person · SANS settings"**; drawn `04d`. W3's table of each form's line is
+  the builder's, each name read off the running app first (the Tracker's window is headed "ST-02 — details", not
+  "Edit details").
+- **Round two gains, from that read:** Keep typing with the form scrolled out of sight — bring it into view (Fable's
+  recommendation, as Undo moves only to what is out of view) or leave the screen (L5, drawn first, keyboard up);
+  "Keep typing" against the Input window's own "Keep editing", one family (W4 — his words, a note for him only). Build
+  notes, told not asked: where the pressed row is the menu's last, the 9px is measured from the menu's foot (L2); the card
+  at Undo, a page change, the bell and the ☰ menu is drawn before those doors are built (P7).
 - **Q-E Log out.** *Example:* "Add a person" half typed, he presses Log out. *Recommended:* it asks too; the card comes
   before the Tracker's question at Log out, and D2594's own question for "Not saved", where built, first of all
   (F9, R2-7).
