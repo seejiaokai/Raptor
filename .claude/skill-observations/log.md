@@ -3485,3 +3485,17 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The outgoing chat stayed live after handing off and, some minutes into the new chat's work, committed and pushed one more change (its opening line reworded) in the worktree both use. The new chat had read the branch tip at its start; the tip then moved under it while its own walk-script edit was uncommitted. Nothing was lost — the late commit touched another file — but the new chat's "level with its pushed copy" check was stale, and a late commit to a file it was editing would have clashed silently in its working files. The late commit also named a different chat number from the one the coordinator had confirmed to the new chat.
 **Suggested improvement:** session-handoff, its last step: once the opening line is given, the outgoing chat writes nothing more in a worktree the next chat will use — a late correction goes to the new chat (or the coordinator) as a message, for it to record. And the new chat's first message to the outgoing chat ("I hold this branch and worktree now") is sent before its first edit, not when the tip is seen to have moved; before its first commit it re-reads the tip.
 **Principle:** A handoff transfers the working copy at one moment; after it, the old owner sends corrections as messages and never as changes, and the new owner announces itself to the old one before touching anything.
+
+
+### Observation 1230: Opening several pages' files filled the chat before the walk could start
+
+**Status:** OPEN
+**Date:** 2026-12-05
+**Session context:** Chat A284 — one small change across five pages (Inputs, Quals, Logic, the Leave War's Balances, the shell); numbered past 1222, the highest on the batch branch (other branches write this log too)
+**Skill:** New skill candidate: cross-page change sizing
+**Type:** open-source
+**Phase/Area:** planning a change that touches many areas before a bug check
+
+**Issue:** Opening one file in each of five areas loaded each area's rules page in full (the scheduler's, the Leave War's, the Inputs', People & accounts', OIL's, design's and two seams' — about 300k of the 600k window). The build and its tests fit; the scenario design, walk and reads did not, so the chat had to hand off at 75% with the check not started.
+**Suggested improvement:** Before opening files across several areas, estimate what their rules pages will load (`docsize.mjs --reads` already reports it) and, when the build plus a WALK will not fit, plan the split up front: chat 1 builds, tests and lays down the check (sheet, brief, blind copy); chat 2 runs it. Read the area code by shell (which loads nothing) where only a few lines are needed.
+**Principle:** When reading a file pulls in standing context automatically, a change that touches many areas costs more context than its size suggests; plan the hand-off point before opening the files, not when the window is already full.
