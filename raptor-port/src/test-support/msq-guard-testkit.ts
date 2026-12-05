@@ -166,6 +166,10 @@ export const rosterMan = (): string => Object.keys(PEOPLE).find(id => { const p 
 export const drawnBox = (sel: string): boolean => [...document.querySelectorAll(sel)].some(el => !el.closest('[hidden]'))
 
 export async function goLeaveWar() {
+  /* (jsdom draws no layout: `press` sends no lift, so a pressed day's hold timer wakes 180 ms on and asks where the
+     finger is — without this stand-in it throws outside the test and the file's run fails though every test passed;
+     chat A291, the guard rail's join, 5 Dec 26 — as warAsRanger below) */
+  if (!(document as any).elementFromPoint) (document as any).elementFromPoint = () => null
   await doing(() => setPage('leavewar'))
   await vi.waitFor(() => expect(tid('settings-open'), 'the Leave War has downloaded').not.toBeNull(), { timeout: 15000, interval: 20 })
   await settle()
