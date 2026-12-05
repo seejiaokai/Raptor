@@ -1,0 +1,192 @@
+[
+ {
+  "run": "chromium-desk",
+  "step": "1 M keeps its note over a reload",
+  "pass": true,
+  "detail": "\"MAIN NOTE\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 P1 opens on its own sign-in card, not M's sign-in",
+  "pass": true
+ },
+ {
+  "run": "chromium-desk",
+  "step": "2 P1 opens on the demo data, not M's note",
+  "pass": true,
+  "detail": "\"EP: ENGINE FIRE ON TAKE OFF\" (demo \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "3 P2 shows neither M's nor P1's note",
+  "pass": true,
+  "detail": "\"EP: ENGINE FIRE ON TAKE OFF\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "4 M after P1 wrote: still MAIN NOTE",
+  "pass": true,
+  "detail": "\"MAIN NOTE\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "4 P1 after a reload: still P1 NOTE",
+  "pass": true,
+  "detail": "\"P1 NOTE\""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 the same tab moved to P1 reads P1's note",
+  "pass": true,
+  "detail": "sign-in card shown: true"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5 and back to M reads M's note",
+  "pass": true
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 M's records hold MAIN NOTE and never P1 NOTE",
+  "pass": true
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 P1's records hold P1 NOTE and never MAIN NOTE",
+  "pass": true
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 P2's records hold neither",
+  "pass": true
+ },
+ {
+  "run": "chromium-desk",
+  "step": "6 no other space or stray key",
+  "pass": true
+ },
+ {
+  "run": "chromium-desk",
+  "step": "7 RECORD the store's allowance",
+  "pass": null,
+  "detail": "characters: M 205011, P1 209044, P2 202782, still free 4623412, allowance about 5240249 — room for about 22 more previews like P1"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "9 a closed preview's data is taken away when another preview opens",
+  "pass": true,
+  "detail": "pr-5 keys before: 363"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "9 the main link's and P2's data untouched by it",
+  "pass": true
+ },
+ {
+  "run": "chromium-desk",
+  "step": "8 no page error or failed download",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "1 M keeps its note over a reload",
+  "pass": true,
+  "detail": "\"MAIN NOTE\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "2 P1 opens on its own sign-in card, not M's sign-in",
+  "pass": true
+ },
+ {
+  "run": "chromium-phone",
+  "step": "2 P1 opens on the demo data, not M's note",
+  "pass": true,
+  "detail": "\"EP: ENGINE FIRE ON TAKE OFF\" (demo \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "3 P2 shows neither M's nor P1's note",
+  "pass": true,
+  "detail": "\"EP: ENGINE FIRE ON TAKE OFF\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "4 M after P1 wrote: still MAIN NOTE",
+  "pass": true,
+  "detail": "\"MAIN NOTE\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "4 P1 after a reload: still P1 NOTE",
+  "pass": true,
+  "detail": "\"P1 NOTE\""
+ },
+ {
+  "run": "chromium-phone",
+  "step": "5 the same tab moved to P1 reads P1's note",
+  "pass": true,
+  "detail": "sign-in card shown: true"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "5 and back to M reads M's note",
+  "pass": true
+ },
+ {
+  "run": "chromium-phone",
+  "step": "6 M's records hold MAIN NOTE and never P1 NOTE",
+  "pass": true
+ },
+ {
+  "run": "chromium-phone",
+  "step": "6 P1's records hold P1 NOTE and never MAIN NOTE",
+  "pass": true
+ },
+ {
+  "run": "chromium-phone",
+  "step": "6 P2's records hold neither",
+  "pass": true
+ },
+ {
+  "run": "chromium-phone",
+  "step": "6 no other space or stray key",
+  "pass": true
+ },
+ {
+  "run": "chromium-phone",
+  "step": "7 RECORD the store's allowance",
+  "pass": null,
+  "detail": "characters: M 205011, P1 209044, P2 202782, still free 4623412, allowance about 5240249 — room for about 22 more previews like P1"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "9 a closed preview's data is taken away when another preview opens",
+  "pass": true,
+  "detail": "pr-5 keys before: 363"
+ },
+ {
+  "run": "chromium-phone",
+  "step": "9 the main link's and P2's data untouched by it",
+  "pass": true
+ },
+ {
+  "run": "chromium-phone",
+  "step": "8 no page error or failed download",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "the run itself",
+  "pass": false,
+  "detail": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#menuBtn, [aria-label=\"Menu\"], .hamb').first()\u001b[22m\n"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "the run itself",
+  "pass": false,
+  "detail": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#menuBtn, [aria-label=\"Menu\"], .hamb').first()\u001b[22m\n"
+ }
+]

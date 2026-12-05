@@ -1,0 +1,180 @@
+[
+ {
+  "run": "webkit-desk",
+  "step": "1 M keeps its note over a reload",
+  "pass": true,
+  "detail": "\"MAIN NOTE\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "2 P1 opens on its own sign-in card, not M's sign-in",
+  "pass": true
+ },
+ {
+  "run": "webkit-desk",
+  "step": "2 P1 opens on the demo data, not M's note",
+  "pass": true,
+  "detail": "\"EP: ENGINE FIRE ON TAKE OFF\" (demo \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "3 P2 shows neither M's nor P1's note",
+  "pass": true,
+  "detail": "\"EP: ENGINE FIRE ON TAKE OFF\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "4 M after P1 wrote: still MAIN NOTE",
+  "pass": true,
+  "detail": "\"MAIN NOTE\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "4 P1 after a reload: still P1 NOTE",
+  "pass": true,
+  "detail": "\"P1 NOTE\""
+ },
+ {
+  "run": "webkit-desk",
+  "step": "5 the same tab moved to P1 reads P1's note",
+  "pass": true,
+  "detail": "sign-in card shown: true"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "5 and back to M reads M's note",
+  "pass": true
+ },
+ {
+  "run": "webkit-desk",
+  "step": "6 M's records hold MAIN NOTE and never P1 NOTE",
+  "pass": true
+ },
+ {
+  "run": "webkit-desk",
+  "step": "6 P1's records hold P1 NOTE and never MAIN NOTE",
+  "pass": true
+ },
+ {
+  "run": "webkit-desk",
+  "step": "6 P2's records hold neither",
+  "pass": true
+ },
+ {
+  "run": "webkit-desk",
+  "step": "6 no other space or stray key",
+  "pass": true
+ },
+ {
+  "run": "webkit-desk",
+  "step": "7 RECORD the store's allowance",
+  "pass": null,
+  "detail": "characters: M 205011, P1 209044, P2 202782, still free 4614257, allowance about 5231094 — room for about 22 more previews like P1"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "9 a closed preview's data is taken away when another preview opens",
+  "pass": true,
+  "detail": "pr-5 keys before: 363"
+ },
+ {
+  "run": "webkit-desk",
+  "step": "9 the main link's and P2's data untouched by it",
+  "pass": true
+ },
+ {
+  "run": "webkit-desk",
+  "step": "8 no page error or failed download",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "1 M keeps its note over a reload",
+  "pass": true,
+  "detail": "\"MAIN NOTE\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 P1 opens on its own sign-in card, not M's sign-in",
+  "pass": true
+ },
+ {
+  "run": "webkit-phone",
+  "step": "2 P1 opens on the demo data, not M's note",
+  "pass": true,
+  "detail": "\"EP: ENGINE FIRE ON TAKE OFF\" (demo \"EP: ENGINE FIRE ON TAKE OFF\")"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "3 P2 shows neither M's nor P1's note",
+  "pass": true,
+  "detail": "\"EP: ENGINE FIRE ON TAKE OFF\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "4 M after P1 wrote: still MAIN NOTE",
+  "pass": true,
+  "detail": "\"MAIN NOTE\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "4 P1 after a reload: still P1 NOTE",
+  "pass": true,
+  "detail": "\"P1 NOTE\""
+ },
+ {
+  "run": "webkit-phone",
+  "step": "5 the same tab moved to P1 reads P1's note",
+  "pass": true,
+  "detail": "sign-in card shown: true"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "5 and back to M reads M's note",
+  "pass": true
+ },
+ {
+  "run": "webkit-phone",
+  "step": "6 M's records hold MAIN NOTE and never P1 NOTE",
+  "pass": true
+ },
+ {
+  "run": "webkit-phone",
+  "step": "6 P1's records hold P1 NOTE and never MAIN NOTE",
+  "pass": true
+ },
+ {
+  "run": "webkit-phone",
+  "step": "6 P2's records hold neither",
+  "pass": true
+ },
+ {
+  "run": "webkit-phone",
+  "step": "6 no other space or stray key",
+  "pass": true
+ },
+ {
+  "run": "webkit-phone",
+  "step": "7 RECORD the store's allowance",
+  "pass": null,
+  "detail": "characters: M 205011, P1 209044, P2 202782, still free 4614257, allowance about 5231094 — room for about 22 more previews like P1"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "9 a closed preview's data is taken away when another preview opens",
+  "pass": true,
+  "detail": "pr-5 keys before: 363"
+ },
+ {
+  "run": "webkit-phone",
+  "step": "9 the main link's and P2's data untouched by it",
+  "pass": true
+ },
+ {
+  "run": "webkit-phone",
+  "step": "8 no page error or failed download",
+  "pass": true,
+  "detail": ""
+ }
+]

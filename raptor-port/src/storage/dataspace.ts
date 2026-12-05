@@ -103,10 +103,57 @@ function replace(g: any, name: string, value: unknown): void {
   if (g[name] !== value) throw new Error('this browser would not let the ' + name + ' of this link be kept apart')
 }
 
+/* CLOSED PREVIEWS' DATA IS TAKEN AWAY (Fable's scenario 1, walk round 1, chat 292). Every link on the GitHub address
+   shares the browser's ONE storage allowance: walk round 1 measured each seeded link at about 205,000 characters of
+   about 5.2 million, so about 25 links fit — and a preview he opened once kept its data after its pull request closed,
+   so after about 22 previews over the weeks the main link could no longer save. A preview, once started, asks GitHub
+   whether each OTHER preview whose data is in this browser is still published; only a definite "not found" removes that
+   preview's keys and its documents drawer. Never the main link's keys (they carry no `space:` name), never this
+   preview's own, never a name that is not `pr-<number>`, and never on a check that failed or answered anything else.
+   `exists` answers true (served), false (definitely gone) or null (could not tell). Returns the spaces removed. */
+const PR_SPACE = /^space:(pr-[1-9][0-9]{0,6}):/
+
+export async function pruneClosedSpaces(
+  own: string,
+  real: Storage,
+  idb: IDBFactory | null | undefined,
+  exists: (space: string) => Promise<boolean | null>,
+): Promise<string[]> {
+  const others = new Set<string>()
+  for (let i = 0; i < real.length; i++) {
+    const m = PR_SPACE.exec(real.key(i) || '')
+    if (m && m[1] !== own) others.add(m[1])
+  }
+  if (idb && typeof idb.databases === 'function') {
+    try { for (const d of await idb.databases()) { const m = PR_SPACE.exec(d.name || ''); if (m && m[1] !== own) others.add(m[1]) } } catch { /* no list: the keys name them */ }
+  }
+  const gone: string[] = []
+  for (const space of [...others].sort()) {
+    let served: boolean | null
+    try { served = await exists(space) } catch { served = null }
+    if (served !== false) continue
+    const prefix = 'space:' + space + ':'
+    const keys: string[] = []
+    for (let i = 0; i < real.length; i++) { const k = real.key(i); if (k && k.startsWith(prefix)) keys.push(k) }
+    for (const k of keys) real.removeItem(k)
+    if (idb) {
+      let names = [prefix + 'raptor-docs']             // the documents drawer, storage/docstore.ts
+      if (typeof idb.databases === 'function') {
+        try { names = (await idb.databases()).map(d => d.name || '').filter(n => n.startsWith(prefix)) } catch { /* keep the known name */ }
+      }
+      for (const n of names) { try { idb.deleteDatabase(n) } catch { /* a drawer that will not go stays; its keys are gone */ } }
+    }
+    gone.push(space)
+  }
+  return gone
+}
+
 /* Install the space on the page's globals. Must run before any module reads a store — storage/dataspace-boot.ts is
    the first import of main.tsx. A store the browser refuses to hand over (private browsing, a locked profile) is left
-   as it is: reading it still throws, and the app falls back to memory as it does anywhere (storage/boot.ts). */
-export function installDataSpace(space: string, g: any = globalThis): void {
+   as it is: reading it still throws, and the app falls back to memory as it does anywhere (storage/boot.ts). Hands back
+   the real stores, for the clean-up above. */
+export function installDataSpace(space: string, g: any = globalThis): { localStorage: Storage | null, indexedDB: IDBFactory | null } {
+  const reals: { localStorage: Storage | null, indexedDB: IDBFactory | null } = { localStorage: null, indexedDB: null }
   const prefix = spacePrefix(space)
   const views: SpaceStorage[] = []
   for (const name of ['localStorage', 'sessionStorage']) {
@@ -116,11 +163,13 @@ export function installDataSpace(space: string, g: any = globalThis): void {
     const view = new SpaceStorage(real, prefix)
     replace(g, name, view)
     views.push(view)
+    if (name === 'localStorage') reals.localStorage = real
   }
   let idb: IDBFactory | null | undefined
   try { idb = g.indexedDB } catch { idb = undefined }
-  if (idb) replace(g, 'indexedDB', spaceIndexedDB(idb, prefix))
+  if (idb) { reals.indexedDB = idb; replace(g, 'indexedDB', spaceIndexedDB(idb, prefix)) }
   /* another tab of this origin wrote: forget the cached key lists (a write by the main link counts too — it changes
      the real store's size; the rebuilt list still holds only this space's keys) */
   if (typeof g.addEventListener === 'function') g.addEventListener('storage', () => views.forEach(v => v.forget()))
+  return reals
 }

@@ -5,7 +5,7 @@
    main link, a document drawer opened under the main link's name, two previews reading each other — and that the
    main link itself is left exactly as it was. */
 import { describe, it, expect, afterEach } from 'vitest'
-import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME } from './dataspace'
+import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, pruneClosedSpaces } from './dataspace'
 import { BrowserBackend } from './browser'
 
 function fakeStorage() {
@@ -168,6 +168,63 @@ describe('installDataSpace — on the page\'s own globals', () => {
     const g: any = {}
     Object.defineProperty(g, 'localStorage', { value: fakeStorage(), configurable: false, writable: false })
     expect(() => installDataSpace('pr-7', g)).toThrow()
+  })
+})
+
+describe('a closed preview\'s data is taken away (Fable\'s scenario 1: the browser\'s one allowance)', () => {
+  /* walk round 1 measured each seeded link at about 205,000 characters of an allowance of about 5.2 million: about 25
+     links fit, and every preview he ever opened on his phone kept its data — after about 22, the main link could not
+     save. Opening a preview now takes away the data of previews GitHub no longer serves. */
+  function world() {
+    const real = fakeStorage()
+    real.setItem('raptor:settings/rules', 'MAIN')                    // the main link's
+    real.setItem('space:pr-1:raptor:settings/rules', 'ONE')          // this preview's own
+    real.setItem('space:pr-5:raptor:settings/rules', 'FIVE')         // a preview GitHub no longer serves
+    real.setItem('space:pr-5:leavewar:x', 'FIVE')
+    real.setItem('space:pr-7:raptor:settings/rules', 'SEVEN')        // a preview still served
+    real.setItem('space:pr-9:raptor:a', 'NINE')                      // one the check could not reach
+    real.setItem('space:other:raptor:a', 'NOT A PREVIEW NAME')       // never touched: not pr-<number>
+    const deleted: string[] = []
+    const idb: any = {
+      databases: async () => [{ name: 'raptor-docs' }, { name: 'space:pr-5:raptor-docs' }, { name: 'space:pr-7:raptor-docs' }],
+      deleteDatabase: (n: string) => { deleted.push(n); return {} },
+    }
+    const served: Record<string, boolean | null> = { 'pr-5': false, 'pr-7': true, 'pr-9': null }
+    return { real, idb, deleted, asked: [] as string[], served }
+  }
+
+  it('removes only a preview GitHub answers "not found" for — never the main link, this preview, a served one or an unreachable one', async () => {
+    const w = world()
+    const gone = await pruneClosedSpaces('pr-1', w.real, w.idb, async s => { w.asked.push(s); return w.served[s] })
+    expect(gone).toEqual(['pr-5'])
+    expect(w.asked.sort()).toEqual(['pr-5', 'pr-7', 'pr-9'])           // never asks about itself
+    const left = [...w.real.m.keys()].sort()
+    expect(left).toEqual(['raptor:settings/rules', 'space:other:raptor:a', 'space:pr-1:raptor:settings/rules', 'space:pr-7:raptor:settings/rules', 'space:pr-9:raptor:a'])
+    expect(w.deleted).toEqual(['space:pr-5:raptor-docs'])            // its documents drawer too, and nothing else
+  })
+
+  it('a check that throws counts as unreachable: nothing removed', async () => {
+    const w = world()
+    const gone = await pruneClosedSpaces('pr-1', w.real, w.idb, async () => { throw new Error('offline') })
+    expect(gone).toEqual([])
+    expect(w.real.m.size).toBe(7)
+    expect(w.deleted).toEqual([])
+  })
+
+  it('works without indexedDB\'s list of databases (older WebKit): deletes the documents drawer by its known name', async () => {
+    const w = world()
+    delete w.idb.databases
+    await pruneClosedSpaces('pr-1', w.real, w.idb, async s => w.served[s])
+    expect(w.deleted).toEqual(['space:pr-5:raptor-docs'])
+  })
+
+  it('installDataSpace hands back the real stores, for the clean-up to read', () => {
+    const real = fakeStorage()
+    const g: any = { localStorage: real, indexedDB: { open() {}, deleteDatabase() {}, cmp() {} } }
+    const realIdb = g.indexedDB
+    const back = installDataSpace('pr-1', g)
+    expect(back.localStorage).toBe(real)
+    expect(back.indexedDB).toBe(realIdb)
   })
 })
 
