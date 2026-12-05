@@ -22,7 +22,7 @@ the later merge keeps both (D78).
 ## Now
 
 <!-- now:claude/msq-s3-bell-next -->
-### CHAT A289 — 5 DEC 26 (Opus 5.5, high) — the bell section's BL3/BL4 closed: D3339 (Help's line) built red first and pictured, JOINED into the batch with `main` brought in; PR 826 GREEN on `1dde21b51`; the batch handed to A285
+### CHAT A289 — 5 DEC 26 (Opus 5.5, high) — the bell section's BL3/BL4 closed: D3339 (Help's line) built red first and pictured, JOINED into the batch with `main` brought in; PR 826 GREEN on `1dde21b51`; his D3343 reads run, the join's faults set right on this branch, to join after A291
 - **Branch:** `claude/msq-s3-bell-next`, pushed, NO upstream (push by explicit refspec only:
   `git push origin claude/msq-s3-bell-next:claude/msq-s3-bell-next`; never let it track `main`). Worked from the worktree
   `.claude/worktrees/msq-s3-bell-next-cfd085` (its `raptor-port/node_modules` a junction to the main folder's, through
@@ -46,10 +46,16 @@ the later merge keeps both (D78).
   (one "Moved 5 Dec 26" heading); docsize.mjs (scheduler.md 141000 kept, the joined page 140,784 bytes; how-we-work.md
   46600 → 46750, D3354's one-off +150 carried, the joined page 46,722); how-we-work.md's coordinator lines — `main`'s
   D3351/D3352 wording, the batch's D2849, D2893 on the title line, the restarted-coordinator part (D2997) its own bullet
-  citing D3351. **A read owed:** that joined wording is a rulings-page change no blind reader has read (D1738) — on the
-  reads-owed list for his call. Chat 287 has no more merges planned. **The batch is A285's now** (the guard rail; its tip
-  plan `d91adede3`, its limits People & accounts 50,100, the general page to fit): message A285 before any further push.
-- **His rulings:** D3339–D3342 recorded by A288 (D3340–D3342 the readings built, his now); none new from A289.
+  citing D3351. Chat 287 has no more merges planned. **The batch is A291's to join next** (the guard rail, A285's
+  successor): message it before any further push to the batch.
+- **The blind reads, on his D3343 (spent):** Astra and a fresh Opus read the joined coordinator lines (reports
+  `raptor-port/docs/superpowers/briefs/2026-12-05-a289-coordinator-lines-read-{astra,opus}.md`). The join's faults set right
+  on THIS branch (`de07aad7f`), not yet in the batch: the title line back to `main`'s [D3321, D3351], D2849 and D2893 replaced
+  by D3321 as its row asked; the restarted-coordinator line ("builds nothing and starts no chat", the archive clause's
+  subject "that chat", D2997 on the self-handoff only, its row narrowed). What `main`'s own shortening dropped and four batch
+  lines still speaking of a standing coordinator: filed as [COORD-LINES-SHORTENED], his word on the page's room first.
+  **Next for this branch:** after A291's join lands green, bring the batch into this branch, then join it (message A291).
+- **His rulings:** D3339–D3342 recorded by A288 (D3340–D3342 the readings built, his now); D3343 by A289 (the reads, spent).
 - **Left of [MSQ-S3-BELL]:** BL2 (Admin → Display, its unsaved-colour piece waiting on the one question the census §3
   names) and BL5 (the browser tests and drawing checks, the bell's part list owed first) — the item's text in
   `OUTSTANDING.md`. Leads A288 filed: [PUBLISH-UNDO-EMPTIES-SIGNS], [PLAN-PRESS-SILENT], [OIL-FOOT-HYPHEN-BREAK],
