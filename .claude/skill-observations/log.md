@@ -3708,3 +3708,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** Once the host session became isolated to its worktree, every shell call by the helpers already running (whose work was in a copy outside it) was refused. Three of four readers could not run a single test and proved their findings by code paths only; the host had to write and run every failing test itself.
 **Suggested improvement:** Set up the host's working copy and enter it BEFORE starting any helper; and give each reader's tests a folder inside the host's worktree, so a later isolation does not take their shell away.
 **Principle:** Change where the host session is allowed to work only before helpers start, never while they run; a helper's working folders should sit inside the host's.
+
+### Observation 1223: Bringing main into a shared branch while other chats merge notes into main — each merge restarted the race
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A289, joining the bell section into the multi-squadron batch and bringing main in, in one push (no coordinator; chats agree joins among themselves)
+**Skill:** New skill candidate: bringing main into a long-lived shared branch
+**Type:** open-source
+**Phase/Area:** the catch-up merge and its check run
+
+**Issue:** main moved three times in about 40 minutes (three notes pull requests by two other chats), each touching the same rules files. Each time the shared pull request turned "conflicting" and GitHub ran no checks — only the deploy check showed, and a wait loop that stopped at the first failure read a rate-limited deploy as the result. Each catch-up then had to be redone by hand.
+**Suggested improvement:** Before a catch-up merge, message every chat with an open notes pull request and ask it to hold merges into main until the shared branch's run is green; read the pull request's mergeable state, not only its checks, before waiting on a run; and in a wait loop ignore checks known to be refused (a deploy at its daily limit) rather than stopping on them.
+**Principle:** A catch-up merge onto a moving base is a lock problem: announce it to everyone who can move the base, and judge "checks ran" by the pull request's mergeable state, not by the first check that reports.
