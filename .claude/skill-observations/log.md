@@ -3774,3 +3774,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The handoff's join conditions named the full unit suite on the PC (green, bar three load timeouts) and the document check. Neither runs the type-checking build. A test-only change of the previous chat (a wrapper choosing between `it` and `it.fails`) passed every test run but failed `tsc -b` with an overload error, so the shared batch's run went red in its first 24 seconds, failing the build and every browser job that needs it. Also met: the log already holds two different entries numbered 1223 (one from this branch, one from the bell branch) — a collision, left for the next review's merge of the logs.
 **Suggested improvement:** Any join or push into a shared branch runs `npm run build` (under the checks lock) beside the unit suite, whatever kind of file changed — a test file is type-checked by the build too; the handoff's join checklist names it.
 **Principle:** A test runner that strips types proves the tests, not the build; before pushing into a branch other people share, run the step the CI runs first, the build, not only the step that takes longest.
+
+### Observation 1232: Bringing main into a shared branch while other chats merge notes into main — each merge restarted the race
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A289, joining the bell section into the multi-squadron batch and bringing main in, in one push (no coordinator; chats agree joins among themselves)
+**Skill:** New skill candidate: bringing main into a long-lived shared branch
+**Type:** open-source
+**Phase/Area:** the catch-up merge and its check run
+
+**Issue:** main moved three times in about 40 minutes (three notes pull requests by two other chats), each touching the same rules files. Each time the shared pull request turned "conflicting" and GitHub ran no checks — only the deploy check showed, and a wait loop that stopped at the first failure read a rate-limited deploy as the result. Each catch-up then had to be redone by hand.
+**Suggested improvement:** Before a catch-up merge, message every chat with an open notes pull request and ask it to hold merges into main until the shared branch's run is green; read the pull request's mergeable state, not only its checks, before waiting on a run; and in a wait loop ignore checks known to be refused (a deploy at its daily limit) rather than stopping on them.
+**Principle:** A catch-up merge onto a moving base is a lock problem: announce it to everyone who can move the base, and judge "checks ran" by the pull request's mergeable state, not by the first check that reports.
