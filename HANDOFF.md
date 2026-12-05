@@ -21,53 +21,53 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-s3-bell-next -->
-### CHAT A283 — 5 DEC 26 (Opus 5.5, high) — the bell section's BL3 and BL4: built, walked, one fix in; the code reads and the closing records left
-- **Branch:** `claude/msq-s3-bell-next` at `eca8e1554`, pushed, NO upstream (push by explicit refspec only; never let it
-  track `main`). It holds the batch at `62b0db193` (main brought in by this chat, C286's order) + card T + D3337/D3338 +
-  BL4 `ba9535430` + BL3 `2002a7f94` (a fresh Fable built both, red first) + the walk files + the badge fix `eca8e1554`.
-  **Not yet joined to the batch** (`claude/msq-b1-screens-135`, PR 826): tell C286 before any join. Coordinator: C286.
-- **His rulings this chat:** D3337 ("110 T1": the Signed line reads "Saber · 142", the number his squadron on the day
-  he signed, kept with the published day) and D3338 ("111 U1": BL4 now, a fresh Fable, red first, to D3329) — both on the
-  People & accounts page and full rows; the page's limit 49000 → 49200 (D2148, named to C286). **D3338 is to be marked
-  SPENT** once BL4 is closed (DECISIONS.md step 2). Next free ruling: ask C286 (D3332–D3336 C286's).
-- **The FULL check, where it stands** (sheet `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4.md` — laid down, its
-  sections mostly EMPTY; fill them from the reports): unit suite 1285 files / 20621 tests green on `2002a7f94`; build green;
-  scenarios by Astra (38) and a fresh Fable (42), combined W1–W33; three Opus walkers walked all of it on
-  `D:/wt/a283-dist-2002a7f94`. Their reports, the build report and the scenario lists are copied whole into
-  `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4-reports/`; pictures `raptor-port/docs/img/handpass/2026-12-05-msq-s3-bl3-bl4/{a,b,c}/`.
-  - Walker A (Signed line, boxes): 39 PASS, 0 FAIL. NOT WALKED: everything needing a move between squadrons (no screen
-    does it) — W1's after-move part, W2, W4. Lead: Undo of a publish leaves the boxes empty — same on the build before.
-  - Walker B (bug reports): all PASS but W28 — Logout under `?savefail` asks nothing (D2594's question, unbuilt
-    app-wide, filed with [MSQ-PICK-GUARD] — not BL4's); "Report sent — thank you" shows under the "Not saved" band → to
-    file as a third door of [SAVEFAIL-SAVED-NOTE]. Seen: Kestrel cannot be made master admin ("150's last admin").
-  - Walker C (badge, ☰, round, drawings): W30 FAIL — the view-only badge showed the pointing hand and a hover edge →
-    **FIXED** `eca8e1554`, red first (`e2e/msq-s3-badge.spec.ts`, 3 pass; msq-job2 + topbar-names 18 pass). Re-walk W30
-    on a fresh build is owed. Drawing check: the view-only badge is 8px narrower than `e8-d-badge-r-crop.png`, the
-    drawing's text in Arial, the build's in the app's own font (the "Admin" badge matches its drawing exactly) — a
-    departure to NAME to him with the side-by-side `c/draw/e8-d-badge-r-zoom.png` (D1424). Lead: Kestrel (Plan holder of
-    150 in C's world) pressed Plan for Hunter there — nothing changed, no note (Admin → Users; not this job's: file it).
-  - The host opened the W28 deciding picture; the A and C pictures that decide are NOT yet opened (do it first).
-- **Next, in order:** (1) open the deciding pictures of walkers A and C; (2) the four code reads, each blind — Astra
-  (`codex exec -m gpt-6-astra … -s read-only -C D:/rr/a283 -o <scratch>/astra-read.md`), a fresh Opus, a fresh Fable, and
-  the security reader (its own prompt: the report gate and read rule, perms.ts) — the copy `D:/rr/a283` is ready (a
-  repo at `2002a7f94`, pictures and the build brief out, the brief
-  `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s3-bl3-bl4-code-read-brief.md` in it); every claim written as a
-  failing test before it counts; (3) fixes red first, re-walk what they touch + W30; (4) the questions for him, through
-  C286's page, each with a picture: Help's sentence — Fable's words "Spotted something wrong, or something that could
-  work better? Only the master admins see your report." (D2441 done; the draft "The master admins see every report.");
-  the readings built — D3337 read as his home on the schedule day's date at publishing; a member-view admin keeps the
-  switch; a non-master sees his own reports under "Your reports"; a newly made master admin finds old reports unseen; the
-  badge's 8px; (5) fill the sheet, the `Walk:` line, file the leads, mark D3338 SPENT, [MSQ-S3-BELL]'s text; (6) tell C286,
-  then the join into the batch on his word.
-- **Traps met:** the demo's grants start in December while its week is July — a walk must set the clock (13 Jul 26)
-  or grant access in the world; the e2e world has no 150 and Hunter no access; port 4173 is held by another preview (use
-  `E2E_PORT=4183`); `sed -i` is refused by the script guard.
-- **Successor: chat A288** (named by C286; next free chat after it 289). Branch head after this block: the skill-log and
-  handoff commits on top of `ed49fabed`, nothing of the app after `eca8e1554`.
-- **Opening line for the next chat:** "This is chat A288, continuing chat A283's BL3/BL4 FULL
-  check. Check with get_session that you are Opus 5.5, high thinking. git fetch origin; git switch claude/msq-s3-bell-next
-  (it has no upstream; push only by explicit refspec; never let it track main; if the switch is refused, say why and
-  stop). Read HANDOFF.md, chat A283's block first, and do its 'Next, in order'. Tell C286 you have started."
+### CHAT A288 — 5 DEC 26 (Opus 5.5, high) — the bell section's BL3 and BL4: the code reads done and fixed; the re-walk, the sheet and the closing records left
+- **Branch:** `claude/msq-s3-bell-next`, pushed, NO upstream (push by explicit refspec only:
+  `git push origin claude/msq-s3-bell-next:claude/msq-s3-bell-next`; never let it track `main`). Worked from its own
+  worktree `.claude/worktrees/a288-bl3-bl4` — the main folder is C286's and 287's (on `claude/coord-286`), never switch
+  it. It holds A283's BL3 `2002a7f94`, BL4 `ba9535430`, the badge fix `eca8e1554`, then this chat's: `b48f6aeef` (the
+  badge's letters: a span took the page's font list, so "VIEW ONLY" drew in other letters than "ADMIN" — SF against
+  Helvetica on his iPhone — and 8px narrower than its drawing; red first in `e2e/msq-s3-badge.spec.ts`), `a2ac511cc`
+  (four questions for his page), `1331cc2ef` (the code reads' fixes, below). **Not yet joined to the batch**
+  (`claude/msq-b1-screens-135`, PR 826): tell C286 before any join. Coordinator: C286.
+- **His rulings:** none in this chat. A283's D3337 and D3338 stand (D3338 to be marked SPENT once BL4 closes —
+  DECISIONS.md step 2). Next free ruling: D3339 (C286's word).
+- **Questions on his page** (C286's night page, https://claude.ai/artifact/H5kQeCuLTPG3EcCmk83sjU, cards 112–115 =
+  this chat's V–Y, `raptor-port/docs/mock/2026-12-05-s3-bl3-bl4-questions/cards.md`, pictures beside it): V Help's line
+  ("The schedulers see every report", untrue since D3329; V1 Fable's "…? Only the master admins see your report."); W
+  the D3337 reading (the number by where he is on the day signed for — built); X a Plan holder in the member view keeps
+  the switch back (built); Y a non-master sees only his own reports, a new master admin's bell lights for older unopened
+  ones (built). C286 relays his answers word for word; one that goes against what is built is a ruling first (D3339 on).
+- **The code reads DONE** (each blind, the copy `D:/rr/a283` at `2002a7f94`; saved whole as
+  `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s3-bl3-bl4-code-read-{astra,opus,fable,security}.md`):
+  Astra 3, the fresh Opus 2, the fresh Fable 3, security 0 (3 notes). All reproduced red first and fixed in `1331cc2ef`:
+  (1) the OIL question's held box and its "Later:" words read plain "Hunter" (ui/oilsign.ts holdSaid → signWords);
+  (2) a master admin's own report lit his own bell, and a report arriving while Help stood open was never marked seen
+  (state/reports.ts unseenIds leaves out his own; HelpPage's effect runs on each change) — help.test's five tests that
+  had the master admin file his own as a shortcut now have a member file it, same assertions; (3) signed out, the list
+  gave the default person's reports (reportRows returns none); (4) data-model.md's BugReport row names the server's read
+  rule and the change log's `bug.file` row for the roles step. Help's sentence = question V. Tidiness, filed not fixed:
+  `reports.ts` mints its own id where `engine/newid.ts newId('b')` would do; the textarea's `1000` is `BUG_TEXT_MAX`.
+  Checks on `1331cc2ef`: the touched files' tests 94 + 36 pass; build; code check clean. The full unit suite NOT yet run
+  on it (A283's 1285 files green on `2002a7f94`).
+- **Next, in order:** (1) the re-walk — a fresh Opus walker running now from
+  `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s3-bl3-bl4-rewalk-brief.md` on `D:/wt/a288-dist-1331cc2ef`
+  (R1 the W30 badge, R2 the badge letters + the drawing check, R3 the OIL held box, R4 Help's bell, R5 the plain-user
+  round); its report to the scratchpad `rewalk-report.md` — open its deciding pictures, reproduce any finding;
+  (2) fill the evidence sheet `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4.md` from the reports in
+  `…-reports/` and the re-walk, its `Walk:` line; file the leads (below); (3) the full unit suite under the lock, then
+  push and ask C286 for the join into the batch (PR 826), whose GitHub run is the gate; (4) on his answers to V–Y:
+  build V's words (help.test pins the old ones), any other answer against the build a ruling first; mark D3338 SPENT;
+  [MSQ-S3-BELL]'s text; (5) the closing report to C286 with the `Walk:`, `Rulings:` and reads lines.
+- **Leads to file** (from A283's walk): Undo of a publish leaves the four sign-off boxes empty (same before BL3); W28 —
+  Logout under `?savefail` asks nothing (D2594's question, with [MSQ-PICK-GUARD]); "Report sent — thank you" shows under
+  the "Not saved" band → a third door of [SAVEFAIL-SAVED-NOTE]; Kestrel, 150's first admin by "+ New squadron", pressed
+  Plan for Hunter on 150 and Save: nothing saved and no note; the bug report's number in Help's list is grey (as D3329
+  says). Not walked by anyone: every move between squadrons (no screen moves a man yet).
+- **Traps met:** a worktree-isolated chat's helpers lose their shell when they work outside the worktree — start
+  helpers with their work inside it; `sed -i` and a backslash typed into a command are refused by the script guard (use
+  the file tools); the demo's grants start in December while its week is July (set the page clock to 13 Jul 26); port
+  4173 is held by another preview.
 <!-- /now -->
 <!-- now:claude/msq-b1-rest-282 -->
 ### CHAT A282 — THE NIGHT OF 5 DEC 26 (Fable 5.2, high; `/overnight 12`, his message names the work; started 00:44 MPST) — the multi-squadron batch's overnight builder: CLOSED 06:35: the census done, two jobs built and their one FULL check closed, the questions on his page, nothing merged — a handoff; verify before use
