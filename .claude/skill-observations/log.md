@@ -2660,6 +2660,20 @@ Met again 2026-12-05: chat continuing A282's bell work — the opening line's `g
 **Suggested improvement:** In the skill's section on tests that find rather than confirm, add: a randomised test asserts its own coverage — the range of inputs it generated (largest size, distinct values) and that the code path under test was taken a minimum number of times (a counter exported for tests) — and uses an integer-safe generator (xorshift32 with `>>> 0`, or `Math.imul`), never a float multiply-mod.
 **Principle:** A green randomised test proves nothing until it shows it reached the code it claims to exercise; make it count and assert that.
 
+
+### Observation 1219: A new tie-break rule passed every targeted test and still broke cases the old rule got right — only a blind reader's "newly wrong" simulation found it
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 287, a tie-break added to a list-diff lineup so one reported case would read right (numbered past 1218, the highest on any branch)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** changing a heuristic (a tie-break, a scoring rule) that already decides many cases
+
+**Issue:** The builder wrote the failing tests for the reported case and its neighbours, then the tie-break, and every test passed. A blind reader ran the old and new rules side by side over 200,000 made-up inputs and counted both directions: about 1,200 put right, about 10 newly wrong — a class (a line added at the end that resembles the removed one) that the new rule's likeness preference reached beyond the ruling's scope. The same read found the new memoised recursion overflowed the stack on long inputs.
+**Suggested improvement:** In the skill's section on changing behaviour that already decides many cases, add: when a rule replaces or extends a heuristic, run old and new side by side over a generated corpus and report both counts — cases fixed and cases NEWLY WRONG — and treat any newly-wrong case as a finding to explain or fix; also run one input far larger than real use to catch recursion and quadratic cost.
+**Principle:** A heuristic change is judged by what it breaks as well as what it fixes; targeted tests only show the second, so diff old against new over many inputs and count the regressions.
+
 ### Observation 1004: A drawing helper's script checked button rows but not text cut off inside a select
 
 **Status:** OPEN
