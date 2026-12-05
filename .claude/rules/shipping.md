@@ -9,7 +9,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 ## "Push" and "merge live"
 
 - Push a branch freely; ask before `main`. A branch push changes nothing official — once its pull request is open, one
-  that changes the app gets its own GitHub preview link; Vercel builds `main` only (D3355, D3356) — so "push" and "merge
+  that changes the app gets its own GitHub preview link; Vercel builds `main` only (D3355, D3356, D3367) — so "push" and "merge
   live" are not the same thing (D60, D1407, D1737, D1980).
 - Nothing reaches `main` without his explicit "merge live". The one exception: a pull request that changes only notes
   goes live by itself once its run is green — the agent checks the file list, merges and says so in its report. A
@@ -35,7 +35,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - Change → its own tests green locally → commit and push to the session branch (one open pull request accumulates the
   lot) → open the pull request into `main` as soon as the job is built, so its checks run while the app is walked
   (D1086) → once the work is ready for his look, send him its GitHub preview link, built by the pull request's own
-  run, keeping its own saved data; every link sent to him is GitHub's, a Vercel link only when he asks (D3353, D3356).
+  run, keeping its own saved data; every link sent to him is GitHub's, a Vercel link only when he asks (D3353, D3356, D3367).
 - The link and the pictures come whenever you need him to review something, and when the work is done — not after
   every push of unfinished work (D905, D906). Where the link is: the steps.
 - **Never push while that pull request's checks are running:** any push, even of notes, cancels the run in progress
@@ -60,12 +60,12 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   refuses (its own message says so; any other failure is chased) is not waited for: done once the GitHub link shows the
   merge (the agent's reading), the report saying Vercel is behind; the chat brings it up to date once its limit allows,
   by the way [VERCEL-CATCH-UP] sets — open until built, nothing pushed to `main` for it meanwhile — no Promote asked of
-  him (D2906, D3353, D3356).
+  him (D2906, D3353, D3356, D3367).
 - A merge whose every changed file Vercel counts as a note — the notes-only list, and anything under
   `raptor-port/docs/`, a working guide there included (`raptor-port/scripts/vercel-ignore.mjs`) — normally starts no
   build: `main`'s own run green as above, then confirm the skip (`raptor-port/docs/gates-and-deploy.md`, "A notes-only
   push skips its build") and report it merged, without waiting for a new READY; if it builds instead, wait for READY
-  as above, unless its daily limit refuses it — then as above (D2032, D3353, D3356).
+  as above, unless its daily limit refuses it — then as above (D2032, D3353, D3356, D3367).
 - His "merge live" (or "merge now") means his own look is done — never ask him about it again (D1640). If his look
   brings a change — or bringing `main` in to settle a clash changed this branch's own app code — the fix and its
   records are pushed together and his look is asked again (D1742, D1746).
@@ -79,7 +79,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - Come back sooner only for a red check you cannot fix, a genuine question, or a merge he told you to hold. Waiting is
   not a reason — schedule a check-in, never report "still building".
 - His look on his phone is on the GitHub links, a job's preview then the main link; Vercel sits behind his sign-in,
-  never given to the agent (D143, D2906, D3353, D3356).
+  never given to the agent (D143, D2906, D3353, D3356, D3367).
 
 ## The checks
 

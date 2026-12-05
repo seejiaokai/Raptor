@@ -5,7 +5,7 @@
    main link, a document drawer opened under the main link's name, two previews reading each other — and that the
    main link itself is left exactly as it was. */
 import { describe, it, expect, afterEach } from 'vitest'
-import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, pruneClosedSpaces, closedAnswer, CLOSED_NOTE } from './dataspace'
+import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, pruneClosedSpaces, closedAnswer, closedNoteCheck, CLOSED_NOTE } from './dataspace'
 import { readFileSync } from 'node:fs'
 import { BrowserBackend } from './browser'
 
@@ -269,9 +269,30 @@ describe('a closed preview\'s data is taken away (Fable\'s scenario 1: the brows
     expect(real.getItem('space:pr-9:x')).toBe('OTHER')
   })
 
-  it('the preview gives up on a check after a few seconds: a hung answer is "could not tell"', () => {
+  /* The check itself, run with a stand-in fetch and clock: it asks ../<n>/closed.txt of this preview's own address,
+     fresh (no cache) and with a give-up signal, and an answer that took longer than 8 seconds of real time is "could
+     not tell" — a phone that put the tab to sleep pauses the give-up timer, so an old "closed" could otherwise arrive
+     after the pull request reopened (the third re-read, chat 294, Opus F1). */
+  it('the closing-note check: its address, no cache, a give-up signal, and a late answer counts for nothing', async () => {
+    const base = new URL('https://seejiaokai.github.io/Raptor/pr/1/')
+    let clock = 1_000_000
+    const asked: { url: string, init: any }[] = []
+    const note = (delay: number, body = CLOSED_NOTE + '\n', status = 200) => async (url: any, init: any) => {
+      asked.push({ url: String(url), init }); clock += delay
+      return { ok: status === 200, status, redirected: false, text: async () => body } as any
+    }
+    expect(await closedNoteCheck(base, note(500), () => clock)('pr-5')).toBe(false)
+    expect(asked[0].url).toBe('https://seejiaokai.github.io/Raptor/pr/5/closed.txt')
+    expect(asked[0].init.cache).toBe('no-store')
+    expect(asked[0].init.signal).toBeTruthy()
+    expect(await closedNoteCheck(base, note(9000), () => clock)('pr-5')).toBe(null)         // slept past the limit
+    expect(await closedNoteCheck(base, note(10, '', 404), () => clock)('pr-5')).toBe(null)
+    expect(await closedNoteCheck(base, note(10, 'closed'), () => clock)('pr-5')).toBe(null)
+  })
+
+  it('the preview runs that check, a few seconds after it starts', () => {
     const boot = readFileSync('src/storage/dataspace-boot.ts', 'utf8')
-    expect(boot).toMatch(/AbortSignal\.timeout\(\d+\)|new AbortController\(\)/)
+    expect(boot).toMatch(/pruneClosedSpaces\(space, real\.localStorage!, real\.indexedDB, closedNoteCheck\(/)
   })
 
   it('installDataSpace hands back the real stores, for the clean-up to read', () => {
