@@ -1,0 +1,490 @@
+/* THE HELD-RULES CHECK'S TESTS — his D3306, D3307 (plan docs/superpowers/plans/2026-12-04-built-rules-sort-plan.md
+ * §3, "Keeping a held rule held afterwards"). The first group feeds findTitle test sources as text; the second reads
+ * registers; the third runs the whole check on throwaway folders and on the real register.
+ *
+ * Run alone: node --test raptor-port/scripts/held-by-tests.test.mjs */
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { tmpdir } from 'node:os'
+import { parseRegister, findTitle, explainTitle, checkRegister } from './held-by-tests.mjs'
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
+
+/* ---------- findTitle ---------- */
+
+test('a live test is held, in each quote style', () => {
+  assert.equal(findTitle("it('counts the hours', () => {})", 'counts the hours'), 'held')
+  assert.equal(findTitle('test("counts the hours", () => {})', 'counts the hours'), 'held')
+  assert.equal(findTitle('it(`counts the hours`, () => {})', 'counts the hours'), 'held')
+})
+
+test('a template-literal title is cited raw, ${…} and all', () => {
+  assert.equal(findTitle('it(`shows ${n} hours`, () => {})', 'shows ${n} hours'), 'held')
+  assert.equal(findTitle('it(`shows ${n} hours`, () => {})', 'shows 3 hours'), 'missing')
+})
+
+test('it.each(…)(title) and it.concurrent(title) are held', () => {
+  assert.equal(findTitle("it.each([[1], [2]])('row %s', n => { expect(n).toBeTruthy() })", 'row %s'), 'held')
+  assert.equal(findTitle("it.concurrent('runs alongside', async () => {})", 'runs alongside'), 'held')
+})
+
+test('a title only in a comment is missing', () => {
+  assert.equal(findTitle("// it('counts the hours', () => {})\n/* test('counts the hours') */\nit('other', () => {})", 'counts the hours'), 'missing')
+})
+
+test('a title only on a describe is missing', () => {
+  assert.equal(findTitle("describe('counts the hours', () => { it('x', () => {}) })", 'counts the hours'), 'missing')
+})
+
+test('a title only inside another string is missing', () => {
+  assert.equal(findTitle("const s = \"it('counts the hours')\"\nit('other', () => {})", 'counts the hours'), 'missing')
+})
+
+test('re.test(…) and a function named test declare nothing', () => {
+  assert.equal(findTitle("const ok = /x/.test('counts the hours')\nfunction test('counts the hours') {}", 'counts the hours'), 'missing')
+})
+
+test('it.skip, it.todo, xit and test.fixme are skipped', () => {
+  assert.equal(findTitle("it.skip('counts the hours', () => {})", 'counts the hours'), 'skipped')
+  assert.equal(findTitle("it.todo('counts the hours')", 'counts the hours'), 'skipped')
+  assert.equal(findTitle("xit('counts the hours', () => {})", 'counts the hours'), 'skipped')
+  assert.equal(findTitle("test.fixme('counts the hours', async ({ page }) => {})", 'counts the hours'), 'skipped')
+})
+
+test('a test inside describe.skip(…) is skipped, and one after it is not', () => {
+  const src = "describe.skip('the hours', () => {\n  it('counts the hours', () => {})\n})\nit('after', () => {})"
+  assert.equal(findTitle(src, 'counts the hours'), 'skipped')
+  assert.equal(findTitle(src, 'after'), 'held')
+})
+
+test('a test inside test.describe.skip(…) is skipped; inside test.describe(…) held', () => {
+  assert.equal(findTitle("test.describe.skip('the hours', () => {\n  test('counts the hours', async () => {})\n})", 'counts the hours'), 'skipped')
+  assert.equal(findTitle("test.describe('the hours', () => {\n  test('counts the hours', async () => {})\n})", 'counts the hours'), 'held')
+})
+
+test('one skipped and one live declaration of the same title: held', () => {
+  assert.equal(findTitle("it.skip('counts the hours', () => {})\nit('counts the hours', () => {})", 'counts the hours'), 'held')
+})
+
+test('a brace or bracket in a string, a comment or a regex does not break the enclosure', () => {
+  const src = [
+    "const a = '}) {('",
+    '// })',
+    'const r = /[)}]/g',
+    "describe.skip('the hours', () => {",
+    "  const b = `}${'}'}`",
+    "  it('inside', () => {})",
+    '})',
+    "it('counts the hours', () => {})",
+  ].join('\n')
+  assert.equal(findTitle(src, 'counts the hours'), 'held')
+  assert.equal(findTitle(src, 'inside'), 'skipped')
+})
+
+test('a renamed title is missing', () => {
+  assert.equal(findTitle("it('counts the hour', () => {})", 'counts the hours'), 'missing')
+})
+
+/* The two blind reads of 5 Dec 26 (Astra 1, the fresh Opus F2, F3): a test that never runs, runs only on a condition,
+   or runs inverted read "held". A condition the text cannot settle is a result of its own, 'conditional', and fails the
+   register row like a skip: a test the register names must run unconditionally. */
+const H = 'held'
+test('skipIf / runIf with a literal: skipped or held as the literal says (Astra 1, F2)', () => {
+  assert.equal(findTitle("describe.skipIf(true)('suite', () => { it('held', () => {}) })", H), 'skipped')
+  assert.equal(findTitle("it.skipIf(true)('held', () => {})", H), 'skipped')
+  assert.equal(findTitle("describe.runIf(false)('suite', () => { it('held', () => {}) })", H), 'skipped')
+  assert.equal(findTitle("it.runIf(false)('held', () => {})", H), 'skipped')
+  assert.equal(findTitle("describe.skipIf(false)('suite', () => { it('held', () => {}) })", H), 'held')
+  assert.equal(findTitle("describe.runIf(true)('suite', () => { it('held', () => {}) })", H), 'held')
+})
+
+test('skipIf / runIf with a condition decided as the tests run: conditional', () => {
+  assert.equal(findTitle("it.skipIf(process.env.CI)('held', () => {})", H), 'conditional')
+  assert.equal(findTitle("describe.runIf(isPhone())('suite', () => { it('held', () => {}) })", H), 'conditional')
+})
+
+test('it.fails runs inverted — it passes only when its assertions fail — and holds nothing (F2)', () => {
+  assert.equal(findTitle("it.fails('held', () => {})", H), 'inverted')
+  assert.equal(findTitle("it('held', { fails: true }, () => {})", H), 'inverted')
+})
+
+test('suite.skip and the options object skip a test (F2)', () => {
+  assert.equal(findTitle("suite.skip('g', () => { it('held', () => {}) })", H), 'skipped')
+  assert.equal(findTitle("it('held', { skip: true }, () => {})", H), 'skipped')
+  assert.equal(findTitle("it('held', () => {}, { skip: true })", H), 'skipped')
+  assert.equal(findTitle("it('held', { todo: true }, () => {})", H), 'skipped')
+  assert.equal(findTitle("it('held', { skip: false, timeout: 9 }, () => {})", H), 'held')
+  assert.equal(findTitle("it('held', { skip: onPhone }, () => {})", H), 'conditional')
+})
+
+test('a describe.skip whose title is no literal still skips its tests (Astra 1)', () => {
+  assert.equal(findTitle("const group = 'suite'; describe.skip(group, () => { it('held', () => {}) })", H), 'skipped')
+})
+
+test('Playwright skips called in a test\'s body: plain, true and fixme skip it; false does not; a condition is conditional (Astra 1, F3)', () => {
+  assert.equal(findTitle("test('held', async () => { test.skip(true, 'blocked'); })", H), 'skipped')
+  assert.equal(findTitle("test('held', async ({ page }) => { test.skip() })", H), 'skipped')
+  assert.equal(findTitle("test('held', async () => { test.fixme(); })", H), 'skipped')
+  assert.equal(findTitle("test('held', async () => { test.skip(false, 'reason'); })", H), 'held')
+  assert.equal(findTitle("test('held', async ({ page }) => { test.skip(page.viewportSize()!.width < 400, 'phone') })", H), 'conditional')
+  /* …in ANOTHER test's body it reaches only that test */
+  assert.equal(findTitle("test('other', async () => { test.skip() })\ntest('held', async () => {})", H), 'held')
+})
+
+test('Vitest\'s skip through the test\'s context, in its body', () => {
+  assert.equal(findTitle("it('held', (ctx) => { ctx.skip() })", H), 'skipped')
+  assert.equal(findTitle("it('held', (context) => { context.skip(onPhone) })", H), 'conditional')
+})
+
+test('a skip in a describe\'s body, its hook, or at the file\'s top level reaches its tests (F3)', () => {
+  assert.equal(findTitle("test.describe('g', () => { test.skip(); test('held', async () => {}) })", H), 'skipped')
+  assert.equal(findTitle("test.describe('g', () => { test.beforeEach(() => { test.skip(!isPhone(), 'x') }); test('held', async () => {}) })", H), 'conditional')
+  assert.equal(findTitle("test.skip(({ browserName }) => browserName === 'webkit', 'x')\ntest('held', async () => {})", H), 'conditional')
+  assert.equal(findTitle("test.beforeEach(async () => { if (slow) test.skip() })\ntest('held', async () => {})", H), 'skipped')
+  assert.equal(findTitle("test.describe('g', () => { test.describe.configure({ mode: 'skip' }); test('held', async () => {}) })", H), 'skipped')
+  /* …and a describe's skip does not reach a test outside it */
+  assert.equal(findTitle("test.describe('g', () => { test.skip() })\ntest('held', async () => {})", H), 'held')
+})
+
+test('a skip inside a named helper reaches the tests that call the helper, and only them (the census of 5 Dec 26)', () => {
+  const src = [
+    "const desktopOnly = () => test.skip(test.info().project.name !== 'desktop', 'mouse')",
+    "function phoneOnly() { test.skip(!isPhone(), 'finger') }",
+    "test('held', async () => { desktopOnly() })",
+    "test('also', async () => { phoneOnly() })",
+    "test('free', async () => {})",
+  ].join('\n')
+  assert.equal(findTitle(src, 'held'), 'conditional')
+  assert.equal(findTitle(src, 'also'), 'conditional')
+  assert.equal(findTitle(src, 'free'), 'held')
+})
+
+test('test.step and the hooks declare no test', () => {
+  assert.equal(findTitle("test('x', async () => { await test.step('held', async () => {}) })", H), 'missing')
+})
+
+test('valid source does not make the check reject a live test (Astra 2)', () => {
+  /* an apostrophe in JSX text opens no string */
+  assert.equal(findTitle("describe.skip('parked', () => { const el = <span>pilot's</span>; });\nit('held', () => {})", H), 'held')
+  /* a regex right after `if (…)` */
+  assert.equal(findTitle(`if (true) /'/.test("x"); it('held', () => {})`, H), 'held')
+  /* a type assertion in a .ts file is no JSX element */
+  assert.equal(findTitle("const x = <any>y\nit('held', () => {})", H, { jsx: false }), 'held')
+})
+
+test('a title held in a variable is not read — cited, it reads missing (a limit the register states; it fails safe)', () => {
+  assert.equal(findTitle("const title = 'held'; it(title, () => {})", H), 'missing')
+})
+
+test('a JSX closing tag before `{(` does not lift a test out of describe.skip (F8)', () => {
+  const src = "describe.skip('g', () => {\n  const el = <p><b>x</b>{on && (\n    <i>y</i>\n  )}</p>\n  it('held', () => {})\n})\nit('after', () => {})"
+  assert.equal(findTitle(src, H), 'skipped')
+  assert.equal(findTitle(src, 'after'), 'held')
+})
+
+/* The second fix round (two blind reads of 00292d59d, 5 Dec 26). Each reader found new ways a test can be switched off
+   that reading the source misses; chasing each form with more parsing is a race the check loses. So it FAILS CLOSED: a
+   skip it cannot place makes every test of its file read 'conditional', and a test declared anywhere but as a
+   statement of its own (in a describe, a loop or the file) reads 'conditional'. */
+const NOT_HELD = (src, opts) => findTitle(src, H, opts) !== 'held'
+
+test('fail closed: a skip inside a JSX expression or a template literal\'s ${…} reaches every test (Astra 1)', () => {
+  assert.equal(findTitle("it('held', ctx => { const el = <div data-x={(ctx.skip(), 'x')} />; expect(1).toBe(2); });", H), 'conditional')
+  assert.equal(findTitle("it('held', ctx => { const text = `${ctx.skip()}`; expect(1).toBe(2); });", H), 'conditional')
+  /* …and ordinary JSX text and string contents stay text */
+  assert.equal(findTitle("it('held', () => { const el = <p>test.skip() is not called</p>; const s = 'it.skip(x)'; const t = `test.skip()` })", H), 'held')
+})
+
+test('fail closed: a skip the check cannot place reads conditional on every test of its file, naming its form and line (Astra 2, F2)', () => {
+  const unplaced = [
+    "test.beforeEach(() => {\nconst ready = true\ntest.skip()\n}); test('held', async () => {});",
+    "function gate() { return test.skip(); } test('held', async () => { gate(); });",
+    "test.beforeEach(async ({ page }, testInfo) => { testInfo.skip(testInfo.project.name === 'p') })\ntest('held', () => {})",
+    "const only = (p: Page): void => { test.skip() }; test('held', async ({page}) => { only(page) })",
+    "const only: () => void = () => test.skip(); test('held', async () => { only() })",
+    "const only = () => test.skip(); test.beforeEach(only); test('held', async () => {})",
+    "class P { gate() { test.skip() } }; test('held', async () => { new P().gate() })",
+    "const o = { g: () => test.skip() }; test('held', async () => { o.g() })",
+    "switch (x) { case 1: test.skip() }  test('held', () => {})",
+    "{ test.skip() }  test('held', () => {})",
+    "function never() { test.skip() }\ntest('held', () => {})",
+    "const opts = { mode: 'skip' }\ntest('held', () => {})",
+    "foo.bar.skip()\ntest('held', () => {})",
+  ]
+  for (const src of unplaced) assert.equal(findTitle(src, H, { jsx: false }), 'conditional', src)
+  const e = explainTitle("test('other', () => {})\nfunction gate() {\n  return test.skip()\n}\ntest('held', () => {})", H)
+  assert.equal(e.state, 'conditional')
+  assert.match(e.forms.join(' '), /test\.skip\(\) at line 3: the check cannot tell which tests this reaches/)
+})
+
+test('a skip the check CAN follow still reads as it is (F2, Astra 2)', () => {
+  assert.equal(findTitle("function a(){test.skip();} function b(){a();} function c(){b();} test('held',async()=>{c();});", H), 'skipped')
+  assert.equal(findTitle("const a = () => test.skip(); const b = () => a(); const c = () => b(); const d = () => c(); test('held', async () => { d() })", H), 'skipped')
+  assert.equal(findTitle("describe('D', () => { beforeEach((ctx) => { ctx.skip() }); it('held', () => {}) })", H), 'skipped')
+  assert.equal(findTitle("test('held', async ({}, testInfo) => { testInfo.fixme(true) })", H), 'skipped')
+  assert.equal(findTitle("test('held', async () => { test.info().skip() })", H), 'skipped')
+  /* a helper that calls itself ends, and reads conditional rather than looping */
+  assert.equal(findTitle("function a(){ test.skip(); a() }\ntest('held', () => {})", H), 'conditional')
+})
+
+test('a test declared under a condition, or in a function nothing is seen to call, is conditional (F1, Astra 3)', () => {
+  for (const src of [
+    "if (process.env.X) { test('held', async () => {}) }",
+    "if (!isMobile) test('held', async () => {})",
+    "ok && test('held', async () => {})",
+    "ok || test('held', async () => {})",
+    "x ? test('held', async () => {}) : null",
+    "x ? null : test('held', async () => {})",
+    "function defs() { test('held', async () => {}) }",
+    "const defs = () => { test('held', async () => {}) }",
+    "if (process.env.RUN_HELD) { it('held', () => {}) }",
+    "if (false) { it('held', () => {}) }",
+    "if (x) {} else it('held', () => {})",
+    "if (x) for (const n of [1]) test('held', () => {})",
+    "describe('g', () => { if (phone) { it('held', () => {}) } })",
+    "switch (k) { case 1: it('held', () => {}) }",
+  ]) assert.equal(findTitle(src, H), 'conditional', src)
+  assert.match(explainTitle("if (!touch) test('held', () => {})", H).forms.join(' '), /declared under a condition/)
+  assert.match(explainTitle("function defs() { test('held', () => {}) }", H).forms.join(' '), /declared inside a function/)
+  /* a shared suite exported for other files to call (src/storage/contract.test.ts's shape) — the check cannot follow
+     the call into another file, so it fails closed, naming a function */
+  assert.match(explainTitle("export function suite(name: string): void {\n  describe(name, () => { it('held', () => {}) })\n}", H, { jsx: false }).forms.join(' '), /declared inside a function/)
+})
+
+test('a test with no body is a todo: skipped (Astra 3)', () => {
+  assert.equal(findTitle("it('held')", H), 'skipped')
+})
+
+test('tests generated by loops and describes, and tests after an if-block, stay held (F1)', () => {
+  for (const src of [
+    "for (const [name, viewport] of SIZES) {\n  test.describe(`at ${name}`, () => {\n    for (const where of ['Board', 'week']) {\n      test('held', async () => {})\n    }\n  })\n}",
+    "for (const n of [1, 2]) test('held', () => {})",
+    "[1, 2].forEach(n => test('held', () => {}))",
+    "[1, 2].forEach(n => { it('held', () => {}) })",
+    "describe('g', () => { ['a'].map(x => { it('held', () => {}) }) })",
+    "if (x) { setup() } test('held', () => {})",
+    "setup()\ntest('held', () => {})",
+    "describe.each([[1]])('row %s', n => { it('held', () => {}) })",
+    "test.describe('g', () => { test.describe.configure({ mode: 'serial' }); test('held', async () => {}) })",
+  ]) assert.equal(findTitle(src, H), 'held', src)
+})
+
+test('the repo\'s save-note browser file: its phone-only and desktop-only tests read conditional (F1)', () => {
+  const src = readFileSync(join(ROOT, 'e2e/save-note.spec.ts'), 'utf8')
+  for (const t of [
+    'a changes window he has moved keeps its place and size when the warning comes and when it goes',
+    'on the board’s Desktop layout the warning and its Retry are on screen together, at any pan',
+    'the changes window stays a bottom panel, and its slim bar stays slim',
+    'the Tracker’s open Tools set stays open when the warning comes and when it goes',
+  ]) assert.equal(findTitle(src, t, { jsx: false }), 'conditional', t)
+})
+
+test('Playwright\'s test.fail runs a test inverted (Astra 4, F3)', () => {
+  assert.equal(findTitle("test('held', async () => {\n  test.fail();\n  expect(1).toBe(2);\n});", H), 'inverted')
+  assert.equal(findTitle("test('held', async () => { test.fail(isMobile) })", H), 'conditional')
+  assert.equal(findTitle("test('held', async ({}, testInfo) => { testInfo.fail() })", H), 'inverted')
+  assert.equal(findTitle("test.fail('held', async () => {})", H), 'inverted')
+  assert.equal(findTitle("test('held', async () => { test.fail(false) })", H), 'held')
+  /* an assertion library's fail is no annotation */
+  assert.equal(findTitle("it('held', () => { if (bad) assert.fail('no'); expect.fail; })", H), 'held')
+})
+
+test('a postfix ++ before a division opens no regex (F7)', () => {
+  assert.equal(findTitle("a++ / 2; const s = \"'\"; it('held', () => {})", H), 'held')
+  assert.equal(findTitle("a-- / 2; const s = \"'\"; it('held', () => {})", H), 'held')
+})
+
+/* ---------- parseRegister ---------- */
+
+test('the register: rows naming a test file are read, others ignored', () => {
+  const text = [
+    '| Claim | Test file | Title |',
+    '|---|---|---|',
+    '| a | `src/ui/x.test.tsx` | `counts the hours` |',
+    '| b | `e2e/y.spec.ts` | ``shows `3` hours`` |',
+    '| c | `src/ui/x.tsx` | `not a test file` |',
+    '| d | no code span | `nor this` |',
+    '| e | `src/ui/x.test.ts` | `a \\| b` |',
+    '```',
+    '| f | `src/ui/x.test.ts` | `inside a fence` |',
+    '```',
+  ].join('\n')
+  assert.deepEqual(parseRegister(text), [
+    { line: 3, file: 'src/ui/x.test.tsx', title: 'counts the hours' },
+    { line: 4, file: 'e2e/y.spec.ts', title: 'shows `3` hours' },
+    { line: 7, file: 'src/ui/x.test.ts', title: 'a | b' },
+  ])
+})
+
+test('a row naming a test file with no title span is an error, not thrown', () => {
+  const rows = parseRegister('| a | `src/x.test.ts` | counts the hours |')
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].line, 1)
+  assert.ok(rows[0].error)
+})
+
+test('a four-backtick fence is closed only by four or more: the row after it is read (Astra 3)', () => {
+  const text = ['````text', '```', 'example', '````', '| claim | `src/x.test.ts` | `held` |'].join('\n')
+  assert.deepEqual(parseRegister(text), [{ line: 5, file: 'src/x.test.ts', title: 'held' }])
+  /* …and a table-shaped example inside it is no row */
+  assert.deepEqual(parseRegister(['````', '```', '| claim | `src/x.test.ts` | `example` |', '````'].join('\n')), [])
+})
+
+test('a row naming a test file in any other shape is an error, never passed over (F9)', () => {
+  for (const row of ['| a | `src/x.test.ts` (unit) | `held` |', '| a | [x](src/x.test.ts) | `held` |', '| `src/x.test.ts` | a | `held` |']) {
+    const rows = parseRegister(row)
+    assert.equal(rows.length, 1, row)
+    assert.match(rows[0].error, /one code span alone in its second cell/, row)
+  }
+  /* a row in a blockquote is a row */
+  assert.deepEqual(parseRegister('> | a | `src/x.test.ts` | `held` |'), [{ line: 1, file: 'src/x.test.ts', title: 'held' }])
+})
+
+test('a row with no opening pipe is an error, never passed over (Astra 5, F6)', () => {
+  const rows = parseRegister('Claim | Test file | Title\n--- | --- | ---\na claim | `src/x.test.ts` | `gone`\n')
+  assert.equal(rows.length, 1)
+  assert.equal(rows[0].line, 3)
+  assert.match(rows[0].error, /no opening pipe/)
+})
+
+test('a code fence never closed is an error, and so is each row it hides (F6)', () => {
+  const rows = parseRegister(['| a | `src/x.test.ts` | `held` |', '```', '| c | `src/a.test.ts` | `T` |'].join('\n'))
+  assert.deepEqual(rows[0], { line: 1, file: 'src/x.test.ts', title: 'held' })
+  assert.equal(rows.length, 3)
+  assert.match(rows[1].error, /code fence opened on line 2 is never closed/)
+  assert.equal(rows[2].line, 3)
+  assert.match(rows[2].error, /inside a code fence never closed/)
+})
+
+test('a test file the check cannot read, by its ending, is an error naming the endings it reads (F6)', () => {
+  for (const f of ['src/x.spec.tsx', 'src/x.test.js', 'src/x.test.jsx', 'src/x.test.mts']) {
+    const rows = parseRegister(`| a | \`${f}\` | \`held\` |`)
+    assert.equal(rows.length, 1, f)
+    assert.match(rows[0].error, /\.test\.ts, \.test\.tsx, \.test\.mjs or \.spec\.ts/, f)
+  }
+})
+
+/* ---------- checkRegister ---------- */
+
+function folder(files) {
+  const dir = mkdtempSync(join(tmpdir(), 'held-'))
+  for (const [f, t] of Object.entries(files)) { mkdirSync(dirname(join(dir, f)), { recursive: true }); writeFileSync(join(dir, f), t) }
+  return dir
+}
+const REG = rows => ['# Register', '', '| Claim | Test file | Title |', '|---|---|---|', ...rows, ''].join('\n')
+const PW_CONFIG = "export default { projects: [\n  { name: 'a', testMatch: /(x|other)\\.spec\\.ts/ },\n  { name: 'b', testMatch: /lw\\.spec\\.ts/ },\n] }\n"
+
+test('a cited file no test runner runs is an error (F5)', () => {
+  const live = "it('held', () => {})\n"
+  const dir = folder({
+    'raptor-port/docs/held-by-tests.md': REG([
+      '| a | `e2e/x.spec.ts` | `held` |',
+      '| b | `e2e/lw.spec.ts` | `held` |',
+      '| c | `e2e/new.spec.ts` | `held` |',
+      '| d | `src/ui/y.test.tsx` | `held` |',
+      '| e | `scripts/run.test.mjs` | `held` |',
+      '| f | `scripts/norun.test.mjs` | `held` |',
+      '| g | `tools/z.test.ts` | `held` |',
+    ]),
+    'raptor-port/playwright.config.ts': PW_CONFIG,
+    'raptor-port/e2e/x.spec.ts': live, 'raptor-port/e2e/lw.spec.ts': live, 'raptor-port/e2e/new.spec.ts': live,
+    'raptor-port/src/ui/y.test.tsx': live,
+    'raptor-port/scripts/run.test.mjs': live, 'raptor-port/scripts/norun.test.mjs': live,
+    'raptor-port/tools/z.test.ts': live,
+    '.github/workflows/guard.yml': 'jobs:\n  a:\n    steps:\n      - run: node --test raptor-port/scripts/run.test.mjs\n',
+  })
+  try {
+    const root = join(dir, 'raptor-port')
+    const f = checkRegister({ registerPath: join(root, 'docs/held-by-tests.md'), root })
+    assert.equal(f.length, 3, f.join('\n'))
+    assert.match(f[0], /line 7: `e2e\/new\.spec\.ts` — no project of playwright\.config\.ts runs it/)
+    assert.match(f[1], /line 10: `scripts\/norun\.test\.mjs` — no workflow under \.github\/workflows runs it/)
+    assert.match(f[2], /line 11: `tools\/z\.test\.ts` — no test runner runs it/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('a browser file cited where the Playwright config cannot be read fails closed (F5)', () => {
+  const dir = folder({
+    'docs/held-by-tests.md': REG(['| a | `e2e/x.spec.ts` | `held` |']),
+    'e2e/x.spec.ts': "test('held', async () => {})\n",
+  })
+  try {
+    const f = checkRegister({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir })
+    assert.equal(f.length, 1)
+    assert.match(f[0], /the check cannot read which browser files run/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('the real configuration: a browser file the raptor project names passes the runner check', () => {
+  const dir = folder({ 'docs/held-by-tests.md': REG(['| a | `e2e/insights.spec.ts` | `x` |']) })
+  try {
+    /* read against the repo's own config: the file is run, so the only failure is the title */
+    const f = checkRegister({ registerPath: join(dir, 'docs/held-by-tests.md'), root: ROOT })
+    assert.equal(f.length, 1, f.join('\n'))
+    assert.match(f[0], /no test titled "x"/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('the check passes when every title is a live test', () => {
+  const dir = folder({
+    'docs/held-by-tests.md': REG(['| a | `src/x.test.ts` | `counts the hours` |']),
+    'src/x.test.ts': "it('counts the hours', () => {})\n",
+  })
+  try { assert.deepEqual(checkRegister({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir }), []) } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('the check fails a missing file, a missing title, a skipped title and a bad row — each naming its line', () => {
+  const dir = folder({
+    'docs/held-by-tests.md': REG([
+      '| a | `src/gone.test.ts` | `counts the hours` |',
+      '| b | `src/x.test.ts` | `renamed` |',
+      '| c | `src/x.test.ts` | `parked` |',
+      '| d | `src/x.test.ts` | no span |',
+    ]),
+    'src/x.test.ts': "it('counts the hours', () => {})\nit.skip('parked', () => {})\n",
+  })
+  try {
+    const f = checkRegister({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir })
+    assert.equal(f.length, 4)
+    assert.match(f[0], /line 5: `src\/gone\.test\.ts` — no such test file/)
+    assert.match(f[1], /line 6: .* no test titled "renamed"/)
+    assert.match(f[2], /line 7: .* "parked" is skipped/)
+    assert.match(f[3], /line 8: /)
+    for (const x of f) assert.match(x, /put the rule's line back on its page/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('the check fails an inverted test and a conditional one, naming the form found', () => {
+  const dir = folder({
+    'docs/held-by-tests.md': REG([
+      '| a | `e2e/x.spec.ts` | `on the phone` |',
+      '| b | `src/x.test.ts` | `upside down` |',
+    ]),
+    'e2e/x.spec.ts': "test('on the phone', async ({ page }) => {\n  test.skip(!isPhone(), 'phone only')\n})\n",
+    'src/x.test.ts': "it.fails('upside down', () => {})\n",
+    /* a browser file counts only where a project of the config runs it (the second fix round, F5) */
+    'playwright.config.ts': PW_CONFIG,
+  })
+  try {
+    const f = checkRegister({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir })
+    assert.equal(f.length, 2)
+    assert.match(f[0], /line 5: .* "on the phone" runs only on a condition \(test\.skip\(<a condition>, …\) in its body\); a test the register names must run unconditionally/)
+    assert.match(f[1], /line 6: .* "upside down" runs as one that must fail \(it\.fails\)/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('a register that does not exist is one failure', () => {
+  const dir = folder({})
+  try {
+    const f = checkRegister({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir })
+    assert.equal(f.length, 1)
+    assert.match(f[0], /docs\/held-by-tests\.md is missing/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('the real register in the repository passes', () => {
+  assert.deepEqual(checkRegister({ registerPath: join(ROOT, 'docs/held-by-tests.md'), root: ROOT }), [])
+})
