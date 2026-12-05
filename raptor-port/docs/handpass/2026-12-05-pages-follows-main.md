@@ -118,7 +118,7 @@ phone (P1 on its own note, "CLEAN-P1", no error while the clean-up ran — the r
 | Second re-read, of e2ce6a71e | a new fresh Opus; Astra — blind (`…-pfm-reread2-{opus,astra}.md`) | Opus 2, Astra 3 and a hollow test; all reproduced; fixed red-first in 8dab11df0 and cb216f853 |
 | Third re-read, of 8dab11df0 and cb216f853 (chat 294) | a new fresh Opus; Astra — blind (`…-pfm-reread3-{opus,astra}.md`) | Astra 3, Opus 3, all on the closing-note design; that design bred faults in three rounds, so the question was put to him and his D3367 replaced it whole. Their one finding outside it (Astra F1, Opus F3: a re-run of an old run can leave a preview a build behind) is filed, [PFM-RERUN-OLD] |
 | Short re-read of D3367's build, 0f6b93f83 (chat 295) | a fresh Opus; Astra — blind (`2026-12-06-pfm-reread4-{opus,astra}.md`) | Opus 2, Astra 3, two shared: all reproduced (Astra ran F2 and F3 in memory; the host's drawer tests fail on the old code); fixed red-first in 471852dc9 |
-| The fix's narrow re-read, 471852dc9 (chat 295) | a fresh Opus; Astra — blind (`2026-12-06-pfm-reread5-{opus,astra}.md`) | READS5_PLACEHOLDER |
+| The fix's narrow re-read, 471852dc9 (chat 295) | a fresh Opus; Astra — blind (`2026-12-06-pfm-reread5-{opus,astra}.md`) | Astra 2, Opus 4, two shared: all fixed red-first in the next commit (chat 295). A third short read of that commit is owed before "merge live" (the handoff) |
 | D3362's pairs (D2256, D787), D3244 | a fresh Opus (`…-pfm-pair-d3362-opus.md`) | PASS both: nothing either still required is lost; both archived and marked. Two older lines cite D787 and read slightly stronger than D3362 (the bug-check order's "no Opus walker is started", the overnight skill's "the walkers Sonnet 5.5"): right in substance, each a working guide or skill whose change needs his word — left, named in the handoff |
 
 ## What was NOT walked, and why
@@ -154,7 +154,10 @@ a test that failed first. None came from the walks: every walk scenario passed.
 | Astra re-read 4 F2, Opus re-read 4 F2 | a tab of a preview left open when another cleared it kept saving into the cleared space: its next start mixed fresh demo data with the old tab's records | a token per preview, removed first by the clean-up; a tab whose token is gone saves nothing; a start with no token begins clean |
 | Astra re-read 4 F3 | the "cleared" mark, written after the keys, could fail on a full store: no sign the space was cleared, a half store kept | the token is removed, never written, by the clean-up — a removal never fails |
 | Astra re-read 4 F1, Opus re-read 4 F1 | a preview reopened while an old tab of it still held its documents drawer hung on the loading claw for good | the drawer lets go when another tab deletes it and never reopens; start-up stops waiting after 10 seconds and goes on without it |
-| FIFTH_FINDINGS | | |
+| Astra re-read 5 F1, Opus re-read 5 F3 | the 10-second limit was on the drawer's open itself: a slow but healthy phone, the main link's too, kept no document for the whole session, without a word | only start-up's wait is limited; the open goes on, its files load late and a save made meanwhile goes through |
+| Astra re-read 5 F2, Opus re-read 5 F1 | the "closed drawer drops a save" test passed with that line taken out | the test's stand-in refuses a closed connection, as a browser does, and checks no write |
+| Opus re-read 5 F2 | a tab a full store refused a token saved on with no token once room was freed; its next start threw the work away | it takes a token on its first save once there is room |
+| Opus re-read 5 F4 | two previews opened a moment apart (or a phone holding back a tab's timer): the older one's late clean-up cleared the newer one, in use | a tab already cleared clears nothing; no tab clears a preview opened after it |
 
 **Lessons (§7.11):** none — no fault reached him; every one was caught by a reader before his look.
 
