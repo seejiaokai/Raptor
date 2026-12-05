@@ -28,8 +28,9 @@
    starting colour at the press, kept at once, never an Undo step (below).
    NOT BUILT YET (his D3360, card 124 A — F6): a slid colour never stops a squadron pick — the pick goes through, the slide
    dropped with no note; to be built as one row of the guard rail's table (ui/guard.ts) once its KR-3 has landed (agreed
-   with the guard rail chat, 5 Dec 26); whether the view switch, a bell line, Undo and Redo do the same is card 125, put to
-   him (D2611). Until then a pick leaves this page as it is. */
+   with the guard rail chat, 5 Dec 26); his D3363 (card 125 A): the view switch, a bell line, Undo and Redo drop it the same
+   way, the one row closed at every door (Undo and Redo once the guard rail's KR-4 makes them doors). Until then a pick
+   leaves this page as it is. */
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { me } from '../state/perms'
 import { notify } from '../state/store'
