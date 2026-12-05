@@ -56,15 +56,23 @@ the later merge keeps both (D78).
   §14; the walk ledger's row; the full unit suite on `082378b70` under the lock: 1285 files / 20625 passed, 0 failed.
   Leads filed: [PUBLISH-UNDO-EMPTIES-SIGNS], [PLAN-PRESS-SILENT], [OIL-FOOT-HYPHEN-BREAK], a third door of
   [SAVEFAIL-SAVED-NOTE] (Logout under `?savefail` is D2594's, with [MSQ-PICK-GUARD]).
-- **Next, in order:** (1) his answers to V–Y (cards 112–115), relayed by C286 word for word: build V's words
-  (help.test pins the old ones; a fresh Fable has already read V1's), any answer against the build a ruling first
-  (D3339 on, from C286), each fix red first and re-walked; (2) mark D3338 SPENT (DECISIONS.md step 2) and rewrite
-  [MSQ-S3-BELL]'s text (BL3, BL4 done; what is left of the bell section); (3) ask C286 for the join into the batch
-  (PR 826), whose GitHub run is the gate — tell C286 before any join, never join alone; (4) the closing report to C286.
+- **JOINED into the batch** on C286's go: `claude/msq-b1-screens-135` fast-forwarded 62b0db193 → `4b6269fbc` (no
+  force), PR 826's run started on it (23 checks pending at the hand-off, none failed) — read its result FIRST; a red
+  check is fixed on `claude/msq-s3-bell-next` and joined again the same way, on C286's word.
+- **Next, in order:** (1) PR 826's run on `4b6269fbc`: green → tell C286; (2) his answers to V–Y (cards 112–115),
+  relayed by C286 word for word: build V's words (help.test pins the old ones; a fresh Fable has already read V1's), any
+  answer against the build a ruling first (D3339 on, from C286), each fix red first and re-walked, then joined to the
+  batch the same way on C286's go; (3) mark D3338 SPENT (DECISIONS.md step 2) and rewrite [MSQ-S3-BELL]'s text (BL3,
+  BL4 done; what is left of the bell section); (4) the closing report to C286.
 - **Traps met:** a worktree-isolated chat's helpers lose their shell when they work outside the worktree — start
   helpers with their work inside it; `sed -i` and a backslash typed into a command are refused by the script guard (use
   the file tools); the demo's grants start in December while its week is July (set the page clock to 13 Jul 26); port
   4173 is held by another preview.
+- **Successor: chat A289** (named by C286). **Opening line:** "This is chat A289, continuing chat A288's BL3/BL4
+  work. Check with get_session that you are Opus 5.5, high thinking. git fetch origin; make your own worktree on
+  claude/msq-s3-bell-next (no upstream; push only by explicit refspec; never let it track main; never switch the main
+  folder, it is C286's). Read HANDOFF.md, chat A288's block first, and do its 'Next, in order'. Tell C286 you have
+  started."
 <!-- /now -->
 <!-- now:claude/msq-b1-rest-282 -->
 ### CHAT A282 — THE NIGHT OF 5 DEC 26 (Fable 5.2, high; `/overnight 12`, his message names the work; started 00:44 MPST) — the multi-squadron batch's overnight builder: CLOSED 06:35: the census done, two jobs built and their one FULL check closed, the questions on his page, nothing merged — a handoff; verify before use
