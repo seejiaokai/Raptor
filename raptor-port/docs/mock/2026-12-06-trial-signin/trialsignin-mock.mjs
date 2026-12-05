@@ -14,7 +14,8 @@
      appends one line under it in the app's existing "Still loading…" style (class pgclaw-still) — no new rule.
 
    Run: serve the normal build on 4191 (`npx vite preview --port 4191 --strictPort`), then
-   `node docs/mock/2026-12-06-trial-signin/trialsignin-mock.mjs` from raptor-port/. */
+   `node docs/mock/2026-12-06-trial-signin/trialsignin-mock.mjs` from raptor-port/ (with ONLY=new, only the pictures
+   added for Q3 B / C and Q2's revised option A: p1-q3b-phone, p1-q3c-phone, q2-a2-phone, q2-a2-compare). */
 import { chromium, webkit } from 'playwright'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -52,6 +53,9 @@ const P2 = {
   busy: 'Asking Microsoft…',
 }
 const Q1B = 'Asking Microsoft who’s signed in…'
+/* Q3's options B and C for page 1 (words-fable-2.md §1, the second Fable review): line 1 changes, line 2 as P1 */
+const P1_Q3B = { h: P1.h, p: ['This is a trial of TALON, and only two Microsoft test accounts are on its list. There’s nothing to press or wait for here.', P1.p[1]] }
+const P1_Q3C = { h: P1.h, p: ['TALON opens only for the Microsoft accounts on its list. No other account can be added, so there’s nothing to press or wait for here.', P1.p[1]] }
 
 const problems = []
 const check = (ok, what) => { if (!ok) problems.push(what); console.log((ok ? 'ok   ' : 'FAIL ') + what) }
@@ -154,11 +158,8 @@ async function drawNewPages(browserType, ctxOpts, suffix) {
   await browser.close()
 }
 
-/* Q2: the real suspended screen, today and without its Sign out (option A) */
-async function drawQ2() {
-  const browser = await webkit.launch({ headless: true })
-  const ctx = await browser.newContext(PHONE)
-  const page = await ctx.newPage(); watch(page, 'q2')
+/* the admin suspends Ranger's account on Admin → Users, then Ranger signs in: the real suspended screen */
+async function reachSuspended(page) {
   await page.goto(BASE + '/')
   await signIn(page, 'ad', 'a')
   await page.evaluate(() => window.go('admin')); await page.waitForTimeout(500)
@@ -177,6 +178,14 @@ async function drawQ2() {
   await page.waitForTimeout(500)
   await signIn(page, 'us', 'us')
   check(await page.locator('#accessOff').count() === 1, 'q2: the real "Your access is suspended" screen is up for Ranger')
+}
+
+/* Q2: the real suspended screen, today and without its Sign out (option A) */
+async function drawQ2() {
+  const browser = await webkit.launch({ headless: true })
+  const ctx = await browser.newContext(PHONE)
+  const page = await ctx.newPage(); watch(page, 'q2')
+  await reachSuspended(page)
   const words = await page.locator('#accessOff .acc-card').innerText()
   console.log('  q2 today words:', JSON.stringify(words))
   const clipOf = async () => page.evaluate(() => {
@@ -276,9 +285,99 @@ async function composeQ2({ today, optA, clip }) {
   await browser.close()
 }
 
-await drawNewPages(webkit, PHONE, 'phone')
-await drawNewPages(chromium, DESK, 'desktop')
-await composeQ2(await drawQ2())
-await drawQ1()
+/* Q3's options B and C: page 1 on his iPhone with line 1 changed */
+async function drawQ3() {
+  const browser = await webkit.launch({ headless: true })
+  const ctx = await browser.newContext(PHONE)
+  const page = await ctx.newPage(); watch(page, 'q3')
+  await page.goto(BASE + '/')
+  for (const [spec, name] of [[P1_Q3B, 'p1-q3b-phone'], [P1_Q3C, 'p1-q3c-phone']]) {
+    await injectCard(page, spec)
+    check(await page.locator('#mockCard .go').count() === 0, `${name}: no button on "not on the list"`)
+    await measureCard(page, name)
+    await page.screenshot({ path: join(HERE, `${name}.png`) })
+  }
+  await browser.close()
+}
+
+/* Q2 option A, revised (words-fable-2.md §2, the smallest fix): the real suspended screen with "Signed in as …" and
+   Sign out hidden (never removed), and page 1's line 2, word for word, added where Sign out stood, in the card's own
+   acc-p class. No style is added to the page. */
+async function drawQ2A2() {
+  const browser = await webkit.launch({ headless: true })
+  const ctx = await browser.newContext(PHONE)
+  const page = await ctx.newPage(); watch(page, 'q2a2')
+  await reachSuspended(page)
+  await settle(page)
+  const spanOf = async () => page.evaluate(() => {
+    const r = document.querySelector('#accessOff .login-wrap').getBoundingClientRect()
+    return { top: Math.max(0, Math.floor(r.top - 24)), bottom: Math.min(innerHeight, Math.ceil(r.bottom + 40)) }
+  })
+  const s1 = await spanOf()
+  const todayFull = await page.screenshot()
+  await page.evaluate(line2 => {
+    const card = document.querySelector('#accessOff .acc-card')
+    card.querySelector('.acc-who').style.display = 'none'
+    const out = card.querySelector('#accOut'); out.style.display = 'none'
+    const p = document.createElement('p'); p.className = 'acc-p'; p.id = 'mockLine2'; p.textContent = line2
+    card.insertBefore(p, out)
+  }, P1.p[1])
+  await page.waitForTimeout(200)
+  const words = await page.locator('#accessOff .acc-card').innerText()
+  console.log('  q2 A2 words:', JSON.stringify(words))
+  check(!(await page.locator('#accOut').isVisible()), 'q2 A2: no Sign out on the screen')
+  check(!(await page.locator('#accessOff .acc-who').isVisible()), 'q2 A2: no "Signed in as" line')
+  check(words.includes('Your access is suspended') && words.includes('Ask an admin to enable it when you’re back.') && words.includes(P1.p[1]),
+    'q2 A2: the heading, the ask line and page 1’s line 2 are all on the card')
+  const m = await page.evaluate(() => {
+    const card = document.querySelector('#accessOff .acc-card').getBoundingClientRect()
+    const p = document.querySelector('#mockLine2'); const pr = p.getBoundingClientRect()
+    return { cardBottom: Math.round(card.bottom), pInCard: pr.left >= card.left && pr.right <= card.right && pr.bottom <= card.bottom,
+      lines: Math.round(pr.height / parseFloat(getComputedStyle(p).lineHeight)), vh: innerHeight,
+      overflow: document.documentElement.scrollWidth > innerWidth + 1 }
+  })
+  console.log('  q2 A2:', JSON.stringify(m))
+  check(m.pInCard, 'q2 A2: the added line sits inside the card')
+  check(!m.overflow, 'q2 A2: no sideways scroll')
+  check(m.cardBottom <= m.vh, `q2 A2: the card ends on the first screen (bottom ${m.cardBottom} of ${m.vh})`)
+  await page.screenshot({ path: join(HERE, 'q2-a2-phone.png') })
+  const s2 = await spanOf()
+  // one clip for both pictures, tall enough for the taller card
+  const top = Math.min(s1.top, s2.top), bottom = Math.max(s1.bottom, s2.bottom)
+  const clip = { x: 0, y: top, width: PHONE.viewport.width, height: bottom - top }
+  const revised = await page.screenshot({ clip })
+  await browser.close()
+  return { todayFull, revised, clip }
+}
+
+/* today beside the revised option A, labelled in plain words, at the phone's own 3x; today's is its full picture
+   (taken before the change) seen through a window of the same clip */
+async function composeQ2A2({ todayFull, revised, clip }) {
+  const browser = await chromium.launch({ headless: true, ...launchOptions })
+  const w = clip.width, h = clip.height
+  const page = await browser.newPage({ viewport: { width: w * 2 + 72, height: h + 70 }, deviceScaleFactor: 3 })
+  const src = b => `data:image/png;base64,${b.toString('base64')}`
+  await page.setContent(`<!doctype html><html><body style="margin:0;background:#05070a;font:600 14px system-ui,sans-serif;color:#E6EBF0">
+    <div style="display:flex;gap:24px;padding:16px 24px">
+      <figure style="margin:0"><figcaption style="margin:0 0 10px">Today</figcaption>
+        <div style="width:${w}px;height:${h}px;overflow:hidden;border:1px solid #2a323c;border-radius:6px">
+          <img src="${src(todayFull)}" style="width:${PHONE.viewport.width}px;height:${PHONE.viewport.height}px;display:block;margin-top:-${clip.y}px"></div></figure>
+      <figure style="margin:0"><figcaption style="margin:0 0 10px">In the trial</figcaption>
+        <img src="${src(revised)}" style="width:${w}px;height:${h}px;display:block;border:1px solid #2a323c;border-radius:6px"></figure>
+    </div></body></html>`)
+  await page.waitForTimeout(200)
+  await page.screenshot({ path: join(HERE, 'q2-a2-compare.png'), fullPage: true })
+  await browser.close()
+}
+
+/* ONLY=new draws only the pictures added for Q3 B / C and Q2's revised option A, the earlier ones left untouched */
+if (process.env.ONLY !== 'new') {
+  await drawNewPages(webkit, PHONE, 'phone')
+  await drawNewPages(chromium, DESK, 'desktop')
+  await composeQ2(await drawQ2())
+  await drawQ1()
+}
+await drawQ3()
+await composeQ2A2(await drawQ2A2())
 console.log(problems.length ? `\n${problems.length} PROBLEM(S):\n- ${problems.join('\n- ')}` : '\nall checks passed')
 process.exitCode = problems.length ? 1 : 0

@@ -29,6 +29,9 @@ a{color:var(--cyan)}
 .ch{border:1px solid var(--line);border-radius:12px;padding:12px;background:#11151a}
 .ch.rec{border-color:var(--amber)}
 .rec-mark{color:var(--amber);font-weight:700;font-size:14px}
+.new{display:inline-block;font-size:13px;font-weight:700;color:var(--cyan);border:1px dashed var(--cyan);border-radius:6px;padding:0 7px;margin-right:6px}
+.ch.isnew{border-style:dashed;border-color:var(--cyan)}
+.newnote{border-left:3px dashed var(--cyan);padding-left:10px}
 .pics{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 .pics figure{margin:0;flex:1 1 220px}
 .pics img{width:100%;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;display:block}
@@ -45,13 +48,13 @@ ul.notes{margin:6px 0 0;padding-left:20px}ul.notes li{margin:5px 0}
 <body>
 <div class="band">
 <h1>TALON inside Power Apps: the sign-in pages</h1>
-<p class="dim">Chat 264 · 6 Dec 26 · nothing here is built yet. These are drawings of the real app, at your iPhone's size and your PC's.</p>
+<p class="dim">Chat 264 · 6 Dec 26 · round 2 · nothing here is built yet. These are drawings of the real app, at your iPhone's size and your PC's. What is new since round 1 is marked <span class="new">New</span>.</p>
 
 <div class="now">
 <h3>What to look at now: three questions, newest first</h3>
 <ol>
-<li><b>Q3</b> The two new pages' words: keep them as drawn, or say on the first page that it's a trial for two test accounts? I recommend <b>A, as drawn</b>. <a href="#q3">Pictures</a></li>
-<li><b>Q2</b> One of your two accounts was suspended or deleted on that browser. What should it see? I recommend <b>A, today's "suspended" screen without Sign out</b>. <a href="#q2">Pictures</a></li>
+<li><span class="new">New</span><b>Q3</b> Page 1's first line: as drawn, say it's a trial, or say no account can be added? I recommend <b>A, as drawn</b>. <a href="#q3">Pictures</a></li>
+<li><span class="new">New</span><b>Q2</b> One of your two accounts was suspended or deleted on that browser. What should it see? I recommend <b>A, today's "suspended" screen, only Sign out gone</b>. <a href="#q2">Pictures</a></li>
 <li><b>Q1</b> What shows while TALON waits for Microsoft? I recommend <b>A, the claw alone</b>, as on every start today. <a href="#q1">Pictures</a></li>
 </ol>
 </div>
@@ -75,10 +78,12 @@ ul.notes{margin:6px 0 0;padding-left:20px}ul.notes li{margin:5px 0}
 <figure><img src="p2-desktop-crop.png" data-full="p2-desktop.png" alt="Page 2 on a PC"><figcaption>Your PC</figcaption></figure>
 </div>
 
-<p style="margin-top:14px"><b>A reader who had seen nothing else tried both pages.</b> On page 1 they asked "whose list, and who do I ask to be added?" In the trial nobody can be added, because only your two test accounts get in.</p>
+<p style="margin-top:14px"><b>A reader who had seen nothing else tried both pages.</b> On page 1 they asked "whose list, and who do I ask to be added?" In the trial nobody can be added, because only your two test accounts get in. So Q3 is whether page 1's first line should say more.</p>
+<p class="newnote"><span class="new">New</span> Round 2: B's words were not reviewed by Fable in round 1 (my miss). A fresh Fable has now reviewed them, reworded B and proposed C. A second cold reader tried C.</p>
 <div class="choices">
-<div class="ch rec"><span class="rec-mark">Recommended</span><h3>A · Keep the words as drawn</h3><p>The page speaks as the finished app will. Only someone you sent the link to would ever see it.</p></div>
-<div class="ch"><h3>B · Add one line to page 1</h3><div class="words">"This is a trial open to two test accounts only."</div><p>Answers "whose list?" honestly, but writes "trial" into the app, which your rule against prototype words on screen avoids.</p></div>
+<div class="ch rec"><span class="rec-mark">Recommended</span><h3>A · Keep the words as drawn</h3><div class="pics"><figure><img src="p1-phone-crop.png" data-full="p1-phone.png" alt="Page 1 as drawn"></figure></div><p>The page speaks as the finished app will. Only someone you sent the link to would ever see it. Fable: "acceptable".</p></div>
+<div class="ch isnew"><span class="new">New</span><h3>B · Say it's a trial</h3><div class="pics"><figure><img src="p1-q3b-phone-crop.png" data-full="p1-q3b-phone.png" alt="Page 1 with option B"></figure></div><div class="words">"This is a trial of TALON, and only two Microsoft test accounts are on its list. There's nothing to press or wait for here."</div><p>Answers "whose list?" honestly, but writes "trial" into the app, which your rule against prototype words on screen avoids.</p></div>
+<div class="ch isnew"><span class="new">New</span><h3>C · Say no account can be added (Fable's pick)</h3><div class="pics"><figure><img src="p1-q3c-phone-crop.png" data-full="p1-q3c-phone.png" alt="Page 1 with option C"></figure></div><div class="words">"TALON opens only for the Microsoft accounts on its list. No other account can be added, so there's nothing to press or wait for here."</div><p>No "trial". But the second cold reader read "No other account can be added" twice and took it as "I can never be added": true in the trial, and it makes the page feel more of a dead end than A.</p></div>
 </div>
 <ul class="notes dim">
 <li>Cut from page 2: "TALON hadn't opened yet, so nothing is lost." It isn't always true: after a Retry on a page that failed to download, TALON had already opened.</li>
@@ -91,9 +96,12 @@ ul.notes{margin:6px 0 0;padding-left:20px}ul.notes li{margin:5px 0}
 <h2><span class="tag">Q2</span>A known account that can't be used</h2>
 <div class="when"><b>When it happens:</b> only if both test accounts are used in one browser. As Saber you suspend Ranger on Admin → Users, then sign in to Microsoft as the member account and open TALON. With one browser profile per account, as set up, it shouldn't come up.</div>
 <div class="today pics"><figure><img src="q2-a-phone.png" alt="Today's suspended screen beside option A"><figcaption>Left: today's screen. Right: option A, the same screen with Sign out gone (ringed on the left)</figcaption></figure></div>
+<p>This is the app's own screen, built in October, its heading from your rename of "switched off" to "suspended". Nothing new is drawn for A.</p>
+<p class="newnote"><span class="new">New</span> Round 2: in round 1 nobody asked whether its built words still hold in the trial. A fresh Fable has now checked: "Signed in as us" misleads (nobody types "us" in the trial), and with Sign out gone nothing says how to switch account. It proposed B. A cold reader then tried B.</p>
 <div class="choices">
-<div class="ch rec"><span class="rec-mark">Recommended</span><h3>A · Today's "Your access is suspended" screen, without Sign out</h3><p>No new page. Right for a suspended account. For a deleted one the word "suspended" is close but not exact. It reads "Signed in as us": the demo account's sign-in name, never your Microsoft address.</p></div>
-<div class="ch"><h3>B · The new "not on the list" page</h3><p>One page fewer, but it would tell an account that is on the list that it isn't.</p></div>
+<div class="ch rec"><span class="rec-mark">Recommended</span><h3>A · Today's screen, only Sign out gone</h3><p>No new words. It keeps "Signed in as us" (the demo account's sign-in name, never your Microsoft address) and "when you're back", which suits someone who has been away. Only you can reach this screen, and only by using both accounts in one browser.</p></div>
+<div class="ch isnew"><span class="new">New</span><h3>B · Fable's fix: drop "Signed in as", add the switch-account line</h3><div class="pics"><figure><img src="q2-a2-compare.png" alt="Today's screen beside option B"><figcaption>Left: today. Right: option B in the trial.</figcaption></figure></div><p>The cold reader found the added line points the wrong way: this is the right account, so "to use another account" suggests they signed in wrongly. "When you're back" also still assumes they had been away.</p></div>
+<div class="ch"><h3>C · The new "not on the list" page</h3><p>One page fewer, but it would tell an account that is on the list that it isn't.</p></div>
 </div>
 </section>
 
