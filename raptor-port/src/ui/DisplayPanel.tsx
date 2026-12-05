@@ -88,7 +88,9 @@ export function DisplayPanel({ shown }: { shown: boolean }) {
   /* RESET (his D3359 — card 123 A): the squadron back on its starting colour at the press, kept at once — his own colour for
      it taken out of his row, a slide not saved dropped — the row staying open on the starting colour, as after Save. A
      colour of his the gate refused to take out stays as it was. THE BUILDER'S CHOICE, shown to him with BL2's look, as the
-     choices above: Reset is greyed while the row already shows its starting colour, as Save is greyed until a slide. */
+     choices above: Reset is greyed while the row already shows its starting colour, as Save is greyed until a slide. (Astra's
+     read, chat 299: a slide landing exactly on a starting colour over a saved one greys Reset though his own is still
+     saved — Save then keeps the start as his own; shown to him with this choice.) */
   const start = openUnit ? colourOf(null, openUnit.unit) : null
   const reset = () => {
     if (!openUnit || !start) return

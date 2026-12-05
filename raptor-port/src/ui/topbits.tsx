@@ -161,8 +161,12 @@ export function BellPreview({ over, max = 5 }: { over: Readonly<Record<string, s
    BL1, when the title row gained its number column — the same markup, drawn by the list for each of its lines. */
 function BellLine({ n, pid, marks, now }: { n: Notice; pid: string | null; marks: BellMarks; now: number }) {
   const w = noticeWords(n), fresh = isUnread(n, pid)
+  /* DRAWN IN DISPLAY'S PREVIEW (a ColourOver given): a look, not the bell — it carries none of the real line's names, so
+     nothing that finds "the bell's line" by them (the guard's "Blocked:" note, ui/guardnote.ts) finds the preview's copy,
+     which stands earlier in the page (BL2's three code reads, chat 299 — V47) */
+  const preview = useContext(ColourOver) !== null
   return (
-    <button type="button" role="menuitem" className={'bl-line' + (fresh ? ' unread' : '')} data-testid={`bell-line-${n.id}`}
+    <button type="button" role={preview ? undefined : 'menuitem'} className={'bl-line' + (fresh ? ' unread' : '')} data-testid={preview ? undefined : `bell-line-${n.id}`}
       onClick={() => openNotice(n)}>
       <span className="bl-dot" aria-hidden="true" />
       <span className="bl-main">
@@ -173,7 +177,7 @@ function BellLine({ n, pid, marks, now }: { n: Notice; pid: string | null; marks
             that is its title alone has no second line (D2391's D) */}
         {w.struck || w.what || w.who ? <span className="bl-what">{w.struck ? <><s className="bl-struck">{w.struck}</s>{' · '}</> : null}{w.what}{w.who ? ` · ${w.who}` : ''}</span> : null}
         {/* …and what the change hid, a sentence of its own (D2341) */}
-        {w.more ? <span className="bl-what" data-testid="bell-more-words">{w.more}</span> : null}
+        {w.more ? <span className="bl-what" data-testid={preview ? undefined : 'bell-more-words'}>{w.more}</span> : null}
       </span>
       <span className="bl-ago">{noticeAge(n, now)}</span>
     </button>

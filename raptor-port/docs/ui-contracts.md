@@ -5491,9 +5491,13 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   Save, greyed until a slider moved. The row and the preview (his own bell's newest five lines, every listed squadron
   drawn as on, inert — `ui/topbits.tsx BellPreview`) follow the slide before Save. Save keeps it as his own
   (`state/displaycolours.ts`, `display.colours`, never an Undo step). Escape, opening another squadron, closing the row
-  or leaving the page drops a slide not saved, with no note. **Not built, his answers first (D2611):** Reset (the
-  step-0 read's F7); a slid colour at a squadron pick (F6, card 107). Built: `ui/DisplayPanel.tsx`. Tests:
-  `ui/msq-s3-display.test.tsx` (V39, V40, V42, V43).
+  or leaving the page drops a slide not saved, with no note. **Reset** beside Save (his D3359, 5 Dec 26): the squadron
+  back on its starting colour at the press, kept at once, never an Undo step; greyed while the row shows its starting
+  colour (a builder's choice). The Brightness he chose comes back as the Colour comes back — a hue whose readable stretch
+  starts paler only shows the nearest it can (BL2's walk, C3); after Save or Reset the keys stay on the row's Colour slider
+  (C9, C18). **Not built:** a slid colour at a squadron pick, the view switch, a bell line, Undo and Redo — dropped, no
+  note (his D3360, D3363), one row of the guard rail's table once its KR-4 lands. Built: `ui/DisplayPanel.tsx`. Tests:
+  `ui/msq-s3-display.test.tsx` (V39, V40, V42, V43, V44, V45, V46).
 
 ## A cancelled input on the Inputs pages and on the schedule's own line (owner D760, D767, D768 — 12 Oct 26; step 5)
 

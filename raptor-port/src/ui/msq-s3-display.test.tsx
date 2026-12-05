@@ -32,6 +32,7 @@ import { globalUndo } from '../undo'
 import { setBellList } from './pops'
 import { BellList } from './topbits'
 import { AdminPage } from './AdminPage'
+import { noteAtFor } from './guardnote'
 
 withThird()
 beforeEach(() => { NOTICES.length = 0 })
@@ -305,6 +306,28 @@ describe('V45 — the Brightness he chose comes back with the Colour (BL2 walk, 
     slide(c, 'light', mid)
     slide(c, 'hue', hslOfHex(GOLD).h)
     expect(light(), 'his own choice, not the old one').toBe(mid)
+  })
+})
+
+/* BL2's three code reads (chat 299, 6 Dec 26 — Astra, a fresh Opus and a fresh Fable, each blind, all three): Display's
+   preview drew the real bell's lines with their names (`bell-line-<id>`) and its list's look, earlier in the page than the
+   bell itself, so the guard's "Blocked:" note for a refused bell line found the preview's copy and stood under it — or at
+   the page's foot when Display was hidden behind another Admin page. */
+describe('V47 — the guard\'s note for a bell line finds the real bell, never the preview (BL2 reads)', () => {
+  it('Saber on Display with his bell open: one line of that name in the page, inside the bell; the note stands there', () => {
+    signInAs('saber')
+    const n = line(PID.saber, 'u142', { k: 'po', who: PID.ranger, o: 'overseas', acct: true })
+    setBellList(true)
+    const page = render(<><AdminPage /><BellList /></>)
+    const entry = $$(page.container, 'button.adm-cat').find(b => /Display/.test(b.textContent || ''))!
+    act(() => { fireEvent.click(entry) })
+    expect(page.container.querySelector('[data-testid="display-preview"]'), 'the preview is drawn').toBeTruthy()
+    const named = document.querySelectorAll(`[data-testid="bell-line-${n.id}"]`)
+    expect(named.length, 'one line of that name — the bell\'s').toBe(1)
+    expect(named[0]!.closest('[data-testid="bell-list"]'), 'inside the real bell').toBeTruthy()
+    const at = noteAtFor('line', { line: n.id })
+    expect(at.under(), 'under the bell\'s own line').toBe(named[0])
+    expect((at as any).inside()?.getAttribute('data-testid'), 'inside the bell\'s own list').toBe('bell-list')
   })
 })
 
