@@ -30,8 +30,10 @@ the later merge keeps both (D78).
   Helvetica on his iPhone — and 8px narrower than its drawing; red first in `e2e/msq-s3-badge.spec.ts`), `a2ac511cc`
   (four questions for his page), `1331cc2ef` (the code reads' fixes, below). **Not yet joined to the batch**
   (`claude/msq-b1-screens-135`, PR 826): tell C286 before any join. Coordinator: C286.
-- **His rulings:** none in this chat. A283's D3337 and D3338 stand (D3338 to be marked SPENT once BL4 closes —
-  DECISIONS.md step 2). Next free ruling: D3339 (C286's word).
+- **His rulings (this chat):** his *"112-115 as recommended"* (typed to C286, read at its source) recorded as D3339
+  (V1, Help's words — Look only: [MSQ-S3-BELL], TO BUILD), D3340 (W1), D3341 (X1), D3342 (Y1) — the three readings
+  built are his now (full rows marked, code comments in `engine/publish.ts`, `state/perms.ts` say so); People & accounts
+  page and full rows; D3338 marked SPENT and archived. Next free ruling: ask C286 (after D3342).
 - **Questions on his page** (C286's night page, https://claude.ai/artifact/H5kQeCuLTPG3EcCmk83sjU, cards 112–115 =
   this chat's V–Y, `raptor-port/docs/mock/2026-12-05-s3-bl3-bl4-questions/cards.md`, pictures beside it): V Help's line
   ("The schedulers see every report", untrue since D3329; V1 Fable's "…? Only the master admins see your report."); W
@@ -59,11 +61,12 @@ the later merge keeps both (D78).
 - **JOINED into the batch** on C286's go: `claude/msq-b1-screens-135` fast-forwarded 62b0db193 → `4b6269fbc` (no
   force), PR 826's run started on it (23 checks pending at the hand-off, none failed) — read its result FIRST; a red
   check is fixed on `claude/msq-s3-bell-next` and joined again the same way, on C286's word.
-- **Next, in order:** (1) PR 826's run on `4b6269fbc`: green → tell C286; (2) his answers to V–Y (cards 112–115),
-  relayed by C286 word for word: build V's words (help.test pins the old ones; a fresh Fable has already read V1's), any
-  answer against the build a ruling first (D3339 on, from C286), each fix red first and re-walked, then joined to the
-  batch the same way on C286's go; (3) mark D3338 SPENT (DECISIONS.md step 2) and rewrite [MSQ-S3-BELL]'s text (BL3,
-  BL4 done; what is left of the bell section); (4) the closing report to C286.
+- **Next, in order:** (1) PR 826's run on `4b6269fbc`: green → tell C286; (2) build D3339 red first: Help's line
+  (`raptor-port/src/ui/HelpPage.tsx`) reads "Spotted something wrong, or something that could work better? Only the
+  master admins see your report." — `help.test.tsx` pins the old words; a test naming D3339 holds the new (a Look-only
+  choice is held by a test, D3241); one LOOK picture desktop and phone; (3) tell C286 first, then join to the batch
+  as its own fast-forward on C286's go (explicit refspec, no force, no run of 826 in progress); (4) [MSQ-S3-BELL]'s
+  text is already rewritten — mark D3339 built there; the closing report to C286 (Rulings: D3339–D3342 recorded by A288).
 - **Traps met:** a worktree-isolated chat's helpers lose their shell when they work outside the worktree — start
   helpers with their work inside it; `sed -i` and a backslash typed into a command are refused by the script guard (use
   the file tools); the demo's grants start in December while its week is July (set the page clock to 13 Jul 26); port
