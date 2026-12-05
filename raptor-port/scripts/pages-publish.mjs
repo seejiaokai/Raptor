@@ -68,6 +68,8 @@ export function applySlot(work, { slot, dist, remove = false, close = false }) {
 function checkDist(dist) {
   if (!dist || !existsSync(dist) || !statSync(dist).isDirectory()) throw new Error('no build folder at ' + dist)
   if (!existsSync(join(dist, 'index.html'))) throw new Error('the build at ' + dist + ' has no index.html')
+  /* the closing note's name is the closing job's alone: a build carrying it would read as closed (chat 294) */
+  if (existsSync(join(dist, 'closed.txt'))) throw new Error('the build at ' + dist + ' holds closed.txt, a name kept for the closing note')
 }
 
 function gitIn(cwd) {

@@ -204,6 +204,99 @@ test('pages.yml: the main-link step does not publish an app change when the tree
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
+/* Run one step's own lines in bash, with a stand-in `gh` (the pull request's live state and newest push from LIVE, a
+   main-link world from the other answers) and, where `fakeNode`, a stand-in `node` that only records what the step
+   asked the publish step to do. Returns the step's outputs and the recorded publish calls. */
+function runStep(stepName, env, { fakeNode = true, gh = {} } = {}) {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const repo = join(here, '..', '..')
+  const yml = readFileSync(join(repo, '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  const at = yml.indexOf('      - name: ' + stepName + '\n') >= 0 ? yml.indexOf('      - name: ' + stepName + '\n') : yml.indexOf('name: ' + stepName + '\n')
+  assert.ok(at >= 0, 'no step named ' + stepName)
+  const from = yml.indexOf('        run: |\n', at) + '        run: |\n'.length
+  const rest = yml.slice(from)
+  const stop = rest.search(/\n {6}- |\n {2}[a-z-]+:\n/)
+  const body = (stop < 0 ? rest : rest.slice(0, stop)).split('\n').map(l => l.replace(/^ {10}/, '')).join('\n')
+  const dir = mkdtempSync(join(tmpdir(), 'pages-step-'))
+  try {
+    const answers = { pulls: env.LIVE || '', main: gh.main || '', compare: gh.compare || '', runs: gh.runs || '', tree: gh.tree || '' }
+    writeFileSync(join(dir, 'gh'), [
+      '#!/usr/bin/env bash',
+      'case "$2" in',
+      `  */pulls/*) [ -n '${answers.pulls}' ] && echo '${answers.pulls}' || { echo '{"message":"Server Error"}'; exit 1; };;`,
+      `  */commits/main) echo '${answers.main}';;`,
+      `  */compare/*) echo '${answers.compare}';;`,
+      `  */git/commits/*) echo '${answers.tree}';;`,
+      `  */actions/workflows/*) echo '${answers.runs}';;`,
+      'esac', ''].join('\n'), { mode: 0o755 })
+    const calls = join(dir, 'calls.txt'); writeFileSync(calls, '')
+    if (fakeNode) writeFileSync(join(dir, 'node'), '#!/usr/bin/env bash\necho "$*" >> "' + calls.replace(/\\/g, '/') + '"\n', { mode: 0o755 })
+    const out = join(dir, 'out.txt'); writeFileSync(out, '')
+    const summary = join(dir, 'summary.txt'); writeFileSync(summary, '')
+    const script = join(dir, 'step.sh'); writeFileSync(script, body)
+    const binDir = dir.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (_, d) => '/' + d.toLowerCase())
+    let failed = false
+    try {
+      execFileSync('bash', [script], {
+        cwd: repo,
+        env: { ...process.env, PATH: binDir + ':' + process.env.PATH, TOKEN: 'x', REPO: 'o/r', GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: summary, ...env },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      })
+    } catch { failed = true }
+    return { failed, out: readFileSync(out, 'utf8'), calls: readFileSync(calls, 'utf8') }
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+}
+
+/* Every change to a preview's folder first asks GitHub the pull request's state now: a re-run of an old run (GitHub
+   keeps a run's original event) must never write a closing note over a reopened preview, take a closed one's note
+   away, or put an older build back; a failed lookup changes nothing (Astra's second re-read, chat 294). */
+test('pages.yml: each preview change checks the pull request as it stands now; a stale run or a failed lookup changes nothing', () => {
+  const S = 'e'.repeat(40), NEWER = 'f'.repeat(40)
+  /* the closing job: only while it is closed */
+  assert.match(runStep('Remove pr/<number>/', { PR: '5', LIVE: 'closed ' + S }).calls, /--slot pr-5 --close/)
+  assert.equal(runStep('Remove pr/<number>/', { PR: '5', LIVE: 'open ' + S }).calls, '')
+  const lost = runStep('Remove pr/<number>/', { PR: '5', LIVE: '' })
+  assert.equal(lost.calls, ''); assert.ok(lost.failed)
+  /* the preview's publish or notes-only take-down: only while open AND this run's push is its newest */
+  const name = 'Publish under pr/<number>/ (or take it down when the change is notes only)'
+  assert.match(runStep(name, { PR: '5', SHA: S, CODE: 'true', LIVE: 'open ' + S }).calls, /--slot pr-5 --dist/)
+  assert.equal(runStep(name, { PR: '5', SHA: S, CODE: 'true', LIVE: 'open ' + NEWER }).calls, '')
+  assert.equal(runStep(name, { PR: '5', SHA: S, CODE: 'true', LIVE: 'closed ' + S }).calls, '')
+  assert.match(runStep(name, { PR: '5', SHA: S, CODE: 'false', LIVE: 'open ' + S }).calls, /--slot pr-5 --remove/)
+  assert.equal(runStep(name, { PR: '5', SHA: S, CODE: 'false', LIVE: 'closed ' + S }).calls, '')
+  assert.equal(runStep(name, { PR: '5', SHA: S, CODE: 'true', LIVE: '' }).calls, '')
+  /* the reopen's note take-down: only while open */
+  assert.match(runStep('Take the closing note down', { PR: '5', SHA: S, LIVE: 'open ' + S }).calls, /--slot pr-5 --remove/)
+  assert.equal(runStep('Take the closing note down', { PR: '5', SHA: S, LIVE: 'closed ' + S }).calls, '')
+})
+
+/* The fallback, run: an older check's run that survived the queue (its own commit says "no": an app change came after
+   it) publishes main's newest checked commit — tested by running the step, not by its words (Astra's second re-read) */
+test('pages.yml: a main-link run whose own commit says no publishes the newest checked commit', () => {
+  const A = 'a'.repeat(40), B = 'b'.repeat(40)
+  const r = runStep('The commit whose checks passed, or main\'s newest when only notes came after it',
+    { SHA: A }, { fakeNode: false, gh: { main: B, compare: '{"status":"ahead","files":[{"filename":"raptor-port/src/main.tsx"}]}', runs: B, tree: '' } })
+  assert.match(r.out, /go=true/)
+  assert.match(r.out, new RegExp('sha=' + B))
+  /* and with no newer checked commit, nothing */
+  const none = runStep('The commit whose checks passed, or main\'s newest when only notes came after it',
+    { SHA: A }, { fakeNode: false, gh: { main: B, compare: '{"status":"ahead","files":[{"filename":"raptor-port/src/main.tsx"}]}', runs: A, tree: '' } })
+  assert.doesNotMatch(none.out, /go=true/)
+})
+
+/* A build may not carry the closing note's name: an open pull request shipping its own closed.txt would read as
+   closed to every other preview (Astra's second re-read, chat 294). */
+test('an open preview cannot publish the reserved closing note', () => {
+  const w = world()
+  try {
+    publish({ remote: w.remote, slot: 'pr-5', dist: w.build('good', { 'index.html': 'OPEN PREVIEW' }), sleep: noSleep })
+    const bad = w.build('bad', { 'index.html': 'OPEN PREVIEW', 'closed.txt': CLOSED_NOTE + '\n' })
+    assert.throws(() => publish({ remote: w.remote, slot: 'pr-5', dist: bad, sleep: noSleep }), /closed\.txt/)
+    assert.equal(w.read('pr/5/index.html'), 'OPEN PREVIEW')
+    assert.ok(!w.files().includes('pr/5/closed.txt'))
+  } finally { w.done() }
+})
+
 /* A reopened pull request takes its closing note down before it installs and builds, so no other preview's clean-up
    reads it as closed meanwhile — or for good if the build fails (chat 294's second re-read, Opus F2). */
 test('pages.yml: a reopened pull request takes its closing note down first', () => {

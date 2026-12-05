@@ -145,14 +145,14 @@ export async function pruneClosedSpaces(
   }
   for (const n of dbNames || []) { const m = PR_SPACE.exec(n); if (m && m[1] !== own) others.add(m[1]) }
   /* every other preview asked about at once — never one after another, so a phone holding many waits for one answer,
-     not the sum of them; a check that throws counts as "could not tell" */
-  const order = [...others].sort()
-  const answers = await Promise.all(order.map(async space => {
-    try { return await exists(space) } catch { return null }
-  }))
+     not the sum of them; a check that throws counts as "could not tell". Each answer is acted on the moment it comes,
+     never held behind a slower one: a "closed" held while another check hung could be acted on after that pull request
+     reopened and new work was saved (Astra's second re-read, chat 294) */
   const gone: string[] = []
-  order.forEach((space, i) => {
-    if (answers[i] !== false) return
+  await Promise.all([...others].sort().map(async space => {
+    let answer: boolean | null
+    try { answer = await exists(space) } catch { answer = null }
+    if (answer !== false) return
     const prefix = 'space:' + space + ':'
     const keys: string[] = []
     for (let k = 0; k < real.length; k++) { const key = real.key(k); if (key && key.startsWith(prefix)) keys.push(key) }
@@ -163,8 +163,8 @@ export async function pruneClosedSpaces(
       for (const n of names) { try { idb.deleteDatabase(n) } catch { /* a drawer that will not go stays; its keys are gone */ } }
     }
     gone.push(space)
-  })
-  return gone
+  }))
+  return gone.sort()
 }
 
 /* Install the space on the page's globals. Must run before any module reads a store — storage/dataspace-boot.ts is

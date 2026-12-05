@@ -52,6 +52,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      actions: read          # main's newest commit whose checks passed
     # one at a time; a run queued behind one waiting replaces it — so every run that hears "no" for its own commit asks
     # again with main's newest checked commit (the step below), and whichever survives publishes the best checked state
     concurrency:
@@ -148,6 +149,7 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
+      pull-requests: read    # the pull request as it stands now, before its folder changes
     # a newer push to the same pull request, or its closing, cancels the older preview build
     concurrency:
       group: ghlink-pr-${{ github.event.pull_request.number }}
@@ -184,6 +186,9 @@ jobs:
           set -euo pipefail
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          # the pull request as it stands now — a re-run of an old run changes nothing; a failed lookup stops here
+          live=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/pulls/$PR" -q '.state + " " + .head.sha')
+          if [ "$live" != "open $SHA" ]; then echo "Pull request $PR is not at this push any more: nothing changed" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --remove \
             --remote "https://github.com/$REPO.git" --message "Pull request $PR reopened: its closing note taken down"
       - if: steps.c.outputs.code == 'true'
@@ -219,6 +224,11 @@ jobs:
           set -euo pipefail
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          # the pull request as it stands now: only while it is open and this run's push is its newest — a re-run of an
+          # old run never puts an older build back or takes a closed one's note away; a failed lookup stops here
+          # (Astra's second re-read, chat 294)
+          live=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/pulls/$PR" -q '.state + " " + .head.sha')
+          if [ "$live" != "open $SHA" ]; then echo "Pull request $PR is not at this push any more: nothing changed" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           if [ "$CODE" = "true" ]; then
             node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --dist raptor-port/dist \
               --remote "https://github.com/$REPO.git" --message "Preview of pull request $PR at ${SHA:0:9}"
@@ -240,6 +250,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+      pull-requests: read    # still closed, before its note is written
     concurrency:
       group: ghlink-pr-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -265,6 +276,10 @@ jobs:
           set -euo pipefail
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          # only while the pull request is still closed: a re-run of an old closing run after it reopened changes
+          # nothing; a failed lookup stops here (Astra's second re-read, chat 294)
+          live=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/pulls/$PR" -q '.state + " " + .head.sha')
+          if [ "${live%% *}" != "closed" ]; then echo "Pull request $PR is open again: its preview left as it is" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
           # the closing note is the one answer a preview's clean-up reads as "closed" (chat 294)
           node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --close \
             --remote "https://github.com/$REPO.git" --message "Pull request $PR closed: its preview taken down, its closing note left"

@@ -20,7 +20,8 @@ if (space) {
      the one answer that removes anything — never a missing page (closedAnswer says why). */
   const base = new URL(String(import.meta.env.BASE_URL || './'), location.href)
   const exists = async (other: string): Promise<boolean | null> => {
-    const r = await fetch(new URL('../' + other.slice('pr-'.length) + '/closed.txt', base), { cache: 'no-store' })
+    /* a check that hangs is given up after 8 seconds — "could not tell" — so no answer is ever acted on late */
+    const r = await fetch(new URL('../' + other.slice('pr-'.length) + '/closed.txt', base), { cache: 'no-store', signal: AbortSignal.timeout(8000) })
     return closedAnswer(r, r.ok && !r.redirected ? await r.text() : null)
   }
   if (real.localStorage) setTimeout(() => { void pruneClosedSpaces(space, real.localStorage!, real.indexedDB, exists).catch(() => {}) }, 4000)

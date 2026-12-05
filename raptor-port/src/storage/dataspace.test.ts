@@ -243,6 +243,37 @@ describe('a closed preview\'s data is taken away (Fable\'s scenario 1: the brows
     expect(publisher).toContain(`'${CLOSED_NOTE}'`)
   })
 
+  /* Each answer is acted on the moment it comes, never held behind a slower one: a "closed" answer held while another
+     preview's check hung could be acted on minutes later, after that pull request reopened and new work was saved
+     under its name (Astra's second re-read, chat 294). */
+  it('acts on each answer as it comes — a closed one is never held behind a slow one', async () => {
+    const real = fakeStorage()
+    real.setItem('raptor:x', 'MAIN')
+    real.setItem('space:pr-1:x', 'OWN')
+    real.setItem('space:pr-5:x', 'OLD')
+    real.setItem('space:pr-9:x', 'OTHER')
+    const deleted: string[] = []
+    const idb: any = { databases: async () => [{ name: 'space:pr-5:raptor-docs' }], deleteDatabase: (n: string) => { deleted.push(n); return {} } }
+    let release!: (v: boolean | null) => void
+    const slow = new Promise<boolean | null>(r => { release = r })
+    const cleaning = pruneClosedSpaces('pr-1', real, idb, async s => s === 'pr-5' ? false : slow)
+    await new Promise(r => setTimeout(r, 0))
+    expect(real.getItem('space:pr-5:x')).toBe(null)               // gone at once, while pr-9's answer still hangs
+    expect(deleted).toEqual(['space:pr-5:raptor-docs'])
+    real.setItem('space:pr-5:x', 'NEW AFTER REOPEN')              // reopened, rebuilt, new work saved meanwhile
+    release(null)
+    expect(await cleaning).toEqual(['pr-5'])
+    expect(real.getItem('space:pr-5:x')).toBe('NEW AFTER REOPEN') // never removed late
+    expect(deleted).toEqual(['space:pr-5:raptor-docs'])
+    expect(real.getItem('raptor:x')).toBe('MAIN')
+    expect(real.getItem('space:pr-9:x')).toBe('OTHER')
+  })
+
+  it('the preview gives up on a check after a few seconds: a hung answer is "could not tell"', () => {
+    const boot = readFileSync('src/storage/dataspace-boot.ts', 'utf8')
+    expect(boot).toMatch(/AbortSignal\.timeout\(\d+\)|new AbortController\(\)/)
+  })
+
   it('installDataSpace hands back the real stores, for the clean-up to read', () => {
     const real = fakeStorage()
     const g: any = { localStorage: real, indexedDB: { open() {}, deleteDatabase() {}, cmp() {} } }
