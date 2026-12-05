@@ -220,7 +220,7 @@ export function dayPreviewHTML(di:any,ver:any,edFallback:any){
 export const QUARANTINE_NOTE = "This day's published schedule was created by an older version of the app and can't be shown here. It has not changed — open it on the device that created it."
 /* A WEEK WHOSE SAVED COPY CANNOT BE READ SAYS SO (owner D1785, 8 Nov 26 — "All as recommended", the pictures round's
    question 6): on each day, one paragraph, as drawn — what happened, that nothing is lost, and the one thing a person
-   can do, report it (Help's "Report a problem": "The schedulers see every report"). It replaces, for that case only, the
+   can do, report it (Help's "Report a problem"; its line now "Only the master admins see your report.", D3339). It replaces, for that case only, the
    words above, which blamed an older version of the app and sent him to a device that never made it. A week an older
    version did publish keeps them, and so does an approved day of an ordinary week with no issued copy to show
    (dayIssuedHTML's ver==null branch below) — neither is a saved copy that will not read. ONE function, read by the

@@ -129,8 +129,10 @@ describe('the Help tab', () => {
     await asMember()
     await act(async () => { setPage('help'); notify() })
     expect($('#bugAdmin'), 'no list for a member').toBeFalsy()
-    /* D959 (the words pass, round 3): the form's line keeps who reads it and that ideas are welcome; "Send it here" went */
-    expect($('#bugFile .help-lead').textContent).toBe('Spotted something wrong, or something that could work better? The schedulers see every report.')
+    /* D959 (the words pass, round 3): the form's line keeps who reads it and that ideas are welcome; "Send it here" went.
+       D3339 (his "112-115 as recommended", 5 Dec 26; Look only: [MSQ-S3-BELL]): "The schedulers see every report" was
+       untrue once only the master admins read reports (D3329) — the line now says who does. */
+    expect($('#bugFile .help-lead').textContent).toBe('Spotted something wrong, or something that could work better? Only the master admins see your report.')
     await click($('#bugSend'))
     expect(filed()).toBe(0)
     ;($('#bugCat') as HTMLSelectElement).value = 'Leave War'

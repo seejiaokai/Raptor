@@ -1193,6 +1193,24 @@ below, this wins; they are kept for their history and marked.**
   amendment then froze is not marked on either face (named limit, as a cascade's replacement and a man split out).
 - **A wave's changed Traffic:** the word "Traffic" on its button in the colour and line, on every page; in a look back
   on the board the word itself, marked (D2976, D3014). Not in the board's OIL view, which drew no Traffic before (D3019).
+  **Inside the window each changed line is marked too (his D3279, 4 Dec 26, restating D3278 — `engine/trafficmarks.ts`,
+  `ui/Modals.tsx AirPop`):** a line's words carry its amendment's attributes (the read list wraps only a marked line in
+  a span; an unmarked one is drawn byte for byte as before; a typing box carries them on the `<input>`, `alemp` when its
+  words are empty); a removed line takes no row — the list closes up on ✕ — and is a 6px dot in its amendment's colour
+  in the gap it left (`.trgone`, an empty marked span drawn as the dot: a hollow ring while waiting, filled once out,
+  the fill only by `span[data-alc]`, which a waiting dot never carries); several in one gap side by side (`--trk`,
+  `trrun`); in the read list a thin 10px row shared by a run; no box and no ✕ (look only, D3279). Worked out from the
+  day's kept versions for the window's OWN version (`AIRVER`) and wave (`AIRRID`), never the page's face; the live copy
+  of a published day adds the waiting step; none on a draft day, a saved plan or the Original. Marks are written onto
+  the boxes in place (`trPaintInPlace`) and a moved removed place is re-inserted between rows, never rewriting a box;
+  while a box has the keys the rows are laid out from the list as last committed. Inside a stretch between unchanged
+  lines each changed line pairs with the most alike old line, ties in order, so a dot stays where its line went; a swap
+  of two lines' words and two equal lines read as built (his D3283, answering D3279's reading). A line typed back
+  between the same neighbours takes its dot's place (D3285); removed and added in one amendment, one changed line
+  (D3284); typed back to its first words, still changed (D3332); the dot carries no words (D3334). Every line removed:
+  the dots start where the sentence starts, the typing list reading "No traffic booked. Add a row.", the words kept
+  under the dots (look only, D3335, D3333). Pinned by
+  `engine/trafficmarks.test.ts`, `ui/traffic-marks.test.tsx` and `ui/traffic-gone-row-css.test.ts`.
 - **The outside squadron's typed sim crew name** (a sim row's free-text `who`): the day's record files it inside the
   row's label key with its CX, flag and CX reason (`restore.ts dayKeys`), so a change of it through the text funnel is
   marked under that label key (`slots.ts txtSet`; the history line keeps `.who`), and the crew name's words on the week
@@ -6877,8 +6895,9 @@ only his own bell: opening Help writes HIS "seen" rows and badges `NEW` the repo
 Reports are SAVED records now — `settings/bugreport:<id>` and `settings/bugseen:<pid>:<id>`, written through the
 command layer by `bug.file` and `bug.seen`, neither an Undo step — so they outlast Logout and a reload; no name is
 stored (the callsign is read from the filer's person); nobody changes or deletes one (`docs/data-model.md` §11).
-Pins: `ui/msq-s3-reports.test.tsx`, `ui/help.test.tsx`. The words "The schedulers see every report." under the form
-are unchanged by this step — put to him (the step's build report).
+Pins: `ui/msq-s3-reports.test.tsx`, `ui/help.test.tsx`. The line under the form reads "Spotted something wrong, or
+something that could work better? Only the master admins see your report." (D3339, 5 Dec 26; it said "The schedulers
+see every report.", untrue since D3329), held by `help.test.tsx`.
 
 **The store as it was until then** (`state/reports.ts`): a flat `REPORTS` array — DATA, not view
 state. Deliberately NOT cleared by `resetSession` (a member files, logs
