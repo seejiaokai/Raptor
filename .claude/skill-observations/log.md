@@ -2543,6 +2543,57 @@ Met again 2026-12-05: chat continuing A282's bell work — the opening line's `g
 **Suggested improvement:** In the session-handoff skill's opening-line step, and wherever a coordinator pauses other work for a job: when the job's aim is a reduction (size, time, cost, count), the opening line asks first for a measured sample — one section done properly, the saving stated — and a breakdown of where the total sits, before the full run and before anything else is made to wait on it. In any report, a saving is stated only once measured.
 **Principle:** Before scheduling a reduction job, and before making other work wait on it, measure a sample and find where the bulk is; an expected saving nobody measured is a guess.
 
+### Observation 1190: Draw a proposed mark on the real app by putting the app's own attributes on its markup
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 268 — drawing his D3277 (amendment marks on each line inside the Traffic window) before any build
+**Skill:** impeccable
+**Type:** open-source
+**Phase/Area:** mock-ups of a change to an existing screen
+
+**Issue:** The change re-used marks the app already styles (colour, solid / dotted underline, an emptied place's short mark). Instead of a hand-drawn mock-up, a short browser script staged the data through the app's own test hooks, opened the real window, and rewrote only its list's markup with the attributes the build would emit — so every picture (iPhone WebKit and desktop) shows the app's real styles, fonts and spacing, and the "today" picture comes from the same run. A first try hid the line's bullet on a removed line, which made the mark read as a stray bullet; looking at the picture caught it.
+**Suggested improvement:** In the mock-up guidance, add: when the proposed look is made only of styles the app already has, draw it by staging real data and adding the would-be attributes to the live markup (no new CSS), shoot "today" and "proposed" in the same run, and crop to the part in question.
+**Principle:** A proposal built from existing styles is best drawn with those styles on the running product; it removes drift between the drawing and the build.
+
+### Observation 1193: A RECORD for an open reading swallowed a fault against the build's own stated rule
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 273, [AL-MARK-GAPS] traffic marks (D3278), the FULL bug check's walk and code reads. Numbered past this branch's highest (1192); the search of other branches' logs was refused by the worktree guard — check at merge.
+**Skill:** New skill candidate: walk-brief writing (bug-check order §7 / walk-scripts)
+**Type:** open-source
+**Phase/Area:** the walker's brief — how scenarios under an open reading are scored
+
+**Issue:** The walk brief told the walker that the swap / equal-lines convention was an open reading to RECORD, never PASS or FAIL. The walker met "the first of two equal lines edited reads as a line added and one removed" and recorded it. A blind code reader later showed it broke the build's own stated rule (an old line left unmatched only when it must be) and a settled reading (an edited line is changed) — a must-fix that had sat in the walk's RECORD column.
+**Suggested improvement:** In the brief, an open reading's scenarios still get two checks before RECORD: does the result follow the rule the build states for itself (its code comment or plan), and does it contradict any settled ruling or reading? Either fails → FAIL; only a result that follows both and differs only in the open choice is RECORD.
+**Principle:** Marking a question "for the owner to decide" should cover only the open choice itself; the scorer must still test the result against every rule that is already settled, or the open question becomes a hiding place for ordinary faults.
+
+### Observation 1201: A layout shift measured inside its window missed that the centred window moved everything
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** chat 277, [AL-MARK-GAPS] traffic part — retaking his look's pictures; numbered past 1200, the highest on any open branch
+**Skill:** New skill candidate: walk-scripts (raptor-port/docs/walk-scripts.md, the walker's measuring steps)
+**Type:** open-source
+**Phase/Area:** measuring whether a press moves things on screen
+
+**Issue:** The walk recorded "pressing the cross moves the rows below, Add row and Done down 8px" from rows measured relative to the window. Measured in screen coordinates, the window grows 8px and, being centred, re-centres: every row moves 4px, those above the press up and those below down. So "nothing beside the press moves" was broken above the press too. The finding went to the owner's look page with the wrong picture of the cost until it was re-measured.
+**Suggested improvement:** In the walk-scripts guide's measuring steps: a "does it move under the finger" check records the screen position (getBoundingClientRect y) of the pressed control's neighbours above and below, the container's top and the foot buttons, before and after, never offsets inside a crop anchored to the container.
+**Principle:** Judge movement in the frame the user's finger lives in, the screen, not the frame of the container; a centred or auto-sized container turns a growth below into a shift everywhere.
+
+### Observation 1210: A test that reads a stylesheet's text cannot see which rule wins
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 281, [AL-MARK-GAPS] traffic part, the bug check of D3279 (a removed line drawn as a dot: a hollow ring while waiting, filled once out). Numbered past 1201, this branch's highest; other branches' logs could not be searched from this worktree (the isolation guard) — check at merge.
+**Skill:** New skill candidate: walk-brief and test writing (bug-check order §8 / walk-scripts)
+**Type:** open-source
+**Phase/Area:** writing the unit test that holds a style rule; designing the walk's first scenario
+
+**Issue:** The build's own test checked that the "ring" rule contained `background:transparent` and that the "dot" rule contained the fill — both true. In the browser the heavier dot rule's fill won, so every waiting dot was painted solid on every page. Both blind scenario designers predicted it from reading the stylesheet's selector weights and ranked it first; the walk confirmed it. The fix's first test was also loose (a substring search a reworded rule could slip past), caught by a blind code reader.
+**Suggested improvement:** In the testing guidance: a style rule's test asserts the SHAPE that makes the cascade unable to go wrong (e.g. the fill set only by a selector the other state can never match), not the presence of declarations; and a visual state that depends on two rules competing gets a walk step that reads the computed style and the pixel at its centre.
+**Principle:** Checking that the right declarations exist is not checking what is painted; test the structure that makes the wrong rule unable to win, and confirm the paint in a real browser.
 ### Observation 1202: A guard that reads test source for "is this test live" never converges
 
 **Status:** OPEN
@@ -2581,6 +2632,33 @@ Met again 2026-12-05: chat continuing A282's bell work — the opening line's `g
 **Issue:** Each round of blind reads of test code (five rounds, two readers each) returned four to thirteen findings, about half of them reproduced faults in the tests the previous round had just fixed or added. The night's plan had sized one read and one fix round. Bounding rules were set late (one last read, then anything still doubted stays on the page).
 **Suggested improvement:** When the product is tests that must each hold one claim, size for at least two read-and-fix rounds, state the stopping rule in the plan before the first read (what is fixed, what is filed, what falls back to the safe state), and give readers the request to RUN breaks, since run findings were the ones that held up.
 **Principle:** A stopping rule for review loops belongs in the plan, with a safe fallback for whatever is still doubted when the loop ends.
+
+### Observation 1215: A design reader's thinner-line fix was already what the browser draws
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 287, [AL-MARK-GAPS] traffic part — a fresh Fable design check (impeccable, critique) of the removed-line dot. Numbered 1215, past this branch's highest (1210) with a gap: the search of other branches' logs is refused by the worktree guard.
+**Skill:** impeccable
+**Type:** open-source
+**Phase/Area:** critique — judging a small mark's weight from pictures
+
+**Issue:** The reader judged from walk pictures that a 6px ring with a 1.5px line "reads as a dimmer dot" at a desk at 100% and recommended a 1px line. Measured on the built app, the browser already rounds the 1.5px line down to one device pixel at 100% and at 125%: the pictures with and without the change were pixel-identical, so the recommendation would have changed nothing there; it only differs on a 3x phone, where both read as rings.
+**Suggested improvement:** In the critique way of working: before recommending a change to a border, line or size under about 2px, render the element at each device scale in question (1x, 1.25x, 3x), compare the picture with and without the change pixel for pixel, and drop the point where they are identical; judge from an enlarged (nearest-neighbour) crop, never a scaled-down picture.
+**Principle:** At small sizes what is painted is set by device-pixel rounding, not by the stylesheet's number; measure the paint before proposing a sub-pixel fix.
+
+
+### Observation 1216: A randomised break test confirmed nothing — its generator lost precision and never reached the new code
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 287, a new matching rule in a list-diff engine, with a "3000 made-up histories" break test written beside it
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** writing break (property / fuzz) tests
+
+**Issue:** The hand-rolled random generator multiplied two large numbers past what a double holds exactly (seed * 1103515245), so its low bits were garbage: 2978 of 3000 steps produced an empty list and the new code path was taken zero times. The test passed green and looked like strong evidence until a blind reviewer replayed it and counted.
+**Suggested improvement:** In the skill's section on tests that find rather than confirm, add: a randomised test asserts its own coverage — the range of inputs it generated (largest size, distinct values) and that the code path under test was taken a minimum number of times (a counter exported for tests) — and uses an integer-safe generator (xorshift32 with `>>> 0`, or `Math.imul`), never a float multiply-mod.
+**Principle:** A green randomised test proves nothing until it shows it reached the code it claims to exercise; make it count and assert that.
 
 ### Observation 1004: A drawing helper's script checked button rows but not text cut off inside a select
 
@@ -3448,7 +3526,7 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Suggested improvement:** In walk-scripts.md and in each walk library: no default build — a library refuses to start without its build named (and says which variable), and prints the build and output folder as its first line; a batch's command names every variable each script reads.
 **Principle:** A default that silently points at some other run's inputs turns a mistake into a plausible result; refuse instead.
 
-### Observation 1190: After a fix cascade, the reshape's plan was proven by a trial before its readers saw it — one round settled it
+### Observation 1220: After a fix cascade, the reshape's plan was proven by a trial before its readers saw it — one round settled it
 
 **Status:** OPEN
 **Date:** 4 Dec 26
@@ -3474,7 +3552,7 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Suggested improvement:** The copy script, when built, uses the guide's archive-with-excludes form; until then a brief or handoff that names a read points at the guide's recipe only.
 **Principle:** Export by what the reader needs (text), not by what the checkout happens to hold.
 
-### Observation 1193: A test browser's two-finger touch sends no click, and a tap at a control's very edge snaps to its neighbour — measure both before asserting or aiming
+### Observation 1221: A test browser's two-finger touch sends no click, and a tap at a control's very edge snaps to its neighbour — measure both before asserting or aiming
 
 **Status:** OPEN
 **Date:** 4 Dec 26
@@ -3578,7 +3656,7 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Suggested improvement:** A census brief: any row saying two branches clash, or join cleanly, carries the trial merge's own output (`git merge-tree --write-tree`), and the host re-runs it before a row is marked ready or blocked.
 **Principle:** Whether two lines of work conflict is measured by merging them, never inferred from which files each touched.
 
-### Observation 1216: A walk on the demo week meets grants that start today, months after the week
+### Observation 1222: A walk on the demo week meets grants that start today, months after the week
 
 **Status:** OPEN
 **Date:** 5 Dec 26
