@@ -2681,3 +2681,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The plan named Vercel's ignore-build step as the way to stop branch builds using the daily deployment allowance. Only a check of Vercel's own documentation, made because the pull request showed "rate limited", found that a cancelled build "still counts towards your deployment quotas"; the project file's `git.deploymentEnabled` was the setting that creates no deployment at all. Proved live: the next branch push made no deployment.
 **Suggested improvement:** Before building a change whose purpose is a quota or cost saving, read the vendor's own page on what counts against that quota, and prove the saving live (the next push shows no deployment) rather than by the script's exit code.
 **Principle:** A mechanism that prevents the visible effect (no build ran) may not prevent the counted event (a deployment was created); check what the meter counts, not what the screen shows.
+
+### Observation 1235: A build guard that greps a build setting proves the setting, not the code
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 293, [PAGES-FOLLOWS-MAIN]'s code reads (numbered past 1234 on the multi-squadron branches)
+**Skill:** New skill candidate: release-guards
+**Type:** open-source
+**Phase/Area:** guards a workflow runs before publishing a build
+
+**Issue:** The preview workflow refused a build unless its bundle held the text of the build variable that turns the safety code on. The bundler writes every such variable into the bundle wherever the whole environment object is used, so the guard passed even with the safety code missing. Two blind code readers found it; no test had caught it because the test only checked the guard's text was present.
+**Suggested improvement:** A guard that a piece of code made it into a build checks for words only that code carries (an error message it alone throws), in the very file the page loads, and its test builds once without the code and expects a refusal.
+**Principle:** Check for the behaviour's own fingerprint, never for the switch that should have enabled it; a guard's test must include the case it exists to refuse.
