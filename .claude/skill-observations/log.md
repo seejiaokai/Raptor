@@ -2707,3 +2707,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Working in a worktree under `.claude/worktrees/<name>/`, the first read of the CI workflow file was typed from the repository's main folder path (`<repo>/.github/workflows/pages.yml`) instead of the worktree's. The main folder stood on another branch, so the file read was an older version without the code under change; it was noticed only because its line count did not match an earlier `wc -l` run from the worktree. Files inside the app folder were read correctly because their paths came from shell output already rooted at the worktree; the workflow file, at the repository root, was typed by hand.
 **Suggested improvement:** When a session runs in a worktree, build every absolute path from the worktree root shown in the environment note (or a `git rev-parse --show-toplevel` from the worktree), never from the repository's own folder name; before editing, compare a file's line count with one taken from the worktree.
 **Principle:** In a worktree, the repository's main folder is a different branch's copy; a hand-typed absolute path to the repo root silently reads the wrong version.
+
+### Observation 1239: A walk script written before later fixes checks a design the app no longer has
+
+**Status:** OPEN
+**Date:** 6 Dec 26
+**Session context:** Chat 296, [PAGES-FOLLOWS-MAIN] walk round 5 (numbered past 1238, the highest on any open branch)
+**Skill:** New skill candidate: walk-script upkeep (raptor-port/docs/walk-scripts.md)
+**Type:** open-source
+**Phase/Area:** handing a pre-written walk script to a walker after more fixes landed
+
+**Issue:** The walk script and its brief were written by a first walker, then two rounds of fixes changed what the app stores (a "cleared" mark became a token whose absence means cleared; an old tab's save after clearing became dropped, not kept). The handoff said "expect small fixes on its first run", but every check of the mark would have failed, and a walker might have reported the new design as faults or "fixed" the script to pass. A third fix (an opening stamp) also made the script count a new key as the main link's data.
+**Suggested improvement:** In walk-scripts.md: before a walker runs a script written for an earlier commit, the host diffs the code since that commit and re-reads every assertion that names a stored key or an expected outcome; the brief gets a dated "what changed since this was written" section at its top.
+**Principle:** A test script encodes a design at a moment; any fix after it can turn its passes into false failures, or its failures into false passes. Re-check it against the diff before it runs, not after it fails.
