@@ -100,8 +100,10 @@ export function HelpPage() {
       <h2>Help</h2>
       <section className="help-card" id="bugFile">
         <h3>Report a problem</h3>
-        {/* "Send it here" went — the Send report button below says it (owner D959, the words pass, 17 Oct 26) */}
-        <p className="adm-note help-lead">Spotted something wrong, or something that could work better? The schedulers see every report.</p>
+        {/* "Send it here" went — the Send report button below says it (owner D959, the words pass, 17 Oct 26).
+            Who reads a report is said plainly: only the master admins (D3329), so the line no longer says "the schedulers"
+            (owner D3339, 5 Dec 26 — Fable's words; Look only: [MSQ-S3-BELL]) */}
+        <p className="adm-note help-lead">Spotted something wrong, or something that could work better? Only the master admins see your report.</p>
         <div className="mfield"><label htmlFor="bugCat">Category</label>
           <select id="bugCat" ref={catRef} aria-label="What the report is about">
             {BUG_CATS.map(c => <option key={c} value={c}>{c}</option>)}

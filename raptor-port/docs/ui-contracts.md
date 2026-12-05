@@ -6877,8 +6877,9 @@ only his own bell: opening Help writes HIS "seen" rows and badges `NEW` the repo
 Reports are SAVED records now — `settings/bugreport:<id>` and `settings/bugseen:<pid>:<id>`, written through the
 command layer by `bug.file` and `bug.seen`, neither an Undo step — so they outlast Logout and a reload; no name is
 stored (the callsign is read from the filer's person); nobody changes or deletes one (`docs/data-model.md` §11).
-Pins: `ui/msq-s3-reports.test.tsx`, `ui/help.test.tsx`. The words "The schedulers see every report." under the form
-are unchanged by this step — put to him (the step's build report).
+Pins: `ui/msq-s3-reports.test.tsx`, `ui/help.test.tsx`. The line under the form reads "Spotted something wrong, or
+something that could work better? Only the master admins see your report." (D3339, 5 Dec 26; it said "The schedulers
+see every report.", untrue since D3329), held by `help.test.tsx`.
 
 **The store as it was until then** (`state/reports.ts`): a flat `REPORTS` array — DATA, not view
 state. Deliberately NOT cleared by `resetSession` (a member files, logs
