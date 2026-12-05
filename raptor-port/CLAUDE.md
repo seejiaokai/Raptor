@@ -83,7 +83,7 @@ in what this repo actually has rather than a generic checklist:
 - **User experience.** The bar above, plus the standing proof: the
   live-view pass in §Build & verify IS the UX check — drive the built
   bundle, screenshot, and look, before calling anything done.
-- **Security:** no secrets in the repo; each user-entered string escaped at the builder; role checks at the page, the write path and the command gate, all asking ONE module, `src/state/perms.ts`, changed together with `docs/data-model.md` §11 (D200); the sign-in is not security (the lock is Vercel's, D59), so nothing sensitive goes in the demo data · full text: docs/guide-full.md §Security
+- **Security:** no secrets in the repo; each user-entered string escaped at the builder; role checks at the page, the write path and the command gate, all asking ONE module, `src/state/perms.ts`, changed together with `docs/data-model.md` §11 (D200); the sign-in is not security (the links are public, D3356), so nothing sensitive goes in the demo data · full text: docs/guide-full.md §Security
 - **Future development & DevOps:** ship through the gated pipeline only — five gates in CI plus two local-only for UI work; nothing deploys red; comments say WHY; each fact to its one home in the same PR (`../.claude/rules/doc-structure.md`); deploy and gate traps written in `docs/gates-and-deploy.md` · full text: docs/guide-full.md §Future development and DevOps
 
 ## Build & verify
@@ -123,7 +123,7 @@ errors, page errors and 4xx responses on the way through; screenshot the
 element in question and LOOK at it. *(Copied 24 Sep 26 from the container-era
 paragraph, now in `docs/archive/raptor-claude-md-2026-09-24.md`, which carried them.)*
 
-**The deployed-site check, the container-only launch recipe, Pages publishing and the two deploy channels** (7 Aug – 17 Sep 26) — overtaken by D59 (Pages gone), D89 (checks on his PC) and D143 ("done" = live on Vercel); moved 24 Sep 26, whole, to `docs/archive/raptor-claude-md-2026-09-24.md`. What is live now: `../.claude/rules/shipping.md` (loaded in every chat) and `docs/gates-and-deploy.md`.
+**The deployed-site check, the container-only launch recipe, Pages publishing and the two deploy channels** (7 Aug – 17 Sep 26) — overtaken by D59 (Pages gone), D89 (checks on his PC) and D143 ("done" = live on Vercel); moved 24 Sep 26, whole, to `docs/archive/raptor-claude-md-2026-09-24.md`. What is live now: `../.claude/rules/shipping.md` (loaded in every chat) and `docs/gates-and-deploy.md` (GitHub Pages back since D3356: its "The GitHub links").
 
 ## Architecture rules (apply to nearly every task)
 

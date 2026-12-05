@@ -113,6 +113,14 @@ function replace(g: any, name: string, value: unknown): void {
    `exists` answers true (served), false (definitely gone) or null (could not tell). Returns the spaces removed. */
 const PR_SPACE = /^space:(pr-[1-9][0-9]{0,6}):/
 
+/* GitHub's answer for a sibling preview's page, read for the clean-up: true served, false definitely gone, null could
+   not tell. Only a plain 404 for that very address counts as gone — a redirected answer (Astra's read, chat 293) or
+   anything else is "could not tell". */
+export function servedAnswer(r: { ok: boolean, status: number, redirected?: boolean }): boolean | null {
+  if (r.redirected) return null
+  return r.ok ? true : r.status === 404 ? false : null
+}
+
 export async function pruneClosedSpaces(
   own: string,
   real: Storage,

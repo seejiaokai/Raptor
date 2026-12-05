@@ -45,8 +45,9 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   and fix a red one then — never discover it at "merge live".
 - A green pull request sitting open is the intended resting state. The link never gates the merge — only his "merge
   live" does.
-- Vercel is his surface, never your drive target: it sits behind his sign-in. Your surface is the local build and
-  preview, the same bundle; the preview is not a gate — correctness rides the gates.
+- Vercel is never your drive target: it sits behind his sign-in. Your surface is the local build and preview, the same
+  bundle; the GitHub links are public, so you may open them too. The preview link is not a gate — correctness rides the
+  gates.
 
 ## "Done" means LIVE — on the GitHub link, Vercel brought up to date
 
@@ -57,8 +58,9 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   the GitHub link rebuilt from the merge → a READY Vercel Production deployment holding the merge → one notification,
   with the GitHub link. A green check or a merged pull request is not done (D143). A live build Vercel's daily limit
   refuses (its own message says so; any other failure is chased) is not waited for: done once the GitHub link shows the
-  merge (the agent's reading), the report saying Vercel is behind, brought up to date once its limit allows, no Promote
-  asked of him (D2906, D3353, D3356; [VERCEL-CATCH-UP]).
+  merge (the agent's reading), the report saying Vercel is behind; the chat brings it up to date once its limit allows,
+  by the way [VERCEL-CATCH-UP] sets — open until built, nothing pushed to `main` for it meanwhile — no Promote asked of
+  him (D2906, D3353, D3356).
 - A merge whose every changed file Vercel counts as a note — the notes-only list, and anything under
   `raptor-port/docs/`, a working guide there included (`raptor-port/scripts/vercel-ignore.mjs`) — normally starts no
   build: `main`'s own run green as above, then confirm the skip (`raptor-port/docs/gates-and-deploy.md`, "A notes-only
@@ -76,8 +78,8 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   (D596).
 - Come back sooner only for a red check you cannot fix, a genuine question, or a merge he told you to hold. Waiting is
   not a reason — schedule a check-in, never report "still building".
-- His look on his phone is on the GitHub links, a job's preview then the main link; Vercel sits behind his sign-in, never
-  given to the agent, its link sent only when he asks (D143, D2906, D3353, D3356).
+- His look on his phone is on the GitHub links, a job's preview then the main link; Vercel sits behind his sign-in,
+  never given to the agent (D143, D2906, D3353, D3356).
 
 ## The checks
 

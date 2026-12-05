@@ -9,7 +9,8 @@ lands on the short form, which names the section here. The rulings behind each l
 ## "Push" and "merge live"
 
 - Push a branch freely; ask before `main`. A branch push changes nothing official and — once its pull request is open
-  and the push changes the app — rebuilds that pull request's own GitHub preview link (a notes-only push takes it down);
+  — rebuilds that pull request's own GitHub preview link while its whole change holds app changes (one whose whole
+  change is notes only has none);
   Vercel builds `main` only (D3355, D3356), so it needs no permission; `main` stays gated behind his "merge live" —
   "push" and "merge live" are not the same thing (D60, D1407, D1737, D1980).
 - Nothing reaches `main` without his explicit "merge live", whatever the change that touches the app — but a pull
@@ -74,9 +75,10 @@ lands on the short form, which names the section here. The rulings behind each l
   merge — only his "merge live" does.
 - Where the link is (D3356): `https://seejiaokai.github.io/Raptor/pr/<number>/`, built by the pull request's run of the
   "GitHub link and previews" workflow (`.github/workflows/pages.yml`), whose summary names the link, the commit and its
-  page's bundle file. Before sending it, check the link serves that bundle — `curl -s <link> | grep -o
-  'assets/index-[^"]*\.js'` equal to the summary's — since GitHub Pages can serve the old page for up to about ten
-  minutes after a publish. Each preview keeps its own saved data on his phone (`raptor-port/src/storage/dataspace.ts`),
+  page's bundle file. Before sending it, check the run's summary names the pushed head commit — a pull request that
+  clashes with `main` gets no new run, so bring `main` in and push first — then that the link serves that bundle —
+  `curl -s <link> | grep -o 'assets/index-[^"]*\.js'` equal to the summary's — since GitHub Pages can serve the old page
+  for up to about ten minutes after a publish. Each preview keeps its own saved data on his phone (`raptor-port/src/storage/dataspace.ts`),
   so he starts it on the demo data with its own sign-in. A chat never pushes `gh-pages` by hand. Hand it to him every
   time; a Vercel link only when he asks for one (D3356).
 - Vercel is never your drive target: it sits behind his Vercel sign-in, so he can open it and your browser cannot (it
@@ -108,9 +110,12 @@ lands on the short form, which names the section here. The rulings behind each l
   -o 'assets/index-[^"]*\.js'` serves the same bundle, allowing GitHub Pages about ten minutes; the merged pull
   request's own preview is taken down by its closing run) → Vercel reports the live app READY (the Production deployment
   for that `main` commit — `gh api repos/<owner>/<repo>/deployments?environment=Production`, then its statuses), or its
-  daily limit refuses it (its own message says so): then done once the GitHub link shows the merge, the report saying
-  Vercel is behind and is brought up to date once its limit allows, no Promote asked of him (D2906, D3356,
-  [VERCEL-CATCH-UP]) → one notification, with the GitHub link (D143, D3356). A merge whose every changed file Vercel
+  daily limit refuses it (its own message says so): then done once the GitHub link shows the merge (the agent's
+  reading), the report saying Vercel is behind; the chat brings it up to date once its limit allows, by the way
+  [VERCEL-CATCH-UP] sets — open until built, nothing pushed to `main` for it meanwhile — no Promote asked of him (D2906,
+  D3356) → one notification, with the GitHub link (D143, D3356). The main link publishes main's newest commit once the
+  checked one, or one only notes came after, passed its checks; a rebuild by hand (Actions → "GitHub link and previews"
+  → Run workflow) publishes the newest main commit whose checks passed, never an unchecked one. A merge whose every changed file Vercel
   counts as a note — the "only notes" list, and anything under `raptor-port/docs/`, a working guide there included
   (`raptor-port/scripts/vercel-ignore.mjs`) — normally starts no build on Vercel (D2032): a confirmed skip shows as
   Canceled and leaves the existing app serving — check it as `gates-and-deploy.md` "A notes-only push skips its build"

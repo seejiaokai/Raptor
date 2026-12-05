@@ -5,7 +5,8 @@
    main link, a document drawer opened under the main link's name, two previews reading each other — and that the
    main link itself is left exactly as it was. */
 import { describe, it, expect, afterEach } from 'vitest'
-import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, pruneClosedSpaces } from './dataspace'
+import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, pruneClosedSpaces, servedAnswer } from './dataspace'
+import { readFileSync } from 'node:fs'
 import { BrowserBackend } from './browser'
 
 function fakeStorage() {
@@ -218,6 +219,15 @@ describe('a closed preview\'s data is taken away (Fable\'s scenario 1: the brows
     expect(w.deleted).toEqual(['space:pr-5:raptor-docs'])
   })
 
+  it('only a plain "not found" counts as gone: a redirected answer, a server error or a refusal is "could not tell" (Astra\'s read, chat 293)', () => {
+    expect(servedAnswer({ ok: true, status: 200 })).toBe(true)
+    expect(servedAnswer({ ok: false, status: 404 })).toBe(false)
+    expect(servedAnswer({ ok: false, status: 404, redirected: true })).toBe(null)
+    expect(servedAnswer({ ok: true, status: 200, redirected: true })).toBe(null)
+    expect(servedAnswer({ ok: false, status: 503 })).toBe(null)
+    expect(servedAnswer({ ok: false, status: 429 })).toBe(null)
+  })
+
   it('installDataSpace hands back the real stores, for the clean-up to read', () => {
     const real = fakeStorage()
     const g: any = { localStorage: real, indexedDB: { open() {}, deleteDatabase() {}, cmp() {} } }
@@ -225,6 +235,14 @@ describe('a closed preview\'s data is taken away (Fable\'s scenario 1: the brows
     const back = installDataSpace('pr-1', g)
     expect(back.localStorage).toBe(real)
     expect(back.indexedDB).toBe(realIdb)
+  })
+})
+
+describe('the separation runs first', () => {
+  it('main.tsx imports it before anything else (the preview workflow\'s guard cannot see the order — Fable\'s read, chat 293)', () => {
+    const src = readFileSync('src/main.tsx', 'utf8')                  // vitest runs from raptor-port/
+    const first = /^\s*import\s+(?:[^'"]*?from\s+)?['"]([^'"]+)['"]/m.exec(src)
+    expect(first && first[1]).toBe('./storage/dataspace-boot')
   })
 })
 

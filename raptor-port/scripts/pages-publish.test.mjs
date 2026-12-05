@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { publish, slotDir, BRANCH } from './pages-publish.mjs'
+import { publish, slotDir, BRANCH, mainLinkGo } from './pages-publish.mjs'
 
 const noSleep = () => {}
 
@@ -121,10 +121,37 @@ test('the preview workflow: notes-only told by the main checks\' own helper, eve
   /* no path filter: it would skip the closing event of a notes-only pull request and leave its preview up */
   assert.doesNotMatch(yml, /paths-ignore|paths:/)
   assert.match(yml, /node raptor-port\/scripts\/ci\/checks-passed\.mjs changes/)
-  /* the preview is refused unless its bundle carries its own data space */
-  assert.match(yml, /grep -q "VITE_DATA_SPACE:\\`pr-\$PR\\`"/)
-  /* the main link publishes only main's newest commit */
+  /* the preview is refused unless its page's own entry file carries the separation code itself (dataspace.ts's
+     installer) and its own space — never the build setting alone: Vite writes `VITE_DATA_SPACE:` into every bundle
+     built with it, wherever main.tsx passes import.meta.env whole, separation code or not (the code reads of chat 293,
+     Opus and Fable, each blind) */
+  assert.doesNotMatch(yml, /grep -q "VITE_DATA_SPACE:/)
+  assert.match(yml, /grep -q 'would not let the' "dist\/\$entry"/)
+  assert.match(yml, /grep -q "pr-\$PR" "dist\/\$entry"/)
+  /* the main link's decision is made by the one tested function (mainLinkGo, below) */
+  assert.match(yml, /pages-publish\.mjs --main-go/)
   assert.match(yml, /repos\/\$REPO\/commits\/main/)
+})
+
+test('the main link: the checked commit, or main\'s newest when only notes came after it — never an older build, never an unchecked app change (Opus F1, Fable F1, Astra 3 and 4)', () => {
+  const A = 'a'.repeat(40), B = 'b'.repeat(40)
+  const cmp = (status, files) => ({ status, files: files.map(filename => ({ filename })) })
+  /* main's newest commit is the one whose checks passed: published */
+  assert.deepEqual(mainLinkGo({ runSha: A, tipSha: A }), { go: true, sha: A })
+  /* a notes-only merge landed while the checks ran (it starts no run of its own): main's newest is published — the
+     same app as the checked commit; before this fix the main link stayed on the build before A */
+  assert.deepEqual(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', ['HANDOFF.md', '.claude/rules/decisions/how-we-work.md']) }), { go: true, sha: B })
+  /* an app change after it: that change's own run publishes */
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', ['raptor-port/src/main.tsx']) }).go, false)
+  /* a late re-run of an older check never puts an older build back (Fable's scenario 16) */
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('behind', []) }).go, false)
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('diverged', ['HANDOFF.md']) }).go, false)
+  /* GitHub lists at most 300 files: a list that long is never taken as notes only; nothing read is never notes only */
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', Array(300).fill('HANDOFF.md')) }).go, false)
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', []) }).go, false)
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B }).go, false)
+  /* a rebuild by hand with no commit whose checks passed publishes nothing (Astra 3) */
+  assert.equal(mainLinkGo({ runSha: '', tipSha: B }).go, false)
 })
 
 test('the files keep their bytes (no line-ending change on the way)', () => {

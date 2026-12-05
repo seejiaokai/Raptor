@@ -17,8 +17,10 @@
 # `main` in still gets the separate-data code — and the build is refused if that code is not in it (Fable's scenario
 # 18, chat 292). A pull request whose change is notes only has its preview taken down (nothing of the app to look at,
 # and one left from an earlier push would show app changes it no longer holds — Fable's scenario 17). The main link
-# waits for main's own checks, and publishes only the commit that is still main's newest — a late re-run of an older
-# check never puts an older build back (Fable's scenario 16).
+# waits for main's own checks and publishes main's newest commit when it is the checked one or only notes came after
+# it (a notes-only merge starts no checks, so it must not strand an app merge — chat 293's code reads); a late re-run of
+# an older check never puts an older build back (Fable's scenario 16), and a rebuild by hand publishes only a commit
+# whose checks passed (raptor-port/scripts/pages-publish.mjs mainLinkGo, tested).
 name: GitHub link and previews
 
 on:
@@ -53,7 +55,16 @@ jobs:
       group: ghlink-main
       cancel-in-progress: false
     steps:
-      - name: Only main's newest commit is published
+      # the decision's own script, from main (the full checkout below is of the commit it picks)
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raptor-port/scripts/pages-publish.mjs
+            /raptor-port/scripts/ci/
+      - name: The commit whose checks passed, or main's newest when only notes came after it
         id: newest
         env:
           TOKEN: ${{ github.token }}
@@ -62,12 +73,16 @@ jobs:
         run: |
           set -euo pipefail
           tip=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/commits/main" -q .sha)
-          if [ -n "$SHA" ] && [ "$SHA" != "$tip" ]; then
-            echo "main is now at ${tip:0:9}; this run's ${SHA:0:9} is older — not published (main's own run publishes it)"
-            echo "go=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "go=true" >> "$GITHUB_OUTPUT"; echo "sha=$tip" >> "$GITHUB_OUTPUT"
+          # a rebuild by hand: the newest main commit whose own checks passed — never an unchecked one (Astra 3, chat 293)
+          if [ -z "$SHA" ]; then
+            SHA=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/actions/workflows/deploy.yml/runs?branch=main&event=push&status=success&per_page=1" -q '.workflow_runs[0].head_sha // ""')
           fi
+          cmp=''
+          if [ -n "$SHA" ] && [ "$SHA" != "$tip" ]; then
+            cmp=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/compare/$SHA...$tip" || true)
+          fi
+          # mainLinkGo: tested in raptor-port/scripts/pages-publish.test.mjs
+          printf '%s' "$cmp" | RUN_SHA="$SHA" TIP_SHA="$tip" node raptor-port/scripts/pages-publish.mjs --main-go >> "$GITHUB_OUTPUT"
       - if: steps.newest.outputs.go == 'true'
         uses: actions/checkout@v4
         with:
@@ -162,8 +177,11 @@ jobs:
         run: |
           set -euo pipefail
           npm run build -- --base "/Raptor/pr/$PR/"
-          # never publish a preview that would run on the main link's saved data
-          grep -q "VITE_DATA_SPACE:\`pr-$PR\`" dist/assets/index-*.js \
+          # never publish a preview that would run on the main link's saved data: the entry file the page loads must hold
+          # the separation code itself (dataspace.ts's installer — its words are in no other file) and this preview's own
+          # space. Not the build setting: Vite writes it into every bundle, separation code or not (chat 293's code reads).
+          entry=$(grep -o 'assets/index-[^"]*\.js' dist/index.html | head -1)
+          { [ -n "$entry" ] && grep -q 'would not let the' "dist/$entry" && grep -q "pr-$PR" "dist/$entry"; } \
             || { echo "this build does not keep its own saved data (src/storage/dataspace-boot.ts missing?) — not published"; exit 1; }
       - name: Publish under pr/<number>/ (or take it down when the change is notes only)
         env:

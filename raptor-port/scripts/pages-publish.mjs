@@ -21,10 +21,11 @@
  *
  * Tests: node --test raptor-port/scripts/pages-publish.test.mjs */
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync, statSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { notesOnly } from './ci/checks-passed.mjs'
 
 export const BRANCH = 'gh-pages'
 const KEEP_AT_ROOT = new Set(['.git', 'pr', '.nojekyll'])
@@ -118,12 +119,38 @@ export function publish({ remote, slot, dist, remove = false, message, attempts 
   throw new Error('the gh-pages branch kept moving; ' + attempts + ' attempts refused')
 }
 
+/* WHICH COMMIT THE MAIN LINK SHOWS (the code reads of chat 293 — Opus and Fable F1, Astra 3 and 4). `runSha` is the main
+   commit whose own checks passed ("Deploy to GitHub Pages" on its push; for a rebuild by hand, the newest such commit);
+   `tipSha` is main's newest commit; `compare` is GitHub's comparison of the two (`compare/<runSha>...<tipSha>`).
+   A notes-only push to main starts no checks (deploy.yml's paths-ignore), so a notes-only merge landing while an app
+   merge's checks run must not leave the main link on the build before that app merge: main's newest is published when
+   everything after the checked commit is notes (the same app). A newer app commit waits for its own run; a re-run of
+   an older check (main has moved past it, or the two diverged) publishes nothing; GitHub lists at most 300 files, so a
+   list that long is never read as notes only. */
+export function mainLinkGo({ runSha, tipSha, compare }) {
+  if (!runSha || !tipSha) return { go: false, why: 'no main commit whose checks passed' }
+  if (runSha === tipSha) return { go: true, sha: tipSha }
+  const files = ((compare && compare.files) || []).map(f => f.filename)
+  if (!compare || compare.status !== 'ahead') return { go: false, why: 'main is not ahead of the checked commit' }
+  if (files.length >= 300) return { go: false, why: 'too many files to tell' }
+  if (!notesOnly(files)) return { go: false, why: 'an app change came after it: its own run publishes' }
+  return { go: true, sha: tipSha }
+}
+
 function arg(name) {
   const i = process.argv.indexOf('--' + name)
   return i < 0 ? undefined : process.argv[i + 1]
 }
 
-if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
+if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1]) && process.argv.includes('--main-go')) {
+  /* RUN_SHA, TIP_SHA in the environment; GitHub's comparison JSON (or nothing) on stdin; prints go= and sha= lines for
+     $GITHUB_OUTPUT, and the reason on stderr */
+  let compare = null
+  try { const t = readFileSync(0, 'utf8').trim(); compare = t ? JSON.parse(t) : null } catch { compare = null }
+  const r = mainLinkGo({ runSha: process.env.RUN_SHA || '', tipSha: process.env.TIP_SHA || '', compare })
+  console.log('go=' + r.go + (r.go ? '\nsha=' + r.sha : ''))
+  console.error('[pages-publish] main link: ' + (r.go ? 'publish ' + r.sha.slice(0, 9) : 'nothing published — ' + r.why))
+} else if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
   const remove = process.argv.includes('--remove')
   const r = publish({ remote: arg('remote'), slot: arg('slot'), dist: arg('dist') && resolve(arg('dist')), remove, message: arg('message') })
   const where = slotDir(arg('slot'))
