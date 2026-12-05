@@ -128,7 +128,8 @@ const RED_UNTIL_KR4 = new Set<string>([
   "(a belt: the engine the Undo button calls) Ranger's own leave undone from 149 with an Input window of his open and words typed: through — the leave undone, 142 back on his Inputs, the window closed and its words dropped, and the Redo of that Undo still offered (the closing adds no step)",
 ])
 const itKr = ((title: string, fn?: Parameters<typeof it>[1], t?: number) =>
-  (RED_UNTIL_KR4.has(title) ? it.fails : it)(title, fn, t)) as unknown as typeof it
+  /* (one call shape for both: `it` and `it.fails` overload apart, and the build's typecheck refuses the union — chat A291) */
+  ((RED_UNTIL_KR4.has(title) ? it.fails : it) as (name: string, fn?: Parameters<typeof it>[1], timeout?: number) => void)(title, fn, t)) as unknown as typeof it
 itKr.todo = it.todo
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
