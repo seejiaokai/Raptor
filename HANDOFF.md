@@ -35,8 +35,8 @@ the later merge keeps both (D78).
 - **Rulings:** D3351 and D3352 recorded (how-we-work; D3351 narrows D3270, D3274, D3276, D3321). A285 started 5 Dec (recording D3349–D3350; joins after A289, the 58 tests marked expected-to-fail until KR-4). · **Walk:** none (no app change) · **Reads owed:** none · **Model:** Opus 5.5, high thinking
 <!-- /now -->
 <!-- now:claude/al-traffic-lines-268 -->
-### CHAT 287 — closed; one ruling to record: D3356 (reserved) — 5 Dec 26
-- **His words, after D3353 (not yet recorded — 81% full, handed off):** see [PAGES-FOLLOWS-MAIN] in `OUTSTANDING.md` — GitHub replaces Vercel: a preview link per built job, the main link after "merge live". The next chat records it as D3356 first (narrowing D3353; the page line and the shipping rule's D3353 lines with it, on his "merge live"), then builds the job. Tell chat A289 before merging anything touching the rulings files or OUTSTANDING.md (its batch catch-up).
+### CHAT 287 — closed; his words to record first: D3356 (reserved) — 5 Dec 26
+- **Record first, before building:** his words kept verbatim in [PAGES-FOLLOWS-MAIN] (`OUTSTANDING.md`) — GitHub replaces Vercel for his looks: each built job's GitHub preview link sent in the chat, the main GitHub link updated on "merge live"; Vercel stays, `main` only (D3355), a Vercel link only when he asks, brought up to date in the background once its limit allows (narrows D2906's "not retried"); his Vercel plan is free now (D1794's Pro line out of date). Record as D3356 (narrowing D3353 and D2906; the page line and the shipping rule's lines with it, on his "merge live"), then build the job — each link keeping its own saved data. Also on this branch: [TRAFFIC-WIN-LEADS] L10 (the Traffic tests near their time limit, from A291). Tell A289 and A291 before merging anything touching the rulings files or OUTSTANDING.md.
 <!-- /now -->
 <!-- now:claude/docs-pictures-234 -->
 ### CHATS 234–237, 242 — the Documents pictures and his one Document button (D3048, D3126, D3127, D3135–D3138, D3151–D3154), drawn on the real app — written 3 Dec 26 by chat 237, chat 265's line first — verify before use
