@@ -1,0 +1,137 @@
+/* THE POWER APPS BUILD LEAVES THE NORMAL BUILD UNTOUCHED, AND NEITHER CARRIES THE TEST TENANT'S IDS
+   ([M365-HOSTING-TRIAL], the plan's T1; D3076, D3364). `npm run check:powerapps-build`.
+
+   The hosting trial adds a second build (`npm run build:powerapps` → dist-powerapps/) that carries Microsoft's client
+   library. The normal build — the one the gates, the walks, GitHub's preview and Vercel use — must not change, and no
+   private value (the test tenant, environment and account ids in `.env.powerapps.local`, ignored by git) may reach
+   either bundle: the bundle is public.
+
+   What it does, every build into a temporary folder (dist/ and dist-powerapps/ are never touched), and in both orders
+   so nothing one build leaves behind can colour the next:
+     1. the Power Apps build, then the normal build, each with SENTINEL values — in a throwaway env folder holding
+        `.env`, `.env.local`, `.env.powerapps` and `.env.powerapps.local` (the private file's own name), and in the
+        shell — under every name the private file uses;
+     2. the normal build again with no sentinel and the project's own env folder;
+     3. checks: the two normal builds are identical file for file (so no private value changes a byte of it); no output
+        of any build contains a sentinel; the normal build contains nothing of Microsoft's library and the Power Apps
+        build does; with `--baseline <file.json>` (a {path: sha256} list of a normal build made before the change) the
+        normal build is also identical to it.
+   It never reads or writes his real private file. Exit 0 = all held; 1 = a check failed, each failure named. */
+import { createHash } from 'node:crypto'
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, relative, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { build as viteBuild } from 'vite'
+
+const ROOT = resolve(fileURLToPath(import.meta.url), '../..')
+// the private file's names (raptor-port/.env.powerapps.example). Never a VITE_ name: Vite copies EVERY VITE_ setting
+// into the bundle by design — the app hands the whole settings object to its boot policy (main.tsx bootPolicyFrom), so
+// one VITE_ name in the private file would publish its value (measured 6 Dec 26: a VITE_ twin of each reached both
+// builds). src/powerapps/private-files.test.ts refuses a VITE_ name in the example for that reason.
+const NAMES = ['PA_TENANT_ID', 'PA_ENVIRONMENT_ID', 'PA_ADMIN_OBJECT_ID', 'PA_MEMBER_OBJECT_ID']
+const SENTINEL = n => `SENTINEL-${n.replace(/_/g, '-')}-7f3a9c`
+// one string of Microsoft's library that survives minifying: the name of the player call getContext() makes
+const LIBRARY_MARK = 'AppLifecycle'
+
+const args = process.argv.slice(2)
+const baselineAt = args.includes('--baseline') ? args[args.indexOf('--baseline') + 1] : null
+
+const tmp = mkdtempSync(join(tmpdir(), 'pa-build-check-'))
+const envDir = join(tmp, 'env')
+const failures = []
+
+function writeSentinelEnv() {
+  const lines = NAMES.map(n => `${n}=${SENTINEL(n)}`).join('\n') + '\n'
+  mkdirSync(envDir, { recursive: true })
+  for (const f of ['.env', '.env.local', '.env.powerapps', '.env.powerapps.local', '.env.production', '.env.production.local'])
+    writeFileSync(join(envDir, f), lines)
+}
+
+// Vite's own build call with the project's own config, so only the output folder, the mode and (for the sentinel
+// builds) the env folder differ from `npm run build` / `npm run build:powerapps`; the command line has no env-folder flag
+async function build(label, { mode, sentinel }) {
+  const out = join(tmp, label)
+  for (const n of NAMES) {
+    if (sentinel) process.env[n] = SENTINEL(n)
+    else delete process.env[n]
+  }
+  try {
+    await viteBuild({
+      root: ROOT,
+      configFile: resolve(ROOT, 'vite.config.ts'),
+      logLevel: 'error',
+      ...(mode ? { mode } : {}),
+      ...(sentinel ? { envDir } : {}),
+      build: { outDir: out, emptyOutDir: true },
+    })
+    return out
+  } catch (e) {
+    failures.push(`${label}: the build failed — ${e && e.message}`)
+    return null
+  }
+}
+
+function fingerprint(dir) {
+  const res = {}
+  const walk = d => {
+    for (const n of readdirSync(d)) {
+      const p = join(d, n)
+      if (statSync(p).isDirectory()) walk(p)
+      else res[relative(dir, p).replace(/\\/g, '/')] = createHash('sha256').update(readFileSync(p)).digest('hex')
+    }
+  }
+  walk(dir)
+  return Object.fromEntries(Object.entries(res).sort(([a], [b]) => a.localeCompare(b)))
+}
+
+function anyFileHas(dir, needle) {
+  const hits = []
+  const walk = d => {
+    for (const n of readdirSync(d)) {
+      const p = join(d, n)
+      if (statSync(p).isDirectory()) walk(p)
+      else if (readFileSync(p).includes(needle)) hits.push(relative(dir, p).replace(/\\/g, '/'))
+    }
+  }
+  walk(dir)
+  return hits
+}
+
+function sameFiles(what, a, b) {
+  const names = new Set([...Object.keys(a), ...Object.keys(b)])
+  const diff = [...names].filter(n => a[n] !== b[n])
+  if (diff.length) failures.push(`${what}: ${diff.length} file(s) differ — ${diff.slice(0, 10).join(', ')}`)
+  return diff.length === 0
+}
+
+try {
+  writeSentinelEnv()
+  // both orders: the Power Apps build first, then the normal one with sentinels, then the normal one plain
+  const pa = await build('powerapps-sentinel', { mode: 'powerapps', sentinel: true })
+  const defS = await build('default-sentinel', { sentinel: true })
+  const def = await build('default-plain', { sentinel: false })
+  if (pa && defS && def) {
+    const fDef = fingerprint(def), fDefS = fingerprint(defS)
+    sameFiles('the normal build with and without the private values', fDef, fDefS)
+    for (const [label, dir] of [['powerapps', pa], ['default-sentinel', defS], ['default-plain', def]])
+      for (const n of NAMES) {
+        const hits = anyFileHas(dir, SENTINEL(n))
+        if (hits.length) failures.push(`${label}: ${n}'s value reached ${hits.join(', ')}`)
+      }
+    const libInDefault = anyFileHas(def, LIBRARY_MARK)
+    if (libInDefault.length) failures.push(`the normal build carries Microsoft's library: ${libInDefault.join(', ')}`)
+    const libInPa = anyFileHas(pa, LIBRARY_MARK)
+    if (!libInPa.length) failures.push(`the Power Apps build does not carry Microsoft's library`)
+    if (baselineAt) sameFiles('the normal build against the baseline', JSON.parse(readFileSync(baselineAt, 'utf8')), fDef)
+    console.log(`normal build: ${Object.keys(fDef).length} files; Power Apps build: ${Object.keys(fingerprint(pa)).length} files, the library in ${libInPa.join(', ') || 'none'}`)
+  }
+} finally {
+  rmSync(tmp, { recursive: true, force: true })
+}
+
+if (failures.length) {
+  console.error('POWER APPS BUILD CHECK FAILED:\n- ' + failures.join('\n- '))
+  process.exit(1)
+}
+console.log(`POWER APPS BUILD CHECK OK${baselineAt ? ' (normal build identical to the baseline)' : ''}`)
