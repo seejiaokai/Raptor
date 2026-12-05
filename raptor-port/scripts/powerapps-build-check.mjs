@@ -123,6 +123,13 @@ try {
     if (libInDefault.length) failures.push(`the normal build carries Microsoft's library: ${libInDefault.join(', ')}`)
     const libInPa = anyFileHas(pa, LIBRARY_MARK)
     if (!libInPa.length) failures.push(`the Power Apps build does not carry Microsoft's library`)
+    /* T3 (b): the player refuses a script written inside the page — the Power Apps page has none, and loads the phone-size
+       script (the only one, index.html) from a file of its own */
+    const paPage = readFileSync(join(pa, 'index.html'), 'utf8')
+    if (/<script>/.test(paPage)) failures.push('the Power Apps page still carries an inline script')
+    const head = [...paPage.matchAll(/<script src="\.\/(assets\/head-[0-9a-f]{8}\.js)"><\/script>/g)].map(m => m[1])
+    if (head.length !== 1 || !readFileSync(join(pa, head[0]), 'utf8').includes("meta[name=viewport]"))
+      failures.push('the Power Apps page does not load the phone-size script from its own file')
     if (baselineAt) sameFiles('the normal build against the baseline', JSON.parse(readFileSync(baselineAt, 'utf8')), fDef)
     console.log(`normal build: ${Object.keys(fDef).length} files; Power Apps build: ${Object.keys(fingerprint(pa)).length} files, the library in ${libInPa.join(', ') || 'none'}`)
   }
