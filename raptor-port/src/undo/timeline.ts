@@ -289,7 +289,7 @@ function ingest(env: CommitEnvelope): void {
 /* (…and a bug report filed, and a master admin's look at the reports — the bell section's step BL4, state/reports.ts:
    "filing a report is not a schedule edit". As a step, Osprey's Undo after a report would be of the report, refused by
    the gate, his Undo stuck behind it; and a master admin's Undo after opening Help would relight his own bell) */
-const NOT_STEPS = new Set<string>(['changes.seen', 'notices.seen', 'access.seen', 'person.backSeen', 'access.request', 'lw.ack', 'lw.notice', 'lw.apprseen', 'lw.seen', 'bell.squadrons', 'bug.file', 'bug.seen'])
+const NOT_STEPS = new Set<string>(['changes.seen', 'notices.seen', 'access.seen', 'person.backSeen', 'access.request', 'lw.ack', 'lw.notice', 'lw.apprseen', 'lw.seen', 'bell.squadrons', 'bug.file', 'bug.seen', 'display.colours'])
 
 /* A seen mark written INTO a record a step also holds (his welcome note on his own roster record, "OK, seen" on a Leave
    War day's list, the admins' bell on the requests) — the older step's before- and after-images still hold it unseen,

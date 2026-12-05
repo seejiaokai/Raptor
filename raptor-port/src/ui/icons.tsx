@@ -169,6 +169,21 @@ export function MapPinIcon() {
   )
 }
 
+/** A painter's palette — the Display category (how things look on his own screen: the bell section's step BL2), drawn as
+    the approved drawing e3g draws its tile (scripts/handpass/n176/draw-r5b-display.mjs). */
+export function PaletteIcon() {
+  return (
+    <svg className="btnglyph" viewBox="0 0 24 24" aria-hidden="true" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="8.5" cy="10" r="1.3" />
+      <circle cx="12" cy="7.5" r="1.3" />
+      <circle cx="15.5" cy="10" r="1.3" />
+      <path d="M12 21a2.5 2.5 0 0 1 0-5h2.5" />
+    </svg>
+  )
+}
+
 /** Three sliders — the Squadron-configuration category (templates & policy). */
 export function SlidersIcon() {
   return (

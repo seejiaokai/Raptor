@@ -74,6 +74,8 @@ export function tableOf(collection: Collection, id: string): string {
          section's step BL4) */
       if (id.startsWith('bugreport:')) return 'BugReport'
       if (id.startsWith('bugseen:')) return 'BugReportSeen'
+      /* each person's own squadron colours from Admin → Display (state/displaycolours.ts — the bell section's step BL2) */
+      if (id.startsWith('sqncol:')) return 'SquadronColours'
       /* the units, their places, each person's home and each right in another unit (multi-squadron batch 1, step 1 —
          state/units.ts): each its own table, as the permissions table names it. 'unitplace:' before 'unit:' is not needed
          (neither starts the other) but is kept first so a later prefix cannot misfile it */

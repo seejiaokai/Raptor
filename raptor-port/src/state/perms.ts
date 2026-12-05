@@ -35,6 +35,7 @@ import { voidedOil } from '../engine/oil'
 /* the seeded accounts, read only by the posting pass's first-write rule below (accounts.ts imports this file; the call is
    made only when a command is judged, never as the module loads) */
 import { seedAccounts, ACCOUNTS_LIST, isMasterAccount, accountBefore, levelAcct, madeAdminAcct, readAccounts, adminLineAudience, type Account } from './accounts'
+import { SQNCOL_PFX, isHexColour } from './sqncolour'
 import { unitRowsBefore, unitRowsAfter, levelBefore, homeBefore, homeChangesBefore, todayIso, homeOn, levelOfAccount, setNewHomeUnit, grantBefore, grantRowHolds, datedBreach, lockBreach, everOfBefore, units as storeUnits, unitById as storeUnitById, mayGivePlanOn, madeAdminsNow } from './units'
 import { PEOPLE, sansStart, sansStop } from '../engine/people'
 import { UNIT, BOOT_UNIT } from '../engine/unitview'
@@ -115,6 +116,9 @@ export const T = {
      own record of the reports he has looked at (D2731 Q5) */
   bugreport: 'BugReport',
   bugseen: 'BugReportSeen',
+  /* each person's own squadron colours from Admin → Display (state/displaycolours.ts — the bell section's step BL2;
+     D2639, D2652 N2 a) */
+  sqncol: 'SquadronColours',
   profile: 'LeavePersonProfile',
   tracker: 'Course, Syllabus, TrainingEvent, EventPrerequisite, Layout, CoursePlan, Enrolment, Attempt',
   /* multi-squadron batch 1, step 1 (state/units.ts): the units, the places they are at (and when), a right in a unit
@@ -173,6 +177,10 @@ export const PERMS: Record<string, PermRow> = {
      changes or deletes one. A "seen" is a master admin's own row, added once, never changed */
   [T.bugreport]: row(cell('R', 'C R'), cell('', 'C R')),
   [T.bugseen]: row(cell('', 'C R'), NONE),
+  /* each person's own squadron colours (Admin → Display — the bell section's step BL2; D2652 N2 a): his own row, as the
+     bell's Show switch is — a member's bell never shows two squadrons, so he is never offered the page, but the row is
+     his as any person's would be */
+  [T.sqncol]: row(cell('', 'C R U'), cell('', 'C R U')),
   [T.profile]: row(cell('C R U D'), cell('R')),
   [T.tracker]: row(cell('C R U D'), cell('C R U D')),
   /* the units (step 1): every signed-in person reads the units — a pending person's view names theirs; only
@@ -814,6 +822,9 @@ export const COMMAND_OPS: Record<string, CommandOp> = {
      own look at the list (MASTER_ONLY_COMMANDS below). The rows themselves are bugRowViolation's */
   'bug.file': op(T.bugreport, 'C', 'required'),
   'bug.seen': op(T.bugseen, 'C', 'required'),
+  /* a Save on Admin → Display's "Squadron colours" (state/displaycolours.ts — the bell section's step BL2): the signed-in
+     person's OWN row only (sqnColRowViolation) */
+  'display.colours': op(T.sqncol, 'U', 'required'),
   'lw.clear': op(T.bid, 'U', 'optional', [[T.award, 'D']]),
   /* the Tracker: everyone with access edits it (D121) */
   'trk.marks': op(T.tracker, 'U'), 'trk.dates': op(T.tracker, 'U'), 'trk.roster': op(T.tracker, 'U'),
@@ -4632,6 +4643,26 @@ function bugRowViolation(env: CommitEnvelope): string | null {
   }
   return null
 }
+/* A PERSON'S OWN SQUADRON COLOURS (Admin → Display — the bell section's step BL2; his D2639, D2652 N2 a: "the colours
+   are his alone"; docs/data-model.md §11 SquadronColours — together, D200). The shape of the bell's Show switch exactly
+   (bellSqnRowViolation, above — the step-0 read's F12): `sqncol:<pid>` is written only by `display.colours`, only by a
+   person (never the app), only his OWN row, for every role — no admin, no master admin, sets another man's colours; never
+   removed; the row only squadrons of the store, each against a colour "#RRGGBB". (What makes a colour readable is the
+   page's slider, never a refusal — D2652 N2 d: "nothing has to be refused or warned about after he chooses".) */
+function sqnColRowViolation(env: CommitEnvelope): string | null {
+  const rows = env.changes.filter(c => c.collection === 'settings' && String(c.id).startsWith(SQNCOL_PFX))
+  if (!rows.length) return null
+  const a = env.actor
+  const units = new Set(unitRowsBefore([]).units.map(u => u.id))
+  for (const c of rows) {
+    const where = `${c.collection}/${c.id}`
+    if (env.type !== 'display.colours' || !a || a.role === 'system' || a.personId == null || c.id !== `${SQNCOL_PFX}${a.personId}`) return `another person's squadron colours (${where})`
+    const n: any = c.op === 'delete' ? null : c.after
+    if (n == null) return `squadron colours removed (${where})`
+    if (typeof n !== 'object' || Array.isArray(n) || Object.entries(n).some(([k, v]) => !units.has(k) || !isHexColour(v))) return `squadron colours that will not read (${where})`
+  }
+  return null
+}
 /* HIS OWN ACCOUNT'S LINES (batch 1's second half, plan §7 item 6, §15 D5, D7, D11, §16 D6′, D7′, D11′ — his D2251, D2309,
    D2319): a line of the `acct` kind reaches only the man whose access the command changed, in words matching the change
    exactly — part for part what state/acctlines.ts accessParts owes over this command's own rows before and after (the
@@ -5221,6 +5252,10 @@ function ownershipChecks(env: CommitEnvelope): string | null {
      before every role's early return, as the bell's switch is */
   const bugBad = bugRowViolation(env)
   if (bugBad) return bugBad
+  /* HIS OWN SQUADRON COLOURS (Admin → Display — the bell section's step BL2): his own row, by its one command, for every
+     role, as the bell's switch is (sqnColRowViolation) */
+  const colBad = sqnColRowViolation(env)
+  if (colBad) return colBad
   /* THE POSTING PASS CHANGES ONLY THE MEN IT POSTS OUT — its rows, judged here before the account lines (below, where its
      story is), so a pass refused for its own change keeps that refusal's words, as the next comment asks */
   if (a && a.role === 'system' && env.type === 'lw.postoutRun') {
@@ -5432,6 +5467,12 @@ function ownershipChecks(env: CommitEnvelope): string | null {
         /* his own bug report, by its one command (bugRowViolation, before this section, holds the whole row — whose it
            is, its squadron, its category and text, and that nobody changes one) */
         if (c.id.startsWith(BUGREPORT_PFX) && env.type === 'bug.file') break
+        /* his own squadron colours from Admin → Display, by its one command (sqnColRowViolation, before this section,
+           holds the whole row) */
+        if (c.id.startsWith(SQNCOL_PFX) && env.type === 'display.colours') {
+          if (c.id !== `${SQNCOL_PFX}${pid}`) return `another person's squadron colours (${where})`
+          break
+        }
         return `an admin's record (${where})`
       /* (a person's grade is an admin's record too — without its case the `default` below would let a member write it:
          finding 7) */

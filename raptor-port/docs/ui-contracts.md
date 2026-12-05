@@ -5465,7 +5465,7 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   off button's look was never shown to him — the step-0 read's F5, put to him with this step's look). **One squadron
   switched on: no colour anywhere** — the one button on keeps the app's own switched-on look. No shadow: nothing
   glows (D887). **One reader:** `state/sqncolour.ts colourOf(person, squadron, handed-in colours)` — a colour handed in
-  (the Display page's preview, step BL2), else his own saved colour (BL2 — none is saved yet), else the squadron's
+  (the Display page's preview, step BL2), else his own saved colour (BL2, built 5 Dec 26 — below), else the squadron's
   STARTING colour; the number and the button both ask it. **The starting colours** are read from the squadron's
   starting slot, kept on its row (`docs/data-model.md` §Unit): slot 1 orange `#F28C28` (the demo's 142), 2 gold
   `#D4AF37` (149), 3 blue `#3B82F6` (the third squadron made) — the drawing's values; a slot past them a hue stepped
@@ -5482,6 +5482,18 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   `--sqc: R,G,B`, with the class `sqc`; `scheduler/02-shell.css .bl-sqn.sqc`, `.bl-sqns .fchip.on.sqc` paint from it.
   Built: `ui/topbits.tsx SqnBox`, `BellShowRow`. Tests: `ui/msq-s3-colours.test.tsx` (V38, V41's starts),
   `state/msq-s3-slots.test.ts` (the slot's door and gate), `state/msq-s3-startcolours.test.ts`.
+- **Admin → Display, "Squadron colours" (step BL2, 5 Dec 26 — his D2639, D2640, D2649, D2652 N2 a–e, D2731 Q1–Q3; the
+  approved drawings `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3g-*`):** an entry at the foot of Admin's list, its
+  line "Squadron colours", only for one whose bell CAN show more than one squadron (switched on or not — Q1, Q2); a page
+  of sections, this its one. Each squadron his bell can show, home first, its number box and a 22px swatch in its colour
+  now; a press opens it as one raised card: Colour (the hue), Brightness (the lightness, its two ends worked out for the
+  hue so every place on it reads — `state/sqncolour.ts lightRange`; no warning for a colour close to another, D2649) and
+  Save, greyed until a slider moved. The row and the preview (his own bell's newest five lines, every listed squadron
+  drawn as on, inert — `ui/topbits.tsx BellPreview`) follow the slide before Save. Save keeps it as his own
+  (`state/displaycolours.ts`, `display.colours`, never an Undo step). Escape, opening another squadron, closing the row
+  or leaving the page drops a slide not saved, with no note. **Not built, his answers first (D2611):** Reset (the
+  step-0 read's F7); a slid colour at a squadron pick (F6, card 107). Built: `ui/DisplayPanel.tsx`. Tests:
+  `ui/msq-s3-display.test.tsx` (V39, V40, V42, V43).
 
 ## A cancelled input on the Inputs pages and on the schedule's own line (owner D760, D767, D768 — 12 Oct 26; step 5)
 

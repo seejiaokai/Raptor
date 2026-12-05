@@ -23,8 +23,23 @@
    (stepped(), below: fix round 1 of chat A282, Astra's finding 2). He has not seen the fourth and later starts: they
    are shown to him in this step's look, never asked (the step-0 read, F3).
 
-   Pure but for the one read of the squadron's slot; no store of its own, nothing saved here. */
+   Pure but for the one read of the squadron's slot and of a person's saved colours (below); nothing is written here —
+   the one writer of a person's colours is state/displaycolours.ts.
+
+   A PERSON'S OWN COLOURS (step BL2 — his D2639: "each admin can pick their own colours … on a new page called display";
+   D2652 N2 a, as recommended: saved with his own sign-in, so Hunter makes 149 green and Kestrel still sees 149 gold):
+
+     `settings/sqncol:<pid>` = { <unit id>: "#RRGGBB", … }
+
+   ONLY THE SQUADRONS HE HAS SAVED: one he never touched keeps its starting colour, so a squadron's start moved later by a
+   master admin (D3331, not built) still reaches him. Read here, by the one reader; written by his own Save on Admin →
+   Display alone (state/displaycolours.ts — the command `display.colours`, his own row only, never an Undo step:
+   state/perms.ts sqnColRowViolation, undo/timeline.ts NOT_STEPS; docs/data-model.md §11 SquadronColours). A value that
+   does not read as a colour is passed over, as if never saved. */
+import { store } from '../engine/hooks'
 import { unitSlot } from './units'
+
+export const SQNCOL_PFX = 'sqncol:'
 
 /* slots 1, 2, 3 — the drawn colours, as the drawing script holds them */
 export const START_COLOURS: readonly string[] = ['#F28C28', '#D4AF37', '#3B82F6']
@@ -125,16 +140,59 @@ export function startColour(slot: number): string {
   return stepped(s - START_COLOURS.length - 1)
 }
 
+/** a person's own saved colours, squadron id → "#RRGGBB" (above); a row or a value that does not read is none */
+export function savedColours(pid: string | null | undefined): Readonly<Record<string, string>> {
+  if (!pid) return {}
+  const v: any = store.get(SQNCOL_PFX + pid, null)
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return {}
+  const out: Record<string, string> = {}
+  for (const [k, x] of Object.entries(v)) if (k && isHexColour(x)) out[k] = x.toUpperCase()
+  return out
+}
 /** THE COLOUR A SQUADRON WEARS ON A PERSON'S BELL (the one reader, above). `over` — colours handed in, squadron id →
- *  "#RRGGBB", winning over everything (a preview); one that is not a colour is passed over. Null for a squadron that is
- *  not in the store (its slot cannot be read): the caller draws the plain grey mark. `pid` — whose bell; read by step
- *  BL2's saved colours, which are his alone (D2652 N2 a) — unused until then, kept in the signature so no caller changes. */
+ *  "#RRGGBB", winning over everything (the Display page's preview, drawn from the sliders before Save); one that is not
+ *  a colour is passed over. Then `pid`'s own saved colour (step BL2 — his alone, D2652 N2 a), then the squadron's
+ *  starting colour. Null for a squadron that is not in the store (its slot cannot be read): the caller draws the plain
+ *  grey mark — a saved colour for a squadron since undone away is never drawn. */
 export function colourOf(pid: string | null | undefined, unit: string, over?: Readonly<Record<string, string>> | null): string | null {
-  void pid
+  const slot = unitSlot(unit)
+  if (slot == null) return null
   const o = over && Object.prototype.hasOwnProperty.call(over, unit) ? over[unit] : undefined
   if (isHexColour(o)) return o.toUpperCase()
-  const slot = unitSlot(unit)
-  return slot == null ? null : startColour(slot)
+  const mine = savedColours(pid)[unit]
+  if (mine) return mine
+  return startColour(slot)
+}
+
+/* ---- THE DISPLAY PAGE'S TWO SLIDERS (step BL2 — his D2639: "the RGB scroll thing? with brightness"; the approved drawing
+   docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3g-*-display-crop.png) ----
+   A colour is read as hue, strength and lightness. "Colour" moves the hue round the wheel (0 to 359); "Brightness" the
+   lightness, in whole percent. The strength is the colour's own, kept as he slides — a squadron opened on gold slides
+   through golds' strength, so a slide never greys a colour out.
+   THE BRIGHTNESS SLIDER STOPS JUST SHORT OF A COLOUR TOO DARK OR TOO PALE TO READ (D2652 N2 d, as recommended — the
+   round-6 page: "the brightness slider stops just before that point, so nothing has to be refused or warned about after
+   he chooses"; D2649: no warning when a colour is close to another). Its two ends are worked out for the hue in hand:
+   - the dark end — the darkest whole step at which the number still reads on its own box, CONTRAST_MIN against the
+     hovered line (boxContrast, above): every step from there up reads, so no place on the slider is unreadable;
+   - the pale end — LIGHT_MAX. (THE BUILDER'S READING, named in the build report: on the bell's dark panel a pale number
+     never fails to READ — it stops reading as its colour, every squadron turning the same near-white, so the slider ends
+     where a colour is still told apart from the white of the line's words.) */
+export const LIGHT_MAX = 88
+export interface HslColour { h: number; s: number; l: number }   // h 0–359 and l 0–100 whole, s 0–1
+/** a colour as hue, strength and lightness, the hue and lightness whole */
+export function hslOfHex(hex: string): HslColour {
+  const [r, g, b] = rgbOf(hex).map(x => x / 255) as unknown as [number, number, number]
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min
+  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1))
+  return { h: Math.round(hueOf(rgbOf(hex))) % 360, s: Math.min(1, s), l: Math.round(l * 100) }
+}
+/** the colour at a hue, strength and lightness (as hslOfHex gives them) */
+export const hexOfHsl = (c: HslColour): string => hexOf(hsl(((c.h % 360) + 360) % 360, Math.max(0, Math.min(1, c.s)), Math.max(0, Math.min(100, c.l)) / 100))
+/** the brightness slider's two ends for a hue and strength (above), whole percent: every step between reads */
+export function lightRange(h: number, s: number): readonly [number, number] {
+  let lo = LIGHT_MAX
+  while (lo > 0 && boxContrast(hexOfHsl({ h, s, l: lo - 1 })) >= CONTRAST_MIN) lo--
+  return [lo, LIGHT_MAX]
 }
 /** a colour as the stylesheet takes it — "242,140,40", handed to the number's box and the Show button as `--sqc`, where
  *  the one recipe paints words, edge (.6) and fill (.16) from it (ui/scheduler/02-shell.css .sqc) */

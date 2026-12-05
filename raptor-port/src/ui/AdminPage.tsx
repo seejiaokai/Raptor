@@ -21,7 +21,7 @@
    rail happens to be pointing. */
 import { useEffect, useState } from 'react'
 import { canEditSched } from '../state/auth'
-import { isAdmin } from '../state/perms'
+import { isAdmin, me } from '../state/perms'
 import { UNIT } from '../engine/unitview'
 import { waitingCount } from '../state/accounts'
 import { ADMINOPEN, clearAdminOpen } from '../state/view'
@@ -34,7 +34,9 @@ import { kindLabel } from '../engine/wavetpl'
 import { secDefault, moveSecDefault, secDefaultSave, secDefaultReset, waveDefault, waveDefaultView, moveWaveDefault, waveDefaultSave, waveDefaultReset } from '../engine'
 import { clearHistoryData, clearEditHistory, type ClearMode } from './inputedit'
 import { useVersion } from './useStore'
-import { UsersIcon, SlidersIcon, DatabaseIcon, MapPinIcon } from './icons'
+import { UsersIcon, SlidersIcon, DatabaseIcon, MapPinIcon, PaletteIcon } from './icons'
+import { DisplayPanel } from './DisplayPanel'
+import { displayHasSection } from '../state/displaycolours'
 import { SquadronsPanel } from './SquadronsPanel'
 import { DateBox } from './DateBox'
 import { DateCal } from './DateCal'
@@ -55,6 +57,14 @@ export const CATS = [
   { id: 'config', label: 'Squadron config', sub: 'Duty, day & wave templates', icon: <SlidersIcon /> },
   { id: 'data', label: 'Data', sub: 'Storage & cleanup', icon: <DatabaseIcon /> },
 ]
+/* DISPLAY — at the foot of the list, as drawn (the bell section's step BL2; his D2639, D2640; the approved drawings e3g,
+   s3-8-d-column, s3-8-p-list), ONLY for one whose bell can show more than one squadron (D2731 Q1: "No Display card for
+   him at all until something on it applies to him" — Kestrel, 149's admin alone, his list ends at Data; Q2: what counts
+   is "can show", not what is switched on today — state/displaycolours.ts displayHasSection). Its small line names its
+   one section until a second comes (D2640, the plan's reading). */
+// eslint-disable-next-line react-doctor/only-export-components -- read by the page's own list below and by its test
+export const DISPLAY_CAT = { id: 'display', label: 'Display', sub: 'Squadron colours', icon: <PaletteIcon /> }
+const catsFor = (pid: string | null): typeof CATS => (displayHasSection(pid) ? [...CATS, DISPLAY_CAT] : CATS)
 
 /* ---- One clearing control (owner, 25 Aug 26 — "There should be an option
    for data range selected, specific date and option for anything older than
@@ -289,7 +299,7 @@ export function AdminPage() {
      Users, the window drawn narrow, kept the pad and its watchers on the phone's first screen.) */
   useWide()
   /* this category's page is on his screen: chosen, and on a phone drilled in */
-  const onScreen = (c: string): boolean => cat === c && (drilled || !HOOKS.isPhone())
+  const onScreen = (c: string): boolean => cur === c && (drilled || !HOOKS.isPhone())
   const admin = isAdmin()
   /* THE ONE CONSUMER of "open Admin → Users" (state/view.ts ADMINOPEN — Fable F2, Astra 4):
      keyed on its `seq`, so it works whether this page was just mounted or was already up
@@ -314,7 +324,11 @@ export function AdminPage() {
   if (!admin) return <div className="adm-deny" id="admDeny">Admin tools are for schedulers. Ask an admin to change users or templates.</div>
   const open = (id: string) => { setCat(id); setDrilled(true) }
   const openUsers = () => open('users')
-  const active = CATS.find(c => c.id === cat) || CATS[0]
+  /* the list for him now (Display only where it has something for him — above); a page no longer in it — Display, his
+     Plan of the other squadron ended — shows Users, as an unknown one always has */
+  const cats = catsFor(me() == null ? null : String(me()))
+  const active = cats.find(c => c.id === cat) || cats[0]!
+  const cur = active.id
   return (
     <div className="adm-inner">
       <div className={'adm-shell' + (drilled ? ' drilled' : '')}>
@@ -322,10 +336,10 @@ export function AdminPage() {
             phone until a category is tapped ---- */}
         <nav className="adm-rail" aria-label="Admin categories">
           <h2>Admin</h2>
-          {CATS.map(c => {
+          {cats.map(c => {
             const entry = (
-              <button key={c.id} type="button" className={'adm-cat' + (c.id === cat ? ' on' : '')}
-                aria-current={c.id === cat ? 'page' : undefined} onClick={() => open(c.id)}>
+              <button key={c.id} type="button" className={'adm-cat' + (c.id === cur ? ' on' : '')}
+                aria-current={c.id === cur ? 'page' : undefined} onClick={() => open(c.id)}>
                 <span className="adm-cat-ic">{c.icon}</span>
                 <span className="adm-cat-tx">
                   <span className="adm-cat-l">{c.label}{c.id === 'users' && waiting > 0 && <span className="navbadge">{waiting}</span>}</span>
@@ -342,7 +356,7 @@ export function AdminPage() {
                desktop's width, on every Admin page (his D3104). On a phone the card is no box at all and the place is
                empty. */
             return c.id === 'users'
-              ? <div key={c.id} className={'adm-catcard' + (c.id === cat ? ' on' : '')}>{entry}<div className="adm-jumpslot" ref={setJumpsAt} /></div>
+              ? <div key={c.id} className={'adm-catcard' + (c.id === cur ? ' on' : '')}>{entry}<div className="adm-jumpslot" ref={setJumpsAt} /></div>
               : entry
           })}
         </nav>
@@ -364,7 +378,7 @@ export function AdminPage() {
                 sign in, as which callsign, admin or member; the requests waiting (the
                 guest switch went with the guest view, D2239). Replaces the reference's Manage-users list, which drove
                 nothing. ---- */}
-            <section className={'adm-panel' + (cat === 'users' ? ' on' : '')} id="admUsers">
+            <section className={'adm-panel' + (cur === 'users' ? ' on' : '')} id="admUsers">
               {/* `shown`: the waiting list is on his screen — Users chosen, and on a phone
                   drilled in (the category list alone does not count — D216, D227) */}
               {/* (`jumpsAt` — the Users entry's empty place for the list of jumps; `openUsers` — a jump pressed while
@@ -374,20 +388,25 @@ export function AdminPage() {
             </section>
             {/* ---- Squadrons — each squadron and its place, the places and their time zones, "+ New squadron" for a
                 master admin (ui/SquadronsPanel.tsx) ---- */}
-            <section className={'adm-panel' + (cat === 'squadrons' ? ' on' : '')} id="admSquadrons">
+            <section className={'adm-panel' + (cur === 'squadrons' ? ' on' : '')} id="admSquadrons">
               <SquadronsPanel shown={onScreen('squadrons')} />
             </section>
             {/* ---- Squadron configuration — front doors to the two template
                 editors. The modals are App-level siblings (App.tsx), so they
                 paint over this page exactly as they do over any other; these
                 buttons just set the same pops.ts flags the picker pencils set. ---- */}
-            <section className={'adm-panel' + (cat === 'config' ? ' on' : '')} id="admConfig">
+            <section className={'adm-panel' + (cur === 'config' ? ' on' : '')} id="admConfig">
               <SquadronConfig />
             </section>
             {/* ---- Data & persistence — the honesty card. This page is where the
                 real controls land when the shared database arrives; until then the
                 truth is stated rather than implied. ---- */}
-            <section className={'adm-panel' + (cat === 'data' ? ' on' : '')} id="admData">
+            {/* ---- Display — how things look on his own screen; "Squadron colours" its one section (ui/DisplayPanel.tsx —
+                the bell section's step BL2). Drawn only while the entry is in his list (catsFor, above) ---- */}
+            {cats.includes(DISPLAY_CAT) && <section className={'adm-panel' + (cur === 'display' ? ' on' : '')} id="admDisplay">
+              <DisplayPanel shown={onScreen('display')} />
+            </section>}
+            <section className={'adm-panel' + (cur === 'data' ? ' on' : '')} id="admData">
               {/* Clear old data (owner, 25 Aug 26 — "clear a set date of history
                   data. Wipe it clean so that the app stays snappy", widened the
                   same day to the full period grammar). The ids the pins hold:

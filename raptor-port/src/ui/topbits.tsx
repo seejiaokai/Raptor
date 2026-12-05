@@ -9,7 +9,7 @@
    schedule is") is presentational: it draws the two buttons in Edit Schedule's look and is handed an ENGINE — the one
    undo (every page but the Tracker) or the Tracker's own history through its no-import bridge — never both, so the
    Tracker's pair can never reach the one undo, nor the one undo's OIL Earn stop the Tracker (Astra's red team 3). */
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { notify } from '../state/store'
 import { useMoreBelow } from './morebelow'
 import { BELLLIST, BELLAT } from './pops'
@@ -125,6 +125,37 @@ export function BellList() {
     </div>
   )
 }
+/* THE PREVIEW OF HIS OWN BELL ON ADMIN → DISPLAY (step BL2 — his D2639: "a live preview of how his bell will look"; D2652
+   N2 c: it changes as he slides, before Save; the approved drawings e3g-d, e3g-p, e3g2-d, whose preview is "his REAL bell
+   list … copied into the page"). The same lines the bell lists him — its newest `max` — drawn by the same line
+   (BellLine) in the colours handed in (`over`, the sliders' colour for the squadron open and his saved or starting colour
+   for the rest), and its Show row under them.
+   THE BUILDER'S READINGS, named in the build report: every squadron Display lists is drawn as switched on here — its
+   number on the lines, its Show button in its colour — whatever his Show buttons say, since the preview is there to show
+   the colours (his switched-off squadron keeps its colours on Display — D2731 Q2); the lines are those his bell lists
+   now, so a squadron switched off has no line here. A look, never a control: nothing in it can be pressed or reached by
+   the keyboard (`inert`), and it is hidden from a screen reader as a copy of the bell (no new screen-reader words —
+   D3071). */
+export function BellPreview({ over, max = 5 }: { over: Readonly<Record<string, string>>; max?: number }) {
+  useVersion()
+  const mine = me()
+  const pid = mine ? String(mine) : null
+  const list = noticesFor(mine).slice(0, max)
+  const sqns = pid ? bellSquadrons(pid) : []
+  const marks = bellMarks(list, pid, sqns, true)
+  const now = Date.now()
+  return (
+    <ColourOver.Provider value={over}>
+      <div className="bell-list bl-preview" inert aria-hidden="true" data-testid="display-preview">
+        <div className="bl-scroll">
+          {list.length === 0 && <div className="bl-empty">Nothing new</div>}
+          {list.map(n => <BellLine key={n.id} n={n} pid={pid} marks={marks} now={now} />)}
+        </div>
+        {pid && sqns.length > 1 && <div className="bl-foot"><BellShowRow pid={pid} sqns={sqns} last coloured allOn /></div>}
+      </div>
+    </ColourOver.Provider>
+  )
+}
 /* ONE LINE OF THE LIST — a dot while unread · the bold name with its date · what happened and who under it · its age at
    the right (D769); a tap opens what the line is about (ui/topstate.ts openNotice). Lifted out of BellList whole at step
    BL1, when the title row gained its number column — the same markup, drawn by the list for each of its lines. */
@@ -162,13 +193,14 @@ function BellLine({ n, pid, marks, now }: { n: Notice; pid: string | null; marks
    switched-on recipe itself (.fchip.on: the colour, its edge at .6, its fill at .16). A button switched OFF keeps the
    plain grey chip (the step-0 read's F5: an off button's look was never shown to him — left out, put to him with this
    step's look). One squadron switched on: no colour anywhere, its button the app's own switched-on look. */
-function BellShowRow({ pid, sqns, last, coloured }: { pid: string; sqns: { id: string; num: string }[]; last: boolean; coloured: boolean }) {
+function BellShowRow({ pid, sqns, last, coloured, allOn = false }: { pid: string; sqns: { id: string; num: string }[]; last: boolean; coloured: boolean; allOn?: boolean }) {
+  const over = useContext(ColourOver)
   return (
-    <span className={'bl-sqns' + (last ? ' last' : '')} role="group" aria-labelledby="blShowLbl" data-testid="bell-show">
-      <span className="bl-more" id="blShowLbl">Show</span>
+    <span className={'bl-sqns' + (last ? ' last' : '')} role="group" aria-labelledby={allOn ? undefined : 'blShowLbl'} data-testid={allOn ? undefined : 'bell-show'}>
+      <span className="bl-more" id={allOn ? undefined : 'blShowLbl'}>Show</span>
       {sqns.map(s => {
-        const shown = bellShows(pid, s.id)
-        const c = coloured && shown ? colourOf(pid, s.id) : null
+        const shown = allOn || bellShows(pid, s.id)
+        const c = coloured && shown ? colourOf(pid, s.id, over) : null
         return <button type="button" key={s.id} className={'fchip' + (shown ? ' on' : '') + (c ? ' sqc' : '')} aria-pressed={shown}
           style={c ? sqcStyle(c) : undefined} onClick={() => { setBellSquadron(s.id, !shown); notify() }}>{s.num}</button>
       })}
@@ -182,8 +214,11 @@ function BellShowRow({ pid, sqns, last, coloured }: { pid: string; sqns: { id: s
    the stylesheet paints the number, the edge and the fill from it (.bl-sqn.sqc), read or unread alike. A squadron no
    longer in the store has no colour: the plain grey box. Drawn only where numbers show (BellList). */
 const sqcStyle = (hex: string): CSSProperties => ({ ['--sqc' as string]: cssRgb(hex) })
+/* COLOURS HANDED IN FOR A PREVIEW (step BL2 — Admin → Display's preview of his own bell, drawn from the sliders before
+   Save, his D2639 / D2652 N2 c): squadron id → "#RRGGBB", handed to the one reader as its `over`. Null on the real bell. */
+const ColourOver = createContext<Readonly<Record<string, string>> | null>(null)
 function SqnBox({ m, pid }: { m: SqnMark; pid: string | null }) {
-  const c = colourOf(pid, m.unit)
+  const c = colourOf(pid, m.unit, useContext(ColourOver))
   return <span className={'bl-sqn' + (c ? ' sqc' : '')} style={c ? sqcStyle(c) : undefined}>{m.num}</span>
 }
 /* THE SQUADRON NUMBERS OF ONE DRAW OF THE LIST (step BL1 — his D2624, D2638, D2731; the approved drawings e3d, e3h;
@@ -203,9 +238,9 @@ function SqnBox({ m, pid }: { m: SqnMark; pid: string | null }) {
 interface LineMarks { sq: SqnMark | null; home: SqnMark | null; other: SqnMark | null }
 interface BellMarks { of: Map<string, LineMarks>; widths: string[]; coloured: boolean }
 const NO_MARKS: LineMarks = { sq: null, home: null, other: null }
-function bellMarks(list: readonly Notice[], pid: string | null, sqns: readonly { id: string; num: string }[]): BellMarks {
+function bellMarks(list: readonly Notice[], pid: string | null, sqns: readonly { id: string; num: string }[], allOn = false): BellMarks {
   if (!pid) return { of: new Map(), widths: [], coloured: false }
-  const shown = sqns.filter(s => bellShows(pid, s.id))
+  const shown = allOn ? [...sqns] : sqns.filter(s => bellShows(pid, s.id))
   const of = new Map(list.map(n => [n.id, { sq: lineSqn(n, pid, undefined, shown), home: lineHome(n, pid, undefined, shown), other: lineOtherSqn(n, pid, undefined, shown) }]))
   const nums = new Set<string>()
   for (const m of of.values()) if (m.sq) nums.add(m.sq.num)

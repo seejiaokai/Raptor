@@ -1,5 +1,21 @@
 # The file map — where each source file lives and what it does
 
+5 Dec 26 on `claude/msq-s3-bell-next` (chat A295 — the bell section, [MSQ-S3-BELL], step BL2: Admin → Display,
+"Squadron colours" — his D2639, D2640, D2649, D2652 N2 a–e, D2731 Q1–Q3). **New:** `src/ui/DisplayPanel.tsx` (the
+page: each squadron his bell can show, its number and swatch in its colour; a press opens Colour and Brightness and
+Save; the preview beside or below; Reset and a slid colour at a squadron pick not built — his answers first),
+`src/state/displaycolours.ts` (the one writer — `display.colours`, his own row `settings/sqncol:<pid>`; which
+squadrons Display lists and whether it has a section for him), `src/ui/msq-s3-display.test.tsx` (V39, V40, V41's saved
+half, V42, V43). **Changed:** `src/state/sqncolour.ts` (`SQNCOL_PFX`, `savedColours`; `colourOf` reads his saved colour
+after a preview's; the sliders' maths `hslOfHex`, `hexOfHsl`, `lightRange`, `LIGHT_MAX`), `src/ui/topbits.tsx`
+(`BellPreview`; the bell's number boxes and Show buttons take a preview's colours through `ColourOver`),
+`src/ui/AdminPage.tsx` (`DISPLAY_CAT`, the list for him — Display only where it has a section — and its panel),
+`src/ui/icons.tsx` (`PaletteIcon`), `src/ui/scheduler/15-admin-help.css` (the page's `.dsp-*` rules and the preview),
+`src/state/perms.ts` (the table's `SquadronColours` row, `display.colours`, the gate `sqnColRowViolation` and the
+member section's case), `src/state/people-settings-commit.ts` (`sqncol:` a row), `src/state/people-settings-wire.ts`
+(`DISPLAY_TYPES`), `src/storage/keyowner.ts`, `src/storage/tables.ts` (`SquadronColours`), `src/undo/timeline.ts`
+(`display.colours` no Undo step); `docs/data-model.md` (`SquadronColours`, §11), `docs/data-schema.md` (`sqncol:`).
+
 5 Dec 26 on `claude/msq-s3-bell-next` (chat A283's builder — the bell section, [MSQ-S3-BELL], step BL3: the badge where
 he only views, and another squadron's name in the sign-off boxes and the Signed line — his D2628 C7, C8, D2655 D10,
 D12, D2646, D2638, D3337). **New:** `src/ui/msq-s3-badge-sign.test.tsx` (V27: "Hunter · View only" as plain words and
