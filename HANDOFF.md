@@ -21,61 +21,33 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/msq-s3-bell-next -->
-### CHAT A288 — 5 DEC 26 (Opus 5.5, high) — the bell section's BL3 and BL4: bug-checked (reads, fixes, re-walk, sheet); his answers to V–Y and the join into the batch left
+### CHAT A289 — 5 DEC 26 (Opus 5.5, high) — the bell section's BL3/BL4 closed: D3339 (Help's line) built red first and pictured; its join into the batch on C286's go
 - **Branch:** `claude/msq-s3-bell-next`, pushed, NO upstream (push by explicit refspec only:
-  `git push origin claude/msq-s3-bell-next:claude/msq-s3-bell-next`; never let it track `main`). Worked from its own
-  worktree `.claude/worktrees/a288-bl3-bl4` — the main folder is C286's and 287's (on `claude/coord-286`), never switch
-  it. It holds A283's BL3 `2002a7f94`, BL4 `ba9535430`, the badge fix `eca8e1554`, then this chat's: `b48f6aeef` (the
-  badge's letters: a span took the page's font list, so "VIEW ONLY" drew in other letters than "ADMIN" — SF against
-  Helvetica on his iPhone — and 8px narrower than its drawing; red first in `e2e/msq-s3-badge.spec.ts`), `a2ac511cc`
-  (four questions for his page), `1331cc2ef` (the code reads' fixes, below). **Not yet joined to the batch**
-  (`claude/msq-b1-screens-135`, PR 826): tell C286 before any join. Coordinator: C286.
-- **His rulings (this chat):** his *"112-115 as recommended"* (typed to C286, read at its source) recorded as D3339
-  (V1, Help's words — Look only: [MSQ-S3-BELL], TO BUILD), D3340 (W1), D3341 (X1), D3342 (Y1) — the three readings
-  built are his now (full rows marked, code comments in `engine/publish.ts`, `state/perms.ts` say so); People & accounts
-  page and full rows; D3338 marked SPENT and archived. Next free ruling: ask C286 (after D3342).
-- **Questions on his page** (C286's night page, https://claude.ai/artifact/H5kQeCuLTPG3EcCmk83sjU, cards 112–115 =
-  this chat's V–Y, `raptor-port/docs/mock/2026-12-05-s3-bl3-bl4-questions/cards.md`, pictures beside it): V Help's line
-  ("The schedulers see every report", untrue since D3329; V1 Fable's "…? Only the master admins see your report."); W
-  the D3337 reading (the number by where he is on the day signed for — built); X a Plan holder in the member view keeps
-  the switch back (built); Y a non-master sees only his own reports, a new master admin's bell lights for older unopened
-  ones (built). C286 relays his answers word for word; one that goes against what is built is a ruling first (D3339 on).
-- **The code reads DONE** (each blind, the copy `D:/rr/a283` at `2002a7f94`; saved whole as
-  `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s3-bl3-bl4-code-read-{astra,opus,fable,security}.md`):
-  Astra 3, the fresh Opus 2, the fresh Fable 3, security 0 (3 notes). All reproduced red first and fixed in `1331cc2ef`:
-  (1) the OIL question's held box and its "Later:" words read plain "Hunter" (ui/oilsign.ts holdSaid → signWords);
-  (2) a master admin's own report lit his own bell, and a report arriving while Help stood open was never marked seen
-  (state/reports.ts unseenIds leaves out his own; HelpPage's effect runs on each change) — help.test's five tests that
-  had the master admin file his own as a shortcut now have a member file it, same assertions; (3) signed out, the list
-  gave the default person's reports (reportRows returns none); (4) data-model.md's BugReport row names the server's read
-  rule and the change log's `bug.file` row for the roles step. Help's sentence = question V. Tidiness, filed not fixed:
-  `reports.ts` mints its own id where `engine/newid.ts newId('b')` would do; the textarea's `1000` is `BUG_TEXT_MAX`.
-  Checks on `1331cc2ef`: the touched files' tests 94 + 36 pass; build; code check clean. The full unit suite NOT yet run
-  on it (A283's 1285 files green on `2002a7f94`).
-- **The bug check is DONE but for his answers:** the re-walk (R1–R5) PASS on `1331cc2ef`, R4c held by its unit test
-  (report `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4-reports/rewalk-a288-report.md`; the host opened the
-  deciding pictures); the sheet `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4.md` filled, its `Walk:` line in
-  §14; the walk ledger's row; the full unit suite on `082378b70` under the lock: 1285 files / 20625 passed, 0 failed.
-  Leads filed: [PUBLISH-UNDO-EMPTIES-SIGNS], [PLAN-PRESS-SILENT], [OIL-FOOT-HYPHEN-BREAK], a third door of
-  [SAVEFAIL-SAVED-NOTE] (Logout under `?savefail` is D2594's, with [MSQ-PICK-GUARD]).
-- **JOINED into the batch** on C286's go: `claude/msq-b1-screens-135` fast-forwarded 62b0db193 → `4b6269fbc` (no
-  force), PR 826's run started on it (23 checks pending at the hand-off, none failed) — read its result FIRST; a red
-  check is fixed on `claude/msq-s3-bell-next` and joined again the same way, on C286's word.
-- **Next, in order:** (1) PR 826's run on `4b6269fbc`: green → tell C286; (2) build D3339 red first: Help's line
-  (`raptor-port/src/ui/HelpPage.tsx`) reads "Spotted something wrong, or something that could work better? Only the
-  master admins see your report." — `help.test.tsx` pins the old words; a test naming D3339 holds the new (a Look-only
-  choice is held by a test, D3241); one LOOK picture desktop and phone; (3) tell C286 first, then join to the batch
-  as its own fast-forward on C286's go (explicit refspec, no force, no run of 826 in progress); (4) [MSQ-S3-BELL]'s
-  text is already rewritten — mark D3339 built there; the closing report to C286 (Rulings: D3339–D3342 recorded by A288).
-- **Traps met:** a worktree-isolated chat's helpers lose their shell when they work outside the worktree — start
-  helpers with their work inside it; `sed -i` and a backslash typed into a command are refused by the script guard (use
-  the file tools); the demo's grants start in December while its week is July (set the page clock to 13 Jul 26); port
-  4173 is held by another preview.
-- **Successor: chat A289** (named by C286). **Opening line:** "This is chat A289, continuing chat A288's BL3/BL4
-  work. Check with get_session that you are Opus 5.5, high thinking. git fetch origin; make your own worktree on
-  claude/msq-s3-bell-next (no upstream; push only by explicit refspec; never let it track main; never switch the main
-  folder, it is C286's). Read HANDOFF.md, chat A288's block first, and do its 'Next, in order'. Tell C286 you have
-  started."
+  `git push origin claude/msq-s3-bell-next:claude/msq-s3-bell-next`; never let it track `main`). Worked from the worktree
+  `.claude/worktrees/msq-s3-bell-next-cfd085` (its `raptor-port/node_modules` a junction to the main folder's, through
+  A288's); the main folder is C286's, never switch it. It holds A283's BL3 `2002a7f94`, BL4 `ba9535430`, A288's badge
+  fix, read fixes and records, then A289's `b688ac133` (D3339). Coordinator: C286.
+- **Done this chat:** (1) PR 826's run on `4b6269fbc` (A288's join) read: every check green — told C286. (2) **D3339 BUILT**
+  red first: Help's line above the bug-report form reads "Spotted something wrong, or something that could work better?
+  Only the master admins see your report." (`raptor-port/src/ui/HelpPage.tsx`; `help.test.tsx` held the old words and now
+  names D3339); the comment in `ui/html.ts` and `ui-contracts.md`, which quoted the old line, brought true. Tier NONE
+  (words only) with the LOOK pictures A288 named: desktop and phone, member and master admin, the line inside its card
+  (`raptor-port/docs/img/handpass/2026-12-05-a289-d3339-look/`, script `scripts/handpass/a289/a289-help-look.mjs`, 4 PASS, 0
+  errors); the sheet `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4.md` §15; [MSQ-S3-BELL] and D3339's full row marked
+  built. Checks: the two Help test files 36/36, build, code check, docsize, rulecheck — all pass. The full unit suite not
+  run on it (a words change; GitHub's run of PR 826 is the full check once joined).
+- **The join:** asked C286's go to fast-forward `claude/msq-b1-screens-135` (PR 826) to this branch's tip — the batch is an
+  ancestor, so a plain fast-forward, no force, no run in progress. Read PR 826's run after it; a red check is fixed here
+  and joined again the same way, on C286's word. If this line still says "asked", the join has NOT happened: check
+  `git log -1 origin/claude/msq-b1-screens-135` before doing anything.
+- **His rulings:** D3339–D3342 recorded by A288 (D3340–D3342 the readings built, his now); none new from A289.
+- **Left of [MSQ-S3-BELL]:** BL2 (Admin → Display, its unsaved-colour piece waiting on the one question the census §3
+  names) and BL5 (the browser tests and drawing checks, the bell's part list owed first) — the item's text in
+  `OUTSTANDING.md`. Leads A288 filed: [PUBLISH-UNDO-EMPTIES-SIGNS], [PLAN-PRESS-SILENT], [OIL-FOOT-HYPHEN-BREAK],
+  [SAVEFAIL-SAVED-NOTE]'s third door.
+- **Traps met:** a background `npm run lint:changed` here takes about five minutes (it reads every file changed against
+  `main`); the walk library `scripts/handpass/a283/a283-lib.mjs` serves a built folder inside the test browser
+  (`--dist <folder>`), so no preview port is needed — 4173 and 4191 are held by other chats.
 <!-- /now -->
 <!-- now:claude/msq-b1-rest-282 -->
 ### CHAT A282 — THE NIGHT OF 5 DEC 26 (Fable 5.2, high; `/overnight 12`, his message names the work; started 00:44 MPST) — the multi-squadron batch's overnight builder: CLOSED 06:35: the census done, two jobs built and their one FULL check closed, the questions on his page, nothing merged — a handoff; verify before use
