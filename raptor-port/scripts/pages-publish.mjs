@@ -134,12 +134,14 @@ export function publish({ remote, slot, dist, remove = false, close = false, mes
    everything after the checked commit is notes (the same app). A newer app commit waits for its own run; a re-run of
    an older check (main has moved past it, or the two diverged) publishes nothing; GitHub lists at most 300 files, so a
    list that long is never read as notes only. */
+const TREE_ID = /^[0-9a-f]{40}$/
 export function mainLinkGo({ runSha, tipSha, compare, runTree = '', tipTree = '' }) {
   if (!runSha || !tipSha) return { go: false, why: 'no main commit whose checks passed' }
   if (runSha === tipSha) return { go: true, sha: tipSha }
   /* the same contents (git's tree id) as the checked commit, main moved on past it: notes changed and changed back
      leave GitHub's comparison empty, which alone is never read as notes only (Astra's re-read, chat 294) */
-  if (runTree && runTree === tipTree && compare && compare.status === 'ahead') return { go: true, sha: tipSha }
+  /* only a real tree id counts: a failed lookup can leave GitHub's error text, the same on both sides (chat 294) */
+  if (TREE_ID.test(runTree) && runTree === tipTree && compare && compare.status === 'ahead') return { go: true, sha: tipSha }
   /* a rename is read by its old name too: a code file moved into a notes path is still an app change (chat 294) */
   const files = ((compare && compare.files) || []).flatMap(f => [f.filename, f.previous_filename].filter(Boolean))
   if (!compare || compare.status !== 'ahead') return { go: false, why: 'main is not ahead of the checked commit' }

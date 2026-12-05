@@ -163,6 +163,55 @@ test('the main link: the checked commit, or main\'s newest when only notes came 
   assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', []), runTree: T, tipTree: 'd'.repeat(40) }).go, false)
   assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('behind', []), runTree: T, tipTree: T }).go, false)
   assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', []), runTree: '', tipTree: '' }).go, false)
+  /* two failed lookups leave the same error text on both sides — never "the same contents" (chat 294's second
+     re-read, Opus F1: gh prints the error body to stdout and skips its -q filter) */
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', ['raptor-port/src/main.tsx']), runTree: GH_ERR, tipTree: GH_ERR }).go, false)
+})
+
+const GH_ERR = '{"message":"Not Found","documentation_url":"https://docs.github.com/rest/git/commits#get-a-commit-object","status":"404"}'
+
+/* The main-link step's own lines, run in bash with a stand-in `gh` that answers the comparison with an app change and
+   fails both tree lookups as gh does: the step must not write go=true (chat 294's second re-read, Opus F1 — the
+   reader's test, kept). */
+test('pages.yml: the main-link step does not publish an app change when the tree lookups fail', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const repo = join(here, '..', '..')
+  const yml = readFileSync(join(repo, '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  const start = yml.indexOf('        run: |\n', yml.indexOf('id: newest')) + '        run: |\n'.length
+  const end = yml.indexOf("      - if: steps.newest.outputs.go == 'true'")
+  const body = yml.slice(start, end).split('\n').map(l => l.replace(/^ {10}/, '')).join('\n')
+  const A = 'a'.repeat(40), B = 'b'.repeat(40)
+  const dir = mkdtempSync(join(tmpdir(), 'pages-main-step-'))
+  try {
+    writeFileSync(join(dir, 'gh'), [
+      '#!/usr/bin/env bash',
+      'case "$2" in',
+      `  */commits/main) echo ${B};;`,
+      `  */compare/*) echo '{"status":"ahead","files":[{"filename":"raptor-port/src/main.tsx"}]}';;`,
+      `  */git/commits/*) echo '${GH_ERR}'; echo 'gh: Not Found (HTTP 404)' >&2; exit 1;;`,
+      `  */actions/workflows/*) echo ${A};;`,
+      'esac', ''].join('\n'), { mode: 0o755 })
+    const out = join(dir, 'out.txt'); writeFileSync(out, '')
+    const script = join(dir, 'step.sh'); writeFileSync(script, body)
+    const binDir = dir.replace(/\\/g, '/').replace(/^([A-Za-z]):/, (_, d) => '/' + d.toLowerCase())
+    execFileSync('bash', [script], {
+      cwd: repo,
+      env: { ...process.env, PATH: binDir + ':' + process.env.PATH, TOKEN: 'x', REPO: 'o/r', SHA: A, GITHUB_OUTPUT: out },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
+    assert.doesNotMatch(readFileSync(out, 'utf8'), /go=true/)
+    assert.match(readFileSync(out, 'utf8'), /go=false/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+/* A reopened pull request takes its closing note down before it installs and builds, so no other preview's clean-up
+   reads it as closed meanwhile — or for good if the build fails (chat 294's second re-read, Opus F2). */
+test('pages.yml: a reopened pull request takes its closing note down first', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  const preview = yml.slice(yml.indexOf('\n  preview:'), yml.indexOf('\n  remove-preview:'))
+  const early = preview.slice(0, preview.indexOf('npm ci'))
+  assert.match(early, /if: github\.event\.action == 'reopened'[\s\S]*pages-publish\.mjs --slot "pr-\$PR" --remove/)
 })
 
 /* A CLOSED pull request leaves one note in its place, pr/<n>/closed.txt — the only answer a preview's clean-up reads

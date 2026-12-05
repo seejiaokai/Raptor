@@ -82,8 +82,9 @@ jobs:
             if [ -n "$1" ] && [ "$1" != "$tip" ]; then
               cmp=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/compare/$1...$tip" || true)
               # the two commits' whole contents: the same means the same build (notes changed and changed back)
-              rt=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/git/commits/$1" -q .tree.sha || true)
-              tt=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/git/commits/$tip" -q .tree.sha || true)
+              # a failed lookup prints GitHub's error text, not nothing: kept only on success (chat 294's second re-read)
+              rt=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/git/commits/$1" -q .tree.sha 2>/dev/null) || rt=''
+              tt=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/git/commits/$tip" -q .tree.sha 2>/dev/null) || tt=''
             fi
             printf '%s' "$cmp" | RUN_SHA="$1" TIP_SHA="$tip" RUN_TREE="$rt" TIP_TREE="$tt" node raptor-port/scripts/pages-publish.mjs --main-go
           }
@@ -172,6 +173,19 @@ jobs:
         run: |
           set -euo pipefail
           git diff --no-renames --name-only HEAD~1 HEAD | node raptor-port/scripts/ci/checks-passed.mjs changes
+      # a reopened pull request: its closing note goes before anything else, so no other preview's clean-up reads it as
+      # closed while this one rebuilds — or for good, if the build fails (chat 294's second re-read)
+      - if: github.event.action == 'reopened'
+        name: Take the closing note down
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --remove \
+            --remote "https://github.com/$REPO.git" --message "Pull request $PR reopened: its closing note taken down"
       - if: steps.c.outputs.code == 'true'
         uses: actions/setup-node@v4
         with:
