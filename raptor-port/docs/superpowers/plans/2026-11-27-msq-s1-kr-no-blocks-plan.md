@@ -518,7 +518,14 @@ Q-A, Q-B, Q-B2, Q-D, Q-G; round two the rest** (Q-C and Q-J fall away if Q-A is 
   "Edit details").
 - **Round two gains, from that read:** Keep typing with the form scrolled out of sight — bring it into view (Fable's
   recommendation, as Undo moves only to what is out of view) or leave the screen (L5, drawn first, keyboard up);
-  "Keep typing" against the Input window's own "Keep editing", one family (W4 — his words, a note for him only). Build
+  "Keep typing" against the Input window's own "Keep editing", one family (W4 — his words, a note for him only); and,
+  from the cards' own Fable read (`../briefs/2026-12-05-msq-guard-g1-cards-fable.md`, his call, 5 Dec 26): ✕ and Escape
+  on any window with two boxes filled — ask the same? (Fable: yes, Cancel alone never asking); the Input window's two
+  questions (its own ✕ asks at ONE change, D1622; a pick at TWO); Q-C's pair of forms must be two that can really be
+  open at once; what a change he did not press (midnight, another admin) does to a half-filled window. Card 121 names
+  D2176 (17 Nov 26, the OIL award editor drops its change on a click outside) as a rule A narrows — the award editor
+  counted, one rule. The fold carries the reading "a box the app fills itself (a new leave war's Name, D2158) is not
+  counted". Build
   notes, told not asked: where the pressed row is the menu's last, the 9px is measured from the menu's foot (L2); the card
   at Undo, a page change, the bell and the ☰ menu is drawn before those doors are built (P7).
 - **Q-E Log out.** *Example:* "Add a person" half typed, he presses Log out. *Recommended:* it asks too; the card comes
