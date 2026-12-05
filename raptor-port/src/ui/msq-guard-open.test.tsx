@@ -28,8 +28,8 @@ import { setStorageKept } from './savestatus-source'
 import { watchSaves } from '../storage/savewait'
 import { _resetFloatWins } from './winorder'
 import { UNIT } from '../engine/unitview'
-import { GUARD_ROWS, whatIsOpen, closeShown, guardAsk, guardCloseShown, rowRefuses, workOn, type GuardRow } from './guard'
-import { setGuardAsk, setGuardClose } from '../state/guard'
+import { GUARD_ROWS, whatIsOpen, closeShown, guardAsk, guardCloseShown, guardCloseOpen, rowRefuses, workOn, type GuardRow } from './guard'
+import { setGuardAsk, setGuardClose, setGuardCloseOpen } from '../state/guard'
 import { DAYSWIN, INPSET, SANSSET } from './pops'
 import { LGEDIT, setLgEdit } from '../state/auth'
 import { switchRoleViewRaw } from '../state/store'
@@ -778,6 +778,9 @@ describe('A15 (pin — nothing closes yet) — nothing closes at a change he did
   it('pin: ALL AVAIL, Insights, a SANS day and the Leave War\'s day panel open, then his move at midnight, then a right ended: closeShown never called; ALL AVAIL closes and Insights stays, as K0 pinned (P18)', async () => {
     const shut = vi.fn(guardCloseShown)
     setGuardClose(shut)
+    /* (and the closing step every door runs since step KR-4 — closeShown() above has no caller left; put back by guardTeardown) */
+    const shutAll = vi.fn(guardCloseOpen)
+    setGuardCloseOpen(shutAll)
     signInAs('saber'); expect(moveMan(PID.hunter, third.u150).ok).toBe(true)
     await app('hunter')
     await goLeaveWar(); await doing(() => openDayPanel('2026-07-15'))
@@ -790,6 +793,7 @@ describe('A15 (pin — nothing closes yet) — nothing closes at a change he did
     signInAs('saber'); expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull(); signInAs('hunter')
     await doing(() => {})
     expect(shut).not.toHaveBeenCalled()
+    expect(shutAll, 'nor closeOpen (step KR-4)').not.toHaveBeenCalled()
   })
 })
 
@@ -958,6 +962,9 @@ describe('A14 and A15 (pins — no door asks or closes yet) — the Tracker\'s h
   it('pin: an event\'s details (the ⓘ bubble) up, then his own move at midnight, then a right ended: closeShown never called', async () => {
     const shut = vi.fn(guardCloseShown)
     setGuardClose(shut)
+    /* (and the closing step every door runs since step KR-4 — closeShown() above has no caller left; put back by guardTeardown) */
+    const shutAll = vi.fn(guardCloseOpen)
+    setGuardCloseOpen(shutAll)
     signInAs('saber'); expect(moveMan(PID.hunter, third.u150).ok).toBe(true)
     await app('hunter')
     await goTracker()
@@ -967,6 +974,7 @@ describe('A14 and A15 (pins — no door asks or closes yet) — the Tracker\'s h
     signInAs('saber'); expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } })).toBeNull(); signInAs('hunter')
     await doing(() => {})
     expect(shut).not.toHaveBeenCalled()
+    expect(shutAll, 'nor closeOpen (step KR-4)').not.toHaveBeenCalled()
   })
 })
 

@@ -10,8 +10,9 @@
    Tracker's question as such a door asks it, the wait for a save the closing started, the guard refusing only "Not saved"
    for a door in NO_BLOCK_DOORS (empty as shipped), and the entry checker re-pointed for such a door — with no door calling
    them yet, so nothing a person sees changes. Where a whole door is needed the test presses one made of those pieces in
-   the plan's order (test-support/msq-guard-closeopen-kit.ts krDoor, the shape KR-3 gives the pick), with 'pick' put in
-   NO_BLOCK_DOORS by the test only.
+   the plan's order (test-support/msq-guard-closeopen-kit.ts krDoor, the shape KR-3 gives the pick).
+   SINCE STEP KR-4 (6 Dec 26) every door is converted and the set is gone: the guard refuses only "Not saved" for any
+   door, and the entry checker asks of every entry that the old work be closed — the tests below re-pointed so.
 
    The world: three squadrons (test-support/msq-world.ts withThird). Hunter is 142's admin with Plan of 149; Saber the
    master admin. Wed 15 Jul 26. */
@@ -29,7 +30,7 @@ import { setCxt, setSortAll } from './board'
 import { holdNow } from '../state/typing-hold'
 import { enterSquadron } from '../state/store'
 import { refuse, refusalAt, closeShown, setWarSheetsProbe, closingForDoor } from '../state/guard'
-import { whatIsOpen, NO_BLOCK_DOORS, GUARD_LEADS, GUARD_ENDINGS } from './guard'
+import { whatIsOpen, GUARD_LEADS, GUARD_ENDINGS } from './guard'
 import { getState as lwState, worldUnit } from '../leavewar/state/store'
 import { trackerAsking, trackerSwitchAskAtDoor } from '../tracker/role.js'
 import * as FMT from '../tracker/app/fileFormat.js'
@@ -41,13 +42,13 @@ import {
 } from '../test-support/msq-guard-testkit'
 import { WORDS, windowWithWords, wordsGone, toastCount, toastsSince, noNote } from '../test-support/msq-guard-drops-kit'
 import { everyStore, storeChanges } from '../test-support/msq-guard-closers-kit'
-import { noBlock, noBlockClear, closeAll, pressDoor, templateTyped, templateTypedAndWatched } from '../test-support/msq-guard-closeopen-kit'
+import { closeAll, pressDoor, templateTyped, templateTypedAndWatched, unwatchTemplates } from '../test-support/msq-guard-closeopen-kit'
 import { watchSaves } from '../storage/savewait'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
 afterEach(async () => {
-  noBlockClear()
+  await unwatchTemplates()
   setCxt(null); setSortAll(null)
   await guardTeardown()
   saver.status = 'idle'
@@ -170,7 +171,6 @@ async function planOnMonday(): Promise<string[]> {
 }
 describe('6a — the focused box is left while the old squadron is in view, so it saves into its own squadron (D2838)', () => {
   it('Duty templates, "0730" typed in a Start box still focused, the door to 149: through; 142\'s template 07:30, 149\'s untouched, no note', async () => {
-    noBlock('pick')
     await templateTyped()
     const was149 = JSON.stringify(unitSetting('u149', 'dutytpl', null))
     const t0 = toastCount()
@@ -181,7 +181,6 @@ describe('6a — the focused box is left while the old squadron is in view, so i
     noNote(t0)
   })
   it('a plan\'s name half typed and focused, the door to 149: through; 142\'s plan renamed, 149 holds no plan of that name', async () => {
-    noBlock('pick')
     await planOnMonday()
     const box = $('#draftsModal .tpl-name') as HTMLInputElement
     await act(async () => { box.focus(); fireEvent.change(box, { target: { value: 'Wet weather' } }) })
@@ -203,7 +202,6 @@ describe('6a — the focused box is left while the old squadron is in view, so i
     expect([DRAFTSEDIT, dayDrafts(0).map((x: any) => x.name)], 'closed, the names as they were').toEqual([null, names])
   })
   it('Logic\'s Crew rest, "13h" just typed (still waiting its beat), the door to 149: 142 holds 13h, 149 12h, the mode ended', async () => {
-    noBlock('pick')
     await app('hunter')
     await doing(() => setPage('logic'))
     await press($('#lgEdit'), 'Logic\'s ✎ Edit')
@@ -236,7 +234,6 @@ describe('6a — the focused box is left while the old squadron is in view, so i
 /* ================= 6c / 6d — the Leave War loop, and nothing left behind ================= */
 describe('6c and 6d — the Leave War\'s sheets closed one at a time; a stuck one stops the door; nothing open or held after (D2825)', () => {
   it('a sheet whose close leaves it on the list (planted): closeOpen() answers false, and the door does not enter; what it closed stays closed', async () => {
-    noBlock('pick')
     await app('hunter')
     await doing(() => setPage('inputs'))
     await windowWithWords(ownInput())
@@ -252,7 +249,6 @@ describe('6c and 6d — the Leave War\'s sheets closed one at a time; a stuck on
     } finally { setWarSheetsProbe(was) }
   })
   it('Hunter (Plan of 149) with a person\'s window open on his Leave War: straight after closeOpen(), in the same turn, nothing is open and the war holds nothing; the door then enters 149\'s war', async () => {
-    noBlock('pick')
     await app('hunter')
     await goLeaveWar()
     await press(document.querySelector(`[data-testid^="person-"]:not([data-testid="person-window"])`), 'a name on the grid')
@@ -377,7 +373,6 @@ describe('3b and 4 — a Tracker box ended before the question; a question stand
 /* ================= 7 — a save the closing started ================= */
 describe('7 — a save the closing started is waited for with the doors\' one wait (D2838, D2627 A9)', () => {
   it('it lands: the door waits — 142 still in view, the window already closed — then enters 149', async () => {
-    noBlock('pick')
     const s = await templateTypedAndWatched()
     await pressDoor('u149')
     expect(s.sent.length + (s.pm.status === 'unsaved' ? 1 : 0), 'the premise: the closing started a save').toBeGreaterThan(0)
@@ -387,7 +382,6 @@ describe('7 — a save the closing started is waited for with the doors\' one wa
     expect(note(), 'no note').toBe('')
   })
   it('it fails: refused with the Retry note, 142 still in view, what was closed stays closed (D2838, D2594)', async () => {
-    noBlock('pick')
     const s = await templateTypedAndWatched()
     await pressDoor('u149')
     await s.answer(false)
@@ -396,7 +390,6 @@ describe('7 — a save the closing started is waited for with the doors\' one wa
     expect(TPLEDIT, 'the window stays closed').toBe(false)
   })
   it('a press during that wait (a pointer-down elsewhere): the door dropped — nothing entered, nothing said; the window stays closed', async () => {
-    noBlock('pick')
     const s = await templateTypedAndWatched()
     await pressDoor('u149')
     await act(async () => { fireEvent.pointerDown(document.body) })
@@ -405,40 +398,38 @@ describe('7 — a save the closing started is waited for with the doors\' one wa
   })
 })
 
-/* ================= guardAsk and NO_BLOCK_DOORS ================= */
-describe('guardAsk — a door in NO_BLOCK_DOORS is refused for "Not saved" only (D2825, D2594)', () => {
-  it('NO_BLOCK_DOORS ships with the pick and the two switch doors, and no other (KR-3; the bell\'s, the page\'s, the OIL list\'s and the Undo\'s doors join at KR-4)', () => {
-    expect([...NO_BLOCK_DOORS].sort()).toEqual(['pick', 'toAdmin', 'toMember'])
-  })
-  it('the Input window open: the bell\'s line (put in the set by this test) is not refused; the lit bell (not in it) still is', async () => {
-    noBlock('line')
+/* ================= guardAsk — "Not saved" alone (NO_BLOCK_DOORS went at step KR-4) ================= */
+describe('guardAsk — every door is refused for "Not saved" only (D2825, D2594; since step KR-4)', () => {
+  it('the Input window open: neither the bell\'s line nor the lit bell is refused for the window (step KR-4)', async () => {
     await app('hunter')
     await doing(() => setPage('inputs'))
     await windowWithWords(ownInput())
     expect(refusalAt('line', 'u149', { line: 'n1' }), 'the line: not refused').toBeNull()
-    expect(refusalAt('bell', 'u149'), 'the lit bell: refused for the window').toMatchObject({ reason: 'window', id: 'inputedit' })
+    expect(refusalAt('bell', 'u149'), 'the lit bell: not refused').toBeNull()
   })
-  it('"Not saved" with the Input window open: the pick in the set is refused for the change not saved, not the window', async () => {
-    noBlock('pick')
+  it('"Not saved" with the Input window open: the pick is refused for the change not saved, not the window', async () => {
     await app('hunter')
     await doing(() => setPage('inputs'))
     await windowWithWords(ownInput())
     saver.status = 'failed'; await doing(() => watchSaves(saver as any))
     expect(refusalAt('pick', 'u149'), 'refused for "Not saved"').toEqual({ reason: 'unsaved', id: 'unsaved', where: 'any' })
   })
-  it('(the control, passes on the old code too) with the set as shipped the bell\'s line is refused for the Input window, as before (a KR-4 door)', async () => {
+  it('"Not saved" with the Input window open: the bell\'s line and the lit bell are both refused for the change not saved, not the window (step KR-4)', async () => {
     await app('hunter')
     await doing(() => setPage('inputs'))
     await windowWithWords(ownInput())
-    expect(refusalAt('line', 'u149', { line: 'n1' })).toMatchObject({ reason: 'window', id: 'inputedit' })
+    saver.status = 'failed'; await doing(() => watchSaves(saver as any))
+    const unsaved = { reason: 'unsaved', id: 'unsaved', where: 'any' }
+    expect(refusalAt('line', 'u149', { line: 'n1' }), 'the line').toEqual(unsaved)
+    expect(refusalAt('bell', 'u149'), 'the lit bell').toEqual(unsaved)
   })
 })
 
 /* ================= the entry checker re-pointed (§7) ================= */
-describe('the entry checker — for a door in NO_BLOCK_DOORS the old work must be closed before the entry (the plan §7)', () => {
-  it('its own rule: a converted door\'s entry with a row still open fails, whatever the guard\'s refusal says; with nothing open it passes; another door keeps the old check', () => {
+describe('the entry checker — for every door the old work must be closed before the entry (the plan §7; every door since step KR-4)', () => {
+  it('its own rule: an entry with a row still open fails, whatever the guard\'s refusal says; with nothing open it passes — the switch\'s door as the pick\'s (step KR-4: no door keeps the old check)', () => {
     let open: string | null = 'inputedit'
-    const c = makeEntryChecker({ ask: () => null, openRows: () => [], noBlock: d => d === 'pick', open: () => open })
+    const c = makeEntryChecker({ openRows: () => [], open: () => open })
     c.hooks.leave('pick', 'u149', {})
     expect(() => c.hooks.entry('enter', 'u149'), 'a window still open').toThrow(/"inputedit" still open/)
     open = null
@@ -446,10 +437,9 @@ describe('the entry checker — for a door in NO_BLOCK_DOORS the old work must b
     expect(() => c.hooks.entry('enter', 'u149'), 'nothing open').not.toThrow()
     open = 'inputedit'
     c.hooks.leave('toMember', '', {})
-    expect(() => c.hooks.entry('switch', 'member'), 'another door: the guard\'s answer (null) decides').not.toThrow()
+    expect(() => c.hooks.entry('switch', 'member'), 'the switch: a window still open').toThrow(/"inputedit" still open/)
   })
-  it('installed: the pick in the set, the Input window open, an entry made without the closing step — failed by name', async () => {
-    noBlock('pick')
+  it('installed: the pick, the Input window open, an entry made without the closing step — failed by name', async () => {
     await app('hunter')
     await doing(() => setPage('inputs'))
     await windowWithWords(ownInput())
@@ -462,7 +452,6 @@ describe('the entry checker — for a door in NO_BLOCK_DOORS the old work must b
     expect(thrown).toMatch(/\[entry-checker\].*"inputedit" still open/)
   })
   it('installed: the same press through the whole door (the closing step first) passes the checker', async () => {
-    noBlock('pick')
     await app('hunter')
     await doing(() => setPage('inputs'))
     await windowWithWords(ownInput())

@@ -29,7 +29,7 @@ import {
 } from '../undo'
 import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, outOfBandWords } from '../undo/timeline'
 import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
-import { refuse, saidNote, UNSAID, closeShown } from './guard'
+import { refuse, saidNote, UNSAID, closeOpen } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
 import type { Change } from '../command'
 import { deriveActor } from '../command'
@@ -634,8 +634,8 @@ export const _snapView = (e: UndoEntry, d: 'undo' | 'redo'): void => snapView(e,
      squadron" while that squadron is picked (pressed, P4 1c);
    - row 13: the step's landing (landingOf) is a page the squadron in view does not offer, so the landing enters his own
      squadron to show it (store.ts landOnOfferedPage) — read exactly as snapView reads it.
-   Then the guard is asked as a door: refused while a window that counts is open, a row or form holds a change or a save
-   has failed — and only then; with nothing open the step goes on as today. Refused, the seam says the note under the Undo
+   Then the guard is asked as a door: since his D2825 (step KR-4) refused only while a save has failed ("Not saved") —
+   an open window, row or form no longer refuses; with no failed save the step goes on. Refused, the seam says the note under the Undo
    button and the reason handed back is the words said (UNSAID for a Redo, whose ending is not his yet — the K8 report),
    so the engine that pressed it says nothing more (ui/topstate.ts). The squadron it would enter: his own, today. With this
    ask ahead of the step, stepPage's own refusal is no longer reached from an Undo or Redo (the state cannot change between
@@ -649,7 +649,12 @@ export const _snapView = (e: UndoEntry, d: 'undo' | 'redo'): void => snapView(e,
    Undo takes is already chosen ("+ New squadron"), so the value's step is never the one taken back. Left out, the value
    landed on 142's rules a beat after the Undo. Row 13 closes nothing here: its landing enters his own squadron through the
    page door's landing, which closes the windows itself after the Tracker's question (store.ts landOwn), so a Stay there
-   still closes nothing. */
+   still closes nothing.
+   SINCE STEP KR-4 (his D2825; the KR plan §5, §14 risk 7) row 21 closes EVERYTHING open, each by its own way out
+   (guard.ts closeOpen — closeShown()'s place), the window it was pressed in included: an Undo is pressed from the top
+   bar, inside no window. This hook is synchronous, so it takes only the plan's steps 2 (the refusal above), 6 (the
+   closing) and the step; no Tracker question and no wait for a save (§14 risk 7 — the walk's to look at). A closing that
+   could not close the Leave War's sheets (a fault, never a wait) refuses the step, silently (UNSAID): nothing written. */
 function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null {
   const changes = dir === 'undo' ? entry.inverse : entry.forward
   const row = UNIT_PFX + UNIT
@@ -659,7 +664,7 @@ function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null 
   const awayToLand = !!land && !!land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE) && !pageOffered(land.primary)
   if (!takesUnit && !awayToLand) return null
   if (refuse(dir, myUnit(todayIso()), { from: 'bar' })) return saidNote() ?? UNSAID
-  if (takesUnit) closeShown()
+  if (takesUnit && !closeOpen()) return UNSAID
   return null
 }
 /** tests only — the hook, asked of a made-up step */

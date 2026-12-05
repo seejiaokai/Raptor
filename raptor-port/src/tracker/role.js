@@ -105,7 +105,8 @@ export function trackerSwitchAsk(to, back = false) {
      asking its own; so the flag that says the question is up is never cleared under the new question (the plan's
      reading R5).
    Resolves as trackerSwitchAsk does: null — nothing to ask; else a promise, true to go on. Since KR-3 the pick (state/pick.ts, behind its movesTrackerAway gate) and the
-   view switch both ways (state/store.ts switchFrom) call it; the bell's door joins at KR-4. */
+   view switch both ways (state/store.ts switchFrom) call it; since KR-4 the bell's door (state/belltap.ts enterForLine,
+   through state/pick.ts trackerAtDoor) and the landing (state/store.ts landOwn) do too. */
 let stayFn = null
 export function onTrackerStay(f) { stayFn = typeof f === 'function' ? f : null }
 /** @param {string} to @param {boolean} [back] @returns {Promise<boolean> | null} */

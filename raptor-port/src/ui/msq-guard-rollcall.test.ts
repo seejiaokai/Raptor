@@ -700,8 +700,9 @@ export function viewSetPageReaches(rel: string, raw: string): string[] {
 
 type DoorKind = 'last' | 'then' | 'answer' | 'asks first'
 /* every call of the page door outside state/store.ts, as built (the plan §4.5's table — sixteen calls of setPage and the
-   holiday line's ownSquadronFirst; since K7b fifteen, snapView's call moved to the Undo's own stepPage). `at` — words of the call's own line that find it; `fn` — for 'asks first', the
-   function that sets a mark before the page and must ask first */
+   holiday line's ownSquadronFirst; since K7b fifteen, snapView's call moved to the Undo's own stepPage). `at` — words of the call's own line that find it; `fn` — the
+   function that must ask first (for 'asks first', the one that sets a mark before the page; since KR-4 also a 'then' call
+   whose function asked first before it moved its marks onto the then) */
 const DOOR_CENSUS: { file: string; at: string; kind: DoorKind; fn?: string; why: string }[] = [
   { file: 'ui/Shell.tsx', at: 'const nav = (p: string) => { setPage(p)', kind: 'last', why: 'a tab: only the pages the squadron in view offers are drawn (row 14)' },
   { file: 'ui/Drawer.tsx', at: 'const go = () => { setPage(p)', kind: 'last', why: 'a ☰ page: only offered pages are drawn; the menu closed after' },
@@ -715,10 +716,12 @@ const DOOR_CENSUS: { file: string; at: string; kind: DoorKind; fn?: string; why:
   { file: 'ui/topstate.ts', at: "setPage('inputs', opts, waited =>", kind: 'then', why: 'openInputOnPage: the Input window opens on the door\'s then' },
   { file: 'leavewar/sync.ts', at: "setPage('inputs', {}, () =>", kind: 'then', why: 'openInputWindow: the clash note\'s window on the door\'s then' },
   { file: 'ui/topstate.ts', at: "ownSquadronFirst({ door: 'line', ...o }, () =>", kind: 'then', why: 'a holiday\'s line: the OIL list once his own squadron is in view' },
-  { file: 'ui/topstate.ts', at: "setPage('inputs', { door: 'line', ...o })", kind: 'asks first', fn: 'openNotice', why: 'his SANS reminder: the tab, month and day set before the page — openNotice asks first' },
-  { file: 'ui/adminopen.ts', at: "setPage('admin')", kind: 'asks first', fn: 'openAdminUsers', why: 'the Users intent set before the page' },
-  { file: 'leavewar/sync.ts', at: "askRing({ personId: onGrid ? pid : '', date: iso }); setPage('leavewar')", kind: 'asks first', fn: 'openWarAt', why: 'the war selected, Approvals and Balances put away, the ring asked for before the page' },
-  { file: 'leavewar/sync.ts', at: "if (CURPAGE !== 'leavewar') setPage('leavewar')", kind: 'asks first', fn: 'openNewPeriod', why: 'the new-period ask left before the page' },
+  /* (step KR-4 — the Fable check of its brief, F2: the page door can stop after its ask passed, so these four set what they
+     set on the door's then, no longer before the page; each still asks first — `fn`, checked as before) */
+  { file: 'ui/topstate.ts', at: "setPage('inputs', { door: 'line', ...o }, () =>", kind: 'then', fn: 'openNotice', why: 'his SANS reminder: the line read, the list closed, the tab, month and day set on the door\'s then — openNotice asks first' },
+  { file: 'ui/adminopen.ts', at: "setPage('admin', {}, () =>", kind: 'then', fn: 'openAdminUsers', why: 'the Users intent (and the caller\'s marks) on the door\'s then' },
+  { file: 'leavewar/sync.ts', at: "setPage('leavewar', {}, () => { go()", kind: 'then', fn: 'openWarAt', why: 'the war selected, Approvals and Balances put away, the ring asked for, on the door\'s then' },
+  { file: 'leavewar/sync.ts', at: "setPage('leavewar', {}, () => { askNewWar", kind: 'then', fn: 'openNewPeriod', why: 'the new-period ask left on the door\'s then' },
   /* (K7b: snapView asks the Undo's own door, stepPage — the same question, the page set with no notify of its own, so the
      landing enters his own squadron on the step's own notify, after its writes; still an 'answer', its then only on went) */
   { file: 'state/undo-wire.ts', at: "stepPage(land.primary) !== 'went'", kind: 'answer', why: 'snapView: the landing\'s then only on went (row 13 — no road reaches it); the step\'s own door, so the landing comes after the step\'s writes (K7b)' },
@@ -762,7 +765,7 @@ function censusProblems(files: Record<string, string>): string[] {
     const after = line.slice(line.indexOf(c.at) + c.at.length)
     if (c.kind === 'then' && !/=>/.test(c.at + after)) out.push(`${c.file}: "${c.at}" hands the door no then`)
     if (c.kind === 'answer' && !/(!==|===)\s*'went'/.test(line)) out.push(`${c.file}: "${c.at}" does not test the door's answer`)
-    if (c.kind === 'asks first') {
+    if (c.fn) {
       const body = fnBody(uncomment(files[c.file] ?? ''), c.fn!)
       if (!body) { out.push(`${c.file}: no function ${c.fn}`); continue }
       if (c.fn === 'openNotice') {
@@ -814,7 +817,7 @@ describe('R5 (c) — every call of the page door, with its kind (the plan §4.5\
   })
   it('the bell\'s access request asks the page door before Admin → Users opens and before its toast', () => {
     const body = fnBody(uncomment(read('state/belltap.ts')), 'openBellRequest')!
-    const ask = body.search(/ownPageRefused\('admin', 'bell'/), open = body.search(/\bopen\(\)/)
+    const ask = body.search(/ownPageRefused\('admin', 'bell'/), open = body.search(/\bopen\(/)
     expect(ask > -1 && ask < open).toBe(true)
   })
   it('the scan catches a planted caller, a then dropped, an answer not tested and an ask-first line gone', () => {
@@ -825,7 +828,7 @@ describe('R5 (c) — every call of the page door, with its kind (the plan §4.5\
     const noAnswer = files['state/undo-wire.ts']!.split("stepPage(land.primary) !== 'went'").join("stepPage(land.primary) !== 'gone'")
     expect(censusProblems({ ...files, 'state/undo-wire.ts': noAnswer }).length).toBeGreaterThan(0)
     const noAsk = files['ui/adminopen.ts']!.split("if (ownPageRefused('admin')) return").join('')
-    expect(censusProblems({ ...files, 'ui/adminopen.ts': noAsk })).toEqual(['ui/adminopen.ts: openAdminUsers\'s first statement is not its ownPageRefused line ("requestAdminUsers(!!opts.newPerson, opts.person)")'])
+    expect(censusProblems({ ...files, 'ui/adminopen.ts': noAsk })).toEqual(['ui/adminopen.ts: openAdminUsers\'s first statement is not its ownPageRefused line ("setPage(\'admin\', {}, () => {")'])
   })
 })
 
@@ -897,8 +900,9 @@ export function doorCallers(rel: string, raw: string): string[] {
 const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = [
   { file: 'state/pick.ts', fn: 'enterSquadron', line: "enterSquadron(u, holdNow() === 'war', true)", why: 'enterPicked — the pick\'s entry (rows 1, 2)' },
   { file: 'state/belltap.ts', fn: 'enterSquadron', line: "enterSquadron(u, holdNow() === 'war', true)", why: 'enterForLine\'s entry (rows 6, 8, 9b, 15)' },
-  { file: 'state/store.ts', fn: 'enterSquadron', line: "if (!asked) { if (kept) closeShown(); enterSquadron(home, holdNow() === 'war', true); return null }", why: 'the landing, no question asked (rows 7, 9–13, 22)' },
-  { file: 'state/store.ts', fn: 'enterSquadron', line: "enterSquadron(home, holdNow() === 'war', true)", why: 'the landing\'s second ask, after the Tracker\'s question (§4.5)' },
+  /* (step KR-4: the landing's two entries — no question asked, and after the Tracker's question — are one, landThrough's,
+     reached after the Tracker's step, the closing and a save the closing started) */
+  { file: 'state/store.ts', fn: 'enterSquadron', line: "enterSquadron(home, holdNow() === 'war', true)", why: 'the landing (landThrough), asked or not, after the closing (rows 7, 9–13, 22; §4.5; step KR-4)' },
   { file: 'state/store.ts', fn: 'enterSquadron', line: "if (pageUnit('own', iso) !== ownWas) { enterSquadron(UNIT, false, true); markEntryTried() }", why: 'enterRoleView — the switch moving his own pages (rows 3–5)' },
   { file: 'state/store.ts', fn: 'switchRoleInForce', line: "if (!switchRoleInForce(toMember ? 'main' : 'admin')) return false", why: 'switchRoleBody — the view switch\'s body, behind switchRoleView and the raw switch (rows 3–5)' },
   { file: 'ui/Shell.tsx', fn: 'switchRoleView', line: "onClick={() => { void switchRoleView({ from: 'bar' }) }}>{mineCs ? `${mineCs} · ` : ''}{roleWord}</button>", why: 'the role badge (row 3) — the same caller; its words read from roleWord since step BL3 ("View only" where he only views, D2628 C7, D2655 D10)' },
@@ -936,7 +940,10 @@ describe('R5 (a) — the doors are these, and no others (a pin: the list as it s
 
 /* R6 "the checker fires" (§3.4): the entry checker of the test set-ups (src/testing/entry-checker.ts), fed made-up
    squadron changes by press through the real seam — a stand-in guard over a list of open rows, so no window need be drawn
-   (this file mounts no app). The installed checker is put back after each. */
+   (this file mounts no app). The installed checker is put back after each. SINCE STEP KR-4 the checker asks what is
+   still open (its `open`, the stand-in's first row outside the leave's skip), never the guard: every door refuses only
+   "Not saved", so not refused proves nothing — the messages read "still open" (re-pointed so). The stand-in guard stays
+   for the second check, a window opened behind a refusal. */
 describe('R6 — the checker fires', () => {
   let open: string[] = []
   const fakeAsk = (_door: string, _to: string, opts: GuardOpts): GuardRefusal | null => {
@@ -947,7 +954,7 @@ describe('R6 — the checker fires', () => {
   const turn = async () => { await Promise.resolve(); await Promise.resolve() }
   beforeEach(() => {
     open = []
-    c = makeEntryChecker({ ask: fakeAsk, openRows: () => [...open] })
+    c = makeEntryChecker({ openRows: () => [...open], open: skip => open.find(id => !skip.includes(id)) ?? null })
     setGuardAsk(fakeAsk)
     setEntryChecker(c.hooks)
   })
@@ -958,21 +965,21 @@ describe('R6 — the checker fires', () => {
 
   it('with a window open and no door\'s leave, an entry by press and the view switch each throw, naming the row', () => {
     open = ['docview']
-    expect(() => checkEntry('enter', 'u149')).toThrow(/a squadron entered by press \(u149\) with "docview" open \(window\) — no door gave a leave/)
-    expect(() => checkEntry('switch', 'main')).toThrow(/the view switched \(to main\) with "docview" open/)
+    expect(() => checkEntry('enter', 'u149')).toThrow(/a squadron entered by press \(u149\) with "docview" still open — no door gave a leave/)
+    expect(() => checkEntry('switch', 'main')).toThrow(/the view switched \(to main\) with "docview" still open/)
     expect(c.failures).toHaveLength(2)
   })
   it('the store\'s own entry by press asks it: a raw enterSquadron(…, true) with a window open throws before anything is entered', () => {
     open = ['docview']
     const was = UNIT
-    expect(() => enterSquadron(was, false, true)).toThrow(/"docview" open/)
+    expect(() => enterSquadron(was, false, true)).toThrow(/"docview" still open/)
     expect(UNIT).toBe(was)
   })
   it('with a leave and a window outside its skip, it throws, naming the door and what it left out', async () => {
     open = ['oilday']
     expect(refuse('card', 'u142', { skip: ['oilday'] })).toBe(false)
     open.push('docview')
-    expect(() => checkEntry('enter', 'u142')).toThrow(/"docview" open \(window\) — the door 'card' gave the leave, leaving out oilday/)
+    expect(() => checkEntry('enter', 'u142')).toThrow(/"docview" still open — the door 'card' gave the leave, leaving out oilday/)
     await turn()
   })
   it('with the leave and only its skipped window open, or with nothing open, it passes', async () => {
@@ -997,7 +1004,7 @@ describe('R6 — the checker fires', () => {
     expect(() => checkEntry('enter', 'u149')).not.toThrow()
     expect(() => checkEntry('switch', 'main')).not.toThrow()
     await turn()
-    expect(() => checkEntry('enter', 'u149')).toThrow(/"docview" open/)
+    expect(() => checkEntry('enter', 'u149')).toThrow(/"docview" still open/)
   })
   it('a window opened in the turn of a refusal fails by name; one open before it, or none opened, does not', async () => {
     open = ['inputedit']

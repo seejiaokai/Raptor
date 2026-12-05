@@ -26,8 +26,8 @@ import { setStorageKept } from '../ui/savestatus-source'
 import { watchSaves } from '../storage/savewait'
 import { _resetFloatWins } from '../ui/winorder'
 import { UNIT } from '../engine/unitview'
-import { GUARD_ROWS, whatIsOpen, closeShown, guardAsk, guardCloseShown, rowRefuses, workOn, type GuardRow } from '../ui/guard'
-import { setGuardAsk, setGuardClose } from '../state/guard'
+import { GUARD_ROWS, whatIsOpen, closeShown, guardAsk, guardCloseShown, guardCloseOpen, rowRefuses, workOn, type GuardRow } from '../ui/guard'
+import { setGuardAsk, setGuardClose, setGuardCloseOpen } from '../state/guard'
 import { DAYSWIN, INPSET, SANSSET } from '../ui/pops'
 import { LGEDIT, setLgEdit } from '../state/auth'
 import { switchRoleView } from '../state/store'
@@ -123,7 +123,8 @@ export async function guardTeardown() {
      Cleared here as every other window above is */
   setCxt(null); setSortAll(null)
   setStorageKept(true); watchSaves(null); _resetFloatWins()
-  setGuardAsk(guardAsk); setGuardClose(guardCloseShown)
+  /* (the closing step too — a test that spies on it, the pins of nothing closing at a change he did not make, step KR-4) */
+  setGuardAsk(guardAsk); setGuardClose(guardCloseShown); setGuardCloseOpen(guardCloseOpen)
   sweepLeft(); armed = true
 }
 

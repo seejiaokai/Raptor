@@ -53,18 +53,21 @@ describe('a tap on a squadron\'s Plan line (Q4, on the posting line\'s road)', (
     expect(isUnread(n, PID.hunter), 'the line read').toBe(false)
     expect(BELLLIST, 'the list closed').toBe(false)
   })
-  it('a window open: refused as any line is — 142 still in view, the line unread, the list open, no Admin page', async () => {
+  /* (re-pointed at step KR-4 — his D2825: was "refused as any line is — 142 still in view, the line unread, the list open, no
+     Admin page"; the window is open work, closed by the line, which goes through as with nothing open) */
+  it('a window open: through as any line is — the window closed, 149 entered, its Admin → Users at Mako\'s row, ringed; the line read, the list closed (D2825)', async () => {
     signInAs('kestrel')
     expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } })).toBeNull()
     const n = lineFor(PID.mako)
     await app('hunter')
     await OPEN.inputedit!.open()
     expect(named(), 'the premise: the window counts').toBe('inputedit')
-    const page = CURPAGE
     await pressLine(n)
-    expect([UNIT, CURPAGE], 'nothing changed').toEqual(['u142', page])
-    expect(isUnread(n, PID.hunter), 'the line still unread (D2627 A11)').toBe(true)
-    expect(BELLLIST, 'the list still open').toBe(true)
+    expect([UNIT, CURPAGE], '149\'s Admin page').toEqual(['u149', 'admin'])
+    expect(named(), 'the window closed').toBeNull()
+    expect(ringed(PID.mako), 'Mako\'s row ringed').toBe(true)
+    expect(isUnread(n, PID.hunter), 'the line read').toBe(false)
+    expect(BELLLIST, 'the list closed').toBe(false)
   })
   /* (re-pointed in U2's first fix round, fix 7 — the host's addition, agreed with chat 204: a line that will open nothing
      is asked before its squadron is entered, so 142 stays in view; before, 149 was entered first, then nothing opened) */

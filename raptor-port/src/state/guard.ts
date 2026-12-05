@@ -30,8 +30,9 @@ let closer: (() => void) | null = null
    - `refused` — a refuse() that refused (the checker notes what is open, and at the end of the turn fails a test where
      something opened behind the refusal);
    - `entry` — an entry by his press (state/store.ts enterSquadron with `byPick`) or the role switch (state/perms.ts
-     switchRoleInForce), about to go through: the checker asks the guard again, with the leave's `skip`, or with none
-     where no door gave a leave, and throws where that refuses;
+     switchRoleInForce), about to go through: the checker asks what is still open (ui/guard.ts whatIsOpen), with the
+     leave's `skip`, or with none where no door gave a leave, and throws where anything is — since his D2825 (step KR-4)
+     every door refuses only for a change not saved, so the old work must be closed before the entry;
    - `raw` — the raw switch (state/store.ts switchRoleViewRaw) or the test kit's raw entry: this turn's entry is a state
      no press reaches since D2403, made on purpose by a test.
    ITS LIMIT, said and not tested for: it sees only an entry made with `byPick` true, and the role switch. A squadron
@@ -82,7 +83,8 @@ export function closeShown(): void { closer?.() }
    closeShown() runs today — never at a refusal, a Stay or a change he did not make. `skip` — the rows the door leaves out
    (the window it was pressed in). True once all is closed; false where the Leave War's sheets could not all be closed (a
    fault, never a wait): the door then does not enter. ui/guard.ts installs the answer; with nothing installed nothing is
-   open, so it is true. Until KR-3 / KR-4 convert the doors, no door calls it. */
+   open, so it is true. Every door calls it since step KR-4 (the pick and the switch since KR-3); closeShown() above has
+   no caller in the app any more — KR-5 removes what is unused. */
 let closerAll: ((skip: readonly string[]) => boolean) | null = null
 export function setGuardCloseOpen(fn: ((skip: readonly string[]) => boolean) | null): void { closerAll = fn }
 export function closeOpen(skip: readonly string[] = []): boolean { return closerAll ? closerAll(skip) : true }

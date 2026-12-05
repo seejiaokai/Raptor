@@ -435,9 +435,10 @@ export function useGuardCloses(id: GuardRowId, on: boolean, close: () => void): 
 /* ONE HOOK FOR WORK A COMPONENT HOLDS (step KR — the plan §7, "One hook, useGuardOpen(id, open, close)"): while `open`, its
    latest close is the row's close (a door closes what is open — his D2825), and the row is counted. It is the two hooks
    above in one call, so the count and its unmount are exactly theirs. `counts` — what the row counts while its door still
-   refuses: until each door is converted (KR-3, KR-4) a row keeps refusing for exactly what it refused for before, so an
+   refuses: until each door was converted (KR-3, KR-4) a row kept refusing for exactly what it refused for before, so an
    Admin row opened and left unchanged still counts nothing (D2598); its close is held all the while it is open, changed or
-   not (205's answer: an opened row is closed at a door). KR-5 drops `counts`, and with it the two hooks above. */
+   not (205's answer: an opened row is closed at a door). Since KR-4 no door refuses for it, and `counts` feeds only the
+   test set-ups' second check (nothing opens behind a refusal). KR-5 drops `counts`, and with it the two hooks above. */
 export function useGuardOpen(id: GuardRowId, open: boolean, close: () => void, counts: boolean = open): void {
   useGuardWork(id, counts)
   useGuardCloses(id, open, close)
@@ -653,25 +654,17 @@ export function guardWords(_reason: GuardRefusal['reason'], row: GuardRow, door:
 /** a row of the table by its id (the note's way from the seam's refusal back to the row) */
 export const guardRow = (id: string): GuardRow | undefined => BY_ID.get(id as GuardRowId)
 
-/* THE DOORS CONVERTED TO HIS D2825 (step KR — the plan §2, §11): a door named here refuses for one row only, the change not
-   saved (D2594 — the Retry note); what else is open it closes itself (closeOpen, above) and goes through. Each door joins
-   as it is converted — the pick and the view switch (KR-3), the bell, the page door, the card, the Undo and Redo (KR-4) —
-   and the set goes once every door is in it, so no door is ever half converted. KR-3 (5 Dec 26): the pick ('pick' — the
-   top bar's list, the ☰ menu's list, Admin → Users' "Edit on 142 →") and the view switch both ways ('toMember',
-   'toAdmin' — the name badge, the ☰ menu, the Input window's chip); no door KR-4 converts uses any of the three names.
-   The test set-ups' entry checker reads it too (src/testing/entry-checker.ts): for such a door the old work must be closed
-   before the entry, not merely unrefused. */
-export const NO_BLOCK_DOORS = new Set<string>(['pick', 'toMember', 'toAdmin'])
+/* EVERY DOOR REFUSES FOR ONE ROW ONLY, THE CHANGE NOT SAVED (his D2825 — step KR, the plan §2, §11; D2594 — the Retry
+   note): what else is open the door closes itself (closeOpen, above) and goes through. The doors were converted two at a
+   time behind a set that named them — the pick and the view switch (KR-3), then the bell, a line, the page door, the
+   OIL list's card, the Undo and Redo (KR-4, 6 Dec 26) — and the set went with the last of them, so no door is ever half
+   converted. The test set-ups' entry checker (src/testing/entry-checker.ts) holds the other half: at an entry by his
+   press the old work must be closed, not merely unrefused. */
 const UNSAVED_ROW = BY_ID.get('unsaved')!
 
 /* INSTALLED INTO THE SEAM AS THIS FILE LOADS — the doors' one way to ask */
-export const guardAsk = (door: string, _to: string, opts: GuardOpts): GuardRefusal | null => {
-  if (NO_BLOCK_DOORS.has(door)) {
-    return !opts.skip?.includes('unsaved') && UNSAVED_ROW.open() ? { reason: 'unsaved', id: 'unsaved', where: UNSAVED_ROW.where } : null
-  }
-  const w = whatIsOpen(opts.skip)
-  return w ? { reason: w.reason, id: w.row.id, where: w.row.where } : null
-}
+export const guardAsk = (_door: string, _to: string, opts: GuardOpts): GuardRefusal | null =>
+  !opts.skip?.includes('unsaved') && UNSAVED_ROW.open() ? { reason: 'unsaved', id: 'unsaved', where: UNSAVED_ROW.where } : null
 export const guardCloseShown = (): void => closeShown()
 export const guardCloseOpen = (skip: readonly string[]): boolean => closeOpen(skip)
 setGuardAsk(guardAsk)

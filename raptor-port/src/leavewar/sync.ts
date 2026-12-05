@@ -1796,22 +1796,32 @@ function postedLinesOf(pid: string, posts: Readonly<Record<string, Person>>, u: 
  *  ringed (ui/cellring.ts — the just-added mark). The page's first-visit landing takes the ask instead of its own
  *  (LeaveWarPage.tsx). A man with no row on the grid (a SANS man while SANS is off the war — B12) is shown his person
  *  window instead. Approvals is left (the bell is another way out of it). */
-export function openWarAt(iso: string, personId?: string | null): void {
-  /* (asks first, step K6 — the plan §4.5: it selects the war, puts Approvals and Balances away and asks for the ring
-     before the page; refused by the page door, none of it is done) */
+export function openWarAt(iso: string, personId?: string | null, first?: () => void): void {
+  /* (asks first, step K6 — the plan §4.5: refused by the page door, none of it is done) */
   if (ownPageRefused('leavewar')) return
-  const war = warHolding(rawState().wars, iso)
-  if (war && war.period.id !== rawState().currentId) selectWar(war.period.id)
-  setApprMode('off')
-  /* …and the Balances page, which stands in the grid card's place as Approvals' page does (M5a — the Balances builder's 3) */
-  setBalancesUp(false)
-  const pid = personId ? String(personId) : ''
-  const onGrid = !!pid && getState().people.some(p => p.id === pid)
-  if (pid && !onGrid) askLw({ kind: 'person', id: pid })
-  /* …and the grid in front: the OIL tab may be up over it (the scenario designer's 12 — the ringed day stood behind it) */
-  else askLw({ kind: 'grid' })
-  if (CURPAGE === 'leavewar') { if (onGrid) ringCell(pid, iso); else focusDay(iso) }
-  else { askRing({ personId: onGrid ? pid : '', date: iso }); setPage('leavewar') }
+  /* …AND SETS IT ALL ONCE THE PAGE IS THERE (step KR-4 — the Fable check of its brief, F2): since his D2825 the page door
+     can stop AFTER its ask passed (the landing's closing could not close the war's sheets, or a save it started failed),
+     so the war, Approvals and Balances put away and the ring asked for are the door's `then`, never set behind a stop. It
+     also selects the war AFTER the landing has entered his own squadron, so it is picked from that squadron's wars.
+     `first` — what the caller marks with it (the bell's line read, its list closed). `there` — the page he pressed from:
+     the ring lands at once where the war was already up, else the page's first-visit landing takes it (LeaveWarPage.tsx). */
+  const there = CURPAGE === 'leavewar'
+  const go = () => {
+    const war = warHolding(rawState().wars, iso)
+    if (war && war.period.id !== rawState().currentId) selectWar(war.period.id)
+    setApprMode('off')
+    /* …and the Balances page, which stands in the grid card's place as Approvals' page does (M5a — the Balances builder's 3) */
+    setBalancesUp(false)
+    const pid = personId ? String(personId) : ''
+    const onGrid = !!pid && getState().people.some(p => p.id === pid)
+    if (pid && !onGrid) askLw({ kind: 'person', id: pid })
+    /* …and the grid in front: the OIL tab may be up over it (the scenario designer's 12 — the ringed day stood behind it) */
+    else askLw({ kind: 'grid' })
+    if (there) { if (onGrid) ringCell(pid, iso); else focusDay(iso) }
+    else askRing({ personId: onGrid ? pid : '', date: iso })
+    first?.()
+  }
+  setPage('leavewar', {}, () => { go(); raptorNotify() })
   raptorNotify()
 }
 
@@ -5061,11 +5071,11 @@ export function openInputsPage(): void {
  *  front — the sheet is the war's, drawn on its page — and the scheduler's screens are told. The sheet still checks
  *  everything itself (a name, an admin, no overlap): the ask grants nothing. */
 export function openNewPeriod(from: string, to: string): void {
-  /* (asks first, step K6 — the plan §4.5: the new-period ask is left before the page; refused, it is not left) */
+  /* (asks first, step K6 — the plan §4.5: refused, the new-period ask is not left) */
   if (ownPageRefused('leavewar')) return
   if (!validIso(from) || !validIso(to) || to < from) return
-  askNewWar({ from, to })
-  if (CURPAGE !== 'leavewar') setPage('leavewar')
+  /* (the ask is left once the page is there — the door's `then`, step KR-4, F2: a door stopped after its ask leaves none) */
+  setPage('leavewar', {}, () => { askNewWar({ from, to }); raptorNotify() })
   raptorNotify()
 }
 

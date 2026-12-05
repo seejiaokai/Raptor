@@ -33,15 +33,16 @@ import { LGEDIT } from '../state/auth'
 import { units, unitsLoad, homeOn, todayIso } from '../state/units'
 import { _timelineEntries, undoState } from '../undo/timeline'
 import { _squadronRefusal } from '../state/undo-wire'
-import { setGuardSay, setGuardClose, type GuardOpts } from '../state/guard'
+import { setGuardSay, setGuardClose, setGuardCloseOpen, type GuardOpts } from '../state/guard'
 import { guardSay, noteAtFor } from './guardnote'
 import { globalUndoEngine } from './topstate'
 import { commitNewInput } from './inputedit'
 import { clearToast } from './toast'
-import { setInpEdit, setInsights, INSIGHTS } from './pops'
-import { whatIsOpen, guardWords, guardCloseShown, GUARD_LEADS, GUARD_UNDO_LEADS, GUARD_ENDINGS } from './guard'
+import { setInpEdit, setInsights, INSIGHTS, OILLIST, INPEDIT } from './pops'
+import { storedAnywhere } from '../test-support/msq-guard-drops-kit'
+import { whatIsOpen, guardWords, guardCloseShown, guardCloseOpen, GUARD_LEADS, GUARD_ENDINGS } from './guard'
 import {
-  $, OPEN, SHOWN, app, doing, press, typeIn, goAdmin, guardTeardown, topPick, note, nothingHeld, saver, openQualsNew, drawnBox, settle,
+  $, OPEN, SHOWN, app, doing, press, typeIn, goAdmin, guardTeardown, topPick, note, nothingHeld, saver, openQualsNew, drawnBox, settle, row,
 } from '../test-support/msq-guard-testkit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -117,25 +118,46 @@ async function refusedUndo(id: string, lead: string) {
   nothingHeld()
 }
 
+/** SINCE STEP KR-4 (his D2825 — the KR plan §5 row 21): the top bar's Undo with a window, row or form open goes THROUGH —
+ *  what was open closed by its own way out at the hook (state/undo-wire.ts squadronRefusal → closeOpen), nothing of it
+ *  saved, 151 gone, 142 in view; no note of the door's own (the Undo's "Undid: …" bubble is the step's, as every Undo says
+ *  it — D1582). The re-point of refusedUndo for open work; "Not saved" keeps refusedUndo word for word */
+async function throughUndo(id: string, shut: () => boolean) {
+  expect(whatIsOpen(), 'the premise: something open').not.toBeNull()
+  const before = toasts().length, s0 = said.length
+  await press($('#undoBtn'), 'the top bar\'s Undo')
+  expect([hasUnit(id), UNIT], 'through: 151 gone, 142 in view').toEqual([false, 'u142'])
+  expect(shut(), 'what was open closed').toBe(true)
+  expect(said.length, 'nothing said by the seam').toBe(s0)
+  expect(note(), 'only the Undo\'s own words').toMatch(/^(Undid: .*)?$/)
+  expect(toasts().slice(before).filter(([t]) => t.startsWith('Blocked:')), 'no "Blocked:" toast').toEqual([])
+  nothingHeld()
+}
+
 /* ================= B24 — the Undo of "+ New squadron" while that squadron is in view (row 21, D2654 E7) ================= */
-describe('B24 — an Undo that would take the squadron in view away is refused while something is open (D2654 E7)', () => {
-  it('Saber makes 151, picks it, opens the Calendar there with a holiday half typed, presses Undo: refused — 151 still there and in view, the Undo list as it was, "…cancel the new holiday, then press Undo again." under Undo', async () => {
+/* (re-pointed at step KR-4 — his D2825: the three open-work cases were "refused — 151 still there and in view, the Undo list
+   as it was, the note under Undo"; "Not saved" stays refused, word for word) */
+describe('B24 — an Undo that would take the squadron in view away: "Not saved" refuses it; open work is closed and it goes through (D2825; D2654 E7)', () => {
+  it('Saber makes 151, picks it, opens the Calendar there with a holiday half typed, presses Undo: through — the holiday form closed, its name stored nowhere, 151 gone, 142 in view, no note (D2825)', async () => {
     const id = await saberOn151()
     await OPEN.holiday!.open()
     expect(whatIsOpen()?.row.id, 'the premise: the half-typed holiday counts').toBe('holiday')
-    await refusedUndo(id, GUARD_UNDO_LEADS.holidayNew)
-    expect($('[data-testid="win-holiday"]'), 'the holiday form still open').not.toBeNull()
+    await throughUndo(id, () => !$('[data-testid="win-holiday"]'))
+    expect(storedAnywhere('Founders'), 'the holiday typed stored nowhere').toEqual([])
   })
-  it('with an opened row changed (142\'s row on Admin → Squadrons, a place typed): "…cancel the open row, then press Undo again."', async () => {
+  it('with an opened row changed (142\'s row on Admin → Squadrons, a place typed): through — the row closed, nothing of it saved, 151 gone (D2825)', async () => {
     const id = await saberOn151()
     await OPEN.sqnmove!.open()
     expect(whatIsOpen()?.row.id, 'the premise: the row counts').toBe('sqnmove')
-    await refusedUndo(id, GUARD_UNDO_LEADS.row)
+    const typed = ($('#sqPlace') as HTMLInputElement).value
+    expect(typed, 'the premise: a place typed').toBeTruthy()
+    await throughUndo(id, () => !row('sqnmove').open())
+    expect(storedAnywhere(typed), 'the place typed stored nowhere').toEqual([])
   })
-  it('with the OIL list open (drawn over every page): "…close the open window, then press Undo again." — the lead as it is', async () => {
+  it('with the OIL list open (drawn over every page): through — the list closed, 151 gone (D2825)', async () => {
     const id = await saberOn151()
     await OPEN.oilday!.open()
-    await refusedUndo(id, GUARD_LEADS.window)
+    await throughUndo(id, () => !OILLIST)
   })
   it('with a failed save: "…press Retry to save your changes, then press Undo again." (a Retry re-sends the change and adds no step); Retry lands, Undo again: through', async () => {
     const id = await saberOn151()
@@ -176,13 +198,20 @@ describe('B24 — an Undo that would take the squadron in view away is refused w
     expect($('[data-testid="win-holiday"]'), 'the form still open').not.toBeNull()
     expect(said, 'no note').toEqual([])
   })
-  it('(a belt) the hook asked of a Redo whose step would take the squadron in view away, something open: refused, nothing said (its ending, "…press Redo again.", is not his yet); nothing open: not refused', async () => {
+  /* (re-pointed at step KR-4 — his D2825: "something open: refused, nothing said" — open work now closes at the hook and the
+     step is let through; "Not saved" is what refuses, still silent: its ending is not his yet) */
+  it('(a belt) the hook asked of a Redo whose step would take the squadron in view away: nothing open, not refused; something open, not refused and closed at the hook; a change not saved, refused, nothing said (its ending, "…press Redo again.", is not his yet)', async () => {
     const id = await saberOn151()
     const step: any = { id: 'k8-redo', label: 'x', scope: { module: 'settings' }, actor: { role: 'admin' }, contexts: [],
       forward: [{ collection: 'settings', id: 'unit:' + id, op: 'delete', before: { id, num: '151', kind: 'sqn' }, after: null }], inverse: [] }
     expect(_squadronRefusal(step, 'redo'), 'nothing open: not refused').toBeNull()
     await OPEN.holiday!.open()
-    expect(_squadronRefusal(step, 'redo'), 'something open: refused').toBeTruthy()
+    let r: string | null = 'unset'
+    await doing(() => { r = _squadronRefusal(step, 'redo') })
+    expect(r, 'something open: not refused').toBeNull()
+    expect($('[data-testid="win-holiday"]'), 'the holiday form closed at the hook').toBeNull()
+    await OPEN.unsaved!.open()
+    expect(_squadronRefusal(step, 'redo'), 'a change not saved: refused').toBeTruthy()
     expect(said.at(-1)?.door, 'the Redo\'s own door').toBe('redo')
     expect(note(), 'nothing said').toBe('')
     expect([UNIT, hasUnit(id)], 'nothing changed').toEqual([id, true])
@@ -222,16 +251,17 @@ describe('B23 (row 13) — an Undo or Redo whose landing would bring his own squ
     expect(said.map(s => s.door), 'asked once, by the Undo\'s own door — never at the landing\'s page door (K7b\'s stepPage)').toEqual(['undo'])
     expect(toasts().slice(before).filter(([, k]) => k === 'warn'), 'one note').toEqual([])
   })
-  it('a window open (his own input\'s window, drawn over every page): "…close the open window, then press Undo again.", nothing applied', async () => {
+  /* (re-pointed at step KR-4 — his D2825: was "'…close the open window, then press Undo again.', nothing applied") */
+  it('a window open (his own input\'s window, drawn over every page): through — his leave undone, the window closed at the landing, 142 back on his Inputs, no note of the door\'s (D2825)', async () => {
     const x = await rangerFiledThen149()
     /* (put up by its own setter, as the bell's OIL tap opens it over the page he is on — the belt's road has no button) */
     await doing(() => { setInpEdit(x) })
     expect(whatIsOpen()?.row.id, 'the premise: the window counts on 149').toBe('inputdlg')
-    const list = undoList()
+    const s0 = said.length
     await undo()
-    expect([INPUTS.includes(x), undoList(), UNIT], 'nothing applied, nothing moved').toEqual([true, list, 'u149'])
-    expect(note()).toBe(`Blocked: ${GUARD_LEADS.window}, then ${GUARD_ENDINGS.undo}`)
-    expect(said.map(s => s.door)).toEqual(['undo'])
+    expect([INPUTS.includes(x), UNIT, CURPAGE, INPEDIT], 'through: undone, 142 on his Inputs, the window closed').toEqual([false, 'u142', 'inputs', null])
+    expect(said.length, 'nothing said by the seam').toBe(s0)
+    expect(note(), 'only the Undo\'s own words').toMatch(/^(Undid: .*)?$/)
   })
   it('(control) nothing open: the Undo goes through — his leave gone, 142 back on his Inputs (the landing, after the step\'s writes)', async () => {
     const x = await rangerFiledThen149()
@@ -380,6 +410,9 @@ describe('K8c — the Undo of "+ New squadron" that the guard lets through close
   it('(pin) an ordinary Undo, the squadron in view unchanged (151 made but not picked), Insights open on 142: through, Insights still open, the closing step not run', async () => {
     const shut = vi.fn(guardCloseShown)
     setGuardClose(shut)
+    /* (and the closing step every door runs since step KR-4 — closeShown() above has no caller left; put back by guardTeardown) */
+    const shutAll = vi.fn(guardCloseOpen)
+    setGuardCloseOpen(shutAll)
     const id = await saberMakes151()
     await SHOWN.insights!.open()
     expect(INSIGHTS, 'the premise').toBe(true)
@@ -387,10 +420,14 @@ describe('K8c — the Undo of "+ New squadron" that the guard lets through close
     expect([hasUnit(id), UNIT], '151 gone, 142 in view as before').toEqual([false, 'u142'])
     expect(INSIGHTS, 'Insights still open').toBe(true)
     expect(shut, 'the closing step not run').not.toHaveBeenCalled()
+    expect(shutAll, 'nor the closing step every door runs').not.toHaveBeenCalled()
   })
   it('(pin, A14) his own move at midnight with ALL AVAIL and Insights open: the guard\'s closing step never run — Insights stays; ALL AVAIL goes by itself, as P18 pinned', async () => {
     const shut = vi.fn(guardCloseShown)
     setGuardClose(shut)
+    /* (and the closing step every door runs since step KR-4 — closeShown() above has no caller left; put back by guardTeardown) */
+    const shutAll = vi.fn(guardCloseOpen)
+    setGuardCloseOpen(shutAll)
     signInAs('saber'); expect(moveMan(PID.hunter, third.u150).ok).toBe(true)
     await app('hunter')
     await SHOWN.avail!.open()
@@ -400,6 +437,7 @@ describe('K8c — the Undo of "+ New squadron" that the guard lets through close
     expect(homeOn(PID.hunter, todayIso()), 'the premise: moved').toBe(third.u150)
     expect({ avail: !!AVAILWIN, insights: INSIGHTS }, 'as today (P18)').toEqual({ avail: false, insights: true })
     expect(shut, 'closeShown never run on a change he did not make').not.toHaveBeenCalled()
+    expect(shutAll, 'nor closeOpen').not.toHaveBeenCalled()
   })
   /* ROW 13 (a belt: no button reaches it — on a squadron he only views the View-only Sched draws no Undo), driven as B23
      drives it, through the engine the Undo button calls. Its landing enters his own squadron by the page door's landing,

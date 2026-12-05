@@ -13,18 +13,13 @@ import { holdNow } from '../state/typing-hold'
 import { unitById } from '../state/units'
 import { refuse, closeOpen, type GuardOpts } from '../state/guard'
 import { saveGoing, waitForSave, dropDoorWait, closeThenEnter } from '../state/doorwait'
-import { NO_BLOCK_DOORS } from '../ui/guard'
 import { setPage } from '../state/view'
 import { setTplEdit } from '../ui/pops'
 import { trackerSwitchAskAtDoor } from '../tracker/role.js'
 import { $, app, doing, settle, answeringSaver } from './msq-guard-testkit'
 
-/** the door joins the set of doors converted to D2825 for this test only (ui/guard.ts NO_BLOCK_DOORS — since KR-3 it
- *  ships with the pick and the two switch doors); the test's afterEach puts the set back as shipped — emptied, a later
- *  test would meet the pick and the switch refusing again (KR-3, the brief's F3) */
-const SHIPPED: readonly string[] = [...NO_BLOCK_DOORS]
-export function noBlock(door: string): void { NO_BLOCK_DOORS.add(door) }
-export function noBlockClear(): void { NO_BLOCK_DOORS.clear(); for (const d of SHIPPED) NO_BLOCK_DOORS.add(d) }
+/* (the set of doors converted to D2825 a test could add a door to — ui/guard.ts NO_BLOCK_DOORS, with noBlock and
+   noBlockClear here — went at step KR-4: every door refuses only "Not saved" now) */
 
 /** the closing step called as a door calls it, the page settled after; its answer handed back */
 export async function closeAll(skip: readonly string[] = []): Promise<boolean> {
@@ -34,8 +29,8 @@ export async function closeAll(skip: readonly string[] = []): Promise<boolean> {
   return ok as unknown as boolean
 }
 
-/** A DOOR MADE OF KR-2'S PIECES ALONE, in the plan's order (§5): 1 a change at all; 2 the guard (with the door in
- *  NO_BLOCK_DOORS: only "Not saved" refuses); 3 a save still going, waited for, then from 1; 4 the Tracker's question, as a
+/** A DOOR MADE OF KR-2'S PIECES ALONE, in the plan's order (§5): 1 a change at all; 2 the guard (since KR-4, for
+ *  every door: only "Not saved" refuses); 3 a save still going, waited for, then from 1; 4 the Tracker's question, as a
  *  door that goes through asks it (3b and 4 inside it); 5 after it, from 1; 6–8 what is open closed, a save the closing
  *  started waited for, the entry. `door` names the press for the note's ending ('pick' — "…then pick 149.") */
 export function krDoor(u: string, opts: GuardOpts = {}, door = 'pick'): void | Promise<void> {
@@ -84,5 +79,16 @@ export async function templateTypedAndWatched() {
   const impl: any = storeBackend.impl
   const set = impl.setItem
   impl.setItem = (k: string, v: string) => { set(k, v); if (k.includes('dutytpl')) s.change() }
+  /* put back by unwatchTemplates (the test file's afterEach — step KR-4, the Fable check's F9, the twin of the drops
+     file's KR-3 fix): the store's own write restored and any save still out answered, so no later test meets this test's
+     stand-in or a save it left waiting */
+  unwatch = async () => { impl.setItem = set; for (let i = 0; i < 4; i++) await s.answer(true) }
   return s
+}
+let unwatch: (() => Promise<void>) | null = null
+/** the store's own write put back after templateTypedAndWatched — called from afterEach; nothing to do where none was used */
+export async function unwatchTemplates(): Promise<void> {
+  const u = unwatch
+  unwatch = null
+  if (u) await u()
 }

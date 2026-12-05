@@ -31,10 +31,10 @@ function movesTrackerAway(u: string): boolean {
   const bound = trkUnitNow()
   return !!bound && (ownPageIfPicked(u) !== bound || !ownPageMayBe(u))
 }
-/** the Tracker's question before an entry of `u`, asked the way a door that still refuses asks it (the bell's door,
- *  state/belltap.ts enterForLine, until step KR-4): null — nothing to ask (no Tracker loaded, the entry leaving his pages
- *  on it with the Tracker still offered, no unsaved edit); else a promise, true to go on. The pick no longer calls it: it
- *  asks as a door that goes through (trackerAtDoor, below) */
+/** the Tracker's question before an entry of `u`, asked the way a door that refused for open work asked it: null —
+ *  nothing to ask (no Tracker loaded, the entry leaving his pages on it with the Tracker still offered, no unsaved edit);
+ *  else a promise, true to go on. NO CALLER SINCE STEP KR-4: the pick and the bell's door (state/belltap.ts enterForLine)
+ *  both ask as a door that goes through (trackerAtDoor, below); left for KR-5, which removes what is unused */
 export function askBeforeEntering(u: string): Promise<boolean> | null {
   if (!movesTrackerAway(u)) return null
   return trackerSwitchAsk(String(unitById(u)?.num ?? u))
@@ -66,8 +66,9 @@ function enterPicked(u: string): void {
    Tracker where it is asks nothing of its own, but a question another press left standing (raised before, this press made
    by the keys — its shade covers the bar) is answered Stay and waited for all the same: the earlier press never goes on
    after this one, as a press waiting for a save is dropped by the next (state/doorwait.ts); and nothing stays open at the
-   entry (the KR plan §5 step 6d). */
-function trackerAtDoor(u: string): Promise<boolean> | null {
+   entry (the KR plan §5 step 6d). Shared with the bell's door (state/belltap.ts enterForLine — step KR-4, never a copy of
+   its own). */
+export function trackerAtDoor(u: string): Promise<boolean> | null {
   if (movesTrackerAway(u)) return trackerSwitchAskAtDoor(String(unitById(u)?.num ?? u))
   return trackerStayStanding()
 }
@@ -75,7 +76,7 @@ function trackerAtDoor(u: string): Promise<boolean> | null {
    anything that waited:
    1. the squadron already in view → nothing, as today;
    2. "Not saved" → refused with the Retry note by the control (ui/guardnote.ts), nothing closed, nothing changed — the one
-      refusal left (the guard's ask: ui/guard.ts guardAsk, the door being in NO_BLOCK_DOORS);
+      refusal left (the guard's ask: ui/guard.ts guardAsk, which since step KR-4 refuses every door for that alone);
    3. a save still going → wait for the saver's own answer (state/doorwait.ts — never a timer of the door's own, D87), then
       start again from 1: landed, it goes on; "Not saved", 2 refuses. Dropped by his next press;
    4. the Tracker (trackerAtDoor, above): its question about unsaved chart edits — Stay, and nothing more is closed or

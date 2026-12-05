@@ -56,8 +56,8 @@ export function bellOn(): boolean {
 export function bellTap(from?: HTMLElement | null): void {
   /* AN ACCESS REQUEST (§15 D3, his D2325 — picture f9): the newest unseen one of the squadrons switched on in his bell, its
      squadron entered when it is not the page's, then Admin → Users there — "1 waiting for access to 149"
-     (state/belltap.ts) */
-  if (openBellRequest(() => openAdminUsers(), s => HOOKS.toast(s))) return
+     (state/belltap.ts) — the words said only once Admin is the page shown (the page door's `then`, step KR-4) */
+  if (openBellRequest(then => openAdminUsers({}, then), s => HOOKS.toast(s))) return
   if (bugAlert()) {
     const n = unseenReports()
     HOOKS.toast(`${n} new bug report${n === 1 ? '' : 's'}`)
@@ -166,7 +166,14 @@ export function lineOpens(n: Notice, where: LineEntry): string | null {
    page and hands its list to ownSquadronFirst, so his own squadron comes into view before it (D2627 A19). HIS OWN SANS
    REMINDER carries no squadron: his own squadron that day is its squadron (row 9b, D2729 Q7 — "his own SANS reminder
    brings his own squadron into view first"), entered before the tab and month are set. A line that enters nothing and
-   opens neither a page nor a list goes on exactly as today (P16). */
+   opens neither a page nor a list goes on exactly as today (P16).
+   …AND WHAT IT MARKS GOES WITH ITS PAGE (step KR-4 — the Fable check of its brief, F2). Until KR-4 a door that passed its
+   ask could not be stopped after it, so each branch marked the line read and closed the list before its page. Since his
+   D2825 the landing can stop later — its closing could not close the Leave War's sheets, or a save the closing started
+   failed — and a line stopped there must stay unread, the list open (D2627 A11). So every branch that opens a page or a
+   list hands what it marks — the line read, the list closed, the SANS reminder's tab, month and day — to the door as its
+   `then`, run only once the page (or, for a holiday's line, his own squadron) is there. A branch that opens nothing
+   still marks the line read at once, as before. */
 export function openNotice(n: Notice): void {
   const o = { line: n.id }
   const again = () => { if (stillHis(n)) openNotice(n); else notify() }
@@ -192,12 +199,12 @@ export function openNotice(n: Notice): void {
   const hol: any = (n.what || [])[0]
   if (hol && hol.k === 'oilhol') {
     if (ownSquadronRefused('line', o, again)) return
-    markNoticeRead(n.id)
-    setBellList(false)
     /* (for the days that are a holiday NOW — a holiday shortened since its notice was made opens the list for what is
        left of it: state/notices.ts noticeSpan) */
     const span = noticeSpan(n) || { a: String(hol.a), b: String(hol.b || hol.a) }
     ownSquadronFirst({ door: 'line', ...o }, () => {
+      markNoticeRead(n.id)
+      setBellList(false)
       setOilList({ from: span.a, to: span.b, name: span.name != null ? span.name : n.name, fresh: false, unit: span.u })
       notify()
     })
@@ -211,11 +218,9 @@ export function openNotice(n: Notice): void {
      nothing: the line is only read, and stays in the bell as the record (D1691) */
   const po = postOf(n)
   if (po) {
-    markNoticeRead(n.id)
     const p: any = (PEOPLE as any)[po.who]
-    if (!p || p.deleted || p.special) { notify(); return }
-    setBellList(false)
-    openAdminUsers({ person: po.who })
+    if (!p || p.deleted || p.special) { markNoticeRead(n.id); notify(); return }
+    openAdminUsers({ person: po.who }, () => { markNoticeRead(n.id); setBellList(false) })
     return
   }
   /* A SQUADRON'S PLAN LINE (U2 — the plan §21.2 Q4, as far as today's page allows, on the posting line's road above): its
@@ -224,37 +229,35 @@ export function openNotice(n: Notice): void {
      so is a line of a squadron his pages may never be. Q4's folds ("From other squadrons", "View only", the other
      squadron's heading) are U3's and U5's, each added with its own step. */
   if (kindOf(n) === 'sqplan') {
-    markNoticeRead(n.id)
-    if (!page) { notify(); return }
-    setBellList(false)
-    openAdminUsers({ person: String(((n.what || [])[0] as any).who) })
+    if (!page) { markNoticeRead(n.id); notify(); return }
+    openAdminUsers({ person: String(((n.what || [])[0] as any).who) }, () => { markNoticeRead(n.id); setBellList(false) })
     return
   }
   /* HIS SANS DAYS WITH NOTHING FILED (owner D2338 — "a tap opening the SANS calendar"): the Inputs page's SANS tab, at the
      month of the first of the days, that day's window open (ui/SansCal.tsx spends the ask) — a desktop and a phone alike */
   const due = sansDueOf(n)
   if (due) {
-    markNoticeRead(n.id)
-    setBellList(false)
-    if (INPVIEW === 'med') setInpView('cal')
-    setInpMode('sans'); setCalMonth({ y: +due.slice(0, 4), m: +due.slice(5, 7) }); askSansDay(due)
-    setPage('inputs', { door: 'line', ...o }); notify(); return
+    setPage('inputs', { door: 'line', ...o }, () => {
+      markNoticeRead(n.id)
+      setBellList(false)
+      if (INPVIEW === 'med') setInpView('cal')
+      setInpMode('sans'); setCalMonth({ y: +due.slice(0, 4), m: +due.slice(5, 7) }); askSansDay(due)
+      notify()
+    })
+    notify(); return
   }
   /* A LEAVE WAR LINE (the overhaul's M4, 9.6): the Leave War at that day — where a move took it, at its new days — his
      cell ringed; a bidding line, the stretch's first day */
   if (isWarNotice(n)) {
-    markNoticeRead(n.id)
-    setBellList(false)
     const p: any = (n.what || [])[0]
     const day = p.k === 'lw' && p.to ? String(p.to) : String(p.a)
-    openWarAt(day, p.k === 'lwopen' || (p.k === 'lwback' && (p.d === 'open' || p.d === 'close')) ? null : n.to)
+    openWarAt(day, p.k === 'lwopen' || (p.k === 'lwback' && (p.d === 'open' || p.d === 'close')) ? null : n.to,
+      () => { markNoticeRead(n.id); setBellList(false) })
     notify(); return
   }
   const row = inpById(n.iid)
-  markNoticeRead(n.id)
-  if (!row) { HOOKS.toast('That input is gone'); notify(); return }
-  setBellList(false)
-  openInputOnPage(n.iid, undefined, () => stillHis(n), { door: 'line', ...o })
+  if (!row) { markNoticeRead(n.id); HOOKS.toast('That input is gone'); notify(); return }
+  openInputOnPage(n.iid, () => { markNoticeRead(n.id); setBellList(false) }, () => stillHis(n), { door: 'line', ...o })
 }
 /* AN INPUT'S WINDOW OPENS ONCE ITS PAGE IS THERE (the night of 24 Nov 26, the re-walk's B1 —
    tracker/msq-bell-input-ask.test.tsx). The Inputs page is asked for first. Where the Tracker holds unsaved chart edits on
@@ -301,7 +304,11 @@ export interface UndoEngine {
    for it; an In-time line there kept the address it had before the Undo, and leaving it wrote it over the line Undo had
    just brought back (one line lost, another doubled). The press first lets the caret go — what was typed in the box is
    saved as its own change, as a desktop click on the button already does — and runs once that save and its backstop
-   have run (timers of 0 run in order), so the paint after it is the ordinary one and every line has its true place. */
+   have run (timers of 0 run in order), so the paint after it is the ordinary one and every line has its true place.
+   STILL RIGHT SINCE STEP KR-4 (the Fable check of its brief, F9): an Undo that takes the squadron in view away closes
+   what is open at its door (state/undo-wire.ts squadronRefusal → closeOpen), but this blur runs before it, OUTSIDE that
+   closing step, on purpose — the box's words are then a change of their own, saved on the squadron they were typed on,
+   and the Undo takes back the step it was pressed for, never them. Not a gap for the closing step to fill. */
 const offCaret = (body: () => void) => {
   const a = typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null
   if (a && a !== document.body && editingText()) { a.blur(); setTimeout(body, 0); return }

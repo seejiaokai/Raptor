@@ -180,6 +180,30 @@ async function refusedBell() {
   expect(toasts().some(t => /waiting for access/.test(t)), 'no "waiting for access" toast').toBe(false)
   nothingHeld()
 }
+/** SINCE STEP KR-4 (his D2825 — the KR plan §5; the brief's item 2): a line pressed with a window, row or form open goes
+ *  THROUGH — what was open closed by its own way out (half-typed work dropped, never saved), no note, the line read and the
+ *  list closed (the press's own marks, now on the door's `then` — the brief's F2). `landed` checks where it went. The
+ *  re-point of refusedLine for every door that no longer refuses for open work; "Not saved" keeps refusedLine word for word */
+async function throughLine(n: Notice, landed: () => void) {
+  const pid = String(me())
+  const open = whatIsOpen()?.row.id ?? null, edit = INPEDIT
+  expect(open, 'the premise: something open').not.toBeNull()
+  NOTICES.push(n)
+  await doing(() => {})
+  await bellOpen()
+  expect(tid(`bell-line-${n.id}`), 'the premise: the line is drawn in his bell').not.toBeNull()
+  const toastsBefore = toasts().length, saidBefore = said.length
+  await press(tid(`bell-line-${n.id}`), 'the line')
+  landed()
+  expect(isUnread(n, pid), 'the line read').toBe(false)
+  expect(BELLLIST, 'the list closed').toBe(false)
+  expect(note(), 'no note').toBe('')
+  expect(said.length, 'nothing said by the seam').toBe(saidBefore)
+  expect(toasts().slice(toastsBefore).filter(t => t.startsWith('Blocked:')), 'no "Blocked:" toast').toEqual([])
+  if (edit) expect(INPEDIT === null || INPEDIT !== edit, 'the old window closed').toBe(true)
+  expect(OILASK, 'no OIL question').toBeNull()
+  nothingHeld()
+}
 /** a request for access to `unit`, which lights the bell of its admins */
 function askAccess(unit: string) {
   signInAs('newface@mail')
@@ -208,10 +232,16 @@ const askedFor = async (num: string) => {
 
 /* ================= B6, B6b, B6c — a bell line ================= */
 describe('B6 — a bell line to another squadron is refused (D2403, D2996, D2627 A11)', () => {
-  it('Hunter on 149, a window open, a 142 line clicked: refused, the line unread, the list open, 149 in view, "…then press this line again." under the pressed line', async () => {
+  /* (re-pointed at step KR-4 — his D2825: was "refused, the line unread, the list open, 149 in view, '…then press this line
+     again.' under the pressed line") */
+  it('Hunter on 149, a window open, a 142 line clicked: through — the window closed, 142 in view, its input open on 142\'s Inputs, the line read, the list closed, no note (D2825)', async () => {
     await hunterOn149WithWindow()
-    await refusedLine(inputLine(PID.hunter, 'u142', of('u142')), row('inputedit'))
-    expect(note().endsWith(GUARD_ENDINGS.line), 'the line\'s own ending').toBe(true)
+    const was = INPEDIT
+    const inp = of('u142')
+    await throughLine(inputLine(PID.hunter, 'u142', inp), () => {
+      expect([UNIT, CURPAGE, INPEDIT?.iid], 'through').toEqual(['u142', 'inputs', inp.iid])
+    })
+    expect(INPEDIT, 'the line\'s own window, not the one that was open').not.toBe(was)
   })
   it('(control) with nothing open the same line goes through: 142 in view, its input open on 142\'s Inputs, the line read', async () => {
     await app('hunter')
@@ -242,7 +272,8 @@ describe('B6c — a line of the squadron in view, in the member view, refused at
 })
 
 /* ================= B7 — every family of line ================= */
-describe('B7 — every family of line is refused as an input\'s is', () => {
+/* (re-pointed at step KR-4 — his D2825: each family was "refused, B6's assertions"; each now goes through as B6 does) */
+describe('B7 — every family of line goes through as an input\'s does (D2825)', () => {
   const FAMILIES: Record<string, () => Notice> = {
     'an input\'s': () => inputLine(PID.hunter, 'u142', of('u142')),
     'a Leave War decision': () => line(PID.hunter, 'u142', { k: 'lw', c: 'LL', a: '2026-07-20', b: '2026-07-20', d: 'approved' }, { name: 'Your leave', day: '2026-07-20' }),
@@ -250,23 +281,28 @@ describe('B7 — every family of line is refused as an input\'s is', () => {
     'a posting': () => line(PID.hunter, 'u142', { k: 'po', who: PID.ranger, o: 'none' }, { name: 'Ranger', day: '2026-07-20' }),
     'a SANS-days line': () => line(PID.hunter, 'u142', { k: 'sansback', days: ['2026-07-17'], how: 'later', to: '2026-07-17' }, { name: 'SANS', day: '2026-07-17' }),
   }
+  /* where each family's tap lands on 142 (topstate.ts LINE_KINDS) */
+  const LANDS: Record<string, string> = { 'an input\'s': 'inputs', 'a Leave War decision': 'leavewar', 'bidding opened': 'leavewar', 'a posting': 'admin', 'a SANS-days line': '' }
   for (const [name, make] of Object.entries(FAMILIES)) {
-    it(`${name} line of 142, Hunter on 149 with a window open: refused, B6's assertions`, async () => {
+    it(`${name} line of 142, Hunter on 149 with a window open: through — the window closed, 142 in view, the line read, the list closed, no note (D2825)`, async () => {
       await hunterOn149WithWindow()
       const n = make()
-      await refusedLine(n, row('inputedit'))
+      await throughLine(n, () => {
+        expect(UNIT, '142 in view').toBe('u142')
+        if (LANDS[name]) expect(CURPAGE, 'its own page on 142').toBe(LANDS[name])
+      })
       expect(OILLIST, 'no OIL list').toBeNull()
-      expect(ADMINOPEN, 'no Admin → Users').toBeNull()
-      expect(takeRingAsk(), 'no ring asked of the Leave War').toBeNull()
     })
   }
-  it('a holiday\'s line of 142 (the app\'s own), Hunter on 149 with a window open: refused, B6\'s assertions, no OIL list', async () => {
+  it('a holiday\'s line of 142 (the app\'s own), Hunter on 149 with a window open: through — the window closed, 142, its OIL list, the line read, no note (D2825)', async () => {
     await app('hunter')
     const n = await holidayLine()
     await topPick('u149')
     await OPEN.inputedit!.open()
-    await refusedLine(n, row('inputedit'))
-    expect(OILLIST, 'no OIL list').toBeNull()
+    await throughLine(n, () => {
+      expect(UNIT, '142').toBe('u142')
+      expect(OILLIST, '142\'s OIL list').toMatchObject({ from: '2026-07-17', unit: 'u142' })
+    })
   })
 })
 
@@ -287,13 +323,16 @@ describe('B7b — his own SANS reminder brings his own squadron first (§4.1 row
       expect([INPVIEW, INPMODE, CALMONTH], 'the SANS tab at July').toEqual(['cal', 'sans', { y: 2026, m: 7 }])
     })
   }
-  it('with a window open: refused — the line unread, the list open, the tab and month as they were, no day asked', async () => {
+  /* (re-pointed at step KR-4 — his D2825: was "refused — the line unread, the list open, the tab and month as they were,
+     no day asked") */
+  it('with a window open: through — the window closed, 142, Inputs on its SANS tab at the reminder\'s day, the line read, no note (D2825)', async () => {
     await hunterOn149WithWindow()
     await doing(() => { setInpView('table'); setInpMode('member'); setCalMonth({ y: 2026, m: 8 }) })
-    const before = marks()
-    await refusedLine(reminder(), row('inputedit'))
-    expect(marks()).toEqual(before)
-    expect(SANSDAYASK).toBeNull()
+    await throughLine(reminder(), () => {
+      expect([UNIT, CURPAGE], '142 on Inputs').toEqual(['u142', 'inputs'])
+      /* (the view as it was: the reminder leaves only the Medical view for the calendar — ui/topstate.ts, as built) */
+      expect([INPVIEW, INPMODE, CALMONTH], 'the SANS tab at July').toEqual(['table', 'sans', { y: 2026, m: 7 }])
+    })
   })
   it('with a change not saved, 150 picked (he only views it): refused at the page door — the same marks as they were', async () => {
     await app('hunter')
@@ -337,12 +376,19 @@ describe('B8 — a line of his own squadron from a squadron he only views', () =
 
 /* ================= B9 — the lit bell ================= */
 describe('B9 — the bell itself, an access request (D2627 A8)', () => {
-  it('Hunter on 149 with a window open, a 142 request lights his bell: the tap refused — Admin → Users not opened, the request unseen, "…then press the bell again." under the bell', async () => {
+  /* (re-pointed at step KR-4 — his D2825: was "the tap refused — Admin → Users not opened, the request unseen, '…then press
+     the bell again.' under the bell") */
+  it('Hunter on 149 with a window open, a 142 request lights his bell: through — the window closed, 142\'s Admin → Users, "1 waiting for access to 142", no note (D2825)', async () => {
     askAccess('u142')
     await hunterOn149WithWindow()
     expect(bellAccessAlert(), 'the premise: the bell lit').toBe(true)
-    await refusedBell()
-    expect(note().endsWith(GUARD_ENDINGS.bell)).toBe(true)
+    const was = INPEDIT, t0 = toasts().length, s0 = said.length
+    await press($('#notifyBell'), 'the lit bell')
+    expect([UNIT, CURPAGE], 'through: 142\'s Admin').toEqual(['u142', 'admin'])
+    expect(INPEDIT === null || INPEDIT !== was, 'the window closed').toBe(true)
+    expect(toasts().slice(t0), 'the access words, and nothing else').toEqual(['1 waiting for access to 142'])
+    expect([note(), said.length], 'no note').toEqual(['', s0])
+    nothingHeld()
   })
   it('a request of his own squadron while a squadron he only views is picked, a change not saved: refused at the page door, no "waiting for access" toast', async () => {
     askAccess('u142')
@@ -411,40 +457,50 @@ describe('B10 — a change not saved: the Retry note at a line and at the lit be
     expect(note()).toBe(`Blocked: ${GUARD_LEADS.retry}, then ${GUARD_ENDINGS.bell}`)
   })
 })
-describe('B11 — Admin\'s unsaved work refuses a bell line and a lit bell (D2595, D2598)', () => {
+/* (re-pointed at step KR-4 — his D2825: each case was "a 149 line refused under its own lead, the row or form still open with
+   what was in it"; the row or form now closes, its typing dropped, nothing saved, and the line goes through) */
+describe('B11 — Admin\'s unsaved work no longer refuses a bell line: the row or form closed, its typing dropped (D2825; was D2595, D2598)', () => {
   const CASES: Record<string, { open: () => Promise<void>; id: string }> = {
     'a Users row with a letter typed': { id: 'userrow', open: async () => { await openUserRow(); const b = $('#accEdName, #accGiveName') as HTMLInputElement; await typeIn('#accEdName, #accGiveName', b.value + 'x') } },
     'Give access with its Role changed': { id: 'giveaccess', open: OPEN.giveaccess!.open },
     'Add a person with a callsign typed': { id: 'addperson', open: OPEN.addperson!.open },
   }
   for (const [name, c] of Object.entries(CASES)) {
-    it(`${name}: a 149 line refused under its own lead, the row or form still open with what was in it`, async () => {
+    it(`${name}: a 149 line goes through — the row or form closed, its typing dropped, 149 in view, the line read, no note (D2825)`, async () => {
       await app('hunter')
       await c.open()
       expect(named(), 'the premise').toBe(c.id)
-      const typed = [...document.querySelectorAll<HTMLInputElement>('.od-row-on input, #accAddBlock input, [data-approve-form] input, #apvRole')].map(b => b.value)
-      await refusedLine(inputLine(PID.hunter, 'u149', of('u149')), row(c.id))
-      expect([...document.querySelectorAll<HTMLInputElement>('.od-row-on input, #accAddBlock input, [data-approve-form] input, #apvRole')].map(b => b.value), 'what was in it').toEqual(typed)
+      const accounts = JSON.stringify((await import('../state/accounts')).ACCOUNTS_LIST)
+      const inp = of('u149')
+      await throughLine(inputLine(PID.hunter, 'u149', inp), () => {
+        expect([UNIT, CURPAGE, INPEDIT?.iid], 'through: 149, the line\'s input').toEqual(['u149', 'inputs', inp.iid])
+      })
+      expect(row(c.id).open(), `${c.id} closed`).toBe(false)
+      expect(JSON.stringify((await import('../state/accounts')).ACCOUNTS_LIST), 'nothing of the typing saved').toBe(accounts)
     })
   }
-  it('"+ New squadron" with a number typed (Saber, 149\'s lines switched on in his bell): a 149 line refused under its own lead, the number still typed', async () => {
+  it('"+ New squadron" with a number typed (Saber, 149\'s lines switched on in his bell): a 149 line goes through — the form closed, no 151 made, the line read, no note (D2825)', async () => {
     await app('saber')
     expect(setBellSquadron('u149', true), 'the premise: 149\'s lines on his bell').toBe(true)
     await OPEN.newsqn!.open()
     expect(named()).toBe('newsqn')
-    await refusedLine(inputLine(PID.saber, 'u149', of('u149')), row('newsqn'))
-    expect(($('#sqNewNum') as HTMLInputElement).value, 'the number still typed').toBe('151')
+    const { unitRows } = await import('../state/units')
+    const units = JSON.stringify(unitRows())
+    await throughLine(inputLine(PID.saber, 'u149', of('u149')), () => { expect(UNIT, '149 in view').toBe('u149') })
+    expect(row('newsqn').open(), 'the form closed').toBe(false)
+    expect([document.querySelector('#sqNewNum'), JSON.stringify(unitRows())], 'the form gone, no squadron made').toEqual([null, units])
   })
-  it('chat 205\'s case: Saber, an Admin → Users row open with a letter typed, taps a posting line of 149 that lands on another man: refused under the row\'s own lead — the row still open with his letter, the line unread, the list open', async () => {
+  it('chat 205\'s case: Saber, an Admin → Users row open with a letter typed, taps a posting line of 149 that lands on another man: through — the row closed, his letter dropped, 149\'s Admin → Users, the line read, no note (D2825)', async () => {
     await app('saber')
     expect(setBellSquadron('u149', true), 'the premise: 149\'s lines on his bell').toBe(true)
     await CASES['a Users row with a letter typed']!.open()
-    const box = $('#accEdName, #accGiveName') as HTMLInputElement
-    const typed = box.value
+    const accounts = JSON.stringify((await import('../state/accounts')).ACCOUNTS_LIST)
     const other = Object.keys(PEOPLE).find(id => { const p = (PEOPLE as any)[id]; return !p.special && !p.archived && homeOn(id, todayIso()) === 'u149' })!
-    await refusedLine(line(PID.saber, 'u149', { k: 'po', who: other, o: 'none' }, { name: 'x', day: '2026-07-20' }), row('userrow'))
-    expect(note().startsWith(`Blocked: ${GUARD_LEADS.row}`), 'the row\'s own lead').toBe(true)
-    expect(($('#accEdName, #accGiveName') as HTMLInputElement | null)?.value, 'the row still open with his letter in it').toBe(typed)
+    await throughLine(line(PID.saber, 'u149', { k: 'po', who: other, o: 'none' }, { name: 'x', day: '2026-07-20' }), () => {
+      expect([UNIT, CURPAGE], 'through: 149\'s Admin').toEqual(['u149', 'admin'])
+    })
+    expect(row('userrow').open(), 'the first row closed').toBe(false)
+    expect(JSON.stringify((await import('../state/accounts')).ACCOUNTS_LIST), 'his letter saved nowhere').toBe(accounts)
   })
   it('(pin, today\'s too) a row opened with nothing changed: the line goes through', async () => {
     await app('hunter')
@@ -454,28 +510,45 @@ describe('B11 — Admin\'s unsaved work refuses a bell line and a lit bell (D259
     expect(UNIT).toBe('u149')
   })
 })
-describe('B12, B13 — two reasons, one at a time; a refusal before the Tracker\'s question', () => {
-  it('B12: a window and a failed save at a line — the window\'s note; the window closed, the line pressed again: the Retry note; never the Tracker\'s question', async () => {
+/* (re-pointed at step KR-4 — his D2825: B12 was "the window's note; the window closed, the line pressed again: the Retry
+   note"; B13 was "the line refused, the Tracker's question never raised". A window no longer refuses: "Not saved" is the one
+   refusal, and the Tracker's question is the door's step 4, asked before anything closes — the drops file's D10 holds the
+   order with words typed) */
+describe('B12, B13 — "Not saved" the one refusal, before the Tracker\'s question; a window refuses nothing (D2825)', () => {
+  it('B12: a window and a failed save at a line — the Retry note, at once; nothing closed, the line unread; never the Tracker\'s question', async () => {
     await hunterOn149WithWindow()
     await OPEN.unsaved!.open()
+    const was = INPEDIT
     const n = inputLine(PID.hunter, 'u142', of('u142'))
-    await refusedLine(n, row('inputedit'))
-    expect(note()).toBe(`Blocked: ${GUARD_LEADS.window}, then ${GUARD_ENDINGS.line}`)
-    await press(tid('win-inputedit-x'), 'the window\'s ✕')
+    NOTICES.push(n)
+    await doing(() => {})
     await bellOpen()
-    await press(tid(`bell-line-${n.id}`), 'the line again')
-    expect(note()).toBe(`Blocked: ${GUARD_LEADS.retry}, then ${GUARD_ENDINGS.line}`)
-    expect(UNIT).toBe('u149')
+    await press(tid(`bell-line-${n.id}`), 'the line')
+    expect(note(), 'the Retry note — the one refusal').toBe(`Blocked: ${GUARD_LEADS.retry}, then ${GUARD_ENDINGS.line}`)
+    expect(said.at(-1), 'handed the pressed line').toMatchObject({ door: 'line', opts: { line: n.id } })
+    expect([UNIT, INPEDIT], '149, the window as it was').toEqual(['u149', was])
+    expect([isUnread(n, PID.hunter), BELLLIST], 'the line unread, the list open (D2627 A11)').toEqual([true, true])
     expect(C.dlg ?? null).toBeNull()
   })
-  it('B13: a window open and unsaved chart edits: the line refused, the Tracker\'s question never raised (core.dlg null)', async () => {
+  it('B13: a window open and unsaved chart edits: the Tracker\'s question first, the window still open under it; Discard → the window closed, 142', async () => {
     await app('hunter')
     await topPick('u149')
     await goTracker()
     await chartEdit()
     await OPEN.inputedit!.open()
-    await refusedLine(inputLine(PID.hunter, 'u142', of('u142')), row('inputedit'))
-    expect(C.dlg ?? null, 'no question').toBeNull()
+    const was = INPEDIT
+    const n = inputLine(PID.hunter, 'u142', of('u142'))
+    NOTICES.push(n)
+    await doing(() => {})
+    await bellOpen()
+    await press(tid(`bell-line-${n.id}`), 'the line')
+    await askedFor('142')
+    expect([UNIT, INPEDIT], 'the question first: 149, the window still open').toEqual(['u149', was])
+    await press($('#dlgAlt'), 'Discard them')
+    await vi.waitFor(() => expect(UNIT, 'Discard: 142').toBe('u142'), { timeout: 5000, interval: 10 })
+    await settle()
+    expect(INPEDIT === null || INPEDIT !== was, 'the window closed').toBe(true)
+    expect(isUnread(n, PID.hunter), 'the line read').toBe(false)
   })
 })
 
@@ -499,13 +572,14 @@ describe('B4b — a window that only shows things closes at a line to another sq
       nothingHeld()
     })
   }
-  it('ALL AVAIL beside an Input window on Edit Schedule: refused, and ALL AVAIL still open', async () => {
+  /* (re-pointed at step KR-4 — his D2825: was "refused, and ALL AVAIL still open") */
+  it('ALL AVAIL beside an Input window on Edit Schedule: through — both closed, 149, the line read, no note (D2825)', async () => {
     await app('hunter')
     await SHOWN.avail!.open()
     await OPEN.inputdlg!.open()
     expect(!!AVAILWIN, 'the premise: both open').toBe(true)
-    await refusedLine(inputLine(PID.hunter, 'u149', of('u149')), row('inputdlg'))
-    expect(!!AVAILWIN, 'ALL AVAIL still open').toBe(true)
+    await throughLine(inputLine(PID.hunter, 'u149', of('u149')), () => { expect(UNIT, '149').toBe('u149') })
+    expect(!!AVAILWIN, 'ALL AVAIL closed').toBe(false)
   })
 })
 
@@ -885,7 +959,10 @@ describe('B30 — when the show-only windows close at a bell line, and when they
    it: her session is put in for the change and his given back, so his page, his pick and his window stay as they stood
    (a signInAs would be a sign-in of his own, which takes him home and clears his windows; and state/accounts.ts
    saveAccess reads its "your own account" test from his own person, which a swapped session leaves in place). */
-describe('K7c — a window held on 149, his Plan lowered under it: a 142 line is refused, the window stays held (K7 finding 2; pin)', () => {
+/* (re-pointed at step KR-4 — his D2825: each was "the line refused; Close closes it, and the line then goes through". The
+   held window is open work like any other: the 142 line — the page door's landing, his own pages being 142's again — closes
+   it by its own way out, nothing of it saved, and goes through at once) */
+describe('K7c — a window held on 149, his Plan lowered under it: a 142 line closes it and goes through (K7 finding 2; D2825)', () => {
   async function planLowered() {
     const mine = SESSION
     setSession(sessionFor(signIn('ad', 'a')))
@@ -904,21 +981,9 @@ describe('K7c — a window held on 149, his Plan lowered under it: a 142 line is
     expect(want.ro, 'not a pick\'s band: nothing greyed under it').toBeFalsy()
     expect(document.querySelector('[data-heldro]'), 'nothing greyed (the generic band, as built)').toBeNull()
   }
-  /** the 142 line, pressed: refused at the page door, nothing changed, the note under the line */
-  async function lineRefused(n: Notice) {
-    const page = CURPAGE, pid = String(me())
-    NOTICES.push(n)
-    await doing(() => {})
-    await bellOpen()
-    const words = noteFor('line')
-    await press(tid(`bell-line-${n.id}`), 'the 142 line')
-    expect({ unit: UNIT, page: CURPAGE }, 'refused: 149 still in view, the page as it was').toEqual({ unit: 'u149', page })
-    expect(isUnread(n, pid), 'the line still unread (D2627 A11)').toBe(true)
-    expect(note(), 'the note').toBe(words)
-    expect(said.at(-1)?.door, 'the line\'s door').toBe('line')
-  }
+  /* (its lineRefused helper went with the refusal it checked — step KR-4; the file's throughLine checks the line now) */
 
-  it('the Input window: held over 149\'s View-only Sched, its form inert with no Save, the line refused; Close closes it, and the line then goes through', async () => {
+  it('the Input window: held over 149\'s View-only Sched, its form inert with no Save; the 142 line closes it, nothing stored, and goes through — 142, his Inputs, the line read, no note (D2825)', async () => {
     await hunterOn149WithWindow()
     const iid = String((INPEDIT as any).iid)
     const stored = JSON.stringify(INPUTS)
@@ -932,21 +997,16 @@ describe('K7c — a window held on 149, his Plan lowered under it: a 142 line is
     const fields = [...$('#inpEditPop')!.querySelectorAll('.inped-body input, .inped-body select, .inped-body textarea, .inped-body button')]
     expect(fields.length, 'the premise: the form is drawn').toBeGreaterThan(0)
     expect(fields.filter(f => !f.closest('[inert]')).map(f => f.id || f.textContent), 'every control of the form dead').toEqual([])
-    const n = inputLine(PID.hunter, 'u142', of('u142'))
-    await lineRefused(n)
-    expect(String((INPEDIT as any)?.iid), 'the window still up, the same input').toBe(iid)
-    expect(drawnBox('#inpEditPop'), 'the window still on the page').toBe(true)
-    bandIs('inped-moveband')
+    const inp = of('u142')
+    const n = inputLine(PID.hunter, 'u142', inp)
+    await throughLine(n, () => {
+      expect([UNIT, CURPAGE, String((INPEDIT as any)?.iid)], 'through: 142, his Inputs, the line\'s input').toEqual(['u142', 'inputs', String(inp.iid)])
+    })
+    expect([tid('inped-moveband'), $('#inpEditPop [inert]')], 'the held window gone, its band with it').toEqual([null, null])
     expect(JSON.stringify(INPUTS), 'nothing stored changed, for 142 or 149').toBe(stored)
-    await press(tid('inped-moveband')!.querySelector('button'), 'the band\'s Close')
-    expect([INPEDIT, drawnBox('#inpEditPop')], 'Close closes it').toEqual([null, false])
-    expect(JSON.stringify(INPUTS), 'nothing saved by the Close').toBe(stored)
-    await bellOpen()
-    await press(tid(`bell-line-${n.id}`), 'the 142 line, again')
-    expect([UNIT, CURPAGE], 'nothing open: the line goes — 142, his Inputs').toEqual(['u142', 'inputs'])
   })
 
-  it('the Leave War window: held on 149\'s Leave War, its typed figure refused, the line refused; Close closes it, and the line then goes through', async () => {
+  it('the Leave War window: held on 149\'s Leave War, its typed figure refused; the 142 line closes it, nothing stored, and goes through — 142, his Inputs, the line read, no note (D2825)', async () => {
     await app('hunter')
     await topPick('u149')
     await goLeaveWar()
@@ -967,18 +1027,11 @@ describe('K7c — a window held on 149, his Plan lowered under it: a 142 line is
     await act(async () => { box.focus(); fireEvent.change(box, { target: { value: '7' } }); fireEvent.keyDown(box, { key: 'Enter' }); box.blur() })
     await settle()
     expect(figs(), 'a typed figure: nothing stored for 149').toBe(before)
-    await lineRefused(inputLine(PID.hunter, 'u142', of('u142')))
-    expect([tid('person-window') != null, worldUnit()], 'the window still up, on 149\'s war').toEqual([true, 'u149'])
-    bandIs('move-band')
-    await press(tid('move-band')!.querySelector('button'), 'the band\'s Close')
-    expect(tid('person-window'), 'Close closes it').toBeNull()
-    expect(figs(), 'nothing saved by the Close').toBe(before)
-    const again = inputLine(PID.hunter, 'u142', of('u142'))
-    NOTICES.push(again)
-    await doing(() => {})
-    await bellOpen()
-    await press(tid(`bell-line-${again.id}`), 'a 142 line')
-    expect([UNIT, CURPAGE], 'nothing open: the line goes — 142, his Inputs').toEqual(['u142', 'inputs'])
+    await throughLine(inputLine(PID.hunter, 'u142', of('u142')), () => {
+      expect([UNIT, CURPAGE], 'through: 142, his Inputs').toEqual(['u142', 'inputs'])
+    })
+    expect([tid('person-window'), tid('move-band')], 'the held window gone, its band with it').toEqual([null, null])
+    expect(figs(), 'nothing saved by its closing').toBe(before)
   })
 })
 

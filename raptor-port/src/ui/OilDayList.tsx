@@ -140,7 +140,8 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
      way: the page door, the landing's second ask.
      …AND THE INPUT'S OWN SQUADRON BEFORE ITS PAGE (step K9 — the plan §5.3, his D2403, D2621; state/inputsqn.ts
      INPUT_DOORS 'oilcard'): the card's squadron, its page, then the window, the list left out the whole way. Refused (a
-     window open, a change not saved) or waiting for the Tracker's question or a save, nothing opens; once answered, the
+     change not saved — since step KR-4, his D2825, the only refusal: anything else open is closed by the door, this list
+     left out) or waiting for the Tracker's question or a save, nothing opens; once answered, the
      card is pressed again (`again`, the input found afresh). Where his pages may never be its squadron, the window opens
      where he is, as before. */
   const openInput = (r: any) => {
