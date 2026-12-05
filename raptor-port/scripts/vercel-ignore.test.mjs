@@ -5,7 +5,7 @@
  * Run alone: node --test raptor-port/scripts/vercel-ignore.test.mjs */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
@@ -53,6 +53,17 @@ test('Vercel builds main only (his D3355): any other branch skips, whatever chan
   assert.equal(decide({ ref: 'main', base: SHA, files: ['HANDOFF.md'] }).build, false)
   assert.equal(decide({ ref: 'main', base: '', files: null }).build, true, 'main\'s first deployment builds')
   assert.equal(decide({ ref: '', base: SHA, files: ['raptor-port/src/a.ts'] }).build, true, 'no branch named: an unknown builds')
+})
+
+/* The skip above still costs a deployment: Vercel counts a build its ignore step cancelled against the daily quota
+   ("Canceled builds are counted as full deployments", its Project settings page, read 5 Dec 26). So D3355 rests on the
+   project file first: no deployment at all for any branch but main — `git.deploymentEnabled`, branch keys in minimatch
+   syntax, a branch deploying when at least one matching rule is true (its Git configuration page). `**` matches every
+   branch name, slashes included (`claude/x`); `main` matches its own true rule as well, so main still deploys. */
+test('the project file creates no Vercel deployment for any branch but main (D3355)', () => {
+  const cfg = JSON.parse(readFileSync(join(dirname(SCRIPT), '..', '..', 'vercel.json'), 'utf8'))
+  assert.deepEqual(cfg.git && cfg.git.deploymentEnabled, { main: true, '**': false })
+  assert.equal(cfg.ignoreCommand, 'node raptor-port/scripts/vercel-ignore.mjs', 'the skip step stays as the backstop')
 })
 
 function repo() {

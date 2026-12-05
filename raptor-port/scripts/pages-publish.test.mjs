@@ -9,6 +9,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'nod
 import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { publish, slotDir, BRANCH } from './pages-publish.mjs'
 
 const noSleep = () => {}
@@ -114,15 +115,16 @@ test('refuses a build with no index.html, a build holding pr/, and removing the 
   } finally { w.done() }
 })
 
-test('the preview workflow skips the same notes-only list as the main checks', () => {
-  const here = dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
-  const list = (file, trigger) => {
-    const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', file), 'utf8').replace(/\r\n/g, '\n')
-    const m = new RegExp('\\n  ' + trigger + ':\\n[\\s\\S]*?paths-ignore:\\n((?:      - .*\\n)+)').exec(yml)
-    assert.ok(m, file + ' ' + trigger + ' has a paths-ignore list')
-    return m[1].split('\n').filter(Boolean).map(l => l.trim())
-  }
-  assert.deepEqual(list('pages.yml', 'pull_request'), list('deploy.yml', 'push'))
+test('the preview workflow: notes-only told by the main checks\' own helper, every close runs, no preview without its own data', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  /* no path filter: it would skip the closing event of a notes-only pull request and leave its preview up */
+  assert.doesNotMatch(yml, /paths-ignore|paths:/)
+  assert.match(yml, /node raptor-port\/scripts\/ci\/checks-passed\.mjs changes/)
+  /* the preview is refused unless its bundle carries its own data space */
+  assert.match(yml, /grep -q "VITE_DATA_SPACE:\\`pr-\$PR\\`"/)
+  /* the main link publishes only main's newest commit */
+  assert.match(yml, /repos\/\$REPO\/commits\/main/)
 })
 
 test('the files keep their bytes (no line-ending change on the way)', () => {
