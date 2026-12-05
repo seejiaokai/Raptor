@@ -124,27 +124,32 @@ export async function pruneClosedSpaces(
     const m = PR_SPACE.exec(real.key(i) || '')
     if (m && m[1] !== own) others.add(m[1])
   }
+  /* the browser's list of databases, read once: null where it has none (older WebKit) or will not give it */
+  let dbNames: string[] | null = null
   if (idb && typeof idb.databases === 'function') {
-    try { for (const d of await idb.databases()) { const m = PR_SPACE.exec(d.name || ''); if (m && m[1] !== own) others.add(m[1]) } } catch { /* no list: the keys name them */ }
+    try { dbNames = (await idb.databases()).map(d => d.name || '') } catch { /* no list: the keys name them */ }
   }
+  for (const n of dbNames || []) { const m = PR_SPACE.exec(n); if (m && m[1] !== own) others.add(m[1]) }
+  /* every other preview asked about at once — never one after another, so a phone holding many waits for one answer,
+     not the sum of them; a check that throws counts as "could not tell" */
+  const order = [...others].sort()
+  const answers = await Promise.all(order.map(async space => {
+    try { return await exists(space) } catch { return null }
+  }))
   const gone: string[] = []
-  for (const space of [...others].sort()) {
-    let served: boolean | null
-    try { served = await exists(space) } catch { served = null }
-    if (served !== false) continue
+  order.forEach((space, i) => {
+    if (answers[i] !== false) return
     const prefix = 'space:' + space + ':'
     const keys: string[] = []
-    for (let i = 0; i < real.length; i++) { const k = real.key(i); if (k && k.startsWith(prefix)) keys.push(k) }
+    for (let k = 0; k < real.length; k++) { const key = real.key(k); if (key && key.startsWith(prefix)) keys.push(key) }
     for (const k of keys) real.removeItem(k)
     if (idb) {
-      let names = [prefix + 'raptor-docs']             // the documents drawer, storage/docstore.ts
-      if (typeof idb.databases === 'function') {
-        try { names = (await idb.databases()).map(d => d.name || '').filter(n => n.startsWith(prefix)) } catch { /* keep the known name */ }
-      }
+      // the documents drawer, storage/docstore.ts — by its known name where the browser gives no list
+      const names = dbNames ? dbNames.filter(n => n.startsWith(prefix)) : [prefix + 'raptor-docs']
       for (const n of names) { try { idb.deleteDatabase(n) } catch { /* a drawer that will not go stays; its keys are gone */ } }
     }
     gone.push(space)
-  }
+  })
   return gone
 }
 
