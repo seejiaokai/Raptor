@@ -3826,3 +3826,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** the approved drawings of a new page were made by a script on a seeded world (a saved browser state with lines on the bell, three squadrons). Eleven days later the drawing check needed that world to measure the drawing against the build; the state file lived only in a temporary folder and was gone, and the build it ran on had moved. The helper had to replay the drawing script's page-building step on today's build and prove the replay matched the approved picture pixel for pixel before any measurement could be trusted.
 **Suggested improvement:** in mockups-on-the-real-app.md, add a rule: a drawing script saves its seeded world (browser state, the commit it was drawn on) inside the mock-up's own folder, committed with the pictures, and the drawing's README names it — so the drawing check can replay the exact world.
 **Principle:** a picture that is a reference for a later automated comparison must be committed with everything needed to reproduce it; a temporary folder is not a home for a reference.
+
+### Observation 1239: A walk cannot find a fault in a door its world never makes refusable
+
+**Status:** OPEN
+**Date:** 6 Dec 26
+**Session context:** BL2's FULL check (Admin → Display), chat 299 — numbered past 1238, the highest on another open branch
+**Skill:** New skill candidate: walk-world-preparer (the bug-check order §7.0 sizing and the walker's brief)
+**Type:** open-source
+**Phase/Area:** sizing a walk; writing a walker's brief
+
+**Issue:** All three blind code readers found one fault the four walkers could not: a refusal note anchored to the wrong copy of a list. The walkers met the scenario (C39: a bell line pressed while "Not saved" is up) but the only line their world could make opened nothing, so the door was never refused and the note never drawn; it was filed NOT WALKED. The brief named the scenario but not how to make the one record that exercises it.
+**Suggested improvement:** In the sizing step, for each scenario whose door must REFUSE or NAVIGATE, the host proves in its own trial run that the world can make a record that triggers it, and names that recipe (who does what) in the walker's brief; a scenario whose trigger cannot be made is flagged to a code reader by name before the walk, not discovered as NOT WALKED after.
+**Principle:** a walk proves only the doors its world can open; the host's trial run should make each scenario's trigger, not just reach its page.
