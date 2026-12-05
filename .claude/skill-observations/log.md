@@ -3813,3 +3813,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** About eight full-size pictures (a 3x phone shot is ~1200×2600, a 2x desktop ~3000×1700) were opened whole to check marks and crops; the chat went from about 22% to 64% full, mostly on images, and the FULL check that followed had to be split into two chats. A cropped, scaled copy would have answered every question asked of those pictures (is the mark on the right control, is the tag cut, is the colour right).
 **Suggested improvement:** In the mock-up guide's "check each picture" step: open a scaled copy (about 1x, or a crop of the marked area) for the look; open the full-size file only for a question about fine detail. Keep the full-size files for the page itself.
 **Principle:** A picture's token cost scales with its pixels; check a drawing at the size the question needs, not at the size it is published.
+
+### Observation 1235: A drawing's world must be saved beside it, or its drawing check cannot replay it
+
+**Status:** OPEN
+**Date:** 6 Dec 26
+**Session context:** chat 298, the bell section (BL2, Admin → Display) — the drawing check of a page drawn on 25 Nov 26
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** drawing a mock-up on the running app; the later drawing check
+
+**Issue:** the approved drawings of a new page were made by a script on a seeded world (a saved browser state with lines on the bell, three squadrons). Eleven days later the drawing check needed that world to measure the drawing against the build; the state file lived only in a temporary folder and was gone, and the build it ran on had moved. The helper had to replay the drawing script's page-building step on today's build and prove the replay matched the approved picture pixel for pixel before any measurement could be trusted.
+**Suggested improvement:** in mockups-on-the-real-app.md, add a rule: a drawing script saves its seeded world (browser state, the commit it was drawn on) inside the mock-up's own folder, committed with the pictures, and the drawing's README names it — so the drawing check can replay the exact world.
+**Principle:** a picture that is a reference for a later automated comparison must be committed with everything needed to reproduce it; a temporary folder is not a home for a reference.
