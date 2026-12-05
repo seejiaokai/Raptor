@@ -35,7 +35,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - Change → its own tests green locally → commit and push to the session branch (one open pull request accumulates the
   lot) → open the pull request into `main` as soon as the job is built, so its checks run while the app is walked
   (D1086) → once the work is ready for his look, send him its GitHub preview link, built by the pull request's own
-  run, keeping its own saved data; every link sent to him is GitHub's, a Vercel link only when he asks (D3353, D3356, D3367).
+  run, its saved data kept till another preview opens; all links GitHub's, Vercel's on his ask (D3353, D3356, D3367).
 - The link and the pictures come whenever you need him to review something, and when the work is done — not after
   every push of unfinished work (D905, D906). Where the link is: the steps.
 - **Never push while that pull request's checks are running:** any push, even of notes, cancels the run in progress
