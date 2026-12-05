@@ -464,7 +464,14 @@ close; KR re-points its three files' refused lines (§3, §10). **The coordinato
 ## 16. G1 — "Discard what you typed?" (his D3349, 5 Dec 26), and who does what from here (his D3350)
 
 **Planned by chat A285 (Opus), from his answer "G1-3 as recommended. Fable A" — a plan only; nothing of it is built
-before step G1-0 comes back from him.** D3349 narrows D2825, the rule this whole plan builds: the doors still refuse
+before step G1-0 comes back from him.** **G1 is the recommendation of Fable's two views put to him with the question
+(5 Dec 26, for the coordinator C286, from the rulings and the guard table only, the app not opened):
+`../briefs/2026-12-05-msq-guard-fable-view-1.md` (keep auto-close; ask only at an Undo or Redo that changes squadron)
+and `…-view-2.md` (the two-box rule at every way of leaving — G1).** View 2's window-by-window table is the starting
+list for G1-1's counts and for the readings: by its reading only "Add a person" and "+ New squadron" reach two boxes in
+everyday use, Duty / Flying-wave / Day templates and Plans "ask once if a half-built one is held until Save" (not
+checked — G1-1 checks it), and the question names the form, its Discard closing it even on a page out of sight (G1-0's
+card shows that case on a phone). Where this section and view 2 differ, his ruling D3349 decides, then this section. D3349 narrows D2825, the rule this whole plan builds: the doors still refuse
 nothing, but **an open form with two or more boxes filled or changed is never lost silently** — at a pick, the switch to
 or from the member view, **a page change within one squadron**, a bell line, an Undo or a Redo, one question comes
 first, "Discard what you typed?", **Discard** (the form closes, its typing dropped, the press goes through) or **Keep
