@@ -4,8 +4,10 @@
 #   - https://seejiaokai.github.io/Raptor/            the main GitHub link: `main`, rebuilt after every merge whose own
 #                                                       checks (deploy.yml, "Deploy to GitHub Pages") passed;
 #   - https://seejiaokai.github.io/Raptor/pr/<number>/ one preview link per open pull request, rebuilt on each push to
-#                                                       it, removed when it closes — each keeping its own saved data on
-#                                                       the phone (VITE_DATA_SPACE, src/storage/dataspace.ts).
+#                                                       it, removed when it closes, leaving only its closing note
+#                                                       (closed.txt: the one sign another preview's clean-up of that
+#                                                       preview's saved data reads as closed) — each keeping its own
+#                                                       saved data on the phone (VITE_DATA_SPACE, src/storage/dataspace.ts).
 # Vercel builds `main` only (D3355: vercel.json's git.deploymentEnabled, and raptor-port/scripts/vercel-ignore.mjs as the
 # backstop). Every link a chat sends him for a look is one of these (D3356). raptor-port/scripts/pages-publish.mjs does
 # the publishing — each run touches only its own place on the branch, so a preview never wipes the main link or another
@@ -50,7 +52,8 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
-    # one at a time; a newer merge's run waiting replaces an older one waiting
+    # one at a time; a run queued behind one waiting replaces it — so every run that hears "no" for its own commit asks
+    # again with main's newest checked commit (the step below), and whichever survives publishes the best checked state
     concurrency:
       group: ghlink-main
       cancel-in-progress: false
@@ -73,16 +76,26 @@ jobs:
         run: |
           set -euo pipefail
           tip=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/commits/main" -q .sha)
-          # a rebuild by hand: the newest main commit whose own checks passed — never an unchecked one (Astra 3, chat 293)
-          if [ -z "$SHA" ]; then
-            SHA=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/actions/workflows/deploy.yml/runs?branch=main&event=push&status=success&per_page=1" -q '.workflow_runs[0].head_sha // ""')
-          fi
-          cmp=''
-          if [ -n "$SHA" ] && [ "$SHA" != "$tip" ]; then
-            cmp=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/compare/$SHA...$tip" || true)
-          fi
           # mainLinkGo: tested in raptor-port/scripts/pages-publish.test.mjs
-          printf '%s' "$cmp" | RUN_SHA="$SHA" TIP_SHA="$tip" node raptor-port/scripts/pages-publish.mjs --main-go >> "$GITHUB_OUTPUT"
+          decide() {
+            cmp='' rt='' tt=''
+            if [ -n "$1" ] && [ "$1" != "$tip" ]; then
+              cmp=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/compare/$1...$tip" || true)
+              # the two commits' whole contents: the same means the same build (notes changed and changed back)
+              rt=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/git/commits/$1" -q .tree.sha || true)
+              tt=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/git/commits/$tip" -q .tree.sha || true)
+            fi
+            printf '%s' "$cmp" | RUN_SHA="$1" TIP_SHA="$tip" RUN_TREE="$rt" TIP_TREE="$tt" node raptor-port/scripts/pages-publish.mjs --main-go
+          }
+          out=$(decide "$SHA")
+          # this run's own commit says no (or a rebuild by hand has none): ask again with the newest main commit whose
+          # own checks passed — never an unchecked one (Astra 3, chat 293); an older check's re-run that replaced a
+          # waiting app merge's run in the queue then still publishes that merge (chat 294's re-read, Opus F3)
+          if ! printf '%s\n' "$out" | grep -qx 'go=true'; then
+            best=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/actions/workflows/deploy.yml/runs?branch=main&event=push&status=success&per_page=1" -q '.workflow_runs[0].head_sha // ""')
+            if [ -n "$best" ] && [ "$best" != "$SHA" ]; then out=$(decide "$best"); fi
+          fi
+          printf '%s\n' "$out" >> "$GITHUB_OUTPUT"
       - if: steps.newest.outputs.go == 'true'
         uses: actions/checkout@v4
         with:
@@ -225,6 +238,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /raptor-port/scripts/pages-publish.mjs
+            /raptor-port/scripts/ci/
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -237,5 +251,6 @@ jobs:
           set -euo pipefail
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --remove \
-            --remote "https://github.com/$REPO.git" --message "Pull request $PR closed: its preview taken down"
+          # the closing note is the one answer a preview's clean-up reads as "closed" (chat 294)
+          node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --close \
+            --remote "https://github.com/$REPO.git" --message "Pull request $PR closed: its preview taken down, its closing note left"

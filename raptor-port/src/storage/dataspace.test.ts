@@ -5,7 +5,7 @@
    main link, a document drawer opened under the main link's name, two previews reading each other — and that the
    main link itself is left exactly as it was. */
 import { describe, it, expect, afterEach } from 'vitest'
-import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, pruneClosedSpaces, servedAnswer } from './dataspace'
+import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, pruneClosedSpaces, closedAnswer, CLOSED_NOTE } from './dataspace'
 import { readFileSync } from 'node:fs'
 import { BrowserBackend } from './browser'
 
@@ -219,13 +219,28 @@ describe('a closed preview\'s data is taken away (Fable\'s scenario 1: the brows
     expect(w.deleted).toEqual(['space:pr-5:raptor-docs'])
   })
 
-  it('only a plain "not found" counts as gone: a redirected answer, a server error or a refusal is "could not tell" (Astra\'s read, chat 293)', () => {
-    expect(servedAnswer({ ok: true, status: 200 })).toBe(true)
-    expect(servedAnswer({ ok: false, status: 404 })).toBe(false)
-    expect(servedAnswer({ ok: false, status: 404, redirected: true })).toBe(null)
-    expect(servedAnswer({ ok: true, status: 200, redirected: true })).toBe(null)
-    expect(servedAnswer({ ok: false, status: 503 })).toBe(null)
-    expect(servedAnswer({ ok: false, status: 429 })).toBe(null)
+  /* A missing page is not a closed pull request: a pull request whose change turns notes-only has its preview folder
+     taken down while it stays open, and its later app push rebuilds it — another preview's clean-up reading "not
+     found" then erased an OPEN preview's saved work (Astra's re-read, chat 294). Only the closing job's own note
+     (pages-publish.mjs --close writes it) counts as closed; a missing note, a redirect, an error or any other words
+     are "could not tell" (a redirect: Astra's read, chat 293). */
+  it('only the closing job\'s note counts as closed — never a missing page, a redirect, an error or other words', () => {
+    expect(closedAnswer({ ok: true, status: 200 }, CLOSED_NOTE + '\n')).toBe(false)
+    expect(closedAnswer({ ok: false, status: 404 }, null)).toBe(null)
+    expect(closedAnswer({ ok: true, status: 200, redirected: true }, CLOSED_NOTE)).toBe(null)
+    expect(closedAnswer({ ok: true, status: 200 }, '<!doctype html>')).toBe(null)
+    expect(closedAnswer({ ok: false, status: 503 }, CLOSED_NOTE)).toBe(null)
+    expect(closedAnswer({ ok: false, status: 429 }, null)).toBe(null)
+  })
+
+  it('the preview reads the closing job\'s note, at pr/<n>/closed.txt, and nothing else counts', () => {
+    const boot = readFileSync('src/storage/dataspace-boot.ts', 'utf8')   // vitest runs from raptor-port/
+    expect(boot).toMatch(/closedAnswer\(/)
+    expect(boot).toMatch(/'\/closed\.txt'/)
+    expect(boot).not.toMatch(/servedAnswer|index\.html'/)
+    /* the note the closing job writes is the very words the clean-up looks for */
+    const publisher = readFileSync('scripts/pages-publish.mjs', 'utf8')
+    expect(publisher).toContain(`'${CLOSED_NOTE}'`)
   })
 
   it('installDataSpace hands back the real stores, for the clean-up to read', () => {

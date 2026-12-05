@@ -107,18 +107,24 @@ function replace(g: any, name: string, value: unknown): void {
    shares the browser's ONE storage allowance: walk round 1 measured each seeded link at about 205,000 characters of
    about 5.2 million, so about 25 links fit — and a preview he opened once kept its data after its pull request closed,
    so after about 22 previews over the weeks the main link could no longer save. A preview, once started, asks GitHub
-   whether each OTHER preview whose data is in this browser is still published; only a definite "not found" removes that
+   whether each OTHER preview whose data is in this browser has CLOSED; only the closing job's own note removes that
    preview's keys and its documents drawer. Never the main link's keys (they carry no `space:` name), never this
    preview's own, never a name that is not `pr-<number>`, and never on a check that failed or answered anything else.
-   `exists` answers true (served), false (definitely gone) or null (could not tell). Returns the spaces removed. */
+   `exists` answers true (open), false (closed) or null (could not tell). Returns the spaces removed. */
 const PR_SPACE = /^space:(pr-[1-9][0-9]{0,6}):/
 
-/* GitHub's answer for a sibling preview's page, read for the clean-up: true served, false definitely gone, null could
-   not tell. Only a plain 404 for that very address counts as gone — a redirected answer (Astra's read, chat 293) or
-   anything else is "could not tell". */
-export function servedAnswer(r: { ok: boolean, status: number, redirected?: boolean }): boolean | null {
-  if (r.redirected) return null
-  return r.ok ? true : r.status === 404 ? false : null
+/* The words the closing job leaves at pr/<n>/closed.txt when a pull request closes (scripts/pages-publish.mjs
+   CLOSED_NOTE — the same words, tested). */
+export const CLOSED_NOTE = 'pull request closed'
+
+/* GitHub's answer for a sibling preview's closing note, read for the clean-up: false closed, null could not tell. A
+   missing page is NOT a closed pull request — a pull request whose change turns notes-only has its preview taken down
+   while it stays open, and its next app push rebuilds it; reading "not found" as closed erased an open preview's saved
+   work (Astra's re-read, chat 294). So only the note itself, served plainly, counts; a missing note, a redirect (Astra's
+   read, chat 293), an error or any other words are "could not tell". */
+export function closedAnswer(r: { ok: boolean, status: number, redirected?: boolean }, text: string | null): boolean | null {
+  if (r.redirected || !r.ok || r.status !== 200) return null
+  return (text || '').trim() === CLOSED_NOTE ? false : null
 }
 
 export async function pruneClosedSpaces(

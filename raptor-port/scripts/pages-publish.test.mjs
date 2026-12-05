@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { publish, slotDir, BRANCH, mainLinkGo } from './pages-publish.mjs'
+import { publish, slotDir, BRANCH, mainLinkGo, CLOSED_NOTE } from './pages-publish.mjs'
 
 const noSleep = () => {}
 
@@ -152,6 +152,103 @@ test('the main link: the checked commit, or main\'s newest when only notes came 
   assert.equal(mainLinkGo({ runSha: A, tipSha: B }).go, false)
   /* a rebuild by hand with no commit whose checks passed publishes nothing (Astra 3) */
   assert.equal(mainLinkGo({ runSha: '', tipSha: B }).go, false)
+  /* a code file moved into a notes path is still an app change: GitHub lists a rename by its new name, its old one in
+     previous_filename — read both, as deploy.yml's --no-renames does (chat 294's re-read, Opus F2) */
+  const renamed = { status: 'ahead', files: [{ filename: '.claude/x.ts', previous_filename: 'raptor-port/src/x.ts', status: 'renamed' }] }
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: renamed }).go, false)
+  /* notes changed and then changed back: GitHub's comparison lists nothing, which alone is never read as notes only —
+     but the same contents (one tree, as git names it) is the same build: published (Astra's re-read, chat 294) */
+  const T = 'c'.repeat(40)
+  assert.deepEqual(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', []), runTree: T, tipTree: T }), { go: true, sha: B })
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', []), runTree: T, tipTree: 'd'.repeat(40) }).go, false)
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('behind', []), runTree: T, tipTree: T }).go, false)
+  assert.equal(mainLinkGo({ runSha: A, tipSha: B, compare: cmp('ahead', []), runTree: '', tipTree: '' }).go, false)
+})
+
+/* A CLOSED pull request leaves one note in its place, pr/<n>/closed.txt — the only answer a preview's clean-up reads
+   as "closed" (src/storage/dataspace.ts closedAnswer). A preview merely taken down while its pull request stays open
+   (its change turned notes-only) leaves no note: a missing page erased an open preview's saved work (Astra's re-read,
+   chat 294). A reopened pull request's rebuild replaces the note with its build. */
+test('a closed pull request leaves only the closing note; a preview taken down while open leaves none; a rebuild replaces the note', () => {
+  const w = world()
+  try {
+    publish({ remote: w.remote, slot: 'main', dist: w.build('m', { 'index.html': 'MAIN' }), sleep: noSleep })
+    publish({ remote: w.remote, slot: 'pr-5', dist: w.build('p5', { 'index.html': 'PR 5', 'assets/b.js': 'b' }), sleep: noSleep })
+    publish({ remote: w.remote, slot: 'pr-6', dist: w.build('p6', { 'index.html': 'PR 6' }), sleep: noSleep })
+    publish({ remote: w.remote, slot: 'pr-5', close: true, sleep: noSleep })
+    publish({ remote: w.remote, slot: 'pr-6', remove: true, sleep: noSleep })
+    assert.deepEqual(w.files(), ['.nojekyll', 'index.html', 'pr/5/closed.txt'])
+    assert.equal(w.read('pr/5/closed.txt').trim(), CLOSED_NOTE)
+    assert.equal(CLOSED_NOTE, 'pull request closed')
+    publish({ remote: w.remote, slot: 'pr-5', dist: w.build('p5b', { 'index.html': 'PR 5 reopened' }), sleep: noSleep })
+    assert.deepEqual(w.files(), ['.nojekyll', 'index.html', 'pr/5/index.html'])
+    assert.throws(() => publish({ remote: w.remote, slot: 'main', close: true, sleep: noSleep }), /never removed/)
+  } finally { w.done() }
+})
+
+test('pages.yml: closing a pull request leaves the note; a notes-only take-down does not', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  const close = yml.slice(yml.indexOf('\n  remove-preview:'))
+  assert.match(close, /pages-publish\.mjs --slot "pr-\$PR" --close/)
+  assert.doesNotMatch(close, /--remove/)
+  const preview = yml.slice(yml.indexOf('\n  preview:'), yml.indexOf('\n  remove-preview:'))
+  assert.match(preview, /pages-publish\.mjs --slot "pr-\$PR" --remove/)
+  assert.doesNotMatch(preview, /--close/)
+})
+
+/* Every job that runs the publish step has fetched every file the step imports: a job fetching only
+   pages-publish.mjs stopped at once on its first import, so a closed pull request's preview (and the saved data the
+   clean-up removes only once that preview is gone) stayed for good (chat 294's re-read, Opus F1). The last checkout
+   before each run line is the one that counts — a later one replaces the files. */
+test('pages.yml: each job that runs the publish step has fetched everything that step imports', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const imports = new Set()
+  const walk = file => {
+    const text = readFileSync(join(here, file), 'utf8')
+    for (const m of text.matchAll(/from '\.\/([^']+)'/g)) {
+      const next = join(dirname(file), m[1]).replace(/\\/g, '/')
+      if (!imports.has(next)) { imports.add(next); walk(next) }
+    }
+  }
+  walk('pages-publish.mjs')
+  assert.ok(imports.has('ci/checks-passed.mjs'))
+  const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  const jobs = yml.split(/\n {2}(?=[a-z-]+:\n)/).slice(1)
+  let checked = 0
+  for (const job of jobs) {
+    const name = job.slice(0, job.indexOf(':'))
+    let fetched = null
+    for (const step of job.split(/\n {6}- /)) {
+      if (/uses: actions\/checkout/.test(step)) {
+        const list = (step.match(/sparse-checkout: \|\n((?: {12}.*\n?)+)/) || [, '/*'])[1]
+        fetched = list.split('\n').map(s => s.trim()).filter(Boolean)
+      }
+      if (/node raptor-port\/scripts\/pages-publish\.mjs/.test(step)) {
+        checked++
+        assert.ok(fetched, `${name}: runs the publish step with nothing fetched`)
+        for (const f of ['pages-publish.mjs', ...imports]) {
+          const path = '/raptor-port/scripts/' + f
+          const has = fetched.some(p => p === '/*' || p === path || (p.endsWith('/') && path.startsWith(p)))
+          assert.ok(has, `${name}: runs the publish step without ${path}`)
+        }
+      }
+    }
+  }
+  assert.ok(checked >= 4, 'every job that publishes was found')
+})
+
+/* Only one main-link run may wait; a re-run of an older check (or a rebuild by hand) queued behind it replaces it, and
+   that older commit says "no" while an app merge after it waits for its own run — which was just cancelled. So every
+   main-link run that hears "no" for its own commit asks again with the newest main commit whose checks passed: the
+   run that survives the queue publishes the best checked state (chat 294's re-read, Opus F3). */
+test('pages.yml: a main-link run that hears "no" asks again with the newest commit whose checks passed', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  const step = yml.slice(yml.indexOf('id: newest'), yml.indexOf("- if: steps.newest.outputs.go == 'true'"))
+  assert.doesNotMatch(step, /if \[ -z "\$SHA" \]; then\s+SHA=/)
+  assert.match(step, /grep -qx 'go=true'/)
+  assert.match(step, /actions\/workflows\/deploy\.yml\/runs\?branch=main&event=push&status=success/)
 })
 
 test('the files keep their bytes (no line-ending change on the way)', () => {

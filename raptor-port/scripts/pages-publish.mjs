@@ -21,7 +21,7 @@
  *
  * Tests: node --test raptor-port/scripts/pages-publish.test.mjs */
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
@@ -29,6 +29,11 @@ import { notesOnly } from './ci/checks-passed.mjs'
 
 export const BRANCH = 'gh-pages'
 const KEEP_AT_ROOT = new Set(['.git', 'pr', '.nojekyll'])
+/* What a CLOSED pull request leaves in its place, pr/<n>/closed.txt: the one answer a preview's clean-up reads as
+   "closed" (src/storage/dataspace.ts CLOSED_NOTE — the same words, tested). A preview taken down while its pull request
+   stays open (--remove: its change turned notes-only) leaves nothing, so its saved data stays (Astra's re-read,
+   chat 294); a reopened pull request's rebuild replaces the note with its build. */
+export const CLOSED_NOTE = 'pull request closed'
 
 /* 'main' → the root; 'pr-<n>' → pr/<n>. Anything else is refused: a slot names a place on the live site. */
 export function slotDir(slot) {
@@ -38,11 +43,12 @@ export function slotDir(slot) {
   return 'pr/' + m[1]
 }
 
-/* Lay one slot into a checked-out copy of the branch (work), from dist — or take it away (remove). Pure file work. */
-export function applySlot(work, { slot, dist, remove = false }) {
+/* Lay one slot into a checked-out copy of the branch (work), from dist — or take it away (remove), or take it away
+   leaving the closing note (close). Pure file work. */
+export function applySlot(work, { slot, dist, remove = false, close = false }) {
   const dir = slotDir(slot)
   if (dir === '') {
-    if (remove) throw new Error('the main link is never removed')
+    if (remove || close) throw new Error('the main link is never removed')
     for (const name of readdirSync(work)) if (!KEEP_AT_ROOT.has(name)) rmSync(join(work, name), { recursive: true, force: true })
     for (const name of readdirSync(dist)) {
       if (KEEP_AT_ROOT.has(name)) throw new Error('the build holds ' + name + ', a name the branch keeps for itself')
@@ -51,7 +57,8 @@ export function applySlot(work, { slot, dist, remove = false }) {
   } else {
     const target = join(work, dir)
     rmSync(target, { recursive: true, force: true })
-    if (!remove) cpSync(dist, target, { recursive: true })
+    if (close) { mkdirSync(target, { recursive: true }); writeFileSync(join(target, 'closed.txt'), CLOSED_NOTE + '\n') }
+    else if (!remove) cpSync(dist, target, { recursive: true })
     const prDir = join(work, 'pr')
     if (existsSync(prDir) && readdirSync(prDir).length === 0) rmSync(prDir, { recursive: true, force: true })
   }
@@ -74,7 +81,7 @@ function gitIn(cwd) {
 
 /* One attempt: fetch the branch as it stands, lay the slot in, push a parentless commit leased on what was fetched.
    Returns 'pushed', 'unchanged' or 'refused' (the branch moved under it). beforePush: a test's hook. */
-export function publishOnce({ remote, slot, dist, remove = false, message, beforePush }) {
+export function publishOnce({ remote, slot, dist, remove = false, close = false, message, beforePush }) {
   const work = mkdtempSync(join(tmpdir(), 'pages-publish-'))
   try {
     const g = gitIn(work)
@@ -90,7 +97,7 @@ export function publishOnce({ remote, slot, dist, remove = false, message, befor
       if (/couldn't find remote ref|could not find remote ref/i.test(String(e.stderr || e.message))) lease = ''
       else throw e
     }
-    applySlot(work, { slot, dist, remove })
+    applySlot(work, { slot, dist, remove, close })
     g('add', '-A')
     const tree = g('write-tree')
     if (lease && g('rev-parse', lease + '^{tree}') === tree) return 'unchanged'
@@ -108,11 +115,11 @@ export function publishOnce({ remote, slot, dist, remove = false, message, befor
   }
 }
 
-export function publish({ remote, slot, dist, remove = false, message, attempts = 5, beforePush, sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) }) {
+export function publish({ remote, slot, dist, remove = false, close = false, message, attempts = 5, beforePush, sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) }) {
   slotDir(slot)
-  if (!remove) checkDist(dist)
+  if (!remove && !close) checkDist(dist)
   for (let i = 1; i <= attempts; i++) {
-    const r = publishOnce({ remote, slot, dist, remove, message, beforePush: i === 1 ? beforePush : undefined })
+    const r = publishOnce({ remote, slot, dist, remove, close, message, beforePush: i === 1 ? beforePush : undefined })
     if (r !== 'refused') return r
     sleep(500 * i + Math.floor(Math.random() * 500))
   }
@@ -127,10 +134,14 @@ export function publish({ remote, slot, dist, remove = false, message, attempts 
    everything after the checked commit is notes (the same app). A newer app commit waits for its own run; a re-run of
    an older check (main has moved past it, or the two diverged) publishes nothing; GitHub lists at most 300 files, so a
    list that long is never read as notes only. */
-export function mainLinkGo({ runSha, tipSha, compare }) {
+export function mainLinkGo({ runSha, tipSha, compare, runTree = '', tipTree = '' }) {
   if (!runSha || !tipSha) return { go: false, why: 'no main commit whose checks passed' }
   if (runSha === tipSha) return { go: true, sha: tipSha }
-  const files = ((compare && compare.files) || []).map(f => f.filename)
+  /* the same contents (git's tree id) as the checked commit, main moved on past it: notes changed and changed back
+     leave GitHub's comparison empty, which alone is never read as notes only (Astra's re-read, chat 294) */
+  if (runTree && runTree === tipTree && compare && compare.status === 'ahead') return { go: true, sha: tipSha }
+  /* a rename is read by its old name too: a code file moved into a notes path is still an app change (chat 294) */
+  const files = ((compare && compare.files) || []).flatMap(f => [f.filename, f.previous_filename].filter(Boolean))
   if (!compare || compare.status !== 'ahead') return { go: false, why: 'main is not ahead of the checked commit' }
   if (files.length >= 300) return { go: false, why: 'too many files to tell' }
   if (!notesOnly(files)) return { go: false, why: 'an app change came after it: its own run publishes' }
@@ -147,12 +158,12 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
      $GITHUB_OUTPUT, and the reason on stderr */
   let compare = null
   try { const t = readFileSync(0, 'utf8').trim(); compare = t ? JSON.parse(t) : null } catch { compare = null }
-  const r = mainLinkGo({ runSha: process.env.RUN_SHA || '', tipSha: process.env.TIP_SHA || '', compare })
+  const r = mainLinkGo({ runSha: process.env.RUN_SHA || '', tipSha: process.env.TIP_SHA || '', compare, runTree: process.env.RUN_TREE || '', tipTree: process.env.TIP_TREE || '' })
   console.log('go=' + r.go + (r.go ? '\nsha=' + r.sha : ''))
   console.error('[pages-publish] main link: ' + (r.go ? 'publish ' + r.sha.slice(0, 9) : 'nothing published — ' + r.why))
 } else if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
-  const remove = process.argv.includes('--remove')
-  const r = publish({ remote: arg('remote'), slot: arg('slot'), dist: arg('dist') && resolve(arg('dist')), remove, message: arg('message') })
+  const remove = process.argv.includes('--remove'), close = process.argv.includes('--close')
+  const r = publish({ remote: arg('remote'), slot: arg('slot'), dist: arg('dist') && resolve(arg('dist')), remove, close, message: arg('message') })
   const where = slotDir(arg('slot'))
-  console.log('[pages-publish] ' + (remove ? 'removed ' : 'published ') + (where || 'the root (main)') + ': ' + r)
+  console.log('[pages-publish] ' + (close ? 'closed, its note left: ' : remove ? 'removed ' : 'published ') + (where || 'the root (main)') + ': ' + r)
 }
