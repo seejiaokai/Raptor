@@ -3709,7 +3709,73 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Suggested improvement:** Set up the host's working copy and enter it BEFORE starting any helper; and give each reader's tests a folder inside the host's worktree, so a later isolation does not take their shell away.
 **Principle:** Change where the host session is allowed to work only before helpers start, never while they run; a helper's working folders should sit inside the host's.
 
-### Observation 1223: Bringing main into a shared branch while other chats merge notes into main — each merge restarted the race
+### Observation 1103: Ask "could we do without it?" before building a safety mechanism across many steps
+
+**Status:** OPEN
+**Date:** 27 Nov 26
+**Session context:** multi-squadron build, section 1 (the guard rail) — eight build steps refused presses while work was open; the owner, shown one picture of a refused pick beside the press going through, chose to drop every refusal (D2825), and a removal plan of 8 steps followed
+**Skill:** New skill candidate: guard-rail design check (brainstorming / writing-plans)
+**Type:** open-source
+**Phase/Area:** design, before a plan builds a mechanism that blocks the user
+
+**Issue:** A mechanism that blocks the user (refusing a press while something is open) was designed, red-teamed and built across many steps from rulings given one question at a time. Only when the whole of it was shown as one plain picture — today's refusal beside the press going through — did the owner ask "could we go without the block", and he chose to drop it. The cost of building it, and then of planning its removal, would have been saved by putting the whole trade-off to him once, with a picture, before the first step.
+**Suggested improvement:** In the brainstorming or plan skill, before a plan adds a mechanism that refuses or blocks the user's own action, put one card to the owner: the situation, a picture of the block and of the action simply going through (with what would be lost), the size of building each, and a recommendation. Build the block only on his choice.
+**Principle:** A guard that stops the user is a product choice, not a technical one. Show the owner the simplest alternative, letting the action through and accepting what is lost, with its cost, before investing in the guard.
+
+### Observation 1109: Drafting the words of a planned refusal exposed that the refusal itself broke a ruling
+
+**Status:** OPEN
+**Date:** 28 Nov 26
+**Session context:** multi-squadron build, section 1 (chat A211) — a plan (already read blind by two reviewers) added a refusal at Save; an Opus drafted its on-screen words and a fresh Fable reviewing them found the refusal's way out cut one record in two, against a ruling the plan cited; the refusal was withdrawn (numbered past 1108 on another branch)
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** review of a plan that adds a refusal, a warning or any new message
+
+**Issue:** Two blind plan reviews passed a new refusal because each read the mechanism, not the sentence the user would read. Only when its words were written — "do X, then Y" — did a reviewer see that the remedy the words had to offer was forbidden by a standing rule.
+**Suggested improvement:** when a plan adds a refusal or warning, draft its words (with the way out it offers) inside the plan before the plan's reads, so the readers judge the remedy against the rules too.
+**Principle:** a refusal is only as sound as the way out it tells the user to take; write that sentence before reviewing the design.
+
+### Observation 1112: A question's picture carried draft words, so the answered question needed a second card for the words
+
+**Status:** OPEN
+**Date:** 28 Nov 26
+**Session context:** multi-squadron build, section 1 (chat A211) — a question to the owner (how a window shows it is read only) was drawn with a line of words marked "draft, to be settled"; he answered the question, and the reviewed words then had to go to him as a second card with two more pictures (numbered past 1110 and 1111 on other branches)
+**Skill:** brainstorming (mockups-on-the-real-app)
+**Type:** open-source
+**Phase/Area:** drawing a question's picture when the proposed screen includes new words
+
+**Issue:** The drawing step ran before the wording step, so the picture showed placeholder words. The owner's answer covered the design but could not cover the words, and a second round was needed for one sentence.
+**Suggested improvement:** in the mock-up guide's steps, when the proposed screen holds new words a person reads, run the wording step (draft, then the fresh review) before the picture is drawn, so one card settles both; mark words "draft" only when the question itself is about the words.
+**Principle:** put a question to the decider once, with everything it will show already in its final form.
+
+### Observation 1223: Joining a branch that carries deliberately-failing tests into a shared batch — mark them expected-to-fail by title
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A285, the guard rail's three finished steps joined into the multi-squadron batch before the step that turns its 58 red-first tests green
+**Skill:** New skill candidate: joining-red-first-work
+**Type:** open-source
+**Phase/Area:** joining work-in-progress into a shared branch whose checks must stay green
+
+**Issue:** A section branch held 58 tests written failing-first, red until a later step. An earlier agreement kept the branch out of the shared batch until that step, so its finished steps sat unjoined for days; a later ruling ordered the join first, which would have turned the shared pull request's checks red.
+**Suggested improvement:** when red-first tests must travel into a shared branch early, run their file, take the exact list of failing titles from the test runner's own report, and mark exactly those as expected-to-fail (each must still fail, or the run goes red); the step that converts a case removes its title from the list, and the list is empty when the work ends. Never skip or exclude the file.
+**Principle:** a failing-first test can travel ahead of its fix if it is inverted, not silenced: the suite then still proves it fails, and proves it the moment it stops failing.
+
+
+### Observation 1224: A join's "full suite green on the PC" passed a build the CI then refused — the PC check never ran the build
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A291, joining the multi-squadron guard rail into the shared batch (pull request 826)
+**Skill:** New skill candidate: joining a section branch into a shared batch
+**Type:** open-source
+**Phase/Area:** the checks before a fast-forward push into a shared branch
+
+**Issue:** The handoff's join conditions named the full unit suite on the PC (green, bar three load timeouts) and the document check. Neither runs the type-checking build. A test-only change of the previous chat (a wrapper choosing between `it` and `it.fails`) passed every test run but failed `tsc -b` with an overload error, so the shared batch's run went red in its first 24 seconds, failing the build and every browser job that needs it. Also met: the log already holds two different entries numbered 1223 (one from this branch, one from the bell branch) — a collision, left for the next review's merge of the logs.
+**Suggested improvement:** Any join or push into a shared branch runs `npm run build` (under the checks lock) beside the unit suite, whatever kind of file changed — a test file is type-checked by the build too; the handoff's join checklist names it.
+**Principle:** A test runner that strips types proves the tests, not the build; before pushing into a branch other people share, run the step the CI runs first, the build, not only the step that takes longest.
+
+### Observation 1232: Bringing main into a shared branch while other chats merge notes into main — each merge restarted the race
 
 **Status:** OPEN
 **Date:** 5 Dec 26
