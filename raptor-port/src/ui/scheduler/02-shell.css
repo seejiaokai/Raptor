@@ -111,6 +111,11 @@
    no cursor/hover — it reports the role, it is not a control. */
 .rolechip{text-transform:uppercase;letter-spacing:.06em;cursor:default}
 .rolechip.admin{border-color:rgba(59,198,232,.5);color:var(--accent)}
+/* WHERE HE CAN ONLY LOOK the badge is plain words, not a control (his D2655 D10; the approved drawing
+   docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e8-d-badge-r-crop.png): no button edge or fill, in the member badge's grey
+   letters (Admin → Users' MEMBER chip, --ink-2); the box keeps .abtn's size, so the bar's height and the words' place
+   do not move between squadrons */
+.rolechip.viewonly{border-color:transparent;background:transparent;box-shadow:none;color:var(--ink-2)}
 /* a real admin's chip is a TOGGLE (owner, 27 Aug 26) — cursor + hover say
    so; a member's chip keeps the inert default above */
 .rolechip.tgl{cursor:pointer}

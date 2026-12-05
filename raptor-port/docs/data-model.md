@@ -658,7 +658,10 @@ row and its four `IssuedSignoff` rows — or nothing.
   row per (day, role): `personId`, `signedAt`, `binding` JSON. Their validity is always recomputed, never stored.
 - **`IssuedSignoff`** — append-only, written with its `Amendment`: `amendmentId`, `role` (`cur|sked|plan|appr`),
   `personId`, `signedName` (the callsign as it stood — a display copy, never the identity), `signedAt`. Unique on
-  (`amendmentId`, `role`).
+  (`amendmentId`, `role`). **A signer from another squadron (5 Dec 26, step BL3 — D3337):** today's frozen `sign` holds
+  his callsign with that squadron's number, "Hunter · 142" — at the database step the row carries it as a column of
+  its own, `signedUnitNum` (the number of his home squadron on the schedule day, empty for the day's own people), so
+  `signedName` stays the callsign alone and the Signed line prints the two together.
 ### EditLog
 
 *Built with the one changes window (`[DRAFT-PENDING]`, 28 Sep 26): it carries every change to an absence (D263 — edited,

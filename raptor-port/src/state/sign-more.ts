@@ -9,9 +9,15 @@
    The engine does not read accounts, so the answer is handed to it here, as this module loads (the way state/units.ts
    hands it the home handle): every person this module names, the engine keeps only those carrying the Scheduler tick,
    not a placeholder, not archived and not on the day's own list. Loaded by ui/html.ts, the boxes' builder. */
-import { setSignMore } from '../engine/publish'
+import { setSignMore, setSignNum } from '../engine/publish'
 import { ACCOUNTS_LIST, adminsOf, isAdminAccount } from './accounts'
-import { homeOn } from './units'
+import { homeOn, unitById } from './units'
+
+/* …AND THE NUMBER SUCH A NAME WEARS (the bell section's step BL3 — his D2655 D12, D3337; engine/publish.ts signWords): a
+   man whose home that day is not the day's squadron reads "Hunter · 142" in the boxes and, once published, in the day's
+   Signed line. The engine reads no squadron rows, so a squadron's number is handed to it here too; a squadron no longer
+   in the store gives none, and the name stays plain. */
+setSignNum((unit: string): string | null => { const u = unitById(unit); return u ? String(u.num) : null })
 
 setSignMore((unit: string, iso: string): string[] => {
   const out = new Set<string>()

@@ -424,7 +424,7 @@ Everything about a week's publication state, keyed by day index 0..6.
 | `pending` | `{ key: 1 }` | edits made since the last publish |
 | `changes` | `{ key: alNumber }` | **issued** keys → the AL number that issued them (written by `src/engine/publish.ts:publishAL`); a key edited again is deleted from here as it goes pending (`publish.ts:markEdit`) |
 | `added` | `{ key: 1 }` | structural adds (a new line/wave/row) |
-| `als` | `[{ n, keys[], sign, days[], n0, adds, structAdds, snap }]` | every published amendment (AL), newest last; `sign` here is the four **callsigns** frozen at issue, `snap` the covered days as issued |
+| `als` | `[{ n, keys[], sign, days[], n0, adds, structAdds, snap }]` | every published amendment (AL), newest last; `sign` here is the four **callsigns** frozen at issue — since 5 Dec 26 (step BL3, D3337) a signer whose home on the schedule day was another squadron is kept as his callsign, the app's dot and that squadron's number, "Hunter · 142" (`publish.ts signWords`; the Original's `orig[di].sign` the same); a version issued before keeps what it has — `snap` the covered days as issued |
 | `dayOK` | `{ di: 1 }` | which days are **published — approval is per day, not per week** |
 | `sign` | `{ di: { cur, sked, plan, appr } }` | the four sign-off slots per day; each value is a **PEOPLE id** when signed (the picker's options are ids, `src/ui/html.ts`, written by `src/engine/publish.ts:setSign` from the Shell's sign-picker handler) and `''` when unsigned |
 | `orig` | `{ di: snapshot }` | the day as first published |

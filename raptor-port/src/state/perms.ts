@@ -426,6 +426,26 @@ export function viewOnlyPick(iso: string = todayIso()): boolean {
   return menuSquadrons(iso).find(r => r.id === UNIT)?.label === 'View only'
 }
 export const pageOffered = (page: string): boolean => VIEW_ONLY_PAGES.includes(page) || !viewOnlyPick()
+/* THE VIEW SWITCH IS OFFERED ON THE SQUADRON IN VIEW (the bell section's step BL3 — his D2655 D10, narrowing D2628 C7: "on
+   a squadron he only views the badge is plain words, not a switch, and the ☰ menu's 'Switch to the member view' is left
+   out there; to see the member view he picks his own squadron first"; the plan
+   docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md §19.7, the step-0 read's F12). On 150 both views show Hunter
+   the same two pages, so a press there changed nothing he could see and left him in the member view without knowing.
+   Asked by the name badge (ui/Shell.tsx), the ☰ menu's line (ui/Drawer.tsx) and the switch's own door (state/store.ts
+   switchRoleView). False for anyone whose account may never switch (mayViewAsMember — a member), and for an admin on a
+   squadron his ACCOUNT gives him only View of, in either view: the ☰ menu drops "Back to the admin view" there too (F12).
+   READING D2655: where the member view itself is why he can only look — a squadron he holds
+   Plan of, or a master admin's — the way back stays, as the app already offers it there (the held window's band and the
+   Input window's "Back to the admin view" chip, D2389, D2400, D2627 A9; the Tracker's question "before switching back
+   to the admin view", D2627 A20): read from the account, as heldByMemberView and trackerCoverKind read it. The WORDS
+   there still say "View only" (viewOnlyPick — D2628 C7, D2253).
+   mayViewAsMember itself is unchanged — "his account may switch at all", which heldByMemberView and the raw switch read. */
+export function maySwitchViewHere(iso: string = todayIso()): boolean {
+  if (!mayViewAsMember()) return false
+  if (!viewOnlyPick(iso)) return true
+  const acct: any = ACCOUNTS_LIST.find(a => a.id === SESSION.user)
+  return !!acct && acct.role === 'admin' && (acct.master === true || levelOfAccount(levelAcct(acct), UNIT, iso) === 'admin')
+}
 /* AN ADMIN OF THE PAGE'S SQUADRON (the Plan audit's PE1 as the blind read's R5 rewrote it): the role in force is admin AND
    his level in the page's squadron that day is admin — so a View holder picking another squadron is never offered its
    edit controls, and the member view is never an admin's (O3). mayEditSched keeps its body for its ~160 other readers;

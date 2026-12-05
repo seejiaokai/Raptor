@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { PEOPLE } from '../engine/people'
 import { UNIT } from '../engine/unitview'
-import { isAdmin, me, mayViewAsMember, menuSquadrons, pageOffered } from '../state/perms'
+import { isAdmin, me, maySwitchViewHere, viewOnlyPick, menuSquadrons, pageOffered } from '../state/perms'
 import { pickSquadron, pickWillAsk, pickRefused } from '../state/pick'
 import { sqnNum } from './export'
 import { TalonMark } from './icons'
@@ -127,13 +127,20 @@ export function Drawer() {
         {/* The menu unmounts with the outgoing shell, but its module flag does
             not. Clear it here so a second login in the same tab does not
             reopen the drawer from the previous user's session. */}
-        <p className="drawer-acct" id="drawerAcct">Signed in as <b>{mineCs || '—'}</b> · {admin ? 'Admin' : 'Member'}</p>
+        {/* WHERE HE CAN ONLY LOOK the line says so, as the badge does (the bell section's step BL3 — his D2628 C7, D2655
+            D10; the approved drawing docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e8-p-menu-r-crop.png, which sets the
+            whole line in its quiet grey, the name included): "Signed in as Hunter · View only" */}
+        {viewOnlyPick()
+          ? <p className="drawer-acct" id="drawerAcct">Signed in as {mineCs || '—'} · View only</p>
+          : <p className="drawer-acct" id="drawerAcct">Signed in as <b>{mineCs || '—'}</b> · {admin ? 'Admin' : 'Member'}</p>}
         {/* D292 (27 Sep 26): on a phone the badge is hidden, so the admin's switch to the member view and back sits
             here, under his name (the approved picture 7c); it closes the menu first, as every drawer action does — and
             redraws it closed itself (the guard rail's plan §4.1 row 4, §4.4): the switch may now be refused, or wait on
             the Tracker's question, before its own notify(), and the menu must be gone either way, the note at the foot
             with the window in sight (D2627 A16) */}
-        {mayViewAsMember() && <div className="drawer-row"><button className="abtn" id="drawerRole"
+        {/* …and on a squadron he only views there is no switch line, either way (D2655 D10; the step-0 read's F12 —
+            perms.ts maySwitchViewHere): he picks his own squadron first */}
+        {maySwitchViewHere() && <div className="drawer-row"><button className="abtn" id="drawerRole"
           onClick={() => { setDrawer(false); notify(); void switchRoleView({ from: 'drawer' }) }}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}
         <div className="drawer-row"><button className="abtn" id="drawerLogout"
           onClick={() => { setDrawer(false); void logOut() }}>Logout</button></div>

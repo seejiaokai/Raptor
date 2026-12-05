@@ -16,17 +16,14 @@
    Osprey 149's member; Mako 150's own admin. Wed 15 Jul 26, 09:00. The app is drawn whole (ui/App.tsx). */
 import { describe, it, expect, afterEach } from 'vitest'
 import { render, act, fireEvent, cleanup } from '@testing-library/react'
-import { withThird, third, signInAs, PID } from '../test-support/msq-world'
+import { withThird, signInAs } from '../test-support/msq-world'
 import { App } from './App'
 import { UNIT } from '../engine/unitview'
-import { PEOPLE } from '../engine/people'
-import { signPeople, dayApproved, dayCurVer } from '../engine/publish'
 import { notify } from '../state/store'
 import { isAdmin } from '../state/perms'
 import { pickSquadron } from '../state/pick'
 import { CURPAGE, setPage } from '../state/view'
 import { setDrawer } from './pops'
-import { signedLineHTML } from './html'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -86,16 +83,9 @@ describe('pin — the name badge and the ☰ menu\'s switch, in each view (BL3 c
     expect(drawerLine()).toBe('Signed in as Hunter · Admin')
     expect(drawerSwitch()).toBe('Switch to the member view')
   })
-  it('pin (today — BL3 replaces it, D2628 C7, D2655): Hunter on 150, which he only views — still a button, and the menu still offers the switch', async () => {
-    await app('hunter')
-    await pick(third.u150)
-    expect(UNIT).toBe(third.u150)
-    expect(badge()).toBe('button: Hunter · Admin')
-    expect($('#roleBadge')!.getAttribute('title')).toBe('Switch to the member view')
-    await menu()
-    expect(drawerLine()).toBe('Signed in as Hunter · Admin')
-    expect(drawerSwitch()).toBe('Switch to the member view')
-  })
+  /* (the pin "Hunter on 150, which he only views — still a button, and the menu still offers the switch" was REPLACED by
+     step BL3, 5 Dec 26 — his D2628 C7 as narrowed by D2655 D10: there the badge reads "Hunter · View only", plain
+     words, and the ☰ menu has no switch line. Held by ui/msq-s3-badge-sign.test.tsx, V27.) */
   it('pin: the member view — "Hunter · Member", a button back; Ranger, a member, plain words with no switch', async () => {
     await app('hunter')
     await press($('#roleBadge'), 'the badge')
@@ -113,58 +103,10 @@ describe('pin — the name badge and the ☰ menu\'s switch, in each view (BL3 c
   })
 })
 
-describe('pin — the sign-off boxes and the Signed line (BL3 adds "· 142" to another squadron\'s name)', () => {
-  /* Hunter carries the Scheduler tick, so 149's scheduler boxes offer him while his Plan holds (D2245) */
-  const tick = () => { (PEOPLE as any)[PID.hunter].quals = { ...((PEOPLE as any)[PID.hunter].quals || {}), sched: true } }
-  const box = (di: number, k: string) => $(`#eWeek .day[data-day="${di}"] select[data-sign="${k}"]`) as HTMLSelectElement | null
-  const shown = (di: number, k: string) => box(di, k)!.closest('.sgn')!.querySelector('.v')!.textContent
-  it('pin (today — BL3 replaces the name\'s words, D2628 C8): on 149\'s day PLANNED BY offers Hunter by his callsign alone, and the closed box reads "Hunter"', async () => {
-    tick()
-    await app('hunter')
-    await pick('u149')
-    await go('editsched')
-    expect(CURPAGE).toBe('editsched')
-    const di = 2
-    const plan = box(di, 'plan')
-    expect(plan, 'the PLANNED BY box of Wed 15 Jul').not.toBeNull()
-    expect(signPeople(true, undefined, di), 'the premise: he is offered (Plan of 149, the Scheduler tick)').toContain(PID.hunter)
-    const opt = [...plan!.options].find(o => o.value === PID.hunter)!
-    expect(opt.textContent, 'the option: his callsign, no number').toBe('Hunter')
-    /* 149's own man beside him: the same, a callsign alone */
-    const own = [...plan!.options].find(o => o.value === PID.kestrel)
-    if (own) expect(own.textContent).toBe('Kestrel')
-    /* the list is the browser's own (D2646): a plain select, no app-drawn drop-down */
-    expect(plan!.tagName).toBe('SELECT')
-    await act(async () => { plan!.value = PID.hunter; plan!.dispatchEvent(new Event('change', { bubbles: true })) })
-    await settle()
-    expect(shown(di, 'plan'), 'the closed box').toBe('Hunter')
-    /* CUR CK stays the day's own people: never Hunter */
-    expect([...box(di, 'cur')!.options].some(o => o.value === PID.hunter)).toBe(false)
-  })
-  it('pin (today — BL3 replaces it, D2731 Q7): a published 149 day signed by Hunter prints "Hunter" alone in its Signed line', async () => {
-    tick()
-    await app('hunter')
-    await pick('u149')
-    await go('editsched')
-    const di = 2
-    for (const k of ['cur', 'sked', 'plan', 'appr'] as const) {
-      const sel = box(di, k)!
-      const want = k === 'cur' ? [...sel.options].find(o => o.value)!.value : PID.hunter
-      await act(async () => { sel.value = want; sel.dispatchEvent(new Event('change', { bubbles: true })) })
-      await settle()
-    }
-    const beak = $(`#eWeek button.dbeak[data-beak="${di}"]`) as HTMLButtonElement | null
-    expect(beak, 'the day\'s publish button').not.toBeNull()
-    expect(beak!.disabled, 'signed: it can be published').toBe(false)
-    await press(beak, 'Publish')
-    expect(dayApproved(di), 'published').toBe(true)
-    const html = signedLineHTML(di, dayCurVer(di))
-    const host = document.createElement('div'); host.innerHTML = html
-    const names = [...host.querySelectorAll('.sl-n')].map(n => n.textContent)
-    expect(names.length).toBe(4)
-    expect(names.slice(1), 'SKED CK, PLANNED and APPROVED: his callsign, no number').toEqual(['SKED CKHunter', 'PLANNEDHunter', 'APPROVEDHunter'])
-    expect(host.querySelector('.sl-h')!.textContent).toBe('Signed')
-    /* and it is on the page */
-    expect($(`#eWeek .day[data-day="${di}"] .signedln`)?.textContent).toContain('PLANNEDHunter')
-  })
-})
+/* THE SIGN-OFF BOXES AND THE SIGNED LINE — THE TWO PINS THAT STOOD HERE WERE REPLACED BY STEP BL3 (5 Dec 26), each by name:
+   - "on 149's day PLANNED BY offers Hunter by his callsign alone, and the closed box reads 'Hunter'" — replaced by his
+     D2628 C8, D2655 D12: a man whose home that day is not the day's squadron reads "Hunter · 142" in the list and in
+     the closed box, the browser's own list kept (D2646);
+   - "a published 149 day signed by Hunter prints 'Hunter' alone in its Signed line" — replaced by his D3337 (answering
+     D2731 Q7): the published day keeps "Hunter · 142", the number his squadron then, a later move never changing it.
+   The tests that hold the new rules: ui/msq-s3-badge-sign.test.tsx (V28). */

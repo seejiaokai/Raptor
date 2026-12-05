@@ -47,7 +47,7 @@ import { afterSchedMutate } from './view'
 import * as view from './view'
 import { histPush, histInit, histSnap, histRestore, schedFields } from './history'
 import { setSession as authSetSession, canEditSched, SESSION, setMe, DEFAULT_ME, setLgEdit } from './auth'
-import { me, roleOf, isAdmin, mayViewAsMember, switchRoleInForce, pageUnit, lwUnitNow, trkUnitNow, pickStandsOn, maySchedEditPage, trackerCoverKind, pageOffered, myUnit, heldByMemberView } from './perms'
+import { me, roleOf, isAdmin, mayViewAsMember, maySwitchViewHere, switchRoleInForce, pageUnit, lwUnitNow, trkUnitNow, pickStandsOn, maySchedEditPage, trackerCoverKind, pageOffered, myUnit, heldByMemberView } from './perms'
 import { holdNow, setBands, warBand, setHoldRelease, setEnteredByPick, enteredByPick, pickBand, memberViewBand, schedMoveBand, type MoveBand, type HoldKind, type TrkCover } from './typing-hold'
 import { endUndoSession } from '../undo/timeline'
 import { setRole as lwSetRole } from '../leavewar/state/store'
@@ -824,7 +824,10 @@ export function switchRoleView(opts: GuardOpts = {}): void | Promise<void> {
   return switchFrom(opts)
 }
 function switchFrom(opts: GuardOpts): void | Promise<void> {
-  if (!mayViewAsMember()) return
+  /* 1. …and nothing on a squadron he only views, where the badge is plain words and the ☰ menu has no switch line (his
+     D2655 D10 — perms.ts maySwitchViewHere, which asks mayViewAsMember first): the press changes nothing, whatever
+     raised it */
+  if (!maySwitchViewHere()) return
   const toMember = isAdmin()
   if (refuse(toMember ? 'toMember' : 'toAdmin', '', opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return switchFrom(opts) })
@@ -833,7 +836,7 @@ function switchFrom(opts: GuardOpts): void | Promise<void> {
   return ask.then(go => { if (go) return afterSwitchAsk(toMember, opts) })
 }
 function afterSwitchAsk(toMember: boolean, opts: GuardOpts): void | Promise<void> {
-  if (!mayViewAsMember() || isAdmin() !== toMember) return
+  if (!maySwitchViewHere() || isAdmin() !== toMember) return
   if (refuse(toMember ? 'toMember' : 'toAdmin', '', opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return afterSwitchAsk(toMember, opts) })
   enterRoleView()

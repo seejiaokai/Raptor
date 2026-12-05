@@ -1,5 +1,19 @@
 # The file map — where each source file lives and what it does
 
+5 Dec 26 on `claude/msq-s3-bell-next` (chat A283's builder — the bell section, [MSQ-S3-BELL], step BL3: the badge where
+he only views, and another squadron's name in the sign-off boxes and the Signed line — his D2628 C7, C8, D2655 D10,
+D12, D2646, D2638, D3337). **New:** `src/ui/msq-s3-badge-sign.test.tsx` (V27: "Hunter · View only" as plain words and
+no switch line on a squadron he only views, a button where he edits, the member view on a squadron he plans; V28:
+"Hunter · 142" in the boxes' list and closed box, the day's own people plain, the published day keeping it through a
+later move, an amendment freezing afresh). **Changed:** `src/state/perms.ts` (`maySwitchViewHere`), `src/ui/Shell.tsx`
+(the badge's words and whether it is a button), `src/ui/Drawer.tsx` (the ☰ menu's line and its switch row),
+`src/state/store.ts` (the switch door asks `maySwitchViewHere`), `src/ui/scheduler/02-shell.css`
+(`.rolechip.viewonly`), `src/engine/publish.ts` (`signWords`, `setSignNum`; `signNames` freezes those words),
+`src/state/sign-more.ts` (hands the engine a squadron's number), `src/ui/html.ts` (`signoffHTML` prints `signWords`);
+tests changed to the rule, each naming it: `src/ui/msq-s3-asis-later.test.tsx` (its three BL3 pins replaced by name),
+`src/ui/msq-guard-rollcall.test.ts` (the badge's caller line, the same door); `docs/ui-contracts.md` (the role badge;
+the Signed line), `docs/engine-rules.md`, `docs/data-schema.md` (`als[].sign`), `docs/data-model.md` (`IssuedSignoff`).
+
 5 Dec 26 on `claude/msq-s3-bell-next` (chat A283's builder — the bell section, [MSQ-S3-BELL], step BL4: bug reports
 saved, for master admins only — his D3329, D3338, D2731 Q5, D2623). **New:** `src/state/reports-model.ts` (what the
 doors and the gate both read, importing nothing: the two rows' prefixes `bugreport:` and `bugseen:`, the two commands

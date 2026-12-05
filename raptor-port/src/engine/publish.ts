@@ -1872,7 +1872,26 @@ export function verSigners(di:any,ver:any):any{di=+di;
     :(SCHED.als||[]).find((a:any)=>a&&a.id===ver&&+a.di===di);
   const g=rec&&rec.sign&&rec.sign[di];
   return g&&SIGN_ROLES.some((r:any)=>g[r[0]])?g:null;}
-export function signNames(di:any){const g=signAt(di),o:any={};SIGN_ROLES.forEach((r:any)=>{const p=PEOPLE[g[r[0]]];o[r[0]]=p?p.cs:'';});return o;}
+/* ANOTHER SQUADRON'S SIGNER WEARS ITS NUMBER, AS WORDS (the bell section's step BL3 — his D2655 D12, D2646, D2638; D3337,
+   answering D2731 Q7: "A published day signed by a man of another squadron reads his name with his squadron's number in
+   its Signed line, 'Saber · 142', in plain letters with the app's dot; the number is his squadron on the day he signed,
+   kept with the published day, so a later move never changes an old day"). signWords is a signer's name on the day `di`
+   of the schedule in view: his callsign alone where his home that day is the day's own squadron, else "Hunter · 142" —
+   the one body the sign-off boxes' list and closed box (ui/html.ts) and the frozen record (signNames, read by
+   the day's first publish and by alIssue) both ask, so the Signed line prints the words of the box he signed in. FROZEN
+   AT THE PUBLISH with the version, as the four callsigns always were: nothing re-reads his squadron afterwards, and a
+   version published before keeps the callsign it froze. His home is read on the day's own date, as signPeople reads who
+   is the day's own (READING D3337: "the day he signed" read as the schedule day's own date, taken at the publish). The engine reads no squadron rows:
+   a squadron's number is handed in by state/sign-more.ts (setSignNum), as SIGN_MORE is; unset — an engine-only test,
+   the reference parity harness, where everyone is the boot squadron's — every name is plain, as before. Who is OFFERED
+   is signPeople's, untouched. */
+let SIGN_NUM:((unit:string)=>string|null)|null=null;
+export function setSignNum(fn:((unit:string)=>string|null)|null){SIGN_NUM=fn;}
+export function signWords(id:any,di:any){const p=PEOPLE[id]; if(!p)return '';
+  if(di==null||di===''||!SIGN_NUM)return p.cs;
+  const h=homeUnitOf(id,dayIso(CURWEEK,+di)), n=h&&h!==UNIT?SIGN_NUM(h):null;
+  return n?p.cs+' · '+n:p.cs;}
+export function signNames(di:any){const g=signAt(di),o:any={};SIGN_ROLES.forEach((r:any)=>{o[r[0]]=signWords(g[r[0]],di);});return o;}
 /* (the reshape plan §19b R8 — D2245: who else a scheduler's box offers, after the day's own people — a Plan holder of the
    squadron that day and a master admin; handed in by state/sign-more.ts, the engine reading no accounts; unset, none) */
 let SIGN_MORE:((unit:string,iso:string)=>string[])|null=null;

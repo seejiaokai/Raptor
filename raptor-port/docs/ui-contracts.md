@@ -1536,6 +1536,19 @@ inside the snapshot swap; a live working copy names the published version it sit
 names DPREV's. The names come from the version's frozen record (`publish.ts verSigners` — the Original keeps its four
 since 25 Sep 26), never the live sign-off boxes. Everyone who reads the page sees it (D95).
 
+**Another squadron's name wears its number — in the boxes, and kept at the publish (step BL3, 5 Dec 26 — his D2628
+C8, D2655 D12, D2646, D2638; D3337).** In the four sign-off boxes (`html.ts signoffHTML`) a man whose home that day
+is not the day's squadron reads "Hunter · 142" in the list and in the closed box — plain letters, the browser's own
+list as his iPhone shows it (D2646), so no grey box, and never a colour (D2638); the day's own people read their
+callsign alone; who is offered is unchanged (`publish.ts signPeople`). One body writes both the box and the frozen
+record: `publish.ts signWords(id, di)`, the squadron's number handed in by `state/sign-more.ts` (`setSignNum`). At a
+publish the version keeps those words (`signNames`), so the Signed line prints "Hunter · 142" on View-only Sched,
+the board and the edit week — the number his squadron on the schedule day at that publish; a later move never
+changes a version already issued, and the next amendment freezes afresh. The Amendments panel, which prints the same
+frozen words, shows the number too; the change history's "Signed · PLANNED BY · Hunter" line is unchanged.
+Drawings: `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e11b-d-chosen-crop.png`, `m6-p-plannedby-chosen-crop.png`;
+`docs/mock/2026-12-05-s3-signed-line/`. Pinned in `ui/msq-s3-badge-sign.test.tsx` (V28).
+
 **The phone keyboard never shows the page behind the board (his bug report, 25 Sep 26).** While the board is open
 it follows the visual viewport (top and height, re-read on resize and pan; a pinch zoom is left alone) and the edit
 page behind it is not painted (`body.sb-board-up`), so a strip a keyboard exposes shows the board's own background.
@@ -7241,6 +7254,20 @@ Sched, puts the armed slot down and closes the Logic editor (`state/store.ts swi
 picker (`#viewAs`) and the drawer's View-as chips (`#drawerViewAs`) stay GONE (D166 (3)). *(Superseded 27 Sep 26: this
 section said the chip "is an inert `<span>` for everyone" — D166 (3)'s "no preview as a member", replaced by D292.)*
 Pinned in `ui/accounts-ui.test.tsx` (AC10) and `ui/memberview.test.tsx`.
+
+**Where he only views, it says so (the bell section's step BL3, 5 Dec 26 — his D2628 C7 as narrowed by D2655 D10).**
+On a squadron whose schedule he may only read (`state/perms.ts viewOnlyPick()`), the badge reads "Hunter · View only"
+and the ☰ menu's line "Signed in as Hunter · View only" (drawings `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/`
+`e8-d-badge-r-crop.png`, `e8-p-menu-r-crop.png`); on a squadron he edits both read as before ("Hunter · Admin",
+`e8b-d-badge-149-crop.png`). Where his ACCOUNT gives him only View of the squadron in view — or nothing more than a
+member's — the badge is plain words, a `<span class="rolechip viewonly">` with no box, and the menu has no switch
+line: there is no admin view of that squadron to switch to, so "Back to the admin view" is not offered there either
+(the step-0 read's F12), and the door itself refuses (`state/store.ts switchRoleView` asks the same question). One
+question decides all three, `state/perms.ts maySwitchViewHere()`. **The builder's reading, not his rule:** an admin
+of the squadron in view (its own, a Plan holder, a master admin) who has switched to the member view is view-only
+there too, so his badge reads "View only" — but it stays a button, and the menu keeps "Back to the admin view",
+because the held-window band, the Input window's own chip and the Tracker question all rest on that way back
+(`mayViewAsMember()` is unchanged for them). Pinned in `ui/msq-s3-badge-sign.test.tsx` (V27).
 
 ## Rulings of 21 Oct 26 to build (D1106, D1107, D1108)
 
