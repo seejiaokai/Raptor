@@ -19,6 +19,7 @@ import { clickedOutside } from './outside'
 import { useSheetFocus, useEscClose, useEscWindow } from './sheetfocus'
 import { useBarFree } from './barfree'
 import { insightsHTML } from './insights-html'
+import { trafficRows, trMarkAttr, type TrMark, type TrRow } from '../engine/trafficmarks'
 
 export function DayPop() {
   useVersion()
@@ -127,6 +128,60 @@ function airEdit() {
   TRWAS = ((g.traffic || []) as any[]).slice()
   afterSchedMutate(); notify()
 }
+/* EACH CHANGED LINE WEARS ITS AMENDMENT'S MARK (his D3279, 4 Dec 26 — restating his D3278 of the same day, "Go" on the
+   drawing). The rows come from engine/trafficmarks.ts, worked out from the day's own kept versions for the version this
+   window shows (AIRVER) and its wave (AIRRID) — never the page's face, which the week's paint has put back by now. A
+   marked line's words carry the amendment look's attributes, so its existing rules colour and underline them; an emptied
+   box wears `alemp`, the emptied box's own short mark (D3018 — Opus S4, Astra F3). A LINE AN AMENDMENT TOOK AWAY IS A
+   DOT IN THE GAP IT LEFT (his own idea, "Yes, build G", replacing the kept 34px row): its element stays between the line
+   rows where the line stood, an empty span with the mark's attributes, but the stylesheet gives it no height and draws the
+   span as a 6px dot — hollow while waiting, filled once out — so the list closes up on ✕ as any list does. Several in one
+   gap stand side by side (his "2 dots"): each carries its place in its run as `--trk`, and every one after the first is a
+   `trrun`, which the read list's thin row of its own needs (08-windows-tools.css; look only, D3279). No box, no ✕. An
+   unmarked line is drawn byte for byte as before. */
+const TR_MARK_ATTRS = ['data-alc', 'data-alo', 'data-alp', 'data-aln', 'title']
+/* the dot alone says a line went — no words on it (his D3334, 5 Dec 26): it takes no pointer, so the mark's hover words
+   could never show */
+const trGoneHTML = (cls: string, m: TrMark, k: number) =>
+  `<div class="${cls}${k ? ' trrun' : ''}" style="--trk:${k}"><span class="adot"></span><span${trMarkAttr(m).replace(/ title="[^"]*"/, '')}></span></div>`
+/* each removed line's place in its run of removed lines (0 for the first after a line, or at the top) */
+const trRuns = (rows: TrRow[]) => { let k = 0; return rows.map(r => { if ('gone' in r) return k++; k = 0; return -1 }) }
+const trGoneSig = (rows: TrRow[] | null) => (rows || []).map(r => ('gone' in r ? `-${r.mark.seq}${r.mark.kind}` : '|')).join('')
+/* MARKS WRITTEN ONTO THE BOXES IN PLACE ([INNERHTML-REPAINT-SWEEP]; the fresh Opus M3 and S6, Fable F2/F4): the boxes are
+   never rewritten here, so the caret and a half-typed line survive. Each box first loses every mark attribute and
+   `alemp`, then gets its own; a removed line's place that moved (a commit re-pairing the lines, an Undo) is taken out
+   and put back between the line rows — siblings only, the rows holding the boxes never moved, so a box with the keys
+   keeps them. */
+function trPaintInPlace(body: HTMLElement, rows: TrRow[] | null, lines: any[]) {
+  const boxes = body.querySelectorAll<HTMLInputElement>('[data-airi]')
+  const marks: Array<TrMark | null> = new Array(boxes.length).fill(null)
+  for (const r of rows || []) if (!('gone' in r)) marks[r.line] = r.mark
+  boxes.forEach((b, i) => {
+    const m = marks[i]
+    for (const a of TR_MARK_ATTRS) b.removeAttribute(a)
+    b.classList.remove('alemp')
+    if (!b.className) b.removeAttribute('class')
+    if (!m) return
+    if (m.kind === 'waiting') { b.setAttribute('data-alp', '1'); b.setAttribute('data-aln', String(m.seq)); b.title = `Edited — goes out as AL${m.seq}` }
+    else { b.setAttribute('data-alc', String(m.seq)); if (m.kind === 'older') b.setAttribute('data-alo', '1'); b.title = `Changed at AL${m.seq}` }
+    if (String(lines[i] ?? '') === '') b.classList.add('alemp')
+  })
+  const sig = [...body.children].map(c => (c.classList.contains('trgone') ? `-${(c as HTMLElement).dataset.trm}` : c.classList.contains('airrow') ? '|' : '')).join('')
+  if (sig === (rows ? trGoneSig(rows) : '|'.repeat(boxes.length))) return
+  body.querySelectorAll(':scope > .trgone').forEach(n => n.remove())
+  const lineRows = [...boxes].map(b => b.closest('.airrow') as HTMLElement)
+  const tail = body.querySelector(':scope > :not(.airrow)')          // the "add a row" hint, when there are no lines
+  let k = 0
+  const run = trRuns(rows || [])
+  for (const [j, r] of (rows || []).entries()) {
+    if (!('gone' in r)) { k++; continue }
+    const t = document.createElement('template')
+    t.innerHTML = trGoneHTML('airrow trgone', r.mark, run[j]!)
+    const n = t.content.firstElementChild as HTMLElement
+    n.dataset.trm = `${r.mark.seq}${r.mark.kind}`
+    body.insertBefore(n, lineRows[k] || tail)
+  }
+}
 export function AirPop() {
   useVersion()
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -153,29 +208,44 @@ export function AirPop() {
        traffic already exists. */
     const traffic = (g.traffic || []) as any[]
     const admin = airEditable(), body = bodyRef.current!
+    /* the rows to lay out (D3279). While a box has the keys they are worked out from the list as last committed (TRWAS)
+       — its half-typed words are already in the list, and a removed line's place must not jump about under the caret
+       as they change (the fresh Opus M3.4, Fable F2); the box's blur commits, and the next paint lays out afresh */
+    const [dis, gis] = String(AIRKEY).split('|')
     /* [INNERHTML-REPAINT-SWEEP] (21 Oct 26): this effect runs on EVERY repaint, and writing innerHTML again threw
        away the line being typed in — the caret and the box with it — whenever anything else repainted. The boxes
        already on screen are left alone when they hold exactly the list (typing writes each keystroke into the list,
        so they still do while he types); only another window's list, a row added or deleted, a change made behind
        the window (an undo) or a switch to the member's read-only view writes the markup again. */
     const boxes = body.querySelectorAll<HTMLInputElement>('[data-airi]')
-    if (admin && body.dataset.airkey === String(AIRKEY) && body.dataset.airadmin === '1' && boxes.length === traffic.length
-      && traffic.every((a: any, i: number) => boxes[i].value === String(a))) return
-    /* the list is being drawn from the model again — so the model is the "before" of the next line typed, unless a line
-       is being typed right now (its keystrokes are already in the list, and its "before" is the one taken earlier) */
-    if (!body.contains(document.activeElement)) TRWAS = traffic.slice()
+    const inPlace = admin && body.dataset.airkey === String(AIRKEY) && body.dataset.airadmin === '1' && boxes.length === traffic.length
+      && traffic.every((a: any, i: number) => boxes[i].value === String(a))
+    /* the list is being drawn from the model again — so the model is the "before" of the next line typed. Even with a
+       box holding the keys: the boxes are written again then only when the list changed behind it (a line being typed
+       keeps its box equal to the list), as on an iPhone, whose tapped Undo takes no keys (the walk's W6b, 4 Dec 26); the
+       half-typed words go with the box, which fires no blur in Safari. Kept from before, the edit that Undo took back
+       laid the rows out, and the line it put back wore the waiting mark until a reopen. */
+    if (!inPlace) TRWAS = traffic.slice()
+    const layout = inPlace && body.contains(document.activeElement) && TRWAS.length === traffic.length ? TRWAS : traffic
+    const rows = trafficRows(+dis!, AIRVER, AIRRID, +gis!, layout.map((a: any) => String(a)))
+    if (inPlace) { trPaintInPlace(body, rows, layout); return }
     body.dataset.airkey = String(AIRKEY)
     body.dataset.airadmin = admin ? '1' : '0'
+    /* each row in order: a line (its mark, if any) or a removed line's kept place; no rows worked out = every line plain */
+    const order: TrRow[] = rows || traffic.map((_a: any, i: number) => ({ line: i, mark: null }))
+    const run = trRuns(order)
     if (admin) {
-      body.innerHTML = traffic.map((a: any, i: number) => `<div class="airrow"><span class="adot"></span>
-      <input value="${esc(a)}" data-airi="${i}" aria-label="Airspace line ${i + 1}"><button class="del" data-airdel="${i}">✕</button></div>`).join('')
-        || `<div style="color:var(--ink-3);font-size:12px">No traffic booked yet — add a row.</div>`
+      body.innerHTML = order.map((r, j) => ('gone' in r) ? trGoneHTML('airrow trgone', r.mark, run[j]!).replace('<div ', `<div data-trm="${r.mark.seq}${r.mark.kind}" `) : `<div class="airrow"><span class="adot"></span>
+      <input value="${esc(traffic[r.line])}" data-airi="${r.line}" aria-label="Airspace line ${r.line + 1}"${trMarkAttr(r.mark)}${r.mark && String(layout[r.line] ?? '') === '' ? ' class="alemp"' : ''}><button class="del" data-airdel="${r.line}">✕</button></div>`).join('')
+        + (traffic.length ? '' : `<div style="color:var(--ink-3);font-size:12px">No traffic booked. Add a row.</div>`)
     } else {
       /* esc() as the admin branch above does: a traffic line is admin-typed
          free text and airspace shorthand really does contain bare `<`
          ("<090 inbound"), which silently swallowed the rest of the list for
-         every member reading it */
-      body.innerHTML = `<div class="airview">` + (traffic.length ? traffic.map((a: any) => `<div><span class="adot"></span>${esc(a)}</div>`).join('') : '<span style="color:var(--ink-3)">No traffic booked.</span>') + `</div>`
+         every member reading it. A marked line's words sit in a span carrying the mark; an unmarked one is drawn as before. */
+      body.innerHTML = `<div class="airview">` + order.map((r, j) => ('gone' in r) ? trGoneHTML('trgone', r.mark, run[j]!)
+        : `<div><span class="adot"></span>${r.mark ? `<span${trMarkAttr(r.mark)}>${esc(traffic[r.line])}</span>` : esc(traffic[r.line])}</div>`).join('')
+        + (traffic.length ? '' : '<span style="color:var(--ink-3)">No traffic booked.</span>') + `</div>`
     }
   })
   /* THE BAR STAYS PRESSABLE OVER THIS WINDOW ([TRAFFIC-WIN-COVERS-UNDO], found by the walk of 21 Oct 26; the agent's
@@ -190,14 +260,24 @@ export function AirPop() {
      edit a wave nobody is looking at. A page or week change closes it too (pops.ts AIRKEY_NAV) — the keys' own route
      to a page tab, or an undo that lands on another page. The machinery is shared with the three windows that took the same
      way on his D1645 (5 Nov 26): ui/barfree.ts useBarFree. */
-  useBarFree(popRef, open, () => { setAirKey(null); notify() })
+  /* EVERY WAY OUT SAVES THE LINE BEING TYPED FIRST (the fresh Opus code read's F3, 4 Dec 26): on his iPhone a tapped
+     button takes no keys and the box the window takes away fires no blur, so a line typed and closed straight away — by
+     Done, ✕, a tap outside, a bar button, Escape — was never committed: its words sat in the day with no change recorded
+     (the Traffic button plain, no Undo step, nothing saved until another change), while the lines, worked out from the
+     day (D3279), showed it waiting. The box is let go first, so its own blur commits it (airEdit) as on a desktop. */
+  const closeAir = () => {
+    const a = document.activeElement as HTMLElement | null
+    if (a && bodyRef.current?.contains(a) && a.closest('[data-airi]')) a.blur()
+    setAirKey(null); notify()
+  }
+  useBarFree(popRef, open, closeAir)
   /* ESCAPE CLOSES IT, AND ONLY IT ([VEILED-WINDOWS-BAR], 3 Nov 26 — ui/sheetfocus.ts useEscWindow): it holds no keys, so
      Escape used to do nothing with it up — over the Scheduler Board the board waits for it (boardescape.ts overBoard). A
      line being typed is saved first by its own blur (airEdit), as a press on ✕ saves it; the keys go back to the Traffic
      button that opened it. */
-  useEscWindow(popRef, open, () => { setAirKey(null); notify() })
+  useEscWindow(popRef, open, closeAir)
   if (!open) return <div className="airpop" id="airpop" hidden />
-  const close = () => { setAirKey(null); notify() }
+  const close = closeAir
   const admin = airEditable()
   return (
     <div className="airpop" id="airpop" ref={popRef} role="presentation" onClick={e => { if (clickedOutside(e, 'airpop')) close() }}>
