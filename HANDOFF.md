@@ -20,6 +20,53 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/msq-s3-bell-next -->
+### CHAT A283 — 5 DEC 26 (Opus 5.5, high) — the bell section's BL3 and BL4: built, walked, one fix in; the code reads and the closing records left
+- **Branch:** `claude/msq-s3-bell-next` at `eca8e1554`, pushed, NO upstream (push by explicit refspec only; never let it
+  track `main`). It holds the batch at `62b0db193` (main brought in by this chat, C286's order) + card T + D3337/D3338 +
+  BL4 `ba9535430` + BL3 `2002a7f94` (a fresh Fable built both, red first) + the walk files + the badge fix `eca8e1554`.
+  **Not yet joined to the batch** (`claude/msq-b1-screens-135`, PR 826): tell C286 before any join. Coordinator: C286.
+- **His rulings this chat:** D3337 ("110 T1": the Signed line reads "Saber · 142", the number his squadron on the day
+  he signed, kept with the published day) and D3338 ("111 U1": BL4 now, a fresh Fable, red first, to D3329) — both on the
+  People & accounts page and full rows; the page's limit 49000 → 49200 (D2148, named to C286). **D3338 is to be marked
+  SPENT** once BL4 is closed (DECISIONS.md step 2). Next free ruling: ask C286 (D3332–D3336 C286's).
+- **The FULL check, where it stands** (sheet `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4.md` — laid down, its
+  sections mostly EMPTY; fill them from the reports): unit suite 1285 files / 20621 tests green on `2002a7f94`; build green;
+  scenarios by Astra (38) and a fresh Fable (42), combined W1–W33; three Opus walkers walked all of it on
+  `D:/wt/a283-dist-2002a7f94`. Their reports, the build report and the scenario lists are copied whole into
+  `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4-reports/`; pictures `raptor-port/docs/img/handpass/2026-12-05-msq-s3-bl3-bl4/{a,b,c}/`.
+  - Walker A (Signed line, boxes): 39 PASS, 0 FAIL. NOT WALKED: everything needing a move between squadrons (no screen
+    does it) — W1's after-move part, W2, W4. Lead: Undo of a publish leaves the boxes empty — same on the build before.
+  - Walker B (bug reports): all PASS but W28 — Logout under `?savefail` asks nothing (D2594's question, unbuilt
+    app-wide, filed with [MSQ-PICK-GUARD] — not BL4's); "Report sent — thank you" shows under the "Not saved" band → to
+    file as a third door of [SAVEFAIL-SAVED-NOTE]. Seen: Kestrel cannot be made master admin ("150's last admin").
+  - Walker C (badge, ☰, round, drawings): W30 FAIL — the view-only badge showed the pointing hand and a hover edge →
+    **FIXED** `eca8e1554`, red first (`e2e/msq-s3-badge.spec.ts`, 3 pass; msq-job2 + topbar-names 18 pass). Re-walk W30
+    on a fresh build is owed. Drawing check: the view-only badge is 8px narrower than `e8-d-badge-r-crop.png`, the
+    drawing's text in Arial, the build's in the app's own font (the "Admin" badge matches its drawing exactly) — a
+    departure to NAME to him with the side-by-side `c/draw/e8-d-badge-r-zoom.png` (D1424). Lead: Kestrel (Plan holder of
+    150 in C's world) pressed Plan for Hunter there — nothing changed, no note (Admin → Users; not this job's: file it).
+  - The host opened the W28 deciding picture; the A and C pictures that decide are NOT yet opened (do it first).
+- **Next, in order:** (1) open the deciding pictures of walkers A and C; (2) the four code reads, each blind — Astra
+  (`codex exec -m gpt-6-astra … -s read-only -C D:/rr/a283 -o <scratch>/astra-read.md`), a fresh Opus, a fresh Fable, and
+  the security reader (its own prompt: the report gate and read rule, perms.ts) — the copy `D:/rr/a283` is ready (a
+  repo at `2002a7f94`, pictures and the build brief out, the brief
+  `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s3-bl3-bl4-code-read-brief.md` in it); every claim written as a
+  failing test before it counts; (3) fixes red first, re-walk what they touch + W30; (4) the questions for him, through
+  C286's page, each with a picture: Help's sentence — Fable's words "Spotted something wrong, or something that could
+  work better? Only the master admins see your report." (D2441 done; the draft "The master admins see every report.");
+  the readings built — D3337 read as his home on the schedule day's date at publishing; a member-view admin keeps the
+  switch; a non-master sees his own reports under "Your reports"; a newly made master admin finds old reports unseen; the
+  badge's 8px; (5) fill the sheet, the `Walk:` line, file the leads, mark D3338 SPENT, [MSQ-S3-BELL]'s text; (6) tell C286,
+  then the join into the batch on his word.
+- **Traps met:** the demo's grants start in December while its week is July — a walk must set the clock (13 Jul 26)
+  or grant access in the world; the e2e world has no 150 and Hunter no access; port 4173 is held by another preview (use
+  `E2E_PORT=4183`); `sed -i` is refused by the script guard.
+- **Opening line for the next chat:** "This is chat <next number — ask C286>, continuing chat A283's BL3/BL4 FULL
+  check. Check with get_session that you are Opus 5.5, high thinking. git fetch origin; git switch claude/msq-s3-bell-next
+  (it has no upstream; push only by explicit refspec; never let it track main; if the switch is refused, say why and
+  stop). Read HANDOFF.md, chat A283's block first, and do its 'Next, in order'. Tell C286 you have started."
+<!-- /now -->
 <!-- now:claude/msq-b1-rest-282 -->
 ### CHAT A282 — THE NIGHT OF 5 DEC 26 (Fable 5.2, high; `/overnight 12`, his message names the work; started 00:44 MPST) — the multi-squadron batch's overnight builder: CLOSED 06:35: the census done, two jobs built and their one FULL check closed, the questions on his page, nothing merged — a handoff; verify before use
 - After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`). Compacted once, at about 05:45.
