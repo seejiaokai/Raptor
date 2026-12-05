@@ -2668,3 +2668,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The builder wrote the failing tests for the reported case and its neighbours, then the tie-break, and every test passed. A blind reader ran the old and new rules side by side over 200,000 made-up inputs and counted both directions: about 1,200 put right, about 10 newly wrong — a class (a line added at the end that resembles the removed one) that the new rule's likeness preference reached beyond the ruling's scope. The same read found the new memoised recursion overflowed the stack on long inputs.
 **Suggested improvement:** In the skill's section on changing behaviour that already decides many cases, add: when a rule replaces or extends a heuristic, run old and new side by side over a generated corpus and report both counts — cases fixed and cases NEWLY WRONG — and treat any newly-wrong case as a finding to explain or fix; also run one input far larger than real use to catch recursion and quadratic cost.
 **Principle:** A heuristic change is judged by what it breaks as well as what it fixes; targeted tests only show the second, so diff old against new over many inputs and count the regressions.
+
+### Observation 1231: A vendor's "skip the build" step can still spend the quota it was meant to save
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 292, [PAGES-FOLLOWS-MAIN] — his D3355 "Vercel builds main only", first built as the ignore-build step skipping every branch (numbered past 1230, the highest on any open branch)
+**Skill:** New skill candidate: deploy-quota changes
+**Type:** open-source
+**Phase/Area:** building a change whose purpose is to save a hosting allowance
+
+**Issue:** The plan named Vercel's ignore-build step as the way to stop branch builds using the daily deployment allowance. Only a check of Vercel's own documentation, made because the pull request showed "rate limited", found that a cancelled build "still counts towards your deployment quotas"; the project file's `git.deploymentEnabled` was the setting that creates no deployment at all. Proved live: the next branch push made no deployment.
+**Suggested improvement:** Before building a change whose purpose is a quota or cost saving, read the vendor's own page on what counts against that quota, and prove the saving live (the next push shows no deployment) rather than by the script's exit code.
+**Principle:** A mechanism that prevents the visible effect (no build ran) may not prevent the counted event (a deployment was created); check what the meter counts, not what the screen shows.
