@@ -458,3 +458,69 @@ accepted 1 (A1 — its re-architecture of the Undo rejected), rejected 0.** Astr
 
 **Chat 205's answers (27 Nov), folded:** its three silent closes called with no argument; open-unchanged counts for the
 close; KR re-points its three files' refused lines (§3, §10). **The coordinator's trimming:** §11.
+
+---
+
+## 16. G1 — "Discard what you typed?" (his D3349, 5 Dec 26), and who does what from here (his D3350)
+
+**Planned by chat A285 (Opus), from his answer "G1-3 as recommended. Fable A" — a plan only; nothing of it is built
+before step G1-0 comes back from him.** D3349 narrows D2825, the rule this whole plan builds: the doors still refuse
+nothing, but **an open form with two or more boxes filled or changed is never lost silently** — at a pick, the switch to
+or from the member view, **a page change within one squadron**, a bell line, an Undo or a Redo, one question comes
+first, "Discard what you typed?", **Discard** (the form closes, its typing dropped, the press goes through) or **Keep
+typing** (nothing changes: he stays where he was, the form as it stood). With fewer boxes the door closes it quietly, as
+§1–§5 say. "Not saved" (§5 step 2) and the Tracker's own question (§5 step 4) stand unchanged. **D3350:** Opus builds
+§11's steps and G1 from the plans written; fresh Fable helpers only check each high-risk step, read the code and
+design the walk — they plan nothing; a step no plan covered (G1) is planned here by Opus and checked by a fresh Fable.
+
+**Where it sits in the door order (§5), the planner's reading — checked by the Fable read of this section:** after step
+4 (the Tracker's question, if any) and before step 6 (`closeOpen`): **4b — count the boxes**; two or more → the
+question; Keep typing → stop, nothing closed, nothing said, the press not made (a Stay, as step 4's); Discard → step 5's
+re-check, then 6. One question per press, never one per form: the count is the largest form open (the readings below).
+
+**The steps, in order:**
+- **G1-0 (now, beside KR-1b): his card, drawn and asked.** The question's card drawn on the real app, desktop and his
+  iPhone, at a pick with "Add a person" half typed (D1625; his words are the card's: "Discard what you typed?",
+  "Discard", "Keep typing" — a fresh Fable reads the card's look and any word around them, D2441). Put to him with the
+  card, each as its own question with a worked example (D2611 — never built on before his answer): **R1** what counts as
+  "a box filled or changed" (the planner's reading: its value differs from what the form opened with — typed words, a
+  pick, a tick); **R2** whether, on Admin → Users, opening another person's row or another request's "Give access" over
+  a form with two or more boxes asks too (it loses the first form, D2821's case; recommended: yes, one rule
+  everywhere); **R3** that a box which saves itself when left (D2838 — a plan's name, a template's time) is never
+  counted (it is saved, not lost); **R4** where Undo or Redo would not leave the page or the squadron, nothing is asked
+  (the form stays open, as today); **R5** the Tracker's own question and G1's in one press — the Tracker's first, then
+  G1's, Stay on either making nothing.
+- **KR-1b → KR-3 → KR-4 as §11** (no change: they build the closing; G1 adds a question in front of it). **KR-4's
+  58 failing-first tests keep forms of one box where a case would now ask** (the builder names each case it narrows, so
+  the cases G1 needs are known).
+- **G1-1 (after KR-4 and his answers): the count.** `useGuardOpen(id, open, close)` gains a fourth argument, the form's
+  count of boxes filled or changed (R1), handed by each report; R10 widened: every `window` / `row` row hands a count
+  (a show-only row none). Tests first: each family's count at 0, 1, 2. ~3 h. Risk: none seen by him; Opus builds.
+- **G1-2: the question at every door.** One card, one helper beside `closeOpen` (`askDiscard(skip)` — returns go / stay),
+  called at step 4b of the pick, the switch both ways, the bell (line, lit bell, OIL tap, SANS reminder, holiday line),
+  the page door, the OIL list's card. **High risk (saved records, every door) — a fresh Fable checks this step's brief
+  before the build.** Tests first (D9-family in `msq-guard-drops`): two boxes typed, each door → the card; Keep typing →
+  nothing moved, the form as typed, no write; Discard → moved, the form gone, nothing stored; one box → no card. ~5 h.
+- **G1-3: the page change within one squadron — a new door.** Today a tab or ☰ page change unmounts a form silently;
+  G1 makes the page change a door of its own (§5 steps 1, 2, 4b, 6 — no squadron changes, so no entry checker). Its
+  callers listed first (the top tabs, the ☰ menu, a bell line landing on another page of the same squadron, a link such
+  as "Add a leave period for …"). **High risk — a fresh Fable checks the brief.** ~4 h.
+- **G1-4: Undo and Redo.** Row 21's hook is synchronous inside `undo/timeline.ts globalUndo` (§5's table, §14 risk 7),
+  so it cannot wait on a card: the question is asked **before** `globalUndo` runs, by the Undo / Redo press itself
+  (`state/undo-wire.ts`), when the step it will take changes the squadron or the page (R4). Touches `undo/timeline.ts`
+  only if the step's landing cannot be read without running it — then STOP, and the plan returns to him with its cost.
+  **High risk — a fresh Fable checks the brief.** ~3 h.
+- **G1-5 (Admin → Users rows, only if R2 is yes):** another row or Give access opened over a counted form asks first.
+  ~1.5 h.
+- **Then §11's KR-5 … KR-8, K10-c/d, K11, K12 as the handoff lists;** KR-8's records gain G1's lines (the permissions
+  table untouched — G1 changes who may do nothing); K12's browser list gains: the card at each door on a phone and a
+  desktop; Keep typing leaving the caret where it was; the card never over "Not saved"'s Retry note.
+
+**What G1 changes in this plan's earlier sections (D201):** §1's "go through … no note" now reads "after the question,
+where two or more boxes are filled or changed"; §3's "Lost" column is lost only after Discard; §8.1's D1 cases keep one
+box (G1-2 adds the two-box cases); §12's Q4 answer (D2838) is R3's source; §14 risk 7 (row 21) is answered by G1-4.
+These sections are left as written and this section wins where they differ.
+
+**Size:** G1-0 about 2 h (the drawing and the card); G1-1 … G1-5 about 16.5 h — the guard rail's remaining building
+moves from about 35–40 h to about 52–57 h. **Reads:** G1-2, G1-3, G1-4 each a fresh Fable check of its brief (D3350);
+the code reads after KR-4 then cover G1 too (Astra, a fresh Opus, a fresh Fable, the security reader — each blind).
