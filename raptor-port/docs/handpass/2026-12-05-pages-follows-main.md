@@ -1,7 +1,9 @@
 # Bug check — the GitHub link follows `main`, a preview link per pull request with its own saved data (5 Dec 26)
 
 [PAGES-FOLLOWS-MAIN] (his D3353, D3355, D3356) on `claude/al-traffic-lines-268`, pull request 910. Built by chat 292;
-reads, fixes and walk round 3 by chat 293; the re-read, walk round 4 and this sheet by chat 294. The order:
+reads, fixes and walk round 3 by chat 293; the re-read, walk round 4 and this sheet by chat 294; his D3367 (the
+clean-up replaced: opening a preview clears every other preview's test data), its reads, fixes and walk round 5 by
+chat 295. The order:
 `docs/bug-check-order.md`.
 
 ## Tier — FULL
@@ -9,7 +11,7 @@ reads, fixes and walk round 3 by chat 293; the re-read, walk round 4 and this sh
 The eight questions (§5): 1 money (OIL) — no, nothing is counted; 2 the published record — no, but the main link is the
 place he reads it, and the publish step decides which build that link shows (a wrong or older build there is a wrong
 record on his phone) — **yes**; 3 saved data — **yes**: every key, the tab store and the documents database of a preview
-are renamed into its own space, and a clean-up removes a closed preview's data; 4 a shared drawer — **yes**: one browser
+are renamed into its own space, and opening a preview clears every other preview's data (D3367); 4 a shared drawer — **yes**: one browser
 store under one address holds the main link's and every preview's data; 5 a new gesture or mode — no; 6 a new surface —
 no new screen (the preview link is the same app); 7 roles — no change to who may do what, but a preview's Admin → Users
 and Admin → Data must not reach the main link's people — **yes, checked**; 8 the warning list — no. **FULL.**
@@ -19,7 +21,8 @@ and Admin → Data must not reach the main link's people — **yes, checked**; 8
 D3353 (the GitHub link always shows `main`, rebuilt by every merge), D3355 (Vercel builds `main` only), D3356 (each pull
 request its own preview link; each link keeps its own saved data; the GitHub links are public), D343 (narrowed by D3356),
 D56 (a problem only in data already stored is not a finding), D3362 (walkers are Sonnet; round 3's Opus walker was
-started before it). No clash found. One reading put to him as Q1: the clean-up of a closed preview's data (below).
+started before it), D3367 (opening a preview clears every other preview's saved test data, never the main link's or
+its own; nothing asks GitHub — it narrows D3356 and answers Q1, put to him by chat 294). No clash found.
 
 ## The roll-call (§6) — every place a link keeps something, and every path that publishes
 
@@ -39,7 +42,9 @@ started before it). No clash found. One reading put to him as Q1: the clean-up o
 | Admin → Data's clear on a preview | must not clear the main link or another preview | round 3 scen. 8 |
 | Two tabs open at once, one per link | never shows or saves the other's | round 4 scen. 1 |
 | Leaving a link right after an edit | the edit stays with the link it was made on | round 4 scen. 2 |
-| A closed preview's data | removed only on a plain "not found"; never M's, its own, an open one's | round 2 scen. 9 (old code); round 4 scen. 5 (final code); unit tests below |
+| Another preview's data (D3367) | cleared when a preview opens, open or closed; never M's, never its own | round 5 scen. 1, 2, 4 (D3367's code); unit tests below. Rounds 2, 4, 4b, 4c walked the replaced closed-only rules |
+| An old tab of a cleared preview | saves nothing more; its next start begins from the demo data | round 5 scen. 3; unit tests |
+| A preview's documents drawer held open by another tab | lets go when the clean-up deletes it; start-up never hangs on it | round 5 scen. 5; unit tests |
 | The main link with no space | nothing installed, nothing renamed | rounds 1–3 (M throughout); unit test "set no space" |
 | The plain-user round (D1557) on a preview | every page opens, no page error | round 3 scen. 9 |
 | The main link's build (publish) | `main`'s checked commit, or newer notes only; never older, never unchecked | unit tests (`mainLinkGo`); live: the main link served (chat 293) |
@@ -94,7 +99,10 @@ phone (P1 on its own note, "CLEAN-P1", no error while the clean-up ran — the r
 | A key list rebuilt after another tab's write | "a key list it cached is rebuilt…", "a storage event from another tab…" | two tabs of one link stay in step |
 | The documents database under the space | "opens and deletes only under the space…" | the drawer cannot cross |
 | A browser that refuses the swap | "leaves a store the browser refuses…", "refuses to start…" | the app falls back to memory, never runs on the main link's store |
-| The clean-up's answers | "removes only a preview GitHub answers 'not found' for…", "a check that throws…", "only a plain 'not found' counts as gone…" | a redirect, a server error, offline: nothing removed |
+| The clean-up (D3367) | "clears every other preview — open or closed — and never the main link…", "…without indexedDB's list…", "removes the cleared preview's token before its keys", "the preview clears the others a few seconds after it starts, and asks GitHub nothing" | every other `pr-<n>` cleared (pr-12 beside pr-1), M's and its own kept, no question to GitHub |
+| An old tab of a cleared preview | "an open tab of a cleared preview saves nothing more…", "a start with no token throws away…", "a start that finds its token keeps its own data…" | no half store, whatever the order of tabs |
+| The documents drawer | "closes on another tab's delete…", "an open that never answers is given up…" | the clean-up's delete never waits on an old tab; start-up never hangs (both failed on the old drawer code) |
+| The workflow asks GitHub nothing | `pages-publish.test.mjs` "no step asks GitHub about a pull request (D3367)…", run as GitHub runs each step | a close removes the folder whole, nothing left |
 | The separation loads first | "main.tsx imports it before anything else" | nothing reads the store before the swap |
 | The main link sets no space | "set no space, so the boot module changes nothing" | the main link is as before |
 | The publish slots | `scripts/pages-publish.test.mjs` (8 tests) | main at the root, previews in their own folders, none wiping another; two publishes racing; the main link's decision; bytes kept |
@@ -108,7 +116,9 @@ phone (P1 on its own note, "CLEAN-P1", no error while the clean-up ran — the r
 | Guides (chat 293) | Astra, a fresh Opus — blind | fixed across the rules and steps |
 | Narrow re-read of 78a3b098c (chat 294) | a fresh Opus; Astra — blind (`…-pfm-reread-{opus,astra}.md`) | 3 and 4 findings, overlapping on two; all reproduced; fixed red-first in e2ce6a71e |
 | Second re-read, of e2ce6a71e | a new fresh Opus; Astra — blind (`…-pfm-reread2-{opus,astra}.md`) | Opus 2, Astra 3 and a hollow test; all reproduced; fixed red-first in 8dab11df0 and cb216f853 |
-| Third re-read, of 8dab11df0 and cb216f853 | a new fresh Opus; Astra — blind | READS3_PLACEHOLDER |
+| Third re-read, of 8dab11df0 and cb216f853 (chat 294) | a new fresh Opus; Astra — blind (`…-pfm-reread3-{opus,astra}.md`) | Astra 3, Opus 3, all on the closing-note design; that design bred faults in three rounds, so the question was put to him and his D3367 replaced it whole. Their one finding outside it (Astra F1, Opus F3: a re-run of an old run can leave a preview a build behind) is filed, [PFM-RERUN-OLD] |
+| Short re-read of D3367's build, 0f6b93f83 (chat 295) | a fresh Opus; Astra — blind (`2026-12-06-pfm-reread4-{opus,astra}.md`) | Opus 2, Astra 3, two shared: all reproduced (Astra ran F2 and F3 in memory; the host's drawer tests fail on the old code); fixed red-first in 471852dc9 |
+| The fix's narrow re-read, 471852dc9 (chat 295) | a fresh Opus; Astra — blind (`2026-12-06-pfm-reread5-{opus,astra}.md`) | READS5_PLACEHOLDER |
 | D3362's pairs (D2256, D787), D3244 | a fresh Opus (`…-pfm-pair-d3362-opus.md`) | PASS both: nothing either still required is lost; both archived and marked. Two older lines cite D787 and read slightly stronger than D3362 (the bug-check order's "no Opus walker is started", the overnight skill's "the walkers Sonnet 5.5"): right in substance, each a working guide or skill whose change needs his word — left, named in the handoff |
 
 ## What was NOT walked, and why
@@ -140,9 +150,12 @@ a test that failed first. None came from the walks: every walk scenario passed.
 | Astra re-read 2 #1 | a "closed" answer held behind a hung check could be acted on after a reopen | each answer acted on as it comes; a check given up after 8 seconds |
 | Astra re-read 2 #2 | a re-run of an old run could write a note over a reopened preview, take a closed one's away, or put an older build back | every change to a preview's folder asks GitHub the pull request's state now; a failed lookup changes nothing |
 | Astra re-read 2 #3 | a build carrying its own `closed.txt` would read as closed | the publish step refuses it |
-| THIRD_FINDINGS | | |
+| His D3367 (chat 294's question, after the three rounds above) | the closed-only clean-up kept breeding faults | replaced whole: opening a preview clears every other preview's test data; the closing note, the reopen step, the pull-request lookups and the closed check taken out (0f6b93f83) |
+| Astra re-read 4 F2, Opus re-read 4 F2 | a tab of a preview left open when another cleared it kept saving into the cleared space: its next start mixed fresh demo data with the old tab's records | a token per preview, removed first by the clean-up; a tab whose token is gone saves nothing; a start with no token begins clean |
+| Astra re-read 4 F3 | the "cleared" mark, written after the keys, could fail on a full store: no sign the space was cleared, a half store kept | the token is removed, never written, by the clean-up — a removal never fails |
+| Astra re-read 4 F1, Opus re-read 4 F1 | a preview reopened while an old tab of it still held its documents drawer hung on the loading claw for good | the drawer lets go when another tab deletes it and never reopens; start-up stops waiting after 10 seconds and goes on without it |
+| FIFTH_FINDINGS | | |
 
 **Lessons (§7.11):** none — no fault reached him; every one was caught by a reader before his look.
 
-**For him:** Q1 — whether a closed pull request's preview data should be removed from his phone automatically (the
-clean-up rests on a reading of D3356).
+**For him:** Q1 answered by his D3367. Filed for later: [PFM-RERUN-OLD].
