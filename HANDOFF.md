@@ -10,7 +10,7 @@ in `OUTSTANDING.md`; where each kind of fact goes is `.claude/rules/doc-structur
 was written. Never push while a PR's checks are running (D151) — a push starts two runs, so read them all: `gh run list --branch <branch> --limit 6 --json status,workflowName,headSha`, none of the last pushed commit `queued` or `in_progress` (D870).
 Bring the checkout level BEFORE reading this file: a chat continuing a pushed branch runs `git pull --ff-only`; a fresh
 worktree has no upstream, so "git pull" pulls nothing there — `git fetch origin`, then `git merge --ff-only origin/main`.
-List the live chats (`ListAgents`): if the one that wrote
+Before building anything, list the live chats and the files each one's branch changes, compare them with the files your job will touch, and if they overlap tell him plainly — which chat, what clashes, and whether to wait, go first or run alongside (D3352). List the live chats (`ListAgents`): if the one that wrote
 the block is still running, or another already holds the item you were told to start, message it and agree who owns
 each remaining step before touching anything. If your opening message and the block's "Opening line" or "Pick up
 here" differ, name the difference to him and ask before starting.
@@ -31,8 +31,8 @@ the later merge keeps both (D78).
 - **Not started:** A285, the guard rail (his opening line is in the C286 chat's last messages: record D3349–D3350 first, join the section branch's three finished steps into the batch, then KR-1b on, with G1's question planned in). [HELD-BY-RUNNERS] put off by him until he has tokens.
 - **His questions page (night):** https://claude.ai/artifact/H5kQeCuLTPG3EcCmk83sjU — 90–115 answered; 107 waits, drawn with BL2.
 - **Open record point (from C280):** D3321's row says it replaces D2849, D2893, D2997 (batch only); each pair needs a fresh reader at the batch's next bring-in of main.
-- **Next free chat number: 290. Next free ruling: D3352** (check every branch first). Held: D3283–D3285, D3332–D3336 287's (used); D3337–D3342 used; D3343–D3345 A289; D3346–D3348 A284; D3349–D3350 A285 (his guard rail answer); D3256–D3269 262; D3313 free; D3320 free.
-- **Rulings:** D3351 recorded (how-we-work; narrows D3270, D3274, D3276, D3321) · **Walk:** none (no app change) · **Reads owed:** none · **Model:** Opus 5.5, high thinking
+- **Next free chat number: 290. Next free ruling: D3353** (check every branch first; D3352 his L1 — a new chat checks its files against the live chats' before building and names overlaps to him — recorded, in this file's head too). Held: D3283–D3285, D3332–D3336 287's (used); D3337–D3342 used; D3343–D3345 A289; D3346–D3348 A284; D3349–D3350 A285 (his guard rail answer); D3256–D3269 262; D3313 free; D3320 free.
+- **Rulings:** D3351 and D3352 recorded (how-we-work; D3351 narrows D3270, D3274, D3276, D3321). A285 started 5 Dec (recording D3349–D3350; joins after A289, the 58 tests marked expected-to-fail until KR-4). · **Walk:** none (no app change) · **Reads owed:** none · **Model:** Opus 5.5, high thinking
 <!-- /now -->
 <!-- now:claude/docs-pictures-234 -->
 ### CHATS 234–237, 242 — the Documents pictures and his one Document button (D3048, D3126, D3127, D3135–D3138, D3151–D3154), drawn on the real app — written 3 Dec 26 by chat 237, chat 265's line first — verify before use
