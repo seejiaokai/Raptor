@@ -21,47 +21,59 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/squadron-switch-filter-clear-0b5a3c -->
-### CHAT A278 — THE NIGHT OF 5 DEC 26 DONE (/overnight 12, Medium; Opus 5.5) — [USERS-SWITCH-CLEARS-FILTER]: Users BUILT and CHECKED, no fault; five other pages DRAWN; main brought into the batch — OPEN: his answers on two pages, his look — verify before use
-- **Branch** `claude/squadron-switch-filter-clear-0b5a3c` (cut from the batch `claude/msq-b1-screens-135`; the batch
-  and main brought in; no upstream, push by explicit refspec, its merge setting never main; no pull request — it sits on
-  the batch, which goes to main with pull request 826). Worktree `.claude/worktrees/interesting-nobel-e5e636`, its
-  `raptor-port/node_modules` a JUNCTION to docs-pictures-234's (unlink before removing). Coordinator: C280.
-- **His rulings this chat:** D3315 (A1 — on Users every change of the squadron in view clears the Filter's ticks and
-  the search; replaced D3293, a fresh reader checked the pair) and D3316 (B2 — every page's filter and search too, each
-  page drawn first); in the morning D3317 ("Keep it clearing": never kept per squadron) and D3318 ("ok use fables
-  way": a fresh Fable's view — the page in use and its tab stay at a switch; questions A–E yes, F stays, G changed
-  to "tab kept"). D3319 ("All as recommended": the Users look page's six details kept as built). D3320 unused. People & accounts page limit 48100 → 48400 under his standing D2148.
-- **Done tonight, in order:** (1) main (895–900) brought into the batch, `fece2be44`, no source clash, both sides kept
-  in the records (C280 and A282 told); LEFT for the batch's next chat: D3321's row says it replaces D2849, D2893, D2997 —
-  not archived (D3321 does not restate D2997's self-handoff; a fresh reader per pair first). (2) The other five pages
-  DRAWN on the frozen build: `raptor-port/docs/mock/2026-12-05-switch-clears-pages/`, his page
-  https://claude.ai/artifact/RdSLokPAVFkhuSEUwjfjVo — questions A–G. (3) Users' WALK check, one fresh Opus helper:
-  scenarios GPT-6 Astra (24) + fresh blind Fable (42) → 26 steps; two Opus walkers, desktop and phone, under the lock
-  02:38–03:28; full unit suite (one stale count fixed: `msq-guard-rollcall.test.ts` now nine two-squadron files); build
-  clean; code check no new finding (against the batch); code reads GPT-6 Astra (no defect) and a fresh blind Opus (no
-  behaviour fault; four stale "a pick keeps the ticks" comments/notes fixed). Sheet
-  `raptor-port/docs/handpass/2026-12-05-users-switch-clears.md`; his look page
-  https://claude.ai/artifact/APfG9BCJWLFnL2KxfGY8Mw (as-built points A–F, all recommended kept).
-- `Walk: docs/handpass/2026-12-05-users-switch-clears.md · 286 pictures · 5 surfaces · 26 orders, both devices ·
-  MISSING: none (his own move at midnight carried by a test — no door yet, Transfer D2659)`
-- **Questions waiting for him (both pages):** Users look A–F (the open Filter panel shuts at a change; folds he set
-  stay; a half-typed new person refuses a pick; after a pick on another card Users opens at its top; 142→149→142 unseen
-  still clears; an Undo removing 150 lands on 142 whole) — recommended: keep all six. Other pages A–G (Inputs, A1:
-  filters cleared and dates reset to 149's two-week look-ahead; Quals; Logic; Balances' search; the week's search
-  boxes; F Balances / Days taken stays; G Quals' seat switch back to Pilots) — recommended: yes to each.
-- **Filed, not fixed:** tidiness notes in the readers' reports (the search's fold presses cleared unseen; the
-  squadron read twice in one draw; the same-squadron bell test types no search); seen in passing: on a desktop the grey
-  "Blocked:" note covers most of the "Admin" title while it shows.
-- **Left on his PC, removable:** `D:/wt/a278-batch` (worktree — `git worktree remove`, unlink its node_modules junction
-  first), `D:/wt/a278-read` (unlink its junction first), `D:/wt/a278-draw2`, `D:/wt/a278-dist-*` builds.
-- **Next:** his answers → record them (D3317+), then build the pages he says yes to on this branch with one check for
-  them (WALK), the Users part riding with it; his look on his iPhone; "merge live" goes with the batch.
+### CHAT A284 — 5 DEC 26 (Opus 5.5, high) — [USERS-SWITCH-CLEARS-FILTER]: the other pages BUILT (Inputs, Quals, Logic, Balances, the week's search boxes), unit-tested red first; their WALK check NOT YET RUN — handed off at 75% full before the scenario designers started — verify before use
+- **Branch** `claude/squadron-switch-filter-clear-0b5a3c` (cut from the batch `claude/msq-b1-screens-135`; no upstream,
+  push by explicit refspec `git push origin claude/squadron-switch-filter-clear-0b5a3c:refs/heads/claude/squadron-switch-filter-clear-0b5a3c`,
+  its merge setting never main; no pull request — it sits on the batch, pull request 826). Last pushed: `8e99a3281` plus
+  this block's commit. Worktree `.claude/worktrees/al-traffic-lines-bug-check-ec060e` (its `raptor-port/node_modules` a
+  JUNCTION to the main folder's — unlink before removing). Coordinator: C286. Ruling range given: D3346–D3348 (none used).
+- **His rulings this chat:** none new (D3317–D3319 were recorded by A278 before this chat started).
+- **Built (`8e99a3281`):** `raptor-port/src/ui/squadronchange.ts` (new — `useSquadronChanged(unit)`, true in the one draw
+  where the squadron a page shows differs from the one it last drew); called by `InputsPage.tsx` (Person, Type, search,
+  the dates back to the new squadron's look-ahead — A1; the Filters panel, the dates' calendar and the "Default window"
+  editor shut: that editor's Save writes the squadron shown NOW, so 142's draft could have been saved as 149's),
+  `QualsPage.tsx` (the filter box empties, the seat tab kept — G; `qualsGrpRow` says "No WSOs in 150" on an empty tab with
+  the box empty), `LogicPage.tsx` (search and Filter back to All, menu shut), `leavewar/ui/BalancesPage.tsx` ("Find a
+  person" emptied and folded; Days taken kept — F); `Shell.tsx` wipes `#searchV/#searchE/#searchB` when
+  `pageUnit('schedule')` changes (E). The switch itself (`state/pick.ts`, `state/store.ts`, `UsersPanel.tsx`) untouched —
+  agreed with C286 (the guard rail, A285, changes those; keep `Shell.tsx`'s effect a separate block and keep both sides
+  at the batch's join; tell C286 before any join).
+- **Checked so far:** `src/ui/msq-switch-clears-pages.test.tsx` (new, 12 cases: 8 failed on the old code, 4 "what stays"
+  passed before and after); the touched pages' tests (143 files, 3147 tests) green; `npx tsc -b` clean; code check no new
+  finding against origin/main (Logic's comment shortened to stay under the size mark); docsize OK. The four empty-tab
+  words reviewed by a fresh Fable (D2441): all kept — `docs/superpowers/briefs/2026-12-05-switch-clears-pages-words-fable.md`,
+  its two readings for his look: the line shows on ANY empty tab, not only after a switch; a search finding nobody keeps
+  "Assigned WSOs · 0".
+- **The bug check (WALK — tier answered in the sheet's §1)** — laid down, not run: the evidence sheet
+  `raptor-port/docs/handpass/2026-12-05-switch-clears-pages.md` (§1 tier, §2 rulings, §4 roll-call rows, §6 sizing lines
+  1–3 written; the rest empty); the scenario brief `raptor-port/docs/superpowers/briefs/2026-12-05-switch-clears-pages-scenarios-brief.md`.
+  A blind exported copy of `8e99a3281` is READY at `D:/wt/a284-check/copy` (a repo; this block, the sheet and the Fable
+  words report blanked); reports go to `D:/wt/a284-check/out/`.
+- **Next, in order:** (1) the two scenario designers, blind to each other, on that copy: GPT-6 Astra —
+  `codex exec -m gpt-6-astra -c model_reasoning_effort=high -s read-only -C D:/wt/a284-check/copy -o D:/wt/a284-check/out/astra.md "Read raptor-port/docs/superpowers/briefs/2026-12-05-switch-clears-pages-scenarios-brief.md and do what it says." < /dev/null > D:/wt/a284-check/out/astra.log 2>&1`
+  (background; check the log grows after ~90 s), and a fresh blind Fable helper told to read only that copy, writing to
+  `D:/wt/a284-check/out/fable.md`; combine into the walk's steps (the sheet's §3, sizing line 4). (2) The walk under the
+  checks lock (`node raptor-port/scripts/gatelock.mjs take "…"`): a frozen build, two Opus walkers (desktop Chromium at
+  1.25 1536×864, phone WebKit 402×874 touch), the driver copied from `scripts/handpass/n278/sc-lib.mjs` into
+  `scripts/handpass/n284/` (pictures in a NEW folder `docs/img/handpass/2026-12-05-switch-clears-pages/`), the
+  plain-user round, the drawing's "proposed" pictures beside (G's two drew Pilots — now "tab kept"). (3) Code reads after
+  the walk: GPT-6 Astra and a fresh blind Opus, same brief, on a fresh export. (4) Fix, re-walk, the sheet's `Walk:` line,
+  the ledger row, then his look card with pictures — the two Fable readings among its points.
+- **Carried whole from A278's block (this branch's earlier chat, archived by C286):** LEFT for the batch's next chat —
+  D3321's row says it replaces D2849, D2893, D2997, not archived (D3321 does not restate D2997's self-handoff; a fresh
+  reader per pair first). Filed, not fixed — tidiness notes in the Users readers' reports (the search's fold presses
+  cleared unseen; the squadron read twice in one draw; the same-squadron bell test types no search); seen in passing: on a
+  desktop the grey "Blocked:" note covers most of the "Admin" title while it shows. Left on his PC, removable:
+  `D:/wt/a278-batch` (worktree — `git worktree remove`, unlink its node_modules junction first), `D:/wt/a278-read`
+  (unlink its junction first), `D:/wt/a278-draw2`, `D:/wt/a278-dist-*` builds; and now `D:/wt/a284-check/` (the export).
+  A278's Users walk: `Walk: docs/handpass/2026-12-05-users-switch-clears.md · 286 pictures · 5 surfaces · 26 orders, both
+  devices · MISSING: none`.
 - **Opening line for the next chat:** "This is chat <ask the coordinator for your number>. You should be Opus, high
-  thinking — check with get_session. List the live chats and tell the coordinator you have this branch. `git fetch
-  origin`, then in your own worktree `git switch -c claude/squadron-switch-filter-clear-0b5a3c --no-track
-  origin/claude/squadron-switch-filter-clear-0b5a3c` (push by explicit refspec, its merge setting never main). Read
-  HANDOFF.md, the A278 block first, then OUTSTANDING.md [USERS-SWITCH-CLEARS-FILTER]. My answers on both pages are recorded (D3317, D3318, D3319).
-  Record them, then build the pages I said yes to, with one bug check for them."
+  thinking — check with get_session. List the live chats and tell the coordinator (C286) you have this branch. `git
+  fetch origin`, then in your own worktree `git switch -c claude/squadron-switch-filter-clear-0b5a3c --no-track
+  origin/claude/squadron-switch-filter-clear-0b5a3c` (if the name already exists locally and matches origin, `git switch`
+  to it; push by explicit refspec, its merge setting never main). Read HANDOFF.md, the A284 block first, then OUTSTANDING.md
+  [USERS-SWITCH-CLEARS-FILTER]. Run the WALK check of the other pages as the block's 'Next' lists, on a phone and a desktop."
 <!-- /now -->
 <!-- now:claude/msq-s2-u6d-252 -->
 ### CHAT 276 — 4 DEC 26 (Fable 5.2, high) — the read's two fixes (`212d2c777`) RE-WALKED, both hold; then READ on his "Yes R4" (D3291, spent) by GPT-6 Astra and a fresh Opus, each blind: NO FAULT in either; this branch, S2 and the batch pushed level; OPEN: his look with the batch, his answer on the reading R-A and on chat 275's three points — chat 275's, 272's, 270's, 266's and 260's parts kept below — verify before use
