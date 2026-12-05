@@ -280,3 +280,65 @@ On his PC after the last fix: the four Traffic test files 59/59 (M16 included), 
 `rulecheck` OK. GitHub's run on the pull request: green on 6af7e9f3a; the final commit's run — see the pull request.
 
 Walk: docs/handpass/2026-12-04-traffic-marks.md (Round 2) · about 1,000 pictures · 12 surfaces · 22 scenario groups on P and D · MISSING: 1 fixed (the ring), 0 ruled, 1 older filed (L8)
+
+
+# Round 3 — his answers to the look page's round 3 (chat 287, 5 Dec 26)
+
+His "All as recommended" to cards I, J, H, C, B, D, F: D3283 (C — each changed line paired with the most alike old line),
+D3335 (J — every line removed: the dots at the sentence's edge, "No traffic booked. Add a row."), D3334 (I — the dot
+alone, its unreachable hover words taken off), D3284, D3285, D3332, D3333 (B, H, F, D — kept as built, each now named on
+its test). Built in the commit "Chat 287: his round 3 answers recorded and built", fixed after the reads in the next.
+
+## R3-1. The tier
+The same eight answers as Round 2; question 2 (the published record) YES — the pairing decides where an issued line's
+dot sits. **Tier: FULL**, run as the order's "fix → re-walk what the fixes touched" for a job already FULL-checked
+(Round 2): the changed cases re-walked, both code readers on the change.
+
+## R3-2. The rulings, each checked against the running build
+- D3283 — X11b (the card C case) on P and D: PASS (in Round 2 the ring jumped). X15 (the swap and equal lines) reads as
+  before on P and D. The twin case (two identical lines under the removed one) still drops the ring: put to him as
+  card K (below).
+- D3335 — `tm-r3-j.mjs` on P and D: the first ring starts exactly where the sentence starts (38px of 38px on P, 524 of
+  524 on D), the next 10px on each; with one line left, or Add row's new empty line, the dots go back to the words'
+  start; the words "No traffic booked. Add a row." PASS.
+- D3333 — View-only once out: "No traffic booked." under the filled dots, P and D: PASS.
+- D3334 — no dot carries hover words, waiting or out, either list: PASS.
+- D3284, D3285, D3332 — as built; the window and engine tests name them.
+
+## R3-3. The orders walked
+X11b (P, D) · X13, the Scheduler Board, both layouts and every way out (P, D) · X15, the swap and equal lines (P, D) ·
+J: one line left → every line removed → Add row → removed again → AL1 out on Edit Schedule → View-only (P, D). All
+PASS; no page errors. Pictures `docs/img/handpass/2026-12-05-traffic-dot/r3/` (the host opened X11b-P-1b,
+J-P-2 and J-P-5).
+
+## R3-4. Cases carried by a test
+The engine: the five D3283 cases, two cases with an earlier dot (Astra), a likeness worked out only where two pairings
+exist (Astra and the fresh Opus F1), and a break test over 3000 made-up amendments that now fails unless its histories
+are varied and the likeness pairing is taken. The window: M17 (D3333, D3334, D3335). The stylesheet: the D3335 rule.
+
+## R3-5. What was NOT walked, and why
+- The scenarios of this round were not designed afresh by Astra and a fresh Fable: X11b, X13 and X15 are Round 2's
+  combined list; J's walk was written by the host from D3335 and both readers' hunts (they checked the all-removed rules
+  against an emptied box, a half-typed line and Add row's new line). **Owed: a scenario design for J's walk — on the
+  reads-owed list, his to call or drop.**
+- A real 125% desktop for J: not walked (Round 2's X14 measured the dot at 125%; J moves its place only).
+
+## R3-6. The reads (blind, exported copy C:/x287 of the build commit; brief `briefs/2026-12-04-al-traffic-lines/dot-r3-code-read-brief.md`)
+- **Astra** — no must-fix. Should-fix 1: the likeness was worked out on every stretch, even where only one pairing
+  exists, and each pair's likeness two or three times — **fixed red first** (a stretch of as many new lines as old works
+  out none; an unequal one each pair once). Should-fix 2: the break test's numbers came from a multiplication past what
+  a number holds exactly, so 2978 of its 3000 steps were an empty list and the likeness pairing was never taken —
+  **fixed** (32-bit steps; the test now asserts its own variety and that the likeness pairing is taken), and its two
+  earlier-dot cases added.
+- **The fresh Opus** — no must-fix. F1 = Astra's 1, fixed. F2, his to decide: with an identical twin under the removed
+  line, card C's jump survives (the run of unchanged lines keeps the first twin, so the removed and the changed line
+  fall in different stretches) — reproduced by the host in a unit probe; **put to him as card K** of the look page,
+  round 4, recommended A (keep the dot where the line went), pictures `docs/mock/2026-12-04-traffic-look/img4/` by
+  `scripts/handpass/traffic-marks/tm-look4.mjs`. Tidiness: the code note's "each new line with the most alike old line"
+  reworded (the whole stretch's pairing is the most alike); one helper for both layouts, a stronger break-test check and
+  M17's order — filed, not fixed.
+
+## R3-7. Gates
+On his PC: the five Traffic test files 77/77 before the read fixes, 81/81 after them; `tsc -b` clean; the document check OK (over by 16, deferred — D29). GitHub's run: on the pull request, the last push.
+
+Walk: docs/handpass/2026-12-04-traffic-marks.md (Round 3) · 80 pictures · 4 surfaces (Edit Schedule, the board, View-only issued and working) · 4 scenario groups on P and D · MISSING: 0 fixed, 1 put to him (card K)

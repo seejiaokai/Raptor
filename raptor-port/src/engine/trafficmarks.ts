@@ -22,8 +22,8 @@
    lines never disagree on whether something changed. The list before and the list after are lined up by the longest run
    of lines left exactly as they were, in order — of the runs that long, the one leaving the fewest lines added or
    removed, so an old line is kept unmatched only when it must be (ties: a new line is passed over before an old one). Between two such lines, the old lines no longer there and the new lines not
-   there before are paired off in order — each new line with the most alike old line wherever that pairing is more alike
-   than the one in order (his D3283, 5 Dec 26: the HELO removed and the TANKER under it re-timed, the dot stays above the
+   there before are paired off in order — or, where the stretch's lines can be paired more than one way, by the pairing
+   whose pairs are the most alike overall, if it is more alike than the one in order (his D3283, 5 Dec 26: the HELO removed and the TANKER under it re-timed, the dot stays above the
    TANKER) — and each pair is ONE edited line (changed, its new words marked — never a removal
    and an addition); wherever a kept line follows (between two kept lines, or above the first — the round 2 code read,
    Astra) a new line with no old line left to pair fills a removed line's kept place
@@ -68,7 +68,12 @@ function lcsPairs(a: string[], b: string[]): Array<[number, number]> {
 /* HOW ALIKE TWO LINES ARE, 0 to 1 (his D3283, "the most alike old line"; how it is counted is a technical choice, told to him): the
    letters they share in order (not necessarily side by side), over their average length. "TANKER 1100H" and
    "TANKER 1130H" share 11 of 12; "HELO 1000H" and "TANKER 1130H" 5 of 11. */
+/* counted for the tests only: how often a likeness is worked out, and how often the likeness pairing is taken (Astra's
+   round 3 read — a test that never reaches the likeness pairing, or work done on every paint for nothing, shows here) */
+export const trCounts = { alike: 0, likeTaken: 0 }
+
 function alike(a: string, b: string): number {
+  trCounts.alike++
   if (!a.length && !b.length) return 1
   const row = new Array(b.length + 1).fill(0)
   for (let i = 1; i <= a.length; i++) {
@@ -83,22 +88,24 @@ function alike(a: string, b: string): number {
 }
 
 /* a pairing's worth: every pair first (each pair is ONE edited line — D3279 point 1 — so no pairing with fewer pairs can
-   win), then how alike its pairs are */
-function pairsScore(olds: string[], news: string[], pairs: Array<[number, number]>): number {
-  return pairs.reduce((s, [i, j]) => s + (olds.length + news.length + 1) + alike(olds[i], news[j]), 0)
+   win), then how alike its pairs are;
+   `A[i][j]` is how alike old line i and new line j are, worked out once per stretch */
+function pairsScore(A: number[][], pairs: Array<[number, number]>): number {
+  const BIG = A.length + A[0].length + 1
+  return pairs.reduce((s, [i, j]) => s + BIG + A[i][j], 0)
 }
 
 /* the pairing of one stretch's old lines with its new ones, in order, worth the most (D3283): as many pairs as the
    shorter list allows, then the most alike. Equal worth: a pair first, then a new line passed over before an old one. */
-function likePairs(olds: string[], news: string[]): { pairs: Array<[number, number]>, score: number } {
-  const p = olds.length, q = news.length, BIG = p + q + 1
+function likePairs(A: number[][]): { pairs: Array<[number, number]>, score: number } {
+  const p = A.length, q = A[0].length, BIG = p + q + 1
   const S: number[][] = Array.from({ length: p + 1 }, () => new Array(q + 1).fill(0))
   for (let i = p - 1; i >= 0; i--) for (let j = q - 1; j >= 0; j--)
-    S[i][j] = Math.max(BIG + alike(olds[i], news[j]) + S[i + 1][j + 1], S[i][j + 1], S[i + 1][j])
+    S[i][j] = Math.max(BIG + A[i][j] + S[i + 1][j + 1], S[i][j + 1], S[i + 1][j])
   const pairs: Array<[number, number]> = []
   let i = 0, j = 0
   while (i < p && j < q) {
-    if (Math.abs(S[i][j] - (BIG + alike(olds[i], news[j]) + S[i + 1][j + 1])) < 1e-9) { pairs.push([i, j]); i++; j++ }
+    if (Math.abs(S[i][j] - (BIG + A[i][j] + S[i + 1][j + 1])) < 1e-9) { pairs.push([i, j]); i++; j++ }
     else if (Math.abs(S[i][j] - S[i][j + 1]) < 1e-9) j++
     else i++
   }
@@ -164,8 +171,15 @@ export function trStep(prev: TrEntry[], next: string[], seq: number): TrEntry[] 
     /* his D3283: where a pairing of the old and new lines that are MORE alike exists, it is taken instead, so a dot stays
        where its line went (the HELO removed and the TANKER under it re-timed: the TANKER pairs with the old TANKER);
        where none is more alike, the pairing in order above stands */
-    const like = likePairs(olds, news)
-    out.push(...(like.score > pairsScore(olds, news, orderPairs) + 1e-9 ? stretchFrom(seg, news, like.pairs, between, seq) : inOrder))
+    let laid = inOrder
+    /* with as many new lines as old, or none on one side, only one pairing in order exists: nothing to work out (Astra's
+       round 3 read — the window is painted on every commit) */
+    if (olds.length && news.length && olds.length !== news.length) {
+      const A = olds.map(o => news.map(n => alike(o, n)))
+      const like = likePairs(A)
+      if (like.score > pairsScore(A, orderPairs) + 1e-9) { laid = stretchFrom(seg, news, like.pairs, between, seq); trCounts.likeTaken++ }
+    }
+    out.push(...laid)
     if (pk < prev.length) out.push(prev[pk])                         // the kept line, its own mark unchanged
     pe = pk + 1; nb = nj + 1
   }

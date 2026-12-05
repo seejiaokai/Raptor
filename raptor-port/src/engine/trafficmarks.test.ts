@@ -9,7 +9,7 @@
    line with the most alike old line (its own describe below); his look's B, F and H, kept as built, name D3284, D3332
    and D3285 on their tests. */
 import { describe, expect, it } from 'vitest'
-import { trStep, trMarkAttr, type TrEntry } from './trafficmarks'
+import { trStep, trMarkAttr, trCounts, type TrEntry } from './trafficmarks'
 
 const base = (...l: string[]): TrEntry[] => l.map(t => ({ text: t, seq: null }))
 const show = (es: TrEntry[]) => es.map(e => ('gone' in e ? `-@${e.seq}` : `${e.text}@${e.seq ?? 'o'}`))
@@ -165,22 +165,57 @@ describe('trStep — a changed line pairs with the most alike old line (D3283)',
   })
   /* a break test over many made-up histories: whatever the pairing, the lines shown are the list as it now stands, in
      its order (else trafficRows draws no marks at all), and no step marks more lines removed than there were */
+  /* Astra's round 3 read: the first version of this test drew its "random" numbers with a multiplication past what a
+     JavaScript number holds exactly, so 2978 of its 3000 steps left an empty list and the likeness pairing was never
+     taken — a test that confirmed nothing. The numbers now come from 32-bit integer steps, and the test fails unless the
+     histories are varied and the likeness pairing is taken. */
   it('over 3000 made-up amendments, the lines are always the list as it stands, never more removed than there were', () => {
     let seed = 7
-    const rnd = (n: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n }
+    const rnd = (n: number) => { seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5; seed >>>= 0; return seed % n }
     const words = ['TANKER 1100H', 'TANKER 1130H', 'HELO 1000H', 'HELO 1030H', 'FIGHTER 0900H', 'TRAINER 1400H', 'P', '']
+    let longest = 0
+    const seen = new Set<string>()
+    trCounts.likeTaken = 0
     for (let run = 0; run < 300; run++) {
-      let lines = Array.from({ length: rnd(5) }, () => words[rnd(words.length)])
+      let lines = Array.from({ length: 2 + rnd(5) }, () => words[rnd(words.length)])
       let e: TrEntry[] = base(...lines)
       for (let step = 1; step <= 10; step++) {
         const next = lines.filter(() => rnd(4) > 0).map(t => (rnd(3) ? t : words[rnd(words.length)]))
-        if (rnd(2)) next.splice(rnd(next.length + 1), 0, words[rnd(words.length)])
+        if (rnd(3)) next.splice(rnd(next.length + 1), 0, words[rnd(words.length)])
         e = trStep(e, next, step)
         expect(e.filter(x => !('gone' in x)).map(x => (x as { text: string }).text)).toEqual(next)
         expect(e.filter(x => 'gone' in x && x.seq === step).length).toBeLessThanOrEqual(lines.length)
+        longest = Math.max(longest, next.length); next.forEach(t => seen.add(t))
         lines = next
       }
     }
+    expect(longest, 'the made-up lists grow past three lines').toBeGreaterThanOrEqual(4)
+    expect(seen.size, 'every made-up line\'s words are met').toBe(words.length)
+    expect(trCounts.likeTaken, 'the likeness pairing is taken in some of the steps').toBeGreaterThan(50)
+  })
+  /* Astra's round 3 cases: an earlier amendment's dot in a stretch where a line is added and another changed */
+  it('an earlier dot, a line changed and one added below it: the dot stays above the changed line', () => {
+    let e = trStep(base(F, 'BBB LINE', T, 'DELTA'), [F, T, 'DELTA'], 1)      // AL1 removes BBB LINE: F, [·], T, DELTA
+    e = trStep(e, [F, T2, 'YANKEE', 'DELTA'], 2)
+    expect(show(e)).toEqual([`${F}@o`, '-@1', `${T2}@2`, 'YANKEE@2', 'DELTA@o'])
+  })
+  it('an earlier dot, a line added above a changed one: the added line takes the dot\'s place (D3285)', () => {
+    let e = trStep(base(F, 'BBB LINE', T, 'DELTA'), [F, T, 'DELTA'], 1)
+    e = trStep(e, [F, 'XRAY', T2, 'DELTA'], 2)
+    expect(show(e)).toEqual([`${F}@o`, 'XRAY@2', `${T2}@2`, 'DELTA@o'])
+  })
+  /* Astra's round 3 read: with as many new lines as old in a stretch only one pairing in order exists, so no likeness is
+     worked out — a long line re-timed costs nothing extra on each paint of the window */
+  it('a stretch of as many new lines as old works out no likeness', () => {
+    trCounts.alike = 0
+    expect(show(trStep(base(T), [T2], 1))).toEqual([`${T2}@1`])
+    expect(show(trStep(base(F, H, T), [F, 'HELO 1030H', T2], 1))).toEqual([`${F}@o`, 'HELO 1030H@1', `${T2}@1`])
+    expect(trCounts.alike).toBe(0)
+  })
+  it('a stretch of unequal lengths works out each pair\'s likeness once', () => {
+    trCounts.alike = 0
+    trStep(base(F, H, T, 'TRAINER 1400H'), [F, 'TRAINER 1430H'], 1)          // three old lines, one new: three pairs
+    expect(trCounts.alike).toBe(3)
   })
 })
 
