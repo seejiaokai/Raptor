@@ -3787,3 +3787,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** main moved three times in about 40 minutes (three notes pull requests by two other chats), each touching the same rules files. Each time the shared pull request turned "conflicting" and GitHub ran no checks — only the deploy check showed, and a wait loop that stopped at the first failure read a rate-limited deploy as the result. Each catch-up then had to be redone by hand.
 **Suggested improvement:** Before a catch-up merge, message every chat with an open notes pull request and ask it to hold merges into main until the shared branch's run is green; read the pull request's mergeable state, not only its checks, before waiting on a run; and in a wait loop ignore checks known to be refused (a deploy at its daily limit) rather than stopping on them.
 **Principle:** A catch-up merge onto a moving base is a lock problem: announce it to everyone who can move the base, and judge "checks ran" by the pull request's mergeable state, not by the first check that reports.
+
+### Observation 1233: A build chat reached 76% before its bug check could start
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A295 — the bell section's BL2 (Admin → Display), one step built in one chat
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** sizing a chat's work at its start
+
+**Issue:** The chat's first context reading, before any code was read, was already 32% (the always-loaded rules, the memory index and the tools); reading the plan, the step-0 read, the handoff and the code a step builds on brought it to 76% by the end of one medium build, so the step's FULL bug check — its own long job — had to go to a fresh chat. The handoff's "Next, in order" named BL2 and BL5 for one chat.
+**Suggested improvement:** In the handoff skill's "Next, in order", size what a fresh chat can finish: a build step and its FULL bug check are two chats where the build reads a long plan, unless the outgoing chat says otherwise; name the split in the opening line.
+**Principle:** A handoff's list of next steps is sized against what one fresh chat can hold, counting the context the chat starts with, not only the hours of work.
