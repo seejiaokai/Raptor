@@ -67,4 +67,14 @@ describe('[AL-MARK-GAPS] a removed traffic line is a dot in the gap it left (D32
     expect(r!).toContain('top:2px')
     expect(rule('#airBody .airview > .trgone.trrun > span:is([data-alc],[data-aln])')!).toContain('top:-8px')
   })
+  /* his D3335 (5 Dec 26, card J, look only): with every line removed, the dots indented above the sentence read as "…";
+     they start where the sentence under them starts, on both lists — only when no line is left */
+  it('every line removed: the dots start where the sentence starts, typing list and read list (D3335)', () => {
+    const t = rule('#airBody:not(:has(> .airrow:not(.trgone))) > .airrow.trgone > span:is([data-alc],[data-aln])')
+    expect(t, 'the typing list\'s rule for a list with no line left').toBeTruthy()
+    expect(t!).toContain('left:calc(var(--trk,0) * 10px)')
+    const v = rule('#airBody .airview:not(:has(> div:not(.trgone))) > .trgone > span:is([data-alc],[data-aln])')
+    expect(v, 'the read list\'s rule for a list with no line left').toBeTruthy()
+    expect(v!).toContain('left:calc(var(--trk,0) * 10px)')
+  })
 })

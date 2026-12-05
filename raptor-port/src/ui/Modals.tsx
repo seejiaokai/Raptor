@@ -140,8 +140,10 @@ function airEdit() {
    `trrun`, which the read list's thin row of its own needs (08-windows-tools.css; look only, D3279). No box, no ✕. An
    unmarked line is drawn byte for byte as before. */
 const TR_MARK_ATTRS = ['data-alc', 'data-alo', 'data-alp', 'data-aln', 'title']
+/* the dot alone says a line went — no words on it (his D3334, 5 Dec 26): it takes no pointer, so the mark's hover words
+   could never show */
 const trGoneHTML = (cls: string, m: TrMark, k: number) =>
-  `<div class="${cls}${k ? ' trrun' : ''}" style="--trk:${k}"><span class="adot"></span><span${trMarkAttr(m)}></span></div>`
+  `<div class="${cls}${k ? ' trrun' : ''}" style="--trk:${k}"><span class="adot"></span><span${trMarkAttr(m).replace(/ title="[^"]*"/, '')}></span></div>`
 /* each removed line's place in its run of removed lines (0 for the first after a line, or at the top) */
 const trRuns = (rows: TrRow[]) => { let k = 0; return rows.map(r => { if ('gone' in r) return k++; k = 0; return -1 }) }
 const trGoneSig = (rows: TrRow[] | null) => (rows || []).map(r => ('gone' in r ? `-${r.mark.seq}${r.mark.kind}` : '|')).join('')
@@ -235,7 +237,7 @@ export function AirPop() {
     if (admin) {
       body.innerHTML = order.map((r, j) => ('gone' in r) ? trGoneHTML('airrow trgone', r.mark, run[j]!).replace('<div ', `<div data-trm="${r.mark.seq}${r.mark.kind}" `) : `<div class="airrow"><span class="adot"></span>
       <input value="${esc(traffic[r.line])}" data-airi="${r.line}" aria-label="Airspace line ${r.line + 1}"${trMarkAttr(r.mark)}${r.mark && String(layout[r.line] ?? '') === '' ? ' class="alemp"' : ''}><button class="del" data-airdel="${r.line}">✕</button></div>`).join('')
-        + (traffic.length ? '' : `<div style="color:var(--ink-3);font-size:12px">No traffic booked yet — add a row.</div>`)
+        + (traffic.length ? '' : `<div style="color:var(--ink-3);font-size:12px">No traffic booked. Add a row.</div>`)
     } else {
       /* esc() as the admin branch above does: a traffic line is admin-typed
          free text and airspace shorthand really does contain bare `<`

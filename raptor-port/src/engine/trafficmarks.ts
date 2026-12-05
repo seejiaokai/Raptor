@@ -1,8 +1,8 @@
 /* WHICH AMENDMENT CHANGED EACH LINE OF A WAVE'S TRAFFIC — his D3279 (4 Dec 26, restating D3278, his "Go" on the drawing).
    Inside a wave's Traffic window each line an amendment changed wears that amendment's colour and underline, as a changed
    word does anywhere on the day; a line it removed is a dot in the gap it left (Modals.tsx draws it), its place kept
-   here between the rows until a later step puts a line between the same two neighbours (whether that should take the
-   dot's place is put to him — his look's card H); on every page and look that shows the window; none on a draft day or
+   here between the rows until a later step puts a line between the same two neighbours, which takes the dot's place as
+   the later amendment's (his D3285, 5 Dec 26); on every page and look that shows the window; none on a draft day or
    a saved plan.
 
    WHY IT IS WORKED OUT HERE AND NOT STORED. A wave's traffic is ONE key in the book of marks (`tr:<day>.<wave>`, the whole
@@ -17,19 +17,21 @@
    then: the window passes the version it was opened on (pops.ts AIRVER) and the wave's hidden id (AIRRID), and the
    marks are built from the step numbers here, never from alcAttr / alAttr, which read the page's face.
 
-   HOW ONE STEP IS READ (D3279 points 1 and 2; what one comparison cannot tell apart is READING D3279 — Astra F4). Whole lines, compared
+   HOW ONE STEP IS READ (D3279 points 1 and 2; what one comparison cannot tell apart was D3279's reading, Astra F4, answered by D3283). Whole lines, compared
    exactly as the book compares the list (restore.ts dayKeys `tr:` — no trimming, no case folding), so the button and the
    lines never disagree on whether something changed. The list before and the list after are lined up by the longest run
    of lines left exactly as they were, in order — of the runs that long, the one leaving the fewest lines added or
    removed, so an old line is kept unmatched only when it must be (ties: a new line is passed over before an old one). Between two such lines, the old lines no longer there and the new lines not
-   there before are paired off in order: each pair is ONE edited line (changed, its new words marked — never a removal
+   there before are paired off in order — each new line with the most alike old line wherever that pairing is more alike
+   than the one in order (his D3283, 5 Dec 26: the HELO removed and the TANKER under it re-timed, the dot stays above the
+   TANKER) — and each pair is ONE edited line (changed, its new words marked — never a removal
    and an addition); wherever a kept line follows (between two kept lines, or above the first — the round 2 code read,
    Astra) a new line with no old line left to pair fills a removed line's kept place
    there (the later mark replaces the older one); at the list's end it is added AFTER the kept places — Add row only
    appends, and the approved drawing keeps AL1's removed helo above AL2's added trainer (the fresh Opus M1, Astra F2);
    an old line left over is removed, its place kept with this step's mark. A line carried over keeps the amendment that
    last changed it. What a comparison of two lists cannot tell apart — a swap of two lines' words, two equal lines —
-   reads by this rule, READING D3279, pinned in trafficmarks.test.ts. */
+   reads by this rule, as built — D3279's reading, answered by his D3283 — pinned in trafficmarks.test.ts. */
 import { dayApproved, dayCurVer, daySnapOf, dayVersions, nextSeq } from './publish'
 import { isDraftVer } from './drafts'
 import { verSeq } from './verid'
@@ -44,7 +46,7 @@ export type TrEntry = { text: string, seq: number | null } | { gone: true, seq: 
    second new one, so the first line edited read as one added and one removed — a removed place nobody made (the fresh
    Opus code read's F1, 4 Dec 26; the walk's W10). Each kept line outweighs every edit (BIG), so the run stays the
    longest. Walked from the top: a kept line first, then an edited one, then a new line passed over before an old one —
-   the swap reads as before (READING D3279). */
+   the swap reads as before (D3279's reading, kept by his D3283). */
 function lcsPairs(a: string[], b: string[]): Array<[number, number]> {
   const n = a.length, m = b.length, BIG = n + m + 1
   const S: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0))
@@ -63,6 +65,69 @@ function lcsPairs(a: string[], b: string[]): Array<[number, number]> {
   return out
 }
 
+/* HOW ALIKE TWO LINES ARE, 0 to 1 (his D3283, "the most alike old line"; how it is counted is a technical choice, told to him): the
+   letters they share in order (not necessarily side by side), over their average length. "TANKER 1100H" and
+   "TANKER 1130H" share 11 of 12; "HELO 1000H" and "TANKER 1130H" 5 of 11. */
+function alike(a: string, b: string): number {
+  if (!a.length && !b.length) return 1
+  const row = new Array(b.length + 1).fill(0)
+  for (let i = 1; i <= a.length; i++) {
+    let diag = 0
+    for (let j = 1; j <= b.length; j++) {
+      const up = row[j]
+      row[j] = a[i - 1] === b[j - 1] ? diag + 1 : Math.max(up, row[j - 1])
+      diag = up
+    }
+  }
+  return (2 * row[b.length]) / (a.length + b.length)
+}
+
+/* a pairing's worth: every pair first (each pair is ONE edited line — D3279 point 1 — so no pairing with fewer pairs can
+   win), then how alike its pairs are */
+function pairsScore(olds: string[], news: string[], pairs: Array<[number, number]>): number {
+  return pairs.reduce((s, [i, j]) => s + (olds.length + news.length + 1) + alike(olds[i], news[j]), 0)
+}
+
+/* the pairing of one stretch's old lines with its new ones, in order, worth the most (D3283): as many pairs as the
+   shorter list allows, then the most alike. Equal worth: a pair first, then a new line passed over before an old one. */
+function likePairs(olds: string[], news: string[]): { pairs: Array<[number, number]>, score: number } {
+  const p = olds.length, q = news.length, BIG = p + q + 1
+  const S: number[][] = Array.from({ length: p + 1 }, () => new Array(q + 1).fill(0))
+  for (let i = p - 1; i >= 0; i--) for (let j = q - 1; j >= 0; j--)
+    S[i][j] = Math.max(BIG + alike(olds[i], news[j]) + S[i + 1][j + 1], S[i][j + 1], S[i + 1][j])
+  const pairs: Array<[number, number]> = []
+  let i = 0, j = 0
+  while (i < p && j < q) {
+    if (Math.abs(S[i][j] - (BIG + alike(olds[i], news[j]) + S[i + 1][j + 1])) < 1e-9) { pairs.push([i, j]); i++; j++ }
+    else if (Math.abs(S[i][j] - S[i][j + 1]) < 1e-9) j++
+    else i++
+  }
+  return { pairs, score: S[0][0] }
+}
+
+/* one stretch laid out from a chosen pairing (D3283): each old line paired is its new line, changed, in its place, the
+   new lines before it with no old line added just above it; an old line unpaired is removed, its place kept; a kept place
+   is filled, as built, only where a kept line follows and only by a new line no old line takes; what is left is added
+   after the stretch's kept places */
+function stretchFrom(seg: TrEntry[], news: string[], pairs: Array<[number, number]>, between: boolean, seq: number): TrEntry[] {
+  const newOf = new Map(pairs), taken = new Set(pairs.map(([, j]) => j))
+  const out: TrEntry[] = []
+  let ni = 0, oi = 0
+  for (const e of seg) {
+    if ('gone' in e) {
+      if (between && ni < news.length && !taken.has(ni)) out.push({ text: news[ni++], seq })
+      else out.push(e)
+    } else {
+      const j = newOf.get(oi++)
+      if (j == null) { out.push({ gone: true, seq }); continue }
+      while (ni < j) out.push({ text: news[ni++], seq })
+      out.push({ text: news[ni++], seq })
+    }
+  }
+  while (ni < news.length) out.push({ text: news[ni++], seq })
+  return out
+}
+
 /* one step: the entries as they stood (lines and kept places), the list after, the step's amendment number */
 export function trStep(prev: TrEntry[], next: string[], seq: number): TrEntry[] {
   const vis = prev.map((e, k) => ('gone' in e ? -1 : k)).filter(k => k >= 0)
@@ -76,6 +141,9 @@ export function trStep(prev: TrEntry[], next: string[], seq: number): TrEntry[] 
     const seg = prev.slice(pe, pk)
     const news = next.slice(nb, nj)
     const between = pk < prev.length                    // a stretch with a kept line after it (not the list's end)
+    /* the stretch as built (D3279): old lines paired with new ones in order */
+    const inOrder: TrEntry[] = []
+    const olds: string[] = [], orderPairs: Array<[number, number]> = []
     let ni = 0
     let oldsLeft = seg.filter(e => !('gone' in e)).length
     for (const e of seg) {
@@ -83,15 +151,21 @@ export function trStep(prev: TrEntry[], next: string[], seq: number): TrEntry[] 
         /* a kept place is filled only where a kept line follows it (between two kept lines, or above the first), and only
            by a new line no old line here still needs —
            taken in order, so the lines stay in the order the list has them */
-        if (between && news.length - ni > oldsLeft) out.push({ text: news[ni++], seq })
-        else out.push(e)
+        if (between && news.length - ni > oldsLeft) inOrder.push({ text: news[ni++], seq })
+        else inOrder.push(e)
       } else {
         oldsLeft--
-        if (ni < news.length) out.push({ text: news[ni++], seq })   // an edited line: changed, in its place
-        else out.push({ gone: true, seq })                          // removed: its place kept
+        olds.push(e.text)
+        if (ni < news.length) { orderPairs.push([olds.length - 1, ni]); inOrder.push({ text: news[ni++], seq }) }   // an edited line: changed, in its place
+        else inOrder.push({ gone: true, seq })                      // removed: its place kept
       }
     }
-    while (ni < news.length) out.push({ text: news[ni++], seq })    // added, after the stretch's kept places
+    while (ni < news.length) inOrder.push({ text: news[ni++], seq })    // added, after the stretch's kept places
+    /* his D3283: where a pairing of the old and new lines that are MORE alike exists, it is taken instead, so a dot stays
+       where its line went (the HELO removed and the TANKER under it re-timed: the TANKER pairs with the old TANKER);
+       where none is more alike, the pairing in order above stands */
+    const like = likePairs(olds, news)
+    out.push(...(like.score > pairsScore(olds, news, orderPairs) + 1e-9 ? stretchFrom(seg, news, like.pairs, between, seq) : inOrder))
     if (pk < prev.length) out.push(prev[pk])                         // the kept line, its own mark unchanged
     pe = pk + 1; nb = nj + 1
   }

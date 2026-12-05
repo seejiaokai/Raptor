@@ -1,52 +1,63 @@
-# [AL-MARK-GAPS], the traffic part — each changed line marked inside the Traffic window (his D3278, restating D3277)
+# [AL-MARK-GAPS], the traffic part — each changed line marked inside the Traffic window, a removed line a dot in the gap (his D3279, with his answers D3283–D3285, D3332–D3335)
 
-Chat 268, 4 Dec 26. Drawn on the real app (iPhone WebKit 402, desktop Chromium 1536) and put to him:
-https://claude.ai/artifact/HtoiLoikgpopSF5s4k8ZUK. Built only after chat 263's banner (pull request 886) merges, from
-`main`, the coordinator (chat 267 or its successor) clearing each file first.
+Chat 268 planned it, 4 Dec 26, on D3278; at his look (chat 277) he replaced the kept row with a dot, D3279; chat 287
+(5 Dec 26) recorded his answers to the look page's last round, https://claude.ai/artifact/VmWyZSs6nunD37jskS59Sb. This
+top states the plan as it now stands; the first top, under D3278, is kept whole at the end.
 
-## The rule (D3278, his "Go" of 4 Dec 26 on the drawing — restating in full D3277, which widened D3014 and D2976)
+## The rule (D3279, restating D3278 in full; his answers of 5 Dec 26)
 Inside a wave's Traffic window each line an amendment changed wears that amendment's colour and underline, as a changed
-word does anywhere on the day; a line it removed keeps the short deleted mark an emptied box keeps (D3018) — on every page
-and look that shows the window. The same marks the amendment look already draws (D3016, D3018): nothing new invented.
-The drawing is approved as drawn (D3278) — the build matches its pictures. Look only (D3278): on Edit Schedule's typing
-list a removed line's row keeps its bullet, has no box and no ✕; a test names D3278.
+word does anywhere on the day; a removed line leaves the list, which closes up, and a dot in its amendment's colour marks
+the gap it left — a hollow ring while waiting, filled once out; several in one gap side by side; on every page and look
+that shows the window, a draft or a plan none (D3279). The colours and underline are the amendment look's own (D3016).
 
-## The readings (named on the page, settled by his go — D3278)
-1. An edited line is CHANGED (its new words coloured), not removed + added.
-2. A removed line keeps its place in the list: its bullet and the short mark (solid newest, dotted waiting), then the older
-   dot (D2975, D3061 — every emptied place keeps its mark). A later amendment putting a line in that place replaces it.
-3. The same marks wherever the window opens: Edit Schedule (typing boxes), the working Scheduler Board (the same window),
-   View-only Sched (issued face and working-draft face), a look back on Edit Schedule (that version's own changes the
-   newest, D2970). A look back on the board shows the word, not a button (D3014) — no window there.
-4. No marks on a draft day or a saved plan (alAttr's own rules); the button's "new to you" tag on a draft day is unchanged.
-5. Nothing new is saved: each line's amendment is worked out from the versions the day already keeps.
+## The readings, as they stand
+1. An edited line is CHANGED (its new words coloured), never removed + added (D3279 point 1).
+2. A removed line takes no row: its dot sits in the gap between the two lines it stood between (D3279 point 2). A line
+   typed or loaded back between the same neighbours takes the dot's place, the later amendment's; at the list's foot,
+   where Add row only appends, the dot stays with the line under it (D3285).
+3. Where lines were both removed and changed (or added and changed) between the same two unchanged lines, each changed
+   line pairs with the most alike old line, so a dot stays where its line went; equally alike, the pairing in order
+   wins; a swap of two lines' words and two equal lines read as built (D3283). "Most alike": the share of letters two
+   lines have in common in order — a technical choice.
+4. A line removed and one added in the same amendment read as one changed line; across two amendments, the first one's
+   dot and the second one's added line (D3284). A line typed back to its original words is still marked changed (D3332).
+5. The dot alone says a line went — no bubble, no tap target, no hover words; the earlier version opens from the day's
+   version list (D3334).
+6. The same marks wherever the window opens (Edit Schedule's typing boxes, the working Scheduler Board, View-only Sched's
+   issued and working-draft faces, a look back on Edit Schedule); a look back on the board shows the word, not a button
+   (D3279 point 3, D3014). No marks on a draft day or a saved plan (point 4). Nothing new is saved (point 5).
 
-## How (engine)
-New `src/engine/trafficmarks.ts`, one function: `trafficLineMarks(di, gi)` → for the list the window shows, per line
-`{seq, kind:'newest'|'older'|'waiting'}` or none, plus the removed places (index in the list, the same mark).
-- The chain: the day's Original snapshot → each issued AL snapshot up to the version on screen (faceSeq, a look's FACE),
-  then — on a working face of a published day only — the live working copy as the waiting amendment (nextSeq).
-- The wave is matched across versions by its hidden id (`rid`); a wave absent from a version is all-new when it appears.
-- Lines matched in order by the longest common run of equal words; in each gap the unmatched old and new lines pair up
-  in order as CHANGED lines, extra new lines are ADDED, extra old lines are REMOVED (a place kept at that position).
-  Each step carries the earlier attribution forward; a removed place is replaced by a line the later step puts there.
-- newest / older / waiting by alAttr's rules (D2618, D2970, D2971): the version on screen's own seq is the newest.
-- Remembered once per day and face per paint (passMemo), never walked per line (performance.md Part 1).
-- Consistency: the button's mark (the book, `tr:<day>.<wave>`) and the lines' marks come from two sources; a test holds
-  that the button is marked whenever a line is, with the same newest seq. Where the book marks the button but no line
-  differs (a change made and undone within one amendment), the lines stay plain — said in the plan, put to the readers.
+## Look only (kept here and in the backlog item; each held by a test naming its ruling)
+- The dot 6px across, at the words' start (22px in the typing list, 15px in the read list), in the middle of the 6px gap
+  above the next line; side by side 10px apart; in the read list a thin 10px row of its own, shared by a run; no box, no
+  ✕ (D3279 — `src/ui/traffic-gone-row-css.test.ts`, `src/ui/traffic-marks.test.tsx` M1).
+- Every line removed: the dots start where the sentence under them starts, on both lists, and the typing list reads
+  "No traffic booked. Add a row." — one sentence whether or not traffic was ever booked (D3335 —
+  `traffic-gone-row-css.test.ts`, `traffic-marks.test.tsx` M17). The words saying nothing is booked still show under
+  the dots, on every face (D3333 — M17).
 
-## How (the window — `src/ui/Modals.tsx` AirPop)
-- Read list: each line's words in a `<span>` carrying `alcAttr`-shaped attributes (`data-alc`, `data-alo`, or
-  `data-alp data-aln`); a removed place `<div class="trgone"><span class="adot"></span><span …mark…></span></div>`.
-- Typing boxes (admin, Edit Schedule live): the `<input>` carries the attributes; a removed place is a row with no box
-  and no ✕; `data-airi` numbering unchanged (removed places are not lines). Marks are written onto the boxes IN PLACE on
-  a repaint (attributes only), never by rewriting the markup, so the caret and the half-typed line survive
-  ([INNERHTML-REPAINT-SWEEP]); after a line's blur commits, its mark turns waiting.
-- No screen-reader words: no new screen-reader work anywhere in the app (D3071, D3072), so the lines carry the marks
-  only — the words already built on pucks and emptied places stay as they are.
-- CSS (`src/ui/scheduler/08-windows-tools.css`): only the removed row's height in the typing list. Colours and lines are
-  the existing amendment-look rules (04-pucks-sections.css), which already cover span, div and input.
+## How (engine, as built — `src/engine/trafficmarks.ts`)
+- `trafficRows(di, ver, rid, gi, shown)`: the day's Original, then each issued amendment up to the version the window
+  shows (AIRVER — never the page's face), then, on a published day's live working copy, the working copy as the waiting
+  amendment. The wave is followed by its hidden id; a version without it carries nothing forward.
+- `trStep`: lines lined up by the longest run left exactly as they were (of those, the one leaving the fewest lines added
+  or removed); between two such lines the old and new lines are paired — in order, or by likeness where that pairing is
+  more alike (D3283) — each pair one changed line; an old line left over is removed (its place kept), a new one added.
+- Worked out afresh on each paint of the window, a handful of lines — no memo (the fresh Opus S10).
+- [TRAFFIC-DRAG] (D3280–D3282): a dragged line reads as the dot where it left and its colour where it went — so a moved
+  line's dot cannot be told from a removed one's; that job's drawing names it.
+
+## How (the window — `src/ui/Modals.tsx` AirPop, as built)
+- Read list: a marked line's words in a span with the amendment look's attributes; a removed line a `div.trgone` holding
+  the dot. Typing list: the `<input>` carries the attributes; a removed line a `div.airrow.trgone` with no box and no ✕;
+  marks written in place on a repaint, the boxes never rewritten (the caret and half-typed words survive).
+- No screen-reader words (D3071). CSS: `src/ui/scheduler/08-windows-tools.css`, the D3279 and D3335 rules.
+
+## Checks still owed for this round (chat 287)
+- Unit tests red first: the engine's D3283 cases (and a 3000-amendment break test), the window's M17, the stylesheet's
+  D3335 rule. The drawing check at 100% and 125% on a desktop and at his iPhone's size for the all-removed look.
+- Re-walk what the fixes touched: X11b, X13, X15 (the C case and its neighbours), the all-removed case on Edit Schedule
+  and View-only, phone 402 WebKit and desktop 1536; a fresh read of the change by Astra and a fresh, blind Opus.
 
 ## Files (send to the coordinator before touching)
 - New: `src/engine/trafficmarks.ts`, `src/engine/trafficmarks.test.ts`, `e2e/traffic-marks.spec.ts`.
@@ -123,3 +134,56 @@ Undo/Redo with the window open repainting marks, row heights unchanged. Code rea
   (`scripts/handpass/traffic-marks/tm-look.mjs`).
 - **Also ruled (chat 277):** drag-and-drop of traffic lines, D3280, a job of its own after this one goes live (D3281),
   a moved line reading as the dot where it left and the colour where it went (D3282) — filed as [TRAFFIC-DRAG].
+
+## The plan's first top, under D3278 — moved here whole by chat 287 (5 Dec 26), replaced by the top above (D3279, D3283–D3285, D3332–D3335)
+
+# [AL-MARK-GAPS], the traffic part — each changed line marked inside the Traffic window (his D3278, restating D3277)
+
+Chat 268, 4 Dec 26. Drawn on the real app (iPhone WebKit 402, desktop Chromium 1536) and put to him:
+https://claude.ai/artifact/HtoiLoikgpopSF5s4k8ZUK. Built only after chat 263's banner (pull request 886) merges, from
+`main`, the coordinator (chat 267 or its successor) clearing each file first.
+
+## The rule (D3278, his "Go" of 4 Dec 26 on the drawing — restating in full D3277, which widened D3014 and D2976)
+Inside a wave's Traffic window each line an amendment changed wears that amendment's colour and underline, as a changed
+word does anywhere on the day; a line it removed keeps the short deleted mark an emptied box keeps (D3018) — on every page
+and look that shows the window. The same marks the amendment look already draws (D3016, D3018): nothing new invented.
+The drawing is approved as drawn (D3278) — the build matches its pictures. Look only (D3278): on Edit Schedule's typing
+list a removed line's row keeps its bullet, has no box and no ✕; a test names D3278.
+
+## The readings (named on the page, settled by his go — D3278)
+1. An edited line is CHANGED (its new words coloured), not removed + added.
+2. A removed line keeps its place in the list: its bullet and the short mark (solid newest, dotted waiting), then the older
+   dot (D2975, D3061 — every emptied place keeps its mark). A later amendment putting a line in that place replaces it.
+3. The same marks wherever the window opens: Edit Schedule (typing boxes), the working Scheduler Board (the same window),
+   View-only Sched (issued face and working-draft face), a look back on Edit Schedule (that version's own changes the
+   newest, D2970). A look back on the board shows the word, not a button (D3014) — no window there.
+4. No marks on a draft day or a saved plan (alAttr's own rules); the button's "new to you" tag on a draft day is unchanged.
+5. Nothing new is saved: each line's amendment is worked out from the versions the day already keeps.
+
+## How (engine)
+New `src/engine/trafficmarks.ts`, one function: `trafficLineMarks(di, gi)` → for the list the window shows, per line
+`{seq, kind:'newest'|'older'|'waiting'}` or none, plus the removed places (index in the list, the same mark).
+- The chain: the day's Original snapshot → each issued AL snapshot up to the version on screen (faceSeq, a look's FACE),
+  then — on a working face of a published day only — the live working copy as the waiting amendment (nextSeq).
+- The wave is matched across versions by its hidden id (`rid`); a wave absent from a version is all-new when it appears.
+- Lines matched in order by the longest common run of equal words; in each gap the unmatched old and new lines pair up
+  in order as CHANGED lines, extra new lines are ADDED, extra old lines are REMOVED (a place kept at that position).
+  Each step carries the earlier attribution forward; a removed place is replaced by a line the later step puts there.
+- newest / older / waiting by alAttr's rules (D2618, D2970, D2971): the version on screen's own seq is the newest.
+- Remembered once per day and face per paint (passMemo), never walked per line (performance.md Part 1).
+- Consistency: the button's mark (the book, `tr:<day>.<wave>`) and the lines' marks come from two sources; a test holds
+  that the button is marked whenever a line is, with the same newest seq. Where the book marks the button but no line
+  differs (a change made and undone within one amendment), the lines stay plain — said in the plan, put to the readers.
+
+## How (the window — `src/ui/Modals.tsx` AirPop)
+- Read list: each line's words in a `<span>` carrying `alcAttr`-shaped attributes (`data-alc`, `data-alo`, or
+  `data-alp data-aln`); a removed place `<div class="trgone"><span class="adot"></span><span …mark…></span></div>`.
+- Typing boxes (admin, Edit Schedule live): the `<input>` carries the attributes; a removed place is a row with no box
+  and no ✕; `data-airi` numbering unchanged (removed places are not lines). Marks are written onto the boxes IN PLACE on
+  a repaint (attributes only), never by rewriting the markup, so the caret and the half-typed line survive
+  ([INNERHTML-REPAINT-SWEEP]); after a line's blur commits, its mark turns waiting.
+- No screen-reader words: no new screen-reader work anywhere in the app (D3071, D3072), so the lines carry the marks
+  only — the words already built on pucks and emptied places stay as they are.
+- CSS (`src/ui/scheduler/08-windows-tools.css`): only the removed row's height in the typing list. Colours and lines are
+  the existing amendment-look rules (04-pucks-sections.css), which already cover span, div and input.
+

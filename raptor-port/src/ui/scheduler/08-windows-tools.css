@@ -479,6 +479,10 @@
 #airBody .airview > .trgone > span:is([data-alc],[data-aln]){position:absolute;left:calc(15px + var(--trk,0) * 10px);top:2px;width:6px;height:6px;
   border-radius:50%;box-sizing:border-box;text-decoration:none;pointer-events:none}
 #airBody .airview > .trgone.trrun > span:is([data-alc],[data-aln]){top:-8px}
+/* EVERY LINE REMOVED (his D3335, 5 Dec 26 — card J, look only): indented above the sentence, the dots read as "…", so
+   with no line left they start where the sentence under them starts, on both lists; the rules above weigh less */
+#airBody:not(:has(> .airrow:not(.trgone))) > .airrow.trgone > span:is([data-alc],[data-aln]){left:calc(var(--trk,0) * 10px)}
+#airBody .airview:not(:has(> div:not(.trgone))) > .trgone > span:is([data-alc],[data-aln]){left:calc(var(--trk,0) * 10px)}
 .airpop-foot{padding:10px 15px;border-top:1px solid var(--edge);display:flex;gap:8px;align-items:center}
 /* a name the slot's rules bar: still selectable, clearly not the default */
 /* ---- day details panel ---- */

@@ -1,11 +1,13 @@
 /* ONE STEP OF A WAVE'S TRAFFIC HISTORY (his D3279, 4 Dec 26, restating D3278 — the five readings, settled by his go):
    (1) a line whose words were edited is CHANGED, never removed + added; (2) a removed line keeps its place among the
    rows, with the step's mark (drawn as a dot in the gap, D3279), until a later step puts a line between the same two
-   neighbours (that line then wears the later mark — his look's card H asks whether it should); a carried line keeps the
+   neighbours (that line then wears the later mark — his D3285, card H); a carried line keeps the
    amendment that last changed it. Pure — the version reading around it is pinned through the real window in
    ui/traffic-marks.test.tsx. The readers' cases (chat 268's plan red team: the fresh Opus M1, S1–S3; Astra F2, F4) each
    have a test here; the cases a comparison of kept versions cannot tell apart (a swap of two lines' words, two equal
-   lines) are pinned as built, READING D3279 (Astra F4), put to him at his look. */
+   lines) are pinned as built — D3279's reading (Astra F4), kept by his D3283 (5 Dec 26), which also pairs each changed
+   line with the most alike old line (its own describe below); his look's B, F and H, kept as built, name D3284, D3332
+   and D3285 on their tests. */
 import { describe, expect, it } from 'vitest'
 import { trStep, trMarkAttr, type TrEntry } from './trafficmarks'
 
@@ -44,7 +46,7 @@ describe('trStep — one amendment read against the list before it (D3279, resta
     e = trStep(e, ['A2', 'C'], 2)
     expect(show(e)).toEqual(['A2@2', '-@1', 'C@o'])
   })
-  it('a line put back in a removed line\'s stretch, between two kept lines, fills its place, wearing the later mark', () => {
+  it('a line put back in a removed line\'s stretch, between two kept lines, fills its place, wearing the later mark (his D3285)', () => {
     let e = trStep(base('A', 'B', 'C'), ['A', 'C'], 1)
     e = trStep(e, ['A', 'X', 'C'], 2)
     expect(show(e)).toEqual(['A@o', 'X@2', 'C@o'])
@@ -54,7 +56,7 @@ describe('trStep — one amendment read against the list before it (D3279, resta
     e = trStep(e, ['A', 'X', 'Y', 'D'], 2)                             // C edited and one line more, between A and D
     expect(show(e)).toEqual(['A@o', 'X@2', 'Y@2', 'D@o'])
   })
-  it('a line edited back to its Original words is still a change of that amendment', () => {
+  it('a line edited back to its Original words is still a change of that amendment (his D3332)', () => {
     let e = trStep(base('A', 'B'), ['A', 'B2'], 1)
     e = trStep(e, ['A', 'B'], 2)
     expect(show(e)).toEqual(['A@o', 'B@2'])
@@ -96,7 +98,7 @@ describe('trStep — removed places carried from step to step (the fresh Opus S2
   })
 })
 
-describe('trStep — what one comparison of two lists reads (the fresh Opus S1, S3; Astra F4, READING D3279)', () => {
+describe('trStep — what one comparison of two lists reads (the fresh Opus S1, S3; Astra F4; D3279\'s reading, kept by D3283)', () => {
   it('Add row\'s ready-made words twice, the second edited: one changed line, no removed place', () => {
     expect(show(trStep(base('A', 'P', 'P'), ['A', 'P', 'Q'], 1))).toEqual(['A@o', 'P@o', 'Q@1'])
   })
@@ -118,7 +120,7 @@ describe('trStep — what one comparison of two lists reads (the fresh Opus S1, 
   it('one of two equal lines removed: one place kept, after the line left (whichever ✕ was pressed — a known limit)', () => {
     expect(show(trStep(base('A', 'P', 'P'), ['A', 'P'], 1))).toEqual(['A@o', 'P@o', '-@1'])
   })
-  it('inside one amendment, ✕ on the last line then Add row reads as one changed line', () => {
+  it('inside one amendment, ✕ on the last line then Add row reads as one changed line (his D3284)', () => {
     expect(show(trStep(base('A', 'B', 'C'), ['A', 'B', 'P'], 1))).toEqual(['A@o', 'B@o', 'P@1'])
   })
   it('inside one amendment, ✕ on a middle line then Add row reads as a kept place and an added line', () => {
@@ -131,6 +133,54 @@ describe('trStep — what one comparison of two lists reads (the fresh Opus S1, 
     let e = trStep(base('X', 'A'), ['X2', 'A'], 1)                    // X carries AL1
     e = trStep(e, ['A', 'A'], 2)
     expect(show(e)).toEqual(['A@2', 'A@o'])
+  })
+})
+
+/* his D3283 (5 Dec 26, card C, "All as recommended"): where lines were both removed and changed between the same two
+   unchanged lines, each changed line pairs with the most alike old line, in order, so the dot stays where its line went;
+   equally alike, the pairing in order wins; the swap and equal lines above read as built. Both walkers met the jump
+   (chat 281's walk, X11b): the HELO removed, then the TANKER under its dot re-timed before AL1 went out. */
+describe('trStep — a changed line pairs with the most alike old line (D3283)', () => {
+  const F = 'FIGHTER 0900-1000H', H = 'HELO 1000H', T = 'TANKER 1100H', T2 = 'TANKER 1130H'
+  it('card C: the HELO removed, the TANKER under it re-timed — the dot stays above the TANKER', () => {
+    expect(show(trStep(base(F, H, T), [F, T2], 1))).toEqual([`${F}@o`, '-@1', `${T2}@1`])
+  })
+  it('the same at the top of the list, with no unchanged line above', () => {
+    expect(show(trStep(base(H, T, F), [T2, F], 1))).toEqual(['-@1', `${T2}@1`, `${F}@o`])
+  })
+  it('the same at the foot: the TANKER removed, the HELO under it re-timed — the dot stays above the HELO', () => {
+    expect(show(trStep(base(F, T, H), [F, 'HELO 1030H'], 1))).toEqual([`${F}@o`, '-@1', 'HELO 1030H@1'])
+  })
+  it('two removed and one re-timed below them: both dots stay above it', () => {
+    expect(show(trStep(base(F, H, T, 'TRAINER 1400H'), [F, 'TRAINER 1430H'], 1)))
+      .toEqual([`${F}@o`, '-@1', '-@1', 'TRAINER 1430H@1'])
+  })
+  it('an earlier amendment\'s dot in the stretch keeps its place, the new dot goes where its line was', () => {
+    let e = trStep(base(F, 'BBB LINE', H, T), [F, H, T], 1)                // AL1 removes BBB LINE: F, [·], H, T
+    e = trStep(e, [F, T2], 2)                                              // AL2 removes the HELO, re-times the TANKER
+    expect(show(e)).toEqual([`${F}@o`, '-@1', '-@2', `${T2}@2`])
+  })
+  it('equally alike: the pairing in order wins, as built', () => {
+    expect(show(trStep(base(F, 'AAAA', 'BBBB'), [F, 'CCCC'], 1))).toEqual([`${F}@o`, 'CCCC@1', '-@1'])
+  })
+  /* a break test over many made-up histories: whatever the pairing, the lines shown are the list as it now stands, in
+     its order (else trafficRows draws no marks at all), and no step marks more lines removed than there were */
+  it('over 3000 made-up amendments, the lines are always the list as it stands, never more removed than there were', () => {
+    let seed = 7
+    const rnd = (n: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n }
+    const words = ['TANKER 1100H', 'TANKER 1130H', 'HELO 1000H', 'HELO 1030H', 'FIGHTER 0900H', 'TRAINER 1400H', 'P', '']
+    for (let run = 0; run < 300; run++) {
+      let lines = Array.from({ length: rnd(5) }, () => words[rnd(words.length)])
+      let e: TrEntry[] = base(...lines)
+      for (let step = 1; step <= 10; step++) {
+        const next = lines.filter(() => rnd(4) > 0).map(t => (rnd(3) ? t : words[rnd(words.length)]))
+        if (rnd(2)) next.splice(rnd(next.length + 1), 0, words[rnd(words.length)])
+        e = trStep(e, next, step)
+        expect(e.filter(x => !('gone' in x)).map(x => (x as { text: string }).text)).toEqual(next)
+        expect(e.filter(x => 'gone' in x && x.seq === step).length).toBeLessThanOrEqual(lines.length)
+        lines = next
+      }
+    }
   })
 })
 

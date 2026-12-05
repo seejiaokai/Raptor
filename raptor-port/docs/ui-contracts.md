@@ -1091,8 +1091,13 @@ below, this wins; they are kept for their history and marked.**
   day's kept versions for the window's OWN version (`AIRVER`) and wave (`AIRRID`), never the page's face; the live copy
   of a published day adds the waiting step; none on a draft day, a saved plan or the Original. Marks are written onto
   the boxes in place (`trPaintInPlace`) and a moved removed place is re-inserted between rows, never rewriting a box;
-  while a box has the keys the rows are laid out from the list as last committed. What one comparison cannot tell apart
-  (a swap of two lines' words, two equal lines, which line of a stretch was edited) is READING D3279, OPEN. Pinned by
+  while a box has the keys the rows are laid out from the list as last committed. Inside a stretch between unchanged
+  lines each changed line pairs with the most alike old line, ties in order, so a dot stays where its line went; a swap
+  of two lines' words and two equal lines read as built (his D3283, answering D3279's reading). A line typed back
+  between the same neighbours takes its dot's place (D3285); removed and added in one amendment, one changed line
+  (D3284); typed back to its first words, still changed (D3332); the dot carries no words (D3334). Every line removed:
+  the dots start where the sentence starts, the typing list reading "No traffic booked. Add a row.", the words kept
+  under the dots (look only, D3335, D3333). Pinned by
   `engine/trafficmarks.test.ts`, `ui/traffic-marks.test.tsx` and `ui/traffic-gone-row-css.test.ts`.
 - **The outside squadron's typed sim crew name** (a sim row's free-text `who`): the day's record files it inside the
   row's label key with its CX, flag and CX reason (`restore.ts dayKeys`), so a change of it through the text funnel is

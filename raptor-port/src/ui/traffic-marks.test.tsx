@@ -318,4 +318,25 @@ describe('[AL-MARK-GAPS] traffic — each changed line inside the Traffic window
     expect($('#airBody [data-airi="0"]'), 'the boxes were never rewritten').toBe(box0)
     await closeAir()
   })
+  /* his round 3 answers (5 Dec 26, "All as recommended"): D3333 — with every line removed the words saying nothing is
+     booked still show under the dots; D3335 — the typing list's words are "No traffic booked. Add a row." (the dots'
+     place: traffic-gone-row-css.test.ts); D3334 — the dot alone says a line went: no hover words on it */
+  it('M17 — every line removed: the dots, then the words under them, on Edit Schedule and on View-only; no words on a dot (D3333, D3334, D3335)', async () => {
+    const di = TUE, tg = flyWave(di)                                // the last test, so M5's day never published is done with
+    const out = (dayVersions(di) as any[]).some(v => v !== 'live')
+    await setLines(di, tg, [K, H]); await publish(di, !out)
+    await removeLine(di, tg, 1); await removeLine(di, tg, 0)
+    await asAdmin(); await goPage('editsched'); await openAir('eWeek', di, tg)
+    expect(rows().map(r => r.replace(/\|n\d+$/, '|waiting')), 'two waiting dots, no line').toEqual(['—|waiting', '—|waiting'])
+    const hint = [...$('#airBody').children].at(-1) as HTMLElement
+    expect(hint.textContent, 'the typing list\'s words (D3335)').toBe('No traffic booked. Add a row.')
+    expect($$('#airBody .trgone [title]'), 'no hover words on a dot (D3334)').toEqual([])
+    await closeAir()
+    await publish(di, false)
+    await asMember(); await goPage('viewsched'); await openAir('vWeek', di, tg)
+    expect($$('#airBody .airview > .trgone').length, 'two dots, filled once out').toBe(2)
+    expect(($('#airBody .airview').lastElementChild as HTMLElement).textContent, 'the words still under the dots (D3333)').toBe('No traffic booked.')
+    expect($$('#airBody .trgone [title]'), 'no hover words on a dot (D3334)').toEqual([])
+    await closeAir()
+  })
 })
