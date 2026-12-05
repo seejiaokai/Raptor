@@ -1,0 +1,21 @@
+import { K, say, sleep, tapAt, vis, state, stored, tapText, signOut, openList, newInput, fileInput } from './wd-plib.mjs'
+const s = await K.open('base'); const { page } = s
+await K.signIn(s, 'ad2')
+await openList(s)
+await K.shot(s, 'pw22-0-list')
+say('filed', JSON.stringify(await fileInput(s, 'PW22 leave 142')), 'stored', await stored(s, 'PW22 leave 142'))
+await K.shot(s, 'pw22-1-filed')
+const tb = async () => JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('button')].filter(b => { const r = b.getBoundingClientRect(); return r.width > 1 && r.top < 110 }).map(b => (b.id ? '#' + b.id : '') + '|' + (b.title || '') + '|' + b.textContent.replace(/\s+/g, ' ').trim().slice(0, 12) + (b.disabled ? '|DIS' : ''))))
+say('topbar 142', await tb())
+await K.pick(s, 149); await sleep(1200)
+say('on 149', JSON.stringify(await state(s)))
+say('topbar 149', await tb())
+await openList(s)
+await newInput(s, 'PW22 words on 149', 'pw22-2-149window')
+say('149 window', JSON.stringify(await state(s)))
+const u = await page.evaluate(() => { const b = document.querySelector('#undoBtn'); if (!b) return null; const r = b.getBoundingClientRect(); return { w: r.width, dis: b.disabled, title: b.title } })
+say('undo btn', JSON.stringify(u))
+if (u && u.w > 1) { await tapAt(s, '#undoBtn', 'pw22-3-undo', 1500); say('after undo', JSON.stringify(await state(s)), 'stored 142', await stored(s, 'PW22 leave 142')) }
+say('topbar after', await tb())
+say('errs', JSON.stringify(s.errs))
+await K.done(s); await K.closeAll()

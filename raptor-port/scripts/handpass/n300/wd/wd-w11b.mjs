@@ -1,0 +1,42 @@
+import { K, say, sleep, pressAt, vis, state, topbar, openList, newInput, pressText, fileInput, listRows, allDates } from './wd-lib.mjs'
+const s = await K.open('base'); const { page } = s
+const stored = t => page.evaluate(t => { let n = 0; for (let i = 0; i < localStorage.length; i++) { const v = localStorage.getItem(localStorage.key(i)) || ''; if (v.includes(t)) n += v.split(t).length - 1 } return n }, t)
+const where = async () => JSON.stringify({ ...(await state(s)), ae: await page.evaluate(() => document.activeElement?.textContent?.slice(0, 30)) })
+const rowOpen = n => page.evaluate(n => { const r = [...document.querySelectorAll('.acc-main')].find(e => new RegExp('^' + n).test(e.textContent.trim())); r.setAttribute('data-wds', '1') }, n)
+await K.signIn(s, 'ad2')
+await K.pick(s, 149); await sleep(1200)
+// Run C: Input window with words on 149, then the Admin page tab
+await openList(s)
+await newInput(s, 'W11 run C words')
+say('C window', await where())
+await pressAt(s, '#topnav a[data-page="admin"]', 1200)
+say('C after Admin tab', await where(), 'curpage', await K.curPage(s))
+await K.shot(s, 'w11b-1-C-after-admin-tab')
+await K.users(s)
+await rowOpen('Saber142'); await K.bringAndPress(s, '[data-wds="1"]', 700)
+await page.evaluate(() => { const b = [...document.querySelectorAll('button,a')].find(b => b.getBoundingClientRect().width > 1 && /Edit on 142/.test(b.textContent)); if (b) b.setAttribute('data-wde', '1') })
+await K.bringAndPress(s, '[data-wde="1"]', 1800)
+say('C AFTER Edit on 142', await where(), 'stored words', await stored('W11 run C words'))
+await K.shot(s, 'w11b-2-C-after-editon')
+await K.go(s, 'inputs'); await sleep(600)
+say('142 inputs: window?', await where())
+// Run A: Condor row on 149 with a change
+await K.pick(s, 149); await sleep(1200)
+await K.users(s)
+await rowOpen('Condor'); await K.bringAndPress(s, '[data-wds="1"]', 800)
+await K.shot(s, 'w11b-3-A-condor-open')
+const bx = await page.evaluate(() => [...document.querySelectorAll('.acc-row input, .acc-row select')].filter(b => b.getBoundingClientRect().width > 1).map(b => b.tagName + '#' + b.id + ' v=' + b.value))
+say('condor boxes', JSON.stringify(bx))
+const sid = (bx.find(b => /INPUT#\S+/.test(b)) || '').match(/#(\S*)/)?.[1]
+if (sid) { await pressAt(s, '#' + sid, 200); await page.keyboard.type('w11chg', { delay: 20 }) }
+say('typed in condor', sid ? await page.evaluate(i => document.getElementById(i)?.value, sid) : null)
+await K.shot(s, 'w11b-4-A-condor-typed')
+// expose Saber's Edit on 142 without closing Condor's row? try
+await rowOpen('Saber142'); await K.bringAndPress(s, '[data-wds="1"]', 800)
+say('A after opening Saber row', 'condor value still?', sid ? await page.evaluate(i => document.getElementById(i)?.value ?? '(gone)', sid) : null)
+await page.evaluate(() => { const b = [...document.querySelectorAll('button,a')].find(b => b.getBoundingClientRect().width > 1 && /Edit on 142/.test(b.textContent)); if (b) b.setAttribute('data-wde', '1') })
+await K.bringAndPress(s, '[data-wde="1"]', 1800)
+say('A AFTER Edit on 142', await where(), 'stored w11chg', await stored('w11chg'))
+await K.shot(s, 'w11b-5-A-after')
+say('errs', JSON.stringify(s.errs))
+await K.done(s); await K.closeAll()
