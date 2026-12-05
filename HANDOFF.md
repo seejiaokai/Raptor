@@ -21,7 +21,7 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/squadron-switch-filter-clear-0b5a3c -->
-### CHAT A284 — 5 DEC 26 (Opus 5.5, high) — [USERS-SWITCH-CLEARS-FILTER]: the other pages BUILT (Inputs, Quals, Logic, Balances, the week's search boxes), unit-tested red first; their WALK check NOT YET RUN — handed off at 75% full before the scenario designers started — verify before use
+### CHAT A284 → A290 — 5 DEC 26 (Opus 5.5, high) — [USERS-SWITCH-CLEARS-FILTER]: the other pages BUILT (Inputs, Quals, Logic, Balances, the week's search boxes), unit-tested red first; their WALK check NOT YET RUN — handed off at 75% full before the scenario designers started — verify before use
 - **Branch** `claude/squadron-switch-filter-clear-0b5a3c` (cut from the batch `claude/msq-b1-screens-135`; no upstream,
   push by explicit refspec `git push origin claude/squadron-switch-filter-clear-0b5a3c:refs/heads/claude/squadron-switch-filter-clear-0b5a3c`,
   its merge setting never main; no pull request — it sits on the batch, pull request 826). Last pushed: `8e99a3281` plus
@@ -68,8 +68,14 @@ the later merge keeps both (D78).
   (unlink its junction first), `D:/wt/a278-draw2`, `D:/wt/a278-dist-*` builds; and now `D:/wt/a284-check/` (the export).
   A278's Users walk: `Walk: docs/handpass/2026-12-05-users-switch-clears.md · 286 pictures · 5 surfaces · 26 orders, both
   devices · MISSING: none`.
-- **Opening line for the next chat:** "This is chat <ask the coordinator for your number>. You should be Opus, high
-  thinking — check with get_session. List the live chats and tell the coordinator (C286) you have this branch. `git
+- **Successor: A290** (named by C286, 5 Dec 26). **Next free chat number: 291** (C286's block on main says 290 —
+  whoever next edits that block corrects it). **No coordinator any more** (his D3351, D3352 — C286's block, pull request
+  907): before working, A290 checks its files against the live chats' — A289 (the bell) and A285 (the guard rail) join
+  the batch first — and agrees its own join order with them directly; merges one at a time under the merge lock; ruling
+  numbers taken after checking every branch and told to the others (this branch's D3346–D3348 still unused).
+- **Opening line for the next chat:** "This is chat A290. You should be Opus, high thinking — check with get_session.
+  List the live chats; there is no coordinator any more (his D3351) — tell A289 (the bell) and A285 (the guard rail) you
+  have this branch and agree the join order into the batch with them. `git
   fetch origin`, then in your own worktree `git switch -c claude/squadron-switch-filter-clear-0b5a3c --no-track
   origin/claude/squadron-switch-filter-clear-0b5a3c` (if the name already exists locally and matches origin, `git switch`
   to it; push by explicit refspec, its merge setting never main). Read HANDOFF.md, the A284 block first, then OUTSTANDING.md
