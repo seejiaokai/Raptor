@@ -46,7 +46,7 @@ its own; nothing asks GitHub — it narrows D3356 and answers Q1, put to him by 
 | An old tab of a cleared preview | saves nothing more; its next start begins from the demo data | round 5 scen. 3; unit tests |
 | A preview's documents drawer held open by another tab | lets go when the clean-up deletes it; start-up never hangs on it | round 5 scen. 5; unit tests |
 | Two previews opened a moment apart | the later opening keeps its data, whichever was made first | round 5 scen. 7 (a), (b); unit tests |
-| A preview on a full store | clears the previews opened before it at once; with no token it refuses its saves ("Not saved"), never takes one later | unit tests only — walking it means filling his browser's whole allowance |
+| A preview on a full store | clears the previews opened before it at once; with no token it refuses its saves (the load-failure screen, as on any full store), never takes one later | unit tests only — walking it means filling his browser's whole allowance |
 | The main link with no space | nothing installed, nothing renamed | rounds 1–3 (M throughout); unit test "set no space" |
 | The plain-user round (D1557) on a preview | every page opens, no page error | round 3 scen. 9 |
 | The main link's build (publish) | `main`'s checked commit, or newer notes only; never older, never unchecked | unit tests (`mainLinkGo`); live: the main link served (chat 293) |
@@ -124,7 +124,8 @@ phone (P1 on its own note, "CLEAN-P1", no error while the clean-up ran — the r
 | The fix's narrow re-read, 471852dc9 (chat 295) | a fresh Opus; Astra — blind (`2026-12-06-pfm-reread5-{opus,astra}.md`) | Astra 2, Opus 4, two shared: all fixed red-first in 0ac2bb83a (chat 295) |
 | Third short read, 0ac2bb83a (chat 296) | a fresh Opus; Astra — blind, exported copies (`2026-12-06-pfm-reread6-{opus,astra}.md`) | Opus 3, Astra 3, one shared (the clean-up ordered previews by when each was first MADE: a preview reopened a moment after a newer one was cleared in use); all reproduced as failing tests (8); fixed red-first in f7b5839e2 |
 | Fourth short read, f7b5839e2 (chat 296) | a fresh Opus; Astra — blind (`…-pfm-reread7-{opus,astra}.md`) | Astra 1, Opus 2, one shared — both on a nearly full store; reproduced, fixed red-first in 040bd9be5 |
-| Fifth short read, 040bd9be5 (chat 296) | a fresh Opus; Astra — blind (`…-pfm-reread8-{opus,astra}.md`) | Astra 1, Opus 1, both through the token taken late on a first save — its third round of faults; a guardrail in its place (6fa8a4d70): a tab with no token refuses its saves as a full store does, takes none later, clears nothing; both readers' orders written as tests that failed on 040bd9be5. **A short read of 6fa8a4d70 is owed** (Astra and a fresh Opus) before "merge live" |
+| Fifth short read, 040bd9be5 (chat 296) | a fresh Opus; Astra — blind (`…-pfm-reread8-{opus,astra}.md`) | Astra 1, Opus 1, both through the token taken late on a first save — its third round of faults; a guardrail in its place (6fa8a4d70): a tab with no token refuses its saves as a full store does, takes none later, clears nothing; both readers' orders written as tests that failed on 040bd9be5 |
+| Sixth short read, 6fa8a4d70 (chat 296) | a fresh Opus; Astra — blind (`…-pfm-reread9-{opus,astra}.md`) | Astra 1, Opus 1, the same: a tab with no token never reaches the "Not saved" band — start-up's first save is refused and the app stops on its load-failure screen, as on any full store before this change; the code's notes said otherwise and are corrected; the screen's "Check the connection" words filed, [FULL-STORE-BOOT-WORDS]. Astra's larger fix (a memory store for such a tab) not taken: more moving parts for a corner that needs his whole browser allowance full |
 | D3362's pairs (D2256, D787), D3244 | a fresh Opus (`…-pfm-pair-d3362-opus.md`) | PASS both: nothing either still required is lost; both archived and marked. Two older lines cite D787 and read slightly stronger than D3362 (the bug-check order's "no Opus walker is started", the overnight skill's "the walkers Sonnet 5.5"): right in substance, each a working guide or skill whose change needs his word — left, named in the handoff |
 
 ## What was NOT walked, and why
@@ -173,12 +174,12 @@ a test that failed first. None came from the walks: every walk scenario passed.
 | Opus read 6 F3, Astra read 6 F3 | the slow-drawer test held only the save half | a test that the late drawer's stored files reach the cache (fails with the fill taken out) |
 | Astra read 7, Opus read 7 F1 | a token taken late carried its save's time: two previews spared each other | the token carries its tab's start (later replaced by the guardrail below) |
 | Opus read 7 F2 | a reload whose stamp a full store refused was ordered by its token's old time and cleared in use | a refused stamp clears the previews opened before it, then is written again |
-| Astra read 8 F1, Opus read 8 F1 | the token taken late, after both clean-ups, brought an older preview's data back, or outranked the newest opening | the guardrail: no token taken late — a tab with no token refuses its saves (the "Not saved" band), clears nothing; a reload with room starts normally |
+| Astra read 8 F1, Opus read 8 F1 | the token taken late, after both clean-ups, brought an older preview's data back, or outranked the newest opening | the guardrail: no token taken late — a tab with no token refuses its saves (the app stops on its load-failure screen, as on any full store), clears nothing; a reload with room starts normally |
 
 **Lessons (§7.11):** none — no fault reached him; every one was caught by a reader before his look.
 
 **For him:** Q1 answered by his D3367. Filed for later: [PFM-RERUN-OLD].
 
 **Walk:** rounds 1–5, Chromium desk and WebKit phone, one shared store; round 5 on 040bd9be5, 44 of 44 and 43 of 43
-PASS, pictures in `docs/img/handpass/2026-12-05-pages-follows-main/round5/run2-040bd9be5/`. **Owed before "merge live":**
-a short blind read of 6fa8a4d70 (Astra and a fresh Opus).
+PASS, pictures in `docs/img/handpass/2026-12-05-pages-follows-main/round5/run2-040bd9be5/`. Reads: every one done (the sixth, of
+6fa8a4d70, answered by corrected code notes and [FULL-STORE-BOOT-WORDS]); none owed.

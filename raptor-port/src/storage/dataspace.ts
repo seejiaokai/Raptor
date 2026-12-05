@@ -44,7 +44,8 @@ export class SpaceStorage implements Storage {
 
   /* `live`: false once another preview cleared this space — every write dropped (D3367's accepted cost). `refused`: true
      for a tab that could get no token at its start (the main link alone filled the store) — every save refused as a
-     full store refuses it, so the app's "Not saved" band shows; a reload once there is room starts it normally */
+     full store refuses it: start-up's first save fails, and the app stops on its load-failure screen, as on any full
+     store (the sixth short re-read, chat 296); its Retry, a reload once there is room, starts it normally */
   constructor(
     private readonly real: Storage,
     private readonly prefix: string,
@@ -281,8 +282,8 @@ export function installDataSpace(space: string, g: any = globalThis): Reals {
       /* this opening's stamp, a reload included — the order the clean-up reads */
       write(OPEN_KEY + space, () => startedAt.toString(36))
       /* read back, so two tabs starting at once settle on the one token the store holds. None — the main link alone
-         fills the store, even after the clearing above: this tab refuses every save, as the full store would, so the
-         app's "Not saved" band shows, and a reload once there is room starts it normally. It never takes a token later:
+         fills the store, even after the clearing above: this tab refuses every save, as the full store would — the app
+         stops on its load-failure screen, as on any full store — and a reload once there is room starts it normally. It never takes a token later:
          a token taken late, on a first save, bred a fault in each of three reads (chats 295–296: it saved where its next
          start read the space as cleared, then looked newer than it was, then outlived both clean-ups). */
       const token = real.getItem(LIVE_KEY + space)

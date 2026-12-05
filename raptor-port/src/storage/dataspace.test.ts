@@ -303,7 +303,7 @@ describe('opening a preview clears every other preview\'s saved test data (his D
   })
 
   /* a tab that got no token at its start (the main link alone fills the store) refuses every save, as the full store
-     would, so the app's "Not saved" band shows — it never takes a token later, which bred a fault in three reads
+     would (the app stops on its load-failure screen, as on any full store) — it never takes a token later, which bred a fault in three reads
      (chat 295's Opus F2; chat 296's fourth read, Astra and Opus F1; its fifth, Astra and Opus F1); a reload once there
      is room starts it normally */
   it('a tab that got no token on a full store refuses every save, never takes a token later, and a reload with room starts normally', () => {
