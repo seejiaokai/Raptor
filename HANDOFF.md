@@ -22,12 +22,13 @@ the later merge keeps both (D78).
 ## Now
 
 <!-- now:claude/msq-s3-bell-next -->
-### CHAT A289 — 5 DEC 26 (Opus 5.5, high) — the bell section's BL3/BL4 closed: D3339 (Help's line) built red first and pictured; its join into the batch on C286's go
+### CHAT A289 — 5 DEC 26 (Opus 5.5, high) — the bell section's BL3/BL4 closed: D3339 (Help's line) built red first and pictured, JOINED into the batch with `main` brought in; PR 826 GREEN on `1dde21b51`; the batch handed to A285
 - **Branch:** `claude/msq-s3-bell-next`, pushed, NO upstream (push by explicit refspec only:
   `git push origin claude/msq-s3-bell-next:claude/msq-s3-bell-next`; never let it track `main`). Worked from the worktree
   `.claude/worktrees/msq-s3-bell-next-cfd085` (its `raptor-port/node_modules` a junction to the main folder's, through
   A288's); the main folder is C286's, never switch it. It holds A283's BL3 `2002a7f94`, BL4 `ba9535430`, A288's badge
-  fix, read fixes and records, then A289's `b688ac133` (D3339). Coordinator: C286.
+  fix, read fixes and records, then A289's `b688ac133` (D3339); brought level with the batch at `1dde21b51` (so it holds
+  `main` to `af3475491`). No coordinator since his D3351: chats agree joins among themselves.
 - **Done this chat:** (1) PR 826's run on `4b6269fbc` (A288's join) read: every check green — told C286. (2) **D3339 BUILT**
   red first: Help's line above the bug-report form reads "Spotted something wrong, or something that could work better?
   Only the master admins see your report." (`raptor-port/src/ui/HelpPage.tsx`; `help.test.tsx` held the old words and now
@@ -37,10 +38,17 @@ the later merge keeps both (D78).
   errors); the sheet `raptor-port/docs/handpass/2026-12-05-msq-s3-bl3-bl4.md` §15; [MSQ-S3-BELL] and D3339's full row marked
   built. Checks: the two Help test files 36/36, build, code check, docsize, rulecheck — all pass. The full unit suite not
   run on it (a words change; GitHub's run of PR 826 is the full check once joined).
-- **The join:** asked C286's go to fast-forward `claude/msq-b1-screens-135` (PR 826) to this branch's tip — the batch is an
-  ancestor, so a plain fast-forward, no force, no run in progress. Read PR 826's run after it; a red check is fixed here
-  and joined again the same way, on C286's word. If this line still says "asked", the join has NOT happened: check
-  `git log -1 origin/claude/msq-b1-screens-135` before doing anything.
+- **The join, DONE on C286's go:** `claude/msq-b1-screens-135` fast-forwarded `4b6269fbc` → `46c9a1d85` (D3339 + `main`
+  `9aff0ae56`, 896 and 905), then `8f2f1833a` (`main` 907, 908 — D3351, D3352) and `1dde21b51` (`main` 909 — D3353–D3355),
+  each time `main` moved under the run; all pushed by explicit refspec from a local branch, no force. PR 826 on `1dde21b51`:
+  25 checks pass, MERGEABLE; Vercel refused at its daily limit (D2906; D3355: Vercel builds `main` only). Settled by hand:
+  OUTSTANDING.md (the batch's items, then main's [TRAFFIC-DRAG] and updated [TRAFFIC-WIN-LEADS]); DECISIONS-ARCHIVE.md
+  (one "Moved 5 Dec 26" heading); docsize.mjs (scheduler.md 141000 kept, the joined page 140,784 bytes; how-we-work.md
+  46600 → 46750, D3354's one-off +150 carried, the joined page 46,722); how-we-work.md's coordinator lines — `main`'s
+  D3351/D3352 wording, the batch's D2849, D2893 on the title line, the restarted-coordinator part (D2997) its own bullet
+  citing D3351. **A read owed:** that joined wording is a rulings-page change no blind reader has read (D1738) — on the
+  reads-owed list for his call. Chat 287 has no more merges planned. **The batch is A285's now** (the guard rail; its tip
+  plan `d91adede3`, its limits People & accounts 50,100, the general page to fit): message A285 before any further push.
 - **His rulings:** D3339–D3342 recorded by A288 (D3340–D3342 the readings built, his now); none new from A289.
 - **Left of [MSQ-S3-BELL]:** BL2 (Admin → Display, its unsaved-colour piece waiting on the one question the census §3
   names) and BL5 (the browser tests and drawing checks, the bell's part list owed first) — the item's text in
