@@ -62,7 +62,9 @@ the later merge keeps both (D78).
 - **Traps met:** the demo's grants start in December while its week is July — a walk must set the clock (13 Jul 26)
   or grant access in the world; the e2e world has no 150 and Hunter no access; port 4173 is held by another preview (use
   `E2E_PORT=4183`); `sed -i` is refused by the script guard.
-- **Opening line for the next chat:** "This is chat <next number — ask C286>, continuing chat A283's BL3/BL4 FULL
+- **Successor: chat A288** (named by C286; next free chat after it 289). Branch head after this block: the skill-log and
+  handoff commits on top of `ed49fabed`, nothing of the app after `eca8e1554`.
+- **Opening line for the next chat:** "This is chat A288, continuing chat A283's BL3/BL4 FULL
   check. Check with get_session that you are Opus 5.5, high thinking. git fetch origin; git switch claude/msq-s3-bell-next
   (it has no upstream; push only by explicit refspec; never let it track main; if the switch is refused, say why and
   stop). Read HANDOFF.md, chat A283's block first, and do its 'Next, in order'. Tell C286 you have started."
