@@ -2291,3 +2291,17 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** the app makes the worktree, then a start-up step trims it to a lean copy (a `sparse-checkout set` running for about a minute). The opening line's `git switch` ran inside that minute and failed: "index.lock: File exists", and `git status` meanwhile listed thousands of pictures as deleted — which reads like another chat's changes, the exact case the opening line says must stop the switch.
 **Suggested improvement:** the opening line (and the session-handoff skill's template for it) says: before the first switch, if `index.lock` exists or a `sparse-checkout` process names this folder, wait for it to end (a bounded loop on the lock file), then re-read `git status`; never delete the lock and never take the pictures' "deleted" lines as another chat's work.
 **Principle:** a lock file means a live process until shown otherwise — find the process holding it and wait it out with a bounded check, rather than removing the lock or reading the half-finished state as someone else's changes.
+- Met again 6 Dec 26 (chat 264 relaunched, the same opening line): `git switch` hit the lock a minute after the copy was made; the process list showed `sparse-checkout set --no-cone --stdin` on this folder; a background wait on the lock file released it about two minutes later, then the switch ran clean. Proposed guard: the lean-copy start-up hook itself writes a "trimming — wait" marker the opening line checks, or the hook runs before the chat's first turn is allowed to start.
+
+### Observation 1236: Prove a build-time switch really removes code by fingerprinting the output, not by trusting the bundler
+
+**Status:** OPEN
+**Date:** 6 Dec 26
+**Session context:** chat 264 — the hosting trial: a second build mode whose changes must leave the normal build byte for byte unchanged (numbered past 1235, the highest on any open branch)
+**Skill:** New skill candidate: build-variant safety (a second build of one app)
+**Type:** open-source
+**Phase/Area:** gating code to one build mode
+
+**Issue:** every trial change was gated on the build's mode, fixed at build time, so the bundler should drop it from the normal build. A fingerprint of every output file, taken before the first change and compared after each one, caught a case it did not: the same mode test wrapped in a small helper function was kept in the normal build (6 files differed), while the test written out in place was dropped. The same check also showed a first sentinel test was wrong: a setting named with the bundler's public prefix is copied into the bundle by design, so a "secret" under that prefix is never secret.
+**Suggested improvement:** for any build-variant work, take a per-file hash list of the normal build before the first change, and run a check after every change that (1) builds the normal output and compares it with that list, (2) builds every variant with sentinel values in each private setting and searches all output for them; write the mode test out in place at each site; a private setting never takes the public prefix, and a test refuses one.
+**Principle:** "the compiler will remove it" is a claim to measure, not assume — hash the whole output before and after, and plant sentinels to prove secrets cannot leak.
