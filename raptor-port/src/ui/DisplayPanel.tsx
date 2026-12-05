@@ -17,15 +17,15 @@
    time.
    THE BRIGHTNESS SLIDER'S ENDS stop just short of a colour too dark or too pale to read, worked out for the hue in hand
    (state/sqncolour.ts lightRange — D2652 N2 d); no warning when a colour is close to another (D2649).
-   THE BUILDER'S READINGS, named in the build report:
+   THE BUILDER'S CHOICES, shown to him with BL2's look:
    - a squadron opened with a colour below the dark end (the drawn blue, kept as he approved it — D3327) keeps its colour
      until he moves a slider; the brightness handle then starts at the dark end;
    - Save stays greyed until a slider has moved the colour; after Save the row stays open;
-   - opening another squadron, closing the open one by its row or by Escape, or leaving this page for another Admin page
-     drops a slide not saved, with no note (what D2825 says of every form; the page's own case);
    - the page's own two columns from 1100 wide; narrower, the preview under the colours, as on a phone.
-   NOT BUILT, each waiting on his answer (D2611): Reset (the step-0 read's F7, its question 1); what a slid colour does at
-   a squadron pick (F6, question 2 — card 107). Until he answers, a pick leaves this page as it is. */
+   READING D2639 (put to him with BL2's look): opening another squadron, closing the open one by its row or by Escape, or
+   leaving this page for another Admin page drops a slide not saved, with no note.
+   NOT BUILT, two questions of the step-0 read put to him first (D2611; F7, and F6 — card 107): Reset, and what a slid
+   colour does at a squadron pick; a pick leaves this page as it is. */
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { me } from '../state/perms'
 import { notify } from '../state/store'

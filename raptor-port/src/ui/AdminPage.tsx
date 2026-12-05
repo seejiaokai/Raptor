@@ -61,7 +61,7 @@ export const CATS = [
    s3-8-d-column, s3-8-p-list), ONLY for one whose bell can show more than one squadron (D2731 Q1: "No Display card for
    him at all until something on it applies to him" — Kestrel, 149's admin alone, his list ends at Data; Q2: what counts
    is "can show", not what is switched on today — state/displaycolours.ts displayHasSection). Its small line names its
-   one section until a second comes (D2640, the plan's reading). */
+   one section until a second comes (D2640; the line as drawn, approved with the page — D2731). */
 // eslint-disable-next-line react-doctor/only-export-components -- read by the page's own list below and by its test
 export const DISPLAY_CAT = { id: 'display', label: 'Display', sub: 'Squadron colours', icon: <PaletteIcon /> }
 const catsFor = (pid: string | null): typeof CATS => (displayHasSection(pid) ? [...CATS, DISPLAY_CAT] : CATS)

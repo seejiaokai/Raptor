@@ -16,7 +16,7 @@
    role, of squadrons in the store, each a colour (state/perms.ts sqnColRowViolation; docs/data-model.md §11
    SquadronColours — together, D200); never an Undo step (D2731 Q3d — undo/timeline.ts NOT_STEPS), as the bell's Show
    switch is not. The shape copies the Show switch's exactly (the step-0 read's F12).
-   NOT BUILT HERE, each waiting on his answer (D2611 — a reading is put to him before its piece is built):
+   NOT BUILT HERE, two questions of the step-0 read put to him first (D2611):
    - Reset (the step-0 read's F7, its question 1: at the press, or only on Save);
    - what a colour slid and not saved does at a squadron pick (F6, question 2 — his card 107: D2825 against D2731 Q4). */
 import { store } from '../engine/hooks'

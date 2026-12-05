@@ -47,7 +47,8 @@ the later merge keeps both (D78).
   page (A, recommended: the pick goes through, the slide dropped, no note — D2825 over D2731 Q4). Until he answers a pick
   leaves the Display page as it is (a slide stays open). Neither question was put to him by this chat — put both, with
   real-app pictures of the built page, at the start of the next.
-- **The builder's readings, to name to him with BL2's look:** Brightness's pale end at 88% lightness (a pale number
+- **The builder's readings, to name to him with BL2's look** (two marked `READING, OPEN (not asked)` on D2652 — the pale
+  end — and D2639 — the preview all on, a slide dropped — so `npm run readings` lists them):** Brightness's pale end at 88% lightness (a pale number
   never fails to read; past it the squadrons stop looking different); the preview draws every listed squadron as on
   and is inert; Save greyed until a slider moved, the row staying open after Save; a slide dropped by Escape, opening
   another squadron, closing its row or leaving the page; the drawn blue (below the dark end) kept until he moves a

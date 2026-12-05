@@ -130,7 +130,7 @@ export function BellList() {
    list … copied into the page"). The same lines the bell lists him — its newest `max` — drawn by the same line
    (BellLine) in the colours handed in (`over`, the sliders' colour for the squadron open and his saved or starting colour
    for the rest), and its Show row under them.
-   THE BUILDER'S READINGS, named in the build report: every squadron Display lists is drawn as switched on here — its
+   READING D2639 (put to him with BL2's look): every squadron Display lists is drawn as switched on here — its
    number on the lines, its Show button in its colour — whatever his Show buttons say, since the preview is there to show
    the colours (his switched-off squadron keeps its colours on Display — D2731 Q2); the lines are those his bell lists
    now, so a squadron switched off has no line here. A look, never a control: nothing in it can be pressed or reached by
