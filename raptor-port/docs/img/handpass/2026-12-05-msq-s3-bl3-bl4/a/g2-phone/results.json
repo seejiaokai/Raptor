@@ -1,0 +1,175 @@
+{
+ "lot": "g2-phone",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:21:54.356Z",
+ "results": [
+  {
+   "id": "W5 F-S7 phone (Osprey, 149 member, View-only Sched): \"Saber · 142\" in plain letters, the dot with a space each side, the outsider's name the same colour as Kestrel's, no box; names only on the phone (role words hidden)",
+   "verdict": "FAIL",
+   "saw": {
+    "names": null,
+    "roles": [],
+    "colors": [],
+    "rows": []
+   },
+   "pics": [
+    "01-W5-FS7-osprey-phone-mon-view.png",
+    "02-W5-FS7-osprey-phone-mon-view-line.png"
+   ]
+  },
+  {
+   "id": "W6 F-S8/A-S2 phone 402 (Osprey): the four names readable, each long outside name kept whole with its number on one row, the line wraps, nothing wider than the screen",
+   "verdict": "PASS",
+   "saw": {
+    "names": [
+     "Merlin",
+     "Sidewinder · 142",
+     "Talisman · 142",
+     "Wildcard · 142"
+    ],
+    "rows": [
+     [
+      "Merlin",
+      1,
+      128,
+      160,
+      215
+     ],
+     [
+      "Sidewinder · 142",
+      1,
+      167,
+      253,
+      215
+     ],
+     [
+      "Talisman · 142",
+      1,
+      260,
+      334,
+      215
+     ],
+     [
+      "Wildcard · 142",
+      1,
+      16,
+      90,
+      233
+     ]
+    ],
+    "box": {
+     "left": 1,
+     "top": 210,
+     "w": 376,
+     "h": 44,
+     "right": 377
+    },
+    "docW": 402,
+    "vw": 402
+   },
+   "pics": [
+    "03-W6-osprey-phone402-fri-view.png",
+    "04-W6-osprey-phone402-fri-view-line.png"
+   ]
+  },
+  {
+   "id": "W7 F-S10 phone (Ranger, 142 member): 142 Monday reads \"Kestrel · 149\" in SKED CK, Saber and Hunter plain",
+   "verdict": "FAIL",
+   "saw": {
+    "inView": "142",
+    "names": null
+   },
+   "pics": [
+    "05-W7-FS10-ranger-phone-142-mon-view.png",
+    "06-W7-FS10-ranger-phone-142-mon-view-line.png"
+   ]
+  },
+  {
+   "id": "W5 F-S7 phone (Kestrel): the phone's edit week and board read the same \"Saber · 142\" as View-only Sched",
+   "verdict": "FAIL",
+   "saw": {
+    "edit": "no surface #eWeek .day[data-day=\"0\"]",
+    "board": "board not opened",
+    "editRoles": [],
+    "boardRoles": []
+   },
+   "pics": [
+    "07-W5-kestrel-phone-edit-mon.png",
+    "08-W5-kestrel-phone-edit-mon-line.png"
+   ]
+  },
+  {
+   "id": "W10-phone",
+   "verdict": "NOT WALKED",
+   "saw": {
+    "error": "TypeError: Cannot read properties of null (reading 'map')"
+   },
+   "pics": []
+  },
+  {
+   "id": "W6 A-S2 phone 375 (Osprey): the four names readable, each outside name whole with its number, the line wraps, nothing cut or wider than the screen",
+   "verdict": "PASS",
+   "saw": {
+    "names": [
+     "Merlin",
+     "Sidewinder · 142",
+     "Talisman · 142",
+     "Wildcard · 142"
+    ],
+    "rows": [
+     [
+      "Merlin",
+      1,
+      128,
+      160,
+      215
+     ],
+     [
+      "Sidewinder · 142",
+      1,
+      167,
+      253,
+      215
+     ],
+     [
+      "Talisman · 142",
+      1,
+      260,
+      334,
+      215
+     ],
+     [
+      "Wildcard · 142",
+      1,
+      16,
+      90,
+      233
+     ]
+    ],
+    "box": {
+     "left": 1,
+     "top": 210,
+     "w": 349,
+     "h": 44,
+     "right": 350
+    },
+    "docW": 375,
+    "vw": 375
+   },
+   "pics": [
+    "10-W6-osprey-phone375-fri-view.png",
+    "11-W6-osprey-phone375-fri-view-line.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

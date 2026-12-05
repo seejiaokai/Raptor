@@ -1,0 +1,17 @@
+{
+ "lot": "probe",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T02:54:20.143Z",
+ "results": [
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

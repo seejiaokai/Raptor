@@ -1,0 +1,566 @@
+{
+ "lot": "b-lot4-phone",
+ "base": "http://localhost:4764",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:11:15.726Z",
+ "results": [
+  {
+   "id": "world: 150 made (first admin Kestrel · 149), Hunter Plan 149 + View 150, Ranger View 149 + 150 — read back",
+   "verdict": "PASS",
+   "saw": {
+    "menu": [
+     "142",
+     "149",
+     "150"
+    ],
+    "lines": {
+     "Hunter": "Access to 149: plan|Access to 150: view",
+     "Ranger": "Access to 149: view|Access to 150: view"
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "W17/F-S17/A-S24 Osprey's Undo takes back the input, the report stays filed (\"Your reports\" still shows it); Redo puts the input back, the report still once",
+   "verdict": "FAIL",
+   "saw": {
+    "iso": "2026-12-16",
+    "cell0": "",
+    "file": false,
+    "cell1": "",
+    "undo1": {
+     "title": "Undo",
+     "disabled": true
+    },
+    "undoAfterReport": null,
+    "mine1": [
+     "P-1 Osprey after his input"
+    ],
+    "cell2": "",
+    "mine2": [
+     "P-1 Osprey after his input"
+    ],
+    "cell3": "",
+    "mine3": [
+     "P-1 Osprey after his input"
+    ],
+    "sent": [
+     "Report sent — thank you"
+    ]
+   },
+   "pics": [
+    "w17-osprey-input",
+    "w17-osprey-send",
+    "w17-osprey-undo",
+    "w17-osprey-help-after-undo",
+    "w17-osprey-redo"
+   ]
+  },
+  {
+   "id": "W17/F-S17 with nothing else done, sending a report does not light Undo",
+   "verdict": "PASS",
+   "saw": {
+    "before": null,
+    "onHelp": null,
+    "onInputs": {
+     "title": "Undo",
+     "disabled": true
+    },
+    "sent": [
+     "Report sent — thank you"
+    ]
+   },
+   "pics": [
+    "w17-osprey-send-alone",
+    "w17-osprey-undo-after-report-only"
+   ]
+  },
+  {
+   "id": "W23/F-S27/A-S28 empty and spaces-only: nothing filed, the note \"Describe the problem first — a sentence is plenty\"",
+   "verdict": "PASS",
+   "saw": {
+    "e1": [
+     "Describe the problem first — a sentence is plenty"
+    ],
+    "e2": [
+     "Describe the problem first — a sentence is plenty"
+    ],
+    "n0": 2,
+    "n1": 2
+   },
+   "pics": [
+    "w23-empty",
+    "w23-spaces"
+   ]
+  },
+  {
+   "id": "W23/A-S29 RECORD: a 1,500-character paste — what the box kept, and what was filed",
+   "verdict": "RECORD",
+   "saw": {
+    "boxKept": 1000,
+    "notes": [
+     "Report sent — thank you"
+    ],
+    "filedLen": 1000,
+    "maxLength": 1000
+   },
+   "pics": [
+    "w23-paste-1500"
+   ]
+  },
+  {
+   "id": "W23/F-S27/A-S29 the paste is cut to the form's 1,000 and that is what is filed; exactly 1,000 files whole",
+   "verdict": "PASS",
+   "saw": {
+    "pasted": 1000,
+    "filedP": 1000,
+    "exact": 1000,
+    "filedE": 1000
+   },
+   "pics": [
+    "w23-paste-1500",
+    "w23-exact-1000"
+   ]
+  },
+  {
+   "id": "W23/A-S29 RECORD: typing 1,010 characters key by key — what the box kept and what was filed",
+   "verdict": "RECORD",
+   "saw": {
+    "boxKept": 1000,
+    "notes": [
+     "Report sent — thank you"
+    ],
+    "filedLen": 1000
+   },
+   "pics": [
+    "w23-typed-1010"
+   ]
+  },
+  {
+   "id": "W23/A-S28 every offered category sends (\"Report sent — thank you\")",
+   "verdict": "PASS",
+   "saw": [
+    [
+     "Schedule board",
+     true
+    ],
+    [
+     "Inputs & calendar",
+     true
+    ],
+    [
+     "Quals",
+     true
+    ],
+    [
+     "Leave War",
+     true
+    ],
+    [
+     "Warnings & checks",
+     true
+    ],
+    [
+     "Display & layout",
+     true
+    ],
+    [
+     "Speed & loading",
+     true
+    ],
+    [
+     "Something else",
+     true
+    ]
+   ],
+   "pics": []
+  },
+  {
+   "id": "W18/A-S18 phone: Hunter (150 View) and Ranger (149 View) reach Help through the phone menu and send; neither gains the list",
+   "verdict": "PASS",
+   "saw": [
+    {
+     "uu": "ad2",
+     "n": 150,
+     "ok": true,
+     "picked": "150",
+     "helpInMenu": true,
+     "notes": [
+      "Report sent — thank you"
+     ],
+     "admin": false
+    },
+    {
+     "uu": "us",
+     "n": 149,
+     "ok": true,
+     "picked": "149",
+     "helpInMenu": true,
+     "notes": [
+      "Report sent — thank you"
+     ],
+     "admin": false
+    }
+   ],
+   "pics": [
+    "w18p-ad2-menu",
+    "w18p-ad2-send",
+    "w18p-us-menu",
+    "w18p-us-send"
+   ]
+  },
+  {
+   "id": "W25/A-S27 phone: opening and closing the phone menu and visiting other pages leaves the report bell lit",
+   "verdict": "PASS",
+   "saw": {
+    "lit": true,
+    "litAfterMenuAndPages": true
+   },
+   "pics": [
+    "w13p-saber-bar",
+    "w25p-menu-open",
+    "w25p-after-menu-pages"
+   ]
+  },
+  {
+   "id": "W25/A-S11 phone: the board's own bell is lit; its press says \"N new bug reports\" and opens Help with the list; out after",
+   "verdict": "PASS",
+   "saw": {
+    "onBoard": true,
+    "bell": "#sbBell",
+    "lit": true,
+    "press": {
+     "sel": "#sbBell",
+     "notes": [
+      "15 new bug reports"
+     ],
+     "page": "help",
+     "listOpen": false
+    },
+    "count": "15 reports, newest first.",
+    "litAfter": false
+   },
+   "pics": [
+    "w25p-board",
+    "w25p-board-bell-press",
+    "w25p-board-bell-help"
+   ]
+  },
+  {
+   "id": "W24/F-S29/A-S26 phone: every title line wears its squadron's number in grey, on the line with its category (not pushed off or onto a line of its own), nothing runs off the side",
+   "verdict": "PASS",
+   "saw": {
+    "n": 15,
+    "sideScroll": 0,
+    "nums": [
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      482,
+      480,
+      80,
+      365,
+      "Warnings & checks"
+     ],
+     [
+      "150",
+      "rgb(182, 192, 203)",
+      571,
+      569,
+      80,
+      365,
+      "Warnings & checks"
+     ],
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      659,
+      658,
+      80,
+      365,
+      "Something else"
+     ],
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      728,
+      726,
+      80,
+      365,
+      "Speed & loading"
+     ],
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      797,
+      795,
+      80,
+      365,
+      "Display & layout"
+     ],
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      886,
+      884,
+      80,
+      365,
+      "Warnings & checks"
+     ],
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      974,
+      973,
+      80,
+      365,
+      "Leave War"
+     ],
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      1043,
+      1041,
+      80,
+      365,
+      "Quals"
+     ],
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      1112,
+      1110,
+      80,
+      365,
+      "Inputs & calendar"
+     ],
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      1201,
+      1199,
+      80,
+      365,
+      "Schedule board"
+     ],
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      1269,
+      1268,
+      80,
+      365,
+      "Quals"
+     ],
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      1676,
+      1674,
+      80,
+      365,
+      "Speed & loading"
+     ],
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      2082,
+      2080,
+      80,
+      365,
+      "Display & layout"
+     ],
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      2508,
+      2506,
+      80,
+      365,
+      "Quals"
+     ],
+     [
+      "149",
+      "rgb(182, 192, 203)",
+      2577,
+      2575,
+      80,
+      365,
+      "Schedule board"
+     ]
+    ]
+   },
+   "pics": [
+    "w24p-saber-list-top"
+   ]
+  },
+  {
+   "id": "W13/A-S15 phone: Saber's list holds Osprey's report word for word, filed for 149 by Osprey",
+   "verdict": "PASS",
+   "saw": {
+    "first": [
+     [
+      "149",
+      "5/12 11:10 · Ranger",
+      "PV-us-149 from 149 in view (phone)"
+     ],
+     [
+      "150",
+      "5/12 11:10 · Hunter",
+      "PV-ad2-150 from 150 in view (phone)"
+     ],
+     [
+      "149",
+      "5/12 11:09 · Osprey",
+      "CAT Something else from Osprey"
+     ]
+    ]
+   },
+   "pics": [
+    "w24p-saber-list-top"
+   ]
+  },
+  {
+   "id": "W18/A-S18 phone: Saber reads Hunter's (150) and Ranger's (149), each with its real filer",
+   "verdict": "PASS",
+   "saw": [
+    [
+     "149",
+     "5/12 11:10 · Ranger"
+    ],
+    [
+     "150",
+     "5/12 11:10 · Hunter"
+    ]
+   ],
+   "pics": [
+    "w24p-saber-list-top"
+   ]
+  },
+  {
+   "id": "W23/A-S28 every category reaches Saber with its own words under its own chip",
+   "verdict": "PASS",
+   "saw": [
+    [
+     "Something else",
+     "CAT Something else from Osprey"
+    ],
+    [
+     "Speed & loading",
+     "CAT Speed & loading from Osprey"
+    ],
+    [
+     "Display & layout",
+     "CAT Display & layout from Osprey"
+    ],
+    [
+     "Warnings & checks",
+     "CAT Warnings & checks from Osprey"
+    ],
+    [
+     "Leave War",
+     "CAT Leave War from Osprey"
+    ],
+    [
+     "Quals",
+     "CAT Quals from Osprey"
+    ],
+    [
+     "Inputs & calendar",
+     "CAT Inputs & calendar from Osprey"
+    ],
+    [
+     "Schedule board",
+     "CAT Schedule board from Osprey"
+    ]
+   ],
+   "pics": []
+  },
+  {
+   "id": "W23 nothing longer than 1,000 characters is listed for Saber; no blank row",
+   "verdict": "PASS",
+   "saw": {
+    "lens": [
+     1000,
+     1000,
+     1000
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "W20/A-S23 RECORD (phone): Saber switched to the member view with an unread report — the bell, Help, and the bell back in the admin view",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": true,
+    "sw1": "drawer",
+    "badgeMenu": "142TALON142 · Your squadronMenuView-only SchedInputsQualsLogicLeave WarTrackerHelpAccountSigned in as Saber · MemberBack to the admin viewLogout",
+    "litMember": false,
+    "member": {
+     "admin": false,
+     "headings": [
+      "Help",
+      "Report a problem"
+     ]
+    },
+    "sw2": "drawer",
+    "litBack": false
+   },
+   "pics": [
+    "w20p-to-member",
+    "w20p-member-help",
+    "w20p-back-admin",
+    "w20p-back-bar"
+   ]
+  },
+  {
+   "id": "W19/F-S22/A-S21 phone: Osprey and Ranger each see only their own, no number, the same after Logout and a new sign-in; no list, no report ring",
+   "verdict": "PASS",
+   "saw": {
+    "us9": {
+     "n": 14,
+     "nums": [
+      null
+     ],
+     "others": 0,
+     "admin": false,
+     "same": true,
+     "ring": {
+      "lit": false,
+      "bug": false,
+      "said": [],
+      "page": "help"
+     }
+    },
+    "us": {
+     "n": 1,
+     "nums": [
+      null
+     ],
+     "others": 0,
+     "admin": false,
+     "same": true,
+     "ring": {
+      "lit": true,
+      "bug": false,
+      "said": [],
+      "page": "help"
+     }
+    }
+   },
+   "pics": [
+    "w19p-us9-your-reports",
+    "w19p-us-your-reports"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

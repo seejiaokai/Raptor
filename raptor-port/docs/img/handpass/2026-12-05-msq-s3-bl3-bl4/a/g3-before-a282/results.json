@@ -1,0 +1,47 @@
+{
+ "lot": "g3-before-a282",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-05T03:28:30.963Z",
+ "results": [
+  {
+   "id": "LEAD (off-script): the four boxes before a publish, after it, and after Undo of the publish (149 Thursday, Kestrel ×4)",
+   "verdict": "RECORD",
+   "saw": {
+    "dist": "D:/wt/a282-dist-7897f97c8",
+    "beforePublish": [
+     "Kestrel",
+     "Kestrel",
+     "Kestrel",
+     "Kestrel"
+    ],
+    "stateBefore": "Signed — this day can be published",
+    "afterPublish": [
+     "— name —",
+     "— name —",
+     "— name —",
+     "— name —"
+    ],
+    "afterUndo": [
+     "— name —",
+     "— name —",
+     "— name —",
+     "— name —"
+    ],
+    "stateAfterUndo": "4 to sign"
+   },
+   "pics": [
+    "03-lead-thu-after-undo-publish.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

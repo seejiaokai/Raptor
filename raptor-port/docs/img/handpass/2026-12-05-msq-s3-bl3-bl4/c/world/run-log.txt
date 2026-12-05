@@ -1,0 +1,16 @@
+a283-c-world v1 · lot world · base http://localhost:4749 · dist D:/wt/a283-dist-2002a7f94 · out C:\Users\User\projects\Raptor\.claude\worktrees\msq-s3-bell-next-cfd085\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\c\world · 2026-12-05T02:56:46.742Z
+  signed in ad 
+  first-admin options ["Pick an admin…","Hunter · 142","Kestrel · 149"]
+  [PASS] world: 150 made by "+ New squadron", in the Schedules menu :: {"first":"Kestrel · 149","n150":[],"menu":["142","149","150"]}
+  access Hunter 149 plan ["Saved"]
+  access Hunter 150 view ["Saved"]
+  access Ranger 149 view ["Saved"]
+  access Ranger 150 view ["Saved"]
+  [PASS] world: Hunter Plan of 149, View of 150; Ranger View of 149 and 150 (read back on their rows) :: {"hr":["Access to 149: plan","Access to 150: view"],"rr":["Access to 149: view","Access to 150: view"]}
+  Hunter sched cell {"q":"prowler|sched","on":false}
+  [PASS] world: Hunter's Scheduler tick on (Quals) :: {"hid":{"q":"prowler|sched","on":false},"tick":{"q":"prowler|sched","on":true}}
+  [PASS] world: Kestrel View of 142 :: {"kn":["Saved"],"kr":["Access to 142: view","Access to 150: plan"]}
+  [RECORD] world saved :: {"file":"C:/Users/User/AppData/Local/Temp/claude/s/215878684019/scratchpad/walk-c/world.json","keys":[["http://localhost:4749",386]]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+world: 5 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED
