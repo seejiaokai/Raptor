@@ -44,6 +44,15 @@ figcaption{color:var(--dim);font-size:14px;margin-top:5px}
 button{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--cy);background:transparent;color:var(--cy);font-weight:700;cursor:pointer}
 button:focus-visible,.ch:focus-within{outline:2px solid var(--cy);outline-offset:2px}
 .later{color:var(--dim);font-size:14px}
+.build{background:#3ecf8e14;border:1px solid #3ecf8e66;border-radius:12px;padding:12px 14px;margin:14px 0 4px}
+.build h3{margin:0 0 6px;font-size:17px;color:var(--ok)}
+.build p{margin:0 0 4px}
+.build ul{margin:6px 0 0;padding-left:20px}
+.build li{margin:5px 0}
+.wbt,.nbt{display:inline-block;font-size:12px;font-weight:800;border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:1px}
+.wbt{background:var(--ok);color:#03241a}
+.nbt{background:var(--line);color:var(--dim)}
+figure.wb img{border:2px solid var(--ok)}
 mark.new{background:#f2c87930;color:inherit;border-radius:3px;padding:0 2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .newtag{display:inline-block;font-size:12px;font-weight:800;color:#2a1d00;background:var(--am);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 #zoom{position:fixed;inset:0;background:#000e;display:none;z-index:9;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -57,12 +66,12 @@ mark.new{background:#f2c87930;color:inherit;border-radius:3px;padding:0 2px;box-
 <body>
 <main>
 <h1>New leave kinds: round 8</h1>
-<p class="sub">Your idea for a member's own balances: he types the figures he knows, saves them, and after that only an admin can change them. Redrawn on your ideas of 5 Dec: a lock button he presses, <mark class="new">now reading "Lock typed balances"</mark>, his figures kept even when he never presses it, and carried forward left empty and amber until he types it. Drawn on the real app as Ranger (member). Nothing is built yet. Tap a picture to see it large.</p>
+<p class="sub">Your idea for a member's own balances: he types the figures he knows, saves them, and after that only an admin can change them. Redrawn on your ideas of 5 Dec: a lock button he presses, now reading "Lock typed balances", his figures kept even when he never presses it, and carried forward left empty and amber until he types it. Drawn on the real app as Ranger (member). Nothing is built yet. Tap a picture to see it large.</p>
 
 <section class="now">
 <h2>Look at now</h2>
 <ol>
-<li><a href="#e1"><span class="tag">E1</span>How does a member save and lock his own balances?</a> Recommended: A, your <mark class="new">"Lock typed balances"</mark> button. <mark class="new">New below: a padlock on every row for the admin, your option 2 (R1, R2).</mark></li>
+<li><a href="#e1"><span class="tag">E1</span>How does a member save and lock his own balances?</a> Recommended: A, your "Lock typed balances" button. <mark class="new">What I would build is A together with U and R, in a green box at the top of the card; every picture of it is tagged "Will build".</mark></li>
 </ol>
 <p class="later">Asked next, once you pick A or B: what happens on 1 January, how a wrong locked figure is put right, whether a figure an admin typed is locked for him too, and whether Undo can take back his lock.</p>
 </section>
@@ -71,20 +80,28 @@ mark.new{background:#f2c87930;color:inherit;border-radius:3px;padding:0 2px;box-
 <h2><span class="tag">E1</span>How does a member save and lock his own balances?<span class="newtag">New</span></h2>
 <p class="ex"><b>When:</b> once, when the squadron starts on TALON, and again when a member finds a figure he did not know. Saber (admin) leaves "Lock for members" off. Ranger (member) opens the Balances page on his phone and types what he knows from the official leave app: Official bal 24 and CCL 5. He does not yet know his carried-forward days. In March he finds his FCL figure and adds it.</p>
 <p class="ex"><b>Today:</b> his boxes stay open (T). Each figure is kept the moment he leaves its box, carried forward fills with 0 by itself, and he may change any figure as often as he likes while the lock is off.</p>
-<figure><img src="img/r8-p-today.png" alt="iPhone, today: Ranger's Official bal 24 and carried forward 0 in open boxes he can type in (T)"><figcaption>Today, iPhone: his LVE boxes open (T).</figcaption></figure>
+<figure><img src="img/r8-p-today.png" alt="iPhone, today: Ranger's Official bal 24 and carried forward 0 in open boxes he can type in (T)"><figcaption><span class="nbt">Not built</span>Today, iPhone: his LVE boxes open (T).</figcaption></figure>
+<div class="build"><h3>Recommended build: A, with U and R<span class="newtag">New</span></h3>
+<p>What I would build, all together. Every picture of it has a green "Will build" tag and a green edge; the others have a grey "Not built" tag.</p>
+<ul>
+<li><b>A, your "Lock typed balances" button</b> (A1 to A4), on the Balances page and in his person window. It keeps the one good part of today's way: each figure is kept the moment he leaves its box.</li>
+<li><b>U, the admin unlocks one person from his window</b> (U1 to U3), your rule of today.</li>
+<li><b>R, a padlock on every row for the admin</b> (R1, R2), your option 2.</li>
+<li><b>Not built:</b> B's question at each box (B1, B2), and today's always-open boxes (T, choice C), which A replaces.</li>
+</ul></div>
 <div class="choices">
 <label class="ch"><span class="hd"><input type="radio" name="E1" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
-<p>Your <mark class="new">"Lock typed balances"</mark> button on the page's bar, lit while any figure he typed is not yet locked (A1). Each figure is still kept the moment he leaves its box, so War bal counts it at once and nothing is lost if he never presses the button. Carried forward stays empty and amber after Official bal, asking to be typed (A1). Pressed while it is empty, nothing locks, and a tag says why (A2). Once it holds a figure, 0 included, the question names everything he is locking (A3). Locked figures show plain, and a tap says why they do not open (A4). FCL, PL, EL and CL stay open boxes until he types them, and then the button lights again.</p>
+<p>Your "Lock typed balances" button on the page's bar, lit while any figure he typed is not yet locked (A1). Each figure is still kept the moment he leaves its box, so War bal counts it at once and nothing is lost if he never presses the button. Carried forward stays empty and amber after Official bal, asking to be typed (A1). Pressed while it is empty, nothing locks, and a tag says why (A2). Once it holds a figure, 0 included, the question names everything he is locking (A3). Locked figures show plain, and a tap says why they do not open (A4). FCL, PL, EL and CL stay open boxes until he types them, and then the button lights again.</p>
 <p class="cost">One press for everything, never a question while he types. Until he presses, his figures count but are not locked, and the lit button shows it. Settled with A, unless you say otherwise: nothing locks while carried forward is empty, so one press never leaves half a row locked; the question names only what this press locks; it names the 0 carried so he checks it; once locked, only an admin changes it, even while "Lock for members" is off; his person window gets the same button.</p>
-<figure><img src="img/r8b-p-A1.png" alt="iPhone: Ranger's Official bal 24 typed, his INCL. CARRIED box empty with an amber dashed edge, War bal 21.5; the Lock typed balances button lit on the page's bar (A1)"><figcaption>A1, iPhone: Official bal typed and counted, carried forward still amber, the button lit.</figcaption></figure>
-<figure><img src="img/r8b-p-A2.png" alt="iPhone: the Lock typed balances button pressed; a tag under the empty carried-forward box: Nothing locked yet. Type carried forward, or 0 if none. (A2)"><figcaption>A2, iPhone: pressed with carried forward empty.</figcaption></figure>
-<figure><img src="img/r8b-d-A3.png" alt="Desktop: carried forward now 0; under the Lock typed balances button the question: Lock LVE 24 (incl. 0 carried) and CCL 5? Only an admin can change them after. Buttons Lock, Don't lock (A3)"><figcaption>A3, desktop: the question at the button, <mark class="new">its words now "Lock" and "Don't lock"</mark>.</figcaption></figure>
-<figure><img src="img/r8b-p-A4.png" alt="iPhone: CCL 5 locked and plain, a grey tag under it: Locked. Only an admin can change it. FCL, PL and EL still open boxes (A4)"><figcaption>A4, iPhone: a tap on his locked CCL.</figcaption></figure></label>
+<figure class="wb"><img src="img/r8b-p-A1.png" alt="iPhone: Ranger's Official bal 24 typed, his INCL. CARRIED box empty with an amber dashed edge, War bal 21.5; the Lock typed balances button lit on the page's bar (A1)"><figcaption><span class="wbt">Will build</span>A1, iPhone: Official bal typed and counted, carried forward still amber, the button lit.</figcaption></figure>
+<figure class="wb"><img src="img/r8b-p-A2.png" alt="iPhone: the Lock typed balances button pressed; a tag under the empty carried-forward box: Nothing locked yet. Type carried forward, or 0 if none. (A2)"><figcaption><span class="wbt">Will build</span>A2, iPhone: pressed with carried forward empty.</figcaption></figure>
+<figure class="wb"><img src="img/r8b-d-A3.png" alt="Desktop: carried forward now 0; under the Lock typed balances button the question: Lock LVE 24 (incl. 0 carried) and CCL 5? Only an admin can change them after. Buttons Lock, Don't lock (A3)"><figcaption><span class="wbt">Will build</span>A3, desktop: the question at the button, its words now "Lock" and "Don't lock".</figcaption></figure>
+<figure class="wb"><img src="img/r8b-p-A4.png" alt="iPhone: CCL 5 locked and plain, a grey tag under it: Locked. Only an admin can change it. FCL, PL and EL still open boxes (A4)"><figcaption><span class="wbt">Will build</span>A4, iPhone: a tap on his locked CCL.</figcaption></figure></label>
 <label class="ch"><span class="hd"><input type="radio" name="E1" value="B"><span class="l">B</span></span>
 <p>No button. A question hangs from the box as he finishes it (B1, B2): "Lock" locks that figure, "Don't lock" leaves it open. For LVE it comes only once both boxes are typed. Locked figures look as in A4.</p>
 <p class="cost">A question for every figure, so more taps, and one pops up each time he leaves a box. The pictures show the earlier wording ("Save and lock", "Keep typing"). The words would follow A's.</p>
-<figure><img src="img/r8-p-A1.png" alt="iPhone: under Ranger's LVE boxes, the question Save and lock LVE 24, 0 carried forward? Buttons Save and lock, Keep typing (B1)"><figcaption>B1, iPhone: the question at his LVE boxes.</figcaption></figure>
-<figure><img src="img/r8-d-A2.png" alt="Desktop: LVE 24 now locked and plain; under the CCL box the question Save and lock CCL 5? (B2)"><figcaption>B2, desktop: LVE locked, now CCL.</figcaption></figure></label>
+<figure><img src="img/r8-p-A1.png" alt="iPhone: under Ranger's LVE boxes, the question Save and lock LVE 24, 0 carried forward? Buttons Save and lock, Keep typing (B1)"><figcaption><span class="nbt">Not built</span>B1, iPhone: the question at his LVE boxes.</figcaption></figure>
+<figure><img src="img/r8-d-A2.png" alt="Desktop: LVE 24 now locked and plain; under the CCL box the question Save and lock CCL 5? (B2)"><figcaption><span class="nbt">Not built</span>B2, desktop: LVE locked, now CCL.</figcaption></figure></label>
 <label class="ch"><span class="hd"><input type="radio" name="E1" value="C"><span class="l">C</span></span>
 <p>Keep today's way (T above): each figure kept as he leaves its box, changeable while the lock is off, carried forward filled with 0 by itself.</p>
 <p class="cost">A member can change his own figures at any time the lock is off. The earlier question comes back: may he empty a box?</p></label>
@@ -92,15 +109,15 @@ mark.new{background:#f2c87930;color:inherit;border-radius:3px;padding:0 2px;box-
 <h3 style="margin:18px 0 6px">Unlock one person, your rule of today, shown with A</h3>
 <p class="ex"><b>When:</b> the squadron is locked ("Lock for members" on) and a new member joins. Saber (admin) opens his window and unlocks him alone (U1, U2). Ranger, the new member, sees his balances open while everyone else's stay locked (U3), types them, and presses "Lock typed balances".</p>
 <p class="cost">Settled with it, unless you say otherwise: his "Lock typed balances" ends the unlock, so he is locked again like everyone else; turning "Lock for members" off and on again locks everyone, him included; other members see nothing of it; nothing extra is written on his line, the lit button already says what is left.</p>
-<figure><img src="img/r8c-p-U1.png" alt="iPhone: the admin in Ranger's window, the balances empty and amber; beside Locked for members a button Unlock for Ranger (U1)"><figcaption>U1, iPhone: the admin in the new member's window.</figcaption></figure>
-<figure><img src="img/r8c-p-U2.png" alt="iPhone: the same window after the press: Unlocked for Ranger, and a button Lock for Ranger (U2)"><figcaption>U2, iPhone: pressed, he is open; the button locks him again.</figcaption></figure>
-<figure><img src="img/r8c-p-U3.png" alt="iPhone: Ranger's own Balances page: under the bar Unlocked for you by admin, his Official bal 24 typed, carried forward amber, Lock typed balances lit (U3)"><figcaption>U3, iPhone: what Ranger sees.</figcaption></figure>
-<h3 style="margin:18px 0 6px"><mark class="new">A padlock on every row for the admin, your option 2</mark></h3>
-<p class="ex"><mark class="new"><b>When:</b> the squadron is locked and Saber (admin) wants to open, or close again, one person's balances without opening his window. Every name on the Balances page has a small padlock after it: closed and quiet while that person is locked, lit cyan and open while he is unlocked (R1). On a computer, the mouse on it names what a press does, "Lock for Ranger" (R2). His window keeps its own button too (U1, U2).</mark></p>
-<p class="cost"><mark class="new">Settled with it, unless you say otherwise: only an admin sees the padlocks, and only while "Lock for members" is on (with it off nobody is locked, so there is nothing to press); a member sees no padlock on anyone's row; one press locks or unlocks at once, with no question, and Undo takes it back, so a stray tap is put right straight away.</mark></p>
-<figure><img src="img/r8d-p-R1.png" alt="iPhone, the admin's Balances page with Lock for members on: a small grey closed padlock after every name; Ranger's padlock lit cyan and open (R1)"><figcaption>R1, iPhone: a padlock on every row, Ranger's open.</figcaption></figure>
-<figure><img src="img/r8d-d-R1.png" alt="Desktop, the same: a grey closed padlock after every name, Ranger's lit cyan and open; the Lock for members switch on at the top right (R1)"><figcaption>R1, desktop: the same page.</figcaption></figure>
-<figure><img src="img/r8d-d-R2.png" alt="Desktop: the mouse on Ranger's open padlock, its name showing: Lock for Ranger (R2)"><figcaption>R2, desktop: what a press on Ranger's padlock does.</figcaption></figure>
+<figure class="wb"><img src="img/r8c-p-U1.png" alt="iPhone: the admin in Ranger's window, the balances empty and amber; beside Locked for members a button Unlock for Ranger (U1)"><figcaption><span class="wbt">Will build</span>U1, iPhone: the admin in the new member's window.</figcaption></figure>
+<figure class="wb"><img src="img/r8c-p-U2.png" alt="iPhone: the same window after the press: Unlocked for Ranger, and a button Lock for Ranger (U2)"><figcaption><span class="wbt">Will build</span>U2, iPhone: pressed, he is open; the button locks him again.</figcaption></figure>
+<figure class="wb"><img src="img/r8c-p-U3.png" alt="iPhone: Ranger's own Balances page: under the bar Unlocked for you by admin, his Official bal 24 typed, carried forward amber, Lock typed balances lit (U3)"><figcaption><span class="wbt">Will build</span>U3, iPhone: what Ranger sees.</figcaption></figure>
+<h3 style="margin:18px 0 6px">A padlock on every row for the admin, your option 2</h3>
+<p class="ex"><b>When:</b> the squadron is locked and Saber (admin) wants to open, or close again, one person's balances without opening his window. Every name on the Balances page has a small padlock after it: closed and quiet while that person is locked, lit cyan and open while he is unlocked (R1). On a computer, the mouse on it names what a press does, "Lock for Ranger" (R2). His window keeps its own button too (U1, U2).</p>
+<p class="cost">Settled with it, unless you say otherwise: only an admin sees the padlocks, and only while "Lock for members" is on (with it off nobody is locked, so there is nothing to press); a member sees no padlock on anyone's row; one press locks or unlocks at once, with no question, and Undo takes it back, so a stray tap is put right straight away.</p>
+<figure class="wb"><img src="img/r8d-p-R1.png" alt="iPhone, the admin's Balances page with Lock for members on: a small grey closed padlock after every name; Ranger's padlock lit cyan and open (R1)"><figcaption><span class="wbt">Will build</span>R1, iPhone: a padlock on every row, Ranger's open.</figcaption></figure>
+<figure class="wb"><img src="img/r8d-d-R1.png" alt="Desktop, the same: a grey closed padlock after every name, Ranger's lit cyan and open; the Lock for members switch on at the top right (R1)"><figcaption><span class="wbt">Will build</span>R1, desktop: the same page.</figcaption></figure>
+<figure class="wb"><img src="img/r8d-d-R2.png" alt="Desktop: the mouse on Ranger's open padlock, its name showing: Lock for Ranger (R2)"><figcaption><span class="wbt">Will build</span>R2, desktop: what a press on Ranger's padlock does.</figcaption></figure>
 <p class="later">With A or B, one thing must be settled next round: your rule of 28 Oct has each member type his new CCL, FCL, PL, EL and CL figures every 1 January. If those stay locked, only an admin could do it. My recommendation then: on 1 January those five open again for him, LVE stays locked.</p>
 </section>
 </main>

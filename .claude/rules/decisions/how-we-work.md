@@ -83,6 +83,7 @@ In every report, OIL is earned leave — time off banked, never pay or money [D2
 - Helpers', reviewers' and chats' own working copies leave out the walk pictures, never the main folder; none is deleted; a task fetches what it needs, `lean-copy.mjs get` [D2290, D2292].
 
 ## Showing him, asking him
+- A mock-up put to him says what the agent recommends building, one choice or a combination of items, and highlights the pictures of what it would build [D3263].
 - Anything new a person will see — a box, a message, a mark, a button — is drawn as a mock-up and shown before it is built, even when it is only one part of a fault fix or copies a look the app already has; the check before any build of a fix asks "does this add something he will see?", and if so the mock-up comes first [D1625].
 - What is put to him is checked before he sees it, so it never needs correction after correction: every line against his rulings and the rest of the same proposal, each change’s knock-on effects on the rest of the app worked through to the second and third step, no fact stated unchecked; a chat near full hands off before drafting more for him (the agent's reading); the page's limit raised to 38,500 for it [D2140, D2141, D2143].
 - When he asks about a screen, the answer is shown on the device his question is about — phone for phone, desktop for desktop, as his picture shows — the place marked, never a nearer picture of the other device [D1951].
