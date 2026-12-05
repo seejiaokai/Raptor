@@ -1881,7 +1881,7 @@ export function verSigners(di:any,ver:any):any{di=+di;
    the day's first publish and by alIssue) both ask, so the Signed line prints the words of the box he signed in. FROZEN
    AT THE PUBLISH with the version, as the four callsigns always were: nothing re-reads his squadron afterwards, and a
    version published before keeps the callsign it froze. His home is read on the day's own date, as signPeople reads who
-   is the day's own (READING D3337: "the day he signed" read as the schedule day's own date, taken at the publish). The engine reads no squadron rows:
+   is the day's own (his D3340, 5 Dec 26: "the day he signed" is the schedule day's own date, taken at the publish). The engine reads no squadron rows:
    a squadron's number is handed in by state/sign-more.ts (setSignNum), as SIGN_MORE is; unset — an engine-only test,
    the reference parity harness, where everyone is the boot squadron's — every name is plain, as before. Who is OFFERED
    is signPeople's, untouched. */

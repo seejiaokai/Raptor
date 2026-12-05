@@ -434,7 +434,7 @@ export const pageOffered = (page: string): boolean => VIEW_ONLY_PAGES.includes(p
    Asked by the name badge (ui/Shell.tsx), the ☰ menu's line (ui/Drawer.tsx) and the switch's own door (state/store.ts
    switchRoleView). False for anyone whose account may never switch (mayViewAsMember — a member), and for an admin on a
    squadron his ACCOUNT gives him only View of, in either view: the ☰ menu drops "Back to the admin view" there too (F12).
-   READING D2655: where the member view itself is why he can only look — a squadron he holds
+   His D3341 (5 Dec 26, settling D2655 D10's point): where the member view itself is why he can only look — a squadron he holds
    Plan of, or a master admin's — the way back stays, as the app already offers it there (the held window's band and the
    Input window's "Back to the admin view" chip, D2389, D2400, D2627 A9; the Tracker's question "before switching back
    to the admin view", D2627 A20): read from the account, as heldByMemberView and trackerCoverKind read it. The WORDS
