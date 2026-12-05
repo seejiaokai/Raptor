@@ -130,6 +130,12 @@ function replace(g: any, name: string, value: unknown): void {
 const PR_SPACE = /^space:(pr-[1-9][0-9]{0,6}):/
 export const LIVE_KEY = 'space-live:'
 const LIVE_PR = /^space-live:(pr-[1-9][0-9]{0,6})$/
+/* when a preview was last OPENED — every start, a reload included, stamps it (installDataSpace). The clean-up orders
+   previews by this, never by when a space was first made: a preview made long ago but opened again a moment ago is the
+   newest (the third short re-read, chat 296: Opus F1, Astra F1). A clock moved back between two openings on one device
+   could swap their order — rare, and the cost is only which preview's test data goes first. */
+export const OPEN_KEY = 'space-open:'
+const OPEN_PR = /^space-open:(pr-[1-9][0-9]{0,6})$/
 
 /* every key of one space, read from the real store (the list first, then the removal: removing shifts the indices) */
 function spaceKeys(real: Storage, prefix: string): string[] {
@@ -146,38 +152,68 @@ function dropDrawers(idb: IDBFactory | null | undefined, prefix: string, dbNames
   for (const n of names) { try { idb.deleteDatabase(n) } catch { /* a drawer that will not go stays; its keys are gone */ } }
 }
 
+/* every other preview this store holds anything of — keys, a token or an opening stamp */
+function otherSpaces(own: string, real: Storage): Set<string> {
+  const others = new Set<string>()
+  for (let i = 0; i < real.length; i++) {
+    const k = real.key(i) || ''
+    const m = PR_SPACE.exec(k) || LIVE_PR.exec(k) || OPEN_PR.exec(k)
+    if (m && m[1] !== own) others.add(m[1])
+  }
+  return others
+}
+
+/* when a preview was last opened: the later of its opening stamp and its token's time (a stamp a full store refused
+   leaves the token's), or null for neither */
+function openedAt(real: Storage, space: string): number | null {
+  const stamp = parseInt(real.getItem(OPEN_KEY + space) ?? '', 36)
+  const t = [startOf(real.getItem(LIVE_KEY + space)), Number.isFinite(stamp) ? stamp : null].filter((n): n is number => n != null)
+  return t.length ? Math.max(...t) : null
+}
+
+/* the previews to clear, of those found: never one opened after this tab started, whose own clean-up will clear this
+   one (`mine` null: no order known, every one found) */
+function toClear(real: Storage, others: Iterable<string>, mine: number | null): string[] {
+  return [...others].sort().filter(space => {
+    const theirs = openedAt(real, space)
+    return !(mine != null && theirs != null && theirs > mine)
+  })
+}
+
+/* one preview's keys gone, its token FIRST — from then an open tab of it saves nothing */
+function clearKeys(real: Storage, space: string): void {
+  real.removeItem(LIVE_KEY + space)
+  real.removeItem(OPEN_KEY + space)
+  for (const k of spaceKeys(real, 'space:' + space + ':')) real.removeItem(k)
+}
+
 export async function clearOtherSpaces(
   own: string,
   real: Storage,
   idb: IDBFactory | null | undefined,
   ownToken: string | null = null,
+  startedAt: number | null = null,
 ): Promise<string[]> {
-  /* the clean-up is the newest opened preview's (the fix's re-read, Opus F4): a tab another preview has already cleared
-     clears nothing — its own clean-up ran late (two tabs opened a moment apart, or a phone that held back a background
-     tab's timer) — and no tab clears a preview opened after it, whose own clean-up will clear this one */
-  if (ownToken != null && real.getItem(LIVE_KEY + own) !== ownToken) return []
-  const others = new Set<string>()
-  for (let i = 0; i < real.length; i++) {
-    const k = real.key(i) || ''
-    const m = PR_SPACE.exec(k) || LIVE_PR.exec(k)
-    if (m && m[1] !== own) others.add(m[1])
-  }
+  /* the clean-up is the newest opening's: a tab another preview has already cleared clears nothing — its own clean-up
+     ran late (two previews opened a moment apart, or a phone that held back a background tab's timer) — and no tab
+     clears a preview opened after it started, whose own clean-up will clear this one (the third short re-read, chat
+     296: by when each was OPENED, a reload included — never by when a space was first made) */
+  const cleared = () => ownToken != null && real.getItem(LIVE_KEY + own) !== ownToken
+  if (cleared()) return []
+  const others = otherSpaces(own, real)
   /* the browser's list of databases, read once: null where it has none (older WebKit) or will not give it */
   let dbNames: string[] | null = null
   if (idb && typeof idb.databases === 'function') {
     try { dbNames = (await idb.databases()).map(d => d.name || '') } catch { /* no list: the keys name them */ }
   }
+  /* the list took a moment: another preview may have cleared this one, or been opened, meanwhile (Astra's re-read) */
+  if (cleared()) return []
+  for (const space of otherSpaces(own, real)) others.add(space)
   for (const n of dbNames || []) { const m = PR_SPACE.exec(n); if (m && m[1] !== own) others.add(m[1]) }
-  const mine = startOf(ownToken)
-  const gone = [...others].sort().filter(space => {
-    const theirs = startOf(real.getItem(LIVE_KEY + space))
-    return !(mine != null && theirs != null && theirs > mine)
-  })
+  const gone = toClear(real, others, startedAt ?? startOf(ownToken))
   for (const space of gone) {
-    const prefix = 'space:' + space + ':'
-    real.removeItem(LIVE_KEY + space)          // first: from here an open tab of it saves nothing
-    for (const k of spaceKeys(real, prefix)) real.removeItem(k)
-    dropDrawers(idb, prefix, dbNames)
+    clearKeys(real, space)
+    dropDrawers(idb, 'space:' + space + ':', dbNames)
   }
   return gone
 }
@@ -189,17 +225,18 @@ function newToken(): string {
 
 /* when a token's preview started (its first part), or null for none or a token not of this shape */
 function startOf(token: string | null): number | null {
-  const n = token ? parseInt(token.split('-')[0], 36) : NaN
+  const n = token && /^[0-9a-z]+-[0-9a-z]+$/.test(token) ? parseInt(token.split('-')[0], 36) : NaN
   return Number.isFinite(n) ? n : null
 }
 
 /* Install the space on the page's globals. Must run before any module reads a store — storage/dataspace-boot.ts is
    the first import of main.tsx. A store the browser refuses to hand over (private browsing, a locked profile) is left
    as it is: reading it still throws, and the app falls back to memory as it does anywhere (storage/boot.ts). Hands back
-   the real stores, and this tab's token, for the clean-up above. */
-type Reals = { localStorage: Storage | null, indexedDB: IDBFactory | null, token: () => string | null }
+   the real stores, this tab's token and when it started, for the clean-up above. */
+type Reals = { localStorage: Storage | null, indexedDB: IDBFactory | null, token: () => string | null, startedAt: number }
 export function installDataSpace(space: string, g: any = globalThis): Reals {
-  const reals: Reals = { localStorage: null, indexedDB: null, token: () => null }
+  const startedAt = Date.now()
+  const reals: Reals = { localStorage: null, indexedDB: null, token: () => null, startedAt }
   const prefix = spacePrefix(space)
   /* the space's token (above): an existing one is shared by every tab of it; none means a first start or a space another
      preview cleared — whatever it still holds is thrown away whole, before anything reads it, and a new token written */
@@ -208,16 +245,30 @@ export function installDataSpace(space: string, g: any = globalThis): Reals {
   try {
     const real: Storage | null | undefined = g.localStorage
     if (real) {
+      let idb: IDBFactory | null | undefined
+      try { idb = g.indexedDB } catch { idb = undefined }
       if (real.getItem(LIVE_KEY + space) == null) {
         for (const k of spaceKeys(real, prefix)) real.removeItem(k)
-        let idb: IDBFactory | null | undefined
-        try { idb = g.indexedDB } catch { idb = undefined }
         dropDrawers(idb, prefix, null)
-        try { real.setItem(LIVE_KEY + space, newToken()) } catch { /* a full store: nothing saves here anyway */ }
+        try { real.setItem(LIVE_KEY + space, newToken()) }
+        catch {
+          /* a full store refused the token: the clearing D3367 asks of this opening is done now, not 4 s later, so the
+             token fits and every tab of this preview shares it — two tabs that both started with none could never tell
+             each other's late token from a clearing, and one lost its saves all session (the third short re-read, chat
+             296: Opus F2). Only previews opened before this tab; their drawers by their known names. */
+          for (const other of toClear(real, otherSpaces(space, real), startedAt)) {
+            clearKeys(real, other)
+            dropDrawers(idb, 'space:' + other + ':', null)
+          }
+          try { real.setItem(LIVE_KEY + space, newToken()) } catch { /* the main link alone fills it: nothing saves anyway */ }
+        }
       }
-      /* read back, so two tabs starting at once settle on the one token the store holds. None (a full store refused
-         it): the tab takes one on its first save once there is room, unless another tab of it took one first — never
-         saving on with no token, which its next start would read as cleared and throw away (the fix's re-read, Opus F2) */
+      /* this opening's stamp, a reload included — the order the clean-up reads */
+      try { real.setItem(OPEN_KEY + space, startedAt.toString(36)) } catch { /* a full store: the token's time stands */ }
+      /* read back, so two tabs starting at once settle on the one token the store holds. None (the main link alone fills
+         the store): the tab takes one on its first save once there is room, unless another tab of it took one first —
+         never saving on with no token, which its next start would read as cleared and throw away (Opus F2, chat 295); a
+         token taken late leaves this tab's place in the order as it started (startedAt), never the newest */
       let token = real.getItem(LIVE_KEY + space)
       live = () => {
         try {

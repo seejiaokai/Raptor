@@ -154,7 +154,7 @@ async function fileHL(page, iso, pid, file, touch) {
 }
 
 /* ---------- round 5's own helpers ---------- */
-const mpart = raw => Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith('space:') && !k.startsWith('space-live:') && !k.startsWith('space-cleared:')))
+const mpart = raw => Object.fromEntries(Object.entries(raw).filter(([k]) => !k.startsWith('space:') && !k.startsWith('space-live:') && !k.startsWith('space-open:') && !k.startsWith('space-cleared:')))
 const spart = (raw, sp) => part(raw, sp)
 /* since 471852dc9 a cleared preview is one whose token `space-live:pr-<n>` is gone (no `space-cleared:` mark any more) */
 const toks = raw => Object.keys(raw).filter(k => k.startsWith('space-live:')).sort()

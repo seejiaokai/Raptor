@@ -16,6 +16,9 @@ it, do not rewrite it. Fix only what stops it running (a selector, a wait), and 
   keys stay empty until A reloads, then hold only the fresh demo's.
 - **Scenario 7 is new — two previews opened 2 s apart; the one opened later must keep its data.** (a) the later one
   starts with a new token; (b) it starts with an OLDER token than the first one. The script drives both.
+- **Each start, a reload included, also stamps `space-open:pr-<n>`** (chat 296's fix): neither M's key nor a token. The
+  clean-up never clears a preview opened AFTER the tab doing the clean-up started — so in scenario 7 the later opening
+  keeps its data both ways.
 - The `walkhold` cookie (scenarios 4 and 5's set-up only, and 7's) is accepted; say in your report where it was on.
 - Run it: from `raptor-port/`, `node scripts/handpass/pfm-walk5.mjs docs/img/handpass/2026-12-05-pages-follows-main/round5`
   (all engines, all scenarios); one engine or scenarios: add `chromium 1,7`.

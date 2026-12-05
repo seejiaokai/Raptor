@@ -4,10 +4,10 @@
    find the ways a preview could still reach the main link's data — a record listed by a scan, a clear that wipes the
    main link, a document drawer opened under the main link's name, two previews reading each other — and that the
    main link itself is left exactly as it was. */
-import { describe, it, expect, afterEach } from 'vitest'
-import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, clearOtherSpaces, LIVE_KEY } from './dataspace'
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, clearOtherSpaces, LIVE_KEY, OPEN_KEY } from './dataspace'
 import { idbDocStore } from './docstore'
-import { docBoot, docAdd } from '../state/docs'
+import { docBoot, docAdd, docGet } from '../state/docs'
 import { readFileSync } from 'node:fs'
 import { BrowserBackend } from './browser'
 
@@ -232,7 +232,8 @@ describe('opening a preview clears every other preview\'s saved test data (his D
     w.real.removeItem = (k: string) => { if (k.includes('pr-5')) order.push(k); remove(k) }
     await clearOtherSpaces('pr-1', w.real, w.idb)
     expect(order[0]).toBe(LIVE_KEY + 'pr-5')
-    expect(order.length).toBe(3)
+    expect(order[1]).toBe(OPEN_KEY + 'pr-5')                         // its opening stamp with it (chat 296)
+    expect(order.length).toBe(4)
   })
 
   function start(real: Storage, idb?: any) {
@@ -334,9 +335,123 @@ describe('opening a preview clears every other preview\'s saved test data (his D
     expect(real.getItem('space:pr-3:x')).toBe('C')
   })
 
+  /* the third short re-read (chat 296), Opus F1: the clean-up compared when each preview was first MADE, so a preview
+     made earlier but opened again a moment after a newer one started was cleared while in use, and the older opening
+     kept its data */
+  it('a preview reopened a moment after a newer-made one started keeps its data; the other is cleared', async () => {
+    const now = vi.spyOn(Date, 'now')
+    try {
+      const real = fakeStorage()
+      const open = (space: string, t: number) => {
+        now.mockReturnValue(t)
+        const g: any = { localStorage: real }
+        const r = installDataSpace(space, g)
+        return { s: g.localStorage as Storage, r }
+      }
+      const five = open('pr-5', 1_000_000)                            // used yesterday; its data still here
+      five.s.setItem('raptor:x', 'FIVE')
+      const seven = open('pr-7', 2_000_000)                           // a new preview opened today
+      seven.s.setItem('raptor:x', 'SEVEN')
+      const again = open('pr-5', 2_002_000)                           // 2 s later pr-5 again: the newest opening
+      expect(again.s.getItem('raptor:x')).toBe('FIVE')
+      now.mockReturnValue(2_004_000)
+      await clearOtherSpaces('pr-7', real, null, seven.r.token(), seven.r.startedAt)   // pr-7's clean-up, at 4 s
+      now.mockReturnValue(2_006_000)
+      await clearOtherSpaces('pr-5', real, null, again.r.token(), again.r.startedAt)   // pr-5's, at 4 s
+      again.s.setItem('raptor:y', 'EDIT')
+      expect(real.getItem('space:pr-5:raptor:x')).toBe('FIVE')
+      expect(real.getItem('space:pr-5:raptor:y')).toBe('EDIT')
+      expect(real.getItem('space:pr-7:raptor:x')).toBe(null)           // the older opening is the one cleared
+    } finally { now.mockRestore() }
+  })
+
+  /* the same cause, the other way: a preview made later but never opened since is cleared by the next opening of an
+     older-made one, as D3367 says ("clears every other") */
+  it('a preview made later but not opened since is cleared by the next opening of an older-made one', async () => {
+    const now = vi.spyOn(Date, 'now')
+    try {
+      const real = fakeStorage()
+      const open = (space: string, t: number) => { now.mockReturnValue(t); const g: any = { localStorage: real }; const r = installDataSpace(space, g); return { s: g.localStorage as Storage, r } }
+      open('pr-5', 1_000_000).s.setItem('raptor:x', 'FIVE')
+      open('pr-7', 2_000_000).s.setItem('raptor:x', 'SEVEN')          // its tab closed before its clean-up ran
+      const five = open('pr-5', 3_000_000)
+      now.mockReturnValue(3_004_000)
+      expect(await clearOtherSpaces('pr-5', real, null, five.r.token(), five.r.startedAt)).toEqual(['pr-7'])
+      expect(real.getItem('space:pr-5:raptor:x')).toBe('FIVE')
+    } finally { now.mockRestore() }
+  })
+
+  /* the third short re-read (chat 296), Astra F1: a newer opening of the same preview, and a token taken late on a
+     full store, must not let an older opening clear a newer one */
+  function openPreview(real: Storage, space: string) {
+    const g: any = { localStorage: real }
+    const back = installDataSpace(space, g)
+    return { storage: g.localStorage as Storage, token: back.token, startedAt: back.startedAt }
+  }
+
+  it('a newer opening of the same preview outranks another preview', async () => {
+    const clock = vi.spyOn(Date, 'now')
+    try {
+      const real = fakeStorage()
+      clock.mockReturnValue(1000); const a = openPreview(real, 'pr-1')
+      clock.mockReturnValue(3000); const b = openPreview(real, 'pr-2')
+      clock.mockReturnValue(4000); const newestA = openPreview(real, 'pr-1')
+      newestA.storage.setItem('x', 'KEEP')
+      clock.mockReturnValue(5000); await clearOtherSpaces('pr-1', real, null, a.token(), a.startedAt)
+      clock.mockReturnValue(7000)
+      expect(await clearOtherSpaces('pr-2', real, null, b.token(), b.startedAt)).toEqual([])
+      expect(newestA.storage.getItem('x')).toBe('KEEP')
+    } finally { clock.mockRestore() }
+  })
+
+  it.each([false, true])('a delayed token must not let an older page clear a newer one (first save first: %s)', async firstSave => {
+    const clock = vi.spyOn(Date, 'now')
+    try {
+      const real = fakeStorage()
+      const set = real.setItem.bind(real)
+      let full = true
+      real.setItem = (k: string, v: string) => { if (full) throw new Error('QuotaExceededError'); set(k, v) }
+      clock.mockReturnValue(1000); const a = openPreview(real, 'pr-1')
+      full = false
+      clock.mockReturnValue(3000); const b = openPreview(real, 'pr-2')
+      b.storage.setItem('x', 'KEEP')
+      if (firstSave) { clock.mockReturnValue(3500); a.storage.setItem('x', 'DELAYED') }
+      clock.mockReturnValue(5000)
+      expect(await clearOtherSpaces('pr-1', real, null, a.token(), a.startedAt)).toEqual([])
+      expect(b.storage.getItem('x')).toBe('KEEP')
+    } finally { clock.mockRestore() }
+  })
+
+  function cappedStorage(cap: number) {
+    const s = fakeStorage()
+    const set = s.setItem.bind(s)
+    const used = () => [...s.m].reduce((n, [k, v]) => n + k.length + v.length, 0)
+    s.setItem = (k: string, v: string) => {
+      const old = s.m.has(k) ? k.length + s.m.get(k)!.length : 0
+      if (used() - old + k.length + String(v).length > cap) throw new Error('QuotaExceededError')
+      set(k, v)
+    }
+    return s
+  }
+
+  /* the third short re-read (chat 296), Opus F2: two tabs of one preview that both started on a full store had no token;
+     once the clean-up freed room the first to save took one, and the other's saves were dropped all session */
+  it('two tabs of one preview that start on a full store both save once there is room', async () => {
+    const real = cappedStorage(200)
+    real.setItem(LIVE_KEY + 'pr-1', 'aaaa-old')                                      // an older preview fills the store
+    real.setItem('space:pr-1:raptor:big', 'x'.repeat(200 - 'space:pr-1:raptor:big'.length - (LIVE_KEY + 'pr-1').length - 8))
+    const a = start(real)                                                             // pr-5 opened twice
+    const b = start(real)
+    await clearOtherSpaces('pr-5', real, null, null)                                  // tab A's clean-up, 4 s later
+    a.setItem('raptor:a', 'A')
+    b.setItem('raptor:b', 'B')
+    expect(real.getItem('space:pr-5:raptor:a')).toBe('A')
+    expect(real.getItem('space:pr-5:raptor:b')).toBe('B')
+  })
+
   it('the preview clears the others a few seconds after it starts, and asks GitHub nothing', () => {
     const boot = readFileSync('src/storage/dataspace-boot.ts', 'utf8')   // vitest runs from raptor-port/
-    expect(boot).toMatch(/setTimeout\(\(\) => \{ void clearOtherSpaces\(space, real\.localStorage!, real\.indexedDB, real\.token\(\)\)/)
+    expect(boot).toMatch(/setTimeout\(\(\) => \{ void clearOtherSpaces\(space, real\.localStorage!, real\.indexedDB, real\.token\(\), real\.startedAt\)/)
     expect(boot).toMatch(/\}, 4000\)/)
     expect(boot).not.toMatch(/fetch\(|closed\.txt/)
     const ds = readFileSync('src/storage/dataspace.ts', 'utf8')
@@ -426,6 +541,30 @@ describe('the documents drawer lets go when another tab deletes it', () => {
     f.answer(0)                                                       // the drawer opens, late
     await new Promise(r => setTimeout(r, 20))
     expect(f.writes.map(w => w.id)).toEqual([added.id])
+  })
+
+  /* the third short re-read (chat 296), Opus F3: the test above held only the save half — the files the late drawer
+     already held must reach the cache too */
+  it('a drawer slow to open fills the cache with the files it already held, once it opens', async () => {
+    const stored = { id: 'doc-held-before', name: 'scan.pdf', mime: 'application/pdf', size: 5, blob: new Blob(['paper']) }
+    let req: any = null
+    ;(globalThis as any).indexedDB = { open() { req = {}; return req } }             // held back: answered below
+    await docBoot(idbDocStore(30))                                                    // start-up stopped waiting
+    expect(docGet('doc-held-before')).toBe(null)
+    const db: any = {
+      close() {},
+      transaction() {
+        const tx: any = {}
+        tx.objectStore = () => ({
+          getAll() { const r: any = {}; setTimeout(() => { r.result = [stored]; r.onsuccess?.() }, 0); return r },
+          put() { setTimeout(() => tx.oncomplete?.(), 0) },
+        })
+        return tx
+      },
+    }
+    req.result = db; req.onsuccess?.()                                                // the drawer opens, late
+    await new Promise(r => setTimeout(r, 20))
+    expect(docGet('doc-held-before')?.name).toBe('scan.pdf')
   })
 })
 describe('the separation runs first', () => {

@@ -39,7 +39,9 @@ preview, a few seconds after each start, removes the `space:pr-<m>:` keys and dr
 closed (his D3367 — nothing asks GitHub). Each preview also holds a token, `space-live:pr-<m>` (outside every space,
 read by no other code), noted by each of its tabs at start; the clean-up removes it first, and a tab whose token is
 gone saves nothing more; a start that finds no token throws away whatever the space still holds and writes a new one,
-so a cleared preview starts from the demo data. Nothing here changes at the database step: the spaces exist only for the GitHub links.
+so a cleared preview starts from the demo data. Each start, a reload included, also stamps `space-open:pr-<m>` with its
+time: the clean-up never clears a preview opened after it started (chat 296), and a start on a full store clears the
+previews opened before it at once, so its token fits. Nothing here changes at the database step: the spaces exist only for the GitHub links.
 
 History worth knowing: the Tracker, before it was merged in (7 Sep 26), had
 a `sync/cloud.js` layer written for Dataverse / Firebase over a SharePoint

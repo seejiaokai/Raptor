@@ -50,7 +50,7 @@ let onDurableError: ((rec: DocRec) => void) | null = null
    store memory-only rather than blocking boot — the same posture the storage
    seam takes. (Ids are globally unique at mint, see newDocId, so boot needs
    no counter to advance — a fresh upload can never collide with a stored id.) */
-export async function docBoot(store: DocDurable | null, onError?: (rec: DocRec) => void): Promise<void> {
+export async function docBoot(store: DocDurable | null, onError?: (rec: DocRec) => void, onLate?: () => void): Promise<void> {
   durable = store
   onDurableError = onError || null
   if (!store) return
@@ -62,7 +62,10 @@ export async function docBoot(store: DocDurable | null, onError?: (rec: DocRec) 
        but healthy drawer (chat 295's fix re-read, Astra F1). Gone for good once that load fails too. */
     const late = e && e.late && typeof e.late.then === 'function' ? e.late as Promise<DocRec[]> : null
     if (!late) { durable = null; return }
-    late.then(r => fill(r, false), () => { if (durable === store) durable = null })
+    /* once filled, the screens are told (`onLate`, the app's notify, wired by boot.ts — this file cannot import the
+       store): a document window already open on "No document on file" shows the file (the third short re-read, chat
+       296: Astra F2). A drawer replaced meanwhile (a later docBoot) fills and tells nothing. */
+    late.then(r => { if (durable !== store) return; fill(r, false); onLate?.() }, () => { if (durable === store) durable = null })
     return
   }
   fill(rows, true)
