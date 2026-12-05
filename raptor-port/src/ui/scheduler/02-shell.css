@@ -122,6 +122,13 @@
 .rolechip.tgl:hover{filter:brightness(1.15)}
 .abtn{background:var(--panel-2);border:1px solid var(--edge);color:var(--ink);cursor:pointer;font-size:12px;font-weight:600;padding:6px 12px;border-radius:9px}
 .abtn:hover{border-color:var(--edge-2)}
+/* The inert badge (a <span>: a member's own label, and "HUNTER · VIEW ONLY" where he only views — his D2655 D10) never
+   looks pressable: the two .abtn rules above sit later in this sheet at the same weight and gave it the pointing hand and
+   a hover edge (the walk of 5 Dec 26, chat A283, W30). Named by its tag so it outweighs them; its resting edge kept. */
+span.rolechip{cursor:default}
+span.rolechip:hover{border-color:var(--edge)}
+span.rolechip.admin:hover{border-color:rgba(59,198,232,.5)}
+span.rolechip.viewonly:hover{border-color:transparent}
 .abtn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .abtn.ghost{background:transparent}
 .abtn.danger{color:#FBB4B9;border-color:rgba(240,85,95,.4)}
