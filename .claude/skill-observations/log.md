@@ -2640,3 +2640,17 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The reader judged from walk pictures that a 6px ring with a 1.5px line "reads as a dimmer dot" at a desk at 100% and recommended a 1px line. Measured on the built app, the browser already rounds the 1.5px line down to one device pixel at 100% and at 125%: the pictures with and without the change were pixel-identical, so the recommendation would have changed nothing there; it only differs on a 3x phone, where both read as rings.
 **Suggested improvement:** In the critique way of working: before recommending a change to a border, line or size under about 2px, render the element at each device scale in question (1x, 1.25x, 3x), compare the picture with and without the change pixel for pixel, and drop the point where they are identical; judge from an enlarged (nearest-neighbour) crop, never a scaled-down picture.
 **Principle:** At small sizes what is painted is set by device-pixel rounding, not by the stylesheet's number; measure the paint before proposing a sub-pixel fix.
+
+
+### Observation 1216: A randomised break test confirmed nothing — its generator lost precision and never reached the new code
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 287, a new matching rule in a list-diff engine, with a "3000 made-up histories" break test written beside it
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** writing break (property / fuzz) tests
+
+**Issue:** The hand-rolled random generator multiplied two large numbers past what a double holds exactly (seed * 1103515245), so its low bits were garbage: 2978 of 3000 steps produced an empty list and the new code path was taken zero times. The test passed green and looked like strong evidence until a blind reviewer replayed it and counted.
+**Suggested improvement:** In the skill's section on tests that find rather than confirm, add: a randomised test asserts its own coverage — the range of inputs it generated (largest size, distinct values) and that the code path under test was taken a minimum number of times (a counter exported for tests) — and uses an integer-safe generator (xorshift32 with `>>> 0`, or `Math.imul`), never a float multiply-mod.
+**Principle:** A green randomised test proves nothing until it shows it reached the code it claims to exercise; make it count and assert that.

@@ -46,21 +46,53 @@ export type TrEntry = { text: string, seq: number | null } | { gone: true, seq: 
    second new one, so the first line edited read as one added and one removed — a removed place nobody made (the fresh
    Opus code read's F1, 4 Dec 26; the walk's W10). Each kept line outweighs every edit (BIG), so the run stays the
    longest. Walked from the top: a kept line first, then an edited one, then a new line passed over before an old one —
-   the swap reads as before (D3279's reading, kept by his D3283). */
-function lcsPairs(a: string[], b: string[]): Array<[number, number]> {
+   the swap reads as before (D3279's reading, kept by his D3283).
+   His D3336 (card K): where two such lineups both keep as many lines — an identical twin under a removed line, the
+   first TANKER kept or the second — the one whose edited lines are the more alike wins, so a dot stays where its line
+   went; equally alike (no edited line differs: a swap, one of two equal lines removed), the order above, as built. Every
+   equal-scoring lineup has as many edited lines (each kept line weighs the same, an edit 1 against 2 for an add and a
+   remove), so their likeness sums compare fairly. The likeness is worked out only where a cell on the walk has two
+   such moves, so a list with one lineup costs nothing extra on each paint of the window. */
+function lcsPairs(a: string[], b: string[], like: (x: string, y: string) => number): Array<[number, number]> {
   const n = a.length, m = b.length, BIG = n + m + 1
   const S: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0))
   for (let j = 0; j <= m; j++) S[n][j] = -(m - j)
   for (let i = 0; i <= n; i++) S[i][m] = -(n - i)
   for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
     S[i][j] = Math.max(a[i] === b[j] ? BIG + S[i + 1][j + 1] : -Infinity, -1 + S[i + 1][j + 1], -1 + S[i][j + 1], -1 + S[i + 1][j])
+  /* the moves out of a cell that keep the best score, in the order of preference above: [di, dj, an edit?] */
+  const moves = (i: number, j: number): Array<[number, number, boolean]> => {
+    const o: Array<[number, number, boolean]> = []
+    if (a[i] === b[j] && S[i][j] === BIG + S[i + 1][j + 1]) o.push([1, 1, false])
+    if (S[i][j] === -1 + S[i + 1][j + 1]) o.push([1, 1, true])
+    if (S[i][j] === -1 + S[i][j + 1]) o.push([0, 1, false])
+    if (S[i][j] === -1 + S[i + 1][j]) o.push([1, 0, false])
+    return o
+  }
+  /* the most likeness the edited lines of a best lineup from (i, j) can add up to (D3336) — worked out only on a tie */
+  const L = new Map<number, number>()
+  const worth = (i: number, j: number): number => {
+    if (i >= n || j >= m) return 0
+    const k = i * (m + 1) + j
+    let v = L.get(k)
+    if (v == null) { v = Math.max(...moves(i, j).map(([di, dj, ed]) => (ed ? like(a[i], b[j]) : 0) + worth(i + di, j + dj))); L.set(k, v) }
+    return v
+  }
   const out: Array<[number, number]> = []
   let i = 0, j = 0
   while (i < n && j < m) {
-    if (a[i] === b[j] && S[i][j] === BIG + S[i + 1][j + 1]) { out.push([i, j]); i++; j++ }
-    else if (S[i][j] === -1 + S[i + 1][j + 1]) { i++; j++ }            // an edited line: paired in its stretch
-    else if (S[i][j] === -1 + S[i][j + 1]) j++
-    else i++
+    const ms = moves(i, j)
+    let pick = ms[0]
+    if (ms.length > 1) {
+      let best = -Infinity
+      for (const mv of ms) {
+        const v = (mv[2] ? like(a[i], b[j]) : 0) + worth(i + mv[0], j + mv[1])
+        if (v > best + 1e-9) { best = v; pick = mv }                  // a strictly more alike lineup; a tie keeps the earlier move
+      }
+      if (pick !== ms[0]) trCounts.twinTaken++
+    }
+    if (pick[0] && pick[1] && !pick[2]) out.push([i, j])              // a kept line (an edited one is paired in its stretch)
+    i += pick[0]; j += pick[1]
   }
   return out
 }
@@ -70,7 +102,7 @@ function lcsPairs(a: string[], b: string[]): Array<[number, number]> {
    "TANKER 1130H" share 11 of 12; "HELO 1000H" and "TANKER 1130H" 5 of 11. */
 /* counted for the tests only: how often a likeness is worked out, and how often the likeness pairing is taken (Astra's
    round 3 read — a test that never reaches the likeness pairing, or work done on every paint for nothing, shows here) */
-export const trCounts = { alike: 0, likeTaken: 0 }
+export const trCounts = { alike: 0, likeTaken: 0, twinTaken: 0 }   // twinTaken: a lineup's tie broken by likeness (D3336)
 
 function alike(a: string, b: string): number {
   trCounts.alike++
@@ -138,7 +170,16 @@ function stretchFrom(seg: TrEntry[], news: string[], pairs: Array<[number, numbe
 /* one step: the entries as they stood (lines and kept places), the list after, the step's amendment number */
 export function trStep(prev: TrEntry[], next: string[], seq: number): TrEntry[] {
   const vis = prev.map((e, k) => ('gone' in e ? -1 : k)).filter(k => k >= 0)
-  const pairs = lcsPairs(vis.map(k => (prev[k] as { text: string }).text), next)
+  /* each pair of lines' likeness worked out once a step, whether the lineup (D3336) or a stretch's pairing (D3283) asks */
+  const known = new Map<string, Map<string, number>>()
+  const like = (x: string, y: string): number => {
+    let r = known.get(x)
+    if (!r) known.set(x, (r = new Map()))
+    let v = r.get(y)
+    if (v == null) r.set(y, (v = alike(x, y)))
+    return v
+  }
+  const pairs = lcsPairs(vis.map(k => (prev[k] as { text: string }).text), next, like)
   const out: TrEntry[] = []
   /* the stretches between kept lines: in `prev`, from one kept line's entry (exclusive) to the next's; in `next`, the
      same between their matched lines; the last stretch runs to both lists' ends */
@@ -175,9 +216,9 @@ export function trStep(prev: TrEntry[], next: string[], seq: number): TrEntry[] 
     /* with as many new lines as old, or none on one side, only one pairing in order exists: nothing to work out (Astra's
        round 3 read — the window is painted on every commit) */
     if (olds.length && news.length && olds.length !== news.length) {
-      const A = olds.map(o => news.map(n => alike(o, n)))
-      const like = likePairs(A)
-      if (like.score > pairsScore(A, orderPairs) + 1e-9) { laid = stretchFrom(seg, news, like.pairs, between, seq); trCounts.likeTaken++ }
+      const A = olds.map(o => news.map(n => like(o, n)))
+      const best = likePairs(A)
+      if (best.score > pairsScore(A, orderPairs) + 1e-9) { laid = stretchFrom(seg, news, best.pairs, between, seq); trCounts.likeTaken++ }
     }
     out.push(...laid)
     if (pk < prev.length) out.push(prev[pk])                         // the kept line, its own mark unchanged

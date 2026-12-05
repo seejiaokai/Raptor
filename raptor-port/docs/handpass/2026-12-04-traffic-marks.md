@@ -342,3 +342,37 @@ are varied and the likeness pairing is taken. The window: M17 (D3333, D3334, D33
 On his PC: the five Traffic test files 77/77 before the read fixes, 81/81 after them; `tsc -b` clean; the document check OK (over by 16, deferred — D29). GitHub's run: on the pull request, the last push.
 
 Walk: docs/handpass/2026-12-04-traffic-marks.md (Round 3) · 80 pictures · 4 surfaces (Edit Schedule, the board, View-only issued and working) · 4 scenario groups on P and D · MISSING: 0 fixed, 1 put to him (card K)
+
+
+## Round 4 — his D3336 (card K), built (chat 287, 5 Dec 26)
+
+His "All as recommended" to card K: an identical twin under the removed line keeps the dot where its line went (A).
+Built red first in `src/engine/trafficmarks.ts`: where two lineups of the old and new lists keep as many lines (the
+first TANKER kept, or the second), the one whose edited lines are the more alike wins; a tie (no edited line differs —
+a swap, one of two equal lines removed) keeps the old order. The likeness is worked out only where the walk meets two
+such moves, each pair once a step (shared with the stretch's pairing).
+
+### R4-1. Tier and roll-call
+WALK — an engine change of what one window draws, nothing saved. Roll-call as Round 3 (the window on Edit Schedule,
+the board, View-only issued and working): the change is inside the lineup the window reads, so every face draws it;
+the twin case walked on Edit Schedule while waiting, and once AL1 is out on Edit Schedule and View-only Sched.
+
+### R4-2. Tests (red first)
+The engine: the two card K cases (red before the change), the second TANKER re-timed, one of two equal lines removed
+alone (as built), a list with one best lineup working out no likeness; the 3000-amendment break test now also fails
+unless a lineup's tie is broken by likeness in its steps. The five Traffic test files 86/86, `tsc -b` clean.
+
+### R4-3. The walk (`scripts/handpass/traffic-marks/tm-r4-k.mjs`, pictures `docs/img/handpass/2026-12-05-traffic-dot/r4/`, P and D)
+| Step | P | D |
+|---|---|---|
+| HELO removed, first TANKER re-timed, waiting: the dot above the re-timed TANKER | PASS | PASS |
+| AL1 out, Edit Schedule: the dot still there | PASS | PASS |
+| AL1 out, View-only Sched: the dot still there | PASS | PASS |
+| HELO removed, second TANKER re-timed: the dot above both | PASS | PASS |
+| One of two identical lines removed, nothing else: the dot after the line left, as built | PASS | PASS |
+No page errors. The host opened K-P-1 and K-D-3: the ring between the FIGHTER and the re-timed TANKER, the line in AL1's colour.
+
+### R4-4. The reads
+Pending: Astra and a fresh, blind Opus on the change.
+
+Walk: docs/handpass/2026-12-04-traffic-marks.md (Round 4) · 10 pictures · 2 surfaces (Edit Schedule, View-only issued) · 5 steps on P and D · MISSING: 0

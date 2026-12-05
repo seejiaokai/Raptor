@@ -175,7 +175,7 @@ describe('trStep — a changed line pairs with the most alike old line (D3283)',
     const words = ['TANKER 1100H', 'TANKER 1130H', 'HELO 1000H', 'HELO 1030H', 'FIGHTER 0900H', 'TRAINER 1400H', 'P', '']
     let longest = 0
     const seen = new Set<string>()
-    trCounts.likeTaken = 0
+    trCounts.likeTaken = 0; trCounts.twinTaken = 0
     for (let run = 0; run < 300; run++) {
       let lines = Array.from({ length: 2 + rnd(5) }, () => words[rnd(words.length)])
       let e: TrEntry[] = base(...lines)
@@ -192,6 +192,7 @@ describe('trStep — a changed line pairs with the most alike old line (D3283)',
     expect(longest, 'the made-up lists grow past three lines').toBeGreaterThanOrEqual(4)
     expect(seen.size, 'every made-up line\'s words are met').toBe(words.length)
     expect(trCounts.likeTaken, 'the likeness pairing is taken in some of the steps').toBeGreaterThan(50)
+    expect(trCounts.twinTaken, 'a lineup\'s tie is broken by likeness in some of the steps (his D3336)').toBeGreaterThan(10)
   })
   /* Astra's round 3 cases: an earlier amendment's dot in a stretch where a line is added and another changed */
   it('an earlier dot, a line changed and one added below it: the dot stays above the changed line', () => {
@@ -216,6 +217,33 @@ describe('trStep — a changed line pairs with the most alike old line (D3283)',
     trCounts.alike = 0
     trStep(base(F, H, T, 'TRAINER 1400H'), [F, 'TRAINER 1430H'], 1)          // three old lines, one new: three pairs
     expect(trCounts.alike).toBe(3)
+  })
+})
+
+/* his D3336 (card K, 5 Dec 26): card C's rule holds when the line under the removed one has an identical twin. Two ways
+   of lining up the lists keep one TANKER unchanged — the first old TANKER kept, or the second; before D3336 the first
+   was kept, so the re-timed line read as the HELO changed and the dot dropped to the foot (the fresh, blind Opus read of
+   D3283, its F2). Now, of lineups keeping as many lines, the one whose changed lines are the more alike wins. */
+describe('trStep — an identical twin under the removed line keeps the dot in place (his D3336)', () => {
+  const F = '2 X FIGHTER / EAST LOW / FL100 / 0900H - 1000H', H = '1 X HELO / WEST LOW / 500FT / 1000H - 1100H'
+  const T = '1 X TANKER / WEST HIGH / FL240 / 1100H - 1200H', T2 = '1 X TANKER / WEST HIGH / FL240 / 1130H - 1230H'
+  it('the HELO removed, the first of two equal TANKER lines re-timed: the dot stays above the TANKERs', () => {
+    expect(show(trStep(base(F, H, T, T), [F, T2, T], 1))).toEqual([`${F}@o`, '-@1', `${T2}@1`, `${T}@o`])
+  })
+  it('the same with Add row\'s ready-made words twice, the first typed in', () => {
+    const R = '1 X … / … / … / …', Q = '1 X TRAINER / … / … / …'
+    expect(show(trStep(base(F, H, R, R), [F, Q, R], 1))).toEqual([`${F}@o`, '-@1', `${Q}@1`, `${R}@o`])
+  })
+  it('the second TANKER re-timed instead: the HELO\'s dot, the first TANKER kept, the second changed', () => {
+    expect(show(trStep(base(F, H, T, T), [F, T, T2], 1))).toEqual([`${F}@o`, '-@1', `${T}@o`, `${T2}@1`])
+  })
+  it('one of two equal lines removed with nothing else changed: the dot after the line left, as built', () => {
+    expect(show(trStep(base(F, T, T), [F, T], 1))).toEqual([`${F}@o`, `${T}@o`, '-@1'])
+  })
+  it('a list with one best lineup works out no likeness for it', () => {
+    trCounts.alike = 0
+    expect(show(trStep(base(F, H, T), [F, T], 1))).toEqual([`${F}@o`, '-@1', `${T}@o`])
+    expect(trCounts.alike).toBe(0)
   })
 })
 
