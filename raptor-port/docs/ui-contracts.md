@@ -196,6 +196,118 @@ It closes `[SHELL-SIDEWAYS-BAR]` (28 Sep 26): at 844 × 390 the bar wrapped onto
 How it is built: `ui/navfold.ts`; the menu closes on Escape, the keys back on ☰ (`ui/Drawer.tsx`); pinned by
 `navfold.test.tsx`, `drawer-keys.test.tsx`, `e2e/topbar-names.spec.ts`; its check `docs/handpass/2026-11-04-topbar-names.md`.
 
+## The Schedules menu — "142 ▾" (his D2301, D2304, D2132, D2253, 22 Nov 26 — batch 1's second half §3, built chat 149)
+
+Whoever may read two squadrons or more (`state/perms.ts readableUnits` — his home that day, each View or Plan of his that
+holds that day, every squadron for a master admin; the account's own role, so the member view keeps them) has the top
+bar's squadron number as a button: "142 ▾", nothing about the mark moving, a pale fill round it while open or under the
+pointer. One squadron: the plain mark, no ▾ (D2132). Its list (`ui/SquadronMenu.tsx`, in the app's own small menu's look,
+`.sb-moremenu`): "SCHEDULES", then a row per squadron, his home first then by number (D2730 Q1) — a tick on the one in view, the number, and a short grey
+label at the right: "Your squadron" (his home), "Full access" (a Plan or the master mark while the role in force is
+admin), "View only" (a View, or any other squadron in the member view — D2253). Rows 38 high on a desktop and a phone
+alike (D2304). A desktop hangs it 12px under the bar at the mark's left; a phone opens a sheet from the bar's foot, the
+full width, the page under it dimmed. Escape and an outside press close it, the arrows and Home / End move along the
+rows, focus goes back to the button. **A pick is navigation, not a command:** `state/store.ts enterSquadron`, the same
+path as sign-in and midnight (an open Leave War window holds the war's step) — nothing saved, the Undo list untouched
+(D148); the schedule pages and Logic follow it for everyone, his own pages only for a master admin or a Plan holder of
+it (`pageUnit('own')`). Pinned by `ui/msq-sqn-menu.test.tsx`; the drawing `docs/mock/2026-11-22-msq-b1-screens/img/mA1-d.png`,
+`mA1-p.png`, `f5d-p.png`.
+
+**The board's number (§3 item 8, the drawing b1-2 — night job 2, 23 Nov 26):** the Scheduler Board's bar carries the
+squadron in view's number (`ui/export.ts sqnNum('schedule')`) in a small grey badge after the day title (`.sb-sqn`, the
+standby badge's recipe in grey, 8.5px type — 7px on a phone), inside `.sb-title`, so no button in the bar moves; on a
+phone it rides the title's ellipsis. Shown for every squadron, one or several, as drawn. Pinned by
+`ui/msq-board-sqn.test.tsx`; the geometry by `e2e/msq-job2.spec.ts`. **The desktop title slot is 344px since the night fix
+job (23 Nov 26), was 312:** the app loads no fonts, and with the number the Wednesday title was 331px in the Linux font
+GitHub's run uses (290 in Windows' own) — 19px into the day chips. The slot stays fixed (the 22 Aug rule — the chips never
+slide between days), sized for the widest font seen with the today dot; the chips sit 32px further right than b1-2 drew
+them, on every day. Pinned in a wide font too: `e2e/geometry.spec.ts` "the full day name comes back above 820px".
+
+**Admin → Squadron config follows the squadron in view (his D2317 — the drawings f1a, f1b; the night fix job, 23 Nov
+26):** its templates and default arrangement load with the schedule in view's settings, so the pane's heading names it —
+"Squadron config · 149", "· 142" for his own; it is his to change only as an admin of that squadron (`canEditSched()` →
+`maySchedEditPage`, the schedule kind). Anyone else — a View holder with 149 picked — sees the line "This is 149's set-up.
+Only an admin of 149 can change it." at the panel's top (`#admCfgRo`) and every control greyed (32 in the demo: the
+arrows, the two buttons under the lists, the three template doors), each door asking again. `ui/AdminPage.tsx`
+`SquadronConfig`, `paneTitle`; pinned by `ui/msq-admin-config.test.tsx`.
+
+**The Tracker follows the squadron picked (his D2395, replacing D2318's hold until sign-out and its two bands):** with Plan
+of 149 or as a master admin, picking 149 shows and edits 149's Tracker, and picking 142 brings 142's back, no sign-out;
+with only View it is not offered (D2381). A move (`tracker/app/core.js` — the block "THE TRACKER FOLLOWS THE SQUADRON
+PICKED") leaves the old squadron first, the page reading "Loading…": its windows and modes closed, its questions answered
+"cancelled", all it still had running run out on the OLD door; then its records leave memory, the door moves, and the new
+squadron is read through the boot's own path. Each squadron's Undo steps wait for it (given back on the same course and
+chart); his place on each squadron's Tracker is his own. Where the door stays (`tracker/storage.js` 'held'): his own move at
+midnight with the chart editor or unsaved edits open — its band across the chart editor, D2243 Q7, the door moving once
+that work is gone — and the switch to the member view over unsaved edits: nothing of the Tracker shown, kept in memory,
+one band with no Close, "This is 149's Tracker. Leave the member view to open it." (`state/perms.ts trackerCoverKind`,
+words by `state/store.ts`; the column measured to the band's foot). A right taken away is never held: the Tracker goes to
+his own squadron, a draft of the lost squadron's chart goes with the corner's "This change could not be saved."
+**A pick with unsaved chart edits asks first** (the drawing f2d): the menu's pick and a bell tap that enters
+another squadron (`state/pick.ts askBeforeEntering`, `state/belltap.ts enterForLine`) — wherever the pick takes the Tracker
+off the squadron it is on, or brings up one he only views (D2637) — ask the logout's question, its last line "Save them before switching to 142?", Save them
+/ Discard them / Stay, where he is: from another page the Tracker's section shows the question alone over it
+(`.trk-askonly`), never the Tracker tab brought forward; Save saves into the Tracker's own squadron before the pick (a save
+that did not take: he stays), Discard drops the edits, Stay makes no pick. Pinned by `tracker/msq-trk-follows-pick.test.tsx`,
+`state/msq-trk-cover.test.tsx`, `tracker/msq-trk-pick-ask.test.tsx`, `e2e/msq-job2.spec.ts`.
+
+**A window open at a pick (his D2323 — the drawings f7a, f7b):** a Leave War window or an Input window open when his pick
+(or a bell tap) moves the page to another squadron is held as at midnight, but its band reads "This is 142's. You picked
+149 — close this to go on." and every control under it is greyed and dead (`ui/heldro.ts` — `inert` and `data-heldro` on
+every part but the title strip with its ✕ and the band with its Close); picking back gives the window back as it was.
+Held by his own midnight move the window keeps its own words and live controls. Pinned by `ui/msq-pick-windows.test.tsx`.
+**A View holder's window too (D2381, the fix rounds' read of 23 Nov 26):** his own pages and his war stay his squadron's at
+a pick of a squadron he only views, so "the squadron under the window changed" never holds it — it is held because the
+squadron in view no longer offers its page (`state/perms.ts pageOffered`): an Input window carried over 149's View-only
+Sched (`ui/InputWindow.tsx`, a window of his own pages opened while they were offered), a Leave War window on the page
+it holds (`state/store.ts publishBands`), each with the pick's band and greyed. The Leave War page lands on View-only
+Sched when its last window goes, band or no band (`state/typing-hold.ts warWindowGone` → the store's release).
+Found by the drawing check (23 Nov 26): a Leave War window's scrim lies over the top bar, so a press on "142 ▾" lands on
+the scrim and closes the window first; on an iPhone the Input window covers the bar too. The band is met there by the
+keyboard, a bell tap from elsewhere or a window left open in another way — on a desktop the Input window on Inputs, which
+floats, leaves the menu free.
+
+## Admin → Squadrons, and Request access's squadron (batch 1's second half §5 item 1, §6 — night job 3, 23 Nov 26)
+
+**Admin → Squadrons** (`ui/SquadronsPanel.tsx`, its reads `ui/squadrons-model.ts`; his D2110, D2196, D2298, D2306, D2308,
+D2336; the drawings `docs/mock/2026-11-22-msq-b1-screens/img/b1-3`, `b1-4`, `b1-9`, `b1-10`, `p7`): a tile on the Admin
+rail for every admin, after Users — "Squadrons", grey line "Places", the line map pin (`ui/icons.tsx MapPinIcon`, never
+Users' people). Built from Users' own parts (`.acc-list`, `.acc-row.od-row`, `.acc-edit`, `.adm-2col`, `.mfield`, `.abtn`):
+"Squadrons · N", a row per squadron, his home first then by number (D2730 Q1), its grey line its place today and its people ("Home base · 61 people" —
+counted as of today (his D3100, 2 Dec 26 — built in U6's Pass E; D2328's rule): its live men, a man leaving counted until
+his posting-out date, one arriving only from his post-in date, through the one posting reader (`ui/usersfilter-model.ts
+countToday`) — the same count the other squadrons' headings on Admin → Users read (his D3128): with Heron's post-in to 149
+still to come, "Home base · 9 people" here and "149 · 9 people" there. Users' own "People · N" leaves out the men under
+Outgoing as well (D3081), so the two differ while a man is leaving — "10 people" here, "People · 9" there); then, for a master admin only, "+ New squadron"; then
+"Places · N", a row per place A to Z, its grey line the squadrons at it — today or from a later day, a move saved for
+tomorrow counting (`state/units-model.ts unitsAtPlace`) — and its time zone for today ("142 · 149 · Perth · GMT+8",
+`gmtLabel`). One row's form open at a time, as on Users.
+- **A squadron's place** (b1-4): its row opens only for an admin of it (`state/units.ts mayMoveUnit`, the move door's own
+  check — a disabled row otherwise); a Place list ending "+ New place…", which opens "New place's name" and "Time zone" in
+  the same form (D2298); the line "Saved at once. The new place applies from tomorrow." (D2306); Save moves it through
+  `moveUnit` from tomorrow (D2119, D2160) — the move and a new place one command, one Undo step.
+- **A place** (p7): its row opens for every admin — "Name" and "Time zone" (each zone picked by its city's name and shown
+  as GMT+X for today, D2165; every zone the browser knows, `tzChoices`); where `placeChangeProblem` refuses him (an admin
+  of every squadron at it, a master admin always — D2196, D2336, §15 D13, §16 D13′) both boxes and Save are greyed and
+  its words stand under them: "Only an admin of both 142 and 149 can change the time zone: both squadrons are here."
+  (three or more name every one). The drawing greyed only the time zone; the door refuses a rename too, so the name is
+  greyed with it. Save through `setPlace`.
+- **"+ New squadron"** (b1-9, b1-10 — D2308, D2298): the button gives way to a row "New squadron / Not saved yet" with
+  "Squadron number" (a faded "150"), "Place" (ending "+ New place…" as above) and "First admin" ("Pick an admin…", then
+  the admins `state/units.ts firstAdminProblem` would take — never a master admin, nobody moving squadron tomorrow; §15
+  D14 — as "Hunter · 142"); its line "Hunter gets Plan of 150, full access to it, so 150 starts with an admin." (D2306;
+  "The first admin" before one is picked, the number typed filled in, the faded 150 until then), "Saved together: 150 and
+  its new place, Northern base." before it where a new place is typed (b1-10). Save makes the squadron, its place row, a
+  new place and the first admin's Plan through `addUnit` — ONE command, one Undo step; a refusal stays in the form, said
+  in the warning note; the new squadron's row then wears the just-added ring for its six seconds (`.acc-ring`, D850).
+Pinned by `ui/msq-squadrons-panel.test.tsx`; the doors by `state/units-place.test.ts`.
+
+**Request access asks the squadron** (§5 item 1 — D2094, D2111; the drawing b1-5): "Squadron" is the card's first choice
+(`#accSqn`, the CAT choice's look), the squadrons by number, the first picked to start as drawn; the request is sent with
+it (`state/accounts.ts requestAccess(np, unit)`) and reaches that squadron's admins only. With one squadron in the store
+there is nothing to choose, so no box (as Add a person's Home squadron). Pinned by `ui/msq-squadrons-panel.test.tsx` and
+`ui/accounts-newperson.test.tsx` NP4.
+
 ## The day carries across a page switch (owner, 9 Aug 26)
 
 View-only Sched and Edit Schedule are **two separate horizontal scrollers** —
@@ -1441,6 +1553,19 @@ names only on a phone). The version is the one on screen, passed per surface: th
 inside the snapshot swap; a live working copy names the published version it sits on; the board's preview strip
 names DPREV's. The names come from the version's frozen record (`publish.ts verSigners` — the Original keeps its four
 since 25 Sep 26), never the live sign-off boxes. Everyone who reads the page sees it (D95).
+
+**Another squadron's name wears its number — in the boxes, and kept at the publish (step BL3, 5 Dec 26 — his D2628
+C8, D2655 D12, D2646, D2638; D3337).** In the four sign-off boxes (`html.ts signoffHTML`) a man whose home that day
+is not the day's squadron reads "Hunter · 142" in the list and in the closed box — plain letters, the browser's own
+list as his iPhone shows it (D2646), so no grey box, and never a colour (D2638); the day's own people read their
+callsign alone; who is offered is unchanged (`publish.ts signPeople`). One body writes both the box and the frozen
+record: `publish.ts signWords(id, di)`, the squadron's number handed in by `state/sign-more.ts` (`setSignNum`). At a
+publish the version keeps those words (`signNames`), so the Signed line prints "Hunter · 142" on View-only Sched,
+the board and the edit week — the number his squadron on the schedule day at that publish; a later move never
+changes a version already issued, and the next amendment freezes afresh. The Amendments panel, which prints the same
+frozen words, shows the number too; the change history's "Signed · PLANNED BY · Hunter" line is unchanged.
+Drawings: `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e11b-d-chosen-crop.png`, `m6-p-plannedby-chosen-crop.png`;
+`docs/mock/2026-12-05-s3-signed-line/`. Pinned in `ui/msq-s3-badge-sign.test.tsx` (V28).
 
 **The phone keyboard never shows the page behind the board (his bug report, 25 Sep 26).** While the board is open
 it follows the visual viewport (top and height, re-read on resize and pan; a pinch zoom is left alone) and the edit
@@ -5268,6 +5393,95 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
 - **Who is told:** every named person in the input before or after the change, and whoever filed it — never whoever
   made the change, never the men behind ALL AVAIL / ALL, never a man archived or deleted. A leave the Leave War
   approves makes no notice (the war tells it on its own page).
+- **The "Show" buttons (batch 1's second half §7 item 3 — 8a, 8c; his D2198, D2202, D2321; built night job 4, 23 Nov
+  26 — the approved pictures `docs/mock/2026-11-22-msq-b1-screens/img/p3a-*`, `p3c-d`, `f5a-p`):** whoever's bell may
+  show lines of more than one squadron — his home and every squadron whose admin lines reach him, read from the one
+  audience they are written to (`state/bellsqn.ts bellSquadrons` → `state/accounts.ts adminLineAudience`: a master
+  admin every squadron, an admin holding Plan his Plan squadrons; a View holder never) — gets "Show" and a filter chip
+  (`.fchip`) per squadron, by number, at the left of the list's foot, 6px apart: on where his bell shows that squadron
+  (`bellShows` — his own choice, else a master admin's home on and the rest off, a Plan squadron on). A press switches
+  it, saved as his own choice (`setBellSquadron`, the command `bell.squadrons`, never an Undo step — `undo/timeline.ts`
+  NOT_STEPS); the lines, the unread count and the lit bell follow at once (`state/notices.ts noticeLive`); the choice
+  survives a reload. One squadron: no row (Ranger, Hunter alone, Kestrel). Many: ONE row that slides sideways, never
+  wrapping, cut off at the list's edge — with eight on his iPhone, 72px past the edge as drawn; "Mark all read" keeps
+  its one line beside it when anything is unread, the row giving way. The foot shows whenever the row does. Built:
+  `ui/topbits.tsx BellShowRow`, `scheduler/02-shell.css .bl-sqns`. Pins: `ui/msq-bell-show.test.tsx`.
+- **The grey squadron mark (§7 item 3, 8b — picture p3b):** a line of a squadron other than his home today carries that
+  squadron's number after its name, in the grey badge already approved for another squadron's line (the role chip's
+  recipe in neutral grey, as Admin → Users' `.acc-sqn`; 6px after the name, the date 7px after it); his home's lines
+  none, and never his own account's lines ("Given Plan of 149: full access to 149 · Saber" — §15 D5, D2319). A line
+  stored before lines carried their squadron reads as his home's: no mark (D56). **His D2628 (25 Nov 26), not yet built: the number first on every line, in one column, grey, no colour — narrowed by his D2638 (26 Nov 26, not yet built): the number wears its squadron's colour, as its Show button does, the unread dot staying blue; each admin picks his own colours on a new Admin page, Display (his D2639, 26 Nov 26, not yet built, drawn first). His D2624 (25 Nov 26), not yet built:
+  whenever the bell shows more than one squadron, every line of a squadron wears its number, his home's too ("142"),
+  whichever is picked; his own account's lines still none — filed under [MSQ-PICK-GUARD].** Built: `state/belltap.ts
+  lineSqnMark`, `scheduler/02-shell.css .bl-sqn`. Pins: `ui/msq-bell-show.test.tsx`. **The paragraph above is the rule
+  until step BL1; the next three bullets — the number first, the Show buttons' order, the colours — are the rule as
+  built since (5 Dec 26).**
+- **The squadron number, first on every line (step BL1 of the bell section, built 5 Dec 26 — his D2624, D2638, D2731;
+  the approved drawings `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/e3d-d-both-crop.png`, `e3d-p-both-crop.png`,
+  `e3h-d-bell-crop.png`, `e3h-p-bell-crop.png`; the step-0 read
+  `docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md`, "BL1 exactly"):** numbers show only while his Show
+  row has MORE THAN ONE squadron switched on (`state/bellsqn.ts bellShown`). Then every listed line that is not about
+  his own account wears its OWN squadron's number — his home's too, whichever squadron is picked — in the mark's box,
+  at the very start of the title row: after the unread dot, before the bold name, nothing before the box and 7px after
+  it. The names start in one column: the column is as wide as the widest number box the list shows, each number
+  centred in it (each line's column stacks every shown number once, unseen, `.bl-sqw`, so the browser sizes them
+  alike — nothing is measured by script). His own account's lines (`isAcctNotice`) keep the column's place, empty
+  (D2319, e3h); a list in which no line wears a number draws no column. **A name's home number:** a line that carries a
+  subject man — today a squadron's Plan line (`sqplan.who`) — whose squadron is another than the line's wears his home
+  squadron's number in the same box straight after his name, the date after that ("149 · Hunter 142 · Wed 25 Nov /
+  Given Plan of 149 · Kestrel"); the list works it out from the line's subject, his home read on the line's own day —
+  the writer of the line adds no number to its words. **One squadron switched on: no number, no column, no home
+  number** — Saber with 149 alone switched on reads none on 149's lines, though 149 is not his home. (No number first
+  and no column there is his D2624; no HOME number there is the build's reading of the section's page, not a ruling —
+  his D2654 E6 reads the other way, and the two are put to him: the Fable reader's B2, left as built.) **A bell with one
+  squadron switched on, or none, or no Show row at all, is the bell as it was:** no column and no home number —
+  Kestrel, 149's own admin, reads "Hunter / Given Plan of 149" with no "142" — and it KEEPS the one mark it had: where
+  a line of another squadron than his home still reaches him — Ranger, 142's member with no Show row, named in a 149
+  input; Hunter or Saber with 149 switched off, named in one too (a line about himself stays whatever Show says) —
+  that line wears the grey number after its name, as the paragraph above says (D2202; D2624: "with one squadron shown,
+  no numbers, as today"), never in the column, never coloured, with a Show row or without. Step BL1 first kept it for
+  a man with no Show row alone; fix round 1 of chat A282 (5 Dec 26 — the Opus reader's finding 1, the Fable reader's
+  B1) put it back for a man with one. The lines of the one squadron shown wear none; with his home switched off and
+  another squadron alone switched on, a line about himself from his home wears none either — as before the step, left
+  as it stands and put to him. Phone and desktop alike.
+  Built: `state/belltap.ts lineSqn`, `lineHome`, `lineOtherSqn` (the kept mark; `lineSqnMark` the number as words),
+  `ui/topbits.tsx BellList` (`bellMarks`; each line drawn by `BellLine`, its numbers by `NumCol`, `AfterName`), `scheduler/02-shell.css .bl-col`, `.bl-sqw`. Tests: `ui/msq-s3-bell.test.tsx` (V21, V22), `ui/msq-s3-bell-othersqn.test.tsx` (the kept mark); two assertions of
+  `ui/msq-bell-show.test.tsx` changed to D2624's rule, each named there; the pins of what stayed,
+  `ui/msq-s3-asis.test.tsx`. The numbers' left edges in a real browser, against the drawings, are the section's
+  browser test (BL5, `e2e/msq-s3-bell.spec.ts` — not yet written).
+- **The Show buttons' order (step BL1 — his D2730 Q1, "home squadron first in every list of squadrons, one order
+  everywhere"):** his home squadron first, then the rest by number, from the one order function every list of
+  squadrons calls (`state/units-model.ts squadronOrder`, in `state/bellsqn.ts bellSquadrons`) — Kestrel, home 149,
+  holding Plan of 142 reads "149 · 142"; "by number" in the Show bullet above stays true for a man whose home is the
+  lowest number (Saber, Hunter). Test: `ui/msq-s3-bell.test.tsx` (V21b).
+- **The squadron colours (step BL1 of the bell section, built 5 Dec 26 — his D2638, D2639, D2652 N1 a, N2 b, D2731 Q3c;
+  the approved drawings `e3d-d-both-crop.png`, `e3d-p-both-crop.png`, `e3d2-d-both-read-crop.png`, by the drawing
+  script's own recipe, `scripts/handpass/n176/draw-r5b-both.mjs`):** while more than one squadron is switched on, each
+  line's number box wears its squadron's colour — the number and the edge the colour, the edge at .6, the fill the
+  colour at .16 — and that squadron's Show button, switched ON, wears the same colour by the same recipe (the
+  switched-on filter chip's own, `.fchip.on`, in that colour). A man's home number after his name wears HIS HOME's
+  colour ("149" gold, "Hunter 142" orange). A line once read keeps its number's colour; the unread dot stays the
+  app's blue on every line; his own account's lines wear none. A Show button switched OFF keeps today's grey chip (an
+  off button's look was never shown to him — the step-0 read's F5, put to him with this step's look). **One squadron
+  switched on: no colour anywhere** — the one button on keeps the app's own switched-on look. No shadow: nothing
+  glows (D887). **One reader:** `state/sqncolour.ts colourOf(person, squadron, handed-in colours)` — a colour handed in
+  (the Display page's preview, step BL2), else his own saved colour (BL2 — none is saved yet), else the squadron's
+  STARTING colour; the number and the button both ask it. **The starting colours** are read from the squadron's
+  starting slot, kept on its row (`docs/data-model.md` §Unit): slot 1 orange `#F28C28` (the demo's 142), 2 gold
+  `#D4AF37` (149), 3 blue `#3B82F6` (the third squadron made) — the drawing's values; a slot past them a hue stepped
+  round the wheel by the golden angle from green, clear of the three drawn hues, lightened until the number reads on
+  its own tinted box at 4.5 to 1 or better (4 `#3BE38F`, 5 `#D375EB`, 6 `#D5E33B`, 7 `#EB7099`, 8 `#42E33B` — held by
+  `state/msq-s3-startcolours.test.ts`; he has not seen these five: shown in this step's look). **No two slots give one
+  colour, over the whole allowed range, 1 to 9,999** (fix round 1 of chat A282, 5 Dec 26 — Astra's finding 2: near hues
+  round to one colour, and slots 15 and 312 were both `#BF7EED`): a slot's colour is the first of its candidates no
+  lower slot has — its own hue at that lightness, then lighter a step at a time, then the next hue steps the same way —
+  worked out in slot order, so it never depends on which slot is asked first; a slot that clashed with no lower one,
+  the first eight among them, keeps the colour it had (`state/msq-s3-startcolours-unique.test.ts`). The three drawn colours
+  are as drawn, not adjusted: on its own tinted box orange measures 5.6 to 1, gold 6.3, blue 4.0 (3.7 on a hovered
+  line) — blue is under the guide's 4.5 and is reported, not changed. The colour rides the element as one value,
+  `--sqc: R,G,B`, with the class `sqc`; `scheduler/02-shell.css .bl-sqn.sqc`, `.bl-sqns .fchip.on.sqc` paint from it.
+  Built: `ui/topbits.tsx SqnBox`, `BellShowRow`. Tests: `ui/msq-s3-colours.test.tsx` (V38, V41's starts),
+  `state/msq-s3-slots.test.ts` (the slot's door and gate), `state/msq-s3-startcolours.test.ts`.
 
 ## A cancelled input on the Inputs pages and on the schedule's own line (owner D760, D767, D768 — 12 Oct 26; step 5)
 
@@ -5315,15 +5529,20 @@ except where noted:
   (`bellLit()`, `state/view.ts`, keyed `page|person`) — a per-person indicator,
   deliberately NOT the removed week-wide count pills — OR when an ADMIN has
   unseen bug reports (`bugAlert()`, `state/reports.ts` — the owner's first
-  wired trigger, 25 Aug 26; `markBell(page, who)` stays the seam for the
+  wired trigger, 25 Aug 26; *since 5 Dec 26 a MASTER ADMIN only, for a report he has not looked at himself, whatever
+  his Show buttons say — his D3329, D2731 Q5; §The Help page*; `markBell(page, who)` stays the seam for the
   rest), OR when the view-as person has an unanswered weekend/PH OIL
   question (`oilPendingFor(ME)` — the third wired trigger, 28 Aug 26; §The
   bell's OIL trigger carries its contract), OR — the fourth, FIRST in the tap's
   order (`[ACCOUNTS-NEW-PERSON]`, D216, D227, 26 Sep 26) — when an ADMIN has an
   access request he has not yet had on screen (`accessAlert()`,
   `state/accounts.ts`: each request carries `seenBy`, the admins who have seen
-  it, so every admin's bell is his own). That tap toasts "N waiting for access —
-  opening Admin → Users" and opens Admin → Users (`ui/adminopen.ts
+  it, so every admin's bell is his own; since 22 Nov 26 only a request of a
+  squadron switched on in his bell lights it — `state/belltap.ts
+  bellAccessAlert`, §15 D3). That tap (since 22 Nov 26, §15 D3, D2325) enters
+  the newest such request's squadron when it is not the page's, toasts
+  "N waiting for access to 149" (N — that squadron's Waiting list) and opens
+  Admin → Users (`ui/adminopen.ts
   openAdminUsers`, from any page, the Admin page itself included); the list on
   his screen — the Users pane beside the rail on a desktop, the drilled-in list on
   a phone, never the category list alone — puts it out (`markRequestsSeen`, one
@@ -6567,7 +6786,8 @@ entry plus its `.adm-panel` section; the owner is filling this in over time.
 The three category panels:
 
 - **`#admUsers` Users** (the rail's line under it: "Sign-in and roster" — was "Who can sign in", Fable R13) — one row per PERSON, every action on his row: §Admin → Users — one door (`[ONE-DOOR]`, D309, D310); the `[ACCOUNTS]` text it replaced is in `docs/archive/ui-contracts-2026-09-27.md`.
-- **`#admConfig` Squadron configuration** — `#admDutyTpl` / `#admDayTpl`
+- **`#admConfig` Squadron configuration** (the squadron in view's, read only to anyone who is not its admin — D2317, §The
+  board's number's neighbour paragraph "Admin → Squadron config follows the squadron in view") — `#admDutyTpl` / `#admDayTpl`
   open the duty-template and day-template editors by setting the SAME
   `pops.ts` flags the picker pencils set (`setTplEdit` / `setDayTplEdit`).
   Front doors, not new surfaces: the modals stay App-level siblings and
@@ -6663,7 +6883,23 @@ straight here rather than clearing anything — the alert can never be
 acknowledged without the reports on screen. A member's bell never lights
 for their own filing.
 
-**The store** (`state/reports.ts`): a flat `REPORTS` array — DATA, not view
+**Since 5 Dec 26 (the bell section's step BL4 — his D2623, D2731 Q5, D3329, D3338) the three paragraphs around this
+one are corrected by this one.** Bug reports are for MASTER ADMINS ONLY, everywhere: `#bugAdmin` is drawn only for a
+master admin in the admin view (`state/perms.ts mayReadAllReports`), and only his bell is lit by a report he has not
+looked at — always, whatever his bell's Show buttons say. A squadron's own admin is shown no list and is never rung;
+like a member he sees the form and, under it, his own reports (`#bugMine`, "Your reports", no squadron number). In
+the list each report wears its squadron's grey number first on its title line (`.bughead > .bl-sqn`, the bell's grey
+box, never a squadron colour — D2731 Q6; the approved drawings `e7-d-numbers`, `s3-9-p-numbers`), shown whenever the
+app has more than one squadron: the squadron in view when the report was sent. Each master admin's own look puts out
+only his own bell: opening Help writes HIS "seen" rows and badges `NEW` the reports that were new to him.
+Reports are SAVED records now — `settings/bugreport:<id>` and `settings/bugseen:<pid>:<id>`, written through the
+command layer by `bug.file` and `bug.seen`, neither an Undo step — so they outlast Logout and a reload; no name is
+stored (the callsign is read from the filer's person); nobody changes or deletes one (`docs/data-model.md` §11).
+Pins: `ui/msq-s3-reports.test.tsx`, `ui/help.test.tsx`. The line under the form reads "Spotted something wrong, or
+something that could work better? Only the master admins see your report." (D3339, 5 Dec 26; it said "The schedulers
+see every report.", untrue since D3329), held by `help.test.tsx`.
+
+**The store as it was until then** (`state/reports.ts`): a flat `REPORTS` array — DATA, not view
 state. Deliberately NOT cleared by `resetSession` (a member files, logs
 out; the next admin login still finds the report and a lit bell) and not in
 the undo snapshot (filing is not a schedule edit). DB-era: the array
@@ -7038,6 +7274,20 @@ picker (`#viewAs`) and the drawer's View-as chips (`#drawerViewAs`) stay GONE (D
 section said the chip "is an inert `<span>` for everyone" — D166 (3)'s "no preview as a member", replaced by D292.)*
 Pinned in `ui/accounts-ui.test.tsx` (AC10) and `ui/memberview.test.tsx`.
 
+**Where he only views, it says so (the bell section's step BL3, 5 Dec 26 — his D2628 C7 as narrowed by D2655 D10).**
+On a squadron whose schedule he may only read (`state/perms.ts viewOnlyPick()`), the badge reads "Hunter · View only"
+and the ☰ menu's line "Signed in as Hunter · View only" (drawings `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/`
+`e8-d-badge-r-crop.png`, `e8-p-menu-r-crop.png`); on a squadron he edits both read as before ("Hunter · Admin",
+`e8b-d-badge-149-crop.png`). Where his ACCOUNT gives him only View of the squadron in view — or nothing more than a
+member's — the badge is plain words, a `<span class="rolechip viewonly">` with no box, and the menu has no switch
+line: there is no admin view of that squadron to switch to, so "Back to the admin view" is not offered there either
+(the step-0 read's F12), and the door itself refuses (`state/store.ts switchRoleView` asks the same question). One
+question decides all three, `state/perms.ts maySwitchViewHere()`. **The builder's reading, not his rule:** an admin
+of the squadron in view (its own, a Plan holder, a master admin) who has switched to the member view is view-only
+there too, so his badge reads "View only" — but it stays a button, and the menu keeps "Back to the admin view",
+because the held-window band, the Input window's own chip and the Tracker question all rest on that way back
+(`mayViewAsMember()` is unchanged for them). Pinned in `ui/msq-s3-badge-sign.test.tsx` (V27).
+
 ## Rulings of 21 Oct 26 to build (D1106, D1107, D1108)
 
 - **A window over the Scheduler Board opens below the board's bar (D1106):** a window not yet moved — the changes window, the ALL AVAIL window and the other windows that open below the top bar — opens just below the board's own bar, as elsewhere below the app's top bar, so the bell, Insights and ✓ Done stay in reach; to build on `claude/look-keys-1021` (pull request 558), [FLOATWIN-BOARD-BAR].
@@ -7077,7 +7327,7 @@ the date once, in its own box ("PO from"); the short chips `leavewar/ui/OutcomeC
 default — the old "Archive on PO date"), "Delete", "SANS" (never offered for a ground-crew man — SANS is an aircrew status, his D1709, 5 Nov 26; the writer `sync.ts postOutProblem` refuses it too); "Transfer to Sqn" was drawn greyed ("Comes with the
 shared database", D281) and is LEFT OUT altogether until the Transfer step (his D2659, 26 Nov 26), so three chips for an aircrew man, two for ground crew; ONE line saying what the chosen one does on the date ("On 14 Oct: archived, account
 suspended." — the account named only when he has one; "archived on Quals" until Quals lost its archive, D310); the button just "Post out" (D300; "Post in" likewise). Tapping
-the chosen chip again un-chooses it — "off the manpower, nothing else" (the agent's call, on his look card). **A Delete
+the chosen chip again un-chooses it — "off the manpower, nothing else" (the agent's call, on his look card). **REPLACED 3 Dec 26 by his D3164: one chip is always chosen, tapping it again does nothing, and a posting with none is refused — built 4 Dec 26 on claude/msq-s2-u6c-242 ([PO-NEED-OUTCOME]): OutcomeChips sends nothing for the lit chip; leavewar/sync.ts postOutProblem refuses any outcome but the three, for every door; a posting already stored with none still reads as before (D56).** **A Delete
 asks twice** (D287 (3)): the bid sheet's button turns into "Tap again to delete <callsign>"; on the Post out sheet (which
 commits on each change) the Delete chip arms a second button, `postout-delete-go`, and tapping the armed chip again
 backs out without changing the posting. **The date that sets a Delete off asks twice too (D1102, 21 Oct 26 —
@@ -7151,6 +7401,25 @@ the accounts — and carries every action on him** (D309, D310). Blocks, top to 
   app"), **Post in** `#accAddPostIn` (today — D308), Role `#accAddRole` once a sign-in is typed; **Add person** / **Add
   person and sign-in** `#accAdd`; the note "Makes his Quals row, and his sign-in if you give one. The Leave War counts him
   from the post-in date." Quals' "+ Add person" opens it with the Callsign/Name box ready (`ADMINOPEN`, as before).
+  Since his D2826 (29 Nov 26) the form is a piece of the page's open work: the Post in box he never picked shows today,
+  worked out in each draw (the plan's §8 — past midnight it reads the new day), and Add sends the day shown; a day he
+  picks, the one already shown included, is his and counts. When his own move to another squadron lands with the form
+  half typed it closes and the passing note says "You are 150’s from today, so Bandit was not added to 142." ("…so no
+  one was added to 142." with no callsign typed — D2902), for a master admin who keeps the page and an admin who loses
+  it alike; with nothing typed, or for any other change under it, it closes without a word. A press of Add judges first:
+  after his move nothing is sent. Three cases since 29 Nov 26 (D2826's fix round 2): his move TO the squadron the form
+  is on, where he may still add there (a master admin working 150 by a pick, moving to 150), keeps the form as typed,
+  says nothing, and Add adds the man to that squadron (D2960); his move TO it that makes him a member there (142's admin
+  holding Plan of 149, moving to 149) closes it with "You are a member of 149 from today, so Bandit was not added." ("…so
+  no one was added." with no callsign typed — D2961), on a draw, as the page goes and at a press, once; and Add pressed
+  just past an ordinary midnight, the Post in box never set and nothing redrawn, sends nothing, keeps the form as typed,
+  redraws the box on today and says "It is a new day, so Post in now shows today. Check it, then press Add person
+  again." once, with or without a callsign (D2962 — D2730 Q13's "…row changed while it was open…" stays for an open
+  row). Fix round 3 (29 Nov 26, the read of rounds 1–2): D2962's note only where a second press could add — his right
+  to add there lost at the same midnight with nothing redrawn, the press goes to the door and its own refusal is said
+  (decision (d)); and a form his D2960 kept takes his new home as its own, so a later loss of right that is not his move
+  closes it silently (the door's refusal at a press) and a later move away says D2826's sentence. Pinned by
+  `ui/msq-s2-d2826.test.tsx`.
 - **Guest view** (`#admGuestView`) — removed with the guest view (D2239, 20 Nov 26): the pane ends at Add a person, and
   nothing moves up into its place (pinned by `ui/reshape-b2-no-guest-switch.test.tsx`).
 
@@ -7185,6 +7454,296 @@ of shows no row for him (`leavewar/engine/people.ts` — `inSquadron`, `beforeFi
 
 **Quals** keeps quals, CAT, flight and initials (D310): no ✕ in edit mode, no Archived section; its help line says
 "Archive, restore and delete are on Admin → Users."; the admin's "he's back" prompt stays (it skips a man archived again).
+
+**A person's access, by squadron (since 22 Nov 26 — batch 1's second half §4 items 3–5; his D2303, design B, pictures
+rB1–rB4; D2305, D2306, D2320, D2336; built chat 149):** the opened row's Role box reads Member, Admin, Master admin
+("Master admin" greyed for anyone but a master admin; a new sign-in's box Member or Admin). Under Sign-in and Role, one
+line per squadron, the signed-in person's home first then by number (D2730 Q1), the number in the field labels' look (`ui/UserAccess.tsx`): his home "142 Home squadron";
+every other "149 None · View · Plan" (the editor's segmented buttons); Master admin held or picked, "Full access" with no
+buttons. A line not his to change is greyed with one grey line under it: no sign-in, "Give him a sign-in first to give
+access."; not an admin of that squadron, "Only an admin of 149 can give access to 149."; Plan on a member (or Member
+picked), "Plan is for admins only."; Plan for anyone but that squadron's own admins or a master admin, "Only 149's own
+admins or a master admin can give or end Plan of 149." (his D2626 — U2, 27 Nov 26; a Plan held today, the whole line,
+before the Member note, so picking Member never unlocks it — one reason at a time, `ui/useraccess-model.ts lineState`
+asking `state/accounts.ts mayGivePlanNow`). **"Admin" greyed in the Role box** (his D2730 Q8, D2806 — U2), with one grey
+line under the box, "Only 149's own admins or a master admin can make an admin of 149.", for one who may not make an
+admin of that squadron — on a man's opened row (`#accEdRole`, `#accGiveRole`: his home that day, judged on the row's copy
+of his role, so never on a man already an admin or a master admin, and Member picked on an admin's row can be put back;
+none where the whole box is greyed — `ui/UsersPanel.tsx rowLocks`, `ui/UserAccess.tsx RoleBox`, `RoleNote`), in "+ Add
+a person" (`#accAddRole`, the page's squadron) and in Give access (`#apvRole`, both modes, the request's squadron —
+`RoleSelect`), read afresh on every draw, never held by the form; the line in the Role column, 6px under the box, a pair
+holding it lined up at its head so the Sign-in box beside it does not move (`ui/postout.css`; the drawings
+`docs/mock/2026-11-25-msq-pick-guard-q3/drawn/q13-d-rec`, `q13-p-rec` — the other three places undrawn, the agent's
+reading of D2806). Pinned by `ui/msq-s2-u2-row.test.tsx`. **The sign-in box greyed on a row of that squadron's admin**
+(his D2998, 28 Nov 26 — the drawing `a216/cards/signin-box`, phone-after and desktop-after): for one who may not make an
+admin of the man's home squadron, on every row of its admin (judged on the row's copy of his role, as the Role box is, so
+Member picked keeps it greyed; a master admin's row keeps its own rules; none where the whole row is greyed),
+`#accEdName` is read only — never disabled, so the keyboard reaches and reads it — wearing the row's disabled fade
+(`.acc-edit input[readonly]`, `ui/scheduler/15-admin-help.css`), with one grey line under it, "Only 149's own admins or
+a master admin can change a 149 admin's sign-in." (`ui/UserAccess.tsx SignInNote`, RoleNote's markup and classes;
+`ui/UsersPanel.tsx rowLocks`'s `nameOff`, asking `mayGivePlanNow` as the doors do); the doors refuse the rename in the
+same words (`state/accounts.ts signInWords`). Pinned by `ui/msq-s2-u2fix4-signin-box.test.tsx`. **Bringing an admin back is NOT making one** (his D2903,
+28 Nov 26, replacing the agent's reading U2's fix rounds 1 and 2 had built): Enable, Restore and "Restore as" of a
+suspended or archived admin, the Leave War posting sheet's "Undo post out", a posting's date or outcome changed so
+that the archive or suspension it made is taken back, and the Undo of a Suspend (an archive is no step of Undo,
+D350 — Restore brings him back), are open to whoever may
+manage that squadron's people — a Plan holder of it too — and the man returns with the role he had; only a role newly
+an admin's is "making an admin" (D2806, D2807), whatever his sign-in's switch or his archive. The posting sheet stays
+open and says "That did not save" where the save check refuses its Undo (a master admin's posting taken back by one
+who is not a master admin, D2205) — `state/units-model.ts madeAdminsIn`, `leavewar/ui/Matrix.tsx`; pinned by
+`state/msq-s2-u2fix3-d2903`, `state/msq-s2-u2fix2-posting` and `ui/msq-s2-u2fix2-postsheet` (U2's fix round 3; the
+closed [LW-UNDO-POSTOUT-ADMIN-WORDS] is answered by the ruling). Plan picked says what it gives, his words exactly (his
+D3097, 2 Dec 26 — built in U6's Pass E, replacing D2211's words): "Full access to 149, every page, except making its
+admins, changing their sign-ins or who has Plan." A man of another squadron on the list (found by search, or a Plan holder of
+it) wears his squadron's grey number by his name, and the rest of his row — sign-in, role, Suspend, Archive, Delete —
+is greyed unless the admin is an admin of his own squadron (D2191). A Plan holder's grey line ends "· also plans 149",
+the same on both lists. **Save sends the role, the mark, every line and a rename of his sign-in at once** (`state/accounts.ts saveAccess` —
+one command, one Undo step; a refusal of any part saves nothing and the row stays open with it — the final reads, R4; a
+rename alone goes through its own door, one command too). Pinned by `ui/msq-users-row.test.tsx`,
+`ui/msq-fix3-users-one-save.test.tsx`.
+
+**"▸ What each role allows" (since 23 Nov 26 — §4 item 6; his D2302, D2305, picture k2; the night of 22–23 Nov, job 1):**
+under the squadron lines of every opened row, closed, in the Logic page's "How it works" fold look — 6px under a line's
+grey reason, as `draw-roles.mjs` drew it (the lines' foot 4px, their grey line's 2px; it sat 6px lower until the night
+fix job, 23 Nov 26 — `e2e/users-fit.spec.ts`). Inside: "View and Plan
+give access to another squadron."; (its View column to change with D2381, 23 Nov 26 — View-only Sched and Help alone; backlog item MULTI-SQN-VIEW-ONLY-TABS) the grid — Edit Schedule, View-only Sched, Logic, Inputs, Quals, Leave War, Tracker,
+Admin down the side; Member, Admin, View, Plan, Master admin across; ✓, "read" or —, notes 1–4 on Member's Inputs, Quals,
+Leave War and Tracker ticks and 5 on Admin's and Plan's Admin ticks; "✓ can change · read: can see, not change · —
+cannot open"; the five notes, as drawn — note 5 since U2 (27 Nov 26) in his D2817's words, "Only a master admin makes
+squadrons or master admins. Only a squadron's own admins or a master admin can give Plan of it or make its admins.". The cells and words are ONE table, `ui/rolestable.ts`; `ui/rolestable.test.tsx`
+signs in a person of each role (View, Plan and Master admin with 149 picked) and asks the app's own readers whether each
+page opens on that squadron and offers its controls — a drawn cell the app answers otherwise is listed there (KNOWN) and
+put to him, never changed to pass. On his iPhone the grid fits the row (`e2e/users-fit.spec.ts`).
+
+**The filter (since 23 Nov 26 — §4 item 2; his D2335, D2307, D2306; pictures nfa–nfd, f5c-p):** one "Filter" button
+beside the search (a line funnel, the app's .abtn), the two one row after "People · 61" — on a phone the row's full width.
+A tap opens a panel under it, over the list (380px on a desktop, its right edge on the button's; the row's width on a
+phone): tick chips in Edit Schedule's chip look (`.fchip`, "✓ " on a ticked one) — Seat (Pilots, WSOs, Personnel), CAT
+(the CATs held on the list), Role (Member — a sign-in that is not an admin's; Admin — an admin not a master admin;
+"Plans 149" — the page's squadron's number: a man of another squadron holding Plan of it; Master admin) — and "Clear
+all". (A master admin's Squadron group, a chip per squadron (D2270, D2321), is retired — his D2654 E8, S2's step U3: see
+"The other squadrons, folded" below.) The CAT chips are the CATs of everyone the filter governs, the folded groups' men
+included, open or not (U3's decision 14). Several ticks in a group mean any of them; the
+groups combine; a man with no sign-in holds no role. The button lit (pale blue with blue words, the app's switched-on look, as tall as the search box — D2401) with its
+count, "Filter · 2"; the line over the list "Showing 1 of 61 · Clear" (the rows shown
+of those the list shows with no Seat, CAT or Role tick — People's own men alone, never the men standing in Outgoing,
+Incoming or "From other squadrons"; the search narrows its "of", D3081, D3085), Clear taking every tick off. Rows are only hidden, A to Z kept
+(D322); the Archived fold's rows and count follow the ticks too. The panel closes on a press outside it and on Escape,
+the keys back on the button; a tick keeps it open. What each tick keeps: `ui/usersfilter-model.ts`. The ticks and the
+search stay across a pick of another squadron. Pinned by `ui/msq-users-filter.test.tsx`. (The master admin's Squadron
+ticks and grouped list that stood here — D2270, "Showing both squadrons, grouped · Clear", picture nfc — are retired by
+his D2654 E8, S2's step U3.)
+
+**The other squadrons, folded (since S2's step U3 — his D2629, D2652 N13 c, N4, N5, D2635, D2654 E8, E9h, D2730 Q1, Q4,
+Q9; drawn `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/s2-21-*`, `u6-*-folded`, `u6-*-edit`):** on every squadron's
+Admin → Users, for everyone who reaches it, a master admin too, each other squadron is one heading at the page's foot,
+after the Archived fold, in the Archived fold's pill look — "▸ 142 · 38 people" ("1 person" for one), its whole live
+count; in the one order, his home first, then by number (Q1); a squadron with nobody live has none. A tap opens its
+live men as short rows, A to Z, with no grey number and no column heads (N4); the Filter's ticks hide rows inside it as
+on the list. The search finds another squadron's man by his callsign only, never his sign-in (Q9), and opens the heading
+holding a match; a press on a heading during a search holds until the search changes; cleared, each heading is again as
+he left it. A man who holds Plan or View of the page's squadron, or is another squadron's master admin, does not stand
+under his home's heading but in "From other squadrons" (below); one opened row a page. **While a search is typed (U4, his D3092–D3095):** every group with
+no match hides — Waiting stays while anyone waits — and where nothing matches one "Nobody matches." stands alone, never
+two; counts stay whole; one matcher decides every group (R5). The heading holding his open row stays open while the row
+is open, but hides with its group when nothing in it matches — the row held, its typing kept, still counted by the
+guard, back on clearing. The Archived fold keeps his choice across a search (a bell landing on a man not archived still
+shuts it, as before). The page's order: Waiting, People, Archived, Outgoing, Incoming, "From other squadrons"
+(with "View only" inside it), then the squadron headings; a rule under Waiting, and a rule above the squadron headings
+only where any group above them shows (never two rules in a row); "People" never folds, the four headings above the
+squadron headings do (below). Pinned by `ui/msq-s2-u4-model.test.ts`, `ui/msq-s2-page.test.tsx`. A heading he folds over a row open in it closes that row as its Cancel does — nothing
+written, no note (E9h). A Plan line's tap about another squadron's live man opens the group he stands in — "From other squadrons" for a Plan
+holder, else his home's heading — his row ringed (Q4, R9, below). The
+Archived fold holds the page's own squadron's men alone. No short row's markup carries an account id.
+**"Edit on 142 →"** (N5): on another squadron's man's opened short row, right of Save · Cancel in the roles fold's link
+look, wrapping under them on a phone only where it does not fit — for whoever may act as an admin of his home squadron
+that day (its own admins, a Plan holder of it, a master admin), a row with no sign-in included. Its press is judged
+first (a row that changed: nothing picked, the row closes, D2730 Q13's note); then judged again whether he is still an
+admin of that squadron and the man still its own (if not, nothing picked, nothing said); then the pick's own door
+(`state/pick.ts pickSquadron` — its refusals and their notes as built; today an unsaved pick in the row is refused,
+which changes with KR, D2825); once it lands, judged once more, then Admin → Users on 142 with his whole row open and
+ringed, the Filter's ticks and the search let go. Pinned by `ui/msq-s2-u3-page.test.tsx`, `ui/msq-s2-u3-edit.test.tsx`,
+`ui/msq-s2-u3-model.test.ts`.
+
+**The groups above the squadron headings — Outgoing, Incoming, "From other squadrons" (his D2641, D2643, D2650, D2652
+N3 b–e, N4, N13 d–e, D2730 Q4, Q6, D3081–D3086; drawn `docs/mock/2026-12-01-msq-s2-u5-questions/`, chat 230's `q57-rec1`,
+`q59-rec`, `q60-rec1`, `q61-rec1`, `s2-08`, `s2-13`, `s2-14`, `s2-23`, `s2-37`; `ui/usersfilter-model.ts`, `ui/UsersPanel.tsx`
+`FoldGroup`, `OthersBlock`, `MovingGroups`):**
+- **The order and the headings.** Top row, Waiting, rule, People, Archived, Outgoing, Incoming, "From other squadrons"
+  and, inside it, "View only", a rule, then the squadron headings. Each of the four headings is the page's heading look
+  holding a plain button — "▾ Outgoing · 3", "▾ Incoming · 1", "▾ From other squadrons · 3", "▸ View only · 1 person"
+  ("people" otherwise) — `aria-expanded`, `data-group="<key>"`, never `data-fold` (`[data-fold]` stays a squadron's fold);
+  its count whole, whatever the Filter hides. Outgoing and Incoming are on the page only while a man stands in them; the
+  block always (its count and "View only" left off when nobody: the grey line "Nobody from another squadron plans or
+  views 149."); each group a container of its own (`acc-outgoing`, `acc-incoming`, `acc-others`), outside People's and the
+  squadron folds'.
+- **Who stands in "From other squadrons".** A live man of another squadron (home known, not archived, not deleted) who
+  holds Plan of the page's squadron, and another squadron's master admin: named rows, A to Z, each his short row wearing
+  his squadron's grey number (he stands outside his heading, N4). A man who holds View of it stands in "View only" —
+  callsign only, A to Z, closed at first, with its own count. A suspended holder stays (D2641, D2311); a holder whose
+  home cannot be read stays on People; a man ended in his Plan or View, archived, deleted or moved to the page's
+  squadron is no longer in it. The heading's count is the named and the "View only" men together. His own row, where he
+  is one of them, wears "you" and opens nowhere. Read through one grant reader and one matcher with every other group (R5).
+- **Outgoing and Incoming.** The squadron's own men only, found by the one posting reader the amber tag reads
+  (`leavewar/sync.ts postingAheadOf`), so a row's tag and its group never disagree: Outgoing holds a man whose posting out
+  is still to come — whatever its outcome, none chosen included — Incoming a man whose post-in is still to come. Each row
+  is his full People row — sign-in or "no sign-in", both dots, the role badge, the amber tag, "you" — and a press opens
+  it there as People's opens, every control kept; an Incoming row opens too; his own row opens nowhere (D3081, D3082,
+  D2730 Q6). By date, soonest first, A to Z within a date (D3083). **One place (D3081):** a man in Outgoing or Incoming is
+  not on People as well — People's rows, its count and "Showing n of m" leave him out, the two groups count him; ALL
+  AVAIL, the Leave War and the schedule count him until his date. **The other squadrons' headings count as of today (his
+  D3128, 3 Dec 26 — built in U6's Pass E):** a man leaving until his posting-out date, one arriving only from his post-in
+  date, as Admin → Squadrons does (D3100) — "149 · 9 people" on 142's page while Heron's post-in to 149 is still to come
+  (it read "10" since U3); the fold still lists every live man. **Opened, it is laid out as that squadron's own page (his
+  D3166, 3 Dec 26 — card 84's A, narrowing D3128's one list; `ui/UsersPanel.tsx SquadronParts`, the model's `parts` —
+  `ui/usersfilter-model.ts partsOf`, the own page's one rule `movingOf`):** where anyone of it is leaving or joining,
+  "People · 8" (the own page's People heading look, inside a group's box), then "▾ Outgoing · 1" over the men leaving and
+  "▾ Incoming · 1" over the men joining (the own page's folding headings — `FoldGroup`, open at first, folded by the
+  page's one fold rule under the keys `<unit>>outgoing` / `<unit>>incoming`, a part holding the open row held open), each
+  heading counting its whole rows, the movers by date; each man leaving or joining wears the very tag his own squadron's
+  page draws for him — "posting out 16 Jul", "posting in 14 Dec" — 8px from the piece before it. With no search each part
+  with anyone in it shows (People always — nothing under "People · 0"; "Nobody matches." where a tick empties one); while a
+  search is typed only a part with a match. Every row stays the fold's own (its place the squadron's, each list
+  `data-unit` the squadron's), so the open row, Escape and a bell's landing (which also opens the part he stands in) read
+  the fold as before. Nobody leaving or joining: one list, no small headings. A squadron whose only live men are still to
+  arrive keeps its heading, "· 0 people", listing them (the builder's call, named for his look). A man of another squadron
+  arriving in or leaving by a move between squadrons is not here yet (Transfer, D3164 — shown once, under the page's own
+  Outgoing or Incoming, when one can exist).
+- **Shown once while searching.** A search finds a man once, in the one place he stands: a man in the block leaves his
+  home heading's matching rows (that heading hides if he was its only match; its count stays whole); a man in Outgoing
+  or Incoming is not on People. A Plan or View holder's row opened under his squadron's heading follows him into the
+  block while the search is typed — his unsaved pick kept, still counted by the guard, no note, nothing closed — and is
+  open under his heading again once the search is cleared (D3084). Where a row opens: People, Outgoing, Incoming, the
+  block, "View only", then the squadron headings — one opened row a page across all of them.
+- **The folds.** Outgoing, Incoming and "From other squadrons" open at first, "View only" closed; opening "View only"
+  holds the block open, and an open row in it likewise. One fold rule, as the squadron headings: his press is kept; a
+  heading he folded opens on a match while a search is typed and folds again on clearing (D3086); his press during a
+  search wins over the match; the heading holding his open row stays open. A heading folded over a changed open row
+  closes the row as Cancel does, nothing written, no note (E9h).
+- **A Filter tick that empties one (D3085).** With no search, a tick that leaves nobody in Outgoing, Incoming or "From
+  other squadrons" keeps its heading, its whole count and "Nobody matches." (a class of its own, never a second
+  `#accNoMatch`); "▸ View only" stays and opens to nothing. While a search is typed a group with no match hides, as every
+  group does.
+- **The first line's gap.** Whichever of People, the Archived fold, Outgoing, Incoming, the block or a squadron's
+  heading stands first under the top row is 18px under it, the gap "Waiting for access" and the page's "Nobody matches."
+  have (D3004, D3006; `ui/postout.css`, drawing check against the approved drawings). A squadron's heading stands first
+  when a search matches only men of other squadrons who hold nothing of the page's ("rav" on 142's page: "▾ 149"); until
+  U5's fix round 1 it stood at its own 12, since U4.
+- **The day a posting lands.** At the page's next draw past midnight the man leaves his group, and the heading goes with
+  its last man: a posting with no outcome (none allowed from his D3164, 3 Dec 26 — [PO-NEED-OUTCOME]) or SANS leaves him on People, an overseas one archives him (the Archived
+  fold), a Delete takes him off, a post-in puts him on People. A row open on him follows him to People, or closes with
+  D2730 Q13's note where the day changed it, or with no note where he is gone; a press on a screen still showing him
+  where he no longer stands is refused with the note, nothing written. People, Outgoing and Incoming are one standing
+  for the page's own man (U5's fix round 2): a row he put away by his search follows the man among them, his typing
+  kept, no note, and so does the open row beside another control's press (Refuse past midnight, nothing redrawn); his
+  standing in the block stays exact (R8a).
+- **The guard's block fact (R8a).** What the open row's judge compares includes the man's standing in the block (named,
+  "View only" or none), beside his place on People: a Save pressed after his Plan was taken, lowered to View or given
+  unseen is refused with the note and writes nothing; and every refused press says the note — a Save, a line press in
+  another squadron's short row, Give access — and closes the row by the one path. A row put away by his own search and
+  found changed on clearing comes back closed, silently, as since U3.
+- **The landing (R9).** A bell tap on a man opens and rings him where he stands now: the block for a Plan holder or
+  master admin, the block and "View only" for a View holder, Outgoing or Incoming, else People, else his home's heading
+  — a tick that hides him let go as D3005 has it. The Plan line's tap lands in the block.
+Pinned by `ui/msq-s2-u5-model.test.ts` and `ui/msq-s2-u5-page.test.tsx`, with the first-line gaps in
+`e2e/users-fit.spec.ts` and the one-door browser test `e2e/onedoor.spec.ts` (Rocky under Incoming after a Restore with a
+later post-in).
+
+**The jumps, Admin's left column and the pinned rows (S2's step U6, 3 Dec 26 — the brief
+`docs/superpowers/briefs/2026-12-02-msq-s2-u6-brief.md` §3 R1–R11, its build report `…/2026-12-03-msq-s2-u6-build-report.md`;
+his D2651, D2652 way A, D3102–D3104, D3161, D3302; `ui/usersfilter-model.ts` (the jumps' model), `ui/UsersJumps.tsx` (the
+one jumps part, two looks), `ui/AdminPage.tsx`, `ui/UsersPanel.tsx`, `ui/postout.css`, `ui/scheduler/15-admin-help.css`,
+`ui/UsersFilter.tsx`, `ui/kbscroll.ts`):**
+- **Which jumps (R1).** One for each of People, Outgoing, Incoming and "From other squadrons" that is on the page, in that
+  order — never "View only", Waiting, the Archived fold or a squadron's heading; each count read from the very group its
+  heading draws (`jumpsOf` — never a second count). The block's jump stands while the block does, its count 0 included.
+  The words: a desktop "People 59", "Outgoing 1", "Incoming 1", "From other squadrons 1" (the heading's own words, the
+  count with no dot); a phone "People", "Outgoing", "Incoming", "Others", the count after the word. No word beyond these.
+- **A desktop (R2, R3 — D3104).** Admin's left column is drawn from one list (`CATS`) and stays under the top bar on every
+  Admin page, scrolling inside itself only where it is taller than the room to the card's foot at the page's end (the
+  window less the bar, 18 and the page's own 138 under the card). The Users entry stands in a card of its own, its button
+  unchanged (class `adm-cat`, its words, `aria-current`); under it the list of jumps — on every Admin page, none lit while
+  another page is open; a jump pressed there opens Users, then runs once Users is shown, never a scroll of a hidden page.
+  **There every jump can be pressed (his D3169, 3 Dec 26 — card 82's A):** a search left typed in Users never greys them on
+  another Admin page; a press puts the search back to nothing, then opens Users at that group (`UsersJumps`' `clearFind`).
+  No list on a phone's width or a phone's first Admin screen. The list has no spoken name (D3161, D3162); the lit jump is
+  marked current.
+- **A phone (R4 — D3302).** Under the search and Filter, above "+ Add a person" (full width, as before): one row of the
+  app's filter chips. Its look is chosen from widths it measures, never the screen's: equal shares; else each as wide as
+  its words with counts; else no counts; else **two rows of two**, counts back where every one fits its half; else one to
+  a row (where half a row cannot hold "Outgoing") — judged again on every draw, on the row's own resize, the window's and a
+  font's load, before the screen is painted. Everything under the top row moves down by the row's 28 and its 8.
+- **A press (R5, R6).** The browser's own smooth scroll to the heading's start (at once with less motion), stopping 8px
+  (G) under what is pinned; a folded group opened first as his own press of its heading would; no row closed, no unsaved
+  change dropped, nothing written, no Undo step. Once the page is at rest (120ms, at most 1.5s) the heading turns white
+  (`--ink` over `--ink-2`) for a second, then fades; the newest press or landing supersedes every older one.
+- **Which jump is lit (R7 — D3103's interim, as he answered it).** Off Users: none. A jump pressed is held lit until his own
+  scroll (a scroll after rest, a wheel during the run) or until its group leaves the page; a tap, a row opened, Filter,
+  the search typed in or a wheel that moves nothing leave it lit. Otherwise the place: the last heading at or above the
+  stopping line, the line sliding down over the page's last screen of travel so the last group lights at the end. A bell's
+  landing holds its group's jump, none under a squadron's heading, the Archived fold or Waiting. Judged again on every draw
+  as well as every scroll; the rows are never drawn again by a scroll, a lit change or the white. **Another squadron
+  picked (his D3222 — card 75's A, D3103):** the hold lets go, so the lit jump is the place's on the new page; and, Users
+  on his screen with no landing come with the pick, the picked squadron's page opens at its top (y 0), "People" lit — the
+  builder's call on the read's note to card 75, shown to him.
+- **While a search is typed (R9).** A jump whose group the search hides goes grey where it stands (still in the keys'
+  reach) and does nothing; none is added or removed, the order and counts unchanged. On another Admin page none is grey
+  (D3169, above).
+- **A row pressed open half under the pinned rows slides just enough that his name shows (his D3222 — card 81's A, the
+  builder's call; `UsersJumps.tsx nameInSight`):** it opens where it stood (F5, below), then, before it is painted, the
+  page comes down by exactly as much as puts his name's top at the pinned foot (a desktop's band, a phone's wrapper + 21);
+  a name already in sight moves nothing; a desktop and a phone alike; never for a landing.
+- **The keys (R10).** Every jump a button, reached by Tab; Enter lands the keys on the heading's fold button (People's
+  heading for People), the next Tab inside that group; a mouse or finger press leaves them where they were.
+- **What stays put (R8 — D3102 on a desktop).** A desktop: the search, Filter and "+ Add a person" row sticks 12 under the
+  bar, its fill 16 above and 12 under it — a 61px band — the hairline only while stuck (one watcher on a 1px mark at the
+  head of the pane's body); nothing at rest moves (D3006's 18px holds). A phone: the search row and the row of jumps
+  stick 10 under the bar, the card's colour edge to edge reaching 6 up under it, at rest stopping on the "‹ USERS" head;
+  the hairline only while stuck. The card clips (`overflow: clip`), so both stick and nothing of the list shows behind,
+  beside or above them at any zoom (D1518 — the sweep, the pinch and the band probe). **What is pinned is counted once,
+  in two parts** — the bar in the root's `scroll-padding-top`, the band as `--pin-band` (measured on every draw and by the
+  part's own resize watcher: 61 on a desktop, 93 for one row, 127 for two, 195 for one to a row at the 375 phone's 200%),
+  which every part of the Users page carries as its scroll margin and the pinned part does not; both set only while
+  Admin → Users is on his screen; every scroll on the page stops under the band, the jumps' stopping line the same line.
+  **The pinned part is never inside the pad (fix round 1, walker D's F1, F2, F5):** with the band in the root's pad the
+  browser took the stuck row for hidden — a key typed into its search moved the page ~38px, Tab onto its controls by
+  hundreds, and its scroll anchoring opened a row pressed half under the band ~300px off (`e2e/msq-s2-u6-band.spec.ts`).
+- **A desktop's "+ Add a person" pressed halfway down puts the page at its top (y 0)** (his D3102), the form 10 under the
+  row, the keys in Callsign; a phone keeps "nearest". **A pointer press on a jump leaves the keys where they were** (R10 —
+  Space then pages down, F4); **a key that scrolls ends the hold wherever the keys stand**, unless the box they stand in
+  (the Filter panel, the left column) scrolls itself (R7, F3).
+- **The Filter panel measures its own room (the coordinator's answer 1 to C2).** Open, it is no taller than the room from
+  its own top to the foot of what he can see (`visualViewport`, the keys up included), less 8 — at rest and stuck, phone
+  and desktop — scrolling inside itself, every tick and "Clear" reachable; the stylesheet's caps stay as the floor. It hangs
+  over the row of jumps as over the list.
+- **The keys' lift stops at the pinned rows (Pass 0 §8 answer 5).** On a phone, the page lift's ceiling is the larger of
+  the visible top and the root's own pad (its `scroll-padding-top` and `--pin-band`, added); a box focused under the pinned rows is brought down to their
+  foot and 8px. Where the root carries no pad — every other page — nothing changes.
+- **His answered leads, built in U6's Pass E:** the Plan line's words (D3097, above); Admin → Squadrons and the other
+  squadrons' headings count as of today, an arriving man tagged in his fold (D3100, D3128 — above); **People empty with
+  no search and no tick (D3099, D3303):** "People · 0" with no line under it, its two column heads kept with nothing under
+  them (the list ends at the heads' own rule) — a tick that empties it keeps "Nobody matches." (D3094); **a search cleared
+  while a row is open (D3098)** brings that open row into view, "nearest", after the draw that put it back — under the
+  pinned rows, nothing moved where it is already in sight (a row followed into the block while searching, D3084, came
+  back in its fold about 1,240px below); **a Save on a row after another admin changed that man while it was open (D3101)**
+  stops with the one note, "<callsign>'s row changed while it was open, so nothing was saved. Open it again.", whatever
+  was pressed meanwhile — the short row holds what he held when it opened (his sign-in, role, on or off, every squadron's
+  line) and compares it at its Save, while still showing the store live.
+- **The builder's calls named for his look** (build report §§2–8): the readings of §3 named there by R; a grey jump in the
+  keys' reach; no hover look on a jump; the list built to `s2-02`'s spacing; three jumps in two rows, the third under the
+  first; one to a row keeping its counts where they fit; the drawing check's 12 differences, each the approved drawing's.
+Pinned by `ui/msq-s2-u6-model.test.ts`, `ui/msq-s2-u6-page.test.tsx`, `ui/msq-s2-u6-d3101.test.tsx`, `ui/kbscroll.test.ts`,
+`ui/msq-users-row.test.tsx` (D3097), `ui/msq-s2-u5-model.test.ts` (D3100, D3128), `ui/msq-s2-u5-page.test.tsx` (D3099); the
+browser tests `e2e/users-fit.spec.ts`, `e2e/onedoor.spec.ts`, `e2e/kbscroll.spec.ts`; the drawing check
+`scripts/drawcheck/specs/msq-s2-u6.mjs`; the sweep `scripts/handpass/pinned-sweep.mjs` (states `users142-top`, `-mid`,
+`-filter`).
+
+**Add a person's "Home squadron" (since 23 Nov 26 — §4 item 7; picture b1-7) — GONE: no box for anyone, a new man joins
+the squadron in view (his D2729 Q1, the guard rail's K2a); its choices' helper went with S2's step U3. As it stood:** first in the form, the squadrons the
+signed-in admin is an admin of (`perms.ts adminOfUnit` — his own, one he holds Plan of, every one for a master admin),
+the page's own first and picked; with one to offer there is nothing to choose, so no box. The squadron picked carries
+through the whole add — his home row and his first stint that squadron's (`state/accounts.ts addPersonAndAccount` →
+`roster-add.ts newHomeProblem`), the post-in in that squadron's war only. Pinned by `ui/msq-users-filter.test.tsx`.
 ## The loading claw (`[TALON-LOADING-CLAW]`, D1591, D1605, 3 Nov 26)
 
 While the app loads, the talon claws scratch in over a plain dark screen: the left claw from its tip to its end, the
@@ -7295,6 +7854,14 @@ blue fade from the top left over the whole card (D1654). *Was, 26 Sep 26: one li
 **Viper** (JKB · Pilot · CAT C).", "an admin will answer it".*);
 **Switched off** (`#accessOff`). Each has Sign out (`#accOut`, through `ui/logout.ts`). Each, and the sign-in, carries the
 failed-save band across its top while a save has failed, the screen moved down under it (D1657 — §The failed-save warning).
+**The sign-in waits for the last save (since 22 Nov 26 — batch 1's second half §8, step G; D2205, D2322; pictures 10, f6a,
+f6b):** Sign in pressed while a change on the page has not landed (waiting or still on its way — `storage/savewait.ts
+saveSettling`) is held — the button "Signing in…", disabled at the app's .42, and one small grey line under it (`#lheld`),
+"Waiting for the last change on this page to save.", or, once a save was refused, "The last change has not saved yet —
+check the connection. Sign in waits until it saves."; a wrong name or password is said at once, never held. When it lands:
+a sign-out's owed reload runs first (`ui/logout.ts`) and the card after it shows his typed name kept (this tab only,
+ten minutes, never the password — `ui/signinhold.ts`), the password empty, and under the name (`#lkept`) "Saved. Press
+Sign in again." — the same on this page should the reload be held back; with no reload owed he is signed in by himself.
 Above the phone width the column is centred only while it fits, so a screen taller than the window starts at its top and
 every part can be scrolled to (`.login-wrap{margin-block:auto}`, 5 Nov 26). **A person waiting sees the waiting screen
 and nothing else of the app (D2239, replacing D215, D221 and D213):** a person signed in without access — on no list,
@@ -8211,7 +8778,9 @@ The Inputs / SANS redesign, plan §3.4. `ui/DaysWindow.tsx`, on the windows shel
     2031 yet."; two holes joined by "or"), no year button is offered, and each run has its own: "Add a period for 1 Apr
     – 31 Dec…", which opens the Leave War's own New-period sheet with those dates picked.
 - **The holiday form (`HolidayForm` — D641, D652).** A window on the shell, at the left on a desktop, the bottom panel
-  on a phone. "Add a holiday": Kind — Public holiday (lit) / Off day; Name (40 letters at most; empty, the box shows
+  on a phone. "Add a holiday": Kind — Public holiday (lit) / Off day, with a quiet line at the Kind label's right, "Off days
+  stay each squadron's own" (his D2190 point 2, the drawing b1-8 — on the label's own row, so the window grows no taller;
+  12px grey; it describes the group, whose name stays "Kind"; built by the night fix job, 23 Nov 26); Name (40 letters at most; empty, the box shows
   the word it will be saved under) with "On grid" beside it (its short form — capitals as typed, three at most);
   **Dates — the Leave War's own range calendar (D671, 8 Oct 26: "use the same calendar interface and logic for
   selecting start and end date"), `leavewar/ui/RangePicker` itself, not two date boxes:** one tap is one day, a second
@@ -8230,8 +8799,9 @@ The Inputs / SANS redesign, plan §3.4. `ui/DaysWindow.tsx`, on the windows shel
     taken away on the Leave War meanwhile. Any edit takes the line down.
   - Every box carries 16px text.
 - **A holiday on a date no leave period covers WAITS.** Refused for that reason (and only that one), the form keeps
-  what he typed and shows, under the red line, an amber box: "It is kept here, and saved by itself as soon as a leave
-  period covers it." with ONE button for that date — "Create the 2031 leave period" where no period reaches the year,
+  what he typed and shows, under the red line, an amber box: "It is kept only while this window stays open, and saved by
+  itself as soon as a leave period covers it." (his D2900, settling D2837's words: the holiday is held only by its open
+  form) with ONE button for that date — "Create the 2031 leave period" where no period reaches the year,
   else "Add a leave period for 1 Apr – 31 Dec…" (the run its first day sits in). The moment any period holds its first
   day the holiday is saved and the form closes. If that period ends before its last day, the store's sentence shows
   and nothing is saved. An edit, Cancel or ✕ ends the wait.
@@ -12128,7 +12698,7 @@ what did not happen in bold ("Not swapped"), why quieter, then **Answer OIL** so
 it was the app's cyan under D840's drawing) and **OK** quiet — still one line (D840). One body for both: `SaveStatus.tsx
 SplitWords`.
 **One design across the whole app (his direction D1663, 5 Nov 26):** the band wears the strip wherever it is drawn — the places below. The app's other "not saved" words (refusals of one change, not a failed save: a Leave War figure box, the grades window, the schedule's refused change, a document too big to store) take one matching look of their own, apart from the band's — pictured and drawn for him first (D1665, filed as [NOTSAVED-REFUSAL-LOOK]). **Their first words (his D1667, 5 Nov 26):** a refusal of one change opens with the bold word "Blocked:" and the rest after the colon, never "Not saved" (the band's alone) nor "Refused" (a leave bid or access request turned down); a document too big to store keeps its own words. **Their look (his D1668, 6 Nov 26):** the app's plain grey note, only the "no entry" sign in red and "Blocked:" in bold white — never a red box, which means a change kept that clashes; on the Balances page the other refusals ("Type a whole number…") stay red tags beside a grey "Blocked" one, as he was told. Built 6 Nov 26: the passing note's `blocked` kind (`ui/toast.ts`, its lead the words up to the first colon; `ui/scheduler/28-blocked.css`) and the Leave War's tag (`leavewar/ui/balances.css .bp-blocked`, `BalancesPage.tsx ErrWords`); the schedule's refusal that carries its own reason is grey "Blocked:" too — "Blocked: <reason>. Nothing was saved…" (his D1669, 7 Nov 26; `ui/inputedit.tsx reasonRefusal`); the Leave War's grey tag hangs from its own box's left edge on a phone as on a desktop (his D1670, 7 Nov 26 — the drawing's phone tag, laid over a nudged red tag, not kept).
-**Seen on purpose: `?savefail` (his D1666, 5 Nov 26):** a tab opened with `?savefail` on the address refuses every save (`storage/boot.ts chooseBackend` — reading still works), so the band, its Retry and the pass's "Not sent yet" can be looked at on a real phone; without it nothing changes. Pinned by `storage/boot.test.ts`.
+**Seen on purpose: `?savefail` (his D1666, 5 Nov 26):** a tab opened with `?savefail` on the address refuses every save (`storage/boot.ts chooseBackend` — reading still works), so the band, its Retry and the pass's "Not sent yet" can be looked at on a real phone; without it nothing changes. Pinned by `storage/boot.test.ts`. **It refuses a person's saves, never the app's own start (`[SAVEFAIL-SWITCH-SIGNIN]`, 5 Dec 26):** the refusal begins only once what the boot itself queued has been sent (`storage/boot.ts armSaveFail`, handed the saver by `main.tsx`) — on a browser that had never opened the app the boot's first write was refused, the saver read "failed" before anyone signed in, and the sign-in, which waits for a save still waiting (D2205 M2), was held for good. As it stands, and put to him: after a refused change, signing out and in again on the SAME page is still held by D2205 M2, with its "not saved yet" line, since under the switch that save never lands — opening the link again starts clean. Pinned by `src/savefail-signin.test.tsx` (the real boot, then the sign-in card) and `storage/savefail-arm.test.ts`.
 **Under a failed save the pass says it is not sent (D1664, 5 Nov 26):** on the screen after asking for access, while the band is up, the "Waiting for an admin" mark and the first step read "Not sent yet" in the band's amber; once the save lands the pass's approved look is back by itself.
 **Also where there is no top bar (owner D1657, 5 Nov 26 — `[GUEST-SAVE-WARNING]`):** the sign-in screen and the access
 screens (asking for access, waiting, suspended) carry the band across the top of the screen (`SaveBand screen`,
@@ -12504,7 +13074,8 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   A line the rules refuse says why, in red, under its dates; one drawn from a state since changed says what happened
   ("Already refused by Hex", "Moved to Thu 29 Jan", "No longer there" — B8). Approve all approves exactly what the list
   shows: one tap arms it ("Approve 13 — tap again"), anything that changes what the list shows disarms it.
-- **New (D1231's reading):** the moment he OPENS the tab is stored (`state/apprseen.ts`); "New N" shows the requests
+- **New (D1231's reading):** the moment he OPENS the tab is stored (`state/apprseen.ts`) — one per squadron, for the war
+  the page shows, so 142's visit leaves 149's requests "New" (batch 1's second half §3 item 7, R2); "New N" shows the requests
   placed since the previous moment and, under them, "Also since you last looked · nothing to decide" — a member's
   withdrawn pending bid ("Bid withdrawn by Cinch", its box struck through) and leave filed on the Inputs page ("Filed on
   the Inputs page · approved") — each with its dates as a link (`sync.ts alsoSince`). The dots go when he leaves.

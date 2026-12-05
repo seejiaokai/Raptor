@@ -1133,7 +1133,8 @@ export function BidPicker({
           {blockedFor && blockedFor(poOutcome) && <PostWarn testid="po-blocked">{blockedFor(poOutcome)}</PostWarn>}
           <div className="po-foot">
             {/* A DELETE ASKS TWICE (D287 (3)) — its second ask a card hanging from this button (owner D1628, 4 Nov 26), in
-                place of the button's own "Tap again to delete"; pressed again while it is up, the question stays.
+                place of the button's own "Tap again to delete"; pressed again while it is up, the card goes as its Cancel (a
+                press off it — his D3225), save the second half of the double-click that raised it, which leaves it up.
                 THE APP'S BLUE MAIN BUTTON (D2653 b), in the posting button's own size and place: his 18 Aug 26 direction of
                 a muted grey chip was given when it sat among the bid buttons, and is set aside for this sheet. */}
             <button
@@ -1151,7 +1152,7 @@ export function BidPicker({
             </button>
           </div>
           {delArmed && (
-            <AskCard at={poBtn.current} testid="po-delete-ask" label={`Delete ${callsign}?`} question={`Delete ${callsign}?`}
+            <AskCard at={poBtn.current} onCancel={() => setDelArmed(false)} testid="po-delete-ask" label={`Delete ${callsign}?`} question={`Delete ${callsign}?`}
               sub={outcomeLine('delete', poDate, !!hasAccount)}
               onEscape={() => setDelArmed(false)}>
               {/* the Leave War's Delete look, a dashed grey edge, never red (his D2732 Q4, D332) — on the Leave War's
@@ -1286,7 +1287,7 @@ export function RaptorSheet({
      pointer to the Inputs page and loses leave's word. */
   const leave = !creditShown && LEAVE_TYPES.some(t => t.type === code.replace(/\*/g, ''))
   return (
-    <Sheet testid="raptor-sheet" label={creditShown ? 'OIL the app credited' : 'Leave filed on the Inputs page'} onClose={onClose}>
+    <Sheet testid="raptor-sheet" label={creditShown ? 'OIL the app credited' : 'Leave filed on the Inputs page'} onClose={onClose} showOnly>
       <div className="bidsheet-hd">
         <span className="who">{callsign}</span>
         <span className="dt when">{dayLabel(date)}</span>
@@ -1390,7 +1391,7 @@ export function AwardSheet({
   onClose: () => void
 }) {
   return (
-    <Sheet testid="award-sheet" label="Your OIL award" onClose={onClose}>
+    <Sheet testid="award-sheet" label="Your OIL award" onClose={onClose} showOnly>
       <div className="bidsheet-hd">
         <span className="who">{callsign}</span>
         <span className="dt when">{dayLabel(date)}</span>
@@ -1504,9 +1505,9 @@ export function PostOutSheet({
           /* a chip tapped while the date asks is "not that after all": the date goes back to the one that stands */
           if (askDate !== null) { setAskDate(null); return }
           if (o === 'delete') { setDelArm(true); return }
-          /* the armed Delete tapped again is "not that after all" — back to the posting as it stands, never a change to
-             "nothing else" (the chips' un-choose would otherwise commit 'none' behind his back) */
-          if (delArm) { setDelArm(false); if (o === 'none') return }
+          /* another chip tapped while Delete is armed is "not that after all, this one": the armed Delete goes and the chip
+             tapped is saved (a lit chip tapped sends nothing — his D3164 — so the armed Delete is left by its card's Cancel) */
+          if (delArm) setDelArm(false)
           setErr(onChange(poFrom, o) || '')
         }} />}
       <PostField label="PO from">
@@ -1535,7 +1536,7 @@ export function PostOutSheet({
           deletes him at once "Delete Hex now?" — Delete deletes, Cancel puts the chip or the date back as it was (a chip
           tapped still does too). In place of the row button "Tap again to delete Hex". */}
       {armed && (
-        <AskCard testid="postout-delete-ask"
+        <AskCard testid="postout-delete-ask" onCancel={() => { setDelArm(false); setAskDate(null) }}
           at={document.querySelector<HTMLElement>(askDate !== null ? '[data-testid="postout-date"]' : '[data-testid="postout-delete"]')}
           label={askDate !== null ? `Delete ${callsign} now?` : `Delete ${callsign}?`}
           question={askDate !== null ? `Delete ${callsign} now?` : `Delete ${callsign}?`}

@@ -1,0 +1,65 @@
+a282 lot2-savefail v1 · lot L2-savefail · base http://localhost:4749 · dist D:/wt/a282-dist-7897f97c8 · out C:\Users\User\projects\Raptor\.claude\worktrees\plan-banner-241-479b24\raptor-port\docs\img\handpass\2026-12-05-msq-b1-rest-282\r1\L2-savefail · 2026-12-04T21:22:23.743Z
+  [PASS] C16d the card shows no "Not saved" band before anyone has done anything (D1666: the switch is for seeing a person's refused save) :: {"band":null}
+  signed in ad 
+  [PASS] C16d the first sign-in completes — never left at "Signing in…", no line under the button (D1666: "can be seen on his own iPhone" — he must get in) :: {"ok":true,"ms":1121,"card":{"card":false,"button":null,"disabled":null,"held":null,"err":null,"inApp":true}}
+  [RECORD] C16d RECORD (reading (e), the reading's case — shown to him; the other side C17, a person's change refused): once in, with no change made, 30 s idle and four pages — did the band ever appear by itself :: {"appeared":false,"first":[]}
+  [PASS] C16p the card shows no "Not saved" band before anyone has done anything (D1666: the switch is for seeing a person's refused save) :: {"band":null}
+  signed in ad 
+  [PASS] C16p the first sign-in completes — never left at "Signing in…", no line under the button (D1666: "can be seen on his own iPhone" — he must get in) :: {"ok":true,"ms":1127,"card":{"card":false,"button":null,"disabled":null,"held":null,"err":null,"inApp":true}}
+  [RECORD] C16p RECORD (reading (e), the reading's case — shown to him; the other side C17, a person's change refused): once in, with no change made, 30 s idle and four pages — did the band ever appear by itself :: {"appeared":false,"first":[]}
+  signed in ad 
+  [PASS] C17 the top bar reads "Not saved — keep this page open" with Retry (D1666; the failed-save contract) :: {"band":"Not saved — keep this page openRetry"}
+  [PASS] C17 Retry is refused again while the switch is on: the band stays (D1666's recorded reading) :: {"band":"Not saved — keep this page openRetry"}
+  [PASS] C17 the band stands on every page :: {"viewsched":"Not saved — keep this page openRetry","inputs":"Not saved — keep this page openRetry","leavewar":"Not saved — keep this page openRetry"}
+  DIALOG beforeunload: 
+  signed in ad 
+  [PASS] C17 after the reload the refused change is gone (Osprey a member), the sign-in works at once (D1666: "reading what is saved still works") :: {"r":{"ok":true,"ms":1058,"card":{"card":false,"button":null,"disabled":null,"held":null,"err":null,"inApp":true}},"os":"Ospreyus9 · Member · Pilot · CAT AMemberSign-in (defence mail)RoleMemberAdminMaster admin142NoneViewPlanPlan is for admins only.149Home squadronWhat each role allowsView and Plan give access to another squadron.MemberAdminViewPlanMaster adminEdit Schedule—✓—✓✓View-only Schedread
+  signed in ad 
+  signed in ad 
+  [PASS] C18 the change kept before is there; the sign-in at once :: {"r":{"ok":true,"ms":1062,"card":{"card":false,"button":null,"disabled":null,"held":null,"err":null,"inApp":true}},"kept":true}
+  [PASS] C18 a change under the switch: the band and Retry, as C17 :: {"band":"Not saved — keep this page openRetry"}
+  DIALOG beforeunload: 
+  signed in nobody2@mail (no app or access card seen)
+  [PASS] C19b (opened before) the pass reads "Not sent yet", never "Waiting for an admin" (D1657/D1664) :: {"pass":"Not sent yetNobodytwoInitialsNTSeatWSOCATOCU!Not sent yetAn admin approvesYou're on the scheduleSign outSigned in as nobody2@mail"}
+  signed in nobody@mail (no app or access card seen)
+  [PASS] C19 the pass reads "Not sent yet" (never "Waiting for an admin" / "Request sent"), with the band and Retry on that screen :: {"pass":"Not sent yetNobodyInitialsNBSeatWSOCATOCU!Not sent yetAn admin approvesYou're on the scheduleSign outSigned in as nobody@mail","band":"Not saved — keep this page openRetry"}
+  [PASS] C19 Retry (twice) changes nothing: still "Not sent yet" :: {"pass2":"Not sent yetNobodyInitialsNBSeatWSOCATOCU!Not sent yetAn admin approvesYou're on the scheduleSign outSigned in as nobody@mail"}
+  signed in ad9 
+  [PASS] C19 in a plain window: nobody is waiting for access and Kestrel's bell is dark (D1666: "nobody else is touched") :: {"none":{"noWaiting":"Nobody is waiting for access.","waiting":false},"lit":false}
+  signed in ad 
+  signed in ad 
+  [PASS] C20 (a) signed in, nothing changed, signed out: the second sign-in goes straight through :: {"ok":true,"ms":1121,"card":{"card":false,"button":null,"disabled":null,"held":null,"err":null,"inApp":true}}
+  [RECORD] C20 (b) RECORD (D2205 M2: "a sign-in … whose last person's save is still waiting is held until that save lands"; under the switch it never lands — the reading's case, shown to him): the card, its button and the line under it, and the band :: {"beforePress":{"c0":{"card":true,"button":"Sign in","disabled":false,"held":null,"err":null,"inApp":false},"b0":"Not saved — keep this page openRetry"},"afterPress":{"c1":{"card":true,"button":"Signing in…","disabled":true,"held":"The last change has not saved yet — check the connection. Sign in waits until it saves.","err":null,"inApp":false},"b1":"Not saved — keep this page openRetry | The last
+  [PASS] C20 (b) Ranger is not let in while Saber's save waits (D2205 M2) :: {"card":true,"button":"Signing in…","disabled":true,"held":"The last change has not saved yet — check the connection. Sign in waits until it saves.","err":null,"inApp":false}
+  DIALOG beforeunload: 
+  signed in us 
+  [PASS] C20 opening the link again gets him back in :: {"ok":true,"ms":1056,"card":{"card":false,"button":null,"disabled":null,"held":null,"err":null,"inApp":true}}
+  signed in ad 
+  signed in ad 
+  signed in us 
+  signed in plainreq@mail (no app or access card seen)
+  [PASS] C21 the plain address: no band at any moment; the change kept after a reload; sign-out and sign-in immediate; the pass "Waiting for an admin" (D1666: "without it the app saves as always") :: {"r":{"ok":true,"ms":1201,"card":{"card":false,"button":null,"disabled":null,"held":null,"err":null,"inApp":true}},"r2":{"ok":true,"ms":1121,"card":{"card":false,"button":null,"disabled":null,"held":null,"err":null,"inApp":true}},"r3":{"ok":true,"ms":998,"card":{"card":false,"button":null,"disabled":null,"held":null,"err":null,"inApp":true}},"kept":true,"band":[],"pass":"Waiting for an adminPlainr
+  signed in ad 
+  signed in ad 
+  signed in ad 
+  signed in ad 
+  [RECORD] C21 RECORD (Fable 16: "?savefailx" and "?nosavefail" must save; "?savefail=1" and "?x=1&savefail" must refuse): the band after one change at each address :: {"?savefailx":null,"?nosavefail":null,"?savefail=1":"Not saved — keep this page openRetry","?x=1&savefail":"Not saved — keep this page openRetry"}
+  [PASS] C21 the near misses that are not the switch save as plain :: {"?savefailx":null,"?nosavefail":null,"?savefail=1":"Not saved — keep this page openRetry","?x=1&savefail":"Not saved — keep this page openRetry"}
+  [PASS] C22 a sign-in pressed the instant the card appears (fresh profile, the switch on) does not hang at "Signing in…" :: {"card":false,"button":null,"disabled":null,"held":null,"err":null,"inApp":true}
+  signed in ad 
+  signed in ad 
+  press: not drawn #accAddOpen
+  signed in ad 
+  [PASS] C23 the switch tab refuses (band); the plain tab saves and keeps after a reload (D1666: "in the one tab opened with it") :: {"bf":"Not saved — keep this page openRetry","bp":null,"kept":["Plaintwo","Seedone"]}
+  [RECORD] C23 RECORD: whether the switch tab's refused person shows in the plain tab after its reload (expected not) :: {"kept":["Plaintwo","Seedone"]}
+  signed in ad9 
+  signed in ad 
+  [RECORD] C24 RECORD: under the switch, does a Show press, and Mark all read, bring the band :: {"afterShow":"Not saved — keep this page openRetry","afterMark":"Not saved — keep this page openRetry","lines":[["Hunter / Sat 5 Dec / Given Plan of 149 · Kestrel",true]]}
+  DIALOG beforeunload: 
+  signed in ad 
+  [RECORD] C24 RECORD: after a reload — the lines unread again? the 149 switch back as saved? :: {"show":[["142",true],["149",false]],"lines":[]}
+  signed in ad9 
+  [RECORD] C25 RECORD: under the switch, does the screen claim "can sign in now" for a save that was refused; the band :: {"notes":["Merlin can sign in now"],"band":"Not saved — keep this page openRetry"}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+L2-savefail: 22 PASS · 0 FAIL · 8 RECORD · 0 NOT WALKED

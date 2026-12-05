@@ -341,6 +341,28 @@ his month through the admin's own "Open for bidding" window, then switches to th
 Board open, the page's own Undo (`#undoBtn`) still counts as visible though the board's bar covers it; a script that
 presses it lands its click on whatever lies on top, so desktop and phone "differed" where the app did not. On the board
 press its own pair, `#sbUndo` / `#sbRedo`, and any control under `#schedBoard`.
+**A tap the test browser makes no click of (4 Dec 26, chat 272 — `docs/handpass/2026-12-05-msq-s2-u6d.md` §9):** on a
+busy PC (another chat's full check running, or several walks at once) Chromium's phone emulation sometimes sends a
+tap's down and up to the button and no click after them. A walk that ran green five rounds then failed two checks
+right after a fix, and the fix was not the cause: the build before it failed the same way, 4 runs in 6, with six
+copies of the case running at once. Before such a FAIL is a finding, hear the tap on the window (capture, added after
+the app's own listeners there; and once more as the event leaves the page) and read three things — did a `click`
+come, was anything stopped (`cancelBubble`), was any default refused: a tap with no click, nothing stopped and
+nothing refused is the test browser's, written NOT WALKED with what was sent and run again on a quiet PC
+(`scripts/handpass/n256/must-walk.mjs`, M5s (b')). And reproduce it on the build BEFORE the change, under the same
+load, before the change is blamed. A fixed wait is not the cure — the case failed with 900 ms, with a wait for
+every scroller to rest, and passed with no wait at all on a quiet PC. (Met again 4 Dec 26, chat 276, `must-r8`: the
+same case, in the whole run, with the checks lock held and no other check running; run alone it passed, 9 of 9 — so
+"a quiet PC" is not the whole of it: the whole run's own load may be enough. Run the case alone before blaming a change.)
+**The note recorder skips a sentence said twice (4 Dec 26, chat 276 — the same sheet's §9):** the walk library's
+recorder of passing notes (`window.__notes`, `scripts/handpass/isr-A-lib.mjs session`) adds a note only when it differs
+from the last one it holds. A step that makes the app say the SAME sentence again — a second refusal with the same
+words — reads as "nothing said", and a check on it fails though the app spoke. Before such a step, push a marker into
+`window.__notes` and read what came after it (`scripts/handpass/n260/gaps-cards.mjs`, F37r2).
+**A note watcher polls the note box by its id (1 Dec 26, chat 232 — `[MSQ-S2-U5-LEADS]` point 14):** the app makes the
+passing note's box, `#toastEl`, only at its first note (`src/ui/toast.ts`), so a watcher attached only to a box already
+there attached to nothing and saw no note (U5's fault 2, a false positive). Look the box up by id at every read, as
+the library's recorder does.
 
 ## 8. When nothing on screen should change
 

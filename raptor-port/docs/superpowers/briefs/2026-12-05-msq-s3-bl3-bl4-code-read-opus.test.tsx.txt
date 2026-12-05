@@ -1,0 +1,63 @@
+// @vitest-environment jsdom
+/* The fresh blind Opus read of BL3 + BL4 (5 Dec 26) — two findings written as tests that should FAIL on 2002a7f94.
+   NOT RUN by the reader (the reader's shell was refused mid-read); to run, copy beside
+   raptor-port/src/ui/msq-s3-reports.test.tsx and `npx vitest run <file>`.
+   F1 — a master admin's bell lit with the report already on screen, and its tap cannot put it out.
+   F2 — the OIL list's held sign-off box reads "Hunter" where the box behind it reads "Hunter · 142". */
+import { describe, it, expect, afterEach } from 'vitest'
+import { render, act, cleanup } from '@testing-library/react'
+import { withThird, signInAs, signOut, PID } from '../test-support/msq-world'
+import { App } from './App'
+import { UNIT } from '../engine/unitview'
+import { PEOPLE } from '../engine/people'
+import { signWords } from '../engine/publish'
+import { notify } from '../state/store'
+import { pickSquadron } from '../state/pick'
+import { setPage } from '../state/view'
+import { setDrawer } from './pops'
+import { bellTap } from './topstate'
+import { fileReport, bugAlert } from '../state/reports'
+import { holdSaid } from './oilsign'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+let page: ReturnType<typeof render> | null = null
+afterEach(() => { if (page) { page.unmount(); page = null } cleanup(); setDrawer(false); signOut() })
+const settle = async () => { await act(async () => { await Promise.resolve(); await Promise.resolve() }) }
+async function app(who: 'hunter' | 'saber') { signInAs(who); page = render(<App />); await settle() }
+async function go(p: string) { await act(async () => { setPage(p as any); notify() }); await settle() }
+async function pick(u: string) { await act(async () => { await pickSquadron(u); notify() }); await settle() }
+
+describe('F1 — the bell and the list on screen', () => {
+  it('Saber, on Help, sends a report: his bell does not light for the report he is looking at', async () => {
+    await app('saber')
+    await go('help')
+    expect(bugAlert(), 'the premise: nothing new').toBe(false)
+    let r: any
+    await act(async () => { r = fileReport('Quals', 'The CAT column is cut off'); notify() })
+    await settle()
+    expect(r, 'filed').not.toBeNull()
+    expect(document.querySelector(`#bugList [data-bugid="${r.id}"]`), 'the report is on his screen').not.toBeNull()
+    expect(bugAlert(), 'lit for a report already on screen (and his own)').toBe(false)   // FAILS on 2002a7f94: true
+  })
+  it('…and whatever lit it, a tap on the bell while the list is on screen puts it out', async () => {
+    await app('saber')
+    await go('help')
+    await act(async () => { fileReport('Quals', 'The CAT column is cut off'); notify() })
+    await settle()
+    await act(async () => { bellTap(); }); await settle()
+    expect(bugAlert(), 'the tap only toasts "1 new bug report" and the bell stays lit').toBe(false)   // FAILS: true
+  })
+})
+
+describe('F2 — the OIL list\'s held box reads the name as the sign-off box does', () => {
+  it('Hunter (Plan of 149) picks his name in 149\'s PLANNED BY: the held box says "Hunter · 142"', async () => {
+    ;(PEOPLE as any)[PID.hunter].quals = { ...((PEOPLE as any)[PID.hunter].quals || {}), sched: true }
+    await app('hunter')
+    await pick('u149')
+    await go('editsched')
+    expect(UNIT).toBe('u149')
+    expect(signWords(PID.hunter, 2), 'the box\'s words (premise)').toBe('Hunter · 142')
+    expect(holdSaid({ di: 2, role: 'plan', who: PID.hunter } as any).cs).toBe('Hunter · 142')   // FAILS: 'Hunter'
+  })
+})

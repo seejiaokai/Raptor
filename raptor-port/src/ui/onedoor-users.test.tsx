@@ -39,7 +39,9 @@ const users = async () => { await signInAs('ad', 'a'); await act(async () => { s
 const dot = (kind: 'signin' | 'roster', pid: string) => $(`[data-testid="dot-${kind}-${pid}"]`)?.getAttribute('aria-label')
 /* the dot's COLOUR too, not only its words (the break tests, 27 Sep 26: a Roster dot drawn green on an archived man passed) */
 const dotColour = (kind: 'signin' | 'roster', pid: string) => $(`[data-testid="dot-${kind}-${pid}"] i`)?.className
-const buttons = () => $$('[data-editing] .acc-acts button, [data-restoring] .acc-acts button').map(b => b.textContent)
+/* the row's own buttons — the editor's foot row; the squadron lines' None · View · Plan (his D2303, design B) are read by
+   msq-users-row.test.tsx */
+const buttons = () => $$('[data-editing] > .acc-acts button, [data-restoring] > .acc-acts button').map(b => b.textContent)
 
 const mem: Record<string, string> = {}
 const toasts: string[] = []
@@ -89,13 +91,18 @@ describe('D309 / D310 — every person, one row, two dots', () => {
     expect($('.od-head .adm-sub').textContent).toBe(`People · ${roster.length}`)
   })
 
-  it('the search finds a callsign or a sign-in; the Archived group opens while it holds a match', async () => {
+  /* (re-pointed at U4 — his D3092–D3095 of 30 Nov 26, D3093 above all: while a search is typed the Archived fold shows
+     only when an archived man matches, open on him, and People, with no match, hides with its heading and its "Nobody
+     matches." (D2647). So "outlaw", which finds only Casper, archived, shows the Archived fold alone — no "Nobody
+     matches." anywhere, for something does match. U4's brief had held this test unchanged (F2); his answers reversed
+     that.) */
+  it('the search finds a callsign or a sign-in; the Archived group opens while it holds a match — and alone, People hidden, no "Nobody matches."', async () => {
     P('casper').archived = true; indexCallsigns()
     await users()
     await type($('#accFind') as HTMLInputElement, 'hex')
     expect($$('#accList [data-person]').map(r => r.dataset.person)).toEqual(['rocky'])
     await type($('#accFind') as HTMLInputElement, 'outlaw')
-    expect($('#accNoMatch').textContent).toBe('Nobody matches.')
+    expect({ nobody: $('#accNoMatch'), people: $('.od-head') }, 'People hidden, and no "Nobody matches.": the Archived fold matches').toEqual({ nobody: null, people: null })
     expect($('#accArchList [data-person="casper"]'), 'an archived match opens the group').toBeTruthy()
   })
 
@@ -280,6 +287,8 @@ describe('D309 / D308 — Give access · Refuse; the post-in date on every door 
 
   it('Add a person asks the post-in date, opening on today', async () => {
     await users()
+    /* the form opens under the page's top row on "+ Add a person" (the guard rail's K2a — D2652 N13 i, D2729 Q10) */
+    await click($('#accAddOpen'))
     expect(boxValue($('#accAddPostIn'))).toBe(effectiveToday())
     expect($('#accAddNote').textContent).toBe('Makes his Quals row, and his sign-in if you give one. The Leave War counts him from the post-in date.')
   })

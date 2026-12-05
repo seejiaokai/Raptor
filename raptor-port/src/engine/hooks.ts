@@ -122,6 +122,15 @@ export const HOOKS = {
      command — one step, all or nothing (round 1, Fable F11 / Astra 6), with no import from state/ into the war. Unset
      (a headless run with no war wired), nothing is written. */
   warPostIn: (_txn: any, _id: string, _date: string): void => {},
+  /* THE BELL JOINS ANOTHER STORE'S COMMAND (batch 1's second half, plan §7 item 6 — a man told his own account changed,
+     state/acctlines.ts tellAccess): the bell's lines are the scheduler store's records, so a settings or people command
+     that owes one enlists that store in the same command, its starting point brought up to memory first (state/
+     sched-commit.ts installs it — resyncBeforeEnlist; enlisting twice is harmless). Unset (a headless run with no
+     scheduler store), the line is memory only, as every unsaved line is. */
+  bellEnlist: (_txn: any): void => {},
+  /* …and, its lines written, the scheduler store's own apply-end (the baseline moved to the live bell, as every command that
+     enlisted it ends — state/sched-commit.ts schedApplyEnd; idempotent) */
+  bellEnd: (): void => {},
   isPhone: (): boolean => false,
   editMode: (): boolean => false,
   /* who is making this edit, for the edit log (editlog.ts). It arrives as a
@@ -255,15 +264,22 @@ type SettingsGroupHook = (name: string, fn: () => void) => void
 let SETTINGS_GROUP_HOOK: SettingsGroupHook | null = null
 export function setSettingsGroupHook(fn: SettingsGroupHook | null) { SETTINGS_GROUP_HOOK = fn }
 export const store = {
-  group(name: string, fn: () => void) { if (SETTINGS_GROUP_HOOK) SETTINGS_GROUP_HOOK(name, fn); else fn() },
-  get(k: any, d: any) {
+  group(name0: string, fn: () => void) { const name = String(name0); if (SETTINGS_GROUP_HOOK) SETTINGS_GROUP_HOOK(name, fn); else fn() },
+  get(k0: any, d: any) {
     try {
+      const k = String(k0)
       const v = storeBackend.impl ? storeBackend.impl.getItem('sqn142_' + storedKey(k)) : null
       return v == null ? d : JSON.parse(v)
     } catch (e) { return d }
   },
-  set(k: any, v: any) {
-    if (SETTINGS_WRITE_HOOK) SETTINGS_WRITE_HOOK(k, v, rawStoreSet)
+  /* THE KEY IS TURNED INTO A STRING ONCE, HERE (U2 fix round 12, R11-3 — Fable's 2). The hook read the key's name to
+     judge the write and the raw writer read it again to store it: a key OBJECT whose toString() answered a harmless
+     name first and `account:<id>` after was judged under one and stored under the other — a sign-in, or a right,
+     written bare with no command. The hook is handed the string, and a raw writer pinned to it: whatever key the hook
+     passes back, the row is stored under the name it was judged by. (`get` and `group` read theirs once too.) */
+  set(k0: any, v: any) {
+    const k = String(k0)
+    if (SETTINGS_WRITE_HOOK) SETTINGS_WRITE_HOOK(k, v, (_k: any, v2: any) => rawStoreSet(k, v2))
     else rawStoreSet(k, v)
   },
   /* every stored key that starts with `prefix`, without the store's own prefix — the rows of a record kept one row per

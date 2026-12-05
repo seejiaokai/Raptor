@@ -49,5 +49,109 @@ let beforeLogout = null
 export function onBeforeTrackerLogout(f) { beforeLogout = f }
 export async function trackerMayLogOut(show) {
   if (!beforeLogout) return true
-  try { return (await beforeLogout(show)) !== false } catch (_) { return true }
+  try { return (await standing(Promise.resolve(beforeLogout(show)))) !== false } catch (_) { return true }
 }
+/* THE QUESTION STANDING (step KR-2 — the plan docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md §5 step 4): the
+   sign-out's or a door's unsaved-edits question while it is asked, kept until it has settled WHOLE — its own clean-up after
+   the answer included (core.js clears `switchAsking` in a `finally`) — so a door pressed while it stands can wait for it to
+   be gone before asking its own (trackerSwitchAskAtDoor, below). Only kept: nothing that asks changes. */
+/** @type {Promise<unknown> | null} */
+let asked = null
+/** @template T @param {Promise<T>} p @returns {Promise<T>} */
+function standing(p) {
+  asked = p
+  const gone = () => { if (asked === p) asked = null }
+  p.then(gone, gone)
+  return p
+}
+
+/* ASK BEFORE A PICK TAKES THE TRACKER AWAY (multi-squadron batch 1's second half §16 D2′; his D2318, kept by D2395 — the
+   drawing f2d): the Tracker follows the squadron picked, so a pick in the Schedules menu (or a bell tap) that moves his own
+   pages off it would leave unsaved chart edits behind. So the pick
+   asks first, the sign-out's question with its own words: "Save them before switching to 142?", Save them / Discard them /
+   Stay. Asked WHERE HE IS — never jumping to the Tracker page first (core.js raises it over any page). Raptor's pick
+   (state/pick.ts, state/belltap.ts) calls trackerSwitchAsk: null — nothing to ask (no Tracker loaded, no unsaved edit),
+   the pick goes on at once; else a promise, true to go on, false to stay. core.js registers { needs, ask }. A pick of a
+   squadron he only views asks too, where the Tracker is no longer offered (his D2637, D2381; which picks ask: state/pick.ts). */
+let beforeSwitch = null
+export function onBeforeTrackerSwitch(f) { beforeSwitch = f && typeof f.needs === 'function' && typeof f.ask === 'function' ? f : null }
+/* would trackerSwitchAsk ask — asked of nothing, showing nothing (the ☰ menu's pick closes the menu first when it will:
+   ui/Drawer.tsx, through state/pick.ts pickWillAsk) */
+export function trackerSwitchNeeds() {
+  try { return !!beforeSwitch && !!beforeSwitch.needs() } catch (_) { return false }
+}
+/* …AND BEFORE THE SWITCH TO THE MEMBER VIEW AND BACK (his D2627 A20; the guard rail's plan §4.4, step K5): asked always,
+   both ways, wherever there are unsaved chart edits — on his own squadron too. `to` is what the question names: a pick
+   hands the squadron's number ("…before switching to 142?" — byte for byte as before), the view switch "the member view",
+   or "the admin view" with `back` ("…before switching back to the admin view?") */
+export function trackerSwitchAsk(to, back = false) {
+  if (!beforeSwitch) return null
+  try {
+    if (!beforeSwitch.needs()) return null
+    return standing(Promise.resolve(beforeSwitch.ask(String(to), !!back)).then(v => v !== false, () => true))
+  } catch (_) { return null }
+}
+/* …AS A DOOR THAT GOES THROUGH ASKS IT (step KR-2 — his D2825, which keeps this question and drops every refusal for open
+   work; the plan docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md §5 steps 3b and 4). Two things can stand in
+   the way of drawing the question, and each is open work the press goes through:
+   - (3b) a box another of the Tracker's jobs asked (a name, a choice: core.js `dlg`) — its shade covers the bar, so the
+     press came by the keys. Today the question is then silently not asked (core.js ask's `if (dlg) return false`). Here
+     the job is ENDED and its box and every one queued behind it answered cancelled first (trackerCloseOpen('dlg') — the
+     same closer a door's closing step calls), so an import does not take the cancelled answer as "Skip this one" and ask
+     the next; then the question is asked over the page he is on. The box is gone even if he then answers Stay (the plan's
+     reading R4);
+   - (4) the question itself, already standing (a door pressed by the keys while it is up): that one is answered Stay —
+     its own door then does nothing — and this press waits until it has settled whole, its clean-up included, before
+     asking its own; so the flag that says the question is up is never cleared under the new question (the plan's
+     reading R5).
+   Resolves as trackerSwitchAsk does: null — nothing to ask; else a promise, true to go on. No door calls it until KR-3. */
+let stayFn = null
+export function onTrackerStay(f) { stayFn = typeof f === 'function' ? f : null }
+/** @param {string} to @param {boolean} [back] @returns {Promise<boolean> | null} */
+export function trackerSwitchAskAtDoor(to, back = false) {
+  if (!beforeSwitch) return null
+  if (asked) {
+    const old = asked
+    if (stayFn) { try { stayFn() } catch (_) { /* never stops a door */ } }
+    return old.then(() => { const p = trackerSwitchAskAtDoor(to, back); return p === null ? true : p })
+  }
+  if (!trackerSwitchNeeds()) return null
+  trackerCloseOpen('dlg')
+  return trackerSwitchAsk(to, back)
+}
+
+/* THE GUARD RAIL'S VIEW OF THE TRACKER'S WINDOWS (the guard rail's plan, docs/superpowers/plans/
+   2026-11-25-msq-pick-guard-build1.md §3.1 "The Tracker's windows" — K1c): Raptor's guard (ui/guard.ts) answers "is anything
+   open?" for a pick, the member-view switch and a bell line (his D2403, D2596, D2597). The Tracker's windows are known only
+   inside core.js, which Raptor must not import (the head of this file), so core.js hands three answers over here, as it
+   hands its switch question (above): what is open — each window state of its read-only table TRK_WINDOWS that is open, with
+   whether it counts and whether it sits behind the phone's Flow chart tab (`behind: 'info'`); whether its unsaved-edits
+   question is up (`trackerAsking`, the `trkask` row: drawn over whatever page he is on); and one closer for the windows
+   that only show things (his D2597, D2654 E2, E4) — one by its id, or all of them. Never loaded: nothing open, nothing to
+   close, no question. */
+let windowsFn = null
+export function onTrackerWindows(f) { windowsFn = typeof f === 'function' ? f : null }
+/** each Tracker window open now — `{ id, counts, behind }` — or none while the Tracker is not loaded or not drawn */
+export function trackerWindowsOpen() {
+  if (!windowsFn) return []
+  try { const w = windowsFn(); return Array.isArray(w) ? w : [] } catch (_) { return [] }
+}
+let askingFn = null
+export function onTrackerAsking(f) { askingFn = typeof f === 'function' ? f : null }
+/** the Tracker's unsaved-edits question is up — asked by a pick or a sign-out, over whatever page he is on */
+export function trackerAsking() { if (!askingFn) return false; try { return !!askingFn() } catch (_) { return false } }
+let closeShownFn = null
+export function onTrackerCloseShown(f) { closeShownFn = typeof f === 'function' ? f : null }
+/** closes a Tracker window that only shows things, by its id — or, with none, every one open */
+export function trackerCloseShown(id) { if (!closeShownFn) return; try { closeShownFn(id) } catch (_) { /* never stops a door */ } }
+/* …AND THE CLOSER OF EVERY OTHER WINDOW (step KR — his D2825, 27 Nov 26: a door that goes through closes what is open, by
+   its own way out, half-typed work dropped; the plan docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md §3's
+   `trk` row, §5 step 3b). One closer, by its TRK_WINDOWS id or, with none, every window of the table that refuses: each by
+   the function its own Close or Cancel calls in core.js. A question box asked by a job (a name, a choice — `dlg`) is ENDED
+   first and then answered cancelled, it and every one waiting behind it, so a job that asks more than one question stops
+   rather than taking the cancelled answer as "Skip this one" and asking the next. Never the unsaved-edits question a door
+   itself asks (`trkask` — D2825 keeps it). No door calls it yet (KR-2's closing step will). Never loaded: nothing to close. */
+let closeOpenFn = null
+export function onTrackerCloseOpen(f) { closeOpenFn = typeof f === 'function' ? f : null }
+/** closes a Tracker window that refuses a door, by its id — or, with none, every one open; a job's question ended first */
+export function trackerCloseOpen(id) { if (!closeOpenFn) return; try { closeOpenFn(id) } catch (_) { /* never stops a door */ } }

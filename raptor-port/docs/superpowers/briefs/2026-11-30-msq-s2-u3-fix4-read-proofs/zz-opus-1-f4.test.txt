@@ -1,0 +1,67 @@
+// @vitest-environment jsdom
+/* opus reader probes, fix round 4 — where the keys go after Escape on an Archived-fold row whose man is restored unseen,
+   and the search's road. Expected to show the keys never on the page body. */
+import { describe, it, expect, afterEach } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, signInAs, PID } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad } from '../state/accounts'
+import { unitsLoad, todayIso } from '../state/units'
+import { archivePerson, restoreArchivedPerson } from '../leavewar/sync'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+function Live() { useVersion(); return <UsersPanel shown /> }
+function panel() {
+  const page = render(<Live />)
+  const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
+  const press = async (el: Element | null) => { await act(async () => { fireEvent.click(el!) }) }
+  const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
+  return { $, press, find }
+}
+const esc = async () => { await act(async () => { fireEvent.keyDown(document.activeElement!, { key: 'Escape' }) }) }
+const where = () => { const a = document.activeElement as HTMLElement | null; return a === document.body ? 'BODY' : a?.id || a?.getAttribute('data-fold') || a?.closest('.acc-row')?.getAttribute('data-person') || a?.tagName }
+
+describe('opus probes', () => {
+  it('A: Merlin and Osprey archived, Merlin opened in the fold, restored unseen: Escape', async () => {
+    signInAs('kestrel')
+    expect(archivePerson('mer9').bad).toBeNull(); reload()
+    expect(archivePerson(PID.osprey).bad).toBeNull(); reload()
+    const p = panel()
+    await p.press(p.$('#accArchToggle'))
+    await p.press(p.$('#accArchList .acc-row[data-person="mer9"] .acc-tap'))
+    p.$('#accArchList .acc-row[data-person="mer9"] #accArCancel')!.focus()
+    expect(restoreArchivedPerson('mer9', todayIso())).toBe(true); reload()
+    await esc()
+    console.log('A ->', where(), 'edit open:', !!p.$('.acc-edit'))
+    expect(document.activeElement).not.toBe(document.body)
+  })
+  it('B: Merlin the only archived man, opened in the fold, restored unseen: Escape', async () => {
+    signInAs('kestrel')
+    expect(archivePerson('mer9').bad).toBeNull(); reload()
+    const p = panel()
+    await p.press(p.$('#accArchToggle'))
+    await p.press(p.$('#accArchList .acc-row[data-person="mer9"] .acc-tap'))
+    p.$('#accArchList .acc-row[data-person="mer9"] #accArCancel')!.focus()
+    expect(restoreArchivedPerson('mer9', todayIso())).toBe(true); reload()
+    await esc()
+    console.log('B ->', where(), 'fold:', !!p.$('#accArchToggle'))
+    expect(document.activeElement).not.toBe(document.body)
+  })
+  it('C: search "mer" opens the fold over Merlin; opened there; restored unseen; Osprey archived too: Escape', async () => {
+    signInAs('kestrel')
+    expect(archivePerson('mer9').bad).toBeNull(); reload()
+    expect(archivePerson(PID.osprey).bad).toBeNull(); reload()
+    const p = panel()
+    await p.find('mer')
+    await p.press(p.$('#accArchList .acc-row[data-person="mer9"] .acc-tap'))
+    p.$('#accArchList .acc-row[data-person="mer9"] #accArCancel')!.focus()
+    expect(restoreArchivedPerson('mer9', todayIso())).toBe(true); reload()
+    await esc()
+    console.log('C ->', where(), 'fold open:', p.$('#accArchToggle')?.getAttribute('aria-expanded'))
+    expect(document.activeElement).not.toBe(document.body)
+  })
+})

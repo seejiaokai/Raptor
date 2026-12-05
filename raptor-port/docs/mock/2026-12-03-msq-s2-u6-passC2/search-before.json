@@ -1,0 +1,170 @@
+{
+ "phone": {
+  "vw": 402,
+  "row": {
+   "left": 37,
+   "w": 328,
+   "top": 135,
+   "bottom": 171
+  },
+  "box": {
+   "left": 37,
+   "w": 242.7,
+   "top": 135,
+   "bottom": 171
+  },
+  "input": {
+   "left": 69,
+   "w": 199.7,
+   "top": 144.5,
+   "bottom": 161.5
+  },
+  "filter": {
+   "left": 287.7,
+   "w": 77.3,
+   "top": 135,
+   "bottom": 171
+  },
+  "filterWords": "Filter"
+ },
+ "phone150": {
+  "vw": 268,
+  "row": {
+   "left": 36.9,
+   "w": 194.3,
+   "top": 134.6,
+   "bottom": 170.6
+  },
+  "box": {
+   "left": 36.9,
+   "w": 109.2,
+   "top": 134.6,
+   "bottom": 170.6
+  },
+  "input": {
+   "left": 68.8,
+   "w": 66.4,
+   "top": 144.1,
+   "bottom": 161.1
+  },
+  "filter": {
+   "left": 154,
+   "w": 77.1,
+   "top": 134.6,
+   "bottom": 170.6
+  },
+  "filterWords": "Filter"
+ },
+ "phone200": {
+  "vw": 201,
+  "row": {
+   "left": 37,
+   "w": 127,
+   "top": 135,
+   "bottom": 171
+  },
+  "box": {
+   "left": 37,
+   "w": 41.7,
+   "top": 135,
+   "bottom": 171
+  },
+  "input": {
+   "left": 69,
+   "w": 2,
+   "top": 144.5,
+   "bottom": 161.5
+  },
+  "filter": {
+   "left": 86.7,
+   "w": 77.3,
+   "top": 135,
+   "bottom": 171
+  },
+  "filterWords": "Filter"
+ },
+ "se": {
+  "vw": 375,
+  "row": {
+   "left": 37,
+   "w": 301,
+   "top": 135,
+   "bottom": 171
+  },
+  "box": {
+   "left": 37,
+   "w": 215.7,
+   "top": 135,
+   "bottom": 171
+  },
+  "input": {
+   "left": 69,
+   "w": 172.7,
+   "top": 144.5,
+   "bottom": 161.5
+  },
+  "filter": {
+   "left": 260.7,
+   "w": 77.3,
+   "top": 135,
+   "bottom": 171
+  },
+  "filterWords": "Filter"
+ },
+ "se150": {
+  "vw": 250,
+  "row": {
+   "left": 37,
+   "w": 176,
+   "top": 135,
+   "bottom": 171
+  },
+  "box": {
+   "left": 37,
+   "w": 90.7,
+   "top": 135,
+   "bottom": 171
+  },
+  "input": {
+   "left": 69,
+   "w": 47.7,
+   "top": 144.5,
+   "bottom": 161.5
+  },
+  "filter": {
+   "left": 135.7,
+   "w": 77.3,
+   "top": 135,
+   "bottom": 171
+  },
+  "filterWords": "Filter"
+ },
+ "se200": {
+  "vw": 188,
+  "row": {
+   "left": 37,
+   "w": 114,
+   "top": 135,
+   "bottom": 171
+  },
+  "box": {
+   "left": 37,
+   "w": 28.7,
+   "top": 135,
+   "bottom": 171
+  },
+  "input": {
+   "left": 69,
+   "w": 2,
+   "top": 144.5,
+   "bottom": 161.5
+  },
+  "filter": {
+   "left": 73.7,
+   "w": 77.3,
+   "top": 135,
+   "bottom": 171
+  },
+  "filterWords": "Filter"
+ }
+}

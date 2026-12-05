@@ -1,0 +1,76 @@
+{
+ "world": "jump142",
+ "who": "Hunter",
+ "foot": {
+  "lit": [
+   "people",
+   "outgoing",
+   "incoming*",
+   "others",
+   "undefined",
+   "undefined",
+   "undefined",
+   "undefined"
+  ],
+  "at": {
+   "y": 2848,
+   "max": 2848
+  }
+ },
+ "ticked": {
+  "lit": [
+   "people",
+   "outgoing",
+   "incoming*",
+   "others",
+   "undefined",
+   "undefined",
+   "undefined",
+   "undefined"
+  ],
+  "at": {
+   "y": 1633,
+   "max": 1633
+  }
+ },
+ "closed": {
+  "lit": [
+   "people",
+   "outgoing",
+   "incoming*",
+   "others",
+   "undefined",
+   "undefined",
+   "undefined",
+   "undefined"
+  ],
+  "at": {
+   "y": 1633,
+   "max": 1633
+  },
+  "filter": "Filter · 1"
+ },
+ "other": {
+  "lit": [
+   "people",
+   "outgoing",
+   "incoming",
+   "others*",
+   "undefined",
+   "undefined",
+   "undefined",
+   "undefined"
+  ],
+  "at": {
+   "y": 1633,
+   "max": 1633
+  }
+ },
+ "jumps": {
+  "x": 37,
+  "y": 103,
+  "w": 328,
+  "h": 28
+ },
+ "errs": []
+}

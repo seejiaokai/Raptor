@@ -1,0 +1,18 @@
+c-lib v1 (29 Nov 26) out C:\Users\User\projects\Raptor\raptor-port\docs\img\handpass\2026-11-29-msq-s2-d2826\c
+c-diag-quals v1
+  signed in ad Saber
+ROW RECORD | A-S19/F-S15 diag: typed form, Admin left by nav, back | d | before cs=Bandit seat=RCP; back: open=false cs='null' seat='null' cat='null' | diag-quals-nav-d.png
+  signed in ad Saber
+ROW RECORD | A-S19/F-S15 diag: typed form, Admin left by quals-opener, back | d | before cs=Bandit seat=RCP; back: open=true cs='' seat='' cat='' | diag-quals-quals-opener-d.png
+  signed in ad Saber
+ROW RECORD | A-S19/F-S15 diag: typed form, Admin left by card, back | d | before cs=Bandit seat=RCP; back: open=true cs='Bandit' seat='RCP' cat='B' | diag-quals-card-d.png
+  signed in ad Saber
+ROW RECORD | A-S19/F-S15 diag: typed form, Admin left by sched-nav, back | d | before cs=Bandit seat=RCP; back: open=false cs='null' seat='null' cat='null' | diag-quals-sched-nav-d.png
+  signed in ad Saber
+ROW RECORD | A-S19/F-S15 diag: typed form, Admin left by nav, back | p | before cs=Bandit seat=RCP; back: open=false cs='null' seat='null' cat='null' | diag-quals-nav-p.png
+  signed in ad Saber
+ROW RECORD | A-S19/F-S15 diag: typed form, Admin left by quals-opener, back | p | before cs=Bandit seat=RCP; back: open=true cs='' seat='' cat='' | diag-quals-quals-opener-p.png
+  signed in ad Saber
+ROW RECORD | A-S19/F-S15 diag: typed form, Admin left by card, back | p | before cs=Bandit seat=RCP; back: open=true cs='Bandit' seat='RCP' cat='B' | diag-quals-card-p.png
+  signed in ad Saber
+ROW RECORD | A-S19/F-S15 diag: typed form, Admin left by sched-nav, back | p | before cs=Bandit seat=RCP; back: open=false cs='null' seat='null' cat='null' | diag-quals-sched-nav-p.png

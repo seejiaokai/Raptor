@@ -1,0 +1,435 @@
+{
+ "lot": "r3",
+ "base": "http://localhost:4788",
+ "dist": "D:/wt/a288-dist-1331cc2ef",
+ "at": "2026-12-05T05:09:22.887Z",
+ "results": [
+  {
+   "id": "R3 (R3d) PLANNED BY → \"Hunter · 142\": the OIL list opens; its held box reads \"PLANNED BY / Hunter · 142\" (dotted), the foot \"Later: Hunter · 142 signs, and the next sign-off asks again\"",
+   "verdict": "PASS",
+   "saw": {
+    "inView": "149",
+    "offered": [
+     "— name —",
+     "Kestrel",
+     "Hunter · 142",
+     "Saber · 142"
+    ],
+    "list": {
+     "held": true,
+     "label": "PLANNED BY",
+     "name": "Hunter · 142",
+     "border": "dotted",
+     "beside": "waiting for your answer",
+     "foot": "Later: Hunter · 142 signs, and the next sign-off asks again",
+     "count": "1 to answer",
+     "title": "OIL — Fri 17 JulPublic holiday · Walk Day"
+    },
+    "boxBehind": {
+     "v": "— name —",
+     "on": false,
+     "offered": [
+      "— name —",
+      "Kestrel",
+      "Hunter · 142",
+      "Saber · 142"
+     ],
+     "value": "— name —"
+    }
+   },
+   "pics": [
+    "R3d-plan-pick-0.png",
+    "R3d-plan-pick.png",
+    "03-R3d-plan-list.png",
+    "04-R3d-plan-held.png"
+   ]
+  },
+  {
+   "id": "R3 (R3d) Later: the list closes, the closed PLANNED BY box reads \"Hunter · 142\"",
+   "verdict": "PASS",
+   "saw": {
+    "box": {
+     "v": "Hunter · 142",
+     "on": true,
+     "offered": [
+      "— name —",
+      "Hunter · 142",
+      "Kestrel",
+      "Saber · 142"
+     ],
+     "value": "Hunter · 142"
+    },
+    "listStillUp": false
+   },
+   "pics": [
+    "R3d-plan-later-0.png",
+    "R3d-plan-later.png",
+    "07-R3d-plan-closed.png"
+   ]
+  },
+  {
+   "id": "R3 (R3d) CUR CK → \"Kestrel\": the list asks again; the held box reads plain \"Kestrel\", the foot \"Later: Kestrel signs, …\"",
+   "verdict": "PASS",
+   "saw": {
+    "list": {
+     "held": true,
+     "label": "CUR CK",
+     "name": "Kestrel",
+     "border": "dotted",
+     "beside": "waiting for your answer",
+     "foot": "Later: Kestrel signs, and the next sign-off asks again",
+     "count": "1 to answer",
+     "title": "OIL — Fri 17 JulPublic holiday · Walk Day"
+    },
+    "offered": [
+     "— name —",
+     "Condor",
+     "Falcon",
+     "Gannet",
+     "Harrier",
+     "Heron",
+     "Kestrel",
+     "Merlin",
+     "Osprey",
+     "Raven",
+     "Shrike"
+    ]
+   },
+   "pics": [
+    "R3d-cur-pick-0.png",
+    "R3d-cur-pick.png",
+    "10-R3d-cur-list.png",
+    "11-R3d-cur-held.png"
+   ]
+  },
+  {
+   "id": "R3 (R3d) Later: the closed CUR CK box reads \"Kestrel\"; PLANNED BY still \"Hunter · 142\"",
+   "verdict": "PASS",
+   "saw": {
+    "cur": {
+     "v": "Kestrel",
+     "on": true,
+     "offered": [
+      "— name —",
+      "Condor",
+      "Falcon",
+      "Gannet",
+      "Harrier",
+      "Heron",
+      "Kestrel",
+      "Merlin",
+      "Osprey",
+      "Raven",
+      "Shrike"
+     ],
+     "value": "Kestrel"
+    },
+    "plan": {
+     "v": "Hunter · 142",
+     "on": true,
+     "offered": [
+      "— name —",
+      "Hunter · 142",
+      "Kestrel",
+      "Saber · 142"
+     ],
+     "value": "Hunter · 142"
+    }
+   },
+   "pics": [
+    "R3d-cur-later.png"
+   ]
+  },
+  {
+   "id": "R3 (R3p) PLANNED BY → \"Hunter · 142\": the OIL list opens; its held box reads \"PLANNED BY / Hunter · 142\" (dotted), the foot \"Later: Hunter · 142 signs, and the next sign-off asks again\"",
+   "verdict": "PASS",
+   "saw": {
+    "inView": "149",
+    "offered": [
+     "— name —",
+     "Kestrel",
+     "Hunter · 142",
+     "Saber · 142"
+    ],
+    "list": {
+     "held": true,
+     "label": "PLANNED BY",
+     "name": "Hunter · 142",
+     "border": "dotted",
+     "beside": "waiting for your answer",
+     "foot": "Later: Hunter · 142 signs, and the next sign-off asks again",
+     "count": "1 to answer",
+     "title": "OIL — Fri 17 JulPublic holiday · Walk Day"
+    },
+    "boxBehind": {
+     "v": "— name —",
+     "on": false,
+     "offered": [
+      "— name —",
+      "Kestrel",
+      "Hunter · 142",
+      "Saber · 142"
+     ],
+     "value": "— name —"
+    }
+   },
+   "pics": [
+    "R3p-plan-pick-0.png",
+    "R3p-plan-pick.png",
+    "16-R3p-plan-list.png",
+    "17-R3p-plan-held.png"
+   ]
+  },
+  {
+   "id": "R3 (R3p) Later: the list closes, the closed PLANNED BY box reads \"Hunter · 142\"",
+   "verdict": "PASS",
+   "saw": {
+    "box": {
+     "v": "Hunter · 142",
+     "on": true,
+     "offered": [
+      "— name —",
+      "Hunter · 142",
+      "Kestrel",
+      "Saber · 142"
+     ],
+     "value": "Hunter · 142"
+    },
+    "listStillUp": false
+   },
+   "pics": [
+    "R3p-plan-later-0.png",
+    "R3p-plan-later.png",
+    "20-R3p-plan-closed.png"
+   ]
+  },
+  {
+   "id": "R3 (R3p) CUR CK → \"Kestrel\": the list asks again; the held box reads plain \"Kestrel\", the foot \"Later: Kestrel signs, …\"",
+   "verdict": "PASS",
+   "saw": {
+    "list": {
+     "held": true,
+     "label": "CUR CK",
+     "name": "Kestrel",
+     "border": "dotted",
+     "beside": "waiting for your answer",
+     "foot": "Later: Kestrel signs, and the next sign-off asks again",
+     "count": "1 to answer",
+     "title": "OIL — Fri 17 JulPublic holiday · Walk Day"
+    },
+    "offered": [
+     "— name —",
+     "Condor",
+     "Falcon",
+     "Gannet",
+     "Harrier",
+     "Heron",
+     "Kestrel",
+     "Merlin",
+     "Osprey",
+     "Raven",
+     "Shrike"
+    ]
+   },
+   "pics": [
+    "R3p-cur-pick-0.png",
+    "R3p-cur-pick.png",
+    "23-R3p-cur-list.png",
+    "24-R3p-cur-held.png"
+   ]
+  },
+  {
+   "id": "R3 (R3p) Later: the closed CUR CK box reads \"Kestrel\"; PLANNED BY still \"Hunter · 142\"",
+   "verdict": "PASS",
+   "saw": {
+    "cur": {
+     "v": "Kestrel",
+     "on": true,
+     "offered": [
+      "— name —",
+      "Condor",
+      "Falcon",
+      "Gannet",
+      "Harrier",
+      "Heron",
+      "Kestrel",
+      "Merlin",
+      "Osprey",
+      "Raven",
+      "Shrike"
+     ],
+     "value": "Kestrel"
+    },
+    "plan": {
+     "v": "Hunter · 142",
+     "on": true,
+     "offered": [
+      "— name —",
+      "Hunter · 142",
+      "Kestrel",
+      "Saber · 142"
+     ],
+     "value": "Hunter · 142"
+    }
+   },
+   "pics": [
+    "R3p-cur-later.png"
+   ]
+  },
+  {
+   "id": "R3 (R3b) PLANNED BY → \"Hunter · 142\": the OIL list opens; its held box reads \"PLANNED BY / Hunter · 142\" (dotted), the foot \"Later: Hunter · 142 signs, and the next sign-off asks again\"",
+   "verdict": "PASS",
+   "saw": {
+    "inView": "149",
+    "offered": [
+     "— name —",
+     "Kestrel",
+     "Hunter · 142",
+     "Saber · 142"
+    ],
+    "list": {
+     "held": true,
+     "label": "PLANNED BY",
+     "name": "Hunter · 142",
+     "border": "dotted",
+     "beside": "waiting for your answer",
+     "foot": "Later: Hunter · 142 signs, and the next sign-off asks again",
+     "count": "1 to answer",
+     "title": "OIL — Fri 17 JulPublic holiday · Walk Day"
+    },
+    "boxBehind": {
+     "v": "— name —",
+     "on": false,
+     "offered": [
+      "— name —",
+      "Kestrel",
+      "Hunter · 142",
+      "Saber · 142"
+     ],
+     "value": "— name —"
+    }
+   },
+   "pics": [
+    "R3b-plan-pick-0.png",
+    "R3b-plan-pick.png",
+    "31-R3b-plan-list.png",
+    "32-R3b-plan-held.png"
+   ]
+  },
+  {
+   "id": "R3 (R3b) Later: the list closes, the closed PLANNED BY box reads \"Hunter · 142\"",
+   "verdict": "PASS",
+   "saw": {
+    "box": {
+     "v": "Hunter · 142",
+     "on": true,
+     "offered": [
+      "— name —",
+      "Hunter · 142",
+      "Kestrel",
+      "Saber · 142"
+     ],
+     "value": "Hunter · 142"
+    },
+    "listStillUp": false
+   },
+   "pics": [
+    "R3b-plan-later-0.png",
+    "R3b-plan-later.png",
+    "35-R3b-plan-closed.png"
+   ]
+  },
+  {
+   "id": "R3 (R3b) CUR CK → \"Kestrel\": the list asks again; the held box reads plain \"Kestrel\", the foot \"Later: Kestrel signs, …\"",
+   "verdict": "PASS",
+   "saw": {
+    "list": {
+     "held": true,
+     "label": "CUR CK",
+     "name": "Kestrel",
+     "border": "dotted",
+     "beside": "waiting for your answer",
+     "foot": "Later: Kestrel signs, and the next sign-off asks again",
+     "count": "1 to answer",
+     "title": "OIL — Fri 17 JulPublic holiday · Walk Day"
+    },
+    "offered": [
+     "— name —",
+     "Condor",
+     "Falcon",
+     "Gannet",
+     "Harrier",
+     "Heron",
+     "Kestrel",
+     "Merlin",
+     "Osprey",
+     "Raven",
+     "Shrike"
+    ]
+   },
+   "pics": [
+    "R3b-cur-pick-0.png",
+    "R3b-cur-pick.png",
+    "38-R3b-cur-list.png",
+    "39-R3b-cur-held.png"
+   ]
+  },
+  {
+   "id": "R3 (R3b) Later: the closed CUR CK box reads \"Kestrel\"; PLANNED BY still \"Hunter · 142\"",
+   "verdict": "PASS",
+   "saw": {
+    "cur": {
+     "v": "Kestrel",
+     "on": true,
+     "offered": [
+      "— name —",
+      "Condor",
+      "Falcon",
+      "Gannet",
+      "Harrier",
+      "Heron",
+      "Kestrel",
+      "Merlin",
+      "Osprey",
+      "Raven",
+      "Shrike"
+     ],
+     "value": "Kestrel"
+    },
+    "plan": {
+     "v": "Hunter · 142",
+     "on": true,
+     "offered": [
+      "— name —",
+      "Hunter · 142",
+      "Kestrel",
+      "Saber · 142"
+     ],
+     "value": "Hunter · 142"
+    }
+   },
+   "pics": [
+    "R3b-cur-later.png"
+   ]
+  },
+  {
+   "id": "R3 (R3b) the board closed by ✓ Done",
+   "verdict": "PASS",
+   "saw": {
+    "done": true
+   },
+   "pics": [
+    "42-R3b-board-done.png"
+   ]
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

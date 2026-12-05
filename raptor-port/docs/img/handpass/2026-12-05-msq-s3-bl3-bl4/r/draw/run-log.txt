@@ -1,0 +1,7 @@
+a288-r-draw v1 · lot draw · base http://localhost:4788 · dist D:/wt/a288-dist-1331cc2ef · out C:\Users\User\projects\Raptor\.claude\worktrees\a288-bl3-bl4\raptor-port\docs\img\handpass\2026-12-05-msq-s3-bl3-bl4\r\draw · 2026-12-05T05:15:44.609Z
+  signed in ad2 
+  signed in ad2 
+  [RECORD] the build's cuts, their places and the badge's letters :: {"cuts":{"e8-d-badge-r":{"x":1056,"y":0,"width":474,"height":74},"e8b-d-badge-149":{"x":966,"y":0,"width":564,"height":74},"e8-p-menu-r":{"x":2,"y":174,"width":335,"height":96}},"e8":{"tag":"SPAN","family":"\"Inter Tight\", sans-serif","size":"12px","weight":"600","spacing":"0.72px","pad":"6px 12px","color":"rgb(182, 192, 203)","width":166},"e8b":{"tag":"BUTTON","family":"\"Inter Tight\", sans-ser
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+draw: 1 PASS · 0 FAIL · 1 RECORD · 0 NOT WALKED

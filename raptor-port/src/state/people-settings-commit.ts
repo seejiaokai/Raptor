@@ -38,7 +38,7 @@
    registered (the registry refuses an unregistered type). Real auth is Step 5. */
 import type { EnlistableStore, RecordEntry, Scope, CommitResult, Command } from '../command'
 import {
-  commit, commitProjection, isCommitting, definePermission, anyone, registerRecord, registerGuardedStore,
+  commit, commitProjection, isCommitting, isWritingOwnChanges, definePermission, anyone, registerRecord, registerGuardedStore,
   cmdDeferEffect,
 } from '../command'
 import { PEOPLE, indexCallsigns } from '../engine/people'
@@ -94,7 +94,13 @@ export const SETTINGS_KEYS = [
 /* - `noticeseen:<pid>` — what each person has read of his bell's notices, `NoticeSeen`; written ONLY by
      state/noticeseen.ts, through its one command `notices.seen` (own row only — the one-rule build's step 7). */
 /* (…'apprseen:' — each admin's own moment of opening the Leave War's Approvals, M4 8.4: state/apprseen.ts) */
-export const SETTINGS_ROW_PREFIXES = ['account:', 'accessreq:', 'reqseen:', 'seen:', 'noticeseen:', 'apprseen:', 'lwseen:', ...FLY_ROW_PREFIXES,
+/* the sign-ins' three, by themselves: the settings write hook below refuses a bare write of any of them (U2 fix round
+   10, R9-1); msq-s2-u2fix10-gate.test.ts holds them equal to state/accounts.ts ACCOUNT_PFX, REQ_PFX, REQSEEN_PFX */
+export const SIGNIN_ROW_PREFIXES = ['account:', 'accessreq:', 'reqseen:'] as const
+/* (…'bugreport:', 'bugseen:' — Help's bug reports and each master admin's own "seen", one row each: state/reports.ts,
+   the bell section's step BL4; spelled here as the sign-ins' are, this file importing none of the files that save
+   through it — state/reports-model.ts BUGREPORT_PFX, BUGSEEN_PFX, held equal by ui/msq-s3-reports.test.tsx) */
+export const SETTINGS_ROW_PREFIXES = ['account:', 'accessreq:', 'reqseen:', 'seen:', 'noticeseen:', 'apprseen:', 'lwseen:', 'bellsqn:', 'bugreport:', 'bugseen:', ...FLY_ROW_PREFIXES,
   /* the units, places, homes and rights (state/units.ts — multi-squadron batch 1, step 1), one row each */
   ...UNIT_ROW_PREFIXES] as const
 /* EVERY UNIT'S SETTINGS, NAMED WITH ITS UNIT (multi-squadron batch 1, step 2 — engine/hooks.ts storedKey): a unit's own
@@ -159,8 +165,9 @@ function rehydrateSettings(): void {
    records; nothing is written */
 export const reloadUnitSettings = (): void => rehydrateSettings()
 /* rollback: restore each key's persisted value, then the reset-then-overlay
-   re-derive. Writes go through the raw setter (the hook is inert while
-   committing) so nothing nests. */
+   re-derive. Writes go through the raw setter (the hook writes raw inside a
+   command's own body and while the engine restores — command/commit.ts
+   isWritingOwnChanges) so nothing nests. */
 function restoreSettings(snap: string): void {
   const o = JSON.parse(snap)
   /* every record the snapshot held, back as it was (each by its stored name, so another unit's is put back as that unit's);
@@ -169,7 +176,10 @@ function restoreSettings(snap: string): void {
   for (const k of Object.keys(o)) store.set(k, o[k])
   rehydrateSettings()
 }
-export const settingsStore: EnlistableStore = {
+/* FROZEN (U2 fix round 11): the write hook lets the engine's restore of THIS store write the guarded rows back, from
+   the snapshot this store's own `capture` took. A page that could swap `capture` or `restore` on the object would
+   hand the engine a made-up snapshot to "put back". */
+export const settingsStore: EnlistableStore = Object.freeze<EnlistableStore>({
   key: 'settings',
   capture: captureSettings,
   restore: (snap) => restoreSettings(snap as string),
@@ -182,22 +192,43 @@ export const settingsStore: EnlistableStore = {
      entries, then a boundary-deferred re-validate + repaint (a restored `rules`
      record changed the thresholds the warnings ride on). */
   write(entries: RecordEntry[]): void {
+    /* each record's name read ONCE (round 12, R11-3 — with engine/hooks.ts store.set) */
     for (const e of entries) {
-      if (e.op === 'delete') store.set(e.id, null)
-      else store.set(e.id, e.value)
+      const id = String(e.id)
+      if (e.op === 'delete') store.set(id, null)
+      else store.set(id, e.value)
     }
     rehydrateSettings()
     // HOOKS.reflow = validate() + notify(), released at the transaction boundary
     // (a restored `rules` record changed the thresholds the warnings ride on).
     cmdDeferEffect(HOOKS.reflow)
   },
-}
+})
 
 /* ---- the PEOPLE EnlistableStore ------------------------------------------ */
 /* the last-persisted roster, the record source (see the header). Initialised at
    registration; advanced inside each people command; snapshot on rollback. */
 let PEOPLE_BASELINE: string | null = null
 function baseline(): string { return PEOPLE_BASELINE ?? JSON.stringify(PEOPLE) }
+/* A PERSON AS THE ROSTER COMMANDS HOLD HIM — the saved roster, never the live object (U2 fix round 8, R7-4's belt): the
+   commit gate reads a person its command did not record from here (perms.ts buildWorlds), so a mark put on the live
+   roster outside every command — a browser's console — changes nothing the gate decides. Asked while a command is
+   judged, after its apply: a person the command changed is in its own changes, and for everyone else the saved roster
+   is the same before and after. Parsed once a roster, not once a question. */
+let SAVED_FROM: string | null = null
+let SAVED: Record<string, unknown> = {}
+export function savedPerson(pid: string): any {
+  const b = baseline()
+  if (b !== SAVED_FROM) { SAVED = JSON.parse(b) as Record<string, unknown>; SAVED_FROM = b }
+  return Object.prototype.hasOwnProperty.call(SAVED, pid) ? SAVED[pid] : undefined
+}
+/* …and the whole saved roster as it stands at this moment, never changed afterwards (the next roster command parses a
+   new one): a door takes it before it writes, so the lines it owes are addressed over the people as they were then
+   (acctlines.ts accessWas — U2 fix round 9, rule 1). Read with an own-key test, as savedPerson reads it. */
+export function savedRoster(): Record<string, unknown> {
+  savedPerson('')
+  return SAVED
+}
 function peopleRecords(): Map<string, RecordEntry> {
   const m = new Map<string, RecordEntry>()
   const roster = JSON.parse(baseline())
@@ -241,18 +272,37 @@ function reorderPeople(): void {
    the same work restorePeople does). The ONE index body — the roster and the
    placeholders only ([POST-OUT-OUTCOMES], D286: an archived man's callsign is free). */
 const rebuildIdByCs = indexCallsigns
+const PEOPLE_JOINED = 'The saved roster moves only inside a command that has joined the people store'
 export const peopleStore: EnlistableStore = {
   key: 'people',
   capture: () => baseline(),
-  restore: (snap) => restorePeople(snap as string),
+  /* the engine's alone — a rollback, the whole-world check's put-back — or a command's that has enlisted this store
+     (U2 fix round 12): called by hand it set the saved roster AND memory to any roster handed in, nothing recorded */
+  restore: (snap) => {
+    if (!isWritingOwnChanges(peopleStore)) throw new Error('The roster is put back only by the command engine')
+    restorePeople(snap as string)
+  },
   records: peopleRecords,
-  signature: () => baseline(),
+  /* THE LIVE ROSTER, NOT THE SAVED ONE (U2 fix round 8, R7-4 — the fresh Opus reader's 1; as SR-005 asks of the
+     scheduler store, sched-commit.ts `signature: () => histSnap()`). This answered `baseline()`, the saved roster, which
+     moves only when a roster command finishes — so the whole-world guard (command/commit.ts guardCheck) compared the
+     saved roster with itself and never saw a command change the roster WITHOUT enlisting it. A hand-made settings
+     command set a placeholder mark on a man in memory inside its apply: no people change was recorded, so the commit
+     gate's mark rule saw nothing, read him a placeholder on both sides, and owed him no line and his move no telling.
+     Read live, such a change is refused and the roster put back from the saved one (`capture` stays the saved roster —
+     the image a rollback restores). Every honest roster writer enlists this store in the command it writes in:
+     commitPeople / commitPeopleIntent / commitPeopleSettingsIntent / persistPeople here, and the commands that enlist
+     it beside other stores (person-delete.ts, leavewar/sync.ts's archive, restore, posting and SANS commands). */
+  signature: () => JSON.stringify(PEOPLE),
   /* [CMDL-FINISH] §3 — batch record write for the undo seam. Apply every
      people/<id> into PEOPLE (delete removes it), put the roster back in its order,
      rebuild the callsign index once and advance the baseline in the apply. Each
      restored person's row is written from this command's own change (the stream
      consumer, state/rowmap.ts — [DB-READINESS] group A, phase 2). */
   write(entries: RecordEntry[]): void {
+    /* "called only from a reducer that already enlisted this store" (command/types.ts) — held, since U2 fix round 12:
+       it moves the saved roster as finishPeopleWrite does */
+    if (!isWritingOwnChanges(peopleStore)) throw new Error(PEOPLE_JOINED)
     for (const e of entries) {
       // [GLOBAL-UNDO] GU2-009 — clone-on-write: never alias the undo entry's recorded
       // image with the live roster record, or a later in-place edit would corrupt it.
@@ -290,8 +340,10 @@ function commitPeople(type: string, fn: (txn: any) => void, meta?: any): CommitR
    `fn` writes through store.set, which writes raw while a command is running. `meta`
    carries what the gate reads (perms.ts cmdAuthorize: meta.owner for a pending
    person's own request). */
-export function commitSettingsIntent(type: string, meta: any, fn: () => void): CommitResult {
-  const cmd: Command = { type, scope: settingsScope(), meta, apply: (txn) => { txn.enlist(settingsStore); fn() } }
+/* (`fn` is handed the transaction, as commitPeopleIntent's is: a step that owes a bell line enlists the bell in the same
+   command — state/acctlines.ts tellAccess) */
+export function commitSettingsIntent(type: string, meta: any, fn: (txn: any) => void): CommitResult {
+  const cmd: Command = { type, scope: settingsScope(), meta, apply: (txn) => { txn.enlist(settingsStore); fn(txn) } }
   return commit(cmd)
 }
 /* [ACCOUNTS-NEW-PERSON] (D214, D217) — a NAMED people intent (`person.add`: Person C, never
@@ -322,7 +374,17 @@ function commitPeopleProjectionCmd(type: string, fn: () => void): CommitResult {
 const advancePeople = () => { mintPeopleOrd(); indexCallsigns(); PEOPLE_BASELINE = JSON.stringify(PEOPLE) }
 /* the same finish for a command that enlists the people store beside others (state/person-delete.ts — a delete writes
    people, accounts, the schedule and the stash in ONE command) */
-export const finishPeopleWrite = () => advancePeople()
+/* …ONLY INSIDE A COMMAND THAT HAS ENLISTED THE PEOPLE STORE (U2 fix round 12, R11-2 — the fresh Opus reader's 2). It
+   moves the saved roster to whatever memory holds, and the saved roster is what the people store's before-image and
+   the gate's "saved person" (savedPerson) are read from: Ranger (142's member) changed Kestrel's person in memory,
+   called this, THEN enlisted the people store — no change to Kestrel was recorded, and Kestrel's next own save wrote
+   the forged field into his row. Called from a deferred effect or a listener it did the same after the changes were
+   sealed. Every honest caller has enlisted the store first (person-delete.ts; leavewar/sync.ts's posting pass, Post
+   out, restore, archive and SANS commands). */
+export const finishPeopleWrite = () => {
+  if (!isWritingOwnChanges(peopleStore)) throw new Error(PEOPLE_JOINED)
+  advancePeople()
+}
 
 /* [CMDL-FINISH] C10 — a durable roster write, ALWAYS through a command (never the
    old raw branch). A raw persist while a command is in flight changes PEOPLE
@@ -378,6 +440,15 @@ export function registerPeopleSettingsCore(loaders: ModuleLoaders, moduleTypes: 
      an admin OF that unit — perms.ts unitAdminViolation, from the record's name) */
   setSettingsWriteHook((key, v, raw) => {
     const k = localOf(String(key))
+    /* IS THIS WRITE ONE OF A RUNNING COMMAND'S OWN CHANGES — inside its own body, or the engine putting a refused
+       command's rows back (command/commit.ts isWritingOwnChanges)? Every refusal below, and the raw-or-command choice
+       at the foot, asks THIS, never "is a command running" (U2 fix round 11, R10-1): a command is "running" through
+       its begin hooks, its deferred effects and the stream's listeners too, none of which is in the changes the gate
+       judges — and a guarded row written from there was kept unjudged (Ranger, 142's member, made himself a master
+       admin from a deferred effect of a harmless save; Kestrel made Osprey 149's admin from a listener, nobody told).
+       The engine's restore counts only while it puts THIS store back: another store's `restore`, run by the same
+       rollback, is refused like any other code. */
+    const own = isWritingOwnChanges(settingsStore)
     if (k.startsWith('missionrole:')) throw new Error('Mission-role rows require the typed annotation command')
     /* a history line kept, rewritten or deleted inside a person's command is judged by its squadron (the second fix read,
        security H5 — state/perms.ts 7d, installed by state/store.ts; a line is a raw write, never seen by the gate) */
@@ -385,22 +456,51 @@ export function registerPeopleSettingsCore(loaders: ModuleLoaders, moduleTypes: 
       const p = ELOG_WRITE_GUARD(String(key), v)
       if (p) throw new Error(`Refused: ${p}`)
     }
-    if (!isCommitting() && k === 'sanscalendar') throw new Error('SANS calendar settings require the typed settings command')
-    if (!isCommitting() && FLY_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('The flying plan is written only by its typed commands')
-    if (!isCommitting() && UNIT_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('Units, places, homes and rights are written only by their typed commands')
-    if (!isCommitting() && k === 'memberfile') throw new Error('The switch for members filing for other people is written only by its typed command')
+    if (!own && k === 'sanscalendar') throw new Error('SANS calendar settings require the typed settings command')
+    if (!own && FLY_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('The flying plan is written only by its typed commands')
+    if (!own && UNIT_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('Units, places, homes and rights are written only by their typed commands')
+    if (!own && k === 'memberfile') throw new Error('The switch for members filing for other people is written only by its typed command')
     /* a person's read record (state/noticeseen.ts) is written only by his own `notices.seen` command (docs/data-model.md
        §11 NoticeSeen): a bare write outside every command was SAVED as it stood, unjudged — an admin wrote his man's record
        saying he had read a line he never read, and a take-back then left a struck line where D1710 says an unread line
        simply goes (chat 147's security re-read, SEC2-2 (a)) */
-    if (!isCommitting() && k.startsWith('noticeseen:')) throw new Error('A read record is written only by its own command')
-    if (isCommitting() || !(SETTINGS_KEYS as readonly string[]).includes(k)) { raw(key, v); return }
+    if (!own && k.startsWith('noticeseen:')) throw new Error('A read record is written only by its own command')
+    /* …AND A SIGN-IN, A REQUEST TO JOIN AND AN ADMIN'S SEEN REQUESTS (U2 fix round 10, R9-1 — the security reader's S9-2,
+       the fresh Opus reader's 2; docs/data-model.md §11 User, AccessRequest, AccessRequestSeen). None is a SETTINGS_KEYS
+       key, so a bare write outside every command fell through to the raw write below and was SAVED as it stood: no
+       command, no gate, no bell line. And since round 9 the gate takes the stored sign-in row as the one thing a page
+       cannot change (perms.ts actorRowBefore, savedAccountRow, cmdAuthorize's master check): Kestrel (149's admin) wrote
+       Osprey's row as an admin's and nobody was told (D2251); Hunter (142's admin, Plan of 149) wrote his own as a
+       master admin's, then made a squadron and gave Plan of 149 (D2191, D2626); Ranger (142's member) wrote his own as
+       both. Every writer of the three runs inside a command (state/accounts.ts writeAccounts, writeReqs,
+       markRequestsSeen, dropAccountOfPid — each inside an account intent, a posting's, an archive's or a delete's
+       command; the Undo's restore, inside its own), where the gate judges the recorded change. A writer ever found
+       outside one goes through a command (commitProjection for the app's own), never an exempted prefix. The prefixes
+       are state/accounts.ts ACCOUNT_PFX, REQ_PFX, REQSEEN_PFX, spelled here as this file imports no module of the
+       accounts' (the import-cycle note above). */
+    if (!own && SIGNIN_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('A sign-in is written only by its own command')
+    /* …AND EVERY OTHER ROW KEPT ONE PER THING (U2 fix round 11, R10-2 — the security reader's S10-2): a bell's Show
+       switch, and the "seen" rows of the change history, the Approvals and the Leave War. None is a SETTINGS_KEYS key,
+       so a bare write fell through to the raw write below: Hunter (142's admin, Plan of 149) switched 149 off on
+       Kestrel's (149's admin) bell, and the "Given Plan of 149" line owed to Kestrel never showed — with one squadron
+       he has no Show row to switch it back. Each has its own command, and its one writer runs inside it
+       (state/bellsqn.ts `bell.squadrons`, state/changes.ts `changes.seen`, state/apprseen.ts `lw.apprseen`,
+       state/lwseen.ts `lw.seen`), where the gate judges whose row it is. The whole list, so a prefix added to it is
+       guarded from its first day. */
+    if (!own && SETTINGS_ROW_PREFIXES.some(p => k.startsWith(p))) throw new Error('This record is written only by its own command')
+    /* a write that is one of a running command's own changes, or of a key that is no settings record, goes straight
+       through; a known setting written from ANYWHERE ELSE becomes a command of its own, judged by the gate (R10-3 —
+       Fable's 3: this line asked "is a command running", so a member's deferred effect overwrote 142's Logic settings
+       raw). From a deferred effect or a listener that command queues behind the one running and runs in turn; from a
+       begin hook — or any other stretch in which no command may be raised — it is refused, and nothing is written. */
+    if (own || !(SETTINGS_KEYS as readonly string[]).includes(k)) { raw(key, v); return }
     commitSettings(settingsType(k), () => raw(key, v))
   })
-  // a save that writes several keys (store.group) is ONE command, named for its first key; inside a running command the
-  // body just runs (every store.set in it then writes raw)
+  // a save that writes several keys (store.group) is ONE command, named for its first key; inside a running command's
+  // own body the body just runs (every store.set in it then writes raw) — "its own body", as the write hook above asks:
+  // from a deferred effect or a listener the group is its own queued command, never several, one a key (round 11)
   setSettingsGroupHook((name, fn) => {
-    if (isCommitting()) { fn(); return }
+    if (isWritingOwnChanges(settingsStore)) { fn(); return }
     commitSettings(settingsType(name), fn)
   })
   // the derived registry entries (§3.1)

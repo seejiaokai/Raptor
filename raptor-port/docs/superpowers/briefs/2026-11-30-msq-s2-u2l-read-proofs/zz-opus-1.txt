@@ -1,0 +1,73 @@
+// @vitest-environment jsdom
+/* opus reader, proof 1 — decision 2's answer goes to a reader who is no longer one: the honest Undo is refused.
+   Set-up as msq-s2-u2l-lines (Mako given Plan of 149 by Kestrel). Saber makes Hunter a master admin: Kestrel and Mako
+   each get "Plan of 149 ended: made a master admin · Saber". Mako reads his bell. Kestrel (149's admin), on his own
+   device, then takes Mako's Plan of 149 away — nothing of Saber's. Saber presses Undo (his own last step: the mark).
+   Expected: the Undo goes through (the mark off, Hunter's Plan of 149 back); Mako, no longer a reader of 149's lines,
+   is sent no answer. The control: the same with Mako NOT having read — the Undo goes through. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, on, mem } from '../test-support/msq-world'
+import { NOTICESEEN_PFX, noticeSeenLoad } from './noticeseen'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess, setMaster, accountsLoad, levelIn, ACCOUNTS_LIST, signIn, sessionFor } from './accounts'
+import { setSession, setMe, SESSION } from './auth'
+import { unitsLoad, todayIso } from './units'
+import { PEOPLE } from '../engine/people'
+import { globalUndo } from '../undo/timeline'
+import { invariants } from '../command/harness'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(`set-up: ${bad}`)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const isSq = (n: Notice): boolean => ((n.what || [])[0] as any)?.k === 'sqplan'
+const sq = (): string[] => NOTICES.filter(isSq).map(n => { const w = noticeWords(n); return `${cs(n.to)} ← ${w.name} · ${w.what}${w.who ? ` · ${w.who}` : ''}` }).sort()
+const hasReadAll = (pid: string): void => { mem[`sqn142_${NOTICESEEN_PFX}${pid}`] = JSON.stringify({ upto: Date.now(), ids: [] }); noticeSeenLoad() }
+function gateSays(fn: () => void): string[] {
+  const inv: any = invariants().find(i => i.id === 'member-writes-own')
+  const orig = inv.check
+  const seen: string[] = []
+  inv.check = (env: any) => { const r = orig(env); if (r) seen.push(String(r)); return r }
+  try { fn() } finally { inv.check = orig }
+  return seen
+}
+function scenario(makoReads: boolean): { ok: boolean; said: string[] } {
+  signInAs('saber')
+  expect(setMaster(ACCT.hunter, true).ok).toBe(true)
+  expect(sq()).toEqual(['Kestrel ← Hunter · Plan of 149 ended: made a master admin · Saber', 'Mako ← Hunter · Plan of 149 ended: made a master admin · Saber'])
+  on(15, 10); if (makoReads) hasReadAll(PID.mako)
+  on(15, 10, 20)
+  /* (Kestrel, on another device — the msq-s2-u2fix-redo pattern: Saber's Undo list kept) */
+  const sab = SESSION
+  setSession(sessionFor(signIn('ad9', 'a9'))); setMe(PID.kestrel)
+  expect(saveAccess(ACCT.mako, { grants: { u149: 'none' } }), 'Kestrel takes Mako\'s Plan of 149').toBeNull()
+  setSession(sab); setMe(PID.saber); unitsLoad(); accountsLoad()
+  expect(levelIn(ACCT.mako, 'u149', todayIso()), 'the premise: Mako no longer a 149 reader').toBeNull()
+  on(15, 10, 40)
+  let ok = false
+  const said = gateSays(() => { ok = globalUndo().ok })
+  unitsLoad(); accountsLoad()
+  return { ok, said }
+}
+
+describe('opus 1 — an Undo of made-master after a reader who had read lost his Plan of 149', () => {
+  it('control: Mako had NOT read — the Undo goes through', () => {
+    const r = scenario(false)
+    expect(r).toEqual({ ok: true, said: [] })
+    expect(ACCOUNTS_LIST.find(a => a.id === ACCT.hunter)?.master).toBeFalsy()
+  })
+  it('Mako HAD read: the Undo is not refused, and no answer goes to a man who is no longer 149\'s reader', () => {
+    const r = scenario(true)
+    expect(r, 'Saber\'s honest Undo').toEqual({ ok: true, said: [] })
+    expect(ACCOUNTS_LIST.find(a => a.id === ACCT.hunter)?.master, 'the mark off').toBeFalsy()
+    expect(levelIn(ACCT.hunter, 'u149', todayIso()), 'his Plan of 149 back').toBe('admin')
+    expect(sq().filter(l => l.startsWith('Mako ← Hunter · Given')), 'no answer to a non-reader').toEqual([])
+  })
+})

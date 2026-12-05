@@ -1,0 +1,51 @@
+// @vitest-environment jsdom
+/* opus reader, proof 2 (a probe) — a move on the same day as one of D2808's endings: is his Plan of 149 told ended twice?
+   Saber saves Hunter's move 142 → 150 today (from tomorrow), then archives Hunter today: Kestrel and Mako told
+   "Plan of 149 ended: archived · Saber". Past midnight the move takes effect: his Plan of 149 had already ended at the
+   archive, so no "he moved to 150" line should follow about it. The same with an Overseas posting run at once. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { withThird, signInAs, signOut, PID, ACCT, on, pastMidnight, moveMan, third } from '../test-support/msq-world'
+import { NOTICES, noticeWords, type Notice } from './notices'
+import { saveAccess } from './accounts'
+import { todayIso } from './units'
+import { PEOPLE } from '../engine/people'
+import { archivePerson, postOut } from '../leavewar/sync'
+
+withThird()
+beforeEach(() => {
+  on(15, 8)
+  signInAs('kestrel')
+  const bad = saveAccess(ACCT.mako, { grants: { u149: 'plan' } })
+  if (bad) throw new Error(`set-up: ${bad}`)
+  signOut()
+  NOTICES.length = 0
+  on(15, 9)
+})
+const cs = (pid: string): string => String((PEOPLE as any)[pid]?.cs ?? pid)
+const isSq = (n: Notice): boolean => ((n.what || [])[0] as any)?.k === 'sqplan'
+const sq = (): string[] => NOTICES.filter(isSq).map(n => { const w = noticeWords(n); return `${cs(n.to)} ← ${w.name} · ${w.what}${w.who ? ` · ${w.who}` : ''}` }).sort()
+
+describe('opus 2 — a move saved, then an ending the same day', () => {
+  it('archived the day his move was saved: his Plan of 149 told ended once', () => {
+    signInAs('saber')
+    expect(moveMan(PID.hunter, third.u150)).toMatchObject({ ok: true })
+    expect(archivePerson(PID.hunter).bad).toBeNull()
+    const day1 = sq()
+    pastMidnight()
+    expect({ day1, after: sq() }).toEqual({
+      day1: ['Kestrel ← Hunter · Plan of 149 ended: archived · Saber', 'Mako ← Hunter · Plan of 149 ended: archived · Saber'],
+      after: ['Kestrel ← Hunter · Plan of 149 ended: archived · Saber', 'Mako ← Hunter · Plan of 149 ended: archived · Saber'],
+    })
+  })
+  it('posted out overseas at once the day his move was saved: told once', () => {
+    signInAs('saber')
+    expect(moveMan(PID.hunter, third.u150)).toMatchObject({ ok: true })
+    expect(postOut(PID.hunter, todayIso(), 'overseas')).toBe(true)
+    const day1 = sq()
+    pastMidnight()
+    expect({ day1, after: sq() }).toEqual({
+      day1: ['Kestrel ← Hunter · Plan of 149 ended: posted out overseas · Saber', 'Mako ← Hunter · Plan of 149 ended: posted out overseas · Saber'],
+      after: ['Kestrel ← Hunter · Plan of 149 ended: posted out overseas · Saber', 'Mako ← Hunter · Plan of 149 ended: posted out overseas · Saber'],
+    })
+  })
+})

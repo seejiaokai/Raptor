@@ -1,0 +1,77 @@
+// @vitest-environment jsdom
+/* PROOF 2 (fresh Opus reader of U4) — explicit negatives: combinations the page's tests do not draw together. */
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, third, signInAs, PID } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { useVersion } from './useStore'
+import { accountsLoad, requestAccess, waitingHere } from '../state/accounts'
+import { unitsLoad } from '../state/units'
+import { archivePerson } from '../leavewar/sync'
+import { HOOKS } from '../engine/hooks'
+import { workOn } from './guard'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(() => cleanup())
+const reload = () => { unitsLoad(); accountsLoad() }
+function Live() { useVersion(); return <UsersPanel shown /> }
+function panel() {
+  const page = render(<Live />)
+  const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
+  const press = async (el: HTMLElement | null) => { await act(async () => { fireEvent.click(el!) }) }
+  const find = async (q: string) => { await act(async () => { fireEvent.change($('#accFind')!, { target: { value: q } }) }) }
+  const typeIn = async (sel: string, v: string) => { await act(async () => { fireEvent.change($(sel)!, { target: { value: v } }) }) }
+  const parts = () => [...page.container.querySelectorAll<HTMLElement>('#accTop, #accWaitHead, h4.adm-sub, hr.adm-sep, #accArchived, [data-fold], #accNoMatch, #accAddBlock')]
+    .filter(e => !(e.matches('h4.adm-sub') && e.closest('#accAddBlock')))
+    .map(e => e.id === 'accTop' ? 'top' : e.id === 'accAddBlock' ? 'add' : e.id === 'accWaitHead' ? 'waiting'
+      : e.matches('hr') ? 'rule' : e.id === 'accArchived' ? 'archived' : e.id === 'accNoMatch' ? 'nobody'
+        : e.matches('[data-fold]') ? `fold:${e.dataset.fold}` : e.textContent!.startsWith('People') ? 'people' : `h4:${e.textContent}`)
+  return { $, press, find, typeIn, parts }
+}
+const merlinArchived = () => { signInAs('kestrel'); expect(archivePerson('mer9').bad).toBeNull(); reload(); signInAs('kestrel') }
+const oneAsk = () => {
+  signInAs('newface@mail', 'x')
+  expect(requestAccess({ cs: 'Newface', ini: 'NF', seat: 'FCP', cat: 'C' }, 'u149')).toBeNull()
+  signInAs('kestrel')
+  expect(waitingHere().length).toBe(1)
+}
+
+describe('proof 2 — combinations', () => {
+  it('a request waiting, Merlin archived, the Add form open, "zzqq": add, its rule, Waiting, rule A, "Nobody matches."', async () => {
+    merlinArchived(); oneAsk()
+    const p = panel()
+    await p.press(p.$('#accAddOpen'))
+    await p.find('zzqq')
+    expect(p.parts()).toEqual(['top', 'add', 'rule', 'waiting', 'rule', 'nobody'])
+  })
+  it('a request waiting, Merlin archived, "merlin": Waiting, rule A, Archived open — no rule B, no fold', async () => {
+    merlinArchived(); oneAsk()
+    const p = panel()
+    await p.find('merlin')
+    expect(p.parts()).toEqual(['top', 'waiting', 'rule', 'archived'])
+  })
+  it('Merlin archived and his row open in the fold opened by hand; "ranger" hides Archived — held, no note; cleared — open again, the typing kept', async () => {
+    merlinArchived()
+    const p = panel()
+    await p.press(p.$('#accArchToggle'))
+    await p.press(p.$('#accArchList .acc-row[data-person="mer9"] .acc-tap'))
+    await p.typeIn('#accArCs', 'Wizard')
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.find('ranger')
+    expect([p.parts(), workOn('archrow'), vi.mocked(HOOKS.toast).mock.calls.length]).toEqual([['top', 'fold:u142'], true, 0])
+    await p.find('')
+    expect((p.$('#accArCs') as HTMLInputElement | null)?.value).toBe('Wizard')
+  })
+  it('Saber on 150\'s page, "ranger" (142 man) and "osprey" (149): one fold each, never People', async () => {
+    signInAs('saber')
+    const { pickSquadron } = await import('../state/pick')
+    await act(async () => { await pickSquadron(third.u150) })
+    const p = panel()
+    await p.find('ranger')
+    expect(p.parts()).toEqual(['top', 'fold:u142'])
+    await p.find('osprey')
+    expect(p.parts()).toEqual(['top', 'fold:u149'])
+    void PID
+  })
+})

@@ -1,0 +1,22 @@
+// c-probe2 v1 - where a new man's post-in is saved, and how the Leave War shows it; the note watcher proved.
+import { world, signIn, adminCat, openAdd, form, fillPerson, shot, say, sleep, tap, roster, close, closeAll, noteNow, noteLog, go } from './c-lib.mjs'
+say('c-probe2 v1')
+const w = await world({})
+await signIn(w, 'ad')
+await adminCat(w, 'Users')
+await openAdd(w)
+await fillPerson(w, { cs: 'Probey' })
+await tap(w, '#accAdd', 400)
+say('note', await noteNow(w))
+await sleep(500)
+const pid = (await roster(w)).find(x => x.name === 'Probey')?.pid
+say('pid', pid)
+say('stored', await w.page.evaluate(pid => Object.keys(localStorage).filter(k => (localStorage.getItem(k) || '').includes(pid)).map(k => k + ' = ' + localStorage.getItem(k).slice(0, 300)), pid))
+say('notelog', await noteLog(w))
+await go(w, 'leavewar')
+await sleep(1500)
+const lw = await w.page.evaluate(() => [...document.querySelectorAll('*')].filter(e => e.children.length === 0 && /Probey/.test(e.textContent) && e.getBoundingClientRect().width > 0).map(e => ({ tag: e.tagName, cls: e.className, r: e.getBoundingClientRect().top })).slice(0, 5))
+say('lw', lw)
+await shot(w, 'probe2-lw')
+say('errs', w.errs)
+await close(w); await closeAll()

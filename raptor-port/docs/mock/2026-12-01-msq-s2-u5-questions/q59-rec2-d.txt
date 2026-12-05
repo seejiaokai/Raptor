@@ -1,0 +1,92 @@
+146 search box: ""
+136 button: Filter
+136 button: + Add a person
+190 h4: Waiting for access
+214 p: Nobody is waiting for access.
+249 rule
+264 h4: People · 10
+289 column heads: Sign-inRoster
+310 row: Condor — no sign-in · Pilot · CAT OCU  [dots 2]
+361 row: Falcon — no sign-in · WSO · CAT IW  [dots 2]
+412 row: Gannet — no sign-in · WSO · CAT OCU  [dots 2]
+463 row: Harrier — no sign-in · Pilot · CAT C  [dots 2]
+514 row: Heron — no sign-in · WSO · CAT Aposting in 14 Dec  [tags: posting in 14 Dec]  [dots 2]
+565 row: Kestrel — ad9 · Admin · Pilot · CAT IPyou  [tags: you | Admin]  [dots 2]
+616 row: Merlin — no sign-in · Pilot · CAT Bposting out 18 Jan · auto delete  [tags: posting out 18 Jan · auto delete]  [dots 2]
+667 row: Osprey — us9 · Member · Pilot · CAT A  [tags: Member]  [dots 2]
+718 row: Raven — no sign-in · WSO · CAT Bposting out 4 Jan · Overseas Sqn  [tags: posting out 4 Jan · Overseas Sqn]  [dots 2]
+769 row: Shrike — no sign-in · WSO · CAT Cposting out 11 Jan · SANS  [tags: posting out 11 Jan · SANS]  [dots 2]
+844 [drawn] h4: ▾Outgoing · 3
+875 [drawn] row: Raven — WSO · CAT Bposting out 4 Jan · Overseas Sqn  [tags: posting out 4 Jan · Overseas Sqn]
+926 [drawn] row: Shrike — WSO · CAT Cposting out 11 Jan · SANS  [tags: posting out 11 Jan · SANS]
+977 [drawn] row: Merlin — Pilot · CAT Bposting out 18 Jan · auto delete  [tags: posting out 18 Jan · auto delete]
+1052 [drawn] h4: ▾Incoming · 1
+1083 [drawn] row: Heron — WSO · CAT Aposting in 14 Dec  [tags: posting in 14 Dec]
+1158 [drawn] h4: ▾From other squadrons · 4
+1189 [drawn] row: Hunter142 — Pilot · CAT IP · admin · also plans 149
+1240 [drawn] row: Saber142 — Pilot · CAT IP · master admin, full access
+1303 [drawn] button: ▸ View only · 2 people
+1350 rule
+1365 button: ▾ 142 · 61 people
+1403 row: Ace — Pilot · CAT A
+1454 row: Anvil — Pilot · CAT IP
+1505 row: Basher — WSO · CAT IW
+1556 row: Blade — Pilot · CAT IP
+1607 row: Bolt — Pilot · CAT C
+1658 row: Cinch — Pilot · CAT IP
+1709 row: Cinder — WSO · CAT B
+1760 row: Cobra — Pilot · CAT IP
+1811 row: Comet — Pilot · CAT IP
+1862 row: Cotter — Personnel
+1913 row: Cutter — WSO · CAT C
+1964 row: Dash — WSO · CAT C
+2015 row: Diesel — Pilot · CAT D
+2066 row: Drifter — Pilot · CAT A
+2117 row: Echo — WSO · CAT IW
+2168 row: Fable — WSO · CAT C
+2219 row: Forge — Pilot · CAT IP
+2270 row: Gambit — Pilot · CAT C
+2321 row: Ghost — WSO · CAT C
+2372 row: Grit — WSO · CAT C
+2423 row: Havoc — Pilot · CAT IP
+2474 row: Hex — WSO · CAT C
+2525 row: Hunter — Pilot · CAT IP · admin · also plans 149  [OPEN 149:View — None · View · Plan · Save · Cancel]
+2668 row: Jester — Pilot · CAT B
+2719 row: Kraken — Pilot · CAT D
+2770 row: Ledger — WSO · CAT IW
+2821 row: Marlin — WSO · CAT A
+2872 row: Nomad — Pilot · CAT C
+2923 row: Otter — WSO · CAT D
+2974 row: Outlaw — Pilot · CAT C
+3025 row: Piston — Pilot · CAT IP
+3076 row: Pixel — WSO · CAT D
+3127 row: Quill — WSO · CAT IW
+3178 row: Ranger — Pilot · CAT IP · also views 149
+3229 row: Ratchet — Personnel
+3280 row: Reaper — Pilot · CAT IR
+3331 row: Rebel — Pilot · CAT B
+3382 row: Recon — Pilot · CAT OCU
+3433 row: Relay — WSO · CAT IW
+3484 row: Ridge — Pilot · CAT C
+3535 row: Rune — WSO · CAT B
+3586 row: Ryder — WSO · CAT C
+3637 row: Saber — Pilot · CAT IP · master admin, full access
+3688 row: Saint — Pilot · CAT B
+3739 row: Scope — WSO · CAT IW
+3790 row: Scribe — WSO · CAT D
+3841 row: Sidewinder — Pilot · CAT IP
+3892 row: Static — WSO · CAT IW
+3943 row: Talisman — Pilot · CAT OCU
+3994 row: Tally — WSO · CAT OCU
+4045 row: Torch — Pilot · CAT C
+4096 row: Trident — Pilot · CAT IP
+4147 row: Vandal — Pilot · CAT IP
+4198 row: Vapor — Pilot · CAT D
+4249 row: Vector — WSO · CAT C
+4300 row: Warden — Pilot · CAT IP
+4351 row: Widget — Personnel
+4402 row: Wildcard — Pilot · CAT OCU
+4453 row: Wisp — WSO · CAT C
+4504 row: Zenith — Pilot · CAT C
+4555 row: Zulu — WSO · CAT OCU
+4618 button: ▸ 150 · 1 person

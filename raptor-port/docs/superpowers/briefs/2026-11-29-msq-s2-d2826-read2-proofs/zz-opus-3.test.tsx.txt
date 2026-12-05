@@ -1,0 +1,211 @@
+// @vitest-environment jsdom
+/* "ADD A PERSON" HALF TYPED WHEN HIS OWN MOVE TO ANOTHER SQUADRON LANDS AT MIDNIGHT (his D2826, 27 Nov 26; with no callsign
+   typed his D2902, 28 Nov 26). The brief: docs/superpowers/briefs/2026-11-28-msq-s2-d2826-u2l-brief.md, Brief 1, with the
+   orchestrator's decisions (a)–(j) at its head; the plan's §8 (docs/superpowers/plans/2026-11-27-msq-s2-open-work-judge.md).
+   The add form is the third entry of the page's one record of open work, judged by the one judge with the row and Give
+   access: closed by his own move with the note "You are 150’s from today, so Bandit was not added to 142." — for a
+   master admin who keeps the Admin page and an admin who loses it alike; closed silently by anything else (a reading,
+   (d)); nothing typed closes silently ((c)). Every press judges it first: a press after his move sends nothing. The Post
+   in box he never set shows today, worked out in its own draw, and Add sends the day drawn.
+   The real note display — the app's own toast and its one batch, as main.tsx installs them — is used wherever a note is
+   checked, so "once" and "in one line, in order" are what reaches the screen.
+   The world: three squadrons (withThird — his D2630), Wed 15 Jul 26, 09:00. Saber — master admin, home 142; Hunter —
+   142's admin, Plan of 149, View of 150; Kestrel — 149's admin; Ranger — 142's member; Mako — 150's own admin. Bandit is a
+   callsign nobody holds (a premise of every test that types it). */
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
+import { StrictMode, useState } from 'react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { withThird, third, signInAs, PID, ACCT, SIGN, moveMan, on, pastMidnight } from '../test-support/msq-world'
+import { UsersPanel } from './UsersPanel'
+import { App } from './App'
+import { useVersion } from './useStore'
+import { changedWhileOpenWords, notAddedWords, memberNotAddedWords } from './useraccess-model'
+import { accountsLoad, requestAccess, requestByName, saveAccess, sessionFor, signIn, updateAccount, ACCOUNTS_LIST } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { unitsLoad, todayIso, homeOn } from '../state/units'
+import { pickSquadron } from '../state/pick'
+import { pageUnit } from '../state/perms'
+import { PEOPLE, nameToId } from '../engine/people'
+import { HOOKS } from '../engine/hooks'
+import { notify } from '../state/store'
+import { CURPAGE, setPage } from '../state/view'
+import { effectiveToday, deletePerson } from '../state/person-delete'
+import { archivePerson } from '../leavewar/sync'
+import { toast as realToast, toastBatch } from './toast'
+import { workOn } from './guard'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+/* A SPY ON THE ADD DOOR (as msq-s2-rejudge8.test.tsx spies its doors): every call recorded and passed to the real door.
+   The post-in date is the call's 4th argument, the squadron named the 5th. */
+const spy = vi.hoisted(() => ({
+  calls: [] as unknown[][],
+  on(real: Record<string, unknown>, names: string[], into: unknown[][]): Record<string, unknown> {
+    const door = (name: string) => (...a: unknown[]) => { into.push([name, ...a]); return (real[name] as (...x: unknown[]) => unknown)(...a) }
+    const doors: Record<string, unknown> = Object.fromEntries(names.map(n => [n, door(n)]))
+    const live: Record<string, unknown> = {}
+    for (const k of Object.keys(real)) Object.defineProperty(live, k, { enumerable: true, get: () => (k in doors ? doors[k] : real[k]) })
+    return live
+  },
+}))
+vi.mock('../state/accounts', async importOriginal => spy.on(await importOriginal<Record<string, unknown>>(), ['addPersonAndAccount'], spy.calls))
+const adds = () => spy.calls.filter(c => c[0] === 'addPersonAndAccount')
+
+withThird()
+let appPage: ReturnType<typeof render> | null = null
+let realBatch: typeof HOOKS.toastBatch | null = null
+beforeEach(() => {
+  /* (the world's own set-up adds Mako through the same door — not this test's) */
+  spy.calls.length = 0
+  document.getElementById('toastEl')?.remove()
+})
+afterEach(() => {
+  if (appPage) { appPage.unmount(); appPage = null }
+  cleanup()
+  if (realBatch) { HOOKS.toastBatch = realBatch; realBatch = null }
+  spy.calls.length = 0
+})
+
+/* the real note display, from this point of the test on */
+function realNotes(): void {
+  realBatch = HOOKS.toastBatch
+  vi.mocked(HOOKS.toast).mockClear()
+  vi.mocked(HOOKS.toast).mockImplementation(((m: any, k: any, pt: any) => realToast(m, k, pt)) as any)
+  HOOKS.toastBatch = toastBatch as any
+}
+const shownNote = () => String(document.getElementById('toastEl')?.textContent ?? '')
+const timesShown = (s: string) => shownNote().split(s).length - 1
+const timesSaid = (s: string) => vi.mocked(HOOKS.toast).mock.calls.filter(c => c[0] === s).length
+const said = () => vi.mocked(HOOKS.toast).mock.calls.map(c => String(c[0]))
+const reload = () => { unitsLoad(); accountsLoad() }
+const isOnAnyRoster = (cs: string) => Object.values(PEOPLE).some((p: any) => p && !p.deleted && String(p.cs).toLowerCase() === cs.toLowerCase())
+const NOT_ADDED_142 = 'You are 150’s from today, so Bandit was not added to 142.'
+/* his D2962 (29 Nov 26) and his D2961 (29 Nov 26) — the words exactly */
+const NEW_DAY = 'It is a new day, so Post in now shows today. Check it, then press Add person again.'
+const MEMBER_149 = 'You are a member of 149 from today, so Bandit was not added.'
+const MEMBER_149_NO_ONE = 'You are a member of 149 from today, so no one was added.'
+/* another admin's change, landing under the signed-in person (as msq-s2-rejudge8.test.tsx asOther) */
+function asOther<T>(who: keyof typeof SIGN, fn: () => T): T {
+  const s0 = SESSION, me0 = ME
+  const s1 = sessionFor(signIn(SIGN[who][0], SIGN[who][1]) as any)
+  setSession(s1); setMe(s1.pid)
+  try { return fn() } finally { setSession(s0); setMe(me0) }
+}
+/* Saber's move to 150, from tomorrow (Thu 16 Jul): only a master admin moves a master admin (D2249), so Kestrel is made
+   one first, by Saber */
+function saberMovesTomorrow(): void {
+  signInAs('saber')
+  expect(saveAccess(ACCT.kestrel, { master: true }), 'setup: Kestrel made a master admin').toBeNull()
+  signInAs('kestrel')
+  expect(moveMan(PID.saber, third.u150), 'setup: Saber moved to 150').toMatchObject({ ok: true })
+}
+function hunterMovesTomorrow(): void {
+  signInAs('saber')
+  expect(moveMan(PID.hunter, third.u150), 'setup: Hunter moved to 150').toMatchObject({ ok: true })
+}
+/* Hunter (142's admin, Plan of 149) moved TO 149 from tomorrow, by Saber — where his move makes him a member (K3) */
+function hunterMovesTo149Tomorrow(): void {
+  signInAs('saber')
+  expect(moveMan(PID.hunter, 'u149'), 'setup: Hunter moved to 149').toMatchObject({ ok: true })
+}
+
+/* ---- the list drawn alone (it redraws on the store's version, as the Admin page does around it) ---- */
+let setShown: (v: boolean) => void = () => {}
+let setOpenNew: (n: number) => void = () => {}
+function Live() {
+  useVersion()
+  const [s, set] = useState(true); setShown = set
+  const [n, setN] = useState(0); setOpenNew = setN
+  return <UsersPanel shown={s} openNew={n} />
+}
+function panel(o: { strict?: boolean } = {}) {
+  const page = render(o.strict ? <StrictMode><Live /></StrictMode> : <Live />)
+  const $ = (sel: string) => page.container.querySelector(sel) as HTMLElement | null
+  const press = async (sel: string) => { const el = $(sel); expect(el, `the control ${sel}`).not.toBeNull(); await act(async () => { fireEvent.click(el!) }) }
+  const type = async (sel: string, v: string) => { await act(async () => { fireEvent.change($(sel)!, { target: { value: v } }) }) }
+  const open = async (pid: string) => { await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${pid}"] .acc-tap`)!) }) }
+  return { $, press, type, open }
+}
+type Panel = ReturnType<typeof panel>
+/* the form opened by its own button and Bandit typed, with his seat and CAT */
+async function typeBandit(p: Panel, o: { cs?: boolean } = {}) {
+  expect(nameToId('Bandit'), 'premise: nobody holds the callsign Bandit').toBeUndefined()
+  if (!p.$('#accAddBlock')) await p.press('#accAddOpen')
+  if (o.cs !== false) await p.type('#accAddCs', 'Bandit')
+  await p.type('#accAddSeat', 'FCP')
+  await p.type('#accAddCat', 'B')
+  expect(workOn('addperson'), 'premise: the form counted').toBe(true)
+}
+const redraw = async () => { await act(async () => { notify() }) }
+/* a day pressed in the real calendar of a date box — never the value set by hand */
+async function pickIn(box: string, iso: string) {
+  await act(async () => { fireEvent.click(document.querySelector(box)!) })
+  const day = document.querySelector<HTMLElement>(`.dcal-layer [data-iso="${iso}"]`)
+  expect(day, `the calendar's day ${iso}`).not.toBeNull()
+  await act(async () => { fireEvent.click(day!) })
+}
+const boxDay = (box: string) => document.querySelector(box)?.getAttribute('data-value') ?? null
+
+/* ---- the whole app ---- */
+const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null
+const settle = async () => { await act(async () => { await Promise.resolve(); await Promise.resolve() }) }
+async function appOnAdmin(who: keyof typeof SIGN, o: { strict?: boolean; pick?: string } = {}) {
+  signInAs(who)
+  vi.spyOn(HOOKS, 'isPhone').mockReturnValue(false)
+  appPage = render(o.strict ? <StrictMode><App /></StrictMode> : <App />)
+  await settle()
+  if (o.pick) await act(async () => { await pickSquadron(o.pick!) })
+  await act(async () => { setPage('admin'); notify() })
+  await settle()
+  expect(CURPAGE, 'premise: the app is on the Admin page').toBe('admin')
+}
+const appPress = async (sel: string) => { const el = $(sel); expect(el, `the control ${sel}`).not.toBeNull(); await act(async () => { fireEvent.click(el!) }) }
+const appType = async (sel: string, v: string) => { await act(async () => { fireEvent.change($(sel)!, { target: { value: v } }) }) }
+async function appTypeBandit() {
+  expect(nameToId('Bandit'), 'premise: nobody holds the callsign Bandit').toBeUndefined()
+  if (!$('#accAddBlock')) await appPress('#accAddOpen')
+  await appType('#accAddCs', 'Bandit')
+  await appType('#accAddSeat', 'FCP')
+  await appType('#accAddCat', 'B')
+  expect(workOn('addperson'), 'premise: the form counted').toBe(true)
+}
+
+
+describe('opus proof 3 — three at once in the whole app, the press itself taking the Admin page away', () => {
+  it('A. Hunter (142\'s admin) moved to 150; Ranger\'s row (Role changed), Give access (CAT changed), Bandit typed; nothing redrawn; Give access pressed: one batch, in order, each once', async () => {
+    hunterMovesTomorrow()
+    signInAs('newface@mail', 'x')
+    expect(requestAccess({ cs: 'Newface', ini: 'NF', seat: 'FCP', cat: 'C' }, 'u142')).toBeNull()
+    await appOnAdmin('hunter', { strict: true })
+    await act(async () => { fireEvent.click($(`[data-testid="acc-groups"] .acc-row[data-person="${PID.ranger}"] .acc-tap`)!) })
+    const role = $('#accEdRole') as HTMLSelectElement
+    await appType('#accEdRole', role.value === 'admin' ? 'main' : 'admin')
+    await appPress('[data-approve]')
+    await appType('#apvCat', 'D')
+    await appTypeBandit()
+    realNotes()
+    on(16, 0, 1); reload()
+    await appPress('#apvGo')
+    await settle()
+    const s = [changedWhileOpenWords('Newface'), changedWhileOpenWords('Ranger'), NOT_ADDED_142]
+    console.log('A SAID', JSON.stringify(said()), 'PAGE', CURPAGE, 'SHOWN', shownNote())
+    expect({ page: CURPAGE, said: s.map(timesSaid), shown: s.map(timesShown) }).toEqual({ page: 'viewsched', said: [1, 1, 1], shown: [1, 1, 1] })
+    const at = s.map(x => shownNote().indexOf(x))
+    expect(at[0]! < at[1]! && at[1]! < at[2]!, shownNote()).toBe(true)
+  })
+  it('B. Saber, whole app, strict, no move: Bandit typed, the box never set; midnight passes with nothing redrawn; Add pressed: the form kept, the box on today, the D2962 note once; a second press adds him on the new day', async () => {
+    await appOnAdmin('saber', { strict: true })
+    await appTypeBandit()
+    realNotes()
+    on(16, 0, 1); reload()
+    await appPress('#accAdd')
+    await settle()
+    console.log('B SAID', JSON.stringify(said()), 'PAGE', CURPAGE, 'SHOWN', shownNote())
+    expect({ form: !!$('#accAddBlock'), day: boxDay('#accAddPostIn'), said: timesSaid(NEW_DAY), all: said().length, sent: adds().length })
+      .toEqual({ form: true, day: '2026-07-16', said: 1, all: 1, sent: 0 })
+    await act(async () => { window.dispatchEvent(new Event('focus')) })
+    await settle()
+    expect({ form: !!$('#accAddBlock'), all: said().length }, 'the wake after says nothing and keeps the form').toEqual({ form: true, all: 1 })
+    await appPress('#accAdd')
+    expect(adds().map(c => c[4])).toEqual(['2026-07-16'])
+  })
+})

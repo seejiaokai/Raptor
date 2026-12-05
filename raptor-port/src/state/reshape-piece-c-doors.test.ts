@@ -44,7 +44,9 @@ describe('the words table', () => {
     expect(updateAccount(ACCT.ranger, { role: 'admin' })).toBeNull()
     signInAs('ranger')
     expect(levelIn(ACCT.ranger, unitRows().units.find(u => u.num === '150')!.id, rosterToday()), 'Ranger is no admin of 150').toBeNull()
-    expect(updateAccount(ACCT.hunter, { on: false })).toBe("Hunter is 150's last admin. Only a master admin or an admin of 150 can make another.")
+    /* (RE-POINTED AT U2 — his D2816: 150 has no admin of its own, only Hunter's Plan, so only a master admin can make
+       another; the words were "Only a master admin or an admin of 150 can make another.") */
+    expect(updateAccount(ACCT.hunter, { on: false })).toBe("Hunter is 150's last admin. Only a master admin can make another.")
     expect(ACCOUNTS_LIST.find(a => a.id === ACCT.hunter)!.on, 'nothing saved').toBe(true)
   })
 })
@@ -136,8 +138,10 @@ describe('the gate holds it past the door — the commands it now judges', () =>
   })
   it('a squadron made with no admin, past addUnit: refused', () => {
     signInAs('saber')
+    /* (its starting slot written, a free one — a new squadron's row with none is refused for that alone since chat A282's
+       fix round 1, the Opus reader's finding 2; this test is about the missing admin) */
     const r = commitSettingsIntent('unit.add', null, () => {
-      store.set(UNIT_PFX + 'ux1', { id: 'ux1', num: '151', kind: 'sqn' })
+      store.set(UNIT_PFX + 'ux1', { id: 'ux1', num: '151', kind: 'sqn', slot: 3 })
       store.set(UNITPLACE_PFX + 'upx1', { id: 'upx1', unit: 'ux1', place: 'p1', from: todayIso() })
     }) as any
     expect(r.ok).toBe(false)
@@ -147,9 +151,11 @@ describe('the gate holds it past the door — the commands it now judges', () =>
   it('(control) the same squadron with its first admin, past addUnit: saved', () => {
     signInAs('saber')
     const r = commitSettingsIntent('unit.add', null, () => {
-      store.set(UNIT_PFX + 'ux2', { id: 'ux2', num: '152', kind: 'sqn' })
+      /* (with its starting slot, as every new squadron's row now must be — fix round 1 of chat A282) */
+      store.set(UNIT_PFX + 'ux2', { id: 'ux2', num: '152', kind: 'sqn', slot: 3 })
       store.set(UNITPLACE_PFX + 'upx2', { id: 'upx2', unit: 'ux2', place: 'p1', from: todayIso() })
-      store.set(GRANT_PFX + 'gx2', { id: 'gx2', account: ACCT.hunter, unit: 'ux2', level: 'admin', from: todayIso() })
+      /* (its moment — batch 1's second half, §16 D1′: a Plan is dated now as well as today) */
+      store.set(GRANT_PFX + 'gx2', { id: 'gx2', account: ACCT.hunter, unit: 'ux2', level: 'admin', from: todayIso(), fromAt: Date.now() })
     }) as any
     expect(r.ok, JSON.stringify(r)).toBe(true)
   })

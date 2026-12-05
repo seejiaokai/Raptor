@@ -1,0 +1,27 @@
+{
+ "k": "gone",
+ "phone": false,
+ "scrollY": 107.19999694824219,
+ "r": {
+  "before": {
+   "line": true,
+   "cols": true
+  },
+  "after": {
+   "line": false,
+   "cols": false
+  },
+  "headFoot": 277,
+  "colsFoot": null,
+  "outTop": 301,
+  "gapAboveOutgoing": 24,
+  "head": "People · 0"
+ },
+ "clip": {
+  "x": 590,
+  "y": 69,
+  "w": 618,
+  "h": 231
+ },
+ "errs": []
+}

@@ -40,6 +40,21 @@ let SEQ = 0
 type Phase = 'idle' | 'reducer' | 'post'
 let phase: Phase = 'idle'
 let active: TxnState | null = null
+/* is the running command's own reducer (its `apply`) on the stack — the only stretch of the reducer phase in which
+   another command may join it (dispatch, below) */
+let applying = false
+/* the store the engine itself is putting back as it was, this moment — a refused command's rollback, or the
+   whole-world guard's restore of a store changed without being enlisted. The reducer phase's one other stretch in which
+   a guarded row may be written (isWritingOwnChanges, below): a restore writes each row back through the same door the
+   command wrote it by (state/people-settings-commit.ts restoreSettings). WHICH store, never just "a restore is
+   running": any command may enlist a store of its own making, and that store's `restore` is code like any other — it
+   may not write another store's guarded rows because the engine happens to be calling it. */
+let restoring: EnlistableStore | null = null
+function putBack(store: EnlistableStore, snap: unknown): void {
+  const was = restoring
+  restoring = store
+  try { store.restore(snap) } finally { restoring = was }
+}
 let deliveringSeq: number | undefined = undefined
 /* [CMDL-FINISH] §2.1(1) — the CAUSE a phase-8/9-raised commit chains to. Unlike
    deliveringSeq (live only during phase-9 subscriber delivery), causalSeq is live
@@ -72,6 +87,12 @@ interface TxnState {
      phase-5 conflict check covers the child's staged base too, not only the
      root's (a child-joined command's optimistic guard was silently discarded). */
   childRevs?: Record<string, number>
+  /* phase 2's picture of every registered store, taken before `apply` ran — kept so a store is judged, as it enlists,
+     against how it stood when the command BEGAN (enlist, below — U2 fix round 12) */
+  guardBefore?: Map<string, GuardEntry>
+  /* an enlist the engine refused. Kept, and thrown again as `apply` returns: the body is code like any other and may
+     swallow the refusal it was thrown, then write on — the command is refused all the same (round 12) */
+  refusal?: string
 }
 interface QueuedCommit {
   cmd: Command; actor: Actor; origin: Origin; causedBy?: number
@@ -147,6 +168,17 @@ export function commitProjection(cmd: Command): CommitResult {
 function dispatch(cmd: Command, actor: Actor, origin: Origin, causedBy?: number): CommitResult {
   /* a commit raised from INSIDE a running reducer JOINS the open transaction */
   if (phase === 'reducer' && active) {
+    /* …BUT ONLY FROM INSIDE THAT COMMAND'S OWN `apply` (U2 fix round 9, rule 3 — the security reader's S8-1, S8-2, S8-4;
+       the plan read's proof through a guarded store's `signature()`). The reducer phase also runs code that is not the
+       command: the begin hooks, the permission resolver, the whole-world guard's signatures, the transaction wrapper's
+       savepoint, the conflict checker, the record-key hook, the invariants, a rollback's restores. A commit raised
+       from any of those used to join the open command — its changes rode that command's envelope, under its origin and
+       its cause — so page code joined a hand-made change into the timeline's own Undo, or into one of the app's own
+       system commands. Raised there — by `commit`, `commitAs` or `commitProjection` alike — it is refused before any
+       join or queue, as an ordinary returned refusal: nothing of it is applied, enlisted or deferred, and the command
+       being opened or checked goes on untouched. Neither honest begin hook commits (engine/editlog.ts elogAdoptHeld
+       only defers; leavewar/sansunfiled.ts only reads). */
+    if (!applying) return { ok: false, reason: 'refused', message: 'no command may be raised while another is being opened or checked' }
     active.api.child(cmd)
     /* the child's changes are appended to the parent envelope at parent phase 4;
        nothing is sealed yet, so return a live reference to the parent env. */
@@ -176,7 +208,7 @@ function dispatch(cmd: Command, actor: Actor, origin: Origin, causedBy?: number)
     result = runPipeline(cmd, actor, origin, causedBy)
   } finally {
     try { drainQueue() } finally {
-      phase = 'idle'; active = null; openTxn = null
+      phase = 'idle'; active = null; openTxn = null; applying = false; restoring = null
       /* §21.1b — a RETURNED refusal of the outermost pipeline leaves nothing in
          storage (its savepoint already put the keys back; abort makes it
          explicit). A throw (result undefined) is a command that happened. */
@@ -268,8 +300,13 @@ function runPipeline(cmd: Command, actor: Actor, origin: Origin, causedBy?: numb
     }
     // phase 2 — whole-world guard: signatures of every registered store, pre-apply
     const guardBefore = guardSnapshot()
+    txn.guardBefore = guardBefore
     // phase 3 — apply the reducer (children join via txn.child)
-    cmd.apply(txn.api)
+    // (…the one stretch in which another command may join this one: `applying`, at the head of dispatch)
+    applying = true
+    try { cmd.apply(txn.api) } finally { applying = false }
+    // an enlist refused inside the body stands, whatever the body did with the throw (round 12 — enlist, below)
+    if (txn.refusal) throw new CmdError('invalid', txn.refusal)
     // phase 2 (check) — a change in an un-enlisted registered store is a bug
     guardCheck(guardBefore, txn)
     // phase 4 — derive Change[] by per-record deep-equal over enlisted records
@@ -299,6 +336,10 @@ function runPipeline(cmd: Command, actor: Actor, origin: Origin, causedBy?: numb
   } catch (e) {
     // phase 6 — rollback: restore snapshots, discard latched effects, emit nothing
     rollback(txn)
+    /* …and a registered store the body changed WITHOUT enlisting goes back too (round 12). The whole-world check does
+       this when `apply` returns; a body that threw — or was refused at an enlist — never reached it, and its change
+       to a store held in memory (the roster) stayed, for the next honest save of that record to carry. */
+    if (txn.guardBefore) restoreUnenlisted(txn.guardBefore, txn)
     /* §23.1 — a RETURNED refusal: this pipeline's durable writes (an inline
        persist inside the reducer) go back too — only this pipeline's */
     if (wtx && sp) { wtx.rollbackTo(sp); rolledBack = true }
@@ -373,12 +414,46 @@ function makeTxnApi(txn: TxnState): Txn {
   return {
     get actor() { return txn.actor },
     get origin() { return txn.origin },
+    /* A STORE JOINS THE COMMAND AS IT STOOD WHEN THE COMMAND BEGAN (U2 fix round 12, R11-1 and R11-2 — the security
+       reader's S11-1, the fresh Opus reader's 1 and 2, Fable's 1). The before-image is taken HERE, at the moment the
+       body enlists, and everything the gate judges is the difference from it. So whatever the body did to the store
+       BEFORE enlisting it was already "before": in no recorded change, never judged, kept. Ranger (142's member)
+       wrote his own sign-in a master admin's, then enlisted the settings store and made a harmless change — ok, no
+       change recorded — and went on to make a squadron and give Plan of 149 at the real doors; Hunter switched 149
+       off on Kestrel's bell the same way; Ranger changed Kestrel's person in memory, moved the saved roster on, then
+       enlisted the people store. And the engine knew a store by its key alone: a made-up object enlisted as
+       "settings" made the real store's enlist a no-op and blinded the whole-world check to it. Three rules:
+         1. ONE KEY, ONE STORE. A key a registered store holds is enlisted only as that very object, and a key already
+            enlisted only as the object enlisted under it.
+         2. THE BEFORE-IMAGE IS THE COMMAND'S START. For a store phase 2 photographed: its saved image (`capture`, what
+            its records and a rollback come from) is the one phase 2 took — whatever the body has done to the live
+            world since is then still to be recorded, an honest order (the posting pass puts the roster back to what
+            is saved before it enlists: leavewar/sync.ts, revertUnsavedPeople) — OR it has been brought up to a live
+            world that has not moved since phase 2 (the scheduler's saved image trails a write made outside every
+            command, and a command brings it up before enlisting: sched-commit.ts resyncBeforeEnlist; nothing of the
+            body's is in it). Anything else — the image moved AND the world moved, or the image moved to something
+            that is not the world — is a before-image holding the body's own writes: refused. The entry is recorded
+            with phase 2's snapshot first, so the rollback puts the store back as the command found it.
+            A store that reads its rows in from the saved copy as it joins (state/plan-foreign.ts — "it loads before
+            it joins") says so (`loadsAsItJoins`) and is not asked: its image moves by design, to rows no body wrote.
+         3. A REFUSAL HERE STANDS. It is thrown, and kept on the transaction (`refusal`): a body that swallows the
+            throw and writes on is refused as its `apply` returns. */
     enlist(store: EnlistableStore) {
-      if (txn.enlisted.has(store.key)) return
+      const refuse = (msg: string): never => { if (!txn.refusal) txn.refusal = msg; throw new CmdError('invalid', msg) }
+      const reg = guardedStores.find(s => s.key === store.key)
+      const had = txn.enlisted.get(store.key)
+      if ((reg && reg !== store) || (had && had.store !== store)) refuse(`a store enlisted as "${store.key}" is not that store`)
+      if (had) return
+      const snap = store.capture()
+      const pre = reg && !store.loadsAsItJoins ? txn.guardBefore?.get(store.key) : undefined
+      if (pre && !stoodAsBegun(store, snap, pre)) {
+        txn.enlisted.set(store.key, { store, before: new Map(), snap: pre.snap })
+        refuse(`store "${store.key}" changed before it was enlisted`)
+      }
       txn.enlisted.set(store.key, {
         store,
         before: cloneRecords(store.records()),
-        snap: store.capture(),
+        snap,
       })
     },
     child(cmd: Command) {
@@ -455,16 +530,37 @@ function guardCheck(before: Map<string, GuardEntry>, txn: TxnState): void {
      un-enlisted store stays mutated while the commit returns invalid, defeating
      the guard and the atomicity contract. The throw then rolls back the enlisted
      stores too. */
+  const bad = restoreUnenlisted(before, txn)
+  if (bad) throw new CmdError('invalid', `un-enlisted store "${bad}" changed during ${txn.cmd.type} — a txn.enlist() is missing`)
+}
+/* every registered store changed since phase 2 and not enlisted, put back as phase 2 found it; the first one's key.
+   "Enlisted" is THAT object under its key, never just the key (round 12: enlist refuses another object under a
+   registered key, and this does not take one for the store either). */
+function restoreUnenlisted(before: Map<string, GuardEntry>, txn: TxnState): string | null {
   let bad: string | null = null
   for (const s of guardedStores) {
-    if (txn.enlisted.has(s.key)) continue // enlisted stores are allowed to change
+    if (txn.enlisted.get(s.key)?.store === s) continue // enlisted stores are allowed to change
     const rec = before.get(s.key)
     if (rec && rec.sig !== storeSignature(s)) {
-      rec.store.restore(rec.snap)
+      putBack(rec.store, rec.snap)
       if (!bad) bad = s.key
     }
   }
-  if (bad) throw new CmdError('invalid', `un-enlisted store "${bad}" changed during ${txn.cmd.type} — a txn.enlist() is missing`)
+  return bad
+}
+/* does this store, about to be enlisted, still hold the before-image the command began with (enlist's rule 2)? `snap`
+   is its saved image now, `pre` phase 2's picture of it. The saved image is compared first — for the stores whose
+   image is one string (the settings, the roster, the schedule) that is the whole cost on every honest enlist; the
+   live signature is worked out only when the image has moved. */
+function stoodAsBegun(store: EnlistableStore, snap: unknown, pre: GuardEntry): boolean {
+  if (typeof snap === 'string') {
+    if (snap === pre.snap) return true
+    const sig = storeSignature(store)
+    return sig === pre.sig && snap === sig
+  }
+  /* an image that is no string cannot be told from the live world by comparing the two: the world unmoved, or the
+     image unmoved */
+  return storeSignature(store) === pre.sig || deepEqual(snap, pre.snap)
 }
 
 /* [CMDL-FINISH] §3 (F8) — the scoped optimistic-concurrency check, against the
@@ -504,7 +600,7 @@ function releaseLatch(txn: TxnState): unknown {
   return firstErr
 }
 function rollback(txn: TxnState): void {
-  for (const { store, snap } of txn.enlisted.values()) store.restore(snap)
+  for (const { store, snap } of txn.enlisted.values()) putBack(store, snap)
   txn.deferred.length = 0 // discarded, never run
 }
 
@@ -547,6 +643,33 @@ export function deferEffect(fn: () => void): boolean {
 }
 export function isCommitting(): boolean {
   return active != null && (phase === 'reducer' || phase === 'post')
+}
+/* IS THIS WRITE ONE OF THE RUNNING COMMAND'S OWN CHANGES (U2 fix round 11, R10-1 — Fable's 1, the security reader's
+   S10-1, the fresh Opus reader's 1, Astra's 1)? True only inside the command's own `apply` (a joined child's runs
+   inside it), and — for the store a caller names as its own — while the engine puts THAT store back (a rollback, the
+   whole-world guard's restore). `isCommitting()` is true for the
+   WHOLE pipeline, and most of that is not the command: the begin hooks run before the before-image is taken; the
+   deferred effects and the stream's listeners run after the changes are sealed and judged. A row written in any of
+   those is in no command's recorded changes — the gate never sees it — yet it was kept (the pipeline's savepoint is
+   released after the post phase). So "is a command running" was the wrong test for "may a guarded row be written":
+   Ranger (142's member) wrote his own sign-in a master admin's from a `deferEffect` of a harmless save, then made a
+   squadron and gave Plan of 149; Kestrel (149's admin) made Osprey an admin from an `onCommit` listener, nobody told;
+   a begin hook's write landed before the before-image, so the gate took it as saved. Every guard of "written only
+   inside a command" asks this instead (state/people-settings-commit.ts the settings write hook, state/units.ts,
+   state/person-delete.ts, state/roster-add.ts). `isCommitting()` stays for what it was made for: the latch — "is
+   there a command to defer to, or to queue behind". */
+/* …AND, FOR A STORE THE CALLER NAMES, ONLY ONCE THAT STORE IS ENLISTED (U2 fix round 12, R11-1). "Inside the body" was
+   still too wide: a store's before-image is taken when the body enlists it, so a row written in the body BEFORE that
+   was no change of the command's — unjudged, kept (enlist, above). Asked with a store, the answer inside the body is
+   true only when that very object is already enlisted — by key alone a made-up store under the same key answered for
+   it. So the settings write hook refuses a guarded row written ahead of the enlist in its own words, and a known
+   setting written there becomes a joined command that enlists first and is recorded. Asked with no store — "am I
+   inside a command's body at all" — as before. */
+export function isWritingOwnChanges(ownStore?: EnlistableStore): boolean {
+  if (active == null || phase !== 'reducer') return false
+  if (ownStore != null && restoring === ownStore) return true
+  if (!applying) return false
+  return ownStore == null || active.enlisted.get(ownStore.key)?.store === ownStore
 }
 /* [CMDL-FINISH] §2.1(5) — a reconciler router needs to tell a NESTED causal child
    (raised while the reducer is still running → child-joins the parent) from a
@@ -604,7 +727,7 @@ export function setConflictChecker(fn: ((changes: Change[]) => string | null) | 
 
 /* ---- test-only reset ----------------------------------------------------- */
 export function _resetCommandEngine(): void {
-  SEQ = 0; phase = 'idle'; active = null; deliveringSeq = undefined
+  SEQ = 0; phase = 'idle'; active = null; applying = false; restoring = null; deliveringSeq = undefined
   stream.length = 0; subscribers.length = 0; guardedStores.length = 0
   revisions.clear(); queue.length = 0; conflictChecker = null
   txnWrapper = null; openTxn = null; keyHook = null

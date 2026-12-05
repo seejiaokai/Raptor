@@ -19,7 +19,7 @@ import { rowElsewhere, isoDayWords } from '../engine/weekstash'
    click that follows it read one test */
 import { WARN, sevOf, chipOf, dashOf, traceOf, traceLeads, traceChip, traceIx, tracesOn, restTraceEntries, chipText, wlbl, WCODE, SEVWORD, CHIP_LABEL, ordinal, withOfficialWarn, officialWarn, fltNoLen, fltNoLenMsg, versionFaceWarn, withVersionWarn } from '../engine/validate'
 import { availByWave, personBusy, dayOff, dayEngaged, personWarns, dayTasked } from '../engine/avail'
-import { SCHED, alAttr, alcAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, dayVersions, bookTail, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds, dayHasChanges, inpAlAttr } from '../engine/publish'
+import { SCHED, alAttr, alcAttr, withFaceVer, dayApproved, dayCurVer, dayPendCount, dayShownPendCount, dayDelta, dayDiscardCount, alColor, signOf, signMissing, signShown, signPeople, signWords, SIGN_ROLES, daySigned, nextSeq, dowShort, alCount, daySnapOf, dayVersions, bookTail, verLabel, protectedWeek, notYetSigned, verSigners, publishReadPass, unpublishBackTo, pendingInputIds, dayHasChanges, inpAlAttr } from '../engine/publish'
 import { timeGapsOf } from '../engine/timegaps'
 import { verSeq, dayIso, isValidVerId } from '../engine/verid'
 import { rosterOf } from '../engine/roster'
@@ -220,7 +220,7 @@ export function dayPreviewHTML(di:any,ver:any,edFallback:any){
 export const QUARANTINE_NOTE = "This day's published schedule was created by an older version of the app and can't be shown here. It has not changed — open it on the device that created it."
 /* A WEEK WHOSE SAVED COPY CANNOT BE READ SAYS SO (owner D1785, 8 Nov 26 — "All as recommended", the pictures round's
    question 6): on each day, one paragraph, as drawn — what happened, that nothing is lost, and the one thing a person
-   can do, report it (Help's "Report a problem": "The schedulers see every report"). It replaces, for that case only, the
+   can do, report it (Help's "Report a problem"; its line now "Only the master admins see your report.", D3339). It replaces, for that case only, the
    words above, which blamed an older version of the app and sent him to a device that never made it. A week an older
    version did publish keeps them, and so does an approved day of an ordinary week with no issued copy to show
    (dayIssuedHTML's ver==null branch below) — neither is a saved copy that will not read. ONE function, read by the
@@ -2823,12 +2823,18 @@ export function signoffHTML(di:any,full:any){
          text used to be dead space on the phone). The .v span is the visible
          value; it re-renders on every reflow, the same path that used to move
          the `selected` attribute. */
-      const shown=v&&PEOPLE[v]?PEOPLE[v].cs:(ids.length?'— name —':'— none appointed —');
+      /* ANOTHER SQUADRON'S NAME WEARS ITS NUMBER (the bell section's step BL3 — his D2628 C8, D2655 D12: "Hunter · 142";
+         the approved drawings e11b-d-chosen, m6-p-plannedby-chosen): in the list and in the closed box a man whose
+         home that day is not the day's squadron reads his callsign, the app's dot and his squadron's number, in plain
+         letters — the list is the browser's own, as his iPhone shows it (D2646), so it can hold no grey box, and the
+         number is never a colour (D2638: colour is the bell's alone). One body with the name a publish keeps
+         (engine/publish.ts signWords — D3337); who is offered is unchanged (signPeople). */
+      const shown=v&&PEOPLE[v]?signWords(v,di):(ids.length?'— name —':'— none appointed —');
       return `<label class="sgn ${v?'on':''}${sch?' sch':''}${lock?' tg-block':''}" title="${esc(lbl)}${sch?' — appointed schedulers only':''}${v&&PEOPLE[v]?' — '+esc(PEOPLE[v].name||PEOPLE[v].cs):''}"${blockAt}>`
         +`<span class="k">${esc(lbl)}</span><span class="v">${esc(shown)}</span>`
         +`<select data-sign="${k}" data-signday="${di}" aria-label="${esc(lbl)} — ${esc((DAYS[di]||{}).dow||'')}"${lock?' disabled tabindex="-1"':''}>`
         +`<option value="">${ids.length?'— name —':'— none appointed —'}</option>`
-        +ids.map((id:any)=>`<option value="${id}"${id===v?' selected':''}>${esc(PEOPLE[id].cs)}</option>`).join('')
+        +ids.map((id:any)=>`<option value="${id}"${id===v?' selected':''}>${esc(signWords(id,di))}</option>`).join('')
         +`</select></label>`;}).join('')
     +(any?`<button class="so-clear" data-signclear="${di}">Clear</button>`:'')
     /* the status line is PUBLISH-AWARE once the four are in (owner, 15 Sep 26 —
