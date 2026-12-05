@@ -3813,3 +3813,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The opening line told the new chat to "work in the existing folder" of the old chat's worktree. The new chat starts in a worktree of its own, and the app refuses every file write outside it, so the first edit failed. The fix was to detach the branch in the old folder and switch to it in the new chat's own folder.
 **Suggested improvement:** In the opening-line step: never name a folder for the new chat to work in. Name the branch, and say "free it in the old folder (`git -C <old> switch --detach`) and switch to it in your own folder"; the outgoing chat may detach it itself as its last step.
 **Principle:** A new session's write access is bound to its own working folder; hand over a branch, never a folder.
+
+### Observation 1237: A re-pointed test can drop its old check without the new one
+
+**Status:** OPEN
+**Date:** 6 Dec 26
+**Session context:** chat A300, finishing step KR-3 of the guard rail (doors that used to refuse now go through); a builder re-pointed about 40 existing tests from "refused" to "goes through"
+**Skill:** New skill candidate: re-pointing tests after a ruled behaviour change (the bug-check order §8, the executor rule's "never weaken an assertion")
+**Type:** open-source
+**Phase/Area:** the host's check of a builder's test changes
+
+**Issue:** Every changed file passed, and every old/new title pair read as a faithful flip. One test had lost its "the window stays live" check and gained nothing in its place, though its new outcome (the window closed) was checkable in one line. A per-file count of removed against added assertions (`git diff | grep -c '^-.*expect('` against `'^+.*expect('`) pointed at the four files where removals outnumbered additions; reading those found the one dropped check, the other three already checking the new outcome (nothing saved, no note) elsewhere in the test.
+**Suggested improvement:** When a builder re-points tests after a behaviour change, the host counts removed vs added assertions per changed test file and reads every file where removals win; each old assertion must either flip to its new outcome or be named as a premise that no longer exists. Put the count in the builder's brief's checks too.
+**Principle:** A test whose expected outcome is turned over must still check the new outcome as tightly as it checked the old one; titles and green runs do not show a dropped check, a count of assertions does.

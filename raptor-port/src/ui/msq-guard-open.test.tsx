@@ -474,11 +474,12 @@ describe('A7 (the Leave War\'s half) — a window on a page out of sight', () =>
        Pinned as today's behaviour; the difference is named in K1b's report) */
     expect({ unit: UNIT, open: whatIsOpen()?.row.id ?? null, sheet: !!tid('person-window') }).toEqual({ unit: 'u142', open: 'lwsheet', sheet: true })
   })
-  it('re-pointed at K4 (D2403) — a person\'s window on his own Leave War, then a squadron he only views picked by the bar: the pick is REFUSED first, the window still up on his own war', async () => {
+  it('re-pointed at KR-3 (D2825; refused from K4, D2403) — a person\'s window on his own Leave War, then a squadron he only views picked by the bar: through, the window closed, 150\'s View-only Sched, nothing open', async () => {
     /* (Hunter holds View of 150 in withThird(). Until step K4 no door asked the guard, so this pin held today's road: the
        pick went through with the window up, the page staying on the Leave War with the window drawn (the held-window road
-       of D2323). Since K4 the pick's door asks first and the window refuses it (D2403) — the expectation is the refusal.
-       The state "150 picked with that window up" is now reached only by a change he did not make) */
+       of D2323). From K4 the pick's door asked first and the window refused it (D2403). Since KR-3 (his D2825) the pick
+       closes the window and goes through: 150 in view, he lands on its View-only Sched, and no window is left up — the
+       state "150 picked with that window up" is still reached only by a change he did not make) */
     await app('hunter')
     await goLeaveWar()
     await press(document.querySelector(`[data-testid^="person-"]:not([data-testid="person-window"])`), 'a name on the grid')
@@ -486,7 +487,7 @@ describe('A7 (the Leave War\'s half) — a window on a page out of sight', () =>
     expect(named()).toBe('lwsheet')
     await topPick(third.u150)
     expect({ unit: UNIT, sheetOpen: row('lwsheet').open(), drawn: !!tid('person-window'), page: CURPAGE, open: whatIsOpen()?.row.id ?? null })
-      .toEqual({ unit: 'u142', sheetOpen: true, drawn: true, page: 'leavewar', open: 'lwsheet' })
+      .toEqual({ unit: third.u150, sheetOpen: false, drawn: false, page: 'viewsched', open: null })
   })
   it('pin — the day panel left open behind the Inputs tab: never counted (D2597)', async () => {
     await app('hunter')

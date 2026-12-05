@@ -132,7 +132,10 @@ export const tid = (t: string) => $(`[data-testid="${t}"]`)
 export const settle = async () => { await act(async () => { await Promise.resolve(); await Promise.resolve() }) }
 export async function press(el: Element | null, what = 'the control') {
   expect(el, `${what} is drawn`).not.toBeNull()
-  await act(async () => { fireEvent.pointerDown(el!); fireEvent.mouseDown(el!); fireEvent.mouseUp(el!); fireEvent.click(el!) })
+  /* the click carries its count (detail 1), as a person's press does: a click with no count is what a key on a focused
+     button sends, and the menus read it so (ui/SquadronMenu.tsx, ui/Drawer.tsx — `e.detail === 0` opens their list by the
+     keys, the keys put on a row). A press that is meant as a key is the drops kit's keyPress (chat A297, KR-3) */
+  await act(async () => { fireEvent.pointerDown(el!); fireEvent.mouseDown(el!); fireEvent.mouseUp(el!); fireEvent.click(el!, { detail: 1 }) })
   await settle()
 }
 /* a tap on a calendar's day: the press and the lift in one moment, then the click a browser sends (inputscal.test.tsx) */

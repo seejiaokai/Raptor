@@ -90,6 +90,19 @@ async function refusedBy(control: ControlName, r: GuardRow) {
   }
   nothingHeld()
 }
+/** KR-3 (his D2825): what the switch by `control` with open work leaves once it no longer refuses for it — through (the
+ *  role in force flipped), no note, the work closed (its box gone), nothing held. Replaces refusedBy where the refusal was
+ *  for a window, a row or a form; "Not saved" still refuses (refusedBy, word for word) */
+async function throughBy(control: ControlName, r: GuardRow) {
+  const admin = isAdmin()
+  await CONTROLS[control]()
+  await settle()
+  expect(isAdmin(), 'through').toBe(!admin)
+  expect(note(), 'no note').toBe('')
+  expect(whatIsOpen(), 'nothing left open').toBeNull()
+  if (r.sel) expect(drawnBox(r.sel), `${r.id} closed, gone from the page`).toBe(false)
+  nothingHeld()
+}
 /** the Tracker's question, up: its words, as drawn (D2627 A20) — `back` the switch back to the admin view (words-read N7) */
 async function asked(back = false) {
   const to = back ? 'back to the admin view' : 'to the member view'
@@ -139,17 +152,19 @@ const REASONS: Record<string, { id: string; lead: () => string; open: () => Prom
   'a window open': { id: 'inputdlg', lead: () => GUARD_LEADS.window, open: async () => { await doing(() => { setPage('viewsched'); setInpEdit(ownInput()) }) } },
   'a change not saved': { id: 'unsaved', lead: () => GUARD_LEADS.retry, open: () => OPEN.unsaved!.open() },
 }
-describe('B5 — the view switch, both ways, both controls, refused (D2403, D2996)', () => {
+describe('B5 — the view switch, both ways, both controls: a change not saved refused, a window closed and through (D2403, D2996; KR-3, D2825)', () => {
   for (const [whoName, w] of Object.entries(WHO)) {
     for (const [reasonName, reason] of Object.entries(REASONS)) {
       for (const control of Object.keys(CONTROLS) as ControlName[]) {
         for (const back of [false, true]) {
-          it(`${whoName}, ${reasonName}, ${back ? 'back to the admin view' : 'to the member view'} — by ${control}: refused, "…then ${back ? 'switch back to the admin view' : 'switch to the member view'}."`, async () => {
+          const refuses = reason.id === 'unsaved'
+          it(`${whoName}, ${reasonName}, ${back ? 'back to the admin view' : 'to the member view'} — by ${control}: ${refuses ? `refused, "…then ${back ? 'switch back to the admin view' : 'switch to the member view'}."` : 'through, the window closed, no note'}`, async () => {
             await app(w.who)
             if (w.at) await topPick(w.at())
             if (back) { await badge(); expect(isAdmin(), 'the premise: in the member view').toBe(false) }
             await reason.open()
             expect(named(), `the premise: ${reason.id} counts`).toBe(reason.id)
+            if (!refuses) { await throughBy(control, row(reason.id)); expect(INPEDIT, 'the window closed').toBeNull(); return }
             await refusedBy(control, row(reason.id))
             expect(note(), 'the ruled words').toBe(`Blocked: ${reason.lead()}, then ${back ? GUARD_ENDINGS.toAdmin : GUARD_ENDINGS.toMember}`)
           })
@@ -186,16 +201,16 @@ describe('B4b — every window that only shows things closes, and the switch goe
     }
   }
   for (const id of ['avail', 'chg', 'insights', 'lwday'] as const) {
-    it(`${id} with an Input window open beside it: the badge refused, and ${id} still open`, async () => {
+    it(`${id} with an Input window open beside it: the badge goes through, both closed, no note (D2825, KR-3; was refused)`, async () => {
       await app('hunter')
       await SHOWN[id]!.open()
       await doing(() => { setInpEdit(ownInput()) })
       expect(named(), 'the premise: the Input window counts').toBe('inputdlg')
-      const words = noteFor()
       await badge()
-      expect(isAdmin()).toBe(true)
-      expect(note()).toBe(words)
-      expect(SHOWN[id]!.shut(), `${id} still open`).toBe(false)
+      expect(isAdmin()).toBe(false)
+      expect(note()).toBe('')
+      expect(SHOWN[id]!.shut(), `${id} closed`).toBe(true)
+      expect(INPEDIT, 'the Input window closed').toBeNull()
     })
   }
   it('back to the admin view: Insights opened in the member view closes, the switch goes through', async () => {
@@ -229,32 +244,39 @@ describe('B10 — a change not saved: the saver made to fail', () => {
 })
 
 describe('B12, B13 — two reasons, one at a time (D2627 A10); a refusal before the Tracker\'s question', () => {
-  it('B12: a window and a failed save — the window\'s note; the window closed, pressed again: the Retry note; never the Tracker\'s question', async () => {
+  /* (KR-3, D2825: a window no longer refuses, so B12's two reasons are one — "Not saved" — said first, the window left
+     open by the refusal; B13: the Tracker's question is asked BEFORE anything closes — the KR plan §5 step 4) */
+  it('B12: a window and a failed save — the Retry note, the window still open (nothing closes before step 2); never the Tracker\'s question', async () => {
     await app('hunter')
     await OPEN.oilday!.open()
     await OPEN.unsaved!.open()
     await badge()
-    expect(note()).toBe(`Blocked: ${GUARD_LEADS.window}, then ${GUARD_ENDINGS.toMember}`)
-    await press(tid('win-oilday-x'), 'the OIL list\'s ✕')
-    await drawerRole()
     expect(note()).toBe(`Blocked: ${GUARD_LEADS.retry}, then ${GUARD_ENDINGS.toMember}`)
     expect(isAdmin()).toBe(true)
+    expect(tid('win-oilday-x'), 'the OIL list still open').not.toBeNull()
     expect(C.dlg ?? null, 'no question').toBeNull()
   })
-  it('B13: a window open and unsaved chart edits: refused, the Tracker\'s question never raised (core.dlg null)', async () => {
+  it('B13: a window open and unsaved chart edits: the Tracker\'s question first, the window still open under it; Stay → still open; Discard → closed, the member view', async () => {
     await app('hunter')
     await goTracker()
     await chartEdit()
     await OPEN.inputedit!.open()
     await badge()
-    expect(isAdmin()).toBe(true)
-    expect(note().startsWith(`Blocked: ${GUARD_LEADS.window}`)).toBe(true)
-    expect(C.dlg ?? null, 'no question was raised').toBeNull()
+    await asked()
+    expect({ admin: isAdmin(), note: note(), window: !!INPEDIT }).toEqual({ admin: true, note: '', window: true })
+    await press($('#dlgCancel'), 'Stay')
+    expect({ admin: isAdmin(), window: !!INPEDIT }, 'Stay').toEqual({ admin: true, window: true })
+    await badge()
+    await asked()
+    await press($('#dlgAlt'), 'Discard them')
+    await vi.waitFor(() => expect(isAdmin(), 'Discard: the member view').toBe(false), { timeout: 5000, interval: 10 })
+    expect(INPEDIT, 'the window closed').toBeNull()
+    expect(note()).toBe('')
   })
 })
 
 /* ================= B11 — the switch half ================= */
-describe('B11 — Admin\'s unsaved work refuses the switch to the member view (D2595, D2598)', () => {
+describe('B11 — Admin\'s unsaved work closes and the switch to the member view goes through (D2825, KR-3; was refused, D2595, D2598)', () => {
   const CASES: Record<string, { open: () => Promise<void>; id: string }> = {
     'a Users row with a letter typed': { id: 'userrow', open: async () => { await openUserRow(); const b = $('#accEdName, #accGiveName') as HTMLInputElement; await typeIn('#accEdName, #accGiveName', b.value + 'x') } },
     'a Users row with only the Role changed': { id: 'userrow', open: async () => { await openUserRow(); const r = $('#accEdRole, #accGiveRole') as HTMLSelectElement; await typeIn('#accEdRole, #accGiveRole', r.value === 'admin' ? 'main' : 'admin') } },
@@ -270,12 +292,12 @@ describe('B11 — Admin\'s unsaved work refuses the switch to the member view (D
   }
   for (const [name, c] of Object.entries(CASES)) {
     for (const control of Object.keys(CONTROLS) as ControlName[]) {
-      it(`${name} — by ${control}: refused under its own lead, the row or form still open on Admin`, async () => {
+      it(`${name} — by ${control}: through, the row or form closed, no note, off Admin onto View-only Sched`, async () => {
         await app('hunter')
         await c.open()
         expect(named(), 'the premise').toBe(c.id)
-        await refusedBy(control, row(c.id))
-        expect(CURPAGE, 'still on Admin').toBe('admin')
+        await throughBy(control, row(c.id))
+        expect(CURPAGE, 'off Admin, as with nothing changed').toBe('viewsched')
       })
     }
   }
@@ -406,32 +428,35 @@ describe('B15 — the Tracker\'s question at the switch back to the admin view (
 
 /* ================= B16 ================= */
 describe('B16 — no press leaves a window held by the member view', () => {
-  it('a refused switch with an Input window on his own Inputs, by each control: no held band, no role chip, the window live', async () => {
+  it('the switch with an Input window on his own Inputs, by the badge, then again by the ☰ menu: through each time, the window closed, no held band, no role chip (D2825, KR-3; was refused)', async () => {
     await app('hunter')
     await OPEN.inputedit!.open()
     await badge()
-    expect(isAdmin(), 'refused by the badge').toBe(true)
+    expect(isAdmin(), 'through by the badge').toBe(false)
     nothingHeld()
+    expect(INPEDIT, 'the window closed, none held').toBeNull()
+    await badge()
+    await OPEN.inputedit!.open()
     await drawerRole()
-    expect(isAdmin(), 'refused by the ☰ menu').toBe(true)
+    expect(isAdmin(), 'through by the ☰ menu').toBe(false)
     nothingHeld()
-    expect(INPEDIT, 'his window still his').not.toBeNull()
-    expect(drawnBox('[data-testid="win-inputedit"]'), 'still drawn').toBe(true)
+    expect(INPEDIT, 'the window closed, none held').toBeNull()
   })
   /* the road the member view's band came from (his D2389): a Plan holder on 149 with an Input window open there — before K5
-     the switch went through and held the window under "Member view.", its chip lifted above the shade */
-  it('Hunter by his Plan on 149, an Input window over its View-only Sched: refused by each control, no "Member view." band, no chip', async () => {
+     the switch went through and held the window under "Member view.", its chip lifted above the shade; K5 refused it; KR-3
+     closes it (D2825) — never held */
+  it('Hunter by his Plan on 149, an Input window over its View-only Sched: through by each control, the window closed, no "Member view." band, no chip', async () => {
     await app('hunter')
     await topPick('u149')
-    await doing(() => { setPage('viewsched'); setInpEdit(ownInput()) })
-    expect(named(), 'the premise').toBe('inputdlg')
-    await badge()
-    expect(isAdmin(), 'refused by the badge').toBe(true)
-    nothingHeld()
-    await drawerRole()
-    expect(isAdmin(), 'refused by the ☰ menu').toBe(true)
-    nothingHeld()
-    expect(INPEDIT, 'the window still open').not.toBeNull()
+    for (const control of Object.keys(CONTROLS) as ControlName[]) {
+      if (!isAdmin()) await badge()
+      await doing(() => { setPage('viewsched'); setInpEdit(ownInput()) })
+      expect(named(), 'the premise').toBe('inputdlg')
+      await CONTROLS[control]()
+      expect(isAdmin(), `through by ${control}`).toBe(false)
+      nothingHeld()
+      expect(INPEDIT, 'the window closed').toBeNull()
+    }
   })
 })
 
@@ -556,10 +581,12 @@ describe('B21 — sign-out and the next person', () => {
   it('a refused switch, then Logout: the note gone, nothing open, whatIsOpen() null for the next sign-in', async () => {
     const prev = setReloadSeam(() => {})
     try {
+      /* (KR-3: the refusal is "Not saved"'s — a window no longer refuses, D2825 — the save made good before Logout) */
       await app('hunter')
-      await OPEN.oilday!.open()
+      await OPEN.unsaved!.open()
       await badge()
       expect(note(), 'the premise: refused').not.toBe('')
+      saver.status = 'idle'; await doing(() => {})
       await doing(() => setDrawer(true))
       await press($('#drawerLogout'), 'Logout')
       await vi.waitFor(() => expect(SESSION, 'signed out').toBeNull(), { timeout: 5000, interval: 10 })

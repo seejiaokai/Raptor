@@ -398,11 +398,16 @@ describe('§27 — pins: the question closes nothing it must leave open', () => 
     await redraw(); await redraw()
     stillOpen(p)
   })
-  it('pin: his pick of a squadron he only views (150) — the page\'s own squadron as it was, the row open', async () => {
+  /* (re-pointed at KR-3, his D2825: the pick's own door now closes the row with his typing in it — the door's closing, not
+     the question — so the row is no longer open after it; nothing written, nothing said) */
+  it('pin: his pick of a squadron he only views (150) — the page\'s own squadron as it was; the row closed by the pick\'s door (D2825), his typing dropped, no note', async () => {
     const p = await hunterTypesInRanger()
     await pick(third.u150)
     expect(pageUnit('own')).toBe('u142')
-    stillOpen(p)
+    expect(sessionLapsed(), 'his session stands').toBe(false)
+    expect(p.$('#accEdName'), 'the row closed').toBeNull()
+    expect(accountById(ACCT.ranger)!.name, 'nothing typed was saved').not.toBe('typed@mail')
+    expect(anyRowNote(), 'no note').toBe(0)
   })
   it('pin: a right of his in ANOTHER squadron taken (his Plan of 149) while he works his own 142 — the row open', async () => {
     const p = await hunterTypesInRanger()

@@ -104,7 +104,8 @@ export function trackerSwitchAsk(to, back = false) {
      its own door then does nothing — and this press waits until it has settled whole, its clean-up included, before
      asking its own; so the flag that says the question is up is never cleared under the new question (the plan's
      reading R5).
-   Resolves as trackerSwitchAsk does: null — nothing to ask; else a promise, true to go on. No door calls it until KR-3. */
+   Resolves as trackerSwitchAsk does: null — nothing to ask; else a promise, true to go on. Since KR-3 the pick (state/pick.ts, behind its movesTrackerAway gate) and the
+   view switch both ways (state/store.ts switchFrom) call it; the bell's door joins at KR-4. */
 let stayFn = null
 export function onTrackerStay(f) { stayFn = typeof f === 'function' ? f : null }
 /** @param {string} to @param {boolean} [back] @returns {Promise<boolean> | null} */
@@ -118,6 +119,17 @@ export function trackerSwitchAskAtDoor(to, back = false) {
   if (!trackerSwitchNeeds()) return null
   trackerCloseOpen('dlg')
   return trackerSwitchAsk(to, back)
+}
+/* …AND A DOOR THAT GOES THROUGH WITH NOTHING TO ASK OF ITS OWN (step KR-3 — a pick that leaves the Tracker where it is,
+   state/pick.ts): a question another press left standing (the sign-out's or a door's) is answered Stay, as above — its own
+   press then does nothing — and this press waits until it has settled whole before it goes on, so the earlier press never
+   goes on after this one and nothing is left open at the entry. null — no question stands; else a promise, always true. */
+/** @returns {Promise<boolean> | null} */
+export function trackerStayStanding() {
+  if (!asked) return null
+  const old = asked
+  if (stayFn) { try { stayFn() } catch (_) { /* never stops a door */ } }
+  return old.then(() => true, () => true)
 }
 
 /* THE GUARD RAIL'S VIEW OF THE TRACKER'S WINDOWS (the guard rail's plan, docs/superpowers/plans/

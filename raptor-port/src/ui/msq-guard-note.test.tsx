@@ -611,11 +611,12 @@ describe('toastAt — the note by the control, then back to the ordinary place',
     expect(document.getElementById('srSay')?.textContent).toBe(W)
   })
   it('through the seam: a refusal handed to it says the row\'s words, by the control of the door', async () => {
+    /* (KR-3, D2825: the pick no longer refuses for a window — its one refusal left is "Not saved", the Retry note) */
     await app('hunter')
-    await OPEN.oilday!.open()
+    await OPEN.unsaved!.open()
     expect(refuse('pick', 'u149', { from: 'bar' }), 'refused').toBe(true)
     const t = document.getElementById('toastEl')!
-    expect(t.textContent).toBe(`Blocked: ${GUARD_LEADS.window}, then ${GUARD_ENDINGS.pick('149')}`)
+    expect(t.textContent).toBe(`Blocked: ${GUARD_LEADS.retry}, then ${GUARD_ENDINGS.pick('149')}`)
     expect(t.dataset.face).toBe('blocked')
     /* and the seam's function is this file's */
     clearToast()

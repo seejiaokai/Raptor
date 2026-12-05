@@ -407,16 +407,16 @@ describe('7 — a save the closing started is waited for with the doors\' one wa
 
 /* ================= guardAsk and NO_BLOCK_DOORS ================= */
 describe('guardAsk — a door in NO_BLOCK_DOORS is refused for "Not saved" only (D2825, D2594)', () => {
-  it('NO_BLOCK_DOORS is empty as shipped: nothing he sees changes in this step', () => {
-    expect(NO_BLOCK_DOORS.size).toBe(0)
+  it('NO_BLOCK_DOORS ships with the pick and the two switch doors, and no other (KR-3; the bell\'s, the page\'s, the OIL list\'s and the Undo\'s doors join at KR-4)', () => {
+    expect([...NO_BLOCK_DOORS].sort()).toEqual(['pick', 'toAdmin', 'toMember'])
   })
-  it('the Input window open: the pick (put in the set by this test) is not refused; the switch to the member view (not in it) still is', async () => {
-    noBlock('pick')
+  it('the Input window open: the bell\'s line (put in the set by this test) is not refused; the lit bell (not in it) still is', async () => {
+    noBlock('line')
     await app('hunter')
     await doing(() => setPage('inputs'))
     await windowWithWords(ownInput())
-    expect(refusalAt('pick', 'u149'), 'the pick: not refused').toBeNull()
-    expect(refusalAt('toMember', ''), 'the switch: refused for the window').toMatchObject({ reason: 'window', id: 'inputedit' })
+    expect(refusalAt('line', 'u149', { line: 'n1' }), 'the line: not refused').toBeNull()
+    expect(refusalAt('bell', 'u149'), 'the lit bell: refused for the window').toMatchObject({ reason: 'window', id: 'inputedit' })
   })
   it('"Not saved" with the Input window open: the pick in the set is refused for the change not saved, not the window', async () => {
     noBlock('pick')
@@ -426,11 +426,11 @@ describe('guardAsk — a door in NO_BLOCK_DOORS is refused for "Not saved" only 
     saver.status = 'failed'; await doing(() => watchSaves(saver as any))
     expect(refusalAt('pick', 'u149'), 'refused for "Not saved"').toEqual({ reason: 'unsaved', id: 'unsaved', where: 'any' })
   })
-  it('(the control, passes on the old code too) with the set left empty the pick is refused for the Input window, as before', async () => {
+  it('(the control, passes on the old code too) with the set as shipped the bell\'s line is refused for the Input window, as before (a KR-4 door)', async () => {
     await app('hunter')
     await doing(() => setPage('inputs'))
     await windowWithWords(ownInput())
-    expect(refusalAt('pick', 'u149')).toMatchObject({ reason: 'window', id: 'inputedit' })
+    expect(refusalAt('line', 'u149', { line: 'n1' })).toMatchObject({ reason: 'window', id: 'inputedit' })
   })
 })
 

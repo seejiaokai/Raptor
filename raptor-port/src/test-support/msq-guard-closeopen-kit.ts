@@ -19,10 +19,12 @@ import { setTplEdit } from '../ui/pops'
 import { trackerSwitchAskAtDoor } from '../tracker/role.js'
 import { $, app, doing, settle, answeringSaver } from './msq-guard-testkit'
 
-/** the door joins the set of doors converted to D2825 for this test only (ui/guard.ts NO_BLOCK_DOORS — empty as shipped);
- *  the test's afterEach empties the set again */
+/** the door joins the set of doors converted to D2825 for this test only (ui/guard.ts NO_BLOCK_DOORS — since KR-3 it
+ *  ships with the pick and the two switch doors); the test's afterEach puts the set back as shipped — emptied, a later
+ *  test would meet the pick and the switch refusing again (KR-3, the brief's F3) */
+const SHIPPED: readonly string[] = [...NO_BLOCK_DOORS]
 export function noBlock(door: string): void { NO_BLOCK_DOORS.add(door) }
-export function noBlockClear(): void { NO_BLOCK_DOORS?.clear?.() }
+export function noBlockClear(): void { NO_BLOCK_DOORS.clear(); for (const d of SHIPPED) NO_BLOCK_DOORS.add(d) }
 
 /** the closing step called as a door calls it, the page settled after; its answer handed back */
 export async function closeAll(skip: readonly string[] = []): Promise<boolean> {

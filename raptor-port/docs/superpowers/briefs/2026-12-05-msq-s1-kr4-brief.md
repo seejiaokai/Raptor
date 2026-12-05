@@ -1,6 +1,6 @@
-# Section 1 (the guard rail), step KR-4 — the bell, the page door, the OIL list's card, Undo and Redo stop refusing for open work; the last doors converted (chat A297, 5 Dec 26)
+# Section 1 (the guard rail), step KR-4 — the bell, the page door, the OIL list's card, Undo and Redo stop refusing for open work; the last doors converted (chat A297, 5 Dec 26; finished by chat A300, 6 Dec 26)
 
-**You are a fresh Opus builder.** Working copy `C:/Users/User/projects/Raptor/.claude/worktrees/al-traffic-lines-bug-check-ec060e`,
+**You are a fresh Opus builder.** Working copy `C:/Users/User/projects/Raptor/.claude/worktrees/msq-s3-bell-next-cfd085`,
 local branch `claude/msq-s1-guard-6ae5e1` (no upstream), at `<KR-3's commit — the orchestrator fills this in>`. Build
 **KR-4**, red first. Commit nothing, push nothing, never switch the branch, never `git stash` (the stash list is shared
 with other chats; the patch method only). Save your report to
@@ -64,8 +64,19 @@ comments that become untrue in the same change.
 4. **For G1, told not built:** list each test you made pass or re-pointed whose open form holds two or more boxes
    filled or changed (his D3349) — G1-2 re-points those. Do not change a test's form to dodge this.
 
+## Settled with the bell chat before this build (chat A300, 6 Dec 26)
+- Chat 298 (the bell section, now chat 299) checked its branch against the batch base `c79d2895d`: it changes none of
+  `state/belltap.ts`, `ui/topstate.ts`, `state/undo-wire.ts`, `state/store.ts`. Its app files are the off-limits list
+  below plus `undo/timeline.ts` (the colour save's NOT_STEPS line). The bell's BL0/BL1 (`claude/msq-b1-rest-282`) is
+  already in the batch and so in this branch's base — build on it as it stands.
+- After KR-4 is in the batch the guard rail gives the live bell chat the word for D3360 + D3363 (his "125A": the view
+  switch, a bell line, Undo and Redo drop the slide too) as ONE row in the guard table — never a line in `pick.ts` or
+  `store.ts`. Not yours to build.
+- KR-3 already re-pointed one `msq-guard-open` line: A7's "a person's window on his own Leave War, then a squadron he
+  only views picked by the bar" (a pick). The rest of §8.2's `msq-guard-open` row is yours.
+
 ## Off limits — stop and report if one seems to need a change
-- `undo/timeline.ts`. The bell chat's files (chat A296, `claude/msq-s3-bell-next`): `state/perms.ts`,
+- `undo/timeline.ts`. The bell chat's files (chat 299 now, `claude/msq-s3-bell-next`; told by chat A300 before this build): `state/perms.ts`,
   `ui/DisplayPanel.tsx`, `state/displaycolours.ts`, `state/sqncolour.ts`, `ui/topbits.tsx`, `ui/AdminPage.tsx`,
   `ui/icons.tsx`, `storage/keyowner.ts`, `storage/tables.ts`, the people-settings files.
 - S2's files: `state/accounts.ts`, `state/notices.ts`, `state/acctlines.ts`, `state/units*.ts`,
@@ -79,8 +90,8 @@ comments that become untrue in the same change.
   plus `msq-guard msq-s2 accounts-ui msq-trk msq-night msq-bell`, with `--exclude "**/msq-guard-open.test.tsx"`,
   `--maxWorkers=4`; on the old code first, then yours.
 - **The full unit suite under the checks lock**, then `npm run build` under it: `node scripts/gatelock.mjs status`; if
-  free, `node scripts/gatelock.mjs exec "a297-guard — KR-4 full suite" -- npm test` (output to a scratchpad file, read
-  once near its end) and `node scripts/gatelock.mjs exec "a297-guard — KR-4 build" -- npm run build`. Held: report NOT
+  free, `node scripts/gatelock.mjs exec "a300-guard — KR-4 full suite" -- npm test` (output to a scratchpad file, read
+  once near its end) and `node scripts/gatelock.mjs exec "a300-guard — KR-4 build" -- npm run build`. Held: report NOT
   RUN; never wait in a loop. Any red outside your doors: compare with the same file on the old code before calling it
   yours or not.
 - `npm run lint:changed` (name any finding); `npm run docsize` passes.

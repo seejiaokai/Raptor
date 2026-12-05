@@ -66,8 +66,11 @@ export function SquadronMenu({ num }: { num: string }) {
   }, [shown])
   if (!many) return <TalonMark num={num} />
   const toggle = (keyboard: boolean) => setOpen(o => (o ? null : { keyboard }))
-  /* the note of a refused pick hangs under this button (ui/guardnote.ts — `from: 'bar'`), the keys already back on it */
-  const pick = (u: string) => { setOpen(null); btn.current?.focus(); void pickSquadron(u, { from: 'bar' }) }
+  /* the note of a refused pick hangs under this button (ui/guardnote.ts — `from: 'bar'`), and the keys come back to it for
+     a keyboard user — AFTER the door, never before it: the door's closing leaves a box still being typed in first, while
+     this squadron is in view, so it saves here or drops a value it refuses silently (his D2838; the KR plan §5 step 6a).
+     Moved to the button first, the box was left outside the closing and said its own warning ("A plan needs a name") */
+  const pick = (u: string) => { setOpen(null); void pickSquadron(u, { from: 'bar' }); btn.current?.focus() }
   const move = (e: React.KeyboardEvent) => {
     const items = [...(panel.current?.querySelectorAll<HTMLButtonElement>('.sqm-row') ?? [])]
     if (!items.length) return

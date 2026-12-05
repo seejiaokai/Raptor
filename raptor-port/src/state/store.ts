@@ -51,9 +51,9 @@ import { me, roleOf, isAdmin, mayViewAsMember, maySwitchViewHere, switchRoleInFo
 import { holdNow, setBands, warBand, setHoldRelease, setEnteredByPick, enteredByPick, pickBand, memberViewBand, schedMoveBand, type MoveBand, type HoldKind, type TrkCover } from './typing-hold'
 import { endUndoSession } from '../undo/timeline'
 import { setRole as lwSetRole } from '../leavewar/state/store'
-import { endTrackerSession, trackerSwitchAsk, trackerSwitchNeeds } from '../tracker/role.js'
+import { endTrackerSession, trackerSwitchAsk, trackerSwitchNeeds, trackerSwitchAskAtDoor } from '../tracker/role.js'
 import { refuse, closeShown, checkEntry, rawOnPurpose, type GuardOpts } from './guard'
-import { saveGoing, waitForSave, dropDoorWait } from './doorwait'
+import { saveGoing, waitForSave, dropDoorWait, closeThenEnter } from './doorwait'
 import { rebindStorageUnit, storageHeld } from '../tracker/storage.js'
 import { isHydrated, hydratePlan, hydrateRolesFor, persistWb } from './persist'
 import { deferEffect, CmdRefused, setPermissionResolver, commitProjection, onPipelineBegin, deriveActor, definePermission, anyone, activeEnvelope, isCommitting } from '../command'
@@ -784,16 +784,15 @@ export function switchRoleViewRaw(): void {
 /** the view switch would ask the Tracker's question: unsaved chart edits, whichever squadron — both ways, on his own
  *  squadron too (his D2627 A20) */
 export const viewSwitchAsks = (): boolean => trackerSwitchNeeds()
-/* THE SWITCH'S LAST STEP (§4.2 step 6, §4.4 steps 4–6): the windows that only show things close (D2596, D2597) and Logic's
-   and Quals' edit modes end (D2627 A4, §18.1 — the guard's closeShown runs each mode's end()), then the switch, the two in
-   one synchronous run and never earlier: a Stay, or a refusal after the question, has closed nothing. WHERE THE SWITCH MOVES
+/* THE SWITCH'S LAST STEP (the KR plan §5 step 8): the switch itself. What was open has been closed just before it, in the
+   same run (state/doorwait.ts closeThenEnter → state/guard.ts closeOpen — the windows that only show things and Logic's and
+   Quals' edit modes among them, D2596, D2597, D2627 A4), so a Stay or a refusal has closed nothing. WHERE THE SWITCH MOVES
    HIS OWN PAGES — a Plan holder or a master admin with another squadron in view, whose pages are that squadron's in the
    admin view and his home's in the member view — they are entered at once, as his own press (byPick): the Tracker follows
    them and a chart editor open with nothing unsaved closes, as at a pick (his D2654 E3). Left to the check notify() runs,
    that entry was not his press, and the Tracker waited under the member view's cover for the open editor — the state his
    D2403 says his own switch must not leave. */
 function enterRoleView(): void {
-  closeShown()
   const iso = todayIso()
   const ownWas = pageUnit('own', iso)
   if (!switchRoleBody()) return
@@ -801,45 +800,56 @@ function enterRoleView(): void {
   notify()
 }
 /* THE VIEW SWITCH'S DOOR — the name badge, the ☰ menu's "Switch to the member view" / "Back to the admin view", and the
-   Input window's own "Back to the admin view" chip (the guard rail's plan §4.1 rows 3–5, §4.2, §4.4; his D2403, D2996,
-   D2627 A9, A10, A20). In this order, each check made again after anything that waited — the pick's door's order
-   (state/pick.ts):
+   Input window's own "Back to the admin view" chip (his D2825, step KR-3 — the KR plan §5; D2594, D2627 A9, A13, A20,
+   D2838). Nothing open refuses it: what is open closes and anything half typed is dropped, with no note. In this order,
+   each check made again after anything that waited — the pick's door's order (state/pick.ts):
    1. a person who may not switch → nothing, as today;
-   2. the guard: a window that counts open, a row or form holding a change, a failed save → refused, its "Blocked:" note
-      said by the seam ("…then switch to the member view." / "…then switch back to the admin view."), the press ending
-      having changed nothing. The chip passes `skip` — the Input window it is drawn on — and still asks every other row;
+   2. "Not saved" → refused with the Retry note ("…then switch to the member view." / "…then switch back to the admin
+      view."), nothing closed, nothing changed — the one refusal left (ui/guard.ts guardAsk, the two doors being in
+      NO_BLOCK_DOORS);
    3. a save still going → the doors' one wait (state/doorwait.ts — the saver's own answer, never a timer, D87), then start
       again from 1; dropped by his next press;
-   4. the Tracker's question, ALWAYS where there are unsaved chart edits, both ways, on his own squadron too (D2627 A20):
-      "…Save them before switching to the member view?" / "…before switching back to the admin view?" — Stay: nothing;
-      Discard them: the chart back to its last save, then the switch; Save them: saved, then the switch; a Save that does
-      not take: he stays;
-   5. after Save or Discard, 1 and 2 again — a window or a failed save may have arrived while the question stood — and 3
-      again if a save is then going;
-   6. the switch (enterRoleView).
-   With nothing to refuse, wait for or ask, the switch stays synchronous, as before: the role has moved when this returns. */
+   4. the Tracker's question, ALWAYS where there are unsaved chart edits, both ways, on his own squadron too (D2627 A20),
+      asked as a door that goes through asks it (tracker/role.js trackerSwitchAskAtDoor — a box another of its jobs asked
+      ended first; a question already standing answered Stay and waited for whole): "…Save them before switching to the
+      member view?" / "…before switching back to the admin view?" — Stay: nothing closed, nothing changed; Discard them:
+      the chart back to its last save, then on; Save them: saved, then on; a Save that does not take: he stays;
+   5. after Save or Discard, 1 to 3 again;
+   6. what is open closed (state/guard.ts closeOpen) — the focused box left first while the view is still the old one, so
+      a box that saves as it is left saves into the squadron it was typed for; then every window, row, form and Leave War
+      sheet by its own close. The chip passes `skip` — the Input window it is drawn on — which it leaves open (B16);
+   7. a save that closing started → the same wait: landed, 1 and 2 once more, then the switch; "Not saved", refused with
+      the Retry note, the view unchanged, what closed staying closed; a press meanwhile drops it, nothing said;
+   8. the switch (enterRoleView).
+   With no save going and no question to ask, the switch stays synchronous, as before: the role has moved when this
+   returns. */
 export function switchRoleView(opts: GuardOpts = {}): void | Promise<void> {
   /* a press of a door drops a press still waiting for a save (the plan's reading, named for him) */
   dropDoorWait()
   return switchFrom(opts)
 }
+const switchDoor = (toMember: boolean): string => (toMember ? 'toMember' : 'toAdmin')
 function switchFrom(opts: GuardOpts): void | Promise<void> {
   /* 1. …and nothing on a squadron he only views, where the badge is plain words and the ☰ menu has no switch line (his
      D2655 D10 — perms.ts maySwitchViewHere, which asks mayViewAsMember first): the press changes nothing, whatever
      raised it */
   if (!maySwitchViewHere()) return
   const toMember = isAdmin()
-  if (refuse(toMember ? 'toMember' : 'toAdmin', '', opts)) return
+  if (refuse(switchDoor(toMember), '', opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return switchFrom(opts) })
-  const ask = viewSwitchAsks() ? trackerSwitchAsk(toMember ? 'the member view' : 'the admin view', !toMember) : null
-  if (!ask) { enterRoleView(); return }
+  const ask = trackerSwitchAskAtDoor(toMember ? 'the member view' : 'the admin view', !toMember)
+  if (!ask) return closeThenSwitch(toMember, opts)
   return ask.then(go => { if (go) return afterSwitchAsk(toMember, opts) })
 }
 function afterSwitchAsk(toMember: boolean, opts: GuardOpts): void | Promise<void> {
   if (!maySwitchViewHere() || isAdmin() !== toMember) return
-  if (refuse(toMember ? 'toMember' : 'toAdmin', '', opts)) return
+  if (refuse(switchDoor(toMember), '', opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return afterSwitchAsk(toMember, opts) })
-  enterRoleView()
+  return closeThenSwitch(toMember, opts)
+}
+/* steps 6 to 8: `opts.skip` (the chip's own window) travels with the one press the whole way */
+function closeThenSwitch(toMember: boolean, opts: GuardOpts): void | Promise<void> {
+  return closeThenEnter(opts.skip, () => !maySwitchViewHere() || isAdmin() !== toMember || refuse(switchDoor(toMember), '', opts), enterRoleView)
 }
 
 /* ---- PER-WEEK SESSION STASH (the other half of the .wk selector) ----

@@ -33,17 +33,17 @@ import { VCONF, ruleFmt } from '../engine/rules'
 import { unitSetting } from '../engine/hooks'
 import { dayDrafts } from '../engine/drafts'
 import { CURPAGE, INPMODE, setPage, OILWAIT } from '../state/view'
-import { INPEDIT, OILLIST, TPLEDIT, DRAFTSEDIT, DAYSWIN, setOilList, setTplEdit } from './pops'
-import { isAdmin, pageUnit } from '../state/perms'
+import { INPEDIT, OILLIST, TPLEDIT, DRAFTSEDIT, DAYSWIN, setOilList, setTplEdit, setDrawer } from './pops'
+import { isAdmin, pageUnit, trkUnitNow } from '../state/perms'
 import { writeInputs, subscribe } from '../state/store'
 import { PLANPUCKS } from '../state/plan'
 import { ACCOUNTS_LIST, accountByName } from '../state/accounts'
 import { homeOn, todayIso, units, unitsLoad } from '../state/units'
-import { holdNow } from '../state/typing-hold'
+import { holdNow, trackerCover } from '../state/typing-hold'
 import { LGEDIT } from '../state/auth'
 import { undoState } from '../undo/timeline'
 import { globalUndoEngine } from './topstate'
-import { rawEnter } from '../test-support/raw-entry'
+import { rawEnter, rawRole } from '../test-support/raw-entry'
 import { getState as lwState, worldUnit, setCell, recordsAt } from '../leavewar/state/store'
 import { reqRowNames } from '../leavewar/sync'
 import { trackerAsking } from '../tracker/role.js'
@@ -54,7 +54,7 @@ import { whatIsOpen, GUARD_LEADS, GUARD_ENDINGS } from './guard'
 import {
   $, C, OPEN, TRK_OPENERS, TRK_WB, app, doing, press, settle, tid, typeIn, goLeaveWar, goTracker, chartEdit, guardTeardown,
   openUserRow, openHolidayNoLeave, openOilRevise, openQualsNew, ownInput, rosterMan, phoneWidth, topPick, note, named,
-  saver, answeringSaver, nothingHeld, asSaber, goAdmin, openTrkAsk,
+  saver, answeringSaver, nothingHeld, asSaber, goAdmin, openTrkAsk, warAsRanger,
 } from '../test-support/msq-guard-testkit'
 import {
   WORDS, storedAnywhere, toastCount, toastsSince, noNote, windowWithWords, wordsGone, fileFor, drawerPick, topPickByKeys,
@@ -66,13 +66,10 @@ import {
    batch before KR-4). These tests were written failing-first by chat A211 and fail on purpose until the doors stop
    refusing. Marked it.fails so pull request 826's run stays green: each still has to FAIL, or the run goes red. KR-3
    and KR-4 take each title off this list as its door is converted, and the list is empty after KR-4. Titles as
-   vitest reports them. */
+   vitest reports them. KR-3 (chat A297, 5 Dec 26) took off the 41 whose door is the pick or the view switch; the 17 left
+   are KR-4's doors: a bell line, the lit bell, the OIL tap, the SANS reminder, a holiday's line, the page door, the Undo
+   of "+ New squadron", row 13's landing, the OIL list's card (D7) and the Undo's landing (D8). */
 const RED_UNTIL_KR4 = new Set<string>([
-  "the pick, by the bar's list: goes through, the old window closed and its words stored nowhere, no note (D2825)",
-  "the pick, by the ☰ menu's list: goes through, the old window closed and its words stored nowhere, no note (D2825)",
-  "the switch to the member view, by the name badge: goes through, the old window closed and its words stored nowhere, no note (D2825)",
-  "the switch to the member view, by the ☰ menu: goes through, the old window closed and its words stored nowhere, no note (D2825)",
-  "the switch back to the admin view, by the name badge: goes through, the old window closed and its words stored nowhere, no note (D2825)",
   "a bell line of another squadron: goes through, the old window closed and its words stored nowhere, no note (D2825)",
   "the lit bell (an access request of another squadron): goes through, the old window closed and its words stored nowhere, no note (D2825)",
   "the bell's OIL tap (his own weekend input of another squadron): goes through, the old window closed and its words stored nowhere, no note (D2825)",
@@ -81,26 +78,6 @@ const RED_UNTIL_KR4 = new Set<string>([
   "the page door (a line of his own squadron, from a squadron he only views): goes through, the old window closed and its words stored nowhere, no note (D2825)",
   "the Undo of \"+ New squadron\" with 151 picked: goes through, the old window closed and its words stored nowhere, no note (D2825)",
   "row 13's landing (a belt: an Undo that brings his own squadron back, by the engine the Undo button calls): goes through, the old window closed and its words stored nowhere, no note (D2825)",
-  "[U2] a Users row with its sign-in changed — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "[U2] Give access with its Role changed — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "[U2] \"Add a person\" with a callsign typed — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "\"+ New squadron\" opened and left blank — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "\"+ New squadron\" with a number typed — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "the Calendar with a holiday typed — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "the Calendar with a new holiday kept waiting for a leave period (D2837: dropped) — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "Inputs calendar settings with a setting changed — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "Quals' \"Add qualification\" with words typed — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "the OIL question from a row of the Inputs list — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "the OIL list with a pick made — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "a Leave War sheet held until Save (a Required row's Rename, a name typed) — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "a Tracker window (✎ Edit details, a name typed) — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "a Tracker window behind the phone's Flow chart tab (a lull pop-up holding its first day) — by the ☰ menu's list (a phone): 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "the board's cancel-reason box, a reason typed — by the bar's list: 149 in view, nothing open, nothing of it stored, no note (D2825)",
-  "the pick, by the bar's list: refused with the Retry note, the window still open, nothing changed; Retry lands, the press again: through (D2594, D2825)",
-  "the pick, by the ☰ menu's list: refused with the Retry note, the window still open, nothing changed; Retry lands, the press again: through (D2594, D2825)",
-  "the switch to the member view, by the name badge: refused with the Retry note, the window still open, nothing changed; Retry lands, the press again: through (D2594, D2825)",
-  "the switch to the member view, by the ☰ menu: refused with the Retry note, the window still open, nothing changed; Retry lands, the press again: through (D2594, D2825)",
-  "the switch back to the admin view, by the name badge: refused with the Retry note, the window still open, nothing changed; Retry lands, the press again: through (D2594, D2825)",
   "a bell line of another squadron: refused with the Retry note, the window still open, nothing changed; Retry lands, the press again: through (D2594, D2825)",
   "the lit bell (an access request of another squadron): refused with the Retry note, the window still open, nothing changed; Retry lands, the press again: through (D2594, D2825)",
   "his own SANS reminder: refused with the Retry note, the window still open, nothing changed; Retry lands, the press again: through (D2594, D2825)",
@@ -108,22 +85,6 @@ const RED_UNTIL_KR4 = new Set<string>([
   "the page door (a line of his own squadron, from a squadron he only views): refused with the Retry note, the window still open, nothing changed; Retry lands, the press again: through (D2594, D2825)",
   "the Undo of \"+ New squadron\" with 151 picked: refused with the Retry note, the window still open, nothing changed; Retry lands, the press again: through (D2594, D2825)",
   "row 13's landing (a belt: an Undo that brings his own squadron back, by the engine the Undo button calls): refused with the Retry note, the window still open, nothing changed; Retry lands, the press again: through (D2594, D2825)",
-  "Duty templates, \"0730\" typed in a Start box still focused, the pick of 149: through; 142's template holds 07:30, 149's untouched (D2838)",
-  "a plan's name half typed (\"Wet weather\") in the Plans window, the pick of 149: through; back on 142 the plan is renamed, 149 holds no plan of that name (D2838)",
-  "a plan's name emptied (a name the box refuses) and left focused, the pick of 149: through, dropped silently — no \"A plan needs a name\", 142's names as they were (D2838; the plan §3's closingForDoor)",
-  "the Inputs calendar's day, a new note's words handed to the people picker, the pick of 149: through; on 142 the note is written with no people, 149 holds none (D2838; as its own ✕ keeps it)",
-  "a held bid's Remarks typed in its window and not left, the pick of 149: through; on 142's war the bid holds the words, 149's war none (D2838)",
-  "the day's list (a morning and an afternoon bid), one bid's Remarks typed and not left, the pick of 149: through; on 142's war that bid holds the words, 149's none (D2838)",
-  "an approved leave's Remarks box (a leave filed on the Inputs page) typed and not left, the pick of 149: through; the leave on 142 holds the words (D2838)",
-  "Hunter (Plan of 149) with a person's window open on his Leave War, the pick of 149: through, no sheet mounted, nothing held, no held band at any moment, the war 149's (D2825)",
-  "the Events list open (its sheet), the pick of 149: through, the sheet closed, the war not swapped under it (D2825)",
-  "its presets, a preset's name changed to another's (a name the box refuses) and left focused, the pick of 149: through, dropped silently — no warning, the sheet closed, never swapped under, 142's preset as it was (D2838; closingForDoor)",
-  "the template box's save, started by the closing, fails: refused with the Retry note, 142 still in view, the window closed (D2838, D2594)",
-  "a press during that wait (a pointer-down elsewhere): the pick not made, nothing said; the window stays closed (D2838; the plan §5 step 7)",
-  "chart moves unsaved and an \"Add event\" prompt up, the pick of 149 by the keys: the prompt gone, its job ended, the question drawn; Stay → 142, the edits kept, nothing more closed (D2825, A20)",
-  "the same, the switch to the member view by the keys (the name badge): the prompt gone, the question drawn; Stay → the admin view still (D2825, A20)",
-  "an import of three charts stopped at the second's question by a pick: the first stays saved, the third is not imported, no further question (D2825; the plan §5 step 3b)",
-  "the Tracker's question standing (raised by a pick over Inputs), a second door by the keys (the name badge): the old one answered Stay, the new question drawn over the page (D2825; the plan §5 step 4)",
   "(a belt: the list left over 150 by the raw entry) the OIL question waiting beside it: the card goes through — 142, the list open for 142, the question closed, the card's input open (D2825)",
   "(a belt: the engine the Undo button calls) Ranger's own leave undone from 149 with an Input window of his open and words typed: through — the leave undone, 142 back on his Inputs, the window closed and its words dropped, and the Redo of that Undo still offered (the closing adds no step)",
 ])
@@ -527,6 +488,24 @@ describe('D3 — a box with no Save button is saved into its OWN squadron first,
     await topPick('u142')
     expect(dayDrafts(0).map((x: any) => x.name), '142\'s names as they were').toEqual(names)
   })
+  /* (☰ is opened before the box is focused: opened WITH a box focused, the menu's own keyboard rule — an opener that
+     shows the keys' ring hands the keys to the menu — takes the focus from the box before any door, and its warning is
+     said there; that is the menu's opening, not the pick, and is reported by KR-3's builder for filing) */
+  it('the same by the ☰ menu\'s list: through, dropped silently — no "A plan needs a name", 142\'s names as they were; the keys back on the ☰ menu\'s squadron button (D2838; KR-3, the brief\'s F2: the door first, the focus after)', async () => {
+    const names = await planOnMonday()
+    await doing(() => setDrawer(true))
+    const box = $('#draftsModal .tpl-name') as HTMLInputElement
+    await act(async () => { box.focus(); fireEvent.change(box, { target: { value: '' } }) })
+    await settle()
+    const t0 = toastCount()
+    await drawerPick('u149')
+    expect(UNIT, 'through').toBe('u149')
+    expect(toastsSince(t0).filter(t => /plan needs a name|already has that name/.test(t)), 'no warning').toEqual([])
+    noNote(t0)
+    expect((document.activeElement as HTMLElement | null)?.id, 'the keys back on the ☰ menu\'s squadron button').toBe('drawerSqnBtn')
+    await topPick('u142')
+    expect(dayDrafts(0).map((x: any) => x.name), '142\'s names as they were').toEqual(names)
+  })
   itKr('the Inputs calendar\'s day, a new note\'s words handed to the people picker, the pick of 149: through; on 142 the note is written with no people, 149 holds none (D2838; as its own ✕ keeps it)', async () => {
     await app('hunter')
     await OPEN.inputsday!.open()
@@ -603,17 +582,21 @@ describe('D3 — a box with no Save button is saved into its OWN squadron first,
     const who = rosterMan()
     const x: any = { remarks: '', mod: '2026-07-01', yr: 2026, allday: true, s: 0, e: 1439, person: who, type: 'LL', date: 'Jul 23' }
     inpId(x); writeInputs(() => { INPUTS.unshift(x) })
-    await app('hunter')
-    await goLeaveWar()
+    /* Ranger on his own leave (KR-3): an admin's tap on a leave filed on the Inputs page opens the bid window (D1548),
+       whose words box is a new bid's and writes to no leave; the man's own tap opens the leave's own Remarks, saved as
+       it leaves the screen (ReqWords.tsx LeaveWords) — the box left by hand, with no door, saves (checked first) */
+    expect(who, 'the premise: the leave is Ranger\'s own').toBe(PID.ranger)
+    await app('ranger')
+    await warAsRanger()
     await press(tid(`cell-${who}-2026-07-23`), 'the leave\'s day on the grid')
-    const box = tid('bid-remarks') as HTMLInputElement
+    const box = tid('remarks-remarks') as HTMLInputElement
     expect(box, 'the premise: the leave\'s own Remarks box').not.toBeNull()
     await act(async () => { box.focus(); fireEvent.change(box, { target: { value: 'KR leave words' } }) })
     await settle()
     const t0 = toastCount()
     await topPick('u149')
     expect(UNIT, 'through').toBe('u149')
-    expect(tid('bid-picker'), 'the window closed').toBeNull()
+    expect(tid('remarks-sheet'), 'the window closed').toBeNull()
     noNote(t0)
     expect(INPUTS.some((r: any) => r.person === who && r.remarks === 'KR leave words'), 'the leave holds the words').toBe(true)
     expect(homeOn(who, todayIso()), 'its man 142\'s — the leave 142\'s').toBe('u142')
@@ -740,8 +723,13 @@ async function templateTypedAndWatched() {
   const impl: any = storeBackend.impl
   const set = impl.setItem
   impl.setItem = (k: string, v: string) => { set(k, v); if (k.includes('dutytpl')) s.change() }
+  /* put back by the file's afterEach (KR-3, chat A297): the store's own write restored and any save still out answered,
+     so no later test meets this test's stand-in or a save it left waiting (the import's test, D6, did) */
+  watched = async () => { impl.setItem = set; for (let i = 0; i < 4; i++) await s.answer(true) }
   return s
 }
+let watched: (() => Promise<void>) | null = null
+afterEach(async () => { const w = watched; watched = null; await w?.() })
 describe('D5 — a save the closing started (D2838)', () => {
   itKr('the template box\'s save, started by the closing, fails: refused with the Retry note, 142 still in view, the window closed (D2838, D2594)', async () => {
     const s = await templateTypedAndWatched()
@@ -776,6 +764,10 @@ async function chartEditThenPrompt(): Promise<number> {
     await vi.waitFor(() => expect(C.dlg, 'the premise: the new event\'s name is asked').toBeTruthy(), { timeout: 5000, interval: 5 })
   })
   await settle()
+  /* the prompt takes the keys on a 30 ms timer of its own (tracker/components/Modals.jsx): waited for, so a press that
+     follows is made with the prompt settled, as a person meets it — not raced by its timer (KR-3: the keys' pick run
+     first in the file found the prompt taking the focus back from the just-opened list, which closed it) */
+  await vi.waitFor(() => expect(document.activeElement?.id, 'the premise: the prompt has the keys').toBe('dlgInput'), { timeout: 2000, interval: 10 })
   expect(trackerAsking(), 'the premise: a prompt, not the switch question').toBe(false)
   return before
 }
@@ -829,7 +821,10 @@ describe('D6 — the Tracker: a prompt is open work, gone; its own question stil
       expect(C.dlg ?? null, 'no further question').toBeNull()
     } finally { delete (window as any).__pickOpenForTests }
     await topPick('u142')
-    await act(async () => { await C.whenLoaded?.() })
+    /* the Tracker's move back to 142 runs out first — its leave, then its load (as msq-guard-doors-switch's trkSettled):
+       whenLoaded alone could answer before the move had queued 142's load, and read 149's charts (KR-3: seen in a run
+       of the whole file, the stored copy holding the first chart all along) */
+    await act(async () => { for (let i = 0; i < 4; i++) { await C.whenUnitSettled?.(); await C.whenLoaded?.(); await Promise.resolve() } })
     expect(C.orderedSylIds(), 'the first stays saved, on 142').toContain('sckrfirsta')
     expect(C.orderedSylIds(), 'the third not imported').not.toContain('sckrthirdc')
     expect(TRK_WB.keys('tracker' as any).some((k: string) => String(TRK_WB.get('tracker' as any, k)).includes('KR THIRD')), 'nothing of the third stored').toBe(false)
@@ -890,6 +885,123 @@ describe('D8 — row 13\'s landing and its Redo (D2825)', () => {
     expect(INPUTS.some((r: any) => r.iid === leave.iid), 'the Redo puts his leave back').toBe(true)
   })
   it.todo('row 13\'s landing with Logic\'s value typed (the plan §8.1 D8): the value on its squadron — no press reaches it (see above); the builder decides whether a belt is wanted')
+})
+
+/* ================= D9 — the KR plan §5's order at the two doors KR-3 converts (the brief's F6), new in KR-3 ================= */
+/* The one place the order can break silently is closing before the Tracker's question (step 4) instead of after it (step
+   6): a Stay must find what was open still open. And at the switch, steps 6a and 7 as at the pick (D3, D5). Written by
+   chat A297 (KR-3) and each seen failing on the code before it. */
+const DOOR9: Record<string, { press: () => Promise<void>; asks: string; went: () => boolean }> = {
+  'the pick of 149 (the bar\'s list)': { press: () => topPick('u149'), asks: 'Save them before switching to 149?', went: () => UNIT === 'u149' },
+  'the switch to the member view (the name badge)': { press: () => badge(), asks: 'Save them before switching to the member view?', went: () => !isAdmin() },
+}
+describe('D9 — the order at the pick and the switch: the Tracker\'s question before anything closes; at the switch, a box saved into its own squadron first (D2825, D2838, the KR plan §5)', () => {
+  for (const [name, d] of Object.entries(DOOR9)) {
+    it(`${name}, an Input window with words open and chart edits unsaved: the question; Stay → the window still open with its words; Discard → through, the window closed, its words stored nowhere (D2825, A20)`, async () => {
+      await app('hunter')
+      await goTracker()
+      await chartEdit()
+      await windowWithWords(ownInput())
+      await d.press()
+      await askedWith(d.asks)
+      await press($('#dlgCancel'), 'Stay')
+      expect(d.went(), 'Stay: not through').toBe(false)
+      expect(['inputedit', 'inputdlg'], 'the window still open').toContain(named())
+      expect(($('#inpEditRmk') as HTMLTextAreaElement | null)?.value, 'its words still there').toBe(WORDS)
+      const t0 = toastCount()
+      await d.press()
+      await askedWith(d.asks)
+      await press($('#dlgAlt'), 'Discard them')
+      await vi.waitFor(() => expect(d.went(), 'Discard: through').toBe(true), { timeout: 5000, interval: 10 })
+      await settle()
+      expect(INPEDIT, 'the window closed').toBeNull()
+      noNote(t0)
+      wordsGone()
+    })
+  }
+  async function templateTyped() {
+    await app('hunter')
+    await doing(() => { setPage('editsched'); setTplEdit(true) })
+    const box = $('#tplModal .trow input.tm') as HTMLInputElement
+    expect(box, 'the premise: a Start box').not.toBeNull()
+    await act(async () => { box.focus(); fireEvent.focus(box); fireEvent.change(box, { target: { value: '0730' } }) })
+    await settle()
+  }
+  it('the switch to the member view, "0730" typed in a Duty templates Start box still focused: through; 142\'s template holds 07:30 (D2838)', async () => {
+    await templateTyped()
+    const t0 = toastCount()
+    await badge()
+    expect(isAdmin(), 'through: the member view').toBe(false)
+    expect(TPLEDIT, 'the window closed').toBe(false)
+    noNote(t0)
+    expect((unitSetting('u142', 'dutytpl', null) as any)?.[0]?.rows?.[0]?.str, '142\'s template: 07:30 — its blur ran before the switch').toBe('07:30')
+  })
+  it('…that save, started by the closing, fails: refused with the Retry note, still the admin view, the window closed (D2838, D2594)', async () => {
+    const s = await templateTypedAndWatched()
+    await badge()
+    expect(s.sent.length + (s.pm.status === 'unsaved' ? 1 : 0), 'the closing started a save').toBeGreaterThan(0)
+    await s.answer(false)
+    expect(isAdmin(), 'still the admin view').toBe(true)
+    expect(note(), 'the Retry note').toBe(`Blocked: ${GUARD_LEADS.retry}, then ${GUARD_ENDINGS.toMember}`)
+    expect(TPLEDIT, 'the window closed').toBe(false)
+  })
+  it('…a pointer-down during that wait: no switch, nothing said; the window stays closed (the KR plan §5 step 7)', async () => {
+    const s = await templateTypedAndWatched()
+    await badge()
+    await act(async () => { fireEvent.pointerDown(document.body) })
+    await s.answer(true)
+    expect(isAdmin(), 'no switch').toBe(true)
+    expect(note(), 'nothing said').toBe('')
+    expect(TPLEDIT, 'the window closed').toBe(false)
+  })
+  /* THE PLANNER'S READING (KR-3's builder, accepted by the orchestrator, 5 Dec 26 — the KR plan §5 step 4's "the old one
+     is answered Stay"): a pick that leaves the Tracker where it is answers a question still standing "Stay" and waits for
+     it, then goes on. No press of his reaches such a pick while the question stands (the question stands over the
+     Tracker's own squadron, which a pick never re-enters; every other pick moves it), so 150 — a squadron he only views,
+     where his own pages and the Tracker stay on 142 — is entered under it by the raw entry, a belt named so, and the keys
+     then pick 142. */
+  it('the planner\'s reading: the Tracker\'s question standing (raised by the pick of 149), 150 entered under it (a belt: his pages and the Tracker stay on 142), then the pick of 142 by the keys, which leaves the Tracker on 142: the old question answered Stay, 142 in view, the chart edits kept, the old pick never made (the KR plan §5 step 4)', async () => {
+    await app('hunter')
+    await openTrkAsk()
+    expect(trackerAsking(), 'the premise: the pick\'s question stands').toBe(true)
+    await doing(() => { rawEnter(third.u150) })
+    expect({ unit: UNIT, trk: trkUnitNow(), dirty: C.sylDirty, asking: trackerAsking() }, 'the premise: 150 in view, the Tracker on 142 with its edits, the question standing').toEqual({ unit: third.u150, trk: 'u142', dirty: true, asking: true })
+    await topPickByKeys('u142')
+    await vi.waitFor(() => expect(UNIT, '142 in view').toBe('u142'), { timeout: 5000, interval: 10 })
+    await settle()
+    expect({ asking: trackerAsking(), dlg: C.dlg ?? null }, 'the old question answered, nothing asked now').toEqual({ asking: false, dlg: null })
+    expect(C.sylDirty, 'the chart edits kept').toBe(true)
+    await act(async () => { await new Promise(r => setTimeout(r, 50)) })
+    expect(UNIT, 'the old pick never made').toBe('u142')
+  })
+  /* KR-2'S READING 3, SETTLED IN KR-3 (KR-3's builder decided it, as its brief asked, and gives the reason in the KR-3
+     report, docs/superpowers/briefs/2026-12-05-msq-s1-kr3-report.md): the Tracker's windows behind the member view's
+     cover need no closing of their own at the switch back. The switch back always asks about the unsaved chart edits
+     first (step 4); Discard or Save ends them, the cover lifts with them, and the switch's own closing (step 6) then counts
+     the Tracker's window as open and closes it — so nothing is added to the switch. Stay leaves all of it as it was. No
+     press reaches the cover with a window under it (the switch to the member view asks, and closes the window on Discard),
+     so the member view is entered by the raw switch — a belt, named so. */
+  it('the builder\'s reading (KR-2\'s reading 3): a Tracker window under the member view\'s cover, unsaved chart edits; the switch back: the question; Stay → still the member view, the window kept; Discard → the admin view, the window closed, the edits gone (D2825, A20)', async () => {
+    await app('hunter')
+    await topPick('u149')
+    await goTracker()
+    await chartEdit()
+    await TRK_OPENERS.infoId!()
+    await typeIn('#ifName', 'KR event')
+    await doing(() => { rawRole('main') })
+    expect({ admin: isAdmin(), cover: !!trackerCover(), info: !!C.infoId }, 'the premise: the member view, the cover, the window under it').toEqual({ admin: false, cover: true, info: true })
+    await badge()
+    await askedWith('Save them before switching back to the admin view?')
+    await press($('#dlgCancel'), 'Stay')
+    expect({ admin: isAdmin(), cover: !!trackerCover(), info: !!C.infoId }, 'Stay: as it was').toEqual({ admin: false, cover: true, info: true })
+    await badge()
+    await askedWith('Save them before switching back to the admin view?')
+    await press($('#dlgAlt'), 'Discard them')
+    await vi.waitFor(() => expect(isAdmin(), 'Discard: the admin view').toBe(true), { timeout: 5000, interval: 10 })
+    await settle()
+    expect({ cover: !!trackerCover(), info: C.infoId ?? null, el: $('#infoModal'), dirty: C.sylDirty }, 'the window closed, the edits gone').toEqual({ cover: false, info: null, el: null, dirty: false })
+    expect(storedAnywhere('KR event'), 'its name stored nowhere').toEqual([])
+  })
 })
 
 void pageUnit; void ownNow; void homeOn; void drawerRole

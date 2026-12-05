@@ -193,11 +193,15 @@ function DrawerSquadron() {
   /* a pick that will ask the Tracker's question about unsaved chart edits first closes the menu, as its Logout does before
      the sign-out's same question — the question is drawn under the menu's panel (the walk of 23 Nov 26, F2); a pick the
      guard refuses closes it too, so the "Blocked:" note stands at the foot with the window it names in sight (D2627 A16;
-     the drawing p3-p); any other pick leaves the menu open (D2384) */
+     the drawing p3-p); any other pick leaves the menu open (D2384), the keys coming back to the list's button — AFTER the
+     door, never before it: the door's closing leaves a box still being typed in first, while this squadron is in view, so
+     it saves here or drops a value it refuses silently (his D2838; the KR plan §5 step 6a) */
   const pick = (u: string) => {
     setOpen(null)
-    if (pickRefused(u) || pickWillAsk(u)) { setDrawer(false); notify() } else btn.current?.focus()
+    const closesMenu = pickRefused(u) || pickWillAsk(u)
+    if (closesMenu) { setDrawer(false); notify() }
     void pickSquadron(u, { from: 'drawer' })
+    if (!closesMenu) btn.current?.focus()
   }
   const move = (e: ReactKeyboardEvent) => {
     const items = [...(list.current?.querySelectorAll<HTMLButtonElement>('.sqm-row') ?? [])]

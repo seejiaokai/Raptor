@@ -252,15 +252,19 @@ describe('an open Leave War window (the drawing f7a)', () => {
     /* re-pointed at step K5 (kind (c) of K0's census; the pin K4 left for this step): before it the switch went through,
        no hold and no band; since D2403 a window open at the switch refuses it — the Leave War window counts, its page the one
        shown. Both old assertions stand (no band, the window live); the refusal is the new one. */
-    it('an admin on his own squadron with a Leave War window open presses the switch to the member view: refused (D2403) — still the admin view, no band, the window live', () => {
+    /* RE-POINTED AGAIN AT KR-3 (his D2825: the switch goes through, what is open closes): the window no longer refuses —
+       the switch goes through, and the war window is never held under a band */
+    it('an admin on his own squadron with a Leave War window open presses the switch to the member view: through (D2825) — the member view, no band, the window closed', async () => {
       signInAs('saber')
       act(() => { setPage('leavewar'); notify() })
       render(<BidWindow />)
-      expect(refusalAt('toMember', '')?.id, 'the premise: the window counts').toBe('lwsheet')
-      act(() => { switchRoleView() })
-      expect(isAdmin(), 'refused: still the admin view').toBe(true)
+      expect(refusalAt('toMember', ''), 'the premise: the switch no longer refuses for the window').toBeNull()
+      expect(screen.queryByTestId('bid-sheet'), 'the premise: the window is up').not.toBeNull()
+      await act(async () => { await switchRoleView() })
+      expect(isAdmin(), 'through: the member view').toBe(false)
       expect(screen.queryByTestId('move-band')).toBeNull()
-      expect(dead(screen.getByTestId('save'))).toBe(false)
+      /* the old test's "the window live" turns over, never dropped: the switch's closing shut it (chat A300, host's check) */
+      expect(screen.queryByTestId('bid-sheet'), 'the window closed by the switch').toBeNull()
     })
   })
 })

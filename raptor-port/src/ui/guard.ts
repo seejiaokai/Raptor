@@ -656,10 +656,12 @@ export const guardRow = (id: string): GuardRow | undefined => BY_ID.get(id as Gu
 /* THE DOORS CONVERTED TO HIS D2825 (step KR — the plan §2, §11): a door named here refuses for one row only, the change not
    saved (D2594 — the Retry note); what else is open it closes itself (closeOpen, above) and goes through. Each door joins
    as it is converted — the pick and the view switch (KR-3), the bell, the page door, the card, the Undo and Redo (KR-4) —
-   and the set goes once every door is in it, so no door is ever half converted. EMPTY in KR-2: nothing he sees changes.
+   and the set goes once every door is in it, so no door is ever half converted. KR-3 (5 Dec 26): the pick ('pick' — the
+   top bar's list, the ☰ menu's list, Admin → Users' "Edit on 142 →") and the view switch both ways ('toMember',
+   'toAdmin' — the name badge, the ☰ menu, the Input window's chip); no door KR-4 converts uses any of the three names.
    The test set-ups' entry checker reads it too (src/testing/entry-checker.ts): for such a door the old work must be closed
    before the entry, not merely unrefused. */
-export const NO_BLOCK_DOORS = new Set<string>()
+export const NO_BLOCK_DOORS = new Set<string>(['pick', 'toMember', 'toAdmin'])
 const UNSAVED_ROW = BY_ID.get('unsaved')!
 
 /* INSTALLED INTO THE SEAM AS THIS FILE LOADS — the doors' one way to ask */

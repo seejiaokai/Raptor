@@ -24,7 +24,7 @@ import { UNIT } from '../engine/unitview'
 import { CURPAGE } from '../state/view'
 import { PEOPLE } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
-import { saveAccess, accountOfPid } from '../state/accounts'
+import { saveAccess, accountOfPid, ACCOUNTS_LIST } from '../state/accounts'
 import { homeOn, todayIso } from '../state/units'
 import { openAdminUsers } from './adminopen'
 import { changedWhileOpenWords } from './useraccess-model'
@@ -155,16 +155,21 @@ describe('V11b — the press (R7; decisions 6 and 12)', () => {
   })
 })
 
-describe('V11b — the pick\'s door refuses (K4)', () => {
+describe('V11b — the pick\'s door: through for open work, refused for "Not saved" (K4; KR-3)', () => {
   /* (the brief's "View picked": Ranger holds View of 149 already, so the change not saved here is None picked) */
-  it('pressed with a line picked and not saved (None, from his View of 149): refused as a pick, the "Blocked:" note, still 149, the row and its pick as they were — changes at KR (D2825)', async () => {
+  it('pressed with a line picked and not saved (None, from his View of 149): through — the unsaved pick dropped, no note, 142 in view, his whole row opened (D2825; KR-3, the brief\'s F1: "Edit on 142 →" is the pick\'s third press)', async () => {
     await on149('hunter')
     await openIn('u142', PID.ranger)
+    const grant = () => (ACCOUNTS_LIST.find((a: any) => a.id === ACCT.ranger) as any)?.grants?.u149 ?? null
+    const was = grant()
     await press($('#page-admin [data-editing] [data-line="none"]'), 'None')
     expect($('[data-editing][data-unsaved="true"]'), 'the premise: a pick not saved').not.toBeNull()
     await press(link(), '"Edit on 142 →"')
-    expect({ unit: UNIT, blocked: note().startsWith('Blocked:'), open: !!$(`[data-editing="${PID.ranger}"][data-unsaved="true"]`) })
-      .toEqual({ unit: 'u149', blocked: true, open: true })
+    await act(async () => { await new Promise(r => setTimeout(r, 30)) })
+    await settle()
+    expect(landedWhole(PID.ranger), 'through: 142, his whole row open').toEqual(LANDED)
+    expect(note(), 'no note').toBe('')
+    expect(grant(), 'the unsaved None dropped: his View of 149 as it was').toBe(was)
   })
   it('"Not saved" (a failed save waiting): refused with the Retry note; the row as it was', async () => {
     await on149('hunter')

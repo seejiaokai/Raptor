@@ -620,7 +620,9 @@ describe('§49 — Give access\'s copy: what an unrelated reload rebuilds never 
 })
 
 describe('§49 — Give access keeps the mode it opened on', () => {
-  it('opened as New person (nobody matches), switched to On the roster; Newface then added by Add a person with no sign-in: the switch still counts, and a pick of another squadron is refused', async () => {
+  /* (its last line re-pointed at KR-3, his D2825: a pick no longer refuses for the counted form — it goes through and
+     closes it, as for any form holding a change) */
+  it('opened as New person (nobody matches), switched to On the roster; Newface then added by Add a person with no sign-in: the switch still counts, and a pick of another squadron closes the form and goes through (D2825)', async () => {
     ask('newface@mail', 'Newface', 'u142')
     signInAs('saber')
     const p = panel()
@@ -636,7 +638,7 @@ describe('§49 — Give access keeps the mode it opened on', () => {
     expect(nameToId('Newface'), 'premise: Newface added to the roster').toBeTruthy()
     expect(workOn('giveaccess'), 'the switch still counts').toBe(true)
     await pick('u149')
-    expect({ own: pageUnit('own'), form: !!p.$('[data-approving]') }, 'the pick refused, the form open').toEqual({ own: 'u142', form: true })
+    expect({ own: pageUnit('own'), form: !!p.$('[data-approving]'), counted: workOn('giveaccess') }, 'through, the form closed').toEqual({ own: 'u149', form: false, counted: false })
   })
   it('opened On the roster (a roster match), switched to New person; that man archived on his own row: the switch still counts', async () => {
     const man = noSignIn('u142')
