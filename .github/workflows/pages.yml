@@ -4,10 +4,9 @@
 #   - https://seejiaokai.github.io/Raptor/            the main GitHub link: `main`, rebuilt after every merge whose own
 #                                                       checks (deploy.yml, "Deploy to GitHub Pages") passed;
 #   - https://seejiaokai.github.io/Raptor/pr/<number>/ one preview link per open pull request, rebuilt on each push to
-#                                                       it, removed when it closes, leaving only its closing note
-#                                                       (closed.txt: the one sign another preview's clean-up of that
-#                                                       preview's saved data reads as closed) — each keeping its own
-#                                                       saved data on the phone (VITE_DATA_SPACE, src/storage/dataspace.ts).
+#                                                       it, removed when it closes — each keeping its own saved data on
+#                                                       the phone (VITE_DATA_SPACE, src/storage/dataspace.ts) until
+#                                                       another preview is opened there, which clears it (D3367).
 # Vercel builds `main` only (D3355: vercel.json's git.deploymentEnabled, and raptor-port/scripts/vercel-ignore.mjs as the
 # backstop). Every link a chat sends him for a look is one of these (D3356). raptor-port/scripts/pages-publish.mjs does
 # the publishing — each run touches only its own place on the branch, so a preview never wipes the main link or another
@@ -149,7 +148,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: write
-      pull-requests: read    # the pull request as it stands now, before its folder changes
     # a newer push to the same pull request, or its closing, cancels the older preview build
     concurrency:
       group: ghlink-pr-${{ github.event.pull_request.number }}
@@ -175,22 +173,6 @@ jobs:
         run: |
           set -euo pipefail
           git diff --no-renames --name-only HEAD~1 HEAD | node raptor-port/scripts/ci/checks-passed.mjs changes
-      # a reopened pull request: its closing note goes before anything else, so no other preview's clean-up reads it as
-      # closed while this one rebuilds — or for good, if the build fails (chat 294's second re-read)
-      - if: github.event.action == 'reopened'
-        name: Take the closing note down
-        env:
-          TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
-          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          # the pull request as it stands now — a re-run of an old run changes nothing; a failed lookup stops here
-          live=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/pulls/$PR" -q '.state + " " + .head.sha')
-          if [ "$live" != "open $SHA" ]; then echo "Pull request $PR is not at this push any more: nothing changed" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --remove \
-            --remote "https://github.com/$REPO.git" --message "Pull request $PR reopened: its closing note taken down"
       - if: steps.c.outputs.code == 'true'
         uses: actions/setup-node@v4
         with:
@@ -224,11 +206,8 @@ jobs:
           set -euo pipefail
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          # the pull request as it stands now: only while it is open and this run's push is its newest — a re-run of an
-          # old run never puts an older build back or takes a closed one's note away; a failed lookup stops here
-          # (Astra's second re-read, chat 294)
-          live=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/pulls/$PR" -q '.state + " " + .head.sha')
-          if [ "$live" != "open $SHA" ]; then echo "Pull request $PR is not at this push any more: nothing changed" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          # nothing asks GitHub about the pull request (his D3367): a re-run by hand of an OLD run can put that older
+          # build back until the next push — a preview only, nothing of the main link touched (filed: [PFM-RERUN-OLD])
           if [ "$CODE" = "true" ]; then
             node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --dist raptor-port/dist \
               --remote "https://github.com/$REPO.git" --message "Preview of pull request $PR at ${SHA:0:9}"
@@ -250,7 +229,6 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
-      pull-requests: read    # still closed, before its note is written
     concurrency:
       group: ghlink-pr-${{ github.event.pull_request.number }}
       cancel-in-progress: true
@@ -276,10 +254,7 @@ jobs:
           set -euo pipefail
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-          # only while the pull request is still closed: a re-run of an old closing run after it reopened changes
-          # nothing; a failed lookup stops here (Astra's second re-read, chat 294)
-          live=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/pulls/$PR" -q '.state + " " + .head.sha')
-          if [ "${live%% *}" != "closed" ]; then echo "Pull request $PR is open again: its preview left as it is" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
-          # the closing note is the one answer a preview's clean-up reads as "closed" (chat 294)
-          node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --close \
-            --remote "https://github.com/$REPO.git" --message "Pull request $PR closed: its preview taken down, its closing note left"
+          # nothing asks GitHub about the pull request (his D3367): a re-run by hand of an old closing run after it
+          # reopened takes the preview down until its next push (filed: [PFM-RERUN-OLD])
+          node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --remove \
+            --remote "https://github.com/$REPO.git" --message "Pull request $PR closed: its preview taken down"

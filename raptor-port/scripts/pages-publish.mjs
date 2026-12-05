@@ -21,7 +21,7 @@
  *
  * Tests: node --test raptor-port/scripts/pages-publish.test.mjs */
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync } from 'node:fs'
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
@@ -29,11 +29,6 @@ import { notesOnly } from './ci/checks-passed.mjs'
 
 export const BRANCH = 'gh-pages'
 const KEEP_AT_ROOT = new Set(['.git', 'pr', '.nojekyll'])
-/* What a CLOSED pull request leaves in its place, pr/<n>/closed.txt: the one answer a preview's clean-up reads as
-   "closed" (src/storage/dataspace.ts CLOSED_NOTE — the same words, tested). A preview taken down while its pull request
-   stays open (--remove: its change turned notes-only) leaves nothing, so its saved data stays (Astra's re-read,
-   chat 294); a reopened pull request's rebuild replaces the note with its build. */
-export const CLOSED_NOTE = 'pull request closed'
 
 /* 'main' → the root; 'pr-<n>' → pr/<n>. Anything else is refused: a slot names a place on the live site. */
 export function slotDir(slot) {
@@ -43,12 +38,12 @@ export function slotDir(slot) {
   return 'pr/' + m[1]
 }
 
-/* Lay one slot into a checked-out copy of the branch (work), from dist — or take it away (remove), or take it away
-   leaving the closing note (close). Pure file work. */
-export function applySlot(work, { slot, dist, remove = false, close = false }) {
+/* Lay one slot into a checked-out copy of the branch (work), from dist — or take it away (remove), leaving nothing in
+   its place (his D3367: no closing note, nothing a preview reads about another). Pure file work. */
+export function applySlot(work, { slot, dist, remove = false }) {
   const dir = slotDir(slot)
   if (dir === '') {
-    if (remove || close) throw new Error('the main link is never removed')
+    if (remove) throw new Error('the main link is never removed')
     for (const name of readdirSync(work)) if (!KEEP_AT_ROOT.has(name)) rmSync(join(work, name), { recursive: true, force: true })
     for (const name of readdirSync(dist)) {
       if (KEEP_AT_ROOT.has(name)) throw new Error('the build holds ' + name + ', a name the branch keeps for itself')
@@ -57,8 +52,7 @@ export function applySlot(work, { slot, dist, remove = false, close = false }) {
   } else {
     const target = join(work, dir)
     rmSync(target, { recursive: true, force: true })
-    if (close) { mkdirSync(target, { recursive: true }); writeFileSync(join(target, 'closed.txt'), CLOSED_NOTE + '\n') }
-    else if (!remove) cpSync(dist, target, { recursive: true })
+    if (!remove) cpSync(dist, target, { recursive: true })
     const prDir = join(work, 'pr')
     if (existsSync(prDir) && readdirSync(prDir).length === 0) rmSync(prDir, { recursive: true, force: true })
   }
@@ -68,8 +62,6 @@ export function applySlot(work, { slot, dist, remove = false, close = false }) {
 function checkDist(dist) {
   if (!dist || !existsSync(dist) || !statSync(dist).isDirectory()) throw new Error('no build folder at ' + dist)
   if (!existsSync(join(dist, 'index.html'))) throw new Error('the build at ' + dist + ' has no index.html')
-  /* the closing note's name is the closing job's alone: a build carrying it would read as closed (chat 294) */
-  if (existsSync(join(dist, 'closed.txt'))) throw new Error('the build at ' + dist + ' holds closed.txt, a name kept for the closing note')
 }
 
 function gitIn(cwd) {
@@ -83,7 +75,7 @@ function gitIn(cwd) {
 
 /* One attempt: fetch the branch as it stands, lay the slot in, push a parentless commit leased on what was fetched.
    Returns 'pushed', 'unchanged' or 'refused' (the branch moved under it). beforePush: a test's hook. */
-export function publishOnce({ remote, slot, dist, remove = false, close = false, message, beforePush }) {
+export function publishOnce({ remote, slot, dist, remove = false, message, beforePush }) {
   const work = mkdtempSync(join(tmpdir(), 'pages-publish-'))
   try {
     const g = gitIn(work)
@@ -99,7 +91,7 @@ export function publishOnce({ remote, slot, dist, remove = false, close = false,
       if (/couldn't find remote ref|could not find remote ref/i.test(String(e.stderr || e.message))) lease = ''
       else throw e
     }
-    applySlot(work, { slot, dist, remove, close })
+    applySlot(work, { slot, dist, remove })
     g('add', '-A')
     const tree = g('write-tree')
     if (lease && g('rev-parse', lease + '^{tree}') === tree) return 'unchanged'
@@ -117,11 +109,11 @@ export function publishOnce({ remote, slot, dist, remove = false, close = false,
   }
 }
 
-export function publish({ remote, slot, dist, remove = false, close = false, message, attempts = 5, beforePush, sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) }) {
+export function publish({ remote, slot, dist, remove = false, message, attempts = 5, beforePush, sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) }) {
   slotDir(slot)
-  if (!remove && !close) checkDist(dist)
+  if (!remove) checkDist(dist)
   for (let i = 1; i <= attempts; i++) {
-    const r = publishOnce({ remote, slot, dist, remove, close, message, beforePush: i === 1 ? beforePush : undefined })
+    const r = publishOnce({ remote, slot, dist, remove, message, beforePush: i === 1 ? beforePush : undefined })
     if (r !== 'refused') return r
     sleep(500 * i + Math.floor(Math.random() * 500))
   }
@@ -166,8 +158,8 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
   console.log('go=' + r.go + (r.go ? '\nsha=' + r.sha : ''))
   console.error('[pages-publish] main link: ' + (r.go ? 'publish ' + r.sha.slice(0, 9) : 'nothing published — ' + r.why))
 } else if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
-  const remove = process.argv.includes('--remove'), close = process.argv.includes('--close')
-  const r = publish({ remote: arg('remote'), slot: arg('slot'), dist: arg('dist') && resolve(arg('dist')), remove, close, message: arg('message') })
+  const remove = process.argv.includes('--remove')
+  const r = publish({ remote: arg('remote'), slot: arg('slot'), dist: arg('dist') && resolve(arg('dist')), remove, message: arg('message') })
   const where = slotDir(arg('slot'))
-  console.log('[pages-publish] ' + (close ? 'closed, its note left: ' : remove ? 'removed ' : 'published ') + (where || 'the root (main)') + ': ' + r)
+  console.log('[pages-publish] ' + (remove ? 'removed ' : 'published ') + (where || 'the root (main)') + ': ' + r)
 }

@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { publish, slotDir, BRANCH, mainLinkGo, CLOSED_NOTE } from './pages-publish.mjs'
+import { publish, slotDir, BRANCH, mainLinkGo } from './pages-publish.mjs'
 
 const noSleep = () => {}
 
@@ -204,8 +204,8 @@ test('pages.yml: the main-link step does not publish an app change when the tree
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })
 
-/* Run one step's own lines in bash, with a stand-in `gh` (the pull request's live state and newest push from LIVE, a
-   main-link world from the other answers) and, where `fakeNode`, a stand-in `node` that only records what the step
+/* Run one step's own lines in bash, with a stand-in `gh` (any question about a pull request fails — none may be asked
+   since his D3367 — and a main-link world from the other answers) and, where `fakeNode`, a stand-in `node` that only records what the step
    asked the publish step to do. Returns the step's outputs and the recorded publish calls. */
 function runStep(stepName, env, { fakeNode = true, gh = {} } = {}) {
   const here = dirname(fileURLToPath(import.meta.url))
@@ -219,7 +219,7 @@ function runStep(stepName, env, { fakeNode = true, gh = {} } = {}) {
   const body = (stop < 0 ? rest : rest.slice(0, stop)).split('\n').map(l => l.replace(/^ {10}/, '')).join('\n')
   const dir = mkdtempSync(join(tmpdir(), 'pages-step-'))
   try {
-    const answers = { pulls: env.LIVE || '', main: gh.main || '', compare: gh.compare || '', runs: gh.runs || '', tree: gh.tree || '' }
+    const answers = { pulls: '', main: gh.main || '', compare: gh.compare || '', runs: gh.runs || '', tree: gh.tree || '' }
     writeFileSync(join(dir, 'gh'), [
       '#!/usr/bin/env bash',
       'case "$2" in',
@@ -247,29 +247,24 @@ function runStep(stepName, env, { fakeNode = true, gh = {} } = {}) {
   } finally { rmSync(dir, { recursive: true, force: true }) }
 }
 
-/* Every change to a preview's folder first asks GitHub the pull request's state now: a re-run of an old run (GitHub
-   keeps a run's original event) must never write a closing note over a reopened preview, take a closed one's note
-   away, or put an older build back; a failed lookup changes nothing (Astra's second re-read, chat 294). */
-test('pages.yml: each preview change checks the pull request as it stands now; a stale run or a failed lookup changes nothing', () => {
-  const S = 'e'.repeat(40), NEWER = 'f'.repeat(40)
-  /* the closing job: only while it is closed */
-  assert.match(runStep('Remove pr/<number>/', { PR: '5', LIVE: 'closed ' + S }).calls, /--slot pr-5 --close/)
-  assert.equal(runStep('Remove pr/<number>/', { PR: '5', LIVE: 'open ' + S }).calls, '')
-  const lost = runStep('Remove pr/<number>/', { PR: '5', LIVE: '' })
-  assert.equal(lost.calls, ''); assert.ok(lost.failed)
-  /* the preview's publish or notes-only take-down: only while open AND this run's push is its newest */
+/* Nothing in the workflow asks GitHub about a pull request any more (his D3367): every preview's folder is published,
+   taken down for a notes-only change, or removed on closing, as the event says. Run as GitHub would run the steps, with
+   a stand-in `gh` that fails any question about a pull request, so a lookup left behind would show. */
+test('pages.yml: no step asks GitHub about a pull request (D3367); each preview change does what its event says', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
+  assert.doesNotMatch(yml, /\/pulls\/|pull-requests:|--close|closed\.txt|closing note down/)
+  const S = 'e'.repeat(40)
+  /* the closing job takes the folder away, leaving nothing */
+  const closing = runStep('Remove pr/<number>/', { PR: '5' })
+  assert.ok(!closing.failed)
+  assert.match(closing.calls, /--slot pr-5 --remove/)
+  /* the preview's publish, or its notes-only take-down */
   const name = 'Publish under pr/<number>/ (or take it down when the change is notes only)'
-  assert.match(runStep(name, { PR: '5', SHA: S, CODE: 'true', LIVE: 'open ' + S }).calls, /--slot pr-5 --dist/)
-  assert.equal(runStep(name, { PR: '5', SHA: S, CODE: 'true', LIVE: 'open ' + NEWER }).calls, '')
-  assert.equal(runStep(name, { PR: '5', SHA: S, CODE: 'true', LIVE: 'closed ' + S }).calls, '')
-  assert.match(runStep(name, { PR: '5', SHA: S, CODE: 'false', LIVE: 'open ' + S }).calls, /--slot pr-5 --remove/)
-  assert.equal(runStep(name, { PR: '5', SHA: S, CODE: 'false', LIVE: 'closed ' + S }).calls, '')
-  assert.equal(runStep(name, { PR: '5', SHA: S, CODE: 'true', LIVE: '' }).calls, '')
-  /* the reopen's note take-down: only while open */
-  assert.match(runStep('Take the closing note down', { PR: '5', SHA: S, LIVE: 'open ' + S }).calls, /--slot pr-5 --remove/)
-  assert.equal(runStep('Take the closing note down', { PR: '5', SHA: S, LIVE: 'closed ' + S }).calls, '')
+  /* (the step's summary line then reads the build, which this stand-in has none of: only the call is checked) */
+  assert.match(runStep(name, { PR: '5', SHA: S, CODE: 'true' }).calls, /--slot pr-5 --dist/)
+  assert.match(runStep(name, { PR: '5', SHA: S, CODE: 'false' }).calls, /--slot pr-5 --remove/)
 })
-
 /* The fallback, run: an older check's run that survived the queue (its own commit says "no": an app change came after
    it) publishes main's newest checked commit — tested by running the step, not by its words (Astra's second re-read) */
 test('pages.yml: a main-link run whose own commit says no publishes the newest checked commit', () => {
@@ -284,59 +279,21 @@ test('pages.yml: a main-link run whose own commit says no publishes the newest c
   assert.doesNotMatch(none.out, /go=true/)
 })
 
-/* A build may not carry the closing note's name: an open pull request shipping its own closed.txt would read as
-   closed to every other preview (Astra's second re-read, chat 294). */
-test('an open preview cannot publish the reserved closing note', () => {
-  const w = world()
-  try {
-    publish({ remote: w.remote, slot: 'pr-5', dist: w.build('good', { 'index.html': 'OPEN PREVIEW' }), sleep: noSleep })
-    const bad = w.build('bad', { 'index.html': 'OPEN PREVIEW', 'closed.txt': CLOSED_NOTE + '\n' })
-    assert.throws(() => publish({ remote: w.remote, slot: 'pr-5', dist: bad, sleep: noSleep }), /closed\.txt/)
-    assert.equal(w.read('pr/5/index.html'), 'OPEN PREVIEW')
-    assert.ok(!w.files().includes('pr/5/closed.txt'))
-  } finally { w.done() }
-})
 
-/* A reopened pull request takes its closing note down before it installs and builds, so no other preview's clean-up
-   reads it as closed meanwhile — or for good if the build fails (chat 294's second re-read, Opus F2). */
-test('pages.yml: a reopened pull request takes its closing note down first', () => {
-  const here = dirname(fileURLToPath(import.meta.url))
-  const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
-  const preview = yml.slice(yml.indexOf('\n  preview:'), yml.indexOf('\n  remove-preview:'))
-  const early = preview.slice(0, preview.indexOf('npm ci'))
-  assert.match(early, /if: github\.event\.action == 'reopened'[\s\S]*pages-publish\.mjs --slot "pr-\$PR" --remove/)
-})
-
-/* A CLOSED pull request leaves one note in its place, pr/<n>/closed.txt — the only answer a preview's clean-up reads
-   as "closed" (src/storage/dataspace.ts closedAnswer). A preview merely taken down while its pull request stays open
-   (its change turned notes-only) leaves no note: a missing page erased an open preview's saved work (Astra's re-read,
-   chat 294). A reopened pull request's rebuild replaces the note with its build. */
-test('a closed pull request leaves only the closing note; a preview taken down while open leaves none; a rebuild replaces the note', () => {
+/* A closed pull request's folder goes whole, as a notes-only take-down's does: no note is left in its place (his D3367 —
+   nothing a preview reads about another). A later rebuild of the same number lands as any preview does. */
+test('closing or taking a preview down leaves nothing in its place; a rebuild of the same number lands as before', () => {
   const w = world()
   try {
     publish({ remote: w.remote, slot: 'main', dist: w.build('m', { 'index.html': 'MAIN' }), sleep: noSleep })
     publish({ remote: w.remote, slot: 'pr-5', dist: w.build('p5', { 'index.html': 'PR 5', 'assets/b.js': 'b' }), sleep: noSleep })
     publish({ remote: w.remote, slot: 'pr-6', dist: w.build('p6', { 'index.html': 'PR 6' }), sleep: noSleep })
-    publish({ remote: w.remote, slot: 'pr-5', close: true, sleep: noSleep })
+    publish({ remote: w.remote, slot: 'pr-5', remove: true, sleep: noSleep })
     publish({ remote: w.remote, slot: 'pr-6', remove: true, sleep: noSleep })
-    assert.deepEqual(w.files(), ['.nojekyll', 'index.html', 'pr/5/closed.txt'])
-    assert.equal(w.read('pr/5/closed.txt').trim(), CLOSED_NOTE)
-    assert.equal(CLOSED_NOTE, 'pull request closed')
+    assert.deepEqual(w.files(), ['.nojekyll', 'index.html'])
     publish({ remote: w.remote, slot: 'pr-5', dist: w.build('p5b', { 'index.html': 'PR 5 reopened' }), sleep: noSleep })
     assert.deepEqual(w.files(), ['.nojekyll', 'index.html', 'pr/5/index.html'])
-    assert.throws(() => publish({ remote: w.remote, slot: 'main', close: true, sleep: noSleep }), /never removed/)
   } finally { w.done() }
-})
-
-test('pages.yml: closing a pull request leaves the note; a notes-only take-down does not', () => {
-  const here = dirname(fileURLToPath(import.meta.url))
-  const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
-  const close = yml.slice(yml.indexOf('\n  remove-preview:'))
-  assert.match(close, /pages-publish\.mjs --slot "pr-\$PR" --close/)
-  assert.doesNotMatch(close, /--remove/)
-  const preview = yml.slice(yml.indexOf('\n  preview:'), yml.indexOf('\n  remove-preview:'))
-  assert.match(preview, /pages-publish\.mjs --slot "pr-\$PR" --remove/)
-  assert.doesNotMatch(preview, /--close/)
 })
 
 /* Every job that runs the publish step has fetched every file the step imports: a job fetching only

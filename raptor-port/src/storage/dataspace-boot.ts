@@ -9,20 +9,13 @@
    Opus and Fable). A module that read a store at its top level — today only the Tracker's `core.js`, `barHidden`,
    reached only through the Tracker's lazy page — would read the main link's value if main.tsx ever imported it
    directly. */
-import { installDataSpace, pruneClosedSpaces, closedAnswer } from './dataspace'
+import { installDataSpace, clearOtherSpaces } from './dataspace'
 
 const space = String((import.meta.env as Record<string, unknown>).VITE_DATA_SPACE ?? '').trim()
 if (space) {
   const real = installDataSpace(space)
-  /* a few seconds after start, so the app's own first load is never slowed: the data of previews whose pull request
-     has closed is taken away (storage/dataspace.ts, pruneClosedSpaces). A sibling preview lives at ../<n>/ of this
-     one's own address (/Raptor/pr/<this>/ → /Raptor/pr/<n>/closed.txt); the closing job's note there, read plainly, is
-     the one answer that removes anything — never a missing page (closedAnswer says why). */
-  const base = new URL(String(import.meta.env.BASE_URL || './'), location.href)
-  const exists = async (other: string): Promise<boolean | null> => {
-    /* a check that hangs is given up after 8 seconds — "could not tell" — so no answer is ever acted on late */
-    const r = await fetch(new URL('../' + other.slice('pr-'.length) + '/closed.txt', base), { cache: 'no-store', signal: AbortSignal.timeout(8000) })
-    return closedAnswer(r, r.ok && !r.redirected ? await r.text() : null)
-  }
-  if (real.localStorage) setTimeout(() => { void pruneClosedSpaces(space, real.localStorage!, real.indexedDB, exists).catch(() => {}) }, 4000)
+  /* a few seconds after start, so the app's own first load is never slowed: every OTHER preview's saved test data is
+     cleared (his D3367; storage/dataspace.ts, clearOtherSpaces) — at each start, a reload included, as D3367's row
+     says */
+  if (real.localStorage) setTimeout(() => { void clearOtherSpaces(space, real.localStorage!, real.indexedDB).catch(() => {}) }, 4000)
 }

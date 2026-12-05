@@ -5,7 +5,7 @@
    main link, a document drawer opened under the main link's name, two previews reading each other — and that the
    main link itself is left exactly as it was. */
 import { describe, it, expect, afterEach } from 'vitest'
-import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, pruneClosedSpaces, closedAnswer, closedNoteCheck, CLOSED_NOTE } from './dataspace'
+import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, clearOtherSpaces, CLEARED_MARK } from './dataspace'
 import { readFileSync } from 'node:fs'
 import { BrowserBackend } from './browser'
 
@@ -172,127 +172,98 @@ describe('installDataSpace — on the page\'s own globals', () => {
   })
 })
 
-describe('a closed preview\'s data is taken away (Fable\'s scenario 1: the browser\'s one allowance)', () => {
+describe('opening a preview clears every other preview\'s saved test data (his D3367: the browser\'s one allowance)', () => {
   /* walk round 1 measured each seeded link at about 205,000 characters of an allowance of about 5.2 million: about 25
      links fit, and every preview he ever opened on his phone kept its data — after about 22, the main link could not
-     save. Opening a preview now takes away the data of previews GitHub no longer serves. */
+     save. Opening a preview now clears every other preview's data; nothing asks GitHub anything. */
   function world() {
     const real = fakeStorage()
     real.setItem('raptor:settings/rules', 'MAIN')                    // the main link's
+    real.setItem('leavewar:w1', 'MAIN WAR')                          // the main link's too
     real.setItem('space:pr-1:raptor:settings/rules', 'ONE')          // this preview's own
-    real.setItem('space:pr-5:raptor:settings/rules', 'FIVE')         // a preview GitHub no longer serves
+    real.setItem('space:pr-5:raptor:settings/rules', 'FIVE')         // another preview
     real.setItem('space:pr-5:leavewar:x', 'FIVE')
-    real.setItem('space:pr-7:raptor:settings/rules', 'SEVEN')        // a preview still served
-    real.setItem('space:pr-9:raptor:a', 'NINE')                      // one the check could not reach
+    real.setItem('space:pr-7:raptor:settings/rules', 'SEVEN')        // another, its pull request still open
     real.setItem('space:other:raptor:a', 'NOT A PREVIEW NAME')       // never touched: not pr-<number>
     const deleted: string[] = []
     const idb: any = {
-      databases: async () => [{ name: 'raptor-docs' }, { name: 'space:pr-5:raptor-docs' }, { name: 'space:pr-7:raptor-docs' }],
+      databases: async () => [{ name: 'raptor-docs' }, { name: 'space:pr-1:raptor-docs' }, { name: 'space:pr-5:raptor-docs' }, { name: 'space:pr-9:raptor-docs' }],
       deleteDatabase: (n: string) => { deleted.push(n); return {} },
     }
-    const served: Record<string, boolean | null> = { 'pr-5': false, 'pr-7': true, 'pr-9': null }
-    return { real, idb, deleted, asked: [] as string[], served }
+    return { real, idb, deleted }
   }
 
-  it('removes only a preview GitHub answers "not found" for — never the main link, this preview, a served one or an unreachable one', async () => {
+  it('clears every other preview — open or closed — and never the main link, this preview or a name that is not pr-<number>', async () => {
     const w = world()
-    const gone = await pruneClosedSpaces('pr-1', w.real, w.idb, async s => { w.asked.push(s); return w.served[s] })
-    expect(gone).toEqual(['pr-5'])
-    expect(w.asked.sort()).toEqual(['pr-5', 'pr-7', 'pr-9'])           // never asks about itself
-    const left = [...w.real.m.keys()].sort()
-    expect(left).toEqual(['raptor:settings/rules', 'space:other:raptor:a', 'space:pr-1:raptor:settings/rules', 'space:pr-7:raptor:settings/rules', 'space:pr-9:raptor:a'])
-    expect(w.deleted).toEqual(['space:pr-5:raptor-docs'])            // its documents drawer too, and nothing else
+    const gone = await clearOtherSpaces('pr-1', w.real, w.idb)
+    /* pr-9 has only a documents drawer left: it goes too */
+    expect(gone).toEqual(['pr-5', 'pr-7', 'pr-9'])
+    const left = [...w.real.m.keys()].filter(k => !k.startsWith(CLEARED_MARK)).sort()
+    expect(left).toEqual(['leavewar:w1', 'raptor:settings/rules', 'space:other:raptor:a', 'space:pr-1:raptor:settings/rules'])
+    expect(w.real.getItem('raptor:settings/rules')).toBe('MAIN')
+    expect(w.real.getItem('space:pr-1:raptor:settings/rules')).toBe('ONE')
+    expect(w.deleted.sort()).toEqual(['space:pr-5:raptor-docs', 'space:pr-9:raptor-docs'])   // never the main link's or its own
   })
 
-  it('a check that throws counts as unreachable: nothing removed', async () => {
-    const w = world()
-    const gone = await pruneClosedSpaces('pr-1', w.real, w.idb, async () => { throw new Error('offline') })
-    expect(gone).toEqual([])
-    expect(w.real.m.size).toBe(7)
-    expect(w.deleted).toEqual([])
-  })
-
-  it('works without indexedDB\'s list of databases (older WebKit): deletes the documents drawer by its known name', async () => {
+  it('works without indexedDB\'s list of databases (older WebKit): deletes each documents drawer by its known name', async () => {
     const w = world()
     delete w.idb.databases
-    await pruneClosedSpaces('pr-1', w.real, w.idb, async s => w.served[s])
-    expect(w.deleted).toEqual(['space:pr-5:raptor-docs'])
+    expect(await clearOtherSpaces('pr-1', w.real, w.idb)).toEqual(['pr-5', 'pr-7'])
+    expect(w.deleted).toEqual(['space:pr-5:raptor-docs', 'space:pr-7:raptor-docs'])
   })
 
-  /* A missing page is not a closed pull request: a pull request whose change turns notes-only has its preview folder
-     taken down while it stays open, and its later app push rebuilds it — another preview's clean-up reading "not
-     found" then erased an OPEN preview's saved work (Astra's re-read, chat 294). Only the closing job's own note
-     (pages-publish.mjs --close writes it) counts as closed; a missing note, a redirect, an error or any other words
-     are "could not tell" (a redirect: Astra's read, chat 293). */
-  it('only the closing job\'s note counts as closed — never a missing page, a redirect, an error or other words', () => {
-    expect(closedAnswer({ ok: true, status: 200 }, CLOSED_NOTE + '\n')).toBe(false)
-    expect(closedAnswer({ ok: false, status: 404 }, null)).toBe(null)
-    expect(closedAnswer({ ok: true, status: 200, redirected: true }, CLOSED_NOTE)).toBe(null)
-    expect(closedAnswer({ ok: true, status: 200 }, '<!doctype html>')).toBe(null)
-    expect(closedAnswer({ ok: false, status: 503 }, CLOSED_NOTE)).toBe(null)
-    expect(closedAnswer({ ok: false, status: 429 }, null)).toBe(null)
-  })
-
-  it('the preview reads the closing job\'s note, at pr/<n>/closed.txt, and nothing else counts', () => {
-    const boot = readFileSync('src/storage/dataspace-boot.ts', 'utf8')   // vitest runs from raptor-port/
-    expect(boot).toMatch(/closedAnswer\(/)
-    expect(boot).toMatch(/'\/closed\.txt'/)
-    expect(boot).not.toMatch(/servedAnswer|index\.html'/)
-    /* the note the closing job writes is the very words the clean-up looks for */
-    const publisher = readFileSync('scripts/pages-publish.mjs', 'utf8')
-    expect(publisher).toContain(`'${CLOSED_NOTE}'`)
-  })
-
-  /* Each answer is acted on the moment it comes, never held behind a slower one: a "closed" answer held while another
-     preview's check hung could be acted on minutes later, after that pull request reopened and new work was saved
-     under its name (Astra's second re-read, chat 294). */
-  it('acts on each answer as it comes — a closed one is never held behind a slow one', async () => {
+  it('with nothing of another preview in this browser, clears nothing and leaves no mark', async () => {
     const real = fakeStorage()
-    real.setItem('raptor:x', 'MAIN')
-    real.setItem('space:pr-1:x', 'OWN')
-    real.setItem('space:pr-5:x', 'OLD')
-    real.setItem('space:pr-9:x', 'OTHER')
+    real.setItem('raptor:x', 'MAIN'); real.setItem('space:pr-1:x', 'OWN')
+    expect(await clearOtherSpaces('pr-1', real, null)).toEqual([])
+    expect([...real.m.keys()].sort()).toEqual(['raptor:x', 'space:pr-1:x'])
+  })
+
+  it('a store too full for the mark still clears the data', async () => {
+    const w = world()
+    const set = w.real.setItem.bind(w.real)
+    w.real.setItem = (k: string, v: string) => { if (k.startsWith(CLEARED_MARK)) throw new Error('QuotaExceededError'); set(k, v) }
+    expect(await clearOtherSpaces('pr-1', w.real, w.idb)).toEqual(['pr-5', 'pr-7', 'pr-9'])
+    expect(w.real.getItem('space:pr-5:leavewar:x')).toBe(null)
+  })
+
+  /* A preview still open in another tab when its data is cleared keeps working from what it holds, and its later
+     saves land again: a half store. Its next start must throw that away whole, so it begins again from the demo data
+     (his D3367: "a preview switched back to starts again from the demo data") — never from a store with pieces
+     missing. */
+  it('a cleared preview\'s next start throws away whatever an open tab of it saved since, then starts clean', async () => {
+    const w = world()
+    await clearOtherSpaces('pr-1', w.real, w.idb)
+    expect(w.real.getItem(CLEARED_MARK + 'pr-5')).toBe('1')
+    w.real.setItem('space:pr-5:raptor:week/1', 'HALF')               // pr-5's old tab saved one more record
     const deleted: string[] = []
-    const idb: any = { databases: async () => [{ name: 'space:pr-5:raptor-docs' }], deleteDatabase: (n: string) => { deleted.push(n); return {} } }
-    let release!: (v: boolean | null) => void
-    const slow = new Promise<boolean | null>(r => { release = r })
-    const cleaning = pruneClosedSpaces('pr-1', real, idb, async s => s === 'pr-5' ? false : slow)
-    await new Promise(r => setTimeout(r, 0))
-    expect(real.getItem('space:pr-5:x')).toBe(null)               // gone at once, while pr-9's answer still hangs
-    expect(deleted).toEqual(['space:pr-5:raptor-docs'])
-    real.setItem('space:pr-5:x', 'NEW AFTER REOPEN')              // reopened, rebuilt, new work saved meanwhile
-    release(null)
-    expect(await cleaning).toEqual(['pr-5'])
-    expect(real.getItem('space:pr-5:x')).toBe('NEW AFTER REOPEN') // never removed late
-    expect(deleted).toEqual(['space:pr-5:raptor-docs'])
-    expect(real.getItem('raptor:x')).toBe('MAIN')
-    expect(real.getItem('space:pr-9:x')).toBe('OTHER')
+    const g: any = { localStorage: w.real, indexedDB: { open() {}, deleteDatabase: (n: string) => { deleted.push(n); return {} }, cmp() {} } }
+    installDataSpace('pr-5', g)
+    expect(g.localStorage.length).toBe(0)                            // pr-5 starts empty: the demo data seeds it
+    expect(w.real.getItem('space:pr-5:raptor:week/1')).toBe(null)
+    expect(w.real.getItem(CLEARED_MARK + 'pr-5')).toBe(null)          // the mark is spent
+    expect(deleted).toEqual(['space:pr-5:raptor-docs'])               // its drawer too, before the app opens it
+    expect(w.real.getItem('raptor:settings/rules')).toBe('MAIN')      // the main link untouched
+    expect(w.real.getItem('space:pr-1:raptor:settings/rules')).toBe('ONE')
   })
 
-  /* The check itself, run with a stand-in fetch and clock: it asks ../<n>/closed.txt of this preview's own address,
-     fresh (no cache) and with a give-up signal, and an answer that took longer than 8 seconds of real time is "could
-     not tell" — a phone that put the tab to sleep pauses the give-up timer, so an old "closed" could otherwise arrive
-     after the pull request reopened (the third re-read, chat 294, Opus F1). */
-  it('the closing-note check: its address, no cache, a give-up signal, and a late answer counts for nothing', async () => {
-    const base = new URL('https://seejiaokai.github.io/Raptor/pr/1/')
-    let clock = 1_000_000
-    const asked: { url: string, init: any }[] = []
-    const note = (delay: number, body = CLOSED_NOTE + '\n', status = 200) => async (url: any, init: any) => {
-      asked.push({ url: String(url), init }); clock += delay
-      return { ok: status === 200, status, redirected: false, text: async () => body } as any
-    }
-    expect(await closedNoteCheck(base, note(500), () => clock)('pr-5')).toBe(false)
-    expect(asked[0].url).toBe('https://seejiaokai.github.io/Raptor/pr/5/closed.txt')
-    expect(asked[0].init.cache).toBe('no-store')
-    expect(asked[0].init.signal).toBeTruthy()
-    expect(await closedNoteCheck(base, note(9000), () => clock)('pr-5')).toBe(null)         // slept past the limit
-    expect(await closedNoteCheck(base, note(10, '', 404), () => clock)('pr-5')).toBe(null)
-    expect(await closedNoteCheck(base, note(10, 'closed'), () => clock)('pr-5')).toBe(null)
+  it('a preview with no mark keeps its own data at start', () => {
+    const real = fakeStorage()
+    real.setItem('space:pr-5:raptor:x', 'KEPT')
+    real.setItem(CLEARED_MARK + 'pr-7', '1')                         // another preview's mark: not this one's
+    const g: any = { localStorage: real }
+    installDataSpace('pr-5', g)
+    expect(g.localStorage.getItem('raptor:x')).toBe('KEPT')
+    expect(real.getItem(CLEARED_MARK + 'pr-7')).toBe('1')
   })
 
-  it('the preview runs that check, a few seconds after it starts', () => {
-    const boot = readFileSync('src/storage/dataspace-boot.ts', 'utf8')
-    expect(boot).toMatch(/pruneClosedSpaces\(space, real\.localStorage!, real\.indexedDB, closedNoteCheck\(/)
+  it('the preview clears the others a few seconds after it starts, and asks GitHub nothing', () => {
+    const boot = readFileSync('src/storage/dataspace-boot.ts', 'utf8')   // vitest runs from raptor-port/
+    expect(boot).toMatch(/setTimeout\(\(\) => \{ void clearOtherSpaces\(space, real\.localStorage!, real\.indexedDB\)/)
+    expect(boot).toMatch(/\}, 4000\)/)
+    expect(boot).not.toMatch(/fetch\(|closed\.txt/)
+    const ds = readFileSync('src/storage/dataspace.ts', 'utf8')
+    expect(ds).not.toMatch(/fetch\(|closed\.txt/)
   })
 
   it('installDataSpace hands back the real stores, for the clean-up to read', () => {

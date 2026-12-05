@@ -103,35 +103,41 @@ function replace(g: any, name: string, value: unknown): void {
   if (g[name] !== value) throw new Error('this browser would not let the ' + name + ' of this link be kept apart')
 }
 
-/* CLOSED PREVIEWS' DATA IS TAKEN AWAY (Fable's scenario 1, walk round 1, chat 292). Every link on the GitHub address
-   shares the browser's ONE storage allowance: walk round 1 measured each seeded link at about 205,000 characters of
-   about 5.2 million, so about 25 links fit — and a preview he opened once kept its data after its pull request closed,
-   so after about 22 previews over the weeks the main link could no longer save. A preview, once started, asks GitHub
-   whether each OTHER preview whose data is in this browser has CLOSED; only the closing job's own note removes that
-   preview's keys and its documents drawer. Never the main link's keys (they carry no `space:` name), never this
-   preview's own, never a name that is not `pr-<number>`, and never on a check that failed or answered anything else.
-   `exists` answers true (open), false (closed) or null (could not tell). Returns the spaces removed. */
+/* OPENING A PREVIEW CLEARS EVERY OTHER PREVIEW'S SAVED TEST DATA (his D3367, 6 Dec 26 — "Yes, simplify"). Every link
+   on the GitHub address shares the browser's ONE storage allowance: walk round 1 (chat 292) measured each seeded link
+   at about 205,000 characters of about 5.2 million, so about 25 links fit — and a preview he opened once kept its data
+   for good, so after about 22 previews over the weeks the main link could no longer save. So a preview, a few seconds
+   after it starts (storage/dataspace-boot.ts), removes every OTHER preview's keys and documents drawer. Never the main
+   link's keys (they carry no `space:` name), never this preview's own, never a name that is not `pr-<number>`. Nothing
+   asks GitHub anything: the earlier clean-up, which removed only previews whose pull request had closed, bred fault
+   after fault in three rounds of reads (D3367's row says which), while this one cannot guess wrong. The cost he
+   accepted: a preview gone back to has lost its test data and starts again from the demo data.
+
+   A preview still open in another tab when its data is cleared keeps working from what it holds, and its later saves
+   land again — a half store. So each cleared preview is also given a mark, `space-cleared:<name>`, and on its next
+   start (installDataSpace, below) a preview carrying the mark throws its whole half store away first, so it really
+   starts again from the demo data, never from a store with pieces missing. Returns the previews cleared. */
 const PR_SPACE = /^space:(pr-[1-9][0-9]{0,6}):/
+export const CLEARED_MARK = 'space-cleared:'
 
-/* The words the closing job leaves at pr/<n>/closed.txt when a pull request closes (scripts/pages-publish.mjs
-   CLOSED_NOTE — the same words, tested). */
-export const CLOSED_NOTE = 'pull request closed'
-
-/* GitHub's answer for a sibling preview's closing note, read for the clean-up: false closed, null could not tell. A
-   missing page is NOT a closed pull request — a pull request whose change turns notes-only has its preview taken down
-   while it stays open, and its next app push rebuilds it; reading "not found" as closed erased an open preview's saved
-   work (Astra's re-read, chat 294). So only the note itself, served plainly, counts; a missing note, a redirect (Astra's
-   read, chat 293), an error or any other words are "could not tell". */
-export function closedAnswer(r: { ok: boolean, status: number, redirected?: boolean }, text: string | null): boolean | null {
-  if (r.redirected || !r.ok || r.status !== 200) return null
-  return (text || '').trim() === CLOSED_NOTE ? false : null
+/* every key of one space, read from the real store (the list first, then the removal: removing shifts the indices) */
+function spaceKeys(real: Storage, prefix: string): string[] {
+  const keys: string[] = []
+  for (let k = 0; k < real.length; k++) { const key = real.key(k); if (key && key.startsWith(prefix)) keys.push(key) }
+  return keys
 }
 
-export async function pruneClosedSpaces(
+/* the documents drawer, storage/docstore.ts — by the browser's list where it gives one, else by its known name */
+function dropDrawers(idb: IDBFactory | null | undefined, prefix: string, dbNames: string[] | null): void {
+  if (!idb) return
+  const names = dbNames ? dbNames.filter(n => n.startsWith(prefix)) : [prefix + 'raptor-docs']
+  for (const n of names) { try { idb.deleteDatabase(n) } catch { /* a drawer that will not go stays; its keys are gone */ } }
+}
+
+export async function clearOtherSpaces(
   own: string,
   real: Storage,
   idb: IDBFactory | null | undefined,
-  exists: (space: string) => Promise<boolean | null>,
 ): Promise<string[]> {
   const others = new Set<string>()
   for (let i = 0; i < real.length; i++) {
@@ -144,27 +150,15 @@ export async function pruneClosedSpaces(
     try { dbNames = (await idb.databases()).map(d => d.name || '') } catch { /* no list: the keys name them */ }
   }
   for (const n of dbNames || []) { const m = PR_SPACE.exec(n); if (m && m[1] !== own) others.add(m[1]) }
-  /* every other preview asked about at once — never one after another, so a phone holding many waits for one answer,
-     not the sum of them; a check that throws counts as "could not tell". Each answer is acted on the moment it comes,
-     never held behind a slower one: a "closed" held while another check hung could be acted on after that pull request
-     reopened and new work was saved (Astra's second re-read, chat 294) */
-  const gone: string[] = []
-  await Promise.all([...others].sort().map(async space => {
-    let answer: boolean | null
-    try { answer = await exists(space) } catch { answer = null }
-    if (answer !== false) return
+  const gone = [...others].sort()
+  for (const space of gone) {
     const prefix = 'space:' + space + ':'
-    const keys: string[] = []
-    for (let k = 0; k < real.length; k++) { const key = real.key(k); if (key && key.startsWith(prefix)) keys.push(key) }
-    for (const k of keys) real.removeItem(k)
-    if (idb) {
-      // the documents drawer, storage/docstore.ts — by its known name where the browser gives no list
-      const names = dbNames ? dbNames.filter(n => n.startsWith(prefix)) : [prefix + 'raptor-docs']
-      for (const n of names) { try { idb.deleteDatabase(n) } catch { /* a drawer that will not go stays; its keys are gone */ } }
-    }
-    gone.push(space)
-  }))
-  return gone.sort()
+    for (const k of spaceKeys(real, prefix)) real.removeItem(k)
+    /* a full store may refuse even this one short mark: the keys are gone all the same */
+    try { real.setItem(CLEARED_MARK + space, '1') } catch { /* no mark: an open tab of it may leave a half store */ }
+    dropDrawers(idb, prefix, dbNames)
+  }
+  return gone
 }
 
 /* Install the space on the page's globals. Must run before any module reads a store — storage/dataspace-boot.ts is
@@ -174,6 +168,19 @@ export async function pruneClosedSpaces(
 export function installDataSpace(space: string, g: any = globalThis): { localStorage: Storage | null, indexedDB: IDBFactory | null } {
   const reals: { localStorage: Storage | null, indexedDB: IDBFactory | null } = { localStorage: null, indexedDB: null }
   const prefix = spacePrefix(space)
+  /* another preview cleared this one's data (clearOtherSpaces, above): whatever an open tab of it saved since is a half
+     store — thrown away whole, before anything reads it, so this start begins again from the demo data. The drawer by
+     its known name, at once: a later open of it waits behind the delete. */
+  try {
+    const real: Storage | null | undefined = g.localStorage
+    if (real && real.getItem(CLEARED_MARK + space) != null) {
+      for (const k of spaceKeys(real, prefix)) real.removeItem(k)
+      let idb0: IDBFactory | null | undefined
+      try { idb0 = g.indexedDB } catch { idb0 = undefined }
+      dropDrawers(idb0, prefix, null)
+      real.removeItem(CLEARED_MARK + space)
+    }
+  } catch { /* a store the browser refuses: nothing was kept to throw away */ }
   const views: SpaceStorage[] = []
   for (const name of ['localStorage', 'sessionStorage']) {
     let real: Storage | null | undefined
