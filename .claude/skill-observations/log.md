@@ -2694,3 +2694,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The preview workflow refused a build unless its bundle held the text of the build variable that turns the safety code on. The bundler writes every such variable into the bundle wherever the whole environment object is used, so the guard passed even with the safety code missing. Two blind code readers found it; no test had caught it because the test only checked the guard's text was present.
 **Suggested improvement:** A guard that a piece of code made it into a build checks for words only that code carries (an error message it alone throws), in the very file the page loads, and its test builds once without the code and expects a refusal.
 **Principle:** Check for the behaviour's own fingerprint, never for the switch that should have enabled it; a guard's test must include the case it exists to refuse.
+
+### Observation 1236: A file outside the app folder read from the main checkout, not the worktree
+
+**Status:** OPEN
+**Date:** 2026-12-06
+**Session context:** Chat 295, building D3367 in the GitHub preview workflow from a worktree (number checked past every open branch's log: highest 1235)
+**Skill:** New skill candidate: worktree-paths
+**Type:** open-source
+**Phase/Area:** Reading files by absolute path while working in a git worktree
+
+**Issue:** Working in a worktree under `.claude/worktrees/<name>/`, the first read of the CI workflow file was typed from the repository's main folder path (`<repo>/.github/workflows/pages.yml`) instead of the worktree's. The main folder stood on another branch, so the file read was an older version without the code under change; it was noticed only because its line count did not match an earlier `wc -l` run from the worktree. Files inside the app folder were read correctly because their paths came from shell output already rooted at the worktree; the workflow file, at the repository root, was typed by hand.
+**Suggested improvement:** When a session runs in a worktree, build every absolute path from the worktree root shown in the environment note (or a `git rev-parse --show-toplevel` from the worktree), never from the repository's own folder name; before editing, compare a file's line count with one taken from the worktree.
+**Principle:** In a worktree, the repository's main folder is a different branch's copy; a hand-typed absolute path to the repo root silently reads the wrong version.

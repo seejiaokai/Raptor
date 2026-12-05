@@ -21,24 +21,41 @@ import type { DocDurable, DocRec } from '../state/docs'
 const DB_NAME = 'raptor-docs'
 const STORE = 'docs'
 
-function open(): Promise<IDBDatabase> {
+/* how long start-up waits for the drawer to open before going on without it (docBoot's memory-only fallback): an open
+   queued behind a delete another tab cannot finish would otherwise hold the app on its loading claw for good (chat 295's
+   re-reads of D3367, Astra F1 and Opus F1) */
+export const OPEN_LIMIT_MS = 10000
+
+function open(onGone: () => void, limitMs = OPEN_LIMIT_MS): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') { reject(new Error('no indexedDB')); return }
+    const timer = setTimeout(() => reject(new Error('indexedDB open timed out')), limitMs)
     const req = indexedDB.open(DB_NAME, 1)
     req.onupgradeneeded = () => { req.result.createObjectStore(STORE, { keyPath: 'id' }) }
-    req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error)
+    req.onsuccess = () => {
+      clearTimeout(timer)
+      const d = req.result
+      /* another tab deletes this drawer (a preview link's clean-up, storage/dataspace.ts): let go at once, so the delete
+         never waits on this tab, and never open it again in this page — a write after that would make a new, half
+         drawer (D3367: the preview starts again from the demo data on its next reload) */
+      d.onversionchange = () => { d.close(); onGone() }
+      resolve(d)
+    }
+    req.onerror = () => { clearTimeout(timer); reject(req.error) }
     /* a profile that blocks storage can leave open() hanging on a blocked
        upgrade forever — surface it as a rejection so docBoot falls back */
-    req.onblocked = () => reject(new Error('indexedDB blocked'))
+    req.onblocked = () => { clearTimeout(timer); reject(new Error('indexedDB blocked')) }
   })
 }
 
 /* the real drawer. `db` is opened lazily and once — load() and every
-   write-behind put() share it. */
-export function idbDocStore(): DocDurable {
+   write-behind put() share it. Once another tab has deleted it, a put() is
+   dropped: nothing more of this page is kept, as its other saves are not
+   (storage/dataspace.ts, SpaceStorage's `live`). */
+export function idbDocStore(limitMs = OPEN_LIMIT_MS): DocDurable {
   let dbp: Promise<IDBDatabase> | null = null
-  const db = () => (dbp ||= open())
+  let gone = false
+  const db = () => (dbp ||= open(() => { gone = true }, limitMs))
   return {
     load() {
       return db().then(d => new Promise<DocRec[]>((resolve, reject) => {
@@ -56,6 +73,7 @@ export function idbDocStore(): DocDurable {
        silently. The file is already in the cache, so a failure only costs this
        file its reload survival, never the session. */
     put(rec: DocRec) {
+      if (gone) return Promise.resolve()
       return db().then(d => new Promise<void>((resolve, reject) => {
         const tx = d.transaction(STORE, 'readwrite')
         tx.oncomplete = () => resolve()

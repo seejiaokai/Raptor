@@ -219,11 +219,11 @@ function runStep(stepName, env, { fakeNode = true, gh = {} } = {}) {
   const body = (stop < 0 ? rest : rest.slice(0, stop)).split('\n').map(l => l.replace(/^ {10}/, '')).join('\n')
   const dir = mkdtempSync(join(tmpdir(), 'pages-step-'))
   try {
-    const answers = { pulls: '', main: gh.main || '', compare: gh.compare || '', runs: gh.runs || '', tree: gh.tree || '' }
+    const answers = { main: gh.main || '', compare: gh.compare || '', runs: gh.runs || '', tree: gh.tree || '' }
     writeFileSync(join(dir, 'gh'), [
       '#!/usr/bin/env bash',
       'case "$2" in',
-      `  */pulls/*) [ -n '${answers.pulls}' ] && echo '${answers.pulls}' || { echo '{"message":"Server Error"}'; exit 1; };;`,
+      `  */pulls/*) echo '{"message":"no pull-request question may be asked (D3367)"}'; exit 1;;`,
       `  */commits/main) echo '${answers.main}';;`,
       `  */compare/*) echo '${answers.compare}';;`,
       `  */git/commits/*) echo '${answers.tree}';;`,

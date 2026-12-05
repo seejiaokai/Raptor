@@ -12,8 +12,9 @@
      - indexedDB opens and deletes only databases named `space:<name>:<db>` (the documents drawer, storage/docstore.ts).
 
    The main link, Vercel, the local builds and the tests set no space: nothing is installed and every key stays as it
-   is (storage/dataspace-boot.ts is the one caller). A space is never cleared or migrated: a preview starts on a fresh
-   store of its own (the demo data, seeded as on a new phone) and keeps it while the link lives.
+   is (storage/dataspace-boot.ts is the one caller). A space is never migrated: a preview starts on a fresh store of its
+   own (the demo data, seeded as on a new phone) and keeps it until ANOTHER preview is opened in the same browser, which
+   clears it (his D3367 — clearOtherSpaces, below).
 
    If the browser will not let the stores be replaced, the preview must NOT run on the main link's data: installing
    throws and the app does not start (checked in Chromium and WebKit, where it installs). */
@@ -32,12 +33,16 @@ export function spacePrefix(space: string): string {
    loadAll, the Leave War's and the Tracker's own scans) finds the space's records and nothing of the main link's.
    The list of own keys is cached — the browser backend walks key(0…length-1) over thousands of records at boot, and
    rebuilding the list per call would make that walk square — and rebuilt after any write through this view, or when
-   the real store's size changed under it (another tab of the same space). */
+   the real store's size changed under it (another tab of the same space).
+   `live`, given for localStorage only: whether this tab's space is still the one in the store. Once another preview has
+   cleared it (clearOtherSpaces), this tab's writes are dropped — never landing in the cleared space, where they would
+   mix with a fresh start's demo data (both re-reads of chat 295, Astra F2 and Opus F2). Its in-memory work carries on
+   until it is reloaded, which starts it again from the demo data, as D3367 says. */
 export class SpaceStorage implements Storage {
   private own: string[] | null = null
   private seenTotal = -1
 
-  constructor(private readonly real: Storage, private readonly prefix: string) {}
+  constructor(private readonly real: Storage, private readonly prefix: string, private readonly live: () => boolean = () => true) {}
 
   private keys(): string[] {
     const total = this.real.length
@@ -66,16 +71,18 @@ export class SpaceStorage implements Storage {
 
   setItem(key: string, value: string): void {
     this.own = null
+    if (!this.live()) return
     this.real.setItem(this.prefix + String(key), String(value))
   }
 
   removeItem(key: string): void {
     this.own = null
+    if (!this.live()) return
     this.real.removeItem(this.prefix + String(key))
   }
 
   clear(): void {
-    for (const k of [...this.keys()]) this.real.removeItem(this.prefix + k)
+    if (this.live()) for (const k of [...this.keys()]) this.real.removeItem(this.prefix + k)
     this.own = null
   }
 }
@@ -113,12 +120,16 @@ function replace(g: any, name: string, value: unknown): void {
    after fault in three rounds of reads (D3367's row says which), while this one cannot guess wrong. The cost he
    accepted: a preview gone back to has lost its test data and starts again from the demo data.
 
-   A preview still open in another tab when its data is cleared keeps working from what it holds, and its later saves
-   land again — a half store. So each cleared preview is also given a mark, `space-cleared:<name>`, and on its next
-   start (installDataSpace, below) a preview carrying the mark throws its whole half store away first, so it really
-   starts again from the demo data, never from a store with pieces missing. Returns the previews cleared. */
+   A preview still open in another tab when its data is cleared must not write again into the cleared space: its saves
+   would mix with a fresh start's demo data — a half store (chat 295's re-reads, Astra F2 and Opus F2). So each space
+   holds a token, `space-live:<name>`, that every tab of it notes when it starts (installDataSpace, below); the clean-up
+   removes the token FIRST — a removal never fails on a full store, as a mark written instead did (Astra F3) — and a tab
+   whose token is gone drops every write (SpaceStorage's `live`). A start that finds no token begins clean: whatever
+   keys or drawer the space still holds (a write racing the clean-up across tabs) are thrown away first. Returns the
+   previews cleared. */
 const PR_SPACE = /^space:(pr-[1-9][0-9]{0,6}):/
-export const CLEARED_MARK = 'space-cleared:'
+export const LIVE_KEY = 'space-live:'
+const LIVE_PR = /^space-live:(pr-[1-9][0-9]{0,6})$/
 
 /* every key of one space, read from the real store (the list first, then the removal: removing shifts the indices) */
 function spaceKeys(real: Storage, prefix: string): string[] {
@@ -127,7 +138,8 @@ function spaceKeys(real: Storage, prefix: string): string[] {
   return keys
 }
 
-/* the documents drawer, storage/docstore.ts — by the browser's list where it gives one, else by its known name */
+/* the documents drawer, storage/docstore.ts — by the browser's list where it gives one, else by its known name. An open
+   tab holding it lets go when asked (docstore.ts closes on `versionchange`), so the delete does not wait on it. */
 function dropDrawers(idb: IDBFactory | null | undefined, prefix: string, dbNames: string[] | null): void {
   if (!idb) return
   const names = dbNames ? dbNames.filter(n => n.startsWith(prefix)) : [prefix + 'raptor-docs']
@@ -141,7 +153,8 @@ export async function clearOtherSpaces(
 ): Promise<string[]> {
   const others = new Set<string>()
   for (let i = 0; i < real.length; i++) {
-    const m = PR_SPACE.exec(real.key(i) || '')
+    const k = real.key(i) || ''
+    const m = PR_SPACE.exec(k) || LIVE_PR.exec(k)
     if (m && m[1] !== own) others.add(m[1])
   }
   /* the browser's list of databases, read once: null where it has none (older WebKit) or will not give it */
@@ -153,12 +166,16 @@ export async function clearOtherSpaces(
   const gone = [...others].sort()
   for (const space of gone) {
     const prefix = 'space:' + space + ':'
+    real.removeItem(LIVE_KEY + space)          // first: from here an open tab of it saves nothing
     for (const k of spaceKeys(real, prefix)) real.removeItem(k)
-    /* a full store may refuse even this one short mark: the keys are gone all the same */
-    try { real.setItem(CLEARED_MARK + space, '1') } catch { /* no mark: an open tab of it may leave a half store */ }
     dropDrawers(idb, prefix, dbNames)
   }
   return gone
+}
+
+/* a new token for a space's tabs: unguessable is not needed, only different from the one the clean-up removed */
+function newToken(): string {
+  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10)
 }
 
 /* Install the space on the page's globals. Must run before any module reads a store — storage/dataspace-boot.ts is
@@ -168,17 +185,22 @@ export async function clearOtherSpaces(
 export function installDataSpace(space: string, g: any = globalThis): { localStorage: Storage | null, indexedDB: IDBFactory | null } {
   const reals: { localStorage: Storage | null, indexedDB: IDBFactory | null } = { localStorage: null, indexedDB: null }
   const prefix = spacePrefix(space)
-  /* another preview cleared this one's data (clearOtherSpaces, above): whatever an open tab of it saved since is a half
-     store — thrown away whole, before anything reads it, so this start begins again from the demo data. The drawer by
-     its known name, at once: a later open of it waits behind the delete. */
+  /* the space's token (above): an existing one is shared by every tab of it; none means a first start or a space another
+     preview cleared — whatever it still holds is thrown away whole, before anything reads it, and a new token written */
+  let live: () => boolean = () => true
   try {
     const real: Storage | null | undefined = g.localStorage
-    if (real && real.getItem(CLEARED_MARK + space) != null) {
-      for (const k of spaceKeys(real, prefix)) real.removeItem(k)
-      let idb0: IDBFactory | null | undefined
-      try { idb0 = g.indexedDB } catch { idb0 = undefined }
-      dropDrawers(idb0, prefix, null)
-      real.removeItem(CLEARED_MARK + space)
+    if (real) {
+      if (real.getItem(LIVE_KEY + space) == null) {
+        for (const k of spaceKeys(real, prefix)) real.removeItem(k)
+        let idb: IDBFactory | null | undefined
+        try { idb = g.indexedDB } catch { idb = undefined }
+        dropDrawers(idb, prefix, null)
+        try { real.setItem(LIVE_KEY + space, newToken()) } catch { /* a full store: nothing saves here anyway */ }
+      }
+      /* read back, so two tabs starting at once settle on the one token the store holds */
+      const token = real.getItem(LIVE_KEY + space)
+      live = () => { try { return real.getItem(LIVE_KEY + space) === token } catch { return false } }
     }
   } catch { /* a store the browser refuses: nothing was kept to throw away */ }
   const views: SpaceStorage[] = []
@@ -186,7 +208,8 @@ export function installDataSpace(space: string, g: any = globalThis): { localSto
     let real: Storage | null | undefined
     try { real = g[name] } catch { continue }
     if (!real) continue
-    const view = new SpaceStorage(real, prefix)
+    /* sessionStorage is this tab's own: no other preview can clear it, so it needs no token */
+    const view = new SpaceStorage(real, prefix, name === 'localStorage' ? live : undefined)
     replace(g, name, view)
     views.push(view)
     if (name === 'localStorage') reals.localStorage = real

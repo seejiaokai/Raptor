@@ -36,9 +36,10 @@ runs (`src/storage/dataspace.ts`, installed by `src/storage/dataspace-boot.ts`, 
 the tables above is stored as `space:pr-<n>:<key>`, the documents drawer as `space:pr-<n>:raptor-docs`, and the app sees
 its own keys only. The main link, Vercel and every local build install nothing — their keys are exactly as above. A
 preview, a few seconds after each start, removes the `space:pr-<m>:` keys and drawer of EVERY other preview, open or
-closed (his D3367 — nothing asks GitHub), and leaves the mark `space-cleared:pr-<m>` (outside every space, read by no
-other code); a preview starting with its own mark throws away whatever an open tab of it saved since, removes the mark
-and starts from the demo data. Nothing here changes at the database step: the spaces exist only for the GitHub links.
+closed (his D3367 — nothing asks GitHub). Each preview also holds a token, `space-live:pr-<m>` (outside every space,
+read by no other code), noted by each of its tabs at start; the clean-up removes it first, and a tab whose token is
+gone saves nothing more; a start that finds no token throws away whatever the space still holds and writes a new one,
+so a cleared preview starts from the demo data. Nothing here changes at the database step: the spaces exist only for the GitHub links.
 
 History worth knowing: the Tracker, before it was merged in (7 Sep 26), had
 a `sync/cloud.js` layer written for Dataverse / Firebase over a SharePoint

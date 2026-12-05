@@ -5,7 +5,8 @@
    main link, a document drawer opened under the main link's name, two previews reading each other — and that the
    main link itself is left exactly as it was. */
 import { describe, it, expect, afterEach } from 'vitest'
-import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, clearOtherSpaces, CLEARED_MARK } from './dataspace'
+import { SpaceStorage, spacePrefix, installDataSpace, spaceIndexedDB, SPACE_NAME, clearOtherSpaces, LIVE_KEY } from './dataspace'
+import { idbDocStore } from './docstore'
 import { readFileSync } from 'node:fs'
 import { BrowserBackend } from './browser'
 
@@ -181,9 +182,13 @@ describe('opening a preview clears every other preview\'s saved test data (his D
     real.setItem('raptor:settings/rules', 'MAIN')                    // the main link's
     real.setItem('leavewar:w1', 'MAIN WAR')                          // the main link's too
     real.setItem('space:pr-1:raptor:settings/rules', 'ONE')          // this preview's own
+    real.setItem(LIVE_KEY + 'pr-1', 'T1')
     real.setItem('space:pr-5:raptor:settings/rules', 'FIVE')         // another preview
     real.setItem('space:pr-5:leavewar:x', 'FIVE')
+    real.setItem(LIVE_KEY + 'pr-5', 'T5')
     real.setItem('space:pr-7:raptor:settings/rules', 'SEVEN')        // another, its pull request still open
+    real.setItem('space:pr-12:raptor:a', 'TWELVE')                   // pr-12 beside pr-1: a different preview
+    real.setItem(LIVE_KEY + 'pr-8', 'T8')                            // one that started but stored nothing
     real.setItem('space:other:raptor:a', 'NOT A PREVIEW NAME')       // never touched: not pr-<number>
     const deleted: string[] = []
     const idb: any = {
@@ -196,11 +201,9 @@ describe('opening a preview clears every other preview\'s saved test data (his D
   it('clears every other preview — open or closed — and never the main link, this preview or a name that is not pr-<number>', async () => {
     const w = world()
     const gone = await clearOtherSpaces('pr-1', w.real, w.idb)
-    /* pr-9 has only a documents drawer left: it goes too */
-    expect(gone).toEqual(['pr-5', 'pr-7', 'pr-9'])
-    const left = [...w.real.m.keys()].filter(k => !k.startsWith(CLEARED_MARK)).sort()
-    expect(left).toEqual(['leavewar:w1', 'raptor:settings/rules', 'space:other:raptor:a', 'space:pr-1:raptor:settings/rules'])
-    expect(w.real.getItem('raptor:settings/rules')).toBe('MAIN')
+    /* pr-9 has only a documents drawer left, pr-8 only its token: both go too */
+    expect(gone).toEqual(['pr-12', 'pr-5', 'pr-7', 'pr-8', 'pr-9'])
+    expect([...w.real.m.keys()].sort()).toEqual(['leavewar:w1', 'raptor:settings/rules', 'space-live:pr-1', 'space:other:raptor:a', 'space:pr-1:raptor:settings/rules'])
     expect(w.real.getItem('space:pr-1:raptor:settings/rules')).toBe('ONE')
     expect(w.deleted.sort()).toEqual(['space:pr-5:raptor-docs', 'space:pr-9:raptor-docs'])   // never the main link's or its own
   })
@@ -208,53 +211,93 @@ describe('opening a preview clears every other preview\'s saved test data (his D
   it('works without indexedDB\'s list of databases (older WebKit): deletes each documents drawer by its known name', async () => {
     const w = world()
     delete w.idb.databases
-    expect(await clearOtherSpaces('pr-1', w.real, w.idb)).toEqual(['pr-5', 'pr-7'])
-    expect(w.deleted).toEqual(['space:pr-5:raptor-docs', 'space:pr-7:raptor-docs'])
+    expect(await clearOtherSpaces('pr-1', w.real, w.idb)).toEqual(['pr-12', 'pr-5', 'pr-7', 'pr-8'])
+    expect(w.deleted).toEqual(['space:pr-12:raptor-docs', 'space:pr-5:raptor-docs', 'space:pr-7:raptor-docs', 'space:pr-8:raptor-docs'])
   })
 
-  it('with nothing of another preview in this browser, clears nothing and leaves no mark', async () => {
+  it('with nothing of another preview in this browser, clears nothing', async () => {
     const real = fakeStorage()
-    real.setItem('raptor:x', 'MAIN'); real.setItem('space:pr-1:x', 'OWN')
+    real.setItem('raptor:x', 'MAIN'); real.setItem('space:pr-1:x', 'OWN'); real.setItem(LIVE_KEY + 'pr-1', 'T1')
     expect(await clearOtherSpaces('pr-1', real, null)).toEqual([])
-    expect([...real.m.keys()].sort()).toEqual(['raptor:x', 'space:pr-1:x'])
+    expect(real.m.size).toBe(3)
   })
 
-  it('a store too full for the mark still clears the data', async () => {
+  /* the token goes before the keys: an open tab of the cleared preview saves nothing from that moment, so no save of
+     its can land between the removal of the keys and the token's (chat 295's re-reads, Opus: the order untested) */
+  it('removes the cleared preview\'s token before its keys', async () => {
     const w = world()
-    const set = w.real.setItem.bind(w.real)
-    w.real.setItem = (k: string, v: string) => { if (k.startsWith(CLEARED_MARK)) throw new Error('QuotaExceededError'); set(k, v) }
-    expect(await clearOtherSpaces('pr-1', w.real, w.idb)).toEqual(['pr-5', 'pr-7', 'pr-9'])
-    expect(w.real.getItem('space:pr-5:leavewar:x')).toBe(null)
-  })
-
-  /* A preview still open in another tab when its data is cleared keeps working from what it holds, and its later
-     saves land again: a half store. Its next start must throw that away whole, so it begins again from the demo data
-     (his D3367: "a preview switched back to starts again from the demo data") — never from a store with pieces
-     missing. */
-  it('a cleared preview\'s next start throws away whatever an open tab of it saved since, then starts clean', async () => {
-    const w = world()
+    const order: string[] = []
+    const remove = w.real.removeItem.bind(w.real)
+    w.real.removeItem = (k: string) => { if (k.includes('pr-5')) order.push(k); remove(k) }
     await clearOtherSpaces('pr-1', w.real, w.idb)
-    expect(w.real.getItem(CLEARED_MARK + 'pr-5')).toBe('1')
-    w.real.setItem('space:pr-5:raptor:week/1', 'HALF')               // pr-5's old tab saved one more record
-    const deleted: string[] = []
-    const g: any = { localStorage: w.real, indexedDB: { open() {}, deleteDatabase: (n: string) => { deleted.push(n); return {} }, cmp() {} } }
-    installDataSpace('pr-5', g)
-    expect(g.localStorage.length).toBe(0)                            // pr-5 starts empty: the demo data seeds it
-    expect(w.real.getItem('space:pr-5:raptor:week/1')).toBe(null)
-    expect(w.real.getItem(CLEARED_MARK + 'pr-5')).toBe(null)          // the mark is spent
-    expect(deleted).toEqual(['space:pr-5:raptor-docs'])               // its drawer too, before the app opens it
-    expect(w.real.getItem('raptor:settings/rules')).toBe('MAIN')      // the main link untouched
-    expect(w.real.getItem('space:pr-1:raptor:settings/rules')).toBe('ONE')
+    expect(order[0]).toBe(LIVE_KEY + 'pr-5')
+    expect(order.length).toBe(3)
   })
 
-  it('a preview with no mark keeps its own data at start', () => {
+  function start(real: Storage, idb?: any) {
+    const g: any = { localStorage: real }
+    if (idb) g.indexedDB = idb
+    installDataSpace('pr-5', g)
+    return g.localStorage as Storage
+  }
+
+  /* Astra F2, Opus F2 (chat 295): a tab of a preview left open when another preview clears it kept saving into the
+     cleared space, and its saves then mixed with a fresh start's demo data. A tab whose token has gone saves nothing. */
+  it('an open tab of a cleared preview saves nothing more — not even after a fresh tab of it has started', async () => {
+    const real = fakeStorage()
+    const old = start(real)
+    old.setItem('raptor:settings/rules', 'OLD')
+    expect(real.getItem('space:pr-5:raptor:settings/rules')).toBe('OLD')
+    await clearOtherSpaces('pr-1', real, null)
+    old.setItem('raptor:weeks/w1', 'STALE')                           // dropped: its space was cleared
+    expect(real.getItem('space:pr-5:raptor:weeks/w1')).toBe(null)
+    const fresh = start(real)
+    fresh.setItem('raptor:settings/rules', 'DEMO')
+    old.setItem('raptor:weeks/w1', 'STALE AGAIN')                     // still dropped: the fresh tab's token is not its own
+    old.removeItem('raptor:settings/rules')
+    old.clear()
+    const reloaded = start(real)
+    expect(reloaded.getItem('raptor:weeks/w1')).toBe(null)
+    expect(reloaded.getItem('raptor:settings/rules')).toBe('DEMO')    // the fresh tab and a reload share one token
+    reloaded.setItem('raptor:x', 'SAVED')
+    expect(fresh.getItem('raptor:x')).toBe('SAVED')
+  })
+
+  /* Astra F3 (chat 295): a mark written after the keys could fail on a full store, leaving no sign of the clearing.
+     The token is REMOVED instead — a removal never fails — and a start without it begins clean. */
+  it('a start with no token throws away whatever the space still holds, then starts clean', () => {
+    const real = fakeStorage()
+    real.setItem('space:pr-5:raptor:weeks/w1', 'HALF')               // a write that raced the clean-up across tabs
+    real.setItem('raptor:settings/rules', 'MAIN')
+    real.setItem('space:pr-1:raptor:x', 'ONE')
+    const deleted: string[] = []
+    const s = start(real, { open() {}, deleteDatabase: (n: string) => { deleted.push(n); return {} }, cmp() {} })
+    expect(s.length).toBe(0)                                          // pr-5 starts empty: the demo data seeds it
+    expect(deleted).toEqual(['space:pr-5:raptor-docs'])               // its drawer too, before the app opens it
+    expect(real.getItem(LIVE_KEY + 'pr-5')).toBeTruthy()
+    expect(real.getItem('raptor:settings/rules')).toBe('MAIN')        // the main link untouched
+    expect(real.getItem('space:pr-1:raptor:x')).toBe('ONE')
+  })
+
+  it('a start that finds its token keeps its own data, and its drawer', () => {
     const real = fakeStorage()
     real.setItem('space:pr-5:raptor:x', 'KEPT')
-    real.setItem(CLEARED_MARK + 'pr-7', '1')                         // another preview's mark: not this one's
-    const g: any = { localStorage: real }
+    real.setItem(LIVE_KEY + 'pr-5', 'T5')
+    const deleted: string[] = []
+    const s = start(real, { open() {}, deleteDatabase: (n: string) => { deleted.push(n); return {} }, cmp() {} })
+    expect(s.getItem('raptor:x')).toBe('KEPT')
+    s.setItem('raptor:y', 'NEW')
+    expect(real.getItem('space:pr-5:raptor:y')).toBe('NEW')
+    expect(deleted).toEqual([])
+  })
+
+  it('sessionStorage, the tab\'s own, needs no token and is never dropped', () => {
+    const real = fakeStorage(), sess = fakeStorage()
+    const g: any = { localStorage: real, sessionStorage: sess }
     installDataSpace('pr-5', g)
-    expect(g.localStorage.getItem('raptor:x')).toBe('KEPT')
-    expect(real.getItem(CLEARED_MARK + 'pr-7')).toBe('1')
+    real.removeItem(LIVE_KEY + 'pr-5')
+    g.sessionStorage.setItem('k', 'v')
+    expect(sess.getItem('space:pr-5:k')).toBe('v')
   })
 
   it('the preview clears the others a few seconds after it starts, and asks GitHub nothing', () => {
@@ -273,6 +316,58 @@ describe('opening a preview clears every other preview\'s saved test data (his D
     const back = installDataSpace('pr-1', g)
     expect(back.localStorage).toBe(real)
     expect(back.indexedDB).toBe(realIdb)
+  })
+})
+
+/* Astra F1, Opus F1 (chat 295): a preview's documents drawer, held open by one tab, blocked the clean-up's delete, and a
+   new tab's open waited behind that delete — the app stayed on its loading claw. The drawer now lets go when another
+   tab deletes it, never opens again in that page, and start-up stops waiting after a limit. */
+describe('the documents drawer lets go when another tab deletes it', () => {
+  function fakeIdb(succeed = true) {
+    const dbs: any[] = []
+    const opens: any[] = []
+    const factory: any = {
+      open() {
+        const req: any = {}
+        opens.push(req)
+        if (succeed) setTimeout(() => {
+          const db: any = {
+            closed: false,
+            close() { this.closed = true },
+            transaction() {
+              const tx: any = {}
+              const store = { getAll() { const r: any = {}; setTimeout(() => { r.result = []; r.onsuccess?.() }, 0); return r }, put() { setTimeout(() => tx.oncomplete?.(), 0) } }
+              tx.objectStore = () => store
+              return tx
+            },
+          }
+          dbs.push(db); req.result = db; req.onsuccess?.()
+        }, 0)
+        return req
+      },
+    }
+    return { factory, dbs, opens }
+  }
+
+  afterEach(() => { delete (globalThis as any).indexedDB })
+
+  it('closes on another tab\'s delete, and a later save neither reopens it nor fails', async () => {
+    const f = fakeIdb()
+    ;(globalThis as any).indexedDB = f.factory
+    const store = idbDocStore()
+    await store.load()
+    expect(f.opens.length).toBe(1)
+    f.dbs[0].onversionchange()                                        // another tab deletes the drawer
+    expect(f.dbs[0].closed).toBe(true)
+    await store.put({ id: 'd1' } as any)                              // dropped quietly
+    expect(f.opens.length).toBe(1)                                    // never opened again
+  })
+
+  it('an open that never answers is given up, so start-up goes on without the drawer', async () => {
+    const f = fakeIdb(false)
+    ;(globalThis as any).indexedDB = f.factory
+    const store = idbDocStore(30)
+    await expect(store.load()).rejects.toThrow(/timed out/)
   })
 })
 
