@@ -42,7 +42,8 @@ that shows the window, a draft or a plan none (D3279). The colours and underline
   shows (AIRVER — never the page's face), then, on a published day's live working copy, the working copy as the waiting
   amendment. The wave is followed by its hidden id; a version without it carries nothing forward.
 - `trStep`: lines lined up by the longest run left exactly as they were (of those, the one leaving the fewest lines added
-  or removed; of those, where two keep as many lines, the one whose changed lines are the more alike — D3336); between two such lines the old and new lines are paired — in order, or by likeness where that pairing is
+  or removed; of those, where two keep as many lines and a changed line is still to come, first the one reading the fewest lines
+  as added above an old line — Add row only appends — then the one whose changed lines are the more alike — D3336); between two such lines the old and new lines are paired — in order, or by likeness where that pairing is
   more alike (D3283) — each pair one changed line; an old line left over is removed (its place kept), a new one added.
 - Worked out afresh on each paint of the window, a handful of lines — no memo (the fresh Opus S10).
 - [TRAFFIC-DRAG] (D3280–D3282): a dragged line reads as the dot where it left and its colour where it went — so a moved

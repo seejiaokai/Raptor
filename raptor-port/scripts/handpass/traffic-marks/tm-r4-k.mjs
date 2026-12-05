@@ -63,5 +63,22 @@ s = await shape()
 await L.airPic(p, `K-${SZ}-5-one-twin-removed`)
 check('one-twin', s === 'F,TK,DOT', 'one of two identical lines removed, nothing else: the dot after the line left, as built (D3336)', `${s} | ${await key()}`)
 await L.closeAir(p)
+/* 4: the fresh Opus round 4 read's F1 — an unfilled row typed in, the FIGHTER under it removed, a re-timed FIGHTER added
+   at the foot: the dot where the FIGHTER was, never at the foot */
+const D4 = X.DI - 1                                                 // Monday: Friday has no WAVE 2 in the demo week
+const R0 = '1 X … / … / … / …', Q = '1 X TRAINER / … / … / …', G14 = '2 X FIGHTER / EAST LOW / 5000-FL150 / 1400H - 1500H'
+await L.weekDay(p, D4)
+L.log('lines4', await L.setLines(p, '#eWeek', D4, X.GI, [R0, X.F, R0]))
+L.log('publish4', JSON.stringify(await L.publishDay(p, D4)))
+await L.openAir(p, '#eWeek', D4, X.GI)
+await L.typeLine(p, 0, Q)
+await L.pressX(p, 1)
+await L.addRow(p)
+await L.typeLine(p, 2, G14)
+const r4 = await L.airRows(p)
+s = r4 ? r4.rows.map(x => (x.gone ? 'DOT' : x.words.includes('TRAINER') ? 'Q' : x.words.includes('1400H') ? 'G14' : x.words.includes('FIGHTER') ? 'F' : x.words.includes('…') ? 'R' : '?')).join(',') : 'NO WINDOW'
+await L.airPic(p, `K-${SZ}-6-added-fighter-at-foot`)
+check('f1', s === 'Q,DOT,R,G14', 'a FIGHTER removed, the row above typed in, a re-timed FIGHTER added at the foot: the dot where the FIGHTER was', `${s} | ${await key()}`)
+await L.closeAir(p)
 console.log(`K-${SZ} errs ${JSON.stringify(p.errs || [])}`)
 await w.b.close()

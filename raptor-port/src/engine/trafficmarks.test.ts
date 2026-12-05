@@ -9,7 +9,7 @@
    line with the most alike old line (its own describe below); his look's B, F and H, kept as built, name D3284, D3332
    and D3285 on their tests. */
 import { describe, expect, it } from 'vitest'
-import { trStep, trMarkAttr, trCounts, type TrEntry } from './trafficmarks'
+import { trStep, trMarkAttr, trCounts, lcsPairs, alike, type TrEntry } from './trafficmarks'
 
 const base = (...l: string[]): TrEntry[] => l.map(t => ({ text: t, seq: null }))
 const show = (es: TrEntry[]) => es.map(e => ('gone' in e ? `-@${e.seq}` : `${e.text}@${e.seq ?? 'o'}`))
@@ -175,13 +175,18 @@ describe('trStep — a changed line pairs with the most alike old line (D3283)',
     const words = ['TANKER 1100H', 'TANKER 1130H', 'HELO 1000H', 'HELO 1030H', 'FIGHTER 0900H', 'TRAINER 1400H', 'P', '']
     let longest = 0
     const seen = new Set<string>()
-    trCounts.likeTaken = 0; trCounts.twinTaken = 0
+    trCounts.likeTaken = 0
+    let lineupMoved = 0
     for (let run = 0; run < 300; run++) {
       let lines = Array.from({ length: 2 + rnd(5) }, () => words[rnd(words.length)])
       let e: TrEntry[] = base(...lines)
       for (let step = 1; step <= 10; step++) {
         const next = lines.filter(() => rnd(4) > 0).map(t => (rnd(3) ? t : words[rnd(words.length)]))
         if (rnd(3)) next.splice(rnd(next.length + 1), 0, words[rnd(words.length)])
+        /* the fresh Opus round 4 read, F2: count the steps where the likeness changes which lines are kept (his D3336) —
+           the same lineup with every likeness 0 keeps every tie's first move */
+        const was = e.filter(x => !('gone' in x)).map(x => (x as { text: string }).text)
+        if (JSON.stringify(lcsPairs(was, next, alike)) !== JSON.stringify(lcsPairs(was, next, () => 0))) lineupMoved++
         e = trStep(e, next, step)
         expect(e.filter(x => !('gone' in x)).map(x => (x as { text: string }).text)).toEqual(next)
         expect(e.filter(x => 'gone' in x && x.seq === step).length).toBeLessThanOrEqual(lines.length)
@@ -192,7 +197,7 @@ describe('trStep — a changed line pairs with the most alike old line (D3283)',
     expect(longest, 'the made-up lists grow past three lines').toBeGreaterThanOrEqual(4)
     expect(seen.size, 'every made-up line\'s words are met').toBe(words.length)
     expect(trCounts.likeTaken, 'the likeness pairing is taken in some of the steps').toBeGreaterThan(50)
-    expect(trCounts.twinTaken, 'a lineup\'s tie is broken by likeness in some of the steps (his D3336)').toBeGreaterThan(10)
+    expect(lineupMoved, 'the likeness changes which lines are kept in some of the steps (his D3336)').toBeGreaterThan(10)
   })
   /* Astra's round 3 cases: an earlier amendment's dot in a stretch where a line is added and another changed */
   it('an earlier dot, a line changed and one added below it: the dot stays above the changed line', () => {
@@ -239,6 +244,22 @@ describe('trStep — an identical twin under the removed line keeps the dot in p
   })
   it('one of two equal lines removed with nothing else changed: the dot after the line left, as built', () => {
     expect(show(trStep(base(F, T, T), [F, T], 1))).toEqual([`${F}@o`, `${T}@o`, '-@1'])
+  })
+  /* the fresh Opus round 4 read, F1: a line added at the foot that looks like the removed one must not pull the dot to
+     the foot — Add row only appends, so a lineup reading a line as added above an old line still to come loses first */
+  it('a FIGHTER removed, an unfilled row typed in, a re-timed FIGHTER added at the foot: the dot where the FIGHTER was', () => {
+    const G = '2 X FIGHTER / EAST LOW / FL100 / 0900H - 1000H', G14 = '2 X FIGHTER / EAST LOW / FL100 / 1400H - 1500H'
+    const R = '1 X … / … / … / …', Q = '1 X TRAINER / … / … / …'
+    expect(show(trStep(base(R, G, R), [Q, R, G14], 1))).toEqual([`${Q}@1`, '-@1', `${R}@o`, `${G14}@1`])
+    expect(show(trStep(base(G, R, G), [Q, G, G14], 1))).toEqual(['-@1', `${Q}@1`, `${G}@o`, `${G14}@1`])
+  })
+  /* Astra's round 4 read: the first build worked out a tie's worth by calling itself once a line, so one twin removed
+     above thousands of unchanged lines ran out of the call stack and the window drew nothing */
+  it('one twin removed above 4000 unchanged lines: worked out without running out of room', () => {
+    const tail = Array.from({ length: 4000 }, (_, i) => `ROW ${i}`)
+    trCounts.alike = 0
+    expect(trStep(base(T, T, ...tail), [T, ...tail], 1)).toEqual([{ text: T, seq: null }, { gone: true, seq: 1 }, ...base(...tail)])
+    expect(trCounts.alike).toBe(0)
   })
   it('a list with one best lineup works out no likeness for it', () => {
     trCounts.alike = 0

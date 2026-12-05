@@ -31,7 +31,9 @@
    appends, and the approved drawing keeps AL1's removed helo above AL2's added trainer (the fresh Opus M1, Astra F2);
    an old line left over is removed, its place kept with this step's mark. A line carried over keeps the amendment that
    last changed it. What a comparison of two lists cannot tell apart — a swap of two lines' words, two equal lines —
-   reads by this rule, as built — D3279's reading, answered by his D3283 — pinned in trafficmarks.test.ts. */
+   reads by this rule, as built — D3279's reading, answered by his D3283 — save an identical twin under a removed line,
+   where of the lineups keeping as many lines the one keeping the dot in place wins (his D3336, the note above
+   lcsPairs); pinned in trafficmarks.test.ts. */
 import { dayApproved, dayCurVer, daySnapOf, dayVersions, nextSeq } from './publish'
 import { isDraftVer } from './drafts'
 import { verSeq } from './verid'
@@ -48,12 +50,13 @@ export type TrEntry = { text: string, seq: number | null } | { gone: true, seq: 
    longest. Walked from the top: a kept line first, then an edited one, then a new line passed over before an old one —
    the swap reads as before (D3279's reading, kept by his D3283).
    His D3336 (card K): where two such lineups both keep as many lines — an identical twin under a removed line, the
-   first TANKER kept or the second — the one whose edited lines are the more alike wins, so a dot stays where its line
-   went; equally alike (no edited line differs: a swap, one of two equal lines removed), the order above, as built. Every
-   equal-scoring lineup has as many edited lines (each kept line weighs the same, an edit 1 against 2 for an add and a
-   remove), so their likeness sums compare fairly. The likeness is worked out only where a cell on the walk has two
-   such moves, so a list with one lineup costs nothing extra on each paint of the window. */
-function lcsPairs(a: string[], b: string[], like: (x: string, y: string) => number): Array<[number, number]> {
+   first TANKER kept or the second — and an edited line is still to come, the one reading the fewest lines as added above
+   an old line wins, then the one whose edited lines are the more alike, so a dot stays where its line went; a tie with
+   no edited line to come (a swap, one of two equal lines removed), or equally good, keeps the order above, as built.
+   Every equal-scoring lineup has as many edited lines (each kept line weighs the same, an edit 1 against 2 for an add
+   and a remove), so their likeness sums compare fairly. The likeness is worked out only where a cell on the walk has
+   two such moves, so a list with one lineup works out no likeness on each paint of the window. Exported for the tests. */
+export function lcsPairs(a: string[], b: string[], like: (x: string, y: string) => number): Array<[number, number]> {
   const n = a.length, m = b.length, BIG = n + m + 1
   const S: number[][] = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0))
   for (let j = 0; j <= m; j++) S[n][j] = -(m - j)
@@ -69,27 +72,45 @@ function lcsPairs(a: string[], b: string[], like: (x: string, y: string) => numb
     if (S[i][j] === -1 + S[i + 1][j]) o.push([1, 0, false])
     return o
   }
-  /* the most likeness the edited lines of a best lineup from (i, j) can add up to (D3336) — worked out only on a tie */
+  /* how many edited lines every best lineup from (i, j) has: its score is (BIG + 2) a kept line, plus one an edit, less
+     one for every line left on either side, and the edits are fewer than BIG + 2 */
+  const editsFrom = (i: number, j: number) => (S[i][j] + (n - i) + (m - j)) % (BIG + 2)
+  /* what a best lineup from (i, j) is worth on a tie (D3336): first, fewest new lines read as added ABOVE an old line
+     still to come — Add row only appends, so no history the window's controls make reads that way (the fresh Opus round
+     4 read, F1: an added FIGHTER at the foot, alike to the removed one, pulled the dot to the foot); then the most alike
+     edited lines. W outweighs every likeness sum. Worked out only on a tie, from the cells it reaches, by a list of cells
+     still to do rather than by calling itself: one twin removed above thousands of unchanged lines ran out of the call
+     stack (Astra's round 4 read) */
+  const W = n + m + 1
   const L = new Map<number, number>()
-  const worth = (i: number, j: number): number => {
-    if (i >= n || j >= m) return 0
-    const k = i * (m + 1) + j
-    let v = L.get(k)
-    if (v == null) { v = Math.max(...moves(i, j).map(([di, dj, ed]) => (ed ? like(a[i], b[j]) : 0) + worth(i + di, j + dj))); L.set(k, v) }
-    return v
+  const key = (i: number, j: number) => i * (m + 1) + j
+  const after = (i: number, j: number) => (i >= n || j >= m ? 0 : L.get(key(i, j))!)
+  const gain = (i: number, j: number, [di, dj, ed]: [number, number, boolean]) =>
+    (ed ? like(a[i], b[j]) : 0) - (!di && dj ? W : 0) + after(i + di, j + dj)
+  const worth = (i0: number, j0: number): void => {
+    const todo: Array<[number, number, boolean]> = [[i0, j0, false]]
+    while (todo.length) {
+      const [i, j, ready] = todo.pop()!
+      if (i >= n || j >= m || L.has(key(i, j))) continue
+      const ms = moves(i, j)
+      if (ready) { L.set(key(i, j), Math.max(...ms.map(mv => gain(i, j, mv)))); continue }
+      todo.push([i, j, true])                                           // worked out once every cell it moves to is
+      for (const [di, dj] of ms) todo.push([i + di, j + dj, false])
+    }
   }
   const out: Array<[number, number]> = []
   let i = 0, j = 0
   while (i < n && j < m) {
     const ms = moves(i, j)
     let pick = ms[0]
-    if (ms.length > 1) {
+    /* a tie with no edited line left to come (a swap, one of two equal lines removed) keeps the order above, as built */
+    if (ms.length > 1 && editsFrom(i, j) > 0) {
       let best = -Infinity
       for (const mv of ms) {
-        const v = (mv[2] ? like(a[i], b[j]) : 0) + worth(i + mv[0], j + mv[1])
-        if (v > best + 1e-9) { best = v; pick = mv }                  // a strictly more alike lineup; a tie keeps the earlier move
+        worth(i + mv[0], j + mv[1])
+        const v = gain(i, j, mv)
+        if (v > best + 1e-9) { best = v; pick = mv }                  // a strictly better lineup; a tie keeps the earlier move
       }
-      if (pick !== ms[0]) trCounts.twinTaken++
     }
     if (pick[0] && pick[1] && !pick[2]) out.push([i, j])              // a kept line (an edited one is paired in its stretch)
     i += pick[0]; j += pick[1]
@@ -102,9 +123,9 @@ function lcsPairs(a: string[], b: string[], like: (x: string, y: string) => numb
    "TANKER 1130H" share 11 of 12; "HELO 1000H" and "TANKER 1130H" 5 of 11. */
 /* counted for the tests only: how often a likeness is worked out, and how often the likeness pairing is taken (Astra's
    round 3 read — a test that never reaches the likeness pairing, or work done on every paint for nothing, shows here) */
-export const trCounts = { alike: 0, likeTaken: 0, twinTaken: 0 }   // twinTaken: a lineup's tie broken by likeness (D3336)
+export const trCounts = { alike: 0, likeTaken: 0 }
 
-function alike(a: string, b: string): number {
+export function alike(a: string, b: string): number {        // exported for the tests
   trCounts.alike++
   if (!a.length && !b.length) return 1
   const row = new Array(b.length + 1).fill(0)

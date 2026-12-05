@@ -360,7 +360,7 @@ the twin case walked on Edit Schedule while waiting, and once AL1 is out on Edit
 ### R4-2. Tests (red first)
 The engine: the two card K cases (red before the change), the second TANKER re-timed, one of two equal lines removed
 alone (as built), a list with one best lineup working out no likeness; the 3000-amendment break test now also fails
-unless a lineup's tie is broken by likeness in its steps. The five Traffic test files 86/86, `tsc -b` clean.
+unless the likeness changes which lines are kept in its steps; after the reads, a twin removed above 4000 unchanged lines and the fresh Opus F1's two shapes. The five Traffic test files 88/88, `tsc -b` clean (the window file timed out once at 20 s while another chat's full unit run loaded the PC; alone on a quiet PC its slowest test takes 7 s).
 
 ### R4-3. The walk (`scripts/handpass/traffic-marks/tm-r4-k.mjs`, pictures `docs/img/handpass/2026-12-05-traffic-dot/r4/`, P and D)
 | Step | P | D |
@@ -370,9 +370,24 @@ unless a lineup's tie is broken by likeness in its steps. The five Traffic test 
 | AL1 out, View-only Sched: the dot still there | PASS | PASS |
 | HELO removed, second TANKER re-timed: the dot above both | PASS | PASS |
 | One of two identical lines removed, nothing else: the dot after the line left, as built | PASS | PASS |
-No page errors. The host opened K-P-1 and K-D-3: the ring between the FIGHTER and the re-timed TANKER, the line in AL1's colour.
+| After the reads' fixes (re-walk of all six): an unfilled row typed in, the FIGHTER under it removed, a re-timed FIGHTER added at the foot — the dot where the FIGHTER was (the fresh Opus F1) | PASS | PASS |
+No page errors, the whole walk run again after the reads' fixes. The host opened K-P-1, K-D-3 and K-P-6 (the ring between the TRAINER and the unfilled row): the ring between the FIGHTER and the re-timed TANKER, the line in AL1's colour.
 
-### R4-4. The reads
-Pending: Astra and a fresh, blind Opus on the change.
+### R4-4. The reads (blind, exported copy C:/x287k of the build commit; brief `briefs/2026-12-04-al-traffic-lines/dot-r4-code-read-brief.md`; reports `dot-r4-astra-code-read.md`, `dot-r4-opus-code-read.md` there)
+- **Astra** — no must-fix; the lineup checked against every possible lineup for 116,281 pairs of lists, no mismatch.
+  Should-fix: a tie's worth was worked out by the code calling itself once a line, so one twin removed above about 2000
+  unchanged lines ran out of the call stack and the window would draw nothing — **reproduced red** (4000 lines), **fixed**
+  (a list of cells still to do). Tidiness: one helper for a move's worth (taken), "costs nothing extra" reworded (taken).
+- **The fresh Opus** — no must-fix; the lineup proven by brute force (20,000 pairs, every lineup listed). **F1, fixed as a
+  fault against D3279 and D3336's promise** (a dot stays where its line went; the build before D3336 got it right): a line
+  added at the foot that looks like the removed one pulled the dot to the foot — an unfilled row typed in, the FIGHTER
+  under it removed, a re-timed FIGHTER added; about 10 in 200,000 made-up steps. **Reproduced red**, fixed: of tied
+  lineups with an edited line still to come, the one reading the fewest lines as added above an old line wins first (Add
+  row only appends — the plan's reading 2), then the more alike; a tie with no edited line keeps the order as built. A
+  technical choice, told to him. **F2, fixed:** the break test's counter counted moves that changed nothing; it now counts
+  the steps where the likeness changes which lines are kept, and needs more than 10.
+- Not taken (filed as tidiness): `like` and `alike` named alike; the walk weighing likeness inside one stretch.
+- F1's fix is the fresh Opus's own fix steps, which it had run against its 400,000-step simulation (newly wrong 10 → 0)
+  and the app's tests; the stack fix is Astra's steps: no third read (the agent's call, told to him); tests red first.
 
-Walk: docs/handpass/2026-12-04-traffic-marks.md (Round 4) · 10 pictures · 2 surfaces (Edit Schedule, View-only issued) · 5 steps on P and D · MISSING: 0
+Walk: docs/handpass/2026-12-04-traffic-marks.md (Round 4) · 12 pictures · 2 surfaces (Edit Schedule, View-only issued) · 6 steps on P and D · MISSING: 0 (two read findings fixed red first, re-walked)
