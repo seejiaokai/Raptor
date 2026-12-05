@@ -243,7 +243,19 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   filed, keeps its own rule — D84.) A check called hung or slow: read the step times of recent runs first
   (`gh run view <id> --json jobs`) and name the slow step before setting a limit or blaming a test (8 Nov 26: a smoke
   "hung 16 minutes" was 12 of them in the browser install's download, slow in 9 runs of 20).
-- **There is no GitHub Pages site** (D59, 23 Sep 26; D343, 28 Sep 26 — D341 switched it back on for under an hour and was
+- **The GitHub links (5 Dec 26 — his D3353, D3355, D3356, [PAGES-FOLLOWS-MAIN]):** GitHub Pages serves the `gh-pages`
+  branch, written only by the "GitHub link and previews" workflow (`.github/workflows/pages.yml`, publishing through
+  `raptor-port/scripts/pages-publish.mjs`, each run touching only its own place): the main link
+  `https://seejiaokai.github.io/Raptor/` is rebuilt from `main` after main's own checks pass, only for main's newest
+  commit; each open pull request that changes the app has `…/Raptor/pr/<number>/`, built from GitHub's trial merge into
+  `main`, refused unless its bundle carries its own data space, taken down when it closes or its change becomes notes
+  only. Each preview keeps its own saved data in the browser (`src/storage/dataspace.ts`), and a preview, a few
+  seconds after it starts, removes the saved data of previews GitHub answers "not found" for. Vercel builds `main`
+  only (`vercel.json`'s `git.deploymentEnabled`, the ignore script its backstop). Traps: **GitHub Pages caches a page
+  for about ten minutes** — check the served bundle file before sending a link (`shipping-steps.md`, "Where the link
+  is"); **a local build for a sub-path needs `MSYS_NO_PATHCONV=1`** in Git Bash, or `--base /Raptor/` becomes a disk path
+  (5 Dec 26); a chat never pushes `gh-pages` by hand. The bullet below is history from here (D3356 narrows D59 and D343).
+- **SUPERSEDED 5 Dec 26 by the bullet above (D3356): There is no GitHub Pages site** (D59, 23 Sep 26; D343, 28 Sep 26 — D341 switched it back on for under an hour and was
   withdrawn before anything published): the publish job is off, and every Pages trap below is history. The app is seen on VERCEL: a preview per branch (his surface — the agent's is the local `vite preview`) and the
   live app from `main`. **"Done" after "merge live" means live on Vercel** (D143): merge → `main`'s run green (on
   GitHub's machines while the repo is public, on his PC once it is private — D1086, D1530) → the Production deployment for that commit READY (`gh api repos/<owner>/<repo>/deployments?environment=Production`,
@@ -731,6 +743,9 @@ and ride along with the next real change or the merge; the merge itself earns on
   preview link keeps serving the last build, which holds the same app. It saves build minutes (Pro bills those), not
   deployments (the count above is unchanged). To force a build of a notes-only commit: Redeploy on Vercel, unticking
   "Use project's Ignore Build Step".
+- **His Vercel plan is the free one again (5 Dec 26, D3356 narrowing D1794),** so the 100-a-day limit above applies;
+  Vercel builds `main` only (D3355), and a live build its limit refuses is brought up to date by the chat once the limit
+  allows ([VERCEL-CATCH-UP]). The Pro bullet below is history.
 - **Pro (from 8 Nov 26) allows 6,000 a day but bills build minutes** past its US$20 monthly usage credit: US$0.0035 per
   CPU minute, the duration rounded up to whole minutes, 2 CPUs on the Basic machine and at least 4 on Elastic, the default
   after upgrading. He spends no more than US$20 a month on it (D1794), so builds are kept inside that credit: the Basic machine, a US$1

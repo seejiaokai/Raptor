@@ -29,6 +29,15 @@ drawer, `src/storage/docstore.ts`, wired by `docBoot`; see Attachments) and
 `HOOKS.whoami()` (who is making an edit — the one hook that changes the day
 real accounts arrive).
 
+**A preview link keeps every key above under a name of its own (5 Dec 26, his D3356, `[PAGES-FOLLOWS-MAIN]`).** The
+main GitHub link and each pull request's preview (`/Raptor/pr/<n>/`) share one browser store, so a preview build
+(`VITE_DATA_SPACE=pr-<n>`) replaces the page's `localStorage`, `sessionStorage` and `indexedDB` before any other module
+runs (`src/storage/dataspace.ts`, installed by `src/storage/dataspace-boot.ts`, `main.tsx`'s first import): every key in
+the tables above is stored as `space:pr-<n>:<key>`, the documents drawer as `space:pr-<n>:raptor-docs`, and the app sees
+its own keys only. The main link, Vercel and every local build install nothing — their keys are exactly as above. A
+preview, a few seconds after it starts, removes the `space:pr-<m>:` keys and drawer of any other preview GitHub answers
+"not found" for. Nothing here changes at the database step: the spaces exist only for the GitHub links.
+
 History worth knowing: the Tracker, before it was merged in (7 Sep 26), had
 a `sync/cloud.js` layer written for Dataverse / Firebase over a SharePoint
 file. It never switched on outside the hosts it was written for and was

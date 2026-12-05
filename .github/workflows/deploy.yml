@@ -682,6 +682,11 @@ jobs:
   # Publishes only when every gate above is green: a failed or cancelled
   # `needs` job skips this one, so nothing deploys red.
   #
+  # REPLACED 5 Dec 26 (his D3353, D3356, [PAGES-FOLLOWS-MAIN]): the GitHub link and every
+  # pull request's preview are published by .github/workflows/pages.yml (to the gh-pages
+  # branch, after this workflow's run on main passes). This job stays switched off; its
+  # story below is history.
+  #
   # OFF — no public GitHub web address (D343, 28 Sep 26: his "Disregard the public
   # website for GitHub"). It was switched back on for under an hour the same day
   # (D341) and withdrawn before anything published; the Pages site is deleted on
