@@ -3800,3 +3800,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The drawing script cut each "-crop" picture from a box measured on screen, then added the page's scroll to it. The screen box and the screenshot's crop are both measured on the screen, so on a scrolled page the crop landed far down the page: the two out-of-sight crops were one identical file showing a list and no card. The drawing chat opened other pictures but not these; only the fresh reader's file comparison caught it, before the questions page was published.
 **Suggested improvement:** In the guide's picture step: (1) measure a crop's box and the screenshot's crop in the same frame (screen-relative; never add the scroll); (2) before any picture is used, open every crop, or at least compare crops by file hash — two different drawings giving one identical file is a fault.
 **Principle:** A picture made by a script is evidence only once someone has looked at it; a cheap identity check (two pictures that should differ, byte for byte the same) catches a whole class of silent capture faults.
+
+### Observation 1236: A handoff's opening line named another chat's folder, which the app refuses to write in
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A297, the guard rail, starting from A294's opening line (numbered past 1233, the top on this branch and on the bell branch, to leave room for parallel writers)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the ready-to-paste opening line — where the next chat works
+
+**Issue:** The opening line told the new chat to "work in the existing folder" of the old chat's worktree. The new chat starts in a worktree of its own, and the app refuses every file write outside it, so the first edit failed. The fix was to detach the branch in the old folder and switch to it in the new chat's own folder.
+**Suggested improvement:** In the opening-line step: never name a folder for the new chat to work in. Name the branch, and say "free it in the old folder (`git -C <old> switch --detach`) and switch to it in your own folder"; the outgoing chat may detach it itself as its last step.
+**Principle:** A new session's write access is bound to its own working folder; hand over a branch, never a folder.

@@ -486,6 +486,16 @@ each high-risk step, read the code and design the walk.
 
 ### 16.1 The readings — each put to him at G1-0, one question each with a worked example (D2611; nothing built on one before his answer)
 
+**ROUND ONE ANSWERED, 5 Dec 26 — his D3364 (cards 116–122, chat A297):** Q-A **1** (every window or row he fills in);
+Q-B **as recommended** (one control one box, counted when it differs from how the form opened; typed and put back does
+not count); Q-B2 **always asks**; Q-D **B** (his question unchanged, the form's name on the card's lighter second line,
+drawn `04d`); Q-G **as stated** (never counted); Q-K **1** (a tap outside a sheet asks too, narrowing his 4 Sep rule and
+D2176 for half-filled forms only); card 122 **B** — on a phone the question is the app's card at the press, as on a
+desktop (D1626 kept; no bottom panel). The card's look: his D3365 (look A, Panel — [QCARD-REDESIGN]); G1-2 draws its
+card in that look. The reading "a box the app fills itself is not counted" was told on the page and not contradicted.
+**Round two is next** (Q-C, Q-E, Q-F, Q-H, Q-I, Q-J, L5, W4, and the three the cards' Fable read added) — drawn first
+where a picture is needed. Q-C and Q-J stand (Q-A was not "only the big forms").
+
 The planner's recommendation follows each; the record of D3349 gains each answer as it comes. **Round one for him:
 Q-A, Q-B, Q-B2, Q-D, Q-G; round two the rest** (Q-C and Q-J fall away if Q-A is answered "only the big forms").
 - **Q-A Which windows count as "a form".** *Example:* Saber opens the Input window, picks Leave and two dates, then
