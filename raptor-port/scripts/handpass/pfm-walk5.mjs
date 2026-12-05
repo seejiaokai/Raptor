@@ -140,9 +140,9 @@ async function makePng(ctx, word, file) {
   writeFileSync(file, await p.screenshot()); await p.close()
 }
 async function fileHL(page, iso, pid, file, touch) {
+  /* inputsDay opens the day already: a second press on it lands on the open day sheet on a phone (round 5's first run,
+     WebKit: "covered: DIV.sd-list") */
   await inputsDay(page, iso, touch)
-  await press(page, page.locator(`#inpCal [data-icday="${iso}"]`), touch)
-  await page.locator('[data-testid="win-inputsday"]').waitFor({ timeout: 8000 })
   await press(page, page.locator('#icPopAdd'), touch)
   await page.locator('[data-testid="win-inputedit"]').waitFor({ timeout: 8000 })
   await page.selectOption('#inpEditType', 'HL'); await sleep(300)
@@ -179,7 +179,11 @@ for (const [engName, eng, size] of RUNS) {
   const ctx = await browser.newContext(touch ? { viewport: { width: 402, height: 874 }, hasTouch: true, deviceScaleFactor: 1 } : { viewport: { width: 1536, height: 860 } })
   /* the walk-only aid: with the cookie, the app's own 4000 ms timer is stretched to a day */
   await ctx.addInitScript(() => {
-    if (!/(^|; )walkhold=1/.test(document.cookie)) return
+    /* a blank new tab forbids reading cookies in Chromium, and the throw was recorded as a page error (round 5's
+       first run): only an http page reads it */
+    let held = false
+    try { held = location.protocol.startsWith('http') && /(^|; )walkhold=1/.test(document.cookie) } catch { held = false }
+    if (!held) return
     const o = window.setTimeout.bind(window)
     window.setTimeout = (fn, ms, ...a) => o(fn, ms === 4000 ? 86400000 : ms, ...a)
   })

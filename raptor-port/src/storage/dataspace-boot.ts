@@ -16,6 +16,8 @@ if (space) {
   const real = installDataSpace(space)
   /* a few seconds after start, so the app's own first load is never slowed: every OTHER preview's saved test data is
      cleared (his D3367; storage/dataspace.ts, clearOtherSpaces) — at each start, a reload included, as D3367's row
-     says */
-  if (real.localStorage) setTimeout(() => { void clearOtherSpaces(space, real.localStorage!, real.indexedDB, real.token(), real.startedAt).catch(() => {}) }, 4000)
+     says. A tab that got no token (the main link alone fills the store) saves nothing and clears nothing: it did what
+     clearing it could at its start, and with no token of its own it could not tell it had been cleared since (the
+     fifth short re-read, chat 296) */
+  if (real.localStorage && real.token() != null) setTimeout(() => { void clearOtherSpaces(space, real.localStorage!, real.indexedDB, real.token(), real.startedAt).catch(() => {}) }, 4000)
 }

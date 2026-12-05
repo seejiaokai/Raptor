@@ -42,7 +42,15 @@ export class SpaceStorage implements Storage {
   private own: string[] | null = null
   private seenTotal = -1
 
-  constructor(private readonly real: Storage, private readonly prefix: string, private readonly live: () => boolean = () => true) {}
+  /* `live`: false once another preview cleared this space — every write dropped (D3367's accepted cost). `refused`: true
+     for a tab that could get no token at its start (the main link alone filled the store) — every save refused as a
+     full store refuses it, so the app's "Not saved" band shows; a reload once there is room starts it normally */
+  constructor(
+    private readonly real: Storage,
+    private readonly prefix: string,
+    private readonly live: () => boolean = () => true,
+    private readonly refused: () => boolean = () => false,
+  ) {}
 
   private keys(): string[] {
     const total = this.real.length
@@ -71,6 +79,7 @@ export class SpaceStorage implements Storage {
 
   setItem(key: string, value: string): void {
     this.own = null
+    if (this.refused()) throw new DOMException('This preview could not start its saved data: the browser storage is full.', 'QuotaExceededError')
     if (!this.live()) return
     this.real.setItem(this.prefix + String(key), String(value))
   }
@@ -219,8 +228,7 @@ export async function clearOtherSpaces(
 }
 
 /* a new token for a space's tabs: unguessable is not needed, only different from the one the clean-up removed. Its first
-   part is when the tab that made it STARTED — a token taken late, on a first save, keeps that tab's place in the order,
-   never looking newer than it is (the fourth short re-read, chat 296: Astra, Opus F1) */
+   part is when the tab that made it started, the order the clean-up reads where a stamp is missing */
 function newToken(startedAt: number): string {
   return startedAt.toString(36) + '-' + Math.random().toString(36).slice(2, 10)
 }
@@ -243,6 +251,7 @@ export function installDataSpace(space: string, g: any = globalThis): Reals {
   /* the space's token (above): an existing one is shared by every tab of it; none means a first start or a space another
      preview cleared — whatever it still holds is thrown away whole, before anything reads it, and a new token written */
   let live: () => boolean = () => true
+  let refused: () => boolean = () => false
   let ownToken: () => string | null = () => null
   try {
     const real: Storage | null | undefined = g.localStorage
@@ -250,10 +259,10 @@ export function installDataSpace(space: string, g: any = globalThis): Reals {
       let idb: IDBFactory | null | undefined
       try { idb = g.indexedDB } catch { idb = undefined }
       /* a full store refused this opening's token or its stamp: the clearing D3367 asks of this opening is done now, not
-         4 s later, so they fit — two tabs that both started with no token could never tell each other's late token from
-         a clearing, and one lost its saves all session (the third short re-read, chat 296: Opus F2); a reload with no
-         stamp would be ordered by its token's first time, and an older opening would clear it in use (the fourth, Opus
-         F2). Only previews opened before this tab; their drawers by their known names. */
+         4 s later, so they fit — two tabs that both started with no token lost saves all session (the third short
+         re-read, chat 296: Opus F2); a reload with no stamp would be ordered by its token's first time, and an older
+         opening would clear it in use (the fourth, Opus F2). Only previews opened before this tab; their drawers by their
+         known names. */
       const clearOlder = () => {
         for (const other of toClear(real, otherSpaces(space, real), startedAt)) {
           clearKeys(real, other)
@@ -271,19 +280,14 @@ export function installDataSpace(space: string, g: any = globalThis): Reals {
       }
       /* this opening's stamp, a reload included — the order the clean-up reads */
       write(OPEN_KEY + space, () => startedAt.toString(36))
-      /* read back, so two tabs starting at once settle on the one token the store holds. None (the main link alone fills
-         the store): the tab takes one on its first save once there is room, unless another tab of it took one first —
-         never saving on with no token, which its next start would read as cleared and throw away (Opus F2, chat 295) */
-      let token = real.getItem(LIVE_KEY + space)
-      live = () => {
-        try {
-          const now = real.getItem(LIVE_KEY + space)
-          if (token !== null) return now === token
-          if (now !== null) return false
-          try { const t = newToken(startedAt); real.setItem(LIVE_KEY + space, t); token = t } catch { /* still full */ }
-          return true
-        } catch { return false }
-      }
+      /* read back, so two tabs starting at once settle on the one token the store holds. None — the main link alone
+         fills the store, even after the clearing above: this tab refuses every save, as the full store would, so the
+         app's "Not saved" band shows, and a reload once there is room starts it normally. It never takes a token later:
+         a token taken late, on a first save, bred a fault in each of three reads (chats 295–296: it saved where its next
+         start read the space as cleared, then looked newer than it was, then outlived both clean-ups). */
+      const token = real.getItem(LIVE_KEY + space)
+      live = () => { try { return token !== null && real.getItem(LIVE_KEY + space) === token } catch { return false } }
+      refused = () => token === null
       ownToken = () => token
     }
   } catch { /* a store the browser refuses: nothing was kept to throw away */ }
@@ -293,7 +297,7 @@ export function installDataSpace(space: string, g: any = globalThis): Reals {
     try { real = g[name] } catch { continue }
     if (!real) continue
     /* sessionStorage is this tab's own: no other preview can clear it, so it needs no token */
-    const view = new SpaceStorage(real, prefix, name === 'localStorage' ? live : undefined)
+    const view = name === 'localStorage' ? new SpaceStorage(real, prefix, live, refused) : new SpaceStorage(real, prefix)
     replace(g, name, view)
     views.push(view)
     if (name === 'localStorage') reals.localStorage = real

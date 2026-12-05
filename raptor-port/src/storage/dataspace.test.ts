@@ -302,20 +302,30 @@ describe('opening a preview clears every other preview\'s saved test data (his D
     expect(sess.getItem('space:pr-5:k')).toBe('v')
   })
 
-  /* the fix's re-read, Opus F2: a tab whose token a full store refused saved on with no token once the clean-up freed
-     room, and its next start read the space as cleared and threw that work away */
-  it('a tab whose token a full store refused takes one on its first save once there is room', () => {
+  /* a tab that got no token at its start (the main link alone fills the store) refuses every save, as the full store
+     would, so the app's "Not saved" band shows — it never takes a token later, which bred a fault in three reads
+     (chat 295's Opus F2; chat 296's fourth read, Astra and Opus F1; its fifth, Astra and Opus F1); a reload once there
+     is room starts it normally */
+  it('a tab that got no token on a full store refuses every save, never takes a token later, and a reload with room starts normally', () => {
     const real = fakeStorage()
     const set = real.setItem.bind(real)
     let full = true
     real.setItem = (k: string, v: string) => { if (full) throw new Error('QuotaExceededError'); set(k, v) }
     const s = start(real)
     expect(real.getItem(LIVE_KEY + 'pr-5')).toBe(null)
-    full = false                                                      // the clean-up freed room
-    s.setItem('raptor:x', 'WORK')
-    expect(real.getItem(LIVE_KEY + 'pr-5')).toBeTruthy()
-    const again = start(real)                                         // the next start keeps the work
-    expect(again.getItem('raptor:x')).toBe('WORK')
+    full = false                                                      // room appears
+    expect(() => s.setItem('raptor:x', 'WORK')).toThrow(/storage is full/)
+    expect(real.getItem(LIVE_KEY + 'pr-5')).toBe(null)                // no token taken late
+    expect(real.getItem('space:pr-5:raptor:x')).toBe(null)
+    const again = start(real)                                         // a reload with room
+    again.setItem('raptor:x', 'WORK')
+    expect(real.getItem('space:pr-5:raptor:x')).toBe('WORK')
+    expect(() => s.setItem('raptor:y', 'OLD')).toThrow()              // the first tab still refuses
+  })
+
+  it('the boot skips the clean-up of a tab that got no token', () => {
+    const boot = readFileSync('src/storage/dataspace-boot.ts', 'utf8')
+    expect(boot).toMatch(/if \(real\.localStorage && real\.token\(\) != null\) setTimeout/)
   })
 
   /* the fix's re-read, Opus F4: two previews opened a moment apart (or a phone holding back a background tab's timer)
@@ -415,14 +425,14 @@ describe('opening a preview clears every other preview\'s saved test data (his D
       full = false
       clock.mockReturnValue(3000); const b = openPreview(real, 'pr-2')
       b.storage.setItem('x', 'KEEP')
-      if (firstSave) { clock.mockReturnValue(3500); a.storage.setItem('x', 'DELAYED') }
+      if (firstSave) { clock.mockReturnValue(3500); expect(() => a.storage.setItem('x', 'DELAYED')).toThrow() }
       clock.mockReturnValue(5000)
       expect(await clearOtherSpaces('pr-1', real, null, a.token(), a.startedAt)).toEqual([])
       expect(b.storage.getItem('x')).toBe('KEEP')
-      /* the fourth short re-read (chat 296), Astra: the late token carried its save's time, so B's clean-up then spared
-         A too, and both kept their data for good — the token carries the tab's opening time */
+      /* the fourth short re-read (chat 296), Astra: a late token let A outlive B's clean-up too — A takes none now */
       clock.mockReturnValue(7000)
-      expect(await clearOtherSpaces('pr-2', real, null, b.token(), b.startedAt)).toEqual(firstSave ? ['pr-1'] : [])
+      expect(await clearOtherSpaces('pr-2', real, null, b.token(), b.startedAt)).toEqual([])
+      expect(real.getItem(LIVE_KEY + 'pr-1')).toBeNull()
       expect(real.getItem('space:pr-1:x')).toBeNull()
       expect(b.storage.getItem('x')).toBe('KEEP')
     } finally { clock.mockRestore() }
@@ -459,14 +469,17 @@ describe('opening a preview clears every other preview\'s saved test data (his D
      token's first time, and an older opening's clean-up cleared the newest one in use */
   it('a reload on a full store whose opening stamp is refused still outranks a preview opened before it', async () => {
     const clock = vi.spyOn(Date, 'now')
+    const rnd = vi.spyOn(Math, 'random').mockReturnValue(0.123456789)     // a token of a known length
     try {
       const CAP = 400
       const real = cappedStorage(CAP)
       const used = () => [...real.m].reduce((n, [k, v]) => n + k.length + v.length, 0)
-      real.setItem('raptor:main', 'm'.repeat(CAP - 'raptor:main'.length))           // the main link fills the store
-      clock.mockReturnValue(1000); const a = openPreview(real, 'pr-1')               // no token, no stamp
-      real.setItem('raptor:main', 'm'.repeat(CAP - 'raptor:main'.length - 300))     // the main link frees room
-      clock.mockReturnValue(1500); a.storage.setItem('x', 'A')                       // pr-1's token, taken late
+      real.setItem('raptor:main', 'm'.repeat(CAP - 'raptor:main'.length - 30))      // room for a token, not a stamp too
+      clock.mockReturnValue(1000); const a = openPreview(real, 'pr-1')
+      expect(real.getItem(LIVE_KEY + 'pr-1')).not.toBe(null)                        // a token, no stamp
+      expect(real.getItem(OPEN_KEY + 'pr-1')).toBe(null)
+      real.setItem('raptor:main', 'm'.repeat(CAP - 'raptor:main'.length - 330))     // the main link frees room
+      a.storage.setItem('x', 'A')
       clock.mockReturnValue(3000); const b = openPreview(real, 'pr-2')
       b.storage.setItem('seed', 'x'.repeat(CAP - used() - 'space:pr-2:seed'.length)) // its demo data fills the rest
       clock.mockReturnValue(4000); const a2 = openPreview(real, 'pr-1')              // pr-1 reloaded: the newest opening
@@ -474,14 +487,39 @@ describe('opening a preview clears every other preview\'s saved test data (his D
       clock.mockReturnValue(8000); await clearOtherSpaces('pr-1', real, null, a2.token(), a2.startedAt)
       a2.storage.setItem('y', 'EDIT')
       expect(real.getItem('space:pr-1:y')).toBe('EDIT')
+      expect(real.getItem('space:pr-1:x')).toBe('A')
       expect(real.getItem('space:pr-2:seed')).toBe(null)
-      expect(real.getItem('raptor:main')!.length).toBe(CAP - 'raptor:main'.length - 300)   // the main link untouched
+      expect(real.getItem('raptor:main')!.length).toBe(CAP - 'raptor:main'.length - 330)   // the main link untouched
+    } finally { clock.mockRestore(); rnd.mockRestore() }
+  })
+
+  /* the fifth short re-read (chat 296), Astra F1 and Opus F1: a tab that got no token, taking one late after both
+     clean-ups, brought an older preview's data back, or outranked the newest opening — it takes none now */
+  it('a tab that got no token can bring nothing back after the clean-ups, nor outrank a newer opening', async () => {
+    const clock = vi.spyOn(Date, 'now')
+    try {
+      const real = cappedStorage(400)
+      real.setItem('raptor:main', 'm'.repeat(389))                                   // the main link fills the store
+      clock.mockReturnValue(1000); const a = openPreview(real, 'pr-1')               // no token, no stamp
+      real.setItem('raptor:main', 'm'.repeat(89))                                    // the main link frees room
+      clock.mockReturnValue(3000); const b = openPreview(real, 'pr-2')
+      b.storage.setItem('x', 'KEEP')
+      clock.mockReturnValue(7000); await clearOtherSpaces('pr-2', real, null, b.token(), b.startedAt)
+      clock.mockReturnValue(8000)
+      expect(() => a.storage.setItem('x', 'STALE AFTER CLEANUP')).toThrow()
+      expect(real.getItem(LIVE_KEY + 'pr-1')).toBe(null)
+      clock.mockReturnValue(9000); const again = openPreview(real, 'pr-1')
+      expect(again.storage.getItem('x')).toBeNull()
+      clock.mockReturnValue(13000); await clearOtherSpaces('pr-1', real, null, again.token(), again.startedAt)
+      again.storage.setItem('y', 'EDIT')
+      expect(real.getItem('space:pr-1:y')).toBe('EDIT')                              // the newest opening keeps its saves
+      expect(real.getItem('raptor:main')).toBe('m'.repeat(89))
     } finally { clock.mockRestore() }
   })
 
   it('the preview clears the others a few seconds after it starts, and asks GitHub nothing', () => {
     const boot = readFileSync('src/storage/dataspace-boot.ts', 'utf8')   // vitest runs from raptor-port/
-    expect(boot).toMatch(/setTimeout\(\(\) => \{ void clearOtherSpaces\(space, real\.localStorage!, real\.indexedDB, real\.token\(\), real\.startedAt\)/)
+    expect(boot).toMatch(/if \(real\.localStorage && real\.token\(\) != null\) setTimeout\(\(\) => \{ void clearOtherSpaces\(space, real\.localStorage!, real\.indexedDB, real\.token\(\), real\.startedAt\)/)
     expect(boot).toMatch(/\}, 4000\)/)
     expect(boot).not.toMatch(/fetch\(|closed\.txt/)
     const ds = readFileSync('src/storage/dataspace.ts', 'utf8')
