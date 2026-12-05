@@ -3577,3 +3577,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** One helper wrote that joining a side branch into the batch would clash heavily in a large screen file, from reading both branches' logs. `git merge-tree` showed the only clashes were two record files. The claim would have sized a job wrongly and steered the night away from it.
 **Suggested improvement:** A census brief: any row saying two branches clash, or join cleanly, carries the trial merge's own output (`git merge-tree --write-tree`), and the host re-runs it before a row is marked ready or blocked.
 **Principle:** Whether two lines of work conflict is measured by merging them, never inferred from which files each touched.
+
+### Observation 1216: A walk on the demo week meets grants that start today, months after the week
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** Chat A283, the FULL walk of the bell section's BL3 and BL4 (numbered past 1215, the highest on any recent branch)
+**Skill:** New skill candidate: walk-world set-up (walk-scripts.md §1, §3)
+**Type:** internal
+**Phase/Area:** setting up a walk's world through the app's own controls
+
+**Issue:** The demo's schedule week is 13 Jul 26 and the app marks it "Today", but any right or tick a walker gives through Admin → Users or Quals counts from the real date (5 Dec 26), so it never covers the July week. Walker A's first run failed four scenarios for this alone; walker C signed a July day where Hunter's Plan did not run; the host's own browser test found no squadron picker for Hunter on the demo week. The scenario designers also assumed a starting world (Hunter with Plan of 149, a squadron 150, a Mako) the demo does not have.
+**Suggested improvement:** walk-scripts.md §1 and the walker's brief template gain one line: "Grants and ticks given in a walk count from the real date: set the clock to the demo week's Monday morning (left running), or walk a week after the grant; name the starting world the demo really has (who holds what, which squadrons exist) before the designers write EXPECTED lines."
+**Principle:** A test world built through dated controls must agree with the date the app treats as today; check the dates before the first scenario, not after its first failure.
