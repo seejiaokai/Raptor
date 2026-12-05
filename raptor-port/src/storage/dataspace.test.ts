@@ -419,6 +419,12 @@ describe('opening a preview clears every other preview\'s saved test data (his D
       clock.mockReturnValue(5000)
       expect(await clearOtherSpaces('pr-1', real, null, a.token(), a.startedAt)).toEqual([])
       expect(b.storage.getItem('x')).toBe('KEEP')
+      /* the fourth short re-read (chat 296), Astra: the late token carried its save's time, so B's clean-up then spared
+         A too, and both kept their data for good — the token carries the tab's opening time */
+      clock.mockReturnValue(7000)
+      expect(await clearOtherSpaces('pr-2', real, null, b.token(), b.startedAt)).toEqual(firstSave ? ['pr-1'] : [])
+      expect(real.getItem('space:pr-1:x')).toBeNull()
+      expect(b.storage.getItem('x')).toBe('KEEP')
     } finally { clock.mockRestore() }
   })
 
@@ -447,6 +453,30 @@ describe('opening a preview clears every other preview\'s saved test data (his D
     b.setItem('raptor:b', 'B')
     expect(real.getItem('space:pr-5:raptor:a')).toBe('A')
     expect(real.getItem('space:pr-5:raptor:b')).toBe('B')
+  })
+
+  /* the fourth short re-read (chat 296), Opus F2: a reload whose opening stamp a full store refused was ordered by its
+     token's first time, and an older opening's clean-up cleared the newest one in use */
+  it('a reload on a full store whose opening stamp is refused still outranks a preview opened before it', async () => {
+    const clock = vi.spyOn(Date, 'now')
+    try {
+      const CAP = 400
+      const real = cappedStorage(CAP)
+      const used = () => [...real.m].reduce((n, [k, v]) => n + k.length + v.length, 0)
+      real.setItem('raptor:main', 'm'.repeat(CAP - 'raptor:main'.length))           // the main link fills the store
+      clock.mockReturnValue(1000); const a = openPreview(real, 'pr-1')               // no token, no stamp
+      real.setItem('raptor:main', 'm'.repeat(CAP - 'raptor:main'.length - 300))     // the main link frees room
+      clock.mockReturnValue(1500); a.storage.setItem('x', 'A')                       // pr-1's token, taken late
+      clock.mockReturnValue(3000); const b = openPreview(real, 'pr-2')
+      b.storage.setItem('seed', 'x'.repeat(CAP - used() - 'space:pr-2:seed'.length)) // its demo data fills the rest
+      clock.mockReturnValue(4000); const a2 = openPreview(real, 'pr-1')              // pr-1 reloaded: the newest opening
+      clock.mockReturnValue(7000); await clearOtherSpaces('pr-2', real, null, b.token(), b.startedAt)
+      clock.mockReturnValue(8000); await clearOtherSpaces('pr-1', real, null, a2.token(), a2.startedAt)
+      a2.storage.setItem('y', 'EDIT')
+      expect(real.getItem('space:pr-1:y')).toBe('EDIT')
+      expect(real.getItem('space:pr-2:seed')).toBe(null)
+      expect(real.getItem('raptor:main')!.length).toBe(CAP - 'raptor:main'.length - 300)   // the main link untouched
+    } finally { clock.mockRestore() }
   })
 
   it('the preview clears the others a few seconds after it starts, and asks GitHub nothing', () => {

@@ -218,9 +218,11 @@ export async function clearOtherSpaces(
   return gone
 }
 
-/* a new token for a space's tabs: unguessable is not needed, only different from the one the clean-up removed */
-function newToken(): string {
-  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10)
+/* a new token for a space's tabs: unguessable is not needed, only different from the one the clean-up removed. Its first
+   part is when the tab that made it STARTED — a token taken late, on a first save, keeps that tab's place in the order,
+   never looking newer than it is (the fourth short re-read, chat 296: Astra, Opus F1) */
+function newToken(startedAt: number): string {
+  return startedAt.toString(36) + '-' + Math.random().toString(36).slice(2, 10)
 }
 
 /* when a token's preview started (its first part), or null for none or a token not of this shape */
@@ -247,35 +249,38 @@ export function installDataSpace(space: string, g: any = globalThis): Reals {
     if (real) {
       let idb: IDBFactory | null | undefined
       try { idb = g.indexedDB } catch { idb = undefined }
+      /* a full store refused this opening's token or its stamp: the clearing D3367 asks of this opening is done now, not
+         4 s later, so they fit — two tabs that both started with no token could never tell each other's late token from
+         a clearing, and one lost its saves all session (the third short re-read, chat 296: Opus F2); a reload with no
+         stamp would be ordered by its token's first time, and an older opening would clear it in use (the fourth, Opus
+         F2). Only previews opened before this tab; their drawers by their known names. */
+      const clearOlder = () => {
+        for (const other of toClear(real, otherSpaces(space, real), startedAt)) {
+          clearKeys(real, other)
+          dropDrawers(idb, 'space:' + other + ':', null)
+        }
+      }
+      const write = (key: string, value: () => string) => {
+        try { real.setItem(key, value()) }
+        catch { clearOlder(); try { real.setItem(key, value()) } catch { /* the main link alone fills it */ } }
+      }
       if (real.getItem(LIVE_KEY + space) == null) {
         for (const k of spaceKeys(real, prefix)) real.removeItem(k)
         dropDrawers(idb, prefix, null)
-        try { real.setItem(LIVE_KEY + space, newToken()) }
-        catch {
-          /* a full store refused the token: the clearing D3367 asks of this opening is done now, not 4 s later, so the
-             token fits and every tab of this preview shares it — two tabs that both started with none could never tell
-             each other's late token from a clearing, and one lost its saves all session (the third short re-read, chat
-             296: Opus F2). Only previews opened before this tab; their drawers by their known names. */
-          for (const other of toClear(real, otherSpaces(space, real), startedAt)) {
-            clearKeys(real, other)
-            dropDrawers(idb, 'space:' + other + ':', null)
-          }
-          try { real.setItem(LIVE_KEY + space, newToken()) } catch { /* the main link alone fills it: nothing saves anyway */ }
-        }
+        write(LIVE_KEY + space, () => newToken(startedAt))
       }
       /* this opening's stamp, a reload included — the order the clean-up reads */
-      try { real.setItem(OPEN_KEY + space, startedAt.toString(36)) } catch { /* a full store: the token's time stands */ }
+      write(OPEN_KEY + space, () => startedAt.toString(36))
       /* read back, so two tabs starting at once settle on the one token the store holds. None (the main link alone fills
          the store): the tab takes one on its first save once there is room, unless another tab of it took one first —
-         never saving on with no token, which its next start would read as cleared and throw away (Opus F2, chat 295); a
-         token taken late leaves this tab's place in the order as it started (startedAt), never the newest */
+         never saving on with no token, which its next start would read as cleared and throw away (Opus F2, chat 295) */
       let token = real.getItem(LIVE_KEY + space)
       live = () => {
         try {
           const now = real.getItem(LIVE_KEY + space)
           if (token !== null) return now === token
           if (now !== null) return false
-          try { const t = newToken(); real.setItem(LIVE_KEY + space, t); token = t } catch { /* still full */ }
+          try { const t = newToken(startedAt); real.setItem(LIVE_KEY + space, t); token = t } catch { /* still full */ }
           return true
         } catch { return false }
       }
