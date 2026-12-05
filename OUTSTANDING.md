@@ -860,6 +860,19 @@ recommended "stop that Save with the same note"); U6's three questions beside th
 
 ### [MSQ-PICK-GUARD] A squadron pick or a change of view refused while a window is open (his D2403, 24 Nov 26, chat 162) — OPEN
 
+**The night of 6 Dec 26 (chat A300):** KR-3 (`99a9606a2`) and KR-4 (`f3fd5255c`) built — every door refuses only "Not
+saved" (D2825, D2594); their one FULL check closed (`raptor-port/docs/handpass/2026-12-06-msq-s1-kr/README.md`, 1269
+pictures), four faults fixed red first (`dcef54612`). **Filed by that check, not fixed (each outside KR's change):**
+(1) **W22a** — Hunter on 149 presses Undo and his own 142 leave is undone with 149 still in view: against D2593, in the
+Undo timeline (`undo/timeline.ts`, the bell chat's file while it runs) — a fault to fix with group B's Undo (D2636);
+(2) **W35/W44** — Logout asks nothing with a window open or under "Not saved": D2592's Logout question is not built (the
+guard's Part C) — confirm it is on the guard's list; (3) **W19** — the SANS reminder lights only 142's bell, so pressing
+it from another squadron cannot happen: whether it follows him to another squadron is his question, at the bell's next
+round; (4) **W27** — 149's Tracker shows 142's demo course: demo data (D56) unless D2167 breaks — check at the batch's
+FULL check; (5) the entry checker cannot see show-only windows or unchanged Admin rows — a test-tool gap, KR-8's
+records. **Left for KR:** KR-5 (unused code out; keep chat 299's two `ui/guardnote.ts` lines), KR-6 (D2827 B), KR-8
+(records), then the join into the batch (tell chat 299 first; give it the word for D3360 + D3363's Display row).
+
 **His D3349 and D3350 (5 Dec 26, "G1-3 as recommended. Fable A", to C286; chat A285):** G1 — an open form with two or more boxes filled or changed asks "Discard what you typed?" (Discard / Keep typing) at every way of leaving, a page change within one squadron included; fewer close quietly; nothing refused; the card drawn for him first, with five readings put to him (R1–R5); and Opus builds from the plans written, fresh Fable helpers only checking high-risk steps, reading the code and designing the walk. G1's steps G1-0 … G1-5: the KR plan §16 (`raptor-port/docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md`). **Joined to the batch before KR-4 (D3325), so the 58 failing-first door tests in `msq-guard-drops.test.tsx` are marked expected-to-fail by title (`it.fails`): each must still fail, or the run goes red; KR-3 and KR-4 take each title off as its door is converted, the list empty after KR-4.**
 
 **His D3325 (5 Dec 26, question 91):** the guard rail's remaining steps (KR-1b on) go now to a fresh Opus chat as orchestrator, fresh Fable helpers on each high-risk step; its three finished steps on `claude/msq-s1-guard-6ae5e1` joined to the batch first.

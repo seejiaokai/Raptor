@@ -7,6 +7,12 @@ Astra and a fresh Fable, each blind), settled against his rulings in `open-point
 own EXPECTED line). Run by a fresh Opus 5.5 helper for chat A300, unattended (he is asleep). The walkers' own reports:
 `walk-wa.md` … `walk-wh.md` beside this sheet; their common brief `walker-brief.md`; the readers' reports `read-*.md`.
 
+**Walk:** this sheet · 1269 pictures (`docs/img/handpass/2026-12-06-msq-s1-kr/`) · every converted door on the roll-call ·
+desktop 1536 (and 1280) and phone 402 · 8 Sonnet walkers on `f3fd5255c`'s production build, then 11 scripted re-walk
+runs on the fixed build `dcef54612` · MISSING: none of the change left open — 4 fixed red first (FX1–FX4), 4 older or
+outside matters filed (W22a, W35/W44, W19, W27) · the host (A300) opened FX2's re-walk picture `rewalk/w53-pick/w53-pick-5-question.png`:
+the Tracker's question stands above the Calendar, its three answers in reach.
+
 ## 1. The eight answers and the tier
 
 | # | Question | Answer |
