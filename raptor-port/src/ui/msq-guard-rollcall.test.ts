@@ -422,16 +422,19 @@ const NEVER_CLOSED: Record<string, string> = {
 }
 export const closerMissing = (rows: readonly Pick<GuardRow, 'id' | 'counts' | 'close'>[]): string[] =>
   rows.filter(r => (r.counts === 'window' || r.counts === 'row' || r.counts === 'closes') && !(r.id in NEVER_CLOSED) && typeof r.close !== 'function').map(r => `${r.id} (${r.counts})`)
-/* OWED BY STEP KR-1b, BY NAME (the KR-1a brief, docs/superpowers/briefs/2026-11-28-msq-s1-kr1a-brief.md): Admin → Users'
-   four rows, whose closers are chat 205's own silent closes in ui/UsersPanel.tsx (closeRow(), Waiting's closeGive(),
-   shutAdd — the plan §3's table, §10). That file is another section's (U2) until it lands, so KR-1a leaves it untouched:
-   R10 is green for every other row, and fails again the moment a fifth row lacks its close — or one of these four gets
-   one, which means KR-1b has landed and this list goes. Printed, so the run says what is owed. */
-const KR1B_OWED = ['userrow (row)', 'archrow (row)', 'giveaccess (row)', 'addperson (row)']
+/* (Admin → Users' four rows — userrow, archrow, giveaccess, addperson — were owed by step KR-1b by name, KR-1a leaving that
+   file to its section; KR-1b (chat A291, 5 Dec 26) handed each its close — the page's own silent closes, closeRow(),
+   Give access's closeGive() and shutAdd, called with no argument (the plan §3's table, §10) — so the list went: none is
+   owed now, and a row without its close fails R10.) */
 describe('R10 — every row a door closes carries its closer (D2825, KR)', () => {
-  /* (the list is in the test's own name, so every run prints what is owed — the test set-up keeps the console quiet) */
-  it(`every "window", "row" and "closes" row of GUARD_ROWS has a close (D2825) — owed by KR-1b: ${KR1B_OWED.join(', ')}`, () => {
-    expect(closerMissing(GUARD_ROWS), 'only the four Users rows, KR-1b\'s, lack a close').toEqual(KR1B_OWED)
+  it('every "window", "row" and "closes" row of GUARD_ROWS has a close (D2825) — none owed, Admin → Users\' four included (KR-1b)', () => {
+    expect(closerMissing(GUARD_ROWS), 'a row a door closes lacks its close').toEqual([])
+  })
+  it('Admin → Users\' four rows each carry the close their page hands over while open (the plan §3, §10; KR-1b)', () => {
+    for (const id of ['userrow', 'archrow', 'giveaccess', 'addperson']) {
+      const r = GUARD_ROWS.find(x => x.id === id)
+      expect([typeof r?.close, r?.handed], `${id}: a close, handed over by ui/UsersPanel.tsx`).toEqual(['function', true])
+    }
   })
   it('the one row left out is a "window" row of the table, the Tracker\'s question, with its reason (D2825, D2627 A20)', () => {
     expect(Object.keys(NEVER_CLOSED).map(id => GUARD_ROWS.find(r => r.id === id)?.counts)).toEqual(['window'])

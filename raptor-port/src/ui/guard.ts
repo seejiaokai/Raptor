@@ -214,13 +214,17 @@ export const GUARD_ROWS: readonly GuardRow[] = [
   { id: 'qualsnew', name: 'the new qualification', frame: 'ui/QualsPage.tsx', where: 'quals', open: () => workOn('qualsnew'), sel: '#qNewQual', counts: 'row', report: true, close: handedClose('qualsnew'), handed: true },
   /* (h) Admin's rows and forms — a component's own state, each its own report, counted once anything differs from how it
      opened (D2595, D2598; a squadron's move and a place being edited by the same rule — §3.2 (h)). The Admin page hides
-     the section not shown, so a row counts while another section shows (D2627 A6), and unmounts when its tab is left */
-  { id: 'userrow', name: 'the open row', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('userrow'), sel: '[data-editing]', counts: 'row', report: true },
-  { id: 'archrow', name: 'the open row', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('archrow'), sel: '[data-restoring]', counts: 'row', report: true },
-  { id: 'giveaccess', name: 'Give access', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('giveaccess'), sel: '[data-approving]', counts: 'row', report: true },
+     the section not shown, so a row counts while another section shows (D2627 A6), and unmounts when its tab is left.
+     Admin → Users' four (step KR-1b — the plan §3's table, §10): each close is the page's own silent close, handed over
+     while the row or form is open, changed or not — closeRow() for a man's row and an archived man's, Give access's
+     closeGive(), the add form's shutAdd — each called with no argument: it lets go, says nothing, writes nothing (205's
+     answer, 27 Nov) */
+  { id: 'userrow', name: 'the open row', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('userrow'), sel: '[data-editing]', counts: 'row', report: true, close: handedClose('userrow'), handed: true },
+  { id: 'archrow', name: 'the open row', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('archrow'), sel: '[data-restoring]', counts: 'row', report: true, close: handedClose('archrow'), handed: true },
+  { id: 'giveaccess', name: 'Give access', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('giveaccess'), sel: '[data-approving]', counts: 'row', report: true, close: handedClose('giveaccess'), handed: true },
   /* "Add a person" (K2b — §18.3, D2598): the form under the page's top row, counted while it is open and anything in it
      differs from how a fresh form opens; Cancel and Escape empty it as they fold it, so a fold never hides typing */
-  { id: 'addperson', name: 'Add a person', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('addperson'), sel: '#accAddBlock', counts: 'row', report: true },
+  { id: 'addperson', name: 'Add a person', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('addperson'), sel: '#accAddBlock', counts: 'row', report: true, close: handedClose('addperson'), handed: true },
   { id: 'newsqn', name: 'the new squadron', frame: 'ui/SquadronsPanel.tsx', where: 'admin', open: () => workOn('newsqn'), sel: '[data-new-sqn]', counts: 'row', report: true, close: handedClose('newsqn'), handed: true },
   { id: 'sqnmove', name: 'the open row', frame: 'ui/SquadronsPanel.tsx', where: 'admin', open: () => workOn('sqnmove'), sel: '[data-moving]', counts: 'row', report: true, close: handedClose('sqnmove'), handed: true },
   { id: 'placeedit', name: 'the open row', frame: 'ui/SquadronsPanel.tsx', where: 'admin', open: () => workOn('placeedit'), sel: '[data-placing]', counts: 'row', report: true, close: handedClose('placeedit'), handed: true },

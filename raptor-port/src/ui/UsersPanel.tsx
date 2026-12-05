@@ -68,7 +68,7 @@ import {
 } from '../leavewar/sync'
 import './postout.css'
 import { DateBox } from './DateBox'
-import { useGuardSection, useGuardWork } from './guard'
+import { useGuardSection, useGuardOpen } from './guard'
 
 const P = (pid: string): any => (PEOPLE as any)[pid]
 const cs = (pid: string) => (P(pid) ? String(P(pid).cs) : '')
@@ -1131,12 +1131,17 @@ function rowWork(pid: string | null, on: OpenedOn | null, t: Typed | null): 'use
   if (kind === 'arch') return boxesDiffer(t, on.shown) ? 'arch' : null
   return typedDiffers(t, on.shown) ? 'user' : null
 }
-/* (the two reports as the guard's rows name them — `userrow` a man's roster row, `archrow` an archived man's; each
-   counts while it is so and leaves with the page, ui/guard.ts useGuardWork) */
-function useRowReports(pid: string | null, on: OpenedOn | null, t: Typed | null): void {
+/* (the two reports as the guard's rows name them — `userrow` a man's roster row, whole or short, `archrow` an archived
+   man's; each counts while it is so and leaves with the page. Step KR-1b (his D2825 — the KR plan §3's table, §10): while
+   the row is OPEN, changed or not, its close is handed to the guard (ui/guard.ts useGuardOpen) — closeRow called with no
+   argument, the silent close: it lets go, says nothing, writes nothing (205's answer, 27 Nov). What the row counts stays
+   rowWork's until the doors are converted, so an opened, unchanged row still counts nothing (D2598) and no refusal is
+   added) */
+function useRowReports(pid: string | null, on: OpenedOn | null, t: Typed | null, close: () => void): void {
   const work = rowWork(pid, on, t)
-  useGuardWork('userrow', work === 'user')
-  useGuardWork('archrow', work === 'arch')
+  const open = pid && on ? (kindOf(on) === 'arch' ? 'arch' : 'user') : null
+  useGuardOpen('userrow', open === 'user', close, work === 'user')
+  useGuardOpen('archrow', open === 'arch', close, work === 'arch')
 }
 function PersonEditor(p: {
   pid: string; on: OpenedOn; s: Shown; typed: Typed; onTyped: (t: Typed) => void; onClose: (found?: true) => void; onStale: () => void
@@ -2401,8 +2406,6 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   const hasName = !!addT?.name.trim()
   /* (after an add that succeeds: the entry emptied and taken again, the form staying open for the next man) */
   const resetAddForm = () => setWork(w => (w.add ? { ...w, add: addFrom() } : w))
-  /* the form's report to the guard — addFormDiffers, above */
-  useGuardWork('addperson', adding && addFormDiffers(work.add))
   /* …AND WHETHER THIS SECTION IS IN SIGHT (the guard's note — his "save or cancel the open row on Users", D2627 A6, said
      while work of this section is held and another Admin section shows — the open row on Users, "Add a person" and
      "Give access", each of which the core's leave-guard counts): the Admin page's own `shown`, handed on as it is */
@@ -2414,6 +2417,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      no argument, silent, writing nothing: KR's closer will call it so (the section chat S1's ask). */
   const addShutting = useRef(false)
   const shutAdd = () => { setWork(w => (w.add ? { ...w, add: null } : w)); addShutting.current = true }
+  /* the form's report to the guard — counted while addFormDiffers (above); while the form is open, changed or not, shutAdd
+     is its close (step KR-1b — the KR plan §3's table, §10: silent, writing nothing, as its Cancel) */
+  useGuardOpen('addperson', adding, shutAdd, adding && addFormDiffers(work.add))
   useEffect(() => {
     /* only while it is on his screen (Users chosen), as the opened row's Escape; an open Filter panel answers first */
     if (!adding || !p.shown) return
@@ -2582,10 +2588,11 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   })
   /* THE OPEN ROW'S REPORT TO THE LEAVE-GUARD (D2595, D2598; ui/guard.ts's `userrow` and `archrow` rows) — from what the
      page holds, so a row out of sight still counts (useRowReports and rowWork, above) */
-  useRowReports(openPid, openOn, typed)
+  useRowReports(openPid, openOn, typed, () => closeRow())
   /* …AND GIVE ACCESS'S (ui/guard.ts's `giveaccess` row — D2598): counted while the form the page holds has a change
-     (giveDiffers); the page drops a form whose request is gone in the same draw, before this is reported */
-  useGuardWork('giveaccess', !!work.give && giveDiffers(work.give))
+     (giveDiffers); the page drops a form whose request is gone in the same draw, before this is reported. While it is
+     open, changed or not, closeGive called with no argument is its close (step KR-1b: silent, writing nothing) */
+  useGuardOpen('giveaccess', !!work.give, () => closeGive(), !!work.give && giveDiffers(work.give))
   /* (opening a row also holds how it is judged at this press — the page's squadron, short or whole, his home, archived or
      not, the squadron in view and the copy of all it shows: OpenedOn — the page around it: a row pressed is on the page,
      wherever Users is on his screen — and what will be typed in it, started from the copy) */
