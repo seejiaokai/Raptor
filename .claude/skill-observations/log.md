@@ -3800,3 +3800,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The chat's first context reading, before any code was read, was already 32% (the always-loaded rules, the memory index and the tools); reading the plan, the step-0 read, the handoff and the code a step builds on brought it to 76% by the end of one medium build, so the step's FULL bug check — its own long job — had to go to a fresh chat. The handoff's "Next, in order" named BL2 and BL5 for one chat.
 **Suggested improvement:** In the handoff skill's "Next, in order", size what a fresh chat can finish: a build step and its FULL bug check are two chats where the build reads a long plan, unless the outgoing chat says otherwise; name the split in the opening line.
 **Principle:** A handoff's list of next steps is sized against what one fresh chat can hold, counting the context the chat starts with, not only the hours of work.
+
+### Observation 1234: Opening full-size real-app pictures to check a question card cost a quarter of the chat
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A296 — BL2's two question cards drawn on the running app (phone at 3x, desktop at 2x), each picture opened by eye before publishing; then a FULL bug check to lay down.
+**Skill:** New skill candidate: mockups-on-the-real-app (`.claude/skills/brainstorming/mockups-on-the-real-app.md`)
+**Type:** open-source
+**Phase/Area:** checking the drawn pictures before they go on a page
+
+**Issue:** About eight full-size pictures (a 3x phone shot is ~1200×2600, a 2x desktop ~3000×1700) were opened whole to check marks and crops; the chat went from about 22% to 64% full, mostly on images, and the FULL check that followed had to be split into two chats. A cropped, scaled copy would have answered every question asked of those pictures (is the mark on the right control, is the tag cut, is the colour right).
+**Suggested improvement:** In the mock-up guide's "check each picture" step: open a scaled copy (about 1x, or a crop of the marked area) for the look; open the full-size file only for a question about fine detail. Keep the full-size files for the page itself.
+**Principle:** A picture's token cost scales with its pixels; check a drawing at the size the question needs, not at the size it is published.

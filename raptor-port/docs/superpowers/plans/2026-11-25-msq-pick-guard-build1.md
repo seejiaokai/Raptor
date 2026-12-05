@@ -3122,6 +3122,9 @@ the moving itself is the Transfer step's (§19.9).
   its own, a draft: "Blocked: save or reset your squadron colours, then pick 149." — words owed a fresh Fable review
   (D2441); the other answer: it counts for nothing, the page being his own and not the squadron's, and what he had
   slid is dropped where the page leaves.**
+  **Since 5 Dec 26 his answers settle two of these: Reset acts at the press, kept at once (D3359); a colour slid and
+  not saved never refuses a pick — the pick goes through, the slide dropped, no note and no question (D3360, over the
+  draft "Blocked:" lead above, which is not built).**
 - **How it is kept (the builder's, said so the readers can check it).** Through the command layer; **a gate rule
   that a person writes his own colours and nobody else's**; one collection for the whole app, never a store bound to
   the squadron in view; one more table on the database step's list (D473). The security reader reads the rule

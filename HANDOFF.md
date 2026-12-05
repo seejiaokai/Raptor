@@ -22,55 +22,54 @@ the later merge keeps both (D78).
 ## Now
 
 <!-- now:claude/msq-s3-bell-next -->
-### CHAT A295 — 5 DEC 26 (Opus 5.5, high) — the bell section: BL2 (Admin → Display, "Squadron colours") BUILT at `b2954f87d`, NOT YET BUG-CHECKED; Reset and a slid colour at a pick left for his answers — HANDED OFF at 76% full — verify before use
+### CHAT A296 — 5 DEC 26 (Opus 5.5, high) — the bell section: BL2's two questions ANSWERED (D3359, D3360 — to build); BL2's FULL check LAID DOWN (tier, roll-call, sheet, scenario lists) — the walk, the reads and the fixes are the next chat's — HANDED OFF at about 75% full — verify before use
 - **Branch:** `claude/msq-s3-bell-next`, pushed, NO upstream (push by explicit refspec only:
   `git push origin claude/msq-s3-bell-next:claude/msq-s3-bell-next`; never let it track `main`). Holds the batch
-  `claude/msq-b1-screens-135` at `c79d2895d` plus BL2. NOT joined into the batch. Worked from
-  `.claude/worktrees/a295-bell` (lean; its `raptor-port/node_modules` a junction to the main folder's), released at
-  hand-off. Never switch the main folder. No coordinator (D3351): before a join, message the guard rail chat (A291's
-  successor) and chat 293 ([PAGES-FOLLOWS-MAIN], pull request 910). A291's guard rail branch changes `ui/guard.ts` past
-  the batch; BL2 touches no file it changes. **Agreed with A294 (the guard rail), 5 Dec 26:** its next chat is **A297**
-  (this one's successor keeps A296); the guard rail will touch `state/guard.ts`, `state/pick.ts`, `state/undo-wire.ts`,
-  `ui/topstate.ts`, `ui/AdminUsers*` and the msq-guard tests. Message A297 before touching `ui/guard.ts` (a Display row,
-  if his card-107 answer needs one, only after the guard rail's KR-4); A297 messages A296 before any join of its own;
-  `state/perms.ts` and `undo/timeline.ts`, edited by both, are checked at whichever join comes second.
-- **Done this chat:** BL2 built to the approved drawings e3g (D2639, D2640, D2649, D2652 N2 a–e, D2731 Q1–Q3; the plan
-  §19.13 / §21.3 as the step-0 read F2, F6–F8, F12 states it): `ui/DisplayPanel.tsx` (new), `state/displaycolours.ts`
-  (new — the writer `display.colours`, `settings/sqncol:<pid>`, own row only, no Undo step), `state/sqncolour.ts`
-  (saved colours in the one reader; slider maths `lightRange` — every brightness step reads at 4.5 on its box),
-  `ui/topbits.tsx` (`BellPreview`, preview colours through `ColourOver`), `ui/AdminPage.tsx` (`DISPLAY_CAT` at the
-  foot, only where `displayHasSection`), `ui/icons.tsx` (`PaletteIcon`), `15-admin-help.css` (`.dsp-*`), `state/perms.ts`
-  (table row `SquadronColours`, `display.colours`, gate `sqnColRowViolation`, the member case), the settings layer,
-  keyowner, tables, `undo/timeline.ts` NOT_STEPS; records `data-model.md`, `data-schema.md`, `ui-contracts.md`,
-  `file-map.md`, OUTSTANDING [MSQ-S3-BELL]. **Checks (his PC, this chat):** `ui/msq-s3-display.test.tsx` 11 pass
-  (written after the code — said so in the file and the commit); 52 neighbouring test files, 1,460 tests, pass;
-  `npm run build` green. NOT run: the full suite, the browser tests, React Doctor's `lint:changed`, docsize (the Stop
-  hook runs it), GitHub's run (no pull request for this branch; PR 826 is the batch's).
-- **Left out, his answers first (D2611):** (a) **Reset** — the step-0 read's F7 / its question 1: at the press (A,
-  recommended) or only on Save (B); (b) **a slid colour at a squadron pick** — F6 / question 2, his card 107 on the night
-  page (A, recommended: the pick goes through, the slide dropped, no note — D2825 over D2731 Q4). Until he answers a pick
-  leaves the Display page as it is (a slide stays open). Neither question was put to him by this chat — put both, with
-  real-app pictures of the built page, at the start of the next.
-- **The builder's readings, to name to him with BL2's look** (two marked `READING, OPEN (not asked)` on D2652 — the pale
-  end — and D2639 — the preview all on, a slide dropped — so `npm run readings` lists them):** Brightness's pale end at 88% lightness (a pale number
-  never fails to read; past it the squadrons stop looking different); the preview draws every listed squadron as on
-  and is inert; Save greyed until a slider moved, the row staying open after Save; a slide dropped by Escape, opening
-  another squadron, closing its row or leaving the page; the drawn blue (below the dark end) kept until he moves a
-  slider; two columns from 1100 wide, one below. Also F8's: D161's old Display idea (fold defaults) — name it, build
-  nothing (D2640).
-- **Next, in order:** (1) put questions (a) and (b) to him with pictures of the built page (phone and desktop); (2) BL2's
-  FULL bug check by the order's checklist — roll-call (the Admin list, the page, the bell's colours, the Show row, the
-  preview), scenarios by Astra and a fresh blind Fable, the walk against e3g at his iPhone's size and 1536, the reads
-  (Astra, a fresh Opus, a fresh Fable, the security reader on the write rule), the evidence sheet; (3) build (a)/(b) as
-  he answers; (4) BL5 — the bell's part list for the drawing check, then `e2e/msq-s3-bell.spec.ts`; (5) the join into
-  the batch, after messaging the two chats above.
-- **His rulings:** none this chat. Numbers past D3357; skill notes past 1233 — check every branch first.
-- **Successor: chat A296** (or the next free number). **Opening line:** "This is chat A296, continuing chat A295's
-  bell section ([MSQ-S3-BELL]: BL2 built, its bug check next, then BL5). Check with get_session that you are Opus 5.5,
-  high thinking. git fetch origin; make your own worktree on claude/msq-s3-bell-next (no upstream; push only by
-  explicit refspec; never let it track main; never switch the main folder). Read HANDOFF.md, chat A295's block first,
-  and do its 'Next, in order'. No coordinator (D3351): message the guard rail chat and chat 293 before touching the
-  batch."
+  `claude/msq-b1-screens-135` at `c79d2895d` plus BL2 (`b2954f87d`). NOT joined into the batch; no pull request.
+  Worked from `.claude/worktrees/chat-259-rules-homes-84e25b` (its `raptor-port/node_modules` a junction to the main
+  folder's), released at hand-off. Never switch the main folder. No coordinator (D3351). **Agreed with A297 (the guard
+  rail, `local_d12410c6-8de6-4742-a88b-89b35e5d895f`), 5 Dec 26:** it messages this section before any join of its own and
+  before its KR-4 touches `state/store.ts`, `state/belltap.ts`, `ui/topstate.ts`, `state/undo-wire.ts`; this section
+  messages it before touching `ui/guard.ts` or `state/guard.ts`; `state/perms.ts` and `undo/timeline.ts` are checked at
+  whichever join comes second; its KR-3 touches `state/pick.ts` and `state/store.ts` only. **Chat 293** (pull request
+  910, [PAGES-FOLLOWS-MAIN]) told: no line overlap; never push `gh-pages` by hand (910's workflow writes it). Its note
+  for whoever next brings `main` into the batch: once 910 merges, the general rulings page's §Secrets line on previews
+  takes `main`'s D3356 wording, never a mix with the batch's older D2832/D2839 line (D3356 is later and narrows them).
+- **Done this chat:** (1) cards **123** (Reset: at the press, rec. A, or only on Save) and **124** (a slid, unsaved
+  colour at a squadron pick: the pick goes through, the slide dropped, no note, rec. A; or refused with the grey
+  "Blocked:" note — card 107 asked again with pictures) drawn on the real built page, phone 402 and desktop 1536, and
+  published: https://claude.ai/artifact/CRvEX5mhg6bX4XUaY4VZ7G (source `raptor-port/docs/mock/2026-12-05-s3-display-cards/`,
+  `draw.cjs`, `run.log`). **ANSWERED "123A 124A" — recorded D3359 (Reset at the press, kept at once, no Save) and D3360
+  (a slid, unsaved colour never stops a pick: it goes through, the slide dropped, no note, no question) on the People &
+  accounts page; D2731 marked narrowed/answered; the plan §19.13 given a pointer. D3360 sets D3349's "Discard what you
+  typed?" aside for Display's slide (his later word, named to him).** (2) BL2's FULL check laid down in
+  `raptor-port/docs/handpass/2026-12-05-msq-s3-bl2.md`: the eight answers (saved data, roles → FULL; the security read),
+  the rulings table, the roll-call R1–R19 (every place a squadron's colour is drawn, and R10–R14 where it must not be),
+  the five sizing lines (provisional: three Opus walkers A Display itself + the drawing check, B the colour's readers,
+  C roles and the squadron's life + the plain-user round). (3) The scenario brief
+  `raptor-port/docs/superpowers/briefs/2026-12-05-msq-s3-bl2-scenario-brief.md`; Astra's and a fresh blind Fable's lists
+  filed whole in `raptor-port/docs/handpass/2026-12-05-msq-s3-bl2-reports/` (Astra 40, Fable 35), NOT yet combined.
+- **Seen while drawing (for the walk, not yet judged):** with nothing on his bell the preview reads only "Nothing new"
+  and the Show row, where drawing e3g shows bell lines (the drawing's world had lines on his bell).
+- **Next, in order (chat B of the FULL check):** (1) build D3359 and D3360 red first (Reset beside Save as drawing e3g2;
+  the pick dropping an open slide) — first put to him the one open point (D2611): do the view switch, a bell line, Undo
+  and Redo also drop the slide as the pick does (rec. yes); this way one walk covers BL2 and both answers; (2) combine the two scenario lists into the sheet §5, confirm the sizing; (3) the drawing check's part
+  list for Display first (`docs/walk-scripts.md` §10; the drawing script `scripts/handpass/n176/draw-r5b-display.mjs`);
+  (4) the walk (three Opus walkers, one frozen build, take the checks lock for the fan-out); (5) the reads AFTER the walk —
+  Astra, a fresh blind Opus, a fresh blind Fable (the agent's pick: saved data and a write rule), the security reader on
+  `display.colours` — each on an exported copy without this block (`docs/codex-guide.md`); (6) fix red-first, re-walk;
+  (7) BL5 (the bell's part list, `e2e/msq-s3-bell.spec.ts`); (8) the
+  pull request or the join into the batch, after messaging A297. The builder's readings to name to him with BL2's look:
+  the pale end of Brightness at 88%; the preview all on; Save greyed until a slide; a slide dropped by Escape, another
+  row or leaving the page; two columns from 1100 wide; F8's D161 old Display idea (name it, build nothing).
+- **His rulings:** 2 — D3359, D3360 (People & accounts). Next free past D3360 (D3358 is another branch's); skill notes
+  past 1233 — check every branch first.
+- **Successor: the next free chat number** (A297 is the guard rail's; check every open block). **Opening line:** "This is
+  chat <next free number>, continuing chat A296's bell section ([MSQ-S3-BELL]: his D3359/D3360 to build, then BL2's FULL
+  check — the walk, the reads and the fixes). Check with get_session that you are Opus 5.5, high thinking. git fetch origin;
+  make your own worktree on claude/msq-s3-bell-next (no upstream; push only by explicit refspec; never let it track
+  main; never switch the main folder). Read HANDOFF.md, chat A296's block first, and do its 'Next, in order'. No
+  coordinator (D3351): message the guard rail chat (A297) before touching the batch."
 <!-- /now -->
 <!-- now:claude/msq-b1-rest-282 -->
 ### CHAT A282 — THE NIGHT OF 5 DEC 26 (Fable 5.2, high; `/overnight 12`, his message names the work; started 00:44 MPST) — the multi-squadron batch's overnight builder: CLOSED 06:35: the census done, two jobs built and their one FULL check closed, the questions on his page, nothing merged — a handoff; verify before use
