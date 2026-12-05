@@ -34,7 +34,8 @@ import { globalUndo } from '../undo'
 import { commitNewInput } from './inputedit'
 import { fileReport, reportRows, unseenReports, markReportsSeen, bugAlert } from '../state/reports'
 import { BUG_CATS, BUG_TEXT_MAX, BUGREPORT_PFX, BUGSEEN_PFX, REPORT_TYPES } from '../state/reports-model'
-import { SETTINGS_ROW_PREFIXES } from '../state/people-settings-commit'
+import { SETTINGS_ROW_PREFIXES, settingsStore } from '../state/people-settings-commit'
+import { commitAs } from '../command/commit'
 import { ownerOf } from '../storage/keyowner'
 import { tableOf } from '../storage/tables'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -146,6 +147,16 @@ describe('V23 — a report is saved, kept past Logout, and is a master admin\'s 
     expect($$('#bugMine .bl-sqn, #bugMine .acc-sqn').length, 'no number on his own').toBe(0)
     expect(stored(BUGSEEN_PFX), 'a member\'s look writes nothing').toEqual([])
   })
+  /* the security read of BL4 (chat A288, O2): signed out, me() falls back to the app's default person (state/auth.ts
+     DEFAULT_ME, Ranger's), so the list answered with HIS reports to nobody. No screen draws Help signed out — a guard. */
+  it('signed out, nobody\'s reports are listed — not even the default person\'s', () => {
+    signInAs('ranger')
+    expect(fileReport('Quals', 'from Ranger'), 'the premise: filed').not.toBeNull()
+    expect(reportRows().length).toBe(1)
+    signOut()
+    expect(PID.ranger, 'the premise: Ranger is the default person').toBe('bane')
+    expect(reportRows(), 'nobody signed in reads nothing').toEqual([])
+  })
   it('a master admin in the member view is shown no list and is not rung (the role in force)', async () => {
     ospreySends()
     signInAs('saber')
@@ -179,6 +190,47 @@ describe('V24 — each master admin\'s own look puts out only his own bell, and 
     await go('help')
     expect($$('#bugList .bugrow').length, 'still listed').toBe(1)
     expect($$('#bugList .bugnew').length, 'no longer NEW to him').toBe(0)
+  })
+  /* The code reads of BL4 (chat A288, 5 Dec 26 — Astra 2, the fresh Opus F1, the fresh Fable 1): Help marked reports seen
+     only when the page first opened, and his own report counted as news to him — so a master admin sending one from Help,
+     or one arriving while Help stood open, lit his bell with the report already on his screen, and a press of the bell
+     (whose one act is to open Help) could never put it out until he left Help and came back. */
+  it('a master admin on Help sends one himself: his bell does not light for his own report', async () => {
+    await app('saber')
+    await go('help')
+    expect(bugAlert(), 'the premise: nothing waiting').toBe(false)
+    await act(async () => {
+      ($('#bugText') as HTMLTextAreaElement).value = 'The bell stays lit'
+      $('#bugSend')!.click()
+    })
+    await settle()
+    expect($$('#bugList .bugrow').length, 'his report is listed').toBe(1)
+    expect(bugAlert(), 'his own report is never news to him').toBe(false)
+    expect($('#notifyBell')!.classList.contains('on')).toBe(false)
+  })
+  it('a report arriving while Help is open is his look at once: badged NEW, his bell out; a second master admin\'s still lit', async () => {
+    makoMadeMaster()
+    await app('saber')
+    await go('help')
+    /* Osprey's report arrives from his own device while Saber's Help stands open — as the store hands it in */
+    const r = { id: 'barrives1', t: Date.now(), pid: PID.osprey, cat: 'Quals', text: 'Sent from his phone', u: 'u149' }
+    await act(async () => {
+      const res: any = commitAs({
+        type: 'bug.file', scope: { module: 'settings' }, meta: { owner: r.pid },
+        apply(txn: any) { txn.enlist(settingsStore); store.set(BUGREPORT_PFX + r.id, r) },
+      } as any, { actor: { id: ACCT.osprey, role: 'member', personId: PID.osprey, session: null }, origin: 'remote' })
+      expect(res && res.ok !== false, 'the premise: it arrives').toBe(true)
+      notify()
+    })
+    await settle()
+    expect($$('#bugList .bugrow').length, 'listed').toBe(1)
+    expect($$('#bugList .bugnew').length, 'NEW on this look').toBe(1)
+    expect(bugAlert(), 'his bell out: the report is on his screen').toBe(false)
+    expect($('#notifyBell')!.classList.contains('on')).toBe(false)
+    await leave()
+    signInAs('mako')
+    expect(bugAlert(), 'Mako never looked: still lit').toBe(true)
+    signOut()
   })
   it('his next Undo undoes his last change before the look, and his bell stays out', () => {
     ospreySends()

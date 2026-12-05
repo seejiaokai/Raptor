@@ -3590,3 +3590,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The demo's schedule week is 13 Jul 26 and the app marks it "Today", but any right or tick a walker gives through Admin → Users or Quals counts from the real date (5 Dec 26), so it never covers the July week. Walker A's first run failed four scenarios for this alone; walker C signed a July day where Hunter's Plan did not run; the host's own browser test found no squadron picker for Hunter on the demo week. The scenario designers also assumed a starting world (Hunter with Plan of 149, a squadron 150, a Mako) the demo does not have.
 **Suggested improvement:** walk-scripts.md §1 and the walker's brief template gain one line: "Grants and ticks given in a walk count from the real date: set the clock to the demo week's Monday morning (left running), or walk a week after the grant; name the starting world the demo really has (who holds what, which squadrons exist) before the designers write EXPECTED lines."
 **Principle:** A test world built through dated controls must agree with the date the app treats as today; check the dates before the first scenario, not after its first failure.
+
+### Observation 1217: A handoff's opening line told the next chat to switch branches in a folder other live chats work in
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A288 continuing A283's BL3/BL4 bug check; the opening line said "git switch claude/msq-s3-bell-next" in the main folder
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line for the next chat (its "switch to the branch" step)
+
+**Issue:** The opening line named a plain branch switch. The main folder was then the working folder of two other live chats (the coordinator and a builder), on another branch; switching it would have changed their files under them. The new chat made its own worktree on the same branch instead and told the coordinator.
+**Suggested improvement:** In the opening line's branch step, check which live chats share the folder (the session list's working folders) before writing it; where another live chat works there, write "make your own worktree on <branch>" instead of a switch, and say why in one line.
+**Principle:** A handoff instruction that changes a shared working folder must first check who else works in it; giving each continuing chat its own copy of the branch is the default when the folder is shared.

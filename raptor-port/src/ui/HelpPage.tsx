@@ -61,7 +61,7 @@ function Row({ r, fresh, who, num }: { r: BugReport; fresh?: boolean; who?: bool
 }
 
 export function HelpPage() {
-  useVersion()
+  const v = useVersion()
   /* the list is a master admin's alone (D3329); everyone else reads only his own — reportRows answers by who asks.
      "Your reports" is keyed by the PERSON, never the callsign: a rename keeps them his,
      and a reused callsign never inherits them ([ACCOUNTS]; Astra R1-9) */
@@ -72,13 +72,17 @@ export function HelpPage() {
      the markReportsSeen that writes his own "seen" rows, so the NEW badges last this visit. Local
      chrome, like the Admin page's armed counts. */
   const [fresh, setFresh] = useState<Set<string>>(() => new Set())
+  /* run on opening AND on every change while the page stands open: a report arriving while he is on Help is on his
+     screen, so it is his look too — else his bell lit for it and a press of the bell (which only opens Help) could never
+     put it out (the code reads of BL4, chat A288: Astra 2, the fresh Opus F1, the fresh Fable 1). The second run finds
+     nothing unseen and writes nothing, so it does not loop. Earlier NEW badges of this visit are kept. */
   useEffect(() => {
     if (!all) return
     const un = markReportsSeen()
     if (!un.length) return
-    setFresh(new Set(un))
+    setFresh(prev => new Set([...prev, ...un]))
     notify()                      // HIS bell in the top bar goes out now
-  }, [all])
+  }, [all, v])
   const send = () => {
     const r = fileReport(catRef.current!.value, txtRef.current!.value)
     if (!r) return HOOKS.toast('Describe the problem first — a sentence is plenty')

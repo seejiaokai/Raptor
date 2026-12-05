@@ -74,11 +74,15 @@ beforeEach(async () => {
 })
 
 describe('the store', () => {
-  it('files with a category, refuses a blank description, trims', () => {
+  /* (since the code reads of BL4, chat A288: a master admin's OWN report is never news to him, so these tests have a
+     member file and the master admin read — the shortcut of the master admin filing his own no longer lights his bell) */
+  it('files with a category, refuses a blank description, trims', async () => {
+    await asMember()
     expect(fileReport(BUG_CATS[0]!, '   ')).toBeNull()
     expect(fileReport('not a category', 'real text')).toBeNull()
     const r = fileReport(BUG_CATS[1]!, '  the board jumped  ')!
     expect(r.text).toBe('the board jumped')
+    await asAdmin()
     expect(unseenReports(), 'new to the master admin').toBe(1)
     expect(filed()).toBe(1)
   })
@@ -95,7 +99,9 @@ describe('the store', () => {
   })
 
   it('the bell alert is a master admin\'s only (D3329)', async () => {
+    await asMember()
     fileReport(BUG_CATS[0]!, 'squeak')
+    await asAdmin()
     expect(unseenReports()).toBe(1)
     expect(bugAlert()).toBe(true)
     await asMember()
@@ -155,11 +161,13 @@ describe('the Help tab', () => {
     await act(async () => { setPage('viewsched'); notify() })
     vi.useFakeTimers({ toFake: ['Date'] })
     try {
+      await asMember()
       await act(async () => {
         vi.setSystemTime(new Date(Date.UTC(2026, 0, 5, 4))); fileReport('Speed & loading', 'slow monday')
         vi.setSystemTime(new Date(Date.UTC(2026, 6, 14, 4))); fileReport('Leave War', 'bids stuck')
         notify()   // filing always rides a notify in the app (HelpPage.send)
       })
+      await asAdmin()
       expect(bugAlert(), 'reports he has not looked at light the master admin\'s bell').toBe(true)
       expect($('#notifyBell').classList.contains('on')).toBe(true)
       await act(async () => { setPage('help'); notify() })
@@ -188,15 +196,17 @@ describe('the Help tab', () => {
     } finally { renameCallsign('bane', was) }
   })
   it('the bell tap with a bug alert goes to Help', async () => {
+    await asMember()
     fileReport(BUG_CATS[0]!, 'squeak')
+    await asAdmin()
     await click($('#notifyBell'))
     expect($('#page-help').classList.contains('on')).toBe(true)
     expect(unseenReports(), 'arriving on the page marks it seen').toBe(0)
   })
 
   it('reports survive a logout/login — saved records, not view state', async () => {
-    fileReport(BUG_CATS[0]!, 'filed before the switch')
     await asMember()
+    fileReport(BUG_CATS[0]!, 'filed before the switch')
     await asAdmin()
     expect(filed()).toBe(1)
     expect(unseenReports()).toBe(1)

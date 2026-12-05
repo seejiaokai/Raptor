@@ -75,6 +75,9 @@ export function fileReport(cat: string, text: string): BugReport | null {
 /* THE REPORTS THE SIGNED-IN PERSON MAY READ, newest first — the owner's ordering ("sorted accordingly to latest input
    then oldest"): every report for a master admin in the admin view; for anyone else only his own (D3329; §11). */
 export function reportRows(): BugReport[] {
+  /* signed out, me() falls back to the app's default person — so nobody reads anything (the security read of BL4, chat
+     A288, O2), as fileReport files nothing for him */
+  if (!isMember()) return []
   const all = mayReadAllReports()
   const mine = me()
   return everyReport()
@@ -82,13 +85,14 @@ export function reportRows(): BugReport[] {
     .sort((a, b) => b.t - a.t || (a.id < b.id ? 1 : -1))
 }
 
-/* the reports this master admin has not looked at — none for anyone else */
+/* the reports this master admin has not looked at — none for anyone else. His OWN report is never news to him: he wrote
+   it (the code reads of BL4, chat A288 — sending one from Help lit his own bell with the report on his screen). */
 function unseenIds(): string[] {
   const mine = me()
   if (!mine || !mayReadAllReports()) return []
   const pfx = `${BUGSEEN_PFX}${mine}:`
   const seen = new Set(store.keys(pfx).map(k => k.slice(pfx.length)))
-  return everyReport().filter(r => !seen.has(r.id)).map(r => r.id)
+  return everyReport().filter(r => r.pid !== String(mine) && !seen.has(r.id)).map(r => r.id)
 }
 export function unseenReports(): number {
   return unseenIds().length

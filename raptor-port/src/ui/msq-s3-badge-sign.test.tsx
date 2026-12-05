@@ -36,6 +36,7 @@ import { CURPAGE, setPage } from '../state/view'
 import { homeOn, todayIso } from '../state/units'
 import { setDrawer } from './pops'
 import { signedLineHTML } from './html'
+import { holdSaid } from './oilsign'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -241,6 +242,16 @@ describe('V28 — another squadron\'s name wears its number in the sign-off boxe
     /* who is offered does not change (engine/publish.ts signPeople untouched) */
     expect([...signPeople(true, PID.hunter, DI)].sort(), 'the same people offered, his name chosen or not').toEqual([...ids].sort())
   })
+  /* Astra's code read of BL3 (chat A288, 5 Dec 26, finding 1): the OIL question raised by a pick repeats the pressed box
+     (his D2297) and its foot says "Later: Hunter signs…" — read through ui/oilsign.ts holdSaid, which took the bare
+     callsign, so the held box read "Hunter" while the box itself, after Later, read "Hunter · 142". */
+  it('the OIL question\'s held box and its "Later:" words read the box\'s own words: "Hunter · 142" on 149, a 149 man plain', async () => {
+    await hunterOn149()
+    expect(holdSaid({ di: DI, role: 'plan', who: PID.hunter }).cs, 'as the closed box reads him').toBe('Hunter · 142')
+    expect(holdSaid({ di: DI, role: 'appr', who: PID.saber }).cs).toBe('Saber · 142')
+    expect(holdSaid({ di: DI, role: 'plan', who: PID.kestrel }).cs, 'the day\'s own man stays plain').toBe('Kestrel')
+  })
+
   it('CUR CK: 149\'s own only, no numbers', async () => {
     await hunterOn149()
     expect([...box('cur')!.options].some(o => o.value === PID.hunter)).toBe(false)
