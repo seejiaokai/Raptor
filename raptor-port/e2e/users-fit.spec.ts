@@ -5,7 +5,7 @@
    Measured in a real browser — jsdom has no layout. Eight squadrons (D2321 — a line per squadron; picture f5b-p), made
    through the real door by the bridge's raptorAddUnit, as Saber; the roles fold opened, its grid within the row too. */
 import { expect, test, type Page } from '@playwright/test'
-import { login } from './app'
+import { login, openLeaveWar, pickDate, pressMore } from './app'
 
 async function users(page: Page) {
   await page.evaluate(() => (window as any).go('admin'))
@@ -174,5 +174,196 @@ for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const
     expect(g.note).toBe('Plan is for admins only.')
     expect(g.gap, 'the grey line\'s foot to the fold').toBe(6)
     expect(g.above, 'the Role box\'s foot to the first squadron line, unchanged').toBe(12)
+  })
+}
+
+/* HIS D3004 (1 Dec 26, U4's Q1 — "the older gap"): with nothing matching the search, the page's own "Nobody matches."
+   stands under the top row at the gap "Waiting for access" has there — 18px from the top row's foot to its box (the
+   Waiting heading's own rule, postout.css), not the 12 U4 built from q2-recA; on a desktop that puts its words 22px under
+   the top row, as the drawing s2-07 has them. Desktop and his iPhone's width alike. */
+for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as const) {
+  test(`D3004 at ${name}: "Nobody matches." 18px under the top row, the gap "Waiting for access" has`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.fill('#accFind', 'zzqq')
+    await page.waitForSelector('#admUsers > #accNoMatch')
+    /* U6 — D2652 way A (S2's step U6, Pass C1 — its brief's decision 6 a): on a phone the top row is no box of its own
+       (`display: contents`, so the search and the row of jumps can stick down the whole page), and its box measures
+       nothing — its foot is its children's outer edge, a part that is itself no box read through to its own children */
+    const gap = await page.evaluate(() => {
+      const foot = (e: Element): number => getComputedStyle(e).display === 'contents' ? Math.max(...[...e.children].map(foot)) : e.getBoundingClientRect().bottom
+      const n = document.querySelector<HTMLElement>('#admUsers > #accNoMatch')!
+      const top = n.previousElementSibling as HTMLElement
+      return { after: top.className, gap: n.getBoundingClientRect().top - foot(top) }
+    })
+    expect(gap.after).toContain('od-top')
+    expect(Math.abs(gap.gap - 18), `gap ${gap.gap}`).toBeLessThanOrEqual(0.5)
+  })
+}
+
+/* S2'S STEP U5, PASS B1 — HIS D3004 AND D3006, "one gap for the page's first line, whichever line it is" (the U5 brief's
+   R7 and O6; Pass 0's item 28 — "People · n" first under the top row stood about 12px from its foot, the top row's own
+   margin; the orchestrator's answer to it): with a search typed and nobody waiting, "People · n" stands first under the
+   top row, and with a search that matches only a man of another squadron "From other squadrons" does — each 18px from
+   the top row's foot to its box, as "Waiting for access" and "Nobody matches." stand. Desktop and his iPhone's width.
+   Saber (master admin, home 142) signed in. "hunter" on 142's page is Hunter (142's admin) alone — no other callsign or
+   sign-in on 142 holds it, and no request waits. On 149's page (picked in the Schedules menu at a desktop's width, then
+   the width set) "saber" is Saber alone: in "From other squadrons" (a master admin of another squadron, D2652 N3 d) and
+   under "▸ 142", never on 149's People (149's sign-ins are ad9 and us9). Seen failing first on the page before B1. */
+/* (U6 — D2652 way A, Pass C1: the top row's foot is its children's outer edge — on a phone it is no box of its own; above) */
+const firstUnderTop = (page: Page, sel: string) => page.evaluate(s => {
+  const foot = (e: Element): number => getComputedStyle(e).display === 'contents' ? Math.max(...[...e.children].map(foot)) : e.getBoundingClientRect().bottom
+  const top = document.querySelector<HTMLElement>('#admUsers > .od-top')!
+  const el = document.querySelector<HTMLElement>(s)
+  /* the first thing drawn under the top row (an empty list drawn as nothing is passed over, as the eye passes it) */
+  const after = [...document.querySelectorAll<HTMLElement>('#admUsers > *')]
+  const next = after.slice(after.indexOf(top) + 1).find(e => e.getBoundingClientRect().height > 0)
+  return { there: !!el, first: !!el && next === el, gap: el ? el.getBoundingClientRect().top - foot(top) : null }
+}, sel)
+for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as const) {
+  test(`D3004 at ${name}: "People · n" first under the top row stands 18px under it (U5 B1)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.fill('#accFind', 'hunter')
+    await page.waitForSelector('#accList [data-person="prowler"]')
+    const g = await firstUnderTop(page, '#admUsers > .od-head')
+    expect(g.first, '"People · n" the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  test(`D3004 at ${name}: "From other squadrons" first under the top row stands 18px under it (U5 B1)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1536, height: 864 })
+    await login(page)
+    await page.locator('#sqnMenuBtn:visible').first().click()
+    await page.locator('#sqnMenu .sqm-row', { hasText: '149' }).first().click()
+    await page.setViewportSize({ width: w, height: h })
+    await users(page)
+    await page.fill('#accFind', 'saber')
+    await page.waitForSelector('[data-testid="acc-others"] [data-person="stiff"]')
+    const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-others"]')
+    expect(g.first, '"From other squadrons" the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  /* …and the Archived fold (the orchestrator's read of B1, 1 Dec 26: one gap whatever line stands first — it stood at the
+     top row's own 12). Saber archives Hex (142's member — the seed's `rocky`, sign-in "hex"), as [ONE-DOOR] does; then
+     "hex", which no other callsign, sign-in or request holds (only Hex's callsign and his own sign-in), matches him alone:
+     nobody waiting, People's list empty and drawn as nothing, no block, no squadron fold — "▾ Archived · 1" stands first. */
+  test(`D3004 at ${name}: the Archived fold first under the top row stands 18px under it (U5 B1)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.locator('#accList [data-person="rocky"] .acc-tap').click()
+    await page.click('#accEdArchive')
+    await expect(page.locator('#accList [data-person="rocky"]')).toHaveCount(0)
+    await page.fill('#accFind', 'hex')
+    await page.waitForSelector('#accArchList [data-person="rocky"]')
+    const g = await firstUnderTop(page, '#admUsers > #accArchived')
+    expect(g.first, 'the Archived fold the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  /* …and Outgoing and Incoming (S2's step U5, Pass C — his D3081: a man coming or going stands there alone, so a search
+     for him alone puts his group first). The clock fixed at 27 Sep 26, as [ONE-DOOR] fixes it, so a date in October is
+     still to come. Incoming: Saber (master admin) archives Hex (142's member, the seed's `rocky`) and restores him with a
+     post-in of 19 Oct, as [ONE-DOOR] does; "hex" is his alone (above). Outgoing: Saber posts Cinch (142's pilot, the seed's
+     `snap`) out from 19 Oct through the Leave War's own posting sheet, as the posting sheet's own test does (overseas, the
+     sheet's first choice); "cinch" is his callsign alone — no other callsign, sign-in or request on 142 holds it. Each 18px
+     from the top row's foot, as the three above. */
+  const SEP27 = new Date(2026, 8, 27, 9, 0, 0)
+  test(`D3004 at ${name}: "Incoming" first under the top row stands 18px under it (U5 C)`, async ({ page }) => {
+    await page.clock.setFixedTime(SEP27)
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.locator('#accList [data-person="rocky"] .acc-tap').click()
+    await page.click('#accEdArchive')
+    await expect(page.locator('#accList [data-person="rocky"]')).toHaveCount(0)
+    await page.click('#accArchToggle')
+    await page.locator('#accArchList [data-person="rocky"] .acc-tap').click()
+    await pickDate(page, '#accArPostIn', '2026-10-19')
+    await page.click('#accArRestore')
+    await page.fill('#accFind', 'hex')
+    await page.waitForSelector('[data-testid="acc-incoming"] [data-person="rocky"]')
+    const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-incoming"]')
+    expect(g.first, '"Incoming" the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  test(`D3004 at ${name}: "Outgoing" first under the top row stands 18px under it (U5 C)`, async ({ page }) => {
+    await page.clock.setFixedTime(SEP27)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openLeaveWar(page, 'a')
+    await page.locator('[data-testid="month-OCT"]').click()
+    const cell = page.locator('[data-testid="cell-snap-2026-10-19"]')
+    await cell.scrollIntoViewIfNeeded()
+    await cell.click()
+    await pressMore(page, 'bid-postout')
+    await page.getByTestId('po-confirm').click()
+    await expect(cell).toHaveClass(/gone/)
+    await page.setViewportSize({ width: w, height: h })
+    await users(page)
+    await page.fill('#accFind', 'cinch')
+    await page.waitForSelector('[data-testid="acc-outgoing"] [data-person="snap"]')
+    const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-outgoing"]')
+    expect(g.first, '"Outgoing" the first line under the top row').toBe(true)
+    expect(Math.abs((g.gap ?? 0) - 18), `gap ${g.gap}`).toBeLessThanOrEqual(0.5)
+  })
+  /* …and a squadron heading (U5 fix round 1 — walkers E and P: "▾ 142 · 61 people" on 149's page for "outlaw", "▾ 149 · 10
+     people" on 142's for "rav", each 12px under the top row, the fold's own margin). A search matching only another
+     squadron's man who holds nothing of the page's squadron puts his squadron's heading first: nobody waiting, People's
+     list empty and drawn as nothing, no Archived, Outgoing, Incoming or block, no rule. Saber (master admin, home 142) on
+     142's page: "rav" is Raven (149's WSO) alone — no callsign, sign-in or request on 142 holds it, and Raven holds
+     nothing of 142. The heading's button stands 18px under the top row, as every first line does. Seen failing first
+     (12) on U5's code. */
+  test(`D3004 at ${name}: a squadron's heading first under the top row stands 18px under it (U5 fix round 1)`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.fill('#accFind', 'rav')
+    await page.waitForSelector('[data-testid="acc-folds"] .acc-row[data-person="rav9"]')
+    const g = await firstUnderTop(page, '#admUsers > [data-testid="acc-folds"]')
+    const btn = await page.evaluate(() => {
+      /* (U6 — D2652 way A, Pass C1: the top row's foot is its children's outer edge — on a phone it is no box of its own) */
+      const foot = (e: Element): number => getComputedStyle(e).display === 'contents' ? Math.max(...[...e.children].map(foot)) : e.getBoundingClientRect().bottom
+      const top = document.querySelector<HTMLElement>('#admUsers > .od-top')!
+      const b = document.querySelector<HTMLElement>('[data-testid="acc-folds"] [data-fold]')!
+      return { words: (b.textContent ?? '').trim(), gap: b.getBoundingClientRect().top - foot(top) }
+    })
+    expect(g.first, 'the squadron heading the first line under the top row').toBe(true)
+    expect(btn.words).toMatch(/^▾ 149 · /)
+    expect(Math.abs(btn.gap - 18), `gap ${btn.gap}`).toBeLessThanOrEqual(0.5)
+  })
+}
+
+/* [MSQ-S2-FILTER-CLIPPED] (found by D3004's walk, F1, 1 Dec 26): with "Nobody matches." alone the Users card is short, and
+   the card's frame — which hides what sticks out so its corners stay round — cut the open Filter panel off after "Seat",
+   its other ticks out of reach. Every tick and "Clear all" must be the thing under its own centre, on a desktop and his
+   iPhone's width alike. */
+for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as const) {
+  test(`[MSQ-S2-FILTER-CLIPPED] at ${name}: on a short page every Filter tick and "Clear all" can be pressed`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.fill('#accFind', 'zzqq')
+    await page.waitForSelector('#admUsers > #accNoMatch')
+    await page.locator('#accFilter').click()
+    await page.waitForSelector('#accFilterPanel')
+    const hidden = await page.evaluate(() => {
+      const out: string[] = []
+      for (const b of document.querySelectorAll<HTMLElement>('#accFilterPanel [data-ftick], #accFilterClear')) {
+        /* no scrollIntoView: inside the card's hiding frame it would scroll the card itself, which no person can do,
+           and so hide the fault (the first draft of this test passed on the cut-off panel) */
+        const r = b.getBoundingClientRect()
+        const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+        if (!at || !b.contains(at)) out.push(b.getAttribute('data-ftick') || b.id)
+      }
+      return out
+    })
+    expect(hidden).toEqual([])
+    /* and a press where the last tick is drawn lands on it: it lights (a mouse at its place, never Playwright's own
+       click, which would scroll the card to reach it) */
+    const last = page.locator('#accFilterPanel [data-ftick]').last()
+    const r = (await last.boundingBox())!
+    await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2)
+    await expect(last).toHaveAttribute('aria-pressed', 'true')
   })
 }

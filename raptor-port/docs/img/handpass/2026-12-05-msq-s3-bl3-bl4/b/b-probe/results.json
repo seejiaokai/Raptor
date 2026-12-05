@@ -1,0 +1,393 @@
+{
+ "lot": "b-probe",
+ "base": "http://localhost:4761",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T02:55:13.215Z",
+ "results": [
+  {
+   "id": "before-ad",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": false,
+    "badge": {
+     "t": "Saber · Admin",
+     "tag": "BUTTON"
+    },
+    "picked": "142",
+    "help": {
+     "page": "help",
+     "file": true,
+     "lead": [
+      "Spotted something wrong, or something that could work better? The schedulers see every report."
+     ],
+     "headings": [
+      "Help",
+      "Report a problem",
+      "Bug reports"
+     ],
+     "mine": null,
+     "admin": {
+      "count": "No reports yet.",
+      "rows": []
+     },
+     "sideScroll": 0,
+     "cats": [
+      "Schedule board",
+      "Inputs & calendar",
+      "Quals",
+      "Leave War",
+      "Warnings & checks",
+      "Display & layout",
+      "Speed & loading",
+      "Something else"
+     ],
+     "maxLength": 1000,
+     "boxValue": ""
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "before-ad9",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": false,
+    "badge": {
+     "t": "Kestrel · Admin",
+     "tag": "BUTTON"
+    },
+    "picked": null,
+    "help": {
+     "page": "help",
+     "file": true,
+     "lead": [
+      "Spotted something wrong, or something that could work better? The schedulers see every report."
+     ],
+     "headings": [
+      "Help",
+      "Report a problem"
+     ],
+     "mine": null,
+     "admin": null,
+     "sideScroll": 0,
+     "cats": [
+      "Schedule board",
+      "Inputs & calendar",
+      "Quals",
+      "Leave War",
+      "Warnings & checks",
+      "Display & layout",
+      "Speed & loading",
+      "Something else"
+     ],
+     "maxLength": 1000,
+     "boxValue": ""
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "before-ad2",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": false,
+    "badge": {
+     "t": "Hunter · Admin",
+     "tag": "BUTTON"
+    },
+    "picked": null,
+    "help": {
+     "page": "help",
+     "file": true,
+     "lead": [
+      "Spotted something wrong, or something that could work better? The schedulers see every report."
+     ],
+     "headings": [
+      "Help",
+      "Report a problem"
+     ],
+     "mine": null,
+     "admin": null,
+     "sideScroll": 0,
+     "cats": [
+      "Schedule board",
+      "Inputs & calendar",
+      "Quals",
+      "Leave War",
+      "Warnings & checks",
+      "Display & layout",
+      "Speed & loading",
+      "Something else"
+     ],
+     "maxLength": 1000,
+     "boxValue": ""
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "before-us",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": false,
+    "badge": {
+     "t": "Ranger · Member",
+     "tag": "SPAN"
+    },
+    "picked": null,
+    "help": {
+     "page": "help",
+     "file": true,
+     "lead": [
+      "Spotted something wrong, or something that could work better? The schedulers see every report."
+     ],
+     "headings": [
+      "Help",
+      "Report a problem"
+     ],
+     "mine": null,
+     "admin": null,
+     "sideScroll": 0,
+     "cats": [
+      "Schedule board",
+      "Inputs & calendar",
+      "Quals",
+      "Leave War",
+      "Warnings & checks",
+      "Display & layout",
+      "Speed & loading",
+      "Something else"
+     ],
+     "maxLength": 1000,
+     "boxValue": ""
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "before-us9",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": false,
+    "badge": {
+     "t": "Osprey · Member",
+     "tag": "SPAN"
+    },
+    "picked": null,
+    "help": {
+     "page": "help",
+     "file": true,
+     "lead": [
+      "Spotted something wrong, or something that could work better? The schedulers see every report."
+     ],
+     "headings": [
+      "Help",
+      "Report a problem"
+     ],
+     "mine": null,
+     "admin": null,
+     "sideScroll": 0,
+     "cats": [
+      "Schedule board",
+      "Inputs & calendar",
+      "Quals",
+      "Leave War",
+      "Warnings & checks",
+      "Display & layout",
+      "Speed & loading",
+      "Something else"
+     ],
+     "maxLength": 1000,
+     "boxValue": ""
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "osprey-file",
+   "verdict": "RECORD",
+   "saw": {
+    "f": {
+     "notes": [
+      "Report sent — thank you"
+     ],
+     "valueLen": 22,
+     "value": "probe: Osprey from 149"
+    },
+    "help": {
+     "page": "help",
+     "file": true,
+     "lead": [
+      "Spotted something wrong, or something that could work better? The schedulers see every report."
+     ],
+     "headings": [
+      "Help",
+      "Report a problem",
+      "Your reports"
+     ],
+     "mine": [
+      {
+       "id": "bmx9tkterz3dg7i",
+       "num": null,
+       "cat": "Schedule board",
+       "catTop": 431,
+       "isNew": false,
+       "when": "5/12 10:55",
+       "text": "probe: Osprey from 149",
+       "textLen": 22,
+       "left": 445,
+       "right": 1091,
+       "buttons": 0
+      }
+     ],
+     "admin": null,
+     "sideScroll": 0,
+     "cats": [
+      "Schedule board",
+      "Inputs & calendar",
+      "Quals",
+      "Leave War",
+      "Warnings & checks",
+      "Display & layout",
+      "Speed & loading",
+      "Something else"
+     ],
+     "maxLength": 1000,
+     "boxValue": ""
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "after-ad9",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": false,
+    "press": {
+     "sel": "#notifyBell",
+     "notes": [],
+     "page": "viewsched",
+     "listOpen": true
+    },
+    "help": {
+     "page": "viewsched",
+     "file": false,
+     "lead": [],
+     "headings": [],
+     "mine": null,
+     "admin": null,
+     "sideScroll": 0,
+     "cats": [],
+     "maxLength": null,
+     "boxValue": null
+    },
+    "litAfter": false
+   },
+   "pics": []
+  },
+  {
+   "id": "after-ad2",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": false,
+    "press": {
+     "sel": "#notifyBell",
+     "notes": [],
+     "page": "viewsched",
+     "listOpen": true
+    },
+    "help": {
+     "page": "viewsched",
+     "file": false,
+     "lead": [],
+     "headings": [],
+     "mine": null,
+     "admin": null,
+     "sideScroll": 0,
+     "cats": [],
+     "maxLength": null,
+     "boxValue": null
+    },
+    "litAfter": false
+   },
+   "pics": []
+  },
+  {
+   "id": "after-ad",
+   "verdict": "RECORD",
+   "saw": {
+    "lit": true,
+    "press": {
+     "sel": "#notifyBell",
+     "notes": [
+      "1 new bug report"
+     ],
+     "page": "help",
+     "listOpen": false
+    },
+    "help": {
+     "page": "help",
+     "file": true,
+     "lead": [
+      "Spotted something wrong, or something that could work better? The schedulers see every report."
+     ],
+     "headings": [
+      "Help",
+      "Report a problem",
+      "Bug reports"
+     ],
+     "mine": null,
+     "admin": {
+      "count": "1 report, newest first.",
+      "rows": [
+       {
+        "id": "bmx9tkterz3dg7i",
+        "num": {
+         "t": "149",
+         "color": "rgb(182, 192, 203)",
+         "bg": "rgba(255, 255, 255, 0.08)",
+         "left": 457,
+         "top": 488,
+         "right": 488
+        },
+        "cat": "Schedule board",
+        "catTop": 485,
+        "isNew": true,
+        "when": "5/12 10:55 · Osprey",
+        "text": "probe: Osprey from 149",
+        "textLen": 22,
+        "left": 445,
+        "right": 1091,
+        "buttons": 0
+       }
+      ]
+     },
+     "sideScroll": 0,
+     "cats": [
+      "Schedule board",
+      "Inputs & calendar",
+      "Quals",
+      "Leave War",
+      "Warnings & checks",
+      "Display & layout",
+      "Speed & loading",
+      "Something else"
+     ],
+     "maxLength": 1000,
+     "boxValue": ""
+    },
+    "litAfter": false
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

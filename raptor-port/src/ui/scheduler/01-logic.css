@@ -75,7 +75,9 @@ label.lgk span{flex:1;min-width:0}
 .lgdot{width:9px;height:9px;border-radius:50%;margin-top:5px;background:var(--ink-3)}
 .lgdot.hard{background:var(--hard)} .lgdot.adv{background:var(--adv)}
 .lgchk .lgwhy,.lgchk .lghow{grid-column:2;font-size:12px;line-height:1.5;color:var(--ink-2);min-width:0}
-.lgsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* words for a screen reader only: the Logic page's tier words, and a marked puck's or emptied place's amendment words
+   (.alsr — html.ts alSaid, his D3066) */
+.lgsr,.alsr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .lghow{margin-top:4px}
 .lghow summary{font-size:12px;font-weight:600;color:var(--accent);cursor:pointer;list-style:none;min-height:28px;display:flex;align-items:center;width:max-content}
 .lghow summary::-webkit-details-marker{display:none}

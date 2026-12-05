@@ -1,0 +1,499 @@
+{
+ "lot": "g1b-desk",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a283-dist-2002a7f94",
+ "at": "2026-12-05T03:20:46.431Z",
+ "results": [
+  {
+   "id": "setup (g1b): Hunter Plan of 149 + Scheduler tick; Sidewinder, Talisman, Wildcard (142) admins with Plan of 149 + Scheduler tick — Admin → Users and Quals",
+   "verdict": "RECORD",
+   "saw": {
+    "hunterPlan": [
+     "Saved"
+    ],
+    "Sidewinder-signin": [
+     "Sidewinder can sign in now"
+    ],
+    "Sidewinder-plan": [
+     "Saved"
+    ],
+    "Talisman-signin": [
+     "Talisman can sign in now"
+    ],
+    "Talisman-plan": [
+     "Saved"
+    ],
+    "Wildcard-signin": [
+     "Wildcard can sign in now"
+    ],
+    "Wildcard-plan": [
+     "Saved"
+    ],
+    "Hunter-tick": {
+     "before": false,
+     "after": true,
+     "saved": true
+    },
+    "Sidewinder-tick": {
+     "before": true,
+     "after": true,
+     "saved": true
+    },
+    "Talisman-tick": {
+     "before": false,
+     "after": true,
+     "saved": true
+    },
+    "Wildcard-tick": {
+     "before": false,
+     "after": true,
+     "saved": true
+    }
+   },
+   "pics": [
+    "01-setup-quals-ticks.png"
+   ]
+  },
+  {
+   "id": "W6 F-S8/A-S2 (desktop): CUR CK Merlin and three long outside names — every name with its number on one row (\"Sidewinder · 142\" never split), nothing pushed past the page, on the three screens",
+   "verdict": "PASS",
+   "saw": {
+    "closedBoxes": [
+     "Merlin",
+     "Sidewinder · 142",
+     "Talisman · 142",
+     "Wildcard · 142"
+    ],
+    "edit": {
+     "text": "SignedORIGCUR CKMerlinSKED CKSidewinder · 142PLANNEDTalisman · 142APPROVEDWildcard · 142",
+     "head": "Signed",
+     "chip": "ORIG",
+     "names": [
+      {
+       "role": "CUR CK",
+       "name": "Merlin",
+       "rows": 1,
+       "rects": [
+        [
+         743,
+         289,
+         32
+        ]
+       ],
+       "top": 290,
+       "left": 699,
+       "right": 775,
+       "color": "rgb(182, 192, 203)",
+       "bg": "rgba(0, 0, 0, 0)",
+       "ws": "nowrap"
+      },
+      {
+       "role": "SKED CK",
+       "name": "Sidewinder · 142",
+       "rows": 1,
+       "rects": [
+        [
+         836,
+         289,
+         80
+        ]
+       ],
+       "top": 290,
+       "left": 785,
+       "right": 916,
+       "color": "rgb(182, 192, 203)",
+       "bg": "rgba(0, 0, 0, 0)",
+       "ws": "nowrap"
+      },
+      {
+       "role": "PLANNED",
+       "name": "Talisman · 142",
+       "rows": 1,
+       "rects": [
+        [
+         980,
+         289,
+         68
+        ]
+       ],
+       "top": 290,
+       "left": 926,
+       "right": 1048,
+       "color": "rgb(182, 192, 203)",
+       "bg": "rgba(0, 0, 0, 0)",
+       "ws": "nowrap"
+      },
+      {
+       "role": "APPROVED",
+       "name": "Wildcard · 142",
+       "rows": 1,
+       "rects": [
+        [
+         643,
+         307,
+         69
+        ]
+       ],
+       "top": 308,
+       "left": 581,
+       "right": 712,
+       "color": "rgb(182, 192, 203)",
+       "bg": "rgba(0, 0, 0, 0)",
+       "ws": "nowrap"
+      }
+     ],
+     "box": {
+      "left": 566,
+      "top": 285,
+      "w": 550,
+      "h": 44,
+      "right": 1116
+     },
+     "docW": 1536,
+     "vw": 1536
+    },
+    "board": {
+     "text": "SignedORIGCUR CKMerlinSKED CKSidewinder · 142PLANNEDTalisman · 142APPROVEDWildcard · 142",
+     "head": "Signed",
+     "chip": "ORIG",
+     "names": [
+      {
+       "role": "CUR CK",
+       "name": "Merlin",
+       "rows": 1,
+       "rects": [
+        [
+         188,
+         126,
+         32
+        ]
+       ],
+       "top": 127,
+       "left": 144,
+       "right": 220,
+       "color": "rgb(182, 192, 203)",
+       "bg": "rgba(0, 0, 0, 0)",
+       "ws": "nowrap"
+      },
+      {
+       "role": "SKED CK",
+       "name": "Sidewinder · 142",
+       "rows": 1,
+       "rects": [
+        [
+         281,
+         126,
+         80
+        ]
+       ],
+       "top": 127,
+       "left": 230,
+       "right": 361,
+       "color": "rgb(182, 192, 203)",
+       "bg": "rgba(0, 0, 0, 0)",
+       "ws": "nowrap"
+      },
+      {
+       "role": "PLANNED",
+       "name": "Talisman · 142",
+       "rows": 1,
+       "rects": [
+        [
+         425,
+         126,
+         68
+        ]
+       ],
+       "top": 127,
+       "left": 371,
+       "right": 493,
+       "color": "rgb(182, 192, 203)",
+       "bg": "rgba(0, 0, 0, 0)",
+       "ws": "nowrap"
+      },
+      {
+       "role": "APPROVED",
+       "name": "Wildcard · 142",
+       "rows": 1,
+       "rects": [
+        [
+         565,
+         126,
+         69
+        ]
+       ],
+       "top": 127,
+       "left": 503,
+       "right": 634,
+       "color": "rgb(182, 192, 203)",
+       "bg": "rgba(0, 0, 0, 0)",
+       "ws": "nowrap"
+      }
+     ],
+     "box": {
+      "left": 26,
+      "top": 127,
+      "w": 608,
+      "h": 23,
+      "right": 634
+     },
+     "docW": 1536,
+     "vw": 1536
+    },
+    "view": {
+     "text": "SignedORIGCUR CKMerlinSKED CKSidewinder · 142PLANNEDTalisman · 142APPROVEDWildcard · 142",
+     "head": "Signed",
+     "chip": "ORIG",
+     "names": [
+      {
+       "role": "CUR CK",
+       "name": "Merlin",
+       "rows": 1,
+       "rects": [
+        [
+         198,
+         185,
+         32
+        ]
+       ],
+       "top": 186,
+       "left": 154,
+       "right": 230,
+       "color": "rgb(182, 192, 203)",
+       "bg": "rgba(0, 0, 0, 0)",
+       "ws": "nowrap"
+      },
+      {
+       "role": "SKED CK",
+       "name": "Sidewinder · 142",
+       "rows": 1,
+       "rects": [
+        [
+         291,
+         185,
+         80
+        ]
+       ],
+       "top": 186,
+       "left": 240,
+       "right": 371,
+       "color": "rgb(182, 192, 203)",
+       "bg": "rgba(0, 0, 0, 0)",
+       "ws": "nowrap"
+      },
+      {
+       "role": "PLANNED",
+       "name": "Talisman · 142",
+       "rows": 1,
+       "rects": [
+        [
+         435,
+         185,
+         68
+        ]
+       ],
+       "top": 186,
+       "left": 381,
+       "right": 503,
+       "color": "rgb(182, 192, 203)",
+       "bg": "rgba(0, 0, 0, 0)",
+       "ws": "nowrap"
+      },
+      {
+       "role": "APPROVED",
+       "name": "Wildcard · 142",
+       "rows": 1,
+       "rects": [
+        [
+         98,
+         203,
+         69
+        ]
+       ],
+       "top": 204,
+       "left": 36,
+       "right": 167,
+       "color": "rgb(182, 192, 203)",
+       "bg": "rgba(0, 0, 0, 0)",
+       "ws": "nowrap"
+      }
+     ],
+     "box": {
+      "left": 21,
+      "top": 181,
+      "w": 550,
+      "h": 44,
+      "right": 571
+     },
+     "docW": 1536,
+     "vw": 1536
+    }
+   },
+   "pics": [
+    "02-W6-fri-boxes-chosen.png",
+    "05-W6-fri-edit.png",
+    "06-W6-fri-edit-line.png",
+    "07-W6-fri-board.png",
+    "08-W6-fri-board-line.png",
+    "09-W6-fri-view.png",
+    "10-W6-fri-view-line.png"
+   ]
+  },
+  {
+   "id": "set-up (g1b): 149 Monday published by Saber for the phone lot",
+   "verdict": "RECORD",
+   "saw": {
+    "line": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "W7 F-S10: 142 Monday's lists as Kestrel sees them (Plan of 142, Scheduler tick)",
+   "verdict": "RECORD",
+   "saw": {
+    "picked": true,
+    "inView": "142",
+    "sked": [
+     "Anvil",
+     "Basher",
+     "Bolt",
+     "Cinch",
+     "Drifter",
+     "Echo",
+     "Forge",
+     "Hunter",
+     "Piston",
+     "Ranger",
+     "Reaper",
+     "Ridge",
+     "Saber",
+     "Sidewinder",
+     "Static",
+     "Talisman",
+     "Trident",
+     "Warden",
+     "Wildcard",
+     "Kestrel · 149"
+    ],
+    "plan": [
+     "Anvil",
+     "Basher",
+     "Bolt",
+     "Cinch",
+     "Drifter",
+     "Echo",
+     "Forge",
+     "Hunter",
+     "Piston",
+     "Ranger",
+     "Reaper",
+     "Ridge",
+     "Saber",
+     "Sidewinder",
+     "Static",
+     "Talisman",
+     "Trident",
+     "Warden",
+     "Wildcard",
+     "Kestrel · 149"
+    ],
+    "appr": [
+     "Anvil",
+     "Basher",
+     "Bolt",
+     "Cinch",
+     "Drifter",
+     "Echo",
+     "Forge",
+     "Hunter",
+     "Piston",
+     "Ranger",
+     "Reaper",
+     "Ridge",
+     "Saber",
+     "Sidewinder",
+     "Static",
+     "Talisman",
+     "Trident",
+     "Warden",
+     "Wildcard",
+     "Kestrel · 149"
+    ],
+    "curHasKestrel": false
+   },
+   "pics": []
+  },
+  {
+   "id": "W7 F-S10: on 142's Monday the SKED CK box and the Signed line read \"Kestrel · 149\"; Saber and Hunter (142's own) plain, on the three screens",
+   "verdict": "PASS",
+   "saw": {
+    "closedBoxes": [
+     "Ace",
+     "Kestrel · 149",
+     "Saber",
+     "Hunter"
+    ],
+    "edit": [
+     "Ace",
+     "Kestrel · 149",
+     "Saber",
+     "Hunter"
+    ],
+    "board": [
+     "Ace",
+     "Kestrel · 149",
+     "Saber",
+     "Hunter"
+    ],
+    "view": [
+     "Ace",
+     "Kestrel · 149",
+     "Saber",
+     "Hunter"
+    ]
+   },
+   "pics": [
+    "15-W7-FS10-142-mon-boxes.png",
+    "18-W7-FS10-142-mon-edit.png",
+    "19-W7-FS10-142-mon-edit-line.png",
+    "20-W7-FS10-142-mon-board.png",
+    "21-W7-FS10-142-mon-board-line.png",
+    "22-W7-FS10-142-mon-view.png",
+    "23-W7-FS10-142-mon-view-line.png"
+   ]
+  },
+  {
+   "id": "the world read back after a reload before it is copied for the phone",
+   "verdict": "RECORD",
+   "saw": {
+    "m142": [
+     "Ace",
+     "Kestrel · 149",
+     "Saber",
+     "Hunter"
+    ],
+    "m149": [
+     "Kestrel",
+     "Saber · 142",
+     "Saber · 142",
+     "Saber · 142"
+    ]
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

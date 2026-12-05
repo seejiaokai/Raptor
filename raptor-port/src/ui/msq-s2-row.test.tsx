@@ -40,7 +40,10 @@ vi.mock('../state/accounts', async importOriginal => {
 /* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
    folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
    stands in both, People first in the page's order (the U3 brief's decision 1) */
-const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
+/* (U5's Pass B1 — the orchestrator's answer D3: "From other squadrons" is a container of its own, between People and the
+   folds; a Plan or View holder of the page's squadron stands there and under his home's heading, the block first in the
+   page's order — so "wherever he stands" reads it too) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-others"], [data-testid="acc-folds"])'
 withThird()
 afterEach(() => cleanup())
 
@@ -265,6 +268,10 @@ describe('V4 — the line still saves, and reports its unsaved change', () => {
   })
 })
 
+/* (U6's fix round 3 — Astra 1, the host's settling of his D3101: his sign-in's name is part of his sign-in, and the admin's
+   own Undo counts as a change. The first two tests held the reading before it — the Undo of the rename under the open
+   short row, then the Save sent straight away; now that Save stops with the note, and the row opened again sends the
+   line alone, which is what they are here to hold.) */
 describe('V4b — the save sends the line alone, and judges the row again', () => {
   const renameUndoSave = async (who: 'saber' | 'hunter') => {
     signInAs(who)
@@ -285,8 +292,16 @@ describe('V4b — the save sends the line alone, and judges the row again', () =
     expect(u.ok, `the Undo went through${u.ok ? '' : ` — ${(u as any).reason}`}`).toBe(true)
     expect(accountById(ACCT.ranger)!.name, 'the rename taken back').toBe(was)
     expect(p.$('.acc-edit'), 'the row still open').not.toBeNull()
-    /* his 149 line changed, Save */
+    /* his 149 line changed, Save: his sign-in was renamed back under the open row — nothing sent, the note (D3101) */
     spy.calls.length = 0
+    const cs = String(P(PID.ranger).cs)
+    await p.pickLine('u149', 'none')
+    await p.press('#accEdSave')
+    expect(spy.calls, 'nothing sent').toEqual([])
+    expect(HOOKS.toast).toHaveBeenLastCalledWith(`${cs}’s row changed while it was open, so nothing was saved. Open it again.`, 'warn')
+    expect(p.$('.acc-edit'), 'the row closed').toBeNull()
+    /* opened again: his 149 line changed, Save */
+    await p.open(PID.ranger)
     await p.pickLine('u149', 'none')
     await p.press('#accEdSave')
     expect(spy.calls, 'one call of the door: one key, grants, holding one squadron').toEqual([[ACCT.ranger, { grants: { u149: 'none' } }]])

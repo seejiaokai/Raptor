@@ -1,8 +1,13 @@
 /* ADMIN → SQUADRONS — WHAT THE PAGE READS (batch 1's second half, plan §6 — P2, PG1, D2196, D2298, D2306, D2308, D2336;
    pictures b1-3, b1-4, b1-9, b1-10, p7). Pure reads, no screen: ui/SquadronsPanel.tsx draws what this answers.
 
-   - `squadronRows` — each squadron, his home first then by number (D2730 Q1), its place today and its people (the count Admin → Users' "People · N"
-     reads for that squadron — ui/userslist-model.ts, so the two never disagree): "Home base · 61 people";
+   - `squadronRows` — each squadron, his home first then by number (D2730 Q1), its place today and its people AS OF
+     TODAY (his D3100, 2 Dec 26 — U6 Pass E; D2328's rule): its live men, a man leaving counted until his posting-out
+     date, one arriving only from his post-in date (ui/usersfilter-model.ts countToday — the one rule, which Admin →
+     Users' other squadrons' headings read too, his D3128) — "Home base · 61 people"; with Heron's post-in to 149 still to
+     come, "Home base · 9 people" for 149, and 142's heading "149 · 9 people". Users' own "People · N" leaves out the men
+     under Outgoing as well (D3081), so the two differ while a man is leaving ("10 people" here, "People · 9" there —
+     pinned in msq-s2-u5-model.test.ts);
    - `placeRows` — each place, A to Z, its grey line the squadrons at it (today or from a later day — a move saved for
      tomorrow counts, as the time zone's door reads it: units-model.ts unitsAtPlace) then its time zone for today:
      "142 · 149 · Perth · GMT+8";
@@ -18,7 +23,7 @@ import { ACCOUNTS_LIST } from '../state/accounts'
 import { units, places, unitRows, placeOfOn, unitById, homeOn, firstAdminProblem } from '../state/units'
 import { gmtLabel, unitsAtPlace, validTz, squadronOrder } from '../state/units-model'
 import { myHomeOn, inSquadronOrder } from '../state/perms'
-import { usersListOf } from './userslist-model'
+import { countToday } from './usersfilter-model'
 
 /* the drawn faded example in the number box (b1-9), and the number the line names until one is typed */
 export const NUM_EXAMPLE = '150'
@@ -34,7 +39,7 @@ export interface SquadronRow { id: string; num: string; sub: string }
 export function squadronRows(iso: string): SquadronRow[] {
   /* (his home first, then by number — the one order, D2730 Q1) */
   return squadronOrder(units(), myHomeOn(iso), u => u.id, u => u.num).map(u => {
-    const n = usersListOf(u.id, iso, '').count
+    const n = countToday(u.id, iso)
     const place = placeOfOn(u.id, iso)
     return { id: u.id, num: u.num, sub: [place?.name, `${n} ${n === 1 ? 'person' : 'people'}`].filter(Boolean).join(' · ') }
   })

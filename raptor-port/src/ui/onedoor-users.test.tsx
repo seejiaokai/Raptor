@@ -91,13 +91,18 @@ describe('D309 / D310 — every person, one row, two dots', () => {
     expect($('.od-head .adm-sub').textContent).toBe(`People · ${roster.length}`)
   })
 
-  it('the search finds a callsign or a sign-in; the Archived group opens while it holds a match', async () => {
+  /* (re-pointed at U4 — his D3092–D3095 of 30 Nov 26, D3093 above all: while a search is typed the Archived fold shows
+     only when an archived man matches, open on him, and People, with no match, hides with its heading and its "Nobody
+     matches." (D2647). So "outlaw", which finds only Casper, archived, shows the Archived fold alone — no "Nobody
+     matches." anywhere, for something does match. U4's brief had held this test unchanged (F2); his answers reversed
+     that.) */
+  it('the search finds a callsign or a sign-in; the Archived group opens while it holds a match — and alone, People hidden, no "Nobody matches."', async () => {
     P('casper').archived = true; indexCallsigns()
     await users()
     await type($('#accFind') as HTMLInputElement, 'hex')
     expect($$('#accList [data-person]').map(r => r.dataset.person)).toEqual(['rocky'])
     await type($('#accFind') as HTMLInputElement, 'outlaw')
-    expect($('#accNoMatch').textContent).toBe('Nobody matches.')
+    expect({ nobody: $('#accNoMatch'), people: $('.od-head') }, 'People hidden, and no "Nobody matches.": the Archived fold matches').toEqual({ nobody: null, people: null })
     expect($('#accArchList [data-person="casper"]'), 'an archived match opens the group').toBeTruthy()
   })
 

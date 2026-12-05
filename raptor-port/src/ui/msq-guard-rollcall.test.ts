@@ -116,6 +116,7 @@ const NOT_A_WINDOW: Record<string, string> = {
   // ui/pops.ts — the one-shot hand-offs and the second half of a pair whose first half has its row
   INSIGHTS_ALL: 'Insights\' "show all" choice inside an open Insights — the insights row reads INSIGHTS',
   AIRRID: 'the Traffic window\'s wave id, set and cleared with AIRKEY — the airpop row reads AIRKEY',
+  AIRVER: 'the version the Traffic window was opened on ([TRAFFIC-FROZEN], main\'s D3141), set and cleared with AIRKEY by setAirKey — the airpop row reads AIRKEY',
   INPEDIT_REFOUND: 'a hand-off: the same record found again after a refused save — the Input rows read INPEDIT',
   OILASK: 'a one-shot hand-off: the OIL question to open as the editor mounts — consumed at once',
   OILOWN: 'set and cleared with OILASK — a hand-off, no window',
@@ -897,7 +898,7 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
   { file: 'state/store.ts', fn: 'enterSquadron', line: "enterSquadron(home, holdNow() === 'war', true)", why: 'the landing\'s second ask, after the Tracker\'s question (§4.5)' },
   { file: 'state/store.ts', fn: 'enterSquadron', line: "if (pageUnit('own', iso) !== ownWas) { enterSquadron(UNIT, false, true); markEntryTried() }", why: 'enterRoleView — the switch moving his own pages (rows 3–5)' },
   { file: 'state/store.ts', fn: 'switchRoleInForce', line: "if (!switchRoleInForce(toMember ? 'main' : 'admin')) return false", why: 'switchRoleBody — the view switch\'s body, behind switchRoleView and the raw switch (rows 3–5)' },
-  { file: 'ui/Shell.tsx', fn: 'switchRoleView', line: "onClick={() => { void switchRoleView({ from: 'bar' }) }}>{mineCs ? `${mineCs} · ` : ''}{admin ? 'Admin' : 'Member'}</button>", why: 'the role badge (row 3)' },
+  { file: 'ui/Shell.tsx', fn: 'switchRoleView', line: "onClick={() => { void switchRoleView({ from: 'bar' }) }}>{mineCs ? `${mineCs} · ` : ''}{roleWord}</button>", why: 'the role badge (row 3) — the same caller; its words read from roleWord since step BL3 ("View only" where he only views, D2628 C7, D2655 D10)' },
   { file: 'ui/Drawer.tsx', fn: 'switchRoleView', line: "onClick={() => { setDrawer(false); notify(); void switchRoleView({ from: 'drawer' }) }}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}", why: 'the ☰ menu\'s switch (row 4)' },
   { file: 'ui/InputWindow.tsx', fn: 'switchRoleView', line: 'onClick={() => { void switchRoleView(CHIP_SWITCH) }}>{chipAt.text}</button>', why: 'the Input window\'s own chip (row 5)' },
   { file: 'ui/SquadronMenu.tsx', fn: 'pickSquadron', line: "const pick = (u: string) => { setOpen(null); btn.current?.focus(); void pickSquadron(u, { from: 'bar' }) }", why: 'the bar\'s Schedules list (row 1)' },

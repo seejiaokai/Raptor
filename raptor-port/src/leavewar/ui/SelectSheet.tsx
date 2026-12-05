@@ -582,7 +582,7 @@ export function SelectSheet({
             </button>
           </div>
           {delArmed && (
-            <AskCard at={poBtn.current} testid="sel-po-delete-ask" label={`Delete ${who}?`} question={`Delete ${who}?`}
+            <AskCard at={poBtn.current} onCancel={() => setDelArmed(false)} testid="sel-po-delete-ask" label={`Delete ${who}?`} question={`Delete ${who}?`}
               sub={outcomeLine('delete', poDate, !!(hasAccount && hasAccount(sel.people[0])))}
               onEscape={() => setDelArmed(false)}>
               {/* the Leave War's dashed grey Delete (his D2732 Q4, D332) */}

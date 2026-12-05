@@ -59,6 +59,58 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
 #page-admin .od-top .od-findrow{flex:1 1 auto}
 #page-admin .od-top .od-find{flex:1 1 auto;margin-left:0}
 #page-admin .od-addbtn{flex:0 0 auto;height:36px;box-sizing:border-box;white-space:nowrap}
+/* THE TOP ROW'S WRAPPER (S2's step U6, Pass C1 — its brief's decision 6, as Pass 0 §8 answer 1 confirmed it): the search
+   row and, on a phone, the row of jumps under it; "+ Add a person" after it. At a desktop's width it is no box, so the
+   search, Filter and "+ Add a person" stay one row exactly as before (the phone's own rules, below). */
+#page-admin .od-topwrap{display:contents}
+/* THE PHONE'S ROW OF JUMPS (U6 Pass C1 — R4; his D2652 N13 f, g, D2730 Q2, D3302; the nav report §6; the drawings
+   j6-p-149, s2-08, s2-09, s2-11-p-375-*, card 70's c70-wrap-*): 8 under the search row, the app's filter chip 28 high,
+   6 apart, 2px each side (the nav report: at the chip's own side padding the four do not fit 328), the count after the
+   word, paler; lit, the chip's own "on" look (.fchip.on); grey where the search hides its group, 38% (as the desktop's
+   list). Its look is measured, never a screen width (ui/UsersJumps.tsx; usersfilter-model.ts phoneLook): equal shares;
+   each as wide as its words; no counts (the headings keep them); two rows of two — the counts back where every one fits
+   its half — and one to a row (his D3302). The measuring copy is hidden and clipped, so it never widens the page; it
+   stands inside the row, so every look's rule reaches the row's own buttons alone (`>`) — never the copy, which must
+   keep each jump at its own words' width with its count whatever the look (the first browser run of Pass C1 found the
+   copy squeezed to 6px by the equal look's rule). */
+#page-admin .od-jumps{display:flex;gap:6px;margin-top:8px;position:relative;min-width:0}
+#page-admin .od-jump{height:28px;padding:0 2px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;min-width:0}
+#page-admin .od-jump .od-jump-n{font-variant-numeric:tabular-nums;opacity:.6}
+#page-admin .od-jump.off{opacity:.38;cursor:default}
+#page-admin .od-jump:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#page-admin .od-jumps[data-look="equal"]>.od-jump{flex:1 1 0}
+#page-admin .od-jumps:is([data-look="words"],[data-look="bare"])>.od-jump{flex:0 0 auto}
+#page-admin .od-jumps[data-look^="two"]{display:grid;grid-template-columns:1fr 1fr}
+#page-admin .od-jumps[data-look^="one"]{display:grid;grid-template-columns:1fr}
+#page-admin .od-jumps:is([data-look="bare"],[data-look$="-bare"])>.od-jump>.od-jump-n{display:none}
+#page-admin .od-jumps>.od-jumps-probe{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;visibility:hidden;pointer-events:none;display:flex;gap:6px}
+#page-admin .od-jumps>.od-jumps-probe>.od-jump{flex:0 0 auto}
+/* "WAITING FOR ACCESS" STRAIGHT UNDER THE TOP ROW (S2's step U4 — the drawing s2-10-*-waiting, D1494, D1495; chat 198's
+   measure: its heading stood about 6px nearer the top row than drawn): 18 above it, which takes the top row's own 12
+   into it (the two margins meet), so 6 more. On the Waiting heading alone and only where it follows the top row — never
+   on .od-top, which would also move the Add form and whatever else stands first (F8); with the form open the form's own
+   rule stands above it, unchanged. The host's drawing check measures it, the Add form's place beside it. */
+#page-admin .od-top + #accWaitHead{margin-top:18px}
+/* …and the page's own "Nobody matches." where it stands straight under the top row (his D3004, 1 Dec 26 — U4's Q1: the
+   gap "Waiting for access" has, as the drawing s2-07 has it, not q2-recA's 12): the same 18, so either first line under
+   the top row stands at one gap; never the in-list line under People's column heads, never under the Add form's rule */
+#page-admin .od-top + #accNoMatch{margin-top:18px}
+/* …and whatever else stands first under it (his D3004, D3006 — "one gap for the page's first line, whichever line it
+   is"; S2's step U5, Pass B1 — the brief's R7, O6, Pass 0's item 28): "People · n" (a search typed, nobody waiting — it
+   stood at the top row's own 12) and "From other squadrons" (a search matching only a man of another squadron — People's
+   list, empty, drawn as nothing, stands between them) at the same 18; and the Archived fold where a search matches only
+   an archived man (the orchestrator's read of B1 — it stood at its own 12). Outgoing and Incoming (U5's Pass C) are the
+   same group piece (.od-grp), so the block's line holds for whichever of the three stands first. Never under the Add
+   form's rule. */
+#page-admin .od-top + .od-head,
+#page-admin .od-top + [data-testid="acc-groups"]:empty + .od-grp,
+#page-admin .od-top + [data-testid="acc-groups"]:empty + #accArchived{margin-top:18px}
+/* …and a squadron's heading (U5 fix round 1 — walkers E and P: a search matching only another squadron's man who holds
+   nothing of the page's squadron, "▾ 149 · 10 people" first, at the fold's own 12): the first fold of the folds' piece,
+   where nothing else stands between it and the top row — nothing of the page's own, so no rule B above it. The piece has
+   no padding or border, so the fold's margin is the piece's. Older than U5 (U4's search, which hides what does not
+   match). */
+#page-admin .od-top + [data-testid="acc-groups"]:empty + [data-testid="acc-folds"] > .od-arch:first-child{margin-top:18px}
 /* (the form under the top row takes only the page's own looks — .adm-sub's heading, .adm-2col's fields, .acc-note's
    note, and .acc-acts for Add person · Cancel, the opened row's pair, so the same size by the same rule: lesson 103) */
 /* …spaced as the drawing s1-add2-a draws it (D1494, D1495 — the presser's measures, 26 Nov 26): the heading and fields
@@ -75,15 +127,19 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
 #page-admin .od-fpanel{position:absolute;top:calc(100% + 6px);right:0;z-index:50;width:380px;box-sizing:border-box;
   background:var(--card,#1b2129);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px;display:grid;gap:10px;
   box-shadow:0 12px 32px rgba(0,0,0,.45)}
+/* [MSQ-S2-FILTER-CLIPPED] (D3004's walk, F1, 1 Dec 26): the Admin card hides what sticks out past it, for its round
+   corners (15-admin-help.css) — so on a short page ("Nobody matches." alone) it cut the open panel off after "Seat", its
+   ticks out of reach. While the panel is open the card lets it hang out below, as a menu does; closed, the card is as
+   before. The only thing that drops out of an Admin card (Squadrons and Data have none). */
+#page-admin .adm-pane:has(.od-fpanel){overflow:visible}
 #page-admin .od-fgrp{display:grid;gap:6px}
 #page-admin .od-fchips{display:flex;flex-wrap:wrap;gap:6px}
 #page-admin .od-ffoot{display:flex;justify-content:flex-end}
 #page-admin .adm-note.od-showing{margin:2px 0 8px}
 #page-admin .od-clear{background:none;border:none;padding:0;font:inherit;color:var(--accent,#3cc0e6);text-decoration:underline;cursor:pointer}
 #page-admin .od-clear:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
-/* a master admin's squadrons, each under its own heading ("142 · 61", "149 · 10" — D2270, picture nfc) */
-#page-admin .adm-sub.od-grphead{margin:6px 0 4px}
-#page-admin .adm-sub.od-grphead.next{margin:14px 0 4px}
+/* (a master admin's per-squadron headings, `.adm-sub.od-grphead`, went with the Squadron tick at U3 — his D2654 E8; their
+   rules, read by nothing since, removed at U5's Pass B1) */
 #page-admin .od-list{border-top:none}
 #page-admin .od-cols{display:flex;gap:6px 10px;align-items:center;padding:0 0 6px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600;border-bottom:1px solid var(--edge)}
 #page-admin .od-cols .od-grow{flex:1 1 0}
@@ -102,15 +158,33 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
    right-hand column wears the role badge (.od-rc); a short row has no such column, so the words are its only say of it.
    AND EVERY PIECE ONE SPACE FROM THE LAST, as the drawings: .acc-sub is a flex row with an 8px gap, and a piece's own
    leading space is dropped at the head of a flex item — "CAT IP", 8px, "· also plans 149", wider than the dot's other
-   side. Here the gap between pieces is none and each piece keeps its own space; the "you" tag keeps its 8px. */
+   side. Here the gap between pieces is none and each piece keeps its own space; the "you" tag keeps its 8px, and so does
+   the incoming tag an arriving man carries in his squadron's fold (U6 Pass E — his D3128), as on his own squadron's row. */
 #page-admin .acc-sub.od-ssub{column-gap:0}
 #page-admin .od-ssub .od-rw{display:inline;white-space:pre-wrap}
 #page-admin .od-ssub .od-plans{white-space:pre-wrap}
 #page-admin .od-ssub .acc-tag{margin-left:8px}
+#page-admin .od-ssub .od-po{margin-left:8px}
 #page-admin .od-po{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:1px 7px;border-radius:999px;background:rgba(229,168,59,.14);color:var(--adv)}
 #page-admin .od-arch{margin-top:12px}
 #page-admin .od-arch>.abtn{font-size:12px}
 #page-admin .od-arch .od-list{margin-top:8px}
+/* "FROM OTHER SQUADRONS" — A GROUP WITH A HEADING THAT FOLDS (S2's step U5, Pass B1 — the brief's R2, R7; built as chat
+   230's drawings built it, its REPORT §"The one drawing" and n191's draw-s2-lib.mjs build(), checked against s2-23 within
+   about 1px): the group 24px under what is above it; its heading the page's own (.adm-sub, as "People · 10") holding a
+   plain button at least 28 tall, the fold mark 12 wide with 6 after it, the heading 2px above its list (none when
+   folded); the empty line (and his D3085's "Nobody matches.") 6px under the heading; "View only" the squadron folds' pill,
+   12px under the named rows, 8px where no rows stand above it. Outgoing and Incoming (Pass C) are the same piece, so
+   they take the same, s2-23's look. */
+#page-admin .od-grp{margin-top:24px}
+#page-admin .od-grp>.adm-sub.od-ghead{margin:0 0 2px}
+#page-admin .od-grp>.adm-sub.od-ghead.od-shut{margin:0}
+#page-admin .od-fold{display:flex;align-items:center;width:100%;min-height:28px;padding:0;margin:0;background:none;border:0;cursor:pointer;
+  font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;text-align:left}
+#page-admin .od-fold:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+#page-admin .od-mk{font-size:12px;letter-spacing:0;width:12px;margin-right:6px;flex:0 0 auto;line-height:1}
+#page-admin .od-grp>.adm-note.od-gline{margin:6px 0 0}
+#page-admin .od-grp>:not(.od-list)+.od-arch{margin-top:8px}
 /* `.acc-row.od-row-on`: scheduler.css's `.acc-row` padding (8px 0) loads later at the same weight — without the second
    class the opened row widened by its margin while its boxes followed it past the pane's edge (the phone e2e, 27 Sep 26) */
 #page-admin .acc-row.od-row-on{background:var(--panel-2);margin:0 -10px;padding:8px 10px;border-radius:10px;border-bottom-color:transparent}
@@ -125,6 +199,11 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
    (both labels one height, so with no line the two looks are the same) */
 #page-admin .acc-sq-note.acc-role-note{margin:6px 0 0}
 #page-admin .adm-2col:has(> .mfield > .acc-role-note){align-items:flex-start}
+/* …AND THE SAME FOR THE LONG-NAME WARNING UNDER THE CALLSIGN/NAME BOX ("A callsign or name is at most 14 letters — use a
+   short form"), on "+ Add a person" and Give access's New person (U4's fix round 1 — walker E's finding 1; his layout
+   lesson 23b: a pair stands on one line, its heads level): lined up at the foot, the warning wrapping to two lines
+   dropped the Initials box beside it 34px; lined up at the head it hangs under its box and moves nothing beside it */
+#page-admin .adm-2col:has(> .mfield > .cs-long){align-items:flex-start}
 @media (max-width:820px){
   #page-admin .od-find{flex:1 1 100%;margin-left:0}
   /* the search and the Filter button one full-width row; the panel the row's width (picture nfb, phone) */
@@ -132,11 +211,43 @@ tr.back-hl > td.qname::after{box-shadow:inset 0 2px 0 #3cc6e6,inset 0 -2px 0 #3c
   #page-admin .od-findrow .od-find{flex:1 1 auto}
   #page-admin .od-fpanel{left:0;width:auto}
   #page-admin .od-head{flex-wrap:wrap}
-  /* the top row on a phone: the search and Filter one row, "+ Add a person" full width under them (drawing s2-10-p) */
-  #page-admin .od-top{flex-wrap:wrap}
-  #page-admin .od-top .od-findrow{flex:1 1 100%}
-  #page-admin .od-addbtn{flex:1 1 100%}
+  /* the top row on a phone: the search and Filter one row, "+ Add a person" full width under them (drawing s2-10-p).
+     U6 Pass C1 (decision 6, as Pass 0 §8 answer 1 confirmed it): the top row is no box here, so its wrapper — the search
+     row and the row of jumps — is laid out as the Users section's own child (Pass C2 pins it down the whole page). The
+     row's own layout goes with its box, so each piece is built again on the children, every figure as before (Pass 0
+     §3 T, measured): the button full width at its 36, 8 above it, 12 under the last of them — the Add form's −2 against
+     that 12 still 10, and the first line under the row still 18 (D3006: its 18 takes the 12 into it). */
+  #page-admin #accTop{display:contents}
+  #page-admin .od-topwrap{display:block}
+  #page-admin .od-addbtn{display:block;width:100%;margin:8px 0 12px}
+  #page-admin .od-topwrap:last-child{margin-bottom:12px}
+  /* THE PINNED ROWS (U6 Pass C2 — the brief's R8; his D2652 way A, D1518; Pass 0 §3 S and §8 answer 1; the drawings
+     j6-p-149 at rest, j6-p-mid stuck): the search row and the row of jumps stay under the top bar while the list scrolls —
+     the wrapper itself sticks, its parent the Users section that spans the whole page (the Admin card clips, never hides:
+     15-admin-help.css). Its box sticks 10 under the bar; its fill, the card's own colour edge to edge, reaches 16 above it
+     — the card body's own padding, so at rest it stops at the "‹ USERS" head and never covers it, and stuck it reaches 6
+     up under the bar, where a rounding gap at some zoom shows the card and never a row (D1505, D1519) — and 10 under it;
+     the hairline under that, only while stuck (the one watcher — ui/UsersJumps.tsx usePinnedTop). At rest nothing moves:
+     the fill stops at "+ Add a person" 8 under the jumps (10 while the Add form is open, the form's own 10), on the card's
+     own colour, so nothing changes to the eye. Stuck, the band under the bar is the wrapper + 21 (93 at its 72, as drawn),
+     and the root's pad counts it once (R5). */
+  #page-admin #accTop>.od-topwrap{position:sticky;top:calc(var(--topbar-h,0px) + 10px);z-index:40;background:var(--panel)}
+  #page-admin #accTop>.od-topwrap::before{content:'';position:absolute;z-index:-1;left:-16px;right:-16px;top:-16px;bottom:-10px;background:var(--panel)}
+  #page-admin #accTop:not([data-stuck])>.od-topwrap:not(:last-child)::before{bottom:-8px}
+  #page-admin #accTop[data-stuck]>.od-topwrap::after{content:'';position:absolute;left:-16px;right:-16px;bottom:-11px;height:1px;background:var(--edge)}
+  /* THE FILTER PANEL UNDER THE PINNED ROWS (R8; [MSQ-S2-FILTER-CLIPPED]): pinned, it no longer scrolls with the page, so it
+     is no taller than the room from its top — the bar + 10 + the search row's 36 + its 6 — to the foot of what he can see
+     (--od-vis, the keys up included: usePinnedTop), 8 clear, and scrolls inside itself: every tick and "Clear" in reach at
+     zoom 200% on the shortest phone (Pass 0 §3 F: 187 and 324px out of reach before). At rest, before the rows stick, the
+     panel's own measure holds it to the room under its own top (ui/UsersFilter.tsx — the coordinator's answer of 3 Dec 26:
+     never a panel whose foot only the page's scroll could bring into sight); this rule is the same room once stuck. */
+  #page-admin #accTop .od-fpanel{max-height:calc(var(--od-vis,100dvh) - var(--topbar-h,0px) - 60px);overflow-y:auto}
   #page-admin .od-rc{display:none}
   #page-admin .od-rw{display:inline}
   #page-admin .od-c{flex-basis:46px}
+}
+/* …AND ON A DESKTOP, WHERE THE TOP ROW IS PINNED TOO (his D3102 — 15-admin-help.css #accTop, Pass B): the same room, from
+   the panel's top when the row is stuck — the bar + 12 + 36 + 6 — to the foot of what he can see, 8 clear (U6 Pass C2) */
+@media (min-width:821px){
+  #page-admin #accTop .od-fpanel{max-height:calc(var(--od-vis,100dvh) - var(--topbar-h,0px) - 62px);overflow-y:auto}
 }

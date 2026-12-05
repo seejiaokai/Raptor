@@ -66,7 +66,10 @@ vi.mock('../state/accounts', async importOriginal => spy.on(await importOriginal
 /* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
    folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
    stands in both, People first in the page's order (the U3 brief's decision 1) */
-const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
+/* (U5's Pass B1 — the orchestrator's answer D3: "From other squadrons" is a container of its own, between People and the
+   folds; a Plan or View holder of the page's squadron stands there and under his home's heading, the block first in the
+   page's order — so "wherever he stands" reads it too) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-others"], [data-testid="acc-folds"])'
 withThird()
 let appPage: ReturnType<typeof render> | null = null
 afterEach(() => {
@@ -870,7 +873,10 @@ describe('§32 — a short row with a pick made, and the man can no longer be se
     expect(spy.calls, 'nothing sent').toEqual([])
     closedWithNote(p, PID.ranger)
   })
-  it('pin: NO pick made, and he is made a master admin under the open short row — nothing of the admin\'s is lost: the row follows ("Full access"), no note; Save closes it and sends nothing', async () => {
+  /* (RE-POINTED BY NAME — U6, HIS D3101: a Save stops with the note whenever another admin changed that man while the
+     row was open — a pick made or not. The row still follows the store with no note while it stands; its Save, which
+     sends nothing either way, now says the note. Was: "Save closes it and sends nothing", nothing said.) */
+  it('pin, re-pointed at U6 (D3101): NO pick made, and he is made a master admin under the open short row — nothing of the admin\'s is lost: the row follows ("Full access"), no note; Save sends nothing, closes it and says the note', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.find('Ranger')
@@ -879,10 +885,10 @@ describe('§32 — a short row with a pick made, and the man can no longer be se
     await redraw()
     expect(p.$('.acc-edit[data-short="1"] .acc-sq-home')?.textContent, 'the row follows the store').toBe('Full access')
     expect(anyRowNote()).toBe(0)
+    vi.mocked(HOOKS.toast).mockClear()
     await p.press('#accEdSave')
     expect(spy.calls).toEqual([])
-    expect(HOOKS.toast, 'nothing said').not.toHaveBeenCalled()
-    expect(p.noEditor()).toBe(true)
+    closedWithNote(p, PID.ranger)
   })
 })
 

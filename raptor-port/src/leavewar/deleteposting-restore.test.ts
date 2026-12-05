@@ -26,7 +26,7 @@ import { installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo } from '../undo'
 import { _resetTimeline } from '../undo/timeline'
 import {
-  changeAbsenceById, decideRequests, initStore as lwInitStore, lwHistInit, moveCells, placeApproved, recordsAt, setCell, setPeople, type DecideLine,
+  changeAbsenceById, decideRequests, initStore as lwInitStore, lwHistInit, moveCells, placeApproved, recordsAt, setCell, setPeople, setPostOut, type DecideLine,
 } from './state/store'
 import type { RequestRec } from './engine'
 import { setMemberTodayForTests } from './engine/opendates'
@@ -107,12 +107,14 @@ describe('Redo of a war approval after his posting out is set', () => {
   })
 
   /* HIS D1541: every other posting refuses nothing — Overseas Sqn, or no outcome chosen ("off the manpower, nothing else") —
-     so the live Approve takes the day and the Redo goes back */
-  it('an Overseas Sqn posting, or one with no outcome chosen, refuses nothing: the Redo goes back (D1541)', () => {
+     so the live Approve takes the day and the Redo goes back. (Since his D3164 no door makes a posting with no outcome:
+     that one is written with the war's store — a posting stored with no choice, practice data, D56) */
+  it('an Overseas Sqn posting, or one stored with no outcome chosen (practice data), refuses nothing: the Redo goes back (D1541)', () => {
     for (const outcome of ['overseas', 'none'] as const) {
       setCell('bane', AFTER, 'LL'); approve('bane', AFTER)
       expect(globalUndo().ok).toBe(true)
-      post(PO, outcome)
+      if (outcome === 'none') { expect(setPostOut('bane', PO, 'none'), 'stored with no choice (practice data)').toBe(true); raptorNotify() }
+      else post(PO, outcome)
       expect(globalRedo().ok, `${outcome}: the Redo goes back`).toBe(true)
       expect(warDays('bane'), outcome).toEqual(['Jul 20'])
       /* taken away for the next outcome: the posting undone, the approved leave deleted */

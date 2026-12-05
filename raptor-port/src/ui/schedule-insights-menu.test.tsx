@@ -108,3 +108,14 @@ it('open/close is local chrome: schedule, issued data, storage and history stay 
   for(let i=0;i<3;i++){await click('#viewSchedMore'); await click('#viewSchedMore')}
   expect(JSON.stringify([DAYS,SCHED,localStorage,HIST])).toBe(snapshot)
 })
+/* ── Held-by-tests cases (chat A279, 5 Dec 26, D3306 / D3307): each holds one claim of a rulings-page line whole; docs/held-by-tests.md names them ── */
+for (const [page,id] of [['viewsched','viewSched'],['editsched','editSched']] as const) {
+  it(`D558 — ${page}: the phone's More button is the ellipsis "⋯"`, async () => {
+    await change(() => setPage(page))
+    expect($(`#${id}More`)?.textContent, 'the button shows the ellipsis').toBe('⋯')
+  })
+}
+it('D558 — on a phone Edit Schedule still reaches dates through its calendar icon', async () => {
+  await change(() => setPage('editsched')); await click('#page-editsched .filt-cal')
+  expect($('#weekCal')?.hasAttribute('hidden'), 'the calendar opens from Edit Schedule').toBe(false)
+})

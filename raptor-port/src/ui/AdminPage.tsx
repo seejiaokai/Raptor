@@ -26,6 +26,7 @@ import { UNIT } from '../engine/unitview'
 import { waitingCount } from '../state/accounts'
 import { ADMINOPEN, clearAdminOpen } from '../state/view'
 import { UsersPanel } from './UsersPanel'
+import { useWide } from './UsersJumps'
 import { notify } from '../state/store'
 import { HOOKS } from '../engine/hooks'
 import { setTplEdit, setDayTplEdit, setWaveEdit } from './pops'
@@ -42,7 +43,10 @@ import { sqnNum } from './export'
 
 /* The rail is data-driven so a new settings category is one row here plus its
    panel below — nothing else in the layout moves. */
-const CATS = [
+/* (exported for its test: the column is drawn from this list, and the test counts the entries from it — S2's step U6,
+   its brief's decision 4) */
+// eslint-disable-next-line react-doctor/only-export-components -- the one list the column is drawn from, read by its test (U6 decision 4)
+export const CATS = [
   { id: 'users', label: 'Users', sub: 'Sign-in and roster', icon: <UsersIcon /> },
   /* the squadrons and their places, for every admin (batch 1's second half §6 — D2110, D2196; pictures b1-3, p7): its
      tile wears the map pin, never Users' people (one thing, one icon — D1134); "Places" its grey line until batch 2's
@@ -274,6 +278,16 @@ export function AdminPage() {
   /* a man to bring into view and ring on Users (a bell's posting line — [POSTOUT-RUN-NOTICE]): `seq` the tap, `on` while his
      row wears the just-added mark — its six seconds */
   const [ring, setRing] = useState<{ seq: number; pid: string; on: boolean; open?: true } | null>(null)
+  /* the Users entry's place for the list of jumps, handed down as state through a callback ref — a parent's ref is not yet
+     set when its child first draws (S2's step U6 — its brief's decision 2) */
+  const [jumpsAt, setJumpsAt] = useState<HTMLElement | null>(null)
+  /* DRAWN AGAIN AS THE WINDOW IS DRAWN ACROSS THE PAGE'S OWN BREAKPOINT (U6 fix round 2 — walker E's F-E2): whether a page
+     is on his screen is asked of the window's width at each draw (below), and nothing drew this page again when the width
+     alone changed — so the phone's first Admin screen, its window then drawn to a desktop's width, showed Users with its
+     list of jumps while the page still held "Users is not on his screen": no jump lit, none following the list, no pad
+     and no band on the root, so rows reached by Tab stood hidden under the stuck row. (And the other way: a desktop's
+     Users, the window drawn narrow, kept the pad and its watchers on the phone's first screen.) */
+  useWide()
   /* this category's page is on his screen: chosen, and on a phone drilled in */
   const onScreen = (c: string): boolean => cat === c && (drilled || !HOOKS.isPhone())
   const admin = isAdmin()
@@ -299,6 +313,7 @@ export function AdminPage() {
      poking, and the answer is a message, never the tools */
   if (!admin) return <div className="adm-deny" id="admDeny">Admin tools are for schedulers. Ask an admin to change users or templates.</div>
   const open = (id: string) => { setCat(id); setDrilled(true) }
+  const openUsers = () => open('users')
   const active = CATS.find(c => c.id === cat) || CATS[0]
   return (
     <div className="adm-inner">
@@ -307,17 +322,29 @@ export function AdminPage() {
             phone until a category is tapped ---- */}
         <nav className="adm-rail" aria-label="Admin categories">
           <h2>Admin</h2>
-          {CATS.map(c => (
-            <button key={c.id} type="button" className={'adm-cat' + (c.id === cat ? ' on' : '')}
-              aria-current={c.id === cat ? 'page' : undefined} onClick={() => open(c.id)}>
-              <span className="adm-cat-ic">{c.icon}</span>
-              <span className="adm-cat-tx">
-                <span className="adm-cat-l">{c.label}{c.id === 'users' && waiting > 0 && <span className="navbadge">{waiting}</span>}</span>
-                <span className="adm-cat-s">{c.id === 'users' && waiting > 0 ? `${waiting} waiting for access` : c.sub}</span>
-              </span>
-              <span className="adm-cat-chev" aria-hidden="true">›</span>
-            </button>
-          ))}
+          {CATS.map(c => {
+            const entry = (
+              <button key={c.id} type="button" className={'adm-cat' + (c.id === cat ? ' on' : '')}
+                aria-current={c.id === cat ? 'page' : undefined} onClick={() => open(c.id)}>
+                <span className="adm-cat-ic">{c.icon}</span>
+                <span className="adm-cat-tx">
+                  <span className="adm-cat-l">{c.label}{c.id === 'users' && waiting > 0 && <span className="navbadge">{waiting}</span>}</span>
+                  <span className="adm-cat-s">{c.id === 'users' && waiting > 0 ? `${waiting} waiting for access` : c.sub}</span>
+                </span>
+                <span className="adm-cat-chev" aria-hidden="true">›</span>
+              </button>
+            )
+            /* THE USERS ENTRY IN A CARD OF ITS OWN, ITS BUTTON THEN THE LIST OF JUMPS SIDE BY SIDE IN THE DOCUMENT — never a
+               button inside a button (S2's step U6, Pass B — its brief's decision 3; his D2652 way A, drawn s2-02-d-column):
+               the class `adm-cat`, `.on`, `aria-current` and the words stay on the button alone, so every reader that finds
+               the entry by them still presses the entry; the card draws the lit look once (15-admin-help.css). The list is
+               UsersPanel's, drawn into the empty place below through a portal (decision 2 — its view, never a copy), at a
+               desktop's width, on every Admin page (his D3104). On a phone the card is no box at all and the place is
+               empty. */
+            return c.id === 'users'
+              ? <div key={c.id} className={'adm-catcard' + (c.id === cat ? ' on' : '')}>{entry}<div className="adm-jumpslot" ref={setJumpsAt} /></div>
+              : entry
+          })}
         </nav>
         {/* ---- the content pane: the active category's page. The back arrow is
             phone-only (the rail is always in view on a wide screen) ---- */}
@@ -327,6 +354,12 @@ export function AdminPage() {
             <h3>{paneTitle(active)}</h3>
           </div>
           <div className="adm-pane-body">
+            {/* THE MARK AT THE HEAD OF THE OPEN PAGE (S2's step U6 — his D3102; Pass 0 §8 answer 1): 1px, taking no room,
+                standing where Admin → Users' top row stands at rest; read by one watcher, only while Users is on his
+                screen, that says when the row is stuck under the top bar, so its hairline shows only then
+                (ui/UsersJumps.tsx usePinnedTop). Here, not in Users' own section, whose first thing stays its top row
+                (msq-guard-g G3). */}
+            <div className="od-stuckmark" id="accStuckMark" aria-hidden="true" />
             {/* ---- Users — the accounts ([ACCOUNTS], D166 (1), D204, 26 Sep 26): who can
                 sign in, as which callsign, admin or member; the requests waiting (the
                 guest switch went with the guest view, D2239). Replaces the reference's Manage-users list, which drove
@@ -334,7 +367,10 @@ export function AdminPage() {
             <section className={'adm-panel' + (cat === 'users' ? ' on' : '')} id="admUsers">
               {/* `shown`: the waiting list is on his screen — Users chosen, and on a phone
                   drilled in (the category list alone does not count — D216, D227) */}
-              <UsersPanel shown={onScreen('users')} openNew={openNew} ring={ring} />
+              {/* (`jumpsAt` — the Users entry's empty place for the list of jumps; `openUsers` — a jump pressed while
+                  another Admin page is open opens Users, the run asked once Users is shown (his D3104). The list standing
+                  never makes Users count as on his screen: `shown` is unchanged — D216, D227) */}
+              <UsersPanel shown={onScreen('users')} openNew={openNew} ring={ring} jumpsAt={jumpsAt} openUsers={openUsers} />
             </section>
             {/* ---- Squadrons — each squadron and its place, the places and their time zones, "+ New squadron" for a
                 master admin (ui/SquadronsPanel.tsx) ---- */}

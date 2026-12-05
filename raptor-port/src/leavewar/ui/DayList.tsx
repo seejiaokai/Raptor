@@ -13,7 +13,7 @@ import { useEffect, useRef, useState, type ReactElement } from 'react'
 import { INPUTS, remarksShown, remarksTyped } from '../../engine/inputs'
 import { warInputs, type WarInput } from '../absences'
 import { canDecide, canEditRow, codeInWords, codeOf, displayCell, type Period, type Role } from '../engine'
-import { AM, FULL, offWar, PM, type Contrib, type DayView, type Win } from '../engine/dayview'
+import { AM, FULL, isLeaveCode, offWar, PM, portionOf, type Contrib, type DayView, type Win } from '../engine/dayview'
 import { creditWorthText } from '../engine/credit'
 import { creditGiver, type Half, type NoticeRec, type RequestRec } from '../engine/warrecs'
 import { ackReplacement, canBidOn, ownPendingOnClosedDay, changeAbsenceById, clearRecordById, decideRequestById, defaultAwardHalf, editAward, movableRecords, oilOnDay, recordsAt, setRequestWords, type OilShown } from '../state/store'
@@ -65,7 +65,13 @@ const nameOf = (code: string) => {
    hollow, refused struck), its half (the morning the top, the afternoon the bottom), the Inputs page's edge — and beside it
    only what the box does not say: its half, its state, and where an entry filed on the Inputs page is changed (D1328),
    never the kind's long description, which the Legend holds. */
-const placeOfWin = (w: Win): 'whole' | 'top' | 'bot' => (same(w, AM) ? 'top' : same(w, PM) ? 'bot' : 'whole')
+/* the half its window takes, as the grid's box reads it (`portionOf` — matrixrowparts.ts placeOf): a leave with set hours
+   inside one half is drawn in that half, where the two exact preset windows alone used to be (the fix round of pull
+   request 875, an old fault — Opus 6) */
+const placeOfWin = (w: Win): 'whole' | 'top' | 'bot' => { const p = portionOf(w); return p === 'am' ? 'top' : p === 'pm' ? 'bot' : 'whole' }
+/* A LEAVE'S TYPED HOURS (his D2968): across noon its `win` is the half its length makes it and `wins` the hours he typed —
+   what its line says and where it stands in the list; anything else, the one window it has */
+const typedOf = (c: Contrib): Win => (c.kind === 'absence' && isLeaveCode(c.code) && c.wins?.length === 1 ? c.wins[0]! : c.win)
 const fillOf = (c: Contrib): 'a' | 'w' | 'r' => (c.kind === 'request' ? (c.state === 'refused' ? 'r' : 'w') : 'a')
 const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1)
 /** "Morning · approved", "Pending", "09:00–12:00 · change it on the Inputs page" */
@@ -187,14 +193,19 @@ export function DayListSheet({
   /* …by the window's start, then the longer first (a whole day before a half that starts with it), then the code — none of
      which an action changes; the store's order (which ranks by kind and state) last. The fresh read's R3: with a tie on the
      start alone, a leave refused beside a half-day award dropped below it, and a quick second tap deleted the award. */
-  const ordered = view.all.map((c, i) => ({ c, i })).sort((a, b) => ((a.c.win?.[0] ?? 0) - (b.c.win?.[0] ?? 0))
-    || ((b.c.win?.[1] ?? 0) - (a.c.win?.[1] ?? 0)) || String(a.c.code).localeCompare(String(b.c.code)) || a.i - b.i).map(x => x.c)
+  /* (a leave by its TYPED hours — the fix round of pull request 875, Fable F3 / Opus 5 / Astra 2: by the half it counts in,
+     a leave of 09:00–13:00 stood above one of 08:00–09:00) */
+  const ordered = view.all.map((c, i) => ({ c, i, w: c.win ? typedOf(c) : undefined })).sort((a, b) => ((a.w?.[0] ?? 0) - (b.w?.[0] ?? 0))
+    || ((b.w?.[1] ?? 0) - (a.w?.[1] ?? 0)) || String(a.c.code).localeCompare(String(b.c.code)) || a.i - b.i).map(x => x.c)
   const lines = ordered.map(c => {
     const row0 = c.kind === 'absence' ? inputRows().find(r => String(r.iid) === c.id) : null
     /* PRINTED AS FILED (the absence-record re-test, W1-F4, 26 Sep 26): N1 starts a window filed at exactly 12:00 at
        12:01, so it cannot touch the morning — the minute decides the HALF, it is not what the man filed, and this list
        read "12:01–14:00" where the Inputs page says 12:00. The input's own stored start puts the minute back. */
-    const shownWin: Win = row0 && row0.allday === false && row0.s === 720 && c.win[0] === 721 ? [720, c.win[1]] : c.win
+    /* A LEAVE WITH SET HOURS STILL SAYS ITS HOURS (his D2968): across noon its box is the half its length makes it
+       (`c.win`), and the words beside it stay the hours he typed (`wins`), as they read before — never only "AM" */
+    const typed: Win = typedOf(c)
+    const shownWin: Win = row0 && row0.allday === false && row0.s === 720 && typed[0] === 721 ? [720, typed[1]] : typed
     const part = partOf(shownWin)
     if (c.kind === 'absence') {
       const row = row0

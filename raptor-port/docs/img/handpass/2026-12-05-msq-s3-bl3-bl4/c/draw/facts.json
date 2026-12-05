@@ -1,0 +1,358 @@
+{
+ "e8-d-badge-r": {
+  "clip": {
+   "x": 1064,
+   "y": 0,
+   "width": 466,
+   "height": 74
+  },
+  "rects": [
+   {
+    "x": 1358,
+    "y": 13,
+    "w": 158,
+    "h": 30
+   },
+   {
+    "x": 1078,
+    "y": 4,
+    "w": 10,
+    "h": 56
+   }
+  ],
+  "badge": {
+   "shown": true,
+   "words": "Hunter · View only",
+   "tag": "SPAN",
+   "cls": "abtn rolechip viewonly",
+   "tabIndex": -1,
+   "focusable": false,
+   "cursor": "pointer",
+   "color": "rgb(182, 192, 203)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "rgba(0, 0, 0, 0) 1px",
+   "title": "Signed in as Hunter",
+   "box": {
+    "x": 1358,
+    "y": 13,
+    "w": 158,
+    "h": 30
+   }
+  },
+  "font": {
+   "tag": "SPAN",
+   "family": "\"Inter Tight\", system-ui, sans-serif",
+   "size": "12px",
+   "weight": "600",
+   "spacing": "0.72px",
+   "pad": "6px 12px",
+   "color": "rgb(182, 192, 203)",
+   "width": 158
+  }
+ },
+ "e8b-d-badge-149": {
+  "clip": {
+   "x": 966,
+   "y": 0,
+   "width": 564,
+   "height": 74
+  },
+  "rects": [
+   {
+    "x": 1380,
+    "y": 14,
+    "w": 136,
+    "h": 28
+   },
+   {
+    "x": 980,
+    "y": 0,
+    "w": 10,
+    "h": 60
+   }
+  ],
+  "badge": {
+   "shown": true,
+   "words": "Hunter · Admin",
+   "tag": "BUTTON",
+   "cls": "abtn rolechip tgl admin",
+   "tabIndex": 0,
+   "focusable": true,
+   "cursor": "pointer",
+   "color": "rgb(59, 198, 232)",
+   "bg": "rgb(26, 31, 38)",
+   "border": "rgba(59, 198, 232, 0.5) 1px",
+   "title": "Switch to the member view",
+   "box": {
+    "x": 1380,
+    "y": 14,
+    "w": 136,
+    "h": 28
+   }
+  },
+  "font": {
+   "tag": "BUTTON",
+   "family": "\"Inter Tight\", sans-serif",
+   "size": "12px",
+   "weight": "600",
+   "spacing": "0.72px",
+   "pad": "6px 12px",
+   "color": "rgb(59, 198, 232)",
+   "width": 136
+  }
+ },
+ "e8-p-menu-r": {
+  "clip": {
+   "x": 2,
+   "y": 174,
+   "width": 335,
+   "height": 96
+  },
+  "rects": [
+   {
+    "x": 16,
+    "y": 188,
+    "w": 307,
+    "h": 68
+   }
+  ],
+  "acct": {
+   "line": "Signed in as Hunter · View only",
+   "lineColor": "rgb(138, 150, 163)",
+   "nameBold": false,
+   "switchBtn": null,
+   "buttons": [
+    "Logout"
+   ],
+   "sqnLine": "150 · View only",
+   "pages": [
+    "viewsched",
+    "help"
+   ]
+  }
+ },
+ "e11b-d-chosen": {
+  "clip": {
+   "x": 0,
+   "y": 309,
+   "width": 706,
+   "height": 67
+  },
+  "rects": [
+   {
+    "x": 277,
+    "y": 323,
+    "w": 115,
+    "h": 39
+   },
+   {
+    "x": -23,
+    "y": 323,
+    "w": 715,
+    "h": 39
+   }
+  ],
+  "state": {
+   "day": "0",
+   "offered": [
+    "— name —",
+    "Kestrel",
+    "Hunter · 142",
+    "Saber · 142"
+   ],
+   "picked": "— name —",
+   "head": null,
+   "chose": true,
+   "oilListOpened": false,
+   "closedBox": {
+    "v": "Hunter · 142",
+    "cls": "sgn on sch"
+   }
+  }
+ },
+ "m6-p-plannedby-chosen": {
+  "clip": {
+   "x": 0,
+   "y": 210,
+   "width": 402,
+   "height": 168
+  },
+  "rects": [
+   {
+    "x": 20,
+    "y": 284,
+    "w": 338,
+    "h": 20
+   },
+   {
+    "x": 0,
+    "y": 224,
+    "w": 402,
+    "h": 140
+   }
+  ],
+  "state": {
+   "day": "0",
+   "offered": [
+    "— name —",
+    "Kestrel",
+    "Hunter · 142",
+    "Saber · 142"
+   ],
+   "picked": "— name —",
+   "head": null,
+   "chose": true,
+   "oilListOpened": false,
+   "closedBox": {
+    "v": "Hunter · 142",
+    "cls": "sgn on sch"
+   }
+  }
+ },
+ "t4-desk-edit-drawn": {
+  "clip": [
+   20,
+   212,
+   572,
+   318
+  ],
+  "state": {
+   "signed": [
+    [
+     "cur",
+     "Kestrel",
+     true
+    ],
+    [
+     "sked",
+     "Kestrel",
+     true
+    ],
+    [
+     "plan",
+     "Saber · 142",
+     true
+    ],
+    [
+     "appr",
+     "Kestrel",
+     true
+    ]
+   ],
+   "line": [
+    "SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDSaber · 142APPROVEDKestrel"
+   ],
+   "at": {
+    "line": {
+     "x": 21,
+     "y": 285,
+     "w": 550,
+     "h": 27
+    },
+    "names": [
+     {
+      "t": "CUR CKKestrel",
+      "x": 154,
+      "y": 290,
+      "w": 78,
+      "h": 14
+     },
+     {
+      "t": "SKED CKKestrel",
+      "x": 242,
+      "y": 290,
+      "w": 84,
+      "h": 14
+     },
+     {
+      "t": "PLANNEDSaber · 142",
+      "x": 336,
+      "y": 290,
+      "w": 107,
+      "h": 14
+     },
+     {
+      "t": "APPROVEDKestrel",
+      "x": 453,
+      "y": 290,
+      "w": 95,
+      "h": 14
+     }
+    ]
+   }
+  }
+ },
+ "t2-phone-view-drawn": {
+  "clip": [
+   0,
+   120,
+   402,
+   250
+  ],
+  "state": {
+   "signed": [
+    [
+     "cur",
+     "Kestrel",
+     true
+    ],
+    [
+     "sked",
+     "Kestrel",
+     true
+    ],
+    [
+     "plan",
+     "Saber · 142",
+     true
+    ],
+    [
+     "appr",
+     "Kestrel",
+     true
+    ]
+   ],
+   "line": [
+    "SignedORIGCUR CKKestrelSKED CKKestrelPLANNEDSaber · 142APPROVEDKestrel"
+   ],
+   "at": {
+    "line": {
+     "x": 1,
+     "y": 210,
+     "w": 376,
+     "h": 27
+    },
+    "names": [
+     {
+      "t": "CUR CKKestrel",
+      "x": 128,
+      "y": 215,
+      "w": 37,
+      "h": 14
+     },
+     {
+      "t": "SKED CKKestrel",
+      "x": 172,
+      "y": 215,
+      "w": 37,
+      "h": 14
+     },
+     {
+      "t": "PLANNEDSaber · 142",
+      "x": 216,
+      "y": 215,
+      "w": 58,
+      "h": 14
+     },
+     {
+      "t": "APPROVEDKestrel",
+      "x": 281,
+      "y": 215,
+      "w": 37,
+      "h": 14
+     }
+    ]
+   }
+  }
+ }
+}

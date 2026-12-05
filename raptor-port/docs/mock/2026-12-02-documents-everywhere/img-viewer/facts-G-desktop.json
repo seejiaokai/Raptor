@@ -1,0 +1,14 @@
+{
+ "pics": [
+  "v-G-A-desktop.png",
+  "v-G-B-desktop.png",
+  "v-G-C-desktop.png"
+ ],
+ "notes": [
+  "pucks-desktop: {\"psy\":\"<span class=\\\"puck r sm\\\" data-person=\\\"psy\\\" title=\\\"Cutter · C · ops wingman\\\"><span class=\\\"nm\\\">Cutter</span><span class=\\\"role q-c\\\">C</span></span>\",\"bane\":\"<span class=\\\"puck sm\\\" data-person=\\\"bane\\\" title=\\\"Ranger · IP · instructor pilot · SXO · Conflict (two events at once)\\\"><span class=\\\"nm\\\">Ranger</span><span class=\"}",
+  "G-A-desktop: {\"w\":85,\"h\":28,\"rows\":[],\"mid\":0,\"prevX\":212,\"nextX\":423,\"nextY\":652}",
+  "G-B-desktop: {\"w\":85,\"h\":28,\"rows\":[],\"mid\":0,\"prevX\":212,\"nextX\":423,\"nextY\":652}",
+  "G-C-desktop: {\"w\":85,\"h\":28,\"rows\":[],\"mid\":-768,\"prevX\":-408,\"nextX\":-408,\"nextY\":-115}"
+ ],
+ "errs": []
+}

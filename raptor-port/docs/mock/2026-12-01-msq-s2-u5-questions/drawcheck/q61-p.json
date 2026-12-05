@@ -1,0 +1,571 @@
+{
+ "state": "q61-p",
+ "drawing": {
+  "script": "docs/mock/2026-12-01-msq-s2-u5-questions/u5-draw-d3081.mjs",
+  "shot": "q61-rec1-p"
+ },
+ "recorded": "2026-12-01T16:28:04.016Z",
+ "drawnOn": "chat 230's build, bundle index-yuCbIPaE.js (1 Dec 26)",
+ "checkout": "3a53fdeb5",
+ "viewport": {
+  "w": 402,
+  "h": 874
+ },
+ "dpr": 3,
+ "scroll": {
+  "x": 0,
+  "y": 0
+ },
+ "parts": {
+  "section": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 135,
+    "w": 328,
+    "h": 192
+   },
+   "ink": {
+    "x": 37,
+    "y": 146,
+    "w": 315,
+    "h": 171
+   },
+   "text": "Filter + Add a person ▾ Outgoing · 3 Raven no sign-in · WSO · CAT B posting out 4 Jan · Overseas Sqn",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "section.adm-panel.on"
+  },
+  "top-row": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 135,
+    "w": 328,
+    "h": 80
+   },
+   "ink": {
+    "x": 157.5,
+    "y": 146,
+    "w": 194.5,
+    "h": 58
+   },
+   "text": "Filter + Add a person",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.od-top"
+  },
+  "search-words": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 69,
+    "y": 144.5,
+    "w": 199.7,
+    "h": 17
+   },
+   "ink": {
+    "x": 70,
+    "y": 145.2,
+    "w": 23.1,
+    "h": 15.6
+   },
+   "text": "Rav ",
+   "typed": true,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "normal"
+   },
+   "tag": "input"
+  },
+  "filter": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 287.7,
+    "y": 135,
+    "w": 77.3,
+    "h": 36
+   },
+   "ink": {
+    "x": 322.7,
+    "y": 146,
+    "w": 29.3,
+    "h": 14
+   },
+   "text": "Filter",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn.od-fbtn"
+  },
+  "add-btn": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 179,
+    "w": 328,
+    "h": 36
+   },
+   "ink": {
+    "x": 157.5,
+    "y": 190,
+    "w": 87,
+    "h": 14
+   },
+   "text": "+ Add a person",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgb(26, 31, 38)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)",
+     "1px solid rgb(42, 49, 58)"
+    ],
+    "corners": [
+     "9px",
+     "9px",
+     "9px",
+     "9px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "center",
+    "justify": "normal",
+    "font": "600 12px",
+    "spacing": "normal"
+   },
+   "tag": "button.abtn.od-addbtn"
+  },
+  "out-group": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 233,
+    "w": 328,
+    "h": 94
+   },
+   "ink": {
+    "x": 37,
+    "y": 238.5,
+    "w": 201.7,
+    "h": 78.5
+   },
+   "text": "▾ Outgoing · 3 Raven no sign-in · WSO · CAT B posting out 4 Jan · Overseas Sqn",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div"
+  },
+  "out-head": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 233,
+    "w": 328,
+    "h": 28
+   },
+   "ink": {
+    "x": 37,
+    "y": 238.5,
+    "w": 116.9,
+    "h": 17
+   },
+   "text": "▾ Outgoing · 3",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "start",
+    "justify": "normal",
+    "font": "800 10.5px",
+    "spacing": "1.47px"
+   },
+   "tag": "h4.adm-sub"
+  },
+  "out-mark": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 241,
+    "w": 12,
+    "h": 12
+   },
+   "ink": {
+    "x": 37,
+    "y": 238.5,
+    "w": 10.3,
+    "h": 17
+   },
+   "text": "▾",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)",
+     "0px none rgb(182, 192, 203)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(182, 192, 203)",
+    "align": "left",
+    "justify": "normal",
+    "font": "800 12px",
+    "spacing": "normal"
+   },
+   "tag": "span"
+  },
+  "out-list": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 263,
+    "w": 328,
+    "h": 64
+   },
+   "ink": {
+    "x": 37,
+    "y": 272,
+    "w": 201.7,
+    "h": 45
+   },
+   "text": "Raven no sign-in · WSO · CAT B posting out 4 Jan · Overseas Sqn",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.acc-list.od-list"
+  },
+  "out-Raven": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 264,
+    "w": 328,
+    "h": 63
+   },
+   "ink": {
+    "x": 37,
+    "y": 272,
+    "w": 201.7,
+    "h": 45
+   },
+   "text": "Raven no sign-in · WSO · CAT B posting out 4 Jan · Overseas Sqn",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "1px solid rgb(42, 49, 58)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "start",
+    "justify": "normal",
+    "font": "400 13px",
+    "spacing": "-0.065px"
+   },
+   "tag": "div.acc-row.od-row"
+  },
+  "out-Raven-name": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 272,
+    "w": 216,
+    "h": 15
+   },
+   "ink": {
+    "x": 37,
+    "y": 272,
+    "w": 39,
+    "h": 15
+   },
+   "text": "Raven",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)",
+     "0px none rgb(241, 244, 247)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(241, 244, 247)",
+    "align": "left",
+    "justify": "normal",
+    "font": "600 13px",
+    "spacing": "normal"
+   },
+   "tag": "span.acc-name"
+  },
+  "out-Raven-sub": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 289,
+    "w": 216,
+    "h": 29
+   },
+   "ink": {
+    "x": 37,
+    "y": 289,
+    "w": 201.7,
+    "h": 28
+   },
+   "text": "no sign-in · WSO · CAT B posting out 4 Jan · Overseas Sqn",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(0, 0, 0, 0)",
+    "image": "",
+    "edge": [
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)",
+     "0px none rgb(138, 150, 163)"
+    ],
+    "corners": [
+     "0px",
+     "0px",
+     "0px",
+     "0px"
+    ],
+    "shadow": "none",
+    "color": "rgb(138, 150, 163)",
+    "align": "left",
+    "justify": "normal",
+    "font": "400 11.5px",
+    "spacing": "normal"
+   },
+   "tag": "span.acc-sub"
+  },
+  "out-Raven-tag": {
+   "found": true,
+   "count": 1,
+   "box": {
+    "x": 37,
+    "y": 305,
+    "w": 208.7,
+    "h": 13
+   },
+   "ink": {
+    "x": 44,
+    "y": 306,
+    "w": 194.7,
+    "h": 11
+   },
+   "text": "posting out 4 Jan · Overseas Sqn",
+   "typed": false,
+   "marked": false,
+   "look": {
+    "fill": "rgba(229, 168, 59, 0.14)",
+    "image": "",
+    "edge": [
+     "0px none rgb(229, 168, 59)",
+     "0px none rgb(229, 168, 59)",
+     "0px none rgb(229, 168, 59)",
+     "0px none rgb(229, 168, 59)"
+    ],
+    "corners": [
+     "999px",
+     "999px",
+     "999px",
+     "999px"
+    ],
+    "shadow": "none",
+    "color": "rgb(229, 168, 59)",
+    "align": "left",
+    "justify": "normal",
+    "font": "700 9.5px",
+    "spacing": "0.475px"
+   },
+   "tag": "span.od-po"
+  }
+ },
+ "approved": {
+  "picture": "q61-rec1-p.png",
+  "identical": true
+ }
+}

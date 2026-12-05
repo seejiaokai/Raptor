@@ -53,7 +53,10 @@ import { toast as realToast, toastBatch, clearToast } from './toast'
 /* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
    folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
    stands in both, People first in the page's order (the U3 brief's decision 1) */
-const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
+/* (U5's Pass B1 — the orchestrator's answer D3: "From other squadrons" is a container of its own, between People and the
+   folds; a Plan or View holder of the page's squadron stands there and under his home's heading, the block first in the
+   page's order — so "wherever he stands" reads it too) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-others"], [data-testid="acc-folds"])'
 withThird()
 
 afterEach(() => {
@@ -124,29 +127,37 @@ describe('§60 — a press after the man left the page\'s list by another admin\
      in it (a regrouping drops nothing). Seen so — his line now None beside the View picked, marked not saved — a Save
      then sends the pick: [MSQ-S2-U1-READS-LEFT] (f), named for the security reader, as built. (The press on the screen
      still showing him on People, nothing redrawn, stays refused — security proof 2 above and Astra 1 below, unchanged:
-     UsersPanel's listedNow asks the open row's place too.) */
-  it('control, re-pointed at U3: a draw comes before the press — the row is carried under 142, open, the pick in it, no note; its Save then gives View — [MSQ-S2-U1-READS-LEFT] (f)', async () => {
+     UsersPanel's listedNow asks the open row's place too.)
+     RE-POINTED BY NAME — U6, HIS D3101 (2 Dec 26, card 66: [MSQ-S2-U1-READS-LEFT] (f) answered): a Save stops with the
+     note whenever another admin changed that man while the row was open, whatever was pressed between. The draw still
+     carries the row under 142, open, the pick in it, no note (R8, unchanged); its Save is now refused — nothing written,
+     the note. Was: "its Save then gives View". */
+  it('control, re-pointed at U6 (D3101): a draw comes before the press — the row is carried under 142, open, the pick in it, no note; its Save is refused, nothing written, the note (was at U3: gave View — [MSQ-S2-U1-READS-LEFT] (f))', async () => {
     const { $ } = await saberOnHuntersShortRow()
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { notify() })
     expect($('[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-edit[data-short="1"]')?.getAttribute('data-unsaved'), 'carried under 142, his pick marked').toBe('true')
+    expect(notes('Hunter'), 'no note on the carry').toBe(0)
     await act(async () => { fireEvent.click($('#accEdSave')!) })
     reload()
     expect({ open: !!$('.acc-edit[data-short="1"]'), saved: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') })
-      .toEqual({ open: false, saved: 'view', note: 0 })
+      .toEqual({ open: false, saved: null, note: 1 })
   })
-  /* (re-pointed at U3, as the control above: the line press on the screen still standing asks the page to draw again
-     (`listed` — his place changed), so nothing is picked by it; that draw carries the row under 142 with the pick it held,
-     and its Save gives it — (f)) */
-  it('pin, re-pointed at U3: a line pressed on the screen still standing picks nothing — the draw it asks carries the row under 142 with its earlier pick, no note; its Save gives View — [MSQ-S2-U1-READS-LEFT] (f)', async () => {
+  /* (re-pointed at U3, as the control above: the line press on the screen still standing asked the page to draw again
+     (`listed` — his place changed), so nothing was picked by it; that draw carried the row under 142 with the pick it
+     held, and its Save gave it — (f).
+     RE-POINTED BY NAME AT U5'S PASS B1 — the orchestrator's read of B1, 1 Dec 26, his answer D5's one rule: a press the page
+     refuses because the man's standing changed unseen is refused with the note, nothing written — the line press now by
+     the same path as security proof 2's Save above (closeFound): the row closes, the note, nothing given. A pin flipped,
+     named for him: the press refused on the screen still standing no longer leads, through a silent carry, to a Save that
+     gives the earlier pick; (f) is still reached only by the control above, a draw coming first.) */
+  it('pin, re-pointed at U5 B1: a line pressed on the screen still standing is refused — the row closes with the note, nothing written (was at U3: carried under 142 silently, its Save gave View — [MSQ-S2-U1-READS-LEFT] (f))', async () => {
     const { $ } = await saberOnHuntersShortRow()
     vi.mocked(HOOKS.toast).mockClear()
     await act(async () => { fireEvent.click($('.acc-edit[data-short="1"] [data-line="none"]')!) })
-    expect($('[data-testid="acc-folds"] .acc-list[data-unit="u142"] .acc-edit [aria-pressed="true"]')?.getAttribute('data-line'), 'the earlier pick, not the press').toBe('view')
-    await act(async () => { fireEvent.click($('#accEdSave')!) })
     reload()
     expect({ open: !!$('.acc-edit[data-short="1"]'), saved: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') })
-      .toEqual({ open: false, saved: 'view', note: 0 })
+      .toEqual({ open: false, saved: null, note: 1 })
   })
   /* proof 2b (no master needed): Kestrel, Role "Member" ticked, finds Ranger and picks None; Saber makes Ranger an admin
      (the tick no longer keeps him) */
@@ -269,10 +280,16 @@ describe('§60 — a press after the man left the page\'s list by another admin\
    only the open row's PLACE. Opened under the heading, the place never moves when his Plan goes, so that copy's Save
    wrote. Now the page also holds whether the screen showed him on People (PageAt's `people`), whichever row was pressed.
    Each "under his home's heading" case seen failing first on U3 as built; each "control" held before and holds now. */
+/* (RE-POINTED BY NAME AT U5'S PASS B1 — the U5 brief's R3 and R8a, §7 "Re-point msq-s2-rejudge10.test.tsx's Plan controls
+   and the rejudge5 §33 control to both copies"; Astra A1, the fresh Opus O2: the Plan holder's first copy is now his row
+   in "From other squadrons" (no longer on People), and the fact the guard holds for him is his standing in the block
+   (PageAt's `block`) beside `people`. Each case keeps both copies — pressed in the block, pressed under his home's
+   heading — and its outcome, never weakened. U5's own R8a cases: msq-s2-u5-page.test.tsx.) */
 describe('§60, at U3 — the same press on the Plan holder\'s OTHER row, under his home\'s heading, writes nothing either', () => {
   const fold = (u: string) => `[data-testid="acc-folds"] [data-fold="${u}"]`
   const under = (u: string, pid: string) => `[data-testid="acc-folds"] .acc-list[data-unit="${u}"] .acc-row[data-person="${pid}"]`
-  const onPeople = (pid: string) => `[data-testid="acc-groups"] .acc-row[data-person="${pid}"]`
+  /* (his row in "From other squadrons" — on People until U5's Pass B1) */
+  const inBlock = (pid: string) => `[data-testid="acc-others"] .acc-row[data-person="${pid}"]`
   function saberOn149() {
     const page = render(<Live />)
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null
@@ -282,14 +299,14 @@ describe('§60, at U3 — the same press on the Plan holder\'s OTHER row, under 
   }
   /* (b) — Fable's proof 1, Opus's proof 2: Saber opens Hunter's short row, picks View to lower his Plan; Kestrel takes
      the Plan; nothing redrawn; Save */
-  async function saveUnseen(where: 'people' | 'fold') {
+  async function saveUnseen(where: 'block' | 'fold') {
     signInAs('saber')
     expect(saveAccess(ACCT.kestrel, { role: 'admin', master: true }), 'setup: Kestrel made a master admin').toBeNull(); reload()
     await act(async () => { await pickSquadron('u149') })
     const { $, click } = saberOn149()
     if (where === 'fold') await click(fold('u142'))
-    await click(`${where === 'fold' ? under('u142', PID.hunter) : onPeople(PID.hunter)} .acc-tap`)
-    expect($(`${where === 'fold' ? '[data-testid="acc-folds"]' : '[data-testid="acc-groups"]'} .acc-edit[data-short="1"] [aria-pressed="true"]`)?.getAttribute('data-line'), 'premise: his short row open there, showing his Plan').toBe('plan')
+    await click(`${where === 'fold' ? under('u142', PID.hunter) : inBlock(PID.hunter)} .acc-tap`)
+    expect($(`${where === 'fold' ? '[data-testid="acc-folds"]' : '[data-testid="acc-others"]'} .acc-edit[data-short="1"] [aria-pressed="true"]`)?.getAttribute('data-line'), 'premise: his short row open there, showing his Plan').toBe('plan')
     await click('.acc-edit[data-short="1"] [data-line="view"]')
     expect(as('kestrel', () => saveAccess(ACCT.hunter, { grants: { u149: 'none' } })), 'Kestrel takes Hunter\'s Plan of 149').toBeNull(); reload()
     vi.mocked(HOOKS.toast).mockClear()
@@ -297,8 +314,8 @@ describe('§60, at U3 — the same press on the Plan holder\'s OTHER row, under 
     reload()
     return { open: !!$('.acc-edit[data-short="1"]'), saved: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter') }
   }
-  it('control: Hunter\'s row opened on People, his Plan taken unseen, Save — refused, nothing written, the note', async () => {
-    expect(await saveUnseen('people')).toEqual({ open: false, saved: null, note: 1 })
+  it('control: Hunter\'s row opened in "From other squadrons" (re-pointed at U5 B1 — on People until then), his Plan taken unseen, Save — refused, nothing written, the note', async () => {
+    expect(await saveUnseen('block')).toEqual({ open: false, saved: null, note: 1 })
   })
   it('the same row opened under "▾ 142" — refused, nothing written, the note', async () => {
     expect(await saveUnseen('fold')).toEqual({ open: false, saved: null, note: 1 })
@@ -310,7 +327,7 @@ describe('§60, at U3 — the same press on the Plan holder\'s OTHER row, under 
     signInAs('kestrel')
     expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } }), 'setup: Kestrel ends Hunter\'s Plan of 149').toBeNull(); reload()
     const { $, click } = saberOn149()
-    expect($(onPeople(PID.hunter)), 'premise: Hunter is not on People').toBeNull()
+    expect($(inBlock(PID.hunter)), 'premise: Hunter is not in the block (U5 B1; was "not on People")').toBeNull()
     await click(fold('u142'))
     await click(`${under('u142', PID.hunter)} .acc-tap`)
     await click('.acc-edit[data-short="1"] [data-line="view"]')
@@ -332,7 +349,7 @@ describe('§60, at U3 — the same press on the Plan holder\'s OTHER row, under 
     signInAs('kestrel')
     expect(saveAccess(ACCT.hunter, { grants: { u149: 'none' } }), 'setup: Kestrel ends Hunter\'s Plan of 149').toBeNull(); reload()
     const { $, click, find } = saberOn149()
-    expect($(onPeople(PID.hunter)), 'premise: Hunter is not on People').toBeNull()
+    expect($(inBlock(PID.hunter)), 'premise: Hunter is not in the block (U5 B1; was "not on People")').toBeNull()
     await click(fold('u142'))
     await click(`${under('u142', PID.hunter)} .acc-tap`)
     await click('.acc-edit[data-short="1"] [data-line="view"]')
@@ -346,18 +363,18 @@ describe('§60, at U3 — the same press on the Plan holder\'s OTHER row, under 
     const reopened = !!$('.acc-edit')
     if ($('#accEdSave')) await click('#accEdSave')
     reload()
-    expect({ reopened, held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter'), onPeople: !!$(onPeople(PID.hunter)), under142: !!$(under('u142', PID.hunter)) })
-      .toEqual({ reopened: false, held: 'admin', note: 0, onPeople: true, under142: true })
+    expect({ reopened, held: levelIn(ACCT.hunter, 'u149', todayIso()), note: notes('Hunter'), inBlock: !!$(inBlock(PID.hunter)), under142: !!$(under('u142', PID.hunter)) })
+      .toEqual({ reopened: false, held: 'admin', note: 0, inBlock: true, under142: true })
   })
   /* (a) — Opus's proof 1 (rejudge5 §33's own set-up, on his other row): Saber gives Mako (150's own admin) Plan of 149,
      opens his short row, picks View; puts the row away by his search; his own Undo takes the Plan; clears the search */
-  async function putAway(where: 'people' | 'fold') {
+  async function putAway(where: 'block' | 'fold') {
     signInAs('saber')
     await act(async () => { await pickSquadron('u149') })
     expect(saveAccess(ACCT.mako, { grants: { u149: 'plan' } }), 'setup: Saber gives Mako Plan of 149').toBeNull(); reload()
     const { $, click, find } = saberOn149()
     if (where === 'fold') await click(fold(third.u150))
-    await click(`${where === 'fold' ? under(third.u150, PID.mako) : onPeople(PID.mako)} .acc-tap`)
+    await click(`${where === 'fold' ? under(third.u150, PID.mako) : inBlock(PID.mako)} .acc-tap`)
     await click('.acc-edit[data-short="1"] [data-line="view"]')
     expect($('.acc-edit')?.getAttribute('data-unsaved'), 'premise: View picked, not saved').toBe('true')
     await find('zzzz')
@@ -372,8 +389,8 @@ describe('§60, at U3 — the same press on the Plan holder\'s OTHER row, under 
     reload()
     return { reopened, after: levelIn(ACCT.mako, 'u149', todayIso()), note: notes('Mako') }
   }
-  it('control (rejudge5 §33): Mako\'s row pressed on People, put away, his Plan taken — brought back closed, nothing given, no note', async () => {
-    expect(await putAway('people')).toEqual({ reopened: false, after: null, note: 0 })
+  it('control (rejudge5 §33): Mako\'s row pressed in "From other squadrons" (re-pointed at U5 B1 — on People until then), put away, his Plan taken — brought back closed, nothing given, no note', async () => {
+    expect(await putAway('block')).toEqual({ reopened: false, after: null, note: 0 })
   })
   it('the same row pressed under "▾ 150" — brought back closed, nothing given, no note', async () => {
     expect(await putAway('fold')).toEqual({ reopened: false, after: null, note: 0 })
@@ -459,7 +476,13 @@ describe('§61 — a refused press beside a row that left the list closes both a
 describe('§62 — a first press on a short row whose man was made a master admin unseen is never dropped without a word', () => {
   /* opus2's proof 2: Kestrel opens Ranger's short row on 149 by search (Ranger holds View), no pick; Saber makes Ranger a
      master admin; nothing redrawn; Kestrel presses a line */
-  it.each(['none', 'view'])('opus2 proof 2: Kestrel presses %s — the row closes with the note, nothing written', async line => {
+  /* (RE-POINTED BY NAME AT U5'S PASS B1 — the U5 brief's R8a; the orchestrator's D5, his one rule for a refused press:
+     found by "Ranger", his row now opens in "From other squadrons"' "View only". Made a master admin unseen he stands in
+     the block's named rows, so the line press on the screen still showing him in "View only" is refused by R8a's check
+     (listedNow) — by the same path as every other press refused on a changed screen (askAgain's, the Save's): the row
+     closes, nothing written, the note. The outcome §62 always held. B1's first build dropped this press without a word,
+     the row carried open to the named rows — not accepted by the orchestrator's read, 1 Dec 26.) */
+  it.each(['none', 'view'])('opus2 proof 2: Kestrel presses %s — refused: the row closes with the note, nothing written (re-pointed at U5 B1, R8a: by the refused press\'s one path)', async line => {
     signInAs('kestrel')
     const page = render(<Live />)
     const $ = (s: string) => page.container.querySelector(s) as HTMLElement | null

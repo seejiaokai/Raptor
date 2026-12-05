@@ -1,0 +1,23 @@
+// lws226-c-probe2.mjs — walker C: the Inputs page's kinds, and what Grant OIL opens on a set-hours day (before C5's script)
+import path from 'node:path'
+process.env.OUT ||= path.resolve(`docs/img/handpass/2026-12-01-lw-small-226/c/${process.env.ATTEMPT || 'probe2'}`)
+const X = await import('./lws226-c-lib.mjs')
+const { B, L, R, T, sleep, note, shot } = X
+console.log('version: lws226-c-probe2 1, port', L.PORT)
+const S = await L.world('desktop', 'Cq')
+const P = S.P
+await X.prove(S)
+await L.signIn(S)
+await P.evaluate(() => window.go('inputs')); await sleep(800)
+await P.locator('#inListBtn').click(); await sleep(300)
+await P.locator('#inNew').click(); await P.waitForSelector('#inpEditSave')
+note(S, 'kinds: ' + JSON.stringify(await P.evaluate(() => [...document.querySelectorAll('#inpEditType option')].map(o => o.value + '=' + o.textContent.trim()))))
+await P.locator('#inpEditCancel').click(); await sleep(300)
+await B.file(S, { type: 'LL', person: R, iso: '2026-12-02', span: 'custom', start: '09:00', end: '13:00' })
+await L.toWar(S); await B.toCell(S, R, '2026-12-02')
+await P.locator(T(`cell-${R}-2026-12-02`)).click(); await sleep(700)
+await P.locator(`${T('bid-picker')} ${T('bid-oil')}`).click(); await sleep(800)
+note(S, 'after Grant OIL: ' + JSON.stringify(await P.evaluate(() => [...document.querySelectorAll('[role=dialog], [data-testid="bid-picker"], .floatwin')].filter(e => e.getBoundingClientRect().width).map(e => ({ tid: e.dataset.testid, text: e.innerText.replace(/\s+/g, ' ').slice(0, 700), ids: [...new Set([...e.querySelectorAll('[data-testid]')].filter(k => k.getBoundingClientRect().width).map(k => k.dataset.testid))].join(' ') })))))
+await shot(S, 'grant-oil')
+await L.done(S)
+L.summary()

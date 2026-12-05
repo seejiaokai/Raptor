@@ -1,0 +1,658 @@
+import { chromium, expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { go, login } from './app'
+
+/* [PLAN-BANNER-IN-USE] the look banner's rows — his D3272 (4 Dec 26, "should the vertical space be smaller or can they
+   fit into 1 row?", then "Yes, every version"), D3224 ("q2 b": the 8 Nov drawing's compact rows, Back, the eye and the
+   first words on one row, never Back alone) and D3228 ("E with wording B": version E as drawn — Back, the eye and the
+   words one running sentence, the action button at the end of the last line of words where there is room, else on a
+   row below at the right; the issued look "Viewing the issued AL1: read-only. It never changes.").
+
+   WHY THIS FILE EXISTS. The unit tests can prove the banner's markup (html.test.ts `bannerSentences`) and nothing about
+   how its rows fall: they run without a page. Before D3228 the eye-and-words piece was a flex item beside Back: on Edit
+   Schedule's desktop week it sat beside Back with Load on a row of its own (77px), and on a phone Back took a row alone,
+   the words the next. Version E (his drawing, `scripts/handpass/br-opts.mjs` CSS "E", PC 64px, iPhone 77px) makes the
+   bar one flow of text — Back and the eye inline at its start, the button floated right so it ends the last line where
+   it fits. Only a real browser can measure that, so the proof lives here. */
+
+/* his PC's width. Where the words wrap depends on the machine's letters (GitHub's are wider than Windows' — the first
+   push failed asking for the whole sentence on Back's row at 1366), so no check asks for more than his rulings fix */
+const DESK = { width: 1536, height: 864 }
+const PHONE = { width: 402, height: 874 }
+const BAR = '#eWeek section.day[data-day="0"] .dprev-bar'
+
+/* publishes Monday, and (pending) leaves an unpublished edit on it, so its Load arms on the first press */
+async function lookAtOriginal(page: Page, pending = false) {
+  await login(page, 'a')
+  await go(page, 'editsched')
+  await page.evaluate((pending) => {
+    const w = window as any
+    const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+    w.setDayApproved(0, true)
+    if (pending) { w.txtSet('dn:0.0', 'A CHANGE NOT YET PUBLISHED'); w.afterSchedMutate() }
+    w.setDayPreview(0, w.dayCurVer(0))
+  }, pending)
+  await page.waitForSelector(BAR, { state: 'visible' })
+}
+/* the bar's height and its pieces' boxes: Back, the eye, the first and last sentences' last line, the action button(s) */
+const barRows = (page: Page, which = BAR) => page.evaluate((sel) => {
+  const bar = [...document.querySelectorAll(sel)].find(e => e.getBoundingClientRect().width > 0) as HTMLElement
+  const r = (e: Element | null) => { const b = e!.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right } }
+  const ss = [...bar.querySelectorAll('.dprev-s')]
+  const lastRects = ss[ss.length - 1].getClientRects()
+  const lastLine = lastRects[lastRects.length - 1]
+  const firstLine = ss[0].getClientRects()[0]
+  const act = bar.querySelector('.dprev-acts') || bar.querySelector('[data-restore]')
+  const cs = getComputedStyle(bar)
+  return {
+    h: Math.round(bar.getBoundingClientRect().height),
+    innerRight: bar.getBoundingClientRect().right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth),
+    back: r(bar.querySelector('[data-golive]')), eye: r(bar.querySelector('.pveye')), act: r(act),
+    s1: { top: firstLine.top, bottom: firstLine.bottom, left: firstLine.left },
+    last: { top: lastLine.top, bottom: lastLine.bottom, right: lastLine.right },
+  }
+}, which)
+type Rows = Awaited<ReturnType<typeof barRows>>
+const mid = (b: { top: number, bottom: number }) => (b.top + b.bottom) / 2
+/* Back, the eye and the first words share one row — never Back alone on a row (D3224) */
+function backEyeWordsOneRow(m: Rows) {
+  expect(Math.abs(mid(m.s1) - mid(m.back)), 'the first words share Back\'s row').toBeLessThan(6)
+  expect(m.s1.left, 'to its right').toBeGreaterThan(m.back.right)
+  expect(Math.abs(mid(m.eye) - mid(m.back)), 'the eye on Back\'s row too').toBeLessThan(6)
+  expect(m.eye.left, 'the eye between Back and the words').toBeGreaterThan(m.back.right)
+}
+/* the action ends the bar's right side (D3228): at the end of the last line of words where that line leaves it room,
+   else on the row below — never at the left, never above the last line, never a row of its own when it would fit */
+function actionAtTheRight(m: Rows) {
+  expect(Math.abs(m.act.right - m.innerRight), 'the button at the bar\'s right').toBeLessThan(2)
+  const room = m.innerRight - m.last.right >= (m.act.right - m.act.left) + 12
+  if (room) expect(Math.abs(mid(m.act) - mid(m.last)), 'room after the last line of words: the button ends that line').toBeLessThan(8)
+  else expect(m.act.top, 'no room after the last line: the button takes the row below').toBeGreaterThan(m.last.bottom - 4)
+}
+
+test.describe('the look banner as version E (his D3224, D3228)', () => {
+  test('desktop week: Back, the eye and the first words one row, Load at the right — two rows, as drawn', async ({ page }) => {
+    await page.setViewportSize(DESK)
+    await lookAtOriginal(page)
+    const m = await barRows(page)
+    backEyeWordsOneRow(m)
+    actionAtTheRight(m)
+    expect(m.h, 'two rows, as drawn (64px; 77px when the words hung under the first sentence, three rows ~80)').toBeLessThan(70)
+  })
+  test('the button ends the last line of words where it fits: a wider bar draws one row', async ({ page }) => {
+    await page.setViewportSize(DESK)
+    await lookAtOriginal(page)
+    /* the day is widened by hand, standing in for a wider screen or a longer day column — the layout, not the page, is
+       under test */
+    await page.evaluate((sel) => { (document.querySelector(sel) as HTMLElement).style.width = '900px' }, BAR)
+    const m = await barRows(page)
+    backEyeWordsOneRow(m)
+    actionAtTheRight(m)
+    expect(Math.abs(mid(m.act) - mid(m.last)), 'Load at the end of the words\' line').toBeLessThan(8)
+    expect(m.act.left, 'after the words').toBeGreaterThan(m.last.right)
+  })
+  test('phone: Back, the eye and the first words one row, Load at the right', async ({ page }) => {
+    await page.setViewportSize(PHONE)
+    await lookAtOriginal(page)
+    const m = await barRows(page)
+    backEyeWordsOneRow(m)
+    actionAtTheRight(m)
+    expect(m.h, 'no taller than the drawing (77px; Back alone on a row before)').toBeLessThan(84)
+  })
+  test('phone, armed: the confirm pair one group at the right, below or at the end of the words', async ({ page }) => {
+    await page.setViewportSize(PHONE)
+    await lookAtOriginal(page, true)
+    await page.locator(`${BAR} [data-restore]`).click()
+    await page.waitForSelector(`${BAR} .dprev-acts`, { state: 'visible' })
+    const m = await barRows(page)
+    backEyeWordsOneRow(m)
+    actionAtTheRight(m)
+    const pair = await page.evaluate((sel) => [...document.querySelectorAll(`${sel} .dprev-acts > button`)].map(b => {
+      const r = b.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }
+    }), BAR)
+    expect(pair.length, 'the confirm and Keep editing').toBe(2)
+    expect(m.h, 'no taller than the drawing (77px armed)').toBeLessThan(84)
+  })
+  /* the break tests for the other two pages that draw the banner (the WALK's "one per surface", chat 255) */
+  for (const [lab, size] of [['desktop', DESK], ['phone', PHONE]] as const) {
+    test(`the Scheduler Board, ${lab}: Back, the eye and the first words one row, Load at the right`, async ({ page }) => {
+      await page.setViewportSize(size)
+      await lookAtOriginal(page)
+      await page.evaluate(() => { const w = window as any; w.setDayPreview(0, null); w.openScheduler(0) })
+      await page.waitForSelector('#schedBoard', { state: 'visible' })
+      await page.evaluate(() => { const w = window as any; w.setDayPreview(0, w.dayCurVer(0)) })
+      await page.waitForSelector('#schedBoard .dprev-bar', { state: 'visible' })
+      const m = await barRows(page, '#schedBoard .dprev-bar')
+      backEyeWordsOneRow(m)
+      actionAtTheRight(m)
+    })
+  }
+  test('View-only Sched, a saved plan: no buttons, the eye level with the first words, one sentence', async ({ page }) => {
+    await page.setViewportSize(PHONE)
+    await login(page, 'a')
+    await go(page, 'viewsched')
+    await page.evaluate(() => { const w = window as any; w.draftDup(6); w.afterSchedMutate() })
+    const alt = await page.evaluate(() => { const w = window as any; return w.dayDrafts(6).find((t: any) => t.id !== w.curDraftId(6)).id })
+    await page.locator('#vWeek select[data-dver="6"]').first().selectOption('d:' + alt)
+    const sel = '#vWeek section.day[data-day="6"] .dprev-bar'
+    await page.waitForSelector(sel, { state: 'visible' })
+    const m = await page.evaluate((sel) => {
+      const bar = document.querySelector(sel) as HTMLElement
+      const eye = bar.querySelector('.pveye')!.getBoundingClientRect(), s1 = bar.querySelector('.dprev-s')!.getClientRects()[0]
+      return { btns: bar.querySelectorAll('button').length, eyeMid: (eye.top + eye.bottom) / 2, s1Mid: (s1.top + s1.bottom) / 2, eyeRight: eye.right, s1Left: s1.left, over: bar.scrollWidth > bar.clientWidth + 1 }
+    }, sel)
+    expect(m.btns, 'a look only: no buttons').toBe(0)
+    expect(Math.abs(m.eyeMid - m.s1Mid), 'the eye level with the first words').toBeLessThan(6)
+    expect(m.s1Left, 'the words right after the eye').toBeGreaterThan(m.eyeRight)
+    expect(m.over, 'nothing spills sideways').toBe(false)
+  })
+})
+
+/* [BANNER-OLD-FINDS] (chat 271, 4 Dec 26) — three older faults of the look banner and its neighbours, met by the D3272
+   walk (docs/handpass/2026-12-04-banner-row-W1.md, -W2.md) and Astra's code read of that change. Each is geometry or the
+   keyboard's place after a redraw, which only a real browser can show, so the proof lives here.
+
+   L8 — a window the app placed is left over the board's banner when the side column narrows. The board's banner (the
+        look at an issued version) sits in the side column; narrowing the column by its grip wraps the banner's words onto
+        more rows, so it grows downwards. The ALL AVAIL and changes windows open 8px below it (floatwin.ts BOARD_BAR) and
+        were placed again only when the banner appeared, was armed or went (the panel's markup replaced), never when it
+        only changed size — so the grown banner's lower words and buttons lay under the window.
+   L1 — the keyboard's place after Load and Keep editing. Enter on "Load onto working copy" armed it, but the banner was
+        redrawn and the keys dropped to the page: nothing focused, the next Tab on "← Back to live copy", whose Enter closes
+        the look. "Keep editing" the same. The design guide §2's keyboard table: "A dangerous question: the keyboard starts
+        on the SAFE answer" — the armed pair is one (the confirm throws away the day's unpublished edits) — and "when it
+        closes, the keyboard goes back to the button that opened it". So a keyboard press of Load puts the keys on Keep
+        editing, and Keep editing puts them back on Load, on the surface pressed (the week's banner or the board's). A held
+        Enter therefore never loads: it goes Load → Keep editing → Load (Fable's scenario design, H2). A mouse or finger
+        press is left as it was (the app's precedent: the standalone jet's chip, interactions.ts).
+   L5 — the plans rename window's Done on one press. The new name went in as the press began (the box lost the keys), the
+        plan tabs above re-wrapped, the window changed height and Done moved from under the finger: the press landed on
+        the window's foot and the window stayed open (2 of 12 on a desktop, 4 of 12 at 402 — W1). */
+
+/* DESK (1536×864, his PC's browser window — the display at 125%) is this file's own, above */
+
+/* a published Monday with an unpublished edit, ALL AVAIL on its programme, the board open on it, the side column at its
+   widest, and the look at the issued Original up — so Load arms on its first press */
+async function boardLookWide(page: Page) {
+  await page.setViewportSize(DESK)
+  await login(page, 'a')
+  await go(page, 'editsched')
+  await page.evaluate(() => {
+    const w = window as any
+    w.DAYS[0].allhands = [{ prog: 'SAFETY BRIEF', str: '08:00', end: '10:00', who: 'allavail' }]
+    const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+    w.setDayApproved(0, true)
+    w.txtSet('dn:0.0', 'A CHANGE NOT YET PUBLISHED'); w.afterSchedMutate()
+    w.openScheduler(0)
+  })
+  await page.waitForSelector('#schedBoard:not([hidden]) [data-sidegrip]', { state: 'visible' })
+  await page.focus('#schedBoard [data-sidegrip]')
+  await page.keyboard.press('End')   // the side column at its widest: the banner at its fewest rows
+  await page.evaluate(() => { const w = window as any; w.setDayPreview(0, w.dayCurVer(0)) })
+  await page.waitForSelector('#schedBoard .dprev-bar', { state: 'visible' })
+}
+
+const bar = (page: Page) => page.evaluate(() => {
+  const b = [...document.querySelectorAll('#schedBoard .dprev-bar')].find(x => (x as HTMLElement).offsetWidth) as HTMLElement
+  const r = b.getBoundingClientRect()
+  return {
+    top: r.top, bottom: r.bottom, h: Math.round(r.height),
+    /* each of its buttons: is it what a finger at its centre lands on? */
+    hits: [...b.querySelectorAll('button')].map(x => {
+      const q = x.getBoundingClientRect(); const at = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2)
+      return `${(x as HTMLElement).innerText.trim()}: ${at && (at === x || x.contains(at)) ? 'reachable' : 'COVERED'}`
+    }),
+  }
+})
+const winTop = (page: Page, sel: string) => page.evaluate(s => {
+  const w = [...document.querySelectorAll(s)].find(x => !(x as HTMLElement).hidden && (x as HTMLElement).offsetWidth) as HTMLElement
+  return w.getBoundingClientRect().top
+}, sel)
+const sideW = (page: Page) => page.evaluate(() => Math.round(document.querySelector('#schedBoard [data-sidegrip]')!.parentElement!.getBoundingClientRect().width))
+
+/* narrow the side column by its grip — by the keys (Home: its narrowest) or by a drag to the right */
+async function narrow(page: Page, how: 'keys' | 'drag') {
+  if (how === 'keys') {
+    await page.focus('#schedBoard [data-sidegrip]')
+    await page.keyboard.press('Home')
+    return
+  }
+  const g = await page.locator('#schedBoard [data-sidegrip]').boundingBox()
+  const x = g!.x + g!.width / 2, y = g!.y + g!.height / 2
+  await page.mouse.move(x, y); await page.mouse.down()
+  for (let i = 1; i <= 10; i++) await page.mouse.move(x + i * 40, y)   // a drag at a hand's pace, past the narrowest
+  await page.mouse.up()
+}
+
+for (const [name, sel] of [['ALL AVAIL', '.availwin'], ['changes', '.chgwin']] as const) {
+  for (const how of ['keys', 'drag'] as const) {
+    for (const armed of [false, true]) {
+      test(`L8 desktop: the ${name} window follows the board's banner as the side column narrows (grip by ${how}${armed ? ', Load armed' : ''})`, async ({ page }) => {
+        await boardLookWide(page)
+        if (armed) {
+          await page.click('#schedBoard .dprev-bar [data-restore]')
+          await page.waitForSelector('#schedBoard .dprev-bar [data-restcancel]', { state: 'visible' })
+        }
+        if (sel === '.availwin') await page.locator('#schedBoard .pv-frozen [data-oilsent]:visible').first().click()
+        else await page.click('#sbHist')
+        await page.waitForSelector(`${sel}:not([hidden])`, { state: 'visible' })
+        const wide = await bar(page), w0 = await sideW(page)
+        expect(await winTop(page, sel), 'opened below the banner').toBeGreaterThanOrEqual(Math.round(wide.bottom))
+        await narrow(page, how)
+        await expect.poll(() => sideW(page), 'the side column narrowed').toBeLessThan(w0)
+        const thin = await bar(page)
+        await page.screenshot({ path: `test-results/bof271-L8-${sel.slice(1)}-${how}${armed ? '-armed' : ''}-narrowed.png` })
+        expect(thin.h, 'narrowed, the banner is taller (its words wrap onto more rows)').toBeGreaterThan(wide.h)
+        /* the window follows within a frame or two — polled, never a fixed wait */
+        await expect.poll(async () => (await winTop(page, sel)) >= Math.round(thin.bottom), 'the window starts below the grown banner').toBe(true)
+        for (const h of (await bar(page)).hits) expect(h, 'every button of the banner is reachable').toMatch(/reachable$/)
+      })
+    }
+  }
+}
+
+/* ---- L1: the keyboard's place after Load and Keep editing ---------------------------------------------------------- */
+const WEEK_BAR = '#eWeek section.day[data-day="0"] .dprev-bar'
+const BOARD_BAR = '#schedBoard .dprev-bar'
+/* a published Monday with an unpublished edit and the look at its issued Original up — on the week, or on the board too */
+async function lookArmable(page: Page, onBoard: boolean) {
+  await page.setViewportSize(DESK)
+  await login(page, 'a')
+  await go(page, 'editsched')
+  await page.evaluate((onBoard) => {
+    const w = window as any
+    const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'
+    w.setDayApproved(0, true)
+    w.txtSet('dn:0.0', 'A CHANGE NOT YET PUBLISHED'); w.afterSchedMutate()
+    if (onBoard) w.openScheduler(0)
+    w.setDayPreview(0, w.dayCurVer(0))
+  }, onBoard)
+  await page.waitForSelector(onBoard ? BOARD_BAR : WEEK_BAR, { state: 'visible' })
+}
+/* what holds the keys: its words, whether it is a button of the banner, and which surface it is on */
+const focused = (page: Page) => page.evaluate(() => {
+  const a = document.activeElement as HTMLElement | null
+  return { text: a && a !== document.body ? a.innerText.trim() : '(the page)', inBar: !!a?.closest('.dprev-bar'), onBoard: !!a?.closest('#schedBoard') }
+})
+
+for (const onBoard of [false, true]) {
+  const where = onBoard ? 'the board' : "Edit Schedule's week"
+  const BAR = onBoard ? BOARD_BAR : WEEK_BAR
+  test(`L1 ${where}: Enter on Load arms it and the keys go to Keep editing (the safe answer); Enter there puts them back on Load`, async ({ page }) => {
+    await lookArmable(page, onBoard)
+    await page.locator(`${BAR} [data-restore]`).focus()
+    await page.keyboard.press('Enter')
+    await page.waitForSelector(`${BAR} [data-restcancel]`, { state: 'visible' })
+    await expect.poll(() => focused(page), 'armed by the keys: the keys on Keep editing, on the surface pressed')
+      .toEqual({ text: 'Keep editing', inBar: true, onBoard })
+    await page.keyboard.press('Shift+Tab')
+    expect((await focused(page)).text, 'Shift+Tab reaches the confirm beside it').toBe('Discard 1 edit & load — confirm')
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Enter')
+    await page.waitForSelector(`${BAR} [data-restcancel]`, { state: 'detached' })
+    await expect.poll(() => focused(page), 'Keep editing by the keys: the keys back on Load, on the surface pressed')
+      .toEqual({ text: 'Load onto working copy', inBar: true, onBoard })
+    /* the same by Space; then the confirm, reached by Shift+Tab, loads — nothing else was pressed on the way */
+    await page.keyboard.press(' ')
+    await expect.poll(() => focused(page)).toEqual({ text: 'Keep editing', inBar: true, onBoard })
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Enter')
+    await page.waitForSelector(BAR, { state: 'detached' })
+    await expect(page.locator('#toastEl'), 'loaded: the note says so').toContainText('Monday is back to the Original.')
+    expect(await page.evaluate(() => (window as any).txtGet('dn:0.0')), 'the unpublished edit is gone').not.toBe('A CHANGE NOT YET PUBLISHED')
+  })
+  /* Enter pressed again and again on Load never loads: Load → Keep editing → Load. Six separate presses, a frame apart —
+     what a held key's repeat does to the focused button; not the browser's own key repeat, which a test cannot send */
+  test(`L1 ${where}: Enter pressed six times on Load never loads — the edits stay`, async ({ page }) => {
+    await lookArmable(page, onBoard)
+    await page.locator(`${BAR} [data-restore]`).focus()
+    for (let i = 0; i < 6; i++) { await page.keyboard.press('Enter'); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))) }
+    expect(await page.evaluate(() => (window as any).txtGet('dn:0.0')), 'six presses of Enter: the unpublished edit is still there').toBe('A CHANGE NOT YET PUBLISHED')
+    await expect(page.locator(BAR), 'and the look is still up').toBeVisible()
+  })
+  test(`L1 ${where}: a mouse press of Load is left as it was — the keys are not moved onto the banner`, async ({ page }) => {
+    await lookArmable(page, onBoard)
+    await page.click(`${BAR} [data-restore]`)
+    await page.waitForSelector(`${BAR} [data-restcancel]`, { state: 'visible' })
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+    expect((await focused(page)).inBar, 'a mouse press: no button of the banner given the keys').toBe(false)
+  })
+}
+
+/* ---- L5: the plans rename window's Done on one press -------------------------------------------------------------- */
+/* two plans on Monday with short names, so their tabs share one row; the rename window opened from the plans menu's pencil */
+async function renameWindow(page: Page, size: { width: number, height: number }) {
+  await page.setViewportSize(size)
+  await login(page, 'a')
+  await go(page, 'editsched')
+  await page.evaluate(() => { const w = window as any; w.draftDup(0); w.afterSchedMutate() })
+  const ids: string[] = await page.evaluate(() => (window as any).dayDrafts(0).map((t: any) => t.id))
+  expect(ids.length, 'two plans').toBe(2)
+  await page.evaluate((other) => { const w = window as any; const ds = w.dayDrafts(0); w.draftRename(0, ds[0].id, 'A'); w.draftRename(0, ds[1].id, other) }, OTHER)
+  const sel = page.locator('#eWeek [data-planmenu="0"]:visible').first()
+  await sel.scrollIntoViewIfNeeded()
+  await sel.click()
+  await page.locator(`.wavemenu [data-planedit="${ids[0]}"]`).filter({ visible: true }).first().click()
+  await page.waitForSelector('#draftsModal .tpl-name', { state: 'visible' })
+  return ids
+}
+/* the longest name a plan may have (MAX_DRAFT_NAME, 24) in wide letters: beside the other plan's tab it no longer fits
+   one row, so it re-wraps the tabs as it goes in */
+const LONG = 'W'.repeat(24), OTHER = 'Bravo' + 'W'.repeat(13)
+const boxOf = (page: Page, sel: string) => page.locator(sel).first().boundingBox()
+
+for (const [label, size, touch] of [['desktop', DESK, false], ['phone', { width: 402, height: 874 }, true]] as const) {
+  test.describe(`L5 ${label}`, () => {
+    test.use({ hasTouch: touch, isMobile: touch })
+    for (const ctl of ['Done', '✕'] as const) {
+      test(`L5 ${label}: a long new name, then ONE ${touch ? 'tap' : 'click'} of ${ctl} — the window closes and the name is saved`, async ({ page }) => {
+        const ids = await renameWindow(page, size)
+        const box = page.locator('#draftsModal .tpl-name').first()
+        await box.click(); await page.keyboard.press('Control+A'); await page.keyboard.type(LONG)
+        const tabs0 = await boxOf(page, '#draftsModal .tpl-tabs')
+        const sel = ctl === 'Done' ? '#draftsModal .modal-foot .abtn.primary' : '#draftsClose'
+        const b = (await boxOf(page, sel))!
+        /* pressed where the control stands before the name goes in — as a finger does */
+        if (touch) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
+        else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
+        await expect(page.locator('#draftsModal .modal-box'), `one ${ctl} closes the window`).toHaveCount(0)
+        expect(await page.evaluate((id) => (window as any).dayDrafts(0).find((t: any) => t.id === id).name, ids[0]), 'the new name is saved').toBe(LONG)
+        expect(tabs0!.height, 'before the name went in, the tabs were one row').toBeLessThan(40)
+      })
+    }
+    /* the premise of every L5 case: the long name, once in, puts the tabs on two rows — so the window's height, and the
+       place of everything below the tabs, changes as it goes in */
+    test(`L5 ${label}: the premise — the long name, once in, puts the tabs on two rows`, async ({ page }) => {
+      await renameWindow(page, size)
+      const h0 = (await boxOf(page, '#draftsModal .tpl-tabs'))!.height
+      await page.locator('#draftsModal .tpl-name').first().click(); await page.keyboard.press('Control+A'); await page.keyboard.type(LONG)
+      await page.keyboard.press('Enter')
+      await expect.poll(async () => (await boxOf(page, '#draftsModal .tpl-tabs'))!.height, 'two rows of tabs').toBeGreaterThan(h0 + 20)
+    })
+    test(`L5 ${label}: a long new name, then ONE ${touch ? 'tap' : 'click'} of the other plan's tab — it opens, the name saved`, async ({ page }) => {
+      const ids = await renameWindow(page, size)
+      await page.locator('#draftsModal .tpl-name').first().click(); await page.keyboard.press('Control+A'); await page.keyboard.type(LONG)
+      const b = (await page.locator('#draftsModal .tpl-tab').filter({ hasText: /^Bravo/ }).first().boundingBox())!
+      if (touch) await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2)
+      else await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
+      await expect(page.locator('#draftsModal .tpl-name'), "the other plan's name in the box").toHaveValue(OTHER)
+      expect(await page.evaluate((id) => (window as any).dayDrafts(0).find((t: any) => t.id === id).name, ids[0])).toBe(LONG)
+    })
+  })
+}
+
+/* ---- L5's own fault (Astra's code read, 4 Dec 26): a refused name, then ONE press of Select or Delete plan ----------
+   Each button now puts the typed name in as its press ends, then does its own work — and that work says its own note
+   ("Switched to …", "… plan deleted"). The note is one line whose words are replaced, so the refusal ("A plan needs a
+   name", "Another plan on this day already has that name") was overwritten in the same click: the name stayed as it
+   was and nothing said why. The old blur showed the refusal a moment first. Both are said now, the refusal first. */
+const REFUSED = { empty: 'A plan needs a name', duplicate: 'Another plan on this day already has that name' } as const
+/* the window on the plan that is NOT the live day (Select and Delete plan are greyed on the live one); returns its id */
+async function onSpare(page: Page) {
+  await renameWindow(page, DESK)
+  const spare: string = await page.evaluate(() => { const w = window as any; return w.dayDrafts(0).find((t: any) => t.id !== w.curDraftId(0)).id })
+  const name: string = await page.evaluate((id) => (window as any).dayDrafts(0).find((t: any) => t.id === id).name, spare)
+  const tab = page.locator('#draftsModal .tpl-tab').filter({ hasText: new RegExp(`^${name}$`) })
+  await tab.click()
+  await expect(page.locator('#draftsModal .tpl-name'), 'the spare plan open in the window').toHaveValue(name)
+  return { spare, name }
+}
+for (const ctl of ['Select', 'Delete plan'] as const) {
+  for (const why of ['empty', 'duplicate'] as const) {
+    test(`L5: a refused name (${why}), then ONE click of ${ctl} — the refusal is still said, and the name kept`, async ({ page }) => {
+      const { spare, name } = await onSpare(page)
+      const liveName: string = await page.evaluate(() => { const w = window as any; return w.dayDrafts(0).find((t: any) => t.id === w.curDraftId(0)).name })
+      await page.locator('#draftsModal .tpl-name').click(); await page.keyboard.press('Control+A')
+      if (why === 'empty') await page.keyboard.press('Backspace'); else await page.keyboard.type(liveName)
+      await page.locator('#draftsModal .modal-foot .abtn').filter({ hasText: new RegExp(`^${ctl}$`) }).click()
+      await expect(page.locator('#toastEl'), 'the note still says why the name was not taken').toContainText(REFUSED[why])
+      if (ctl === 'Select') {
+        await expect(page.locator('#toastEl'), "and the switch's own note is said too").toContainText(`is now "${name}"`)
+        expect(await page.evaluate(() => (window as any).curDraftId(0)), 'the plan is the live day').toBe(spare)
+        expect(await page.evaluate((id) => (window as any).dayDrafts(0).find((t: any) => t.id === id).name, spare), 'its name as it was').toBe(name)
+      } else {
+        await expect(page.locator('#toastEl'), "and the delete's own note is said too").toContainText(`"${name}" plan deleted`)
+      }
+    })
+  }
+}
+test('L5: a good new name, then ONE click of Select — saved once, switched once; Undo takes back the switch, then the name; Redo both', async ({ page }) => {
+  const { spare } = await onSpare(page)
+  const live0: string = await page.evaluate(() => (window as any).curDraftId(0))
+  await page.locator('#draftsModal .tpl-name').click(); await page.keyboard.press('Control+A'); await page.keyboard.type('Charlie')
+  await page.locator('#draftsModal .modal-foot .abtn').filter({ hasText: /^Select$/ }).click()
+  const state = () => page.evaluate((id) => { const w = window as any; return { live: w.curDraftId(0), name: w.dayDrafts(0).find((t: any) => t.id === id).name } }, spare)
+  await expect.poll(state, 'renamed and switched').toEqual({ live: spare, name: 'Charlie' })
+  await expect(page.locator('#toastEl'), 'switched').toContainText('is now "Charlie"')
+  await expect(page.locator('#toastEl'), 'no refusal said').not.toContainText(REFUSED.duplicate)
+  await page.locator('#draftsModal .modal-foot .abtn.primary').click()
+  await expect(page.locator('#draftsModal .modal-box')).toHaveCount(0)
+  await page.locator('#undoBtn').click()
+  await expect.poll(state, 'one Undo: the switch taken back, the name kept').toEqual({ live: live0, name: 'Charlie' })
+  await page.locator('#undoBtn').click()
+  /* the setup's own renames were made outside the undo list, so the name the second Undo brings back is the one the list
+     last held — not `name`; what matters is that Charlie is taken back by the second press, not the first */
+  await expect.poll(async () => (await state()).name, 'a second Undo: the name taken back').not.toBe('Charlie')
+  expect((await state()).live, 'still the plan the first Undo put back').toBe(live0)
+  await page.locator('#redoBtn').click()
+  await page.locator('#redoBtn').click()
+  await expect.poll(state, 'Redo twice: both again').toEqual({ live: spare, name: 'Charlie' })
+})
+
+/* ---- L8, its other door: the banner scrolled back under a window (Fable's scenario design, H3 / W9) ----------------
+   The board's banner sits inside the Live Checks box, which scrolls: with the warnings scrolled down the banner is out of
+   sight, so a window opened then takes the corner; scrolled back up, the banner comes down under the window without
+   changing size or being replaced. The board's scroll was watched, the box's was not. */
+const checksBox = (page: Page) => page.evaluate(() => {
+  const b = [...document.querySelectorAll('#schedBoard .dprev-bar')].find(x => (x as HTMLElement).offsetWidth) as HTMLElement
+  for (let a = b.parentElement; a; a = a.parentElement) {
+    const oy = getComputedStyle(a).overflowY
+    if ((oy === 'auto' || oy === 'scroll') && a.scrollHeight > a.clientHeight + 1) { a.setAttribute('data-bof271', ''); return true }
+    if (a.id === 'schedBoard') break
+  }
+  return false
+})
+for (const [name, sel] of [['ALL AVAIL', '.availwin'], ['changes', '.chgwin']] as const) {
+  test(`L8 desktop: the ${name} window follows the board's banner scrolled back into the Live Checks box`, async ({ page }) => {
+    await boardLookWide(page)
+    await page.click('#schedBoard .dprev-bar [data-restore]')   // armed: the banner at its tallest
+    await page.waitForSelector('#schedBoard .dprev-bar [data-restcancel]', { state: 'visible' })
+    await page.focus('#schedBoard [data-sidegrip]'); await page.keyboard.press('Home')   // narrow: the box at its fullest
+    expect(await checksBox(page), 'the banner sits in a box that scrolls — his D3294 ("B1 B"): it stays inside the Live Checks box').toBe(true)
+    await page.evaluate(() => { const a = document.querySelector('[data-bof271]')!; a.scrollTop = a.scrollHeight })
+    if (sel === '.availwin') await page.locator('#schedBoard .pv-frozen [data-oilsent]:visible').first().click()
+    else await page.click('#sbHist')
+    await page.waitForSelector(`${sel}:not([hidden])`, { state: 'visible' })
+    await page.evaluate(() => { document.querySelector('[data-bof271]')!.scrollTop = 0 })
+    await expect.poll(async () => (await winTop(page, sel)) >= Math.round((await bar(page)).bottom), 'scrolled back: the window starts below the banner').toBe(true)
+    for (const h of (await bar(page)).hits) expect(h, 'every button of the banner is reachable').toMatch(/reachable$/)
+  })
+}
+
+/* ---- L8, a window only resized by its corner (the walk's Fable W6 / Astra 20, 4 Dec 26) ----------------------------
+   His D1523: a window resized but never moved keeps his size and left edge, its top the app's. The walk made the window
+   taller by its corner over the board's look, then narrowed the side column: the window jumped to its no-banner place,
+   over Back, the confirm and Keep editing. */
+async function resizeByCorner(page: Page, sel: string, dw: number, dh: number) {
+  const r = (await page.locator(`${sel}:not([hidden])`).first().boundingBox())!
+  const x = r.x + r.width - 4, y = r.y + r.height - 4
+  await page.mouse.move(x, y); await page.mouse.down()
+  for (let i = 1; i <= 8; i++) await page.mouse.move(x + dw * i / 8, y + dh * i / 8)
+  await page.mouse.up()
+}
+for (const [name, sel] of [['ALL AVAIL', '.availwin'], ['changes', '.chgwin']] as const) {
+  test(`L8 desktop: the ${name} window resized by its corner still follows the board's banner as the side column narrows`, async ({ page }) => {
+    await boardLookWide(page)
+    if (sel === '.availwin') await page.locator('#schedBoard .pv-frozen [data-oilsent]:visible').first().click()
+    else await page.click('#sbHist')
+    await page.waitForSelector(`${sel}:not([hidden])`, { state: 'visible' })
+    const before = (await page.locator(`${sel}:not([hidden])`).first().boundingBox())!
+    await resizeByCorner(page, sel, 0, 120)
+    await expect.poll(async () => (await page.locator(`${sel}:not([hidden])`).first().boundingBox())!.height, 'resized taller').toBeGreaterThan(before.height + 60)
+    const left = (await page.locator(`${sel}:not([hidden])`).first().boundingBox())!.x
+    await page.focus('#schedBoard [data-sidegrip]'); await page.keyboard.press('Home')
+    const thin = await bar(page)
+    await expect.poll(async () => (await winTop(page, sel)) >= Math.round(thin.bottom), 'the window starts below the grown banner').toBe(true)
+    for (const h of (await bar(page)).hits) expect(h, 'every button of the banner is reachable').toMatch(/reachable$/)
+    expect(Math.round((await page.locator(`${sel}:not([hidden])`).first().boundingBox())!.x), 'its left edge his').toBe(Math.round(left))
+  })
+}
+
+/* ---- his "B2-B7 as recommended" (4 Dec 26): D3295, D3296, D3297 — look only, [BANNER-OLD-FINDS] --------------------- */
+const ringOf = (page: Page) => page.evaluate(() => {
+  const a = document.activeElement as HTMLElement, cs = getComputedStyle(a)
+  const acc = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()
+  const probe = document.createElement('i'); probe.style.color = acc; document.body.appendChild(probe)
+  const accRgb = getComputedStyle(probe).color; probe.remove()
+  return { text: (a.innerText || a.tagName).trim().slice(0, 30), style: cs.outlineStyle, width: cs.outlineWidth, cyan: cs.outlineColor === accRgb }
+})
+test("D3295: under the keys the look banner's buttons wear the app's cyan ring", async ({ page }) => {
+  await lookArmable(page, false)
+  await page.locator(`${WEEK_BAR} [data-golive]`).focus()
+  await page.keyboard.press('Tab')
+  expect(await ringOf(page), 'Load, reached by Tab').toEqual({ text: 'Load onto working copy', style: 'solid', width: '2px', cyan: true })
+  await page.keyboard.press('Shift+Tab')
+  expect((await ringOf(page)).cyan, 'Back too').toBe(true)
+})
+test("D3297: View-only Sched's day drop-down keeps the keys after a keyboard pick, with the cyan ring", async ({ page }) => {
+  await page.setViewportSize(DESK)
+  await login(page, 'a')
+  await go(page, 'editsched')
+  await page.evaluate(() => { const w = window as any; const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; w.setDayApproved(0, true); w.txtSet('dn:0.0', 'A CHANGE NOT YET PUBLISHED'); w.afterSchedMutate() })
+  await go(page, 'viewsched')
+  const sel = '#vWeek select[data-vwork="0"]'
+  await page.waitForSelector(sel, { state: 'visible' })
+  await page.locator(sel).focus()
+  const v0 = await page.locator(sel).inputValue()
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(() => page.locator(sel).inputValue(), 'the pick took').not.toBe(v0)
+  await expect.poll(() => page.evaluate((s) => document.activeElement === document.querySelector(s), sel), 'the keys stay on the redrawn drop-down').toBe(true)
+  expect((await ringOf(page)).cyan, "its ring the app's cyan").toBe(true)
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(() => page.locator(sel).inputValue(), 'a second arrow moves it back').toBe(v0)
+})
+/* the fix read of 4 Dec 26 (F1, F2): View-only's day carries one drop-down — on a published day the issued / working one
+   (`data-vwork`), on a day not yet published that has plans the plans one (`data-dver`) — and D3297 is "the day's
+   version drop-down": both keep the keys after a pick BY THE KEYS; a pick by the mouse is left as it was (the keys not
+   put back) */
+async function viewWithPlans(page: Page) {
+  await page.setViewportSize(DESK)
+  await login(page, 'a')
+  await go(page, 'editsched')
+  await page.evaluate(() => { const w = window as any; w.draftDup(0); w.afterSchedMutate() })
+  await go(page, 'viewsched')
+  const sel = '#vWeek select[data-dver="0"]'
+  await page.waitForSelector(sel, { state: 'visible' })
+  return sel
+}
+const holds = (page: Page, sel: string) => page.evaluate((s) => document.activeElement === document.querySelector(s), sel)
+test("D3297: View-only Sched's plans drop-down (a day not yet published) keeps the keys after a keyboard pick too", async ({ page }) => {
+  const sel = await viewWithPlans(page)
+  await page.locator(sel).focus()
+  const v0 = await page.locator(sel).inputValue()
+  /* the live plan is the list's last choice, so the first arrow goes up */
+  await page.keyboard.press('ArrowUp')
+  await expect.poll(() => page.locator(sel).inputValue(), 'the pick took').not.toBe(v0)
+  await expect.poll(() => holds(page, sel), 'the keys stay on the redrawn drop-down').toBe(true)
+  expect((await ringOf(page)).cyan, "its ring the app's cyan").toBe(true)
+  await page.keyboard.press('ArrowDown')
+  await expect.poll(() => page.locator(sel).inputValue(), 'a second arrow moves it back').toBe(v0)
+})
+for (const kind of ['vwork', 'dver'] as const) {
+  test(`D3297: a MOUSE pick on View-only's ${kind === 'vwork' ? 'issued / working' : 'plans'} drop-down is left as it was — the keys not put back`, async ({ page }) => {
+    let sel: string
+    if (kind === 'dver') sel = await viewWithPlans(page)
+    else {
+      await page.setViewportSize(DESK)
+      await login(page, 'a')
+      await go(page, 'editsched')
+      await page.evaluate(() => { const w = window as any; const g = w.signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; w.setDayApproved(0, true); w.txtSet('dn:0.0', 'A CHANGE NOT YET PUBLISHED'); w.afterSchedMutate() })
+      await go(page, 'viewsched')
+      sel = '#vWeek select[data-vwork="0"]'
+      await page.waitForSelector(sel, { state: 'visible' })
+    }
+    /* a key pressed first (the second fix read's F1): the mouse press after it must still decide */
+    await page.locator(sel).focus(); await page.keyboard.press('Shift')
+    const b = (await page.locator(sel).boundingBox())!
+    await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2)
+    const opts = await page.locator(`${sel} option`).evaluateAll(os => os.map(o => (o as HTMLOptionElement).value))
+    const v0 = await page.locator(sel).inputValue()
+    await page.locator(sel).selectOption(opts.find(v => v !== v0)!)
+    await expect.poll(() => page.locator(sel).inputValue(), 'the pick took').not.toBe(v0)
+    await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+    expect(await holds(page, sel), 'a mouse pick: the redrawn drop-down not given the keys').toBe(false)
+  })
+}
+/* the fix read's F3: D3296's room after Sunday is exact where the page's scroll bar floats (a phone, a tablet); in a
+   narrow desktop window with a scroll bar that takes room, the week is narrower than the screen, so the room ran past
+   Sunday's resting place — crossing back a week landed there and Sunday hopped onto its place as the glide's copies came
+   off. The cross back lands on Sunday's own resting place, as Monday's always did ([WEEK-SWIPE-CROSS]). */
+test.describe('D3296 narrow desktop', () => {
+  test("D3296: in a narrow desktop window crossing back a week lands Sunday where it then rests — no hop", async ({ baseURL }) => {
+    /* a test browser hides its scroll bars by default; a Windows PC's take room, so this one shows them */
+    const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
+    const context = await browser.newContext({ baseURL, viewport: { width: 800, height: 700 }, hasTouch: true, isMobile: false })
+    const page = await context.newPage()
+    try {
+    await login(page, 'a')
+    await go(page, 'editsched')
+    await page.waitForSelector('#eWeek section.day[data-day="6"]', { state: 'attached' })
+    const bar = await page.evaluate(() => innerWidth - document.documentElement.clientWidth)
+    expect(bar, 'the premise: a scroll bar that takes room').toBeGreaterThan(0)
+    const cdp = await context.newCDPSession(page)
+    await page.evaluate(() => { const w = document.getElementById('eWeek')!; w.style.scrollBehavior = 'auto'; w.scrollLeft = 0; w.style.scrollBehavior = '' })
+    await page.waitForTimeout(300)
+    const from = await page.evaluate(() => (window as any).CURWEEK)
+    await page.evaluate(() => {
+      const w = window as any; w.__s = []
+      const tick = () => {
+        const s = document.querySelector('#eWeek .day[data-day="6"]')
+        const copies = [...document.body.children].some(c => (c as HTMLElement).style.position === 'fixed' && c.classList.contains('week'))
+        w.__s.push(copies || !s ? null : Math.round(s.getBoundingClientRect().left))
+        if (w.__s.length < 300) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 80, y: 430, id: 1 }] })
+    for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 80 + 22 * i, y: 430, id: 1 }] }); await page.waitForTimeout(16) }
+    await page.waitForTimeout(60)
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.waitForFunction(w => (window as any).CURWEEK !== w, from, { timeout: 3000 })
+    await page.waitForFunction(() => ![...document.body.children].some(c => (c as HTMLElement).style.position === 'fixed' && c.classList.contains('week')), undefined, { timeout: 3000 })
+    await page.waitForTimeout(600)
+    const s: (number | null)[] = await page.evaluate(() => (window as any).__s)
+    const live = s.filter((x): x is number => x != null)
+    const rest = live[live.length - 1]
+    /* from the first frame the real Sunday shows again after the copies are off, it never moves */
+    const firstAfter = s.lastIndexOf(null) + 1
+    const after = [...new Set(s.slice(firstAfter).filter(x => x != null))]
+    expect(after, `Sunday never moves once the copies are off (rests at ${rest}px)`).toHaveLength(1)
+    } finally { await browser.close() }
+  })
+})
+test.describe('D3296 phone', () => {
+  test.use({ hasTouch: true, isMobile: true })
+  test("D3296: on a phone the week's Sunday stops clear of the parked AIRCREW tab, no day narrower", async ({ page }) => {
+    await page.setViewportSize({ width: 402, height: 874 })
+    await login(page, 'a')
+    await go(page, 'editsched')
+    await page.waitForSelector('#eWeek section.day[data-day="6"]', { state: 'attached' })
+    /* to Sunday as a person goes there: the top bar's calendar, then 19 Jul (the demo week's Sunday) */
+    await page.locator('button.filt-cal').filter({ visible: true }).first().tap()
+    await page.locator('#weekCal [data-iso="2026-07-19"]').filter({ visible: true }).first().tap()
+    await expect.poll(() => page.evaluate(() => { const w = document.getElementById('eWeek')!; const r = document.querySelector('#eWeek section.day[data-day="6"]')!.getBoundingClientRect(); return r.left >= 0 && r.left < w.clientWidth / 2 }), 'Sunday in view').toBe(true)
+    /* where it rests: the week's scroll still for two frames running (its snap settling), never a fixed wait (D87) */
+    await expect.poll(() => page.evaluate(() => new Promise<boolean>(res => { const w = document.getElementById('eWeek')!; const a = w.scrollLeft; requestAnimationFrame(() => requestAnimationFrame(() => res(w.scrollLeft === a))) })), 'the week at rest').toBe(true)
+    const m = await page.evaluate(() => {
+      const tab = [...document.querySelectorAll<HTMLElement>('body *')].filter(e => e.childElementCount === 0 && e.textContent!.trim() === 'AIRCREW' && e.getBoundingClientRect().width > 0)
+        .map(e => e.getBoundingClientRect().left).sort((a, b) => b - a)[0]
+      const box = (di: number) => document.querySelector(`#eWeek section.day[data-day="${di}"]`)!.getBoundingClientRect()
+      const sun = document.querySelector('#eWeek section.day[data-day="6"]')!
+      const ctl = [...sun.querySelectorAll<HTMLElement>('input, textarea, select, button, .txed, .seat')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0 && r.bottom > 0 && r.top < innerHeight)
+      return { tab, ctlRight: Math.max(...ctl.map(r => r.right)), sunW: Math.round(box(6).width), monW: Math.round(box(0).width) }
+    })
+    expect(m.tab, 'the AIRCREW tab is parked on the right').toBeGreaterThan(300)
+    expect(m.ctlRight, 'no word box or button of Sunday under the tab').toBeLessThanOrEqual(m.tab)
+    expect(m.sunW, 'Sunday no narrower than Monday').toBe(m.monW)
+  })
+})

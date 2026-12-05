@@ -28,7 +28,7 @@ const SCHED = 'a control on the schedule in view'
 const INVENTORY: Record<string, { n: Partial<Record<keyof typeof Q, number>>; kind: Kind[]; why: string }> = {
   /* ---- the rule itself ---- */
   'state/auth.ts': { n: { canEditSched: 1, canEditOwn: 1, mayEditOwnPage: 1, maySchedEditPage: 2 }, kind: ['the rule itself'], why: 'the three names the callers use, each one line over perms.ts' },
-  'state/perms.ts': { n: { mayEditSched: 4, isAdmin: 4, adminOfUnit: 1 }, kind: ['the rule itself', 'role'], why: 'the questions themselves (mayEditOwnPage, adminOfUnit, maySchedEditPage over mayEditSched); isAdmin in the Quals rules (an admin\'s rename and ticks — the Quals page is his own squadron\'s, and its gate rules judge the row\'s squadron)' },
+  'state/perms.ts': { n: { mayEditSched: 4, isAdmin: 5, adminOfUnit: 1 }, kind: ['the rule itself', 'role'], why: 'the questions themselves (mayEditOwnPage, adminOfUnit, maySchedEditPage over mayEditSched); isAdmin in the Quals rules (an admin\'s rename and ticks — the Quals page is his own squadron\'s, and its gate rules judge the row\'s squadron) and in who reads every bug report (mayReadAllReports — a master admin in the admin view, D3329: a question about the person)' },
   /* ---- schedule: the schedule in view ---- */
   'state/mission-roles.ts': { n: { canEditSched: 3 }, kind: ['schedule'], why: `${SCHED}: the mission-role copy and its creation on Edit Schedule` },
   'state/sched-commit.ts': { n: { canEditSched: 1 }, kind: ['schedule'], why: `${SCHED}: Unpublish of a day` },
@@ -94,10 +94,9 @@ const INVENTORY: Record<string, { n: Partial<Record<keyof typeof Q, number>>; ki
   /* ---- role: a question about the person ---- */
   'state/accounts.ts': { n: { isAdmin: 1 }, kind: ['role'], why: 'who may answer access requests at all (each request then by its squadron — step D)' },
   'state/notices.ts': { n: { mayEditSched: 2 }, kind: ['role'], why: 'the bell\'s own reads (the admin lines\' audience is the squadron\'s — step F)' },
-  'state/reports.ts': { n: { isAdmin: 1 }, kind: ['role'], why: 'the bug reports\' new-mark is an admin\'s' },
-  'ui/Drawer.tsx': { n: { isAdmin: 1, canEditSched: 1 }, kind: ['role', 'schedule'], why: 'the drawer\'s Admin entry and the member-view switch\'s words — questions about the person; its Edit Schedule entry is the schedule in view\'s, as the top bar\'s tab (the walk\'s F1)' },
-  'ui/HelpPage.tsx': { n: { isAdmin: 1 }, kind: ['role'], why: 'the help page\'s admin sections' },
-}
+  /* (state/reports.ts's and ui/HelpPage.tsx's entries left with step BL4 of the bell section — his D3329: the bug
+     reports' list and bell are a master admin's, asked of perms.ts mayReadAllReports, whose isAdmin is counted there) */
+  'ui/Drawer.tsx': { n: { isAdmin: 1, canEditSched: 1 }, kind: ['role', 'schedule'], why: 'the drawer\'s Admin entry and the member-view switch\'s words — questions about the person; its Edit Schedule entry is the schedule in view\'s, as the top bar\'s tab (the walk\'s F1)' },}
 
 const counts: Record<string, Record<string, number>> = {}
 for (const [k, re] of Object.entries(Q)) for (const [f, n] of Object.entries(countAll(SRC, re))) (counts[f] ??= {})[k] = n

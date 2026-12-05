@@ -225,7 +225,9 @@ if (args.includes('--rulings')) {
       for (const d of new Set([...N.full.keys(), ...N.short.keys()])) {
         if (areaOf(N, d) !== area) continue
         const ns = N.short.get(d)?.l, nf = N.full.get(d)?.l, bs = B.short.get(d)?.l, bf = B.full.get(d)?.l
-        if (!B.full.has(d) && !B.arch.has(d)) placeOnPage.push(`${f}: ${label(d, ns, nf)} — new on ${newName}: state it on the page (its full row is in ${fullT})`)
+        /* a look-only choice is owed no page line (D3241, D3243): say so, never "state it on the page" */
+        const look = nf ? RL.lookItemOf(RL.cellsOf(nf)) : null
+        if (!B.full.has(d) && !B.arch.has(d)) placeOnPage.push(look ? `${f}: ${label(d, ns, nf)} — new on ${newName}, a look-only choice of [${look}]: no page line; check that item names ${d} (its full row is in ${fullT})` : `${f}: ${label(d, ns, nf)} — new on ${newName}: state it on the page (its full row is in ${fullT})`)
         else if (areaOf(B, d) !== area) placeOnPage.push(`${f}: ${label(d, ns, nf)} — moved into this area on ${newName}: state it on the page`)
         else if (ns && ns !== bs) placeOnPage.push(`${f}: ${d} — its short line changed on ${newName} since the base, to "${cut(RL.parseShort(ns).text)}": write the page line that states it as the rule now stands`)
         else if (nf !== bf) placeOnPage.push(`${f}: ${d} — its full row changed on ${newName} since the base: read the page lines that state it against it`)
@@ -413,7 +415,8 @@ if (args.includes('--rulings')) {
        lines it is listed, since the page does not state it yet */
     if (!pageMode.has(f) && !RL.isPage(textOf(f) || '')) { topInsert(f, a.line); continue }
     const fullT = ensureFull(a.area); topInsert(fullT, a.line)
-    if (pageMode.get(f) === 'ours') { const t = given.get(a.d) ?? RL.headingOf(RL.cellsOf(a.line)); placeOnPage.push(`${f}: ${a.d}${t ? ` ("${cut(t)}")` : ''} — new on the other side: state it on the page (its full row is now at the top of ${fullT})`) }
+    if (pageMode.get(f) === 'ours') { const t = given.get(a.d) ?? RL.headingOf(RL.cellsOf(a.line)), look = RL.lookItemOf(RL.cellsOf(a.line)) // a look-only choice is owed no page line (D3241, D3243)
+      placeOnPage.push(`${f}: ${a.d}${t ? ` ("${cut(t)}")` : ''} — new on the other side${look ? `, a look-only choice of [${look}]: no page line; check that item names ${a.d}` : ': state it on the page'} (its full row is now at the top of ${fullT})`) }
   }
   for (const r of merge.replaceFull) {
     replaceRow(r.d, 'full', r.line)
@@ -592,9 +595,13 @@ if (args.includes('--rulings')) {
     const rules = listed('.claude/rules').filter(f => /^\.claude\/rules\/[^/]+\.md$/.test(f) && !RL.isScoped(disk(f))).map(f => ({ f, text: disk(f), homes: new Set(general) }))
     const textAt = f => pageSrc.find(p => p.f === f)?.text ?? disk(f) ?? ''
     const at = x => `${x.f} line ${x.line} (${RL.sectionAt(textAt(x.f), x.line)})`
-    const debts = RL.pageDebts([...pageSrc, ...rules], live, archived, RL.testNamer(join(REPO, 'raptor-port'))) // D1941's trial: the one test finder
+    const backlogItems = RL.itemTexts(disk(LIVE) || '') // a look-only choice is homed in its job's item (D3241, D3243)
+    const debts = RL.pageDebts([...pageSrc, ...rules], live, archived, RL.testNamer(join(REPO, 'raptor-port')), id => backlogItems.get(id)) // D1941's trial: the one test finder
     for (const x of debts) {
-      if (x.kind === 'built') owed.push(`${at(x)} names ${x.d} on its "Built, held by tests" line, but ${x.why === 'area' ? `${x.d} is another area's ruling — point to it under "## From other areas"` : `no test names ${x.d} — name it in the test that pins it, or state the rule on the page again`} (D1941)`)
+      if (x.kind === 'look') owed.push(x.why === 'item'
+        ? `${x.d}: its row says "Look only: [${x.item}]", but that item never names ${x.d} — write the choice, with its number, in the item in ${LIVE} (and in its plan); or state the rule on ${DIR}/${x.area} and take "Look only" off its row (D3241)`
+        : `${x.d}: its row says "Look only: [${x.item}]", but that item is not in ${LIVE} and no test names ${x.d} — name it in the test that holds it, or state the rule on ${DIR}/${x.area} and take "Look only" off its row (D3243)`)
+      else if (x.kind === 'built') owed.push(`${at(x)} names ${x.d} on its "Built, held by tests" line, but ${x.why === 'area' ? `${x.d} is another area's ruling — point to it under "## From other areas"` : `no test names ${x.d} — name it in the test that pins it, or state the rule on the page again`} (D1941)`)
       else if (x.kind === 'mark') owed.push(`${at(x)} states ${x.d}: cite ${x.missing.join(', ')} on it too — ${x.missing.length > 1 ? 'they change' : 'it changes'} ${x.d} (the mark in ${x.d}'s full row) — and write the line as the rule stands since then`)
       else if (x.kind === 'stale') owed.push(`${at(x)} cites ${x.d}, which ${x.by} replaced: rewrite the line as the rule stands now, citing the ruling that holds it (D201)`)
       else if (x.kind === 'none') owed.push(`${at(x)} cites ${x.d}, which is no ruling — a renumbered clash (D78) or a typo: cite the number it has now`)

@@ -10,6 +10,7 @@
    R8-4 — A MEMBER'S BELL LINE TAKEN AWAY UNDER THE LABEL `restore`.
    R8-5 — THE KNOWN CASE, NOT CLOSED THIS ROUND: the re-link door takes a sign-in from a man who stays, and a new
           sign-in for him as an admin owes no line. The question is with the owner (told "Made an admin"? — D2251).
+          (CLOSED since, by his D2952 — [SIGNIN-ADMIN-TOLD], 5 Dec 26: he is told; the R8-5 test below expects the line.)
    R8-6 — A COMMAND JOINED INTO A REAL UNDO WAS EXCUSED WITH IT, WHOLE.
    R8-7 — THE "SAVED" ROSTER WAS A BASELINE ONE EXPORTED CALL MOVES (re-set with saved rows wired: with no store wired
           the baseline is all there is, and it stands).
@@ -27,7 +28,7 @@ import { store } from '../engine/hooks'
 import { postOut } from '../leavewar/sync'
 import { pickSquadron } from './pick'
 import { notify as raptorNotify, writeInputsBatch } from './store'
-import { getState } from '../leavewar/state/store'
+import { getState, setPostOut } from '../leavewar/state/store'
 import { onPipelineBegin, commit, commitProjection, invariants, registerGuardedStore, activeEnvelope } from '../command'
 import { commitAs } from '../command/commit'
 import { deriveActor } from '../command/actor'
@@ -89,10 +90,11 @@ describe("U2 fix round 9 — R8-1 (Fable 1)", () => {
       expect({ on: accountOfPid(PID.osprey)?.on, offBy: accountOfPid(PID.osprey)?.offBy }).toEqual({ on: false, offBy: 'po' })
     })
     /* R8-1's twin: a posting that ran with NO outcome (off the manpower, nothing else — D303), changed to Overseas Sqn
-       for the same date */
-    it('the twin: posted out with no outcome today (it runs), then changed to Overseas Sqn — saved, archived, suspended by the posting', async () => {
+       for the same date. Since his D3164 no door makes one, so it is written with the war's store — a posting stored
+       with no choice (practice data, D56) — and the change still goes through the door */
+    it('the twin: a posting stored with no outcome for today (practice data), then changed to Overseas Sqn — saved, archived, suspended by the posting', async () => {
       signInAs('kestrel'); await pickSquadron('u149'); reload()
-      expect(postOut(PID.osprey, todayIso(), 'none'), 'the posting with no outcome').toBe(true)
+      expect(setPostOut(PID.osprey, todayIso(), 'none'), 'stored with no choice (practice data)').toBe(true)
       raptorNotify(); reload()
       expect(accountOfPid(PID.osprey)?.on, 'premise: nothing else happened to him').toBe(true)
       const ok = postOut(PID.osprey, todayIso(), 'overseas')
@@ -416,12 +418,14 @@ describe("U2 fix round 9 — R8-5 (Fable 5)", () => {
       reload()
       expect(linesTo(PID.osprey).length, JSON.stringify(linesTo(PID.osprey))).toBeGreaterThan(0)
     })
-    /* THE KNOWN CASE, PINNED AS IT STANDS (the brief's rule 6, replaced by the plan read): the re-link door stays — his
-       D2266 took it off the screen, not out of the doors, and about 35 older presses expect it to save — so these two
-       presses still end with Osprey an admin and no line to him. Whether a man already on the roster, given a new
-       sign-in as an admin, is told "Made an admin" is put to the owner (recommended yes, D2251) and built with the
-       writers and the gate together after his answer. This test changes with that build, and only then. */
-    it('the two presses, as they stand today: both save, Osprey ends an admin of 149 under his own sign-in name, and no line tells him', () => {
+    /* THE KNOWN CASE, CLOSED BY HIS D2952 (29 Nov 26 — [SIGNIN-ADMIN-TOLD], built 5 Dec 26). Round 9 pinned it as it
+       stood ("…and no line tells him": the re-link door stays — his D2266 took it off the screen, not out of the doors,
+       and about 35 older presses expect it to save — and whether a man already on the roster, given a new sign-in as
+       an admin, is told was put to the owner, recommended yes). His answer: he is told "Made an admin · <who>", as a
+       Role change tells him. So the two presses still save, and the second — the new sign-in as an admin — now tells
+       Osprey, in the Role change's own part; the re-link itself still tells nobody (acctlines.ts accessParts). This
+       is the reader's own proof ("either a press was refused, or Osprey was told he is an admin now"), now met. */
+    it('the two presses (his D2952): both save, Osprey ends an admin of 149 under his own sign-in name, and his bell tells him "Made an admin"', () => {
       signInAs('kestrel'); reload()
       const merlin = Object.keys(PEOPLE).find(k => (PEOPLE as any)[k]?.cs === 'Merlin')!
       expect(accountOfPid(merlin), 'premise: Merlin has no sign-in').toBeUndefined()
@@ -432,9 +436,9 @@ describe("U2 fix round 9 — R8-5 (Fable 5)", () => {
       reload()
       const a = accountOfPid(PID.osprey)
       const admin = !!a && a.name === name && adminNow(a)
-      /* (what the reader's proof asked — "either a press was refused, or Osprey was told he is an admin now" — is the
-         owner's question; today neither holds) */
-      expect({ admin, told: linesTo(PID.osprey) }, JSON.stringify({ one, two })).toEqual({ admin: true, told: [] })
+      /* (what the reader's proof asked — "either a press was refused, or Osprey was told he is an admin now": told, once,
+         by the second press; Merlin, handed Osprey's member sign-in by the re-link, is told nothing) */
+      expect({ one, two, admin, told: linesTo(PID.osprey), merlin: linesTo(merlin) }).toEqual({ one: null, two: null, admin: true, told: ['admin'], merlin: [] })
     })
   })
 

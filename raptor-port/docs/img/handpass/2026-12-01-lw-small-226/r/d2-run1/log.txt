@@ -1,0 +1,46 @@
+PASS bundle [R-d2] — port 4226: served bundle assets/index-jfya8maW.js (expected assets/index-jfya8maW.js)
+note [R-d2] Ranger Official bal typed 20 → 20
+note [R-d2] bidding: Open for bidding 1 Dec – 31 Dec
+note [R-d2] Ranger's bids: 8 Dec WHOLE "LL"; 9 Dec WHOLE "LL"
+note [R-d2] Saber approves 2026-12-08: window before Ranger 8–9 Dec Auto-approve ✕ No manning row is amber or red Placed Ranger · Tue 1 Dec, 09:00 Approve Refuse ⇄Move Delete till 9 Dec Document Whole day AM PM All 2 days Tue 8 LL 15.5 OL 15.5 OIL −2 CC; Approve was pressed=false; cell after WHOLE ["LL c k-ll s-a whole jr"]
+PASS i2-approved-2026-12-08 [R-d2] — the whole-day bid approved: cell WHOLE ["c k-ll s-a whole jr"]
+note [R-d2] Saber approves 2026-12-09: window before Ranger 8–9 Dec Auto-approve ✕ No manning row is amber or red Placed Ranger · Tue 1 Dec, 09:00 · Approved Saber · Tue 1 Dec, 09:00 Approved Refuse ⇄Move Delete till 9 Dec Document Whole day AM PM All 2; Approve was pressed=true; cell after WHOLE ["LL c k-ll s-w whole jl"]
+FAIL i2-approved-2026-12-09 [R-d2] — the whole-day bid approved: cell WHOLE ["c k-ll s-w whole jl"]
+note [R-d2] Ranger's December inputs after approving: []
+note [R-d2] edits: 8 Dec {"ok":false,"why":"no input for 8 Dec"}; 9 Dec {"ok":false,"why":"no input for 9 Dec"}
+FAIL i2-fixture [R-d2] — both war-approved leaves given their hours on the Inputs page
+note [R-d2] i2a 8 Dec opened: {"which":"bid-picker","por":{"full":"true","am":"false","pm":"false"},"lines":"[\"No manning row is amber or red []\"]","leaveBtns":["LL","OL","OIL","CCL","FCL","PL","EL","CL"],"notes":[],"text":"Ranger 8–9 Dec Auto-approve ✕ No manning row is amber or red Placed Ranger · Tue 1 Dec, 09:00 Approve Refuse ⇄Move Delete till 9 Dec Document Whole day AM PM All 2 days Tue 8 LL 15.5 OL 15.5 OIL −2 CCL 0 FCL 3 PL −0.5 EL 2 CL −2 CSE OD Grant OIL ⋯"}
+PASS i2a-whole-lit [R-d2] — Duration lit: {"full":"true","am":"false","pm":"false"} — EXPECTED Whole day
+PASS i2a-no-pick-sentence [R-d2] — "Pick AM/PM…" sentence in the window: none; notes []
+FAIL i2a-no-half-offered [R-d2] — leave buttons drawn: ["LL","OL","OIL","CCL","FCL","PL","EL","CL"]
+note [R-d2] i2a after PM: {"por":{"full":"false","am":"false","pm":"true"},"leaveBtns":["LL","OL","OIL","CCL","FCL","PL","EL","CL"],"notes":[],"text":"Ranger 8–9 Dec Auto-approve ✕ No manning row turns amber or red Placed Ranger · Tue 1 Dec, 09:00 Approve Refuse ⇄Move Delete till 9 Dec Document Whole day AM PM All 2 days Tue 8 LL> 16.5 OL> 16.5 OIL> −1 CCL> 1 FCL> 4 PL> 0.5 EL> 3 CL> −1 CSE OD Grant OIL ⋯"}
+FAIL i2a-PM-places-nothing [R-d2] — cell WHOLE "LL" → BOTTOM "LL"; inputs 0 → 1; PM pressed → leave buttons ["LL","OL","OIL","CCL","FCL","PL","EL","CL"]
+note [R-d2] i2c 9 Dec opened: {"which":"bid-picker","por":{"full":"false(off)","am":"false","pm":"true"},"lines":"[\"No manning row is amber or red []\"]","leaveBtns":["LL","OL","OIL","CCL","FCL","PL","EL","CL"],"notes":[],"text":"Ranger 8–9 Dec Auto-approve ✕ No manning row is amber or red Placed Ranger · Tue 1 Dec, 09:00 · Approved Saber · Tue 1 Dec, 09:01 Approved Refuse ⇄Move Delete till 9 Dec Document Whole day AM PM All 2 days Wed 9 LL> 16.5 OL> 16.5 OIL> 0 CCL> 2 FCL> 5 PL> 1.5 EL> 4 CL> 0 CSE OD Grant OIL ⋯"}
+FAIL i2c-AM-held [R-d2] — Duration: {"full":"false(off)","am":"false","pm":"true"} — EXPECTED AM held, Whole day greyed
+FAIL i2c-sentence [R-d2] — the sentence: "null"
+FAIL i2c-PM-placed [R-d2] — cell BOTTOM ["LL c k-ll s-a bot jl"] → BOTTOM ["LL c k-ll s-a bot jl"]
+note [R-d2] i3-LL1000-1400: {"filed":[1,1,null],"said":["Ranger's LL on 10 Dec is cut for the ATT C · Input added"],"official":"19 → 18.5 → 18.5","lve":"16.5 → 16 → 16","cell":"BOTTOM+TOP","boxes":["LL@12/9","C@2/9"],"away":"Ranger · IP · LL · 10 Dec · 0.5 · Approved","pics":["docs/img/handpass/2026-12-01-lw-small-226/r/d2-run1/R-d2-16-i3-LL1000-1400-the-note.png","docs/img/handpass/2026-12-01-lw-small-226/r/d2-run1/R-d2-19-i3-LL1000-1400-cell.png","docs/img/handpass/2026-12-01-lw-small-226/r/d2-run1/R-d2-20-i3-LL1000-1400-daypanel.png","docs/img/handpass/2026-12-01-lw-small-226/r/d2-run1/R-d2-17-i3-LL1000-1400-after-ATTC-balances.png","docs/img/handpass/2026-12-01-lw-small-226/r/d2-run1/R-d2-18-i3-LL1000-1400-after-ATTC-daystaken.png"]}
+FAIL i3-words [R-d2] — the notes said: ["Ranger's LL on 10 Dec is cut for the ATT C · Input added"]
+PASS i3-charge [R-d2] — Official 19 → 18.5 → 18.5; LVE 16.5 → 16 → 16 — EXPECTED −0.5 by the LL, unchanged by the ATT C
+note [R-d2] i3c-wholeLL: {"filed":[1,1,null],"said":["Ranger's LL on 11 Dec is cut for the ATT C — that leave goes back to the balance · Input added"],"official":"18.5 → 17.5 → 18","lve":"16 → 15 → 15.5","cell":"BOTTOM+TOP","boxes":["LL@12/9","C@2/9"],"away":"Ranger · IP · LL · 11 Dec · 0.5 · Approved","pics":["docs/img/handpass/2026-12-01-lw-small-226/r/d2-run1/R-d2-21-i3c-wholeLL-the-note.png","docs/img/handpass/2026-12-01-lw-small-226/r/d2-run1/R-d2-24-i3c-wholeLL-cell.png","docs/img/handpass/2026-12-01-lw-small-226/r/d2-run1/R-d2-25-i3c-wholeLL-daypanel.png","docs/img/handpass/2026-12-01-lw-small-226/r/d2-run1/R-d2-22-i3c-wholeLL-after-ATTC-balances.png","docs/img/handpass/2026-12-01-lw-small-226/r/d2-run1/R-d2-23-i3c-wholeLL-after-ATTC-daystaken.png"]}
+FAIL i3c-words [R-d2] — the notes said: ["Ranger's LL on 11 Dec is cut for the ATT C — that leave goes back to the balance · Input added"]
+note [R-d2] i3c charge: Official 18.5 → 17.5 → 18; LVE 16 → 15 → 15.5
+note [R-d2] i4 PM placed: BOTTOM "LL"
+PASS i4-fixture-refused [R-d2] — the PM bid refused: cell BOTTOM ["LL c k-ll s-r bot"]
+note [R-d2] i4 LL 10:00–14:00 filed: [{"iid":"imx3zsx8zzughjx","type":"LL","allday":false,"date":"Dec 14"}] refusal null
+PASS i4-fixture-filed [R-d2] — LL 10:00–14:00 filed over the refused PM bid: [{"iid":"imx3zsx8zzughjx","type":"LL","allday":false,"date":"Dec 14"}] 
+note [R-d2] i4 window: {"which":"daylist","lines":"[\"LL · 10:00–14:00 · change it on the Inputs page [c k-ll s-a top raptor \\\"LL\\\"]\",\"LL · PM · refused · Saber · Refused · Saber · Delete · till 14 Dec · Document [c k-ll s-r bot \\\"LL\\\"]\"]","text":"Ranger Mon 14 Dec ✕ LL 10:00–14:00 · change it on the Inputs page LL PM · refused Placed Saber · Tue 1 Dec, 09:02 · Refused Saber · Tue 1 Dec, 09:02 Approve Refused Delete till 14 Dec Document","approve":[{"tid":"dl-approve-rmx3zshi36soo0","disabled":true,"title":"LL 10:00–14:00 holds 14 Dec, so the bid can’t be approved","words":"Approve"}]}; cell TOP+BOTTOM ["LL c k-ll s-a top raptor","LL c k-ll s-r bot"]
+PASS i4-title [R-d2] — Approve: [{"tid":"dl-approve-rmx3zshi36soo0","disabled":true,"title":"LL 10:00–14:00 holds 14 Dec, so the bid can’t be approved","words":"Approve"}] — EXPECTED greyed, title "LL 10:00–14:00 holds 14 Dec, so the bid can’t be approved"; picture docs/img/handpass/2026-12-01-lw-small-226/r/d2-run1/R-d2-33-i4-approve-hover-title.png
+PASS d2-errors [R-d2] — page errors: none
+
+9/18 PASS
+FAILS:
+ i2-approved-2026-12-09 — the whole-day bid approved: cell WHOLE ["c k-ll s-w whole jl"]
+ i2-fixture — both war-approved leaves given their hours on the Inputs page
+ i2a-no-half-offered — leave buttons drawn: ["LL","OL","OIL","CCL","FCL","PL","EL","CL"]
+ i2a-PM-places-nothing — cell WHOLE "LL" → BOTTOM "LL"; inputs 0 → 1; PM pressed → leave buttons ["LL","OL","OIL","CCL","FCL","PL","EL","CL"]
+ i2c-AM-held — Duration: {"full":"false(off)","am":"false","pm":"true"} — EXPECTED AM held, Whole day greyed
+ i2c-sentence — the sentence: "null"
+ i2c-PM-placed — cell BOTTOM ["LL c k-ll s-a bot jl"] → BOTTOM ["LL c k-ll s-a bot jl"]
+ i3-words — the notes said: ["Ranger's LL on 10 Dec is cut for the ATT C · Input added"]
+ i3c-words — the notes said: ["Ranger's LL on 11 Dec is cut for the ATT C — that leave goes back to the balance · Input added"]

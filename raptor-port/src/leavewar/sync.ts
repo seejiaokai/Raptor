@@ -71,6 +71,7 @@ import {
   liveRequestsOn,
   portionOfCode,
   portionOf,
+  isLeaveCode,
   codeInWords,
   overlaps,
   newRecId,
@@ -199,7 +200,7 @@ import { codeWorth } from './engine/credit'
 import { cs, dm, installInputGate } from './inputgate'
 import { projectPeople, qualCatalogue, homeStintsFor, laidHome } from './state/raptorRoster'
 import {
-  labelToISO, warVisible, warCounts, absenceSignature, buildAbsenceIndex, inputDates, inputWindow, inputRowFor, isoToInputDate, warInputs, warLines, rosterBody,
+  labelToISO, warVisible, warCounts, absenceSignature, buildAbsenceIndex, inputDates, takenWindow, inputRowFor, isoToInputDate, warInputs, warLines, rosterBody,
   type AbsenceIndex, type WarInput, type InputRead,
 } from './absences'
 
@@ -596,10 +597,24 @@ function approveWhy(it: { personId: string; date: string; recId: string }, prot:
    approved" (the agent's draft, the app's own codes). The same sentence greys the windows' Approve and is its title
    (`bidHeldWhy`), so the button and every door that asks the war's approve rule — Approvals, Approve all, the day's list, the
    bid windows, Auto-approve — say one thing. */
+/* A LEAVE ACROSS NOON IS NAMED BY ITS HOURS (the fix round of pull request 875 — Fable F2, Opus 4): since his D2968 it
+   counts as one half, and by that half the sentence read "LL (AM) holds 8 Dec, so the bid can’t be approved" against an
+   AFTERNOON bid — the bid is held by its typed hours, which run past noon. So such a leave is named with them, "LL
+   10:00–14:00", as the bid door names a medical's (state/store.ts — "ATT C runs 09:00–14:00 that day"); every other holder
+   as the grid's box writes it, as before. No new words: the code, then the hours. */
+function typedHours(c: Contrib): string | null {
+  if (c.kind !== 'absence' || !isLeaveCode(c.code) || c.wins?.length !== 1) return null
+  const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+  return `${hm(c.wins[0]![0])}–${hm(c.wins[0]![1])}`
+}
+function heldCodeShown(c: Contrib): string {
+  const at = typedHours(c)
+  return at ? `${codeInWords(c.code)} ${at}` : codeInWords(notationOf(c.code, c.win))
+}
 function heldWhy(personId: string, date: string, rec: RequestRec): string | null {
   const c: Contrib = { id: 'new', kind: 'absence', code: parseCell(rec.code)!.type, win: requestWin(rec.code) }
   const o = absencesAt(personId, date).find(x => barsWrite(c, x))
-  return o ? `${codeInWords(notationOf(o.code, o.win))} holds ${dayMon(date)}, so the bid can’t be approved` : null
+  return o ? `${heldCodeShown(o)} holds ${dayMon(date)}, so the bid can’t be approved` : null
 }
 /** Why this bid cannot be approved because a medical or leave already holds its time — null where nothing holds it (his D1544:
  *  the windows grey its Approve while this answers). Only that one reason: a locked week or a posting is said on the press. */
@@ -1123,7 +1138,8 @@ function doorMoveApproved(items: Array<{ personId: string; date: string; iid: st
    MatrixRows placeOf). The stored notation stays on the clash too (`inputCode`, `bidCode`): it is what keys it. */
 function clashCodeShown(c: Contrib): string {
   if (c.kind === 'credit') return codeInWords(c.code, !!c.auto, c.code === 'HO' ? (portionOf(c.win) === 'pm' ? 'pm' : 'am') : null)
-  return codeInWords(notationOf(c.code, c.win))
+  /* …and a leave across noon by its typed hours — the pair clashes on them, never on the half it counts as (`heldCodeShown`) */
+  return heldCodeShown(c)
 }
 function notationOf(code: string, win: readonly [number, number]): string {
   const p = portionOf(win)
@@ -3078,28 +3094,65 @@ export function poHeldReason(id: string, outcome: PostOutcome, poDate: string = 
   if (outcome === 'delete') return deleteBlocked(id) || stashPreflight(id, deleteCutoff(poDate))
   return null
 }
+/* HIS POSTING RECORD (read by the tag and the reader below): the RECORD's dates first — Show SANS lays no window on the
+   displayed row of a man whose SANS posting has run. HIS OWN SQUADRON'S POSTING (the fix read of the reshape — fable-3
+   F6; A6's neighbour, as `postingHeldNote` below): the war loaded's where he is its squadron's today, else his home's
+   stored war — the master with 142 loaded read a 149 man's row in 142's war, found no posting and showed no tag */
+function postingRecordOf(id: string) {
+  const fu = foreignHome(id)
+  return fu ? storedPostings(fu)[id] : getState().postOuts[id] || getState().people.find(p => p.id === id)
+}
+/* THE ONE POSTING READER (S2's step U5 — its brief's decision 2; his D2730 Q5, D3081, D3083): a posting still to come on
+   his row — `dir` 'in', a post-in ahead (a Restore or a new person added with a later date; read first, as the tag reads
+   it), or 'out', a posting out whose day is ahead; `date` the post-in day, or the posting-out day (his first day away —
+   the tag's date); `outcome` the one chosen, null where none is (D303). null when nothing is still to come — a posting
+   whose day has come (run, or held on it — D306) is not "to come". Admin → Users' Outgoing and Incoming are read from
+   it (ui/usersfilter-model.ts usersView), and postingPendingTag words its "posting in" / "posting out" from it. Read
+   only. */
+export interface PostingAhead { dir: 'in' | 'out'; date: string; outcome: Exclude<PostOutcome, 'none'> | null }
+export function postingAheadOf(id: string): PostingAhead | null {
+  const w = postingRecordOf(id)
+  if (w && !w.gone && w.from && w.from > effectiveToday()) return { dir: 'in', date: w.from, outcome: null }
+  if (!w || !w.to || w.gone) return null
+  const poDate = addDays(w.to, 1)
+  if (poDate <= effectiveToday()) return null
+  const o = outcomeOf(w)
+  return { dir: 'out', date: poDate, outcome: o && o !== 'none' ? o : null }
+}
+/* HAS HE LEFT, WITH NOTHING ELSE DONE (U6 fix round 3 — Astra's read, finding 3; his D3100, D3128, D303): a posting
+   out with no outcome whose date has come — "off the manpower, nothing else" (D303): he stays on the roster, his
+   account open, his row tagged "posted out <date>" (postingPendingTag, below), but he is no longer the squadron's
+   today, so the counts as of today leave him out from that date (ui/usersfilter-model.ts todayCount). Read only. A
+   posting with an outcome is not this one's: the outcome itself takes him off (archive, delete, Overseas Sqn), or — SANS
+   — makes him the squadron's SANS man (D283). */
+export function postedOutStays(id: string): boolean {
+  const w = postingRecordOf(id)
+  if (!w || !w.to || w.gone) return false
+  if (addDays(w.to, 1) > effectiveToday()) return false
+  const o = outcomeOf(w)
+  return !o || o === 'none'
+}
 /* for Admin → Users' row ([ONE-DOOR], D310 — "a posting waiting for its date shown on the row"): a posting out set on
    the Leave War whose date is still to come — "posting out 14 Oct · Overseas Sqn" — or a post-in still to come, the
    posting that brings him (a Restore with a later date, a new person added ahead of it — the walk's design, Fable 4.1:
    his sign-in works at once, D308, while the war does not count him yet, and nothing on his row said so) —
-   "posting in 19 Oct"; or null */
+   "posting in 19 Oct"; or null. Its two "still to come" words are worded from the one posting reader below, so Admin →
+   Users' Outgoing and Incoming and this tag never disagree (S2's step U5, its brief's decision 2). */
 export function postingPendingTag(id: string): string | null {
-  /* the RECORD's dates first — Show SANS lays no window on the displayed row of a man whose SANS posting has run */
-  /* HIS OWN SQUADRON'S POSTING (the fix read of the reshape — fable-3 F6; A6's neighbour, as `postingHeldNote` below): the
-     war loaded's where he is its squadron's today, else his home's stored war — the master with 142 loaded read a 149
-     man's row in 142's war, found no posting and showed no tag */
-  const fu = foreignHome(id)
-  const w = fu ? storedPostings(fu)[id] : getState().postOuts[id] || getState().people.find(p => p.id === id)
-  if (w && !w.gone && w.from && w.from > effectiveToday()) return `posting in ${dayMon(w.from)}`
+  const ahead = postingAheadOf(id)
+  if (ahead && ahead.dir === 'in') return `posting in ${dayMon(ahead.date)}`
+  if (ahead) {
+    /* a Delete still to come reads "auto delete" on his row (his D1105) — Admin → Users and the Leave War alike; the
+       other outcomes keep their word, and a delete that has run shows nothing (he is gone) */
+    const o = ahead.outcome
+    const word = o === 'delete' ? ' · auto delete' : o ? ` · ${OUTCOME_WORD[o] || o}` : ''
+    return `posting out ${dayMon(ahead.date)}${word}`
+  }
+  /* (nothing still to come — a posting whose date has come, or none) */
+  const w = postingRecordOf(id)
   if (!w || !w.to || w.gone) return null
   const poDate = addDays(w.to, 1)
   const o = outcomeOf(w)
-  if (poDate > effectiveToday()) {
-    /* a Delete still to come reads "auto delete" on his row (his D1105) — Admin → Users and the Leave War alike; the
-       other outcomes keep their word, and a delete that has run shows nothing (he is gone) */
-    const word = o === 'delete' ? ' · auto delete' : o && o !== 'none' ? ` · ${OUTCOME_WORD[o] || o}` : ''
-    return `posting out ${dayMon(poDate)}${word}`
-  }
   /* D326 (28 Sep 26 — "6 yes"): a posting that has RUN and left him on the roster — no outcome (D303), or SANS (D283) —
      says so on his row, where he otherwise looked like everyone else while the Leave War shows him posted out */
   if (!o || o === 'none') return `posted out ${dayMon(poDate)}`           // nothing to run: its date is the whole of it
@@ -3925,7 +3978,7 @@ export function warDayRefusal(changes: readonly Change[]): string | null {
  *  (perms.ts setLwLeaveAddsProbe) and the Undo's sentence (`warDayRefusal`) both ask this one body.
  *  THE PART OF THE DAY COUNTS TOO (Astra's read of round 2, F2): whole-day leave cut to its morning, then put back whole by
  *  Undo, covered the same (man, day, squadron) before and after — and the afternoon went back into the old war. So each
- *  day is read with the part of it the leave takes (absences.ts inputWindow — the whole day, a half, or its typed hours):
+ *  day is read with the part of it the leave takes (absences.ts takenWindow — the whole day, a half, or its typed hours):
  *  a day is added where the leave covers, after, any part of it that the command's before-images together did not. A
  *  shorter leave, and a day split into its two halves (the morning ends at 12:00, the afternoon starts at 12:01), add none. */
 export function warLeaveAdds(changes: readonly Change[]): Array<{ pid: string; iso: string; unit: string | null; id: string }> {
@@ -3933,7 +3986,7 @@ export function warLeaveAdds(changes: readonly Change[]): Array<{ pid: string; i
   const days = (x: unknown): Array<{ pid: string; iso: string; unit: string | null; win: readonly [number, number] }> => {
     if (!x || typeof x !== 'object' || Array.isArray(x) || !(x as WarInput).lw) return []
     const row = x as WarInput, unit = typeof row.lwU === 'string' && row.lwU ? row.lwU : null
-    const win = inputWindow(row).win
+    const win = takenWindow(row)
     return idsOf(row).flatMap(p => inputDates(row).map(iso => ({ pid: String(p), iso, unit, win })))
   }
   const keyOf = (d: { pid: string; iso: string; unit: string | null }) => `${d.pid}|${d.iso}|${d.unit ?? ''}`
@@ -4290,6 +4343,14 @@ function takeBack(id: string, write: () => boolean, keep: { archive?: boolean; s
    Delete — Admin → Users' door refuses the same (accounts.ts deleteAccountProblem); without this the pass deleted the
    signed-in admin on the spot (Fable's scenario 5). The sentence, or null. */
 export function postOutProblem(id: string, outcome: PostOutcome): string | null {
+  /* NO POSTING WITH NOTHING PICKED ([PO-NEED-OUTCOME], his D3164, 3 Dec 26 — replacing D303's "off the manpower, nothing
+     else", the stopgap for a move to another squadron, which now waits for Transfer): every sheet keeps one choice lit
+     (OutcomeChips), and this is the backstop every posting door comes through (postOut below; the sheets ask it first,
+     ui/Matrix.tsx postOutOr). The old switch turned off (`false`) reads as 'none' and is refused the same. A posting
+     already stored with none is practice data (D56): it still reads as it did, and only a change of it is refused. */
+  if (outcome !== 'overseas' && outcome !== 'delete' && outcome !== 'sans') {
+    return isGroundCrew(id) ? 'Pick Overseas Sqn or Delete first.' : 'Pick Overseas Sqn, Delete or SANS first.'
+  }
   const here = adminArchived(id)
   if (here) return here
   /* the second fix read (18 Nov 26 — the security read's H2, Fable's plan): an Overseas Sqn posting suspends a master's

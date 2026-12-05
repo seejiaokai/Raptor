@@ -29,6 +29,7 @@ import { HOOKS, store } from '../engine/hooks'
 import { PEOPLE } from '../engine/people'
 import { globalUndo, globalRedo } from '../undo/timeline'
 import { archivePerson, postOut, undoPostOut, restoreArchivedPerson } from '../leavewar/sync'
+import { setPostOut } from '../leavewar/state/store'
 import { deletePerson } from './person-delete'
 import { acctFollowUps, planFollowUps, linesMoved } from './acctlines'
 
@@ -509,9 +510,11 @@ describe('fix round 1, fault 1 — a posting that ran, changed to Overseas Sqn o
     expect((PEOPLE as any)[PID.hunter].deleted, 'the posting ran').toBe(true)
     expect(sq()).toEqual(['Kestrel ← Hunter · Plan of 149 ended: deleted · Saber', 'Mako ← Hunter · Plan of 149 ended: deleted · Saber'])
   })
-  it('a posting with no outcome whose date has come, then changed to Overseas Sqn: saved, 149 told', () => {
+  /* (since his D3164 no door makes a posting with no outcome: it is written with the war's store, a posting stored with
+     no choice — practice data, D56 — and the change to Overseas Sqn still goes through the door) */
+  it('a posting stored with no outcome (practice data) whose date has come, then changed to Overseas Sqn: saved, 149 told', () => {
     signInAs('saber')
-    expect(postOut(PID.hunter, todayIso(), 'none')).toBe(true)
+    expect(setPostOut(PID.hunter, todayIso(), 'none'), 'stored with no choice (practice data)').toBe(true)
     on(15, 9, 30)
     expect(postOut(PID.hunter, todayIso(), 'overseas'), 'the change to Overseas Sqn is not refused').toBe(true)
     expect((PEOPLE as any)[PID.hunter].archived, 'the posting ran').toBe(true)

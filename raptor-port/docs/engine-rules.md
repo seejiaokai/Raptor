@@ -786,7 +786,8 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   reserved** (10 Aug 26 — do NOT infer it) drops in without re-cutting.
 - `isAway` = `isUnavail` + an actioned `Attach` + **any commitment filed under Unavailable** (`acc:'u'` — the M3
   code read's Q2, 25 Oct 26: his D1372 sends a course there by itself "so the schedule and the Leave War agree", and
-  D1357 has the war count every commitment there out; on the Ground Programme a course's row faded him as tasked, under
+  D1357 has the war count every commitment there out — since his D2954, not built, only an Other, a course, an Attach
+  or an overseas duty can stand there; on the Ground Programme a course's row faded him as tasked, under
   Unavailable he had no row and the crew list drew him free). A cancelled or information-only commitment, an `Attach`
   included, is not away (`inputSilent` — the warning list ignores it already); one on the Ground Programme or taken back
   out ('r') stays busy, not away. The ALL AVAIL crowd is unmoved (it keeps out every commitment, wherever filed). Pins:
@@ -3491,6 +3492,11 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   (a never-published day, and a published one with rows waiting and an extra taken off).
 - **The Original keeps its signers (D95, D102).** `setDayApproved` stores `sign:{[di]:names}` on `SCHED.orig[di]`
   before it clears the four, as `alIssue` always did on an AL; `verSigners(di, ver)` reads any version's.
+- **A signer from another squadron is kept with its number (D3337, D2655 D12 — step BL3, 5 Dec 26).** `signNames`
+  freezes `signWords(id, di)`: the callsign, and — where his home on the schedule day (`homeUnitOf`) is not the
+  squadron of the day — the app's dot and that squadron's number, "Hunter · 142", the number handed in by
+  `state/sign-more.ts` (`setSignNum`; the engine reads no squadron rows). A later move never rewrites an issued
+  version; `signPeople` is untouched.
 - **A load puts back what the version filed (D98, AM6).** `loadVersionToWorkingCopy` sets every request covering the
   day to the filing state the loaded version froze (`snap.fil`), in the load alone — never the general reconcile —
   and only where that moves no other day (`filingRestorePlan`: 'g' only with its row on a loaded day; never away from

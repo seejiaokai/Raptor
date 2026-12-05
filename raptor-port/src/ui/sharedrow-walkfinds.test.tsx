@@ -151,16 +151,23 @@ describe('finding 1 — a man cut out of a shared leave keeps his row where it s
     expect(store(1)).toEqual(['Blade 570-600', 'Hex+Outlaw 480-600', 'Ranger 540-600'])
     expect(boardOrder(1)).toEqual(['Hex', 'Ranger', 'Blade', 'Outlaw'])
   })
-  it('the Board: three cut out of five in turn, from the inside out and from the outside in', async () => {
-    for (const [di, iso, order] of [[0, '2026-07-13', ['casper', 'bane', 'slash']], [1, '2026-07-14', ['bane', 'slash', 'casper']]] as [number, string, string[]][]) {
-      expect(file(iso, ['rocky', 'bane', 'casper', 'slash', 'stiff'])).toBe(true)
-      await act(async () => { openScheduler(di); notify() })
-      const before = boardOrder(di)
-      expect(before).toHaveLength(5)
-      for (const [i, who] of order.entries()) { await type(ifld(di, who, 'str'), `09${i + 1}0`); await caretLeaves() }
-      expect(leaves(di), 'the shared leave and three of their own').toHaveLength(4)
-      expect(boardOrder(di), `cut in the order ${order.join(', ')}`).toEqual(before)
-    }
+  /* three cut out of five in turn — once a test holding both orders, split in two ([SLOW-SHAREDROW-TEST], 1 Dec 26): the
+     pair took 7–8 s alone and 20–24 s under a full run's load, against the 20 s limit; each order is now its own test, on
+     a fresh board, every check kept */
+  const threeOfFive = async (di: number, iso: string, order: string[]) => {
+    expect(file(iso, ['rocky', 'bane', 'casper', 'slash', 'stiff'])).toBe(true)
+    await act(async () => { openScheduler(di); notify() })
+    const before = boardOrder(di)
+    expect(before).toHaveLength(5)
+    for (const [i, who] of order.entries()) { await type(ifld(di, who, 'str'), `09${i + 1}0`); await caretLeaves() }
+    expect(leaves(di), 'the shared leave and three of their own').toHaveLength(4)
+    expect(boardOrder(di), `cut in the order ${order.join(', ')}`).toEqual(before)
+  }
+  it('the Board: three cut out of five in turn, from the inside out', async () => {
+    await threeOfFive(0, '2026-07-13', ['casper', 'bane', 'slash'])
+  })
+  it('the Board: three cut out of five in turn, from the outside in', async () => {
+    await threeOfFive(1, '2026-07-14', ['bane', 'slash', 'casper'])
   })
   it('the week: the first man and the middle man keep their rows too', async () => {
     expect(file('2026-07-13', ['bane', 'rocky'])).toBe(true)

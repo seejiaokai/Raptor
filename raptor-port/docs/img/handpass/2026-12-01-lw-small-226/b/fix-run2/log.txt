@@ -1,0 +1,44 @@
+PASS bundle [Bf] — served bundle assets/index-q6Qfxm3C.js
+note [Bf] b9u-Other-1000-1400: filed [Other - half=undefined allday=false] → cell WHOLE "OTH" (first frame WHOLE) boxes ["OTH@2/18 8.5px rgba(232, 237, 242, 0.05)"]; away "Cobra · IP · OTH · 2 Dec · 1  ⟨drawn as: Cobra IP OTH 2 Dec 1⟩"; deltas {"lve":0,"availp":-1,"ip":-1}; pics docs/img/handpass/2026-12-01-lw-small-226/b/fix-run2/Bf-02-b9u-Other-1000-1400-cell.png docs/img/handpass/2026-12-01-lw-small-226/b/fix-run2/Bf-03-b9u-Other-1000-1400-day.png
+PASS b9u-Other-1000-1400 [Bf] — Other under Unavailable 10:00–14:00: cell WHOLE "OTH", Available Δ -1, Away "Cobra · IP · OTH · 2 Dec · 1  " — EXPECTED a whole box, out the whole day
+note [Bf] b9u-Other-1300-1930: filed [Other - half=undefined allday=false] → cell BOTTOM "OTH" (first frame BOTTOM) boxes ["OTH@11/8 6.5px rgba(232, 237, 242, 0.05)"]; away "Comet · IP · OTH · 3 Dec · 1  ⟨drawn as: Comet IP OTH 3 Dec 1⟩"; deltas {"lve":0,"availp":-0.5,"ip":-0.5}; pics docs/img/handpass/2026-12-01-lw-small-226/b/fix-run2/Bf-05-b9u-Other-1300-1930-cell.png docs/img/handpass/2026-12-01-lw-small-226/b/fix-run2/Bf-06-b9u-Other-1300-1930-day.png
+note [Bf] observed (no EXPECTED beyond "as today"): Other under Unavailable 13:00–19:30: cell BOTTOM, Available Δ -0.5, Away "Comet · IP · OTH · 3 Dec · 1  "
+note [Bf] b7k-LL-1300-1930: filed [LL - half=undefined allday=false] → cell BOTTOM "LL" (first frame BOTTOM) boxes ["LL@12/9 7.5px rgba(242, 200, 110, 0.22) TEXT-OUT"]; away "Vandal · IP · LL · 11 Dec · 1 · Approved  ⟨drawn as: Vandal IP LL 11 Dec 1 Approved⟩"; deltas {"lve":-0.5,"availp":-0.5,"ip":-0.5}; pics docs/img/handpass/2026-12-01-lw-small-226/b/fix-run2/Bf-07-b7k-LL-1300-1930-cell.png docs/img/handpass/2026-12-01-lw-small-226/b/fix-run2/Bf-08-b7k-LL-1300-1930-day.png
+note [Bf] b7k-LL-1300-1930: changed to OML: saved true  (stored {"type":"OML","allday":false}); cell WHOLE "OML"; LVE 29 → 29.5; Available P 27; Away {"split":"Vandal · IP · OML · 11 Dec · 1 · Approved  ⟨drawn as: Vandal IP OML 11 Dec 1 Approved⟩"}
+PASS b7k-LL-1300-1930-to-OML [Bf] — b7k-LL-1300-1930: changed to OML: saved true  (stored {"type":"OML","allday":false}); cell WHOLE "OML"; LVE 29 → 29.5; Available P 27; Away {"split":"Vandal · IP · OML · 11 Dec · 1 · Approved  ⟨drawn as: Vandal IP OML 11 Dec 1 Approved⟩"} — EXPECTED cell WHOLE, LVE Δ 0.5 (got 0.5)
+FAIL b7k-1-crash [Bf] — TimeoutError: page.selectOption: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#inpEditType')[22m
+[2m    - locator resolved to <select id="inpEditType" aria-label="Type">…</select>[22m
+[2m  - attempting select option action[22m
+[2m    2 × waiting for element to be visible an
+FAIL b7k-2-crash [Bf] — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="head-2026-12-14"]')[22m
+[2m    - locator resolved to <th title="" class="day" data-d="2026-12-14" data-testid="head-2026-12-14">…</th>[22m
+[2m  - attempting click action[22m
+[2m    2 × w
+FAIL b5c-crash [Bf] — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="lw-tab-balances"]')[22m
+[2m    - locator resolved to <button role="tab" type="button" class="intab" tabindex="-1" aria-selected="false" data-testid="lw-tab-balances" title="Everyone’s balanc
+PASS Bf-err [Bf] — page errors: none
+
+4/7 PASS
+FAILS:
+ b7k-1-crash — TimeoutError: page.selectOption: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('#inpEditType')[22m
+[2m    - locator resolved to <select id="inpEditType" aria-label="Type">…</select>[22m
+[2m  - attempting select option action[22m
+[2m    2 × waiting for element to be visible an
+ b7k-2-crash — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="head-2026-12-14"]')[22m
+[2m    - locator resolved to <th title="" class="day" data-d="2026-12-14" data-testid="head-2026-12-14">…</th>[22m
+[2m  - attempting click action[22m
+[2m    2 × w
+ b5c-crash — TimeoutError: locator.click: Timeout 15000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="lw-tab-balances"]')[22m
+[2m    - locator resolved to <button role="tab" type="button" class="intab" tabindex="-1" aria-selected="false" data-testid="lw-tab-balances" title="Everyone’s balanc

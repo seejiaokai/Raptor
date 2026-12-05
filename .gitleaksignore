@@ -51,3 +51,23 @@ b31a10e54f43ae2c5972e3cd93b68a96b27c1b7d:raptor-port/docs/handpass/parts/lw-nigh
 # listed on his yes, 5 Nov 26 (D1661). By file and line, so the run's merge commit, new each push, is covered too.
 raptor-port/docs/img/handpass/2026-11-05-member-guest/rewalk/results-rewalk.txt:generic-api-key:2
 raptor-port/docs/img/handpass/2026-11-05-member-guest/walk/results-cd-Cd.txt:generic-api-key:4
+
+# Chat 227's D3004 desktop walk script (S2, 1 Dec 26): a result line's label, "Give access open on Nova's request, WSOs
+# ticked ...", read as a key from the word "access". Opened on his PC and judged NOT a secret by chat 230 (Opus), 1 Dec 26.
+# By file and line, so the run's merge commit, new each push, is covered too.
+raptor-port/scripts/handpass/n227/d/d-s8.mjs:generic-api-key:89
+
+# Chat 235's U6 walk scripts (S2, 3 Dec 26): result rows' picture names read as keys - "J01-iP-5-give-access.png"
+# (from the word "access") and "X1-1500-keys-up.png" (the phone's keyboard up). Opened on his PC and judged NOT a
+# secret by chat 238 (Opus), 3 Dec 26. By file and line, so the run's merge commit, new each push, is covered too.
+raptor-port/scripts/handpass/n235/q/q-s9.mjs:generic-api-key:50
+raptor-port/scripts/handpass/n235/p/p-s2.mjs:generic-api-key:129
+
+# D3272's walk report (pull request 886, 4 Dec 26): line 60 lists picture file names ("keys-D1536/keys-1-focused.png",
+# "keys-2-after.png"), read by the scanner as a key. Opened on his PC and judged NOT a secret by chat 249; the three
+# pictures shown to him, listed on his yes ("Then Q4 is a false alarm yeah", 4 Dec 26), as D1661's lines were.
+raptor-port/docs/handpass/2026-12-04-banner-row-W1.md:generic-api-key:60
+# The same two picture file names quoted in HANDOFF.md by chat 249's block (commit 5131cbabc, line 31) — his Q4 yes ("Then
+# Q4 is a false alarm yeah", 4 Dec 26) covers them; chat 255 took the names out of the live HANDOFF.md, so only the
+# commit that added them is listed.
+5131cbabc63eb5e8d8b603ea817c8ce268f9c6df:HANDOFF.md:generic-api-key:31

@@ -1339,6 +1339,7 @@ sides.
 **Issue:** The owner opened two chats minutes apart. Both were told "166". The two-squadron chat already held 166 in its commits, so both new chats moved on, and both claimed 167 within the same minute, each from its own search of commits and handoff blocks. Neither could see the other's claim, because a claim lives only in a chat's first reply until it commits. The second clash was caught only because the owner sent a screenshot of the other chat.
 **Suggested improvement:** In the session-handoff skill's opening line and the handoff head's "Before acting on a block": a chat's number counts as taken once another open chat can see it. Read the session titles (`list_sessions` shows "… chat 166" titles) as well as commits; set this chat's title to its number as the first act (`set_session_title`), before any long read, so the next chat's search finds it.
 **Principle:** A "next free number" read from committed history is unsafe when two writers start at once: the claim has to be published where the other writer looks, before it is used.
+Met again 4 Dec 26: chat 258 (opened as "255"; 255 and 256 were live). It read the titles, took 257 and set its title first — and the Documents-pictures chat, opened the same minute, did the same; neither title was set when the other looked. Found forty minutes later from a cross-chat message, after both had committed as 257. Guard to propose: right after setting its own title a chat lists the titles once more, and if another live chat now shows the same number, the one whose title was set later takes the next and says so before its first commit.
 
 ### Observation 1054: A reader's "the approved page shows…" is checked against the page before its claim is believed
 
@@ -1616,6 +1617,8 @@ sides.
 **Issue:** The next free chat number was taken from the merged handoff file only. Parallel chats' blocks live on their own unmerged branches, so the merged file named a number four behind; one of the "free" numbers was already a live session's title.
 **Suggested improvement:** In the session-handoff skill, before writing "Next chat number", take the highest of: the merged handoff, every remote branch's commit subjects (`git log --all --since=7.days --format=%s | grep -o '^Chat [0-9]*'`) and the open session titles (list_sessions); a new chat re-checks the same three before naming itself.
 **Principle:** A counter shared by parallel workers must be read from every place they write, not from the one that is merged.
+**Met again 4 Dec 26 (chat 252, the Documents pictures):** three open branches' handoffs each named 250 as the next chat; two live chats were already titled 250 and 251 when this one opened as "chat 250", and 248 had been used twice. The opening line's "(check)" caught it, at the cost of a search of every branch. Proposed guard: the handoff step reads the live session titles (`ListAgents`) and every remote branch's `HANDOFF.md` for the highest number at the moment it writes the line, and the new chat renames itself (`set_session_title`) as its first act, so the title is the counter the next handoff reads.
+**Met again 4 Dec 26 (chat 257, the Documents pictures):** the owner pasted an opening line naming "chat 254"; a live chat was already titled 254 (and 255, 256 were live). Even a line written at about 89% full, with "(check)", names a number other chats take within the hour. Guard to add: the opening line gives no number at all, only "the next free number: check ListAgents' titles and every branch's HANDOFF.md, then rename this chat".
 
 ### Observation 1089: "Could not read main's side" was a whole-tree file limit, not main's side
 
@@ -1693,6 +1696,7 @@ sides.
 **Issue:** Both code-reader helpers were told to write their whole report to a scratch file; the file tool refused each, saying subagents should return findings as text. Each returned the report in its final message, which the host saved by hand. The drawing-check helper wrote its report file without trouble, so the refusal is not constant.
 **Suggested improvement:** A reader brief asks for the report both ways — written to the named file where the tool allows it, and returned whole in the final message — and the host saves the returned copy when the file is missing. The working note that says helper reports are written to a file gets the same line.
 **Principle:** When a delegated worker's output must survive, ask for it on two channels and check which one arrived, since a tool can refuse one of them without warning.
+met again 30 Nov 26 (chat 224, U4's drawing helper): its `REPORT.md` was refused by the file tool though its pictures and scripts were written; it returned the whole report as text, the host saved it. Guard, again: a brief that names a report file says "write it with the shell, and return it whole as your final reply" — the host's brief template, not each brief's memory.
 
 ### Observation 1091: A walker resumed after the app restarts loses its file writes — the host saves its report
 
@@ -2033,6 +2037,550 @@ Met again 27 Nov 26 (chat 192, the clean sheet for the same question): the metho
 **Principle:** A short "unless you object" item still needs its premise checked: an approval given to a sentence that misdescribes the present is not an approval of the real change.
 
 Met again 30 Nov 26 (chat 223, staging round 4): the plan's card 6 said a jet with all its stores taken off shows nothing today; staging it in the running app showed the whole remark box outlined with its "AL1" tag. Caught only because every card's "today" was pictured from the real app before the page went out. Proposed guard: a card's "Today:" line is written from its own "today" picture, never from the plan's wording.
+
+### Observation 1115: A pull request's file list from gh stops at 100 files, so a "notes only" judgement made from it can miss a script
+
+**Status:** OPEN
+**Date:** 28 Nov 26
+**Session context:** chat 198 — deciding whether the notes branch's pull request could merge by itself as notes only
+**Skill:** New skill candidate: ship-notes-only (the shipping steps' "only notes" check)
+**Type:** open-source
+**Phase/Area:** the file-list check before a notes-only merge
+
+**Issue:** `gh pr view <n> --json files` returned the first 100 files of a pull request holding more; filtering that list showed only rulings and documents, while the branch also changed `raptor-port/scripts/docsize.mjs` (found only when bringing `main` in clashed on it). The pull request would have been judged notes-only on a partial list.
+**Suggested improvement:** in the shipping steps' "only notes" check, list the files with `git diff --name-only origin/main...origin/<branch>` (no cap), never from `gh pr view --json files`.
+**Principle:** A tool's list that may be paginated or capped is not the whole list; a rule that turns on "every file is one of…" must read an uncapped source.
+
+### Observation 1116: The rulings merge reads ruling numbers from the branch's last commit, so a D78 renumber must be committed before bringing main in
+
+**Status:** OPEN
+**Date:** 28 Nov 26
+**Session context:** chat 198 — bringing `main` into the notes branch, two ruling numbers taken on both sides
+**Skill:** New skill candidate: merge-main-records (the shipping steps' "bring main in")
+**Type:** internal
+**Phase/Area:** `backlog-archive.mjs --rulings --merge` during a merge with a number clash
+
+**Issue:** renumbering this branch's two clashing rulings in the merge's working tree did not help: `--merge` still saw the old numbers on "this branch" and stopped. The merge had to be aborted, the renumber committed on the branch first (with `Docs-guard-allow: D<old>` trailers, or the rulings check calls the old numbers lost), and the merge redone.
+**Suggested improvement:** in the shipping steps' "bring main in": before `git merge`, compare both sides' new ruling numbers (each side's full rows); renumber clashes in a commit of their own with `Docs-guard-allow: D<old>` trailers; only then merge.
+**Principle:** A merge helper that reads one side from its last commit cannot see fixes staged in the merge itself; settle what it compares before the merge starts.
+
+Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both sides; the merge reset, the renumber committed first, then the merge redone. Also met: the `Docs-guard-allow:` lines must sit in the SAME last paragraph as `Co-Authored-By:` (a blank line between them hides them from git's trailer reader), and a limit raised inside a merge commit that brings `main`'s app code is refused — raise it in a docs-only commit after. Proposed guard: the rulings tool's `--merge` prints the clash list before any merge is started (a `--precheck` against `origin/main`).
+
+### Observation 1117: A questions page drafted while its pictures were still being drawn named nine files that never existed
+
+**Status:** OPEN
+**Date:** 28 Nov 26
+**Session context:** chat 199, the day-window plan's twelve drawings and his questions page (a helper drew the pictures in the background while the host drafted the page)
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** putting drawings to the owner on a page
+
+**Issue:** To save time the host wrote the page's picture paths from the brief's state names before the drawing helper had finished; the helper chose its own file names, so nine of nineteen pictures on the page pointed at files that did not exist, and three examples named a person or date the pictures did not show. A fresh word reviewer caught both; the page would otherwise have shown broken pictures and examples that disagree with their pictures.
+**Suggested improvement:** In the mock-up guide's "put it to him" step: a page is written from the drawing helper's report (its file list and what each picture actually shows), never from the brief; and before publishing, a one-line check that every picture the page names exists (`grep -o 'img/[^"]*' index.html | while read f; do [ -f "$f" ] || echo MISSING $f; done`), plus a read of each example against its picture's person and date.
+**Principle:** Describe what was produced, not what was asked for: a page about pictures is written from the pictures that exist, and every reference is checked to resolve before it is shown.
+
+### Observation 1119: Reproduce a "does not show" report before putting the rule behind it to him
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** Chat 200 — his report that a Training under Unavailable did not show on the Leave War, and his open question whether the war should count such commitments at all (number taken past 1118 on another branch)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** Phase 1 (root cause) — before a product question rests on a reported fault
+
+**Issue:** Two chats put a product question to him (keep the rule or drop it) while his report that the rule "did not work" stood unreproduced, and one recommendation leaned on the rule being broken. A ten-minute run on the real app showed the rule works for an ordinary man; the demo's only Meeting and Appointment belong to men hidden from that screen by a separate setting, which most likely explains what he saw.
+**Suggested improvement:** In Phase 1, add: when a user's report of "X does not show" sits beside a decision about X, reproduce it first with at least two subjects of different kinds (one ordinary, one with any visibility setting the screen applies), and put the finding to him with the question.
+**Principle:** A reported fault and a design question about the same rule are untangled by reproduction first; a filter that hides a subject looks exactly like a rule that fails.
+
+### Observation 1121: Mark an older ruling's full row by its cells, never by counting separators
+
+**Status:** OPEN
+**Date:** 29 Nov 26
+**Session context:** chat 200, recording his D2958, which narrows two older rulings (D2883, D2926); numbered past 1120, held by another branch
+**Skill:** New skill candidate: record-a-ruling (the steps at the head of DECISIONS.md)
+**Type:** open-source
+**Phase/Area:** step 2, the mark written into an older row
+
+**Issue:** A one-off script put the "NARROWED BY" mark into each older row by counting table separators from the row's start; it counted one too many and wrote both marks into the last column instead of the meaning column. The document check caught it ("its full row carries no mark"), and the marks were moved by splitting each row into its cells.
+**Suggested improvement:** Give the ruling mover a mark command (an id, a kind and the words), or at least name in the steps that a row is split on " | " into its five cells and the mark goes first in cell four. A hand script should never count separators.
+**Principle:** When a tool edits one field of a table row, address the field by splitting the row into its fields, never by counting separators from the left: a leading separator makes the count off by one, and the wrong field still looks well formed.
+
+### Observation 1130: A helper's reading put to him as a question his own ruling had already settled
+
+**Status:** OPEN
+**Date:** 30 Nov 26
+**Session context:** chat 221, the Leave War day-window redraw (numbered past 1129, held on another branch)
+**Skill:** New skill candidate: helper-drawing-handback-check
+**Type:** open-source
+**Phase/Area:** taking a drawing helper's "readings where the brief was silent" onto the questions page
+
+**Issue:** A design helper redrew 18 screens and listed five readings it made where the brief was silent. One (a set-hours leave's card without the 8 leave buttons) contradicted a ruling he had given an hour earlier (every placed leave always shows them). The host turned the reading into a question with a recommendation to keep it, instead of checking it against the rulings; he caught it ("didn't we say to have the 8 leave buttons on it too?").
+**Suggested improvement:** When a helper hands back readings, check each against the rulings recorded this session (and the full rows) before anything reaches him: a reading a ruling settles is a defect to redraw, never a question; only a reading no ruling covers becomes a question.
+**Principle:** A helper's assumption that conflicts with a stated decision is a bug in the output, not an open question; triage handed-back assumptions against the decision record before asking the decision-maker.
+
+### Observation 1134: An icon or a label convention proposed for a control must be checked against what the app and its people already read it as
+
+**Status:** OPEN
+**Date:** 30 Nov 26
+**Session context:** chat 222, the Leave War day window's per-card controls (numbered past 1133, held by another branch)
+**Skill:** impeccable
+**Type:** open-source
+**Phase/Area:** shaping a control's affordance (icons, button words)
+
+**Issue:** Three rounds were spent on one control. "Edit" versus "Edit…" (the ellipsis meaning "opens a window") was read by the non-technical owner the opposite way round; then his proposed "i" icon turned out to be already used elsewhere in the app for "info only", found only by a search after he proposed it; then two cards wearing different icons for the same idea of "edit" read as inconsistent until every card carried the same pair.
+**Suggested improvement:** In the shape step, before proposing an icon or a label convention: search the codebase for every existing use of that glyph or word; prefer conventions an ordinary user reads without training (a distinct icon per action) over typographic ones (a trailing ellipsis); and give every card of a list the same set of controls, varying what each does by kind, not which controls appear.
+**Principle:** A sign means what its readers already take it to mean — check the product's own uses and its least technical user's reading before choosing it, and keep the set of controls identical across sibling items.
+
+### Observation 1138: An opening line can name answers that were never given
+
+**Status:** OPEN
+**Date:** 2026-11-30
+**Session context:** chat 223, the Leave War day-window drawings; numbered past another branch's 1137
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the ready-to-paste opening line and the block's "still open on the page" list
+
+**Issue:** The opening line told the next chat to "take my answers to Q8, Q9 and the build order from the day-window page". The page held no answers and no comments, and the build-order question was not on the page at all, though the block listed it as open there. The next chat had to stop and ask.
+**Suggested improvement:** At handoff, check each item the block calls "open on the page" against the published page itself, and write the opening line so it says where the answers will come from ("he gives them in the chat") rather than implying they already exist.
+**Principle:** A handoff states only what the next session can verify; an instruction that presumes data exists is checked against the data before it is written.
+
+### Observation 1141: A builder's brief named two source-scan tests; a third one failed on GitHub
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** chat 226's overnight build of PR 875 (numbered past 1140, held by another branch)
+**Skill:** overnight
+**Type:** internal
+**Phase/Area:** Part 2 — the helper's brief ("the two that scan source text")
+
+**Issue:** the overnight guide and `gates-and-deploy.md` name two tests that scan source text (`inputs-readers`, `perms-scan`); the brief copied them. A fix added one more read of the whole inputs list, and a third scan, `src/engine/inputsfor-readers.test.ts` (an exact count per file), failed only on GitHub — one more round trip.
+**Suggested improvement:** in the overnight guide's helper brief and in `gates-and-deploy.md` §the tests that scan source text, replace the fixed pair with a command that finds every scan test (e.g. `grep -l "readFileSync" src --include=*.test.ts` limited to the scan folders), or list all three and say the list is not closed.
+**Principle:** a brief that names "the N checks to run" goes stale when a new check is added; name the way to find them, not a fixed list.
+### Observation 1142: An "end the turn and wait on a silent timer" step may let the PC sleep
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** chat 231, [OVERNIGHT-AUTOSTART] — the 30-minute no-reply start (D3008); numbered past 1141, the highest on any open branch
+**Skill:** overnight
+**Type:** open-source
+**Phase/Area:** Part 2, the coordinator's wait on a background helper ("a silent background timer of under an hour armed")
+
+**Issue:** Both blind readers of the 30-minute change found that the keep-awake hold lets go after about five idle minutes, and nothing in the tool's contract says a silent background timer counts as activity. Step 6a was fixed with a timer that ticks every 4 minutes; Part 2's coordinator still ends its turn on a silent timer of up to an hour, the same unproven assumption, on every night.
+**Suggested improvement:** prove it once in the day (arm the hold and a silent 30-minute timer, end the turn, and after 10 minutes check `powercfg /requests`), and record the answer in `raptor-port/docs/gates-and-deploy.md`; if the hold lapses, Part 2's wait ticks under 5 minutes as step 6a does.
+**Principle:** When an unattended run depends on the machine staying awake while the agent is idle, test the keep-awake behaviour itself, not the tool's description; a wake-up that never comes fails silently.
+
+### Observation 1140: An overnight builder's brief must carry the two browser-test load traps
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** chat 229's overnight [AL-LOOK] build — a builder helper rewrote a browser test (`e2e/amendbatch.spec.ts`) to read the approved try-out's measure script; GitHub's four raptor browser groups then failed at load twice: first on `import.meta` (Playwright loads the specs here as CommonJS), then on ENOENT (GitHub's sparse checkout has no `docs/mock/`). Both traps are already written in `raptor-port/docs/gates-and-deploy.md`; the builder never opened it, and the checks lock (held by other chats all night) stopped every local browser run that would have caught it. Numbered past 1139, the highest seen on the other branches.
+**Skill:** overnight
+**Type:** internal
+**Phase/Area:** Part 2 — each job's helper brief
+
+**Issue:** The brief named the touched tests and the source-scanning gates but not the two load traps of a browser test, so a spec that cannot load on GitHub was committed as "type-checked by hand"; two GitHub runs were spent finding it.
+**Suggested improvement:** In Part 2's helper brief list, add: any browser test written or changed is checked with `npx playwright test --list <file>` (needs no lock), never uses `import.meta`, and reads no file under `docs/img`, `docs/handpass`, `docs/mock` or `scripts/handpass` (GitHub's sparse checkout).
+**Principle:** When a lock or a shared machine stops the real check, the brief must name the cheapest check that still catches the known failure classes — a load-only listing costs seconds and needs no lock.
+
+### Observation 1144: a ruling number checked at the session start was taken by a parallel chat before it was used
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** chat 229, recording his answers to the amendment-look questions page (numbered past 1143, the highest on every branch)
+**Skill:** New skill candidate: record-a-ruling (the steps at the head of DECISIONS.md)
+**Type:** open-source
+**Phase/Area:** choosing the next free ruling number
+
+**Issue:** The highest ruling number on every branch was read once (D3032), and two rulings were recorded later as D3033 and D3034. Meanwhile a parallel chat had pushed D3033-D3038 on its own branch. The clash was found only when the next ruling was being numbered, and the two had to be renumbered with a guard declaration in the commit trailer block (a trailer separated from Co-Authored-By by a blank line is not read).
+**Suggested improvement:** Read the highest number on every remote branch immediately before writing each new row (after a fetch), not once per session; when two live chats record rulings the same day, agree number ranges by message at the first ruling. The renumber steps: commit with `Docs-guard-allow: D<old>` lines in the same trailer block as Co-Authored-By, then run the rulings command.
+**Principle:** A shared counter read once goes stale while other writers run; read it at the moment of use, or reserve a range up front.
+
+### Observation 1146: A screen-reader check counts by the browser's own accessibility tree, and reads the FOCUSED element
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** chat 232, the WALK bug check of [AL-LOOK]'s screen-reader words (D3066); 1145 is held on another open branch, so this is numbered past it
+**Skill:** New skill candidate: accessibility walk (or a section of the bug-check order's §7 walk)
+**Type:** open-source
+**Phase/Area:** walking what a screen reader is told
+
+**Issue:** The build's unit tests read the hidden words off the seat that holds them and passed; the walk's read-through also passed. Only a scenario that pressed Tab and read the focused element found that the words sat beside the focusable element, so a keyboard or swipe user heard the name alone. Separately, counting the words by searching Playwright's aria-snapshot text gave counts lower than the marks drawn (the snapshot merges lines, and a button's own wording matched), which looked like a regression until the browser's own accessibility tree (CDP) showed one word set per mark on every face.
+**Suggested improvement:** In a walker's brief for any spoken-words change: (1) read what is announced for the element that takes focus, by Tab and by the platform's "next item", not only the page read top to bottom; (2) count by the browser's own accessibility tree (Chromium's CDP Accessibility domain), using snapshot text only for wording.
+**Principle:** Hidden words for assistive technology belong to the element a person lands on; test them there, and measure with the platform's own accessibility tree rather than a text search over a rendering of it.
+
+### Observation 1147: A ring drawn over a picture hid the very line it pointed at
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** chat 233, [AL-LOOK] round 2's questions page — pictures of an underline appearing or vanishing under the mouse, and of a 1px against a 1.5px dotted line
+**Skill:** brainstorming (mockups-on-the-real-app.md)
+**Type:** open-source
+**Phase/Area:** marking a picture for a question
+
+**Issue:** The first composed pictures ringed the word "OL" tightly; the ring's white border sat exactly where the underline under the word is, so the picture meant to show "a solid line appears" showed no line at all, and in the line-thickness picture the rings covered both lines. Caught only by opening each composed picture before publishing.
+**Suggested improvement:** In the mock-up guide's marking step: when the question is about a line, edge, underline or outline, ring the thing with a clear margin (at least the line's own offset plus a few pixels) or mark it with a label beside it and no ring; open every composed picture cropped to the marked spot before it goes on the page.
+**Principle:** A highlight must never sit on the detail it highlights; when the detail is a thin line, mark it from outside, and look at the composed picture itself, not the source.
+
+### Observation 1150: A ruling range shared by two branches of one chat line clashes at the merge
+
+**Status:** OPEN
+**Date:** 2 Dec 26
+**Session context:** [AL-LOOK] round 3, chat 233 bringing `main` into `claude/al-look-build-229` (numbered past 1148–1149 on other branches)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the handoff's "ruling range" line, when one chat opens a second branch
+
+**Issue:** Chat 229 held the range D3060–D3079 for this branch, then opened a small side branch (the design checker's ignores) and took D3067 there from the same range. This branch later gave D3067 to another ruling. Both were recorded correctly on their own branches; the clash only showed when `main` came in, and this branch's ruling had to be renumbered (D3072) in every file that named it.
+**Suggested improvement:** In the handoff block's chat-number / range line, when a chat opens a second branch, give that branch a sub-range of its own (or the next free numbers past the range) and write it into both blocks at once; the session-handoff skill's block template names "ranges per branch, not per chat".
+**Principle:** A numbering range belongs to a branch, not to the person or session holding it — two branches drawing from one range collide only at the merge, where renumbering costs the most.
+
+### Observation 1152: A hover fill drawn with a paint property another feature already uses hides that feature
+
+**Status:** OPEN
+**Date:** 2 Dec 26
+**Session context:** [AL-LOOK], building his D3073 (the board's request box under the mouse lightens only its ground). Numbered past 1151, which another open branch holds.
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** writing the fix after the failing test
+
+**Issue:** The first version of the fix lightened the box with a background-image layer. The host grepped the property, found History mode draws its gold dot as a background-image, switched to an inset shadow and pinned the dot in the test by setting the dot's attribute on the box by hand. The fixes' narrow read then found the app never puts the dot on that box (it sits on the row), so the test checked a state the app never produces. The grep was worth doing; the test should have reached the state through the app (turn History on by its control, read where the dot really lands) instead of forging the attribute.
+**Suggested improvement:** In the "write the minimal fix" step, add: before setting a paint property (background-image, box-shadow, filter, outline, text-decoration) on a state such as hover, search the stylesheets for every other rule that paints with that property, find out (by turning the feature on through the app) whether it lands on the same element, and pin each mark that must survive in the test — reached the way the app reaches it, never by setting its attribute by hand.
+**Principle:** A visual fix owns a paint property only if nothing else paints with it on that element; check the property's other users, and test the real state, not a forged one.
+
+### Observation 1157: The PC's changed-code check skipped a new test file that was not yet committed
+
+**Status:** OPEN
+**Date:** 2026-12-03
+**Session context:** Chat 239 building [TRAFFIC-FROZEN] (number taken past 1156, held on claude/sel-jump-239)
+**Skill:** New skill candidate: pre-push checks (raptor-port/scripts/code-check.mjs, `npm run lint:changed`)
+**Type:** internal
+**Phase/Area:** Checks on the PC before a push
+
+**Issue:** `npm run lint:changed` on the PC read "6 changed files" and reported no finding while the new test file was still untracked; GitHub's run read 9 files and failed on two lines of that test (a JSON deep copy). The pull request's first run went red for it and its Pages preview with it, costing a fix round.
+**Suggested improvement:** run `lint:changed` after `git add` (or have code-check.mjs include untracked files under src), and say so in the pre-push line of raptor-port/CLAUDE.md §Coding conventions.
+**Principle:** A local check that decides "what changed" from git must count new, uncommitted files, or it passes exactly the files most likely to break it.
+
+### Observation 1160: A ruling recorded mid-check pushed its rulings page over the hard limit, seen only on GitHub
+
+**Status:** OPEN
+**Date:** 3 Dec 26
+**Session context:** chat 241, closing [TRAFFIC-FROZEN]'s FULL bug check (pull request 885); numbered past 1158–1159, held by other branches
+**Skill:** New skill candidate: none — the record-a-ruling step (`.claude/rules/record-decisions.md`, `DECISIONS.md` steps) and the Stop hook's docsize run
+**Type:** internal
+**Phase/Area:** Recording a ruling on a converted rulings page; the end-of-turn document check
+
+**Issue:** Chat 240 stated his D3163 on the scheduler page and pushed; the page went 90 bytes over its hard limit. The Stop hook runs `npm run docsize` "for everything but sizes", so no chat saw it; GitHub's Docs guard failed on the pushed commit, and the next chat spent a push and a full ~15-minute run to raise the limit (D2148) in a docs-only commit.
+**Suggested improvement:** in `DECISIONS.md`'s steps for a converted page, add "run `npm run docsize` (sizes included) after stating the line; over the hard limit → raise it under D2148 in a docs-only commit, named in the report" — or have the Stop hook check the converted pages' hard limits (PAGE_LIMITS) though it skips the soft budgets.
+**Principle:** A hard limit that only the remote check enforces will be found one run late; any step that adds text to a capped file should run the cap's own check before the push.
+
+### Observation 1161: Walkers' reports keyed by scenario left the sheet's roll-call blank for the closing chat
+
+**Status:** OPEN
+**Date:** 3 Dec 26
+**Session context:** chat 241, closing the [TRAFFIC-FROZEN] evidence sheet; numbered past 1158–1159, held by other branches
+**Skill:** New skill candidate: none — the bug-check order's walker brief (`raptor-port/docs/walk-scripts.md`, the order's §9)
+**Type:** open-source
+**Phase/Area:** The walk's evidence sheet: roll-call table filled from walkers' reports
+
+**Issue:** The sheet was laid down with its roll-call rows (R1–R12, O1–O6) and the walk was marked done, but every SHOW / USABLE / PAINTED cell was still blank: the three walkers reported by scenario number, never by roll-call row, so the next chat had to read 400 lines of reports and map each scenario to a row by hand before the sheet could close.
+**Suggested improvement:** the walker's brief gives the roll-call rows by id and asks each report to end with a short table "row id → seen / operated / painted, with its scenario and picture"; the host copies it into the sheet as the walk ends, before marking the walk done.
+**Principle:** When several helpers feed one checklist, have each report against the checklist's own row ids, or the merge becomes a second, unplanned piece of work at the end.
+
+### Observation 1167: Deleting a folder of stray outputs took tracked files with it
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** chat 244, [PLAN-BANNER-IN-USE] LOOK (numbered past 1166, held by another open branch)
+**Skill:** New skill candidate: walk-picture housekeeping (bug-check order, walk-scripts guide)
+**Type:** open-source
+**Phase/Area:** cleaning up after a picture script
+
+**Issue:** A handoff named an output folder for a picture script; the script also wrote extra pictures there. To tidy, the agent removed the whole parent folder after a tracked-files check run from a subfolder, whose relative paths made the check read zero. The folder held hundreds of tracked pictures from older walks; they were restored from the last commit before anything was committed or pushed.
+**Suggested improvement:** In the walk-scripts guide and the session's clean-up habit: remove only the files the run itself created, by name; before removing any folder, list its tracked files with a check run from the repository root (`git ls-files -- <folder>`), and never remove a folder that check lists.
+**Principle:** Delete what you made, by name; a "this folder is empty of tracked files" check must be run in a way whose zero cannot come from a wrong path.
+
+### Observation 1168: A handoff's publish step needed a force-push the safety check refuses
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** chat 244, the Pages preview for his look
+**Skill:** session-handoff (the "Pick up here" step)
+**Type:** internal
+**Phase/Area:** the preview for his look (D2906, D2832)
+
+**Issue:** The block's Pick up here said to publish the preview by force-pushing an orphan commit to `gh-pages`. In auto mode the safety check refused the force-push, so the chat stopped at the last step and had to ask him.
+**Suggested improvement:** Where a handoff's next step is a force-push (the Pages preview), the block names it as needing his allowance and the chat asks for it at the start, alongside the work, so the build and the ask overlap rather than the run ending on it.
+**Principle:** Steps a permission check is likely to stop belong at the top of a handoff, asked early, not discovered at the end.
+
+### Observation 1174: A layout fix for one walk finding overshot to the opposite extreme; measure every surface before and after
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 249, [PLAN-BANNER-IN-USE] D3272's walk (numbered past 1173 on another branch)
+**Skill:** New skill candidate: bug-check-order (the walk's fix step)
+**Type:** open-source
+**Phase/Area:** fixing a layout finding before the re-walk
+
+**Issue:** The host's route proof found a banner's words squeezed into a thin column between two buttons on a desktop. The fix sized the words' piece by its whole one-line width. That cured the squeeze, but on the desktop week every button then took a row of its own, so the banner grew taller (92px against 65px before), against the very ruling being built ("less height"). The walkers' measurements, looking for the original fault, passed it. Only the fresh code reader found it, by measuring heights before and after across widths.
+**Suggested improvement:** In the order's fix step, a layout fix records the measured height and row count of the touched element at every walked width, before and after, in the sheet (a small table). Any width that got taller or gained a row is named and justified against the ruling. Drawing two or three candidate layouts on the real build with measured heights (a mock-up script) settled the choice in minutes.
+**Principle:** A layout fix is judged by the whole width range it touches, not by the width where the fault was seen; measure before and after everywhere, or the fix's overshoot ships.
+
+### Observation 1179: A layout test measured against one machine's letters fails on another's
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** chat 255 — building the look banner's version E; a browser test asserted "the whole sentence fits on Back's row" at 1366 wide, green on his Windows PC, red on GitHub's Linux runner (wider letters). Numbered past 1178, the highest on another open branch.
+**Skill:** New skill candidate: walk-scripts / browser-test writing (raptor-port/docs/walk-scripts.md)
+**Type:** open-source
+**Phase/Area:** writing a geometry assertion for wrapped text
+
+**Issue:** The assertion encoded where the words happened to wrap with one font, not the rule the owner set (Back, the eye and the FIRST words on one row; the button at the right, at the end of the last line if it fits). It passed locally and failed in CI, costing a push and a re-run.
+**Suggested improvement:** In the walk-scripts guide's assertion rules: a check on wrapped text asserts only the ruled relationships (same row as X, right-aligned, inside the box, room-conditional placement), never a line count or "fits on one line" unless the ruling says so; run new geometry tests at the owner's real width.
+**Principle:** Assert the rule, not the instance: text wrap depends on the font the machine has, so a layout test must hold for any plausible wrap the rule allows.
+
+### Observation 1183: The handoff's opening line raced the lean-copy start hook, and its chained steps then hit the wrong branch
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** chat 263 picking up a branch from its handoff; numbered past 1182, the highest on another open branch.
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the ready-to-paste opening line (switching the new chat onto its branch)
+
+**Issue:** The new chat ran the opening line's `git switch <branch>` while the session-start hook was still making the fresh working copy lean (a sparse-checkout over thousands of pictures, holding the index lock for about two minutes). The switch failed on the lock; the next commands were joined with `;`, so `git branch -u origin/<branch>` ran anyway and set the upstream of the copy's own auto-named branch, and `git pull --ff-only` then tried to move that branch. Caught and undone by hand, then the switch run again once the lock cleared.
+**Suggested improvement:** In the opening line, join the switch steps with `&&` (the upstream and pull only after a successful switch), and say first: "if git reports an index.lock, wait until the lean-copy step finishes (the lock file goes) and retry — do not carry on".
+Met again 2026-12-05: chat continuing A282's bell work — the opening line's `git switch --no-track -c …` was refused on the lean-copy lock twice (about three minutes); waited for the lock file to go, then it switched clean. Guard proposed: the opening line itself says "if git reports an index.lock, wait for the lean-copy step to finish (`lean-copy.mjs status`), then retry".
+**Principle:** A multi-step setup command that names its target implicitly (the current branch) must stop when an earlier step fails; otherwise it acts on whatever happens to be checked out.
+### Observation 1149: Drawing a proposed design into the real app reuses the "today" picture script whole
+
+**Date:** 2 Dec 26
+**Session context:** chat 234's night — his one Document button (D3048) drawn beside every place a Document shows today; numbered past 1148, the highest on any open branch
+**Skill:** New skill candidate: draw-proposal-on-real-app
+**Phase/Area:** mock-ups drawn "on the real app, beside today's look" (D1625, D1496)
+
+**Issue:** The night needed the same 59 places at two sizes twice: as built, and with the proposed button. Copying the "today" script and adding one page-changing step before each mark and picture (hide the old parts with a class, add the new parts beside them, point the old marks' selectors at the new parts) gave matching pairs with no second set of set-up steps. Three traps cost one redraw each: a copy of a hidden element measures zero width; a part added inside a region the app redraws ends up in the wrong place unless re-placed before each picture; a field that loses its own button needs the read-only path, not the editable one. Also: the inherited "today" script had two lines run together and drew nothing until checked with `node --check`.
+**Suggested improvement:** a short guide for "draw a proposal on the real app": copy the as-built script, add one idempotent page-changing step called from the mark and picture helpers, remap the marks' selectors, re-place added parts on every call, un-hide any copied pattern element before measuring it, and run `node --check` on any inherited script before its first run.
+**Principle:** To show a design change beside today's screen, change the live page just before each picture in the same run that draws today's; one set-up, matching pairs, nothing built.
+
+### Observation 1154: A preview started by name serves the session's first folder, not the folder it moved to
+
+**Date:** 3 Dec 26
+**Session context:** chat 235 — drawing the Document button versions on the real app in a second checkout (number past 1153, taken on another open branch)
+**Skill:** New skill candidate: drawing on the real app in another checkout
+**Phase/Area:** starting the app to draw on
+
+**Issue:** The session began in one worktree and was asked to work in another checkout. Starting a named preview whose launch entry used a relative folder ran it against the first worktree (no installed packages there), so it failed; it would have served the wrong build if packages had been there. A temporary entry with absolute paths to the second checkout worked, and its served bundle name was checked against that checkout's build.
+**Suggested improvement:** When a job's checkout is not the session's own folder, the step that starts the app adds a temporary launch entry with absolute paths to that checkout, confirms the served bundle name matches that checkout's build before drawing, and removes the entry at the end.
+**Principle:** A named launch configuration resolves relative paths from where the session started, not from where the work is; point at the work by absolute path and verify what is served.
+
+### Observation 1155: A drawing that rewrites the app's own screen parts breaks the app when the window closes
+
+**Date:** 3 Dec 26
+**Session context:** chat 235 — drawing a proposed change to a pop-up window on the real app, the proposal injected into the page before each picture
+**Skill:** New skill candidate: drawing a proposal on the real app
+**Phase/Area:** injecting the proposed parts into a page the app's own framework draws
+
+**Issue:** The first picture came out right, but the drawing script had replaced the text of the window's title and inserted buttons into its footer. When the script then closed the window, the framework tried to remove parts it no longer recognised, threw an error, and every later step of the run failed on a broken page.
+**Suggested improvement:** A drawing script never rewrites an element the app draws: it hides the original and adds its own element beside it, and before any close, page change or other app action it removes everything it added and un-hides the original. A page-error count of zero is checked at the end of every run.
+**Principle:** When drawing a mock-up into a live app, add beside the app's elements and undo before handing control back; never mutate what the app's renderer owns.
+
+### Observation 1158
+
+**Date:** 3 Dec 26
+**Session context:** Chat 237, drawing the document viewer's buttons on his /impeccable requests (numbered past 1157, the highest on another open branch)
+**Skill:** impeccable
+**Phase/Area:** Setup steps 2-3 (load the owning playbook and the craft floor before editing)
+
+**Issue:** On a "/impeccable ... can u refine the design" request the agent ran the setup script once and then edited the drawing straight away, never loading the playbook that owned the request (layout) or the craft floor. The owner saw it in the result ("Feel like u didn't use the design skill"): the first pass only nudged widths, without a stated spatial thesis, and missed that equal widths made one option unworkable on a phone.
+**Suggested improvement:** In Setup, make steps 2 and 3 a gate the agent states in one line before its first edit on every /impeccable invocation in a session, not only the first: which playbook owns this request, and that the craft floor is loaded; a later invocation in the same session re-runs steps 2-3 even though step 1 is not re-run.
+**Principle:** A skill whose first step runs once per session invites skipping its per-request steps; separate "once per session" from "every request" and make the per-request part visible.
+
+### Observation 1162: A handoff's opening line with a fill-in slot arrives unfilled
+
+**Date:** 3 Dec 26
+**Session context:** Chat 242 — continuing the Documents drawing job from chat 237's handoff (numbered past 1161, the highest on any open branch)
+**Phase/Area:** the ready-to-paste opening line
+
+**Issue:** Chat 237's opening line ended "My answers to Q1–Q4: <your answers, or "draw E first">". The owner pasted it as it was, slot and all, so the new chat started with no answers. The chat number it named (240) had also been taken by two other chats in the meantime.
+**Suggested improvement:** In the opening-line step: never put a fill-in slot in the line. Where the owner still owes answers, the line tells the new chat to put the open questions to him first (with the page's link), and names the chat number only as a hint to check.
+**Principle:** People paste ready-made prompts whole; a template slot in a "ready to paste" line is sent unfilled, so the line must work as pasted.
+
+### Observation 1163: Praise for a drawing recorded as an answer to the question beside it
+
+**Date:** 3 Dec 26
+**Session context:** Chat 242 — the Documents file window, question S (a symmetrical layout that also widened four buttons)
+**Skill:** New skill candidate: recording-rulings (the record-decisions rule and its hook)
+**Phase/Area:** deciding whether a message answers an open question
+
+**Issue:** The owner wrote "I like how u drew it. I was also thinking how do I reduce the taps…". The agent recorded it as his yes to S, the size change included, marking it a reading in the row, and committed it, without putting the reading to him first, which the project's standing rule requires until its readings fix is live. He corrected it at once: "No that wasn't a yes to S". The record had to be taken out again.
+**Suggested improvement:** In the decision check: a message that praises a drawing but neither names the question nor says yes, ok or "as recommended" is not an answer. Never record it; ask in one line ("Is that your yes to S?") inside the same reply, and record only on his answer. A reading the agent itself marks READING in a new row stops the write: the reading goes to him first.
+**Principle:** Liking how something looks is not choosing it; an answer has to name the choice or accept it, and when the agent has to write "reading" next to a record, it should be asking instead.
+
+### Observation 1165: Step-by-step drawings in a headless browser — three traps in one run
+
+**Date:** 3 Dec 26
+**Session context:** chat 243, drawing a proposed file window step by step on the real app (docs/mock/2026-12-02-documents-everywhere/draw-flow.mjs); numbered past 1164, held on another open branch
+**Skill:** New skill candidate: drawing a proposal into the running app
+**Phase/Area:** marking pictures, sample files, chaining steps
+
+**Issue:** Three runs were spent on three faults, each found only by opening the pictures. (1) Order numbers pinned to the screen were placed, then the list was scrolled into view, so the numbers were left behind and the picture showed none. (2) Sample PDF files drew as blank white pages in the headless browser, so stepping from file 1 to file 2 looked like nothing changed; a sample picture made from a screenshot of the app showed the app inside itself. (3) A marker attribute set on a line in one step was still on the page in the next, so the next step pressed the old line and opened the wrong person's input.
+**Suggested improvement:** In any drawing script: scroll first, then place screen-pinned marks; make every sample file a small picture that says on its face what it is and whose; clear step markers from the whole page, not only from the list in hand; and check each window's own title against the person the step expected, logging a mismatch.
+**Principle:** A drawing that shows a sequence must prove each step changed what it claims to: give each sample a visible identity and check the screen's own words after every step, so a silent misstep shows in the log rather than in the reviewer's eye.
+
+### Observation 1169: Measure a "never moves" claim on the screen, not inside the box
+
+**Session context:** chat 245, redrawing G (the file window) so Next never moves (numbered past 1166–1168, held by other open branches)
+**Skill:** impeccable
+**Phase/Area:** harden / measuring a drawing's stability
+
+**Issue:** The earlier drawing measured Next's place relative to the window's own corner. The window is centred on the screen and changed height between steps, so the whole window, Next with it, moved on the screen while the measure said nothing moved; a design review found it from the picture heights. After the fix, a second measure (the file's box, not only the button) caught that the space kept for a missing line was 10 points short.
+**Suggested improvement:** In harden (and any drawing script that claims a control stays put): record each step's position in screen coordinates, together with the container's top and height and the main content box's top, and print one line per visit saying whether any of them changed; fail the claim on any change.
+**Principle:** A claim that something does not move is about where the user's finger or eye lands, so measure it against the screen, and measure the neighbours that frame it too; a position relative to a parent that itself moves proves nothing.
+
+### Observation 1170: A `hidden` overlay with its own `display` rule shows anyway
+
+**Session context:** chat 245, adding question N to the file window's questions page (an Artifact page, 23 versions)
+**Skill:** artifact-design (pages with a tap-to-zoom overlay)
+**Phase/Area:** the page's picture overlay; checking a page before publishing
+
+**Issue:** The questions page's zoom overlay was written `<div id="ov" hidden>` with a stylesheet rule `#ov { display: flex }`. An author rule beats the browser's own `[hidden]` rule, so in a plain browser the overlay covered the whole page with a dark sheet and a Close bar from the moment it loaded. It went unnoticed through many versions, found only when a screenshot of the page itself (not of its pictures) was taken before publishing.
+**Suggested improvement:** In the page contract: any element hidden by the `hidden` attribute that also gets a `display` rule carries `[hidden]{display:none}` beside it (or the page has one global `[hidden]{display:none !important}`); and before each publish, screenshot the page at a phone's width from the top, not only the new section.
+**Principle:** The `hidden` attribute is only a default style; any `display` rule of the author's overrides it, so a hidden-by-attribute element needs its own hiding rule, and a page is checked as a reader first sees it, from the top.
+
+### Observation 1171: A reviewer's premise is checked against the app before it becomes a question to him
+
+**Session context:** chat 248, the four points put to the owner before the Document-button build
+**Skill:** New skill candidate: questions-round (putting product questions to the owner)
+**Phase/Area:** drafting a question from a design review's finding
+
+**Issue:** A design review asked whether a member should remove a file from an approved leave "with no line in the change history". Reading the code showed the history already writes a line for every added or removed file (who, when, the count). Asked as written, the question would have rested on a false fact and steered the answer.
+**Suggested improvement:** Before a review's finding becomes a question, list the facts it states about today's app and check each in the code or on screen; the question says which were read and which were tried.
+**Principle:** A reviewer's description of current behaviour is a claim, not a fact; check it before you ask a decision-maker to rule on it.
+
+### Observation 1177: A read-only search helper cannot write its report to a file
+
+**Session context:** chat 252, planning the one Document button build; numbered past 1176, the highest on any branch (open branches write this log too).
+**Skill:** dispatching-parallel-agents
+**Phase/Area:** choosing the helper's type when its brief says "write your report to a file"
+
+**Issue:** A code-mapping brief told a read-only search helper to write its report to a scratch file and reply in five lines. That helper type has no file-writing tool, so the whole 200-line map came back into the host's context instead, the cost the file was meant to avoid.
+**Suggested improvement:** In the dispatch step: a brief that asks for a report on disk goes to a helper type that can write files (and says so in its first line); a read-only search helper is used only where the answer is short enough to come back whole.
+**Principle:** Check that the worker you pick has the tool the brief relies on before sending it.
+
+### Observation 1184: A plan revised to new rulings is new plan text, and one narrow fresh read of it found holes
+
+**Session context:** chat 261, revising the one Document button build plan to five new rulings; numbered past 1183, the highest on any open branch (other branches write this log too).
+**Skill:** writing-plans
+**Phase/Area:** revising a red-teamed plan after the decision-maker answers its open questions
+
+**Issue:** A plan had its one red-team round on the first draft. Five answers then came back and the plan's design section was rewritten to them, about 150 new lines, by the planner alone. Nothing in the method asked for a read of that new text. A single fresh reader, given a narrow brief (does the revision say what the answers say, contradict anything, state a code fact wrongly, leave a hole), returned 13 findings, four of them real failures a builder would have built in — a window opened behind another, a half-finished action under a returning window, files dropped without a word, a button left pressable after its condition ended — plus a rule resting on a "single test" that did not exist in the code.
+**Suggested improvement:** In the plan-revision step: text written to answer the open questions counts as unreviewed plan text. Before the plan is called ready, give the diff alone to one fresh reader with a four-question brief (faithful to the answers; consistent with the rest; code facts true; holes on named cases), separate from and much smaller than the first red-team round, and list in the plan what the reviser chose that the answers did not say.
+**Principle:** A review covers the text that existed when it ran; what is written afterwards to settle its open questions has had no review at all.
+
+### Observation 1185: A "do not open the handoff" line in a brief comes too late when the repo's own bridge file sends the reviewer there first
+
+**Session context:** chat 261, Astra's read of a revised build plan, run in the working folder itself; numbered past 1184, the highest on any open branch.
+**Skill:** claudex-loop
+**Phase/Area:** preparing the repository a cross-provider reviewer reads, when the read is meant to be blind
+
+**Issue:** The brief told the reviewer not to open the handoff file or the other readers' reports. The reviewer's own start-up file for the repository tells it to read the handoff first, every session, so it had read other readers' conclusions before it reached the brief's prohibition, and said so in its report. An earlier chat had avoided this by giving the reviewer an exported copy with the handoff block removed; this run skipped that step to save time.
+**Suggested improvement:** In the brief-building step: a read meant to be blind is run on an exported copy from which the handoff block and other readers' reports are removed, never on the live folder with a "do not open" line; the checklist item names the bridge file as the reason, and the report's own first lines are checked for a statement of what it saw.
+**Principle:** Blindness is a property of what the reader is given, not of what it is asked to ignore.
+
+### Observation 1188: A merge left conflict marks in a rulings file and no check failed
+
+**Session context:** Chat 265 bringing `main` into a branch for a merge (pull request 882). Numbered past 1187, the highest on any remote branch.
+**Skill:** New skill candidate: records-merge (the merge-settling scripts and the document check)
+**Phase/Area:** The document check run after settling a merge
+
+**Issue:** A merge on 2 Dec committed three of git's conflict-mark lines inside a rulings table (around two rows both sides had added). The table still parsed row by row, so the document check, the rulings tool and the hosted run all passed, and the marks sat on the main branch for two days until the next merge of that file tripped over them. Both rows had survived only by luck.
+**Suggested improvement:** The document check fails on any line starting with `<<<<<<< `, `=======` alone, or `>>>>>>> ` in a tracked Markdown or script file outside fenced code, naming file and line; the merge-settling script refuses to finish while any remain.
+**Principle:** A check that reads a file record by record skips what is not a record; leftover merge marks need their own explicit test.
+
+
+### Observation 1192: A pull request that clashed with main ran no checks, found only when the expected run never appeared
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 263, [PLAN-BANNER-IN-USE] — reading GitHub's run on the last push before his look (numbered past 1191 on another branch)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the handoff's "Pick up here" step "read GitHub's run on the last push"
+
+**Issue:** The handoff said to read the run on the last push. No run existed: another pull request had gone live meanwhile, this one now clashed with main, and GitHub starts no checks for a clashing pull request. A first look found only older runs, and it took a second search to find the reason (the pull request's mergeable state). The same pass also met two smaller traps: a ruling number the other branch had taken first, which meant renumbering three rulings, not one; and a snapshot commit made with `--work-tree` in a sparse (lean) checkout added no files at all.
+**Suggested improvement:** In the handoff's pick-up step, read the pull request's mergeable state together with its runs. When it shows a clash, bring main in first, before reading or waiting for any run. When renumbering after a clash, compare every ruling number the branch added since the merge base with main's, not only the one the handoff names. Build a one-commit preview in a separate scratch repository, never with `--work-tree` inside a sparse checkout.
+**Principle:** A missing check run is a signal, not a delay; ask why it is missing (conflict, draft, base branch) before waiting for it.
+### Observation 1182: A new case for a slow test suite is run by itself before the whole suite
+
+**Session context:** chat 258, the document check's self-test (about twelve minutes a run) after two blind reads added cases; numbered past 1181, the highest on any branch (open branches write this log too).
+**Skill:** test-driven-development
+**Phase/Area:** adding a case to an existing suite that is slow to run
+
+**Issue:** Eleven cases were added to a suite that takes twelve minutes and the whole suite was started at once. One new case was wrong in its own fixture (a one-letter item name the reader under test never accepts), so the run ended 385 pass, 1 miss, and a second twelve-minute run was needed for a clean result. The fixes themselves had been checked by a ten-second direct probe; the new suite cases had not.
+**Suggested improvement:** In the red-green step, where the suite takes minutes: run each new case, or the expression it compares, by itself first (a filter flag, or a small probe importing the same function) and see it fail for the right reason and then pass; start the whole suite once, after that.
+**Principle:** Check a new test in isolation before paying for the full run; a wrong fixture costs the same as a real failure.
+
+### Observation 1189: Two branches that merge cleanly can still break a shared size limit together
+
+**Session context:** chat 259, one reworded line on a page with a hard byte limit, while another open branch added a line to the same page; numbered past 1188, the highest on any branch (open branches write this log too).
+**Skill:** New skill candidate: parallel-branch overlap check
+**Phase/Area:** answering "does your change touch mine?" between two open branches
+
+**Issue:** Another chat asked whether its new line on a shared page touched this branch's reworded line. The lines sat in different sections and a trial merge was clean, so by text there was no overlap. Measured, the page stood 2 bytes under its hard limit on that branch and 266 under on this one: merged together they came 36 bytes over, and only the check on whichever merged second would have said so. It was found because the sizes were measured as well as the text merged; the other branch shortened its line before either merged.
+**Suggested improvement:** In the overlap check between two open branches, add after the trial merge: for every file both branches change that has a budget (a byte or line ceiling, a count, a quota), add both branches' growth to the base and compare the sum with the limit; say which branch carries the cut before either merges.
+**Principle:** A clean merge proves the texts do not collide, not that their sum fits; check shared budgets by adding the deltas.
+
+### Observation 1200: A size-cutting job is measured on a sample before it is scheduled around
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** Chat 274, [RULES-PAGES-TIGHTEN]: three chats were paused so three rulings pages could be reworded shorter; the first page, reworded whole, came out 0.8% smaller. (Numbered past 1199, the highest on the 60 most recently pushed branches; this branch's own highest was 1192.)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** The opening line written for the next chat; a coordinator's brief for a job other chats wait on
+
+**Issue:** The job was filed, given an opening line and had other chats paused for it on the assumption that rewording would shrink the pages; nobody had measured what rewording could save. The text had already been trimmed at every limit raise, so the saving was under 1% and the real size sat elsewhere (built rules only partly held by tests). The chat also gave a guessed saving (5–8%) to the coordinator before measuring, and had to correct it twice.
+**Suggested improvement:** In the session-handoff skill's opening-line step, and wherever a coordinator pauses other work for a job: when the job's aim is a reduction (size, time, cost, count), the opening line asks first for a measured sample — one section done properly, the saving stated — and a breakdown of where the total sits, before the full run and before anything else is made to wait on it. In any report, a saving is stated only once measured.
+**Principle:** Before scheduling a reduction job, and before making other work wait on it, measure a sample and find where the bulk is; an expected saving nobody measured is a guess.
+
+### Observation 1202: A guard that reads test source for "is this test live" never converges
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** Chat A279, an overnight run: built rules sorted against their tests, the lines moved to a register guarded by a check
+**Skill:** New skill candidate: guarding a list of named tests
+**Type:** open-source
+**Phase/Area:** Designing a check that named tests still run
+
+**Issue:** The register of held rules was guarded by a script that reads test source for skips. Three rounds of two blind readers each found new ways a test can be switched off that the source reader missed (a skip in a helper, in JSX, through an options object, an imported helper, a destructured context, an early return); each fix grew the lexer. The host stopped the chase after round 2, made the check fail closed with its limits written down, and filed the sound design.
+**Suggested improvement:** When a check must know whether named tests run and pass, take the answer from the runners' own reports (Vitest and Playwright JSON results in CI), never from parsing source; decide this at the design step. If a source reader is built anyway, make it fail closed from the first version and list its limits where its users read.
+**Principle:** Ask the system that knows (the test runner) rather than re-deriving its answer from source text; a parser of a general-purpose language for one question is an endless chase.
+
+### Observation 1203: A sorting brief that takes claims from the page line misses what the ruling's record requires
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** Chat A279, an overnight run: built rules sorted against their tests, the lines moved to a register guarded by a check
+**Skill:** New skill candidate: sorting rules against tests
+**Type:** open-source
+**Phase/Area:** The sorter's brief; what "held whole" means
+
+**Issue:** The plan said claims come from each ruling's full record, but the sorters listed record sentences beyond the page line as notes ("not on the line") rather than claims. Both notes readers rejected most lines for it; a rescue round of 34 more cases and a sentence-by-sentence audit of each joining ruling's record was needed. Loop-made and joined test titles also could not be cited for a claim one case must hold, found only at the notes read.
+**Suggested improvement:** In the sorter's brief: every sentence of every cited ruling's record is classed before any proving — a claim (to prove), a limit of what was approved (stays in the record), history, or another line's subject — in a table the readers get; and a claim one case of a loop-made test must hold needs a written-out title from the start.
+**Principle:** Define the unit of proof from the authoritative record before sorting, and make the classification an artifact reviewers see; a looser unit chosen silently by the workers is found only at the last read.
+
+### Observation 1204: Reads of fixes found as much as reads of the first build, round after round
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** Chat A279, an overnight run: built rules sorted against their tests, the lines moved to a register guarded by a check
+**Skill:** bug-check order (the model reads); overnight
+**Type:** open-source
+**Phase/Area:** Sizing a job whose product is tests
+
+**Issue:** Each round of blind reads of test code (five rounds, two readers each) returned four to thirteen findings, about half of them reproduced faults in the tests the previous round had just fixed or added. The night's plan had sized one read and one fix round. Bounding rules were set late (one last read, then anything still doubted stays on the page).
+**Suggested improvement:** When the product is tests that must each hold one claim, size for at least two read-and-fix rounds, state the stopping rule in the plan before the first read (what is fixed, what is filed, what falls back to the safe state), and give readers the request to RUN breaks, since run findings were the ones that held up.
+**Principle:** A stopping rule for review loops belongs in the plan, with a safe fallback for whatever is still doubted when the loop ends.
 
 ### Observation 1004: A drawing helper's script checked button rows but not text cut off inside a select
 
@@ -2452,9 +3000,10 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Suggested improvement:** In an orchestrator's brief and in the skill: the orchestrator reviews by `git diff` and by running tests, and reads a builder's report file — it opens a source file or a picture with the file tool only when the diff cannot answer, knowing each new area costs its rule page. Builders, whose context is spent once and thrown away, do the reading of source. Measure the chat's fullness after the first review, not at 80%.
 **Principle:** Where reading a file has a side cost (rules, context or hooks that load with it), the long-lived coordinating context should take the cheapest view that answers its question, and leave the expensive reading to short-lived workers.
 
-### Observation 1134: Parallel chats each took the next free number of a shared counter and clashed
+### Observation 1158: Parallel chats each took the next free number of a shared counter and clashed
 
 **Status:** OPEN
+**Renumbered:** 1134 → 1150 when main was brought into S2 (2 Dec 26, chat 232) — main had used 1134 first.
 **Date:** 26 Nov 26
 **Session context:** chat 202, the multi-squadron coordinator, taking over from chat 193
 **Skill:** New skill candidate: coordinating parallel section chats
@@ -2463,6 +3012,7 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 
 **Issue:** Two counters shared by many chats clashed on the same day. On the one questions page, one chat published its three questions as 10-12 while another was drawing its own three as 10-12 (each read "last used: 9"). And two chats both called themselves 202, each having read the next chat number from a different branch's notes.
 **Suggested improvement:** The coordinator hands out blocks of each shared counter in advance (e.g. question numbers 13-15 to one chat, 16-18 to the next), the same way ruling-number ranges are already handed out; a chat that needs a number outside its block asks the coordinator. For chat numbers, the next free number is kept in one place every chat reads (not per branch).
+**Met again 2 Dec 26:** chat 232, bringing `main` into S2 — the rulings D2991–D2995 and two skill-note numbers (1115, 1134) had been taken on both sides; the rulings clash showed only after the merge's other clashes were settled by hand, so the merge was aborted, the branch renumbered, and the merge redone. Proposed guard: before `git merge origin/main`, list the ruling and note numbers each side added since the merge-base and stop on any number both added (a pre-merge mode of `backlog-archive.mjs --rulings --merge`), so the renumber comes first, once.
 **Principle:** Any counter that several parallel workers draw from by "read the highest, add one" will collide; give each worker a pre-assigned range, or one owner who issues numbers.
 
 ### Observation 1135: A test that waits before it checks cannot tell a write made at once from one made a beat late
@@ -2569,9 +3119,10 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Suggested improvement:** For a reading copy from a lean worktree at a clean HEAD: `git checkout-index -a --prefix=<copy>/` (it skips what the lean copy leaves out; four copies in about two minutes), after checking HEAD is the commit to read and the tree is clean; then blank the builder's HANDOFF block, remove its report and briefs, add the patches and the brief, and link `node_modules` as a junction. For a long test list: give vitest path FILTERS (`npx vitest run msq- guard src/undo/ …`), never an expanded file list; and a check script tests each step's own exit before going on. Both belong in a short "reading copies" section the four-reader read points to.
 **Principle:** Export from the same view of the tree you work in, not from the full history; and a list that grows with the project is passed as a pattern, never as arguments.
 
-### Observation 1115: A security answer given from memory while the rule to read first named only "the database step"
+### Observation 1151: A security answer given from memory while the rule to read first named only "the database step"
 
 **Status:** OPEN
+**Renumbered:** 1115 → 1151 when main was brought into S2 (2 Dec 26, chat 232) — main had used 1115 first.
 **Date:** 29 Nov 26
 **Session context:** chat A217, U2's twelfth round of reads; whether console-only roads should keep blocking a merge (numbered past 1114, the highest on other branches)
 **Skill:** New skill candidate: a pre-answer read for platform and security claims
@@ -2660,6 +3211,411 @@ Met again 26 Nov 26: section chat S2 (chat 205) — started by the coordinator f
 **Suggested improvement:** A short skill or checklist for a long branch's bring-in, in order: (1) a dry run of the rulings tool against main for number clashes, and renumber on the branch first; (2) every settle step as a re-runnable script; (3) each limit at one side's value in the merge, the raise in the next docs-only commit; (4) commit the merge locally and run the document check against the new base before pushing, for checks main gained meanwhile.
 **Principle:** In a merge across a long gap, settle what changes identities (numbers, ids) on the branch before merging, keep each settle step re-runnable, and judge the result against the new base, not the old one.
 - Met again 1 Dec 26 (chat 228, the next bring-in, 24 commits): main moved by 2 commits during the ~40 minutes of settling and checking, so the pushed tip clashed with main and GitHub ran no checks — seen only because the pull request read CONFLICTING. A second, small bring-in and a second limit raise followed, and the tip already sent to the waiting chat had to be corrected. Guard: (5) just before the push, `git fetch origin main` and require `git rev-list --count HEAD..origin/main` to be 0; if not, bring the new commits in first; only then send the tip to the chats waiting on it.
+
+### Observation 1139: A wait loop that greps a helper's transcript for its hand-back tool's name fires on the reminder that names it
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** Chat 226's unattended night (S2 U4's FULL check): the host waited inside its turn on background helpers by grepping each helper's transcript file for the hand-back tool's name.
+**Skill:** overnight
+**Type:** open-source
+**Phase/Area:** Part 2 — waiting on a background helper inside the turn
+
+**Issue:** The first wait loop matched the bare tool name, which also appears in the system reminder every helper receives ("Your final report is delivered through …"), so it reported a helper finished while it was still working; the host then tried to extract a report that did not exist yet. (Numbered past 1138, seen on another branch.)
+**Suggested improvement:** In Part 2's waiting line, say: wait on the helper's actual call — the tool-use record with that name (`"type":"tool_use",…,"name":"<tool>"`), never the bare name — and check the extracted reply carries a token from the brief's last section before saving it.
+**Principle:** A completion signal searched for as text must be matched in the shape only the completing event writes, never by a word the instructions to the worker also contain.
+
+### Observation 1145: A reach test that brings a control into view can hide a clipping fault
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** Chat 230 (S2) fixing [MSQ-S2-FILTER-CLIPPED] red first — Admin → Users' Filter panel cut off by its card's hiding frame on a short page. (Numbered past 1140–1141, held on other open branches.)
+**Skill:** New skill candidate: browser tests that a control can be reached
+**Type:** open-source
+**Phase/Area:** writing the failing test before a layout fix
+
+**Issue:** The first draft of the red test called `scrollIntoView()` on each tick before checking it was the element under its own centre, and used the test runner's own click. Both scroll the nearest scrollable ancestor — including a box set to hide what overflows, which a person cannot scroll — so the cut-off ticks were scrolled into sight and the test passed on the broken screen. A picture taken in the same test showed the panel cut off.
+**Suggested improvement:** In any test of "can this be pressed / is this in reach", never bring the target into view by script or by the runner's auto-scrolling click: check hit-testing at its drawn place (`elementFromPoint` at its centre) and press with a mouse at its coordinates; and take one picture before trusting a test that passes before the fix.
+**Principle:** A reach test must not do what the user cannot: anything that scrolls, focuses or resizes on the test's behalf can repair the very fault it is looking for. A "red-first" test that comes up green is a reason to look at the screen, not to move on.
+
+### Observation 1143: A questions page does not follow him to his other account
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** Chat 230 (S2), putting U5's cards 56–61 on "the one questions page" named in the handoff. After his switch to his next account (D3002), the page (made on the other account) could not be read or updated; a new page was started.
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** the handoff block's links to Artifact pages
+
+**Issue:** The handoff named the questions page by its link alone. On the new account the link opens nothing for the agent (not found), so the next chat cannot carry the page on; its source was not in the repo either.
+**Suggested improvement:** When a handoff names an Artifact page that later chats must update, it also says which account published it and keeps the page's source file in the repo (`docs/mock/<date>-…/page/`), so a chat on the other account republishes from the source as a new page and says so.
+**Principle:** A link is only a pointer for the account that owns it; anything a later session must edit needs its source in the repository.
+
+### Observation 1148: A commit sent beside the edit it depends on went ahead when the edit failed
+
+**Status:** OPEN
+**Date:** 1 Dec 26
+**Session context:** S2 chat 232, U5's Pass D — the host corrected one backlog line and committed the pass (numbered past 1147, the highest on any branch)
+**Skill:** New skill candidate: host-commit-discipline
+**Type:** open-source
+**Phase/Area:** committing a helper's work after the host's own correction
+
+**Issue:** The host sent an Edit (correcting a wrong line in the backlog) and the commit-and-push command in the same batch of parallel tool calls. The Edit was refused (the file had not been read in that session), the commit ran anyway and pushed the uncorrected line, with a commit message saying it had been corrected. A second commit fixed it.
+**Suggested improvement:** Never send a commit in the same parallel batch as an edit it depends on: edit, see it succeed, then commit; or have the commit step check for the corrected text first (`grep -q` the new line, else stop). A commit message never claims a correction the diff has not been checked to hold.
+**Principle:** Parallel tool calls do not stop on one another's failure; any step whose correctness depends on another step's success must run after it, not beside it.
+
+### Observation 1153: A drafted question card recommended against the owner's own newest ruling, with a straw other choice
+
+**Status:** OPEN
+**Date:** 2026-12-03
+**Session context:** chat 235, U6 on Admin → Users — four question cards (70–73) drawn by an Opus helper, reviewed by a fresh Fable (1152 is taken on another branch; numbered past it)
+**Skill:** New skill candidate: question-cards (drafting a card for the owner)
+**Type:** open-source
+**Phase/Area:** drafting the choices and the recommendation
+
+**Issue:** card 72's draft recommended keeping a count the owner had ruled the day before should change on a sibling page, and drew the other choice in a form nobody would pick (the new count with an unmarked list beneath). The fresh reviewer caught both; the coordinator turned the recommendation. A card also stated a page "says 9" when the app still showed 10.
+**Suggested improvement:** a card-drafting checklist with three checks before review: (1) the recommendation is checked against the owner's newest ruling on the same subject and says how it agrees or departs; (2) every other choice is the best version of that choice, one a person could reasonably pick; (3) every "today it shows" claim is read off the running app, and every "will show" is labelled as planned.
+**Principle:** A choice put to a decision-maker is only fair if each option is drawn at its strongest and the recommendation is tested against what they most recently decided.
+
+### Observation 1175: A fix to a "changed while open" guard bred a fault in each of the next two rounds until it was reshaped
+
+**Status:** OPEN
+**Date:** 2026-12-03
+**Session context:** U6's FULL check (chat 235): five fix rounds, each read by four blind seats; numbered past 1156 on another open branch
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** fixing a finding a reader proved — when to patch, when to reshape
+
+**Issue:** A guard that counts changes to a record while a form is open was patched three times in a row (values only → change count → "first save" exception → its Undo slipped). Each patch re-derived, by hand inside a screen's model, a rule the store already owned ("no stored row means the seeded list"); each round's readers found the mirror case of the last patch. Only when the fix was reshaped to read the record through the store's own reader, command by command, did all four readers come back clean.
+**Suggested improvement:** In "Phase 4 / fix", add: when a reader's finding is the mirror or sibling of a case the previous fix handled, stop patching — find the owner of the rule the fix re-derives and read through it; the second consecutive finding in one function is the trigger, not the third.
+**Principle:** A fix that re-implements a rule owned elsewhere will keep missing that rule's other branches; route the fix through the rule's owner instead of copying the rule.
+
+### Observation 1159: A merge left git's clash marks inside a searched rulings file, and every check passed it to main
+
+**Status:** OPEN
+**Date:** 2026-12-03
+**Session context:** Chat 238 bringing `main` into the multi-squadron batch (records merge).
+**Skill:** New skill candidate: records-merge guard (the document check, `npm run docsize`, and `records-merge.mjs`)
+**Type:** open-source
+**Phase/Area:** After a merge is settled, before it is committed; the always-run document check.
+
+**Issue:** `main` carried `<<<<<<< HEAD` / `=======` / `>>>>>>> origin/main` lines inside `.claude/decisions-full/design.md` round two rulings (D3071 and D3067), left by a merge of 2 Dec 26 that settled the other record files by hand. The document check, the rulings merge and the pull request's checks all passed it, because none of them looks for clash marks in a file git no longer lists as unmerged. It surfaced only when the next merge's rulings step printed the marks as "lines the other side changed". A searched file is read rarely, so a half-merged ruling there can sit unseen for weeks, and a reader grepping a row gets two versions with no sign which is live.
+**Suggested improvement:** Add one check to the document check (and to the end of `records-merge.mjs`): fail on any line that is exactly `=======` or starts with `<<<<<<< ` or `>>>>>>> ` in every tracked Markdown, script and source file, naming file and line. Cheap, no judgement, and it catches a hand-settled file the chat forgot to clean.
+**Principle:** A guard that trusts "git says nothing is unmerged" misses what a person resolved by hand and staged with the marks still in; check the content for the marks themselves, everywhere, on every run.
+
+### Observation 1195: A words review passed nine question cards; a sense read then found only four or five were his to decide
+
+**Status:** OPEN
+**Date:** 2026-12-03
+**Session context:** Chat 238, multi-squadron S2, cards 75-83 of the questions page (Admin, Users). Numbered past 1160 and 1161, held by another open branch.
+**Skill:** New skill candidate: question-card screen (before a card goes on the questions page)
+**Type:** open-source
+**Phase/Area:** Drafting questions for a non-technical owner; the review step before publishing.
+
+**Issue:** The cards had a wording review that rewrote them clearly, then went out. When the owner asked whether they made sense, a fresh reader asked of each "is this really his decision?" and found three were the builder's call (one already settled by an earlier ruling, one with no real other side, one about a phone size nobody uses), two were one question asked from two sides, and one card's closing paragraph took back its own title. A wording review checks how a card reads, not whether it should exist.
+**Suggested improvement:** Before any card is drafted, screen each candidate with four questions, written in the card's reviewer notes: (1) is it a product choice with two real sides? (2) does an existing ruling already answer it? (3) does it share a cause with another card, so they merge? (4) does any line of it contradict its title? Only then the wording review. The sense read and the wording review can be one fresh reader with both briefs.
+**Principle:** Polishing a question's words does not test whether the question should be asked; screen for "whose decision, already answered, same as another" before spending a reader on wording.
+
+### Observation 1164: A card's words rested on a fact the walk script recorded but no picture showed
+
+**Status:** OPEN
+**Date:** 2026-12-03
+**Session context:** Chat 238, card 78 of the questions page (Admin, Users). Numbered past 1163, held by another open branch.
+**Skill:** New skill candidate: question-card screen (with Observation 1195)
+**Type:** open-source
+**Phase/Area:** Making a card's pictures; the check before a card or an answer goes to the owner.
+
+**Issue:** The card said an Undo took back an earlier change, and the chat told the owner the note on screen read "Undid: ...". That text came from the script's recorded facts. The card's picture after Undo was cut off above the passing note, so the only note the owner could see was the later Save refusal, and the story did not hold together for him. He said the pictures are sometimes not careful in telling the story.
+**Suggested improvement:** For every card, list each claim of the form "he sees X" and point to the picture that shows X. A passing note is shot while it shows, and the crop is checked to hold it. Any claim with no picture is either shown or removed. Run this list at the reader's check too: "open each picture; tick each seen-claim against it".
+**Principle:** A record in a facts file is not evidence to a reader who sees only the pictures; every on-screen claim made to a person needs the picture that shows it, checked claim by claim.
+
+### Observation 1166: A build-and-check opening line cannot fit one chat when the always-loaded rules fill half of it
+
+**Status:** OPEN
+**Date:** 3 Dec 26
+**Session context:** chat 242 — build two backlog items (a posting guard, three Admin → Users card answers) "then check them", one opening line (1165 is another branch's).
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** Step 4, "Work that spans chats" — sizing the next slice in the opening line
+
+**Issue:** The opening line asked one chat to build both items and run their FULL check. The rule files and area pages loaded by the first reads took the chat to 52% before any building; with the build split across two helpers it reached about three quarters with the walk and code reads still ahead, so the check had to move to another chat mid-job. The checklist step 3 asks for this split at the check, but the outgoing chat writing the line had not applied it.
+**Suggested improvement:** In "Work that spans chats", when the next job is a build plus a FULL check, the opening line names the slice that fits (build, tier, scenario design) and says the walk and reads go to the chat after, measured against the start-up load the last chat of that area reported.
+**Principle:** Size a handed-off job against what the new session has left after its fixed start-up load, not against the job alone; say the split in the hand-off rather than letting the session discover it mid-way.
+
+### Observation 1196: The bug-check checklist's lesson list stops at 33 while the order's §7.11 runs to 54
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** Chat 244 — the FULL check of S2's card answers and the posting guard; sizing the walk by the checklist's step 10 ("Go through every lesson below")
+**Skill:** New skill candidate: bug-check checklist upkeep (internal guide `raptor-port/docs/bug-check-checklist.md`)
+**Type:** internal
+**Phase/Area:** The checklist's "The lessons of §7.11" list; step 10 and the walkers' briefs that read it
+
+**Issue:** Met again after Observation 919 (closed: its check was filed as `[CHECK-TOOLS-HARDEN]` (w), not yet built). The order's §7.11 now holds 54 numbered lessons; the checklist's one-line list holds 1–33 (with 23b). Step 10 tells the sizer to go through "every lesson below", so a host following the checklist alone never sees lessons 34–54 — both scenario designers this time cited lessons up to 54 by reading §7.11 itself, and the walk brief had to tell walkers to open §7.11 for any lesson past 33.
+**Suggested improvement:** Build `[CHECK-TOOLS-HARDEN]` (w) now — the document check fails when the checklist's lesson numbers differ from §7.11's — and bring the checklist's list up to 54 in the same change; until then, step 10 says "every lesson of §7.11 (the list below may lag — count §7.11)".
+**Principle:** A short-form list that mirrors a longer authoritative list drifts as soon as writers append to the long one; either generate the short form, or make a check fail on any difference.
+
+### Observation 1172: A test added for a break no test caught was never added to that break's list, so the re-run still said NOT CAUGHT
+
+**Status:** OPEN
+**Date:** 2026-12-05
+**Session context:** chat 246, the FULL check of S2's card answers and the posting guard — re-running breaks 3, 4, 7 to prove chat 244's three new tests red (numbered past 1171, the highest on any open branch)
+**Skill:** New skill candidate: break-test lists (the bug-check order §8.4, `scripts/handpass/breaks.mjs`)
+**Type:** open-source
+**Phase/Area:** writing the test for a break that was not caught
+
+**Issue:** break 3 named two test files; its new test went into a third file, never added to the break's `tests` list. The re-run ran only the two old files and printed NOT CAUGHT again, which reads as "the new test does not catch it". Adding the file made it CAUGHT at once.
+**Suggested improvement:** in the break-test step, after a not-caught break gets its test: add that test's file to the break's `tests` list in the same change, and have `breaks.mjs` warn when a break's list names no file changed since the list was written.
+**Principle:** a test written for a check only counts once the check runs it — wire the new test into the check that missed, in the same change, before re-running it.
+
+### Observation 1197: a finding "confirmed by cause" without its own run carried the wrong cause
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 248, S2 card answers' FULL check — fixing the walk's F-1 (c) and F-2 (numbered past 1173, taken on another branch)
+**Skill:** New skill candidate: bug-check order (§7 reproduce before fixing)
+**Type:** open-source
+**Phase/Area:** reproducing findings before the fix
+
+**Issue:** the previous chat marked one shape of a finding "CONFIRMED by cause — not re-run", reasoning it shared the cause of two shapes it had reproduced. Run, it had a different cause (an earlier action's scroll events arriving a frame late inside the new action), which the shared-cause fix would not have closed. A second finding reproduced only 3 times in 4 on the same build, and a hand-written probe passed 3 of 3 until the presses were made back to back.
+**Suggested improvement:** in the order's reproduce step: a shape is confirmed only by its own run; a timing-sensitive finding is run at least four times and the count reported ("3 of 4"); the fix's check runs the same count.
+**Principle:** a cause inferred from a sibling case is a hypothesis; timing faults need repeated runs, and a probe that passes may only have missed the timing.
+
+### Observation 1176: A change was called checked while its pull request clashed with main, so the full suite never ran
+
+**Status:** OPEN
+**Date:** 2026-12-05
+**Session context:** chat 248's night, bringing main into the multi-squadron batch (PR 826); the batch's first full GitHub run in two days
+**Skill:** New skill candidate: bring-main-into-a-long-branch (with Observation 1137)
+**Type:** open-source
+**Phase/Area:** the gates step of a build that rides another branch's pull request
+
+**Issue:** A build that changed a rule (a posting now refused without an outcome) brought 70 test cases in line by a file search and ran on the PC only the files it had touched; its own branch had no pull request and rode one that read CONFLICTING with main, which runs none of its checks. Six more cases, reaching the refused path through other set-ups, stayed broken for two days and showed only when main was brought in and the full run finally started. Every report in between said "gates green", meaning the touched files.
+**Suggested improvement:** In the checks step: when the pull request that carries a change is CONFLICTING or the branch has none, the full unit suite runs on the PC under the lock before the work is called checked, or the report says plainly "full suite NOT RUN — the pull request runs no checks". For a change that makes a path refuse, search the tests for every call of the refusing door with the refused value, not only the files the build touched.
+**Principle:** A green report is only as wide as the run behind it: when the remote full check cannot run, the local run must be the full one, or the report names what was not run.
+
+
+### Observation 1178: A walk check that read state through a hook the built app does not expose passed on null
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 253, the WALK of his D3225 (a question card closes on a press off it); number past 1177, held on another branch
+**Skill:** New skill candidate: walk-script writing (raptor-port/docs/walk-scripts.md)
+**Type:** open-source
+**Phase/Area:** a walk script's state reads and assertions
+
+**Issue:** The walk copied an older script's reader of the Leave War posting (`window.__lw.getState()`), which the production build does not expose. Every read returned null, and the checks "nothing saved" compared null with null — so three Leave War cards were reported PASS on a claim nothing had measured. Only reading the raw saw-values in the log showed it.
+**Suggested improvement:** In walk-scripts.md, a rule: every state read a check rests on asserts it read something (non-null, the expected shape) before it is compared, and a reader is proved once against a state that differs (before / after a real change) before the walk relies on it; prefer reading what the screen shows over a debug hook.
+**Principle:** A comparison between two failed reads is always equal; a check must first prove its probe can see, or its PASS is empty.
+met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off-walk.mjs` (the posting read from the saved profile row, a premise check that it reads something); the older `scripts/handpass/ask-walk.mjs` — the card build's own walk — carries the same hollow reader, so its Leave War "nothing saved" checks never measured either. Guard proposed: walk-scripts.md's rule above, and a grep for `window.__` readers in a walk script before it runs.
+
+### Observation 1180: A walk check that accepted either outcome hid the fault a code reader then found
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 256, the MUST cases of his D3225's walk; number past 1179, held on another branch
+**Skill:** New skill candidate: walk-script writing (raptor-port/docs/walk-scripts.md)
+**Type:** open-source
+**Phase/Area:** writing a scenario's assertion
+
+**Issue:** The scenario said "record it" for a double press on the control that raises a question card, and the walk's check accepted "the card ends gone or up" as long as nothing was deleted. On a desktop it ended gone — the card flashed and vanished, so a double-clicked Delete looked like it did nothing. The fresh code reader found exactly that as a fault an hour later; the walk had seen it and passed it.
+**Suggested improvement:** In walk-scripts.md: a scenario marked "record it" still states the outcome a person would expect, and the check asserts that; where the right outcome is genuinely unknown, the walk logs it as an OPEN question with its picture, never a PASS.
+**Principle:** A check that passes on every outcome is a recording, not a test — label it so, or decide what right looks like first.
+
+### Observation 1186: A walk check written for a fix is run on the build before the fix first
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** Chat 260, the re-walk of three fixes to the question card's "a press off it is its Cancel" (first written as 1183, which `claude/plan-banner-241` had taken; 1184–1185 taken on `docs-pictures-234` and `db-limits-ruling-242` meanwhile — renumbered past them; all three were pushed after this entry's first number was checked free)
+**Skill:** New skill candidate: walk scripts (`raptor-port/docs/walk-scripts.md`)
+**Type:** open-source
+**Phase/Area:** writing a check for a fault a code read found
+
+**Issue:** Three new browser checks were written for faults the unit tests had pinned. Run first on the build BEFORE the fixes, they failed as they should — proof they measure — but one of them also failed for the wrong reason: it compared the saved record with the value read at the script's start, and an earlier step on the faulty build had already changed it, so it would have failed (or passed) whatever the step under test did.
+**Suggested improvement:** In walk-scripts.md: a check written for a fix runs once on the build before the fix and must fail there, for the reason named, before its pass on the fixed build counts; each step of a multi-step case compares against the state read just before that step, not the case's start.
+**Principle:** A check is evidence only once it has been seen to fail on the fault; and a step's baseline is the moment before the step, or an earlier failure poisons every check after it.
+
+### Observation 1187: Two walk libraries read different settings, and the wrong one runs a stale build without a word
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** Chat 260, a batch of re-walks on a new frozen build (numbered past 1186, see there)
+**Skill:** New skill candidate: walk scripts (`raptor-port/docs/walk-scripts.md`)
+**Type:** open-source
+**Phase/Area:** running a set of walk scripts on one build
+
+**Issue:** Three walk scripts were run in one background command with the build named by WALK_DIR. Two used a library that reads WALK_DIR; the third used an older library that reads F_DIST, F_BUNDLE and F_OUT and has a default for each. It ran happily on an old build from another job and wrote its pictures into that job's walk folder; its bundle check passed because the default bundle matched the default build. Caught only by reading the log's first line.
+**Suggested improvement:** In walk-scripts.md and in each walk library: no default build — a library refuses to start without its build named (and says which variable), and prints the build and output folder as its first line; a batch's command names every variable each script reads.
+**Principle:** A default that silently points at some other run's inputs turns a mistake into a plausible result; refuse instead.
+
+### Observation 1190: After a fix cascade, the reshape's plan was proven by a trial before its readers saw it — one round settled it
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 266 — the question card's press-off mechanism, where three rounds of code reads had each found new faults in the last round's fixes (numbered past 1188 and 1189, taken on other branches)
+**Skill:** bug-check order (§4a, the Claudex loop) / writing-plans
+**Type:** open-source
+**Phase/Area:** planning a reshape after repeated review findings; briefing plan readers
+
+**Issue:** Earlier rounds handed readers finished fixes and asked "is it right?"; each round came back with new edge faults. This time the plan (a) named the three things the mechanism was allowed to do that every later fault came from, and removed them; (b) turned every open finding into a failing test first; (c) ran a trial of the new shape against all pinned tests; (d) measured the browser facts the rules lean on with a throwaway probe (what a click, tap, right-click and menu key really send in two engines) instead of assuming them; (e) named its boundaries as choices. The readers' copies had the trial applied, so each wrote failing tests against it. Both readers converged on the same two faults in one round, and one offered a simpler rule that was taken.
+**Suggested improvement:** In the order's section on a reviewer's findings that keep coming back (and in the plan-writing guide): when the same mechanism has failed two reads, the next step is a plan that lists the root permissions the faults share, with (1) every open finding red as a test, (2) a trial run against the pinned tests, (3) a measured-facts table for anything resting on platform behaviour, (4) a "boundaries, decided" section, and the readers' copies carry the trial so findings arrive as failing tests.
+**Principle:** A plan that has been run and names its own boundaries gets judged as a design; a fix handed over cold gets probed for the next edge.
+
+### Observation 1191: A blind reader's copy by checkout-index was 4.2 GB; the guide's picture-free archive was 659 MB
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 266 — making exported copies for GPT-6 Astra and a fresh Opus from a lean worktree
+**Skill:** New skill candidate: reader-copy script ([CHECK-TOOLS-HARDEN] (g))
+**Type:** internal
+**Phase/Area:** exporting a commit for a blind read
+
+**Issue:** `git checkout-index -a --prefix=` from a lean worktree leaves out only the old walk pictures; every other picture in the repo came along (4.2 GB, over five minutes a copy, then a slow `git add`). `docs/codex-guide.md`'s recipe (`git archive <sha>` with the five picture excludes) gave 659 MB in well under a minute a copy, from the same worktree.
+**Suggested improvement:** The copy script, when built, uses the guide's archive-with-excludes form; until then a brief or handoff that names a read points at the guide's recipe only.
+**Principle:** Export by what the reader needs (text), not by what the checkout happens to hold.
+
+### Observation 1193: A test browser's two-finger touch sends no click, and a tap at a control's very edge snaps to its neighbour — measure both before asserting or aiming
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 270, the question cards' second-finger walk (A44b) and the pictures for his questions (numbered past `main`'s 1192)
+**Skill:** New skill candidate: walk scripts (the project guide `raptor-port/docs/walk-scripts.md`, §4 on touch)
+**Type:** open-source
+**Phase/Area:** driving touch in Chromium through CDP; aiming a press at a partly covered control
+
+**Issue:** Before trusting a two-finger walk, a ten-line probe page showed that CDP's `touchEnd` releases the points it lists, and that a two-finger touch delivers pointerdown and pointerup (the second non-primary) but no click at all — so a second finger can only reach controls that act on the finger going down (a drag handle), which is where the walk then found the leak. Separately, a picture script aimed a tap at the free point nearest a chip's middle, which was a 2px strip beside a covering card: Chromium's touch adjustment gave the tap to the card, and the picture showed the opposite of the behaviour being illustrated.
+**Suggested improvement:** walk-scripts §4: (1) before a multi-touch check, run the probe page and record which events each finger produces; target controls that act on pointerdown / drag, not only on click; (2) never aim a touch at a strip under about 10px wide beside another control — pick the widest uncovered part of the target, and assert the target received it.
+**Principle:** In automated touch, what the target receives depends on the browser's gesture and hit-adjustment rules; measure what arrives before asserting what a gesture does, and aim at areas wide enough that hit adjustment cannot move the press.
+
+### Observation 1194: A walk that fails right after a fix — rerun it on the build BEFORE the fix under the same load, and hear what the tap sent
+
+**Status:** OPEN
+**Date:** 2026-12-04
+**Session context:** chat 272 — the re-walk of a one-line fix to the press off a question card (numbered past another open branch's own 1193)
+**Skill:** bug-check order / walk scripts (`raptor-port/docs/walk-scripts.md` §6, §7)
+**Type:** open-source
+**Phase/Area:** the re-walk after a fix; reading a FAIL
+
+**Issue:** A walk green for five rounds failed two phone checks on the first run after a fix. Run alone it passed on the new build and the old; the first guess at a cause (a tap landing while the page still glided) was written into the script as fact and then disproved by a no-wait run that passed. Only running six copies at once reproduced it — on the build before the fix too — and only a recording of the tap's events (heard on the window after the app's listeners: was a click sent, was anything stopped, was a default refused) showed it was the test browser making no click under load. The run had coincided with another chat's full check.
+**Suggested improvement:** walk-scripts §6 (the re-walk): before a re-walk, read the checks lock — if another chat's full check is running, wait or expect lost taps; a FAIL new on the fixed build is first re-run on the build before the fix under the same load. §7: a tap-driven check that asserts "the next tap works" records what the tap sent and writes NOT WALKED when the browser made no click and the page stopped nothing. And never write a cause into a script or a sheet before a run has shown it.
+**Principle:** A failure that appears after a change is not evidence against the change until the same check has been run on the version before it under the same conditions; instrument the input's own events before guessing at a cause, and record a guess as a guess.
+
+### Observation 1198: The rulings filing step outlives a two-minute command limit, and a stopped run reads as a dirty inventory
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 275 on claude/msq-s2-u6d-252 - five rulings recorded (D3286-D3290), then a small fix; numbered past this branch's 1197 (the highest found on the 40 most recent remote branches)
+**Skill:** session-handoff (the record-keeping steps it and DECISIONS.md name)
+**Type:** internal
+**Phase/Area:** recording a ruling - backlog-archive.mjs --rulings
+
+**Issue:** On this branch the rulings step runs the whole document check inside itself and takes well over two minutes. Run in the foreground it was moved to the background by the tool's own limit with its output unread; run under a 110-second timeout it was killed mid-check and printed "the inventory was not clean afterwards - EVERY file was put back", which reads like a real fault in the records. Three runs were spent before the real messages (a page over its limit; four code comments still calling an answered reading open) were seen. Separately, a search of every remote branch for the highest note number failed with "Argument list too long"; it worked limited to the 40 most recently changed branches.
+**Suggested improvement:** In DECISIONS.md step 3 and the short form's numbering step: say that on a long-lived branch the rulings step takes several minutes - start it in the background with its output sent to a file and its exit code appended, never under a timeout, and read the file's FAIL lines, not its last line; and give the branch search with `--sort=-committerdate ... | head -40`.
+**Principle:** A check that restores everything when it is interrupted makes an interruption look like a failed check; a long check is started so that nothing can cut it short, and its own list of problems is read before its closing line.
+
+### Observation 1199: The outgoing chat committed into the shared worktree after the new chat had started in it
+
+**Status:** OPEN
+**Date:** 4 Dec 26
+**Session context:** chat 276 picking up chat 275's handoff on claude/msq-s2-u6d-252, both in one worktree (numbered past this branch's 1198, the highest found on the 45 most recent remote branches)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the last step of a handoff where the next chat works in the SAME worktree; the new chat's first checks
+
+**Issue:** The outgoing chat stayed live after handing off and, some minutes into the new chat's work, committed and pushed one more change (its opening line reworded) in the worktree both use. The new chat had read the branch tip at its start; the tip then moved under it while its own walk-script edit was uncommitted. Nothing was lost — the late commit touched another file — but the new chat's "level with its pushed copy" check was stale, and a late commit to a file it was editing would have clashed silently in its working files. The late commit also named a different chat number from the one the coordinator had confirmed to the new chat.
+**Suggested improvement:** session-handoff, its last step: once the opening line is given, the outgoing chat writes nothing more in a worktree the next chat will use — a late correction goes to the new chat (or the coordinator) as a message, for it to record. And the new chat's first message to the outgoing chat ("I hold this branch and worktree now") is sent before its first edit, not when the tip is seen to have moved; before its first commit it re-reads the tip.
+**Principle:** A handoff transfers the working copy at one moment; after it, the old owner sends corrections as messages and never as changes, and the new owner announces itself to the old one before touching anything.
+
+### Observation 1211: A builder's comment that speaks of a "reading" fails the document check only at the records commit
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A282, the multi-squadron batch's overnight run on claude/msq-b1-rest-282 (numbered past 1201, the highest found on the 40 most recent remote branches)
+**Skill:** overnight (the helper's brief), raptor-executor (the closing checks)
+**Type:** internal
+**Phase/Area:** a fix round built by a helper; the coordinator's records commit after it
+
+**Issue:** A fix-round builder corrected a code comment that had stated a builder's reading as the owner's rule, and wrote "the build's reading … NOT a ruling of his" without naming a ruling. Its own checks (type check, its tests) passed; the full gates passed; the walk ran. The document check's readings rule refused the comment an hour later, at the coordinator's commit of unrelated records, so the records sat uncommitted while a helper worked in the same checkout.
+**Suggested improvement:** The overnight guide's helper brief, and raptor-executor's closing checks: a builder that adds or changes a source comment runs `npm run readings` (seconds) before it stops, and a comment that speaks of a reading carries `READING D<n>` with the ruling's full row marked READING, OPEN in the same commit.
+**Principle:** A check that only the last gate runs is found failing at the worst moment; the fast part of it belongs in the brief of whoever can cause the failure.
+
+### Observation 1212: A time written into the night's block was not read from the clock, twice
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A282's overnight run (the same night as 1202)
+**Skill:** overnight
+**Type:** open-source
+**Phase/Area:** the night's block in the handoff file - its dated state lines
+
+**Issue:** Two state lines carried a time that was estimated, not read: "census done 01:25" when the clock said 01:01, and a line headed 05:50 written at 05:40. The guide asks for the clock only for the compaction note, so the other lines were written from a feeling of elapsed time, which runs fast in a long session.
+**Suggested improvement:** overnight, Part 2 "At every commit": every time written into the block is read from the clock in the same command that stages it (`date` first), and a state line is headed with that reading, never with the time the work is expected to finish.
+**Principle:** A model's sense of elapsed time is not a clock; any time that goes into a record is read, at the moment it is written.
+
+### Observation 1213: Code reads run before the walk, when the checks lock was queued, found seven faults the walk then did not meet
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A282's one FULL check of two jobs (the bell's first steps and six small fixes), the checks lock three chats away
+**Skill:** the bug-check order (raptor-port/docs/bug-check-order.md §5's order of steps)
+**Type:** internal
+**Phase/Area:** the order "walk, gates, model reads, fix, re-walk" when the lock cannot be had for hours
+
+**Issue:** The order puts the walk before the model reads. With the lock queued behind three chats, the four blind reads and both scenario designs ran first (no lock needed), one fix round closed their seven findings, and the walk then ran once on the fixed build: 161 pass, none failing. The departure was written into the block and the sheet. The cost: a fix after the walk needs its own narrow read, which the order already asks for.
+**Suggested improvement:** The order's §5: say that where the lock is queued, the reads and the scenario design may run first, stated in the sheet, the walk then run on the fixed build and any fix after it read narrowly - so a queued lock is used, not waited out.
+**Principle:** Steps that need a scarce resource are ordered around its queue; steps that need none fill the wait, as long as the record says the order changed.
+
+### Observation 1205: A census helper reported a merge clash that a trial merge disproved
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A282's census of what is left of a batch - five read-only helpers gathering evidence by area
+**Skill:** New skill candidate: a census of what is left (evidence-backed status of a long build)
+**Type:** open-source
+**Phase/Area:** a helper's claim about whether two branches join cleanly
+
+**Issue:** One helper wrote that joining a side branch into the batch would clash heavily in a large screen file, from reading both branches' logs. `git merge-tree` showed the only clashes were two record files. The claim would have sized a job wrongly and steered the night away from it.
+**Suggested improvement:** A census brief: any row saying two branches clash, or join cleanly, carries the trial merge's own output (`git merge-tree --write-tree`), and the host re-runs it before a row is marked ready or blocked.
+**Principle:** Whether two lines of work conflict is measured by merging them, never inferred from which files each touched.
+
+### Observation 1216: A walk on the demo week meets grants that start today, months after the week
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** Chat A283, the FULL walk of the bell section's BL3 and BL4 (numbered past 1215, the highest on any recent branch)
+**Skill:** New skill candidate: walk-world set-up (walk-scripts.md §1, §3)
+**Type:** internal
+**Phase/Area:** setting up a walk's world through the app's own controls
+
+**Issue:** The demo's schedule week is 13 Jul 26 and the app marks it "Today", but any right or tick a walker gives through Admin → Users or Quals counts from the real date (5 Dec 26), so it never covers the July week. Walker A's first run failed four scenarios for this alone; walker C signed a July day where Hunter's Plan did not run; the host's own browser test found no squadron picker for Hunter on the demo week. The scenario designers also assumed a starting world (Hunter with Plan of 149, a squadron 150, a Mako) the demo does not have.
+**Suggested improvement:** walk-scripts.md §1 and the walker's brief template gain one line: "Grants and ticks given in a walk count from the real date: set the clock to the demo week's Monday morning (left running), or walk a week after the grant; name the starting world the demo really has (who holds what, which squadrons exist) before the designers write EXPECTED lines."
+**Principle:** A test world built through dated controls must agree with the date the app treats as today; check the dates before the first scenario, not after its first failure.
+
+### Observation 1217: A handoff's opening line told the next chat to switch branches in a folder other live chats work in
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A288 continuing A283's BL3/BL4 bug check; the opening line said "git switch claude/msq-s3-bell-next" in the main folder
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line for the next chat (its "switch to the branch" step)
+
+**Issue:** The opening line named a plain branch switch. The main folder was then the working folder of two other live chats (the coordinator and a builder), on another branch; switching it would have changed their files under them. The new chat made its own worktree on the same branch instead and told the coordinator.
+**Suggested improvement:** In the opening line's branch step, check which live chats share the folder (the session list's working folders) before writing it; where another live chat works there, write "make your own worktree on <branch>" instead of a switch, and say why in one line.
+**Principle:** A handoff instruction that changes a shared working folder must first check who else works in it; giving each continuing chat its own copy of the branch is the default when the folder is shared.
+
+### Observation 1218: Entering a worktree mid-session cut off the shells of readers already working outside it
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat A288; four blind code readers were started against a reading copy on another drive, then the host chat entered its own worktree
+**Skill:** New skill candidate: blind-code-read (the read-of-four routine)
+**Type:** open-source
+**Phase/Area:** starting the readers
+
+**Issue:** Once the host session became isolated to its worktree, every shell call by the helpers already running (whose work was in a copy outside it) was refused. Three of four readers could not run a single test and proved their findings by code paths only; the host had to write and run every failing test itself.
+**Suggested improvement:** Set up the host's working copy and enter it BEFORE starting any helper; and give each reader's tests a folder inside the host's worktree, so a later isolation does not take their shell away.
+**Principle:** Change where the host session is allowed to work only before helpers start, never while they run; a helper's working folders should sit inside the host's.
 
 ### Observation 1103: Ask "could we do without it?" before building a safety mechanism across many steps
 

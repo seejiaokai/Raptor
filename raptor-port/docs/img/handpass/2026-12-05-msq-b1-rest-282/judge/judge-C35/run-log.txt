@@ -1,0 +1,9 @@
+a282 judge-c35 v1 · lot judge-C35 · base http://localhost:4749 · dist D:/wt/a282-dist-7897f97c8 · out C:\Users\User\projects\Raptor\.claude\worktrees\plan-banner-241-479b24\raptor-port\docs\img\handpass\2026-12-05-msq-b1-rest-282\judge\judge-C35 · 2026-12-04T21:53:42.128Z
+  signed in ad2 
+  [RECORD] C35j (1) the door: Hunter files a Duty for Saber, then deletes it :: {"sab":true,"opened":true,"del":"one press"}
+  [RECORD] C35j (2) the door: Hunter opens bidding (December) :: {"bid":"Open for bidding 5 Dec – 31 Dec"}
+  signed in ad 
+  [RECORD] C35j Saber, 142 and 149 on: each line, its number and colour :: {"show":["142:true","149:true"],"lines":["142 rgb(242, 140, 40) | Leave War / 5 Dec – 31 Dec / Bidding open · Hunter | U","142 rgb(242, 140, 40) | Duty / Wed 9 Dec / Deleted · Hunter | U","142 rgb(242, 140, 40) | Duty / Wed 9 Dec / You were added · Hunter | U"]}
+  [PASS] ERRORS — console errors, page errors and 4xx responses in the lot :: {"counted":0,"list":[]}
+
+judge-C35: 1 PASS · 0 FAIL · 3 RECORD · 0 NOT WALKED

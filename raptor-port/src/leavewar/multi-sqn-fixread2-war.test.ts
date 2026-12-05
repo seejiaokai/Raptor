@@ -127,7 +127,7 @@ describe('Security H2 — a squadron’s Leave War by its own people only', () =
   it('control: Hunter in his own war posts out a 142 man', () => {
     hunter()
     const pid = pidOf('Ranger')
-    expect(postOut(pid, '2026-07-16', 'none')).toBe(true)
+    expect(postOut(pid, '2026-07-16', 'overseas')).toBe(true)   // (was 'none' — refused since D3164; Overseas Sqn, still to come, runs nothing here either)
     expect(getState().postOuts[pid]?.to).toBeTruthy()
   })
   /* the war keeps no posting for a man off its roster (setPostOut refuses one), so this is the gate's own backstop, asked

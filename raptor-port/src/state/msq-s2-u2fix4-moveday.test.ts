@@ -955,17 +955,19 @@ describe('round 5 read: the mover\'s Delete posting saved ahead, and the day\'s 
     expect({ gone: gone(), audience: audience(), owed: planMovesOwed().filter(o => o.part.who === PID.hunter).map(o => String(o.to)).sort() }, 'premise: neither pass has run; the move is owed')
       .toEqual({ gone: false, audience: [], owed: READERS() })
   }
+  /* (Mako's own postings are dated ahead of the day, so nothing of theirs runs: they were "no outcome" until his D3164
+     refused a posting with none — Overseas Sqn now, which equally runs nothing before its date) */
   const roads: Array<{ name: string; pre?: () => void; press: () => void }> = [
     /* Fable's six */
-    { name: 'a Post out of another man (the 25th, no outcome)', press: () => { expect(postOut(PID.mako, '2026-07-25', 'none')).toBe(true) } },
-    { name: 'Undo post out of another man', pre: () => { expect(postOut(PID.mako, '2026-07-25', 'none')).toBe(true) }, press: () => { expect(undoPostOut(PID.mako)).toBe(true) } },
+    { name: 'a Post out of another man (the 25th, Overseas Sqn)', press: () => { expect(postOut(PID.mako, '2026-07-25', 'overseas')).toBe(true) } },
+    { name: 'Undo post out of another man', pre: () => { expect(postOut(PID.mako, '2026-07-25', 'overseas')).toBe(true) }, press: () => { expect(undoPostOut(PID.mako)).toBe(true) } },
     { name: 'Archive of another man', press: () => { expect(archivePerson(NEWB).bad).toBeNull() } },
     { name: 'Restore of another man', pre: () => { expect(archivePerson(NEWB).bad).toBeNull() }, press: () => { expect(restoreArchivedPerson(NEWB, todayIso())).toBe(true) } },
     { name: 'Delete of another man', press: () => { expect(deletePerson(NEWB)).toBeNull() } },
     { name: 'a person added to 150 with a post-in date, a sign-in with him', press: () => { expect(addPersonAndAccount('newc', NP('Newc', 'NC'), 'main', '2026-07-20', third.u150)).toBeNull() } },
     /* the Opus reader's two */
     { name: 'a person added to 150 with a post-in date of today, no sign-in', press: () => { expect(addPersonAndAccount('', NP('Viper', 'VP'), 'main', todayIso(), third.u150)).toBeNull() } },
-    { name: 'a Post out of another man (the 20th, no outcome)', press: () => { expect(postOut(PID.mako, '2026-07-20', 'none')).toBe(true) } },
+    { name: 'a Post out of another man (the 20th, Overseas Sqn)', press: () => { expect(postOut(PID.mako, '2026-07-20', 'overseas')).toBe(true) } },
   ]
   for (const r of roads) {
     it(`the first press is ${r.name}: 149's admins are told of Hunter's move before his posting deletes him`, async () => {
@@ -998,7 +1000,7 @@ describe('round 5 read: the mover\'s Delete posting saved ahead, and the day\'s 
     reload()
     expect({ audience: audience(), gone: gone() }, 'premise: told, the posting not yet run').toEqual({ audience: READERS(), gone: false })
     const before = commandStream().length
-    expect(postOut(PID.mako, '2026-07-25', 'none')).toBe(true)
+    expect(postOut(PID.mako, '2026-07-25', 'overseas')).toBe(true)
     reload()
     expect({ order: order(before), gone: gone() }, 'no telling again; the posting its own command').toEqual({ order: ['lw.postoutRun'], gone: true })
   })
@@ -1010,7 +1012,7 @@ describe('round 5 read: the mover\'s Delete posting saved ahead, and the day\'s 
       reload()
       expect({ lines: ofHunter().length, refused: refused().length, gone: gone() }, 'premise: today\'s telling refused and held; the posting not yet run').toEqual({ lines: 0, refused: 1, gone: false })
       const before = commandStream().length, tries = REFUSALS
-      expect(postOut(PID.mako, '2026-07-25', 'none')).toBe(true)
+      expect(postOut(PID.mako, '2026-07-25', 'overseas')).toBe(true)
       reload()
       expect({ order: order(before), gone: gone(), acct: !!accountById(ACCT.hunter), again: REFUSALS - tries }).toEqual({ order: ['lw.postoutRun'], gone: true, acct: false, again: 0 })
     } finally { unwritable(null) }
@@ -1020,7 +1022,7 @@ describe('round 5 read: the mover\'s Delete posting saved ahead, and the day\'s 
     unwritable(ACCT.hunter)
     try {
       const before = commandStream().length
-      expect(postOut(PID.mako, '2026-07-25', 'none')).toBe(true)
+      expect(postOut(PID.mako, '2026-07-25', 'overseas')).toBe(true)
       reload()
       /* (the telling was queued behind the door's command: its refusal is marked as the queue settles) */
       await new Promise<void>(r => setTimeout(r, 0))

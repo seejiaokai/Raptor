@@ -18,7 +18,9 @@ or change anything.**
    (`scheduler.md`, `inputs.md`, `leave-war.md`, `oil.md`, `tracker.md`, `people-accounts.md`, `it-flow-guide.md`) — the `paths:`
    at the top of each says which source files it governs. Before any build: `.claude/rules/raptor-executor.md`. Before any interface work — anything
    a person sees: `.claude/rules/ui-design.md` and `raptor-port/docs/design-practices.md` (D812), and the screen-design
-   rulings, `.claude/rules/decisions/design.md` (D1554).
+   rulings, `.claude/rules/decisions/design.md` (D1554). Before changing or checking a screen, also that screen's job item
+   in `OUTSTANDING.md`, its plan, and the full rows whose last cell opens `Look only: [<that item>]`
+   (`grep -h 'Look only: \[' .claude/decisions-full/*.md`) — a look-only design choice is on no page (D3241, D3243).
 5. A ruling there is ONE line — or, in a file converted to a page (marked `<!-- shape: page -->`; D1735, D1943, D1944, D1947), a statement with its rulings cited after it. Before acting on its detail
    or asking him about it, open its full row:
    `grep -h '^| D149 |' .claude/decisions-full/*.md`.

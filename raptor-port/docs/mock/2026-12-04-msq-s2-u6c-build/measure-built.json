@@ -1,0 +1,546 @@
+{
+ "mode": "built",
+ "dist": "D:/wt/s242-dist",
+ "day": "2026-12-03",
+ "read": {
+  "desk": {
+   "fold button": {
+    "x": 0,
+    "y": 0,
+    "w": 118.6,
+    "h": 28.4,
+    "size": "12px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none",
+    "text": "▾ 149 · 9 people"
+   },
+   "heading People": {
+    "x": 0,
+    "y": 52.4,
+    "w": 584.4,
+    "h": 14,
+    "size": "10.5px",
+    "weight": "800",
+    "spacing": "1.47px",
+    "color": "rgb(182, 192, 203)",
+    "upper": "uppercase",
+    "text": "People · 8"
+   },
+   "heading Outgoing": {
+    "x": 0,
+    "y": 510.8,
+    "w": 584.4,
+    "h": 28,
+    "size": "10.5px",
+    "weight": "800",
+    "spacing": "1.47px",
+    "color": "rgb(182, 192, 203)",
+    "upper": "uppercase",
+    "text": "Outgoing · 1"
+   },
+   "heading Incoming": {
+    "x": 0,
+    "y": 622.8,
+    "w": 584.4,
+    "h": 28,
+    "size": "10.5px",
+    "weight": "800",
+    "spacing": "1.47px",
+    "color": "rgb(182, 192, 203)",
+    "upper": "uppercase",
+    "text": "Incoming · 1"
+   },
+   "row Condor": {
+    "x": 0,
+    "y": 77.2,
+    "w": 584.4,
+    "h": 51.2,
+    "text": "Pilot · CAT OCU"
+   },
+   "name Condor": {
+    "x": 0,
+    "y": 85.2,
+    "w": 584.4,
+    "h": 17.2,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Falcon": {
+    "x": 0,
+    "y": 128.4,
+    "w": 584.4,
+    "h": 51.2,
+    "text": "WSO · CAT IW"
+   },
+   "name Falcon": {
+    "x": 0,
+    "y": 136.4,
+    "w": 584.4,
+    "h": 17.2,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Gannet": {
+    "x": 0,
+    "y": 179.6,
+    "w": 584.4,
+    "h": 51.2,
+    "text": "WSO · CAT OCU"
+   },
+   "name Gannet": {
+    "x": 0,
+    "y": 187.6,
+    "w": 584.4,
+    "h": 17.2,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Kestrel": {
+    "x": 0,
+    "y": 230.8,
+    "w": 584.4,
+    "h": 51.2,
+    "text": "Pilot · CAT IP · admin · also views 142"
+   },
+   "name Kestrel": {
+    "x": 0,
+    "y": 238.8,
+    "w": 584.4,
+    "h": 17.2,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Merlin": {
+    "x": 0,
+    "y": 282,
+    "w": 584.4,
+    "h": 51.2,
+    "text": "Pilot · CAT B"
+   },
+   "name Merlin": {
+    "x": 0,
+    "y": 290,
+    "w": 584.4,
+    "h": 17.2,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Osprey": {
+    "x": 0,
+    "y": 333.2,
+    "w": 584.4,
+    "h": 51.2,
+    "text": "Pilot · CAT A"
+   },
+   "name Osprey": {
+    "x": 0,
+    "y": 341.2,
+    "w": 584.4,
+    "h": 17.2,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Raven": {
+    "x": 0,
+    "y": 384.4,
+    "w": 584.4,
+    "h": 51.2,
+    "text": "WSO · CAT B"
+   },
+   "name Raven": {
+    "x": 0,
+    "y": 392.4,
+    "w": 584.4,
+    "h": 17.2,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(59, 198, 232)",
+    "upper": "none"
+   },
+   "row Shrike": {
+    "x": 0,
+    "y": 435.6,
+    "w": 584.4,
+    "h": 51.2,
+    "text": "WSO · CAT C"
+   },
+   "name Shrike": {
+    "x": 0,
+    "y": 443.6,
+    "w": 584.4,
+    "h": 17.2,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Harrier": {
+    "x": 0,
+    "y": 547.6,
+    "w": 584.4,
+    "h": 51.2,
+    "text": "Pilot · CAT Cposting out 16 Jul"
+   },
+   "name Harrier": {
+    "x": 0,
+    "y": 555.6,
+    "w": 584.4,
+    "h": 17.2,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "tag Harrier": {
+    "x": 69.5,
+    "y": 575,
+    "w": 118.1,
+    "h": 14.8,
+    "size": "9.5px",
+    "weight": "700",
+    "spacing": "0.475px",
+    "color": "rgb(229, 168, 59)",
+    "upper": "uppercase",
+    "text": "posting out 16 Jul"
+   },
+   "row Heron": {
+    "x": 0,
+    "y": 659.6,
+    "w": 584.4,
+    "h": 51.2,
+    "text": "WSO · CAT Aposting in 14 Dec"
+   },
+   "name Heron": {
+    "x": 0,
+    "y": 667.6,
+    "w": 584.4,
+    "h": 17.2,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "tag Heron": {
+    "x": 72.6,
+    "y": 687,
+    "w": 110.6,
+    "h": 14.8,
+    "size": "9.5px",
+    "weight": "700",
+    "spacing": "0.475px",
+    "color": "rgb(229, 168, 59)",
+    "upper": "uppercase",
+    "text": "posting in 14 Dec"
+   },
+   "next fold": {
+    "x": 0,
+    "y": 722.8,
+    "w": 119.9,
+    "h": 28.4,
+    "text": "▸ 150 · 1 person"
+   }
+  },
+  "phone": {
+   "fold button": {
+    "x": 0,
+    "y": 0,
+    "w": 119,
+    "h": 30,
+    "size": "12px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none",
+    "text": "▾ 149 · 9 people"
+   },
+   "heading People": {
+    "x": 0,
+    "y": 54,
+    "w": 328,
+    "h": 15,
+    "size": "10.5px",
+    "weight": "800",
+    "spacing": "1.47px",
+    "color": "rgb(182, 192, 203)",
+    "upper": "uppercase",
+    "text": "People · 8"
+   },
+   "heading Outgoing": {
+    "x": 0,
+    "y": 472,
+    "w": 328,
+    "h": 28,
+    "size": "10.5px",
+    "weight": "800",
+    "spacing": "1.47px",
+    "color": "rgb(182, 192, 203)",
+    "upper": "uppercase",
+    "text": "Outgoing · 1"
+   },
+   "heading Incoming": {
+    "x": 0,
+    "y": 580,
+    "w": 328,
+    "h": 28,
+    "size": "10.5px",
+    "weight": "800",
+    "spacing": "1.47px",
+    "color": "rgb(182, 192, 203)",
+    "upper": "uppercase",
+    "text": "Incoming · 1"
+   },
+   "row Condor": {
+    "x": 0,
+    "y": 80,
+    "w": 328,
+    "h": 46,
+    "text": "Pilot · CAT OCU"
+   },
+   "name Condor": {
+    "x": 0,
+    "y": 88,
+    "w": 328,
+    "h": 15,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Falcon": {
+    "x": 0,
+    "y": 126,
+    "w": 328,
+    "h": 46,
+    "text": "WSO · CAT IW"
+   },
+   "name Falcon": {
+    "x": 0,
+    "y": 134,
+    "w": 328,
+    "h": 15,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Gannet": {
+    "x": 0,
+    "y": 172,
+    "w": 328,
+    "h": 46,
+    "text": "WSO · CAT OCU"
+   },
+   "name Gannet": {
+    "x": 0,
+    "y": 180,
+    "w": 328,
+    "h": 15,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Kestrel": {
+    "x": 0,
+    "y": 218,
+    "w": 328,
+    "h": 46,
+    "text": "Pilot · CAT IP · admin · also views 142"
+   },
+   "name Kestrel": {
+    "x": 0,
+    "y": 226,
+    "w": 328,
+    "h": 15,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Merlin": {
+    "x": 0,
+    "y": 264,
+    "w": 328,
+    "h": 46,
+    "text": "Pilot · CAT B"
+   },
+   "name Merlin": {
+    "x": 0,
+    "y": 272,
+    "w": 328,
+    "h": 15,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Osprey": {
+    "x": 0,
+    "y": 310,
+    "w": 328,
+    "h": 46,
+    "text": "Pilot · CAT A"
+   },
+   "name Osprey": {
+    "x": 0,
+    "y": 318,
+    "w": 328,
+    "h": 15,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Raven": {
+    "x": 0,
+    "y": 356,
+    "w": 328,
+    "h": 46,
+    "text": "WSO · CAT B"
+   },
+   "name Raven": {
+    "x": 0,
+    "y": 364,
+    "w": 328,
+    "h": 15,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Shrike": {
+    "x": 0,
+    "y": 402,
+    "w": 328,
+    "h": 46,
+    "text": "WSO · CAT C"
+   },
+   "name Shrike": {
+    "x": 0,
+    "y": 410,
+    "w": 328,
+    "h": 15,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "row Harrier": {
+    "x": 0,
+    "y": 509,
+    "w": 328,
+    "h": 47,
+    "text": "Pilot · CAT Cposting out 16 Jul"
+   },
+   "name Harrier": {
+    "x": 0,
+    "y": 517,
+    "w": 328,
+    "h": 15,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "tag Harrier": {
+    "x": 74,
+    "y": 534,
+    "w": 121.8,
+    "h": 13,
+    "size": "9.5px",
+    "weight": "700",
+    "spacing": "0.475px",
+    "color": "rgb(229, 168, 59)",
+    "upper": "uppercase",
+    "text": "posting out 16 Jul"
+   },
+   "row Heron": {
+    "x": 0,
+    "y": 617,
+    "w": 328,
+    "h": 47,
+    "text": "WSO · CAT Aposting in 14 Dec"
+   },
+   "name Heron": {
+    "x": 0,
+    "y": 625,
+    "w": 328,
+    "h": 15,
+    "size": "13px",
+    "weight": "600",
+    "spacing": "normal",
+    "color": "rgb(241, 244, 247)",
+    "upper": "none"
+   },
+   "tag Heron": {
+    "x": 78.5,
+    "y": 642,
+    "w": 112.9,
+    "h": 13,
+    "size": "9.5px",
+    "weight": "700",
+    "spacing": "0.475px",
+    "color": "rgb(229, 168, 59)",
+    "upper": "uppercase",
+    "text": "posting in 14 Dec"
+   },
+   "next fold": {
+    "x": 0,
+    "y": 676,
+    "w": 120.4,
+    "h": 30,
+    "text": "▸ 150 · 1 person"
+   }
+  }
+ },
+ "posted": {
+  "cs": "Harrier",
+  "outcome": null,
+  "d0": "2026-12-03",
+  "d1": "2027-07-16",
+  "ok": true,
+  "line": "On 16 Jul: off the manpower, nothing else.",
+  "note": ""
+ },
+ "span": {
+  "x": 586.7999877929688,
+  "y": 3646.100051879883,
+  "w": 624.4000244140625,
+  "h": 742.7999877929688
+ },
+ "errsDesk": [],
+ "errsPhone": []
+}

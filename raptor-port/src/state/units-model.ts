@@ -23,7 +23,12 @@ export const UNIT_TYPES = ['unit.add', 'unit.place', 'place.set', 'grant.set', '
 
 export type GrantLevel = 'admin' | 'view'
 export type UnitLevel = 'admin' | 'member' | 'view'
-export interface Unit { id: string; num: string; kind: 'sqn'; parent?: string }
+/* `slot` (the bell section's step BL1 — the step-0 read's F3; his D2652 N2 b, D2731 Q3c): the squadron's STARTING SLOT, a
+   whole number from 1, written when the squadron is made (units.ts addUnit — the lowest slot no squadron holds) and
+   never moved after (the commit gate, perms.ts unitRowViolation — slotBreach below). The bell reads a squadron's starting
+   colour from it (state/sqncolour.ts): 1 orange, 2 gold, 3 blue, then stepped hues. Absent on a row stored before it
+   was kept (D56): read by slotsIn's one rule, below. */
+export interface Unit { id: string; num: string; kind: 'sqn'; parent?: string; slot?: number }
 export interface Place { id: string; name: string; tz: string }
 export interface UnitPlace { id: string; unit: string; place: string; from: string }
 /* `from` (fix read 7, fault P — Astra's A2, Fable's 2): the day the grant was given, written by units.ts setGrant. Only a
@@ -84,7 +89,80 @@ export function validUnit(v: any, key?: string): Unit | null {
   if (!v || typeof v !== 'object' || !isUnitId(v.id) || (key != null && v.id !== key)) return null
   if (!validUnitNum(v.num) || v.kind !== 'sqn') return null
   if (v.parent !== undefined && (!isUnitId(v.parent) || v.parent === v.id)) return null
-  return { id: v.id, num: v.num, kind: 'sqn', ...(v.parent !== undefined ? { parent: v.parent } : {}) }
+  /* (its slot kept only where it reads as one — the loader's leniency, as a grant's day: a row whose slot cannot be read
+     is still the squadron, read as one with no slot kept; the gate is the strict one, perms.ts unitRowViolation) */
+  return { id: v.id, num: v.num, kind: 'sqn', ...(v.parent !== undefined ? { parent: v.parent } : {}), ...(validSlot(v.slot) ? { slot: v.slot } : {}) }
+}
+
+/* ---- A SQUADRON'S STARTING SLOT (the bell section's step BL1 — the step-0 read's F3) ----
+   Each squadron keeps a slot of its own; the bell's starting colours are read from it (state/sqncolour.ts), so "no two
+   alike" and "the same on every screen" (his D2652 N2 b, D2731 Q3c) hold by the rows themselves, and a squadron made
+   later — whatever its number — moves nobody's colour.
+   - A slot is a whole number from 1 to 9,999 (validSlot, MAX_SLOT).
+   - slotsIn — THE SLOT EACH SQUADRON READS: the slot kept on its row; and for a row with none (stored before slots were
+     kept — no command makes one since, below), in the order of the rows' ids, the lowest slots no KEPT slot holds. An id the app
+     minted begins with the moment it was minted (engine/newid.ts), so that order is the order such squadrons were made;
+     ids are only sorted here, never parsed. Two rows kept on one slot (the gate refuses it) still read apart: the later
+     id is read as having none.
+   - nextSlot — what the door writes on a squadron it makes: the lowest slot no squadron reads.
+   - slotBreach — THE GATE'S RULE, before a command against after it: no two squadrons newly KEPT on one slot (a pair
+     that already stood so before the command is not its doing — said at the function), and no squadron
+     standing on both sides reading another slot than it did. So a slot is only ever given to a NEW squadron, and nothing
+     — a hand-made command, a master admin's too — shifts the colour a standing squadron starts on. WHY IT CAN NEVER
+     SHIFT LATER: a row's read slot depends only on the kept slots and on which slotless rows stand; a kept slot never
+     changes and a new one never lands on a slot a standing row reads (this rule); and NO COMMAND MAKES A SLOTLESS ROW —
+     the doors write one (addUnit; a shared store's first boot), and the gate refuses a new squadron's row with none
+     and a kept slot taken off a standing row, a master admin's hand-made command and another device's change alike
+     (perms.ts unitRowViolation — chat A282's fix round 1, the Opus reader's finding 2: until then the gate checked a
+     slot only where one was written, a slotless 152 written beside 151 read the slot above it, and the Undo of
+     "+ New squadron" 151, which would have moved 152 down, was refused for good). So the only slotless rows are those
+     saved before slots were kept (5 Dec 26). They read the lowest slots no kept slot holds, every squadron made since
+     sits above them, and none of them leaves the store: the "+ New squadron" that made one belongs to a session long
+     ended (an Undo list is a session's own). Taking a later squadron away frees a slot above theirs and moves none. */
+export const MAX_SLOT = 9999
+export const validSlot = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 1 && x <= MAX_SLOT
+const SLOTS = new WeakMap<readonly Unit[], Map<string, number>>()
+export function slotsIn(r: { units: readonly Unit[] }): Map<string, number> {
+  const had = SLOTS.get(r.units)
+  if (had && had.size === r.units.length) return had
+  const byId = [...r.units].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  const out = new Map<string, number>(), held = new Set<number>()
+  for (const u of byId) if (validSlot(u.slot) && !held.has(u.slot)) { out.set(u.id, u.slot); held.add(u.slot) }
+  let next = 1
+  for (const u of byId) {
+    if (out.has(u.id)) continue
+    while (held.has(next)) next++
+    out.set(u.id, next); held.add(next)
+  }
+  SLOTS.set(r.units, out)
+  return out
+}
+export function nextSlot(r: { units: readonly Unit[] }): number {
+  const held = new Set(slotsIn(r).values())
+  let n = 1
+  while (held.has(n)) n++
+  return n
+}
+/* ONLY A CLASH THE COMMAND ITSELF MAKES (chat A282's fix round 1 — the Opus reader's finding 3). The first half used to
+   refuse on ANY two squadrons kept on one slot after the command. A pair that stood before it is not the command's
+   doing: once a shared store lets two devices' "+ New squadron" both land on one slot (each read "the lowest nobody
+   holds" from its own rows), every later command touching a squadron's row — every "+ New squadron" — would have been
+   refused for good. So a pair is a breach only where the two were not BOTH kept on that slot before; a third squadron
+   written onto a clashing slot still is one (it was not there before). The stored pair meanwhile reads apart (slotsIn:
+   the later id as having none), and the second half below still holds every standing squadron's reading still. */
+export function slotBreach(before: { units: readonly Unit[] }, after: { units: readonly Unit[] }): string | null {
+  const keptWas = new Map<string, number>()
+  for (const u of before.units) if (validSlot(u.slot)) keptWas.set(u.id, u.slot)
+  const kept = new Map<number, string>()
+  for (const u of after.units) {
+    if (!validSlot(u.slot)) continue
+    const other = kept.get(u.slot)
+    if (other == null) { kept.set(u.slot, u.id); continue }
+    if (keptWas.get(other) !== u.slot || keptWas.get(u.id) !== u.slot) return `two squadrons on one starting slot (${other}, ${u.id})`
+  }
+  const was = slotsIn(before), now = slotsIn(after)
+  for (const [id, s] of was) { const n = now.get(id); if (n != null && n !== s) return `a squadron's starting slot changed (${id})` }
+  return null
 }
 export function validPlace(v: any, key?: string): Place | null {
   if (!v || typeof v !== 'object' || !isPlaceId(v.id) || (key != null && v.id !== key)) return null

@@ -40,7 +40,7 @@ import { DateBox } from './DateBox'
 import { TypeLegend } from './TypeLegend'
 import { clickedOutside } from './outside'
 import { useSheetFocus, topSheet, escListTop } from './sheetfocus'
-import { AskCard } from './AskCard'
+import { AskCard, useOffCard } from './AskCard'
 import { lastPressed } from './lastpress'
 import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, oilAnswered, oilUnansweredDay, oilSummary, oilDayLabel, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage } from './inputedit'
 import type { Span } from './inputedit'
@@ -276,6 +276,9 @@ export function InputEditor() {
   const [swap, setSwap] = useState<any>(null)
   /* Escape over unsaved work asks first (F2 of the 3 Nov 26 re-check) */
   const [escAsk, setEscAsk] = useState(false)
+  /* …and, a card hanging from the ✕, a press off it is its "Keep editing" (his D3225 — ui/AskCard.tsx useOffCard) */
+  const escCard = useRef<HTMLDivElement>(null)
+  useOffCard(escCard, escAsk && !swap ? () => setEscAsk(false) : null)
   const swapOk = useRef(false)
   /* THE QUESTION IS ABOUT AN INPUT OF THE SQUADRON IT WAS ASKED ON, AND GOES WITH A PICK (the night of 24 Nov 26, the
      re-walk's C1; his D2323 — ui/msq-pick-swap-question.test.tsx). Left up across a pick, its "Discard and open" took up
@@ -737,6 +740,15 @@ export function InputEditor() {
      [SYNC-INTEG]); a plain click/Enter must pass FALSE, never React's event
      object — see the bindings below (SYNC-002). */
   const save = (skipDoc = false) => {
+    /* PRESSING ADD CLOSES "CLOSE IT AND LOSE THEM?" AT ONCE (his D3287, 4 Dec 26 — question F37's A: "You chose to add, so
+       that question is over"). Reached by the keyboard only — the ✕ card up, the keys moved to Add (or Save) and Enter: a
+       mouse press on Add with the card up is a press off the card, which only closes it (D3286). Before this the OIL
+       question opened in front with the card still up behind it, and the first press on its "Yes" was that card's
+       "Keep editing" and nothing else. Whatever the save does next — saved, asked about, refused — the card is answered:
+       THE FIRST LINE, ahead of every return (the read's GPT-6 Astra F2 / fresh Opus F2, chat 275 — it stood under the
+       two returns below, so a Save refused for a field changed behind the window, "Choose which to keep first", or
+       from a held window, left the card up). Pinned by inpwin-add-closes-xcard.test.tsx. */
+    setEscAsk(false)
     /* held across his squadron change: the band over the window says why, and nothing is saved (above) */
     if (held || undecided()) return
     /* A NEW INPUT WITH NO DATE PICKED IS REFUSED FIRST, in the List's own old sentence (D729 — V1: the List's "+ Input"
@@ -1359,7 +1371,7 @@ export function InputEditor() {
         {mineRow && draft && (
           <div className="inped-own">
             {takeOut && (
-              <AskCard at={outBtn.current} testid="inped-takeout-ask" label="Take yourself out?"
+              <AskCard at={outBtn.current} onCancel={() => setTakeOut(false)} testid="inped-takeout-ask" label="Take yourself out?"
                 question={<>Take yourself out of this input? It stays for {recPpl.some(p => isSpecial(p)) ? howMany(recPpl.filter(p => !isMe(p))) : `the other ${recPpl.length - 1 === 1 ? 'person' : `${recPpl.length - 1} people`}`}.</>}>
                 <button type="button" className="abtn danger" data-testid="inped-takeout-yes" onClick={takeMeOut}>Take me out</button>
                 <button type="button" className="abtn primary" data-testid="inped-takeout-no" autoFocus onClick={() => setTakeOut(false)}>Stay in</button>
@@ -1368,7 +1380,7 @@ export function InputEditor() {
           </div>
         )}
         {delAll && (
-          <AskCard at={delBtn.current} testid="inped-delall" label="Delete for everyone?"
+          <AskCard at={delBtn.current} onCancel={() => setDelAll(false)} testid="inped-delall" label="Delete for everyone?"
             question={<>Delete this input for {recPpl.some(p => isSpecial(p)) ? howMany(recPpl) : `all ${recPpl.length} people`}?</>}>
             <button type="button" className="abtn danger" data-testid="inped-delall-yes" onClick={delEntry}>Delete</button>
             <button type="button" className="abtn primary" data-testid="inped-delall-no" autoFocus onClick={() => setDelAll(false)}>Keep</button>
@@ -1461,6 +1473,19 @@ export function InputEditor() {
   if (swap && swapAt.current && !swapAt.current.isConnected) setSwap(null)
   /* …and gone with a pick: it asked about an input of the squadron the page showed then (above, `swapOn`) */
   else if (swap && swapOn.current !== pageSqn) setSwap(null)
+  /* A CARD NEVER STAYS UP BEHIND ONE OF THE WINDOW'S BLOCKING QUESTIONS (chat 275, with his D3287 — the same fault by the
+     window's other doors; this chat's reading of it, told to him, not his words). The OIL question, the document ask, the
+     upchit summary and the medical clash stand IN FRONT of the form (`sheets`, above), and the keyboard can open one with
+     a card still up — the ✕ card up and Enter on "Answer…" or "Change…"; "Delete this input for all N people?" up and
+     Enter on Save. The first press on the question in front was then a press off the card behind it: it closed the card
+     and did nothing else (ui/AskCard.tsx useOffCard). The card is answered as its Cancel — Keep editing, Keep, Stay in —
+     the moment the question in front opens ("adjust state while rendering"). */
+  if (docConf || upConf || medConf || oilConf) {
+    if (escAsk) setEscAsk(false)
+    if (swap) setSwap(null)
+    if (delAll) setDelAll(false)
+    if (takeOut) setTakeOut(false)
+  }
   /* the band of a window held across his squadron change (above) — the Leave War windows' own band and look
      (ui/MoveBand.tsx); "Close" closes the window, nothing saved */
   const moveBand = heldBand ? <MoveBandView band={heldBand} onClose={close} testid="inped-moveband" closeClass="abtn" /> : null
@@ -1473,7 +1498,7 @@ export function InputEditor() {
         {swap && (
           /* it hangs from what was pressed on the page behind, over every window (portal): on a phone the opened day stands
              in front of this window, and the card must show at the card tapped there (D1627) */
-          <AskCard at={swapAt.current} portal testid="inped-swap" label="Unsaved changes"
+          <AskCard at={swapAt.current} portal onCancel={() => setSwap(null)} testid="inped-swap" label="Unsaved changes"
             question={<>This input has unsaved changes. Open {swap._new ? 'a new input' : `${inputWho(swap) || 'the other'}’s input`} and lose them?</>}>
             <button type="button" className="abtn danger" data-testid="inped-swap-go"
               onClick={() => { if (swapOn.current !== pageSqn) { setSwap(null); return } const to = swap._new ? swap : (INPUTS.find((x: any) => x.iid === swap.iid) || null); swapOk.current = true; setSwap(null); setInpEdit(to); notify() }}>Discard and open</button>
@@ -1488,7 +1513,7 @@ export function InputEditor() {
         {escAsk && !swap && (
           <div className="inped-xask-at">
             {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question inside this window: it leaves the page behind working (D641) and hangs from the window's own ✕; a <dialog> would open in the top layer over every window */}
-            <div className="inped-xask" data-testid="inped-escask" role="alertdialog" aria-label="Unsaved changes">
+            <div ref={escCard} className="inped-xask" data-testid="inped-escask" role="alertdialog" aria-label="Unsaved changes">
               <span className="inped-xask-q">This input has unsaved changes. Close it and lose them?</span>
               <span className="inped-xask-btns">
                 <button type="button" className="abtn danger" data-testid="inped-escask-go" onClick={close}>Discard and close</button>

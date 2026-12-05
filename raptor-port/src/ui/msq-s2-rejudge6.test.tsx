@@ -61,7 +61,10 @@ vi.mock('../state/accounts', async importOriginal => spy.on(await importOriginal
 /* WHERE A MAN'S ROW IS DRAWN (re-pointed — U3, his D2629, D2652 N13 c, D2654 E8): on People, or under his squadron's
    folded group at the page's foot, which the search opens on a match — no longer on one flat list of finds; a Plan holder
    stands in both, People first in the page's order (the U3 brief's decision 1) */
-const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-folds"])'
+/* (U5's Pass B1 — the orchestrator's answer D3: "From other squadrons" is a container of its own, between People and the
+   folds; a Plan or View holder of the page's squadron stands there and under his home's heading, the block first in the
+   page's order — so "wherever he stands" reads it too) */
+const LISTS = ':is([data-testid="acc-groups"], [data-testid="acc-others"], [data-testid="acc-folds"])'
 withThird()
 let appPage: ReturnType<typeof render> | null = null
 afterEach(() => {
@@ -291,7 +294,10 @@ describe('§36 — a pick made equal to the line he holds by another admin\'s ch
     expect(spy.calls, 'nothing sent').toEqual([])
     expect(level(ACCT.ranger, 'u149'), 'Saber\'s latest act stands').toBe('view')
   })
-  it('once let go, the row is the untouched row it reads as — a press of None is a pick again, marked and counted, and its Save sends 149\'s line alone', async () => {
+  /* (U6's fix round 3 — Astra 2 and the security reader's R-1, the host's settling of his D3101: a change put back is
+     still a change. This test held the reading before it — Saber's View taken and given back left the row free to save
+     — and its Save sent None. Now that Save stops with the note; the row opened again sends 149's line alone.) */
+  it('once let go, the row is the untouched row it reads as — a press of None is a pick again, marked and counted; its Save stops with the note (his line was changed and put back under it), and opened again it sends 149\'s line alone', async () => {
     signInAs('kestrel')
     const p = panel()
     await p.find('Ranger')
@@ -304,6 +310,12 @@ describe('§36 — a pick made equal to the line he holds by another admin\'s ch
     expect(p.unsaved(), 'a new pick').toBe('true')
     expect(workOn('userrow'), 'counted').toBe(true)
     spy.calls.length = 0
+    vi.mocked(HOOKS.toast).mockClear()
+    await p.press('#accEdSave')
+    expect({ sent: spy.calls, notes: notesFor('Ranger'), open: !!p.$('.acc-edit'), level: level(ACCT.ranger, 'u149') }, 'Saber changed his line twice under the open row: nothing sent, the note, closed (D3101)')
+      .toEqual({ sent: [], notes: 1, open: false, level: 'view' })
+    await p.open(PID.ranger)
+    await p.pickLine('u149', 'none')
     await p.press('#accEdSave')
     expect(spy.calls, 'one call: 149\'s line alone').toEqual([['saveAccess', ACCT.ranger, { grants: { u149: 'none' } }]])
     expect(level(ACCT.ranger, 'u149')).toBeNull()

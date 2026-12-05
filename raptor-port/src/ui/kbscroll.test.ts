@@ -550,3 +550,105 @@ describe('the Scheduler Board: the page first, then its list', () => {
     expect(b.getBoundingClientRect().bottom).toBe(H - KB - GAP)
   })
 })
+
+/* S2'S STEP U6, PASS C2 — THE PAGE'S OWN PINNED ROWS (Admin → Users on a phone: the search and the row of jumps stuck under
+   the top bar, counted once in the root's scroll-padding-top — ui/UsersJumps.tsx usePinnedTop; the brief's R5, Pass 0's
+   report §3 K and §8 answer 5, the coordinator's: "cure 1 is allowed, scoped exactly so — the page lift's ceiling becomes
+   the larger of the visible top and the root's own scroll-padding-top; where the root carries no pad nothing changes").
+   The stand-in keyboard as above; the root's pad given as the page gives it (the bar + the pinned rows: 146 here, his
+   iPhone at 100% in Pass 0's K). */
+describe('the root\'s own pad (a page with pinned rows under the bar) — the page lift\'s ceiling', () => {
+  const PAD = 146
+  afterEach(() => { document.documentElement.style.removeProperty('scroll-padding-top'); dropLifts() })
+  it('a box left under the pinned rows (the keys\' "next" arrow, or the phone\'s own pan), focused with the keys up: brought down to the rows\' foot and its clear strip', () => {
+    document.documentElement.style.setProperty('scroll-padding-top', PAD + 'px')
+    document.body.innerHTML = '<div id="pg"><input id="b"></div>'
+    const b = document.getElementById('b') as HTMLInputElement
+    place(b, 420, 40)
+    pageST = 300                                               // the box at 120–160: under the rows, whose foot is 146
+    keepAboveKeyboard(b, vvUp)
+    expect(b.getBoundingClientRect().top).toBe(PAD + GAP)
+    expect(pageST).toBe(300 - (PAD + GAP - 120))
+  })
+  it('a box taller than the room left keeps its top clear of the pinned rows, not of the bare visible top', () => {
+    document.documentElement.style.setProperty('scroll-padding-top', PAD + 'px')
+    document.body.innerHTML = '<div id="pg"><textarea id="b"></textarea></div>'
+    const b = document.getElementById('b')!
+    place(b, 400, 300)                                         // 400–700; the keys from 460
+    keepAboveKeyboard(b, vvUp)
+    expect(b.getBoundingClientRect().top).toBe(PAD + GAP)
+    expect(document.querySelector('[data-kbspacer]'), 'no room added below for a box that cannot rise further').toBeNull()
+  })
+  it('pin: a box low in the keys\' way rises to the keys\' edge as before, clear of the rows', () => {
+    document.documentElement.style.setProperty('scroll-padding-top', PAD + 'px')
+    document.body.innerHTML = '<div id="pg"><input id="b"></div>'
+    const b = document.getElementById('b') as HTMLInputElement
+    place(b, 666, 40)
+    keepAboveKeyboard(b, vvUp)
+    expect(b.getBoundingClientRect().bottom).toBe(H - KB - GAP)
+  })
+  it('pin: where the root carries no pad, nothing changes — a box above the visible top is left, a box in sight is left, a tall box keeps its top at the visible top and its strip', () => {
+    document.body.innerHTML = '<div id="pg"><input id="b"><textarea id="t"></textarea></div>'
+    const b = document.getElementById('b') as HTMLInputElement, t = document.getElementById('t')!
+    place(b, 250, 40); pageST = 300                            // the box at −50 to −10: above the visible top
+    expect(keepAboveKeyboard(b, vvUp)).toBe(0)
+    expect(pageST).toBe(300)
+    place(b, 303, 40)                                          // the box at 3–43: in sight, inside the clear strip
+    expect(keepAboveKeyboard(b, vvUp)).toBe(0)
+    expect(pageST).toBe(300)
+    pageST = 0
+    place(t, 400, 300)
+    keepAboveKeyboard(t, vvUp)
+    expect(t.getBoundingClientRect().top).toBe(400 - (700 - (H - KB - GAP)))
+  })
+  /* U6 FIX ROUND 1 (walker D's F1, F2, F5): the page now hands the browser the top bar alone as the root's pad and the
+     pinned rows' band as --pin-band (the Users page's parts carry it as their scroll margin), so the browser never takes
+     the pinned rows themselves for a thing under the pad. The lift's ceiling is the same line as before — the two added. */
+  it('the pad given in two parts — the bar in scroll-padding-top, the pinned rows in --pin-band: the same ceiling as the whole pad', () => {
+    const root = document.documentElement.style
+    root.setProperty('scroll-padding-top', '57px'); root.setProperty('--pin-band', (PAD - 57) + 'px')
+    try {
+      document.body.innerHTML = '<div id="pg"><input id="b"></div>'
+      const b = document.getElementById('b') as HTMLInputElement
+      place(b, 420, 40)
+      pageST = 300                                             // the box at 120–160: under the rows, whose foot is 146
+      keepAboveKeyboard(b, vvUp)
+      expect(b.getBoundingClientRect().top).toBe(PAD + GAP)
+      expect(pageST).toBe(300 - (PAD + GAP - 120))
+    } finally { root.removeProperty('--pin-band') }
+  })
+  /* U6 FIX ROUND 2 (walker P's F-P1 — his iPhone, the pinned search box tapped with the page at 1500: the keys came up and
+     the page moved to 1418, the list sliding 82px down under the pinned rows; walker Q: −116 at 150%, −184 on the 375
+     phone at 200%; −48 on its side). The box stands INSIDE the pinned rows — above their foot by its nature — and the
+     page's scroll cannot bring it down: "lowering" it only moved the list under it. A box inside a part that sticks is
+     never lowered; one outside is, as before (the tests above). The box's place given as the browser gives a stuck box's:
+     the same wherever the page stands. */
+  const stuck = (el: HTMLElement, top: number, h: number) => {
+    el.getBoundingClientRect = () => ({ top, bottom: top + h, left: 0, right: 100, width: 100, height: h, x: 0, y: top, toJSON() {} } as DOMRect)
+  }
+  it('a box inside the pinned rows themselves (the search box, stuck under the bar), focused with the keys up: the page is not moved', () => {
+    const root = document.documentElement.style
+    root.setProperty('scroll-padding-top', '57px'); root.setProperty('--pin-band', '93px')   // his iPhone: the line at 150
+    try {
+      document.body.innerHTML = '<div id="pg"><div id="pin" style="position:sticky;top:67px"><input id="b"></div></div>'
+      const b = document.getElementById('b') as HTMLInputElement
+      stuck(b, 68.5, 36)                                       // the pinned search box, as walker P measured it
+      pageST = 1500
+      expect(keepAboveKeyboard(b, vvUp), 'nothing moved').toBe(0)
+      expect(pageST, 'the page where he left it').toBe(1500)
+      expect(document.querySelector('[data-kbspacer]'), 'no room added below').toBeNull()
+    } finally { root.removeProperty('--pin-band') }
+  })
+  it('the same on its side (a desktop\'s stuck top row, the box three deep in it, the line at 128): not moved', () => {
+    const root = document.documentElement.style
+    root.setProperty('scroll-padding-top', '59px'); root.setProperty('--pin-band', '61px')
+    try {
+      document.body.innerHTML = '<div id="pg"><div id="accTop" style="position:sticky;top:71px"><div><div><input id="b"></div></div></div></div>'
+      const b = document.getElementById('b') as HTMLInputElement
+      stuck(b, 81, 36)
+      pageST = 1500
+      expect(keepAboveKeyboard(b, vvUp)).toBe(0)
+      expect(pageST).toBe(1500)
+    } finally { root.removeProperty('--pin-band') }
+  })
+})

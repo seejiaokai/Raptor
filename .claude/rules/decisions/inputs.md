@@ -136,6 +136,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ### An input's window and its card
 - A new input's window opens with OL as its type; where OL cannot be filed the window keeps its own start — several people, which never takes leave, and SANS "+ Commitment"; "+ Medical" opens ATT C [D917, D968].
+- ATT C means rest in quarters: wherever the app writes ATT C out in words — the Inputs page's description of the kind, the Leave War Legend — it says so, not "cannot report to work"; the words shown to him first; not built, [ATT-C-WORDS] [D3180].
 - What is still to be filled — the time, the remarks — stands above the calendar for every kind and every way the window opens, the calendar showing below [D920, D916].
 - The title box's pencil is inside the box at its right end, in the box's grey: the app's one solid pencil, never the ✏ emoji; the box keeps its full width and a tap on the pencil is a tap on the box [D919, D1134].
 - The remarks box holds only what a person types; "till <date>" is never written into it — it shows in grey after the box from the input's dates, and every screen prints the remark then "till <date>" from the dates; a one-day duty or other commitment prints none; the card leaves the automatic till out of its remark [D948, D728].
@@ -181,6 +182,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ### The Medical tab
 - Built as drawn: no "Medical" heading, the "as of" button in the row under the tabs at 36; a card is its puck, then the kind and period on one row ("ATT C 13–17 Jul"); pending upchit drops "was down"; Upchit Complete shows its date and documents only, no kind, no "upchitted"; no placed line; nothing else on the tab changes [D965, D961, D927, D960, D967, D977, D968, D1137, D1300].
+- A card opens the one file window (the Leave War page's document viewer lines): Previous and Next through the section's entries with files, card by card, inside that section; on a Pending Upchit card "Upchit" a full-width row of its own above the others; not built, [DOC-ONE-BUTTON] [D3245, D3246].
 - "+ Medical", a filled cyan button, opens the same window as the Inputs tab with a medical kind set, the Inputs tab keeping its own door; on a phone it stands first at the left of its row; on a desktop at the right, its window clear of the cards, the new card wearing the plain just-added ring a few seconds [D963, D1137, D1300].
 - The frame round the tab goes, its three sections keeping their boxes; the Inputs list's dates button wears the app's line calendar, not the 📅 emoji; on a desktop "+ Medical" stands at the right [D1137, D1300].
 - Every card is one even width in all three sections — a third of the row on a phone, one fixed width on a desktop, words wrapping inside; two or more documents show one page drawing and the number, one document none [D977, D967].
@@ -192,14 +194,14 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ## From other areas (each stated on its own area's file)
 - People and accounts' — a pick goes through with an Input window open, closing it, and is stopped only while a change is "Not saved"; where the squadron changes without his press the app asks for a refresh, the greyed window gone: D2403, D2596, D2597, D2594, D2405, D2323, D2825.
-- The Leave War's Other — on the Ground Programme or under Unavailable as its filer picks on the Inputs page, straight under Unavailable when filed from the war, where it stands a scheduler's alone once he has moved it, counting him out only under Unavailable: D1356, D1365, D1388, D1357, D1398, D1390, D1381, D1372, D1374, D1393, D1389.
+- The Leave War's Other — on the Ground Programme or under Unavailable as its filer picks on the Inputs page, straight under Unavailable when filed from the war, where it stands a scheduler's alone once he has moved it, counting him out only under Unavailable: D1356, D1365, D1388, D1357, D2954, D1398, D1390, D1381, D1372, D1374, D1393, D1389.
 - The scheduler's one rule of a row that came from an input, and its people: D755, D756, D757, D776, D2772, D2773.
 - The schedule's one row for a shared input — its pucks, time, remark and window: D734, D735, D736, D2777, D739, D740, D742, D743, D748, D776.
 - A cancelled row's CX cancels the input: D760.
 - One row on the schedule, the changes window, the Unavailable list: D661, D2777, D662, D663, D736.
 - What an input is filed for — ALL, ALL AVAIL, Event, Personal, its title: D702, D711, D713, D714, D716, D717, D778.
 - A cancelled input's look on its card, the list and the month's bar: D767.
-- The small choices of these pages, answered "yes to all": D731, D762, D2627.
+- The small choices of these pages, answered "yes to all", the document viewer's foot since losing Close and keeping one height once the one file window is built: D731, D762, D2627, D3156, D3252, D3218, D3240, D3242.
 - The scheduler's other rulings that reach these pages: D189, D660, D682, D753, D762.
 - The late mark: the scheduler's Settled section, the cut-off itself on this page.
 - OIL asked and answered on these pages: D781, D782, D783, D793, D470.

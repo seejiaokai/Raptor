@@ -6,7 +6,8 @@
    across the entries, and no content editor — a draft's content is edited by
    selecting it and using the board / edit week themselves, which is the whole
    design (the live day IS the selected draft).
-   The name commits on blur/Enter rather than per keystroke: draftRename
+   The name commits on blur, Enter or a press of any of the window's buttons
+   (L5, below) rather than per keystroke: draftRename
    REFUSES empty and duplicate names, and refusing mid-keystroke would make
    the box fight the typist — so the draft keeps its old name until a valid
    one is committed, and a refusal says why in a toast. */
@@ -72,6 +73,18 @@ export function DraftsModal() {
   const isLive = !!t && t.id === selId
 
   const close = () => { setDraftsEdit(null); notify() }
+  /* WHAT WAS UNDER THE FINGER STAYS UNDER IT ([BANNER-OLD-FINDS] L5, the D3272 walk of 4 Dec 26 — W1: Done needed a second
+     press 2 times in 12 on a desktop, 4 in 12 at 402). The name went in as a press BEGAN — the name box lost the keys and
+     its blur committed it — so the plan tabs re-wrapped (the note under the box can grow a line too), the centred window
+     changed height, and the control moved from under the finger before the press ended: it landed on the window's foot.
+     So a press on any button here leaves the keys in the name box (its mousedown, which a finger's tap sends too, is not
+     allowed to move them), and each button commits the name itself as its press ENDS, before its own work — the order
+     the blur gave, one rename one undo step. Escape still drops a half-typed name; a press on the shade still commits. */
+  const keepKeys = (e: React.MouseEvent) => e.preventDefault()   // on each button of the window
+  /* BOTH NOTES SAID — L5's own fault (Astra's code read, 4 Dec 26): Select and Delete plan say a note of their own ("Monday is
+     now …", "… plan deleted"), and the note is one line whose words are replaced — so a name the rename refused, put in
+     by the same press, lost its "why" at once and the name stayed as it was unexplained. Each runs inside HOOKS.toastBatch,
+     which says every note of the press as one line, the refusal first. Done, ✕ and a tab say nothing of their own. */
   const commitName = () => {
     if (!t || nm == null) return
     if (nm.trim() === t.name) { setNm(null); return }
@@ -98,13 +111,13 @@ export function DraftsModal() {
     /* role="presentation": the shade is nothing a screen reader should name; the keyboard's way out is Escape and the ✕ */
     <div className="modal" id="draftsModal" role="presentation" onClick={e => { if (clickedOutside(e, 'draftsModal')) close() }}>
       <div className="modal-box" ref={boxRef} tabIndex={-1} style={{ width: 460, outline: 'none' }}>
-        <div className="modal-head"><b>Plans — {d ? d.dow : ''}</b><button className="x" id="draftsClose" aria-label="Close" onClick={close}>✕</button></div>
+        <div className="modal-head"><b>Plans — {d ? d.dow : ''}</b><button className="x" id="draftsClose" aria-label="Close" onMouseDown={keepKeys} onClick={() => { commitName(); close() }}>✕</button></div>
         <div className="modal-body">
           {list.length
             ? <>
                 <div className="tpl-tabs">
                   {list.map((x: any) => (
-                    <button key={x.id} className={'tpl-tab' + (t && x.id === t.id ? ' on' : '')}
+                    <button key={x.id} className={'tpl-tab' + (t && x.id === t.id ? ' on' : '')} onMouseDown={keepKeys}
                       onClick={() => { commitName(); setSel(x.id); setNm(null) }}>{x.name}{x.id === selId ? ' ●' : ''}</button>
                   ))}
                 </div>
@@ -133,10 +146,11 @@ export function DraftsModal() {
               </div>}
         </div>
         <div className="modal-foot">
-          <button className="abtn danger" style={{ marginRight: 'auto' }} disabled={!t || isLive}
+          <button className="abtn danger" style={{ marginRight: 'auto' }} disabled={!t || isLive} onMouseDown={keepKeys}
             title={isLive ? 'This plan is the live day — switch to another plan first' : 'Delete this plan'}
-            onClick={() => {
+            onClick={() => HOOKS.toastBatch(() => {   // see BOTH NOTES SAID above
               if (!t) return
+              commitName()   // L5 above: what the blur did as the press began
               /* [ARCH-STACK] follow-up #1 (row F): route the delete through a
                  sched.draft.delete command (was HOOKS.histPush direct). The delete
                  + histPush run inside; the UI updates below stay outside. */
@@ -161,10 +175,11 @@ export function DraftsModal() {
               /* the menu's own create/select actions already toast (board.ts's
                  draftDup/switchDraft) — deleting was the one silent one left */
               HOOKS.toast(`"${name}" plan deleted`, 'ok')
-            }}>Delete plan</button>
-          <button className="abtn" disabled={!t || isLive}
+            })}>Delete plan</button>
+          <button className="abtn" disabled={!t || isLive} onMouseDown={keepKeys}
             title={isLive ? 'Already the live day' : 'Make this plan the live day'}
-            onClick={() => {
+            onClick={() => HOOKS.toastBatch(() => {   // see BOTH NOTES SAID above
+              commitName()   // L5 above: what the blur did as the press began
               const listWas = OILLIST
               if (!t || !switchDraft(di, t.id)) return
               /* a switch that brought back an input needing an OIL answer opens the day's one list (owner D865); it
@@ -173,8 +188,8 @@ export function DraftsModal() {
                  opened it (the fresh read, F1): a list already up — it does not block the page — leaves the editor
                  open for its other work. */
               if (OILLIST && OILLIST !== listWas) close(); else notify()
-            }}>Select</button>
-          <button className="abtn primary" onClick={close}>Done</button>
+            })}>Select</button>
+          <button className="abtn primary" onMouseDown={keepKeys} onClick={() => { commitName(); close() }}>Done</button>
         </div>
       </div>
     </div>

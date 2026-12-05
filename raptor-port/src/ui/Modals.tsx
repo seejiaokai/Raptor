@@ -12,8 +12,8 @@ import { markEdit } from '../engine/publish'
 import { esc, afterSchedMutate, dayDisplaysOfficial, CURPAGE, DPREV } from '../state/view'
 import { canEditSched } from '../state/auth'   // the schedule in view (step A — D2317: its templates follow it)
 import { notify } from '../state/store'
-import { dayInfoHTML, issuedFaceVer, withChipWorld } from './html'
-import { DAYPOP, setDayPop, INSIGHTS, setInsights, INSIGHTS_ALL, setInsightsAll, AIRKEY, AIRRID, setAirKey, reKeyAir } from './pops'
+import { dayInfoHTML, issuedFaceVer, withChipWorld, airFaceVer } from './html'
+import { DAYPOP, setDayPop, INSIGHTS, setInsights, INSIGHTS_ALL, setInsightsAll, AIRKEY, AIRRID, AIRVER, airWaves, setAirKey, reKeyAir } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
 import { useSheetFocus, useEscClose, useEscWindow } from './sheetfocus'
@@ -85,9 +85,14 @@ export function DayPop() {
 function airGo(): any {
   if (!AIRKEY) return null
   const [di, gi] = String(AIRKEY).split('|')
-  const d = DAYS[+di!]
-  if (!d) return null
-  const ws = (d.waves || []) as any[], w = ws[+gi!]
+  /* the version the button was drawn in, when it was drawn on a frozen face ([TRAFFIC-FROZEN], D3141 — pops.ts airWaves);
+     the live day otherwise */
+  /* …and only while the day's face still shows that version: turned live, turned to a look back, its working draft chosen
+     or its issued day back, the window has nothing to stand over, and closes (html.ts airFaceVer) */
+  if ((AIRVER ?? null) !== airFaceVer(+di!)) return null
+  const wsAll = airWaves(+di!)
+  if (!wsAll) return null
+  const ws = wsAll as any[], w = ws[+gi!]
   if (!AIRRID || (w && w.rid === AIRRID)) return w || null
   const j = ws.findIndex(x => x && x.rid === AIRRID)
   if (j < 0) return null
@@ -110,7 +115,10 @@ function trText(g: any) { return (((g && g.traffic) || []) as any[]).join(' · '
    admin's window there had its typing boxes, ✕, Add row and Done — a change made there could not be taken back from that
    page. There everyone, an admin included, gets the plain read list a member sees. Asked by the drawing below AND by every
    write the window makes, so no route from the window writes on View-only Sched. */
-function airEditable(): boolean { return canEditSched() && CURPAGE === 'editsched' }
+/* …and never on a version that has gone out or a saved plan looked at ([TRAFFIC-FROZEN], D3141): a window opened from a
+   frozen face is the plain read list there too, an admin's included — a line typed into it would have landed on the
+   live working copy under another version's name */
+function airEditable(): boolean { return canEditSched() && CURPAGE === 'editsched' && AIRVER == null }
 function airEdit() {
   if (!airEditable()) return
   const g = airGo()

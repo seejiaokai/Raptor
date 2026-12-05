@@ -165,12 +165,30 @@ describe('the archive a Post out made follows the posting (findings 2 and 4)', (
     expect((PEOPLE as any)[id].archived).toBeFalsy()
     expect(getState().people.find(p => p.id === id)!.to).toBe(addDays(today, 9))
   })
-  it('turning "Archive on PO date" off puts him back on the roster', () => {
+  /* HIS D3164 (no posting out with nothing picked): the old switch's "off" — a posting changed to no outcome — is
+     refused, and he stays as the posting left him; the archive still follows the posting when it is changed to an
+     outcome that does not archive (SANS, on its date: he stays on the roster, SANS) */
+  it('turning "Archive on PO date" off is refused (his D3164): he stays archived', () => {
     const id = anAircrewId()
     setPostOut(id, today)
     expect((PEOPLE as any)[id].archived).toBe(true)
-    expect(POST(id, today, false)).toBe(true)
-    expect((PEOPLE as any)[id].archived).toBeFalsy()
+    expect(POST(id, today, false)).toBe(false)
+    expect((PEOPLE as any)[id].archived).toBe(true)
+  })
+  it('…changed to SANS on its date instead: the archive it made is lifted, he is back on the roster', () => {
+    const id = anAircrewId()
+    /* (the SANS posting marks him SANS on the roster; the file's clean-up clears only the archive, and the next case takes
+       the same man — so his roster record is put back whole at the end) */
+    const p = (PEOPLE as any)[id], was = { ...p }
+    try {
+      setPostOut(id, today)
+      expect(p.archived).toBe(true)
+      expect(postOut(id, today, 'sans')).toBe(true)
+      expect(p.archived).toBeFalsy()
+    } finally {
+      for (const k of Object.keys(p)) if (!(k in was)) delete p[k]
+      Object.assign(p, was)
+    }
   })
   it('moving it to another date that has also come keeps the archive', () => {
     const id = anAircrewId()

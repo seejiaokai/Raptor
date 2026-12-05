@@ -1,6 +1,6 @@
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefCallback, type TouchEvent } from 'react'
 import { dayLabel, shortDate, shortSpan } from './dates'
-import { isCommitCode, isLeaveCode, isSickCode, type Contrib, type DayView } from '../engine/dayview'
+import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
 import { INPUTS, remarksShown, remarksTyped } from '../../engine/inputs'
 import { addDays, awayFromHome, boxText, canDecide, canEditRow, focusDateOf, memberToday, openFrom, codeOf, columnKindFor, evaluatePeriod, groupOf, assignGroup, groupLabel, matchesGroup, OTHER_ID, OTHER_LABEL, SANS_GROUP_ID, inSquadron, postingSheetFor, isBiddable, opsCatOf, DEFAULT_FIGURE_ID, FIGURES, figureForLeave, dayName, isWeekend, monthsIn, parseCell, lockedOnWar, shiftedFrom, stateOf, type Person, type Period, type DayInfo, type Grid } from '../engine'
 import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
@@ -3775,6 +3775,13 @@ export function Matrix() {
   const openHeldLeave = openHeld && !openHeld.noLeave
     ? (() => { const h = openHeld.held.find(x => x.portion !== 'full' && (isLeaveCode(x.c.code) || isSickCode(x.c.code))); return h ? { half: h.portion as 'am' | 'pm', code: h.c.code } : null })()
     : null
+  /* THE DAY'S WAR-APPROVED LEAVE TAKES HOURS OF BOTH HALVES (the fix round of pull request 875 — Opus 1, Astra 1): since his
+     D2968 a leave of 10:00–14:00 counts, and is drawn, as a morning, so the bid window lit AM and offered the afternoon —
+     which the door refuses, its hours running to 14:00. The window is told, and treats the day as held whole, as it did
+     while such a leave read as the whole day; by its TYPED hours, as the two other free-half readers judge
+     (matrixrowparts.ts freeHalfBeside, inputsFilledDay). */
+  const openApprovedSpans = !!openView?.all.some(c => c.kind === 'absence' && !!c.lw && isLeaveCode(c.code)
+    && winsOf(c).some(touchesAM) && winsOf(c).some(touchesPM))
   const openFreeHalf = open && lockedOnWar(openView)
     && bidOpenOn(open.id, open.date)
     ? freeHalfBeside(openView)
@@ -4807,6 +4814,7 @@ export function Matrix() {
           /* Item D: only the free half is on offer, and the sheet says what
              holds the other one. */
           onlyPortion={openFreeHalf}
+          approvedWhole={openApprovedSpans}
           heldBy={openFreeHalf ? boxText(grid[open.id]?.[open.date] ?? '') : undefined}
           heldDays={openHeldLines}
           /* the one entry holding the day whole — an entry of several days opens whole from it (his D1563, D1565) */

@@ -1006,7 +1006,7 @@ bar shows the picker — 768×1024 and 874×402 among them — and at the foot a
 the badge, at the foot with a desktop window dragged to the bottom centre, at the foot on a phone with Inputs settings
 and with the Calendar open (D2627 A15; P3's cases) — and the top is never taken**; it is the front layer at every point
 of its box; with the "Not saved" band up the note stands under the band and never over Retry, the pick form on two
-lines at 402 (D2627 A13); a refusal moves neither the picker nor the badge (lesson 27); the three doors reached by Tab
+lines at 402 (D2627 A13); a refusal moves neither the picker nor the badge (the design guide §3, D687; was cited "lesson 27" in error); the three doors reached by Tab
 and Enter over each shaded window answer as by mouse, and over Insights the pick goes through and Insights is gone; on
 a phone, My leave, a panel window that leaves the bar free; **the squadron number's two fades (§18.4)**; **E4 (N12) —
 Down days opened on the Tracker at 1536 wide, the window narrowed to 1000: the panel's box has no size (measured, not
@@ -2297,7 +2297,7 @@ Escape; what each does at a change he did not make.
   opening, not at a refused pick, not at a pick of the squadron in view, not at the view switch. **G8** — after the
   redraw the number carries the fade's class; a second pick at once: one class, restarted. **G9** — less motion (the
   media query stubbed): the steady class and no animation. The e2e: measured through the second, the number's
-  opacity never under 0.3 and back at 1, its box unmoved and unresized (lesson 27), at a desktop's and his phone's
+  opacity never under 0.3 and back at 1, its box unmoved and unresized (the design guide §3, D687; was cited "lesson 27" in error), at a desktop's and his phone's
   size; the film for his look comes from this test.
 - **Twins:** a pick · a bell line · the landing · midnight; motion on · less motion; a desktop · a phone. **Stays:**
   the mark at rest, the Schedules button, every size (D487).
@@ -3074,9 +3074,10 @@ the moving itself is the Transfer step's (§19.9).
   lights its jump and marks the heading for its second; a folded group opens; a hidden group's jump is greyed and
   does nothing; an empty group has none; on a phone's width four buttons, the fourth "Others"; every one a button
   with a name. **V37 — pins:** the list A to Z, never reordered (D322); the Archived fold and the Waiting list as
-  today; Filter's ticks hiding rows inside a group. The e2e (`e2e/msq-s2-users.spec.ts`): the left column and the
+  today — except while a search is typed: Waiting is never filtered by it (his D3092), and the Archived fold shows only
+  when an archived man matches (his D3093, 30 Nov 26, narrowing this pin); Filter's ticks hiding rows inside a group. The e2e (`e2e/msq-s2-users.spec.ts`): the left column and the
   phone's pinned rows stay put through a scroll at every zoom and nothing leaks under them (D1518); each jump's box
-  unmoved by a search (lesson 27); each look against its drawing on a desktop and his phone's size (D1494).
+  unmoved by a search (the design guide §3, D687 — "lesson 27" here before 2 Dec 26 was a wrong citation); each look against its drawing on a desktop and his phone's size (D1494).
 - **Twins:** a desktop · a phone; Kestrel · Hunter · Saber · Mako; 149's page · 150's · his own 142; a group with
   people · empty · folded · hidden by a search; a jump pressed · scrolled past; motion on · less motion. **Stays:**
   the squadron's own people's rows, whole; Filter; the Archived fold; §19.1's face and save for every man of another
@@ -3510,8 +3511,8 @@ group, in place.
 | **U1** | V1 | §19.1 — another squadron's man: the short row, the role in words, no grey number inside his group, the one access line with Save and Cancel, the no-sign-in words, **the row's own save**, and the row reporting its unsaved change. **Not here: "Edit on 142 →" (U3) and the refusal at a pick (V4c)** | the core's K2a; its row drawn; the row's report is counted once the core's K1 has landed (a one-line call the core adds in this file — §21.5). **Nothing else — this is the step that stops a 142 record being changed from 149's page (security S7; §11 risk 23)** |
 | **U2** | V2 | §19.2 — Plan given and ended by the squadron's own admins: `mayGivePlanOf`, the doors, the gate, the replay rule, the lines — one commit | the lines drawn with their two coloured numbers; the refusal's and the re-link door's sentences read by a fresh Fable; **the core's K6** for the lines' tap (`lineOpens`); **NQ1** held only the making of an admin by a Plan holder — answered (D2806, D2807: built in U2); the Plan lines' tap is on §8.5's list; **readings 22 ("own admins" as admins who can sign in — the fail-closed clause for a switched-off, archived or posted-out admin), 23 (a replay by one who lost the right blocked for good) and 24 (the re-link door's sentence) each held their own clause — all three answered (D2730 Q10–Q12), so no clause is left out** |
 | **U3** | V3 | §19.3 — the folded squadrons at the page's foot, live people only, the tick retired (D2654 E8), "Edit on 142 →" (D2652 N5); **the Archived fold kept to the page's own squadron's men — the security read of U1, finding B: a master admin's Squadron tick brings another squadron's archived men into the fold whole (Restore, Delete); its as-built pin in the section's tests, named "… — changes at U3", turns into this rule's test here** | **the core's K4** (the pick's door) for the link, with its tests V11b; **NQ3** the search's match; **"home squadron first" — everywhere or here only — holds the headings' order (§19.3): by number until he answers** |
-| **U4** | V9 (part) | §19.12 — the one search over every group; the order; the three folding headings; "People" not folding | its drawings ("Nobody matches."); **NQ3** |
-| **U5** | V9 (part) | §19.12 — "From other squadrons" with "View only" folded; Outgoing and Incoming | the empty block and the opened rows drawn; **the readings of §19.12 — which postings the two groups show before the Transfer step, what a press on an Outgoing row opens, a man of the squadron's own shown in two groups while searching, one opened row a page — each answered, or that piece left out (D2611)** |
+| **U4** | V9 (part) | §19.12 — the one search over every group; the order; "People" not folding (the three folding headings and "shown once while searching" moved to U5 — U4's brief, decisions 1 and 2, chat 223; built 30 Nov 26 by chat 225 to his D3092–D3095) | its drawings ("Nobody matches."); **NQ3** |
+| **U5** | V9 (part) | §19.12 — "From other squadrons" with "View only" folded; Outgoing and Incoming; **the three folding headings (Outgoing, Incoming, "From other squadrons") with V32's three-heading cases and their E9h, and "shown once while searching" (N13 d) — moved here from U4; U5's brief takes V32 whole**; **built 1 Dec 26 on `claude/msq-s2-u5-232` (chat 232, passes A–C — his D3081–D3086 answered the readings below: one place, an Incoming row opens, by date, the open row following, "Nobody matches.", a heading opening on a match); the FULL check is owed** | the empty block and the opened rows drawn; **the readings of §19.12 — which postings the two groups show before the Transfer step, what a press on an Outgoing row opens, a man of the squadron's own shown in two groups while searching, one opened row a page — each answered, or that piece left out (D2611)** |
 | **U6** | V9 (part) | §19.12 — the jumps: Admin's left column made to stay put and its list under "Users"; the phone's pinned rows | the jump's film; the rule and drawing for 375 px, a two-figure count and a missing group (D2652); **finding 3 settled with the bell section** |
 | **U7** | V4 | §19.4 — the callsign note, its bell line, the taken refusals | the two-squadron list redrawn; the core's K6 for the line's tap; **V-Q2** holds only the admin-of-both case |
 | **U8** | V8 (part) | The browser tests (`e2e/msq-s2-users.spec.ts`), the drawing checks, its records | the checks lock |
@@ -3536,7 +3537,7 @@ group, in place.
   around them; every file of the posting sheet; the posting itself — N6, N7 and N9 are the Transfer step's.
 - **Tests:** V1–V4, V4b, V4c (after K4), V5, V5b, V6–V20, V11b (U3); V31–V37; its share of V29 and V30.
 - **Size:** about 60 hours (§13).
-- **Readers:** Astra, a fresh blind Opus, a fresh blind Fable, **and the security reader on U1, U2 and U5** (what a
+- **Readers:** Astra, a fresh blind Opus, a fresh blind Fable, **and the security reader on U1, U2, U4 and U5** (U4 added by its brief's decision 4 — the search's hiding is what one admin sees of another squadron's men) (what a
   squadron's admin sees of who holds rights in it); the lines' words by a fresh Fable.
 - **Its share of the roll-call:** round 6's second bullet (§10) — the page on each squadron for Kestrel, Hunter,
   Saber and Mako; every row × short, opened, changed and not saved; Plan given, raised, lowered, ended × the row, a
@@ -3638,6 +3639,21 @@ rule; a later step that adds a field to either editor adds it to the copy (the t
 `src/ui/msq-s2-rejudge4.test.tsx` §20 fails otherwise).
 
 ### 21.3 The bell, its colours and the Display page (§19.5–§19.8, §19.13)
+
+**Step 0 done (D2728), 5 Dec 26 — a fresh Fable's read, taken whole by chat A282:**
+`raptor-port/docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md`, findings F1–F12, each with its
+replacement text. **Where this section's or §19.5–§19.8, §19.13's text differs from that report, the report wins.**
+In short:
+- **F1** — the Show row's order is answered (D2730 Q1): home squadron first, then by number, from the one order
+  function; BL1 builds it.
+- **F2** — BL1 builds the one colour reader and the starting colours (the starts' half of V41); BL2 adds a person's
+  saved colours to the same reader.
+- **F3** — a starting colour is not worked out from the squadron's number: each squadron keeps a starting slot,
+  written when it is made, so no two are alike and none shifts when a squadron is made later.
+- **F6** — nothing in this section refuses a pick (D2825): a slid colour not saved is dropped, no note, no lead;
+  no test asserts a refusal or a "Blocked:" note.
+- **F9** — §19.8 is behind his Q7: the published day's signed line reads "Hunter · 142", drawn for him before it is
+  built; the VoiceOver check is struck (D3071, D3162).
 
 **Who:** Opus, high. **When:** **once the core's K6 (old 5 — the bell and the page door) has landed** — it edits the
 file the bell's door lives in and the ☰ menu's and the top bar's files the core's K4 and K5 change. **So it

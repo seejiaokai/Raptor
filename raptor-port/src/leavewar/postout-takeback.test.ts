@@ -9,7 +9,9 @@
    the tap opens his row.
 
    Every set-up goes through the production doors (the Post out sheet's writer, the pass, the posting sheet's Undo, Admin →
-   Users' Restore, the bell's "Mark all read" and line tap). Runs in the Leave War project (a hostile time zone). */
+   Users' Restore, the bell's "Mark all read" and line tap) — save a posting with no choice: since his D3164 (3 Dec 26) no
+   door makes one, and one already stored is practice data (D56) the bell still reads and Undo still takes back, so the
+   cases about it write it with the store (`storedNone`). Runs in the Leave War project (a hostile time zone). */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
@@ -26,10 +28,10 @@ import { NOTICES, noticesFor, noticeWords, noticeLive, allNoticesFor, isAcctNoti
 import { unreadFor, markAllNoticesRead, isUnread } from '../state/noticeseen'
 import { CURPAGE, ADMINOPEN, clearAdminOpen } from '../state/view'
 import { openNotice } from '../ui/topstate'
-import { getState, initStore as lwInitStore, lwHistInit, setPeople, setShowSans, setPostIn, postingProblem } from './state/store'
+import { getState, initStore as lwInitStore, lwHistInit, setPeople, setShowSans, setPostIn, setPostOut, postingProblem } from './state/store'
 import { memoryBackend } from './state/storage'
 import { projectPeople } from './state/raptorRoster'
-import { postOut, runPoOutcomes, undoPostOut, restoreArchivedPerson, wireLeaveWarSync } from './sync'
+import { postOut, postOutProblem, runPoOutcomes, undoPostOut, restoreArchivedPerson, wireLeaveWarSync } from './sync'
 
 const mem: Record<string, string> = {}
 let PEOPLE0 = ''
@@ -48,6 +50,8 @@ const admins = () => ACCOUNTS_LIST.filter(a => isAdminAccount(a) && a.on && a.pi
 const noSignIn = (): string => Object.keys(PEOPLE).find(id => !accountOfPid(id) && !P(id).special && !P(id).pers && !P(id).archived
   && !P(id).san && !P(id).deleted && getState().people.some(p => p.id === id))!
 const passEnvs = (from: number) => commandStream().slice(from).filter(e => e.type === 'lw.postoutRun')
+/* a posting stored with no choice — practice data (D56); the posting door refuses a new one (D3164) */
+const storedNone = (id: string, from: string) => { expect(setPostOut(id, from, 'none'), 'stored with no choice (practice data)').toBe(true); raptorNotify() }
 
 beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); PEOPLE0 = JSON.stringify(PEOPLE) })
 afterAll(() => { vi.useRealTimers(); storeBackend.impl = null })
@@ -126,9 +130,9 @@ describe('Undo post out after the posting ran (D1693, D1699)', () => {
     expect(poLines('rocky')).toEqual([])
     expect(backLines('rocky').map(drawn)).toEqual(['Ranger · Mon 20 Jul / ~~Posted out · archived, account suspended~~ · taken back · Saber'])
   })
-  it('off the manpower: the line each bell works out goes with the posting; read, it is taken back', () => {
+  it('off the manpower (a posting stored with no choice, practice data — D56, D3164): the line each bell works out goes with the posting; read, it is taken back', () => {
     const id = noSignIn()
-    expect(postOut(id, PO, false)).toBe(true)
+    storedNone(id, PO)
     reach()
     expect(allNoticesFor('rocky').filter(n => (n.what || [])[0]?.k === 'po').map(words)).toEqual([`${P(id).cs} · Mon 20 Jul / Posted out · off the manpower`])
     hexReads()
@@ -186,13 +190,19 @@ describe('the scenario designer’s two suspected faults (5 Nov 26 — his scena
     expect(poLines('rocky'), 'no "Posted out" line left standing').toEqual([])
     expect(backLines('rocky').map(drawn)).toEqual(['Ranger · Mon 20 Jul / ~~Posted out · now SANS~~ · taken back · Saber'])
   })
-  it('12: off the manpower undone, then set again for the same date — the line comes back UNREAD for the admin told it was taken back', () => {
+  /* CHANGED 3 Dec 26 by his D3164 (replacing D303): a posting with no choice can no longer be set again — the door
+     refuses it, and nothing comes back; set again with a choice (Overseas Sqn), its line comes to him unread */
+  it('12: off the manpower (stored with no choice, practice data) undone, then set again for the same date — with no choice refused (D3164), nothing back; with Overseas Sqn the line comes UNREAD for the admin told it was taken back', () => {
     const id = noSignIn()
-    expect(postOut(id, PO, false)).toBe(true)
+    storedNone(id, PO)
     reach()
     hexReads()
     expect(undoPostOut(id)).toBe(true)
-    expect(postOut(id, PO, false)).toBe(true)
+    expect(postOut(id, PO, false), 'set again with no choice: the door refuses it (D3164)').toBe(false)
+    expect(getState().postOuts[id]?.to ?? null, 'nothing written').toBeNull()
+    expect(allNoticesFor('rocky').filter(n => (n.what || [])[0]?.k === 'po'), 'no line comes back').toEqual([])
+    expect(postOut(id, PO, 'overseas')).toBe(true)
+    runPoOutcomes()
     signInAs('hex')
     const line = allNoticesFor('rocky').find(n => (n.what || [])[0]?.k === 'po')!
     expect(line, 'the posting’s line is back').toBeTruthy()
@@ -232,15 +242,20 @@ describe('the reads’ findings', () => {
     expect(poLines('rocky')).toEqual([])
     expect(backLines('rocky').map(drawn)).toEqual(['Ranger · Mon 20 Jul / ~~Posted out · now SANS~~ · taken back · Saber'])
   })
-  it('code read 2: the admin who pressed Undo, having read the worked-out line, sees it UNREAD when the posting is set again', () => {
+  /* CHANGED 3 Dec 26 by his D3164: the posting (stored with no choice — practice data) can no longer be set again with no
+     choice; Hex sets it again with Overseas Sqn */
+  it('code read 2: the admin who pressed Undo, having read the worked-out line, sees it UNREAD when the posting is set again (with no choice refused — D3164; with Overseas Sqn)', () => {
     const id = noSignIn()
-    expect(postOut(id, PO, false)).toBe(true)
+    storedNone(id, PO)
     reach()
     expect(markAllNoticesRead(), 'Saber reads his own "off the manpower" line').toBe(true)
     expect(undoPostOut(id)).toBe(true)
     expect(backLines('stiff'), 'he pressed it, his line read: still told nothing (D1693)').toEqual([])
     signInAs('hex')
-    expect(postOut(id, PO, false)).toBe(true)                    // Hex sets it again, the same date
+    expect(postOut(id, PO, false), 'Hex sets it again with no choice: refused (D3164)').toBe(false)
+    expect(getState().postOuts[id]?.to ?? null, 'nothing written').toBeNull()
+    expect(postOut(id, PO, 'overseas')).toBe(true)               // Hex sets it again, the same date, Overseas Sqn
+    runPoOutcomes()
     signInAs('ad', 'a')
     const line = allNoticesFor('stiff').find(n => (n.what || [])[0]?.k === 'po')!
     expect(line, 'the posting’s line is back in Saber’s bell').toBeTruthy()
@@ -255,6 +270,14 @@ describe('no SANS for ground crew (his D1709, 5 Nov 26)', () => {
     expect(postOut(g, PO, 'sans'), 'refused').toBe(false)
     expect(getState().postOuts[g]?.to ?? null, 'nothing written').toBeNull()
     expect(postOut(g, PO, 'overseas'), 'Overseas Sqn still his').toBe(true)
+  })
+  /* the posting guard's refusal (his D3164) names only the choices a man can have: a ground crewman has no SANS (D1709),
+     so his sentence never offers it — chat 244's break test 3 found nothing pinned this */
+  it('a posting with nothing picked: the ground crewman is told "Pick Overseas Sqn or Delete first." — never SANS (D3164, D1709)', () => {
+    const g = Object.keys(PEOPLE).find(id => (P(id).pers || P(id).seat === 'GND') && !P(id).archived && !P(id).special && getState().people.some(p => p.id === id))!
+    expect(g, 'a ground-crew man on the war').toBeTruthy()
+    expect(postOutProblem(g, 'none')).toBe('Pick Overseas Sqn or Delete first.')
+    expect(postOutProblem('bane', 'none'), 'an aircrew man is offered all three').toBe('Pick Overseas Sqn, Delete or SANS first.')
   })
 })
 
@@ -297,14 +320,18 @@ describe('a posting that ran, then changed on its Post out sheet (his D1710)', (
     expect(poLines('rocky').map(words), 'the changed posting tells again when it runs').toEqual(['Ranger · Sat 25 Jul / Posted out · now SANS'])
     expect(isUnread(poLines('rocky')[0]!, 'rocky')).toBe(true)
   })
-  it('another outcome on the same date (SANS → none): an unread line simply goes; the "off the manpower" line comes, unread', () => {
+  /* CHANGED 3 Dec 26 by his D3164 (replacing D303): no posting is changed to no choice — the door refuses it and nothing
+     changes (it used to take the unread "now SANS" line away and work out an "off the manpower" line) */
+  it('another outcome on the same date (SANS → none): refused (D3164) — he stays SANS, the unread "now SANS" line stays, nothing taken back', () => {
     expect(postOut('bane', PO, 'sans')).toBe(true)
     reach(); runPoOutcomes()
-    expect(postOut('bane', PO, 'none')).toBe(true)
-    expect(poLines('rocky'), 'the "now SANS" line went').toEqual([])
-    expect(backLines('rocky'), 'he had not read it: no "taken back" line').toEqual([])
-    expect(plain('rocky').map(words)).toEqual(['Ranger · Mon 20 Jul / Posted out · off the manpower'])
-    expect(isUnread(plain('rocky')[0]!, 'rocky')).toBe(true)
+    expect(postOut('bane', PO, 'none'), 'no choice: the door refuses it').toBe(false)
+    expect(getState().postOuts.bane?.poOutcome, 'the posting as it was').toBe('sans')
+    expect(P('bane').san, 'still SANS').toBe(true)
+    expect(poLines('rocky').map(words), 'the "now SANS" line stays').toEqual(['Ranger · Mon 20 Jul / Posted out · now SANS'])
+    expect(backLines('rocky'), 'no "taken back" line').toEqual([])
+    expect(plain('rocky').map(words), 'no "off the manpower" line').toEqual(['Ranger · Mon 20 Jul / Posted out · now SANS'])
+    expect(isUnread(poLines('rocky')[0]!, 'rocky')).toBe(true)
   })
   it('another outcome on the same date (Overseas Sqn → SANS), read: taken back; the new outcome runs and tells, unread', () => {
     expect(postOut('bane', PO, 'overseas')).toBe(true)
@@ -318,12 +345,32 @@ describe('a posting that ran, then changed on its Post out sheet (his D1710)', (
     expect(poLines('rocky').map(words)).toEqual(['Ranger · Mon 20 Jul / Posted out · now SANS'])
     expect(unreadPo('rocky'), 'both lines unread').toBe(2)
   })
-  it('off the manpower, read, its date moved: the worked-out line is taken back', () => {
+  /* Fable's read of 4 Dec 26, N1: the twin of the case above, the other way round — the turned SANS → none case no longer
+     says that a ran SANS posting given another choice takes its "now SANS" line back */
+  it('another outcome on the same date (SANS → Overseas Sqn), read: the "now SANS" line taken back; the new outcome runs and tells, unread', () => {
+    expect(postOut('bane', PO, 'sans')).toBe(true)
+    reach(); runPoOutcomes()
+    hexReads()
+    expect(postOut('bane', PO, 'overseas')).toBe(true)
+    runPoOutcomes()
+    expect(P('bane').san, 'the SANS tick lifted').toBeFalsy()
+    expect(P('bane').archived, 'archived on his date').toBe(true)
+    expect(backLines('rocky').map(drawn)).toEqual(['Ranger · Mon 20 Jul / ~~Posted out · now SANS~~ · taken back · Saber'])
+    expect(poLines('rocky').map(words)).toEqual(['Ranger · Mon 20 Jul / Posted out · archived, account suspended'])
+    expect(unreadPo('rocky'), 'both lines unread').toBe(2)
+    expect(backLines('stiff'), 'Saber changed it: he is told nothing').toEqual([])
+  })
+  /* CHANGED 3 Dec 26 by his D3164: a posting stored with no choice (practice data, D56) is no longer moved as it stands —
+     the door refuses a move that keeps no choice; moved with a chip picked (Overseas Sqn), its worked-out line is taken back */
+  it('off the manpower (stored with no choice, practice data), read, its date moved: with no choice refused (D3164), nothing touched; with Overseas Sqn picked, the worked-out line is taken back', () => {
     const id = noSignIn()
-    expect(postOut(id, PO, false)).toBe(true)
+    storedNone(id, PO)
     reach(23)
     hexReads()
-    expect(postOut(id, '2026-07-27', false)).toBe(true)
+    expect(postOut(id, '2026-07-27', false), 'moved with no choice: refused').toBe(false)
+    expect(plain('rocky').map(words), 'its line stands').toEqual([`${P(id).cs} · Mon 20 Jul / Posted out · off the manpower`])
+    expect(backLines('rocky'), 'nothing taken back').toEqual([])
+    expect(postOut(id, '2026-07-27', 'overseas')).toBe(true)
     expect(plain('rocky'), 'no line until the new date').toEqual([])
     expect(backLines('rocky').map(drawn)).toEqual([`${P(id).cs} · Mon 20 Jul / ~~Posted out · off the manpower~~ · taken back · Saber`])
   })
@@ -401,14 +448,16 @@ describe('the fix’s own read (his D1710)', () => {
     expect(poLines('rocky').map(words)).toEqual(['Ranger · Wed 22 Jul / Posted out · now SANS'])
     expect(unreadPo('rocky')).toBe(2)
   })
-  it('the admin who changed it, having read its line: the "off the manpower" line it now makes comes to him unread', () => {
+  /* CHANGED 3 Dec 26 by his D3164: a change to no choice is refused, so no "off the manpower" line is made; his read line
+     of the posting as it stands stays read */
+  it('the admin who would change it to no choice, having read its line: refused (D3164) — no "off the manpower" line, his read "now SANS" line stays read', () => {
     expect(postOut('bane', PO, 'sans')).toBe(true)
     reach(); runPoOutcomes()
     expect(markAllNoticesRead()).toBe(true)
-    expect(postOut('bane', PO, 'none')).toBe(true)
-    const line = allNoticesFor('stiff').find(n => (n.what || [])[0]?.k === 'po')!
-    expect(words(line)).toBe('Ranger · Mon 20 Jul / Posted out · off the manpower')
-    expect(isUnread(line, 'stiff')).toBe(true)
+    expect(postOut('bane', PO, 'none'), 'no choice: the door refuses it').toBe(false)
+    const lines = allNoticesFor('stiff').filter(n => (n.what || [])[0]?.k === 'po')
+    expect(lines.map(words)).toEqual(['Ranger · Mon 20 Jul / Posted out · now SANS'])
+    expect(isUnread(lines[0]!, 'stiff'), 'still read').toBe(false)
   })
 })
 

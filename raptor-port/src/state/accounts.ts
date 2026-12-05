@@ -302,27 +302,33 @@ export function readAccounts(images: any[], why?: (text: string) => void, person
   return out
 }
 
+/* THE SIGN-INS AS THE APP READS THEM FROM A SET OF STORED ROWS — the loader's whole reading, in its one home (U6 fix
+   round 5): no row at all is the seeded list; else the rows as readAccounts takes them, with the way back from a
+   lock-out. `rows` is whatever set the caller holds: the stored rows now (accountsLoad below), or the rows as they stood
+   at an earlier point of the record of changes (ui/useraccess-model.ts accessChangedSince — which had re-derived "no
+   row means the seed" by hand, row by row, and twice got half of it: fix rounds 4 and 5). `person` as readAccounts'. */
+export const accountRowsNow = (): Map<string, any> => rowsOf(ACCOUNT_PFX)
+export function accountsReadFrom(rows: ReadonlyMap<string, any>, why?: (text: string) => void, person?: (pid: string) => any): Account[] {
+  if (!rows.size) return seedAccounts()
+  const out = readAccounts([...rows.values()], why, person)
+  /* THE WAY BACK FROM A LOCK-OUT (Fable R2-6, Astra R3-4): a stored list with no admin
+     who can sign in gets the seed admin ADDED, keeping every real account — and the
+     seed admin WINS any collision (an entry holding its id, its sign-in name `ad` or
+     its person), or the fallback could still end with no admin. At the database step
+     there are no seeds: the environment's own administrator restores access. */
+  if (!SEEDS_ON || out.some(a => isAdminAccount(a) && a.on && personOk(a.pid))) return out
+  const s = SEED[0]
+  const fixed = out.filter(a => a.id !== s.id && a.name !== s.name && a.pid !== s.pid)
+  fixed.push({ ...s })
+  return fixed
+}
+
 /* ---- load (a settings loader: runs at boot and inside every settings rollback, so it
    NEVER writes — no rows means the in-memory seeded list) ---- */
 export function accountsLoad(): void {
   const stored = rowsOf(ACCOUNT_PFX)
   ACCOUNTS_STORED = stored.size > 0
-  if (!ACCOUNTS_STORED) ACCOUNTS_LIST = seedAccounts()
-  else {
-    const out = readAccounts([...stored.values()], text => console.warn(text))
-    /* THE WAY BACK FROM A LOCK-OUT (Fable R2-6, Astra R3-4): a stored list with no admin
-       who can sign in gets the seed admin ADDED, keeping every real account — and the
-       seed admin WINS any collision (an entry holding its id, its sign-in name `ad` or
-       its person), or the fallback could still end with no admin. At the database step
-       there are no seeds: the environment's own administrator restores access. */
-    let fixed = out
-    if (SEEDS_ON && !out.some(a => isAdminAccount(a) && a.on && personOk(a.pid))) {
-      const s = SEED[0]
-      fixed = out.filter(a => a.id !== s.id && a.name !== s.name && a.pid !== s.pid)
-      fixed.push({ ...s })
-    }
-    ACCOUNTS_LIST = fixed
-  }
+  ACCOUNTS_LIST = accountsReadFrom(stored, text => console.warn(text))
   /* the requests — one row each, oldest first — and who has had each on screen (each admin's own reqseen row) */
   const seenByReq = new Map<string, string[]>()
   for (const [acct, v] of rowsOf(REQSEEN_PFX)) {
@@ -492,6 +498,13 @@ export const signedInAccount = (): Account | undefined => (SESSION ? accountById
    its link day. */
 export const levelAcct = (a: { id: string; pid: unknown; pidFrom?: string; role: string; master?: boolean; adminOf?: string; adminFrom?: string }, role: string = a.role): LevelAccount =>
   ({ id: a.id, pid: String(a.pid), pidFrom: a.pidFrom, role, master: a.master === true, ...(a.role === 'admin' && a.adminOf ? { adminOf: a.adminOf, adminFrom: a.adminFrom } : {}) })
+/* A SIGN-IN'S ACCESS AS THE ACCESS READERS TAKE IT, AS ONE STRING TO COMPARE (U6 fix round 5 — the security reader's
+   lead): never a hand-picked list of fields but the level reader's own account (levelAcct above — its man, the day of
+   the link, its role, the master mark, and where and from when an admin role was given: adminRoleHolds reads
+   `adminFrom`, which a hand-picked list had left out), with the two things a sign-in is beyond its level: its name, and
+   whether it is on. A field levelAcct gains is counted here by itself. Not in it, being no access: the moments, what he
+   has read of his bell, `offBy`, `kept`, and `masterFrom` (the bell's alone — notices.ts adminThen). */
+export const accessFactsOf = (a: Account): string => JSON.stringify([levelAcct(a), a.name, a.on])
 /* AN ACCOUNT AS THE MADE-AN-ADMIN HELPER READS IT (units-model.ts madeAdminsIn — U2 fix round 4, part 3): levelAcct's
    reading with its sign-in name, so a 149 admin's row put on another sign-in reads as an admin made. One body for the
    doors (makeAdminOfStep below), the gate (perms.ts madeAdminViolation) and the Undo's check (undo-wire.ts

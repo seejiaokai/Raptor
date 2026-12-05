@@ -18,10 +18,11 @@
    Phase 3's squadron menu routes its pick through the same entry; the pick's own question for unsaved Tracker edits
    (§16 D2′) is asked here too (state/pick.ts askBeforeEntering — night job 2, 23 Nov 26), and an entry made here counts
    as his pick for the band of a window left open (state/typing-hold.ts enteredByPick).
-   - THE GREY SQUADRON MARK on a line of a squadron other than his home (lineSqnMark, at the foot — night job 4, 23 Nov
-     26): which squadron the line is from, read by the bell's list. */
+   - THE SQUADRON NUMBERS on a line (lineSqn, lineHome, at the foot — night job 4, 23 Nov 26; since step BL1, his D2624,
+     every line's own squadron and a named man's home, while more than one squadron is switched on): read by the bell's
+     list. */
 import { unseenRequests, currentAdminAccountId, waitingCount, type AccessRequest } from './accounts'
-import { bellShows } from './bellsqn'
+import { bellShows, bellShown } from './bellsqn'
 import { me, pageUnit, ownPageMayBe } from './perms'
 import { enterSquadron, ownPageRefused } from './store'
 import { askBeforeEntering } from './pick'
@@ -87,13 +88,72 @@ export function openBellRequest(open: () => void, toast: (s: string) => void): b
   return true
 }
 
-/** THE GREY SQUADRON MARK ON A BELL LINE (the plan §7 item 3, 8b; his D2202 "each line shows which squadron it is from";
- *  the approved picture p3b — the grey badge already approved for another squadron's line): the number of the line's
- *  squadron (notices.ts lineUnit — its stamp; a line stored before reads as his home, D56) where that is not his home
- *  today; none on his own account's lines (§15 D5, D2319: "no squadron mark"). Read by ui/topbits.tsx BellList. */
-export function lineSqnMark(n: Notice, pid: string, iso: string = todayIso()): string | null {
-  if (isAcctNotice(n)) return null
+/** THE SQUADRON NUMBERS ON A BELL LINE (step BL1 of the guard rail's plan, §19.5 as the bell section's step-0 read states
+ *  it — docs/superpowers/briefs/2026-12-05-msq-s3-step0-fable-read.md "BL1 exactly"; his D2624: "whenever the bell shows
+ *  more than one squadron, every line of a squadron wears its squadron number … whichever squadron is picked … with one
+ *  squadron shown, no numbers"; D2638; the approved drawings e3d, e3h). Read by ui/topbits.tsx BellList, which draws them.
+ *  - WHEN: only while his Show row has more than one squadron switched on (bellsqn.ts bellShown — "shows" is the Show
+ *    buttons switched on, D2654 E9i). One switched on: AS BUILT, neither of these two numbers. For the line's own
+ *    number that is his rule (D2624: "with one squadron shown, no numbers"). For a named man's HOME number it is the
+ *    build's choice, taken from the section's page ("one squadron shown: no numbers at all"); his D3326 (5 Dec 26)
+ *    rules the other way: Hunter's name wears his home number on Kestrel's one-squadron bell too, as his D2654 E6 has it.
+ *    NOT YET BUILT: this code still draws no number there; the bell's next steps change it ([MSQ-S3-BELL]). A bell
+ *    with one switched on, or none, or no Show row at all, is the bell as it was, the one mark it had kept
+ *    (lineOtherSqn, below).
+ *  - A LINE'S OWN (lineSqn): the number of the line's squadron (notices.ts lineUnit — its stamp; a line stored before
+ *    reads as his home, D56) — his home's lines too, so nothing changes meaning at a pick. It was the lines of a squadron
+ *    other than his home alone, until D2624. None on his own account's lines (§15 D5, D2319: "no squadron mark"): they
+ *    are about him, not a squadron. None for a squadron no longer in the store (its number cannot be read).
+ *  - A NAME'S HOME (lineHome): a line that carries a subject man — today a squadron's Plan line (`sqplan.who`) — whose
+ *    squadron is another than the line's wears his home squadron's number after his name ("149 · Hunter 142 · Given
+ *    Plan of 149", D2638, D2652 N1 a). Worked out HERE from the line's subject; the writer of the line adds no number to
+ *    its words (the plan §21.3's contract with the Users section). His home is read on the LINE'S OWN DAY (the builder's
+ *    call, named in the build report): the line says where he was when it happened, and does not change when he moves.
+ *  `shown` — the squadrons switched on, where the caller has them already (the list asks once a draw, not once a line). */
+export interface SqnMark { unit: string; num: string }
+const numbersShow = (pid: string, iso: string, shown?: readonly unknown[]): boolean => (shown ?? bellShown(pid, iso)).length > 1
+const markOf = (unit: string | null | undefined): SqnMark | null => {
+  const num = unit ? unitById(unit)?.num : undefined
+  return unit && num != null ? { unit, num: String(num) } : null
+}
+export function lineSqn(n: Notice, pid: string, iso: string = todayIso(), shown?: readonly unknown[]): SqnMark | null {
+  if (isAcctNotice(n) || !numbersShow(pid, iso, shown)) return null
+  return markOf(lineUnit(n))
+}
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
+export function lineHome(n: Notice, pid: string, iso: string = todayIso(), shown?: readonly unknown[]): SqnMark | null {
+  if (isAcctNotice(n) || !numbersShow(pid, iso, shown)) return null
+  const p: any = (n.what || [])[0]
+  const who = p && p.k === 'sqplan' && p.who != null ? String(p.who) : ''
   const u = lineUnit(n)
-  if (!u || u === homeOn(pid, iso)) return null
-  return unitById(u)?.num ?? null
+  if (!who || !u) return null
+  const home = homeOn(who, typeof n.day === 'string' && ISO_DAY.test(n.day) ? n.day : iso)
+  return home && home !== u ? markOf(home) : null
+}
+/** WITH ONE SQUADRON SWITCHED ON, OR NONE, A LINE FROM ANOTHER SQUADRON KEEPS THE MARK IT HAD — for every person, with
+ *  a Show row or without one. D2624's rule is about a bell that shows more than one squadron; the rest is "as today" —
+ *  the bell before step BL1 — where a line of a squadron that is not his home says which squadron it is from, the grey
+ *  number after its name (his D2202: "each line shows which squadron it is from"; picture p3b). Such a line still reaches
+ *  him: an input he is named in stays on his bell whatever Show says (notices.ts noticeLive) — Ranger, 142's member with
+ *  no Show row, named in a 149 input; Hunter or Saber with 149 switched off, the same. Never in the column, never
+ *  coloured.
+ *  WHY IT ASKS THE SQUADRONS SWITCHED ON, NOT THE SHOW ROW (chat A282's fix round 1 — the Opus reader's finding 1, the
+ *  Fable reader's B1): step BL1 kept this mark only for a man with no Show row, so Hunter's 149 line lost its number the
+ *  moment he switched 149 off and read exactly like a 142 line, while Ranger's identical line kept its "149".
+ *  THE ONE SQUADRON SHOWN wears none ("with one squadron shown, no numbers", D2624): with 149 alone switched on, 149's
+ *  lines are bare, as step BL1 built it. A line about himself from his HOME, listed there beside them, wears none
+ *  either — it wore none before the step, and nothing of his says otherwise: left as it stands, a question put to him in
+ *  the fix round's report. `shown` — the squadrons switched on, where the caller has them. */
+export function lineOtherSqn(n: Notice, pid: string, iso: string = todayIso(), shown?: readonly { id: string }[]): SqnMark | null {
+  if (isAcctNotice(n)) return null
+  const on = shown ?? bellShown(pid, iso)
+  if (on.length > 1) return null
+  const u = lineUnit(n)
+  if (!u || u === homeOn(pid, iso) || (on.length === 1 && u === on[0]!.id)) return null
+  return markOf(u)
+}
+/** the number a line wears for its own squadron, as words — lineSqn's, or the kept mark of a bell with one squadron
+ *  switched on or none; for a reader that needs no squadron id */
+export function lineSqnMark(n: Notice, pid: string, iso: string = todayIso()): string | null {
+  return (lineSqn(n, pid, iso) ?? lineOtherSqn(n, pid, iso))?.num ?? null
 }

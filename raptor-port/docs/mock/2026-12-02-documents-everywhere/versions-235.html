@@ -1,0 +1,485 @@
+<title>Document Button, Smaller</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* Layout: one reading column; questions first, then each place as today | new pairs, phone above desktop */
+:root {
+  --bg: #f4f6f8; --panel: #ffffff; --ink: #121821; --muted: #5b6675; --line: #d9dee5;
+  --accent: #1d8fb8; --new: #2f9e5b; --q: #fff6d6; --qline: #e6c650;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif; --text: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1419; --panel: #171d24; --ink: #e8edf2; --muted: #98a3b0; --line: #2a333d;
+  --accent: #4fc3e8; --new: #57c97a; --q: #2a2512; --qline: #8a7426; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1419; --panel: #171d24; --ink: #e8edf2; --muted: #98a3b0; --line: #2a333d;
+  --accent: #4fc3e8; --new: #57c97a; --q: #2a2512; --qline: #8a7426; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--text); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 24px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; line-height: 1.2; }
+h1 { font-size: 1.9rem; margin: 0 0 6px; }
+h2 { font-size: 1.35rem; margin: 40px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+h3 { font-size: 1.12rem; margin: 0 0 6px; }
+h4 { font: 600 .74rem/1 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 18px 0 8px; }
+p { max-width: 70ch; margin: 6px 0; }
+.lede { color: var(--muted); }
+.qs { display: grid; gap: 12px; margin-top: 16px; }
+.q { background: var(--q); border: 1px solid var(--qline); border-radius: 10px; padding: 12px 14px; }
+.q .num { font: 700 .95rem var(--display); margin-right: 6px; }
+.q .rec { font-weight: 600; }
+.q a, .toc a { color: var(--accent); }
+ul { margin: 6px 0; padding-left: 20px; max-width: 70ch; }
+li { margin: 3px 0; }
+.toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0; font-size: .92rem; }
+.place { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 16px 0; }
+.when, .change { color: var(--ink); }
+.when b, .change b { color: var(--muted); font-weight: 600; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; align-items: start; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+figure { margin: 0; min-width: 0; }
+figure.today figcaption { color: var(--muted); }
+figure.new figcaption { color: var(--new); font-weight: 600; }
+figure.new .zoom { outline: 2px solid var(--new); outline-offset: 2px; }
+figcaption { font-size: .84rem; margin-top: 4px; }
+.zoom { display: block; width: 100%; padding: 0; border: 0; background: #0b0f13; border-radius: 6px; cursor: zoom-in; overflow: hidden; }
+.zoom img { display: block; width: 100%; height: auto; }
+.zoom:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.missing figcaption { color: var(--muted); font-style: italic; }
+#ov { position: fixed; inset: 0; z-index: 50; background: rgba(5,8,12,.92); display: flex; flex-direction: column; }
+#ov .bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: #e8edf2;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+#ov .cap { font-size: .9rem; min-width: 0; }
+#ov button.close { font: 600 1rem var(--text); padding: 8px 18px; border-radius: 8px; border: 1px solid #4a5563; background: #1b232c; color: #e8edf2; cursor: pointer; }
+#ov .img { flex: 1; overflow: auto; padding: 0 max(8px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)); }
+#ov img { display: block; margin: 0 auto; max-width: none; width: min(100%, 1100px); }
+@media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+/* round 2 (3 Dec): only what is new since round 1 is highlighted (his D2159) */
+.fresh { background: var(--q); border-left: 4px solid var(--qline); border-radius: 6px; padding: 8px 12px; }
+.tag-new { display: inline-block; font: 700 .72rem/1 var(--text); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); background: var(--qline); border-radius: 4px; padding: 3px 6px; margin-right: 6px; vertical-align: 2px; }
+@media (prefers-reduced-motion: no-preference) { .zoom img { transition: opacity .15s; } .zoom:hover img { opacity: .92; } }
+.choice { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 10px 0; background: var(--panel); }
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 8px 0; }
+@media (max-width: 640px) { .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.flow figcaption { font-size: .8rem; }
+.choice h5 { margin: 0 0 6px; font: 700 1rem var(--display); }
+</style>
+<div class="wrap">
+<h1>The Document Button, Smaller</h1>
+<p class="lede">Your questions of 3 Dec on the one Document button, and on the window that shows a leave’s files. Drawn on the real app, a few examples only, beside how each window looks today. Nothing is built yet. Tap any picture to zoom. Only what is new since your last answer is highlighted.</p>
+
+<h2>Newest — G: Fable’s best solution (your F, with two changes)</h2>
+<div class="q fresh" id="qg"><span class="tag-new">New</span><span class="num">G</span><b>Fable’s answer to “help to think of the best solution”: build the file window this way?</b>
+  <p><b>When:</b> Saber goes down the Inputs list with Next and finds a wrong letter on Cutter’s leave: Remove, “Remove this file?” Remove, ＋ Add, then Next. A member going down his own Inputs list sees the same window on his own inputs, and on other people’s only Previous and Next.</p>
+  <p><b>It keeps your F:</b> one file window everywhere, each button only for whoever may use it, no Close (✕ at the top, or a tap outside the window, closes it; the app already closes it on a tap outside today).</p>
+  <p><b>Two changes from F:</b></p>
+  <ul>
+    <li><b>Remove on the left, ＋ Add on the right,</b> as the input’s own window already has Delete on the left and Save on the right. A habit tap at the bottom right never removes a file.</li>
+    <li><b>On a phone, ‹ Previous · Next › is the very bottom row,</b> the change buttons above it. Next is the button pressed again and again, so it sits nearest the thumb and never moves: on inputs he may not change, the row above is simply not there (measured: Next in exactly the same place both ways).</li>
+  </ul>
+  <p><b>One rule for saving:</b> if a Save button is behind the file window, Save keeps the change and Cancel puts it back. If there is no Save (opened from a list), the change is kept at once, and Remove asks “Remove this file?” right at the button first.</p>
+  <p><b>Every button one width</b> (the widest word’s), in three columns on a phone; the “＋” sits on the words’ middle line.</p>
+  <h5>From a list, someone who may change it: your phone, with Remove’s question open, and a small iPhone</h5>
+  <div class="grid">
+    <figure class="new"><button class="zoom" type="button"><img src="p/g-a-phone.png" alt="G, your phone, from a list: Remove, Edit input, Add on one row; Previous, Input 7 of 10, Next on the bottom row"></button><figcaption>Your phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/g-aq-phone.png" alt="G, your phone: the Remove this file? card hanging from Remove, its own Remove straight above"></button><figcaption>Remove tapped: the question at the button</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/g-a-375.png" alt="G, small iPhone 375 wide: the same two rows fit"></button><figcaption>Small iPhone: fits</figcaption></figure>
+  </div>
+  <h5>From a list, look only (Approvals, someone else’s input) — Next in the same place</h5>
+  <div class="pair">
+    <figure class="new"><button class="zoom" type="button"><img src="p/g-b-phone.png" alt="G, phone, look only: only Previous, Input 7 of 10, Next on the bottom row"></button><figcaption>Phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/g-b-desktop.png" alt="G, desktop, look only: Previous, Input 7 of 10, Next centred"></button><figcaption>Desktop</figcaption></figure>
+  </div>
+  <h5>From the input’s own window — Save and Cancel are behind it</h5>
+  <div class="pair">
+    <figure class="new"><button class="zoom" type="button"><img src="p/g-c-phone.png" alt="G, phone, from the input's own window: Remove at the left, Add at the right"></button><figcaption>Phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/g-c-desktop.png" alt="G, desktop, from the input's own window: Remove at the left, Add at the right"></button><figcaption>Desktop</figcaption></figure>
+  </div>
+  <h5>Desktop, from a list, someone who may change it — one row</h5>
+  <div class="grid"><figure class="new"><button class="zoom" type="button"><img src="p/g-a-desktop.png" alt="G, desktop: Remove at the left; Previous, Input 7 of 10, Next centred; Edit input and Add at the right"></button><figcaption>Desktop: Remove left, Previous / Next centred, Edit input and ＋ Add right</figcaption></figure></div>
+  <p><b>Taps:</b> a wrong file swapped while going down the list: 3 (Remove, confirm, ＋ Add), against 6 with D. Adding a file from the list: 2 (the paperclip, ＋ Add). Looking through with Next: 1 each, Next never moving. An input with no file yet has no paperclip in the list, so its first file is added from its own window, as today.</p>
+  <p><b>Also in Fable’s answer:</b> after “Edit input”, Save or Cancel brings him back to the file window on the same input, not to the list. After the last file is removed the window stays on that input, so ＋ Add is still there.</p>
+  <p><b>What it changes:</b> it replaces D and S. Q1 becomes your short words “＋ Add” and “Remove”, and Q3 becomes “asks only where there is no Save”. On a phone, Previous and Next move from above Edit input to the bottom row (your Q11 drawing had them above). On a desktop, Edit input moves from the left end to the right, beside ＋ Add. Not yet checked: whether the top bar’s Undo brings a removed file back. The question at Remove keeps it safe either way.</p>
+  <p class="rec">Recommended: yes, G. I checked Fable’s answer against the app and your rules. It is F’s idea with its two weak spots fixed: Remove where a habit tap lands, and Next moving under the thumb.</p>
+  <p class="lede">Not part of this question: Fable noticed that an approver opens a file to check a leave, then has to close it and find the line again to approve. Whether Approve belongs in the file window is a separate question for later.</p></div>
+
+<h2>F: one file window for every situation, Add and Remove in reach, no Close</h2>
+<div class="q" id="qf"><span class="num">F</span><b>Your idea: change everything from the file window you are looking at (picture 2), the same window everywhere, and no Close because ✕ is at the top?</b>
+  <p><b>When:</b> Saber goes down the Inputs list with Next and finds a wrong letter on Cutter’s leave. He taps Remove, then ＋ Add, then Next. Nobody opens the leave’s own window just to change a file.</p>
+  <p><b>The window, the same everywhere, each button only for whoever may use it:</b></p>
+  <ul>
+    <li><b>From a list, someone who may change that input:</b> ‹ Previous · Input 7 of 10 · Next › on a row of their own (on a desktop too, so phone and desktop match), then Edit input · ＋ Add · Remove, one width, the gaps equal.</li>
+    <li><b>From the input’s own window, or your own leave on the Leave War:</b> ＋ Add · Remove only (you are already in the input, and there is no list to step through).</li>
+    <li><b>Approvals, or anyone who may only look:</b> no Add, Remove or Edit input; ✕ closes.</li>
+  </ul>
+  <p><b>Taps:</b> swapping a wrong file from the list goes from 6 to 3 (Remove, its one-line “Remove this file?”, ＋ Add), and to 2 if Remove does not ask.</p>
+  <p><b>Other phone sizes:</b> with Close as a fourth button, a small iPhone (the mini or SE, 375 wide) leaves only 7 points between buttons, and your iPhone’s slightly wider letters could push Close onto a row of its own. Without Close, the three fit at one width with 27 points between them on the small iPhone and 40 on yours.</p>
+  <div class="pair">
+    <figure class="new"><button class="zoom" type="button"><img src="p/f-list-phone.png" alt="F, your phone: Previous, Input 7 of 10, Next; then Edit input, Add, Remove, one width"></button><figcaption>From a list, your phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/f-own-phone.png" alt="F, your phone, from the input's own window: Add and Remove only"></button><figcaption>From the input’s own window, your phone</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure class="new"><button class="zoom" type="button"><img src="p/f-list-375.png" alt="F, small iPhone, no Close: three buttons fit with 27 points between them"></button><figcaption>Small iPhone, no Close: fits</figcaption></figure>
+    <figure class="today"><button class="zoom" type="button"><img src="p/f-list-375-close.png" alt="Small iPhone with Close as a fourth button: 7 points between buttons"></button><figcaption>Small iPhone, with Close: 7 points apart</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure class="new"><button class="zoom" type="button"><img src="p/f-list-desktop.png" alt="F, desktop: Previous and Next at the row's ends with the count between; Edit input, Add, Remove spread across the row under them"></button><figcaption>From a list, desktop</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/f-own-desktop.png" alt="F, desktop, from the input's own window: Add and Remove"></button><figcaption>From the input’s own window, desktop</figcaption></figure>
+  </div>
+  <p><b>What it costs:</b> (1) A file added or removed from a list is kept at once; there is no Save or Cancel. So Remove asks one line first, at the button: “Remove this file?” (2) Without Close, a phone held in one hand reaches up to ✕ at the top to close. (3) Remove sits at the bottom right, where Close sits in every other window, so a habitual tap lands on it. The one-line question catches that, or Remove and Edit input swap places (Edit input bottom right). (4) It replaces D, and changes your Q11 drawing: on a desktop, Previous and Next move from the middle of the last row to a row of their own.</p>
+  <p class="rec">Recommended: yes, with Remove asking first, Close gone, and Remove and Edit input swapped so a habitual tap at the bottom right never removes a file. A file changes the same way in every window.</p></div>
+
+<h2>All the open questions, with my recommendation for each (G is new)</h2>
+<p class="lede">Q1–Q4 were first asked on the 2 Dec page, and are asked again here, drawn on the file window as you have ruled it since: the puck, the coloured box, ‹ Previous and Next ›. E is your question of 3 Dec. S is the two file windows as I recommend them, drawn neat and symmetrical as you asked.</p>
+<div class="q"><b>My recommendations, in one line each:</b>
+  <ul>
+    <li class="fresh"><b><a href="#qg">G</a>:</b> yes: Fable’s version of your F. Remove on the left, ＋ Add on the right, Previous and Next the bottom row on a phone, no Close, Remove asking only where there is no Save. It replaces D, S and F. <span class="tag-new">New</span></li>
+    <li><b><a href="#qf">F</a>:</b> superseded by G, which keeps it and fixes two spots.</li>
+    <li><b><a href="#qs">S</a>:</b> yes, the symmetrical bottom row in both file windows: every button there one width, mirrored about the middle.</li>
+    <li><b><a href="#qe">E</a>:</b> keep “Edit input” in the look-only file window (one tap to change the input; dropping it costs a tap and saves no room on a phone).</li>
+    <li><b>Q1:</b> the words “＋ Add file” and “Remove file”.</li>
+    <li><b>Q2: D</b>, your idea: files are added and removed only after “Edit input”. Opened from a list, the file window only shows.</li>
+    <li><b>Q3:</b> with D, “Remove file” never asks: Cancel brings the file back.</li>
+    <li><b>Q4:</b> remove the paperclip beside Delete.</li>
+  </ul>
+  <p class="fresh">With G, the older questions change: Q1 becomes your short words “＋ Add” and “Remove” (three long ones leave about 8 points between them on a small iPhone); Q2’s D, S and F fall away; Q3 becomes “Remove asks only where there is no Save”; E stays “keep Edit input”; Q4 stays “remove the paperclip beside Delete”. “All as recommended” means G with those.</p></div>
+<div class="qs">
+  <div class="q" id="qs"><span class="num">S</span><b>The two file windows, as recommended, drawn neat and symmetrical: build them this way?</b>
+    <p><b>When:</b> every time anyone opens a leave’s files. From a list (the Inputs list, Approvals) the window is for looking; from the input’s own window it is for changing the files. This drawing takes my recommendations as given: “＋ Add file” and “Remove file” (Q1), files changed only through “Edit input” (Q2, D), and “Edit input” kept (E1).</p>
+    <p><b>What makes it symmetrical:</b></p>
+    <ul>
+      <li><b>One width for every button at the bottom, in both windows:</b> the width “Remove file” needs. So Close is the same size and in the same place, bottom right, whichever window is open.</li>
+      <li><b>Mirrored about the middle line:</b> the outer buttons stand the same distance from the window’s two edges (measured: 16 and 16 points), and the gaps either side match (93 and 93 on a desktop).</li>
+      <li><b>On a phone, two columns:</b> Previous stands over Edit input and Next over Close, the same width, the count exactly in the middle.</li>
+      <li><b>In the window that changes files:</b> ＋ Add file, Remove file and Close spread evenly across the row. Remove file sits exactly under the file arrows “‹ 1 of 3 ›”, which pick the file it removes (measured: 0 points off the middle).</li>
+      <li><b>The words sit on one middle line:</b> the “＋” no longer pushes “Add file” down (measured: 0 points off in each button).</li>
+    </ul>
+    <p><b>The cost:</b> four buttons get wider than today. Close goes from 59 to 94 points, Edit input from 81 to 94, and Previous and Next from 85 to 94. Your rule is that a button’s size changes only on your word, so this is yours to say.</p>
+    <h5>From a list: look only</h5>
+    <div class="pair">
+      <figure class="new"><button class="zoom" type="button"><img src="p/sym-look-phone.png" alt="S, phone, look only: Previous and Next on one row, Edit input and Close under them, all four one width in two columns, Input 7 of 10 in the middle"></button><figcaption>Phone</figcaption></figure>
+      <figure class="new"><button class="zoom" type="button"><img src="p/sym-look-desktop.png" alt="S, desktop, look only: Edit input, Previous, Input 7 of 10, Next, Close in one row, all one width, mirrored about the middle"></button><figcaption>Desktop</figcaption></figure>
+    </div>
+    <h5>From the input’s own window: change the files</h5>
+    <div class="pair">
+      <figure class="new"><button class="zoom" type="button"><img src="p/sym-change-phone.png" alt="S, phone, change: Add file, Remove file, Close spread evenly across one row, one width"></button><figcaption>Phone</figcaption></figure>
+      <figure class="new"><button class="zoom" type="button"><img src="p/sym-change-desktop.png" alt="S, desktop, change: Add file at the left, Remove file in the middle under the file arrows, Close at the right"></button><figcaption>Desktop</figcaption></figure>
+    </div>
+    <p>Compare: <a href="#q2">as drawn before</a>, Close was narrower than Edit input and the change window’s buttons were bunched at the left.</p>
+    <p class="rec">Recommended: yes. Close stays in one place at one size whichever window is open, and nothing on either row is off-centre.</p></div>
+
+  <div class="q"><span class="num">Q1</span><b>The file window’s two new buttons: “＋ Add file” and “Remove file”, or your “＋ Add” and “Remove”?</b>
+    <p><b>When:</b> Ranger opens his leave’s files on his phone to swap a wrong photo for the right one. The same window also holds “Edit input”, which changes the leave itself.</p>
+    <p>A bare “Remove” near “Edit input” can read as removing the leave. “Remove file” says it is only the file on screen.</p>
+    <p class="rec">Recommended: “＋ Add file” and “Remove file”, as drawn. <a href="#files">See the pictures</a></p></div>
+
+  <div class="q" id="q2"><span class="num">Q2</span><b>Where do “＋ Add file” and “Remove file” sit in the file window?</b>
+    <p class="rec">Recommended: D, your idea (the first box below).</p>
+    <p><b>When:</b> Saber goes down the Inputs list with Next, and finds Cutter’s leave has the wrong letter. He removes it and adds the right one, then taps Next.</p>
+    <p><b>Today:</b> the window has neither button. The top holds the file arrows “‹ 1 of 3 ›”; the bottom, Previous and Next, “Edit input” and “Close”. On 2 Dec the two buttons were drawn at the bottom’s left end. That no longer fits on a desktop: they would run into the centred Previous and Next.</p>
+    <div class="pair">
+      <figure class="today"><button class="zoom" type="button"><img src="p/fw-range-puck-phone.png" alt="Today as ruled, phone: no Add file or Remove file"></button><figcaption>As ruled so far, phone</figcaption></figure>
+      <figure class="today"><button class="zoom" type="button"><img src="p/fw-range-puck-desktop.png" alt="Today as ruled, desktop: no Add file or Remove file"></button><figcaption>As ruled so far, desktop</figcaption></figure>
+    </div>
+    <p><b>Refined, as you asked:</b> ‹ Previous and Next › are now the same width, and “Input 7 of 10” sits exactly in the middle between them (measured: 0 points off). ＋ Add file and Remove file are the same width and height, and every row’s gaps are equal.</p>
+    <div class="choice"><span class="tag-new">Recommended</span><h5>D — your idea: files change only through “Edit input”</h5>
+      <p><b>Step by step, on the Inputs page</b> (Saber swaps the wrong letter on Cutter’s leave):</p>
+      <div class="flow">
+        <figure><button class="zoom" type="button"><img src="p/l-inputs-phone.png" alt="Step 1: the Inputs page, the list, Cutter's leave with its paperclip"></button><figcaption><b>1. Inputs page, the list.</b> He taps the paperclip on Cutter’s leave.</figcaption></figure>
+        <figure><button class="zoom" type="button"><img src="p/fw-range-puck-phone.png" alt="Step 2: the file window, look only: Previous, Next, Edit input, Close"></button><figcaption><b>2. The file window opens over the list, to look.</b> No Add or Remove. He taps “Edit input”.</figcaption></figure>
+        <figure><button class="zoom" type="button"><img src="p/q4-today-phone.png" alt="Step 3: Cutter's leave's own window: Document, Remarks, Dates, Delete, Cancel, Save"></button><figcaption><b>3. The leave’s own window opens</b> (dates, remarks, files). He taps its Document button. (Today’s look; the one button is drawn further down.)</figcaption></figure>
+        <figure><button class="zoom" type="button"><img src="p/fw-winD-phone.png" alt="Step 4: the file window over the leave's window, with Add file, Remove file and Close"></button><figcaption><b>4. The file window opens over the leave’s window, to change.</b> “Remove file”, “＋ Add file”, then “Close”.</figcaption></figure>
+      </div>
+      <p><b>5.</b> “Close” goes back to the leave’s window (step 3). <b>6.</b> “Save” keeps everything; “Cancel” puts it all back, files included. The window then closes, back to the list (step 1).</p>
+      <p><b>On the Leave War page</b> it is the same from a person’s own leave window: its Document button opens step 4. <b>Approvals</b> (also the Leave War page) opens step 2 only, with no “Edit input”: an approver looks at a man’s files but never changes them.</p>
+      <p><b>Opened from a list</b> (the Inputs list, Approvals) the file window only shows: ‹ Previous, Next ›, “Edit input” and “Close”, as you ruled them. No Add or Remove there.</p>
+      <p><b>To change the files,</b> Saber taps “Edit input”. The input’s own window opens; its Document button opens the file window again, now with “＋ Add file” and “Remove file” at the bottom left and “Close” at the right, one row on a phone and a desktop. What he adds or removes is kept on Save and put back by Cancel.</p>
+      <p>So Q3 answers itself: “Remove file” never needs to ask, because Cancel always brings the file back. The cost: swapping a wrong file from a list takes about three taps more (Edit input, the Document button, then Save). From Approvals, which has no Edit input, nobody changes a man’s files.</p>
+      <div class="pair">
+        <figure class="new"><button class="zoom" type="button"><img src="p/fw-range-puck-phone.png" alt="D, phone, from a list: Previous, Input 7 of 10, Next, then Edit input and Close; no Add or Remove"></button><figcaption>D, from a list: look only</figcaption></figure>
+        <figure class="new"><button class="zoom" type="button"><img src="p/fw-winD-phone.png" alt="D, phone, from the input's own window: Add file and Remove file at the bottom left, Close at the right"></button><figcaption>D, from the input’s own window: change the files</figcaption></figure>
+      </div>
+      <div class="pair">
+        <figure class="new"><button class="zoom" type="button"><img src="p/fw-range-puck-desktop.png" alt="D, desktop, from a list: look only"></button><figcaption>D, desktop, from a list</figcaption></figure>
+        <figure class="new"><button class="zoom" type="button"><img src="p/fw-winD-desktop.png" alt="D, desktop, from the input's own window: Add file and Remove file at the left, Close at the right"></button><figcaption>D, desktop, from the input’s own window</figcaption></figure>
+      </div>
+      <p class="rec">Recommended: D. One place changes the files, the window that edits the input, so a look never risks a removal, Q3 needs no question, and no row is crowded on either size.</p></div>
+    <div class="choice"><h5>A — a row of their own at the bottom</h5>
+      <p>Above Previous and Next, the four the same width, so they stand in two columns: Add file over Previous, Remove file over Next. On a phone the bottom then has three rows of buttons.</p>
+      <div class="pair">
+        <figure class="new"><button class="zoom" type="button"><img src="p/fw-filesA-phone.png" alt="A, phone: Add file and Remove file on a row above Previous, Input 7 of 10, Next, above Edit input and Close"></button><figcaption>A, phone</figcaption></figure>
+        <figure class="new"><button class="zoom" type="button"><img src="p/fw-filesA-desktop.png" alt="A, desktop: Add file and Remove file on a row above Edit input, Previous, Next and Close"></button><figcaption>A, desktop</figcaption></figure>
+      </div></div>
+    <div class="choice"><h5>B — at the top, either side of the file arrows</h5>
+      <p>“＋ Add file”, “‹ 1 of 3 ›”, “Remove file”, the same gap on each side: 12 points on a desktop. Everything about the files sits together at the top; no extra row. <b>On a phone it is too tight:</b> with the two buttons the same width, only 1 point is left between “Remove file” and the › arrow.</p>
+      <div class="pair">
+        <figure class="new"><button class="zoom" type="button"><img src="p/fw-filesB-phone.png" alt="B, phone: Add file, the arrows 1 of 3, Remove file on one row at the top"></button><figcaption>B, phone</figcaption></figure>
+        <figure class="new"><button class="zoom" type="button"><img src="p/fw-filesB-desktop.png" alt="B, desktop: Add file at the left, the arrows 1 of 3 in the middle, Remove file at the right, at the top"></button><figcaption>B, desktop</figcaption></figure>
+      </div></div>
+    <div class="choice"><h5>C — your idea: in the middle of the last row, between “Edit input” and “Close”</h5>
+      <p><b>On a phone it fits only with your shorter words</b>, “＋ Add” and “Remove”: four buttons in one row, 13 points between each. With “＋ Add file” and “Remove file” the row is too wide, and Close drops to a row of its own. Your iPhone draws letters slightly wider or narrower than my Windows browser, so the fit would be checked on your phone.</p>
+      <p><b>On a desktop it does not fit:</b> the middle of that row is where ‹ Previous and Next › sit, centred as you ruled. The two buttons run into Next. So a desktop would still need A or B.</p>
+      <div class="pair">
+        <figure class="new"><button class="zoom" type="button"><img src="p/fw-filesC2-phone.png" alt="C, phone, short words: Edit input, Add, Remove, Close on one row"></button><figcaption>C, phone, “＋ Add” and “Remove”: fits</figcaption></figure>
+        <figure class="new"><button class="zoom" type="button"><img src="p/fw-filesC-phone.png" alt="C, phone, long words: Close drops to its own row"></button><figcaption>C, phone, “＋ Add file” and “Remove file”: Close drops</figcaption></figure>
+      </div>
+      <div class="grid"><figure class="new"><button class="zoom" type="button"><img src="p/fw-filesC-desktop.png" alt="C, desktop: Add file runs under Next"></button><figcaption>C, desktop: runs into Next</figcaption></figure></div></div>
+    <p>Why not A, B or C: each puts “＋ Add file” and “Remove file” on the window you open from a list, beside Previous and Next. B leaves 1 point between “Remove file” and the › arrow on a phone; C does not fit a desktop; A works but adds a third row of buttons on a phone.</p></div>
+
+  <div class="q"><span class="num">Q3</span><b>Does “Remove file” ask first?</b>
+    <p><b>When:</b> Saber removes the wrong file from Cutter’s leave. Inside an input’s window nothing is kept until Save, and Cancel brings the file back. From a list (the Inputs list’s paperclip, Approvals) a removal is kept at once.</p>
+    <p class="rec">Recommended: no question wherever Cancel or the top bar’s Undo brings the file back; where neither can, one line, “Remove this file?”, with Remove and Cancel. Which places need it is checked at the build.</p></div>
+
+  <div class="q"><span class="num">Q4</span><b>The paperclip at the bottom of an input’s window, beside Delete: keep it or remove it?</b>
+    <p><b>When:</b> Saber has Cutter’s leave open on the Inputs page. Today the paperclip at the bottom (marked 2) is a second way into the file window. With the new button beside Remarks opening the same window, it would do the same thing twice.</p>
+    <div class="pair">
+      <figure class="today"><button class="zoom" type="button"><img src="p/q4-today-phone.png" alt="Today, phone: an input's window, the files above Remarks (1) and a paperclip beside Delete at the bottom (2)"></button><figcaption>Today, phone</figcaption></figure>
+      <figure class="today"><button class="zoom" type="button"><img src="p/q4-today-desktop.png" alt="Today, desktop: an input's window, the paperclip beside Delete at the bottom (2)"></button><figcaption>Today, desktop</figcaption></figure>
+    </div>
+    <p class="rec">Recommended: remove it, so there is one way in.</p></div>
+
+  <div class="q" id="qe"><span class="num">E</span><b>The file window opened from a list (step 2 of D): keep “Edit input”, or only Previous, Next and Close?</b>
+    <p><b>When:</b> Saber, at his desk, goes down the Inputs list checking each leave’s letter: he taps the paperclip on Cutter’s 1–3 Dec leave, then Next, Next, Next. On Cutter’s 15 Dec half day the letter says the leave is really 16 Dec. He wants to change the date. It happens whenever a letter shows an input is wrong.</p>
+    <p><b>Your question:</b> why not just Close, and tap that input in the list?</p>
+    <p><b>As you ruled it (Q11, 3 Dec):</b> the window ends with “Edit input” and “Close”. “Edit input” opens the input’s own window straight away.</p>
+    <div class="pair">
+      <figure class="today"><button class="zoom" type="button"><img src="p/fw-range-puck-phone.png" alt="As ruled, phone: Previous, Input 7 of 10, Next, then Edit input and Close"></button><figcaption>As ruled, phone</figcaption></figure>
+      <figure class="today"><button class="zoom" type="button"><img src="p/fw-range-puck-desktop.png" alt="As ruled, desktop: Edit input at the left, Previous and Next in the middle, Close at the right"></button><figcaption>As ruled, desktop</figcaption></figure>
+    </div>
+    <div class="choice"><span class="tag-new">Recommended</span><h5>E1 — keep “Edit input”</h5>
+      <p>One tap from the file he is reading to the input’s own window. The pictures are the ones above, unchanged.</p>
+      <p>Why: after Next has moved on, Close puts him back where he started, at the 1–3 Dec leave, so he must find the 15 Dec one again. On a phone, taking “Edit input” away saves no room: Close still sits on a row of its own under Previous and Next.</p></div>
+    <div class="choice"><h5>E2 — drop it: only Previous, Next and Close; Close brings the list to the input last shown, ringed</h5>
+      <p>The window is plainer (marked 1). To change the input he taps Close, and the list scrolls to the 15 Dec leave he was last looking at, with the gold ring the schedule already uses for “this just changed”, fading after a moment. He taps that line: one tap more than E1.</p>
+      <div class="pair">
+        <figure class="new"><button class="zoom" type="button"><img src="p/fw-E-phone.png" alt="E2, phone: Previous, Input 7 of 10, Next, then Close alone on its row"></button><figcaption>E2, phone: Close alone on its row</figcaption></figure>
+        <figure class="new"><button class="zoom" type="button"><img src="p/fw-E-desktop.png" alt="E2, desktop: Previous and Next in the middle, Close at the right"></button><figcaption>E2, desktop</figcaption></figure>
+      </div>
+      <div class="pair">
+        <figure class="new"><button class="zoom" type="button"><img src="p/l-E-close-phone.png" alt="E2, phone: after Close, the Inputs list with Cutter's 15 Dec leave ringed in gold"></button><figcaption>After Close, phone: the 15 Dec leave ringed</figcaption></figure>
+        <figure class="new"><button class="zoom" type="button"><img src="p/l-E-close-desktop.png" alt="E2, desktop: after Close, the Inputs list with Cutter's 15 Dec line ringed in gold"></button><figcaption>After Close, desktop: the 15 Dec line ringed</figcaption></figure>
+      </div>
+      <p>Without the ring and the scroll, Close would leave him at the 1–3 Dec leave, and he would look for the 15 Dec one himself.</p></div>
+    <p>Either way, Approvals’ file window has no “Edit input”: an approver only looks.</p>
+    <p class="rec">Recommended: E1, keep “Edit input”. It is the fewest taps for a scheduler (your rule: as quick as possible at the desk), and dropping it gives a phone no extra room.</p></div>
+</div>
+
+<h2>Answered on this page</h2>
+<div><b>Answered 3 Dec, your “All as recommended with the puck and chip”:</b>
+<ul>
+  <li><b>Q11:</b> the file window as drawn: “15 Dec AM · ½ day”, “Input 7 of 10” between ‹ Previous and Next ›, their own row on a phone, centred on a desktop.</li>
+  <li><b>Q12:</b> the code as its coloured box in the top line; the line under it without “local leave”. A medical entry’s window comes to you on its own first.</li>
+  <li><b>Q13:</b> the name as the person’s puck, plain.</li>
+</ul></div>
+<div><b>Answered 3 Dec, your “All as recommended”:</b>
+<ul>
+  <li><b>Q7:</b> the button’s paperclip is green with the number, as drawn below; “Add” with no file stays plain.</li>
+  <li><b>Q8:</b> every place that only shows files (the Inputs list, Approvals, a look at someone else’s leave) shows the paperclip with the number; the Inputs list gains the number.</li>
+  <li><b>Q9:</b> the file window’s top line reads “Cutter · LL · 21–23 Dec · 3 days”; the line under it is unchanged.</li>
+  <li><b>Q10:</b> opened from a list, “‹ Previous” and “Next ›” at the file window’s bottom go through that list’s inputs that have files. Now drawn: <a href="#fw">the file window</a>.</li>
+</ul></div>
+<p class="lede"><b>Answered before:</b> Q5, your “Ok”: the button as drawn, in every place a person attaches files. Q6, your “paper clip for the leave war too”: with files a paperclip and the number, as the lists do; “Add” stays with no file; places that only show files show nothing with no file. Still open on the 2 Dec page: Q1–Q4, the file window’s “＋ Add file” and “Remove file”.</p>
+
+<h2>How it works</h2>
+<ul>
+  <li><b>No file yet:</b> the button shows the app’s up-arrow and <b>Add</b>, not lit. A tap opens the phone’s or computer’s file picker. The button is 90 wide either way, so the word takes nothing from Remarks.</li>
+  <li><b>After a file is picked:</b> the button turns green straight away and shows a paperclip and <b>1</b>. The window does not open by itself.</li>
+  <li><b>With files:</b> a tap opens the file window on the first file, “1 of 3”. To add more or take one off, “＋ Add file” and “Remove file” sit at the bottom of the window (Q1 and Q2 on the 2 Dec page).</li>
+  <li><b>Places that only show files:</b> nothing with no file, <span>the paperclip with the number</span> with any; a tap opens the window to look.</li>
+</ul>
+
+<h2>What changed from the 2 Dec drawing</h2>
+<ul>
+  <li>No word on the button once it has files: a paperclip and the number of files in green, <b>3</b>. With no file yet it shows the up-arrow and “Add”.</li>
+  <li>The button is exactly as wide as “Pick a range”, 90 points on a phone and on a desktop, and its right edge lines up with it. Before it was about 120.</li>
+  <li>It is 30 points tall, level with the first line of Remarks, the same height as the app’s Document button today. It no longer grows when Remarks grows.</li>
+  <li>The “till 23 Dec” tick sits on that same first line.</li>
+  <li>Remarks takes all the room that is left, wraps onto more lines and grows downwards.</li>
+</ul>
+
+<h2>One thing the pictures show</h2>
+<p>On a phone the “till 23 Dec” tick sits between Remarks and the button and takes about a quarter of the row (82 of 352 points). So the long sample remark wraps onto four lines on a phone, and onto two on a desktop. That is today’s tick taking its room, not the button. If you want Remarks wider on a phone, the tick could move. Say so and I will draw it.</p>
+<p class="lede">The remark “Dental appointment at the clinic, leave approved on the leave app” is a sample I typed in to show the room. The yellow dashed ring and the numbers 1 and 2 are my markers, not part of the app.</p>
+
+<section class="place" id="files">
+  <h3>Q1 and Q2. “＋ Add file” and “Remove file” in the file window</h3>
+  <p class="change"><b>Change:</b> the two buttons (marked 1), drawn the two ways Q2 asks, on the window as ruled. Shown for whoever may change the input, here Saber. A person who may only look gets neither.</p>
+  <h4>A — a row of their own at the bottom</h4>
+  <div class="pair">
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-filesA-phone.png" alt="A, phone"></button><figcaption>A, phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-filesA-desktop.png" alt="A, desktop"></button><figcaption>A, desktop</figcaption></figure>
+  </div>
+  <h4>B — at the top, either side of the file arrows</h4>
+  <div class="pair">
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-filesB-phone.png" alt="B, phone"></button><figcaption>B, phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-filesB-desktop.png" alt="B, desktop"></button><figcaption>B, desktop</figcaption></figure>
+  </div>
+</section>
+
+<section class="place" id="puck">
+  <h3>Q13. The name as the person’s puck</h3>
+  <p class="change"><b>Change:</b> on top of Q12’s window, the name in the top line (marked 1) is the person’s puck instead of the plain name. Nothing else changes.</p>
+  <h4>From the Inputs list: Cutter’s leave of 1–3 Dec</h4>
+  <div class="pair">
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-range-puck-phone.png" alt="New, phone: top line Cutter's green puck with C, the gold LL box, 1–3 Dec, 3 days"></button><figcaption>New, phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-range-puck-desktop.png" alt="New, desktop: top line Cutter's green puck with C, the gold LL box, 1–3 Dec, 3 days"></button><figcaption>New, desktop</figcaption></figure>
+  </div>
+  <h4>From the Inputs list: a half day, 15 Dec morning</h4>
+  <div class="pair">
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-half-puck-phone.png" alt="New, phone: Cutter's puck, the LL box, 15 Dec AM, half day"></button><figcaption>New, phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-half-puck-desktop.png" alt="New, desktop: Cutter's puck, the LL box, 15 Dec AM, half day"></button><figcaption>New, desktop</figcaption></figure>
+  </div>
+  <h4>From Approvals: Ranger’s bid of 23 Dec</h4>
+  <div class="pair">
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-appr-puck-phone.png" alt="New, phone: Ranger's olive puck with IP, the LL box, 23 Dec, 1 day"></button><figcaption>New, phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-appr-puck-desktop.png" alt="New, desktop: Ranger's olive puck with IP, the LL box, 23 Dec, 1 day"></button><figcaption>New, desktop</figcaption></figure>
+  </div>
+</section>
+
+<section class="place" id="box">
+  <h3>Q12. The code as its coloured box in the file window’s top line</h3>
+  <p class="change"><b>Change:</b> on top of Q11’s window, the top line (marked 1) draws LL as its gold box; the line under it (marked 2) no longer starts with “local leave”. Nothing else changes. Compare each with Q11’s pictures just below.</p>
+  <h4>From the Inputs list: Cutter’s leave of 1–3 Dec</h4>
+  <div class="pair">
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-range-box-phone.png" alt="New, phone: top line Cutter, a gold LL box, 1–3 Dec, 3 days; under it Sierra three days and the file name"></button><figcaption>New, phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-range-box-desktop.png" alt="New, desktop: top line Cutter, a gold LL box, 1–3 Dec, 3 days; under it Sierra three days and the file name"></button><figcaption>New, desktop</figcaption></figure>
+  </div>
+  <h4>From the Inputs list: a half day, 15 Dec morning</h4>
+  <div class="pair">
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-half-box-phone.png" alt="New, phone: top line Cutter, a gold LL box, 15 Dec AM, half day"></button><figcaption>New, phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-half-box-desktop.png" alt="New, desktop: top line Cutter, a gold LL box, 15 Dec AM, half day"></button><figcaption>New, desktop</figcaption></figure>
+  </div>
+  <h4>From Approvals: Ranger’s bid of 23 Dec (no remark, so the line under shows only the file’s name)</h4>
+  <div class="pair">
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-appr-box-phone.png" alt="New, phone: top line Ranger, a gold LL box, 23 Dec, 1 day; under it only the file name"></button><figcaption>New, phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-appr-box-desktop.png" alt="New, desktop: top line Ranger, a gold LL box, 23 Dec, 1 day; under it only the file name"></button><figcaption>New, desktop</figcaption></figure>
+  </div>
+</section>
+
+<section class="place" id="fw">
+  <h3>Q11. The file window, today and new (your Q9 and Q10)</h3>
+  <p class="change"><b>Change:</b> the top line (marked 1) gains the leave’s dates written the app’s way and its number of days. Opened from a list, ‹ Previous and Next › (marked 2) go through that list’s inputs that have files; the arrows at the top still step through one input’s own files. The last input’s Next is greyed. Nothing else in the window changes. The white page is a blank test file.</p>
+  <h4>From the Inputs list: Cutter’s leave of 1–3 Dec, 3 files</h4>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/fw-range-today-phone.png" alt="Today, phone: top line Cutter, LL, Dec 1 to Dec 3; at the bottom Edit input and Close"></button><figcaption>Today, phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-range-new-phone.png" alt="New, phone: top line Cutter, LL, 1–3 Dec, 3 days; a row of Previous, Input 7 of 10, Next above Edit input and Close"></button><figcaption>New, phone</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/fw-range-today-desktop.png" alt="Today, desktop: top line Cutter, LL, Dec 1 to Dec 3"></button><figcaption>Today, desktop</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-range-new-desktop.png" alt="New, desktop: top line with 3 days; Previous, Input 7 of 10, Next in the middle of the bottom row"></button><figcaption>New, desktop</figcaption></figure>
+  </div>
+  <h4>From the Inputs list: a half day, 15 Dec morning, the list’s last input with a file</h4>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/fw-half-today-phone.png" alt="Today, phone: top line Cutter, LL, Dec 15, no AM"></button><figcaption>Today, phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-half-new-phone.png" alt="New, phone: top line 15 Dec AM, half day; Input 10 of 10, Next greyed"></button><figcaption>New, phone</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/fw-half-today-desktop.png" alt="Today, desktop: top line Cutter, LL, Dec 15"></button><figcaption>Today, desktop</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-half-new-desktop.png" alt="New, desktop: 15 Dec AM, half day; Input 10 of 10"></button><figcaption>New, desktop</figcaption></figure>
+  </div>
+  <h4>From Approvals: Ranger’s bid of 23 Dec, 3 files (no Edit input here, as today)</h4>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/fw-appr-today-phone.png" alt="Today, phone: top line Ranger, LL, Dec 23; only Close at the bottom"></button><figcaption>Today, phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-appr-new-phone.png" alt="New, phone: top line 23 Dec, 1 day; Previous, Input 2 of 2, Next greyed, above Close"></button><figcaption>New, phone</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/fw-appr-today-desktop.png" alt="Today, desktop: top line Ranger, LL, Dec 23"></button><figcaption>Today, desktop</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/fw-appr-new-desktop.png" alt="New, desktop: 23 Dec, 1 day; Previous, Input 2 of 2, Next"></button><figcaption>New, desktop</figcaption></figure>
+  </div>
+</section>
+
+<h2>The examples</h2>
+<nav class="toc"><a href="#a">A. Leave waiting for approval, 3 files</a><a href="#b">B. No file yet: up-arrow and Add</a><a href="#c">C. Approved leave, 1 file</a></nav>
+
+<section class="place" id="a">
+  <h3>A. Ranger’s own leave, waiting for approval, 3 files (Wed 23 Dec)</h3>
+  <p class="change"><b>Change:</b> today the three files sit on their own line under Remarks, each a chip with ✕, then “Add”. New: one button, a green paperclip and “3”, right under “Pick a range”. A tap opens the viewer on the first file.</p>
+  <h4>Phone</h4>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/a-today-phone.png" alt="Today, phone: three file chips and Add on their own line under Remarks"></button><figcaption>Today</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/a3-new-phone.png" alt="New, phone: one button, a green paperclip and 3, under Pick a range"></button><figcaption>New</figcaption></figure>
+  </div>
+  <h4>Desktop</h4>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/a-today-desktop.png" alt="Today, desktop: three file chips and Add on their own line under Remarks"></button><figcaption>Today</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/a3-new-desktop.png" alt="New, desktop: one button, a green paperclip and 3, under Pick a range"></button><figcaption>New</figcaption></figure>
+  </div>
+</section>
+
+<section class="place" id="b">
+  <h3>B. The same kind of window before any file is added (Mon 21 Dec)</h3>
+  <p class="change"><b>Change:</b> today an empty leave shows the button with an up-arrow and the word “Document”. New: the up-arrow and “Add”, not lit, as wide as “Pick a range” and under it. A tap opens the phone’s or computer’s file picker. Round 1 drew the page mark alone here.</p>
+  <h4>Phone</h4>
+  <div class="grid"><figure class="new"><button class="zoom" type="button"><img src="p/b2-new-phone.png" alt="New, phone: the up-arrow and Add, under Pick a range"></button><figcaption>New</figcaption></figure></div>
+  <h4>Desktop</h4>
+  <div class="grid"><figure class="new"><button class="zoom" type="button"><img src="p/b2-new-desktop.png" alt="New, desktop: the up-arrow and Add, under Pick a range"></button><figcaption>New</figcaption></figure></div>
+  <h4>An approved leave with no file yet (14 Dec)</h4>
+  <div class="grid">
+    <figure class="new"><button class="zoom" type="button"><img src="p/d-new-phone.png" alt="New, phone: approved leave, the up-arrow and Add at the row's right end"></button><figcaption>New, phone</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/d-new-desktop.png" alt="New, desktop: approved leave, the up-arrow and Add at the row's right end"></button><figcaption>New, desktop</figcaption></figure>
+  </div>
+</section>
+
+<section class="place" id="c">
+  <h3>C. Ranger’s own approved leave, 1 file (14 Dec)</h3>
+  <p class="change"><b>Change:</b> this window has no “Pick a range”, so the button keeps the same 90 width it has in the other windows and stands at the row’s right end. Today the long file name is cut on a chip of its own under Remarks.</p>
+  <h4>Phone</h4>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/c-today-phone.png" alt="Today, phone: the file chip with its name cut, and Add, under Remarks"></button><figcaption>Today</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/c3-new-phone.png" alt="New, phone: one button, a green paperclip and 1, at the row's right end"></button><figcaption>New</figcaption></figure>
+  </div>
+  <h4>Desktop</h4>
+  <div class="pair">
+    <figure class="today"><button class="zoom" type="button"><img src="p/c-today-desktop.png" alt="Today, desktop: the file chip with its name cut, and Add, under Remarks"></button><figcaption>Today</figcaption></figure>
+    <figure class="new"><button class="zoom" type="button"><img src="p/c3-new-desktop.png" alt="New, desktop: one button, a green paperclip and 1, at the row's right end"></button><figcaption>New</figcaption></figure>
+  </div>
+</section>
+
+<section class="place" id="lists">
+  <h3>Q8. The Inputs list and Approvals today (Cutter’s and Ranger’s leave, 3 files each)</h3>
+  <p class="change"><b>Today:</b> the Inputs list shows a paperclip, no number (marked 1). Approvals shows a paperclip and “3” (marked 1). With no file, both show nothing. A tap opens the viewer. <span>Both will show the paperclip with the number (Q8).</span></p>
+  <h4>Phone</h4>
+  <div class="grid">
+    <figure class="today"><button class="zoom" type="button"><img src="p/l-inputs-phone.png" alt="Today, phone: the Inputs list, a paperclip with no number"></button><figcaption>Inputs list, today</figcaption></figure>
+    <figure class="today"><button class="zoom" type="button"><img src="p/l-appr-phone.png" alt="Today, phone: Approvals, a paperclip and 3"></button><figcaption>Approvals, today</figcaption></figure>
+  </div>
+  <h4>Desktop</h4>
+  <div class="grid">
+    <figure class="today"><button class="zoom" type="button"><img src="p/l-inputs-desktop.png" alt="Today, desktop: the Inputs list, a paperclip with no number"></button><figcaption>Inputs list, today</figcaption></figure>
+    <figure class="today"><button class="zoom" type="button"><img src="p/l-appr-desktop.png" alt="Today, desktop: Approvals, a paperclip and 3"></button><figcaption>Approvals, today</figcaption></figure>
+  </div>
+</section>
+
+<section class="place" id="viewer">
+  <h3>Q9 and Q10. The file window today, opened from the Inputs list (Cutter’s leave, 1 file)</h3>
+  <p class="change"><b>Today:</b> the top line (marked 1) shows who, the code and the date; the line under it (marked 2) the kind in full and the remark. No number of days. At the bottom, only “Edit input” and “Close”: to see the next input’s files you close it and tap the next paperclip.</p>
+  <div class="grid">
+    <figure class="today"><button class="zoom" type="button"><img src="p/v-today-phone.png" alt="Today, phone: the file window, its top line Cutter, LL, Dec 7, and under it Local leave and the remark"></button><figcaption>Today, phone</figcaption></figure>
+    <figure class="today"><button class="zoom" type="button"><img src="p/v-today-desktop.png" alt="Today, desktop: the file window, its top line Cutter, LL, Dec 7, and under it Local leave and the remark"></button><figcaption>Today, desktop</figcaption></figure>
+  </div>
+</section>
+
+<h2>From the 2 Dec page</h2>
+<p>Q1 to Q4 of the 2 Dec page are asked again above, drawn on the file window as ruled since.</p>
+</div>
+
+
+<div id="ov" hidden role="dialog" aria-modal="true" aria-label="Zoomed picture">
+  <div class="bar"><span class="cap" id="ovCap"></span><button class="close" type="button" id="ovClose">Close</button></div>
+  <div class="img"><img id="ovImg" alt=""></div>
+</div>
+<script>
+(function () {
+  var ov = document.getElementById('ov'), img = document.getElementById('ovImg'), cap = document.getElementById('ovCap'), last = null
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.zoom'); if (!b) return
+    var i = b.querySelector('img'); last = b
+    img.src = i.src; img.alt = i.alt; cap.textContent = i.alt; ov.hidden = false; document.getElementById('ovClose').focus()
+  })
+  function close() { ov.hidden = true; img.removeAttribute('src'); if (last) last.focus() }
+  document.getElementById('ovClose').addEventListener('click', close)
+  ov.addEventListener('click', function (e) { if (e.target === ov || e.target.classList.contains('img')) close() })
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !ov.hidden) close() })
+})()
+</script>

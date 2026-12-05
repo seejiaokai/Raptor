@@ -1,0 +1,89 @@
+{
+ "lot": "L4-colours-show",
+ "base": "http://localhost:4749",
+ "dist": "D:/wt/a282-dist-7897f97c8",
+ "at": "2026-12-04T21:59:10.105Z",
+ "results": [
+  {
+   "id": "C49 RECORD: two windows of one profile each making a squadron, the second not reloaded — what each shows after a reload, and any refusal's words",
+   "verdict": "RECORD",
+   "saw": {
+    "window2Note": [],
+    "ca": {
+     "142": {
+      "on": true,
+      "color": "rgb(242, 140, 40)"
+     },
+     "149": {
+      "on": true,
+      "color": "rgb(212, 175, 55)"
+     },
+     "150": {
+      "on": true,
+      "color": "rgb(59, 130, 246)"
+     },
+     "151": {
+      "on": true,
+      "color": "rgb(59, 227, 143)"
+     }
+    },
+    "cb": {
+     "142": {
+      "on": true,
+      "color": "rgb(242, 140, 40)"
+     },
+     "149": {
+      "on": true,
+      "color": "rgb(212, 175, 55)"
+     },
+     "150": {
+      "on": true,
+      "color": "rgb(59, 130, 246)"
+     },
+     "151": {
+      "on": true,
+      "color": "rgb(59, 227, 143)"
+     }
+    }
+   },
+   "pics": [
+    "C49-window2-151-stale.png",
+    "C49-window1-reloaded.png"
+   ]
+  },
+  {
+   "id": "C49 no two squadrons share a colour (D2652 N2)",
+   "verdict": "PASS",
+   "saw": {
+    "ca": {
+     "142": {
+      "on": true,
+      "color": "rgb(242, 140, 40)"
+     },
+     "149": {
+      "on": true,
+      "color": "rgb(212, 175, 55)"
+     },
+     "150": {
+      "on": true,
+      "color": "rgb(59, 130, 246)"
+     },
+     "151": {
+      "on": true,
+      "color": "rgb(59, 227, 143)"
+     }
+    }
+   },
+   "pics": []
+  },
+  {
+   "id": "ERRORS — console errors, page errors and 4xx responses in the lot",
+   "verdict": "PASS",
+   "saw": {
+    "counted": 0,
+    "list": []
+   },
+   "pics": []
+  }
+ ]
+}

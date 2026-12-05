@@ -1,0 +1,45 @@
+{
+ "f1": {
+  "unmoved": true,
+  "steps": [
+   "Cutter file 1 of 3: window top 112 tall 699, file box 161 down it, Next at 279,772",
+   "Cutter file 2 of 3: window top 112 tall 699, file box 161 down it, Next at 279,772",
+   "Dash file 1 of 2: window top 112 tall 699, file box 161 down it, Next at 279,772",
+   "Dash 1 file: window top 112 tall 699, file box 161 down it, Next at 279,772",
+   "Diesel 1 file: window top 112 tall 699, file box 161 down it, Next at 279,772"
+  ]
+ },
+ "f3": {
+  "unmoved": true,
+  "steps": [
+   "Cutter file 1 of 3: window top 112 tall 699, file box 161 down it, Next at null,null"
+  ]
+ },
+ "f4": {
+  "unmoved": true,
+  "steps": [
+   "Cutter file 1 of 3: window top 87 tall 699, file box 161 down it, Next at 279,748",
+   "Dash 1 file: window top 87 tall 699, file box 161 down it, Next at 279,748"
+  ]
+ },
+ "f5": {
+  "unmoved": true,
+  "steps": [
+   "Dash file 1 of 2: window top 112 tall 699, file box 161 down it, Next at 279,772",
+   "Diesel 1 file: window top 112 tall 699, file box 161 down it, Next at 279,772",
+   "Ranger file 1 of 3: window top 112 tall 699, file box 161 down it, Next at 279,772"
+  ]
+ },
+ "f6": {
+  "unmoved": true,
+  "steps": [
+   "Ranger file 1 of 3: window top 112 tall 699, file box 161 down it, Next at null,null"
+  ]
+ },
+ "f7": {
+  "unmoved": true,
+  "steps": [
+   "Ranger 1 file: window top 112 tall 699, file box 161 down it, Next at 279,772"
+  ]
+ }
+}

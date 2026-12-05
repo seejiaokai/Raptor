@@ -426,6 +426,18 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
 .signedln .sl-n i{font-style:normal;font-family:'Barlow Condensed','Inter Tight',sans-serif;font-weight:700;font-size:9.5px;
   letter-spacing:.06em;color:var(--ink-3);margin-right:4px}
 @media (max-width:820px){.signedln .sl-n i{display:none}.signedln{gap:3px 7px}}
+/* THE "CHANGED IN" LINE ([AL-LOOK] step 5, his D2619, D2982; html.ts changedInHTML) — the try-out's key
+   (docs/mock/2026-11-26-al-colours/src/looks.css .alx-key): one slim line under the Signed line, each amendment in its
+   colour and drawn as its marks are — the newest underlined solid, "waiting" dotted, the earlier ones colour only, the
+   line 1px at offset 0 as on the words. It wraps inside the day on a phone, an entry never breaking mid-word. Its left
+   inset is the Signed line's own 15px (the try-out drew 12px; the 3px is the one departure, so the two lines start
+   together). On the board it heads the sign strip with the Signed line. */
+.alkey{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:5px 15px 6px;
+  font:700 10px/1.2 'Barlow Condensed','Inter Tight',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.alkey .alk{color:var(--alc);letter-spacing:.05em;white-space:nowrap}
+.alkey .alk.nw{text-decoration:underline solid var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+.alkey .alk.w{text-decoration:underline dotted var(--alc);text-decoration-thickness:1px;text-underline-offset:0;text-decoration-skip-ink:none}
+.board-sign .alkey{padding:0 0 7px}
 .verchip.draft{color:var(--ink-3);background:transparent;border:1px dashed var(--edge-2);font-weight:700}
 /* THE "NOT YET SIGNED" MARKER (published-schedule flagging, §6): a small amber pill
    in the day head, shown to EVERYONE on a published day whose live working copy
@@ -518,11 +530,31 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
    dashed-vs-solid grammar the pending marks use: dashed means "not the issued
    live document" */
 .day.preview{outline:2px dashed var(--alc,var(--edge-2));outline-offset:-2px}
-.dprev-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 10px 6px;padding:6px 10px;
+.dprev-bar{display:block;margin:0 10px 6px;padding:6px 10px;
   border:1px solid var(--alc,var(--edge-2));border-radius:9px;font-size:11.5px;font-weight:600;color:var(--ink-2);
   background:rgba(0,0,0,.25)}
 .dprev-bar b{color:var(--alc,var(--ink))}
-.dprev-bar .dprev-restore{margin-left:auto;font-size:10.5px;padding:3px 9px}
+/* THE LOOK BANNER AS VERSION E (his D3228, 4 Dec 26, "E with wording B"; his D3224, "q2 b" — the 8 Nov drawing's compact
+   rows): the bar is ONE flow of text, no longer a wrapping flex row. "← Back to live copy" and the eye stand inline at
+   its start, so Back, the eye and the first words share one row — never Back alone on a row of its own, as the flex
+   row left it on a phone. The words run on as one sentence under Back (D3272): every piece inline, a sentence wrapping
+   where the line ends, "— read-only." / ": read-only." one unbreakable piece (.dprev-nw) so the dash or the colon never
+   starts a line. The action — Load, Switch to this plan, or the armed pair (.dprev-acts) — floats right AFTER the words,
+   so it ends the last line of words where there is room (Edit Schedule's desktop week: two rows, 64px, where Load had
+   taken a row of its own, 77px) and drops to a row below at the right where there is none (a phone, the board's narrow
+   column); the clearfix keeps the bar round it. Drawn on the real build first, his approved pictures
+   raptor-port/docs/mock/2026-12-04-banner-q2b/img-wb/ (scripts/handpass/br-opts.mjs CSS "E", OPTS=E WB=1); this is that
+   CSS with the old flex rules it overrode folded in. Pinned in a real browser: e2e/lookbanner.spec.ts. The view page's
+   working-draft line and the unreadable-week note are plain text in the same bar and read as before. */
+.dprev-bar::after{content:'';display:table;clear:both}
+.dprev-say{display:inline}
+.dprev-say>.pveye{display:inline-block;vertical-align:-2px;margin:0 5px 0 0}
+.dprev-txt{display:inline;line-height:1.4}
+.dprev-s{display:inline}
+.dprev-nw{white-space:nowrap}
+.dprev-bar .dprev-restore{font-size:10.5px;padding:3px 9px}
+.dprev-bar>.dprev-restore,.dprev-bar>.dprev-switch{float:right;margin:2px 0 0 12px}
+.dprev-bar>.dprev-acts{float:right;display:flex;gap:6px;margin:2px 0 0 12px}
 /* the view page's WORKING-DRAFT face (owner, 15 Aug 26): the pending marks'
    own amber, dashed — the "not the issued document" grammar — so live but
    unissued content can never read as the published schedule. Its sibling
@@ -550,11 +582,22 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
    (owner, 15 Sep 26 — the green "Live copy" pill is gone). */
 .dprev-bar .dprev-back{color:var(--accent);background:rgba(59,198,232,.12);border-color:rgba(59,198,232,.55);font-size:10.5px;padding:3px 9px}
 .dprev-bar .dprev-back:hover{filter:none;border-color:var(--accent)}
+.dprev-bar>.dprev-back{display:inline-block;vertical-align:baseline;margin:0 8px 4px 0}
+/* his D3295 (4 Dec 26, "B2-B7 as recommended" — [BANNER-OLD-FINDS]): under the keys the look banner's buttons wear the app's
+   cyan keyboard ring, as the board's menus do (D1646), never the browser's; a click shows none (:focus-visible) */
+.dprev-bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* his D3297 (the same answer): View-only Sched's day drop-down wears it too */
+#vWeek select.dver:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* the armed "Load onto working copy" confirm — amber, because it will discard
    the day's unpublished edits; the plain state stays the accent primary */
 .dbeak.dprev-restore.warn{color:#20180a;background:#E5B34A;border-color:#E5B34A}
 .dbeak.dprev-restore.warn:hover{filter:brightness(1.05)}
 .dprev-bar .dprev-cancel{margin-left:6px}
+/* the armed pair is one group at the bar's right (chat 249's walk, 4 Dec 26): where the two do not fit one row — the
+   board's narrow column, a small phone — they wrap together, both right-aligned, never "Discard … — confirm" at the
+   right and "Keep editing" alone at the left of the row below; it floats right as one piece (D3228, above) */
+.dprev-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px}
+.dprev-acts .dprev-restore,.dprev-acts .dprev-cancel{margin-left:0}
 /* [GLOBAL-UNDO] §6.4 — the Unpublish button reads as a QUIET secondary action, not
    a primary publish: transparent, muted ink, plain edge — pulling a day back is a
    correction, not the headline control beside it. Its confirm face (§6.6, OIL
@@ -563,7 +606,6 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
 .dbeak.dunpub:hover{filter:none;color:var(--ink);border-color:var(--edge)}
 .dbeak.dunpub.warn{color:#20180a;background:#E5B34A;border-color:#E5B34A;font-weight:700}
 .dbeak.dunpub.warn:hover{filter:brightness(1.05)}
-.dprev-bar .dprev-switch{margin-left:auto}
 .dver option{color:var(--ink);font-weight:600}
 .day.dok{border-color:rgba(87,201,122,.34)}
 .day.dok .day-head{background:rgba(87,201,122,.055);border-bottom-color:rgba(87,201,122,.3)}
@@ -665,6 +707,10 @@ body.ros-open .eroster .ros-tab{background:var(--accent);color:var(--accent-ink)
    the `.dragover` cell mark is the drag's own feedback. `body:not(.tdrag)` is
    a descendant-named rule, so toggling the marker restyles nothing itself
    (css-invalidation.test.ts). */
+/* a seat an amendment emptied, read-only ([AL-LOOK], his D2975, D3010; html.ts slotCell): the small empty place
+   (04-pucks-sections.css span.algone) takes the cockpit seat's own width here, as Edit Schedule's "+ FCP" box does, so
+   the man left in the other seat stays in his column and the corner mark sits on the emptied place, never on him */
+.acrow .seat.algone{width:var(--puck-w);flex:0 0 var(--puck-w)}
 body:not(.tdrag) .acrow .seat.empty-slot:hover{border-color:var(--accent);color:var(--accent)}
 .page.editing .acrow .seat[data-slot]{cursor:pointer}
 body:not(.tdrag) .page.editing .acrow .seat[data-slot]:hover .puck{outline:2px solid var(--accent);outline-offset:1px}
