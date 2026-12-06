@@ -410,6 +410,37 @@ describe('KR-6 — "Edit chart layout" left open closes at the view switch on hi
     expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the editor closed, nothing unsaved').toEqual({ editor: false, dirty: false })
     expect({ trk: storageUnit(), held: storageHeld(), cover: trackerCover() }).toEqual({ trk: 'u142', held: false, cover: null })
   })
+  /* KR-6'S READ (a fresh Fable, F1, 7 Dec 26): the held-press line in core.js's closer had no test. A ball pressed and
+     moved on the chart when the switch goes through: the press is ended first, so its lift after the switch saves no move
+     he was never asked about (READING D2827 — "as on another", where follow() ends it the same way). A PIN OF THE OUTCOME
+     ONLY: chat 301 took that line out and this test still passed (7 Dec 26) — in this test browser the press does not
+     become a drag the line must end, so the line itself is still unproven here; a real-browser check is filed. */
+  it('9. (pin; D2827 B, READING D2827 — a held press) a ball held and moved at the badge: the editor closed, the lift after it moves nothing and leaves nothing unsaved, no box', async () => {
+    const ptr = (type: string, x: number, y: number) => {
+      const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: 1 })
+      Object.defineProperty(e, 'pointerType', { value: 'mouse' }); Object.defineProperty(e, 'pointerId', { value: 7 })
+      Object.defineProperty(e, 'isPrimary', { value: true })
+      return e
+    }
+    await app('saber')
+    await goTracker()
+    await trkDo(() => C.toggleArrange())
+    await trkDo(() => C.setTool('move'))
+    const ball = document.querySelector('#flowSvg .ball') as SVGElement | null
+    expect(ball, 'the premise: a ball to press').toBeTruthy()
+    await act(async () => {
+      ball!.dispatchEvent(ptr('pointerdown', 200, 200))
+      ball!.dispatchEvent(ptr('pointermove', 260, 240)); window.dispatchEvent(ptr('pointermove', 260, 240))
+    })
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the premise: editing, the press held, nothing unsaved yet').toEqual({ editor: true, dirty: false })
+    await badge()
+    expect(isAdmin(), 'the member view').toBe(false)
+    await act(async () => {
+      for (const t of [ball, document.getElementById('flowSvg'), window]) t?.dispatchEvent(ptr('pointerup', 260, 240))
+    })
+    await trkSettled()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty, box: C.dlg ?? null }, 'the editor closed, the lift moved nothing, no box').toEqual({ editor: false, dirty: false, box: null })
+  })
   it('2. (D2827 B, READING D2827 — back) Saber in the member view on 142, the editor opened again, nothing moved, the badge back: the admin view, the editor closed', async () => {
     await app('saber')
     await badge()
