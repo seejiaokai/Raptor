@@ -42,7 +42,7 @@ export const toastsSince = (from: number): string[] => (HOOKS.toast as any).mock
 export const toastCount = (): number => (HOOKS.toast as any).mock.calls.length
 /** D2825's "no note": nothing on the note's box, and no "Blocked:" toast said since `from`. `undoStep`: the press was an
  *  Undo that went through, so its own "Undid: …" bubble may stand — D1582's words for every Undo, not a note about the
- *  closed work (KR-4; READING D2825: the host's, chat A300, put to him in the morning report) */
+ *  closed work (KR-4; ruled D3368) */
 export function noNote(from: number, undoStep = false) {
   if (undoStep) expect(note(), 'no note of the door\'s own — only the Undo\'s "Undid: …"').toMatch(/^(Undid: .*)?$/)
   else expect(note(), 'no note').toBe('')
