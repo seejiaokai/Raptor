@@ -3827,11 +3827,11 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Suggested improvement:** in mockups-on-the-real-app.md, add a rule: a drawing script saves its seeded world (browser state, the commit it was drawn on) inside the mock-up's own folder, committed with the pictures, and the drawing's README names it — so the drawing check can replay the exact world.
 **Principle:** a picture that is a reference for a later automated comparison must be committed with everything needed to reproduce it; a temporary folder is not a home for a reference.
 
-### Observation 1239: A walk cannot find a fault in a door its world never makes refusable
+### Observation 1240: A walk cannot find a fault in a door its world never makes refusable
 
 **Status:** OPEN
 **Date:** 6 Dec 26
-**Session context:** BL2's FULL check (Admin → Display), chat 299 — numbered past 1238, the highest on another open branch
+**Session context:** BL2's FULL check (Admin → Display), chat 299 — first written as 1239, renumbered 1240: main took 1239 by pull request 910 the same day (a collision, logged here)
 **Skill:** New skill candidate: walk-world-preparer (the bug-check order §7.0 sizing and the walker's brief)
 **Type:** open-source
 **Phase/Area:** sizing a walk; writing a walker's brief
