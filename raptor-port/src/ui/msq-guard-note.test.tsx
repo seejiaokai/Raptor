@@ -191,6 +191,27 @@ describe('what is out of sight, and the Tracker\'s question (step K3b; the words
     await doing(() => setPage('help'))
     expect(usersOutOfSight(), 'Admin left: nothing reported').toBe(false)
   })
+  /* KR-5'S READ (a fresh Fable, F1 and F2, 6 Dec 26): the words tests KR-5 took out also held these states — a changed
+     form still counts while its Admin section is out of sight, and the settings window lies under the Calendar only on
+     a phone. G1's out-of-sight case (plan §16.3, Q-K) reads them, so they are pinned here without the words. */
+  it('a Users row changed, then Squadrons shown: still the row that counts, out of sight; "+ New squadron" typed, then Users shown: the same (D2627 A6)', async () => {
+    await app('hunter')
+    await OPEN.userrow!.open()
+    await goAdmin('Squadrons')
+    expect(whatIsOpen()?.row.id, 'still the row (D2627 A6)').toBe('userrow')
+    expect(usersOutOfSight(), 'its section not shown').toBe(true)
+    await guardTeardown(); await app('hunter')
+    await OPEN.newsqn!.open()
+    await goAdmin('Users')
+    expect(whatIsOpen()?.row.id, 'still the new squadron').toBe('newsqn')
+    expect(squadronsOutOfSight(), 'its section not shown').toBe(true)
+  })
+  it('Inputs calendar settings changed on a desktop, the Calendar brought forward beside it: not under it (D2729 Q3)', async () => {
+    await app('hunter')
+    await OPEN.inputsset!.open()
+    await press(tid('iset-days'), 'Calendar…')
+    expect(calendarOver('inputsset'), 'a desktop: both in sight').toBe(false)
+  })
   it('every row whose page is a page (not drawn over every page) — each opened, then the Help tab: none still counts but the Leave War\'s and the Tracker\'s, which have their words', async () => {
     /* found by this test: the Inputs, Quals and Admin pages unmount when their tab is left (ui/Shell.tsx draws each only
        while it shows), Plans is drawn only on Edit Schedule (ui/windrawn.ts draftsDrawn), and so none of their rows can
