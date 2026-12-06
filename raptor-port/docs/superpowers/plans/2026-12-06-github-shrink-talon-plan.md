@@ -231,8 +231,8 @@ the pictures again. Old copies are removed; new ones are made from talon.
 - **Command:** a `--no-local` mirror copy of Backup 1 (`D:\raptor-work\github-backup-2026-12-06.git`) into
   `D:\raptor-work\rehearsal-talon.git`; `refs/pull/*` deleted; `python -m git_filter_repo --force --filename-callback`
   dropping every `.png .jpg .jpeg .gif .mp4 .webm` under `raptor-port/docs/img/handpass/` outside any `/drawcheck/` or
-  `/drawcheck-records/` folder (the script: the chat's scratchpad, its body copied in this section's first line). The
-  copy took about 40 minutes; the rewrite 12 seconds; the repack 11 seconds.
+  `/drawcheck-records/` folder (the callback: return `None` for such a path, else the name), then `git gc --prune=now
+  --aggressive`. The copy took about 40 minutes; the rewrite 12 seconds; the repack 11 seconds.
 - **Size:** 10.14 GiB → **1.41 GiB**. 702 branches before and after; 11,191 commits; `main`'s 5,991 files under
   `raptor-port/docs/mock/` all present; 147 pictures left under the walk folders (the drawing check's); a checkout of
   `main` 2.7 GB with the main folder's tools linked in.
