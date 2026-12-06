@@ -38,10 +38,7 @@ In `ui/guard.ts` unless named:
   `calendarOver`, `trackerBehindInfo`; `ui/winorder.ts winAbove` if nothing else reads it; the Tracker bridge's
   `behind: 'info'` if nothing else reads it.
 - `msq-guard-note.test.tsx` cut to the Retry note (§11's KR-5 row).
-- **Keep, word for word:** chat 299's BL2 fix in `ui/guardnote.ts` — the helper
-  `bellListEl = () => document.querySelector('.bell-list:not(.bl-preview)')`, `lineEl` searching inside `bellListEl()`,
-  and `inside: bellListEl` (the bell chat's correction of 6 Dec: NOT a `[data-testid="bell-list"]` form; with the class
-  form `msq-guard-note`, `msq-guard-closeopen` and `msq-s3-display` pass unchanged — 150/150 on its branch).
+- `ui/guardnote.ts`: see F3 below (the bell chat's BL2 lines are not on this branch — do not add them).
 
 ## Part B — stays until G1-1 is built (§16.3), untouched
 - `useGuardOpen`'s fourth argument `counts` (G1-1 adds a fifth beside it).
@@ -83,3 +80,46 @@ change (only unreachable words and unread helpers go), so LOOK at most — the b
 Retry note still stands at a door with "Not saved" up (`?savefail`), desktop and phone — unless the diff shows otherwise.
 Code read: Astra and a fresh, blind Opus (his standing D2440 call for the multi-squadron build adds a fresh, blind
 Fable).
+
+## Added after a fresh Fable's check (`2026-12-06-msq-s1-kr5-brief-fable-check.md`, F1–F9) — these WIN over anything above that differs
+The host (chat 301) reproduced F1 (`whatIsOpen` calls `rowRefuses` and `rowReachable` and reads `row.dirty`), F3 (no
+`bellListEl` in this branch's `ui/guardnote.ts`; `inside` there is `.bell-list`) and F9 (`GUARD_LEADS.window` at
+`msq-guard-doors-switch.test.tsx` l.152) in the code. Read the check whole before building; in short:
+- **F1 — Part B gains `rowRefuses` and `rowReachable`.** `whatIsOpen` answers exactly as today, its body untouched;
+  `test-support/msq-guard-testkit.ts` and `msq-guard-a10.ts` need no change in KR-5. Nothing of the 151 "counted means
+  drawn" tests or B4's list is deleted.
+- **F2 — only `state/guard.ts GuardRefusal.reason` narrows to `'unsaved'`.** `whatIsOpen`'s return type and value stay
+  (Part B). `guardWords` drops its unused first argument (or takes `string`); re-point its five test callers and R6's
+  stand-in (`reason: 'unsaved'`, `msq-guard-rollcall.test.ts` l.955, `msq-guard-note.test.tsx` l.623); no assertion on
+  `whatIsOpen().reason` changes.
+- **F3 — `ui/guardnote.ts` needs no change in Part A** (`guardSay` still reads `guardLead(row).names` for the Retry
+  note). Do not touch `lineEl` or the `'line'` case of `noteAtFor`: the bell chat's BL2 fix (`bellListEl`, on
+  `claude/msq-s3-bell-next` `0e06abbea`) changes those lines and joins with the batch — do not add it here. If a change to
+  this file seems needed, STOP.
+- **F4 — Part B gains `calendarOver`, `winorder.ts winAbove`, `trackerBehindInfo` and the Tracker bridge's
+  `behind: 'info'`** (round two's L5, "bring it into view", is unanswered; A13 reads `behind: 'info'`), each with the
+  Part B comment. Part A removes only the lead context's four fields that read them. **Off limits: no file under
+  `src/tracker/` changes in KR-5.**
+- **F5 — `msq-guard-note.test.tsx` is not "cut to the Retry note".** Delete a test only if every assertion in it is a
+  removed lead's words; where it also pins a state, a Part B helper or the place table, keep it and take out only the
+  words lines. The words-only tests that go: l.76–82, 88–140, 172–184, 195–201, 217–327, 383–408, 423–443, 453–484,
+  626–632. Re-point as the check lists: l.83 to `OPEN.unsaved`; l.160 to `workSay('everywd')`; l.185, l.202, l.329 to
+  their helpers' values; l.357, l.409, l.444, l.485 lose only their words lines; l.506–706 stay whole, l.613's second
+  half re-pointed to the `unsaved` row.
+- **F6 — a pin first, green before and after:** with `OPEN.unsaved`, `guardLead(guardRow('unsaved')!)` is
+  `{ key: 'retry', words: GUARD_LEADS.retry, names: '.savestat.failed button' }`, and a refused pick's note is placed
+  with those names (spy `toastAt`); `msq-guard-doors-undo` l.245 (the Undo's "Blocked: … then press Undo again.") kept.
+  This replaces the "exactly one key" test above as the step's first test.
+- **F7 — the working set adds `msq-kr msq-night`** (FX1, FX3, FX4 live in `ui/msq-kr-fullcheck.test.tsx`).
+- **F8 — Part B gains `closeShown`, `guardCloseShown`, `setGuardClose`** (untouched; the readers of `holds` and
+  `dirty`; re-read at G1-1). Correct the comments that promise more than Part A — `state/guard.ts` l.86–87, `ui/guard.ts`
+  l.376 and l.441 — to "until G1-1 is built (KR-5 Part B)".
+- **F9 — `msq-guard-doors-switch.test.tsx` l.152:** make `lead` optional and drop it from "a window open"; the case and its
+  24 tests stay. `scripts/handpass/n204/q-lib.mjs` is left as it is.
+
+**What Part A is now, in one list:** `GuardRefusal.reason`'s `'window'`/`'row'` (F2's limits); every lead but `retry` —
+`GUARD_UNDO_LEADS`, `guardUndoLead`, `ROW_NAMES`, every `LEAD_NAMES` entry but `retry`; the lead context's four
+out-of-sight fields and its `say:` field if unread; `guardWords`' first argument; `msq-guard-note`'s words-only tests
+(F5); the stale comments corrected (F8). **The host's reading of the tier after this narrowing:** nothing a person sees
+or saves changes, save the Retry note's place, pinned by F6 — LOOK (the build, the full suite, the Retry note at a door
+under `?savefail`, desktop and phone), the diff deciding.

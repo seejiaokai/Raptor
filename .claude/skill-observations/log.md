@@ -3826,3 +3826,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** Every changed file passed, and every old/new title pair read as a faithful flip. One test had lost its "the window stays live" check and gained nothing in its place, though its new outcome (the window closed) was checkable in one line. A per-file count of removed against added assertions (`git diff | grep -c '^-.*expect('` against `'^+.*expect('`) pointed at the four files where removals outnumbered additions; reading those found the one dropped check, the other three already checking the new outcome (nothing saved, no note) elsewhere in the test.
 **Suggested improvement:** When a builder re-points tests after a behaviour change, the host counts removed vs added assertions per changed test file and reads every file where removals win; each old assertion must either flip to its new outcome or be named as a premise that no longer exists. Put the count in the builder's brief's checks too.
 **Principle:** A test whose expected outcome is turned over must still check the new outcome as tightly as it checked the old one; titles and green runs do not show a dropped check, a count of assertions does.
+
+### Observation 1242: A handoff describing another chat's code must quote it as pushed, with its commit
+
+**Status:** OPEN
+**Date:** 2026-12-06
+**Session context:** chat 301, the multi-squadron guard rail's KR-5 brief (numbered past 1238–1241, held by other branches)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the handoff block's "for the join" / overlap lines
+
+**Issue:** A handoff note said the next step must "keep" another chat's two lines and described them in a form (a test-id selector) that chat changed before pushing (to a class selector). A builder following the note would have reverted the other chat's fix. The other chat caught it only because it was told before the brief was written.
+**Suggested improvement:** In the handoff skill's overlap section: when a block tells the next chat to keep another chat's code, it names the other branch and commit and quotes the lines from that commit (or says "as pushed at <commit>, re-read before use"), never a paraphrase from a message.
+**Principle:** A description of someone else's code goes stale the moment they push again; point at the commit, not at a summary of it.
