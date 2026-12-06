@@ -248,7 +248,7 @@ onTrackerStay(() => { if (switchAsking && dlg) dlgClose(_dlgCancelled(dlg)); });
    were asked about first (D2627 A20). It leaves the editor by toggleArrange's own leaving path, exactly as "✓ Done editing
    chart" does: nothing saved, cleared or reloaded, a move still unsaved kept and the bar saying so. A press still held on
    the chart ends first, as the move's follow() ends it — the press never happened — so its lift cannot slip a move past
-   the question the switch already asked or skipped (the builder's reading of "as on another", READING D2827). */
+   the question the switch already asked or skipped (his D3379, 7 Dec 26: a held press is let go first). */
 onTrackerEndArrange(() => {
   if (!arrangeMode) return;
   if (cancelGestures()) renderBoard();

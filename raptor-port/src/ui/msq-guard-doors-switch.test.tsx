@@ -9,7 +9,7 @@
    D2627 A9 (a save still going is waited for), A10 (one reason at a time), A13 (a failed save: the Retry note), A16 (a
    refusal from the ☰ menu closes the menu, the note at the foot), A20 (unsaved chart edits are asked about at the switch,
    both ways, on his own squadron too), D2654 E3 (the chart editor open with nothing moved closes at the switch), D2827 B
-   (…on his own squadron too — step KR-6; on the way back to the admin view too, READING D2827), D2742 (no give-up: the
+   (…on his own squadron too — step KR-6; on the way back to the admin view too, his D3379), D2742 (no give-up: the
    door waits on the saver's own answer), D2630 (three squadrons in the picker).
 
    EVERY PRESS IS THE WHOLE SEQUENCE ON THE REAL CONTROLS (§4.7's paragraph): the name badge (#roleBadge) alone; ☰, then
@@ -387,7 +387,7 @@ describe('B14 — the Tracker\'s question at the switch to the member view (D262
    on the same squadron, so the close at a move (D2654 E3) never ran. D2827 B: it closes there too, "as on another" — with
    nothing moved, at once; with moves unsaved the Tracker's question asks first (D2627 A20). Saber, the master admin, on his
    own 142. Each test's premise on the line before the press (the brief's F1). Tests 2 and 6 go the other way or from
-   another page: the switch back to the admin view closes it too (READING D2827 — "both ways" is the planner's reading, the
+   another page: the switch back to the admin view closes it too (his D3379 — "both ways" is the planner's reading, the
    plan §13 R9, not his rule). */
 describe('KR-6 — "Edit chart layout" left open closes at the view switch on his own squadron too (D2827 B)', () => {
   /** Saber at home on the Tracker, an unsaved chart edit (the kit's edit leaves the editor), the editor opened again */
@@ -412,10 +412,10 @@ describe('KR-6 — "Edit chart layout" left open closes at the view switch on hi
   })
   /* KR-6'S READ (a fresh Fable, F1, 7 Dec 26): the held-press line in core.js's closer had no test. A ball pressed and
      moved on the chart when the switch goes through: the press is ended first, so its lift after the switch saves no move
-     he was never asked about (READING D2827 — "as on another", where follow() ends it the same way). A PIN OF THE OUTCOME
+     he was never asked about (his D3379 — "as on another", where follow() ends it the same way). A PIN OF THE OUTCOME
      ONLY: chat 301 took that line out and this test still passed (7 Dec 26) — in this test browser the press does not
      become a drag the line must end, so the line itself is still unproven here; a real-browser check is filed. */
-  it('9. (pin; D2827 B, READING D2827 — a held press) a ball held and moved at the badge: the editor closed, the lift after it moves nothing and leaves nothing unsaved, no box', async () => {
+  it('9. (pin; D2827 B, his D3379 — a held press) a ball held and moved at the badge: the editor closed, the lift after it moves nothing and leaves nothing unsaved, no box', async () => {
     const ptr = (type: string, x: number, y: number) => {
       const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: 1 })
       Object.defineProperty(e, 'pointerType', { value: 'mouse' }); Object.defineProperty(e, 'pointerId', { value: 7 })
@@ -441,7 +441,7 @@ describe('KR-6 — "Edit chart layout" left open closes at the view switch on hi
     await trkSettled()
     expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty, box: C.dlg ?? null }, 'the editor closed, the lift moved nothing, no box').toEqual({ editor: false, dirty: false, box: null })
   })
-  it('2. (D2827 B, READING D2827 — back) Saber in the member view on 142, the editor opened again, nothing moved, the badge back: the admin view, the editor closed', async () => {
+  it('2. (D2827 B, his D3379 — back) Saber in the member view on 142, the editor opened again, nothing moved, the badge back: the admin view, the editor closed', async () => {
     await app('saber')
     await badge()
     expect(isAdmin(), 'the premise: the member view').toBe(false)

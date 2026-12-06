@@ -868,7 +868,7 @@ export const viewSwitchAsks = (): boolean => trackerSwitchNeeds()
    left as its own Done leaves it, nothing dropped (his D2827 B, step KR-6 — on his own squadron too, as on another). Only
    here, where the switch has gone through: a Stay or a refusal never reaches this step, so the editor stays open with
    them; with moves unsaved the Tracker's question (step 4) has already been asked and answered. On the way back to the
-   admin view too (READING D2827: "both ways" is the planner's reading, the KR plan §13 R9). */
+   admin view too (his D3379: "both ways" is the planner's reading, the KR plan §13 R9). */
 function enterRoleView(): void {
   const iso = todayIso()
   const ownWas = pageUnit('own', iso)
