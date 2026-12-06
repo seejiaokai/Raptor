@@ -257,6 +257,9 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [LW-PAGE-LEFTOVERS] — the Leave War's page's leftovers (D1947): D1177's and D333's readings to keep as built, D1318 against D1211, the tests for 7 written-out rulings, archivals and stale reference docs — each on his word.
 - [MAIN-CHECKOUT-STALE] — step 2 left: a guide line to bring the main folder level after a merge that touches settings, hooks or skills.
 - [CI-BROWSER-DEPS-DOWNLOAD] — the browser checks run inside Playwright's own image, LIVE 14 Nov 26 (pull request 761); `main`'s runs green since. Left, not built: cover for an outage of that image's store, a font read-out from a bare machine, the image tag written once — with the next checks job.
+- [WALK-PICS-TO-D] — his D3374: walk pictures stop being saved into the project; the walk scripts and guides that commit them changed to keep them on D, a working-guide change.
+- [WALK-LOOK-TRIAL] — his D3375: walks looking at fewer pictures, trialled after 10 Dec on three walks both ways.
+- [GITHUB-SHRINK] — his D3376: the GitHub project shrunk once (about 10 GB to about 1 GB), backups and a rehearsal first; the route — a new project or GitHub's support — his choice.
 - [COPY-CLEANUP-STEPS] — his D3373: every recipe that makes a working copy ends with its own delete step, and a closing report or handoff says the chat's copies are gone; a working-guide change.
 - [REPO-TIDY] — the old worktrees cleared 10 Nov 26 (15 removed; five kinds kept on purpose and three folders left on disk, named in the item); left: those three, the 6 Nov night's three build folders after safety checks, and moving the walk pictures out (his call); 10 more copies and 90 GB of old chats' temporary files cleared 22 Nov 26.
 - [LW-E2E-WRITES-EVIDENCE] — the Leave War's browser test re-draws two tracked walk pictures on every run, so they always show as changed (found 22 Nov 26, chat 134).
@@ -337,6 +340,18 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 ---
 
 ## Items
+
+### [WALK-PICS-TO-D] Walk pictures stop being saved into the project (his D3374, 6 Dec 26) — OPEN
+
+**What:** the walk scripts, the walkers' brief and the guides that commit a walk's pictures today (`raptor-port/docs/walk-scripts.md`, `raptor-port/docs/bug-check-order.md`'s evidence sheet, `raptor-port/docs/gates-and-deploy.md` §Lean working copies, the lean-copy guard) changed so pictures stay in the chat's folder on D until two weeks after merge live, the evidence sheet keeping only the few that decided something; the weekly sweep reports the project's and the D work folder's size. A working-guide change: Astra and a fresh, blind Opus read it; live on his "merge live".
+
+### [WALK-LOOK-TRIAL] Walks looking at fewer pictures, trialled before adopted (his D3375, 6 Dec 26) — OPEN
+
+**What:** after 10 Dec, on his new account. Results and permissions read from the screen; a script for cut-off text, overlap, things off the edge and anything that moves after a tap (positions before and after each tap, the browser's own layout-shift measure); eyes on the everyday round, every phone screen, anything new or changed and anything flagged. Three walks run both ways; every visual fault he found himself replayed against the new way; adopted only if none is missed; cost compared in the walk ledger. Then the bug-check order changed — a working-guide change, read by two.
+
+### [GITHUB-SHRINK] The GitHub project shrunk once, from about 10 GB to about 1 GB (his D3376, 6 Dec 26) — OPEN
+
+**What:** remove the old walk pictures (`raptor-port/docs/img/`, about 102,000 files, 12.4 GB) from the project's history, keeping every approved drawing and the evidence sheets. Only after [WALK-PICS-TO-D] is live, at a quiet moment with every chat's work merged or carried over. First two full backups — one on D (`D:\raptor-work\github-backup-2026-12-06.git`, made 6 Dec 26), one off the PC, by him — then a rehearsal on a copy (the app builds, its tests pass, every drawing present, the size measured), Fable's plan read by two readers, done on his go. A plain history rewrite pushed to GitHub does not shrink it — GitHub keeps its own copy of every pull request (over 900) — so the route is a new project under the old name, the old renamed and kept as an archive (old pull request numbers then mean the archive; Vercel, the GitHub link, secret scanning and required checks reconnected, partly by his clicks), or GitHub's support clearing them: his choice, put to him 6 Dec 26.
 
 ### [COPY-CLEANUP-STEPS] Every recipe that makes a working copy ends with its own delete step (his D3373, 6 Dec 26) — OPEN
 
