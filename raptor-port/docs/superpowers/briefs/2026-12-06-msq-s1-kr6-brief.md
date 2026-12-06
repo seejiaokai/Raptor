@@ -68,3 +68,35 @@ The patch method shows 1–5 failing first (or all passing — then the STOP abo
 ## After the build (the host's)
 Its own code read (plan §9, "Astra 10"): Astra on an exported copy, a fresh blind Opus, a fresh blind Fable (his D2440
 standing call for this build). The look: the Tracker on a desktop and a phone, the editor open, the badge pressed.
+
+## Added after a fresh Fable's check (`2026-12-06-msq-s1-kr6-brief-fable-check.md`, F1–F10) — these WIN over anything above that differs
+The host (chat 301) reproduced F1 (`test-support/msq-guard-testkit.ts chartEdit()` ends with `C.toggleArrange()`), F3
+(`msq-guard-doors-switch.test.tsx` l.380 pins the editor left OPEN) and F4 (`msq-guard-rollcall.test.ts` l.909 pins the
+`enterSquadron(UNIT, false, true); markEntryTried()` line) in the code. **D2827 B is NOT built — the "FIRST — is it
+already held?" STOP branch is dead; build it.** Read the check whole; in short:
+- **F1 — every test's premise on the line before the press:** tests 1–2 assert `{ editor: true, dirty: false }` (as l.372);
+  tests 3–5 re-open the editor after the edit (`trkDo(() => C.toggleArrange())`) and assert `{ editor: true, dirty: true }`.
+  A test without its premise line does not count.
+- **F2 — expected on today's code: 1, 2 and 5 fail; 3 and 4 pass** (pins, titled `(pin, today's too)`). Any other
+  pattern: stop and report.
+- **F3 — the pin at l.380 is the old behaviour:** rewrite it as test 1 (D2827 B), never leave or merely delete it; update
+  that file's header (l.11) and the comment above `enterRoleView` to say the editor closes on his own squadron too.
+- **F4 — keep the pinned line byte for byte;** put the close on its own line after it. If it must change, change the
+  pinned string at `msq-guard-rollcall.test.ts` l.909 to match and say so.
+- **F5 — the call goes in `enterRoleView` only,** after `switchRoleBody()` returned true, on the branch where
+  `pageUnit('own', iso) === ownWas`, before `notify()`. Never in `switchRoleBody`, `switchRoleViewRaw`, `refreshAccess`,
+  `switchFrom` or `afterSwitchAsk`. Nothing closes on a refused or stayed switch.
+- **F6 — `trackerEndArrange` drops nothing:** `core.js` registers `onTrackerEndArrange(() => { if (arrangeMode)
+  toggleArrange() })` and nothing else — no `clearDirty`, no `discardChartEdits`, no `loadCourse`, no save. `role.js`: no
+  imports, try/catch "never stops a door", a no-op while the Tracker is not loaded — as `trackerCloseOpen`.
+- **F7 — whatever page he is on; no page test.** Add test 6: editor open, nothing moved, `setPage('inputs')`, the badge →
+  the member view, `C.arrangeMode` false.
+- **F8 — two more pins (green before and after):** (7) editor open, nothing moved, the saver made to fail (as B10/B12),
+  the badge → the Retry note, still the admin view, `C.arrangeMode` true; (8) editor open with an "Add event" name box up
+  (`void C.addModule('acad')`), nothing unsaved, the badge → the box gone, no event added, the member view, the editor
+  closed.
+- **F9 — decided by the host: build it.** Before `toggleArrange()`, `cancelGestures()` as `follow()` does (redraw if it
+  returned true), so a ball held on the chart at the press cannot slip a move past the question — the builder's reading
+  of "as on another", named in the report, its comment carrying `READING D2827`.
+- **F10 — any comment saying the editor also closes on the way BACK to the admin view carries `READING D2827` on that
+  same line** ("both ways" is the planner's reading, plan §13 R9 — not his rule).
