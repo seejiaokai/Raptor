@@ -83,7 +83,7 @@ In every report, OIL is earned leave — time off banked, never pay or money [D2
 - Vercel is on the free plan, nothing spent beyond it (the agent's reading); it builds `main` only, its live build awaited till READY; one its daily limit refuses the chat brings up to date once it allows, per [VERCEL-CATCH-UP], never pushing `main`, done meanwhile once the GitHub link shows the merge (the agent's reading); a notes-only push is to skip its build — [PAGES-FOLLOWS-MAIN], [VERCEL-NOT-CHASED], [VERCEL-SKIP-NOTES] [D1794, D2032, D2906, D2907, D143, D3353, D3355, D3356, D3367].
 - Two guards stand: a backgrounded npm command must move into `raptor-port` [D162]; the push-and-lock guard [D976].
 - Helpers', reviewers' and chats' own working copies leave out the walk pictures, never the main folder; none is deleted; a task fetches what it needs, `lean-copy.mjs get` [D2290, D2292].
-- All chats and helpers make beyond the main folder (copies, builds, logs, reports) goes in `D:\raptor-work\<chat>\`, never loose on C or D, each chat clearing its own once on GitHub; the main folder stays on C; chats' own copies on D by his worktree setting [D3371].
+- What chats and helpers make goes in `D:\raptor-work\<chat>\`, never loose; once merged live a chat deletes its own copies and builds, never written results or another's; a weekly sweep deletes on his go; the main folder stays on C, chats' copies on D [D3373].
 
 ## Showing him, asking him
 - Anything new a person will see — a box, a message, a mark, a button — is drawn as a mock-up and shown before it is built, even when it is only one part of a fault fix or copies a look the app already has; the check before any build of a fix asks "does this add something he will see?", and if so the mock-up comes first [D1625].
