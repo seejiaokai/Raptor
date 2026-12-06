@@ -8,8 +8,9 @@
    note, its two endings), D2596, D2597 (a window that only shows things closes by itself and the switch goes through),
    D2627 A9 (a save still going is waited for), A10 (one reason at a time), A13 (a failed save: the Retry note), A16 (a
    refusal from the ☰ menu closes the menu, the note at the foot), A20 (unsaved chart edits are asked about at the switch,
-   both ways, on his own squadron too), D2654 E3 (the chart editor open with nothing moved closes at the switch), D2742 (no
-   give-up: the door waits on the saver's own answer), D2630 (three squadrons in the picker).
+   both ways, on his own squadron too), D2654 E3 (the chart editor open with nothing moved closes at the switch), D2827 B
+   (…on his own squadron too — step KR-6; on the way back to the admin view too, READING D2827), D2742 (no give-up: the
+   door waits on the saver's own answer), D2630 (three squadrons in the picker).
 
    EVERY PRESS IS THE WHOLE SEQUENCE ON THE REAL CONTROLS (§4.7's paragraph): the name badge (#roleBadge) alone; ☰, then
    "Switch to the member view" / "Back to the admin view" (#drawerRole) — never a call of switchRoleView; the Input window's
@@ -377,15 +378,123 @@ describe('B14 — the Tracker\'s question at the switch to the member view (D262
     expect(C.arrangeMode, 'the editor closed').toBeFalsy()
     expect({ trk: storageUnit(), held: storageHeld(), cover: trackerCover() }).toEqual({ trk: 'u142', held: false, cover: null })
   })
-  it('(pin, today\'s too) Saber on his own 142, Edit chart layout open and nothing moved: his pages do not move, so the switch leaves the editor open (the plan §4.4 step 5 closes it only where they move)', async () => {
+  /* (KR-6, his D2827 B: this was the pin of the old behaviour — "his pages do not move, so the switch leaves the editor
+     open"; it is now test 1 of the block below, rewritten, its premise kept) */
+})
+
+/* ================= KR-6 — "Edit chart layout" closes at the switch on his own squadron too (his D2827 B) =================
+   Where the switch does not move his pages (his own squadron in view) nothing closed the chart editor: the Tracker stayed
+   on the same squadron, so the close at a move (D2654 E3) never ran. D2827 B: it closes there too, "as on another" — with
+   nothing moved, at once; with moves unsaved the Tracker's question asks first (D2627 A20). Saber, the master admin, on his
+   own 142. Each test's premise on the line before the press (the brief's F1). Tests 2 and 6 go the other way or from
+   another page: the switch back to the admin view closes it too (READING D2827 — "both ways" is the planner's reading, the
+   plan §13 R9, not his rule). */
+describe('KR-6 — "Edit chart layout" left open closes at the view switch on his own squadron too (D2827 B)', () => {
+  /** Saber at home on the Tracker, an unsaved chart edit (the kit's edit leaves the editor), the editor opened again */
+  async function editorWithMove(): Promise<string> {
+    await app('saber')
+    await goTracker()
+    const id = await newEvent()
+    await trkDo(() => C.toggleArrange())
+    return id
+  }
+  it('1. (D2827 B) Saber on his own 142, Edit chart layout open and nothing moved, the badge: no question, the member view, the editor closed, the Tracker still on 142', async () => {
     await app('saber')
     await goTracker()
     await trkDo(() => C.toggleArrange())
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the premise').toEqual({ editor: true, dirty: false })
     await badge()
-    expect(isAdmin()).toBe(false)
+    expect(C.dlg ?? null, 'no question').toBeNull()
+    expect(isAdmin(), 'the member view, at once').toBe(false)
     await trkSettled()
-    expect({ editor: !!C.arrangeMode, trk: storageUnit() }).toEqual({ editor: true, trk: 'u142' })
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the editor closed, nothing unsaved').toEqual({ editor: false, dirty: false })
+    expect({ trk: storageUnit(), held: storageHeld(), cover: trackerCover() }).toEqual({ trk: 'u142', held: false, cover: null })
+  })
+  it('2. (D2827 B, READING D2827 — back) Saber in the member view on 142, the editor opened again, nothing moved, the badge back: the admin view, the editor closed', async () => {
+    await app('saber')
+    await badge()
+    expect(isAdmin(), 'the premise: the member view').toBe(false)
+    await goTracker()
     await trkDo(() => C.toggleArrange())
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the premise').toEqual({ editor: true, dirty: false })
+    await badge()
+    expect(C.dlg ?? null, 'no question').toBeNull()
+    expect(isAdmin(), 'the admin view, at once').toBe(true)
+    await trkSettled()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the editor closed').toEqual({ editor: false, dirty: false })
+    expect({ trk: storageUnit(), held: storageHeld(), cover: trackerCover() }).toEqual({ trk: 'u142', held: false, cover: null })
+  })
+  it('3. (pin, today\'s too) a move unsaved, the editor open, the badge: the Tracker\'s question; Discard them → the member view, the editor closed, the move gone', async () => {
+    const id = await editorWithMove()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the premise').toEqual({ editor: true, dirty: true })
+    await badge()
+    await asked()
+    await press($('#dlgAlt'), 'Discard them')
+    await vi.waitFor(() => expect(isAdmin(), 'the member view').toBe(false), { timeout: 5000, interval: 10 })
+    await trkSettled()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty, kept: !!C.byid[id], stored: storedHas('u142', id) }).toEqual({ editor: false, dirty: false, kept: false, stored: false })
+  })
+  it('4. (pin, today\'s too) a move unsaved, the editor open, the badge, Stay: nothing switched, the editor still open, the move still there', async () => {
+    const id = await editorWithMove()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the premise').toEqual({ editor: true, dirty: true })
+    await badge()
+    await asked()
+    await press($('#dlgCancel'), 'Stay')
+    expect({ admin: isAdmin(), editor: !!C.arrangeMode, dirty: !!C.sylDirty, kept: !!C.byid[id] }).toEqual({ admin: true, editor: true, dirty: true, kept: true })
+    await trkDo(() => C.toggleArrange())
+  })
+  it('5. (D2827 B) a move unsaved, the editor open, the badge, Save them: saved in 142\'s record, the member view, the editor closed', async () => {
+    const id = await editorWithMove()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty }, 'the premise').toEqual({ editor: true, dirty: true })
+    await badge()
+    await asked()
+    await press($('#dlgOk'), 'Save them')
+    await vi.waitFor(() => expect(isAdmin(), 'the member view').toBe(false), { timeout: 5000, interval: 10 })
+    await trkSettled()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty, kept: !!C.byid[id], stored: storedHas('u142', id) }).toEqual({ editor: false, dirty: false, kept: true, stored: true })
+  })
+  it('6. (D2827 B) the editor left open, nothing moved, then Inputs: the badge there → the member view, the editor closed (whatever page he is on)', async () => {
+    await app('saber')
+    await goTracker()
+    await trkDo(() => C.toggleArrange())
+    await doing(() => setPage('inputs'))
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty, page: CURPAGE }, 'the premise').toEqual({ editor: true, dirty: false, page: 'inputs' })
+    await badge()
+    expect(isAdmin(), 'the member view').toBe(false)
+    await trkSettled()
+    expect(C.arrangeMode, 'the editor closed').toBeFalsy()
+  })
+  it('7. (pin, today\'s too) the editor open, nothing moved, the saver made to fail: the badge → the Retry note, the admin view still, the editor still open', async () => {
+    await app('saber')
+    await goTracker()
+    await trkDo(() => C.toggleArrange())
+    await OPEN.unsaved!.open()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty, named: named() }, 'the premise').toEqual({ editor: true, dirty: false, named: 'unsaved' })
+    await badge()
+    expect(note()).toBe(`Blocked: ${GUARD_LEADS.retry}, then ${GUARD_ENDINGS.toMember}`)
+    expect({ admin: isAdmin(), editor: !!C.arrangeMode }, 'nothing closed under a refusal').toEqual({ admin: true, editor: true })
+    saver.status = 'idle'
+    await doing(() => {})
+    await trkDo(() => C.toggleArrange())
+  })
+  /* (its first half — the box gone, no event added, the member view — held on the code before KR-6 too; its last line, the
+     editor closed, is D2827 B's and failed there) */
+  it('8. (D2827 B; the order) the editor open with "Add event"\'s name box up, nothing unsaved: the badge → the box gone, no event added, the member view, the editor closed', async () => {
+    await app('saber')
+    await goTracker()
+    await trkDo(() => C.toggleArrange())
+    const n = C.SYL.length
+    await act(async () => {
+      void C.addModule('acad')
+      await vi.waitFor(() => expect(C.dlg, 'the new event\'s name is asked').toBeTruthy(), { timeout: 5000, interval: 5 })
+    })
+    await settle()
+    expect({ editor: !!C.arrangeMode, dirty: !!C.sylDirty, box: !!C.dlg }, 'the premise').toEqual({ editor: true, dirty: false, box: true })
+    await badge()
+    await trkSettled()
+    expect(isAdmin(), 'the member view').toBe(false)
+    expect({ box: C.dlg ?? null, drawn: !!$('#dlgCancel'), events: C.SYL.length, dirty: !!C.sylDirty }, 'the box gone, no event added').toEqual({ box: null, drawn: false, events: n, dirty: false })
+    expect(C.arrangeMode, 'the editor closed').toBeFalsy()
   })
 })
 

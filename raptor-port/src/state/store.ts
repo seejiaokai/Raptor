@@ -51,7 +51,7 @@ import { me, roleOf, isAdmin, mayViewAsMember, maySwitchViewHere, switchRoleInFo
 import { holdNow, setBands, warBand, setHoldRelease, setEnteredByPick, enteredByPick, pickBand, memberViewBand, schedMoveBand, type MoveBand, type HoldKind, type TrkCover } from './typing-hold'
 import { endUndoSession } from '../undo/timeline'
 import { setRole as lwSetRole } from '../leavewar/state/store'
-import { endTrackerSession, trackerSwitchNeeds, trackerSwitchAskAtDoor, trackerStayStanding } from '../tracker/role.js'
+import { endTrackerSession, trackerSwitchNeeds, trackerSwitchAskAtDoor, trackerStayStanding, trackerEndArrange } from '../tracker/role.js'
 import { refuse, closeOpen, checkEntry, rawOnPurpose, type GuardOpts } from './guard'
 import { saveGoing, waitForSave, dropDoorWait, closeThenEnter } from './doorwait'
 import { rebindStorageUnit, storageHeld } from '../tracker/storage.js'
@@ -863,12 +863,18 @@ export const viewSwitchAsks = (): boolean => trackerSwitchNeeds()
    admin view and his home's in the member view — they are entered at once, as his own press (byPick): the Tracker follows
    them and a chart editor open with nothing unsaved closes, as at a pick (his D2654 E3). Left to the check notify() runs,
    that entry was not his press, and the Tracker waited under the member view's cover for the open editor — the state his
-   D2403 says his own switch must not leave. */
+   D2403 says his own switch must not leave. WHERE IT DOES NOT MOVE THEM — his own squadron in view — the Tracker stays where
+   it is, so nothing of that closes the editor: it is closed here, on its own line after the entry's, "Edit chart layout"
+   left as its own Done leaves it, nothing dropped (his D2827 B, step KR-6 — on his own squadron too, as on another). Only
+   here, where the switch has gone through: a Stay or a refusal never reaches this step, so the editor stays open with
+   them; with moves unsaved the Tracker's question (step 4) has already been asked and answered. On the way back to the
+   admin view too (READING D2827: "both ways" is the planner's reading, the KR plan §13 R9). */
 function enterRoleView(): void {
   const iso = todayIso()
   const ownWas = pageUnit('own', iso)
   if (!switchRoleBody()) return
   if (pageUnit('own', iso) !== ownWas) { enterSquadron(UNIT, false, true); markEntryTried() }
+  else trackerEndArrange()
   notify()
 }
 /* THE VIEW SWITCH'S DOOR — the name badge, the ☰ menu's "Switch to the member view" / "Back to the admin view", and the

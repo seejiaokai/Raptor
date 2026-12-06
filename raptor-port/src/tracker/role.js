@@ -168,3 +168,12 @@ let closeOpenFn = null
 export function onTrackerCloseOpen(f) { closeOpenFn = typeof f === 'function' ? f : null }
 /** closes a Tracker window that refuses a door, by its id — or, with none, every one open; a job's question ended first */
 export function trackerCloseOpen(id) { if (!closeOpenFn) return; try { closeOpenFn(id) } catch (_) { /* never stops a door */ } }
+/* …AND "EDIT CHART LAYOUT" LEFT OPEN, AT THE VIEW SWITCH THAT DOES NOT MOVE HIS PAGES (step KR-6 — his D2827 B, 27 Nov 26:
+   it closes at the member-view switch on his own squadron too, as on another, where the Tracker's move closes it, D2654
+   E3). The editor is a mode, not a window (TRK_WINDOWS' `counts: 'no'`), so no door's closer reaches it; state/store.ts
+   enterRoleView calls this once the switch has gone through with his pages where they were. core.js leaves the editor by
+   the very path "✓ Done editing chart" runs, dropping nothing. Never loaded: nothing to close. */
+let endArrangeFn = null
+export function onTrackerEndArrange(f) { endArrangeFn = typeof f === 'function' ? f : null }
+/** leaves "Edit chart layout" if it is open, as its own Done does — nothing saved, nothing dropped */
+export function trackerEndArrange() { if (!endArrangeFn) return; try { endArrangeFn() } catch (_) { /* never stops a door */ } }

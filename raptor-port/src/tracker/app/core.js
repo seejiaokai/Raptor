@@ -16,7 +16,7 @@ import * as FMT from './fileFormat.js';
 import * as FS from './fileStore.js';
 import { normalizeImport as normalizeFile, STUDENT_GUARD_MSG, STUDENT_CHART_MSG, sameDef, remapStudentsSyl } from './fileTransfer.js';
 import { findEvents } from './eventOrder.js';
-import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trackerIsAdmin, onTrackerWindows, onTrackerAsking, onTrackerCloseShown, onTrackerCloseOpen, onTrackerStay } from '../role.js';
+import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trackerIsAdmin, onTrackerWindows, onTrackerAsking, onTrackerCloseShown, onTrackerCloseOpen, onTrackerStay, onTrackerEndArrange } from '../role.js';
 /* Raptor's one edge feel (D899) */
 import { edgePan } from '../../ui/edgescroll';
 import { getPeople, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
@@ -242,6 +242,18 @@ onTrackerCloseOpen(id => {
    waits for it to settle whole and asks its own (role.js trackerSwitchAskAtDoor). While the question is up the box shown
    is that question, or the "not saved" alert its Save raised, which the same answer closes. Only that box: nothing queued. */
 onTrackerStay(() => { if (switchAsking && dlg) dlgClose(_dlgCancelled(dlg)); });
+/* "EDIT CHART LAYOUT" LEFT AT THE VIEW SWITCH ON HIS OWN SQUADRON (step KR-6 — his D2827 B: it closes there as on another,
+   where the Tracker's move ends it, D2654 E3). State/store.ts enterRoleView calls it (through role.js trackerEndArrange)
+   once the switch has gone through and his pages stayed where they were — after the Tracker's question, so moves unsaved
+   were asked about first (D2627 A20). It leaves the editor by toggleArrange's own leaving path, exactly as "✓ Done editing
+   chart" does: nothing saved, cleared or reloaded, a move still unsaved kept and the bar saying so. A press still held on
+   the chart ends first, as the move's follow() ends it — the press never happened — so its lift cannot slip a move past
+   the question the switch already asked or skipped (the builder's reading of "as on another", READING D2827). */
+onTrackerEndArrange(() => {
+  if (!arrangeMode) return;
+  if (cancelGestures()) renderBoard();
+  toggleArrange();
+});
 function endSession() {
   sessionSerial++;
   cancelGestures();
