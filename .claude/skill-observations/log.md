@@ -2720,3 +2720,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The walk script and its brief were written by a first walker, then two rounds of fixes changed what the app stores (a "cleared" mark became a token whose absence means cleared; an old tab's save after clearing became dropped, not kept). The handoff said "expect small fixes on its first run", but every check of the mark would have failed, and a walker might have reported the new design as faults or "fixed" the script to pass. A third fix (an opening stamp) also made the script count a new key as the main link's data.
 **Suggested improvement:** In walk-scripts.md: before a walker runs a script written for an earlier commit, the host diffs the code since that commit and re-reads every assertion that names a stored key or an expected outcome; the brief gets a dated "what changed since this was written" section at its top.
 **Principle:** A test script encodes a design at a moment; any fix after it can turn its passes into false failures, or its failures into false passes. Re-check it against the diff before it runs, not after it fails.
+
+### Observation 1241: Working copies made for helpers and readers are never deleted, so they fill both drives
+
+**Status:** OPEN
+**Date:** 6 Dec 26
+**Session context:** his disk clean-up (C packed, D a mess); numbered past 1240, held on another open branch
+**Skill:** New skill candidate: copy-lifecycle (or a step in the reader-export recipe and the walk scripts)
+**Type:** open-source
+**Phase/Area:** making and ending working copies for helpers, readers and walks
+
+**Issue:** Every reader round, walk and helper made its own full copy of the project (1–19 GB each) and no step ever removed it. By 6 Dec about 75 registered copies and 420 loose folders held roughly 165 GB on C and 700 GB on D, 210 reader copies in one folder alone. The recipes said how to make a copy, never when to delete it, and the copies held a junction to the main checkout's installed tools, which made a naive recursive delete dangerous.
+**Suggested improvement:** Every recipe that makes a copy (the reader export, the build-before-the-change, helper worktrees) ends with its own delete step, run when the job's work is saved: unlink every junction first, then delete, then prune the registration; and a handoff checklist line asks "are this chat's copies gone?". Copies go under one per-job folder so a job's leftovers are one delete.
+**Principle:** Anything a workflow creates in bulk needs a matching, named teardown step in the same recipe; "clean up later" with no owner means never. A teardown that can follow a link out of its folder must remove the links first.
