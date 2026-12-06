@@ -148,8 +148,8 @@ const WHO: Record<string, { who: 'hunter' | 'saber'; at?: () => string }> = {
   /* (on 149, whose men have inputs to open — 150's one man, its first admin, has none) */
   'a master admin on 149': { who: 'saber', at: () => 'u149' },
 }
-const REASONS: Record<string, { id: string; lead: () => string; open: () => Promise<void> }> = {
-  'a window open': { id: 'inputdlg', lead: () => GUARD_LEADS.window, open: async () => { await doing(() => { setPage('viewsched'); setInpEdit(ownInput()) }) } },
+const REASONS: Record<string, { id: string; lead?: () => string; open: () => Promise<void> }> = {
+  'a window open': { id: 'inputdlg', open: async () => { await doing(() => { setPage('viewsched'); setInpEdit(ownInput()) }) } },
   'a change not saved': { id: 'unsaved', lead: () => GUARD_LEADS.retry, open: () => OPEN.unsaved!.open() },
 }
 describe('B5 — the view switch, both ways, both controls: a change not saved refused, a window closed and through (D2403, D2996; KR-3, D2825)', () => {
@@ -166,7 +166,7 @@ describe('B5 — the view switch, both ways, both controls: a change not saved r
             expect(named(), `the premise: ${reason.id} counts`).toBe(reason.id)
             if (!refuses) { await throughBy(control, row(reason.id)); expect(INPEDIT, 'the window closed').toBeNull(); return }
             await refusedBy(control, row(reason.id))
-            expect(note(), 'the ruled words').toBe(`Blocked: ${reason.lead()}, then ${back ? GUARD_ENDINGS.toAdmin : GUARD_ENDINGS.toMember}`)
+            expect(note(), 'the ruled words').toBe(`Blocked: ${reason.lead!()}, then ${back ? GUARD_ENDINGS.toAdmin : GUARD_ENDINGS.toMember}`)
           })
         }
       }

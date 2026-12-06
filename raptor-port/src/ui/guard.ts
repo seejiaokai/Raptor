@@ -373,7 +373,7 @@ export function closeOpen(skip: readonly string[] = []): boolean {
       if (row.counts === 'unsaved' || !row.close) continue
       /* (a close a component hands over is held for as long as its work is open, changed or not — 205's answer: an opened,
          unchanged row closes at a door too — while its open() still counts only what it refused for: useGuardOpen's
-         `counts`, until KR-5) */
+         `counts`, until G1-1 is built (KR-5 Part B)) */
       if (row.open() || (row.handed && CLOSERS.has(id))) flushSync(() => row.close!())
     }
     return skip.includes('lwsheet') ? true : closeWarAll(flushSync)
@@ -383,14 +383,15 @@ export function closeOpen(skip: readonly string[] = []): boolean {
 /* TYPED WORK THAT LIVES INSIDE A COMPONENT (Admin's rows and forms — no module flag exists; K1b's reports): the id counts
    while `on`, and React's own unmount is the leave, so no way out can miss it.
    …AND WHAT THE NOTE MUST SAY OF IT (K3 — the third argument, `say`): a short value the reporting component hands over with
-   its report, kept beside the count and cleared with it, read by the note's words only (guardLead, below). Exactly two
-   components hand one over, each the only place the fact lives: the holiday form ('new' | 'changed' | 'noleave' — a new one
-   refused because no leave period covers it and kept waiting) and "Every <weekday>" (the window's own title, "Every
-   Tuesday"). Never read from the page's markup. */
+   its report, kept beside the count and cleared with it. Exactly two components hand one over, each the only place the
+   fact lives: the holiday form ('new' | 'changed' | 'noleave' — a new one refused because no leave period covers it and
+   kept waiting) and "Every <weekday>" (the window's own title, "Every Tuesday"). Never read from the page's markup. The
+   note's words read it until KR-5 took their leads out (only the Retry note is left); the app reads it nowhere now —
+   kept for G1-1 (KR-5 brief, Part B). */
 const WORK = new Map<GuardRowId, number>()
 const SAYS = new Map<GuardRowId, string>()
 export const workOn = (id: GuardRowId): boolean => (WORK.get(id) ?? 0) > 0
-/** what the component reporting `id` said of it, while it counts */
+/** what the component reporting `id` said of it, while it counts — kept for G1-1 (KR-5 brief, Part B) */
 export const workSay = (id: GuardRowId): string | undefined => (workOn(id) ? SAYS.get(id) : undefined)
 export function useGuardWork(id: GuardRowId, on: boolean, say?: string): void {
   useEffect(() => {
@@ -405,17 +406,19 @@ export function useGuardWork(id: GuardRowId, on: boolean, say?: string): void {
    "Add a person" and Give access on Users, and for "+ New squadron", a squadron's row and a place's row on Squadrons, each
    only while its section is not the one showing. The section is the Admin page's own state, which hands each list only
    `shown` (in sight: chosen, and on a phone drilled in), so the list reports it here, in the family of useGuardWork —
-   kept while it is mounted, gone with it. Read by the note's words only. */
+   kept while it is mounted, gone with it. The note's words read it until KR-5 took the leads naming a section out; the
+   app reads it nowhere now — kept for G1-1 (KR-5 brief, Part B). */
 const SECTIONS = new Map<string, boolean>()
+// kept for G1-1 (KR-5 brief, Part B)
 export function useGuardSection(id: 'users' | 'squadrons', shown: boolean): void {
   useEffect(() => {
     SECTIONS.set(id, shown)
     return () => { SECTIONS.delete(id) }
   }, [id, shown])
 }
-/** Admin → Users is mounted and not the section in sight */
+/** Admin → Users is mounted and not the section in sight — kept for G1-1 (KR-5 brief, Part B) */
 export const usersOutOfSight = (): boolean => SECTIONS.get('users') === false
-/** Admin → Squadrons is mounted and not the section in sight (D2814) */
+/** Admin → Squadrons is mounted and not the section in sight (D2814) — kept for G1-1 (KR-5 brief, Part B) */
 export const squadronsOutOfSight = (): boolean => SECTIONS.get('squadrons') === false
 
 /* THE CLOSER OF A 'closes' WINDOW WHOSE STATE IS ITS COMPONENT'S OWN (the SANS day — ui/SansCal.tsx's dayIso): handed
@@ -438,7 +441,8 @@ export function useGuardCloses(id: GuardRowId, on: boolean, close: () => void): 
    refuses: until each door was converted (KR-3, KR-4) a row kept refusing for exactly what it refused for before, so an
    Admin row opened and left unchanged still counts nothing (D2598); its close is held all the while it is open, changed or
    not (205's answer: an opened row is closed at a door). Since KR-4 no door refuses for it, and `counts` feeds only the
-   test set-ups' second check (nothing opens behind a refusal). KR-5 drops `counts`, and with it the two hooks above. */
+   test set-ups' second check (nothing opens behind a refusal). `counts`, and with it the two hooks above, stay until G1-1
+   is built (KR-5 Part B). */
 export function useGuardOpen(id: GuardRowId, open: boolean, close: () => void, counts: boolean = open): void {
   useGuardWork(id, counts)
   useGuardCloses(id, open, close)
@@ -447,33 +451,11 @@ export function useGuardOpen(id: GuardRowId, open: boolean, close: () => void, c
 /* WHAT THE NOTE SAYS (K3 — the plan §4.6; the words table of docs/superpowers/briefs/2026-11-26-msq-s1-k3-brief.md, which
    replaces §4.6's "Status" column). "Blocked: " + a lead + ", then " + an ending. EVERY WORD BELOW IS HIS RULING'S OR WAS
    SHOWN TO HIM ON A DRAWING (lesson 32: nothing a builder supposes passes as his rule) — a lead or ending he has not seen is
-   never drafted here: a state with no words of its own takes the plain lead, and is listed in the step's report under
-   "Words owed". The tests read every lead and ending from these two tables, so a change of words moves no test. */
+   never drafted here. Since his D2825 (step KR) every door refuses for one row only, the change not saved, so one lead is
+   left — the Retry note's (D2594, D2627 A13); the leads of the windows and rows that refused before, and the words naming a
+   page or a section out of sight, went in KR-5 (the plan docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md §4).
+   The tests read every lead and ending from these two tables, so a change of words moves no test. */
 export const GUARD_LEADS = {
-  window: 'close the open window',                                           // D2996
-  windowOnLeaveWar: 'close the open window on the Leave War',                // D2627 A7
-  windowOnTracker: 'close the open window on the Tracker',                   // D2627 A7
-  windowOnTrackerInfo: 'close the open window on the Tracker’s Info tab',    // D2813
-  row: 'save or cancel the open row',                                        // D2627 A6
-  rowOnUsers: 'save or cancel the open row on Users',                        // D2627 A6
-  rowOnSquadrons: 'save or cancel the open row on Squadrons',                // D2814
-  giveAccess: 'finish or cancel giving access',                              // D2627 A6
-  giveAccessOnUsers: 'finish or cancel giving access on Users',              // D2814
-  newSquadron: 'save or cancel the new squadron',                            // D2627 A6
-  newSquadronOnSquadrons: 'save or cancel the new squadron on Squadrons',    // D2814
-  addPerson: 'add or cancel the new person',                                 // D2655 D1, seen again (D2729)
-  addPersonOnUsers: 'add or cancel the new person on Users',                 // D2814
-  newQual: 'add or clear the new qualification',                             // D2729 Q2
-  holidayNew: 'save or cancel the new holiday',                              // D2729 (the section page, group 4)
-  holidayChanged: 'save or cancel the changed holiday',                      // D2729
-  holidayNoLeave: 'cancel the new holiday, or create its leave period',      // D2729
-  /* the open window's own weekday, in the curly quote marks — "Every Monday", "Every Tuesday" … (D2729) */
-  everyWeekday: (title: string): string => `save or cancel “${title}”`,
-  sheetHolidays: 'add or cancel the sheet’s holidays',                       // D2729
-  inputsSettings: 'save or cancel Inputs calendar settings',                 // D2729 Q3
-  inputsSettingsUnderCal: 'close the Calendar, save or cancel Inputs calendar settings',   // D2729 Q3
-  sansSettings: 'save or cancel SANS calendar settings',                     // D2741 (card 9)
-  sansSettingsUnderCal: 'close the Calendar, save or cancel SANS calendar settings',       // D2741 (card 9)
   retry: 'press Retry to save your changes',                                 // D2627 A13
 } as const
 export type GuardLeadKey = keyof typeof GUARD_LEADS
@@ -487,56 +469,11 @@ export const GUARD_ENDINGS = {
   bell: 'press the bell again.',                                             // D2627 A8
   undo: 'press Undo again.',                                                 // D2729 (the section page, group 5)
 } as const
-/* THE UNDO ENDING TAKES ONLY THE LEADS THAT ADD NO UNDO STEP (§4.6; the second words review's gap 2a): "save or cancel the
-   open row, then press Undo again" is untrue if he saves — the save is the newest step, and Undo then takes back the save,
-   not what he pressed Undo for. So with this ending a row's or a form's lead offers its Cancel half alone — each its
-   ruled lead with "save or" / "add or" / "finish or" taken off (the sections' words review, kept; "cancel the new
-   holiday" drawn on the section page, group 5 — D2729). "close the open window" and the Retry lead join as they are: a
-   window closed and a Retry landed add no step (a Retry re-sends the change already made — ui/savestatus-source.ts
-   retrySaves). A lead with no Cancel half shown to him takes the plain lead for its kind, and is listed in the K8 report
-   for a fresh Fable and his look (guardUndoLead below). */
-export const GUARD_UNDO_LEADS = {
-  row: 'cancel the open row',                                                // the words review (kept)
-  giveAccess: 'cancel giving access',                                        // the words review (kept)
-  newSquadron: 'cancel the new squadron',                                    // the words review (kept)
-  addPerson: 'cancel the new person',                                        // the words review (kept)
-  holidayNew: 'cancel the new holiday',                                      // D2729 (group 5's phone drawing)
-} as const
 export type GuardDoor = keyof typeof GUARD_ENDINGS
 
-/* THE CONTROLS EACH LEAD NAMES — beside the words, by the selectors the app already has (no new mark on any component):
-   on a phone the note never stands over a control its words point to (§4.6's first paragraph; ui/toast.ts placeNote).
-   "close the open window" names the window's ✕, which ui/toast.ts NOTE_X already keeps the note off at every place; a
-   window on a page out of sight names nothing on screen */
-const T = (id: string) => `[data-testid="${id}"]`
-const ROW_NAMES: Partial<Record<GuardRowId, string>> = {
-  userrow: '#accEdSave, #accEdCancel',
-  archrow: '#accArSave, #accArCancel',
-  sqnmove: '#sqMoveSave, #sqMoveCancel',
-  placeedit: '#plSave, #plCancel',
-}
-/* (a lead naming the section — D2814 — names the same controls as the plain lead of its state, as "…the open row on Users"
-   does through ROW_NAMES: never the section's own button) */
-const LEAD_NAMES: Record<Exclude<GuardLeadKey, 'row' | 'rowOnUsers' | 'rowOnSquadrons'>, string> = {
-  window: '', windowOnLeaveWar: '', windowOnTracker: '', windowOnTrackerInfo: '',
-  giveAccess: '#apvGo, #apvCancel',
-  giveAccessOnUsers: '#apvGo, #apvCancel',
-  newSquadron: '#sqNewSave, #sqNewCancel',
-  newSquadronOnSquadrons: '#sqNewSave, #sqNewCancel',
-  addPerson: '#accAdd, #accAddCancel',
-  addPersonOnUsers: '#accAdd, #accAddCancel',
-  newQual: '#qAddQualBtn',
-  holidayNew: `${T('hol-save')}, ${T('hol-save-more')}, ${T('hol-cancel')}`,
-  holidayChanged: `${T('hol-save')}, ${T('hol-cancel')}`,
-  /* "create its leave period": the waiting form's "Create the 2028 leave period" (or, for a run inside a year,
-     "Add a leave period for …") */
-  holidayNoLeave: `${T('hol-cancel')}, ${T('hol-wait-create')}, ${T('hol-wait-period')}`,
-  everyWeekday: `${T('every-save')}, ${T('every-cancel')}`,
-  sheetHolidays: `${T('hol-pv-add')}, ${T('hol-pv-cancel')}`,
-  inputsSettings: `${T('iset-save')}, ${T('iset-cancel')}`,
-  inputsSettingsUnderCal: `${T('win-days-x')}, ${T('iset-save')}, ${T('iset-cancel')}`,
-  sansSettings: `${T('sset-save')}, ${T('sset-cancel')}`,
-  sansSettingsUnderCal: `${T('win-days-x')}, ${T('sset-save')}, ${T('sset-cancel')}`,
+/* THE CONTROLS THE LEAD NAMES — beside the words, by the selector the app already has (no new mark on any component): on a
+   phone the note never stands over the Retry its words point to (§4.6's first paragraph; ui/toast.ts placeNote) */
+const LEAD_NAMES: Record<GuardLeadKey, string> = {
   retry: '.savestat.failed button',
 }
 
@@ -544,92 +481,18 @@ const LEAD_NAMES: Record<Exclude<GuardLeadKey, 'row' | 'rowOnUsers' | 'rowOnSqua
    the guard's: the windows' shell lays every window across the screen on a phone (ui/floatwin.ts phoneLayout — the
    stylesheet's 22-float-windows.css `@media (max-width:620px)`), and the Calendar's month then fills it; the settings window
    is under it when the Calendar was brought forward after it (ui/winorder.ts — the order of the windows up). On a desktop,
-   where both stand in sight, never. */
+   where both stand in sight, never. Its words went in KR-5 — kept for G1-1 (KR-5 brief, Part B). */
 export const calendarOver = (id: 'inputsset' | 'sansset'): boolean => phoneLayout() && winUp('days') && winAbove('days', id)
-/* A TRACKER WINDOW BEHIND THE PHONE'S FLOW CHART TAB (his D2654 E4 — the bridge's `behind: 'info'`, K1c). Carried to the
-   words: such a window takes his "…on the Tracker’s Info tab" (D2813, his answer to question 19) */
+/* A TRACKER WINDOW BEHIND THE PHONE'S FLOW CHART TAB (his D2654 E4 — the bridge's `behind: 'info'`, K1c). Its words
+   ("…on the Tracker’s Info tab", D2813) went in KR-5 — kept for G1-1 (KR-5 brief, Part B). */
 export const trackerBehindInfo = (): boolean =>
   trackerWindowsOpen().some(w => w.counts === 'window' && w.behind === 'info' && !(w.id === 'dlg' && trackerAsking()))
 
-/** what the words read beyond the row — each live by default, handed in by a test to name a state directly */
-export type GuardWordsAt = {
-  /** the page shown (state/view.ts CURPAGE) */
-  page?: string
-  /** what the reporting component said of the row (workSay) */
-  say?: string
-  /** the settings window lies under the Calendar (calendarOver) */
-  underCal?: boolean
-  /** Admin → Users is not the section shown (usersOutOfSight — the Users list's own report of its `shown`) */
-  usersOut?: boolean
-  /** Admin → Squadrons is not the section shown (squadronsOutOfSight — the Squadrons list's own report of its `shown`) */
-  squadronsOut?: boolean
-  /** a Tracker window behind the phone's Flow chart tab (trackerBehindInfo) */
-  trkBehindInfo?: boolean
-}
-const live = (row: GuardRow, at: GuardWordsAt): Required<Omit<GuardWordsAt, 'say'>> & { say?: string } => ({
-  page: at.page ?? CURPAGE,
-  say: 'say' in at ? at.say : workSay(row.id),
-  underCal: at.underCal ?? ((row.id === 'inputsset' || row.id === 'sansset') && calendarOver(row.id)),
-  usersOut: at.usersOut ?? ((row.id === 'userrow' || row.id === 'archrow' || row.id === 'addperson' || row.id === 'giveaccess') && usersOutOfSight()),
-  squadronsOut: at.squadronsOut ?? ((row.id === 'newsqn' || row.id === 'sqnmove' || row.id === 'placeedit') && squadronsOutOfSight()),
-  trkBehindInfo: at.trkBehindInfo ?? (row.id === 'trk' && trackerBehindInfo()),
-})
-/** which lead a refusing row takes, and the words of it */
-export function guardLead(row: GuardRow, at: GuardWordsAt = {}): { key: GuardLeadKey; words: string; names: string } {
-  const c = live(row, at)
-  const k = (key: GuardLeadKey, words: string = GUARD_LEADS[key] as string, names?: string) =>
-    ({ key, words, names: names ?? ROW_NAMES[row.id] ?? (key === 'row' || key === 'rowOnUsers' || key === 'rowOnSquadrons' ? '' : LEAD_NAMES[key]) })
-  switch (row.id) {
-    case 'unsaved': return k('retry')
-    case 'userrow': case 'archrow': return k(c.usersOut ? 'rowOnUsers' : 'row')
-    /* Admin's unfinished work with its section not the one showing names the section (D2814); in sight, the plain lead.
-       A place's own row takes the open row's words — the words review's reading 1 (a place's row is a row of the
-       Squadrons section), not his rule */
-    case 'sqnmove': case 'placeedit': return k(c.squadronsOut ? 'rowOnSquadrons' : 'row')
-    case 'giveaccess': return k(c.usersOut ? 'giveAccessOnUsers' : 'giveAccess')
-    case 'newsqn': return k(c.squadronsOut ? 'newSquadronOnSquadrons' : 'newSquadron')
-    case 'addperson': return k(c.usersOut ? 'addPersonOnUsers' : 'addPerson')
-    case 'qualsnew': return k('newQual')
-    case 'holiday': return k(c.say === 'noleave' ? 'holidayNoLeave' : c.say === 'changed' ? 'holidayChanged' : 'holidayNew')
-    /* (the window's own title, as it reports it; "Every Monday" — its first ruled words — only if none was handed over) */
-    case 'everywd': return k('everyWeekday', GUARD_LEADS.everyWeekday(c.say || 'Every Monday'))
-    case 'holimport': return k('sheetHolidays')
-    case 'inputsset': return k(c.underCal ? 'inputsSettingsUnderCal' : 'inputsSettings')
-    case 'sansset': return k(c.underCal ? 'sansSettingsUnderCal' : 'sansSettings')
-    /* the Tracker's unsaved-edits question is drawn over whatever page he is on — in sight wherever he is: never "on the
-       Tracker" (its being called a window is question 21 to him) */
-    case 'trkask': return k('window')
-  }
-  /* a window on a page out of sight (D2627 A7 — §3.3: exactly when the row's page is not the page shown); a Tracker window
-     behind its Flow chart tab takes the Info tab's words (D2813) — on another page too, where both are true: they still
-     name the Tracker (the orchestrator's reading of D2813, and the words review's, not his rule) */
-  if (row.id === 'lwsheet' && row.where !== c.page) return k('windowOnLeaveWar')
-  if (row.id === 'trk' && c.trkBehindInfo) return k('windowOnTrackerInfo')
-  if (row.id === 'trk' && row.where !== c.page) return k('windowOnTracker')
-  /* any other row on a page out of sight has no words of its own: the plain lead (listed under "Words owed") */
-  return k(row.counts === 'row' ? 'row' : 'window')
-}
-/** the lead an Undo's refusal takes: only a lead that adds no Undo step (GUARD_UNDO_LEADS above). By the lead the row
- *  takes for any other press:
- *  - the window's and the Retry lead: as they are;
- *  - a row or a form with its Cancel half shown to him: that half — "…on Users" / "…on Squadrons" (D2814) dropped, since
- *    no Cancel half naming the section was shown (listed);
- *  - "cancel the new holiday, or create its leave period": its Cancel half, the new holiday's shown words (READING D2814, the agent's
- *    reading — creating the leave period would add a step);
- *  - any other: the plain lead for its kind, a window's "close the open window" (closing it adds no step) — listed; the
- *    new qualification, the one row lead with neither a Cancel half nor a window, keeps its own words (listed) */
-export function guardUndoLead(row: GuardRow, at: GuardWordsAt = {}): { key: GuardLeadKey | keyof typeof GUARD_UNDO_LEADS; words: string; names: string } {
-  const l = guardLead(row, at)
-  const u = (key: keyof typeof GUARD_UNDO_LEADS) => ({ key, words: GUARD_UNDO_LEADS[key] as string, names: l.names })
-  switch (l.key) {
-    case 'window': case 'retry': case 'newQual': return l
-    case 'row': case 'rowOnUsers': case 'rowOnSquadrons': return u('row')
-    case 'giveAccess': case 'giveAccessOnUsers': return u('giveAccess')
-    case 'newSquadron': case 'newSquadronOnSquadrons': return u('newSquadron')
-    case 'addPerson': case 'addPersonOnUsers': return u('addPerson')
-    case 'holidayNew': case 'holidayNoLeave': return u('holidayNew')
-    default: return { key: 'window', words: GUARD_LEADS.window, names: l.names }
-  }
+/** the lead a refusal takes, and the controls its words name: since his D2825 only the change not saved refuses, so every
+ *  refusal's lead is the Retry note's (D2594) — for any door, an Undo's too (a Retry re-sends the change already made, so
+ *  it adds no Undo step — ui/savestatus-source.ts retrySaves) */
+export function guardLead(_row: GuardRow): { key: GuardLeadKey; words: string; names: string } {
+  return { key: 'retry', words: GUARD_LEADS.retry, names: LEAD_NAMES.retry }
 }
 /** the ending for a door — null for a door with no ruled ending yet (a card, the page door, a Redo: the K8 report) */
 export function guardEnding(door: string, to: string): string | null {
@@ -644,12 +507,12 @@ export function guardEnding(door: string, to: string): string | null {
   }
 }
 /** the whole note: "Blocked: <lead>, then <ending>" — null where the door has no ending of his yet */
-/*  (the reason is the row's own — `unsaved` is the Retry row — so the row decides the lead; the reason is taken as the seam
-    hands it over, the plan's shape. The Undo's ending takes its own leads — guardUndoLead) */
-export function guardWords(_reason: GuardRefusal['reason'], row: GuardRow, door: string, to: string, at: GuardWordsAt = {}): string | null {
+/*  (the reason and the row are taken as the seam hands them over, the plan's shape — `unsaved`, the only reason since
+    KR-5) */
+export function guardWords(_reason: string, row: GuardRow, door: string, to: string): string | null {
   const end = guardEnding(door, to)
   if (!end) return null
-  return `Blocked: ${(door === 'undo' ? guardUndoLead(row, at) : guardLead(row, at)).words}, then ${end}`
+  return `Blocked: ${guardLead(row).words}, then ${end}`
 }
 /** a row of the table by its id (the note's way from the seam's refusal back to the row) */
 export const guardRow = (id: string): GuardRow | undefined => BY_ID.get(id as GuardRowId)

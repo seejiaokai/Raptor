@@ -14,9 +14,10 @@
    in — §4.1's two uses), and the bell line pressed. One door's opts travel with its press the whole way: to the bell's
    entry, the page door, the landing's second ask and the checker (§4.5, §3.4). */
 export type GuardOpts = { from?: 'bar' | 'drawer' | 'board'; skip?: string[]; line?: string }
-/* what refuses: the kind of thing open (a window, a row being edited, a change not saved), the row's id and the page the
-   thing is drawn on ('any' for one drawn over every page) — the note's words are made from these (K3) */
-export type GuardRefusal = { reason: 'window' | 'row' | 'unsaved'; id: string; where: string }
+/* what refuses: the kind of thing open, the row's id and the page the thing is drawn on ('any' for one drawn over every
+   page) — the note's words are made from these (K3). Since his D2825 (step KR) the one kind is a change not saved (D2594);
+   the window and the row being edited, which refused before, went from here in KR-5 */
+export type GuardRefusal = { reason: 'unsaved'; id: string; where: string }
 type Ask = (door: string, to: string, opts: GuardOpts) => GuardRefusal | null
 type Say = (r: GuardRefusal, door: string, to: string, opts: GuardOpts) => void
 
@@ -84,7 +85,7 @@ export function closeShown(): void { closer?.() }
    (the window it was pressed in). True once all is closed; false where the Leave War's sheets could not all be closed (a
    fault, never a wait): the door then does not enter. ui/guard.ts installs the answer; with nothing installed nothing is
    open, so it is true. Every door calls it since step KR-4 (the pick and the switch since KR-3); closeShown() above has
-   no caller in the app any more — KR-5 removes what is unused. */
+   no caller in the app any more — it stays until G1-1 is built (KR-5 Part B). */
 let closerAll: ((skip: readonly string[]) => boolean) | null = null
 export function setGuardCloseOpen(fn: ((skip: readonly string[]) => boolean) | null): void { closerAll = fn }
 export function closeOpen(skip: readonly string[] = []): boolean { return closerAll ? closerAll(skip) : true }

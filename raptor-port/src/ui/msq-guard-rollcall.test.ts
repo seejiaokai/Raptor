@@ -952,7 +952,8 @@ describe('R6 — the checker fires', () => {
   let open: string[] = []
   const fakeAsk = (_door: string, _to: string, opts: GuardOpts): GuardRefusal | null => {
     const left = open.filter(id => !(opts.skip ?? []).includes(id))
-    return left.length ? { reason: 'window', id: left[0]!, where: 'any' } : null
+    /* (the one reason a refusal carries since KR-5 — the stand-in names the open row as its id all the same) */
+    return left.length ? { reason: 'unsaved', id: left[0]!, where: 'any' } : null
   }
   let c: Checker
   const turn = async () => { await Promise.resolve(); await Promise.resolve() }
