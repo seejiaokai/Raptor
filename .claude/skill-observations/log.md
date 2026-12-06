@@ -2668,3 +2668,55 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The builder wrote the failing tests for the reported case and its neighbours, then the tie-break, and every test passed. A blind reader ran the old and new rules side by side over 200,000 made-up inputs and counted both directions: about 1,200 put right, about 10 newly wrong — a class (a line added at the end that resembles the removed one) that the new rule's likeness preference reached beyond the ruling's scope. The same read found the new memoised recursion overflowed the stack on long inputs.
 **Suggested improvement:** In the skill's section on changing behaviour that already decides many cases, add: when a rule replaces or extends a heuristic, run old and new side by side over a generated corpus and report both counts — cases fixed and cases NEWLY WRONG — and treat any newly-wrong case as a finding to explain or fix; also run one input far larger than real use to catch recursion and quadratic cost.
 **Principle:** A heuristic change is judged by what it breaks as well as what it fixes; targeted tests only show the second, so diff old against new over many inputs and count the regressions.
+
+### Observation 1231: A vendor's "skip the build" step can still spend the quota it was meant to save
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 292, [PAGES-FOLLOWS-MAIN] — his D3355 "Vercel builds main only", first built as the ignore-build step skipping every branch (numbered past 1230, the highest on any open branch)
+**Skill:** New skill candidate: deploy-quota changes
+**Type:** open-source
+**Phase/Area:** building a change whose purpose is to save a hosting allowance
+
+**Issue:** The plan named Vercel's ignore-build step as the way to stop branch builds using the daily deployment allowance. Only a check of Vercel's own documentation, made because the pull request showed "rate limited", found that a cancelled build "still counts towards your deployment quotas"; the project file's `git.deploymentEnabled` was the setting that creates no deployment at all. Proved live: the next branch push made no deployment.
+**Suggested improvement:** Before building a change whose purpose is a quota or cost saving, read the vendor's own page on what counts against that quota, and prove the saving live (the next push shows no deployment) rather than by the script's exit code.
+**Principle:** A mechanism that prevents the visible effect (no build ran) may not prevent the counted event (a deployment was created); check what the meter counts, not what the screen shows.
+
+### Observation 1235: A build guard that greps a build setting proves the setting, not the code
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 293, [PAGES-FOLLOWS-MAIN]'s code reads (numbered past 1234 on the multi-squadron branches)
+**Skill:** New skill candidate: release-guards
+**Type:** open-source
+**Phase/Area:** guards a workflow runs before publishing a build
+
+**Issue:** The preview workflow refused a build unless its bundle held the text of the build variable that turns the safety code on. The bundler writes every such variable into the bundle wherever the whole environment object is used, so the guard passed even with the safety code missing. Two blind code readers found it; no test had caught it because the test only checked the guard's text was present.
+**Suggested improvement:** A guard that a piece of code made it into a build checks for words only that code carries (an error message it alone throws), in the very file the page loads, and its test builds once without the code and expects a refusal.
+**Principle:** Check for the behaviour's own fingerprint, never for the switch that should have enabled it; a guard's test must include the case it exists to refuse.
+
+### Observation 1236: A file outside the app folder read from the main checkout, not the worktree
+
+**Status:** OPEN
+**Date:** 2026-12-06
+**Session context:** Chat 295, building D3367 in the GitHub preview workflow from a worktree (number checked past every open branch's log: highest 1235)
+**Skill:** New skill candidate: worktree-paths
+**Type:** open-source
+**Phase/Area:** Reading files by absolute path while working in a git worktree
+
+**Issue:** Working in a worktree under `.claude/worktrees/<name>/`, the first read of the CI workflow file was typed from the repository's main folder path (`<repo>/.github/workflows/pages.yml`) instead of the worktree's. The main folder stood on another branch, so the file read was an older version without the code under change; it was noticed only because its line count did not match an earlier `wc -l` run from the worktree. Files inside the app folder were read correctly because their paths came from shell output already rooted at the worktree; the workflow file, at the repository root, was typed by hand.
+**Suggested improvement:** When a session runs in a worktree, build every absolute path from the worktree root shown in the environment note (or a `git rev-parse --show-toplevel` from the worktree), never from the repository's own folder name; before editing, compare a file's line count with one taken from the worktree.
+**Principle:** In a worktree, the repository's main folder is a different branch's copy; a hand-typed absolute path to the repo root silently reads the wrong version.
+
+### Observation 1239: A walk script written before later fixes checks a design the app no longer has
+
+**Status:** OPEN
+**Date:** 6 Dec 26
+**Session context:** Chat 296, [PAGES-FOLLOWS-MAIN] walk round 5 (numbered past 1238, the highest on any open branch)
+**Skill:** New skill candidate: walk-script upkeep (raptor-port/docs/walk-scripts.md)
+**Type:** open-source
+**Phase/Area:** handing a pre-written walk script to a walker after more fixes landed
+
+**Issue:** The walk script and its brief were written by a first walker, then two rounds of fixes changed what the app stores (a "cleared" mark became a token whose absence means cleared; an old tab's save after clearing became dropped, not kept). The handoff said "expect small fixes on its first run", but every check of the mark would have failed, and a walker might have reported the new design as faults or "fixed" the script to pass. A third fix (an opening stamp) also made the script count a new key as the main link's data.
+**Suggested improvement:** In walk-scripts.md: before a walker runs a script written for an earlier commit, the host diffs the code since that commit and re-reads every assertion that names a stored key or an expected outcome; the brief gets a dated "what changed since this was written" section at its top.
+**Principle:** A test script encodes a design at a moment; any fix after it can turn its passes into false failures, or its failures into false passes. Re-check it against the diff before it runs, not after it fails.

@@ -1,0 +1,74 @@
+[
+ {
+  "run": "chromium-desk",
+  "step": "5b set-up: M, P1, P2, P5 each hold data and a documents database",
+  "pass": true,
+  "detail": "keys M 367→367, P1 367→367, P2 367→367, P5 367→367 · databases [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\",\"space:pr-9:raptor-docs\"] → [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\",\"space:pr-9:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5b (a) P5's folder all 404: P5's keys and database KEPT",
+  "pass": true,
+  "detail": "keys M 367→367, P1 367→367, P2 367→367, P5 367→367 · databases [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\",\"space:pr-9:raptor-docs\"] → [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\",\"space:pr-9:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5b (b) P5 serves closed.txt \"pull request closed\": P5's keys and database REMOVED; M, P1, P2 untouched",
+  "pass": true,
+  "detail": "keys M 367→367, P1 367→367, P2 367→367, P5 367→0 · databases [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\",\"space:pr-9:raptor-docs\"] → [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-9:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5b (c) P2 serves closed.txt \"closed\": P2 KEPT",
+  "pass": true,
+  "detail": "keys M 367→367, P1 367→367, P2 367→367, P5 0→0 · databases [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-9:raptor-docs\"] → [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-9:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5b (d) P2's closed.txt answers a 301 to a URL serving the right note: P2 KEPT",
+  "pass": true,
+  "detail": "keys M 367→367, P1 367→367, P2 367→367, P5 0→0 · databases [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-9:raptor-docs\"] → [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-9:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5b (e) set-up: P5 seeded again through the app",
+  "pass": true,
+  "detail": "keys M 367→367, P1 367→367, P2 367→367, P5 0→367 · databases [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-9:raptor-docs\"] → [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\",\"space:pr-9:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5b (e) P5 reopened (folder whole, no closed.txt): P5 KEPT, others untouched",
+  "pass": true,
+  "detail": "keys M 367→367, P1 367→367, P2 367→367, P5 367→367 · databases [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\",\"space:pr-9:raptor-docs\"] → [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\",\"space:pr-9:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5c (f) P5 removed within the 15 s while P9 request hangs",
+  "pass": true,
+  "detail": "P5 keys 367→0, first seen gone at 4.4 s after P1 opened; the server received 1 hanging closed.txt request(s) for P9 · databases [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-9:raptor-docs\"]"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5c (f) P9 kept, M/P1/P2 untouched",
+  "pass": true,
+  "detail": "keys M 367→367, P1 367→367, P2 367→367, P5 367→0 · databases [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-5:raptor-docs\",\"space:pr-9:raptor-docs\"] → [\"raptor-docs\",\"space:pr-1:raptor-docs\",\"space:pr-2:raptor-docs\",\"space:pr-9:raptor-docs\"] · P9 367→367"
+ },
+ {
+  "run": "chromium-desk",
+  "step": "5c (f) no page error",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "no page error or failed download in the whole run",
+  "pass": true,
+  "detail": ""
+ },
+ {
+  "run": "chromium-desk",
+  "step": "RECORD cancelled closed-preview checks (a tab moved away) — not counted",
+  "pass": null,
+  "detail": "1"
+ }
+]

@@ -1,0 +1,260 @@
+# THE GITHUB LINK AND EACH JOB'S PREVIEW LINK — his D3353, D3355, D3356 (5 Dec 26), [PAGES-FOLLOWS-MAIN].
+#
+# GitHub Pages serves the `gh-pages` branch (Settings → Pages: "Deploy from a branch", gh-pages, the root):
+#   - https://seejiaokai.github.io/Raptor/            the main GitHub link: `main`, rebuilt after every merge whose own
+#                                                       checks (deploy.yml, "Deploy to GitHub Pages") passed;
+#   - https://seejiaokai.github.io/Raptor/pr/<number>/ one preview link per open pull request, rebuilt on each push to
+#                                                       it, removed when it closes — each keeping its own saved data on
+#                                                       the phone (VITE_DATA_SPACE, src/storage/dataspace.ts) until
+#                                                       another preview is opened there, which clears it (D3367).
+# Vercel builds `main` only (D3355: vercel.json's git.deploymentEnabled, and raptor-port/scripts/vercel-ignore.mjs as the
+# backstop). Every link a chat sends him for a look is one of these (D3356). raptor-port/scripts/pages-publish.mjs does
+# the publishing — each run touches only its own place on the branch, so a preview never wipes the main link or another
+# preview. A chat never pushes gh-pages by hand any more.
+#
+# A preview is built as soon as the pull request's code builds — it does not wait for the tests, so he can look while
+# they run; the link is sent to him only once the job is ready for his look (shipping rule). It is built from GitHub's
+# trial merge of the pull request into `main` (what goes live on his "merge live"), so a branch that has not brought
+# `main` in still gets the separate-data code — and the build is refused if that code is not in it (Fable's scenario
+# 18, chat 292). A pull request whose change is notes only has its preview taken down (nothing of the app to look at,
+# and one left from an earlier push would show app changes it no longer holds — Fable's scenario 17). The main link
+# waits for main's own checks and publishes main's newest commit when it is the checked one or only notes came after
+# it (a notes-only merge starts no checks, so it must not strand an app merge — chat 293's code reads); a late re-run of
+# an older check never puts an older build back (Fable's scenario 16), and a rebuild by hand publishes only a commit
+# whose checks passed (raptor-port/scripts/pages-publish.mjs mainLinkGo, tested).
+name: GitHub link and previews
+
+on:
+  workflow_run:
+    workflows: ['Deploy to GitHub Pages']
+    types: [completed]
+    branches: [main]
+  # no path filter: the closing event must always run, and a push that leaves only notes takes the preview down
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  # rebuild the main link by hand (Actions → "GitHub link and previews" → Run workflow)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  main-link:
+    name: the main GitHub link
+    if: >-
+      github.event_name == 'workflow_dispatch'
+      || (github.event_name == 'workflow_run'
+          && github.event.workflow_run.conclusion == 'success'
+          && github.event.workflow_run.event == 'push'
+          && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read          # main's newest commit whose checks passed
+    # one at a time; a run queued behind one waiting replaces it — so every run that hears "no" for its own commit asks
+    # again with main's newest checked commit (the step below), and whichever survives publishes the best checked state
+    concurrency:
+      group: ghlink-main
+      cancel-in-progress: false
+    steps:
+      # the decision's own script, from main (the full checkout below is of the commit it picks)
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raptor-port/scripts/pages-publish.mjs
+            /raptor-port/scripts/ci/
+      - name: The commit whose checks passed, or main's newest when only notes came after it
+        id: newest
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || '' }}
+        run: |
+          set -euo pipefail
+          tip=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/commits/main" -q .sha)
+          # mainLinkGo: tested in raptor-port/scripts/pages-publish.test.mjs
+          decide() {
+            cmp='' rt='' tt=''
+            if [ -n "$1" ] && [ "$1" != "$tip" ]; then
+              cmp=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/compare/$1...$tip" || true)
+              # the two commits' whole contents: the same means the same build (notes changed and changed back)
+              # a failed lookup prints GitHub's error text, not nothing: kept only on success (chat 294's second re-read)
+              rt=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/git/commits/$1" -q .tree.sha 2>/dev/null) || rt=''
+              tt=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/git/commits/$tip" -q .tree.sha 2>/dev/null) || tt=''
+            fi
+            printf '%s' "$cmp" | RUN_SHA="$1" TIP_SHA="$tip" RUN_TREE="$rt" TIP_TREE="$tt" node raptor-port/scripts/pages-publish.mjs --main-go
+          }
+          out=$(decide "$SHA")
+          # this run's own commit says no (or a rebuild by hand has none): ask again with the newest main commit whose
+          # own checks passed — never an unchecked one (Astra 3, chat 293); an older check's re-run that replaced a
+          # waiting app merge's run in the queue then still publishes that merge (chat 294's re-read, Opus F3)
+          if ! printf '%s\n' "$out" | grep -qx 'go=true'; then
+            best=$(GH_TOKEN="$TOKEN" gh api "repos/$REPO/actions/workflows/deploy.yml/runs?branch=main&event=push&status=success&per_page=1" -q '.workflow_runs[0].head_sha // ""')
+            if [ -n "$best" ] && [ "$best" != "$SHA" ]; then out=$(decide "$best"); fi
+          fi
+          printf '%s\n' "$out" >> "$GITHUB_OUTPUT"
+      - if: steps.newest.outputs.go == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.newest.outputs.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/raptor-port/docs/img/
+            !/raptor-port/docs/handpass/
+            !/raptor-port/docs/mock/
+            !/raptor-port/scripts/handpass/
+      - if: steps.newest.outputs.go == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: raptor-port/package-lock.json
+      - if: steps.newest.outputs.go == 'true'
+        name: Install
+        working-directory: raptor-port
+        run: npm ci
+      - if: steps.newest.outputs.go == 'true'
+        name: Build for the main GitHub link
+        working-directory: raptor-port
+        run: npm run build -- --base /Raptor/
+      - if: steps.newest.outputs.go == 'true'
+        name: Publish at the root, keeping every preview
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ steps.newest.outputs.sha }}
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          node raptor-port/scripts/pages-publish.mjs --slot main --dist raptor-port/dist \
+            --remote "https://github.com/$REPO.git" --message "The main GitHub link: main at ${SHA:0:9}"
+          bundle=$(grep -o 'assets/index-[^"]*\.js' raptor-port/dist/index.html | head -1)
+          echo "The main GitHub link: https://seejiaokai.github.io/Raptor/ — main at ${SHA:0:9}, its page $bundle" >> "$GITHUB_STEP_SUMMARY"
+
+  preview:
+    name: this pull request's preview link
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.action != 'closed'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    # a newer push to the same pull request, or its closing, cancels the older preview build
+    concurrency:
+      group: ghlink-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # GitHub's trial merge into main (the default for a pull request): what goes live on his "merge live"
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/raptor-port/docs/img/
+            !/raptor-port/docs/handpass/
+            !/raptor-port/docs/mock/
+            !/raptor-port/scripts/handpass/
+      - name: What changed
+        id: c
+        run: |
+          set -euo pipefail
+          git diff --no-renames --name-only HEAD~1 HEAD | node raptor-port/scripts/ci/checks-passed.mjs changes
+      - if: steps.c.outputs.code == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: raptor-port/package-lock.json
+      - if: steps.c.outputs.code == 'true'
+        name: Install
+        working-directory: raptor-port
+        run: npm ci
+      - if: steps.c.outputs.code == 'true'
+        name: Build the preview, with saved data of its own
+        working-directory: raptor-port
+        env:
+          VITE_DATA_SPACE: pr-${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          npm run build -- --base "/Raptor/pr/$PR/"
+          # never publish a preview that would run on the main link's saved data: the entry file the page loads must hold
+          # the separation code itself (dataspace.ts's installer — its words are in no other file) and this preview's own
+          # space. Not the build setting: Vite writes it into every bundle, separation code or not (chat 293's code reads).
+          entry=$(grep -o 'assets/index-[^"]*\.js' dist/index.html | head -1)
+          { [ -n "$entry" ] && grep -q 'would not let the' "dist/$entry" && grep -q "pr-$PR" "dist/$entry"; } \
+            || { echo "this build does not keep its own saved data (src/storage/dataspace-boot.ts missing?) — not published"; exit 1; }
+      - name: Publish under pr/<number>/ (or take it down when the change is notes only)
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          CODE: ${{ steps.c.outputs.code }}
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          # nothing asks GitHub about the pull request (his D3367): a re-run by hand of an OLD run can put that older
+          # build back until the next push — a preview only, nothing of the main link touched (filed: [PFM-RERUN-OLD])
+          if [ "$CODE" = "true" ]; then
+            node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --dist raptor-port/dist \
+              --remote "https://github.com/$REPO.git" --message "Preview of pull request $PR at ${SHA:0:9}"
+            bundle=$(grep -o 'assets/index-[^"]*\.js' raptor-port/dist/index.html | head -1)
+            echo "Preview link: https://seejiaokai.github.io/Raptor/pr/$PR/ — ${SHA:0:9}, its page $bundle" >> "$GITHUB_STEP_SUMMARY"
+          else
+            node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --remove \
+              --remote "https://github.com/$REPO.git" --message "Pull request $PR is notes only: no preview"
+            echo "Notes only: no preview link for pull request $PR" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  remove-preview:
+    name: take this pull request's preview down
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.action == 'closed'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: ghlink-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # main's copy of the publish step (a merged or closed pull request's own trial merge may be gone)
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raptor-port/scripts/pages-publish.mjs
+            /raptor-port/scripts/ci/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Remove pr/<number>/
+        env:
+          TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          # nothing asks GitHub about the pull request (his D3367): a re-run by hand of an old closing run after it
+          # reopened takes the preview down until its next push (filed: [PFM-RERUN-OLD])
+          node raptor-port/scripts/pages-publish.mjs --slot "pr-$PR" --remove \
+            --remote "https://github.com/$REPO.git" --message "Pull request $PR closed: its preview taken down"
