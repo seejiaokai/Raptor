@@ -226,9 +226,25 @@ the pictures again. Old copies are removed; new ones are made from talon.
    The rehearsal's `docsize` run shows whether any gate minds.
 5. **The first push** — size limit, push protection, or the guard. Each has its branch in step 4.
 
+## The rehearsal's result (6 Dec 26, the disk-clean-up chat)
+
+- **Command:** a `--no-local` mirror copy of Backup 1 (`D:\raptor-work\github-backup-2026-12-06.git`) into
+  `D:\raptor-work\rehearsal-talon.git`; `refs/pull/*` deleted; `python -m git_filter_repo --force --filename-callback`
+  dropping every `.png .jpg .jpeg .gif .mp4 .webm` under `raptor-port/docs/img/handpass/` outside any `/drawcheck/` or
+  `/drawcheck-records/` folder (the script: the chat's scratchpad, its body copied in this section's first line). The
+  copy took about 40 minutes; the rewrite 12 seconds; the repack 11 seconds.
+- **Size:** 10.14 GiB → **1.41 GiB**. 702 branches before and after; 11,191 commits; `main`'s 5,991 files under
+  `raptor-port/docs/mock/` all present; 147 pictures left under the walk folders (the drawing check's); a checkout of
+  `main` 2.7 GB with the main folder's tools linked in.
+- **Checks on `main`:** `npm run build` green; the full unit suite 17,106 passed, 1 failed in 5 files, and the original's
+  checks 726/2 — **all from line endings, not the shrink:** a fresh clone takes Git for Windows' `core.autocrlf=true`,
+  while the main folder sets `false`. With `git config core.autocrlf false` and a fresh checkout the 5 files pass
+  (78 tests) and the original's checks are 728/0. **So every fresh clone of talon (step 7's main folder, every
+  copy) sets `core.autocrlf false` before its first checkout** — `git clone -c core.autocrlf=false …`.
+
 ## Not determined when this was written
 
-- The rehearsal's command, time and resulting size (still cloning at 18:52 on 6 Dec 26) — step 0.1.
+- ~~The rehearsal's command, time and resulting size~~ — answered above.
 - Whether the lean rule's match on file endings is case-sensitive, and 34 oddly named files ending `png"` under
   the walk folders (kept by the rule as written; their size unmeasured).
 - Vercel's side: whether its GitHub app, and Claude's, see all his projects or chosen ones; any setting kept only
