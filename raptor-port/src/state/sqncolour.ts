@@ -174,7 +174,7 @@ export function colourOf(pid: string | null | undefined, unit: string, over?: Re
    he chooses"; D2649: no warning when a colour is close to another). Its two ends are worked out for the hue in hand:
    - the dark end — the darkest whole step at which the number still reads on its own box, CONTRAST_MIN against the
      hovered line (boxContrast, above): every step from there up reads, so no place on the slider is unreadable;
-   - the pale end — LIGHT_MAX. (READING D2652 — put to him with BL2's look: on the bell's dark panel a pale number
+   - the pale end — LIGHT_MAX, a pale tint, never white (ruled D3400, his card 128 A: on the bell's dark panel a pale number
      never fails to READ — it stops reading as its colour, every squadron turning the same near-white, so the slider ends
      where a colour is still told apart from the white of the line's words.) */
 export const LIGHT_MAX = 88

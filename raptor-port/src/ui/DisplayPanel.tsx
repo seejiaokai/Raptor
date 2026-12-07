@@ -22,7 +22,7 @@
      until he moves a slider; the brightness handle then starts at the dark end;
    - Save stays greyed until a slider has moved the colour; after Save the row stays open;
    - the page's own two columns from 1100 wide; narrower, the preview under the colours, as on a phone.
-   READING D2639 (put to him with BL2's look): opening another squadron, closing the open one by its row or by Escape, or
+   Ruled D3400 (his card 131 A): opening another squadron, closing the open one by its row or by Escape, or
    leaving this page for another Admin page drops a slide not saved, with no note.
    RESET (his D3359, card 123 A — the step-0 read's F7): beside Save, the drawing's plain button; the squadron back on its
    starting colour at the press, kept at once, never an Undo step (below).
