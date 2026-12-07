@@ -15,12 +15,14 @@ import { elevenCounters } from '../testkit'
 import { changedBoxes } from './sheetcount'
 import { ManningSheet } from './ManningSheet'
 import { ReqNameForm } from './ReqNameForm'
+import { ReqPanel } from './ReqPanel'
 import { WarSheet } from './WarSheet'
 
 beforeEach(() => { initStore(memoryBackend()); elevenCounters(); setRole('admin') })
 afterEach(cleanup)
 
 const counts = () => warSheetCounts().map(c => c.boxes)
+const records = () => warSheetCounts().map(c => c.record ?? null)
 const type = (id: string, value: string) => fireEvent.change(screen.getByTestId(id), { target: { value } })
 
 describe('G1-1 — the count of a Leave War sheet', () => {
@@ -51,6 +53,30 @@ describe('G1-1 — the count of a Leave War sheet', () => {
     expect(counts()).toEqual([1])
     type('thresh-red', '3')
     expect(counts()).toEqual([2])
+  })
+  it('the Required panel: the number typed 1, "From <date> on" picked 2 — both put back, 0', () => {
+    render(<ReqPanel pick={{ rows: ['p'], from: '2026-01-05', to: '2026-01-06', dates: ['2026-01-05', '2026-01-06'] }}
+      include={false} onInclude={() => {}} onClose={() => {}} />)
+    expect(counts()).toEqual([0])
+    type('req-panel-num', '4')
+    expect(counts()).toEqual([1])
+    fireEvent.click(screen.getByTestId('req-panel-run'))
+    expect(counts()).toEqual([2])
+    fireEvent.click(screen.getByTestId('req-panel-days'))
+    type('req-panel-num', '')
+    expect(counts()).toEqual([0])
+    /* a pick of days, not a record: nothing named */
+    expect(records()).toEqual([null])
+  })
+  it('the record a sheet edits, in the change stream\'s own names: a Manning row\'s numbers and a Required row\'s name are both in the war\'s one settings record (lw.config/all — store.ts lwDecompose); a new war names none', () => {
+    const a = render(<ManningSheet ruleId="sets" onClose={() => {}} onEdit={() => {}} />)
+    expect(records()).toEqual([{ coll: 'lw.config', id: 'all' }])
+    a.unmount()
+    const b = render(<ReqNameForm seat="w" onClose={() => {}} />)
+    expect(records()).toEqual([{ coll: 'lw.config', id: 'all' }])
+    b.unmount()
+    render(<WarSheet onClose={() => {}} initial={{ from: '2031-04-01', to: '2031-12-31' }} />)
+    expect(records()).toEqual([null])
   })
   it('the sheet gone, its count gone', () => {
     const r = render(<ReqNameForm seat="p" onClose={() => {}} />)

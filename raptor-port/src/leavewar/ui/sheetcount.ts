@@ -4,6 +4,11 @@
    the guard reads (state/guard.ts warSheetCounts). Which sheets, and which of their boxes: the survey
    docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md. */
 
+/** the war's one settings record, as the change stream names it (state/store.ts lwDecompose: `lw.config/all` holds the
+ *  counters and their numbers, the Required rows' names, the event types, the groups, the grades…) — the record a sheet
+ *  editing any of those edits (R2-3b). Coarse by its nature: any settings change is a change to it (G1-4 reads it so). */
+export const LW_SETTINGS_RECORD = { coll: 'lw.config', id: 'all' } as const
+
 /** a sheet's boxes changed since it opened (his D3364 Q-B: one control one box, counted while its value differs from how
  *  the form opened; typed and put back not counted): `now` and `opened` the same boxes in the same order, a value
  *  compared whole (a range by its dates) */
