@@ -1,0 +1,58 @@
+{
+  "q4a": {
+    "leave1": "cannot be planned, but may still stand by on SC SPARE, AVALON or BB",
+    "leave2": "cannot be planned, and cannot stand by on SC SPARE, AVALON or BB",
+    "medical": "cannot be planned, and cannot stand by on SC SPARE, AVALON or BB",
+    "commit": "cannot be planned, but may still stand by on SC SPARE, AVALON or BB; across an SC MAIN shift this is a Warning, because it is a real commitment, not academics",
+    "commitTwoSentences": "Cannot be planned, but may still stand by on SC SPARE, AVALON or BB. Across an SC MAIN shift this is a Warning, because it is a real commitment, not academics.",
+    "local": "cannot be planned, but may still stand by on SC SPARE, AVALON or BB",
+    "odA": "cannot be planned, and cannot stand by on SC SPARE, AVALON or BB",
+    "odB": "out of reach: cannot be planned, and cannot stand by on SC SPARE, AVALON or BB"
+  },
+  "q4b": {
+    "lead": "MAT + planned",
+    "leadNpm": "NPM + planned",
+    "leadAdl": "ADL + planned",
+    "line": "MAT + planned: SC AM SPARE 07:00–13:00",
+    "lineReason": "MAT + planned: SC AM SPARE 07:00–13:00. Reason: baby due 6 Jan",
+    "lineAvalon": "MAT + planned: AVALON DUTY 19:00–07:00",
+    "lineNoTimes": "MAT + planned: AVALON NIGHT MAIN (no times yet)",
+    "flyingLineUnchanged": "On leave + planned: VL BFM (T/O 13:00)"
+  },
+  "q4c": {
+    "typeName": "Other leave",
+    "typeNameOnHelpCard": "other leave",
+    "hint": "Which leave? (needed)",
+    "refuse": "Blocked: Other leave needs its name. Type which leave it is.",
+    "title": "Study leave",
+    "kind": "Other leave"
+  },
+  "q4d": {
+    "legend": "Other leave: CCL, FCL, PL, CL, EL, MRL, MAT, NPM, SPL, ADL, OTL"
+  },
+  "q4e": {
+    "hist": "CCL balance 5 → cleared",
+    "undo": "CCL balance 5 → cleared"
+  },
+  "q4f": {
+    "title": "Your leave",
+    "otl": "Fri 11 – Mon 14 Dec · Study leave (OTL) approved · Saber",
+    "otlNameOnly": "Fri 11 – Mon 14 Dec · Study leave approved · Saber",
+    "otlMoved": "Fri 11 Dec · Study leave (OTL) bid moved to Thu 17 Dec · Saber",
+    "otlChangedTo": "Tue 10 Feb · LL bid changed to Study leave (OTL) · Saber",
+    "otlChangedFrom": "Tue 10 Feb · Study leave (OTL) bid changed to LL · Saber",
+    "otlLongest": "Fri 11 – Mon 14 Dec · Professional development study leave (OTL) approved · Saber",
+    "mat": "Mon 4 Jan – Fri 23 Apr · MAT approved · Saber"
+  },
+  "q4g": {
+    "name": "Standing by",
+    "line": "A man on leave may still stand by on SC SPARE, AVALON or BB. Overseas leave or duty (OL, OD), MAT, NPM, ADL or a medical code (HL, OML, ATT C, ATT B) may not: that is a warning. ATT B may still take an AVALON or BB desk. A row that flies has no such allowance."
+  },
+  "q6": {
+    "amberA": "removes its remarks and Document.",
+    "amberB": "removes its name, remarks and Document.",
+    "amberBNameOnly": "removes its name.",
+    "amberBNameRemarks": "removes its name and remarks.",
+    "amberBNameDocument": "removes its name and Document."
+  }
+}
