@@ -2772,3 +2772,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** A run step built a file name with a bash-only substitution (a pattern replace inside `${…}`). On the ordinary runner jobs it worked; every job that runs inside a container image failed at once with exit code 2, before any test ran, because a container job's default shell is `sh`. The log said only "Process completed with exit code 2", and the step's later upload was skipped, so nothing pointed at the shell.
 **Suggested improvement:** When a workflow step is added or changed, write `shell: bash` on it whenever it uses anything beyond POSIX sh, or keep it POSIX; before pushing, list which jobs of that workflow run in a container and read the step as `sh` would.
 **Principle:** The same step text can run under different shells in different jobs of one workflow; name the shell where it matters rather than rely on the runner's default.
+
+### Observation 1253: A wait loop on a just-pushed commit ends at once, before GitHub has started its runs
+
+**Status:** OPEN
+**Date:** 2026-12-08
+**Session context:** Chat 312 — waiting for GitHub's runs on a records commit just pushed to a pull request's branch
+**Skill:** New skill candidate: merge-live follow-through (the shipping rules' "Done means live")
+**Type:** open-source
+**Phase/Area:** Waiting on a pull request's checks after a push
+
+**Issue:** The wait loop asked "is any run of commit X queued or in progress?" twenty seconds after the push. GitHub had not yet created any run for X, so the answer was no and the loop ended at once, printing the previous commit's results as if they were the new ones. Worse, no run for X ever came: the pull request had begun to clash with `main` (another chat merged notes in between), and a clashing pull request starts no checks. Only reading the commit ids in the printed lines showed the mistake.
+**Suggested improvement:** The wait first waits for at least one run whose commit is the one pushed (with a time limit), and if none appears, checks whether the pull request can merge (`gh pr view <n> --json mergeable`) and says so; then waits for each to finish and reads its conclusion (Observation 936). Belongs in the committed wait script [CHECK-TOOLS-HARDEN] (y) names.
+**Principle:** A wait for something to finish must first see it start; "nothing is running" is equally true before it has begun, and a run that never starts needs its own check.
