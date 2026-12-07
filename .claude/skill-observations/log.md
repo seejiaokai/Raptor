@@ -3878,6 +3878,7 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** main moved three times in about 40 minutes (three notes pull requests by two other chats), each touching the same rules files. Each time the shared pull request turned "conflicting" and GitHub ran no checks — only the deploy check showed, and a wait loop that stopped at the first failure read a rate-limited deploy as the result. Each catch-up then had to be redone by hand.
 **Suggested improvement:** Before a catch-up merge, message every chat with an open notes pull request and ask it to hold merges into main until the shared branch's run is green; read the pull request's mergeable state, not only its checks, before waiting on a run; and in a wait loop ignore checks known to be refused (a deploy at its daily limit) rather than stopping on them.
 **Principle:** A catch-up merge onto a moving base is a lock problem: announce it to everyone who can move the base, and judge "checks ran" by the pull request's mergeable state, not by the first check that reports.
+**Met again 7–8 Dec 26: chat 310, main brought into the batch (pull request 826)** — main moved three times in about an hour (three notes pull requests of one other chat, 919–921), each clashing in the general rules page, HANDOFF and DECISIONS.md, so the catch-up was made three times before the push; the chat to ask had handed off and its name no longer resolved. Proposed guard, in place of asking each chat: the catch-up merge takes the merge lock (the one every merge into main already takes) from its last fetch of main until its push, so no chat can merge into main meanwhile — a few minutes, and it costs the others nothing extra.
 
 ### Observation 1233: A build chat reached 76% before its bug check could start
 
@@ -3943,3 +3944,29 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The page and its cropped pictures were written to the chat's own working folder on D (the place the rules give for what a chat makes). The Artifact publish-from-files tool refused every file: only folders this session may read can be attached, and that working folder was not one. The page was copied to the session's scratchpad and published from there. Numbered past 1244 (the walk-pictures branch's highest).
 **Suggested improvement:** In the guide for drawing a questions or mock-up page, say: draft the page where it will be published from — the session's scratchpad (or a folder added to the session) — and copy the source to the chat's D folder only as the record.
 **Principle:** Before writing a deliverable into a working folder, check that the tool that will ship it can read that folder; a folder chosen for tidiness can be outside a sandbox's reach.
+
+### Observation 1256: A record file git merges by itself can still hold two notes with one number — the settle step never sees it
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** chat 310, the bell section — the shared batch (with main brought in) merged into the bell branch. Numbered past 1255, the highest on every branch when written.
+**Skill:** New skill candidate: bringing main into a long-lived shared branch (the records settle step, `raptor-port/scripts/records-merge.mjs`)
+**Type:** open-source
+**Phase/Area:** settling the record files after a merge stops
+
+**Issue:** The records settle step renumbers a clashing skill note only in files git lists as unmerged. In this merge the skill log merged cleanly (each side had added its note at a different place), so the step never opened it, and the log came out holding two different notes numbered 1235. The document check caught it only after the rulings step had run, and the renumber was done by hand.
+**Suggested improvement:** Have the settle step check the skill log (and any other numbered record file) for a number heading two entries after EVERY merge, clean or not, and renumber this branch's entry by the same rule it already uses for a clashing file.
+**Principle:** A clean textual merge is not a clean merge of numbered records; a check for duplicate identifiers must run on the merged result, not only on the files the merge tool flagged.
+
+### Observation 1257: A walk's refusal scenario needs the state that makes the door refusable, not just the record — and a phone's own place for the note
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** chat 310, the re-walk of BL2's three fixes (Admin → Display), the host's own script over the first walk's library
+**Skill:** New skill candidate: walk-world-preparer (the bug-check order §7.0 sizing and the walker's brief) — builds on Observation 1240
+**Type:** open-source
+**Phase/Area:** writing a re-walk's assertions for a door that must refuse
+
+**Issue:** Three of the re-walk's first assertions were wrong about the app, not the app wrong: (1) a bell line was pressed with its own squadron already picked, so the press entered nothing and nothing could be refused — the handoff's recipe named the record to make but not the state (another squadron picked) that makes the door refuse; (2) a slide "there and back" was expected to end on the exact starting colour with Save greyed, though the first walk had recorded it one step off, as an open reading; (3) the refusal note was expected under the pressed line on a phone, where the rule puts it at the foot. Each cost a run and a read of the code or the first walk's report before the result could count.
+**Suggested improvement:** In the re-walk section of the walk-scripts guide: before writing a re-walk's assertions, (a) read the first walk's RECORD rows for the same steps and carry each open reading as a RECORD, never as a check; (b) for a door that must refuse, read the door's own entry rule in the code and write into the recipe the state that makes it ask (which squadron is picked, which page is in front), and prove it with a premise step in the same world without the blocker; (c) for any note or mark, read where the rule places it on each device before asserting a place.
+**Principle:** An assertion in a re-walk encodes a claim about the rule; derive it from the rule and the first walk's record, and prove the trigger with a premise step, so a failure can only mean the app.
