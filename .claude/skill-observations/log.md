@@ -2674,6 +2674,97 @@ Met again 2026-12-05: chat continuing A282's bell work — the opening line's `g
 **Suggested improvement:** In the skill's section on changing behaviour that already decides many cases, add: when a rule replaces or extends a heuristic, run old and new side by side over a generated corpus and report both counts — cases fixed and cases NEWLY WRONG — and treat any newly-wrong case as a finding to explain or fix; also run one input far larger than real use to catch recursion and quadratic cost.
 **Principle:** A heuristic change is judged by what it breaks as well as what it fixes; targeted tests only show the second, so diff old against new over many inputs and count the regressions.
 
+### Observation 1231: A vendor's "skip the build" step can still spend the quota it was meant to save
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 292, [PAGES-FOLLOWS-MAIN] — his D3355 "Vercel builds main only", first built as the ignore-build step skipping every branch (numbered past 1230, the highest on any open branch)
+**Skill:** New skill candidate: deploy-quota changes
+**Type:** open-source
+**Phase/Area:** building a change whose purpose is to save a hosting allowance
+
+**Issue:** The plan named Vercel's ignore-build step as the way to stop branch builds using the daily deployment allowance. Only a check of Vercel's own documentation, made because the pull request showed "rate limited", found that a cancelled build "still counts towards your deployment quotas"; the project file's `git.deploymentEnabled` was the setting that creates no deployment at all. Proved live: the next branch push made no deployment.
+**Suggested improvement:** Before building a change whose purpose is a quota or cost saving, read the vendor's own page on what counts against that quota, and prove the saving live (the next push shows no deployment) rather than by the script's exit code.
+**Principle:** A mechanism that prevents the visible effect (no build ran) may not prevent the counted event (a deployment was created); check what the meter counts, not what the screen shows.
+
+### Observation 1235: A build guard that greps a build setting proves the setting, not the code
+
+**Status:** OPEN
+**Date:** 5 Dec 26
+**Session context:** chat 293, [PAGES-FOLLOWS-MAIN]'s code reads (numbered past 1234 on the multi-squadron branches)
+**Skill:** New skill candidate: release-guards
+**Type:** open-source
+**Phase/Area:** guards a workflow runs before publishing a build
+
+**Issue:** The preview workflow refused a build unless its bundle held the text of the build variable that turns the safety code on. The bundler writes every such variable into the bundle wherever the whole environment object is used, so the guard passed even with the safety code missing. Two blind code readers found it; no test had caught it because the test only checked the guard's text was present.
+**Suggested improvement:** A guard that a piece of code made it into a build checks for words only that code carries (an error message it alone throws), in the very file the page loads, and its test builds once without the code and expects a refusal.
+**Principle:** Check for the behaviour's own fingerprint, never for the switch that should have enabled it; a guard's test must include the case it exists to refuse.
+
+### Observation 1236: A file outside the app folder read from the main checkout, not the worktree
+
+**Status:** OPEN
+**Date:** 2026-12-06
+**Session context:** Chat 295, building D3367 in the GitHub preview workflow from a worktree (number checked past every open branch's log: highest 1235)
+**Skill:** New skill candidate: worktree-paths
+**Type:** open-source
+**Phase/Area:** Reading files by absolute path while working in a git worktree
+
+**Issue:** Working in a worktree under `.claude/worktrees/<name>/`, the first read of the CI workflow file was typed from the repository's main folder path (`<repo>/.github/workflows/pages.yml`) instead of the worktree's. The main folder stood on another branch, so the file read was an older version without the code under change; it was noticed only because its line count did not match an earlier `wc -l` run from the worktree. Files inside the app folder were read correctly because their paths came from shell output already rooted at the worktree; the workflow file, at the repository root, was typed by hand.
+**Suggested improvement:** When a session runs in a worktree, build every absolute path from the worktree root shown in the environment note (or a `git rev-parse --show-toplevel` from the worktree), never from the repository's own folder name; before editing, compare a file's line count with one taken from the worktree.
+**Principle:** In a worktree, the repository's main folder is a different branch's copy; a hand-typed absolute path to the repo root silently reads the wrong version.
+
+### Observation 1239: A walk script written before later fixes checks a design the app no longer has
+
+**Status:** OPEN
+**Date:** 6 Dec 26
+**Session context:** Chat 296, [PAGES-FOLLOWS-MAIN] walk round 5 (numbered past 1238, the highest on any open branch)
+**Skill:** New skill candidate: walk-script upkeep (raptor-port/docs/walk-scripts.md)
+**Type:** open-source
+**Phase/Area:** handing a pre-written walk script to a walker after more fixes landed
+
+**Issue:** The walk script and its brief were written by a first walker, then two rounds of fixes changed what the app stores (a "cleared" mark became a token whose absence means cleared; an old tab's save after clearing became dropped, not kept). The handoff said "expect small fixes on its first run", but every check of the mark would have failed, and a walker might have reported the new design as faults or "fixed" the script to pass. A third fix (an opening stamp) also made the script count a new key as the main link's data.
+**Suggested improvement:** In walk-scripts.md: before a walker runs a script written for an earlier commit, the host diffs the code since that commit and re-reads every assertion that names a stored key or an expected outcome; the brief gets a dated "what changed since this was written" section at its top.
+**Principle:** A test script encodes a design at a moment; any fix after it can turn its passes into false failures, or its failures into false passes. Re-check it against the diff before it runs, not after it fails.
+
+### Observation 1241: Working copies made for helpers and readers are never deleted, so they fill both drives
+
+**Status:** OPEN
+**Date:** 6 Dec 26
+**Session context:** his disk clean-up (C packed, D a mess); numbered past 1240, held on another open branch
+**Skill:** New skill candidate: copy-lifecycle (or a step in the reader-export recipe and the walk scripts)
+**Type:** open-source
+**Phase/Area:** making and ending working copies for helpers, readers and walks
+
+**Issue:** Every reader round, walk and helper made its own full copy of the project (1–19 GB each) and no step ever removed it. By 6 Dec about 75 registered copies and 420 loose folders held roughly 165 GB on C and 700 GB on D, 210 reader copies in one folder alone. The recipes said how to make a copy, never when to delete it, and the copies held a junction to the main checkout's installed tools, which made a naive recursive delete dangerous.
+**Suggested improvement:** Every recipe that makes a copy (the reader export, the build-before-the-change, helper worktrees) ends with its own delete step, run when the job's work is saved: unlink every junction first, then delete, then prune the registration; and a handoff checklist line asks "are this chat's copies gone?". Copies go under one per-job folder so a job's leftovers are one delete.
+**Principle:** Anything a workflow creates in bulk needs a matching, named teardown step in the same recipe; "clean up later" with no owner means never. A teardown that can follow a link out of its folder must remove the links first.
+
+### Observation 1243: A rule built for an undoable step was reused, unchanged, for one that cannot be undone
+
+**Status:** OPEN
+**Date:** 7 Dec 26
+**Session context:** chat 303 — [WALK-PICS-TO-D] built and the talon switch plan ([GITHUB-SHRINK]) red-teamed by two blind readers (numbered past 1242, held on `claude/msq-s1-guard-6ae5e1`)
+**Skill:** New skill candidate: history-rewrite / repository-migration planning (also writing-plans)
+**Type:** open-source
+**Phase/Area:** choosing what a destructive filter keeps; checking a repo guard
+
+**Issue:** The plan to rewrite the project's history copied the lean working copies' rule for which pictures to leave out. A lean copy can fetch any left-out picture back in seconds, so that rule could afford to be broad. A history rewrite cannot fetch anything back, yet the plan used the same rule, and its own checks were derived from that rule, so they could never see what it wrongly dropped. Both blind readers found hundreds of approved drawings, pictures shown by approved mock-up pages and a ruling's home file the filter would delete. Separately, the first version of the new commit guard checked only what a branch held at its tip; a file committed and then removed again still travels to the remote in the history, which is exactly what the guard exists to stop.
+**Suggested improvement:** In a plan for an irreversible filter or deletion: (1) build the keep list from what CITES the files — links, code comments, rulings, specs — never from the shape of a rule written for a reversible step; (2) the verification step proves each kept path independently (its blob id), never by re-applying the deletion rule; (3) a guard against bulk entering a history reads every commit since the base, not the tip.
+**Principle:** A rule's breadth is only safe where its effect can be undone; reusing it for an irreversible step needs its own keep list, and a check derived from the rule it checks proves nothing.
+
+### Observation 1244: A handoff's overlap warning, never checked, sent the next chat to coordinate with a branch that no longer existed
+
+**Status:** OPEN
+**Date:** 7 Dec 26
+**Session context:** chat 306, continuing chat 303's [WALK-PICS-TO-D] (pull request 917) and the talon plan's reads
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line and the "overlaps to watch" note
+
+**Issue:** Chat 303's closing message and opening line told the next chat to agree merge order with "the rules-tightening branch", which it named from memory; every such branch had merged two weeks before. The next chat messaged an old idle session, which answered that it held nothing, and the owner had to say he had started no other chats. The branch that really overlapped (the multi-squadron batch) was not named. Separately, the reading-copy recipe stubbed every same-day brief, including the round-1 brief the round-2 brief told readers to open for its rulings list.
+**Suggested improvement:** session-handoff: an overlap named in a handoff or opening line is checked first — the branch exists, is unmerged and changes the named files (`git diff --name-only $(git merge-base origin/main <b>) <b>`) — and names the branch, not a description. The reading-copy recipe (codex-guide §Reading a commit that is not the branch head, step 2) stubs only the reports and the handoff block, never a brief the new brief cites.
+**Principle:** A coordination instruction passed to a successor is a factual claim about the world; verify it against the source of truth before writing it, or it costs the successor and the owner a round of confusion.
+
 ### Observation 1004: A drawing helper's script checked button rows but not text cut off inside a select
 
 **Status:** OPEN
@@ -3814,11 +3905,11 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Suggested improvement:** In the mock-up guide's "check each picture" step: open a scaled copy (about 1x, or a crop of the marked area) for the look; open the full-size file only for a question about fine detail. Keep the full-size files for the page itself.
 **Principle:** A picture's token cost scales with its pixels; check a drawing at the size the question needs, not at the size it is published.
 
-### Observation 1235: A drawing's world must be saved beside it, or its drawing check cannot replay it
+### Observation 1255: A drawing's world must be saved beside it, or its drawing check cannot replay it
 
 **Status:** OPEN
 **Date:** 6 Dec 26
-**Session context:** chat 298, the bell section (BL2, Admin → Display) — the drawing check of a page drawn on 25 Nov 26
+**Session context:** chat 298, the bell section (BL2, Admin → Display) — the drawing check of a page drawn on 25 Nov 26 — first written as 1235, renumbered 1255 on 7 Dec 26 when the batch came into the bell branch (chat 310): main took 1235 by pull request 910 (a collision, noted here)
 **Skill:** brainstorming (mockups-on-the-real-app.md)
 **Type:** open-source
 **Phase/Area:** drawing a mock-up on the running app; the later drawing check
