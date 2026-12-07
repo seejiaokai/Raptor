@@ -3,7 +3,8 @@
 Written 7–8 Dec 26 by chat 308 (Opus, his D3421), for the plan
 `raptor-port/docs/superpowers/plans/2026-12-06-github-shrink-talon-plan.md` at **Revision 5**; checked by a fresh
 Fable on 8 Dec 26 (no blocker, seven should-fix, all folded in below — its report:
-`…/briefs/2026-12-08-talon-r2-run-sheet-check-fable.md`). Nothing here has run. The plan says *what* rehearsal 2
+`…/briefs/2026-12-08-talon-r2-run-sheet-check-fable.md`). **It runs as two Opus chats at once, with seven narrow
+Fable checks and no Sonnet (his D3422, 8 Dec 26 — §Two chats at once).** Nothing here has run. The plan says *what* rehearsal 2
 proves (step 0.2 and §Rehearsal 2's table); this sheet says **in what order it runs, what each part touches, how long
 it should take, which parts a fresh Fable checks before they run, and which need his word.** Where the two differ, the
 plan wins and this sheet is corrected.
@@ -69,10 +70,45 @@ plan wins and this sheet is corrected.
 update-ref --stdin < R/delete-refs.txt`; the check `git -C M for-each-ref --format="%(refname)" | grep -v
 "^refs/heads/"` prints nothing.
 
-**In all:** about a working day, most of it waiting, part 6's run not yet measured. Parts 0–8 and 10–13 need nothing
-from him. It fits two chats: parts 0–5 in one, 6–14 in the next, the handoff between them in the repo. The switch
-itself still waits for pull request 826 to be merged live and his go (step 1.6), which needs every line of the table
-filled.
+**In all:** about a working day one part after another, most of it waiting, part 6's run not yet measured. Parts 0–8
+and 10–13 need nothing from him. The switch itself still waits for pull request 826 to be merged live and his go
+(step 1.6), which needs every line of the table filled.
+
+## Two chats at once, and the Fable checks kept narrow (his D3422, 8 Dec 26)
+
+Two fresh **Opus** chats start together, each on its own branch from `main`; **no Sonnet** anywhere. About 5–7 hours
+instead of a working day (an estimate). Where this section and the parts table's "Fable checks" column differ, this
+section wins.
+
+| | **Chat A — the practice copy's line** (`CH` = `D:/raptor-work/<A's number>`) | **Chat B — alongside** (`CH` = `D:/raptor-work/<B's number>`) |
+|---|---|---|
+| First | Parts 0, 1, 2, 3 | Waits until A's part 0 has saved the scripts into `K` (it reads `K/` for them, never writes there), then starts its `CH/old-main` copy from `B1` (`--no-hardlinks`, disarmed) a few minutes after A's part 1 began, so the two big copies do not start together. **Part 6's script written and proven on the old pages alone** — its counts, the planted failure in the open state on a scratch copy of `CH/old-main`, Astra's proof page |
+| Meanwhile | Parts 4 and 5 | The script's Fable read; parts 10, 11, 13; part 7's old-`main` half (install, build, both unit suites under the checks lock, the original's 728/0, `docsize`, the Docs guard's self-tests, the drawing-check tests) |
+| Once A's part 4 is done | Parts 8 and 12 (they need the commit map); A tells B `M` is ready | `CH/new-main` cloned from A's `M` (read only from A's folder, disarmed); part 6 run on both checkouts, both planted failures, the screenshots; part 7's new-`main` half and the `docs/mock/` ids |
+| Last | Part 9 — only after part 8 passed, B's part 6 passed, and his yes; then part 14 | Writes every result, line by line, to `R/chat-b-results.md` (passed, failed or not run, with its number or evidence), tells A, and stops |
+
+- **Only chat A writes** the plan's §Rehearsal 2 table, the run sheet and the backlog item; B writes only under its
+  own `CH` and its one results file in `R`. Each keeps its own `## Now` block in `HANDOFF.md`.
+- **They talk by message** (each finds the other with `ListAgents`): A when `K` is filled and when `M` is filtered; B
+  when its results file is complete, or at once when a check fails. A failure in either stops both until the host who
+  found it has said what it was.
+- **The checks lock** is shared with every other chat on the PC: B's browser run and unit suites, and A's none (A runs
+  no lock-taking step), wait their turn — never alongside.
+
+**The Fable checks, seven, each by a new fresh Fable, each briefed with its own part's commands and rules only** —
+the run sheet's ground rules, that part's row and its plan steps, never the whole plan:
+1. A — parts 3, 5 and 12 together: the practice copies and every command that uses them, all written out before part
+   3 runs (part 5's and part 12's commands with their paths named for after part 4; part 12's commit-map ids looked
+   up by a script at run time, never typed).
+2. A — part 4, before the first reference is deleted.
+3. A — part 4 again, before the filter runs.
+4. A — part 8, the re-keyed allow-list's diff, before the scan is believed.
+5. A — part 9, before the first push.
+6. B — part 6, the page script against the bar below, before it runs on the new pages.
+7. B — part 13, the made-up stand-ins and every `worktree` and rename line.
+
+(Fable's advice paired parts 12 and 13; they fall in different chats, so part 12 joins A's first check instead.) A
+part that fails and is changed gets its own fresh check before it runs again.
 
 ## The risky parts, and what each Fable check is for
 
