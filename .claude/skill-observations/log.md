@@ -2826,3 +2826,29 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The handoff's opening line said "Then npm ci in raptor-port". In a chat copy on D the packages folder was a link (junction) to the main folder's packages on C, so npm ci began deleting the main folder's installed packages, shared by every chat working there; it stopped part-way on a file a running preview held. About three minutes of broken installs for the other chats until restored with npm install from the main folder's own list.
 **Suggested improvement:** The skill's opening-line template replaces the bare "npm ci" with: "check whether raptor-port/node_modules is a link first ((Get-Item ...).LinkType); if it is, remove only the link (cmd /c rmdir) and then npm ci". Better still, a guard in the push-and-lock hook family that refuses npm ci/install when node_modules is a junction.
 **Principle:** A destructive install or clean step must check whether its target is a link into a shared folder before it runs; a written step that assumes a private folder is a hazard wherever folders are shared by links.
+
+### Observation 1255: A reader's made-up sample data used the owner's real name, in a report bound for the public project
+
+**Status:** OPEN
+**Date:** 2026-12-08
+**Session context:** chat 313, the hosting trial's publishing script (T4) — four blind code reads, each report copied into the project's briefs folder
+**Skill:** requesting-code-review (and the project's reader briefs)
+**Type:** open-source
+**Phase/Area:** the reader's brief; saving a report into the repository
+
+**Issue:** The security reader, inventing a sample answer from Microsoft's tool to prove a hole, filled a "name" field with the owner's real name (guessed from the repository's owner name). The report was about to be committed into a public project; the host caught it only by a search before committing.
+**Suggested improvement:** Every reader's brief for a public repository says: "made-up names, addresses and ids only — never a real person's, the owner's included"; the host searches each report for the owner's names and handles before copying it into the repository.
+**Principle:** Agents asked to invent realistic test data reach for the most salient real names in context; a brief must forbid it explicitly, and anything bound for a public place gets a personal-data search before it lands.
+
+### Observation 1256: A check on an undocumented tool's answer guessed key names and was beaten by plausible shapes — whitelist the expected ids instead
+
+**Status:** OPEN
+**Date:** 2026-12-08
+**Session context:** chat 313, the hosting trial's publishing script: a safety check on `pa auth status --json`, whose fields Microsoft does not document
+**Skill:** New skill candidate: guarding-external-tool-answers
+**Type:** open-source
+**Phase/Area:** designing a fail-closed check on another program's output
+
+**Issue:** The first version looked for a tenant under keys named "tenant", counted accounts only in lists, and searched e-mail addresses only in values. All four blind readers independently built realistic answers (a tenant under `tid` or `homeAccountId`, accounts as a map keyed by address) that passed while naming a second account or another tenant.
+**Suggested improvement:** When the shape of an answer is unknown, do not infer meaning from key names: sweep keys and values at every depth, accept only ids and names the private configuration lists (anything else refuses), also ask the one form the vendor documents (here the plain-words answer) and require both to agree; pin the first real answer in a test with made-up values.
+**Principle:** A fail-closed check on an undocumented format must be an allow-list of expected values over the whole text, not a set of guesses about where a bad value would sit.
