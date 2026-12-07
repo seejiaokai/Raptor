@@ -1337,6 +1337,8 @@ sides.
 **Suggested improvement:** In the session-handoff skill's opening line and the handoff head's "Before acting on a block": a chat's number counts as taken once another open chat can see it. Read the session titles (`list_sessions` shows "… chat 166" titles) as well as commits; set this chat's title to its number as the first act (`set_session_title`), before any long read, so the next chat's search finds it.
 **Principle:** A "next free number" read from committed history is unsafe when two writers start at once: the claim has to be published where the other writer looks, before it is used.
 
+- Met again 7 Dec 26 (chat 311, leave kinds): two handoffs written in parallel both named the next chat "310"; both chats opened the same minute. The leave-kinds chat saw the other's title "… chat 310 handoff" in `ListAgents`, took 311, retitled itself at once and messaged the other. Proposed guard, as above: the opening line's first step renames the chat with its number before any other read, so the second chat's `ListAgents` sees it.
+
 ### Observation 1054: A reader's "the approved page shows…" is checked against the page before its claim is believed
 
 **Status:** OPEN
