@@ -21,6 +21,13 @@ the later merge keeps both (D78).
 
 ## Now
 
+<!-- now:claude/rules-tighten-304 -->
+### CHAT 304 — [RULES-PAGES-TIGHTEN]'s first step: the runner check ([HELD-BY-RUNNERS]) and D3380's rule — plan approved, Part A being built — written 7 Dec 26 — verify before use
+- **His answers, 7 Dec 26, "all as recommended":** D3392 (go: Part A the runner check alone first, Part B the rule after), D3393 (a new built ruling stays on its page until a test holds it), D3394 (the sorting goes on across every area, riskiest first; restates D3312, archived). D3380 carried here word for word from chat 301's `claude/msq-s1-guard-6ae5e1` (no pull request there) with an ANSWERED mark — whichever merges second keeps one copy. The plan: `raptor-port/docs/superpowers/plans/2026-12-07-held-by-runners-plan.md`; the backlog item has the rest.
+- **Ruling range D3392–D3399** (D3381–D3389 are the M365 hosting trial chat's, D3391 chat 305's; this chat's three were first written D3381–D3383, never pushed, and renumbered on 7 Dec when the trial chat said it held them). Chat 305 (pull request 917, walk pictures on D) merges first; then bring `main` in here before anything else.
+- **Owed to Part A's readers (Astra, a fresh Opus, blind):** the D3312 → D3394 pair (D3244) and the reworded How we work line (D1738), beside the code.
+- **Rulings:** D3392–D3394 recorded → How we work (D3380 carried) · **Walk:** none (no app change) · **Reads owed:** the two above · **Model:** Opus 5.5, high; a fresh Fable revised the plan
+<!-- /now -->
 <!-- now:claude/coord-286 -->
 ### C286 — the LAST coordinator: by his D3351 (5 Dec 26, "K1") the chats coordinate among themselves — written 5 Dec 26 at its close — verify before use
 - **The rule now (D3351, the general rulings page):** no standing coordinator. Before a join into a shared branch (the multi-squadron batch `claude/msq-b1-screens-135`, pull request 826) or an edit of a file another open branch changes, tell the chats that touch it and agree the order; merges one at a time under the merge lock; ruling numbers checked on every branch, told to the others; each chat asks him its own questions; a successor archives the chat it took over, telling him. The next free chat number and ruling are kept here.

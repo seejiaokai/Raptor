@@ -1,4 +1,4 @@
-# [HELD-BY-RUNNERS] and D3380's new rule — the plan (chat 304, 7 Dec 26) — version 2, put to him, nothing built
+# [HELD-BY-RUNNERS] and D3380's new rule — the plan (chat 304, 7 Dec 26) — version 2, approved by him 7 Dec 26 ("all as recommended": D3392 the go, Part A first; D3393 his Q2 — a new built ruling stays on its page until a test holds it; D3394 his Q3 — the sorting goes on across every area, riskiest first)
 
 The first step of [RULES-PAGES-TIGHTEN] by his D3312 and D3380: one job, before any further line leaves a page.
 Version 1 was drafted by Opus; a fresh Fable helper revised it (the item: "Fable plans and checks the check") — its
