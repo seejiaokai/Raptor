@@ -12,6 +12,10 @@ was made by a read-only helper and spot-checked by the host (charge.ts's loop, v
 §4.8 and the new §4.11 (what a published schedule shows), each checked against the code first-hand; every change and
 what could not be checked is listed in §10a. Still owed: the blind reads by Astra and a fresh Opus (§10b).
 
+**Brought up to date for the build 8 Dec 26 (chat 320):** every §8 question is answered (rounds 7–12); Opus folded the
+answers and round 12's words into §0, §1, §3–§7 (each change in §10c), and a fresh Fable folded §10b rows 1–5 and 8 into
+§4–§5 and checked the new high-risk sections §4.12–§4.13 (§10d). The plan now waits for the multi-squadron work (§9).
+
 **When it is built (D3202, D3027):** after the multi-squadron work is live, with or after the Leave War's new day window
 (`2026-11-28-lw-day-window-plan.md`). Before the first step, this plan is re-read against what those two changed (§9).
 
@@ -26,22 +30,38 @@ what could not be checked is listed in §10a. Still owed: the blind reads by Ast
    and person window; the Inputs page, its calendar and an input's window; the schedule's Unavailable list, crew list
    and warnings; the bell and the change history. Everyone sees the code, as for every kind.
 2. **The leave buttons:** LL, OL, OIL, CCL / FCL, PL, CL and "More ▾". More opens a small menu of EL, MRL, MAT, NPM, SPL,
-   ADL and Other leave. A day holding one of them lights More with its code ("MAT ▾").
+   ADL and Other leave. A day holding one of them lights More with its code ("MAT ▾"). A kind tracked for that person
+   shows its figure at its row's right and on the lit button ("EL 3 ▾"); a kind on trust shows its code and name only.
 3. **Other leave:** its name is typed in a box of its own and is required ("Study leave"). The name is its title wherever
-   a leave's name shows, with "Other leave" small beside it. Its code on the grid is OTL.
+   a leave's name shows, with "Other leave" small beside it. Its code on the grid is OTL. Picking it in More places
+   nothing yet: the keys go into the name box, and a "Place" button at the box's right (or Enter, or Done on the iPhone)
+   places it. It keeps its name when its days change, losing its remarks and Document as every leave does; a member
+   may rename his own pending one after bidding closes, as he may change its remarks. It has no balance box: its days
+   show in Days taken only, and it stays out of "All leave taken", as all the new kinds do.
 4. **How days are counted:** CCL, FCL, PL, CL, MRL and SPL count working days, as LL does. EL, MAT, NPM, ADL and Other
    leave count every day, weekends and public holidays too. EL changes from today, and EL already taken is counted the
    new way as well, because the app works these figures out each time and stores none: an EL of Fri to Mon that showed
    2 days taken will show 4. A typed EL balance does not move for leave that was already approved when the figure was
    typed. A person whose Other leave should not count a weekend files around it. LL, OL and OIL are not touched, nor
-   the pilots' 15-day rule.
+   the pilots' 15-day rule. Where two leaves share a weekend half, the every-day kind is charged first, so an EL beside
+   a longer CCL on a Saturday morning still counts its half.
 5. **On trust:** every kind but LVE (LL and OL) is on trust. A box nobody has typed is a plain empty box: no amber edge,
    no below-zero question. Typing a figure in a person's box starts tracking that kind for him; clearing the box stops
    it, and Undo brings the figure back. Today an emptied box is refused, so clearing is new. The LVE box can never be
    cleared. Whoever may type a figure may clear it: an admin, or a member on his own row while the Balances are unlocked.
    A member locks the figures he typed with "Lock typed balances" on the Balances page and in his person window; each
    figure counts the moment he leaves its box; nothing locks while carried forward is empty; once locked, only an admin
-   changes or clears it (D3264, card E1 A, 7 Dec 26). Whether a figure an admin typed is locked for him is next round's.
+   changes or clears it (D3264, card E1 A, 7 Dec 26). A figure an admin types in his box is locked for him at once
+   ("Typed by Saber. Only an admin can change it."); a wrong locked figure the admin simply types right; Undo takes
+   back his own lock. The admin may unlock one person (a new member) from his window or the padlock on his row, and
+   unlocks everyone by turning "Lock for members" off, which opens every kind for every member; nothing opens by itself
+   on 1 January. Only a figure typed in TALON tracks CCL, FCL, PL, EL or CL: an older stored figure counts as on trust.
+   On a phone the carried-forward heading reads "INCL. CARRIED". The five new kinds are five more columns after CL, on
+   a phone too.
+5a. **A grade changed during the year:** the difference is added to (or taken off) his Official bal at once — Junior to
+   Senior pilot adds 3 — and the change history says "Official bal 24 → 27 (+3 with grade)"; a first grade, a grade's
+   "+ days" changed or a grade deleted wait for the next 1 January. A typed Official bal's history line reads
+   "Official bal 32.5 → 33".
 6. **Standby:** MAT, NPM and ADL close a person to everything, an SC SPARE, AVALON or BB included, as overseas leave
    does. MRL, SPL and Other leave still let him stand by, as local leave does.
 6a. **On a published day** nothing new happens: one of these leaves filed, changed or deleted over a published day reads
@@ -49,19 +69,22 @@ what could not be checked is listed in §10a. Still owed: the blind reads by Ast
    as every leave does today. A maternity leave of many weeks does that on every published day it covers. Renaming an
    Other leave ("Study leave" to "Exam leave") counts as a change too. Counting days and typing or clearing a balance
    never touch the schedule.
-7. **Words:** the "?" card beside an input's Type lists the leave in two blocks: the kinds that may still stand by, then
-   the ones that cannot. The Leave War's Legend gets a "How days are counted" section. Every new or changed sentence is
-   drafted by Opus, adjusted by a fresh Fable, drawn and shown to you before it is built.
+7. **Words:** the "?" card beside an input's Type becomes a chart — one sentence on top for what every type shares, then
+   each kind with one Stand by column of ticks and crosses, a short line only where a row differs; the Leave group
+   keeps its two blocks. The Leave War's Legend gets a "How days are counted" section. Every sentence is built as you
+   approved it in round 12 (§6).
 
 **How risky it is.** High: it changes how leave days are counted, what a balance shows, and who may be planned on a
 standby duty, and a leave filed on a published day still changes that day. So the rules are built first, each with a
 test that fails before the change, and only then the screens. It gets a full bug check: a walk on a phone and a desktop,
-Astra, a fresh Opus, a fresh Fable, and a security read (clearing a balance is a new kind of write).
+Astra, a fresh Opus, a fresh Fable, and a security read (clearing a balance is a new kind of write, and the member's
+own lock, the unlock of one person and the grade's days change who may change a figure).
 
 **How it ships.** One branch, one pull request, merged on your "merge live". The on-trust change for CCL, FCL, PL, EL and
 CL rides with it (D3205 says it is built with the new kinds).
 
-**Questions that will come to you before the build** (§8, each with an example, a picture and a recommendation): whether
+**Every question is answered** (§8, rounds 7–12, 4–8 Dec 26); nothing waits on you before the build. What they were:
+whether
 the new kinds join "All leave taken" (LVE TOT); whether Other leave may have a balance typed at all; the Balances page's
 layout with six more columns on a phone; the new words, drawn; how an Other leave is placed on the Leave War once its
 name is typed (the drawing shows the name box but nothing to press); whether an Other leave keeps its name when its
@@ -81,7 +104,7 @@ member may clear his own balance box; and whether a member may rename his pendin
 | D3200, D3205, D3206 | on trust: untyped non-LVE box plain, no amber; tracking starts by typing a figure per person; clearing stops it; who may type as today (D1489) | 4 |
 | D3207, D3230 | working days: CCL, FCL, PL, CL, MRL, SPL; every day: EL, MAT, NPM, ADL, OTL, in Days taken and a tracked balance; a pilot's 15-day LL/OL run untouched | 3 |
 | D3208, D3210 | MAT, NPM, ADL close standby (SC SPARE, AVALON, BB); MRL, SPL, OTL may stand by | 2 |
-| D3209 | the "?" card's Leave group in two blocks, each rule once, naming the three standby duties; OL's "out of reach" goes; the card's other groups reworded the same way, drawn first | 6 |
+| D3209, narrowed by D3418 | the "?" card a chart: one top sentence, one Stand by column of ticks and crosses, a line only where a row differs; the Leave group keeps its two blocks and order, without their sentences; the other groups' sentences not built | 7 |
 | D3211 | everyone sees the code; no permissions change | — (walked) |
 | D3212 | one other-leave colour (CCL's); the Legend's "Other leave" line adds the codes | 5 |
 | D3213 | every kind open to everyone; nothing new stored about a person | — |
@@ -89,6 +112,21 @@ member may clear his own balance box; and whether a member may rename his pendin
 | D3202, D3027 | built after the multi-squadron work, with or after the new day window | §9 |
 | D2441, D1625, D541 | words by Opus then a fresh Fable; anything new a person sees drawn and shown first | 6, §7 |
 | D3037 | a changed leave starts clean of its remarks and Document — applies to the new kinds as to all leave | walked |
+| **Added 8 Dec 26 (chat 320) — §8's answers** | | |
+| D3256 | the new kinds, OTL too, stay out of "All leave taken"; no figure column of their own | 2 (a test) |
+| D3257 | no OTL balance box; its days in Days taken only; nobody can track OTL | 2, 4, 6 |
+| D3258 | CCL, FCL, PL, EL, CL tracked only by a figure typed in TALON; LVE keeps its old openings as typed | 4 |
+| D3259 | the phone's carried-forward heading "INCL. CARRIED" | 6 |
+| D3260, D3262, D3264–D3268, D3410–D3412 | the member's "Lock typed balances"; an admin-typed figure locked for him; the admin's unlock of one person (window, row padlock); the switch off opens every lock; nothing opens on 1 Jan; Undo of his lock | 4a (§4.12) |
+| D3269, D3412, D3413 | a person's grade changed during the year moves his Official bal at once by the difference; its history line | 4b (§4.13) |
+| D3414 | a typed Official bal's history line "Official bal 32.5 → 33" | 4 |
+| D3415 | MRL, MAT, NPM, SPL, ADL five more Balances columns after CL, phone and desktop alike | 6 |
+| D3416 | OTL placed by a "Place" button at its name box (Enter / Done the same) | 5, 6 |
+| D3417 | a tracked kind's figure on its More ▾ row and on the lit More | 6 |
+| D3419 | round 12's words, as drawn (look only — each held by a test naming D3419) | 8 (§6) |
+| D3424 | OTL keeps its name when its days change; remarks and Document go | 5 |
+| D3425 | on a weekend or holiday half, the every-day kind charged first | 3 |
+| D3426 | a member may rename his own pending OTL after bidding closes | 5 |
 
 ---
 
@@ -177,22 +215,22 @@ plan builds it). The walk checks every row (§7).
 | Inputs page — Type list (`InputWindow` `typeFilter`, `inputedit` `typeOptions`) | MISSING (catalogue) | MISSING: name box, required | — | — | — |
 | Inputs calendar bar, card square, small-calendar dot (`inputscal-model` `COLOUR`) | MISSING (map) | MISSING (title on the card) | — | — | — |
 | Inputs list row | has it (derived) | has it once `titledKind` holds OTL | — | — | — |
-| "?" card (`TypeLegend`, `inputRuleText`) | MISSING (two blocks, D3209) | in the first block | — | — | MISSING: three duties named |
-| Logic page type table and "Standing SC SPARE" line | has it / MISSING (hand-written line) | — | — | — | MISSING |
-| Schedule — Unavailable row, Board row (`html.ts`, `board-html.ts`) | has it | has it once `titledKind` holds OTL | — | — | — |
-| Crew list reason (`avail.ts`) | has it | has it ("Study leave — other leave") | — | — | has it via `canSpare` |
-| Warnings: leave + planned; standby (`validate.ts`) | has it / MISSING words ("Overseas" wrong for MAT, NPM, ADL) | — | — | — | MISSING words |
+| "?" card (`TypeLegend`, `inputRuleText`) | MISSING: the chart (D3418 — top sentence, Stand by column, Leave in two blocks) | OTL in the first block | — | — | MISSING: ticks and crosses |
+| Logic page type table and "Standing SC SPARE" line | has it / MISSING (the line renamed "Standing by", its new sentence — D3419) | — | — | — | MISSING |
+| Schedule — Unavailable row, Board row (`html.ts`, `board-html.ts`) | has it | MISSING: the kind tag prints the key "OTL"; it must read "Other leave" (§10b row 7) | — | — | — |
+| Crew list reason (`avail.ts`) | has it | MISSING: as the row above (§10b row 7) | — | — | has it via `canSpare` |
+| Warnings: leave + planned; standby (`validate.ts`) | has it / MISSING words ("MAT + planned: …", NPM and ADL alike — D3419; OL's line unchanged) | — | — | — | MISSING words |
 | Late mark; published day reads pending (D178, D189) | has it (leave) | — | — | — | — |
 | OIL: never earns, never asked (D804) | has it (grp leave) | — | — | — | — |
 | Leave War grid box, half box, joined bar (`kindOf`, `KIND`) | MISSING (colour map) | MISSING: the box's tap shows the name (Contrib carries no title) | — | — | — |
 | Leave buttons — one-day window, drag window, the day window's cards | MISSING (7 + More ▾) | MISSING (name box under the block) | — | MISSING: no amber "–" on a kind on trust | — |
 | Legend: "Other leave" line, glossary, "How days are counted" | MISSING | — | MISSING (section) | — | — |
-| Balances page boxes | MISSING (six columns; layout drawn first) | §8 Q2 | — | MISSING: no amber; clear = stop | — |
+| Balances page boxes | MISSING (five columns after CL, phone alike — D3415; "INCL. CARRIED" on a phone — D3259) | must not: no OTL box (D3257) | — | MISSING: no amber; clear = stop; the member's lock and the row padlock (§4.12) | — |
 | Days taken columns | MISSING (six) | — | MISSING (per-kind counting) | — | — |
 | Person window: boxes, leave list (`PersonWindow` `OTHER`, `personleave` `LIST_KINDS`) | MISSING (literals) | MISSING (list line shows the name) | — | MISSING | — |
 | Approvals line, LVE BAL column | has it (line) / MISSING (no amber for non-LVE) | MISSING (name) | — | MISSING | — |
 | Below-zero question (`belowzero.ts`) | has it | — | — | MISSING: never on a kind on trust | — |
-| Figure columns, LVE TOT (`counters.ts`) | must not, until §8 Q1 is answered (EL's precedent: none) | — | — | — | — |
+| Figure columns, LVE TOT (`counters.ts`) | must not (D3256: out of "All leave taken", no column of their own) | — | — | — | — |
 | Bell lines, change history, delete list | has it (code) / MISSING (OTL's name; "balance cleared" line) | MISSING | — | MISSING (clear line) | — |
 | Pilot's 15-day run broken by another kind | has it (any non-LL/OL breaks it) | — | — | — | — |
 | Post out / in, transfer between squadrons (D2136, D2163) | re-read after multi-squadron (§9) | carried with the input | — | typed balances carried | — |
@@ -210,11 +248,18 @@ plan builds it). The walk checks every row (§7).
 | The published day: pending line, sign-offs, the issued face, the print and export | has it (§4.11) | has it: a rename is an input change (§4.11) | must not | must not | has it (§4.11) |
 | A locked or protected week (`sync.ts inputProtected`, `inputedit.tsx protectedInput`) | has it at each existing door | every door that writes the name asks the same | — | — | — |
 | The Inputs list's type filter and families (`TYPE_GROUPS`, `TYPE_FAMILY_LABEL`), the board's "+ Add" type list | has it (derived) — check each | — | — | — | — |
-| Document asked (`needsDoc`), the late mark, D3037's "starts clean" line | has it (leave) | §8 Q6 (does the name survive a change of days) | — | — | — |
+| Document asked (`needsDoc`), the late mark, D3037's "starts clean" line | has it (leave) | MISSING: the name stays when the days change, remarks and Document go (D3424) | — | — | — |
 | Deleting a person's list of what went (D337) | has it (code) | MISSING (name) | — | has it: his typed rows go with him as today | — |
 | Stored openings and the OIL ledger (`lw.opening`, keyed by counter) | must not: no opening is ever written for a new counter | — | — | an old opening of CCL–CL no longer counts as typed (§4.5) | — |
 | The browser tests' saved rows (`leavewar/ui/__rows__/*.html`, `e2e/leavewar.spec.ts`), `probe-bridge.ts` | re-made on purpose where the leave block changes; the bridge gains the clear | — | — | — | — |
 | Insights, the Tracker, Quals, the SANS calendar's need, manning and the Available rows | must not / has it: all leave counts a person away, by `removesAvailability`, untouched | — | — | — | — |
+| **Added 8 Dec 26 (chat 320) — §8's answers** | | | | | |
+| The member's "Lock typed balances" — Balances page bar, his person window, its question, a locked figure's tap tag (§4.12) | MISSING | — | — | MISSING (a figure on trust has nothing to lock) | — |
+| The admin's padlock on every row (only while "Lock for members" is on) and "Unlock for Ranger" in his window (§4.12) | MISSING | — | — | — | — |
+| "Lock for members" turned off: every member's own lock and admin-typed lock opens (§4.12) | MISSING (today the switch only opens the boxes) | — | — | — | — |
+| A grade changed during the year: the Official bal box, War bal, the history line (§4.13) | MISSING (built the D1490 way today) | — | — | — | — |
+| The change history's balance lines: "Official bal …" for LVE, "CCL balance 5 → cleared" for a clear (D3414, D3419) | MISSING | — | — | MISSING | — |
+| The More ▾ rows' figures and the lit "EL 3 ▾" (D3417) | MISSING | MISSING: OTL's row code and name only | — | MISSING: a kind on trust shows no figure | — |
 
 ---
 
@@ -229,8 +274,10 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
    map found (`PersonWindow` `OTHER`, `personleave` `LIST_KINDS`, `perms.ts` `TYPED_KINDS`, `schema.ts` `INPUT_TYPES`,
    `leaveyear.ts` `BAL_KINDS` / `KIND_COUNTER` / `KIND_CODE` / `DAYS_TAKEN_COLS`, `counters.ts` `LABEL`, `probe-bridge`
    `lwTypeBalance`) are derived where the file allows, else extended and pinned by a test against the catalogue.
-   `LVE_CON_TYPES` stays a literal on purpose (his grouping). Each new kind gets a counter name of its own (`mrl`, `mat`,
-   `npm`, `spl`, `adl`, `otl`); no opening is ever written for one.
+   `LVE_CON_TYPES` stays a literal on purpose (his grouping), and no new kind joins it (D3256). Each new kind gets a
+   counter name of its own (`mrl`, `mat`, `npm`, `spl`, `adl`, `otl`), so Days taken counts each; no opening is ever
+   written for one. **The typed kinds (`BalKind`, `BAL_KINDS`, `TYPED_KINDS`) gain MRL, MAT, NPM, SPL and ADL only — never
+   OTL (D3257)**: the store's `balanceProblem` and the gate refuse a typed OTL figure as they refuse OIL, and a test pins it.
 2. **OTL's key is `'OTL'`** in `INPUT_META` (name "other leave", `local:true`), so the Inputs type and the war's code are one
    string and `warCodeOf`, `INPUT_TYPE_FOR` need nothing. Where the Type list shows a kind's name, it shows "Other leave".
    `isOther` stays `/^Other$/` (the commitment), so OTL never reads as an Other commitment.
@@ -245,9 +292,19 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
      read by the charging and by nothing else; the Legend's section reads the same flag for its groups.
    - A day mixing kinds is charged kind by kind: AM CCL and PM EL on a Saturday charges EL 0.5 and CCL nothing. A half day
      of an every-day kind on a Saturday is 0.5 (D3207's reading, told to him).
-   - **Changed 8 Dec 26 by his D3425 (§8 Q9 A): on a weekend or holiday half, an every-day kind is charged first, each half still counted once; the old point below is replaced.** Where two leaves share one half, today's rule stands: the half is charged once, to the leave covering more of it. If
-     that leave is a working-days kind on a Saturday, the half costs nothing though an every-day kind sits beside it. Rare
-     (two leaves in one half); kept, pinned by a test, and named in the evidence sheet.
+   - **Two leaves in one half (his D3425, §8 Q9 A — replacing the draft's "the longer leave pays" here):** each half is
+     still charged once. On a working day nothing changes: the leave covering more of the half pays. On a weekend or
+     holiday half that is not a run day, a leave of an every-day kind is weighed first, so it pays though a working-days
+     kind beside it covers more of the half; two every-day kinds in one half: the one covering more pays, as today. So
+     CCL 08:00–11:00 and EL 11:00–12:00 on Sat 12 Dec charge EL 0.5 and CCL nothing. Where it is built (read first-hand
+     8 Dec 26): a half's one payer is picked by `payerFor` in `dayView` (`dayview.ts` ~315–352), which is given the
+     day's contributions only, not its date, while the weekend rule runs later in `chargedDays`. So `dayView` gains one
+     flag from its caller, "this date is a weekend or holiday" (the same holiday list `nonWorking` reads), and `payerFor`
+     ranks every-day kinds first only when it is set; the run never meets it, since a run day holds only LL / OL
+     (`annualFull`). The second-half rule beside it (D3031's reading, ~354–368) keeps `payerFor`'s order. A test of each:
+     the Saturday example, the same two on a Monday (CCL pays), two every-day kinds sharing a Saturday half. **To check
+     at step 3 (§9): every caller of `dayView` can supply the flag; if one cannot, the decision goes back to a fresh
+     Fable.**
    - An every-day kind never asks whether the day is a holiday, so a date no period covers, another squadron's holiday
      list, or a holiday added after approval cannot move its count. A working-days kind still re-reads as today.
    - **EL changes for the past as well as the future** — the figures are worked out, never stored. Days taken for a past
@@ -265,7 +322,10 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
      CCL, FCL, PL, EL or CL no longer counts as typed. Reason: otherwise clearing the box could never put such a kind back
      on trust (§2). It sets aside, for these five kinds only, the agent's own reading under D2746 ("a man with an opening
      figure from the old system counts as typed"); the openings are demo data (D56). Named in §10a. **The host (chat
-     254): a reading is his to settle, so this waits on §8 Q8; until he answers, the build does not start step 4.** Answered 4 Dec 26: as above (D3258).
+     254): a reading is his to settle.** Settled 4 Dec 26 by his D3258, as above: only a figure typed in TALON tracks
+     these five kinds; LVE keeps its old openings as typed.
+   - **Other leave is never tracked** (D3257): it has no box anywhere, so `tracked` is false for it always; its days show
+     in Days taken only.
    - A kind on trust: a plain empty box, no amber edge, no dash and no figure on its button or its More ▾ row, no
      below-zero question, no figure in Approvals' balance column, in My leave or the person window. Its days still show in
      Days taken (the admin's view, D3200).
@@ -284,13 +344,20 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
      for a balance row; the figure then reads as if never cleared. Clear then type again takes a fresh snapshot, as any
      typing does. Both tested.
    - **The gate (the security point).** In `perms.ts` a member's forward delete of a balance row is allowed only for a
-     kind that is not LVE, on his own row, unlocked; a delete of LVE passes only as a vouched Undo or Redo (the replay
-     check moves above the delete branch). Today any delete passes (§2); this closes it. An admin is not gated, as today.
-   - **History.** `changelines.ts` writes a line for a forward delete (words §6) and keeps the Undo's own line for a
-     replayed one, told apart by the command's origin, never by a caller's note (M5a's security read, finding 2).
-   - **A member's view.** He may clear his own box while unlocked, as he may type it (D3206's reading of D1489, told to
-     him), but never a figure he has locked with "Lock typed balances" (D3264); the admin sees the line in the history. Clearing his own box only switches off his own below-zero question,
-     which typing a large figure already does.
+     kind that is not LVE, on his own row, while he may type (§4.12: the switch off, or the admin has unlocked him), and
+     only for a figure that is open to him — not one he locked, not one an admin typed (D3264, D3267); a delete of LVE
+     passes only as a vouched Undo or Redo (the replay check moves above the delete branch). Today any delete passes
+     (§2); this closes it. An admin is not gated, as today. The same "open to him" test is the one typing asks (§4.12).
+   - **History.** `changelines.ts` writes a line for a forward delete — "CCL balance 5 → cleared" (D3419) — and keeps
+     the Undo's own line for a replayed one, told apart by the command's origin, never by a caller's note (M5a's security
+     read, finding 2). The line's "from" reads `tracked`, not `notTyped` (§10b row 12). LVE's typed lines read "Official
+     bal 32.5 → 33" (D3414); other kinds' and the carried-forward line keep their words.
+   - **A member's view (§8 Q10, answered by D3264 and D3267).** He may clear a figure he typed and has not locked, while
+     he may type, as he may change it; never a figure he locked with "Lock typed balances", never one an admin typed;
+     the admin sees the line in the history. Clearing his own box only switches off his own below-zero question, which
+     typing a large figure already does.
+   - **What he sees when it clears (D3419, Q4f A):** the box goes plain, no note, no hover; the small pending tag stays
+     on its corner if one was there (the host's reading, named on the card).
 
    The permissions table (`data-model.md` §11) gains the clear beside the type; the security read covers it (D1411).
 7. **OTL's name — DECIDED (Fable, D3231): one home at a time, on the seam's existing path.**
@@ -311,15 +378,40 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
    - **The name is a person's typed text:** escaped at every builder that prints it (the grid box's tap, the day list,
      Approvals, the person window, My leave, the bell, the history, the schedule's rows). The security read checks each.
    - Stored-field change: `data-schema.md` §World 2 (the request's `title`) and `data-model.md`, in the same change (D473).
-   - How the leave is placed on the war once the name is typed is not drawn: §8 Q5, before step 6. Whether the name
-     survives a change of days is a reading of D3037: §8 Q6.
+   - **How it is placed (his D3416, §8 Q5 A).** Picking Other leave in More ▾ places nothing: More lights "OTL ▾", the
+     keys go into the name box (placeholder "Which leave? (needed)"), and a "Place" button at the box's right, greyed
+     while the box is empty (or holds only spaces, "OTL" or "Other leave"), places it; Enter on a desktop or Done on the
+     iPhone keyboard does the same; closing the window first places nothing. After Place the window carries on as after
+     any leave button. The same for a member on his own row, in the drag window (one name for the whole block) and on a
+     swap's second tap (D2897). Place is one more door of the "needs its name" refusal.
+   - **The name and a change of days (his D3424, §8 Q6 A).** A change of days, half or hours — on the grid, the day
+     window or the Inputs page — keeps the name; the remarks and Document go as for every leave (D3037), the amber line
+     reading as any leave's ("…removes its remarks and Document."), one tap where nothing is lost. Changed into another
+     kind, it drops its name by itself, the amber line not naming it (the host's reading on the card). So every door
+     that rebuilds a leave for a change of days carries `title` across; the D3037 build ([LEAVE-CHANGE-STARTS-CLEAN], not
+     built) must not clear it.
+   - **A rename after bidding closes (his D3426, §8 Q11 A).** A member may rename his own pending Other leave after
+     bidding closes, as he may change its remarks then (`ClosedNoteSheet`, checked 8 Dec 26): the name box stays his,
+     saved when he leaves it; nothing about who is away changes; no bell line; an admin sees it in the history. The
+     closed-day door is one more door of the "needs its name" refusal and of the gate's request-command check (§10b
+     row 4).
+   - **Its words (D3419, Q4d A).** Saved with no name, at any door: "Blocked: Other leave needs its name. Type which
+     leave it is." In the Inputs window the title box stands empty with "Which leave? (needed)", never filled with the
+     kind's own name (today the box fills itself with the kind's name when no title is typed — not for OTL); the Type
+     list's row reads "OTL", as every kind's reads its code; the "?" chart reads "OTL other leave"; More ▾ reads "Other
+     leave". The kind small under the name reads "Other leave", never the key (§10b row 7).
 8. **The schedule's standby warning — DECIDED (Fable, D3231).** MAT, NPM and ADL must not read "Overseas + planned". The
-   lead names the kind for those three (words §6). **Overseas leave's own line stays letter for letter**, and so does
+   lead names the kind for those three — "MAT + planned: SC AM SPARE 07:00–13:00", "NPM + planned: …", "ADL + planned: …"
+   (D3419, Q4c A; §6) — the rest of the line built as today's. **Overseas leave's own line stays letter for letter**, and so does
    every other warning: a hidden warning is remembered by its words (§2), so rewording OL's line would bring back every
    warning a scheduler had hidden for it, on published days too. A test pins OL's sentence byte for byte. The rule code
    (`LEAVE_FLY`) and the Logic page's check name do not change.
 9. **The More ▾ menu on a phone** rises above the window's top and must not be cut by it (D3203's build note); it reuses
-   the ⋯ menu's look (`MoreButton`), rows 38 tall (design D1706).
+   the ⋯ menu's look (`MoreButton`), rows 38 tall (design D1706). **Its figures (his D3417, §8 Q7 A):** a
+   kind tracked for that person shows, at its row's right, the same figure its leave button would show that day, read
+   from the one place the buttons read it (`tracked` and the store's figure, §4.5); a kind on trust, and OTL always,
+   shows its code and name only; a day holding one lights More with its code and figure ("EL 3 ▾"), or its code alone
+   on trust ("MAT ▾").
 10. **CSV import and export of the war:** none was found on this branch (§2). Step 1 re-checks after the day window and
     the multi-squadron work; if one exists then, it accepts the six codes and a round trip is tested.
 11. **What a published schedule shows — DECIDED (Fable, D3231): nothing new is built; the existing rule is proved for
@@ -344,6 +436,79 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
     - **OIL:** leave never earns and is never asked (D804), by `grp:'leave'`; a person on MAT is out of an ALL AVAIL crowd.
       One test each.
 
+**Added 8 Dec 26 (chat 320), from §8's answers. Opus drafted §4.12–§4.14 from the full rows and the code as read;
+§4.12 and §4.13 are high risk (who may change a figure; a figure the app works out), so a fresh Fable checked them
+(§10d) — where §10d and these differ, §10d wins.**
+
+12. **The balances lock — the member's own lock, the admin's unlock of one person, the switch (his D3260, D3262,
+    D3264–D3268, D3410–D3412).** Today (`ui-contracts.md` §Lock for members, `store.ts balanceProblem` ~5576): one switch,
+    "Lock for members" (`lw.config.balLock`, command `lw.balLock`), an admin's only; while on, a member's boxes go; the
+    gate repeats it at the commit. What is built:
+    - **One flag on a typed figure, `locked`,** beside `amount`, `cf`, `day`, `by`, `snap` (`TypedBal`): set on every
+      figure a member's "Lock typed balances" locks, and on every figure an admin types in a member's box (D3267 — the
+      admin's own row excepted); cleared on every row of every member when "Lock for members" is turned off (D3411,
+      D3412: every kind, LVE and admin-typed figures too, no question, no figure changing). The tag on a locked figure
+      reads from `by`: "Locked. Only an admin can change it." for his own, "Typed by Saber. Only an admin can change it."
+      for an admin's (the latest admin to type it).
+    - **The admin's unlock of one person (D3260, D3262):** while the switch is on, a set of unlocked people in
+      `lw.config` beside `balLock`; set by "Unlock for Ranger" in his window or the padlock on his row (only an admin
+      sees either, only while the switch is on — D3262's readings, now his); one press, no question, Undo takes it back.
+      It ends when he presses his own "Lock typed balances" (U2), and turning the switch off and on again empties the set
+      (U3). Other members see nothing of it; he sees "Unlocked for you by admin" (`words-r8c.json`). An unlocked person may
+      retype a figure he had locked (D3266's point under A), so the unlock opens his own locked figures. **Whether it also
+      opens a figure an admin typed for him is not stated in the rows — check card E1's drawings `img/r8c-*`, `r8d-*` at
+      step 4a; if they do not settle it, it is put to him as a reading before that step.**
+    - **Who may type or clear a member's box — one predicate, asked by the box, the store and the gate alike:** an admin
+      always; the member only on his own row, only while he may type (the switch off, or he is in the unlocked set), and
+      only a figure not `locked` (or, while he is in the unlocked set, his own locked figure). `balanceProblem` gains it
+      with its words ("Locked by admin" as today; a locked figure's tap tag as above); `perms.ts` repeats it for
+      `lw.balance` and for the clear (§4.6).
+    - **His "Lock typed balances" (D3264, words `words-r8d.json`):** on the Balances page bar ("Lock balances" on a phone
+      if it does not fit) and in his person window; lit while any figure he typed is not yet locked; a figure counts the
+      moment he leaves its box. Pressed while LVE's carried forward is empty, nothing locks and the tag "Nothing locked
+      yet. Type carried forward, or 0 if none." shows. Otherwise the question "Lock LVE 24 (incl. 0 carried) and CCL 5?"
+      names only what this press locks, "Only an admin can change them after.", buttons "Lock" and "Don't lock". One
+      command, a member's own pid only, only figures he typed; Undo takes it back like any change of his (D3268: one
+      press opens them, a second takes back his last typed figure; refused, naming who, where an admin has since changed
+      that figure, as all Undo — D148).
+    - **Carried forward stays empty until typed (D3264's reading A1):** today `setTypedBalance` writes `cf ?? 0`; the
+      LVE row keeps `cf` absent until he types it (0 included), the box amber after Official bal while absent, never
+      filled with 0 by itself. A stored-shape change: `data-schema.md`, `data-model.md` (D473). Every reader of `cf`
+      treats absent as 0 for the sums (the figure itself does not move) — to list at step 4a.
+    - **Nothing opens by itself on 1 January (D3265, D3410):** no January line, no "Unlock for 2027" (card E2b not built);
+      the admin unlocks everyone by turning the switch off.
+    - **A wrong locked figure (D3266):** the admin types the right one; it stays locked for him; no "Ask an admin" button
+      or bell line.
+    - **The switch's Undo (D3412):** Undo of a switch-off puts the switch and every lock back; refused, naming who, only
+      where another admin changed a lock since.
+    - **Gate and security:** three new or widened commands — the member's lock (own pid, own typed figures), the admin's
+      unlock or lock of one person (admin only), the switch-off clearing every `locked` (admin only, the existing command
+      widened) — each a `perms.ts` case, `data-model.md` §11 gaining each row, a security read (D1411).
+13. **A grade changed during the year (his D3269, narrowing D1490; D3412; D3413).** Today (`ui-contracts.md` §Grades,
+    `setGradeDays`, `lw.grade`): a person's grade counts from the next 1 January. What is built:
+    - Changing a person's grade moves his Official bal at once by the difference between the two grades' days for this
+      year: Junior pilot (+33) to Senior pilot (+36) adds 3; lowered, takes it off. The app keeps, per person, the grade
+      days his year's figure already holds, so a wrong tap to "No grade" and on to Senior still gives the difference from
+      Junior, and a change and change back the same day lands where it started (D3412).
+    - A first grade given during the year adds nothing until the next 1 January; a grade's "+ days" changed in the
+      Grades window, or a grade deleted, changes nothing until then (D3412; D1490 stands for those).
+    - The difference reaches a figure the member locked (a lock stops typing, never the app's own sums); War bal moves
+      with it; carried forward does not; the box shows the Leave War's figure flash, no note, no bell line (D3413 as drawn).
+    - History: under the grade line, "Official bal 24 → 27 (+3 with grade)", lowered "Official bal 27 → 24 (−3 with
+      grade)"; no such line where nothing moved — a first grade, or an Official bal never typed (D3413).
+    - Undo of a grade change takes the grade and its days back together, one command, its one "Undo — …" line as today.
+    - Where the days land is decided at step 4b by a fresh Fable after reading `leaveyear.ts`' yearly figure: either an
+      adjustment kept beside the typed figure, or the grade's days for the year read per person — never a rewrite of the
+      typed row's `amount` or `snap`, which would break the snapshot rule (§2, §4.4).
+14. **The "?" card as a chart (his D3418, narrowing D3209).** `TypeLegend.tsx` draws one top sentence, then per group a
+    header with one column, "Stand by" (under it, in the first group only, "SC SPARE, AVALON, BB"), and per kind its code,
+    its name, a tick or a cross, and a short line only where the row differs (ATT B, Meeting, Upchit, SANS
+    Availability); the Leave group keeps its two blocks and order with a small gap, no block sentences; Upchit and SANS
+    Availability carry no mark. The marks are derived, never hand-written: Stand by from `canSpare` (§2), with ATT B's
+    cross and Meeting's tick as the drawing has them, a test comparing each mark to the engine's own rule. The card's
+    group sentences (`groupRule`) and the round-12 sentences of D3209 are not built; the Logic page no longer reads the
+    card's sentence (checked 8 Dec 26), so the card changes alone. Words: §6.
+
 ---
 
 ## 5. The build, in ordered steps (one branch; tests before code; the original app's 728 checks stay green)
@@ -359,11 +524,18 @@ affected test files; the full suite once per step group.
    (§4.1). OTL is left out until its name rule exists, so the branch never holds an Other leave that could be saved with
    no name (Fable). Tests: each kind's standby (`canSpare` false for MAT, NPM, ADL, OL; true for MRL, SPL); its colour
    family; its place in More ▾; the two catalogues and every literal agree; the published-day tests of §4.11 that need
-   only the catalogue (pending on a published day; a bid under a published weekend day; never earns OIL).
+   only the catalogue (pending on a published day; a bid under a published weekend day; never earns OIL); "All leave
+   taken" unchanged by a MAT of many weeks (D3256); a typed figure refused for OTL as for OIL, at the store and the gate
+   (D3257). The person window's own colour map `KIND` (`PersonWindow.tsx` ~48) and its `OTHER` list derived or extended
+   in the same change, so the window cannot crash on a new kind; a render test opens it for a person holding every new
+   kind with no balance typed (§10b row 6).
 3. **Counting (H — decided, §4.4).** `chargedDays` per kind; EL changes. Tests, each failing first: Fri 11 – Mon 14 Dec
    2026 as CCL / MRL / SPL = 2, as EL / MAT / NPM / ADL = 4; a public holiday inside each; a holiday added after approval
    moves the CCL count and not the MAT count; a MAT across dates no period covers; a half day on a Saturday = 0.5; AM CCL
-   + PM EL on a Saturday = 0.5, all of it EL's; two leaves sharing one half on a Saturday (the kept edge); a pilot's
+   + PM EL on a Saturday = 0.5, all of it EL's; CCL 08:00–11:00 and EL 11:00–12:00 on Sat 12 Dec charge EL 0.5 and CCL
+   nothing, the same pair on a Monday charging CCL, two every-day kinds sharing a Saturday half charged once (D3425,
+   §4.4); a medical cutting a MAT day on a Saturday — the "sick cuts leave" message reads the per-kind rule, not its own
+   count beside `chargedDays` (§10b row 11); a pilot's
    15-day LL run broken by a MAT day, and a 15-day run with no other kind still charged every day; LL, OL and OIL on a
    weekend unchanged for a WSO; a tracked MAT balance going down by 4 for the first example, its Pending tag the same; a
    typed EL figure not moved by EL approved before it was typed, moved by EL approved after; a MAT day before his
@@ -372,52 +544,113 @@ affected test files; the full suite once per step group.
    history line. Tests: an untyped CCL / MRL box plain, an untyped LVE amber; a CCL with only an old opening on trust, an
    LVE with only an old opening still typed; no below-zero question on a kind on trust, the question on a tracked one; no
    figure or dash on a kind on trust's button; type → tracked, clear → on trust, Undo and Redo of each, the figure after
-   Undo equal to the figure before the clear; clear then type again; a member clearing his own box while unlocked,
-   refused while locked and on another's row; LVE refuses an empty box at the store; at the gate a member's forward
-   delete of his LVE row refused, his Undo of a first LVE typing still allowed; the history's clear line, apart from an
-   Undo's; nothing pending on any published day after a clear.
+   Undo equal to the figure before the clear; clear then type again; a member clearing a figure he typed and has not
+   locked while he may type, refused for a figure he locked, for one an admin typed, while "Lock for members" is on and
+   he is not unlocked, and on another's row (D3264, D3267); LVE refuses an empty box at the store; at the gate a member's
+   forward delete of his LVE row refused, his Undo of a first LVE typing still allowed, a forged forward delete of a
+   locked or admin-typed figure refused; the history's clear line "CCL balance 5 → cleared", apart from an Undo's, its
+   "from" read from `tracked` (§10b row 12); LVE's typed line "Official bal 32.5 → 33", CCL's "CCL balance 3 → 4"
+   unchanged (D3414); the cleared box plain, no note, its pending tag kept (D3419); nothing pending on any published day
+   after a clear. **Tested together with step 4a, which this step's member rules read.**
+4a. **The balances lock (H — §4.12; a permissions change).** The `locked` flag, the unlocked set, the one "open to him"
+   predicate at the box, the store and the gate; the member's "Lock typed balances" and its question; the admin's
+   "Unlock / Lock for Ranger" and the row padlock; the switch-off clearing every lock; carried forward kept empty until
+   typed. A fresh Fable checks the step before it is committed. Tests, each failing first: a member locks LVE and CCL,
+   both read plain, a tap shows "Locked. Only an admin can change it."; pressed with carried forward empty, nothing locks
+   and the tag shows; the question names only what this press locks; an admin types 5 in his CCL, it is locked for him
+   at once with "Typed by Saber. …", his lock button not lit for it; a wrong locked figure typed right by an admin stays
+   locked; Undo takes back his lock, a second Undo his last figure, refused naming the admin where one changed it since;
+   the admin unlocks Ranger alone while the switch is on — Ranger may retype his locked figures, Drifter may not; Ranger's
+   own lock ends the unlock; switch off and on empties the unlocked set; switch off opens every member's every kind, LVE
+   and admin-typed figures too, no figure moving, Undo putting every lock back; the padlock and "Unlock for Ranger" shown
+   to an admin only, only while the switch is on; nothing opens on 1 January; at the gate, forged member commands — a
+   lock of another's figures, an unlock of himself, a type or clear of a locked figure — each refused; the D3260 reading
+   left open in §4.12 answered before the step starts.
+4b. **A grade changed during the year (H — §4.13; a figure the app works out).** Tests, each failing first: Junior to
+   Senior pilot on 10 Mar adds 3 to Official bal at once, War bal with it, carried forward unmoved; Senior to Junior
+   takes 3 off; a first grade adds nothing until 1 January; a grade's "+ days" changed, or a grade deleted, changes nothing
+   until then; Junior → No grade → Senior the same day adds 3, and back to Junior lands where it started; the history line
+   "Official bal 24 → 27 (+3 with grade)" and "Official bal 27 → 24 (−3 with grade)", none for a first grade or a never-
+   typed Official bal; a locked figure still moves; Undo takes the grade and its days back together, its one line; the
+   typed row's snapshot untouched (§2). Each test names D3269, D3412 or D3413.
 5. **OTL and its name (H — a stored field; decided, §4.7).** OTL's catalogue rows (`local:true`, `countsEveryDay`), then:
    `titledKind` holds OTL; the one "needs its name" refusal at every door of §4.7; the request record's `title` and
-   `requestWords`; the approval door and the put-back; `Contrib`'s title. Not started until §8 Q5 and Q6 are answered.
+   `requestWords`; the approval door and the put-back; `Contrib`'s title; the Place door (D3416); the name carried across
+   a change of days (D3424); the member's rename on a closed day (D3426); the kind tag (`inpKindTag`, `inputs.ts` 994)
+   reading "Other leave" for OTL, never its key — tested on the Unavailable row, the Board row and the crew list (§10b
+   row 7).
    Tests: OTL counts every day and may stand by; no save without a name at each door, a forged member command included
-   (the refusal's words §6); "OTL", "other leave" and spaces count as no name; the name reaches the Input on approval and
+   (the refusal "Blocked: Other leave needs its name. Type which leave it is.", D3419); "OTL", "other leave" and spaces
+   count as no name; Place greyed while the box is empty, Place, Enter and Done each placing it, closing first placing
+   nothing, the same in the drag window and on a swap's second tap; Ranger's "Study leave" Mon 14 – Wed 16 Dec shortened
+   to Mon 14 – Tue 15 keeps its name and loses its remark and Document, on the grid, the day window and the Inputs page,
+   changed to LL drops the name; Ranger renames his pending "Study leave" to "Exam leave" on a closed day, saved on
+   leaving the box, nothing about who is away changing, no bell line, the history line written; the name reaches the Input on approval and
    returns to the bid on a put-back; a rename on the Inputs page shows on the war; a change of kind away drops it; a name
    holding markup prints as typed letters everywhere; the bell and the history name it; a rename over a published day
    reads pending and the issued face keeps the old name (§4.11).
 6. **The war's screens (M).** The leave block 7 + More ▾ (all three windows, and the day window's cards if built); More lit
-   with the code; the name box under the block for OTL and how it is placed (as he answers §8 Q5); the Legend's "Other
-   leave" line and "How days are counted" section; the grid's colours; Balances (layout as he approves it, §8 Q3), Days
-   taken, the person window, My leave, Approvals. Tests per screen; the drawing check against the approved drawings at
-   his iPhone's and a desktop's size (D1494).
+   with the code, and a tracked kind's figure on its row and the lit button (D3417, §4.9); the name box under the block
+   for OTL with its "Place" button (D3416); the Legend's "Other leave" line and "How days are counted" section; the
+   grid's colours; Balances — MRL, MAT, NPM, SPL and ADL five more columns after CL, no OTL column, the group heading
+   still "Other leave", desktop and phone alike, the phone's pinch fitting the whole row (D3415), the phone's
+   carried-forward heading "INCL. CARRIED" on two lines (D3259), the lock's controls (§4.12); Days taken with the five
+   and OTL; the person window, My leave, Approvals. Tests per screen; the drawing check against the approved drawings at
+   his iPhone's and a desktop's size (D1494) — the round 7, 8d, 10, 11 and 12 pictures named in §6.
 7. **The Inputs pages and the schedule (M; the warning's words H — decided, §4.8).** Type list, calendar colours, the "?"
-   card's two blocks and the other groups' lines (D3209), the Logic page's line, the schedule's standby warning words.
-   Tests: `inputRuleText` per kind; the warning names MAT, not "Overseas"; overseas leave's own warning sentence byte
-   for byte as today, and a warning hidden for it before the change still hidden after.
-8. **Words in (after §6's round).** Every sentence as he approved it.
+   card as a chart (D3418, §4.14), the Logic page's "Standing by" line (D3419), the schedule's standby warning words.
+   Tests: each chart mark equal to the engine's own rule for its kind; the top sentence and each row's line as §6; no
+   block sentence drawn; the Logic line as §6; the warning reads "MAT + planned: SC AM SPARE 07:00–13:00" (NPM, ADL
+   alike), not "Overseas"; overseas leave's own warning sentence byte for byte as today, and a warning hidden for it
+   before the change still hidden after; the drawing check against `img/r13-p-chart-C.png`.
+8. **Words in — every sentence of §6 as he approved it (D3419, look only).** Each wording is held by a test naming
+   D3419 (or its own ruling, where §6 names one), so the build is finished only when every row of §6 has its test (the
+   look-only rule, D3241, D3243).
 9. **Documents and the table list, same change** (D473, D140): `engine-rules.md` (input types, counting, standby),
-   `ui-contracts.md` (leave block, Balances, Legend), `data-schema.md`, `data-model.md` (catalogue, typed kinds, the OTL
-   name field, the clear), `feature-impact.md`, `word-list.md`, `file-map.md`, the notifications register (the new bell
-   wording), the Leave War's rulings page (each ruling marked built).
+   `ui-contracts.md` (leave block, Balances, Legend, §Lock for members, §Grades — their "NOT BUILT" lines made built),
+   `data-schema.md`, `data-model.md` (catalogue, typed kinds, the OTL name field, the clear, the `locked` flag, the
+   unlocked set, carried forward absent until typed, the grade days kept per person; §11 the new commands),
+   `feature-impact.md`, `word-list.md` ("Lock typed balances", "Place", "Stand by"), `file-map.md`, the notifications
+   register (the new bell wording), the Leave War's rulings page (each ruling marked built).
 
 ---
 
-## 6. Words owed before the build (Opus drafts, a different fresh Fable adjusts — D2441; drawn and put to him — D1625)
+## 6. The words, as he approved them (nothing owed; each held by a test at step 8)
 
-1. The "?" card: the Leave group's two block lines (approved as drawn, D3209) and the other groups' lines — Medical, Duty &
-   other commitments, overseas duty — naming the three standby duties; overseas duty's "out of reach" his to see.
-2. The schedule's standby warning for MAT, NPM, ADL (today "Overseas + planned: …"). Overseas leave's own line is not
-   reworded (§4.8); the draft to adjust: "MAT + planned: SC AM SPARE 07:00–13:00".
-3. Other leave: the name box's empty words (drawn "Which leave? (needed)"), the refusal when saved without a name, and its
-   label in the Inputs window's Type list and title box.
-4. The Legend: the "Other leave" line with eleven codes; the "How days are counted" lines (approved, D3214) with OTL.
-5. The Balances page: the empty box's hover or label on a kind on trust, if any; clearing a box (the history line, and
-   whether any note is raised — D850 says the box going empty is the feedback).
-6. Bell lines naming OTL: "Your Study leave (OTL) on Fri 11 – Mon 14 Dec is approved." and its kin; read aloud with a long
-   MAT range ("Your MAT on Mon 4 Jan – Fri 23 Apr is approved.").
-7. The Logic page's "Standing SC SPARE" line.
-8. Added by Fable: the history line for a cleared balance (the draft to adjust: "CCL balance 5 → no longer tracked"); the
-   words on the day's card and the schedule's row where the kind stands small beside an Other leave's name ("Study leave
-   · Other leave"); the amber "starts clean" line (D3037) where an Other leave is changed, once §8 Q6 is answered.
+Every sentence below was drafted by Opus, adjusted by a fresh Fable (D2441), drawn on the real app and approved by him;
+none is reworded at the build. Round 12's are look only (D3419): their source is
+`docs/mock/2026-12-04-leave-types/words-r12.json` — **its keys run one letter behind the cards** (`q4b` is card Q4c …
+`q4g` card Q4h), and so do the pictures `img/r12-*-Q4b` … `Q4g`. The test for each names its ruling. The draft list this
+section replaced (8 Dec 26) is in git, at commit 66406bcf2.
+
+| # | Where | The words | Ruling, source |
+|---|---|---|---|
+| 1 | The "?" card's top sentence | "Anyone on a type below gets a red warning on the schedule if planned to fly, on a sim, on a ground or duty row, or on SC MAIN, unless the line under the type says otherwise." | D3418; `draw-round13.mjs` (shape `lean`), `img/r13-p-chart-C.png` |
+| 2 | The chart's column | "Stand by", under it in the first group only "SC SPARE, AVALON, BB"; a tick or a cross per kind; Upchit and SANS Availability no mark | D3418 |
+| 3 | The chart's row lines (only where a row differs) | ATT B: "May still stand a duty, sit a sim, or take a ground slot or an AVALON or BB desk. Not SC MAIN, because it may require him to fly." · Meeting: "On SC MAIN this is only an amber advisory." · Upchit: "Not an absence. Closes a medical-down period: records the date he is fit to fly again. Needs the medical document attached." · SANS Availability: "Not an absence. The boxes ticked say which events he is available for, and when." | D3418; `draw-round13.mjs` `RM` |
+| 4 | The chart's kinds | each code then its lower-case name as today ("OTL other leave", "MRL marriage leave", "MAT maternity leave", "NPM no-pay maternity leave", "SPL shared parental leave", "ADL adoption leave"); Leave in two blocks — LL, OIL, CCL, PL, FCL, EL, CL, MRL, SPL, OTL; then OL, MAT, NPM, ADL | D3418, D3209, D3210 |
+| 5 | The schedule's standby warning, MAT / NPM / ADL | "MAT + planned: SC AM SPARE 07:00–13:00" (with a reason: "… Reason: baby due 6 Jan"; AVALON: "MAT + planned: AVALON DUTY 19:00–07:00"; no times: "MAT + planned: AVALON NIGHT MAIN (no times yet)"); NPM and ADL alike; overseas leave's own line and the flying line ("On leave + planned: VL BFM (T/O 13:00)") letter for letter as today | D3419 (Q4c A); `words-r12.json` `q4b` |
+| 6 | Other leave, the Inputs window | Type list row "OTL"; title box empty with "Which leave? (needed)"; saved with no name, at every door: "Blocked: Other leave needs its name. Type which leave it is." | D3419 (Q4d A), D3416; `q4c` |
+| 7 | Other leave, the war | name box placeholder "Which leave? (needed)"; its button "Place"; More ▾ row "Other leave" | D3416; `words-r11.json` |
+| 8 | The kind beside an Other leave's name (the day's card, the schedule's row, the crew list) | "Study leave" with "Other leave" small under or beside it, never "OTL" | D717, D3227; `q4c` `kind` |
+| 9 | The Legend's colour line | "Other leave: CCL, FCL, PL, CL, EL, MRL, MAT, NPM, SPL, ADL, OTL" | D3212, D3419 (Q4e, shown); `q4d` |
+| 10 | The Legend's "How days are counted" | "Weekends and public holidays are not counted. An Off day is." (CCL, FCL, PL, CL, MRL, SPL — and LL, OL, OIL); "Every day is counted, weekends and public holidays too" (EL, MAT, NPM, ADL, OTL); last, "Pilots only: LL or OL on 15 or more days in a row, weekends included, is counted every day. A half day or another kind of leave breaks the run." The first line's wrap keeps "An Off day is." together | D3214, D3230; `fable-l10-words.md` |
+| 11 | The bell, Other leave | "Fri 11 – Mon 14 Dec · Study leave (OTL) approved · Saber"; moved "Fri 11 Dec · Study leave (OTL) bid moved to Thu 17 Dec · Saber"; changed "Tue 10 Feb · LL bid changed to Study leave (OTL) · Saber" and back; a long name as typed; the other kinds by code ("Mon 4 Jan – Fri 23 Apr · MAT approved · Saber") | D3419 (Q4g A); `q4f` |
+| 12 | The Logic page's line, renamed "Standing by" | "A man on leave may still stand by on SC SPARE, AVALON or BB. Overseas leave or duty (OL, OD), MAT, NPM, ADL or a medical code (HL, OML, ATT C, ATT B) may not: that is a warning. ATT B may still take an AVALON or BB desk. A row that flies has no such allowance." | D3419 (Q4h A); `q4g` |
+| 13 | The change history, a cleared box | "CCL balance 5 → cleared"; the box goes plain, no note, no hover | D3419 (Q4f A); `q4e` |
+| 14 | The change history, a typed Official bal | "Official bal 32.5 → 33" (other kinds keep "CCL balance 3 → 4"; the carried-forward line unchanged) | D3414; `words-r10.json` `typed` |
+| 15 | The change history, a grade changed during the year | under the grade line, "Official bal 24 → 27 (+3 with grade)"; lowered "Official bal 27 → 24 (−3 with grade)"; none where nothing moved | D3413; `words-r10.json` `line` |
+| 16 | The amber line when an Other leave's days change | as any leave's: "…removes its remarks and Document."; changed to another kind, the name not named | D3424, D3037; `q6` `amberA` |
+| 17 | The member's lock | button "Lock typed balances" ("Lock balances" on a phone if it does not fit); with carried forward empty "Nothing locked yet. Type carried forward, or 0 if none."; question "Lock LVE 24 (incl. 0 carried) and CCL 5?", "Only an admin can change them after.", buttons "Lock" / "Don't lock"; a locked figure's tag "Locked. Only an admin can change it." | D3261, D3264; `words-r8d.json` |
+| 18 | An admin's figure in a member's box | tag "Typed by Saber. Only an admin can change it." | D3267; `words-r9.json` `byAdmin` |
+| 19 | The admin's unlock of one person | "Unlock for Ranger" / "Lock for Ranger" (his window, the row padlock's label); the member sees "Unlocked for you by admin" | D3260, D3262, D3264; `words-r8c.json`, `words-r8d.json` |
+| 20 | The phone's Balances heading | "INCL. CARRIED" on two lines (the desktop's "INCL. CARRIED FWD" and the person window's "incl. … carried fwd" unchanged) | D3259 |
+
+**Not built, though drawn in some round:** the card's two block sentences and the other groups' sentences (D3209's,
+narrowed by D3418 — `q4a` in `words-r12.json`); overseas duty's "out of reach"; round 8's "Save and lock" words
+(`words-r8.json`); card E2b's January line, "Unlock for 2027" and its question (`words-r9b.json`, D3410); round 9's
+"Ask an admin", its bell line, "Type your 2027 …" and its Undo refusal (`words-r9.json` — D3266, D3268 chose the other
+way); "Official bal +3" (D3412's words, narrowed by D3413); the Q6 B amber lines that name the name.
 
 ---
 
@@ -440,9 +673,18 @@ affected test files; the full suite once per step group.
   and brought back by Undo, the figure the same; a box cleared for a person who had an old opening; a member trying to
   empty his LVE box; an Other leave swapped in over another leave by the second tap; an Other leave dragged over several
   people; a name of 40 letters on a phone's grid tap, card and bell; a group leave of a new kind.
+  **Added 8 Dec 26 (chat 320), from §8's answers:** an Other leave placed by Place, by Enter and by Done, and a window
+  closed before Place; an Other leave shortened on the grid, the day window and the Inputs page (name kept, remarks and
+  Document gone); a member renaming his pending Other leave on a closed day; More ▾ with a tracked EL ("EL 3 ▾") and a
+  kind on trust; the Balances page's five new columns and "INCL. CARRIED" on his iPhone, pinched to the whole row; the
+  member locking his figures (with carried forward empty, then typed), an admin typing in his box, the admin unlocking
+  him alone by the row padlock and by his window, his own lock ending it, the switch off and on, Undo of each; a grade
+  changed Junior to Senior pilot mid-year and back, its history lines; an EL beside a longer CCL on a Saturday morning;
+  the "?" chart on a phone and a desktop.
 - **Gates:** GitHub's run green; `npm run rulecheck` names each ruling.
 - **Code reads:** Astra and a fresh, blind Opus (D790), a fresh Fable (high risk), and a security read (D1411) of the
-  clear, the tightened delete at the member's gate, and the Other leave's typed name wherever it is printed or saved;
+  clear, the tightened delete at the member's gate, the member's lock, the admin's unlock of one person, the switch-off
+  clearing every lock, the grade's days, and the Other leave's typed name wherever it is printed or saved;
   every claim written as a failing test before it counts. Each reader's brief carries the D56 exclusion: a figure that
   differs only for leave already stored in the demo data is not a finding.
 - **Then** fixes, re-walk what they touched, the evidence sheet with its `Walk:` line, his look, "merge live".
@@ -450,6 +692,9 @@ affected test files; the full suite once per step group.
 ---
 
 ## 8. Questions for him (put before the build, each with a worked example, a picture and a recommendation)
+
+**All answered, 4–8 Dec 26 (rounds 7–12). Each answer is folded into §0, §3–§7 (chat 320, §10c); the record of each
+question below is kept as it was asked, for the history.**
 
 **Answered 4 Dec 26 (round 7, relayed by chat 267):** Q1 A — the new kinds stay out of "All leave taken" (D3256); Q2 A —
 no Other leave balance box, Days taken only (D3257); Q8 A — for CCL, FCL, PL, EL and CL only a figure typed in TALON
@@ -537,7 +782,7 @@ the LVE box is never cleared; a rename of an Other leave over a published day re
   replaced-bid notice still exists or is gone (D2957 — §4.7); that a hidden warning is still remembered by its words
   (§4.8). If any has changed, the decision resting on it goes back to a fresh Fable before its step.
 - The day window gives a member Move, Delete and swap on his own approved leave: each of those doors must ask the "needs
-  its name" refusal and keep or drop the name as §8 Q6 is answered.
+  its name" refusal and keep the name across a change of days, dropping it only on a change of kind (D3424).
 
 ---
 
@@ -643,3 +888,42 @@ those sections (owed before step 5 — D3231: the name path is a high-risk decis
 
 Not a finding under D56 in either read: nothing above rests only on stored demo data. Readers owed: none — Astra and the
 fresh Opus both read (D1770); Fable's fold-in of rows 1–5 and 8 is owed before step 5.
+
+**Folded 8 Dec 26 (chat 320):** rows 6, 7, 11 and 12 by Opus into §3, §4 and §5 (steps 2, 3, 4, 5); rows 9 and 10, his
+answers D3425 and D3264 / D3267, into §4.4, §4.6 and steps 3, 4. Rows 1–5 and 8 by a fresh Fable (§10d). Where this
+table and §2–§5 now differ, §2–§5 win.
+
+## 10c. Chat 320's fold of §8's answers (Opus, 8 Dec 26)
+
+Every change, one line each; the rulings read in their full rows first.
+
+1. Header: says the plan is brought up to date and where the fold sits.
+2. §0: points 2, 3, 4 and 5 state the answers (More's figures, Place, the name kept, the rename after closing, no OTL
+   box, out of "All leave taken", the weekend half, the lock in full, older figures on trust, the phone heading, five
+   columns); new point 5a, a grade changed during the year; point 7 the chart; the questions paragraph says all are
+   answered; the risk paragraph names the lock and the grade's days for the security read.
+3. §1: D3209's row narrowed by D3418; fifteen rows added for D3256–D3269, D3410–D3419, D3424–D3426.
+4. §3: six rows changed (the "?" chart, the Logic line, the standby words, Balances, LVE TOT, D3037's line), two by
+   §10b row 7 (the kind tag), six added (the member's lock, the row padlock, the switch-off, the grade, the history
+   words, More's figures).
+5. §4.1: OTL never a typed kind (D3257); no new kind in "All leave taken" (D3256).
+6. §4.4: the shared-half point rewritten as D3425 states it, with where it is built — `dayView` picks the payer and does
+   not know the date, so it gains a "weekend or holiday" flag from its caller (read first-hand); a check left for step 3.
+7. §4.5: Q8 settled by D3258; OTL never tracked.
+8. §4.6: the gate and a member's clear follow D3264 and D3267 (never a locked or admin-typed figure, only while he may
+   type); the history words "→ cleared" and "Official bal"; what the box shows after a clear.
+9. §4.7: Place (D3416), the name across a change of days (D3424), the rename after closing (D3426), the words (D3419).
+10. §4.8: the MAT, NPM, ADL lead's words. §4.9: More's figures (D3417).
+11. §4.12 new, the balances lock; §4.13 new, a grade changed during the year; §4.14 new, the "?" chart — drafted from
+    the full rows and `ui-contracts.md`, `store.ts balanceProblem` / `setTypedBalance` read first-hand. **One reading
+    left open in §4.12** (whether the admin's unlock of one person also opens a figure an admin typed for him) — to check
+    against card E1's drawings at step 4a, else put to him.
+12. §5: steps 2–8 carry the answers' tests; new steps 4a (the lock) and 4b (the grade); step 8 makes every §6 row a test.
+13. §6: replaced by the approved words, twenty rows, each with its ruling and source, and what was drawn but not built.
+14. §7: the walk's new scenarios; the security read widened to the lock and the grade.
+15. §8: a line saying every question is answered and folded. §9: D3424's answer for the day window's doors.
+
+**Not changed:** the six codes, the block, the colour, the counting groups, the standby split, the build order (D3202).
+
+**Could not check:** the running app (nothing was run); the drawings of cards E1 and Q4 were not reopened — their words
+come from the approved `words-*.json` files and the full rows.
