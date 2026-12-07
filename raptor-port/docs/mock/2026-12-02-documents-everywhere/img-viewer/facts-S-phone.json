@@ -1,0 +1,17 @@
+{
+ "pics": [
+  "v-sym-look-phone.png",
+  "v-sym-change-phone.png"
+ ],
+ "notes": [
+  "pucks-phone: {\"psy\":\"<span class=\\\"puck r sm\\\" data-person=\\\"psy\\\" title=\\\"Cutter · C · ops wingman\\\"><span class=\\\"nm\\\">Cutter</span><span class=\\\"role q-c\\\">C</span></span>\",\"bane\":\"<span class=\\\"puck sm\\\" data-person=\\\"bane\\\" title=\\\"Ranger · IP · instructor pilot · SXO · Conflict (two events at once)\\\"><span class=\\\"nm\\\">Ranger</span><span class=\"}",
+  "S-look-phone: before: {\"widths\":[\"‹ Previous 85x28\",\"Next › 85x28\",\"Edit input 81x28\",\"Close 59x28\"],\"rows\":[{\"words\":[\"‹ Previous\",\"Next ›\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[156]},{\"words\":[\"Edit input\",\"Close\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[186]}],\"count\":0,\"fileArrows\":0,\"footBottomGap\":1}",
+  "S-look-phone: size: [94,28]",
+  "S-look-phone: after: {\"widths\":[\"‹ Previous 94x28\",\"Next › 94x28\",\"Edit input 94x28\",\"Close 94x28\"],\"rows\":[{\"words\":[\"‹ Previous\",\"Next ›\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[138]},{\"words\":[\"Edit input\",\"Close\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[138]}],\"count\":0,\"fileArrows\":0,\"footBottomGap\":1}",
+  "S-change-phone: size: [94,28]",
+  "S-change-phone: words middle: [\"＋Add file 0\",\"Remove file 0\",\"Close 0\"]",
+  "S-change-phone: foot children: [\"BUTTON:＋Add file\",\"BUTTON:Remove file\",\"BUTTON:Close\"]",
+  "S-change-phone: after: {\"widths\":[\"＋Add file 94x28\",\"Remove file 94x28\",\"Close 94x28\"],\"rows\":[{\"words\":[\"＋Add file\",\"Remove file\",\"Close\"],\"leftGap\":16,\"rightGap\":16,\"gaps\":[22,22]}],\"count\":null,\"fileArrows\":0,\"remove\":0,\"footBottomGap\":1}"
+ ],
+ "errs": []
+}

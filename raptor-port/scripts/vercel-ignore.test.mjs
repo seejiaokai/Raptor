@@ -5,7 +5,7 @@
  * Run alone: node --test raptor-port/scripts/vercel-ignore.test.mjs */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
@@ -44,6 +44,28 @@ test('the decision', () => {
   assert.match(decide({ base: SHA, files: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] }).reason, /and 2 more/)
 })
 
+test('Vercel builds main only (his D3355): any other branch skips, whatever changed', () => {
+  for (const ref of ['claude/al-traffic-lines-268', 'gh-pages', 'mainline', 'Main', 'feature/main'])
+    assert.equal(decide({ ref, base: SHA, files: ['raptor-port/src/a.ts'] }).build, false, ref)
+  assert.match(decide({ ref: 'claude/x', base: '', files: null }).reason, /main only/)
+  /* main itself, and a deployment with no branch named, keep the notes rule */
+  assert.equal(decide({ ref: 'main', base: SHA, files: ['raptor-port/src/a.ts'] }).build, true)
+  assert.equal(decide({ ref: 'main', base: SHA, files: ['HANDOFF.md'] }).build, false)
+  assert.equal(decide({ ref: 'main', base: '', files: null }).build, true, 'main\'s first deployment builds')
+  assert.equal(decide({ ref: '', base: SHA, files: ['raptor-port/src/a.ts'] }).build, true, 'no branch named: an unknown builds')
+})
+
+/* The skip above still costs a deployment: Vercel counts a build its ignore step cancelled against the daily quota
+   ("Canceled builds are counted as full deployments", its Project settings page, read 5 Dec 26). So D3355 rests on the
+   project file first: no deployment at all for any branch but main — `git.deploymentEnabled`, branch keys in minimatch
+   syntax, a branch deploying when at least one matching rule is true (its Git configuration page). `**` matches every
+   branch name, slashes included (`claude/x`); `main` matches its own true rule as well, so main still deploys. */
+test('the project file creates no Vercel deployment for any branch but main (D3355)', () => {
+  const cfg = JSON.parse(readFileSync(join(dirname(SCRIPT), '..', '..', 'vercel.json'), 'utf8'))
+  assert.deepEqual(cfg.git && cfg.git.deploymentEnabled, { main: true, '**': false })
+  assert.equal(cfg.ignoreCommand, 'node raptor-port/scripts/vercel-ignore.mjs', 'the skip step stays as the backstop')
+})
+
 function repo() {
   const dir = mkdtempSync(join(tmpdir(), 'vercel-ignore-'))
   const g = (...a) => execFileSync('git', a, { cwd: dir, encoding: 'utf8' }).trim()
@@ -56,9 +78,10 @@ function repo() {
   return { dir, g, put, commit, first }
 }
 
-function run(dir, base) {
+function run(dir, base, ref) {
   const env = { ...process.env }
   if (base === undefined) delete env.VERCEL_GIT_PREVIOUS_SHA; else env.VERCEL_GIT_PREVIOUS_SHA = base
+  if (ref === undefined) delete env.VERCEL_GIT_COMMIT_REF; else env.VERCEL_GIT_COMMIT_REF = ref
   const r = spawnSync(process.execPath, [SCRIPT], { cwd: dir, env, encoding: 'utf8' })
   return { code: r.status, out: r.stdout + r.stderr }
 }
@@ -98,6 +121,21 @@ test('in a real repo: notes-only pushes skip, app pushes build, unknowns build',
     assert.equal(run(dir, 'not-a-sha').code, 1)
     /* a base equal to HEAD: nothing listed, builds to be safe */
     assert.equal(run(dir, g('rev-parse', 'HEAD')).code, 1)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('in a real repo: an app change on a branch skips, the same change on main builds (D3355)', () => {
+  const { dir, put, commit, first } = repo()
+  try {
+    put('raptor-port/src/a.ts', '2'); commit('app')
+    let r = run(dir, first, 'claude/some-job')
+    assert.equal(r.code, 0, r.out)
+    assert.match(r.out, /main only/)
+    assert.equal(run(dir, undefined, 'claude/some-job').code, 0, 'a branch\'s first deployment skips too')
+    r = run(dir, first, 'main')
+    assert.equal(r.code, 1, r.out)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

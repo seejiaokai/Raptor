@@ -7,7 +7,9 @@ import { createRoot, type Root } from 'react-dom/client'
 import { DocViewer } from './DocViewer'
 import { setDocView } from './pops'
 import { initStore, setSession, notify } from '../state/store'
-import { docAdd } from '../state/docs'
+import { docAdd, docBoot, docGet, docBackend } from '../state/docs'
+import { DrawerSlow } from '../storage/docstore'
+import { readFileSync } from 'node:fs'
 import { setMe } from '../state/auth'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -47,6 +49,33 @@ describe('the document viewer', () => {
     expect($('#docViewTitle').textContent).toContain('ATT C')
     expect(($('.docview-img') as HTMLImageElement).src).toContain('blob:stub')
   })
+  /* the third short re-read (chat 296), Astra F2: a documents drawer slow to open fills the cache after start-up, and a
+     viewer already open must redraw then — the start-up wiring hands docBoot the app's notify for it */
+  it('shows a document when the slow drawer\'s late load completes', async () => {
+    const id = 'late-document-review'
+    docBackend.impl.delete(id)
+    let finish!: (rows: any[]) => void
+    const late = new Promise<any[]>(resolve => { finish = resolve })
+    try {
+      await docBoot({ load: () => Promise.reject(new DrawerSlow(late)), put: async () => {} }, undefined, notify)
+      await act(async () => { setSession({ user: 'a', role: 'admin' }); notify() })
+      await open({ person: 'bane', type: 'ATT C', date: 'Jul 10', docId: id })
+      expect($('.docview-none')).not.toBeNull()
+      await act(async () => {
+        finish([{ id, name: 'paper.png', mime: 'image/png', size: 1, blob: new Blob(['x'], { type: 'image/png' }) }])
+        await late
+      })
+      expect(docGet(id)).not.toBeNull()
+      expect($('.docview-img')).not.toBeNull()
+      expect($('.docview-none')).toBeNull()
+    } finally { await docBoot(null); docBackend.impl.delete(id) }
+  })
+
+  it('the start-up wiring hands docBoot the app\'s notify, so a late drawer redraws the screen', () => {
+    const boot = readFileSync('src/boot.ts', 'utf8')
+    expect(boot).toMatch(/await docBoot\([\s\S]*?\n\s*notify,\n\s*\)/)
+  })
+
   it('states plainly when an entry has no document on file', async () => {
     await open({ person: 'bane', type: 'OML', date: 'Jul 10' })
     expect($('.docview-none').textContent).toContain('No document on file')

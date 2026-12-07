@@ -1081,6 +1081,24 @@ below, this wins; they are kept for their history and marked.**
   amendment then froze is not marked on either face (named limit, as a cascade's replacement and a man split out).
 - **A wave's changed Traffic:** the word "Traffic" on its button in the colour and line, on every page; in a look back
   on the board the word itself, marked (D2976, D3014). Not in the board's OIL view, which drew no Traffic before (D3019).
+  **Inside the window each changed line is marked too (his D3279, 4 Dec 26, restating D3278 — `engine/trafficmarks.ts`,
+  `ui/Modals.tsx AirPop`):** a line's words carry its amendment's attributes (the read list wraps only a marked line in
+  a span; an unmarked one is drawn byte for byte as before; a typing box carries them on the `<input>`, `alemp` when its
+  words are empty); a removed line takes no row — the list closes up on ✕ — and is a 6px dot in its amendment's colour
+  in the gap it left (`.trgone`, an empty marked span drawn as the dot: a hollow ring while waiting, filled once out,
+  the fill only by `span[data-alc]`, which a waiting dot never carries); several in one gap side by side (`--trk`,
+  `trrun`); in the read list a thin 10px row shared by a run; no box and no ✕ (look only, D3279). Worked out from the
+  day's kept versions for the window's OWN version (`AIRVER`) and wave (`AIRRID`), never the page's face; the live copy
+  of a published day adds the waiting step; none on a draft day, a saved plan or the Original. Marks are written onto
+  the boxes in place (`trPaintInPlace`) and a moved removed place is re-inserted between rows, never rewriting a box;
+  while a box has the keys the rows are laid out from the list as last committed. Inside a stretch between unchanged
+  lines each changed line pairs with the most alike old line, ties in order, so a dot stays where its line went; a swap
+  of two lines' words and two equal lines read as built (his D3283, answering D3279's reading). A line typed back
+  between the same neighbours takes its dot's place (D3285); removed and added in one amendment, one changed line
+  (D3284); typed back to its first words, still changed (D3332); the dot carries no words (D3334). Every line removed:
+  the dots start where the sentence starts, the typing list reading "No traffic booked. Add a row.", the words kept
+  under the dots (look only, D3335, D3333). Pinned by
+  `engine/trafficmarks.test.ts`, `ui/traffic-marks.test.tsx` and `ui/traffic-gone-row-css.test.ts`.
 - **The outside squadron's typed sim crew name** (a sim row's free-text `who`): the day's record files it inside the
   row's label key with its CX, flag and CX reason (`restore.ts dayKeys`), so a change of it through the text funnel is
   marked under that label key (`slots.ts txtSet`; the history line keeps `.who`), and the crew name's words on the week
@@ -6158,7 +6176,8 @@ preserving next focus. D525–D527 below settle retention, saved unanswered edit
 plan and D532 pictures are the basis of the branch implementation.
 
 **Question lifecycle (owner D525–D527, 3 Oct 26 — built on the branch):** remember the chosen formation role until
-Mission or relevant DS/RED support wording changes; crew/time changes do not ask again (D525). Save completed Remarks
+Mission or relevant DS/RED support wording changes; crew/time changes do not ask again (D525) — a time typed inside
+the DS or red wording itself is a change of that wording and asks again, as built (D3311, 5 Dec 26). Save completed Remarks
 normally even if the question is left unanswered; derive whether the saved answer still applies after the relevant edit, leaving the
 role unresolved and the affected person's ordinary total bar intact (D526). Later choosing a role is a separate saved
 action and Undo step. Apply this to every forward writer; unresolved saved roles are legitimate, no guessed colour,
@@ -6194,9 +6213,14 @@ Mission — leaves a formation needing an answer. Passing through an unchanged R
 asked again on the next pass; while the Remarks box of a formation with no chosen role is being edited, the same temporary
 control as D527's shows, worded **Choose mission role**. A Mission change that drops a chosen answer (D525) therefore asks.
 One gesture that leaves several formations needing answers asks for none (no burst, D523). Placement stays D520's.
+**A standby line that flies (D3309, 5 Dec 26):** in a person's split bar an SC, AVALON or BB line that actually flies is a
+grey third part, neither blue nor red, its sortie still in his total; the key is to name it ("Standby that flew"), drawn
+for him first — the key not built, [INSIGHTS-STANDBY-KEY].
 **An open question stays (D535, 3 Oct 26):** until Blue, Red or Later is pressed, the formation's own Mission or cue wording
 changes, the formation goes, tracking is turned Off, an Undo/Redo runs, or he moves to another day, week, version or sign-in.
-An unrelated edit on the same day — a time, a crew seat, another line — does not remove it. The answer is still checked
+An unrelated edit on the same day — a time, a crew seat, another line — does not remove it. A formation only
+moved within its wave by the board's Auto sort keeps it too: the question moves with the formation and its answer still
+goes to it (D3310, 5 Dec 26). The answer is still checked
 afresh when pressed (same formation, wording, view and sign-in; nobody else's answer in between).
 **The read-only published Remarks door keeps its amendment mark (D534's fix F1):** it drops only the schedule-edit key; a box
 changed at AL*n* is outlined there as everywhere else. A role copied by a day template is named in History by its
@@ -6239,7 +6263,8 @@ D529–D531 meaning PASS are in `docs/superpowers/plans/2026-10-03-insights-revi
 
 **Optional squadron tracking (owner D521, 3 Oct 26 — built on the branch):** the Logic page provides a
 squadron-wide on/off setting for blue/red sortie tracking. D512's split and D518's questions apply when tracking is on;
-**D524 approves the shown Logic Insights control, labelled Track blue/red sorties and shown Off.**
+**D524 approves the shown Logic Insights control, labelled Track blue/red sorties and shown Off — its name since the Logic page
+drawing of 15 Oct 26, and by his word of 5 Dec 26, is "Track Blue and Red sorties" (D3308).**
 this does not turn off ordinary Insights, sortie totals or work hours. **D522: start Off at first squadron setup; enable
 when wanted. D523: on enabling, a person with unanswered ambiguous flight roles keeps an ordinary total bar until those
 roles are chosen; no guessed colours or burst of questions.** Reuse applicable answers and named-Mission automatic roles;
@@ -9374,7 +9399,8 @@ no Save; what differs is the foot and what stands outside the form:*
   "dimmed rather than removed"). There is no "Your OIL" line and no answer of a man's own (D762).*
 - *A cancelled input's window wears the small red CX tag and its reason beside its title (`inped-cx`, D771), for
   every reader — a mark, never a control. A document is opened from the paperclip in the foot (`inped-docview`),
-  outside the form, so a reader can still open it.)*
+  outside the form, so a reader can still open it. To change, his D3177 (4 Dec 26): that paperclip goes; the one
+  Document button beside Remarks is the way to the files — not built, [DOC-ONE-BUTTON].)*
 
 ## The ⓘ info-only switch on programme items (owner, 1 Sep 26)
 
@@ -11649,7 +11675,9 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
     the board, the OIL line AND the "Not answered yet" line are that man's alone — one scope, `oilRows`; on the
     Inputs page both speak for the entry (Astra's read, finding 2).
   - **The document viewer keeps its buttons in sight (D731 (10)).** Its foot — "Upchit", "Edit input", "Close" — is
-    pinned to the foot of the scrolling box (`16-medical.css`), the page moving above it.
+    pinned to the foot of the scrolling box (`16-medical.css`), the page moving above it. To change, his D3156
+    (4 Dec 26): the file window as G — no Close (the ✕ or a tap outside), one height for the whole visit so Next
+    never moves, each button only for whoever may use it; not built, [DOC-ONE-BUTTON].
   - **Several days picked on the month open the window at once (D731 (11)).** Kept as built; no bar to confirm first.
   - **The ten faults of list A.** The "Unsaved changes" question is asked from the FRONT (the window comes forward
     when it asks — A1). Enter in a new input's Remarks or Title is used up by the save (`preventDefault` on the key

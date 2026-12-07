@@ -788,6 +788,15 @@ ON these, don't route around them):
 split — these are where this app's recurring bugs come from; touch one side and
 check the other):
 
+#### A wave's Traffic: the button's mark and the lines' marks (his D3278, 4 Dec 26)
+The Traffic button is marked from the book (`tr:<day>.<wave>`, the whole list one key — `alAttr`); the lines inside the
+window from the day's kept versions (`engine/trafficmarks.ts`). Two sources for one fact, "did this amendment change the
+traffic": they agree because both compare the whole raw list (`restore.ts dayKeys` `tr:`; no trimming) and the edit
+epilogue drops a waiting `tr:` mark whose list equals the issued one (`drafts.ts reconcileIssuedMarks`). A change to
+either — trimming lines, a writer that bypasses `airEdit`, a mark kept per line in the book — must keep the two in step
+(`ui/traffic-marks.test.tsx` M7). The window's version is its own (`AIRVER`), never the page's face (the week's paint
+has put `FACE` back by then).
+
 #### Which unit is this record? (the multi-squadron build, batch 1, step 2, 18 Nov 26)
 Every unit's record id is `<unit>@<its id today>` — a week `u142@13-07-2026`, a day `u142@13/07/2026#0`, a plan
 `u142@pp:…`, a setting `u142@rules` — and the schedule singletons hold ONE unit, the unit in view

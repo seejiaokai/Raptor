@@ -1,0 +1,397 @@
+{
+ "pics": [
+  "05d-war-approved-member-own-long-empty-desktop.png",
+  "05d-war-approved-member-own-three-empty-desktop.png",
+  "05e-war-pending-member-own-long-empty-desktop.png",
+  "05e-war-pending-member-own-three-empty-desktop.png",
+  "05f-war-other-mans-leave-member-long-empty-desktop.png",
+  "05f-war-other-mans-leave-member-three-empty-desktop.png",
+  "05g-war-other-mans-warleave-member-long-nothing-opens-empty-desktop.png",
+  "05g-war-other-mans-warleave-member-three-nothing-opens-empty-desktop.png",
+  "08-war-my-leave-member-long-2026-12-14-empty-desktop.png",
+  "08-war-my-leave-member-three-2026-12-16-empty-desktop.png",
+  "08-war-my-leave-member-long-2026-12-21-empty-desktop.png",
+  "08-war-my-leave-member-three-2026-12-23-empty-desktop.png",
+  "08-war-my-leave-member-whole-empty-desktop.png"
+ ],
+ "notes": [
+  "05d-war-approved-member-own-long-desktop: window: [data-testid=\"remarks-sheet\"]",
+  "05d-war-approved-member-own-three-desktop: window: [data-testid=\"remarks-sheet\"]",
+  "05e-war-pending-member-own-long-desktop: window: [data-testid=\"bid-picker\"]",
+  "05e-war-pending-member-own-three-desktop: window: [data-testid=\"bid-picker\"]",
+  "05f-war-other-mans-leave-member-long-desktop: window: [data-testid=\"raptor-sheet\"]",
+  "05f-war-other-mans-leave-member-three-desktop: window: [data-testid=\"raptor-sheet\"]",
+  "05g-war-other-mans-warleave-member-long-desktop: window: null",
+  "05g-war-other-mans-warleave-member-long-desktop: popups visible: ",
+  "05g-war-other-mans-warleave-member-three-desktop: window: null",
+  "05g-war-other-mans-warleave-member-three-desktop: popups visible: ",
+  "08-war-my-leave-member-desktop: clip opens: {\"open\":true,\"title\":\"Ranger · LL · Dec 16\",\"sub\":\"local leave · Leave approval Cutter 1 Dec 2026 dental appointment.pdf\",\"count\":\"1 of 3\",\"placed\":\"Placed by Saber for Ranger · 3 Dec 26, 02:04\",\"prev\":true,\"next\":true,\"img\":false,\"frame\":true}"
+ ],
+ "facts": {
+  "05d-war-approved-member-own-long-desktop": {
+   "scope": "[data-testid=\"remarks-sheet\"]",
+   "box": {
+    "l": 488,
+    "r": 1048,
+    "w": 560
+   },
+   "boxOverflowX": false,
+   "viewport": 1536,
+   "items": [
+    {
+     "cls": "abtn docbtn d1-btn rw cd-mark",
+     "text": "Add",
+     "aria": "",
+     "l": 945,
+     "r": 1035,
+     "w": 90,
+     "h": 30,
+     "top": 791,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -13,
+     "pastViewport": -501,
+     "row": {
+      "l": 945,
+      "r": 1035,
+      "w": 90,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05d-war-approved-member-own-three-desktop": {
+   "scope": "[data-testid=\"remarks-sheet\"]",
+   "box": {
+    "l": 488,
+    "r": 1048,
+    "w": 560
+   },
+   "boxOverflowX": false,
+   "viewport": 1536,
+   "items": [
+    {
+     "cls": "abtn docbtn d1-btn rw cd-mark",
+     "text": "Add",
+     "aria": "",
+     "l": 945,
+     "r": 1035,
+     "w": 90,
+     "h": 30,
+     "top": 791,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -13,
+     "pastViewport": -501,
+     "row": {
+      "l": 945,
+      "r": 1035,
+      "w": 90,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05e-war-pending-member-own-long-desktop": {
+   "scope": "[data-testid=\"bid-picker\"]",
+   "box": {
+    "l": 488,
+    "r": 1048,
+    "w": 560
+   },
+   "boxOverflowX": false,
+   "viewport": 1536,
+   "items": [
+    {
+     "cls": "abtn docbtn d1-btn rw cd-mark",
+     "text": "Add",
+     "aria": "",
+     "l": 945,
+     "r": 1035,
+     "w": 90,
+     "h": 30,
+     "top": 647,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -13,
+     "pastViewport": -501,
+     "row": {
+      "l": 945,
+      "r": 1035,
+      "w": 90,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05e-war-pending-member-own-three-desktop": {
+   "scope": "[data-testid=\"bid-picker\"]",
+   "box": {
+    "l": 488,
+    "r": 1048,
+    "w": 560
+   },
+   "boxOverflowX": false,
+   "viewport": 1536,
+   "items": [
+    {
+     "cls": "abtn docbtn d1-btn rw cd-mark",
+     "text": "Add",
+     "aria": "",
+     "l": 945,
+     "r": 1035,
+     "w": 90,
+     "h": 30,
+     "top": 647,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -13,
+     "pastViewport": -501,
+     "row": {
+      "l": 945,
+      "r": 1035,
+      "w": 90,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05f-war-other-mans-leave-member-long-desktop": {
+   "scope": "[data-testid=\"raptor-sheet\"]",
+   "box": {
+    "l": 488,
+    "r": 1048,
+    "w": 560
+   },
+   "boxOverflowX": false,
+   "viewport": 1536,
+   "items": [
+    {
+     "cls": "abtn docbtn d1-btn ro cd-mark",
+     "text": "Add",
+     "aria": "",
+     "l": 593,
+     "r": 683,
+     "w": 90,
+     "h": 28,
+     "top": 809,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -365,
+     "pastViewport": -853,
+     "row": {
+      "l": 501,
+      "r": 1035,
+      "w": 534,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "05f-war-other-mans-leave-member-three-desktop": {
+   "scope": "[data-testid=\"raptor-sheet\"]",
+   "box": {
+    "l": 488,
+    "r": 1048,
+    "w": 560
+   },
+   "boxOverflowX": false,
+   "viewport": 1536,
+   "items": [
+    {
+     "cls": "abtn docbtn d1-btn ro cd-mark",
+     "text": "Add",
+     "aria": "",
+     "l": 593,
+     "r": 683,
+     "w": 90,
+     "h": 28,
+     "top": 809,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 2,
+     "pastBox": -365,
+     "pastViewport": -853,
+     "row": {
+      "l": 501,
+      "r": 1035,
+      "w": 534,
+      "overflowX": false
+     },
+     "narrowSibs": []
+    }
+   ]
+  },
+  "08-war-my-leave-member-long-pw-line-2026-12-14-desktop": {
+   "scope": "[data-testid=\"pw-line-2026-12-14\"]",
+   "box": {
+    "l": 969,
+    "r": 1487,
+    "w": 518
+   },
+   "boxOverflowX": false,
+   "viewport": 1536,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 1107,
+     "r": 1123,
+     "w": 16,
+     "h": 12,
+     "top": 816,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -364,
+     "pastViewport": -413,
+     "row": {
+      "l": 1029,
+      "r": 1400,
+      "w": 371,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Mon 14 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-my-leave-member-three-pw-line-2026-12-16-desktop": {
+   "scope": "[data-testid=\"pw-line-2026-12-16\"]",
+   "box": {
+    "l": 969,
+    "r": 1487,
+    "w": 518
+   },
+   "boxOverflowX": false,
+   "viewport": 1536,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View 3 documents",
+     "l": 1107,
+     "r": 1123,
+     "w": 16,
+     "h": 12,
+     "top": 820,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -364,
+     "pastViewport": -413,
+     "row": {
+      "l": 1029,
+      "r": 1400,
+      "w": 371,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Wed 16 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-my-leave-member-long-pw-line-2026-12-21-desktop": {
+   "scope": "[data-testid=\"pw-line-2026-12-21\"]",
+   "box": {
+    "l": 969,
+    "r": 1487,
+    "w": 518
+   },
+   "boxOverflowX": false,
+   "viewport": 1536,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View the document",
+     "l": 1107,
+     "r": 1123,
+     "w": 16,
+     "h": 12,
+     "top": 772,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -364,
+     "pastViewport": -413,
+     "row": {
+      "l": 1029,
+      "r": 1400,
+      "w": 371,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Mon 21 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  },
+  "08-war-my-leave-member-three-pw-line-2026-12-23-desktop": {
+   "scope": "[data-testid=\"pw-line-2026-12-23\"]",
+   "box": {
+    "l": 969,
+    "r": 1487,
+    "w": 518
+   },
+   "boxOverflowX": false,
+   "viewport": 1536,
+   "items": [
+    {
+     "cls": "m5-clip cd-mark",
+     "text": "",
+     "aria": "View 3 documents",
+     "l": 1107,
+     "r": 1123,
+     "w": 16,
+     "h": 12,
+     "top": 806,
+     "cut": false,
+     "ellipsis": "clip",
+     "lines": 1,
+     "pastBox": -364,
+     "pastViewport": -413,
+     "row": {
+      "l": 1029,
+      "r": 1400,
+      "w": 371,
+      "overflowX": false
+     },
+     "narrowSibs": [
+      {
+       "t": "Wed 23 Dec",
+       "w": 72,
+       "cls": "ll-go"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "errs": []
+}

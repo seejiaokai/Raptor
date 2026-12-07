@@ -33,7 +33,8 @@ next. Never from memory — the order changes.
    on FULL, swept one mark per surface (§5's table; open **§2a** whole, its "Rules and logic" row). A ruling's "left as
    it is today" half is pinned by a test before the changed half is built (§8, its point 7). **WALK and FULL also:**
    the scenarios designed by Astra and a fresh, blind Fable, each blind to the other, neither of them the builder, the
-   host combining the lists, whatever the risk (D2443) — open **§4** (who reads now, the finder wording, what is not a finding, "before a brief
+   host combining the lists, whatever the risk (D2443), their brief naming the screen's job item, its plan and its
+   `Look only` rows — a look-only choice is on no page, and is a scenario too (D3241, D3243) — open **§4** (who reads now, the finder wording, what is not a finding, "before a brief
    leaves").
 7. **Build, then open the pull request into `main`** — GitHub's run is the gates while the repo is public (§5, D1086).
 8. **The roll-call** — open **§6**. **Its table** (WALK with a shared drawer, and FULL), with **§2a** opened whole
@@ -72,7 +73,9 @@ next. Never from memory — the order changes.
 15. **Walked enough, and each MISSING disposed of** (**§7.5, §7.6**): fixed with a red-first test, ruled "leave it" by him
     with its date, or filed with its place — "rare" is not a disposition unless a scenario proves it rare.
 16. **The tests find rather than confirm** (**§8**): over the roll-call, on the everything day, written the way the app
-    writes, red first, one break test per wired surface.
+    writes, red first, one break test per wired surface. A change that removes, renames, skips or loosens a test or
+    assertion: search `docs/held-by-tests.md` for its file first — one the register names gets proved cover in the
+    same change, or its rule's line goes back on its rulings page (§8, its point 9; D3306).
 17. **The reads, after the walk** (FULL, and any job that needs a code read) — open **§4** ("Who reads the finished code
     now", the brief, "What to do with what they hand back") and **§4a**. §4's current arrangement wins: the fresh Opus
     reader gets the same brief and the finished code, and has seen neither the walk's report nor another reader's (D790);

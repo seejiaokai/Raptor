@@ -50,17 +50,35 @@ let onDurableError: ((rec: DocRec) => void) | null = null
    store memory-only rather than blocking boot — the same posture the storage
    seam takes. (Ids are globally unique at mint, see newDocId, so boot needs
    no counter to advance — a fresh upload can never collide with a stored id.) */
-export async function docBoot(store: DocDurable | null, onError?: (rec: DocRec) => void): Promise<void> {
+export async function docBoot(store: DocDurable | null, onError?: (rec: DocRec) => void, onLate?: () => void): Promise<void> {
   durable = store
   onDurableError = onError || null
   if (!store) return
   let rows: DocRec[]
   try { rows = await store.load() }
-  catch { durable = null; return }
+  catch (e: any) {
+    /* the drawer is only slow (storage/docstore.ts DrawerSlow — start-up stopped waiting): boot goes on, saves wait
+       for it and go through, and its files fill the cache the moment it opens — never left memory-only for a slow
+       but healthy drawer (chat 295's fix re-read, Astra F1). Gone for good once that load fails too. */
+    const late = e && e.late && typeof e.late.then === 'function' ? e.late as Promise<DocRec[]> : null
+    if (!late) { durable = null; return }
+    /* once filled, the screens are told (`onLate`, the app's notify, wired by boot.ts — this file cannot import the
+       store): a document window already open on "No document on file" shows the file (the third short re-read, chat
+       296: Astra F2). A drawer replaced meanwhile (a later docBoot) fills and tells nothing. */
+    late.then(r => { if (durable !== store) return; fill(r, false); onLate?.() }, () => { if (durable === store) durable = null })
+    return
+  }
+  fill(rows, true)
+}
+
+/* the drawer's files into the cache. Late (after start-up), a file this session already holds under the same id is
+   kept as it is. */
+function fill(rows: DocRec[], overwrite: boolean): void {
   for (const r of rows) {
     /* harden the read like the seam's hydrate does: a corrupt row must not
        reach the viewer, where createObjectURL(non-Blob) throws */
     if (!r || typeof r.id !== 'string' || !(r.blob instanceof Blob)) continue
+    if (!overwrite && docBackend.impl.has(r.id)) continue
     docBackend.impl.set(r.id, { name: r.name, mime: r.mime, size: r.size, blob: r.blob })
   }
 }
