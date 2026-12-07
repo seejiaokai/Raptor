@@ -42,9 +42,9 @@ that needs his choice undone, park the choice in the run's one list, carry on wi
 **Match the process to the risk: MEDIUM is the default** (owner, 7 Aug 26): build, one reviewer, report, no spec or plan; LIGHT (build, gates) for cosmetics; HEAVY (spec → plan → reviewed tasks) only where a defect would be SILENT (persisted data, roles, engine, parity, perf), said so; a wide visual change is MEDIUM; state the time; prefer batches · full text: docs/guide-full.md §Match the process to the risk
 
 - **The owner is non-technical** (6–10 Aug 26): what he reads is plain, complete and short — no raw output, what it means for him first, the app's own names; vocabulary, not depth — never hide a limitation; technical decisions are yours to make and explain, product direction stays his (`../.claude/rules/plain-language.md`, every session) · full text: docs/guide-full.md §The owner is non-technical
-- **Shipping — tell him when you are DONE, ship ONCE per session, NO AUTO-MERGE** (10 Aug – 2 Sep 26) — the live rules, with "done" now meaning live on Vercel (D143), are `../.claude/rules/shipping.md` (loaded in every chat); this Pages-era wording moved 24 Sep 26, whole, to `docs/archive/raptor-claude-md-2026-09-24.md`.
+- **Shipping — tell him when you are DONE, ship ONCE per session, NO AUTO-MERGE** (10 Aug – 2 Sep 26) — the live rules, with "done" now meaning live on the GitHub link, Vercel brought up to date (D143, D3356), are `../.claude/rules/shipping.md` (loaded in every chat); this Pages-era wording moved 24 Sep 26, whole, to `docs/archive/raptor-claude-md-2026-09-24.md`.
 - **MODELS — D67, D590, D1760, D1761, D1770: Opus 5.5 PLANS and BUILDS, Fable high risk, walk scenarios or his call; Fable adjusts the app's words; Astra standing, first of two if required; fresh, blind Opus code read always beside his; second: Sol 6.1 on his call, else that Opus; CODEX's work, Opus reads; never the writer.** Sonnet: D588's, no haiku · full text: docs/guide-full.md §Models
-- **Always hand him the Vercel preview link** (24 Aug 26) — now in `../.claude/rules/shipping.md`; this wording, with its superseded auto-merge clause, moved 24 Sep 26, whole, to `docs/archive/raptor-claude-md-2026-09-24.md`.
+- **Always hand him the preview link** (24 Aug 26; GitHub's since D3356, Vercel's only when he asks) — now in `../.claude/rules/shipping.md`; this wording, with its superseded auto-merge clause, moved 24 Sep 26, whole, to `docs/archive/raptor-claude-md-2026-09-24.md`.
 - **Delegate frugally, by judgment:** main session plans, builds, reviews diffs; Sonnet 5.5 helpers walk the app, run checks, do doc chores and build D588's ONE trial fix (read by Opus), never read code for bugs; other helpers inherit Opus or name Fable (D2258, D2441); no haiku; delegates get precise specs, return diffs, conclusions, no file dumps · full text: docs/guide-full.md §Delegate frugally
 - **Token discipline:** send a long run to a file, keep its exit code, read the file; never read `reference/` or any file over ~300 lines whole — grep it or read a slice; while iterating run only the affected test file, the full gate set once per job (where it runs: D1086); prefer a fresh session per task · full text: docs/guide-full.md §Token discipline
 
@@ -83,7 +83,7 @@ in what this repo actually has rather than a generic checklist:
 - **User experience.** The bar above, plus the standing proof: the
   live-view pass in §Build & verify IS the UX check — drive the built
   bundle, screenshot, and look, before calling anything done.
-- **Security:** no secrets in the repo; each user-entered string escaped at the builder; role checks at the page, the write path and the command gate, all asking ONE module, `src/state/perms.ts`, changed together with `docs/data-model.md` §11 (D200); the sign-in is not security (the lock is Vercel's, D59), so nothing sensitive goes in the demo data · full text: docs/guide-full.md §Security
+- **Security:** no secrets in the repo; each user-entered string escaped at the builder; role checks at the page, the write path and the command gate, all asking ONE module, `src/state/perms.ts`, changed together with `docs/data-model.md` §11 (D200); the sign-in is not security (the links are public, D3356), so nothing sensitive goes in the demo data · full text: docs/guide-full.md §Security
 - **Future development & DevOps:** ship through the gated pipeline only — five gates in CI plus two local-only for UI work; nothing deploys red; comments say WHY; each fact to its one home in the same PR (`../.claude/rules/doc-structure.md`); deploy and gate traps written in `docs/gates-and-deploy.md` · full text: docs/guide-full.md §Future development and DevOps
 
 ## Build & verify
@@ -123,7 +123,7 @@ errors, page errors and 4xx responses on the way through; screenshot the
 element in question and LOOK at it. *(Copied 24 Sep 26 from the container-era
 paragraph, now in `docs/archive/raptor-claude-md-2026-09-24.md`, which carried them.)*
 
-**The deployed-site check, the container-only launch recipe, Pages publishing and the two deploy channels** (7 Aug – 17 Sep 26) — overtaken by D59 (Pages gone), D89 (checks on his PC) and D143 ("done" = live on Vercel); moved 24 Sep 26, whole, to `docs/archive/raptor-claude-md-2026-09-24.md`. What is live now: `../.claude/rules/shipping.md` (loaded in every chat) and `docs/gates-and-deploy.md`.
+**The deployed-site check, the container-only launch recipe, Pages publishing and the two deploy channels** (7 Aug – 17 Sep 26) — overtaken by D59 (Pages gone), D89 (checks on his PC) and D143 ("done" = live on Vercel); moved 24 Sep 26, whole, to `docs/archive/raptor-claude-md-2026-09-24.md`. What is live now: `../.claude/rules/shipping.md` (loaded in every chat) and `docs/gates-and-deploy.md` (GitHub Pages back since D3356: its "The GitHub links").
 
 ## Architecture rules (apply to nearly every task)
 

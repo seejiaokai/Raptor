@@ -1,3 +1,5 @@
+/* first, before any module that reads the browser's store: a preview link's own saved data (his D3356) */
+import './storage/dataspace-boot'
 import { StrictMode, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import './ui/scheduler.css'
