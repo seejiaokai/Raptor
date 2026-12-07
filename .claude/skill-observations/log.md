@@ -3839,3 +3839,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** All three blind code readers found one fault the four walkers could not: a refusal note anchored to the wrong copy of a list. The walkers met the scenario (C39: a bell line pressed while "Not saved" is up) but the only line their world could make opened nothing, so the door was never refused and the note never drawn; it was filed NOT WALKED. The brief named the scenario but not how to make the one record that exercises it.
 **Suggested improvement:** In the sizing step, for each scenario whose door must REFUSE or NAVIGATE, the host proves in its own trial run that the world can make a record that triggers it, and names that recipe (who does what) in the walker's brief; a scenario whose trigger cannot be made is flagged to a code reader by name before the walk, not discovered as NOT WALKED after.
 **Principle:** a walk proves only the doors its world can open; the host's trial run should make each scenario's trigger, not just reach its page.
+
+### Observation 1245: A page drafted in the chat's D working folder cannot be published from there
+
+**Status:** OPEN
+**Date:** 7 Dec 26
+**Session context:** chat 305, the bell section: drawing his look's questions page (Display's squadron colours) from the walk's pictures
+**Skill:** New skill candidate: questions-page publishing (or the brainstorming skill's mockups-on-the-real-app note)
+**Type:** open-source
+**Phase/Area:** publishing a questions or mock-up page as an Artifact
+
+**Issue:** The page and its cropped pictures were written to the chat's own working folder on D (the place the rules give for what a chat makes). The Artifact publish-from-files tool refused every file: only folders this session may read can be attached, and that working folder was not one. The page was copied to the session's scratchpad and published from there. Numbered past 1244 (the walk-pictures branch's highest).
+**Suggested improvement:** In the guide for drawing a questions or mock-up page, say: draft the page where it will be published from — the session's scratchpad (or a folder added to the session) — and copy the source to the chat's D folder only as the record.
+**Principle:** Before writing a deliverable into a working folder, check that the tool that will ship it can read that folder; a folder chosen for tidiness can be outside a sandbox's reach.
