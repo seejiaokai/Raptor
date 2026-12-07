@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { beforeEach, afterEach, expect, it } from 'vitest'
-import { proofSkip } from '../testing/proof-helper'
 import { DAYS } from '../engine/data'
 import { PEOPLE } from '../engine/people'
 import { storeBackend } from '../engine/hooks'
@@ -29,7 +28,7 @@ it('MIX15 D512/D513/D516/D523 initial twelve/all/reset and 0/12/13/many use the 
   setInsights(false);setInsights(true);expect(html().querySelectorAll('.mission-mix-row')).toHaveLength(12)
 })
 /* (a guest's read matched the admin's here too until the guest view went, D2239: the guest role now reads nothing) */
-it('MIX4 MIX14 MIX15 four seats split two/two, one unresolved makes ordinary four; a member\'s read matches admin, the retired guest role reads nothing',(ctx)=>{ proofSkip(ctx);
+it('MIX4 MIX14 MIX15 four seats split two/two, one unresolved makes ordinary four; a member\'s read matches admin, the retired guest role reads nothing',()=>{
   const ids=flyers(1),id=ids[0]!
   schedWrite(SCHED_TYPES.mutate,()=>{const w=DAYS[0].waves[0]!;const f=w.formations[0]!;f.aircraft[0]!.w=id;w.formations.push({...JSON.parse(JSON.stringify(f)),rid:undefined,msn:'RED'});})
   let el=html(),r=el.querySelector('.mission-mix-row')!;expect(r.querySelector('.v')?.textContent).toBe('4');expect(r.textContent).toContain('2');expect(r.querySelector('.mix-segments')).not.toBeNull()

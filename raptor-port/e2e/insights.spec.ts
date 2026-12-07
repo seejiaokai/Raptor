@@ -1,7 +1,6 @@
 /* MIX16 — applicable behavioural watches; see Insights build register. */
 import { test, expect } from '@playwright/test'
 import { login, go, settle } from './app'
-import { proofSkip } from '../src/testing/proof-helper-e2e'
 /* D558 MENU01–07: new phone week doors, retained calendar/desktop/Board routes. */
 for(const width of [320,360,375,390,820,821,1440]){
   test(`D558 MENU01 geometry and actual menu hits at ${width}`,async({page})=>{
@@ -302,7 +301,7 @@ for(const [name,viewport] of [['phone',{width:390,height:844}],['desktop',{width
 for(const [name,viewport] of [['short phone',{width:390,height:560}],['short desktop',{width:1440,height:620}]] as const){
   test.describe(`Held by tests — ${name}`,()=>{
     test.use({viewport,...(viewport.width<821?{isMobile:true,hasTouch:true}:{})})
-    test('D562 with the Week Insights window really scrolled its close cross stays at the top in the title bar, takes a tap and closes it',async({page})=>{ proofSkip();
+    test('D562 with the Week Insights window really scrolled its close cross stays at the top in the title bar, takes a tap and closes it',async({page})=>{
       await login(page);await trackingOn(page);await go(page,'editsched')
       if(viewport.width<821){await page.locator('#editSchedMore').click();await page.locator('#editSchedMoreInsights').click()}else await page.locator('#insightBtn').click()
       const modal=page.locator('#insightModal');await expect(modal).toBeVisible()
