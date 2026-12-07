@@ -12,7 +12,25 @@
    Wired in vite.config.ts for `--mode powerapps` alone; the normal build never runs it (`npm run check:powerapps-build`
    proves that build unchanged and this one free of inline scripts). */
 import { createHash } from 'node:crypto'
-import type { Plugin } from 'vite'
+import { resolve } from 'node:path'
+import { loadEnv, type Plugin } from 'vite'
+import { identityKey } from './identity'
+
+/* THE TWO TEST ACCOUNTS, AS ONE-WAY DIGESTS ([M365-HOSTING-TRIAL], the plan's T2; his D3365; the design §2). The private
+   file (`.env.powerapps.local`, ignored by git — its shape in `.env.powerapps.example`) names the test tenant and the two
+   accounts' object ids. They are read HERE and nowhere else, turned into two SHA-256 digests of the one canonical string
+   (identity.ts identityKey), and only the digests reach the bundle, as the constant `__TALON_PA_TRIAL__`. The raw values
+   never leave this function: nothing logged but a count, nothing thrown, nothing written. An id missing or not a GUID
+   leaves its digest '' (matches nobody), so a build with no private file — GitHub's run, the check script — still
+   succeeds and lets nobody in. Read with the `PA_` prefix for this hook alone: what the client may see is still governed
+   by `envPrefix`, which stays `VITE_` — and no name in the private file may start with `VITE_` (private-files.test.ts). */
+export function trialDigestsFrom(env: Record<string, string | undefined>): { admin: string; member: string } {
+  const dig = (o: string | undefined) => {
+    const k = identityKey(env.PA_TENANT_ID, o)
+    return k ? createHash('sha256').update(k).digest('hex') : ''
+  }
+  return { admin: dig(env.PA_ADMIN_OBJECT_ID), member: dig(env.PA_MEMBER_OBJECT_ID) }
+}
 
 /* a classic script written inside the page: the bare tag, no attribute at all — a `<script type="module" src=…>` the
    bundler wrote is a file already and is left alone */
@@ -38,6 +56,15 @@ export function powerAppsPage(): Plugin {
     name: 'talon-powerapps-page',
     apply: 'build',
     enforce: 'post',
+    /* the env folder from the config as merged (the check script hands a throwaway one), so it is read here, not in
+       vite.config.ts's callback */
+    config(c, { mode }) {
+      const root = resolve(c.root ?? process.cwd())
+      const dir = c.envDir ? resolve(root, c.envDir) : root
+      const d = trialDigestsFrom(loadEnv(mode, dir, 'PA_'))
+      console.log(`trial accounts set: ${(d.admin ? 1 : 0) + (d.member ? 1 : 0)} of 2`)
+      return { define: { __TALON_PA_TRIAL__: JSON.stringify(d) } }
+    },
     generateBundle(_options, bundle) {
       const page = bundle['index.html']
       if (!page || page.type !== 'asset') return this.error('the Power Apps build wrote no index.html to clear of inline scripts')

@@ -5,6 +5,11 @@ import { notify, resetSession, refreshAccess } from '../state/store'
 import { roleOf } from '../state/perms'
 import { useVersion } from './useStore'
 import { Login } from './Login'
+
+/* the Power Apps build's screen for "nobody signed in" (powerapps/PaGate.tsx), handed over by powerapps/paboot.ts before
+   the first paint — never imported here, so every other build stays as it was (the hosting trial's T2) */
+let noSessionScreen: (() => React.JSX.Element) | null = null
+export function setNoSessionScreen(c: (() => React.JSX.Element) | null): void { noSessionScreen = c }
 import { AccessScreen } from './AccessScreen'
 import { Shell } from './Shell'
 import { SchedBoard, CxDialog, SortAllDialog } from './SchedBoard'
@@ -56,7 +61,14 @@ export function App() {
      BOARD for the same reason the board is one of the shell: it opens from
      the board's own bar and must paint over it, and the board is a
      full-screen modal that a child dialog would be trapped inside. */
-  if (!SESSION) return <Login />
+  /* (the Power Apps build has no sign-in card: Microsoft's player has signed the person in, and the gate draws "not on the
+     list" or "Microsoft hasn't answered yet" — powerapps/PaGate.tsx, the plan's T2; the literal mode test drops the gate
+     from every other build and the card from that one) */
+  if (!SESSION) {
+    if (import.meta.env.MODE !== 'powerapps') return <Login />
+    const Gate = noSessionScreen
+    return Gate ? <Gate /> : null
+  }
   const who = roleOf()
   if (who === 'pending' || who === 'off') return <AccessScreen />
   return <><Shell /><SchedBoard /><CxDialog /><SortAllDialog /><InputEditor /><MedMoveConfirm /><OilWait /><DocViewer /><DutyTplModal /><WaveTplModal /><DayTplModal /><DraftsModal /><SecDefaultSnackbar /><AvailWindow /><ChangesWindow /><DaysWindow /><SansSettings /><InputsSettings /><OilDayList /></>

@@ -1,0 +1,160 @@
+/* THE SIGN-IN BY MICROSOFT, IN THE POWER APPS BUILD ONLY ([M365-HOSTING-TRIAL], the plan's T2; his D3365, D3381 —
+   D3383; the design: docs/superpowers/specs/2026-12-06-hosting-trial-t2-signin-design.md §1, §2, §4).
+
+   Inside the Power Apps player there is no sign-in card: the player has already signed the person in to Microsoft, and
+   its library answers who that is. This module asks, matches the answer against the two test accounts the build knows
+   (identity.ts), and makes the session the sign-in card would have made — by the same four steps, in the same order
+   (Login.tsx submit): resetSession(sessionFor(result)), the page a failed-download Retry asked to reopen (D1635), then
+   notify(). It never calls signIn(name, password): that one matches the renameable sign-in name and checks the seeded
+   password, which this build has no use for.
+
+   ONE MODULE-LEVEL STATE, never React state (StrictMode runs effects twice; this must run once):
+     'idle'     nothing asked yet
+     'waiting'  asked; the claw shows (D3381 — the app's own start-up claw, nothing added) until the first of:
+     'in'       a session is made — the app, or its own "Your access is suspended" screen (D3382)
+     'refused'  an account that is not one of the two, or an answer with no usable ids — "not on the list" (D3383)
+     'noanswer' no answer within PA_ANSWER_MAX_MS, a refusal by the player, the library failing to load, or no digest
+                in this browser — "Microsoft hasn't answered yet", with Retry
+   Every answer, rejection and clock carries the attempt it belongs to; the first line of each handler drops anything
+   for an attempt a Retry replaced, or that lands once the state has left 'waiting' — so a late answer never swaps a
+   page under his finger, and a second answer never makes a second session.
+
+   Why a clock of our own: Microsoft's library (1.6.0) has no time limit anywhere — with no player to answer, the
+   promise never settles. It keeps a good answer for the life of the page, so a Retry after a merely late answer gets
+   in at once; an answer that came with no ids comes back the same on every Retry, so that one is 'refused', not
+   'noanswer'. Nothing of the answer is logged, stored, or put on the page: a refusal by the player logs one fixed line,
+   never its arguments. */
+import { loadPowerAppsApp } from './sdk'
+import { digestHex, identityKey, matchTrial } from './identity'
+import { accountById, sessionFor, type SignIn } from '../state/accounts'
+import { PEOPLE } from '../engine/people'
+import { resetSession, notify } from '../state/store'
+import { setPage } from '../state/view'
+import { takeReopen } from '../ui/pagedownload'
+
+export const PA_ANSWER_MAX_MS = 10_000
+
+export type PaState = 'idle' | 'waiting' | 'in' | 'refused' | 'noanswer'
+
+/* which demo account and person each test account opens as (D3365): public demo facts already in the source, so code,
+   never build input — Saber, the demo's master admin, and Ranger, a member */
+const SLOTS = {
+  admin: { account: 'acad', person: 'stiff', name: 'ad' },
+  member: { account: 'acus', person: 'bane', name: 'us' },
+} as const
+
+let state: PaState = 'idle'
+let attempt = 0
+let primed: Promise<unknown> | null = null
+let clock: ReturnType<typeof setTimeout> | null = null
+let settled: (() => void)[] = []
+
+/* THE SEAMS the tests replace: the ask itself (Microsoft's getContext) */
+const askPlayer = async (): Promise<unknown> => {
+  const lib = await loadPowerAppsApp()
+  if (!lib) throw new Error('no Power Apps library in this build')
+  return lib.getContext()
+}
+let ask: () => Promise<unknown> = askPlayer
+/** replace the ask (tests); returns the one it replaced */
+export function setAskSeam(fn: () => Promise<unknown>): () => Promise<unknown> { const prev = ask; ask = fn; return prev }
+
+/** The sign-in's state now, for the gate's pages. */
+export function paState(): PaState { return state }
+
+/** Back to nothing asked (tests). */
+export function resetPaSignInForTests(): void {
+  if (clock) clearTimeout(clock)
+  clock = null; state = 'idle'; attempt = 0; primed = null; settled = []; ask = askPlayer
+}
+
+/* a promise the caller may drop: a rejection is never an unhandled one */
+function quiet<T>(p: Promise<T>): Promise<T> { p.catch(() => {}); return p }
+
+/** At the very top of boot(): send the ask at once, so it is on its way while storage boots. */
+export function primePaAnswer(): void {
+  if (primed) return
+  try { primed = quiet(ask()) } catch { primed = Promise.reject(new Error('ask threw')); quiet(primed) }
+}
+
+function leave(next: Exclude<PaState, 'idle' | 'waiting'>): void {
+  if (clock) clearTimeout(clock)
+  clock = null
+  state = next
+  const waiters = settled
+  settled = []
+  for (const w of waiters) w()
+  notify()
+}
+
+/* the clock and the player's refusals both land here */
+function noAnswer(tag: number): void {
+  if (tag !== attempt || state !== 'waiting') return
+  leave('noanswer')
+}
+
+/* the account's state in THIS browser's copy of the demo decides between the app and its suspended screen (the design
+   §2, contract (b)): a missing or deleted account, one now linked to another person, one switched off by hand or by a
+   posting out, or a person archived or deleted — each an `off` session, never a ghost carrying a person the account
+   does not hold */
+function resultFor(slot: keyof typeof SLOTS): SignIn {
+  const s = SLOTS[slot]
+  const a = accountById(s.account)
+  if (!a) return { kind: 'off', name: s.name }
+  const p = (PEOPLE as any)[a.pid]
+  if (a.pid !== s.person || !a.on || !p || p.archived || p.deleted) return { kind: 'off', name: a.name }
+  return { kind: 'ok', account: a }
+}
+
+/* the same four steps as the sign-in card (Login.tsx submit), once per made session; the reopen note is read here and
+   thrown away whatever the result — only someone let into the app goes to the page it names */
+function makeSession(result: SignIn): void {
+  resetSession(sessionFor(result))
+  const back = takeReopen()
+  if (back && result.kind === 'ok') setPage(back)
+  leave('in')
+}
+
+async function onAnswer(tag: number, answer: unknown): Promise<void> {
+  if (tag !== attempt || state !== 'waiting') return
+  /* only the pair is read — never a name or an address, which the player may also send */
+  const user = (answer as any)?.user
+  const key = user ? identityKey(user.tenantId, user.objectId) : null
+  if (!key) { takeReopen(); leave('refused'); return }
+  let hex: string
+  try { hex = await digestHex(key) } catch { noAnswer(tag); return }
+  if (tag !== attempt || state !== 'waiting') return
+  const slot = matchTrial(hex)
+  if (!slot) { takeReopen(); leave('refused'); return }
+  makeSession(resultFor(slot))
+}
+
+function attach(p: Promise<unknown>, tag: number): void {
+  clock = setTimeout(() => noAnswer(tag), PA_ANSWER_MAX_MS)
+  p.then(a => onAnswer(tag, a), () => {
+    console.warn('TALON: Microsoft did not answer who is signed in')
+    noAnswer(tag)
+  })
+}
+
+/** After the app's data has booted: wait for the answer. Resolves once the state leaves 'waiting'; never rejects. */
+export function startPaSignIn(): Promise<void> {
+  if (state !== 'idle') return Promise.resolve()
+  attempt = 1
+  state = 'waiting'
+  const done = new Promise<void>(res => { settled.push(res) })
+  if (!primed) primePaAnswer()
+  attach(primed as Promise<unknown>, attempt)
+  return done
+}
+
+/** The sign-in Retry (the "Microsoft hasn't answered yet" page): asks again, with a fresh clock. */
+export function retryPaSignIn(): void {
+  if (state !== 'noanswer') return
+  attempt += 1
+  state = 'waiting'
+  let p: Promise<unknown>
+  try { p = quiet(ask()) } catch { p = quiet(Promise.reject(new Error('ask threw'))) }
+  attach(p, attempt)
+  notify()
+}

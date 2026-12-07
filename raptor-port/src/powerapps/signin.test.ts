@@ -1,0 +1,296 @@
+// @vitest-environment jsdom
+/* The sign-in by Microsoft in the Power Apps build ([M365-HOSTING-TRIAL], the plan's T2; his D3365, D3381 — D3383;
+   the design §6 (a)–(d), (f)). The player's answer, the two built-in digests and the clock are replaced through seams;
+   only made-up all-zero ids, as in .env.powerapps.example. */
+import { createHash, webcrypto } from 'node:crypto'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+vi.mock('../state/accounts', async orig => {
+  const real: any = await orig()
+  return { ...real, signIn: vi.fn(real.signIn) }
+})
+vi.mock('../state/store', async orig => {
+  const real: any = await orig()
+  return { ...real, resetSession: vi.fn(real.resetSession) }
+})
+
+import * as accounts from '../state/accounts'
+import * as store from '../state/store'
+import * as auth from '../state/auth'
+import * as view from '../state/view'
+import { PEOPLE } from '../engine/people'
+import { identityKey, setTrialDigestsSeam } from './identity'
+import { PA_ANSWER_MAX_MS, paState, primePaAnswer, resetPaSignInForTests, retryPaSignIn, setAskSeam, startPaSignIn } from './signin'
+import { noteReopen, REOPEN_KEY } from '../ui/pagedownload'
+
+const T = '00000000-0000-4000-8000-000000000001'
+const ADMIN = '00000000-0000-4000-8000-000000000003'
+const MEMBER = '00000000-0000-4000-8000-000000000004'
+const OTHER = '00000000-0000-4000-8000-000000000009'
+const hex = (t: string, o: string) => createHash('sha256').update(identityKey(t, o)!).digest('hex')
+const DIGESTS = { admin: hex(T, ADMIN), member: hex(T, MEMBER) }
+
+/* a player whose answers the test hands over one by one */
+function player() {
+  const calls: { resolve: (v: unknown) => void; reject: (e: unknown) => void }[] = []
+  setAskSeam(() => new Promise((resolve, reject) => { calls.push({ resolve, reject }) }))
+  return calls
+}
+const answer = (tenantId: unknown, objectId: unknown, extra: Record<string, unknown> = {}) => ({ app: {}, host: {}, user: { tenantId, objectId, ...extra } })
+/* let every queued promise and the digest run */
+const flush = async () => { for (let i = 0; i < 5; i++) await vi.advanceTimersByTimeAsync(0) }
+
+const acct = (id: string) => accounts.ACCOUNTS_LIST.find(a => a.id === id)!
+let saved: { list: any[]; people: Record<string, any> }
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  vi.stubGlobal('crypto', webcrypto)
+  resetPaSignInForTests()
+  setTrialDigestsSeam(() => DIGESTS)
+  store.resetSession(null)
+  saved = {
+    list: accounts.ACCOUNTS_LIST.map(a => ({ ...a })),
+    people: { stiff: { ...(PEOPLE as any).stiff }, bane: { ...(PEOPLE as any).bane } },
+  }
+  vi.mocked(store.resetSession).mockClear()
+  vi.mocked(accounts.signIn).mockClear()
+  try { sessionStorage.clear() } catch { /* none */ }
+})
+afterEach(() => {
+  /* the accounts and the two people put back exactly as they were */
+  accounts.ACCOUNTS_LIST.splice(0, accounts.ACCOUNTS_LIST.length, ...saved.list)
+  Object.assign((PEOPLE as any).stiff, saved.people.stiff); delete (PEOPLE as any).stiff.archived
+  Object.assign((PEOPLE as any).bane, saved.people.bane); delete (PEOPLE as any).bane.archived
+  ;(PEOPLE as any).stiff = saved.people.stiff; (PEOPLE as any).bane = saved.people.bane
+  resetPaSignInForTests()
+  setTrialDigestsSeam(null)
+  store.resetSession(null)
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
+
+async function signInWith(a: unknown) {
+  const calls = player()
+  primePaAnswer()
+  const done = startPaSignIn()
+  calls[0].resolve(a)
+  await flush()
+  await done
+}
+
+describe('(a) the match', () => {
+  it('the admin pair opens Saber (acad / stiff, admin); the member pair Ranger (acus / bane, member) — D3365', async () => {
+    await signInWith(answer(T, ADMIN))
+    expect(paState()).toBe('in')
+    expect(auth.SESSION).toMatchObject({ user: 'acad', pid: 'stiff', role: 'admin' })
+    store.resetSession(null); resetPaSignInForTests(); setTrialDigestsSeam(() => DIGESTS)
+    await signInWith(answer(T, MEMBER))
+    expect(auth.SESSION).toMatchObject({ user: 'acus', pid: 'bane', role: 'main' })
+  })
+  it('another tenant, another object id, or the two swapped are refused', async () => {
+    for (const a of [answer(OTHER, ADMIN), answer(T, OTHER), answer(ADMIN, T)]) {
+      resetPaSignInForTests(); setTrialDigestsSeam(() => DIGESTS)
+      await signInWith(a)
+      expect(paState()).toBe('refused')
+      expect(auth.SESSION).toBeNull()
+    }
+  })
+  it('the pair in capitals, with spaces or in braces still matches; an id that is not a GUID is refused', async () => {
+    await signInWith(answer(` ${T.toUpperCase()} `, `{${ADMIN.toUpperCase()}}`))
+    expect(auth.SESSION).toMatchObject({ user: 'acad' })
+    store.resetSession(null); resetPaSignInForTests(); setTrialDigestsSeam(() => DIGESTS)
+    await signInWith(answer(T, 'admin'))
+    expect(paState()).toBe('refused')
+  })
+  it("the names are never read: an admin's name with unknown ids is refused, the right ids with any name get in", async () => {
+    const throwing = (o: string) => {
+      const u: any = { tenantId: T, objectId: o }
+      for (const k of ['fullName', 'userPrincipalName', 'systemUserId']) Object.defineProperty(u, k, { get() { throw new Error(`${k} read`) } })
+      return { app: {}, host: {}, user: u }
+    }
+    await signInWith(throwing(OTHER))
+    expect(paState()).toBe('refused')
+    resetPaSignInForTests(); setTrialDigestsSeam(() => DIGESTS)
+    await signInWith(throwing(ADMIN))
+    expect(auth.SESSION).toMatchObject({ user: 'acad' })
+  })
+  it('the account renamed on Admin → Users still gets in: the match is the account id', async () => {
+    acct('acad').name = 'saber-renamed'
+    await signInWith(answer(T, ADMIN))
+    expect(auth.SESSION).toMatchObject({ user: 'acad', pid: 'stiff' })
+  })
+  it('with no digests built in (a build without the private file) nobody gets in', async () => {
+    setTrialDigestsSeam(() => ({ admin: '', member: '' }))
+    await signInWith(answer(T, ADMIN))
+    expect(paState()).toBe('refused')
+    expect(auth.SESSION).toBeNull()
+  })
+})
+
+describe('(b) no ghost — each lands on an off session with no person (D3382: the suspended screen)', () => {
+  const offCases: [string, () => void][] = [
+    ['the account deleted', () => { const i = accounts.ACCOUNTS_LIST.findIndex(a => a.id === 'acus'); accounts.ACCOUNTS_LIST.splice(i, 1) }],
+    ['the account switched off by hand', () => { acct('acus').on = false }],
+    ['the account suspended by a posting out', () => { acct('acus').on = false; acct('acus').offBy = 'po' }],
+    ['the person archived', () => { (PEOPLE as any).bane = { ...(PEOPLE as any).bane, archived: true } }],
+    ['the person deleted', () => { (PEOPLE as any).bane = { ...(PEOPLE as any).bane, deleted: true } }],
+    ['the account relinked to another person', () => { acct('acus').pid = 'stiff' }],
+  ]
+  for (const [what, make] of offCases) {
+    it(what, async () => {
+      make()
+      await signInWith(answer(T, MEMBER))
+      expect(paState()).toBe('in')
+      expect(auth.SESSION).toMatchObject({ role: 'off', pid: null })
+    })
+  }
+  it('an account suspended after a good sign-in turns the session off on the next check (sessionNow, as today)', async () => {
+    await signInWith(answer(T, MEMBER))
+    expect(auth.SESSION).toMatchObject({ user: 'acus', role: 'main' })
+    acct('acus').on = false
+    expect(accounts.sessionNow()).toMatchObject({ role: 'off', pid: null })
+  })
+})
+
+describe('(c) the one session path', () => {
+  it('a good answer calls resetSession once, the view left by a last session cleared, ME his person', async () => {
+    view.setPage('admin')
+    await signInWith(answer(T, ADMIN))
+    expect(vi.mocked(store.resetSession)).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(store.resetSession).mock.calls[0][0]).toMatchObject({ user: 'acad', pid: 'stiff' })
+    expect(view.CURPAGE).not.toBe('admin')
+    expect(auth.ME).toBe('stiff')
+  })
+  it('never signs in by name and password', async () => {
+    await signInWith(answer(T, ADMIN))
+    expect(vi.mocked(accounts.signIn)).not.toHaveBeenCalled()
+  })
+})
+
+describe('(d) two pages, late and stale answers', () => {
+  it('no answer for 10 s → noanswer; at 9.9 s still waiting (D3381: the claw alone meanwhile — the first paint held)', async () => {
+    player(); primePaAnswer()
+    let done = false
+    void startPaSignIn().then(() => { done = true })
+    await vi.advanceTimersByTimeAsync(PA_ANSWER_MAX_MS - 100)
+    expect(paState()).toBe('waiting')
+    expect(done, 'boot() still holds the first paint: nothing but the start-up claw is on screen').toBe(false)
+    await vi.advanceTimersByTimeAsync(100)
+    expect(paState()).toBe('noanswer')
+    expect(done).toBe(true)
+  })
+  it('an answer at 11 s changes nothing', async () => {
+    const calls = player(); primePaAnswer(); void startPaSignIn()
+    await vi.advanceTimersByTimeAsync(PA_ANSWER_MAX_MS + 1000)
+    calls[0].resolve(answer(T, ADMIN)); await flush()
+    expect(paState()).toBe('noanswer')
+    expect(auth.SESSION).toBeNull()
+  })
+  it('Retry then an answer → in; Retry with no answer for 10 s → noanswer again', async () => {
+    const calls = player(); primePaAnswer(); void startPaSignIn()
+    await vi.advanceTimersByTimeAsync(PA_ANSWER_MAX_MS)
+    retryPaSignIn()
+    expect(paState()).toBe('waiting')
+    await vi.advanceTimersByTimeAsync(PA_ANSWER_MAX_MS)
+    expect(paState()).toBe('noanswer')
+    retryPaSignIn()
+    calls[2].resolve(answer(T, MEMBER)); await flush()
+    expect(paState()).toBe('in')
+    expect(auth.SESSION).toMatchObject({ user: 'acus' })
+  })
+  it("attempt 1's answer arriving while attempt 2 waits is ignored; attempt 2's own answer gets in", async () => {
+    const calls = player(); primePaAnswer(); void startPaSignIn()
+    await vi.advanceTimersByTimeAsync(PA_ANSWER_MAX_MS)
+    retryPaSignIn()
+    calls[0].resolve(answer(T, OTHER)); await flush()
+    expect(paState()).toBe('waiting')
+    calls[1].resolve(answer(T, ADMIN)); await flush()
+    expect(auth.SESSION).toMatchObject({ user: 'acad' })
+  })
+  it('an unknown account → refused; Retry does nothing there', async () => {
+    await signInWith(answer(T, OTHER))
+    expect(paState()).toBe('refused')
+    retryPaSignIn()
+    expect(paState()).toBe('refused')
+  })
+  it('a refusal by the player, or the library failing to load → noanswer at once', async () => {
+    const calls = player(); primePaAnswer(); void startPaSignIn()
+    calls[0].reject({ status: 2, detail: 'whatever the player sends' }); await flush()
+    expect(paState()).toBe('noanswer')
+    resetPaSignInForTests(); setTrialDigestsSeam(() => DIGESTS)
+    setAskSeam(() => Promise.reject(new Error('no Power Apps library in this build')))
+    primePaAnswer(); await startPaSignIn()
+    expect(paState()).toBe('noanswer')
+  })
+  it('no crypto.subtle in this browser → noanswer', async () => {
+    vi.stubGlobal('crypto', {})
+    await signInWith(answer(T, ADMIN))
+    expect(paState()).toBe('noanswer')
+  })
+  it('an answer with no user, or no ids → refused (Retry would get the same answer)', async () => {
+    for (const a of [{ app: {}, host: {} }, answer(undefined, undefined), null]) {
+      resetPaSignInForTests(); setTrialDigestsSeam(() => DIGESTS)
+      await signInWith(a)
+      expect(paState()).toBe('refused')
+    }
+  })
+  it('a second answer after the session is made changes nothing (no second resetSession)', async () => {
+    const calls = player(); primePaAnswer(); void startPaSignIn()
+    calls[0].resolve(answer(T, ADMIN)); await flush()
+    vi.mocked(store.resetSession).mockClear()
+    retryPaSignIn()   // not from 'noanswer': ignored
+    calls[0].resolve(answer(T, MEMBER)); await flush()
+    expect(vi.mocked(store.resetSession)).not.toHaveBeenCalled()
+    expect(auth.SESSION).toMatchObject({ user: 'acad' })
+  })
+  it('startPaSignIn resolves on every outcome and never rejects', async () => {
+    for (const run of [
+      async (c: any[]) => { c[0].resolve(answer(T, ADMIN)) },
+      async (c: any[]) => { c[0].resolve(answer(T, OTHER)) },
+      async (c: any[]) => { c[0].reject(new Error('x')) },
+      async () => { await vi.advanceTimersByTimeAsync(PA_ANSWER_MAX_MS) },
+    ]) {
+      resetPaSignInForTests(); setTrialDigestsSeam(() => DIGESTS); store.resetSession(null)
+      const calls = player(); primePaAnswer()
+      const p = startPaSignIn()
+      await run(calls); await flush()
+      await expect(p).resolves.toBeUndefined()
+    }
+  })
+})
+
+describe('(f) the page a failed-download Retry asked to reopen (D1635)', () => {
+  /* a note written by an earlier page: this page's own noteReopen marks it as its own, so the note is written raw */
+  const note = (page: string, at = Date.now()) => sessionStorage.setItem(REOPEN_KEY, JSON.stringify({ page, at }))
+  it('a fresh note + a good answer → that page opens; the note is gone', async () => {
+    note('leavewar')
+    await signInWith(answer(T, ADMIN))
+    expect(view.CURPAGE).toBe('leavewar')
+    expect(sessionStorage.getItem(REOPEN_KEY)).toBeNull()
+  })
+  it('a fresh note + an off result → the note is gone, the page not used', async () => {
+    note('tracker'); acct('acad').on = false
+    await signInWith(answer(T, ADMIN))
+    expect(auth.SESSION).toMatchObject({ role: 'off' })
+    expect(view.CURPAGE).not.toBe('tracker')
+    expect(sessionStorage.getItem(REOPEN_KEY)).toBeNull()
+  })
+  it('a fresh note + no answer → the note stays; Retry then a good answer → the page opens', async () => {
+    note('tracker')
+    const calls = player(); primePaAnswer(); void startPaSignIn()
+    await vi.advanceTimersByTimeAsync(PA_ANSWER_MAX_MS)
+    expect(sessionStorage.getItem(REOPEN_KEY)).not.toBeNull()
+    retryPaSignIn(); calls[1].resolve(answer(T, ADMIN)); await flush()
+    expect(view.CURPAGE).toBe('tracker')
+  })
+  it('a note older than ten minutes, or one written by this same page, opens the first page', async () => {
+    note('leavewar', Date.now() - 11 * 60_000)
+    await signInWith(answer(T, ADMIN))
+    expect(view.CURPAGE).not.toBe('leavewar')
+    store.resetSession(null); resetPaSignInForTests(); setTrialDigestsSeam(() => DIGESTS)
+    noteReopen('leavewar')
+    await signInWith(answer(T, ADMIN))
+    expect(view.CURPAGE).not.toBe('leavewar')
+  })
+})

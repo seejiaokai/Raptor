@@ -15,14 +15,17 @@
      3. checks: the two normal builds are identical file for file (so no private value changes a byte of it); no output
         of any build contains a sentinel; the normal build contains nothing of Microsoft's library and the Power Apps
         build does; with `--baseline <file.json>` (a {path: sha256} list of a normal build made before the change) the
-        normal build is also identical to it.
+        normal build is also identical to it;
+     4. (T2, the sign-in) the planted values are GUID-shaped, so the Power Apps build makes its two account digests from
+        them: both digests are in the Power Apps build and in neither normal build; the sign-in card's script is not in
+        the Power Apps build; and one more Power Apps build, with an empty env folder, carries neither digest.
    It never reads or writes his real private file. Exit 0 = all held; 1 = a check failed, each failure named. */
 import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { build as viteBuild } from 'vite'
+import { build as viteBuild, runnerImport } from 'vite'
 
 const ROOT = resolve(fileURLToPath(import.meta.url), '../..')
 // the private file's names (raptor-port/.env.powerapps.example). Never a VITE_ name: Vite copies EVERY VITE_ setting
@@ -30,7 +33,9 @@ const ROOT = resolve(fileURLToPath(import.meta.url), '../..')
 // one VITE_ name in the private file would publish its value (measured 6 Dec 26: a VITE_ twin of each reached both
 // builds). src/powerapps/private-files.test.ts refuses a VITE_ name in the example for that reason.
 const NAMES = ['PA_TENANT_ID', 'PA_ENVIRONMENT_ID', 'PA_ADMIN_OBJECT_ID', 'PA_MEMBER_OBJECT_ID']
-const SENTINEL = n => `SENTINEL-${n.replace(/_/g, '-')}-7f3a9c`
+// GUID-shaped since T2, so the Power Apps build turns the planted tenant and account ids into its two digests; each is
+// still searched for, raw, in every output
+const SENTINEL = n => `7f3a9c${String(NAMES.indexOf(n) + 1).padStart(2, '0')}-5e17-4a11-8b0d-${'0'.repeat(11)}${NAMES.indexOf(n) + 1}`
 // one string of Microsoft's library that survives minifying: the name of the player call getContext() makes
 const LIBRARY_MARK = 'AppLifecycle'
 
@@ -39,7 +44,16 @@ const baselineAt = args.includes('--baseline') ? args[args.indexOf('--baseline')
 
 const tmp = mkdtempSync(join(tmpdir(), 'pa-build-check-'))
 const envDir = join(tmp, 'env')
+const emptyEnvDir = join(tmp, 'env-empty')
 const failures = []
+
+// T2: the digests the planted ids must give, by the build's own one function (src/powerapps/vite-plugin.ts
+// trialDigestsFrom — identityKey and SHA-256), loaded through Vite's own module runner, so the canonical string is never
+// written a second time
+async function plantedDigests() {
+  const { module } = await runnerImport(resolve(ROOT, 'src/powerapps/vite-plugin.ts'))
+  return module.trialDigestsFrom(Object.fromEntries(NAMES.map(n => [n, SENTINEL(n)])))
+}
 
 function writeSentinelEnv() {
   const lines = NAMES.map(n => `${n}=${SENTINEL(n)}`).join('\n') + '\n'
@@ -50,7 +64,7 @@ function writeSentinelEnv() {
 
 // Vite's own build call with the project's own config, so only the output folder, the mode and (for the sentinel
 // builds) the env folder differ from `npm run build` / `npm run build:powerapps`; the command line has no env-folder flag
-async function build(label, { mode, sentinel }) {
+async function build(label, { mode, sentinel, empty }) {
   const out = join(tmp, label)
   for (const n of NAMES) {
     if (sentinel) process.env[n] = SENTINEL(n)
@@ -62,7 +76,7 @@ async function build(label, { mode, sentinel }) {
       configFile: resolve(ROOT, 'vite.config.ts'),
       logLevel: 'error',
       ...(mode ? { mode } : {}),
-      ...(sentinel ? { envDir } : {}),
+      ...(sentinel ? { envDir } : empty ? { envDir: emptyEnvDir } : {}),
       build: { outDir: out, emptyOutDir: true },
     })
     return out
@@ -130,6 +144,27 @@ try {
     const head = [...paPage.matchAll(/<script src="\.\/(assets\/head-[0-9a-f]{8}\.js)"><\/script>/g)].map(m => m[1])
     if (head.length !== 1 || !readFileSync(join(pa, head[0]), 'utf8').includes("meta[name=viewport]"))
       failures.push('the Power Apps page does not load the phone-size script from its own file')
+    /* T2: the planted ids' digests are in the Power Apps build and in neither normal one; the sign-in card is not in the
+       Power Apps build at all (its gate is the only thing drawn with nobody signed in); and a Power Apps build made with
+       no private file carries two empty digests, so it lets nobody in */
+    const dg = await plantedDigests()
+    if (!dg.admin || !dg.member) failures.push('the planted ids gave no digests — the sentinels are not GUID-shaped')
+    for (const [who, hex] of Object.entries(dg)) {
+      if (!anyFileHas(pa, hex).length) failures.push(`the Power Apps build does not carry the planted ${who} digest`)
+      for (const [label, dir] of [['default-sentinel', defS], ['default-plain', def]])
+        if (anyFileHas(dir, hex).length) failures.push(`${label} carries the planted ${who} digest`)
+    }
+    // (its script only: the shared stylesheet may still name the card's id, styling nothing in this build)
+    const card = anyFileHas(pa, 'loginForm').filter(f => f.endsWith('.js'))
+    if (card.length) failures.push(`the Power Apps build carries the sign-in card: ${card.join(', ')}`)
+    mkdirSync(emptyEnvDir, { recursive: true })
+    const paBare = await build('powerapps-no-private-file', { mode: 'powerapps', empty: true })
+    if (paBare) {
+      /* (its two digests are empty strings, which the bundler folds away with the match that reads them — measured
+         7 Dec 26 — so the proof is that neither planted digest is there; that an empty digest matches nobody is
+         identity.test.ts's) */
+      for (const [who, hex] of Object.entries(dg)) if (anyFileHas(paBare, hex).length) failures.push(`a Power Apps build with no private file carries the ${who} digest`)
+    }
     if (baselineAt) sameFiles('the normal build against the baseline', JSON.parse(readFileSync(baselineAt, 'utf8')), fDef)
     console.log(`normal build: ${Object.keys(fDef).length} files; Power Apps build: ${Object.keys(fingerprint(pa)).length} files, the library in ${libInPa.join(', ') || 'none'}`)
   }

@@ -24,7 +24,13 @@ let reloadPage: () => void = () => { window.location.reload() }
 export function setReloadSeam(fn: () => void): () => void { const prev = reloadPage; reloadPage = fn; return prev }
 
 export async function logOut(): Promise<boolean> {
-  const go = await trackerMayLogOut(() => { setPage('tracker'); notify() })
+  /* THE POWER APPS BUILD HAS NO SIGN-OUT OF ITS OWN ([M365-HOSTING-TRIAL], the plan's T2; the design §3): Microsoft's
+     player signed the person in, so ending the session here would hand him straight back to the sign-in, which would
+     sign him in again. Its three buttons are hidden (Shell, Drawer, AccessScreen); this belt makes a missed or later
+     caller do nothing — no Tracker question, no session change, no reload. He switches account with Microsoft's own
+     sign-out. The literal mode test is folded away in every other build. */
+  if (import.meta.env.MODE === 'powerapps') return false
+  const go =await trackerMayLogOut(() => { setPage('tracker'); notify() })
   if (!go) return false
   resetSession(null); notify()
   await flushSaves()

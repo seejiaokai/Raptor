@@ -38,6 +38,9 @@ async function boot(): Promise<void> {
      player's sign-in answer (T2) never waits on the download; in every other build this line is dropped whole, the
      library with it (powerapps/sdk.ts) */
   if (import.meta.env.MODE === 'powerapps') void loadPowerAppsApp()
+  /* (T2: and asks it at once who is signed in, so the answer is on its way while storage boots — powerapps/signin.ts,
+     reached through paboot.ts by a dynamic import, so no other build carries it) */
+  if (import.meta.env.MODE === 'powerapps') (await import('./powerapps/paboot')).primePaAnswer()
   /* and counts whatever the player's content rules refuse, by kind, for the trial walk (powerapps/refusals.ts) */
   if (import.meta.env.MODE === 'powerapps') installRefusalCount()
   setToast(toast)
@@ -66,13 +69,19 @@ async function boot(): Promise<void> {
      host — the deployed app — none of it exists, so a person with the browser's
      console open cannot sidestep who they signed in as. Nothing in the app itself
      reads a bridge global (checked 26 Sep 26). */
-  if (isLocalHost()) installProbeBridge()
+  /* (never in the Power Apps build, whatever the host: Microsoft's local player runs on localhost, and the bridge can set
+     who is signed in — the T2 design §7, risk 2) */
+  if (import.meta.env.MODE !== 'powerapps' && isLocalHost()) installProbeBridge()
   /* the dotted crew-rest ring's thickness on a scaled screen — before the first paint ([PUCK-DOT-ZOOM]) */
   installDotRing()
   /* on a phone, the box being typed in is scrolled clear of the keyboard ([KEYBOARD-SCROLL], D1048) */
   installKbScroll()
   /* on a phone the page itself never zooms, only the grids that pinch by themselves ([NO-PAGE-ZOOM], D1567) */
   installNoPageZoom()
+  /* THE POWER APPS BUILD WAITS FOR MICROSOFT'S ANSWER BEFORE THE FIRST PAINT ([M365-HOSTING-TRIAL], the plan's T2): the
+     app is otherwise ready, so the ten seconds start now and are Microsoft's alone; meanwhile the start-up claw stays,
+     nothing added (his D3381). It always settles — signed in, "not on the list" or "hasn't answered" — never throws. */
+  if (import.meta.env.MODE === 'powerapps') await (await import('./powerapps/paboot')).startPaSignIn()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />
