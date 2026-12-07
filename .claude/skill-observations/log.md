@@ -2786,3 +2786,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The wait loop asked "is any run of commit X queued or in progress?" twenty seconds after the push. GitHub had not yet created any run for X, so the answer was no and the loop ended at once, printing the previous commit's results as if they were the new ones. Worse, no run for X ever came: the pull request had begun to clash with `main` (another chat merged notes in between), and a clashing pull request starts no checks. Only reading the commit ids in the printed lines showed the mistake.
 **Suggested improvement:** The wait first waits for at least one run whose commit is the one pushed (with a time limit), and if none appears, checks whether the pull request can merge (`gh pr view <n> --json mergeable`) and says so; then waits for each to finish and reads its conclusion (Observation 936). Belongs in the committed wait script [CHECK-TOOLS-HARDEN] (y) names.
 **Principle:** A wait for something to finish must first see it start; "nothing is running" is equally true before it has begun, and a run that never starts needs its own check.
+
+### Observation 1262: A size estimate from a sample was put to him as the job's worth; checked line by line it was a fifth of that
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** chat 318, overnight — [RULES-PAGES-TIGHTEN]: Fable's short list of the scheduler's "settled" lines (D3399) and the plan to move its "Not built yet" lines (D3397). Numbered past 1261, the highest on the open branches (`claude/msq-s1-guard-6ae5e1` and others) when written.
+**Skill:** New skill candidate: sizing a records job before he rules on it
+**Type:** open-source
+**Phase/Area:** the figures put to him before he approves a tidy-up
+
+**Issue:** He approved both steps on figures from a sample: "a third to a half of the section, about 4–6% of the page" for the settled lines, and "24,226 bytes, 17% of the page" for the unbuilt lines. Checked line by line the same night, the first freed 0.9% (7 of 66 lines — the rest were "not a fault" or "do not bring back" lines that must stay), and the second 3.3% (16 of its "unbuilt" lines were already partly built, and his own earlier ruling kept the permission lines on the page) — found only once a second reader red-teamed the plan. The section's size had been read as the size of the win.
+**Suggested improvement:** before a tidy-up's figure goes to him as its worth, sort a full pass of the lines by the stay-rules (one cheap read, no move), and give the movable figure, not the section's size; a plan's "none of these is built" claim is checked by searching the source for each line's rulings before the plan is written.
+**Principle:** The size of a section is not the size of the change; measure what can actually move under the standing rules before the cost-benefit is put to the decider.
