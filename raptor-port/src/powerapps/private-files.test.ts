@@ -52,8 +52,10 @@ describe('the hosting trial’s private files', () => {
     for (const [, name, value] of values) {
       // Vite copies only VITE_ names into the bundle; none of these may ever be one.
       expect(name.startsWith('VITE_'), name).toBe(false)
-      // every value is an obviously made-up id: all zeros but its last digit
-      expect(value, name).toMatch(/^00000000-0000-4000-8000-00000000000\d$/)
+      // every value is obviously made up: an id all zeros but its last digit, or — the one sign-in name, read by the
+      // publishing script (the plan's T4, D3366) — an address on the reserved example.invalid domain
+      if (name === 'PA_ADMIN_SIGNIN') expect(value, name).toMatch(/^[a-z-]+@example\.invalid$/)
+      else expect(value, name).toMatch(/^00000000-0000-4000-8000-00000000000\d$/)
     }
   })
 })

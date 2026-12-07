@@ -32,7 +32,9 @@ const ROOT = resolve(fileURLToPath(import.meta.url), '../..')
 // into the bundle by design — the app hands the whole settings object to its boot policy (main.tsx bootPolicyFrom), so
 // one VITE_ name in the private file would publish its value (measured 6 Dec 26: a VITE_ twin of each reached both
 // builds). src/powerapps/private-files.test.ts refuses a VITE_ name in the example for that reason.
-const NAMES = ['PA_TENANT_ID', 'PA_ENVIRONMENT_ID', 'PA_ADMIN_OBJECT_ID', 'PA_MEMBER_OBJECT_ID']
+// PA_ADMIN_SIGNIN (T4, the publishing script's account check — D3366) is planted too, so its value is shown never to
+// reach either bundle; its sentinel is id-shaped like the rest, which only the search needs
+const NAMES = ['PA_TENANT_ID', 'PA_ENVIRONMENT_ID', 'PA_ADMIN_OBJECT_ID', 'PA_MEMBER_OBJECT_ID', 'PA_ADMIN_SIGNIN']
 // GUID-shaped since T2, so the Power Apps build turns the planted tenant and account ids into its two digests; each is
 // still searched for, raw, in every output
 const SENTINEL = n => `7f3a9c${String(NAMES.indexOf(n) + 1).padStart(2, '0')}-5e17-4a11-8b0d-${'0'.repeat(11)}${NAMES.indexOf(n) + 1}`
