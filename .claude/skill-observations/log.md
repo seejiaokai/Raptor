@@ -2746,3 +2746,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The plan to rewrite the project's history copied the lean working copies' rule for which pictures to leave out. A lean copy can fetch any left-out picture back in seconds, so that rule could afford to be broad. A history rewrite cannot fetch anything back, yet the plan used the same rule, and its own checks were derived from that rule, so they could never see what it wrongly dropped. Both blind readers found hundreds of approved drawings, pictures shown by approved mock-up pages and a ruling's home file the filter would delete. Separately, the first version of the new commit guard checked only what a branch held at its tip; a file committed and then removed again still travels to the remote in the history, which is exactly what the guard exists to stop.
 **Suggested improvement:** In a plan for an irreversible filter or deletion: (1) build the keep list from what CITES the files — links, code comments, rulings, specs — never from the shape of a rule written for a reversible step; (2) the verification step proves each kept path independently (its blob id), never by re-applying the deletion rule; (3) a guard against bulk entering a history reads every commit since the base, not the tip.
 **Principle:** A rule's breadth is only safe where its effect can be undone; reusing it for an irreversible step needs its own keep list, and a check derived from the rule it checks proves nothing.
+
+### Observation 1244: A handoff's overlap warning, never checked, sent the next chat to coordinate with a branch that no longer existed
+
+**Status:** OPEN
+**Date:** 7 Dec 26
+**Session context:** chat 305, continuing chat 303's [WALK-PICS-TO-D] (pull request 917) and the talon plan's reads
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** the opening line and the "overlaps to watch" note
+
+**Issue:** Chat 303's closing message and opening line told the next chat to agree merge order with "the rules-tightening branch", which it named from memory; every such branch had merged two weeks before. The next chat messaged an old idle session, which answered that it held nothing, and the owner had to say he had started no other chats. The branch that really overlapped (the multi-squadron batch) was not named. Separately, the reading-copy recipe stubbed every same-day brief, including the round-1 brief the round-2 brief told readers to open for its rulings list.
+**Suggested improvement:** session-handoff: an overlap named in a handoff or opening line is checked first — the branch exists, is unmerged and changes the named files (`git diff --name-only $(git merge-base origin/main <b>) <b>`) — and names the branch, not a description. The reading-copy recipe (codex-guide §Reading a commit that is not the branch head, step 2) stubs only the reports and the handoff block, never a brief the new brief cites.
+**Principle:** A coordination instruction passed to a successor is a factual claim about the world; verify it against the source of truth before writing it, or it costs the successor and the owner a round of confusion.

@@ -1366,7 +1366,11 @@ const WALK_RULE = 'raptor-port/docs/img/handpass/**/*.png' // the .gitignore lin
 const isWalkPic = p => p.startsWith(WALK_DIR) && /\.(png|jpe?g|webp|gif|mp4|webm)$/i.test(p) && !/\/(drawcheck|drawcheck-records)\//.test(p)
 const ignoresWalkPics = text => splitLines(text || '').some(l => l.trim() === WALK_RULE)
 function walkPictures() {
-  const need = (...args) => { const out = tryGit(...args); if (out === null) throw new Error(`git ${args.slice(0, 2).join(' ')} failed`); return out }
+  /* the self-test's way to make one git read fail (DOCSGUARD_FAIL_GIT, a piece of its command line): a read that fails
+     must stop the check, never pass a picture — Astra's re-reads twice found one that passed */
+  const failing = process.env.DOCSGUARD_FAIL_GIT
+  const wgit = (...args) => failing && args.join(' ').includes(failing) ? null : tryGit(...args)
+  const need = (...args) => { const out = wgit(...args); if (out === null) throw new Error(`git ${args.slice(0, 2).join(' ')} failed`); return out }
   const z = s => s.split('\0').filter(Boolean)
   /* the walk pictures whose content differs from each of `against` — what matches any one of them is inherited, not new */
   const newAgainst = (against, target) => {
@@ -1375,19 +1379,27 @@ function walkPictures() {
   }
   /* whether `rev` (a commit, or ':' for what is staged) carries the rule. Only a .gitignore git says is ABSENT means
      "no rule"; a read that fails stops the check (Astra's re-read: a failed read passed a picture as "no rule") */
-  const ruledCache = new Map()
+  /* read once per distinct .gitignore, by its id — asking per commit doubled the turn-end check on a long branch (Opus's
+     third read: 300 walk commits, 8 s became 15 s); a .gitignore left in a merge conflict is named, since "run again"
+     cannot help it */
+  const ruledCache = new Map(), ruledBlob = new Map()
   const ruledAt = rev => {
     if (!ruledCache.has(rev)) {
-      const present = rev === ':' ? need('ls-files', '--stage', '-z', '--', '.gitignore') : need('ls-tree', '-z', rev, '--', '.gitignore')
-      ruledCache.set(rev, present ? ignoresWalkPics(need('show', `${rev === ':' ? '' : rev}:.gitignore`)) : false)
+      const entry = rev === ':' ? need('ls-files', '--stage', '-z', '--', '.gitignore') : need('ls-tree', '-z', rev, '--', '.gitignore')
+      if (rev === ':' && / [123]\t/.test(entry)) throw new Error('.gitignore has a merge conflict — settle it, keeping the walk-pictures block whole, then run again')
+      const id = entry ? entry.split(/\s+/)[rev === ':' ? 1 : 2] : null
+      if (id && !ruledBlob.has(id)) ruledBlob.set(id, ignoresWalkPics(need('cat-file', 'blob', id)))
+      ruledCache.set(rev, id ? ruledBlob.get(id) : false)
     }
     return ruledCache.get(rev)
   }
-  /* bytes the base already holds are not new: an old picture moved, or put back after a mistaken delete (Fable's read) */
+  /* bytes the base's history already holds are not new: an old picture moved, or put back after a delete (Fable's read;
+     the whole history, not the base's tree alone — Astra's third read: one deleted on main, then restored, failed).
+     Asked only once a picture is found; about a second on the full project */
   let baseBlobs = null
   const atBase = id => {
     if (!BASE) return false
-    baseBlobs ??= new Set(splitLines(need('ls-tree', '-r', BASE, '--', WALK_DIR)).map(l => l.split(/\s+/)[2]).filter(Boolean))
+    baseBlobs ??= new Set(splitLines(need('rev-list', '--objects', '--no-object-names', BASE, '--', WALK_DIR)).filter(Boolean))
     return baseBlobs.has(id)
   }
   try {
@@ -1398,7 +1410,10 @@ function walkPictures() {
     if (BASE && BASE !== head) {
       /* a commit made after the rule reached the base's own line is under it even on a branch that never brought `main`
          in — that branch's guides still say "commit the pictures" (Fable's read: such a walk passed GitHub's run) */
-      const since = ruledAt(BASE) ? Number(splitLines(tryGit('log', '--first-parent', '-m', '--format=%ct', `-S${WALK_RULE}`, BASE, '--', '.gitignore') || '').filter(Boolean).pop() ?? Infinity) : Infinity
+      /* the rule's time read from the first of the base, origin/main and main that carries it: a local run's base is the
+         branch's old fork point, without the rule (Opus's third read: such a walk passed until GitHub's run) */
+      const ruleRef = [BASE, ...['origin/main', 'main'].map(r => wgit('rev-parse', '--verify', '--quiet', `${r}^{commit}`)?.trim())].find(r => r && ruledAt(r))
+      const since = ruleRef ? Number(splitLines(need('log', '--first-parent', '-m', '--format=%ct', `-S${WALK_RULE}`, ruleRef, '--', '.gitignore')).filter(Boolean).pop() ?? Infinity) : Infinity
       for (const line of splitLines(need('rev-list', '--full-history', '--timestamp', head, `^${BASE}`, '--', WALK_DIR)).filter(Boolean)) {
         const [when, c] = line.split(' ')
         if (!ruledAt(c) && !(Number(when) > since)) continue

@@ -85,12 +85,12 @@ function makeRepo(live = LIVE0) {
   }
 }
 
-function scenario(name, expectFail, mutate, { mustSay, base: baseOverride } = {}) {
+function scenario(name, expectFail, mutate, { mustSay, base: baseOverride, env = {} } = {}) {
   const ctx = makeRepo(), dir = ctx.dir, base = ctx.base
   try {
     mutate(ctx)
     // a base may be named after the repo is built (a function of it): the walk-picture cases measure from a later commit
-    const r = spawnSync(process.execPath, ['raptor-port/scripts/docsize.mjs'], { cwd: dir, encoding: 'utf8', env: { ...process.env, DOCSGUARD_BASE: typeof baseOverride === 'function' ? baseOverride(ctx) : (baseOverride ?? base), DOCSGUARD_ALLOW: '' } })
+    const r = spawnSync(process.execPath, ['raptor-port/scripts/docsize.mjs'], { cwd: dir, encoding: 'utf8', env: { ...process.env, DOCSGUARD_BASE: typeof baseOverride === 'function' ? baseOverride(ctx) : (baseOverride ?? base), DOCSGUARD_ALLOW: '', ...env } })
     const out = r.stdout + r.stderr
     const didFail = r.status !== 0
     const said = !mustSay || out.includes(mustSay)
@@ -1239,6 +1239,26 @@ scenario('the same branch, its walk made before the rule', false, c => ciShape(c
 const oldOnMain = c => { walkPic(c, OLD_PIC, { rule: false }); c.write('.gitignore', PIC_RULE); c.commit('the rule'); c.mainTip = tipOf(c) }
 scenario('an old walk picture moved to another folder (no new bytes)', false, c => { oldOnMain(c); const to = 'raptor-port/docs/img/handpass/2026-10-01-moved/s1.png'; c.git('rm', '-q', '--', OLD_PIC); c.write(to, 'not really a picture'); c.git('add', '-f', '--', to); c.git('commit', '-q', '-m', 'moved') }, { base: c => c.mainTip })
 scenario('the walk-pictures line tidied out of .gitignore', true, c => { oldOnMain(c); c.write('.gitignore', '# walk pictures\n'); c.commit('tidy') }, { mustSay: 'left .gitignore', base: c => c.mainTip })
+/* the third round (Astra): a git read that fails stops the check; bytes the base's history holds are not new */
+const NOT_FINISH = 'the walk-picture check could not finish'
+scenario("the rule's history unreadable (a branch that never brought main in)", true, c => ciShape(c, '2026-12-09T10:00:00'), { mustSay: NOT_FINISH, base: c => c.mainTip, env: { DOCSGUARD_FAIL_GIT: 'log --first-parent' } })
+scenario('the staged .gitignore unreadable', true, c => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png', { commit: false }), { mustSay: NOT_FINISH, env: { DOCSGUARD_FAIL_GIT: 'ls-files --stage' } })
+const deletedOnMain = c => { oldOnMain(c); c.git('rm', '-q', '--', OLD_PIC); c.git('commit', '-q', '-m', 'deleted'); c.mainTip = tipOf(c) }
+scenario('an old walk picture deleted on main, then put back unchanged', false, c => { deletedOnMain(c); c.write(OLD_PIC, 'not really a picture'); c.git('add', '-f', '--', OLD_PIC); c.git('commit', '-q', '-m', 'put back') }, { base: c => c.mainTip })
+scenario('the same picture put back changed', true, c => { deletedOnMain(c); c.write(OLD_PIC, 'drawn again'); c.git('add', '-f', '--', OLD_PIC); c.git('commit', '-q', '-m', 'put back') }, { mustSay: SAID, base: c => c.mainTip })
+/* the third round (Opus): the turn-end check, run before a push on a branch that never brought main in, reads the rule's
+   time from main too; a .gitignore left in a merge conflict is named, not "run again" */
+const ciLocal = c => {
+  c.git('switch', '-q', '-c', 'older'); c.git('switch', '-q', 'main')
+  at('2026-12-07T10:00:00', () => { c.write('.gitignore', PIC_RULE); c.commit('the rule') })
+  c.git('switch', '-q', 'older'); at('2026-12-09T10:00:00', () => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-09-older/s1.png', { rule: false }))
+}
+scenario("the same branch checked before its push (no base given: its fork point has no rule)", true, ciLocal, { mustSay: SAID, base: '' })
+scenario('a .gitignore left in a merge conflict', true, c => {
+  c.git('switch', '-q', '-c', 'older'); c.write('.gitignore', 'dist-older/\n'); c.commit('older ignores')
+  c.git('switch', '-q', 'main'); c.write('.gitignore', PIC_RULE); c.commit('the rule')
+  c.git('switch', '-q', 'older'); spawnSync('git', ['merge', '--no-edit', 'main'], { cwd: c.dir })
+}, { mustSay: 'merge conflict' })
 scenario('a new picture forced in while making a merge', true, c => { olderBranch(c); c.git('merge', '-q', '--no-commit', '--no-ff', 'older'); c.write('raptor-port/docs/img/handpass/2026-12-07-x/m.png', 'new'); c.git('add', '-f', '--', 'raptor-port/docs/img/handpass/2026-12-07-x/m.png'); c.git('commit', '-q', '--no-edit') }, { mustSay: SAID })
 
 /* THE STOP HOOK (A8) — needs bash; skipped, and said so, where there is none. */

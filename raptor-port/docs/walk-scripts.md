@@ -222,13 +222,14 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 
 ## 5. Pictures
 
-- **Where a walk's pictures go (his D3374, 6 Dec 26; [WALK-PICS-TO-D]).** A walk still takes every picture it needs —
+- **Where a walk's pictures go (his D3391, 7 Dec 26, restating D3374; [WALK-PICS-TO-D]).** A walk still takes every picture it needs —
   a walk with no picture did not happen, and a phone tap still gets its own — but none is saved into the project. They
   are written to the chat's folder on D, `D:/raptor-work/<chat>/walks/<date>-<job>/` (a helper's under it, by its
   prefix), handed to the script as its picture-folder setting (§1); the shared drivers `lib.mjs` and `trk-lib.mjs`
   have no default folder and stop when `HP_SHOTS` is not set. They stay there until two weeks after the job is
   merged live, then go with the weekly sweep; a chat deleting its copies never deletes them (D3373). The project keeps
-  for good only the few that decided something — a fault, a fix's proof, what his look at the built app approved: the
+  for good only the few that decided something — a fault, a fix's proof, what his look at the built app approved — and
+  one picture of the everything-day per walk (his one-minute check's item 2 opens it from the sheet on his phone): the
   host copies each into
   `raptor-port/docs/handpass/kept/<date>-<job>/` and the evidence sheet links that copy. `.gitignore` leaves any
   picture written under `docs/img/handpass/` out, and the document check fails one forced in (`git add -f`): take it
@@ -241,8 +242,9 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   `git restore --source=HEAD --staged --worktree -- <file>` (staged or not) before committing; the document check fails
   changed content there too, but not an old picture moved or put back unchanged. Pushed already: start a new branch
   from `main`, bring the work across without the commits that carried the picture, and open a new pull request — the
-  old one's copy stays on GitHub until the talon switch. Every open branch brings `main` in, by a merge — never a rebase,
-  which re-makes its walk commits under the rule — before its next walk once this is live: a commit made after the rule
+  old one's copy stays on GitHub until the talon switch. Every open branch brings `main` in by a merge (a multi-squadron
+  section chat brings the batch in once the batch has, never `main` directly — D3003) — never a rebase, and no amend of
+  a commit carrying walk pictures: either re-makes it under the rule — before its next walk once this is live: a commit made after the rule
   reached `main` is under it on any branch; the chat that merges this tells the open chats.
 - **A step leaves on screen what it asserted.** Its picture is taken after the step's function returns: close a dialog
   at the START of the next step, not inside this one, or the picture shows the plain page. Whoever cites a picture
