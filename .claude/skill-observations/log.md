@@ -3839,3 +3839,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** A handoff note said the next step must "keep" another chat's two lines and described them in a form (a test-id selector) that chat changed before pushing (to a class selector). A builder following the note would have reverted the other chat's fix. The other chat caught it only because it was told before the brief was written.
 **Suggested improvement:** In the handoff skill's overlap section: when a block tells the next chat to keep another chat's code, it names the other branch and commit and quotes the lines from that commit (or says "as pushed at <commit>, re-read before use"), never a paraphrase from a message.
 **Principle:** A description of someone else's code goes stale the moment they push again; point at the commit, not at a summary of it.
+
+### Observation 1243: The rulings archive step asks for a narrowing's citation one link of the chain at a time, and on lines the narrowing does not touch
+
+**Status:** OPEN
+**Date:** 7 Dec 26
+**Session context:** Chat 302, the guard rail's KR-8 — marking four rulings NARROWED by a later one (D201 clean-up), then running the rulings archive step.
+**Skill:** New skill candidate: rulings-clean-up (the D201 / D3244 records routine — mark, archive, cite, fresh reader)
+**Type:** internal
+**Phase/Area:** the archive step's "STATE ON THE PAGES" check
+
+**Issue:** After marking D2627 NARROWED BY D2825, the archive step refused until every page line citing D2627 also cited D2825 — including three lines (Inputs, OIL, the scheduler) that cite D2627 for an unrelated "small choices" point D2825 never touches. The next run then asked for D3349 (which narrows D2825), and the run after for D3364 (which narrows D3349): three runs of a slow command, each naming one more link. The lines ended with citations that mean nothing to a reader, and the added bytes helped push one page over its hard limit.
+**Suggested improvement:** The archive step should name the whole chain at once (every later ruling that narrows the cited one, transitively), and let a mark name the letters it covers (e.g. "NARROWED BY D2825 (A6–A18)") so a line citing the ruling for an untouched point is not asked to cite the narrowing. Until then, the routine's checklist says: before marking, grep the pages for every line citing the ruling and decide per line; expect the transitive chain.
+**Principle:** A consistency check that reports one hop of a chain per run turns a one-pass fix into many slow passes; report the full closure, and scope the rule to the part actually changed.

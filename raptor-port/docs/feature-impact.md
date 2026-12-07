@@ -784,6 +784,20 @@ ON these, don't route around them):
 
 ### The drift-seams — where two copies of one truth can split
 
+- **The guard rail's one table of what is open (multi-squadron section 1; his D2825, step KR — filed by KR-8, 7 Dec
+  26):** a door that changes the squadron in view or the view — the pick, the view switch, a bell line or button, the
+  page door, Undo and Redo — closes what is open through one table (`ui/guard.ts GUARD_ROWS`, `closeOpen`); only a
+  change "Not saved" stops it (D2594). A window drawn from a module flag is a row reading that very predicate; a form
+  whose typing lives only in its component counts only by reporting itself and handing over its close (`useGuardOpen`,
+  `useGuardWork`). **The limit:** a new form whose typing lives only in its component and never reports is closed by no
+  door — it can stay open, still typed in, over the next squadron. The catch is the test set-ups' entry checker
+  (`src/testing/entry-checker.ts`), which fails a test whose entry by his press leaves something open — but it sees only
+  what the table names (a show-only window and an unchanged Admin row it cannot see — filed under [MSQ-PICK-GUARD]). So a
+  new window or form adds its row and its close in the same change: the roll-call (`ui/msq-guard-rollcall.test.ts`)
+  fails a window drawn from a module flag or a Leave War sheet with no row (R1, R2, R8) and a row with no close (R10),
+  but cannot find a form whose typing lives only in its component — which is why the limit stands. G1 (his D3349, not built) asks "Discard what you typed?" first where two or
+  more boxes are filled.
+
 - **Admin → Users' one search (U4, his D3092–D3095, 30 Nov 26):** every group's "shows" reads its own matching rows
   through the one matcher, whatever its fold state (R5, `ui/usersfilter-model.ts usersView` / `withPage`); every
   on-page check reads the same placement (R7 — `ui/UsersPanel.tsx rowInView`, `listedNow`, `stillListed` via
