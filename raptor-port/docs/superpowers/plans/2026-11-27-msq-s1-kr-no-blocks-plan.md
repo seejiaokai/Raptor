@@ -648,11 +648,11 @@ tab and month setters, the row openers of Users and Squadrons — the weaker gua
   `../briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md` — eight more sheets lose boxes (the bid window, the drag window,
   a counter, the event window and its presets' add row, the day list's and the OIL tracker's award editors, the OIL credit
   bar, the exact-days calendar), and two findings go to G1-2's brief (boxes that save only on blur are lost at a door that
-  blurs nothing; the presets opened from the event window drop the event's draft). **Chat 317 (8 Dec 26):** the
+  blurs nothing; the presets opened from the event window drop the event's draft). **Chat 321 (8 Dec 26; its first commits say 317, a number the bell chat held):** the
   Required panel's test (it counted already) and the record of the two settings sheets — a Manning row's numbers and a
   Required row's name are both in the war's one settings record, `lw.config/all` (`sheetcount.ts LW_SETTINGS_RECORD`;
   coarse — G1-4 reads it so), red first in `g1-sheet-count.test.tsx`; the eight other sheets built by two helpers in their
-  own copies (his D3423), joined here — their counts and readings in the handoff block's chat 317 line. **KR-5's removal
+  own copies (his D3423), joined here — their counts and readings in the handoff block's chat 321 line. **KR-5's removal
   list re-read after G1-1 — nothing comes out yet:** G1-1 reads none of it (every count goes through `useGuardCount` or
   a sheet's `count`), but G1-2 does — `workSay`/`SAYS` for the card's second line (the form named, D3364 Q-D B: "Every
   Tuesday", not the row's fixed name); `useGuardSection`, `usersOutOfSight`, `squadronsOutOfSight`, `calendarOver`,
@@ -721,7 +721,18 @@ tab and month setters, the row openers of Users and Squadrons — the weaker gua
   **High risk — a fresh Fable checks the brief.** **~4 h.**
 - **G1-5: another row or form opened in its place — Admin → Users and Admin → Squadrons** (only if Q-F is yes): asks
   first. **~2.5 h.**
-- **The merge boundary (F20):** G1-2 … G1-5 reach the batch together, so no build asks at a pick but not at a tab.
+- **G1-6: a form's own ✕, Escape and a tap outside (his D3364 Q-K, D3413 140 A; Cancel never)** — added by chat 321, 8
+  Dec 26, on G1-2's Fable check (`../briefs/2026-12-08-msq-guard-g1-2-brief-fable-check.md`, question 1): no step held
+  it. After G1-2 (it reuses G1-2's helper, `askDiscard({ forms, at })`, which counts and closes nothing itself), beside
+  G1-5 (other files): the Leave War's `Sheet.tsx` backdrop, ✕, Escape and its phone-wide shield in one place; the
+  floating windows' ✕ and Escape (Inputs and SANS settings, the holiday and Every-Monday forms); the Tracker's "Edit
+  details" and its dark surround; the two OIL award editors (D2176 narrowed). The Input window keeps its own "Close it
+  and lose them?" (F6 — G1 never doubles it). The survey's finding 1 is G1-6's: a tap outside on his iPhone blurs
+  nothing, so a blur-only box is blurred (or saved) before the sheet closes. **High risk — a fresh Fable checks the
+  brief.** **~5–6 h.** G1-2 itself is split, one builder after the other: G1-2a (the helper, the card, Keep editing, the
+  choke point, the pick and the switch) ~6–7 h, G1-2b (the bell, the page door, the OIL list's card) ~4–6 h — the
+  brief's Revision 2.
+- **The merge boundary (F20):** G1-2 … G1-6 reach the batch together, so no build asks at a pick but not at a tab or a ✕.
 - **Then §11's KR-5 … KR-8, K10-c/d, K11, K12 as the handoff lists.** KR-8's records gain G1's lines (the permissions
   table untouched — G1 changes who may do nothing). **K12's browser list gains** (Fable's round-1 §6): the card on his
   iPhone at each door — not under the ☰ panel or the bell's list, not behind the keyboard, both buttons in thumb's reach,

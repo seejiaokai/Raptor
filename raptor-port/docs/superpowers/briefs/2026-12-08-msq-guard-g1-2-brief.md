@@ -1,7 +1,9 @@
 # Section 1 (the guard rail), step G1-2 — "Discard what you typed?" at the squadron doors (chat 317, 8 Dec 26)
 
-**Status: DRAFT for a fresh Fable's check (his D3350: high risk — a fresh Fable checks the brief before the build).**
-Written by chat 317 (Opus). Not to be built before that check's findings are folded in.
+**Status: REVISION 2 — a fresh Fable's check FOLDED IN (his D3350), chat 321, 8 Dec 26.** Written by chat 321 (its
+first commits say 317). The check: `2026-12-08-msq-guard-g1-2-brief-fable-check.md` beside this file (F1–F12 and its
+answers to the four questions). **Read §"Revision 2" at the foot FIRST: where it and the sections above differ, it
+wins.**
 
 **You are a fresh Opus builder.** Working copy: the one the coordinating chat names; branch `claude/msq-s1-guard-6ae5e1`
 (no upstream) at the commit it names, or a local branch cut from it. Build **G1-2**, red first: every new test seen
@@ -167,3 +169,35 @@ card's.
 
 Status / Changes / Checks / Open items / Readings (the raptor-executor footer); the failing-first evidence per test;
 the forms' second-line names as a table for the Fable word read; every reading met, named as the builder's.
+
+## Revision 2 — the Fable check folded in (chat 321, 8 Dec 26) — this section wins
+
+Each fix below is the check's own wording, taken whole: open `2026-12-08-msq-guard-g1-2-brief-fable-check.md` and apply
+its "Fix" block for each finding named, exactly as written. What the coordinator decided on top:
+
+1. **G1-2 is split, one builder after the other (the check's question 4; D3423 — never two builders in the guard's
+   core):** **G1-2a** — the helper (F12's shape), the card (F1, F7), Keep editing and the caret (F2, F6, F9), the
+   carried answer, the choke point (F4), and the doors of the pick (the bar, the ☰ menu's row, "Edit on 142 →") and the
+   switch (the name badge, the ☰ menu's switch line, the Input window's chip) — F5's items 1 and 2. **G1-2b** — the
+   bell's four taps (F3), the page door (F4's `ownFirst`, F5's item 4), the OIL list's card (F3). Each its own report,
+   `…-g1-2a-report.md` and `…-g1-2b-report.md`.
+2. **F1, F5 — the presses not yet drawn for him** (the ☰ menu's squadron row and switch line, a bell line, the lit bell,
+   the name badge, the OIL list's card, "Edit on 142 →") are put to him (question 2 of chat 321's night). **Until he
+   answers yes, only the drawn presses are built:** the top bar's squadron menu (G1-0's drawing) — everything else of
+   G1-2a's list is built behind it only once he says so; a helper draws the undrawn presses the same night for his
+   morning look. If his answer is "wait for the drawings", G1-2a stops at the core and the bar's menu.
+3. **F6 — Keep editing for a form scrolling cannot reach** (Admin's other section; under the Calendar on a phone; a form
+   on another page) is put to him with a picture (question 3). **Built: scrolling only, as 142 A rules; those cases are
+   left as they are, the card's second line naming the form.** The check's "planner's reading" for them is NOT built.
+4. **F2's caret reading** (where the last box is not in a named form, the caret goes to the form's first changed box)
+   is the builder's reading, named in the report, put to him in the morning.
+5. **F7 — look A for this card only** (`ac-panel`), as the check says; `[QCARD-REDESIGN]` stays its own job.
+6. **F8 — the event draft under its presets:** the G1-1 helper adds the count (asked 8 Dec 26); G1-2 only tests it. **G1-2
+   starts from the commit that joins the helpers' eight sheets** (the coordinator names it); their reports are copied
+   into `docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-helpers-report.md`.
+7. **Question 1 (✕, Escape, a tap outside) → a step of its own, G1-6**, after G1-2, beside G1-5, written into the plan
+   §16.3 with the check's three conditions (it joins the merge boundary; G1-2's helper is built for it; its list adds
+   the two OIL award editors, the Tracker's "Edit details" surround and the Leave War's phone shield) — ~5–6 h.
+8. **F11's readings** move as the check says; **F10's** two test lines are corrected as it says.
+
+Size now: G1-2a ~6–7 h, G1-2b ~4–6 h.
