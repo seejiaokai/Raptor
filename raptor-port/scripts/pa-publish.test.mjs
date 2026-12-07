@@ -692,3 +692,63 @@ test('nothing private is printed: the tool’s own lines and its error words are
     assert.doesNotMatch(v.logs.join('\n'), new RegExp([T, E, A, M, SIGNIN].join('|'), 'i'), step)
   }
 })
+
+
+// ---------- the fix read's eight cases (a fresh, blind Opus, 8 Dec 26 — 2026-12-08-hosting-trial-t4-fixread-opus.md) ----------
+test('fix read 1: a second account named in a notice line before the JSON is read, not thrown away', () => {
+  assert.equal(lib.checkAuth(`Note: ${WORK} is also signed in\n${J(GOOD)}`, PRIV).ok, false)
+  assert.equal(lib.checkAuth(`Note: ${WORK_O} is also signed in\n${J(GOOD)}`, PRIV).ok, false)
+  assert.equal(lib.checkAuth(`A new version is available.\n${J(GOOD)}`, PRIV).ok, true)
+})
+
+test('fix read 2: the test environment’s own id in the account answer is no reason to refuse', () => {
+  assert.equal(lib.checkAuth(J({ account: { username: SIGNIN, tenantId: T }, environmentId: E }), PRIV).ok, true)
+})
+
+test('fix read 3: the test tenant’s sign-in domain alone is masked — one public look-up turns it into the tenant id', () => {
+  assert.doesNotMatch(lib.mask('Tenant: contoso.onmicrosoft.com', PRIV), /contoso\.onmicrosoft\.com/i)
+  assert.doesNotMatch(lib.mask(`Signed in as ${SIGNIN}`, PRIV), /contoso/i)
+})
+
+test('fix read 4: an environment id under a key that only starts "env" is checked too', () => {
+  assert.equal(lib.checkConfig(J({ ...CONFIG, envId: WORK_E }), PRIV).ok, false)
+  assert.equal(lib.checkConfig(J({ ...CONFIG, envId: E }), PRIV).ok, true)
+})
+
+test('fix read 5: a header setting that is not the header itself is no reason to refuse; the header itself still is', () => {
+  assert.equal(lib.checkConfig(J({ ...CONFIG, appSettings: { showHeader: true, showHeaderLogo: false } }), PRIV).ok, true)
+  assert.equal(lib.checkConfig(J({ ...CONFIG, appSettings: { show_header: 'false' } }), PRIV).ok, false)
+  assert.equal(lib.checkConfig(J({ ...CONFIG, appSettings: { hideHeader: true } }), PRIV).ok, false)
+})
+
+test('fix read 6: two account objects kept as a map under "profiles" → refused by the JSON check itself', () => {
+  assert.equal(lib.checkAuth(J({ profiles: { a: { username: SIGNIN }, b: { name: 'Someone' } } }), PRIV).ok, false)
+})
+
+test('fix read 7: the documented line with a mark before it (a tick) is read; a starred list still is not', () => {
+  assert.equal(lib.checkAuthWords(`✓ Signed in as ${SIGNIN}\n`, PRIV).ok, true)
+  assert.equal(lib.checkAuthWords(`* Signed in as ${SIGNIN}\n`, PRIV).ok, false)
+})
+
+test('fix read 8: git is asked about THIS project — an inherited GIT_DIR or GIT_WORK_TREE never reaches it', async () => {
+  const calls = []
+  const files = new Map([['PRIV', privText()], ['CONFIG', J(CONFIG)]])
+  const which = p => (p.endsWith('.env.powerapps.local') ? 'PRIV' : p.endsWith('power.config.json') ? 'CONFIG' : null)
+  const deps = {
+    root: '/r/raptor-port', env: { PATH: 'x', GIT_DIR: 'C:/elsewhere/.git', GIT_WORK_TREE: 'C:/elsewhere', git_index_file: 'x' },
+    platform: 'win32', log: () => {}, exists: p => files.has(which(p)), readFile: p => files.get(which(p)),
+    listFiles: () => ['index.html'], realpath: p => p, discover: () => ISSUER(T),
+    run(cmd, args, opts) {
+      calls.push({ cmd, args, env: opts.env })
+      if (cmd === 'git') return { status: 0, stdout: '', stderr: '' }
+      if (cmd === 'where') return { status: 0, stdout: 'C:\\npm\\pa.cmd\r\n', stderr: '' }
+      if (args[0] === '--version') return { status: 0, stdout: '1\n', stderr: '' }
+      if (args[0] === 'auth') return { status: 0, stdout: args.includes('--json') ? J(GOOD) : WORDS, stderr: '' }
+      return { status: 0, stdout: '', stderr: '' }
+    },
+  }
+  await main(['share'], deps)
+  const gits = calls.filter(c => c.cmd === 'git')
+  assert.ok(gits.length > 0)
+  for (const c of gits) for (const k of Object.keys(c.env)) assert.doesNotMatch(k, /^GIT_/i, c.args.join(' '))
+})

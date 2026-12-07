@@ -202,7 +202,10 @@ export async function main(argv, deps = realDeps()) {
 
     // ---- the checks. Each returns null when it holds, or the reason it does not.
     const gitLines = async args => {
-      const r = await deps.run('git', args, { cwd: repoRoot, env: deps.env, timeout: 5 * MINUTE })
+      // no inherited GIT_* setting (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE…): it could point git at another repository,
+      // and the clean-tree and after-send checks would then read that one (the fix read, 8 Dec 26)
+      const gitEnv = Object.fromEntries(Object.entries(deps.env).filter(([k]) => !/^GIT_/i.test(k)))
+      const r = await deps.run('git', args, { cwd: repoRoot, env: gitEnv, timeout: 5 * MINUTE })
       return r.status === 0 && !r.timedOut ? r.stdout.split(/\r?\n/).filter(Boolean) : null
     }
     const uncommitted = () => gitLines(['status', '--porcelain', '--untracked-files=all'])
