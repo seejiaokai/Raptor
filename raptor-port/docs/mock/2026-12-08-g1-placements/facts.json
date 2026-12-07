@@ -1,0 +1,88 @@
+{
+  "P1-desktop": "no ☰ menu at this size: the page names stand on the top bar, the squadron is picked from the bar's own menu (drawn in round one and two)",
+  "P2-desktop": "no ☰ menu at this size: the switch is the name badge (picture 03)",
+  "P3-phone": "the name badge is hidden at this size: the switch is the ☰ menu's line (picture 02)",
+  "P4-line-desktop": {
+    "id": "bell-line-nmxdsv01r2iaa",
+    "text": "149 Hunter142Tue 8 Dec Given Plan of 149 · Kestrel now"
+  },
+  "P4-lit-desktop": {
+    "lit": true,
+    "bellLabel": "Notifications"
+  },
+  "P4-line-phone": {
+    "id": "bell-line-nmxdsw4qz2lgo",
+    "text": "149 Hunter142Tue 8 Dec Given Plan of 149 · Kestrel now"
+  },
+  "P4-lit-phone": {
+    "lit": true,
+    "bellLabel": "Notifications"
+  },
+  "P5-oil-list": {
+    "opened": "for 142 over 142 (a holiday saved on 142 names its own squadron)",
+    "before": {
+      "bar": "142TALON",
+      "list": true
+    },
+    "after": {
+      "bar": "149TALON",
+      "list": false,
+      "note": ""
+    }
+  },
+  "P6-desktop": {
+    "aceRow": "Ace | Pilot · CAT A |  | No sign-in. Ask 142's admin to give him one first. |  | Cancel | Edit on 142 →",
+    "addAPerson": {
+      "form": true,
+      "cs": "Bandit",
+      "ini": "BK"
+    },
+    "link": "Edit on 142 →"
+  },
+  "P6-phone": {
+    "aceRow": "Ace | Pilot · CAT A |  | No sign-in. Ask 142's admin to give him one first. |  | Cancel | Edit on 142 →",
+    "addAPerson": {
+      "form": true,
+      "cs": "Bandit",
+      "ini": "BK"
+    },
+    "link": "Edit on 142 →"
+  },
+  "P7-desktop": {
+    "bar": "149TALON",
+    "page": "page-viewsched",
+    "topTabs": [
+      "View-only Sched",
+      "Help"
+    ],
+    "badge": "Saber · View only"
+  },
+  "P7-phone": {
+    "bar": "149TALON",
+    "page": "page-viewsched",
+    "topTabs": [],
+    "badge": "Saber · View only",
+    "menuPages": [
+      "View-only Sched",
+      "Help"
+    ]
+  },
+  "P8-desktop": {
+    "formInPage": true,
+    "formShown": false,
+    "cs": "Bandit",
+    "ini": "BK",
+    "section": [
+      "Squadrons"
+    ]
+  },
+  "P8-phone": {
+    "formInPage": true,
+    "formShown": false,
+    "cs": "Bandit",
+    "ini": "BK",
+    "section": [
+      "Squadrons"
+    ]
+  }
+}
