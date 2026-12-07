@@ -648,7 +648,20 @@ tab and month setters, the row openers of Users and Squadrons — the weaker gua
   `../briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md` — eight more sheets lose boxes (the bid window, the drag window,
   a counter, the event window and its presets' add row, the day list's and the OIL tracker's award editors, the OIL credit
   bar, the exact-days calendar), and two findings go to G1-2's brief (boxes that save only on blur are lost at a door that
-  blurs nothing; the presets opened from the event window drop the event's draft). **Left (superseded by chat 316's
+  blurs nothing; the presets opened from the event window drop the event's draft). **Chat 317 (8 Dec 26):** the
+  Required panel's test (it counted already) and the record of the two settings sheets — a Manning row's numbers and a
+  Required row's name are both in the war's one settings record, `lw.config/all` (`sheetcount.ts LW_SETTINGS_RECORD`;
+  coarse — G1-4 reads it so), red first in `g1-sheet-count.test.tsx`; the eight other sheets built by two helpers in their
+  own copies (his D3423), joined here — their counts and readings in the handoff block's chat 317 line. **KR-5's removal
+  list re-read after G1-1 — nothing comes out yet:** G1-1 reads none of it (every count goes through `useGuardCount` or
+  a sheet's `count`), but G1-2 does — `workSay`/`SAYS` for the card's second line (the form named, D3364 Q-D B: "Every
+  Tuesday", not the row's fixed name); `useGuardSection`, `usersOutOfSight`, `squadronsOutOfSight`, `calendarOver`,
+  `winAbove`, `trackerBehindInfo` and the bridge's `behind: 'info'` for Keep editing's "bring it into view" (D3413 142
+  A); `dirty`, `holds`, `rowRefuses`, `rowReachable` and `whatIsOpen` until G1-2's choke point is built (§16.2). The
+  reports `inputsset`, `sansset`, `everywd`, `holiday` feed only `dirty`/`holds`, but `holimport`, `qualsnew`, the
+  Users and Squadrons rows and `oilrevise` are their rows' `open()` — never removable with them. KR-5 Part B is re-read
+  again after G1-2, then after G1-4, taking out only what no G1 step reads. G1-2's brief:
+  `../briefs/2026-12-08-msq-guard-g1-2-brief.md` (a fresh Fable checks it, D3350). **Left (superseded by chat 316's
   line above where they differ):** each Leave War sheet's `count` (the seam is there,
   `state/guard.ts WarSheet.count` — every sheet of the plan §3's `lwsheet` losses, read the war's rulings first) and the
   Tracker's "Edit details" count (`tracker/role.js onTrackerFormCount` — its fields in `tracker/app/core.js`); then KR-5's
