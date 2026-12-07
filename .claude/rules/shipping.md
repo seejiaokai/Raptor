@@ -26,8 +26,8 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   (never `--auto`), release the lock (D1746).
 - Parallel chats never clash in anything and two never merge at once: each merges on his word, or by itself where the
   notes rule allows, one at a time; the later one brings `main` in first and renumbers its own clashing rulings; each
-  keeps its own branch, ports and rulings range (D78, D228, D1746). Three or four chats working at a time (an idle one
-  left open does not count), each on a different area; a chat about to start or suggest a fifth, or a second on an open area, says so to him first (D3431).
+  keeps its own branch, ports and rulings range (D78, D228, D1746). How many chats work at once is his to decide —
+  more is fine; no chat stops or flags for the count (D3431).
 
 ## The loop, change by change
 
