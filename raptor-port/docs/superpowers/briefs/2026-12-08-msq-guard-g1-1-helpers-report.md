@@ -48,3 +48,125 @@ Test names: bid window — opens at 0 / words 1 / Duration 2 / put back; till ti
 ## Found, not G1-1's job (not fixed)
 - The approved-leave test could not open the window through the full grid in the wired set-up (wired store + projected people: no `cell-dusk-2026-02-11` drawn); it renders the window directly with `leaveInputAt`. Probably a test-set-up matter (projected people's ids/months), not an app fault — not investigated.
 - None of the four sheets finished earlier (ManningSheet, ReqNameForm, ReqPanel, WarSheet) carries a `record`, though the survey's Record column names one for ManningSheet (`ruleId`) and ReqNameForm (seat).
+
+
+---
+
+# G1-1 helper B — report (chat 317)
+
+**Branch:** `claude/msq-g1-sheets-b-317` (cut from f00e5a623). **Commit:** `1ac970436`. Committed locally only, never pushed.
+**Worktree:** `C:\Users\User\projects\Raptor\.claude\worktrees\agent-a6781d477c369a8ba`. Its `raptor-port\node_modules` is a junction to the main folder's copy. Unlink it before you delete the worktree, and never delete through it.
+**Files changed:** `CounterForm.tsx`, `EventSheet.tsx`, `DayList.tsx`, `OilTracker.tsx`, `CreditForm.tsx`, `OpenDatesSheet.tsx`, and the new `g1-sheet-count-b.test.tsx` (all in `raptor-port/src/leavewar/ui/`). No other file changed: not `sheetcount.ts`, `Sheet.tsx`, either guard file, `BidPicker.tsx` or `SelectSheet.tsx`.
+
+## What each sheet counts
+
+Every box is compared with `changedBoxes(now, opened)`.
+
+- **CounterForm (`counter-form`, row 3).**
+  - Always: the name, the count kind, amber, red, and an Available row's two points.
+  - Under People: the filter's five fields (seat, catMode, cats, quals, notQuals), each one box.
+  - Under Sets / teams: the slot list's length as one box (＋ Slot and a slot's ✕); each slot's number and its five filter fields; and "Show".
+  - A slot added is compared with the defaults ＋ Slot gives it, so an untouched added slot counts 1 (the length box).
+  - "Opened" is a snapshot of the first draw's draft.
+  - **Not counted:** the other shape's picks. Save drops them too. *The builder's reading.*
+  - **Not counted:** Delete's arming. It is not a box.
+
+- **EventSheet (`event-sheet`, row 8).**
+  - The name, the preset pressed, the kind under "Other…", the one day or a range, the bar or repeat, and the dates.
+  - On grid counts only once typed (`gridTyped ? grid : ''`, against `orig.short ?? ''`). Typed and then emptied counts 0 again.
+  - **The presets view (`event-types-sheet`)** gets the SAME count: the event's draft plus the add row's name, short and kind. AddType hands its count up through `onCount` in a layout effect and resets to 0 when it unmounts.
+    - This covers your Fable addition. The event's draft stays counted while the presets show, and I chose to add the add row's boxes on top: a door there loses both. *The builder's reading.*
+    - From the Events list (`presets`), only the add row counts, because the event boxes cannot change there.
+  - **Not counted:** a preset's own name, short form and kind. They save on blur or on tap (Q-G). Tested with the kind tap.
+
+- **DayList (`daylist-sheet`, row 9).**
+  - Only the award editor: reason, given by, days, half.
+  - Compared with the values Edit… set, which are stored in a new `eOpened` state at that tap, not the `useState` defaults.
+  - Counted only while the editor is drawn (its award still listed on the day); otherwise `{ boxes: 0 }`.
+
+- **OilTracker (`oil-sheet`, rows 10 and 11) — ONE count.** The credit bar (`CreditForm`) is drawn inside the same `<Sheet>`; it is not a separate Sheet. So the tracker reports one number, the sum of:
+  - the award editor's amount, half, reason and given by, or the correction editor's amount, date and reason. Each is compared with the values stored at the tap (`eOpened`, which also records whether it is a correction);
+  - the people picked, as 1 box when any are picked (admin only);
+  - the credit bar's boxes: amount, + / −, date, reason, given by and half, handed up by a new optional `onCount` prop on CreditForm. Its "opened" is a snapshot of its first draw. Picking different people remounts the bar, which resets its boxes; that is existing behaviour.
+  - Both of its `<Sheet>`s carry the count: the grid and the settings view. In the settings view only the people picked can remain.
+  - **Not counted:** an award's date (shown, never changed); the settings chips (save at once — tested); the settings number boxes (save on blur — the survey's finding 1).
+
+- **OpenDatesSheet (`open-dates`, row 12).**
+  - Only the exact-days calendar's range, one box. It is compared with the stretch it opened on, or with nothing for a new stretch.
+  - Counted only while that calendar is drawn (for an existing stretch: while it is still open); otherwise 0.
+  - **Not counted:** a month's tap (saves at once — tested).
+  - Because there is only one box, this sheet can never reach 2.
+  - `page` stays before `count` in the tag, so `sheet-page.test.tsx`'s source pattern still holds.
+
+## Records
+
+All written in the change stream's own names, read from `state/store.ts` `lwDecompose` (l.~1518) and each sheet's save:
+
+- **The two award editors → `{ coll: 'lw.ledger', id }`.** Exact. `lwDecompose` writes `lw.ledger/${e.id}` for each ledger entry. DayList's `editAward(rec.id)` and the tracker's `updateLedgerEntry(editId)` both look the entry up by that id (`state.ledger.find(e => e.id === id)`). The tests confirm the id: `award.id` from `awardsOnDay`, the seed's `l4`, and a correction's own id.
+- **An existing counter → `{ coll: 'lw.config', id: 'all' }`.** `saveManningRule` and `saveAvailRow` write `state.requirements`, which `lwDecompose` puts in the single `lw.config/all` record.
+- **An event already on the day (not from the presets list) → `{ coll: 'lw.war', id: period.id }`.** `saveEvent` changes `w.period` (its bands and days) through `updateCurrent`, and `lwDecompose` writes `lw.war/${w.period.id}` with `value: w.period`.
+- **A stretch being changed → `{ coll: 'lw.war', id: period.id }`.** `setStretch` → `writeOpen` → `updateCurrent(w => ({ ...w, period: { ...open } }))`.
+- **No record:** a new counter, a new event, the presets alone, the credit bar, and a new stretch.
+
+**Please decide:** the last three records named are certain but coarse. `lw.config/all` holds every Leave War setting, and `lw.war/<id>` holds the whole war, so an Undo of any other settings change, or any other change to the war, would match them at G1-4. Your own `ManningSheet` count carries no record, though its save writes the same `lw.config/all`. The two disagree. Either add `lw.config/all` to Manning, or strip the coarse records here. That is your call.
+
+## Failing first
+
+- Full output: `C:\Users\User\AppData\Local\Temp\claude\s\029082674861\scratchpad\g1b-red-full.txt`.
+- Summary: `C:\Users\User\AppData\Local\Temp\claude\s\029082674861\scratchpad\g1b-red-summary.txt`.
+- On the unchanged sheets, all 19 first tests failed with the same reason: `expected [] to deeply equal [0]` (or `[1]`). No sheet reported a count, so `warSheetCounts()` was empty.
+  - Counter: a new counter; its filter fields; sets / teams; an existing counter's record; an Available row's points.
+  - Event: an empty day; preset and "Other…"; On grid; an existing event's record; the presets opened from the event; the presets from the Events list.
+  - The day list's award editor.
+  - OIL tracker: an award; a correction; the credit bar; the settings chips.
+  - Open dates: a stretch's calendar; a new stretch; a month's tap.
+- **Your Fable addition**, "an event with two boxes changed, its presets opened: still 2": I ran it with `count` taken off the presets `<Sheet>` only. It failed with `expected [] to deeply equal [2]`, and so did the two other presets tests. I then put `count` back. Output: `C:\Users\User\AppData\Local\Temp\claude\s\029082674861\scratchpad\red-presets.txt`.
+
+## Final results
+
+One file at a time (`npx vitest run <file>`), all passing:
+
+| File | Passed |
+|---|---|
+| g1-sheet-count-b (new) | 20/20 |
+| g1-sheet-count | 6/6 |
+| counterform | 15/15 |
+| availform | 17/17 |
+| nocounters | 19/19 |
+| eventsheet | 16/16 |
+| eventsheet-presets | 32/32 |
+| eventshort | 20/20 |
+| eventslist | 33/33 |
+| events | 19/19 |
+| sheet-keyboard | 8/8 |
+| sheet-page | 5/5 |
+| daylist | 23/23 |
+| oiltracker | 30/30 |
+| oilhalf | 11/11 |
+| creditdays | 23/23 |
+| creditdoor | 29/29 |
+| window | 37/37 |
+| chrome | 16/16 |
+| phonehead | 39/39 |
+
+- The new file, eventsheet, eventsheet-presets and sheet-page were run again after the last edits; all still pass.
+- Type check: `npx tsc -p tsconfig.app.json --noEmit` (the project's real check, covering all of `src`) exits 0.
+- eslint: there is no eslint config in `raptor-port`, so it was not run.
+- Not run: the full suite, any browser test, `npm run build`.
+
+## The builder's readings (not settled by his rulings)
+
+1. A counter counts only the boxes of the shape Save would write: the People filter, or the slots plus "Show".
+2. A counter's slot list is one box. An added slot is compared with ＋ Slot's own defaults. Removing slot 1 of 2 shifts slot 2 into slot 1's place, so it can count a few extra boxes.
+3. The event's presets view (opened from the event) counts the event's draft plus the add row's boxes as one count, because a door there loses both (the survey's finding 2).
+4. The add row's kind stays as last picked after a preset is added, so it keeps counting 1 until picked back to Off day.
+5. The OIL tracker counts the people picked for a credit as one box, alongside the credit bar's own boxes.
+6. A day list or exact-days editor whose award or stretch has gone from under it (deleted, or closed by a month tap) counts 0.
+7. The coarse records named above (`lw.config/all`, `lw.war/<id>`).
+
+## Looks like a fault, not G1-1's (not fixed)
+
+1. **Going from the event to its presets and back loses the add row's draft.** `types-done` / ‹ unmount AddType. A typed new-preset name is dropped without a word when you go back to the event. This is existing behaviour, not a door; I left it.
+2. **The add row's half-typed preset is not saved by the presets view's Done.** `typesBack` blurs only the focused box; the add row needs ＋ or Enter. This is existing behaviour.
+3. **The OIL tracker's ⚙ (going to settings) drops a half-typed credit bar.** CreditForm is not drawn in the settings view, so going there and back loses what was typed. The people picked are kept. This is existing behaviour.
+4. **The two findings already in the survey** (boxes that save only on blur; the presets opened from the event dropping the event's draft at a door) are still G1-2's.
