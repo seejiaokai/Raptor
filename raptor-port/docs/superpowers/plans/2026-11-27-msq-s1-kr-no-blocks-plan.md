@@ -495,6 +495,14 @@ desktop (D1626 kept; no bottom panel). The card's look: his D3365 (look A, Panel
 card in that look. The reading "a box the app fills itself is not counted" was told on the page and not contradicted.
 **Round two is next** (Q-C, Q-E, Q-F, Q-H, Q-I, Q-J, L5, W4, and the three the cards' Fable read added) — drawn first
 where a picture is needed. Q-C and Q-J stand (Q-A was not "only the big forms").
+**ROUND TWO PUT, 7 Dec 26 (chat 308), waiting on his answers:** cards 137–144 on a new page,
+https://claude.ai/artifact/3EtHvaYjrfkopBamNqhAYc (round one's page is his other account's) — 137 Q-H, 138 Q-E, 139 Q-F
+(with Give access and Squadrons), 140 ✕ and Escape, 141 the Input window's one change (A / B / C), 142 L5, 143 W4, 144
+Q-C. **Q-I and Q-J told in the fold, not asked:** pressed on the running app, the Tracker's question and this one never
+meet at "Edit details" (the tap outside asks first, his 121) — the order where both are due at one press (the Calendar
+window over the Tracker) told as the planner's reading; no Inputs tab or month loses two boxes. The facts, pictures and
+drawing: `../../mock/2026-12-07-g1-round2/` (README §Facts, SUMMARY); the cards' Fable read:
+`../briefs/2026-12-07-msq-guard-g1-round2-cards-fable.md` (its "could not check" list goes into G1-1 … G1-4's briefs).
 
 The planner's recommendation follows each; the record of D3349 gains each answer as it comes. **Round one for him:
 Q-A, Q-B, Q-B2, Q-D, Q-G; round two the rest** (Q-C and Q-J fall away if Q-A is answered "only the big forms").

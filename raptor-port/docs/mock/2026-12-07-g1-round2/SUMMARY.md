@@ -1,0 +1,16 @@
+# G1 round two — summary (7 Dec 26, build dist-g1r2 at 2d9ec13c1, Saber; README.md has the detail)
+1. F1 Q-C: two counted forms CAN be open at once — the Input window + the Calendar's "Add a holiday" (both on Inputs), and "Add a holiday" + "Add a person" (the Calendar floats across the page change); a pick of 149 closes both of either pair, silently.
+2. F1: the Input window and "Add a person" can never be open together — the Input window survives a page change and comes back over Admin as a full-screen window covering the page names; "Add a person" is lost by a page change itself.
+3. F2 Q-E: the button reads "Logout" — top bar on a desktop, the ☰ menu (ACCOUNT) on his phone; pressed with "Add a person" typed it asks nothing, reloads to sign-in, the typing gone.
+4. F3 Q-F: a Users row with two boxes changed, then another row: the first closes silently, typing dropped; "+ New squadron" (249 + an admin) then 149's row: the same.
+5. F4 Q-H: Undo cannot take back adding Bandit (greyed, D350's reason); after giving him a sign-in, Undo with his row changed closes the row with the grey note "Bandit’s row changed while it was open, so nothing was saved. Open it again."
+6. F4: the Tracker's own Undo is under "Edit details"' dark surround — a press there closes the window silently and undoes nothing; Ctrl+Z in a box does nothing.
+7. F5 Q-J: a note has no type (words + people); its words are always written (Medical, month); ticks in its people picker are lost when the picker closes; the picker covers the month arrows; the next month leaves the day open.
+8. F5: a tab (Inputs, SANS, Medical) or a month turned never closes the Input window — its typing stays.
+9. F6: Escape and Cancel (✕ where there is one) close "Add a person", a Users row, "New leave war" and "Edit details" with two boxes, asking nothing; the Input window's ✕ at ONE change asks "This input has unsaved changes. Close it and lose them?" — Discard and close · Keep editing.
+10. F7 Q-I: on a desktop the first press at the squadron button only closes "Edit details" (silently, via its surround); the pick then raises the Tracker's own "You have unsaved chart edits… Save them before switching to 149?" (Stay · Discard them · Save them) — Q-I's two never meet in one press.
+11. Pictures, card in look A (D3365, the menus' #14181D surface, #39424D edge, read back on screen): 01 Undo (desktop, "Bandit"), 02 Logout (phone in the ☰ menu, desktop), 03 another row ("Ace"), 04 "New leave war"'s ✕ (phone), 06 out of sight at 149 (phone) with results 06A (scrolled back, Initials outlined) and 06B (left where it was).
+12. Real today: 05 the Input window's ✕ card (phone, head crop); 07 the two cards side by side (crops).
+13. Where the brief differed: Undo of adding a person; "Logout" one word; no ✕ on "Add a person", a Users row or "Edit details", no Cancel on "New leave war"; Place had one choice; chart edits made by "+ Acad" (a drag only saves a position).
+14. Found while drawing: 06A must clear Admin's own pinned strip on the phone, not only the top bar, or the Initials box stays covered.
+15. No console error, page error or 4xx; nothing under src changed; run.log is written but git ignores *.log (round one's was not committed either).
