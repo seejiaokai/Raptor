@@ -108,6 +108,8 @@ so whichever merges second keeps one copy.
 - **Merge:** each part is a workflow or an always-loaded rule file — never notes-only; live only on his "merge live"
   (D1737, D1407). Pull request 917 merges first (his word, 7 Dec); this branch brings `main` in after it.
 
+- **His D3396 (7 Dec 26, "just do without astra for now"):** Part A's pull request (918) goes to his "merge live" without waiting for Astra's round-2 read of round 1's fixes, which its service's usage limit held until 8 Dec 03:45; the read stays owed ([NO-ASTRA-LIST]), runs by itself on an exported copy after the limit lifts, and any finding is fixed after the merge. Astra's round 2 is owed (D3396, spent); a finding it makes is fixed in Part B's pull request or one of its own (the agent's reading of "for now", not checked with him).
+
 ## 4. Files, and the other chats
 
 Part A: `.github/workflows/deploy.yml`, `raptor-port/scripts/held-by-runners.mjs` and its test (new), two canary tests,
