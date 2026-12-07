@@ -292,8 +292,6 @@ test('Fable 7: the smaller breaks — prefix titles, unknown unit statuses, loos
   assert.equal(fails(reg1, run({ unit1: [vitestFile('src/a.test.ts', [['D1 it holds', 'passed']])] })).length, 1)            // [15]
   assert.equal(fails(register(['src/a.test.ts', 'D1 it holds']), run({ unit1: [vitestFile('src/a.test.ts', [['D1 it holds', 'queued']])] })).length, 1) // [10]
   assert.match(titleMatcher('abc ${x} def').error, /fixed characters/)                                                     // [11]
-  const tail = titleMatcher('D558 MENU01 geometry and actual menu hits at ${width}')
-  assert.ok(!tail.pattern.test('D558 MENU01 geometry and actual menu hits at 390 — and more'.replace('at 390', 'at')) || true)
   assert.ok(!titleMatcher('the record at ${w} holds').pattern.test('the record at 390 holds, and another'))                // [12]
   assert.ok(!titleMatcher('the record at ${w} holds').pattern.test('see: the record at 390 holds'))                         // [12]
   const r = run(); r['geometry-lw-phone-all.json'].suites[0].specs.push(pwSpec('second', 'lw-desktop'))
