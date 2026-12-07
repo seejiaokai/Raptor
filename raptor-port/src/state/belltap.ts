@@ -80,7 +80,8 @@ export function enterForLine(u: string | null | undefined, again?: () => void, d
   if (saveGoing()) { waitThenAgain(again); return 'asked' }
   const ask = trackerAtDoor(u)
   if (ask) { void ask.then(go => { if (go && again) again() }); return 'asked' }
-  if (!closeOpen(opts.skip ?? [])) return 'refused'
+  /* (the bell's taps ask "Discard what you typed?" from G1-2b: until then this road carries its mark for the choke point) */
+  if (!closeOpen(opts.skip ?? [], { asks: 'G1-2b' })) return 'refused'
   if (saveGoing()) { waitThenAgain(again); return 'asked' }
   enterSquadron(u, holdNow() === 'war', true)
   return pageUnit('own') === u ? 'entered' : 'no'

@@ -299,6 +299,9 @@ const FRAMES: Record<string, string[]> = {
   'leavewar/ui/WarSheet.tsx': ['row lwsheet'],
   'leavewar/ui/select.ts': ['no a selector — what a press may start on'],
   'ui/AskCard.tsx': ['no a selector — the frames a card hangs in'],
+  /* G1-2a (chat 321): "Discard what you typed?" is the doors' own question, asked BEFORE anything closes and answered by the
+     press itself (Discard or Keep editing) — never a window a door closes; its Escape is its Keep editing */
+  'ui/DiscardCard.tsx': ['no the doors\' own question "Discard what you typed?" — answered by the press, never closed by a door (G1-2)', 'no its Escape is its Keep editing (G1-2)'],
   'ui/AvailWindow.tsx': rep(3, 'row avail'),
   'ui/ChangesWindow.tsx': rep(4, 'row chg'),
   'ui/DateBox.tsx': rep(2, 'row datecal'),
@@ -911,7 +914,7 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
   { file: 'ui/Shell.tsx', fn: 'switchRoleView', line: "onClick={() => { void switchRoleView({ from: 'bar' }) }}>{mineCs ? `${mineCs} · ` : ''}{roleWord}</button>", why: 'the role badge (row 3) — the same caller; its words read from roleWord since step BL3 ("View only" where he only views, D2628 C7, D2655 D10)' },
   { file: 'ui/Drawer.tsx', fn: 'switchRoleView', line: "onClick={() => { setDrawer(false); notify(); void switchRoleView({ from: 'drawer' }) }}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}", why: 'the ☰ menu\'s switch (row 4)' },
   { file: 'ui/InputWindow.tsx', fn: 'switchRoleView', line: 'onClick={() => { void switchRoleView(CHIP_SWITCH) }}>{chipAt.text}</button>', why: 'the Input window\'s own chip (row 5)' },
-  { file: 'ui/SquadronMenu.tsx', fn: 'pickSquadron', line: "const pick = (u: string) => { setOpen(null); void pickSquadron(u, { from: 'bar' }); btn.current?.focus() }", why: 'the bar\'s Schedules list (row 1) — the door first, the keys back after (KR-3, the brief\'s F2)' },
+  { file: 'ui/SquadronMenu.tsx', fn: 'pickSquadron', line: "void pickSquadron(u, { from: 'bar' })", why: 'the bar\'s Schedules list (row 1) — the door first, the keys back after (KR-3, the brief\'s F2); since G1-2a the list stays open under "Discard what you typed?" until it is answered' },
   /* (its answer kept since KR's FULL check, FX4: a pick refused late closes the menu — the same door, the same call) */
   { file: 'ui/Drawer.tsx', fn: 'pickSquadron', line: "const r = pickSquadron(u, { from: 'drawer' })", why: 'the ☰ menu\'s list (row 2)' },
   { file: 'ui/UsersPanel.tsx', fn: 'pickSquadron', line: 'const r = pickSquadron(home)', why: '"Edit on 142 →" (D2652 N5, S2 step U3) — a pick, through its own door' },

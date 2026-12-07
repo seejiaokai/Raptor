@@ -664,7 +664,8 @@ function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null 
   const awayToLand = !!land && !!land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE) && !pageOffered(land.primary)
   if (!takesUnit && !awayToLand) return null
   if (refuse(dir, myUnit(todayIso()), { from: 'bar' })) return saidNote() ?? UNSAID
-  if (takesUnit && !closeOpen()) return UNSAID
+  /* (row 21 never asks "Discard what you typed?" in G1-2 — the Undo's hook is G1-4's: its road named for the choke point) */
+  if (takesUnit && !closeOpen([], { asks: 'G1-4' })) return UNSAID
   return null
 }
 /** tests only — the hook, asked of a made-up step */

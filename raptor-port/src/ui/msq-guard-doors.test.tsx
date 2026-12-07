@@ -28,7 +28,7 @@ import { storageUnit } from '../tracker/storage.js'
 import { watchSaves } from '../storage/savewait'
 import { clearToast } from './toast'
 import { setCxt, setSortAll } from './board'
-import { whatIsOpen, guardWords, GUARD_ROWS, GUARD_LEADS, GUARD_ENDINGS, rowRefuses, type GuardRow } from './guard'
+import { whatIsOpen, guardWords, GUARD_ROWS, GUARD_LEADS, GUARD_ENDINGS, rowRefuses, formsAtRisk, type GuardRow } from './guard'
 import { homeOn, todayIso } from '../state/units'
 import { holdNow, warBand } from '../state/typing-hold'
 import { setReloadSeam } from './logout'
@@ -96,8 +96,15 @@ async function refusedBy(list: ListName, u: string, r: GuardRow) {
  *  no note, the work closed (its box gone from the page), nothing held. Replaces refusedBy where the refusal was for a
  *  window, a row or a form; "Not saved" still refuses (refusedBy, word for word) */
 async function throughBy(list: ListName, u: string, r: GuardRow) {
+  const atRisk = formsAtRisk().length > 0
   await LISTS[list](u)
   await settle()
+  /* RE-POINTED AT G1-2a (chat 321 — his D3349, D3364, D3413): at the bar's list a form whose count asks (one change in the
+     Input window, 141 A; a sheet read in, Q-B2; two boxes elsewhere) is asked about first, "Discard what you typed?";
+     Discard answers it and the press then goes through exactly as D2825 says, which is what this asserts. The ☰ menu's
+     list asks nothing yet (its card is not drawn — the G1-2 brief's Revision 2 point 2) */
+  expect(!!tid('discard-card'), 'the card exactly where a form is at risk at the bar\'s list').toBe(atRisk && list === 'the bar\'s list')
+  if (tid('discard-card')) await press(tid('discard-go'), 'Discard')
   expect(UNIT, 'through').toBe(u)
   expect(note(), 'no note').toBe('')
   expect(whatIsOpen(), 'nothing left open').toBeNull()

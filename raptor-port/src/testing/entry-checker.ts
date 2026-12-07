@@ -17,6 +17,8 @@
       so "not refused" proves nothing about open work: the old work must be CLOSED before the entry. A window the press
       opens AFTER the entry (a bell line's Input window, a holiday line's OIL list) is not yet open then, so it is never
       counted, and no family of windows is let off. The allow-list below stays.
+   (and since G1-2 a third, the choke point — `closing` below: the closing a door makes never drops a form whose count asks
+   without the press's Discard for it, or the named mark of a road with no card yet)
    2. NOTHING OPENS BEHIND A REFUSAL. At each refuse() that refuses the checker notes which counted rows are open (every
       row of ui/guard.ts GUARD_ROWS but the 'no' ones); at the end of that turn (a microtask) a counted row that is open
       and was not fails the test by name.
@@ -56,6 +58,8 @@ export type CheckerDeps = {
   /** the first row still open in the guard's order, the door's `skip` left out (ui/guard.ts whatIsOpen) — null when
    *  nothing is (the first check) */
   open: (skip: readonly string[]) => string | null
+  /** the rows of the forms whose count asks, the door's `skip` left out (ui/guard.ts formsAtRisk) — the third check */
+  atRisk?: (skip: readonly string[]) => string[]
 }
 export type Checker = { hooks: EntryChecker; failures: string[]; reset: () => void }
 
@@ -71,6 +75,15 @@ export function makeEntryChecker(deps: CheckerDeps): Checker {
     throw new Error(msg)
   }
   const hooks: EntryChecker = {
+    /* 3. THE CHOKE POINT (G1-2 — his D3349; the KR plan §16.2, F19, R2-4; the G1-2 brief's Fable check F4): the closing a
+       door makes never drops a form whose count asks unless the press carries his Discard for it — or the named mark of a
+       road that has no card yet ('undrawn', 'G1-2b', 'G1-4'), which the step that builds its card removes. At the entry
+       itself the forms are already closed, so this is told as the closing starts (state/guard.ts closeOpen) */
+    closing(skip, pass) {
+      if (raw || deps.rawByName?.() || pass.asks) return
+      const left = (deps.atRisk?.(skip) ?? []).filter(id => !pass.discard?.includes(id))
+      if (left.length) fail(`[entry-checker] the closing with "${[...new Set(left)].join(', ')}" at risk and no Discard carried — a press asks "Discard what you typed?" first (step 3a, his D3349), or carries the mark of a road with no card yet (G1-2's choke point)`)
+    },
     leave(door, _to, opts) {
       const mine: Leave = { door, opts }
       leave = mine
@@ -117,6 +130,7 @@ const rawByName = (): boolean => {
 export const INSTALLED: Checker = makeEntryChecker({
   openRows: countedOpen, rawByName,
   open: skip => (G ? G.whatIsOpen(skip)?.row.id ?? null : null),
+  atRisk: skip => (G ? G.formsAtRisk(skip).map(f => f.row.id) : []),
 })
 setEntryChecker(INSTALLED.hooks)
 

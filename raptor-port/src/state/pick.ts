@@ -12,7 +12,8 @@
    own back. The same question, from the top bar and the ☰ menu alike. The member-view switch is not a pick: it comes
    through state/store.ts switchRoleView, never here.
    NOTHING OPEN REFUSES IT (his D2825, step KR-3): what is open closes at the pick and anything half typed is dropped, with
-   no note; "Not saved" still refuses it (D2594). Three presses reach this door: the top bar's list, the ☰ menu's list and
+   no note; "Not saved" still refuses it (D2594). A FORM WITH TWO OR MORE BOXES CHANGED IS ASKED ABOUT FIRST (his D3349 —
+   step G1-2a): "Discard what you typed?" at the top bar's list (step 3a below). Three presses reach this door: the top bar's list, the ☰ menu's list and
    Admin → Users' "Edit on 142 →" (ui/UsersPanel.tsx editOnPress). */
 import { UNIT } from '../engine/unitview'
 import { enterSquadron, notify } from './store'
@@ -21,7 +22,7 @@ import { trkUnitNow, ownPageIfPicked, ownPageMayBe } from './perms'
 import { unitById } from './units'
 import { trackerSwitchAsk, trackerSwitchNeeds, trackerSwitchAskAtDoor, trackerStayStanding } from '../tracker/role.js'
 import { refuse, refusalAt, type GuardOpts } from './guard'
-import { saveGoing, waitForSave, dropDoorWait, closeThenEnter } from './doorwait'
+import { saveGoing, waitForSave, dropDoorWait, closeThenEnter, discardFirst } from './doorwait'
 
 /* the pick would move the Tracker off the squadron it is on — his pages leave it, or it is held there for chart work while
    his pages are elsewhere (the member view, D2395) — or bring up a squadron he only views, where the Tracker is not
@@ -90,15 +91,23 @@ export function trackerAtDoor(u: string): Promise<boolean> | null {
       Retry note, the squadron unchanged, what closed staying closed; a press meanwhile drops it, nothing said;
    8. the entry (enterPicked).
    With no save going and no question to ask the pick is synchronous, as today: UNIT has changed when this returns. */
+/* G1-2a — WHICH PRESSES OF THE PICK ASK "DISCARD WHAT YOU TYPED?" (step 3a, doorwait.ts discardFirst): the top bar's list
+   alone, the one press whose card he has seen drawn (G1-0's drawing — the G1-2 brief's Revision 2 point 2). The ☰ menu's
+   list and Admin → Users' "Edit on 142 →" carry the mark of a press not drawn yet ('undrawn'): they close a form quietly,
+   as before, until their cards are drawn and built; each is then added by giving its press no mark. */
+const pickPress = (opts: GuardOpts): GuardOpts => (opts.from === 'bar' || opts.asks ? opts : { ...opts, asks: 'undrawn' })
 export function pickSquadron(u: string, opts: GuardOpts = {}): void | Promise<void> {
   /* a press of a door drops a press still waiting for a save (the plan's reading, named for him) */
   dropDoorWait()
-  return pickFrom(u, opts)
+  return pickFrom(u, pickPress(opts))
 }
 function pickFrom(u: string, opts: GuardOpts): void | Promise<void> {
   if (u === UNIT) return
   if (refuse('pick', u, opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return pickFrom(u, opts) })
+  /* 3a — his question first; Discard → the whole order again, carrying the answer (step 5) */
+  const discard = discardFirst(opts)
+  if (discard) return discard.then(o => { if (o) return pickFrom(u, o) })
   const ask = trackerAtDoor(u)
   if (!ask) return closeThenPick(u, opts)
   return ask.then(go => { if (go) return afterAsk(u, opts) })
@@ -106,9 +115,12 @@ function pickFrom(u: string, opts: GuardOpts): void | Promise<void> {
 function afterAsk(u: string, opts: GuardOpts): void | Promise<void> {
   if (u === UNIT || refuse('pick', u, opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return afterAsk(u, opts) })
+  /* (3a again, for a form at risk the answer it carries does not name — one opened while the Tracker asked) */
+  const discard = discardFirst(opts)
+  if (discard) return discard.then(o => { if (o) return afterAsk(u, o) })
   return closeThenPick(u, opts)
 }
-/* steps 6 to 8: `opts.skip` (the rows a press leaves open) travels with the one press the whole way */
+/* steps 6 to 8: `opts` (the rows a press leaves open, the answer it carries) travels with the one press the whole way */
 function closeThenPick(u: string, opts: GuardOpts): void | Promise<void> {
-  return closeThenEnter(opts.skip, () => u === UNIT || refuse('pick', u, opts), () => enterPicked(u))
+  return closeThenEnter(opts, () => u === UNIT || refuse('pick', u, opts), () => enterPicked(u))
 }

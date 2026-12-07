@@ -32,7 +32,14 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 // eslint-disable-next-line react-doctor/no-flush-sync -- a Leave War sheet a door closes must be off the page, its unmount savers run into its own squadron's war, before the next sheet is closed and the war swaps (the plan's §5 6c): committed at once on purpose, and no View Transition runs over a sheet closing
 import { flushSync } from 'react-dom'
-import { setGuardAsk, setGuardClose, setGuardCloseOpen, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, warSheetCounts, type GuardOpts, type GuardRefusal, type FormCount } from '../state/guard'
+import { setGuardAsk, setGuardClose, setGuardCloseOpen, setDiscardAsk, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, warSheetCounts, warSheetKeyOf, type GuardOpts, type GuardRefusal, type FormCount } from '../state/guard'
+import { PEOPLE } from '../engine/people'
+import { ACCESS_REQS, REQ_PFX } from '../state/accounts'
+import { UNIT_PFX, PLACE_PFX } from '../state/units-model'
+import { placeById } from '../state/units'
+import { askDiscard, type DiscardForm } from './discard'
+import { DISCARD_NAMES } from './discard-names'
+import { lastPressed } from './lastpress'
 import { CURPAGE, SBDAY, OILDAY, ARM, RESTARM, UNPUBARM, SECDEFOFFER, OILBAR, setOilWait } from '../state/view'
 import { LGEDIT, setLgEdit } from '../state/auth'
 import { pageOffered } from '../state/perms'
@@ -99,8 +106,9 @@ export type GuardRow = {
   where: string
   /* is it open — the very predicate its window is drawn from */
   open: () => boolean
-  /* the selector of the window's own box — read by tests only (A10, the browser tests); production never decides by
-     the page's nodes */
+  /* the selector of the window's own box — read by the tests (A10, the browser tests), and since G1-2 by "Keep editing" to
+     give the caret back and bring the form into view (formEl, below); production never decides by the page's nodes
+     whether anything is open or asks */
   sel: string
   counts: GuardCounts
   /* the module flags it reads (ui/pops.ts, state/view.ts, state/auth.ts) — R1's roll-call of flags */
@@ -611,3 +619,43 @@ export const guardCloseOpen = (skip: readonly string[]): boolean => closeOpen(sk
 setGuardAsk(guardAsk)
 setGuardClose(guardCloseShown)
 setGuardCloseOpen(guardCloseOpen)
+
+/* G1-2 — STEP 3a'S QUESTION, INSTALLED INTO THE SEAM (his D3349, D3364, D3413; the KR plan §16.2): the forms a press would
+   lose whose count asks (formsAtRisk, above — the door's `skip` left out, and any form the press already answered
+   Discard for), each named for the card's second line (ui/discard-names.ts), and the control pressed (ui/lastpress.ts,
+   read as the card is raised — a press with no `from` has one too). The card is the one helper's (ui/discard.ts), which
+   counts nothing and closes nothing: the door goes on to close them at its step 6 on Discard */
+/* a form's own place on the page — the window's or row's own box (the row's `sel`; read here only to give the caret back and
+   bring the form into view, never to decide whether to ask); a Leave War sheet, its own panel */
+function formEl(f: FormAtRisk): HTMLElement | null {
+  if (typeof document === 'undefined' || !f.row.sel) return null
+  if (f.row.id === 'lwsheet') { const k = warSheetKeyOf(f.count); if (k instanceof HTMLElement) return k }
+  return document.querySelector<HTMLElement>(f.row.sel)
+}
+/* the heading the form shows on the page — a window's title (its own label), a sheet's own label, the input dialog's */
+function shownOf(el: HTMLElement | null): string | null {
+  if (!el) return null
+  return el.getAttribute('aria-label') || el.querySelector('#inpEditTitle, .win-ttl, .modal-head b, h2')?.textContent || null
+}
+/* the record the form edits, by the name a person knows it by: a man's callsign, a request's, a squadron's number, a
+   place's name */
+function recordName(r: FormCount['record']): string | null {
+  if (!r) return null
+  if (r.coll === 'people') return String((PEOPLE as any)[r.id]?.cs ?? '') || null
+  if (r.coll !== 'settings') return null
+  if (r.id.startsWith(REQ_PFX)) return ACCESS_REQS.find(q => q.id === r.id.slice(REQ_PFX.length))?.cs ?? null
+  if (r.id.startsWith(UNIT_PFX)) { const n = unitById(r.id.slice(UNIT_PFX.length))?.num; return n != null ? String(n) : null }
+  if (r.id.startsWith(PLACE_PFX)) return placeById(r.id.slice(PLACE_PFX.length))?.name ?? null
+  return null
+}
+export function discardName(f: FormAtRisk): string {
+  const namer = (DISCARD_NAMES as Record<string, ((d?: { shown?: string | null; rec?: string | null }) => string) | undefined>)[f.row.id]
+  return namer ? namer({ shown: shownOf(formEl(f)), rec: recordName(f.count.record) }) : f.row.name
+}
+setDiscardAsk((skip, answered) => {
+  const done = new Set(answered)
+  const risk = formsAtRisk(skip).filter(f => !done.has(f.row.id))
+  if (!risk.length) return null
+  const forms: DiscardForm[] = risk.map(f => ({ name: discardName(f), open: () => f.row.open(), el: () => formEl(f) }))
+  return { named: [...new Set(risk.map(f => f.row.id))], go: askDiscard({ forms, at: lastPressed() }) }
+})

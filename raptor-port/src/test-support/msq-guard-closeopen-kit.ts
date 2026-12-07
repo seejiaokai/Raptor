@@ -17,14 +17,22 @@ import { setPage } from '../state/view'
 import { setTplEdit } from '../ui/pops'
 import { trackerSwitchAskAtDoor } from '../tracker/role.js'
 import { $, app, doing, settle, answeringSaver } from './msq-guard-testkit'
+import { formsAtRisk } from '../ui/guard'
 
 /* (the set of doors converted to D2825 a test could add a door to — ui/guard.ts NO_BLOCK_DOORS, with noBlock and
    noBlockClear here — went at step KR-4: every door refuses only "Not saved" now) */
 
+/* THE PRESS'S ANSWER, AS A DOOR CARRIES IT SINCE G1-2 (his D3349; the choke point — src/testing/entry-checker.ts): a door
+   reaches its closing only once he has answered "Discard what you typed?" for every form at risk (its step 3a, before
+   the closing — ui/msq-guard-discard.test.tsx tests the question). These tests are of the closing itself, which is
+   unchanged, so their press carries that answer — re-pointed at G1-2a, chat 321, never weakened: what they assert of the
+   closing is as it was */
+const answered = (skip: readonly string[]): { discard: string[] } => ({ discard: formsAtRisk(skip).map(f => f.row.id) })
+
 /** the closing step called as a door calls it, the page settled after; its answer handed back */
 export async function closeAll(skip: readonly string[] = []): Promise<boolean> {
   let ok: boolean | null = null
-  await act(async () => { ok = closeOpen(skip) })
+  await act(async () => { ok = closeOpen(skip, answered(skip)) })
   await settle()
   return ok as unknown as boolean
 }
@@ -36,7 +44,7 @@ export async function closeAll(skip: readonly string[] = []): Promise<boolean> {
 export function krDoor(u: string, opts: GuardOpts = {}, door = 'pick'): void | Promise<void> {
   dropDoorWait()
   const tail = (): void | Promise<void> =>
-    closeThenEnter(opts.skip, () => u === UNIT || refuse(door, u, opts), () => { enterSquadron(u, holdNow() === 'war', true); notify() })
+    closeThenEnter({ ...opts, ...answered(opts.skip ?? []) }, () => u === UNIT || refuse(door, u, opts), () => { enterSquadron(u, holdNow() === 'war', true); notify() })
   const from = (): void | Promise<void> => {
     if (u === UNIT || refuse(door, u, opts)) return
     if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return from() })

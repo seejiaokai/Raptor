@@ -99,11 +99,19 @@ type Door = {
   undoStep?: boolean
 }
 const hunterWindow = async () => { await windowWithWords(ownInput()) }
+/* RE-POINTED AT G1-2a (chat 321 — his D3349, D3364, D3413): at the bar's list a form whose count asks is asked about first,
+   "Discard what you typed?" (the Input window at one change, 141 A; two boxes elsewhere). These tests are of what the door
+   does once the press goes through, so the press answers Discard where the card stands; the question itself is
+   ui/msq-guard-discard.test.tsx's. Where nothing is at risk no card comes, and the press is the plain pick */
+async function topPickDiscard(u: string) {
+  await topPick(u)
+  if (tid('discard-card')) await press(tid('discard-go'), 'Discard')
+}
 const DOORS: Record<string, Door> = {
   'the pick, by the bar\'s list': {
     prep: async () => { await app('hunter') },
     win: hunterWindow,
-    press: () => topPick('u149'),
+    press: () => topPickDiscard('u149'),
     through: () => { expect(UNIT, '149 in view').toBe('u149') },
     ending: GUARD_ENDINGS.pick('149'),
   },
@@ -373,7 +381,7 @@ describe('D1 — each family of open work, by the pick of 149: through, the work
       await app(f.who ?? 'hunter')
       const ctx = await f.open()
       const t0 = toastCount()
-      if (f.phone) await drawerPick('u149'); else await topPick('u149')
+      if (f.phone) await drawerPick('u149'); else await topPickDiscard('u149')
       expect(UNIT, 'through').toBe('u149')
       expect(whatIsOpen(), 'nothing open').toBeNull()
       noNote(t0)
@@ -873,7 +881,7 @@ describe('D8 — row 13\'s landing and its Redo (D2825)', () => {
    6): a Stay must find what was open still open. And at the switch, steps 6a and 7 as at the pick (D3, D5). Written by
    chat A297 (KR-3) and each seen failing on the code before it. */
 const DOOR9: Record<string, { press: () => Promise<void>; asks: string; went: () => boolean }> = {
-  'the pick of 149 (the bar\'s list)': { press: () => topPick('u149'), asks: 'Save them before switching to 149?', went: () => UNIT === 'u149' },
+  'the pick of 149 (the bar\'s list)': { press: () => topPickDiscard('u149'), asks: 'Save them before switching to 149?', went: () => UNIT === 'u149' },
   'the switch to the member view (the name badge)': { press: () => badge(), asks: 'Save them before switching to the member view?', went: () => !isAdmin() },
 }
 describe('D9 — the order at the pick and the switch: the Tracker\'s question before anything closes; at the switch, a box saved into its own squadron first (D2825, D2838, the KR plan §5)', () => {

@@ -197,7 +197,8 @@ function landThrough(want: string | null, kept: KeptDoor | null, home: string): 
     if (want != null) view.setPage(pageBack())
     let ok = false
     LANDING = true
-    try { ok = closeOpen(kept.opts.skip ?? []) } finally { LANDING = false }
+    /* (no card at the page door yet — G1-2b's; an Undo's landing never asks — G1-4's: each road named for the choke point) */
+    try { ok = closeOpen(kept.opts.skip ?? [], { asks: kept.opts.asks ?? 'G1-2b' }) } finally { LANDING = false }
     if (!ok) return false
     if (saveGoing()) return waitForSave().then(r => r === 'go' && landAfterAsk(want, kept, home))
   }
@@ -320,7 +321,9 @@ export function stepPage(p: string): PageGo {
   const k = pressDoor(undefined, undefined)
   if (refuse(k.door, myUnit(todayIso()), k.opts)) return 'refused'
   if (saveGoing()) { void waitForSave().then(r => { if (r === 'go') setPage(p) }); return 'asked' }
-  STEP = { ...k, page: p }
+  /* (the Undo's landing carries the mark of a road G1-4 gives its question to — the plan §16.3: the Undo's own page change
+     is never given the card; the G1-2 brief's Fable check F4) */
+  STEP = { ...k, opts: { ...k.opts, asks: 'G1-4' }, page: p }
   view.setPage(p)
   return 'went'
 }
@@ -925,9 +928,11 @@ function afterSwitchAsk(toMember: boolean, opts: GuardOpts): void | Promise<void
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return afterSwitchAsk(toMember, opts) })
   return closeThenSwitch(toMember, opts)
 }
-/* steps 6 to 8: `opts.skip` (the chip's own window) travels with the one press the whole way */
+/* steps 6 to 8: `opts.skip` (the chip's own window) travels with the one press the whole way. No press of the switch asks
+   "Discard what you typed?" yet — the name badge, the ☰ menu's switch line and the Input window's chip are not drawn for
+   him (the G1-2 brief's Revision 2 point 2): each reaches the closing with the mark of a press not drawn yet */
 function closeThenSwitch(toMember: boolean, opts: GuardOpts): void | Promise<void> {
-  return closeThenEnter(opts.skip, () => !maySwitchViewHere() || isAdmin() !== toMember || refuse(switchDoor(toMember), '', opts), enterRoleView)
+  return closeThenEnter({ ...opts, asks: opts.asks ?? 'undrawn' }, () => !maySwitchViewHere() || isAdmin() !== toMember || refuse(switchDoor(toMember), '', opts), enterRoleView)
 }
 
 /* ---- PER-WEEK SESSION STASH (the other half of the .wk selector) ----

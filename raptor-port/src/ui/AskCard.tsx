@@ -204,9 +204,12 @@ export interface AskCardProps {
   /** Escape anywhere on the page answers the card so (its safe answer), wherever the keyboard is — for a card in a sheet
    *  that leaves Escape to it (the Leave War's Sheet does while a card stands in it) */
   onEscape?: () => void
+  /** look A, "Panel" (his D3365): the menus' surface and edge — for "Discard what you typed?" alone until [QCARD-REDESIGN]
+   *  makes it every card's look (the G1-2 brief's Fable check F7) */
+  look?: 'panel'
 }
 
-export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, onKeyDown, onEscape }: AskCardProps) {
+export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, onKeyDown, onEscape, look }: AskCardProps) {
   const escRef = useRef(onEscape)
   useLayoutEffect(() => { escRef.current = onEscape })
   useEffect(() => {
@@ -291,7 +294,7 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
 
   const node = (
     /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question hanging from a control inside a window or sheet: it leaves the page behind working (D641) and moves with its control; a <dialog> would open in the top layer, cut from the control it points at */
-    <div ref={card} role="alertdialog" aria-label={label} className={`askcard ${pos ? 'ac-' + pos.side : 'ac-measure'}${portal ? ' ac-over' : ''}`} data-testid={testid}
+    <div ref={card} role="alertdialog" aria-label={label} className={`askcard ${pos ? 'ac-' + pos.side : 'ac-measure'}${portal ? ' ac-over' : ''}${look === 'panel' ? ' ac-panel' : ''}`} data-testid={testid}
       onKeyDown={onKeyDown} onFocus={() => { hadFocus.current = true }}
       style={pos ? { left: pos.left, top: pos.top, ['--ac-px' as any]: pos.px + 'px' } : undefined}>
       <span className="askcard-q">{question}</span>

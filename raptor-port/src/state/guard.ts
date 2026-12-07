@@ -15,7 +15,20 @@
 /* where the control pressed stands (so the note can stand by it), the rows a door leaves out (the window it was pressed
    in — §4.1's two uses), and the bell line pressed. One door's opts travel with its press the whole way: to the bell's
    entry, the page door, the landing's second ask and the checker (§4.5, §3.4). */
-export type GuardOpts = { from?: 'bar' | 'drawer' | 'board'; skip?: string[]; line?: string }
+export type GuardOpts = {
+  from?: 'bar' | 'drawer' | 'board'; skip?: string[]; line?: string
+  /* G1-2 (his D3349 — the KR plan §16.2): the forms (their rows' ids) he answered "Discard" for at this press, carried with
+     it the whole way, never a module flag of one turn; good until the press ends. Step 5 asks again only for a counted
+     form it does not name (R2-1) */
+  discard?: string[]
+  /* A ROAD THAT REACHES THE CLOSING WITH NO CARD YET, NAMED (the G1-2 brief's Fable check F4): the step that will give it
+     the question — 'undrawn' (a press whose card is not drawn for him yet: the ☰ menu's row and switch line, "Edit on 142 →",
+     the name badge, the Input window's chip — the brief's Revision 2 point 2), 'G1-2b' (the bell's taps, the page door, the
+     OIL list's card), 'G1-4' (the Undo's row 21 and its page landing). The choke point lets exactly these through; each step
+     removes its own mark */
+  asks?: DiscardMark
+}
+export type DiscardMark = 'undrawn' | 'G1-2b' | 'G1-4'
 /* what refuses: the kind of thing open, the row's id and the page the thing is drawn on ('any' for one drawn over every
    page). Since his D2825 (step KR) the one kind is a change not saved (D2594); the window and the row being edited,
    which refused before, went from here in KR-5. The note (ui/guardnote.ts) reads `id` to find its row and hands `reason`
@@ -44,6 +57,9 @@ let closer: (() => void) | null = null
    change his press causes through state/store.ts maybeReenter (`byPick` false — the Undo of row 21 is the one known) is
    invisible to it; the roll-call's R5 (a), §4.1's table and the walk hold that family. */
 export type EntryChecker = {
+  /** the closing starts (closeOpen, below): what it leaves out, and the answer or the mark the press carries — the choke
+   *  point (G1-2, F4): a form whose count asks, open with neither, fails the test */
+  closing?: (skip: readonly string[], pass: ClosePass) => void
   leave: (door: string, to: string, opts: GuardOpts) => void
   refused: (door: string, to: string, opts: GuardOpts, r: GuardRefusal) => void
   entry: (what: 'enter' | 'switch', to: string) => void
@@ -92,7 +108,33 @@ export function closeShown(): void { closer?.() }
    no caller in the app any more — it stays until G1-1 is built (KR-5 Part B). */
 let closerAll: ((skip: readonly string[]) => boolean) | null = null
 export function setGuardCloseOpen(fn: ((skip: readonly string[]) => boolean) | null): void { closerAll = fn }
-export function closeOpen(skip: readonly string[] = []): boolean { return closerAll ? closerAll(skip) : true }
+/* WHAT A PRESS CARRIES INTO THE CLOSING (G1-2 — the choke point, F19, R2-4, the brief's Fable check F4): the forms he answered
+   Discard for, or the mark of a road with no card yet. The closing itself never reads it — it closes what is open, as
+   before; the test set-ups' checker is told it as the closing starts and fails a test where a form whose count asks is
+   open and neither names it. In the app no checker is installed, so nothing here changes what the app does */
+export type ClosePass = { discard?: readonly string[]; asks?: DiscardMark }
+export function closeOpen(skip: readonly string[] = [], pass: ClosePass = {}): boolean {
+  installed.checker?.closing?.(skip, pass)
+  return closerAll ? closerAll(skip) : true
+}
+/** what a press's opts carry into the closing */
+export const passOf = (opts: GuardOpts): ClosePass => ({ ...(opts.discard ? { discard: opts.discard } : {}), ...(opts.asks ? { asks: opts.asks } : {}) })
+
+/* G1-2 — "DISCARD WHAT YOU TYPED?" ASKED AT THE DOOR (his D3349, D3364, D3413; the KR plan §16.2 step 3a): the doors live in
+   state/ and the card in ui/, so ui/guard.ts installs here how the question is asked (the forms at risk counted, the card
+   raised by the control pressed) and a door asks through it, as it asks the guard's refusal. With nothing installed
+   nothing is ever at risk. The answer: null — no form at risk (the press goes on at once); else the rows it was asked
+   about and a promise, true for Discard */
+export type DiscardAsked = { named: string[]; go: Promise<boolean> }
+type DiscardAskFn = (skip: readonly string[], answered: readonly string[]) => DiscardAsked | null
+let discardAsk: DiscardAskFn | null = null
+export function setDiscardAsk(fn: DiscardAskFn | null): void { discardAsk = fn }
+/** step 3a: asks "Discard what you typed?" where a form the press would lose holds enough — never for a form the press
+ *  already answered (`opts.discard`), never on a road that carries a mark (`opts.asks`) */
+export function askDiscardAt(opts: GuardOpts): DiscardAsked | null {
+  if (opts.asks || !discardAsk) return null
+  return discardAsk(opts.skip ?? [], opts.discard ?? [])
+}
 /* tests only (§3.4): the checker that runs under every test — installed by the test set-ups (step K7) */
 export function setEntryChecker(c: EntryChecker | null): void { installed.checker = c }
 /** an entry by press or the role switch is about to go through: the checker's first check (a no-op in the app) */
@@ -130,6 +172,10 @@ export const warShowOpen = (): boolean => sheetsNow().some(s => s.showOnly)
 /** each open Leave War sheet's count, one entry a sheet that reports one (G1-1) */
 export const warSheetCounts = (): FormCount[] =>
   sheetsNow().flatMap(s => { try { const c = s.count?.(); return c ? [c] : [] } catch { return [] } })
+/** the open sheet whose count is this very one — its own panel (`key`), for the card's second line and "Keep editing"
+ *  (G1-2: ui/guard.ts) */
+export const warSheetKeyOf = (c: FormCount): object | undefined =>
+  sheetsNow().find(s => { try { return s.count?.() === c } catch { return false } })?.key
 /** closes every show-only Leave War sheet by its own closer, the unmarked ones left as they are */
 export function closeWarShown(): void { for (const s of [...sheetsNow()]) if (s.showOnly) s.close() }
 /* EVERY OPEN SHEET OF THE WAR CLOSED, IN A LOOP (step KR — his D2825; the plan docs/superpowers/plans/
