@@ -58,7 +58,7 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   walk's folder) names that folder and tells the helper to run `node raptor-port/scripts/lean-copy.mjs get <folder>`
   first — seconds, no download: git skips a picture re-written there without a word, and the commit guard then stops
   the commit. To only look at one, the main folder holds its own version — for this branch's own walks, fetch. A new
-  walk's pictures go in a new folder, which saves and commits as usual.
+  walk's pictures are never saved into the project (his D3374): the brief names the walk's picture folder on D (§5).
 - **Each helper gets its own scratch sub-folder, its own output folder and a file prefix of its own** (`<job>-a-*`) for
   every file it writes — scripts, helpers, scratch output — and writes nothing outside them (8 Nov 26: two walkers named
   a helper file alike, and one overwrote the other's mid-run).
@@ -222,6 +222,16 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 
 ## 5. Pictures
 
+- **Where a walk's pictures go (his D3374, 6 Dec 26; [WALK-PICS-TO-D]).** A walk still takes every picture it needs —
+  a walk with no picture did not happen, and a phone tap still gets its own — but none is saved into the project. They
+  are written to the chat's folder on D, `D:/raptor-work/<chat>/walks/<date>-<job>/` (a helper's under it, by its
+  prefix), handed to the script as its picture-folder setting (§1). They stay there until two weeks after the job is
+  merged live, then go with the weekly sweep; a chat deleting its copies never deletes them (D3373). The project keeps
+  for good only the few that decided something — a fault, a fix's proof, what he approved: the host copies each into
+  `raptor-port/docs/handpass/kept/<date>-<job>/` and the evidence sheet links that copy. `.gitignore` leaves any
+  picture written under `docs/img/handpass/` out, and the document check fails one forced in (`git add -f`): take it
+  out with `git rm --cached` (it stays on disk). The drawing check's own folders (`drawcheck`, `drawcheck-records`)
+  are saved as before; a mock-up for his look goes under `docs/mock/`, never a walk folder.
 - **A step leaves on screen what it asserted.** Its picture is taken after the step's function returns: close a dialog
   at the START of the next step, not inside this one, or the picture shows the plain page. Whoever cites a picture
   opens it.
@@ -230,14 +240,16 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 - **A framed picture brings its subject into view first.** The shared `pic(…, { around })` clamps a box that is off the
   screen to the screen's edge and pictures the top bar, while the step's measure, read from the element, passes
   (15 Oct 26). Until the helper refuses it, scroll the subject into view before framing it.
-- **A script writes only under its own checkout**, every path resolved from the script itself (`import.meta.url`) —
-  never an absolute path into a worktree: worktree folders are reused by other chats. Its logs and scratch files go to
+- **A script writes only under its own checkout, or its pictures to the walk's folder on D** (the first bullet), every
+  other path resolved from the script itself (`import.meta.url`) — never an absolute path into a worktree: worktree
+  folders are reused by other chats. Its logs and scratch files go to
   the session's scratchpad or a folder under the checkout, never a fixed name in the shell's `$TEMP`, which is one
   folder for every chat on the PC (16 Oct 26: a run's `$TEMP/after.txt` held another chat's list).
 - **Nothing a walk keeps goes under `raptor-port/test-results/`** — not a script, a picture or a record: every Playwright
   run empties that folder before it starts. On 8 Nov 26 a browser-test run deleted a reviewer's whole evidence folder
   (its pixel records and side-by-side pictures) and the host's two re-walk scripts, written there an hour before. A
-  script goes in `scripts/handpass/`, its evidence in the job's `docs/img/handpass/` folder or the scratchpad.
+  script goes in `scripts/handpass/`, its pictures in the walk's folder on D (the first bullet), its other records in the job's `docs/img/handpass/`
+  folder or the scratchpad.
 - **On a phone, a tap gets a picture right after it (owner D1281):** within about 100 ms of the lift, the pointer left
   where it pressed, besides the settled picture — an iPhone keeps the tapped thing "hovered", the test browser does
   not, and a fault that lives in that state is otherwise never pictured (the bug-check order §7.10).

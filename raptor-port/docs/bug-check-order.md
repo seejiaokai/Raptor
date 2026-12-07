@@ -1308,7 +1308,10 @@ and a seventh kind left out as doubtful, in `docs/superpowers/briefs/2026-11-10-
 ## 9. The evidence, and the owner's sixty-second check
 
 One file per build, mostly tables, plus a folder of pictures, written DURING the walk:
-`docs/handpass/<date>-<feature>.md`, pictures in `docs/img/handpass/<date>-<feature>/`. Lay down every section
+`docs/handpass/<date>-<feature>.md`, pictures in the chat's folder on D, `D:/raptor-work/<chat>/walks/<date>-<feature>/`,
+never in the project (his D3374): kept there until two weeks after the job is merged live; the few that decided
+something — a fault, a fix's proof, what he approved — copied to `docs/handpass/kept/<date>-<feature>/`, which the sheet
+links (`docs/walk-scripts.md` §5). Lay down every section
 below as an empty heading when the sheet is created, with the roll-call table drawn — one row per surface — so a
 row nobody walked shows as a blank during the walk, not at the close. Before the sheet goes to a reader, every
 test or file that a "proved by" cell names is checked to exist: a plan's "proved by" is a promise, the sheet's

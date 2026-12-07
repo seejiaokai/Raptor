@@ -1198,6 +1198,25 @@ reads('…and a check read loads in turn what its paths: name (the plan\'s layer
 })
 reads('follow stops on a cycle', () => READS.follow(['x'], [{ f: 'p', globs: ['x', 'q'] }, { f: 'q', globs: ['p'] }], []).map(x => x.f).join() === 'p,q' ? '' : 'it did not stop once each had loaded')
 
+/* WALK PICTURES STAY OUT OF THE PROJECT (his D3374, [WALK-PICS-TO-D], 7 Dec 26): a picture forced in after the change
+   fails; one from a commit made before it (no rule in that commit's .gitignore), the drawing check's records, a picture
+   taken out again and one saved beside the evidence sheet all pass. */
+const PIC_RULE = '# walk pictures\nraptor-port/docs/img/handpass/**/*.png\n!raptor-port/docs/img/handpass/**/drawcheck/**\n'
+const walkPic = (c, path, { rule = true, force = true, commit = true } = {}) => {
+  if (rule) c.write('.gitignore', PIC_RULE)
+  c.write(path, 'not really a picture')
+  c.git('add', '-A'); if (force) c.git('add', '-f', '--', path)
+  if (commit) c.git('commit', '-q', '-m', 'a walk')
+}
+const SAID = 'walk picture(s) saved into the project'
+scenario('a walk picture forced into the project after the change', true, c => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png'), { mustSay: SAID })
+scenario('a walk picture forced in and only staged', true, c => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-07-x/s1.PNG', { commit: false }), { mustSay: SAID })
+scenario('a walk picture saved by a commit from before the change', false, c => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-01-x/s1.png', { rule: false }))
+scenario('a walk picture left to the ignore rule (git add -A skips it)', false, c => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png', { force: false }))
+scenario("the drawing check's record picture", false, c => walkPic(c, 'raptor-port/docs/img/handpass/drawcheck/slug/a.png'))
+scenario('a picture kept beside the evidence sheet', false, c => walkPic(c, 'raptor-port/docs/handpass/kept/2026-12-07-x/s1.png'))
+scenario('a walk picture forced in, then taken out with rm --cached', false, c => { walkPic(c, 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png'); c.git('rm', '-q', '--cached', '--', 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png'); c.git('commit', '-q', '-m', 'taken out') })
+
 /* THE STOP HOOK (A8) — needs bash; skipped, and said so, where there is none. */
 const HOOK = join(HERE, '..', '..', '.claude', 'hooks', 'backlog-guard.sh')
 const bash = spawnSync('bash', ['--version'], { encoding: 'utf8' }).status === 0

@@ -8,7 +8,8 @@
  * back in seconds with no download. The main folder is never touched.
  *
  * How: a git sparse checkout that leaves out the picture files of each walk folder the copy's commit HOLDS, by name —
- * so a new walk's folder is inside the copy and its pictures commit with no step. A picture written INTO an old walk's
+ * so a new folder there is inside the copy (since his D3374, 7 Dec 26, a new walk's pictures are not saved into the
+ * project at all: `.gitignore` leaves them out and the document check fails one forced in). A picture written INTO an old walk's
  * folder is not: a new one is refused by `git add` aloud, but one written over a picture the commit holds is skipped
  * by `git add -A` without a word (found by the three reads, 22 Nov 26). The commit guard (`pre-commit`, put in place
  * by `install`) stops that commit and names the fetch to run; it also stops a commit when it cannot check. No copy is
@@ -208,7 +209,7 @@ export function note(main, result = 'slimmed') {
     `This working copy leaves out the old walk pictures (${PICS}/), his D2290 and D2292; none is deleted, and every other file there stays.`,
     `To work with one walk's pictures here, fetch its folder, from the project's top folder: node ${SCRIPT} get <walk folder> (seconds, no download).`,
     `To only look at one, open it in the main folder (${join(main, PICS).replace(/\\/g, '/')}/) — that is the main folder's own version; for a walk of this branch's own, fetch it.`,
-    `A new walk's pictures save and commit as usual in a NEW folder. Writing into an OLD walk's folder (a re-walk, a re-drawn picture): fetch that folder first — git skips a re-written picture there without a word, and the commit guard then stops the commit.`,
+    `A new walk's pictures are not saved into the project (his D3374): they go to the chat's folder on D, D:/raptor-work/<chat>/walks/<date>-<job>/, and the few that decided something are copied to raptor-port/docs/handpass/kept/<date>-<job>/ (raptor-port/docs/walk-scripts.md §5). A picture re-drawn in an OLD walk's folder (a test that re-draws one): fetch that folder first — git skips a re-written picture there without a word, and the commit guard then stops the commit.`,
   ]
   if (result.startsWith('still slimming')) lines.unshift(`It is still being slimmed, or a slim stopped part-way: wait until \`node ${SCRIPT} status\` says lean before using git here; if it says git is busy and no git is running, run \`node ${SCRIPT} full\`.`)
   if (result.startsWith('may be half-done')) lines.unshift(`Slimming this copy stopped part-way (${result.slice(17)}): run \`node ${SCRIPT} full\` before using git here.`)

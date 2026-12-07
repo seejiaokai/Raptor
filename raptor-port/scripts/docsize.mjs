@@ -1348,6 +1348,44 @@ if (process.argv.includes('--marks')) {
   process.exit(0)
 }
 
+/* WALK PICTURES STAY OUT OF THE PROJECT (his D3374, [WALK-PICS-TO-D], 7 Dec 26). A walk still takes its pictures, but
+   they stay in the chat's folder on D (`D:/raptor-work/<chat>/walks/`); the project keeps the approved drawings, the
+   drawing check's record folders and, per job, the few pictures that decided something, beside the evidence sheet
+   (`raptor-port/docs/handpass/kept/`). `.gitignore` leaves new walk pictures out, so this fails only a picture forced in
+   (`git add -f`) — the backstop the talon plan's step 0.4 asks for: one walk committed puts the gigabytes back.
+   The change dates itself: a commit counts only if its own `.gitignore` carries the walk-pictures line, so a branch's
+   commits from before this change (the multi-squadron batch's walks) pass, and a commit made after it — on any branch
+   that has brought it in — does not. The cure is `git rm --cached`, leaving the picture on disk: the fail is measured on
+   what the branch ADDS at its tip, so a picture taken out again passes. */
+const WALK_DIR = 'raptor-port/docs/img/handpass/'
+const WALK_RULE ='raptor-port/docs/img/handpass/**/*.png' // the .gitignore line that marks the change
+const isWalkPic = p => p.startsWith(WALK_DIR) && /\.(png|jpe?g|webp|gif|mp4|webm)$/i.test(p) && !/\/(drawcheck|drawcheck-records)\//.test(p)
+const unquote = p => p.startsWith('"') && p.endsWith('"') ? p.slice(1, -1).replace(/\\(.)/g, '$1') : p
+const ignoresWalkPics = text => splitLines(text || '').some(l => l.trim() === WALK_RULE)
+function walkPictures() {
+  if (!BASE) return []
+  const lines = s => (s || '').split('\n').map(l => unquote(l.trim())).filter(isWalkPic)
+  // what the branch adds at its tip, and what is staged on top of it
+  const atTip = lines(tryGit('diff', '--name-only', '--no-renames', '--diff-filter=A', BASE, 'HEAD', '--', WALK_DIR))
+  const staged = ignoresWalkPics(readNow('.gitignore')) ? lines(tryGit('diff', '--cached', '--name-only', '--no-renames', '--diff-filter=A', '--', WALK_DIR)) : []
+  if (!atTip.length && !staged.length) return []
+  // the commit that added each picture at the tip, newest first: its own .gitignore decides whether the rule held there
+  const addedBy = new Map()
+  let commit = null
+  for (const l of (tryGit('log', '--no-merges', '--no-renames', '--diff-filter=A', '--name-only', '--format=@@%H', `${BASE}..HEAD`, '--', WALK_DIR) || '').split('\n')) {
+    if (l.startsWith('@@')) { commit = l.slice(2).trim(); continue }
+    const p = unquote(l.trim())
+    if (commit && isWalkPic(p) && !addedBy.has(p)) addedBy.set(p, commit)
+  }
+  const ruled = new Map()
+  const underRule = c => { if (!ruled.has(c)) ruled.set(c, ignoresWalkPics(tryGit('show', `${c}:.gitignore`))); return ruled.get(c) }
+  const bad = [...new Set([...atTip.filter(p => addedBy.has(p) && underRule(addedBy.get(p))), ...staged])]
+  if (!bad.length) return []
+  return [`${bad.length} walk picture(s) saved into the project (his D3374): ${bad.slice(0, 5).join(', ')}${bad.length > 5 ? ` … and ${bad.length - 5} more` : ''}. ` +
+    `A walk's pictures stay in D:/raptor-work/<chat>/walks/; the few that decided something are copied to raptor-port/docs/handpass/kept/<date>-<job>/. ` +
+    `Take these out with git rm --cached -- <the files> (they stay on disk) and commit again — raptor-port/docs/walk-scripts.md §5.`]
+}
+
 /* ---------- run ---------- */
 const allow = allowances()
 const paths = changedPaths()
@@ -1361,7 +1399,7 @@ const st = structure()
 /* The readings (his D2567, D2610 — readings.mjs): a tag with no open mark, and a comment this branch adds that speaks
    of a reading untagged. Run with the inventory, so the Stop hook and GitHub's run both enforce it. */
 const rd = readingsCheck({ repo: REPO, base: BASE })
-let failures = [...inv.fails.map(f => `inventory: ${f}`), ...hm.fails.map(f => `homes: ${f}`), ...rulings(allow).map(f => `rulings: ${f}`), ...st.fails.map(f => `structure: ${f}`), ...rd.fails.map(f => `readings: ${f}`)]
+let failures = [...inv.fails.map(f => `inventory: ${f}`), ...hm.fails.map(f => `homes: ${f}`), ...rulings(allow).map(f => `rulings: ${f}`), ...st.fails.map(f => `structure: ${f}`), ...rd.fails.map(f => `readings: ${f}`), ...walkPictures().map(f => `pictures: ${f}`)]
 for (const w of [...inv.warns, ...st.warns]) console.log(`  note: ${w}`)
 /* the look-only choices this change keeps off the pages (D3241, D3243), named for whoever reads the change: the check
    cannot tell a look from a rule, so the sorting is read by a person */

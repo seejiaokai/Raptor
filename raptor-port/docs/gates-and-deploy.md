@@ -764,8 +764,12 @@ and ride along with the next real change or the merge; the merge itself earns on
 chat leaves out the picture files under `raptor-port/docs/img/handpass/` — 8.0 GB of the project's 8.6 GB on 22 Nov 26
 — by a git sparse checkout; every other file there (results, notes, scripts, and the drawing check's record folders
 whole) stays. A real copy measured 929 MB against 8.3 GB. The main folder is never touched. It leaves out the pictures
-of each walk folder the copy's commit holds, by name, so a new walk's folder is inside the copy and its pictures commit
-with no step. **A picture written into an OLD walk's folder is the trap** (found by all three reads, 22 Nov 26): a new
+of each walk folder the copy's commit holds, by name, so a new folder there is inside the copy. **Since his D3374
+(7 Dec 26) a new walk's pictures are not saved into the project at all:** they go to the chat's folder on D
+(`docs/walk-scripts.md` §5); `.gitignore` leaves any new picture under the pictures folder out (the drawing check's
+folders kept), and the document check fails one forced in with `git add -f` — it counts only a commit whose own
+`.gitignore` carries the rule, so older branches' walks pass. This section is about the OLD pictures, until the talon
+switch takes them out of the history ([GITHUB-SHRINK]). **A picture written into an OLD walk's folder is the trap** (found by all three reads, 22 Nov 26): a new
 one is refused by `git add` aloud, but one written over a picture the commit holds is skipped by `git add -A`, `add .`
 and `commit -a` without a word — so git's `pre-commit` hook (put in place by `install`) stops such a commit and names
 the command, `… lean-copy.mjs get <folder>` (seconds — the copy shares the main folder's store, and fetching keeps the
