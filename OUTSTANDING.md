@@ -406,6 +406,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - **When:** with the day window's build (D3027) — the agent's reading, told to him.
 
 ### [LW-LEAVE-KINDS] New kinds of leave across the whole app (his D3200, D3201, D3202; filed 4 Dec 26, chat 246) — OPEN
+- Round 12 answered 8 Dec 26, "All as recommended" (chat 315): the "?" card a chart (D3418); the build's words as drawn in `raptor-port/docs/mock/2026-12-04-leave-types/words-r12.json` — look only, a test to hold each at the build (D3419); an Other leave keeps its name when its days change (D3424); the every-day kind charged first on a weekend half (D3425); a member may rename his pending Other leave after bidding closes (D3426). The plan's §8 is all answered.
 - His ask: marriage, maternity, shared parental, no-pay maternity and adoption leave added as kinds of leave everywhere a leave shows — the Leave War's windows, grid, Legend and Balances, the Inputs page and its window, the schedule — each with a short code that clashes with no code the app uses; FCL, CL and PL stay (D3201).
 - Balances on trust (D3200): the app need not track the new kinds' balances; an admin may still type one and have it tracked, and sees each person's days taken. Open with him: whether the five built kinds (CCL, FCL, PL, EL, CL) follow the same rule, and what an untracked kind shows where an untyped balance reads "Not typed" in amber today (D2746).
 - The official policy's figures he sent for context are not copied into the project.

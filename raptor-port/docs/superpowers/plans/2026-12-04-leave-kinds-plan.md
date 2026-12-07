@@ -245,7 +245,7 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
      read by the charging and by nothing else; the Legend's section reads the same flag for its groups.
    - A day mixing kinds is charged kind by kind: AM CCL and PM EL on a Saturday charges EL 0.5 and CCL nothing. A half day
      of an every-day kind on a Saturday is 0.5 (D3207's reading, told to him).
-   - Where two leaves share one half, today's rule stands: the half is charged once, to the leave covering more of it. If
+   - **Changed 8 Dec 26 by his D3425 (§8 Q9 A): on a weekend or holiday half, an every-day kind is charged first, each half still counted once; the old point below is replaced.** Where two leaves share one half, today's rule stands: the half is charged once, to the leave covering more of it. If
      that leave is a working-days kind on a Saturday, the half costs nothing though an every-day kind sits beside it. Rare
      (two leaves in one half); kept, pinned by a test, and named in the evidence sheet.
    - An every-day kind never asks whether the day is a holiday, so a date no period covers, another squadron's holiday
@@ -469,7 +469,7 @@ the unlock of one person and the padlock on every row as drawn (D3264); round 9 
   reading D3200 and D3206 would otherwise settle.)
 - **Q3 — answered A, 7 Dec 26 (D3415): five more columns after CL, desktop and phone alike, the phone's pinch fitting the whole row.** **Q3 — The Balances page with six more columns.** Drawn on his iPhone and a desktop before building (D1625): today's
   "Other leave" group widens from 5 to 11 (10 if Q2 is "no"). Recommendation drawn with it.
-- **Q4 — The words of §6**, drawn, in one round.
+- **Q4 — answered 8 Dec 26 (round 12, "All as recommended", chat 315): the "?" card a chart, one Stand by column (his idea, card C1 A — D3418, narrowing D3209); the other words as drawn, `raptor-port/docs/mock/2026-12-04-leave-types/words-r12.json` (D3419, look only).** **Q4 — The words of §6**, drawn, in one round.
 
 **Added by Fable's revision (each his to answer; none is decided in §4):**
 
@@ -480,7 +480,7 @@ the unlock of one person and the padlock on every row as drawn (D3264); round 9 
   pick places nothing and puts the keys in the name box; Enter (the phone keyboard's Done) or a small "Place" button at
   the box's right places it; closing the window first places nothing. The same on a swap by the second tap (D2897) and
   in the drag window. Drawn on his iPhone and a desktop first (D1625).
-- **Q6 — Does an Other leave keep its name when its days are changed?** His D3037 says any change to a leave removes its
+- **Q6 — answered A, 8 Dec 26 (D3424): the name stays; remarks and Document go.** **Q6 — Does an Other leave keep its name when its days are changed?** His D3037 says any change to a leave removes its
   remarks and Document. The name is typed in a box of its own and is the leave's title (D3227), so whether it goes too is
   a reading. Example: Ranger's "Study leave", Mon to Wed, is shortened to Mon and Tue. Recommendation: the name stays
   (without it the leave could not be saved at all), the remarks and Document go as for every leave; a change to another
@@ -500,7 +500,7 @@ the unlock of one person and the padlock on every row as drawn (D3264); round 9 
 
 **Added from the red team (§10b; each his to answer):**
 
-- **Q9 — An every-day leave beside a free working-days leave on a weekend.** When it happens: rarely, two leaves on one
+- **Q9 — answered A, 8 Dec 26 (D3425): the every-day kind is charged first on a weekend half.** **Q9 — An every-day leave beside a free working-days leave on a weekend.** When it happens: rarely, two leaves on one
   Saturday. Example: Ranger has CCL 08:00–11:00 and EL 11:00–12:00 on Sat 12 Dec. Alone the EL counts half a day; with the
   CCL beside it, today's one-payer-per-half rule lets the longer CCL take the morning and the weekend rule then frees it,
   so the EL counts nothing. Recommendation: the EL still counts its half (every-day kinds are weighed first for a weekend
@@ -512,7 +512,7 @@ the unlock of one person and the padlock on every row as drawn (D3264); round 9 
   **Part answered by E1 A (D3264, 7 Dec 26):** a figure he locked only an admin changes or clears; one he typed and has
   not locked he may change or clear while unlocked. Q10's own example, a figure an admin typed: **answered by E4 A (D3267, 7 Dec
   26)** — locked for him at once; he never clears it.
-- **Q11 — May a member rename his pending Other leave after bidding has closed?** Example: Ranger's Other leave "Study
+- **Q11 — answered A, 8 Dec 26 (D3426): yes, as he may change its remarks.** **Q11 — May a member rename his pending Other leave after bidding has closed?** Example: Ranger's Other leave "Study
   leave" is pending, bidding closed; he wants "Exam leave". Recommendation: yes, as he may change its remarks then — the
   name is words, not days; an admin sees the change in the history. (Opus F1.7.)
 
