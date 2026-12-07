@@ -351,7 +351,9 @@ The model: Fable, high (his rule for a risky one-off). Record his go as a ruling
 - [ ] 0.3 **The pinned secrets scanner for Windows is on the PC — required before rehearsal 2 and before the day;
   there is no other route** (round 2, row 7): gitleaks 8.30.1, the version `secrets-scan.yml` pins, downloaded **on
   his word** (a download is his to allow; he is told the file's name, its source — the tool's own release page on
-  GitHub — and its size) and checked against its published checksum. Step 3.8 needs it, and nothing — not `main`,
+  GitHub — and its size) and checked against its published checksum — **his yes given 7 Dec 26 (D3420)**, for
+  `gitleaks_8.30.1_windows_x64.zip`, 8.4 MB — downloaded the same day with the release's checksum list into
+  `D:/raptor-work/keep/talon/gitleaks/`, its SHA-256 matching the published one; not yet unpacked. Step 3.8 needs it, and nothing — not `main`,
   not any branch — becomes public before 3.8 has passed on the exact history that will be pushed. If he would
   rather not have it on the PC, the job waits and he is told why.
 - [ ] 0.4 **The reads — three rounds done, the cap reached** (D3376, how-we-work §Models and readers): round 1 on
@@ -1526,3 +1528,25 @@ of round 3 asked for the same) — a read of four scripts, not a fourth round.
 
 **Next:** rehearsal 2 runs the final scripts on a copy (the local secrets scanner needs his yes first); nothing
 reaches GitHub before it passes and he says go; the switch after 826 is merged live.
+
+## The read of the scripts, 7 Dec 26 — step 0.4, of Revision 4 (chat 306)
+
+One fresh, blind Opus read of appendices A–D (the host's call, step 0.4), its report
+`…/briefs/2026-12-07-talon-plan-read-r5-scripts-opus.md`, its work files `D:/raptor-work/303/talon-r5-opus/`. It
+confirmed the copies on D byte-identical to the appendices; reproduced 8,358 kept, 92,828 dropped on backup 1's `main`;
+ran A, then B, then C on a small made-up project with awkward names (a space, `✕`, `é`, `#`, a comma folder, a rename,
+a signed commit, a merge) — all passed, and C failed the unfiltered copy as it must; sampled 20 dropped (all plain walk
+pictures) and 20 kept (all justified). **Verdict: not yet fit for rehearsal 2. Not yet folded in.** The scanner is on
+the PC (step 0.3, his D3420).
+
+| # | Finding | Host's check | Disposition |
+|---|---|---|---|
+| 1 | A drops pictures an evidence sheet names as deciding: it looks only under the exact folder a sheet names, not the whole walk it sits in, and its name pattern cannot read a space or `#` — 90 on `main` (6 MB), 196 with the branches (18 MB); e.g. `2026-10-31-week-drag-edge-pan.md` row W1 names `rewalk/w1-one-day.png`; the 2026-10-11 group-input sheet's "Pictures opened by the host: `Edit Schedule-phone-lit1.png` …" (four) | Confirmed: `week-drag-edge-pan/rewalk/w1-one-day.png` is on backup 1's `main` and on neither of Revision 4's keep lists | **Blocker.** The report's two lines for A; then no picture lost, 90 / 196 more kept |
+| 2 | Step 3.4's "byte-identical `keep-main.tsv`" fails on the true new history: five `talon/names` pictures gain a reason once same-named walk pictures are gone | Read | Should-fix: compare the id and path columns only (`cut -f1,2`) |
+| 3 | Step 1.2's branch list comes from backup 1, which keeps branches deleted on GitHub; such a branch, unmerged, is listed, then deleted from the mirror at 2.2, and A stops at 2.3 (C's V5 fails too); rehearsal 2's empty stale-heads file cannot show it | Read | Should-fix: the stale branches taken out of the list; 1.2 run after 1.4 |
+| 4 | B rewrites whatever repository it is started in, with `--force` — started in the main folder it would rewrite its history, drop its GitHub link and wipe uncommitted work | Read | Should-fix: B takes the mirror's path and refuses unless it is a bare copy under `D:/raptor-work` |
+| 5 | Notes: `python -I` cannot load filter-repo (a user package) — the plan's plain `python` is right, say "no `-I` here" at 2.4; escaped names in links (`%E2%9C%95`) are not decoded and a link is cut at `#` (nothing lost on `main` today; one-line fix in the report); 2.3 compares with `R/day` though 1.5 may have made `R/day2`; C does not itself check it read exactly the keep files for `main` and the live branches; filter-repo strips commit signatures (GitHub's signed merges show unverified in talon; nothing lost); the "…/x" path form reads one line only | Read | Notes, as rated |
+
+**Next:** Fable folds these into Revision 5 (the scripts' changes byte-identical in the appendices and on D); then
+rehearsal 2 on a copy — its press-every-control script written there; nothing reaches GitHub before it passes and he says
+go; the switch after 826 is merged live. A further read only on his word.
