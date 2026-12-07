@@ -27,8 +27,12 @@ reports and what was done with each finding: §5. v1 is in git.
    written down, and whether it can be kept for [DB-LIMITS-TEST]. A developer environment is not used: it is not what the
    IT side has (the research), whatever its retirement dates.
 4. On that environment: Managed Environments on; **Power Apps code apps** switched on (Settings → Product → Features);
-   the content rules (CSP) left at Microsoft's default, to mirror the IT side's. These settings are written down as the
-   trial's baseline, so a later change for [DB-LIMITS-TEST] cannot quietly alter its findings.
+   the content rules (CSP) left at Microsoft's default, to mirror the IT side's; **the connector rules (a data policy on
+   this environment) set to match his work environment's (his D3387, 8 Dec 26):** Microsoft Dataverse, Microsoft Teams,
+   Office 365 Outlook and Notifications in the allowed group together, every other connector blocked, new connectors
+   blocked by default — or, if he opens his work rule set again by his own clicks, its full allow-list, copied into the
+   test tenant only, never into the project. These settings are written down as the trial's baseline, so a later change
+   for [DB-LIMITS-TEST] cannot quietly alter its findings.
 5. **On his PC, the publishing tool, signed in to the test account only (both readers' first HIGH):** Node 22 or newer;
    the CLI installed at an exact version (`npm install --global @microsoft/power-apps-cli@<x.y.z>`, recorded);
    `pa auth status` — any other account listed is signed out (`pa auth logout` signs out of all); then
