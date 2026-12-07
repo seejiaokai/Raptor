@@ -58,7 +58,7 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   walk's folder) names that folder and tells the helper to run `node raptor-port/scripts/lean-copy.mjs get <folder>`
   first — seconds, no download: git skips a picture re-written there without a word, and the commit guard then stops
   the commit. To only look at one, the main folder holds its own version — for this branch's own walks, fetch. A new
-  walk's pictures go in a new folder, which saves and commits as usual.
+  walk's pictures are never saved into the project (his D3374): the brief names the walk's picture folder on D (§5).
 - **Each helper gets its own scratch sub-folder, its own output folder and a file prefix of its own** (`<job>-a-*`) for
   every file it writes — scripts, helpers, scratch output — and writes nothing outside them (8 Nov 26: two walkers named
   a helper file alike, and one overwrote the other's mid-run).
@@ -222,6 +222,30 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 
 ## 5. Pictures
 
+- **Where a walk's pictures go (his D3391, 7 Dec 26, restating D3374; [WALK-PICS-TO-D]).** A walk still takes every picture it needs —
+  a walk with no picture did not happen, and a phone tap still gets its own — but none is saved into the project. They
+  are written to the chat's folder on D, `D:/raptor-work/<chat>/walks/<date>-<job>/` (a helper's under it, by its
+  prefix), handed to the script as its picture-folder setting (§1); the shared drivers `lib.mjs` and `trk-lib.mjs`
+  have no default folder and stop when `HP_SHOTS` is not set. They stay there until two weeks after the job is
+  merged live, then go with the weekly sweep; a chat deleting its copies never deletes them (D3373). The project keeps
+  for good only the few that decided something — a fault, a fix's proof, what his look at the built app approved — and
+  one picture of the everything-day per walk (his one-minute check's item 2 opens it from the sheet on his phone): the
+  host copies each into
+  `raptor-port/docs/handpass/kept/<date>-<job>/` and the evidence sheet links that copy. `.gitignore` leaves any
+  picture written under `docs/img/handpass/` out, and the document check fails one forced in (`git add -f`): take it
+  out before it is pushed — the check's own message says how (a picture committed and taken out again still carries its
+  bytes in the history). The drawing check's own folders (`drawcheck`, `drawcheck-records`)
+  are saved as before. A mock-up or drawing made for his look before a build goes under `docs/mock/<date>-<name>/`,
+  never a walk folder — a drawing script that defaults into one is pointed there.
+  A picture re-drawn in an OLD walk's folder (a test or old script that writes there) is not saved either: copy the new
+  picture to the walk's folder on D first, then put the old one back with
+  `git restore --source=HEAD --staged --worktree -- <file>` (staged or not) before committing; the document check fails
+  changed content there too, but not an old picture moved or put back unchanged. Pushed already: start a new branch
+  from `main`, bring the work across without the commits that carried the picture, and open a new pull request — the
+  old one's copy stays on GitHub until the talon switch. Every open branch brings `main` in by a merge (a multi-squadron
+  section chat brings the batch in once the batch has, never `main` directly — D3003) — never a rebase, and no amend of
+  a commit carrying walk pictures: either re-makes it under the rule — before its next walk once this is live: a commit made after the rule
+  reached `main` is under it on any branch; the chat that merges this tells the open chats.
 - **A step leaves on screen what it asserted.** Its picture is taken after the step's function returns: close a dialog
   at the START of the next step, not inside this one, or the picture shows the plain page. Whoever cites a picture
   opens it.
@@ -230,14 +254,16 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 - **A framed picture brings its subject into view first.** The shared `pic(…, { around })` clamps a box that is off the
   screen to the screen's edge and pictures the top bar, while the step's measure, read from the element, passes
   (15 Oct 26). Until the helper refuses it, scroll the subject into view before framing it.
-- **A script writes only under its own checkout**, every path resolved from the script itself (`import.meta.url`) —
-  never an absolute path into a worktree: worktree folders are reused by other chats. Its logs and scratch files go to
+- **A script writes only under its own checkout, or its pictures to the walk's folder on D** (the first bullet), every
+  other path resolved from the script itself (`import.meta.url`) — never an absolute path into a worktree: worktree
+  folders are reused by other chats. Its logs and scratch files go to
   the session's scratchpad or a folder under the checkout, never a fixed name in the shell's `$TEMP`, which is one
   folder for every chat on the PC (16 Oct 26: a run's `$TEMP/after.txt` held another chat's list).
 - **Nothing a walk keeps goes under `raptor-port/test-results/`** — not a script, a picture or a record: every Playwright
   run empties that folder before it starts. On 8 Nov 26 a browser-test run deleted a reviewer's whole evidence folder
   (its pixel records and side-by-side pictures) and the host's two re-walk scripts, written there an hour before. A
-  script goes in `scripts/handpass/`, its evidence in the job's `docs/img/handpass/` folder or the scratchpad.
+  script goes in `scripts/handpass/`, its pictures in the walk's folder on D (the first bullet), its other records in the job's `docs/img/handpass/`
+  folder or the scratchpad.
 - **On a phone, a tap gets a picture right after it (owner D1281):** within about 100 ms of the lift, the pointer left
   where it pressed, besides the settled picture — an iPhone keeps the tapped thing "hovered", the test browser does
   not, and a fault that lives in that state is otherwise never pictured (the bug-check order §7.10).
@@ -286,12 +312,12 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 
 ## 6. The re-walk
 
-- **The first walk's pictures are the defect's evidence: commit them before the re-walk, and give the re-walk its own
-  folder.** A re-walk is nearly always launched by reusing the first walk's command line, so a script takes its folder
+- **The first walk's pictures are the defect's evidence: keep that run's folder on D as it is, copy those that show
+  the fault to `docs/handpass/kept/<date>-<job>/` (§5) before the re-walk, and give the re-walk its own folder on D.** A re-walk is nearly always launched by reusing the first walk's command line, so a script takes its folder
   from the environment only when none is already set (`process.env.HP_SHOTS ||= '<folder>'`, on a line that runs BEFORE
   the shared driver loads — the driver reads it once, at import, and a static `import` is hoisted above the line: load
   it with `await import('./lib.mjs')` afterwards, or set it in a small module imported first, as
-  `scripts/handpass/ab/ab-env.mjs` does — or the pictures go to the driver's default folder in another checkout), and
+  `scripts/handpass/ab/ab-env.mjs` does — or the shared driver stops at import: it has no default folder since his D3374, §5), and
   the evidence sheet writes the re-walk's command out in full, with its `rewalk/` folders, beside the first walk's.
   **Before a re-walk, check the folder line of every helper file it loads:** `grep -n "LW_OUT =\|HP_SHOTS =" <its
   files>` must print nothing but the re-walk's own setter file (its one line naming the `rewalk/` folder) — every other
@@ -453,7 +479,10 @@ and `selftest.mjs`. The worked example is M5a's (`specs/lw-m5a.mjs`). When it is
   (`drawing.record: '<state>'`) with the page at its top (M5a's window stood 136px lower there, and matched in the
   drawing's own scroll).
 - **Run it after every change**, from `raptor-port/`: `npm run build`, then `node scripts/drawcheck/check.mjs
-  scripts/drawcheck/specs/<screen>.mjs --dist dist --out docs/img/handpass/<date>-drawcheck-<screen>` (each run empties
+  scripts/drawcheck/specs/<screen>.mjs --dist dist --out <folder>` — the run whose report goes to him into
+  `docs/img/handpass/<date>-<screen>/drawcheck/<run>` (a folder named `drawcheck`, which `.gitignore` saves and the talon
+  switch keeps), every in-between run into the walk's folder on D (his D3374: only what decides something is saved; a
+  `<date>-drawcheck-<screen>` folder, as before 7 Dec 26, has its pictures left out) (each run empties
   its `--out` folder: give the run whose pictures go to him a folder of its own, §6). Red while any difference is
   unexplained, any state has no drawing record, or any state could not be reached (its `reach` returned why); page
   errors are listed but do not turn it red. Open the pictures before reporting a difference: a part off the screen is
