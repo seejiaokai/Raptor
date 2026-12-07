@@ -293,8 +293,11 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
   one named in (1) — not merely that a deployment appeared — after he says it is done, then send the one "it is live"
   notification (D143). If it is some other commit, say so at once: the wrong thing is live.
 - **Docs-only changes skip the gates** (the list: `**.md`, `.claude/**`, `.impeccable/**`,
-  `raptor-port/scripts/docsize*.mjs`, `backlog-archive.mjs`, `records-merge*`, `docs-guard.yml`). A push to `main` skips them by the
-  trigger's `paths-ignore`; a pull request, since 8 Nov 26 ([TESTS-REQUIRED-ON-MAIN], chat 19), always starts the
+  `raptor-port/scripts/docsize*.mjs`, `backlog-archive.mjs`, `records-merge*`, `docs-guard.yml`) — but never the register
+  of rules held by tests, `raptor-port/docs/held-by-tests.md`, whose change alone runs every test and the runner guard
+  ([HELD-BY-RUNNERS], his D3392, 7 Dec 26: the job "held by the runners" reads every test leg's report and fails unless
+  each test the register names ran and passed; `checks-passed.mjs` counts it a gate). A push to `main` skips them by the
+  trigger's `paths:` list (everything, `!` the notes, the register put back last — `paths-ignore` until 7 Dec 26); a pull request, since 8 Nov 26 ([TESTS-REQUIRED-ON-MAIN], chat 19), always starts the
   workflow, and its first job, "what changed" (`raptor-port/scripts/ci/checks-passed.mjs`, a test holding its list
   equal to the push list), skips every gate job when only notes changed — so the last job, **"checks passed"**, always
   reports, and is the one check GitHub can require — required on `main` since 8 Nov 26, his click adding it to the ruleset "main: secrets scan" beside the secrets scan (a workflow `paths-ignore` skips reports nothing, and a required
@@ -614,7 +617,7 @@ routing every look through the gated Pages deploy.
   is the deeper fix. Rejected: publishing on main without re-running the
   gates (90 s, but the owner merges before the PR gate finishes, so the main
   run is the only CI that completes before publish) and paid larger runners.
-- **Docs-only PRs and pushes skip the workflow entirely** (`paths-ignore`:
+- **Docs-only PRs and pushes skip the workflow entirely** (history: since 8 Nov 26 a pull request always starts it, and since 7 Dec 26 the push filter is a `paths:` list that puts the register of rules held by tests back — see "Docs-only changes skip the gates" above) (`paths-ignore`:
   `**.md` + `.claude/**`, added the same day — nothing under those patterns
   is imported into the bundle, verified by grep). A session-handoff commit
   therefore has NO checks to wait for — do not sit waiting for a "build" check
