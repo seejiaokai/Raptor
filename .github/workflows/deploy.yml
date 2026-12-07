@@ -395,9 +395,27 @@ jobs:
       - name: Install
         working-directory: raptor-port
         run: npm ci
+      # Each leg also writes Vitest's JSON report — which tests ran and how each ended — for the job `held by the runners`
+      # ([HELD-BY-RUNNERS], his D3312, D3392): the register's named tests must have RUN and PASSED, read from the runner,
+      # never from the test files' text. The file is named by project and share ("3/6" written "3of6": no "/" in a name).
       - name: Test
+        id: test
         working-directory: raptor-port
-        run: npx vitest run --project ${{ matrix.project }} ${{ matrix.shard && format('--shard={0}', matrix.shard) || '' }}
+        run: |
+          SHARD='${{ matrix.shard }}'
+          LEG="unit-${{ matrix.project }}-${SHARD:-all}"
+          LEG="${LEG/\//of}"
+          echo "leg=$LEG" >> "$GITHUB_OUTPUT"
+          npx vitest run --project ${{ matrix.project }} ${{ matrix.shard && format('--shard={0}', matrix.shard) || '' }} --reporter=default --reporter=json --outputFile.json="results/$LEG.json"
+      - name: Keep the test report
+        if: always() && steps.test.outputs.leg != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.test.outputs.leg }}
+          path: raptor-port/results/${{ steps.test.outputs.leg }}.json
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
 
   # One runner per Playwright project. jsdom has no layout engine, so the
   # measured geometry contracts (puck 74x15, free text wraps instead of
@@ -523,9 +541,26 @@ jobs:
           if timeout --signal=KILL 60s node scripts/ci/browser-image-check.cjs --fonts; then :; else
             echo "::warning::The font read-out failed or ran out of time; the tests still run."
           fi
+      # Playwright's JSON report beside its list, for `held by the runners` (see the unit leg's note).
       - name: Geometry
+        id: test
         working-directory: raptor-port
-        run: npx playwright test --project=${{ matrix.project }} ${{ matrix.shard && format('--shard={0}', matrix.shard) || '' }}
+        run: |
+          SHARD='${{ matrix.shard }}'
+          LEG="geometry-${{ matrix.project }}-${SHARD:-all}"
+          LEG="${LEG/\//of}"
+          echo "leg=$LEG" >> "$GITHUB_OUTPUT"
+          export PLAYWRIGHT_JSON_OUTPUT_FILE="results/$LEG.json" PLAYWRIGHT_JSON_OUTPUT_NAME="results/$LEG.json"
+          npx playwright test --project=${{ matrix.project }} ${{ matrix.shard && format('--shard={0}', matrix.shard) || '' }} --reporter=list,json
+      - name: Keep the test report
+        if: always() && steps.test.outputs.leg != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.test.outputs.leg }}
+          path: raptor-port/results/${{ steps.test.outputs.leg }}.json
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
 
   # The vendored OCU Progress Tracker's own browser suite (7 Sep 26, the
   # Tracker merge) — 345 checks from the standalone repo, driven through
