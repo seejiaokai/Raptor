@@ -752,3 +752,50 @@ test('fix read 8: git is asked about THIS project — an inherited GIT_DIR or GI
   assert.ok(gits.length > 0)
   for (const c of gits) for (const k of Object.keys(c.env)) assert.doesNotMatch(k, /^GIT_/i, c.args.join(' '))
 })
+
+
+// ---------- the second fix read (a fresh, blind Opus, 8 Dec 26 — 2026-12-08-hosting-trial-t4-fixread2-opus.md) ----------
+test('second read W1: the test environment id passes in the account answer only under a key naming an environment', () => {
+  assert.equal(lib.checkAuth(J({ account: { username: SIGNIN, tenantId: E } }), PRIV).ok, false)
+  assert.equal(lib.checkAuth(J({ account: { username: SIGNIN, tenantId: T }, environmentId: E }), PRIV).ok, true)
+})
+
+test('second read W1: a private file whose ids are not all different → refused', () => {
+  assert.match(parsePrivate(privText({ ...PRIV, PA_ENVIRONMENT_ID: T })).error, /different/)
+  assert.match(parsePrivate(privText({ ...PRIV, PA_MEMBER_OBJECT_ID: A })).error, /different/)
+})
+
+test('second read W1: a tenant’s default environment ("Default-<id>") is refused even when its id matches', () => {
+  assert.equal(lib.checkConfig(J({ ...CONFIG, environmentId: `Default-${E}` }), PRIV).ok, false)
+})
+
+test('second read W2: only a tick may stand before "Signed in as"; any other mark → refused', () => {
+  for (const m of ['✓', '✔', '☑']) assert.equal(lib.checkAuthWords(`${m} Signed in as ${SIGNIN}\n`, PRIV).ok, true, m)
+  for (const m of ['>', '!', '✗', '-']) assert.equal(lib.checkAuthWords(`${m} Signed in as ${SIGNIN}\n`, PRIV).ok, false, m)
+})
+
+test('second read W3: any show…header must be true and any hide…header false; a header logo is not the header', () => {
+  for (const s of [{ hideAppHeader: true }, { showAppHeader: false }, { 'show.header': false }])
+    assert.equal(lib.checkConfig(J({ ...CONFIG, appSettings: { showHeader: true, ...s } }), PRIV).ok, false, J(s))
+  assert.equal(lib.checkConfig(J({ ...CONFIG, appSettings: { showHeader: true, showHeaderLogo: false } }), PRIV).ok, true)
+})
+
+test('second read: an environment under any key holding "env" ("targetEnv") is checked too', () => {
+  assert.equal(lib.checkConfig(J({ ...CONFIG, targetEnv: WORK_E }), PRIV).ok, false)
+})
+
+test('second read: the tenant’s short name is masked wherever it appears', () => {
+  assert.doesNotMatch(lib.mask('see https://contoso.sharepoint.com and CONTOSO', PRIV), /contoso/i)
+})
+
+test('second read W3: the header switched off under any near name → refused; a part of it (its logo) is not the header', () => {
+  for (const s of [{ displayHeader: false }, { header: { visible: false } }, { showHeaderBar: false }, { header: { hide: true } }])
+    assert.equal(lib.checkConfig(J({ ...CONFIG, appSettings: { showHeader: true, ...s } }), PRIV).ok, false, J(s))
+  assert.equal(lib.checkConfig(J({ ...CONFIG, appSettings: { showHeader: true, header: { logo: false } } }), PRIV).ok, true)
+})
+
+// deliberately NOT refused (the second read's Q4b, the host's call): an environment named only under "envId" — its id
+// must still be the test environment's, so accepting the name cannot aim a send anywhere else
+test('second read Q4b, kept: an environment named only under "envId", holding the test one → passes', () => {
+  assert.equal(lib.checkConfig(J({ envId: E, buildPath: './dist-powerapps', appSettings: { showHeader: true } }), PRIV).ok, true)
+})

@@ -97,6 +97,10 @@ export function parsePrivate(text) {
       if (/^00000000-0000-4000-8000-00000000000\d$/.test(v)) return { error: `${n} is still the example's made-up value — fill in his test tenant's` }
     }
   }
+  // four different ids, or the checks below could take one for another — a work tenant's id typed on the environment
+  // line would pass as "the test environment" wherever the account answer names its tenant (the second fix read)
+  const ids = PRIVATE_NAMES.filter(n => n !== 'PA_ADMIN_SIGNIN').map(n => values[n].toLowerCase())
+  if (new Set(ids).size !== ids.length) return { error: 'the private file gives the same id on two lines — the tenant, the environment and the two accounts each have different ids' }
   return { values }
 }
 
@@ -169,6 +173,9 @@ const STATE_KEY = /^(is)?(active|current|selected|default|signedin|loggedin|auth
 // "profiles", "principals", "logins", "sessions", "credentials" too: a map of accounts under a name that does not say
 // "account" (the fix read, 8 Dec 26)
 const ACCOUNT_PATH = /account|user|identit|profile|principal|login|session|credential/i
+// a key naming an environment: "environmentId", "envId", "targetEnv" (the two fix reads). Wide on purpose — only ids
+// under it are read, and each must be the test environment's, so a key it catches by chance can only refuse
+const ENV_KEY = /env/i
 const isFalse = v => v === false || (typeof v === 'string' && v.trim().toLowerCase() === 'false')
 const isTrue = v => v === true || (typeof v === 'string' && v.trim().toLowerCase() === 'true')
 
@@ -201,10 +208,17 @@ export function checkAuth(rawText, priv) {
     if (many) return { ok: false, why: 'the publishing tool lists more than one account (or more than one of something the script cannot tell from an account) — sign all out (pa auth logout) and sign in again as the test admin only' }
   }
   // every id, wherever it sits: a second account carries its own, and so does another tenant. The test environment's
-  // own id is let through: the script sets it on the tool itself, so the tool may well say it back (the fix read)
-  const known = new Set([priv.PA_TENANT_ID, priv.PA_ADMIN_OBJECT_ID, priv.PA_ENVIRONMENT_ID].map(v => v.toLowerCase()))
-  for (const t of all) {
-    if (guidsIn(t).some(id => !known.has(id))) return { ok: false, why: 'the answer names an account or tenant the private file does not — nothing sent' }
+  // own id is let through only under a key naming an environment: the script sets it on the tool itself, so the tool
+  // may say it back there (the fix read) — but under "tenantId" it would be a tenant (the second fix read)
+  const known = new Set([priv.PA_TENANT_ID, priv.PA_ADMIN_OBJECT_ID].map(v => v.toLowerCase()))
+  const env = priv.PA_ENVIRONMENT_ID.toLowerCase()
+  const bad = (t, envPath) => guidsIn(t).some(id => !known.has(id) && !(envPath && id === env))
+  const refuse = { ok: false, why: 'the answer names an account or tenant the private file does not — nothing sent' }
+  if (bad(parsed.prefix, false)) return refuse
+  for (const [path, node] of walk(json)) {
+    const envPath = path.some(k => ENV_KEY.test(String(k)))
+    if (typeof node === 'string' && bad(node, envPath)) return refuse
+    if (isMap(node)) for (const k of Object.keys(node)) if (bad(k, envPath || ENV_KEY.test(k))) return refuse
   }
   return { ok: true }
 }
@@ -218,8 +232,8 @@ export function checkAuthWords(rawText, priv) {
   const emails = (text.match(EMAIL_IN_TEXT) || []).map(e => e.toLowerCase())
   if (emails.some(e => e !== want)) return { ok: false, why: 'the publishing tool, asked in words, names an account other than his test admin — sign all out (pa auth logout) and sign in again as the test admin only' }
   if (text.includes('*')) return { ok: false, why: 'the publishing tool, asked in words, lists accounts (the active one starred) — more than one is signed in; sign all out (pa auth logout) and sign in again as the test admin only' }
-  // a mark before the words (a tick, an arrow) is allowed; a starred list was refused above
-  const line = new RegExp(`^[^\\w@*]{0,3}\\s*signed in as\\s+${escapeRe(want)}\\.?$`, 'i')
+  // a tick before the words is allowed, nothing else: ">" or "-" may mark one entry of a list (the second fix read)
+  const line = new RegExp(`^(?:[✓✔☑]\\s*)?signed in as\\s+${escapeRe(want)}\\.?$`, 'i')
   const said = text.split(/\r?\n/).map(l => l.trim()).filter(l => line.test(l))
   if (said.length !== 1 || emails.length !== 1) return { ok: false, why: 'the publishing tool, asked in words, did not say "Signed in as" his test admin, once — nothing sent' }
   return { ok: true }
@@ -242,20 +256,34 @@ export function checkConfig(rawText, priv) {
   for (const [path, node] of walk(json)) {
     if (!path.length) continue
     const leaf = !node || typeof node !== 'object'
-    // "environmentId", "environment": { "id" }, and a key that only starts "env" ("envId" — the fix read)
-    if (path.some(k => /environment|^env/i.test(k))) {
+    // "environmentId", "environment": { "id" }, "envId", "targetEnv" (the two fix reads)
+    if (path.some(k => ENV_KEY.test(String(k)))) {
       envs.push(...guidsIn(path[path.length - 1]))
-      if (typeof node === 'string') envs.push(...guidsIn(node))
+      if (typeof node === 'string') {
+        // a tenant's default environment is "Default-<tenant id>" — never the trial's sandbox, whatever id it carries
+        if (/default-/i.test(node)) return { ok: false, why: 'power.config.json points at a tenant\'s default environment — an environment other than his test environment; nothing sent' }
+        envs.push(...guidsIn(node))
+      }
     }
     // "buildPath", "build_path", "build": { "path" }
     if (leaf && /build.?path/i.test(path.join('.'))) builds.push(node)
     // the header: `appSettings.showHeader` is Microsoft's documented field; a hide… twin is refused too, in case. The
-    // key itself must be the header's ("show_header" counts, "showHeaderLogo" does not — the fix read)
-    // ("show": { "header" } counts as its last two keys together)
-    const own = String(path[path.length - 1]).replace(/[\s_-]/g, '')
-    const two = path.slice(-2).join('').replace(/[\s_-]/g, '')
-    const shows = /^showheader$/i.test(own) || (leaf && /^showheader$/i.test(two))
-    const hides = /^hideheader$/i.test(own) || (leaf && /^hideheader$/i.test(two))
+    // key itself must END in "header" ("show_header", "showAppHeader", "show.header" count; "showHeaderLogo" does not —
+    // the two fix reads), and "show": { "header" } counts as its last two keys together
+    const own = String(path[path.length - 1]).replace(/[^a-z0-9]/gi, '')
+    const two = path.slice(-2).join('').replace(/[^a-z0-9]/gi, '')
+    const shows = /^show\w*header$/i.test(own) || (leaf && /^show\w*header$/i.test(two))
+    const hides = /^hide\w*header$/i.test(own) || (leaf && /^hide\w*header$/i.test(two))
+    // and any other switch under a path naming the header ("displayHeader", "header": { "visible" }, "showHeaderBar"):
+    // off refuses, on under a "hide…" name refuses — save a PART of the header (its logo, icon, title, colour, text,
+    // image), which is not the header and its sign-out (the second fix read)
+    const headerPath = path.join('.')
+    if (leaf && /header/i.test(headerPath) && !/logo|icon|title|colou?r|text|image/i.test(headerPath) && (isTrue(node) || isFalse(node))) {
+      const hiding = /hide/i.test(headerPath)
+      if ((!hiding && isFalse(node)) || (hiding && isTrue(node))) {
+        return { ok: false, why: 'power.config.json hides the header, which carries Microsoft\'s sign-out — the trial keeps it shown' }
+      }
+    }
     if ((shows && !isTrue(node)) || (hides && !isFalse(node))) {
       return { ok: false, why: 'power.config.json hides the header, which carries Microsoft\'s sign-out — the trial keeps it shown' }
     }
@@ -324,9 +352,12 @@ export function mask(text, priv) {
     const forms = n === 'PA_ADMIN_SIGNIN' ? [v, v.replace('@', '%40')] : [v]
     for (const f of forms) out = out.replace(new RegExp(escapeRe(f), 'gi'), () => MASKS[n])
   }
-  // the sign-in name's domain alone, too: one public look-up turns it into the tenant id (the fix read)
+  // the sign-in name's domain alone, too: one public look-up turns it into the tenant id (the fix read); and the
+  // tenant's short name, its first part, which other Microsoft addresses carry (<name>.sharepoint.com — the second)
   const domain = priv?.PA_ADMIN_SIGNIN?.split('@')[1]
   if (domain) out = out.replace(new RegExp(escapeRe(domain), 'gi'), () => '<test tenant domain>')
+  const short = domain?.split('.')[0]
+  if (short) out = out.replace(new RegExp(`(?<![a-z0-9])${escapeRe(short)}(?![a-z0-9])`, 'gi'), () => '<test tenant>')
   return out
 }
 
