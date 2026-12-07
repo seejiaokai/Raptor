@@ -1,6 +1,8 @@
 # The GitHub shrink — the move to a new project, talon (his D3376, [GITHUB-SHRINK])
 
-**Revision 4, 7 Dec 26 (a fresh Fable, folding in round 3's reads — the last by the cap) — rehearsal 2 is the proof; a fourth round of reads only on his word.**
+**Revision 4, 7 Dec 26 (a fresh Fable, folding in round 3's reads — the last by the cap) — rehearsal 2 is the proof; a fourth round of reads only on his word.** From here the job runs in an Opus chat:
+Opus runs the commands, checks every result and keeps the records; fresh Fable helpers revise the plan and its scripts
+and check each high-risk step before it runs — on the switch day each step that cannot be undone (his D3421, 7 Dec 26).
 Written 6 Dec 26 by a fresh Fable, from the repo as it stood at `6195e0c38`; revised against `main` at `f148f9c2e`
 (revision 2); revisions 3 and 4's figures are measured on backup 1, whose `main` is `115ff8108` — a day older, the
 same 101,186 pictures under the walk folders. A plan only: nothing here has been run except the first rehearsal
