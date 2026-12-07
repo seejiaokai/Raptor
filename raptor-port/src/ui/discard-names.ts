@@ -1,44 +1,100 @@
 /* THE NAME EACH FORM IS GIVEN ON THE CARD'S SECOND LINE — "Discard what you typed?" (his D3364 Q-D B: the form named on the
    card's lighter second line; two forms joined by "·"). ONE TABLE, so a change of words moves one place, and the tests read
-   it. Each name is drafted from what the form shows on screen (the heading of the window, row or sheet), the way the
-   G1-0 Fable read's table W3 proposes — sentence case, a person or thing named after a colon where the form is one of many
-   alike. THESE ARE NEW WORDS A PERSON READS: drafted by the builder, to be reviewed and adjusted by a fresh Fable before
-   they are shown to him (D2441) — nothing here is his ruling.
+   it. Each name is taken from what the form shows on screen (the heading of the window, row or sheet). THESE ARE NEW WORDS
+   A PERSON READS: drafted by the builder, then reviewed and adjusted by a fresh Fable (D2441) —
+   docs/superpowers/briefs/2026-12-08-msq-guard-g1-2a-names-fable.md, whose table, joining rule and wrapping rule this file
+   and the card (ui/DiscardCard.tsx) follow. Nothing here is his ruling unless it cites one; the names that are new ("149's
+   place", "Holiday sheet") are shown to him as new with the card.
 
-   `shown` is the form's own heading as it stands on the page (a window's title, a sheet's own label), handed over by the
-   caller where the form has one; `rec` the name of the record the form edits (a man's callsign, a place's name, a
-   squadron's number), read from the record its count names. */
-export type NameDetail = { shown?: string | null; rec?: string | null }
+   `shown` is the form's own heading as it stands on the page (a window's title), handed over by the caller where the form
+   has one; `rec` the name of the record the form edits (a man's callsign, a place's name, a squadron's number), read from
+   the record its count names; `head` a Leave War sheet's head as a person sees it (sheetHead, below). */
+export type SheetHead = { sheet: string; who: string; part: string; act: string | null }
+export type NameDetail = { shown?: string | null; rec?: string | null; head?: SheetHead | null }
 type Namer = (d?: NameDetail) => string
-const or = (d: NameDetail | undefined, fallback: string): string => (d?.shown && d.shown.trim()) || fallback
+
+/* ONE FORM, ONE NAME (the review's joining rule): the middle dot joins forms on the line, so a dot inside a name (the Input
+   window's title, "Ranger · Mon 9 Mar") becomes a comma, alone or joined — else "Ranger · Mon 9 Mar · Add a holiday" would
+   read as three forms */
+export const oneName = (name: string): string => name.replace(/\s*·\s*/g, ', ').trim()
+const or = (d: NameDetail | undefined, fallback: string): string => oneName((d?.shown && d.shown.trim()) || fallback)
+/* sentence case for a head drawn in capitals ("NEW EVENT", "EVENT 2") — only where the head is the app's own fixed words;
+   a callsign, a counter's name or a row's name is passed through as typed */
+const sentence = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase()
+
+/* THE LEAVE WAR'S SHEETS, BY THE HEAD A PERSON SEES (the review's "Back to the builder" 1): never the sheet's screen-reader
+   label, which for most sheets is not on screen ("Place a bid", "Edit event") and for two carries a dash. Keyed by the
+   sheet's own test id (each sheet draws one); `who` is the head's first part (`.bidsheet-hd .who`), `part` its second
+   (`.dt`), `act` a posting's act where it stands in the day's place ("Post out" / "Post in"). No dash inside a name (D834):
+   a comma between a person and a day, a colon after a bare name or kind. */
+const LW_SHEETS: Record<string, (h: SheetHead) => string> = {
+  'war-sheet': () => 'New leave war',
+  /* the person, the day — or, a posting open, the act then whose */
+  'bid-picker': h => (h.act ? `${h.act}: ${h.who}` : `${h.who}, ${h.part}`),
+  /* its head can be several callsigns and a span, too long and full of commas: the plain words (flagged by the review) */
+  'select-sheet': h => (h.act ? `${h.act}: ${h.who}` : 'Selected days'),
+  'daylist-sheet': h => `${h.who}, ${h.part}`,
+  /* a new counter's head reads "New counter"; an existing one's, the counter's own name — one of many alike, so its kind
+     and a colon */
+  'counter-form': h => (h.who === 'New counter' ? 'New counter' : `Counter: ${h.who}`),
+  'event-sheet': h => sentence(h.who),
+  'event-types-sheet': () => 'Event presets',
+  /* the head "OIL TRACKER", its settings view's first small word "settings" */
+  'oil-sheet': h => (/^settings\b/.test(h.part) ? 'OIL tracker settings' : 'OIL tracker'),
+  'open-dates': () => 'Open for bidding',
+  'manning-sheet': h => `${h.who}: ${h.part}`,
+  /* the head's own title ("Required P and W", or the row's name) */
+  'req-panel': h => h.who,
+  'req-name-form': h => `Rename ${h.who}`,
+}
+const lwName = (h: SheetHead | null | undefined): string => {
+  const f = h ? LW_SHEETS[h.sheet] : undefined
+  return h && f && h.who ? oneName(f(h)) : 'Leave War window'
+}
+/** a Leave War sheet's head as it stands on the page — its own panel (`.bidsheet`) */
+export function sheetHead(panel: Element | null): SheetHead | null {
+  const hd = panel?.querySelector('.bidsheet-hd')
+  if (!panel || !hd) return null
+  const text = (el: Element | null | undefined) => String(el?.textContent ?? '').trim()
+  const act = hd.querySelector('.po-act')
+  return {
+    sheet: panel.getAttribute('data-testid') ?? '',
+    who: text(hd.querySelector('.who')),
+    part: act ? '' : text(hd.querySelector('.dt')),
+    act: act ? text(act) : null,
+  }
+}
 
 export const DISCARD_NAMES = {
-  /* the Input window: its own title, "New input · Mon 9 Mar" or "Ranger · Mon 9 Mar" (W3) */
+  /* the Input window: its own title, its dot a comma — "New input, Wed 15 Jul" or "Ranger, Mon 9 Mar" */
   inputedit: (d => or(d, 'New input')) as Namer,
   inputdlg: (d => or(d, 'New input')) as Namer,
-  /* the Calendar family: each window's title */
+  /* the Calendar family: each window's title ("SANS calendar settings", the title in the code, not "SANS settings") */
   inputsset: (() => 'Inputs calendar settings') as Namer,
   sansset: (() => 'SANS calendar settings') as Namer,
   everywd: (d => or(d, 'Every weekday')) as Namer,
   holiday: (d => or(d, 'Add a holiday')) as Namer,
-  /* a holiday sheet read in and not yet added — the Holidays list's "Import sheet" */
+  /* a holiday sheet read in and not yet added — nothing on screen names it (the preview is headed by the file's name) */
   holimport: (() => 'Holiday sheet') as Namer,
   /* Quals' "Add qualification" box */
   qualsnew: (() => 'Add qualification') as Namer,
-  /* Admin → Users: a man's row and an archived man's — "Users: Bandit" (the callsign alone would not say what it is, W3) */
-  userrow: (d => (d?.rec ? `Users: ${d.rec}` : 'Users')) as Namer,
-  archrow: (d => (d?.rec ? `Users: ${d.rec}` : 'Users')) as Namer,
+  /* Admin → Users: a person's row and an archived person's, by his callsign alone — as D3413's full row records it, told on
+     his page and drawn in round two (pictures 01 and 03), not contradicted (D2611). The fallback is never reached today:
+     every row edits a person with a callsign */
+  userrow: (d => d?.rec || 'Users') as Namer,
+  archrow: (d => d?.rec || 'Users') as Namer,
   giveaccess: (d => (d?.rec ? `Give access: ${d.rec}` : 'Give access')) as Namer,
   addperson: (() => 'Add a person') as Namer,
-  /* Admin → Squadrons: "+ New squadron" (no "+": that is the button, not the form, W3), a squadron's place, a place's row */
+  /* Admin → Squadrons: "+ New squadron" (no "+": that is the button, not the form), a squadron's place — the words of the
+     row's own hover, "Change 149's place" — and a place's row */
   newsqn: (() => 'New squadron') as Namer,
-  sqnmove: (d => (d?.rec ? `Place of ${d.rec}` : 'Place')) as Namer,
+  sqnmove: (d => (d?.rec ? `${d.rec}'s place` : 'Place')) as Namer,
   placeedit: (d => (d?.rec ? `Place: ${d.rec}` : 'Place')) as Namer,
-  /* a Leave War sheet: each by its own label, "New leave war" (W3) */
-  lwsheet: (d => or(d, 'Leave War window')) as Namer,
-  /* a Tracker window: its heading without the dash, "ST-02 details" (W3) */
-  trk: (d => (d?.shown ? d.shown.replace(/\s+—\s+/, ' ') : 'Tracker window')) as Namer,
+  /* a Leave War sheet: by its head (LW_SHEETS, above) */
+  lwsheet: (d => lwName(d?.head)) as Namer,
+  /* a Tracker window: its heading without the dash, "ST-02 details" — read from the window whose count asks */
+  trk: (d => (d?.shown ? oneName(d.shown.replace(/\s+—\s+/, ' ')) : 'Tracker window')) as Namer,
 } as const
 export type NamedForm = keyof typeof DISCARD_NAMES
-/** the card's second line: each form's name, the one on top first, joined by the app's middle dot */
-export const discardLine = (names: readonly string[]): string => names.join(' · ')
+/** the card's second line as words: each form's name, the one on top first, joined by the app's middle dot */
+export const discardLine = (names: readonly string[]): string => names.map(oneName).join(' · ')

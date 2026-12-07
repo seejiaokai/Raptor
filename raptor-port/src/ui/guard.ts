@@ -38,7 +38,7 @@ import { ACCESS_REQS, REQ_PFX } from '../state/accounts'
 import { UNIT_PFX, PLACE_PFX } from '../state/units-model'
 import { placeById } from '../state/units'
 import { askDiscard, type DiscardForm } from './discard'
-import { DISCARD_NAMES } from './discard-names'
+import { DISCARD_NAMES, sheetHead, type NameDetail } from './discard-names'
 import { lastPressedOrOpener } from './lastpress'
 import { CURPAGE, SBDAY, OILDAY, ARM, RESTARM, UNPUBARM, SECDEFOFFER, OILBAR, setOilWait } from '../state/view'
 import { LGEDIT, setLgEdit } from '../state/auth'
@@ -55,7 +55,7 @@ import { setInsights, setDaysWin, setInpSet, setSansSet, setInpEdit, setOilList,
 import { setCxt, cancelSortAll } from './board'
 import { notify } from '../state/store'
 import { trackerCover } from '../state/typing-hold'
-import { trackerWindowsOpen, trackerAsking, trackerCloseShown, trackerCloseOpen, trackerFormCount } from '../tracker/role.js'
+import { trackerWindowsOpen, trackerAsking, trackerCloseShown, trackerCloseOpen, trackerFormCount, trackerFormWindow } from '../tracker/role.js'
 
 /* what a row is: a window that refuses, a row being edited (Admin's — K1b), a change not saved, a window that only
    shows things and closes by itself, or 'no' — a list, a menu, a mode, a window that already closes at the press, in
@@ -626,13 +626,22 @@ setGuardCloseOpen(guardCloseOpen)
    read as the card is raised — a press with no `from` has one too). The card is the one helper's (ui/discard.ts), which
    counts nothing and closes nothing: the door goes on to close them at its step 6 on Discard */
 /* a form's own place on the page — the window's or row's own box (the row's `sel`; read here only to give the caret back and
-   bring the form into view, never to decide whether to ask); a Leave War sheet, its own panel */
+   bring the form into view, never to decide whether to ask); a Leave War sheet, its own panel; a Tracker form, the window
+   that reported this count — its row's `sel` matches five windows, and the first of them on the page may not be the form
+   that asks (Show All, open under "Edit details") */
+const TRK_FORM_EL: Readonly<Record<string, string>> = { infoId: '#infoModal', editId: '#editModal', flexWinOpen: '#trkFlexWin' }
 function formEl(f: FormAtRisk): HTMLElement | null {
   if (typeof document === 'undefined' || !f.row.sel) return null
   if (f.row.id === 'lwsheet') { const k = warSheetKeyOf(f.count); if (k instanceof HTMLElement) return k }
+  if (f.row.id === 'trk') {
+    const sel = TRK_FORM_EL[trackerFormWindow(f.count) ?? '']
+    return sel ? document.querySelector<HTMLElement>(sel) : null
+  }
   return document.querySelector<HTMLElement>(f.row.sel)
 }
-/* the heading the form shows on the page — a window's title (its own label), a sheet's own label, the input dialog's */
+/* the heading the form shows on the page — a window's title (its own label), the input dialog's, a Tracker window's. Not a
+   Leave War sheet's: its label is for a screen reader and mostly not on screen, so a sheet is named by its head
+   (discard-names.ts sheetHead) */
 function shownOf(el: HTMLElement | null): string | null {
   if (!el) return null
   return el.getAttribute('aria-label') || el.querySelector('#inpEditTitle, .win-ttl, .modal-head b, h2')?.textContent || null
@@ -649,8 +658,12 @@ function recordName(r: FormCount['record']): string | null {
   return null
 }
 export function discardName(f: FormAtRisk): string {
-  const namer = (DISCARD_NAMES as Record<string, ((d?: { shown?: string | null; rec?: string | null }) => string) | undefined>)[f.row.id]
-  return namer ? namer({ shown: shownOf(formEl(f)), rec: recordName(f.count.record) }) : f.row.name
+  const namer = (DISCARD_NAMES as Record<string, ((d?: NameDetail) => string) | undefined>)[f.row.id]
+  if (!namer) return f.row.name
+  const el = formEl(f)
+  return f.row.id === 'lwsheet'
+    ? namer({ head: sheetHead(el) })
+    : namer({ shown: shownOf(el), rec: recordName(f.count.record) })
 }
 setDiscardAsk((skip, answered) => {
   const done = new Set(answered)

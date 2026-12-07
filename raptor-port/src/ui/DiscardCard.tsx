@@ -7,7 +7,7 @@
      on it is a press inside the menu and the menu stays open under it — today the top bar's squadron menu (.sqm-wrap, 490);
      the ☰ menu's list and the bell's list join with their presses. Anywhere else, in the control's own window or page.
    - THE WORDS: his question; the form's name on the lighter second line, two joined by "·" (ui/discard-names.ts — new
-     words, a fresh Fable's to review); Discard (the danger button, left), Keep editing (filled, right, holding the keys —
+     words, adjusted by a fresh Fable, D2441; wrapped, never cut: NamesLine below); Discard (the danger button, left), Keep editing (filled, right, holding the keys —
      the safe answer last).
    - THE LOOK: look A, "Panel" (his D3365), for this card alone (F7): AskCard's `look`. Every other question card keeps
      today's look until [QCARD-REDESIGN] makes look A the default — two looks stand until then.
@@ -25,7 +25,7 @@ import { createPortal } from 'react-dom'
 import { AskCard } from './AskCard'
 import { useVersion } from './useStore'
 import { discardStanding, discardStale, type DiscardStanding } from './discard'
-import { discardLine } from './discard-names'
+import { oneName } from './discard-names'
 import { lastCaret, caretBack } from './lastcaret'
 import { escCloses } from './sheetfocus'
 
@@ -100,6 +100,23 @@ function keepEditing(s: DiscardStanding): void {
 }
 const cardOnPage = (): HTMLElement | null => document.querySelector<HTMLElement>('[data-testid="discard-card"]')
 
+/* THE SECOND LINE, WRAPPED, NEVER CUT (a fresh Fable's read of the names — docs/superpowers/briefs/
+   2026-12-08-msq-guard-g1-2a-names-fable.md, "A long name at 300px"): the name is the only reason the line is there, so no
+   "…". Each name is a piece of its own (27-ask-card.css .askcard-sub .dn), so the line breaks between names first and a
+   name holds together where it fits on a line by itself; the " ·" sits at the end of the name before it, held to it
+   (.dn-sep), never at the start of the next line; a name longer than the line breaks at its spaces, a word with no space
+   anywhere. The words read as one line, "A · B" (discard-names.ts discardLine). */
+function NamesLine({ names }: { names: readonly string[] }) {
+  /* (a key by the name and how many of that name came before it: two forms may share a name) */
+  const seen = new Map<string, number>()
+  const keyed = names.map(n => { const k = seen.get(n) ?? 0; seen.set(n, k + 1); return { n, key: `${n}#${k}` } })
+  return (<>
+    {keyed.map(({ n, key }, i) => (
+      <span key={key} className="dn">{oneName(n)}{i < keyed.length - 1 ? <span className="dn-sep"> ·</span> : null}</span>
+    )).flatMap((el, i) => (i ? [' ', el] : [el]))}
+  </>)
+}
+
 export function DiscardCard() {
   useVersion()
   const s = discardStanding()
@@ -125,7 +142,7 @@ export function DiscardCard() {
   const host = s.at?.closest<HTMLElement>(MENU_HOSTS) ?? null
   const card = (
     <AskCard at={s.at} onCancel={keep} portal={!host} look="panel" testid="discard-card" label="Discard what you typed?"
-      question="Discard what you typed?" sub={discardLine(s.forms.map(f => f.name))} onKeyDown={onKeyDown}>
+      question="Discard what you typed?" sub={<NamesLine names={s.forms.map(f => f.name)} />} onKeyDown={onKeyDown}>
       <button type="button" className="abtn danger" data-testid="discard-go" onClick={go}>Discard</button>
       {/* eslint-disable-next-line react-doctor/no-autofocus -- the card opens only because a press asked it, and its safe answer holds the keys (every question card's rule: the safe one last, filled, holding the keyboard), so Enter never discards by default */}
       <button type="button" className="abtn primary" data-testid="discard-stay" autoFocus onClick={keep}>Keep editing</button>

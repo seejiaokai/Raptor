@@ -27,6 +27,11 @@
 .askcard.ac-panel.ac-above::before{border-color:var(--edge-2,#39424d)}
 .askcard.ac-panel .askcard-q{font-size:13px}
 .askcard.ac-panel .askcard-sub{font-size:12px;color:var(--ink-3,#8a96a3)}
+/* "Discard what you typed?"'s second line (ui/DiscardCard.tsx NamesLine): wrapped, never cut — a break between names first,
+   each name held together where it fits on a line, a longer one broken at its spaces, a word with no space anywhere; the
+   " ·" held to the name before it */
+.askcard-sub .dn{display:inline-block;max-width:100%;overflow-wrap:anywhere}
+.askcard-sub .dn-sep{white-space:nowrap}
 /* A CARD HUNG INSIDE A MENU stands above that menu's layer, so the menu never covers it (the G1-2 brief's Fable check F1;
    G1-0's drawing): the top bar's squadron menu is 490 (02-shell.css .sqm-panel), its dimmed page 489 */
 .sqm-wrap > .askcard{z-index:491}

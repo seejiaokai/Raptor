@@ -161,6 +161,17 @@ export function trackerFormCount() {
   if (!formFn) return []
   try { const c = formFn(); return Array.isArray(c) ? c.filter(x => x && typeof x.boxes === 'number') : [] } catch (_) { return [] }
 }
+/* …AND WHICH WINDOW A COUNT IS (G1-2 — the card's second line names the form whose count asks: a fresh Fable's read of the
+   names, "Back to the builder" 2): the TRK_WINDOWS id of the window that reported this very count (one of
+   trackerFormCount's), so ui/guard.ts reads the name from that window and never from the first Tracker window on the page
+   (Show All's, open under "Edit details", would be named instead). Never loaded: null. */
+let formWinFn = null
+export function onTrackerFormWindow(f) { formWinFn = typeof f === 'function' ? f : null }
+/** the TRK_WINDOWS id of the window whose count this is — null if none of the open forms reported it */
+export function trackerFormWindow(count) {
+  if (!formWinFn) return null
+  try { const w = formWinFn(count); return typeof w === 'string' ? w : null } catch (_) { return null }
+}
 let askingFn = null
 export function onTrackerAsking(f) { askingFn = typeof f === 'function' ? f : null }
 /** the Tracker's unsaved-edits question is up — asked by a pick or a sign-out, over whatever page he is on */
