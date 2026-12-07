@@ -76,6 +76,18 @@ the item cannot be archived before. **Any chat that changes or checks a screen f
 plan and searches the full rows for the screen.** The lines already on the pages for work not yet built stay as they
 are until [RULES-PAGES-TIGHTEN]'s second part moves them.
 
+**A ruling held by tests — off the pages once held (D3380, D3393, 7 Dec 26).** A new ruling that only settles how one
+built thing behaves is stated on its page until a test holds it whole; then its line moves, whole, to the register of
+rules held by tests (`raptor-port/docs/held-by-tests.md`, searched, never loaded), the entry marked
+`Held under D3380: D<n>` on a line of its own; the ruling stays live, its full row kept. "Holds it" means all five: the
+test covers every claim; names the ruling; says "his ruling — ask him before changing"; was seen failing with the app
+broken on purpose; ran and passed in GitHub's run (the agent's reading, told to him). In doubt, it stays. His tastes and
+standing preferences, how we work, who may do what, what is saved, OIL and the published record always stay on the
+pages. **The gate takes the mark for a page line only while every test the entry cites carries the number and "ask him
+before changing" in its title, or a comment inside it or just above it;** the rest is the readers'. A line already on a
+page leaves only when a job on its screen writes the test holding it whole, or on his word (D3397). How one screen
+looks → the job's notes; how one built thing behaves → the register, once held; how every screen behaves → the page.
+
 **A reading — what a word of his covers, or a case his words do not name, that a person would see — is his to settle,
 whoever meets it: drawing, wording, building, reading or walking.** It is never built on, drawn as settled or folded
 into other wording: it goes to him as its own question, with a worked example and how the app answers the same question

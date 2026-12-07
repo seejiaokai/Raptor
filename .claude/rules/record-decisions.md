@@ -32,7 +32,8 @@ rulings down at the moment (D1556).
   size, a place, a word, a count — goes, with its number, in that work's backlog item and its plan, if it has one, its
   row's last cell opening `Look only: [ITEM-ID]`; who may do what, what is saved or recorded, how every screen behaves,
   what a fresh model would get wrong untold, and one in doubt, go on the page; a build is finished only when a test
-  holds each such choice, naming its ruling (`DECISIONS.md`).
+  holds each such choice, naming its ruling (`DECISIONS.md`). A ruling that only settles how one built thing behaves
+  leaves its page once a test holds it whole, for the register of rules held by tests (D3380, D3393 — `DECISIONS.md`).
 - **Put it where it belongs, not where you happen to be working** — the error both misses shared.
 
 ## Two catches, because the moment will sometimes be missed

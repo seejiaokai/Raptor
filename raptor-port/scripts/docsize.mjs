@@ -130,7 +130,9 @@ const FILES = [
      ruling overwrites another is a live rule every session must carry, the moment a ruling is heard. 145 -> 160,
      28 Sep 26 (owner, D390): how a ruling is read and filed now that each loads as one line — open its full row
      before acting on its detail; search the full-text folder with the shell — is a live rule every session carries. */
-  ['.claude/rules/record-decisions.md',  0,   93],   // 160 -> 93 (8 Nov 26): a checklist of 84 lines (D1735) - the head of the bug-check row above
+  /* record-decisions 93 -> 95 (8 Dec 26, chat 318, on his "merge live"): one pointer to DECISIONS.md's new paragraph
+     "A ruling held by tests" (D3380, D3393), beside the look-only pointer. Room, not a target (D141). */
+  ['.claude/rules/record-decisions.md',  0,   95],   // 160 -> 93 (8 Nov 26): a checklist of 84 lines (D1735) - the head of the bug-check row above
   /* plain-language 60 -> 70 and shipping 110 -> 115 (16 Oct 26, the documents tidy after pull request 519 went live): both
      crossed with his rulings of 15 Oct 26 on when the preview link, the pictures and the handoff prompt come (D904-D906)
      and that pictures come whenever anything on screen is talked about (D921) - live rules every chat must carry before
@@ -232,7 +234,10 @@ const FILES = [
   /* 120 -> 140 (4 Dec 26, chat 258 — merged only on his "merge live"): the recording steps gained his D3241, D3243 (the
      paragraph "A look-only design choice", 13 lines) and D3244 (step 2 states restating whole as the usual way, 5 lines) —
      the head of this file is those steps' one full home; the always-loaded rule files only point to it */
-  ['DECISIONS.md',                       1,  140],   // 95 -> 96 (1 Nov 26, D1554): the map gained ONE row - the screen-design rulings' own area file
+  /* 140 -> 152 (8 Dec 26, chat 318 — merged only on his "merge live"): the recording steps gained his D3380, D3393 (the
+     paragraph "A ruling held by tests", 12 lines), the same shape as the look-only paragraph above — its one full home;
+     record-decisions.md only points to it. Room, not a target (D141). */
+  ['DECISIONS.md',                       1,  152],   // 95 -> 96 (1 Nov 26, D1554): the map gained ONE row - the screen-design rulings' own area file
 ]
 /* THE AREA RULINGS FILES — a tripwire in UTF-8 BYTES of the whole file, frontmatter and every section included (owner,
    D390 narrowing D141, 28 Sep 26): since each ruling became ONE short line, a line count cannot see a file growing
