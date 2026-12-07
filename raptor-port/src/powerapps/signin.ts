@@ -119,6 +119,9 @@ function makeSession(result: SignIn): void {
 
 async function onAnswer(tag: number, answer: unknown): Promise<void> {
   if (tag !== attempt || state !== 'waiting') return
+  /* an empty answer — none at all — is not kept by Microsoft's library, so a Retry asks afresh and may get in: the
+     Retry page, never "not on the list" (his D3386, 7 Dec 26; an answer naming a user with no ids stays 'refused') */
+  if (!answer) { noAnswer(tag); return }
   /* only the pair is read — never a name or an address, which the player may also send */
   const user = (answer as any)?.user
   const key = user ? identityKey(user.tenantId, user.objectId) : null

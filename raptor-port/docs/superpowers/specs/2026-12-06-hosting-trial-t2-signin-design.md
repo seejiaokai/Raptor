@@ -439,7 +439,9 @@ pages:**
 1. **(b) "→ the existing access screen"** is narrowed to the access screen's **suspended** state only, never its
    "Request access" form — a request in the trial is saved where no admin can see it and would need the Microsoft
    address the contract forbids reading (§5.1, §5.3).
-2. **An answer that arrives but carries no ids** goes to "not on the list", not to Retry. The contract names only
+2. *(Narrowed 7 Dec 26 by his D3386: an EMPTY answer — none at all — goes to Retry, since the library keeps only a
+   non-empty answer; what follows holds for an answer naming a user with no ids.)* **An answer that arrives but carries
+   no ids** goes to "not on the list", not to Retry. The contract names only
    "no answer"; the library keeps its answer, so Retry would return the same empty one for ever (§0).
 3. **A rejection** goes to the Retry page at once rather than after the 10 s. The contract speaks only of the clock;
    waiting it out tells the person nothing more.

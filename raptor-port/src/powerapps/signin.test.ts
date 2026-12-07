@@ -2,7 +2,7 @@
 /* The sign-in by Microsoft in the Power Apps build ([M365-HOSTING-TRIAL], the plan's T2; his D3365, D3381 — D3383;
    the design §6 (a)–(d), (f)). The player's answer, the two built-in digests and the clock are replaced through seams;
    only made-up all-zero ids, as in .env.powerapps.example. */
-import { createHash, webcrypto } from 'node:crypto'
+import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../state/accounts', async orig => {
@@ -45,7 +45,13 @@ let saved: { list: any[]; people: Record<string, any> }
 
 beforeEach(() => {
   vi.useFakeTimers()
-  vi.stubGlobal('crypto', webcrypto)
+  /* the browser's digest, answered at once: the real one runs on Node's worker threads, which the fake clock's flush
+     does not wait for, so on a busy machine an answer's digest landed after the test looked (seen 7 Dec 26, chat 309).
+     identity.test.ts holds that this digest and the browser's own agree. */
+  vi.stubGlobal('crypto', { subtle: { digest: async (_alg: string, data: Uint8Array) => {
+    const b = createHash('sha256').update(data).digest()
+    return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)
+  } } })
   resetPaSignInForTests()
   setTrialDigestsSeam(() => DIGESTS)
   store.resetSession(null)
@@ -228,8 +234,15 @@ describe('(d) two pages, late and stale answers', () => {
     await signInWith(answer(T, ADMIN))
     expect(paState()).toBe('noanswer')
   })
-  it('an answer with no user, or no ids → refused (Retry would get the same answer)', async () => {
-    for (const a of [{ app: {}, host: {} }, answer(undefined, undefined), null]) {
+  it('an empty answer (none at all) → noanswer: the library keeps no empty answer, so Retry may get in (his D3386)', async () => {
+    for (const a of [null, undefined]) {
+      resetPaSignInForTests(); setTrialDigestsSeam(() => DIGESTS)
+      await signInWith(a)
+      expect(paState()).toBe('noanswer')
+    }
+  })
+  it('an answer with no user, or no ids → refused (Retry would get the same answer; D3383, narrowed by D3386)', async () => {
+    for (const a of [{ app: {}, host: {} }, answer(undefined, undefined)]) {
       resetPaSignInForTests(); setTrialDigestsSeam(() => DIGESTS)
       await signInWith(a)
       expect(paState()).toBe('refused')
