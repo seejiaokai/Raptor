@@ -405,6 +405,7 @@ mover('the recorder refuses a home that is only a comment (Astra 1)', false, { p
 mover('…and with the item naming it, the recorder has nothing owed', true, { prep: c => { withLook(c); c.commit('a look-only choice its item names') }, args: ['--rulings'], check: (c, r) => /STATE ON THE PAGES/.test(r.stdout) ? 'an edit was still owed' : '' })
 /* a ruling held under D3380 (his D3380, D3393): the recorder reads the mark as the gate does */
 mover('the recorder takes a ruling held under D3380 with no page line: nothing owed', true, { prep: c => { withHeld(c); c.commit('a ruling held under D3380') }, args: ['--rulings'], check: (c, r) => /STATE ON THE PAGES/.test(r.stdout) ? 'an edit was still owed' : '' })
+mover('…and names a malformed mark, as the gate does (fixes round 1)', false, { prep: c => { withHeld(c, { mark: 'Held under D3380 D7' }); c.commit('a malformed mark') }, args: ['--rulings'], check: (c, r) => /line 9 — a mark not in its one shape/.test(r.stdout + r.stderr) ? '' : 'the malformed mark was not named' })
 mover('…and prints the edit owed when its cited test lacks the number', false, { prep: c => { withHeld(c, { test: `// ${ASKW}\nit('the arrows keep their place', () => {})\n` }); c.commit('a held ruling whose test lacks its number') }, args: ['--rulings'], check: (c, r) => /D7 is marked "Held under D3380"/.test(r.stdout + r.stderr) ? '' : 'the edit owed was not printed' })
 { /* read directly from pageDebts — the gate's and the recorder's one reading */
   const RLk = await import(pathToFileURL(join(HERE, 'docsize-rulings.mjs')).href)
