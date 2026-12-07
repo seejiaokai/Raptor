@@ -39,6 +39,9 @@ what could not be checked is listed in §10a. Still owed: the blind reads by Ast
    no below-zero question. Typing a figure in a person's box starts tracking that kind for him; clearing the box stops
    it, and Undo brings the figure back. Today an emptied box is refused, so clearing is new. The LVE box can never be
    cleared. Whoever may type a figure may clear it: an admin, or a member on his own row while the Balances are unlocked.
+   A member locks the figures he typed with "Lock typed balances" on the Balances page and in his person window; each
+   figure counts the moment he leaves its box; nothing locks while carried forward is empty; once locked, only an admin
+   changes or clears it (D3264, card E1 A, 7 Dec 26). Whether a figure an admin typed is locked for him is next round's.
 6. **Standby:** MAT, NPM and ADL close a person to everything, an SC SPARE, AVALON or BB included, as overseas leave
    does. MRL, SPL and Other leave still let him stand by, as local leave does.
 6a. **On a published day** nothing new happens: one of these leaves filed, changed or deleted over a published day reads
@@ -286,7 +289,7 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
    - **History.** `changelines.ts` writes a line for a forward delete (words §6) and keeps the Undo's own line for a
      replayed one, told apart by the command's origin, never by a caller's note (M5a's security read, finding 2).
    - **A member's view.** He may clear his own box while unlocked, as he may type it (D3206's reading of D1489, told to
-     him); the admin sees the line in the history. Clearing his own box only switches off his own below-zero question,
+     him), but never a figure he has locked with "Lock typed balances" (D3264); the admin sees the line in the history. Clearing his own box only switches off his own below-zero question,
      which typing a large figure already does.
 
    The permissions table (`data-model.md` §11) gains the clear beside the type; the security read covers it (D1411).
@@ -453,7 +456,8 @@ no Other leave balance box, Days taken only (D3257); Q8 A — for CCL, FCL, PL, 
 tracks the kind, LVE keeps its old openings as typed, as §4.5 proposed (D3258). Q10 is set aside by his own idea, a
 member's "Save and lock" (card Q12 on the round's page), not yet answered. Redrawn 5 Dec 26 as card E1 on his
 ideas: figures kept as typed, carried forward amber until typed, a lock button he presses — "Lock typed balances" (D3261)
-— and the admin unlocking one person (D3260); the phone heading "INCL. CARRIED" (D3259). E1 itself waits for his answer.
+— and the admin unlocking one person (D3260); the phone heading "INCL. CARRIED" (D3259). E1 answered A on 7 Dec 26, with
+the unlock of one person and the padlock on every row as drawn (D3264); round 9 puts what it leaves open.
 
 - **Q1 — Do the new kinds join "All leave taken" (LVE TOT)?** Today it is LL + OL + OIL + CCL + FCL + CL + PL, his own
   grouping; EL is not in it. Example: a MAT of many weeks would put one person's LVE TOT far above everyone else's year of LL and OL (no
@@ -505,11 +509,14 @@ ideas: figures kept as typed, carried forward amber until typed, a lock button h
   CCL so it is tracked; Ranger, while the Balances are unlocked, empties the box. D3206 names the admin; a member may type
   his own figure today (D1489). Recommendation: no — clearing is an admin's, since it undoes an admin's choice to track
   and hides the figure from Approvals; a member may still type a figure. (Opus F4.)
+  **Part answered by E1 A (D3264, 7 Dec 26):** a figure he locked only an admin changes or clears; one he typed and has
+  not locked he may change or clear while unlocked. Q10's own example, a figure an admin typed, goes to him in round 9.
 - **Q11 — May a member rename his pending Other leave after bidding has closed?** Example: Ranger's Other leave "Study
   leave" is pending, bidding closed; he wants "Exam leave". Recommendation: yes, as he may change its remarks then — the
   name is words, not days; an admin sees the change in the history. (Opus F1.7.)
 
-**Told to him, not asked (in §0):** EL already taken is recounted the new way; whoever may type a figure may clear it;
+**Told to him, not asked (in §0):** EL already taken is recounted the new way; whoever may type a figure may clear it (a
+member never a figure he has locked — D3264);
 the LVE box is never cleared; a rename of an Other leave over a published day reads pending.
 
 ---
