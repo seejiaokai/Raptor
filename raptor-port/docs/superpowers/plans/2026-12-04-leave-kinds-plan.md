@@ -457,7 +457,7 @@ tracks the kind, LVE keeps its old openings as typed, as §4.5 proposed (D3258).
 member's "Save and lock" (card Q12 on the round's page), not yet answered. Redrawn 5 Dec 26 as card E1 on his
 ideas: figures kept as typed, carried forward amber until typed, a lock button he presses — "Lock typed balances" (D3261)
 — and the admin unlocking one person (D3260); the phone heading "INCL. CARRIED" (D3259). E1 answered A on 7 Dec 26, with
-the unlock of one person and the padlock on every row as drawn (D3264); round 9 puts what it leaves open. E2, 7 Dec 26: on 1 January nothing he locked opens by itself, an admin opens it (D3265); how is put to him. E3 A: a wrong locked figure the admin types right, nothing new (D3266). E4 A: an admin's figure is locked for the member at once (D3267). E5 A: Undo takes back his own lock (D3268). E2b, 7 Dec 26: no January line; the admin unlocks every member at once whenever he chooses by turning "Lock for members" off, which clears every member's own lock (D3410, D3411), every kind, LVE and admin-typed figures too, no question (D3412); a person's grade changed during the year adds the difference to his Official bal at once (D3269).
+the unlock of one person and the padlock on every row as drawn (D3264); round 9 puts what it leaves open. E2, 7 Dec 26: on 1 January nothing he locked opens by itself, an admin opens it (D3265); how is put to him. E3 A: a wrong locked figure the admin types right, nothing new (D3266). E4 A: an admin's figure is locked for the member at once (D3267). E5 A: Undo takes back his own lock (D3268). E2b, 7 Dec 26: no January line; the admin unlocks every member at once whenever he chooses by turning "Lock for members" off, which clears every member's own lock (D3410, D3411), every kind, LVE and admin-typed figures too, no question (D3412); a person's grade changed during the year adds the difference to his Official bal at once (D3269). **Rounds 10–11, 7 Dec 26, "All as recommended" (chat 311):** G1 A, the grade change's history line "Official bal 24 → 27 (+3 with grade)", none where nothing moved (D3413, narrowing D3412's words); G2 A, a typed figure's history line "Official bal 32.5 → 33" (D3414); Q3 A, Q5 A and Q7 A below (D3415, D3416, D3417).
 
 - **Q1 — Do the new kinds join "All leave taken" (LVE TOT)?** Today it is LL + OL + OIL + CCL + FCL + CL + PL, his own
   grouping; EL is not in it. Example: a MAT of many weeks would put one person's LVE TOT far above everyone else's year of LL and OL (no
@@ -467,13 +467,13 @@ the unlock of one person and the padlock on every row as drawn (D3264); round 9 
 - **Q2 — May an admin type a balance for Other leave?** Other leave mixes kinds nobody planned for, so one balance across
   them means little. Recommendation: no balance box for OTL; its days show in Days taken only. (A fresh Fable named this a
   reading D3200 and D3206 would otherwise settle.)
-- **Q3 — The Balances page with six more columns.** Drawn on his iPhone and a desktop before building (D1625): today's
+- **Q3 — answered A, 7 Dec 26 (D3415): five more columns after CL, desktop and phone alike, the phone's pinch fitting the whole row.** **Q3 — The Balances page with six more columns.** Drawn on his iPhone and a desktop before building (D1625): today's
   "Other leave" group widens from 5 to 11 (10 if Q2 is "no"). Recommendation drawn with it.
 - **Q4 — The words of §6**, drawn, in one round.
 
 **Added by Fable's revision (each his to answer; none is decided in §4):**
 
-- **Q5 — How is an Other leave placed on the Leave War once its name is typed?** When it happens: an admin or a member
+- **Q5 — answered A, 7 Dec 26 (D3416): a "Place" button at the name box's right, greyed while empty; Enter or Done the same.** **Q5 — How is an Other leave placed on the Leave War once its name is typed?** When it happens: an admin or a member
   taps a day, opens More ▾ and picks Other leave, a few times a year. Every other leave button places the leave at one
   tap; Other leave cannot, because its name is required, and the approved drawing shows the name box with nothing to
   press. Example: Saber (admin) taps Wed 9 Dec on Ranger's row, picks Other leave, types "Study leave". Recommendation: the
@@ -485,7 +485,7 @@ the unlock of one person and the padlock on every row as drawn (D3264); round 9 
   a reading. Example: Ranger's "Study leave", Mon to Wed, is shortened to Mon and Tue. Recommendation: the name stays
   (without it the leave could not be saved at all), the remarks and Document go as for every leave; a change to another
   kind drops the name, since only Other leave has one.
-- **Q7 — Does a tracked kind show its figure in its More ▾ row?** D3203 left this open. Example: an admin has typed 5 for
+- **Q7 — answered A, 7 Dec 26 (D3417): yes, at the row's right and on the lit More ("EL 3 ▾"); a kind on trust code and name only.** **Q7 — Does a tracked kind show its figure in its More ▾ row?** D3203 left this open. Example: an admin has typed 5 for
   Ranger's EL; he opens More ▾. Recommendation: yes, the figure at the row's right as a leave button shows it, and on
   the lit "EL ▾" button; a kind on trust shows its code and name only. Drawn with Q5.
 
