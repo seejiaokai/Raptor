@@ -457,7 +457,7 @@ tracks the kind, LVE keeps its old openings as typed, as §4.5 proposed (D3258).
 member's "Save and lock" (card Q12 on the round's page), not yet answered. Redrawn 5 Dec 26 as card E1 on his
 ideas: figures kept as typed, carried forward amber until typed, a lock button he presses — "Lock typed balances" (D3261)
 — and the admin unlocking one person (D3260); the phone heading "INCL. CARRIED" (D3259). E1 answered A on 7 Dec 26, with
-the unlock of one person and the padlock on every row as drawn (D3264); round 9 puts what it leaves open. E2, 7 Dec 26: on 1 January nothing he locked opens by itself, an admin opens it (D3265); how is put to him.
+the unlock of one person and the padlock on every row as drawn (D3264); round 9 puts what it leaves open. E2, 7 Dec 26: on 1 January nothing he locked opens by itself, an admin opens it (D3265); how is put to him. E3 A: a wrong locked figure the admin types right, nothing new (D3266). E4 A: an admin's figure is locked for the member at once (D3267). E5 A: Undo takes back his own lock (D3268).
 
 - **Q1 — Do the new kinds join "All leave taken" (LVE TOT)?** Today it is LL + OL + OIL + CCL + FCL + CL + PL, his own
   grouping; EL is not in it. Example: a MAT of many weeks would put one person's LVE TOT far above everyone else's year of LL and OL (no
@@ -510,7 +510,8 @@ the unlock of one person and the padlock on every row as drawn (D3264); round 9 
   his own figure today (D1489). Recommendation: no — clearing is an admin's, since it undoes an admin's choice to track
   and hides the figure from Approvals; a member may still type a figure. (Opus F4.)
   **Part answered by E1 A (D3264, 7 Dec 26):** a figure he locked only an admin changes or clears; one he typed and has
-  not locked he may change or clear while unlocked. Q10's own example, a figure an admin typed, goes to him in round 9.
+  not locked he may change or clear while unlocked. Q10's own example, a figure an admin typed: **answered by E4 A (D3267, 7 Dec
+  26)** — locked for him at once; he never clears it.
 - **Q11 — May a member rename his pending Other leave after bidding has closed?** Example: Ranger's Other leave "Study
   leave" is pending, bidding closed; he wants "Exam leave". Recommendation: yes, as he may change its remarks then — the
   name is words, not days; an admin sees the change in the history. (Opus F1.7.)
