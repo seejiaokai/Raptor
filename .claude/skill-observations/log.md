@@ -2751,7 +2751,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 
 **Status:** OPEN
 **Date:** 7 Dec 26
-**Session context:** chat 305, continuing chat 303's [WALK-PICS-TO-D] (pull request 917) and the talon plan's reads
+**Session context:** chat 306, continuing chat 303's [WALK-PICS-TO-D] (pull request 917) and the talon plan's reads
 **Skill:** session-handoff
 **Type:** open-source
 **Phase/Area:** the opening line and the "overlaps to watch" note
