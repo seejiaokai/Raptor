@@ -7,7 +7,8 @@
     "commitTwoSentences": "Cannot be planned, but may still stand by on SC SPARE, AVALON or BB. Across an SC MAIN shift this is a Warning, because it is a real commitment, not academics.",
     "local": "cannot be planned, but may still stand by on SC SPARE, AVALON or BB",
     "odA": "cannot be planned, and cannot stand by on SC SPARE, AVALON or BB",
-    "odB": "out of reach: cannot be planned, and cannot stand by on SC SPARE, AVALON or BB"
+    "odB": "out of reach: cannot be planned, and cannot stand by on SC SPARE, AVALON or BB",
+    "attb": "no flying, and cannot stand by on SC SPARE or an AVALON or BB seat; may still stand a duty, sit a sim or take a ground slot; an SC MAIN shift is a Warning, because it may require him to fly"
   },
   "q4b": {
     "lead": "MAT + planned",
