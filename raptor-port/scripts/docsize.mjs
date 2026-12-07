@@ -1348,6 +1348,99 @@ if (process.argv.includes('--marks')) {
   process.exit(0)
 }
 
+/* WALK PICTURES STAY OUT OF THE PROJECT (his D3374, [WALK-PICS-TO-D], 7 Dec 26). A walk still takes its pictures, but
+   they stay in the chat's folder on D (`D:/raptor-work/<chat>/walks/`); the project keeps the approved drawings, the
+   drawing check's record folders and, per job, the few pictures that decided something, beside the evidence sheet
+   (`raptor-port/docs/handpass/kept/`). `.gitignore` leaves new walk pictures out, so this fails only a picture forced in
+   (`git add -f`) — the backstop the talon plan's step 0.4 asks for: one walk committed puts the gigabytes back.
+   The change dates itself: a commit counts only if its own `.gitignore` carries the walk-pictures line, so a branch's
+   commits from before this change (the multi-squadron batch's walks) pass, and a commit made after it — on any branch
+   that has brought it in by a merge — does not (a rebase re-makes old commits under the rule, and they then fail).
+   Every commit since the base is read, not only the tip: a picture committed and then taken out again still carries its
+   bytes to GitHub (Astra's read, 7 Dec 26). New CONTENT counts — a new picture, or an old tracked one re-drawn (a tracked
+   file is never hidden by `.gitignore`; Opus's read) — and a merge counts only what matches none of its parents, so a
+   picture an older branch brings in by merge passes, committed or still staged. With no base (no `main` here at all)
+   only what is staged is read; GitHub's run always has one. */
+const WALK_DIR = 'raptor-port/docs/img/handpass/'
+const WALK_RULE = 'raptor-port/docs/img/handpass/**/*.png' // the .gitignore line that marks the change
+const isWalkPic = p => p.startsWith(WALK_DIR) && /\.(png|jpe?g|webp|gif|mp4|webm)$/i.test(p) && !/\/(drawcheck|drawcheck-records)\//.test(p)
+const ignoresWalkPics = text => splitLines(text || '').some(l => l.trim() === WALK_RULE)
+function walkPictures() {
+  /* the self-test's way to make one git read fail (DOCSGUARD_FAIL_GIT, a piece of its command line): a read that fails
+     must stop the check, never pass a picture — Astra's re-reads twice found one that passed */
+  const failing = process.env.DOCSGUARD_FAIL_GIT
+  const wgit = (...args) => failing && args.join(' ').includes(failing) ? null : tryGit(...args)
+  const need = (...args) => { const out = wgit(...args); if (out === null) throw new Error(`git ${args.slice(0, 2).join(' ')} failed`); return out }
+  const z = s => s.split('\0').filter(Boolean)
+  /* the walk pictures whose content differs from each of `against` — what matches any one of them is inherited, not new */
+  const newAgainst = (against, target) => {
+    const sets = against.map(a => new Set(z(need('diff', ...target(a), '--name-only', '-z', '--no-renames', '--diff-filter=AMT', '--', WALK_DIR)).filter(isWalkPic)))
+    return sets.length ? [...sets[0]].filter(p => sets.every(s => s.has(p))) : []
+  }
+  /* whether `rev` (a commit, or ':' for what is staged) carries the rule. Only a .gitignore git says is ABSENT means
+     "no rule"; a read that fails stops the check (Astra's re-read: a failed read passed a picture as "no rule") */
+  /* read once per distinct .gitignore, by its id — asking per commit doubled the turn-end check on a long branch (Opus's
+     third read: 300 walk commits, 8 s became 15 s); a .gitignore left in a merge conflict is named, since "run again"
+     cannot help it */
+  const ruledCache = new Map(), ruledBlob = new Map()
+  const ruledAt = rev => {
+    if (!ruledCache.has(rev)) {
+      const entry = rev === ':' ? need('ls-files', '--stage', '-z', '--', '.gitignore') : need('ls-tree', '-z', rev, '--', '.gitignore')
+      if (rev === ':' && / [123]\t/.test(entry)) throw new Error('.gitignore has a merge conflict — settle it, keeping the walk-pictures block whole, then run again')
+      const id = entry ? entry.split(/\s+/)[rev === ':' ? 1 : 2] : null
+      if (id && !ruledBlob.has(id)) ruledBlob.set(id, ignoresWalkPics(need('cat-file', 'blob', id)))
+      ruledCache.set(rev, id ? ruledBlob.get(id) : false)
+    }
+    return ruledCache.get(rev)
+  }
+  /* bytes the base's history already holds are not new: an old picture moved, or put back after a delete (Fable's read;
+     the whole history, not the base's tree alone — Astra's third read: one deleted on main, then restored, failed).
+     Asked only once a picture is found; about a second on the full project */
+  let baseBlobs = null
+  const atBase = id => {
+    if (!BASE) return false
+    baseBlobs ??= new Set(splitLines(need('rev-list', '--objects', '--no-object-names', BASE, '--', WALK_DIR)).filter(Boolean))
+    return baseBlobs.has(id)
+  }
+  try {
+    // the marker line tidied away (it looks like a copy of the any-case line below it) would switch the check off
+    if (BASE && ruledAt(BASE) && !ruledAt(':')) return [`the walk-pictures line left .gitignore — put back exactly: ${WALK_RULE} (his D3374; this check finds the change by it)`]
+    const head = need('rev-parse', 'HEAD').trim()
+    const bad = new Map() // picture -> where it came in
+    if (BASE && BASE !== head) {
+      /* a commit made after the rule reached the base's own line is under it even on a branch that never brought `main`
+         in — that branch's guides still say "commit the pictures" (Fable's read: such a walk passed GitHub's run) */
+      /* the rule's time read from the first of the base, origin/main and main that carries it: a local run's base is the
+         branch's old fork point, without the rule (Opus's third read: such a walk passed until GitHub's run) */
+      const ruleRef = [BASE, ...['origin/main', 'main'].map(r => wgit('rev-parse', '--verify', '--quiet', `${r}^{commit}`)?.trim())].find(r => r && ruledAt(r))
+      const since = ruleRef ? Number(splitLines(need('log', '--first-parent', '-m', '--format=%ct', `-S${WALK_RULE}`, ruleRef, '--', '.gitignore')).filter(Boolean).pop() ?? Infinity) : Infinity
+      for (const line of splitLines(need('rev-list', '--full-history', '--timestamp', head, `^${BASE}`, '--', WALK_DIR)).filter(Boolean)) {
+        const [when, c] = line.split(' ')
+        if (!ruledAt(c) && !(Number(when) > since)) continue
+        const parents = need('show', '-s', '--format=%P', c).trim().split(/\s+/).filter(Boolean)
+        const fresh = parents.length ? newAgainst(parents, p => [p, c])
+          : z(need('diff-tree', '-r', '--root', '--name-only', '-z', '--no-renames', '--diff-filter=AMT', c, '--', WALK_DIR)).filter(isWalkPic)
+        for (const p of fresh) if (!bad.has(p) && !atBase(need('rev-parse', `${c}:${p}`).trim())) bad.set(p, `commit ${c.slice(0, 9)}`)
+      }
+    }
+    // staged and not yet committed, read against HEAD and any merge under way, under the STAGED .gitignore
+    if (ruledAt(':')) {
+      const mergeFile = need('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD').trim()
+      const tips = [head, ...(existsSync(mergeFile) ? splitLines(readFileSync(mergeFile, 'utf8')).map(s => s.trim()).filter(Boolean) : [])]
+      for (const p of newAgainst(tips, t => ['--cached', t])) if (!bad.has(p) && !atBase(need('rev-parse', `:${p}`).trim())) bad.set(p, 'staged')
+    }
+    if (!bad.size) return []
+    const list = [...bad].slice(0, 5).map(([p, w]) => `${p} (${w})`).join(', ')
+    return [`${bad.size} walk picture(s) saved into the project after his D3374: ${list}${bad.size > 5 ? ` … and ${bad.size - 5} more` : ''}. ` +
+      `A walk's pictures stay in D:/raptor-work/<chat>/walks/; the few that decided something are copied to raptor-port/docs/handpass/kept/<date>-<job>/. ` +
+      `Staged only: a new one comes out with git rm --cached -- <file> (it stays on disk); a re-drawn old one — first copy the new picture to the walk's folder on D — goes back with git restore --source=HEAD --staged --worktree -- <file>. ` +
+      `Committed, not pushed: take it out of those commits (git reset --soft to before them, then commit again without it). ` +
+      `Pushed: a new branch from main carrying the work without those commits, and a new pull request — raptor-port/docs/walk-scripts.md §5.`]
+  } catch (e) {
+    return [`the walk-picture check could not finish (${e.message}) — run npm run docsize again; it never passes a change it could not read`]
+  }
+}
+
 /* ---------- run ---------- */
 const allow = allowances()
 const paths = changedPaths()
@@ -1361,7 +1454,7 @@ const st = structure()
 /* The readings (his D2567, D2610 — readings.mjs): a tag with no open mark, and a comment this branch adds that speaks
    of a reading untagged. Run with the inventory, so the Stop hook and GitHub's run both enforce it. */
 const rd = readingsCheck({ repo: REPO, base: BASE })
-let failures = [...inv.fails.map(f => `inventory: ${f}`), ...hm.fails.map(f => `homes: ${f}`), ...rulings(allow).map(f => `rulings: ${f}`), ...st.fails.map(f => `structure: ${f}`), ...rd.fails.map(f => `readings: ${f}`)]
+let failures = [...inv.fails.map(f => `inventory: ${f}`), ...hm.fails.map(f => `homes: ${f}`), ...rulings(allow).map(f => `rulings: ${f}`), ...st.fails.map(f => `structure: ${f}`), ...rd.fails.map(f => `readings: ${f}`), ...walkPictures().map(f => `pictures: ${f}`)]
 for (const w of [...inv.warns, ...st.warns]) console.log(`  note: ${w}`)
 /* the look-only choices this change keeps off the pages (D3241, D3243), named for whoever reads the change: the check
    cannot tell a look from a rule, so the sorting is read by a person */

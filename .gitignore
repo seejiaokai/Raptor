@@ -40,3 +40,19 @@ dist-e2e/
 !raptor-port/.env.powerapps.example
 power.config.json
 dist-powerapps/
+# Walk pictures stay out of the project (his D3374, [WALK-PICS-TO-D], 7 Dec 26): a walk's pictures go to the chat's
+# folder on D, D:/raptor-work/<chat>/walks/; the few that decided something are copied to raptor-port/docs/handpass/kept/.
+# The drawing check's record folders are saved as before. Old pictures already in the project stay tracked until the
+# talon switch ([GITHUB-SHRINK]). The document check fails a picture forced in with `git add -f`; it finds this change
+# by the first line below, so keep that line as it is.
+raptor-port/docs/img/handpass/**/*.png
+# the same in any case, for a machine whose git matches names case by case (Linux, Codex — the Opus read, 7 Dec 26)
+raptor-port/docs/img/handpass/**/*.[pP][nN][gG]
+raptor-port/docs/img/handpass/**/*.[jJ][pP][gG]
+raptor-port/docs/img/handpass/**/*.[jJ][pP][eE][gG]
+raptor-port/docs/img/handpass/**/*.[wW][eE][bB][pP]
+raptor-port/docs/img/handpass/**/*.[gG][iI][fF]
+raptor-port/docs/img/handpass/**/*.[mM][pP]4
+raptor-port/docs/img/handpass/**/*.[wW][eE][bB][mM]
+!raptor-port/docs/img/handpass/**/drawcheck/**
+!raptor-port/docs/img/handpass/**/drawcheck-records/**
