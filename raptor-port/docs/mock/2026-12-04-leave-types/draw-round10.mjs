@@ -58,8 +58,8 @@ async function world(phone) {
   return { ctx, page, phone, pre: phone ? 'p' : 'd', errs }
 }
 const shot = (w, name, clip) => w.page.screenshot({ path: path.join(OUT, `r10-${w.pre}-${name}.png`), ...(clip ? { clip } : {}) })
-async function mark(w, sels, n) {
-  await w.page.evaluate(({ sels, n }) => {
+async function mark(w, sels, n, left = false) {
+  await w.page.evaluate(({ sels, n, left }) => {
     const els = sels.flatMap(s => [...document.querySelectorAll(s)]).filter(e => e.getBoundingClientRect().width > 0)
     if (!els.length) return
     const r = els.map(e => e.getBoundingClientRect())
@@ -71,10 +71,12 @@ async function mark(w, sels, n) {
     const b = document.createElement('div')
     b.className = 'm311'
     b.textContent = n
-    /* the badge on the mark's top-right corner, clear of the words it marks */
-    b.style.cssText = `position:fixed;left:${Math.min(window.innerWidth - 26, x2 - 12)}px;top:${Math.max(2, y - 12)}px;min-width:24px;padding:0 5px;box-sizing:border-box;height:24px;border-radius:12px;background:#FFD23F;color:#111;font:700 14px/24px system-ui;text-align:center;z-index:100000;pointer-events:none`
+    /* the badge on the mark's top-right corner, clear of the words it marks; a history line's on its right edge,
+       half-way down, in the line's empty end, clear of the who-and-when above (Fable's page review, 7 Dec 26) */
+    const bl = Math.min(window.innerWidth - 26, x2 - 12), bt = left ? y + (y2 - y) / 2 - 12 : Math.max(2, y - 12)
+    b.style.cssText = `position:fixed;left:${bl}px;top:${bt}px;min-width:24px;padding:0 5px;box-sizing:border-box;height:24px;border-radius:12px;background:#FFD23F;color:#111;font:700 14px/24px system-ui;text-align:center;z-index:100000;pointer-events:none`
     document.body.append(d, b)
-  }, { sels, n })
+  }, { sels, n, left })
 }
 const unmark = w => w.page.evaluate(() => document.querySelectorAll('.m311').forEach(e => e.remove()))
 /* the picture is about Drifter's row: the SXO rows above Warden are left out, Warden and Ridge dimmed beside it */
@@ -104,6 +106,9 @@ const after = w => w.page.evaluate(PID => {
   /* the Leave War's just-changed tint (matrix.css lw-figflash, its first frame): fades to nothing in 700ms */
   box.style.backgroundColor = 'rgba(59, 198, 232, .38)'
   document.querySelector(`[data-testid="bal-war-${PID}"]`).textContent = '27'
+  /* the phone's heading as he ruled it, built in this job (D3259): "INCL. CARRIED", not "CARRIED" */
+  const h = [...document.querySelectorAll('.bp-cols > span')].find(s => s.textContent.trim() === 'CARRIED')
+  if (h) h.innerHTML = 'INCL.<br>CARRIED'
 }, PID)
 async function grade(w) {
   const g = w.page.locator(`[data-testid="bal-grade-${PID}"]`)
@@ -169,20 +174,20 @@ for (const phone of [false, true]) {
     for (const [name, L] of [['H-A', W.line], ['H-B', W.ruled]]) {
       await addLine(w, L)
       await w.page.evaluate(() => { document.querySelectorAll('.cw-g').forEach(g => { if (!g.querySelector('.r10line')) g.style.display = 'none' }) })
-      await mark(w, ['.r10line'], name.slice(2))
+      await mark(w, ['.r10line'], name.slice(2), true)
       await shot(w, name, await histClip(w)); await unmark(w)
       await w.page.evaluate(() => document.querySelectorAll('.cw-g').forEach(g => { g.style.display = '' }))
     }
     /* T0: both entries, Fable's grade line, the typed line as today; T1: the typed line renamed */
     await addLine(w, W.line)
     const typed = () => [...document.querySelectorAll('.cw-txt')].find(e => e.textContent.startsWith('LVE balance'))
-    await mark(w, ['.r10line'], 'A'); await w.page.evaluate(`(${typed})().classList.add('r10typed')`)
-    await mark(w, ['.r10typed'], 'T')
+    await mark(w, ['.r10line'], 'A', true); await w.page.evaluate(`(${typed})().classList.add('r10typed')`)
+    await mark(w, ['.r10typed'], 'T', true)
     await shot(w, 'T0', await histClip(w)); await unmark(w)
     await w.page.evaluate(({ from, to }) => {
       const t = document.querySelector('.r10typed'); t.firstChild.textContent = t.firstChild.textContent.replace(from, to)
     }, { from: W.typed.today, to: W.typed.new })
-    await mark(w, ['.r10line'], 'A'); await mark(w, ['.r10typed'], 'T')
+    await mark(w, ['.r10line'], 'A', true); await mark(w, ['.r10typed'], 'T', true)
     await shot(w, 'T1', await histClip(w)); await unmark(w)
     console.log(await w.page.evaluate(() => [...document.querySelectorAll('.cw-txt')].map(e => e.textContent)))
   }

@@ -1,7 +1,9 @@
 // Chat 311 (7 Dec 26): the plan's §8 Q3 — the Balances page with the five new kinds (MRL, MAT, NPM, SPL, ADL; no Other
 // leave box, his D3257), drawn on his iPhone and a desktop as Saber (admin). Every box but LVE drawn plain when nobody
 // has typed it (on trust, his D3205), as the build will show it.
-//   p-today   iPhone, today, the list scrolled to its right end (CL last)
+//   p-today   iPhone, today as built (untyped boxes amber), the list scrolled to its right end (CL last)
+//   p-B       iPhone, B: a new kind's column only once someone has a figure — one MAT figure typed, for Drifter
+//   (the phone's "Will build" pictures carry the heading "INCL. CARRIED", his D3259, built in this job)
 //   p-A1      iPhone, A: five more columns after CL, the list scrolled to its right end, the names still pinned
 //   p-A2      iPhone, A: the same pinched out (the page's own pinch, D1567) until the whole row fits the screen
 //   d-A       desktop at his PC's width (1536): the five new columns after CL, all in view
@@ -65,7 +67,11 @@ async function mark(w, sels, n) {
     const b = document.createElement('div')
     b.className = 'm311'
     b.textContent = n
-    b.style.cssText = `position:fixed;left:${Math.min(window.innerWidth - 26, x2 - 12)}px;top:${Math.max(2, y - 12)}px;min-width:24px;padding:0 5px;box-sizing:border-box;height:24px;border-radius:12px;background:#FFD23F;color:#111;font:700 14px/24px system-ui;text-align:center;z-index:100000;pointer-events:none`
+    /* the badge on the mark's left edge, in the group heading's empty band, clear of every column heading
+       (Fable's page review, 7 Dec 26) */
+    const grp = document.querySelector('.bp-grp')?.getBoundingClientRect()
+    const bt = grp && grp.top > y ? grp.top + grp.height / 2 - 12 : Math.max(2, y - 12)
+    b.style.cssText = `position:fixed;left:${x - 12}px;top:${bt}px;min-width:24px;padding:0 5px;box-sizing:border-box;height:24px;border-radius:12px;background:#FFD23F;color:#111;font:700 14px/24px system-ui;text-align:center;z-index:100000;pointer-events:none`
     document.body.append(d, b)
   }, { sels, n })
 }
@@ -83,7 +89,12 @@ const trust = w => w.page.evaluate(phone => {
   }
 }, w.phone)
 /* the five new kinds as more columns after CL, each box empty (nobody has typed) */
-const addCols = w => w.page.evaluate(({ kinds, phone }) => {
+/* the phone's heading as he ruled it, built in this job (D3259): "INCL. CARRIED", not "CARRIED" */
+const heading = w => w.page.evaluate(() => {
+  const h = [...document.querySelectorAll('.bp-cols > span')].find(s => s.textContent.trim() === 'CARRIED')
+  if (h) h.innerHTML = 'INCL.<br>CARRIED'
+})
+const addCols = (w, kinds = NEW5, fill = {}) => w.page.evaluate(({ kinds, phone, fill }) => {
   const pg = document.querySelector('[data-testid="balances-page"]')
   const blank = c => {
     c.classList.add('nk')
@@ -102,7 +113,12 @@ const addCols = w => w.page.evaluate(({ kinds, phone }) => {
       const last = [...r.querySelectorAll(':scope > .bp-oc')].pop()
       if (!last) continue
       let a = last
-      for (const k of kinds) { const c = last.cloneNode(true); c.classList.remove('sep'); blank(c); a.after(c); a = c }
+      const pid = r.dataset.testid.slice(8)
+      for (const k of kinds) {
+        const c = last.cloneNode(true); c.classList.remove('sep'); blank(c)
+        if (fill[pid]) c.querySelectorAll('input').forEach(e => { e.value = fill[pid] })
+        a.after(c); a = c
+      }
     }
   } else {
     const tb = pg.querySelector('table')
@@ -119,7 +135,7 @@ const addCols = w => w.page.evaluate(({ kinds, phone }) => {
       for (const k of kinds) { const c = td.cloneNode(true); blank(c); a.after(c); a = c }
     }
   }
-}, { kinds: NEW5, phone: w.phone })
+}, { kinds, phone: w.phone, fill })
 const toRight = w => w.page.evaluate(() => { const s = document.querySelector('[data-testid="bal-scroll"]'); s.scrollLeft = s.scrollWidth })
 /* the page's own pinch is a CSS zoom on the list (BalancesPage zoom); pinched out until the whole row fits */
 const pinchOut = w => w.page.evaluate(() => {
@@ -142,15 +158,30 @@ for (const phone of [false, true]) {
   const w = await world(phone)
   await trust(w)
   if (phone) {
-    await toRight(w); await w.page.waitForTimeout(150)
-    await shot(w, 'today', await clip(w))
+    await heading(w)
     await addCols(w); await w.page.waitForTimeout(100)
     await toRight(w); await w.page.waitForTimeout(150)
     await mark(w, ['.bp-cols .nkh', '.bp-row .nk'], '1')
     await shot(w, 'A1', await clip(w)); await unmark(w)
-    console.log('pinch', await pinchOut(w)); await w.page.waitForTimeout(150)
+    console.log('pinch A', await pinchOut(w)); await w.page.waitForTimeout(150)
     await mark(w, ['.bp-cols .nkh', '.bp-row .nk'], '1')
     await shot(w, 'A2', await clip(w)); await unmark(w)
+    await w.ctx.close()
+    /* today, untouched (the amber edges as built), and its own pinch-out for the size compared */
+    const t = await world(true)
+    await toRight(t); await t.page.waitForTimeout(150)
+    await shot(t, 'today', await clip(t))
+    console.log('pinch today', await pinchOut(t))
+    await t.ctx.close()
+    /* B: a new kind's column only once someone has a figure — an admin has typed one MAT figure, for Drifter */
+    const b = await world(true)
+    await trust(b); await heading(b)
+    await addCols(b, ['MAT'], { slipway: '10' }); await b.page.waitForTimeout(100)
+    await toRight(b); await b.page.waitForTimeout(150)
+    await mark(b, ['.bp-cols .nkh', '.bp-row .nk'], '1')
+    await shot(b, 'B', await clip(b))
+    await b.ctx.close()
+    continue
   } else {
     await addCols(w); await w.page.waitForTimeout(100)
     await mark(w, ['th.nkh', 'td.nk'], '1')

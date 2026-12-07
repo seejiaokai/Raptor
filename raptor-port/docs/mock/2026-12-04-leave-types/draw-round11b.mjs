@@ -65,8 +65,10 @@ async function mark(w, sels, n) {
     const all = sels.flatMap(s => [...document.querySelectorAll(s)]).filter(e => e.getBoundingClientRect().width > 0)
     if (!all.length) return
     const r = all.map(e => e.getBoundingClientRect())
-    const x = Math.min(...r.map(b => b.left)) - 4, y = Math.min(...r.map(b => b.top)) - 4
-    const x2 = Math.max(...r.map(b => b.right)) + 4, y2 = Math.max(...r.map(b => b.bottom)) + 4
+    /* a lit button's own cyan ring stays in sight: its mark stands well outside it (Fable's page review, 7 Dec 26) */
+    const pad = all.some(e => e.classList.contains('k311-lit')) ? 9 : 4
+    const x = Math.min(...r.map(b => b.left)) - pad, y = Math.min(...r.map(b => b.top)) - pad
+    const x2 = Math.max(...r.map(b => b.right)) + pad, y2 = Math.max(...r.map(b => b.bottom)) + pad
     const d = document.createElement('div')
     d.className = 'm311'
     d.style.cssText = `position:fixed;left:${x}px;top:${y}px;width:${x2 - x}px;height:${y2 - y}px;border:3px dashed #FFD23F;border-radius:7px;z-index:2147483646;pointer-events:none`
