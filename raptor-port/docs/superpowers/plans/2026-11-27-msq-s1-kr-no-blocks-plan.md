@@ -495,7 +495,14 @@ desktop (D1626 kept; no bottom panel). The card's look: his D3365 (look A, Panel
 card in that look. The reading "a box the app fills itself is not counted" was told on the page and not contradicted.
 **Round two is next** (Q-C, Q-E, Q-F, Q-H, Q-I, Q-J, L5, W4, and the three the cards' Fable read added) — drawn first
 where a picture is needed. Q-C and Q-J stand (Q-A was not "only the big forms").
-**ROUND TWO PUT, 7 Dec 26 (chat 308), waiting on his answers:** cards 137–144 on a new page,
+**ROUND TWO ANSWERED, 7 Dec 26 — his D3413, "ok all as recommended" (cards 137–144):** Q-H **137 A** (Undo and Redo
+ask where they would close the form; Keep editing = the step not made); Q-E **138 A** (Logout asks, before the Tracker's
+question); Q-F **139 A** (another row, another Give access, another squadron's row ask — narrows D2821); **140 A** (✕ and
+Escape ask on every window, Cancel never); **141 A** (the Input window asks at ONE change, at ✕ and a pick alike);
+L5 **142 A** (Keep editing scrolls an unseen form back, cursor in its box); W4 **143 A** — **the safe answer reads
+"Keep editing" everywhere: read "Keep typing" in this section and §16.2–§16.3 as "Keep editing"**; Q-C **144 A** (forms
+counted one by one; Discard closes every open form). The fold's readings were told and not contradicted (D3413's row).
+**Round two as put:** cards 137–144 on a new page,
 https://claude.ai/artifact/3EtHvaYjrfkopBamNqhAYc (round one's page is his other account's) — 137 Q-H, 138 Q-E, 139 Q-F
 (with Give access and Squadrons), 140 ✕ and Escape, 141 the Input window's one change (A / B / C), 142 L5, 143 W4, 144
 Q-C. **Q-I and Q-J told in the fold, not asked:** pressed on the running app, the Tracker's question and this one never
