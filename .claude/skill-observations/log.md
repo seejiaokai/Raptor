@@ -2739,7 +2739,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 
 **Status:** OPEN
 **Date:** 4 Dec 26
-**Session context:** (renumbered 7 Dec 26 by chat 305 when main was brought in: main holds 1185, 1236 and 1238's numbers) chat 264 — the opening line's `git switch` to a continuing branch, in a freshly made lean worktree (numbered past 1184, the highest on any open branch)
+**Session context:** (renumbered 7 Dec 26 by chat 307 when main was brought in: main holds 1185, 1236 and 1238's numbers) chat 264 — the opening line's `git switch` to a continuing branch, in a freshly made lean worktree (numbered past 1184, the highest on any open branch)
 **Skill:** New skill candidate: session-start (the opening line's branch switch)
 **Type:** open-source
 **Phase/Area:** the first git command of a chat started in a new worktree
@@ -2748,13 +2748,13 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** the opening line (and the session-handoff skill's template for it) says: before the first switch, if `index.lock` exists or a `sparse-checkout` process names this folder, wait for it to end (a bounded loop on the lock file), then re-read `git status`; never delete the lock and never take the pictures' "deleted" lines as another chat's work.
 **Principle:** a lock file means a live process until shown otherwise — find the process holding it and wait it out with a bounded check, rather than removing the lock or reading the half-finished state as someone else's changes.
 - Met again 6 Dec 26 (chat 264 relaunched, the same opening line): `git switch` hit the lock a minute after the copy was made; the process list showed `sparse-checkout set --no-cone --stdin` on this folder; a background wait on the lock file released it about two minutes later, then the switch ran clean. Proposed guard: the lean-copy start-up hook itself writes a "trimming — wait" marker the opening line checks, or the hook runs before the chat's first turn is allowed to start.
-- Met again 7 Dec 26 (chat 305, started in a fresh worktree from 264's opening line): the copy was being trimmed at the first command (an index lock, seven git processes); a bounded background wait cleared it in about 5 s, then the switch ran clean — the opening line's own wait step worked.
+- Met again 7 Dec 26 (chat 307, started in a fresh worktree from 264's opening line): the copy was being trimmed at the first command (an index lock, seven git processes); a bounded background wait cleared it in about 5 s, then the switch ran clean — the opening line's own wait step worked.
 
 ### Observation 1245: Prove a build-time switch really removes code by fingerprinting the output, not by trusting the bundler
 
 **Status:** OPEN
 **Date:** 6 Dec 26
-**Session context:** (renumbered 7 Dec 26 by chat 305 when main was brought in: main holds 1185, 1236 and 1238's numbers) chat 264 — the hosting trial: a second build mode whose changes must leave the normal build byte for byte unchanged (numbered past 1235, the highest on any open branch)
+**Session context:** (renumbered 7 Dec 26 by chat 307 when main was brought in: main holds 1185, 1236 and 1238's numbers) chat 264 — the hosting trial: a second build mode whose changes must leave the normal build byte for byte unchanged (numbered past 1235, the highest on any open branch)
 **Skill:** New skill candidate: build-variant safety (a second build of one app)
 **Type:** open-source
 **Phase/Area:** gating code to one build mode
@@ -2767,7 +2767,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 
 **Status:** OPEN
 **Date:** 6 Dec 26
-**Session context:** (renumbered 7 Dec 26 by chat 305 when main was brought in: main holds 1185, 1236 and 1238's numbers) chat 264 — the hosting trial's sign-in pages put to him on a look page (numbered past 1237, the highest on any open branch)
+**Session context:** (renumbered 7 Dec 26 by chat 307 when main was brought in: main holds 1185, 1236 and 1238's numbers) chat 264 — the hosting trial's sign-in pages put to him on a look page (numbered past 1237, the highest on any open branch)
 **Skill:** brainstorming (mockups-on-the-real-app) — the look page put to him
 **Type:** internal
 **Phase/Area:** assembling the questions page after the words review
@@ -2775,3 +2775,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** the on-screen words were drafted by Opus and reviewed by a fresh Fable as his rule requires, then a cold reader raised a point, and the host wrote a new option's line straight onto the look page (Q3 B) — it reached him with no review. A second gap with it: the built "suspended" screen was offered unchanged in a new context (no Sign out, a trial account) and nobody asked whether its built words still told the truth there. He caught both by asking "did Fable review the text for Q3 and Q2?".
 **Suggested improvement:** the look page's assembly step gets a check before publishing: every on-screen string on the page is traced to the reviewer's file (or marked "built words, unchanged — checked to still hold in this context by <reader>"); any string with no trace sends the page back to the reviewer first.
 **Principle:** a review gate covers what existed when it ran; anything written after it, and any old text moved into a new context, needs the gate again before it is shown.
+
+### Observation 1251: A plain import into a shared file reorders the other build even when every use of it folds away
+
+**Status:** OPEN
+**Date:** 7 Dec 26
+**Session context:** chat 307 — the hosting trial's T2 (sign-in by Microsoft), built so the normal build stays byte for byte what it was (numbered past 1250, the highest on any open branch)
+**Skill:** New skill candidate: build-variant isolation (a second build of the same app)
+**Type:** open-source
+**Phase/Area:** wiring build-only code into the app's shared start-up and frame
+
+**Issue:** every use of the new sign-in sat behind the build's mode test, which the bundler folds to false in the normal build, and the new modules were tree-shaken away as expected. The normal build still changed in 6 files: the static imports in the start-up file and the app frame made the bundler meet several shared modules earlier, so it laid the bundle out in another order (names and positions shifted, no behaviour changed). Only the byte fingerprint against a build made before the change showed it; the unit tests all passed.
+**Suggested improvement:** when code must exist in one build variant only, shared files reach it only by a dynamic import inside the folded branch (one small door module that also registers what the shared file needs through a setter), never by a static import; and the fingerprint check against a before-change build is run after every wiring edit, not only at the end.
+**Principle:** "folded away" is about code, not layout — a static import changes a bundle's module order even when nothing from it survives; prove a variant leaves the other untouched by comparing bytes, and isolate it behind a dynamic import.
