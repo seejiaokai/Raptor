@@ -16,7 +16,7 @@
    (row 13 — on a squadron he only views the View-only Sched draws no Undo), driven through the engine the Undo button calls
    (ui/topstate.ts globalUndoEngine); and a Redo whose step would take the squadron in view away (no command's step does),
    asked of the Undo's own hook with a made-up step (state/undo-wire.ts _squadronRefusal). The note's words are read from
-   the tables (guardWords, GUARD_LEADS, GUARD_UNDO_LEADS, GUARD_ENDINGS), never typed here. Written FIRST and seen failing on
+   the tables (guardWords, GUARD_LEADS, GUARD_ENDINGS — GUARD_UNDO_LEADS went in KR-5), never typed here. Written FIRST and seen failing on
    the code as it stood (the Undo went through, 151 gone from under him, with the window open), but for the tests marked pins.
 
    The world: three squadrons (test-support/msq-world.ts withThird — 150's id is third.u150). Saber the master admin makes

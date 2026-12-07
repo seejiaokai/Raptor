@@ -2406,9 +2406,10 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   const hasName = !!addT?.name.trim()
   /* (after an add that succeeds: the entry emptied and taken again, the form staying open for the next man) */
   const resetAddForm = () => setWork(w => (w.add ? { ...w, add: addFrom() } : w))
-  /* …AND WHETHER THIS SECTION IS IN SIGHT (the guard's note — his "save or cancel the open row on Users", D2627 A6, said
-     while work of this section is held and another Admin section shows — the open row on Users, "Add a person" and
-     "Give access", each of which the core's leave-guard counts): the Admin page's own `shown`, handed on as it is */
+  /* …AND WHETHER THIS SECTION IS IN SIGHT: the Admin page's own `shown`, handed on as it is. The guard's note named the
+     section by it — his "save or cancel the open row on Users", D2627 A6, said while the open row on Users, "Add a
+     person" or "Give access" was held and another Admin section showed — until KR-5 took those words out (his D2825: a
+     door now closes the work); nothing reads it now — kept for G1-1 (KR-5 brief, Part B; ui/guard.ts usersOutOfSight) */
   useGuardSection('users', !!p.shown)
   /* Add — the press judges first (pressAdd, above): the record and the day of the draw whose press this is */
   const add = () => { if (work.add) pressAdd(work.add, addDay, { addFound, addWrite, reset: resetAddForm }) }

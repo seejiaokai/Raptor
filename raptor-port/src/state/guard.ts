@@ -5,18 +5,22 @@
    the page door) live in state/ and may not import ui/, where the windows are drawn. So this file holds only the seam, in
    the repo's own pattern (setWarWindowsProbe, setSessionWorldHook, onBeforeTrackerSwitch): ui/guard.ts installs its
    answer here as it loads, and a door asks through it. No imports — it can never pull a screen into state/.
+   Since his D2825 (step KR — the plan docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md) a door asks one
+   thing, a change "Not saved" (D2594), and closes the rest (closeOpen, below); every door does since KR-4.
 
    With nothing installed nothing is ever open, nothing is refused and closeShown() does nothing: a headless test, or a
-   build that never loads the guard, behaves exactly as before. K1a (the first pass of part A) builds the seam only — no
-   door calls any of it yet. */
+   build that never loads the guard, behaves exactly as before. K1a (the first pass of part A) built the seam alone; the
+   doors came to it in K4–K8, and were converted to close rather than refuse in KR-3 and KR-4. */
 
 /* where the control pressed stands (so the note can stand by it), the rows a door leaves out (the window it was pressed
    in — §4.1's two uses), and the bell line pressed. One door's opts travel with its press the whole way: to the bell's
    entry, the page door, the landing's second ask and the checker (§4.5, §3.4). */
 export type GuardOpts = { from?: 'bar' | 'drawer' | 'board'; skip?: string[]; line?: string }
 /* what refuses: the kind of thing open, the row's id and the page the thing is drawn on ('any' for one drawn over every
-   page) — the note's words are made from these (K3). Since his D2825 (step KR) the one kind is a change not saved (D2594);
-   the window and the row being edited, which refused before, went from here in KR-5 */
+   page). Since his D2825 (step KR) the one kind is a change not saved (D2594); the window and the row being edited,
+   which refused before, went from here in KR-5. The note (ui/guardnote.ts) reads `id` to find its row and hands `reason`
+   on to ui/guard.ts guardWords, which no longer reads it; `where` is read by nothing — both kept in the seam's shape, the
+   words they once chose gone in KR-5 */
 export type GuardRefusal = { reason: 'unsaved'; id: string; where: string }
 type Ask = (door: string, to: string, opts: GuardOpts) => GuardRefusal | null
 type Say = (r: GuardRefusal, door: string, to: string, opts: GuardOpts) => void

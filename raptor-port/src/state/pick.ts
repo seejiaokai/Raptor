@@ -34,7 +34,8 @@ function movesTrackerAway(u: string): boolean {
 /** the Tracker's question before an entry of `u`, asked the way a door that refused for open work asked it: null —
  *  nothing to ask (no Tracker loaded, the entry leaving his pages on it with the Tracker still offered, no unsaved edit);
  *  else a promise, true to go on. NO CALLER SINCE STEP KR-4: the pick and the bell's door (state/belltap.ts enterForLine)
- *  both ask as a door that goes through (trackerAtDoor, below); left for KR-5, which removes what is unused */
+ *  both ask as a door that goes through (trackerAtDoor, below). KR-5's Part A left it; whether it goes is decided when
+ *  G1-1 is built (KR-5 brief, Part B) */
 export function askBeforeEntering(u: string): Promise<boolean> | null {
   if (!movesTrackerAway(u)) return null
   return trackerSwitchAsk(String(unitById(u)?.num ?? u))

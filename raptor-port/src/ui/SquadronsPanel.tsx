@@ -177,9 +177,10 @@ export function SquadronsPanel({ shown = true }: { shown?: boolean } = {}) {
   useVersion()
   const today = todayIso()
   const [open, setOpen] = useState<Open>(null)
-  /* WHETHER THIS SECTION IS IN SIGHT (the guard's note — his "…on Squadrons", D2814, said while "+ New squadron", a
-     squadron's row or a place's row here is unfinished and another Admin section shows): the Admin page's own `shown`,
-     handed on as it is */
+  /* WHETHER THIS SECTION IS IN SIGHT: the Admin page's own `shown`, handed on as it is. The guard's note named the
+     section by it — "…on Squadrons", D2814, said while "+ New squadron", a squadron's row or a place's row here was
+     unfinished and another Admin section showed — until KR-5 took those words out (his D2825 replaced D2814: a door now
+     closes the work); nothing reads it now — kept for G1-1 (KR-5 brief, Part B; ui/guard.ts squadronsOutOfSight) */
   useGuardSection('squadrons', shown)
   /* the squadron just made, wearing the just-added mark for its six seconds */
   const [ring, setRing] = useState<string | null>(null)

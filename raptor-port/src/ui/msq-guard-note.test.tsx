@@ -13,7 +13,8 @@
    - What the forms hand over and what lies out of sight (workSay, calendarOver, trackerBehindInfo, the Admin sections'
      reports): no lead reads them since KR-5; kept for G1-1 (the KR-5 brief, Part B), and pinned here.
    - The placing function, pure, with made-up boxes.
-   No door calls the seam yet (K4–K6): the tests hand the seam a refusal themselves, as a door will.
+   The tests hand the seam a refusal themselves, as a door does (every door asks it since K4–K8; since KR-4 a door is
+   refused only for a change not saved — his D2825).
 
    The world: three squadrons (test-support/msq-world.ts withThird — his D2630); Hunter, 142's admin with Plan of 149 and
    View of 150, opens the windows, as in ui/msq-guard-open.test.tsx. */
@@ -212,7 +213,7 @@ describe('what is out of sight, and the Tracker\'s question (step K3b; the words
     await press(tid('iset-days'), 'Calendar…')
     expect(calendarOver('inputsset'), 'a desktop: both in sight').toBe(false)
   })
-  it('every row whose page is a page (not drawn over every page) — each opened, then the Help tab: none still counts but the Leave War\'s and the Tracker\'s, which have their words', async () => {
+  it('every row whose page is a page (not drawn over every page) — each opened, then the Help tab: none still counts but the Leave War\'s and the Tracker\'s (whose words went in KR-5)', async () => {
     /* found by this test: the Inputs, Quals and Admin pages unmount when their tab is left (ui/Shell.tsx draws each only
        while it shows), Plans is drawn only on Edit Schedule (ui/windrawn.ts draftsDrawn), and so none of their rows can
        count with another page showing — no state needs words of its own. A day on the Inputs calendar goes with the page;
@@ -299,6 +300,8 @@ describe('toastAt — the note by the control, then back to the ordinary place',
     box(t, { left: 0, top: 0, width: 320, height: 40 })
     return t
   }
+  /* a sentence to place, nothing more: the app no longer says it (a window refuses nothing since his D2825; the Retry
+     note is the one left) — only where it stands is tested here */
   const W = 'Blocked: close the open window, then pick 149.'
   it('toastAt stands the note 8px under the bar, its left edge on the picker\'s; it stays there when placed again; a plain toast goes back to the plain place', () => {
     const t = scene()

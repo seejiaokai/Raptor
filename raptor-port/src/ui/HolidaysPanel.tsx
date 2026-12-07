@@ -303,13 +303,15 @@ export function HolidayForm({ line, year, onClose }: {
   const [err, setErr] = useState('')
   const [saved, setSaved] = useState('')
   /* ANYTHING TYPED OR CHANGED in it since it opened (or since "Save and add another" saved what it held): the guard
-     counts the form then, and the Calendar stays open for it (ui/guard.ts — his D2654 E1); a holiday refused because no
-     leave period covers it is still held here, waiting, so it still counts */
+     counts the form then (ui/guard.ts — his D2654 E1; the Calendar stayed open for it until his D2825 — a door now
+     closes it and drops what was typed, until G1 asks first, D3349); a holiday refused because no leave period covers it
+     is still held here, waiting, so it still counts */
   const [touched, setTouched] = useState(false)
   /* refused because no leave period covers its first day: it is kept, and saved by itself once one does */
   const [waiting, setWaiting] = useState(false)
-  /* …and what the guard's note says of it (ui/guard.ts guardLead — K3): a new one, a changed one, or a new one kept waiting
-     for a leave period ("cancel the new holiday, or create its leave period" — D2729) */
+  /* …and which kind of holiday it is: a new one, a changed one, or a new one kept waiting for a leave period. The guard's
+     note named the form by it ("cancel the new holiday, or create its leave period" — D2729) until KR-5 took those words
+     out; nothing reads it now — kept for G1-1 (KR-5 brief, Part B; ui/guard.ts workSay) */
   useGuardWork('holiday', touched, line ? 'changed' : waiting ? 'noleave' : 'new')
   /* any edit takes the last complaint — and the last "Saved" note — down: they were about what the form held then. And
      it ends a wait: what is saved by itself is only ever what the form held when he pressed Save */

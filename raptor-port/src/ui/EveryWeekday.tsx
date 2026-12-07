@@ -47,10 +47,12 @@ export function EveryWeekday({ wd, from: from0, unit, onClose }: {
   const [ends, setEnds] = useState(false)
   const [until, setUntil] = useState('')
   const [err, setErr] = useState('')
-  /* SOMETHING IN IT PRESSED — a choice, a date — not as it opens with one choice lit: the guard counts the form then, and
-     the Calendar stays open for it (ui/guard.ts — his D2654 E1) */
+  /* SOMETHING IN IT PRESSED — a choice, a date — not as it opens with one choice lit: the guard counts the form then
+     (ui/guard.ts — his D2654 E1; the Calendar stayed open for it until his D2825 — a door now closes it, what was pressed
+     dropped, until G1 asks first, D3349) */
   const [pressed, setPressed] = useState(false)
-  /* …and the window's own title, which the guard's note quotes ("save or cancel “Every Tuesday”" — D2729; K3) */
+  /* …and the window's own title. The guard's note quoted it ("save or cancel “Every Tuesday”" — D2729; K3) until KR-5
+     took those words out; nothing reads it now — kept for G1-1 (KR-5 brief, Part B; ui/guard.ts workSay) */
   useGuardWork('everywd', pressed, `Every ${name}`)
   /* any change to the form takes the last complaint down — it was about what the form held then */
   const edit = <T,>(set: (v: T) => void) => (v: T) => { setErr(''); setPressed(true); set(v) }

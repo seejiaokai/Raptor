@@ -386,9 +386,9 @@ describe('B14 — the Tracker\'s question at the switch to the member view (D262
    Where the switch does not move his pages (his own squadron in view) nothing closed the chart editor: the Tracker stayed
    on the same squadron, so the close at a move (D2654 E3) never ran. D2827 B: it closes there too, "as on another" — with
    nothing moved, at once; with moves unsaved the Tracker's question asks first (D2627 A20). Saber, the master admin, on his
-   own 142. Each test's premise on the line before the press (the brief's F1). Tests 2 and 6 go the other way or from
-   another page: the switch back to the admin view closes it too (his D3379 — "both ways" is the planner's reading, the
-   plan §13 R9, not his rule). */
+   own 142. Each test's premise on the line before the press (the brief's F1). Test 2 goes the other way: the switch back
+   to the admin view closes it too (his D3379, "both ways" — the planner's reading until he answered it, the plan §13 R9);
+   test 6 makes the same switch to the member view from another page, and rests on D2827 B alone. */
 describe('KR-6 — "Edit chart layout" left open closes at the view switch on his own squadron too (D2827 B)', () => {
   /** Saber at home on the Tracker, an unsaved chart edit (the kit's edit leaves the editor), the editor opened again */
   async function editorWithMove(): Promise<string> {

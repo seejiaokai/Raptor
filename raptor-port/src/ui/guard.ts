@@ -1,15 +1,19 @@
 /* ONE ANSWER TO "WHAT IS OPEN" — the guard rail's table (the guard rail's plan,
    docs/superpowers/plans/2026-11-25-msq-pick-guard-build1.md §3.1, §3.2; his D2403, D2595–D2597, D2627, D2654).
 
-   A pick of another squadron, the switch to or from the member view and a bell line that changes either are refused
-   while a window is open (D2403); a window that only shows things closes by itself and the press goes through (D2596,
-   D2597). This file answers what is open — one function over one table — and the doors ask it through the seam,
-   state/guard.ts, which this file installs itself into as it loads.
+   A pick of another squadron, the switch to or from the member view, a bell line or button that changes either and an
+   Undo or Redo moving the squadron go through whatever is open: what is open closes, half-typed work is dropped, with
+   no note (his D2825, which set aside the refusals of D2403; the step KR plan,
+   docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md); only a change "Not saved" stops them, until Retry
+   (D2594). This file answers what is open — one function over one table — closes it at a door (closeOpen, below), and
+   answers the doors' one ask, the change not saved, through the seam, state/guard.ts, which this file installs itself
+   into as it loads.
 
    NOT A REGISTRY each window joins and leaves: that would be a second copy of "is it open" beside what the window is
    drawn from, kept true only by a call at every way out — and four frames here do not unmount when they close (the
    veiled dialogs are `hidden`, ALL AVAIL and Changes keep a placeholder, a sign-out clears flags with no component
-   told). One missed leave and the guard refuses with nothing open, no way out but a reload. So each row's open() is the
+   told). One missed leave and the guard counts a window that is not there (when doors refused, a refusal with nothing
+   open, no way out but a reload). So each row's open() is the
    very predicate its window is drawn from: a function of ui/windrawn.ts that the component itself calls, the order of
    movable windows that are up (ui/winorder.ts winUp), the saver's own state, the Leave War's own count of its sheets.
    Its own fault is the mirror one — a window nobody adds — which the roll-call tests catch by reading the source
@@ -18,13 +22,13 @@
    K1a, the first of three passes of part A: the table for every window whose state is a module's own. K1b, the
    second: the windows and typed work whose state is a component's own — Admin's six rows and forms, the Inputs list's
    OIL question, a holiday sheet read in, Quals' "Add qualification" (each a `useGuardWork` report); the Calendar family
-   in his E1 shape (D2654: the Calendar and an unchanged settings window close at the press, a half-done form refuses);
-   the two edit modes' end() (D2627 A4, §18.1); the Leave War's two show-only sheets (D2740). K1c, the third: the Tracker's
-   windows, read on its bridge (tracker/role.js) from its own table, tracker/app/core.js TRK_WINDOWS. K3: what a refusal
-   says — the two tables of words, guardWords, below — read by ui/guardnote.ts, which raises it by the control pressed
-   (loaded by the shell, never from here). No door
-   asks yet, so the app still behaves as before. Plain modules only — no component is imported, so the test world and
-   the test set-ups can load it. */
+   in his E1 shape (D2654: the Calendar and an unchanged settings window close at the press; a half-done form refused
+   then — since D2825 it closes too, the form dropped); the two edit modes' end() (D2627 A4, §18.1); the Leave War's two
+   show-only sheets (D2740). K1c, the third: the Tracker's windows, read on its bridge (tracker/role.js) from its own
+   table, tracker/app/core.js TRK_WINDOWS. K3: what a refusal says — the words, guardWords, below — read by
+   ui/guardnote.ts, which raises it by the control pressed (loaded by the shell, never from here); since KR-5 the one
+   refusal left is the change not saved, its one lead the Retry note's. Plain modules only — no component is imported,
+   so the test world and the test set-ups can load it. */
 import { useEffect, useLayoutEffect, useRef } from 'react'
 // eslint-disable-next-line react-doctor/no-flush-sync -- a Leave War sheet a door closes must be off the page, its unmount savers run into its own squadron's war, before the next sheet is closed and the war swaps (the plan's §5 6c): committed at once on purpose, and no View Transition runs over a sheet closing
 import { flushSync } from 'react-dom'
@@ -86,7 +90,8 @@ export type GuardRowId =
 
 export type GuardRow = {
   id: GuardRowId
-  /* what a person calls it — the note's name for it is K3's, never read from here */
+  /* what a person calls it — for the tests and the reports; no note names a row since KR-5 (only the Retry note is
+     left), and none ever read this */
   name: string
   /* the file that draws it (the roll-call reads it: a windrawn predicate must be imported and called there) */
   frame: string
@@ -103,7 +108,8 @@ export type GuardRow = {
   /* its own way of closing it, as he can press it today. A 'closes' row's is what closeShown() runs; since step KR (his
      D2825 — the plan docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md §3's table, column "Its close") a
      'window' or a 'row' row carries one too: a door that goes through closes what is open, each by its own close, never a
-     new discard path. No door calls those yet (KR-2's closing step will); the roll-call's R10 fails a row without one */
+     new discard path. Every door's closing step calls them (closeOpen, below — KR-2, every door since KR-4); the
+     roll-call's R10 fails a row without one */
   close?: () => void
   /* the close is its component's, handed over while it is open (useGuardOpen, below) — the roll-call reads that its frame
      makes that very call (R1) */
@@ -113,12 +119,14 @@ export type GuardRow = {
   /* a row its component reports (useGuardWork(id, on) — typed work no module flag holds): open() is workOn(id), and the
      roll-call reads that its frame makes that very call (R1) */
   report?: true
-  /* E1's shape (his D2654, §3.1): the window refuses only while dirty() — something in it differs from how it opened, or
-     a form in it is half done. A 'closes' row with `dirty` is closed by closeShown() while it is not; a 'window' row
-     with `dirty` (a form of the Calendar) counts nothing while it is not, and goes with the window that opened it */
+  /* E1's shape (his D2654, §3.1): the window counts only while dirty() — something in it differs from how it opened, or
+     a form in it is half done (it refused then, until D2825; a door now closes it either way, closeOpen). A 'closes' row
+     with `dirty` is closed by closeShown() while it is not; a 'window' row with `dirty` (a form of the Calendar) counts
+     nothing while it is not, and goes with the window that opened it */
   dirty?: () => boolean
   /* a 'closes' row only: while holds() a form of it holds something not saved, so closeShown() leaves it open — that form
-     refuses by its own row, and is named first (the Calendar: its two forms and a holiday sheet read in) */
+     counts by its own row, first in the order (the Calendar: its two forms and a holiday sheet read in); a door's
+     closeOpen closes it all the same (D2825) */
   holds?: () => boolean
   /* a 'no' row only — a mode (§18.1): how closeShown() ends it at a door's last step, a refusal ending nothing */
   end?: () => void
@@ -162,10 +170,11 @@ const FLOAT_ROW: Record<FloatId, Omit<GuardRow, 'id' | 'where' | 'open'>> = {
   sansday: { name: 'a SANS day', frame: 'ui/SansDay.tsx', sel: '[data-testid="win-sansday"]', counts: 'closes', close: () => CLOSERS.get('sansday')?.() },
   /* THE CALENDAR FAMILY IN HIS E1 SHAPE (D2654 — "the Calendar closes at a pick unless a form of it is half done, an
      unchanged settings window beside it closing too"; §3.2 (a)). The two settings windows close by their own setters while
-     nothing in them differs from how they opened (their component's report, `dirty`), and refuse once something does; the
+     nothing in them differs from how they opened (their component's report, `dirty`), and count once something does; the
      Calendar closes by its own setter while none of its forms and no sheet read in holds something not saved (`holds`) —
-     each of those refuses by its own row, named ahead of it (GUARD_ORDER); Every Monday and a holiday refuse once
-     something in them is pressed or typed, and otherwise go with the Calendar */
+     each of those counts by its own row, ahead of it (GUARD_ORDER); Every Monday and a holiday count once something in
+     them is pressed or typed, and otherwise go with the Calendar. Counting refused a door until his D2825 (E1's refusal
+     set aside); a door's closeOpen now closes them all, what was typed dropped — until G1 asks first (D3349) */
   inputsset: { name: 'Inputs calendar settings', frame: 'ui/InputsSettings.tsx', sel: '[data-testid="win-inputsset"]', counts: 'closes', flags: ['INPSET'], dirty: () => workOn('inputsset'), close: () => { setInpSet(false); notify() } },
   sansset: { name: 'SANS calendar settings', frame: 'ui/SansSettings.tsx', sel: '[data-testid="win-sansset"]', counts: 'closes', flags: ['SANSSET'], dirty: () => workOn('sansset'), close: () => { setSansSet(false); notify() } },
   days: { name: 'the Calendar', frame: 'ui/DaysWindow.tsx', sel: '[data-testid="win-days"]', counts: 'closes', flags: ['DAYSWIN'], holds: () => workOn('holiday') || workOn('everywd') || workOn('holimport'), close: () => { setDaysWin(null); notify() } },
@@ -281,11 +290,12 @@ export const GUARD_ROWS: readonly GuardRow[] = [
   no('qualsfilter', 'the Quals filter box', 'ui/QualsPage.tsx', H13),
 ]
 
-/* THE ORDER THE ROWS ARE ASKED IN — the first open one names the note. What lies on top first (the question sheets; the
-   Calendar's forms, a holiday sheet read in among them, ahead of the Calendar and the settings windows — §17 reading 6,
-   his, and D2729 Q4: a half-done holiday is named before changed settings), then the windows, then the rows being edited
-   (one reason at a time — window, row, Retry: D2627), then the change not saved, which a window open beside it outranks
-   (A4). */
+/* THE ORDER THE ROWS ARE ASKED IN — the order a door's closeOpen closes them in, and whatIsOpen's first open row. What
+   lies on top first (the question sheets; the Calendar's forms, a holiday sheet read in among them, ahead of the Calendar
+   and the settings windows — §17 reading 6, his, and D2729 Q4: a half-done holiday was named before changed settings),
+   then the windows, then the rows being edited (one reason at a time — window, row, Retry: D2627 A10), then the change
+   not saved, which a window open beside it outranks (A4). No note names a row since KR-5 — the order was the note's until
+   then; it is kept for G1-1's question, which names the form (KR-5 brief, Part B). */
 export const GUARD_ORDER: readonly GuardRowId[] = [
   'trkask',
   'medmove', 'oilwait', 'oilrevise',
@@ -304,14 +314,15 @@ export const GUARD_ORDER: readonly GuardRowId[] = [
 const BY_ID = new Map(GUARD_ROWS.map(r => [r.id, r]))
 
 /* A ROW ON A PAGE OUT OF REACH DOES NOT COUNT (D2627 A7, §3.3): its page out of sight with a tab leading back to it, it
-   refuses and the note says where; its page one the squadron in view no longer offers, nothing could close it, so it
-   does not count */
+   counts (it refused, the note saying where, until his D2825; a door now closes it with the rest); its page one the
+   squadron in view no longer offers, nothing could close it, so it does not count */
 export function rowReachable(row: GuardRow): boolean {
   return row.where === 'any' || row.where === CURPAGE || pageOffered(row.where)
 }
 
-/** what refuses a door's press — the first open row, in GUARD_ORDER, that counts and can be reached; `skip` names the
- *  rows a door leaves out (the window it was pressed in). null: nothing open. */
+/** what is still open — the first open row, in GUARD_ORDER, that counts and can be reached; `skip` names the rows a door
+ *  leaves out (the window it was pressed in). null: nothing open. It refused a door's press until KR-4 (his D2825); read
+ *  now by the test set-ups' entry checker (src/testing/entry-checker.ts) — nothing left open at an entry — and the tests */
 export function whatIsOpen(skip: readonly string[] = []): { reason: 'window' | 'row' | 'unsaved'; row: GuardRow } | null {
   for (const id of GUARD_ORDER) {
     if (skip.includes(id)) continue
@@ -323,14 +334,16 @@ export function whatIsOpen(skip: readonly string[] = []): { reason: 'window' | '
   }
   return null
 }
-/** a row that can refuse a press: a window, a row being edited, a change not saved — or a window that closes by itself
- *  only while nothing in it is changed (E1's `dirty`) */
+/** a row that counts as open work: a window, a row being edited, a change not saved — or a window that closes by itself
+ *  only while nothing in it is changed (E1's `dirty`). The name is from when each of these refused a press; since his
+ *  D2825 only the change not saved does (guardAsk, below) */
 export const rowRefuses = (row: GuardRow): boolean =>
   row.counts === 'window' || row.counts === 'row' || row.counts === 'unsaved' || (row.counts === 'closes' && !!row.dirty)
 
 /** closes every 'closes' window that is open, each by its own closer — but one changed (`dirty`) or holding a form half
- *  done (`holds`), which refuses instead — and ends the two edit modes (§18.1); called by a door only once nothing can
- *  still stop its change (§4.2 step 6); a refusal, a Stay and a change he did not make close nothing */
+ *  done (`holds`), which refused instead until his D2825 — and ends the two edit modes (§18.1). The doors called it at
+ *  their last step until KR-3/KR-4; they call closeOpen (below) now, which closes those too, and this has no caller in
+ *  the app — kept until G1-1 is built (KR-5 Part B; state/guard.ts closeShown says the same) */
 export function closeShown(): void {
   for (const id of GUARD_ORDER) {
     const row = BY_ID.get(id)!
