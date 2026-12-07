@@ -16,7 +16,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { createPortal } from 'react-dom'
 import './bidpicker.css'
 import { setWarWindowsProbe, warWindowGone, subscribeBands, warBand } from '../../state/typing-hold'
-import { setWarSheetsProbe } from '../../state/guard'
+import { setWarSheetsProbe, type FormCount } from '../../state/guard'
 import { MoveBandView } from '../../ui/MoveBand'
 import { holdReadOnly } from '../../ui/heldro'
 import { followVisible } from '../../ui/vvfollow'
@@ -54,10 +54,12 @@ setWarWindowsProbe(() => OPEN.length)
    that only show things (a leave filed on the Inputs page, an OIL award) are opened `showOnly`, and close by themselves at
    a pick; every other sheet refuses it. Kept by panel, read in OPEN's order, handed to the guard's seam (state/guard.ts);
    the count above, which holds the war's swap, is every sheet's, marked or not, as before. */
-const MARK = new Map<HTMLElement, { showOnly: boolean; close: () => void }>()
+/* (G1-1 — and, for a sheet whose words a door would lose, its `count`: how many of its boxes differ from how it opened,
+   read when asked — the sheet's `count` prop, his D3349, D3364 Q-A, Q-B; state/guard.ts WarSheet) */
+const MARK = new Map<HTMLElement, { showOnly: boolean; close: () => void; count: () => FormCount | null }>()
 /* (each with its panel as its `key`: the guard's loop that closes every sheet — state/guard.ts closeWarAll, step KR — asks
    by it whether the sheet it closed has left; a sheet leaves OPEN only as it unmounts, so the list stays honest) */
-setWarSheetsProbe(() => OPEN.map(n => ({ ...(MARK.get(n) ?? { showOnly: false, close: () => {} }), key: n })))
+setWarSheetsProbe(() => OPEN.map(n => ({ ...(MARK.get(n) ?? { showOnly: false, close: () => {}, count: () => null }), key: n })))
 
 /* THE BAND ACROSS AN OPEN WINDOW WHEN HIS SQUADRON CHANGES UNDER IT (his D2243 Q7, "as drawn" — docs/mock/
    2026-11-20-multi-sqn-reshape/page.html §7, pictures q7b-d and q7b-p, D1478). While the war loaded is no longer the page's
@@ -444,6 +446,7 @@ export function Sheet({
   raised = false,
   page = false,
   showOnly = false,
+  count = null,
   children,
 }: {
   testid: string
@@ -481,6 +484,10 @@ export function Sheet({
    *  window refuses the press (ui/guard.ts, the `lwshow` row). Two sheets carry it — a leave filed on the Inputs page and
    *  an OIL award (BidPicker.tsx); a sheet added later carries it only on his ruling (the roll-call's R3 and R8). */
   showOnly?: boolean
+  /** WHAT A DOOR WOULD LOSE OF IT (G1-1 — his D3349, D3364 Q-A: "a Leave War sheet that loses its words" is a form): its
+   *  boxes filled or changed since it opened, from the sheet's own state, given on every draw; none (the default) for a
+   *  sheet that holds nothing a close drops — it only shows, or saves as it changes or as it closes (Q-G). */
+  count?: FormCount | null
   children: ReactNode
 }) {
   // A drag that scrolled the grid ends in a trailing click on the scrim
@@ -491,6 +498,9 @@ export function Sheet({
   // a touch screen, the tap shield in useGridPan.
   const closeRef = useRef(onClose)
   useLayoutEffect(() => { closeRef.current = onClose })
+  /* (its count as of its last draw, read by the guard when asked — G1-1) */
+  const countRef = useRef<FormCount | null>(count)
+  useLayoutEffect(() => { countRef.current = count })
   const scrimRef = useGridPan(movedRef, closeRef)
   const phone = usePhone()
   const asPage = page && phone
@@ -510,7 +520,7 @@ export function Sheet({
   useLayoutEffect(() => {
     const n = panelRef.current
     if (!n) return
-    MARK.set(n, { showOnly, close: () => closeRef.current() })
+    MARK.set(n, { showOnly, close: () => closeRef.current(), count: () => countRef.current })
     return () => { MARK.delete(n) }
   }, [panelRef, showOnly])
   const moveBand = useMoveBand(panelRef, () => closeRef.current())

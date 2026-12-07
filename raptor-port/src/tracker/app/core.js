@@ -16,7 +16,7 @@ import * as FMT from './fileFormat.js';
 import * as FS from './fileStore.js';
 import { normalizeImport as normalizeFile, STUDENT_GUARD_MSG, STUDENT_CHART_MSG, sameDef, remapStudentsSyl } from './fileTransfer.js';
 import { findEvents } from './eventOrder.js';
-import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trackerIsAdmin, onTrackerWindows, onTrackerAsking, onTrackerCloseShown, onTrackerCloseOpen, onTrackerStay, onTrackerEndArrange } from '../role.js';
+import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trackerIsAdmin, onTrackerWindows, onTrackerAsking, onTrackerCloseShown, onTrackerCloseOpen, onTrackerStay, onTrackerEndArrange, onTrackerFormCount } from '../role.js';
 /* Raptor's one edge feel (D899) */
 import { edgePan } from '../../ui/edgescroll';
 import { getPeople, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
@@ -201,6 +201,17 @@ onTrackerWindows(() => {
     .map(w => ({ id: w.id, counts: w.counts, behind: w.panel === 'info' ? behind : null }));
 });
 onTrackerAsking(() => switchAsking && !!dlg);
+/* G1-1 — EACH OF THE TRACKER'S FORMS, ITS COUNT (his D3349; D3364 Q-A "every window or row he fills in"; the KR plan §16.3).
+   A form's window reports how many of its boxes differ from how it opened (components/Modals.jsx InfoModalInner and
+   EditModalInner, components/FlexSettings.jsx Body: the boxes are the window's React state, not this module's), keyed by
+   its TRK_WINDOWS id; a count crosses role.js only while that window is open by its own state here, so a report left
+   behind by a window that went never reads as open. Each form on its own, never added up (D3413, 144 A). No `record`:
+   the Tracker's own Undo never takes away an event's details or the flex settings (G1-4 reads it for the app's Undo). */
+const formCounts = new Map();
+export function setTrkFormCount(win, count) {
+  if (count && typeof count.boxes === 'number') formCounts.set(win, count); else formCounts.delete(win);
+}
+onTrackerFormCount(() => TRK_WINDOWS.filter(w => formCounts.has(w.id) && w.open()).map(w => formCounts.get(w.id)));
 /* THE ONE CLOSER of the windows that only show things — each by its own way of closing, as a press outside or ✕ closes it;
    `id` one of them, or none for all. A door calls it only once its change is going through (ui/guard.ts closeShown). */
 onTrackerCloseShown(id => {

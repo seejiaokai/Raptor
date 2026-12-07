@@ -18,8 +18,9 @@ import { formCount, formsAtRisk, GUARD_ROWS, type GuardRowId } from './guard'
 import { pickDate } from './datecal-testkit'
 import {
   $, app, asSaber, goAdmin, guardTeardown, press, settle, typeIn, tid,
-  openUserRow, openArchRow, openGiveAccess, openAddForm, OPEN,
+  openUserRow, openArchRow, openGiveAccess, openAddForm, OPEN, goTracker, trkDo, ev0, C,
 } from '../test-support/msq-guard-testkit'
+import { trackerFormCount } from '../tracker/role.js'
 import { NEW_PLACE } from './squadrons-model'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -233,5 +234,50 @@ describe('G1-1 — the Input window: one change asks (D3413 141 A)', () => {
     await typeIn('#inpEditRmk', 'Dental check')
     await press(tid('inped-cancel') ?? $('#inpEditCancel'), 'Cancel')
     expect([formCount('inputedit'), formsAtRisk()]).toEqual([null, []])
+  })
+})
+
+/* ================= the Tracker (chat 316): its forms, each its count across role.js ================= */
+describe('G1-1 — the Tracker: "Edit details", the event editor, the flex settings (Q-A: every window he fills in)', () => {
+  const trk = () => trackerFormCount() as { boxes: number }[]
+  it('"Edit details": 0 as it opens; a name 1; its hours 2 — it asks; the name typed back 1 (Q-B)', async () => {
+    await app('hunter'); await goTracker(); await trkDo(() => C.openInfo(ev0()))
+    expect(trk()).toEqual([{ boxes: 0 }])
+    const was = ($('#ifName') as HTMLInputElement).value
+    await typeIn('#ifName', 'A new name')
+    expect([trk(), asks('trk')]).toEqual([[{ boxes: 1 }], false])
+    await typeIn('#ifHrs', '9.9 Hrs')
+    expect([trk(), asks('trk')]).toEqual([[{ boxes: 2 }], true])
+    await typeIn('#ifName', was)
+    expect(trk()).toEqual([{ boxes: 1 }])
+  })
+  it('"Edit details" closed by its Cancel: nothing counted', async () => {
+    await app('hunter'); await goTracker(); await trkDo(() => C.openInfo(ev0()))
+    await typeIn('#ifName', 'A new name'); await typeIn('#ifHrs', '9.9 Hrs')
+    await press($('#ifCancel'), 'Cancel')
+    expect([trk(), formsAtRisk()]).toEqual([[], []])
+  })
+  it('the event editor: 0 as it opens; its text 1; its colour 2 — it asks', async () => {
+    await app('hunter'); await goTracker(); await trkDo(() => C.openEdit(ev0()))
+    expect(trk()).toEqual([{ boxes: 0 }])
+    await typeIn('#edText', 'Renamed')
+    expect(trk()).toEqual([{ boxes: 1 }])
+    await pick('#edType', otherOption('#edType'))
+    expect([trk(), asks('trk')]).toEqual([[{ boxes: 2 }], true])
+  })
+  it('the flex settings (an admin): the switch 1, a From day 2 — it asks; the switch back 1', async () => {
+    await app('hunter'); await goTracker(); await trkDo(() => C.openFlexWin())
+    expect(trk()).toEqual([{ boxes: 0 }])
+    await press(tid('trk-flex-on'), 'Track flex')
+    expect(trk()).toEqual([{ boxes: 1 }])
+    const from = ($('[data-testid="trk-flex-from-1"]') as HTMLInputElement).value
+    await typeIn('[data-testid="trk-flex-from-1"]', String(+from + 1))
+    expect([trk(), asks('trk')]).toEqual([[{ boxes: 2 }], true])
+    await press(tid('trk-flex-on'), 'Track flex again')
+    expect(trk()).toEqual([{ boxes: 1 }])
+  })
+  it('a Tracker window that is no form (Show All) counts nothing', async () => {
+    await app('hunter'); await goTracker(); await press($('#showAllTab'), 'Show All')
+    expect([trk(), formsAtRisk()]).toEqual([[], []])
   })
 })

@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as core from '../app/core.js';
 import { isComposing } from './keys.js';
 import { DateBox } from './DateBox.jsx';
+import { useTrkFormCount } from './formcount.js';
 /* Restore wears the app's drawn Reset arrow in place of its typed one, as Reset layout does (owner D1792 (c), 8 Nov 26 — "put back") */
 import { ResetGlyph, SrchGlyph } from './Glyphs.jsx';
 import { edgeAutoScroll } from '../../ui/edgescroll';
@@ -230,6 +231,9 @@ function EditModalInner({ id }) {
   const [pre, setPre] = useState(d.pre || '');
   const [links, setLinks] = useState(() => (ev.prereqs || []).join(', '));
   const [err, setErr] = useState('');
+  /* (the event editor of Edit chart layout: six boxes — G1-1, Q-A) */
+  const [opened] = useState(() => [text, type, num, crew, pre, links]);
+  useTrkFormCount('editId', [text, type, num, crew, pre, links], opened);
   const save = async () => {
     const e = await core.saveEdit({ text, type, num, crew, pre, links });
     if (e) setErr(e);
@@ -281,6 +285,9 @@ function InfoModalInner({ id }) {
   const [hrs, setHrs] = useState(init.hrs || '');
   const [crew, setCrew] = useState(init.crew || '');
   const [pre, setPre] = useState(init.pre || '');
+  /* ("Edit details": five boxes — G1-1, Q-A; "Reset to doc" fills them by his press, so what it changes counts) */
+  const [opened] = useState(() => [name, fmtV, hrs, crew, pre]);
+  useTrkFormCount('infoId', [name, fmtV, hrs, crew, pre], opened);
   /* "Reset to doc" puts the source document's wording back in the BOXES; Save
      keeps it, Cancel drops it. It used to save on the press, so the Cancel
      beside it cancelled nothing, and on a ball the user made — which has no

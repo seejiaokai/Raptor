@@ -16,6 +16,7 @@ import { shortSpan } from './dates'
 import { warAutoName } from './warname'
 import './bidpicker.css'
 import { Sheet } from './Sheet'
+import { changedBoxes } from './sheetcount'
 
 const WHY: Record<string, string> = {
   overlap: 'Those dates overlap a leave war that already exists. A day can only belong to one.',
@@ -88,7 +89,9 @@ export function WarSheet({ onClose, initial = null, raised = false }: {
   }
 
   return (
-    <Sheet testid="war-sheet" label="New leave war" onClose={onClose} raised={raised}>
+    /* (G1-1: its name once he types it — the name the dates give is the app's, D2158 — and its dates) */
+    <Sheet testid="war-sheet" label="New leave war" onClose={onClose} raised={raised}
+      count={{ boxes: changedBoxes([typed, range], [null, initial]) }}>
       <div className="bidsheet-hd">
         <span className="who">NEW LEAVE WAR</span>
         <button className="x" data-testid="war-cancel" onClick={onClose} aria-label="Cancel">

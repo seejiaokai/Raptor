@@ -639,7 +639,17 @@ tab and month setters, the row openers of Users and Squadrons — the weaker gua
   Users (whole, short and archived row, Give access, "Add a person"), Admin → Squadrons (three), both settings windows,
   a holiday, Every Monday, a sheet read in (`always`), Quals' new qualification (one box), the Input window (both
   shapes); the record each edits in the change stream's own names (`people/<pid>`, `settings/accessreq:…`,
-  `settings/unit:…`, `settings/place:…`, `inputs/<iid>`). **Left:** each Leave War sheet's `count` (the seam is there,
+  `settings/unit:…`, `settings/place:…`, `inputs/<iid>`). **Chat 316 (8 Dec 26), red first:** the Tracker's three forms —
+  "Edit details", the event editor of Edit chart layout and the flex settings (an admin's) — each its count across
+  `role.js` (now one count a form open; Q-A's "every window he fills in" read as these three — the builder's reading, to
+  name in G1-2's brief with the Export options, Show All's editor and the lull pop-ups left out); the war's seam
+  (`<Sheet count>`, `sheetcount.ts changedBoxes`) and four sheets: "New leave war", Rename a Required row, the Required
+  panel (wired, its test owed) and a Manning row's numbers. A survey of every war sheet:
+  `../briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md` — eight more sheets lose boxes (the bid window, the drag window,
+  a counter, the event window and its presets' add row, the day list's and the OIL tracker's award editors, the OIL credit
+  bar, the exact-days calendar), and two findings go to G1-2's brief (boxes that save only on blur are lost at a door that
+  blurs nothing; the presets opened from the event window drop the event's draft). **Left (superseded by chat 316's
+  line above where they differ):** each Leave War sheet's `count` (the seam is there,
   `state/guard.ts WarSheet.count` — every sheet of the plan §3's `lwsheet` losses, read the war's rulings first) and the
   Tracker's "Edit details" count (`tracker/role.js onTrackerFormCount` — its fields in `tracker/app/core.js`); then KR-5's
   removal list re-read; the inputs day (`inputsday`) left out of the forms — its one lost box, the picker's ticks, never

@@ -153,8 +153,9 @@ export const trackerWindowUp = (): boolean =>
 const trkShows = (id: string) => (): boolean => trackerWindowsOpen().some(w => w.id === id)
 export const TRACKER_SHOWS = { bubble: trkShows('bubble'), pop: trkShows('pop'), downLog: trkShows('downLog'), failLog: trkShows('failLog') } as const
 const trkClose = (id: keyof typeof TRACKER_SHOWS) => (): void => { trackerCloseShown(id) }
-/* (G1-1: the Tracker's form count, handed across its bridge — one number, its "Edit details"; the war's, one a sheet) */
-const trackerCounts = (): FormCount[] => { const c = trackerFormCount() as FormCount | null; return c ? [c] : [] }
+/* (G1-1: the Tracker's form counts, handed across its bridge — one a form open: "Edit details", the event editor, the
+   flex settings; the war's, one a sheet) */
+const trackerCounts = (): FormCount[] => trackerFormCount() as FormCount[]
 const warCounts = (): FormCount[] => warSheetCounts()
 
 /* THE CLOSERS A COMPONENT HANDS OVER, for a window whose state is its own (useGuardCloses and useGuardOpen, below) */
@@ -503,7 +504,7 @@ export function useGuardCount(id: GuardRowId, count: FormCount | null): void {
 /** what the form reporting `id` holds now, or null where none is open */
 export const formCount = (id: GuardRowId): FormCount | null => COUNTS.get(id) ?? null
 /* a form row's counts: one, its component's — but the Leave War's sheets, each one a form of its own (state/guard.ts
-   WarSheet's `count`), and the Tracker's, one number handed across its bridge (tracker/role.js trackerFormCount) */
+   WarSheet's `count`), and the Tracker's, one a form handed across its bridge (tracker/role.js trackerFormCount) */
 const countsOf = (row: GuardRow): FormCount[] => {
   if (row.formCounts) return row.formCounts()
   const c = COUNTS.get(row.id)

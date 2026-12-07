@@ -149,16 +149,17 @@ export function trackerWindowsOpen() {
   if (!windowsFn) return []
   try { const w = windowsFn(); return Array.isArray(w) ? w : [] } catch (_) { return [] }
 }
-/* G1-1 — HOW MUCH THE TRACKER'S "EDIT DETAILS" HOLDS (his D3349, D3364 Q-A: the Tracker's "Edit details" is a form; the
-   KR plan §16.3, "the Tracker one number across its bridge"): `{ boxes, always? }` while it is open — one box each of its
-   fields typed or picked differently from how it opened — or null. The Tracker hands its answer over as it loads; never
-   loaded: null. Read by ui/guard.ts (the `trk` row's count), never by the Tracker itself. */
+/* G1-1 — HOW MUCH EACH OF THE TRACKER'S FORMS HOLDS (his D3349, D3364 Q-A: "every window or row he fills in" — "Edit
+   details", the event editor of Edit chart layout and the flex settings; the KR plan §16.3): one `{ boxes, always? }` a form
+   open now — one box each of its fields typed or picked differently from how it opened — each form on its own (D3413,
+   144 A). The Tracker hands its answer over as it loads; never loaded: none. Read by ui/guard.ts (the `trk` row's
+   counts), never by the Tracker itself. */
 let formFn = null
 export function onTrackerFormCount(f) { formFn = typeof f === 'function' ? f : null }
-/** the Tracker's form count now, or null where no form of it is open */
+/** the Tracker's forms open now, each its count — none while it is not loaded or no form of it is open */
 export function trackerFormCount() {
-  if (!formFn) return null
-  try { const c = formFn(); return c && typeof c.boxes === 'number' ? c : null } catch (_) { return null }
+  if (!formFn) return []
+  try { const c = formFn(); return Array.isArray(c) ? c.filter(x => x && typeof x.boxes === 'number') : [] } catch (_) { return [] }
 }
 let askingFn = null
 export function onTrackerAsking(f) { askingFn = typeof f === 'function' ? f : null }

@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as core from '../app/core.js';
 import { fixedOrigin } from '../../ui/kbscroll';
 import { GearGlyph } from './Glyphs.jsx';
+import { useTrkFormCount } from './formcount.js';
 
 /* THE TRACKER'S FLEX SETTINGS (owner D1006, D1014, D1018 — 18 Oct 26, approved "as recommended" on the pictures
    docs/img/handpass/2026-10-18-trk-flex-legend/02-topbar-proposed-*, 03-flex-settings-admin-*, 04-flex-settings-member-*).
@@ -29,6 +30,10 @@ function Body({ btn, close }) {
   const [from, setFrom] = useState(() => saved.from.map(String));
   const [err, setErr] = useState('');
   const [at, setAt] = useState(null);
+  /* G1-1 (his D3349; D3364 Q-A, Q-B): the switch and each From day a box, as the Inputs calendar's settings window it
+     copies counts; a member's window is read only, with no box to type in, so it counts none */
+  const [opened] = useState(() => [saved.on, ...saved.from.map(String)]);
+  useTrkFormCount('flexWinOpen', admin ? [on, ...from] : opened, opened);
   const box = useRef(null);
   /* each band's words and colour are fixed (D1018): read off the bar's own rule, at the defaults' days */
   const bands = core.flexBands(core.FLEX_DEFAULT_FROM);
