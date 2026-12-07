@@ -67,7 +67,9 @@ export function titleMatcher(source) {
   const fixedLen = lits.join('').length
   if (fixedLen < MIN_FIXED) return { error: `a template title with only ${fixedLen} fixed characters — it would match too many tests` }
   const esc = t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return { pattern: new RegExp('^' + lits.map(esc).join('[\\s\\S]+?') + '$') }
+  /* `*?`, not `+?`: a substitution may be empty (Astra's read, 7 Dec 26 — an empty case skipped beside a filled one
+     passed unseen) */
+  return { pattern: new RegExp('^' + lits.map(esc).join('[\\s\\S]*?') + '$') }
 }
 
 const matches = (m, title) => (m.exact !== undefined ? title === m.exact : m.pattern.test(title))
@@ -89,7 +91,7 @@ export function fromVitest(report) {
   const out = []
   for (const tr of report.testResults || []) {
     const file = normalisePath(tr.name)
-    for (const a of tr.assertionResults || []) out.push({ file, rawFile: tr.name, title: a.title, state: a.status, ok: a.status === 'passed', flaky: false })
+    for (const a of tr.assertionResults || []) out.push({ file, rawFile: tr.name, title: a.title, state: a.status, ok: a.status === 'passed', skipped: a.status === 'skipped', flaky: false })
   }
   return out
 }
@@ -108,8 +110,11 @@ export function fromPlaywright(report) {
         const results = t.results || []
         const last = results[results.length - 1]
         const lastStatus = last ? last.status : 'none'
-        const ok = t.expectedStatus === 'passed' && lastStatus === 'passed'
-        out.push({ file: path, rawFile: rel, title: spec.title, project: t.projectName, state: ok ? (t.status === 'flaky' ? 'flaky' : 'passed') : `${t.status || 'none'} (expected ${t.expectedStatus}, last try ${lastStatus})`, ok, flaky: ok && t.status === 'flaky' })
+        /* held only on the three known fields all saying so: outcome "expected" or "flaky", expected to pass, last try
+           passed — an outcome the guard does not know never passes (Astra's read, 7 Dec 26) */
+        const ok = (t.status === 'expected' || t.status === 'flaky') && t.expectedStatus === 'passed' && lastStatus === 'passed'
+        const skipped = t.status === 'skipped' && t.expectedStatus === 'skipped' && lastStatus === 'skipped'
+        out.push({ file: path, rawFile: rel, title: spec.title, project: t.projectName, state: ok ? (t.status === 'flaky' ? 'flaky' : 'passed') : `${t.status || 'none'} (expected ${t.expectedStatus}, last try ${lastStatus})`, ok, skipped, flaky: ok && t.status === 'flaky' })
       }
     }
     for (const s of suite.suites || []) walk(s, f)
@@ -121,34 +126,56 @@ export function fromPlaywright(report) {
 /* ---------- which legs GitHub's run has: read from deploy.yml, never typed in here (F-H6) ---------- */
 
 /* The legs of one job's matrix: `geometry-lw-phone-all`, `unit-raptor-3of6` — the same names the workflow's step
-   writes. Read from the job's block of deploy.yml: its `include:` entries of `project:` and `shard:`. */
+   writes. Read from the job's block of deploy.yml: its `include:` entries, each a `project:` (quoted or not) and an
+   optional `shard: k/n`, in either order. Anything else inside the list — another key, a line it cannot read, an entry
+   with no project — THROWS: a leg the guard cannot name would be a leg whose report it never asks for (Astra's read,
+   7 Dec 26: a quoted name was left out in silence). */
 export function legsOf(workflow, job) {
   const lines = workflow.split(/\r?\n/)
   const start = lines.findIndex(l => l === `  ${job}:`)
-  if (start < 0) return []
+  if (start < 0) throw new Error(`no job "${job}"`)
   let end = lines.findIndex((l, i) => i > start && /^ {2}[A-Za-z0-9_-]+:\s*$/.test(l))
   if (end < 0) end = lines.length
-  const legs = []
-  let cur = null
-  for (const l of lines.slice(start, end)) {
-    const p = /^\s*-\s*project:\s*([\w-]+)\s*$/.exec(l)
-    if (p) { if (cur) legs.push(cur); cur = { project: p[1], shard: 'all' }; continue }
-    const s = /^\s*shard:\s*(\d+)\/(\d+)\s*$/.exec(l)
-    if (s && cur) cur.shard = `${s[1]}of${s[2]}`
+  const block = lines.slice(start + 1, end)
+  const inc = block.findIndex(l => /^\s*include:\s*$/.test(l))
+  if (inc < 0) throw new Error(`the ${job} job has no matrix include list`)
+  const incIndent = block[inc].search(/\S/)
+  const entries = []
+  let cur = null, dashIndent = -1
+  const field = (k, v, at) => {
+    const val = v.trim().replace(/^(['"])(.*)\1$/, '$2')
+    if (k === 'project' && /^[\w-]+$/.test(val)) cur.project = val
+    else if (k === 'shard' && /^\d+\/\d+$/.test(val)) cur.shard = val.replace('/', 'of')
+    else throw new Error(`the ${job} matrix's line "${at.trim()}" is not a project or a shard the guard can read`)
   }
-  if (cur) legs.push(cur)
-  return legs.map(x => `${job}-${x.project}-${x.shard}`)
+  for (const l of block.slice(inc + 1)) {
+    if (!l.trim() || /^\s*#/.test(l)) continue
+    const ind = l.search(/\S/)
+    if (ind <= incIndent) break
+    const d = /^(\s*)-\s+([\w-]+):(.*)$/.exec(l)
+    if (d) { if (cur) entries.push(cur); cur = {}; dashIndent = d[1].length; field(d[2], d[3].replace(/\s+#.*$/, ''), l); continue }
+    const f = /^\s*([\w-]+):(.*)$/.exec(l)
+    if (f && cur && ind > dashIndent) { field(f[1], f[2].replace(/\s+#.*$/, ''), l); continue }
+    throw new Error(`the ${job} matrix's line "${l.trim()}" cannot be read`)
+  }
+  if (cur) entries.push(cur)
+  if (!entries.length) throw new Error(`the ${job} matrix lists no legs`)
+  for (const e of entries) if (!e.project) throw new Error(`an entry of the ${job} matrix has no project`)
+  return entries.map(e => `${job}-${e.project}-${e.shard || 'all'}`)
 }
 
 /* ---------- the verdict ---------- */
 
 /* { fails, warns, held, rows } for the register text, deploy.yml's text and the reports folder's files
-   ({ name: parsed JSON | Error }). `textCount` is the text check's row count on the same register (F-H8). */
+   ({ name: parsed JSON | Error }). It reads the register with the text check's own reader (parseRegister), so the two
+   count the same rows; an empty register is red (F-H8). */
 export function verdict({ register, workflow, reports }) {
   const fails = [], warns = []
   const results = []
-  const legs = [...legsOf(workflow, 'unit'), ...legsOf(workflow, 'geometry')]
-  if (!legsOf(workflow, 'unit').length || !legsOf(workflow, 'geometry').length) fails.push('deploy.yml: the guard cannot read the unit or geometry matrix, so it cannot tell which reports to expect')
+  const legs = []
+  for (const job of ['unit', 'geometry']) {
+    try { legs.push(...legsOf(workflow, job)) } catch (e) { fails.push(`deploy.yml: the guard cannot read the ${job} matrix (${e.message}), so it cannot tell which reports to expect`) }
+  }
   for (const leg of legs) {
     const r = reports[`${leg}.json`]
     if (r === undefined) { fails.push(`${leg}: no report — that leg never said which tests ran (did it crash, time out, or lose its upload step?)`); continue }
@@ -174,7 +201,7 @@ export function verdict({ register, workflow, reports }) {
   for (const [kind, file] of Object.entries(CANARY_FILES)) {
     const found = results.filter(x => x.file === file && x.title === CANARY)
     if (!found.length) fails.push(`the canary in ${file} was not in any ${kind} report — the guard can no longer see that runner's results`)
-    else if (found.some(x => x.ok || !/skip/i.test(x.state))) fails.push(`the canary in ${file} did not read as skipped (${found.map(x => x.state).join(', ')}) — the reports' shape has changed; the guard cannot be trusted until it reads them again`)
+    else if (found.some(x => !x.skipped)) fails.push(`the canary in ${file} did not read as skipped (${found.map(x => x.state).join(', ')}) — the reports' shape has changed; the guard cannot be trusted until it reads them again`)
   }
 
   const rows = parseRegister(register)

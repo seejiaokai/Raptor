@@ -189,7 +189,34 @@ test('the legs are read from deploy.yml, a leg with no shard named "all"', () =>
   assert.deepEqual(legsOf(WORKFLOW, 'unit'), ['unit-raptor-1of2', 'unit-raptor-2of2'])
   assert.deepEqual(legsOf(WORKFLOW, 'geometry'), ['geometry-raptor-1of1', 'geometry-lw-phone-all'])
   assert.ok(fails(register(['src/other.test.ts', 'filler']), run()).length === 0)
-  assert.ok(verdict({ register: register(['src/other.test.ts', 'filler']), workflow: 'jobs:\n', reports: run() }).fails.some((f) => /cannot read the unit or geometry matrix/.test(f)))
+  assert.ok(verdict({ register: register(['src/other.test.ts', 'filler']), workflow: 'jobs:\n', reports: run() }).fails.some((f) => /cannot read the unit matrix/.test(f)))
+})
+
+/* ---------- the blind reads' findings, 7 Dec 26 — each written here failing before its fix ---------- */
+
+test('Astra 1: a template case whose ${…} is empty is still found, and must pass', () => {
+  const t = 'D123 preserves the record: ${value}'
+  const skippedEmpty = [['D123 preserves the record: A', 'passed'], ['D123 preserves the record: ', 'skipped']]
+  assert.equal(fails(register(['src/a.test.ts', t]), run({ unit1: [vitestFile('src/a.test.ts', skippedEmpty)] })).length, 1)
+  assert.deepEqual(fails(register(['src/a.test.ts', t]), run({ unit1: [vitestFile('src/a.test.ts', [['D123 preserves the record: ', 'passed']])] })), [])
+})
+
+test('Astra 2: a matrix entry the guard cannot read fully is red, never left out — quoted names, fields reordered', () => {
+  const quoted = WORKFLOW.replace('          - project: lw-phone\n', '          - project: lw-phone\n          - project: "alternate"\n')
+  assert.ok(verdict({ register: register(['src/other.test.ts', 'filler']), workflow: quoted, reports: run() }).fails.some((f) => /geometry-alternate-all: no report/.test(f)))
+  const reordered = WORKFLOW.replace('          - project: raptor\n            shard: 1/1\n', '          - shard: 1/1\n            project: raptor\n')
+  assert.deepEqual(legsOf(reordered, 'geometry'), ['geometry-raptor-1of1', 'geometry-lw-phone-all'])
+  const odd = WORKFLOW.replace('          - project: lw-phone\n', '          - project: lw-phone\n            os: windows\n')
+  assert.ok(verdict({ register: register(['src/other.test.ts', 'filler']), workflow: odd, reports: run() }).fails.some((f) => /cannot read/.test(f)))
+})
+
+test('Astra 3: a browser status the guard does not know never passes — a cited test, or the canary', () => {
+  const unknown = pwSpec('D9 painted', 'raptor', 'mystery', 'passed')
+  assert.equal(fails(register(['e2e/x.spec.ts', 'D9 painted']), run({ geo: [['x.spec.ts', [unknown]]] })).length, 1)
+  const r = run()
+  const canary = r['geometry-raptor-1of1.json'].suites[0].specs[0].tests[0]
+  canary.status = 'mystery'; canary.results = [{ status: 'mystery' }]
+  assert.ok(fails(register(['src/other.test.ts', 'filler']), r).some((f) => /canary in e2e\/held-by-runners-canary\.spec\.ts did not read as skipped/.test(f)))
 })
 
 test('the real deploy.yml names ten unit legs and seven browser legs', async () => {
