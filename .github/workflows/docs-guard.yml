@@ -70,6 +70,11 @@ jobs:
       # by tests; these prove it still fails a test title gone or skipped (a second or less).
       - name: The held-rules check's tests
         run: node --test raptor-port/scripts/held-by-tests.test.mjs
+      # The runner guard's own tests ([HELD-BY-RUNNERS], his D3392, 7 Dec 26): the deploy workflow's job "held by the
+      # runners" reads the test runners' reports; these prove it still fails a named test skipped, failed, missing or
+      # inverted, a leg with no report, and a canary it cannot read (a second or less).
+      - name: The runner guard's tests
+        run: node --test raptor-port/scripts/held-by-runners.test.mjs
       # The hosting trial's publishing script's own tests (chat 313, 7 Dec 26 — his D3366, [M365-HOSTING-TRIAL] T4): every
       # refusal, and a fake run of each step proving nothing is sent when the account or environment is not the test
       # one (a second or less). Here so every pull request runs them — the script itself runs only on his PC.

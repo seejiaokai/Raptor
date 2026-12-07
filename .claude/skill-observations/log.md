@@ -1693,6 +1693,7 @@ Met again 4 Dec 26: chat 258 (opened as "255"; 255 and 256 were live). It read t
 **Issue:** Both code-reader helpers were told to write their whole report to a scratch file; the file tool refused each, saying subagents should return findings as text. Each returned the report in its final message, which the host saved by hand. The drawing-check helper wrote its report file without trouble, so the refusal is not constant.
 **Suggested improvement:** A reader brief asks for the report both ways — written to the named file where the tool allows it, and returned whole in the final message — and the host saves the returned copy when the file is missing. The working note that says helper reports are written to a file gets the same line.
 **Principle:** When a delegated worker's output must survive, ask for it on two channels and check which one arrived, since a tool can refuse one of them without warning.
+- Met again 8 Dec 26 (chat 308, the talon plan's Revision 5): a Fable reviser briefed to write `REPORT.md` in its D work folder was refused; it returned the report whole, which the host saved into `briefs/`. The host's brief had ignored the working note that already says so. Guard proposed: the brief template says "return your report as your final message" by default, never a report file.
 
 ### Observation 1091: A walker resumed after the app restarts loses its file writes — the host saves its report
 
@@ -2760,6 +2761,32 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** session-handoff: an overlap named in a handoff or opening line is checked first — the branch exists, is unmerged and changes the named files (`git diff --name-only $(git merge-base origin/main <b>) <b>`) — and names the branch, not a description. The reading-copy recipe (codex-guide §Reading a commit that is not the branch head, step 2) stubs only the reports and the handoff block, never a brief the new brief cites.
 **Principle:** A coordination instruction passed to a successor is a factual claim about the world; verify it against the source of truth before writing it, or it costs the successor and the owner a round of confusion.
 
+### Observation 1252: A container job's step runs under sh, not bash — a bash-only line stops it before its work
+
+**Status:** OPEN
+**Date:** 7 Dec 26
+**Session context:** Chat 304, [HELD-BY-RUNNERS] — adding a report file name to each GitHub test leg (numbered past 1251, on another branch)
+**Skill:** New skill candidate: ci-workflow-edits
+**Type:** open-source
+**Phase/Area:** Editing a CI workflow's run steps
+
+**Issue:** A run step built a file name with a bash-only substitution (a pattern replace inside `${…}`). On the ordinary runner jobs it worked; every job that runs inside a container image failed at once with exit code 2, before any test ran, because a container job's default shell is `sh`. The log said only "Process completed with exit code 2", and the step's later upload was skipped, so nothing pointed at the shell.
+**Suggested improvement:** When a workflow step is added or changed, write `shell: bash` on it whenever it uses anything beyond POSIX sh, or keep it POSIX; before pushing, list which jobs of that workflow run in a container and read the step as `sh` would.
+**Principle:** The same step text can run under different shells in different jobs of one workflow; name the shell where it matters rather than rely on the runner's default.
+
+### Observation 1253: A wait loop on a just-pushed commit ends at once, before GitHub has started its runs
+
+**Status:** OPEN
+**Date:** 2026-12-08
+**Session context:** Chat 312 — waiting for GitHub's runs on a records commit just pushed to a pull request's branch
+**Skill:** New skill candidate: merge-live follow-through (the shipping rules' "Done means live")
+**Type:** open-source
+**Phase/Area:** Waiting on a pull request's checks after a push
+
+**Issue:** The wait loop asked "is any run of commit X queued or in progress?" twenty seconds after the push. GitHub had not yet created any run for X, so the answer was no and the loop ended at once, printing the previous commit's results as if they were the new ones. Worse, no run for X ever came: the pull request had begun to clash with `main` (another chat merged notes in between), and a clashing pull request starts no checks. Only reading the commit ids in the printed lines showed the mistake.
+**Suggested improvement:** The wait first waits for at least one run whose commit is the one pushed (with a time limit), and if none appears, checks whether the pull request can merge (`gh pr view <n> --json mergeable`) and says so; then waits for each to finish and reads its conclusion (Observation 936). Belongs in the committed wait script [CHECK-TOOLS-HARDEN] (y) names.
+**Principle:** A wait for something to finish must first see it start; "nothing is running" is equally true before it has begun, and a run that never starts needs its own check.
+
 ### Observation 1254: A new chat's first git switch can meet the working copy still being trimmed
 
 **Status:** OPEN
@@ -2814,7 +2841,7 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Suggested improvement:** when code must exist in one build variant only, shared files reach it only by a dynamic import inside the folded branch (one small door module that also registers what the shared file needs through a setter), never by a static import; and the fingerprint check against a before-change build is run after every wiring edit, not only at the end.
 **Principle:** "folded away" is about code, not layout — a static import changes a bundle's module order even when nothing from it survives; prove a variant leaves the other untouched by comparing bytes, and isolate it behind a dynamic import.
 
-### Observation 1253: An opening line's "npm ci" ran through a linked packages folder and half-wiped the main folder's
+### Observation 1258: An opening line's "npm ci" ran through a linked packages folder and half-wiped the main folder's
 
 **Status:** OPEN
 **Date:** 2026-12-07
