@@ -31,6 +31,7 @@ import { PEOPLE } from '../engine/people'
 import { resetSession, notify } from '../state/store'
 import { setPage } from '../state/view'
 import { takeReopen } from '../ui/pagedownload'
+import { saveWaiting } from '../storage/savewait'
 
 export const PA_ANSWER_MAX_MS = 10_000
 
@@ -159,7 +160,9 @@ export function retryPaSignIn(): void {
   /* the same page also stands for a session lost by a route nobody foresaw (the design §1: "a page with a way forward"):
      there nothing is waiting to be asked again, and the library keeps its first answer for the life of the page, so the
      way forward is a fresh page, which asks Microsoft from the start (T2's code read, 7 Dec 26: Opus F1, Fable F1) */
-  if (state === 'in' || state === 'idle') { reloadPage(); return }
+  /* never over a save still waiting — the app never reloads then (storage/savewait.ts; ui/pageload.tsx, ui/logout.ts
+     the same): the press does nothing until the "Not saved" band's own Retry has landed it (the fix read, 7 Dec 26: F1) */
+  if (state === 'in' || state === 'idle') { if (!saveWaiting()) reloadPage(); return }
   if (state !== 'noanswer') return
   attempt += 1
   state = 'waiting'

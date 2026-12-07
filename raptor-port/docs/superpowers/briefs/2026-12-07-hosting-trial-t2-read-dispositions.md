@@ -29,3 +29,11 @@ bundle; late, stale and repeated answers, clocks, Retry, a second start and Stri
 right on each outcome; every Sign out hidden and the logout belted; nothing beyond the demo reachable by the unsigned
 answer. After the fixes: `npm run check:powerapps-build -- --baseline <the pre-T2 list>` OK, normal build identical;
 `npm run build` exit 0; the sign-in's tests 11 files / 91 passed; `lint:changed` no new finding.
+
+## The fix read (a fresh, blind Opus on d67c40ba5, `2026-12-07-hosting-trial-t2-fixread-opus.md`)
+
+Rows 1–9 closed, with four more, each reproduced by its proof test and fixed: F1 the fallback Retry reloaded over a
+waiting save — now it waits (the app never reloads over one); F2 the private-file refusal missed `VITE_` names with a dot
+or a dash — now read by Node's own parser, the one Vite uses; F3 the build check's probe-bridge guard had no positive
+control — the names must now be in the normal build; F4 `signin.test.ts`'s comment and its real reload — a seam, one
+reload counted. Normal build still identical to the pre-T2 list; `npm run build` exit 0; the sign-in's tests 91 passed.

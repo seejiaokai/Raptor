@@ -162,6 +162,8 @@ try {
     for (const name of ['raptorRole', 'raptorMe', 'lwSetViewer']) {
       const hits = anyFileHas(pa, name).filter(f => f.endsWith('.js'))
       if (hits.length) failures.push(`the Power Apps build carries the probe bridge (${name}): ${hits.join(', ')}`)
+      /* and the name is still the bridge's — present in the normal build — or this guard has gone blind (the fix read, F3) */
+      if (!anyFileHas(def, name).some(f => f.endsWith('.js'))) failures.push(`the probe-bridge marker ${name} is not in the normal build — the guard has gone blind`)
     }
     mkdirSync(emptyEnvDir, { recursive: true })
     const paBare = await build('powerapps-no-private-file', { mode: 'powerapps', empty: true })

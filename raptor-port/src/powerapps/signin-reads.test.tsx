@@ -14,7 +14,8 @@ import * as accounts from '../state/accounts'
 import * as store from '../state/store'
 import * as auth from '../state/auth'
 import { identityKey, setTrialDigestsSeam } from './identity'
-import { paState, primePaAnswer, resetPaSignInForTests, setAskSeam, setPaReloadSeam, startPaSignIn } from './signin'
+import { paState, primePaAnswer, resetPaSignInForTests, retryPaSignIn, setAskSeam, setPaReloadSeam, startPaSignIn } from './signin'
+import { watchSaves } from '../storage/savewait'
 import { PaGate } from './PaGate'
 import { privateFileRefusal, trialDigestsFrom } from './vite-plugin'
 import { installProbeBridge } from '../probe-bridge'
@@ -64,6 +65,20 @@ describe('the gate’s fallback page has a working way forward (Opus F1, Fable F
     expect(reloads).toBe(1)
     await act(async () => { r.unmount() }); h.remove()
   })
+  it('but never while a save waits: the press does nothing until the save has landed (the fix read, F1)', async () => {
+    let reloads = 0
+    setPaReloadSeam(() => { reloads++ })
+    await signInAs(ADMIN)
+    store.resetSession(null)
+    watchSaves({ status: 'failed' } as any)
+    try {
+      retryPaSignIn()
+      expect(reloads).toBe(0)
+      watchSaves({ status: 'saved' } as any)
+      retryPaSignIn()
+      expect(reloads).toBe(1)
+    } finally { watchSaves(null) }
+  })
 })
 
 describe('contract (b) holds after sign-in too: an account relinked to another person is never his session (Fable F2)', () => {
@@ -94,6 +109,11 @@ describe('the private file (Fable F3, the security reader’s LOW-2)', () => {
       const why = privateFileRefusal(dir)
       expect(why).toMatch(/VITE_PA_NOTE/)
       expect(why).not.toMatch(/99999999/)
+      /* names Vite still publishes though they hold a dot or a dash (the fix read, F2) */
+      for (const name of ['VITE_PA.NOTE', 'VITE_PA-NOTE']) {
+        writeFileSync(join(dir, '.env.powerapps.local'), `PA_TENANT_ID=${T}\n${name}=99999999-2222-4333-8444-555555555555\n`)
+        expect(privateFileRefusal(dir)).toContain(name)
+      }
       writeFileSync(join(dir, '.env.powerapps.local'), `PA_TENANT_ID=${T}\n# VITE_ in a comment is fine\n`)
       expect(privateFileRefusal(dir)).toBeNull()
       rmSync(join(dir, '.env.powerapps.local'))

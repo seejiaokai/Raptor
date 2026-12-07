@@ -14,6 +14,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { parseEnv } from 'node:util'
 import { loadEnv, type Plugin } from 'vite'
 import { identityKey } from './identity-key'
 
@@ -44,11 +45,10 @@ export function trialDigestsFrom(env: Record<string, string | undefined>): { adm
 export function privateFileRefusal(dir: string): string | null {
   const f = join(dir, '.env.powerapps.local')
   if (!existsSync(f)) return null
-  for (const line of readFileSync(f, 'utf8').split(/\r?\n/)) {
-    const m = /^\s*(?:export\s+)?(VITE_[A-Za-z0-9_]*)\s*=/.exec(line)
-    if (m) return `the private file names a VITE_ setting, which would be published in the app: ${m[1]} — rename it`
-  }
-  return null
+  /* read by the same parser Vite's loadEnv uses (Node's own), so a name it would publish — one with a dot or a dash
+     among them — is never one this misses (the fix read, 7 Dec 26: F2) */
+  const bad = Object.keys(parseEnv(readFileSync(f, 'utf8'))).find(k => k.startsWith('VITE_'))
+  return bad ? `the private file names a VITE_ setting, which would be published in the app: ${bad} — rename it` : null
 }
 
 /* a classic script written inside the page: the bare tag, no attribute at all — a `<script type="module" src=…>` the

@@ -20,7 +20,7 @@ import * as auth from '../state/auth'
 import * as view from '../state/view'
 import { PEOPLE } from '../engine/people'
 import { identityKey, setTrialDigestsSeam } from './identity'
-import { PA_ANSWER_MAX_MS, paState, primePaAnswer, resetPaSignInForTests, retryPaSignIn, setAskSeam, startPaSignIn } from './signin'
+import { PA_ANSWER_MAX_MS, paState, primePaAnswer, resetPaSignInForTests, retryPaSignIn, setAskSeam, setPaReloadSeam, startPaSignIn } from './signin'
 import { noteReopen, REOPEN_KEY } from '../ui/pagedownload'
 
 const T = '00000000-0000-4000-8000-000000000001'
@@ -239,7 +239,11 @@ describe('(d) two pages, late and stale answers', () => {
     const calls = player(); primePaAnswer(); void startPaSignIn()
     calls[0].resolve(answer(T, ADMIN)); await flush()
     vi.mocked(store.resetSession).mockClear()
-    retryPaSignIn()   // not from 'noanswer': ignored
+    /* signed in, so Retry would reload a fresh page (the fallback's way forward) — counted by its seam, never asking again */
+    let reloads = 0
+    setPaReloadSeam(() => { reloads++ })
+    retryPaSignIn()
+    expect(reloads).toBe(1)
     calls[0].resolve(answer(T, MEMBER)); await flush()
     expect(vi.mocked(store.resetSession)).not.toHaveBeenCalled()
     expect(auth.SESSION).toMatchObject({ user: 'acad' })
