@@ -104,6 +104,7 @@ import { wirePinch } from '../../ui/pinchzoom'
 import { flushSync } from 'react-dom'
 import { LW_ZOOM_MAX, lwMonthFitZoom, roundZoom } from './lwzoom'
 import { Sheet } from './Sheet'
+import { changedBoxes } from './sheetcount'
 import { useVersion } from './useStore'
 import { CalIcon, GearIcon } from '../../ui/icons'
 import './bidpicker.css'
@@ -231,6 +232,10 @@ export function OilTracker({ person, onClose, onGranted }: {
   const [eHalf, setEHalf] = useState<Half | null>(null)
   const [eErr, setEErr] = useState('')
   const [armDel, setArmDel] = useState<string | null>(null)
+  /* (G1-1: the editor's boxes as it opened — an award's or a correction's — and the credit bar's count, for the sheet's
+     count below) */
+  const [eOpened, setEOpened] = useState<{ corr: boolean; boxes: unknown[] } | null>(null)
+  const [barBoxes, setBarBoxes] = useState(0)
   /* [LW-ARMS-PAGE-LEAVE-REST] (27 Oct 26): every armed second tap here is taken back when the Leave War leaves the screen — the
        page is kept mounted, so the question could wait across a page switch for a tap from someone who no longer knows it
        was the second (the reason the posting doors' asks are taken back too, D1102) */
@@ -445,6 +450,7 @@ export function OilTracker({ person, onClose, onGranted }: {
      dropped ("its known that the change is discarded"); a tap on another award opens that one, as before. */
   const startEdit = (c: OilCredit) => {
     setEditId(c.ledgerId!); setEAmt(String(c.amount)); setEDate(c.date); setEReason(c.reason); setEGiven(c.givenBy ?? ''); setEErr(''); setArmDel(null); eIsCorr.current = false; setEHalf(c.half ?? null)
+    setEOpened({ corr: false, boxes: [String(c.amount), c.half ?? null, c.reason, c.givenBy ?? ''] })
   }
   /* A CLICK, never the press that starts it: a slide of the list (on a phone, how Delete is reached zoomed in — his D2175)
      starts with a press outside the editor and ends in no click, so it never closes it. A press in the editor, or in the
@@ -488,13 +494,27 @@ export function OilTracker({ person, onClose, onGranted }: {
     setEditId(null)
     done()
   }
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3364 Q-A, Q-B, D3413 — two boxes ask; the survey
+     docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md rows 10 and 11). ONE count for the tracker, the
+     sum of what is open in it — the credit bar is drawn inside this sheet, not a sheet of its own:
+     - the award editor's amount, half, reason and given by, or the correction editor's amount, date and reason, against
+       the values the tap opened it on (an award's date is shown, never changed — not a box);
+     - the people picked for a credit, one box, and the credit bar's own boxes (CreditForm hands its count up);
+     - its settings' chips and number boxes save as they change or are left: never counted (Q-G; the number boxes' blur
+       is the survey's finding 1, G1-2's).
+     Its record, an entry being edited: its own ledger row, `lw.ledger/<id>` (state/store.ts lwDecompose —
+     updateLedgerEntry addresses it by that id); a new credit has none. */
+  const editBoxes = editId === null || !eOpened ? 0
+    : changedBoxes(eOpened.corr ? [eAmt, eDate, eReason] : [eAmt, eHalf, eReason, eGiven], eOpened.boxes)
+  const picked = admin && orderIds.some(id => sel.has(id)) ? 1 : 0
+  const count = { boxes: editBoxes + picked + barBoxes, ...(editId !== null ? { record: { coll: 'lw.ledger', id: editId } } : {}) }
   /* ---- SETTINGS (admin) ------------------------------------------------ */
   if (view === 'settings' && admin) {
     const exp = oilPolicy.expiry
     const setUnit = (unit: OilExpiryUnit) =>
       setOilPolicy({ expiry: { n: exp?.unit === unit ? exp.n : unit === 'days' ? 90 : 6, unit } })
     return (
-      <Sheet testid="oil-sheet" label="OIL tracker settings" onClose={onClose} full>
+      <Sheet testid="oil-sheet" label="OIL tracker settings" onClose={onClose} full count={count}>
         <div className="bidsheet-hd">
           <span className="who">OIL TRACKER</span>
           <span className="dt">settings · squadron-wide</span>
@@ -708,7 +728,8 @@ export function OilTracker({ person, onClose, onGranted }: {
     }
     const canEdit = admin && d.source === 'correction'
     const startCorrEdit = () => {
-      setEditId(d.ledgerId!); setEAmt(String(-d.amount)); setEDate(d.date); setEReason(d.reason); setEGiven(''); setEErr(''); setArmDel(null); eIsCorr.current = true }
+      setEditId(d.ledgerId!); setEAmt(String(-d.amount)); setEDate(d.date); setEReason(d.reason); setEGiven(''); setEErr(''); setArmDel(null); eIsCorr.current = true
+      setEOpened({ corr: true, boxes: [String(-d.amount), d.date, d.reason] }) }
     return (
       <div
         key={d.id}
@@ -799,7 +820,7 @@ export function OilTracker({ person, onClose, onGranted }: {
   }
 
   return (
-    <Sheet testid="oil-sheet" label="OIL tracker" onClose={onClose} full>
+    <Sheet testid="oil-sheet" label="OIL tracker" onClose={onClose} full count={count}>
       {/* EVERYTHING OVER THE LIST IS ONE SOLID SURFACE (his D1518, 29 Oct 26 — the pinned-part sweep, 30 Oct 26): the head,
           the tools row, and the legend or the date picker when open stand still while the list scrolls under its top edge.
           Apart, they had no fill of their own and stood a few pixels off one another and off the list, so a list drawn past
@@ -886,7 +907,7 @@ export function OilTracker({ person, onClose, onGranted }: {
         {!anyBox && <div className="note oil-empty" data-testid="oil-empty">Nothing in this window.</div>}
       </div>
       {admin && selIds.length > 0 && (
-        <CreditForm key={selIds.join('|')} counter="oil" ids={selIds} who={`OIL credits · ${namesOf(selIds)}`} today={today} onDone={() => { setSel(new Set()); done() }} />
+        <CreditForm key={selIds.join('|')} counter="oil" ids={selIds} who={`OIL credits · ${namesOf(selIds)}`} today={today} onDone={() => { setSel(new Set()); done() }} onCount={setBarBoxes} />
       )}
       {admin && selIds.length === 0 && (
         <div className="oil-bar idle" data-testid="oil-bar-idle">Tap a name to credit OIL · hold and drag down the names to pick several</div>

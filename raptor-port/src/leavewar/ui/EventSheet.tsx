@@ -36,7 +36,7 @@
 // Save and Delete are each ONE command now (state/store.ts saveEvent / deleteEvent): one Undo step, and a refused
 // replacement leaves the event it would have replaced exactly as it was.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   bandAt,
   classifyEvent,
@@ -62,6 +62,7 @@ import {
 } from '../state/store'
 import { RangePicker, type Range } from './RangePicker'
 import { Sheet } from './Sheet'
+import { changedBoxes } from './sheetcount'
 import { closingForDoor } from '../../state/guard'
 import { shortSpan } from './dates'
 import { useVersion } from './useStore'
@@ -249,6 +250,23 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      typed": the suggestion prints anyway). An event's own saved short form counts as typed. */
   const [grid, setGrid] = useState(orig?.short ?? '')
   const [gridTyped, setGridTyped] = useState(!!orig?.short)
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3364 Q-A, Q-B; the survey
+     docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 8). The event's boxes against how it opened:
+     its name, the preset pressed, the kind under "Other…", On grid — only once typed (the app suggests it until then, as
+     the new war's name), the one day or a range, the bar or repeat, the dates. Its presets view is a window of its own
+     (the event's is not drawn while it shows), so it hands the SAME count: the event's draft stays counted there, and the add row's three
+     boxes beside them (AddType hands its count up): a door there closes the event too (the survey's finding 2, G1-2's), so
+     its boxes are lost with it — one count for the window, the two added (the builder's reading). A preset's own name,
+     short form and kind save as they are left or tapped: never counted (Q-G). Its record, an event already on the day:
+     the one its Save writes in the change stream — the war's own record, `lw.war/<id>`, which holds every event of the
+     war (state/store.ts lwDecompose, saveEvent); none for a new event or the presets alone. */
+  const evBoxes: unknown[] = [text, pressed, otherKind, gridTyped ? grid : '', scope, mode, range]
+  const [evOpened] = useState(() => evBoxes)
+  const [addBoxes, setAddBoxes] = useState(0)
+  const count = {
+    boxes: changedBoxes(evBoxes, evOpened) + addBoxes,
+    ...(orig && !presets ? { record: { coll: 'lw.war', id: period.id } } : {}),
+  }
   const hint = shortOf(defs, textNow, null)
   const suggestion = hint === '•' ? '' : hint
 
@@ -319,7 +337,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 
   if (view === 'types') {
     return (
-      <Sheet testid="event-types-sheet" label="Event presets" onClose={() => (presets ? typesBack() : onClose())}>
+      <Sheet testid="event-types-sheet" label="Event presets" onClose={() => (presets ? typesBack() : onClose())} count={count}>
         <div className="bidsheet-hd">
           <span className="who">PRESETS</span>
           <span className="dt">name · on grid · kind</span>
@@ -391,7 +409,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
               </button>
             </div>
           ))}
-          <AddType onProblem={setProblem} />
+          <AddType onProblem={setProblem} onCount={setAddBoxes} />
         </div>
         <div className="bidsheet-row">
           <button className="dchip" data-testid="types-reset" onClick={() => resetEventTypes()}>
@@ -407,7 +425,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   }
 
   return (
-    <Sheet testid="event-sheet" label="Edit event" onClose={onClose}>
+    <Sheet testid="event-sheet" label="Edit event" onClose={onClose} count={count}>
       <div className="bidsheet-hd">
         <span className="who">{fresh ? 'NEW EVENT' : `EVENT ${line + 1}`}</span>
         <span className="dt">{scope === 'range' && range ? shortSpan(range.from, range.to) : fresh ? '' : shortSpan(date, date)}</span>
@@ -603,10 +621,14 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 }
 
 /** The add-a-type row, its own small state so the name field clears on add. */
-function AddType({ onProblem }: { onProblem: (s: string) => void }) {
+function AddType({ onProblem, onCount }: { onProblem: (s: string) => void; onCount: (n: number) => void }) {
   const [name, setName] = useState('')
   const [short, setShort] = useState('')
   const [kind, setKind] = useState<EventKind>('off')
+  /* (G1-1: its three boxes against how the row opens, handed to the window's count; none once the row is gone) */
+  const boxes = changedBoxes([name, short, kind], ['', '', 'off'])
+  useLayoutEffect(() => { onCount(boxes) }, [boxes, onCount])
+  useLayoutEffect(() => () => onCount(0), [onCount])
   const add = () => {
     const err = addEventType(name, kind, short)
     if (err) return onProblem(err)

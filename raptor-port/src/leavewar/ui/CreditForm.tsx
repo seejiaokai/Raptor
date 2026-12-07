@@ -7,11 +7,12 @@
 // day's list (its half pick) still use this file, and the STORE (grantTo) still
 // has the last word on what a valid grant is.
 
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { CounterName, Half } from '../engine'
 import { defaultAwardHalf, grantTo, MAX_GIVEN_BY, MAX_REASON, reasonRequired } from '../state/store'
 import { DateBox } from '../../ui/DateBox'
 import { parseAmount } from './creditamount'
+import { changedBoxes } from './sheetcount'
 import './oiltracker.css'
 
 /** WHICH HALF OF ITS DAY AN HO TAKES (owner, D1164 — an HO is drawn in a half, the morning or the afternoon, as a half
@@ -56,7 +57,7 @@ export function DayChip({ testid, value, today, onPick }: {
  * date is today, the approver is stamped). Its own component so its draft
  * state resets with the people it is for (the caller keys it).
  */
-export function CreditForm({ counter, ids, who, today, initialAmount = '1', autoFocus = false, onDone, onCancel }: {
+export function CreditForm({ counter, ids, who, today, initialAmount = '1', autoFocus = false, onDone, onCancel, onCount }: {
   counter: CounterName
   ids: string[]
   who: ReactNode
@@ -69,6 +70,10 @@ export function CreditForm({ counter, ids, who, today, initialAmount = '1', auto
   /** Present on the grid's bar (its ✕ and Escape); the tracker clears its
    *  selection by an outside tap instead. */
   onCancel?: () => void
+  /** G1-1 (his D3349, D3364 Q-A, Q-B; the survey docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md
+   *  row 11): its boxes changed since it opened — the amount, + / −, the date, the reason, the given-by and an HO's half —
+   *  handed to the sheet it is drawn in (the OIL tracker), which counts them in its own; none once the bar is gone */
+  onCount?: (n: number) => void
 }) {
   const full = reasonRequired(counter)
   const [amt, setAmt] = useState(initialAmount)
@@ -81,6 +86,11 @@ export function CreditForm({ counter, ids, who, today, initialAmount = '1', auto
      (the store's `defaultAwardHalf`: the other half beside a half-day leave, else the morning), and the chips light
      that default — or neither, when the people picked would take different halves. */
   const [half, setHalf] = useState<Half | null>(null)
+  const boxesNow: unknown[] = [amt, sign, date, reason, given, half]
+  const [opened] = useState(() => boxesNow)
+  const boxes = changedBoxes(boxesNow, opened)
+  useLayoutEffect(() => { onCount?.(boxes) }, [boxes, onCount])
+  useLayoutEffect(() => () => onCount?.(0), [onCount])
   const isHO = counter === 'oil' && parseAmount(amt, sign) === 0.5
   const defs = isHO ? ids.map(id => defaultAwardHalf(id, date)) : []
   const shownHalf = half ?? (defs.length && defs.every(d => d === defs[0]) ? defs[0]! : null)

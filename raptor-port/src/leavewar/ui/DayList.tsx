@@ -25,6 +25,7 @@ import { draftOf, patchOf, runEnd, type ReqDraft } from './reqdraft'
 import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
 import { decideLook } from './bidhelpers'
 import { Sheet } from './Sheet'
+import { changedBoxes } from './sheetcount'
 import { PlacedOne } from './PlacedLine'
 import { placedFacts } from './placedfacts'
 import { dayLabel, enteredDay, shortDate } from './dates'   // one body for the day's list and the one-day sheets ([LW-ISO-DATES])
@@ -151,6 +152,13 @@ export function DayListSheet({
   const [eDays, setEDays] = useState('')
   /* an HO's half, as the editor holds it (D1164) — the award's own when it is one, else picked when he types 0.5 */
   const [eHalf, setEHalf] = useState<Half | null>(null)
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3364 Q-A, Q-B; the survey
+     docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 9): only the award editor's four boxes —
+     the reason, the giver, the days and an HO's half — against the values Edit… opened it on (kept here as it opens),
+     never the `useState` defaults, and only while the editor is drawn (its award still on the day); the rest of the list
+     keeps what it holds. Its record: the award's own ledger row,
+     `lw.ledger/<id>` (state/store.ts lwDecompose — `editAward` addresses it by that id) */
+  const [eOpened, setEOpened] = useState<unknown[]>([])
   const deciding = canDecide(role)
   /* a bid of this day may be deleted where the day is open for this person — or, on a day since closed, his own
      PENDING bid (D1225): the store's one rule (`canBidOn`, `ownPendingOnClosedDay`) */
@@ -311,7 +319,7 @@ export function DayListSheet({
            this the ruling quietly stopped being true on exactly the days
            N16 creates. One door: `editAward` writes all three fields as a
            single step, so one undo takes the whole change back. */
-        actions.push(<button key="ed" className="dchip" data-testid={`dl-oil-edit-${c.id}`} onClick={() => { setEditing(editing === c.id ? null : c.id); setEWhy(rec.note ?? ''); setEWho(rec.givenBy ?? ''); setEDays(String(rec.days)); setEHalf(rec.half ?? null) }}>Edit…</button>)
+        actions.push(<button key="ed" className="dchip" data-testid={`dl-oil-edit-${c.id}`} onClick={() => { setEditing(editing === c.id ? null : c.id); setEWhy(rec.note ?? ''); setEWho(rec.givenBy ?? ''); setEDays(String(rec.days)); setEHalf(rec.half ?? null); setEOpened([rec.note ?? '', rec.givenBy ?? '', String(rec.days), rec.half ?? null]) }}>Edit…</button>)
         actions.push(<DeleteChip key="cl" testid={`dl-clear-${c.id}`} onClick={() => act(() => clearRecordById(personId, date, c.id))} />)
       }
       const from = !rec || rec.award ? ''
@@ -354,7 +362,11 @@ export function DayListSheet({
   }))
   const facts = new Map(placedFacts(personId, date).map(f => [f.key, f] as const))
   return (
-    <Sheet testid="daylist-sheet" label={`${callsign} — ${dayLabel(date)}`} onClose={onClose}>
+    <Sheet testid="daylist-sheet" label={`${callsign} — ${dayLabel(date)}`} onClose={onClose}
+      count={editing === null || !oilRecs.some(r => r.id === editing) ? { boxes: 0 } : {
+        boxes: changedBoxes([eWhy, eWho, eDays, eHalf], eOpened),
+        record: { coll: 'lw.ledger', id: editing },
+      }}>
       <div className="bidsheet-hd">
         <span className="who">{callsign}</span>
         <span className="dt when">{dayLabel(date)}</span>

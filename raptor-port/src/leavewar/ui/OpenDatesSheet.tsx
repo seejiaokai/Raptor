@@ -27,6 +27,7 @@ import { closeDates, getState, openDates, setStretch, type OpenResult } from '..
 import { CalIcon } from '../../ui/icons'
 import { RangePicker, type Range } from './RangePicker'
 import { Sheet } from './Sheet'
+import { changedBoxes } from './sheetcount'
 import { shortSpan } from './dates'
 import { usePhone } from './phone'
 import { useVersion } from './useStore'
@@ -192,7 +193,17 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
   const closedBy = last ? people.find(p => p.id === last.by)?.callsign ?? '' : ''
 
   return (
-    <Sheet testid="open-dates" label="Open for bidding" onClose={onClose} page>
+    /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349, D3364 Q-A, Q-B; the survey
+       docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 12): only the exact-days calendar's
+       picked days, one box, against the stretch it opened on (none for a new one), while the calendar is drawn (its
+       stretch still open) — a month's tap saves at once (Q-G).
+       Its record, a stretch being changed: the one its Save writes in the change stream — the war's own record,
+       `lw.war/<id>`, which holds its open dates (state/store.ts lwDecompose, setStretch); none for a new stretch */
+    <Sheet testid="open-dates" label="Open for bidding" onClose={onClose} page
+      count={editing === null || (editing !== 'new' && !open.some(s => s.from === editing.from && s.to === editing.to)) ? { boxes: 0 } : {
+        boxes: changedBoxes([draft && { from: draft.from, to: draft.to }], [editing === 'new' ? null : { from: editing.from, to: editing.to }]),
+        ...(editing === 'new' ? {} : { record: { coll: 'lw.war', id: period.id } }),
+      }}>
       <div className="bidsheet-hd">
         <span className="who">Open for bidding</span>
         <span className="dt">{period.name}</span>
