@@ -15,6 +15,7 @@ paths:
   - raptor-port/e2e/app.ts
   - raptor-port/e2e/availwin.spec.ts
   - raptor-port/e2e/lookbanner.spec.ts
+  - raptor-port/e2e/held-by-runners-canary.spec.ts
   - raptor-port/e2e/blankabsence.spec.ts
   - raptor-port/e2e/board-escape-traffic.spec.ts
   - raptor-port/e2e/board-undo-land.spec.ts

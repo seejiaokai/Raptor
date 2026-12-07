@@ -88,14 +88,20 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - '**.md'
-      - '.claude/**'
-      - '.impeccable/**'
-      - 'raptor-port/scripts/docsize*.mjs'
-      - 'raptor-port/scripts/backlog-archive.mjs'
-      - 'raptor-port/scripts/records-merge*'
-      - '.github/workflows/docs-guard.yml'
+    # Every file but the notes, written as `paths:` with `!` lines since 7 Dec 26 ([HELD-BY-RUNNERS], his D3392) so the
+    # register of rules held by tests can be named LAST, after the notes it would otherwise fall under: a push that
+    # changes only the register still runs every test and the runner guard (GitHub reads these in order, a later line
+    # winning). The `!` lines are checks-passed.mjs NOTES_ONLY, the last line its EXCEPT — a test compares them.
+    paths:
+      - '**'
+      - '!**.md'
+      - '!.claude/**'
+      - '!.impeccable/**'
+      - '!raptor-port/scripts/docsize*.mjs'
+      - '!raptor-port/scripts/backlog-archive.mjs'
+      - '!raptor-port/scripts/records-merge*'
+      - '!.github/workflows/docs-guard.yml'
+      - 'raptor-port/docs/held-by-tests.md'
   # A pull request ALWAYS starts this workflow ([TESTS-REQUIRED-ON-MAIN], chat 19, 8 Nov 26): its "checks passed" job is
   # one GitHub can require, and a workflow skipped by paths-ignore reports nothing, which would leave every notes-only
   # pull request waiting on that required job for ever. The same notes-only skip is made inside the run instead: the
@@ -401,6 +407,7 @@ jobs:
       - name: Test
         id: test
         working-directory: raptor-port
+        shell: bash
         run: |
           SHARD='${{ matrix.shard }}'
           LEG="unit-${{ matrix.project }}-${SHARD:-all}"
@@ -545,6 +552,9 @@ jobs:
       - name: Geometry
         id: test
         working-directory: raptor-port
+        # bash, not the container's default sh: the leg's name is made with a bash-only substitution (sh stopped the
+        # step with exit 2 before any test ran, 7 Dec 26)
+        shell: bash
         run: |
           SHARD='${{ matrix.shard }}'
           LEG="geometry-${{ matrix.project }}-${SHARD:-all}"
@@ -561,6 +571,53 @@ jobs:
           if-no-files-found: ignore
           overwrite: true
           retention-days: 7
+
+  # THE RUNNER GUARD ([HELD-BY-RUNNERS], his D3312 as D3394 restates it, his go D3392 — 7 Dec 26; the plan
+  # raptor-port/docs/superpowers/plans/2026-12-07-held-by-runners-plan.md §1). Every unit and browser leg above keeps its
+  # runner's JSON report; this gathers them and asks, for every row of the register of rules held by tests
+  # (raptor-port/docs/held-by-tests.md), whether every test it names RAN and PASSED in this run — the sound form of the
+  # check npm run docsize makes from the test files' text. It runs when the legs have ended, whatever they did
+  # (`always()`), under the same condition as they run, so on his PC's run (`pc`, a private repo) it is skipped with them;
+  # checks-passed.mjs counts it a gate and a split job, so a skipped or red guard never passes a code change. It reads
+  # deploy.yml's two matrices to know which reports to expect: a leg with no report is red, never passed over.
+  held-by-runners:
+    name: held by the runners
+    needs: [changes, unit, geometry]
+    if: >-
+      always() && needs.changes.outputs.code == 'true' && (
+      vars.CI_ON_GITHUB == 'true'
+      || !github.event.repository.private
+      || github.actor != github.repository_owner
+      || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raptor-port/scripts/
+            /raptor-port/docs/held-by-tests.md
+            /.github/workflows/deploy.yml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Gather the unit reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: unit-*
+          path: raptor-port/results
+          merge-multiple: true
+      - name: Gather the browser reports
+        uses: actions/download-artifact@v4
+        with:
+          pattern: geometry-*
+          path: raptor-port/results
+          merge-multiple: true
+      - name: Every test the register names ran and passed
+        working-directory: raptor-port
+        run: node scripts/held-by-runners.mjs results
 
   # The vendored OCU Progress Tracker's own browser suite (7 Sep 26, the
   # Tracker merge) — 345 checks from the standalone repo, driven through
@@ -698,7 +755,7 @@ jobs:
   # GitHub's free plan cannot enforce a required check (Fable CI-REQ-001): it then shows, and binds nothing.
   checks-passed:
     name: checks passed
-    needs: [changes, pc, build, unit, geometry, tracker, code-check]
+    needs: [changes, pc, build, unit, geometry, held-by-runners, tracker, code-check]
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
