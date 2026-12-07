@@ -2733,3 +2733,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Every reader round, walk and helper made its own full copy of the project (1–19 GB each) and no step ever removed it. By 6 Dec about 75 registered copies and 420 loose folders held roughly 165 GB on C and 700 GB on D, 210 reader copies in one folder alone. The recipes said how to make a copy, never when to delete it, and the copies held a junction to the main checkout's installed tools, which made a naive recursive delete dangerous.
 **Suggested improvement:** Every recipe that makes a copy (the reader export, the build-before-the-change, helper worktrees) ends with its own delete step, run when the job's work is saved: unlink every junction first, then delete, then prune the registration; and a handoff checklist line asks "are this chat's copies gone?". Copies go under one per-job folder so a job's leftovers are one delete.
 **Principle:** Anything a workflow creates in bulk needs a matching, named teardown step in the same recipe; "clean up later" with no owner means never. A teardown that can follow a link out of its folder must remove the links first.
+
+### Observation 1252: A container job's step runs under sh, not bash — a bash-only line stops it before its work
+
+**Status:** OPEN
+**Date:** 7 Dec 26
+**Session context:** Chat 304, [HELD-BY-RUNNERS] — adding a report file name to each GitHub test leg (numbered past 1251, on another branch)
+**Skill:** New skill candidate: ci-workflow-edits
+**Type:** open-source
+**Phase/Area:** Editing a CI workflow's run steps
+
+**Issue:** A run step built a file name with a bash-only substitution (a pattern replace inside `${…}`). On the ordinary runner jobs it worked; every job that runs inside a container image failed at once with exit code 2, before any test ran, because a container job's default shell is `sh`. The log said only "Process completed with exit code 2", and the step's later upload was skipped, so nothing pointed at the shell.
+**Suggested improvement:** When a workflow step is added or changed, write `shell: bash` on it whenever it uses anything beyond POSIX sh, or keep it POSIX; before pushing, list which jobs of that workflow run in a container and read the step as `sh` would.
+**Principle:** The same step text can run under different shells in different jobs of one workflow; name the shell where it matters rather than rely on the runner's default.
