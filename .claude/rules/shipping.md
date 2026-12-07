@@ -15,7 +15,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   goes live by itself once its run is green — the agent checks the file list, merges and says so in its report. A
   rules-diet step waits for his word all the same (D60, D1407, D1737, D1980, D3430); an unattended run's notes wait for the
   morning unless he gave "auto merge live" (D1093). On trial 8–15 Dec 26: a chat's notes ride with its job's next merge,
-  never merged alone; a chat whose work is only notes merges them once, at its close (D3430).
+  never merged alone; a chat whose work is only notes merges them once, at its close (the agent's reading, D3430).
 - **Before deciding a job ships as notes only, and before merging one, open the steps** — §"Push" and "merge live" —
   for the exact file list and the checks to run on his PC first. The rulings files, `HANDOFF.md`, `OUTSTANDING*.md`,
   evidence sheets and the reference documents under `raptor-port/docs/` can qualify; an unscoped rule file, a working
@@ -27,7 +27,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - Parallel chats never clash in anything and two never merge at once: each merges on his word, or by itself where the
   notes rule allows, one at a time; the later one brings `main` in first and renumbers its own clashing rulings; each
   keeps its own branch, ports and rulings range (D78, D228, D1746). How many chats work at once is his to decide —
-  more is fine; no chat stops or flags for the count (D3431).
+  more is fine; no chat stops or flags for the count (the agent's reading of his four messages, D3431).
 
 ## The loop, change by change
 
@@ -105,7 +105,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
   promised in your own `HANDOFF.md` block (how to compare the branches and reach the other chat: the steps); the
   merge order and "merge live" stay his, and a
   chat never merges for another (D302, D60, D78, D1746; notes only: D1407, D1737, D1980, D3430).
-- Docs-only changes skip the gates, not the Docs guard, and not his word: only a change of notes merges by itself, on trial till 15 Dec with its job (D3430); a
+- Docs-only changes skip the gates, not the Docs guard, and not his word: only a change of notes merges by itself — till 15 Dec only with its job's merge (D3430); a
   rule that governs the agent, a hook, a setting, a working guide or a workflow merges only on his "merge live"
   (D1407, D1737, D1980, D3430). A pull request that mixes code and docs runs everything (D151).
 
