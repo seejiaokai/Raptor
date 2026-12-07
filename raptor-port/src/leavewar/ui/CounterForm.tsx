@@ -114,7 +114,8 @@ function mintId(label: string, taken: Set<string>): string {
    kind, the two thresholds and an Available row's two points; a filter counts EACH of its fields; in Sets / teams the
    slot list is one box (＋ Slot, a slot's ✕), and each slot its number and each of its filter's fields — a slot added
    against a new slot as ＋ Slot makes it. Only what Save would write is counted: the people filter under People, the
-   slots and "Show" under Sets / teams (the builder's reading — the other shape's picks are dropped by Save too). */
+   slots and "Show" under Sets / teams — the other shape's picks are dropped by Save too, so a door loses nothing of
+   them that Save would have kept. */
 const NEW_SLOT: SlotDraft = { count: '1', filter: blankFilter() }
 const filterBoxes = (d: FilterDraft): unknown[] => [d.seat, d.catMode, d.cats, d.quals, d.notQuals]
 type CounterDraft = {

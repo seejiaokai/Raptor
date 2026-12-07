@@ -256,7 +256,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      the new war's name), the one day or a range, the bar or repeat, the dates. Its presets view is a window of its own
      (the event's is not drawn while it shows), so it hands the SAME count: the event's draft stays counted there, and the add row's three
      boxes beside them (AddType hands its count up): a door there closes the event too (the survey's finding 2, G1-2's), so
-     its boxes are lost with it — one count for the window, the two added (the builder's reading). A preset's own name,
+     its boxes are lost with it — one count for the window, the two added, as one door loses both. A preset's own name,
      short form and kind save as they are left or tapped: never counted (Q-G). Its record, an event already on the day:
      the one its Save writes in the change stream — the war's own record, `lw.war/<id>`, which holds every event of the
      war (state/store.ts lwDecompose, saveEvent); none for a new event or the presets alone. */
