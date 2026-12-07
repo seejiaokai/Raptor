@@ -17,7 +17,8 @@ changed, in this copy's files:
   "Fable 21", "Opus 2").
 - `raptor-port/scripts/ci/checks-passed.mjs` — one comment.
 - Records: the D3394, D3306 and D3380 rows in `.claude/decisions-full/how-we-work.md`; the [RULES-PAGES-TIGHTEN] line of
-  `.claude/rules/decisions/how-we-work.md`; the rules-diet line in `raptor-port/docs/how-we-work-when-needed.md`; the
+  `.claude/rules/decisions/how-we-work.md` (restated whole after round 1 under his D3395, a one-off raise of the page's
+  limit — does it now say all of D3306, D3307, D3380, D3392–D3394, nothing added?); the rules-diet line in `raptor-port/docs/how-we-work-when-needed.md`; the
   "Docs-only changes skip the gates" passage of `raptor-port/docs/gates-and-deploy.md`; `.gitignore`.
 
 **Ask only:** does any fix break something that worked, leave its fault open, or open a new way for a cited test that
@@ -27,6 +28,4 @@ said, nothing lost? Each finding: the concrete failure, its cause (file and line
 Under about 600 words.
 
 **Known and filed, not findings:** 14 register rows cite a loop-made title while their claim names one case
-([HELD-TEMPLATE-ROWS], to fix with the next sorting step); the How we work page's line is shorter than the three rulings
-(the page is at its hard size limit; the rulings are stated in full in `how-we-work-when-needed.md`; a raise is his to
-give); his PC's `pc` job; the older "Built, held by tests" lines; round 1's tidiness notes.
+([HELD-TEMPLATE-ROWS], to fix with the next sorting step); his PC's `pc` job; the older "Built, held by tests" lines; round 1's tidiness notes.
