@@ -734,10 +734,19 @@ export function heldMarks(text) {
    list of what is missing otherwise; null when no test has the title. A string in the test's body is no comment. */
 export function carries(source, title, ids, { jsx = true } = {}) {
   const { toks, comments } = lex(source, { jsx })
-  const tests = scan(toks).decls.filter(d => !d.suite && d.title === title)
-  if (!tests.length) return null
+  /* each declaration beside its state: testsIn reads the same source through the same lexer and scan, and keeps the same
+     declarations (not a describe, a literal title) in the same order, so the two lists pair by index */
+  const states = testsIn(source, { jsx })
+  const all = scan(toks).decls.filter(d => !d.suite && d.title !== null)
+  const named = all.filter(d => d.title === title)
+  if (!named.length) return null
+  /* only a copy that RUNS can carry the mark (fixes round 1, C1): the register check and the runner guard hold a title by
+     its running copy, so a skipped, inverted or conditional copy carrying the words would vouch for a test that does not.
+     No running copy: the mark is carried by nothing, and the rows' own checks say why */
+  const tests = all.filter((d, i) => d.title === title && states[i]?.state === 'held')
   const clean = t => t.replace(/^\s*\*+/gm, ' ').replace(/\s+/g, ' ')
-  let best = null
+  const none = [...ids, `the words "${ASK_WORDS}"`]
+  let best = tests.length ? null : none
   for (const d of tests) {
     const start = toks[d.k].pos, end = d.to < toks.length ? toks[d.to].pos + 1 : source.length
     const near = comments.filter(c => c.start >= start && c.end <= end)
@@ -747,6 +756,10 @@ export function carries(source, title, ids, { jsx = true } = {}) {
       if (c.end > at) continue
       const gap = source.slice(c.end, at)
       if (/\S/.test(gap) || (gap.match(/\n/g) || []).length > 1) break
+      /* a comment across a line break counts only if it starts its own line — one ending the line of the code before it
+         (`}) // D512 …` closing the previous test) belongs to that code (fixes round 1, C2); on the test's own line, with
+         no break between, it counts */
+      if (gap.includes('\n') && /\S/.test(source.slice(source.lastIndexOf('\n', c.start - 1) + 1, c.start))) break
       near.push(c); at = c.start
     }
     const text = [d.title, ...near.map(c => c.text)].map(clean).join(' ')

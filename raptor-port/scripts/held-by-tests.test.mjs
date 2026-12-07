@@ -588,9 +588,25 @@ test('carries: a title no test has is null', () => {
   assert.equal(carries("it('other', () => {})", 'counts the hours', ['D512']), null)
 })
 
-test('carries: of two tests of one title, one that carries is enough', () => {
+/* the rule chosen (fixes round 1, C1): of several copies of one title, a copy that RUNS must carry the mark — a skipped,
+   inverted or conditional copy carries nothing, as the register check and the runner guard hold the title by its
+   running copy; of two running copies, one carrying is enough */
+test('carries: of two running tests of one title, one that carries is enough', () => {
   const src = `it('counts', () => {})\n// D512 — ${ASK}\nit('counts', () => {})\n`
   assert.deepEqual(carries(src, 'counts', ['D512']), [])
+})
+
+test('carries: a skipped copy of the title carries nothing for the running copy (fixes round 1, C1)', () => {
+  assert.deepEqual(carries("it.skip('counts', () => {\n  // D512 — ask him before changing\n})\nit('counts', () => {})\n", 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+  assert.deepEqual(carries(`// D512 — ${ASK}\nit.skip('counts', () => {})\nit('counts', () => {})\n`, 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+})
+
+test('carries: a comment ending the previous test\'s closing line is not just above the next (fixes round 1, C2)', () => {
+  assert.deepEqual(carries(`it('a', () => {\n}) // D512 — ${ASK}\nit('counts', () => {})\n`, 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+  /* on the test's own line, with no line break between, it still counts */
+  assert.deepEqual(carries(`it('a', () => {}); /* D512 — ${ASK} */ it('counts', () => {})\n`, 'counts', ['D512']), [])
+  /* a comment on a line of its own above, after a closing line, still counts */
+  assert.deepEqual(carries(`it('a', () => {\n})\n// D512 — ${ASK}\nit('counts', () => {})\n`, 'counts', ['D512']), [])
 })
 
 const markedFolder = (mark, testSrc, rows = ['| a | `src/x.test.ts` | `counts the hours` |']) => folder({ 'docs/held-by-tests.md': ENTRY(mark, rows), 'src/x.test.ts': testSrc })
