@@ -1,27 +1,40 @@
-> **Status (chat 321, 8 Dec 26): DRAFT 1, its fresh Fable check beside it (`2026-12-08-msq-guard-g1-6-brief-fable-check.md`) NOT yet folded in — fold it before any build (his D3350). Its presses that were not drawn wait for his look (D1625, D3080).**
+# Section 1 (the guard rail), step G1-6 — "Discard what you typed?" at a form's own ✕, Escape and a tap outside (drafted 8 Dec 26; split into G1-6a and G1-6b by Revision 2)
 
-# Section 1 (the guard rail), step G1-6 — "Discard what you typed?" at a form's own ✕, Escape and a tap outside (drafted 8 Dec 26)
+**Status: REVISION 2 — a fresh Fable's check FOLDED IN (his D3350), chat 321, 8 Dec 26.** The check:
+`2026-12-08-msq-guard-g1-6-brief-fable-check.md` beside this file (F1–F10 and its answers to the nine questions).
+**Read §"Revision 2" at the foot FIRST: where it and the sections above differ, it wins.** G1-6 is now two steps —
+**G1-6a** (the Leave War's sheets, the two OIL award editors, the survey's finding 1) and **G1-6b** (the floating windows
+and the Tracker's three); row E (Escape on Admin → Users and Squadrons) has moved to **G1-5**; the schedule's own Input
+pop-up (the check's F2) is a **filed item**, not G1-6's build. The names G1-2a's build changed are corrected in place
+below. What waits for him is listed under "Waits for his answer" in Revision 2.
 
-**Status: DRAFT 1 — for a fresh Fable's check (his D3350).** Drafted for chat 321 by a fresh Opus planner, read-only,
-from the committed code at `37a34bb05`; every file:line below was read there (`git show HEAD:<path>`). Nothing is built.
+Draft 1 was drafted for chat 321 by a fresh Opus planner, read-only, from the committed code at `37a34bb05`; every
+file:line below was read there (`git show HEAD:<path>`). Nothing of G1-6 is built.
 G1-6 was added to the plan (§16.3) by chat 321 on G1-2's Fable check, question 1, with three conditions: it joins the
 merge boundary; it reuses G1-2's helper, built for it; its list adds the two OIL award editors, the Tracker's "Edit
 details" surround and the Leave War's phone-wide shield.
 
-**You are a fresh Opus builder.** Build **G1-6**, red first: every new test seen failing on the old code before the code
-changes. **Start once G1-2a is joined** (its helper, seam, caret listener and look A are what you reuse); G1-6 works in
+**You are a fresh Opus builder.** Build **G1-6a or G1-6b — the one the coordinator names** (Revision 2, item 1), red
+first: every new test seen failing on the old code before the code changes. **Start once G1-2a is joined** (its helper,
+caret listener, look A and the card's place in the app's Escape list are what you reuse — read its report for what the
+card already does); G1-6 works in
 other files than the doors, so it may run **beside G1-5** (the plan: "beside G1-5 (other files)"), **never beside a
 builder in the guard's core** (his D3423) — **you change no door, and neither `ui/guard.ts` nor `state/guard.ts`; if you
 need to, stop and ask the coordinator for your turn.** The coordinator names the commit. Commit only where it says; push
 nothing; never `git stash`; never switch `main`; `raptor-port/node_modules` is a junction — never delete through it,
-never `npm ci`. Report: `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-6-report.md`, given as your final
-reply.
+never `npm ci`. Report: `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-6a-report.md` or
+`…-g1-6b-report.md`, given as your final reply.
 
 ## What to read first
 
-- **G1-2's brief (its Revision 2 wins) and its Fable check whole** (`…/briefs/2026-12-08-msq-guard-g1-2-brief.md`,
-  `…-g1-2-brief-fable-check.md`, F1–F12, and its answer to question 1, this step's birth). G1-2a's report: the helper
-  `askDiscard({ forms, at })` and its file, `ui/lastcaret.ts`, look A (`ac-panel`), what answers a standing card.
+- **G1-2's brief (its Revision 2, then its Revision 3, win) and its Fable check whole**
+  (`…/briefs/2026-12-08-msq-guard-g1-2-brief.md`, `…-g1-2-brief-fable-check.md`, F1–F12, and its answer to question 1,
+  this step's birth). G1-2a's report (`…-g1-2a-report.md`): the helper `ui/discard.ts askDiscard({ forms, at })` → a
+  promise, true for Discard, each form `{ name, open, el }` (`DiscardForm`); the card `ui/DiscardCard.tsx` (`AskCard
+  look="panel"`, class `ac-panel` — look A; its Escape the newest entry of the app's Escape list, `ui/sheetfocus.ts
+  escCloses`); the caret listener `ui/lastcaret.ts` (`lastCaret`, `caretBack`); the control `ui/lastpress.ts
+  lastPressed()` / `lastPressedOrOpener()`; the names table `ui/discard-names.ts DISCARD_NAMES` (`lwsheet`: the sheet's own
+  label) and `ui/guard.ts discardName(f)`, which names a form at risk; what answers a standing card.
 - The plan `raptor-port/docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md` §16.1 (Q-K, the "told" list —
   "a form's own Cancel, ✕ or Escape keeps what it does today" was **overtaken** by 140 A; G1 never doubles the Input
   window's own question), §16.3's G1-1 and **G1-6 paragraphs**, and the merge boundary (F20).
@@ -77,8 +90,13 @@ sheet and a show-only window are no forms (D3364) — untouched.
 
 ## How it works — on G1-2's helper
 
-- **One helper, G1-2a's `askDiscard({ forms, at })`** — it counts nothing, closes nothing and knows no door (check
-  F12, built "for G1-6" in G1-2's Revision 2 item 7). Each way out hands it **this form only** and **the control**:
+- **One helper, G1-2a's `ui/discard.ts askDiscard({ forms, at })`** — it counts nothing, closes nothing and knows no door
+  (check F12, built "for G1-6" in G1-2's Revision 2 item 7); each form handed is `{ name, open, el }`, built as G1-2a's
+  installed asker builds them (`name` from `ui/guard.ts discardName(f)` or the names table, `open`, `el` the form's own
+  panel or window) — using what `ui/guard.ts` exports, never changing it. G1-6 is in `ui/` and the Leave War's and
+  Tracker's own files, so it calls the helper directly; **no door, no seam**. Each way out hands it **this form only** and
+  **the control** (the sub-bullets below are Draft 1's; Revision 2 replaces the war sheet's by the check's F9 and the
+  control by its F5):
   - a Leave War sheet: `{ row: guardRow('lwsheet'), count }` from the sheet's own `countRef` (`Sheet.tsx` l.502–503),
     asked only where `countAsks` (`ui/guard.ts` l.514) — `formsAtRisk` cannot be used here: it lists every sheet's count
     with no sheet named (`countsOf`, l.508–512);
@@ -234,3 +252,148 @@ G1-2 … G1-5 (the merge boundary, F20): a build that asks at a pick and not at 
 Status / Changes / Checks / Open items / Readings (the raptor-executor footer); the failing-first evidence per test;
 the roll-call table filled (has it / must not, because… / MISSING — no blank cell); the new second-line names as a table
 for the Fable word read; every reading met, named as the builder's.
+
+## Revision 2 — the Fable check folded in (chat 321, 8 Dec 26) — this section wins
+
+Each fix below is the check's own wording, taken whole: open `2026-12-08-msq-guard-g1-6-brief-fable-check.md` and apply
+its "Fix" block for each finding named, **exactly as written**. Where a fix and an item below differ, the item below
+wins (each says so). What the coordinator decided on top:
+
+1. **G1-6 is split, as the check's question 6 answers** — each its own builder, report and Fable read of the code:
+   - **G1-6a — the Leave War** (the earned-leave part; its code read is the high-risk one): rows A, A′ (as F7 rewrites
+     it), A″ (F8 — left as today), B, B′ (waits for his answer), B″; the guarded close every war sheet's head ✕ uses
+     (question 5's answer); the survey's finding 1 (F1, F6); the listeners that stand aside on the Leave War — the shield,
+     the sheet's Escape, the Tab hold, the OIL editor's click-away; one browser file. Files: `leavewar/ui/` (`Sheet.tsx`
+     and the sheet files, on the coordinator's word — "The Leave War's sheet files are G1-6's on the coordinator's word"
+     stands, now G1-6a's). Report `…-g1-6a-report.md`.
+   - **G1-6b — the floating windows and the Tracker's three**: rows C, D, D′, D″; `FloatWindow.tsx`'s ✕ and Escape by a
+     prop the counted forms pass; the Tracker's surrounds, Escape branches and the flex settings, across a new seam in
+     `tracker/role.js` beside `onTrackerFormCount` / `trackerFormCount`, installed by the app (the Tracker never imports
+     the app); the flex settings' and the Tracker's Escape standing aside; one browser file. Report `…-g1-6b-report.md`.
+   - They touch different files and **may run side by side** (the check), each beside G1-5, **never beside a builder in
+     the guard's core** (D3423). **Each needs the coordinator's word, before it starts, on which file holds its
+     card-layer CSS**: `27-ask-card.css` is G1-2a's and was changed by it. The planner's recommendation: each in its own
+     surface's stylesheet, never both in `27-ask-card.css`.
+2. **Row E moves to G1-5** (the check's question 1): Escape on Admin → Users' "Add a person", a man's row and Give
+   access, and on Squadrons' "+ New squadron", a squadron's row and a place's row — the same two files, counts and close
+   functions as G1-5's (`shutAdd` is both the Escape's and the door's closer — F3's trap, in G1-5's files). Row E is out
+   of G1-6's tests and size; **the coordinator adds it to G1-5's brief**, quoting this brief's rule (140 A — "✕ and Escape
+   ask on every window as a tap outside does … Cancel never"); `ui/UsersPanel.tsx` and `ui/SquadronsPanel.tsx` stay off
+   limits to G1-6 with no "unless".
+3. **The schedule's own Input pop-up (F2) is a filed item, not G1-6's build.** Row C′ is replaced by the check's two
+   rows (C′ the Inputs page's window — nothing to build; C″ the schedule's pop-up on Edit Schedule and the Scheduler Board
+   — **MISSING, not drawn, for him**). `InputWindow.tsx` is off limits to both builders. **The coordinator files it in
+   `OUTSTANDING.md`** under `[MSQ-PICK-GUARD]` (or an item of its own) and names who builds it, inside the merge boundary
+   (F20) — its line, as the check words it: its own question, "Close it and lose them?", at one change, at its ✕, Escape
+   and a tap on the veil, the card from its ✕ — drawn for him first.
+4. **Every other fix applies** — where each lands, and whose:
+   - **F1 (G1-6a)** — blur-first is **for a press, never for Escape**: at a sheet's head ✕ and a tap outside (the scrim's
+     click, the shield's click) the focused typed box is blurred and committed first; **Escape is left exactly as today —
+     nothing blurred, nothing saved** (a half-typed "OIL lasts" figure must never be saved by it). Its OIL tests, red first;
+     "Tests first"'s "by its ✕ and by Escape → saved" reads "by its ✕ → saved; by Escape → **not** saved, as today".
+   - **F3 (both)** — the question is asked at the way out, never inside the form's close function (each close is also its
+     Cancel's, its Save's and the doors' own closer). The call sites the check lists, split: G1-6a — a war sheet's head ✕,
+     `Sheet.tsx` l.203, l.540, l.585; G1-6b — `FloatWindow.tsx` ✕ (l.269) and Escape (l.241) by a prop, the Tracker's two
+     surrounds (`Modals.jsx` l.273, l.305), its two Escape branches (`core.js` l.6889, l.6895), the flex settings' scrim, ✕
+     and Escape (l.70, l.100, l.105). At every form: Cancel → no card; Save → no card; a squadron pick → G1-2's one card.
+   - **F4 (G1-6a)** — the OIL award editor's lines replaced by the check's: a click that will close the whole tracker (its
+     ✕, the scrim, the shield) is the **sheet's** to ask, once, for the tracker's whole count, the click-away standing aside;
+     any other click outside the editor with two of its own boxes changed — the click-away asks for the editor alone, the
+     click held, not lost; **Discard does what that click does today** (another award opens, a name is picked); Keep
+     editing: nothing opens. Every test also proves nothing is written to the OIL record by the card, Discard or Keep
+     editing. Open item 4 reads: "it opens, as today — his D3349 and D2176 say so; 'not opened' would need his word."
+   - **F5 (both)** — the control is handed over by each way out; `lastPressed()` only for a tap outside, and only where it is
+     a real control outside the form; Escape → the form's ✕, found by the form; a press on no control (a desktop's scrim,
+     the Tracker's surround, bare page) → the form's ✕, and where it has none, his answer to "Waits" 2. Not by pointer
+     type. **The tap on a grid day on his iPhone** (the commonest tap outside there): built by the same rule (a grid day is
+     a real control, as the squadron button of the drawn 121-2), its picture in the report and **shown to him before the
+     batch merges** — the planner's fold of F5 ("build it by the rule") with the check's "For him" 4 ("drawn … before
+     built"), named.
+   - **F6 (G1-6a)** — no ✕ passes through `Sheet.tsx` today: the blur for a ✕ rides the guarded close **every** sheet's
+     head ✕ uses, counted or not; only the head ✕ and a tap outside blur, never another button (`GradesSheet.tsx` l.241).
+   - **F7 (G1-6a)** — row A′ reads "the four sheets that do not block (`ReqPanel`, `SelectSheet` — counted; Grades, a
+     person's window — not counted) … a tap outside: none"; finding 1's tests and the F9-trap case rewritten as the check
+     gives (the event's presets, a preset's name box refused, the shield's tap; STOP if `EventSheet.tsx`'s box must change).
+   - **F8 (G1-6a)** — roll-call row A″, the move band's "Close" when his squadron changed under the sheet: not G1-6's, left
+     as today, asks nothing (the planner's reading), named for his look.
+   - **F9 (both)** — the war sheet's hand-over sub-bullet replaced by the check's: the form as G1-2a gives the shape
+     (`{ name, open, el }`); for a war sheet the name from G1-2a's names table with the sheet's `label`, `open` its panel still
+     on the page, `el` its panel; counted by its own `countRef`, asked only where `countAsks`. **The war sheets' labels are
+     new words on the card** — each listed in the report's names table for the Fable word read (D2441). G1-6b the same for the
+     floating windows' and the Tracker's names.
+   - **F10 (both)** — the card's Escape already joins `escCloses`, which marks the key used, so `FloatWindow`'s Escape stands
+     aside by itself (l.229): no second mark. Readings gain "a ✕ named 'Cancel' for a screen reader is a ✕ (drawn so, round
+     two 04); renaming it 'Close' is a change of words — filed, not made here". The poke-ball editor's surround (G1-6b) asks
+     only while that editor is open with two boxes changed; Discard runs both closes as today.
+5. **The names G1-2a's build changed**, corrected in place above: the form handed is `{ name, open, el }` (never `{ row,
+   count }`); `ui/discard-names.ts` and `ui/guard.ts discardName`; look A is `AskCard look="panel"` (`ac-panel`); the card's
+   Escape is an `escCloses` entry; `lastPressedOrOpener()` beside `lastPressed()`. G1-6 needs no seam (it is not a door).
+6. **What is built now, and what waits** (the check's question 7; G1-2's Revision 2 item 2): **G1-6a, now** — a war
+   sheet's ✕ (drawn: round two 04), its tap outside (drawn: 121 pictures 2 and 4), Escape at a war sheet (its card hangs
+   from the ✕ by D1626's reading — the same card in the same place as 04 and 121-4: **said to him in one line, not drawn**),
+   finding 1 (nothing he sees), the OIL tracker's whole-sheet ask at its ✕, scrim and shield (a war sheet's ✕), and the
+   click-away standing aside for those. **G1-6a, after his answer and drawings:** the OIL award editor's own ask (a click
+   on another award, on bare page); the credit bar (B′). **G1-6b waits whole** for the drawings of a floating window's ✕
+   and the Tracker's three (with "Waits" 2's two placements).
+
+**The check's answers to "Open for the check"** (taken as the answers):
+1. Row E — G1-5's (item 2).
+2. Escape where there is no ✕ — for him, with a drawing, before any of those forms is built; recommended: the card at the
+   form's top right corner, where a ✕ would be (`AskCard.tsx` l.240, l.258–261 already does this with no control), **not**
+   from Cancel — a card hanging from Cancel reads as "Cancel asks", which he ruled never (140 A). The same question covers a
+   tap on the Tracker's surround.
+3. The credit bar — a reading, put to him with a drawing, nothing built first; recommended yes for its tap outside and its
+   ✕ chip. If yes: its fold moves from `pointerdown` (l.419) to the click (else a slide of the list asks, D2175's case);
+   picking different people remounts it and drops its boxes — not a ✕, not G1-6's, named as open.
+4. The OIL editor's click on another award, after Discard — it opens, as today (D3349, D2176) — F4.
+5. The war sheets' ✕ — a guarded close handed down by `Sheet`, with three conditions: the head ✕ only (Save, Create,
+   Delete and `closeKeeping`-after-an-action call `onClose` straight); **every** sheet's head ✕ uses it, counted or not;
+   inside `Sheet.tsx` the ask sits at l.203, l.540, l.585, never inside `closeRef` (`MARK.close` is the doors' closer; the
+   move band's Close is not ruled — F8). Roll-call test: every `button.x` in a `.bidsheet-hd` under `leavewar/ui/` uses it,
+   `types-back` alone excepted by name.
+6. Split — yes (item 1).
+7. Only the drawn ones until he says yes — yes (item 6).
+8. Forms not in the roll-call — the schedule's Input pop-up (item 3); the move band's "Close" (F8); two more non-blocking
+   sheets (F7). **For the coordinator's list, not G1-6's** (not a ✕, Escape or tap outside): on a phone the Calendar's
+   Month / Holidays tabs (`DaysWindow.tsx` l.205, l.283) may drop a holiday sheet read in unasked — one press on the
+   running app.
+9. Readings stated as his rule — five: the question-card rule (D3225, D3286) listed as the app's question-card rule; the
+   card's place by pointer type (F5); "the tap … does nothing more" applied to the OIL editor (F4); blur-first as the step's
+   rule (F1); the Tracker's three kept marked "a reading" in the tests and report.
+
+**Also carried here, from G1-3's check (its question 7):** opening one form over another outside Users and Squadrons — the
+holiday form to its Every-Monday form — keeps today: G1-6b pins it with a test (the first form's typing dropped, nothing
+asked) and names it as a fact for him; asking there would be a new ruling, his.
+
+**Readings to name, added by this revision** (none is his rule): the grid-day placement built by the drawn rule; the
+card-layer CSS outside `27-ask-card.css`; Escape's card at a war sheet told, not drawn; the move band's "Close" asks
+nothing.
+
+### Waits for his answer
+
+Each with the pieces that wait and the recommendation put to him (the check's "For him", 1–5, and what this revision
+adds):
+
+1. **The schedule's own Input pop-up** (Edit Schedule, the Scheduler Board) — should its ✕, Escape and a tap on the grey
+   round it ask, at one change, as the Inputs page's window does? *Waits:* the whole of row C″ — a filed item, not G1-6's.
+   *Recommended:* yes, its own "Close it and lose them?", drawn first.
+2. **Where the card stands when the form has no ✕** — at the form's top right corner, or from Cancel. *Waits:* Escape and
+   the surround's tap at "Edit details" and the poke-ball editor (G1-6b); a press on no control in the OIL award editor
+   (G1-6a). *Recommended:* the top right corner.
+3. **The OIL tracker's credit bar** — does a tap outside it, or its ✕ chip, ask at two boxes? *Waits:* row B′ (G1-6a).
+   *Recommended:* yes, drawn first.
+4. **The undrawn placements** — a floating window's ✕; the Tracker's three; the OIL award editor (a click on another
+   award, a click on bare page); a tap on a grid day on his iPhone. *Waits:* G1-6b whole; G1-6a's OIL award editor ask;
+   the grid day is built by the drawn rule and shown before the batch merges. *Recommended:* a helper draws them for his
+   look now.
+5. **The move band's "Close"** when his squadron changed under a Leave War window — *Waits:* nothing (left as today).
+   *Recommended:* it asks nothing, as today.
+6. **Escape at a war sheet** — its card hangs from the ✕, as at 04 and 121-4 (D1626's reading). *Waits:* nothing; told in
+   one line. *Recommended:* kept.
+7. **The holiday form opened over by its Every-Monday form** — today the first form's typing is dropped, nothing asked.
+   *Waits:* nothing; a test pins today. *Recommended:* told as a fact; asking there would be a new ruling of his.
+
+## Size, Revision 2
+
+The check's figures, with F2 out to its own item and row E to G1-5: **G1-6a about 6–7 h** (the OIL editor's two asks and
+the blur rules are the cost), **G1-6b about 4–5 h**. This brief is now about 40 KB (Draft 1 was 24 KB).

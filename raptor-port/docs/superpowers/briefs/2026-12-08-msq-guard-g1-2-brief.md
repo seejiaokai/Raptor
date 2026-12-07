@@ -201,3 +201,107 @@ its "Fix" block for each finding named, exactly as written. What the coordinator
 8. **F11's readings** move as the check says; **F10's** two test lines are corrected as it says.
 
 Size now: G1-2a ~6–7 h, G1-2b ~4–6 h.
+
+
+## Revision 3 — G1-2a built, and what the drawing found (chat 321, 8 Dec 26) — this section wins over Revision 2
+
+Two new facts. **G1-2a is built** (764d92ec3, ee242be43; its report `…/briefs/2026-12-08-msq-guard-g1-2a-report.md`): the
+bar's squadron menu asks; every other road carries a named mark. **The drawing of the presses not drawn before**
+(`raptor-port/docs/mock/2026-12-08-g1-placements/` — its README; the helper's report `…/briefs/2026-12-08-msq-guard-g1-draw-report.md`)
+found that **no press reaches two of G1-2b's doors**: the OIL list's card bringing another squadron (its fact 3), and the
+page door by a page link (its fact 2). So **G1-2b is the bell only, plus the rest of G1-2a's presses once drawn and he says
+yes.**
+
+1. **The names as built — use these, not the names above** (the G1-2a report, "How it is built"):
+   - the helper `ui/discard.ts askDiscard({ forms, at })` → a promise, true for Discard; each form `{ name, open, el }`
+     (`DiscardForm`); one card at a time; re-read on every store change; in `ui/pops.ts`'s reset list;
+   - the card `ui/DiscardCard.tsx`, mounted once in `ui/App.tsx`: `AskCard look="panel"` — look A, class `ac-panel`, this
+     card only; hung inside a menu's own wrapper where the control sits in one (`MENU_HOSTS`, today `.sqm-wrap` only), one
+     layer above it (491 over the bar's menu, 490); its Escape the newest entry of the app's Escape list (`escCloses`);
+   - the seam `state/guard.ts askDiscardAt(opts)` / `setDiscardAsk((skip, answered) => …)`, installed by `ui/guard.ts`
+     (it counts `formsAtRisk(skip)` less the rows answered, names each by `ui/discard-names.ts DISCARD_NAMES` through
+     `discardName`, reads the control by `ui/lastpress.ts lastPressedOrOpener()` — the pressed control, or the menu's own
+     button where the row went with its menu — and calls the helper);
+   - step 3a `state/doorwait.ts discardFirst`; the carried answer `GuardOpts.discard` (the row ids answered);
+   - the caret `ui/lastcaret.ts` (`lastCaret`, `caretBack`) — Keep editing's box: the last typed or picked in, inside a
+     named form; else the first box of the first named form (item 6);
+   - the choke point: `state/guard.ts closeOpen(skip, pass)` tells `EntryChecker.closing` (`testing/entry-checker.ts`);
+   - the marks `GuardOpts.asks` (`DiscardMark`): **`'undrawn'`** — `state/pick.ts pickPress` (the ☰ menu's squadron row,
+     "Edit on 142 →") and `state/store.ts closeThenSwitch` (the switch's three presses); **`'G1-2b'`** — `state/belltap.ts
+     enterForLine` (the bell, and the OIL list's card, which enters through it) and `state/store.ts landThrough`'s default
+     (the page door); **`'G1-4'`** — `state/undo-wire.ts squadronRefusal` and `state/store.ts stepPage` (in the kept
+     `STEP`), G1-4's to remove.
+2. **G1-2b now — the bell** (the Revision 2 item 1's "the bell's four taps", F3 and F4 unchanged):
+   - **a bell line** (drawn: 04a, inside the bell's list, the list open under it) and **the lit bell** (drawn: 04b, from
+     the bell on the top bar) — where the tap brings another squadron into view (`enterForLine`), **or brings his own back
+     through the page door** (`ownFirst`) — the drawing's fact 2: a bell line of his own squadron is the one road a person
+     can take to the page door. Step 3a in `ownFirst`, after its refusal and its wait, before `view.setPage(p)`, never in
+     `landOwn` (F4). Each `again` takes the carried answer (F3: `bellTap(from, carried)`, `openNotice(n, carried)`,
+     `openBellRequest(open, toast, carried)`); Discard → exactly one card at each.
+   - **the bell's OIL tap** (`bellTap`'s `oilHit`), **his SANS reminder** and **a holiday's line** hang from the line or
+     the bell as 04a and 04b do — not drawn one by one; **told to him as following 04a/04b** (a reading — "Waits" 3).
+   - the bell's list as a host in `DiscardCard.tsx MENU_HOSTS` (`.bell-list`, a portal into it, so `ui/topbits.tsx` is not
+     edited), one layer above 500 (the drawing used 505; one above is the same rule as G1-2a's 491); the lit bell's card on
+     the top bar's layer (the drawing's 65).
+   - **What the drawing showed, for the tests and the walk:** Saber's bell starts with 149 switched **off** in its Show row
+     — a test or walk switches it on first, by its own button; an access request makes **no line** — the lit bell goes
+     straight to 149's Admin → Users (fact 5). On the phone the card covers the bell list's foot (the Show row, "Mark all
+     read") — for his look (fact 6).
+3. **The OIL list's card and a page link** reach the same functions the bell now asks in (`enterForLine`, `ownFirst`): they
+   ask by the same code, with **no mark, no card of their own drawn, nothing built for them** — no press reaches either
+   case (the drawing's facts 2 and 3; `msq-guard-drops.test.tsx` D7: "a belt … reached by the raw entry"). Each is pinned
+   by a test that no press reaches it: the OIL list always opens for the squadron in view and every door closes it; on a
+   squadron he only views, the bar and the ☰ menu offer only pages that squadron offers (View-only Sched and Help), so
+   `setPage` sets them directly. So **the `'G1-2b'` mark leaves every road** — `enterForLine` and `landThrough`'s default
+   alike — and the choke point then holds them with no exception. **The planner's fold, for the coordinator to confirm**;
+   the other way, a new mark `'unreached'` on those two roads, keeps a hole in the choke point and is not recommended.
+4. **G1-2b after his yes — the rest of G1-2a's presses**, each by the G1-2a report's recipe ("The undrawn presses — what
+   each will need"), each dropping its `'undrawn'` mark:
+   - **the ☰ menu's squadron row** (drawn: 01, **phone only** — at 1536 there is no ☰ menu): `.drawer-sqn` added to
+     `MENU_HOSTS`, the card one layer above 440; the menu not closed and the keys not moved before the answer
+     (`pickWillAsk` stays the Tracker's alone);
+   - **the ☰ menu's switch line** (drawn: 02, **phone only**; the card covers Logout, just below — fact 6): `ui/Drawer.tsx`
+     must not close the menu before the door; `discardFirst` added to `state/store.ts switchFrom` and `afterSwitchAsk`;
+   - **the name badge** (drawn: 03, **desktop only** — hidden on the phone), the same switch road;
+   - **"Edit on 142 →"** (drawn: 06): **corrected by the drawing's fact 1** — the short row it sits in holds at most one
+     choice (None · View · Plan, or none) and **never asks by itself**; the G1-2 check's F5 ("the row it is pressed in is
+     the form at risk") and the G1-2a report's undrawn item 2 are wrong there. The card comes only from another form of
+     two boxes open on the same page ("Add a person" beside it — 06), its second line naming that form. Tests: that case →
+     the card from the link; the short row alone, its one choice changed → no card;
+   - **the Input window's "Back to the admin view" chip** — **not drawn**: a drawing is owed before it is built
+     (`skip` its own window; another form beside it counts). The G1-2a report's open item 5 (F9's other half — a box that
+     refuses as it is left) is tested here.
+   - Tests at the sizes each press exists: the ☰ presses at 402 × 874 only, the badge at a desktop only (fact 4).
+5. **Carried from G1-2a's report, open:** its browser file (`e2e/msq-guard-discard.spec.ts`) not yet run against the build
+   — the coordinator's, under the checks lock, on a free port (a busy port is reused silently); the forms' names (its
+   table) for a fresh Fable's word read before he sees them (D2441) — "SANS calendar settings" or "SANS settings", and the
+   new "Holiday sheet" and "Place of 149"; the late card's keys after Discard not put back on the bar's button (for the
+   walk). The G1-2b browser file adds a bell line and the lit bell, then each press of item 4 as it is built: the point at
+   the middle of Keep editing is that button.
+6. **Readings carried, each named, none his rule:** Keep editing closes the bar's menu and the ☰ menu, leaves the bell's
+   list open, the line unread; the late card hangs from the bar's button; the caret's first box where the last box is not
+   in a named form (Revision 2 item 4); the card names only the forms at risk (at "Edit on 142 →", "Add a person", not
+   Ace's row — the drawing's reading); inside a menu or list the card's edge follows `AskCard`'s rule (on the phone the
+   ☰ cards and the bell-line card sit at the screen's left).
+
+### Waits for his answer
+
+1. **The presses drawn on the night of 8 Dec** — the ☰ menu's squadron row (01) and switch line (02), the name badge (03),
+   a bell line (04a), the lit bell (04b), "Edit on 142 →" (06): build them as drawn? *Waits:* all of G1-2b (items 2 and
+   4) but the chip. *Recommended:* yes, as drawn.
+2. **The Input window's chip** — not drawn. *Waits:* that press. *Recommended:* a helper draws it; built after his yes.
+3. **The bell's OIL tap, his SANS reminder and a holiday's line** hang from the line or the bell as 04a and 04b do — told,
+   not drawn one by one. *Waits:* those three taps. *Recommended:* yes.
+4. **Keep editing for a form scrolling cannot reach** (question 3 — "Add a person" typed on Users, then Squadrons shown,
+   then a pick): 08A (as ruled, 142 A: the menu closes, Squadrons stays, the form kept out of sight) or 08B (Users shown
+   again, the form just under everything pinned, the caret in its box). *Waits:* nothing — A is built. *Recommended:* B —
+   "Keep editing" should put him back in the form he chose to keep, on the same page; it changes his 142 A, so it is his.
+5. **The caret when the last box he was in is not in a named form** — the first box of the first named form. *Waits:*
+   nothing; built so. *Recommended:* kept.
+6. **A card inside a menu or list covers what is below the control** — Logout under the ☰ switch line; the menu's first
+   page names under its squadron list; the bell list's foot on the phone (the drawing's fact 6). *Waits:* nothing.
+   *Recommended:* kept — the card goes the moment he answers.
+
+**Size, Revision 3:** G1-2b — the bell, about 3–4 h; the five presses of item 4 once he says yes, about 2–3 h (one call
+each, the G1-2a report). **About 5–7 h** in all — the planner's estimate, not a check's. This section is about 10 KB; the
+brief with it about 29 KB.

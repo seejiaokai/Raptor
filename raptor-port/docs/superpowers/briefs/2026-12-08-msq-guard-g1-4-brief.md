@@ -1,9 +1,14 @@
-> **Status (chat 321, 8 Dec 26): DRAFT 1, its fresh Fable check beside it (`2026-12-08-msq-guard-g1-4-brief-fable-check.md`) NOT yet folded in — fold it before any build (his D3350). Its presses that were not drawn wait for his look (D1625, D3080).**
-
 # Section 1 (the guard rail), step G1-4 — "Discard what you typed?" at Undo and Redo, inside the hook `state/undo-wire.ts squadronRefusal` (drafted 8 Dec 26)
 
-**Status: DRAFT 1 — for a fresh Fable's check (his D3350).** Drafted for chat 321 by a fresh Opus planner, read-only,
-from the committed code at `37a34bb05`; every file:line below was read there (`git show HEAD:<path>`). Nothing is built.
+**Status: REVISION 2 — a fresh Fable's check FOLDED IN (his D3350), chat 321, 8 Dec 26.** The check:
+`2026-12-08-msq-guard-g1-4-brief-fable-check.md` beside this file (F1–F9 and its answers to the eight questions).
+**Read §"Revision 2" at the foot FIRST: where it and the sections above differ, it wins.** The names G1-2a's build
+changed are corrected in place below. What waits for him is listed under "Waits for his answer" in Revision 2.
+
+Draft 1 was drafted for chat 321 by a fresh Opus planner, read-only, from the committed code at `37a34bb05`; every
+file:line below was read there (`git show HEAD:<path>`). G1-2a's two commits (764d92ec3, ee242be43) have since moved lines
+in `state/undo-wire.ts`, `state/store.ts`, `state/guard.ts` and `ui/guard.ts` (`squadronRefusal` now l.658–670, `stepPage`
+l.319, `formsAtRisk` l.526) — find each by its name, the line a hint. Nothing of G1-4 is built.
 
 **You are a fresh Opus builder.** Build **G1-4**, red first: every new test seen failing on the old code before the code
 changes. **Start only once G1-3 is joined** (his D3423: never G1-2, G1-3 and G1-4 at once; G1-5 may run beside you, in
@@ -14,10 +19,16 @@ junction: never delete through it, never `npm ci`. Report:
 
 ## What to read first
 
-- **G1-2's brief (its Revision 2 wins) and its Fable check whole** (`…/briefs/2026-12-08-msq-guard-g1-2-brief.md`,
-  `…-g1-2-brief-fable-check.md` — F1–F12; **F4 is this step's own**: G1-2 lets the Undo's two roads through its choke
-  point by a named mark, `{ asks: 'G1-4' }`, which you remove). G1-2a's, G1-2b's and G1-3's reports: the helper and its
-  seam into `state/`, the carried answer's shape, `ui/lastcaret.ts`, look A, the choke point.
+- **G1-2's brief (its Revision 2, then its Revision 3, win) and its Fable check whole**
+  (`…/briefs/2026-12-08-msq-guard-g1-2-brief.md`, `…-g1-2-brief-fable-check.md` — F1–F12; **F4 is this step's own**:
+  G1-2a lets the Undo's two roads through its choke point by a named mark, `GuardOpts.asks: 'G1-4'` — built at
+  `state/undo-wire.ts squadronRefusal` (`closeOpen([], { asks: 'G1-4' })`) and in `state/store.ts stepPage`, which puts the
+  mark in the kept `STEP` — which you remove). G1-2a's, G1-2b's and G1-3's reports: the helper `ui/discard.ts
+  askDiscard({ forms, at })` (each form `{ name, open, el }`) and its card `ui/DiscardCard.tsx`; the seam
+  `state/guard.ts askDiscardAt(opts)` / `setDiscardAsk`, installed by `ui/guard.ts` and **widened by G1-3 to take which rows
+  a press loses**; the carried answer `GuardOpts.discard` (the row ids answered); the closing `closeOpen(skip, pass)` and
+  `EntryChecker.closing`; `ui/lastcaret.ts`; `ui/lastpress.ts lastPressed()`; look A (`AskCard look="panel"`, `ac-panel`);
+  the names table `ui/discard-names.ts`.
 - The plan `raptor-port/docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md` — §5's table (the row "an Undo /
   Redo — row 21, row 13"), **§14 risk 7 whole**, §16.1 Q-H and the "told" list's last line (the Tracker's own Undo),
   §16.2, **§16.3's G1-4 paragraph whole** (read "Keep typing" as "Keep editing", D3413 143 A).
@@ -55,7 +66,8 @@ its hook at l.1254. The hook is installed at `undo-wire.ts` l.864. `undo/timelin
 
 **Today the hook** answers only two cases (l.659–665): **row 21** (`takesUnit` — the step changes the `unit:<id>` row
 of the squadron in view) and **row 13** (`awayToLand` — its landing is a page the squadron in view does not offer); it
-asks "Not saved" (`refuse`, l.666) and, for row 21, closes everything (`closeOpen`, l.667). Every other step returns null
+asks "Not saved" (`refuse`, l.666) and, for row 21, closes everything (`closeOpen`, l.667 — since G1-2a
+`closeOpen([], { asks: 'G1-4' })`, l.668). Every other step returns null
 at l.665 — **including the two G1-4 must now answer** (the plan: "the hook learns the two cases it answers nothing for
 today — the same-squadron page landing and the in-place losses — from G1-1's record and page").
 
@@ -64,8 +76,8 @@ today — the same-squadron page landing and the in-place losses — from G1-1's
 | Case | How the hook knows | Forms at risk | What closes them after Discard |
 |---|---|---|---|
 | **Row 21** — the squadron in view changes | `takesUnit` (l.661–662) | every counted form (all close: `closeOpen`) | `closeOpen()` in the hook, as KR-4 (l.667) — now with the carried Discard, so G1-2's choke point is met (the `'G1-4'` mark removed) |
-| **Row 13** — the landing brings his own squadron back | `awayToLand` (l.664) | every counted form (the landing's `landThrough` → `closeOpen`, `store.ts` l.195–207) | the landing, after the step, as today — through `stepPage` (`store.ts` l.318–326) → `STEP` → `landOnOwnPage` → `landOwn` → `landThrough`; **the carried Discard must reach `STEP`'s opts** (today `stepPage(p)` takes no opts: l.320 builds its door with `pressDoor(undefined, undefined)`), so the landing's `closeOpen` sees the answer — the `'G1-4'` mark removed |
-| **A page landing within one squadron** (new) | `landingOf(entry, dir)` (l.172) — `land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE)` and `pageOffered(land.primary)`, **read exactly as `snapView` reads it** (l.296) | the forms a page change loses — `formsAtRisk([], row => !!row.form?.page)` (`ui/guard.ts` l.518; G1-3's `which`) | the page change itself in `snapView` → `stepPage` → `view.setPage` (`store.ts` l.319), as today; nothing else closed |
+| **Row 13** — the landing brings his own squadron back | `awayToLand` (l.664) | every counted form (the landing's `landThrough` → `closeOpen`, `store.ts` l.195–207) | the landing, after the step, as today — through `stepPage` (`store.ts` l.318–326) → `STEP` → `landOnOwnPage` → `landOwn` → `landThrough`; **the carried Discard must reach `STEP`'s opts** (today `stepPage(p)` takes no opts: it builds its door with `pressDoor(undefined, undefined)`, and since G1-2a puts `asks: 'G1-4'` in the kept `STEP`, `store.ts` l.326), so the landing's `closeOpen` sees the answer (`GuardOpts.discard`) — the `'G1-4'` mark removed |
+| **A page landing within one squadron** (new) | `landingOf(entry, dir)` (l.172) — `land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE)` and `pageOffered(land.primary)`, **read exactly as `snapView` reads it** (l.296) | the forms a page change loses — `formsAtRisk([], row => !!row.form?.page)` (`ui/guard.ts` l.526 now), asked through the seam with the `'page'` rows G1-3 widened it to take | the page change itself in `snapView` → `stepPage` → `view.setPage` (`store.ts` l.319), as today; nothing else closed |
 | **In place** (new) — the step removes or changes the record under an open form so the form closes or is replaced | each counted form's `record` (G1-1: `state/guard.ts` l.117 `FormCount.record`) against the step's changes (`entry.inverse` for an Undo, `entry.forward` for a Redo — as `takesUnit` reads them, l.659) — **but see the Users row below** | only the forms whose record the step touches | **the planner's reading (Open item 2): closed by their own close, in the hook, before the step** — never by the step's own draw |
 
 Where none applies the hook asks nothing — for example an Undo of an input pressed on the Inputs page with the Inputs
@@ -102,8 +114,10 @@ match (it would ask where the sheet stays open — against 137 A).
 
 ## How it works — on G1-2's helper
 
-- **The card through G1-2a's seam** (the hook is in `state/`, the card and the engine in `ui/`) — `askDiscard({ forms,
-  at })`, which counts and closes nothing (check F12): the hook hands the forms at risk (per case, above) and the control
+- **The card through G1-2a's seam** (the hook is in `state/`, the card and the engine in `ui/`) — `state/guard.ts
+  askDiscardAt(opts)`, as G1-3 widened it to take which rows the press loses, whose installed asker (`ui/guard.ts`) names
+  each form and calls `ui/discard.ts askDiscard({ forms, at })` (each form `{ name, open, el }`), which counts and closes
+  nothing (check F12): the hook says which rows are at risk (per case, above) and the asker reads the control
   — `ui/lastpress.ts lastPressed()`: the top bar's Undo or Redo (`ui/topbits.tsx UndoPair` l.243–252, drawn by
   `ui/Shell.tsx` l.458), the board's pair (`ui/SchedBoard.tsx` l.766), the Events window's Undo (`leavewar/ui/EventsSheet.tsx`
   l.200–205, inside a sheet — the card inside that sheet). While the card stands the hook returns **`UNSAID`**
@@ -239,3 +253,114 @@ G1-5 may run beside it in its own copy (D3423) — the Users file the one shared
 
 Status / Changes / Checks / Open items / Readings (the raptor-executor footer); the failing-first evidence per test; a
 table of the four cases with the test that holds each; every reading met, named as the builder's.
+
+## Revision 2 — the Fable check folded in (chat 321, 8 Dec 26) — this section wins
+
+Each fix below is the check's own wording, taken whole: open `2026-12-08-msq-guard-g1-4-brief-fable-check.md` and apply
+its "Fix" block for each finding named, **exactly as written**. Where a fix and an item below differ, the item below
+wins (each says so). What the coordinator decided on top:
+
+1. **Every fix applies, F1–F9** — where each lands:
+   - **F1** — the "In place" row's second and third cells, and the sentence beginning "Give access (…", replaced by the
+     check's per-form table ("each form by what closes it today, never by 'the step touches its record'"): the Input
+     window and Squadrons' two rows only when the step **removes** what is under them; Give access by removal or by its
+     own handed predicate; the Users rows by F4; the other seven forms **pressed before building**, each fact written in
+     the report (closes → joins the table; stays → asks nothing; would save over a missing record → STOP). A test per row
+     both ways. Give access's in-place case is reached by a **Redo** of answering it — the Draft 1 test line "Give access
+     open on a request an Undo removes" cannot be pressed and is dropped.
+   - **F2** — the Leave War paragraph replaced by the check's: the blocking sheets pinned unreachable (backdrop; Tab held);
+     the two real losses (the picked-days panel at every applied step; a step of another leave war changing the war in
+     view) — the Required panel only if a press shows it closes; the hook learns it from a mark on the sheet's own entry
+     (`state/guard.ts WarSheet`, e.g. `goesAt: 'restore'`), set by `SelectSheet` on its `<Sheet>`. **One prop in
+     `leavewar/ui/Sheet.tsx` and `SelectSheet.tsx`, files this brief puts off limits: the coordinator's word is owed before
+     the build starts** — grant those two lines, or hold the case and say so to him (never left silent). G1-6a also works in
+     `Sheet.tsx` and never runs beside G1-4 (D3423 — G1-4 is in the core): whichever lands second brings the other in.
+   - **F3** — the re-run is the press's own **body**, named once in `ui/topstate.ts` and handed to the wire for the length
+     of the call (`undoPress(dir, run)`; Discard calls `withAnswer({ seq, dir, forms }, run)`, all synchronous); never
+     `offCaret`, never `timeline.ts` bare. "Not saved" is asked again on the re-run; the answer is spent as the hook lets
+     the step through. Its three tests. Also say: `probe-bridge.ts` l.137 calls `globalUndo()` bare.
+   - **F4** — the Users row hands the hook its own verdict, `closesAt(changes) → boolean`, by the channel its close is
+     handed by (`useGuardCloses` / `CLOSERS` in `ui/guard.ts`) — **never inside the count, which is stored as JSON**: a whole
+     or archived row by `accessChangedSince`'s reading; a short row only where its pick could no longer be sent
+     (`pickCannotGo`). Give access hands the same for a changed request. Held by one agreement test over the check's list
+     of steps against every kind of row. `UsersPanel.tsx` is G1-5's: message through the coordinator first (D3352), saying
+     exactly "one more handed function on `useRowReports` and on Give access's `useGuardOpen`".
+   - **F5** — the Events window's row of "The presses" replaced: show by test that it reaches the delete just made and no
+     case asks there; any case that can raise a card at it → STOP. "Tests first" opens instead with the check's line: the
+     cases at the top bar's pair, Undo and Redo; at the board's pair only the cases that can be pressed there, listed first.
+   - **F6** — the "In place" last cell and the grey-note bullet replaced: **in place, the hook closes nothing** (the plan's
+     §16.3 stands); after Discard the wire runs the body and, **only where the step is seen taken** (`entry.undone === (dir
+     === 'undo')`, read straight after, same call, before any draw), closes each in-place form the answer named by its own
+     silent close — no grey note, no "That input was removed…" note; the "Undid: …" bubble stays (D3368). A refusal
+     anywhere → nothing closed. Proved in a browser as well as jsdom; if it cannot hold, STOP — never fall back to closing
+     before the step without the coordinator's word. Row 21 keeps `closeOpen` in the hook before the step.
+   - **F7** — row 13's last cell gains `stepPage`'s waited road (a save still going): the same answer handed to that
+     `setPage(p)`, so the page door asks nothing more. Its test: one card in all.
+   - **F8** — the row-13 Stay test reads "…→ the Input window whole, the step taken".
+   - **F9** — the four small corrections: a line of what D3225 / D3286 and D3365 give G1-4; the late cut-off's twin
+     (`also: ['inputs']`) asks nothing; the other-step re-run test builds its state by hand and says so; each landing's own
+     `then` on the page shown pressed with a counted form open — one that closes or replaces it is an in-place case, back to
+     the coordinator.
+2. **Readings stated as his rule (the check's question 8), moved:** "What he ruled" stops at card 137's words — "ask
+   first, wherever an Undo or Redo would close a form with two boxes changed … Keep editing means the Undo is not made.
+   Where the form stays open, nothing is asked." The gloss "— by leaving the squadron, by leaving the page, or in place
+   (…)" moves to "Readings to name". Also there, marked: 144 A's "Discard closes every open form" read for an Undo as only
+   the forms that Undo would close (the plan's G1-3 reading); "never for a same-squadron landing or an in-place loss" —
+   the plan's reading, not D2594's words. "'Not saved' alone stops an Undo that moves the squadron" cites the page's line
+   (D2627, D2825), not D2594.
+3. **The names G1-2a's build changed**, corrected in place above: the marks are `GuardOpts.asks: 'G1-4'`, built at
+   `undo-wire.ts squadronRefusal` (`closeOpen([], { asks: 'G1-4' })`) and at `store.ts stepPage` (in the kept `STEP`) —
+   both removed by G1-4; the answer is `GuardOpts.discard` (row ids), and for the hook the answer F3 holds names the step
+   too (`{ seq, dir, forms }`); the helper `askDiscard({ forms, at })` with forms `{ name, open, el }`, reached only through
+   `askDiscardAt` as G1-3 widened it; look A `ac-panel`; the names `ui/discard-names.ts`. **G1-2b's and G1-3's reports do not
+   exist yet: before G1-4 starts, the coordinator re-reads this brief against both** and corrects any name they changed
+   (G1-3's widened seam above all).
+4. **The undrawn presses (the check's question 6): the hook is built once, for every press of the one engine — no press is
+   left out by a bypass**, which would lose typing in silence at Redo, on the phone and on the board. This departs from G1-2's
+   Revision 2 item 2 ("only the drawn presses are built") on purpose, for that reason. What waits for his look is only
+   **where the card hangs** at Redo, on his iPhone's top bar and on the board's pair: a helper draws those three now, and
+   they are shown to him before the batch merges (the merge boundary, F20). The Events window's Undo raises no card in any
+   case found (F5) and needs no drawing.
+5. **Off limits, changed:** `leavewar/ui/Sheet.tsx` and `SelectSheet.tsx` — the one prop of F2, on the coordinator's word
+   only; `ui/UsersPanel.tsx` — the two handed functions of F4, after the message to G1-5; `ui/topstate.ts` — the body named
+   once (F3). Everything else in "Off limits" stands; `undo/timeline.ts` needs no change (the check found none needed).
+
+**The check's answers to "Open for the check"** (taken as the answers):
+1. The Users row — a predicate, never widened records; and not `accessChangedSince` alone: a short row stays open through
+   a change of his access, so its verdict is `pickCannotGo`'s (F4).
+2. The grey note after Discard — neither as drafted: the in-place forms are closed silently **straight after the re-run,
+   only where the step is seen taken** (F6). That no note shows after Discard is a reading — for him (below).
+3. The answer held for one re-run — acceptable, with three conditions: it wraps the press's synchronous body, never
+   `offCaret`; the hook spends it as it lets the step through; it never skips "Not saved", only the card (F3).
+4. `stepPage` gains opts — yes, only `snapView` calls it; its waited road is missed — F7.
+5. A landing that is also an in-place loss — one card naming the forms of both, each once.
+6. The undrawn presses — item 4 above.
+7. A road the brief misses — two, both on the Leave War (F2); no road closes a Tracker window (the top bar shows the
+   Tracker's own pair there).
+8. Readings stated as his rule — item 2 above.
+
+**Readings to name, added by this revision** (none is his rule): the four cases (the plan's reading of 137 A); no note
+after Discard; Discard at an Undo closes only the forms that Undo would close; the answer held inside one call; the
+hook built for every press before the three placements are drawn.
+
+### Waits for his answer
+
+Each with the pieces that wait and the recommendation put to him (the check's "For him", 1–4):
+
+1. **After Discard at Undo, no second note** — neither the grey "Bandit's row changed while it was open, so nothing was
+   saved. Open it again." nor the Input window's "That input was removed while its window was open…". *Waits:* nothing of
+   the build (built so, F6); shown to him with a picture of the built thing. *Recommended:* no note — he has just chosen
+   to discard.
+2. **The picked-days panel on the Leave War** (F2) — every Undo or Redo closes it today; under his 137 A it asks first at
+   two boxes. Not on card 137, so said to him with a picture. *Waits:* the coordinator's word on F2's two lines (above);
+   if held, the case is held and told. *Recommended:* it asks, as his rule's words cover it.
+3. **Where the card hangs at Redo, on his iPhone's top bar and on the board's pair** — not drawn. *Waits:* the three
+   placements (drawn by a helper now), seen by him before the batch merges; the hook itself is built for them (item 4).
+   *Recommended:* the same placement as the drawn Undo (round two 01) — hanging from the button pressed.
+4. **Discard at an Undo closes only the forms that Undo would close**, not every open form (his 144 A read for a press
+   that changes no squadron). *Waits:* nothing; built so. *Recommended:* told, kept unless he objects.
+
+## Size, Revision 2
+
+The check's figure: **about 9–11 h**, one builder, after G1-3 is joined; G1-5 may run beside it in its own copy (D3423),
+the Users file the one shared contact, settled by message first. This brief is now about 36 KB (Draft 1 was 23 KB).
