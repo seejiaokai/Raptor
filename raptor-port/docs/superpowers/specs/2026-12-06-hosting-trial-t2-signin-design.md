@@ -398,6 +398,11 @@ frames `dist-powerapps` and answers the library's port — a test page under `e2
 
 ## 8. For his decision — two questions, both small
 
+**Answered 7 Dec 26, "all as recommended" (to chat 305), with Q3 from the look page (page 1's first line):** Q1 A,
+the claw alone (D3381); Q2 A, today's suspended screen with only Sign out gone (D3382); Q3 A, page 1's words as drawn
+(D3383). The readings below were put to him on the look page; he named none wrong (D3383). Each is held by a test
+naming its ruling (§6).
+
 **Q1 — What should show while the app waits for Microsoft?**
 *When it happens:* every time either account opens the app. Almost always the wait is under a second; on a weak
 signal on his iPhone it can last up to about ten seconds before the "Microsoft did not answer" page appears.

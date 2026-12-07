@@ -1019,7 +1019,10 @@ there himself: Microsoft's sign-in, his iPhone, the Power Apps player. About 1�
 add Microsoft's Power Apps add-on to the app and replace the sign-in card with Microsoft's
 (`raptor-port/docs/superpowers/plans/2026-10-31-m365-move-plan.md`). **Before he buys anything:** confirm his plan includes
 Power Apps (a Microsoft 365 Business plan with a work or school account; a Family or Personal plan does not). Only the app's
-made-up demo data goes there. The database step stays at the end (D473). **Started (his D3076, 3 Dec 26); the plan, v2 after its blind red team by Astra and a fresh Opus (4 Dec 26, chat 264): `raptor-port/docs/superpowers/plans/2026-12-04-m365-hosting-trial.md` (reports: `…/briefs/2026-12-04-m365-hosting-trial-redteam-*.md`); waits on his setup (§0 — his card refusing Microsoft) and his Q1, Q2.**
+made-up demo data goes there. The database step stays at the end (D473). **Started (his D3076, 3 Dec 26); the plan, v2 after its blind red team by Astra and a fresh Opus (4 Dec 26, chat 264): `raptor-port/docs/superpowers/plans/2026-12-04-m365-hosting-trial.md` (reports: `…/briefs/2026-12-04-m365-hosting-trial-redteam-*.md`); waits on his setup (§0 — his card refusing Microsoft) and his Q1, Q2.** **T2's look, answered 7 Dec 26 (chat 305), each
+held by a T2 test naming its ruling: the claw alone while waiting for Microsoft (D3381); today's suspended screen, only
+Sign out gone, for his own account made unusable in that browser (D3382); the "not on the list" page's words as drawn
+(D3383).**
 
 ### [M365-MOVE-PLAN] The M365 move plan — his strikes owed (written 31 Oct 26, D1530, D1531)
 Every point of the SWiFT build-and-deploy kit set against Raptor, numbered in the recommended order, with React Doctor's

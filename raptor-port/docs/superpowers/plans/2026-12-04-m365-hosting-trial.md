@@ -133,6 +133,11 @@ prefix or its own environment, so it cannot read Raptor's trial store.
   demo data; nobody else gets in.
 - **Q2 — who runs the publishing on his test environment: his D3366.** The agent, through T4's script, once he has
   signed in on his PC — it stops by itself if the account or the environment is not the test one.
+- **T2's three look questions — answered 7 Dec 26, "all as recommended" (to chat 305); look-only choices, each held by
+  a T2 test naming its ruling:** while TALON waits for Microsoft, the start-up claw alone, animating as on every start
+  (D3381); one of his own accounts suspended or deleted in that browser sees today's "Your access is suspended" screen,
+  only its Sign out gone (D3382); the "not on the list" page keeps its words as drawn (D3383). Its four readings put to
+  him, none named wrong (D3383).
 
 ## 5. The red team's findings and what was done (4 Dec 26)
 
