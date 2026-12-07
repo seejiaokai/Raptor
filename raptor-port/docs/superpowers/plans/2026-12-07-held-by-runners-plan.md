@@ -127,3 +127,14 @@ notes-only change 2, the rule's check 3, words and records 1.5, the blind reads 
 runs of about 6 minutes each, waited out one at a time. Measured so far, the plan: about 10 minutes by the clock (21:57 to 22:07, 7 Dec), the weekly
 allowance 4% to 5%, this chat about 210,000 tokens of context and the Fable helper about 149,000. Each part's hours, runs and allowance are recorded
 in the item when it closes and reported before the sorting goes on.
+
+**Part A measured (chats 304 and 312):** live 8 Dec 26 (pull request 918) — about 2 h 45 min by the clock, about 1.45 million Claude tokens (chat 304 about 490k, its four readers 634k, chat 312 about 225k, its check of a spent ruling 99k; Astra not counted), GitHub runs 10, three of them only bringing `main` in.
+
+## 6. His answers of 8 Dec 26 — what the rest of the job is now
+
+Put to him after his question whether the job is worth its tokens; two answers of a fresh Fable (`D:/raptor-work/312/`, scratch copies `fable-advice.md`, `fable-advice-2.md`) and Opus's figures. His words: "yes to all, Fable drafts".
+
+- **Part B, next, in a fresh chat** — §2 as written, and with it his D3398: a one-off permission, once used, is archived without the fresh reader's check (`record-decisions.md`, the head of `DECISIONS.md` step 2, already written on Part B's branch); Astra and a fresh Opus read both, with the How we work page line restated for D3397 and D3399.
+- **Then the scheduler's unbuilt lines** (his D3397): the page's "Not built yet" section, 24,226 bytes, 17% of the page, moves word for word into each feature's job notes, a one-line pointer left per feature; a job of its own, planned first, read blind by Astra and a fresh Opus; the Leave War's (3,790 bytes) stay.
+- **Then the lines he ticks** (his D3399): a fresh Fable drafts a short list from the scheduler's "Settled — leave as they are" section (17,799 bytes) — records of one moment, notes about a checking tool, built screen detail already in a reference document — each with a plain reason; he ticks on a questions page; Opus moves only those, word for word; Astra and a fresh Opus read the move. Never a model's own choice.
+- **The night-by-night sorting is paused** (his D3397): an old built line leaves when a job working on its screen writes the test holding it whole; restarted only on his word.
