@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>New leave kinds — questions</title>
+<meta name="claude:search" content="A dark questions sheet about adding new kinds of leave to a squadron leave app. Each card asks one question, shows marked screenshots of the app before and after, and offers lettered choices with a recommendation. A reply line at the foot collects the picks to copy back.">
+
 <style>
 /* VOICE: a plain questions sheet for the squadron's scheduler — short, calm, one decision a card.
    IDEA: the app's own dark Leave War look, so the pictures sit in their own world.
@@ -65,42 +67,62 @@ mark.new{background:#f2c87930;color:inherit;border-radius:3px;padding:0 2px;box-
 </head>
 <body>
 <main>
-<h1>New leave kinds: round 9, one more</h1>
-<p class="sub">Your answers are in: E2, nothing a member locked opens by itself on 1 January, an admin opens it; E3 A, E4 A and E5 A. One question is left from E2: how the admin opens them. Drawn on the real app as Saber (admin) on 1 Jan 2027. Nothing is built yet. Tap a picture to see it large.</p>
+<h1>New leave kinds: round 10, a grade changed during the year</h1>
+<p class="sub">Your answers are in: E2b, no January line; turning "Lock for members" off unlocks every member; and "as Fable says" for the grade change. This round shows that grade change on the real app, as you asked, and puts two small questions about its words. Drawn as Saber (admin) on Mon 13 Jul 2026, the demo week. Nothing is built yet. Tap a picture to see it large.</p>
 
 <section class="now">
 <h2>Look at now</h2>
 <ol>
-<li><a href="#e2b"><span class="tag">E2b</span>In January, how does the admin unlock the members' CCL, FCL, PL, EL and CL?</a> Recommended: C, one press for every member.</li>
+<li><a href="#g1"><span class="tag">G1</span>A grade changed during the year: what the change history says about the days.</a> Recommended: A, "Official bal 24 → 27 (+3 with grade)".</li>
+<li><a href="#g2"><span class="tag">G2</span>The history line for a typed figure: "LVE balance" or "Official bal"?</a> Recommended: A, "Official bal", the name on the screen.</li>
 </ol>
-<p class="later">Next, once this is answered: the Balances page with six more columns on a phone, placing an Other leave, and a figure in the More menu.</p>
+<p class="later">Next, once these are answered: the Balances page with six more columns on a phone, placing an Other leave, and a figure in the More menu.</p>
 </section>
 
-<section class="card" id="e2b">
-<h2><span class="tag">E2b</span>In January, how does the admin unlock the members' CCL, FCL, PL, EL and CL?<span class="newtag">New</span></h2>
-<p class="ex"><b>When:</b> once a year, in January, once the official leave app shows the new year's figures. Last year each member locked his CCL, FCL, PL, EL and CL. Your rule of 28 Oct has every member type his new figures for those five each year; your ruling today keeps them locked until an admin opens them. Saber (admin) opens the Balances page on 1 January 2027.</p>
-<p class="ex"><b>Today:</b> there is no member's own lock. The admin's one switch, "Lock for members", locks or opens everyone at once, every kind.</p>
-<div class="build"><h3>Recommended build: C<span class="newtag">New</span></h3>
-<p>A line under the Balances page's bar, shown to the admin from 1 January until he presses its button (C1). One press, after a question (C2), unlocks those five kinds for every member; each types his new figures and locks them again (what Ranger sees, M). B needs nothing new but is one tap a person.</p></div>
+<section class="card" id="g1">
+<h2><span class="tag">G1</span>A grade changed during the year: what does the change history say about the days?<span class="newtag">New</span></h2>
+<p class="ex"><b>When:</b> a few times a year, when a person's leave grade changes. Drifter (a Junior pilot, +33 a year) is made a Senior pilot (+36). Saber (admin) opens the Balances page and picks Senior pilot on Drifter's row. Drifter's Official bal is 24.</p>
+<p class="ex"><b>Today:</b> the grade changes, the figure stays 24, and the +3 waits for next 1 January.</p>
+<div class="build"><h3>Recommended build</h3>
+<p>Your ruling, as drawn: the moment Saber picks Senior pilot (1), Drifter's Official bal goes from 24 to 27 (2) and his War bal with it (3). The box flashes the Leave War's usual cyan for under a second, then looks like any other. No note and no bell line. Carried forward does not move. A lowered grade takes the difference off the same way. A first grade, given to someone with "No grade", adds nothing until 1 January.</p>
+<p>The only question is the history line under the grade line. A fresh Fable read the words "Official bal +3" and recommends A.</p></div>
+<figure class="wb"><img src="img/r10-d-G1.png" alt="Desktop, Saber's Balances page: Drifter's row before, Junior pilot +33 (1), Official bal 24 (2), War bal 24 (3)"><figcaption><span class="wbt">Today</span>Desktop, before: Junior pilot +33 (1), Official bal 24 (2), War bal 24 (3).</figcaption></figure>
+<figure class="wb"><img src="img/r10-d-G2.png" alt="Desktop, the same row after picking Senior pilot: +36 (1), Official bal 27 with the cyan flash (2), War bal 27 (3)"><figcaption><span class="wbt">Will build</span>Desktop, after: Senior pilot +36 (1), Official bal 27, caught mid-flash (2), War bal 27 (3).</figcaption></figure>
+<figure class="wb"><img src="img/r10-p-G1.png" alt="iPhone, Drifter's row before: Junior pilot +33 (1), 24 (2), 24 (3)"><figcaption><span class="wbt">Today</span>iPhone, before.</figcaption></figure>
+<figure class="wb"><img src="img/r10-p-G2.png" alt="iPhone, Drifter's row after: Senior pilot +36 (1), 27 with the cyan flash (2), 27 (3)"><figcaption><span class="wbt">Will build</span>iPhone, after.</figcaption></figure>
 <div class="choices">
-<label class="ch"><span class="hd"><input type="radio" name="E2b" value="C" checked><span class="l">C</span><span class="rec">Recommended</span></span>
-<p>From 1 January the admin sees a line under the bar with a button at its end (C1). The press asks first, since it changes every member's balances (C2). After it, every member's CCL, FCL, PL, EL and CL are open for him to type; LVE is not unlocked. On his own page each member sees a line naming his kinds and his "Lock typed balances" lit (M); he types and locks them again.</p>
-<p class="cost">One press a year for the whole squadron, and nothing opens until the admin decides the new figures are out. Settled with C, unless you say otherwise: it also unlocks a figure an admin typed, since the new year's figure is each member's to type; it works whether "Lock for members" is on or off, opening those five kinds only; the admin's Undo takes the press back; the line goes once pressed and comes back next 1 January; no bell line for now (the member's own page shows the line).</p>
-<figure class="wb"><img src="img/r9b-d-C1.png" alt="Desktop, Saber's Balances page on 1 Jan 2027: a line under the bar with a button at its end (C1)"><figcaption><span class="wbt">Will build</span>C1, desktop: the line and its button.</figcaption></figure>
-<figure class="wb"><img src="img/r9b-p-C1.png" alt="iPhone, the same line and button under the admin's bar (C1)"><figcaption><span class="wbt">Will build</span>C1, iPhone: the same.</figcaption></figure>
-<figure class="wb"><img src="img/r9b-d-C2.png" alt="Desktop: the question hanging from the button, with Unlock and Don't unlock (C2)"><figcaption><span class="wbt">Will build</span>C2, desktop: the question at the button.</figcaption></figure>
-<figure class="wb"><img src="img/r9-p-E2-A1.png" alt="iPhone, Ranger's own page after the press: his CCL 5 and FCL 3 open, a line asking him to type his 2027 figures, Lock balances lit (M)"><figcaption><span class="wbt">Will build</span>M, iPhone: what Ranger then sees (drawn last round; the line names only the kinds he had typed).</figcaption></figure></label>
-<label class="ch"><span class="hd"><input type="radio" name="E2b" value="B"><span class="l">B</span></span>
-<p>Nothing new. The admin turns "Lock for members" on, then taps the padlock on each member's row to unlock him (B1), your option 2 of E1. Each unlocked member types his figures and locks them again with his own button.</p>
-<p class="cost">One tap a person, about fifty for the squadron. Each unlock opens all of that member's boxes, LVE too, until he locks again.</p>
-<figure class="wb"><img src="img/r8d-d-R1.png" alt="Desktop, the admin's Balances page with Lock for members on: a padlock after every name, Ranger's open (B1)"><figcaption><span class="wbt">Will build</span>B1, desktop: the padlock on each row. It is built either way, from your E1 answer; B uses it for January and adds nothing.</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="G1" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>"Official bal <s>24</s> → 27 (+3 with grade)"</p>
+<p class="cost">Shows what the figure was and what it became, like every other history line, so it can be checked against the page later. "with grade" says the app moved it, not someone typing. Lowered: "Official bal <s>27</s> → 24 (−3 with grade)".</p>
+<figure class="wb"><img src="img/r10-d-H-A.png" alt="Desktop, the Changes window: Drifter's grade line, and under it 'Official bal 24 → 27 (+3 with grade)' (A)"><figcaption><span class="wbt">Will build</span>A, in the Changes window on Edit Schedule.</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="G1" value="B"><span class="l">B</span></span>
+<p>"Official bal +3", the words in your ruling.</p>
+<p class="cost">Shorter, but no before or after figure, so a week later nobody can see what it was.</p>
+<figure class="wb"><img src="img/r10-d-H-B.png" alt="Desktop, the Changes window: Drifter's grade line, and under it 'Official bal +3' (B)"><figcaption><span class="nbt">Not built</span>B, in the same window.</figcaption></figure></label>
+</div>
+</section>
+
+<section class="card" id="g2">
+<h2><span class="tag">G2</span>The history line for a typed figure: "LVE balance" or "Official bal"?<span class="newtag">New</span></h2>
+<p class="ex"><b>When:</b> every time an admin or a member types an Official bal. Saber types Ridge's Official bal, 32.5 to 33.</p>
+<p class="ex"><b>Today:</b> the Changes window says "LVE balance <s>32.5</s> → 33" (T). The Balances page calls the same figure "Official bal" (your ruling of 26 Nov). With G1's line beside it, the window would show two names for one figure.</p>
+<div class="build"><h3>Recommended build: A</h3>
+<p>The typed line takes the screen's name, "Official bal <s>32.5</s> → 33". Only the words change. It rides with the leave kinds build.</p></div>
+<div class="choices">
+<label class="ch"><span class="hd"><input type="radio" name="G2" value="A" checked><span class="l">A</span><span class="rec">Recommended</span></span>
+<p>"Official bal <s>32.5</s> → 33" (T), the same name as the page and as G1's line.</p>
+<figure class="wb"><img src="img/r10-d-T1.png" alt="Desktop, the Changes window: Ridge's typed line 'Official bal 32.5 → 33' (T) above Drifter's grade change (A)"><figcaption><span class="wbt">Will build</span>A: both lines say "Official bal".</figcaption></figure></label>
+<label class="ch"><span class="hd"><input type="radio" name="G2" value="B"><span class="l">B</span></span>
+<p>Keep "LVE balance <s>32.5</s> → 33" (T) as today.</p>
+<p class="cost">Nothing changes, but one figure has two names in the same window.</p>
+<figure class="wb"><img src="img/r10-d-T0.png" alt="Desktop, the Changes window: Ridge's typed line 'LVE balance 32.5 → 33' (T) above Drifter's 'Official bal 24 → 27 (+3 with grade)' (A)"><figcaption><span class="nbt">Today</span>B: the typed line as it is today.</figcaption></figure></label>
 </div>
 </section>
 </main>
 
 
 
-<div class="reply"><span>Your reply:</span><code id="out">E2b C</code><button type="button" id="copy">Copy</button></div>
+<div class="reply"><span>Your reply:</span><code id="out">G1 A · G2 A</code><button type="button" id="copy">Copy</button></div>
 
 <div id="zoom" role="dialog" aria-modal="true" aria-label="Picture, large"><img id="zimg" src="" alt="The picture, large"></div>
 <button type="button" id="zoomx">Close</button>
