@@ -457,7 +457,7 @@ tracks the kind, LVE keeps its old openings as typed, as §4.5 proposed (D3258).
 member's "Save and lock" (card Q12 on the round's page), not yet answered. Redrawn 5 Dec 26 as card E1 on his
 ideas: figures kept as typed, carried forward amber until typed, a lock button he presses — "Lock typed balances" (D3261)
 — and the admin unlocking one person (D3260); the phone heading "INCL. CARRIED" (D3259). E1 answered A on 7 Dec 26, with
-the unlock of one person and the padlock on every row as drawn (D3264); round 9 puts what it leaves open.
+the unlock of one person and the padlock on every row as drawn (D3264); round 9 puts what it leaves open. E2, 7 Dec 26: on 1 January nothing he locked opens by itself, an admin opens it (D3265); how is put to him.
 
 - **Q1 — Do the new kinds join "All leave taken" (LVE TOT)?** Today it is LL + OL + OIL + CCL + FCL + CL + PL, his own
   grouping; EL is not in it. Example: a MAT of many weeks would put one person's LVE TOT far above everyone else's year of LL and OL (no
