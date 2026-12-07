@@ -418,6 +418,16 @@ Display's doors, (d) Save's states, (e) 150's blue, (f) the break at 1100, Reset
 check's eight, the keys landing on the Colour slider, the phone track's 14px height, the preview's Show row past seven
 squadrons (Fable's R5, a look change drawn first), a refused Save silent (R6, the house pattern); (3) BL5, then the join
 into the batch after messaging A300.
+**7 Dec 26 (chat 305) — his look ANSWERED, "All as recommended" on cards 128–136**
+(https://claude.ai/artifact/EFCm8ZCPKFvrfGVsUm539b): D3400 — the readings (a) to (d), the keys after Save and Reset, Reset
+greyed with Astra's A1, all as built (stated on the People & accounts page). **Look only: [MSQ-S3-BELL] — D3401:** (133) the
+preview beside the colours from 1100 wide, under them below, as built; (136) the drawing check's eight kept as built —
+Brightness's strip only the shades that can be picked, its handle where the colour's brightness falls, the Colour handle
+inside its strip's ends — the part list `scripts/drawcheck/specs/msq-s3-display.mjs` to take them as built; (135) **TO
+BUILD, red first:** on a touch screen each Display slider takes a touch across a 44-tall area (today the 14-tall strip;
+a finger landing just above or below it misses), nothing on screen changing — a test naming D3401 holds it, and the
+code's `READING D2652` / `READING D2639` comments become "ruled D3400" in the same change. Left: (1) D3360 with D3363
+after the guard rail's join; (2) 135's build; (3) R5 (seven squadrons) drawn, then put; (4) BL5, then the join.
 **To do (as filed):** step 0 first — a fresh Fable's read of §21.3 and §19.5–§19.8, §19.13 against his answers and every later ruling (D2728; D2825 has since dropped every refusal, which sets D2731 Q4's "Blocked:" note aside — the census §3 names the one question that leaves). Then BL0, BL1, BL3, BL4 are ready; BL2 waits on that one answer for its unsaved-colour piece. Each step red first; the readers of §21.3.
 **His answers of 5 Dec 26 (the night questions page):** D3326 — a man named on a one-squadron bell still wears his home number (to build; today plain); D3327 (look only) — as built: an off Show button plain grey, one left on the app's light blue with no numbers, "Made an admin of 149 · Kestrel", no new line on a sign-in undone and redone, numbers only when two or more are on, a member's grey number, "moved to" by the line's own day, no home number on a posting line, 150's approved blue; D3328 — each squadron keeps the starting colour it was made with (the saved slot, as built); D3329 — bug reports for master admins only, everywhere: Help's list hidden from other admins, only master admins' bells ring, always, even for a squadron switched off under Show (to build, with BL4). Still his, not answered: 107 — an unsaved colour change at a squadron pick (with every refusal dropped by D2825), and whether Reset acts at the press or on Save (drawn first, with BL2).
 **His D3337 and D3338 (5 Dec 26, cards 110 and 111, "110 T1, 111 U1"):** D3337 — BL3's Signed line reads "Saber · 142" for a man of another squadron, the number his squadron on the day he signed, kept with the published day (the drawing `raptor-port/docs/mock/2026-12-05-s3-signed-line/card-T.md`); D3338 — BL4 starts now in chat A283, a fresh Fable helper building it red first to D3329, with its own bug check.
