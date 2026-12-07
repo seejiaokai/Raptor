@@ -79,6 +79,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - A date clicked on the Inputs or SANS calendar while a new input's window is open never looks picked while doing nothing: the click changes something the person can see, or nothing lights; what it does is his choice first (`[INP-CAL-CLICK-BEHIND-NEW]`) [D1298].
 
 ## Settled — leave as they are
+- An input's document is not emailed from TALON (through Microsoft's Outlook connector) for now — not built, not filed, not offered again unless he raises it [D3388].
 - The Inputs list's cards keep their top line's right-hand marks as today — LATE, the document and the hours, each just before what follows it; the three-column layout once drawn is not built [D1721].
 - On a phone held sideways a window over the Inputs or SANS calendar may cover the month's arrows and gear (it drags away; Undo and Redo stay clear), left as built; the SANS Highlight list fits the screen and scrolls inside itself [D1583].
 - Where the window's Cancel / Add stand while the phone's keys are up is the phone's own doing — a long form's foot shows above the keys, a short one's stays under them; the app does not move the window to make them alike [D1413].
