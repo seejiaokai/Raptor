@@ -1693,6 +1693,7 @@ Met again 4 Dec 26: chat 258 (opened as "255"; 255 and 256 were live). It read t
 **Issue:** Both code-reader helpers were told to write their whole report to a scratch file; the file tool refused each, saying subagents should return findings as text. Each returned the report in its final message, which the host saved by hand. The drawing-check helper wrote its report file without trouble, so the refusal is not constant.
 **Suggested improvement:** A reader brief asks for the report both ways — written to the named file where the tool allows it, and returned whole in the final message — and the host saves the returned copy when the file is missing. The working note that says helper reports are written to a file gets the same line.
 **Principle:** When a delegated worker's output must survive, ask for it on two channels and check which one arrived, since a tool can refuse one of them without warning.
+- Met again 8 Dec 26 (chat 308, the talon plan's Revision 5): a Fable reviser briefed to write `REPORT.md` in its D work folder was refused; it returned the report whole, which the host saved into `briefs/`. The host's brief had ignored the working note that already says so. Guard proposed: the brief template says "return your report as your final message" by default, never a report file.
 
 ### Observation 1091: A walker resumed after the app restarts loses its file writes — the host saves its report
 
