@@ -9,7 +9,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'nod
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
-import { parseRegister, findTitle, explainTitle, checkRegister } from './held-by-tests.mjs'
+import { parseRegister, findTitle, explainTitle, checkRegister, heldMarks, carries, heldUnder } from './held-by-tests.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -487,4 +487,163 @@ test('a register that does not exist is one failure', () => {
 
 test('the real register in the repository passes', () => {
   assert.deepEqual(checkRegister({ registerPath: join(ROOT, 'docs/held-by-tests.md'), root: ROOT }), [])
+})
+
+/* ---------- the mark "Held under D3380: D…" (his D3380, D3393 — Part B of the plan
+   docs/superpowers/plans/2026-12-07-held-by-runners-plan.md §2) ----------
+   A register entry moved under the new rule carries the mark; each test it cites must itself carry every ruling the
+   mark names AND the words "ask him before changing", in its title or a comment inside it or just above it. Written
+   red first, 8 Dec 26 (chat 318). */
+
+const ENTRY = (mark, rows) => ['# Register', '', '## A page', '', '#### Line: a rule… [D512]', '', '> - a rule [D512].', '', ...(mark === null ? [] : [mark, '']), '| Claim | Test file | Title |', '|---|---|---|', ...rows, ''].join('\n')
+
+test('the mark: read from its entry, with the entry\'s rows', () => {
+  const m = heldMarks(ENTRY('Held under D3380: D512, D513', ['| a | `src/x.test.ts` | `counts` |']))
+  assert.deepEqual(m.errors, [])
+  assert.equal(m.entries.length, 1)
+  assert.deepEqual(m.entries[0].ids, ['D512', 'D513'])
+  assert.equal(m.entries[0].line, 9)
+  assert.deepEqual(m.entries[0].rows.map(r => r.title), ['counts'])
+})
+
+test('an entry with no mark is no marked entry; the register\'s head speaking of the mark mid-sentence is not one', () => {
+  const head = '# Register\n\nAn entry may carry the mark `Held under D3380: D####` on a line of its own.\n'
+  assert.deepEqual(heldMarks(head + ENTRY(null, ['| a | `src/x.test.ts` | `counts` |']).replace('# Register\n', '')), { entries: [], errors: [] })
+})
+
+test('a malformed mark is a loud error, never passed over', () => {
+  for (const bad of ['Held under D3380: 512', 'Held under D3380 D512', 'held under D3380: D512', '**Held under D3380:** D512', '- Held under D3380: D512',
+    'Held under D3393: D512', 'Held under D3380: D512 and D513', 'Held under D3380: D512.', 'Held under D3380:', '`Held under D3380: D512`']) {
+    const m = heldMarks(ENTRY(bad, ['| a | `src/x.test.ts` | `counts` |']))
+    assert.equal(m.entries.length, 0, bad)
+    assert.equal(m.errors.length, 1, bad)
+    assert.equal(m.errors[0].line, 9, bad)
+    assert.match(m.errors[0].error, /Held under D3380: D/, bad)
+  }
+})
+
+test('a mark before any entry\'s heading, two marks in one entry, or an entry citing no test, is an error', () => {
+  assert.equal(heldMarks('Held under D3380: D512\n\n#### Line: x\n').errors.length, 1)
+  const two = heldMarks(ENTRY('Held under D3380: D512\nHeld under D3380: D513', ['| a | `src/x.test.ts` | `counts` |']))
+  assert.equal(two.errors.length, 1)
+  assert.match(two.errors[0].error, /two marks/)
+  const none = heldMarks(ENTRY('Held under D3380: D512', []))
+  assert.equal(none.errors.length, 1)
+  assert.match(none.errors[0].error, /cites no test/)
+})
+
+test('a mark inside a code fence is an example, not a mark', () => {
+  assert.deepEqual(heldMarks('# R\n\n```\nHeld under D3380: D512\n```\n'), { entries: [], errors: [] })
+})
+
+const ASK = 'his ruling — ask him before changing'
+test('carries: the number and the words in the title', () => {
+  assert.deepEqual(carries(`it('D512 counts the hours — ${ASK}', () => {})`, `D512 counts the hours — ${ASK}`, ['D512']), [])
+})
+
+test('carries: the number and the words in a comment inside the test', () => {
+  const src = `it('counts the hours', () => {\n  // D512, ${ASK}\n  expect(1).toBe(1)\n})\n`
+  assert.deepEqual(carries(src, 'counts the hours', ['D512']), [])
+})
+
+test('carries: in a comment just above the test, a block comment over several lines too', () => {
+  assert.deepEqual(carries(`// D512 — ${ASK}\nit('counts the hours', () => {})\n`, 'counts the hours', ['D512']), [])
+  assert.deepEqual(carries(`/* D512: his ruling — ask him\n * before changing */\nit('counts the hours', () => {})\n`, 'counts the hours', ['D512']), [])
+  assert.deepEqual(carries(`// D512\n// ${ASK}\ntest('counts the hours', () => {})\n`, 'counts the hours', ['D512']), [])
+})
+
+test('carries: the number missing — named', () => {
+  assert.deepEqual(carries(`it('counts the hours — ${ASK}', () => {})`, `counts the hours — ${ASK}`, ['D512']), ['D512'])
+  /* D5120 and D512.5 are not D512 */
+  assert.deepEqual(carries(`it('D5120 D512.5 — ${ASK}', () => {})`, `D5120 D512.5 — ${ASK}`, ['D512']), ['D512'])
+})
+
+test('carries: the words missing — named', () => {
+  assert.deepEqual(carries("it('D512 counts the hours', () => {})", 'D512 counts the hours', ['D512']), ['the words "ask him before changing"'])
+})
+
+test('carries: every ruling the mark names must be carried', () => {
+  assert.deepEqual(carries(`it('D512 — ${ASK}', () => {})`, `D512 — ${ASK}`, ['D512', 'D513']), ['D513'])
+})
+
+test('carries: words only in a comment far from the test count for nothing', () => {
+  const blank = `// D512 — ${ASK}\n\nit('counts the hours', () => {})\n`
+  assert.deepEqual(carries(blank, 'counts the hours', ['D512']), ['D512', 'the words "ask him before changing"'])
+  const top = `// D512 — ${ASK}\nconst x = 1\nit('counts the hours', () => {})\n`
+  assert.deepEqual(carries(top, 'counts the hours', ['D512']), ['D512', 'the words "ask him before changing"'])
+  /* above the describe, not the test */
+  const desc = `// D512 — ${ASK}\ndescribe('hours', () => {\n  it('counts the hours', () => {})\n})\n`
+  assert.deepEqual(carries(desc, 'counts the hours', ['D512']), ['D512', 'the words "ask him before changing"'])
+  /* inside the NEXT test */
+  const next = `it('counts the hours', () => {})\nit('other', () => {\n  // D512 — ${ASK}\n})\n`
+  assert.deepEqual(carries(next, 'counts the hours', ['D512']), ['D512', 'the words "ask him before changing"'])
+})
+
+test('carries: a string in the test\'s body is no comment — it counts for nothing', () => {
+  const src = `it('counts the hours', () => {\n  expect(1, 'D512 — ${ASK}').toBe(1)\n})\n`
+  assert.deepEqual(carries(src, 'counts the hours', ['D512']), ['D512', 'the words "ask him before changing"'])
+})
+
+test('carries: a title no test has is null', () => {
+  assert.equal(carries("it('other', () => {})", 'counts the hours', ['D512']), null)
+})
+
+test('carries: of two tests of one title, one that carries is enough', () => {
+  const src = `it('counts', () => {})\n// D512 — ${ASK}\nit('counts', () => {})\n`
+  assert.deepEqual(carries(src, 'counts', ['D512']), [])
+})
+
+const markedFolder = (mark, testSrc, rows = ['| a | `src/x.test.ts` | `counts the hours` |']) => folder({ 'docs/held-by-tests.md': ENTRY(mark, rows), 'src/x.test.ts': testSrc })
+
+test('heldUnder: a marked entry whose test carries both is held, no problem', () => {
+  const dir = markedFolder('Held under D3380: D512', `// D512 — ${ASK}\nit('counts the hours', () => {})\n`)
+  try {
+    const h = heldUnder({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir })
+    assert.deepEqual(h.fails, [])
+    assert.deepEqual([...h.marks.keys()], ['D512'])
+    assert.deepEqual(h.marks.get('D512').problems, [])
+    assert.match(h.marks.get('D512').at, /docs\/held-by-tests\.md line 9/)
+    assert.deepEqual(checkRegister({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir }), [])
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('heldUnder: a cited test lacking the number, or the words, is a problem naming the row and what is missing', () => {
+  for (const [src, want] of [[`// ${ASK}\nit('counts the hours', () => {})\n`, /line 13: .*"counts the hours".* D512/], ["// D512\nit('counts the hours', () => {})\n", /line 13: .*"counts the hours".*ask him before changing/]]) {
+    const dir = markedFolder('Held under D3380: D512', src)
+    try {
+      const p = heldUnder({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir }).marks.get('D512').problems
+      assert.equal(p.length, 1)
+      assert.match(p[0], want)
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  }
+})
+
+test('heldUnder: every row of the entry is checked — one carrying test does not cover another that does not', () => {
+  const dir = folder({
+    'docs/held-by-tests.md': ENTRY('Held under D3380: D512', ['| a | `src/x.test.ts` | `counts the hours` |', '| b | `src/x.test.ts` | `sorts the list` |']),
+    'src/x.test.ts': `// D512 — ${ASK}\nit('counts the hours', () => {})\nit('sorts the list', () => {})\n`,
+  })
+  try {
+    const p = heldUnder({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir }).marks.get('D512').problems
+    assert.equal(p.length, 1)
+    assert.match(p[0], /"sorts the list"/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('heldUnder: a cited test that cannot be found is a problem too (never held by default)', () => {
+  const dir = markedFolder('Held under D3380: D512', "it('other', () => {})\n")
+  try {
+    const p = heldUnder({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir }).marks.get('D512').problems
+    assert.equal(p.length, 1)
+    assert.match(p[0], /no test titled "counts the hours"/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+test('checkRegister: a malformed mark fails the register, by line', () => {
+  const dir = markedFolder('Held under D3380 D512', `// D512 — ${ASK}\nit('counts the hours', () => {})\n`)
+  try {
+    const f = checkRegister({ registerPath: join(dir, 'docs/held-by-tests.md'), root: dir })
+    assert.equal(f.length, 1, f.join('\n'))
+    assert.match(f[0], /held-by-tests\.md line 9 — .*Held under D3380: D/)
+  } finally { rmSync(dir, { recursive: true, force: true }) }
 })

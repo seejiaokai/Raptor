@@ -55,7 +55,7 @@ import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import * as RL from './docsize-rulings.mjs'
 import { check as readingsCheck } from './readings.mjs'
-import { checkRegister } from './held-by-tests.mjs'
+import { checkRegister, heldUnder } from './held-by-tests.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = join(ROOT, '..')
@@ -914,7 +914,9 @@ function rulings(allow) {
      (a narrowing is cited on the line it narrows — the plan's readers, H1b and Astra's finding 2); and no citation of a
      ruling archived as replaced (D201: the line is rewritten in the same change), nor of a number that is no ruling. One
      kind of live ruling is NOT owed a statement (his D3241, D3243, 4 Dec 26): a look-only design choice, its row's last
-     cell opening "Look only: [ITEM]" — owed instead its job's backlog item naming it, then a test naming it. The
+     cell opening "Look only: [ITEM]" — owed instead its job's backlog item naming it, then a test naming it. Nor a ruling
+     held under D3380 (his D3380, D3393): its register entry's mark "Held under D3380: D<n>" stands for it while every test
+     the entry cites carries its number and "ask him before changing". The
      check sees citations, not meaning: whether a line says what its rulings say is the fresh reader's, from the
      conversion's account. The always-loaded rules files join the last two checks once the general page converts. */
   if (pageOf.size) {
@@ -930,8 +932,12 @@ function rulings(allow) {
     /* a look-only design choice (his D3241, D3243 — docsize-rulings.mjs LOOK_ONLY): homed in its job's backlog item while
        that is in the backlog, then held by a test that names it — the check moves, it does not go */
     const backlogItems = RL.itemTexts(readNow(LIVE))
-    for (const x of RL.pageDebts(sources, live, archived, RL.testNamer(ROOT), id => backlogItems.get(id))) fails.push(
-      x.kind === 'look' ? (x.why === 'item'
+    /* a ruling held under D3380 (his D3380, D3393 — held-by-tests.mjs heldUnder): its register entry's mark, and what its
+       cited tests carry, stand for a page line */
+    const heldMarks = heldUnder({ registerPath: join(ROOT, 'docs/held-by-tests.md'), root: ROOT }).marks
+    for (const x of RL.pageDebts(sources, live, archived, RL.testNamer(ROOT), id => backlogItems.get(id), id => heldMarks.get(id))) fails.push(
+      x.kind === 'held' ? `${x.d} is marked "Held under D3380" (${x.at}), but ${x.problems.join('; ')} — every test its entry cites must carry ${x.d} and the words "ask him before changing" in its title, or in a comment inside it or just above it; a test elsewhere naming it does not count (D3380, D3393): add them to the test, or state the rule on its page again and take the mark off`
+      : x.kind === 'look' ? (x.why === 'item'
         ? `${x.d} is a look-only choice homed in [${x.item}], and that item never names ${x.d} — write the choice, with its number, in the item in ${LIVE} (and in its plan), where the chat that builds it will read it (D3241); or state the rule on its page and take "Look only" off its row`
         : `${x.d} is a look-only choice of [${x.item}], which is not in ${LIVE}, and no test names ${x.d} — a build is finished only when a test holds each such choice and names its ruling (D3243): name ${x.d} in the test that holds it, or state the rule on its page and take "Look only" off its row`)
       : x.kind === 'built' ? (x.why === 'area'

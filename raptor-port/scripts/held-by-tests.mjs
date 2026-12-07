@@ -132,6 +132,10 @@ function lex(src, { jsx = true } = {}) {
      searched for skips all the same — a skip there is one the check cannot place, so it fails closed (the second fix
      round, Astra 1: `<div x={(ctx.skip(), 1)} />` and `${ctx.skip()}` read held) */
   const embedded = []
+  /* every comment, { start, end, text } in source order — read only by `carries` below (the mark "Held under D3380",
+     his D3380, D3393: a held test carries its ruling's number and "ask him before changing" in a comment inside it or
+     just above it); the scan of declarations never sees them */
+  const comments = []
   const inner = j => { const r = code(j, true); embedded.push(...r.toks); return r.end }
   /* past a template literal's closing backtick, from just after its opening one; a `${…}` is lexed as code */
   const template = j => {
@@ -213,8 +217,8 @@ function lex(src, { jsx = true } = {}) {
     while (i < n) {
       const c = src[i]
       if (ws(c)) { i++; continue }
-      if (c === '/' && src[i + 1] === '/') { while (i < n && src[i] !== '\n') i++; continue }
-      if (c === '/' && src[i + 1] === '*') { const e = src.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; continue }
+      if (c === '/' && src[i + 1] === '/') { const s = i; while (i < n && src[i] !== '\n') i++; comments.push({ start: s, end: i, text: src.slice(s + 2, i) }); continue }
+      if (c === '/' && src[i + 1] === '*') { const s = i, e = src.indexOf('*/', i + 2); i = e < 0 ? n : e + 2; comments.push({ start: s, end: i, text: src.slice(s + 2, e < 0 ? n : e) }); continue }
       if (c === "'" || c === '"') {
         const end = quoted(i + 1, c)
         const closed = src[end - 1] === c && end - 1 > i
@@ -257,7 +261,8 @@ function lex(src, { jsx = true } = {}) {
     }
     return { toks, end: n }
   }
-  return { toks: code(0, false).toks, embedded }
+  const toks = code(0, false).toks
+  return { toks, embedded, comments: comments.sort((a, b) => a.start - b.start) }
 }
 
 /* For each opening bracket's index, its closing bracket's index (unclosed ones run to the end). */
@@ -675,6 +680,111 @@ export function explainTitle(source, title, opts) {
 }
 export const findTitle = (source, title, opts) => explainTitle(source, title, opts).state
 
+/* ---------- the mark "Held under D3380: D…" (his D3380, D3393 — Part B of the plan
+   docs/superpowers/plans/2026-12-07-held-by-runners-plan.md §2, built by chat 318, 8 Dec 26) ----------
+   A new ruling that only settles how one built thing behaves leaves its rulings page once a test holds it whole; its
+   line moves to the register, and the entry carries, on a line of its own, `Held under D3380: D<n>` (or `D<n>, D<m>`).
+   The document check (docsize-rulings.mjs pageDebts) then takes D<n> as homed with no page line — but only while EVERY
+   test the entry cites carries every ruling the mark names AND the words "ask him before changing", in its title or a
+   comment inside it or just above it. Any test anywhere naming the number (testNamer, D1941's finder) does not count.
+   What this cannot judge — whether the mark names a live ruling, whether that ruling is of a kind that always stays on
+   the pages, whether the tests hold every claim, the proof by breaking the app — is the readers' (the plan F-§2); the
+   runner guard (held-by-runners.mjs, Part A) already fails a row whose test did not run and pass in GitHub's run. */
+export const HELD_RULE = 'D3380'
+const MARK_LINE = /^Held under D3380: (D\d+(?:, D\d+)*)$/
+/* any line that LOOKS like a try at the mark — list markers, emphasis or code ticks before "held under", any case — is
+   read as one, so a mark in a near-miss shape fails loud instead of being passed over */
+const MARK_TRY = /^[\s>*_`+-]*held\s+under\b/i
+const MARK_SHAPE = 'write it on a line of its own, exactly "Held under D3380: D<n>" (several rulings: "Held under D3380: D<n>, D<m>")'
+export const ASK_WORDS = 'ask him before changing'
+
+/* The register's marked entries: { entries: [{ line — the mark's, ids, rows — parseRegister's rows between the entry's
+   heading and the next heading }], errors: [{ line, error }] }. An entry is a heading's section. A line inside a code
+   fence is an example, never a mark (the fence rule parseRegister reads). */
+export function heldMarks(text) {
+  const lines = text.split(/\r?\n/), heads = [], errors = []
+  let fence = null
+  lines.forEach((raw, i) => {
+    const line = raw.trim().replace(/^(?:>\s?)+/, '').trim()
+    if (fence) { if (new RegExp(`^${fence.ch === '`' ? '`' : '~'}{${fence.len},}\\s*$`).test(line)) fence = null; return }
+    const f = /^(`{3,}|~{3,})(.*)$/.exec(line)
+    if (f && !(f[1][0] === '`' && f[2].includes('`'))) { fence = { ch: f[1][0], len: f[1].length }; return }
+    if (/^#{1,6}\s/.test(line)) { heads.push({ line: i + 1, marks: [] }); return }
+    if (!MARK_TRY.test(line)) return
+    const m = MARK_LINE.exec(line)
+    if (!m) errors.push({ line: i + 1, error: `a mark not in its one shape — ${MARK_SHAPE}` })
+    else if (!heads.length) errors.push({ line: i + 1, error: `a mark before any entry's heading — put it under the entry it marks; ${MARK_SHAPE}` })
+    else heads[heads.length - 1].marks.push({ line: i + 1, ids: [...new Set(m[1].split(', '))] })
+  })
+  const rows = parseRegister(text), entries = []
+  heads.forEach((h, k) => {
+    if (!h.marks.length) return
+    if (h.marks.length > 1) { errors.push({ line: h.marks[1].line, error: `two marks in one entry (the first on line ${h.marks[0].line}) — ${MARK_SHAPE}, once` }); return }
+    const end = heads[k + 1]?.line ?? Infinity
+    const mine = rows.filter(r => r.line > h.line && r.line < end)
+    if (!mine.length) { errors.push({ line: h.marks[0].line, error: 'a marked entry that cites no test — a ruling leaves its page only once a test holds it whole (D3380, D3393)' }); return }
+    entries.push({ line: h.marks[0].line, ids: h.marks[0].ids, rows: mine })
+  })
+  return { entries, errors: errors.sort((a, b) => a.line - b.line) }
+}
+
+/* What a test of this title does NOT carry, of each ruling in `ids` and the words "ask him before changing" — read in its
+   title, in a comment inside the test, and in the comments just above it (each separated from the next, and the last
+   from the test, only by spaces and at most one line break). [] when one test of the title carries all; the shortest
+   list of what is missing otherwise; null when no test has the title. A string in the test's body is no comment. */
+export function carries(source, title, ids, { jsx = true } = {}) {
+  const { toks, comments } = lex(source, { jsx })
+  const tests = scan(toks).decls.filter(d => !d.suite && d.title === title)
+  if (!tests.length) return null
+  const clean = t => t.replace(/^\s*\*+/gm, ' ').replace(/\s+/g, ' ')
+  let best = null
+  for (const d of tests) {
+    const start = toks[d.k].pos, end = d.to < toks.length ? toks[d.to].pos + 1 : source.length
+    const near = comments.filter(c => c.start >= start && c.end <= end)
+    let at = start
+    for (let j = comments.length - 1; j >= 0; j--) {
+      const c = comments[j]
+      if (c.end > at) continue
+      const gap = source.slice(c.end, at)
+      if (/\S/.test(gap) || (gap.match(/\n/g) || []).length > 1) break
+      near.push(c); at = c.start
+    }
+    const text = [d.title, ...near.map(c => c.text)].map(clean).join(' ')
+    const missing = ids.filter(id => !new RegExp(`\\b${id}\\b(?!\\.\\d)`).test(text))
+    if (!text.toLowerCase().includes(ASK_WORDS)) missing.push(`the words "${ASK_WORDS}"`)
+    if (!best || missing.length < best.length) best = missing
+  }
+  return best
+}
+
+/* The register's marks, checked: { marks: Map d -> { at, problems: [] }, fails: [] }. `fails` — a mark the check cannot
+   read (checkRegister fails on each); `problems` — each cited test of the entry that cannot be read or does not carry
+   what it must (pageDebts makes each a debt of its ruling). A ruling marked in two entries is held only if both hold. */
+export function heldUnder({ registerPath, root }) {
+  const marks = new Map(), fails = []
+  if (!existsSync(registerPath)) return { marks, fails }   // checkRegister fails a missing register by itself
+  const name = relative(root, registerPath).replace(/\\/g, '/')
+  const { entries, errors } = heldMarks(readFileSync(registerPath, 'utf8'))
+  for (const e of errors) fails.push(`${name} line ${e.line} — ${e.error}`)
+  for (const e of entries) {
+    const problems = []
+    for (const row of e.rows) {
+      if (row.error) { problems.push(`line ${row.line} cannot be read (${row.error})`); continue }
+      const path = join(root, row.file)
+      if (!existsSync(path)) { problems.push(`line ${row.line}: no such test file \`${row.file}\``); continue }
+      const miss = carries(readFileSync(path, 'utf8'), row.title, e.ids, { jsx: row.file.endsWith('.tsx') })
+      if (miss === null) problems.push(`line ${row.line}: no test titled "${row.title}" in \`${row.file}\``)
+      else if (miss.length) problems.push(`line ${row.line}: the test "${row.title}" (\`${row.file}\`) does not carry ${miss.join(' or ')} in its title or a comment inside it or just above it`)
+    }
+    const at = `${name} line ${e.line}`
+    for (const d of e.ids) {
+      const prev = marks.get(d)
+      marks.set(d, prev ? { at: `${prev.at} and ${at}`, problems: [...prev.problems, ...problems] } : { at, problems })
+    }
+  }
+  return { marks, fails }
+}
+
 /* ---------- the check ---------- */
 
 /* WHY A CITED FILE WOULD NEVER RUN on GitHub, or null when a runner runs it (the second fix round, Opus F5): a browser
@@ -718,5 +828,8 @@ export function checkRegister({ registerPath, root }) {
     else if (state === 'inverted') fails.push(`${at} — the test "${row.title}" runs as one that must fail (${how}), so it holds the opposite of its claim; ${FIX}`)
     else if (state === 'conditional') fails.push(`${at} — the test "${row.title}" runs only on a condition (${how}); a test the register names must run unconditionally; ${FIX}`)
   }
+  /* a mark "Held under D3380" the check cannot read fails here, loud (his D3380, D3393); what its tests carry is
+     pageDebts's, per ruling */
+  fails.push(...heldUnder({ registerPath, root }).fails)
   return fails
 }
