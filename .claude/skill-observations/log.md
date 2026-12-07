@@ -3852,3 +3852,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** After marking D2627 NARROWED BY D2825, the archive step refused until every page line citing D2627 also cited D2825 — including three lines (Inputs, OIL, the scheduler) that cite D2627 for an unrelated "small choices" point D2825 never touches. The next run then asked for D3349 (which narrows D2825), and the run after for D3364 (which narrows D3349): three runs of a slow command, each naming one more link. The lines ended with citations that mean nothing to a reader, and the added bytes helped push one page over its hard limit.
 **Suggested improvement:** The archive step should name the whole chain at once (every later ruling that narrows the cited one, transitively), and let a mark name the letters it covers (e.g. "NARROWED BY D2825 (A6–A18)") so a line citing the ruling for an untouched point is not asked to cite the narrowing. Until then, the routine's checklist says: before marking, grep the pages for every line citing the ruling and decide per line; expect the transitive chain.
 **Principle:** A consistency check that reports one hop of a chain per run turns a one-pass fix into many slow passes; report the full closure, and scope the rule to the part actually changed.
+
+### Observation 1244: The background-command guard refuses a Git Bash drive path (/d/...) to raptor-port
+
+**Status:** OPEN
+**Date:** 2026-12-08
+**Session context:** chat 316, G1-1 on the guard rail; a chat folder on D (D:/raptor-work/chats/...)
+**Skill:** New skill candidate: working-in-a-D-drive-chat-copy
+**Type:** internal
+**Phase/Area:** running a long test set in the background from a chat copy on D
+
+**Issue:** A background vitest run written as `cd /d/raptor-work/.../raptor-port && npx vitest ...` was refused by the [BG-CWD-GUARD] hook as if it never moved into raptor-port; the hook's suggested path is the main folder on C, which would run the main folder's code, not the chat copy's. Run in the foreground instead (it fit the 10-minute limit).
+**Suggested improvement:** the guard to accept a drive path in either spelling (`/d/...` and `D:/...`) to a raptor-port folder, and its message to name the chat's own copy where the chat works on D, never the main folder.
+**Principle:** a guard's suggested fix must point at the copy the caller is working in; a fix aimed at another folder silently tests the wrong code.
