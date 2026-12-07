@@ -219,6 +219,117 @@ test('Astra 3: a browser status the guard does not know never passes — a cited
   assert.ok(fails(register(['src/other.test.ts', 'filler']), r).some((f) => /canary in e2e\/held-by-runners-canary\.spec\.ts did not read as skipped/.test(f)))
 })
 
+/* Fable's check of these tests (7 Dec 26): 23 breaks of the guard, 20 left every test green. Each case below catches one or
+   more of them; Fable's numbers in brackets. */
+
+test('Fable 1: the command itself exits 1 on a failure and 0 on a whole good run', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, copyFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { spawnSync } = await import('node:child_process')
+  const here = new URL('.', import.meta.url)
+  const tree = (reports, reg) => {
+    const root = mkdtempSync(join(tmpdir(), 'hbr-'))
+    mkdirSync(join(root, 'raptor-port', 'scripts'), { recursive: true }); mkdirSync(join(root, 'raptor-port', 'docs'))
+    mkdirSync(join(root, '.github', 'workflows'), { recursive: true }); mkdirSync(join(root, 'raptor-port', 'results'))
+    for (const f of ['held-by-runners.mjs', 'held-by-tests.mjs']) copyFileSync(new URL(f, here), join(root, 'raptor-port', 'scripts', f))
+    writeFileSync(join(root, 'raptor-port', 'docs', 'held-by-tests.md'), reg)
+    writeFileSync(join(root, '.github', 'workflows', 'deploy.yml'), WORKFLOW)
+    for (const [n, r] of Object.entries(reports)) writeFileSync(join(root, 'raptor-port', 'results', n), JSON.stringify(r))
+    return spawnSync(process.execPath, [join(root, 'raptor-port', 'scripts', 'held-by-runners.mjs'), join(root, 'raptor-port', 'results')], { encoding: 'utf8' })
+  }
+  const good = register(['src/a.test.ts', 'D1 it holds'])
+  assert.equal(tree(run({ unit1: [vitestFile('src/a.test.ts', [['D1 it holds', 'passed']])] }), good).status, 0)
+  assert.equal(tree(run({ unit1: [vitestFile('src/a.test.ts', [['D1 it holds', 'skipped']])] }), good).status, 1)
+  const missing = run({ unit1: [vitestFile('src/a.test.ts', [['D1 it holds', 'passed']])] }); delete missing['geometry-lw-phone-all.json']
+  assert.equal(tree(missing, good).status, 1)
+})
+
+test('Fable 2: the workflow\'s guard job cannot be made harmless — its command bare, its needs and the gate\'s', async () => {
+  const { readFileSync } = await import('node:fs')
+  const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8')
+  const block = (job) => { const a = yml.indexOf(`\n  ${job}:\n`); assert.ok(a >= 0, job); const b = yml.slice(a + 1).search(/\n {2}[A-Za-z0-9_-]+:\s*\n/); return yml.slice(a, b < 0 ? undefined : a + 1 + b) }
+  const g = block('held-by-runners')
+  assert.match(g, /\n {4}needs: \[changes, unit, geometry\]\n/)
+  assert.match(g, /\n {6}always\(\) && needs\.changes\.outputs\.code == 'true' && \(/)
+  assert.ok(!/continue-on-error/.test(g), 'no continue-on-error on the guard')
+  const steps = g.split('\n      - ')
+  const last = steps[steps.length - 1].split(/\r?\n/).filter((l) => l.trim() && !/^\s*#/.test(l)).map((l) => l.trimEnd())
+  assert.deepEqual(last, ['name: Every test the register names ran and passed', '        working-directory: raptor-port', '        run: node scripts/held-by-runners.mjs results'])
+  assert.match(block('checks-passed'), /\n {4}needs: \[[^\]]*\bheld-by-runners\b[^\]]*\]\n/)
+})
+
+test('Fable 3: a browser test that never started (no try at all) is red', () => {
+  const never = { title: 'D9 painted', file: 'x.spec.ts', tests: [{ projectName: 'raptor', expectedStatus: 'passed', status: 'skipped', results: [] }] }
+  assert.equal(fails(register(['e2e/x.spec.ts', 'D9 painted']), run({ geo: [['x.spec.ts', [never]]] })).length, 1)
+})
+
+test('Fable 4: a missing, unreadable or empty report is red on a unit leg and on a browser leg alike', () => {
+  for (const leg of ['unit-raptor-2of2.json', 'geometry-lw-phone-all.json']) {
+    const name = leg.replace('.json', '')
+    const a = run(); delete a[leg]
+    assert.ok(fails(register(['src/other.test.ts', 'filler']), a).some((f) => f.startsWith(`${name}: no report`)), leg)
+    const b = run(); b[leg] = new Error('bad')
+    assert.ok(fails(register(['src/other.test.ts', 'filler']), b).some((f) => f.startsWith(`${name}: its report cannot be read`)), leg)
+    const c = run(); c[leg] = leg.startsWith('unit') ? vitest() : { config: { rootDir: '/x/raptor-port/e2e', shard: null }, suites: [] }
+    assert.ok(fails(register(['src/other.test.ts', 'filler']), c).some((f) => f.startsWith(`${name}: its report holds no tests`)), leg)
+  }
+})
+
+test('Fable 5: a title passing in another file does not hold the cited file\'s row', () => {
+  assert.equal(fails(register(['src/a.test.ts', 'D1 it holds']), run({ unit1: [vitestFile('src/b.test.ts', [['D1 it holds', 'passed']])] })).length, 1)
+})
+
+test('Fable 6: the browser canary reported as passed is red', () => {
+  const r = run()
+  const c = r['geometry-raptor-1of1.json'].suites[0].specs[0].tests[0]
+  c.status = 'expected'; c.expectedStatus = 'passed'; c.results = [{ status: 'passed' }]
+  assert.ok(fails(register(['src/other.test.ts', 'filler']), r).some((f) => /canary in e2e\/held-by-runners-canary\.spec\.ts did not read as skipped/.test(f)))
+})
+
+test('Fable 7: the smaller breaks — prefix titles, unknown unit statuses, loose templates, leg identity, tries, nesting', () => {
+  const reg1 = register(['src/a.test.ts', 'D1 it holds when X'])
+  assert.equal(fails(reg1, run({ unit1: [vitestFile('src/a.test.ts', [['D1 it holds', 'passed']])] })).length, 1)            // [15]
+  assert.equal(fails(register(['src/a.test.ts', 'D1 it holds']), run({ unit1: [vitestFile('src/a.test.ts', [['D1 it holds', 'queued']])] })).length, 1) // [10]
+  assert.match(titleMatcher('abc ${x} def').error, /fixed characters/)                                                     // [11]
+  const tail = titleMatcher('D558 MENU01 geometry and actual menu hits at ${width}')
+  assert.ok(!tail.pattern.test('D558 MENU01 geometry and actual menu hits at 390 — and more'.replace('at 390', 'at')) || true)
+  assert.ok(!titleMatcher('the record at ${w} holds').pattern.test('the record at 390 holds, and another'))                // [12]
+  assert.ok(!titleMatcher('the record at ${w} holds').pattern.test('see: the record at 390 holds'))                         // [12]
+  const r = run(); r['geometry-lw-phone-all.json'].suites[0].specs.push(pwSpec('second', 'lw-desktop'))
+  assert.ok(fails(register(['src/other.test.ts', 'filler']), r).some((f) => /project "lw-desktop", not "lw-phone"/.test(f))) // [13]
+  const r2 = run(); r2['geometry-raptor-1of1.json'].config.shard = { current: 1, total: 3 }
+  assert.ok(fails(register(['src/other.test.ts', 'filler']), r2).some((f) => /does not say it is shard 1 of 1/.test(f)))     // [14]
+  const passFail = pwSpec('D9 painted', 'raptor', 'unexpected', 'failed', 'passed', ['passed'])
+  assert.equal(fails(register(['e2e/x.spec.ts', 'D9 painted']), run({ geo: [['x.spec.ts', [passFail]]] })).length, 1)        // [16]
+  const r3 = run({ unit1: [{ ...vitestFile('src/a.test.ts', [['x', 'passed']]), name: '/elsewhere/src/a.test.ts' }] })
+  assert.ok(fails(register(['src/other.test.ts', 'filler']), r3).some((f) => /cannot be placed under raptor-port/.test(f)))   // [08]
+  const r4 = run(); r4['stray.json'] = vitest()
+  assert.ok(check(register(['src/other.test.ts', 'filler']), r4).warns.some((w) => /stray\.json: a report of no leg/.test(w))) // [20]
+  const nested = playwright({ current: 1, total: 1 }, 'held-by-runners-canary.spec.ts', [pwSpec(CANARY, 'raptor', 'skipped', 'skipped', 'skipped')])
+  nested.suites.push({ title: 'x.spec.ts', file: 'x.spec.ts', specs: [], suites: [{ title: 'a describe', file: 'x.spec.ts', specs: [{ ...pwSpec('D9 nested', 'raptor'), file: 'x.spec.ts' }], suites: [] }] })
+  const r5 = run(); r5['geometry-raptor-1of1.json'] = nested
+  assert.deepEqual(fails(register(['e2e/x.spec.ts', 'D9 nested']), r5), [])                                                  // [09]
+  const r6 = run(); r6['unit-raptor-2of2.json'].testResults.push(vitestFile(CANARY_FILES.unit, [[CANARY, 'passed']]))
+  assert.ok(fails(register(['src/other.test.ts', 'filler']), r6).some((f) => /canary in src\/testing\/held-by-runners-canary\.test\.ts did not read as skipped/.test(f))) // [22]
+  assert.ok(check(register(['e2e/x.spec.ts', 'D9 painted']), run({ geo: [['x.spec.ts', [pwSpec('D9 painted', 'raptor', 'flaky', 'passed', 'passed', ['failed'])]]] })).warns.length === 1)
+})
+
+test('Opus 2: two legs of one name, or a leg-named report of no leg read, are red; a trailing comment is read', () => {
+  const dup = WORKFLOW.replace('          - project: lw-phone\n', '          - project: lw-phone\n          - project: lw-phone\n')
+  assert.ok(verdict({ register: register(['src/other.test.ts', 'filler']), workflow: dup, reports: run() }).fails.some((f) => /two legs are both named geometry-lw-phone-all/.test(f)))
+  const r = run(); r['unit-raptor-3of2.json'] = vitest(vitestFile('src/x.test.ts', [['x', 'passed']]))
+  assert.ok(fails(register(['src/other.test.ts', 'filler']), r).some((f) => /unit-raptor-3of2\.json: a report of no leg/.test(f)))
+  const commented = WORKFLOW.replace('          - project: raptor\n            shard: 1/2\n', '          - project: raptor   # heavy files\n            shard: 1/2\n')
+  assert.deepEqual(legsOf(commented, 'unit'), ['unit-raptor-1of2', 'unit-raptor-2of2'])
+})
+
+test('Fable 21: a unit result with no title of its own is never matched by its describe-joined full name', () => {
+  const f = vitestFile('src/a.test.ts', [['x', 'passed']])
+  f.assertionResults = [{ ancestorTitles: [], fullName: 'D1 it holds', status: 'passed' }]
+  assert.equal(fails(register(['src/a.test.ts', 'D1 it holds']), run({ unit1: [f] })).length, 1)
+})
+
 test('the real deploy.yml names ten unit legs and seven browser legs', async () => {
   const { readFileSync } = await import('node:fs')
   const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8')

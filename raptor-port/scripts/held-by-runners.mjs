@@ -176,6 +176,9 @@ export function verdict({ register, workflow, reports }) {
   for (const job of ['unit', 'geometry']) {
     try { legs.push(...legsOf(workflow, job)) } catch (e) { fails.push(`deploy.yml: the guard cannot read the ${job} matrix (${e.message}), so it cannot tell which reports to expect`) }
   }
+  /* two legs of one name upload one artifact, the later overwriting the earlier: one leg's report would never be read
+     (the fresh Opus read, 7 Dec 26) */
+  for (const leg of new Set(legs.filter((l, i) => legs.indexOf(l) !== i))) fails.push(`deploy.yml: two legs are both named ${leg} — one's report would overwrite the other's`)
   for (const leg of legs) {
     const r = reports[`${leg}.json`]
     if (r === undefined) { fails.push(`${leg}: no report — that leg never said which tests ran (did it crash, time out, or lose its upload step?)`); continue }
@@ -195,7 +198,8 @@ export function verdict({ register, workflow, reports }) {
       else results.push({ ...x, leg })
     }
   }
-  for (const name of Object.keys(reports)) if (!legs.includes(name.replace(/\.json$/, ''))) warns.push(`${name}: a report of no leg deploy.yml names — not read`)
+  /* a report named as a test leg's but of no leg the guard read is red: a leg it failed to name (the fresh Opus read) */
+  for (const name of Object.keys(reports)) if (!legs.includes(name.replace(/\.json$/, ''))) (/^(unit|geometry)-/.test(name) ? fails : warns).push(`${name}: a report of no leg deploy.yml names — not read`)
 
   /* the canaries: each runner must report its canary, skipped */
   for (const [kind, file] of Object.entries(CANARY_FILES)) {

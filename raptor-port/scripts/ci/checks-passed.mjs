@@ -7,7 +7,8 @@
 // Why the notes-only skip moved out of the workflow's trigger for pull requests: a workflow skipped by `paths-ignore`
 // never starts, so its jobs report nothing, and a REQUIRED job that reports nothing leaves every notes-only pull request
 // waiting for ever. So on a pull request the workflow always starts; its first job ("what changed") runs this script's
-// `changes` mode, and the gate jobs run only when it says code changed. A push to main keeps `paths-ignore`.
+// `changes` mode, and the gate jobs run only when it says code changed. A push to main is filtered by the trigger itself: a
+// `paths:` list since 7 Dec 26 — everything, `!` the notes, the register of rules held by tests put back last (EXCEPT).
 //
 //   node checks-passed.mjs changes   < file list   → writes code=true|false to $GITHUB_OUTPUT
 //   node checks-passed.mjs verdict                 → reads NEEDS (the run's `needs` as JSON) and EVENT; exit 0 or 1
