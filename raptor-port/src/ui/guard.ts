@@ -39,7 +39,7 @@ import { UNIT_PFX, PLACE_PFX } from '../state/units-model'
 import { placeById } from '../state/units'
 import { askDiscard, type DiscardForm } from './discard'
 import { DISCARD_NAMES } from './discard-names'
-import { lastPressed } from './lastpress'
+import { lastPressedOrOpener } from './lastpress'
 import { CURPAGE, SBDAY, OILDAY, ARM, RESTARM, UNPUBARM, SECDEFOFFER, OILBAR, setOilWait } from '../state/view'
 import { LGEDIT, setLgEdit } from '../state/auth'
 import { pageOffered } from '../state/perms'
@@ -657,5 +657,5 @@ setDiscardAsk((skip, answered) => {
   const risk = formsAtRisk(skip).filter(f => !done.has(f.row.id))
   if (!risk.length) return null
   const forms: DiscardForm[] = risk.map(f => ({ name: discardName(f), open: () => f.row.open(), el: () => formEl(f) }))
-  return { named: [...new Set(risk.map(f => f.row.id))], go: askDiscard({ forms, at: lastPressed() }) }
+  return { named: [...new Set(risk.map(f => f.row.id))], go: askDiscard({ forms, at: lastPressedOrOpener() }) }
 })

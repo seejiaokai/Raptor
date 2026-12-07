@@ -127,6 +127,7 @@ export function DiscardCard() {
     <AskCard at={s.at} onCancel={keep} portal={!host} look="panel" testid="discard-card" label="Discard what you typed?"
       question="Discard what you typed?" sub={discardLine(s.forms.map(f => f.name))} onKeyDown={onKeyDown}>
       <button type="button" className="abtn danger" data-testid="discard-go" onClick={go}>Discard</button>
+      {/* eslint-disable-next-line react-doctor/no-autofocus -- the card opens only because a press asked it, and its safe answer holds the keys (every question card's rule: the safe one last, filled, holding the keyboard), so Enter never discards by default */}
       <button type="button" className="abtn primary" data-testid="discard-stay" autoFocus onClick={keep}>Keep editing</button>
     </AskCard>
   )

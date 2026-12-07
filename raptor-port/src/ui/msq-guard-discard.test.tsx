@@ -32,9 +32,10 @@ import { closeOpen } from '../state/guard'
 import { pickSquadron } from '../state/pick'
 import { INSTALLED } from '../testing/entry-checker'
 import { formsAtRisk } from './guard'
+import { discardStanding } from './discard'
 import {
   $, tid, app, press, settle, typeIn, doing, guardTeardown, openAddForm, openHolImport, OPEN, goTracker, chartEdit,
-  answeringSaver, note, C,
+  answeringSaver, note, C, goAdmin,
 } from '../test-support/msq-guard-testkit'
 import { keyPress } from '../test-support/msq-guard-drops-kit'
 import { GUARD_LEADS, GUARD_ENDINGS } from './guard'
@@ -259,6 +260,24 @@ describe('G1-2a — the carried answer and the order (the KR plan §16.2; R2-1, 
     expect(UNIT).toBe('u142')
     expect(note()).toBe(`Blocked: ${GUARD_LEADS.retry}, then ${GUARD_ENDINGS.pick('149')}`)
     expect(addForm(), 'the form kept').toEqual({ cs: 'Bandit', ini: 'BK' })
+  })
+  it('a save going at the press, then landing: the list closed at the press as before; the card then hangs from the list\'s own button, never alone at the window\'s top (F1 — found by the builder\'s own browser probe)', async () => {
+    await app('hunter')
+    await addPersonTwo()
+    const s = answeringSaver()
+    s.change()
+    await barPick('u149')
+    expect(card(), 'no card while the save is waited for').toBeNull()
+    expect($('#sqnMenu'), 'the list closed at the press, as before').toBeNull()
+    await s.answer(true)
+    expect(cardWords()?.q, 'the card once the save has landed').toBe('Discard what you typed?')
+    expect(discardStanding()?.at?.id, 'hung from the button that opened the list — the row it was pressed in is gone').toBe('sqnMenuBtn')
+    expect(card()?.closest('.sqm-wrap'), 'drawn in the menu\'s wrapper, under its button').not.toBeNull()
+    expect(UNIT).toBe('u142')
+    await press(tid('discard-stay'), 'Keep editing')
+    expect(UNIT).toBe('u142')
+    expect(addForm(), 'the form as typed').toEqual({ cs: 'Bandit', ini: 'BK' })
+    expect(document.activeElement?.id, 'the caret back in the box he typed in last').toBe('accAddIni')
   })
   it('Discard, then a save the door waits for, then step 5: no second card, 149', async () => {
     await app('hunter')
