@@ -15,7 +15,9 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { WarInput } from '../absences'
-import { addDays, codeInWords, displayCell, formatCell, LEAVE_TYPES, parseCell, type BidState, type CounterName, type Half, type Portion, type PostOutcome } from '../engine'
+import { addDays, codeInWords, displayCell, formatCell, LEAVE_TYPES, parseCell, warHolding, type BidState, type CounterName, type Half, type Portion, type PostOutcome } from '../engine'
+import type { FormCount } from '../../state/guard'
+import { changedBoxes } from './sheetcount'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, UndoPosting, usePostingFocus } from './OutcomeChips'
 import { outcomeLine } from './outcomewords'
 import '../../ui/postout.css'
@@ -450,6 +452,10 @@ export function BidPicker({
      about to be placed, and the leave tap writes them with it. Not on an approved leave — its Note opens its remarks. */
   const [draft, setDraft] = useState<ReqDraft>(emptyDraft)
   const [heldEdit, setHeldEdit] = useState<ReqDraft | null>(null)
+  /* G1-1 — EACH BOX AS THE WINDOW OPENED (his D3364 Q-B: a box counts while it differs from how the form opened): read once,
+     from the very values the boxes above were seeded with — a Duration on its own half, the Grant OIL boxes filled from the
+     day's award (an auto-filled box is not counted until changed) — so a box put back as it opened counts nothing */
+  const [opened] = useState(() => ({ portion, pick, oilNote, oilGiven, oilAmount: [oilPick, oilOther], poOutcome, poDate, piDate }))
   /** The cells a range covers, for the store's questions about them. */
   const spanCells = (r: Range) => {
     const out: { personId: string; date: string }[] = []
@@ -781,10 +787,29 @@ export function BidPicker({
   const refusedType = !onlyPortion && decide?.state === 'refused' ? parseCell(current)?.type ?? null : null
   const lit = dayLeave?.type ?? (refusedType && LEAVE_TYPES.some(t => t.type === refusedType) ? refusedType : null)
 
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF THIS WINDOW (his D3349; D3364 Q-A "a Leave War sheet that loses its words", Q-B one
+     control one box, a pick too, Q-B2 a file picked always asks, Q-G what is kept is not lost; the survey docs/superpowers/
+     briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 1). A door closes it by `closeKeeping`, which saves a held bid's
+     words and an approved leave's (never counted); everything else here goes: a new bid's Remarks, till and Document (only
+     while the box is the new bid's), the Duration, the range picked (`span` — a range back to the day tapped is the one day,
+     D1332), "All n days" or the day, Grant OIL's reason, giver and amount (the pick and its "other" box one box), Post out's
+     outcome and date, Post in's date. The record it edits: a held bid's day, in the change stream's names (store.ts
+     lwDecompose — `lw.cell`, `<war>:<person>:<date>`, the list setRequestWords writes) */
+  const newBid = !held && !leaveRow ? draft : emptyDraft()
+  const heldWar = held ? warHolding(st.wars, date) : undefined
+  const count: FormCount = {
+    boxes: changedBoxes(
+      [newBid.remarks, newBid.till, newBid.docIds, portion, span, pick, oilNote, oilGiven, [oilPick, oilOther], poOutcome, poDate, piDate],
+      ['', undefined, [], opened.portion, null, opened.pick, opened.oilNote, opened.oilGiven, opened.oilAmount, opened.poOutcome, opened.poDate, opened.piDate],
+    ),
+    ...(newBid.docIds.length ? { always: true } : {}),
+    ...(heldWar ? { record: { coll: 'lw.cell', id: `${heldWar.period.id}:${personId}:${date}` } } : {}),
+  }
+
   return (
     /* its spoken name follows what it is — "Post out" / "Post in" while a posting, as its head says (chat 197, the fresh
        Opus read's 4) */
-    <Sheet testid="bid-picker" label={posting ?? 'Place a bid'} onClose={closeKeeping}>
+    <Sheet testid="bid-picker" label={posting ?? 'Place a bid'} onClose={closeKeeping} count={count}>
       {/* THE TITLE BAR (round 3): the name, the day, the admin's switch and ✕ — "now LL" went (change 7: the lit button
           says which leave the day holds, D1331 its half) */}
       <div className="bidsheet-hd">

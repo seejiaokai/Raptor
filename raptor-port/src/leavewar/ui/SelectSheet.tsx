@@ -42,6 +42,8 @@ import { awardsClause } from './awardwords'
 import { skipWhy } from './bidskip'
 import { belowZeroAsk, goesBelow, type BalanceAfter, type BelowZero } from './belowzero'
 import { Sheet } from './Sheet'
+import type { FormCount } from '../../state/guard'
+import { changedBoxes } from './sheetcount'
 import { DateBox } from '../../ui/DateBox'
 import { AskCard } from '../../ui/AskCard'
 import { isLwOnScreen, subLwScreen } from '../state/screen'
@@ -62,6 +64,12 @@ import type { RequestRec } from '../engine/warrecs'
 import { leaveInputsAt, rowDocIds } from '../sync'
 import { remarksTyped, tillShown } from '../../engine/inputs'
 import { setLeaveRemarks } from '../../ui/inputedit'
+
+/** G1-1 — WHETHER ONE MAN'S TYPED WORDS HAVE SOMEWHERE TO GO AS THE DRAG WINDOW CLOSES (`keepWords`): a bid on one of his
+ *  days (store.ts setRemarksOn) or a leave approved on the war (setLeaveRemarks) — else the window takes them with it */
+function wordsKeptOn(cells: readonly { personId: string; date: string }[]): boolean {
+  return cells.some(c => recordsAt(c.personId, c.date).some(r => r.kind === 'request') || leaveInputsAt(c.personId, c.date).some(row => row.lw))
+}
 
 const PORTIONS: { portion: Portion; label: string; testid: string }[] = [
   { portion: 'full', label: 'Whole day', testid: 'sel-portion-full' },
@@ -182,7 +190,9 @@ export function SelectSheet({
   const [oilNote, setOilNote] = useState('')
   const [oilGiven, setOilGiven] = useState('')
   const [oilErr, setOilErr] = useState('')
-  const openOil = () => { setOilPick(portion === 'full' ? '1' : '0.5'); setOilOther(''); setOilErr(''); confirming.current = null; setOilOpen(true) }
+  /* the amount the app picked as Grant OIL opened (G1-1: an auto-filled box is not counted until he changes it) */
+  const [oilAt, setOilAt] = useState<OilPick>('1')
+  const openOil = () => { const at: OilPick = portion === 'full' ? '1' : '0.5'; setOilPick(at); setOilAt(at); setOilOther(''); setOilErr(''); confirming.current = null; setOilOpen(true) }
   const giveOil = () => {
     const raw = oilAmountText(oilPick, oilOther), n = raw.trim() ? oilNumber(raw) : 1
     if (!Number.isFinite(n)) { setOilErr('Type how many days'); return }
@@ -226,6 +236,8 @@ export function SelectSheet({
   /* a request's Document and Remarks (M3 5.9, 5.10): written with the fill, where the drag holds ONE person — across
      several, each man's paper is his own (the agent's reading, M3 §7 point 2) */
   const [words, setWords] = useState<ReqDraft>(() => ({ ...emptyDraft(), remarks: prefill }))
+  /* G1-1 — the words and the two posting dates as the window opened, read once from the values they were seeded with */
+  const [opened] = useState(() => ({ words, poDate, piDate }))
   /* a tap on a grid day closes it — keeping the typed words, as ✕ and Escape do (`closeKeeping`, below) */
   useCloseOnCellClick(() => closeKeeping())
 
@@ -426,9 +438,25 @@ export function SelectSheet({
   }, [posting])
   const poForm = usePostingFocus(posting)
 
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF THIS WINDOW (his D3349; D3364 Q-A "a Leave War sheet that loses its words", Q-B one
+     control one box, a pick too, Q-B2 a file picked always asks, Q-G what is kept is not lost; the survey docs/superpowers/
+     briefs/2026-12-08-msq-guard-g1-1-lw-sheets-survey.md row 2). A door closes it by `closeKeeping`, which keeps one man's
+     typed words on the bids and the war's leave of his days — so the words count only where they have nowhere to go (his
+     days empty); the Duration, Grant OIL's reason, giver and amount (the pick and its "other" box one box, against the
+     amount the app picked as it opened), Post out's outcome and date and Post in's date always go. No record: it acts on
+     the cells dragged. */
+  const lostWords = nPeople === 1 && !wordsKeptOn(sel.cells) ? words : opened.words
+  const count: FormCount = {
+    boxes: changedBoxes(
+      [lostWords.remarks, lostWords.till, lostWords.docIds, portion, oilNote, oilGiven, [oilPick, oilOther], poOutcome, poDate, piDate],
+      [opened.words.remarks, opened.words.till, opened.words.docIds, 'full', '', '', [oilAt, ''], 'overseas', opened.poDate, opened.piDate],
+    ),
+    ...(lostWords.docIds.length ? { always: true } : {}),
+  }
+
   return (
     /* its spoken name follows what it is — "Post out" / "Post in" while a posting (chat 197, the fresh Opus read's 4) */
-    <Sheet testid="select-sheet" label={posting ?? 'Selected days'} onClose={closeKeeping} modal={false}>
+    <Sheet testid="select-sheet" label={posting ?? 'Selected days'} onClose={closeKeeping} modal={false} count={count}>
       <div className="bidsheet-hd">
         <span className="who" data-testid="sel-who">{who}</span>
         {posting ? <PostAct act={posting} testid="sel-po-title" />
