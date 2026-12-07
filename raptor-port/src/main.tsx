@@ -38,11 +38,17 @@ async function boot(): Promise<void> {
      player's sign-in answer (T2) never waits on the download; in every other build this line is dropped whole, the
      library with it (powerapps/sdk.ts) */
   if (import.meta.env.MODE === 'powerapps') void loadPowerAppsApp()
-  /* (T2: and asks it at once who is signed in, so the answer is on its way while storage boots — powerapps/signin.ts,
-     reached through paboot.ts by a dynamic import, so no other build carries it) */
-  if (import.meta.env.MODE === 'powerapps') (await import('./powerapps/paboot')).primePaAnswer()
-  /* and counts whatever the player's content rules refuse, by kind, for the trial walk (powerapps/refusals.ts) */
+  /* and counts whatever the player's content rules refuse, by kind, for the trial walk (powerapps/refusals.ts) — before
+     anything else is fetched, so a refusal of the sign-in's own file is counted too (T2's code read, 7 Dec 26: Fable F5) */
   if (import.meta.env.MODE === 'powerapps') installRefusalCount()
+  /* (T2: and asks it at once who is signed in, so the answer is on its way while storage boots — powerapps/signin.ts,
+     reached through paboot.ts by a dynamic import, so no other build carries it. Not awaited here: the storage boot goes
+     on while the file comes, and the wait below holds the first paint (T2's code read, 7 Dec 26: Opus F3, Astra A1).
+     A failed download rejects there and ends the boot on its failure page, with Retry, as any start-up file's does.) */
+  const paBoot = import.meta.env.MODE === 'powerapps'
+    ? import('./powerapps/paboot').then(m => { m.primePaAnswer(); return m })
+    : null
+  paBoot?.catch(() => {})
   setToast(toast)
   HOOKS.toastBatch = toastBatch   // one press, one message — where one press says two true notes ([AMEND-SMALL-SEEN] 1; engine/hooks.ts lists them)
   const { postman } = await bootApp(chooseBackend(), bootPolicyFrom(import.meta.env as any))
@@ -81,7 +87,7 @@ async function boot(): Promise<void> {
   /* THE POWER APPS BUILD WAITS FOR MICROSOFT'S ANSWER BEFORE THE FIRST PAINT ([M365-HOSTING-TRIAL], the plan's T2): the
      app is otherwise ready, so the ten seconds start now and are Microsoft's alone; meanwhile the start-up claw stays,
      nothing added (his D3381). It always settles — signed in, "not on the list" or "hasn't answered" — never throws. */
-  if (import.meta.env.MODE === 'powerapps') await (await import('./powerapps/paboot')).startPaSignIn()
+  if (paBoot) await (await paBoot).startPaSignIn()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <App />

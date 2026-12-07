@@ -4,8 +4,9 @@
 
    The build reads the test tenant's id and the two accounts' object ids from the private file (`.env.powerapps.local`,
    ignored by git) and writes only two one-way digests into the bundle; the running app digests the pair the player
-   hands it and compares. This module is pure — no React, no store, no browser beyond `crypto.subtle` — and the ONE
-   place the canonical string is made, used by the build (node:crypto) and by the app (the browser's digest) alike.
+   hands it and compares. This module is pure — no React, no store, no browser beyond `crypto.subtle`; the canonical
+   string itself is made in ONE place, identity-key.ts, used by the build (node:crypto) and by the app (re-exported
+   here, for the browser's digest) alike.
 
    WHAT THIS PROTECTS, AND WHAT IT DOES NOT (the design §2, to be said in these words):
    - It protects two things only: the public bundle does not state the test tenant's id or the two accounts' ids; and a
@@ -24,21 +25,9 @@
 
    Only the pair is ever used: a name or an address the player also sends is never read here, nor anywhere else. */
 
-const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
-
-/* one id: trimmed, lower-cased, any surrounding braces removed; a plain GUID or nothing */
-function cleanId(v: unknown): string | null {
-  if (typeof v !== 'string') return null
-  const s = v.trim().toLowerCase().replace(/^\{(.*)\}$/, '$1').trim()
-  return GUID.test(s) ? s : null
-}
-
-/** The one canonical string for a (tenant, object) pair, or null when either is not a GUID. */
-export function identityKey(tenantId: unknown, objectId: unknown): string | null {
-  const t = cleanId(tenantId), o = cleanId(objectId)
-  if (!t || !o) return null
-  return `talon-hosting-trial/v1|${t}|${o}`
-}
+/* the canonical string lives in identity-key.ts, the one file the build may reach (its config is type-checked without
+   this file's `import.meta.env` and build constant) */
+export { identityKey } from './identity-key'
 
 /** SHA-256 of the text, lower-case hex — by the browser's own digest. Throws where the browser has none. */
 export async function digestHex(text: string): Promise<string> {

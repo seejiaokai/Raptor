@@ -66,6 +66,7 @@ export function paState(): PaState { return state }
 export function resetPaSignInForTests(): void {
   if (clock) clearTimeout(clock)
   clock = null; state = 'idle'; attempt = 0; primed = null; settled = []; ask = askPlayer
+  reloadPage = () => { window.location.reload() }
 }
 
 /* a promise the caller may drop: a rejection is never an unhandled one */
@@ -148,8 +149,17 @@ export function startPaSignIn(): Promise<void> {
   return done
 }
 
+/* the reload the fallback's Retry makes (below); a seam, as the logout's is, so the tests count it */
+let reloadPage: () => void = () => { window.location.reload() }
+/** replace the fallback's reload (tests); null puts the browser's back */
+export function setPaReloadSeam(fn: (() => void) | null): void { reloadPage = fn ?? (() => { window.location.reload() }) }
+
 /** The sign-in Retry (the "Microsoft hasn't answered yet" page): asks again, with a fresh clock. */
 export function retryPaSignIn(): void {
+  /* the same page also stands for a session lost by a route nobody foresaw (the design §1: "a page with a way forward"):
+     there nothing is waiting to be asked again, and the library keeps its first answer for the life of the page, so the
+     way forward is a fresh page, which asks Microsoft from the start (T2's code read, 7 Dec 26: Opus F1, Fable F1) */
+  if (state === 'in' || state === 'idle') { reloadPage(); return }
   if (state !== 'noanswer') return
   attempt += 1
   state = 'waiting'

@@ -12,9 +12,10 @@
    Wired in vite.config.ts for `--mode powerapps` alone; the normal build never runs it (`npm run check:powerapps-build`
    proves that build unchanged and this one free of inline scripts). */
 import { createHash } from 'node:crypto'
-import { resolve } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { loadEnv, type Plugin } from 'vite'
-import { identityKey } from './identity'
+import { identityKey } from './identity-key'
 
 /* THE TWO TEST ACCOUNTS, AS ONE-WAY DIGESTS ([M365-HOSTING-TRIAL], the plan's T2; his D3365; the design §2). The private
    file (`.env.powerapps.local`, ignored by git — its shape in `.env.powerapps.example`) names the test tenant and the two
@@ -23,13 +24,31 @@ import { identityKey } from './identity'
    never leave this function: nothing logged but a count, nothing thrown, nothing written. An id missing or not a GUID
    leaves its digest '' (matches nobody), so a build with no private file — GitHub's run, the check script — still
    succeeds and lets nobody in. Read with the `PA_` prefix for this hook alone: what the client may see is still governed
-   by `envPrefix`, which stays `VITE_` — and no name in the private file may start with `VITE_` (private-files.test.ts). */
+   by `envPrefix`, which stays `VITE_` — and no name in the private file may start with `VITE_` (the build refuses one:
+   privateFileRefusal below; private-files.test.ts holds the committed example to the same). */
 export function trialDigestsFrom(env: Record<string, string | undefined>): { admin: string; member: string } {
   const dig = (o: string | undefined) => {
     const k = identityKey(env.PA_TENANT_ID, o)
     return k ? createHash('sha256').update(k).digest('hex') : ''
   }
-  return { admin: dig(env.PA_ADMIN_OBJECT_ID), member: dig(env.PA_MEMBER_OBJECT_ID) }
+  const d = { admin: dig(env.PA_ADMIN_OBJECT_ID), member: dig(env.PA_MEMBER_OBJECT_ID) }
+  /* one account on both lines would open the member's Microsoft account as Saber, the master admin (the admin digest is
+     matched first) — refused, naming no value (T2's code read, 7 Dec 26: Fable F3) */
+  if (d.admin && d.admin === d.member) throw new Error('the private file gives the admin and the member the same account — fix .env.powerapps.local')
+  return d
+}
+
+/* Vite publishes every VITE_ setting it loads into the bundle, and in this mode it loads the private file — so a VITE_
+   name there would put its value in the public app (T2's code read, 7 Dec 26: the security reader's LOW-2). The reason
+   to refuse the build, naming the setting and never its value; null when the file is clean or absent. */
+export function privateFileRefusal(dir: string): string | null {
+  const f = join(dir, '.env.powerapps.local')
+  if (!existsSync(f)) return null
+  for (const line of readFileSync(f, 'utf8').split(/\r?\n/)) {
+    const m = /^\s*(?:export\s+)?(VITE_[A-Za-z0-9_]*)\s*=/.exec(line)
+    if (m) return `the private file names a VITE_ setting, which would be published in the app: ${m[1]} — rename it`
+  }
+  return null
 }
 
 /* a classic script written inside the page: the bare tag, no attribute at all — a `<script type="module" src=…>` the
@@ -61,6 +80,8 @@ export function powerAppsPage(): Plugin {
     config(c, { mode }) {
       const root = resolve(c.root ?? process.cwd())
       const dir = c.envDir ? resolve(root, c.envDir) : root
+      const refusal = privateFileRefusal(dir)
+      if (refusal) throw new Error(refusal)
       const d = trialDigestsFrom(loadEnv(mode, dir, 'PA_'))
       console.log(`trial accounts set: ${(d.admin ? 1 : 0) + (d.member ? 1 : 0)} of 2`)
       return { define: { __TALON_PA_TRIAL__: JSON.stringify(d) } }

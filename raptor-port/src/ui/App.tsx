@@ -9,6 +9,7 @@ import { Login } from './Login'
 /* the Power Apps build's screen for "nobody signed in" (powerapps/PaGate.tsx), handed over by powerapps/paboot.ts before
    the first paint — never imported here, so every other build stays as it was (the hosting trial's T2) */
 let noSessionScreen: (() => React.JSX.Element) | null = null
+// eslint-disable-next-line react-doctor/only-export-components -- the Power Apps build hands App its gate through this, never by an import here: a plain import of the sign-in from App was measured (7 Dec 26) to lay the normal build out in another order
 export function setNoSessionScreen(c: (() => React.JSX.Element) | null): void { noSessionScreen = c }
 import { AccessScreen } from './AccessScreen'
 import { Shell } from './Shell'

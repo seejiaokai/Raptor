@@ -1,0 +1,112 @@
+// @vitest-environment jsdom
+// @vitest-environment-options { "url": "http://localhost:5173/" }
+/* T2's code reads, 7 Dec 26 (chat 309) — each finding a reader proved, held here by a test that failed before its fix
+   ([M365-HOSTING-TRIAL], the plan's T2; the design §1, §2, §7; his D3365). The readers: a fresh Opus, a fresh Fable, the
+   security reader (D1411) and Astra (stopped by its service; its claims read from its log). Made-up all-zero ids only. */
+import { createHash, webcrypto } from 'node:crypto'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import * as accounts from '../state/accounts'
+import * as store from '../state/store'
+import * as auth from '../state/auth'
+import { identityKey, setTrialDigestsSeam } from './identity'
+import { paState, primePaAnswer, resetPaSignInForTests, setAskSeam, setPaReloadSeam, startPaSignIn } from './signin'
+import { PaGate } from './PaGate'
+import { privateFileRefusal, trialDigestsFrom } from './vite-plugin'
+import { installProbeBridge } from '../probe-bridge'
+
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+const T = '00000000-0000-4000-8000-000000000001'
+const ADMIN = '00000000-0000-4000-8000-000000000003'
+const MEMBER = '00000000-0000-4000-8000-000000000004'
+const hex = (t: string, o: string) => createHash('sha256').update(identityKey(t, o)!).digest('hex')
+const DIGESTS = { admin: hex(T, ADMIN), member: hex(T, MEMBER) }
+const acct = (id: string) => accounts.ACCOUNTS_LIST.find(a => a.id === id)!
+let saved: any[]
+let asks = 0
+
+beforeEach(() => {
+  vi.stubGlobal('crypto', webcrypto)
+  resetPaSignInForTests()
+  setTrialDigestsSeam(() => DIGESTS)
+  store.resetSession(null)
+  saved = accounts.ACCOUNTS_LIST.map(a => ({ ...a }))
+  asks = 0
+})
+afterEach(() => {
+  accounts.ACCOUNTS_LIST.splice(0, accounts.ACCOUNTS_LIST.length, ...saved)
+  resetPaSignInForTests(); setTrialDigestsSeam(null); setPaReloadSeam(null); store.resetSession(null)
+  vi.unstubAllGlobals(); vi.unstubAllEnvs()
+})
+async function signInAs(objectId: string) {
+  setAskSeam(() => { asks++; return Promise.resolve({ user: { tenantId: T, objectId } }) })
+  primePaAnswer()
+  await startPaSignIn()
+}
+
+describe('the gate’s fallback page has a working way forward (Opus F1, Fable F1; the design §1)', () => {
+  it('signed in, the session then lost by a route nobody foresaw: Retry reloads the app, which asks Microsoft afresh', async () => {
+    let reloads = 0
+    setPaReloadSeam(() => { reloads++ })
+    await signInAs(ADMIN)
+    expect(paState()).toBe('in')
+    store.resetSession(null)
+    const h = document.createElement('div'); document.body.appendChild(h)
+    const r = createRoot(h)
+    await act(async () => { r.render(<PaGate />) })
+    const b = h.querySelector('#paRetry') as HTMLButtonElement
+    expect(b.disabled).toBe(false)
+    await act(async () => { b.click() })
+    expect(reloads).toBe(1)
+    await act(async () => { r.unmount() }); h.remove()
+  })
+})
+
+describe('contract (b) holds after sign-in too: an account relinked to another person is never his session (Fable F2)', () => {
+  it('in the Power Apps build the member account relinked while he is in the app → off, as at sign-in', async () => {
+    vi.stubEnv('MODE', 'powerapps')
+    await signInAs(MEMBER)
+    expect(auth.SESSION).toMatchObject({ user: 'acus', pid: 'bane' })
+    acct('acus').pid = 'stiff'
+    expect(accounts.sessionNow()).toMatchObject({ role: 'off', pid: null })
+  })
+  it('in every other build the relink still makes the session again for the account’s person, as today', async () => {
+    await signInAs(MEMBER)
+    acct('acus').pid = 'stiff'
+    expect(accounts.sessionNow()).toMatchObject({ pid: 'stiff' })
+  })
+})
+
+describe('the private file (Fable F3, the security reader’s LOW-2)', () => {
+  it('the same object id on both lines is refused: the member’s Microsoft account would open as Saber', () => {
+    expect(() => trialDigestsFrom({ PA_TENANT_ID: T, PA_ADMIN_OBJECT_ID: ADMIN, PA_MEMBER_OBJECT_ID: ADMIN.toUpperCase() })).toThrow(/same/)
+    /* two empty ones (no file) are not the same account */
+    expect(trialDigestsFrom({})).toEqual({ admin: '', member: '' })
+  })
+  it('a VITE_ name in the private file is refused — Vite would publish its value — naming it, never its value', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'pa-env-'))
+    try {
+      writeFileSync(join(dir, '.env.powerapps.local'), `PA_TENANT_ID=${T}\nVITE_PA_NOTE=99999999-2222-4333-8444-555555555555\n`)
+      const why = privateFileRefusal(dir)
+      expect(why).toMatch(/VITE_PA_NOTE/)
+      expect(why).not.toMatch(/99999999/)
+      writeFileSync(join(dir, '.env.powerapps.local'), `PA_TENANT_ID=${T}\n# VITE_ in a comment is fine\n`)
+      expect(privateFileRefusal(dir)).toBeNull()
+      rmSync(join(dir, '.env.powerapps.local'))
+      expect(privateFileRefusal(dir), 'no private file at all').toBeNull()
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  })
+})
+
+describe('the probe bridge never in the Power Apps build, by its own guard as well as its caller’s (security LOW-1, Fable F4)', () => {
+  it('installs nothing in that build, even on localhost', () => {
+    vi.stubEnv('MODE', 'powerapps')
+    installProbeBridge()
+    expect((window as any).raptorMe).toBeUndefined()
+    expect((window as any).raptorRole).toBeUndefined()
+  })
+})

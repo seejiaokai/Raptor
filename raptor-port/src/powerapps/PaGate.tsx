@@ -18,6 +18,7 @@ import { useVersion } from '../ui/useStore'
 import { SaveBand, useBandUp } from '../ui/SaveStatus'
 import { paState, retryPaSignIn } from './signin'
 
+// eslint-disable-next-line react-doctor/only-export-components -- the two pages' words he approved (D3383), read by the gate and by its tests, which hold them to those words
 export const PA_WORDS = {
   refused: {
     h: 'This account isn’t on the list',

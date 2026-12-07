@@ -2788,3 +2788,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** every use of the new sign-in sat behind the build's mode test, which the bundler folds to false in the normal build, and the new modules were tree-shaken away as expected. The normal build still changed in 6 files: the static imports in the start-up file and the app frame made the bundler meet several shared modules earlier, so it laid the bundle out in another order (names and positions shifted, no behaviour changed). Only the byte fingerprint against a build made before the change showed it; the unit tests all passed.
 **Suggested improvement:** when code must exist in one build variant only, shared files reach it only by a dynamic import inside the folded branch (one small door module that also registers what the shared file needs through a setter), never by a static import; and the fingerprint check against a before-change build is run after every wiring edit, not only at the end.
 **Principle:** "folded away" is about code, not layout — a static import changes a bundle's module order even when nothing from it survives; prove a variant leaves the other untouched by comparing bytes, and isolate it behind a dynamic import.
+
+### Observation 1253: An opening line's "npm ci" ran through a linked packages folder and half-wiped the main folder's
+
+**Status:** OPEN
+**Date:** 2026-12-07
+**Session context:** chat 309, picking up the hosting trial from chat 307's opening line (numbered past 1252, held on another branch)
+**Skill:** session-handoff
+**Type:** internal
+**Phase/Area:** the opening line it writes for the next chat (its "npm ci in raptor-port" step)
+
+**Issue:** The handoff's opening line said "Then npm ci in raptor-port". In a chat copy on D the packages folder was a link (junction) to the main folder's packages on C, so npm ci began deleting the main folder's installed packages, shared by every chat working there; it stopped part-way on a file a running preview held. About three minutes of broken installs for the other chats until restored with npm install from the main folder's own list.
+**Suggested improvement:** The skill's opening-line template replaces the bare "npm ci" with: "check whether raptor-port/node_modules is a link first ((Get-Item ...).LinkType); if it is, remove only the link (cmd /c rmdir) and then npm ci". Better still, a guard in the push-and-lock hook family that refuses npm ci/install when node_modules is a junction.
+**Principle:** A destructive install or clean step must check whether its target is a link into a shared folder before it runs; a written step that assumes a private folder is a hazard wherever folders are shared by links.

@@ -157,6 +157,12 @@ try {
     // (its script only: the shared stylesheet may still name the card's id, styling nothing in this build)
     const card = anyFileHas(pa, 'loginForm').filter(f => f.endsWith('.js'))
     if (card.length) failures.push(`the Power Apps build carries the sign-in card: ${card.join(', ')}`)
+    /* nor the probe bridge, which can set who is signed in — its globals' names survive the minifier (T2's code read,
+       7 Dec 26: the security reader's LOW-1, Fable F4) */
+    for (const name of ['raptorRole', 'raptorMe', 'lwSetViewer']) {
+      const hits = anyFileHas(pa, name).filter(f => f.endsWith('.js'))
+      if (hits.length) failures.push(`the Power Apps build carries the probe bridge (${name}): ${hits.join(', ')}`)
+    }
     mkdirSync(emptyEnvDir, { recursive: true })
     const paBare = await build('powerapps-no-private-file', { mode: 'powerapps', empty: true })
     if (paBare) {
@@ -164,6 +170,13 @@ try {
          7 Dec 26 — so the proof is that neither planted digest is there; that an empty digest matches nobody is
          identity.test.ts's) */
       for (const [who, hex] of Object.entries(dg)) if (anyFileHas(paBare, hex).length) failures.push(`a Power Apps build with no private file carries the ${who} digest`)
+      /* and no digest at all — not only not the planted two: any 64-hex value in its scripts is one that should not be
+         there (T2's code read, 7 Dec 26: Astra's A2) */
+      const digestLike = /(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])/
+      const stray = []
+      const walk = d => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (p.endsWith('.js') && digestLike.test(readFileSync(p, 'utf8'))) stray.push(relative(paBare, p).replace(/\\/g, '/')) } }
+      walk(paBare)
+      if (stray.length) failures.push(`a Power Apps build with no private file carries a digest-shaped value: ${stray.join(', ')}`)
     }
     if (baselineAt) sameFiles('the normal build against the baseline', JSON.parse(readFileSync(baselineAt, 'utf8')), fDef)
     console.log(`normal build: ${Object.keys(fDef).length} files; Power Apps build: ${Object.keys(fingerprint(pa)).length} files, the library in ${libInPa.join(', ') || 'none'}`)
