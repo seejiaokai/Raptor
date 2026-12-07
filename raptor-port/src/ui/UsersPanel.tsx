@@ -34,7 +34,7 @@ import {
   accountOfPid, linkablePeople, addAccount, updateAccount, waitingHere, unseenRequests,
   approveRequest, approveRequestNew, addPersonAndAccount, declineRequest, saveAccess,
   requestSummary, accessAlert, markRequestsSeen, MAX_SIGNIN, isAdminAccount, signedInAccount, levelIn, sessionLapsed, sessionNow, mayGivePlanNow,
-  type Account, type AccountRole, type AccessRequest, type AccessSave, type AccessLine,
+  REQ_PFX, type Account, type AccountRole, type AccessRequest, type AccessSave, type AccessLine,
 } from '../state/accounts'
 import { RoleBox, RoleNote, SignInNote, SquadronLines, RolesFold } from './UserAccess'
 import {
@@ -239,6 +239,17 @@ function giveFrom(r: AccessRequest): { on: GiveOn; typed: GiveTyped; callsign: s
    a typed choice set back to where it opened is no change. It decides nothing about who may give access — that is the
    doors' and state/perms.ts's — so it is no authority read, D200's scan) */
 const GIVE_ROLE0: AccountRole = 'main'
+/* G1-1 — GIVE ACCESS'S BOXES THAT DIFFER FROM HOW IT OPENED, one a control (his D3364 Q-B), by giveDiffers' own readings
+   below: On the roster / New person, the roster pick, the role, the post-in date, and each of the new person's four boxes
+   against the request's own */
+const NP_BOXES = ['cs', 'ini', 'seat', 'cat'] as const
+const npBoxes = (np: NewPerson, was: NewPerson): number => NP_BOXES.filter(k => String(np[k] ?? '') !== String(was[k] ?? '')).length
+function giveBoxes(g: GiveWork): number {
+  const t = g.typed, s = t.set
+  let n = (s.mode && t.mode !== g.on.mode0 ? 1 : 0) + (s.pid && t.pid !== '' ? 1 : 0) + (s.role && t.role !== GIVE_ROLE0 ? 1 : 0) + (s.postIn ? 1 : 0)
+  if (s.np) { const r = JSON.parse(g.on.req) as AccessRequest; n += npBoxes(t.np, { cs: r.cs, ini: r.ini, seat: r.seat, cat: r.cat }) }
+  return n
+}
 function giveDiffers(g: GiveWork): boolean {
   const t = g.typed, s = t.set
   if (s.mode && t.mode !== g.on.mode0) return true
@@ -1123,6 +1134,22 @@ const boxesDiffer = (t: Typed, s: Shown): boolean => (!!t.set.box && t.box.trim(
    - a WHOLE row: what is typed differs from its copy (typedDiffers);
    - a SHORT row: the pick differs from the line he holds now — the very test that marks it "not saved" (shortUnsaved);
    - an ARCHIVED row: its two boxes differ from its copy (boxesDiffer). */
+/* G1-1 — HOW MANY OF THE OPEN ROW'S BOXES DIFFER FROM ITS COPY (his D3349, D3364 Q-B: one control one box, counted while it
+   differs from how the row opened; typed and put back, not counted — ui/guard.ts useGuardCount). The same three readings
+   as rowWork below, box by box: a whole row's sign-in, its role and each other squadron's access line (a line is one
+   control); a short row's pick; an archived row's callsign and its post-in date (a date he picked always counts, as
+   boxesDiffer says) */
+const linesBoxes = (a: Record<string, AccessLine>, b: Record<string, AccessLine>): number =>
+  [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(u => JSON.stringify(a[u] ?? null) !== JSON.stringify(b[u] ?? null)).length
+function rowBoxes(pid: string, on: OpenedOn, t: Typed): number {
+  const kind = kindOf(on)
+  if (kind === 'short') return shortUnsaved(shortHeld(pid, on.unit, t)) ? 1 : 0
+  const s = on.shown
+  if (!s) return 0
+  if (kind === 'arch') return (t.set.box && t.box.trim() !== s.box ? 1 : 0) + (t.set.postIn ? 1 : 0)
+  return (t.set.name && t.name !== s.name ? 1 : 0) + (t.set.role && t.role !== s.role ? 1 : 0)
+    + (t.set.lines ? linesBoxes(t.lines, s.lines) : 0)
+}
 function rowWork(pid: string | null, on: OpenedOn | null, t: Typed | null): 'user' | 'arch' | null {
   if (!pid || !on || !t) return null
   const kind = kindOf(on)
@@ -1140,8 +1167,10 @@ function rowWork(pid: string | null, on: OpenedOn | null, t: Typed | null): 'use
 function useRowReports(pid: string | null, on: OpenedOn | null, t: Typed | null, close: () => void): void {
   const work = rowWork(pid, on, t)
   const open = pid && on ? (kindOf(on) === 'arch' ? 'arch' : 'user') : null
-  useGuardOpen('userrow', open === 'user', close, work === 'user')
-  useGuardOpen('archrow', open === 'arch', close, work === 'arch')
+  /* (G1-1: the boxes changed, and the record the row edits — the man himself) */
+  const count = pid && on && t ? { boxes: rowBoxes(pid, on, t), record: { coll: 'people', id: pid } } : null
+  useGuardOpen('userrow', open === 'user', close, work === 'user', count)
+  useGuardOpen('archrow', open === 'arch', close, work === 'arch', count)
 }
 function PersonEditor(p: {
   pid: string; on: OpenedOn; s: Shown; typed: Typed; onTyped: (t: Typed) => void; onClose: (found?: true) => void; onStale: () => void
@@ -1917,6 +1946,13 @@ function pressPaths(work: OpenWork, setWork: SetOf<OpenWork>, setSeen: SetOf<See
    from equal values). A callsign typed back to empty, a Role put back to Member, is not counted. Folded counts nothing:
    the form's entry goes with it. (A plain function, out of UsersPanel, so the component's own control flow stays small —
    the code check, 26 Nov 26.) */
+/* G1-1 — "ADD A PERSON"'S BOXES THAT DIFFER FROM A FRESH FORM, one a control (his D3364 Q-B), by addFormDiffers' readings
+   below: the sign-in, each of the person's four boxes, the role, the post-in date */
+function addBoxes(a: AddWork | null): number {
+  if (!a) return 0
+  const t = a.typed, s = t.set
+  return (s.name && t.name !== '' ? 1 : 0) + (s.np ? npBoxes(t.np, BLANK) : 0) + (s.role && t.role !== 'main' ? 1 : 0) + (s.postIn ? 1 : 0)
+}
 function addFormDiffers(a: AddWork | null): boolean {
   if (!a) return false
   const t = a.typed, s = t.set
@@ -2420,7 +2456,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   const shutAdd = () => { setWork(w => (w.add ? { ...w, add: null } : w)); addShutting.current = true }
   /* the form's report to the guard — counted while addFormDiffers (above); while the form is open, changed or not, shutAdd
      is its close (step KR-1b — the KR plan §3's table, §10: silent, writing nothing, as its Cancel) */
-  useGuardOpen('addperson', adding, shutAdd, adding && addFormDiffers(work.add))
+  useGuardOpen('addperson', adding, shutAdd, adding && addFormDiffers(work.add), adding ? { boxes: addBoxes(work.add) } : null)
   useEffect(() => {
     /* only while it is on his screen (Users chosen), as the opened row's Escape; an open Filter panel answers first */
     if (!adding || !p.shown) return
@@ -2593,7 +2629,8 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   /* …AND GIVE ACCESS'S (ui/guard.ts's `giveaccess` row — D2598): counted while the form the page holds has a change
      (giveDiffers); the page drops a form whose request is gone in the same draw, before this is reported. While it is
      open, changed or not, closeGive called with no argument is its close (step KR-1b: silent, writing nothing) */
-  useGuardOpen('giveaccess', !!work.give, () => closeGive(), !!work.give && giveDiffers(work.give))
+  useGuardOpen('giveaccess', !!work.give, () => closeGive(), !!work.give && giveDiffers(work.give),
+    work.give ? { boxes: giveBoxes(work.give), record: { coll: 'settings', id: REQ_PFX + work.give.id } } : null)
   /* (opening a row also holds how it is judged at this press — the page's squadron, short or whole, his home, archived or
      not, the squadron in view and the copy of all it shows: OpenedOn — the page around it: a row pressed is on the page,
      wherever Users is on his screen — and what will be typed in it, started from the copy) */

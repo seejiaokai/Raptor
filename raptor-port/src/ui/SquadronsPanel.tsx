@@ -29,6 +29,7 @@ import { actorIsMaster } from './useraccess-model'
 import { squadronRows, placeRows, tzChoices, firstAdminChoices, newSqnNote, NUM_EXAMPLE, NEW_PLACE } from './squadrons-model'
 import { useVersion } from './useStore'
 import { useGuardSection, useGuardOpen } from './guard'
+import { UNIT_PFX, PLACE_PFX } from '../state/units-model'
 
 /* a door's answer said: refused — its words in the warning toast, the form kept; saved — the toast's words if any, then
    `then`. A save the command queued (a commit in flight) is answered when it lands. */
@@ -51,6 +52,10 @@ const firstPlace = (): string => sortedPlaces()[0]?.id ?? NEW_PLACE
 /* a new place's time zone starts on the first place's — the zone the squadrons here already share */
 const startTz = (): string => placeById(firstPlace())?.tz ?? 'Australia/Perth'
 const pickOf = (p: PlacePick): string | NewPlace => (p.place === NEW_PLACE ? { name: p.name, tz: p.tz } : p.place)
+/* G1-1 — THE BOXES A PLACE PICK HOLDS THAT DIFFER FROM HOW IT OPENED (his D3364 Q-B: one control one box, counted while it
+   differs; ui/guard.ts useGuardCount): the Place list, and with "+ New place…" picked its name and time zone */
+const pickBoxes = (p: PlacePick, p0: PlacePick): number =>
+  (p.place !== p0.place ? 1 : 0) + (p.place === NEW_PLACE ? (p.name !== p0.name ? 1 : 0) + (p.tz !== p0.tz ? 1 : 0) : 0)
 
 function NewPlaceFields(p: { nameId: string; tzId: string; pick: PlacePick; onChange: (x: PlacePick) => void }) {
   return (
@@ -75,7 +80,8 @@ function MoveEditor(p: { unit: string; onClose: () => void }) {
   const [pick, setPick] = useState<PlacePick>(pick0)
   /* counted for the guard once anything differs from how the row opened (D2598, §3.2 (h); ui/guard.ts); its Cancel handed
      over while it is open, changed or not, for a door to close it by (step KR — D2825, 205's answer) */
-  useGuardOpen('sqnmove', true, p.onClose, JSON.stringify(pick) !== JSON.stringify(pick0))
+  useGuardOpen('sqnmove', true, p.onClose, JSON.stringify(pick) !== JSON.stringify(pick0),
+    { boxes: pickBoxes(pick, pick0), record: { coll: 'settings', id: UNIT_PFX + p.unit } })
   const save = () => run(moveUnit(p.unit, pickOf(pick)), 'Saved', () => p.onClose())
   return (
     <div className="acc-edit" data-moving={p.unit}>
@@ -101,7 +107,8 @@ function NewSquadron(p: { onClose: () => void; onMade: (id: string) => void }) {
   const [admin, setAdmin] = useState('')
   /* counted for the guard once anything is typed or changed in it (D2598; ui/guard.ts); its Cancel handed over while it is
      open (step KR) */
-  useGuardOpen('newsqn', true, p.onClose, num !== '' || admin !== '' || JSON.stringify(pick) !== JSON.stringify(pick0))
+  useGuardOpen('newsqn', true, p.onClose, num !== '' || admin !== '' || JSON.stringify(pick) !== JSON.stringify(pick0),
+    { boxes: (num !== '' ? 1 : 0) + (admin !== '' ? 1 : 0) + pickBoxes(pick, pick0) })
   const admins = firstAdminChoices(todayIso())
   const fa = admin ? accountById(admin) : undefined
   const faCs = fa ? String((PEOPLE as any)[fa.pid]?.cs ?? '') : null
@@ -147,7 +154,8 @@ function PlaceEditor(p: { id: string; onClose: () => void }) {
   const [tz, setTz] = useState(pl?.tz ?? '')
   /* counted for the guard once its name or time zone differs from the place's (D2598, §3.2 (h); ui/guard.ts); its Cancel
      handed over while it is open (step KR) */
-  useGuardOpen('placeedit', true, p.onClose, name !== (pl?.name ?? '') || tz !== (pl?.tz ?? ''))
+  useGuardOpen('placeedit', true, p.onClose, name !== (pl?.name ?? '') || tz !== (pl?.tz ?? ''),
+    { boxes: (name !== (pl?.name ?? '') ? 1 : 0) + (tz !== (pl?.tz ?? '') ? 1 : 0), record: { coll: 'settings', id: PLACE_PFX + p.id } })
   const why = placeChangeProblem(p.id)
   const save = () => {
     if (pl && name === pl.name && tz === pl.tz) return p.onClose()

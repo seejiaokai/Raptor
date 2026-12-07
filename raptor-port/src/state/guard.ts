@@ -107,7 +107,14 @@ export function rawOnPurpose(): void { installed.checker?.raw() }
    the mark, which refuses — and `lwshow` — the marked ones, each closed by its own closer. Never loaded: none open. */
 /* `key` — the sheet's own panel, the same object for as long as that sheet is mounted (step KR: the loop below asks whether
    the sheet it closed has left the list) */
-export type WarSheet = { showOnly: boolean; close: () => void; key?: object }
+/* `count` (G1-1 — his D3349, D3364 Q-A: "a Leave War sheet that loses its words" is a form): how many of the sheet's boxes
+   a door would lose — read when asked, from the sheet's own state; no `count`, nothing it holds is lost (a sheet whose
+   words are kept as it closes, Q-G) */
+export type WarSheet = { showOnly: boolean; close: () => void; key?: object; count?: () => FormCount | null }
+/* HOW MUCH A FORM HOLDS THAT A DOOR WOULD LOSE (G1-1 — ui/guard.ts useGuardCount says what a count is): its boxes filled
+   or changed, `always` for a sheet read in or a file picked, and the record it edits where it has one. Here so the war's
+   list can carry one with no import of a screen */
+export type FormCount = { boxes: number; always?: boolean; record?: { coll: string; id: string } }
 let warSheets: () => readonly WarSheet[] = () => []
 /* (hands back the probe it replaced — a test that plants a sheet puts the war's own probe back after it) */
 export function setWarSheetsProbe(fn: (() => readonly WarSheet[]) | null): () => readonly WarSheet[] {
@@ -120,6 +127,9 @@ const sheetsNow = (): readonly WarSheet[] => { try { return warSheets() } catch 
 export const warSheetOpen = (): boolean => sheetsNow().some(s => !s.showOnly)
 /** a show-only Leave War sheet is open — the `lwshow` row */
 export const warShowOpen = (): boolean => sheetsNow().some(s => s.showOnly)
+/** each open Leave War sheet's count, one entry a sheet that reports one (G1-1) */
+export const warSheetCounts = (): FormCount[] =>
+  sheetsNow().flatMap(s => { try { const c = s.count?.(); return c ? [c] : [] } catch { return [] } })
 /** closes every show-only Leave War sheet by its own closer, the unmarked ones left as they are */
 export function closeWarShown(): void { for (const s of [...sheetsNow()]) if (s.showOnly) s.close() }
 /* EVERY OPEN SHEET OF THE WAR CLOSED, IN A LOOP (step KR — his D2825; the plan docs/superpowers/plans/

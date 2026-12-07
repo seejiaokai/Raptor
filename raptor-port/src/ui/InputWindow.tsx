@@ -42,6 +42,7 @@ import { clickedOutside } from './outside'
 import { useSheetFocus, topSheet, escListTop } from './sheetfocus'
 import { AskCard, useOffCard } from './AskCard'
 import { lastPressed } from './lastpress'
+import { useGuardCount } from './guard'
 import { rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, oilAnswered, oilUnansweredDay, oilSummary, oilDayLabel, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, WIN_FIELDS, draftChanges, fieldSame, fieldPart, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage } from './inputedit'
 import type { Span } from './inputedit'
 
@@ -571,6 +572,15 @@ export function InputEditor() {
     const pplTouched = ppl.length !== had.size || ppl.some(id => !had.has(id))
     return pplTouched || unsavedFields(draft, base.current)
   }
+  /* G1-1 — WHAT A DOOR WOULD LOSE OF IT (his D3349; D3413 141 A: in the Input window one change is enough): one box a field
+     the ✕'s question counts (draftChanges — every window field, an Attach's "To", an Other's "Goes to"; the documents one
+     field, a file picked counted there — his D3364 Q-B2) and one for who it is for; the record its Save would write. Under
+     the row of the shape it is drawn in — the window on the Inputs page, the dialog everywhere else (ui/guard.ts) */
+  const hadPpl = new Set(basePpl.current)
+  const pplNow = open && draft && base.current ? ppl.length !== hadPpl.size || ppl.some(id => !hadPpl.has(id)) : false
+  useGuardCount(win ? 'inputedit' : 'inputdlg', open && draft && base.current
+    ? { boxes: draftChanges(draft, base.current).length + (pplNow ? 1 : 0), ...(!isNew && r?.iid ? { record: { coll: 'inputs', id: String(r.iid) } } : {}) }
+    : null)
   /* THE WINDOW'S ✕ ASKS AS ESCAPE DOES (owner D1622, 3 Nov 26): with anything of his not saved, ✕ puts up the same
      "Close it and lose them?" question — a ✕ is easy to hit by mistake; with nothing typed it closes at once. Cancel keeps
      `close` and asks nothing: it already means "throw this away". Pressed again while the question stands it changes

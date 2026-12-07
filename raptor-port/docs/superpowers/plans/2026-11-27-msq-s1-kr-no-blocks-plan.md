@@ -633,6 +633,17 @@ tab and month setters, the row openers of Users and Squadrons — the weaker gua
   check of the live chats before it is touched (D3352). The table of rows gains two columns — "counted (Q-A)" and "lost
   at a page change" (G1-3). KR-5's removal list is re-read after G1-1, so it takes out no report G1 reads. Tests first:
   each family at 0, 1, 2. **~6–8 h.** Opus builds.
+  **Built so far (chat 314, 8 Dec 26 — `src/ui/msq-guard-count.test.tsx`, red first):** the seam (`ui/guard.ts
+  useGuardCount`, `formCount`, `formsAtRisk`, `countAsks`; the table's `form: { at, page }` column — Q-A's seventeen rows,
+  the Input window `at: 1`; `formCounts` for `lwsheet` and `trk`; `useGuardOpen`'s fifth argument); counts from Admin →
+  Users (whole, short and archived row, Give access, "Add a person"), Admin → Squadrons (three), both settings windows,
+  a holiday, Every Monday, a sheet read in (`always`), Quals' new qualification (one box), the Input window (both
+  shapes); the record each edits in the change stream's own names (`people/<pid>`, `settings/accessreq:…`,
+  `settings/unit:…`, `settings/place:…`, `inputs/<iid>`). **Left:** each Leave War sheet's `count` (the seam is there,
+  `state/guard.ts WarSheet.count` — every sheet of the plan §3's `lwsheet` losses, read the war's rulings first) and the
+  Tracker's "Edit details" count (`tracker/role.js onTrackerFormCount` — its fields in `tracker/app/core.js`); then KR-5's
+  removal list re-read; the inputs day (`inputsday`) left out of the forms — its one lost box, the picker's ticks, never
+  reaches two (Q-J, told), its note boxes saving as left (the builder's reading, to name in G1-2's brief).
 - **G1-2: the question at the squadron doors.** One card, one helper `askDiscard(skip)` (go / stay), at step 3a of the
   pick (bar, ☰), the switch both ways, the bell (a line, the lit bell, the OIL tap, the SANS reminder, a holiday's
   line), the page door that brings his own squadron back, the OIL list's card; the choke point (§16.2). The ☰ menu's

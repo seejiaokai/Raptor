@@ -860,6 +860,15 @@ recommended "stop that Save with the same note"); U6's three questions beside th
 
 ### [MSQ-PICK-GUARD] The guard rail: a squadron pick or a change of view closes what is open, only "Not saved" refusing (his D2403, 24 Nov 26, chat 162; since D2825, 27 Nov 26) — OPEN
 
+**Chat 314 (8 Dec 26) — G1-1, the count, mostly built** (the KR plan §16.3's "Built so far"; `src/ui/msq-guard-count.test.tsx`
+red first): every form but the Leave War's sheets and the Tracker's "Edit details" reports its boxes; nothing on screen
+changes until G1-2. **Found, for his look (not a fault for G1):** the Input window open on the Inputs page FOLLOWS a page
+change — on Admin it comes back as the full-screen dialog over the page names (chat 308's F1b,
+`raptor-port/docs/mock/2026-12-07-g1-round2/` `F1b-inputwindow-follows-to-admin-desktop`); his D1645 already has the
+Input window keep the top bar covered and nothing typed is lost, so G1-3 counts it as a form a page change does not lose;
+whether the floating window should change shape there is put to him with that picture at his look. **D2592's Logout
+question ("Close it and lose them?" first) is not built** — G1-2's, with D3413's 138 A.
+
 **Chats 301 and 302 (6–7 Dec 26):** KR-5 Part A (the unused refusal words out) and KR-6 (D2827 B: "Edit chart layout"
 closes at the view switch on his own squadron too, both ways, a held press let go first — his D3379) built and checked,
 each with its look and three blind reads, none owed. **KR-8, the records (chat 302):** the stale comments the reads

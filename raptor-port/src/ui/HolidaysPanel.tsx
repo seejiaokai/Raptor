@@ -46,7 +46,7 @@ import { DownloadIcon, UploadIcon } from './icons'
 import { RangePicker, type Range } from '../leavewar/ui/RangePicker'
 import { addDays, validIso, weekdayOf } from '../state/flyplan-model'
 import { MONTHS, WD, isoToday, sayDate } from './daysfmt'
-import { useGuardWork } from './guard'
+import { useGuardWork, useGuardCount, type FormCount } from './guard'
 
 type Kind = 'ph' | 'off'
 const KIND_SAID: Record<Kind, string> = { ph: 'public holiday', off: 'Off day' }
@@ -123,6 +123,9 @@ function useOnChange<T>(value: T, reset: () => void) {
   if (seen !== value) { setSeen(value); reset() }
 }
 
+/* G1-1: a sheet read in, not yet added — it always asks (his D3364 Q-B2) */
+const importCount = (read: boolean): FormCount | null => (read ? { boxes: 0, always: true } : null)
+
 export function HolidaysPanel({ year, setYear, onOpen }: {
   year: number
   setYear: (y: number) => void
@@ -135,6 +138,8 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
   /* a sheet read in and not yet added is typed work no frame holds: the guard counts it, and the Calendar stays open for
      it (ui/guard.ts — his D2654 E1) */
   useGuardWork('holimport', !!pv)
+  /* (G1-1: a sheet read in always asks, whatever else is typed — his D3364 Q-B2) */
+  useGuardCount('holimport', importCount(!!pv))
   /* the lines just added by an import, ringed with the app's just-added mark for its six seconds (D850, D860) */
   const [fresh, setFresh] = useState<Set<string>>(() => new Set())
   useEffect(() => {
@@ -313,6 +318,12 @@ export function HolidayForm({ line, year, onClose }: {
      note named the form by it ("cancel the new holiday, or create its leave period" — D2729) until KR-5 took those words
      out; nothing reads it now — kept for G1-1 (KR-5 brief, Part B; ui/guard.ts workSay) */
   useGuardWork('holiday', touched, line ? 'changed' : waiting ? 'noleave' : 'new')
+  /* G1-1 — ITS BOXES THAT DIFFER FROM HOW IT OPENED (his D3364 Q-B: one control one box — the kind, the name, On grid, the
+     dates, however many days they hold; typed and put back, not counted — ui/guard.ts useGuardCount). "Save and add
+     another" opens it afresh, so what it opened with then is its new start */
+  const [base, setBase] = useState(() => ({ kind, name, short, range }))
+  useGuardCount('holiday', { boxes: (kind !== base.kind ? 1 : 0) + (name !== base.name ? 1 : 0) + (short !== base.short ? 1 : 0)
+    + (JSON.stringify(range) !== JSON.stringify(base.range) ? 1 : 0) })
   /* any edit takes the last complaint — and the last "Saved" note — down: they were about what the form held then. And
      it ends a wait: what is saved by itself is only ever what the form held when he pressed Save */
   const edit = () => { setErr(''); setSaved(''); setWaiting(false); setTouched(true) }
@@ -342,6 +353,7 @@ export function HolidayForm({ line, year, onClose }: {
     const next = addDays(d.to, 1)
     setErr(''); setSaved(`Saved: ${name.trim() || holidayWord(kind)}, ${when(d.from, d.to)}.`)
     setName(''); setShort(''); setShortTouched(false); setRange(null); setAnchor(next); setCalKey(k => k + 1); setTouched(false)
+    setBase({ kind, name: '', short: '', range: null })
   }
   /* eslint-enable react-doctor/no-adjust-state-on-prop-change */
   const remove = () => { if (line && !refused(holidayRemove(line))) onClose() }

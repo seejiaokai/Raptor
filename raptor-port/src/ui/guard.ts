@@ -32,7 +32,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 // eslint-disable-next-line react-doctor/no-flush-sync -- a Leave War sheet a door closes must be off the page, its unmount savers run into its own squadron's war, before the next sheet is closed and the war swaps (the plan's §5 6c): committed at once on purpose, and no View Transition runs over a sheet closing
 import { flushSync } from 'react-dom'
-import { setGuardAsk, setGuardClose, setGuardCloseOpen, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, type GuardOpts, type GuardRefusal } from '../state/guard'
+import { setGuardAsk, setGuardClose, setGuardCloseOpen, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, warSheetCounts, type GuardOpts, type GuardRefusal, type FormCount } from '../state/guard'
 import { CURPAGE, SBDAY, OILDAY, ARM, RESTARM, UNPUBARM, SECDEFOFFER, OILBAR, setOilWait } from '../state/view'
 import { LGEDIT, setLgEdit } from '../state/auth'
 import { pageOffered } from '../state/perms'
@@ -48,7 +48,7 @@ import { setInsights, setDaysWin, setInpSet, setSansSet, setInpEdit, setOilList,
 import { setCxt, cancelSortAll } from './board'
 import { notify } from '../state/store'
 import { trackerCover } from '../state/typing-hold'
-import { trackerWindowsOpen, trackerAsking, trackerCloseShown, trackerCloseOpen } from '../tracker/role.js'
+import { trackerWindowsOpen, trackerAsking, trackerCloseShown, trackerCloseOpen, trackerFormCount } from '../tracker/role.js'
 
 /* what a row is: a window that refuses, a row being edited (Admin's — K1b), a change not saved, a window that only
    shows things and closes by itself, or 'no' — a list, a menu, a mode, a window that already closes at the press, in
@@ -130,6 +130,14 @@ export type GuardRow = {
   holds?: () => boolean
   /* a 'no' row only — a mode (§18.1): how closeShown() ends it at a door's last step, a refusal ending nothing */
   end?: () => void
+  /* G1-1's two columns (the KR plan §16.3): COUNTED — a form under his Q-A answer (D3364: every window or row with boxes he
+     fills, the question sheets, the OIL list's picks and Sort all apart), `at` the boxes that ask (2; the Input window 1 —
+     D3413, 141 A); `page` — LOST AT A PAGE CHANGE (G1-3): drawn inside the page being left (Inputs, Quals, Logic, Help and
+     Admin mount only while shown — ui/Shell.tsx) or closed by state/view.ts setPage (both settings windows). A row
+     without `form` is no form: nothing it holds is counted (the plan §3's "Lost" column, Q-G) */
+  form?: { at: 1 | 2; page: boolean }
+  /* a form row whose counts are not its component's report (useGuardCount): the Leave War's sheets and the Tracker's */
+  formCounts?: () => FormCount[]
 }
 
 /* THE TRACKER'S WINDOWS, READ ON ITS BRIDGE (§3.1 "The Tracker's windows", §3.2 (g) — K1c): the Tracker is a third app
@@ -145,6 +153,9 @@ export const trackerWindowUp = (): boolean =>
 const trkShows = (id: string) => (): boolean => trackerWindowsOpen().some(w => w.id === id)
 export const TRACKER_SHOWS = { bubble: trkShows('bubble'), pop: trkShows('pop'), downLog: trkShows('downLog'), failLog: trkShows('failLog') } as const
 const trkClose = (id: keyof typeof TRACKER_SHOWS) => (): void => { trackerCloseShown(id) }
+/* (G1-1: the Tracker's form count, handed across its bridge — one number, its "Edit details"; the war's, one a sheet) */
+const trackerCounts = (): FormCount[] => { const c = trackerFormCount() as FormCount | null; return c ? [c] : [] }
+const warCounts = (): FormCount[] => warSheetCounts()
 
 /* THE CLOSERS A COMPONENT HANDS OVER, for a window whose state is its own (useGuardCloses and useGuardOpen, below) */
 const CLOSERS = new Map<GuardRowId, () => void>()
@@ -164,7 +175,7 @@ const closeInputWindow = shut(() => setInpEdit(null))
 const closeCalendar = shut(() => setDaysWin(null))
 
 const FLOAT_ROW: Record<FloatId, Omit<GuardRow, 'id' | 'where' | 'open'>> = {
-  inputedit: { name: 'the Input window', frame: 'ui/InputWindow.tsx', sel: '[data-testid="win-inputedit"]', counts: 'window', flags: ['INPEDIT'], close: closeInputWindow },
+  inputedit: { name: 'the Input window', frame: 'ui/InputWindow.tsx', sel: '[data-testid="win-inputedit"]', counts: 'window', flags: ['INPEDIT'], close: closeInputWindow, form: { at: 1, page: false } },
   /* a day opened on the Inputs calendar stays a plain 'window' row (§3.2 (a)): it is not of the Calendar family E1 shaped */
   inputsday: { name: 'a day on the Inputs calendar', frame: 'ui/InputsCal.tsx', sel: '[data-testid="win-inputsday"]', counts: 'window', close: handedClose('inputsday'), handed: true },
   sansday: { name: 'a SANS day', frame: 'ui/SansDay.tsx', sel: '[data-testid="win-sansday"]', counts: 'closes', close: () => CLOSERS.get('sansday')?.() },
@@ -175,11 +186,11 @@ const FLOAT_ROW: Record<FloatId, Omit<GuardRow, 'id' | 'where' | 'open'>> = {
      each of those counts by its own row, ahead of it (GUARD_ORDER); Every Monday and a holiday count once something in
      them is pressed or typed, and otherwise go with the Calendar. Counting refused a door until his D2825 (E1's refusal
      set aside); a door's closeOpen now closes them all, what was typed dropped — until G1 asks first (D3349) */
-  inputsset: { name: 'Inputs calendar settings', frame: 'ui/InputsSettings.tsx', sel: '[data-testid="win-inputsset"]', counts: 'closes', flags: ['INPSET'], dirty: () => workOn('inputsset'), close: () => { setInpSet(false); notify() } },
-  sansset: { name: 'SANS calendar settings', frame: 'ui/SansSettings.tsx', sel: '[data-testid="win-sansset"]', counts: 'closes', flags: ['SANSSET'], dirty: () => workOn('sansset'), close: () => { setSansSet(false); notify() } },
+  inputsset: { name: 'Inputs calendar settings', frame: 'ui/InputsSettings.tsx', sel: '[data-testid="win-inputsset"]', counts: 'closes', flags: ['INPSET'], dirty: () => workOn('inputsset'), close: () => { setInpSet(false); notify() }, form: { at: 2, page: true } },
+  sansset: { name: 'SANS calendar settings', frame: 'ui/SansSettings.tsx', sel: '[data-testid="win-sansset"]', counts: 'closes', flags: ['SANSSET'], dirty: () => workOn('sansset'), close: () => { setSansSet(false); notify() }, form: { at: 2, page: true } },
   days: { name: 'the Calendar', frame: 'ui/DaysWindow.tsx', sel: '[data-testid="win-days"]', counts: 'closes', flags: ['DAYSWIN'], holds: () => workOn('holiday') || workOn('everywd') || workOn('holimport'), close: () => { setDaysWin(null); notify() } },
-  everywd: { name: 'Every Monday', frame: 'ui/EveryWeekday.tsx', sel: '[data-testid="win-every"]', counts: 'window', dirty: () => workOn('everywd'), close: closeCalendar },
-  holiday: { name: 'a holiday', frame: 'ui/HolidaysPanel.tsx', sel: '[data-testid="win-holiday"]', counts: 'window', dirty: () => workOn('holiday'), close: closeCalendar },
+  everywd: { name: 'Every Monday', frame: 'ui/EveryWeekday.tsx', sel: '[data-testid="win-every"]', counts: 'window', dirty: () => workOn('everywd'), close: closeCalendar, form: { at: 2, page: false } },
+  holiday: { name: 'a holiday', frame: 'ui/HolidaysPanel.tsx', sel: '[data-testid="win-holiday"]', counts: 'window', dirty: () => workOn('holiday'), close: closeCalendar, form: { at: 2, page: false } },
   oilday: { name: 'the OIL list', frame: 'ui/OilDayList.tsx', sel: '[data-testid="win-oilday"]', counts: 'window', flags: ['OILLIST'], close: shut(() => setOilList(null)) },
   lwday: { name: 'the Leave War\'s day panel', frame: 'leavewar/ui/DayPanel.tsx', sel: '[data-testid="win-lwday"]', counts: 'closes', close: closeDayPanel },
 }
@@ -196,7 +207,7 @@ export const GUARD_ROWS: readonly GuardRow[] = [
   { id: 'avail', name: 'ALL AVAIL', frame: 'ui/AvailWindow.tsx', where: 'any', open: availDrawn, sel: '.availwin', counts: 'closes', flags: ['AVAILWIN'], close: closeAvailWin },
   { id: 'chg', name: 'Changes', frame: 'ui/ChangesWindow.tsx', where: 'any', open: chgDrawn, sel: '.chgwin', counts: 'closes', flags: ['CHGWIN'], close: closeChanges },
   /* (c) the schedule's veiled dialogs — shaded, so only a door reached by the keys meets them */
-  { id: 'inputdlg', name: 'the Input window', frame: 'ui/InputWindow.tsx', where: 'any', open: inputDlgDrawn, sel: '#inpEditPop', counts: 'window', flags: ['INPEDIT'], close: closeInputWindow },
+  { id: 'inputdlg', name: 'the Input window', frame: 'ui/InputWindow.tsx', where: 'any', open: inputDlgDrawn, sel: '#inpEditPop', counts: 'window', flags: ['INPEDIT'], close: closeInputWindow, form: { at: 1, page: false } },
   { id: 'insights', name: 'Insights', frame: 'ui/Modals.tsx', where: 'any', open: insightsDrawn, sel: '#insightModal', counts: 'closes', flags: ['INSIGHTS'], close: () => { setInsights(false); notify() } },
   { id: 'dutytpl', name: 'Duty templates', frame: 'ui/DutyTplModal.tsx', where: 'any', open: dutyTplDrawn, sel: '#tplModal', counts: 'window', flags: ['TPLEDIT'], close: shut(() => setTplEdit(false)) },
   { id: 'wavetpl', name: 'Flying waves', frame: 'ui/WaveTplModal.tsx', where: 'any', open: waveTplDrawn, sel: '#waveTplModal', counts: 'window', flags: ['WAVEEDIT'], close: shut(() => setWaveEdit(false)) },
@@ -219,8 +230,8 @@ export const GUARD_ROWS: readonly GuardRow[] = [
   /* typed work no frame holds (§3.1): a holiday sheet read in and not yet added (the Holidays list's own state, inside
      the Calendar — counted on his E1 answer, a form of the Calendar half done); words in Quals' "Add qualification",
      counted only while the box is drawn — edit mode on — and holds words (D2729 Q2) */
-  { id: 'holimport', name: 'a holiday sheet read in', frame: 'ui/HolidaysPanel.tsx', where: 'any', open: () => workOn('holimport'), sel: '[data-testid="hol-preview"]', counts: 'window', report: true, close: closeCalendar },
-  { id: 'qualsnew', name: 'the new qualification', frame: 'ui/QualsPage.tsx', where: 'quals', open: () => workOn('qualsnew'), sel: '#qNewQual', counts: 'row', report: true, close: handedClose('qualsnew'), handed: true },
+  { id: 'holimport', name: 'a holiday sheet read in', frame: 'ui/HolidaysPanel.tsx', where: 'any', open: () => workOn('holimport'), sel: '[data-testid="hol-preview"]', counts: 'window', report: true, close: closeCalendar, form: { at: 2, page: false } },
+  { id: 'qualsnew', name: 'the new qualification', frame: 'ui/QualsPage.tsx', where: 'quals', open: () => workOn('qualsnew'), sel: '#qNewQual', counts: 'row', report: true, close: handedClose('qualsnew'), handed: true, form: { at: 2, page: true } },
   /* (h) Admin's rows and forms — a component's own state, each its own report, counted once anything differs from how it
      opened (D2595, D2598; a squadron's move and a place being edited by the same rule — §3.2 (h)). The Admin page hides
      the section not shown, so a row counts while another section shows (D2627 A6), and unmounts when its tab is left.
@@ -228,26 +239,26 @@ export const GUARD_ROWS: readonly GuardRow[] = [
      while the row or form is open, changed or not — closeRow() for a man's row and an archived man's, Give access's
      closeGive(), the add form's shutAdd — each called with no argument: it lets go, says nothing, writes nothing (205's
      answer, 27 Nov) */
-  { id: 'userrow', name: 'the open row', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('userrow'), sel: '[data-editing]', counts: 'row', report: true, close: handedClose('userrow'), handed: true },
-  { id: 'archrow', name: 'the open row', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('archrow'), sel: '[data-restoring]', counts: 'row', report: true, close: handedClose('archrow'), handed: true },
-  { id: 'giveaccess', name: 'Give access', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('giveaccess'), sel: '[data-approving]', counts: 'row', report: true, close: handedClose('giveaccess'), handed: true },
+  { id: 'userrow', name: 'the open row', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('userrow'), sel: '[data-editing]', counts: 'row', report: true, close: handedClose('userrow'), handed: true, form: { at: 2, page: true } },
+  { id: 'archrow', name: 'the open row', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('archrow'), sel: '[data-restoring]', counts: 'row', report: true, close: handedClose('archrow'), handed: true, form: { at: 2, page: true } },
+  { id: 'giveaccess', name: 'Give access', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('giveaccess'), sel: '[data-approving]', counts: 'row', report: true, close: handedClose('giveaccess'), handed: true, form: { at: 2, page: true } },
   /* "Add a person" (K2b — §18.3, D2598): the form under the page's top row, counted while it is open and anything in it
      differs from how a fresh form opens; Cancel and Escape empty it as they fold it, so a fold never hides typing */
-  { id: 'addperson', name: 'Add a person', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('addperson'), sel: '#accAddBlock', counts: 'row', report: true, close: handedClose('addperson'), handed: true },
-  { id: 'newsqn', name: 'the new squadron', frame: 'ui/SquadronsPanel.tsx', where: 'admin', open: () => workOn('newsqn'), sel: '[data-new-sqn]', counts: 'row', report: true, close: handedClose('newsqn'), handed: true },
-  { id: 'sqnmove', name: 'the open row', frame: 'ui/SquadronsPanel.tsx', where: 'admin', open: () => workOn('sqnmove'), sel: '[data-moving]', counts: 'row', report: true, close: handedClose('sqnmove'), handed: true },
-  { id: 'placeedit', name: 'the open row', frame: 'ui/SquadronsPanel.tsx', where: 'admin', open: () => workOn('placeedit'), sel: '[data-placing]', counts: 'row', report: true, close: handedClose('placeedit'), handed: true },
+  { id: 'addperson', name: 'Add a person', frame: 'ui/UsersPanel.tsx', where: 'admin', open: () => workOn('addperson'), sel: '#accAddBlock', counts: 'row', report: true, close: handedClose('addperson'), handed: true, form: { at: 2, page: true } },
+  { id: 'newsqn', name: 'the new squadron', frame: 'ui/SquadronsPanel.tsx', where: 'admin', open: () => workOn('newsqn'), sel: '[data-new-sqn]', counts: 'row', report: true, close: handedClose('newsqn'), handed: true, form: { at: 2, page: true } },
+  { id: 'sqnmove', name: 'the open row', frame: 'ui/SquadronsPanel.tsx', where: 'admin', open: () => workOn('sqnmove'), sel: '[data-moving]', counts: 'row', report: true, close: handedClose('sqnmove'), handed: true, form: { at: 2, page: true } },
+  { id: 'placeedit', name: 'the open row', frame: 'ui/SquadronsPanel.tsx', where: 'admin', open: () => workOn('placeedit'), sel: '[data-placing]', counts: 'row', report: true, close: handedClose('placeedit'), handed: true, form: { at: 2, page: true } },
   /* (f) the Leave War: its one list of open sheets, read two ways (his D2740). Two sheets only show things and close by
      themselves — a leave filed on the Inputs page (the sheet that also reads "OIL the app credited") and an OIL award —
      each opened with the `showOnly` mark; every other sheet ("Open for bidding", a person's window and "OIL TRACKER"
      among them) refuses, as before */
-  { id: 'lwsheet', name: 'a Leave War window', frame: 'leavewar/ui/Sheet.tsx', where: 'leavewar', open: warSheetOpen, sel: '.bidsheet', counts: 'window', close: () => { closeWarAll(flushSync) } },
+  { id: 'lwsheet', name: 'a Leave War window', frame: 'leavewar/ui/Sheet.tsx', where: 'leavewar', open: warSheetOpen, sel: '.bidsheet', counts: 'window', close: () => { closeWarAll(flushSync) }, form: { at: 2, page: false }, formCounts: warCounts },
   { id: 'lwshow', name: 'a Leave War window', frame: 'leavewar/ui/Sheet.tsx', where: 'leavewar', open: warShowOpen, sel: '.bidsheet', counts: 'closes', close: closeWarShown },
   /* (g) the Tracker (K1c): its windows that refuse, its unsaved-edits question, and the four that only show things — an
      event's details, the ⓘ bubble (D2597); the marking window (D2654 E2); Down days and Failures, in sight or behind the
      phone's Flow chart tab (D2654 E4). Its modes (Edit chart layout, Details mode, the tools set) are 'no' in its own
      table, never counted here */
-  { id: 'trk', name: 'a Tracker window', frame: 'tracker/App.jsx', where: 'tracker', open: trackerWindowUp, sel: '#page-tracker .modal, #trkFlexWin, #showAllPanel, #lullCal, #lullCopy', counts: 'window', close: () => { trackerCloseOpen() } },
+  { id: 'trk', name: 'a Tracker window', frame: 'tracker/App.jsx', where: 'tracker', open: trackerWindowUp, sel: '#page-tracker .modal, #trkFlexWin, #showAllPanel, #lullCal, #lullCopy', counts: 'window', close: () => { trackerCloseOpen() }, form: { at: 2, page: false }, formCounts: trackerCounts },
   { id: 'trkask', name: 'the Tracker\'s question', frame: 'tracker/TrackerPage.tsx', where: 'any', open: trackerAsking, sel: '#dlgModal', counts: 'window' },
   { id: 'trkinfo', name: 'an event\'s details', frame: 'tracker/app/core.js', where: 'tracker', open: TRACKER_SHOWS.bubble, sel: '#detailBubble[style*="display: block"]', counts: 'closes', close: trkClose('bubble') },
   { id: 'trkpop', name: 'the marking window', frame: 'tracker/components/Pop.jsx', where: 'tracker', open: TRACKER_SHOWS.pop, sel: '#pop', counts: 'closes', close: trkClose('pop') },
@@ -456,9 +467,62 @@ export function useGuardCloses(id: GuardRowId, on: boolean, close: () => void): 
    not (205's answer: an opened row is closed at a door). Since KR-4 no door refuses for it, and `counts` feeds only the
    test set-ups' second check (nothing opens behind a refusal). `counts`, and with it the two hooks above, stay until G1-1
    is built (KR-5 Part B). */
-export function useGuardOpen(id: GuardRowId, open: boolean, close: () => void, counts: boolean = open): void {
+export function useGuardOpen(id: GuardRowId, open: boolean, close: () => void, counts: boolean = open, count?: FormCount | null): void {
   useGuardWork(id, counts)
   useGuardCloses(id, open, close)
+  useGuardCount(id, open ? count ?? null : null)
+}
+
+/* G1-1 — HOW MUCH A FORM HOLDS THAT A DOOR WOULD LOSE (his D3349, 5 Dec 26: "an open form with two or more boxes filled or
+   changed is never lost silently"; the KR plan docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md §16.1, §16.3).
+   Each form hands the guard its own count, from the very state its boxes are drawn from, while it is open — the pattern of
+   useGuardWork above, so its unmount is the leave and no way out can miss it. His answers decide what a count is:
+   - ONE CONTROL IS ONE BOX, however many ticks or dates it holds; a box counts while its value differs from how the form
+     opened — typed words, a pick, a tick; typed and put back as it was, it does not (D3364, Q-B);
+   - A SHEET READ IN OR A FILE PICKED always asks, whatever else is typed — the most work a form can hold (D3364, Q-B2):
+     `always`;
+   - a box that saves itself as it is left, or a window that keeps its words as it closes, is never counted — it is saved,
+     not lost (D3364, Q-G; the plan §3's "Lost" column decides which boxes a door loses);
+   - each form counted on its own, never added up (D3413, 144 A); the Input window asks at ONE change (D3413, 141 A) —
+     the row's `form.at`.
+   Beside the count, THE RECORD THE FORM EDITS (its collection and id) where it has one — read by the Undo's hook (G1-4:
+   does this step take away the record under the form) — and, from the row, the page it is drawn on and whether a page
+   change loses it (G1-3). Nothing reads a count to stop a press yet: the question is G1-2's. */
+export type { FormCount }
+const COUNTS = new Map<GuardRowId, FormCount>()
+/** a form's report: `count` while it is open (null — not open); kept until it changes or the form unmounts */
+export function useGuardCount(id: GuardRowId, count: FormCount | null): void {
+  const key = count ? JSON.stringify(count) : ''
+  useLayoutEffect(() => {
+    if (!key) return
+    const c = JSON.parse(key) as FormCount
+    COUNTS.set(id, c)
+    return () => { if (COUNTS.get(id) === c) COUNTS.delete(id) }
+  }, [id, key])
+}
+/** what the form reporting `id` holds now, or null where none is open */
+export const formCount = (id: GuardRowId): FormCount | null => COUNTS.get(id) ?? null
+/* a form row's counts: one, its component's — but the Leave War's sheets, each one a form of its own (state/guard.ts
+   WarSheet's `count`), and the Tracker's, one number handed across its bridge (tracker/role.js trackerFormCount) */
+const countsOf = (row: GuardRow): FormCount[] => {
+  if (row.formCounts) return row.formCounts()
+  const c = COUNTS.get(row.id)
+  return c ? [c] : []
+}
+/** reached: a count that asks — `always`, or at least the row's `form.at` boxes */
+export const countAsks = (row: GuardRow, c: FormCount): boolean => !!row.form && (!!c.always || c.boxes >= row.form.at)
+export type FormAtRisk = { row: GuardRow; count: FormCount }
+/** every open form whose count asks, in GUARD_ORDER, one entry a form (each Leave War sheet its own); `skip` names the
+ *  rows a door leaves out, `which` the rows its press would lose (G1-3's page door: those a page change loses) */
+export function formsAtRisk(skip: readonly string[] = [], which: (row: GuardRow) => boolean = () => true): FormAtRisk[] {
+  const out: FormAtRisk[] = []
+  for (const id of GUARD_ORDER) {
+    if (skip.includes(id)) continue
+    const row = BY_ID.get(id)!
+    if (!row.form || !which(row)) continue
+    for (const c of countsOf(row)) if (countAsks(row, c)) out.push({ row, count: c })
+  }
+  return out
 }
 
 /* WHAT THE NOTE SAYS (K3 — the plan §4.6; the words table of docs/superpowers/briefs/2026-11-26-msq-s1-k3-brief.md, which

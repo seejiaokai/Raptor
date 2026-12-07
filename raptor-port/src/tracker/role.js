@@ -149,6 +149,17 @@ export function trackerWindowsOpen() {
   if (!windowsFn) return []
   try { const w = windowsFn(); return Array.isArray(w) ? w : [] } catch (_) { return [] }
 }
+/* G1-1 — HOW MUCH THE TRACKER'S "EDIT DETAILS" HOLDS (his D3349, D3364 Q-A: the Tracker's "Edit details" is a form; the
+   KR plan §16.3, "the Tracker one number across its bridge"): `{ boxes, always? }` while it is open — one box each of its
+   fields typed or picked differently from how it opened — or null. The Tracker hands its answer over as it loads; never
+   loaded: null. Read by ui/guard.ts (the `trk` row's count), never by the Tracker itself. */
+let formFn = null
+export function onTrackerFormCount(f) { formFn = typeof f === 'function' ? f : null }
+/** the Tracker's form count now, or null where no form of it is open */
+export function trackerFormCount() {
+  if (!formFn) return null
+  try { const c = formFn(); return c && typeof c.boxes === 'number' ? c : null } catch (_) { return null }
+}
 let askingFn = null
 export function onTrackerAsking(f) { askingFn = typeof f === 'function' ? f : null }
 /** the Tracker's unsaved-edits question is up — asked by a pick or a sign-out, over whatever page he is on */

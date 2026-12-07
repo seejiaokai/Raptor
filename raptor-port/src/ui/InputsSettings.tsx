@@ -28,12 +28,12 @@ import { cutProblem, forgetWin, getCut, openWinFor, saveCut, winStale, winUnit }
 import { membersFileOf, setMembersFile, type SwitchSave } from '../state/memberfile'
 import { CALMONTH } from '../state/view'
 import { CutFields } from './CutFields'
-import { cutDraftOf, cutRuleOf } from './cutdraft'
+import { cutDraftOf, cutRuleOf, cutBoxes } from './cutdraft'
 import { FloatWin } from './FloatWindow'
 import { bringForward, openBeside } from './winorder'
 import { INPSET, setDaysWin, setInpSet } from './pops'
 import { useVersion } from './useStore'
-import { useGuardWork } from './guard'
+import { useGuardWork, useGuardCount } from './guard'
 
 export function InputsSettings({ unit }: { unit?: string } = {}) {
   useVersion()
@@ -61,6 +61,8 @@ function Body({ unit }: { unit: string }) {
   /* ANYTHING CHANGED SINCE IT OPENED: the guard counts the window then; unchanged, it closes by itself at a pick with the
      Calendar (ui/guard.ts — his D2654 E1) */
   useGuardWork('inputsset', JSON.stringify(cut) !== JSON.stringify(cut0) || members !== was)
+  /* (G1-1: the boxes changed — the cut-off's four and the members switch) */
+  useGuardCount('inputsset', { boxes: cutBoxes(cut, cut0) + (members !== was ? 1 : 0) })
 
   const close = () => { setInpSet(false); notify() }
   const save = () => {
