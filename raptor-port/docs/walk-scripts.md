@@ -228,16 +228,22 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   prefix), handed to the script as its picture-folder setting (§1); the shared drivers `lib.mjs` and `trk-lib.mjs`
   have no default folder and stop when `HP_SHOTS` is not set. They stay there until two weeks after the job is
   merged live, then go with the weekly sweep; a chat deleting its copies never deletes them (D3373). The project keeps
-  for good only the few that decided something — a fault, a fix's proof, what he approved: the host copies each into
+  for good only the few that decided something — a fault, a fix's proof, what his look at the built app approved: the
+  host copies each into
   `raptor-port/docs/handpass/kept/<date>-<job>/` and the evidence sheet links that copy. `.gitignore` leaves any
   picture written under `docs/img/handpass/` out, and the document check fails one forced in (`git add -f`): take it
   out before it is pushed — the check's own message says how (a picture committed and taken out again still carries its
   bytes in the history). The drawing check's own folders (`drawcheck`, `drawcheck-records`)
-  are saved as before. A mock-up or drawing for his look, and any picture of the built app put to him to approve, goes
-  under `docs/mock/<date>-<name>/`, never a walk folder — a drawing script that defaults into one is pointed there.
-  A picture re-drawn in an OLD walk's folder (a test or old script that writes there) is not saved either: put it back
-  with `git restore -- <file>` before committing; the document check fails changed content there too. A branch from
-  before this change brings `main` in by a merge, never a rebase, which re-makes its walk commits under the rule.
+  are saved as before. A mock-up or drawing made for his look before a build goes under `docs/mock/<date>-<name>/`,
+  never a walk folder — a drawing script that defaults into one is pointed there.
+  A picture re-drawn in an OLD walk's folder (a test or old script that writes there) is not saved either: copy the new
+  picture to the walk's folder on D first, then put the old one back with
+  `git restore --source=HEAD --staged --worktree -- <file>` (staged or not) before committing; the document check fails
+  changed content there too, but not an old picture moved or put back unchanged. Pushed already: start a new branch
+  from `main`, bring the work across without the commits that carried the picture, and open a new pull request — the
+  old one's copy stays on GitHub until the talon switch. Every open branch brings `main` in, by a merge — never a rebase,
+  which re-makes its walk commits under the rule — before its next walk once this is live: a commit made after the rule
+  reached `main` is under it on any branch; the chat that merges this tells the open chats.
 - **A step leaves on screen what it asserted.** Its picture is taken after the step's function returns: close a dialog
   at the START of the next step, not inside this one, or the picture shows the plain page. Whoever cites a picture
   opens it.
@@ -309,7 +315,7 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
   from the environment only when none is already set (`process.env.HP_SHOTS ||= '<folder>'`, on a line that runs BEFORE
   the shared driver loads — the driver reads it once, at import, and a static `import` is hoisted above the line: load
   it with `await import('./lib.mjs')` afterwards, or set it in a small module imported first, as
-  `scripts/handpass/ab/ab-env.mjs` does — or the pictures go to the driver's default folder in another checkout), and
+  `scripts/handpass/ab/ab-env.mjs` does — or the shared driver stops at import: it has no default folder since his D3374, §5), and
   the evidence sheet writes the re-walk's command out in full, with its `rewalk/` folders, beside the first walk's.
   **Before a re-walk, check the folder line of every helper file it loads:** `grep -n "LW_OUT =\|HP_SHOTS =" <its
   files>` must print nothing but the re-walk's own setter file (its one line naming the `rewalk/` folder) — every other
@@ -471,9 +477,10 @@ and `selftest.mjs`. The worked example is M5a's (`specs/lw-m5a.mjs`). When it is
   (`drawing.record: '<state>'`) with the page at its top (M5a's window stood 136px lower there, and matched in the
   drawing's own scroll).
 - **Run it after every change**, from `raptor-port/`: `npm run build`, then `node scripts/drawcheck/check.mjs
-  scripts/drawcheck/specs/<screen>.mjs --dist dist --out docs/img/handpass/<date>-<screen>/drawcheck/<run>` (a folder
-  named `drawcheck`, which `.gitignore` saves and the talon switch keeps — his D3374; a `<date>-drawcheck-<screen>`
-  folder, as before 7 Dec 26, has its pictures left out) (each run empties
+  scripts/drawcheck/specs/<screen>.mjs --dist dist --out <folder>` — the run whose report goes to him into
+  `docs/img/handpass/<date>-<screen>/drawcheck/<run>` (a folder named `drawcheck`, which `.gitignore` saves and the talon
+  switch keeps), every in-between run into the walk's folder on D (his D3374: only what decides something is saved; a
+  `<date>-drawcheck-<screen>` folder, as before 7 Dec 26, has its pictures left out) (each run empties
   its `--out` folder: give the run whose pictures go to him a folder of its own, §6). Red while any difference is
   unexplained, any state has no drawing record, or any state could not be reached (its `reach` returned why); page
   errors are listed but do not turn it red. Open the pictures before reporting a difference: a part off the screen is

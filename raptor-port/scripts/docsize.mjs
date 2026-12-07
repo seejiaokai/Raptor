@@ -1373,32 +1373,54 @@ function walkPictures() {
     const sets = against.map(a => new Set(z(need('diff', ...target(a), '--name-only', '-z', '--no-renames', '--diff-filter=AMT', '--', WALK_DIR)).filter(isWalkPic)))
     return sets.length ? [...sets[0]].filter(p => sets.every(s => s.has(p))) : []
   }
+  /* whether `rev` (a commit, or ':' for what is staged) carries the rule. Only a .gitignore git says is ABSENT means
+     "no rule"; a read that fails stops the check (Astra's re-read: a failed read passed a picture as "no rule") */
+  const ruledCache = new Map()
+  const ruledAt = rev => {
+    if (!ruledCache.has(rev)) {
+      const present = rev === ':' ? need('ls-files', '--stage', '-z', '--', '.gitignore') : need('ls-tree', '-z', rev, '--', '.gitignore')
+      ruledCache.set(rev, present ? ignoresWalkPics(need('show', `${rev === ':' ? '' : rev}:.gitignore`)) : false)
+    }
+    return ruledCache.get(rev)
+  }
+  /* bytes the base already holds are not new: an old picture moved, or put back after a mistaken delete (Fable's read) */
+  let baseBlobs = null
+  const atBase = id => {
+    if (!BASE) return false
+    baseBlobs ??= new Set(splitLines(need('ls-tree', '-r', BASE, '--', WALK_DIR)).map(l => l.split(/\s+/)[2]).filter(Boolean))
+    return baseBlobs.has(id)
+  }
   try {
+    // the marker line tidied away (it looks like a copy of the any-case line below it) would switch the check off
+    if (BASE && ruledAt(BASE) && !ruledAt(':')) return [`the walk-pictures line left .gitignore — put back exactly: ${WALK_RULE} (his D3374; this check finds the change by it)`]
     const head = need('rev-parse', 'HEAD').trim()
     const bad = new Map() // picture -> where it came in
     if (BASE && BASE !== head) {
-      const ruled = c => ignoresWalkPics(tryGit('show', `${c}:.gitignore`))
-      for (const c of splitLines(need('rev-list', '--full-history', head, `^${BASE}`, '--', WALK_DIR)).filter(Boolean)) {
-        if (!ruled(c)) continue
+      /* a commit made after the rule reached the base's own line is under it even on a branch that never brought `main`
+         in — that branch's guides still say "commit the pictures" (Fable's read: such a walk passed GitHub's run) */
+      const since = ruledAt(BASE) ? Number(splitLines(tryGit('log', '--first-parent', '-m', '--format=%ct', `-S${WALK_RULE}`, BASE, '--', '.gitignore') || '').filter(Boolean).pop() ?? Infinity) : Infinity
+      for (const line of splitLines(need('rev-list', '--full-history', '--timestamp', head, `^${BASE}`, '--', WALK_DIR)).filter(Boolean)) {
+        const [when, c] = line.split(' ')
+        if (!ruledAt(c) && !(Number(when) > since)) continue
         const parents = need('show', '-s', '--format=%P', c).trim().split(/\s+/).filter(Boolean)
         const fresh = parents.length ? newAgainst(parents, p => [p, c])
           : z(need('diff-tree', '-r', '--root', '--name-only', '-z', '--no-renames', '--diff-filter=AMT', c, '--', WALK_DIR)).filter(isWalkPic)
-        for (const p of fresh) if (!bad.has(p)) bad.set(p, `commit ${c.slice(0, 9)}`)
+        for (const p of fresh) if (!bad.has(p) && !atBase(need('rev-parse', `${c}:${p}`).trim())) bad.set(p, `commit ${c.slice(0, 9)}`)
       }
     }
     // staged and not yet committed, read against HEAD and any merge under way, under the STAGED .gitignore
-    if (ignoresWalkPics(tryGit('show', ':.gitignore'))) {
+    if (ruledAt(':')) {
       const mergeFile = need('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD').trim()
       const tips = [head, ...(existsSync(mergeFile) ? splitLines(readFileSync(mergeFile, 'utf8')).map(s => s.trim()).filter(Boolean) : [])]
-      for (const p of newAgainst(tips, t => ['--cached', t])) if (!bad.has(p)) bad.set(p, 'staged')
+      for (const p of newAgainst(tips, t => ['--cached', t])) if (!bad.has(p) && !atBase(need('rev-parse', `:${p}`).trim())) bad.set(p, 'staged')
     }
     if (!bad.size) return []
     const list = [...bad].slice(0, 5).map(([p, w]) => `${p} (${w})`).join(', ')
     return [`${bad.size} walk picture(s) saved into the project after his D3374: ${list}${bad.size > 5 ? ` … and ${bad.size - 5} more` : ''}. ` +
       `A walk's pictures stay in D:/raptor-work/<chat>/walks/; the few that decided something are copied to raptor-port/docs/handpass/kept/<date>-<job>/. ` +
-      `Staged only: a new one comes out with git rm --cached -- <file> (it stays on disk), a re-drawn old one goes back with git restore --staged --worktree -- <file>. ` +
+      `Staged only: a new one comes out with git rm --cached -- <file> (it stays on disk); a re-drawn old one — first copy the new picture to the walk's folder on D — goes back with git restore --source=HEAD --staged --worktree -- <file>. ` +
       `Committed, not pushed: take it out of those commits (git reset --soft to before them, then commit again without it). ` +
-      `Pushed: a new branch from main carrying the work without those commits — raptor-port/docs/walk-scripts.md §5.`]
+      `Pushed: a new branch from main carrying the work without those commits, and a new pull request — raptor-port/docs/walk-scripts.md §5.`]
   } catch (e) {
     return [`the walk-picture check could not finish (${e.message}) — run npm run docsize again; it never passes a change it could not read`]
   }

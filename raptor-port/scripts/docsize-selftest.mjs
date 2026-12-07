@@ -89,7 +89,8 @@ function scenario(name, expectFail, mutate, { mustSay, base: baseOverride } = {}
   const ctx = makeRepo(), dir = ctx.dir, base = ctx.base
   try {
     mutate(ctx)
-    const r = spawnSync(process.execPath, ['raptor-port/scripts/docsize.mjs'], { cwd: dir, encoding: 'utf8', env: { ...process.env, DOCSGUARD_BASE: baseOverride ?? base, DOCSGUARD_ALLOW: '' } })
+    // a base may be named after the repo is built (a function of it): the walk-picture cases measure from a later commit
+    const r = spawnSync(process.execPath, ['raptor-port/scripts/docsize.mjs'], { cwd: dir, encoding: 'utf8', env: { ...process.env, DOCSGUARD_BASE: typeof baseOverride === 'function' ? baseOverride(ctx) : (baseOverride ?? base), DOCSGUARD_ALLOW: '' } })
     const out = r.stdout + r.stderr
     const didFail = r.status !== 0
     const said = !mustSay || out.includes(mustSay)
@@ -1223,6 +1224,21 @@ scenario('an old walk picture re-drawn after the change', true, c => { walkPic(c
 const olderBranch = c => { c.git('switch', '-q', '-c', 'older'); walkPic(c, 'raptor-port/docs/img/handpass/2026-12-01-older/s1.png', { rule: false }); c.git('switch', '-q', 'main'); c.write('.gitignore', PIC_RULE); c.commit('the rule') }
 scenario("an older branch's walk pictures brought in by a merge", false, c => { olderBranch(c); c.git('merge', '-q', '--no-edit', 'older') })
 scenario("the same merge, staged and not yet committed", false, c => { olderBranch(c); c.git('merge', '-q', '--no-commit', '--no-ff', 'older') })
+/* the second round (Fable's read, the two re-reads): a committer time decides a branch that never brought main in; the
+   base's own bytes are not new; the marker line cannot be tidied away */
+const at = (when, fn) => { process.env.GIT_COMMITTER_DATE = when; try { fn() } finally { delete process.env.GIT_COMMITTER_DATE } }
+const tipOf = c => c.git('rev-parse', 'HEAD').trim()
+const ciShape = (c, pictureWhen) => {
+  c.git('switch', '-q', '-c', 'older')
+  c.git('switch', '-q', 'main'); at('2026-12-07T10:00:00', () => { c.write('.gitignore', PIC_RULE); c.commit('the rule') }); c.mainTip = tipOf(c)
+  c.git('switch', '-q', 'older'); at(pictureWhen, () => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-09-older/s1.png', { rule: false }))
+  c.git('switch', '-q', 'main'); at('2026-12-10T10:00:00', () => c.git('merge', '-q', '--no-ff', '--no-edit', 'older'))
+}
+scenario('a branch that never brought main in walks after the rule (GitHub\'s merge run)', true, c => ciShape(c, '2026-12-09T10:00:00'), { mustSay: SAID, base: c => c.mainTip })
+scenario('the same branch, its walk made before the rule', false, c => ciShape(c, '2026-12-06T10:00:00'), { base: c => c.mainTip })
+const oldOnMain = c => { walkPic(c, OLD_PIC, { rule: false }); c.write('.gitignore', PIC_RULE); c.commit('the rule'); c.mainTip = tipOf(c) }
+scenario('an old walk picture moved to another folder (no new bytes)', false, c => { oldOnMain(c); const to = 'raptor-port/docs/img/handpass/2026-10-01-moved/s1.png'; c.git('rm', '-q', '--', OLD_PIC); c.write(to, 'not really a picture'); c.git('add', '-f', '--', to); c.git('commit', '-q', '-m', 'moved') }, { base: c => c.mainTip })
+scenario('the walk-pictures line tidied out of .gitignore', true, c => { oldOnMain(c); c.write('.gitignore', '# walk pictures\n'); c.commit('tidy') }, { mustSay: 'left .gitignore', base: c => c.mainTip })
 scenario('a new picture forced in while making a merge', true, c => { olderBranch(c); c.git('merge', '-q', '--no-commit', '--no-ff', 'older'); c.write('raptor-port/docs/img/handpass/2026-12-07-x/m.png', 'new'); c.git('add', '-f', '--', 'raptor-port/docs/img/handpass/2026-12-07-x/m.png'); c.git('commit', '-q', '--no-edit') }, { mustSay: SAID })
 
 /* THE STOP HOOK (A8) — needs bash; skipped, and said so, where there is none. */

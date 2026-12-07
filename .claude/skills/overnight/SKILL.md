@@ -155,8 +155,9 @@ and checked, so a short night leaves that pull request as its checked jobs.
   in this one checkout; Medium means more walkers or a scenario designer inside a job, not two jobs at once — with a
   complete brief: its branch, its items, its check (the touched tests, and the two that scan source text whenever a
   source file is added or edited — `raptor-port/docs/gates-and-deploy.md`), the helper limit Low or Medium sets, push
-  by explicit refspec, raw captures and dumps kept outside the checkout (the commit holds a short summary and the
-  pictures, its `git show --stat` read before the first push — a pushed blob cannot be taken back), a
+  by explicit refspec, raw captures and dumps kept outside the checkout (the commit holds a short summary and, of a walk's
+  pictures, only the few that decided something, copied to `raptor-port/docs/handpass/kept/<date>-<job>/` — the rest
+  stay in the chat's folder on D, his D3374 — its `git show --stat` read before the first push — a pushed blob cannot be taken back), a
   stop once the job is built so its pull request can open, no edits to `HANDOFF.md`, its own Sonnet walker and fresh, blind Opus reader beside Astra's read (D1770); under Low the read's fixes and the re-walk go back to
   the same helper while its copy is warm (D1104). The helper stops once the job is built, before its walk; the
   coordinator then commits and pushes the block, opens the pull request (D1086), and sends the same helper on to the
