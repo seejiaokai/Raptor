@@ -37,11 +37,13 @@ dist-e2e/
 # talon switch ([GITHUB-SHRINK]). The document check fails a picture forced in with `git add -f`; it finds this change
 # by the first line below, so keep that line as it is.
 raptor-port/docs/img/handpass/**/*.png
-raptor-port/docs/img/handpass/**/*.jpg
-raptor-port/docs/img/handpass/**/*.jpeg
-raptor-port/docs/img/handpass/**/*.webp
-raptor-port/docs/img/handpass/**/*.gif
-raptor-port/docs/img/handpass/**/*.mp4
-raptor-port/docs/img/handpass/**/*.webm
+# the same in any case, for a machine whose git matches names case by case (Linux, Codex — the Opus read, 7 Dec 26)
+raptor-port/docs/img/handpass/**/*.[pP][nN][gG]
+raptor-port/docs/img/handpass/**/*.[jJ][pP][gG]
+raptor-port/docs/img/handpass/**/*.[jJ][pP][eE][gG]
+raptor-port/docs/img/handpass/**/*.[wW][eE][bB][pP]
+raptor-port/docs/img/handpass/**/*.[gG][iI][fF]
+raptor-port/docs/img/handpass/**/*.[mM][pP]4
+raptor-port/docs/img/handpass/**/*.[wW][eE][bB][mM]
 !raptor-port/docs/img/handpass/**/drawcheck/**
 !raptor-port/docs/img/handpass/**/drawcheck-records/**

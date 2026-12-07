@@ -767,8 +767,10 @@ whole) stays. A real copy measured 929 MB against 8.3 GB. The main folder is nev
 of each walk folder the copy's commit holds, by name, so a new folder there is inside the copy. **Since his D3374
 (7 Dec 26) a new walk's pictures are not saved into the project at all:** they go to the chat's folder on D
 (`docs/walk-scripts.md` §5); `.gitignore` leaves any new picture under the pictures folder out (the drawing check's
-folders kept), and the document check fails one forced in with `git add -f` — it counts only a commit whose own
-`.gitignore` carries the rule, so older branches' walks pass. This section is about the OLD pictures, until the talon
+folders kept), and the document check fails one forced in with `git add -f`, or an old tracked one re-drawn, in any
+commit since the base, even one taken out again — it counts only a commit whose own `.gitignore` carries the rule, and
+a merge only what matches none of its parents, so older branches' walks pass when they bring `main` in by a merge
+(never a rebase, which re-makes their commits under the rule). This section is about the OLD pictures, until the talon
 switch takes them out of the history ([GITHUB-SHRINK]). **A picture written into an OLD walk's folder is the trap** (found by all three reads, 22 Nov 26): a new
 one is refused by `git add` aloud, but one written over a picture the commit holds is skipped by `git add -A`, `add .`
 and `commit -a` without a word — so git's `pre-commit` hook (put in place by `install`) stops such a commit and names

@@ -1355,35 +1355,53 @@ if (process.argv.includes('--marks')) {
    (`git add -f`) — the backstop the talon plan's step 0.4 asks for: one walk committed puts the gigabytes back.
    The change dates itself: a commit counts only if its own `.gitignore` carries the walk-pictures line, so a branch's
    commits from before this change (the multi-squadron batch's walks) pass, and a commit made after it — on any branch
-   that has brought it in — does not. The cure is `git rm --cached`, leaving the picture on disk: the fail is measured on
-   what the branch ADDS at its tip, so a picture taken out again passes. */
+   that has brought it in by a merge — does not (a rebase re-makes old commits under the rule, and they then fail).
+   Every commit since the base is read, not only the tip: a picture committed and then taken out again still carries its
+   bytes to GitHub (Astra's read, 7 Dec 26). New CONTENT counts — a new picture, or an old tracked one re-drawn (a tracked
+   file is never hidden by `.gitignore`; Opus's read) — and a merge counts only what matches none of its parents, so a
+   picture an older branch brings in by merge passes, committed or still staged. With no base (no `main` here at all)
+   only what is staged is read; GitHub's run always has one. */
 const WALK_DIR = 'raptor-port/docs/img/handpass/'
-const WALK_RULE ='raptor-port/docs/img/handpass/**/*.png' // the .gitignore line that marks the change
+const WALK_RULE = 'raptor-port/docs/img/handpass/**/*.png' // the .gitignore line that marks the change
 const isWalkPic = p => p.startsWith(WALK_DIR) && /\.(png|jpe?g|webp|gif|mp4|webm)$/i.test(p) && !/\/(drawcheck|drawcheck-records)\//.test(p)
-const unquote = p => p.startsWith('"') && p.endsWith('"') ? p.slice(1, -1).replace(/\\(.)/g, '$1') : p
 const ignoresWalkPics = text => splitLines(text || '').some(l => l.trim() === WALK_RULE)
 function walkPictures() {
-  if (!BASE) return []
-  const lines = s => (s || '').split('\n').map(l => unquote(l.trim())).filter(isWalkPic)
-  // what the branch adds at its tip, and what is staged on top of it
-  const atTip = lines(tryGit('diff', '--name-only', '--no-renames', '--diff-filter=A', BASE, 'HEAD', '--', WALK_DIR))
-  const staged = ignoresWalkPics(readNow('.gitignore')) ? lines(tryGit('diff', '--cached', '--name-only', '--no-renames', '--diff-filter=A', '--', WALK_DIR)) : []
-  if (!atTip.length && !staged.length) return []
-  // the commit that added each picture at the tip, newest first: its own .gitignore decides whether the rule held there
-  const addedBy = new Map()
-  let commit = null
-  for (const l of (tryGit('log', '--no-merges', '--no-renames', '--diff-filter=A', '--name-only', '--format=@@%H', `${BASE}..HEAD`, '--', WALK_DIR) || '').split('\n')) {
-    if (l.startsWith('@@')) { commit = l.slice(2).trim(); continue }
-    const p = unquote(l.trim())
-    if (commit && isWalkPic(p) && !addedBy.has(p)) addedBy.set(p, commit)
+  const need = (...args) => { const out = tryGit(...args); if (out === null) throw new Error(`git ${args.slice(0, 2).join(' ')} failed`); return out }
+  const z = s => s.split('\0').filter(Boolean)
+  /* the walk pictures whose content differs from each of `against` — what matches any one of them is inherited, not new */
+  const newAgainst = (against, target) => {
+    const sets = against.map(a => new Set(z(need('diff', ...target(a), '--name-only', '-z', '--no-renames', '--diff-filter=AMT', '--', WALK_DIR)).filter(isWalkPic)))
+    return sets.length ? [...sets[0]].filter(p => sets.every(s => s.has(p))) : []
   }
-  const ruled = new Map()
-  const underRule = c => { if (!ruled.has(c)) ruled.set(c, ignoresWalkPics(tryGit('show', `${c}:.gitignore`))); return ruled.get(c) }
-  const bad = [...new Set([...atTip.filter(p => addedBy.has(p) && underRule(addedBy.get(p))), ...staged])]
-  if (!bad.length) return []
-  return [`${bad.length} walk picture(s) saved into the project (his D3374): ${bad.slice(0, 5).join(', ')}${bad.length > 5 ? ` … and ${bad.length - 5} more` : ''}. ` +
-    `A walk's pictures stay in D:/raptor-work/<chat>/walks/; the few that decided something are copied to raptor-port/docs/handpass/kept/<date>-<job>/. ` +
-    `Take these out with git rm --cached -- <the files> (they stay on disk) and commit again — raptor-port/docs/walk-scripts.md §5.`]
+  try {
+    const head = need('rev-parse', 'HEAD').trim()
+    const bad = new Map() // picture -> where it came in
+    if (BASE && BASE !== head) {
+      const ruled = c => ignoresWalkPics(tryGit('show', `${c}:.gitignore`))
+      for (const c of splitLines(need('rev-list', '--full-history', head, `^${BASE}`, '--', WALK_DIR)).filter(Boolean)) {
+        if (!ruled(c)) continue
+        const parents = need('show', '-s', '--format=%P', c).trim().split(/\s+/).filter(Boolean)
+        const fresh = parents.length ? newAgainst(parents, p => [p, c])
+          : z(need('diff-tree', '-r', '--root', '--name-only', '-z', '--no-renames', '--diff-filter=AMT', c, '--', WALK_DIR)).filter(isWalkPic)
+        for (const p of fresh) if (!bad.has(p)) bad.set(p, `commit ${c.slice(0, 9)}`)
+      }
+    }
+    // staged and not yet committed, read against HEAD and any merge under way, under the STAGED .gitignore
+    if (ignoresWalkPics(tryGit('show', ':.gitignore'))) {
+      const mergeFile = need('rev-parse', '--path-format=absolute', '--git-path', 'MERGE_HEAD').trim()
+      const tips = [head, ...(existsSync(mergeFile) ? splitLines(readFileSync(mergeFile, 'utf8')).map(s => s.trim()).filter(Boolean) : [])]
+      for (const p of newAgainst(tips, t => ['--cached', t])) if (!bad.has(p)) bad.set(p, 'staged')
+    }
+    if (!bad.size) return []
+    const list = [...bad].slice(0, 5).map(([p, w]) => `${p} (${w})`).join(', ')
+    return [`${bad.size} walk picture(s) saved into the project after his D3374: ${list}${bad.size > 5 ? ` … and ${bad.size - 5} more` : ''}. ` +
+      `A walk's pictures stay in D:/raptor-work/<chat>/walks/; the few that decided something are copied to raptor-port/docs/handpass/kept/<date>-<job>/. ` +
+      `Staged only: a new one comes out with git rm --cached -- <file> (it stays on disk), a re-drawn old one goes back with git restore --staged --worktree -- <file>. ` +
+      `Committed, not pushed: take it out of those commits (git reset --soft to before them, then commit again without it). ` +
+      `Pushed: a new branch from main carrying the work without those commits — raptor-port/docs/walk-scripts.md §5.`]
+  } catch (e) {
+    return [`the walk-picture check could not finish (${e.message}) — run npm run docsize again; it never passes a change it could not read`]
+  }
 }
 
 /* ---------- run ---------- */

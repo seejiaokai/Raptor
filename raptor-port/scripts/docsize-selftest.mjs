@@ -1215,7 +1215,15 @@ scenario('a walk picture saved by a commit from before the change', false, c => 
 scenario('a walk picture left to the ignore rule (git add -A skips it)', false, c => walkPic(c, 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png', { force: false }))
 scenario("the drawing check's record picture", false, c => walkPic(c, 'raptor-port/docs/img/handpass/drawcheck/slug/a.png'))
 scenario('a picture kept beside the evidence sheet', false, c => walkPic(c, 'raptor-port/docs/handpass/kept/2026-12-07-x/s1.png'))
-scenario('a walk picture forced in, then taken out with rm --cached', false, c => { walkPic(c, 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png'); c.git('rm', '-q', '--cached', '--', 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png'); c.git('commit', '-q', '-m', 'taken out') })
+/* the readers' cases (Astra and Opus, 7 Dec 26): a picture taken out again is still in the history; a re-drawn old one is
+   new content; a merge counts only what matches none of its parents */
+scenario('a walk picture forced in, then taken out with rm --cached (its bytes are still in the history)', true, c => { walkPic(c, 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png'); c.git('rm', '-q', '--cached', '--', 'raptor-port/docs/img/handpass/2026-12-07-x/s1.png'); c.git('commit', '-q', '-m', 'taken out') }, { mustSay: SAID })
+const OLD_PIC = 'raptor-port/docs/img/handpass/2026-10-01-old/s1.png'
+scenario('an old walk picture re-drawn after the change', true, c => { walkPic(c, OLD_PIC, { rule: false }); c.write('.gitignore', PIC_RULE); c.commit('the rule'); c.write(OLD_PIC, 'drawn again'); c.git('add', '-A'); c.git('commit', '-q', '-m', 're-drawn') }, { mustSay: SAID })
+const olderBranch = c => { c.git('switch', '-q', '-c', 'older'); walkPic(c, 'raptor-port/docs/img/handpass/2026-12-01-older/s1.png', { rule: false }); c.git('switch', '-q', 'main'); c.write('.gitignore', PIC_RULE); c.commit('the rule') }
+scenario("an older branch's walk pictures brought in by a merge", false, c => { olderBranch(c); c.git('merge', '-q', '--no-edit', 'older') })
+scenario("the same merge, staged and not yet committed", false, c => { olderBranch(c); c.git('merge', '-q', '--no-commit', '--no-ff', 'older') })
+scenario('a new picture forced in while making a merge', true, c => { olderBranch(c); c.git('merge', '-q', '--no-commit', '--no-ff', 'older'); c.write('raptor-port/docs/img/handpass/2026-12-07-x/m.png', 'new'); c.git('add', '-f', '--', 'raptor-port/docs/img/handpass/2026-12-07-x/m.png'); c.git('commit', '-q', '--no-edit') }, { mustSay: SAID })
 
 /* THE STOP HOOK (A8) — needs bash; skipped, and said so, where there is none. */
 const HOOK = join(HERE, '..', '..', '.claude', 'hooks', 'backlog-guard.sh')

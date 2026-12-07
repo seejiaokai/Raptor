@@ -250,4 +250,34 @@ the pictures again. Old copies are removed; new ones are made from talon.
 - Vercel's side: whether its GitHub app, and Claude's, see all his projects or chosen ones; any setting kept only
   in Vercel's dashboard. GitHub's "approve workflow runs from forks" setting (not readable here; left at default).
 - Whether the main folder can be renamed while the app is open (7.3 has the by-hand route).
-- Whether anything already refuses a new walk picture being committed (0.4).
+- ~~Whether anything already refuses a new walk picture being committed (0.4).~~ — answered by [WALK-PICS-TO-D]
+  (chat 303, branch `claude/walk-pics-to-d-303`, pull request 917, not yet live): `.gitignore` and the document check.
+
+## The reads of 7 Dec 26 — step 0.3, round 1 (chat 303)
+
+Astra (`gpt-6-astra`, on an exported copy of `915e5be79`) and a fresh, blind Opus, each blind to the other, briefed
+alike (`raptor-port/docs/superpowers/briefs/2026-12-07-talon-plan-read-brief.md`); their reports whole beside it
+(`…-talon-plan-read-astra.md`, `…-talon-plan-read-opus.md`). **Both: revise before running.** The host checked each
+finding against the project before it counts. **Not yet folded into the steps above** — the next step is that fold-in,
+then a second round (about three at most).
+
+| # | Finding (A = Astra, O = Opus) | Host's check | Disposition |
+|---|---|---|---|
+| 1 | A1, O1 — the filter drops approved drawings and deciding pictures: drawings of record cited by contracts, code, rulings and drawing-check specs, pictures shown by approved mock-up pages, the drawing check's own `<date>-drawcheck-<x>` folders, his own pictures (`owner/`, `his-recording/`) | Confirmed: 273 pictures in four cited folders (`2026-10-17-till-switch`, `2026-11-05-consistency-round4`, `2026-11-07-pictures-round`, `2026-10-19-standby-flies/mock`); 713 in drawing-check folders not named exactly `drawcheck`; 6 mock-up pages showing 41 walk-folder pictures | Blocker. A keep list made by script (paths named by any tracked non-picture file outside the walk folders, rulings rows included; any folder whose name contains `drawcheck`; `owner/`, `his-recording/`), put to him at 1.5; step 3 checks every kept path's blob and that each mock-up page opens with no missing picture. The walk change's reader (Opus) adds: copy each to `docs/handpass/kept/` on `main` first and point its citing line there — the fold-in chooses |
+| 2 | A7, O2 — the rehearsal's recorded command is not the runbook's (`.webp` left out; default pruning dropped 11 commits); most of 0.1's checks never ran | Confirmed against the rehearsal section | Blocker. Re-rehearse the exact final command (keep list, both prune flags), pasted verbatim; every 0.1 check recorded pass / fail / not run |
+| 3 | O3 — D340's full row names a walk-folder picture as its home, so the document check goes red on talon | Confirmed (`2026-09-28-draft-pending/byitem/byitem-mockup.png`) | Should-fix: covered by 1's keep list (rulings rows); `npm run docsize` on the new `main` in 3.5 |
+| 4 | A2, O5 — the checks before deleting copies miss work on a detached commit and ignored files (walk pictures now ignored); 7.1 deletes other chats' copies, against D3373 | Confirmed: most of the PC's working copies sit on detached commits | Should-fix: per copy, HEAD checked against OLD whatever its state; `--ignored` inventory copied to a keep folder; the list of copies put to him at 1.5 |
+| 5 | A4 — a pull request's green run does not prove the re-keyed secrets list: history findings only warn there | Confirmed (`secrets-scan.yml`, its header) | Should-fix: a strict whole-history scan of the candidate before step 4, and the manual run after merge |
+| 6 | A5 — the backup checks read no file contents; a byte count is not a checksum | Confirmed in principle | Should-fix: full `fsck` of backup 1, a restore test of backup 2, its SHA-256 at its place |
+| 7 | A6 — step 7.6's rescue drops the whole walk folder (sheets' records, drawings) and `format-patch` loses merge resolutions | Confirmed (the plan's text) | Should-fix: the rescue uses 1's keep list and keeps merge resolutions |
+| 8 | A8 — `lean-copy.mjs get` cannot fetch an old picture after the switch | Confirmed (talon holds none) | Should-fix: the guide and note say old pictures are the archive's; a tested way to fetch one walk from it to D |
+| 9 | A9 — a Vercel daily-limit refusal is a catch-up still owed (D3356, [VERCEL-CATCH-UP]), not "left" | Confirmed (`shipping.md`) | Should-fix |
+| 10 | O4 — `shipping-steps.md` (two lines), `scripts/handpass/live-check.mjs` and `bre-pages-check.mjs` name `/Raptor/` | Confirmed (`shipping-steps.md`) | Should-fix: into 6.2 |
+| 11 | O9 — the push guard refuses any refspec with `*` | Confirmed (`push-guard.mjs`) | Should-fix: explicit names in batches |
+| 12 | O11 — a second collaborator has write access, not in the table | Confirmed | Should-fix: his word whether talon needs it |
+| 13 | O6, O7, O8, O10, O12–O16 — clone settings beyond line endings; OLD's heads checked once; this chat's own copy breaks at the swap; his steps not spelled out enough; 6.2's tier LOOK; the `png"` names are git's quoting; commit counts; unpublish `/Raptor/` sooner; clone from backup 1 | Read; not each re-run | Should-fix or note, as each reader rated it |
+| 14 | A3 — a push made with the workflow's own token does not rebuild GitHub's link | **Rejected:** GitHub's own record shows the link rebuilt by such pushes, five times on 5–7 Dec 26, the last for pull request 917 | None |
+
+His Backup 2 (7 Dec 26): he copied `D:\raptor-work\github-backup-2026-12-06.git` to his 2 TB drive (`E:\New folder\raptor-work\`);
+the host compared it with Backup 1 — the same 1,620 references, id for id, the same 241,465 objects, 10.14 GiB — and
+`git fsck --connectivity-only` passed. Finding 6's fuller check, and a refresh after the batch, are still owed on the day.

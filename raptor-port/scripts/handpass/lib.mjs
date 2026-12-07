@@ -8,8 +8,10 @@ import { chromium } from '@playwright/test'
 const CHROMIUM = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
 const launchOptions = existsSync(CHROMIUM) ? { executablePath: CHROMIUM } : {}
 
+// No default folder since his D3374 (7 Dec 26): the old default wrote into a walk folder the project tracks, so a run
+// without HP_SHOTS re-drew saved pictures (the Opus read). A walk's pictures go to its folder on D (walk-scripts.md §5).
 export const SHOTS = process.env.HP_SHOTS
-  || 'C:/Users/User/projects/Raptor/raptor-port/docs/img/handpass/2026-09-21-oil'
+  || (() => { throw new Error("HP_SHOTS is not set: a walk's pictures go to D:/raptor-work/<chat>/walks/<date>-<job>/ (his D3374, raptor-port/docs/walk-scripts.md §5)") })()
 export const BASE = process.env.HP_URL || 'http://localhost:4173'
 /* the drivers read the app's probe bridge, which exists on THIS PC only since [ACCOUNTS]
    (26 Sep 26 — src/main.tsx): refuse a deployed URL rather than report missing
