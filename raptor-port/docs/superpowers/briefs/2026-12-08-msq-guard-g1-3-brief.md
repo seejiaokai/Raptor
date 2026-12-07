@@ -1,0 +1,267 @@
+> **Status (chat 321, 8 Dec 26): DRAFT 1, its fresh Fable check beside it (`2026-12-08-msq-guard-g1-3-brief-fable-check.md`) NOT yet folded in — fold it before any build (his D3350). Its presses that were not drawn wait for his look (D1625, D3080).**
+
+# Section 1 (the guard rail), step G1-3 — "Discard what you typed?" at a page change within one squadron, at Logout, and at a bell line of the same squadron (drafted 8 Dec 26)
+
+**Status: DRAFT 1 — for a fresh Fable's check (his D3350: a fresh Fable checks each high-risk brief before its build).**
+Drafted for chat 321 by a fresh Opus planner, read-only, from the committed code at `37a34bb05`. Every file:line below
+was read at that commit (`git show HEAD:<path>`). Nothing here is built.
+
+**You are a fresh Opus builder.** Build **G1-3**, red first: every new test seen failing on the old code before the code
+changes. **Start only once G1-2a and G1-2b are joined** on `claude/msq-s1-guard-6ae5e1` (his D3423: never G1-2, G1-3 and
+G1-4 built at once — they share the guard's core and the doors); the coordinator names the commit. Commit only where the
+coordinator says; push nothing; never `git stash`; never switch `main`. `raptor-port/node_modules` is a junction to the
+main folder's: never delete through it, never `npm ci`. Report: `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-3-report.md`,
+and give it as your final reply.
+
+## What to read first
+
+- **G1-2's brief and its Fable check, whole** — `…/briefs/2026-12-08-msq-guard-g1-2-brief.md` (its Revision 2 wins over
+  its earlier sections) and `…-g1-2-brief-fable-check.md` (F1–F12). **Every trap it names recurs at this step's presses;
+  this brief says where, but the check's own wording is the rule.** Then G1-2a's and G1-2b's reports
+  (`…-g1-2a-report.md`, `…-g1-2b-report.md`): the helper's file and seam, the carried answer's shape in the opts, the
+  caret listener (`ui/lastcaret.ts`), look A (`ac-panel`), the choke point and its marks, what answers a standing card.
+- The plan `raptor-port/docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md` — §5 (the door order), §14 risk 7,
+  §16 whole: §16.1 (both rounds' answers; **read "Keep typing" as "Keep editing" everywhere**, his D3413 143 A), §16.2
+  (step 3a; "the page door, Q-J's tabs and G1-5's rows reach neither `closeOpen` nor an entry; they are held only by
+  roll-call tests — the weaker guard, said so"), §16.3's G1-1 (the `form: { at, page }` column), G1-3 and G1-6
+  paragraphs, and the merge boundary (F20).
+- His rulings, full rows (`grep -h '^| D3413 |' .claude/decisions-full/*.md`, the same for D3349, D3364, D2825, D2594,
+  D2592, D2627, D2821, D1626, D3225, D3286, D3365, D3350, D3423): the People & accounts page's guard-rail lines
+  (`.claude/rules/decisions/people-accounts.md` l.185–196 — "A form with two or more boxes…", "…also asks at … Logout…",
+  "Within one squadron nothing on Admin → Users is refused…", "Logout is never refused…"); the design page's question-card
+  lines (`.claude/rules/decisions/design.md` l.55–58).
+- The drawings: round two `raptor-port/docs/mock/2026-12-07-g1-round2/` (README §Facts — F1, F2, F5; SUMMARY; picture
+  **02**, the card at Logout on the phone inside the ☰ menu and on the desktop's top bar — **the only press of this step
+  that was drawn**); the cards' page text (`…/page/index.html`, cards 138, 139, 141 and the "how it works" fold); G1-0's
+  `raptor-port/docs/mock/2026-12-05-g1-discard-card/README.md` (the card's placing and layer rule).
+- The cards' Fable read's "could not check" list (`…/briefs/2026-12-07-msq-guard-g1-round2-cards-fable.md` §"What it
+  could not check") — carried below.
+- Before touching Admin → Users' bell landing: the People & accounts page whole (D390), and the Users panel's landing
+  (`ui/UsersPanel.tsx` l.1493–1510 `useRingLanding`, l.1648–1676 `useOpenWorkJudged`). The bell chat owns `AdminPage.tsx`,
+  `guardnote.ts`, `topbits.tsx`, `ui/DisplayPanel.tsx`: read only (below).
+
+## What he ruled — what G1-3 builds
+
+- **A page change within one squadron** is one of D3349's ways of leaving a form: with two or more boxes filled or
+  changed that the change would lose, one question first, **"Discard what you typed?"** — **Discard** (the page changes,
+  the form's typing dropped) or **Keep editing** (nothing changes, he stays where he was, the form as it stood: D3413
+  143 A). Fewer boxes: the page changes quietly, as today. **Nothing is refused:** "Not saved" (D2594) stops only the
+  squadron doors, so it never stops a page change; Logout apart (below).
+- **Logout** asks (D3413 138 A): Keep editing keeps him signed in; the Tracker's own question about unsaved chart edits
+  comes after it — D2592's order, "one at a time and never one over the other". D2592 (24 Nov 26) also says Logout asks
+  **the open window's own question first** — the Input window's "This input has unsaved changes. Close it and lose them?"
+  (D1622) — and D3413 narrowed it only for "a form with no question of its own" (D2592's row). **Not built today:**
+  `ui/logout.ts` l.28–50 asks only the Tracker's question (round two's F2: Logout with "Add a person" typed signs out at
+  once, the typing gone). D2594's own Logout question for "Not saved" ("This change isn't saved. Log out and lose it?") is
+  a draft not built — first of all once it is; nothing of it here.
+- **A bell line of the same squadron** asks where its opening would close or replace a form of two or more boxes
+  changed: D3349 narrowed D2821 (27 Nov 26) for "a bell line about another man of the same squadron"; D3413 139 A
+  narrowed it again for another row and another Give access (G1-5's).
+- **The Inputs page's own tabs and month ask nothing** — told on the round-two page and not contradicted (D3413's row:
+  "an Inputs tab or month asks nothing, losing no two boxes (Q-J)") — **a reading of his, never his rule**; G1-3 holds it
+  by tests, builds no question for it.
+- The card: the app's card at the control pressed, on a phone as on a desktop (D3364 122 B; D1626); his question, the
+  form's name on its lighter second line (Q-D B); look A for this card (D3365; G1-2's Revision 2 item 5). A press off the
+  card is Keep editing and presses nothing (D3225, D3286).
+
+## The presses — the roll-call (every caller of the store's `setPage`, and the rest)
+
+The page door is `state/store.ts setPage` l.285–293. Its same-squadron branch (l.286–290: `p === view.CURPAGE ||
+pageOffered(p)` → `view.setPage(p)`) is where G1-3 asks; its other branch (`ownFirst`, l.292) is G1-2b's page door.
+`view.setPage` (`state/view.ts` l.619) closes both settings windows on any real page change (`resetViewState('page')`
+l.645 → `ui/pops.ts` l.263 `SETTINGS_NAV`); Inputs, Quals, Logic, Help and Admin mount only while shown
+(`ui/Shell.tsx` l.721–748). G1-1's table marks exactly those forms `form.page: true` (`ui/guard.ts` l.138, l.190–191,
+l.235, l.243–251): the two settings windows, Quals' new qualification, Admin → Users' row, archived row, Give access and
+"Add a person", Admin → Squadrons' three. A form that survives a page change (the Input window, the Calendar and its
+forms, a Leave War sheet, a Tracker window) is `page: false` — never counted, never closed here.
+
+| # | Press | Where | Has it / must not, because… |
+|---|---|---|---|
+| 1 | The top bar's page tabs, a click or Enter/Space | `ui/Shell.tsx` l.334 `nav`, l.346 `navKey`, the tabs l.404–430 | **has it** — asks; the card hangs from the tab pressed. *Not drawn — waits for his look at its drawing (D1625, D3080).* |
+| 2 | The ☰ menu's page links | `ui/Drawer.tsx` l.117 `go` (`setPage(p); setDrawer(false); notify()`) | **has it** — asks; **the menu is not closed before the answer** (F1): `go` closes it only on 'went'. The card inside `#drawer .drawer-panel`, above 440 (`08-windows-tools.css` l.411). *Not drawn — waits for his look.* |
+| 3 | Logout, the top bar | `ui/Shell.tsx` l.524 → `ui/logout.ts` l.28 | **has it** — asks for every counted form (a sign-out loses all), before the Tracker's question. *Drawn: round two 02 (desktop).* |
+| 4 | Logout, the ☰ menu | `ui/Drawer.tsx` l.146–147 (`setDrawer(false); void logOut()`) | **has it** — the menu kept open, the card hanging from its Logout under ACCOUNT (F1; the cards' Fable read: "the ☰ menu closes itself before Logout runs … needs that changed"). *Drawn: round two 02 (phone).* |
+| 5 | A bell line of the same squadron that changes page — a SANS reminder (`ui/topstate.ts` l.258–268), a Leave War line (`leavewar/sync.ts openWarAt` l.1799), a posting or Plan line (`ui/adminopen.ts openAdminUsers` l.16), an input line and the bell's OIL tap (`openInputOnPage` l.298), an access request (`state/belltap.ts openBellRequest` → `openAdminUsers`) | through `setPage` with `then` (KR-4's pattern — what the line marks runs only once the page is there) | **has it** — the page door asks; the card hangs from the line pressed, inside `.bell-list` (F1: a portal into it, above 500 — `02-shell.css` l.220 — so `topbits.tsx` is not edited). Keep editing: the line stays unread, its list as it was (the planner's reading, G1-2's). *Not drawn — waits for his look.* |
+| 6 | A bell line of the same squadron that lands a ring on Admin → Users **already shown** — a posting or Plan line about another man | `openNotice` l.190 → `openAdminUsers({ person })` → `setPage('admin')` returns 'went' at once (l.286–289) → `AdminPage.tsx useAdminIntent` → `UsersPanel.tsx useRingLanding` l.1498 (`closedNow = !!open && open !== ring.pid`) → `useOpenWorkJudged` l.1676 (the row dropped, silently) | **MISSING today, has it after G1-3** — the page does not change, so the page door never asks; `openNotice` asks first for the open row (`userrow` or `archrow`) when its man is not the line's man (D3349's narrowing of D2821). "Add a person" and Give access are not closed by a ring (the judge's own comment, l.1654–1662) — not asked. *Not drawn.* |
+| 7 | The bell's bug-report tap | `ui/topstate.ts` l.61–65 (`HOOKS.toast(...)` **then** `setPage('help')`) | **has it** — the toast moves into the door's `then`, so Keep editing says nothing. *Not drawn — waits for his look.* |
+| 8 | The welcome card's "Check my quals" | `ui/WelcomeBack.tsx` l.32–39 (`markBackSeen()` and `focusQualsRow(id)` **before** `setPage('quals')`) | **has it** — asks first, marks only after Discard (the "press run again" pattern). *Not drawn.* |
+| 9 | The Calendar's "Add a leave period for …" | `ui/HolidaysPanel.tsx` l.212, l.435 → `leavewar/sync.ts openNewPeriod` l.5073 | **has it** — the Calendar floats across pages (round two F1d: open over Admin with "Add a person"; over Inputs with its settings window), so the page change can lose a page-bound form; the holiday form itself is `page: false` — **§12's owed test joins here**: the holiday form alone → no card, the Calendar still open. *Not drawn.* |
+| 10 | Quals' "+ Add person" | `ui/QualsPage.tsx` l.1236 → `openAdminUsers({ newPerson })` | **has it** (through the door) — in practice never asks: Quals' new qualification is one box (G1-1). *Not drawn — waits for his look, should it ever ask.* |
+| 11 | The Leave War's links into Inputs | `leavewar/sync.ts` l.5043 `openInputWindow`, l.5063 `openInputsPage` | **must not ask, because** they are pressed on the Leave War page, where no `page: true` form can be open (its settings windows close as Inputs is left; Admin, Quals are unmounted). A roll-call test pins it. |
+| 12 | Edit Schedule's "create the period" | `ui/interactions.ts` l.1919–1925 (writes the period, **then** `setPage('leavewar')`) | **must not ask, because** no `page: true` form can be open on Edit Schedule; a test pins it — if one ever can, this caller writes before it asks and must be reordered first. |
+| 13 | A sign-in reopening its page | `ui/Login.tsx` l.56 | **must not ask, because** a fresh session holds no form. |
+| 14 | The Tracker brought forward for its question at Logout | `ui/logout.ts` l.32 (`setPage('tracker')` inside `trackerMayLogOut`; `tracker/app/core.js` l.86–98 calls `show()`) | **must not ask again** — it carries Logout's answer (F3's trap: a re-run that rebuilds its opts asks twice). See Open item 3 for what Stay then does. |
+| 15 | "Edit on 142 →" | `ui/UsersPanel.tsx` l.971, l.996 | **must not, because** it is a pick — G1-2a's (its Revision 2 item 1). |
+| 16 | The Undo's own page landing | `state/store.ts stepPage` l.318–326 | **must not, because** a card there would stop the page but not the step (plan §16.3 G1-3; G1-2 check F4) — G1-4 asks for it in the Undo's hook. |
+| 17 | The Inputs page's tabs, List/Calendar, the month | `ui/InputsPage.tsx` l.259–265 `chooseTab`, l.640–641; `ui/InputsCal.tsx` l.566, l.573, l.579, l.595; `ui/SansCal.tsx` l.188 | **must not ask, because** (his told reading, Q-J) none loses two boxes: the Input window stays open across a tab or a month (round two F5), a day window is no form (`inputsday`, `ui/guard.ts` l.180), its note's words are written as it closes and only the people picker's ticks go — one box. **Prove the settings windows are not closed by `chooseTab`** (the code sets no `INPSET`/`SANSSET` there); if a test shows any counted form lost by a tab or a month, STOP and report — the told reading would then be wrong, and it goes back to him. |
+| 18 | `probe-bridge.ts` l.154 | test aid | must not — not a press. |
+
+**Not G1-3's:** the pick, the view switch, a bell line or button bringing another squadron (G1-2a, G1-2b); an Undo or a
+Redo, its page landing included (G1-4); another row or form opened in its place on Admin → Users and Squadrons (G1-5); a
+form's own ✕, Escape and a tap outside (G1-6). G1-3's roll-call test fails a new caller of the store's `setPage` that
+is not in the table above ("say what this press loses at a page change").
+
+## How it works — on G1-2's helper
+
+- **One helper, G1-2's `askDiscard({ forms, at })`** — it counts nothing, closes nothing and knows no door (check F12).
+  G1-3 hands it **the forms** and **the control**: at a page change `formsAtRisk([], row => !!row.form?.page)`
+  (`ui/guard.ts` l.518–527 — its `which` argument was built for exactly this, its comment says "G1-3's page door: those a
+  page change loses"); at Logout `formsAtRisk([... the Input window's two rows when its own question is asked])`; at a
+  same-squadron bell line's ring the one open Users row. The control: `ui/lastpress.ts lastPressed()`, read as the card
+  is raised. One card at a time; a second press while it stands answers it as G1-2a built (F17).
+- **Where it is asked:** inside the store's `setPage`, in the same-squadron branch, **before `view.setPage`**: `p ===
+  view.CURPAGE` asks nothing (§16.3: "the page asked for is the page shown"). The store is in `state/`; the card is a
+  screen thing — reach it through **G1-2a's seam**, never an import from `state/` into `ui/` (G1-2's "One helper").
+  `setPage` returns a new answer while the card stands — `'asked'` (the type exists, `PageGo` l.238) — so a caller that
+  acts on `'went'` (row 2's `go`, row 7) does nothing more.
+- **Discard is carried with the press, in its opts** (G1-2a's shape — `PageOpts` are `GuardOpts` plus the door, l.241),
+  **never a module flag of one turn.** The press is run again with the answer: `setPage`'s own re-run already exists
+  (`() => { setPage(p, o, then) }`, l.292) — model it, with the answer added to `o`. **F3's trap, at this step:** every
+  caller that builds its own opts loses the answer. `openAdminUsers` (`adminopen.ts` l.18), `openWarAt` (`sync.ts`
+  l.1824), `openNewPeriod` (l.5078), `openInputWindow` (l.5048) and `logout.ts` l.32 each call `setPage(p, {}, …)`;
+  `openNotice`'s `again` (`topstate.ts` l.191) takes no argument. Each that can raise the card gains the carried answer
+  as a parameter and hands it on; a test at each: Discard → **exactly one card**.
+- **What closes the form:** the page change itself, exactly as today — the page unmounts (its forms' own unmount is
+  their leave: `useGuardOpen`'s cleanup, `ui/guard.ts` l.471–475), `view.setPage` closes the settings windows. Nothing
+  else is closed; nothing is saved. **There is no `closeOpen` here** (§16.2) — so the focused box is not blurred by the
+  door: on a desktop the tab or link took the focus at the click (it is focusable: `tabIndex={0}`, Shell l.404–430), so a
+  box that saves on leave has saved **before** the card; on Safari a tap does not move focus, so the box is still focused
+  when the card takes the keys — **F9's trap, at this step**: the card taking the keys leaves the box outside any
+  closing. State and test, Safari's way: a box that saves on leave (Logic's rule box is no form, but the settings
+  windows' number boxes and Admin's boxes are the cases — read which save on blur) is saved once, at the card, not again
+  at Discard; a box that refuses its value says nothing while the card stands and holds what he typed after Keep editing.
+  If both cannot be had without changing that box's own file, STOP and report.
+- **Keep editing** → nothing closed, nothing said, the page not changed, the menu or bell list as G1-2a's reading leaves
+  it; the caret back in **the last box he typed or picked in** (G1-2a's `ui/lastcaret.ts`, F2), focused inside the Keep
+  editing press's own handler, never after a timer (his iPhone's keyboard, D3413 142 A); a form out of view scrolled into
+  view first, **scrolling only** — never another page or Admin section (check F6; G1-2's Revision 2 item 3). A form that
+  only scrolling cannot reach (a Users row while Admin → Squadrons shows, `usersOutOfSight` l.445): left as it is, the
+  card's second line naming it (the coordinator's decision for G1-2, carried).
+- **The guard:** the page door reaches neither `closeOpen` nor an entry, so G1-2's choke point does not hold it (§16.2,
+  "the weaker guard, said so"). Two holds instead: (1) **the roll-call test** above, read from the source as the KR
+  roll-calls are (every caller of the store's `setPage`, every `view.setPage` in `store.ts` an app's own move — §4.1 row
+  20 — and every caller of the Inputs tab and month setters); (2) **a check in the test set-ups**, beside the entry
+  checker (`state/guard.ts` l.31–53 `EntryChecker`, told by the seam): told at each `setPage` by a press that changes the
+  page, it throws where a `page: true` form asks and no answer is carried — no test-only branch in app code. Say in the
+  report which presses each hold catches.
+- **Logout's order** (D2592; D3413 138 A; one at a time, never one over the other): (a) the Input window, if it holds a
+  change, asks **its own** question — "This input has unsaved changes. Close it and lose them?", "Discard and close" ·
+  "Keep editing" (`ui/InputWindow.tsx` l.1527–1529, the words as built) — hanging from the Logout pressed, never doubled
+  by G1's (F6); (b) then G1's card for every other counted form (the Input window left out — `skip: ['inputedit',
+  'inputdlg']`); (c) then the Tracker's question (`trackerMayLogOut`, `logout.ts` l.32). Keep editing at (a) or (b): he
+  stays signed in, nothing changed. **The Input window's own question at Logout is not drawn there** (only at its ✕) —
+  waits for his look. Where the D2594 Logout question is built later, it comes first of all.
+- **The same-squadron bell line's ring** (row 6): asked in `openNotice` **before anything is marked or entered**, with
+  the open row's own name on the second line (his callsign — a reading, below); Discard → the line opens as today (the
+  ring closes the row silently, `useOpenWorkJudged` l.1676 — no grey note: `closedNow` is the silent road); Keep editing →
+  the line unread, the list open, the row as typed. Where Admin is not the page shown, the page door asks instead (row 5)
+  — one card, never two for one tap. **G1-3 reads `UsersPanel.tsx` for which row is open and whose; it changes nothing
+  there** (G1-5 touches Users next; a seam already exists — the row's report and its count's `record: { coll: 'people', id:
+  pid }`, l.1171, names the man).
+- **An input line opening another input over a changed Input window** is that window's own "Open … and lose them?"
+  (`InputWindow.tsx` l.1512 — R2-6, F6): G1 never doubles it. Where the same tap also changes page and loses another
+  form, the page door's card comes first, then the window's own question — **the planner's reading**, named.
+- **The words:** his question; the second line names each form at risk, "·" between two — the names table is G1-2a's
+  (each line read off the running app, a fresh Fable reviewing them, D2441). G1-3 adds no word but, at Logout, the
+  Input window's own question as built.
+
+## Readings to name in your report (none is his rule — each says so; `DECISIONS.md`, "A reading")
+
+- Which forms a page change loses is G1-1's `form.page` column — the builder's reading of "drawn inside the page being
+  left … and the windows `setPage` closes" (plan §16.3); a form that survives is never asked about.
+- The Inputs tabs and month ask nothing (Q-J — **told, not contradicted**, D3413's row).
+- A person's row is named by his callsign on the second line ("Ace") — told, not contradicted (D3413's row).
+- Keep editing at the ☰ menu closes the menu; at the bell's list it leaves the list open and the line unread (G1-2's
+  planner's readings, carried).
+- At Logout the Input window's own question comes before G1's card — the planner's reading of D2592 ("the open window's
+  own question first") with D3413's narrowing; two questions in one press, one at a time.
+- At a tap that both changes page and opens another input over a changed Input window: G1's card first, then the
+  window's own question.
+- The bug-report toast is said only once Help is the page shown.
+
+## Carried from the cards' Fable read's "could not check" list
+
+- **The ☰ menu closes itself before Logout runs** (`Drawer.tsx` l.147) — row 4 changes it; test that the card is inside
+  the open menu and the point at the middle of Keep editing is that button (a browser file, as G1-2's F1 asks).
+- **A possible fault, F1b** (the Input window follows a page change and comes back over Admin as a full-screen window
+  covering the page names) — filed in `OUTSTANDING.md` (l.~866). G1-3 does not count the Input window at a page change
+  (it is not lost); say in the report whether any G1-3 test meets F1b, and touch nothing of it.
+- **"Opening one form over another outside Users and Squadrons keeps today"** (the holiday form to its Every-Monday form)
+  sits oddly beside 139 A — not a page change; G1-5's or G1-6's to press. Name it in "Open for the check".
+
+## Tests first — each seen failing on the old code
+
+At **each press of rows 1–10**: a `page: true` form with two boxes typed → the card at the control pressed; Keep editing
+→ the page unchanged, the form as typed, the caret in its box, nothing stored, nothing marked; Discard → the page
+changed, the form gone, nothing stored; one box → no card, the page changes quietly (today kept); a `page: false` form
+(the Input window at one change, the Calendar's holiday form, a Leave War sheet, a Tracker window) → no card, still open
+after the change. Also:
+- the page asked for is the page shown → nothing asked (row 1, a tab pressed twice);
+- the two settings windows each with two changes → the card at a page change, **one card naming both** ("Inputs calendar
+  settings · SANS calendar settings" — the names table's lines) and Discard closes both;
+- the Calendar's "Add a leave period for …" with "Add a person" typed on Admin → the card; with only the holiday form →
+  no card, the Calendar still open (§12's owed test);
+- Logout: "Add a person" typed → the card from Logout; Keep editing → signed in, nothing changed; Discard → signed out
+  (the reload seam called, `logout.ts` l.24–26); the Input window with one change → its own question first; with both
+  and unsaved chart edits → three questions, one at a time, in that order; Discard then the Tracker's Stay → as Open item
+  3 settles;
+- the ☰ Logout and the ☰ page link: the menu stays open under the card; the card above it (a browser file at 402 × 874
+  and a desktop — the point at Keep editing's middle is Keep editing);
+- a same-squadron posting line about Anvil, Ace's row open with two boxes changed, Admin shown → the card naming "Ace";
+  Keep editing → the line unread, the list open, Ace's row as typed; Discard → Anvil ringed, Ace's row gone, **no grey
+  note**; the line about Ace himself → no card;
+- each caller that builds its own opts: Discard → exactly one card (F3);
+- the Inputs tabs, List/Calendar and the month with the Input window and both settings windows at two changes → nothing
+  asked, all three still open, the typing kept;
+- the set-ups' check throws on a raw page change by a press that carries no answer over a counted `page: true` form; the
+  roll-call fails a new `setPage` caller;
+- the welcome card's "Check my quals" → asks before marking; Keep editing → the card still there, nothing marked.
+Every existing guard and page test stays green — none weakened; a test whose premise G1-3 changes is re-pointed with the
+ruling named.
+
+## Off limits — stop and report if one seems to need a change
+
+`undo/timeline.ts`; `src/engine/`; the bell chat's files (`ui/AdminPage.tsx`, `ui/guardnote.ts`, `ui/topbits.tsx`,
+`ui/DisplayPanel.tsx`) — the bell list's card is a portal into `.bell-list`, its Escape stopped on the card itself, so
+`topbits.tsx` l.74–84 needs no edit; `ui/UsersPanel.tsx` (read only — G1-5's next); the Leave War's sheet files; G1-2a's
+helper's behaviour (use it; a change it needs goes back to the coordinator); KR-5 Part B's kept items (use them, remove
+none). No word on screen but the card's and the Input window's own question as built.
+
+## Open for the check (Fable, answer each)
+
+1. **Logout and the Input window** — D2592 (24 Nov 26) says the open window's own question comes first at Logout; D3413
+   (7 Dec 26) narrowed D2592 only for "a form with no question of its own", and 141 A says the Input window asks at one
+   change "at ✕ and a pick alike". Is "its own question at Logout, then G1's card for the rest" the right reading, or
+   should Logout show one G1 card naming every form, the Input window included, as G1-2 does at a pick? If two rulings
+   pull apart here, it goes to him (D90).
+2. **The undrawn presses** — the top bar's tabs, the ☰ page links, a bell line (both kinds), the welcome card, the
+   Calendar's leave-period button, and the Input window's own question hanging from Logout. Recommended as G1-2's
+   Revision 2 item 2: until he says yes, build only Logout (drawn, 02); a helper draws the rest for his look.
+3. **Discard at Logout, then the Tracker's Stay.** Today `logout.ts` l.32 brings the Tracker forward (`setPage('tracker')`)
+   before its question, which unmounts Admin: after Discard and Stay he is signed in on the Tracker with the form gone.
+   G1-2's rule at the squadron doors is "Discard then the Tracker's Stay → the form whole" (the form closes at step 6).
+   Should the Tracker's Logout question then be asked over the page he is on (core.js can — l.94–95; role.js l.71–72 for
+   the pick), so Stay leaves the form whole? Or is the loss acceptable after he answered Discard? The planner leans to
+   asking over the page he is on, **a reading**, with its cost (a change to the Tracker's Logout road, D129's "over the
+   Tracker tab").
+4. Is row 6 (a same-squadron line ringing another man while Admin is shown) the whole of "a bell line of the same
+   squadron"? Any other line kind that closes or replaces a counted form in place without changing page?
+5. Is the set-ups' page-change check (rather than roll-call tests alone) worth its cost, and is `EntryChecker` the right
+   place for it?
+6. Does any caller in the table set something before the page that the brief has missed (F2 of KR-4's check: what a
+   caller sets on the way goes in `then`)?
+7. "Opening one form over another outside Users and Squadrons keeps today" (§16.1's told line; the holiday form to its
+   Every-Monday form) beside 139 A — whose step presses it, G1-5's or G1-6's?
+8. Is anything above a reading of his words stated as his rule?
+
+## Size
+
+The plan's ~6–8 h. With the roll-call of eighteen presses, the carried answer threaded through five callers that build
+their own opts, Logout's three-question order, the same-squadron ring and two browser files: **~8–10 h** for the whole;
+**~5–6 h** if only Logout is built until he has seen the other drawings (Open item 2). One builder, after G1-2b; never
+beside G1-4 (D3423).
+
+## Report
+
+Status / Changes / Checks / Open items / Readings (the raptor-executor footer); the failing-first evidence per test; the
+roll-call table filled (has it / must not, because… / MISSING — no blank cell); every reading met, named as the builder's.
