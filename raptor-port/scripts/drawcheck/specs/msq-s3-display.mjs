@@ -86,6 +86,13 @@ const reach = (slide = null) => async (page, { origin, phone }) => {
       const d = document.createElement('div'); d.dataset.dcThumb = id
       Object.assign(d.style, { position: 'absolute', left: (cx - 10 + scrollX) + 'px', top: (cy - 10 + scrollY) + 'px', width: '20px', height: '20px', borderRadius: '50%', background: getComputedStyle(i).getPropertyValue('--thumb').trim(), opacity: '1', pointerEvents: 'none', zIndex: '-1' })
       document.body.appendChild(d)
+      /* the strip's stand-in (his D3401, card 135 — chat 317): on a touch screen the slider is 44 tall and draws its
+         14-tall strip through its track, in its middle, the element itself see-through; so the strip is measured where
+         it is drawn — 14 tall, centred, the element's width, its corners and the --track shading the stylesheet paints —
+         never by the element's box (on a mouse-only screen the two are the same box) */
+      const t = document.createElement('div'); t.dataset.dcTrack = id
+      Object.assign(t.style, { position: 'absolute', left: (r.left + scrollX) + 'px', top: (cy - 7 + scrollY) + 'px', width: r.width + 'px', height: '14px', borderRadius: '7px', background: getComputedStyle(i).getPropertyValue('--track').trim(), pointerEvents: 'none', zIndex: '-1' })
+      document.body.appendChild(t)
     }
   })
   await wait(200)
@@ -110,10 +117,10 @@ const pane = [
   ]),
   P('colour-label', 'the label "COLOUR"', `${drow(149)} .mfield label`, `${row(149)} .mfield label`, ['place', 'words-place', ...WORDS], { rel: 'row-149' }),
   /* a track's picture is its shading (`fill` compares it word for word): the rainbow, or the colour's dark-to-pale run */
-  P('hue', 'the Colour slider\'s track', '#r5bHue', '[data-testid="display-hue"]', ['place', 'size', 'fill', 'corners'], { rel: 'row-149' }),
+  P('hue', 'the Colour slider\'s track (the build\'s: its stand-in, above — D3401)', '#r5bHue', '[data-dc-track="display-hue"]', ['place', 'size', 'fill', 'corners'], { rel: 'row-149' }),
   P('hue-handle', 'the Colour slider\'s handle (the build\'s: its stand-in, above)', '#r5bHue > div', '[data-dc-thumb="display-hue"]', ['place', 'size', 'fill'], { rel: 'row-149' }),
   P('bright-label', 'the label "BRIGHTNESS"', { sel: `${drow(149)} .mfield label`, nth: 1 }, { sel: `${row(149)} .mfield label`, nth: 1 }, ['place', 'words-place', ...WORDS], { rel: 'row-149' }),
-  P('bright', 'the Brightness slider\'s track', '#r5bBright', '[data-testid="display-light"]', ['place', 'size', 'fill', 'corners'], { rel: 'row-149' }),
+  P('bright', 'the Brightness slider\'s track (the build\'s: its stand-in, above — D3401)', '#r5bBright', '[data-dc-track="display-light"]', ['place', 'size', 'fill', 'corners'], { rel: 'row-149' }),
   P('bright-handle', 'the Brightness slider\'s handle (the build\'s: its stand-in, above)', '#r5bBright > div', '[data-dc-thumb="display-light"]', ['place', 'size', 'fill'], { rel: 'row-149' }),
   P('save', 'Save', `${drow(149)} .acc-acts .abtn.primary`, '[data-testid="display-save"]', [...BOX, 'words-place', ...WORDS], { rel: 'row-149' }),
   P('reset', 'Reset', `${drow(149)} .acc-acts .abtn:not(.primary)`, '[data-testid="display-reset"]', [...BOX, 'words-place', ...WORDS], { rel: 'row-149' }),
@@ -141,6 +148,17 @@ export default {
     { id: 'e3g-p', title: '149 opened, gold — iPhone (WebKit)', phone: true, engine: 'webkit', drawing: { script: SHOT, shot: 'e3g-p-display-crop' }, reach: reach(), parts: pane },
     { id: 'e3g2-d', title: '149\'s colour slid to green, not saved — desktop', drawing: { script: SHOT, shot: 'e3g2-d-display-moved-crop' }, reach: reach({ h: 148, l: 44 }), parts: [...rail, ...pane] },
   ],
-  // nothing kept: every difference goes to the host, then to him (D1426)
-  accepted: [],
+  // every other difference goes to the host, then to him (D1426). Kept, his D3401 card 136 (7 Dec 26, "All as
+  // recommended" — "the drawing check's eight differences his to keep, its part list to take them as built"): the
+  // Brightness strip draws only the shades that can be picked, its handle where the colour's own brightness falls, and
+  // the Colour handle kept inside its strip's ends (7.5px right of the drawing). Each handle's place keeps only the value
+  // he saw; taken in here by chat 317, 8 Dec 26.
+  accepted: [
+    ...['e3g-d', 'e3g-p', 'e3g2-d'].map(state => ({ state, part: 'bright', check: 'fill', why: 'D3401 card 136 — Brightness draws only the shades that can be picked' })),
+    { state: 'e3g-d', part: 'bright-handle', check: 'place', build: '51.7', why: 'D3401 card 136 — the handle where the colour\'s own brightness falls' },
+    { state: 'e3g-p', part: 'bright-handle', check: 'place', build: '75.7', why: 'D3401 card 136 — the handle where the colour\'s own brightness falls' },
+    { state: 'e3g2-d', part: 'bright-handle', check: 'place', build: '29.9', why: 'D3401 card 136 — the handle where the colour\'s own brightness falls' },
+    { state: 'e3g-d', part: 'hue-handle', check: 'place', build: '43.2', why: 'D3401 card 136 — the Colour handle kept inside its strip\'s ends' },
+    { state: 'e3g-p', part: 'hue-handle', check: 'place', build: '60.2', why: 'D3401 card 136 — the Colour handle kept inside its strip\'s ends' },
+  ],
 }

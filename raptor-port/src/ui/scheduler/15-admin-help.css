@@ -277,13 +277,17 @@
    15 above and 15 below the strip, its margins giving the 30 back so nothing on the page moves; the strip is then drawn
    by the slider's track, 14 tall in the middle, the handle centred on it (-3: the handle hangs from the track's top) and
    the keys' ring drawn round the strip as before — so what is drawn is unchanged, only where a finger counts grows.
-   A mouse keeps the 14 (his words: "on a touch screen"). Held by e2e/msq-s3-display-touch.spec.ts. */
+   A mouse keeps the 14 (his words: "on a touch screen"). Held by e2e/msq-s3-display-touch.spec.ts.
+   The ring moves to the track only where a track can wear it (Chromium, Safari): elsewhere (Firefox) the slider keeps
+   its own ring, taller, rather than none (the scenario designer's S13, by reading — no Firefox on this PC). */
 @media (any-pointer:coarse){
   #page-admin .dsp-range{height:44px;margin:-9px 9px -15px;background:transparent}
   #page-admin .dsp-range::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:var(--track)}
   #page-admin .dsp-range::-webkit-slider-thumb{margin-top:-3px}
-  #page-admin .dsp-range:focus-visible{outline:none}
-  #page-admin .dsp-range:focus-visible::-webkit-slider-runnable-track{outline:2px solid var(--accent);outline-offset:3px}
+  @supports selector(::-webkit-slider-runnable-track){
+    #page-admin .dsp-range:focus-visible{outline:none}
+    #page-admin .dsp-range:focus-visible::-webkit-slider-runnable-track{outline:2px solid var(--accent);outline-offset:3px}
+  }
 }
 /* the preview: the bell's own list drawn in the page, not floating over it */
 #page-admin .bell-list.bl-preview{position:static;width:100%;max-width:none;max-height:none;margin:8px 0 0;box-shadow:none;z-index:auto}

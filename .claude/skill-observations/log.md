@@ -3970,3 +3970,42 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** Three of the re-walk's first assertions were wrong about the app, not the app wrong: (1) a bell line was pressed with its own squadron already picked, so the press entered nothing and nothing could be refused — the handoff's recipe named the record to make but not the state (another squadron picked) that makes the door refuse; (2) a slide "there and back" was expected to end on the exact starting colour with Save greyed, though the first walk had recorded it one step off, as an open reading; (3) the refusal note was expected under the pressed line on a phone, where the rule puts it at the foot. Each cost a run and a read of the code or the first walk's report before the result could count.
 **Suggested improvement:** In the re-walk section of the walk-scripts guide: before writing a re-walk's assertions, (a) read the first walk's RECORD rows for the same steps and carry each open reading as a RECORD, never as a check; (b) for a door that must refuse, read the door's own entry rule in the code and write into the recipe the state that makes it ask (which squadron is picked, which page is in front), and prove it with a premise step in the same world without the blocker; (c) for any note or mark, read where the rule places it on each device before asserting a place.
 **Principle:** An assertion in a re-walk encodes a claim about the rule; derive it from the rule and the first walk's record, and prove the trigger with a premise step, so a failure can only mean the app.
+
+### Observation 1259: A "nothing moved" check on a page that cannot move proves nothing
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** chat 317, the walk of D3401 card 135 (Display's sliders' 44-tall touch area); numbered past 1258, the highest on any branch
+**Skill:** New skill candidate: walk-scripts (raptor-port/docs/walk-scripts.md §4, §8)
+**Type:** open-source
+**Phase/Area:** steps whose right result is that nothing changes — the page's scroll
+
+**Issue:** Two parts of the walk passed on their first run and proved nothing: "a swipe from a slider scrolls the page" and "Save does not jump the page with the strip under the top bar". With two squadrons the Display page fits an upright phone, so the page could not scroll at all: the swipe scrolled 0 on both builds, and the strip never reached the top bar. Only reading the recorded scroll heights showed it; the parts were redone on the phone on its side, where the page scrolls.
+**Suggested improvement:** walk-scripts §8: a step about scrolling or a page not moving first asserts its premise — the page can scroll (scroll height above the window's) and the position aimed for was reached (record the gap reached) — and fails as the script's, not passes, when it cannot.
+**Principle:** A no-change assertion needs a proof that change was possible; record the premise reached, not only the result.
+
+### Observation 1260: A part list that measures a control's box breaks when the box grows invisibly
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** chat 317, the drawing check of Admin → Display after the sliders' touch area grew to 44 with nothing drawn changing
+**Skill:** New skill candidate: drawing check (raptor-port/scripts/drawcheck, walk-scripts.md §10)
+**Type:** open-source
+**Phase/Area:** the part list's build selectors for controls drawn by browser parts
+
+**Issue:** The drawing check reported 5 new differences — the sliders 44 tall, 15 higher, no shading — though every picture was identical pixel for pixel to the build before. Its part list measured the slider element's box and background, which the change made larger and see-through on purpose; the strip is now drawn by the browser's track part, which no element box shows.
+**Suggested improvement:** walk-scripts §10: where the drawn thing is a browser part (a slider's track or handle, a scroll bar), the part list measures a stand-in laid where the part is drawn, as the handles already were, never the element's box; and a change that grows a hit area asks of every part list naming the element whether it reads the box.
+**Principle:** Measure what is painted; an element's box is a hit area as often as it is a look.
+
+### Observation 1261: A ruling with two halves loses the half no "Left" line names
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** chat 317, D3401 (cards 133, 135, 136); card 136 said the drawing check's part list takes the eight differences as built
+**Skill:** record-decisions (the backlog's "Left" lines)
+**Type:** internal
+**Phase/Area:** recording a look-only ruling's to-do parts in the job item
+
+**Issue:** D3401's card 136 had a to-do half — the part list to take the eight differences as built — written in the item's look-only paragraph but not in its "Left:" list. Two chats later it was still undone; it surfaced only when this chat ran the drawing check and it came back RED with 8 unexplained.
+**Suggested improvement:** record-decisions / DECISIONS.md step for a look-only ruling: every action a ruling asks for gets its own numbered entry in the item's "Left:" list in the same change, beside the rule it serves.
+**Principle:** A to-do that lives only inside the description of a ruling is invisible to the next chat's pick-up list.
