@@ -296,15 +296,33 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
      still charged once. On a working day nothing changes: the leave covering more of the half pays. On a weekend or
      holiday half that is not a run day, a leave of an every-day kind is weighed first, so it pays though a working-days
      kind beside it covers more of the half; two every-day kinds in one half: the one covering more pays, as today. So
-     CCL 08:00–11:00 and EL 11:00–12:00 on Sat 12 Dec charge EL 0.5 and CCL nothing. Where it is built (read first-hand
-     8 Dec 26): a half's one payer is picked by `payerFor` in `dayView` (`dayview.ts` ~315–352), which is given the
-     day's contributions only, not its date, while the weekend rule runs later in `chargedDays`. So `dayView` gains one
-     flag from its caller, "this date is a weekend or holiday" (the same holiday list `nonWorking` reads), and `payerFor`
-     ranks every-day kinds first only when it is set; the run never meets it, since a run day holds only LL / OL
-     (`annualFull`). The second-half rule beside it (D3031's reading, ~354–368) keeps `payerFor`'s order. A test of each:
-     the Saturday example, the same two on a Monday (CCL pays), two every-day kinds sharing a Saturday half. **To check
-     at step 3 (§9): every caller of `dayView` can supply the flag; if one cannot, the decision goes back to a fresh
-     Fable.**
+     CCL 08:00–11:00 and EL 11:00–12:00 on Sat 12 Dec charge EL 0.5 and CCL nothing.
+     **Where it is built — DECIDED (Fable, D3231, 8 Dec 26; it replaces chat 320's "weekend or holiday" flag passed
+     into `dayView` — §10d).** That flag cannot be supplied: `dayView` has twelve callers outside the tests
+     (`approvals.ts` twice, `charge.ts`, `counters.ts`, `leaveyear.ts` three times, `seed.ts`, `inputgate.ts`,
+     `merge.ts`, `store.ts`), most hold no holiday list, and the views are built once and charged later under whatever
+     holidays then stand. So `dayView` stays a function of the day's records alone, and the weekend list is worked out
+     where the weekend is known:
+     - `dayview.ts` exports its charging as one function of the payers (the two halves, `payerFor`, the second-half
+       rule of D3031's reading — today ~340–368). `dayView` calls it with every payer, as today; `charges` is unchanged.
+     - `chargedDays` (`charge.ts`), on a date that is `nonWorking` and not charged as a run day, calls the same function
+       again with only that day's payers whose kind has `countsEveryDay` (the view's own records), and uses that list.
+       A day holding no every-day kind is dropped, as today. A working day and a run day read `charges`, as today.
+     - This is his rule exactly: among every-day kinds alone the every-day kind pays first, each half once, the longer
+       of two every-day kinds paying. It also settles the second-half rule on such a day: an every-day leave on a
+       weekend counts what it would count with the working-days leaves not there — CCL 06:00–10:00 beside EL
+       10:00–14:00 on a Saturday charges EL 0.5, not 1. **That last point is Fable's reading of D3425 beside D3031's
+       reading: told to him, with the Saturday example, in step 3's report.**
+     - **The snapshot follows the same rule.** `snapshotOf` (`leaveyear.ts` ~151) reads `dayView(approved).charges`,
+       the working-day list. Left alone, an EL approved on a shared Saturday half before its figure was typed would be
+       missing from the snapshot, and the typed figure would move by 0.5. So for an every-day kind, on a date that is
+       non-working when the figure is typed, the snapshot reads the every-day list; the store's `snapshotNow` and the
+       gate's rebuild (`LW_BAL.sameSnap`) ask the same `nonWorking` test `chargedDays` asks. Known and accepted: a
+       weekday made a public holiday (or unmade) after typing, holding a shared half of two kinds, may move that one
+       typed figure by 0.5; written in `engine-rules.md` at step 9.
+     - Tests: the Saturday example; the same two on a Monday (CCL pays); two every-day kinds sharing a Saturday half
+       (charged once, to the longer); the 06:00–14:00 pair; a pilot's run day unchanged; a typed EL figure not moved by
+       the Saturday pair approved before it was typed.
    - An every-day kind never asks whether the day is a holiday, so a date no period covers, another squadron's holiday
      list, or a holiday added after approval cannot move its count. A working-days kind still re-reads as today.
    - **EL changes for the past as well as the future** — the figures are worked out, never stored. Days taken for a past
@@ -360,24 +378,102 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
      on its corner if one was there (the host's reading, named on the card).
 
    The permissions table (`data-model.md` §11) gains the clear beside the type; the security read covers it (D1411).
-7. **OTL's name — DECIDED (Fable, D3231): one home at a time, on the seam's existing path.**
+7. **OTL's name — DECIDED (Fable, D3231): one home at a time, on the seam's existing path. Restated 8 Dec 26 by a
+   fresh Fable with the red team's rows 1–5 and 8 folded in, each read on the code first (§10d); a builder needs only
+   this section and step 5.**
+
+   **Where the name lives**
    - **While it is a bid** the leave is the war's own record and no Input exists, so the name sits on the request record
-     as `title`, beside `remarks`, `till` and `docIds`, and rides `requestWords`: into the Input on approval, back onto
-     the request on a put-back, with a moved bid. No new path is built.
-   - **Once approved, or filed on the Inputs page,** the Input's `title` is the only home (the seam rule: an absence is
-     one record, the Input). The war keeps no copy and re-reads it; a rename on the Inputs page shows on the war with
-     nothing carried.
+     (`warrecs.ts RequestRec`) as `title`, beside `remarks`, `till` and `docIds`. **Once approved, or filed on the Inputs
+     page,** the Input's `title` is the only home (the seam rule: an absence is one record, the Input). The war keeps no
+     copy and re-reads it.
    - **`Contrib` gains an optional `title`**, filled from the request record and, for an absence, from the Input
-     (`absences.ts`), for OTL only. Other kinds' contributions are not given one in this job.
-   - **One normaliser and one refusal.** `titledKind` holds OTL. Every door normalises with `titleOf` (40 letters) and asks
-     one new predicate, "an Other leave needs its name": the Inputs window and List form, the shared save
-     (`commitInputEdit`) and so the member's commit gate, the war's bid doors (one-day, drag, the day window's card) and
-     the approval door. A name that is empty, or only "OTL" or "Other leave" in any case, counts as no name (`titleOf`
-     already drops a title equal to the kind's key).
-   - **A change of kind:** into OTL needs the name first; away from OTL drops it by itself (`titleOf`).
-   - **The name is a person's typed text:** escaped at every builder that prints it (the grid box's tap, the day list,
-     Approvals, the person window, My leave, the bell, the history, the schedule's rows). The security read checks each.
+     (`absences.ts contribsOfInput`), for OTL only. Other kinds' contributions are not given one in this job.
    - Stored-field change: `data-schema.md` §World 2 (the request's `title`) and `data-model.md`, in the same change (D473).
+
+   **One normaliser, one refusal**
+   - `titledKind` (`inputs.ts` 956) holds OTL, so `titleOf` normalises its name as any title: trimmed, inner white space
+     collapsed, 40 letters (`TITLE_MAX`). The war's side normalises a request's name with the same function
+     (`titleOf('OTL', …)`), and a request of any other kind carries no `title` at all.
+   - **One new predicate, `otlNameProblem(type, title)`, in `inputs.ts` beside `titleOf`:** for OTL it answers "needs its
+     name" where the normalised name is empty, or is "OTL" or "Other leave" in any case. (`titleOf` by itself drops only
+     a title equal to the kind's key, "OTL"; "Other leave" is the predicate's to catch — checked on the code.) For any
+     other kind it answers nothing. Every door asks it and none words the rule itself; its words are §6 row 6.
+   - **The doors that ask it:** the Inputs window and the List form (`reqrow.ts`), the shared save (`inputedit.tsx`,
+     a new input and an edited one), the war's bid doors (Place in the one-day window, the drag window, a swap's second
+     tap, the day window's card if built), the request's words door (`setRequestWords`, below), the closed-day door
+     (D3426) and the approval door (`sync.ts approveWhy` — a nameless Other leave bid is skipped with the reason).
+
+   **It survives a reload (§10b row 1 — confirmed on the code)**
+   - `readRecBody` (`warrecs.ts` ~348) copies `remarks`, `till`, `docIds` and the stamps and nothing else, so a `title`
+     would be dropped at the first reload, and the bid would then be a nameless Other leave. It gains the title: read
+     only on a request whose code is OTL, normalised by `titleOf`, dropped where the predicate says "no name" or the
+     code is another kind. Built in the same change that registers OTL, never after.
+   - `requestWords` (`warrecs.ts` 77) gains `title`, so the two rebuilds that call it carry the name (`store.ts` ~3636,
+     ~6399). It is called in only those two places: step 5 starts by listing every place a request record is built or
+     copied (`kind: 'request'` in `store.ts`, `sync.ts`, `merge.ts`) and gives each the name where the rebuilt request
+     is still OTL, and no name where it is not.
+
+   **Two names never join into one leave (§10b row 2 — confirmed on the code)**
+   - What makes days one run of a bid is `reqRunKey` (`store.ts` 3667: kind, state, remarks, till, documents). It gains
+     the normalised name. Approvals' grouping (`approvals.ts` ~75), the words door's run and the "till" line read it, so
+     they follow.
+   - `doorApprove` (`sync.ts` ~705) builds its runs with a test of its own (~730: person, war, code, remarks, till,
+     documents, next day). It gains the name, and `inputRowFor` is handed the run's name so the Input is titled.
+   - The join to a neighbouring approved leave (`same`, ~777) compares the two Inputs' normalised names, so "Study
+     leave" approved beside an approved "Exam leave" stays two leaves; equal names join as today, and a day approved
+     between two different names joins neither.
+   - Any other place that joins neighbouring days of one kind into one bar or one line (the grid's joined bar, My
+     leave, the person window's list) is found by search at step 5 and compares the name for OTL.
+   - `leaveKey` (`absences.ts` ~316, "what makes a leave the same leave: everything but its remarks, documents") is
+     **not** given the name: a rename is a change of words, as D3426 treats it, not a different leave.
+
+   **Renaming, and the name coming back (§10b row 3 — confirmed: today there is no way)**
+   - **A bid's name is changed at the name box,** as its remarks are at the remarks box: `setRequestWords` and its
+     patch (`store.ts` ~3669) gain `title`, written across the bid's whole run in one command, one Undo. An empty name
+     is refused with the predicate's words and the old name stays. The same door serves the closed day (D3426).
+   - **Placing Other leave again over his own Other leave bid** with another name renames that bid (today a same-code
+     place is ignored); with the same name it does nothing.
+   - **A put-back** (an approval taken back to a bid) copies the Input's `title` onto the request it rebuilds, as it
+     copies who placed it; a put-back then a reload keeps the name (the test of row 1).
+   - **A rename on the Inputs page reaches the war at once (§10b row 5 — confirmed):** `absenceSignature`
+     (`absences.ts` 322) leaves the title out, so the war's index would not rebuild and the old name would stay on the
+     grid until something else changed. It gains the normalised name for OTL only; other kinds' signatures are unchanged.
+
+   **A change of kind (§10b row 8 — confirmed, and wider than reported)**
+   - `titleOf` and the two places that carry a title across a change of kind look only at the kind changed **to**: the
+     window's Type handler clears the title only when the new kind takes none (`InputWindow.tsx` ~977), and the save
+     falls back to the record's old title (`inputedit.tsx` ~1498, ~2365). So an Other leave "Study leave" changed to a
+     Course would become a course called "Study leave" — and, the other way, a Course titled "Staff course" changed to
+     Other leave would become a leave named "Staff course" without anyone typing its name.
+   - **Decided: a change of kind into or out of OTL starts with an empty name box, both ways.** The window clears the
+     box, and the save takes only what was typed after the change, never the record's old title. Into OTL the name is
+     then needed before the save; out of OTL the name is gone, to any kind, a kind that takes a title too. Undo brings
+     the whole record back, its name with it. A change between two commitment kinds keeps its title, as today.
+   - On the war a bid retyped away from OTL loses its `title` (the rule above: only an OTL request carries one), and a
+     bid retyped to OTL goes through Place.
+
+   **The member's commit gate (§10b row 4 — confirmed: the earlier text here, "the shared save and so the member's
+   commit gate", was wrong)**
+   - The gate does not run the save. For a member's input it asks `inputBreach` (`perms.ts` ~1053, called at ~1650
+     and ~3548), which checks whose input it is and the scheduler's marks, never its content; for a member's war day
+     (`lw.cell`, ~3619) it checks whose row, who placed the bid and whether the day is open. So a forged member command
+     could store an Other leave with no name, or a name of 5,000 letters.
+   - **Decided: the gate asks the predicate itself, in both branches, on a forward write.** In `inputBreach`, after
+     its `if (replayed || !f) return null`: an input left as OTL must carry a name that is already normal (equal to
+     `titleOf` of itself) and passes `otlNameProblem`. In the `lw.cell` branch: every request the command leaves on the
+     cell whose code is OTL the same, and a request of another kind must carry no `title`. A vouched Undo or Redo is
+     not asked, as for every other check there (it writes back images it took).
+   - **The closed day (D3426).** `onlyChangesWords` (`perms.ts` ~902) lets a member change only `remarks`, `till` and
+     `docIds` of his own pending request on a closed day. It gains `title`, so the rename passes there; the predicate
+     above still refuses an empty or over-long one, and a code, a state or a record added is still refused.
+   - An admin's command is not gated (as today); the store's doors refuse a nameless Other leave for him too.
+   - `data-model.md` §11 gains the rule in the same change (D200); the security read covers both branches (D1411).
+
+   **The name is a person's typed text:** escaped at every builder that prints it (the grid box's tap, the day list,
+   Approvals, the person window, My leave, the bell, the history, the schedule's rows). The security read checks each.
+
+   **His rulings on it (written by chat 320 from the full rows; unchanged)**
    - **How it is placed (his D3416, §8 Q5 A).** Picking Other leave in More ▾ places nothing: More lights "OTL ▾", the
      keys go into the name box (placeholder "Which leave? (needed)"), and a "Place" button at the box's right, greyed
      while the box is empty (or holds only spaces, "OTL" or "Other leave"), places it; Enter on a desktop or Done on the
@@ -455,14 +551,31 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
       sees either, only while the switch is on — D3262's readings, now his); one press, no question, Undo takes it back.
       It ends when he presses his own "Lock typed balances" (U2), and turning the switch off and on again empties the set
       (U3). Other members see nothing of it; he sees "Unlocked for you by admin" (`words-r8c.json`). An unlocked person may
-      retype a figure he had locked (D3266's point under A), so the unlock opens his own locked figures. **Whether it also
-      opens a figure an admin typed for him is not stated in the rows — check card E1's drawings `img/r8c-*`, `r8d-*` at
-      step 4a; if they do not settle it, it is put to him as a reading before that step.**
+      retype a figure he had locked (D3266's point under A), so the unlock opens his own locked figures.
+    - **OPEN — a reading, to put to him before step 4a (checked 8 Dec 26 by a fresh Fable, §10d; not decided here):
+      does the admin's unlock of one person also open a figure an admin typed for him?** The drawings do not settle it:
+      `img/r8c-d-U1`–`U3`, `r8c-p-U1`–`U3` and `r8d-d-R1`, `R2`, `r8d-p-R1` were drawn on 5 Dec, before card E4 (7 Dec)
+      made an admin-typed figure a locked one, and show nothing of who typed a figure (six of the nine opened: U1 and U3
+      on a desktop, U2 on a phone, R1 on both, R2 on a desktop; the other three are the same screens at the other size); `words-r8c.json` and
+      `words-r8d.json` have no line for it. The rows pull two ways: D3412 adds to D3267 that an admin-typed figure "stays
+      locked for the member until the switch is next turned off", which read alone says the unlock of one person does
+      not open it; the refinement he answered "as fable says" (`fable-r10-refine.md`, its last list) recommends the
+      opposite — "the same should hold for the unlock of one person … the two unlocks should not differ" — but names
+      that line as the writer's own, "not asked of him", and D3412's row does not carry it.
+      *Worked example:* "Lock for members" is on. Saber, an admin, typed 5 in Ranger's CCL last month. Today Saber
+      presses "Unlock for Ranger" so Ranger can fix his own figures. May Ranger now change that 5?
+      *Recommendation:* yes — the unlock opens every figure on his row, as the switch-off does, so the two unlocks work
+      alike and an admin can hand one box back to one member without opening everyone's; an admin who wants a figure
+      kept simply does not unlock him, or types it again after. *The other answer:* no — it stays the admin's until the
+      switch is next turned off. **Step 4a does not start until he answers; the answer changes one line of the
+      predicate below and one test.**
     - **Who may type or clear a member's box — one predicate, asked by the box, the store and the gate alike:** an admin
       always; the member only on his own row, only while he may type (the switch off, or he is in the unlocked set), and
-      only a figure not `locked` (or, while he is in the unlocked set, his own locked figure). `balanceProblem` gains it
-      with its words ("Locked by admin" as today; a locked figure's tap tag as above); `perms.ts` repeats it for
-      `lw.balance` and for the clear (§4.6).
+      only a figure not `locked` — or, while he is in the unlocked set, a locked figure whose `by` is himself (and, if he
+      answers the open reading yes, any locked figure on his row). `balanceProblem` gains it with its words ("Locked by
+      admin" as today; a locked figure's tap tag as above); `perms.ts` repeats it for `lw.balance` and for the clear
+      (§4.6). One function in `leaveyear.ts` beside `readTypedBalShape`, given the row as it stood, the switch and
+      whether he is unlocked; the box, `balanceProblem` and the gate's probe (`LW_BAL`) all call it, none works it out.
     - **His "Lock typed balances" (D3264, words `words-r8d.json`):** on the Balances page bar ("Lock balances" on a phone
       if it does not fit) and in his person window; lit while any figure he typed is not yet locked; a figure counts the
       moment he leaves its box. Pressed while LVE's carried forward is empty, nothing locks and the tag "Nothing locked
@@ -484,6 +597,66 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
     - **Gate and security:** three new or widened commands — the member's lock (own pid, own typed figures), the admin's
       unlock or lock of one person (admin only), the switch-off clearing every `locked` (admin only, the existing command
       widened) — each a `perms.ts` case, `data-model.md` §11 gaining each row, a security read (D1411).
+
+    **How it is built — checked on the code and corrected by a fresh Fable (D3231, 8 Dec 26; §10d). Where a bullet
+    above and this block differ, this block wins.**
+    - **The `locked` flag is right, but the typed row has one exact shape today.** `readTypedBalShape` (`leaveyear.ts`
+      ~195) refuses a row holding any field but `amount`, `cf`, `day`, `by`, `snap`, and the store and the gate both
+      read rows through it. It gains `locked`, accepted only as `true` (absent otherwise), on every typed kind.
+    - **A lock is not a typing.** The member's gate (`perms.ts` ~3648–3664) passes a forward write of his row only if
+      it is typed by him, today, with the snapshot of now. A lock press written as a typing would be refused, or would
+      re-date the figure and move it. So the lock is its own change: the row byte for byte as it stood, plus `locked`.
+      The gate gains that one case — *before* is a row on his own line, not locked; *after* is the same row with
+      `locked: true` — whoever typed it. Nothing else of a member's may set `locked`, and none may take it off, except
+      his vouched Undo or Redo (below). A member's typing or clearing never writes `locked`.
+    - **Set when someone else types it.** `setTypedBalance` writes `locked: true` whenever the typist is not the person
+      himself — simpler than "an admin, his own row excepted", and the same thing, since only an admin can type in
+      another's box. Typed over a figure the member had locked, it stays locked and `by` becomes the admin (D3266,
+      D3267). The tag reads `by`: himself, "Locked. Only an admin can change it."; anyone else, "Typed by Saber. …".
+    - **The unlocked people are one stored row each, never a list in the switch's row.** Chat 320 put the set in
+      `lw.config` beside `balLock`, but his own "Lock typed balances" must end his unlock (U2), and `lw.config` is an
+      admin's record at the gate (~3686): a member's command touching it is refused whole. So: one row per unlocked
+      person, id the person (a small collection of its own, `lw.balopen`, or keyed rows as `rows.ts` keeps the
+      switch's — the builder's choice, written in `data-schema.md`). An admin writes or deletes any; a member's command
+      may only delete his own, and only in his lock command; he never writes one, except by his vouched Undo.
+    - **The gate judges by what stood before the command.** "Open to him" is asked of the row's *before* image and of
+      the switch and his unlock row as stored before the command, never of what the command leaves, so one forged
+      command cannot unlock and type together. A member's command that also changes the switch is refused already.
+    - **The order of the gate's checks for `lw.balance`:** another's row; no Leave War; a kind not typed; then a vouched
+      Undo or Redo of his own (passes — it writes back images, and it opens nothing the switch closes); then the
+      lock-only change (passes); then "open to him" for a type or a clear; then the typing's own checks as today; a
+      clear as §4.6. Today the switch is asked before the Undo check; it moves into "open to him".
+    - **His lock command** locks, in one command and one Undo: every figure on his row that is typed, open to him and
+      not locked, and deletes his unlock row if he has one. **A reading, told to him with step 4a's report:** this
+      includes a figure an admin typed that a switch-off has since opened — it is on his row and open to him, D3412 says
+      his button is lit after a switch-off, and otherwise he could lock it only by typing it again. The question names
+      exactly these figures. While the switch is on and he is not unlocked nothing on his row is open to him, so the
+      button is not lit (a reading, the same report).
+    - **Carried forward empty.** `cf` is already optional in the stored shape; only `setTypedBalance`'s `cf ?? 0`
+      changes. `KindFigures` gains one flag, "carried forward not typed", worked out in `personFigures`; the Balances
+      box, the person window, the lock's question and the tag read the flag, none reads `typed.cf` itself. The sums
+      already read an absent `cf` as 0 (`runYears`). **A reading, to put to him with the open reading above:** an admin
+      types Ranger's Official bal and leaves carried forward empty — the row is locked for Ranger, so he cannot type
+      the carried figure, and by D3264's words nothing of his would ever lock. *Recommendation:* "nothing locks while
+      carried forward is empty" applies only while the LVE box is his to type; where it is locked for him, his press
+      locks the rest and the admin types the carried figure.
+    - **The switch-off** (`store.ts` ~5705, `lw.balLock`) in one command: the switch, `locked` taken off every row of
+      this war's people, every unlock row deleted — so off and on again leaves nobody unlocked (U3). No amount, day,
+      typist or snapshot changes. Its Undo is the timeline's ordinary restore of those rows; it is refused, naming who,
+      where one of them has changed since (D148), which is D3412's "another admin changed a lock since".
+    - **The admin's unlock of one person** writes or deletes that one row; it never touches `locked` on his figures.
+    - **Undo of his own lock (D3268)** writes back the rows as they stood: `locked` off, his unlock row back if the
+      press deleted it. It passes the gate only as a vouched replay; where an admin has since typed one of those
+      figures, or unlocked or locked him again, the timeline refuses it, naming who.
+    - **Multi-squadron (§9):** the switch, the unlock rows and the switch-off's sweep are this war's own; re-check
+      against the squadrons build that a man of another war's row is never swept.
+    - **Tests added to step 4a:** a row with `locked` loads, one with `locked: false` or any other extra field does
+      not; a lock leaves `day`, `by`, `snap` and the figure untouched; at the gate, a member's command that sets
+      `locked` and changes the amount, takes `locked` off, writes his own unlock row, or deletes another's — each
+      refused; his unlock row deleted outside a lock command refused; one forged command that deletes a lock and types
+      refused; the lock-only change passes with the switch off, and while he is unlocked; his Undo of a lock passes and
+      is refused after an admin typed that figure; a figure typed by an admin in an admin's own row not locked; the
+      "carried forward not typed" flag for an absent `cf` and not for 0.
 13. **A grade changed during the year (his D3269, narrowing D1490; D3412; D3413).** Today (`ui-contracts.md` §Grades,
     `setGradeDays`, `lw.grade`): a person's grade counts from the next 1 January. What is built:
     - Changing a person's grade moves his Official bal at once by the difference between the two grades' days for this
@@ -497,9 +670,44 @@ Each call marked **DECIDED (Fable, D3231)** was made in the revision after readi
     - History: under the grade line, "Official bal 24 → 27 (+3 with grade)", lowered "Official bal 27 → 24 (−3 with
       grade)"; no such line where nothing moved — a first grade, or an Official bal never typed (D3413).
     - Undo of a grade change takes the grade and its days back together, one command, its one "Undo — …" line as today.
-    - Where the days land is decided at step 4b by a fresh Fable after reading `leaveyear.ts`' yearly figure: either an
-      adjustment kept beside the typed figure, or the grade's days for the year read per person — never a rewrite of the
-      typed row's `amount` or `snap`, which would break the snapshot rule (§2, §4.4).
+    - **Where the days land — DECIDED (Fable, D3231, 8 Dec 26; §10d): an adjustment kept beside the typed figure, on
+      the LVE typed row itself, as one new field. `amount`, `cf`, `day`, `by`, `snap` and `locked` are never touched.**
+      - *Today* (`leaveyear.ts runYears` ~250, `gradeDaysOn` ~222): a typed LVE figure is whole for the year it was
+        typed in; each later 1 January adds the days of the grade he held just before it. Nothing moves in between.
+      - *Why not "the grade's days read per person"* (working the difference out from the grade history each time): the
+        grade history and the typed row are both dated by the day only, so a grade changed and a figure typed on the
+        same day cannot be put in order, and the app could not tell "typed 24, then made Senior" (27) from "made
+        Senior, then typed 27" (27, not 30). A figure typed after a grade change is already whole and must not be moved
+        again (the refinement he approved, D3412).
+      - *Why on the row, not a record of its own:* typing Official bal writes the whole row afresh, so the adjustment
+        goes with the figure it adjusted, by itself and in the right order — no member's command has to clear an
+        admin's record. Undo of the grade change puts the row back as one of the command's images, and the timeline
+        refuses it, naming who, where someone has typed that figure since (D148), which is the rule the refinement asks.
+      - *The field:* `gadj`, on an LVE row only: for each year it holds, the days moved so far (`n`, a half or whole,
+        either sign) and the grade days that year's figure now holds (`held`). `readTypedBalShape` accepts it in that
+        one shape. Only the person-grade command (`setPersonGrade`, `lw.grade`, an admin's) writes it; a member's
+        forward write of his row must carry none, and his lock-only change (§4.12) must leave it as it stood.
+      - *The command,* when an admin changes a person's grade and he has a typed LVE row: `held` is the row's own for
+        this year if it has one; else, for a figure typed in an earlier year, what this 1 January added
+        (`gradeDaysOn`); else the days of the grade he had when the figure was typed (read before the command's own
+        change); none if he had no grade. The new grade's days are those counting for this year — the grade's last
+        "+ days" dated before this 1 January, or its first where the grade is newer than that (a reading of "the days
+        that count for this year"; told to him). Then: to a grade, with something held — `n` moves by new less held,
+        `held` becomes the new; to a grade, with nothing held (a first grade) — nothing moves, `held` becomes the new,
+        so a second change the same year gives the difference (Fable's reading of the approved refinement's "the grade he
+        was last moved to"; told to him with step 4b's report); to "No grade" — nothing moves and `held` stays, so a
+        wrong tap put right lands where it started. A grade's "+ days" changed and a grade deleted write nothing.
+      - *The sum:* `runYears` adds a year's `n` to that year's own leave (never to carried forward), for App bal and
+        War bal alike; left unused it carries into the next year as any leave does. A later 1 January adds the grade's
+        days as today, and that year starts with no `held` of its own.
+      - *No typed LVE row* (never typed, or only an old opening): nothing is written and nothing moves; no history
+        line. The figure typed later is whole. Old openings are demo data (D56).
+      - *The history line's figures* are the Official bal the store shows before and after the command, written by the
+        command, never by the caller.
+      - *Known and accepted:* a figure retyped while he stands at "No grade" by a wrong tap has nothing held, so the
+        tap put right adds nothing; the retyped figure is whole, and the admin types it right.
+      - Stored-shape change: `data-schema.md`, `data-model.md` (D473); the gate is unchanged for an admin and refuses a
+        member's `gadj`; the security read covers it (D1411).
 14. **The "?" card as a chart (his D3418, narrowing D3209).** `TypeLegend.tsx` draws one top sentence, then per group a
     header with one column, "Stand by" (under it, in the first group only, "SC SPARE, AVALON, BB"), and per kind its code,
     its name, a tick or a cross, and a short line only where the row differs (ATT B, Meeting, Upchit, SANS
@@ -534,7 +742,9 @@ affected test files; the full suite once per step group.
    moves the CCL count and not the MAT count; a MAT across dates no period covers; a half day on a Saturday = 0.5; AM CCL
    + PM EL on a Saturday = 0.5, all of it EL's; CCL 08:00–11:00 and EL 11:00–12:00 on Sat 12 Dec charge EL 0.5 and CCL
    nothing, the same pair on a Monday charging CCL, two every-day kinds sharing a Saturday half charged once (D3425,
-   §4.4); a medical cutting a MAT day on a Saturday — the "sick cuts leave" message reads the per-kind rule, not its own
+   §4.4); CCL 06:00–10:00 beside EL 10:00–14:00 on a Saturday charging EL 0.5; a typed EL figure not moved by a shared
+   Saturday half approved before it was typed (the snapshot reads the every-day list, §4.4); `dayView`'s own `charges`
+   unchanged for every caller; a medical cutting a MAT day on a Saturday — the "sick cuts leave" message reads the per-kind rule, not its own
    count beside `chargedDays` (§10b row 11); a pilot's
    15-day LL run broken by a MAT day, and a 15-day run with no other kind still charged every day; LL, OL and OIL on a
    weekend unchanged for a WSO; a tracked MAT balance going down by 4 for the first example, its Pending tag the same; a
@@ -565,20 +775,49 @@ affected test files; the full suite once per step group.
    and admin-typed figures too, no figure moving, Undo putting every lock back; the padlock and "Unlock for Ranger" shown
    to an admin only, only while the switch is on; nothing opens on 1 January; at the gate, forged member commands — a
    lock of another's figures, an unlock of himself, a type or clear of a locked figure — each refused; the D3260 reading
-   left open in §4.12 answered before the step starts.
+   left open in §4.12, and the carried-forward reading beside it, answered before the step starts; the tests listed at
+   the foot of §4.12.
 4b. **A grade changed during the year (H — §4.13; a figure the app works out).** Tests, each failing first: Junior to
    Senior pilot on 10 Mar adds 3 to Official bal at once, War bal with it, carried forward unmoved; Senior to Junior
    takes 3 off; a first grade adds nothing until 1 January; a grade's "+ days" changed, or a grade deleted, changes nothing
    until then; Junior → No grade → Senior the same day adds 3, and back to Junior lands where it started; the history line
    "Official bal 24 → 27 (+3 with grade)" and "Official bal 27 → 24 (−3 with grade)", none for a first grade or a never-
    typed Official bal; a locked figure still moves; Undo takes the grade and its days back together, its one line; the
-   typed row's snapshot untouched (§2). Each test names D3269, D3412 or D3413.
+   typed row's snapshot untouched (§2). Each test names D3269, D3412 or D3413. From §4.13's decision: the grade
+   command leaves `amount`, `cf`, `day`, `by`, `snap` and `locked` byte for byte; typed 24 then made Senior the same day
+   reads 27, made Senior then typed 27 the same day reads 27; a figure typed in an earlier year and rolled over moves by
+   the difference from what 1 January added; the days left unused carry into next year and carried forward this year
+   does not move; a first grade then a second the same year adds the difference; a man moved to a grade made this year
+   gets its first days; no typed LVE row, nothing written; Undo refused, naming who, after the figure was typed again;
+   at the gate a member's row carrying `gadj` refused, his lock leaving it as it stood.
 5. **OTL and its name (H — a stored field; decided, §4.7).** OTL's catalogue rows (`local:true`, `countsEveryDay`), then:
    `titledKind` holds OTL; the one "needs its name" refusal at every door of §4.7; the request record's `title` and
    `requestWords`; the approval door and the put-back; `Contrib`'s title; the Place door (D3416); the name carried across
    a change of days (D3424); the member's rename on a closed day (D3426); the kind tag (`inpKindTag`, `inputs.ts` 994)
    reading "Other leave" for OTL, never its key — tested on the Unavailable row, the Board row and the crew list (§10b
    row 7).
+   **From §4.7 (the red team's rows 1–5 and 8, folded 8 Dec 26), in this order, each with its failing test first:**
+   (a) list every place a request record is built or copied; (b) `otlNameProblem` and `titledKind`; (c) `readRecBody`,
+   `requestWords`, `reqRunKey`, `setRequestWords` take the name — in the same commit that registers OTL; (d)
+   `doorApprove`'s run test, `inputRowFor`, the `same` join, the put-back; (e) `absenceSignature`; (f) the change of
+   kind, both ways; (g) the gate's two branches and `onlyChangesWords`. Their tests:
+   - *Reload:* a named bid, saved and loaded again, keeps its name; approved, the Input is titled; put back and loaded
+     again, the bid keeps it; Undo and Redo of each; a stored request of another kind carrying a `title` loads without it.
+   - *Two names:* Mon 14 "Study leave" and Tue 15 "Exam leave" approved together make two leaves; approved one after
+     the other, two; "Study leave" Mon 14 and Wed 16 with "Exam leave" Tue 15 approved between them joins neither; two
+     days of the same name still join into one; Approvals lists the two names as two lines; a remark typed on one name's
+     run does not reach the other's.
+   - *Rename:* a bid's name changed at the name box changes its whole run in one Undo; Place with a new name over his
+     own Other leave bid renames it, with the same name does nothing; an emptied name is refused and the old one stays.
+   - *The Inputs page to the war:* an approved "Study leave" renamed "Exam leave" on the Inputs page shows the new name
+     on the war's box and day list with no reload; a remarks-only edit still rebuilds nothing.
+   - *Change of kind:* "Study leave" changed to Course saves a course with no title, and to LL a leave with none; a
+     Course titled "Staff course" changed to Other leave shows an empty name box and is refused until a name is typed;
+     Undo of each brings the old kind and its name back; Course to Training keeps its title.
+   - *The gate, forged member commands:* an Other leave input and an Other leave bid each with no name, with spaces
+     only, with "OTL", with "other leave", with 5,000 letters and with a name not normalised — each refused; a valid
+     name passes; a bid of LL carrying a `title` refused; on a closed day his pending Other leave's name changed passes,
+     the same command also changing its code or state refused; his vouched Undo of a rename passes.
    Tests: OTL counts every day and may stand by; no save without a name at each door, a forged member command included
    (the refusal "Blocked: Other leave needs its name. Type which leave it is.", D3419); "OTL", "other leave" and spaces
    count as no name; Place greyed while the box is empty, Place, Enter and Done each placing it, closing first placing
@@ -893,6 +1132,12 @@ fresh Opus both read (D1770); Fable's fold-in of rows 1–5 and 8 is owed before
 answers D3425 and D3264 / D3267, into §4.4, §4.6 and steps 3, 4. Rows 1–5 and 8 by a fresh Fable (§10d). Where this
 table and §2–§5 now differ, §2–§5 win.
 
+**Rows 1–5 and 8 folded 8 Dec 26 by a fresh Fable (§10d),** each read on the code first: row 1 → §4.7 "It survives a
+reload"; row 2 → "Two names never join into one leave"; row 3 → "Renaming, and the name coming back"; row 4 → "The
+member's commit gate"; row 5 → the last point of "Renaming"; row 8 → "A change of kind" (found wider than reported:
+it holds into OTL as well as out of it); their tests in step 5. All twelve rows are now folded; nothing in this table
+is still owed.
+
 ## 10c. Chat 320's fold of §8's answers (Opus, 8 Dec 26)
 
 Every change, one line each; the rulings read in their full rows first.
@@ -927,3 +1172,102 @@ Every change, one line each; the rulings read in their full rows first.
 
 **Could not check:** the running app (nothing was run); the drawings of cards E1 and Q4 were not reopened — their words
 come from the approved `words-*.json` files and the full rows.
+
+## 10d. Fable's fold of §10b rows 1–5 and 8, and its check of §4.4, §4.12, §4.13 (8 Dec 26)
+
+A fresh Fable, who wrote none of this plan (D3231). Read first: §0, §2, §4, §5, §6, §10b, §10c; both red-team
+reports' findings as the table states them; the full rows of D3260–D3269, D3410–D3413 and D3425; the Leave War page's
+lock and grade lines through those rows. Then the code first-hand: `warrecs.ts` (`RequestRec`, `requestWords`,
+`readRecBody`); `store.ts` (`reqRunKey`, `setRequestWords`, `setRemarksOn`, `balanceProblem`, `setTypedBalance`, the
+switch); `sync.ts` (`doorApprove` whole, its `same` join); `perms.ts` (`onlyChangesWords`, `inputBreach`, the member's
+`inputs`, `lw.cell` and `lw.balance` branches, the admin-only list); `absences.ts` (`leaveKey`, `absenceSignature`,
+`inputRowFor`); `inputs.ts` (`titledKind`, `titleOf`, `inpLabel`, `inpKindTag`) and every reader of the two title
+helpers; `dayview.ts` (`payerFor`, `dayView`, the second-half rule) and every caller of `dayView`; `charge.ts`
+(`chargedDays`); `leaveyear.ts` (`snapshotOf`, `readTypedBalShape`, `typedOrStart`, `gradeDaysOn`, `runYears`,
+`personFigures`); `ui-contracts.md` §Lock for members. Nothing was run.
+
+**Every change, one line each**
+
+1. §4.7 restructured under headings (where the name lives; one normaliser, one refusal; reload; two names; renaming;
+   change of kind; the gate; his rulings), so it reads alone. Chat 320's bullets for D3416, D3424, D3426 and D3419 are
+   unchanged, under "His rulings on it".
+2. §4.7, row 1 (confirmed): `readRecBody` gains the title, for an OTL request only, normalised, in the commit that
+   registers OTL; `requestWords` gains it. Added: `requestWords` is called in only two places, so step 5 starts by
+   listing every place a request is built or copied.
+3. §4.7, row 2 (confirmed): `reqRunKey`, `doorApprove`'s own run test and the `same` join compare the name;
+   `inputRowFor` is handed it. Added: `leaveKey` is deliberately not given the name — a rename is a change of words.
+4. §4.7, row 3 (confirmed): `setRequestWords` and its patch gain `title`, run-wide, one Undo; Place over his own Other
+   leave bid with a new name renames it; the put-back copies the Input's title to the request.
+5. §4.7, row 5 (confirmed): `absenceSignature` gains the name for OTL only.
+6. §4.7, row 8 (confirmed, and wider): the fault holds both ways — a Course titled "Staff course" changed to Other
+   leave would become a leave of that name with nobody typing it. Decided: a change of kind into or out of OTL starts
+   with an empty name box; the save never falls back to the record's old title across that change.
+7. §4.7, row 4 (confirmed): the sentence "the shared save and so the member's commit gate" is removed as wrong. The
+   gate asks `otlNameProblem` itself in `inputBreach` and in the `lw.cell` branch, requires an already-normal name
+   (so 5,000 letters is refused) and no `title` on a request of another kind; `onlyChangesWords` gains `title` so
+   D3426's closed-day rename passes — without it the gate would refuse the rename his ruling allows.
+8. §4.7: corrected a small claim — `titleOf` drops only a title equal to the key "OTL"; "Other leave" is caught by
+   the new predicate, not by `titleOf`.
+9. §5 step 5: the build order (a)–(g) and six groups of tests for rows 1–5 and 8.
+10. §4.4 shared half: chat 320's "weekend or holiday" flag passed into `dayView` replaced (item A below).
+11. §5 step 3: three tests added (the 06:00–14:00 pair, the snapshot, `charges` unchanged for every caller).
+12. §4.12: the open reading written out with its sources, a worked example and a recommendation, still open (item C).
+13. §4.12: the predicate's bullet names the one line the open reading changes, and its one home in `leaveyear.ts`.
+14. §4.12: a new block, "How it is built — checked on the code and corrected" (item B below), with step 4a's added tests.
+15. §4.13: the last bullet replaced by the decision — where the grade's days land (item D below).
+16. §5 steps 4a and 4b: point at the new tests; 4a also waits on the carried-forward reading.
+17. §10b: a note under the table — rows 1–5 and 8 folded, where each went; all twelve rows now folded.
+
+**What was wrong in the host's sections, and what changed**
+
+- **A. §4.4 — the flag into `dayView` cannot be built as written.** `dayView` has twelve callers outside the tests;
+  most hold no holiday list, and the views are built once and charged later. Decided instead: `dayView` is untouched;
+  its charging becomes one exported function; `chargedDays`, which already knows the date, runs it again over the
+  every-day kinds alone on a non-working, non-run day. Same result for his Saturday example, no caller changed.
+  **Also found:** the snapshot (`snapshotOf`) reads the working-day list, so a typed EL figure would have moved by 0.5
+  for a shared Saturday half approved before typing; it now reads the every-day list on a date non-working at typing.
+  One residue named and accepted (a holiday made or unmade later on such a day).
+- **B. §4.12 — five corrections.** (1) The typed row has one exact stored shape that refuses any new field; it must
+  be widened for `locked`. (2) A lock cannot be written as a typing: the gate would refuse it or re-date the figure;
+  the lock is its own change, the row byte for byte plus the flag. (3) The unlocked set cannot live in `lw.config`
+  beside the switch: the member's own lock must end his unlock, and that record is admin-only at the gate — one row
+  per unlocked person, a member deleting only his own, only in his lock command. (4) The gate must judge "open to
+  him" by what stood before the command, and the Undo check must come before it. (5) `locked` is set whenever the
+  typist is not the person, which is the same as chat 320's rule and simpler. The switch-off, the admin's unlock,
+  Undo of each and carried forward kept absent were checked and stand, with their mechanics written out.
+- **C. §4.12's open reading — not settled by the drawings or the rows; left open, not decided.** Card E1's pictures
+  (`r8c-*`, `r8d-*`: six of the nine opened, the words files of both read) were drawn two days before an admin-typed figure became a
+  locked one and show none. D3412's row says such a figure "stays locked … until the switch is next turned off"; the
+  refinement he approved recommends the unlock of one person opens it too, but names that as the writer's own, not
+  asked of him. Put to him before step 4a, with the example and the recommendation (yes, the two unlocks alike).
+- **D. §4.13 — decided: an adjustment on the LVE typed row itself (`gadj`), amount and snapshot never touched.**
+  Reading the days per person from the grade history fails: both are dated by the day only, so "typed, then made
+  Senior" and "made Senior, then typed" on one day cannot be told apart. On the row, a fresh typing drops the
+  adjustment by itself, and Undo's refusal after a retype comes from the timeline as it stands.
+
+**Readings named, for the host to put or tell (none decided here as his)**
+
+1. *To put before step 4a:* does the unlock of one person open an admin-typed figure (item C).
+2. *To put with it:* an admin types a member's Official bal and leaves carried forward empty — may the member still
+   lock his other figures? Recommended yes; by D3264's words alone he never could.
+3. *To tell, step 4a's report:* his lock also locks an admin-typed figure a switch-off has opened; the button is not
+   lit while the switch is on and he is not unlocked.
+4. *To tell, step 3's report:* an every-day leave on a weekend counts as if the working-days leaves were not there
+   (CCL 06:00–10:00 beside EL 10:00–14:00 on a Saturday: EL 0.5).
+5. *To tell, step 4b's report:* a first grade then a second the same year adds the difference; a grade made this
+   year counts its first days for this year.
+
+**Could not check**
+
+- The running app; no test was run. Every fact is from reading the code on this branch, which holds neither the
+  multi-squadron build nor the day window (§9 stands in).
+- The put-back door's own lines in `sync.ts` (where the request is rebuilt from the Input) and the other places a
+  request record is built: named for step 5's first task, not read line by line.
+- The grid's joined bar, My leave's and the person window's lists: whether each joins neighbouring days by a test of
+  its own — left to step 5's search.
+- `InputWindow.tsx` ~977 and `inputedit.tsx` ~1498, ~2365: read as the search printed them, not in their full handlers.
+- How `rows.ts` would store one row per unlocked person; `store.ts setPersonGrade`'s body beyond its first lines.
+- `ui-contracts.md` §Grades and the Leave War rulings page were read through the full rows and the contract's lock
+  section, not line by line.
+- Whether he was shown the refinement's last list (the line on the unlock of one person) when he answered "as fable
+  says": the row does not say, which is why item C stays open.
