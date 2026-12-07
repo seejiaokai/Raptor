@@ -121,6 +121,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [CAL-DAY-DOTS] — his D3039 (1 Dec 26): a tiny coloured dot under each held day on the small calendar (Pick a range, an input's window), half a dot for a half day — drawn and approved; a day with overlapping inputs shows a dot for each (D3041); not built.
 - [LEAVE-CHANGE-STARTS-CLEAN] — his D3037 (1 Dec 26): any change to a leave removes its remarks and Document, warned first; the grid's Move and the Inputs window's date change keep them today — drawn first; not built.
 - [LW-OLD-FINDS-226] — five older Leave War faults chat 226's walk and reads found (Away line's run sum, lit silent Undo after a Delete, the midnight ring, a press outside an Inputs window, a member keeping the war-approved mark); not built.
+- [LW-SILENT-DROPS] — three places on the Leave War where typed words are dropped without a word today, found by the guard rail's count (8 Dec 26): the Event sheet's presets and back, the presets' Done, the OIL tracker's ⚙; not built, for his look.
 - [LW-HOURS-BY-LENGTH] — his D2968 (29 Nov 26): a leave with set hours counts 0.5 or 1 by its length, not by which side of noon; his D3031: six hours or less a half day, more a whole day, the half by the side of noon its middle falls on; across noon built (PR 875); his D3046 (a leave wholly in one half by its length, a medical's leftover keeping its half) not built.
 - [LW-PERIODS-MANAGE] — his D2890, D2891 (28 Nov 26): "+ New period" at the top of the period list; delete or archive a period, its effects drawn and put to him first; not built.
 - [LW-MONTH-EDGES] — his D3022, D3024 (1 Dec 26): a thin cyan line down the grid where each month starts; chosen, not built.
@@ -860,6 +861,14 @@ recommended "stop that Save with the same note"); U6's three questions beside th
 
 ### [MSQ-PICK-GUARD] The guard rail: a squadron pick or a change of view closes what is open, only "Not saved" refusing (his D2403, 24 Nov 26, chat 162; since D2825, 27 Nov 26) — OPEN
 
+**Chat 321 (8 Dec 26, the night) — G1-1 finished, G1-2a built:** the count reaches every form, the Leave War's twelve
+sheets included; "Discard what you typed?" asks at the top bar's squadron menu (G1-2a, red first, its browser file 3/3
+and the build passed under the lock at 07:30). G1-2b is now the bell alone; G1-3, G1-4 and G1-6's briefs are at
+revision 2, each with its fresh Fable check folded (`raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-*`).
+**Found, MISSING, for his look (G1-6's Fable check F2):** the schedule's own Input pop-up — the commonest form of all —
+asks nothing at its ✕, Escape or a tap outside, though D3364 has every form he fills ask with two boxes changed; to draw
+first, then build in G1-6. Three older silent drops the count found on the Leave War: [LW-SILENT-DROPS].
+
 **Chat 314 (8 Dec 26) — G1-1, the count, mostly built** (the KR plan §16.3's "Built so far"; `src/ui/msq-guard-count.test.tsx`
 red first): every form but the Leave War's sheets and the Tracker's "Edit details" reports its boxes; nothing on screen
 changes until G1-2. **Found, for his look (not a fault for G1):** the Input window open on the Inputs page FOLLOWS a page
@@ -867,7 +876,8 @@ change — on Admin it comes back as the full-screen dialog over the page names 
 `raptor-port/docs/mock/2026-12-07-g1-round2/` `F1b-inputwindow-follows-to-admin-desktop`); his D1645 already has the
 Input window keep the top bar covered and nothing typed is lost, so G1-3 counts it as a form a page change does not lose;
 whether the floating window should change shape there is put to him with that picture at his look. **D2592's Logout
-question ("Close it and lose them?" first) is not built** — G1-2's, with D3413's 138 A.
+question ("Close it and lose them?" first) is not built** — G1-3's now (chat 321's revision 2 of its brief: the Input
+window's own question at Logout waits for his answer, and its phone road stays open), with D3413's 138 A.
 
 **Chats 301 and 302 (6–7 Dec 26):** KR-5 Part A (the unused refusal words out) and KR-6 (D2827 B: "Edit chart layout"
 closes at the view switch on his own squadron too, both ways, a held press let go first — his D3379) built and checked,
@@ -1019,6 +1029,18 @@ L7 (the rename box's serif letters in WebKit) and a real-iPhone tap of Done with
 - The new day window carries it in its build (the case list `raptor-port/docs/superpowers/specs/2026-12-01-day-window-combinations.md`, its D3037 note). What is built today and keeps them: a leave moved on the Leave War grid (Move, a drag), a leave's kind changed in the bid windows, a leave's dates, half or hours changed in its own window on the Inputs page or the Leave War. Each of those is changed to this rule, drawn for him first (D1625), the warning words a fresh Fable's (D2441).
 - A bid replaced by leave filed on the Inputs page: its remark and document go with it, the leave starts clean, the bell line as built (his D3044, 2 Dec 26, replacing D2959) — nothing built to undo; the build of D2957 adds no moving.
 - **Where:** with the day window's build (D3027), or sooner as a job of its own if he says.
+
+### [LW-SILENT-DROPS] Three places on the Leave War drop typed words without a word, today (filed 8 Dec 26, chat 321) — OPEN
+
+**What:** found by the guard rail's G1-1 build (helper B's report, `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-1-helpers-report.md`
+§"Looks like a fault, not G1-1's"); each is how the app behaves today, on `main` as on the guard branch, and none is a
+squadron change, so G1 ("Discard what you typed?") does not reach them. (1) In an event's window, "Edit presets" then
+back to the event loses a half-typed new preset (its name, short form and kind). (2) In the presets view, Done keeps a
+half-typed new preset only if ＋ or Enter was pressed first; otherwise it is gone. (3) In the OIL tracker, ⚙ (its
+settings) and back loses a half-typed credit bar (amount, date, reason, given by); the people picked stay.
+**To do:** for his look, with pictures of the real app, the place marked, each with a recommendation — keep the words
+across the step (the likely one), or ask "Discard what you typed?" as G1 does; nothing built before his answer. G1-6's
+brief asks him separately whether the credit bar counts as a form at the doors (its question 18).
 
 ### [LW-OLD-FINDS-226] Five older Leave War faults found by chat 226's walk and reads (filed 1 Dec 26) — OPEN
 - Each is the same on `main` (walked on the old build or read on the base commit); none comes from PR 875. Evidence: `raptor-port/docs/handpass/2026-12-01-lw-small-226.md` and its walkers' reports in `parts/2026-12-01-lw-small-226/`.
