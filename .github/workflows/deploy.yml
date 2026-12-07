@@ -563,7 +563,7 @@ jobs:
           export PLAYWRIGHT_JSON_OUTPUT_FILE="results/$LEG.json" PLAYWRIGHT_JSON_OUTPUT_NAME="results/$LEG.json"
           npx playwright test --project=${{ matrix.project }} ${{ matrix.shard && format('--shard={0}', matrix.shard) || '' }} --reporter=list,json
       - name: Keep the test report
-        if: always() && steps.test.outputs.leg != ''
+        if: always() && steps.test.outputs.leg != '' && matrix.project != 'lw-phone'   # THROWAWAY proof (b)
         uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.test.outputs.leg }}
