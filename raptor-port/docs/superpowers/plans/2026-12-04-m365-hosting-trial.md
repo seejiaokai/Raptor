@@ -30,8 +30,7 @@ reports and what was done with each finding: §5. v1 is in git.
    the content rules (CSP) left at Microsoft's default, to mirror the IT side's; **the connector rules (a data policy on
    this environment) set to match his work environment's (his D3387, 8 Dec 26):** Microsoft Dataverse, Microsoft Teams,
    Office 365 Outlook and Notifications in the allowed group together, every other connector blocked, new connectors
-   blocked by default — or, if he opens his work rule set again by his own clicks, its full allow-list, copied into the
-   test tenant only, never into the project. These settings are written down as the trial's baseline, so a later change
+   blocked by default — these four only, his choice (the work page is not opened again for its full list). These settings are written down as the trial's baseline, so a later change
    for [DB-LIMITS-TEST] cannot quietly alter its findings.
 5. **On his PC, the publishing tool, signed in to the test account only (both readers' first HIGH):** Node 22 or newer;
    the CLI installed at an exact version (`npm install --global @microsoft/power-apps-cli@<x.y.z>`, recorded);
