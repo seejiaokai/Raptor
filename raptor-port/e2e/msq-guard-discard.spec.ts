@@ -548,3 +548,248 @@ test('G1-4 (e) on a desktop: the same at Redo — the rename undone with the row
   await expect(page.locator('#accEdName')).toHaveCount(0)
   await expect(page.locator(HEXROW).first()).toContainText('hex.renamed')
 })
+
+/* G1-6b — A FLOATING WINDOW'S ✕ AND ESCAPE, AND THE TRACKER'S THREE WINDOWS, IN A REAL BROWSER (chat 323, the night of 8 Dec
+   26 — the G1-6 brief's Revision 3 and its second Fable check, part 5's browser cases 7 and 8; round three's pictures 13
+   and 10; his D3413 140 A, D3436 152 A, D1626). jsdom lays nothing out, so here: where the card stands, that it is drawn
+   whole and is not cut by the window it stands in, that the point at the middle of Keep editing IS that button, and that a
+   Tracker card wears the card's own button look (F2) */
+/* where a card stands against the control it hangs from: right edges, and the gap under it */
+const hangOf = (page: Page, control: string) => page.evaluate(k => {
+  const a = document.querySelector<HTMLElement>('[data-testid="discard-card"]')!.getBoundingClientRect()
+  const b = document.querySelector<HTMLElement>(k)!.getBoundingClientRect()
+  return { right: a.right - b.right, gap: a.top - b.bottom, onScreen: a.left >= 0 && a.top >= 0 && a.right <= innerWidth && a.bottom <= innerHeight }
+}, control)
+async function keepAndGoAreThemselves(page: Page) {
+  const keep = await atMiddle(page, '[data-testid="discard-stay"]')
+  expect(keep, `the middle of Keep editing: ${keep.hit}`).toEqual({ same: true, hit: keep.hit })
+  const go = await atMiddle(page, '[data-testid="discard-go"]')
+  expect(go.same, `the middle of Discard: ${go.hit}`).toBe(true)
+}
+/* the Calendar from the Inputs calendar's gear, then "Add a holiday" with its name and a short form of its own (picture 13) */
+async function calendarHoliday(page: Page) {
+  await page.evaluate(() => (window as any).go('inputs'))
+  await page.waitForFunction(() => (window as any).CURPAGE === 'inputs')
+  await page.locator('#inGear').click()
+  await page.locator('[data-testid="iset-days"]').click()
+  await expect(page.locator('[data-testid="win-days"]')).toBeVisible()
+  const x = page.locator('[data-testid="win-inputsset-x"]')
+  if (await x.count()) await x.evaluate(e => (e as HTMLElement).click())
+  if (await page.locator('[data-testid="days-tabs"]').count()) await page.locator('[data-testid="days-tab-holidays"]').click()
+  await page.locator('[data-testid="hol-add"]').click()
+  await expect(page.locator('[data-testid="win-holiday"]')).toBeVisible()
+  await page.locator('[data-testid="hol-name"]').fill('Founders Day')
+  /* (the box already shows "FD" for "Founders Day": a short form of its own is the second box) */
+  await page.locator('[data-testid="hol-short"]').fill('FDY')
+}
+/* the first point, scanning up the screen's two side edges, where the element named lies on top */
+const pointOn = (page: Page, sel: string) => page.evaluate(s => {
+  for (let y = innerHeight - 6; y > 0; y -= 20) for (const x of [6, innerWidth - 6]) { const hit = document.elementFromPoint(x, y); if (hit && hit.matches(s)) return { x, y } }
+  return null
+}, sel)
+
+test('G1-6b on a desktop: the holiday window\'s ✕ (picture 13) — the card inside the window, right edges together, 9px under the ✕; Escape on the front window of two; the Calendar\'s ✕ asks for the holiday', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await calendarHoliday(page)
+  await page.locator('[data-testid="win-holiday-x"]').click()
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`${CARD} .askcard-sub`).textContent()).toBe('Add a holiday')
+  expect(await page.locator(`[data-testid="win-holiday"] ${CARD}`).count(), 'drawn inside the window').toBe(1)
+  const h = await hangOf(page, '[data-testid="win-holiday-x"]')
+  expect(Math.abs(h.right), `right edges together (${h.right})`).toBeLessThanOrEqual(1)
+  expect(h.gap >= 8 && h.gap <= 10, `about 9px under the ✕ (${h.gap})`).toBe(true)
+  expect(h.onScreen, 'wholly on screen').toBe(true)
+  await keepAndGoAreThemselves(page)
+  await page.locator('[data-testid="discard-stay"]').click()
+  await expect(page.locator(CARD)).toHaveCount(0)
+  expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.testid), 'the caret back in his box').toBe('hol-short')
+  await expect(page.locator('[data-testid="hol-name"]')).toHaveValue('Founders Day')
+  /* Escape with the holiday window in front of the Calendar: the holiday's own card, from its own ✕ */
+  await page.keyboard.press('Escape')
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`[data-testid="win-holiday"] ${CARD}`).count(), 'the front window\'s card').toBe(1)
+  const e = await hangOf(page, '[data-testid="win-holiday-x"]')
+  expect(Math.abs(e.right) <= 1 && e.gap >= 8 && e.gap <= 10, `from the holiday's ✕ (${JSON.stringify(e)})`).toBe(true)
+  await page.locator('[data-testid="discard-stay"]').click()
+  await expect(page.locator(CARD)).toHaveCount(0)
+  /* the Calendar's ✕ closes the holiday form with it: it asks for it, the card from the Calendar's ✕ */
+  await page.locator('[data-testid="win-days-x"]').click()
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`[data-testid="win-days"] ${CARD}`).count(), 'inside the Calendar').toBe(1)
+  expect(await page.locator(`${CARD} .askcard-sub`).textContent()).toBe('Add a holiday')
+  await keepAndGoAreThemselves(page)
+  await page.locator('[data-testid="discard-go"]').click()
+  await expect(page.locator('[data-testid="win-days"]')).toHaveCount(0)
+  await expect(page.locator('[data-testid="win-holiday"]')).toHaveCount(0)
+})
+
+/* "Edit details" on ST-01 (picture 10): the marking window by a press on the ball, then its ✎ Edit details; Hours and Crew */
+async function toTrackerEditDetails(page: Page) {
+  await page.evaluate(() => (window as any).go('tracker'))
+  await page.waitForSelector('#page-tracker #flowSvg .ball', { state: 'attached', timeout: 30000 })
+  await page.evaluate(() => {
+    const g = [...document.querySelectorAll<SVGGElement>('#flowSvg .ball')].find(b => b.dataset.id === 'ST-01') ?? document.querySelector<SVGGElement>('#flowSvg .ball')!
+    g.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+  })
+  await page.locator('#popEditInfo').click()
+  await page.waitForSelector('#infoModal')
+  await page.locator('#ifHrs').fill('2.0 Hrs')
+  await page.locator('#ifCrew').fill('UP/UW')
+}
+/* his D3436 (152 A): at the window's top right corner — the card's right 8px in from the window's, its top 48px down (F1) */
+async function cornerOf(page: Page, win: string) {
+  const m = await page.evaluate(w => {
+    const a = document.querySelector<HTMLElement>('[data-testid="discard-card"]')!
+    const r = a.getBoundingClientRect(), f = document.querySelector<HTMLElement>(w)!.getBoundingClientRect()
+    return { inRight: f.right - r.right, down: r.top - f.top, onBody: a.parentElement === document.body }
+  }, win)
+  expect(Math.abs(m.inRight - 8), `8px in from its right (${m.inRight})`).toBeLessThanOrEqual(1)
+  expect(Math.abs(m.down - 48), `48px down from its top (${m.down})`).toBeLessThanOrEqual(1)
+  expect(m.onBody, 'drawn on the body, never inside the Tracker\'s page (F2)').toBe(true)
+}
+/* the card's two buttons as a person sees them (F2): fill, edge, corner, padding, size */
+const buttonLook = (page: Page) => page.evaluate(() => ['discard-go', 'discard-stay'].map(t => {
+  const s = getComputedStyle(document.querySelector<HTMLElement>(`[data-testid="${t}"]`)!)
+  return { bg: s.backgroundColor, border: `${s.borderTopWidth} ${s.borderTopStyle} ${s.borderTopColor}`, radius: s.borderTopLeftRadius, pad: s.padding, font: s.fontSize, h: s.minHeight }
+}))
+
+test.describe('G1-6b on his iPhone (402 × 874, touch)', () => {
+  test.use({ viewport: { width: 402, height: 874 }, hasTouch: true })
+  test('the holiday window\'s ✕ — the card in the window, wholly on screen and drawn whole, the window not pulled taller; the middle of Keep editing is that button', async ({ page }) => {
+    await login(page)
+    await calendarHoliday(page)
+    const win = '[data-testid="win-holiday"]'
+    const before = await page.locator(win).boundingBox()
+    await page.locator('[data-testid="win-holiday-x"]').tap()
+    await page.waitForSelector(CARD)
+    expect(await page.locator(`${win} ${CARD}`).count(), 'drawn inside the window').toBe(1)
+    expect(await page.locator(win).boundingBox(), 'the window kept its place and size').toEqual(before)
+    const h = await hangOf(page, '[data-testid="win-holiday-x"]')
+    expect(h.onScreen, 'wholly on screen').toBe(true)
+    /* not cut by the window: near each corner of the card the point is the card's own */
+    const whole = await page.evaluate(() => {
+      const c = document.querySelector<HTMLElement>('[data-testid="discard-card"]')!
+      const r = c.getBoundingClientRect()
+      return [[r.left + 4, r.top + 4], [r.right - 4, r.top + 4], [r.left + 4, r.bottom - 4], [r.right - 4, r.bottom - 4]]
+        .every(([px, py]) => { const hit = document.elementFromPoint(px, py); return !!hit && c.contains(hit) })
+    })
+    expect(whole, 'the card drawn whole').toBe(true)
+    await keepAndGoAreThemselves(page)
+    await page.locator('[data-testid="discard-stay"]').tap()
+    await expect(page.locator(CARD)).toHaveCount(0)
+    expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.testid), 'the caret back in his box').toBe('hol-short')
+    await expect(page.locator(win)).toBeVisible()
+  })
+  test('"Edit details": a tap aimed at ☰ lands on the dark surround — the card at the window\'s top right corner, ☰ not opened; Keep editing keeps it', async ({ page }) => {
+    await login(page)
+    await toTrackerEditDetails(page)
+    const at = await page.locator('#burger').boundingBox()
+    expect(at, 'the premise: ☰ on screen').not.toBeNull()
+    const cx = at!.x + at!.width / 2, cy = at!.y + at!.height / 2
+    expect(await page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.id ?? null, [cx, cy] as const), 'the dark surround covers ☰').toBe('infoOverlay')
+    await page.touchscreen.tap(cx, cy)
+    await page.waitForSelector(CARD)
+    await expect(page.locator('#drawer.open'), '☰ not opened').toHaveCount(0)
+    await cornerOf(page, '#infoModal')
+    await keepAndGoAreThemselves(page)
+    await page.locator('[data-testid="discard-stay"]').tap()
+    await expect(page.locator(CARD)).toHaveCount(0)
+    await expect(page.locator('#infoModal')).toBeVisible()
+    await expect(page.locator('#ifCrew')).toHaveValue('UP/UW')
+  })
+})
+
+test('G1-6b on a desktop: "Edit details" (picture 10) — Escape and a click on the surround: the card at the top right corner, 8px in and 48px down, on the body; its buttons wear the card\'s own look (F2)', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await toTrackerEditDetails(page)
+  await page.locator('#ifCrew').focus()
+  await page.keyboard.press('Escape')
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`${CARD} .askcard-sub`).textContent(), 'ruled D3442, reading 16').toBe('ST-01 details')
+  await cornerOf(page, '#infoModal')
+  await keepAndGoAreThemselves(page)
+  const trackerLook = await buttonLook(page)
+  await page.locator('[data-testid="discard-stay"]').click()
+  await expect(page.locator(CARD)).toHaveCount(0)
+  await expect(page.locator('#infoModal')).toBeVisible()
+  /* a click on the dark surround, clear of the window */
+  const pt = await pointOn(page, '#infoOverlay')
+  expect(pt, 'a point on the surround').not.toBeNull()
+  await page.mouse.click(pt!.x, pt!.y)
+  await page.waitForSelector(CARD)
+  await cornerOf(page, '#infoModal')
+  await page.locator('[data-testid="discard-go"]').click()
+  await expect(page.locator('#infoModal')).toHaveCount(0)
+  /* the same card raised from a floating window's ✕ on the Inputs page: the same buttons, to the pixel (F2) */
+  await page.evaluate(() => (window as any).go('inputs'))
+  await page.waitForFunction(() => (window as any).CURPAGE === 'inputs')
+  await page.locator('#inGear').click()
+  await page.locator('[data-testid="iset-memberfile"]').click()
+  await page.locator('[data-testid="iset-lead"]').fill('10')
+  await page.locator('[data-testid="win-inputsset-x"]').click()
+  await page.waitForSelector(CARD)
+  expect(await buttonLook(page), 'the Tracker\'s card wears the card\'s own buttons').toEqual(trackerLook)
+  await page.locator('[data-testid="discard-go"]').click()
+})
+
+test('G1-6b on a desktop: the flex settings — its ✕ (the card right edges together, 9px under it, on the body), Escape, Escape on the card, and its scrim', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await page.evaluate(() => (window as any).go('tracker'))
+  await page.waitForSelector('#page-tracker #flowSvg .ball', { state: 'attached', timeout: 30000 })
+  await page.locator('#flexBtn').click()
+  await expect(page.locator('[data-testid="trk-flex"]')).toBeVisible()
+  await page.locator('[data-testid="trk-flex-on"]').click()
+  await page.locator('[data-testid="trk-flex-from-1"]').fill('8')
+  await page.locator('[data-testid="trk-flex-x"]').click()
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`${CARD} .askcard-sub`).textContent()).toBe('Flex settings')
+  const h = await hangOf(page, '[data-testid="trk-flex-x"]')
+  expect(Math.abs(h.right) <= 1 && h.gap >= 8 && h.gap <= 10 && h.onScreen, `from the ✕ (${JSON.stringify(h)})`).toBe(true)
+  expect(await page.evaluate(() => document.querySelector('[data-testid="discard-card"]')!.parentElement === document.body), 'on the body (F2)').toBe(true)
+  await keepAndGoAreThemselves(page)
+  await page.locator('[data-testid="discard-stay"]').click()
+  await expect(page.locator(CARD)).toHaveCount(0)
+  /* Escape asks; Escape on the card is Keep editing — the window stays (F7) */
+  await page.keyboard.press('Escape')
+  await page.waitForSelector(CARD)
+  await page.keyboard.press('Escape')
+  await expect(page.locator(CARD)).toHaveCount(0)
+  await expect(page.locator('[data-testid="trk-flex"]'), 'the window still open').toBeVisible()
+  await expect(page.locator('[data-testid="trk-flex-from-1"]')).toHaveValue('8')
+  /* its scrim, clear of the window */
+  const pt = await pointOn(page, '[data-testid="trk-flex-scrim"]')
+  expect(pt, 'a point on the scrim').not.toBeNull()
+  await page.mouse.click(pt!.x, pt!.y)
+  await page.waitForSelector(CARD)
+  await page.locator('[data-testid="discard-go"]').click()
+  await expect(page.locator('[data-testid="trk-flex"]')).toHaveCount(0)
+})
+
+test('G1-6b on a desktop: "Edit poke-ball" in Edit chart layout — a click on its surround: the card at the top right corner; Discard closes it and the surround', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await page.evaluate(() => (window as any).go('tracker'))
+  await page.waitForSelector('#page-tracker #flowSvg .ball', { state: 'attached', timeout: 30000 })
+  await page.locator('#sylMenuBtn').click()
+  await page.locator('#arrangeBtn').click()
+  await page.evaluate(() => {
+    const g = [...document.querySelectorAll<SVGGElement>('#flowSvg .ball')].find(b => b.dataset.id === 'ST-01') ?? document.querySelector<SVGGElement>('#flowSvg .ball')!
+    g.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))
+  })
+  await page.waitForSelector('#editModal')
+  await page.locator('#edText').fill('Renamed')
+  await page.locator('#edCrew').fill('IP / UW')
+  const pt = await pointOn(page, '#overlay')
+  expect(pt, 'a point on the surround').not.toBeNull()
+  await page.mouse.click(pt!.x, pt!.y)
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`${CARD} .askcard-sub`).textContent()).toBe('Edit poke-ball')
+  await cornerOf(page, '#editModal')
+  await keepAndGoAreThemselves(page)
+  await page.locator('[data-testid="discard-go"]').click()
+  await expect(page.locator('#editModal')).toHaveCount(0)
+  await expect(page.locator('#overlay')).toHaveCount(0)
+})
