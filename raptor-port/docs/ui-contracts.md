@@ -5447,8 +5447,12 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   Built: `state/belltap.ts lineSqn`, `lineHome`, `lineOtherSqn` (the kept mark; `lineSqnMark` the number as words),
   `ui/topbits.tsx BellList` (`bellMarks`; each line drawn by `BellLine`, its numbers by `NumCol`, `AfterName`), `scheduler/02-shell.css .bl-col`, `.bl-sqw`. Tests: `ui/msq-s3-bell.test.tsx` (V21, V22), `ui/msq-s3-bell-othersqn.test.tsx` (the kept mark); two assertions of
   `ui/msq-bell-show.test.tsx` changed to D2624's rule, each named there; the pins of what stayed,
-  `ui/msq-s3-asis.test.tsx`. The numbers' left edges in a real browser, against the drawings, are the section's
-  browser test (BL5, `e2e/msq-s3-bell.spec.ts` — not yet written).
+  `ui/msq-s3-asis.test.tsx`. In a real browser, phone and desktop (BL5, chat 324, 8 Dec 26): `e2e/msq-s3-bell.spec.ts`
+  — the numbers' boxes and the names each in one column, the name 7px after the column, each number centred in it and
+  in its Show button's colour (the three starts), the dot the app's blue, Hunter's home "142" after his name in 142's
+  colour, one squadron on drawing no column, his own account's line keeping the column's width empty; seen failing on
+  the builds before BL1a and before BL1b. The measure against the drawings' own figures (the drawing check's part list,
+  D1494) is still owed — [MSQ-S3-BELL].
 - **The Show buttons' order (step BL1 — his D2730 Q1, "home squadron first in every list of squadrons, one order
   everywhere"):** his home squadron first, then the rest by number, from the one order function every list of
   squadrons calls (`state/units-model.ts squadronOrder`, in `state/bellsqn.ts bellSquadrons`) — Kestrel, home 149,
