@@ -1499,7 +1499,8 @@ export function InputEditor() {
      while its own "Close it and lose them?" stands — a squadron pick, the view switch, Logout, an Undo that removes its
      input — asks G1's card about this very window, and closes it by its quiet close on Discard. Its own card steps down as
      its "Keep editing" the moment G1's card is up, as it does when a press lands on another card (ui/AskCard.tsx useOffCard):
-     one question on screen at a time. Nothing is lost by it — what he typed stays until he answers G1's card. */
+     one question on screen at a time, in both shapes (G1-6c's report names why). Nothing typed is lost by it: it stays in
+     the window until G1's card is answered. */
   if (escAsk && discardStanding()) setEscAsk(false)
   if (docConf || upConf || medConf || oilConf) {
     if (escAsk) setEscAsk(false)

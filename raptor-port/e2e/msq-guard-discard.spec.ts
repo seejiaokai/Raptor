@@ -793,3 +793,265 @@ test('G1-6b on a desktop: "Edit poke-ball" in Edit chart layout — a click on i
   await expect(page.locator('#editModal')).toHaveCount(0)
   await expect(page.locator('#overlay')).toHaveCount(0)
 })
+
+/* G1-6c — THE SCHEDULE'S OWN INPUT POP-UP, AND THE CALENDAR'S ONE SIDE FORM, IN A REAL BROWSER (chat 325, 8 Dec 26 — the G1-6
+   brief's Revision 3 step 2, the second Fable check's browser case 9; round three's pictures 09a, 09b; round four's 06; his
+   D3442 reading 14, D1622, D3413 141 A, D3446 card 157 A). jsdom lays nothing out, so here: where the pop-up's own card stands
+   (under its ✕, its pointer under the ✕'s middle, inside the pop-up), that the point at the middle of Keep editing IS that
+   button, and where the Calendar's card hangs from the heading pressed */
+const OWN = '[data-testid="inped-escask"]'
+/* his own LL or OL opened from its label on Edit Schedule's week (as picture 09 was drawn), its Remarks retyped: one change */
+async function popUpOneChange(page: Page) {
+  await page.evaluate(() => (window as any).go('editsched'))
+  await page.waitForFunction(() => (window as any).CURPAGE === 'editsched')
+  await page.waitForSelector('#page-editsched.on #eWeek [data-inpedit]', { state: 'attached' })
+  const lab = await page.$$eval('#eWeek [data-inpedit]', bs => {
+    const seen = bs.filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 })
+    const b = seen.find(e => /^(LL|OL)$/.test((e.textContent || '').trim())) ?? seen[0]
+    return b ? (b as HTMLElement).dataset.inpedit ?? null : null
+  })
+  expect(lab, 'an input\'s label on the week').toBeTruthy()
+  const label = page.locator(`#eWeek [data-inpedit="${lab}"]`).filter({ visible: true }).first()
+  await label.scrollIntoViewIfNeeded()
+  await label.click()
+  await expect(page.locator('#inpEditPop')).toBeVisible()
+  await page.locator('#inpEditRmk').fill('Overseas leave, Bali')
+}
+/* where the pop-up's own card stands against its ✕: the pointer's middle (14px in from the card's right, 10 wide) against the
+   ✕'s, the gap under the head's line, inside the pop-up's box and on screen */
+const ownPlace = (page: Page) => page.evaluate(() => {
+  const c = document.querySelector<HTMLElement>('[data-testid="inped-escask"]')!.getBoundingClientRect()
+  const x = document.querySelector<HTMLElement>('#inpEditClose')!.getBoundingClientRect()
+  const head = document.querySelector<HTMLElement>('#inpEditPop .airpop-head')!.getBoundingClientRect()
+  const box = document.querySelector<HTMLElement>('#inpEditPop .airpop-box')!.getBoundingClientRect()
+  return {
+    pointer: Math.round(((c.right - 19) - (x.left + x.width / 2)) * 10) / 10,
+    underHead: Math.round((c.top - head.bottom) * 10) / 10,
+    inBox: c.left >= box.left - 0.5 && c.right <= box.right + 0.5 && c.top >= box.top,
+    onScreen: c.left >= 0 && c.top >= 0 && c.right <= innerWidth && c.bottom <= innerHeight,
+  }
+})
+async function ownKeepIsKeep(page: Page) {
+  const keep = await atMiddle(page, '[data-testid="inped-escask-stay"]')
+  expect(keep, `the middle of Keep editing: ${keep.hit}`).toEqual({ same: true, hit: keep.hit })
+  const go = await atMiddle(page, '[data-testid="inped-escask-go"]')
+  expect(go.same, `the middle of Discard and close: ${go.hit}`).toBe(true)
+}
+/* a point on the grey surround itself — where the press lands on the veil, not on the box */
+const surround = (page: Page, avoid: { x: number; y: number } | null = null) => page.evaluate(av => {
+  const box = document.querySelector<HTMLElement>('#inpEditPop .airpop-box')!.getBoundingClientRect()
+  const tries: Array<[number, number]> = [[box.left - 40, box.top + 60], [box.left / 2, box.top + box.height / 2], [innerWidth / 2, box.top / 2], [innerWidth / 2, (box.bottom + innerHeight) / 2], [6, innerHeight / 2], [6, innerHeight / 2 + 60]]
+  for (const [x, y] of tries) {
+    if (av && Math.hypot(x - av.x, y - av.y) < 40) continue
+    const h = document.elementFromPoint(x, y); if (h && h.id === 'inpEditPop') return { x, y }
+  }
+  return null
+}, avoid)
+
+for (const size of [{ name: 'a desktop', width: 1536, height: 864, touch: false }, { name: 'his iPhone', width: 402, height: 874, touch: true }]) {
+  test.describe(`G1-6c at ${size.name}`, () => {
+    test.use({ viewport: { width: size.width, height: size.height }, hasTouch: size.touch })
+    test('the pop-up\'s ✕, its grey surround and Escape after one change: its own question under the ✕ (pictures 09a, 09b), the middle of Keep editing is that button; Keep editing keeps it as typed; Discard and close closes it', async ({ page }) => {
+      await login(page)
+      await popUpOneChange(page)
+      const press = async (sel: string) => { if (size.touch) await page.locator(sel).tap(); else await page.locator(sel).click() }
+      /* its ✕ */
+      await press('#inpEditClose')
+      await page.waitForSelector(OWN)
+      await expect(page.locator(OWN)).toContainText('This input has unsaved changes. Close it and lose them?')
+      await expect(page.locator(CARD), 'never G1\'s card').toHaveCount(0)
+      const at = await ownPlace(page)
+      expect(Math.abs(at.pointer), `its pointer under the ✕'s middle (${at.pointer})`).toBeLessThanOrEqual(3)
+      expect(at.underHead >= 4 && at.underHead <= 8, `right under the head's line (${at.underHead})`).toBe(true)
+      expect(at.inBox && at.onScreen, `inside the pop-up, on screen (${JSON.stringify(at)})`).toBe(true)
+      await page.screenshot({ path: `D:/raptor-work/325/g1-6c-popup-x-${size.touch ? 'phone' : 'desktop'}.png` })
+      await ownKeepIsKeep(page)
+      await press('[data-testid="inped-escask-stay"]')
+      await expect(page.locator(OWN)).toHaveCount(0)
+      await expect(page.locator('#inpEditPop')).toBeVisible()
+      await expect(page.locator('#inpEditRmk')).toHaveValue('Overseas leave, Bali')
+      /* its grey surround: the same card, in the same place */
+      const p = await surround(page)
+      expect(p, 'a point on the grey surround').toBeTruthy()
+      if (size.touch) await page.touchscreen.tap(p!.x, p!.y); else await page.mouse.click(p!.x, p!.y)
+      await page.waitForSelector(OWN)
+      await expect(page.locator('#inpEditPop')).toBeVisible()
+      const at2 = await ownPlace(page)
+      expect(at2, 'the same place as at the ✕').toEqual(at)
+      await page.screenshot({ path: `D:/raptor-work/325/g1-6c-popup-surround-${size.touch ? 'phone' : 'desktop'}.png` })
+      await ownKeepIsKeep(page)
+      /* a second press on the surround while the card stands is Keep editing: nothing closes (pressed elsewhere on the
+         surround — the same spot at once would be the first press's double-tap, which a card never takes as a press off
+         it: ui/AskCard.tsx useOffCard, his D3225) */
+      const p2 = await surround(page, p!)
+      expect(p2, 'another point on the grey surround').toBeTruthy()
+      if (size.touch) await page.touchscreen.tap(p2!.x, p2!.y); else await page.mouse.click(p2!.x, p2!.y)
+      await expect(page.locator(OWN)).toHaveCount(0)
+      await expect(page.locator('#inpEditPop')).toBeVisible()
+      /* Escape: the same card; Escape again is Keep editing */
+      await page.keyboard.press('Escape')
+      await page.waitForSelector(OWN)
+      expect(await ownPlace(page), 'the same place').toEqual(at)
+      await page.keyboard.press('Escape')
+      await expect(page.locator(OWN)).toHaveCount(0)
+      await expect(page.locator('#inpEditPop')).toBeVisible()
+      /* Discard and close */
+      await press('#inpEditClose')
+      await page.waitForSelector(OWN)
+      await press('[data-testid="inped-escask-go"]')
+      await expect(page.locator('#inpEditPop')).toBeHidden()
+    })
+    test('Cancel after one change closes the pop-up at once, no card (his D1622)', async ({ page }) => {
+      await login(page)
+      await popUpOneChange(page)
+      if (size.touch) await page.locator('#inpEditCancel').tap(); else await page.locator('#inpEditCancel').click()
+      await expect(page.locator('#inpEditPop')).toBeHidden()
+      await expect(page.locator(OWN)).toHaveCount(0)
+    })
+  })
+}
+
+/* the Calendar's side form (his D3446, card 157 A — round four's picture 06): "Add a holiday" half typed, then Friday's heading,
+   "+ Add" again or a holiday in the list; then "Every Friday" changed in two boxes and another weekday's heading. The card hangs
+   from what was pressed */
+const underOf = (page: Page, control: string) => page.evaluate(k => {
+  const a = document.querySelector<HTMLElement>('[data-testid="discard-card"]')!.getBoundingClientRect()
+  const b = document.querySelector<HTMLElement>(k)!.getBoundingClientRect()
+  return { left: Math.round((a.left - b.left) * 10) / 10, right: Math.round((a.right - b.right) * 10) / 10, gap: Math.round((a.top - b.bottom) * 10) / 10, onScreen: a.left >= 0 && a.top >= 0 && a.right <= innerWidth && a.bottom <= innerHeight }
+}, control)
+const onTop = (page: Page, sel: string) => page.evaluate(s => {
+  const el = document.querySelector<HTMLElement>(s); if (!el) return false
+  const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+  return !!hit && (hit === el || el.contains(hit))
+}, sel)
+test('G1-6c on a desktop: the Calendar — "Add a holiday" half typed, then Friday\'s heading (picture 06), "+ Add" again, a holiday in the list; then "Every Friday" changed and another weekday\'s heading: each asks first, the card hung from what was pressed', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await calendarHoliday(page)
+  const found: Record<string, unknown> = {}
+  /* Friday's heading (picture 06): the card under it, left edges together, its grey line "Add a holiday" */
+  const fri = '[data-testid="days-wd-4"]'
+  expect(await onTop(page, fri), 'Friday\'s heading in sight, not under the holiday form').toBe(true)
+  await page.locator(fri).click()
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`${CARD} .askcard-sub`).textContent()).toBe('Add a holiday')
+  const f = await underOf(page, fri)
+  found.friday = f
+  expect(f.gap >= 8 && f.gap <= 10 && Math.abs(f.left) <= 1 && f.onScreen, `under Friday's heading, left edges together (${JSON.stringify(f)})`).toBe(true)
+  await page.screenshot({ path: 'D:/raptor-work/325/g1-6c-calendar-friday-desktop.png' })
+  await keepAndGoAreThemselves(page)
+  await page.locator('[data-testid="discard-stay"]').click()
+  await expect(page.locator(CARD)).toHaveCount(0)
+  await expect(page.locator('[data-testid="hol-name"]')).toHaveValue('Founders Day')
+  await expect(page.locator('[data-testid="win-every"]')).toHaveCount(0)
+  /* Keep editing brings the holiday form back in front of the Calendar the press raised: the box the caret went back to is
+     the thing at its middle (his D3413 142 A) */
+  expect(await onTop(page, '[data-testid="hol-short"]'), 'the holiday form in front, its box reachable').toBe(true)
+  expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.testid), 'the caret back in his box').toBe('hol-short')
+  /* "+ Add" again */
+  await page.locator('[data-testid="hol-add"]').click()
+  await page.waitForSelector(CARD)
+  found.add = await underOf(page, '[data-testid="hol-add"]')
+  await keepAndGoAreThemselves(page)
+  await page.locator('[data-testid="discard-stay"]').click()
+  await expect(page.locator('[data-testid="hol-name"]')).toHaveValue('Founders Day')
+  /* a holiday in the list */
+  const line = '[data-testid="hol-list"] .hol-line'
+  if (await page.locator(line).count()) {
+    await page.locator(line).first().click()
+    await page.waitForSelector(CARD)
+    found.line = await underOf(page, line)
+    await keepAndGoAreThemselves(page)
+    await page.locator('[data-testid="discard-stay"]').click()
+    await expect(page.locator('[data-testid="hol-name"]')).toHaveValue('Founders Day')
+  } else found.line = 'no holiday in the list this year'
+  /* Friday's heading again, Discard: "Every Friday" opens in the holiday form's place */
+  await page.locator(fri).click()
+  await page.waitForSelector(CARD)
+  await page.locator('[data-testid="discard-go"]').click()
+  await expect(page.locator('[data-testid="win-holiday"]')).toHaveCount(0)
+  await expect(page.locator('[data-testid="win-every"]')).toContainText('Friday')
+  /* "Every Friday" changed in two boxes (a class not lit, and an end date), then another weekday's heading in sight */
+  await page.locator('[data-testid^="every-cls-"][aria-pressed="false"]').first().click()
+  await page.locator('[data-testid="every-until-date"]').click()
+  let other = ''
+  for (const i of [3, 2, 1, 0, 5, 6]) if (await onTop(page, `[data-testid="days-wd-${i}"]`)) { other = `[data-testid="days-wd-${i}"]`; break }
+  expect(other, 'another weekday\'s heading in sight').toBeTruthy()
+  await page.locator(other).click()
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`${CARD} .askcard-sub`).textContent()).toBe('Every Friday')
+  found.otherHeading = { heading: other, ...(await underOf(page, other)) }
+  await page.screenshot({ path: 'D:/raptor-work/325/g1-6c-calendar-every-desktop.png' })
+  await keepAndGoAreThemselves(page)
+  await page.locator('[data-testid="discard-go"]').click()
+  await expect(page.locator('[data-testid="win-every"]')).not.toContainText('Friday')
+  console.log('G1-6c the Calendar\'s presses:', JSON.stringify(found))
+})
+
+/* G1-6c part 4 — the Calendar's "Add a period for …" and "Add a leave period for …" ask like every page change (his D3446,
+   card 156 part 1; round four's pictures 05, 05b): "Add a person" half typed on Admin → Users under the Calendar. 2031 is a
+   year nothing in the demo reaches; a first-quarter period is made for it (the set-up only, through the test bridge), so
+   the year is covered in part and each run left out has its own button */
+test('G1-6c on a desktop: the Calendar\'s leave-period buttons with "Add a person" half typed under it — the card at the button (picture 05), naming only "Add a person", the middle of Keep editing is that button; Discard opens the Leave War\'s new period', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await page.evaluate(() => (window as any).lwCreateWar('Q1 2031', '2031-01-01', '2031-03-31'))
+  await page.evaluate(() => (window as any).go('inputs'))
+  await page.waitForFunction(() => (window as any).CURPAGE === 'inputs')
+  await page.locator('#inGear').click()
+  await page.locator('[data-testid="iset-days"]').click()
+  await expect(page.locator('[data-testid="win-days"]')).toBeVisible()
+  const sx = page.locator('[data-testid="win-inputsset-x"]')
+  if (await sx.count()) await sx.evaluate(e => (e as HTMLElement).click())
+  /* (set-up: Admin → Users under the Calendar, which floats over every page — its section pressed by its own click event) */
+  await page.evaluate(() => (window as any).go('admin'))
+  await page.waitForFunction(() => (window as any).CURPAGE === 'admin')
+  if (!(await page.locator('#accList').count())) await page.locator('#page-admin .adm-cat', { hasText: 'Users' }).first().evaluate(e => (e as HTMLElement).click())
+  await page.waitForSelector('#accList')
+  /* (set-up:the button may lie under the Calendar, which floats over every page — pressed by its own click event) */
+  await page.locator('#accAddOpen').evaluate(e => (e as HTMLElement).click())
+  await page.waitForSelector('#accAddBlock')
+  await page.locator('#accAddCs').fill('Bandit')
+  await page.locator('#accAddIni').fill('BK')
+  for (let i = 0; i < 10 && (await page.locator('[data-testid="hol-year"]').textContent()) !== '2031'; i++) await page.locator('[data-testid="hol-next"]').click()
+  await expect(page.locator('[data-testid="hol-year"]')).toHaveText('2031')
+  /* "Add a period for 1 Apr – 31 Dec…" on the year's list */
+  const run = '[data-testid="hol-new-period-2031-04-01"]'
+  await page.locator(run).scrollIntoViewIfNeeded()
+  await page.locator(run).click()
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`${CARD} .askcard-sub`).textContent(), 'only "Add a person"').toBe('Add a person')
+  const r = await underOf(page, run)
+  await page.screenshot({ path: 'D:/raptor-work/325/g1-6c-newperiod-list-desktop.png' })
+  await keepAndGoAreThemselves(page)
+  await page.locator('[data-testid="discard-stay"]').click()
+  await expect(page.locator(CARD)).toHaveCount(0)
+  expect(await page.evaluate(() => (window as any).CURPAGE), 'still Admin').toBe('admin')
+  await expect(page.locator('#accAddCs')).toHaveValue('Bandit')
+  /* "Add a leave period for …" in a waiting holiday form (picture 05): a holiday on 9 Aug 2031 saved — refused, kept waiting */
+  await page.locator('[data-testid="hol-add"]').click()
+  await expect(page.locator('[data-testid="win-holiday"]')).toBeVisible()
+  await page.locator('[data-testid="hol-name"]').fill('National Day')
+  for (let i = 0; i < 14 && !(await page.locator('[data-testid="holcal-day-2031-08-09"]').count()); i++) await page.locator('[data-testid="holcal-next"]').click()
+  await page.locator('[data-testid="holcal-day-2031-08-09"]').click()
+  await page.locator('[data-testid="holcal-day-2031-08-09"]').click()
+  await page.locator('[data-testid="hol-save"]').click()
+  const wait = '[data-testid="hol-wait-period"]'
+  await expect(page.locator(wait)).toBeVisible()
+  await page.locator(wait).scrollIntoViewIfNeeded()
+  await page.locator(wait).click()
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`${CARD} .askcard-sub`).textContent(), 'only "Add a person" — the holiday form stays across pages, never named').toBe('Add a person')
+  const w = await underOf(page, wait)
+  const inHoliday = await page.evaluate(() => !!document.querySelector('[data-testid="win-holiday"] [data-testid="discard-card"]'))
+  await page.screenshot({ path: 'D:/raptor-work/325/g1-6c-newperiod-wait-desktop.png' })
+  await keepAndGoAreThemselves(page)
+  console.log('G1-6c part 4, where the card stands:', JSON.stringify({ list: r, wait: { ...w, inHoliday } }))
+  expect(w.onScreen, 'wholly on screen').toBe(true)
+  expect(inHoliday, 'inside the holiday window (picture 05)').toBe(true)
+  await page.locator('[data-testid="discard-go"]').click()
+  await page.waitForFunction(() => (window as any).CURPAGE === 'leavewar')
+  await expect(page.locator('[data-testid="war-sheet"]')).toBeVisible()
+  await expect(page.locator('[data-testid="win-holiday"]'), 'the holiday form stays').toBeVisible()
+  await expect(page.locator('[data-testid="hol-name"]')).toHaveValue('National Day')
+})
