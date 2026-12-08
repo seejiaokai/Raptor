@@ -71,11 +71,14 @@ export function moveInlineScripts(html: string): { html: string; files: MovedScr
 
 /* THE EARLY REFUSALS (Fable's walk design, 9 Dec 26). The app's count (refusals.ts) starts listening only once the app
    boots, after the page's head is read — so a refusal of the head's own parts (an inline style, a moved script, the icon,
-   a preloaded file) was never counted. This one line, the page's FIRST script, keeps each such refusal until the count
-   folds it in and sets the list to null. A file of its own, as the player allows no script written inside the page. */
+   a preloaded file) was never counted. This one line, the page's FIRST script, counts each such refusal until the count
+   folds it in and sets it to null. It keeps no address, only the same counts by rule and kind of address as
+   refusals.ts refusalKind (its kind test copied word for word; refusals.test.ts runs this file and checks the two
+   agree), so a page whose app never starts holds no document's address and does not grow with each refusal (Astra's
+   read, 9 Dec 26, F2). A file of its own, as the player allows no script written inside the page. */
 export const EARLY_REFUSALS = {
   fileName: 'assets/head-refusals.js',
-  source: "window.talonRefusalsEarly=[];document.addEventListener('securitypolicyviolation',function(e){if(window.talonRefusalsEarly)window.talonRefusalsEarly.push([e.effectiveDirective||e.violatedDirective,e.blockedURI])})\n",
+  source: "window.talonRefusalsEarly={};document.addEventListener('securitypolicyviolation',function(e){var t=window.talonRefusalsEarly;if(!t)return;var u=e.blockedURI||'',d=e.effectiveDirective||e.violatedDirective||'unknown',k;if(/^(inline|eval|data|blob|filesystem)$/i.test(u))k=u.toLowerCase();else if(/^[a-z][a-z0-9+.-]*:/i.test(u)&&!/^https?:/i.test(u))k=u.slice(0,u.indexOf(':')).toLowerCase();else{try{k=new URL(u).origin===location.origin?'self':'other site'}catch(x){k=u?'other':'none'}}var n=d+' · '+k;t[n]=(t[n]||0)+1})\n",
 }
 const CHARSET = '<meta charset="UTF-8" />'
 

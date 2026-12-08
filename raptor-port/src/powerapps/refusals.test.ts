@@ -2,7 +2,9 @@
    of address, never the address itself.
    @vitest-environment jsdom */
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { runInThisContext } from 'node:vm'
 import { installRefusalCount, refusalKind } from './refusals'
+import { EARLY_REFUSALS } from './vite-plugin'
 
 const refuse = (target: Document, effectiveDirective: string, blockedURI: string) =>
   target.dispatchEvent(Object.assign(new Event('securitypolicyviolation'), { effectiveDirective, violatedDirective: effectiveDirective, blockedURI }))
@@ -38,12 +40,33 @@ describe('what the player refuses', () => {
   it('counts what was refused before the app started', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     const w = window as unknown as { talonRefusalsEarly: unknown }
-    w.talonRefusalsEarly = [['style-src-elem', 'inline'], ['img-src', 'data'], ['style-src-elem', 'inline']]
+    w.talonRefusalsEarly = { 'style-src-elem · inline': 2, 'img-src · data': 1 }
     const doc = document.implementation.createHTMLDocument('t')
     const tally = installRefusalCount(doc)
     expect(tally).toEqual({ 'style-src-elem · inline': 2, 'img-src · data': 1 })
-    expect(w.talonRefusalsEarly, 'the early list stops keeping addresses once read').toBeNull()
+    expect(w.talonRefusalsEarly, 'the early count stops counting once folded in').toBeNull()
     refuse(doc, 'img-src', 'data')
     expect(tally['img-src · data']).toBe(2)
+  })
+
+  /* Astra's read (9 Dec 26, F2): if the app never starts, nothing folds the early list in — so the page's first script
+     must keep no address at all, only the same counts by rule and kind, and must not grow with each refusal. Run here as
+     the built page runs it (the build's own file, never anything a person typed). */
+  it('the first script keeps counts by rule and kind, never an address, the same as the app', () => {
+    const w = window as unknown as { talonRefusalsEarly: unknown }
+    const before = Object.keys(document)
+    runInThisContext(EARLY_REFUSALS.source)
+    const seen: [string, string][] = [
+      ['img-src', 'blob:https://app.example/secret-1'], ['img-src', 'blob:https://app.example/secret-2'],
+      ['img-src', 'data'], ['script-src-elem', 'inline'], ['connect-src', `${location.origin}/page-files.json`],
+      ['frame-src', 'https://elsewhere.example/medical.pdf'], ['', ''],
+    ]
+    for (const [d, u] of seen) refuse(document, d, u)
+    const want: Record<string, number> = {}
+    for (const [d, u] of seen) { const k = refusalKind(d, u); want[k] = (want[k] || 0) + 1 }
+    expect(w.talonRefusalsEarly).toEqual(want)
+    expect(JSON.stringify(w.talonRefusalsEarly), 'no address kept').not.toMatch(/secret|medical|page-files|example/)
+    expect(Object.keys(document)).toEqual(before)
+    w.talonRefusalsEarly = null
   })
 })

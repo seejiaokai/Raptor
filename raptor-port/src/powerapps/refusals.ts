@@ -21,14 +21,14 @@ export function refusalKind(directive: string, blockedURI: string): string {
 /** Count every refusal on this page from now on; the tally is `window.talonRefusals`. */
 export function installRefusalCount(target: Document = document): RefusalTally {
   const tally: RefusalTally = {}
-  const w = window as unknown as { talonRefusals: RefusalTally; talonRefusalsEarly?: [string, string][] | null }
+  const w = window as unknown as { talonRefusals: RefusalTally; talonRefusalsEarly?: RefusalTally | null }
   w.talonRefusals = tally
-  /* what was refused before this listener existed — the page's head, its icon, a preloaded file — is kept by the page's
-     first script (vite-plugin.ts EARLY_REFUSALS) and folded in here; the list is then emptied for good, so it stops
-     holding addresses (Fable's walk design, 9 Dec 26) */
-  for (const [d, u] of Array.isArray(w.talonRefusalsEarly) ? w.talonRefusalsEarly : []) {
-    const k = refusalKind(d, u)
-    tally[k] = (tally[k] || 0) + 1
+  /* what was refused before this listener existed — the page's head, its icon, a preloaded file — is counted by the
+     page's first script (vite-plugin.ts EARLY_REFUSALS), by the same rule-and-kind names, and folded in here; that
+     count then stops for good (Fable's walk design and Astra's read, 9 Dec 26) */
+  const early = w.talonRefusalsEarly
+  if (early && typeof early === 'object') {
+    for (const [k, n] of Object.entries(early)) if (typeof n === 'number') tally[k] = (tally[k] || 0) + n
   }
   w.talonRefusalsEarly = null
   target.addEventListener('securitypolicyviolation', (ev: Event) => {
