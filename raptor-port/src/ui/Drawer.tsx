@@ -143,8 +143,11 @@ export function Drawer() {
             perms.ts maySwitchViewHere): he picks his own squadron first */}
         {maySwitchViewHere() && <div className="drawer-row"><button className="abtn" id="drawerRole"
           onClick={() => { setDrawer(false); notify(); void switchRoleView({ from: 'drawer' }) }}>{admin ? 'Switch to the member view' : 'Back to the admin view'}</button></div>}
+        {/* G1-3 (his D3413 138 A; round two's drawing 02, the phone): Logout's "Discard what you typed?" hangs from this
+            button inside the menu, so the menu is no longer closed before Logout runs — logOut closes it once the card is
+            answered, either way, and at once where nothing is asked (the G1-3 brief's F1, F2) */}
         <div className="drawer-row"><button className="abtn" id="drawerLogout"
-          onClick={() => { setDrawer(false); void logOut() }}>Logout</button></div>
+          onClick={() => { void logOut({ menu: () => { setDrawer(false); notify() } }) }}>Logout</button></div>
       </div>
     </div>
   )

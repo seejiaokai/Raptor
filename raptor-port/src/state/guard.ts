@@ -60,7 +60,10 @@ export type EntryChecker = {
   /** the closing starts (closeOpen, below): what it leaves out, and the answer or the mark the press carries — the choke
    *  point (G1-2, F4): a form whose count asks, open with neither, fails the test */
   closing?: (skip: readonly string[], pass: ClosePass) => void
-  leave: (door: string, to: string, opts: GuardOpts) => void
+  /** a real page change (state/view.ts setPage — G1-3, its brief's F10): from, to, and what it carries — a counted form a
+   *  page change loses, open with neither his answer nor a mark nor the app's own move named, fails the test */
+  page?: (from: string, to: string, pass: PagePass) => void
+  leave:(door: string, to: string, opts: GuardOpts) => void
   refused: (door: string, to: string, opts: GuardOpts, r: GuardRefusal) => void
   entry: (what: 'enter' | 'switch', to: string) => void
   raw: () => void
@@ -126,15 +129,28 @@ export const passOf = (opts: GuardOpts): ClosePass => ({ ...(opts.discard ? { di
    nothing is ever at risk. The answer: null — no form at risk (the press goes on at once); else the rows it was asked
    about and a promise, true for Discard */
 export type DiscardAsked = { named: string[]; go: Promise<boolean> }
-type DiscardAskFn = (skip: readonly string[], answered: readonly string[]) => DiscardAsked | null
+/* WHICH FORMS THE PRESS LOSES (G1-3 — its brief's Fable check F5: the seam G1-3's to widen): 'all' — every counted form (G1-2's
+   doors, whose closing closes them all; Logout, which loses them all); 'page' — those a page change loses (G1-1's `form.page`
+   column: the page's own forms and the windows a page change closes, never one that survives it); or the rows named (a bell
+   line's ring on Admin → Users already shown: the one open row it replaces) */
+export type DiscardWhich = 'all' | 'page' | readonly string[]
+type DiscardAskFn = (skip: readonly string[], answered: readonly string[], which: DiscardWhich) => DiscardAsked | null
 let discardAsk: DiscardAskFn | null = null
 export function setDiscardAsk(fn: DiscardAskFn | null): void { discardAsk = fn }
 /** step 3a: asks "Discard what you typed?" where a form the press would lose holds enough — never for a form the press
- *  already answered (`opts.discard`), never on a road that carries a mark (`opts.asks`) */
-export function askDiscardAt(opts: GuardOpts): DiscardAsked | null {
+ *  already answered (`opts.discard`), never on a road that carries a mark (`opts.asks`); `which` — the forms the press
+ *  loses (every one unless said: G1-2's calls keep their meaning) */
+export function askDiscardAt(opts: GuardOpts, which: DiscardWhich = 'all'): DiscardAsked | null {
   if (opts.asks || !discardAsk) return null
-  return discardAsk(opts.skip ?? [], opts.discard ?? [])
+  return discardAsk(opts.skip ?? [], opts.discard ?? [], which)
 }
+/* WHAT A PAGE CHANGE CARRIES (G1-3 — the brief's F10): the press's answer or mark (as a closing's, ClosePass), or `app` — the
+   app's own move, never his press (§4.1 row 20: a page no longer offered, the session's change, his rights changed, the
+   landing putting back the page he was on), with why. state/view.ts setPage tells the test set-ups' checker; in the app
+   nothing reads it */
+export type PagePass = ClosePass & { app?: string }
+/** a real page change is about to happen (state/view.ts setPage): the checker's page check (a no-op in the app) */
+export function checkPageChange(from: string, to: string, pass: PagePass): void { installed.checker?.page?.(from, to, pass) }
 /* tests only (§3.4): the checker that runs under every test — installed by the test set-ups (step K7) */
 export function setEntryChecker(c: EntryChecker | null): void { installed.checker = c }
 /** an entry by press or the role switch is about to go through: the checker's first check (a no-op in the app) */

@@ -35,3 +35,7 @@
 /* A CARD HUNG INSIDE A MENU stands above that menu's layer, so the menu never covers it (the G1-2 brief's Fable check F1;
    G1-0's drawing): the top bar's squadron menu is 490 (02-shell.css .sqm-panel), its dimmed page 489 */
 .sqm-wrap > .askcard{z-index:491}
+/* …and the ☰ menu's panel (G1-3 — Logout's card, round two's drawing 02, the phone): the menu is 440 (08-windows-tools.css
+   .drawer), a stacking layer of its own, so a card drawn inside its panel stands above everything the menu covers and above
+   the panel's own rows */
+#drawer .drawer-panel > .askcard{z-index:441}

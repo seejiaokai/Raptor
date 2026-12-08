@@ -32,7 +32,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 // eslint-disable-next-line react-doctor/no-flush-sync -- a Leave War sheet a door closes must be off the page, its unmount savers run into its own squadron's war, before the next sheet is closed and the war swaps (the plan's §5 6c): committed at once on purpose, and no View Transition runs over a sheet closing
 import { flushSync } from 'react-dom'
-import { setGuardAsk, setGuardClose, setGuardCloseOpen, setDiscardAsk, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, warSheetCounts, warSheetKeyOf, type GuardOpts, type GuardRefusal, type FormCount } from '../state/guard'
+import { setGuardAsk, setGuardClose, setGuardCloseOpen, setDiscardAsk, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, warSheetCounts, warSheetKeyOf, type GuardOpts, type GuardRefusal, type FormCount, type DiscardWhich } from '../state/guard'
 import { PEOPLE } from '../engine/people'
 import { ACCESS_REQS, REQ_PFX } from '../state/accounts'
 import { UNIT_PFX, PLACE_PFX } from '../state/units-model'
@@ -665,9 +665,13 @@ export function discardName(f: FormAtRisk): string {
     ? namer({ head: sheetHead(el) })
     : namer({ shown: shownOf(el), rec: recordName(f.count.record) })
 }
-setDiscardAsk((skip, answered) => {
+/* which rows the press loses (state/guard.ts DiscardWhich — G1-3, its brief's F5): every form, a page change's (`form.page`),
+   or the rows named */
+const losesOf = (which: DiscardWhich): ((row: GuardRow) => boolean) =>
+  which === 'all' ? () => true : which === 'page' ? row => !!row.form?.page : row => which.includes(row.id)
+setDiscardAsk((skip, answered, which) => {
   const done = new Set(answered)
-  const risk = formsAtRisk(skip).filter(f => !done.has(f.row.id))
+  const risk = formsAtRisk(skip, losesOf(which)).filter(f => !done.has(f.row.id))
   if (!risk.length) return null
   const forms: DiscardForm[] = risk.map(f => ({ name: discardName(f), open: () => f.row.open(), el: () => formEl(f) }))
   return { named: [...new Set(risk.map(f => f.row.id))], go: askDiscard({ forms, at: lastPressedOrOpener() }) }

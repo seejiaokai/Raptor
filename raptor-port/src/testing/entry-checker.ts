@@ -18,7 +18,8 @@
       opens AFTER the entry (a bell line's Input window, a holiday line's OIL list) is not yet open then, so it is never
       counted, and no family of windows is let off. The allow-list below stays.
    (and since G1-2 a third, the choke point — `closing` below: the closing a door makes never drops a form whose count asks
-   without the press's Discard for it, or the named mark of a road with no card yet)
+   without the press's Discard for it, or the named mark of a road with no card yet; since G1-3 a fourth, the page check —
+   `page` below: a page change never drops a form a page change loses without the same, or the app's own move named)
    2. NOTHING OPENS BEHIND A REFUSAL. At each refuse() that refuses the checker notes which counted rows are open (every
       row of ui/guard.ts GUARD_ROWS but the 'no' ones); at the end of that turn (a microtask) a counted row that is open
       and was not fails the test by name.
@@ -60,6 +61,8 @@ export type CheckerDeps = {
   open: (skip: readonly string[]) => string | null
   /** the rows of the forms whose count asks, the door's `skip` left out (ui/guard.ts formsAtRisk) — the third check */
   atRisk?: (skip: readonly string[]) => string[]
+  /** the rows of the forms a page change loses whose count asks (ui/guard.ts formsAtRisk, `form.page`) — the fourth check */
+  pageAtRisk?: () => string[]
 }
 export type Checker = { hooks: EntryChecker; failures: string[]; reset: () => void }
 
@@ -83,6 +86,16 @@ export function makeEntryChecker(deps: CheckerDeps): Checker {
       if (raw || deps.rawByName?.() || pass.asks) return
       const left = (deps.atRisk?.(skip) ?? []).filter(id => !pass.discard?.includes(id))
       if (left.length) fail(`[entry-checker] the closing with "${[...new Set(left)].join(', ')}" at risk and no Discard carried — a press asks "Discard what you typed?" first (step 3a, his D3349), or carries the mark of a road with no card yet (G1-2's choke point)`)
+    },
+    /* 4. THE PAGE CHECK (G1-3 — his D3349, D3413; the G1-3 brief's Fable check F10): the page door reaches neither the
+       closing nor an entry, so the choke point above never sees it. Told from state/view.ts setPage — the one place every
+       page change passes — before anything closes: a counted form a page change loses (G1-1's `form.page`), open with
+       neither his Discard for it, nor the mark of a road with no card yet, nor the app's own move named (§4.1 row 20),
+       fails the test. What it cannot see: a form lost by a road that changes no page */
+    page(from, to, pass) {
+      if (raw || deps.rawByName?.() || pass.asks || pass.app) return
+      const left = (deps.pageAtRisk?.() ?? []).filter(id => !pass.discard?.includes(id))
+      if (left.length) fail(`[entry-checker] the page changed (${from} → ${to}) with "${[...new Set(left)].join(', ')}" at risk and no Discard carried — a press asks "Discard what you typed?" first (G1-3, his D3349), or carries the mark of a road with no card yet, or names the app's own move`)
     },
     leave(door, _to, opts) {
       const mine: Leave = { door, opts }
@@ -131,6 +144,7 @@ export const INSTALLED: Checker = makeEntryChecker({
   openRows: countedOpen, rawByName,
   open: skip => (G ? G.whatIsOpen(skip)?.row.id ?? null : null),
   atRisk: skip => (G ? G.formsAtRisk(skip).map(f => f.row.id) : []),
+  pageAtRisk: () => (G ? G.formsAtRisk([], row => !!row.form?.page).map(f => f.row.id) : []),
 })
 setEntryChecker(INSTALLED.hooks)
 

@@ -29,8 +29,10 @@ import { oneName } from './discard-names'
 import { lastCaret, caretBack } from './lastcaret'
 import { escCloses } from './sheetfocus'
 
-/* the menus a card hangs INSIDE, above their own layer (F1) — 27-ask-card.css lifts a card drawn in each */
-const MENU_HOSTS = '.sqm-wrap'
+/* the menus a card hangs INSIDE, above their own layer (F1) — 27-ask-card.css lifts a card drawn in each: the top bar's
+   squadron menu; the ☰ menu's panel (G1-3 — Logout's card, round two's drawing 02, the phone: a host added, the helper's
+   behaviour unchanged) */
+const MENU_HOSTS = '.sqm-wrap, #drawer .drawer-panel'
 const TYPED = 'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [contenteditable]:not([contenteditable="false"])'
 
 /* WHAT STAYS PINNED AT THE TOP while the page scrolls (the top bar, Admin's own strip of jumps on a phone): found by what

@@ -61,6 +61,59 @@ for (const size of [{ name: 'his iPhone', width: 402, height: 874 }, { name: 'a 
   })
 }
 
+/* G1-3 — LOGOUT'S CARD IN A REAL BROWSER (chat 321, 8 Dec 26 — the G1-3 brief, docs/superpowers/briefs/
+   2026-12-08-msq-guard-g1-3-brief.md, its Revision 2 item 3 and its Fable check F12; round two's drawing 02): on his iPhone
+   the ☰ menu's Logout, the card inside the open menu; on a desktop the top bar's Logout. At each, the point at the middle of
+   Keep editing IS that button, the card wholly on screen and hung 9px from the Logout pressed (ui/AskCard.tsx GAP). The
+   page links and tabs ask nothing yet (their drawings wait for him), so they are not pressed here */
+const placeOf = (page: Page, card: string, control: string) => page.evaluate(([c, k]) => {
+  const a = document.querySelector<HTMLElement>(c)!.getBoundingClientRect(), b = document.querySelector<HTMLElement>(k)!.getBoundingClientRect()
+  const gap = a.top >= b.bottom ? a.top - b.bottom : b.top - a.bottom
+  return { onScreen: a.left >= 0 && a.top >= 0 && a.right <= window.innerWidth && a.bottom <= window.innerHeight, gap: Math.round(gap) }
+}, [card, control] as const)
+const CARD = '[data-testid="discard-card"]'
+
+test('G1-3 on his iPhone: the ☰ menu\'s Logout — the card inside the open menu, the middle of Keep editing is that button; Keep editing closes the menu, signed in, the form as typed', async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 874 })
+  await login(page)
+  await users(page)
+  await addPersonTwo(page)
+  await page.locator('#burger').click()
+  await page.waitForSelector('#drawer.open')
+  await page.locator('#drawerLogout').click()
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`${CARD} .askcard-q`).textContent()).toBe('Discard what you typed?')
+  expect(await page.locator(`#drawer .drawer-panel ${CARD}`).count(), 'drawn inside the ☰ menu\'s panel').toBe(1)
+  expect(await page.locator('#drawer.open').count(), 'the menu kept open under the card').toBe(1)
+  const keep = await atMiddle(page, '[data-testid="discard-stay"]')
+  expect(keep, `the middle of Keep editing: ${keep.hit}`).toEqual({ same: true, hit: keep.hit })
+  const go = await atMiddle(page, '[data-testid="discard-go"]')
+  expect(go.same, `the middle of Discard: ${go.hit}`).toBe(true)
+  expect(await placeOf(page, CARD, '#drawerLogout'), 'wholly on screen, 9px from the Logout pressed').toEqual({ onScreen: true, gap: 9 })
+  await page.locator('[data-testid="discard-stay"]').click()
+  await expect(page.locator(CARD)).toHaveCount(0)
+  await expect(page.locator('#drawer.open'), 'the menu closed').toHaveCount(0)
+  expect(await page.locator('#loginForm').count(), 'still signed in').toBe(0)
+  expect(await page.locator('#accAddCs').inputValue()).toBe('Bandit')
+  expect(await page.locator('#accAddIni').inputValue()).toBe('BK')
+})
+
+test('G1-3 on a desktop: the top bar\'s Logout — the middle of Keep editing is that button, the card on screen 9px from Logout; Discard signs him out', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await users(page)
+  await addPersonTwo(page)
+  await page.locator('#logout').click()
+  await page.waitForSelector(CARD)
+  const keep = await atMiddle(page, '[data-testid="discard-stay"]')
+  expect(keep, `the middle of Keep editing: ${keep.hit}`).toEqual({ same: true, hit: keep.hit })
+  const go = await atMiddle(page, '[data-testid="discard-go"]')
+  expect(go.same, `the middle of Discard: ${go.hit}`).toBe(true)
+  expect(await placeOf(page, CARD, '#logout'), 'wholly on screen, 9px from Logout').toEqual({ onScreen: true, gap: 9 })
+  await page.locator('[data-testid="discard-go"]').click()
+  await page.waitForSelector('#loginForm')
+})
+
 test('G1-2a on his iPhone: the form scrolled out of view, Keep editing brings it back below everything pinned, the caret in its box (142 A; round two\'s 06A)', async ({ page }) => {
   await page.setViewportSize({ width: 402, height: 874 })
   await login(page)

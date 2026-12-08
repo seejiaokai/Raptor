@@ -20,16 +20,52 @@ import { flushSaves, saveWaiting, onSavesLanded } from '../storage/savewait'
 import { SESSION } from '../state/auth'
 import { pageOffered } from '../state/perms'
 import { noteKeptName } from './signinhold'
+import { askDiscardAt } from '../state/guard'
+import { guardRow, formsAtRisk } from './guard'
 
 let reloadPage: () => void = () => { window.location.reload() }
 /** replace the page reload (tests); returns the one it replaced */
 export function setReloadSeam(fn: () => void): () => void { const prev = reloadPage; reloadPage = fn; return prev }
 
-export async function logOut(): Promise<boolean> {
+/* G1-3 — "DISCARD WHAT YOU TYPED?" AT LOGOUT (his D3349, D3413 138 A; D2592's order — one question at a time, never one over
+   the other; the G1-3 brief, docs/superpowers/briefs/2026-12-08-msq-guard-g1-3-brief.md, its Revision 2 items 3–5). The ask
+   sits HERE, inside the one Logout, so no press of it can miss it (the brief's F6). The order, until he answers the
+   questions his look holds (Revision 2 item 4):
+   (a) a CHANGED Input window is left exactly as today — not asked about here, and left out of the card (its own question at
+       Logout, and the case of it beside another form, are not drawn: they wait for him). An UNCHANGED one is closed with no
+       question before the Tracker's question, so it never stands over it (F3 — the builder's reading, named in its report);
+   (b) G1's card for every other counted form — a sign-out loses them all — hanging from the Logout pressed (drawn: round
+       two's picture 02, on the top bar and in the ☰ menu). Keep editing: he stays signed in, nothing changed. Discard: on;
+   (c) the Tracker's own question about unsaved chart edits (D129). Discard, then the Tracker's Stay: today's road — he
+       stays signed in on the Tracker, the form gone with the page it was on, nothing stored (Revision 2 item 5 — a
+       reading, told to him); where the Tracker cannot come forward, the page and the form stay as they were.
+   `menu` — the menu the press stood in (the ☰ menu's Logout): kept open under the card, closed once it is answered, either
+   way, and at once where nothing is asked — so on Discard it is gone before the Tracker's question (F2) */
+export type LogOutOpts = { menu?: () => void }
+/* the Input window's two shapes (ui/guard.ts — on the Inputs page and floating over another) */
+const INPUT_ROWS = ['inputedit', 'inputdlg'] as const
+/** (a): the Input window open and unchanged is closed with no question, by its own Cancel (the row's close) */
+function closeUnchangedInput(): void {
+  for (const id of INPUT_ROWS) {
+    const row = guardRow(id)
+    if (!row?.open() || formsAtRisk([], r => r.id === id).length) continue
+    row.close?.()
+    return
+  }
+}
+export async function logOut(o: LogOutOpts = {}): Promise<boolean> {
+  const asked = askDiscardAt({ skip: ['inputedit', 'inputdlg'] })
+  const answer = asked ? await asked.go : true
+  o.menu?.()
+  if (!answer) return false
+  /* (the forms he answered Discard for, carried with the press — never a module flag — into the Tracker's page change, so
+     it is never asked again: the brief's row 14) */
+  const discard = asked?.named
+  closeUnchangedInput()
   /* the Tracker tab comes forward for its question only where it is offered: in the member view over a draft held on
      another squadron, opening it would count as opening one of his own pages and move the Tracker off that draft
      (state/store.ts landOnOfferedPage); the question is then asked over the page he is on (core.js) */
-  const go = await trackerMayLogOut(() => { if (pageOffered('tracker')) { setPage('tracker'); notify() } })
+  const go = await trackerMayLogOut(() => { if (pageOffered('tracker')) { setPage('tracker', discard ? { discard } : {}); notify() } })
   if (!go) return false
   resetSession(null); notify()
   await flushSaves()
