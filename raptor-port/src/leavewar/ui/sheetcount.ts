@@ -10,6 +10,16 @@
  *  question never reads it (G1-4: a sheet an Undo closes says so itself, Sheet.tsx `goesAt`). */
 export const LW_SETTINGS_RECORD = { coll: 'lw.config', id: 'all' } as const
 
+/** A WINDOW HOLDING TWO FORMS, EACH COUNTED ON ITS OWN (his D3413 144 A — "each form is counted on its own, never added up";
+ *  G1-6a, the reader finding relayed by the coordinator, 9 Dec 26): the OIL tracker's award editor beside its credit bar, an
+ *  event's draft beside its presets' add row. The window hands the guard one count (Sheet.tsx `count`), so it is what the
+ *  forms that ask hold — two boxes or more each (his D3349) — or, where none asks, the most any one holds: one box in each
+ *  of two forms never asks. */
+export function formsOneByOne(...forms: readonly number[]): number {
+  const asking = forms.filter(n => n >= 2)
+  return asking.length ? asking.reduce((a, b) => a + b, 0) : Math.max(0, ...forms)
+}
+
 /** a sheet's boxes changed since it opened (his D3364 Q-B: one control one box, counted while its value differs from how
  *  the form opened; typed and put back not counted): `now` and `opened` the same boxes in the same order, a value
  *  compared whole (a range by its dates) */

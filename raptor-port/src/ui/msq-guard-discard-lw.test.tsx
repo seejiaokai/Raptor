@@ -22,8 +22,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DiscardCard } from './DiscardCard'
 import { discardStanding, askDiscard } from './discard'
-import { initStore, setRole, getState, liveGrades } from '../leavewar/state/store'
-import { memoryBackend } from '../leavewar/state/storage'
+import { setRole, getState, liveGrades } from '../leavewar/state/store'
 import { elevenCounters } from '../leavewar/testkit'
 import { ManningSheet } from '../leavewar/ui/ManningSheet'
 import { CounterForm } from '../leavewar/ui/CounterForm'
@@ -32,9 +31,16 @@ import { OilTracker } from '../leavewar/ui/OilTracker'
 import { EventSheet } from '../leavewar/ui/EventSheet'
 import { setBands } from '../state/typing-hold'
 import { pickBand } from '../state/typing-hold'
+import { withThird } from '../test-support/msq-world'
+import { notify as raptorNotify } from '../state/store'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
-beforeEach(() => { initStore(memoryBackend()); elevenCounters(); setRole('admin') })
+/* three squadrons, as every guard file sets up (his D2630) — the Leave War store below is set afresh for each test */
+withThird()
+
+/* the war of 142 as the three-squadron world left it, its roster Raptor's own — never a store of its own, which the
+   first notify would re-project under the test */
+beforeEach(() => { elevenCounters(); setRole('admin'); raptorNotify() })
 afterEach(async () => {
   await act(async () => { discardStanding()?.answer(false) })
   /* a press off a card eats the rest of that press until the next one begins (ui/AskCard.tsx swallowRest, rule 3): one

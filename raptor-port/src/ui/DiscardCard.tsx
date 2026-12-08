@@ -134,7 +134,7 @@ function NamesLine({ names }: { names: readonly string[] }) {
   const keyed = names.map(n => { const k = seen.get(n) ?? 0; seen.set(n, k + 1); return { n, key: `${n}#${k}` } })
   return (<>
     {keyed.map(({ n, key }, i) => (
-      <span key={key} className="dn">{oneName(n)}{i < keyed.length - 1 ? <span className="dn-sep"> ·</span> : null}</span>
+      <span key={key} className="dn">{n.startsWith('⁣') ? n.slice(1) : oneName(n)}{i < keyed.length - 1 ? <span className="dn-sep"> ·</span> : null}</span>
     )).flatMap((el, i) => (i ? [' ', el] : [el]))}
   </>)
 }

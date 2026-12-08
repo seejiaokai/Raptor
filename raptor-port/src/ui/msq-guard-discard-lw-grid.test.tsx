@@ -14,13 +14,19 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { DiscardCard } from './DiscardCard'
 import { discardStanding, askDiscard } from './discard'
 import { wireMove } from '../leavewar/ui/select'
-import { initStore, setRole, getState } from '../leavewar/state/store'
-import { memoryBackend } from '../leavewar/state/storage'
+import { setRole, getState } from '../leavewar/state/store'
 import { ReqPanel } from '../leavewar/ui/ReqPanel'
 import { SelectSheet } from '../leavewar/ui/SelectSheet'
+import { withThird } from '../test-support/msq-world'
+import { notify as raptorNotify } from '../state/store'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
-beforeEach(() => { initStore(memoryBackend()); setRole('admin') })
+/* three squadrons, as every guard file sets up (his D2630) — the Leave War store below is set afresh for each test */
+withThird()
+
+/* the war of 142 as the three-squadron world left it, its roster Raptor's own — never a store of its own, which the
+   first notify would re-project under the test */
+beforeEach(() => { setRole('admin'); raptorNotify() })
 afterEach(async () => {
   await act(async () => { discardStanding()?.answer(false) })
   document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 99, pointerType: 'mouse', isPrimary: true }))

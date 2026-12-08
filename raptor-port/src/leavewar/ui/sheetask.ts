@@ -5,6 +5,7 @@
    (OilTracker.tsx) share — each asks through the app's one helper (ui/discard.ts askDiscard), which counts nothing and
    closes nothing: the caller asks at its own way out, never inside the window's close (the first check's F3 — that close is
    also its Cancel's, its Save's and the doors' own). */
+// eslint-disable-next-line react-doctor/no-flush-sync -- the box left first must be saved by its own blur and the window's count read after it, inside the one press, before anything is asked (the box left first); no View Transition runs over a box losing the caret
 import { flushSync } from 'react-dom'
 import { askDiscard } from '../../ui/discard'
 import { DISCARD_NAMES, sheetHead } from '../../ui/discard-names'
