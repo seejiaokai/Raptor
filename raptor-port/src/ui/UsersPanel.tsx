@@ -70,7 +70,7 @@ import {
 import './postout.css'
 import { DateBox } from './DateBox'
 import { useGuardSection, useGuardOpen, useGuardClosesAt } from './guard'
-import type { StepChange } from '../state/guard'
+import { askDiscardAt, type StepChange } from '../state/guard'
 
 const P = (pid: string): any => (PEOPLE as any)[pid]
 const cs = (pid: string) => (P(pid) ? String(P(pid).cs) : '')
@@ -2420,8 +2420,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      security reader's finding 1b; adminThere — and, since the eighth, for Give access too: opus2 F7 of the plan's red
      team): the page may still be standing after another admin made him a member, or suspended him, with nothing redrawn.
      Where his session no longer stands the app is asked to repaint, so it ends his session or makes it again at once
-     (ui/App.tsx) — the press itself opens nothing and says nothing. Today it replaces what the slot holds without a word
-     — refusing a second Give access, or another man's row, while one holds a change is his question, not built (C).
+     (ui/App.tsx) — the press itself opens nothing and says nothing. It replaces what the slot holds: where the slot's form
+     holds two or more boxes changed, the press asks "Discard what you typed?" first (his D3413 139 A, narrowing D2821 —
+     `toggle` and `openGive` below, G1-5); with fewer it replaces it without a word, as before (D2821).
      "+ Add a person" (his D2826): its entry is taken only while the form is closed — an open form is kept as it is ((j)). */
   const openWork = (slot: Slot, entry: RowWork | GiveWork | AddWork): boolean => {
     if (!adminThere(pageUnit('own'))) { if (sessionLapsed()) notify(); return false }
@@ -2717,10 +2718,33 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      wherever Users is on his screen — and what will be typed in it, started from the copy) */
   /* (`at` — where it was pressed: People or a group. ONE OPENED ROW A PAGE (decision 1, his D2730 Q6's rule): his row
      pressed where it is open closes it; pressed in the other place he stands, it opens there afresh and the first closes,
-     as opening another man's row replaces an open one — D2821) */
+     as opening another man's row replaces an open one — D2821, narrowed by his D3413 139 A: over a row with two or more
+     boxes changed it asks first, below) */
   const toggle = (pid: string, at: string) => {
     /* (an archived man's row stands in the Archived fold alone: no place to choose — rowPlace null) */
     if (editing === pid && (rowPlace === null || rowPlace === at)) { closeRow(); return }
+    /* ANOTHER ROW OPENED IN THE PLACE OF A HALF-TYPED ONE ASKS FIRST (G1-5 — his D3413 139 A, D3349; round two's picture
+       03): the open row, whole or archived, with two or more boxes changed → "Discard what you typed?" under the row
+       pressed, named by its callsign (a short row holds one box: it never asks). Keep editing — nothing opens. Discard —
+       the row pressed opens from the page as it then stands (`latest`), only where the open row is still the one asked
+       about and the man pressed can still be opened there; else nothing opens and nothing closes (the Fable check's F1;
+       READING D3413: the agent's R11). The first row's typing goes as the press drops it today — no note: the replace is
+       his own act */
+    if (editing) {
+      const was = editing
+      const asked = askDiscardAt({}, ['userrow', 'archrow'])
+      if (asked) {
+        void asked.go.then(go => {
+          const l = latest.current
+          if (go && l && l.work.row?.pid === was && l.canOpen(pid, at)) l.openRow(pid, at)
+        })
+        return
+      }
+    }
+    openRow(pid, at)
+  }
+  /* …the opening itself, once nothing is at risk or he answered Discard */
+  const openRow = (pid: string, at: string) => {
     /* (no row opens on a session that no longer stands — openWork, above) */
     const on = judgedNow(pid)
     if (!openWork('row', { pid, on, typed: typedFrom(on.shown) })) return
@@ -2776,8 +2800,35 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
     if (over) closeRow()
     setFolds(fo => (q ? { tap: over ? { ...fo.tap, [at]: false } : fo.tap, q: { ...fo.q, [at]: !open } } : { ...fo, tap: { ...fo.tap, [at]: !open } }))
   }
-  /* Give access's button: a fresh form from the request, on his screen as it opens */
-  const openGive = (r: AccessRequest) => { openWork('give', { id: r.id, ...giveFrom(r), drawn: { onScreen: shown } }) }
+  /* Give access's button: a fresh form from the request, on his screen as it opens. Over another request's Give access
+     with two or more boxes changed it asks first (G1-5 — his D3413 139 A): Discard opens the one pressed only where the
+     open form is still the one asked about and the request pressed is still waiting — its form built from the list as it
+     then stands, never the record this press closed over (the Fable check's F1) */
+  const openGiveFor = (id: string) => {
+    const r = waitingHere().find(x => x.id === id)
+    if (r) openWork('give', { id: r.id, ...giveFrom(r), drawn: { onScreen: shown } })
+  }
+  const openGive = (r: AccessRequest) => {
+    if (work.give && work.give.id !== r.id) {
+      const was = work.give.id
+      const asked = askDiscardAt({}, ['giveaccess'])
+      if (asked) {
+        void asked.go.then(go => { const l = latest.current; if (go && l && l.work.give?.id === was) l.openGiveFor(r.id) })
+        return
+      }
+    }
+    openWork('give', { id: r.id, ...giveFrom(r), drawn: { onScreen: shown } })
+  }
+  /* (can the man pressed still be opened where he was pressed — on the list as the page now stands, at that place; an
+     archived man in the Archived fold — read through `latest` by a Discard answered later: F1) */
+  const canOpen = (pid: string, at: string): boolean => {
+    const v = usersView(pageUnit('own'), todayIso(), q, filt)
+    return rowInView(v, pid, archOpenNow) && (!!P(pid)?.archived || placeHolds(v, pid, at))
+  }
+  /* THE PAGE AS IT NOW STANDS, FOR AN ANSWER GIVEN LATER (G1-5): written after every commit (the pattern of FloatWindow.tsx's
+     closeRef), so a Discard pressed after the card stood a while opens from the latest draw, never this press's closure */
+  const latest = useRef<{ work: OpenWork; openRow: (pid: string, at: string) => void; openGiveFor: (id: string) => void; canOpen: (pid: string, at: string) => boolean } | null>(null)
+  useLayoutEffect(() => { latest.current = { work, openRow, openGiveFor, canOpen } })
   /* ESCAPE CLOSES THE OPENED ROW AS ITS CANCEL DOES ((p), his D2396): nothing saved, no question, the keys back on the row;
      an open Filter panel answers first. Only while the row is on his screen: Users chosen, the row not hidden by a tick
      or the search. */

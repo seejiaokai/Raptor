@@ -47,6 +47,7 @@ import { archivePerson } from '../leavewar/sync'
 import { deletePerson } from '../state/person-delete'
 import { updatePersonField } from '../state/quals-write'
 import { workOn, whatIsOpen } from './guard'
+import { discardStanding } from './discard'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 /* A SPY ON THE ACCOUNT DOORS A ROW WRITES THROUGH: every call of saveAccess, updateAccount and addAccount is recorded,
@@ -605,6 +606,11 @@ describe('§29 — an archived man\'s row he puts away himself and brings back k
     await p.type('#accArCs', 'Typedname')
     await p.pickDate('2026-07-16')
     await p.openArch(other)
+    /* (re-pointed at G1-5 — his D3413 139 A: another man's row pressed over two boxes changed asks "Discard what you typed?"
+       first; answered Discard, the next man's row opens — what this pin holds, word for word) */
+    const asked = discardStanding()
+    expect(asked, 'two boxes: the question stands').not.toBeNull()
+    await act(async () => { asked!.answer(true); await Promise.resolve(); await Promise.resolve() })
     expect({ box: p.box(), date: p.postIn() }, 'the next man\'s row opens on his own callsign and today').toEqual({ box: csOf(other), date: '2026-07-15' })
   })
 })
