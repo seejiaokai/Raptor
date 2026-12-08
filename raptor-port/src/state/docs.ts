@@ -221,7 +221,15 @@ export function docAdd(file: { name?: any, type?: any, size?: any } & Blob, opts
       counted = false
       if (boot === bootCount) uncountWrite()
     }
-    const fail = () => { done(); if (told || boot !== bootCount) return; told = true; if (tell) tell(dr) }
+    /* the warning FIRST, the release after (Astra's re-read, 10 Dec 26): taking
+       the write off the count can wake a reload that was only waiting for it
+       (the sign-out's — storage/savewait.ts onSavesLanded), and released first
+       the page reloaded before the warning was said. Released all the same if
+       the warning itself throws, or the count would hold the page for good. */
+    const fail = () => {
+      try { if (!told && boot === bootCount) { told = true; if (tell) tell(dr) } }
+      finally { done() }
+    }
     try {
       const p = durable.put(dr)
       /* the quiet add listens only so a refused write is not an unhandled one */

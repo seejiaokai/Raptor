@@ -359,20 +359,46 @@ describe('a new document when the drawer failed to open (Astra, hosting trial)',
     it('a write stops being counted once its wait has warned; a late landing takes nothing more off', async () => {
       vi.useFakeTimers()
       const warned: DocRec[] = []
-      let land!: () => void
-      await docBoot(opened(() => new Promise<void>(res => { land = res })), r => { warned.push(r) })
+      /* each upload's own landing, in the order uploaded (Astra's re-read, 10 Dec 26: one shared variable landed the
+         second write and never the first, so this case did not test what its name says) */
+      const land: Array<() => void> = []
+      await docBoot(opened(() => new Promise<void>(res => { land.push(res) })), r => { warned.push(r) })
       docAdd(png())
       expect(docWritesWaiting()).toBe(1)
       await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS)
       expect(warned).toHaveLength(1)
       expect(docWritesWaiting(), 'told, so no longer held').toBe(0)
-      /* a second upload is counted on its own, and the first landing late does not take it off */
+      /* a second upload is counted on its own, and the FIRST landing late does not take it off */
       docAdd(png())
       expect(docWritesWaiting()).toBe(1)
-      land()
+      land[0]()
       await vi.advanceTimersByTimeAsync(0)
-      expect(docWritesWaiting(), 'the second landed; the first was already off').toBe(0)
+      expect(docWritesWaiting(), 'the first was already off: the second is still held').toBe(1)
+      land[1]()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(docWritesWaiting(), 'the second landed').toBe(0)
       expect(warned).toHaveLength(1)
+    })
+
+    it('nor does a write refused after its warning: nothing more comes off, and it is not warned twice', async () => {
+      vi.useFakeTimers()
+      const warned: DocRec[] = []
+      const refuse: Array<() => void> = []
+      await docBoot(opened(() => new Promise<void>((_, rej) => { refuse.push(() => rej(new Error('full'))) })), r => { warned.push(r) })
+      const first = docAdd(png()).id
+      await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS)
+      expect(warned.map(r => r.id)).toEqual([first])
+      expect(docWritesWaiting()).toBe(0)
+      const second = docAdd(png()).id
+      expect(docWritesWaiting()).toBe(1)
+      refuse[0]()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(docWritesWaiting(), 'the first was already off: the second is still held').toBe(1)
+      expect(warned.map(r => r.id), 'and the first is not warned again').toEqual([first])
+      refuse[1]()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(docWritesWaiting()).toBe(0)
+      expect(warned.map(r => r.id)).toEqual([first, second])
     })
 
     it('an upload behind a drawer still opening is told at once, so it is never counted', async () => {

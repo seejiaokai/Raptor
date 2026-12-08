@@ -78,4 +78,29 @@ describe('saveWaiting counts a document write not yet confirmed', () => {
     listeners.forEach(fn => fn())
     expect(reloads).toBe(1)
   })
+
+  /* Astra's re-read (10 Dec 26): the write was taken off the count first — which wakes the owed reload at once — and
+     the warning raised only after, so the page reloaded before the warning was said */
+  it('a refused write is warned about BEFORE the owed reload it releases', async () => {
+    watchSaves(quietSaver().saver)
+    const order: string[] = []
+    let refuse!: () => void
+    await docBoot(opened(() => new Promise<void>((_, rej) => { refuse = () => rej(new Error('full')) })), () => { order.push('warned') })
+    docAdd(png())
+    onSavesLanded(() => { order.push('reload') })
+    refuse()
+    await flush()
+    expect(order).toEqual(['warned', 'reload'])
+  })
+
+  it('and so is a write still unconfirmed at the limit', async () => {
+    vi.useFakeTimers()
+    watchSaves(quietSaver().saver)
+    const order: string[] = []
+    await docBoot(opened(() => new Promise<void>(() => {})), () => { order.push('warned') })
+    docAdd(png())
+    onSavesLanded(() => { order.push('reload') })
+    await vi.advanceTimersByTimeAsync(DOC_PUT_LIMIT_MS)
+    expect(order).toEqual(['warned', 'reload'])
+  })
 })
