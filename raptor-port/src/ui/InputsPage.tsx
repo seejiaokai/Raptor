@@ -408,7 +408,17 @@ export function InputsPage() {
      the editor never stands over another squadron's setting with this one's draft (its Save wrote it there). (`lookMay` —
      the one question whether the editor is drawn, asked once a render: the pencil below reads it too) */
   const lookMay = isAdmin()
-  const lookCount = lookEdit && lookMay ?(lookWeeks !== lookAt.weeks ? 1 : 0) + (lookSun !== lookAt.sun ? 1 : 0) : null
+  /* …AND IT GOES WITH THE SQUADRON IT OPENED ON (chat 325, G1-fix2 item 1 — the second reads' Opus F5, the security read's
+     note, Fable S1): the app's own move — his midnight posting, a right lowered (state/store.ts maybeReenter →
+     enterSquadron) — is no door, so no door's closing ran, and the editor stood over the new squadron with the old one's
+     draft; its Save wrote it there. A change he did not press asks nothing (D3413, told and not contradicted); the editor
+     closes, nothing saved, as the Inputs and SANS settings windows close once the page is another squadron's
+     (state/cutoff.ts winStale — no note, as there: D2263's note is not built yet). Closed during the draw (useMonthAsked's
+     shape), so the old draft is never drawn over the new squadron; Save refuses on its own as well, a belt. */
+  const [lookUnit, setLookUnit] = useState<string | null>(null)
+  const lookStale = lookEdit && lookUnit !== inputsPageUnit()
+  if (lookStale) { setLookEdit(false); setLookUnit(null) }
+  const lookCount = lookEdit && !lookStale && lookMay ?(lookWeeks !== lookAt.weeks ? 1 : 0) + (lookSun !== lookAt.sun ? 1 : 0) : null
   useGuardOpen('defwin', lookEdit, () => { setLookEdit(false) }, !!lookCount, lookCount == null ? null : { boxes: lookCount })
   /* …AND THE CARD STANDS OVER IT, THE DATES POP-UP OPEN (picture 07): a press outside closes the pop-up (below) but keeps the
      editor's draft, so the press on a page tab or the ☰ menu closed it before the card came; while a card names this form
@@ -761,7 +771,7 @@ export function InputsPage() {
           {lookMay && (
             <div className="inrange-cfg" id="inRangeCfg">
               {!lookEdit && (
-                <button className="abtn ghost" id="inRangeEdit" onClick={() => { const la = inputsLookahead(); setLookWeeks(String(la.weeks)); setLookSun(la.toSunday); setLookAt({ weeks: String(la.weeks), sun: la.toSunday }); setLookEdit(true) }}>
+                <button className="abtn ghost" id="inRangeEdit" onClick={() => { const la = inputsLookahead(); setLookWeeks(String(la.weeks)); setLookSun(la.toSunday); setLookAt({ weeks: String(la.weeks), sun: la.toSunday }); setLookUnit(inputsPageUnit()); setLookEdit(true) }}>
                   <PenIcon />Default window
                 </button>
               )}
@@ -776,6 +786,8 @@ export function InputsPage() {
                   </label>
                   <button className="abtn primary" id="inLookSave" onClick={() => {
                     if (!isAdmin()) return
+                    /* (the belt — G1-fix2 item 1, above: never one squadron's draft written as another's) */
+                    if (lookUnit !== inputsPageUnit()) { setLookEdit(false); setLookUnit(null); return }
                     if (!setInputsLookahead(lookWeeks, lookSun)) {
                       // a refused value goes back to the live one on screen,
                       // never left looking saved

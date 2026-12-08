@@ -25,6 +25,8 @@ import { DISCARD_NAMES } from './discard-names'
 import { pickDate, tapDay } from './datecal-testkit'
 import { $, tid, app, press, settle, doing, guardTeardown, topPick } from '../test-support/msq-guard-testkit'
 import { UNIT } from '../engine/unitview'
+import { enterSquadron, notify } from '../state/store'
+import { lookaheadOf } from '../engine/lookahead'
 import { PID } from '../test-support/msq-world'
 import { of, inputLine, tapLine } from '../test-support/msq-guard-drops-kit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -329,3 +331,53 @@ for (const c of CLEARS) {
     })
   })
 }
+
+/* ---- G1-fix2 item 1: the app's own move, no door (the second reads — Opus F5, the security read's note, Fable S1) ----
+   The app moves him itself — his own midnight posting, a right lowered: state/store.ts maybeReenter → enterSquadron(to,
+   held) with no door and no closing. By his rule for a change he did not press nothing is asked (D3413, told and not
+   contradicted); the forms that would act on the wrong squadron close (the Inputs and SANS settings windows' shape: they
+   close once the page is another squadron's, state/cutoff.ts winStale — D2263's note not yet built, so none here either).
+   "Default window" did neither: it stood over 149 with 142's draft, and its Save wrote it as 149's. */
+describe('G1-fix2 item 1 — "Default window" at the app\'s own squadron move (no door)', () => {
+  async function moved(both: boolean) {
+    await app('saber')
+    const from = UNIT
+    const to = from === 'u149' ? 'u142' : 'u149'
+    await doing(() => { setPage('inputs'); setInpView('table'); setInpMode('member') })
+    await press($('#inRangeBtn'), 'the dates button')
+    await press($('#inRangeEdit'), '"Default window"')
+    const la = inputsLookahead()
+    await act(async () => { ($('#inLookWeeks') as HTMLElement).focus() })
+    await act(async () => { fireEvent.change($('#inLookWeeks')!, { target: { value: String(la.weeks + 3) } }) })
+    if (both) await act(async () => { fireEvent.click($('#inLookSun')!) })
+    await settle()
+    expect(weeks(), 'the premise: the draft typed').toBe(String(la.weeks + 3))
+    const before = JSON.stringify(lookaheadOf(to))
+    /* the app's own move, as maybeReenter makes it — enterSquadron with byPick false: no door, no closing */
+    await doing(() => { enterSquadron(to, false); notify() })
+    await settle()
+    expect(UNIT, 'the premise: the squadron in view moved').toBe(to)
+    return { from, to, before, la }
+  }
+  it('two boxes changed, the app moves him to the other squadron: no card, the editor closed, nothing written there', async () => {
+    const { to, before } = await moved(true)
+    expect(card(), 'a change he did not press asks nothing').toBeNull()
+    if (!$('#inRangeEdit') && !$('#inLookWeeks')) await press($('#inRangeBtn'), 'the dates button')
+    const save = $('#inLookSave')
+    if (save) { await press(save, 'Save, still drawn after the move'); await settle() }
+    expect(JSON.stringify(lookaheadOf(to)), 'the new squadron\'s setting untouched by the old one\'s draft').toBe(before)
+    expect(!!save, 'the editor closed at the move').toBe(false)
+  })
+  it('one box changed: the same — closed, nothing written', async () => {
+    const { to, before } = await moved(false)
+    if (!$('#inRangeEdit') && !$('#inLookWeeks')) await press($('#inRangeBtn'), 'the dates button')
+    expect($('#inLookWeeks'), 'the editor closed at the move').toBeNull()
+    expect(JSON.stringify(lookaheadOf(to))).toBe(before)
+  })
+  it('opened again on the new squadron: its own figures', async () => {
+    const { to } = await moved(true)
+    if (!$('#inRangeEdit')) await press($('#inRangeBtn'), 'the dates button')
+    await press($('#inRangeEdit'), '"Default window", opened again')
+    expect(weeks(), 'the new squadron\'s own figure').toBe(String(lookaheadOf(to).weeks))
+  })
+})
