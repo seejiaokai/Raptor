@@ -14,7 +14,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState, type KeyboardEv
 import { bringRowOnScreen, rowOnScreen } from './onscreen'
 import { INPUTS, inputLines, inputsListed, inpLabel, inpKindTag, isLateInput, lateNote, isSansAvail, sansLetters, baseYear, dateOrd, nowStamp, idsOf, facesOf, remarksShown, typeMatches, typeFilterLabel, typeGroup } from '../engine/inputs'
 import { OilConfirm } from './OilConfirm'
-import { useGuardOpen, useGuardCount, useGuardCloses } from './guard'
+import { useGuardOpen } from './guard'
 import { discardStanding } from './discard'
 import { PEOPLE } from '../engine/people'
 import { hhmm } from '../engine/time'
@@ -402,13 +402,14 @@ export function InputsPage() {
   /* "DEFAULT WINDOW" IS A FORM (G1-6d — his D3446, card 156 part 2: "the Inputs page's 'Default window' counts as a form
      (Weeks ahead and 'run to that week's Sunday')"; picture 07): two boxes, each counted while it differs from how the editor
      opened (D3364 Q-B), reported to the guard (ui/guard.ts `defwin`) while the editor is open for an admin, so a page change,
-     the bell's tap that opens another page and Logout ask "Discard what you typed?" first at two; one closes quietly. Its
-     closer, for Discard at Logout, closes the editor and saves nothing. (`lookMay` — the one question whether the editor is
-     drawn, asked once a render: the pencil below reads it too) */
+     the bell's tap that opens another page, Logout — and, since the fix round's item 9 (chat 325), a pick of another
+     squadron, the view switch and a bell line on this page — ask "Discard what you typed?" first at two; one closes quietly.
+     Its closer, handed over while the editor is open, closes the editor and saves nothing: every door's closing runs it, so
+     the editor never stands over another squadron's setting with this one's draft (its Save wrote it there). (`lookMay` —
+     the one question whether the editor is drawn, asked once a render: the pencil below reads it too) */
   const lookMay = isAdmin()
   const lookCount = lookEdit && lookMay ?(lookWeeks !== lookAt.weeks ? 1 : 0) + (lookSun !== lookAt.sun ? 1 : 0) : null
-  useGuardCount('defwin', lookCount == null ? null : { boxes: lookCount })
-  useGuardCloses('defwin', lookEdit, () => { setLookEdit(false) })
+  useGuardOpen('defwin', lookEdit, () => { setLookEdit(false) }, !!lookCount, lookCount == null ? null : { boxes: lookCount })
   /* …AND THE CARD STANDS OVER IT, THE DATES POP-UP OPEN (picture 07): a press outside closes the pop-up (below) but keeps the
      editor's draft, so the press on a page tab or the ☰ menu closed it before the card came; while a card names this form
      the pop-up is opened again, so the form stands in view behind the card and Keep editing finds its box (his D3413 142 A) */

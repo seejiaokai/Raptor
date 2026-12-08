@@ -40,7 +40,7 @@ import { DateBox } from './DateBox'
 import { DateCal } from './DateCal'
 import { sayDateYY } from './daysfmt'
 import { sqnNum } from './export'
-import { useGuardCount, useGuardCloses } from './guard'
+import { useGuardOpen } from './guard'
 
 /* The rail is data-driven so a new settings category is one row here plus its
    panel below — nothing else in the layout moves. */
@@ -87,12 +87,14 @@ export function ClearControl(props: ClearProps) {
 /* A FORM OF TWO BOXES (G1-6d — his D3446, card 156 part 2: "Admin → Data's two clear forms count ('Old clutter' and 'Edit
    history': the Period and its dates; a date alone is one box)"; picture 08): the Period off its first choice, and its dates
    (one control however many days it holds — D3364 Q-B), reported to the guard (ui/guard.ts `clearold`, `clearlog`), so a page
-   change and Logout ask "Discard what you typed?" first at two. Its closer, for Discard at Logout, puts the form back as it
-   opens — disarmed, nothing cleared; neither answer ever clears anything. No row (its own test): nothing reported */
+   change and Logout — and, since the fix round's item 9 (chat 325), a pick of another squadron and the view switch — ask
+   "Discard what you typed?" first at two. Its closer, handed over while the form is drawn, puts the form back as it opens —
+   disarmed, nothing cleared; every door's closing runs it, and neither answer ever clears anything. No row (its own test):
+   nothing reported. (Each row named in a call of its own, so the guard's roll-call reads that this frame hands it over) */
 function useClearCounted(guard: ClearProps['guard'], mode: ClearMode, a: string, b: string, reset: () => void): void {
   const boxes = (mode !== 'before' ? 1 : 0) + (a || b ? 1 : 0)
-  useGuardCount(guard ?? 'clearold', guard ? { boxes } : null)
-  useGuardCloses(guard ?? 'clearold', !!guard, reset)
+  useGuardOpen('clearold', guard === 'clearold', reset, guard === 'clearold' && boxes > 0, { boxes })
+  useGuardOpen('clearlog', guard === 'clearlog', reset, guard === 'clearlog' && boxes > 0, { boxes })
 }
 function ClearForm(props: ClearProps) {
   const [mode, setMode] = useState<ClearMode>('before')

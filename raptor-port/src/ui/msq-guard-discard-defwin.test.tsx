@@ -23,7 +23,10 @@ import { discardStanding } from './discard'
 import { formsAtRisk, GUARD_ROWS } from './guard'
 import { DISCARD_NAMES } from './discard-names'
 import { pickDate, tapDay } from './datecal-testkit'
-import { $, tid, app, press, settle, doing, guardTeardown } from '../test-support/msq-guard-testkit'
+import { $, tid, app, press, settle, doing, guardTeardown, topPick } from '../test-support/msq-guard-testkit'
+import { UNIT } from '../engine/unitview'
+import { PID } from '../test-support/msq-world'
+import { of, inputLine, tapLine } from '../test-support/msq-guard-drops-kit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -195,6 +198,134 @@ for (const c of CLEARS) {
       await rangePicked(c.idp)
       await deskPress($('#logout'), 'Logout')
       expect(cardSub()).toBe(c.name)
+    })
+  })
+}
+
+/* ================= G1-fix item 9 (chat 325's fix round): the three forms close at a squadron door, so a door asks first =================
+   G1-6d's stop: the three rows were in Help's bug report's shape (a 'no' row — no squadron door closes or asks about it), so a
+   pick of another squadron, the view switch and a same-page bell line never asked: with "Default window" changed on 142, a
+   pick of 149 left 142's draft in the editor over 149's own setting, and its Save wrote it into 149; a clear form, rebuilt
+   for each squadron, was lost with nothing said. His D3349: "at a pick, the view switch, … a bell line … one question
+   first" — never lost silently. The coordinator's call (technical, chat 325): each row in "Add a person"'s shape — a row
+   its page hands its close to, closed by every door's closing — so every door asks at two, and Discard closes it. */
+/** the editor opened on the squadron in view and Weeks ahead moved by two — the page already drawn */
+async function weeksMoved() {
+  await doing(() => { setPage('inputs'); setInpView('table'); setInpMode('member') })
+  if (!$('#inLookWeeks')) {
+    if (!$('#inRangeEdit')) await press($('#inRangeBtn'), 'the dates button')
+    await press($('#inRangeEdit'), '"Default window"')
+  }
+  const la = inputsLookahead()
+  await act(async () => { fireEvent.change($('#inLookWeeks')!, { target: { value: String(la.weeks + 2) } }) })
+  await settle()
+  return la
+}
+describe('G1-fix item 9 — "Default window" at a squadron door (his D3349, D3446)', () => {
+  it('both changed, 149 picked from the top bar: the card names "Default window"; still 142, the draft as typed', async () => {
+    const { want } = await defaultWindow(true)
+    await topPick('u149')
+    expect(cardSub(), 'the grey line').toBe('Default window')
+    expect(UNIT, 'still 142').toBe('u142')
+    expect([weeks(), sunday()]).toEqual([want.weeks, want.sunday])
+  })
+  it('Keep editing: still 142, the draft as typed, nothing saved', async () => {
+    const { la, want } = await defaultWindow(true)
+    await topPick('u149')
+    await press(tid('discard-stay'), 'Keep editing')
+    expect(card()).toBeNull()
+    expect(UNIT).toBe('u142')
+    expect([weeks(), sunday()]).toEqual([want.weeks, want.sunday])
+    expect(inputsLookahead(), 'nothing saved').toEqual(la)
+  })
+  it('Discard: 149 entered, the editor closed — no Save of 142\'s draft is left to press on 149', async () => {
+    await defaultWindow(true)
+    await topPick('u149')
+    await press(tid('discard-go'), 'Discard')
+    expect(UNIT, '149 entered').toBe('u149')
+    if (!$('#inRangeEdit')) await press($('#inRangeBtn'), 'the dates button, opened again on 149')
+    expect($('#inLookSave'), 'the editor closed: no Save').toBeNull()
+    expect($('#inLookWeeks'), 'no draft drawn over 149\'s setting').toBeNull()
+  })
+  it('no Save after a pick writes one squadron\'s draft into another — one box changed (quiet), the editor still closes at the pick', async () => {
+    await app('hunter')
+    await topPick('u149')
+    await doing(() => { setPage('inputs'); setInpView('table'); setInpMode('member') })
+    const l149 = inputsLookahead()
+    await topPick('u142')
+    const la = await weeksMoved()
+    expect(formsAtRisk().map(f => f.row.id), 'the premise: one box, not at risk').not.toContain('defwin')
+    expect([weeks(), !!$('#inLookSave')], 'the premise: the editor open, Weeks ahead moved').toEqual([String(la.weeks + 2), true])
+    await topPick('u149')
+    expect(card(), 'one box: quiet').toBeNull()
+    expect(UNIT).toBe('u149')
+    /* (the pick's press outside closes the dates pop-up; opened again on 149, the editor must not stand there with 142's
+       draft — on the old code it did, and its Save wrote 4 weeks into 149) */
+    if (!$('#inRangeEdit') && !$('#inLookSave')) await press($('#inRangeBtn'), 'the dates button, opened again on 149')
+    const save = $('#inLookSave')
+    if (save) await press(save, 'Save, still drawn after the pick')
+    expect(!!save, 'the editor closed at the pick').toBe(false)
+    expect(inputsLookahead(), '149\'s own setting untouched').toEqual(l149)
+    await topPick('u142')
+    expect(inputsLookahead(), '142\'s own setting untouched').toEqual(la)
+  })
+  it('a bell line of 149 that opens on this same page (an input of 149): the card names "Default window", under the line; Keep editing — still 142, the draft kept', async () => {
+    const { want } = await defaultWindow(true)
+    const n = inputLine(PID.hunter, 'u149', of('u149'))
+    await tapLine(n)
+    expect(cardSub()).toBe('Default window')
+    expect(discardStanding()?.at).toBe(tid(`bell-line-${n.id}`))
+    await press(tid('discard-stay'), 'Keep editing')
+    expect(UNIT).toBe('u142')
+    expect([weeks(), sunday()], 'the draft kept').toEqual([want.weeks, want.sunday])
+  })
+  it('(pin) a bell line of 142 itself, the same page: no squadron door — no card, the draft kept', async () => {
+    const { want } = await defaultWindow(true)
+    await tapLine(inputLine(PID.hunter, 'u142', of('u142')))
+    expect(card()).toBeNull()
+    expect(UNIT).toBe('u142')
+    if (!$('#inLookWeeks')) await press($('#inRangeBtn'), 'the dates button')
+    expect([weeks(), sunday()], 'the draft kept').toEqual([want.weeks, want.sunday])
+  })
+  it('the switch to the member view: the card names "Default window"; Discard — the editor gone', async () => {
+    await defaultWindow(true)
+    await press($('#roleBadge'), 'the name badge')
+    expect(cardSub()).toBe('Default window')
+    await press(tid('discard-go'), 'Discard')
+    expect(card()).toBeNull()
+    await press($('#roleBadge'), 'the name badge, back to the admin view')
+    expect(card()).toBeNull()
+    if (!$('#inRangeEdit') && !$('#inLookWeeks')) await press($('#inRangeBtn'), 'the dates button')
+    expect($('#inLookWeeks'), 'the editor closed by Discard').toBeNull()
+  })
+})
+for (const c of CLEARS) {
+  describe(`G1-fix item 9 — Admin → Data, "${c.name}", at a squadron door (his D3349, D3446)`, () => {
+    it('149 picked: the card names it; still 142, the form as picked', async () => {
+      await goData()
+      await rangePicked(c.idp)
+      await topPick('u149')
+      expect(cardSub()).toBe(c.name)
+      expect(UNIT).toBe('u142')
+      expect([modeOf(c.idp), $(`#${c.idp}Run`)?.getAttribute('data-to')]).toEqual(['range', '2026-12-04'])
+    })
+    it('Keep editing: still 142, the form as picked, not armed', async () => {
+      await goData()
+      await rangePicked(c.idp)
+      const label = $(`#${c.idp}`)?.textContent
+      await topPick('u149')
+      await press(tid('discard-stay'), 'Keep editing')
+      expect(UNIT).toBe('u142')
+      expect([modeOf(c.idp), $(`#${c.idp}Run`)?.getAttribute('data-from')]).toEqual(['range', '2026-12-01'])
+      expect($(`#${c.idp}`)?.textContent).toBe(label)
+    })
+    it('Discard: 149 entered, the form as it opens', async () => {
+      await goData()
+      await rangePicked(c.idp)
+      await topPick('u149')
+      await press(tid('discard-go'), 'Discard')
+      expect(UNIT).toBe('u149')
+      expect(modeOf(c.idp)).toBe('before')
     })
   })
 }
