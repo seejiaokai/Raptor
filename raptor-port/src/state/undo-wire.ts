@@ -665,8 +665,9 @@ export const _snapView = (e: UndoEntry, d: 'undo' | 'redo'): void => snapView(e,
    nothing is asked; the KR plan §16.3, the G1-4 brief's Revision 4 and its two Fable checks). Asked here, the last refusal
    before anything moves, since only here is it known which step the press takes and where it lands. "Not saved" first, for
    the two squadron cases only (the page's line, D2627, D2825); then the card, for the forms this step would close — row 21
-   every form a door's closing closes, row 13 every form (its landing changes the page too), a landing on another page of
-   the same squadron the forms a page change loses. While the card stands the step is refused for now with UNSAID, so the
+   every form a door's closing closes, row 13 every form (its landing changes the page too), any other step the forms it
+   closes where they stand (its record removed under it — ui/guard.ts reads which) and, where it lands on another page of
+   the same squadron, the forms a page change loses; one card naming each form once. While the card stands the step is refused for now with UNSAID, so the
    engine says nothing and nothing is marked blocked: the same step is offered at the next press. Keep editing: nothing
    more. Discard: the press run again with his answer, naming this step and its direction (askFirst, below). */
 function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null {
@@ -679,8 +680,9 @@ function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null 
   const moves = !!land && !!land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE)
   const awayToLand = moves && !pageOffered(land!.primary!)
   if ((takesUnit || awayToLand) && refuse(dir, myUnit(todayIso()), { from: 'bar' })) return saidNote() ?? UNSAID
-  const which: DiscardWhich | null = takesUnit ? 'all' : awayToLand ? 'signout' : moves ? 'page' : null
-  if (which && askFirst(entry, dir, which)) return UNSAID
+  const which: DiscardWhich = takesUnit ? 'all' : awayToLand ? 'signout'
+    : { step: { changes, restores: !entry.forward.every(c => c.collection === 'insights.role') }, page: moves }
+  if (askFirst(entry, dir, which)) return UNSAID
   const answered = answeredForms()
   if (takesUnit && !closeOpen([], answered ? { discard: answered } : {})) return UNSAID
   return null
@@ -725,7 +727,7 @@ function askFirst(entry: UndoEntry, dir: 'undo' | 'redo', which: DiscardWhich): 
   const held = ANSWER && !ANSWER.spent && ANSWER.entry.seq === entry.seq && ANSWER.dir === dir ? ANSWER : null
   const asked = askDiscardAt(held ? { discard: [...held.forms] } : {}, which, ANSWER?.at)
   if (!asked) { if (held) held.spent = true; return false }
-  const go: UndoAnswer = { entry, dir, forms: [...(held?.forms ?? []), ...asked.named], at: asked.at }
+  const go: UndoAnswer = { entry, dir, forms: [...(held?.forms ?? []), ...asked.named], after: [...(held?.after ?? []), ...(asked.after ?? [])], at: asked.at }
   const body = PRESS
   void asked.go.then(ok => { if (ok) rerun(go, body) })
   return true

@@ -32,7 +32,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 // eslint-disable-next-line react-doctor/no-flush-sync -- a Leave War sheet a door closes must be off the page, its unmount savers run into its own squadron's war, before the next sheet is closed and the war swaps (the plan's §5 6c): committed at once on purpose, and no View Transition runs over a sheet closing
 import { flushSync } from 'react-dom'
-import { setGuardAsk, setGuardClose, setGuardCloseOpen, setDiscardAsk, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, warSheetCounts, warSheetKeyOf, type GuardOpts, type GuardRefusal, type FormCount, type DiscardWhich } from '../state/guard'
+import { setGuardAsk, setGuardClose, setGuardCloseOpen, setDiscardAsk, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, warSheetCounts, warSheetKeyOf, type GuardOpts, type GuardRefusal, type FormCount, type DiscardWhich, type DiscardStep, type StepChange } from '../state/guard'
+import { localOf } from '../storage/unitid'
 import { PEOPLE } from '../engine/people'
 import { ACCESS_REQS, REQ_PFX } from '../state/accounts'
 import { UNIT_PFX, PLACE_PFX } from '../state/units-model'
@@ -676,8 +677,39 @@ export function discardName(f: FormAtRisk): string {
 export const doorCloses = (row: GuardRow): boolean => row.counts !== 'no'
 /* which rows the press loses (state/guard.ts DiscardWhich — G1-3, its brief's F5): a door's (every form its closing closes),
    Logout's (every form), a page change's (`form.page`), or the rows named */
-const losesOf = (which: DiscardWhich): ((row: GuardRow) => boolean) =>
+const losesOf = (which: Exclude<DiscardWhich, DiscardStep>): ((row: GuardRow) => boolean) =>
   which === 'all' ? doorCloses : which === 'signout' ? () => true : which === 'page' ? row => !!row.form?.page : row => which.includes(row.id)
+const isStep = (w: DiscardWhich): w is DiscardStep => typeof w === 'object' && !Array.isArray(w)
+/* WHAT AN UNDO'S OR REDO'S STEP CLOSES WHERE IT STANDS (G1-4 — his D3413 137 A: "where the form stays open, nothing is asked";
+   the G1-4 brief's first Fable check, F1's table, and the second's F5): each form by what closes it today, never by "the step
+   touches its record" —
+   - the Input window, both its shapes, closes when its input is REMOVED (ui/InputWindow.tsx: a change to it leaves the window
+     open, following it); a squadron's row and a place's row on Admin → Squadrons, when that squadron or place is removed (a
+     change leaves the row open, it holds its own copy); Give access, when its request is removed;
+   - REMOVED is read over the step's own changes in the direction taken: the LAST change of that record in the list is a
+     delete (closures are never coalesced), its id compared by its plain name (a settings row may carry its unit —
+     storage/unitid.ts localOf).
+   The other counted forms keep no record a step removes: nothing in place. Not read here — the Users rows and a changed
+   request under Give access, whose verdict is their own page's judge (the G1-4 report says why), and the Leave War's sheets
+   (no record of theirs is read: the war's settings record is coarse). */
+const CLOSES_ON_REMOVAL: ReadonlySet<string> = new Set(['inputedit', 'inputdlg', 'sqnmove', 'placeedit', 'giveaccess'])
+function removedBy(changes: readonly StepChange[], rec: FormCount['record']): boolean {
+  if (!rec) return false
+  const plain = localOf(rec.id)
+  let last: StepChange | null = null
+  for (const c of changes) if (c.collection === rec.coll && (String(c.id) === rec.id || localOf(String(c.id)) === plain)) last = c
+  return !!last && last.op === 'delete'
+}
+/* the forms an Undo's step loses: the page's, where it lands on another page, and those it closes where they stand — `after`,
+   the second alone (the second Fable check's F2) */
+function stepAtRisk(skip: readonly string[], w: DiscardStep): { risk: FormAtRisk[]; after: string[] } {
+  const risk: FormAtRisk[] = [], after = new Set<string>()
+  for (const f of formsAtRisk(skip)) {
+    if (w.page && f.row.form?.page) { risk.push(f); continue }
+    if (CLOSES_ON_REMOVAL.has(f.row.id) && removedBy(w.step.changes, f.count.record)) { risk.push(f); after.add(f.row.id) }
+  }
+  return { risk, after: [...after] }
+}
 /* THE WINDOW IN FRONT NAMED FIRST (G1-3b — the Fable check's F5; picture 03, which he chose for his D3436: "Add a holiday ·
    New input, Dec 15", the holiday form in front): the floating windows up among the forms are put in the order they stand,
    front first, each in a slot one of them held — every other form keeps its place in GUARD_ORDER, so a card of G1-2a's keeps
@@ -702,9 +734,11 @@ export function closeNamedForm(id: string): void {
    the control pressed — G1-4, the second Fable check's F10) */
 setDiscardAsk((skip, answered, which, at) => {
   const done = new Set(answered)
-  const risk = frontFirst(formsAtRisk(skip, losesOf(which)).filter(f => !done.has(f.row.id)))
+  const step = isStep(which) ? stepAtRisk(skip, which) : null
+  const risk = frontFirst((step ? step.risk : formsAtRisk(skip, losesOf(which as Exclude<DiscardWhich, DiscardStep>))).filter(f => !done.has(f.row.id)))
   if (!risk.length) return null
   const forms: DiscardForm[] = risk.map(f => ({ name: discardName(f), open: () => f.row.open(), el: () => formEl(f) }))
   const where = at instanceof HTMLElement && at.isConnected ? at : lastPressedOrOpener()
-  return { named: [...new Set(risk.map(f => f.row.id))], go: askDiscard({ forms, at: where }), at: where }
+  const named = [...new Set(risk.map(f => f.row.id))]
+  return { named, go: askDiscard({ forms, at: where }), at: where, ...(step ? { after: step.after.filter(id => named.includes(id)) } : {}) }
 })

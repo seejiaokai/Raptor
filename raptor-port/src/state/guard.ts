@@ -135,14 +135,25 @@ export const passOf = (opts: GuardOpts): ClosePass => ({ ...(opts.discard ? { di
 /* …and `at`, the control the card hangs from (G1-4 — the second Fable check's F10): an Undo's re-run after Discard that must
    ask afresh hands back the control of the first ask, since the last press is then the card's own Discard, gone from the page
    (an element, typed `unknown` here: this file may not know a screen) */
-export type DiscardAsked = { named: string[]; go: Promise<boolean>; at?: unknown }
+/* …and `after` (G1-4 — the second Fable check's F2): of the rows named, those an Undo's step closes where they stand (its
+   record removed under it) — the only forms a close after the step may close; never a Leave War sheet (its close keeps its
+   words: they would be written after the step), never a form lost only because the page changes */
+export type DiscardAsked = { named: string[]; go: Promise<boolean>; at?: unknown; after?: string[] }
 /* WHICH FORMS THE PRESS LOSES (G1-3 — its brief's Fable check F5: the seam G1-3's to widen): 'all' — every counted form a
    door's closing closes (G1-2's doors); 'signout' — every counted form, Help's bug report too (Logout, which loses them all —
    G1-3b: Help's bug report counts, his D3442, card 154's reading 6, but no door's closing closes it, since Help is shown on
    every squadron and a pick or the view switch leaves it there); 'page' — those a page change loses (G1-1's `form.page`
    column: the page's own forms and the windows a page change closes, never one that survives it); or the rows named (a bell
    line's ring on Admin → Users already shown: the one open row it replaces) */
-export type DiscardWhich = 'all' | 'signout' | 'page' | readonly string[]
+/* …or AN UNDO'S OR REDO'S STEP (G1-4 — his D3413 137 A: it asks wherever the Undo or Redo would close a form; the G1-4 brief's
+   Revision 3 A3, the second Fable check's F1, F5): the forms the step closes where they stand, read by ui/guard.ts from the
+   step's own changes in the direction taken (`changes`) — each form by what closes it today, never "the step touches its
+   record" — and, where the step lands on another page of the same squadron (`page`), the forms a page change loses.
+   `restores` — false for a step whose changes are all of the mission roles, which leaves the Leave War's picked days open
+   (state/undo-wire.ts postRestore's early return) */
+export type StepChange = { collection: string; id: unknown; op?: string }
+export type DiscardStep = { step: { changes: readonly StepChange[]; restores: boolean }; page?: boolean }
+export type DiscardWhich = 'all' | 'signout' | 'page' | readonly string[] | DiscardStep
 type DiscardAskFn = (skip: readonly string[], answered: readonly string[], which: DiscardWhich, at?: unknown) => DiscardAsked | null
 let discardAsk: DiscardAskFn | null = null
 export function setDiscardAsk(fn: DiscardAskFn | null): void { discardAsk = fn }
