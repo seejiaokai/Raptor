@@ -602,6 +602,18 @@ test('carries: two running copies that both carry it pass (fixes round 2, Astra 
   assert.deepEqual(carries(src, 'counts', ['D512']), [])
 })
 
+/* Astra's read of the fixes (8 Dec 26, chat 322): a copy whose title is spelled with an escape is the same running test
+   — the runner sees "counts" both times — so it is cited too and must carry the mark; either spelling may be the cited one */
+test('carries: a running copy spelled with an escape is the same title and must carry it too (Astra, fix read)', () => {
+  const src = `// D512 — ${ASK}\nit('counts', () => {})\nit('\\x63ounts', () => {})\n`
+  assert.deepEqual(carries(src, 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+  assert.deepEqual(carries(src, '\\x63ounts', ['D512']), ['D512', 'the words "ask him before changing"'])
+  const both = `// D512 — ${ASK}\nit('counts', () => {})\n// D512 — ${ASK}\nit('\\x63ounts', () => {})\n`
+  assert.deepEqual(carries(both, 'counts', ['D512']), [])
+  /* a template with a hole is never decoded into a match: its value is not known without running it */
+  assert.deepEqual(carries(`// D512 — ${ASK}\nit('counts ', () => {})\nit(\`counts \${x}\`, () => {})\n`, 'counts ', ['D512']), [])
+})
+
 test('carries: a title\'s escapes are decoded before the number and the words are looked for (fixes round 2, Astra 2)', () => {
   assert.deepEqual(carries("it('D512 - ask\\x20him before changing', () => {})\n", 'D512 - ask\\x20him before changing', ['D512']), [])
   assert.deepEqual(carries("it('\\u0044512 - ask him before changing', () => {})\n", '\\u0044512 - ask him before changing', ['D512']), [])

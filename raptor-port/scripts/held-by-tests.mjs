@@ -794,12 +794,23 @@ export function carries(source, title, ids, { jsx = true } = {}) {
      declarations (not a describe, a literal title) in the same order, so the two lists pair by index */
   const states = testsIn(source, { jsx })
   const all = scan(toks).decls.filter(d => !d.suite && d.title !== null)
-  const named = all.filter(d => d.title === title)
+  /* one title, however it is spelled (Astra's read of the fixes, 8 Dec 26): the runner sees `it('\x63ounts')` as
+     "counts", so a copy spelled with an escape is the same running test and is cited too — matched by the decoded value
+     on both sides; a template with a `${…}` is matched only by its spelling, its value unknown without running it */
+  const valueOf = (spelling, template) => (template && spelling.includes('${') ? null : unescapeSource(spelling))
+  const cited = valueOf(title, title.includes('${'))
+  const same = d => {
+    if (d.title === title) return true
+    const tok = toks[d.from + 1]
+    const v = valueOf(d.title, tok?.t === 'str' && tok.q === '`')
+    return cited !== null && v !== null && v === cited
+  }
+  const named = all.filter(same)
   if (!named.length) return null
   /* only a copy that RUNS can carry the mark (fixes round 1, C1): the register check and the runner guard hold a title by
      its running copy, so a skipped, inverted or conditional copy carrying the words would vouch for a test that does not.
      No running copy: the mark is carried by nothing, and the rows' own checks say why */
-  const tests = all.filter((d, i) => d.title === title && states[i]?.state === 'held')
+  const tests = all.filter((d, i) => same(d) && states[i]?.state === 'held')
   const clean = t => t.replace(/^\s*\*+/gm, ' ').replace(/\s+/g, ' ')
   const words = `the words "${ASK_WORDS}"`
   /* EVERY running copy must carry it (fixes round 2, Astra 1): the register cites a title, so each running test of that
