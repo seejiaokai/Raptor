@@ -28,6 +28,13 @@ import { saveGoing, waitForSave, dropDoorWait, closeThenEnter, discardFirst } fr
    his pages are elsewhere (the member view, D2395) — or bring up a squadron he only views, where the Tracker is not
    offered (D2637, D2381). The bell's entry never reaches the last: it stops first at a squadron his own pages may not be
    (state/belltap.ts enterForLine). */
+/* the squadron picked is still his to read today — asked first in every step of the door that may have waited (the card's
+   wait, a save's, the Tracker's question): his right may go meanwhile (another admin takes his Plan of it), and a pick he
+   may no longer make must ask nothing, close nothing and drop nothing (G1-6d, G1-fix2 item 11, G1-fix3 item 1 — the
+   security reads of chat 325) */
+function mayRead(u: string): boolean {
+  return readableUnits(todayIso()).includes(u)
+}
 function movesTrackerAway(u: string): boolean {
   const bound = trkUnitNow()
   return !!bound && (ownPageIfPicked(u) !== bound || !ownPageMayBe(u))
@@ -49,9 +56,10 @@ export function pickRefused(u: string): boolean {
 }
 /** would a pick of `u` ask that question first — asking nothing (the ☰ menu closes itself first when it will, so the
  *  question is not drawn under its panel: ui/Drawer.tsx — the walk of 23 Nov 26, F2). A pick refused for "Not saved" asks
- *  nothing: it is refused before the question (the KR plan §5 step 2) */
+ *  nothing: it is refused before the question (the KR plan §5 step 2); nor does a pick of a squadron he can no longer read,
+ *  which stops before it (mayRead, below — G1-fix3 item 1), so the ☰ menu is not closed for a question never asked */
 export function pickWillAsk(u: string): boolean {
-  return u !== UNIT && !refusalAt('pick', u) && movesTrackerAway(u) && trackerSwitchNeeds()
+  return u !== UNIT && mayRead(u) && !refusalAt('pick', u) && movesTrackerAway(u) && trackerSwitchNeeds()
 }
 
 /* THE ENTRY — the door's last step (the KR plan §5 step 8): the squadron entered, as built. What was open has been closed
@@ -102,6 +110,9 @@ export function pickSquadron(u: string, opts: GuardOpts = {}): void | Promise<vo
 }
 function pickFrom(u: string, opts: GuardOpts): void | Promise<void> {
   if (u === UNIT) return
+  /* a squadron he can no longer read (his right gone while the card stood) stops here, before the Tracker is asked about
+     it (G1-fix3 item 1 — the third reads' security S1: it asked "…switching to 149?" and its Discard dropped his edits) */
+  if (!mayRead(u)) return
   if (refuse('pick', u, opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return pickFrom(u, opts) })
   /* 3a — his question first; Discard → the whole order again, carrying the answer (step 5) */
@@ -112,7 +123,7 @@ function pickFrom(u: string, opts: GuardOpts): void | Promise<void> {
   return ask.then(go => { if (go) return afterAsk(u, opts) })
 }
 function afterAsk(u: string, opts: GuardOpts): void | Promise<void> {
-  if (u === UNIT || refuse('pick', u, opts)) return
+  if (u === UNIT || !mayRead(u) || refuse('pick', u, opts)) return
   if (saveGoing()) return waitForSave().then(r => { if (r === 'go') return afterAsk(u, opts) })
   /* (3a again, for a form at risk the answer it carries does not name — one opened while the Tracker asked) */
   const discard = discardFirst(opts)
@@ -129,6 +140,6 @@ function afterAsk(u: string, opts: GuardOpts): void | Promise<void> {
    anything closes; the check in the last step stays, for a right lost during a save the closing waits for. (Silent, as
    the last step's check is: a note saying why is his call) */
 function closeThenPick(u: string, opts: GuardOpts): void | Promise<void> {
-  if (!readableUnits(todayIso()).includes(u)) return
-  return closeThenEnter(opts, () => u === UNIT || refuse('pick', u, opts) || !readableUnits(todayIso()).includes(u), () => enterPicked(u))
+  if (!mayRead(u)) return
+  return closeThenEnter(opts, () => u === UNIT || refuse('pick', u, opts) || !mayRead(u), () => enterPicked(u))
 }

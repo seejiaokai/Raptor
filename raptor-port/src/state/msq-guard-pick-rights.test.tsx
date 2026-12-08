@@ -21,7 +21,7 @@ import { notify } from './store'
 import { setEntryChecker, type EntryChecker } from './guard'
 import { INSTALLED } from '../testing/entry-checker'
 import { setDaysWin } from '../ui/pops'
-import { $, tid, app, press, settle, typeIn, guardTeardown, openAddForm } from '../test-support/msq-guard-testkit'
+import { $, tid, app, press, settle, typeIn, guardTeardown, openAddForm, goTracker, chartEdit, C } from '../test-support/msq-guard-testkit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -123,5 +123,52 @@ describe('G1-fix2 item 11 — a pick his rights no longer allow closes nothing',
     await settle()
     expect(UNIT).toBe('u149')
     expect(tid('win-days')).toBeNull()
+  })
+})
+
+/* G1-FIX3 ITEM 1 — THE RIGHTS CHECK BEFORE THE TRACKER'S QUESTION TOO (the third reads' security S1): item 11's early
+   check sat in the closing step, after the Tracker's part of the door, so a pick his rights no longer allow still asked
+   "Save them before switching to 149?" — naming a squadron he can no longer read — and its "Discard them" dropped his
+   chart edits for a pick that never happened. The check now comes first in every step that may have waited (state/pick.ts
+   mayRead). Proof: D:/raptor-work/325/reads3/security-scratch/sec-pick-trk-rights.test.tsx, taken in. */
+describe('G1-fix3 item 1 — a pick his rights no longer allow asks the Tracker nothing', () => {
+  afterEach(async () => {
+    if (C.dlg) await act(async () => { C.dlgClose(false); await Promise.resolve() })
+    if (C.sylDirty) await act(async () => { await C.discardForTests?.(); await settle() })
+  })
+  const tick = () => new Promise(r => setTimeout(r, 0))
+  async function trackerPickAsked() {
+    await app('hunter')
+    await goTracker()
+    await chartEdit()
+    await openAddForm()
+    await typeIn('#accAddCs', 'Bandit')
+    await typeIn('#accAddIni', 'BK')
+    await deskPress($('#sqnMenuBtn'), 'the squadron button')
+    await deskPress($('#sqnMenu .sqm-row[data-unit="u149"]'), 'the row of 149')
+    expect(tid('discard-card'), 'the premise: the card stands').not.toBeNull()
+  }
+  it('unsaved chart edits, his Plan of 149 taken while the card stands, Discard: no Tracker question, the edits kept, 142 stays', async () => {
+    await trackerPickAsked()
+    await act(async () => { dropHuntersPlanOf149(); notify() })
+    await settle()
+    expect(readableUnits(todayIso()).includes('u149'), 'the premise: 149 no longer his to read').toBe(false)
+    expect(tid('discard-card'), 'the premise: the card still stands').not.toBeNull()
+    expect(C.sylDirty, 'the premise: the chart edits unsaved').toBe(true)
+    await press(tid('discard-go'), 'Discard')
+    await act(async () => { await tick(); await tick() })
+    await settle()
+    const asked = C.dlg?.msg ?? null
+    if (C.dlg) { await act(async () => { C.dlgClose('__alt__'); await tick(); await tick() }); await settle() }   /* "Discard them", were it asked */
+    expect(UNIT, 'never entered').toBe('u142')
+    expect(asked, 'the Tracker asks nothing about a squadron he can no longer read').toBeNull()
+    expect(C.sylDirty, 'his chart edits kept').toBe(true)
+  })
+  it('(control) his Plan kept: Discard, then the Tracker asks about 149, as before', async () => {
+    await trackerPickAsked()
+    await press(tid('discard-go'), 'Discard')
+    await act(async () => { await tick(); await tick() })
+    await settle()
+    expect(String(C.dlg?.msg ?? ''), 'the Tracker asks, naming 149').toMatch(/149/)
   })
 })
