@@ -164,14 +164,19 @@ export function eatAnswerTwin(): void {
     swallowRest(e.pointerId)
   }
   const timer = window.setTimeout(() => off(), Math.max(0, until - performance.now()))
+  /* (a key pressed meanwhile is something else he did — Escape raising a card again at the same place — so the next press
+     is an ordinary one: a key ends it, as a key ends the raising press's twin above) */
+  const key = () => off()
   const off = () => {
     if (answerOff !== off) return
     answerOff = null
     window.clearTimeout(timer)
     window.removeEventListener('pointerdown', down, true)
+    window.removeEventListener('keydown', key, true)
   }
   answerOff = off
   window.addEventListener('pointerdown', down, true)
+  window.addEventListener('keydown', key, true)
 }
 
 /** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given */
