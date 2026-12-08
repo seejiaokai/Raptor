@@ -11,7 +11,7 @@ before acting on its detail or asking him about it (`grep -h '^| D38 |' .claude/
 loads in EVERY session; each other area's file loads BY ITSELF the moment a session reads a file in that area (the
 paths at the top of the file). **This file is the front door:** the map below says which file carries which D-number,
 so a pointer like "DECISIONS.md D38" still lands. Nothing is ever deleted, and no live ruling ever leaves the list
-(D136): the only rows that leave are rulings REPLACED by a later one or RESTATED IN FULL by one (D971 — since D3244 the usual way a new ruling changes an old one), and one-off permissions once SPENT — they go to
+(D136): the only rows that leave are rulings REPLACED by a later one or RESTATED IN FULL by one (D971 — since D3244 the usual way a new ruling changes an old one), and one-off permissions once SPENT (and the live rulings he ticked off a page, D3399, marked ENDED BY, their rules standing as built) — they go to
 `DECISIONS-ARCHIVE.md`, never loaded, and SEARCHED before telling him anything is undecided.
 
 **Recording a ruling — the moment he says it, BEFORE the work it implies** (full rule: `.claude/rules/record-decisions.md`; the misses
@@ -74,7 +74,7 @@ states is still cited on that page's line. **A build is finished only when a tes
 ruling:** the gate takes the item while it is in the backlog and, once it has left, only a test naming the number — so
 the item cannot be archived before. **Any chat that changes or checks a screen first opens that screen's job item and
 plan and searches the full rows for the screen.** The lines already on the pages for work not yet built stay as they
-are (D3434: their move was dropped).
+are (D3397, D3434: their move was dropped).
 
 **A ruling held by tests — off the pages once held (D3380, D3393, 7 Dec 26).** A new ruling that only settles how one
 built thing behaves is stated on its page until a test holds it whole; then its line moves, whole, to the register of
