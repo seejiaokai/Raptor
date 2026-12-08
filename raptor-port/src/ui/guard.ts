@@ -684,7 +684,7 @@ export function discardName(f: FormAtRisk): string {
   if (!namer) return f.row.name
   const el = formEl(f)
   return f.row.id === 'lwsheet'
-    ? namer({ head: sheetHead(el) })
+    ? namer({ head: sheetHead(el), given: f.count.name ?? null })
     : namer({ shown: shownOf(el), rec: recordName(f.count.record) })
 }
 /** a form a door's closing closes (closeOpen, above) — every counted row but a 'no' one (Help's bug report: G1-3b). What

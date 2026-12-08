@@ -10,7 +10,9 @@
    has one; `rec` the name of the record the form edits (a man's callsign, a place's name, a squadron's number), read from
    the record its count names; `head` a Leave War sheet's head as a person sees it (sheetHead, below). */
 export type SheetHead = { sheet: string; who: string; part: string; act: string | null }
-export type NameDetail = { shown?: string | null; rec?: string | null; head?: SheetHead | null }
+/* `given` — the words a form of a Leave War window gives itself (state/guard.ts FormCount `name`: the OIL credit bar's "OIL
+   credits · Cinch", his D3442 reading 13), printed exactly as given, its "·" kept — the fix round's item 6, chat 325 */
+export type NameDetail = { shown?: string | null; rec?: string | null; head?: SheetHead | null; given?: string | null }
 type Namer = (d?: NameDetail) => string
 
 /* ONE FORM, ONE NAME (the review's joining rule): the middle dot joins forms on the line, so a dot inside a name (the Input
@@ -91,8 +93,8 @@ export const DISCARD_NAMES = {
   newsqn: (() => 'New squadron') as Namer,
   sqnmove: (d => (d?.rec ? `${d.rec}'s place` : 'Place')) as Namer,
   placeedit: (d => (d?.rec ? `Place: ${d.rec}` : 'Place')) as Namer,
-  /* a Leave War sheet: by its head (LW_SHEETS, above) */
-  lwsheet: (d => lwName(d?.head)) as Namer,
+  /* a Leave War sheet: by its head (LW_SHEETS, above) — a form of it that gives its own words, by those, as given */
+  lwsheet: (d => (d?.given ? asGiven(d.given) : lwName(d?.head))) as Namer,
   /* Help's bug report (G1-3b — his D3442, card 154's reading 6): its own heading on the page */
   helpbug: (() => 'Report a problem') as Namer,
   /* a Tracker window: its heading without the dash, "ST-02 details" — read from the window whose count asks */

@@ -19,7 +19,8 @@ import { discardStanding } from './discard'
 import { setRole, getState, grantTo } from '../leavewar/state/store'
 import { elevenCounters } from '../leavewar/testkit'
 import { OilTracker } from '../leavewar/ui/OilTracker'
-import { warSheetCounts } from '../state/guard'
+import { warSheetCounts, askDiscardAt } from '../state/guard'
+import './guard'
 import { EventSheet } from '../leavewar/ui/EventSheet'
 import { withThird } from '../test-support/msq-world'
 import { notify as raptorNotify } from '../state/store'
@@ -278,7 +279,9 @@ describe('G1-6a (2) — the editor and the bar counted one by one (reader findin
     await type('oil-edit-reason', 'Weekend recovery (CNY)')
     await pickByKeys()
     expect(tid('oil-credit-panel')).not.toBeNull()
-    expect(warSheetCounts().map(c => c.boxes), 'what a door reads: neither form asks').toEqual([1])
+    /* (re-pointed at the fix round's item 6 — his D3413 144 A, each form counted on its own: a door reads the two forms
+       apart, one box each, so neither asks; it read the window's one count, [1], before) */
+    expect(warSheetCounts().map(c => c.boxes), 'what a door reads: two forms, neither asks').toEqual([1, 1])
     await click(tid('oil-close'), 'the tracker\'s ✕')
     expect(card(), 'closed quietly').toBeNull()
     expect(closed).toBe(1)
@@ -307,7 +310,9 @@ describe('G1-6a (2) — the editor and the bar counted one by one (reader findin
     await tracker()
     await editorTwo()
     await pickByKeys()
-    expect(warSheetCounts().map(c => c.boxes)).toEqual([2])
+    /* (re-pointed at the fix round's item 6 — his D3413 144 A: the two forms apart, the editor's two and the bar's one; the
+       window's one count, [2], before) */
+    expect(warSheetCounts().map(c => c.boxes)).toEqual([2, 1])
   })
 })
 
@@ -326,5 +331,49 @@ describe('G1-6a (2) — one click, one question (the second check\'s F5)', () =>
     expect(tid('oil-credit-panel'), 'the bar folded').toBeNull()
     expect(award(a14)?.classList.contains('editing'), 'that award opens').toBe(true)
     expect(oilRecord()).toBe(before)
+  })
+})
+
+/* ================= G1-fix item 6 (chat 325's fix round): a DOOR's card names the tracker's two forms apart =================
+   G1-6a's stop: at a door (a pick, the view switch, the bell, an Undo, Logout) the whole tracker was one count, named once
+   "OIL tracker" — never the bar in its own words, "OIL credits · Cinch" (his D3442 reading 13), nor the two forms apart (his
+   D3413 144 A: each form counted on its own). Now the window hands a door one count a form, the bar's carrying its own
+   words, printed as given (the editor's still "OIL tracker", D3442 reading 16). The door's card is raised here through
+   the seam every door asks by (state/guard.ts askDiscardAt — 'all', a door's forms). */
+describe('G1-fix item 6 — the OIL tracker at a door: its two forms named apart (his D3442 readings 13, 16; D3413 144 A)', () => {
+  const door = async () => { await act(async () => { void askDiscardAt({}, 'all', document.body)?.go }); await settle() }
+  it('the bar picked and a reason typed: the door\'s card names it in its own words, "OIL credits · …", never "OIL tracker"', async () => {
+    await tracker()
+    const before = oilRecord()
+    await barTwo()
+    const who = tid('oil-credit-who')!.textContent
+    await door()
+    expect(cardSub(), 'the bar\'s own words').toBe(who)
+    expect(cardSub()).toMatch(/^OIL credits · /)
+    expect(oilRecord()).toBe(before)
+  })
+  it('the editor at two and the bar at two: ONE card naming both apart, the editor first — "OIL tracker · OIL credits · …"', async () => {
+    await tracker()
+    await editorTwo()
+    await pickByKeys()
+    await type('oil-reason', 'Det recovery')
+    const who = tid('oil-credit-who')!.textContent
+    await door()
+    expect(cardSub()).toBe(`OIL tracker · ${who}`)
+  })
+  it('the editor at two, the bar at one: the door names the editor alone, "OIL tracker"', async () => {
+    await tracker()
+    await editorTwo()
+    await pickByKeys()
+    await door()
+    expect(cardSub()).toBe('OIL tracker')
+  })
+  it('(pin) the editor at one, the bar at one: no card at the door', async () => {
+    await tracker()
+    await click(award(a3), 'the 3 Jan award')
+    await type('oil-edit-reason', 'Weekend recovery (CNY)')
+    await pickByKeys()
+    await door()
+    expect(card()).toBeNull()
   })
 })

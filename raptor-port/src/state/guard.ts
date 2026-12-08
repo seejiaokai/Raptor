@@ -198,7 +198,12 @@ export type WarSheet = { showOnly: boolean; close: () => void; key?: object; cou
 /* HOW MUCH A FORM HOLDS THAT A DOOR WOULD LOSE (G1-1 — ui/guard.ts useGuardCount says what a count is): its boxes filled
    or changed, `always` for a sheet read in or a file picked, and the record it edits where it has one. Here so the war's
    list can carry one with no import of a screen */
-export type FormCount = { boxes: number; always?: boolean; record?: { coll: string; id: string } }
+/* `parts` (the fix round's item 6, chat 325 — his D3413 144 A, "each form is counted on its own, never added up"): a window
+   holding two forms (the OIL tracker's award editor and its credit bar) hands a door one count a form — `warSheetCounts`
+   reads the parts in the window's place — while the window's own ✕ and tap outside still read its one count. `name` — the
+   words a form gives itself on the card's grey line, printed as given (the credit bar's "OIL credits · Cinch" — his D3442
+   reading 13); none, the window's head names it */
+export type FormCount = { boxes: number; always?: boolean; record?: { coll: string; id: string }; name?: string; parts?: readonly FormCount[] }
 let warSheets: () => readonly WarSheet[] = () => []
 /* (hands back the probe it replaced — a test that plants a sheet puts the war's own probe back after it) */
 export function setWarSheetsProbe(fn: (() => readonly WarSheet[]) | null): () => readonly WarSheet[] {
@@ -211,16 +216,18 @@ const sheetsNow = (): readonly WarSheet[] => { try { return warSheets() } catch 
 export const warSheetOpen = (): boolean => sheetsNow().some(s => !s.showOnly)
 /** a show-only Leave War sheet is open — the `lwshow` row */
 export const warShowOpen = (): boolean => sheetsNow().some(s => s.showOnly)
-/** each open Leave War sheet's count, one entry a sheet that reports one (G1-1) */
+/** each open Leave War sheet's count, one entry a sheet that reports one (G1-1) — one entry a form where the sheet holds
+ *  two (its `parts`, the fix round's item 6) */
 export const warSheetCounts = (): FormCount[] =>
-  sheetsNow().flatMap(s => { try { const c = s.count?.(); return c ? [c] : [] } catch { return [] } })
+  sheetsNow().flatMap(s => { try { const c = s.count?.(); return c ? (c.parts ? [...c.parts] : [c]) : [] } catch { return [] } })
+/* the open sheet a door's entry came from: the one whose count is this very one, or holds it as a part */
+const sheetOf = (c: FormCount): WarSheet | undefined =>
+  sheetsNow().find(s => { try { const own = s.count?.(); return own === c || !!own?.parts?.includes(c) } catch { return false } })
 /** the open sheet whose count is this very one — its own panel (`key`), for the card's second line and "Keep editing"
  *  (G1-2: ui/guard.ts) */
-export const warSheetKeyOf = (c: FormCount): object | undefined =>
-  sheetsNow().find(s => { try { return s.count?.() === c } catch { return false } })?.key
+export const warSheetKeyOf = (c: FormCount): object | undefined => sheetOf(c)?.key
 /** the mark of the open sheet whose count is this very one: whether every applied Undo or Redo closes it (G1-4) */
-export const warSheetGoesAt = (c: FormCount): 'restore' | undefined =>
-  sheetsNow().find(s => { try { return s.count?.() === c } catch { return false } })?.goesAt
+export const warSheetGoesAt = (c: FormCount): 'restore' | undefined => sheetOf(c)?.goesAt
 /** closes every show-only Leave War sheet by its own closer, the unmarked ones left as they are */
 export function closeWarShown(): void { for (const s of [...sheetsNow()]) if (s.showOnly) s.close() }
 /* EVERY OPEN SHEET OF THE WAR CLOSED, IN A LOOP (step KR — his D2825; the plan docs/superpowers/plans/

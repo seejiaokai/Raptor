@@ -559,11 +559,18 @@ export function OilTracker({ person, onClose, onGranted }: {
   const picked = admin && orderIds.some(id => sel.has(id)) ? 1 : 0
   /* TWO FORMS, COUNTED ONE BY ONE (his D3413 144 A — "each form is counted on its own, never added up"; the reader finding
      relayed by the coordinator, 9 Dec 26): the award editor is one form, the person picked and the bar's own boxes another
-     (his D3442 reading 7). One box in each asks nothing; the tracker's count is what the forms that ask hold */
-  const count = { boxes: formsOneByOne(editBoxes, picked + barBoxes), ...(editId !== null ? { record: { coll: 'lw.ledger', id: editId } } : {}) }
+     (his D3442 reading 7). One box in each asks nothing; the tracker's count is what the forms that ask hold. A DOOR reads
+     the two apart (`parts` — the fix round's item 6, chat 325): its card names the editor "OIL tracker" by the window's head
+     (D3442 reading 16) and the bar in its own words, "OIL credits · Cinch" (reading 13), as this window's own card does */
+  const edRecord = editId !== null ? { record: { coll: 'lw.ledger', id: editId } } : {}
   const pickedIds = orderIds.filter(id => sel.has(id))
+  const barName = `OIL credits · ${namesOf(pickedIds)}`
+  const count = {
+    boxes: formsOneByOne(editBoxes, picked + barBoxes), ...edRecord,
+    parts: [{ boxes: editBoxes, ...edRecord }, { boxes: picked + barBoxes, name: barName }],
+  }
   useLayoutEffect(() => {
-    live.current = { editing: editId !== null, editBoxes, bar: hasSel, barBoxes: picked + barBoxes, barName: `OIL credits · ${namesOf(pickedIds)}` }
+    live.current = { editing: editId !== null, editBoxes, bar: hasSel, barBoxes: picked + barBoxes, barName }
   })
   /* ---- SETTINGS (admin) ------------------------------------------------ */
   if (view === 'settings' && admin) {

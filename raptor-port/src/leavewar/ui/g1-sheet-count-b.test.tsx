@@ -210,7 +210,9 @@ describe('G1-1 — the day list\'s OIL award editor (daylist-sheet)', () => {
 })
 
 /* ---- survey rows 10 and 11: the OIL tracker's two editors and its credit bar ---------------------------------------- */
-describe('G1-1 — the OIL tracker (oil-sheet): the award and correction editors and the credit bar, one count', () => {
+/* (RE-POINTED at the fix round's item 6, chat 325 — his D3413 144 A, each form counted on its own; D3442 readings 13, 16: a
+   door reads the tracker's two forms apart, [the award editor, the credit bar], where it read the window's one count) */
+describe('G1-1 — the OIL tracker (oil-sheet): the award and correction editors and the credit bar, each a form', () => {
   const openTracker = () => {
     render(<Matrix />)
     act(() => { askLw({ kind: 'oil' }) })
@@ -219,57 +221,57 @@ describe('G1-1 — the OIL tracker (oil-sheet): the award and correction editors
   }
   it('an award: 0 as it opens (on its own values); amount, reason, given by, its half — each a box; its record the ledger row', () => {
     openTracker()
-    expect(counts()).toEqual([0])
+    expect(counts()).toEqual([0, 0])
     press('oil-entry-l4')               // the seed's CNY grant
-    expect(counts()).toEqual([0])
-    expect(records()).toEqual([{ coll: 'lw.ledger', id: 'l4' }])
+    expect(counts()).toEqual([0, 0])
+    expect(records()).toEqual([{ coll: 'lw.ledger', id: 'l4' }, null])
     type('oil-edit-reason', 'CNY workplan (three days)')
-    expect(counts()).toEqual([1])
+    expect(counts()).toEqual([1, 0])
     type('oil-edit-given', 'OC Ops')
-    expect(counts()).toEqual([2])
+    expect(counts()).toEqual([2, 0])
     type('oil-edit-amt', '0.5')
-    expect(counts()).toEqual([3])
+    expect(counts()).toEqual([3, 0])
     press('oil-edit-half-pm')
-    expect(counts()).toEqual([4])
+    expect(counts()).toEqual([4, 0])
     press('oil-edit-cancel')
-    expect(counts()).toEqual([0])
-    expect(records()).toEqual([null])
+    expect(counts()).toEqual([0, 0])
+    expect(records()).toEqual([null, null])
   })
   it('a correction: amount and reason; its record the ledger row', () => {
     expect(grantTo(['slammed'], 'oil', -0.5, '2026-01-13', 'Double entry', 'OC Ops')).toBeNull()
     const id = getState().ledger.at(-1)!.id
     openTracker()
     press(`oil-entry-${id}`)
-    expect(counts()).toEqual([0])
-    expect(records()).toEqual([{ coll: 'lw.ledger', id }])
+    expect(counts()).toEqual([0, 0])
+    expect(records()).toEqual([{ coll: 'lw.ledger', id }, null])
     type('oil-edit-reason', 'Double entry, fixed')
-    expect(counts()).toEqual([1])
+    expect(counts()).toEqual([1, 0])
     type('oil-edit-amt', '1')
-    expect(counts()).toEqual([2])
+    expect(counts()).toEqual([2, 0])
   })
   it('the credit bar: the people picked, the amount, + / −, the reason and given by — each a box; no record (a new grant)', () => {
     openTracker()
     press('oil-name-slammed')
     expect(screen.getByTestId('oil-credit-panel')).toBeTruthy()
-    expect(counts()).toEqual([1])       // the people picked
-    expect(records()).toEqual([null])
+    expect(counts()).toEqual([0, 1])    // the people picked
+    expect(records()).toEqual([null, null])
     type('oil-amt', '2')
-    expect(counts()).toEqual([2])
+    expect(counts()).toEqual([0, 2])
     press('oil-sign')
-    expect(counts()).toEqual([3])
+    expect(counts()).toEqual([0, 3])
     type('oil-reason', 'Det recovery')
-    expect(counts()).toEqual([4])
+    expect(counts()).toEqual([0, 4])
     type('oil-given', 'CO')
-    expect(counts()).toEqual([5])
+    expect(counts()).toEqual([0, 5])
     type('oil-amt', '1')                // put back as it opened
-    expect(counts()).toEqual([4])
+    expect(counts()).toEqual([0, 4])
   })
   it('its settings\' chips save at once: not counted', () => {
     openTracker()
     press('oil-settings')
-    expect(counts()).toEqual([0])
+    expect(counts()).toEqual([0, 0])
     press('oil-exp-days')
-    expect(counts()).toEqual([0])
+    expect(counts()).toEqual([0, 0])
   })
 })
 
