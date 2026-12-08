@@ -56,6 +56,13 @@ let durableFailed = false
    10 s here never fires on a healthy save. Stated locally: this file takes
    nothing from src/storage. */
 const DOC_PUT_LIMIT_MS = 10_000
+/* which docBoot call is the current one. A drawer's opening is awaited, so a
+   second docBoot can finish while the first is still opening; what the first
+   then answers — a failure or its files — belongs to a boot that is over, and
+   changes nothing (the blind read of 10 Dec 26: an old failure threw away the
+   healthy drawer that had replaced it). A count, not `durable === store`: the
+   same drawer booted twice is still two boots. */
+let bootCount = 0
 
 /* Boot the durable drawer (main.tsx, browser backend only). Fill the cache
    from it so the viewer's synchronous docGet finds a reloaded file. A null
@@ -69,10 +76,14 @@ export async function docBoot(store: DocDurable | null, onError?: (rec: DocRec) 
   /* every boot starts clean: an earlier drawer's failure says nothing about
      this one, and a null store is memory-only on purpose, never a failure */
   durableFailed = false
+  const boot = ++bootCount
   if (!store) return
   let rows: DocRec[]
   try { rows = await store.load() }
   catch (e: any) {
+    /* a later docBoot began while this drawer was opening: its failure is not
+       the drawer now in use's, and must not take that one away */
+    if (boot !== bootCount) return
     /* the drawer is only slow (storage/docstore.ts DrawerSlow — start-up stopped waiting): boot goes on, saves wait
        for it and go through, and its files fill the cache the moment it opens — never left memory-only for a slow
        but healthy drawer (chat 295's fix re-read, Astra F1). Gone for good once that load fails too. */
@@ -84,6 +95,8 @@ export async function docBoot(store: DocDurable | null, onError?: (rec: DocRec) 
     late.then(r => { if (durable !== store) return; fill(r, false); onLate?.() }, () => { if (durable === store) { durable = null; durableFailed = true } })
     return
   }
+  /* …and nor do its files overwrite what the later boot put in the cache */
+  if (boot !== bootCount) return
   fill(rows, true)
 }
 

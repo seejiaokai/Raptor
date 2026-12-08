@@ -135,6 +135,53 @@ describe('a new document when the drawer failed to open (Astra, hosting trial)',
     })
   })
 
+  /* the blind read of the fix (10 Dec 26): what an EARLIER start-up's drawer does after a later one has replaced it
+     must change nothing — not the drawer in use, not the failed state, not the files in memory. */
+  describe('an earlier drawer answering after a later one replaced it', () => {
+    const flush = () => new Promise(r => setTimeout(r, 0))
+    const row = (id: string): DocRec => ({ id, name: 'old.png', mime: 'image/png', size: 4, blob: png() })
+
+    it('its opening failing late leaves the new drawer in use: the upload is saved, no warning', async () => {
+      const warned: DocRec[] = []
+      const put: string[] = []
+      let failA!: () => void
+      const a: DocDurable = { load: () => new Promise<DocRec[]>((_, rej) => { failA = () => rej(new Error('no drawer')) }), put: () => Promise.resolve() }
+      const b: DocDurable = { load: () => Promise.resolve([]), put: r => { put.push(r.id); return Promise.resolve() } }
+      const first = docBoot(a, r => { warned.push(r) })
+      await docBoot(b, r => { warned.push(r) })
+      failA()
+      await first
+      await flush()
+      const { id } = docAdd(png())
+      expect(put, 'written to the drawer in use').toEqual([id])
+      expect(warned).toEqual([])
+    })
+
+    it('its opening succeeding late puts none of its files in memory', async () => {
+      let openA!: (rows: DocRec[]) => void
+      const a: DocDurable = { load: () => new Promise<DocRec[]>(res => { openA = res }), put: () => Promise.resolve() }
+      const first = docBoot(a)
+      await docBoot(null)
+      openA([row('doc-earlier-boot-start')])
+      await first
+      await flush()
+      expect(docGet('doc-earlier-boot-start')).toBeNull()
+    })
+
+    it('a slow one opening late after all puts none of its files in memory either', async () => {
+      let openLate!: (rows: DocRec[]) => void
+      const late = new Promise<DocRec[]>(res => { openLate = res })
+      const a: DocDurable = { load: () => Promise.reject(Object.assign(new Error('slow'), { late })), put: () => Promise.resolve() }
+      let told = 0
+      await docBoot(a, undefined, () => { told++ })
+      await docBoot(null)
+      openLate([row('doc-earlier-boot-late')])
+      await flush()
+      expect(docGet('doc-earlier-boot-late')).toBeNull()
+      expect(told, 'and the screens are not told').toBe(0)
+    })
+  })
+
   it('stays silent when there is no drawer on purpose (tests, ?fresh=1)', async () => {
     const warned: DocRec[] = []
     await docBoot(null, r => { warned.push(r) })
