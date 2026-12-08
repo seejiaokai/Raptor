@@ -35,6 +35,7 @@ import {
   approveRequest, approveRequestNew, addPersonAndAccount, declineRequest, saveAccess,
   requestSummary, accessAlert, markRequestsSeen, MAX_SIGNIN, isAdminAccount, signedInAccount, levelIn, sessionLapsed, sessionNow, mayGivePlanNow,
   REQ_PFX, type Account, type AccountRole, type AccessRequest, type AccessSave, type AccessLine,
+  ACCOUNTS_LIST, ACCOUNT_PFX, accountRowsNow, accountsReadFrom, adminNow, levelAcct, normName,
 } from '../state/accounts'
 import { RoleBox, RoleNote, SignInNote, SquadronLines, RolesFold } from './UserAccess'
 import {
@@ -46,7 +47,7 @@ import {
 } from '../state/roster-add'
 import { SESSION } from '../state/auth'
 import { me, pageUnit, adminOfUnit, isAdmin, pageOffered } from '../state/perms'
-import { todayIso, homeOn, unitById } from '../state/units'
+import { todayIso, homeOn, unitById, unitRowsAfter, homeBefore, levelBefore } from '../state/units'
 import {
   usersView, withPage, filterCount, NO_FILTER, NO_CHOICES, ARCHIVED, OTHERS, VIEW_ONLY, OUTGOING, INCOMING,
   jumpsOf, jumpFolds, landingJump, foldIsOpen, ticksHideGroup,
@@ -68,7 +69,8 @@ import {
 } from '../leavewar/sync'
 import './postout.css'
 import { DateBox } from './DateBox'
-import { useGuardSection, useGuardOpen } from './guard'
+import { useGuardSection, useGuardOpen, useGuardClosesAt } from './guard'
+import type { StepChange } from '../state/guard'
 
 const P = (pid: string): any => (PEOPLE as any)[pid]
 const cs = (pid: string) => (P(pid) ? String(P(pid).cs) : '')
@@ -409,14 +411,14 @@ function PersonSub(p: { pid: string; a: Account | undefined; person: any; roleWo
 
 /* a man of another squadron on this list (found by search, or a Plan holder of it): his squadron's number, for the grey
    badge by his name (picture rB2 — the badge approved for Ranger's row on 149's list); null for the page's own */
-function otherSqnOf(pid: string): string | null {
-  const home = homeOn(pid, todayIso())
+function otherSqnOf(pid: string, R: Reads = LIVE): string | null {
+  const home = R.home(pid)
   return !!home && home !== pageUnit('own') ? String(unitById(home)?.num ?? home) : null
 }
 /* FOREIGN HERE (his D2625, D2652 N3 e, D2655 D5; the plan §19.1 with §21.2's step-0 block): his home that day is not the
    page's squadron. Every rule of the short row hangs on this one predicate and on nothing else — what his row shows,
    what it opens to, and the judging again at its Save. */
-const foreignHere = (pid: string): boolean => otherSqnOf(pid) !== null
+const foreignHere = (pid: string, R: Reads = LIVE): boolean => otherSqnOf(pid, R) !== null
 /* AN OPEN ROW, AS IT WAS JUDGED AT THE PRESS THAT OPENED IT (U1's fix — the Opus read's F1 and F2, the security read's A1–
    A7, chat 199; widened by its second round, the four reads of chat 205): the squadron whose page it opened on (`unit`),
    whether it opened short — another squadron's man there — or whole (`short`), HIS HOME SQUADRON THAT DAY (`home`),
@@ -485,21 +487,21 @@ type RowKind = 'whole' | 'short' | 'arch'
    finds none of another squadron's. And the belt: ArchivedRow draws nothing for a man who is not the page's own — its
    editor, his callsign box, Restore and Delete never stand on another squadron's page, whatever reaches the fold) */
 const kindOf = (on: { short: boolean; arch: boolean }): RowKind => (on.arch ? 'arch' : on.short ? 'short' : 'whole')
-function shownOf(pid: string, kind: RowKind): Shown | null {
+function shownOf(pid: string, kind: RowKind, R: Reads = LIVE): Shown | null {
   if (kind === 'short') return null
-  const a = accountOfPid(pid)
-  const callsign = cs(pid)
+  const a = R.account(pid)
+  const callsign = R.person(pid) ? String(R.person(pid).cs) : ''
   /* THE ROLE HIS ACCOUNT GIVES TODAY, as his row's badge reads it (roleWordOf — accounts.ts adminNow), never the stored
      role alone (the sign-in re-walk, 22 Nov 26): an admin who moved squadron is a member of the one he joined (K3, D2160)
      while his account still stores "admin", so the box opened on Admin beside a row reading MEMBER, and saving Admin
      changed nothing and said nothing. Picking Admin and saving now sends the role, and the account door records it for
      the squadron he is in today (accounts.ts updateAccount, adminRecFor). The master mark is the box's third choice
      (D2303). */
-  const role = rolePickOf(a, a && isAdminAccount(a) ? 'admin' : 'main')
+  const role = rolePickOf(a, a && R.isAdmin(a) ? 'admin' : 'main')
   const arch = kind === 'arch'
   const taken = arch && !!callsignProblem(callsign, pid)
   return {
-    acct: a ? a.id : null, name: a ? a.name : '', role, on: !!a && a.on, lines: accessLinesOf(a, pid), cs: callsign,
+    acct: a ? a.id : null, name: a ? a.name : '', role, on: !!a && a.on, lines: R.lines(a, pid), cs: callsign,
     taken, box: !arch ? '' : taken ? nextFreeCallsign(callsign, pid) : callsign,
   }
 }
@@ -557,6 +559,67 @@ const adminByAccount = (unit: string): boolean => {
   const a = signedInAccount()
   return !!a && levelIn(a.id, unit, todayIso()) === 'admin'
 }
+/* WHAT THE JUDGE READS OF THE STORE — THE STORE AS IT IS, OR AS AN UNDO OR REDO WOULD LEAVE IT (G1-4 part (e) — the second
+   Fable check's F4, F8; his D3413 137 A: the Undo asks only where its step would close the form). Not a second rule beside
+   the judge: judgeRow and judgeGive themselves, every clause but byHisPick (his own pick, never a step), their reads
+   handed in. LIVE reads the store; afterStep(changes) reads it with the step's images laid on, read and never written:
+   the man (the roster's `people` rows), the sign-ins (their rows, read the loader's own way — accountsReadFrom), the
+   squadron rows (his home, the Plan and View lines — units.ts unitRowsAfter, the commit gate's reading), the record of
+   changes with the step counted after it (accessChangedSince's `step`), and who is looking — his session lapses where
+   the step takes his sign-in, switches it off, changes its role or its man, or archives or deletes him (accounts.ts
+   sessionNow's reasons), else his level over the rows after. Read on the store as it is, by both: the archived row's
+   callsign box (whether another man holds his callsign — the whole roster), the page and the squadron in view (a step
+   that moves them is the landing's, asked before this), and the requests waiting (Give access's own row is read from
+   the step). */
+type Reads = {
+  person: (pid: string) => any
+  account: (pid: string) => Account | undefined
+  home: (pid: string) => string | null
+  isAdmin: (a: Account | undefined) => boolean
+  lines: (a: Account | undefined, pid: string) => Record<string, AccessLine>
+  since: (pid: string, mark: AccessMark) => boolean
+  adminOf: (unit: string) => boolean
+  /* (Give access's request, by its id, as the step leaves it: undefined — the step does not touch it; null — gone) */
+  request: (id: string) => unknown
+  accounts: () => readonly Account[]
+  live: boolean
+}
+const LIVE: Reads = {
+  person: P, account: accountOfPid, home: pid => homeOn(pid, todayIso()), isAdmin: isAdminAccount,
+  lines: (a, pid) => accessLinesOf(a, pid), since: accessChangedSince, adminOf: adminThere, request: () => undefined,
+  accounts: () => ACCOUNTS_LIST, live: true,
+}
+function afterStep(changes: readonly StepChange[]): Reads {
+  const iso = todayIso()
+  const rows = unitRowsAfter(changes.map(c => ({ ...c, id: String(c.id) })))
+  const people = new Map<string, unknown>(), reqs = new Map<string, unknown>()
+  const acctRows = accountRowsNow()
+  for (const c of changes) {
+    const after = c.op === 'delete' ? null : c.after ?? null
+    const id = String(c.id)
+    if (c.collection === 'people') people.set(id, after)
+    else if (c.collection === 'settings' && id.startsWith(ACCOUNT_PFX)) { if (after == null) acctRows.delete(id.slice(ACCOUNT_PFX.length)); else acctRows.set(id.slice(ACCOUNT_PFX.length), after) }
+    else if (c.collection === 'settings' && id.startsWith(REQ_PFX)) reqs.set(id.slice(REQ_PFX.length), after)
+  }
+  const person = (pid: string): any => (people.has(pid) ? people.get(pid) ?? undefined : P(pid))
+  const list = accountsReadFrom(acctRows, undefined, person)
+  const account = (pid: string) => list.find(a => a.pid === pid)
+  const isAdmin = (a: Account | undefined) => adminNow(a, iso, rows)
+  const adminOf = (unit: string): boolean => {
+    if (sessionLapsed()) return false
+    const now = signedInAccount()
+    if (!now) return true
+    const a = list.find(x => x.id === now.id)
+    const man = a ? person(a.pid) : undefined
+    if (!a || !a.on || a.pid !== now.pid || isAdmin(a) !== isAdminAccount(now) || !man || man.archived || man.deleted) return false
+    return levelBefore(levelAcct(a), unit, iso, rows) === 'admin'
+  }
+  return {
+    person, account, home: pid => homeBefore(pid, iso, rows), isAdmin, lines: (a, pid) => accessLinesOf(a, pid, iso, rows),
+    since: (pid, mark) => accessChangedSince(pid, mark, { changes }), adminOf, request: id => reqs.get(id), accounts: () => list,
+    live: false,
+  }
+}
 const judgedNow = (pid: string): OpenedOn => {
   const unit = pageUnit('own'), short = foreignHere(pid), arch = !!P(pid)?.archived
   return {
@@ -589,9 +652,9 @@ const shortUnsaved = (h: ReturnType<typeof shortHeld>): boolean => !!h.a && h.ro
    back "not saved" with no press. His row did change while it was open: on every draw as at Save, the row closes — with
    the note where it was on the page, silently where he had put it away (rowChanged, below; useOpenWorkJudged). A short row
    with NO pick still follows his sign-in live, given or taken (msq-s2-rejudge3.test.tsx §15). */
-const pickCannotGo = (pid: string, t: Typed | null | undefined): boolean => {
+const pickCannotGo = (pid: string, t: Typed | null | undefined, R: Reads = LIVE): boolean => {
   if (!t || !t.pick) return false
-  const a = accountOfPid(pid)
+  const a = R.account(pid)
   return !a || a.id !== t.pick.acct || a.master === true
 }
 /* THE ROW CHANGED UNDER IT (his D2730 Q13): ANY of the four facts no longer holds — the page's squadron is another;
@@ -634,9 +697,10 @@ const rowChanged = (pid: string, on: OpenedOn, t?: Typed | null): boolean => jud
 type Why = 'ok' | 'gone' | 'pick' | 'changed' | 'moved' | 'joined'
 type At = 'draw' | 'press' | 'leaving'
 type Entry = ({ kind: 'row' } & RowWork) | ({ kind: 'give' } & GiveWork) | ({ kind: 'add' } & AddWork)
-const startedOnChanged = (on: StartedOn): boolean =>
-  pageUnit('own') !== on.unit || pageUnit('schedule') !== on.view || actorNow() !== on.actor || !adminThere(on.unit)
-const byHisPick = (on: StartedOn): boolean => pageUnit('schedule') !== on.view && enteredByPick()
+const startedOnChanged = (on: StartedOn, R: Reads = LIVE): boolean =>
+  pageUnit('own') !== on.unit || pageUnit('schedule') !== on.view || actorNow() !== on.actor || !R.adminOf(on.unit)
+/* (over the rows as a step would leave them — never asked: a step is never his own pick) */
+const byHisPick = (on: StartedOn, R: Reads = LIVE): boolean => R.live && pageUnit('schedule') !== on.view && enteredByPick()
 
 /* "ADD A PERSON" IS THE THIRD PIECE OF OPEN WORK (his D2826, 27 Nov 26; the plan's §8; Brief 1 of
    docs/superpowers/briefs/2026-11-28-msq-s2-d2826-u2l-brief.md, the orchestrator's decisions (a)–(j) at its head). Before
@@ -711,26 +775,35 @@ const sentenceOf = (w: Entry): string => {
   return home === w.on.unit ? memberNotAddedWords(numOf(w.on.unit), who) : notAddedWords(numOf(home), who, numOf(w.on.unit))
 }
 /* (a row's stored facts are judged alike on a draw, at a press and as the page goes) */
-function judgeRow(pid: string, on: OpenedOn, t: Typed | null, day?: string): Why {
-  if (P(pid)?.deleted) return 'gone'
-  if (byHisPick(on)) return 'pick'
-  if (startedOnChanged(on)) return 'changed'
-  if (foreignHere(pid) !== on.short || homeOn(pid, todayIso()) !== on.home || !!P(pid)?.archived !== on.arch
-    || !sameShown(shownOf(pid, kindOf(on)), on.shown) || (on.short && pickCannotGo(pid, t))) return 'changed'
+function judgeRow(pid: string, on: OpenedOn, t: Typed | null, day?: string, R: Reads = LIVE): Why {
+  if (R.person(pid)?.deleted) return 'gone'
+  if (byHisPick(on, R)) return 'pick'
+  if (startedOnChanged(on, R)) return 'changed'
+  if (foreignHere(pid, R) !== on.short || R.home(pid) !== on.home || !!R.person(pid)?.archived !== on.arch
+    || !sameShown(shownOf(pid, kindOf(on), R), on.shown) || (on.short && pickCannotGo(pid, t, R))) return 'changed'
   /* (the whole and the archived row: his access changed and put back since the copy was taken — fix round 3, accessOf's
      comment. Never asked of the short row here: it follows his access live and asks only at its Save) */
-  if (!on.short && accessChangedSince(pid, on.mark)) return 'changed'
+  if (!on.short && R.since(pid, on.mark)) return 'changed'
   return dayGone(t, day) ? 'changed' : 'ok'
 }
-function judgeGive(g: GiveWork, at: At, day?: string): Why {
-  if (byHisPick(g.on)) return 'pick'
-  if (startedOnChanged(g.on)) return 'changed'
+function judgeGive(g: GiveWork, at: At, day?: string, R: Reads = LIVE): Why {
+  if (byHisPick(g.on, R)) return 'pick'
+  if (startedOnChanged(g.on, R)) return 'changed'
   if (at !== 'press') {
     const r = waitingHere().find(x => x.id === g.id)
     if (!r || reqKey(r) !== g.on.req) return 'changed'
+    /* (over a step: its own image of the request — gone, or no longer as the form was opened on — and a sign-in made under
+       its name, which answers it: the loader drops it then) */
+    const img = R.request(g.id) as AccessRequest | null | undefined
+    if (img === null || (img !== undefined && reqKey({ ...img, name: normName(img.name) }) !== g.on.req)) return 'changed'
+    if (!R.live && R.accounts().some(a => a.name === normName((img ?? r).name))) return 'changed'
   }
   return dayGone(g.typed, day) ? 'changed' : 'ok'
 }
+/* DOES THIS STEP CLOSE THE OPEN WORK — the judge over the rows as the step would leave them (afterStep, above): handed to
+   the Undo's question while the row or Give access is open (ui/guard.ts useGuardClosesAt) */
+const rowClosesAt = (w: RowWork, changes: readonly StepChange[]): boolean => judgeRow(w.pid, w.on, w.typed, undefined, afterStep(changes)) !== 'ok'
+const giveClosesAt = (g: GiveWork, changes: readonly StepChange[]): boolean => judgeGive(g, 'draw', undefined, afterStep(changes)) !== 'ok'
 function judge(w: Entry, at: At, day?: string): Why {
   return w.kind === 'row' ? judgeRow(w.pid, w.on, w.typed, day) : w.kind === 'give' ? judgeGive(w, at, day) : judgeAdd(w, day)
 }
@@ -1171,6 +1244,10 @@ function useRowReports(pid: string | null, on: OpenedOn | null, t: Typed | null,
   const count = pid && on && t ? { boxes: rowBoxes(pid, on, t), record: { coll: 'people', id: pid } } : null
   useGuardOpen('userrow', open === 'user', close, work === 'user', count)
   useGuardOpen('archrow', open === 'arch', close, work === 'arch', count)
+  /* (G1-4 part (e): whether an Undo or Redo would close it — the judge over the rows as the step would leave them) */
+  const closesAt = (changes: readonly StepChange[]) => !!pid && !!on && !!t && rowClosesAt({ pid, on, typed: t }, changes)
+  useGuardClosesAt('userrow', open === 'user', closesAt)
+  useGuardClosesAt('archrow', open === 'arch', closesAt)
 }
 function PersonEditor(p: {
   pid: string; on: OpenedOn; s: Shown; typed: Typed; onTyped: (t: Typed) => void; onClose: (found?: true) => void; onStale: () => void
@@ -2634,6 +2711,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      open, changed or not, closeGive called with no argument is its close (step KR-1b: silent, writing nothing) */
   useGuardOpen('giveaccess', !!work.give, () => closeGive(), !!work.give && giveDiffers(work.give),
     work.give ? { boxes: giveBoxes(work.give), record: { coll: 'settings', id: REQ_PFX + work.give.id } } : null)
+  useGuardClosesAt('giveaccess', !!work.give, changes => !!work.give && giveClosesAt(work.give, changes))
   /* (opening a row also holds how it is judged at this press — the page's squadron, short or whole, his home, archived or
      not, the squadron in view and the copy of all it shows: OpenedOn — the page around it: a row pressed is on the page,
      wherever Users is on his screen — and what will be typed in it, started from the copy) */

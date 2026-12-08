@@ -469,3 +469,82 @@ test('G1-4 on his iPhone: the same Undo — the card wholly on screen, its left 
   expect(await page.evaluate(() => document.activeElement?.id), 'the caret back in Initials').toBe('accAddIni')
   expect(await inView(page), 'nothing taken').toBe('Squadron 151')
 })
+
+/* G1-4 PART (e) — A MAN'S ROW AT THE TOP BAR'S UNDO AND REDO (the second Fable check's F9 browser cases 1 and 2; F8). Saber
+   renames Hex's sign-in on his row and saves; opens the row again and types two boxes (the sign-in and the role); presses
+   the top bar's Undo — the Undo of that rename, which closes the row (its copy no longer the store's). On a desktop the card
+   hangs 9px under the button pressed and the middle of Keep editing is that button; Keep editing — the row as typed, the
+   name not taken back; Discard — the step taken, the row closed, "Undid: …" said. Redo the same way. (After Discard the row
+   still closes with its own grey note: his D3442 reading 10 is not built tonight.) Not seen failing on the old code but by
+   the card's absence (the old code asks nothing here). */
+const HEXROW = '#page-admin .acc-row[data-person="rocky"]:not([data-archived])'
+async function hexOpen(page: Page) {
+  if (!(await page.locator('#accEdName').isVisible())) await page.locator(`${HEXROW} .acc-tap`).first().click()
+  await page.waitForSelector('#accEdName')
+}
+async function hexTwoBoxes(page: Page) {
+  await hexOpen(page)
+  await page.locator('#accEdName').fill('hex.typed')
+  const other = await page.locator('#accEdRole option').evaluateAll(os => {
+    const s = (os[0] as HTMLOptionElement).parentElement as HTMLSelectElement
+    return (os as HTMLOptionElement[]).find(o => o.value !== s.value && !o.disabled)?.value ?? null
+  })
+  await page.locator('#accEdRole').selectOption(other!)
+}
+async function saberRenamesHex(page: Page) {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await users(page)
+  await hexOpen(page)
+  await page.locator('#accEdName').fill('hex.renamed')
+  await page.locator('#accEdSave').click()
+  await expect(page.locator(HEXROW).first()).toContainText('hex.renamed')
+}
+async function nineUnder(page: Page, control: string) {
+  const keep = await atMiddle(page, '[data-testid="discard-stay"]')
+  expect(keep, `the middle of Keep editing: ${keep.hit}`).toEqual({ same: true, hit: keep.hit })
+  const raw = await page.evaluate(c => {
+    const a = document.querySelector('[data-testid="discard-card"]')!.getBoundingClientRect(), b = document.querySelector(c)!.getBoundingClientRect()
+    return { gap: a.top - b.bottom, onScreen: a.left >= 0 && a.top >= 0 && a.right <= innerWidth && a.bottom <= innerHeight }
+  }, control)
+  expect(raw.onScreen, 'the card wholly on screen').toBe(true)
+  expect(raw.gap >= 9 && raw.gap < 10, `9px under ${control} (measured ${raw.gap})`).toBe(true)
+}
+
+test('G1-4 (e) on a desktop: Hex\'s row with two boxes, the top bar\'s Undo of his sign-in\'s rename — the card 9px under Undo; Keep editing keeps it; Discard takes the step, the row closed', async ({ page }) => {
+  await saberRenamesHex(page)
+  await hexTwoBoxes(page)
+  await page.locator('#undoBtn').click()
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`${CARD} .askcard-sub`).textContent()).toBe('Hex')
+  await nineUnder(page, '#undoBtn')
+  await page.locator('[data-testid="discard-stay"]').click()
+  await expect(page.locator(CARD)).toHaveCount(0)
+  expect(await page.locator('#accEdName').inputValue(), 'the row as typed').toBe('hex.typed')
+  await expect(page.locator(HEXROW).first()).toContainText('hex.renamed')
+  await page.locator('#undoBtn').click()
+  await page.waitForSelector(CARD)
+  await page.locator('[data-testid="discard-go"]').click()
+  await expect(page.locator(CARD)).toHaveCount(0)
+  await expect(page.locator('#accEdName')).toHaveCount(0)
+  await expect(page.locator(HEXROW).first()).not.toContainText('hex.renamed')
+  /* today's fact, until his D3442 reading 10 is built (its picture first): the row's own grey note follows the step and
+     takes the place of its "Undid: …" bubble — the one line to change then */
+  await expect(page.locator('#toastEl')).toContainText('changed while it was open')
+})
+
+test('G1-4 (e) on a desktop: the same at Redo — the rename undone with the row shut, then two boxes, Redo: the card 9px under Redo; Discard takes the step, the row closed', async ({ page }) => {
+  await saberRenamesHex(page)
+  if (await page.locator('#accEdCancel').isVisible()) await page.locator('#accEdCancel').click()
+  await page.locator('#undoBtn').click()
+  await expect(page.locator(HEXROW).first()).not.toContainText('hex.renamed')
+  await hexTwoBoxes(page)
+  await page.locator('#redoBtn').click()
+  await page.waitForSelector(CARD)
+  expect(await page.locator(`${CARD} .askcard-sub`).textContent()).toBe('Hex')
+  await nineUnder(page, '#redoBtn')
+  await page.locator('[data-testid="discard-go"]').click()
+  await expect(page.locator(CARD)).toHaveCount(0)
+  await expect(page.locator('#accEdName')).toHaveCount(0)
+  await expect(page.locator(HEXROW).first()).toContainText('hex.renamed')
+})

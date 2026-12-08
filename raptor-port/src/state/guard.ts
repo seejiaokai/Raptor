@@ -151,7 +151,9 @@ export type DiscardAsked = { named: string[]; go: Promise<boolean>; at?: unknown
    record" — and, where the step lands on another page of the same squadron (`page`), the forms a page change loses.
    `restores` — false for a step whose changes are all of the mission roles, which leaves the Leave War's picked days open
    (state/undo-wire.ts postRestore's early return) */
-export type StepChange = { collection: string; id: unknown; op?: string }
+/* (`before`, `after` — each record's images in that direction, read by a form that judges itself over the rows as the step
+   would leave them: the Users rows and Give access, UsersPanel's afterStep — the second check's F8) */
+export type StepChange = { collection: string; id: unknown; op?: string; before?: unknown; after?: unknown }
 export type DiscardStep = { step: { changes: readonly StepChange[]; restores: boolean }; page?: boolean }
 export type DiscardWhich = 'all' | 'signout' | 'page' | readonly string[] | DiscardStep
 type DiscardAskFn = (skip: readonly string[], answered: readonly string[], which: DiscardWhich, at?: unknown) => DiscardAsked | null

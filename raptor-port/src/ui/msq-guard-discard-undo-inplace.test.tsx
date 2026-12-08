@@ -7,8 +7,9 @@
    where the form stays open nothing is asked. So each form is asked about only where the step closes it today:
    - the Input window (both its shapes): the step REMOVES that input — a change to it leaves the window open, following it;
    - a squadron's row, a place's row on Admin → Squadrons: the step removes that squadron or place;
-   - Give access: the step removes the request (a change of it is its own verdict — not built here, see the report);
-   - the Users rows: their own judge's verdict — not built here (it needs ui/UsersPanel.tsx; the report says so).
+   - Give access: the step removes the request (a change of it is its own page's verdict — part (e),
+     msq-guard-discard-undo-users.test.tsx);
+   - the Users rows: their own judge's verdict — part (e), the same file.
    "Removed" is read over the step's own changes in the direction taken (the second check's F5): the last change of that
    record in the list is a delete.
 

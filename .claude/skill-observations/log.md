@@ -3878,3 +3878,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** Opus drafted ten cards from the builders' briefs, turning every open point a brief listed (placements to show, readings, items "held until he answers") into an A/B card. A fresh Fable then read them for clarity and truth and caught three re-asks. When the owner asked "does 150 make sense?", a second read asked one pointed question per card ("is this already settled by his rulings? quote it; else name exactly what is open") and found seven of ten were settled or were showings, one false "Today" line, and one recommendation (148 A) that silently changed an earlier ruling of his. Each such card had a B that only said "make an exception to your own rule".
 **Suggested improvement:** every card, in the draft, carries a filled "Already ruled?" field: the ruling's own words quoted, or the exact point still open; a card whose B is only "an exception to your rule, no reason" is not a card but a told line; a recommendation that changes an earlier ruling says so on the card. The reader's brief asks that question first, per card, before wording.
 **Principle:** a review finds what its brief asks about; "is this card needed at all?" must be asked explicitly, card by card, with the ruling quoted, or a clarity read will polish questions that should never have been asked.
+
+### Observation 1266: A red-first swap that backs files up by their bare name loses one when two share a name
+
+**Status:** OPEN
+**Date:** 2026-12-08
+**Session context:** Chat 323, G1-4 part (e): proving new tests fail on the last commit by copying five changed source files to the scratchpad, writing the committed versions in their place, running, and copying back. (Numbered past 1265, the highest on any remote branch.)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** Red first, when the code is already written (set the files back, run, put them back)
+
+**Issue:** The backup copied each file to the scratchpad under its bare file name. Two of the five were both named guard.ts in different folders, so the second copy overwrote the first. The put-back then wrote one file's content over the other, and the byte comparison passed because it compared against the same overwritten backup. The type check caught it at the next build ("no exported member"); the lost edit was re-applied by hand.
+**Suggested improvement:** In the red-first section, when setting already-written code back to the last commit, keep the backups by full relative path (or skip backups entirely: commit-free tools such as writing the committed version to a temp path and comparing with the working file), and check the put-back against the version control diff (the changed-files list and line counts) rather than against the backup alone.
+**Principle:** A backup keyed by a name that is not unique is not a backup; verify a restore against an independent record (the diff), never against the copy that may itself be wrong.

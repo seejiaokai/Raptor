@@ -689,8 +689,11 @@ const isStep = (w: DiscardWhich): w is DiscardStep => typeof w === 'object' && !
    - REMOVED is read over the step's own changes in the direction taken: the LAST change of that record in the list is a
      delete (closures are never coalesced), its id compared by its plain name (a settings row may carry its unit —
      storage/unitid.ts localOf).
-   The other counted forms keep no record a step removes: nothing in place. Not read here — the Users rows and a changed
-   request under Give access, whose verdict is their own page's judge (the G1-4 report says why).
+   The other counted forms keep no record a step removes: nothing in place.
+   A FORM THAT JUDGES ITSELF (part (e) — the second Fable check's F4, F8): the Users rows and Give access are closed by
+   their own page's judge, which reads far more than one record (his access, his home, his callsign, who is looking…), so
+   the page hands its judge over the rows as the step would leave them (useGuardClosesAt — UsersPanel's closesAt): at risk
+   where it says the step closes the form; in `after` alike, as a removal is.
    THE LEAVE WAR'S PANEL FOR PICKED DAYS (his rule, card 154 part 1, "So it will ask"; the second Fable check's F1): every
    applied Undo or Redo drops it by the step's own signal — but a step of the mission roles alone (`restores` false) — so a
    sheet that says so (state/guard.ts WarSheet `goesAt: 'restore'`) is at risk at every such step; no war sheet's record is
@@ -711,9 +714,30 @@ function stepAtRisk(skip: readonly string[], w: DiscardStep): { risk: FormAtRisk
   for (const f of formsAtRisk(skip)) {
     if (w.page && f.row.form?.page) { risk.push(f); continue }
     if (f.row.id === 'lwsheet') { if (w.step.restores && warSheetGoesAt(f.count) === 'restore') risk.push(f); continue }
-    if (CLOSES_ON_REMOVAL.has(f.row.id) && removedBy(w.step.changes, f.count.record)) { risk.push(f); after.add(f.row.id) }
+    if ((CLOSES_ON_REMOVAL.has(f.row.id) && removedBy(w.step.changes, f.count.record)) || judgedClosedBy(f.row.id, w.step.changes)) {
+      risk.push(f); after.add(f.row.id)
+    }
   }
   return { risk, after: [...after] }
+}
+/* THE JUDGES HANDED IN (part (e)): while a form is open, its page's own verdict on a step — does the step close it, judged
+   over the rows as the step would leave them; the latest handed is used, so it never judges over a render that has passed.
+   A judge that throws says "closes": asked, never lost silently. */
+const CLOSES_AT = new Map<string, (changes: readonly StepChange[]) => boolean>()
+const judgedClosedBy = (id: string, changes: readonly StepChange[]): boolean => {
+  const fn = CLOSES_AT.get(id)
+  if (!fn) return false
+  try { return fn(changes) } catch { return true }
+}
+export function useGuardClosesAt(id: GuardRowId, on: boolean, closesAt: (changes: readonly StepChange[]) => boolean): void {
+  const ref = useRef(closesAt)
+  useLayoutEffect(() => { ref.current = closesAt })
+  useEffect(() => {
+    if (!on) return
+    const f = (changes: readonly StepChange[]) => ref.current(changes)
+    CLOSES_AT.set(id, f)
+    return () => { if (CLOSES_AT.get(id) === f) CLOSES_AT.delete(id) }
+  }, [id, on])
 }
 /* THE WINDOW IN FRONT NAMED FIRST (G1-3b — the Fable check's F5; picture 03, which he chose for his D3436: "Add a holiday ·
    New input, Dec 15", the holiday form in front): the floating windows up among the forms are put in the order they stand,
