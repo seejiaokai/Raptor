@@ -187,6 +187,14 @@ export function trackerDiscardAsk(win, at) {
   if (!discardAskFn) return null
   try { const p = discardAskFn(win, at || null); return p && typeof p.then === 'function' ? p : null } catch (_) { return null }
 }
+/* ANY "DISCARD WHAT YOU TYPED?" CARD STANDING, WHICHEVER PRESS ASKED IT (the fix round's item 1, chat 325 — Astra's finding 1):
+   a door's card (a squadron picked, the view switch, the bell, an Undo, Logout) as well as one the Tracker asked itself. The
+   app hands its reader in here (ui/trackerdiscard.ts — ui/discard.ts discardStanding); the Tracker's Ctrl+Z and Delete stand
+   aside while it says yes (core.js handleUndoKey, handleDeleteKey), so no chart step is made behind the question. No reader
+   handed in (the Tracker alone, its own tests): false */
+let cardStandingFn = null
+export function setTrackerCardStanding(fn) { cardStandingFn = typeof fn === 'function' ? fn : null }
+export function trackerCardStanding() { if (!cardStandingFn) return false; try { return !!cardStandingFn() } catch (_) { return false } }
 let askingFn = null
 export function onTrackerAsking(f) { askingFn = typeof f === 'function' ? f : null }
 /** the Tracker's unsaved-edits question is up — asked by a pick or a sign-out, over whatever page he is on */

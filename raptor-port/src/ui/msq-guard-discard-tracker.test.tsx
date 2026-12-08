@@ -28,7 +28,7 @@ import { closeOpen } from '../state/guard'
 import {
   $, tid, app, press, settle, typeIn, escape, doing, guardTeardown, goTracker, trkDo, ev0, C, TRK_OPENERS, chartEdit,
 } from '../test-support/msq-guard-testkit'
-import { topPickByKeys } from '../test-support/msq-guard-drops-kit'
+import { topPickByKeys, keyPress } from '../test-support/msq-guard-drops-kit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -335,5 +335,69 @@ describe('G1-6b (2) — F7: under the card the Tracker\'s Delete and Ctrl+Z act 
     expect(C.SYL.length, 'no step undone').toBe(n)
     expect(C.canUndo()).toBe(true)
     await press(tid('discard-go'), 'Discard')
+  })
+})
+
+/* THE FIX ROUND'S ITEM 1 (chat 325 — Astra's finding 1, P1): the Tracker's Ctrl+Z and Delete stood aside only under a card
+   the Tracker itself asked (core.js `discardAsking`), so under a DOOR's card — a squadron picked, Logout — the keys reached
+   the chart behind the question: a chart step undone, a "Delete these … events?" raised behind it. Now both stand aside
+   under any "Discard what you typed?" card, whichever press asked it (the app tells the Tracker across its bridge, role.js),
+   and work as before once it is answered. */
+describe('G1-fix item 1 — under a DOOR\'s card the Tracker\'s Ctrl+Z and Delete act on nothing behind it', () => {
+  async function pokeTwoAfterEdit() {
+    await app('hunter'); await goTracker()
+    await chartEdit()
+    expect(C.canUndo(), 'the premise: a step to undo').toBe(true)
+    const n = C.SYL.length
+    await trkDo(() => C.openEdit(ev0()))
+    await typeIn('#edText', T.text)
+    await typeIn('#edCrew', T.ecrew)
+    return n
+  }
+  it('a chart step made, "Edit poke-ball" at two boxes, 149 picked by the keys: Ctrl+Z undoes nothing behind the card', async () => {
+    const n = await pokeTwoAfterEdit()
+    await topPickByKeys('u149')
+    expect(card(), 'the door\'s card').not.toBeNull()
+    expect(document.activeElement, 'the keys on Keep editing').toBe(tid('discard-stay'))
+    await key('z', { ctrlKey: true })
+    expect(C.SYL.length, 'no step undone').toBe(n)
+    expect(C.canUndo()).toBe(true)
+    expect(card(), 'the card still up').not.toBeNull()
+    await press(tid('discard-stay'), 'Keep editing')
+    expect(card()).toBeNull()
+  })
+  it('the same at Logout\'s card', async () => {
+    const n = await pokeTwoAfterEdit()
+    await keyPress($('#logout'), 'Logout, by the keys')
+    expect(card(), 'Logout\'s card').not.toBeNull()
+    await key('z', { ctrlKey: true })
+    expect(C.SYL.length, 'no step undone').toBe(n)
+    expect(C.canUndo()).toBe(true)
+    await press(tid('discard-stay'), 'Keep editing')
+  })
+  it('Edit chart layout, every ball selected, the flex settings at two boxes, 149 picked by the keys: Delete raises nothing behind the card, nothing deleted', async () => {
+    await app('hunter'); await goTracker()
+    await trkDo(() => { if (!C.arrangeMode) C.toggleArrange() })
+    await trkDo(() => C.selectAllClick())
+    const n = C.SYL.length
+    await press($('#flexBtn'), 'the flex settings gear')
+    await press(tid('trk-flex-on'), 'Track flex')
+    await typeIn('[data-testid="trk-flex-from-1"]', '8')
+    await topPickByKeys('u149')
+    expect(card(), 'the door\'s card').not.toBeNull()
+    await key('Delete')
+    expect(C.dlg, 'no question behind the card').toBeFalsy()
+    expect(C.SYL.length, 'nothing deleted').toBe(n)
+    expect(card(), 'the card still up').not.toBeNull()
+  })
+  it('(pin) once the door\'s card is answered Keep editing and the editor closed, Ctrl+Z on the chart works as before', async () => {
+    const n = await pokeTwoAfterEdit()
+    await topPickByKeys('u149')
+    await press(tid('discard-stay'), 'Keep editing')
+    expect(card()).toBeNull()
+    await trkDo(() => C.closeEdit())
+    await act(async () => { fireEvent.keyDown(document.body, { key: 'z', ctrlKey: true }) })
+    await settle()
+    expect(C.SYL.length, 'the step undone: the event added is gone').toBe(n - 1)
   })
 })

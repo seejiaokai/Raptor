@@ -23,8 +23,8 @@
      the ✕ pressed (his D1626), and at Escape and a tap on the scrim, which press no control, that same ✕.
    The stand-in shows nothing and takes no press; it is taken away as the question is answered. */
 import { formsAtRisk, discardName } from './guard'
-import { askDiscard } from './discard'
-import { setTrackerDiscardAsk, trackerFormWindow } from '../tracker/role.js'
+import { askDiscard, discardStanding } from './discard'
+import { setTrackerDiscardAsk, setTrackerCardStanding, trackerFormWindow } from '../tracker/role.js'
 
 /* each form's own window on the page — the one its count came from */
 const WIN_EL: Readonly<Record<string, string>> = { infoId: '#infoModal', editId: '#editModal', flexWinOpen: '#trkFlexWin' }
@@ -59,3 +59,6 @@ export function trackerAsk(win: string, over: Element | null): Promise<boolean> 
   return p
 }
 setTrackerDiscardAsk(trackerAsk)
+/* any card standing, whichever press asked it — a door's as well as the Tracker's own: its Ctrl+Z and Delete stand aside
+   under it (the fix round's item 1, chat 325 — Astra's finding 1; tracker/role.js trackerCardStanding) */
+setTrackerCardStanding(() => discardStanding() != null)

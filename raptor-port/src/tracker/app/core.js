@@ -16,7 +16,7 @@ import * as FMT from './fileFormat.js';
 import * as FS from './fileStore.js';
 import { normalizeImport as normalizeFile, STUDENT_GUARD_MSG, STUDENT_CHART_MSG, sameDef, remapStudentsSyl } from './fileTransfer.js';
 import { findEvents } from './eventOrder.js';
-import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trackerIsAdmin, onTrackerWindows, onTrackerAsking, onTrackerCloseShown, onTrackerCloseOpen, onTrackerStay, onTrackerEndArrange, onTrackerFormCount, onTrackerFormWindow, trackerDiscardAsk } from '../role.js';
+import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trackerIsAdmin, onTrackerWindows, onTrackerAsking, onTrackerCloseShown, onTrackerCloseOpen, onTrackerStay, onTrackerEndArrange, onTrackerFormCount, onTrackerFormWindow, trackerDiscardAsk, trackerCardStanding } from '../role.js';
 /* Raptor's one edge feel (D899) */
 import { edgePan } from '../../ui/edgescroll';
 import { getPeople, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
@@ -3622,8 +3622,9 @@ export function handleUndoKey(e) {
   const t = e.target;
   if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
   if (dlg) return;
-  /* (nor under "Discard what you typed?" asked of a form here — G1-6b, closeAsking: no chart step undone behind it) */
-  if (discardAsking) return;
+  /* (nor under "Discard what you typed?" asked of a form here — G1-6b, closeAsking: no chart step undone behind it — or
+     asked by any other press, a door's: the fix round's item 1, role.js trackerCardStanding) */
+  if (discardAsking || trackerCardStanding()) return;
   e.preventDefault();
   if (k === 'y' || e.shiftKey) doRedo(); else doUndo();
 }
@@ -6927,8 +6928,9 @@ export async function handleDeleteKey(e) {
      "Delete …?" queued behind the first, and Backspace in the question's own text box
      deleted a selected line (the leftovers' walk, walker a F2). Ctrl+Z already waits. */
   if (dlg) return;
-  /* (nor under "Discard what you typed?" asked of a form here — G1-6b, closeAsking: its Keep editing holds the keys) */
-  if (discardAsking) return;
+  /* (nor under "Discard what you typed?" asked of a form here — G1-6b, closeAsking: its Keep editing holds the keys — or
+     asked by any other press, a door's: the fix round's item 1, role.js trackerCardStanding) */
+  if (discardAsking || trackerCardStanding()) return;
   if (!arrangeMode) return;
   /* a date box is a place the key used to EDIT (it cleared a typed date): since the boxes became buttons (D801) the
      key pressed there fell through to the chart and deleted the selected line (the read of 13 Oct 26 — F8) */
