@@ -2879,3 +2879,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** The first version looked for a tenant under keys named "tenant", counted accounts only in lists, and searched e-mail addresses only in values. All four blind readers independently built realistic answers (a tenant under `tid` or `homeAccountId`, accounts as a map keyed by address) that passed while naming a second account or another tenant.
 **Suggested improvement:** When the shape of an answer is unknown, do not infer meaning from key names: sweep keys and values at every depth, accept only ids and names the private configuration lists (anything else refuses), also ask the one form the vendor documents (here the plain-words answer) and require both to agree; pin the first real answer in a test with made-up values.
 **Principle:** A fail-closed check on an undocumented format must be an allow-list of expected values over the whole text, not a set of guesses about where a bad value would sit.
+
+### Observation 1275: A vendor "free trial" checkout can renew into paid by itself — read the renewal panel before the order button
+
+**Status:** OPEN
+**Date:** 2026-12-09
+**Session context:** Chat 327 guided him through a Microsoft 365 test tenant set-up by screenshots: a Business Basic sign-up, then a Power Apps Premium admin trial (numbered past 1274, the highest on the other open branches).
+**Skill:** New skill candidate: guided-vendor-setup
+**Type:** open-source
+**Phase/Area:** guiding a non-technical owner through a vendor's billing and admin pages
+
+**Issue:** Three traps showed only on the live pages, not in the plan or the vendor's older guides: the sign-up page defaulted to a 1-year commitment though the plan said monthly; the "free" admin trial's checkout carried "Trial renewal settings" that turn into a paid subscription on the end date unless switched to "Cancel on expiration"; and the menu path the guides named ("Purchase services") no longer existed. The owner asked "will I pay for 25?" before the agent had raised it. His confirmations came only because each page was read from his screenshot before he clicked.
+**Suggested improvement:** A guided-set-up checklist: before any order or start button, read the commitment length, the amount due today, the date and amount of the first charge, and whether it renews to paid; switch auto-renew off straight after unless he chose otherwise; name the button not to press (e.g. "Cancel subscription" ends the trial now) when it sits beside the one to press; when a documented menu path is missing, give the direct address and two fallbacks in one message.
+**Principle:** In a vendor's billing flow, "free" describes today only; the renewal terms decide the cost, and they are read on the live page before the confirming click, not taken from documentation.

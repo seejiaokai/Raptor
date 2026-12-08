@@ -54,3 +54,17 @@ Data policy "Raptor trial connectors", applied to the test environment only (Sco
 - Usage reporting off (`pa telemetry disable`; status "Enabled: false").
 - Signed in by him through the device-code page, in the private window holding his test admin only: one account in the
   cache, the test tenant.
+- **Pinned at 1.4.2** (the plan's T4): every run of the publishing script prints the version; a different one is not
+  used without a fresh look at what changed.
+
+## The first publish, 9 Dec 26 (chat 327, his D3366)
+- `check` before init: STOPPED, rightly — no power.config.json yet.
+- `init`: the app's settings file made, pointing at the test environment and the Power Apps build. **The tool also added
+  itself to `raptor-port/package.json` as a development package** — the script's after-send git check caught it and
+  reported FAILED, as designed. The change was undone (the project keeps the tool installed on his PC only, at the
+  pinned version; a package line would change every install, GitHub's included). Expect the same on any later `init`.
+- `check` after: DONE — his test admin alone, the test environment, the Power Apps build.
+- `push`: built afresh, searched for private values, sent — "App pushed successfully"; the tool added the app to the
+  environment's preferred solution by itself. The address goes to him in the chat only.
+- `share`: play access for the member account — "shared with 1 principal".
+- Git clean after each send.
