@@ -18,8 +18,8 @@
 import { UNIT } from '../engine/unitview'
 import { enterSquadron, notify } from './store'
 import { holdNow } from './typing-hold'
-import { trkUnitNow, ownPageIfPicked, ownPageMayBe } from './perms'
-import { unitById } from './units'
+import { trkUnitNow, ownPageIfPicked, ownPageMayBe, readableUnits } from './perms'
+import { unitById, todayIso } from './units'
 import { trackerSwitchAsk, trackerSwitchNeeds, trackerSwitchAskAtDoor, trackerStayStanding } from '../tracker/role.js'
 import { refuse, refusalAt, type GuardOpts } from './guard'
 import { saveGoing, waitForSave, dropDoorWait, closeThenEnter, discardFirst } from './doorwait'
@@ -120,6 +120,9 @@ function afterAsk(u: string, opts: GuardOpts): void | Promise<void> {
   return closeThenPick(u, opts)
 }
 /* steps 6 to 8: `opts` (the rows a press leaves open, the answer it carries) travels with the one press the whole way */
+/* …and its own last check that the squadron is still his to read (G1-6d — the security read of chat 325): the card's wait
+   (step 3a) or a save's lets his right go meanwhile — a Plan of it taken — and the pick must not enter a squadron he can no
+   longer read, never leaning on the midnight re-entry check to move him home after (state/msq-guard-pick-rights.test.tsx) */
 function closeThenPick(u: string, opts: GuardOpts): void | Promise<void> {
-  return closeThenEnter(opts, () => u === UNIT || refuse('pick', u, opts), () => enterPicked(u))
+  return closeThenEnter(opts, () => u === UNIT || refuse('pick', u, opts) || !readableUnits(todayIso()).includes(u), () => enterPicked(u))
 }

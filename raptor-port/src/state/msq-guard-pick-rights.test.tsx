@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+/* THE PICK'S OWN BELT AFTER THE CARD'S WAIT (chat 325, G1-6d part (c) — the security reader's note on G1's code, 9 Dec 26:
+   D:/raptor-work/325/reads/security-scratch/sec-pick-rights.test.tsx, turned into a project test).
+
+   "Discard what you typed?" makes a pick wait on his answer (his D3349, D3413). While the card stands his right to the
+   squadron picked may go — another admin takes his Plan of it. After Discard the pick ran again with no check of its own
+   that the squadron was still his to read: it entered 149, and only the midnight re-entry check, in the same run, moved
+   him home. The pick now stops at its own last check (state/pick.ts closeThenPick): a squadron no longer among those he
+   may read is never entered. The test watches the entry itself — the entry checker's `entry` (state/guard.ts checkEntry,
+   called by every entry by his press) — so it fails on the old code, where he still ends at home.
+
+   The world: three squadrons (test-support/msq-world.ts withThird); Hunter 142's admin with Plan of 149. */
+import { describe, it, expect, afterEach } from 'vitest'
+import { act } from '@testing-library/react'
+import { withThird, ACCT, mem } from '../test-support/msq-world'
+import { UNIT } from '../engine/unitview'
+import { store } from '../engine/hooks'
+import { unitsLoad, todayIso } from './units'
+import { readableUnits } from './perms'
+import { notify } from './store'
+import { setEntryChecker, type EntryChecker } from './guard'
+import { INSTALLED } from '../testing/entry-checker'
+import { $, tid, app, press, settle, typeIn, guardTeardown, openAddForm } from '../test-support/msq-guard-testkit'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+withThird()
+afterEach(guardTeardown)
+
+async function deskPress(el: Element | null, what: string) {
+  expect(el, `${what} is drawn`).not.toBeNull()
+  await act(async () => { (el as HTMLElement).focus() })
+  await press(el, what)
+}
+/* his Plan of 149 taken away — written straight into the store, as another admin's save would land */
+function dropHuntersPlanOf149(): void {
+  for (const k of store.keys('grant:')) {
+    const g: any = store.get(k, null)
+    if (g && g.account === ACCT.hunter && g.unit === 'u149') delete mem['sqn142_' + k]
+  }
+  unitsLoad()
+}
+/* Hunter, "Add a person" two boxes typed, picks 149 from the top bar: the card stands, nothing entered yet */
+async function pickAsked() {
+  await app('hunter')
+  await openAddForm()
+  await typeIn('#accAddCs', 'Bandit')
+  await typeIn('#accAddIni', 'BK')
+  await deskPress($('#sqnMenuBtn'), 'the squadron button')
+  await deskPress($('#sqnMenu .sqm-row[data-unit="u149"]'), 'the row of 149')
+  expect(tid('discard-card'), 'the premise: the card stands').not.toBeNull()
+  expect(UNIT, 'the premise: nothing entered while it stands').toBe('u142')
+}
+/** every entry by his press from now (state/guard.ts checkEntry), the squadron entered */
+function watchEntries(): { to: string[]; done: () => void } {
+  const to: string[] = []
+  const base = INSTALLED.hooks
+  const spy: EntryChecker = { ...base, entry: (what, u) => { to.push(u); base.entry(what, u) } }
+  setEntryChecker(spy)
+  return { to, done: () => setEntryChecker(base) }
+}
+
+describe('G1-6d (c) — a pick answered Discard after his right to that squadron went stops itself', () => {
+  it('his Plan of 149 taken while the card stands, Discard: the pick enters nothing — 149 is never entered, 142 stays', async () => {
+    await pickAsked()
+    await act(async () => { dropHuntersPlanOf149(); notify() })
+    await settle()
+    expect(readableUnits(todayIso()).includes('u149'), 'the premise: 149 no longer his to read').toBe(false)
+    expect(tid('discard-card'), 'the premise: the card still stands (the same man, the same squadron, the form open)').not.toBeNull()
+    const seen = watchEntries()
+    try {
+      await press(tid('discard-go'), 'Discard')
+      await settle()
+    } finally { seen.done() }
+    expect(seen.to, 'the pick itself stops: no entry of 149 by his press').not.toContain('u149')
+    expect(UNIT, 'still 142').toBe('u142')
+  })
+  it('(control) his Plan of 149 still his: Discard enters 149, as before', async () => {
+    await pickAsked()
+    const seen = watchEntries()
+    try {
+      await press(tid('discard-go'), 'Discard')
+      await settle()
+    } finally { seen.done() }
+    expect(seen.to, 'the pick entered 149').toContain('u149')
+    expect(UNIT).toBe('u149')
+  })
+})
