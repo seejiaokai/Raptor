@@ -332,6 +332,10 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
     askWarSwitch(!!c.war && c.war !== period.id, at, () => goClashWar(c))
   }
   const goClashWar = (c: SyncClash) => {
+    /* judged again after the card's wait (G1-fix3 item 2 — the third reads' security S2): the clash strip is an admin's, and
+       an admin made a member while the card stood must not be put on Approvals by its Discard — as the pick and the page
+       doors judge again after theirs. The state read now, never the role this render drew with */
+    if (getState().role !== 'admin') return
     if (!hasRow(c.person)) {
       /* (his D1542, as above) a bid on the Approvals page (the clash's own period on screen first), his request on that day
          ringed there */

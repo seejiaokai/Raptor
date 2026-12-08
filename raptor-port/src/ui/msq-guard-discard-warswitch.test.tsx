@@ -15,7 +15,12 @@
    and JAN – DEC 27, y2027), never a hand-made grid. */
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { act, fireEvent } from '@testing-library/react'
-import { withThird, PID } from '../test-support/msq-world'
+import { withThird, PID, ACCT, SIGN } from '../test-support/msq-world'
+import { apprMode, setApprMode, subscribeLwNav } from '../leavewar/ui/lwnav'
+import { updateAccount, signIn, sessionFor } from '../state/accounts'
+import { SESSION, ME, setSession, setMe } from '../state/auth'
+import { notify } from '../state/store'
+import { roleOf } from '../state/perms'
 import { PEOPLE } from '../engine/people'
 import { homeOn, todayIso } from '../state/units'
 import { warSheetCounts } from '../state/guard'
@@ -174,6 +179,56 @@ describe('G1-fix2 item 7 — a clash line of the other war (the coordinator\'s r
     await press(go, 'the clash line')
     await press(tid('discard-stay'), 'Keep editing')
     expect([card(), war(), remarks()?.value]).toEqual([null, 'y2026', 'Family trip'])
+  })
+})
+
+/* G1-FIX3 ITEM 2 — A CLASH LINE ANSWERED DISCARD AFTER HE LOST ADMIN (the third reads' security S2): the clash strip is drawn
+   for an admin only, but its press now waits on the card, and what ran after Discard checked nothing — an admin made a member
+   while the card stood (another admin's change; the same man, the same squadron, so the card is not stale) was put on
+   Approvals, a standing guard switching it off one render later. The press is judged again after the wait (Chrome.tsx
+   goClashWar), and the Approvals page is drawn for an admin only (LeaveWarPage.tsx). Proof:
+   D:/raptor-work/325/reads3/security-scratch/sec-clash-demoted.test.tsx, taken in. */
+describe('G1-fix3 item 2 — a clash line answered Discard after he lost admin puts no member on Approvals', () => {
+  afterEach(() => { setApprMode('off') })
+  function asSaber<T>(body: () => T): T {
+    const s0 = SESSION, m0 = ME
+    const s = sessionFor(signIn(SIGN.saber[0], SIGN.saber[1]))
+    setSession(s); setMe(s.pid)
+    try { return body() } finally { setSession(s0); setMe(m0) }
+  }
+  it('Hunter made a member while the card stands, Discard: Approvals never up, never drawn', async () => {
+    fake.list = [{ person: PID.osprey, date: '2027-01-11', inputCode: 'FO', bidCode: 'LL', kind: 'leave', wayOut: 'bid', war: 'y2027' }]
+    await typedPanel()
+    const go = tid('clash-go-0') ?? tid('clash-row-0')
+    expect(go, 'the premise: the clash line drawn').not.toBeNull()
+    await press(go, 'the clash line')
+    expect(card(), 'the premise: the card stands').not.toBeNull()
+    expect(asSaber(() => updateAccount(ACCT.hunter, { role: 'main' })), 'Saber makes Hunter a member').toBeNull()
+    await act(async () => { notify() })
+    await settle()
+    expect(roleOf(), 'the premise: Hunter is now a member').toBe('member')
+    expect(lwState().role, 'the premise: the war reads him as a member').toBe('member')
+    expect(card(), 'the premise: the card still stands').not.toBeNull()
+    const drawn: string[] = []
+    const mo = new MutationObserver(() => { if ($('[data-testid="approvals-page"]')) drawn.push('approvals') })
+    mo.observe(document.body, { childList: true, subtree: true })
+    const modes: string[] = []
+    const unsub = subscribeLwNav(() => { modes.push(apprMode()) })
+    try {
+      await press(tid('discard-go'), 'Discard')
+      await settle()
+    } finally { unsub(); mo.disconnect() }
+    expect(modes, 'Approvals never put up for a member').not.toContain('page')
+    expect(drawn, 'Approvals never drawn for a member').toEqual([])
+    expect(card()).toBeNull()
+  })
+  it('(control) still an admin: Discard puts the clash\'s bid up on Approvals, JAN – DEC 27, as before', async () => {
+    fake.list = [{ person: PID.osprey, date: '2027-01-11', inputCode: 'FO', bidCode: 'LL', kind: 'leave', wayOut: 'bid', war: 'y2027' }]
+    await typedPanel()
+    const go = tid('clash-go-0') ?? tid('clash-row-0')
+    await press(go, 'the clash line')
+    await press(tid('discard-go'), 'Discard')
+    expect([card(), war(), apprMode()]).toEqual([null, 'y2027', 'page'])
   })
 })
 
