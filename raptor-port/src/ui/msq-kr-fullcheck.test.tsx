@@ -86,12 +86,18 @@ describe('FX3 — row 13: the Undo\'s own save at its landing, asked before anyt
     expect(UNIT).toBe('u149')
     expect(INPEDIT, 'still nothing closed: the landing refused').not.toBeNull()
   })
+  /* (re-pointed by his D3413, 137 A and 141 A — G1-4: an Undo that would close the Input window asks "Discard what you typed?"
+     first, and that window asks at one change; so the card comes first, then Discard, then FX3's own order as before) */
   it('(control) still going, then saved: the landing comes — 142 on his Inputs, the window closed', async () => {
     const { leave, other } = await rangerFiledThen149(true)
     await windowWithWords(other)
     let st = 'saving'
     const s = saverAfterUndo(leave, () => st)
     await doing(() => { globalUndoEngine().undo() })
+    expect(tid('discard-card'), 'the Undo asks first: it would close the Input window holding words (his D3413 137 A, 141 A)').not.toBeNull()
+    expect(INPUTS.includes(leave), 'nothing undone while the card stands').toBe(true)
+    await press(tid('discard-go'), 'Discard')
+    expect([UNIT, INPUTS.includes(leave)], 'Discard: the Undo made, its landing waiting on the save still going').toEqual(['u149', false])
     st = 'saved'
     await doing(() => { s.tell() })
     await doing(() => {})
