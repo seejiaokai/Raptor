@@ -1,7 +1,7 @@
 # Scheduler page lines moved out — 8 Dec 26
 
 Moved whole, byte for byte, by chat 322 on 8 Dec 26, from the scheduler's rulings page
-(`.claude/rules/decisions/scheduler.md`). The seven settled lines left by his tick (D3432, under D3399): each is written
+(`.claude/rules/decisions/scheduler.md`). The seven settled lines left by his tick (D3432, under D3399): six are written
 in a reference document already — `raptor-port/docs/ui-contracts.md`, or `raptor-port/docs/file-map.md` for D1890. The
 numbered rulings among them (D1890, D346, D279, D277, D362) are archived in `DECISIONS-ARCHIVE.md`; D362 as replaced by
 D2982 (AL7 and later share pink). The end-time guard line left "Not built yet" because the work is built and its

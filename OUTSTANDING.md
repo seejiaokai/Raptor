@@ -89,7 +89,6 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [PLAN-BANNER-DOOR] — the preview banner's "Switch to this plan" has no route a person can reach — retire it or give it one: his question.
 - [PDF-PRINT-TWICE] — **HELD on his word (D1644, 4 Nov 26: "skip the pdf until i say so")** — on his iPhone "Export as PDF" prints the app screen (the working copy), not the published report (his picture, 1 Nov 26); his "Later" — the next batch of small fixes; set for the night of 3 Nov 26, then skipped on his word that night ("Skip the pdf") — waits for a later batch.
 - [FLAG-EXPORT] — **HELD on his word (D1644)** — the PDF prints the published version but still the whole week, not the day — sample PDFs for his look.
-- [ROW-NO-TIME-MARK] — a "?" on a row with no timing or no end time (D361) — scoped with him first.
 - [KBD-PUCK] — a puck cannot be picked up, put down, swapped or taken off by keyboard — a job of its own, his questions first.
 - [REST-FIRST-CREW-HINT] — an empty formation gives no crew-rest hint for its first man — with caps and ops limits.
 - [EOD] — End-of-Day "record actuals": designed on paper, nothing built — his word.
@@ -242,7 +241,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [CHAT66-OPEN-ROUND] — his answer to the night of 11 Nov 26's question 1 (the bell) and that night's small round of questions, put to him only when he says (D994).
 
 **Checks and tooling**
-- [RULES-PAGES-TIGHTEN] — his D3306 (4 Dec 26, in place of the rewording): the rulings pages are not reworded; each built rule on a page is sorted against the tests naming it and leaves once a test holds it whole, no rule dropped — the plan put to him first; still filed with it, the look-only lines moved and the chains restated.
+- [RULES-PAGES-TIGHTEN] — his D3306 (4 Dec 26, in place of the rewording): the rulings pages are not reworded; built rules leave a page once a test holds them whole, no rule dropped; Part B and the seven ticked lines on pull request 925, his "merge live" owed; closes once 925 is live (D3441), its leftovers filed apart.
+- [RULES-CHAINS-RESTATE] — his D3244: the chains already on the rulings pages (a ruling narrowed by a later one, both cited) restated so the old one leaves for the archive, a fresh reader checking each pair; split out of [RULES-PAGES-TIGHTEN] as it closes (D3441); a job of its own, on his word.
 - [PAGES-FOLLOWS-MAIN] — his D3353, D3355, D3356: the GitHub link always shows `main`, rebuilt by every merge; each built job its own GitHub preview link, each link keeping its own saved data; Vercel builds `main` only. Chat 292 building it; chat 295 builds D3367 (opening a preview clears the others' test data).
 - [FULL-STORE-BOOT-WORDS] — on a browser whose storage is full, start-up stops on "TALON could not load its data — Check the connection and try again": the connection is not the cause; words to draw and put to him.
 - [PFM-RERUN-OLD] — with no pull-request lookups (D3367), re-running an OLD preview run by hand can put an older build back, or take a reopened one's preview down, until its next push; previews only.
@@ -1127,6 +1127,10 @@ windows (the phone carries the sheet; its body scrolls a covered box), drawn for
 
 **His ruling:** D1383. Not now — the demo data is what is worked on; due before the app is put out for testing.
 **With it (chat 174's walk w14a, 25 Nov 26):** the week's "· Today" after a day's date is the demo seed's own fixed mark (`engine/data.ts`, Mon 13 Jul `today:true`, carried by `drafts.ts`), not the clock — with the clock at Wed 15 the week still heads Mon 13 "· Today" (picture `D:/raptor-work/c174-walk/w14a/run1/c4-c4-i-desktop.png`); when this item is built, the mark follows the real date too.
+
+### [RULES-CHAINS-RESTATE] The chains already on the rulings pages restated whole (his D3244, 4 Dec 26; split out 8 Dec 26, chat 322)
+
+**His ruling:** D3244 — a new ruling that changes an old one states the whole rule as it now stands, so the old one leaves for the archive and the pages cite only the newest; a fresh reader checks each pair, that nothing the old one still required is lost; nothing is deleted. In force for new rulings since 4 Dec 26. **Left to do:** the chains already on the pages — a line citing a ruling and the later ones that narrowed it — restated the same way, page by page, each pair checked by a fresh reader. It was [RULES-PAGES-TIGHTEN]'s (D3244's row); that job closes once pull request 925 is live (D3441), so the work has its own item; found missing by the fresh Opus reader of chat 322's move. **Not started until he says** — D3441 ends the line-removal rounds, and a restatement rewrites page lines (each read blind by Astra and a fresh Opus, D1738).
 
 ### [PLAN-AHEAD-ACTIVE] Planning a man ahead of the date he joins the active pool (his D2344, D2345, 23 Nov 26; filed 8 Dec 26, chat 322, by D3434)
 

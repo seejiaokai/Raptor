@@ -74,7 +74,7 @@ states is still cited on that page's line. **A build is finished only when a tes
 ruling:** the gate takes the item while it is in the backlog and, once it has left, only a test naming the number — so
 the item cannot be archived before. **Any chat that changes or checks a screen first opens that screen's job item and
 plan and searches the full rows for the screen.** The lines already on the pages for work not yet built stay as they
-are until [RULES-PAGES-TIGHTEN]'s second part moves them.
+are (D3434: their move was dropped).
 
 **A ruling held by tests — off the pages once held (D3380, D3393, 7 Dec 26).** A new ruling that only settles how one
 built thing behaves is stated on its page until a test holds it whole; then its line moves, whole, to the register of

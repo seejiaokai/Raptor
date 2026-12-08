@@ -2799,3 +2799,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** He approved both steps on figures from a sample: "a third to a half of the section, about 4–6% of the page" for the settled lines, and "24,226 bytes, 17% of the page" for the unbuilt lines. Checked line by line the same night, the first freed 0.9% (7 of 66 lines — the rest were "not a fault" or "do not bring back" lines that must stay), and the second 3.3% (16 of its "unbuilt" lines were already partly built, and his own earlier ruling kept the permission lines on the page) — found only once a second reader red-teamed the plan. The section's size had been read as the size of the win.
 **Suggested improvement:** before a tidy-up's figure goes to him as its worth, sort a full pass of the lines by the stay-rules (one cheap read, no move), and give the movable figure, not the section's size; a plan's "none of these is built" claim is checked by searching the source for each line's rulings before the plan is written.
 **Principle:** The size of a section is not the size of the change; measure what can actually move under the standing rules before the cost-benefit is put to the decider.
+
+### Observation 1264: The block mover cannot move a page line whose ruling is leaving with it
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** chat 322, [RULES-PAGES-TIGHTEN] — moving the scheduler page's seven ticked settled lines to the archive (D3432); numbered past 1263, which `claude/msq-s3-bell-next` holds
+**Skill:** New skill candidate: archive-a-ticked-ruling (or the recording steps in `DECISIONS.md`, step 2, and `backlog-archive.mjs --move`)
+**Type:** internal
+**Phase/Area:** moving a page line and retiring its ruling in one change
+
+**Issue:** `backlog-archive.mjs --move` checks the document inventory after every single move and puts both files back if it is not clean. A page line that cites a live ruling cannot leave first (the ruling is then stated nowhere — the check fails), and its row cannot be marked first either (a marked ruling still cited on a page is "stale" — the check fails). So the one tool meant for moving text refused all five numbered lines; chat 322 moved them with a small script that kept the tool's own checks (each line found exactly once, landing once in the destination, its hash printed), marked the rows, then ran `--rulings`.
+**Suggested improvement:** let `--move` take several anchors in one run together with `--retire D<n>:<mark>` (or a `--then-rulings` switch), so the lines leave, the rows are marked and `--rulings` runs before the one inventory check; or document in `DECISIONS.md` step 2 that a ticked line's move is done by mark → move → `--rulings` with the mover's checks kept by hand.
+**Principle:** A guard that checks the whole state after every step must allow a multi-step change whose middle states are invalid — give it a transaction, or the operator works around it by hand.

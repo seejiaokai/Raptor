@@ -1,7 +1,8 @@
 # DECISIONS — the archive (replaced rulings and spent one-off permissions)
 
 Rulings that LEFT the live list because a later ruling REPLACED them, or because they were one-off
-permissions that have been SPENT (D136, D137 — 24 Sep 26). Each row carries its mark at the head of its
+permissions that have been SPENT (D136, D137 — 24 Sep 26). One exception: on 8 Dec 26 four live rulings he ticked off the
+scheduler page (D1890, D346, D279, D277 — D3399, D3432) came here marked ENDED BY D3432; their rules still hold as built. Each row carries its mark at the head of its
 ruling cell and is otherwise unchanged. **Never deleted and never loaded into a session — SEARCH it before
 telling him something is undecided or putting a choice to him** (`.claude/rules/record-decisions.md`).
 Rows arrive only through `node raptor-port/scripts/backlog-archive.mjs --rulings`, under the heading of the
