@@ -107,7 +107,7 @@ import { Sheet, SheetX } from './Sheet'
 import { changedBoxes, formsOneByOne } from './sheetcount'
 import { pressAgain, standIn, tappedControl } from './sheetask'
 import { askDiscard } from '../../ui/discard'
-import { asGiven, DISCARD_NAMES, sheetHead } from '../../ui/discard-names'
+import { sheetFormName } from '../../ui/discard-names'
 import { useVersion } from './useStore'
 import { CalIcon, GearIcon } from '../../ui/icons'
 import './bidpicker.css'
@@ -528,8 +528,9 @@ export function OilTracker({ person, onClose, onGranted }: {
       const edEl = () => document.querySelector<HTMLElement>('.oil-e.editing')
       const barEl = () => document.querySelector<HTMLElement>('[data-testid="oil-credit-panel"]')
       const forms = [
-        ...(edAsk ? [{ name: DISCARD_NAMES.lwsheet({ head: sheetHead(sheet) }), open: () => !!edEl(), el: edEl }] : []),
-        ...(barAsk ? [{ name: asGiven(L.barName), open: () => !!barEl(), el: barEl }] : []),
+        /* (named by the one rule every way of asking uses — G1-fix2 item 6, discard-names.ts sheetFormName) */
+        ...(edAsk ? [{ name: sheetFormName(sheet), open: () => !!edEl(), el: edEl }] : []),
+        ...(barAsk ? [{ name: sheetFormName(sheet, L.barName), open: () => !!barEl(), el: barEl }] : []),
       ]
       const ctl = tappedControl(t)
       const form = edAsk ? edEl() : barEl()
@@ -593,7 +594,7 @@ export function OilTracker({ person, onClose, onGranted }: {
   const barName = `OIL credits · ${namesOf(pickedIds)}`
   const count = {
     boxes: formsOneByOne(editBoxes, picked + barBoxes), ...edRecord,
-    parts: [{ boxes: editBoxes, ...edRecord }, { boxes: picked + barBoxes, name: barName }],
+    parts: [{ boxes: editBoxes, sel: '.oil-e.editing', ...edRecord }, { boxes: picked + barBoxes, name: barName, sel: '[data-testid="oil-credit-panel"]' }],
   }
   useLayoutEffect(() => {
     live.current = { editing: editId !== null, editBoxes, bar: hasSel, barBoxes: picked + barBoxes, barName, pickedIds }

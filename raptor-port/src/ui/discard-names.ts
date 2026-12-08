@@ -107,6 +107,14 @@ export const DISCARD_NAMES = {
   clearold: (() => 'Clear old clutter') as Namer,
   clearlog: (() => 'Clear edit history') as Namer,
 } as const
+
+/** ONE NAME FOR A FORM OF A LEAVE WAR WINDOW, HOWEVER IT IS ASKED ABOUT (G1-fix2 item 6 — the second reads' Fable F5, Astra 5,
+ *  Opus F3): the words the form gives itself, printed as given (the OIL credit bar's "OIL credits · Cinch" — his D3442
+ *  reading 13), else the window's head as a person sees it (the award editor's "OIL tracker" — reading 16). A door's card
+ *  (ui/guard.ts discardName), the window's own ✕, Escape and tap outside (leavewar/ui/sheetask.ts askSheet) and the OIL
+ *  tracker's click-away all name a form by this, so the ways of asking never name one form differently again */
+export const sheetFormName = (panel: Element | null, given?: string | null): string =>
+  DISCARD_NAMES.lwsheet({ head: sheetHead(panel), given: given ?? null })
 export type NamedForm = keyof typeof DISCARD_NAMES
 /** the card's second line as words: each form's name, the one on top first, joined by the app's middle dot */
 export const discardLine = (names: readonly string[]): string => names.map(oneName).join(' · ')

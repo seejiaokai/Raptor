@@ -8,7 +8,7 @@
 // eslint-disable-next-line react-doctor/no-flush-sync -- the box left first must be saved by its own blur and the window's count read after it, inside the one press, before anything is asked (the box left first); no View Transition runs over a box losing the caret
 import { flushSync } from 'react-dom'
 import { askDiscard } from '../../ui/discard'
-import { DISCARD_NAMES, sheetHead } from '../../ui/discard-names'
+import { sheetFormName } from '../../ui/discard-names'
 import { guardRow, countAsks } from '../../ui/guard'
 import type { FormCount } from '../../state/guard'
 
@@ -19,9 +19,18 @@ export function sheetCountAsks(c: FormCount | null | undefined): boolean {
 }
 
 /** ask about one Leave War window: named by its head as a person sees it (the names table, ui/discard-names.ts — the
- *  second check's part 1b: not discardName, which traces a count back to its panel; the window has its panel in hand) */
-export function askSheet(panel: HTMLElement, at: HTMLElement | null): Promise<boolean> {
-  return askDiscard({ forms: [{ name: DISCARD_NAMES.lwsheet({ head: sheetHead(panel) }), open: () => panel.isConnected, el: () => panel }], at })
+ *  second check's part 1b: not discardName, which traces a count back to its panel; the window has its panel in hand).
+ *  A WINDOW OF TWO FORMS NAMES EACH THAT ASKS (G1-fix2 item 6 — the second reads' Fable F5, Astra 5, Opus F3; his D3442
+ *  readings 13 and 16, D3413 144 A): where its count hands its forms apart (`parts` — the OIL tracker's award editor and
+ *  credit bar), the card names each part whose own count asks, in the window's order (the editor first), by the one name
+ *  rule a door's card uses (discard-names.ts sheetFormName) — the bar alone at risk is "OIL credits · Cinch", never the
+ *  editor's "OIL tracker"; Keep editing finds each part's own place (`sel`). Discard still closes the whole window */
+export function askSheet(panel: HTMLElement, at: HTMLElement | null, count?: FormCount | null): Promise<boolean> {
+  const parts = (count?.parts ?? []).filter(p => sheetCountAsks(p))
+  const forms = parts.length
+    ? parts.map(p => ({ name: sheetFormName(panel, p.name), open: () => panel.isConnected, el: () => (p.sel ? panel.querySelector<HTMLElement>(p.sel) : null) ?? panel }))
+    : [{ name: sheetFormName(panel), open: () => panel.isConnected, el: () => panel }]
+  return askDiscard({ forms, at })
 }
 
 /* BLUR FIRST — FOR A PRESS, NEVER FOR ESCAPE (the survey's finding 1; the first check's F1 and F6; the builder's choice, put

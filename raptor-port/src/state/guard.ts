@@ -201,10 +201,11 @@ export type WarSheet = { showOnly: boolean; close: () => void; key?: object; cou
    list can carry one with no import of a screen */
 /* `parts` (the fix round's item 6, chat 325 — his D3413 144 A, "each form is counted on its own, never added up"): a window
    holding two forms (the OIL tracker's award editor and its credit bar) hands a door one count a form — `warSheetCounts`
-   reads the parts in the window's place — while the window's own ✕ and tap outside still read its one count. `name` — the
-   words a form gives itself on the card's grey line, printed as given (the credit bar's "OIL credits · Cinch" — his D3442
-   reading 13); none, the window's head names it */
-export type FormCount = { boxes: number; always?: boolean; record?: { coll: string; id: string }; name?: string; parts?: readonly FormCount[] }
+   reads the parts in the window's place — while the window's own ✕ and tap outside still read its one count to decide
+   whether to ask, and since G1-fix2 item 6 name each part that asks, as a door does. `name` — the words a form gives itself
+   on the card's grey line, printed as given (the credit bar's "OIL credits · Cinch" — his D3442 reading 13); none, the
+   window's head names it. `sel` — where a part stands inside its window, for Keep editing at the window's own card */
+export type FormCount = { boxes: number; always?: boolean; record?: { coll: string; id: string }; name?: string; sel?: string; parts?: readonly FormCount[] }
 let warSheets: () => readonly WarSheet[] = () => []
 /* (hands back the probe it replaced — a test that plants a sheet puts the war's own probe back after it) */
 export function setWarSheetsProbe(fn: (() => readonly WarSheet[]) | null): () => readonly WarSheet[] {

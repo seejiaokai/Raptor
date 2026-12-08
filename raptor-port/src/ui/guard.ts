@@ -39,7 +39,7 @@ import { ACCESS_REQS, REQ_PFX } from '../state/accounts'
 import { UNIT_PFX, PLACE_PFX } from '../state/units-model'
 import { placeById } from '../state/units'
 import { askDiscard, type DiscardForm } from './discard'
-import { DISCARD_NAMES, sheetHead, type NameDetail } from './discard-names'
+import { DISCARD_NAMES, sheetFormName, type NameDetail } from './discard-names'
 import { lastPressedOrOpener } from './lastpress'
 import { CURPAGE, SBDAY, OILDAY, ARM, RESTARM, UNPUBARM, SECDEFOFFER, OILBAR, setOilWait } from '../state/view'
 import { LGEDIT, setLgEdit } from '../state/auth'
@@ -684,7 +684,7 @@ export function discardName(f: FormAtRisk): string {
   if (!namer) return f.row.name
   const el = formEl(f)
   return f.row.id === 'lwsheet'
-    ? namer({ head: sheetHead(el), given: f.count.name ?? null })
+    ? sheetFormName(el, f.count.name)   /* (the one name rule the window's own ways out use too — G1-fix2 item 6) */
     : namer({ shown: shownOf(el), rec: recordName(f.count.record) })
 }
 /** a form a door's closing closes (closeOpen, above) — every counted row but a 'no' one (Help's bug report: G1-3b). What

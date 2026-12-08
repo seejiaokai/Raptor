@@ -558,7 +558,8 @@ export function Sheet({
     if (how !== 'esc') blurIn(panel)
     if (!panel || !sheetCountAsks(countRef.current)) { close(); return }
     const x = panel.querySelector<HTMLElement>('[data-sheet-x]') ?? panel.querySelector<HTMLElement>('.bidsheet-hd button.x')
-    void askSheet(panel, at && at.isConnected ? at : x).then(go => { if (go) close() })
+    /* (its count handed in: a window of two forms names each that asks, as a door does — G1-fix2 item 6, sheetask.ts) */
+    void askSheet(panel, at && at.isConnected ? at : x, countRef.current).then(go => { if (go) close() })
   }
   const leaveRef = useRef(leave)
   useLayoutEffect(() => { leaveRef.current = leave })
@@ -731,7 +732,7 @@ export function Sheet({
       if (!sheetCountAsks(countRef.current)) return
       e.stopPropagation()
       e.preventDefault()
-      void askSheet(panel, day).then(go => {
+      void askSheet(panel, day, countRef.current).then(go => {
         if (!go) return
         flushSync(() => closeRef.current())
         /* (the one helper the OIL tracker's click-away shares — G1-fix2 item 4, sheetask.ts pressAgain: a day is pressed

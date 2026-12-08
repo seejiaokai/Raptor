@@ -707,3 +707,65 @@ describe('G1-fix2 item 5 — a drag\'s trailing click is the drag\'s, never aske
     expect(tid('oil-credit-panel'), 'the bar stays').not.toBeNull()
   })
 })
+
+/* ITEM 6 — THE TRACKER'S OWN ✕, ESCAPE AND A TAP OUTSIDE NAME ITS FORMS AS A DOOR DOES (Fable F5, Astra 5, Opus F3 — Opus's
+   proof, proof-oil-name.test.tsx, taken in): the window's own card named the whole window by its head, "OIL tracker" — the
+   award editor's name (D3442 reading 16) — even where only the credit bar was at risk, "OIL credits · Cinch" (reading 13),
+   and named one form where both were (D3413 144 A). One name rule for both ways of asking (discard-names.ts sheetFormName). */
+describe('G1-fix2 item 6 — the tracker\'s own ways out name each form that asks, as a door does (D3442 13, 16; D3413 144 A)', () => {
+  const door = async () => { await act(async () => { void askDiscardAt({}, 'all', document.body)?.go }); await settle() }
+  const escape = async () => { await act(async () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' }) }); await settle() }
+  const scrim = async () => click(tid('sheet-scrim'), 'the dark surround')
+  for (const [how, out] of [['✕', async () => click(tid('oil-close'), 'the tracker\'s ✕')], ['Escape', escape], ['a tap outside', scrim]] as const) {
+    it(`the bar alone at risk, ${how}: "OIL credits · …", as a door names it; the OIL record as it was`, async () => {
+      await tracker()
+      const before = oilRecord()
+      await barTwo()
+      await door()
+      const doorName = cardSub()
+      /* (answered Keep editing as the card's own answer, not a pointer press: a pointer's answer eats the next press at the
+         same spot for a moment — item 13 — and jsdom puts every press at one spot) */
+      await act(async () => { discardStanding()?.answer(false) })
+      await settle()
+      expect(doorName, 'the premise: a door names the bar in its own words').toMatch(/^OIL credits · /)
+      await out()
+      expect(card(), 'it asks').not.toBeNull()
+      expect(cardSub(), 'named as the door names it').toBe(doorName)
+      await click(tid('discard-stay'), 'Keep editing')
+      expect(oilRecord()).toBe(before)
+    })
+    it(`both forms at risk, ${how}: "OIL tracker · OIL credits · …", the editor first`, async () => {
+      await tracker()
+      await editorTwo()
+      await pickByKeys()
+      await type('oil-reason', 'Det recovery')
+      const who = tid('oil-credit-who')!.textContent
+      await out()
+      expect(cardSub()).toBe(`OIL tracker · ${who}`)
+    })
+  }
+  it('PIN — the editor alone at risk, the ✕: "OIL tracker"', async () => {
+    await tracker()
+    await editorTwo()
+    await click(tid('oil-close'), 'the tracker\'s ✕')
+    expect(cardSub()).toBe('OIL tracker')
+  })
+  it('Keep editing at the ✕ with only the bar at risk: the keys go back into the bar', async () => {
+    await tracker()
+    await barTwo()
+    await click(tid('oil-close'), 'the tracker\'s ✕')
+    await click(tid('discard-stay'), 'Keep editing')
+    expect(tid('oil-credit-panel')!.contains(document.activeElement), 'the keys in the bar').toBe(true)
+  })
+  it('Discard at the ✕ with both at risk closes the whole tracker, once; the OIL record as it was', async () => {
+    await tracker()
+    const before = oilRecord()
+    await editorTwo()
+    await pickByKeys()
+    await type('oil-reason', 'Det recovery')
+    await click(tid('oil-close'), 'the tracker\'s ✕')
+    await click(tid('discard-go'), 'Discard')
+    expect(closed).toBe(1)
+    expect(oilRecord()).toBe(before)
+  })
+})
