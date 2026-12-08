@@ -1616,6 +1616,7 @@ Met again 4 Dec 26: chat 258 (opened as "255"; 255 and 256 were live). It read t
 **Principle:** A counter shared by parallel workers must be read from every place they write, not from the one that is merged.
 **Met again 4 Dec 26 (chat 252, the Documents pictures):** three open branches' handoffs each named 250 as the next chat; two live chats were already titled 250 and 251 when this one opened as "chat 250", and 248 had been used twice. The opening line's "(check)" caught it, at the cost of a search of every branch. Proposed guard: the handoff step reads the live session titles (`ListAgents`) and every remote branch's `HANDOFF.md` for the highest number at the moment it writes the line, and the new chat renames itself (`set_session_title`) as its first act, so the title is the counter the next handoff reads.
 **Met again 4 Dec 26 (chat 257, the Documents pictures):** the owner pasted an opening line naming "chat 254"; a live chat was already titled 254 (and 255, 256 were live). Even a line written at about 89% full, with "(check)", names a number other chats take within the hour. Guard to add: the opening line gives no number at all, only "the next free number: check ListAgents' titles and every branch's HANDOFF.md, then rename this chat".
+**Met again 9 Dec 26 (chat 329, the hosting trial):** the owner's opening line said "This is chat 328", from chat 327's handoff ("Next chat number: 328 (check again)"); a live chat was already titled "RULES-CHAINS-RESTATE trial, chat 328" and had merged a branch named `-328`. Caught by listing the live chats first (his own first instruction), renamed 329. The guard above still stands unbuilt.
 
 ### Observation 1089: "Could not read main's side" was a whole-tree file limit, not main's side
 
@@ -3025,3 +3026,16 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Three traps showed only on the live pages, not in the plan or the vendor's older guides: the sign-up page defaulted to a 1-year commitment though the plan said monthly; the "free" admin trial's checkout carried "Trial renewal settings" that turn into a paid subscription on the end date unless switched to "Cancel on expiration"; and the menu path the guides named ("Purchase services") no longer existed. The owner asked "will I pay for 25?" before the agent had raised it. His confirmations came only because each page was read from his screenshot before he clicked.
 **Suggested improvement:** A guided-set-up checklist: before any order or start button, read the commitment length, the amount due today, the date and amount of the first charge, and whether it renews to paid; switch auto-renew off straight after unless he chose otherwise; name the button not to press (e.g. "Cancel subscription" ends the trial now) when it sits beside the one to press; when a documented menu path is missing, give the direct address and two fallbacks in one message.
 **Principle:** In a vendor's billing flow, "free" describes today only; the renewal terms decide the cost, and they are read on the live page before the confirming click, not taken from documentation.
+
+### Observation 1277: After a records merge, the archive can hold the same ruling row twice
+
+**Status:** OPEN
+**Date:** 9 Dec 26
+**Session context:** chat 329, bringing `main` into `claude/m365-hosting-trial-264` for the second time in one session (numbered past 1276, the highest on any branch).
+**Skill:** New skill candidate: merging main into a long-lived branch (the records-merge and backlog-archive --merge steps)
+**Type:** open-source
+**Phase/Area:** settling DECISIONS-ARCHIVE.md after `records-merge.mjs` leaves a hunk
+
+**Issue:** The first bring-in of the day had already carried seven of main's archived rows (D121, D560, D564, D1003, D1170, D1790, D1791) into the branch. By the second bring-in main had moved those same rows into a new dated section, so git showed one clash: this side empty, main's side the full section. Taking main's side kept the rows twice — once where the first merge had put them, once in main's section. The helper said nothing, and the inventory check passed; only a manual count of each ruling number found it.
+**Suggested improvement:** In the merge steps (`raptor-port/scripts/records-merge.mjs`, or the document check's inventory), fail when a ruling number has more than one row in DECISIONS-ARCHIVE.md, naming the numbers; until then, after settling the archive, run a one-line count: `grep -o '^| D[0-9]* |' DECISIONS-ARCHIVE.md | sort | uniq -d`.
+**Principle:** A merge that keeps one side of a moved block can double what the other side already holds elsewhere: after any merge of an append-only record, count each key once.
