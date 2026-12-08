@@ -17,6 +17,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { DiscardCard } from './DiscardCard'
 import { discardStanding } from './discard'
+import { resetAnswerTwin } from './AskCard'
 import { setRole, getState, grantTo, removeLedgerEntry } from '../leavewar/state/store'
 import { elevenCounters } from '../leavewar/testkit'
 import { OilTracker } from '../leavewar/ui/OilTracker'
@@ -35,6 +36,8 @@ withThird()
 beforeEach(() => { elevenCounters(); setRole('admin'); raptorNotify() })
 afterEach(async () => {
   await act(async () => { discardStanding()?.answer(false) })
+  /* (an answer's eater ended, so no test's first press is eaten by the answer the test before ended on — G1-fix3 item 5) */
+  resetAnswerTwin()
   document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 99, pointerType: 'mouse', isPrimary: true }))
   cleanup()
 })

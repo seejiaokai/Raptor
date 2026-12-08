@@ -25,6 +25,7 @@ import { openDayPanel, dayPanelDate, closeDayPanel } from '../leavewar/ui/daypan
 import { setStorageKept } from '../ui/savestatus-source'
 import { watchSaves } from '../storage/savewait'
 import { _resetFloatWins } from '../ui/winorder'
+import { resetAnswerTwin } from '../ui/AskCard'
 import { UNIT } from '../engine/unitview'
 import { GUARD_ROWS, whatIsOpen, closeShown, guardAsk, guardCloseShown, guardCloseOpen, rowRefuses, workOn, type GuardRow } from '../ui/guard'
 import { setGuardAsk, setGuardClose, setGuardCloseOpen } from '../state/guard'
@@ -123,6 +124,9 @@ export async function guardTeardown() {
      Cleared here as every other window above is */
   setCxt(null); setSortAll(null)
   setStorageKept(true); watchSaves(null); _resetFloatWins()
+  /* (the eater of an answer's double-tap twin — module state with half a second to run: a test ending on an answer never
+     eats the next test's first press; G1-fix3 item 5, the third reads' Opus F3) */
+  resetAnswerTwin()
   /* (the closing step too — a test that spies on it, the pins of nothing closing at a change he did not make, step KR-4) */
   setGuardAsk(guardAsk); setGuardClose(guardCloseShown); setGuardCloseOpen(guardCloseOpen)
   sweepLeft(); armed = true

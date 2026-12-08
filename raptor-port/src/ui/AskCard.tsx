@@ -179,6 +179,13 @@ export function eatAnswerTwin(): void {
   window.addEventListener('pointerdown', down, true)
   window.addEventListener('keydown', key, true)
 }
+/** the eater above ended now, whatever is left of its half second — module state that outlives a page, so the test
+ *  set-ups end it between tests (test-support/msq-guard-testkit.ts guardTeardown; the OIL test file's afterEach): a test
+ *  ending on an answer must never eat the next test's first press (G1-fix3 item 5 — the third reads' Opus F3) */
+// eslint-disable-next-line react-doctor/only-export-components -- the eater's own off switch, beside the eater whose state it ends (answerOff lives only here)
+export function resetAnswerTwin(): void {
+  answerOff?.()
+}
 
 /** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given */
 export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined): void {
