@@ -50,10 +50,15 @@ let attempt = 0
 let primed: Promise<unknown> | null = null
 let clock: ReturnType<typeof setTimeout> | null = null
 let settled: (() => void)[] = []
+/* Microsoft's library did not download on this page (askPlayer) */
+let libraryFailed = false
 
 /* THE SEAMS the tests replace: the ask itself (Microsoft's getContext) */
 const askPlayer = async (): Promise<unknown> => {
-  const lib = await loadPowerAppsApp()
+  /* a library file that did not come is a no-answer of its own kind: the browser keeps a failed file failed for the
+     life of the page, so asking again here could never get it (retryPaSignIn, below) */
+  let lib: Awaited<ReturnType<typeof loadPowerAppsApp>>
+  try { lib = await loadPowerAppsApp() } catch (e) { libraryFailed = true; throw e }
   if (!lib) throw new Error('no Power Apps library in this build')
   return lib.getContext()
 }
@@ -67,7 +72,7 @@ export function paState(): PaState { return state }
 /** Back to nothing asked (tests). */
 export function resetPaSignInForTests(): void {
   if (clock) clearTimeout(clock)
-  clock = null; state = 'idle'; attempt = 0; primed = null; settled = []; ask = askPlayer
+  clock = null; state = 'idle'; attempt = 0; primed = null; settled = []; ask = askPlayer; libraryFailed = false
   reloadPage = () => { window.location.reload() }
 }
 
@@ -135,9 +140,20 @@ async function onAnswer(tag: number, answer: unknown): Promise<void> {
   makeSession(resultFor(slot))
 }
 
+/* a fault of the app's own while an answer is handled — the session's making failing part-way, say — was caught by
+   nothing: the claw stood the whole ten seconds, over a session that might be half made (the round-2 security read,
+   10 Dec 26, finding 2). Any session is cleared, in a try of its own, and the Retry page comes at once; one fixed line,
+   naming nothing of the answer or the fault. Never throws. */
+function answerFaulted(tag: number): void {
+  console.warn('TALON: the sign-in could not be finished')
+  if (tag !== attempt) return
+  try { resetSession(null) } catch { /* the page below still comes */ }
+  try { if (state === 'waiting') noAnswer(tag); else notify() } catch { /* nothing more to do */ }
+}
+
 function attach(p: Promise<unknown>, tag: number): void {
   clock = setTimeout(() => noAnswer(tag), PA_ANSWER_MAX_MS)
-  p.then(a => onAnswer(tag, a), () => {
+  p.then(a => onAnswer(tag, a).catch(() => answerFaulted(tag)), () => {
     console.warn('TALON: Microsoft did not answer who is signed in')
     noAnswer(tag)
   })
@@ -172,7 +188,14 @@ export function retryPaSignIn(): void {
   /* and never under a session in use: the page is drawn only with nobody signed in, and a press that reached here any
      other way must not take the app from a person working in it (Astra's read of T2, 9 Dec 26, finding 3) */
   if (SESSION) return
-  if (state === 'in' || state === 'idle') { if (!saveWaiting()) reloadPage(); return }
+  /* and the same fresh page where Microsoft's library itself did not download: a browser keeps a failed file failed
+     for the life of the page, so a new ask here would fail at once and bring this page straight back (the evidence
+     behind D1633 and D1638, ui/pageload.tsx; the round-2 Opus read, 10 Dec 26, finding 1). The failed-page Retry's
+     fresh fetch of the file is not made first, for that Retry's own reason in this build: the player's content rules
+     refuse the app's own fetches, so it could never come and the reload would never follow (pageload.tsx, T3 (a)).
+     Whether the player's reload alone brings a failed file back on an iPhone is the trial walk's to answer, as it is
+     for that Retry. The reopen note is left as it is, so the page it names still opens after the fresh sign-in. */
+  if (state === 'in' || state === 'idle' || (state === 'noanswer' && libraryFailed)) { if (!saveWaiting()) reloadPage(); return }
   if (state !== 'noanswer') return
   attempt += 1
   state = 'waiting'

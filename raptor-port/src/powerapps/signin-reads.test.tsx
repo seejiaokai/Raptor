@@ -92,7 +92,10 @@ describe('the gate’s fallback page has a working way forward (Opus F1, Fable F
     const b = h.querySelector('#paRetry') as HTMLButtonElement
     expect(b.disabled).toBe(false)
     await act(async () => { b.click() })
-    expect(reloads + asks, 'the press did something: a fresh page, or a new ask').toBe(1)
+    /* a fresh page, never a new ask: Microsoft's library keeps its first answer for the life of the page (Astra's
+       round-2 read, 10 Dec 26, finding 2 — the sum of the two let an ask pass for the reload) */
+    expect(reloads, 'a fresh page').toBe(1)
+    expect(asks, 'no new ask on this page').toBe(0)
     await act(async () => { r.unmount() }); h.remove()
   })
   it('a session in use is never replaced: Retry neither reloads the page nor asks Microsoft again', async () => {

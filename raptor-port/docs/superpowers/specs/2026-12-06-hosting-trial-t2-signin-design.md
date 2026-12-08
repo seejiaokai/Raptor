@@ -61,7 +61,10 @@ One module-level record, never React state (StrictMode runs effects twice; the m
   are loaded; matching before that would read the seeded list, not this browser's own). It sets `attempt = 1`,
   `state = 'waiting'`, starts the 10 s clock **now** — from the moment the app is otherwise ready, so a slow boot never
   eats the person's ten seconds — and attaches to the primed promise. It resolves when the state first leaves
-  `'waiting'`; it never rejects. `boot()` awaits it before `createRoot(...).render(...)`.
+  `'waiting'`; it never rejects. `boot()` awaits it before `createRoot(...).render(...)`. A second call while the
+  state is still `'waiting'` starts nothing new: it resolves with the first, on the same outcome; once the outcome is
+  known a call resolves at once. *(Added 10 Dec 26, as built: a second caller was once answered at once, before the
+  outcome — Astra's read, 9 Dec 26, finding 2.)*
 - `retryPaSignIn()` — from `'noanswer'`: `attempt += 1`, `state = 'waiting'`, a fresh 10 s clock, a **new**
   `getContext()` call, `notify()`. From `'idle'`, or `'in'` with no session (the fallback page below, standing for a
   session lost by a route nobody foresaw): it reloads the page, which asks Microsoft from the start — the library keeps
@@ -69,6 +72,13 @@ One module-level record, never React state (StrictMode runs effects twice; the m
   waits. With a session in use, from `'refused'`, or while an attempt is already `'waiting'`, it does nothing: none of
   the three is ever replaced. *(Corrected 9 Dec 26, as built: this line read "only from `'noanswer'`", which left the
   fallback page's Retry with nothing to do — T2's code reads, 7 Dec 26, and Astra's read, 9 Dec 26, finding 3.)*
+  From `'noanswer'` where Microsoft's library itself did not download, it reloads the page too, never while a save
+  still waits, and never asks again on that page: a browser keeps a failed file failed for the life of the page. No
+  fresh fetch of the file is made first — in this build the player refuses the app's own fetches, as for the
+  failed-download Retry (§4; `ui/pageload.tsx`, T3 (a)); whether the player's reload alone brings the file back on an
+  iPhone is the walk's to answer. The same page, words and button. *(Added 10 Dec 26 — the round-2 Opus read,
+  finding 1.)* A fault of the app's own while an answer is handled clears any session and goes to `'noanswer'` at
+  once, with one fixed console line *(added 10 Dec 26 — the round-2 security read, finding 2)*.
 - Every answer, rejection and clock is tagged with the attempt it belongs to. The one guard, first line of each
   handler: **`if (tag !== attempt || state !== 'waiting') return`** — so an answer that lands after either page, after
   the session is made, or for an attempt a Retry has replaced, does nothing at all (contract (d)).

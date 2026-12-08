@@ -306,6 +306,34 @@ describe('(d) two pages, late and stale answers', () => {
     await expect(startPaSignIn()).resolves.toBeUndefined()
     expect(paState()).toBe('in')
   })
+  /* the round-2 security read, 10 Dec 26, finding 2: a fault while a listed account's session is being made was caught
+     by nothing — the claw stood the whole ten seconds over a half-made session */
+  it('a fault while the session is being made: the Retry page at once, no half-made session, nothing uncaught, one fixed line', async () => {
+    const uncaught: unknown[] = []
+    const onUncaught = (e: unknown) => { uncaught.push(e) }
+    process.on('unhandledRejection', onUncaught)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const real = vi.mocked(store.resetSession).getMockImplementation()!
+      /* the session is set, then the step fails part-way */
+      vi.mocked(store.resetSession).mockImplementationOnce((s: any) => { real(s); throw new Error('a fault part-way') })
+      const calls = player(); primePaAnswer()
+      let done = false
+      void startPaSignIn().then(() => { done = true })
+      calls[0].resolve(answer(T, ADMIN, { fullName: 'A Name Never Logged' })); await flush()
+      expect(paState(), 'without the ten-second clock').toBe('noanswer')
+      expect(done, 'the first paint is let go').toBe(true)
+      expect(auth.SESSION, 'no half-made session left behind').toBeNull()
+      expect(warn.mock.calls).toEqual([['TALON: the sign-in could not be finished']])
+      /* Node reports an uncaught failed promise a turn of its loop later: on the real clock */
+      vi.useRealTimers()
+      await new Promise(res => setTimeout(res, 30))
+      expect(uncaught).toEqual([])
+    } finally {
+      process.off('unhandledRejection', onUncaught)
+      warn.mockRestore()
+    }
+  })
 })
 
 describe('(f) the page a failed-download Retry asked to reopen (D1635)', () => {
