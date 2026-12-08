@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discard what you typed? — round three</title>
+<meta name="claude:search" content="A questions sheet: round three of the details of one app question, &quot;Discard what you typed?&quot;. Each card asks one choice with a worked example, cropped pictures of the real app and a recommendation; a list at the top gives every question in one line.">
+<style>
+/* VOICE: a quiet questions sheet, plain words, one decision a card.
+   IDEA: the app's own question card, enlarged — dark surface, cyan for the recommended answer.
+   PICTURE: the real app, cropped to the card the question is about.
+   COLOUR and TYPE: the app's dark navy ground, white ink, cyan accent; system sans.
+   LAYOUT: one column of cards, the answer list on top; pictures inside their card, tap to zoom. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0b0f14);--card:light-dark(#fff,#151b23);--ink:light-dark(#121820,#e8edf2);--mute:light-dark(#5a6573,#9aa7b4);--line:light-dark(#d9dfe6,#26313d);--cy:light-dark(#0b7a96,#3cc6e6);--cybg:light-dark(#e3f5fa,#0f2a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 18px}
+.top{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:22px}
+.top b{display:block;margin-bottom:4px}
+.top ol{margin:0;padding-left:20px;list-style:none}.top li{margin:2px 0}
+.top a{color:var(--cy);text-decoration:none}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px;scroll-margin-top:12px}
+.q h2{font-size:19px;line-height:1.25;margin:0 0 10px;display:flex;gap:10px;align-items:baseline}
+.n{flex:none;background:var(--cy);color:#06141a;font-weight:700;font-size:14px;border-radius:6px;padding:1px 7px}
+.ex,.today{margin:0 0 10px}.ex b,.today b{color:var(--mute);font-weight:600}
+.ch{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.ch.rec{border-color:var(--cy);background:var(--cybg)}
+.ch .l{font-weight:700}.ch .rtag{color:var(--cy);font-weight:600;font-size:14px}
+figure{margin:10px 0 4px}figure img{width:100%;max-width:360px;border-radius:8px;border:1px solid var(--line);display:block;cursor:zoom-in}
+figure.wide img{max-width:560px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pair figure{margin:0}
+.pair .tall{max-height:420px;object-fit:cover;object-position:top}
+figcaption{font-size:14px;color:var(--mute);margin-top:4px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+summary{cursor:pointer;font-weight:600}details ul{margin:8px 0 0;padding-left:20px}details li{margin:4px 0}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;overflow:auto;z-index:9}
+#zoom.on{display:block}#zoom img{display:block;max-width:none;width:min(1200px,200vw);margin:60px auto 30px}
+#zoom button{position:fixed;top:10px;right:10px;font:600 17px/1 inherit;padding:12px 18px;border-radius:10px;border:0;background:#fff;color:#000;min-height:44px}
+@media(max-width:600px){h1{font-size:26px}.pair{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Discard what you typed? — round three</h1>
+<p class="lede">Your rule of 5 Dec: when a press would lose a half-filled form, one question comes first, "Discard what you typed?", Discard · Keep editing, the card hanging from what you pressed. Rounds one and two are answered. The top bar's squadron menu and Logout are built, not live. These are the presses not drawn before, and four things the drawing found. Nothing changes until you answer.</p>
+<div class="top"><b>To answer now (my recommendation after each):</b><ol>
+<li><a href="#q145">145</a> The other ways to change squadron or view: is the card right where drawn? — <b>A, as drawn</b></li>
+<li><a href="#q146">146</a> Keep editing when the form is on a section you have left: stay, or go back to it? — <b>B, go back</b></li>
+<li><a href="#q147">147</a> Changing page: is the card right where drawn? — <b>A, as drawn</b></li>
+<li><a href="#q148">148</a> Logout with an input changed and another form half typed: one question or two? — <b>A, one</b></li>
+<li><a href="#q149">149</a> Redo, Undo on your iPhone, the board's Undo: is the card right where drawn? — <b>A, as drawn</b></li>
+<li><a href="#q150">150</a> The Leave War's picked-days panel: should Undo ask before it closes it? — <b>A, ask</b></li>
+<li><a href="#q151">151</a> The schedule's own Input pop-up: should ✕, Escape and a tap outside ask? — <b>A, ask</b></li>
+<li><a href="#q152">152</a> A form with no ✕: where should the card stand? — <b>A, its top right corner</b></li>
+<li><a href="#q153">153</a> The OIL tracker's credit bar: should a tap outside ask before the credit is dropped? — <b>A, ask</b></li>
+<li><a href="#q154">154</a> No answer needed — say only if you object</li>
+</ol>Reply with the numbers and letters, e.g. "145A 146B 147A …", or "all as recommended".</div>
+<p class="lede">In the pictures the pink outline and "New" are my marks, not part of the app. A dashed pink box or ring marks the place pressed where that is not a button. Tap a picture to see it full size.</p>
+
+<section class="q" id="q145"><h2><span class="n">145</span>The other ways to change squadron or view: is the card right where drawn?</h2>
+<p class="ex"><b>When:</b> an admin who looks after two squadrons moves to the other one, or to the member view, with a form half typed.</p>
+<p class="ex"><b>Example:</b> Saber (admin of 142 and 149) has "Add a person" half typed on 142's Admin → Users, a callsign and initials. On his phone he opens the ☰ menu and taps 149 in its squadron list.</p>
+<div class="pair"><figure><img src="img/P01-menu-squadron-row-phone-crop.png" alt="The card under the 149 row, the menu open beneath it."><figcaption>The card under the 149 row, the menu open beneath it.</figcaption></figure><figure><img src="img/P04a-bell-line-desktop-crop.png" alt="The card under a bell line about 149, the bell's list open beneath it."><figcaption>The card under a bell line about 149, the bell's list open beneath it.</figcaption></figure></div>
+<p class="today"><b>Today:</b> 149 opens. The half-typed person is gone and nothing is said. Only the top bar's squadron menu asks so far (built, not live).</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — build as drawn: the card hangs from what he pressed. That is the ☰ menu's squadron list and its "Switch to the member view" line (phone), the name badge (desktop), a bell line about another squadron, the lit bell, and "Edit on 142 →". A menu or the bell's list stays open under the card.</div>
+<div class="ch"><span class="l">B</span> — one of them should stand somewhere else: say which. (Not asking at these presses would take them out of your 5 Dec rule.)</div>
+</section>
+
+<section class="q" id="q146"><h2><span class="n">146</span>Keep editing when the form is on a section you have left: stay, or go back to it?</h2>
+<p class="ex"><b>When:</b> rare. An admin types in a form on Admin, moves to another section of Admin, then picks a squadron.</p>
+<p class="ex"><b>Example:</b> Saber (admin) half types "Add a person" on Admin → Users, presses Squadrons, then picks 149 in the top bar's squadron menu. The card names "Add a person". He presses Keep editing.</p>
+<div class="pair"><figure><img src="img/P08A-keep-editing-nothing-moves-desktop-crop.png" alt="A: he stays on Squadrons; nothing moves."><figcaption>A: he stays on Squadrons; nothing moves.</figcaption></figure><figure><img src="img/P08B-keep-editing-users-shown-desktop-crop.png" alt="B: Users shown again, the form under the top bar, the cursor in his box."><figcaption>B: Users shown again, the form under the top bar, the cursor in his box.</figcaption></figure></div>
+<p class="today"><b>Today:</b> the build so far: the card closes and he stays on Squadrons. The form is kept, as typed, but out of sight on Users. That follows your round-two answer, which brings a form back by scrolling; here scrolling cannot reach it.</p>
+<div class="ch"><span class="l">A</span> — stay on Squadrons. He goes back to Users himself.</div>
+<div class="ch rec"><span class="l">B</span> <span class="rtag">recommended</span> — show Users again, the form just under the top bar, the cursor in the box he was typing in. On a phone the app goes back to Users for him. "Keep editing" then always puts him back in the form he kept. This widens your round-two answer for this one case.</div>
+</section>
+
+<section class="q" id="q147"><h2><span class="n">147</span>Changing page: is the card right where drawn?</h2>
+<p class="ex"><b>When:</b> most days. A scheduler goes to another page with a form half typed.</p>
+<p class="ex"><b>Example:</b> Saber (admin) half types "Add a person" on Admin → Users, then presses Inputs on the top bar. On his phone he taps Inputs in the ☰ menu.</p>
+<div class="pair"><figure><img src="img/R3-01-page-tab-desktop-crop.png" alt="The card under the Inputs name on the top bar."><figcaption>The card under the Inputs name on the top bar.</figcaption></figure><figure><img src="img/R3-02-menu-page-link-phone-crop.png" alt="The card inside the ☰ menu, the menu open beneath it."><figcaption>The card inside the ☰ menu, the menu open beneath it.</figcaption></figure></div>
+<p class="today"><b>Today:</b> Inputs opens. The half-typed person is gone and nothing is said.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — build as drawn: the card hangs from the page name pressed. On a phone it stands inside the ☰ menu and covers the four page names below the one tapped until he answers.</div>
+<div class="ch"><span class="l">B</span> — it should stand somewhere else: say where. (Not asking at a page change would take it out of your 5 Dec rule.)</div>
+</section>
+
+<section class="q" id="q148"><h2><span class="n">148</span>Logout with an input changed and another form half typed: one question or two?</h2>
+<p class="ex"><b>When:</b> rare, and on a desktop only. On your iPhone the Input window covers the ☰ menu, so Logout cannot be pressed with it open.</p>
+<p class="ex"><b>Example:</b> On the Inputs page Saber (admin) has a new input open for 15 Dec with a remark typed and its type picked, and the Calendar's "Add a holiday" half typed beside it. He presses Logout.</p>
+<figure><img src="img/R3-03-logout-two-forms-desktop-crop.png" alt="One card from Logout, both forms named on its second line."><figcaption>One card from Logout, both forms named on its second line.</figcaption></figure>
+<p class="today"><b>Today:</b> he is signed out at once and both are gone. In the build so far the card names only "Add a holiday", and the input's changes still go without a word.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — one card from Logout naming both: "Add a holiday · New input, Dec 15". One press, one question, the same as when he picks another squadron.</div>
+<div class="ch"><span class="l">B</span> — two questions, one after the other: the Input window's own "Close it and lose them?", then "Discard what you typed?" for the holiday. This goes against "one press asks once", which round two told you.</div>
+</section>
+
+<section class="q" id="q149"><h2><span class="n">149</span>Redo, Undo on your iPhone, the board's Undo: is the card right where drawn?</h2>
+<p class="ex"><b>When:</b> now and then. Your round-two answer already makes Undo and Redo ask wherever they would close a form he is changing. Round two drew the desktop's Undo only.</p>
+<p class="ex"><b>Example:</b> Saber (admin) changes Bandit's (pilot) role to Admin and saves, then presses Undo. He opens Bandit's row again, changes the sign-in and the role, and presses Redo, which would put the saved role back and close the row.</p>
+<div class="pair"><figure><img src="img/R3-05-redo-desktop-crop.png" alt="The card under Redo."><figcaption>The card under Redo.</figcaption></figure><figure><img src="img/R3-06-undo-phone-crop.png" alt="The card under Undo on your iPhone, kept inside the screen's edge."><figcaption>The card under Undo on your iPhone, kept inside the screen's edge.</figcaption></figure></div>
+<p class="today"><b>Today:</b> the step is made, the row closes, and a grey note says nothing was saved.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — build as drawn: the same card as the desktop's Undo, hanging from the button pressed. That is Redo, your iPhone's Undo, and the Scheduler Board's own Undo. The board's is rare: one case was found, taking back a new squadron while it is the one in view.</div>
+<div class="ch"><span class="l">B</span> — one of them should stand somewhere else: say which. (Not asking at these would take them out of your round-two answer.)</div>
+</section>
+
+<section class="q" id="q150"><h2><span class="n">150</span>The Leave War's picked-days panel: should Undo ask before it closes it?</h2>
+<p class="ex"><b>When:</b> an admin is placing leave over a run of days and presses Undo to take back something else.</p>
+<p class="ex"><b>Example:</b> On the Leave War Saber (admin) drags across Cinch's (pilot) 14–16 Dec. In the panel he types "Family trip" and picks AM. Then he presses Undo, which would take back the leave he placed on 10 Dec.</p>
+<figure><img src="img/R3-08-picked-days-undo-desktop-crop.png" alt="The card under Undo, the panel still open below."><figcaption>The card under Undo, the panel still open below.</figcaption></figure>
+<p class="today"><b>Today:</b> any Undo or Redo closes the panel, and what he typed is gone. (From reading the app's code; not pressed.)</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — ask first, as every other form does under your rule. Keep editing means the Undo is not made. The card's second line reads "Selected days"; the panel's own heading is the names and dates, which can be too long for the card.</div>
+<div class="ch"><span class="l">B</span> — leave it as today. This makes the panel an exception to your 5 Dec rule, which covers a Leave War window that would lose its words.</div>
+</section>
+
+<section class="q" id="q151"><h2><span class="n">151</span>The schedule's own Input pop-up: should ✕, Escape and a tap outside ask?</h2>
+<p class="ex"><b>When:</b> most days. A scheduler opens an input from the week on Edit Schedule, or from the Scheduler Board, changes it, then closes it without Save.</p>
+<p class="ex"><b>Example:</b> On Edit Schedule Saber (admin) opens Quill's (WSO) leave of 14 Jul, changes its type to OL and its remarks, then presses ✕.</p>
+<div class="pair"><figure><img src="img/R3-09a-input-popup-x-desktop-crop.png" alt="The card under the ✕."><figcaption>The card under the ✕.</figcaption></figure><figure><img src="img/R3-09b-input-popup-surround-desktop-crop.png" alt="The same card in the same place after a press on the grey round the window."><figcaption>The same card in the same place after a press on the grey round the window.</figcaption></figure></div>
+<p class="today"><b>Today:</b> it closes and the changes are gone. Nothing is asked. The Inputs page's window already asks here: "This input has unsaved changes. Close it and lose them?" (Only the ✕ was pressed for the drawing; Escape and the grey are from reading the code.)</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — ask the same question as the Inputs page's window, after one change, at ✕, Escape and a tap on the grey, the card under the ✕. This is your round-two answer applied to this window. It is a job of its own, after this batch: until then the pop-up still closes without a word. The card is drawn in today's look and takes the new dark look with the others.</div>
+<div class="ch"><span class="l">B</span> — leave it as today. This takes this window out of your round-two answer that ✕ and Escape ask on every window.</div>
+</section>
+
+<section class="q" id="q152"><h2><span class="n">152</span>A form with no ✕: where should the card stand?</h2>
+<p class="ex"><b>When:</b> now and then. Three forms have no ✕ and close by Escape or a press outside: the Tracker's "Edit details" and "Edit poke-ball", and the OIL tracker's award editor.</p>
+<p class="ex"><b>Example:</b> In the Tracker Saber (admin) opens "Edit details" for ST-02, changes Hours and Crew, then presses Escape.</p>
+<div class="pair"><figure><img src="img/R3-10-edit-details-escape-desktop-crop.png" alt="A at "Edit details"."><figcaption>A at "Edit details".</figcaption></figure><figure><img src="img/R3-12b-award-editor-bare-page-desktop-crop.png" alt="A at the award editor after a click on empty page."><figcaption>A at the award editor after a click on empty page.</figcaption></figure></div>
+<p class="today"><b>Today:</b> the form closes and the changes are gone. Nothing is asked.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — at the form's top right corner, where a ✕ would be: the same place as the card on every other window. Its cost shows in both pictures: the card covers the boxes he changed until he answers.</div>
+<div class="ch"><span class="l">B</span> — hanging from the form's Cancel button. This is what your 3 Nov rule's reading gives (a question raised by a key hangs from the button that does the same thing), and it covers nothing he changed. But Cancel is the one button that never asks, so a "Discard?" card pointing at it reads oddly. Not drawn: drawn for you first if you choose it.</div>
+</section>
+
+<section class="q" id="q153"><h2><span class="n">153</span>The OIL tracker's credit bar: should a tap outside ask before the credit is dropped?</h2>
+<p class="ex"><b>When:</b> an admin is crediting OIL from the bar at the tracker's foot and taps somewhere else before Save.</p>
+<p class="ex"><b>Example:</b> In the OIL tracker Saber (admin) picks Cinch (pilot) for a credit and types the reason "Weekend recovery" in the bar. Then he taps Drifter's (pilot) 3 Jan award.</p>
+<div class="pair"><figure><img src="img/R3-11a-credit-bar-tap-award-phone-crop.png" alt="The card under the award tapped."><figcaption>The card under the award tapped.</figcaption></figure><figure><img src="img/R3-11b-credit-bar-bare-page-desktop-crop.png" alt="After a click on empty page, the card over the bar's right end."><figcaption>After a click on empty page, the card over the bar's right end.</figcaption></figure></div>
+<p class="today"><b>Today:</b> the tap folds the bar away and the half-typed credit is gone. Nothing is said. This is your 2 Sep rule: a tap outside cancels the bar, in place of a Deselect button. The bar has no ✕ of its own.</p>
+<div class="ch rec"><span class="l">A</span> <span class="rtag">recommended</span> — ask when two things are changed (the person picked counts as one). The card hangs from what he tapped, or stands over the bar's right end for a tap on empty page. With one thing changed the bar folds quietly, as today. This narrows your 2 Sep rule for a half-typed credit only.</div>
+<div class="ch"><span class="l">B</span> — leave it as today: a tap outside drops the credit without a word.</div>
+</section>
+
+<section class="q" id="q154"><h2><span class="n">154</span>No answer needed: say only if you object</h2>
+<p class="ex"><b>Follows your rule, the card drawn the same way:</b></p><ul><li>The name badge (desktop), the ☰ menu's "Switch to the member view" line, the lit bell, and "Edit on 142 →". At "Edit on 142 →" the card names the other form open on the page ("Add a person"): the short row the link sits in holds one choice at most and never asks by itself.</li><li>The bell lit by a new bug report: a press goes straight to Help, so with a form half typed it asks, the card from the bell (picture below). The bell's OIL tap, your SANS reminder and a holiday's line hang from the line or the bell in the same way.</li><li>A holiday window's ✕, a click on another OIL award while one is being edited, and a tap on another day on your iPhone with a Leave War window open: the card from the ✕, the award or the day. After Discard at another award, that award opens.</li><li>Escape at a Leave War window: the card hangs from its ✕.</li><li>Help's bug report (what it is about, and its words) counts as a form: a page change and Logout ask first.</li></ul>
+<p class="ex"><b>Narrower than your round-two answer "Discard closes every open form":</b></p><ul><li>Discard at an Undo closes only the forms that Undo would close. Another form stays open.</li><li>At a page change, a form that stays open across pages (the Input window, the Calendar's forms, a Leave War window) stays open after Discard. Only the forms the page change would lose are named and closed.</li></ul>
+<p class="ex"><b>Small points, as built:</b></p><ul><li>After Discard at an Undo there is no second grey note ("nothing was saved"): he has just chosen to discard.</li><li>At Logout, Discard and then "Stay" on the Tracker's own question: he stays signed in on the Tracker, and the discarded form is gone.</li><li>If the last thing he typed in was outside the form (a search box, say), Keep editing puts the cursor in the form's first box.</li><li>While it is up, the card may cover Logout, the page names below the one pressed, or the foot of the bell's list.</li></ul>
+<p class="ex"><b>Left as today, asking nothing:</b></p><ul><li>"Add a holiday" half typed, then its "Every Monday" form opened over it: the holiday's typing is dropped. Round two told you one form opened over another keeps today's behaviour outside Users and Squadrons. Say if you would rather it asked.</li><li>When his squadron changes under an open Leave War window, a band across it tells him to close it, his words still showing so he can copy them. The band's "Close" asks nothing. The window's own ✕ asks as any ✕ does.</li></ul>
+<p class="ex"><b>Names on the card's second line, as drawn:</b></p><ul><li>"Add a person"; a person's row by callsign ("Bandit"); "New input, Dec 15"; "Add a holiday"; "Selected days"; "ST-02 details"; "Cinch, Sun 13 Dec" for a one-day Leave War window; "OIL tracker" for both the award editor and the credit bar, which have no name of their own on screen.</li></ul>
+<p class="ex"><b>Still to draw before they are built:</b></p><ul><li>The Input window's "Back to the admin view" chip; the welcome card's "Check my quals"; the Calendar's "Add a leave period for …"; Quals' "+ Add person"; a bell line of his own squadron that changes page. Each will follow the same rule, the card from what he pressed.</li></ul>
+<figure><img src="img/R3-04-bell-bug-report-desktop-crop.png" alt="The bell lit by a bug report: the card from the bell."><figcaption>The bell lit by a bug report: the card from the bell.</figcaption></figure>
+</section>
+</main>
+<div id="zoom" role="dialog" aria-label="Picture, full size"><button type="button" id="zc">Close</button></div>
+<script>{const z=document.getElementById('zoom'),zi=z.appendChild(document.createElement('img'));
+for(const i of document.querySelectorAll('figure img'))i.addEventListener('click',()=>{zi.src=i.src;zi.alt=i.alt;z.classList.add('on');document.getElementById('zc').focus()});
+const shut=()=>z.classList.remove('on');document.getElementById('zc').addEventListener('click',shut);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')shut()})}</script>
+</body></html>

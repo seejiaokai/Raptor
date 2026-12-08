@@ -36,6 +36,16 @@ const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT
 /** How long a finger must rest on a month before a drag across months arms (a phone) — the grid's own hold. */
 const HOLD_MS = 180
 
+/* G1-1 — the sheet's count (the comment at its `<Sheet>` says what it covers): none while no exact-days calendar is
+   drawn or its stretch has gone; else the picked days, one box, against the stretch it opened on, with the war's record
+   for a stretch being changed. Kept out of the component so its branches add nothing to the sheet's own. */
+function daysCount(editing: OpenStretch | 'new' | null, draft: Range | null, open: OpenStretch[], warId: string) {
+  if (editing === null) return { boxes: 0 }
+  if (editing !== 'new' && !open.some(s => s.from === editing.from && s.to === editing.to)) return { boxes: 0 }
+  const boxes = changedBoxes([draft && { from: draft.from, to: draft.to }], [editing === 'new' ? null : { from: editing.from, to: editing.to }])
+  return editing === 'new' ? { boxes } : { boxes, record: { coll: 'lw.war', id: warId } }
+}
+
 export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
   useVersion()
   const { period, role, people } = getState()
@@ -200,10 +210,7 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
        Its record, a stretch being changed: the one its Save writes in the change stream — the war's own record,
        `lw.war/<id>`, which holds its open dates (state/store.ts lwDecompose, setStretch); none for a new stretch */
     <Sheet testid="open-dates" label="Open for bidding" onClose={onClose} page
-      count={editing === null || (editing !== 'new' && !open.some(s => s.from === editing.from && s.to === editing.to)) ? { boxes: 0 } : {
-        boxes: changedBoxes([draft && { from: draft.from, to: draft.to }], [editing === 'new' ? null : { from: editing.from, to: editing.to }]),
-        ...(editing === 'new' ? {} : { record: { coll: 'lw.war', id: period.id } }),
-      }}>
+      count={daysCount(editing, draft, open, period.id)}>
       <div className="bidsheet-hd">
         <span className="who">Open for bidding</span>
         <span className="dt">{period.name}</span>

@@ -74,7 +74,7 @@ export function SquadronMenu({ num }: { num: string }) {
   /* "DISCARD WHAT YOU TYPED?" HANGS FROM THE ROW PRESSED (G1-2 — his D3349, D3364; G1-0's drawing; the G1-2 brief's Fable
      check F1): nothing of the press's own tidying runs before the answer — the list stays open under the card, which is
      drawn inside this wrapper (ui/DiscardCard.tsx), and the keys are not moved. Answered, the list closes (Keep editing —
-     the planner's reading, drawn so: 05, 06A); the keys come back to the button only after Discard, the press having gone
+     the planner's reading, READING D3413, drawn so: 05, 06A); the keys come back to the button only after Discard, the press having gone
      on — after Keep editing they are back in his box. A newer card standing by then (a second row pressed by the keys)
      keeps the list open for it. */
   const pick = (u: string) => {

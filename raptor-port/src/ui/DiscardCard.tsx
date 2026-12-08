@@ -15,7 +15,7 @@
      list, ui/sheetfocus.ts escCloses); Enter presses the button that holds the keys (Keep editing, never Discard by
      default); Tab and Shift+Tab stay inside the card; a press off the card is Keep editing (AskCard, D3225).
    - KEEP EDITING (142 A; F2): the caret goes back to the box he typed or picked in last (ui/lastcaret.ts) where that box is
-     in a form the card named; else the first box of the first form named (the brief's Revision 2 point 4 — a choice of
+     in a form the card named; else the first box of the first form named (the brief's Revision 2 point 4 — READING D3413, a choice of
      this build, listed in its report for his look). The form is brought into view first when the box is out of view — by scrolling
      only (his ruling covers scrolling; Revision 2 point 3: a form scrolling cannot reach is left where it is, the card's
      second line having named it), clear of everything pinned at the top (round two's 06A). All inside the press's own

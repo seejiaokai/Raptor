@@ -627,6 +627,7 @@ function AddType({ onProblem, onCount }: { onProblem: (s: string) => void; onCou
   const [kind, setKind] = useState<EventKind>('off')
   /* (G1-1: its three boxes against how the row opens, handed to the window's count; none once the row is gone) */
   const boxes = changedBoxes([name, short, kind], ['', '', 'off'])
+  // eslint-disable-next-line react-doctor/no-prop-callback-in-effect -- the guard's count (G1-1): the window's one count adds this add row's boxes to the event's, and the boxes live only here; handed up before paint so a door pressed next reads them
   useLayoutEffect(() => { onCount(boxes) }, [boxes, onCount])
   useLayoutEffect(() => () => onCount(0), [onCount])
   const add = () => {

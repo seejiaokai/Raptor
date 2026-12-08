@@ -89,6 +89,7 @@ export function CreditForm({ counter, ids, who, today, initialAmount = '1', auto
   const boxesNow: unknown[] = [amt, sign, date, reason, given, half]
   const [opened] = useState(() => boxesNow)
   const boxes = changedBoxes(boxesNow, opened)
+  // eslint-disable-next-line react-doctor/no-prop-callback-in-effect -- the guard's count (G1-1): the OIL tracker's one count sums this bar's boxes with its own, and the boxes live only here; handed up before paint so a door pressed next reads them
   useLayoutEffect(() => { onCount?.(boxes) }, [boxes, onCount])
   useLayoutEffect(() => () => onCount?.(0), [onCount])
   const isHO = counter === 'oil' && parseAmount(amt, sign) === 0.5

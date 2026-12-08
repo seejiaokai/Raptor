@@ -1951,7 +1951,10 @@ function pressPaths(work: OpenWork, setWork: SetOf<OpenWork>, setSeen: SetOf<See
 function addBoxes(a: AddWork | null): number {
   if (!a) return 0
   const t = a.typed, s = t.set
-  return (s.name && t.name !== '' ? 1 : 0) + (s.np ? npBoxes(t.np, BLANK) : 0) + (s.role && t.role !== 'main' ? 1 : 0) + (s.postIn ? 1 : 0)
+  // the Role box against the value a fresh form opens on (Member) — a form's own default, not who may do what (as
+  // addFormDiffers reads it, so the authority scan sees no role decided here)
+  const role = t.role
+  return (s.name && t.name !== '' ? 1 : 0) + (s.np ? npBoxes(t.np, BLANK) : 0) + (s.role && role !== 'main' ? 1 : 0) + (s.postIn ? 1 : 0)
 }
 function addFormDiffers(a: AddWork | null): boolean {
   if (!a) return false

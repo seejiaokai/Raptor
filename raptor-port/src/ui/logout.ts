@@ -33,7 +33,7 @@ export function setReloadSeam(fn: () => void): () => void { const prev = reloadP
    holds wait (Revision 2 item 4):
    (a) a CHANGED Input window is left exactly as today — not asked about here, and left out of the card (its own question at
        Logout, and the case of it beside another form, are not drawn: they wait for him). An UNCHANGED one is closed with no
-       question before the Tracker's question, so it never stands over it (F3 — a choice of this build, listed in its
+       question before the Tracker's question, so it never stands over it (F3 — READING D3413, a choice of this build, listed in its
        report for his look);
    (b) G1's card for every other counted form — a sign-out loses them all — hanging from the Logout pressed (drawn: round
        two's picture 02, on the top bar and in the ☰ menu). Keep editing: he stays signed in, nothing changed. Discard: on;

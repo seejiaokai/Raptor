@@ -866,8 +866,11 @@ sheets included; "Discard what you typed?" asks at the top bar's squadron menu (
 and the build passed under the lock at 07:30). G1-2b is now the bell alone; G1-3, G1-4 and G1-6's briefs are at
 revision 2, each with its fresh Fable check folded (`raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-*`).
 **Found, MISSING, for his look (G1-6's Fable check F2):** the schedule's own Input pop-up — the commonest form of all —
-asks nothing at its ✕, Escape or a tap outside, though D3364 has every form he fills ask with two boxes changed; to draw
-first, then build in G1-6. Three older silent drops the count found on the Leave War: [LW-SILENT-DROPS].
+asks nothing at its ✕, Escape or a tap outside, though D3364 has every form he fills ask with two boxes changed; drawn
+8 Dec 26 (`raptor-port/docs/mock/2026-12-08-g1-round3/` 09a, 09b), put to him as card 151; a job of its own once he
+answers, not G1-6's (its brief's revision 2). **G1-3's Logout part built** (red first, 8 Dec 26; report
+`raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-3-report.md`); its other presses wait for his yes to the
+round-three drawings. Three older silent drops the count found on the Leave War: [LW-SILENT-DROPS].
 
 **Chat 314 (8 Dec 26) — G1-1, the count, mostly built** (the KR plan §16.3's "Built so far"; `src/ui/msq-guard-count.test.tsx`
 red first): every form but the Leave War's sheets and the Tracker's "Edit details" reports its boxes; nothing on screen
