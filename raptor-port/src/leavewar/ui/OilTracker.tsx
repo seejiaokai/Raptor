@@ -424,7 +424,7 @@ export function OilTracker({ person, onClose, onGranted }: {
   // for whatever a click closes (the second Fable check's F5) — so it folds on the click, never the press that starts it:
   // a slide of the list folds nothing. That rule is his D2176's ("a slide of the list is not a click and closes nothing"), of
   // the award editor; carrying it to the credit bar is the builder's change (G1-6a, named in its report) — the builder's
-  // reading, not his words: whether the bar should fold on the press, as before, is his to say.
+  // reading, not his words (READING D2176): whether the bar should fold on the press, as before, is his to say.
   const hasSel = admin && sel.size > 0
 
   // A tap outside the open RANGE date picker folds it away, the same way the

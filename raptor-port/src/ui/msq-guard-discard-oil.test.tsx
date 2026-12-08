@@ -12,7 +12,7 @@
    ONE LISTENER, ONE QUESTION (the check's F5) for whatever that click would close; a click that closes the whole tracker
    (its ✕, the scrim, the shield) is the window's to ask, once, for its whole count. The bar now folds on the let-go, not the
    touch, so a slide of the list folds nothing (his D2176's rule, of the award editor, carried to the bar — the builder's
-   change and the builder's reading, named, not his words). */
+   change and the builder's reading, named, not his words — READING D2176). */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { DiscardCard } from './DiscardCard'

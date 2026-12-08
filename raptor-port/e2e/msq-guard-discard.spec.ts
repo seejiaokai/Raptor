@@ -528,9 +528,10 @@ test('G1-4 (e) on a desktop: Hex\'s row with two boxes, the top bar\'s Undo of h
   await expect(page.locator(CARD)).toHaveCount(0)
   await expect(page.locator('#accEdName')).toHaveCount(0)
   await expect(page.locator(HEXROW).first()).not.toContainText('hex.renamed')
-  /* today's fact, until his D3442 reading 10 is built (its picture first): the row's own grey note follows the step and
-     takes the place of its "Undid: …" bubble — the one line to change then */
-  await expect(page.locator('#toastEl')).toContainText('changed while it was open')
+  /* RE-POINTED (chat 325, after G1-5 part (d) built it): his D3442 reading 10 — after Discard at an Undo no second note;
+     the Undo's own "Undid: …" stands alone, never the row's "changed while it was open" */
+  await expect(page.locator('#toastEl')).toContainText('Undid:')
+  await expect(page.locator('#toastEl')).not.toContainText('changed while it was open')
 })
 
 test('G1-4 (e) on a desktop: the same at Redo — the rename undone with the row shut, then two boxes, Redo: the card 9px under Redo; Discard takes the step, the row closed', async ({ page }) => {

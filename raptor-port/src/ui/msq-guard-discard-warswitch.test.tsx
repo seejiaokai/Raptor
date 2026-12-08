@@ -9,7 +9,7 @@
    Two boxes: "Discard what you typed?" first; Keep editing — the panel as typed, the war unchanged, a bell line left unread;
    Discard — the war switched. One box: switched quietly, as today.
    NOT THIS ROUND — A NEW DRAG ACROSS OTHER DAYS (the second reads' Fable F2): his D642 says a new drag replaces what the
-   panel acts on, and whether that asks is his to decide. Today's behaviour is pinned at the foot, marked as the open question.
+   panel acts on, and whether that asks is his to decide (READING D642). Today's behaviour is pinned at the foot, marked as the open question.
 
    Through the real Leave War page (the app, Hunter — 142's admin, whose 142 holds two wars: JAN – DEC 26, y2026, on screen,
    and JAN – DEC 27, y2027), never a hand-made grid. */
@@ -179,7 +179,7 @@ describe('G1-fix2 item 7 — a clash line of the other war (the coordinator\'s r
 
 /* THE OPEN QUESTION, PINNED AS TODAY (NOT THIS ROUND — Fable F2; his D642: "a new drag replaces what the panel is acting on").
    What a drag across other days does today to "Selected days" with two boxes typed: no card; the panel is rebuilt for the new
-   block, the half-day pick and the remarks gone. Whether this should ask is his to decide; when he rules, this pin turns. */
+   block, the half-day pick and the remarks gone. Whether this should ask is his to decide (READING D642); when he rules, this pin turns. */
 describe('G1-fix2 item 7 — OPEN QUESTION, pinned as today: a new drag across other days over two typed boxes', () => {
   it('today: no card; the panel now for the new days, AM and the remarks gone', async () => {
     await typedPanel()
