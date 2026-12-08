@@ -2892,6 +2892,20 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Principle:** An open question to a careful reader always yields another corner; convergence comes from narrowing the question to the fixes asked for, and a brief's exclusions only count if the file was checked before the readers start.
 
 
+### Observation 1274: Restating old ruling chains page by page has a clear, repeatable shape
+
+**Status:** OPEN
+**Date:** 2026-12-09
+**Session context:** Chat 328, the one-page trial of [RULES-CHAINS-RESTATE] on the Tracker page (his D3448); 1273 was the highest number on any branch, so this note takes 1274.
+**Skill:** New skill candidate: rules-chain-restate
+**Type:** internal
+**Phase/Area:** the whole job — listing chains, writing, reading, applying
+
+**Issue:** The trial ran in seven steps that will repeat for about 27 more batches: a script lists the page's own chains (a cited ruling of the page's area whose full row carries a later NARROWED/ANSWERED mark); a fresh Fable helper decides each chain A/B/C and writes the rule sentences and page lines to a file; a host script applies them as exact replacements (each must match once); `backlog-archive.mjs --rulings` moves the marked rows; Astra and a fresh Opus read a folder of before/after/diff blind; Fable fixes; both re-read the fixes only. Two traps met: the backlog's line tripwire (results belong in the trial folder, a one-line pointer in the item) and the shell's script guard on an inline script holding a backslash.
+**Suggested improvement:** If he says go for the remaining pages, write the steps as a short skill (or a section of the rules-diet guide), with the two scripts (`list-chains.mjs.txt`, `apply-batch1.mjs.txt` in `raptor-port/docs/superpowers/briefs/2026-12-09-chains-trial-tracker/`) made proper scripts, the reader brief as a template, and the three kinds of chain to leave alone (a later ruling on another page; a row keeping an unconfirmed reading; a ruling held whole by a test).
+**Principle:** When a records job will be run dozens of times, the trial run's own briefs and scripts are the skill — save them as you go, so the next batch starts from them rather than from the ruling's prose.
+**Reference file:** raptor-port/docs/superpowers/briefs/2026-12-09-chains-trial-tracker/results.md
+
 ### Observation 1275: Rewriting a ruling's sentence does not carry its plain-text requirements — copy them first
 
 **Status:** OPEN

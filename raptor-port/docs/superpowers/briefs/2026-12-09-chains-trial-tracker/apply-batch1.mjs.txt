@@ -1,0 +1,81 @@
+// Apply batch 1 of the Tracker chains trial: exact replacements, each must match once.
+import fs from 'fs';
+const root = process.argv[2];
+const F = (p) => root + '/' + p;
+const edits = [];
+const E = (file, a, b) => edits.push({ file, a, b });
+const full = '.claude/decisions-full/tracker.md';
+const page = '.claude/rules/decisions/tracker.md';
+const BG = (old) => ` It restates ${old} in full (his D3244, by the trial of [RULES-CHAINS-RESTATE], chat 328, 9 Dec 26), so ${old} leaves for the archive; the rule sentence written by a fresh Fable helper (D3450).`;
+
+// ---- full rows: the rewritten rule sentences (Fable's words), the old sentence kept in the row as background
+// D1005 (takes in D1003)
+E(full,
+  '**Every Tracker student is a man on the roster, so his down days always come from the Inputs: the typed "No. of Down Days" box goes for every student. ',
+  '**Every Tracker student is a man on the roster, so his down days always come from the Inputs — his medical days since his course start, a date entered for each student when he is added, a half-day medical counting as half a day — and the typed "No. of Down Days" box goes for every student. ');
+E(full,
+  '(2) "can\'t be a typed student" answers D1003\'s open point: no student keeps a typed box. |',
+  '(2) "can\'t be a typed student" answers D1003\'s open point: no student keeps a typed box.' + BG('D1003') + ' Its first rule sentence until then: "Every Tracker student is a man on the roster, so his down days always come from the Inputs: the typed "No. of Down Days" box goes for every student." |');
+// D566 (takes in D560, D564)
+E(full,
+  '**The owner accepts the shown tapered-wing picture and authorizes using that shape for the flight symbol.**',
+  '**The Tracker\'s flight symbol is the tapered wing, so the label reads clearly: sloping leading edges, a curved lower wing, the nose and tail as they were, a clear blue backing behind the label, the blocky wide wing rejected; ball and ring size, palette, his fonts, charts and details, and how a ball is marked and tapped stay unless he changes them.** **The private pictures behind the symbol, his first photo and close-up included, stay outside the repository; no student name, mark or date is copied from them.**' + BG('D560 and D564').replace('so D560 and D564 leaves', 'so D560 and D564 leave').replace('the rule sentence written', 'the rule sentences written') + ' Its rule sentence until then: "The owner accepts the shown tapered-wing picture and authorizes using that shape for the flight symbol."');
+// D1935 (takes in D1790, D1791)
+E(full,
+  '**At the chart\'s end the Tracker\'s marking window stands above the event, as built, not below it; and Find\'s ✕ on any window up to 1050 wide, a narrow desktop too, empties the box and puts Find away, as built — both kept, D1790\'s and D1791\'s rows marked.**',
+  '**When the Tracker\'s marking window would not fit below the event tapped, the chart slides the event up under the tabs with its own smooth scroll, only as far as needed, staying there after Close, and the window opens whole below it, phone and desktop, save on a screen too short; at the chart\'s end it stands above the event, not below, as built.** **Wherever the Tracker\'s Find is the strip — a phone, and any window up to 1050 wide, a narrow desktop too — its ✕ empties the box and puts Find away, the keyboard down, the tabs back, as Escape does, its hover words "Clear the search and close Find"; a pick from the list puts Find away on purpose; wider than that nothing changes; all kept as built.**' + BG('D1790 and D1791').replace('so D1790 and D1791 leaves', 'so D1790 and D1791 leave').replace('the rule sentence written', 'the rule sentences written') + ' D1861 (a screen too short) stays live beside it. Its rule sentence until then: "At the chart\'s end the Tracker\'s marking window stands above the event, as built, not below it; and Find\'s ✕ on any window up to 1050 wide, a narrow desktop too, empties the box and puts Find away, as built — both kept, D1790\'s and D1791\'s rows marked."');
+E(full,
+  '| `.claude/rules/decisions/tracker.md` (§The marking window, §Find); D1790\'s and D1791\'s full rows marked NARROWED;',
+  '| `.claude/rules/decisions/tracker.md` (§Marking, §Bar and Find); D1790 and D1791 restated here and archived (9 Dec 26; they were marked NARROWED by it before);');
+// D1014 (takes in D121)
+E(full,
+  '**The Tracker\'s flex settings — its figures and its on / off switch (D1006) — open from a settings icon in the Tracker\'s top bar, and only an admin can change them.** It narrows D121 (in the Tracker a member can do everything an admin can) for the flex settings alone.',
+  '**In the Tracker a member can do everything an admin can, the File menu\'s Import and Export too, the Export warning kept, except change the flex settings: its figures and its on / off switch (D1006) open from a settings icon in the Tracker\'s top bar and only an admin can change them; the app\'s other roles are untouched.** It narrowed D121 (in the Tracker a member can do everything an admin can) for the flex settings alone.' + BG('D121') + ' Its rule sentence until then: "The Tracker\'s flex settings — its figures and its on / off switch (D1006) — open from a settings icon in the Tracker\'s top bar, and only an admin can change them."');
+// D1171 (takes in D1170)
+E(full,
+  '**Where a narrow desktop wraps the Tracker\'s bar onto two lines, the bar may be 2 taller than before, as built; its lines are not moved closer to hold the old height.** Narrows D1170\'s',
+  '**Every control on the Tracker\'s bar is as tall as its dropdowns, 30 on a desktop, 26 on a phone, and nothing moves; the bar grows no taller, except where a narrow desktop (about 1051–1200 wide) wraps it onto two lines: there it may be 2 taller (87 to 89), as built, its lines not moved closer to hold the old height.**' + BG('D1170') + ' Its rule sentence until then: "Where a narrow desktop wraps the Tracker\'s bar onto two lines, the bar may be 2 taller than before, as built; its lines are not moved closer to hold the old height." It narrowed D1170\'s');
+// D1861: its plain "Narrows D1790" now points at an archived row
+E(full,
+  'Narrows D1790, whose window "opens whole below" the event: on such a screen it cannot.',
+  'Narrows D1790, whose window "opens whole below" the event: on such a screen it cannot (D1790 restated in full by D1935 and archived, 9 Dec 26; D1935 now says "save on a screen too short").');
+
+// ---- the old rows: marked replaced (the cell right after the date)
+const mark = (d, by, date) => E(full, `| ${d} | ${date} | `, `| ${d} | ${date} | **REPLACED BY ${by} (9 Dec 26).** `);
+mark('D1003', 'D1005', '18 Oct 26');
+mark('D560', 'D566', '4 Oct 26');
+mark('D564', 'D566', '4 Oct 26');
+mark('D1790', 'D1935', '8 Nov 26');
+mark('D1791', 'D1935', '8 Nov 26');
+mark('D121', 'D1014', '23 Sep 26');
+mark('D1170', 'D1171', '21 Oct 26');
+
+// ---- the page lines (Fable's words)
+E(page, '[D1003, D1004, D1005, D1018, D1931]', '[D1005, D1931, D1018]');
+E(page, '- The flight balls\' labels are made clearer, the reading goal kept; that alone approved no shape, size or palette; the blocky wide wing was rejected [D560, D564].\n', '');
+E(page, '- The flight symbol is the tapered wing: sloping leading edges, a curved lower wing, the nose and tail as they were, a clear blue backing behind the label [D566].',
+  '- The flight symbol is the tapered wing, so the label reads clearly: sloping leading edges, a curved lower wing, the nose and tail as they were, a clear blue backing behind the label; the blocky wide wing stays rejected [D566].');
+E(page, 'stay unless he changes them [D566, D564].', 'stay unless he changes them [D566].');
+E(page, 'no student name, mark or date is copied from them [D560, D564, D566].', 'no student name, mark or date is copied from them [D566].');
+E(page, 'the slide coming only as the window opens [D1790, D1861, D1935, D1290, D984].', 'the slide coming only as the window opens [D1935, D1861, D1290, D984].');
+E(page, '- An event too near the chart\'s end to slide falls back to the page\'s option B: nothing moves, the window stands above the event — kept, his word [D1790, D1861, D1935].',
+  '- For an event too near the chart\'s end to slide, nothing moves and the window stands above the event, not below — kept as built, his word [D1935].');
+E(page, 'the window shows once the chart rests [D1790, D1861, D1935].', 'the window shows once the chart rests [D1935, D1861].');
+E(page, 'puts Find away on purpose [D1900, D1791, D1935, D1127].', 'puts Find away on purpose [D1900, D1935, D1127].');
+E(page, 'going back to the magnifier [D1791, D1935].', 'going back to the magnifier [D1935].');
+E(page, 'the app\'s other roles are untouched [D121, D1014].', 'the app\'s other roles are untouched [D1014].');
+E(page, '[D1170, D1171, D487, D1018]', '[D1171, D487, D1018]');
+// the design page's list of the Tracker's rulings: a citation only
+E('.claude/rules/decisions/design.md', 'D1860, D1791, D1935, D1900', 'D1860, D1935, D1900');
+
+const cache = {};
+let bad = 0;
+for (const { file, a, b } of edits) {
+  const s = cache[file] ?? fs.readFileSync(F(file), 'utf8');
+  const n = s.split(a).length - 1;
+  if (n !== 1) { console.log(`MATCH ${n}x in ${file}: ${a.slice(0, 90)}`); bad++; continue; }
+  cache[file] = s.replace(a, () => b);
+}
+if (bad) { console.log(`${bad} edits failed — nothing written`); process.exit(1); }
+for (const [file, s] of Object.entries(cache)) fs.writeFileSync(F(file), s);
+console.log(`applied ${edits.length} edits to ${Object.keys(cache).length} files`);
