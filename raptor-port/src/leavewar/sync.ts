@@ -1834,7 +1834,9 @@ export function openWarAt(iso: string, personId?: string | null, first?: () => v
     raptorNotify()
   }
   const to = warHolding(rawState().wars, iso)
-  askWarSwitch(!!to && to.period.id !== rawState().currentId, null, enter, pass)
+  /* (`!there` — tapped from another page, the forms that page change loses are named on the same card: one press, one
+     question — G1-fix3 item 3, the third reads' Fable F1 and Opus F2) */
+  askWarSwitch(!!to && to.period.id !== rawState().currentId, null, enter, pass, !there)
   raptorNotify()
 }
 

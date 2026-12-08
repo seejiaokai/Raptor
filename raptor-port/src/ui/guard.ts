@@ -694,6 +694,9 @@ export const doorCloses = (row: GuardRow): boolean => row.counts !== 'no'
    Logout's (every form), a page change's (`form.page`), or the rows named */
 const losesOf = (which: Exclude<DiscardWhich, DiscardStep>): ((row: GuardRow) => boolean) =>
   which === 'all' ? doorCloses : which === 'signout' ? () => true : which === 'page' ? row => !!row.form?.page : row => which.includes(row.id)
+/** the rows a page change loses (`form.page` — the page door's own 'page'), as ids: a press that asks for more than the page
+ *  change asks about them in its one card (G1-fix3 item 3 — leavewar/ui/sheetask.ts askWarSwitch's `alsoPage`) */
+export const pageLostIds = (): string[] => GUARD_ROWS.filter(r => !!r.form?.page).map(r => r.id)
 const isStep = (w: DiscardWhich): w is DiscardStep => typeof w === 'object' && !Array.isArray(w)
 /* WHAT AN UNDO'S OR REDO'S STEP CLOSES WHERE IT STANDS (G1-4 — his D3413 137 A: "where the form stays open, nothing is asked";
    the G1-4 brief's first Fable check, F1's table, and the second's F5): each form by what closes it today, never by "the step

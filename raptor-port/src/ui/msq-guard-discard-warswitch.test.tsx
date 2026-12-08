@@ -28,7 +28,9 @@ import { getState as lwState } from '../leavewar/state/store'
 import { isUnread } from '../state/noticeseen'
 import type { Notice } from '../state/notices'
 import { discardStanding } from './discard'
-import { $, tid, app, press, settle, guardTeardown, goLeaveWar } from '../test-support/msq-guard-testkit'
+import { $, tid, app, press, settle, guardTeardown, goLeaveWar, openAddForm, typeIn, doing } from '../test-support/msq-guard-testkit'
+import { CURPAGE, setPage, setInpView, setInpMode } from '../state/view'
+import { inputsLookahead } from './InputsPage'
 import { line, tapLine } from '../test-support/msq-guard-drops-kit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -179,6 +181,94 @@ describe('G1-fix2 item 7 — a clash line of the other war (the coordinator\'s r
     await press(go, 'the clash line')
     await press(tid('discard-stay'), 'Keep editing')
     expect([card(), war(), remarks()?.value]).toEqual([null, 'y2026', 'Family trip'])
+  })
+})
+
+/* G1-FIX3 ITEM 3 — ONE PRESS, ONE QUESTION AT A WAR SWITCH FROM ANOTHER PAGE (the third reads' Fable F1, Opus F2; his D3436
+   "one press, one question", D3413 144 A, D3349): "Selected days" is kept across a page change (D3442 reading 8), so a bell
+   line about the other war, tapped from Admin with "Add a person" typed (or from Inputs with "Default window" changed), asked
+   twice — the war switch's card for the panel, then the page door's for the page's form — and the first Discard had closed the
+   panel before the second card was answered Keep editing. Now one card names both; Keep editing keeps both, the line unread;
+   Discard closes both, the other war on screen. Proofs: reads3/fable-scratch/fable-proof-twocards.test.tsx and
+   reads3/opus-scratch/proof-warswitch-twocards.test.tsx, taken in. */
+describe('G1-fix3 item 3 — a bell line about the other war, tapped from another page: one card for the panel and the page\'s form', () => {
+  /** the panel typed on the Leave War, then Admin with "Add a person" at two boxes (no card on the way: reading 8) */
+  async function panelAndAddForm() {
+    await typedPanel()
+    await openAddForm()
+    await typeIn('#accAddCs', 'Bandit')
+    await typeIn('#accAddIni', 'BK')
+    expect(card(), 'the premise: going to Admin asked nothing (reading 8)').toBeNull()
+    expect(CURPAGE, 'the premise: on Admin').toBe('admin')
+    expect(remarks()?.value, 'the premise: the panel kept across the page change').toBe('Family trip')
+  }
+  const addCs = () => ($('#accAddCs') as HTMLInputElement | null)?.value ?? null
+  it('from Admin: one card, naming "Selected days" and "Add a person"; nothing closed while it stands', async () => {
+    await panelAndAddForm()
+    const n = otherWarLine()
+    await tapLine(n)
+    expect(card(), 'it asks').not.toBeNull()
+    expect(cardSub(), 'both forms on the one card, in the order every card names them (ui/guard.ts GUARD_ORDER)').toBe('Selected days · Add a person')
+    expect([CURPAGE, war(), remarks()?.value, addCs(), isUnread(n)]).toEqual(['admin', 'y2026', 'Family trip', 'Bandit', true])
+  })
+  it('from Admin, Keep editing: no second card; still Admin and JAN – DEC 26, both forms as typed, the line unread', async () => {
+    await panelAndAddForm()
+    const n = otherWarLine()
+    await tapLine(n)
+    await press(tid('discard-stay'), 'Keep editing')
+    await settle()
+    expect(card(), 'one press, one question').toBeNull()
+    expect([CURPAGE, war(), remarks()?.value, addCs(), isUnread(n)]).toEqual(['admin', 'y2026', 'Family trip', 'Bandit', true])
+  })
+  it('from Admin, Discard: no second card; the Leave War on JAN – DEC 27, both forms gone, the line read', async () => {
+    await panelAndAddForm()
+    const n = otherWarLine()
+    await tapLine(n)
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect(card(), 'one press, one question').toBeNull()
+    expect([CURPAGE, war(), panel(), isUnread(n)]).toEqual(['leavewar', 'y2027', null, false])
+    expect(addCs(), '"Add a person" closed').toBeNull()
+  })
+  it('from Inputs with "Default window" changed: one card naming both; Keep editing keeps both, the line unread', async () => {
+    await typedPanel()
+    await doing(() => { setPage('inputs'); setInpView('table'); setInpMode('member') })
+    expect(CURPAGE).toBe('inputs')
+    await press($('#inRangeBtn'), 'the dates button')
+    await press($('#inRangeEdit'), '"Default window"')
+    const la = inputsLookahead()
+    await act(async () => { fireEvent.change($('#inLookWeeks')!, { target: { value: String(la.weeks + 3) } }) })
+    await act(async () => { fireEvent.click($('#inLookSun')!) })
+    await settle()
+    const n = otherWarLine()
+    await tapLine(n)
+    expect(cardSub(), 'both forms on the one card').toMatch(/Default window/)
+    expect(cardSub()).toMatch(/Selected days/)
+    await press(tid('discard-stay'), 'Keep editing')
+    await settle()
+    expect(card(), 'one press, one question').toBeNull()
+    expect([CURPAGE, war(), remarks()?.value, !!$('#inLookWeeks'), isUnread(n)]).toEqual(['inputs', 'y2026', 'Family trip', true, true])
+  })
+  it('PIN — only the page\'s form at two boxes (the panel at one): one card naming "Add a person"; Discard — JAN – DEC 27, the panel gone as one box always went', async () => {
+    await typedPanel(false)
+    await openAddForm()
+    await typeIn('#accAddCs', 'Bandit')
+    await typeIn('#accAddIni', 'BK')
+    const n = otherWarLine()
+    await tapLine(n)
+    expect(cardSub()).toBe('Add a person')
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect([card(), CURPAGE, war(), panel(), addCs()]).toEqual([null, 'leavewar', 'y2027', null, null])
+  })
+  it('PIN — a line in the war already on screen, from Admin: the page door asks alone, "Add a person"; Keep editing keeps both', async () => {
+    await panelAndAddForm()
+    const n = line(PID.hunter, 'u142', { k: 'lw', c: 'LL', a: '2026-08-03', b: '2026-08-03', d: 'approved' }, { name: 'Your leave', day: '2026-08-03' })
+    await tapLine(n)
+    expect(cardSub()).toBe('Add a person')
+    await press(tid('discard-stay'), 'Keep editing')
+    await settle()
+    expect([card(), CURPAGE, war(), remarks()?.value, addCs()]).toEqual([null, 'admin', 'y2026', 'Family trip', 'Bandit'])
   })
 })
 

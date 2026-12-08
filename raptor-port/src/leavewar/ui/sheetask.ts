@@ -9,7 +9,7 @@
 import { flushSync } from 'react-dom'
 import { askDiscard } from '../../ui/discard'
 import { sheetFormName } from '../../ui/discard-names'
-import { guardRow, countAsks, closeAsADoor, closeNamedForm } from '../../ui/guard'
+import { guardRow, countAsks, closeAsADoor, closeNamedForm, pageLostIds } from '../../ui/guard'
 import { askDiscardAt, type FormCount, type GuardOpts } from '../../state/guard'
 
 /** a Leave War window's count asks (two boxes, or a file picked — the guard's own threshold for its `lwsheet` row) */
@@ -41,12 +41,19 @@ export function askSheet(panel: HTMLElement, at: HTMLElement | null, count?: For
    first where a Leave War window would lose two boxes. `differs` — whether the press changes the war on screen; none, it
    goes at once. Keep editing: nothing (`go` never runs — a bell line stays unread). Discard: the Leave War windows closed
    as a door closes them, then `go`, its press carrying his answer (`pass.discard`). Fewer boxes: it goes, as before */
-export function askWarSwitch(differs: boolean, at: HTMLElement | null, go: (pass: GuardOpts) => void, pass: GuardOpts = {}): void {
-  const a = differs ? askDiscardAt(pass, ['lwsheet'], at ?? undefined) : null
+/* ONE PRESS, ONE QUESTION (G1-fix3 item 3 — the third reads' Fable F1, Opus F2; his D3436 "one press, one question", D3413
+   144 A): `alsoPage` — the press changes the page too (a bell line pressed from another page, sync.ts openWarAt). The forms
+   that page change loses are named on this same card beside the Leave War windows, so the page door, finding them in his
+   answer (`a.named`, carried), asks nothing more and its closing closes them. Asked separately, the first card's Discard had
+   already closed "Selected days" when the page door's second card was answered Keep editing — the press never made, the
+   panel gone. Keep editing: nothing closed, nothing moved. The Leave War windows are closed here only where the card named
+   them; a page's form alone at risk leaves them to the war switch, as one box always was */
+export function askWarSwitch(differs: boolean, at: HTMLElement | null, go: (pass: GuardOpts) => void, pass: GuardOpts = {}, alsoPage = false): void {
+  const a = differs ? askDiscardAt(pass, alsoPage ? ['lwsheet', ...pageLostIds()] : ['lwsheet'], at ?? undefined) : null
   if (!a) { go(pass); return }
   void a.go.then(ok => {
     if (!ok) return
-    closeAsADoor(() => closeNamedForm('lwsheet'))
+    if (a.named.includes('lwsheet')) closeAsADoor(() => closeNamedForm('lwsheet'))
     go({ ...pass, discard: [...(pass.discard ?? []), ...a.named] })
   })
 }
