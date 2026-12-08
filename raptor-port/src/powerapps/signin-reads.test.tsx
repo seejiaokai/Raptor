@@ -79,6 +79,58 @@ describe('the gate’s fallback page has a working way forward (Opus F1, Fable F
       expect(reloads).toBe(1)
     } finally { watchSaves(null) }
   })
+  /* Astra's read of T2, 9 Dec 26, finding 3 — the fallback page from every state it can stand for, and the three things
+     its Retry must never replace */
+  it('nothing asked yet and nobody signed in: the page’s Retry still has a way forward (a fresh page)', async () => {
+    let reloads = 0
+    setPaReloadSeam(() => { reloads++ })
+    setAskSeam(() => { asks++; return new Promise(() => {}) })
+    expect(paState()).toBe('idle')
+    const h = document.createElement('div'); document.body.appendChild(h)
+    const r = createRoot(h)
+    await act(async () => { r.render(<PaGate />) })
+    const b = h.querySelector('#paRetry') as HTMLButtonElement
+    expect(b.disabled).toBe(false)
+    await act(async () => { b.click() })
+    expect(reloads + asks, 'the press did something: a fresh page, or a new ask').toBe(1)
+    await act(async () => { r.unmount() }); h.remove()
+  })
+  it('a session in use is never replaced: Retry neither reloads the page nor asks Microsoft again', async () => {
+    let reloads = 0
+    setPaReloadSeam(() => { reloads++ })
+    await signInAs(ADMIN)
+    const before = auth.SESSION
+    expect(before).toMatchObject({ user: 'acad' })
+    asks = 0
+    retryPaSignIn()
+    expect(reloads, 'no fresh page under a person who is signed in').toBe(0)
+    expect(asks).toBe(0)
+    expect(paState()).toBe('in')
+    expect(auth.SESSION).toBe(before)
+  })
+  it('"not on the list" is never replaced: Retry does nothing there', async () => {
+    let reloads = 0
+    setPaReloadSeam(() => { reloads++ })
+    await signInAs('00000000-0000-4000-8000-000000000009')
+    expect(paState()).toBe('refused')
+    asks = 0
+    retryPaSignIn()
+    expect([reloads, asks, paState(), auth.SESSION]).toEqual([0, 0, 'refused', null])
+  })
+  it('an attempt already waiting is never replaced: Retry starts no second one, and its own answer still gets in', async () => {
+    let reloads = 0
+    setPaReloadSeam(() => { reloads++ })
+    let answerNow: (a: unknown) => void = () => {}
+    setAskSeam(() => { asks++; return new Promise(res => { answerNow = res }) })
+    primePaAnswer()
+    const done = startPaSignIn()
+    expect(paState()).toBe('waiting')
+    retryPaSignIn()
+    expect([reloads, asks, paState()]).toEqual([0, 1, 'waiting'])
+    answerNow({ user: { tenantId: T, objectId: ADMIN } })
+    await done
+    expect(auth.SESSION).toMatchObject({ user: 'acad' })
+  })
 })
 
 describe('contract (b) holds after sign-in too: an account relinked to another person is never his session (Fable F2)', () => {

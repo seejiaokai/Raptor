@@ -62,8 +62,13 @@ One module-level record, never React state (StrictMode runs effects twice; the m
   `state = 'waiting'`, starts the 10 s clock **now** — from the moment the app is otherwise ready, so a slow boot never
   eats the person's ten seconds — and attaches to the primed promise. It resolves when the state first leaves
   `'waiting'`; it never rejects. `boot()` awaits it before `createRoot(...).render(...)`.
-- `retryPaSignIn()` — only from `'noanswer'`: `attempt += 1`, `state = 'waiting'`, a fresh 10 s clock, a **new**
-  `getContext()` call, `notify()`.
+- `retryPaSignIn()` — from `'noanswer'`: `attempt += 1`, `state = 'waiting'`, a fresh 10 s clock, a **new**
+  `getContext()` call, `notify()`. From `'idle'`, or `'in'` with no session (the fallback page below, standing for a
+  session lost by a route nobody foresaw): it reloads the page, which asks Microsoft from the start — the library keeps
+  its first answer for the life of the page, so asking again there would change nothing — and never while a save still
+  waits. With a session in use, from `'refused'`, or while an attempt is already `'waiting'`, it does nothing: none of
+  the three is ever replaced. *(Corrected 9 Dec 26, as built: this line read "only from `'noanswer'`", which left the
+  fallback page's Retry with nothing to do — T2's code reads, 7 Dec 26, and Astra's read, 9 Dec 26, finding 3.)*
 - Every answer, rejection and clock is tagged with the attempt it belongs to. The one guard, first line of each
   handler: **`if (tag !== attempt || state !== 'waiting') return`** — so an answer that lands after either page, after
   the session is made, or for an attempt a Retry has replaced, does nothing at all (contract (d)).

@@ -29,6 +29,7 @@ import { digestHex, identityKey, matchTrial } from './identity'
 import { accountById, sessionFor, type SignIn } from '../state/accounts'
 import { PEOPLE } from '../engine/people'
 import { resetSession, notify } from '../state/store'
+import { SESSION } from '../state/auth'
 import { setPage } from '../state/view'
 import { takeReopen } from '../ui/pagedownload'
 import { saveWaiting } from '../storage/savewait'
@@ -144,6 +145,9 @@ function attach(p: Promise<unknown>, tag: number): void {
 
 /** After the app's data has booted: wait for the answer. Resolves once the state leaves 'waiting'; never rejects. */
 export function startPaSignIn(): Promise<void> {
+  /* a second caller while the answer is still awaited waits for the same outcome — answered at once it could go on to
+     the first paint before it (Astra's read of T2, 9 Dec 26, finding 2); once the outcome is known, at once */
+  if (state === 'waiting') return new Promise<void>(res => { settled.push(res) })
   if (state !== 'idle') return Promise.resolve()
   attempt = 1
   state = 'waiting'
@@ -165,6 +169,9 @@ export function retryPaSignIn(): void {
      way forward is a fresh page, which asks Microsoft from the start (T2's code read, 7 Dec 26: Opus F1, Fable F1) */
   /* never over a save still waiting — the app never reloads then (storage/savewait.ts; ui/pageload.tsx, ui/logout.ts
      the same): the press does nothing until the "Not saved" band's own Retry has landed it (the fix read, 7 Dec 26: F1) */
+  /* and never under a session in use: the page is drawn only with nobody signed in, and a press that reached here any
+     other way must not take the app from a person working in it (Astra's read of T2, 9 Dec 26, finding 3) */
+  if (SESSION) return
   if (state === 'in' || state === 'idle') { if (!saveWaiting()) reloadPage(); return }
   if (state !== 'noanswer') return
   attempt += 1

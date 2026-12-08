@@ -252,11 +252,12 @@ describe('(d) two pages, late and stale answers', () => {
     const calls = player(); primePaAnswer(); void startPaSignIn()
     calls[0].resolve(answer(T, ADMIN)); await flush()
     vi.mocked(store.resetSession).mockClear()
-    /* signed in, so Retry would reload a fresh page (the fallback's way forward) — counted by its seam, never asking again */
+    /* signed in, so Retry does nothing at all — no fresh page, no new ask (Astra's read of T2, 9 Dec 26, finding 3) */
     let reloads = 0
     setPaReloadSeam(() => { reloads++ })
     retryPaSignIn()
-    expect(reloads).toBe(1)
+    expect(reloads).toBe(0)
+    expect(calls).toHaveLength(1)
     calls[0].resolve(answer(T, MEMBER)); await flush()
     expect(vi.mocked(store.resetSession)).not.toHaveBeenCalled()
     expect(auth.SESSION).toMatchObject({ user: 'acad' })
@@ -274,6 +275,36 @@ describe('(d) two pages, late and stale answers', () => {
       await run(calls); await flush()
       await expect(p).resolves.toBeUndefined()
     }
+  })
+  /* Astra's read of T2, 9 Dec 26, finding 2: a second caller while the first still waits was answered at once, so it
+     could have gone on to the first paint before the outcome */
+  it('a second startPaSignIn while the first still waits settles with it, on every outcome — one ask, at most one session', async () => {
+    const outcomes: [string, (c: any[]) => Promise<void>, string, number][] = [
+      ['a good answer', async c => { c[0].resolve(answer(T, ADMIN)) }, 'in', 1],
+      ['a refusal', async c => { c[0].resolve(answer(T, OTHER)) }, 'refused', 0],
+      ['a rejection', async c => { c[0].reject(new Error('x')) }, 'noanswer', 0],
+      ['the clock', async () => { await vi.advanceTimersByTimeAsync(PA_ANSWER_MAX_MS) }, 'noanswer', 0],
+    ]
+    for (const [what, run, end, sessions] of outcomes) {
+      resetPaSignInForTests(); setTrialDigestsSeam(() => DIGESTS); store.resetSession(null)
+      vi.mocked(store.resetSession).mockClear()
+      const calls = player(); primePaAnswer()
+      const seen: string[] = []
+      void startPaSignIn().then(() => { seen.push('first:' + paState()) })
+      void startPaSignIn().then(() => { seen.push('second:' + paState()) })
+      await flush()
+      expect(paState(), what).toBe('waiting')
+      expect(seen, `${what}: neither caller is answered while Microsoft is still awaited`).toEqual([])
+      await run(calls); await flush()
+      expect(seen, what).toEqual(['first:' + end, 'second:' + end])
+      expect(calls, `${what}: Microsoft asked once`).toHaveLength(1)
+      expect(vi.mocked(store.resetSession), what).toHaveBeenCalledTimes(sessions)
+    }
+  })
+  it('a startPaSignIn once the outcome is known is answered at once', async () => {
+    await signInWith(answer(T, ADMIN))
+    await expect(startPaSignIn()).resolves.toBeUndefined()
+    expect(paState()).toBe('in')
   })
 })
 

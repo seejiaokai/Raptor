@@ -19,7 +19,6 @@ import { installDotRing } from './ui/dotring'
 import { installKbScroll } from './ui/kbscroll'
 import { installNoPageZoom } from './ui/nopagezoom'
 import { dismissBootClaw } from './ui/bootclaw'
-import { loadPowerAppsApp } from './powerapps/sdk'
 import { installRefusalCount } from './powerapps/refusals'
 
 /* the loading claw (index.html, D1605) goes once the app's first screen has painted under it — an effect runs after
@@ -34,17 +33,18 @@ function BootClawGone(): null {
    ever reaches, with its first admin), from the build's own settings. Everything the boot does with them is
    src/boot.ts, in the order it always ran; then the page's own wiring, the probe bridge and the render. */
 async function boot(): Promise<void> {
-  /* THE POWER APPS BUILD STARTS FETCHING MICROSOFT'S LIBRARY AT ONCE ([M365-HOSTING-TRIAL], the plan's T1), so the
-     player's sign-in answer (T2) never waits on the download; in every other build this line is dropped whole, the
-     library with it (powerapps/sdk.ts) */
-  if (import.meta.env.MODE === 'powerapps') void loadPowerAppsApp()
-  /* and counts whatever the player's content rules refuse, by kind, for the trial walk (powerapps/refusals.ts) — before
-     anything else is fetched, so a refusal of the sign-in's own file is counted too (T2's code read, 7 Dec 26: Fable F5) */
+  /* THE POWER APPS BUILD ([M365-HOSTING-TRIAL]) counts whatever the player's content rules refuse, by kind, for the
+     trial walk (powerapps/refusals.ts) — before anything else is fetched, so a refusal of the sign-in's own file, or of
+     Microsoft's library, is counted too (T2's code read, 7 Dec 26: Fable F5); in every other build these lines are
+     dropped whole */
   if (import.meta.env.MODE === 'powerapps') installRefusalCount()
-  /* (T2: and asks it at once who is signed in, so the answer is on its way while storage boots — powerapps/signin.ts,
-     reached through paboot.ts by a dynamic import, so no other build carries it. Not awaited here: the storage boot goes
-     on while the file comes, and the wait below holds the first paint (T2's code read, 7 Dec 26: Opus F3, Astra A1).
-     A failed download rejects there and ends the boot on its failure page, with Retry, as any start-up file's does.) */
+  /* (T2: and asks the player at once who is signed in, so the answer is on its way while storage boots —
+     powerapps/signin.ts, reached through paboot.ts by a dynamic import, so no other build carries it. That one ask
+     fetches Microsoft's library (powerapps/sdk.ts) and catches its failure, which shows the sign-in's Retry page; the
+     library is fetched nowhere else at start-up — a second fetch here once left its failure caught by nothing (Astra's
+     read of T2, 9 Dec 26, finding 4). Not awaited here: the storage boot goes on while the file comes, and the wait
+     below holds the first paint (T2's code read, 7 Dec 26: Opus F3, Astra A1). A failed download of the sign-in's own
+     file rejects there and ends the boot on its failure page, with Retry, as any start-up file's does.) */
   const paBoot = import.meta.env.MODE === 'powerapps'
     ? import('./powerapps/paboot').then(m => { m.primePaAnswer(); return m })
     : null
