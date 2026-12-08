@@ -655,7 +655,8 @@ export function Sheet({
          would ask again and the card jump to the ✕. The card answers it (Keep editing) */
       if (document.querySelector('.askcard')) return
       e.stopPropagation()
-      /* Escape asks as the ✕ does, the card from the ✕ (his D3413 140 A; card 154 part 1) — and leaves no box first: Escape
+      /* Escape asks as the ✕ does (his D3413 140 A), the card from the ✕ — where it hangs is D1626's row reading of a key that
+         presses no control, not his own words (told to him on card 154 part 1) — and leaves no box first: Escape
          abandons (the first check's F1) */
       leaveRef.current('esc', null)
     }

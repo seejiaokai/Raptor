@@ -11,7 +11,8 @@
    right corner, where a ✕ would be. Card 154 part 1: "After Discard the tap does what it would have done: that award opens".
    ONE LISTENER, ONE QUESTION (the check's F5) for whatever that click would close; a click that closes the whole tracker
    (its ✕, the scrim, the shield) is the window's to ask, once, for its whole count. The bar now folds on the let-go, not the
-   touch, so a slide of the list folds nothing (his D2175's rule, now the bar's too — the builder's change, named). */
+   touch, so a slide of the list folds nothing (his D2176's rule, of the award editor, carried to the bar — the builder's
+   change and the builder's reading, named, not his words). */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { DiscardCard } from './DiscardCard'
@@ -248,7 +249,7 @@ describe('G1-6a (2) — the credit bar (his D3442 readings 7 and 13)', () => {
     expect(card()).toBeNull()
     expect(tid('oil-credit-panel')).toBeNull()
   })
-  it('a slide of the list (a press, no click) folds nothing — the bar folds on the let-go now (D2175\'s rule)', async () => {
+  it('a slide of the list (a press, no click) folds nothing — the bar folds on the let-go now (D2176\'s rule carried to the bar — the builder\'s reading)', async () => {
     await tracker()
     await click(tid('oil-name-slipway'), 'his name')
     const lane = document.querySelector('.oil-row td.lane')!

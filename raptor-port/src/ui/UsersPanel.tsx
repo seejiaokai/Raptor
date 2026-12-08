@@ -2887,7 +2887,9 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      the search, and of the ticks where they still hide it (named for his look in the G1-5 report as R16, from D3005 and D3007 — a bell tap on
      a hidden man lets go of them), Users brought back where another section shows; the row then shown with the keys in
      the box typed in last, else its first box. The card itself finds no box in a row that is not drawn, so this follows
-     its answer (desktop work, his D820: a step after the press, not inside its handler) */
+     its answer — a step after the press, not inside its handler. That this is enough is the builder's reading, not his
+     words: his D820 says schedulers work mostly at a desk; his D3413 142 A asks for the keyboard up on his iPhone, and
+     whether an iPhone raises it for a caret given just after the press is a question for a walk on his iPhone */
   const rowHidden = (): boolean => !!editing && !rowInView(view, editing, archOpenNow) && (!!q || filterCount(filt) > 0)
   const reveal = (pid: string) => {
     flushSync(() => {
