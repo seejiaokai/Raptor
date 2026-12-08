@@ -408,8 +408,11 @@ async function dragNames(from: string, to: string) {
     await ptr('pointerdown', nameOf(from)!, { pointerType: 'mouse', button: 0, clientX: 10, clientY: 10, pointerId: 1, isPrimary: true })
     over = rowOf(to)
     await ptr('pointermove', window, { pointerType: 'mouse', clientX: 10, clientY: 90, pointerId: 1, isPrimary: true })
-    await ptr('pointerup', window, { pointerType: 'mouse', clientX: 10, clientY: 90, pointerId: 1, button: 0, isPrimary: true })
-    await act(async () => { fireEvent.click(nameOf(to)!, { detail: 1 }) })
+    /* the let-go and its click in one go, as a browser sends them — the drag's swallow lasts until the next turn */
+    await act(async () => {
+      window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerType: 'mouse', clientX: 10, clientY: 90, pointerId: 1, button: 0, isPrimary: true }))
+      fireEvent.click(nameOf(to)!, { detail: 1 })
+    })
   } finally { document.elementFromPoint = origEFP }
   await settle()
   /* (the drag's one-shot swallow is retired by a zero-delay timer: drained, so it never eats the next click) */
@@ -666,5 +669,41 @@ describe('G1-fix2 item 4 — after Discard the held click on an icon does what i
     await click(tid('oil-settings'), 'the gear')
     await click(tid('discard-go'), 'Discard')
     expect(settingsOpen()).toBe(true)
+  })
+})
+
+/* ITEM 5 — A DRAG'S TRAILING CLICK (Fable F3 — its proof's swallow, now the real drag): a drag across the names leaves a
+   click on the name it ends on, which the drag swallows on the document. The tracker's click-away was on the document too,
+   added first, so it heard that click before the drag's swallow: it asked, and Discard then pressed the name again — taking
+   off the man the drag had just picked. The click-away now listens on its own window: the drag's swallow, on the document,
+   is heard first. (Its press and let-go stay on the document — they only note where a press began.) */
+describe('G1-fix2 item 5 — a drag\'s trailing click is the drag\'s, never asked about (Fable F3)', () => {
+  it('the editor at two, a drag down the names: no card, the men picked stay picked, the editor as typed; the ledger as it was', async () => {
+    await tracker()
+    const before = oilRecord()
+    await editorTwo()
+    const ids = [...document.querySelectorAll<HTMLElement>('[data-oilrow]')].map(r => r.getAttribute('data-oilrow')!).filter(id => id !== 'slipway')
+    await dragNames(ids[0]!, ids[2]!)
+    expect(card(), 'the drag\'s own click asks nothing').toBeNull()
+    for (const id of ids.slice(0, 3)) expect(nameOf(id)!.getAttribute('aria-pressed'), `${id} picked`).toBe('true')
+    expect((tid('oil-edit-reason') as HTMLInputElement | null)?.value, 'the editor as typed').toBe('Weekend recovery (CNY)')
+    expect(oilRecord()).toBe(before)
+  })
+  it('PIN — a plain click on a name, the editor at two: it still asks (the click-away on its own window hears it)', async () => {
+    await tracker()
+    await editorTwo()
+    await click(otherName(), 'a name')
+    expect(card()).not.toBeNull()
+    expect(discardStanding()?.at).toBe(otherName())
+  })
+  it('PIN — a click in the date calendar (drawn on the page, outside the window) folds nothing and asks nothing', async () => {
+    await tracker()
+    await barTwo()
+    await click(tid('oil-date'), 'the date')
+    const day = document.querySelector<HTMLElement>('.dcal-layer button')
+    expect(day, 'the premise: the calendar is up').not.toBeNull()
+    await click(day, 'a day in the calendar')
+    expect(card()).toBeNull()
+    expect(tid('oil-credit-panel'), 'the bar stays').not.toBeNull()
   })
 })

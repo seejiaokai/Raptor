@@ -542,15 +542,25 @@ export function OilTracker({ person, onClose, onGranted }: {
         pressAgain(t, on => { passing = on })
       })
     }
+    /* THE CLICK IS HEARD ON THE TRACKER'S OWN WINDOW, NOT THE DOCUMENT (G1-fix2 item 5 — the second reads' Fable F3): a drag
+       across the names leaves a click behind, which the drag swallows on the document (select.ts swallowNextClick). Heard on
+       the document too, and added first, this listener heard that click before the swallow did — it asked, and Discard then
+       pressed the name again, taking off the man the drag had just picked. On the window, below the document, the drag's
+       swallow is heard first, as the Leave War grid's own listener is placed for the same reason (Sheet.tsx). Nothing else is
+       lost: a click outside the window was already the window's to ask about (above), and a click in the date calendar —
+       drawn on the page, outside the window — closes neither form. The press and the let-go stay on the document: they only
+       note where a press began and ended. (One change, the builder's: a click in an app pop-up drawn on the page over the
+       tracker no longer closes the editor or folds the bar — it is not the tracker's page.) */
+    const panel = document.querySelector<HTMLElement>('[data-testid="oil-sheet"]')
     document.addEventListener('pointerdown', onDown, true)
     document.addEventListener('pointerup', onUp, true)
-    document.addEventListener('click', onClick, true)
+    panel?.addEventListener('click', onClick, true)
     return () => {
       document.removeEventListener('pointerdown', onDown, true)
       document.removeEventListener('pointerup', onUp, true)
-      document.removeEventListener('click', onClick, true)
+      panel?.removeEventListener('click', onClick, true)
     }
-  }, [anyOpen])
+  }, [anyOpen, view])
   /* A CORRECTION's editor has no "given by" box, so the save leaves the one it has alone — it used to send the blank and
      wipe it (Astra's final read, OA-002) */
   const eIsCorr = useRef(false)   // a ref: never drawn, read only by the save
