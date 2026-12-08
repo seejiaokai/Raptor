@@ -364,3 +364,132 @@ Each with the pieces that wait and the recommendation put to him (the check's "F
 
 The check's figure: **about 9–11 h**, one builder, after G1-3 is joined; G1-5 may run beside it in its own copy (D3423),
 the Users file the one shared contact, settled by message first. This brief is now about 36 KB (Draft 1 was 23 KB).
+
+## Revision 3 — re-read against G1-3's build (chat 321, 8 Dec 26) — this section wins over Revision 2
+
+A fresh Opus re-read this brief against G1-3's Logout part as committed (87485e2b3, 2ec3115fd, ee180a070; its report
+`2026-12-08-msq-guard-g1-3-report.md`) and against round three's page (cards 145–154). G1-2b is not built (it waits for
+card 145). Each item: what was wrong, what it is now, where. Lines are at ee180a070; find each by its name.
+
+### A. Names and signatures G1-3 changed
+
+1. **The seam.** *Was:* "`askDiscardAt(opts)` … widened by G1-3 to take which rows a press loses" (no shape given).
+   *Now:* `state/guard.ts askDiscardAt(opts: GuardOpts, which: DiscardWhich = 'all')` (l.143);
+   `DiscardWhich = 'all' | 'page' | readonly string[]` (l.136); the installed asker `setDiscardAsk((skip, answered, which)
+   => …)` in `ui/guard.ts` (l.672) filters `formsAtRisk(skip, losesOf(which))` (`losesOf` l.670: 'all' every row, 'page'
+   `row.form?.page`, an array the row ids named). It returns null at once where `opts.asks` is set, so the hook never
+   passes a mark to it. Its test: `msq-guard-logout.test.tsx` "the seam asks for the forms the press loses (F5)" — keep it
+   green.
+2. **`which` per case.** Row 21 → `'all'` (its `closeOpen([])` closes everything). Row 13 → `'all'` (the landing's
+   `landThrough` closes everything, `skip` none). A same-squadron landing → `'page'` (exactly the filter of the page check
+   below). In place → the rows the step closes.
+3. **The in-place case and the combined case cannot be said with G1-3's `which`.** *Was:* the brief assumed the hook names
+   the in-place rows and asks "one card naming both" for a landing that is also an in-place loss (Open item 5's answer).
+   *Now:* the hook is in `state/` and cannot see which forms are open or read their records (the counts and the handed
+   `closesAt` of F4 live in `ui/guard.ts`); and `DiscardWhich` has no shape for "the page's rows plus these". So G1-4
+   **widens `DiscardWhich` by one shape carrying the step**, e.g. `{ step: { changes, dir }; page?: boolean }`, resolved in
+   the `ui/guard.ts` asker **after** `formsAtRisk` (the in-place test needs each form's `count.record` and its row's
+   handed `closesAt`, which a row filter does not see), the page's rows added where `page` is true; the card's `named` is
+   then the answer's `forms`. G1-3's three shapes keep their meaning. This is G1-3's type: say so in the report.
+4. **The control.** *Was:* "`ui/lastpress.ts lastPressed()`". *Now:* the asker reads `lastPressedOrOpener()` (G1-2a's,
+   missed in Revision 2) — the Undo or Redo pressed. No Undo or Redo sits in a menu host: `DiscardCard.tsx MENU_HOSTS` is
+   now `'.sqm-wrap, #drawer .drawer-panel'` (G1-3 added the ☰ panel for Logout); G1-4 adds no host.
+5. **The marks G1-4 removes are four, not two.** *Was:* "`undo-wire.ts squadronRefusal` and `store.ts stepPage` (in the
+   kept `STEP`)". *Now:* `undo-wire.ts` l.668 `closeOpen([], { asks: 'G1-4' })`; `store.ts stepPage` l.338 (the page
+   offered: `view.setPage(p, { asks: 'G1-4' })`), l.344 (`STEP`'s opts) and l.345 (`view.setPage(p, { asks: 'G1-4' })`).
+   Then `DiscardMark` (`state/guard.ts` l.31) loses `'G1-4'`, and its comments (`state/guard.ts` l.27,
+   `testing/entry-checker.ts` l.83).
+
+### B. Where G1-4 must now go through what G1-3 added
+
+6. **The page check — a third hold, and `stepPage` must carry its pass.** G1-3 made `state/view.ts setPage(p, pass:
+   PagePass)` (l.625) tell the test set-ups' checker on every real page change, before anything closes
+   (`checkPageChange` → `testing/entry-checker.ts page`, l.95): a counted form a page change loses (`form.page`), open
+   with neither the press's Discard nor a mark nor `app`, fails the test. So:
+   - `stepPage` gains its opts (`stepPage(p: string, o: GuardOpts = {})`) and **both** of its page changes carry
+     `passOf(o)` — l.338 (a same-squadron landing: his Discard for the page's rows) and l.345 (row 13); `STEP`'s opts
+     become `{ ...k.opts, ...o }`. Never bare: R11 (c) (`msq-guard-rollcall.test.ts storeBarePageChanges`) fails a
+     `view.setPage` in `store.ts` with no second argument. Never an `APP_MOVE`: the Undo is his press.
+   - "The choke point holds on both roads" becomes **three holds**: the closing (row 21's hook; row 13's `landThrough`),
+     the page check (`stepPage`'s two page changes), and R11's roll-call. A test per hold: Discard carried → passes; the
+     answer dropped (planted) → fails.
+7. **The answer must still be readable at `snap`, after the hook spends it.** `timeline.ts globalUndo` asks the hook
+   (l.1219) and then calls `snap` (l.1220 → `snapView` → `stepPage`); Redo l.1254 / l.1255. F3 says the hook spends the
+   answer as it lets the step through. *Now:* "spent" means it can let no other step through; its `forms` stay readable by
+   `snapView` for the rest of the same call, which hands them to `stepPage(land.primary, { discard })`. Cleared in the
+   body's `finally`, as F3. A test: a same-squadron landing, Discard → the page check passes (it fails if `snapView`
+   finds the answer already cleared).
+8. **Row 13's landing drops the answer (found on the way — G1-2a's line, not G1-3's).** *Was:* "the carried Discard must
+   reach `STEP`'s opts … so the landing's `closeOpen` sees the answer". *Now:* `store.ts landThrough` (l.213) builds its
+   own pass, `{ asks: kept.opts.asks ?? 'G1-2b' }` — `discard` never reaches `closeOpen`. With `'G1-4'` gone from `STEP`,
+   the `'G1-2b'` default would let the choke point through **with the wrong mark, silently**. G1-4 changes that line to
+   carry the answer — e.g. `kept.opts.discard ? passOf(kept.opts) : { asks: kept.opts.asks ?? 'G1-2b' }` — leaving the
+   default for G1-2b to remove (its Revision 3 item 3). Its test asserts the pass the checker is told carries `discard`,
+   not merely that nothing threw.
+9. **F7's waited road carries G1-2b's mark today, not G1-4's.** *Was:* G1-3's report, roll-call row 21: "the Undo's
+   landing after a save it waited for — must not — `'G1-4'`". *Now (the code):* `stepPage`'s waited road (l.341)
+   calls the store's `setPage(p)` with no opts — the page offered by then → G1-3's `'undrawn'` tag (l.306); not offered →
+   `ownFirst` → `view.setPage(p, { asks: 'G1-2b' })` (l.360) and `landThrough`'s `'G1-2b'`. No test pins row 21 (R11 (a)
+   scans only outside `store.ts`). F7's fix stands, made exact: `setPage(p, { door: 'page', discard: forms ?? [] })` —
+   the door named, so `pressDoor`'s `PRESSED` (another press of the same turn) cannot replace the opts; `discard` always
+   present, so the road never wears `'undrawn'`. The coordinator corrects row 21 of G1-3's report.
+10. **The roll-calls to re-point (none weakened, the ruling named):** R5's census entry `"stepPage(land.primary) !==
+    'went'"` (`msq-guard-rollcall.test.ts` l.731) and its mutation test (l.835), and R11's row 16 (l.1089: `at` follows
+    the new call; `now: 'G1-4'` → `'asks'`), `PressNow`'s `'G1-4'` and its comment (l.1067–1069);
+    `msq-guard-discard.test.tsx` l.341 uses `'G1-4'` as its sample mark — re-point to `'undrawn'`; R11's planted string
+    (l.1200) is a sample — re-point it so the "marks gone" scan finds no `'G1-4'` in `src/`.
+11. **The silent close after the step (F6) has G1-3's precedent:** `ui/logout.ts closeUnchangedInput` closes a form by its
+    own row's close, `guardRow(id)?.close?.()` (`ui/guard.ts` l.604, exported). The after-step close lives in `ui/` (the
+    body in `ui/topstate.ts`), where `guardRow` is reachable — never from `state/undo-wire.ts`.
+
+### C. Stale lines (find by name)
+
+`store.ts`: `stepPage` l.336–347 (was 318–326 / 319), its waited road l.341 (F7's "l.322"), its page change l.345 (F8's
+"l.324"), `landThrough` l.207–219 (was 195–207), `landOwn`'s Tracker question l.166 (was l.153), the page door `setPage`
+l.298, `ownFirst` l.349. `undo-wire.ts`: the hook l.658–670, installed l.865 (was 864). `state/guard.ts`: `FormCount`
+l.175 (was l.117), `WarSheet` l.171, `UNSAID` l.98 (was l.79). `ui/guard.ts`: `handedClose('userrow')` l.251 (was 243).
+Unchanged: `snapView` l.296, `landingOf` l.172, `formsAtRisk` l.526, `offCaret` l.332–336, `timeline.ts` l.1219–1220 /
+1254–1255.
+
+### D. G1-2b not built — what that leaves open for G1-4
+
+- **What G1-4 would take from G1-2b:** the removal of `landThrough`'s `'G1-2b'` default (G1-4 changes the same line,
+  item 8, and leaves the default); `ownFirst`'s card (G1-2b's step 3a, before `view.setPage(p)` l.360), which F7's waited
+  road reaches; the `'G1-2b'` value of `DiscardMark` (both remove a value from the same type line).
+- **G1-4 can be built before G1-2b**, after G1-3 is joined (D3423 — never G1-2, G1-3 and G1-4 at once; G1-2b waits for
+  card 145 anyway). Conditions: (a) item 8's line carries `discard` and keeps the default; (b) F7's "one card in all"
+  test passes trivially until G1-2b puts a card in `ownFirst` — G1-4's report names it, and G1-2b's brief re-runs it once
+  its card is in; it holds then only because `askDiscardAt` leaves out the rows `opts.discard` names (item 9's handed
+  answer); (c) the overlaps are lines, not behaviour: `store.ts landThrough`, `state/guard.ts DiscardMark`,
+  `ui/topstate.ts` (G1-4: the Undo body, F3; G1-2b: the bell's functions), `msq-guard-rollcall.test.ts` — whichever
+  lands second brings the other in, as for `Sheet.tsx` (Revision 2 item 1, F2).
+
+### E. Round three's cards 149 and 150 — what the brief treated as settled
+
+- **Card 149 (where the card hangs at Redo, his iPhone's Undo, the board's Undo)** — the brief already holds these
+  placements for him (Revision 2 item 4, "Waits" 3), and the hook is built for every press either way. Corrections:
+  "Waits" 3's "drawn by a helper now" is done — round three 05, 06, 07, put as card 149 (recommended A, unanswered).
+  Facts to build and test by (round three README, facts 4–5 and the measures): on his iPhone the card's left edge stops
+  8px from the screen's edge, its pointer at Undo's middle (right edges together would run off); **the board's Undo
+  cannot be pressed with the schedule's Input pop-up open** (its grey surround covers the board's bar), so F5's list for
+  the board ("the Input window, the Calendar's forms") is **the Calendar's floating windows only**, and the one board case
+  is row 21 (07: "Add a holiday" over the board, the card at layer 420 over it). Add the drawn Redo as a test: Bandit's
+  role saved, undone, his row open with Sign-in and Role changed, Redo → the card from Redo naming "Bandit". If he answers
+  B, only the placement changes.
+- **Card 150 (the picked-days panel)** — **the brief treated it as settled; it is not.** Revision 2 item 1 (F2), item 5
+  and "Waits" 2 make the case buildable on the coordinator's word for the two `Sheet.tsx` / `SelectSheet.tsx` lines.
+  Card 150 puts it to him with B "leave it as today", unanswered. *Now:* the panel's case — the `WarSheet` mark, the
+  hook's reading of it, its tests — is **held until he answers 150**, as well as the coordinator's word; under B, a test
+  pins today's close and the hook reads no war sheet. Card 150 shows only F2's road (a): an Undo of a step of the war in
+  view (08: LL on Cinch's 10 Dec). F2's road (b), a step of another leave war, closes the same panel, so his answer covers
+  it — a reading, named in the report. The Required panel, if a press shows it closes, was put to him nowhere: back to
+  the coordinator before it is built. The card's second line "Selected days" is the names table's (`'select-sheet'`);
+  a posting panel reads "Post out: <who>" / "Post in: <who>" — test one of each.
+- **Card 154, for the coordinator (not a brief fix):** under "Small points, as built" it tells him "After Discard at an
+  Undo there is no second grey note" — G1-4 is not built. "Waits" 1 still owes the picture of the built thing at his
+  look. "Waits" 4 (Discard at an Undo closes only the forms that Undo would close) is now told on card 154: kept unless he
+  objects.
+
+**Readings to name, added by this revision** (none is his rule): `DiscardWhich` widened by a shape carrying the step;
+the answer's forms kept for `snap` after the hook spends it; `landThrough` carrying the answer with G1-2b's default kept;
+the picked-days panel's other road covered by his answer to card 150.

@@ -179,3 +179,9 @@ All from `raptor-port/` in `D:/raptor-work/chats/Raptor/heuristic-agnesi-a3e048`
   (narrows his 144 A — the plan's reading, told to him).
 - A filter or search box is not a form (F7's list) — the builder's reading.
 - The app's own page moves named in `APP_MOVE` (which are "not his press") — the builder's reading of F10.
+
+## Coordinator's correction (chat 321, 8 Dec 26, from the G1-4 brief's re-read, its Revision 3 item 8)
+
+Row 21 above is wrong in one point: the Undo's waited road (`state/store.ts stepPage`, its `setPage(p)` after a wait)
+does not carry 'G1-4'; it carries 'undrawn' or 'G1-2b', and no test pins it. G1-4 makes it exact:
+`setPage(p, { door: 'page', discard: forms ?? [] })` (the G1-4 brief, Revision 3).
