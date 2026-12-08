@@ -11,6 +11,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { warSheetCounts } from '../../state/guard'
+import { discardStanding } from '../../ui/discard'
 import { AVAIL_P } from '../engine/availrows'
 import { awardsOnDay, getState, grantTo, ingestDutyCredit, initStore, setDayAward, setRole } from '../state/store'
 import { memoryBackend } from '../state/storage'
@@ -248,7 +249,7 @@ describe('G1-1 — the day list\'s OIL award editor (daylist-sheet)', () => {
     expect(screen.getByTestId('daylist-sheet')).toBeTruthy()
     return award
   }
-  it('0 with no editor open; Edit… opens on the award\'s own values (0); each box changed counts; its record the award', () => {
+  it('0 with no editor open; Edit… opens on the award\'s own values (0); each box changed counts; its record the award', async () => {
     const award = openList()
     expect(counts()).toEqual([0])
     expect(records()).toEqual([null])
@@ -265,7 +266,13 @@ describe('G1-1 — the day list\'s OIL award editor (daylist-sheet)', () => {
     expect(counts()).toEqual([4])
     type(`oil-edit-why-${award.id}`, 'Exercise recovery')
     expect(counts()).toEqual([3])
-    press(`dl-oil-edit-${award.id}`)    // Edit… again shuts the editor: nothing held
+    /* RE-POINTED at G1-fix3 item 8 (the second walk's R1; the coordinator's reading, by analogy with D3452 160 A): Edit…
+       pressed again with three boxes changed asks "Discard what you typed?" first — the editor still held while it stands;
+       Discard then shuts it, nothing held. (Before: it shut at once, the typing dropped with nothing asked.) */
+    press(`dl-oil-edit-${award.id}`)
+    expect(discardStanding(), 'Edit… again asks').not.toBeNull()
+    expect(counts()).toEqual([3])
+    await act(async () => { discardStanding()?.answer(true); await Promise.resolve() })
     expect(counts()).toEqual([0])
     expect(records()).toEqual([null])
   })

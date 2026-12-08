@@ -22,7 +22,8 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DiscardCard } from './DiscardCard'
 import { discardStanding, askDiscard } from './discard'
-import { setRole, getState, liveGrades } from '../leavewar/state/store'
+import { setRole, getState, liveGrades, setDayAward, placeApproved, awardsOnDay } from '../leavewar/state/store'
+import { Matrix } from '../leavewar/ui/Matrix'
 import { elevenCounters } from '../leavewar/testkit'
 import { ManningSheet } from '../leavewar/ui/ManningSheet'
 import { CounterForm } from '../leavewar/ui/CounterForm'
@@ -545,5 +546,60 @@ describe('G1-fix2 item 8 — the presets window\'s "‹" (the coordinator\'s rea
     await click(tid('types-back'), '‹')
     expect(card()).toBeNull()
     expect((tid('event-text') as HTMLInputElement | null)?.value).toBe('CO visit, 2')
+  })
+})
+
+/* G1-FIX3 ITEM 8 — THE DAY LIST'S "EDIT…" PRESSED AGAIN ON THE AWARD ALREADY OPEN (the second walk's R1 — the frozen build
+   of 557d43164, desktop, s06-4): the award editor folded and dropped two typed boxes, nothing asked, against his D3349. Built
+   to ask at two boxes, the card under that "Edit…": THE COORDINATOR'S READING, by analogy with an Admin row's own name pressed
+   again (D3452 160 A), as the OIL credit bar's last man's own name asks since fix round 2's item 2. Keep editing — the editor
+   as typed; Discard — it folds, nothing saved; one box — it folds quietly, as before. Through the real grid: a day holding an
+   award and approved leave, as the walk's, opens the day list (leavewar/ui/DayList.tsx) */
+describe('G1-fix3 item 8 — the day list\'s "Edit…" pressed again on the award open (the coordinator\'s reading, as D3452 160 A)', () => {
+  const SAT = '2026-01-03'
+  async function openEditor() {
+    const P = getState().people[0]!.id
+    expect(setDayAward(P, SAT, 3, { note: 'Exercise recovery', givenBy: 'OC Ops' }), 'the premise: the award set').toBeNull()
+    expect(placeApproved([{ personId: P, date: SAT }], 'LL').written, 'the premise: approved leave beside it (the walk\'s day)').toBe(1)
+    const award = awardsOnDay(P, SAT)[0]!
+    render(<><Matrix /><DiscardCard /></>)
+    await click(tid(`cell-${P}-${SAT}`), 'the day')
+    expect(tid('daylist-sheet'), 'the premise: the day list').not.toBeNull()
+    await click(tid(`dl-oil-edit-${award.id}`), 'Edit…')
+    expect(tid(`oil-edit-why-${award.id}`), 'the premise: the editor open').not.toBeNull()
+    return award.id
+  }
+  const why = (id: string) => (tid(`oil-edit-why-${id}`) as HTMLInputElement | null)?.value ?? null
+  it('two boxes typed, "Edit…" again: the card under that "Edit…", the day list named; the editor as typed, nothing saved', async () => {
+    const id = await openEditor()
+    const before = stored()
+    await type(`oil-edit-why-${id}`, 'Recovery')
+    await type(`oil-edit-given-${id}`, 'CO')
+    await click(tid(`dl-oil-edit-${id}`), 'Edit… again')
+    expect(card(), 'it asks').not.toBeNull()
+    expect(discardStanding()?.at, 'the card under that "Edit…"').toBe(tid(`dl-oil-edit-${id}`))
+    expect(cardSub(), 'the day list named as a door names it (his D3442 reading 16: "Cinch, Sun 13 Dec")').toMatch(/^\S+, Sat 3 Jan$/)
+    expect(why(id), 'the editor as typed while it stands').toBe('Recovery')
+    expect(stored()).toBe(before)
+  })
+  it('…Keep editing: the editor as typed; Discard: it folds, nothing saved', async () => {
+    const id = await openEditor()
+    const before = stored()
+    await type(`oil-edit-why-${id}`, 'Recovery')
+    await type(`oil-edit-given-${id}`, 'CO')
+    await click(tid(`dl-oil-edit-${id}`), 'Edit… again')
+    await click(tid('discard-stay'), 'Keep editing')
+    expect([card(), why(id), (tid(`oil-edit-given-${id}`) as HTMLInputElement | null)?.value]).toEqual([null, 'Recovery', 'CO'])
+    await click(tid(`dl-oil-edit-${id}`), 'Edit… again')
+    await click(tid('discard-go'), 'Discard')
+    expect([card(), why(id)]).toEqual([null, null])
+    expect(tid('daylist-sheet'), 'the day list itself stays').not.toBeNull()
+    expect(stored()).toBe(before)
+  })
+  it('PIN — one box: "Edit…" again folds it quietly, as before', async () => {
+    const id = await openEditor()
+    await type(`oil-edit-why-${id}`, 'Recovery')
+    await click(tid(`dl-oil-edit-${id}`), 'Edit… again')
+    expect([card(), why(id)]).toEqual([null, null])
   })
 })

@@ -26,6 +26,7 @@ import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
 import { decideLook } from './bidhelpers'
 import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
+import { askSheet, sheetCountAsks } from './sheetask'
 import { PlacedOne } from './PlacedLine'
 import { placedFacts } from './placedfacts'
 import { dayLabel, enteredDay, shortDate } from './dates'   // one body for the day's list and the one-day sheets ([LW-ISO-DATES])
@@ -159,6 +160,23 @@ export function DayListSheet({
      keeps what it holds. Its record: the award's own ledger row,
      `lw.ledger/<id>` (state/store.ts lwDecompose — `editAward` addresses it by that id) */
   const [eOpened, setEOpened] = useState<unknown[]>([])
+  /* "EDIT…" PRESSED AGAIN ON THE AWARD ALREADY OPEN ASKS AT TWO BOXES (G1-fix3 item 8 — the second walk's R1; his D3349:
+     two boxes are never lost silently): it folded the editor and dropped what was typed, nothing asked. Now "Discard what you
+     typed?" first, the card under that "Edit…" — THE COORDINATOR'S READING, by analogy with an Admin row's own name pressed
+     again (D3452 160 A), as the OIL credit bar's last man's own name asks (fix round 2's item 2). Keep editing — the editor
+     as typed; Discard — it folds, nothing saved; one box — it folds quietly, as before. Another award's "Edit…" opens that
+     award's editor at once, as before */
+  const editPress = (btn: HTMLElement, id: string, rec: OilShown) => {
+    if (editing === id) {
+      const count = { boxes: changedBoxes([eWhy, eWho, eDays, eHalf], eOpened) }
+      const panel = btn.closest<HTMLElement>('.bidsheet')
+      if (panel && sheetCountAsks(count)) { void askSheet(panel, btn, count).then(go => { if (go) setEditing(null) }); return }
+      setEditing(null)
+      return
+    }
+    setEditing(id); setEWhy(rec.note ?? ''); setEWho(rec.givenBy ?? ''); setEDays(String(rec.days)); setEHalf(rec.half ?? null)
+    setEOpened([rec.note ?? '', rec.givenBy ?? '', String(rec.days), rec.half ?? null])
+  }
   const deciding = canDecide(role)
   /* a bid of this day may be deleted where the day is open for this person — or, on a day since closed, his own
      PENDING bid (D1225): the store's one rule (`canBidOn`, `ownPendingOnClosedDay`) */
@@ -319,7 +337,7 @@ export function DayListSheet({
            this the ruling quietly stopped being true on exactly the days
            N16 creates. One door: `editAward` writes all three fields as a
            single step, so one undo takes the whole change back. */
-        actions.push(<button key="ed" className="dchip" data-testid={`dl-oil-edit-${c.id}`} onClick={() => { setEditing(editing === c.id ? null : c.id); setEWhy(rec.note ?? ''); setEWho(rec.givenBy ?? ''); setEDays(String(rec.days)); setEHalf(rec.half ?? null); setEOpened([rec.note ?? '', rec.givenBy ?? '', String(rec.days), rec.half ?? null]) }}>Edit…</button>)
+        actions.push(<button key="ed" className="dchip" data-testid={`dl-oil-edit-${c.id}`} onClick={e => editPress(e.currentTarget, c.id, rec)}>Edit…</button>)
         actions.push(<DeleteChip key="cl" testid={`dl-clear-${c.id}`} onClick={() => act(() => clearRecordById(personId, date, c.id))} />)
       }
       const from = !rec || rec.award ? ''
