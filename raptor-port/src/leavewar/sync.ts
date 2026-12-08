@@ -181,6 +181,7 @@ import { schedStore, schedApplyEnd, resyncBeforeEnlist, commitInputs, SCHED_TYPE
 import { sansUnfiledLines, sansLineBack, sansTakeBack, sansPostedFrom, sansBackCovered, sansBackOwed, sansUntickOwed, wireSansBackBefore, sansUndoToldNow, sansRetractUndoTold, type SansBackOwed } from './sansunfiled'
 import { noticeHoliday, noticeWar, noticePosting, noticePostingBack, noticeSansBack, setHolidayLeft, setHolidaySpan, setDerivedNotices, isWarNotice, noticeAboutHim, noticeLeftBell, warLineName, NOTICES, noticeAccount, noticePlanLine, noticePostingFailed, poFailedLineId, type Notice, type NoticePart, type PoOutcome } from '../state/notices'
 import { askLw, askRing, setApprMode, setBalancesUp } from './ui/lwnav'
+import { askWarSwitch } from './ui/sheetask'
 import { ringCell } from './ui/cellring'
 import { hasRead, hasReadSaved, forgetRead } from '../state/noticeseen'
 import { renameCallsign } from '../engine/slots'
@@ -1823,7 +1824,13 @@ export function openWarAt(iso: string, personId?: string | null, first?: () => v
     else askRing({ personId: onGrid ? pid : '', date: iso })
     first?.()
   }
-  setPage('leavewar', pass, () => { go(); raptorNotify() })
+  /* …AND A LINE ABOUT THE OTHER WAR ASKS FIRST (G1-fix2 item 7 — the second reads' Opus F2; his D3349: a bell line asks):
+     "Selected days" or the Required panel is a Leave War window kept across a page change (D3442 reading 8), so the page
+     door asks nothing for it, and `go` then put the other war on screen, the panel gone with its boxes. Asked here, before
+     the page door, with the line's own answers carried (`pass`): Keep editing — nothing, the line left unread (as D3442
+     reading 2 does for the bell); Discard — the war's windows closed, then the page door, his answer carried with it */
+  const to = warHolding(rawState().wars, iso)
+  askWarSwitch(!!to && to.period.id !== rawState().currentId, null, p => { setPage('leavewar', p, () => { go(); raptorNotify() }); raptorNotify() }, pass)
   raptorNotify()
 }
 

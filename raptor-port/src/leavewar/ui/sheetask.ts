@@ -9,8 +9,8 @@
 import { flushSync } from 'react-dom'
 import { askDiscard } from '../../ui/discard'
 import { sheetFormName } from '../../ui/discard-names'
-import { guardRow, countAsks } from '../../ui/guard'
-import type { FormCount } from '../../state/guard'
+import { guardRow, countAsks, closeAsADoor, closeNamedForm } from '../../ui/guard'
+import { askDiscardAt, type FormCount, type GuardOpts } from '../../state/guard'
 
 /** a Leave War window's count asks (two boxes, or a file picked — the guard's own threshold for its `lwsheet` row) */
 export function sheetCountAsks(c: FormCount | null | undefined): boolean {
@@ -31,6 +31,24 @@ export function askSheet(panel: HTMLElement, at: HTMLElement | null, count?: For
     ? parts.map(p => ({ name: sheetFormName(panel, p.name), open: () => panel.isConnected, el: () => (p.sel ? panel.querySelector<HTMLElement>(p.sel) : null) ?? panel }))
     : [{ name: sheetFormName(panel), open: () => panel.isConnected, el: () => panel }]
   return askDiscard({ forms, at })
+}
+
+/* A WAR SWITCH ASKS FIRST (G1-fix2 item 7 — the second reads' Opus F2): "Selected days" and the Required panel leave the grid
+   and the page's bar working (D641, D642), and a press that puts another war on screen drops them, the page's own grid
+   reading the war (Matrix.tsx). A bell line about the other war of his own squadron (sync.ts openWarAt — his D3349 names a
+   bell line), the Period picker and a clash line of the other war (Chrome.tsx — presses on the page that close the panel, as
+   a press that closes a sheet asks, D3364 121 A: THE COORDINATOR'S READING, put to him) ask "Discard what you typed?"
+   first where a Leave War window would lose two boxes. `differs` — whether the press changes the war on screen; none, it
+   goes at once. Keep editing: nothing (`go` never runs — a bell line stays unread). Discard: the Leave War windows closed
+   as a door closes them, then `go`, its press carrying his answer (`pass.discard`). Fewer boxes: it goes, as before */
+export function askWarSwitch(differs: boolean, at: HTMLElement | null, go: (pass: GuardOpts) => void, pass: GuardOpts = {}): void {
+  const a = differs ? askDiscardAt(pass, ['lwsheet'], at ?? undefined) : null
+  if (!a) { go(pass); return }
+  void a.go.then(ok => {
+    if (!ok) return
+    closeAsADoor(() => closeNamedForm('lwsheet'))
+    go({ ...pass, discard: [...(pass.discard ?? []), ...a.named] })
+  })
 }
 
 /* BLUR FIRST — FOR A PRESS, NEVER FOR ESCAPE (the survey's finding 1; the first check's F1 and F6; the builder's choice, put
