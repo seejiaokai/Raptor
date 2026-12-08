@@ -32,7 +32,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 // eslint-disable-next-line react-doctor/no-flush-sync -- a Leave War sheet a door closes must be off the page, its unmount savers run into its own squadron's war, before the next sheet is closed and the war swaps (the plan's §5 6c): committed at once on purpose, and no View Transition runs over a sheet closing
 import { flushSync } from 'react-dom'
-import { setGuardAsk, setGuardClose, setGuardCloseOpen, setDiscardAsk, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, warSheetCounts, warSheetKeyOf, type GuardOpts, type GuardRefusal, type FormCount, type DiscardWhich, type DiscardStep, type StepChange } from '../state/guard'
+import { setGuardAsk, setGuardClose, setGuardCloseOpen, setDiscardAsk, whileClosingForDoor, warSheetOpen, warShowOpen, closeWarShown, closeWarAll, warSheetCounts, warSheetKeyOf, warSheetGoesAt, type GuardOpts, type GuardRefusal, type FormCount, type DiscardWhich, type DiscardStep, type StepChange } from '../state/guard'
 import { localOf } from '../storage/unitid'
 import { PEOPLE } from '../engine/people'
 import { ACCESS_REQS, REQ_PFX } from '../state/accounts'
@@ -690,8 +690,12 @@ const isStep = (w: DiscardWhich): w is DiscardStep => typeof w === 'object' && !
      delete (closures are never coalesced), its id compared by its plain name (a settings row may carry its unit —
      storage/unitid.ts localOf).
    The other counted forms keep no record a step removes: nothing in place. Not read here — the Users rows and a changed
-   request under Give access, whose verdict is their own page's judge (the G1-4 report says why), and the Leave War's sheets
-   (no record of theirs is read: the war's settings record is coarse). */
+   request under Give access, whose verdict is their own page's judge (the G1-4 report says why).
+   THE LEAVE WAR'S PANEL FOR PICKED DAYS (his rule, card 154 part 1, "So it will ask"; the second Fable check's F1): every
+   applied Undo or Redo drops it by the step's own signal — but a step of the mission roles alone (`restores` false) — so a
+   sheet that says so (state/guard.ts WarSheet `goesAt: 'restore'`) is at risk at every such step; no war sheet's record is
+   read (the war's settings record is coarse: it would ask where the sheet stays open). Never in `after`: it goes by the
+   step's own signal, and its own close would write the words he discarded (F2). */
 const CLOSES_ON_REMOVAL: ReadonlySet<string> = new Set(['inputedit', 'inputdlg', 'sqnmove', 'placeedit', 'giveaccess'])
 function removedBy(changes: readonly StepChange[], rec: FormCount['record']): boolean {
   if (!rec) return false
@@ -706,6 +710,7 @@ function stepAtRisk(skip: readonly string[], w: DiscardStep): { risk: FormAtRisk
   const risk: FormAtRisk[] = [], after = new Set<string>()
   for (const f of formsAtRisk(skip)) {
     if (w.page && f.row.form?.page) { risk.push(f); continue }
+    if (f.row.id === 'lwsheet') { if (w.step.restores && warSheetGoesAt(f.count) === 'restore') risk.push(f); continue }
     if (CLOSES_ON_REMOVAL.has(f.row.id) && removedBy(w.step.changes, f.count.record)) { risk.push(f); after.add(f.row.id) }
   }
   return { risk, after: [...after] }

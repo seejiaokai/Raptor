@@ -456,7 +456,9 @@ export function SelectSheet({
 
   return (
     /* its spoken name follows what it is — "Post out" / "Post in" while a posting (chat 197, the fresh Opus read's 4) */
-    <Sheet testid="select-sheet" label={posting ?? 'Selected days'} onClose={closeKeeping} modal={false} count={count}>
+    /* (`goesAt`: every applied Undo or Redo drops the picked days, so the Undo's question asks about this panel — G1-4, his
+       rule, card 154 part 1) */
+    <Sheet testid="select-sheet" label={posting ?? 'Selected days'} onClose={closeKeeping} modal={false} count={count} goesAt="restore">
       <div className="bidsheet-hd">
         <span className="who" data-testid="sel-who">{who}</span>
         {posting ? <PostAct act={posting} testid="sel-po-title" />

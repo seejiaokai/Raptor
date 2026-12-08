@@ -56,7 +56,8 @@ setWarWindowsProbe(() => OPEN.length)
    the count above, which holds the war's swap, is every sheet's, marked or not, as before. */
 /* (G1-1 — and, for a sheet whose words a door would lose, its `count`: how many of its boxes differ from how it opened,
    read when asked — the sheet's `count` prop, his D3349, D3364 Q-A, Q-B; state/guard.ts WarSheet) */
-const MARK = new Map<HTMLElement, { showOnly: boolean; close: () => void; count: () => FormCount | null }>()
+/* (G1-4 — and `goesAt`, the sheet's own word that every applied Undo or Redo closes it: the `goesAt` prop below) */
+const MARK = new Map<HTMLElement, { showOnly: boolean; close: () => void; count: () => FormCount | null; goesAt?: 'restore' }>()
 /* (each with its panel as its `key`: the guard's loop that closes every sheet — state/guard.ts closeWarAll, step KR — asks
    by it whether the sheet it closed has left; a sheet leaves OPEN only as it unmounts, so the list stays honest) */
 setWarSheetsProbe(() => OPEN.map(n => ({ ...(MARK.get(n) ?? { showOnly: false, close: () => {}, count: () => null }), key: n })))
@@ -447,6 +448,7 @@ export function Sheet({
   page = false,
   showOnly = false,
   count = null,
+  goesAt,
   children,
 }: {
   testid: string
@@ -488,6 +490,10 @@ export function Sheet({
    *  boxes filled or changed since it opened, from the sheet's own state, given on every draw; none (the default) for a
    *  sheet that holds nothing a close drops — it only shows, or saves as it changes or as it closes (Q-G). */
   count?: FormCount | null
+  /** EVERY APPLIED UNDO OR REDO CLOSES IT (G1-4 — his rule, card 154 part 1; the G1-4 brief's second Fable check F1): the panel
+   *  for a block of picked days, whose selection the step's own signal drops — so the Undo's question asks about it
+   *  (state/guard.ts WarSheet). None for every other sheet */
+  goesAt?: 'restore'
   children: ReactNode
 }) {
   // A drag that scrolled the grid ends in a trailing click on the scrim
@@ -520,9 +526,9 @@ export function Sheet({
   useLayoutEffect(() => {
     const n = panelRef.current
     if (!n) return
-    MARK.set(n, { showOnly, close: () => closeRef.current(), count: () => countRef.current })
+    MARK.set(n, { showOnly, close: () => closeRef.current(), count: () => countRef.current, ...(goesAt ? { goesAt } : {}) })
     return () => { MARK.delete(n) }
-  }, [panelRef, showOnly])
+  }, [panelRef, showOnly, goesAt])
   const moveBand = useMoveBand(panelRef, () => closeRef.current())
   /* A FINGER ON THE WINDOW NEVER SCROLLS THE PAGE BEHIND IT (owner D686, 9 Oct 26; found on this window on his iPhone,
      22 Oct 26 — "I could scroll the page behind this page somehow vertically"). The inner list's `overscroll-behavior:

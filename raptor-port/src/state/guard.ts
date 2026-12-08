@@ -188,7 +188,11 @@ export function rawOnPurpose(): void { installed.checker?.raw() }
 /* `count` (G1-1 — his D3349, D3364 Q-A: "a Leave War sheet that loses its words" is a form): how many of the sheet's boxes
    a door would lose — read when asked, from the sheet's own state; no `count`, nothing it holds is lost (a sheet whose
    words are kept as it closes, Q-G) */
-export type WarSheet = { showOnly: boolean; close: () => void; key?: object; count?: () => FormCount | null }
+/* `goesAt` (G1-4 — his rule, card 154 part 1: "So it will ask"; the G1-4 brief's second Fable check F1): 'restore' — a sheet
+   every applied Undo or Redo closes (the panel for a block of picked days: the step's own signal drops the selection), so an
+   Undo or Redo asks about it; none — a step leaves it open, or no press of the Undo reaches it while it is up (it blocks the
+   page). Never read from the sheet's record: the war's settings record is coarse, and would ask where the sheet stays open */
+export type WarSheet = { showOnly: boolean; close: () => void; key?: object; count?: () => FormCount | null; goesAt?: 'restore' }
 /* HOW MUCH A FORM HOLDS THAT A DOOR WOULD LOSE (G1-1 — ui/guard.ts useGuardCount says what a count is): its boxes filled
    or changed, `always` for a sheet read in or a file picked, and the record it edits where it has one. Here so the war's
    list can carry one with no import of a screen */
@@ -212,6 +216,9 @@ export const warSheetCounts = (): FormCount[] =>
  *  (G1-2: ui/guard.ts) */
 export const warSheetKeyOf = (c: FormCount): object | undefined =>
   sheetsNow().find(s => { try { return s.count?.() === c } catch { return false } })?.key
+/** the mark of the open sheet whose count is this very one: whether every applied Undo or Redo closes it (G1-4) */
+export const warSheetGoesAt = (c: FormCount): 'restore' | undefined =>
+  sheetsNow().find(s => { try { return s.count?.() === c } catch { return false } })?.goesAt
 /** closes every show-only Leave War sheet by its own closer, the unmarked ones left as they are */
 export function closeWarShown(): void { for (const s of [...sheetsNow()]) if (s.showOnly) s.close() }
 /* EVERY OPEN SHEET OF THE WAR CLOSED, IN A LOOP (step KR — his D2825; the plan docs/superpowers/plans/
