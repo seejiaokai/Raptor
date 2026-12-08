@@ -744,6 +744,7 @@ setDiscardAsk((skip, answered, which, at) => {
   if (!risk.length) return null
   const forms: DiscardForm[] = risk.map(f => ({ name: discardName(f), open: () => f.row.open(), el: () => formEl(f) }))
   const where = at instanceof HTMLElement && at.isConnected ? at : lastPressedOrOpener()
-  const named = [...new Set(risk.map(f => f.row.id))]
-  return { named, go: askDiscard({ forms, at: where }), at: where, ...(step ? { after: step.after.filter(id => named.includes(id)) } : {}) }
+  const ids = new Set<string>(risk.map(f => f.row.id))
+  const named = [...ids]
+  return { named, go: askDiscard({ forms, at: where }), at: where, ...(step ? { after: step.after.filter(id => ids.has(id)) } : {}) }
 })
