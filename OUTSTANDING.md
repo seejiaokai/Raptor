@@ -862,6 +862,8 @@ recommended "stop that Save with the same note"); U6's three questions beside th
 
 ### [MSQ-PICK-GUARD] The guard rail: a squadron pick or a change of view closes what is open, only "Not saved" refusing (his D2403, 24 Nov 26, chat 162; since D2825, 27 Nov 26) — OPEN
 
+**Chat 325 (9 Dec 26) — round five answered, his D3452 ("all as recommended", cards 159–161):** Escape on a changed Admin row or "Add a person" asks, the card at the form's top right corner (159 A); a row's own name pressed again asks first (160 A); Keep editing clears a search or Filter tick hiding the form (161); "Calendar…" asked again keeps a half-typed form. NOT built — 159 A, 160 A, 161 go to G1-5 (its brief's Revision 2, part (g)); the Calendar line to G1-6d part (b).
+
 **Chat 325 (8 Dec 26) — round four answered, his D3446 ("as recommended", cards 156–158 on https://claude.ai/artifact/3EtHvaYjrfkopBamNqhAYc):** card 157 A — another Calendar form taking a half-typed "Add a holiday"'s place (a weekday's heading, "+ Add" again, a holiday in the list) asks first; NOT built — G1-6b pinned today's quiet drop, so it is built next with that pin re-pointed. Also G1's to build: the Inputs page's "Default window" and Admin → Data's two clear forms count (grey lines "Default window", "Clear old clutter", "Clear edit history"); no second note after Discard at a Redo, as at an Undo. G1-6b built by chat 323's helper (report `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-6b-report.md`).
 
 **Chat 321 (8 Dec 26, the night) — G1-1 finished, G1-2a built:** the count reaches every form, the Leave War's twelve
