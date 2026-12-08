@@ -121,6 +121,7 @@ const NOT_A_WINDOW: Record<string, string> = {
   OILASK: 'a one-shot hand-off: the OIL question to open as the editor mounts — consumed at once',
   OILOWN: 'set and cleared with OILASK — a hand-off, no window',
   BELLAT: 'which bell the list hangs under, set with BELLLIST — the belllist row reads BELLLIST',
+  DAYSWIN_ASK: 'a counter of each ask for the Calendar\'s month, bumped with DAYSWIN by setDaysWin (G1-fix2 item 16) — the days row reads DAYSWIN',
   // state/view.ts — view state, a page's own choices, reveals and selections: none is a window
   BOARDREV: 'a redraw counter of the board', CURPAGE: 'the page shown — rowReachable reads it, no window',
   ROSDAY: 'the crew panel\'s day', INPVIEW: 'the Inputs page\'s tab', INPMODE: 'the Inputs calendar\'s member / SANS mode',
@@ -1342,7 +1343,7 @@ const OPENER_ROLL: OpenerRoll[] = [
   { file: 'ui/SquadronsPanel.tsx', at: 'if (go) setOpen(cur => (same(cur, was) ? null : cur))', now: 'asks', why: 'closeAsking\'s Discard: closes the row only where it is still the one asked about' },
   { file: 'ui/SquadronsPanel.tsx', at: 'const close = () => setOpen(null)', now: 'must not', why: 'Cancel, Save and the door\'s quiet closer (his D3413 140 A; a door asks before it closes)' },
   { file: 'ui/SquadronsPanel.tsx', at: 'onMade={id => { setOpen(null); setRing(id) }}', now: 'must not', why: 'after the new squadron is written: nothing typed is lost' },
-  { file: 'ui/SquadronsPanel.tsx', at: 'useEscRow(rowKey, rowEl, () => escRef.current())', now: 'asks', why: 'Escape on a squadron\'s or a place\'s row: closeAsking from the latest draw, the card at the row\'s top right corner (his D3452, card 159 A)' },
+  { file: 'ui/SquadronsPanel.tsx', at: 'useEscRow(rowKey, rowEl, () => escRef.current(), undefined,', now: 'asks', why: 'Escape on a squadron\'s or a place\'s row, and on "+ New squadron" (G1-fix2 item 15 — the coordinator\'s reading, as its siblings): closeAsking from the latest draw, the card at the form\'s top right corner (his D3452, card 159 A); the keys go back to the row\'s name or to "+ New squadron"' },
 ]
 /* the judge's openings inside a draw (useOpenWorkJudged) — never in another's place (the Fable check's table, U17) */
 const JUDGE_OPENINGS: { at: string; why: string }[] = [
