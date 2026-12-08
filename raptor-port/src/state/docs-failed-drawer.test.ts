@@ -1,7 +1,7 @@
 /* Astra's claim from the hosting trial's walk design (9 Dec 26, the combined list's claim 1): when the per-browser
    document drawer fails to open, a later upload is shown from memory, never written, and NO warning fires — so the
    file is gone after a reload and nobody was told. Written as tests that fail before the fix (bug-check order §4). */
-import { describe, expect, it, afterAll } from 'vitest'
+import { describe, expect, it, afterAll, afterEach, vi } from 'vitest'
 import { docAdd, docBoot, docGet } from './docs'
 import type { DocDurable, DocRec } from './docs'
 
@@ -75,6 +75,64 @@ describe('a new document when the drawer failed to open (Astra, hosting trial)',
     await new Promise(r => setTimeout(r, 0))
     docAdd(png())
     expect(warned).toEqual([])
+  })
+
+  /* the walk's find (9 Dec 26): a drawer that never answers at all. Start-up stops waiting (DrawerSlow, a `late`
+     that never settles), the drawer stays in place as slow-but-healthy, and a save into it neither completes nor
+     fails — so nothing ever warned, and the file was gone after a reload. */
+  describe('a save the drawer never confirms', () => {
+    afterEach(() => { vi.useRealTimers() })
+
+    /* a drawer whose opening never settles, with a put the test settles by hand (or never) */
+    function silent(put: () => Promise<void>): DocDurable {
+      const late = new Promise<DocRec[]>(() => {})
+      return { load: () => Promise.reject(Object.assign(new Error('slow'), { late })), put }
+    }
+
+    it('warns once when the save is still unconfirmed after the limit', async () => {
+      vi.useFakeTimers()
+      const warned: DocRec[] = []
+      await docBoot(silent(() => new Promise<void>(() => {})), r => { warned.push(r) })
+      const { id } = docAdd(png())
+      expect(warned, 'not before the limit').toEqual([])
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(warned.map(r => r.id), 'the person is told it may not be kept').toEqual([id])
+    })
+
+    it('stays silent when the save completes within the limit, and leaves no timer behind', async () => {
+      vi.useFakeTimers()
+      const warned: DocRec[] = []
+      await docBoot(silent(() => new Promise<void>(res => { setTimeout(res, 1000) })), r => { warned.push(r) })
+      docAdd(png())
+      await vi.advanceTimersByTimeAsync(1000)
+      expect(vi.getTimerCount(), 'the wait is cleared once the save settles').toBe(0)
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(warned).toEqual([])
+    })
+
+    it('does not warn a second time when the save fails after the limit already warned', async () => {
+      vi.useFakeTimers()
+      const warned: DocRec[] = []
+      let fail!: () => void
+      await docBoot(silent(() => new Promise<void>((_, rej) => { fail = () => rej(new Error('gone')) })), r => { warned.push(r) })
+      const { id } = docAdd(png())
+      await vi.advanceTimersByTimeAsync(60_000)
+      fail()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(warned.map(r => r.id)).toEqual([id])
+    })
+
+    it('still warns once, at once, when the save fails before the limit', async () => {
+      vi.useFakeTimers()
+      const warned: DocRec[] = []
+      await docBoot(silent(() => Promise.reject(new Error('full'))), r => { warned.push(r) })
+      const { id } = docAdd(png())
+      await vi.advanceTimersByTimeAsync(0)
+      expect(warned.map(r => r.id)).toEqual([id])
+      expect(vi.getTimerCount()).toBe(0)
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(warned.map(r => r.id)).toEqual([id])
+    })
   })
 
   it('stays silent when there is no drawer on purpose (tests, ?fresh=1)', async () => {

@@ -49,6 +49,13 @@ let onDurableError: ((rec: DocRec) => void) | null = null
    that tells the two apart: without it a file attached after the failure
    showed all session and was silently gone on reload, with nobody told */
 let durableFailed = false
+/* how long a write may stay unconfirmed before the person is told. A healthy
+   drawer commits in milliseconds; the only long wait is a write queued behind
+   a drawer still opening, and start-up itself gives that opening 10 s
+   (storage/docstore.ts OPEN_LIMIT_MS) before calling it slow — so the same
+   10 s here never fires on a healthy save. Stated locally: this file takes
+   nothing from src/storage. */
+const DOC_PUT_LIMIT_MS = 10_000
 
 /* Boot the durable drawer (main.tsx, browser backend only). Fill the cache
    from it so the viewer's synchronous docGet finds a reloaded file. A null
@@ -127,10 +134,22 @@ export function docAdd(file: { name?: any, type?: any, size?: any } & Blob): { i
      user instead of vanishing. A synchronous throw is treated the same. */
   if (durable) {
     const dr: DocRec = { id, ...rec }
-    const fail = () => { if (onDurableError) onDurableError(dr) }
+    /* one warning an upload at most: the wait below and a later rejection
+       can both arrive for the same save */
+    let told = false
+    const fail = () => { if (told) return; told = true; if (onDurableError) onDurableError(dr) }
     try {
       const p = durable.put(dr)
-      if (p && typeof p.catch === 'function') p.catch(fail)
+      if (p && typeof p.then === 'function') {
+        /* a drawer that never answers at all (start-up stopped waiting, its
+           opening never settles) leaves this write neither done nor failed,
+           for ever — so an unconfirmed save is told too, not only a refused
+           one. Cleared the moment the write settles, so a healthy save leaves
+           no timer behind; a write that lands after the warning says nothing
+           more (the warning said "may not", and early beats silent). */
+        const wait = setTimeout(fail, DOC_PUT_LIMIT_MS)
+        p.then(() => { clearTimeout(wait) }, () => { clearTimeout(wait); fail() })
+      }
     } catch { fail() }
   } else if (durableFailed) {
     /* the drawer never opened, so there is nothing to write to: this file
