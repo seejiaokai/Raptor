@@ -18,6 +18,7 @@ import { waitingCount } from '../state/accounts'
 import { CURPAGE } from '../state/view'
 import { notify, setPage, switchRoleView } from '../state/store'
 import { logOut } from './logout'
+import { discardStanding } from './discard'
 import { DRAWER, setDrawer } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
@@ -114,7 +115,11 @@ export function Drawer() {
         <nav className="drawer-nav" id="drawerNav">
           {/* a squadron he only views picked: its View-only Sched and Help alone (his D2381 — perms.ts pageOffered) */}
           {items.filter(i => i[2] && pageOffered(i[0])).map(([p, label]) => {
-            const go = () => { setPage(p); setDrawer(false); notify() }
+            /* G1-3b (his D3349; drawn on card 154, picture 02): with two boxes typed in a form the page change loses, the
+               door raises "Discard what you typed?" hanging from this link, inside the menu, which stays open under it —
+               closed once the card is answered, either way (Keep editing closes the menu it was asked from: ruled D3442,
+               card 154's reading 2); where no card stands the menu closes at once, as before (the Fable check's F2) */
+            const go = () => { const r = setPage(p); const card = r === 'asked' ? discardStanding() : null; if (card) { void card.done.then(() => { setDrawer(false); notify() }); notify(); return } setDrawer(false); notify() }
             // eslint-disable-next-line react-doctor/prefer-tag-over-role -- a page tab of the phone's menu, drawn by its rule for links (`.drawer-nav a`) as the top bar's tabs are; tests and walks find them as #drawerNav a[data-page]
             return <a key={p} data-page={p} role="button" tabIndex={0} className={p === CURPAGE ? 'on' : ''}
               onClick={go} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go() } }}>{label}{p === 'admin' && waiting > 0 && <span className="navbadge" id="drawerWaitBadge">{waiting}</span>}</a>

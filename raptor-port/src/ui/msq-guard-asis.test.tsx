@@ -179,11 +179,19 @@ describe('P7 (pin) — sign-out is never refused', () => {
     expect(SESSION, 'signed out').toBeNull()
     expect(reloads, 'the page reloads, as at every sign-out').toBe(1)
   })
-  it('pin: with words typed in it and not saved — the session ends', async () => {
+  /* (re-pointed by his D3436, 8 Dec 26 — card 148 A: Logout with the Input window changed asks the one "Discard what you
+     typed?" first, the window named; still never refused — Discard ends the session) */
+  it('pin: with words typed in it and not saved — "Discard what you typed?" first, never refused: Discard ends the session', async () => {
     await app()
     await inputOpenTyped(of('u142'))
+    let done: Promise<boolean> | null = null
+    await act(async () => { done = logOut() })
+    await settle()
+    const go = document.querySelector('[data-testid="discard-go"]')
+    expect(go, 'the card, the window named on it (his D3436)').not.toBeNull()
+    await act(async () => { fireEvent.click(go!) })
     let ok: boolean | null = null
-    await act(async () => { ok = await logOut() })
+    await act(async () => { ok = await done })
     expect(ok).toBe(true)
     expect(SESSION).toBeNull()
   })

@@ -92,6 +92,8 @@ export const DISCARD_NAMES = {
   placeedit: (d => (d?.rec ? `Place: ${d.rec}` : 'Place')) as Namer,
   /* a Leave War sheet: by its head (LW_SHEETS, above) */
   lwsheet: (d => lwName(d?.head)) as Namer,
+  /* Help's bug report (G1-3b — his D3442, card 154's reading 6): its own heading on the page */
+  helpbug: (() => 'Report a problem') as Namer,
   /* a Tracker window: its heading without the dash, "ST-02 details" — read from the window whose count asks */
   trk: (d => (d?.shown ? oneName(d.shown.replace(/\s+—\s+/, ' ')) : 'Tracker window')) as Namer,
 } as const

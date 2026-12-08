@@ -303,7 +303,13 @@ export const GUARD_ROWS: readonly GuardRow[] = [
   { id: 'unsaved', name: 'a change not saved', frame: 'storage/savewait.ts', where: 'any', open: saveRefused, sel: '.savestat.failed', counts: 'unsaved' },
   /* (k) typing in no window — not in Build 1 (H13, group B: D2636) */
   no('daynote', 'a day\'s note', 'ui/board.ts', H13),
-  no('helpbug', 'Help\'s bug box', 'ui/HelpPage.tsx', H13),
+  /* HELP'S "REPORT A PROBLEM" IS A FORM (his D3442, 8 Dec 26 — card 154's reading 6: "Help's bug report, what it is about and
+     its words, counts, so a page change and Logout ask first"): its Category and its words, two boxes, counted by its page
+     (ui/HelpPage.tsx useGuardCount) and lost at a page change and at Logout. Still a 'no' row for the doors: no door's
+     closing closes it (closeOpen), nor counts it open at an entry — Help is shown on every squadron (his D2381), so a pick
+     or the view switch leaves it shown and loses none of it, and the door's ask leaves it out ('all' — losesOf, below).
+     open() — its page is up, so a card naming it stands while it does; its own box for Keep editing's caret, `sel` */
+  { ...no('helpbug', 'Help\'s bug report', 'ui/HelpPage.tsx', 'his D3442 (reading 6): counted at a page change and at Logout (`form`); no squadron door closes it — Help stays shown on every squadron', () => formCount('helpbug') != null), sel: '#bugFile', form: { at: 2, page: true } },
   no('calnote', 'a calendar\'s "+ Note"', 'ui/InputsCal.tsx', H13),
   no('balfig', 'a Balances figure box', 'leavewar/ui/BalancesPage.tsx', H13),
   no('logicsearch', 'the Logic search box', 'ui/LogicPage.tsx', H13),
@@ -665,13 +671,36 @@ export function discardName(f: FormAtRisk): string {
     ? namer({ head: sheetHead(el) })
     : namer({ shown: shownOf(el), rec: recordName(f.count.record) })
 }
-/* which rows the press loses (state/guard.ts DiscardWhich — G1-3, its brief's F5): every form, a page change's (`form.page`),
-   or the rows named */
+/** a form a door's closing closes (closeOpen, above) — every counted row but a 'no' one (Help's bug report: G1-3b). What
+ *  G1-2's doors ask about, and what the test set-ups' choke point counts (testing/entry-checker.ts) */
+export const doorCloses = (row: GuardRow): boolean => row.counts !== 'no'
+/* which rows the press loses (state/guard.ts DiscardWhich — G1-3, its brief's F5): a door's (every form its closing closes),
+   Logout's (every form), a page change's (`form.page`), or the rows named */
 const losesOf = (which: DiscardWhich): ((row: GuardRow) => boolean) =>
-  which === 'all' ? () => true : which === 'page' ? row => !!row.form?.page : row => which.includes(row.id)
+  which === 'all' ? doorCloses : which === 'signout' ? () => true : which === 'page' ? row => !!row.form?.page : row => which.includes(row.id)
+/* THE WINDOW IN FRONT NAMED FIRST (G1-3b — the Fable check's F5; picture 03, which he chose for his D3436: "Add a holiday ·
+   New input, Dec 15", the holiday form in front): the floating windows up among the forms are put in the order they stand,
+   front first, each in a slot one of them held — every other form keeps its place in GUARD_ORDER, so a card of G1-2a's keeps
+   its order */
+function frontFirst(risk: FormAtRisk[]): FormAtRisk[] {
+  const slots = risk.map((f, i) => ({ f, i })).filter(x => winUp(x.f.row.id))
+  const front = [...slots].sort((a, b) => (winAbove(a.f.row.id, b.f.row.id) ? -1 : winAbove(b.f.row.id, a.f.row.id) ? 1 : 0))
+  const out = [...risk]
+  slots.forEach((s, k) => { out[s.i] = front[k]!.f })
+  return out
+}
+/** a form the card named, closed by its row's own quiet close (G1-3b — Discard at Logout closes every form it named, his
+ *  D3413 144 A; the Fable check's F8) — never a ✕ that asks. Help's bug report, which no door closes, by the clearing its
+ *  page hands over (useGuardCloses) */
+export function closeNamedForm(id: string): void {
+  const row = BY_ID.get(id as GuardRowId)
+  if (!row?.open()) return
+  if (row.close) row.close()
+  else CLOSERS.get(row.id)?.()
+}
 setDiscardAsk((skip, answered, which) => {
   const done = new Set(answered)
-  const risk = formsAtRisk(skip, losesOf(which)).filter(f => !done.has(f.row.id))
+  const risk = frontFirst(formsAtRisk(skip, losesOf(which)).filter(f => !done.has(f.row.id)))
   if (!risk.length) return null
   const forms: DiscardForm[] = risk.map(f => ({ name: discardName(f), open: () => f.row.open(), el: () => formEl(f) }))
   return { named: [...new Set(risk.map(f => f.row.id))], go: askDiscard({ forms, at: lastPressedOrOpener() }) }

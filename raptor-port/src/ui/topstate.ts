@@ -57,11 +57,18 @@ export function bellTap(from?: HTMLElement | null): void {
   /* AN ACCESS REQUEST (§15 D3, his D2325 — picture f9): the newest unseen one of the squadrons switched on in his bell, its
      squadron entered when it is not the page's, then Admin → Users there — "1 waiting for access to 149"
      (state/belltap.ts) — the words said only once Admin is the page shown (the page door's `then`, step KR-4) */
-  if (openBellRequest(then => openAdminUsers({}, then), s => HOOKS.toast(s))) return
+  /* (not drawn yet for "Discard what you typed?": the mark at this call, never in state/belltap.ts — the G1-3 brief's
+     Revision 3, its Fable check F4, F7) */
+  if (openBellRequest(then => openAdminUsers({}, then, { asks: 'undrawn' }), s => HOOKS.toast(s))) return
+  /* A BUG REPORT (G1-3b — his D3349; drawn on card 154, picture 04): Help through the page door, which asks "Discard what you
+     typed?" first, hanging from the bell, where a form the page change loses holds two boxes; the toast is said only once
+     Help is the page shown (the door's `then`), so Keep editing says nothing. Its count is read at the press — Help marks
+     the reports seen as it opens. The bell's list closed first, so the card never stands under it (the Fable check's F9) */
   if (bugAlert()) {
     const n = unseenReports()
-    HOOKS.toast(`${n} new bug report${n === 1 ? '' : 's'}`)
-    setPage('help'); notify(); return
+    if (BELLLIST) setBellList(false)
+    setPage('help', {}, () => { HOOKS.toast(`${n} new bug report${n === 1 ? '' : 's'}`) })
+    notify(); return
   }
   const mine = me()
   /* A SCHEDULER'S OWN UNANSWERED INPUT ON A DAY A HOLIDAY'S LINE ALREADY COVERS DOES NOT TAKE THE TAP ([OIL-ASK-NOTIFY] —
@@ -88,7 +95,7 @@ export function bellTap(from?: HTMLElement | null): void {
       const w = enterForLine(inputSqn(row, pageUnit('own')), () => bellTap(from), 'bell')
       if (w === 'asked' || w === 'refused') return
       openInputOnPage(oilHit.iid, () => { HOOKS.toast('Weekend/PH work — confirm your OIL'); setOilAsk(oilHit.iid) },
-        () => { const m = me(); return !!m && oilPendingFor(m).some(h => h.iid === oilHit.iid) }, { door: 'bell' })
+        () => { const m = me(); return !!m && oilPendingFor(m).some(h => h.iid === oilHit.iid) }, { door: 'bell', asks: 'undrawn' })
       return
     }
   }
@@ -240,7 +247,9 @@ export function openNotice(n: Notice): void {
   if (po) {
     const p: any = (PEOPLE as any)[po.who]
     if (!p || p.deleted || p.special) { markNoticeRead(n.id); notify(); return }
-    openAdminUsers({ person: po.who }, () => { markNoticeRead(n.id); setBellList(false) })
+    /* (every bell line of the same squadron that changes the page carries the mark of a press not drawn yet, in the literal it
+       hands the door — never in `o`, which enterForLine shares: the G1-3 brief's Revision 3, its Fable check F4) */
+    openAdminUsers({ person: po.who }, () => { markNoticeRead(n.id); setBellList(false) }, { asks: 'undrawn' })
     return
   }
   /* A SQUADRON'S PLAN LINE (U2 — the plan §21.2 Q4, as far as today's page allows, on the posting line's road above): its
@@ -250,14 +259,14 @@ export function openNotice(n: Notice): void {
      squadron's heading) are U3's and U5's, each added with its own step. */
   if (kindOf(n) === 'sqplan') {
     if (!page) { markNoticeRead(n.id); notify(); return }
-    openAdminUsers({ person: String(((n.what || [])[0] as any).who) }, () => { markNoticeRead(n.id); setBellList(false) })
+    openAdminUsers({ person: String(((n.what || [])[0] as any).who) }, () => { markNoticeRead(n.id); setBellList(false) }, { asks: 'undrawn' })
     return
   }
   /* HIS SANS DAYS WITH NOTHING FILED (owner D2338 — "a tap opening the SANS calendar"): the Inputs page's SANS tab, at the
      month of the first of the days, that day's window open (ui/SansCal.tsx spends the ask) — a desktop and a phone alike */
   const due = sansDueOf(n)
   if (due) {
-    setPage('inputs', { door: 'line', ...o }, () => {
+    setPage('inputs', { door: 'line', ...o, asks: 'undrawn' }, () => {
       markNoticeRead(n.id)
       setBellList(false)
       if (INPVIEW === 'med') setInpView('cal')
@@ -272,12 +281,12 @@ export function openNotice(n: Notice): void {
     const p: any = (n.what || [])[0]
     const day = p.k === 'lw' && p.to ? String(p.to) : String(p.a)
     openWarAt(day, p.k === 'lwopen' || (p.k === 'lwback' && (p.d === 'open' || p.d === 'close')) ? null : n.to,
-      () => { markNoticeRead(n.id); setBellList(false) })
+      () => { markNoticeRead(n.id); setBellList(false) }, { asks: 'undrawn' })
     notify(); return
   }
   const row = inpById(n.iid)
   if (!row) { markNoticeRead(n.id); HOOKS.toast('That input is gone'); notify(); return }
-  openInputOnPage(n.iid, () => { markNoticeRead(n.id); setBellList(false) }, () => stillHis(n), { door: 'line', ...o })
+  openInputOnPage(n.iid, () => { markNoticeRead(n.id); setBellList(false) }, () => stillHis(n), { door: 'line', ...o, asks: 'undrawn' })
 }
 /* AN INPUT'S WINDOW OPENS ONCE ITS PAGE IS THERE (the night of 24 Nov 26, the re-walk's B1 —
    tracker/msq-bell-input-ask.test.tsx). The Inputs page is asked for first. Where the Tracker holds unsaved chart edits on

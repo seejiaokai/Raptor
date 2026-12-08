@@ -173,7 +173,7 @@ import { suspendForPosting, enableAfterPosting, lastAdminIfGone, lastAdminLock, 
 import { accessWas, tellAccess, writeMoveLines, moveTellingsOwed, acctFollowUps, planFollowUps, setTellMovesFirst, type MoveTelling, type LinesMoved } from '../state/acctlines'
 import { markBack, clearBack, CURPAGE } from '../state/view'
 /* every page change by a press goes through the page door (step K6 — the guard rail's plan §4.5, R5 (b)) */
-import { setPage, ownPageRefused } from '../state/store'
+import { setPage, ownPageRefused, type PageOpts } from '../state/store'
 import { askNewWar } from './ui/warask'
 import { applyDelete, deleteCutoff, effectiveToday, stashPreflight } from '../state/person-delete'
 import { peopleStore, settingsStore, finishPeopleWrite, revertUnsavedPeople } from '../state/people-settings-commit'
@@ -1796,7 +1796,9 @@ function postedLinesOf(pid: string, posts: Readonly<Record<string, Person>>, u: 
  *  ringed (ui/cellring.ts — the just-added mark). The page's first-visit landing takes the ask instead of its own
  *  (LeaveWarPage.tsx). A man with no row on the grid (a SANS man while SANS is off the war — B12) is shown his person
  *  window instead. Approvals is left (the bell is another way out of it). */
-export function openWarAt(iso: string, personId?: string | null, first?: () => void): void {
+/* `pass` — the page door's opts, as its caller hands them (G1-3b — the G1-3 brief's Fable check F7: a press not drawn yet
+   passes its `asks: 'undrawn'` at its own call, never baked in here) */
+export function openWarAt(iso: string, personId?: string | null, first?: () => void, pass: PageOpts = {}): void {
   /* (asks first, step K6 — the plan §4.5: refused by the page door, none of it is done) */
   if (ownPageRefused('leavewar')) return
   /* …AND SETS IT ALL ONCE THE PAGE IS THERE (step KR-4 — the Fable check of its brief, F2): since his D2825 the page door
@@ -1821,7 +1823,7 @@ export function openWarAt(iso: string, personId?: string | null, first?: () => v
     else askRing({ personId: onGrid ? pid : '', date: iso })
     first?.()
   }
-  setPage('leavewar', {}, () => { go(); raptorNotify() })
+  setPage('leavewar', pass, () => { go(); raptorNotify() })
   raptorNotify()
 }
 
@@ -5070,12 +5072,13 @@ export function openInputsPage(): void {
  *  window: the ask is left for the war's own top row (ui/warask.ts, ui/Chrome.tsx), the Leave War is brought to the
  *  front — the sheet is the war's, drawn on its page — and the scheduler's screens are told. The sheet still checks
  *  everything itself (a name, an admin, no overlap): the ask grants nothing. */
-export function openNewPeriod(from: string, to: string): void {
+/* (`pass` — the page door's opts, as its caller hands them: G1-3b, the Fable check's F7 — openWarAt's note) */
+export function openNewPeriod(from: string, to: string, pass: PageOpts = {}): void {
   /* (asks first, step K6 — the plan §4.5: refused, the new-period ask is not left) */
   if (ownPageRefused('leavewar')) return
   if (!validIso(from) || !validIso(to) || to < from) return
   /* (the ask is left once the page is there — the door's `then`, step KR-4, F2: a door stopped after its ask leaves none) */
-  setPage('leavewar', {}, () => { askNewWar({ from, to }); raptorNotify() })
+  setPage('leavewar', pass, () => { askNewWar({ from, to }); raptorNotify() })
   raptorNotify()
 }
 

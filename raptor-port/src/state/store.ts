@@ -52,7 +52,7 @@ import { holdNow, setBands, warBand, setHoldRelease, setEnteredByPick, enteredBy
 import { endUndoSession } from '../undo/timeline'
 import { setRole as lwSetRole } from '../leavewar/state/store'
 import { endTrackerSession, trackerSwitchNeeds, trackerSwitchAskAtDoor, trackerStayStanding, trackerEndArrange } from '../tracker/role.js'
-import { refuse, closeOpen, checkEntry, rawOnPurpose, passOf, type GuardOpts, type PagePass } from './guard'
+import { refuse, closeOpen, checkEntry, rawOnPurpose, passOf, askDiscardAt, type GuardOpts, type PagePass } from './guard'
 import { saveGoing, waitForSave, dropDoorWait, closeThenEnter } from './doorwait'
 import { rebindStorageUnit, storageHeld } from '../tracker/storage.js'
 import { isHydrated, hydratePlan, hydrateRolesFor, persistWb } from './persist'
@@ -297,17 +297,34 @@ export function ownSquadronRefused(door?: string, opts?: GuardOpts, again?: () =
 /** THE PAGE DOOR — every page change by a press */
 export function setPage(p: string, o: PageOpts = {}, then?: (waited: boolean) => void): PageGo {
   if (p === view.CURPAGE || pageOffered(p)) {
-    /* G1-3 — A PAGE CHANGE WITHIN ONE SQUADRON (his D3349, D3413): with two or more boxes typed in a form the change loses
-       (G1-1's `form.page`), "Discard what you typed?" first — here, before view.setPage. Not built until he says yes to its
-       drawings (the G1-3 brief's Revision 2 item 3: only Logout was drawn): until then the press goes on quietly, as today,
-       carrying the ONE mark of a road with no card yet, so the test set-ups' page check knows it is named, never missed.
-       A press that carries his answer already (the Tracker brought forward at Logout — ui/logout.ts) hands it on instead */
-    const pass = passOf(o)
-    view.setPage(p, pass.discard || pass.asks ? pass : { asks: 'undrawn' })
+    /* G1-3b — A PAGE CHANGE WITHIN ONE SQUADRON ASKS (his D3349, D3413; drawn on card 154 for the top bar's page tabs, the ☰
+       menu's page links and the bell's bug-report tap — the G1-3 brief's Revision 3 and its Fable check F1): with two or more
+       boxes typed in a form the change loses (G1-1's `form.page`), "Discard what you typed?" first — here, before view.setPage;
+       the page asked for being the page shown asks nothing. A window kept across a page change is neither named nor closed
+       (ruled D3442, card 154's reading 8 — the `page` column). The ask leaves out what the press carries: his answer
+       (`discard` — the Tracker brought forward at Logout, this door's own re-run) and the mark of a press not drawn yet
+       (`asks: 'undrawn'`, put at that press's own call, never here — so a new caller asks: fail-safe). While the card stands
+       the door answers 'asked' and nothing more happens; Keep editing — nothing ever does, `then` never runs; Discard — the
+       press runs again on this one road, his answer in its opts, `then` told it waited, the page redrawn after */
+    if (p !== view.CURPAGE) {
+      const asked = askDiscardAt(o, 'page')
+      if (asked) {
+        void asked.go.then(go => {
+          if (!go) return
+          setPage(p, { ...o, discard: [...(o.discard ?? []), ...asked.named] }, then ? () => then(true) : undefined)
+          notify()
+        })
+        return 'asked'
+      }
+    }
+    view.setPage(p, passOf(o))
     if (then) { notify(); then(false) }
     return 'went'
   }
-  const { door, opts } = doorOf(o)
+  /* (the other squadron's road keeps its own mark, 'G1-2b': a mark of the same-squadron door never rides onto it — the Fable
+     check's F4; the press's run again keeps its whole opts) */
+  const { asks: _samePage, ...other } = o
+  const { door, opts } = doorOf(other)
   return ownFirst(p, pressDoor(door, opts), () => { setPage(p, o, then) }, then)
 }
 /** THE SAME DOOR FOR A PRESS THAT OPENS A WINDOW AND NO PAGE (the holiday's bell line, D2627 A19): on his own pages'
@@ -338,7 +355,9 @@ export function stepPage(p: string): PageGo {
   if (p === view.CURPAGE || pageOffered(p)) { view.setPage(p, { asks: 'G1-4' }); return 'went' }
   const k = pressDoor(undefined, undefined)
   if (refuse(k.door, myUnit(todayIso()), k.opts)) return 'refused'
-  if (saveGoing()) { void waitForSave().then(r => { if (r === 'go') setPage(p) }); return 'asked' }
+  /* (the page after the save it waited for carries the Undo's mark — G1-4 asks for it in the Undo's hook, never the page
+     door's card here: the G1-3b brief's Fable check F6) */
+  if (saveGoing()) { void waitForSave().then(r => { if (r === 'go') setPage(p, { asks: 'G1-4' }) }); return 'asked' }
   /* (the Undo's landing carries the mark of a road G1-4 gives its question to — the plan §16.3: the Undo's own page change
      is never given the card; the G1-2 brief's Fable check F4) */
   STEP = { ...k, opts: { ...k.opts, asks: 'G1-4' }, page: p }

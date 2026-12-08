@@ -150,7 +150,9 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
     const again = () => { const x = inpById(iid); if (x) openInput(x) }
     const w = enterForLine(inputSqn(r, pageUnit('own')), again, 'card', o)
     if (w === 'asked' || w === 'refused') return
-    openInputOnPage(iid, undefined, undefined, { door: 'card', ...o })
+    /* ("Discard what you typed?" is not drawn for this card yet: its mark in this literal only, never in `o`, which
+       enterForLine shares — the G1-3 brief's Revision 3, its Fable check F3, F4) */
+    openInputOnPage(iid, undefined, undefined, { door: 'card', ...o, asks: 'undrawn' })
   }
   return (
     <FloatWin id="oilday" title={`OIL — ${noticeRun(from, to)}`} sub={plain ? undefined : name ? `Public holiday · ${name}` : 'Public holiday'}

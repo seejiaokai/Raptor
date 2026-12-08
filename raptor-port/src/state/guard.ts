@@ -25,7 +25,12 @@ export type GuardOpts = {
      the question — 'undrawn' (a press whose card is not drawn for him yet: the ☰ menu's row and switch line, "Edit on 142 →",
      the name badge, the Input window's chip — the brief's Revision 2 point 2), 'G1-2b' (the bell's taps, the page door, the
      OIL list's card), 'G1-4' (the Undo's row 21 and its page landing). The choke point lets exactly these through; each step
-     removes its own mark */
+     removes its own mark.
+     AT THE PAGE DOOR WITHIN ONE SQUADRON (G1-3b — the G1-3 brief's Revision 3, its Fable check F4): 'undrawn' is the mark of
+     a press of state/store.ts setPage whose card is not drawn yet (a bell line that changes the page, the bell's OIL tap,
+     the welcome card's "Check my quals", the Calendar's "Add a leave period for …", Quals' "+ Add person", the OIL list's
+     card), put at the press's own call — the door asks every other press. On the other squadron's road the door drops it,
+     so that road keeps its own mark, 'G1-2b' */
   asks?: DiscardMark
 }
 export type DiscardMark = 'undrawn' | 'G1-2b' | 'G1-4'
@@ -129,11 +134,13 @@ export const passOf = (opts: GuardOpts): ClosePass => ({ ...(opts.discard ? { di
    nothing is ever at risk. The answer: null — no form at risk (the press goes on at once); else the rows it was asked
    about and a promise, true for Discard */
 export type DiscardAsked = { named: string[]; go: Promise<boolean> }
-/* WHICH FORMS THE PRESS LOSES (G1-3 — its brief's Fable check F5: the seam G1-3's to widen): 'all' — every counted form (G1-2's
-   doors, whose closing closes them all; Logout, which loses them all); 'page' — those a page change loses (G1-1's `form.page`
+/* WHICH FORMS THE PRESS LOSES (G1-3 — its brief's Fable check F5: the seam G1-3's to widen): 'all' — every counted form a
+   door's closing closes (G1-2's doors); 'signout' — every counted form, Help's bug report too (Logout, which loses them all —
+   G1-3b: Help's bug report counts, his D3442, card 154's reading 6, but no door's closing closes it, since Help is shown on
+   every squadron and a pick or the view switch leaves it there); 'page' — those a page change loses (G1-1's `form.page`
    column: the page's own forms and the windows a page change closes, never one that survives it); or the rows named (a bell
    line's ring on Admin → Users already shown: the one open row it replaces) */
-export type DiscardWhich = 'all' | 'page' | readonly string[]
+export type DiscardWhich = 'all' | 'signout' | 'page' | readonly string[]
 type DiscardAskFn = (skip: readonly string[], answered: readonly string[], which: DiscardWhich) => DiscardAsked | null
 let discardAsk: DiscardAskFn | null = null
 export function setDiscardAsk(fn: DiscardAskFn | null): void { discardAsk = fn }

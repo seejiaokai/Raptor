@@ -143,7 +143,8 @@ const rawByName = (): boolean => {
 export const INSTALLED: Checker = makeEntryChecker({
   openRows: countedOpen, rawByName,
   open: skip => (G ? G.whatIsOpen(skip)?.row.id ?? null : null),
-  atRisk: skip => (G ? G.formsAtRisk(skip).map(f => f.row.id) : []),
+  /* (the forms a door's closing closes — G1-3b: Help's bug report is counted, yet no door closes it, ui/guard.ts doorCloses) */
+  atRisk: skip => (G ? G.formsAtRisk(skip, G.doorCloses).map(f => f.row.id) : []),
   pageAtRisk: () => (G ? G.formsAtRisk([], row => !!row.form?.page).map(f => f.row.id) : []),
 })
 setEntryChecker(INSTALLED.hooks)

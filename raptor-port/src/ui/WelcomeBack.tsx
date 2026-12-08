@@ -36,7 +36,8 @@ export function WelcomeBack() {
   return (
     <div className="back-prompt welcome-back" id="welcomeBack">
       <span><b>Welcome back, {p.cs}</b> — check your quals and CAT.</span>
-      <button className="abtn primary" id="welcomeCheck" onClick={() => seen(() => { focusQualsRow(id); setPage('quals') })}>Check my quals</button>
+      {/* ("Discard what you typed?" is not drawn for this press yet: its mark, at its own call — the G1-3 brief's Revision 3) */}
+      <button className="abtn primary" id="welcomeCheck" onClick={() => seen(() => { focusQualsRow(id); setPage('quals', { asks: 'undrawn' }) })}>Check my quals</button>
       <button className="abtn" id="welcomeLater" onClick={() => seen()}>Later</button>
     </div>
   )

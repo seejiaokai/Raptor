@@ -44,10 +44,11 @@ const otherOption = (sel: string): string => {
 
 /* ================= the table's two new columns ================= */
 describe('G1-1 — the table: which rows are forms (his Q-A answer, D3364) and which a page change loses', () => {
-  it('the forms are exactly his Q-A list, each with the boxes that ask (2; the Input window 1 — D3413 141 A)', () => {
+  /* (re-pointed by his D3442, 8 Dec 26 — card 154's reading 6: Help's bug report counts, so a page change and Logout ask) */
+  it('the forms are exactly his Q-A list and Help\'s bug report (D3442), each with the boxes that ask (2; the Input window 1 — D3413 141 A)', () => {
     const forms = GUARD_ROWS.filter(r => r.form).map(r => `${r.id}:${r.form!.at}:${r.form!.page ? 'page' : 'stays'}`)
     expect(forms.sort()).toEqual([
-      'addperson:2:page', 'archrow:2:page', 'everywd:2:stays', 'giveaccess:2:page', 'holiday:2:stays', 'holimport:2:stays',
+      'addperson:2:page', 'archrow:2:page', 'everywd:2:stays', 'giveaccess:2:page', 'helpbug:2:page', 'holiday:2:stays', 'holimport:2:stays',
       'inputdlg:1:stays', 'inputedit:1:stays', 'inputsset:2:page', 'lwsheet:2:stays', 'newsqn:2:page', 'placeedit:2:page',
       'qualsnew:2:page', 'sansset:2:page', 'sqnmove:2:page', 'trk:2:stays', 'userrow:2:page',
     ].sort())

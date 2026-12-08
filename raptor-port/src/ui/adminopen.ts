@@ -11,11 +11,14 @@
    alert's words), run with the intent, only once Admin is the page shown. The page itself spends the intent whether it
    was just mounted or already up (ui/AdminPage.tsx useAdminIntent), so setting it after the page changes nothing there. */
 import { requestAdminUsers, requestAdminRowOpen } from '../state/view'
-import { notify, setPage, ownPageRefused } from '../state/store'
+import { notify, setPage, ownPageRefused, type PageOpts } from '../state/store'
 
-export function openAdminUsers(opts: { newPerson?: boolean; person?: string; open?: true } = {}, first?: () => void): void {
+/* `pass` — the page door's opts, handed on as its caller gives them (G1-3b — the G1-3 brief's Fable check F7): a press whose
+   "Discard what you typed?" is not drawn yet passes `{ asks: 'undrawn' }` at its own call, never baked in here, so a new
+   caller asks by default and the roll-call reads every caller's mark (ui/msq-guard-rollcall.test.ts, R11 (a2)) */
+export function openAdminUsers(opts: { newPerson?: boolean; person?: string; open?: true } = {}, first?: () => void, pass: PageOpts = {}): void {
   if (ownPageRefused('admin')) return
-  setPage('admin', {}, () => {
+  setPage('admin', pass, () => {
     requestAdminUsers(!!opts.newPerson, opts.person)
     if (opts.open) requestAdminRowOpen()
     first?.()

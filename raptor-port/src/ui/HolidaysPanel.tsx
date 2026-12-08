@@ -28,7 +28,9 @@
    says so before he tries: where no period reaches the year at all, D19's line and its way out — "No leave period
    covers 2027 yet. Create it" (`createOilPeriodFor`, a whole year, in draft); where the year is covered in part, the
    dates left out are named, each run with a button that asks the Leave War for its OWN New-period sheet on those dates
-   (`sync.ts openNewPeriod` — nothing about making a period is rebuilt here).
+   (`sync.ts openNewPeriod` — nothing about making a period is rebuilt here). Its "Discard what you typed?" is not drawn
+   for him yet, so each such button carries the mark `asks: 'undrawn'` at its own call (the G1-3 brief's Revision 3): the
+   page changes quietly, as before.
 
    AND A HOLIDAY REFUSED FOR THAT REASON WAITS. The form keeps what he typed, offers the same way out, and saves the
    holiday BY ITSELF the moment a leave period covers its first day — however that period came to be (the plan §3.4:
@@ -209,7 +211,7 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
           {none && <button type="button" className="abtn" data-testid="hol-create-year" onClick={createYear}>Create it</button>}
           {/* covered in part: the Leave War's own New-period sheet, on each run left out */}
           {!none && gaps.map(g => (
-            <button key={g.from} type="button" className="abtn" data-testid={`hol-new-period-${g.from}`} onClick={() => openNewPeriod(g.from, g.to)}>
+            <button key={g.from} type="button" className="abtn" data-testid={`hol-new-period-${g.from}`} onClick={() => openNewPeriod(g.from, g.to, { asks: 'undrawn' })}>
               Add a period for {gapSaid(g)}…
             </button>
           ))}
@@ -432,7 +434,7 @@ export function HolidayForm({ line, year, onClose }: {
           <p className="hol-waiting" data-testid="hol-waiting" role="status">It is kept only while this window stays open, and saved by itself as soon as a leave period covers it.</p>
           {wholeYear(gap)
             ? <button type="button" className="abtn" data-testid="hol-wait-create" onClick={createYear}>Create the {gap.from.slice(0, 4)} leave period</button>
-            : <button type="button" className="abtn" data-testid="hol-wait-period" onClick={() => openNewPeriod(gap.from, gap.to)}>Add a leave period for {gapSaid(gap)}…</button>}
+            : <button type="button" className="abtn" data-testid="hol-wait-period" onClick={() => openNewPeriod(gap.from, gap.to, { asks: 'undrawn' })}>Add a leave period for {gapSaid(gap)}…</button>}
         </div>
       )}
       {/* the buttons stay at the foot of the form while it scrolls under them: with the calendar in it the form is

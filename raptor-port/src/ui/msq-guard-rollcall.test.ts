@@ -708,24 +708,28 @@ type DoorKind = 'last' | 'then' | 'answer' | 'asks first'
    whose function asked first before it moved its marks onto the then) */
 const DOOR_CENSUS: { file: string; at: string; kind: DoorKind; fn?: string; why: string }[] = [
   { file: 'ui/Shell.tsx', at: 'const nav = (p: string) => { setPage(p)', kind: 'last', why: 'a tab: only the pages the squadron in view offers are drawn (row 14)' },
-  { file: 'ui/Drawer.tsx', at: 'const go = () => { setPage(p)', kind: 'last', why: 'a ☰ page: only offered pages are drawn; the menu closed after' },
+  /* (G1-3b re-pointed its words — the Fable check's F2: the menu closes once the card is answered, else at once) */
+  { file: 'ui/Drawer.tsx', at: 'const go = () => { const r = setPage(p)', kind: 'last', why: 'a ☰ page: only offered pages are drawn; the menu closed once the card is answered, else at once (F2)' },
   { file: 'ui/Login.tsx', at: 'setPage(back)', kind: 'last', why: 'his home just entered at the sign-in: every page of it is offered' },
   /* (G1-3 re-pointed its words: the call now carries Logout's answer — R11 row 14 — its kind unchanged) */
   { file: 'ui/logout.ts', at: "setPage('tracker', discard", kind: 'last', why: 'guarded by pageOffered on the same line' },
   { file: 'probe-bridge.ts', at: 'w.setPage = (p: string) => { setPage(p)', kind: 'last', why: 'the developer\'s browser tests only' },
-  { file: 'ui/topstate.ts', at: "setPage('help')", kind: 'last', why: 'the bell\'s bug alert: Help is always offered' },
+  /* (G1-3b: the toast moved onto the door's then — row 7, the Fable check's F9 — so it is said only once Help is shown) */
+  { file: 'ui/topstate.ts', at: "setPage('help', {}, () =>", kind: 'then', why: 'the bell\'s bug alert: Help is always offered; its toast on the door\'s then' },
   { file: 'ui/interactions.ts', at: "setPage('leavewar'); notify()", kind: 'last', why: '"make a period" needs canEditSched(), false on a squadron he only views, so its page is always offered' },
   { file: 'leavewar/sync.ts', at: "if (CURPAGE !== 'inputs') setPage('inputs')", kind: 'last', why: 'openInputsPage: nothing after the page but a redraw' },
-  { file: 'ui/WelcomeBack.tsx', at: "focusQualsRow(id); setPage('quals')", kind: 'last', why: 'the card is drawn only on his own squadron (§18.5), where Quals is offered: its gate stands before the call (checked below)' },
+  { file: 'ui/WelcomeBack.tsx', at: "focusQualsRow(id); setPage('quals'", kind: 'last', why: 'the card is drawn only on his own squadron (§18.5), where Quals is offered: its gate stands before the call (checked below)' },
   { file: 'ui/topstate.ts', at: "setPage('inputs', opts, waited =>", kind: 'then', why: 'openInputOnPage: the Input window opens on the door\'s then' },
   { file: 'leavewar/sync.ts', at: "setPage('inputs', {}, () =>", kind: 'then', why: 'openInputWindow: the clash note\'s window on the door\'s then' },
   { file: 'ui/topstate.ts', at: "ownSquadronFirst({ door: 'line', ...o }, () =>", kind: 'then', why: 'a holiday\'s line: the OIL list once his own squadron is in view' },
   /* (step KR-4 — the Fable check of its brief, F2: the page door can stop after its ask passed, so these four set what they
      set on the door's then, no longer before the page; each still asks first — `fn`, checked as before) */
-  { file: 'ui/topstate.ts', at: "setPage('inputs', { door: 'line', ...o }, () =>", kind: 'then', fn: 'openNotice', why: 'his SANS reminder: the line read, the list closed, the tab, month and day set on the door\'s then — openNotice asks first' },
-  { file: 'ui/adminopen.ts', at: "setPage('admin', {}, () =>", kind: 'then', fn: 'openAdminUsers', why: 'the Users intent (and the caller\'s marks) on the door\'s then' },
-  { file: 'leavewar/sync.ts', at: "setPage('leavewar', {}, () => { go()", kind: 'then', fn: 'openWarAt', why: 'the war selected, Approvals and Balances put away, the ring asked for, on the door\'s then' },
-  { file: 'leavewar/sync.ts', at: "setPage('leavewar', {}, () => { askNewWar", kind: 'then', fn: 'openNewPeriod', why: 'the new-period ask left on the door\'s then' },
+  /* (G1-3b: the undrawn mark in the SANS reminder's own literal, and the three helpers hand on what their caller passes —
+     the Fable check's F4, F7 — their words re-pointed, their kinds unchanged) */
+  { file: 'ui/topstate.ts', at: "setPage('inputs', { door: 'line', ...o, asks: 'undrawn' }, () =>", kind: 'then', fn: 'openNotice', why: 'his SANS reminder: the line read, the list closed, the tab, month and day set on the door\'s then — openNotice asks first' },
+  { file: 'ui/adminopen.ts', at: "setPage('admin', pass, () =>", kind: 'then', fn: 'openAdminUsers', why: 'the Users intent (and the caller\'s marks) on the door\'s then' },
+  { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { go()", kind: 'then', fn: 'openWarAt', why: 'the war selected, Approvals and Balances put away, the ring asked for, on the door\'s then' },
+  { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { askNewWar", kind: 'then', fn: 'openNewPeriod', why: 'the new-period ask left on the door\'s then' },
   /* (K7b: snapView asks the Undo's own door, stepPage — the same question, the page set with no notify of its own, so the
      landing enters his own squadron on the step's own notify, after its writes; still an 'answer', its then only on went) */
   { file: 'state/undo-wire.ts', at: "stepPage(land.primary) !== 'went'", kind: 'answer', why: 'snapView: the landing\'s then only on went (row 13 — no road reaches it); the step\'s own door, so the landing comes after the step\'s writes (K7b)' },
@@ -818,7 +822,7 @@ describe('R5 (c) — every call of the page door, with its kind (the plan §4.5\
   })
   it('the "Welcome back" card\'s own gate (his own squadron in view) stands before its call of the door', () => {
     const src = uncomment(read('ui/WelcomeBack.tsx'))
-    const gate = src.search(/if \(UNIT !== homeOn\(id, todayIso\(\)\)\) return null/), call = src.search(/setPage\('quals'\)/)
+    const gate = src.search(/if \(UNIT !== homeOn\(id, todayIso\(\)\)\) return null/), call = src.search(/setPage\('quals'/)
     expect(gate, 'the gate').toBeGreaterThan(-1)
     expect(gate < call, 'before the call').toBe(true)
   })
@@ -835,7 +839,7 @@ describe('R5 (c) — every call of the page door, with its kind (the plan §4.5\
     const noAnswer = files['state/undo-wire.ts']!.split("stepPage(land.primary) !== 'went'").join("stepPage(land.primary) !== 'gone'")
     expect(censusProblems({ ...files, 'state/undo-wire.ts': noAnswer }).length).toBeGreaterThan(0)
     const noAsk = files['ui/adminopen.ts']!.split("if (ownPageRefused('admin')) return").join('')
-    expect(censusProblems({ ...files, 'ui/adminopen.ts': noAsk })).toEqual(['ui/adminopen.ts: openAdminUsers\'s first statement is not its ownPageRefused line ("setPage(\'admin\', {}, () => {")'])
+    expect(censusProblems({ ...files, 'ui/adminopen.ts': noAsk })).toEqual(['ui/adminopen.ts: openAdminUsers\'s first statement is not its ownPageRefused line ("setPage(\'admin\', pass, () => {")'])
   })
 })
 
@@ -1059,33 +1063,37 @@ describe('TO_COME — what is left is owed by a later step, by name, never by a 
    G1-2's choke point does not hold it (the KR plan §16.2 — "the weaker guard, said so"); this roll-call is one of its two
    holds, the test set-ups' page check (testing/entry-checker.ts `page`, told from state/view.ts setPage) the other.
    Each press says which row of the brief's table it is and what it does at a page change:
-   - 'asks'     — built: "Discard what you typed?" first (Logout — rows 3 and 4; drawn in round two's 02);
-   - 'undrawn'  — it will ask, once he says yes to its drawing (rows 1, 2, 5, 6, 7, 8, 9, 10 — Revision 2 item 3): until
-                  then it goes through the store's ONE 'undrawn' tag (state/store.ts setPage), quiet as today;
+   - 'asks'     — built: "Discard what you typed?" first (Logout — rows 3 and 4, drawn in round two's 02; since G1-3b the top
+                  bar's page tabs, the ☰ menu's page links and the bell's bug-report tap — rows 1, 2, 7, drawn on card 154);
+   - 'undrawn'  — it will ask, once he says yes to its drawing (rows 5, 6, 8, 9, 10 and the OIL list's card, 22 — the
+                  Revision 3 and the Fable check's F3, F7): until then it carries `asks: 'undrawn'` AT ITS OWN CALL, so
+                  the store's door asks by default and a new caller asks (fail-safe — Revision 3), quiet as today;
+   - 'helper'   — a helper's own call of the door (openAdminUsers, openWarAt, openNewPeriod): it hands on what its caller
+                  passes, so each CALLER is in the helpers' roll-call below (F7), with its mark or none;
    - 'carries'  — it carries an answer already given (row 14: the Tracker brought forward at Logout carries Logout's);
    - 'must not' — it asks nothing, with the reason;
    - 'G1-4'     — the Undo's page landing: G1-4 asks for it in the Undo's hook (row 16);
    - 'no page'  — it changes no page. */
-type PressNow = 'asks' | 'undrawn' | 'carries' | 'must not' | 'G1-4' | 'no page'
+type PressNow = 'asks' | 'undrawn' | 'carries' | 'must not' | 'G1-4' | 'no page' | 'helper'
 type PageRoll = { file: string; at: string; row: string; now: PressNow; why: string }
 /* (a) every call of the store's page door outside state/store.ts — the R5 census's calls, each with its G1-3 row */
 const PAGE_ROLL: PageRoll[] = [
-  { file: 'ui/Shell.tsx', at: 'const nav = (p: string) => { setPage(p)', row: '1', now: 'undrawn', why: 'the top bar\'s page tabs — asks once his drawing is approved' },
-  { file: 'ui/Drawer.tsx', at: 'const go = () => { setPage(p)', row: '2', now: 'undrawn', why: 'the ☰ menu\'s page links — asks once drawn; its closing then the door\'s then (F2)' },
+  { file: 'ui/Shell.tsx', at: 'const nav = (p: string) => { setPage(p)', row: '1', now: 'asks', why: 'the top bar\'s page tabs — click, Enter and Space (drawn: card 154, picture 01)' },
+  { file: 'ui/Drawer.tsx', at: 'const go = () => { const r = setPage(p)', row: '2', now: 'asks', why: 'the ☰ menu\'s page links — the menu open under the card, closed once it is answered (drawn: card 154, picture 02; F2)' },
   { file: 'ui/Login.tsx', at: 'setPage(back)', row: '13', now: 'must not', why: 'a sign-in reopening its page: a fresh session holds no form' },
   { file: 'ui/logout.ts', at: "setPage('tracker', discard", row: '14', now: 'carries', why: 'the Tracker brought forward for its question at Logout carries Logout\'s answer — never asks again (F3)' },
   { file: 'probe-bridge.ts', at: 'w.setPage = (p: string) => { setPage(p)', row: '18', now: 'must not', why: 'a test aid, not a press' },
-  { file: 'ui/topstate.ts', at: "setPage('help')", row: '7', now: 'undrawn', why: 'the bell\'s bug-report tap — asks once drawn, its toast then on the door\'s then' },
+  { file: 'ui/topstate.ts', at: "setPage('help', {}, () =>", row: '7', now: 'asks', why: 'the bell\'s bug-report tap — its toast on the door\'s then, the bell\'s list closed first (drawn: card 154, picture 04; F9)' },
   { file: 'ui/interactions.ts', at: "setPage('leavewar'); notify()", row: '12', now: 'must not', why: 'Edit Schedule\'s "create the period": no counted page form can be open on Edit Schedule' },
   { file: 'leavewar/sync.ts', at: "if (CURPAGE !== 'inputs') setPage('inputs')", row: '11', now: 'must not', why: 'pressed on the Leave War, where no counted page form can be open' },
-  { file: 'ui/WelcomeBack.tsx', at: "focusQualsRow(id); setPage('quals')", row: '8', now: 'undrawn', why: 'the welcome card\'s "Check my quals" — asks first once drawn, marking only after Discard' },
-  { file: 'ui/topstate.ts', at: "setPage('inputs', opts, waited =>", row: '5', now: 'undrawn', why: 'an input\'s line and the bell\'s OIL tap (openInputOnPage) — asks once drawn' },
+  { file: 'ui/WelcomeBack.tsx', at: "focusQualsRow(id); setPage('quals', { asks: 'undrawn' })", row: '8', now: 'undrawn', why: 'the welcome card\'s "Check my quals" — asks first once drawn, marking only after Discard' },
+  { file: 'ui/topstate.ts', at: "setPage('inputs', opts, waited =>", row: '5, 22', now: 'helper', why: 'openInputOnPage — an input\'s line, the bell\'s OIL tap and the OIL list\'s card hand their opts on (the helpers\' roll-call)' },
   { file: 'leavewar/sync.ts', at: "setPage('inputs', {}, () =>", row: '11', now: 'must not', why: 'openInputWindow, pressed on the Leave War, where no counted page form can be open' },
   { file: 'ui/topstate.ts', at: "ownSquadronFirst({ door: 'line', ...o }, () =>", row: '5', now: 'no page', why: 'a holiday\'s line: the OIL list over the page he is on, no page change' },
-  { file: 'ui/topstate.ts', at: "setPage('inputs', { door: 'line', ...o }, () =>", row: '5', now: 'undrawn', why: 'his SANS reminder — asks once drawn' },
-  { file: 'ui/adminopen.ts', at: "setPage('admin', {}, () =>", row: '5, 6, 10', now: 'undrawn', why: 'a posting or Plan line, an access request, Quals\' "+ Add person" — asks once drawn (row 6, the ring on Admin already shown, in openNotice)' },
-  { file: 'leavewar/sync.ts', at: "setPage('leavewar', {}, () => { go()", row: '5', now: 'undrawn', why: 'a Leave War line — asks once drawn' },
-  { file: 'leavewar/sync.ts', at: "setPage('leavewar', {}, () => { askNewWar", row: '9', now: 'undrawn', why: 'the Calendar\'s "Add a leave period for …" — asks once drawn' },
+  { file: 'ui/topstate.ts', at: "setPage('inputs', { door: 'line', ...o, asks: 'undrawn' }, () =>", row: '5', now: 'undrawn', why: 'his SANS reminder — asks once drawn; the mark in this literal only, never in `o`, which enterForLine shares (F4)' },
+  { file: 'ui/adminopen.ts', at: "setPage('admin', pass, () =>", row: '5, 6, 10, 15', now: 'helper', why: 'openAdminUsers hands on its caller\'s opts — a posting or Plan line, an access request, Quals\' "+ Add person", "Edit on 142 →" (the helpers\' roll-call)' },
+  { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { go()", row: '5', now: 'helper', why: 'openWarAt hands on its caller\'s opts — a Leave War line (the helpers\' roll-call)' },
+  { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { askNewWar", row: '9', now: 'helper', why: 'openNewPeriod hands on its caller\'s opts — the Calendar\'s "Add a leave period for …" (the helpers\' roll-call)' },
   { file: 'state/undo-wire.ts', at: "stepPage(land.primary) !== 'went'", row: '16', now: 'G1-4', why: 'the Undo\'s own page landing: a card there would stop the page but not the step — G1-4 asks in the Undo\'s hook' },
 ]
 /* (b) every caller of Logout (ui/logout.ts logOut) — the ask sits inside logOut(), so no press of it can miss it (F6) */
@@ -1094,6 +1102,56 @@ const LOGOUT_ROLL: PageRoll[] = [
   { file: 'ui/Drawer.tsx', at: 'void logOut({ menu:', row: '4', now: 'asks', why: 'the ☰ menu\'s Logout, the menu kept open under the card and closed after the answer (drawn: round two 02, phone; F1, F2)' },
   { file: 'ui/AccessScreen.tsx', at: 'id="accOut" onClick={() => { void logOut() }}', row: '19', now: 'must not', why: '"Sign out" on the access screens: no counted form is drawn where the app\'s own pages are not (a test pins it)' },
 ]
+/* (a2) EVERY CALLER OF THE PAGE DOOR'S HELPERS (G1-3b — the Fable check's F7): a mark handed to a helper is invisible to (a),
+   so each caller of openAdminUsers, openWarAt, openNewPeriod, openInputOnPage, openInputWindow and openInputsPage is here,
+   read as its whole call: 'mark' — it carries `asks: 'undrawn'` (a press not drawn yet: quiet as today until his yes);
+   'nothing' — it carries no mark, with the reason. A call carrying the mark that is not listed 'mark' fails, and so does a
+   'mark' call that lost it. Fourteen calls, the Fable check's table */
+type HelperRoll = { file: string; at: string; row: string; now: 'mark' | 'nothing'; why: string }
+const HELPER_ROLL: HelperRoll[] = [
+  { file: 'ui/topstate.ts', at: 'openAdminUsers({}, then', row: '5', now: 'mark', why: 'the bell\'s access request (openBellRequest): a bell line of its kind, not drawn yet — the mark in the lambda, never in state/belltap.ts' },
+  { file: 'ui/topstate.ts', at: 'openInputOnPage(oilHit.iid', row: '5', now: 'mark', why: 'the bell\'s OIL tap: not drawn yet' },
+  { file: 'ui/topstate.ts', at: 'openAdminUsers({ person: po.who }', row: '5, 6', now: 'mark', why: 'a posting line: not drawn yet (row 6, its ring on Admin already shown, stays MISSING)' },
+  { file: 'ui/topstate.ts', at: 'openAdminUsers({ person: String(', row: '5, 6', now: 'mark', why: 'a squadron\'s Plan line: not drawn yet (row 6 the same)' },
+  { file: 'ui/topstate.ts', at: 'openWarAt(day', row: '5', now: 'mark', why: 'a Leave War line: not drawn yet' },
+  { file: 'ui/topstate.ts', at: 'openInputOnPage(n.iid', row: '5', now: 'mark', why: 'an input\'s line: not drawn yet' },
+  { file: 'ui/OilDayList.tsx', at: 'openInputOnPage(iid', row: '22', now: 'mark', why: 'the OIL list\'s card (F3): not drawn yet — the mark in its own literal, never in `o`, which enterForLine shares' },
+  { file: 'ui/QualsPage.tsx', at: 'openAdminUsers({ newPerson: true }', row: '10', now: 'mark', why: 'Quals\' "+ Add person": not drawn yet' },
+  { file: 'ui/UsersPanel.tsx', at: 'openAdminUsers({ person: p.pid, open: true })', row: '15', now: 'nothing', why: '"Edit on 142 →" lands on Admin already shown (the page asked for is the page shown) after a pick that closed every form — and the file is not this step\'s to edit' },
+  { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(g.from', row: '9', now: 'mark', why: 'the Calendar\'s leave-period button for a run of dates: not drawn yet' },
+  { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(gap.from', row: '9', now: 'mark', why: 'the Calendar\'s "Add a leave period for …": not drawn yet' },
+  { file: 'leavewar/ui/Chrome.tsx', at: "c.wayOut === 'inputs' && c.iid && openInputWindow(", row: '11', now: 'nothing', why: 'pressed on the Leave War, where no counted page form can be open' },
+  { file: 'leavewar/ui/Chrome.tsx', at: "c.wayOut === 'war' && c.iid && openInputWindow(", row: '11', now: 'nothing', why: 'pressed on the Leave War, where no counted page form can be open' },
+  { file: 'leavewar/ui/ClosedNoteSheet.tsx', at: 'openInputsPage()', row: '11', now: 'nothing', why: 'pressed on the Leave War, where no counted page form can be open' },
+]
+const HELPERS = ['openAdminUsers', 'openWarAt', 'openNewPeriod', 'openInputOnPage', 'openInputWindow', 'openInputsPage'] as const
+/** every call of a helper in a file, as its whole call (balanced brackets, its white space folded) — never its definition */
+export function helperCalls(src: string): string[] {
+  const s = uncomment(src)
+  const out: string[] = []
+  const re = new RegExp(`(^|[^.\\w])(${HELPERS.join('|')})\\(`, 'g')
+  for (const m of s.matchAll(re)) {
+    const at = m.index! + m[1]!.length
+    if (/function\s+$/.test(s.slice(Math.max(0, at - 20), at))) continue
+    let i = s.indexOf('(', at), depth = 0
+    for (; i < s.length; i++) { if (s[i] === '(') depth++; else if (s[i] === ')' && --depth === 0) break }
+    const lineStart = s.lastIndexOf('\n', at) + 1
+    out.push(s.slice(lineStart, i + 1).replace(/\s+/g, ' ').trim())
+  }
+  return out
+}
+const UNDRAWN_MARK = /asks:\s*'undrawn'/
+function helperProblems(files: Record<string, string>, roll: readonly HelperRoll[] = HELPER_ROLL): string[] {
+  const found = Object.entries(files).flatMap(([file, raw]) => helperCalls(raw).map(line => ({ file, line })))
+  const out = rollProblems(found, roll)
+  for (const c of roll) {
+    const f = found.find(x => x.file === c.file && x.line.includes(c.at))
+    if (!f) continue
+    if (c.now === 'mark' && !UNDRAWN_MARK.test(f.line)) out.push(`${c.file}: "${c.at}" lost its 'undrawn' mark`)
+    if (c.now === 'nothing' && UNDRAWN_MARK.test(f.line)) out.push(`${c.file}: "${c.at}" carries a mark the roll-call does not name`)
+  }
+  return out
+}
 /* (c) every view.setPage in state/store.ts carries what the change carries (the set-ups' page check reads it, F10) — a
    press's answer or mark, or the app's own move named (§4.1 row 20) — save the two that run after a closing */
 const STORE_AFTER_CLOSING: { at: string; why: string }[] = [
@@ -1170,17 +1228,38 @@ describe('R11 — G1-3: every press that changes the page says what it loses (th
   it('(b) every Logout is in the roll-call: the top bar\'s and the ☰ menu\'s ask; the access screen\'s "Sign out" must not', () => {
     expect(rollProblems(logoutLines(allSrc()), LOGOUT_ROLL)).toEqual([])
   })
-  it('(b) the ask sits inside logOut(): G1\'s card before the Tracker\'s question, the Input window left out of it (F6, Revision 2 item 4)', () => {
+  /* (re-pointed by his D3436: the Input window is no longer left out — Logout names every half-typed form, the window too) */
+  it('(b) the ask sits inside logOut(): G1\'s card before the Tracker\'s question, every form asked about, the Input window\'s too (F6, his D3436)', () => {
     const body = fnBody(uncomment(read('ui/logout.ts')), 'logOut')
     expect(body, 'logOut').toBeTruthy()
-    const ask = body!.search(/askDiscardAt\(\{ skip: \['inputedit', 'inputdlg'\] \}\)/), trk = body!.search(/trackerMayLogOut\(/)
-    expect(ask, 'the ask, the Input window\'s two rows left out').toBeGreaterThan(-1)
+    const ask = body!.search(/askDiscardAt\(\{\}, 'signout'\)/), trk = body!.search(/trackerMayLogOut\(/)
+    expect(ask, 'the ask, every counted form').toBeGreaterThan(-1)
     expect(ask < trk, 'before the Tracker\'s question').toBe(true)
+    expect(body!.includes("'inputedit', 'inputdlg'] })"), 'no skip of the Input window').toBe(false)
   })
-  it('(a) the store\'s page door within one squadron tags the press \'undrawn\' in ONE place until his yes (Revision 2 item 3), never a second device', () => {
+  /* (re-pointed by G1-3b — Revision 3, "fail-safe, not fail-open": the one tag in the door went; each undrawn press carries
+     its own mark, so a new caller asks) */
+  it('(a) the store\'s page door within one squadron carries NO \'undrawn\' of its own: it asks, before view.setPage', () => {
     const body = fnBody(uncomment(read('state/store.ts')), 'setPage')!
-    expect(body.match(/'undrawn'/g)?.length, 'one tag').toBe(1)
-    expect(body.indexOf("'undrawn'") < body.indexOf('ownFirst('), 'in its same-squadron branch, before the other squadron\'s').toBe(true)
+    expect(body.includes("'undrawn'"), 'no default mark in the door').toBe(false)
+    const ask = body.indexOf("askDiscardAt(o, 'page')"), set = body.indexOf('view.setPage(')
+    expect(ask > -1 && ask < set, 'the ask before the page changes').toBe(true)
+  })
+  it('(a) each press of the roll-call says it: an "asks" line carries no mark, an "undrawn" line carries it', () => {
+    const lines = pageDoorLines(allSrc())
+    for (const r of PAGE_ROLL) {
+      const l = lines.find(x => x.file === r.file && x.line.includes(r.at))?.line ?? ''
+      if (r.now === 'asks') expect(UNDRAWN_MARK.test(l), `${r.at}: asks`).toBe(false)
+      if (r.now === 'undrawn') expect(UNDRAWN_MARK.test(l), `${r.at}: marked`).toBe(true)
+    }
+  })
+  it('(a2) every caller of the door\'s helpers is in the roll-call once, its mark as listed (F7); "Edit on 142 →" carries nothing', () => {
+    expect(helperProblems(allSrc())).toEqual([])
+    expect(HELPER_ROLL.length).toBe(14)
+  })
+  it('row 21 (F6): the Undo\'s page after a save it waited for carries \'G1-4\', never the door\'s card', () => {
+    const body = fnBody(uncomment(read('state/store.ts')), 'stepPage')!
+    expect(body).toContain("if (r === 'go') setPage(p, { asks: 'G1-4' })")
   })
   it('(c) every page change of state/store.ts carries a press\'s answer or mark, or names the app\'s own move — but the two after a closing (F10)', () => {
     expect(storeBarePageChanges(read('state/store.ts'))).toEqual([])
@@ -1189,15 +1268,26 @@ describe('R11 — G1-3: every press that changes the page says what it loses (th
   it('(d) every caller of the Inputs tab and month setters is in the roll-call: none asks (row 17, his told reading Q-J)', () => {
     expect(rollProblems(tabMonthLines(allSrc()), TAB_MONTH_ROLL)).toEqual([])
   })
-  it('every entry carries its row and its reason; the undrawn rows are exactly 1, 2, 5, 6, 7, 8, 9, 10 (Revision 2 item 3)', () => {
-    for (const r of [...PAGE_ROLL, ...LOGOUT_ROLL]) expect(r.why.length, r.at).toBeGreaterThan(15)
-    const undrawn = new Set(PAGE_ROLL.filter(r => r.now === 'undrawn').flatMap(r => r.row.split(', ')))
-    expect([...undrawn].sort((a, b) => +a - +b)).toEqual(['1', '2', '5', '6', '7', '8', '9', '10'])
+  /* (re-pointed by G1-3b: rows 1, 2 and 7 ask — drawn on card 154; the OIL list's card is row 22, the Fable check's F3) */
+  it('every entry carries its row and its reason; the undrawn rows are exactly 5, 6, 8, 9, 10 and 22 (Revision 3, F3, F7)', () => {
+    for (const r of [...PAGE_ROLL, ...LOGOUT_ROLL, ...HELPER_ROLL]) expect(r.why.length, r.at).toBeGreaterThan(15)
+    const undrawn = new Set([...PAGE_ROLL.filter(r => r.now === 'undrawn'), ...HELPER_ROLL.filter(r => r.now === 'mark')].flatMap(r => r.row.split(', ')))
+    expect([...undrawn].sort((a, b) => +a - +b)).toEqual(['5', '6', '8', '9', '10', '22'])
+    const asks = new Set([...PAGE_ROLL, ...LOGOUT_ROLL].filter(r => r.now === 'asks').flatMap(r => r.row.split(', ')))
+    expect([...asks].sort((a, b) => +a - +b)).toEqual(['1', '2', '3', '4', '7'])
   })
   it('(the scan\'s own check, true on any code) a planted caller is reported; a known one twice is caught; a bare store page change is caught', () => {
     expect(rollProblems([{ file: 'ui/x.tsx', line: "setPage('quals')" }], PAGE_ROLL).length).toBeGreaterThan(0)
     expect(rollProblems(pageDoorLines(allSrc()).concat([{ file: 'ui/Shell.tsx', line: 'const nav = (p: string) => { setPage(p); notify() }' }]), PAGE_ROLL).some(p => /lines found/.test(p))).toBe(true)
     expect(storeBarePageChanges("  view.setPage('inputs')\n  view.setPage('x', { asks: 'G1-4' })\n")).toEqual(["view.setPage('inputs')"])
     expect(rollProblems([{ file: 'ui/y.tsx', line: 'setCalMonth({ y: 1, m: 1 })' }], TAB_MONTH_ROLL)[0]).toMatch(/not in the roll-call/)
+    /* (G1-3b, F7) the helpers' scan: a call across lines is read whole; a new caller copying the mark is caught; a mark lost
+       is caught; a definition and a comment are no call */
+    expect(helperCalls("x(1)\n  openInputOnPage(a, () => {},\n    b, { door: 'bell', asks: 'undrawn' })\n")).toEqual(["openInputOnPage(a, () => {}, b, { door: 'bell', asks: 'undrawn' })"])
+    expect(helperCalls('export function openWarAt(iso: string) {}\n// openWarAt(x)\n')).toEqual([])
+    const files = allSrc()
+    expect(helperProblems({ ...files, 'ui/z.tsx': "openAdminUsers({}, undefined, { asks: 'undrawn' })" }).some(p => /not in the roll-call/.test(p))).toBe(true)
+    const lost = files['ui/QualsPage.tsx']!.split("asks: 'undrawn'").join("door: 'x'")
+    expect(helperProblems({ ...files, 'ui/QualsPage.tsx': lost }).some(p => /lost its 'undrawn' mark/.test(p))).toBe(true)
   })
 })

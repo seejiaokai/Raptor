@@ -8,11 +8,11 @@
    D1626) — drawn for Logout on both bars in round two's picture 02 (docs/mock/2026-12-07-g1-round2/), the only press of
    G1-3 that was drawn, so the only one built (Revision 2 item 3).
 
-   Logout's order while the questions his look holds wait (Revision 2 item 4): a CHANGED Input window is left exactly as
-   today and left out of G1's card; an UNCHANGED one is closed with no question before the Tracker's question (F3 — ruled D3442,
-   card 154's reading 12; the changed window on the card, his D3436, is G1-3b's); then
-   G1's card for every other counted form; then the Tracker's question. Discard, then the Tracker's Stay: today's road —
-   signed in, on the Tracker, the form gone, nothing stored (item 5 — a reading, told to him).
+   Logout's order since G1-3b (his D3436, card 148 A — round three's picture 03): ONE card for every counted form, the
+   Input window named with anything else half typed, never its own question first; Discard closes every form named (his
+   D3413 144 A), then an UNCHANGED Input window with no question (ruled D3442, card 154's reading 12); then the Tracker's
+   question. Discard, then the Tracker's Stay: signed in, on the Tracker, what he discarded gone, nothing stored (ruled
+   D3442, card 154's reading 11).
 
    Tests press as a person does (F13): the ☰ menu opened by a press, then its Logout; on a desktop the press moves the keys
    to the control first. The world: three squadrons (withThird). Hunter is 142's admin. */
@@ -238,20 +238,28 @@ describe('G1-3 — Logout\'s order: the Input window, G1\'s card, the Tracker\'s
     expect(bandit(), 'nothing stored').toBe(false)
     expect(reloads).toBe(0)
   })
-  it('a CHANGED Input window is left out of G1\'s card (Revision 2 item 4, F4): with "Add a person" typed the card names only "Add a person"', async () => {
+  /* (re-pointed by his D3436, 8 Dec 26 — card 148 A: Logout asks the ONE "Discard what you typed?", the Input window named on
+     its grey line with anything else half typed, never the window's own question first; until then G1-3 left it out) */
+  it('a CHANGED Input window and "Add a person": ONE card naming both (his D3436); the window\'s own question never shown', async () => {
     await app('hunter')
     await inputChanged()
     await addPersonTwo()
     expect(INPEDIT, 'the premise: the Input window still open over Admin').toBeTruthy()
     expect(formsAtRisk().map(f => f.row.id), 'the premise: the Input window (its floating shape) and "Add a person" at risk').toEqual(['inputdlg', 'addperson'])
     await barLogout()
-    expect(cardWords()?.sub, 'the Input window not named').toBe('Add a person')
+    const sub = cardWords()?.sub ?? ''
+    expect(sub.split(' · ').length, `both named: ${sub}`).toBe(2)
+    expect(sub.endsWith(' · Add a person'), `the window in front first: ${sub}`).toBe(true)
+    expect(document.body.textContent, 'the window\'s own question never asked').not.toContain('This input has unsaved changes')
   })
-  it('a CHANGED Input window alone: no card — signed out as today (its own question at Logout waits for his look)', async () => {
+  it('a CHANGED Input window alone: the card names it (his D3436); Discard closes it, then signed out', async () => {
     await app('hunter')
     await inputChanged()
     await barLogout()
-    expect(card()).toBeNull()
+    expect(cardWords()?.sub, 'the window named').toBeTruthy()
+    expect(document.body.textContent, 'its own question never asked').not.toContain('This input has unsaved changes')
+    await press(tid('discard-go'), 'Discard')
+    expect(INPEDIT, 'the window closed').toBeNull()
     await vi.waitFor(() => expect(SESSION).toBeNull(), { timeout: 5000, interval: 5 })
   })
   it('an UNCHANGED Input window is closed with no question before the Tracker\'s question (F3 — the builder\'s reading)', async () => {
@@ -266,6 +274,73 @@ describe('G1-3 — Logout\'s order: the Input window, G1\'s card, the Tracker\'s
     expect(card(), 'no card').toBeNull()
     expect(INPEDIT, 'the window closed before the Tracker asks').toBeNull()
     expect($('[data-testid="win-inputedit"]'), 'not drawn over the question').toBeNull()
+  })
+})
+
+/* ---- G1-3b: picture 03 — the Input window changed and "Add a holiday" half typed (his D3436; F5, F8) ---- */
+/** on the Inputs page: the Input window with one change, then "Add a holiday" with two boxes (opened after it, so in front) */
+async function pictureThree() {
+  await OPEN.inputedit!.open()
+  await act(async () => { fireEvent.change($('#inpEditRmk')!, { target: { value: 'one change' } }) })
+  await settle()
+  await OPEN.holiday!.open()
+  await typeIn('[data-testid="hol-short"]', 'FD')
+  expect(formsAtRisk().map(f => f.row.id), 'the premise: the window and the holiday form at risk').toEqual(['inputedit', 'holiday'])
+}
+const holidayOpen = () => !!tid('win-holiday')
+
+describe('G1-3b — Logout with the Input window changed and "Add a holiday" half typed: ONE card (his D3436, picture 03)', () => {
+  it('the card names both, the window in front first ("Add a holiday · …", F5); Keep editing: signed in, both as typed', async () => {
+    await app('hunter')
+    await pictureThree()
+    await barLogout()
+    const sub = cardWords()?.sub ?? ''
+    expect(sub.startsWith('Add a holiday · '), `picture 03's order: ${sub}`).toBe(true)
+    expect(document.body.textContent, 'the window\'s own question never asked').not.toContain('This input has unsaved changes')
+    await press(tid('discard-stay'), 'Keep editing')
+    expect(SESSION).toBeTruthy()
+    expect(INPEDIT, 'the window as typed').toBeTruthy()
+    expect(($('#inpEditRmk') as HTMLTextAreaElement).value).toBe('one change')
+    expect(holidayOpen(), 'the holiday form as typed').toBe(true)
+  })
+  it('Discard with unsaved chart edits: the window AND the holiday form closed BEFORE the Tracker\'s question (F8 — his D3413 144 A, D3436), never under it', async () => {
+    await app('hunter')
+    await goTracker()
+    await chartEdit()
+    await pictureThree()
+    await barLogout()
+    await press(tid('discard-go'), 'Discard')
+    await untilTrackerAsks()
+    expect(INPEDIT, 'the window closed before the question').toBeNull()
+    expect($('[data-testid="win-inputedit"]'), 'not drawn over it').toBeNull()
+    expect(holidayOpen(), 'the holiday form closed too').toBe(false)
+  })
+  it('Discard, then the Tracker\'s Stay: signed in on the Tracker, everything he discarded gone, nothing stored (ruled D3442, card 154\'s reading 11)', async () => {
+    await app('hunter')
+    await goTracker()
+    await chartEdit()
+    await pictureThree()
+    await barLogout()
+    await press(tid('discard-go'), 'Discard')
+    await untilTrackerAsks()
+    await act(async () => { C.dlgClose(false); await Promise.resolve() })
+    await settle()
+    expect(SESSION, 'signed in').toBeTruthy()
+    expect(CURPAGE).toBe('tracker')
+    expect([INPEDIT, holidayOpen()], 'both gone').toEqual([null, false])
+    expect(formsAtRisk()).toEqual([])
+  })
+  it('the ☰ Logout the same: the menu closed before the Tracker\'s question, the window and the holiday form gone', async () => {
+    await app('hunter')
+    await goTracker()
+    await chartEdit()
+    await pictureThree()
+    await menuLogout()
+    expect((cardWords()?.sub ?? '').startsWith('Add a holiday · ')).toBe(true)
+    await press(tid('discard-go'), 'Discard')
+    await untilTrackerAsks()
+    expect(DRAWER, 'the menu closed').toBe(false)
+    expect([INPEDIT, holidayOpen()]).toEqual([null, false])
   })
 })
 
@@ -317,10 +392,17 @@ describe('G1-3 — the test set-ups\' check of a page change (F10, told from sta
     expect(threw, 'no answer, no mark: caught').toMatch(/Discard/)
     expect(() => viewSetPage('inputs', { discard: ['addperson'] })).not.toThrow()
   })
-  it('the store\'s page door within one squadron carries the one "undrawn" mark until his yes (Revision 2 item 3)', async () => {
+  /* (re-pointed by G1-3b — card 154 drew rows 1, 2 and 7, so the door now ASKS by default, Revision 3; a press not drawn yet
+     carries 'undrawn' at its own call) */
+  it('the store\'s page door within one squadron asks: "asked", the page unchanged, nothing thrown; a press marked \'undrawn\' goes on quietly', async () => {
     await app('hunter')
     await addPersonTwo()
-    expect(() => { doorSetPage('inputs') }).not.toThrow()
+    let r = ''
+    await act(async () => { r = doorSetPage('inputs') })
+    expect(r).toBe('asked')
+    expect(CURPAGE).toBe('admin')
+    await press(tid('discard-stay'), 'Keep editing')
+    expect(() => { doorSetPage('inputs', { asks: 'undrawn' }) }).not.toThrow()
     expect(CURPAGE).toBe('inputs')
   })
   it('(the check\'s own test, true on any code) a planted checker: a page change with a page form at risk fails; a mark, an answer or the app\'s own move passes; a form a page change does not lose is not counted', () => {
