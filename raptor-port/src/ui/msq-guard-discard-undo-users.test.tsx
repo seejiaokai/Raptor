@@ -22,6 +22,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { act, fireEvent } from '@testing-library/react'
 import { withThird, signInAs } from '../test-support/msq-world'
 import { PEOPLE } from '../engine/people'
+import { HOOKS } from '../engine/hooks'
 import { CURPAGE } from '../state/view'
 import { accountOfPid, updateAccount, waitingHere, requestAccess, ACCOUNTS_LIST } from '../state/accounts'
 import { setHome, homeOn, todayIso } from '../state/units'
@@ -171,6 +172,27 @@ describe('G1-4 (e) — a man\'s whole row asks where the step would close it, an
     await press(tid('discard-go'), 'Discard')
     expect([nameOf(HEX_ACCT), openPid()]).toEqual(['hex.renamed', null])
   })
+  /* (G1-5 part (d) — his D3442 reading 10, D3446 card 158: after Discard at an Undo or Redo the row closes quietly, with no
+     "…row changed while it was open…" note beside "Undid: …") */
+  for (const dir of ['Undo', 'Redo'] as const) {
+    it(`Discard at the top bar's ${dir} over Hex's row, two boxes: the row closed with no "changed while it was open" note`, async () => {
+      await app('hunter')
+      await doing(() => { expect(updateAccount(HEX_ACCT, { name: 'hex.renamed' })).toBeNull() })
+      if (dir === 'Redo') await doing(() => { globalUndo() })
+      await hexTwoBoxes()
+      const said: string[] = []
+      const was = HOOKS.toast
+      HOOKS.toast = (...a: any[]) => { said.push(String(a[0])); return (was as any)?.(...a) }
+      try {
+        await (dir === 'Undo' ? pressUndo() : pressRedo())
+        expect(cardSub(), 'the card stands').toBe('Hex')
+        await press(tid('discard-go'), 'Discard')
+        await settle()
+        expect(openPid()).toBeNull()
+        expect([...said, document.body.textContent ?? ''].filter(t => /changed while it was open/.test(t)), 'no second note').toEqual([])
+      } finally { HOOKS.toast = was }
+    })
+  }
   it('(pin) one box: no card, the step taken, the row closes as today', async () => {
     await app('hunter')
     await doing(() => { expect(updateAccount(HEX_ACCT, { name: 'hex.renamed' })).toBeNull() })

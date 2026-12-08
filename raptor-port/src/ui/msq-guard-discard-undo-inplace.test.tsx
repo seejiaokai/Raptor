@@ -34,6 +34,7 @@ import { discardStanding } from './discard'
 import { NEW_PLACE } from './squadrons-model'
 import { $, tid, app, press, settle, typeIn, doing, guardTeardown, goAdmin, note } from '../test-support/msq-guard-testkit'
 import { fileFor, windowWithWords, WORDS } from '../test-support/msq-guard-drops-kit'
+import { removeInput } from './inputedit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -92,7 +93,34 @@ describe('G1-4 (b) — the Input window over an input the Undo removes asks firs
     expect([card(), hasInput(x), INPEDIT]).toEqual([null, false, null])
     expect(undoState().canRedo, 'the Redo of it offered').toBe(true)
   })
-  it.todo('Discard: no "That input was removed…" note after it — ruled D3442, card 154\'s reading 10, built once its picture is shown to him')
+  /* (built at G1-5 part (d) — his D3442 reading 10 and D3446, card 158: after Discard at an Undo or Redo no second note; the top
+     bar's Undo and Redo hand the quiet closer, so the window closes before its own note) */
+  it('Discard: no "That input was removed…" note after it, "Undid: …" said (his D3442 reading 10, D3446 card 158)', async () => {
+    const x = await filedThenOpen()
+    const said = toasts()
+    await pressUndo()
+    expect(cardSub(), 'the card stands').toBeTruthy()
+    await press(tid('discard-go'), 'Discard')
+    expect([hasInput(x), INPEDIT]).toEqual([false, null])
+    expect(said.filter(t => /removed while its window was open/.test(t)), 'no second note').toEqual([])
+    expect(note()).toMatch(/^Undid: /)
+  })
+  it('the Redo twin: a Redo that removes the input under its window — Discard: no "That input was removed…" note', async () => {
+    await app('hunter')
+    await onInputs()
+    const x = await fileFor(PID.hunter, 'LL', '2026-07-27')
+    await doing(() => { removeInput(INPUTS.find((r: any) => r.iid === x.iid)) })
+    expect(hasInput(x), 'the premise: removed').toBe(false)
+    await pressUndo()
+    expect(hasInput(x), 'the premise: put back by the Undo').toBe(true)
+    await windowWithWords(INPUTS.find((r: any) => r.iid === x.iid))
+    const said = toasts()
+    await pressRedo()
+    expect(cardSub(), 'the card stands').toBeTruthy()
+    await press(tid('discard-go'), 'Discard')
+    expect([hasInput(x), INPEDIT]).toEqual([false, null])
+    expect(said.filter(t => /removed while its window was open/.test(t)), 'no second note').toEqual([])
+  })
   /* THE CLOSE AFTER THE STEP, HANDED BY HAND (the second Fable check's F7 items 2–3, F2): the app hands no closer yet (reading 10,
      above); a press handed one closes, after Discard and only once the step is seen taken, exactly the forms the step closed
      where they stood — so dropping the note later is the closer handed in ui/topstate.ts, nothing more */
@@ -203,6 +231,8 @@ describe('G1-4 (b) — a squadron\'s row over the squadron the Undo removes asks
     await press(tid('discard-go'), 'Discard')
     expect([has(id), !!$(`[data-moving="${id}"]`), card()]).toEqual([false, false, null])
     expect(note()).toMatch(/^Undid: /)
+    /* (G1-5 part (d) — his D3442 reading 10, D3446 card 158: no second note after Discard) */
+    expect(document.body.textContent ?? '', 'no "…changed while it was open…" note').not.toMatch(/changed while it was open|was removed while/)
   })
   it('(pin — the step removes another squadron) 142\'s row open with a new place typed, Undo of "+ New squadron": no card, 151 gone, 142\'s row open as typed', async () => {
     const id = await saberMakes151()

@@ -69,9 +69,9 @@ import {
 } from '../leavewar/sync'
 import './postout.css'
 import { DateBox } from './DateBox'
-import { useGuardSection, useGuardOpen, useGuardClosesAt, formCount } from './guard'
+import { useGuardSection, useGuardOpen, useGuardClosesAt, formCount, closeNamedForm } from './guard'
 import { askDiscardAt, type StepChange } from '../state/guard'
-import { setRingLoses } from './topstate'
+import { setRingLoses, setNamedFormCloser } from './topstate'
 
 const P = (pid: string): any => (PEOPLE as any)[pid]
 /* ROW 6'S READER, INSTALLED INTO THE BELL'S SEAM AS THIS FILE LOADS (G1-5 — the brief's Fable check F2; ui/topstate.ts
@@ -82,6 +82,10 @@ setRingLoses(pid => (['userrow', 'archrow'] as const).filter(id => {
   const c = formCount(id)
   return !!c && String(c.record?.id ?? '') !== String(pid)
 }))
+/* …AND THE TOP BAR'S UNDO AND REDO ARE HANDED THE QUIET CLOSER OF A NAMED FORM (G1-5 part (d) — his D3442 reading 10, D3446
+   card 158: after Discard no second note), through the same seam: this file loads with the app's shell (Shell → AdminPage),
+   and with it ui/guard.ts, whose closer it is */
+setNamedFormCloser(closeNamedForm)
 const cs = (pid: string) => (P(pid) ? String(P(pid).cs) : '')
 /* `unit` — whose men are offered: the page's squadron by default; a request's own squadron when approving it (§5) */
 function PuckSelect(p: { id: string; value: string; keep?: string; unit?: string; onChange: (v: string) => void }) {

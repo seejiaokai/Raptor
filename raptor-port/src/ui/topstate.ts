@@ -402,9 +402,12 @@ const runUndo = (): void => {
   const r = globalUndo(); if (!r.ok && r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify()
 }
 const runRedo = (): void => { const r = globalRedo(); if (!r.ok && r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify() }
-/* (no closer is handed, so after Discard a form the step closes where it stands closes as it does today, by its own judge
-   and with its own note — ruled D3442, card 154's reading 10, says no second note, "its picture shown before it is built":
-   handing ui/guard.ts closeNamedForm as undoPress's third argument here, on both lines, is what builds it) */
+/* (after Discard at an Undo or Redo the forms its step closes where they stand are closed quietly first, so none says its own
+   note beside "Undid: …" — his D3442 reading 10 and D3446, card 158; G1-5 part (d). The closer is ui/guard.ts closeNamedForm,
+   handed in through this file's seam — never imported here (the Fable check's F2): ui/UsersPanel.tsx installs it as it loads) */
+let namedCloser: ((id: string) => void) | null = null
+export function setNamedFormCloser(fn: ((id: string) => void) | null): void { namedCloser = fn }
+const closeNamed = (id: string): void => { namedCloser?.(id) }
 export function globalUndoEngine(): UndoEngine {
   const us = undoState()
   return {
@@ -412,8 +415,8 @@ export function globalUndoEngine(): UndoEngine {
     canRedo: us.canRedo,
     undoTitle: us.undoLabel ? `Undo — ${us.undoLabel}` : (us.undoWhy || 'Undo'),
     redoTitle: us.redoLabel ? `Redo — ${us.redoLabel}` : (us.redoWhy || 'Redo'),
-    undo: () => offCaret(() => undoPress('undo', runUndo)),
-    redo: () => offCaret(() => undoPress('redo', runRedo)),
+    undo: () => offCaret(() => undoPress('undo', runUndo, closeNamed)),
+    redo: () => offCaret(() => undoPress('redo', runRedo, closeNamed)),
   }
 }
 /* THE TRACKER'S OWN HISTORY (D349 (2): "the Tracker's own Undo and Redo move to the top bar too", still taking back the
