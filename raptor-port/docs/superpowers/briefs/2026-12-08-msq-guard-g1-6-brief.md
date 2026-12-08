@@ -397,3 +397,35 @@ adds):
 
 The check's figures, with F2 out to its own item and row E to G1-5: **G1-6a about 6–7 h** (the OIL editor's two asks and
 the blur rules are the cost), **G1-6b about 4–5 h**. This brief is now about 40 KB (Draft 1 was 24 KB).
+
+
+## Revision 3 — re-read against tonight's builds, the second Fable check folded in (chat 323, the night of 8 Dec 26) — this section wins over everything above
+
+The check: `2026-12-08-msq-guard-g1-6b-brief-fable-check.md` beside this file. **Apply its part 1 (every stale point and
+line, 1a–1d) and every fix F1–F10 exactly as it words them.** Revision 2's item 6 and its "Waits for his answer" 1–6 are
+struck: his D3436 (152 A — a window with no ✕ asks at its top right corner) and D3442 (readings 7, 13, 14, 16, 17) and card
+154 part 1 answered them. Start after G1-4's part (e) is committed; re-read `leavewar/ui/Sheet.tsx` and
+`SelectSheet.tsx` first (G1-4 changed both).
+
+**The split — three steps, one builder at a time in this checkout, in this order:**
+1. **G1-6b** — the floating windows by one prop on the shell; the Tracker's three windows across a new seam; F1's Tracker
+   side, F2, F7; the holiday-over-Every-Monday pin (card 157 is not answered: pin today). **Granted:** the two guards and
+   the flag in `tracker/app/core.js` (F7), one import in `ui/App.tsx`, the new app file. ~5–6 h.
+2. **G1-6c** — the schedule's own Input pop-up (his D3442 reading 14; card 154 part 1, "built with this same batch"): its
+   ✕, Escape and grey surround ask its own question after one change, the card under its ✕ (pictures 09a, 09b of round
+   three). Files: `ui/InputWindow.tsx`, its CSS if needed. ~2 h.
+3. **G1-6a** — the Leave War: the guarded close on all twenty-one head ✕ (the roll-call counts twenty-one); scrim, shield,
+   Escape; blur-first; F3, F4, F5, F6, F8, F9, F10; F1's Leave War side; the OIL record unchanged by any card, Keep editing
+   or Discard (required tests). **Granted for F6:** one line in `ui/discard-names.ts` and one in `ui/DiscardCard.tsx`, so
+   the card prints his approved words exactly, "OIL credits · Cinch" (his D3442 reading 13). ~8–9 h.
+
+**Readings the check names as built on no answer of his** — named in each builder's report, never in a code comment as
+his rule: the Tracker's flex settings as a form; blur-first at a ✕ and a tap outside; after Discard at a non-blocking
+panel the day's own window opens (F3 — Discard does what that click does today, as card 154 told him for the bar); the
+day list's award editor replaced by another award's Edit… asks nothing; a new drag over the Selected-days panel drops
+its typing (told to him with card 157 in the morning; filed beside [LW-SILENT-DROPS]); picking another person on the
+credit bar empties it (a fourth line of [LW-SILENT-DROPS]).
+
+**Each step commits once its tests are green and were seen failing first; each its own report**
+(`…-g1-6b-report.md`, `…-g1-6c-report.md`, `…-g1-6a-report.md`). The tests the check's part 5 lists, the browser cases
+it lists per step, under the checks lock on a free port.
