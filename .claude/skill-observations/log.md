@@ -4009,3 +4009,16 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** D3401's card 136 had a to-do half — the part list to take the eight differences as built — written in the item's look-only paragraph but not in its "Left:" list. Two chats later it was still undone; it surfaced only when this chat ran the drawing check and it came back RED with 8 unexplained.
 **Suggested improvement:** record-decisions / DECISIONS.md step for a look-only ruling: every action a ruling asks for gets its own numbered entry in the item's "Left:" list in the same change, beside the rule it serves.
 **Principle:** A to-do that lives only inside the description of a ruling is invisible to the next chat's pick-up list.
+
+### Observation 1263: A "before" build made by swapping files back in the working copy spoils any check running beside it
+
+**Status:** OPEN
+**Date:** 2026-12-08
+**Session context:** chat 322, [MSQ-S3-BELL] item 3a — a LOOK on two frozen builds (the fix and its parent) side by side. (Numbered past 1262 on `claude/rules-tighten-b-312`.)
+**Skill:** New skill candidate: walk-scripts (raptor-port/docs/walk-scripts.md, the two-builds pattern)
+**Type:** open-source
+**Phase/Area:** making the "old" build for a before/after pair
+
+**Issue:** To build the parent, the changed files were put back to HEAD in the working copy, built, then restored. The code check (React Doctor) was running in the background over the same working copy and read the files at an unknown moment during the swap, so its "no new finding" could not be trusted and had to be run again (about 10 minutes).
+**Suggested improvement:** walk-scripts.md's two-frozen-builds pattern: build the parent from a separate copy (a `git archive` of the parent commit with the picture excludes, or a second worktree), never by swapping files in the working copy; or, at the least, start no background check until both builds exist.
+**Principle:** Never mutate a working tree that a long-running background job is reading; build alternate versions from a separate copy.

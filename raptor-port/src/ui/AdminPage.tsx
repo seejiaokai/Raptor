@@ -404,7 +404,9 @@ export function AdminPage() {
             {/* ---- Display — how things look on his own screen; "Squadron colours" its one section (ui/DisplayPanel.tsx —
                 the bell section's step BL2). Drawn only while the entry is in his list (catsFor, above) ---- */}
             {cats.includes(DISPLAY_CAT) && <section className={'adm-panel' + (cur === 'display' ? ' on' : '')} id="admDisplay">
-              <DisplayPanel shown={onScreen('display')} />
+              {/* keyed by whether it is on screen: hidden, it starts afresh, so a slide not saved is dropped on leaving (his
+                  D3400 — ui/DisplayPanel.tsx) */}
+              <DisplayPanel key={onScreen('display') ? 'on' : 'off'} />
             </section>}
             <section className={'adm-panel' + (cur === 'data' ? ' on' : '')} id="admData">
               {/* Clear old data (owner, 25 Aug 26 — "clear a set date of history

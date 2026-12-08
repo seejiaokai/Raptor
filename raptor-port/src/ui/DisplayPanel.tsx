@@ -31,7 +31,7 @@
    with the guard rail chat, 5 Dec 26); his D3363 (card 125 A): the view switch, a bell line, Undo and Redo drop it the same
    way, the one row closed at every door (Undo and Redo once the guard rail's KR-4 makes them doors). Until then a pick
    leaves this page as it is. */
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { me } from '../state/perms'
 import { notify } from '../state/store'
 import { useVersion } from './useStore'
@@ -48,7 +48,7 @@ const HUE_TRACK = 'linear-gradient(90deg,#f00,#ff0 16.7%,#0f0 33.3%,#0ff 50%,#00
 interface Open { unit: string; base: string; hsl: HslColour; want: number; moved: boolean }
 const opened = (unit: string, hex: string): Open => { const hsl = hslOfHex(hex); return { unit, base: hex, hsl, want: hsl.l, moved: false } }
 
-export function DisplayPanel({ shown }: { shown: boolean }) {
+export function DisplayPanel() {
   useVersion()
   const pid = me() == null ? null : String(me())
   const sqns = displaySquadrons(pid)
@@ -57,8 +57,9 @@ export function DisplayPanel({ shown }: { shown: boolean }) {
   const rowBtn = useRef<Record<string, HTMLButtonElement | null>>({})
   const hueRef = useRef<HTMLInputElement | null>(null)
   /* LEAVING THE PAGE DROPS A SLIDE NOT SAVED (above): Admin keeps every page mounted, so a slide would otherwise wait,
-     open, for his next visit */
-  useEffect(() => { if (!shown) setOpen(null) }, [shown])
+     open, for his next visit. The Admin page keys this panel by whether it is on screen (ui/AdminPage.tsx), so hiding it starts it afresh,
+     nothing open — the code check's fix for the effect that reset it a render late (BL2's finding, chat 322); the test
+     "Escape closes the open squadron … leaving for another Admin page drops it too" (ui/msq-s3-display.test.tsx) holds it */
   /* a squadron gone from his list (a Plan ended, an Undo of "+ New squadron") closes with it */
   const openUnit = open && sqns.some(s => s.id === open.unit) ? open : null
   const slid = openUnit && openUnit.moved ? hexOfHsl(openUnit.hsl) : null
