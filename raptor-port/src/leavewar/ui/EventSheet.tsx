@@ -287,6 +287,12 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     boxes: formsOneByOne(changedBoxes(evBoxes, evOpened), addBoxes),
     ...(orig && !presets ? { record: { coll: 'lw.war', id: period.id } } : {}),
   }
+  // "‹" back to the event (G1-fix2 item 8): asks only for the add row's own count, the card at "‹"
+  const askTypesBack = (at: HTMLElement) => {
+    const panel = at.closest<HTMLElement>('.bidsheet')
+    if (!panel || !sheetCountAsks({ boxes: addBoxes })) { typesBack(); return }
+    void askSheet(panel, at, { boxes: addBoxes }).then(go => { if (go) typesBack() })
+  }
   const hint = shortOf(defs, textNow, null)
   const suggestion = hint === '•' ? '' : hint
 
@@ -373,11 +379,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
             ? <SheetX testid="types-back" label="Back" glyph="‹" />
             : (
               <button className="x" data-testid="types-back" aria-label="Back"
-                onClick={e => {
-                  const at = e.currentTarget, panel = at.closest<HTMLElement>('.bidsheet')
-                  if (!panel || !sheetCountAsks({ boxes: addBoxes })) { typesBack(); return }
-                  void askSheet(panel, at, { boxes: addBoxes }).then(go => { if (go) typesBack() })
-                }}>
+                onClick={e => askTypesBack(e.currentTarget)}>
                 ‹
               </button>
             )}

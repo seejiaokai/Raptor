@@ -149,6 +149,7 @@ if (typeof window !== 'undefined') {
    answers. Any other press ends it and goes through; so does the time running out. A key's answer has no twin. */
 const ANSWER_TWIN_MS = 500
 let answerOff: (() => void) | null = null
+// eslint-disable-next-line react-doctor/only-export-components -- it reads the press this file's own twin rule keeps (lastPress, live); moved out, that press record would have to leave its one home and be shared by two files
 export function eatAnswerTwin(): void {
   answerOff?.()
   const p = lastPress
