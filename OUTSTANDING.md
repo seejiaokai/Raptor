@@ -250,7 +250,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [GUARD-RAIL-FIRST] — his D2404: the bug-check order's fix step asks "would a guard rail remove these faults?" before any patch; a working-guide change, read by Astra and a fresh Opus before his approval.
 - [RO-LINE-ADMIN-UNTRUE] — an input opened read only says "Only Ranger or an admin can change this.", untrue when the reader is himself an admin (found 28 Nov 26, chat A211); one wording family for him, drawn first
 - [MSQ-B1-CENSUS] — what is left of batch 1's second half, each piece marked done, his answer, or ready (5 Dec 26): the guard rail about two thirds built and its branch not yet joined to the batch, the bell not started, Admin → Users done but for U7, the FULL check not started.
-- [MSQ-S3-BELL] — the bell section (his go D2731): the squadron number and colours on every bell line, Admin → Display, the badge, "Hunter · 142" in the sign-off boxes, bug reports saved — step 0, BL0 and BL1 (the number first on every line, the colours) built and checked on `claude/msq-b1-rest-282` (5 Dec 26), not yet in the batch; BL2–BL5 left. (8 Dec 26: BL2–BL4 built; BL5's browser test written — its drawing check's part list and a read left; D3360 on the guard rail's word.)
+- [MSQ-S3-BELL] — the bell section (his go D2731): the squadron number and colours on every bell line, Admin → Display, the badge, "Hunter · 142" in the sign-off boxes, bug reports saved — step 0, BL0 and BL1 (the number first on every line, the colours) built and checked on `claude/msq-b1-rest-282` (5 Dec 26), not yet in the batch; BL2–BL5 left. (8 Dec 26: BL2–BL4 built; BL5's browser test written and read; BL5's drawing check written, green here, red on the builds before (chat 326); D3360 on the guard rail's word, then the join.)
 - [BELL-SHOW-ROW-HIDES] — on a desktop the bell's Show row cuts off a fourth squadron and hides a fifth, with no sign more is there, and a mouse wheel cannot slide it (older; chat A282's walk, 5 Dec 26) — his D3323: draw it for him, then build.
 - [BELL-ESC-KEYS] — after Escape closes the bell's list the keys are on nothing, not back on the bell (older; chat A282's walk).
 - [NEW-SQN-NUMBER-TEXT] — "+ New squadron" takes any text as the squadron's number ("ABCDEFGH1234"), no note — his to rule what a number may be (seen at chat A282's walk).
@@ -502,6 +502,30 @@ the PC's font); 6 (the one-squadron place check left under 20px); 7 (an off Show
 `localhost:4700` (chat 324, every step "Saved"); but the n176 drawing scripts save into the APPROVED folder
 `docs/mock/2026-11-25-msq-pick-guard-q3/drawn/` — the replay must run from a copy whose `DRAWN` points to a scratch
 folder, or it overwrites the approved pictures. Then the join, after messaging the guard rail chat.
+**8 Dec 26 (chat 326) — BL5's drawing check WRITTEN, green here, red on the builds before:**
+`raptor-port/scripts/drawcheck/specs/msq-s3-bell.mjs` against e3d-d, e3d-p (WebKit), e3d2-d and e3h-d, e3h-p (e3h places,
+sizes and words only — its numbers still grey there). The drawing REPLAYED, not redrawn: the n176 scripts run from a
+copy taken at `b9a7fcc23` (its pictures to a scratch folder on D, never the approved folder) on that build served at
+4700; the records `docs/mock/2026-11-25-msq-pick-guard-q3/drawcheck/e3d-d…e3h-p`, each replay identical to the approved
+picture but for one strip of the lines' ages (and e3h's own lines' dates), which no part measures. The build's world
+by presses, the drawing's own way: 150 made, Mako added on 150's page, Hunter given Plan of 149, Hunter's Duty for
+Saber, then Saber's Duty on one day for Hunter, Heron and Mako and that day a holiday on each of 142, 149 and 150 (OIL
+"Later") — so a 150 LINE is held, at both sizes (**the browser test's header, and chat 324's paragraph above, said no
+150 line could be raised by presses: wrong — the header corrected**); every line matched by its words, never by its
+place or its marks. 146 parts in five states: GREEN on this branch (0 differences); RED on the build before BL1a
+(`598d582c6`, 125: no number in the column, the names 39px left, the home number grey and 149's, the Show buttons the
+app's blue) and on the build between BL1a and BL1b (`8669721e9`, 162: every colour grey or blue; e3h green there, as it
+should be). A fresh, blind Opus read asked what it misses (its report whole:
+`raptor-port/docs/superpowers/briefs/2026-12-08-msq-s3-bl5-drawcheck-read-opus.md`): TAKEN — 1 (150's line, and the
+drawing's other holiday lines, raised and measured; e3d2 reads 150's and 149's like for like; e3h holds 149's line),
+2 (`shadow` on every number box, Show button and dot: no glow, D887), 3 (the own line's dot, title row and date; the
+Show row's size and words, so a button too many fails; only switched-on buttons measured; the date's place after the
+name). NOT taken, said in the read's terms: 4a (the colour tolerance — the browser test holds the exact .6 / .16),
+4b (the list measured at its place on the page — a top bar change would show red, which is right), 4c (the read state
+reached on 149's Admin → Users — the bell is the same), 4d (scoping the drawing's parts with `:nth-child` — each nth
+checked against the record's words instead). Tier NONE — no app file changed. **Still owed of BL5:** a 1500 line (a
+number of another length, raised the same holiday way) in the browser test, to hold a narrower number standing centred
+in the wider column (the test read's 1b) — small, next. Then D3360 with D3363 on the guard rail's word, and the join.
 **To do (as filed):** step 0 first — a fresh Fable's read of §21.3 and §19.5–§19.8, §19.13 against his answers and every later ruling (D2728; D2825 has since dropped every refusal, which sets D2731 Q4's "Blocked:" note aside — the census §3 names the one question that leaves). Then BL0, BL1, BL3, BL4 are ready; BL2 waits on that one answer for its unsaved-colour piece. Each step red first; the readers of §21.3.
 **His answers of 5 Dec 26 (the night questions page):** D3326 — a man named on a one-squadron bell still wears his home number (to build; today plain); D3327 (look only) — as built: an off Show button plain grey, one left on the app's light blue with no numbers, "Made an admin of 149 · Kestrel", no new line on a sign-in undone and redone, numbers only when two or more are on, a member's grey number, "moved to" by the line's own day, no home number on a posting line, 150's approved blue; D3328 — each squadron keeps the starting colour it was made with (the saved slot, as built); D3329 — bug reports for master admins only, everywhere: Help's list hidden from other admins, only master admins' bells ring, always, even for a squadron switched off under Show (to build, with BL4). Still his, not answered: 107 — an unsaved colour change at a squadron pick (with every refusal dropped by D2825), and whether Reset acts at the press or on Save (drawn first, with BL2).
 **His D3337 and D3338 (5 Dec 26, cards 110 and 111, "110 T1, 111 U1"):** D3337 — BL3's Signed line reads "Saber · 142" for a man of another squadron, the number his squadron on the day he signed, kept with the published day (the drawing `raptor-port/docs/mock/2026-12-05-s3-signed-line/card-T.md`); D3338 — BL4 starts now in chat A283, a fresh Fable helper building it red first to D3329, with its own bug check.

@@ -14,12 +14,16 @@
    Admin → Squadrons, its first admin Kestrel · 149, and files a Duty for Hunter on 142; Kestrel (149's admin) gives
    Hunter Plan of 149 on Admin → Users; Hunter files a Duty for Saber on 142. So Saber's bell holds a 142 line ("You
    were added · Hunter") and a 149 line ("Given Plan of 149 · Kestrel", about Hunter, 142's man), and Hunter's bell a 142
-   line and his own account's line. No 150 line: only 150's own admins or a master admin may give Plan of 150, 150 has
-   nobody with a sign-in, and a man is never told of his own change — so 150's colour is held on its Show button. Saber
-   also makes 1500, which no line reaches, to hold that a squadron switched on with no line adds nothing to the column.
+   line and his own account's line. No 150 line in THIS world, so here 150's colour is held on its Show button. (Chat
+   324 wrote that no 150 line could be raised by presses; that was wrong — chat 326, 8 Dec 26: a squadron's holiday on a
+   day where one of its men has an input, its OIL list left with "Later", gives its admins "1 input needs an OIL answer",
+   the drawing's own way. The drawing check's part list, scripts/drawcheck/specs/msq-s3-bell.mjs, raises 142's, 149's
+   and 150's that way and holds each line's number, colour and place at both sizes.) Saber also makes 1500, which no
+   line reaches, to hold that a squadron switched on with no line adds nothing to the column.
    Not held here, said plainly: a narrower number standing in a wider column (142 and 149 are as wide as each other in
-   the PC's font); the phone run is a phone-sized window at scale 1, not his iPhone's scale or touch (the house pattern of
-   the section's other browser files); and the figures against the approved drawings — the drawing check's part list. */
+   the PC's font — a 1500 line can be raised the same holiday way; filed in [MSQ-S3-BELL]); the phone run is a
+   phone-sized window at scale 1, not his iPhone's scale or touch (the house pattern of the section's other browser
+   files); and the figures against the approved drawings — the drawing check's part list. */
 import { expect, test, type Page } from '@playwright/test'
 
 const SIZES = [
@@ -220,7 +224,8 @@ for (const size of SIZES) {
         }
         // ONE column on every line. (The numbers worn here, 142 and 149, are as wide as each other in the PC's font, so
         // "as wide as the widest" rests on the stack's checks above, not on a narrower number seen standing wider —
-        // no line of a squadron with a number of another length can be raised by presses: see the header.)
+        // this world raises no line of a squadron with a number of another length; one can be, by a holiday: see the
+        // header.)
         const cols = r.lines.map(l => l.col!.left), names = r.lines.map(l => l.name!.left)
         expect(Math.max(...cols) - Math.min(...cols)).toBeLessThanOrEqual(0.5)
         expect(Math.max(...names) - Math.min(...names)).toBeLessThanOrEqual(0.5)

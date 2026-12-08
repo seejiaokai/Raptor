@@ -4048,3 +4048,29 @@ met again 4 Dec 26 (chat 256, the same walk's re-walk): the reader fixed in `off
 **Issue:** The required sentence tells a continuing chat to run `git worktree add <new folder> claude/<name>` whenever the main folder holds changes not its own. Here a full checkout took about ten minutes (the whole picture history written out, then slimmed) plus a package install, and the outgoing chat's own copy — released, packages installed — sat beside it unused; the sentence as written would also fail outright on the same path ("already exists"). Chat 324 had to adapt the sentence to "reuse the released copy, add one only if it is gone".
 **Suggested improvement:** in the required sentence, for a continuing branch: "if the outgoing chat's block names a released copy of the branch, use it (`git -C <folder> switch claude/<name>`, then pull); only if it is gone, `git worktree add` …" — and have the block's Branch line always name that copy's folder.
 **Principle:** A handoff that ends in a released working copy should hand the copy on, not just the branch; making a fresh copy is the fallback.
+
+### Observation 1271: Replaying an approved drawing from a copy — the recorder and the drawing must share one browser driver
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** Chat 326, the bell section's BL5 — the drawing check's part list for the bell, its approved drawings replayed from a copy of the 26 Nov drawing scripts so their pictures could not overwrite the approved ones
+**Skill:** New skill candidate: drawing check (raptor-port/scripts/drawcheck, record.mjs's header; walk-scripts.md §10)
+**Type:** open-source
+**Phase/Area:** Recording a drawing — `node --import <recorder> <drawing script>` with the drawing script in another folder
+
+**Issue:** The drawing scripts write their pictures into the approved folder, so they were replayed from a copy taken at the drawing's commit, in a scratch folder, its packages a link to an old build's copy. Two failures in a row before anything was recorded: (1) on Windows `--import D:/…/record.mjs` is refused — an absolute path to `--import` must be written `file:///D:/…`; (2) with that fixed, the run died with "Requiring @playwright/test second time": the recorder loaded this checkout's Playwright and the drawing script the old copy's — two copies of one library, so the recorder's patch of the browser launch would never have seen the drawing's browser. Pointing the copy's package link at the SAME packages the recorder uses (same version, 1.62.1) made it record all five states. Also met: the recorder prints "fatal: not a git repository" when run from a folder outside the repository (its checkout field stays empty) — harmless, but it reads like a failure.
+**Suggested improvement:** In record.mjs's header usage lines: "run from a copy elsewhere: give `--import` a `file:///` address, and let the copy resolve Playwright from THIS checkout's packages (one copy of the library, or the recorder never sees the drawing's browser)". Optionally have record.mjs check at start that the drawing script resolves the same Playwright file it does, and stop with that sentence if not.
+**Principle:** A tool that works by patching a library from outside only works if the script it watches loads the very same copy of that library; when the script runs from another folder, make it resolve the library from the patcher's own install.
+
+### Observation 1272: A part list first matched lines by the very mark it was checking — so the old build was "not reached", not measured
+
+**Status:** OPEN
+**Date:** 8 Dec 26
+**Session context:** Chat 326, the bell's drawing check part list (BL5), its "can it fail?" run on the builds before the feature
+**Skill:** New skill candidate: drawing check (raptor-port/scripts/drawcheck, walk-scripts.md §10)
+**Type:** open-source
+**Phase/Area:** A state's `reach` — naming the build's parts before measuring
+
+**Issue:** The first part list named each bell line on the build by whether it wore a number in the new column (the feature under check). On the build before the feature no line wore one, so every state stopped with "NOT CHECKED — no such line": red, but for the wrong reason, and with no list of what was wrong. Naming the lines by their words alone (what each line is) let the old build be measured: 86 differences listed (the number missing from the column, the names 39px left, the home number grey and the wrong number, the Show buttons in the app's blue), and 102 on the build between the column and its colours — the proof that the green on the built branch means something.
+**Suggested improvement:** In walk-scripts.md §10 (or record.mjs's header on writing a spec): "a state's reach names the build's parts by what they ARE (words, ids, role), never by the marks the drawing checks — and every new part list is run once on a build from before the change, where it must go red with a list of differences, not with 'not checked'".
+**Principle:** A check's way of finding its subject must not depend on the property it checks, or a build without the property is never measured — it only fails to be found; prove a new check by running it where it must find differences.
