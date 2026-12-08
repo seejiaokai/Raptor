@@ -717,7 +717,8 @@ const DOOR_CENSUS: { file: string; at: string; kind: DoorKind; fn?: string; why:
   { file: 'probe-bridge.ts', at: 'w.setPage = (p: string) => { setPage(p)', kind: 'last', why: 'the developer\'s browser tests only' },
   /* (G1-3b: the toast moved onto the door's then — row 7, the Fable check's F9 — so it is said only once Help is shown) */
   { file: 'ui/topstate.ts', at: "setPage('help', {}, () =>", kind: 'then', why: 'the bell\'s bug alert: Help is always offered; its toast on the door\'s then' },
-  { file: 'ui/interactions.ts', at: "setPage('leavewar'); notify()", kind: 'last', why: '"make a period" needs canEditSched(), false on a squadron he only views, so its page is always offered' },
+  /* (G1-fix3 item 4 re-pointed its words: the call now carries the answer of the war switch's ask before it — its kind unchanged) */
+  { file: 'ui/interactions.ts', at: "setPage('leavewar', pass); notify()", kind: 'last', why: '"make a period" needs canEditSched(), false on a squadron he only views, so its page is always offered' },
   { file: 'leavewar/sync.ts', at: "if (CURPAGE !== 'inputs') setPage('inputs')", kind: 'last', why: 'openInputsPage: nothing after the page but a redraw' },
   /* (re-pointed at G1-5 — his D3446, card 156 part 1: the press asks first, so what it sets moved onto the door's then) */
   { file: 'ui/WelcomeBack.tsx', at: "setPage('quals', {}, () =>", kind: 'then', why: 'the card is drawn only on his own squadron (§18.5), where Quals is offered: its gate stands before the call (checked below); his card seen and his row outlined on the door\'s then' },
@@ -1096,7 +1097,10 @@ const PAGE_ROLL: PageRoll[] = [
   { file: 'ui/logout.ts', at: "setPage('tracker', discard", row: '14', now: 'carries', why: 'the Tracker brought forward for its question at Logout carries Logout\'s answer — never asks again (F3)' },
   { file: 'probe-bridge.ts', at: 'w.setPage = (p: string) => { setPage(p)', row: '18', now: 'must not', why: 'a test aid, not a press' },
   { file: 'ui/topstate.ts', at: "setPage('help', {}, () =>", row: '7', now: 'asks', why: 'the bell\'s bug-report tap — its toast on the door\'s then, the bell\'s list closed first (drawn: card 154, picture 04; F9)' },
-  { file: 'ui/interactions.ts', at: "setPage('leavewar'); notify()", row: '12', now: 'must not', why: 'Edit Schedule\'s "create the period": no counted page form can be open on Edit Schedule' },
+  /* (re-pointed at G1-fix3 item 4 — the third reads' Opus F1, Fable F2: the period made puts it on screen, which drops "Selected
+     days" kept across the page change, so the press asks first — sheetask.ts askWarSwitch with the page's forms, one card — and
+     the page door carries that answer; still no counted page form can be open on Edit Schedule) */
+  { file: 'ui/interactions.ts', at: "setPage('leavewar', pass); notify()", row: '12', now: 'carries', why: 'Edit Schedule\'s "create the period": it carries the answer of the one ask before it (askWarSwitch, "Selected days" and the page\'s forms named together); no counted page form can be open on Edit Schedule' },
   { file: 'leavewar/sync.ts', at: "if (CURPAGE !== 'inputs') setPage('inputs')", row: '11', now: 'must not', why: 'pressed on the Leave War, where no counted page form can be open' },
   { file: 'ui/WelcomeBack.tsx', at: "setPage('quals', {}, () =>", row: '8', now: 'asks', why: 'the welcome card\'s "Check my quals" — asks first, his card seen and his row outlined only once Quals is shown (his D3446, card 156 part 1; round four 04 — G1-5)' },
   { file: 'ui/topstate.ts', at: "setPage('inputs', opts, waited =>", row: '5, 22', now: 'helper', why: 'openInputOnPage — an input\'s line, the bell\'s OIL tap and the OIL list\'s card hand their opts on (the helpers\' roll-call)' },
