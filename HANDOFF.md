@@ -20,6 +20,14 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/chains-design-328 -->
+### CHAT 328 (2 of 2) — [RULES-CHAINS-RESTATE] on the design page, on his go D3453, DONE; its pull request waits for his "merge live" — written 9 Dec 26, about 02:25 — verify before use
+- **On this branch, `claude/chains-design-328` (from `main` after pull request 930):** D3453 recorded ("Go, next page", Fable's sentence), then spent and archived at the close (a one-off, the agent's reading in its row); How we work's D3448 line shortened by two words ("old chains") by Fable to fit its limit. The design page's own chains: 20 restated (archived: D1509, D1591, D1605, D1607, D1610, D1626, D1627, D1631, D1633, D1649, D1663, D1665, D1700, D1703, D1704, D1873, D3224, D3272, D347, D887), 8 kept with reasons (D850; D1518, D1606, D349, D587, D726, D876 — their later rulings on other pages; the Tracker's D1132). 12 rows rewritten, 24 design-page lines (23 citations only), four other pages' lists drop the leaving numbers.
+- **How it was checked:** every rule word by fresh Fable helpers (D3450); Astra and a fresh Opus blind, four rounds — round 1 found 8 real gaps, all fixed (three by Fable, four by copying the old rows' own words into the carriers' background, one by a note with its evidence); rounds 2–4 of the fixes only; see results. docsize OK, rulecheck OK. Results, figures, lessons, every brief and report: `raptor-port/docs/superpowers/briefs/2026-12-09-chains-design/results.md`.
+- **The other branch:** the Tracker trial is `claude/chains-trial-328` (pull request 931), with its own block there. Both change `OUTSTANDING.md`'s [RULES-CHAINS-RESTATE] line, the rulings map and the archive: whichever merges second brings `main` in and keeps both (records-merge, then `backlog-archive.mjs --rulings --merge`). Told chats 325 and 327 before editing the Tracker, Leave War, Inputs and People & accounts pages' lists.
+- **Pick up here:** (1) his "merge live" for each pull request (rules-diet steps: never by themselves), then the four merge steps (`shipping.md`); (2) his go for the next page — in a fresh chat (this one ended near 70% full), the method and lessons in both results files; the riskiest pages (OIL, who may do what, the published record, saved data) last.
+- **Rulings:** D3453 (recorded, spent, archived) → How we work · **Walk:** none — no app file · **Reads owed:** none · **Next chat number:** 329 · **Model:** Opus 5.5 (Fable 5.2 for every rule's words)
+<!-- /now -->
 
 <!-- now:claude/fable-rewrites-rules-322 -->
 ### CHATS 322–323 — Fable writes every rule's words (D3450), the old-chains trial approved (D3448), the page raised once (D3449); the pull request waits for his "merge live" — written 8 Dec 26, about 22:45 — verify before use

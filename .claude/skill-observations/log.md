@@ -2890,3 +2890,18 @@ Met again 1 Dec 26: chat 226, the day-window branch — D2970 and D2971 on both 
 **Issue:** Five open-ended rounds ("does the new line keep the whole meaning?") each returned new edge-case readings, some pulling opposite ways (one reader wanted a clause to need the owner's call, the other wanted it standing). Only when the brief changed to a narrow verification read — the list of fixes asked for, FIXED / NOT FIXED, plus only problems the latest touch introduced, with a "settled, not findings" list — did both readers converge in two rounds. Separately, an Edit to add the "not findings" note to a brief failed (file not read first) while the readers were launched in the same message, so one round ran without the exclusion and re-raised settled points.
 **Suggested improvement:** After about three open-ended rounds, brief the next read as a verification read: the fixes asked for, FIXED / NOT FIXED with quoted words, new problems from the latest touch only, and a "settled, not findings" paragraph; build briefs with a script or the Write tool and check the file before launching any reader.
 **Principle:** An open question to a careful reader always yields another corner; convergence comes from narrowing the question to the fixes asked for, and a brief's exclusions only count if the file was checked before the readers start.
+
+
+### Observation 1275: Rewriting a ruling's sentence does not carry its plain-text requirements — copy them first
+
+**Status:** OPEN
+**Date:** 2026-12-09
+**Session context:** Chat 328, [RULES-CHAINS-RESTATE] batch 2 (the design page). 1273 is on another branch and 1274 on `claude/chains-trial-328` (the candidate skill for this job), so this note takes 1275.
+**Skill:** New skill candidate: rules-chain-restate (see Observation 1274)
+**Type:** open-source
+**Phase/Area:** between writing the restated sentences and the blind reads
+
+**Issue:** Of the eight gaps the two blind readers found in round 1, four were requirements an old ruling held as plain text, not in its bold rule — exact on-screen words and buttons, a look copied from another card, a list of approved readings, a reading kept as a reading. The writer rewrote the carriers' rule sentences faithfully, but those plain-text points had nowhere to go and were lost with the archived row. A further round was spent on a scope fenced by "already in the app", which moves with the day it is read.
+**Suggested improvement:** In the job's steps, after the writer's sentences and before the readers: for each old row, list every sentence outside its bold rule that still binds (words, looks, approvals, readings) and copy each unchanged into the carrier's background, marked by source; and in the writer's brief, forbid scoping an "only" by "already", "now" or a date of drawing — fence it by the set the old ruling named.
+**Principle:** When one record absorbs another, the absorbing record's headline is not the whole of what the old one bound; carry the old one's binding fine print across verbatim before anyone checks, and scope every "only" by a fixed set, never by a moving now.
+**Reference file:** raptor-port/docs/superpowers/briefs/2026-12-09-chains-design/results.md
