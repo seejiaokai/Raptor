@@ -21,7 +21,16 @@ export function refusalKind(directive: string, blockedURI: string): string {
 /** Count every refusal on this page from now on; the tally is `window.talonRefusals`. */
 export function installRefusalCount(target: Document = document): RefusalTally {
   const tally: RefusalTally = {}
-  ;(window as unknown as { talonRefusals: RefusalTally }).talonRefusals = tally
+  const w = window as unknown as { talonRefusals: RefusalTally; talonRefusalsEarly?: [string, string][] | null }
+  w.talonRefusals = tally
+  /* what was refused before this listener existed — the page's head, its icon, a preloaded file — is kept by the page's
+     first script (vite-plugin.ts EARLY_REFUSALS) and folded in here; the list is then emptied for good, so it stops
+     holding addresses (Fable's walk design, 9 Dec 26) */
+  for (const [d, u] of Array.isArray(w.talonRefusalsEarly) ? w.talonRefusalsEarly : []) {
+    const k = refusalKind(d, u)
+    tally[k] = (tally[k] || 0) + 1
+  }
+  w.talonRefusalsEarly = null
   target.addEventListener('securitypolicyviolation', (ev: Event) => {
     const e = ev as SecurityPolicyViolationEvent
     const k = refusalKind(e.effectiveDirective || e.violatedDirective, e.blockedURI)

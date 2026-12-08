@@ -31,4 +31,19 @@ describe('what the player refuses', () => {
     expect(warn).toHaveBeenCalledTimes(2)
     expect(String(warn.mock.calls[0][0])).not.toContain('app.example')
   })
+
+  /* Fable's claim (the hosting trial's walk design, 9 Dec 26): a refusal before the app starts — of the page's head, its
+     icon, a preloaded file — fired before the listener existed and was never counted. The page's first script now keeps
+     them in `talonRefusalsEarly`; the count folds them in and stops that list growing. */
+  it('counts what was refused before the app started', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const w = window as unknown as { talonRefusalsEarly: unknown }
+    w.talonRefusalsEarly = [['style-src-elem', 'inline'], ['img-src', 'data'], ['style-src-elem', 'inline']]
+    const doc = document.implementation.createHTMLDocument('t')
+    const tally = installRefusalCount(doc)
+    expect(tally).toEqual({ 'style-src-elem · inline': 2, 'img-src · data': 1 })
+    expect(w.talonRefusalsEarly, 'the early list stops keeping addresses once read').toBeNull()
+    refuse(doc, 'img-src', 'data')
+    expect(tally['img-src · data']).toBe(2)
+  })
 })

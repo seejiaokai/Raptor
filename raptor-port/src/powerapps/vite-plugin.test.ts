@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { moveInlineScripts } from './vite-plugin'
+import { EARLY_REFUSALS, moveInlineScripts, withEarlyRefusals } from './vite-plugin'
 
 const PAGE = readFileSync(resolve(__dirname, '../../index.html'), 'utf8')
 
@@ -33,5 +33,17 @@ describe('the Power Apps page', () => {
     const b = moveInlineScripts('<script>two()</script>').files[0].fileName
     expect(a).not.toBe(b)
     expect(moveInlineScripts('<p>no script</p>').files).toEqual([])
+  })
+
+  /* Fable's walk design (9 Dec 26): the early refusal count is the head's first script, so nothing it could miss runs
+     before it */
+  it('loads the early refusal count first in the head, from a file of its own', () => {
+    const page = withEarlyRefusals(moveInlineScripts(PAGE).html)!
+    const head = page.slice(page.indexOf('<head>'), page.indexOf('</head>'))
+    const firstScript = head.match(/<script[^>]*>/)![0]
+    expect(firstScript).toBe(`<script src="./${EARLY_REFUSALS.fileName}">`)
+    expect(head.indexOf(firstScript)).toBeGreaterThan(head.indexOf('<meta charset="UTF-8" />'))
+    expect(EARLY_REFUSALS.source).toContain("addEventListener('securitypolicyviolation'")
+    expect(withEarlyRefusals('<head><title>x</title></head>'), 'no charset line: the build refuses').toBeNull()
   })
 })

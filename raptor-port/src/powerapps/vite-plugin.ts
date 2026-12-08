@@ -69,6 +69,22 @@ export function moveInlineScripts(html: string): { html: string; files: MovedScr
   return { html: out, files }
 }
 
+/* THE EARLY REFUSALS (Fable's walk design, 9 Dec 26). The app's count (refusals.ts) starts listening only once the app
+   boots, after the page's head is read — so a refusal of the head's own parts (an inline style, a moved script, the icon,
+   a preloaded file) was never counted. This one line, the page's FIRST script, keeps each such refusal until the count
+   folds it in and sets the list to null. A file of its own, as the player allows no script written inside the page. */
+export const EARLY_REFUSALS = {
+  fileName: 'assets/head-refusals.js',
+  source: "window.talonRefusalsEarly=[];document.addEventListener('securitypolicyviolation',function(e){if(window.talonRefusalsEarly)window.talonRefusalsEarly.push([e.effectiveDirective||e.violatedDirective,e.blockedURI])})\n",
+}
+const CHARSET = '<meta charset="UTF-8" />'
+
+/** The page with the early-refusals script loaded first in its head, straight after the character set. */
+export function withEarlyRefusals(html: string): string | null {
+  if (!html.includes(CHARSET)) return null
+  return html.replace(CHARSET, () => `${CHARSET}\n    <script src="./${EARLY_REFUSALS.fileName}"></script>`)
+}
+
 /** The build step: run once the page is written, before the files are saved. */
 export function powerAppsPage(): Plugin {
   return {
@@ -92,8 +108,12 @@ export function powerAppsPage(): Plugin {
       const { html, files } = moveInlineScripts(String(page.source))
       /* index.html holds one today: none found means it changed, and the player's rules must be checked again by hand */
       if (!files.length) return this.error('the Power Apps build found no inline script in index.html — check the page against the player’s content rules')
-      page.source = html
+      /* the early listener goes in after the move, so it is a file from the start and never moved by hash */
+      const withEarly = withEarlyRefusals(html)
+      if (withEarly === null) return this.error('the Power Apps build found no <meta charset="UTF-8" /> in index.html to put the early refusal count after')
+      page.source = withEarly
       for (const f of files) this.emitFile({ type: 'asset', fileName: f.fileName, source: f.source })
+      this.emitFile({ type: 'asset', fileName: EARLY_REFUSALS.fileName, source: EARLY_REFUSALS.source })
     },
   }
 }

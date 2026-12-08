@@ -43,6 +43,12 @@ let durable: DocDurable | null = null
    a dropped IndexedDB put (storage full or locked) is rare but must not be
    silent: the file works this session but won't survive a reload */
 let onDurableError: ((rec: DocRec) => void) | null = null
+/* a drawer was asked for and could not be opened — at once, or after a slow
+   opening that then failed. `durable` is null from then on, exactly as when
+   no drawer was ever wanted (dev, tests, ?fresh=1), so this is the only thing
+   that tells the two apart: without it a file attached after the failure
+   showed all session and was silently gone on reload, with nobody told */
+let durableFailed = false
 
 /* Boot the durable drawer (main.tsx, browser backend only). Fill the cache
    from it so the viewer's synchronous docGet finds a reloaded file. A null
@@ -53,6 +59,9 @@ let onDurableError: ((rec: DocRec) => void) | null = null
 export async function docBoot(store: DocDurable | null, onError?: (rec: DocRec) => void, onLate?: () => void): Promise<void> {
   durable = store
   onDurableError = onError || null
+  /* every boot starts clean: an earlier drawer's failure says nothing about
+     this one, and a null store is memory-only on purpose, never a failure */
+  durableFailed = false
   if (!store) return
   let rows: DocRec[]
   try { rows = await store.load() }
@@ -61,11 +70,11 @@ export async function docBoot(store: DocDurable | null, onError?: (rec: DocRec) 
        for it and go through, and its files fill the cache the moment it opens — never left memory-only for a slow
        but healthy drawer (chat 295's fix re-read, Astra F1). Gone for good once that load fails too. */
     const late = e && e.late && typeof e.late.then === 'function' ? e.late as Promise<DocRec[]> : null
-    if (!late) { durable = null; return }
+    if (!late) { durable = null; durableFailed = true; return }
     /* once filled, the screens are told (`onLate`, the app's notify, wired by boot.ts — this file cannot import the
        store): a document window already open on "No document on file" shows the file (the third short re-read, chat
        296: Astra F2). A drawer replaced meanwhile (a later docBoot) fills and tells nothing. */
-    late.then(r => { if (durable !== store) return; fill(r, false); onLate?.() }, () => { if (durable === store) durable = null })
+    late.then(r => { if (durable !== store) return; fill(r, false); onLate?.() }, () => { if (durable === store) { durable = null; durableFailed = true } })
     return
   }
   fill(rows, true)
@@ -123,6 +132,12 @@ export function docAdd(file: { name?: any, type?: any, size?: any } & Blob): { i
       const p = durable.put(dr)
       if (p && typeof p.catch === 'function') p.catch(fail)
     } catch { fail() }
+  } else if (durableFailed) {
+    /* the drawer never opened, so there is nothing to write to: this file
+       lives in memory only and will not survive a reload. Say so through the
+       same warning a dropped write raises, once for this upload — silent
+       only when memory-only was asked for (docBoot(null)) */
+    if (onDurableError) onDurableError({ id, ...rec })
   }
   return { id, why: '' }
 }
