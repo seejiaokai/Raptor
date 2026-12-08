@@ -377,3 +377,149 @@ describe('G1-fix item 6 — the OIL tracker at a door: its two forms named apart
     expect(card()).toBeNull()
   })
 })
+
+/* ================= G1-fix2 (chat 325's second fix round) — the second blind reads' OIL findings =================
+   A man's name pressed, by the mouse, the keys or a drag: the names of the OIL tracker are ITS LIST, never a way out of the
+   credit bar. Adding or removing a man keeps everything typed in the bar (Fable F1, Astra 1 — the bar was rebuilt for each
+   pick, its amount, date, reason and given-by gone with nothing asked). */
+const nameOf = (id: string) => tid(`oil-name-${id}`)
+const otherName = () => [...document.querySelectorAll<HTMLElement>('[data-oilpick]')].find(n => n.getAttribute('data-testid') !== 'oil-name-slipway')!
+/** the bar's whole draft as typed: amount, sign, date, reason, given by */
+const barDraft = () => ['oil-amt', 'oil-reason', 'oil-given'].map(t => (tid(t) as HTMLInputElement | null)?.value ?? null)
+  .concat([tid('oil-sign')?.getAttribute('aria-pressed') ?? null, tid('oil-date')?.textContent ?? null])
+/** the bar typed in full — a man picked, the amount 2, subtracting, a reason and a given-by */
+async function barTyped() {
+  await click(nameOf('slipway'), 'his name')
+  await type('oil-amt', '2')
+  await click(tid('oil-sign'), '+ / −')
+  await type('oil-reason', 'Det recovery')
+  await type('oil-given', 'OC Ops')
+}
+/** a mouse drag down the names, from one row to another — the grid's own gesture (select.ts wireRowSelect), its hit-test
+ *  scripted (jsdom has no layout), then the trailing click the release leaves on the name, which the drag swallows */
+async function dragNames(from: string, to: string) {
+  const rowOf = (id: string) => document.querySelector<HTMLElement>(`[data-oilrow="${id}"]`)!
+  const origEFP = document.elementFromPoint
+  let over: Element = rowOf(from)
+  document.elementFromPoint = () => over
+  const ptr = (type: string, target: EventTarget, init: PointerEventInit) =>
+    act(async () => { target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, ...init })) })
+  try {
+    await ptr('pointerdown', nameOf(from)!, { pointerType: 'mouse', button: 0, clientX: 10, clientY: 10, pointerId: 1, isPrimary: true })
+    over = rowOf(to)
+    await ptr('pointermove', window, { pointerType: 'mouse', clientX: 10, clientY: 90, pointerId: 1, isPrimary: true })
+    await ptr('pointerup', window, { pointerType: 'mouse', clientX: 10, clientY: 90, pointerId: 1, button: 0, isPrimary: true })
+    await act(async () => { fireEvent.click(nameOf(to)!, { detail: 1 }) })
+  } finally { document.elementFromPoint = origEFP }
+  await settle()
+  /* (the drag's one-shot swallow is retired by a zero-delay timer: drained, so it never eats the next click) */
+  await act(async () => { await new Promise(r => setTimeout(r, 0)) })
+}
+
+describe('G1-fix2 item 2 (a) — another man added or removed keeps the bar as typed (Fable F1, Astra 1)', () => {
+  it('a second man\'s name clicked: no card, the amount, sign, date, reason and given-by kept; the bar names both; nothing credited', async () => {
+    await tracker()
+    const before = oilRecord()
+    await barTyped()
+    const draft = barDraft()
+    expect(draft.slice(0, 3), 'the premise: typed').toEqual(['2', 'Det recovery', 'OC Ops'])
+    const other = otherName()
+    await click(other, 'another man\'s name')
+    expect(card(), 'nothing is asked — nothing is lost').toBeNull()
+    expect(barDraft(), 'the draft kept').toEqual(draft)
+    expect(tid('oil-credit-who')!.textContent!.split(',')).toHaveLength(2)
+    expect(oilRecord()).toBe(before)
+  })
+  it('…and that man taken off again (his name clicked again): the draft still kept, the bar back to one', async () => {
+    await tracker()
+    await barTyped()
+    const draft = barDraft()
+    const other = otherName()
+    await click(other, 'another man\'s name')
+    await click(other, 'his name again, taken off')
+    expect(card()).toBeNull()
+    expect(barDraft()).toEqual(draft)
+    expect(tid('oil-credit-who')!.textContent!.split(',')).toHaveLength(1)
+  })
+  it('by the keys — Enter on another man\'s name: the draft kept', async () => {
+    await tracker()
+    await barTyped()
+    const draft = barDraft()
+    await act(async () => { otherName().focus(); fireEvent.keyDown(otherName(), { key: 'Enter' }) })
+    await settle()
+    expect(card()).toBeNull()
+    expect(barDraft()).toEqual(draft)
+    expect(tid('oil-credit-who')!.textContent!.split(',')).toHaveLength(2)
+  })
+  it('by a drag down the names: the draft kept, the men dragged over added', async () => {
+    await tracker()
+    await barTyped()
+    const draft = barDraft()
+    const ids = [...document.querySelectorAll<HTMLElement>('[data-oilrow]')].map(r => r.getAttribute('data-oilrow')!).filter(id => id !== 'slipway')
+    await dragNames(ids[0]!, ids[2]!)
+    expect(card()).toBeNull()
+    expect(barDraft()).toEqual(draft)
+    expect(tid('oil-credit-who')!.textContent).toMatch(/\+2$|, .+, /)
+  })
+})
+
+/* (b) THE LAST MAN'S OWN NAME PRESSED AGAIN FOLDS THE BAR — so with two boxes it asks, the card under the name, as an Admin
+   row's own name pressed again does (his D3452 card 160 A). THE COORDINATOR'S READING, by analogy with D3452 — to be put to
+   him: no ruling names the credit bar's name. Picked alone, nothing typed: one box, folds quietly (D3442 reading 7). */
+describe('G1-fix2 item 2 (b) — the last picked man\'s own name pressed again (the coordinator\'s reading, by analogy with D3452 160 A)', () => {
+  it('picked and a reason typed (two boxes), his own name clicked again: the card under his name, the bar as typed', async () => {
+    await tracker()
+    const before = oilRecord()
+    await barTwo()
+    await click(nameOf('slipway'), 'his own name again')
+    expect(card(), 'it asks').not.toBeNull()
+    expect(discardStanding()?.at, 'under his name').toBe(nameOf('slipway'))
+    expect(cardSub()).toMatch(/^OIL credits · /)
+    expect((tid('oil-reason') as HTMLInputElement).value, 'the bar as typed').toBe('Det recovery')
+    expect(nameOf('slipway')!.getAttribute('aria-pressed'), 'still picked').toBe('true')
+    expect(oilRecord()).toBe(before)
+  })
+  it('Keep editing: still picked, the bar as typed', async () => {
+    await tracker()
+    await barTwo()
+    await click(nameOf('slipway'), 'his own name again')
+    await click(tid('discard-stay'), 'Keep editing')
+    expect(nameOf('slipway')!.getAttribute('aria-pressed')).toBe('true')
+    expect((tid('oil-reason') as HTMLInputElement).value).toBe('Det recovery')
+  })
+  it('Discard: the bar folds — he is not picked again; nothing credited', async () => {
+    await tracker()
+    const before = oilRecord()
+    await barTwo()
+    await click(nameOf('slipway'), 'his own name again')
+    await click(tid('discard-go'), 'Discard')
+    expect(tid('oil-credit-panel'), 'folded').toBeNull()
+    expect(nameOf('slipway')!.getAttribute('aria-pressed'), 'not picked').toBe('false')
+    expect(oilRecord()).toBe(before)
+  })
+  it('by the keys — Enter on his own name: the same card under his name', async () => {
+    await tracker()
+    await barTwo()
+    await act(async () => { nameOf('slipway')!.focus(); fireEvent.keyDown(nameOf('slipway')!, { key: 'Enter' }) })
+    await settle()
+    expect(card()).not.toBeNull()
+    expect(discardStanding()?.at).toBe(nameOf('slipway'))
+    expect(tid('oil-credit-panel')).not.toBeNull()
+  })
+  it('PIN — picked alone, nothing typed (one box): his name again folds it quietly', async () => {
+    await tracker()
+    await click(nameOf('slipway'), 'his name')
+    await click(nameOf('slipway'), 'his name again')
+    expect(card()).toBeNull()
+    expect(tid('oil-credit-panel')).toBeNull()
+    expect(nameOf('slipway')!.getAttribute('aria-pressed')).toBe('false')
+  })
+  it('two men picked and a reason typed, one taken off: no card, the bar stays for the other, as typed', async () => {
+    await tracker()
+    await barTwo()
+    await click(otherName(), 'another man\'s name')
+    await click(nameOf('slipway'), 'his own name again, one of two')
+    expect(card()).toBeNull()
+    expect((tid('oil-reason') as HTMLInputElement).value).toBe('Det recovery')
+  })
+})

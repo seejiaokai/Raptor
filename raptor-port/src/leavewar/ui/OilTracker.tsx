@@ -476,7 +476,7 @@ export function OilTracker({ person, onClose, onGranted }: {
      - Discard: each form closed by its own way, committed, then the held click pressed again — another award opens, a name
        is picked (card 154 part 1, "After Discard the tap does what it would have done"); Keep editing: nothing.
      Nothing here writes the OIL record: the card, Keep editing and Discard only close what is open (his D25 — OIL is owed). */
-  const live = useRef({ editing: false, editBoxes: 0, bar: false, barBoxes: 0, barName: '' })
+  const live = useRef({ editing: false, editBoxes: 0, bar: false, barBoxes: 0, barName: '', pickedIds: [] as string[] })
   const anyOpen = editId !== null || hasSel
   useEffect(() => {
     if (!anyOpen) return
@@ -499,12 +499,20 @@ export function OilTracker({ person, onClose, onGranted }: {
       const L = live.current
       const edClose = L.editing && !(pressed || mine(e.target))
       const barClose = L.bar && !t?.closest('[data-testid="oil-credit-panel"], [data-oilpick], .dcal-layer')
+      /* THE LAST PICKED MAN'S OWN NAME, PRESSED AGAIN, FOLDS THE BAR (G1-fix2 item 2 (b) — the second reads' Fable F1, Astra
+         1): a name is the bar's list, never a way out of it — but taking off the only man left folds it, so with two boxes
+         it asks, the card under his name, as an Admin row's own name pressed again does (his D3452 card 160 A). THE
+         COORDINATOR'S READING, by analogy with D3452 — no ruling names the credit bar's names; put to him. Its fold is the
+         name's own press: never folded by `shut` below (the toggle would pick him again), the held click pressed again
+         after Discard takes him off, as it does today */
+      const nameRow = t?.closest('[data-oilpick]')?.closest('[data-oilrow]')?.getAttribute('data-oilrow') ?? null
+      const nameFold = L.bar && nameRow !== null && L.pickedIds.length === 1 && L.pickedIds[0] === nameRow
       const shut = () => {
         if (edClose) { setEditId(null); setArmDel(null) }
         if (barClose) setSel(new Set())
       }
       const edAsk = edClose && L.editBoxes >= 2
-      const barAsk = barClose && L.barBoxes >= 2
+      const barAsk = (barClose || nameFold) && L.barBoxes >= 2
       if (!edAsk && !barAsk) { shut(); return }
       e.stopPropagation()
       e.preventDefault()
@@ -570,7 +578,7 @@ export function OilTracker({ person, onClose, onGranted }: {
     parts: [{ boxes: editBoxes, ...edRecord }, { boxes: picked + barBoxes, name: barName }],
   }
   useLayoutEffect(() => {
-    live.current = { editing: editId !== null, editBoxes, bar: hasSel, barBoxes: picked + barBoxes, barName }
+    live.current = { editing: editId !== null, editBoxes, bar: hasSel, barBoxes: picked + barBoxes, barName, pickedIds }
   })
   /* ---- SETTINGS (admin) ------------------------------------------------ */
   if (view === 'settings' && admin) {
@@ -855,7 +863,16 @@ export function OilTracker({ person, onClose, onGranted }: {
           aria-pressed={admin ? on : undefined}
           tabIndex={admin ? 0 : undefined}
           onClick={admin ? () => toggle(p.id) : undefined}
-          onKeyDown={admin ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(p.id) } } : undefined}
+          onKeyDown={admin ? e => {
+            if (e.key !== 'Enter' && e.key !== ' ') return
+            e.preventDefault()
+            /* (G1-fix2 item 2 (b): the only man left, the bar holding two boxes — his name by the keys folds it as a click
+               does, so it is pressed as a click, which the click-away hears and asks about; any other name by the keys
+               picks or takes off as before, nothing closed) */
+            const L = live.current
+            if (L.bar && L.barBoxes >= 2 && L.pickedIds.length === 1 && L.pickedIds[0] === p.id) e.currentTarget.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+            else toggle(p.id)
+          } : undefined}
         >
           <span className="who">{p.callsign}</span>
           <span className={`catchip ${catClass(p)}`}>{catText(p)}</span>
@@ -971,7 +988,11 @@ export function OilTracker({ person, onClose, onGranted }: {
         {!anyBox && <div className="note oil-empty" data-testid="oil-empty">Nothing in this window.</div>}
       </div>
       {admin && selIds.length > 0 && (
-        <CreditForm key={selIds.join('|')} counter="oil" ids={selIds} who={`OIL credits · ${namesOf(selIds)}`} today={today} onDone={() => { setSel(new Set()); done() }} onCount={setBarBoxes} />
+        /* NOT KEYED BY THE MEN PICKED (G1-fix2 item 2 (a) — the second reads' Fable F1, Astra 1): a man added or taken off is
+           a change of the bar's list, never a new bar — keyed by the pick, it was rebuilt at every name pressed (the mouse,
+           the keys, a drag), its amount, date, reason and given-by gone with nothing asked. It reads `ids` at Save and
+           works an HO's half out from them on every draw. Folded (no man left), it goes, and opens afresh */
+        <CreditForm counter="oil" ids={selIds} who={`OIL credits · ${namesOf(selIds)}`} today={today} onDone={() => { setSel(new Set()); done() }} onCount={setBarBoxes} />
       )}
       {admin && selIds.length === 0 && (
         <div className="oil-bar idle" data-testid="oil-bar-idle">Tap a name to credit OIL · hold and drag down the names to pick several</div>
