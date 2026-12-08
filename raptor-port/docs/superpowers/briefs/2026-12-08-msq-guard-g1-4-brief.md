@@ -493,3 +493,39 @@ Unchanged: `snapView` l.296, `landingOf` l.172, `formsAtRisk` l.526, `offCaret` 
 **Readings to name, added by this revision** (none is his rule): `DiscardWhich` widened by a shape carrying the step;
 the answer's forms kept for `snap` after the hook spends it; `landThrough` carrying the answer with G1-2b's default kept;
 the picked-days panel's other road covered by his answer to card 150.
+
+
+## Revision 4 — re-read against G1-3b and G1-2b as built, and the second Fable check (chat 323, the night of 8 Dec 26) — this section wins over everything above
+
+The check: `2026-12-08-msq-guard-g1-4b-brief-fable-check.md` beside this file — its re-read table S1–S13 and its
+findings F1–F10. **Apply every correction S1–S13 and every fix F1–F10 exactly as it words it**, with the coordinator's
+decisions below on top. Start from commit **d30586d60** (G1-1, G1-2a, G1-2b, G1-3, G1-3b built). Nothing else builds
+beside you (his D3423); a drawing helper works in another copy and touches no code.
+
+**His rulings since Revision 3:** his D3442 ("All 17 as written", 8 Dec 26) rules card 154 part 2's readings — among them
+**9: Discard at an Undo closes only what that Undo would close** (built here), and **10: no second "nothing was saved" note
+after Discard at an Undo — "Not built yet; you will see it with a picture first."** Card 150 is withdrawn: the Leave War's
+picked-days panel is his rule (card 154 part 1, "So it will ask"), nothing of it held (S11, F1).
+
+**The coordinator's decisions:**
+1. **Reading 10 is NOT built tonight.** His own words put its picture before it. Today's grey note after the Undo stays
+   as it is; a drawing helper draws the picture tonight for his morning look. Build so that dropping the note later is
+   one small change (name the line in your report). Every test of "no grey note after Discard" is written as a `todo`
+   naming D3442 reading 10.
+2. **F1 — the one prop is granted:** `leavewar/ui/Sheet.tsx` takes `goesAt?: 'restore'` (its `MARK` entry and the
+   probe's list), `WarSheet` gains it, `leavewar/ui/SelectSheet.tsx` passes it (the earlier coordinator decision: G1-4 may
+   add one prop to `Sheet.tsx` / `SelectSheet.tsx`).
+3. **F3 — the Events window's Undo:** press it first (in a test). If the panel survives under the window, the three lines
+   in `leavewar/ui/EventsSheet.tsx` and the one condition in `Sheet.tsx`'s Tab trap are granted, as the check words them;
+   the card there hangs under that Undo — covered by his rule (D3413 137 A: an Undo asks; D3364 122 B: at the control
+   pressed), to be told to him with a picture in the morning. If the panel does not survive, pin that.
+4. **F2 — saved data:** the after-step close never runs over `lwsheet` (Discard must never write the panel's words).
+   This is the one place this build could write where today's does not: its test is required, red first.
+5. **F7 — the seam's shape** exactly as F7 gives it; the full unit suite is **not** run here (GitHub's run on the join
+   is the full check) — instead the guard files, every file the check names, and the Undo files by path filter
+   (`src/undo/`, `src/state/undo-wire`, `src/ui/topbar-pair`, `*undo*`).
+6. **Build in the four parts the check names, committing each once its tests are green** (a) the hook, the answer, the
+   marks; (b) the in-place cases and the after-step close; (c) the Leave War's panel and the Events window; (d) the
+   re-points, the browser file, the report — so a stop between parts leaves a state its tests describe.
+
+**Size:** the check's 12–14 h.
