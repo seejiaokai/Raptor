@@ -18,7 +18,71 @@ import { setDaysWin, setInpSet, setSansSet } from './pops'
 import { setCalMonth } from '../state/view'
 import { formsAtRisk } from './guard'
 import { $, tid, app, press, typeIn, doing, guardTeardown, openHolImport, SHOWN } from '../test-support/msq-guard-testkit'
+import { act } from '@testing-library/react'
+import { holidaysIn } from '../leavewar/sync'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+
+/* G1-FIX2 ITEM 9 — THE HOLIDAYS YEAR ARROWS DROPPED A SHEET READ IN (the second reads' Astra 3): a holiday sheet read in and
+   not yet added is a form that always asks (his D3364 Q-B2), and turning the Holidays list's year — its ‹ › or a sideways
+   finger on the list (ui/DaysWindow.tsx, D786) — cleared it, nothing asked. The preview is the file's, not the year's: it is
+   kept across a change of the year shown; Cancel and a successful Add stay its only ways to go; nothing is written. */
+const touchOn = (type: string, el: Element, x: number) => {
+  const e = new Event(type, { bubbles: true, cancelable: true })
+  const pts = [{ clientX: x, clientY: 300, target: el }]
+  Object.defineProperty(e, 'touches', { value: type === 'touchend' ? [] : pts })
+  Object.defineProperty(e, 'changedTouches', { value: pts })
+  act(() => { el.dispatchEvent(e) })
+}
+const swipeOn = (el: Element, dx: number) => { touchOn('touchstart', el, 200); touchOn('touchend', el, 200 + dx) }
+const holidaysNow = () => JSON.stringify([2025, 2026, 2027].map(y => holidaysIn(y)))
+describe('G1-fix2 item 9 — a holiday sheet read in is kept across a change of the Holidays year (Astra 3)', () => {
+  it('the next year\'s arrow: 2027 shown, the sheet as read in; nothing written', async () => {
+    await app('hunter')
+    await openHolImport()
+    const preview = tid('hol-preview')!.textContent
+    const before = holidaysNow()
+    await press(tid('hol-next'), 'the next Holidays year')
+    expect(tid('hol-year')!.textContent).toBe('2027')
+    expect(tid('hol-preview')?.textContent, 'the sheet as read in').toBe(preview)
+    expect(formsAtRisk().map(f => f.row.id), 'still a form at risk').toContain('holimport')
+    expect(holidaysNow(), 'nothing written').toBe(before)
+  })
+  it('the previous year\'s arrow, then back: the sheet as read in', async () => {
+    await app('hunter')
+    await openHolImport()
+    const preview = tid('hol-preview')!.textContent
+    await press(tid('hol-prev'), 'the previous Holidays year')
+    expect(tid('hol-preview')?.textContent).toBe(preview)
+    await press(tid('hol-next'), 'back')
+    expect(tid('hol-preview')?.textContent).toBe(preview)
+  })
+  it('a sideways finger on the list: the next year, the sheet as read in', async () => {
+    await app('hunter')
+    await openHolImport()
+    const preview = tid('hol-preview')!.textContent
+    swipeOn(tid('days-part-holidays')!, -80)
+    expect(tid('hol-year')!.textContent, 'the premise: the year turned').toBe('2027')
+    expect(tid('hol-preview')?.textContent).toBe(preview)
+  })
+  it('Cancel, after a change of year, still clears it, nothing written', async () => {
+    await app('hunter')
+    await openHolImport()
+    const before = holidaysNow()
+    await press(tid('hol-next'), 'the next Holidays year')
+    await press(tid('hol-pv-cancel'), 'Cancel')
+    expect(tid('hol-preview')).toBeNull()
+    expect(holidaysNow()).toBe(before)
+  })
+  it('Add after a change of year still adds the sheet\'s holidays, and clears it', async () => {
+    await app('hunter')
+    await openHolImport()
+    const before = holidaysNow()
+    await press(tid('hol-next'), 'the next Holidays year')
+    await press(tid('hol-pv-add'), 'Add')
+    expect(tid('hol-preview')).toBeNull()
+    expect(holidaysNow(), 'the sheet\'s holidays added').not.toBe(before)
+  })
+})
 
 withThird()
 afterEach(guardTeardown)

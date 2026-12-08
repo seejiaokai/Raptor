@@ -190,10 +190,14 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
   const createYear = () => setWhy(createWhy(createOilPeriodFor(String(year)), year))
   const step = (by: number) => { setWhy(''); setYear(year + by) }
   /* the year can also be turned from outside — a swipe on the list (ui/DaysWindow.tsx, D786): what was said about the
-     year left behind goes with it, as the arrows' own step has it — …and an import being looked at. Put right while the
-     new year is drawn, not after (React Doctor no-adjust-state-on-prop-change, 6 Nov 26): an effect left the old year's
-     words on the new year's list for one frame */
-  useOnChange(year, () => { setWhy(''); setPv(null); setAddedNote('') })
+     year left behind goes with it, as the arrows' own step has it. Put right while the new year is drawn, not after (React
+     Doctor no-adjust-state-on-prop-change, 6 Nov 26): an effect left the old year's words on the new year's list for one
+     frame.
+     …BUT NEVER A SHEET READ IN (G1-fix2 item 9 — the second reads' Astra 3): the preview is the file's, not the year's — a
+     sheet may hold several years' holidays, and Add writes them all, naming those out of view — and a sheet read in is a
+     form that always asks (his D3364 Q-B2). Cleared here, it went at every ‹ › and every sideways finger, nothing asked.
+     Kept across the year now: its Cancel and a successful Add are its only ways to go, as a door's Discard closes it */
+  useOnChange(year, () => { setWhy(''); setAddedNote('') })
 
   return (
     <div className="hol" data-testid="days-part-holidays">
