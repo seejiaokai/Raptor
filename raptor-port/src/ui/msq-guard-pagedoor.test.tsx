@@ -500,15 +500,21 @@ describe('G1-3b — Help\'s "Report a problem" is a form: a page change and Logo
 
 /* ================= the undrawn presses keep today's quiet road (Revision 3; F3) ================= */
 describe('G1-3b — the presses not drawn yet carry \'undrawn\' and stay quiet, as today', () => {
-  it('pin (row 9, F7): a helper hands on its caller\'s mark — openNewPeriod as the Calendar\'s button calls it, over Admin with "Add a person" typed: no card, the Leave War comes, the form gone as today', async () => {
+  /* (re-pointed by his D3446, 8 Dec 26 — card 156 part 1, round four's picture 05: the Calendar's leave-period buttons ask like
+     every page change, their mark taken off — G1-6c part 4; the whole set: ui/msq-guard-discard-newperiod.test.tsx) */
+  it('row 9 (his D3446): openNewPeriod as the Calendar\'s button now calls it — no mark — over Admin with "Add a person" typed: the card; Discard — the Leave War comes, the form gone', async () => {
     await app('hunter')
     await addPersonTwo()
+    const src = (await import('node:fs')).readFileSync(`${process.cwd()}/src/ui/HolidaysPanel.tsx`, 'utf8')
+    expect(src, 'the Calendar\'s buttons carry no mark (his D3446)').not.toMatch(/openNewPeriod\([^)]*asks: 'undrawn'/)
     const { openNewPeriod } = await import('../leavewar/sync')
-    await act(async () => { (openNewPeriod as any)('2026-08-01', '2026-08-31', { asks: 'undrawn' }) })
+    await act(async () => { openNewPeriod('2026-08-01', '2026-08-31') })
     await settle()
-    expect(card()).toBeNull()
+    expect(cardSub()).toBe('Add a person')
+    expect(CURPAGE, 'nothing moves under the card').toBe('admin')
+    await press(tid('discard-go'), 'Discard')
     expect(CURPAGE).toBe('leavewar')
-    expect(addForm(), 'the form gone, as today').toBeNull()
+    expect(addForm(), 'the form gone').toBeNull()
   })
   it('a NEW caller of a helper with no mark asks by default (fail-safe — Revision 3): openNewPeriod called bare raises the card', async () => {
     await app('hunter')

@@ -1128,8 +1128,8 @@ const HELPER_ROLL: HelperRoll[] = [
   { file: 'ui/OilDayList.tsx', at: 'openInputOnPage(iid', row: '22', now: 'mark', why: 'the OIL list\'s card (F3): not drawn yet — the mark in its own literal, never in `o`, which enterForLine shares' },
   { file: 'ui/QualsPage.tsx', at: 'openAdminUsers({ newPerson: true }', row: '10', now: 'mark', why: 'Quals\' "+ Add person": not drawn yet' },
   { file: 'ui/UsersPanel.tsx', at: 'openAdminUsers({ person: p.pid, open: true })', row: '15', now: 'nothing', why: '"Edit on 142 →" lands on Admin already shown (the page asked for is the page shown) after a pick that closed every form — and the file is not this step\'s to edit' },
-  { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(g.from', row: '9', now: 'mark', why: 'the Calendar\'s leave-period button for a run of dates: not drawn yet' },
-  { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(gap.from', row: '9', now: 'mark', why: 'the Calendar\'s "Add a leave period for …": not drawn yet' },
+  { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(g.from', row: '9', now: 'nothing', why: 'the Calendar\'s leave-period button for a run of dates asks like every page change — re-pointed by his D3446 (card 156 part 1, picture 05); its mark is gone' },
+  { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(gap.from', row: '9', now: 'nothing', why: 'the Calendar\'s "Add a leave period for …" asks like every page change — re-pointed by his D3446 (card 156 part 1, picture 05); its mark is gone' },
   { file: 'leavewar/ui/Chrome.tsx', at: "c.wayOut === 'inputs' && c.iid && openInputWindow(", row: '11', now: 'nothing', why: 'pressed on the Leave War, where no counted page form can be open' },
   { file: 'leavewar/ui/Chrome.tsx', at: "c.wayOut === 'war' && c.iid && openInputWindow(", row: '11', now: 'nothing', why: 'pressed on the Leave War, where no counted page form can be open' },
   { file: 'leavewar/ui/ClosedNoteSheet.tsx', at: 'openInputsPage()', row: '11', now: 'nothing', why: 'pressed on the Leave War, where no counted page form can be open' },
@@ -1285,7 +1285,8 @@ describe('R11 — G1-3: every press that changes the page says what it loses (th
   it('every entry carries its row and its reason; the undrawn rows are exactly 5, 6, 8, 9, 10 and 22 (Revision 3, F3, F7)', () => {
     for (const r of [...PAGE_ROLL, ...LOGOUT_ROLL, ...HELPER_ROLL]) expect(r.why.length, r.at).toBeGreaterThan(15)
     const undrawn = new Set([...PAGE_ROLL.filter(r => r.now === 'undrawn'), ...HELPER_ROLL.filter(r => r.now === 'mark')].flatMap(r => r.row.split(', ')))
-    expect([...undrawn].sort((a, b) => +a - +b)).toEqual(['5', '6', '8', '9', '10', '22'])
+    /* (row 9 left the undrawn rows by his D3446 — card 156 part 1: the Calendar's leave-period buttons ask, G1-6c part 4) */
+    expect([...undrawn].sort((a, b) => +a - +b)).toEqual(['5', '6', '8', '10', '22'])
     const asks = new Set([...PAGE_ROLL, ...LOGOUT_ROLL].filter(r => r.now === 'asks').flatMap(r => r.row.split(', ')))
     /* (row 16 asks since G1-4 — his D3413 137 A, in the Undo's hook) */
     expect([...asks].sort((a, b) => +a - +b)).toEqual(['1', '2', '3', '4', '7', '16'])
