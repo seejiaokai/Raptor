@@ -50,7 +50,7 @@ import {
   setShowSans,
 } from '../state/store'
 import { subLwScreen, isLwOnScreen } from '../state/screen'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { PALETTE, groupColorOf, isColourable } from './groupColor'
 import { ReorderIcon, ResetIcon } from '../../ui/icons'
 import './bidpicker.css'
@@ -228,7 +228,7 @@ export function SettingsSheet({
           does still rides its title, read on a hover and by a screen reader. */}
       <div className="bidsheet-hd">
         <span className="who">SETTINGS</span>
-        <button className="x" data-testid="settings-close" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="settings-close" label="Close" />
       </div>
 
       <div className="set-rows">

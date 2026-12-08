@@ -41,7 +41,7 @@ import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
 import { awardsClause } from './awardwords'
 import { skipWhy } from './bidskip'
 import { belowZeroAsk, goesBelow, type BalanceAfter, type BelowZero } from './belowzero'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import type { FormCount } from '../../state/guard'
 import { changedBoxes } from './sheetcount'
 import { DateBox } from '../../ui/DateBox'
@@ -464,7 +464,7 @@ export function SelectSheet({
         {posting ? <PostAct act={posting} testid="sel-po-title" />
           : <span className="dt when" data-testid="sel-span">{span} · {nDays} day{nDays === 1 ? '' : 's'}</span>}
         {role === 'admin' && !posting && <ApproveSwitch testid="sel-approve-tick" on={approve} onChange={v => { setApprove(v); confirming.current = null }} />}
-        <button className="x" data-testid="sel-cancel" onClick={closeKeeping} aria-label="Cancel">✕</button>
+        <SheetX testid="sel-cancel" label="Cancel" />
       </div>
       {!posting && (<>
       <DayLine days={line.days} label={line.label} />

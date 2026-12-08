@@ -17,6 +17,7 @@ type Namer = (d?: NameDetail) => string
    window's title, "Ranger · Mon 9 Mar") becomes a comma, alone or joined — else "Ranger · Mon 9 Mar · Add a holiday" would
    read as three forms */
 export const oneName = (name: string): string => name.replace(/\s*·\s*/g, ', ').trim()
+export const asGiven = (name: string): string => '⁣' + name // G1-6a (his D3442 reading 13 — "OIL credits · Cinch"; the second Fable check's F6, granted): a name the card prints exactly as given, its "·" kept — the invisible mark read by DiscardCard's NamesLine
 const or = (d: NameDetail | undefined, fallback: string): string => oneName((d?.shown && d.shown.trim()) || fallback)
 /* sentence case for a head drawn in capitals ("NEW EVENT", "EVENT 2") — only where the head is the app's own fixed words;
    a callsign, a counter's name or a row's name is passed through as typed */

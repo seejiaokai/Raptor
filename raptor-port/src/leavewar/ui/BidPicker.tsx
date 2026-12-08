@@ -31,7 +31,7 @@ import { OilAmount } from './OilAmount'
 import { oilAmountText, oilNumber, oilStart, type OilPick } from './oilamountwords'
 import { DecideMark, DeleteChip, MoveChip } from './SheetActions'
 import { RangePicker, type Range } from './RangePicker'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { DateBox } from '../../ui/DateBox'
 import { AskCard } from '../../ui/AskCard'
 import { isLwOnScreen, subLwScreen } from '../state/screen'
@@ -820,9 +820,7 @@ export function BidPicker({
           : <span className="dt when">{whole ? compactSpan(whole.from, whole.to) : dayLabel(date)}</span>}
         {/* Auto-approve is the leave's; it steps aside with the leave's parts */}
         {isAdmin && !posting && <ApproveSwitch testid="bid-approve-tick" on={approve} onChange={v => { setApprove(v); confirming.current = null }} />}
-        <button className="x" data-testid="bid-cancel" onClick={closeKeeping} aria-label="Cancel">
-          ✕
-        </button>
+        <SheetX testid="bid-cancel" label="Cancel" />
       </div>
       {!posting && (<>
       <DayLine days={lineDays} />
@@ -1320,9 +1318,7 @@ export function RaptorSheet({
             code — "FO*", "HO*", as on the grid (D1306), where this line read "<HO" with none — and a half day in words, never
             the arrows the grid no longer draws (D1160); an HO's half is the code's own, an FO is whole (as its box) */}
         <span className="cur">{codeInWords(code, !!creditShown, creditShown && creditShown.code !== 'HO' ? null : undefined)}{creditShown || leave ? ' · approved' : ''}</span>
-        <button className="x" data-testid="bid-cancel" onClick={onClose} aria-label="Close">
-          ✕
-        </button>
+        <SheetX testid="bid-cancel" label="Close" />
       </div>
       {/* THIS SHEET USED TO TELL AN OIL CREDIT IT CAME FROM THE INPUTS PAGE
           (fixed 21 Sep 26). Both kinds of cell the schedule owns open here,
@@ -1421,9 +1417,7 @@ export function AwardSheet({
         <span className="who">{callsign}</span>
         <span className="dt when">{dayLabel(date)}</span>
         <span className="cur">{award.code} · OIL award</span>
-        <button className="x" data-testid="award-close" onClick={onClose} aria-label="Close">
-          ✕
-        </button>
+        <SheetX testid="award-close" label="Close" />
       </div>
       <div className="bidsheet-row">
         <span className="lab">Where it came from</span>
@@ -1516,9 +1510,7 @@ export function PostOutSheet({
       <div className="bidsheet-hd">
         <span className="who">{callsign}</span>
         <PostAct act="Post out" testid="postout-title" />
-        <button className="x" data-testid="postout-cancel" onClick={onClose} aria-label="Close">
-          ✕
-        </button>
+        <SheetX testid="postout-cancel" label="Close" />
       </div>
       <div className="po-form">
       {locked && <PostWarn testid="postout-locked">{lockedWhy}</PostWarn>}
@@ -1635,9 +1627,7 @@ export function PostInSheet({
       <div className="bidsheet-hd">
         <span className="who">{callsign}</span>
         <PostAct act="Post in" testid="postin-title" />
-        <button className="x" data-testid="postin-cancel" onClick={onClose} aria-label="Close">
-          ✕
-        </button>
+        <SheetX testid="postin-cancel" label="Close" />
       </div>
       <div className="po-form">
       {locked && <PostWarn testid="postin-locked">{lockedWhy}</PostWarn>}

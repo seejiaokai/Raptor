@@ -23,7 +23,7 @@ import { liftAbove, REQ_NAME, reqName, reqShort } from './flyeditparts'
 import { useCloseOnCellClick } from './gridclick'
 import { planPick } from './reqpick'
 import type { ReqSelection } from './select'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
 import './bidpicker.css'
 
@@ -121,7 +121,7 @@ export function ReqPanel({ pick, include, onInclude, onClose }: {
             ? `from ${dayLabel(plan.runStart)} onward`
             : `${phone ? tightSpan(pick.from, pick.to) : shortSpan(pick.from, pick.to)} · ${plan.take.length} day${s(plan.take.length)}`}
         </span>
-        <button className="x" data-testid="req-panel-x" onClick={onClose} aria-label="Close">✕</button>
+        <SheetX testid="req-panel-x" label="Close" />
       </div>
 
       <div className="bidsheet-row reqp-num">

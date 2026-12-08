@@ -15,7 +15,7 @@ import { RangePicker, type Range } from './RangePicker'
 import { shortSpan } from './dates'
 import { warAutoName } from './warname'
 import './bidpicker.css'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { changedBoxes } from './sheetcount'
 
 const WHY: Record<string, string> = {
@@ -94,9 +94,7 @@ export function WarSheet({ onClose, initial = null, raised = false }: {
       count={{ boxes: changedBoxes([typed, range], [null, initial]) }}>
       <div className="bidsheet-hd">
         <span className="who">NEW LEAVE WAR</span>
-        <button className="x" data-testid="war-cancel" onClick={onClose} aria-label="Cancel">
-          ✕
-        </button>
+        <SheetX testid="war-cancel" label="Cancel" />
       </div>
 
       <div className="bidsheet-row">

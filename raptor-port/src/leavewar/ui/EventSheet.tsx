@@ -61,8 +61,8 @@ import {
   updateEventType,
 } from '../state/store'
 import { RangePicker, type Range } from './RangePicker'
-import { Sheet } from './Sheet'
-import { changedBoxes } from './sheetcount'
+import { Sheet, SheetX } from './Sheet'
+import { changedBoxes, formsOneByOne } from './sheetcount'
 import { closingForDoor } from '../../state/guard'
 import { shortSpan } from './dates'
 import { useVersion } from './useStore'
@@ -256,7 +256,9 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      the new war's name), the one day or a range, the bar or repeat, the dates. Its presets view is a window of its own
      (the event's is not drawn while it shows), so it hands the SAME count: the event's draft stays counted there, and the add row's three
      boxes beside them (AddType hands its count up): a door there closes the event too (the survey's finding 2, G1-2's), so
-     its boxes are lost with it — one count for the window, the two added, as one door loses both. A preset's own name,
+     its boxes are lost with it — one count for the window, as one door loses both; but the two are two forms, each counted on
+     its own, never added up (G1-6a: his D3413 144 A, the reader finding of 9 Dec 26 — sheetcount.ts formsOneByOne: one box
+     in the event and one in the add row ask nothing). A preset's own name,
      short form and kind save as they are left or tapped: never counted (Q-G). Its record, an event already on the day:
      the one its Save writes in the change stream — the war's own record, `lw.war/<id>`, which holds every event of the
      war (state/store.ts lwDecompose, saveEvent); none for a new event or the presets alone. */
@@ -264,7 +266,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const [evOpened] = useState(() => evBoxes)
   const [addBoxes, setAddBoxes] = useState(0)
   const count = {
-    boxes: changedBoxes(evBoxes, evOpened) + addBoxes,
+    boxes: formsOneByOne(changedBoxes(evBoxes, evOpened), addBoxes),
     ...(orig && !presets ? { record: { coll: 'lw.war', id: period.id } } : {}),
   }
   const hint = shortOf(defs, textNow, null)
@@ -432,9 +434,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
         <button className="evtypes-open" data-testid="event-edit-types" onClick={() => setView('types')}>
           Edit presets
         </button>
-        <button className="x" data-testid="event-cancel" onClick={onClose} aria-label="Cancel">
-          ✕
-        </button>
+        <SheetX testid="event-cancel" label="Cancel" />
       </div>
 
       {/* PRESETS — the squadron's ready-made events, the picked one lit; then "Other…". */}

@@ -15,7 +15,7 @@
 import { useEffect, useState } from 'react'
 import { describeRule, type Threshold } from '../engine'
 import { getState, setManningThreshold } from '../state/store'
-import { Sheet } from './Sheet'
+import { Sheet, SheetX } from './Sheet'
 import { changedBoxes, LW_SETTINGS_RECORD } from './sheetcount'
 import { useVersion } from './useStore'
 import './bidpicker.css'
@@ -78,9 +78,7 @@ export function ManningSheet({ ruleId, onClose, onEdit }: {
       <div className="bidsheet-hd">
         <span className="who">{label}</span>
         <span className="dt">what this row counts</span>
-        <button className="x" data-testid="manning-info-close" onClick={onClose} aria-label="Close">
-          ✕
-        </button>
+        <SheetX testid="manning-info-close" label="Close" />
       </div>
 
       <div className="mdef" data-testid="manning-desc">{desc}</div>

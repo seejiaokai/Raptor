@@ -141,12 +141,15 @@ describe('G1-1 — the event window (event-sheet) and its presets (event-types-s
     press('event-edit-types')
     expect(screen.getByTestId('event-types-sheet')).toBeTruthy()
     expect(counts()).toEqual([1])       // a door here closes the event with it (the survey's finding 2): its name is lost
+    /* RE-POINTED (G1-6a — his D3413 144 A, "each form is counted on its own, never added up"; the reader finding of 9 Dec
+       26): the event's draft and the add row are two forms — one box in each asks nothing (the window's count the most
+       either holds); the add row at two boxes asks on its own, its count its own */
     type('evtype-add-name', 'Stand-down')
-    expect(counts()).toEqual([2])
+    expect(counts()).toEqual([1])
     type('evtype-add-short', 'SD')
-    expect(counts()).toEqual([3])
+    expect(counts()).toEqual([2])
     press('evtype-add-kind-work')
-    expect(counts()).toEqual([4])
+    expect(counts()).toEqual([3])
     press('types-done')                 // back to the event: the add row goes with its view, as today
     expect(screen.getByTestId('event-sheet')).toBeTruthy()
     expect(counts()).toEqual([1])
