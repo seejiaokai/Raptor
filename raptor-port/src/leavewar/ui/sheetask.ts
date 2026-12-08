@@ -24,8 +24,8 @@ export function askSheet(panel: HTMLElement, at: HTMLElement | null): Promise<bo
   return askDiscard({ forms: [{ name: DISCARD_NAMES.lwsheet({ head: sheetHead(panel) }), open: () => panel.isConnected, el: () => panel }], at })
 }
 
-/* BLUR FIRST — FOR A PRESS, NEVER FOR ESCAPE (the survey's finding 1; the first check's F1 and F6; the builder's reading, named
-   in the report): on his iPhone a tap moves no focus and the browser sends no blur for a box taken off the page, so a box
+/* BLUR FIRST — FOR A PRESS, NEVER FOR ESCAPE (the survey's finding 1; the first check's F1 and F6; the builder's choice, put
+   to him in the G1-6a report): on his iPhone a tap moves no focus and the browser sends no blur for a box taken off the page, so a box
    that saves only when left (Grades' names, the OIL tracker's "OIL lasts", a held bid's words) lost what was typed when its
    window closed by its ✕ or a tap outside — a desktop's click already leaves the box first. So at the head ✕ and a tap
    outside, the box holding the keys inside the window is left first, and what it saves is saved, before anything is counted
@@ -60,17 +60,21 @@ export function tappedControl(t: EventTarget | null): HTMLElement | null {
 
 /* A STAND-IN FOR THE ✕ A FORM DOES NOT HAVE (the second check's F1; his D3436 152 A — "a window with no ✕ shows the question at
    its top right corner, where a ✕ would be"; his D3442 reading 13 — the credit bar "shows the question over its right end"):
-   an empty span inside the form, out of the way of every press, 44px wide, its right edge 8px in from the form's right and
-   its foot `below` px under the form's top; the card then hangs from it by its own rule (9px under it, right edges together)
-   — 8px in and 48px down, as a window's ✕ card stands; at the screen's foot (the credit bar) the card goes above it by
-   itself. Inside the form, so it follows a slide of the list. A table drawn with a zoom scales the span with it, so its
-   place is measured once and put right. Gone when the question is answered (the undo returned). */
+   an empty span inside the form, out of the way of every press, as wide as the card (27-ask-card.css: min(300px, the
+   screen less 16px)), its right edge 8px in from the form's right and its foot `below` px under the form's top; the card
+   then hangs from it by its own rule (9px under it) — and, the span being the card's own width, the card's right edge is
+   the span's whichever edge the card lines up with (it lines up left under a control in the left half of its window:
+   the award editor on a desktop, measured) — 8px in and 48px down, as a window's ✕ card stands; at the screen's foot
+   (the credit bar) the card goes above it by itself. Inside the form, so it follows a slide of the list (a span reaching
+   past the form's left edge adds nothing a list can scroll to). A table drawn with a zoom scales the span with it, so
+   its place is measured once and put right. Gone when the question is answered (the undo returned). */
 export function standIn(form: HTMLElement, below: number): { el: HTMLElement; gone: () => void } {
   const el = document.createElement('span')
   el.setAttribute('aria-hidden', 'true')
   el.className = 'discard-standin'
+  const W = Math.min(300, window.innerWidth - 16)
   const put = (k: number) => {
-    el.style.cssText = `position:absolute;right:${8 / k}px;top:${below / k}px;width:${44 / k}px;height:0;pointer-events:none`
+    el.style.cssText = `position:absolute;right:${8 / k}px;top:${below / k}px;width:${W / k}px;height:0;pointer-events:none`
   }
   /* positioned for the span only where the form is not already (the check: "check, do not assume") — put back after */
   const was = form.style.position
@@ -80,7 +84,7 @@ export function standIn(form: HTMLElement, below: number): { el: HTMLElement; go
   form.appendChild(el)
   /* (a zoomed table: the span's right edge measured from the form's, against the 8px asked for) */
   const fr = form.getBoundingClientRect(), sr = el.getBoundingClientRect()
-  const k = fr.width > 0 && sr.width > 0 ? sr.width / 44 : 1
+  const k = fr.width > 0 && sr.width > 0 ? sr.width / W : 1
   if (Math.abs(k - 1) > 0.01) put(k)
   return { el, gone: () => { el.remove(); if (!positioned) form.style.position = was } }
 }

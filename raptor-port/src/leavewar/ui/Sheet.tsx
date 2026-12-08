@@ -457,12 +457,12 @@ function useKeyboardInset(panelRef: { current: HTMLDivElement | null }) {
      card 154 part 1); at a tap outside from what the tap landed on where that is a control (round three's 121 picture 2,
      the squadron button; a grid day — sheetask.ts tappedControl), else from the ✕ (121 picture 4, a desktop's click
      beside the window). A control inside one of the scheduler's movable windows lies under a sheet drawn over it (the
-     raised sheet's layers, bidpicker.css): there the card hangs from the ✕ (the builder's reading, the second check's
-     browser case 6).
+     raised sheet's layers, bidpicker.css): there the card hangs from the ✕ (the second check's browser case 6 — the
+     builder's choice, put to him in the G1-6a report).
    - DISCARD closes it exactly as that way out does today, and does nothing more: the shield or the scrim took the tap, so
      the squadron menu is not opened, the day not opened (the check's "traps", Discard does what the press does today).
-   - BLUR FIRST at the ✕ and a tap outside, never at Escape (sheetask.ts blurIn — the builder's reading of the survey's
-     finding 1). */
+   - BLUR FIRST at the ✕ and a tap outside, never at Escape (sheetask.ts blurIn — the survey's finding 1, as the
+     builder took it; put to him in the G1-6a report). */
 const SheetX_CTX = createContext<((at: HTMLElement) => void) | null>(null)
 
 /** THE HEAD ✕ OF A LEAVE WAR WINDOW — its own guarded close (above). Drawn by each window in its head (`.bidsheet-hd`), in

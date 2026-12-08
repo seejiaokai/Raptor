@@ -10,7 +10,7 @@
    a tap outside from the control the tap landed on (round three's 121 picture 2, the squadron button), else from the ✕
    (121 picture 4).
 
-   And the survey's finding 1 (the builder's reading, named in the report): at the head ✕ and a tap outside the box holding
+   And the survey's finding 1 (the builder's choice, put to him in the G1-6a report): at the head ✕ and a tap outside the box holding
    the keys is left first, so what it saves when left is saved — on his iPhone a tap moves no focus; never at Escape (the
    first check's F1: a half-typed "OIL lasts" figure must never be saved by Escape).
 
