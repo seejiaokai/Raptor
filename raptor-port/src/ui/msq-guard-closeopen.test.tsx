@@ -44,6 +44,7 @@ import { WORDS, windowWithWords, wordsGone, toastCount, toastsSince, noNote } fr
 import { everyStore, storeChanges } from '../test-support/msq-guard-closers-kit'
 import { closeAll, pressDoor, templateTyped, templateTypedAndWatched, unwatchTemplates } from '../test-support/msq-guard-closeopen-kit'
 import { watchSaves } from '../storage/savewait'
+import { setReloadSeam } from './logout'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -228,6 +229,39 @@ describe('6a — the focused box is left while the old squadron is in view, so i
     expect(await closeAll(), 'closed, the loop never stuck').toBe(true)
     expect([tid('event-types-sheet'), tid('event-problem'), document.querySelectorAll('.bidsheet').length], 'no sheet, no warning').toEqual([null, null, 0])
     expect(lwState().eventDefs[0]!.name, 'the preset as it was').toBe(was)
+  })
+  /* THE FIX ROUND'S ITEM 8 (chat 325 — Fable's F6, reproduced here first): Logout's Discard closed the Leave War's windows by
+     their rows' own closes (ui/logout.ts → ui/guard.ts closeNamedForm → closeWarAll) outside the doors' closing mode and with
+     the box holding the keys never left first, so a preset's name emptied and left with the caret in it was refused out
+     loud — "An event type needs a name" said while he signs out — where every door drops it silently (D2825; the test
+     above). Now Logout closes what it names as a door closes: the box left first, inside the closing mode. */
+  it('Logout, Discard, with the presets\' add row at two boxes and a preset\'s name emptied, the caret in it: no sentence said, every window closed, the preset as it was', async () => {
+    const back = setReloadSeam(() => {})
+    try {
+      await app('hunter')
+      await goLeaveWar()
+      await press(tid('settings-open'), 'the Leave War\'s gear')
+      await press(tid('settings-events'), 'Events…')
+      await press(tid('events-presets'), 'Edit presets')
+      for (const [t, v] of [['evtype-add-name', 'Stand-down'], ['evtype-add-short', 'SD']] as const)
+        await act(async () => { fireEvent.change(tid(t)!, { target: { value: v } }) })
+      const was = lwState().eventDefs[0]!.name
+      const box = tid('evtype-name-0') as HTMLInputElement
+      await act(async () => { box.focus(); fireEvent.change(box, { target: { value: '' } }) })
+      await settle()
+      const said: string[] = []
+      const watch = new MutationObserver(() => { const p = tid('event-problem'); if (p?.textContent) said.push(p.textContent) })
+      watch.observe(document.body, { subtree: true, childList: true, characterData: true })
+      try {
+        await press($('#logout'), 'Logout')
+        expect(tid('discard-card'), 'the premise: Logout asks for the add row').not.toBeNull()
+        await press(tid('discard-go'), 'Discard')
+        await settle()
+      } finally { watch.disconnect() }
+      expect(said, 'no sentence said while he signs out').toEqual([])
+      expect([tid('event-types-sheet'), document.querySelectorAll('.bidsheet').length], 'every window closed').toEqual([null, 0])
+      expect(lwState().eventDefs[0]!.name, 'the preset as it was').toBe(was)
+    } finally { setReloadSeam(back) }
   })
 })
 

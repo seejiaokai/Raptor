@@ -774,6 +774,13 @@ export function closeNamedForm(id: string): void {
   if (row.close) row.close()
   else CLOSERS.get(row.id)?.()
 }
+/** closing as a door closes (the fix round's item 8, chat 325 — Fable's F6): the box holding the keys left first, then `fn`,
+ *  all with closingForDoor() true — so a box that refuses its value as it is left drops it silently and a Leave War window is
+ *  not held for a sentence nobody is left to read (closeOpen's (a) and its closing mode). Logout's Discard closes the forms
+ *  it named so (ui/logout.ts) */
+export function closeAsADoor(fn: () => void): void {
+  whileClosingForDoor(() => { flushSync(leaveFocusedBox); fn() })
+}
 /* (`at` — the control of an earlier ask handed back by an Undo's re-run that asks afresh, while it is still on the page; else
    the control pressed — G1-4, the second Fable check's F10) */
 setDiscardAsk((skip, answered, which, at) => {

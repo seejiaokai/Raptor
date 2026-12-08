@@ -21,7 +21,7 @@ import { SESSION } from '../state/auth'
 import { pageOffered } from '../state/perms'
 import { noteKeptName } from './signinhold'
 import { askDiscardAt } from '../state/guard'
-import { guardRow, formsAtRisk, closeNamedForm } from './guard'
+import { guardRow, formsAtRisk, closeNamedForm, closeAsADoor } from './guard'
 
 let reloadPage: () => void = () => { window.location.reload() }
 /** replace the page reload (tests); returns the one it replaced */
@@ -64,8 +64,12 @@ export async function logOut(o: LogOutOpts = {}): Promise<boolean> {
   /* (the forms he answered Discard for, carried with the press — never a module flag — into the Tracker's page change, so
      it is never asked again: the brief's row 14) */
   const discard = asked?.named
-  for (const id of discard ?? []) closeNamedForm(id)
-  closeUnchangedInput()
+  /* (closed as a door closes — the box holding the keys left first, in the closing mode — so a box refusing its value as it is
+     left drops it silently, never a sentence said while he signs out: the fix round's item 8, Fable's F6) */
+  closeAsADoor(() => {
+    for (const id of discard ?? []) closeNamedForm(id)
+    closeUnchangedInput()
+  })
   /* the Tracker tab comes forward for its question only where it is offered: in the member view over a draft held on
      another squadron, opening it would count as opening one of his own pages and move the Tracker off that draft
      (state/store.ts landOnOfferedPage); the question is then asked over the page he is on (core.js) */
