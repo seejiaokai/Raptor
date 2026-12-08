@@ -116,7 +116,10 @@ async function twoBoxes() {
 describe('G1-6a (1) — the roll-call: every Leave War window\'s head ✕ is the window\'s own guarded close (the second check\'s part 1d, F6)', () => {
   const DIR = join(__dirname, '..', 'leavewar', 'ui')
   const files = readdirSync(DIR).filter(f => f.endsWith('.tsx') && !f.includes('.test.'))
-  it('no head ✕ is a bare button any more — "Back" on the presets alone (`types-back`), by name', () => {
+  /* (re-pointed at G1-fix2 item 8 — the coordinator's reading, "‹" is the standalone presets window's ✕, D3413 140 A: there
+     "‹" is now the window's own guarded close, a SheetX; the one bare "‹" left is the event's own presets view, which goes
+     back to the event, not out of the window, and asks for the add row's own count itself) */
+  it('no head ✕ is a bare button any more — "‹" in the event\'s own presets view (`types-back`), by name', () => {
     const bare: string[] = []
     for (const f of files) {
       const src = readFileSync(join(DIR, f), 'utf8')
@@ -129,7 +132,8 @@ describe('G1-6a (1) — the roll-call: every Leave War window\'s head ✕ is the
   })
   /* (the check's part 1d names its twelve and ten more — twenty-two, in seventeen files; its "twenty-one" is a slip of the sum:
      every one of them but "Back" is a ✕, and every one is counted here) */
-  it('twenty-two head ✕ use it, in the seventeen files the check counted, each inside a window frame', () => {
+  /* (twenty-three since G1-fix2 item 8: the standalone presets window's "‹", in EventSheet.tsx, a file already counted) */
+  it('twenty-three head ✕ use it, in the seventeen files the check counted, each inside a window frame', () => {
     let n = 0
     const by: string[] = []
     for (const f of files) {
@@ -137,7 +141,7 @@ describe('G1-6a (1) — the roll-call: every Leave War window\'s head ✕ is the
       const k = [...src.matchAll(/<SheetX\b/g)].length
       if (k) { n += k; by.push(f); expect(src, `${f} draws a <Sheet>`).toMatch(/<Sheet\b/) }
     }
-    expect(n).toBe(22)
+    expect(n).toBe(23)
     expect(by.length).toBe(17)
   })
 })
@@ -463,5 +467,83 @@ describe('G1-6a (1) — the box holding the keys is left first, at a press, neve
     expect(card()).toBeNull()
     expect(tid('event-types-sheet'), 'the presets as they stood').not.toBeNull()
     expect(tid('event-problem')?.textContent ?? '', 'the reason still readable').not.toBe('')
+  })
+})
+
+/* G1-FIX2 ITEM 8 — THE PRESETS WINDOW'S "‹" (the second reads' Fable F4, Opus F7; Fable's proof
+   g1b-fable-proof-presets.test.tsx taken in): opened by itself (Events → "Edit presets"), "‹" is the only control in its
+   head and closes the window — THE COORDINATOR'S READING: "‹" is that window's ✕, so it asks as the ✕ does (his D3413
+   140 A: ✕ asks on every window). Opened from an event, "‹" goes back to the event, the event's draft kept: it asks only for
+   the add row's own count. "Done" stays quiet (a Cancel, never asked — D3413 140 A). */
+describe('G1-fix2 item 8 — the presets window\'s "‹" (the coordinator\'s reading: "‹" is that window\'s ✕)', () => {
+  let shut = 0
+  async function presetsAlone() {
+    shut = 0
+    render(<><EventSheet line={0} date="2026-01-05" presets onClose={() => { shut++ }} /><DiscardCard /></>)
+    expect(tid('event-types-sheet'), 'the presets window, by itself').not.toBeNull()
+    await type('evtype-add-name', 'Stand-down')
+    await type('evtype-add-short', 'SD')
+    await act(async () => { (document.activeElement as HTMLElement | null)?.blur() })
+  }
+  it('opened by itself, the add row at two boxes, "‹": the card at "‹", the presets window named; not closed', async () => {
+    await presetsAlone()
+    const before = stored()
+    await click(tid('types-back'), '‹')
+    expect(card(), 'it asks').not.toBeNull()
+    expect(discardStanding()?.at).toBe(tid('types-back'))
+    expect(shut, 'not closed').toBe(0)
+    expect((tid('evtype-add-name') as HTMLInputElement).value).toBe('Stand-down')
+    expect(stored()).toBe(before)
+  })
+  it('…Keep editing: the add row as typed; Discard: the window closed, once, no preset added', async () => {
+    await presetsAlone()
+    const before = stored()
+    await click(tid('types-back'), '‹')
+    await click(tid('discard-stay'), 'Keep editing')
+    expect([shut, (tid('evtype-add-short') as HTMLInputElement).value]).toEqual([0, 'SD'])
+    await click(tid('types-back'), '‹')
+    await click(tid('discard-go'), 'Discard')
+    expect(shut).toBe(1)
+    expect(stored()).toBe(before)
+  })
+  it('PIN — one box: "‹" closes it quietly, as today', async () => {
+    shut = 0
+    render(<><EventSheet line={0} date="2026-01-05" presets onClose={() => { shut++ }} /><DiscardCard /></>)
+    await type('evtype-add-name', 'Stand-down')
+    await act(async () => { (document.activeElement as HTMLElement | null)?.blur() })
+    await click(tid('types-back'), '‹')
+    expect([card(), shut]).toEqual([null, 1])
+  })
+  it('PIN — "Done" stays quiet at two boxes (a Cancel): the window closed, no card', async () => {
+    await presetsAlone()
+    await click(tid('types-done'), 'Done')
+    expect([card(), shut]).toEqual([null, 1])
+  })
+  it('opened from an event, the add row at two boxes, "‹": the card at "‹"; Keep editing — still the presets; Discard — back to the event, its draft kept', async () => {
+    shut = 0
+    render(<><EventSheet line={0} date="2026-01-05" onClose={() => { shut++ }} /><DiscardCard /></>)
+    await type('event-text', 'CO visit')
+    await click(tid('event-edit-types'), 'Edit presets')
+    await type('evtype-add-name', 'Stand-down')
+    await type('evtype-add-short', 'SD')
+    await act(async () => { (document.activeElement as HTMLElement | null)?.blur() })
+    await click(tid('types-back'), '‹')
+    expect(card(), 'it asks for the add row').not.toBeNull()
+    await click(tid('discard-stay'), 'Keep editing')
+    expect(tid('evtype-add-name'), 'still the presets').not.toBeNull()
+    await click(tid('types-back'), '‹')
+    await click(tid('discard-go'), 'Discard')
+    expect(tid('evtype-add-name'), 'back to the event').toBeNull()
+    expect((tid('event-text') as HTMLInputElement | null)?.value, 'the event\'s draft kept').toBe('CO visit')
+    expect(shut).toBe(0)
+  })
+  it('PIN — opened from an event, only the event\'s draft typed (the add row empty), "‹": back to the event, no card', async () => {
+    render(<><EventSheet line={0} date="2026-01-05" onClose={() => {}} /><DiscardCard /></>)
+    await type('event-text', 'CO visit')
+    await type('event-text', 'CO visit, 2')
+    await click(tid('event-edit-types'), 'Edit presets')
+    await click(tid('types-back'), '‹')
+    expect(card()).toBeNull()
+    expect((tid('event-text') as HTMLInputElement | null)?.value).toBe('CO visit, 2')
   })
 })

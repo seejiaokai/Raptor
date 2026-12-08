@@ -467,11 +467,13 @@ const SheetX_CTX = createContext<((at: HTMLElement) => void) | null>(null)
 
 /** THE HEAD ✕ OF A LEAVE WAR WINDOW — its own guarded close (above). Drawn by each window in its head (`.bidsheet-hd`), in
  *  place of a bare button: what Discard closes by is the window's own `onClose`, the very close its ✕ called before. */
-export function SheetX({ testid, label }: { testid: string; label: string }) {
+/* (`glyph` — what the button shows, ✕ unless said: the presets window opened by itself shows "‹", its only head control,
+   which closes the window — G1-fix2 item 8, EventSheet.tsx) */
+export function SheetX({ testid, label, glyph = '✕' }: { testid: string; label: string; glyph?: string }) {
   const press = useContext(SheetX_CTX)
   return (
     <button type="button" className="x" data-sheet-x="" data-testid={testid} aria-label={label} onClick={e => press?.(e.currentTarget)}>
-      ✕
+      {glyph}
     </button>
   )
 }

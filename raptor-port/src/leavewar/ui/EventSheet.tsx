@@ -63,6 +63,7 @@ import {
 import { RangePicker, type Range } from './RangePicker'
 import { Sheet, SheetX } from './Sheet'
 import { changedBoxes, formsOneByOne } from './sheetcount'
+import { askSheet, sheetCountAsks } from './sheetask'
 import { closingForDoor } from '../../state/guard'
 import { shortSpan } from './dates'
 import { useVersion } from './useStore'
@@ -363,9 +364,23 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
         <div className="bidsheet-hd">
           <span className="who">PRESETS</span>
           <span className="dt">name · on grid · kind</span>
-          <button className="x" data-testid="types-back" onClick={typesBack} aria-label="Back">
-            ‹
-          </button>
+          {/* "‹" ASKS AS A ✕ DOES (G1-fix2 item 8 — the second reads' Fable F4, Opus F7). Opened by itself, "‹" is this window's
+              only head control and closes the window: THE COORDINATOR'S READING — "‹" is that window's ✕, so it is the
+              window's own guarded close (his D3413 140 A: ✕ asks on every window), which asks at two boxes and closes by the
+              window's own close, typesBack. Opened from an event it goes back to the event, the event's draft kept: it asks
+              only for the add row's own count, the card at "‹". "Done" stays quiet (a Cancel, D3413 140 A) */}
+          {presets
+            ? <SheetX testid="types-back" label="Back" glyph="‹" />
+            : (
+              <button className="x" data-testid="types-back" aria-label="Back"
+                onClick={e => {
+                  const at = e.currentTarget, panel = at.closest<HTMLElement>('.bidsheet')
+                  if (!panel || !sheetCountAsks({ boxes: addBoxes })) { typesBack(); return }
+                  void askSheet(panel, at, { boxes: addBoxes }).then(go => { if (go) typesBack() })
+                }}>
+                ‹
+              </button>
+            )}
         </div>
         <div className="evtypes">
           {/* Keyed by the type's NAME, not its index (bug sweep, 18 Aug 26).
