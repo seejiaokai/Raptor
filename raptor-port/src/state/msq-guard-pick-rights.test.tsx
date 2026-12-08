@@ -20,6 +20,7 @@ import { readableUnits } from './perms'
 import { notify } from './store'
 import { setEntryChecker, type EntryChecker } from './guard'
 import { INSTALLED } from '../testing/entry-checker'
+import { setDaysWin } from '../ui/pops'
 import { $, tid, app, press, settle, typeIn, guardTeardown, openAddForm } from '../test-support/msq-guard-testkit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -83,5 +84,44 @@ describe('G1-6d (c) — a pick answered Discard after his right to that squadron
     } finally { seen.done() }
     expect(seen.to, 'the pick entered 149').toContain('u149')
     expect(UNIT).toBe('u149')
+  })
+})
+
+/* G1-FIX2 ITEM 11 — THE RIGHTS CHECK BEFORE THE CLOSING TOO (the second reads' Opus F6, low): the pick's check that the
+   squadron is still his to read ran only inside its closing's last step, so a pick refused for rights had already closed
+   every open window and one-box form — closed only "at a door that goes through" (ui/guard.ts closeOpen) — for a pick that
+   never happened. It is asked before the closing as well; the check after any wait stays. */
+describe('G1-fix2 item 11 — a pick his rights no longer allow closes nothing', () => {
+  it('the Calendar open as well, his Plan of 149 taken while the card stands, Discard: 142 stays, the Calendar still open', async () => {
+    await app('hunter')
+    await act(async () => { setDaysWin('2026-07-01'); notify() })
+    await settle()
+    expect(tid('win-days'), 'the premise: the Calendar open').not.toBeNull()
+    await openAddForm()
+    await typeIn('#accAddCs', 'Bandit')
+    await typeIn('#accAddIni', 'BK')
+    await deskPress($('#sqnMenuBtn'), 'the squadron button')
+    await deskPress($('#sqnMenu .sqm-row[data-unit="u149"]'), 'the row of 149')
+    expect(tid('discard-card'), 'the premise: the card stands').not.toBeNull()
+    await act(async () => { dropHuntersPlanOf149(); notify() })
+    await settle()
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect(UNIT, 'still 142').toBe('u142')
+    expect(tid('win-days'), 'the Calendar not closed for a pick that never happened').not.toBeNull()
+  })
+  it('(control) his Plan kept: Discard enters 149 and the door closes the Calendar, as before', async () => {
+    await app('hunter')
+    await act(async () => { setDaysWin('2026-07-01'); notify() })
+    await settle()
+    await openAddForm()
+    await typeIn('#accAddCs', 'Bandit')
+    await typeIn('#accAddIni', 'BK')
+    await deskPress($('#sqnMenuBtn'), 'the squadron button')
+    await deskPress($('#sqnMenu .sqm-row[data-unit="u149"]'), 'the row of 149')
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect(UNIT).toBe('u149')
+    expect(tid('win-days')).toBeNull()
   })
 })

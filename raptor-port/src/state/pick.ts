@@ -123,6 +123,12 @@ function afterAsk(u: string, opts: GuardOpts): void | Promise<void> {
 /* …and its own last check that the squadron is still his to read (G1-6d — the security read of chat 325): the card's wait
    (step 3a) or a save's lets his right go meanwhile — a Plan of it taken — and the pick must not enter a squadron he can no
    longer read, never leaning on the midnight re-entry check to move him home after (state/msq-guard-pick-rights.test.tsx) */
+/* …ASKED BEFORE THE CLOSING TOO (G1-fix2 item 11 — the second reads' Opus F6): asked only in the closing's last step, a pick
+   refused for rights had already closed every open window and one-box form, which close only at a door that goes through
+   (ui/guard.ts closeOpen), for a pick that never happened. Now a squadron he can no longer read stops the pick here, before
+   anything closes; the check in the last step stays, for a right lost during a save the closing waits for. (Silent, as
+   the last step's check is: a note saying why is his call) */
 function closeThenPick(u: string, opts: GuardOpts): void | Promise<void> {
+  if (!readableUnits(todayIso()).includes(u)) return
   return closeThenEnter(opts, () => u === UNIT || refuse('pick', u, opts) || !readableUnits(todayIso()).includes(u), () => enterPicked(u))
 }
