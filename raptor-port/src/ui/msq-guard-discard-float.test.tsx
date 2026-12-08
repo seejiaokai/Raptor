@@ -31,6 +31,7 @@ import {
   $, tid, app, press, settle, typeIn, doing, escape, guardTeardown, goInputsCal, ownInput, readSheet,
 } from '../test-support/msq-guard-testkit'
 import { storedAnywhere, topPickByKeys } from '../test-support/msq-guard-drops-kit'
+import { frontWin } from './floatwin'
 import { setPage, setInpView } from '../state/view'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -331,5 +332,39 @@ describe('G1-6b (1) — the roll-call over every <FloatWin (the check\'s part 5 
     const root = join(SRC, '..')
     const found = all(root).map(p => p.slice(root.length + 1).replace(/\\/g, '/')).sort()
     expect(found).toEqual(files.map(f => (f.startsWith('../') ? f.slice(3) : 'ui/' + f)).sort())
+  })
+})
+
+/* THE FIX ROUND'S ITEM 2 (chat 325 — Astra's finding 3): Keep editing gave the keys back to a box in a floating window but
+   left another floating window — the Calendar, opened by the settings window's own "Calendar…" — in front of it; on a phone
+   the Calendar fills the screen, so the box holding the keys lay hidden under it (his D3413 142 A: Keep editing brings the
+   form back into view, the caret in its box). Now the form's own window is brought forward (winorder.ts bringForward, the
+   order a press on a window uses) before the box is measured and given the keys. Neither draft is touched, the Calendar
+   not closed. jsdom lays nothing out: the window in front is read from the order; the browser case reads the screen. */
+describe('G1-fix item 2 — Keep editing brings the form\'s own floating window in front of the Calendar (his D3413 142 A)', () => {
+  for (const c of [
+    { win: 'inputsset', name: 'Inputs calendar settings', open: insetTwo, days: 'iset-days', box: '[data-testid="iset-lead"]' },
+    { win: 'sansset', name: 'SANS calendar settings', open: sansTwo, days: 'sset-days', box: '[data-testid="sset-amber"]' },
+  ]) {
+    it(`${c.name} at two boxes, its "Calendar…" pressed (the Calendar in front), 149 picked, Keep editing: the settings window in front, the keys in its box`, async () => {
+      await c.open()
+      await press(tid(c.days), '"Calendar…"')
+      expect(frontWin(), 'the premise: the Calendar in front').toBe('days')
+      await topPickByKeys('u149')
+      expect(cardSub()).toBe(c.name)
+      await press(tid('discard-stay'), 'Keep editing')
+      expect(card()).toBeNull()
+      expect(UNIT).toBe('u142')
+      expect(frontWin(), 'the form\'s own window in front').toBe(c.win)
+      expect(tid(`win-${c.win}`)?.classList.contains('front'), 'drawn in front').toBe(true)
+      expect(tid('win-days'), 'the Calendar still open').not.toBeNull()
+      expect(document.activeElement, 'the keys in the box typed last').toBe($(c.box))
+    })
+  }
+  it('(pin) with the settings window already in front, Keep editing leaves the order as it was', async () => {
+    await insetTwo()
+    await topPickByKeys('u149')
+    await press(tid('discard-stay'), 'Keep editing')
+    expect(frontWin()).toBe('inputsset')
   })
 })

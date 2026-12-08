@@ -32,6 +32,7 @@ import { oneName } from './discard-names'
 import { lastCaret, caretBack } from './lastcaret'
 import { escCloses } from './sheetfocus'
 import { closeBellList } from './topstate'
+import { bringForward } from './winorder'
 
 /* the menus a card hangs INSIDE, above their own layer (F1) — 27-ask-card.css lifts a card drawn in each: the top bar's
    squadron menu; the ☰ menu's panel (G1-3 — Logout's card, round two's drawing 02, the phone: a host added, the helper's
@@ -112,6 +113,12 @@ function keepEditing(s: DiscardStanding): void {
     const sec = to.form.closest('#admUsers, #admSquadrons')
     if (sec?.id === 'admUsers' && usersOutOfSight()) flushSync(() => { requestAdminUsers(false); notify() })
     else if (sec?.id === 'admSquadrons' && squadronsOutOfSight()) flushSync(() => { requestAdminSquadrons(); notify() })
+    /* THE FORM'S OWN FLOATING WINDOW BROUGHT IN FRONT (the fix round's item 2, chat 325 — Astra's finding 3; his D3413 142 A):
+       giving a box the keys brings no window forward (only a press on it does), so a settings window under the Calendar it
+       opened kept the keys hidden under it — on a phone the Calendar fills the screen. Brought forward by the windows' own
+       order (winorder.ts bringForward, a no-op when it is in front already), committed at once, before it is measured */
+    const win = to.form.closest<HTMLElement>('.floatwin[data-winid]')?.getAttribute('data-winid')
+    if (win) flushSync(() => { bringForward(win) })
     bringIntoView(to.form, to.box, s.at?.closest<HTMLElement>(MENU_HOSTS) ?? null)
     caretBack(to.box)
   }
