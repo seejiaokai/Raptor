@@ -732,7 +732,8 @@ const DOOR_CENSUS: { file: string; at: string; kind: DoorKind; fn?: string; why:
   { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { askNewWar", kind: 'then', fn: 'openNewPeriod', why: 'the new-period ask left on the door\'s then' },
   /* (K7b: snapView asks the Undo's own door, stepPage — the same question, the page set with no notify of its own, so the
      landing enters his own squadron on the step's own notify, after its writes; still an 'answer', its then only on went) */
-  { file: 'state/undo-wire.ts', at: "stepPage(land.primary) !== 'went'", kind: 'answer', why: 'snapView: the landing\'s then only on went (row 13 — no road reaches it); the step\'s own door, so the landing comes after the step\'s writes (K7b)' },
+  /* (re-pointed at G1-4 — his D3413 137 A: the call now carries his answer from the Undo's hook; its kind unchanged) */
+  { file: 'state/undo-wire.ts', at: "stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went'", kind: 'answer', why: 'snapView: the landing\'s then only on went (row 13 — no road reaches it); the step\'s own door, so the landing comes after the step\'s writes (K7b)' },
 ]
 /** R5 (c): every call of the page door (setPage, ownSquadronFirst and — K7b — the Undo's own stepPage, imported from
  *  state/store) in a file, by its line */
@@ -836,7 +837,7 @@ describe('R5 (c) — every call of the page door, with its kind (the plan §4.5\
     expect(censusProblems({ ...files, 'ui/new.tsx': "import { setPage } from '../state/store'\nsetPage('admin')" })).toEqual(['ui/new.tsx: "setPage(\'admin\')" — not in the census: say its kind'])
     const noThen = files['ui/topstate.ts']!.split("setPage('inputs', opts, waited =>").join("setPage('inputs', opts); (waited =>")
     expect(censusProblems({ ...files, 'ui/topstate.ts': noThen }).length).toBeGreaterThan(0)
-    const noAnswer = files['state/undo-wire.ts']!.split("stepPage(land.primary) !== 'went'").join("stepPage(land.primary) !== 'gone'")
+    const noAnswer = files['state/undo-wire.ts']!.split("stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went'").join("stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'gone'")
     expect(censusProblems({ ...files, 'state/undo-wire.ts': noAnswer }).length).toBeGreaterThan(0)
     const noAsk = files['ui/adminopen.ts']!.split("if (ownPageRefused('admin')) return").join('')
     expect(censusProblems({ ...files, 'ui/adminopen.ts': noAsk })).toEqual(['ui/adminopen.ts: openAdminUsers\'s first statement is not its ownPageRefused line ("setPage(\'admin\', pass, () => {")'])
@@ -1079,9 +1080,10 @@ describe('TO_COME — what is left is owed by a later step, by name, never by a 
                   passes, so each CALLER is in the helpers' roll-call below (F7), with its mark or none;
    - 'carries'  — it carries an answer already given (row 14: the Tracker brought forward at Logout carries Logout's);
    - 'must not' — it asks nothing, with the reason;
-   - 'G1-4'     — the Undo's page landing: G1-4 asks for it in the Undo's hook (row 16);
-   - 'no page'  — it changes no page. */
-type PressNow = 'asks' | 'undrawn' | 'carries' | 'must not' | 'G1-4' | 'no page' | 'helper'
+   - 'no page'  — it changes no page.
+   (Since G1-4 the Undo's page landing, row 16, is 'asks': "Discard what you typed?" is asked in the Undo's own hook, before
+   the step — his D3413 137 A — and the page change carries his answer.) */
+type PressNow = 'asks' | 'undrawn' | 'carries' | 'must not' | 'no page' | 'helper'
 type PageRoll = { file: string; at: string; row: string; now: PressNow; why: string }
 /* (a) every call of the store's page door outside state/store.ts — the R5 census's calls, each with its G1-3 row */
 const PAGE_ROLL: PageRoll[] = [
@@ -1101,7 +1103,8 @@ const PAGE_ROLL: PageRoll[] = [
   { file: 'ui/adminopen.ts', at: "setPage('admin', pass, () =>", row: '5, 6, 10, 15', now: 'helper', why: 'openAdminUsers hands on its caller\'s opts — a posting or Plan line, an access request, Quals\' "+ Add person", "Edit on 142 →" (the helpers\' roll-call)' },
   { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { go()", row: '5', now: 'helper', why: 'openWarAt hands on its caller\'s opts — a Leave War line (the helpers\' roll-call)' },
   { file: 'leavewar/sync.ts', at: "setPage('leavewar', pass, () => { askNewWar", row: '9', now: 'helper', why: 'openNewPeriod hands on its caller\'s opts — the Calendar\'s "Add a leave period for …" (the helpers\' roll-call)' },
-  { file: 'state/undo-wire.ts', at: "stepPage(land.primary) !== 'went'", row: '16', now: 'G1-4', why: 'the Undo\'s own page landing: a card there would stop the page but not the step — G1-4 asks in the Undo\'s hook' },
+  /* (re-pointed at G1-4 — his D3413 137 A: asked in the Undo's hook before the step, the page change carrying his answer) */
+  { file: 'state/undo-wire.ts', at: "stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went'", row: '16', now: 'asks', why: 'the Undo\'s own page landing: asked in the Undo\'s hook before the step (a card at the page would stop the page but not the step)' },
 ]
 /* (b) every caller of Logout (ui/logout.ts logOut) — the ask sits inside logOut(), so no press of it can miss it (F6) */
 const LOGOUT_ROLL: PageRoll[] = [
@@ -1169,11 +1172,11 @@ const STORE_AFTER_CLOSING: { at: string; why: string }[] = [
 /* (d) every caller of the Inputs page's tab and month setters (row 17 — his told reading, Q-J: an Inputs tab or month asks
    nothing, losing no two boxes; the settings windows are mounted at the app's root and the Input window survives a tab) */
 const TAB_MONTH_ROLL: { file: string; at: string; why: string }[] = [
-  { file: 'state/undo-wire.ts', at: "then = () => { clearInpReveal(); setInpMode('member'); setInpView('cal')", why: 'an Undo\'s landing on the Inputs calendar (G1-4\'s road)' },
-  { file: 'state/undo-wire.ts', at: 'clearInpReveal();setInpMode(isSansAvail(', why: 'an Undo\'s landing on the Inputs page (G1-4\'s road)' },
-  { file: 'state/undo-wire.ts', at: "primary='inputs';then=()=>{ clearInpReveal(); setInpView('cal');setInpMode('sans') }", why: 'an Undo\'s landing on the SANS calendar (G1-4\'s road)' },
-  { file: 'state/undo-wire.ts', at: "if (!onCal) { setInpView('cal'); setInpMode('sans') }", why: 'an Undo\'s landing on the SANS calendar (G1-4\'s road)' },
-  { file: 'state/undo-wire.ts', at: 'if (iso) setCalMonth({ y: +iso.slice(0, 4)', why: 'an Undo\'s landing: the month of its change (G1-4\'s road)' },
+  { file: 'state/undo-wire.ts', at: "then = () => { clearInpReveal(); setInpMode('member'); setInpView('cal')", why: 'an Undo\'s landing on the Inputs calendar (G1-4: asked in the Undo\'s hook)' },
+  { file: 'state/undo-wire.ts', at: 'clearInpReveal();setInpMode(isSansAvail(', why: 'an Undo\'s landing on the Inputs page (G1-4: asked in the Undo\'s hook)' },
+  { file: 'state/undo-wire.ts', at: "primary='inputs';then=()=>{ clearInpReveal(); setInpView('cal');setInpMode('sans') }", why: 'an Undo\'s landing on the SANS calendar (G1-4: asked in the Undo\'s hook)' },
+  { file: 'state/undo-wire.ts', at: "if (!onCal) { setInpView('cal'); setInpMode('sans') }", why: 'an Undo\'s landing on the SANS calendar (G1-4: asked in the Undo\'s hook)' },
+  { file: 'state/undo-wire.ts', at: 'if (iso) setCalMonth({ y: +iso.slice(0, 4)', why: 'an Undo\'s landing: the month of its change (G1-4: asked in the Undo\'s hook)' },
   { file: 'state/view.ts', at: 'setInpMode(mode);if(!inView)setCalMonth(', why: 'the reveal of an input on its calendar: a tab and a month, no form lost' },
   { file: 'state/view.ts', at: "reset:()=>setInpView('cal')", why: 'the session\'s reset of the view' },
   { file: 'state/view.ts', at: "reset:()=>setInpMode('member')", why: 'the session\'s reset of the view' },
@@ -1265,9 +1268,11 @@ describe('R11 — G1-3: every press that changes the page says what it loses (th
     expect(helperProblems(allSrc())).toEqual([])
     expect(HELPER_ROLL.length).toBe(14)
   })
-  it('row 21 (F6): the Undo\'s page after a save it waited for carries \'G1-4\', never the door\'s card', () => {
+  /* (re-pointed at G1-4 — his D3413 137 A, the second Fable check's F6: the waited page carries his answer, the door named,
+     never a mark; a behavioural test beside it: ui/msq-guard-discard-undo.test.tsx, "a save still going at the step") */
+  it('row 21 (F6): the Undo\'s page after a save it waited for carries his answer from the Undo\'s hook, the door named', () => {
     const body = fnBody(uncomment(read('state/store.ts')), 'stepPage')!
-    expect(body).toContain("if (r === 'go') setPage(p, { asks: 'G1-4' })")
+    expect(body).toContain("if (r === 'go') setPage(p, { door: 'page', discard: o.discard ?? [] })")
   })
   it('(c) every page change of state/store.ts carries a press\'s answer or mark, or names the app\'s own move — but the two after a closing (F10)', () => {
     expect(storeBarePageChanges(read('state/store.ts'))).toEqual([])
@@ -1282,12 +1287,13 @@ describe('R11 — G1-3: every press that changes the page says what it loses (th
     const undrawn = new Set([...PAGE_ROLL.filter(r => r.now === 'undrawn'), ...HELPER_ROLL.filter(r => r.now === 'mark')].flatMap(r => r.row.split(', ')))
     expect([...undrawn].sort((a, b) => +a - +b)).toEqual(['5', '6', '8', '9', '10', '22'])
     const asks = new Set([...PAGE_ROLL, ...LOGOUT_ROLL].filter(r => r.now === 'asks').flatMap(r => r.row.split(', ')))
-    expect([...asks].sort((a, b) => +a - +b)).toEqual(['1', '2', '3', '4', '7'])
+    /* (row 16 asks since G1-4 — his D3413 137 A, in the Undo's hook) */
+    expect([...asks].sort((a, b) => +a - +b)).toEqual(['1', '2', '3', '4', '7', '16'])
   })
   it('(the scan\'s own check, true on any code) a planted caller is reported; a known one twice is caught; a bare store page change is caught', () => {
     expect(rollProblems([{ file: 'ui/x.tsx', line: "setPage('quals')" }], PAGE_ROLL).length).toBeGreaterThan(0)
     expect(rollProblems(pageDoorLines(allSrc()).concat([{ file: 'ui/Shell.tsx', line: 'const nav = (p: string) => { setPage(p); notify() }' }]), PAGE_ROLL).some(p => /lines found/.test(p))).toBe(true)
-    expect(storeBarePageChanges("  view.setPage('inputs')\n  view.setPage('x', { asks: 'G1-4' })\n")).toEqual(["view.setPage('inputs')"])
+    expect(storeBarePageChanges("  view.setPage('inputs')\n  view.setPage('x', { asks: 'undrawn' })\n")).toEqual(["view.setPage('inputs')"])
     expect(rollProblems([{ file: 'ui/y.tsx', line: 'setCalMonth({ y: 1, m: 1 })' }], TAB_MONTH_ROLL)[0]).toMatch(/not in the roll-call/)
     /* (G1-3b, F7) the helpers' scan: a call across lines is read whole; a new caller copying the mark is caught; a mark lost
        is caught; a definition and a comment are no call */

@@ -500,9 +500,9 @@ export function useGuardOpen(id: GuardRowId, open: boolean, close: () => void, c
      not lost (D3364, Q-G; the plan §3's "Lost" column decides which boxes a door loses);
    - each form counted on its own, never added up (D3413, 144 A); the Input window asks at ONE change (D3413, 141 A) —
      the row's `form.at`.
-   Beside the count, THE RECORD THE FORM EDITS (its collection and id) where it has one — read by the Undo's hook (G1-4:
-   does this step take away the record under the form) — and, from the row, the page it is drawn on and whether a page
-   change loses it (G1-3). Nothing reads a count to stop a press yet: the question is G1-2's. */
+   Beside the count, THE RECORD THE FORM EDITS (its collection and id) where it has one — read by the Undo's question (G1-4:
+   does this step remove the record under the form) — and, from the row, the page it is drawn on and whether a page change
+   loses it (G1-3). A count stops no press: it decides only whether "Discard what you typed?" is asked. */
 export type { FormCount }
 const COUNTS = new Map<GuardRowId, FormCount>()
 /** a form's report: `count` while it is open (null — not open); kept until it changes or the form unmounts */
@@ -698,10 +698,13 @@ export function closeNamedForm(id: string): void {
   if (row.close) row.close()
   else CLOSERS.get(row.id)?.()
 }
-setDiscardAsk((skip, answered, which) => {
+/* (`at` — the control of an earlier ask handed back by an Undo's re-run that asks afresh, while it is still on the page; else
+   the control pressed — G1-4, the second Fable check's F10) */
+setDiscardAsk((skip, answered, which, at) => {
   const done = new Set(answered)
   const risk = frontFirst(formsAtRisk(skip, losesOf(which)).filter(f => !done.has(f.row.id)))
   if (!risk.length) return null
   const forms: DiscardForm[] = risk.map(f => ({ name: discardName(f), open: () => f.row.open(), el: () => formEl(f) }))
-  return { named: [...new Set(risk.map(f => f.row.id))], go: askDiscard({ forms, at: lastPressedOrOpener() }) }
+  const where = at instanceof HTMLElement && at.isConnected ? at : lastPressedOrOpener()
+  return { named: [...new Set(risk.map(f => f.row.id))], go: askDiscard({ forms, at: where }), at: where }
 })

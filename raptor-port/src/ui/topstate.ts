@@ -26,6 +26,7 @@ import { unreadFor, markNoticeRead } from '../state/noticeseen'
 import { trackerUndoApi, onTrackerUndo, trackerUndoVersion } from '../tracker/undo-bridge.js'
 import { trackerCover } from '../state/typing-hold'
 import { saidByGuard } from '../state/guard'
+import { undoPress } from '../state/undo-wire'
 
 /* ---- the Sync chip (a demonstration toggle — there is no server yet; the one state for both bars) ---- */
 let FASTSYNC = false
@@ -349,6 +350,23 @@ const offCaret = (body: () => void) => {
   if (a && a !== document.body && editingText()) { a.blur(); setTimeout(body, 0); return }
   body()
 }
+/* THE PRESS'S BODY, NAMED ONCE A DIRECTION (G1-4 — the G1-4 brief's second Fable check, F3 and F7): what a press of the one
+   Undo or Redo does once the caret is let go. It is handed to the Undo's hook for the length of the call
+   (state/undo-wire.ts undoPress), so where the hook asks "Discard what you typed?" (his D3413 137 A) Discard runs this very
+   body again with his answer — its refusal's note and the page told with it — never the caret's let-go above. All three
+   presses come here: the top bar's pair, the board's (ui/SchedBoard.tsx) and the Events window's Undo. */
+const runUndo = (): void => {
+  /* (owner D838 + D839, 14 Oct 26: "without undoing" — a reader could not tell whether the undo had been done; this
+     press closes the mode and undoes nothing) */
+  if (oilUndoBoundary()) { HOOKS.toast('Left OIL Earn without undoing. The next undo would change the day itself.', 'ok'); notify(); return }
+  /* (a refusal the guard rail already said under the Undo button — or left unsaid, as while its card stands — is not said
+     again: step K8, state/guard.ts saidByGuard; a second note here would move the first off the button, in another face) */
+  const r = globalUndo(); if (!r.ok && r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify()
+}
+const runRedo = (): void => { const r = globalRedo(); if (!r.ok && r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify() }
+/* (no closer is handed, so after Discard a form the step closes where it stands closes as it does today, by its own judge
+   and with its own note — ruled D3442, card 154's reading 10, says no second note, "its picture shown before it is built":
+   handing ui/guard.ts closeNamedForm as undoPress's third argument here, on both lines, is what builds it) */
 export function globalUndoEngine(): UndoEngine {
   const us = undoState()
   return {
@@ -356,15 +374,8 @@ export function globalUndoEngine(): UndoEngine {
     canRedo: us.canRedo,
     undoTitle: us.undoLabel ? `Undo — ${us.undoLabel}` : (us.undoWhy || 'Undo'),
     redoTitle: us.redoLabel ? `Redo — ${us.redoLabel}` : (us.redoWhy || 'Redo'),
-    undo: () => offCaret(() => {
-      /* (owner D838 + D839, 14 Oct 26: "without undoing" — a reader could not tell whether the undo had been done; this
-         press closes the mode and undoes nothing) */
-      if (oilUndoBoundary()) { HOOKS.toast('Left OIL Earn without undoing. The next undo would change the day itself.', 'ok'); notify(); return }
-      /* (a refusal the guard rail already said under the Undo button — or left unsaid — is not said again: step K8,
-         state/guard.ts saidByGuard; a second note here would move the first off the button, in another face) */
-      const r = globalUndo(); if (!r.ok && r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify()
-    }),
-    redo: () => offCaret(() => { const r = globalRedo(); if (!r.ok && r.reason && !saidByGuard(r.reason)) HOOKS.toast(r.reason, 'warn'); notify() }),
+    undo: () => offCaret(() => undoPress('undo', runUndo)),
+    redo: () => offCaret(() => undoPress('redo', runRedo)),
   }
 }
 /* THE TRACKER'S OWN HISTORY (D349 (2): "the Tracker's own Undo and Redo move to the top bar too", still taking back the

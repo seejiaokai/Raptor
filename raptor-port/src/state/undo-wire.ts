@@ -27,9 +27,9 @@ import { deletedRestoreProblem, postingRestoreProblem } from './person-delete'
 import {
   installUndo, registerUndoStore, setCutoverModules, setUndoHooks, setDescribeNames,
 } from '../undo'
-import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, outOfBandWords } from '../undo/timeline'
+import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, outOfBandWords, globalUndo, globalRedo } from '../undo/timeline'
 import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
-import { refuse, saidNote, UNSAID, closeOpen } from './guard'
+import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, type DiscardWhich } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
 import type { Change } from '../command'
 import { deriveActor } from '../command'
@@ -37,7 +37,7 @@ import { setRecordKeyHook } from '../command/commit'
 import { weekOf, dayKeyOf, recordKeyIn, stampOf } from '../undo/derive'
 import { todayIso } from './units'
 import { schedStore, schedPostRestore } from './sched-commit'
-import { weekstashStore, loadWeek, stepPage } from './store'
+import { weekstashStore, loadWeek, stepPage, notify } from './store'
 import { HIST } from './history'
 import { armDrop, prunePreviews, SBDAY, CURPAGE, setBoardDay, focusQualsRow, requestAdminUsers, requestAdminSquadrons, setSecDefOffer, setInpView, setInpMode, setCalMonth, INPVIEW, CALMONTH, clearInpReveal, requestInpReveal, requestPlanReveal } from './view'
 import { canEditSched, SESSION } from './auth'
@@ -293,7 +293,11 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void {
      'went' */
   /* …THE STEP'S OWN DOOR, stepPage (step K7b): the same question, but the page set with no notify of its own, so his own
      squadron is entered on the step's own notify, AFTER its writes — never here, ahead of them (store.ts stepPage) */
-  if (land && land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE) && stepPage(land.primary) !== 'went') return
+  /* …CARRYING HIS ANSWER (G1-4 — the G1-4 brief's Revision 3 B7, the second Fable check's F7 item 5): where the Undo's hook
+     asked "Discard what you typed?" and he answered Discard, the forms he discarded go with the page change and the landing,
+     read here, after the hook let the step through, in the same call; with nothing asked, nothing is carried */
+  const answered = answeredForms()
+  if (land && land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE) && stepPage(land.primary, answered ? { discard: [...answered] } : {}) !== 'went') return
   if (land && land.then) land.then()
   if (land && land.primary === 'leavewar') {
     const date = lwDateOf(entry) ?? flyDateOf(entry)
@@ -652,21 +656,90 @@ export const _snapView = (e: UndoEntry, d: 'undo' | 'redo'): void => snapView(e,
    still closes nothing.
    SINCE STEP KR-4 (his D2825; the KR plan §5, §14 risk 7) row 21 closes EVERYTHING open, each by its own way out
    (guard.ts closeOpen — closeShown()'s place), the window it was pressed in included: an Undo is pressed from the top
-   bar, inside no window. This hook is synchronous, so it takes only the plan's steps 2 (the refusal above), 6 (the
-   closing) and the step; no Tracker question and no wait for a save (§14 risk 7 — the walk's to look at). A closing that
-   could not close the Leave War's sheets (a fault, never a wait) refuses the step, silently (UNSAID): nothing written. */
+   bar, inside no window. This hook is synchronous, so it takes only the plan's steps 2 (the refusal above), 3a (the
+   question, below), 6 (the closing) and the step; no Tracker question and no wait for a save (§14 risk 7 — the walk's to
+   look at). A closing that could not close the Leave War's sheets (a fault, never a wait) refuses the step, silently
+   (UNSAID): nothing written.
+   "DISCARD WHAT YOU TYPED?" FIRST (G1-4 — his D3413 137 A: it asks wherever an Undo or a Redo would close a form with two
+   boxes changed, the Input window at one, 141 A; Keep editing means the Undo or Redo is not made; where the form stays open
+   nothing is asked; the KR plan §16.3, the G1-4 brief's Revision 4 and its two Fable checks). Asked here, the last refusal
+   before anything moves, since only here is it known which step the press takes and where it lands. "Not saved" first, for
+   the two squadron cases only (the page's line, D2627, D2825); then the card, for the forms this step would close — row 21
+   every form a door's closing closes, row 13 every form (its landing changes the page too), a landing on another page of
+   the same squadron the forms a page change loses. While the card stands the step is refused for now with UNSAID, so the
+   engine says nothing and nothing is marked blocked: the same step is offered at the next press. Keep editing: nothing
+   more. Discard: the press run again with his answer, naming this step and its direction (askFirst, below). */
 function squadronRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string | null {
   const changes = dir === 'undo' ? entry.inverse : entry.forward
   const row = UNIT_PFX + UNIT
   const takesUnit = changes.some(c => c.collection === 'settings' && String(c.id) === row
     && !sameImage(c.before, c.op === 'delete' ? null : c.after))
   const land = takesUnit ? null : landingOf(entry, dir)
-  const awayToLand = !!land && !!land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE) && !pageOffered(land.primary)
-  if (!takesUnit && !awayToLand) return null
-  if (refuse(dir, myUnit(todayIso()), { from: 'bar' })) return saidNote() ?? UNSAID
-  /* (row 21 never asks "Discard what you typed?" in G1-2 — the Undo's hook is G1-4's: its road named for the choke point) */
-  if (takesUnit && !closeOpen([], { asks: 'G1-4' })) return UNSAID
+  /* (the landing's page change — read exactly as snapView reads it) */
+  const moves = !!land && !!land.primary && CURPAGE !== land.primary && !land.also.includes(CURPAGE)
+  const awayToLand = moves && !pageOffered(land!.primary!)
+  if ((takesUnit || awayToLand) && refuse(dir, myUnit(todayIso()), { from: 'bar' })) return saidNote() ?? UNSAID
+  const which: DiscardWhich | null = takesUnit ? 'all' : awayToLand ? 'signout' : moves ? 'page' : null
+  if (which && askFirst(entry, dir, which)) return UNSAID
+  const answered = answeredForms()
+  if (takesUnit && !closeOpen([], answered ? { discard: answered } : {})) return UNSAID
   return null
+}
+
+/* THE ANSWER, HELD FOR THE ONE RE-RUN DISCARD MAKES (G1-4 — the KR plan §16.3: the press run again with an answer that names
+   the step and its direction; the second Fable check's F3, F7, F10). The engine (undo/timeline.ts globalUndo / globalRedo)
+   takes no argument and is not changed, so the answer is held here — never a flag left for a later press: set for the length
+   of one synchronous call (withAnswer, its `finally`), and spent as the hook lets its own step through, so it lets no other
+   step through and never the other direction; a re-run that meets another step, or a form it does not name, asks afresh. Its
+   forms stay readable by snapView for the rest of that call (the landing carries them). Every refusal asked before the hook
+   is asked again on the re-run, "Not saved" among them: the answer stands in only for the card.
+   THE PRESS'S BODY (ui/topstate.ts — the top bar's pair, the board's, the Events window's: one engine) is handed here for the
+   length of its call (undoPress), so a card raised in it keeps the body, and Discard runs that body again — its refusal's
+   note and its redraw with it — never the caret's let-go (offCaret: the caret was let go at the first press). A bare call (a
+   test's, the probe's) has no body: Discard then runs the engine and tells the page. `closeForm` — how a form the step
+   closes in place is closed quietly once the step is seen taken (`after`: G1-4 part (b)); with none handed, nothing is closed
+   after the step. */
+export type UndoAnswer = { entry: UndoEntry; dir: 'undo' | 'redo'; forms: readonly string[]; after?: readonly string[]; at?: unknown }
+type PressBody = { dir: 'undo' | 'redo'; run: () => void; closeForm?: (id: string) => void }
+let PRESS: PressBody | null = null
+let ANSWER: (UndoAnswer & { spent: boolean }) | null = null
+/** a press of the one Undo or Redo: its body, handed to the hook for the length of the call */
+export function undoPress(dir: 'undo' | 'redo', run: () => void, closeForm?: (id: string) => void): void {
+  const was = PRESS
+  PRESS = { dir, run, closeForm }
+  try { run() } finally { PRESS = was }
+}
+/** `fn` run with his answer held — for that call alone */
+export function withAnswer<T>(a: UndoAnswer, fn: () => T): T {
+  const was = ANSWER
+  ANSWER = { ...a, spent: false }
+  try { return fn() } finally { ANSWER = was }
+}
+/** tests only — the answer held now (null outside a re-run) */
+export const _heldAnswer = (): UndoAnswer | null => ANSWER
+/* the forms his answer named, once the hook has let its own step through with it */
+const answeredForms = (): readonly string[] | undefined => (ANSWER?.spent ? ANSWER.forms : undefined)
+/* the question, at this step: true while the card stands (the step refused for now). The answer held for this very step and
+   direction leaves out the forms it named, and is spent where nothing more is asked */
+function askFirst(entry: UndoEntry, dir: 'undo' | 'redo', which: DiscardWhich): boolean {
+  const held = ANSWER && !ANSWER.spent && ANSWER.entry.seq === entry.seq && ANSWER.dir === dir ? ANSWER : null
+  const asked = askDiscardAt(held ? { discard: [...held.forms] } : {}, which, ANSWER?.at)
+  if (!asked) { if (held) held.spent = true; return false }
+  const go: UndoAnswer = { entry, dir, forms: [...(held?.forms ?? []), ...asked.named], at: asked.at }
+  const body = PRESS
+  void asked.go.then(ok => { if (ok) rerun(go, body) })
+  return true
+}
+/* Discard: the press run again with his answer — its body, or, a bare call, the engine and the page told; then, only where the
+   step is seen taken (its mark, set by the engine in this same call), each form the step closes in place closed quietly by
+   the closer the press handed */
+function rerun(a: UndoAnswer, body: PressBody | null): void {
+  withAnswer(a, () => {
+    if (body) undoPress(body.dir, body.run, body.closeForm)
+    else { if (a.dir === 'undo') globalUndo(); else globalRedo(); notify() }
+    const close = body?.closeForm
+    if (close && a.after?.length && !!a.entry.undone === (a.dir === 'undo')) for (const id of a.after) close(id)
+  })
 }
 /** tests only — the hook, asked of a made-up step */
 export const _squadronRefusal = (e: UndoEntry, d: 'undo' | 'redo'): string | null => squadronRefusal(e, d)

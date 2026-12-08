@@ -335,10 +335,11 @@ describe('G1-2a — the choke point and the roads with no card yet (F4, F19, R2-
     INSTALLED.reset()
     expect(threw, 'no answer, no mark: caught').toMatch(/Discard/)
   })
+  /* (re-pointed at G1-4 — his D3413 137 A: the Undo's mark is gone, its hook asks first; the sample mark is the one left) */
   it('a named mark lets the closing through (the road named, never a missing argument)', async () => {
     await app('hunter')
     await addPersonTwo()
-    expect(() => closeOpen([], { asks: 'G1-4' } as any)).not.toThrow()
+    expect(() => closeOpen([], { asks: 'undrawn' })).not.toThrow()
   })
   /* (re-pointed at G1-2b — his D3349, drawn and shown to him on card 154, 01 and 06: the ☰ menu's row and "Edit on 142 →" now
      ask; their whole set is ui/msq-guard-discard-switch.test.tsx's) */

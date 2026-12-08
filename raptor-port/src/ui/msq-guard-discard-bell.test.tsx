@@ -465,16 +465,23 @@ describe('G1-2b (a) — the page door: a line of his own squadron pressed while 
 })
 
 /* ================= the marks: the Undo's survives the other road; the same-squadron one never rides onto it (F3) ================= */
-describe('G1-2b (a) — the other squadron\'s page door keeps the Undo\'s mark and drops only the same-squadron one (F3; re-points G1-3b\'s F4 pin)', () => {
-  it('setPage(…, { asks: \'G1-4\' }) from 150 with Help typed: no card, the landing\'s closing told \'G1-4\'', async () => {
+describe('G1-2b (a) — the other squadron\'s page door carries the Undo\'s answer and drops only the same-squadron mark (F3; re-points G1-3b\'s F4 pin)', () => {
+  /* (re-pointed at G1-4 — his D3413 137 A; the G1-4 brief's second Fable check F6: the Undo's waited page no longer carries a
+     mark, it carries his answer from the Undo's hook, the door named — `{ door: 'page', discard: [...] }`) */
+  it('setPage(…, { door: \'page\', discard: [\'helpbug\'] }) from 150 with Help typed (the Undo\'s waited page): no card, the closing\'s and the page\'s pass carry helpbug and no mark', async () => {
     await app('hunter')
     await topPick(third.u150)
     await helpTyped()
     const spy = closingPasses()
-    try { await act(async () => { doorSetPage('inputs', { asks: 'G1-4' }) }); await settle() } finally { spy.done() }
+    const pages: any[] = []
+    const base = INSTALLED.hooks
+    const withPage: EntryChecker = { ...base, closing: (s, p) => { spy.passes.push(p); base.closing?.(s, p) }, page: (f, t, p) => { pages.push(p); base.page?.(f, t, p) } }
+    setEntryChecker(withPage)
+    try { await act(async () => { doorSetPage('inputs', { door: 'page', discard: ['helpbug'] }) }); await settle() } finally { spy.done() }
     expect(card()).toBeNull()
     expect(spy.passes.length).toBeGreaterThan(0)
-    expect(spy.passes.every(p => p.asks === 'G1-4'), `the marks: ${spy.passes.map(p => p.asks).join(', ')}`).toBe(true)
+    expect(spy.passes.every(p => !p.asks && (p.discard ?? []).includes('helpbug')), `the closings: ${JSON.stringify(spy.passes)}`).toBe(true)
+    expect(pages.some(p => !p.asks && (p.discard ?? []).includes('helpbug')), `the pages: ${JSON.stringify(pages)}`).toBe(true)
   })
   it('setPage(…, { door: \'line\', asks: \'undrawn\' }) from 150 with Help typed: the card — a mark of the same-squadron door never rides onto this road', async () => {
     await app('hunter')

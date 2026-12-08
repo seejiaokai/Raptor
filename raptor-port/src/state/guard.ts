@@ -25,13 +25,14 @@ export type GuardOpts = {
      will give it the question — 'undrawn' (a press of the same-squadron page door whose card is not drawn for him yet: a
      bell line of the same squadron that changes the page, the bell's OIL tap there, the welcome card's "Check my quals", the
      Calendar's "Add a leave period for …", Quals' "+ Add person", the OIL list's card — put at the press's own call, G1-3b;
-     they wait for card 156), 'G1-4' (the Undo's row 21 and its page landing). The choke point lets exactly these through;
-     each step removes its own mark. Since G1-2b no squadron door carries one: the pick's and the switch's every press, the
-     bell's taps and the other squadron's page door ask (his D3349, card 154). On that page door's road the same-squadron
-     'undrawn' is dropped (state/store.ts otherRoad), so it asks; the Undo's 'G1-4' is kept */
+     they wait for card 156). The choke point lets exactly these through; each step removes its own mark. Since G1-2b no
+     squadron door carries one: the pick's and the switch's every press, the bell's taps and the other squadron's page door
+     ask (his D3349, card 154); on that page door's road the same-squadron 'undrawn' is dropped (state/store.ts otherRoad), so
+     it asks. Since G1-4 the Undo and Redo carry none either: they ask in their own hook (state/undo-wire.ts squadronRefusal,
+     his D3413 137 A), and their closing and page changes carry his answer */
   asks?: DiscardMark
 }
-export type DiscardMark = 'undrawn' | 'G1-4'
+export type DiscardMark = 'undrawn'
 /* what refuses: the kind of thing open, the row's id and the page the thing is drawn on ('any' for one drawn over every
    page). Since his D2825 (step KR) the one kind is a change not saved (D2594); the window and the row being edited,
    which refused before, went from here in KR-5. The note (ui/guardnote.ts) reads `id` to find its row and hands `reason`
@@ -131,7 +132,10 @@ export const passOf = (opts: GuardOpts): ClosePass => ({ ...(opts.discard ? { di
    raised by the control pressed) and a door asks through it, as it asks the guard's refusal. With nothing installed
    nothing is ever at risk. The answer: null — no form at risk (the press goes on at once); else the rows it was asked
    about and a promise, true for Discard */
-export type DiscardAsked = { named: string[]; go: Promise<boolean> }
+/* …and `at`, the control the card hangs from (G1-4 — the second Fable check's F10): an Undo's re-run after Discard that must
+   ask afresh hands back the control of the first ask, since the last press is then the card's own Discard, gone from the page
+   (an element, typed `unknown` here: this file may not know a screen) */
+export type DiscardAsked = { named: string[]; go: Promise<boolean>; at?: unknown }
 /* WHICH FORMS THE PRESS LOSES (G1-3 — its brief's Fable check F5: the seam G1-3's to widen): 'all' — every counted form a
    door's closing closes (G1-2's doors); 'signout' — every counted form, Help's bug report too (Logout, which loses them all —
    G1-3b: Help's bug report counts, his D3442, card 154's reading 6, but no door's closing closes it, since Help is shown on
@@ -139,15 +143,15 @@ export type DiscardAsked = { named: string[]; go: Promise<boolean> }
    column: the page's own forms and the windows a page change closes, never one that survives it); or the rows named (a bell
    line's ring on Admin → Users already shown: the one open row it replaces) */
 export type DiscardWhich = 'all' | 'signout' | 'page' | readonly string[]
-type DiscardAskFn = (skip: readonly string[], answered: readonly string[], which: DiscardWhich) => DiscardAsked | null
+type DiscardAskFn = (skip: readonly string[], answered: readonly string[], which: DiscardWhich, at?: unknown) => DiscardAsked | null
 let discardAsk: DiscardAskFn | null = null
 export function setDiscardAsk(fn: DiscardAskFn | null): void { discardAsk = fn }
 /** step 3a: asks "Discard what you typed?" where a form the press would lose holds enough — never for a form the press
  *  already answered (`opts.discard`), never on a road that carries a mark (`opts.asks`); `which` — the forms the press
  *  loses (every one unless said: G1-2's calls keep their meaning) */
-export function askDiscardAt(opts: GuardOpts, which: DiscardWhich = 'all'): DiscardAsked | null {
+export function askDiscardAt(opts: GuardOpts, which: DiscardWhich = 'all', at?: unknown): DiscardAsked | null {
   if (opts.asks || !discardAsk) return null
-  return discardAsk(opts.skip ?? [], opts.discard ?? [], which)
+  return discardAsk(opts.skip ?? [], opts.discard ?? [], which, at)
 }
 /* WHAT A PAGE CHANGE CARRIES (G1-3 — the brief's F10): the press's answer or mark (as a closing's, ClosePass), or `app` — the
    app's own move, never his press (§4.1 row 20: a page no longer offered, the session's change, his rights changed, the

@@ -290,7 +290,8 @@ describe('G1-3b — the store\'s page door asks by default; one re-run road (F1)
   })
   /* (re-pointed at G1-2b — his D3349, card 154's 04a: the other squadron's road now asks on its own, so its 'G1-2b' mark is
      gone; the pin keeps its point, that the same-squadron mark never rides onto it. Its pair — 'undrawn' there raises the
-     card, 'G1-4' passes through — is ui/msq-guard-discard-bell.test.tsx's, the G1-2b brief's Fable check F3) */
+     card; since G1-4 the Undo's waited page carries his answer instead of a mark — is ui/msq-guard-discard-bell.test.tsx's,
+     the G1-2b brief's Fable check F3) */
   it('F4: a press marked \'undrawn\' on the OTHER squadron\'s road never closes wearing \'undrawn\' (nothing typed: no card, no mark)', async () => {
     await app('hunter')
     await topPick(third.u150)

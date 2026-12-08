@@ -220,7 +220,8 @@ const DOORS: Record<string, Door> = {
   'row 13\'s landing (a belt: an Undo that brings his own squadron back, by the engine the Undo button calls)': {
     prep: async () => rangerFiledThen149(true),
     win: async ({ other }) => { await windowWithWords(other) },
-    press: () => doing(() => { globalUndoEngine().undo() }),
+    /* (re-pointed at G1-4 — his D3413 137 A: the card asks first, in the Undo's hook; Discard where it stands, as the other doors) */
+    press: () => andDiscard(() => doing(() => { globalUndoEngine().undo() })),
     through: ({ leave }) => { expect(INPUTS.includes(leave), 'his leave undone').toBe(false); expect([UNIT, CURPAGE], '142 back on his Inputs').toEqual(['u142', 'inputs']) },
     ending: GUARD_ENDINGS.undo,
     undoStep: true,
@@ -872,7 +873,9 @@ describe('D8 — row 13\'s landing and its Redo (D2825)', () => {
     const { leave, other } = await rangerFiledThen149(true)
     await windowWithWords(other)
     const t0 = toastCount()
-    await doing(() => { globalUndoEngine().undo() })
+    /* (re-pointed at G1-4 — his D3413 137 A: the Input window at one change is asked about first, in the Undo's hook; this test
+       is of what the press does once it goes through, so it answers Discard where the card stands) */
+    await doing(() => { globalUndoEngine().undo() }); await discardIfAsked()
     expect(INPUTS.includes(leave), 'his leave undone').toBe(false)
     expect([UNIT, CURPAGE], '142 back on his Inputs').toEqual(['u142', 'inputs'])
     expect(INPEDIT, 'the window closed').toBeNull()
@@ -1118,7 +1121,9 @@ describe('D11 — a landing stopped by a save its closing started: he stays wher
     await windowWithWords(other)
     const s = closingStartsSave()
     const t0 = toastCount()
-    await doing(() => { globalUndoEngine().undo() })
+    /* (re-pointed at G1-4 — his D3413 137 A: the Input window at one change is asked about first, in the Undo's hook; this test
+       is of what the press does once it goes through, so it answers Discard where the card stands) */
+    await doing(() => { globalUndoEngine().undo() }); await discardIfAsked()
     expect({ unit: UNIT, page: CURPAGE, edit: INPEDIT }, 'waiting: the page he was on').toEqual({ unit: 'u149', page: 'viewsched', edit: null })
     await s.answer(false)
     expect(INPUTS.includes(leave), 'his leave undone').toBe(false)
@@ -1237,7 +1242,9 @@ describe('D12 — two things open at a landing: both closed before the entry (th
   it('row 13 (a belt, as D8): his newest leave undone — through, 142 on his Inputs; Insights closed, the window\'s words stored nowhere, nothing open at the entry', async () => {
     const { leave } = await twoOpenOn149()
     const t0 = toastCount()
-    await doing(() => { globalUndoEngine().undo() })
+    /* (re-pointed at G1-4 — his D3413 137 A: the Input window at one change is asked about first, in the Undo's hook; this test
+       is of what the press does once it goes through, so it answers Discard where the card stands) */
+    await doing(() => { globalUndoEngine().undo() }); await discardIfAsked()
     expect(INPUTS.includes(leave), 'his leave undone').toBe(false)
     expect([UNIT, CURPAGE, INPEDIT, INSIGHTS], 'through').toEqual(['u142', 'inputs', null, false])
     expect(INSTALLED.failures, 'the entry checker: nothing open at the entry').toEqual([])
