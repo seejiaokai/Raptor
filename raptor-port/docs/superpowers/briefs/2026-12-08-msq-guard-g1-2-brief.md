@@ -378,3 +378,27 @@ the touched files' own tests, `lint:changed`, `docsize`, `npm run readings` (non
 `src/engine/`; `ui/UsersPanel.tsx` (read only — G1-5's next); the Leave War's sheet files. No new words on screen.
 
 **Size:** about 6–8 h (the bell 3–4 h, the switch and pick presses 2–3 h, items 4–8 about 1–2 h). One builder (D3423).
+
+
+### Revision 4a — the Fable check folded in (chat 323, the night of 8 Dec 26) — wins over Revision 4 where they differ
+
+The check: `2026-12-08-msq-guard-g1-2b-brief-fable-check.md` beside this file. **Apply every fix F1–F12 exactly as its
+"Fix" block words it.** Its F12 list of lines that no longer hold is struck here by name: Revision 3 item 6's "leaves the
+bell's list open"; the body's "its list as it was" (the line stays unread, the list closes — his D3442 reading 2);
+Revision 2 item 3 and `ui/DiscardCard.tsx`'s header line "a form scrolling cannot reach is left where it is" (item 6
+replaces it — the comment rewritten citing `ruled D3442`). The same-squadron `'undrawn'` marks in `ui/topstate.ts`,
+`ui/OilDayList.tsx`, `ui/WelcomeBack.tsx`, `ui/HolidaysPanel.tsx`, `ui/QualsPage.tsx` **stay** (card 156 waits for his look).
+
+**The coordinator's decisions on the check's "For the owner":** both are built, as covered by his rules, and told to him
+in the morning — not readings held back: (1) a bell line or the lit bell of his own squadron pressed while he views
+another asks the same question under the line (his D3349: "a bell line" — any; D3364 122 B: at the control pressed);
+(2) Help's "Report a problem" half typed when a bell tap takes him to another squadron and another page asks first,
+naming "Report a problem" (F4 — D3349 with his D3442 reading 6).
+
+**Build in parts, committing each when its tests are green** (a stop mid-build then leaves a state its tests describe):
+(a) the bell — F1, F2, F3, F4, F5 and Revision 4 items 1, 2, 7, 8; (b) the ☰ menu's squadron row and switch line, the
+badge, "Edit on 142 →", the Input window at the switch, the chip's pin — F6, F7, F9 and items 3, 4, 5; (c) Keep editing
+brings the form's Admin section back — F8 and item 6; (d) F12's comments and the `DiscardMark` type; then the test
+files F11 lists, by path filter, and the build and the browser file under the lock (F10's list).
+
+**Size:** the check's **8–10 h**.
