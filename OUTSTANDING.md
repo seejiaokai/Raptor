@@ -867,8 +867,10 @@ and the build passed under the lock at 07:30). G1-2b is now the bell alone; G1-3
 revision 2, each with its fresh Fable check folded (`raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-*`).
 **Found, MISSING, for his look (G1-6's Fable check F2):** the schedule's own Input pop-up — the commonest form of all —
 asks nothing at its ✕, Escape or a tap outside, though D3364 has every form he fills ask with two boxes changed; drawn
-8 Dec 26 (`raptor-port/docs/mock/2026-12-08-g1-round3/` 09a, 09b), put to him as card 151; a job of its own once he
-answers, not G1-6's (its brief's revision 2). **G1-3's Logout part built** (red first, 8 Dec 26; report
+8 Dec 26 (`raptor-port/docs/mock/2026-12-08-g1-round3/` 09a, 09b), put to him as card 151 — **withdrawn the same day
+(a fresh Fable read on his question, `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-cards-149-151-152-fable-read.md`):
+his D3413 140 A and 141 A already rule it, so it is a gap to close, told on card 154, and it is built WITH this batch,
+inside the merge boundary (the coordinator's call, the plan §16.3), never after it.** **G1-3's Logout part built** (red first, 8 Dec 26; report
 `raptor-port/docs/superpowers/briefs/2026-12-08-msq-guard-g1-3-report.md`); its other presses wait for his yes to the
 round-three drawings. Three older silent drops the count found on the Leave War: [LW-SILENT-DROPS].
 
