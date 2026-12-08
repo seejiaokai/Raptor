@@ -694,8 +694,12 @@ export const HELD_RULE = 'D3380'
 const MARK_LINE = /^Held under D3380: (D\d+(?:, D\d+)*)$/
 /* any line that LOOKS like a try at the mark — a quote, a list or numbered-list marker, a heading, emphasis or code ticks
    before "held under", any case — is read as one, so a mark in a near-miss shape fails loud instead of being passed over
-   (fixes round 2, Astra 3: "1. Held under …" and "### Held under …" were neither). Only the bare line is the mark. */
-const MARK_TRY = /^(?:[\s>*_`+#-]|\d+[.)])*held\s+under\b/i
+   (fixes round 2, Astra 3: "1. Held under …" and "### Held under …" were neither). Only the bare line is the mark. A try
+   needs a ruling number after the words, so prose wrapped onto a line that opens "held under line 533…" is no try (fixes
+   round 3, F1); and a heading is a try only with a colon after that number ("### Held under D3380: D512"), so a heading
+   naming D3380 and then words ("## Held under D3380 — how it works") stays a heading — the agent's decision. */
+const MARK_TRY = /^(?:[\s>*_`+#-]|\d+[.)])*held\s+under\s*:?\s*d\s*\d/i
+const HEADING_TRY = /held\s+under\s*:?\s*d\s*\d+\s*:/i
 
 /* Undo the escapes a JavaScript string or template literal may hold: `\xHH`, `\uHHHH`, `\u{…}`, the one-character
    escapes, and a line continuation (a backslash before a line break is nothing). A `${…}` is left as it is written —
@@ -709,16 +713,36 @@ export function unescapeSource(s) {
     return { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0' }[e] ?? e
   })
 }
+/* past the `}` that closes a `${…}`, from just after its `${`: a brace inside a quoted string or a nested template (with
+   its own holes) is text, not code, and never ends the hole (fixes round 3, F2: `${f('}', '…')}` ended at the quoted
+   brace and let the words after it count) */
+const holeEnd = (s, j) => {
+  let depth = 1
+  while (j < s.length) {
+    const c = s[j]
+    if (c === '\\') { j += 2; continue }
+    if (c === "'" || c === '"') { j++; while (j < s.length && s[j] !== c) j += s[j] === '\\' ? 2 : 1; j++; continue }
+    if (c === '`') {
+      j++
+      while (j < s.length && s[j] !== '`') {
+        if (s[j] === '\\') { j += 2; continue }
+        if (s[j] === '$' && s[j + 1] === '{') { j = holeEnd(s, j + 2); continue }
+        j++
+      }
+      j++; continue
+    }
+    if (c === '{') depth++
+    else if (c === '}' && !--depth) return j + 1
+    j++
+  }
+  return j
+}
 /* a template literal's text with each `${…}` taken out (never evaluated) — its expressions are code, not words */
 const withoutHoles = s => {
   let out = '', i = 0
   while (i < s.length) {
     if (s[i] === '\\') { out += s.slice(i, i + 2); i += 2; continue }
-    if (s[i] === '$' && s[i + 1] === '{') {
-      let depth = 1, j = i + 2
-      while (j < s.length && depth) { if (s[j] === '{') depth++; else if (s[j] === '}') depth--; j++ }
-      out += ' '; i = j; continue
-    }
+    if (s[i] === '$' && s[i + 1] === '{') { out += ' '; i = holeEnd(s, i + 2); continue }
     out += s[i++]
   }
   return out
@@ -739,7 +763,7 @@ export function heldMarks(text) {
     if (f && !(f[1][0] === '`' && f[2].includes('`'))) { fence = { ch: f[1][0], len: f[1].length }; return }
     /* the try is read before the heading: "### Held under …" is a mark in the wrong shape, not an entry's heading; and the
        mark is the bare line itself — one in a quote is in the wrong shape too (fixes round 2, Astra 3) */
-    const tried = MARK_TRY.test(raw.trim())
+    const tried = MARK_TRY.test(raw.trim()) && (!/^#{1,6}\s/.test(line) || HEADING_TRY.test(line))
     if (!tried && /^#{1,6}\s/.test(line)) { heads.push({ line: i + 1, marks: [] }); return }
     if (!tried) return
     const m = MARK_LINE.exec(raw.trim())

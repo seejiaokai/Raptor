@@ -610,6 +610,23 @@ test('carries: a title\'s escapes are decoded before the number and the words ar
   assert.deepEqual(carries('it(`D512 - ${"ask him before changing"}`, () => {})\n', 'D512 - ${"ask him before changing"}', ['D512']), ['the words "ask him before changing"'])
 })
 
+test('carries: a brace inside a string within ${…} does not end the hole early (fixes round 3, F2)', () => {
+  const title = "D512 ${f('}', 'ask him before changing')}"
+  assert.deepEqual(carries('it(`' + title + '`, () => {})\n', title, ['D512']), ['the words "ask him before changing"'])
+  const nested = 'D512 ${g(`}${"{"}`, "ask him before changing")}'
+  assert.deepEqual(carries('it(`' + nested + '`, () => {})\n', nested, ['D512']), ['the words "ask him before changing"'])
+})
+
+test('prose wrapped to a line starting "held under" with no ruling number after it is no mark try (fixes round 3, F1)', () => {
+  const text = ENTRY('Held under D3380: D512', ['| a | `src/x.test.ts` | `counts` |']).replace('> - a rule [D512].', '> - a rule [D512].\n\nThe same claim is\nheld under line 533 as a second row.')
+  const m = heldMarks(text)
+  assert.deepEqual(m.errors, [])
+  assert.equal(m.entries.length, 1)
+  /* a heading naming D3380 and then words, no colon, is a heading, not a mark try — the agent's decision */
+  const h = heldMarks('# R\n\n## Held under D3380 — how it works\n\nText.\n')
+  assert.deepEqual(h.errors, [])
+})
+
 test('a mark in any other shape — numbered, a heading, quoted, a bullet, bold — is a loud error (fixes round 2, Astra 3)', () => {
   for (const bad of ['1. Held under D3380: D512', '### Held under D3380: D512', '> Held under D3380: D512', '- Held under D3380: D512', '**Held under D3380: D512**', '2) Held under D3380: D512']) {
     const m = heldMarks(ENTRY(bad, ['| a | `src/x.test.ts` | `counts` |']))
