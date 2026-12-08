@@ -140,6 +140,40 @@ if (typeof window !== 'undefined') {
   window.addEventListener('keydown', () => hear(null), true)
 }
 
+/* THE SECOND TAP OF A DOUBLE TAP ON AN ANSWER PRESSES NOTHING (G1-fix2 item 13 — the full check's C-G08, reproduced by the
+   host 2 of 2 on his iPhone; his design lesson 51: the second tap of a double tap presses nothing on what arrives). An
+   answer takes the card away, and what arrives under the finger — after Discard the squadron picked, the ☰ menu still open
+   with its "Quals" link where Discard stood — took the second tap of the same double tap. So once an answer is pressed by
+   a pointer, the next press is eaten whole (`swallowRest`) when it comes within ANSWER_TWIN_MS of that press's let-go,
+   within DOUBLE_PX of where it went down, by the same kind of pointer and button — the twin rule above, for the card's
+   answers. Any other press ends it and goes through; so does the time running out. A key's answer has no twin. */
+const ANSWER_TWIN_MS = 500
+let answerOff: (() => void) | null = null
+export function eatAnswerTwin(): void {
+  answerOff?.()
+  const p = lastPress
+  if (!p || p.end === null || live !== p) return
+  const until = p.end + ANSWER_TWIN_MS
+  const down = (e: PointerEvent) => {
+    off()
+    if (e.isPrimary === false || e.pointerType !== p.kind || e.button !== p.button) return
+    if (performance.now() > until || Math.hypot(e.clientX - p.x, e.clientY - p.y) >= DOUBLE_PX) return
+    /* (immediate: a card the answer brought up — the Tracker's question after Discard — never takes it as a press off it) */
+    e.stopImmediatePropagation()
+    if (e.cancelable) e.preventDefault()
+    swallowRest(e.pointerId)
+  }
+  const timer = window.setTimeout(() => off(), Math.max(0, until - performance.now()))
+  const off = () => {
+    if (answerOff !== off) return
+    answerOff = null
+    window.clearTimeout(timer)
+    window.removeEventListener('pointerdown', down, true)
+  }
+  answerOff = off
+  window.addEventListener('pointerdown', down, true)
+}
+
 /** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given */
 export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined): void {
   const cancelRef = useRef(cancel)

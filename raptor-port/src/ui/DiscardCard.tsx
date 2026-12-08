@@ -25,7 +25,7 @@ import { createPortal, flushSync } from 'react-dom'
 import { requestAdminUsers, requestAdminSquadrons } from '../state/view'
 import { notify } from '../state/store'
 import { usersOutOfSight, squadronsOutOfSight } from './guard'
-import { AskCard } from './AskCard'
+import { AskCard, eatAnswerTwin } from './AskCard'
 import { useVersion } from './useStore'
 import { discardStanding, discardStale, type DiscardStanding } from './discard'
 import { oneName } from './discard-names'
@@ -164,8 +164,10 @@ export function DiscardCard() {
     return escCloses(cardOnPage, () => { const t = discardStanding(); if (t) keepEditing(t) })
   }, [s])
   if (!s) return null
-  const keep = () => keepEditing(s)
-  const go = () => s.answer(true)
+  /* (an answer pressed by a pointer: the second tap of the same double tap presses nothing that arrives under it — G1-fix2
+     item 13, AskCard.tsx eatAnswerTwin; a press off the card is already eaten whole there) */
+  const keep = () => { eatAnswerTwin(); keepEditing(s) }
+  const go = () => { eatAnswerTwin(); s.answer(true) }
   /* Tab and Shift+Tab stay inside the card */
   const onKeyDown = (e: ReactKeyboardEvent) => {
     if (e.key !== 'Tab') return

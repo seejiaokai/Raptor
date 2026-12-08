@@ -1217,3 +1217,56 @@ test.describe('G1-fix on his iPhone (402 × 874, touch)', () => {
     expect(await page.evaluate(() => (document.scrollingElement || document.documentElement).scrollTop)).toBe(y)
   })
 })
+
+/* ================= G1-fix2 (chat 325's second fix round) — the full check's two finds, items 13 and 14 ================= */
+const FIX2 = 'D:/raptor-work/325/walks/g1-fix2'
+
+/* ITEM 13 — A FAST DOUBLE TAP ON DISCARD (the full check's C-G08, reproduced by the host 2 of 2 on his iPhone's WebKit): the
+   first tap discards and enters 149, the ☰ menu staying open (D2384) with its "Quals" link now under the finger; the second
+   tap, ~150 ms later, pressed "Quals". His design lesson 51: the second tap of a double tap presses nothing on what arrives.
+   One tap is the control. */
+test.describe('G1-fix2 item 13 on his iPhone (402 × 874, touch): a double tap on Discard is one press', () => {
+  test.use({ viewport: { width: 402, height: 874 }, hasTouch: true })
+  async function toCard(page: Page) {
+    await login(page)
+    await users(page)
+    await addPersonTwo(page)
+    await page.locator('#burger').tap()
+    await page.waitForSelector('#drawer.open')
+    await page.locator('#drawerSqnBtn').tap()
+    await page.waitForSelector('#drawerSqnList')
+    await page.locator('#drawerSqnList .sqm-row', { hasText: '149' }).first().tap()
+    await page.waitForSelector(CARD)
+    const b = (await page.locator('[data-testid="discard-go"]').boundingBox())!
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+  }
+  const where = (page: Page) => page.evaluate(() => ({ page: (window as any).CURPAGE as string, sqn: document.querySelector('#sqnMenuBtn')?.getAttribute('aria-label')?.match(/^Squadron (\d+)/)?.[1] ?? null }))
+  const under = (page: Page, x: number, y: number) => page.evaluate(([a, b]) => { const e = document.elementFromPoint(a!, b!); return e ? `${e.tagName} ${e.getAttribute('data-page') ?? ''}` : null }, [x, y])
+  test('Discard tapped twice, 150 ms apart: 149 entered, still Admin — the second tap pressed nothing that arrived under it', async ({ page }) => {
+    const { x, y } = await toCard(page)
+    await page.touchscreen.tap(x, y)
+    await page.waitForTimeout(150)
+    const was = await under(page, x, y)
+    await page.touchscreen.tap(x, y)
+    await page.waitForTimeout(1200)
+    await page.screenshot({ path: `${FIX2}/item13-double-tap-phone.png` })
+    expect(await where(page), `what lay under the finger for the second tap: ${was}`).toEqual({ page: 'admin', sqn: '149' })
+  })
+  test('(control) Discard tapped once: 149 entered, still Admin', async ({ page }) => {
+    const { x, y } = await toCard(page)
+    await page.touchscreen.tap(x, y)
+    await page.waitForTimeout(1200)
+    expect(await where(page)).toEqual({ page: 'admin', sqn: '149' })
+  })
+  test('(pin) a deliberate tap a moment later still presses: Discard, then what lies there 900 ms after', async ({ page }) => {
+    const { x, y } = await toCard(page)
+    await page.touchscreen.tap(x, y)
+    await page.waitForTimeout(900)
+    const was = await under(page, x, y)
+    await page.touchscreen.tap(x, y)
+    await page.waitForTimeout(800)
+    const w = await where(page)
+    expect(w.sqn).toBe('149')
+    expect(w.page, `an ordinary tap after the double-tap time presses what is under it: ${was}`).not.toBe('admin')
+  })
+})
