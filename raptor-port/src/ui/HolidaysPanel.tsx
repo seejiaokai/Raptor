@@ -131,8 +131,9 @@ const importCount = (read: boolean): FormCount | null => (read ? { boxes: 0, alw
 export function HolidaysPanel({ year, setYear, onOpen }: {
   year: number
   setYear: (y: number) => void
-  /** open the form: a line to change it, null to add one */
-  onOpen: (line: HolidayLine | null) => void
+  /** open the form: a line to change it, null to add one; `at` the control pressed, for the card that asks first when the
+   *  Calendar's side form up is half typed (his D3446, card 157 A — ui/DaysWindow.tsx `swap`) */
+  onOpen: (line: HolidayLine | null, at: HTMLElement | null) => void
 }) {
   const [why, setWhy] = useState('')
   /* an import being looked at: the file's name, its lines, and a refusal at Add */
@@ -199,7 +200,7 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
         <button type="button" className="abtn" data-testid="hol-prev" aria-label="Previous year" onClick={() => step(-1)}>&#8249;</button>
         <span className="hol-year" data-testid="hol-year" aria-live="polite">{year}</span>
         <button type="button" className="abtn" data-testid="hol-next" aria-label="Next year" onClick={() => step(1)}>&#8250;</button>
-        <button type="button" className="abtn primary" data-testid="hol-add" onClick={() => onOpen(null)}>+ Add</button>
+        <button type="button" className="abtn primary" data-testid="hol-add" onClick={e => onOpen(null, e.currentTarget)}>+ Add</button>
       </div>
       <p className="days-hint">Public holidays and Off days, the whole year.</p>
       {gaps.length > 0 && (
@@ -257,7 +258,7 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
                 className={'hol-line' + (h.to < today ? ' is-past' : '') + (fresh.has(keyOf(h)) ? ' innew' : '')}
                 data-from={h.from}
                 aria-label={`Change: ${h.name}, ${when(h.from, h.to)}, ${KIND_SAID[h.kind]}`}
-                onClick={() => onOpen(h)}
+                onClick={e => onOpen(h, e.currentTarget)}
               >
                 <span className="hol-when">{when(h.from, h.to)}</span>
                 <span className="hol-name">{h.name}</span>

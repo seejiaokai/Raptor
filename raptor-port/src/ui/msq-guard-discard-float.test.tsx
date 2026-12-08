@@ -270,10 +270,17 @@ describe('G1-6b (1) — the Calendar\'s ✕ closes its forms with it, so it asks
     expect(card()).toBeNull()
     expect(DAYSWIN).toBeNull()
   })
-  it('pin (card 157, not answered — today kept): the holiday half typed, then a weekday\'s heading — the holiday form gone, Every Monday open, nothing asked', async () => {
+  /* (re-pointed by his D3446, 8 Dec 26 — card 157 A: "Another form of the Calendar taking the place of a half-typed 'Add a
+     holiday' asks 'Discard what you typed?' first … Keep editing keeps the holiday form, Discard opens the new one"; until
+     then this pinned today's quiet drop, card 157 unanswered. Its full set: ui/msq-guard-discard-calswap.test.tsx) */
+  it('card 157 (his D3446): the holiday half typed, then a weekday\'s heading — asked first, naming "Add a holiday"; Discard — the holiday form gone, Every Monday open, nothing stored', async () => {
     await holidayTwo()
     await press(tid('days-wd-0'), 'Every Monday…')
-    expect(card(), 'nothing asked').toBeNull()
+    expect(card(), 'asked first').not.toBeNull()
+    expect(cardSub()).toBe('Add a holiday')
+    expect(tid('win-holiday'), 'the holiday form still up under the card').not.toBeNull()
+    expect(tid('win-every'), 'Every Monday not opened under the card').toBeNull()
+    await press(tid('discard-go'), 'Discard')
     expect(tid('win-holiday'), 'the holiday form gone, its typing dropped').toBeNull()
     expect(tid('win-every'), 'Every Monday open').not.toBeNull()
     expect(storedAnywhere('Founders')).toEqual([])

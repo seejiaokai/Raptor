@@ -49,6 +49,9 @@ import { EveryWeekday } from './EveryWeekday'
 import { HolidayForm, HolidaysPanel } from './HolidaysPanel'
 import { MONTHS, SAY, WD, WD_LONG, firstWeekdayFrom, isoToday, sayDate } from './daysfmt'
 import { initSideSwipe, slideIn } from './sideswipe'
+import { formsAtRisk, discardName } from './guard'
+import { askDiscard } from './discard'
+import { bringForward } from './winorder'
 
 const KEYS: Array<{ k: 'd' | 'n' | 'nf'; cls: FlyCls; text: string }> = [
   { k: 'd', cls: 'day', text: 'D' }, { k: 'n', cls: 'night', text: 'N' }, { k: 'nf', cls: 'nf', text: 'NF' },
@@ -138,6 +141,26 @@ function DaysBody({ at, unit }: { at: string; unit: string }) {
   const today = isoToday()
 
   const close = () => { setDaysWin(null); notify() }
+  /* ANOTHER FORM IN THE SIDE FORM'S PLACE ASKS FIRST (his D3446, card 157 A — 8 Dec 26; the People & accounts page: "another
+     Calendar form taking a half-typed one's place", D3413): a weekday's heading, "+ Add" or a holiday in the list, pressed
+     while the side form up holds two or more boxes changed (his D3349 — its own row's count, ui/guard.ts), asks "Discard
+     what you typed?" first, the card hanging from the control pressed (his D1626). Keep editing keeps the form as typed and
+     opens nothing; Discard opens the new one. Fewer boxes: the new form opens at once, as before. A press that keeps the
+     same form up (its own weekday's heading again) loses nothing and asks nothing. */
+  const swap = (to: (s: Side) => Side, at: HTMLElement | null) => {
+    const cur = side
+    const nextSide = to(cur)
+    const same = !!cur && !!nextSide && cur.k === 'every' && nextSide.k === 'every' && cur.wd === nextSide.wd
+    const rowId = !cur || same ? null : cur.k === 'hol' ? 'holiday' : 'everywd'
+    const risk = rowId ? formsAtRisk([], row => row.id === rowId) : []
+    if (!risk.length) { setSide(to); return }
+    const forms = risk.map(f => ({ name: discardName(f), open: () => f.row.open(), el: () => (f.row.sel ? document.querySelector<HTMLElement>(f.row.sel) : null) }))
+    /* Keep editing brings the side form back in front: the press on the Calendar brought the Calendar forward over it, and
+       the caret given back to its box would be behind (his D3413 142 A — "Keep editing … back into view") */
+    void askDiscard({ forms, at }).then(go => { if (go) setSide(to); else bringForward(rowId === 'holiday' ? 'holiday' : 'everywd') })
+  }
+  const openHoliday = (line: HolidayLine | null, at: HTMLElement | null) =>
+    swap(s => ({ k: 'hol', line, n: (s && s.k === 'hol' ? s.n : 0) + 1 }), at)
   const step = (by: number) => setYm(({ y, m }) => {
     const n = y * 12 + (m - 1) + by
     return { y: Math.floor(n / 12), m: (n % 12) + 1 }
@@ -228,7 +251,7 @@ function DaysBody({ at, unit }: { at: string; unit: string }) {
             aria-label={`Every ${WD_LONG[i]}…`}
             aria-haspopup="dialog"
             aria-expanded={every === i}
-            onClick={() => setSide({ k: 'every', wd: i })}
+            onClick={e => swap(() => ({ k: 'every', wd: i }), e.currentTarget)}
           >{w}<span className="days-wd-v" aria-hidden="true">&#9662;</span></button>
         ))}
         {Array.from({ length: weekdayOf(dates[0]) }, (_, i) => <div key={'b' + i} className="days-blank" aria-hidden="true" />)}
@@ -283,7 +306,7 @@ function DaysBody({ at, unit }: { at: string; unit: string }) {
       </div>
       )}
       {(!tabbed || tab === 'holidays') && (
-        <HolidaysPanel year={holYear} setYear={setHolYear} onOpen={line => setSide(s => ({ k: 'hol', line, n: (s && s.k === 'hol' ? s.n : 0) + 1 }))} />
+        <HolidaysPanel year={holYear} setYear={setHolYear} onOpen={openHoliday} />
       )}
       </div>
     </FloatWin>
