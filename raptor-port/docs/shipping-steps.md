@@ -19,7 +19,8 @@ lands on the short form, which names the section here. The rulings behind each l
   (D60, D1407, D1737, D1980); an unattended run's notes wait for the morning unless he gave "auto merge live" (D1093).
   On trial 8 to 15 Dec 26 (D3430): a chat's notes-only changes do not merge by themselves — they ride with its job's
   next merge, on his "merge live"; a chat whose whole work is notes merges them once, at its close (the agent's
-  reading); a notes change he asks to go live at once still does.
+  reading); a notes change he asks to go live at once still does. At the week's end, 15 Dec 26, the agent reports the
+  catch-ups to him and he rules to keep or drop the trial (D3430).
 - "Only notes" means every file is one of: the rulings files (`.claude/rules/decisions/`, `.claude/decisions-full/`,
   `DECISIONS*.md`), `HANDOFF.md`, `OUTSTANDING*.md`, evidence sheets and their pictures (`raptor-port/docs/handpass/`,
   the picture folders) and the other reference documents under `raptor-port/docs/` — never a working guide, and never

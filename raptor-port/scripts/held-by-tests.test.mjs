@@ -588,12 +588,35 @@ test('carries: a title no test has is null', () => {
   assert.equal(carries("it('other', () => {})", 'counts the hours', ['D512']), null)
 })
 
-/* the rule chosen (fixes round 1, C1): of several copies of one title, a copy that RUNS must carry the mark — a skipped,
-   inverted or conditional copy carries nothing, as the register check and the runner guard hold the title by its
-   running copy; of two running copies, one carrying is enough */
-test('carries: of two running tests of one title, one that carries is enough', () => {
+/* the rule (fixes round 1, C1; round 2, Astra 1): the register cites a title, so EVERY running copy of it is cited and
+   each must carry the mark — a skipped, inverted or conditional copy carries nothing and is not counted */
+test('carries: of two running tests of one title, one carrying is NOT enough — each must (fixes round 2, Astra 1)', () => {
   const src = `it('counts', () => {})\n// D512 — ${ASK}\nit('counts', () => {})\n`
+  assert.deepEqual(carries(src, 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+  const two = `describe('a', () => {\n  // D512 — ${ASK}\n  it('counts', () => {})\n})\ndescribe('b', () => {\n  it('counts', () => {})\n})\n`
+  assert.deepEqual(carries(two, 'counts', ['D512']), ['D512', 'the words "ask him before changing"'])
+})
+
+test('carries: two running copies that both carry it pass (fixes round 2, Astra 1)', () => {
+  const src = `// D512 — ${ASK}\nit('counts', () => {})\n// D512 — ${ASK}\nit('counts', () => {})\n`
   assert.deepEqual(carries(src, 'counts', ['D512']), [])
+})
+
+test('carries: a title\'s escapes are decoded before the number and the words are looked for (fixes round 2, Astra 2)', () => {
+  assert.deepEqual(carries("it('D512 - ask\\x20him before changing', () => {})\n", 'D512 - ask\\x20him before changing', ['D512']), [])
+  assert.deepEqual(carries("it('\\u0044512 - ask him before changing', () => {})\n", '\\u0044512 - ask him before changing', ['D512']), [])
+  assert.deepEqual(carries("it('\\u{44}512 - ask him before \\\nchanging', () => {})\n", '\\u{44}512 - ask him before \\\nchanging', ['D512']), [])
+  /* a ${…} is never evaluated: its text is not the words */
+  assert.deepEqual(carries('it(`D512 - ${"ask him before changing"}`, () => {})\n', 'D512 - ${"ask him before changing"}', ['D512']), ['the words "ask him before changing"'])
+})
+
+test('a mark in any other shape — numbered, a heading, quoted, a bullet, bold — is a loud error (fixes round 2, Astra 3)', () => {
+  for (const bad of ['1. Held under D3380: D512', '### Held under D3380: D512', '> Held under D3380: D512', '- Held under D3380: D512', '**Held under D3380: D512**', '2) Held under D3380: D512']) {
+    const m = heldMarks(ENTRY(bad, ['| a | `src/x.test.ts` | `counts` |']))
+    assert.equal(m.entries.length, 0, bad)
+    assert.equal(m.errors.length, 1, bad)
+    assert.equal(m.errors[0].line, 9, bad)
+  }
 })
 
 test('carries: a skipped copy of the title carries nothing for the running copy (fixes round 1, C1)', () => {

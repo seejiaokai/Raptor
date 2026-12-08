@@ -222,12 +222,12 @@ function lex(src, { jsx = true } = {}) {
       if (c === "'" || c === '"') {
         const end = quoted(i + 1, c)
         const closed = src[end - 1] === c && end - 1 > i
-        push({ t: 'str', raw: src.slice(i + 1, closed ? end - 1 : end) })
+        push({ t: 'str', q: c, raw: src.slice(i + 1, closed ? end - 1 : end) })
         i = end; continue
       }
       if (c === '`') {
         const end = template(i + 1)
-        push({ t: 'str', raw: src.slice(i + 1, end - 1) })
+        push({ t: 'str', q: '`', raw: src.slice(i + 1, end - 1) })
         i = end; continue
       }
       if (c === '/' && exprStart()) {
@@ -692,9 +692,37 @@ export const findTitle = (source, title, opts) => explainTitle(source, title, op
    runner guard (held-by-runners.mjs, Part A) already fails a row whose test did not run and pass in GitHub's run. */
 export const HELD_RULE = 'D3380'
 const MARK_LINE = /^Held under D3380: (D\d+(?:, D\d+)*)$/
-/* any line that LOOKS like a try at the mark — list markers, emphasis or code ticks before "held under", any case — is
-   read as one, so a mark in a near-miss shape fails loud instead of being passed over */
-const MARK_TRY = /^[\s>*_`+-]*held\s+under\b/i
+/* any line that LOOKS like a try at the mark — a quote, a list or numbered-list marker, a heading, emphasis or code ticks
+   before "held under", any case — is read as one, so a mark in a near-miss shape fails loud instead of being passed over
+   (fixes round 2, Astra 3: "1. Held under …" and "### Held under …" were neither). Only the bare line is the mark. */
+const MARK_TRY = /^(?:[\s>*_`+#-]|\d+[.)])*held\s+under\b/i
+
+/* Undo the escapes a JavaScript string or template literal may hold: `\xHH`, `\uHHHH`, `\u{…}`, the one-character
+   escapes, and a line continuation (a backslash before a line break is nothing). A `${…}` is left as it is written —
+   never evaluated. The runner guard (held-by-runners.mjs) shares this one decoder (Part B fixes round 2, Astra 2). */
+export function unescapeSource(s) {
+  return s.replace(/\\(u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|x[0-9a-fA-F]{2}|\r\n|[\s\S])/g, (_, e) => {
+    if (e[0] === 'u' && e[1] === '{') return String.fromCodePoint(parseInt(e.slice(2, -1), 16))
+    if (e[0] === 'u' && e.length === 5) return String.fromCharCode(parseInt(e.slice(1), 16))
+    if (e[0] === 'x' && e.length === 3) return String.fromCharCode(parseInt(e.slice(1), 16))
+    if (e === '\n' || e === '\r\n' || e === '\r' || e.charCodeAt(0) === 0x2028 || e.charCodeAt(0) === 0x2029) return ''
+    return { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0' }[e] ?? e
+  })
+}
+/* a template literal's text with each `${…}` taken out (never evaluated) — its expressions are code, not words */
+const withoutHoles = s => {
+  let out = '', i = 0
+  while (i < s.length) {
+    if (s[i] === '\\') { out += s.slice(i, i + 2); i += 2; continue }
+    if (s[i] === '$' && s[i + 1] === '{') {
+      let depth = 1, j = i + 2
+      while (j < s.length && depth) { if (s[j] === '{') depth++; else if (s[j] === '}') depth--; j++ }
+      out += ' '; i = j; continue
+    }
+    out += s[i++]
+  }
+  return out
+}
 const MARK_SHAPE = 'write it on a line of its own, exactly "Held under D3380: D<n>" (several rulings: "Held under D3380: D<n>, D<m>")'
 export const ASK_WORDS = 'ask him before changing'
 
@@ -709,9 +737,12 @@ export function heldMarks(text) {
     if (fence) { if (new RegExp(`^${fence.ch === '`' ? '`' : '~'}{${fence.len},}\\s*$`).test(line)) fence = null; return }
     const f = /^(`{3,}|~{3,})(.*)$/.exec(line)
     if (f && !(f[1][0] === '`' && f[2].includes('`'))) { fence = { ch: f[1][0], len: f[1].length }; return }
-    if (/^#{1,6}\s/.test(line)) { heads.push({ line: i + 1, marks: [] }); return }
-    if (!MARK_TRY.test(line)) return
-    const m = MARK_LINE.exec(line)
+    /* the try is read before the heading: "### Held under …" is a mark in the wrong shape, not an entry's heading; and the
+       mark is the bare line itself — one in a quote is in the wrong shape too (fixes round 2, Astra 3) */
+    const tried = MARK_TRY.test(raw.trim())
+    if (!tried && /^#{1,6}\s/.test(line)) { heads.push({ line: i + 1, marks: [] }); return }
+    if (!tried) return
+    const m = MARK_LINE.exec(raw.trim())
     if (!m) errors.push({ line: i + 1, error: `a mark not in its one shape — ${MARK_SHAPE}` })
     else if (!heads.length) errors.push({ line: i + 1, error: `a mark before any entry's heading — put it under the entry it marks; ${MARK_SHAPE}` })
     else heads[heads.length - 1].marks.push({ line: i + 1, ids: [...new Set(m[1].split(', '))] })
@@ -730,8 +761,9 @@ export function heldMarks(text) {
 
 /* What a test of this title does NOT carry, of each ruling in `ids` and the words "ask him before changing" — read in its
    title, in a comment inside the test, and in the comments just above it (each separated from the next, and the last
-   from the test, only by spaces and at most one line break). [] when one test of the title carries all; the shortest
-   list of what is missing otherwise; null when no test has the title. A string in the test's body is no comment. */
+   from the test, only by spaces and at most one line break). [] when EVERY running test of the title carries all (a
+   skipped copy is not counted); otherwise what any of them lacks; null when no test has the title. A string in the
+   test's body is no comment. */
 export function carries(source, title, ids, { jsx = true } = {}) {
   const { toks, comments } = lex(source, { jsx })
   /* each declaration beside its state: testsIn reads the same source through the same lexer and scan, and keeps the same
@@ -745,9 +777,16 @@ export function carries(source, title, ids, { jsx = true } = {}) {
      No running copy: the mark is carried by nothing, and the rows' own checks say why */
   const tests = all.filter((d, i) => d.title === title && states[i]?.state === 'held')
   const clean = t => t.replace(/^\s*\*+/gm, ' ').replace(/\s+/g, ' ')
-  const none = [...ids, `the words "${ASK_WORDS}"`]
-  let best = tests.length ? null : none
+  const words = `the words "${ASK_WORDS}"`
+  /* EVERY running copy must carry it (fixes round 2, Astra 1): the register cites a title, so each running test of that
+     title is cited; what any one of them lacks is missing */
+  const lacking = new Set(tests.length ? [] : [...ids, words])
   for (const d of tests) {
+    /* the title as its value, not its spelling (fixes round 2, Astra 2): its escapes decoded, a template's `${…}` taken
+       out unevaluated — an x-escape of a space is a space, a u-escape of D is a D, and words inside an expression are
+       code */
+    const tok = toks[d.from + 1]
+    const value = unescapeSource(tok?.t === 'str' && tok.q === '`' ? withoutHoles(d.title) : d.title)
     const start = toks[d.k].pos, end = d.to < toks.length ? toks[d.to].pos + 1 : source.length
     const near = comments.filter(c => c.start >= start && c.end <= end)
     let at = start
@@ -762,12 +801,12 @@ export function carries(source, title, ids, { jsx = true } = {}) {
       if (gap.includes('\n') && /\S/.test(source.slice(source.lastIndexOf('\n', c.start - 1) + 1, c.start))) break
       near.push(c); at = c.start
     }
-    const text = [d.title, ...near.map(c => c.text)].map(clean).join(' ')
-    const missing = ids.filter(id => !new RegExp(`\\b${id}\\b(?!\\.\\d)`).test(text))
-    if (!text.toLowerCase().includes(ASK_WORDS)) missing.push(`the words "${ASK_WORDS}"`)
-    if (!best || missing.length < best.length) best = missing
+    const text = [value, ...near.map(c => c.text)].map(clean).join(' ')
+    for (const id of ids) if (!new RegExp(`\\b${id}\\b(?!\\.\\d)`).test(text)) lacking.add(id)
+    if (!text.toLowerCase().includes(ASK_WORDS)) lacking.add(words)
   }
-  return best
+  /* in a steady order: the rulings as the mark names them, then the words */
+  return [...ids, words].filter(x => lacking.has(x))
 }
 
 /* The register's marks, checked: { marks: Map d -> { at, problems: [] }, fails: [] }. `fails` — a mark the check cannot

@@ -336,6 +336,9 @@ scenario('…the number and the words only in a comment far from the test fail',
 scenario('…marked, held, and still stated on its page as well: passes', false, c => withHeld(c, { stated: true }))
 scenario('…the same entry with no mark: the ruling is unstated, as before', true, c => withHeld(c, { mark: null }), { mustSay: 'D7 is a live ruling of .claude/rules/decisions/other.md, a page, and no statement states it' })
 scenario('…a malformed mark fails loud, by line', true, c => withHeld(c, { mark: 'Held under D3380 D7' }), { mustSay: 'Held under D3380: D' })
+/* fixes round 2, Astra 3: a mark in a list's, a heading's or a quote's shape fails loud too — even with the ruling still
+   stated on its page, so the page line cannot hide the bad mark */
+for (const bad of ['1. Held under D3380: D7', '### Held under D3380: D7', '> Held under D3380: D7']) scenario(`…a mark written "${bad}" fails loud, the ruling still stated on its page (Astra 3)`, true, c => withHeld(c, { mark: bad, stated: true }), { mustSay: 'a mark not in its one shape' })
 scenario('the map of a converted area naming a ruling its full-text file does not hold', true, c => withPage(c, {}, { ids: 'D7, D6, D5' }), { mustSay: 'does not match the files' })
 scenario('the map of a converted area missing a ruling of its full-text file', true, c => withPage(c, {}, { ids: 'D6' }), { mustSay: 'does not match the files' })
 scenario('the general area converted — loaded in every chat, it needs no Settled or From other areas section', false, c => c.write(AREA, GENERAL_PAGE))
