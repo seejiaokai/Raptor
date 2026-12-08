@@ -923,12 +923,14 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
   /* (its answer kept since KR's FULL check, FX4: a pick refused late closes the menu — the same door, the same call) */
   { file: 'ui/Drawer.tsx', fn: 'pickSquadron', line: "const r = pickSquadron(u, { from: 'drawer' })", why: 'the ☰ menu\'s list (row 2)' },
   { file: 'ui/UsersPanel.tsx', fn: 'pickSquadron', line: 'const r = pickSquadron(home)', why: '"Edit on 142 →" (D2652 N5, S2 step U3) — a pick, through its own door' },
-  { file: 'state/belltap.ts', fn: 'enterForLine', line: "const w = enterForLine(rq.unit, again, 'bell')", why: 'openBellRequest — the bell itself (row 8)' },
-  { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o)", why: 'openNotice — a bell line (rows 6, 7, 9b, 11, 15)' },
+  /* (the four enterForLine lines re-pointed at G1-2b — his D3349, card 154's 04a and 04b: each bell door asks "Discard what
+     you typed?" first, so each caller hands on its tap's carried answer and what the tap loses — the Fable check F1, F4) */
+  { file: 'state/belltap.ts', fn: 'enterForLine', line: "const w = enterForLine(rq.unit, again, 'bell', o, tapLoses('admin'))", why: 'openBellRequest — the bell itself (row 8)' },
+  { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o, tapLoses(lineOpens(n, 'entered')))", why: 'openNotice — a bell line (rows 6, 7, 9b, 11, 15)' },
   /* step K9 (§10 step 7, §5.3 — his D2403, D2621): the two doors into an input's window that bring the input's own
      squadron into view first (state/inputsqn.ts INPUT_DOORS 'belloil', 'oilcard') */
-  { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(row, pageUnit('own')), () => bellTap(from), 'bell')", why: 'bellTap — the bell\'s own OIL tap, the input\'s squadron first (row 9, §5.3)' },
-  { file: 'ui/OilDayList.tsx', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(r, pageUnit('own')), again, 'card', o)", why: 'openInput — a card of the OIL list, the input\'s squadron first (row 10, §5.3)' },
+  { file: 'ui/topstate.ts', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(row, pageUnit('own')), c => bellTap(from, c ?? carried), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'))", why: 'bellTap — the bell\'s own OIL tap, the input\'s squadron first (row 9, §5.3)' },
+  { file: 'ui/OilDayList.tsx', fn: 'enterForLine', line: "const w = enterForLine(inputSqn(r, pageUnit('own')), again, 'card', o, tapLoses('inputs'))", why: 'openInput — a card of the OIL list, the input\'s squadron first (row 10, §5.3)' },
 ]
 function callerProblems(files: Record<string, string>): string[] {
   const want = DOOR_CALLERS.map(c => `${c.file}: ${c.fn}: ${c.line}`)
@@ -1153,9 +1155,10 @@ function helperProblems(files: Record<string, string>, roll: readonly HelperRoll
   return out
 }
 /* (c) every view.setPage in state/store.ts carries what the change carries (the set-ups' page check reads it, F10) — a
-   press's answer or mark, or the app's own move named (§4.1 row 20) — save the two that run after a closing */
+   press's answer or mark, or the app's own move named (§4.1 row 20) — save the one that runs after a closing (re-pointed at
+   G1-2b — his D3349; the G1-2b brief's Fable check F2: landThrough's own page now carries the press's answer or mark, so it
+   left this list) */
 const STORE_AFTER_CLOSING: { at: string; why: string }[] = [
-  { at: 'if (want != null) view.setPage(want)', why: 'landThrough: the landing\'s own page, after closeOpen closed what the door\'s press loses (F10: "the landings run after the closing and need none")' },
   { at: "if (view.CURPAGE === 'editsched' || view.CURPAGE === 'admin') view.setPage('viewsched')", why: 'switchRoleBody: the switch to the member view, after the switch\'s own closing (closeThenSwitch); a raw switch is raw on purpose' },
 ]
 /* (d) every caller of the Inputs page's tab and month setters (row 17 — his told reading, Q-J: an Inputs tab or month asks

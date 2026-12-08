@@ -28,11 +28,14 @@ import { discardStanding, discardStale, type DiscardStanding } from './discard'
 import { oneName } from './discard-names'
 import { lastCaret, caretBack } from './lastcaret'
 import { escCloses } from './sheetfocus'
+import { closeBellList } from './topstate'
 
 /* the menus a card hangs INSIDE, above their own layer (F1) — 27-ask-card.css lifts a card drawn in each: the top bar's
    squadron menu; the ☰ menu's panel (G1-3 — Logout's card, round two's drawing 02, the phone: a host added, the helper's
    behaviour unchanged) */
-const MENU_HOSTS = '.sqm-wrap, #drawer .drawer-panel'
+/* …and the bell's list (G1-2b — card 154's 04a: the card under the line, the list open under it; a portal into the list, so a
+   press on the card is a press inside it and the list's own press-outside closer leaves it) */
+const MENU_HOSTS = '.sqm-wrap, #drawer .drawer-panel, .bell-list'
 const TYPED = 'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [contenteditable]:not([contenteditable="false"])'
 
 /* WHAT STAYS PINNED AT THE TOP while the page scrolls (the top bar, Admin's own strip of jumps on a phone): found by what
@@ -98,6 +101,9 @@ function keepEditing(s: DiscardStanding): void {
     bringIntoView(to.form, to.box, s.at?.closest<HTMLElement>(MENU_HOSTS) ?? null)
     caretBack(to.box)
   }
+  /* (Keep editing closes the bell's list the question came from, the line left unread — ruled D3442, card 154's reading 2;
+     the G1-2b brief's Fable check F5. The bar's menu and the ☰ menu are closed by their own press once it is answered) */
+  if (s.at?.closest('.bell-list')) closeBellList()
   s.answer(false)
 }
 const cardOnPage = (): HTMLElement | null => document.querySelector<HTMLElement>('[data-testid="discard-card"]')

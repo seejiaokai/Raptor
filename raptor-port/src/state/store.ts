@@ -209,13 +209,14 @@ function landThrough(want: string | null, kept: KeptDoor | null, home: string): 
     if (want != null) view.setPage(pageBack(), APP_MOVE.pageBack)
     let ok = false
     LANDING = true
-    /* (no card at the page door yet — G1-2b's; an Undo's landing never asks — G1-4's: each road named for the choke point) */
-    try { ok = closeOpen(kept.opts.skip ?? [], { asks: kept.opts.asks ?? 'G1-2b' }) } finally { LANDING = false }
+    /* (what the press carries into the closing: his answer, asked in ownFirst before the page — G1-2b — or the Undo's mark,
+       G1-4's road; the G1-4 brief's Revision 3, B item 8 — the landing never builds a pass of its own) */
+    try { ok = closeOpen(kept.opts.skip ?? [], passOf(kept.opts)) } finally { LANDING = false }
     if (!ok) return false
     if (saveGoing()) return waitForSave().then(r => r === 'go' && landAfterAsk(want, kept, home))
   }
   enterSquadron(home, holdNow() === 'war', true)
-  if (want != null) view.setPage(want)
+  if (want != null) view.setPage(want, kept ? passOf(kept.opts) : {})
   return true
 }
 /* …AND A TAP THAT OPENS A WINDOW ON THAT PAGE WAITS WITH IT (the night of 24 Nov 26, the re-walk's B1 — a bell line's
@@ -294,6 +295,9 @@ export function ownSquadronRefused(door?: string, opts?: GuardOpts, again?: () =
   if (!awayFromOwn()) return false
   return ownRefused(pressDoor(door, opts), again)
 }
+/* the opts a press takes onto the other squadron's road: the same-squadron door's own mark left behind (G1-2b — the Fable
+   check F3: only that mark; the Undo's stays) */
+const otherRoad = (o: PageOpts): PageOpts => (o.asks === 'undrawn' ? (({ asks: _samePage, ...r }) => r)(o) : o)
 /** THE PAGE DOOR — every page change by a press */
 export function setPage(p: string, o: PageOpts = {}, then?: (waited: boolean) => void): PageGo {
   if (p === view.CURPAGE || pageOffered(p)) {
@@ -321,10 +325,10 @@ export function setPage(p: string, o: PageOpts = {}, then?: (waited: boolean) =>
     if (then) { notify(); then(false) }
     return 'went'
   }
-  /* (the other squadron's road keeps its own mark, 'G1-2b': a mark of the same-squadron door never rides onto it — the Fable
-     check's F4; the press's run again keeps its whole opts) */
-  const { asks: _samePage, ...other } = o
-  const { door, opts } = doorOf(other)
+  /* (a mark of the same-squadron door — 'undrawn' — never rides onto the other squadron's road, which asks on its own (G1-3b's
+     Fable check F4); the Undo's 'G1-4' does, so an Undo's waited page never raises this card (the G1-2b check's F3); the
+     press's run again keeps its whole opts) */
+  const { door, opts } = doorOf(otherRoad(o))
   return ownFirst(p, pressDoor(door, opts), () => { setPage(p, o, then) }, then)
 }
 /** THE SAME DOOR FOR A PRESS THAT OPENS A WINDOW AND NO PAGE (the holiday's bell line, D2627 A19): on his own pages'
@@ -368,6 +372,25 @@ export function stepPage(p: string): PageGo {
 function ownFirst(p: string | null, k: KeptDoor, again: () => void, then?: (waited: boolean) => void): PageGo {
   if (refuse(k.door, myUnit(todayIso()), k.opts)) return 'refused'
   if (saveGoing()) { void waitForSave().then(r => { if (r === 'go') again() }); return 'asked' }
+  /* "DISCARD WHAT YOU TYPED?" FIRST (G1-2b — his D3349; a bell line of his own squadron pressed while he views another, the
+     one road a person takes to this door — the placements' fact 2; the G1-2b brief's Fable check F2): after the refusal and
+     the save wait, before the page and the landing (whose Tracker question comes after it — Q-I), never in landOwn (an
+     Undo's landing, G1-4's). A page change loses Help's "Report a problem" too ('signout' — his D3442 reading 6); no page
+     (the holiday's line) loses only what the closing closes. While the card stands: 'asked', nothing more. Keep editing:
+     nothing ever happens, `then` never runs. Discard: this door run again with his answer in its kept opts (the door and its
+     line kept, so a later "Not saved" still says the line's own ending), `then` told it waited — so a press that waited
+     judges again whether it is still his to open */
+  const d = askDiscardAt(k.opts, p != null ? 'signout' : 'all')
+  if (d) {
+    void d.go.then(go => {
+      if (!go) return
+      const k2: KeptDoor = { ...k, opts: { ...k.opts, discard: [...(k.opts.discard ?? []), ...d.named] } }
+      const then2 = then ? () => then(true) : undefined
+      const run = (): void => { ownFirst(p, k2, run, then2) }
+      run(); notify()
+    })
+    return 'asked'
+  }
   /* (the press's `then` travels with its door to the landing: where the landing waits — the Tracker's question, a save its
      own closing started — it runs `then` itself, once his own squadron and the page are in view, before the page is told) */
   const kt: KeptDoor = then ? { ...k, then } : k
@@ -375,8 +398,8 @@ function ownFirst(p: string | null, k: KeptDoor, again: () => void, then?: (wait
   let asked: Promise<boolean> | null
   if (p != null) {
     KEPT = kt
-    /* (the other squadron's page door — G1-2b's road: its mark, as its landing's closing carries it) */
-    try { view.setPage(p, { ...passOf(k.opts), asks: k.opts.asks ?? 'G1-2b' }); notify() } finally { KEPT = null }
+    /* (the page change carries what the press carries: his answer, or the Undo's mark) */
+    try { view.setPage(p, passOf(k.opts)); notify() } finally { KEPT = null }
     asked = LANDASK !== was ? LANDASK : null
   } else {
     asked = landOwn(null, kt)

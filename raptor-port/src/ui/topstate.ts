@@ -10,7 +10,7 @@ import { HOOKS } from '../engine/hooks'
 import { globalUndo, globalRedo, undoState } from '../undo'
 import { editingText } from './textedit'
 import { oilUndoBoundary } from './oilmode'
-import { bellAccessAlert, openBellRequest, enterForLine, type LineEntry } from '../state/belltap'
+import { bellAccessAlert, openBellRequest, enterForLine, tapLoses, type LineEntry } from '../state/belltap'
 import { homeOn, todayIso } from '../state/units'
 import { bugAlert, unseenReports } from '../state/reports'
 import { openAdminUsers } from './adminopen'
@@ -53,13 +53,14 @@ export function bellOn(): boolean {
   const mine = me()
   return bellLit() || bugAlert() || (mine ? oilPendingFor(mine).length > 0 || unreadFor(mine) > 0 : false) || bellAccessAlert()
 }
-export function bellTap(from?: HTMLElement | null): void {
+/*  `carried` — his "Discard" answer at this tap, when its door runs it again (G1-2b — the Fable check F1) */
+export function bellTap(from?: HTMLElement | null, carried?: readonly string[]): void {
   /* AN ACCESS REQUEST (§15 D3, his D2325 — picture f9): the newest unseen one of the squadrons switched on in his bell, its
      squadron entered when it is not the page's, then Admin → Users there — "1 waiting for access to 149"
      (state/belltap.ts) — the words said only once Admin is the page shown (the page door's `then`, step KR-4) */
   /* (not drawn yet for "Discard what you typed?": the mark at this call, never in state/belltap.ts — the G1-3 brief's
      Revision 3, its Fable check F4, F7) */
-  if (openBellRequest(then => openAdminUsers({}, then, { asks: 'undrawn' }), s => HOOKS.toast(s))) return
+  if (openBellRequest(then => openAdminUsers({}, then, { asks: 'undrawn' }), s => HOOKS.toast(s), carried)) return
   /* A BUG REPORT (G1-3b — his D3349; drawn on card 154, picture 04): Help through the page door, which asks "Discard what you
      typed?" first, hanging from the bell, where a form the page change loses holds two boxes; the toast is said only once
      Help is the page shown (the door's `then`), so Keep editing says nothing. Its count is read at the press — Help marks
@@ -92,7 +93,7 @@ export function bellTap(from?: HTMLElement | null): void {
          its squadron into view first"; state/inputsqn.ts INPUT_DOORS 'belloil'): refused, or waiting for the Tracker's
          question or a save, nothing opens and the bell is pressed again once answered; where his pages may never be its
          squadron (a moved man's old input), the window opens where he is (D2621). */
-      const w = enterForLine(inputSqn(row, pageUnit('own')), () => bellTap(from), 'bell')
+      const w = enterForLine(inputSqn(row, pageUnit('own')), c => bellTap(from, c ?? carried), 'bell', carried ? { discard: [...carried] } : {}, tapLoses('inputs'))
       if (w === 'asked' || w === 'refused') return
       openInputOnPage(oilHit.iid, () => { HOOKS.toast('Weekend/PH work — confirm your OIL'); setOilAsk(oilHit.iid) },
         () => { const m = me(); return !!m && oilPendingFor(m).some(h => h.iid === oilHit.iid) }, { door: 'bell', asks: 'undrawn' })
@@ -194,9 +195,12 @@ export function lineOpens(n: Notice, where: LineEntry): string | null {
    list hands what it marks — the line read, the list closed, the SANS reminder's tab, month and day — to the door as its
    `then`, run only once the page (or, for a holiday's line, his own squadron) is there. A branch that opens nothing
    still marks the line read at once, as before. */
-export function openNotice(n: Notice): void {
-  const o = { line: n.id }
-  const again = () => { if (stillHis(n)) openNotice(n); else notify() }
+/* …AND HIS "DISCARD" GOES WITH IT (G1-2b — the G1-2b brief's Fable check F1): `carried` — the forms he answered Discard for
+   at this tap, handed back by its door when the tap runs again; it is in `o`, which the page door keeps for the landing, so
+   no ask of this tap asks twice. A tap not run again (Keep editing, a line no longer his) drops it */
+export function openNotice(n: Notice, carried?: readonly string[]): void {
+  const o = { line: n.id, ...(carried ? { discard: [...carried] } : {}) }
+  const again = (c: readonly string[] | undefined = carried) => { if (stillHis(n)) openNotice(n, c); else notify() }
   /* A PLAN LINE THAT WILL OPEN NOTHING ENTERS NOTHING (U2 fix round 1, fix 7 — the host's addition, agreed with chat 204):
      a man with no row on that squadron's Admin → Users today (archived, deleted, a placeholder, or on no list of it) —
      asked BEFORE the squadron is entered, so the tap never moves him to 149 for nothing: entering would close what he had
@@ -211,7 +215,9 @@ export function openNotice(n: Notice): void {
   if (lineOpensNothing(n)) { markNoticeRead(n.id); if (LINE_KINDS[kindOf(n)] === inputLine) HOOKS.toast('That input is gone'); notify(); return }
   const mine = me()
   const u = sansDueOf(n) && !n.u && mine ? homeOn(mine, todayIso()) : n.u
-  const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o)
+  /* (what the tap loses: the forms the entry's closing closes, and those of the page shown where the tap then opens another
+     — Help's "Report a problem", his D3442 reading 6; the Fable check's F4) */
+  const where = isAcctNotice(n) ? 'here' : enterForLine(u, again, 'line', o, tapLoses(lineOpens(n, 'entered')))
   /* the Tracker's question for unsaved chart edits is up first (§16 D2′), or a save still going: the tap goes on once it
      is answered; refused: the note under the line, nothing else */
   if (where === 'asked' || where === 'refused') return

@@ -19,7 +19,7 @@
    schedulers' bells. Save writes the picks as one command (ui/oilday.ts) and closes. */
 import { useEffect, useState } from 'react'
 import { INPUTS, inpById } from '../engine/inputs'
-import { enterForLine } from '../state/belltap'
+import { enterForLine, tapLoses } from '../state/belltap'
 import { inputSqn } from '../state/inputsqn'
 import { me, pageUnit } from '../state/perms'
 import { NOTICES, noticeRun, noticeSpan, noticeLive, holidayLineAny } from '../state/notices'
@@ -144,11 +144,14 @@ function Body({ from, to, unit, name, fresh, plain, hold }: { from: string; to: 
      left out) or waiting for the Tracker's question or a save, nothing opens; once answered, the
      card is pressed again (`again`, the input found afresh). Where his pages may never be its squadron, the window opens
      where he is, as before. */
-  const openInput = (r: any) => {
-    const o = { skip: ['oilday'] }
+  /* (`carried` — his "Discard" answer, handed back when the card is pressed again: G1-2b, the Fable check F1. No press
+     reaches this card on another squadron — the list belongs to the squadron in view and every door closes it — so it asks
+     by the bell's own code, with no card of its own drawn) */
+  const openInput = (r: any, carried?: readonly string[]) => {
+    const o = { skip: ['oilday'], ...(carried ? { discard: [...carried] } : {}) }
     const iid = String(r.iid)
-    const again = () => { const x = inpById(iid); if (x) openInput(x) }
-    const w = enterForLine(inputSqn(r, pageUnit('own')), again, 'card', o)
+    const again = (c: readonly string[] | undefined = carried) => { const x = inpById(iid); if (x) openInput(x, c) }
+    const w = enterForLine(inputSqn(r, pageUnit('own')), again, 'card', o, tapLoses('inputs'))
     if (w === 'asked' || w === 'refused') return
     /* ("Discard what you typed?" is not drawn for this card yet: its mark in this literal only, never in `o`, which
        enterForLine shares — the G1-3 brief's Revision 3, its Fable check F3, F4) */

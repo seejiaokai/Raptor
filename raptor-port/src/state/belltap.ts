@@ -27,11 +27,12 @@ import { bellShows, bellShown } from './bellsqn'
 import { me, pageUnit, ownPageMayBe } from './perms'
 import { enterSquadron, ownPageRefused } from './store'
 import { trackerAtDoor } from './pick'
-import { refuse, closeOpen, type GuardOpts } from './guard'
+import { refuse, closeOpen, passOf, askDiscardAt, type GuardOpts, type DiscardWhich } from './guard'
 import { saveGoing, waitForSave } from './doorwait'
 import { holdNow } from './typing-hold'
 import { unitById, homeOn, todayIso } from './units'
 import { lineUnit, isAcctNotice, type Notice } from './notices'
+import { CURPAGE } from './view'
 
 /** the unseen requests that light HIS bell — those of the squadrons switched on in it */
 export function bellRequests(): AccessRequest[] {
@@ -72,24 +73,37 @@ export type LineEntry = 'here' | 'entered' | 'no' | 'asked' | 'refused'
  *  7. a save that closing started → the same wait, then the tap again (landed: through; "Not saved": refused with the
  *     Retry note, what closed staying closed); a press meanwhile drops it, nothing said;
  *  8. the entry, as built. Nothing the caller would set is set before this answers: a caller sets what it sets only on
- *     'here', 'entered' or 'no'. */
-export function enterForLine(u: string | null | undefined, again?: () => void, door = 'line', opts: GuardOpts = {}): LineEntry {
+ *     'here', 'entered' or 'no'.
+ *  "DISCARD WHAT YOU TYPED?" FIRST (G1-2b — his D3349: a bell line is one of the ways a form is lost; drawn and shown to him
+ *  on card 154, 04a and 04b; the KR plan §16.2 step 3a): after 1–3, before the Tracker (4) — this question first, then the
+ *  Tracker's (Q-I). A form the tap would lose holding enough → the card at the control pressed; 'asked'. Keep editing:
+ *  nothing more, the line unread. Discard: `again` is handed his answer (the forms named, with any the press carried), and
+ *  every other `again` hands back what the press already carries — so a tap run again after the Tracker's question, or a
+ *  save it waited for, never asks twice (the G1-2b brief's Fable check F1). `loses` — the forms the tap loses: every form
+ *  the closing closes ('all'), or with them a form only the page change after the entry loses ('signout' — Help's "Report
+ *  a problem", his D3442 reading 6: the caller knows what its tap opens — tapLoses, below; F4). */
+export function enterForLine(u: string | null | undefined, again?: (carried?: readonly string[]) => void, door = 'line', opts: GuardOpts = {}, loses: DiscardWhich = 'all'): LineEntry {
   if (!u || u === pageUnit('own')) return 'here'
   if (!ownPageMayBe(u)) return 'no'
   if (refuse(door, u, opts)) return 'refused'
-  if (saveGoing()) { waitThenAgain(again); return 'asked' }
+  if (saveGoing()) { waitThenAgain(again, opts.discard); return 'asked' }
+  const d = askDiscardAt(opts, loses)
+  if (d) { void d.go.then(go => { if (go && again) again([...(opts.discard ?? []), ...d.named]) }); return 'asked' }
   const ask = trackerAtDoor(u)
-  if (ask) { void ask.then(go => { if (go && again) again() }); return 'asked' }
-  /* (the bell's taps ask "Discard what you typed?" from G1-2b: until then this road carries its mark for the choke point) */
-  if (!closeOpen(opts.skip ?? [], { asks: 'G1-2b' })) return 'refused'
-  if (saveGoing()) { waitThenAgain(again); return 'asked' }
+  if (ask) { void ask.then(go => { if (go && again) again(opts.discard) }); return 'asked' }
+  if (!closeOpen(opts.skip ?? [], passOf(opts))) return 'refused'
+  if (saveGoing()) { waitThenAgain(again, opts.discard); return 'asked' }
   enterSquadron(u, holdNow() === 'war', true)
   return pageUnit('own') === u ? 'entered' : 'no'
 }
-/* the doors' one wait, then the tap run again from its first check — never a wait of this door's own */
-function waitThenAgain(again?: () => void): void {
-  void waitForSave().then(r => { if (r === 'go' && again) again() })
+/* the doors' one wait, then the tap run again from its first check — never a wait of this door's own; the answer the press
+   carries handed back with it */
+function waitThenAgain(again?: (carried?: readonly string[]) => void, carried?: readonly string[]): void {
+  void waitForSave().then(r => { if (r === 'go' && again) again(carried) })
 }
+/** what a bell tap loses beyond what the closing closes: a tap that opens a page other than the one shown loses that
+ *  page's forms too (Help's "Report a problem" — his D3442 reading 6; the G1-2b brief's Fable check F4) */
+export const tapLoses = (page: string | null | undefined): DiscardWhich => (page && page !== CURPAGE ? 'signout' : 'all')
 
 /** the bell's tap on an access request: false when none lights his bell. The toast names the squadron landed on. Refused
  *  (its squadron's entry, or Admin through the page door where the squadron in view does not offer it): the tap was
@@ -97,13 +111,16 @@ function waitThenAgain(again?: () => void): void {
  *  `open` — Admin → Users opened through the page door, handed the toast as what it runs once the page is there: since
  *  step KR-4 the page door can stop after its first ask passed (a save its closing started, then "Not saved"), and a
  *  stopped tap says no "waiting for access" (the brief's F2) */
-export function openBellRequest(open: (then: () => void) => void, toast: (s: string) => void): boolean {
+/*  `carried` — his "Discard" answer, when the tap is run again after it (G1-2b — the Fable check F1): handed to the entry and
+    to the page door's ask, whose kept press is the one the page door's landing then reads */
+export function openBellRequest(open: (then: () => void) => void, toast: (s: string) => void, carried?: readonly string[]): boolean {
   const rq = newestBellRequest()
   if (!rq) return false
-  const again = () => { openBellRequest(open, toast) }
-  const w = enterForLine(rq.unit, again, 'bell')
+  const again = (c: readonly string[] | undefined = carried) => { openBellRequest(open, toast, c) }
+  const o: GuardOpts = carried ? { discard: [...carried] } : {}
+  const w = enterForLine(rq.unit, again, 'bell', o, tapLoses('admin'))
   if (w === 'asked' || w === 'refused') return true
-  if (ownPageRefused('admin', 'bell', {}, again)) return true
+  if (ownPageRefused('admin', 'bell', o, again)) return true
   open(() => {
     const here = pageUnit('own')
     const num = unitById(here)?.num ?? here

@@ -37,7 +37,7 @@ import { INPEDIT, OILLIST, TPLEDIT, DRAFTSEDIT, DAYSWIN, BELLLIST, INSIGHTS, set
 import { INSTALLED } from '../testing/entry-checker'
 import { setGuardCloseOpen } from '../state/guard'
 import { isUnread } from '../state/noticeseen'
-import { NOTICES } from '../state/notices'
+import { NOTICES, type Notice } from '../state/notices'
 import { bellAccessAlert } from '../state/belltap'
 import { openNewPeriod } from '../leavewar/sync'
 import { takeRingAsk } from '../leavewar/ui/lwnav'
@@ -107,6 +107,13 @@ async function topPickDiscard(u: string) {
   await topPick(u)
   if (tid('discard-card')) await press(tid('discard-go'), 'Discard')
 }
+/* RE-POINTED AT G1-2b (chat 323 — his D3349; card 154's 04a and 04b): a bell line, the lit bell and the bell's OIL tap now ask
+   "Discard what you typed?" first where a form the tap loses holds enough (the Input window at one change, his D3413 141 A).
+   These tests are of what the door does once the press goes through, so the press answers Discard where the card stands; the
+   question itself is ui/msq-guard-discard-bell.test.tsx's. Where nothing is at risk, or the press is refused, no card comes */
+async function discardIfAsked() { if (tid('discard-card')) await press(tid('discard-go'), 'Discard') }
+async function tapLineD(n: Notice) { await tapLine(n); await discardIfAsked() }
+async function pressD(el: Element | null, what: string) { await press(el, what); await discardIfAsked() }
 const DOORS: Record<string, Door> = {
   'the pick, by the bar\'s list': {
     prep: async () => { await app('hunter') },
@@ -147,14 +154,14 @@ const DOORS: Record<string, Door> = {
   'a bell line of another squadron': {
     prep: async () => { await app('hunter'); await topPick('u149'); expect(UNIT, 'the premise: on 149').toBe('u149'); const inp = of('u142'); return { inp, n: inputLine(PID.hunter, 'u142', inp) } },
     win: hunterWindow,
-    press: ({ n }) => tapLine(n),
+    press: ({ n }) => tapLineD(n),
     through: ({ inp }) => { expect([UNIT, CURPAGE, INPEDIT?.iid], '142, its input open on 142\'s Inputs').toEqual(['u142', 'inputs', inp.iid]) },
     ending: GUARD_ENDINGS.line,
   },
   'the lit bell (an access request of another squadron)': {
     prep: async () => { askAccess('u142'); await app('hunter'); await topPick('u149'); expect(UNIT, 'the premise: on 149').toBe('u149') },
     win: hunterWindow,
-    press: () => press($('#notifyBell'), 'the lit bell'),
+    press: () => pressD($('#notifyBell'), 'the lit bell'),
     through: () => { expect([UNIT, CURPAGE], '142\'s Admin → Users').toEqual(['u142', 'admin']) },
     ending: GUARD_ENDINGS.bell,
   },
@@ -167,21 +174,21 @@ const DOORS: Record<string, Door> = {
       return mine
     },
     win: hunterWindow,
-    press: () => press($('#notifyBell'), 'the bell'),
+    press: () => pressD($('#notifyBell'), 'the bell'),
     through: mine => { expect([UNIT, INPEDIT?.iid], '142, his weekend input\'s window').toEqual(['u142', mine.iid]) },
     ending: null,
   },
   'his own SANS reminder': {
     prep: async () => { await app('hunter'); await topPick('u149'); expect(UNIT, 'the premise: on 149').toBe('u149') },
     win: hunterWindow,
-    press: () => tapLine(sansReminder(PID.hunter)),
+    press: () => tapLineD(sansReminder(PID.hunter)),
     through: () => { expect([UNIT, CURPAGE, INPMODE], '142\'s Inputs on its SANS tab').toEqual(['u142', 'inputs', 'sans']) },
     ending: GUARD_ENDINGS.line,
   },
   'a holiday\'s line': {
     prep: async () => { await app('hunter'); const n = await holidayLine(); await topPick('u149'); expect(UNIT, 'the premise: on 149').toBe('u149'); return n },
     win: hunterWindow,
-    press: n => tapLine(n),
+    press: n => tapLineD(n),
     through: () => { expect(UNIT, '142').toBe('u142'); expect(OILLIST, '142\'s OIL list').toMatchObject({ from: '2026-07-17', unit: 'u142' }) },
     ending: GUARD_ENDINGS.line,
   },
@@ -195,7 +202,7 @@ const DOORS: Record<string, Door> = {
       return { a, b, n: inputLine(PID.ranger, 'u142', b) }
     },
     win: async ({ a }) => { await windowWithWords(a) },
-    press: ({ n }) => tapLine(n),
+    press: ({ n }) => tapLineD(n),
     through: ({ b }) => { expect([UNIT, CURPAGE, INPEDIT?.iid], '142, his other input open on his Inputs').toEqual(['u142', 'inputs', b.iid]) },
     ending: GUARD_ENDINGS.line,
   },
@@ -1023,23 +1030,23 @@ async function heldInMemberView() {
 const DOOR10: Record<string, { prep: () => Promise<any>; press: (c: any) => Promise<void>; went: () => boolean }> = {
   'a bell line of another squadron': {
     prep: async () => { await app('hunter'); await topPick('u149'); await goTracker(); await chartEdit(); return inputLine(PID.hunter, 'u142', of('u142')) },
-    press: n => tapLine(n), went: () => UNIT === 'u142',
+    press: n => tapLineD(n), went: () => UNIT === 'u142',
   },
   'the lit bell (an access request of another squadron)': {
     prep: async () => { askAccess('u142'); await app('hunter'); await topPick('u149'); await goTracker(); await chartEdit() },
-    press: () => press($('#notifyBell'), 'the lit bell'), went: () => UNIT === 'u142',
+    press: () => pressD($('#notifyBell'), 'the lit bell'), went: () => UNIT === 'u142',
   },
   'his own SANS reminder': {
     prep: async () => { await app('hunter'); await topPick('u149'); await goTracker(); await chartEdit(); return sansReminder(PID.hunter) },
-    press: n => tapLine(n), went: () => UNIT === 'u142',
+    press: n => tapLineD(n), went: () => UNIT === 'u142',
   },
   'a holiday\'s line': {
     prep: async () => { await app('hunter'); const n = await holidayLine(); await topPick('u149'); await goTracker(); await chartEdit(); return n },
-    press: n => tapLine(n), went: () => UNIT === 'u142',
+    press: n => tapLineD(n), went: () => UNIT === 'u142',
   },
   'the page door (a line of his own squadron, from the member view held over 149 — a belt)': {
     prep: async () => { await app('hunter'); const mine = await fileFor(PID.hunter, 'LL', '2026-07-28'); await heldInMemberView(); return { n: inputLine(PID.hunter, 'u142', of('u142')), mine } },
-    press: c => tapLine(c.n), went: () => UNIT === 'u142',
+    press: c => tapLineD(c.n), went: () => UNIT === 'u142',
   },
 }
 describe('D10 — the order at KR-4\'s doors: the Tracker\'s question before anything closes (D2825, D2627 A20, the KR plan §5)', () => {
@@ -1081,7 +1088,7 @@ describe('D11 — a landing stopped by a save its closing started: he stays wher
     await windowWithWords(a)
     const s = closingStartsSave()
     const n = inputLine(PID.ranger, 'u142', b)
-    await tapLine(n)
+    await tapLineD(n)
     expect({ unit: UNIT, page: CURPAGE, edit: INPEDIT }, 'waiting: the page he was on, his window closed').toEqual({ unit: 'u149', page: 'viewsched', edit: null })
     await s.answer(false)
     expect(note(), 'the Retry note').toBe(`Blocked: ${GUARD_LEADS.retry}, then ${GUARD_ENDINGS.line}`)
@@ -1098,7 +1105,7 @@ describe('D11 — a landing stopped by a save its closing started: he stays wher
     await windowWithWords(a)
     const s = closingStartsSave()
     const n = inputLine(PID.ranger, 'u142', b)
-    await tapLine(n)
+    await tapLineD(n)
     await s.answer(true)
     expect([UNIT, CURPAGE, INPEDIT?.iid], 'through').toEqual(['u142', 'inputs', b.iid])
     expect(isUnread(n, PID.ranger), 'the line read').toBe(false)
@@ -1143,7 +1150,7 @@ describe('D11 — a landing stopped by a save its closing started: he stays wher
         await doing(() => { setInpView('table'); setInpMode('member'); setCalMonth({ y: 2026, m: 8 }) })
         return { win, n: sansReminder(PID.ranger), was: { view: INPVIEW, mode: INPMODE, month: CALMONTH } }
       },
-      press: c => tapLine(c.n),
+      press: c => tapLineD(c.n),
       nothingSet: c => {
         expect({ view: INPVIEW, mode: INPMODE, month: CALMONTH }, 'the tab and month as they were').toEqual(c.was)
         expect(SANSDAYASK, 'no day asked').toBeNull()
@@ -1155,7 +1162,7 @@ describe('D11 — a landing stopped by a save its closing started: he stays wher
         await app('ranger'); const win = await fileFor(PID.ranger, 'LL', '2026-07-27'); await topPick('u149')
         return { win, n: line(PID.ranger, 'u142', { k: 'lw', c: 'LL', a: '2026-07-20', b: '2026-07-20', d: 'approved' }, { name: 'Your leave', day: '2026-07-20' }), war: lwState().currentId }
       },
-      press: c => tapLine(c.n),
+      press: c => tapLineD(c.n),
       nothingSet: c => {
         expect(takeRingAsk(), 'no ring asked').toBeNull()
         expect(lwState().currentId, 'the war as it was').toBe(c.war)
@@ -1164,7 +1171,7 @@ describe('D11 — a landing stopped by a save its closing started: he stays wher
     },
     'the lit bell, a request of his own squadron (Hunter on 150, which he only views): no Users intent, no "waiting for access" toast, the request unseen': {
       prep: async () => { askAccess('u142'); await app('hunter'); await topPick(third.u150) },
-      press: () => press($('#notifyBell'), 'the lit bell'),
+      press: () => pressD($('#notifyBell'), 'the lit bell'),
       nothingSet: () => {
         expect(ADMINOPEN, 'no Users intent').toBeNull()
         expect(bellAccessAlert(), 'the request unseen, the bell lit').toBe(true)
@@ -1190,7 +1197,7 @@ describe('D11 — a landing stopped by a save its closing started: he stays wher
     await app('ranger'); const win = await fileFor(PID.ranger, 'LL', '2026-07-27'); await topPick('u149')
     await windowWithWords(win)
     const s = closingStartsSave()
-    await doing(() => { openNewPeriod('2031-03-01', '2031-03-31') })
+    await doing(() => { openNewPeriod('2031-03-01', '2031-03-31') }); await discardIfAsked()
     await s.answer(false)
     expect([peekNewWarAsk(), UNIT, CURPAGE, INPEDIT]).toEqual([null, 'u149', 'viewsched', null])
   })
@@ -1219,7 +1226,7 @@ describe('D12 — two things open at a landing: both closed before the entry (th
   it('a line of his own 142 input: through — 142, his Inputs, the line\'s window; Insights closed, the old window\'s words stored nowhere, nothing open at the entry', async () => {
     const { leave } = await twoOpenOn149()
     const t0 = toastCount()
-    await tapLine(inputLine(PID.ranger, 'u142', leave))
+    await tapLineD(inputLine(PID.ranger, 'u142', leave))
     expect([UNIT, CURPAGE, INPEDIT?.iid, INSIGHTS], 'through').toEqual(['u142', 'inputs', leave.iid, false])
     expect(INSTALLED.failures, 'the entry checker: nothing open at the entry').toEqual([])
     noNote(t0)

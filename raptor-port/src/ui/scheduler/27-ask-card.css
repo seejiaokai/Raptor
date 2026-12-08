@@ -39,3 +39,6 @@
    .drawer), a stacking layer of its own, so a card drawn inside its panel stands above everything the menu covers and above
    the panel's own rows */
 #drawer .drawer-panel > .askcard{z-index:441}
+/* …and the bell's list (G1-2b — card 154's 04a; the G1-2b brief's Fable check F5): the list is 500 (02-shell.css .bell-list), so a card drawn
+   inside it under a line stands above it and above its lines */
+.bell-list > .askcard{z-index:501}

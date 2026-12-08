@@ -288,7 +288,10 @@ describe('G1-3b — the store\'s page door asks by default; one re-run road (F1)
     expect(card()).toBeNull()
     expect(CURPAGE).toBe('inputs')
   })
-  it('F4: a press marked \'undrawn\' on the OTHER squadron\'s road closes with that road\'s own mark, G1-2b, never \'undrawn\'', async () => {
+  /* (re-pointed at G1-2b — his D3349, card 154's 04a: the other squadron's road now asks on its own, so its 'G1-2b' mark is
+     gone; the pin keeps its point, that the same-squadron mark never rides onto it. Its pair — 'undrawn' there raises the
+     card, 'G1-4' passes through — is ui/msq-guard-discard-bell.test.tsx's, the G1-2b brief's Fable check F3) */
+  it('F4: a press marked \'undrawn\' on the OTHER squadron\'s road never closes wearing \'undrawn\' (nothing typed: no card, no mark)', async () => {
     await app('hunter')
     await topPick(third.u150)
     expect(pageUnit('own'), 'the premise: 150 is not his own pages\' squadron').not.toBe(third.u150)
@@ -301,7 +304,7 @@ describe('G1-3b — the store\'s page door asks by default; one re-run road (F1)
       await settle()
     } finally { setEntryChecker(base) }
     expect(marks.length, 'the landing\'s closing ran').toBeGreaterThan(0)
-    expect(marks.every(m => m === 'G1-2b'), `the marks: ${marks.join(', ')}`).toBe(true)
+    expect(marks.every(m => m === undefined), `the marks: ${marks.join(', ')}`).toBe(true)
   })
 })
 
