@@ -81,5 +81,26 @@ failed first, except Opus F4 (fixed with its test written alongside).
 - **On sign-out the warning is said, then the page reloads at once, so it may not be read — keeping it across the reload is new on screen: PUT TO HIM.**
 - Remaining by design: an iPhone reload within 3 s of attaching, behind a write that was going to fail, is untold.
 
+## Astra's owed T2 read (his Q2) and its fixes
+The read of T2, the sign-in in the Power Apps build, was owed since 7 Dec. It ran tonight on its unchanged brief. It found no way in for an unlisted account: one medium and three low findings, each tried by a test first.
+
+A fresh Fable fixed them over four rounds, each read blind by Astra and a fresh Opus; round 1 also had a fresh Fable security read. What changed:
+- a second caller waits for the same outcome;
+- Retry is never possible under a signed-in person;
+- the library is fetched once, through the sign-in, its failure caught;
+- a failed library download's Retry reloads the page, never over a waiting save;
+- a fault anywhere in the outcome (the console's included) ends on the Retry page with the session cleared and start-up released, the reopen note kept;
+- a press that cannot reload shows the button's existing busy look for one claw round;
+- a guard test, run on GitHub, that nothing outside the Power Apps folder reaches the sign-in by any import route;
+- the build check's own tests, run on GitHub.
+
+The host reproduced every round's failing tests on the code before it: 2, 5, 2, 4 and 6 tests. The `src/powerapps` tests stand at 94/94. The normal build was byte-identical to a baseline made before round 1, in every round.
+
+Not walked: the sign-in runs only inside Microsoft's player, which the tools cannot reach, so it is for his look.
+
+Round 4's re-read left small gaps, filed under [M365-HOSTING-TRIAL], not fixed. Reports: `docs/superpowers/briefs/2026-12-09-hosting-trial-fixreads/t2/`.
+
 ## Gates
-Touched tests (after round 6): 2127 passed, 1 expected fail; `npm run build` 0; `npm run check:powerapps-build` OK; `npm run lint:changed` no new finding; GitHub's run on the pushed commit: see the closing report.
+Touched tests (after round 6): 2127 passed, 1 expected fail; `npm run build` 0; `npm run check:powerapps-build` OK; `npm run lint:changed` no new finding; GitHub's run on the pushed commit: see the closing report. After T2's four rounds: `src/powerapps` 94/94, the two source scans 9/9, the build check's tests 2/2, `npm run build` 0, `check:powerapps-build --baseline` OK (normal build identical), `lint:changed` and `docsize` clean; GitHub's runs on rounds 1–3 green (round 4: the closing report).
+
+Walk: `raptor-port/docs/handpass/2026-12-09-hosting-trial-fixes.md` · 63 pictures · 3 surfaces (an input's Document field, leaving the page, sign-out) · 12 orders · MISSING: the Leave War's document door (the same component, not walked), the player and his iPhone (the tools cannot reach them), T2's sign-in (only inside the player) — his look.
